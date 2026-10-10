@@ -8,4 +8,4 @@ surface-distance @ git+https://github.com/google-deepmind/surface-distance@1f805
 mcp==2.3.0
 torch==2.14.1
 # the evaluator, at the commit of its surface and field criteria (fideus-labs/KonfAI#263), until a release
-konfai[imaging] @ git+https://github.com/fideus-labs/KonfAI@793176882461c01b29913158b019baf735e0e230
+konfai[imaging] @ git+https://github.com/fideus-labs/KonfAI@9a1ec2fa4c27e769732d63ca90580a72e967eac6
