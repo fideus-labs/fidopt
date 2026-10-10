@@ -59,8 +59,7 @@ It takes the whole evaluation off your hands and keeps it the same for everyone.
   the corpus in the time it used to take to set up one.
 - **Tuning in plain sight.** Defaults compete with defaults; settings chosen for a task are a separate line, shown
   next to the board and never ranked with it. Across 59 datasets, how much a method owes to one dataset shows.
-- **Methods you can reuse.** A method that follows the contract is published as a KonfAI app with its results, and
-  runs wherever KonfAI runs: the command line, 3D Slicer, and the browser on WebGPU through KonfAI's Rust engine.
+- **Methods you can reuse.** A method on the official board is a KonfAI app, published with its line: see below.
 
 ## Three tasks, one set of contracts
 
@@ -72,6 +71,14 @@ It takes the whole evaluation off your hands and keeps it the same for everyone.
 
 Segmentation and synthesis reuse the registration machinery: the same descriptors, the same run contract, the same
 boards. See the [roadmap](ROADMAP.md).
+
+## Publish your method, and let people use it
+
+A method that enters the official board comes as a [KonfAI](https://github.com/fideus-labs/KonfAI) app: a
+`Prediction.yml`, the weights, an `app.json`. We run it, score it, and, if its licence and its authors allow,
+publish it next to its line. From there it runs wherever KonfAI runs, with the same command: the command line,
+3D Slicer through SlicerKonfAI, and the browser on WebGPU through KonfAI's Rust engine. The benchmark is also the
+place where methods are found and used.
 
 ## For agents
 
