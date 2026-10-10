@@ -1,0 +1,312 @@
+[
+ {
+  "case": "sub-amu02_sub-amu03",
+  "spacing": [
+   0.800001,
+   0.8,
+   0.8
+  ],
+  "tre_before": 9.833480087229564,
+  "tre": 9.833480087229564,
+  "tre_p95": 17.58770915969011,
+  "landmarks": 11,
+  "labels": [
+   1
+  ],
+  "dice_before": 0.24788356849238974,
+  "dice": 0.24788356849238974,
+  "per_label": {
+   "1": [
+    0.24788,
+    14.9666
+   ]
+  },
+  "hd95": 14.9666,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "sub-cmrra04_sub-cmrra01",
+  "spacing": [
+   0.799999,
+   0.8,
+   0.8
+  ],
+  "tre_before": 5.565600545305405,
+  "tre": 5.565600545305405,
+  "tre_p95": 10.559150934547024,
+  "landmarks": 10,
+  "labels": [
+   1
+  ],
+  "dice_before": 0.5956284153005464,
+  "dice": 0.5956284153005464,
+  "per_label": {
+   "1": [
+    0.59563,
+    6.6453
+   ]
+  },
+  "hd95": 6.6453,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "sub-cmrra06_sub-cmrra05",
+  "spacing": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "tre_before": 11.146049693198382,
+  "tre": 11.146049693198382,
+  "tre_p95": 20.290036812518636,
+  "landmarks": 10,
+  "labels": [
+   1
+  ],
+  "dice_before": 0.11903204708960105,
+  "dice": 0.11903204708960105,
+  "per_label": {
+   "1": [
+    0.11903,
+    16.5118
+   ]
+  },
+  "hd95": 16.5118,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "sub-fslAchieva05_sub-fslAchieva06",
+  "spacing": [
+   0.800001,
+   0.8,
+   0.8
+  ],
+  "tre_before": 5.3126870726515305,
+  "tre": 5.3126870726515305,
+  "tre_p95": 8.443849155507014,
+  "landmarks": 11,
+  "labels": [
+   1
+  ],
+  "dice_before": 0.44010803793890413,
+  "dice": 0.44010803793890413,
+  "per_label": {
+   "1": [
+    0.44011,
+    5.246
+   ]
+  },
+  "hd95": 5.246,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "sub-milan02_sub-milan03",
+  "spacing": [
+   0.799999,
+   0.8,
+   0.8
+  ],
+  "tre_before": 8.438436180690728,
+  "tre": 8.438436180690728,
+  "tre_p95": 11.27964939194857,
+  "landmarks": 12,
+  "labels": [
+   1
+  ],
+  "dice_before": 0.13920569613507003,
+  "dice": 0.13920569613507003,
+  "per_label": {
+   "1": [
+    0.13921,
+    9.8954
+   ]
+  },
+  "hd95": 9.8954,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "sub-nwu03_sub-nwu06",
+  "spacing": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "tre_before": 8.237202351574377,
+  "tre": 8.237202351574377,
+  "tre_p95": 13.383931713221504,
+  "landmarks": 12,
+  "labels": [
+   1
+  ],
+  "dice_before": 0.2394816057354259,
+  "dice": 0.2394816057354259,
+  "per_label": {
+   "1": [
+    0.23948,
+    11.2285
+   ]
+  },
+  "hd95": 11.2285,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "sub-perform04_sub-perform06",
+  "spacing": [
+   0.799999,
+   0.8,
+   0.8
+  ],
+  "tre_before": 5.398290040446024,
+  "tre": 5.398290040446024,
+  "tre_p95": 9.199836829739606,
+  "landmarks": 9,
+  "labels": [
+   1
+  ],
+  "dice_before": 0.2937086654230965,
+  "dice": 0.2937086654230965,
+  "per_label": {
+   "1": [
+    0.29371,
+    21.4812
+   ]
+  },
+  "hd95": 21.4812,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "sub-sherbrooke04_sub-sherbrooke06",
+  "spacing": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "tre_before": 4.949488901069922,
+  "tre": 4.949488901069922,
+  "tre_p95": 8.747633968974373,
+  "landmarks": 11,
+  "labels": [
+   1
+  ],
+  "dice_before": 0.5863267670915412,
+  "dice": 0.5863267670915412,
+  "per_label": {
+   "1": [
+    0.58633,
+    4.5255
+   ]
+  },
+  "hd95": 4.5255,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "sub-strasbourg03_sub-strasbourg02",
+  "spacing": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "tre_before": 6.174022698722158,
+  "tre": 6.174022698722158,
+  "tre_p95": 9.11833623259595,
+  "landmarks": 11,
+  "labels": [
+   1
+  ],
+  "dice_before": 0.31439621119682337,
+  "dice": 0.31439621119682337,
+  "per_label": {
+   "1": [
+    0.3144,
+    6.4
+   ]
+  },
+  "hd95": 6.4,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "sub-tehranS05_sub-tehranS01",
+  "spacing": [
+   0.800001,
+   0.8,
+   0.8
+  ],
+  "tre_before": 6.382941286813433,
+  "tre": 6.382941286813433,
+  "tre_p95": 9.783847659211293,
+  "landmarks": 10,
+  "labels": [
+   1
+  ],
+  "dice_before": 0.43575547336258585,
+  "dice": 0.43575547336258585,
+  "per_label": {
+   "1": [
+    0.43576,
+    7.7149
+   ]
+  },
+  "hd95": 7.7149,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ }
+]

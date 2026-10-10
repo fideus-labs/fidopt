@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ImagingBenchmarks</title>
+<meta name="description" content="An open benchmark for medical image registration: the same image pairs, the same scoring and the same rules for every method.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ImagingBenchmarks">
+<meta property="og:description" content="An open benchmark for medical image registration: the same image pairs, the same scoring and the same rules for every method.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#/"><img src="logo.svg" alt="">ImagingBenchmarks</a>
+  <button id="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
+  <nav id="nav" aria-label="Sections"></nav>
+  <span class="state" title="The datasets and the results are being consolidated">preview</span>
+</div></header>
+<main id="page"></main>
+<footer class="end"><div class="wrap">
+  <span id="foot"></span>
+  <span><a href="#/protocol">Protocol</a> · <a href="#/machines">Machines</a> · <a href="#/about">About</a></span>
+</div></footer>
+<dialog id="look" aria-labelledby="look-title">
+  <header>
+    <div><div class="eyebrow" id="look-set"></div><h2 id="look-title"></h2></div>
+    <button id="look-close" type="button">Close</button>
+  </header>
+  <div class="controls">
+    <label>Dataset <select id="look-dataset"></select></label>
+    <button id="look-prev" type="button">Previous pair</button>
+    <button id="look-next" type="button">Next pair</button>
+    <label>Method <select id="look-method"></select></label>
+    <label>fixed image <input id="look-blend" type="range" min="0" max="1" step="0.02" value="0.5"> <span id="look-shown"></span></label>
+    <label><input id="look-truth" type="checkbox" checked> annotations</label>
+    <label id="look-pick" hidden>structure <select id="look-structure"><option value="all">all</option></select></label>
+  </div>
+  <p id="look-note" hidden></p>
+  <div class="viewer"><canvas id="look-canvas"></canvas></div>
+  <div class="key" id="look-key"></div>
+  <p id="look-row"></p>
+</dialog>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# I/O venv of the adapter and its self-check (python3.14, Linux x86_64)
+numpy==2.5.3
+scipy==1.18.1
+SimpleITK==2.5.6

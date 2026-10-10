@@ -1,0 +1,103 @@
+{
+ "title": "Abdominal-DIR-QA",
+ "description": "Contrast-enhanced CT of the abdomen of one patient at two dates (Abdominal-DIR-QA).",
+ "anatomy": "abdomen",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "landmarks",
+ "split": "10 pairs drawn among the 27 outside development, by source",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "public collections (Anti-PD-1 Melanoma and Lung)": [
+    "case01",
+    "case02",
+    "case03",
+    "case04",
+    "case05",
+    "case06",
+    "case07",
+    "case08",
+    "case09",
+    "case10",
+    "case11",
+    "case12",
+    "case13",
+    "case14",
+    "case15",
+    "case16",
+    "case17",
+    "case18",
+    "case19",
+    "case20"
+   ],
+   "Barnes Jewish Hospital": [
+    "case21",
+    "case22",
+    "case23",
+    "case24",
+    "case25",
+    "case26",
+    "case27",
+    "case28",
+    "case29",
+    "case30"
+   ]
+  }
+ },
+ "development": [
+  "case01",
+  "case02",
+  "case03"
+ ],
+ "truth": {
+  "landmarks": "the dataset's vessel bifurcation pairs over the abdomen, about 63 a pair",
+  "quality": {
+   "landmarks": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/14362785",
+  "https://github.com/deshanyang/Abdominal-DIR-QA",
+  "https://arxiv.org/abs/2501.09162"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (upstream TCIA collections under CC BY 3.0)",
+ "notes": [
+  "The landmarks are vessel bifurcations placed by hand on one image, carried to the other by a registration and then refined, automatically or by hand; two observers checked every pair. The authors measure 1.2 mm between manual placements. The few pairs they flag as not refined are left out.",
+  "The two scans come on different grids with their origin at zero. The corpus aligns them once: the least-squares rigid transform on the pair's own landmark pairs. The landmarks therefore prepare the pair, the same way for every method.",
+  "The files' headers would mirror the patient left to right, and the values carry an offset of 1024: the preparation writes the direction and the Hounsfield units as they are.",
+  "25 of the 30 pairs are also in Liver-DIR-QA, with landmarks inside the liver only: LiverDIRQA here holds none of them."
+ ],
+ "cases": [
+  "case06",
+  "case09",
+  "case12",
+  "case14",
+  "case17",
+  "case18",
+  "case21",
+  "case26",
+  "case28",
+  "case29"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.txt",
+   "moving_landmarks": "moving_landmarks.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
+ "use": "open"
+}

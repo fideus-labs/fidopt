@@ -1,0 +1,119 @@
+"""The corpus: one folder per dataset and per case, the same file names everywhere.
+
+    $IMBENCH_DATA/<dataset>/<case>/
+        fixed.nii.gz, moving.nii.gz              the pair (CT in Hounsfield units)
+        fixed_mask.nii.gz, moving_mask.nii.gz    optional: the masks a method may use, each on its image's grid
+        truth/fixed_labels.nii.gz, truth/moving_labels.nii.gz        optional
+        truth/fixed_labels_<set>.nii.gz, truth/moving_labels_<set>.nii.gz   optional, shown and never ranked
+        truth/fixed_landmarks.csv, truth/moving_landmarks.csv        optional: x,y,z in mm (LPS), one point a row
+
+What a method may read sits beside the pair; what it is scored against sits in truth/, which a method is never given.
+A dataset is described by datasets/<name>/dataset.json in this repository: its modalities, its cases, where it comes
+from. Nothing else about a dataset lives in the code.
+
+Where a dataset has an official split, its test cases are that split. Where it has none, they are drawn: the
+descriptor's ``draw`` states the seed, the count and, when the dataset mixes sources, the strata, and its
+``development`` cases, public for tuning, never enter the draw.
+"""
+import hashlib
+import json
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+REPOSITORY = Path(__file__).resolve().parents[1]
+
+
+def root() -> Path:
+    if "IMBENCH_DATA" not in os.environ:
+        raise SystemExit("IMBENCH_DATA is not set: the folder that holds the corpus, one folder per dataset.")
+    return Path(os.environ["IMBENCH_DATA"])
+
+
+def results() -> Path:
+    """Where rows are written and read: the repository's results, unless IMBENCH_RESULTS names another folder (tuning
+    writes its rows apart, never among the benchmark's)."""
+    return Path(os.environ.get("IMBENCH_RESULTS", REPOSITORY / "results"))
+
+
+def datasets() -> list[str]:
+    return sorted(p.parent.name for p in (REPOSITORY / "datasets").glob("*/dataset.json"))
+
+
+def descriptor(dataset: str) -> dict:
+    return json.loads((REPOSITORY / "datasets" / dataset / "dataset.json").read_text())
+
+
+def tracks() -> dict:
+    return json.loads((REPOSITORY / "datasets" / "tracks.json").read_text())
+
+
+def shuffled(names, salt: str) -> list[str]:
+    """The names in the order of sha256("<salt>:<name>"): a shuffle anyone can redo, whatever the language."""
+    return sorted(names, key=lambda name: hashlib.sha256(f"{salt}:{name}".encode()).hexdigest())
+
+
+def draw(dataset: str, pool: list[str]) -> list[str]:
+    """The dataset's test cases out of the pool (its cases that have a ground truth): the development cases never
+    enter, and each stratum gives in proportion to its share of what is left (largest remainders first)."""
+    info = descriptor(dataset)
+    spec, pool = info["draw"], set(pool) - set(info.get("development", []))
+    strata = [pool & set(s) for s in spec["strata"].values()] if "strata" in spec else [pool]
+    if set().union(*strata) != pool:
+        raise SystemExit(f"{dataset}: the strata do not cover {sorted(pool - set().union(*strata))}")
+    share = [spec["count"] * len(s) / len(pool) for s in strata]
+    take = [int(x) for x in share]
+    for i in sorted(range(len(strata)), key=lambda i: take[i] - share[i])[:spec["count"] - sum(take)]:
+        take[i] += 1
+    return sorted(name for s, k in zip(strata, take) for name in shuffled(s, f"{spec['seed']}:{dataset}")[:k])
+
+
+@dataclass(frozen=True)
+class Case:
+    dataset: str
+    name: str
+    folder: Path
+
+    def _optional(self, relative: str) -> Path | None:
+        path = self.folder / relative
+        return path if path.exists() else None
+
+    @property
+    def fixed(self) -> Path:
+        return self.folder / "fixed.nii.gz"
+
+    @property
+    def moving(self) -> Path:
+        return self.folder / "moving.nii.gz"
+
+    @property
+    def fixed_mask(self) -> Path | None:
+        return self._optional("fixed_mask.nii.gz")
+
+    @property
+    def moving_mask(self) -> Path | None:
+        return self._optional("moving_mask.nii.gz")
+
+    @property
+    def labels(self) -> tuple[Path, Path] | None:
+        pair = self._optional("truth/fixed_labels.nii.gz"), self._optional("truth/moving_labels.nii.gz")
+        return pair if all(pair) else None
+
+    @property
+    def other_labels(self) -> dict[str, tuple[Path, Path]]:
+        """The case's other label sets (tumours that change under treatment, a network's organs next to expert
+        labels): each scored like the labels, shown on the boards and never ranked."""
+        sets = {p.name[len("fixed_labels_"):-len(".nii.gz")]: p for p in sorted((self.folder / "truth").glob("fixed_labels_*.nii.gz"))}
+        return {name: (p, p.with_name(f"moving_labels_{name}.nii.gz")) for name, p in sets.items()
+                if p.with_name(f"moving_labels_{name}.nii.gz").exists()}
+
+    @property
+    def landmarks(self) -> tuple[Path, Path] | None:
+        pair = self._optional("truth/fixed_landmarks.csv"), self._optional("truth/moving_landmarks.csv")
+        return pair if all(pair) else None
+
+
+def cases(dataset: str, names: list[str] | None = None) -> list[Case]:
+    """The dataset's test cases, in the descriptor's order, or the ``names`` asked for."""
+    folder = root() / dataset
+    return [Case(dataset, name, folder / name) for name in names or descriptor(dataset)["cases"]]

@@ -1,0 +1,89 @@
+{
+ "title": "HNTS-MRG 2024",
+ "description": "T2-weighted MR of the neck of one patient with head and neck cancer, before radiotherapy (fixed) and two to four weeks into it (moving) (HNTS-MRG 2024 training set).",
+ "anatomy": "head and neck",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "ants",
+ "split": "10 pairs drawn among the 147 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "2",
+  "3",
+  "4"
+ ],
+ "truth": {
+  "landmarks": "the centre of the primary tumour (GTVp) and the centre of the involved nodes (GTVn) on each image, from the dataset's consensus contours, one pair for each structure both images hold: 1 or 2 a pair",
+  "labels": "TotalSegmentator (task total_mr) run by us on each image",
+  "tumour": "the dataset's consensus contours on each image, 1 the primary tumour (GTVp) and 2 the involved nodes (GTVn): shown, never ranked",
+  "quality": {
+   "landmarks": "expert",
+   "labels": "automatic",
+   "tumour": "expert"
+  }
+ },
+ "unranked": [
+  "dice",
+  "hd95"
+ ],
+ "origin": [
+  "https://zenodo.org/records/11199559",
+  "https://hntsmrg24.grand-challenge.org/",
+  "https://arxiv.org/abs/2411.18585",
+  "https://doi.org/10.1007/978-3-031-83274-1_1"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0",
+ "use": "non-commercial",
+ "licence_note": "The Zenodo record and its LICENSE.txt give CC BY-NC 4.0; the challenge's overview paper (section 2.3) says the training data were released under CC BY 4.0. The stricter one is followed: no commercial use without the organisers' agreement (hntsmrg2024@gmail.com).",
+ "notes": [
+  "The tumour shrinks between the two scans. On the 13 cases built, the mid-RT primary tumour holds 0 to 0.95 of its pre-RT volume (median 0.33), the nodes 0.11 to 2.2 (median 0.66). Even a perfect registration of the anatomy cannot make the two contours overlap, and an overlap score would reward a field that stretches the small tumour over the large one: the contours are a label set of their own, shown (dice_tumour) and never ranked. The board therefore ranks the distance between the centres of the two contours, which a tumour shrinking evenly keeps in place: where a method carries the tumour, as contour propagation needs. What happens to the tissue inside a tumour that regressed nobody can observe.",
+  "Uneven regression moves a centre by an amount nobody measured. On the 13 cases built, the provider's own deformable registration (elastix B-spline, mid-RT fixed) leaves the centres 0.7 to 11 mm apart, about as far as the corpus's rigid alignment (0.8 to 8.8 mm): part of what is left on a pair may be no registration error at all, and no method can be expected to reach zero.",
+  "One or two points a case: the primary tumour and the nodes, all the nodes of a side taken together as the dataset labels them. A case's error rests on one or two points, and the centre of several nodes moves when one shrinks more than the others. A structure on one image only gives no pair: of the test cases, 105, 177 and 34 are scored on the nodes alone (a small primary tumour on 105 and 34 is gone at mid-RT), 80 on the primary tumour alone. The complete responses at mid-RT (21, 25, 29 and 42) give no pair; they stay in the pool, with the labels only.",
+  "The contours are the STAPLE consensus of 3 to 4 physicians, each contouring alone with the patient's chart and earlier imaging, then checked by a senior radiation oncologist, who decided where the physicians disagreed widely. The physicians agree less at mid-RT (median Dice between two of them 0.56 for the primary tumour, 0.81 for the nodes) than before treatment (0.75 and 0.85). On mid-RT they could use their registered pre-RT contours as a reference: a mid-RT contour may carry the shape a registration gave it.",
+  "The labels come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy. The board ranks on the centres of the experts' contours; the label overlap is shown, not ranked. In this field of view the network finds the cervical vertebrae (one label for all), the intervertebral discs, the spinal cord, the bottom of the brain and, at the edges, fragments of the back muscles, clavicles, scapulae and humeri. After the rigid alignment the vertebrae overlap 0.65 to 0.88 and the cord 0.70 to 0.91 on the 13 cases built: the neck is not bent the same way at both sessions. The fragments at the edges of the field, often under 1 cm³, overlap little or nothing whatever the field and pull the mean Dice down.",
+  "The two scans come from two sessions, sometimes on two scanners and grids, their frames up to 25 cm apart. The corpus aligns them once with ANTs' rigid stage on mutual information, no annotation used: on the 13 cases built the tumour centres go from 2.5 to 254 mm apart as delivered to 0.8 to 8.8 mm after it. What is left on the 10 test pairs: centre error 3.5 mm (1.0 to 8.8), label Dice 0.59 (0.46 to 0.69), HD95 5.6 mm, tumour Dice 0.60 (0.22 to 0.81). The registered pre-RT image and mask the provider adds to midRT/ are not used.",
+  "The fixed image is the pre-RT T2 as acquired, not the provider's copy registered to mid-RT. The scans are T2-weighted, with or without fat suppression (the same for both scans of a patient), without contrast agent, from 1.5 T and 3 T scanners, with the patient in a thermoplastic mask. Each was cropped by hand from the top of the clavicles to the bottom of the nasal septum: the two fields of view do not end at the same level. The values are as delivered (32-bit floats, no unit).",
+  "The pre-RT scan is 1 to 3 weeks before radiotherapy (Zenodo; 0 to 3 weeks in the paper), the mid-RT scan 2 to 4 weeks into it. 150 training patients of MD Anderson Cancer Center, mostly oropharyngeal cancer or cancer of unknown primary; the challenge's 50 test patients are not public.",
+  "The challenge ranks segmentation, not registration: no outside number to compare with."
+ ],
+ "cases": [
+  "105",
+  "13",
+  "135",
+  "177",
+  "34",
+  "41",
+  "58",
+  "66",
+  "67",
+  "80"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T2.nii.gz",
+   "moving": "moving_T2.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "tumour": [
+     "fixed_GTV.nii.gz",
+     "moving_GTV.nii.gz"
+    ]
+   },
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ }
+}

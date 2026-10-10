@@ -1,0 +1,10 @@
+{
+ "title": "Demons",
+ "device": "cpu",
+ "summary": "ITK's fast symmetric forces Demons as SimpleITK's Demons notebook runs it: 20 iterations, field smoothing 2, pyramid 4, 2, 1.",
+ "source": "https://github.com/InsightSoftwareConsortium/SimpleITK-Notebooks/blob/190ad08ccd84164306a8f574df2d4e7cb1724b3f/Python/66_Registration_Demons.ipynb",
+ "version": "SimpleITK 2.5.6, notebook 190ad08",
+ "licence": "Apache-2.0",
+ "paper": "Thirion, Medical Image Analysis 1998",
+ "monomodal": true
+}

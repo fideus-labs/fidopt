@@ -1,0 +1,71 @@
+{
+ "title": "RESECT",
+ "description": "Intra-operative ultrasound before resection (fixed) and pre-operative FLAIR MR (moving) of one patient with a low-grade glioma (RESECT, the data of the CuRIOUS challenges).",
+ "anatomy": "brain",
+ "setting": "same patient",
+ "modalities": [
+  "us",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 pairs drawn among the 19 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "case01",
+  "case02",
+  "case03"
+ ],
+ "truth": {
+  "landmarks": "the dataset's expert landmark pairs, 15 or 16 a patient",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.11582/2017.00004",
+  "https://doi.org/10.1002/mp.12268",
+  "https://curious2019.grand-challenge.org/Data/"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "notes": [
+  "The two images come in the frame of the neuronavigation system, which is the alignment a surgeon starts from: 1 to 20 mm at the landmarks.",
+  "The ultrasound covers a part of the brain around the tumour; the field is asked on its grid. The mask is where the sweep recorded something.",
+  "The challenge's test landmarks are not public: the pairs are drawn among its 22 training patients."
+ ],
+ "cases": [
+  "case04",
+  "case05",
+  "case06",
+  "case07",
+  "case13",
+  "case16",
+  "case17",
+  "case23",
+  "case24",
+  "case27"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_US.nii.gz",
+   "moving": "moving_FLAIR.nii.gz",
+   "fixed_mask": "fixed_mask.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ },
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "MR to US of the same patient, aligned as delivered by the provider (not voxel for voxel)"
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "title": "Lung-DIR-QA",
+ "description": "Chest CT pairs of one patient (Lung-DIR-QA).",
+ "anatomy": "lung",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "landmarks",
+ "split": "10 pairs drawn among the 27 outside development, by source",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "EMPIRE10": [
+    "case01",
+    "case02",
+    "case03",
+    "case04",
+    "case05",
+    "case06",
+    "case07",
+    "case08",
+    "case09",
+    "case10",
+    "case11",
+    "case12",
+    "case13",
+    "case14",
+    "case15",
+    "case16",
+    "case17"
+   ],
+   "TCGA-LUAD and TCGA-LUSC": [
+    "case18",
+    "case19",
+    "case20",
+    "case21",
+    "case22",
+    "case23",
+    "case24",
+    "case25"
+   ],
+   "clinical": [
+    "case26",
+    "case27",
+    "case28",
+    "case29",
+    "case30"
+   ]
+  }
+ },
+ "development": [
+  "case01",
+  "case02",
+  "case03"
+ ],
+ "truth": {
+  "labels": "TotalSegmentator (task total) run by us on each image",
+  "landmarks": "600 to 2100 vessel-bifurcation landmark pairs a case, found by a semi-automatic pipeline and checked by the dataset's authors",
+  "quality": {
+   "labels": "automatic",
+   "landmarks": "semi-automatic"
+  }
+ },
+ "unranked": [
+  "dice",
+  "hd95"
+ ],
+ "origin": [
+  "https://zenodo.org/records/8200423",
+  "https://github.com/deshanyang/Lung-DIR-QA"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0, but 17 of its 30 pairs are EMPIRE10 scans",
+ "notes": [
+  "The labels come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy.",
+  "The two scans come on different grids with their origin at zero. The corpus aligns them once: the least-squares rigid transform on the pair's own landmark pairs, checked on every pair (landmark error 28 mm as delivered, 9 mm after, every pair closer). The landmarks therefore prepare the pair, the same way for every method. ANTs' rigid on mutual information was tried first and left 17 mm, up to 52 mm on one pair.",
+  "The masks are each image's lung lobes from TotalSegmentator.",
+  "The 30 pairs of the dataset are 17 EMPIRE10 scan pairs (cases 1 to 17), 8 TCGA-LUAD and TCGA-LUSC inspiration and expiration pairs (18 to 25) and 5 clinical pairs (26 to 30): the test pairs are drawn from each in proportion.",
+  "The landmarks are vessel bifurcations found and matched by a semi-automatic procedure, then checked by the dataset's authors: more than 1000 a pair. The board ranks on them; the label overlap is shown, not ranked."
+ ],
+ "cases": [
+  "case04",
+  "case05",
+  "case06",
+  "case09",
+  "case17",
+  "case19",
+  "case22",
+  "case25",
+  "case26",
+  "case30"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "fixed_CT.nii",
+   "moving": "moving_CT.nii",
+   "fixed_mask": {
+    "lobes_of": "fixed_labels.nii.gz"
+   },
+   "fixed_labels": "fixed_labels.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.txt",
+   "moving_mask": {
+    "lobes_of": "moving_labels.nii.gz"
+   },
+   "moving_labels": "moving_labels.nii.gz",
+   "moving_landmarks": "moving_landmarks.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 1
+   },
+   "hu_offset": -1024
+  }
+ },
+ "use": "ask",
+ "licence_note": "EMPIRE10 scans (cases 1 to 17) may not be redistributed nor used for commercial products: ask Deshan Yang's group and the EMPIRE10 organisers, or keep to cases 18 to 30."
+}

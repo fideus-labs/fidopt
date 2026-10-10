@@ -1,0 +1,117 @@
+{
+ "title": "Human Bony Labyrinth",
+ "description": "Clinical CT (fixed) and micro-CT (moving) of one human temporal bone specimen, cropped around the inner ear (Human Bony Labyrinth).",
+ "anatomy": "head and neck",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "microct"
+ ],
+ "aligned": true,
+ "split": "10 pairs drawn among the 20 outside development, by fixation",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "formalin": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "F11",
+    "F12",
+    "F13",
+    "F14",
+    "F15"
+   ],
+   "Thiel": [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T08"
+   ]
+  }
+ },
+ "development": [
+  "F01",
+  "F02",
+  "T01"
+ ],
+ "truth": {
+  "labels": "the bony labyrinth, labelled by an expert in the CT and, separately, in the micro-CT, then carried through the known deformation",
+  "landmarks": "the dataset's five anatomical landmarks and 300 points drawn in the CT, paired through the known deformation",
+  "quality": {
+   "labels": "synthetic",
+   "landmarks": "synthetic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/3355272",
+  "https://doi.org/10.1016/j.dib.2019.104782",
+  "https://doi.org/10.1007/978-3-030-32254-0_1"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "notes": [
+  "The provider registered each micro-CT to its CT (normalized mutual information in Amira, on images cropped around the bony labyrinth, a rigid structure) and delivers both in one frame: as delivered, the two expert labels overlap with a Dice of 0.94 on the test cases (0.88 to 0.96) and their centroids are 0.03 to 0.22 mm apart. The pair leaves nothing to register. The corpus therefore deforms the micro-CT by a known smooth transform (cubic B-spline, knots 4 mm apart, coefficients drawn within 1.5 mm from the case's seed, datasets/BonyLabyrinth/warp/), and the truth follows it exactly: the labels are warped with the image, and the landmark pairs are moved through the transform. The deformation is made by us, not by the body: the bony labyrinth is rigid.",
+  "The deformation is VestibularSchwannoma's (knots 40 mm apart, within 15 mm, on a 210 mm head) scaled by a tenth, since the images here cover 11 to 23 mm a side. On the test cases it moves the points by 0.46 mm on average (0.79 mm at the 95th percentile, two to five CT voxels) and lowers the label overlap from 0.94 to 0.78: the board measures the last half millimetre.",
+  "The labels are the bony labyrinth (cochlea, vestibule and semicircular canals), labelled once in each image by an expert with region growing, thresholding and manual correction, and reviewed by an experienced otologist. They are two readings at two resolutions: through the provider's alignment they overlap with a Dice of 0.94, the most a perfect registration can score here. The label scores move within that margin; the landmarks are exact.",
+  "The landmarks are the centres of the round window, the cochlear basal turn and the oval window, the helicotrema and the centre of the vestibule, placed by an experienced otologist in CT views aligned with the cochlea, one set per specimen in the frame both images share. They score the deformation at five anatomical places; the 300 points, drawn in the CT's foreground (Otsu: the bone), score it over the rest of the crop. The descriptor gives the landmarks along RAS axes: prepare.py changes the sign of x and y, after which the centre of the vestibule falls inside both labels on every case built.",
+  "The micro-CT (0.061 mm isotropic) is resampled onto the CT's grid (0.156 x 0.156 x 0.2 mm) by the deformation, linearly and without smoothing: what the method receives keeps less of the micro-CT's detail, and some of its noise is aliased.",
+  "The micro-CT is not in Hounsfield units: its values reach 15673 in most cases where the CT stops at 3071, and the dataset does not state its scale. It is given as 'microct', so that a method does not apply a CT window to it. In F01 and F02 the provider's resampling left a band of zeros around the rotated micro-CT; where the deformation reaches past the micro-CT's grid, the corpus fills with the image's minimum. Several micro-CTs also hold a small object (3 to 17 mm³ on the cases looked at) at the scanner's ceiling, 15673, where the CT shows water, air or bone; the dataset does not say what it is.",
+  "23 specimens from 23 donors (Institute of Anatomy, University of Bern), 15 embalmed with formalin and 8 with Thiel. The identifiers F01 to F15 and T01 to T08 match those counts, so the draw is stratified by fixation: 7 formalin and 3 Thiel test cases.",
+  "The board measures how well a method recovers a synthetic deformation across a change of modality and of resolution, on a small rigid structure. It says nothing of real deformations. The between-specimen pairs the dataset also allows (CT to CT, with the same labels and landmarks) are not built here."
+ ],
+ "cases": [
+  "F03",
+  "F04",
+  "F06",
+  "F07",
+  "F08",
+  "F09",
+  "F14",
+  "T02",
+  "T06",
+  "T08"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "CT_RAW.nii",
+   "moving": "uCT_RAW.nii",
+   "fixed_labels": "CT_LABELS.nii",
+   "moving_labels": "uCT_LABELS.nii",
+   "fixed_landmarks": "landmarks.txt",
+   "moving_landmarks": "landmarks.txt",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ },
+ "use": "open",
+ "warp": {
+  "amplitude_mm": 1.5,
+  "spacing_mm": 4,
+  "points": 300
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn by people on one image and carried by the known warp"
+  },
+  {
+   "task": "synthesis",
+   "how": "MICROCT to CT of the same patient, aligned by construction before the known warp"
+  }
+ ]
+}

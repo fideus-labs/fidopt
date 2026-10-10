@@ -1,0 +1,698 @@
+[
+ {
+  "name": "3D Slicer Markups",
+  "url": "https://slicer.readthedocs.io/en/latest/user_guide/modules/markups.html",
+  "what": "Human point lists on any 3D/2D image in linked views, saved as .mrk.json/.fcsv; base for two-reader landmark protocols",
+  "licence": "3D Slicer licence (BSD-style, commercial use allowed)",
+  "use": "open",
+  "note": "Most practical tool for 20 landmarks x 10 pairs by two readers."
+ },
+ {
+  "name": "AALNet",
+  "url": "https://huggingface.co/omskim/AALNet",
+  "what": "33 landmarks on posteroanterior cephalograms (2D X-ray)",
+  "licence": "weights CC BY-NC 4.0 (gated on Hugging Face); code licence not asserted on GitHub",
+  "use": "non-commercial",
+  "note": "Single-hospital training data."
+ },
+ {
+  "name": "Abaqus (Dassault Systemes SIMULIA)",
+  "url": "https://www.3ds.com/products/simulia/abaqus/standard",
+  "what": "Commercial finite element solver for biomechanical deformation with known displacement",
+  "licence": "commercial licence (paid)",
+  "use": "ask",
+  "note": "Only if a team already holds a licence; open solvers cover the need."
+ },
+ {
+  "name": "airlab",
+  "url": "https://github.com/airlab-unibas/airlab",
+  "what": "PyTorch registration library whose transformation models can generate known random warps on 2D/3D images",
+  "licence": "code Apache-2.0",
+  "use": "open",
+  "note": "Maintenance status unverified."
+ },
+ {
+  "name": "ANTs displacement field tools",
+  "url": "https://github.com/ANTsX/ANTs",
+  "what": "SimulateDisplacementField makes random smooth fields; antsApplyTransforms and antsApplyTransformsToPoints warp images and landmarks exactly",
+  "licence": "code Apache-2.0",
+  "use": "open",
+  "note": "ITK (Apache-2.0) offers the same transforms programmatically."
+ },
+ {
+  "name": "ArtiSynth",
+  "url": "https://www.artisynth.org/",
+  "what": "Combined rigid and finite element biomechanical modelling for known deformations",
+  "licence": "'freely available under the 2-clause BSD license'",
+  "use": "open",
+  "note": "Java toolkit."
+ },
+ {
+  "name": "AutoAFIDs",
+  "url": "https://github.com/afids/autoafids",
+  "what": "32 anatomical fiducials (AFIDs) on T1w brain MRI, BIDS app",
+  "licence": "code MIT; models fetched by the app, no separate weights licence written (unverified)",
+  "use": "open",
+  "note": "AFIDs is a validated human protocol, so automatic points can be checked by people with the same protocol."
+ },
+ {
+  "name": "AutoMorph",
+  "url": "https://github.com/rmaphoh/AutoMorph",
+  "what": "Retinal vessel, artery/vein and optic disc labels on colour fundus photographs; vessel junctions give landmarks",
+  "licence": "code Apache-2.0; weights licence not written",
+  "use": "unknown",
+  "note": "For 2D retina registration where FIRE-style landmarks are missing."
+ },
+ {
+  "name": "BiomedParse (v1 2D, v2 3D)",
+  "url": "https://github.com/microsoft/BiomedParse",
+  "what": "Text-prompted segmentation and detection across many modalities (CT, MR, ultrasound, X-ray, pathology and more)",
+  "licence": "code Apache-2.0; weights CC BY-NC-SA 4.0 (Hugging Face microsoft/BiomedParse, gated)",
+  "use": "non-commercial",
+  "note": "Licence trap: Apache code, non-commercial gated weights."
+ },
+ {
+  "name": "BrainSegFounder",
+  "url": "https://github.com/lab-smile/BrainSegFounder",
+  "what": "Brain tumour and stroke lesion labels on MR (fine-tuned on BraTS, ATLAS)",
+  "licence": "code GPL-3.0; weights on Google Drive, no separate licence written",
+  "use": "unknown",
+  "note": "Pretrained on UK Biobank (terms unverified); lesion labels are rarely a registration check, low priority."
+ },
+ {
+  "name": "CADS",
+  "url": "https://github.com/murong-xu/CADS",
+  "what": "Labels for 167 structures on CT (whole body)",
+  "licence": "code Apache-2.0; weights in variants: reference = 'CADS customized model license' (plus EXACT09, LOLA11, SLIVER07, EMPIRE10 terms), research = CC BY-NC-SA 4.0, open = CC BY-SA 4.0 (commercial allowed, share-alike), CADS-region = customized licence",
+  "use": "open",
+  "note": "Pick the 'open' variant for commercial use (weaker on some head-neck structures). The reference model was trained on EMPIRE10, a registration benchmark: leakage risk if EMPIRE10 pairs are scored."
+ },
+ {
+  "name": "Cellpose (incl. Cellpose-SAM)",
+  "url": "https://github.com/MouseLand/cellpose",
+  "what": "Cell and nucleus masks in 2D/3D microscopy; centroids give landmarks for microscopy pairs",
+  "licence": "code BSD-3-Clause; weights bsd-3-clause on Hugging Face mouseland/cellpose-sam, but README: 'All Cellpose models are trained on data that is licensed under CC-BY-NC'",
+  "use": "ask",
+  "note": "Licence trap: permissive code and weights tag, non-commercial training data."
+ },
+ {
+  "name": "CephViT (NLM)",
+  "url": "https://huggingface.co/nlm-dir/CephViT",
+  "what": "Cephalometric landmarks on lateral cephalograms (2D X-ray)",
+  "licence": "README licence 'OpenMDW 1.1' (terms not read, unverified)",
+  "use": "open",
+  "note": "Checkpoint is encrypted with a key published in the README; confirm OpenMDW terms before use."
+ },
+ {
+  "name": "corrField + Foerstner keypoints (Lung250M-4B repo)",
+  "url": "https://github.com/multimodallearning/Lung250M-4B",
+  "what": "Automatic dense keypoint correspondences between paired lung CT scans (pseudo truth used for Lung250M-4B), Foerstner interest points, also a grand-challenge algorithm",
+  "licence": "code Apache-2.0",
+  "use": "open",
+  "note": "Circularity trap: corrField-style methods score unfairly well on corrField truth; use only with human verification of a sample."
+ },
+ {
+  "name": "COSTA / CESAR",
+  "url": "https://github.com/iMED-Lab/COSTA",
+  "what": "Cerebrovascular labels on TOF-MRA",
+  "licence": "code Apache-2.0; pretrained CESAR weights on Zenodo 10957925 CC BY 4.0",
+  "use": "open",
+  "note": "The COSTA dataset itself is restricted access; the weights are open."
+ },
+ {
+  "name": "CrossKEY",
+  "url": "https://github.com/morozovdd/crosskey",
+  "what": "Learned 3D keypoint detector and descriptor matching MR to intraoperative ultrasound",
+  "licence": "code MIT; weights licence not written",
+  "use": "open",
+  "note": "One of the few multimodal 3D keypoint tools; check weights availability."
+ },
+ {
+  "name": "CT-FM",
+  "url": "https://github.com/project-lighter/CT-FM",
+  "what": "CT foundation features (embeddings) for finding corresponding anatomy, plus a fine-tuned SegResNet segmenter",
+  "licence": "code MIT; weights Apache-2.0 (Hugging Face project-lighter/ct_fm_feature_extractor and ct_fm_segresnet)",
+  "use": "open",
+  "note": "Open weights; features can rank candidate correspondences for human checking."
+ },
+ {
+  "name": "CVAT",
+  "url": "https://github.com/cvat-ai/cvat",
+  "what": "Web annotation of 2D points and skeletons (and video frames) by teams",
+  "licence": "code MIT",
+  "use": "open",
+  "note": "Self-hosted avoids the commercial cloud; fits video and 2D pairs."
+ },
+ {
+  "name": "deeds (deedsBCV)",
+  "url": "https://github.com/mattiaspaul/deedsBCV",
+  "what": "Dense discrete deformable registration for CT/MR; proposes candidate correspondences for people to verify",
+  "licence": "code MIT",
+  "use": "open",
+  "note": "Candidate generator only; never the truth itself for methods of the same family."
+ },
+ {
+  "name": "DeepDRR",
+  "url": "https://github.com/arcadelab/deepdrr",
+  "what": "Physics-based X-ray simulation from CT with known C-arm geometry: exact 2D/3D truth with realistic images",
+  "licence": "code GPL-3.0",
+  "use": "open",
+  "note": "More realistic than plain DRRs; GPL only on redistribution."
+ },
+ {
+  "name": "DeepReg",
+  "url": "https://github.com/DeepRegNet/DeepReg",
+  "what": "Registration library with random affine and dense-field augmentation that yields known transforms",
+  "licence": "code Apache-2.0",
+  "use": "open",
+  "note": "TensorFlow based."
+ },
+ {
+  "name": "DiffDRR",
+  "url": "https://github.com/eigenvivek/DiffDRR",
+  "what": "Digitally reconstructed radiographs from CT at known poses: exact 2D/3D registration truth",
+  "licence": "code MIT",
+  "use": "open",
+  "note": "Simple realism; good for 2D/3D tracks."
+ },
+ {
+  "name": "DINOv2",
+  "url": "https://github.com/facebookresearch/dinov2",
+  "what": "Dense self-supervised features for matching points between 2D images or slices (retina, microscopy, X-ray), basis of DINO-Reg and RoMa",
+  "licence": "code Apache-2.0; weights Apache-2.0 (Hugging Face facebook/dinov2-base)",
+  "use": "open",
+  "note": "Fully open feature backbone."
+ },
+ {
+  "name": "DINOv3",
+  "url": "https://ai.meta.com/resources/models-and-libraries/dinov3-license/",
+  "what": "Dense self-supervised features (successor to DINOv2) for correspondence search",
+  "licence": "DINOv3 License: royalty-free, commercial use not barred; must show 'Built with DINOv3' when distributed, no military use; Hugging Face access gated (manual)",
+  "use": "ask",
+  "note": "Commercial use allowed with conditions, but access needs a manual request."
+ },
+ {
+  "name": "elastix / transformix point mapping",
+  "url": "https://github.com/SuperElastix/elastix",
+  "what": "Maps landmark sets through a transform (transformix -def) and registers with landmark pairs (CorrespondingPointsEuclideanDistanceMetric)",
+  "licence": "code Apache-2.0",
+  "use": "open",
+  "note": "Transfers landmarks to the second image before a person corrects them."
+ },
+ {
+  "name": "FastSurfer",
+  "url": "https://github.com/Deep-MI/FastSurfer",
+  "what": "Whole-brain parcellation (DKT atlas) and cortical surfaces on T1 MR",
+  "licence": "code Apache-2.0; weights from the project releases under the repo licence; surface pipeline needs a FreeSurfer licence file",
+  "use": "open",
+  "note": "Only the surface module needs the FreeSurfer licence file (free, from a registration form); the asegdkt segmentation does not (per README module list)."
+ },
+ {
+  "name": "FEBio",
+  "url": "https://febio.org/",
+  "what": "Nonlinear finite element biomechanics: realistic tissue deformation (breast compression, organ shift) with known displacement",
+  "licence": "code MIT (GitHub febiosoftware/FEBio)",
+  "use": "open",
+  "note": "Needs meshes from segmentations; physically plausible warps."
+ },
+ {
+  "name": "Fiji: BigWarp + Landmark Correspondences",
+  "url": "https://imagej.net/plugins/bigwarp",
+  "what": "Interactive landmark pairs on two 2D/3D images with live thin-plate warp (BigDataViewer, very large images); SIFT feature points and landmark-based transforms",
+  "licence": "BigWarp GPL-2.0; mpicbg (Landmark Correspondences, SIFT) GPL-2.0",
+  "use": "open",
+  "note": "Best tool for large microscopy volumes; exports landmark CSV and transforms."
+ },
+ {
+  "name": "ITK MaskFeaturePointSelectionFilter",
+  "url": "https://itk.org/Doxygen/html/classitk_1_1MaskFeaturePointSelectionFilter.html",
+  "what": "Selects distinctive 3D feature points (high local variance) inside a mask, used with block matching",
+  "licence": "code Apache-2.0",
+  "use": "open",
+  "note": "Building block for automatic landmark candidates; pair with block matching then a human check."
+ },
+ {
+  "name": "ITK-SNAP",
+  "url": "http://www.itksnap.org/",
+  "what": "Semi-automatic 3D labels (active contours) and manual annotation on CT/MR",
+  "licence": "code GPL-3.0",
+  "use": "open",
+  "note": "Free desktop tool; GPL only binds redistribution."
+ },
+ {
+  "name": "KeyMorph / BrainMorph",
+  "url": "https://github.com/alanqrwang/keymorph",
+  "what": "Learned corresponding keypoints on brain MR (many contrasts), closed-form transform from them",
+  "licence": "code MIT; BrainMorph weights on Cornell Box and IXI weights in releases, no weights licence written",
+  "use": "unknown",
+  "note": "Keypoints are learned by registration, so not independent truth; candidates only."
+ },
+ {
+  "name": "Label Studio",
+  "url": "https://github.com/HumanSignal/label-studio",
+  "what": "Web labelling of 2D keypoints, boxes, masks",
+  "licence": "code Apache-2.0",
+  "use": "open",
+  "note": "2D only."
+ },
+ {
+  "name": "LightGlue",
+  "url": "https://github.com/cvg/LightGlue",
+  "what": "Fast 2D keypoint matcher; pairs with DISK, ALIKED or SuperPoint keypoints",
+  "licence": "code and LightGlue weights Apache-2.0; DISK Apache-2.0; ALIKED BSD-3-Clause; SuperPoint 'a different, restrictive license' (Magic Leap)",
+  "use": "open",
+  "note": "Licence trap: use DISK or ALIKED + LightGlue; SuperPoint + LightGlue is non-commercial."
+ },
+ {
+  "name": "LoFTR",
+  "url": "https://github.com/zju3dv/LoFTR",
+  "what": "Detector-free dense 2D matching (keypoint pairs) between images",
+  "licence": "code Apache-2.0; weights on Google Drive, no separate licence written; indoor model trained on ScanNet, outdoor on MegaDepth; the optimal-transport variant needs Magic Leap SuperGlue code ('strict licence', not shipped)",
+  "use": "open",
+  "note": "Licence trap: use the dual-softmax outdoor model; the optimal-transport variant pulls non-commercial SuperGlue code, and ScanNet terms are non-commercial (unverified effect on weights)."
+ },
+ {
+  "name": "lungmask",
+  "url": "https://github.com/JoHof/lungmask",
+  "what": "Left/right lung and lobe labels on chest CT (R231, LTRCLobes, fused)",
+  "licence": "code Apache-2.0; weights from the project releases, no separate licence written",
+  "use": "open",
+  "note": "LTRCLobes was trained on an LTRC subset (data terms unverified). Lobes are a good check for inhale-exhale CT."
+ },
+ {
+  "name": "MatchAnything",
+  "url": "https://github.com/zju3dv/MatchAnything",
+  "what": "Cross-modality 2D matcher (trained for medical, remote sensing, thermal) giving keypoint pairs across modalities",
+  "licence": "Project Registration License (PRL) v1.0: free for research and personal use; any company or organisation project, commercial or not, 'is permitted free of charge, provided that the Project Use is registered before such use begins' (Google Form); Hugging Face eloftr card apache-2.0",
+  "use": "ask",
+  "note": "Licence trap: free but a registration form is required before any organisational use."
+ },
+ {
+  "name": "MedLAM / MedLSAM",
+  "url": "https://github.com/openmedlab/MedLSAM",
+  "what": "Few-shot anatomical point localisation on CT (place a point once on a template, find it in new scans)",
+  "licence": "GitHub licence field Apache-2.0, but README: 'This project is under the CC-BY-NC 4.0 license'; MedLAM checkpoint on Google Drive",
+  "use": "non-commercial",
+  "note": "Licence trap: the repo metadata and README disagree; the README is non-commercial."
+ },
+ {
+  "name": "MedSAM",
+  "url": "https://github.com/bowang-lab/MedSAM",
+  "what": "2D box-prompted segmentation across CT, MR, X-ray, ultrasound, endoscopy, fundus, pathology (slice by slice for 3D)",
+  "licence": "code Apache-2.0; weights Apache-2.0 (Hugging Face wanglab/medsam-vit-base card)",
+  "use": "open",
+  "note": "Needs a person to draw boxes: speeds human labelling, not automatic. Training data mix had varied licences (unverified per dataset)."
+ },
+ {
+  "name": "MedSAM2",
+  "url": "https://github.com/bowang-lab/MedSAM2",
+  "what": "Prompted 3D and video segmentation (CT, MR, PET, ultrasound, endoscopy video), propagates a mask through slices or frames",
+  "licence": "code Apache-2.0; weights CC BY-SA 4.0 (Hugging Face wanglab/MedSAM2)",
+  "use": "open",
+  "note": "Commercial use allowed but share-alike on derived weights; outputs (labels) are not weights."
+ },
+ {
+  "name": "MeVisLab",
+  "url": "https://mevislab.de/mevislab/versions-and-licensing",
+  "what": "Visual programming for custom landmarking and review tools",
+  "licence": "proprietary: free SDK with limits (non-commercial), paid non-commercial licence, paid commercial Professional SDK",
+  "use": "ask",
+  "note": "Commercial use needs a paid licence."
+ },
+ {
+  "name": "MITK Workbench",
+  "url": "https://www.mitk.org/",
+  "what": "Point set annotation and labels on 3D/4D images, point-based registration",
+  "licence": "code BSD-3-Clause",
+  "use": "open",
+  "note": "Also hosts nnInteractive."
+ },
+ {
+  "name": "MONAI Auto3DSeg",
+  "url": "https://github.com/Project-MONAI/MONAI",
+  "what": "Trains an ensemble segmenter for any 3D modality from your labelled images",
+  "licence": "code Apache-2.0; no pretrained weights",
+  "use": "open",
+  "note": "Alternative to nnU-Net; needs labels to train."
+ },
+ {
+  "name": "MONAI Label",
+  "url": "https://github.com/Project-MONAI/MONAILabel",
+  "what": "AI-assisted labelling server for 3D Slicer, OHIF, QuPath (DeepEdit, segmentation apps)",
+  "licence": "code Apache-2.0",
+  "use": "open",
+  "note": "Check the licence of any model an app downloads (some MONAI bundles are non-commercial)."
+ },
+ {
+  "name": "MONAI Model Zoo bundles",
+  "url": "https://github.com/Project-MONAI/model-zoo",
+  "what": "Per-bundle segmenters: whole-body CT (104 classes, TotalSegmentator data), spleen, pancreas, renal, brain, prostate MR, ventricles, pathology nuclei; also a valve landmark regressor",
+  "licence": "per bundle: most bundles Apache-2.0 for code and weights; vista3d, vista2d, maisi_ct_generative weights NVIDIA non-commercial; multi_organ_segmentation 'Private Use, Non-Commercial, Non-Reverse-Engineering License'; each bundle's data_license.txt lists third-party training data (renalStructures_CECT data CC BY-NC-SA 4.0)",
+  "use": "ask",
+  "note": "Check LICENSE and docs/data_license.txt of each bundle before use; wholeBody_ct_segmentation is Apache-2.0 and trained on TotalSegmentator data."
+ },
+ {
+  "name": "MONAI Rand3DElastic / RandDeformGrid",
+  "url": "https://github.com/Project-MONAI/MONAI",
+  "what": "Random elastic and grid deformations of 2D/3D images with known fields",
+  "licence": "code Apache-2.0",
+  "use": "open",
+  "note": "Same caveat as TorchIO."
+ },
+ {
+  "name": "MONAI valve_landmarks bundle",
+  "url": "https://github.com/Project-MONAI/model-zoo/tree/dev/models/valve_landmarks",
+  "what": "10 valve-insertion landmarks on 2D cine cardiac MR (2-, 3-, 4-chamber views)",
+  "licence": "code and weights MIT (bundle LICENSE)",
+  "use": "open",
+  "note": "Training data private; useful for 2D+t cardiac MR frame pairs."
+ },
+ {
+  "name": "MOOSE",
+  "url": "https://github.com/ENHANCE-PET/MOOSE",
+  "what": "Whole-body organ, bone, muscle, vessel labels on CT (PET/CT studies)",
+  "licence": "code Apache-2.0; models 'CC BY 4.0' (README badge); a commercial version is offered through Zenta",
+  "use": "open",
+  "note": "Good for PET/CT and longitudinal whole-body CT pairs."
+ },
+ {
+  "name": "MRSegmentator",
+  "url": "https://github.com/hhaentze/MRSegmentator",
+  "what": "Labels for 40 classes on MR and CT of abdomen/pelvis/thorax, plus 10 MR body-composition classes",
+  "licence": "code Apache-2.0; weights auto-downloaded from the project, no separate weights licence written (repo Apache-2.0)",
+  "use": "open",
+  "note": "Useful for MR-CT and MR-MR abdominal pairs; nnU-Net based."
+ },
+ {
+  "name": "napari + affinder",
+  "url": "https://github.com/jni/affinder",
+  "what": "nD points layers on large arrays; affinder fits an affine from clicked correspondence points between two images",
+  "licence": "napari BSD-3-Clause; affinder BSD-3-Clause",
+  "use": "open",
+  "note": "Good for microscopy and OME-Zarr pairs; nnInteractive plugin adds labels (non-commercial weights)."
+ },
+ {
+  "name": "NaviAirway",
+  "url": "https://github.com/AntonotnaWang/NaviAirway",
+  "what": "Airway tree labels on chest CT (branch points give landmarks)",
+  "licence": "code MIT; trained on EXACT09 and LIDC-IDRI; released weights not confirmed",
+  "use": "unknown",
+  "note": "TotalSegmentator lung_vessels (open) already gives airways; NaviAirway reaches finer branches (unverified)."
+ },
+ {
+  "name": "Neuroglancer",
+  "url": "https://github.com/google/neuroglancer",
+  "what": "Web viewer for huge volumes (precomputed, N5, Zarr) with point annotations shared through the URL state",
+  "licence": "code Apache-2.0",
+  "use": "open",
+  "note": "For large-volume pairs where desktop tools cannot load the data."
+ },
+ {
+  "name": "NiftySim",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4488488/",
+  "what": "GPU nonlinear finite element soft-tissue simulation (TLED) for known deformations",
+  "licence": "BSD-3-Clause on the dockerised copy github.com/eloygarcia/niftysim; original licence unverified",
+  "use": "open",
+  "note": "Old CUDA code; licence of the original distribution not seen."
+ },
+ {
+  "name": "nnInteractive (+ napari plugin, Slicer, MITK)",
+  "url": "https://github.com/MIC-DKFZ/nnInteractive",
+  "what": "Fast human-in-the-loop 3D labels from points, boxes, scribbles and lasso on any 3D modality",
+  "licence": "code Apache-2.0; checkpoint 'Creative Commons Attribution Non Commercial Share Alike 4.0' (README); napari-nninteractive plugin Apache-2.0",
+  "use": "non-commercial",
+  "note": "Licence trap: the tool is Apache but the only official checkpoint is CC BY-NC-SA 4.0; the library prints the licence at load."
+ },
+ {
+  "name": "nnU-Net (framework)",
+  "url": "https://github.com/MIC-DKFZ/nnUNet",
+  "what": "Trains a segmenter for any modality from your own labelled images, then labels both images of every pair",
+  "licence": "code Apache-2.0; no pretrained weights in v2",
+  "use": "open",
+  "note": "The engine behind TotalSegmentator, MRSegmentator, CADS, MOOSE; truth only as good as the training labels."
+ },
+ {
+  "name": "nnU-Net v1 pretrained models",
+  "url": "https://zenodo.org/records/4003545",
+  "what": "Labels for the Medical Segmentation Decathlon and other challenge tasks (CT, MR)",
+  "licence": "weights CC BY-NC 4.0 (Zenodo record)",
+  "use": "non-commercial",
+  "note": "Licence trap: the code is Apache-2.0 but the released v1 weights are non-commercial."
+ },
+ {
+  "name": "OHIF Viewer",
+  "url": "https://ohif.org/",
+  "what": "Web DICOM viewer with measurement tools for remote readers",
+  "licence": "code MIT",
+  "use": "open",
+  "note": "Point probes exist but 3D landmark workflow is basic; good for distributed reading."
+ },
+ {
+  "name": "OmniGlue",
+  "url": "https://github.com/google-research/omniglue",
+  "what": "Generalisable 2D keypoint matching (SuperPoint keypoints + DINOv2 guidance)",
+  "licence": "code Apache-2.0; uses SuperPoint weights from rpautrat/SuperPoint (MIT re-implementation) and DINOv2 (Apache-2.0); OmniGlue weights licence not written separately",
+  "use": "open",
+  "note": "Uses the MIT SuperPoint re-implementation, not Magic Leap's non-commercial one."
+ },
+ {
+  "name": "plastimatch synth-vf / warp",
+  "url": "https://plastimatch.org/plastimatch.html",
+  "what": "synth-vf creates synthetic vector fields; warp applies them to images, structures and 3D Slicer landmark files",
+  "licence": "BSD-style licence (plastimatch.org)",
+  "use": "open",
+  "note": "Radiotherapy-oriented; handles DICOM-RT structures."
+ },
+ {
+  "name": "QuPath",
+  "url": "https://qupath.github.io/",
+  "what": "Point and region annotations on whole-slide images; cell detection gives centroids",
+  "licence": "code GPL-3.0",
+  "use": "open",
+  "note": "For histology section pairs (restains, serial sections)."
+ },
+ {
+  "name": "RoMa",
+  "url": "https://github.com/Parskatt/RoMa",
+  "what": "Dense 2D matching with DINOv2 features, robust to appearance change",
+  "licence": "README: 'All our code except DINOv2 is MIT license', DINOv2 Apache-2.0; weights licence not written separately",
+  "use": "open",
+  "note": "Indoor variant trained on ScanNet (same caveat as LoFTR)."
+ },
+ {
+  "name": "SAM / UAE anatomical embeddings (Alibaba DAMO)",
+  "url": "https://github.com/alibaba-damo-academy/self-supervised-anatomical-embedding-v2",
+  "what": "Pixel-wise anatomical embeddings that find the corresponding point of a template landmark in another CT (one-shot landmark transfer)",
+  "licence": "code MIT; checkpoints on ModelScope, licence not seen (unverified)",
+  "use": "unknown",
+  "note": "Strong candidate generator for CT landmarks; weights licence must be checked on ModelScope."
+ },
+ {
+  "name": "SAM 2 / SAM 2.1 (Meta)",
+  "url": "https://github.com/facebookresearch/sam2",
+  "what": "Prompted segmentation and mask tracking in 2D images and video; works on microscopy and endoscopy frames",
+  "licence": "code Apache-2.0; weights Apache-2.0 (Hugging Face facebook/sam2.1-hiera-large)",
+  "use": "open",
+  "note": "Base of MedSAM2 and many Slicer/napari tools; fully open."
+ },
+ {
+  "name": "SAM-Med3D",
+  "url": "https://github.com/uni-medical/SAM-Med3D",
+  "what": "Point-prompted 3D segmentation on many CT/MR targets",
+  "licence": "code Apache-2.0; weights on Hugging Face blueyo0/SAM-Med3D with no licence tag",
+  "use": "unknown",
+  "note": "Trained on SA-Med3D-140K, a mix of public datasets with their own licences; weights licence not written."
+ },
+ {
+  "name": "SIFT3D",
+  "url": "https://github.com/bbrister/SIFT3D",
+  "what": "3D SIFT keypoints and descriptors with RANSAC matching on any 3D image (CT, MR)",
+  "licence": "code MIT",
+  "use": "open",
+  "note": "Old but open; gives candidate landmark pairs for human checking."
+ },
+ {
+  "name": "Simul@trophy",
+  "url": "https://github.com/Inria-Asclepios/simul-atrophy",
+  "what": "Longitudinal brain MRIs with known atrophy deformation fields from a biophysical model",
+  "licence": "BSD-style licence with required citations (Copyright INRIA 2016)",
+  "use": "open",
+  "note": "Known small longitudinal brain changes; good for subtle-change tracks."
+ },
+ {
+  "name": "Slicer Landmark Registration module",
+  "url": "https://github.com/Slicer/LandmarkRegistration",
+  "what": "Paired landmark placement on fixed and moving images with live affine/thin-plate warp preview",
+  "licence": "License.txt follows the 3D Slicer licence text (BSD-style; first lines seen)",
+  "use": "open",
+  "note": "Bundled with Slicer; the live warp shows the next landmark's likely position, which speeds pairing (watch for bias)."
+ },
+ {
+  "name": "SlicerMorph (ALPACA, MALPACA)",
+  "url": "https://github.com/SlicerMorph/SlicerMorph",
+  "what": "Fast landmarking on 3D models/volumes, semi-landmarks, and automated landmark transfer from one or several templates (ALPACA, MALPACA)",
+  "licence": "code BSD-2-Clause",
+  "use": "open",
+  "note": "MALPACA transfers a person's template landmarks to new scans; then a person corrects them."
+ },
+ {
+  "name": "SOFA",
+  "url": "https://www.sofa-framework.org/",
+  "what": "Real-time finite element simulation of soft tissue for surgical deformation with known fields",
+  "licence": "code LGPL-2.1",
+  "use": "open",
+  "note": "LGPL allows commercial use when linked."
+ },
+ {
+  "name": "StarDist",
+  "url": "https://github.com/stardist/stardist",
+  "what": "Nucleus instances in 2D fluorescence and H&E images, 3D models trainable",
+  "licence": "code BSD-3-Clause; pretrained models: no separate licence; 2D_versatile_fluo trained on a DSB 2018 subset, 2D_versatile_he on MoNuSeg 2018 + TNBC",
+  "use": "ask",
+  "note": "MoNuSeg data terms likely non-commercial (unverified); fluorescence model is the safer one."
+ },
+ {
+  "name": "STU-Net",
+  "url": "https://github.com/uni-medical/STU-Net",
+  "what": "Labels on CT from models pretrained on TotalSegmentator (S/B/L/H sizes), fine-tunable on new tasks",
+  "licence": "code Apache-2.0; weights on Google Drive/Baidu, no separate licence written (repo Apache-2.0)",
+  "use": "open",
+  "note": "Weights licence inferred from the repo; mostly useful as a fine-tuning start."
+ },
+ {
+  "name": "SuperPoint / SuperGlue (Magic Leap)",
+  "url": "https://github.com/magicleap/SuperGluePretrainedNetwork",
+  "what": "2D keypoints and matches",
+  "licence": "'ACADEMIC OR NON-PROFIT ORGANIZATION NONCOMMERCIAL RESEARCH USE ONLY' (as stated on Hugging Face ETH-CVG/lightglue_superpoint, implied by SuperPoint)",
+  "use": "non-commercial",
+  "note": "Licence trap: Hugging Face transformers ports (magic-leap-community/superpoint, lightglue_superpoint) inherit it."
+ },
+ {
+  "name": "SuPreM / AbdomenAtlas models (JHU)",
+  "url": "https://github.com/MrGiovanni/SuPreM",
+  "what": "Abdominal organ and tumour labels on CT (25+ classes, pretrained backbones)",
+  "licence": "GitHub LICENSE: 'openly licensed via CC BY-NC-ND' (both SuPreM and AbdomenAtlas repos); Hugging Face MrGiovanni/SuPreM card says apache-2.0",
+  "use": "ask",
+  "note": "Licence trap: the two pages conflict; treat as non-commercial no-derivatives until JHU confirms."
+ },
+ {
+  "name": "SynthMorph label-to-image generator (voxelmorph + neurite)",
+  "url": "https://github.com/voxelmorph/voxelmorph",
+  "what": "Images of arbitrary contrast synthesised from label maps with known random warps; exact multimodal truth by construction",
+  "licence": "code Apache-2.0 (voxelmorph, neurite); SynthMorph model files on the FreeSurfer server, licence not written; FreeSurfer build under the FreeSurfer licence",
+  "use": "open",
+  "note": "Good for multimodal brain tracks; images look synthetic."
+ },
+ {
+  "name": "SynthSeg",
+  "url": "https://github.com/BBillot/SynthSeg",
+  "what": "Brain labels (whole-brain parcellation) on MR of any contrast and resolution, also CT; its generator makes images of any contrast from one label map, so aligned multimodal pairs by construction",
+  "licence": "code Apache-2.0; weights via UCL SharePoint, no separate weights licence (repo Apache-2.0); also shipped in FreeSurfer (mri_synthseg) under the FreeSurfer licence",
+  "use": "open",
+  "note": "Contrast-agnostic, so the same label protocol on both images of a multimodal brain pair."
+ },
+ {
+  "name": "SynthStrip",
+  "url": "https://surfer.nmr.mgh.harvard.edu/docs/synthstrip/",
+  "what": "Brain masks on any MR contrast, CT, PET",
+  "licence": "FreeSurfer Software License: royalty-free licence to use, modify and distribute, 'including ... incorporate the Software into proprietary programs'; 'designed for research purposes only' (not FDA reviewed)",
+  "use": "open",
+  "note": "FreeSurfer licence is permissive (commercial allowed). Full FreeSurfer install needs a free licence key from a registration form; standalone SynthStrip container key need unverified."
+ },
+ {
+  "name": "TopCoW models (Circle of Willis)",
+  "url": "https://zenodo.org/records/15665435",
+  "what": "13-class Circle of Willis labels on CTA and MRA; centerline skeletons and bifurcations from the CoW masks",
+  "licence": "best TopCoW dockers (Zenodo 15665435): no licence stated; TopCoW 2024 MRA winner weights (Zenodo 14191592) CC BY-NC 4.0; CoW skeletonization nnU-Net weights (Zenodo 17357136) CC BY 4.0 with code at github.com/fmusio/CoW_Centerline_Extraction (no licence file found)",
+  "use": "ask",
+  "note": "Licence trap: the winning MRA model is non-commercial; only the skeletonization weights are clearly open. CoW bifurcations make natural landmarks for brain CTA/MRA pairs."
+ },
+ {
+  "name": "TorchIO RandomElasticDeformation",
+  "url": "https://github.com/fepegar/torchio",
+  "what": "Random smooth B-spline warps applied to a real 3D image and its labels: exact known displacement",
+  "licence": "code Apache-2.0",
+  "use": "open",
+  "note": "Synthetic truth only tests what the warp model can produce; mix with real pairs."
+ },
+ {
+  "name": "TotalSegmentator (licensed tasks)",
+  "url": "https://backend.totalsegmentator.com/license-academic/",
+  "what": "Labels on CT/MR: tissue_types(_mr), tissue_4_types, heartchambers_highres, appendicular_bones(_mr), brain_structures, face(_mr), thigh_shoulder_muscles(_mr), coronary_arteries, aortic_sinuses, brain_aneurysm",
+  "licence": "code Apache-2.0; weights 'Available with a license (free licenses available for non-commercial usage ... For a commercial license contact jakob.wasserthal@usb.ch)'; brain_aneurysm 'CC BY-NC 4.0 license, no commercial license available'",
+  "use": "non-commercial",
+  "note": "Licence trap: free licence is non-commercial and obtained through a web form; body stats and aorta report also need it. brain_aneurysm can never be used commercially."
+ },
+ {
+  "name": "TotalSegmentator (open tasks, CT)",
+  "url": "https://github.com/wasserth/TotalSegmentator",
+  "what": "Labels on CT: 117 structures (task total) plus lung arteries/veins/airways, body, vertebrae_pp, vertebrae_body + discs, liver segments, head-neck, craniofacial, teeth and more; vertebra centroids from masks give landmarks",
+  "licence": "code Apache-2.0; weights of the open tasks 'Openly available for any usage (Apache-2.0 license)'",
+  "use": "open",
+  "note": "Best open default for CT label truth. vertebrae_body is now in the open list (no licence needed). Tasks marked * on the README were trained on small datasets: less robust. Labels are a weaker check than landmarks."
+ },
+ {
+  "name": "TotalSegmentator MRI (total_mr)",
+  "url": "https://github.com/wasserth/TotalSegmentator",
+  "what": "Labels on MR of any sequence: 50 structures (total_mr), plus body_mr, vertebrae_mr, liver_segments_mr",
+  "licence": "code Apache-2.0; weights Apache-2.0 (listed under 'Openly available for any usage')",
+  "use": "open",
+  "note": "Same package as the CT tasks; lets one label set serve MR-MR and MR-CT pairs."
+ },
+ {
+  "name": "Vertebra localisation (Payer, VerSe)",
+  "url": "https://github.com/christianpayer/MedicalDataAugmentationTool-VerSe",
+  "what": "Vertebra centroid landmarks and labels on spine CT",
+  "licence": "code GPL-3.0; released weights not confirmed",
+  "use": "unknown",
+  "note": "TotalSegmentator vertebra masks (open) give centroids too."
+ },
+ {
+  "name": "vesselFM",
+  "url": "https://github.com/bwittmann/vesselFM",
+  "what": "Zero-shot 3D vessel labels on any modality (CTA, MRA, microscopy, etc.)",
+  "licence": "code GPL-3.0; weights 'Open RAIL++-M License and are restricted to research and non-commercial use only'",
+  "use": "non-commercial",
+  "note": "Licence trap: RAIL weights with a non-commercial restriction."
+ },
+ {
+  "name": "VISTA3D / NV-Segment-CTMR (NVIDIA)",
+  "url": "https://huggingface.co/nvidia/NV-Segment-CTMR",
+  "what": "Automatic and point-prompted 3D labels, 127 CT classes (MR coverage implied by the model name, unverified)",
+  "licence": "code Apache-2.0; weights 'NVIDIA License ... only may be used or intended for use non-commercially ... research or evaluation purposes only' (README: NVIDIA OneWay Non-Commercial License)",
+  "use": "non-commercial",
+  "note": "Licence trap: same NVIDIA non-commercial weights clause in the MONAI vista3d bundle and MAISI."
+ },
+ {
+  "name": "vmtk (+ Slicer VMTK extension)",
+  "url": "https://www.vmtk.org/",
+  "what": "Vessel centerlines, branch splitting and bifurcation points from vessel segmentations (any 3D angiography)",
+  "licence": "BSD licence (vmtk), ITK Apache-2.0, VTK BSD",
+  "use": "open",
+  "note": "Segment vessels on both images (TotalSegmentator, vesselFM, COSTA), extract bifurcations, match, then have a person verify; skan (BSD-3) does the same on 2D/3D skeletons."
+ },
+ {
+  "name": "vtkOpenSURF3D (3D SURF)",
+  "url": "https://github.com/valette/vtkOpenSURF3D",
+  "what": "3D SURF keypoints and descriptors for CT/MR volumes, used for groupwise landmark matching",
+  "licence": "code GPL-2.0",
+  "use": "open",
+  "note": "GPL only matters if redistributed; candidate landmarks only."
+ },
+ {
+  "name": "webKnossos",
+  "url": "https://webknossos.org/",
+  "what": "Collaborative web annotation (skeleton nodes, points, labels) of very large EM and microscopy volumes",
+  "licence": "code AGPL-3.0 (github.com/scalableminds/webknossos)",
+  "use": "open",
+  "note": "AGPL obligations only if a modified version is served to others."
+ },
+ {
+  "name": "XCAT phantoms (Duke CVIT)",
+  "url": "https://cvit.duke.edu/resources/",
+  "what": "4D computational phantoms with respiratory and cardiac motion: known motion between phases, simulated CT/MR/PET/SPECT",
+  "licence": "licence by request from Duke; academic fee shown for the XCAT brain phantom only; commercial terms not found",
+  "use": "ask",
+  "note": "Exact motion truth, simulated images."
+ }
+]

@@ -1,0 +1,86 @@
+{
+ "source": "Hering et al., Learn2Reg: comprehensive multi-task medical image registration challenge, dataset and evaluation in the era of deep learning, IEEE TMI 2023, Table VIII",
+ "url": "https://arxiv.org/abs/2112.04489",
+ "on": "the challenge's test set",
+ "rows": [
+  {
+   "name": "Initial",
+   "TRE": 10.24
+  },
+  {
+   "name": "corrField",
+   "TRE": 1.75,
+   "SDlogJ": 0.05
+  },
+  {
+   "name": "ConvexAdam",
+   "TRE": 1.79,
+   "SDlogJ": 0.06
+  },
+  {
+   "name": "MEVIS",
+   "TRE": 1.68,
+   "SDlogJ": 0.08
+  },
+  {
+   "name": "LapIRN",
+   "TRE": 1.98,
+   "SDlogJ": 0.06
+  },
+  {
+   "name": "PDD-Net",
+   "TRE": 2.46,
+   "SDlogJ": 0.04
+  },
+  {
+   "name": "LaTIM",
+   "TRE": 1.83,
+   "SDlogJ": 0.05
+  },
+  {
+   "name": "Lifshitz",
+   "TRE": 2.26,
+   "SDlogJ": 0.07
+  },
+  {
+   "name": "Imperial",
+   "TRE": 1.81,
+   "SDlogJ": 0.11
+  },
+  {
+   "name": "PIMed",
+   "TRE": 2.34,
+   "SDlogJ": 0.04
+  },
+  {
+   "name": "NiftyReg",
+   "TRE": 2.7,
+   "SDlogJ": 0.1
+  },
+  {
+   "name": "Driver",
+   "TRE": 2.66,
+   "SDlogJ": 0.1
+  },
+  {
+   "name": "Winter",
+   "TRE": 7.41,
+   "SDlogJ": 0.09
+  },
+  {
+   "name": "Epicure",
+   "TRE": 6.55,
+   "SDlogJ": 0.07
+  },
+  {
+   "name": "Multi-brain",
+   "TRE": 6.61,
+   "SDlogJ": 0.08
+  },
+  {
+   "name": "Gunnarsson",
+   "TRE": 9.0,
+   "SDlogJ": 0.12
+  }
+ ]
+}

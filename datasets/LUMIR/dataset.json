@@ -1,0 +1,61 @@
+{
+ "title": "LUMIR (Learn2Reg 2024), training images",
+ "description": "Brain T1 MR of two healthy subjects from OpenBHB, skull-stripped and linearly registered to MNI152 by the LUMIR organisers.",
+ "anatomy": "brain",
+ "setting": "inter-patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 pairs drawn among the 1,689 pairs of training images outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "1004_1506",
+  "2624_0403",
+  "2203_0518"
+ ],
+ "truth": {
+  "labels": "FastSurfer's segmentation run by us on each image: the subcortical structures and the DKT cortical parcellation",
+  "quality": {
+   "labels": "automatic"
+  }
+ },
+ "origin": [
+  "https://github.com/JHU-MedImage-Reg/LUMIR_L2R",
+  "https://doi.org/10.1016/j.neuroimage.2022.119637"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-SA 3.0 (OpenBHB, the most restrictive terms of its cohorts); LUMIR's own files say CC BY 4.0",
+ "notes": [
+  "LUMIR keeps its own labels and landmarks private, so its challenge numbers cannot be reproduced here. The labels of this dataset are made by FastSurfer, a segmentation network that no method of the benchmark uses: the dataset is ranked apart, with the other datasets whose ground truth comes from a network.",
+  "The pairs come from LUMIR's training images, never from its validation pairs, which hold OASIS and AFIDs subjects that L2R_OASIS and AFIDs already hold.",
+  "Checked against duplicates: OpenBHB includes CoRR, which holds the NKI scans that Mindboggle-101 also draws from. After an affine alignment, none of the 9 NKI brains of Mindboggle-101 in this corpus correlates with any of the 26 LUMIR brains more than two different brains do (0.905 at most, against a median of 0.917 between two LUMIR brains): no subject is held twice."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "cases": [
+  "0095_1245",
+  "0791_2462",
+  "0935_2023",
+  "1025_1250",
+  "1414_1644",
+  "1423_1832",
+  "1447_1381",
+  "1912_0477",
+  "2242_1558",
+  "3347_1498"
+ ],
+ "use": "non-commercial",
+ "licence_note": "OpenBHB binds users to the most restrictive data use agreement of its cohorts (ABIDE: CC BY-NC-SA 3.0)."
+}

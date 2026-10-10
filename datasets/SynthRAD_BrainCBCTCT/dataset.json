@@ -1,0 +1,61 @@
+{
+ "title": "SynthRAD2023 CBCT/CT, brain",
+ "description": "CT (fixed) and CBCT (moving) of one patient (SynthRAD2023, Task 2).",
+ "anatomy": "brain",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "cbct"
+ ],
+ "aligned": true,
+ "split": "10 pairs picked by a fixed rule before any result: one a patient, centres alternated",
+ "development": [
+  "brain_2BA001",
+  "brain_2BA002",
+  "brain_2BA003"
+ ],
+ "truth": {
+  "labels": "bone, sinuses, glands and spine: TotalSegmentator's head tasks merged, run by us on each image",
+  "quality": {
+   "labels": "automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/7260705"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0",
+ "notes": [
+  "The labels come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy.",
+  "The mask is the challenge's body mask, the same for both images."
+ ],
+ "cases": [
+  "brain_2BA004",
+  "brain_2BB066",
+  "brain_2BC001",
+  "brain_2BA005",
+  "brain_2BB071",
+  "brain_2BC002",
+  "brain_2BA006",
+  "brain_2BB072",
+  "brain_2BC006",
+  "brain_2BA007"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "ct.nii.gz",
+   "moving": "cbct.nii.gz",
+   "fixed_mask": "mask.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_mask": "mask.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "non-commercial",
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "CBCT to CT of the same patient, aligned as delivered by the provider (not voxel for voxel)"
+  }
+ ]
+}

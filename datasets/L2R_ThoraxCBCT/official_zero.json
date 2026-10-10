@@ -1,0 +1,24 @@
+{
+ "what": "The per-case metrics of the organisers' zero-displacement submission on this board, from its metrics.json.",
+ "source": "https://learn2reg.grand-challenge.org/evaluation/2c0360d0-ee97-4b37-a950-9ad1edb1ed5b/",
+ "cases": {
+  "0011_0001_0011_0000": {
+   "SDlogJ": 1.7541523789077473e-14
+  },
+  "0011_0002_0011_0000": {
+   "SDlogJ": 1.7541523789077473e-14
+  },
+  "0012_0001_0012_0000": {
+   "SDlogJ": 1.7541523789077473e-14
+  },
+  "0012_0002_0012_0000": {
+   "SDlogJ": 1.7541523789077473e-14
+  },
+  "0013_0001_0013_0000": {
+   "SDlogJ": 1.7541523789077473e-14
+  },
+  "0013_0002_0013_0000": {
+   "SDlogJ": 1.7541523789077473e-14
+  }
+ }
+}

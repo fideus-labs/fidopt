@@ -1,0 +1,14 @@
+{
+ "sub-45_sub-73/fixed.nii.gz": "4bf62d5ce6d48c3ed86bb58ff6fa3cb435a53e3134f99defc6a8020909fb7ed9",
+ "sub-45_sub-73/moving.nii.gz": "77cc2c4569935b8caea0ae6c1f58c3b786d6ebf906d9081080fff974c83b608c",
+ "sub-45_sub-73/truth/fixed_labels.nii.gz": "13551cf3f6af1b274df0ac12847e84ac82dd799e59d120508a9c54ac9e4b34ce",
+ "sub-45_sub-73/truth/moving_labels.nii.gz": "ff0e7a10c4b038e0e8276d5c22c2f1544f92febb3a8e3453cc0e19ad9382035b",
+ "sub-69_sub-37/fixed.nii.gz": "ac16fa28467df5b55c19a6213f44a6448abff638d3a911b46fe0f03bde7dd1b4",
+ "sub-69_sub-37/moving.nii.gz": "718308e4342e0fea61748c50f292227abba6d7ffdff4dd3be8c0bf96ffd32213",
+ "sub-69_sub-37/truth/fixed_labels.nii.gz": "204bd8e96b135489bf8e47526f9f57216eaf587cb0a2374c0de0bb7e285d1690",
+ "sub-69_sub-37/truth/moving_labels.nii.gz": "a5f86f7cfc424446038d1606a347c58be89215e8aecca416a461a56eab74ac94",
+ "sub-9_sub-46/fixed.nii.gz": "dc8031d95ad6ce5905985c308c628eba3860d2a96a7dd946ac711b8fa5b5c653",
+ "sub-9_sub-46/moving.nii.gz": "25ff0803f25f867b5827616354dcf3a86247cfb9289d429e1316c0a9fec9b3b6",
+ "sub-9_sub-46/truth/fixed_labels.nii.gz": "8900b64a905d55abafa85d43089badf6448974f4840c4db95e8989cba93479e7",
+ "sub-9_sub-46/truth/moving_labels.nii.gz": "ec28a309f35a05757a581f6b0a13f92cf98004e40cf6a406ca85554e6bffdf0a"
+}

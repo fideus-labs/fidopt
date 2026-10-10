@@ -1,0 +1,29 @@
+[
+ {
+  "case": "gt",
+  "seconds": 102.85,
+  "ram_mb": 3046,
+  "vram_mb": 0,
+  "error": "    ) |     ^ | torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 5.83 GiB. GPU 0 has a total capacity of 23.56 GiB of which 5.20 GiB is free. Process 3293922 has 18.35 GiB memory in use. Of the allocated memory 17.70 GiB is allocated by PyTorch, and 370.20 MiB is reserved by PyTorch but",
+  "regbench": "campaign",
+  "date": "2026-10-05"
+ },
+ {
+  "case": "mm2",
+  "seconds": 54.26,
+  "ram_mb": 2312,
+  "vram_mb": 0,
+  "error": "    mind_sum = mind_diff.pow(2).sum(0, keepdim=True) |                ~~~~~~~~~~~~~^^^ | torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 4.31 GiB. GPU 0 has a total capacity of 23.56 GiB of which 1.15 GiB is free. Process 3303668 has 22.40 GiB memory in use. Of the allocated memory 21.",
+  "regbench": "campaign",
+  "date": "2026-10-05"
+ },
+ {
+  "case": "ng",
+  "seconds": 78.56,
+  "ram_mb": 2609,
+  "vram_mb": 0,
+  "error": "    mind_unfold[:, i: i + H // grid_sp] |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ | torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 5.23 GiB. GPU 0 has a total capacity of 23.56 GiB of which 1.65 GiB is free. Process 3306862 has 21.90 GiB memory in use. Of the allocated memory 21.23 Gi",
+  "regbench": "campaign",
+  "date": "2026-10-05"
+ }
+]

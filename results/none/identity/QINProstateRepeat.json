@@ -1,0 +1,431 @@
+[
+ {
+  "case": "PCAMPMRI-00004",
+  "spacing": [
+   0.3125,
+   0.3125,
+   2.999999
+  ],
+  "labels": [
+   1,
+   2
+  ],
+  "dice_before": 0.6750351064264821,
+  "dice": 0.6750351064264821,
+  "per_label": {
+   "1": [
+    0.72823,
+    3.0162
+   ],
+   "2": [
+    0.62184,
+    3.4375
+   ]
+  },
+  "hd95": 3.2268499999999998,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.0,
+  "dice_lesion": 0.0,
+  "per_label_lesion": {
+   "1": [
+    0.0,
+    9.6341
+   ]
+  },
+  "hd95_lesion": 9.6341,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "PCAMPMRI-00006",
+  "spacing": [
+   0.3125,
+   0.3125,
+   2.999996
+  ],
+  "labels": [
+   1,
+   2
+  ],
+  "dice_before": 0.8114426690034034,
+  "dice": 0.8114426690034034,
+  "per_label": {
+   "1": [
+    0.85232,
+    3.0936
+   ],
+   "2": [
+    0.77056,
+    3.0
+   ]
+  },
+  "hd95": 3.0468,
+  "labels_lost": 0,
+  "labels_lesion": [],
+  "dice_before_lesion": NaN,
+  "dice_lesion": NaN,
+  "per_label_lesion": {},
+  "hd95_lesion": NaN,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "PCAMPMRI-00007",
+  "spacing": [
+   0.3125,
+   0.3125,
+   2.999997
+  ],
+  "labels": [
+   1,
+   2
+  ],
+  "dice_before": 0.7278469581438944,
+  "dice": 0.7278469581438944,
+  "per_label": {
+   "1": [
+    0.85905,
+    2.8811
+   ],
+   "2": [
+    0.59664,
+    3.0803
+   ]
+  },
+  "hd95": 2.9806999999999997,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.2669662921348315,
+  "dice_lesion": 0.2669662921348315,
+  "per_label_lesion": {
+   "1": [
+    0.26697,
+    3.75
+   ]
+  },
+  "hd95_lesion": 3.75,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "PCAMPMRI-00009",
+  "spacing": [
+   0.2734,
+   0.2734,
+   3.49999
+  ],
+  "labels": [
+   1,
+   2
+  ],
+  "dice_before": 0.7874313764185963,
+  "dice": 0.7874313764185963,
+  "per_label": {
+   "1": [
+    0.83657,
+    9.1737
+   ],
+   "2": [
+    0.73829,
+    3.5012
+   ]
+  },
+  "hd95": 6.3374500000000005,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.6889171050244876,
+  "dice_lesion": 0.6889171050244876,
+  "per_label_lesion": {
+   "1": [
+    0.68892,
+    2.734
+   ]
+  },
+  "hd95_lesion": 2.734,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "PCAMPMRI-00010",
+  "spacing": [
+   0.2734,
+   0.2734,
+   3.5
+  ],
+  "labels": [
+   1,
+   2
+  ],
+  "dice_before": 0.7040193571406949,
+  "dice": 0.7040193571406949,
+  "per_label": {
+   "1": [
+    0.81412,
+    4.1
+   ],
+   "2": [
+    0.59392,
+    5.9145
+   ]
+  },
+  "hd95": 5.00725,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.17715617715617715,
+  "dice_lesion": 0.17715617715617715,
+  "per_label_lesion": {
+   "1": [
+    0.17716,
+    3.7575
+   ]
+  },
+  "hd95_lesion": 3.7575,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "PCAMPMRI-00011",
+  "spacing": [
+   0.2734,
+   0.2734,
+   3.500002
+  ],
+  "labels": [
+   1,
+   2
+  ],
+  "dice_before": 0.79518626980866,
+  "dice": 0.79518626980866,
+  "per_label": {
+   "1": [
+    0.7977,
+    3.5
+   ],
+   "2": [
+    0.79267,
+    2.5793
+   ]
+  },
+  "hd95": 3.03965,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.6403599861543787,
+  "dice_lesion": 0.6403599861543787,
+  "per_label_lesion": {
+   "1": [
+    0.64036,
+    3.5
+   ]
+  },
+  "hd95_lesion": 3.5,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "PCAMPMRI-00012",
+  "spacing": [
+   0.2734,
+   0.2734,
+   3.499996
+  ],
+  "labels": [
+   1,
+   2
+  ],
+  "dice_before": 0.7487292738848622,
+  "dice": 0.7487292738848622,
+  "per_label": {
+   "1": [
+    0.91259,
+    3.5
+   ],
+   "2": [
+    0.58487,
+    3.5425
+   ]
+  },
+  "hd95": 3.52125,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.0,
+  "dice_lesion": 0.0,
+  "per_label_lesion": {
+   "1": [
+    0.0,
+    14.2671
+   ]
+  },
+  "hd95_lesion": 14.2671,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "PCAMPMRI-00013",
+  "spacing": [
+   0.2734,
+   0.2734,
+   3.500025
+  ],
+  "labels": [
+   1,
+   2
+  ],
+  "dice_before": 0.8309382361489253,
+  "dice": 0.8309382361489253,
+  "per_label": {
+   "1": [
+    0.80797,
+    2.7881
+   ],
+   "2": [
+    0.8539,
+    2.1872
+   ]
+  },
+  "hd95": 2.48765,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.5700118063754427,
+  "dice_lesion": 0.5700118063754427,
+  "per_label_lesion": {
+   "1": [
+    0.57001,
+    5.5216
+   ]
+  },
+  "hd95_lesion": 5.5216,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "PCAMPMRI-00014",
+  "spacing": [
+   0.2734,
+   0.2734,
+   3.499983
+  ],
+  "labels": [
+   1,
+   2
+  ],
+  "dice_before": 0.6676281691379357,
+  "dice": 0.6676281691379357,
+  "per_label": {
+   "1": [
+    0.6358,
+    3.6362
+   ],
+   "2": [
+    0.69946,
+    3.6669
+   ]
+  },
+  "hd95": 3.6515500000000003,
+  "labels_lost": 0,
+  "labels_lesion": [],
+  "dice_before_lesion": NaN,
+  "dice_lesion": NaN,
+  "per_label_lesion": {},
+  "hd95_lesion": NaN,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "PCAMPMRI-00015",
+  "spacing": [
+   0.2734,
+   0.2734,
+   3.5
+  ],
+  "labels": [
+   1,
+   2
+  ],
+  "dice_before": 0.6870016478407142,
+  "dice": 0.6870016478407142,
+  "per_label": {
+   "1": [
+    0.90312,
+    3.5
+   ],
+   "2": [
+    0.47088,
+    7.0
+   ]
+  },
+  "hd95": 5.25,
+  "labels_lost": 0,
+  "labels_lesion": [],
+  "dice_before_lesion": NaN,
+  "dice_lesion": NaN,
+  "per_label_lesion": {},
+  "hd95_lesion": NaN,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ }
+]

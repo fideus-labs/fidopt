@@ -1,0 +1,9 @@
+{
+ "title": "FireANTs (tutorial settings)",
+ "device": "gpu",
+ "summary": "The FireANTs library used alone as its first tutorial does: affine, then greedy deformable registration on local cross-correlation. Kept for the comparison of costs with IMPACT-Reg's FireANTs engine.",
+ "source": "https://github.com/rohitrango/FireANTs",
+ "version": "1.5.0",
+ "licence": "FireANTs License 1.0 (modified Apache-2.0)",
+ "paper": "Jena et al., arXiv:2404.01249"
+}

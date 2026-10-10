@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "imbench"
+version = "0.1.0"
+description = "ImagingBenchmarks: benchmarks for medical image registration, segmentation and synthesis"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Valentin Boussot" }]
+dependencies = [
+    "numpy",
+    "scipy",
+    "SimpleITK",
+    "psutil",
+    # DeepMind's surface distances, the code Learn2Reg scores HD95 with; no release since 0.1, so pinned to a commit
+    "surface-distance @ git+https://github.com/google-deepmind/surface-distance@1f805cea446805e559badc80dd27f34175e4173d",
+]
+
+[project.scripts]
+imbench = "imbench.cli:main"
+
+[tool.setuptools]
+packages = ["imbench"]
+
+[tool.setuptools.package-data]
+imbench = ["web/*"]

@@ -1,0 +1,74 @@
+{
+ "title": "Breast-MRI-NACT-Pilot",
+ "description": "Fat-suppressed T1 MR of the breast with the tumour, before neoadjuvant chemotherapy (fixed) and after its first cycle (moving), the pre-contrast phase of each visit's DCE series (Breast-MRI-NACT-Pilot, UCSF).",
+ "anatomy": "breast",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "ants",
+ "split": "10 pairs drawn among the 46 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "UCSF-BR-01",
+  "UCSF-BR-03",
+  "UCSF-BR-04"
+ ],
+ "truth": {
+  "labels": "the provider's breast tissue mask on each visit: the pre-contrast image above a threshold set from the operator's box around the tumour, which keeps the fibroglandular tissue",
+  "tumour": "the provider's tumour mask on each visit: the voxels of the breast tissue mask inside the operator's box that enhance by 70% or more on the early post-contrast phase (the functional tumour volume): shown, never ranked",
+  "quality": {
+   "labels": "automatic",
+   "tumour": "automatic"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/breast-mri-nact-pilot/",
+  "https://doi.org/10.7937/K9/TCIA.2016.QHsyhJKy",
+  "https://www.cancerimagingarchive.net/wp-content/uploads/ISPY-1-DCE-MRI-Data-Sharing-Dictionary_v2.pdf"
+ ],
+ "access": "open",
+ "licence": "CC BY 3.0",
+ "use": "open",
+ "notes": [
+  "The breast tissue mask is the provider's own analysis of each visit: the pre-contrast image above a threshold set to 60% of the 95th percentile of the intensities inside a box an operator drew around the enhancing tumour. It keeps the fibroglandular tissue and leaves out the suppressed fat; it is not the outline of the breast. No one drew or checked its boundary (the provider's SEG calls the method semi-automatic for the box): graded automatic. On 9 of the 98 images of the 49 usable patients the operator also drew an exclusion region, which is cut out of the mask (in the test pairs, UCSF-BR-08 at both visits, under 0.5% of the voxels above the threshold, and UCSF-BR-23 at MRI 2, 8%); the 23 other images built are exactly the image above one value.",
+  "The threshold is set on each visit from that visit's own box: when the tumour fades the threshold drops and the mask grows (UCSF-BR-50: 137 ml at MRI 1, 345 ml at MRI 2). Over the test pairs the mask changes by -35% to +152% between the two visits, from the threshold, the field of view and the tissue itself under chemotherapy. It also takes in noise above the threshold in the pectoral muscle and along the skin, most on fatty breasts (UCSF-BR-49 holds 45 ml). No registration reaches a Dice of 1: the score says how well the dense tissue of the two visits is brought together, as each visit's threshold sees it.",
+  "The tumour is a label set of its own, shown (dice_tumour) and never ranked. The provider's tumour mask (the tissue inside the box that enhances by 70% or more on the early post-contrast phase, whose volume is the study's functional tumour volume) is on both visits, but after one cycle that volume is a median 0.54 of the first visit's (quartiles 0.29 to 0.93, 0.04 to 2.53, over the 49 patients, from the volumes the provider stores in its SEG), and it is a threshold on enhancement, which the treatment lowers as well as the tumour's size (the provider's dictionary). Its overlap mostly measures the response to treatment: on the test pairs after the alignment its Dice is 0.00 to 0.67. What it tells best is where the tumour sits: after the alignment the two tumour centres are 1.3 to 37 mm apart on the test pairs.",
+  "MRI 2, after the first of four cycles of adriamycin-cytoxan and 12 to 70 days after MRI 1 (median 29), is the moving visit: of the later visits it is the one where the tumour and the breast have changed least (functional tumour volume a median 0.54 of MRI 1's, against 0.17 at MRI 3), so the mask measures the registration more than the response. MRI 3 (after the anthracycline cycles, 61 patients) and MRI 4 (after the taxane, 15) are not used. 49 of the 64 patients have MRI 2 analysed: 3 development pairs, 10 test pairs drawn among the 46 others.",
+  "The images are the pre-contrast phase of each visit's DCE series: the phase the mask is a threshold of, and the one whose contrast does not depend on how the tumour enhances, which the treatment changes. The series is unilateral and sagittal, one breast a series, at 0.70 to 0.78 mm in the slice (0.35 mm on UCSF-BR-23's MRI 1) and 2.0 to 2.3 mm between slices, 1.5 T GE Signa, one site.",
+  "The two visits are each in the scanner's frame of its session, the patient prone in the breast coil: as delivered the tumour centres of the 13 built pairs are 8 to 38 mm apart. The corpus aligns them once with ANTs' rigid stage on mutual information, no annotation used, and resamples the moving image onto the fixed grid across 2 mm slices, the masks by nearest neighbour. On 10 of the 13 built pairs it brings the masks and the tumours closer (Dice 0.38 to 0.78 after it). On three test pairs it does not: on UCSF-BR-49 and UCSF-BR-50 it ends further than the scanner frame (Dice 0.11 to 0.06 and 0.26 to 0.21; started from the scanner frame instead of the images' centres of mass, ANTs reaches 0.25 and 0.31), and on UCSF-BR-20, where the breast lies otherwise in the coil, it changes almost nothing (Dice 0.14 to 0.15, the tumour centres 37 mm apart before and after). The translation that puts the centres of the masks together did worse than ANTs on 8 of the 10 test pairs and left UCSF-BR-49 at 0.02. The no-registration line therefore holds three pairs that start far apart.",
+  "The provider's SEG frames sit, on some series, half a pixel off their image's, at the pixel corner: prepare.py puts each frame on its image's pixels, the placement where the mask is the image above one value (checked on the 26 images built)."
+ ],
+ "cases": [
+  "UCSF-BR-06",
+  "UCSF-BR-08",
+  "UCSF-BR-19",
+  "UCSF-BR-20",
+  "UCSF-BR-23",
+  "UCSF-BR-25",
+  "UCSF-BR-49",
+  "UCSF-BR-50",
+  "UCSF-BR-51",
+  "UCSF-BR-68"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T1.nii.gz",
+   "moving": "moving_T1.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "tumour": [
+     "fixed_tumour.nii.gz",
+     "moving_tumour.nii.gz"
+    ]
+   }
+  }
+ }
+}

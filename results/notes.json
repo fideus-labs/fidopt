@@ -1,0 +1,29 @@
+[
+ {
+  "method": "corrfield@l2r",
+  "dataset": "L2R_NLST",
+  "exclude": [
+   "tre",
+   "tre_p95"
+  ],
+  "note": "The task's public keypoints are the output of this very baseline: run here, the organisers' corrField lands on them to the hundredth of a millimetre. Its landmark error there is not a result; the same scans carry manual landmarks in Lung250M."
+ },
+ {
+  "method": "corrfield",
+  "dataset": "L2R_NLST",
+  "exclude": [
+   "tre",
+   "tre_p95"
+  ],
+  "note": "The task's public keypoints were made with corrField: its landmark error there is not a result."
+ },
+ {
+  "method": "synthmorph",
+  "dataset": "UCSDBrainMets",
+  "exclude": [
+   "dice",
+   "hd95"
+  ],
+  "note": "This dataset's labels are SynthSeg's, and SynthMorph was trained to maximise the overlap of SynthSeg label maps (Hoffmann 2024): its label overlap there is not an independent result."
+ }
+]

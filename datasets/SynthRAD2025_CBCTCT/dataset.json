@@ -1,0 +1,62 @@
+{
+ "title": "SynthRAD2025 CBCT/CT, thorax and abdomen",
+ "description": "CT (fixed) and CBCT (moving) of one patient (SynthRAD2025, Task 2).",
+ "anatomy": "thorax, abdomen",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "cbct"
+ ],
+ "aligned": true,
+ "split": "10 pairs picked by a fixed rule before any result: one a patient, centres alternated",
+ "development": [
+  "AB_2ABA002",
+  "TH_2THA005",
+  "AB_2ABA005"
+ ],
+ "truth": {
+  "labels": "TotalSegmentator (task total) run by us on each image",
+  "quality": {
+   "labels": "automatic"
+  }
+ },
+ "origin": [
+  "https://synthrad2025.grand-challenge.org/"
+ ],
+ "access": "registration",
+ "notes": [
+  "The labels come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy.",
+  "The mask is the challenge's body mask, the same for both images."
+ ],
+ "cases": [
+  "AB_2ABA006",
+  "AB_2ABB002",
+  "AB_2ABC004",
+  "AB_2ABE206",
+  "TH_2THA010",
+  "TH_2THB002",
+  "TH_2THC001",
+  "TH_2THE001",
+  "AB_2ABA008",
+  "AB_2ABB004"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "ct.mha",
+   "moving": "cbct.mha",
+   "fixed_mask": "mask.mha",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_mask": "mask.mha",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "licence": "CC BY-NC 4.0 (centres A, B, C, E)",
+ "use": "non-commercial",
+ "licence_note": "Centre D's data may only be used during the challenge: none of this dataset's cases comes from centre D.",
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "CBCT to CT of the same patient, aligned as delivered by the provider (not voxel for voxel)"
+  }
+ ]
+}

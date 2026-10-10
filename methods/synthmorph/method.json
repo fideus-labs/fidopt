@@ -1,0 +1,11 @@
+{
+ "title": "SynthMorph",
+ "device": "gpu",
+ "anatomy": ["brain"],
+ "modalities": ["mr"],
+ "summary": "FreeSurfer's mri_synthmorph with its defaults, the deformable model alone (the pairs are aligned): a network trained on synthetic brain images of any contrast.",
+ "source": "https://github.com/freesurfer/freesurfer/tree/21b31bf1b58ac195567c7777b21228130e4326e1/mri_synthmorph",
+ "version": "freesurfer 21b31bf, synthmorph.deform.3",
+ "licence": "FreeSurfer licence",
+ "paper": "Hoffmann et al., Imaging Neuroscience 2024"
+}

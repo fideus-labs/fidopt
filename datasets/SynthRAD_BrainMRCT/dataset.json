@@ -1,0 +1,62 @@
+{
+ "title": "SynthRAD2023 MR/CT, brain",
+ "description": "CT (fixed) and MR (moving) of one patient (SynthRAD2023, Task 1).",
+ "anatomy": "brain",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 pairs picked by a fixed rule before any result: one a patient, centres alternated",
+ "development": [
+  "brain_1BA001",
+  "brain_1BA005",
+  "brain_1BA012"
+ ],
+ "truth": {
+  "labels": "16 intracranial structures: TotalSegmentator (task brain_structures) run by us; the MR through a CT synthesised from it",
+  "quality": {
+   "labels": "automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/7260705"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0",
+ "notes": [
+  "The labels come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy.",
+  "The mask is the challenge's body mask, the same for both images.",
+  "The challenge delivers the pair rigidly aligned: most methods score below the unregistered pair here."
+ ],
+ "cases": [
+  "brain_1BA014",
+  "brain_1BB066",
+  "brain_1BC001",
+  "brain_1BA022",
+  "brain_1BB071",
+  "brain_1BC004",
+  "brain_1BA032",
+  "brain_1BB072",
+  "brain_1BC006",
+  "brain_1BA040"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "ct.nii.gz",
+   "moving": "mr.nii.gz",
+   "fixed_mask": "mask.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_mask": "mask.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "non-commercial",
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "MR to CT of the same patient, aligned as delivered by the provider (not voxel for voxel)"
+  }
+ ]
+}

@@ -1,0 +1,111 @@
+{
+ "title": "Learn2Reg 2020, Task 3, validation",
+ "description": "Learn2Reg 2020 Task 3 validation, CT/CT abdomen inter-patient, 45 pairs, 13 labels.",
+ "anatomy": "abdomen",
+ "setting": "inter-patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": true,
+ "split": "official validation pairs",
+ "truth": {
+  "labels": "the challenge's validation labels",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://learn2reg.grand-challenge.org/",
+  "https://github.com/MDL-UzL/L2R"
+ ],
+ "access": "open",
+ "notes": [
+  "The board's HD95 is in voxels of the 2 mm grid: half the value in mm shown here."
+ ],
+ "official": {
+  "board": "Learn2Reg 2020, Task 3",
+  "labels": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "tre_is_the_boards": false,
+  "std_ddof": 1,
+  "sdlogj_in_mask": false
+ },
+ "cases": [
+  "0001_0000_0004_0000",
+  "0001_0000_0007_0000",
+  "0001_0000_0010_0000",
+  "0001_0000_0013_0000",
+  "0001_0000_0016_0000",
+  "0001_0000_0019_0000",
+  "0001_0000_0022_0000",
+  "0001_0000_0025_0000",
+  "0001_0000_0028_0000",
+  "0004_0000_0007_0000",
+  "0004_0000_0010_0000",
+  "0004_0000_0013_0000",
+  "0004_0000_0016_0000",
+  "0004_0000_0019_0000",
+  "0004_0000_0022_0000",
+  "0004_0000_0025_0000",
+  "0004_0000_0028_0000",
+  "0007_0000_0010_0000",
+  "0007_0000_0013_0000",
+  "0007_0000_0016_0000",
+  "0007_0000_0019_0000",
+  "0007_0000_0022_0000",
+  "0007_0000_0025_0000",
+  "0007_0000_0028_0000",
+  "0010_0000_0013_0000",
+  "0010_0000_0016_0000",
+  "0010_0000_0019_0000",
+  "0010_0000_0022_0000",
+  "0010_0000_0025_0000",
+  "0010_0000_0028_0000",
+  "0013_0000_0016_0000",
+  "0013_0000_0019_0000",
+  "0013_0000_0022_0000",
+  "0013_0000_0025_0000",
+  "0013_0000_0028_0000",
+  "0016_0000_0019_0000",
+  "0016_0000_0022_0000",
+  "0016_0000_0025_0000",
+  "0016_0000_0028_0000",
+  "0019_0000_0022_0000",
+  "0019_0000_0025_0000",
+  "0019_0000_0028_0000",
+  "0022_0000_0025_0000",
+  "0022_0000_0028_0000",
+  "0025_0000_0028_0000"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "licence": "unclear: the BTCV terms on Synapse are not public",
+ "use": "ask",
+ "licence_note": "Learn2Reg states no licence; its CT come from BTCV (Synapse syn3193805), whose terms need a login. Ask the Landman lab or Learn2Reg before redistributing images or any commercial use.",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

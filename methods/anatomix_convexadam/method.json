@@ -1,0 +1,9 @@
+{
+ "title": "anatomix + ConvexAdam",
+ "device": "gpu",
+ "summary": "ConvexAdam on anatomix and MIND-SSC features, the registration pipeline of the anatomix paper with its command-line defaults.",
+ "source": "https://github.com/neel-dey/anatomix",
+ "version": "4c86aee, weights 842cfe9",
+ "licence": "MIT",
+ "paper": "Dey et al., ICLR 2025"
+}

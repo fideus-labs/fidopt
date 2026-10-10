@@ -1,0 +1,66 @@
+{
+ "title": "UltraCortex",
+ "description": "Brain T1 MR at 9.4 T of two healthy adults, skull-stripped, 0.6 to 0.8 mm (UltraCortex).",
+ "anatomy": "brain",
+ "setting": "inter-patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "ants",
+ "split": "the three pairs outside development: the 12 subjects with manual labels make six pairs",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "sub-29_sub-44",
+  "sub-20_sub-70",
+  "sub-3_sub-57"
+ ],
+ "truth": {
+  "labels": "the dataset's manual segmentation of the cerebral cortex and the cerebral white matter of each hemisphere (4 labels), corrected voxel by voxel from FreeSurfer's and validated by two neuroradiologists",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://openneuro.org/datasets/ds005216",
+  "https://doi.org/10.18112/openneuro.ds005216.v1.1.0",
+  "https://doi.org/10.1038/s41597-025-04779-2",
+  "https://github.com/MPI-Neuroinformatics/UltraCortex"
+ ],
+ "access": "open",
+ "licence": "CC0",
+ "notes": [
+  "Four labels, those of FreeSurfer's cortical ribbon: the cortex and the white matter of each hemisphere. They are large, so the Dice is high before any deformation (0.51 to 0.61 after the alignment) and moves little with the folds; HD95 says more of the cortical surface. The deep grey nuclei are counted in the white matter; the hippocampi, the amygdalae, the cerebellum and the brainstem are background.",
+  "The segmentations started from FreeSurfer 7.1.1's ribbon (recon-all -hires, on a brain mask checked by hand), were corrected voxel by voxel in ITK-SNAP by trained segmenters under the review of neuroradiologists, then checked independently by two neuroradiologists. No agreement between raters is given. Near the ear canals the signal drops out in every subject: there the cortex was drawn closed, and the labels are a guess.",
+  "The two brains come each in its own scanner space. The corpus aligns them once with ANTs' rigid stage on mutual information, which uses no annotation: Dice 0.17 to 0.48 as delivered, 0.51 to 0.61 after, better on every pair. The annotations cannot do it: the centres of the four labels lie almost on one line, from one hemisphere to the other, so a least-squares fit on them is not determined about that line (the affine fit gave 0.03 to 0.24, the rigid one left a pair worse than delivered). The transform is rigid, not affine: the difference in brain size between the two subjects is left to the methods.",
+  "The images are the dataset's skull-stripped T1 (SynthStrip, which its authors note was not made for 9.4 T, so the brain outline is approximate); 99.9 % of the labelled voxels lie inside it. They come with no mask.",
+  "The 12 subjects were scanned with two sequences: 9 with MP2RAGE and 3 with MP-RAGE (sub-37, sub-45, sub-57), at 0.6 mm except sub-29 (0.8 mm). Two of the three test pairs join the two sequences, whose contrast and intensity scale differ (MP2RAGE values up to about 10,000, MP-RAGE under 1,000). The gradient non-linearity was not corrected, as the dataset states.",
+  "Only 12 of the 86 images have a manual segmentation, each on its subject's first session. A subject enters one pair only, so they make six pairs: three for development, three test cases. Three pairs separate only large differences between methods. The other 74 images, repeat sessions included, have no manual labels and stay out.",
+  "The images are large: on the test pairs the field is asked on the fixed image's grid, 352 x 352 x 256 or 288 voxels at 0.6 mm (32 to 36 million voxels)."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_skullstrip.nii",
+   "moving": "moving_skullstrip.nii",
+   "fixed_labels": "fixed_seg.nii",
+   "moving_labels": "moving_seg.nii"
+  }
+ },
+ "cases": [
+  "sub-45_sub-73",
+  "sub-69_sub-37",
+  "sub-9_sub-46"
+ ],
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "title": "Liver-DIR-QA",
+ "description": "Contrast-enhanced CT of the abdomen and pelvis of one patient at two dates, 12 to 1499 days apart (Liver-DIR-QA).",
+ "anatomy": "abdomen",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "landmarks",
+ "split": "10 pairs drawn among the 12 that are outside development and that AbdomenDIRQA does not hold, by source",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "public collections (Anti-PD-1 Melanoma, TCGA-ESCA)": [
+    "case01",
+    "case02",
+    "case03",
+    "case10",
+    "case13",
+    "case15",
+    "case16",
+    "case21",
+    "case22",
+    "case23",
+    "case31",
+    "case35",
+    "case38"
+   ],
+   "Barnes Jewish Hospital": [
+    "case25",
+    "case39"
+   ]
+  }
+ },
+ "development": [
+  "case01",
+  "case02",
+  "case03"
+ ],
+ "truth": {
+  "landmarks": "the dataset's vessel bifurcation pairs inside the liver, 17 to 140 a pair",
+  "quality": {
+   "landmarks": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/13738577",
+  "https://github.com/deshanyang/Liver-DIR-QA",
+  "https://doi.org/10.1002/mp.17507"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "notes": [
+  "The landmarks are vessel bifurcations detected on one image and carried to the other by two registration methods (pTVreg and GroupRegNet); a pair is kept when the two agree and observers accept it. The authors measure 1.3 mm against manual placement. A method close to those two may be favoured.",
+  "The landmarks are inside the liver: the board says nothing of the rest of the abdomen.",
+  "The two scans come on different grids with their origin at zero. The corpus aligns them once: the least-squares rigid transform on the pair's own landmark pairs. The landmarks therefore prepare the pair, the same way for every method.",
+  "25 of the dataset's 40 pairs are also pairs of Abdominal-DIR-QA, by the same authors: they are left to AbdomenDIRQA, and this dataset holds the 15 others.",
+  "The values are Hounsfield units plus 1024 (air sits at 24 to 28), whatever the dataset's notes say of 1000."
+ ],
+ "cases": [
+  "case13",
+  "case15",
+  "case16",
+  "case21",
+  "case23",
+  "case25",
+  "case31",
+  "case35",
+  "case38",
+  "case39"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii",
+   "moving": "moving_CT.nii",
+   "fixed_landmarks": "fixed_landmarks.txt",
+   "moving_landmarks": "moving_landmarks.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 1
+   },
+   "hu_offset": -1024
+  }
+ },
+ "use": "open"
+}

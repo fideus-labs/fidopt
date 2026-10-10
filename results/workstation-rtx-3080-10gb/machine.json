@@ -1,0 +1,12 @@
+{
+ "title": "Workstation, RTX 3080 10 GB",
+ "gpu": "NVIDIA RTX 3080, 10 GB",
+ "cpu": "20 cores (model not recorded)",
+ "ram_gb": 78,
+ "os": "Arch Linux",
+ "threads": "CPU methods on 8 threads, capped at 32 GB; GPU methods alone on the GPU",
+ "notes": [
+  "Ran the CPU methods of the campaign and the IMPACT-Reg presets on the small-volume datasets.",
+  "Not a timing reference: shared with other work."
+ ]
+}

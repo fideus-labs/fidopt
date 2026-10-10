@@ -1,0 +1,112 @@
+{
+ "title": "LCTSC",
+ "description": "Radiotherapy planning CT of the thorax of two patients of one institution (Lung CT Segmentation Challenge, AAPM 2017), paired by us.",
+ "anatomy": "lung",
+ "setting": "inter-patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "centre",
+ "split": "10 pairs drawn among the 27 outside development, by institution",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "institution 1 (S1)": [
+    "Test-S1-102_Test-S1-101",
+    "Test-S1-103_Train-S1-009",
+    "Test-S1-201_Train-S1-003",
+    "Test-S1-202_Train-S1-008",
+    "Test-S1-203_Train-S1-004",
+    "Test-S1-204_Train-S1-011",
+    "Train-S1-002_Train-S1-001",
+    "Train-S1-005_Train-S1-010",
+    "Train-S1-006_Train-S1-012",
+    "Train-S1-007_Test-S1-104"
+   ],
+   "institution 2 (S2)": [
+    "Test-S2-101_Train-S2-003",
+    "Test-S2-102_Train-S2-007",
+    "Test-S2-104_Train-S2-006",
+    "Test-S2-204_Train-S2-012",
+    "Train-S2-002_Test-S2-203",
+    "Train-S2-004_Train-S2-011",
+    "Train-S2-005_Test-S2-103",
+    "Train-S2-008_Train-S2-001",
+    "Train-S2-009_Test-S2-201",
+    "Train-S2-010_Test-S2-202"
+   ],
+   "institution 3 (S3)": [
+    "Test-S3-101_Test-S3-104",
+    "Test-S3-201_Train-S3-011",
+    "Test-S3-203_Test-S3-103",
+    "Test-S3-204_Train-S3-006",
+    "Train-S3-002_Train-S3-003",
+    "Train-S3-004_Train-S3-007",
+    "Train-S3-005_Test-S3-202",
+    "Train-S3-008_Train-S3-001",
+    "Train-S3-009_Train-S3-012",
+    "Train-S3-010_Test-S3-102"
+   ]
+  }
+ },
+ "development": [
+  "Test-S1-102_Test-S1-101",
+  "Test-S2-101_Train-S2-003",
+  "Test-S3-101_Test-S3-104"
+ ],
+ "truth": {
+  "labels": "the dataset's manual contours of five organs at risk: 1 heart, 2 oesophagus, 3 left lung, 4 right lung, 5 spinal cord",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/lctsc/",
+  "https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08",
+  "https://doi.org/10.1002/mp.13141"
+ ],
+ "access": "open",
+ "licence": "CC BY 3.0",
+ "notes": [
+  "The contours are those drawn in the clinic for treatment planning, reviewed and edited where needed to the RTOG 1106 atlas so that the 60 patients agree. The challenge's inter-rater study found the oesophagus and the spinal cord the most variable in Dice, the lungs and the heart in surface distance.",
+  "The lungs leave out the tumour in most scans, with no guarantee on its extent, and may leave out collapsed lung; the hilar airways and the vessels over about 5 mm are out. The challenge masked those regions out of its scores; the corpus has no such mask, so a lung's overlap counts them.",
+  "The cord is drawn from below the cricoid (or the skull base) to L2, and may go past either end; the oesophagus from below the cricoid to the stomach. Where each contour stops differs between the two patients, which bounds the overlap of those two thin organs whatever the registration.",
+  "The two scans of a pair come from two patients of one institution (S1, S2 or S3 in the patient's name), so from one clinic's practice. The provider calls them 4D CT averages or free-breathing CT; on the series fetched, institution 1's headers name the 50% exhale phase of a respiratory CT (Siemens), institution 2's the average of the ten phases of a 4D CT (GE Discovery ST), and institution 3's say nothing.",
+  "The two scans come each on its own grid; institution 3's scans have unrelated origins (no overlap at all as delivered on two of their three test pairs). The corpus aligns them once: the translation that puts the centres of the two hearts together, the organ whose ends the atlas fixes on anatomy (from the pulmonary artery to the apex). Dice at the start 0.24 as delivered, 0.42 after; one pair is worse, Test-S2-102_Train-S2-007 (0.41 to 0.32), whose two patients differ much in size. The contours therefore prepare the pair, the same way for every method.",
+  "The least-squares rigid on the centres of the five organs, as for AMOS_CTCT, was tried first: the centres of the cord and the oesophagus move with where their contours stop, and it turned the second patient by 6 to 33 degrees. ANTs' rigid on mutual information turned the patients by 8 degrees at most but left two pairs of ten worse than as delivered. The least-squares affine on five centres squashed one axis to under half its length on five of the 13 pairs built.",
+  "Institution 2's scans hold -3024 outside the reconstructed circle, left as they are.",
+  "The challenge's split (36 training patients, 24 test patients) is for segmentation: the pairs mix the two. The development pairs are one pair of each institution.",
+  "One scan a patient: the pairs are between patients only. The pairing is ours: no outside number to compare with."
+ ],
+ "cases": [
+  "Test-S1-103_Train-S1-009",
+  "Test-S1-201_Train-S1-003",
+  "Test-S2-102_Train-S2-007",
+  "Test-S2-104_Train-S2-006",
+  "Train-S1-005_Train-S1-010",
+  "Train-S1-007_Test-S1-104",
+  "Train-S2-002_Test-S2-203",
+  "Train-S3-002_Train-S3-003",
+  "Train-S3-004_Train-S3-007",
+  "Train-S3-010_Test-S3-102"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

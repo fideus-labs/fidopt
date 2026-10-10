@@ -1,0 +1,161 @@
+{
+ "lung-ct": {
+  "title": "Lung CT, same patient",
+  "datasets": [
+   "L2R_LungCT",
+   "Lung250M",
+   "POPI",
+   "LungDIRQA",
+   "PigLungCT",
+   "LUNA25"
+  ]
+ },
+ "abdomen-ct-same": {
+  "title": "Abdomen CT, same patient",
+  "datasets": [
+   "AbdomenDIRQA",
+   "LiverDIRQA"
+  ]
+ },
+ "abdomen-ct-inter": {
+  "title": "Abdomen CT, inter-patient",
+  "datasets": [
+   "L2R_AbdomenCTCT",
+   "AMOS_CTCT",
+   "PancreasCT8"
+  ]
+ },
+ "brain-mr-inter": {
+  "title": "Brain MR, inter-subject",
+  "datasets": [
+   "Mindboggle101",
+   "AFIDs",
+   "L2R_HippocampusMR",
+   "UltraCortex"
+  ]
+ },
+ "brain-mr-same": {
+  "title": "Brain MR, same patient",
+  "datasets": [
+   "BraTSReg",
+   "BOBs"
+  ]
+ },
+ "two-modalities": {
+  "title": "Two modalities, same patient",
+  "datasets": [
+   "L2R_AbdomenMRCT",
+   "L2R_ThoraxCBCT",
+   "RESECT",
+   "muRegPro",
+   "PancreaticCTCBCT",
+   "PelvicReference",
+   "ProstateMRUS",
+   "BITE",
+   "CHAOS_MR"
+  ]
+ },
+ "learn2reg-validation": {
+  "title": "Learn2Reg official validation pairs",
+  "datasets": [
+   "L2R_AbdomenCTCT",
+   "L2R_AbdomenMRCT",
+   "L2R_HippocampusMR",
+   "L2R_LungCT",
+   "L2R_NLST",
+   "L2R_OASIS",
+   "L2R_ThoraxCBCT"
+  ],
+  "note": "The seven tasks scored as their organisers score them, to read a line beside the official boards. OASIS and NLST have an automatic ground truth and enter no other track."
+ },
+ "repeat-scans": {
+  "title": "Repeat scans, same patient",
+  "datasets": [
+   "RIDERLungCT",
+   "QINProstateRepeat"
+  ]
+ },
+ "heart-mr-same": {
+  "title": "Heart MR, same patient",
+  "datasets": [
+   "STACOM2011",
+   "Sunnybrook",
+   "ACDC"
+  ]
+ },
+ "body-ct-inter": {
+  "title": "Chest and body CT, inter-patient",
+  "datasets": [
+   "LCTSC",
+   "PediatricCT"
+  ]
+ },
+ "head-spine-inter": {
+  "title": "Head, neck and spine, inter-patient",
+  "datasets": [
+   "PDDCA",
+   "VerSe",
+   "SpineGeneric"
+  ]
+ },
+ "tumours-same": {
+  "title": "Tumours under treatment, same patient",
+  "datasets": [
+   "LongitudinalCT",
+   "HNTSMRG"
+  ]
+ },
+ "abdomen-mr-inter": {
+  "title": "Abdomen MR, inter-patient",
+  "datasets": [
+   "AMOS_MRMR"
+  ]
+ },
+ "synthrad-mr-ct": {
+  "title": "MR to CT, same patient (SynthRAD)",
+  "truth": "automatic",
+  "datasets": [
+   "SynthRAD_BrainMRCT",
+   "SynthRAD_MRCT",
+   "SynthRAD2025_MRCT",
+   "SynthRAD2025_HN_MRCT"
+  ]
+ },
+ "synthrad-cbct-ct": {
+  "title": "CBCT to CT, same patient (SynthRAD)",
+  "truth": "automatic",
+  "datasets": [
+   "SynthRAD_BrainCBCTCT",
+   "SynthRAD_CBCTCT",
+   "SynthRAD2025_CBCTCT",
+   "SynthRAD2025_HN_CBCTCT"
+  ]
+ },
+ "brain-mr-inter-automatic": {
+  "title": "Brain MR, inter-subject (LUMIR)",
+  "truth": "automatic",
+  "datasets": [
+   "LUMIR"
+  ]
+ },
+ "known-warp": {
+  "title": "Known deformation, two images of one session",
+  "truth": "synthetic",
+  "datasets": [
+   "VestibularSchwannoma",
+   "SPIDER",
+   "BonyLabyrinth",
+   "AutoPETCT",
+   "AutoPSMA"
+  ]
+ },
+ "same-patient-automatic": {
+  "title": "Same patient, labels from a network",
+  "truth": "automatic",
+  "datasets": [
+   "CTColonography",
+   "UCSDBrainMets",
+   "BreastNACT"
+  ]
+ }
+}

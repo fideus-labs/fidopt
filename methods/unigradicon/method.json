@@ -1,0 +1,14 @@
+{
+ "title": "uniGradICON",
+ "device": "gpu",
+ "modalities": [
+  "ct",
+  "cbct",
+  "mr"
+ ],
+ "summary": "unigradicon-register with its defaults: the network's prediction, then 50 steps of instance optimisation on LNCC.",
+ "source": "https://github.com/uncbiag/uniGradICON",
+ "version": "unigradicon 1.0.5, weights 1.0",
+ "licence": "MIT",
+ "paper": "Tian et al., MICCAI 2024"
+}

@@ -1,0 +1,61 @@
+{
+ "title": "SynthRAD2023 MR/CT, pelvis",
+ "description": "CT (fixed) and MR (moving) of one patient (SynthRAD2023, Task 1).",
+ "anatomy": "pelvis",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 pairs picked by a fixed rule before any result: one a patient, centres alternated",
+ "development": [
+  "pelvis_1PA001",
+  "pelvis_1PA004",
+  "pelvis_1PA005"
+ ],
+ "truth": {
+  "labels": "MRSegmentator run by us on each image",
+  "quality": {
+   "labels": "automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/7260705"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0",
+ "notes": [
+  "The labels come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy.",
+  "The mask is the challenge's body mask, the same for both images."
+ ],
+ "cases": [
+  "pelvis_1PA144",
+  "pelvis_1PC000",
+  "pelvis_1PA145",
+  "pelvis_1PC001",
+  "pelvis_1PA146",
+  "pelvis_1PC004",
+  "pelvis_1PA147",
+  "pelvis_1PC006",
+  "pelvis_1PA148",
+  "pelvis_1PC007"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "ct.nii.gz",
+   "moving": "mr.nii.gz",
+   "fixed_mask": "mask.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_mask": "mask.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "non-commercial",
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "MR to CT of the same patient, aligned as delivered by the provider (not voxel for voxel)"
+  }
+ ]
+}

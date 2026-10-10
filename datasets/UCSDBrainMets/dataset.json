@@ -1,0 +1,72 @@
+{
+ "title": "UCSD-BMETS-Longitudinal",
+ "description": "Contrast-enhanced T1 MR of the brain of one patient with brain metastases at the first two dates of the dataset, weeks to years apart, skull-stripped and registered affinely to the first by the provider (UCSD-BMETS-Longitudinal).",
+ "anatomy": "brain",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 pairs drawn among the 297 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "BMETS0001",
+  "BMETS0002",
+  "BMETS0003"
+ ],
+ "truth": {
+  "labels": "SynthSeg's segmentation run by us on each T1c (SynthSeg-robust 2.0 with the cortical parcellation, FreeSurfer 7.4.1): 30 structures (white matter, ventricles, deep grey nuclei, hippocampus, amygdala, cerebellum, brainstem, CSF) and 68 Desikan-Killiany cortical regions, outside the tumour, oedema and resection cavity the dataset segments at that date",
+  "lesion": "the dataset's segmentation of each date in the BraTS compartments, 1 non-enhancing tumour core, 2 surrounding FLAIR hyperintensity, 3 enhancing tissue, 4 resection cavity: an nnU-Net proposal corrected by hand and approved by a board-certified neuroradiologist; shown, never ranked",
+  "quality": {
+   "labels": "automatic",
+   "lesion": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/ucsd-bmets-longitudinal/",
+  "https://doi.org/10.7937/5ejb-9g94"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "notes": [
+  "The labels are made by SynthSeg (labels.py), a segmentation network: the dataset is ranked apart, with the other datasets whose ground truth comes from a network. SynthSeg is built for clinical scans of any contrast and resolution; FastSurfer, tried first, left most of the cortex unlabelled on several of these T1c. One method of the benchmark is close to it: SynthMorph was trained on label maps made by SynthSeg, to maximise the overlap of 21 of these structures (Hoffmann et al. 2024, doi.org/10.1162/imag_a_00197), so it is scored against labels of the kind it learned from and may be favoured.",
+  "The lesions are a label set of their own, shown (dice_lesion) and never ranked. The dataset segments every date by hand in the BraTS compartments (an nnU-Net proposal corrected in ITK-SNAP, approved by a board-certified neuroradiologist): 1 non-enhancing tumour core, 2 surrounding FLAIR hyperintensity, 3 enhancing tissue, 4 resection cavity. Between the two dates the metastases are treated: on the test pairs the segmented volume goes from 0.07 to 6.5 times that of the first date (BMETS0048: 200 ml to 15 ml, most of it oedema), lesions appear (BMETS0162, whose first date is before the diagnosis) or vanish (BMETS0042), and as delivered the tumour cores overlap with a Dice of 0.00 to 0.77. Their overlap after registration measures the response to treatment, and rewards a field that grows or shrinks a lesion to match, not the correspondence of the tissue. A pair with no lesion on one date (BMETS0042, BMETS0162) gives it no value; on the 8 others it is 0.33 as delivered (0.01 to 0.58). The segmentations also take the lesion out of the labels: inside each date's segmentation the labels are 0.",
+  "The provider skull-stripped every series (HD-BET) and registered it to the T1c of the first date with an affine transform (CapTK/Greedy), resampled onto that image's grid: the two images and their segmentations share one grid, and only those files are released (NIfTI; no DICOM on TCIA). The pair is used as delivered. What is left is the change of the brain between the dates, around the lesions (mass effect, oedema, resection, radiation) and elsewhere, plus whatever the provider's affine left; the moving image has been interpolated once by the provider.",
+  "SynthSeg runs on the contrast-enhanced T1, the image that is registered, at 1 mm, and its labels are brought back by nearest neighbour onto the image's grid (0.5 to 1.2 mm). They carry noise of their own: on the first date of BMETS0049, two resamplings of the same T1c onto 1 mm grids a fraction of a voxel apart give labels that agree at a mean Dice of 0.86. Most pairs also change scanner between the dates (176 of the 300 patients change model or field strength, 1.5 T and 3 T), so the labels differ between the dates beyond the anatomy, and no registration reaches a Dice of 1.",
+  "As delivered the labels of the test pairs overlap with a mean Dice of 0.80 (0.66 to 0.87), HD95 2.4 mm (1.1 to 8.8): the provider's affine leaves little outside the lesions, and the board measures mostly the last millimetres, except where the brain moved around a lesion (BMETS0048, whose oedema recedes from 188 ml to 9 ml: 0.66 and 8.8 mm).",
+  "A patient has two to four dates; the pair is the first two, a median of 0.1 year apart (ages are given to a tenth of a year), up to 3.4. For 17 patients the first date is an MRI from before the metastases were diagnosed.",
+  "The images are skull-stripped: the brain is the foreground and no mask is given. Intensities are the scanner's, as delivered."
+ ],
+ "cases": [
+  "BMETS0014",
+  "BMETS0042",
+  "BMETS0048",
+  "BMETS0049",
+  "BMETS0090",
+  "BMETS0162",
+  "BMETS0178",
+  "BMETS0248",
+  "BMETS0279",
+  "BMETS0298"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_t1c.nii.gz",
+   "moving": "moving_t1c.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "lesion": [
+     "fixed_seg.nii.gz",
+     "moving_seg.nii.gz"
+    ]
+   }
+  }
+ },
+ "use": "open"
+}

@@ -1,0 +1,65 @@
+{
+ "title": "POPI",
+ "description": "4D chest CT, two respiratory phases of one patient (POPI model).",
+ "anatomy": "lung",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": true,
+ "split": "the three pairs outside development",
+ "development": [
+  "bh",
+  "bl",
+  "dx"
+ ],
+ "truth": {
+  "labels": "TotalSegmentator (task total) run by us on each image",
+  "landmarks": "the dataset's manual landmarks",
+  "quality": {
+   "labels": "automatic",
+   "landmarks": "expert"
+  }
+ },
+ "unranked": [
+  "dice",
+  "hd95"
+ ],
+ "origin": [
+  "https://www.creatis.insa-lyon.fr/rio/popi-model"
+ ],
+ "access": "open",
+ "notes": [
+  "The labels come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy. The board ranks on the manual landmarks; the label overlap is shown, not ranked.",
+  "Six patients in all: three development pairs, three test pairs.",
+  "The masks are each image's lung lobes from TotalSegmentator."
+ ],
+ "cases": [
+  "gt",
+  "mm2",
+  "ng"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "fixed_CT.mhd",
+   "moving": "moving_CT.mhd",
+   "fixed_mask": {
+    "lobes_of": "fixed_labels.nii.gz"
+   },
+   "fixed_labels": "fixed_labels.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.pts",
+   "moving_mask": {
+    "lobes_of": "moving_labels.nii.gz"
+   },
+   "moving_labels": "moving_labels.nii.gz",
+   "moving_landmarks": "moving_landmarks.pts",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ },
+ "licence": "none stated ('for use in your research')",
+ "use": "ask",
+ "licence_note": "Ask CREATIS (David Sarrut) about redistribution and commercial use."
+}

@@ -1,0 +1,71 @@
+{
+ "title": "Mindboggle-101",
+ "description": "Brain T1 MR of two healthy adults, skull-stripped (Mindboggle-101, release 3).",
+ "anatomy": "brain",
+ "setting": "inter-patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "labels-affine",
+ "split": "10 pairs drawn among the 33 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "HLN-12-3_NKI-RS-22-17",
+  "NKI-RS-22-12_NKI-TRT-20-1",
+  "NKI-TRT-20-20_MMRR-21-11"
+ ],
+ "truth": {
+  "labels": "the dataset's manual cortical labels, 62 regions (DKT31 protocol)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://osf.io/nhtur/",
+  "https://osf.io/9ahyp/",
+  "https://doi.org/10.3389/fnins.2012.00171"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0, over upstream scans under non-commercial terms (NKI-RS) and the BIRN licence (Kirby21)",
+ "notes": [
+  "The labels are cortical regions drawn by hand on each brain. They say nothing of the deep structures.",
+  "The two brains come each in its own space. The corpus aligns them once: the least-squares affine transform on the centres of the 62 regions. The labels therefore prepare the pair, the same way for every method.",
+  "The dataset also gives each brain in MNI152 space, but there the label volume of 14 of these subjects does not sit on its image: those files are not used.",
+  "73 of the 101 subjects are paired, each in one pair only. The 20 OASIS-TRT-20 subjects stay out (OASIS-1 subjects, which the Learn2Reg OASIS task trains on), as do two repeat subjects and the template, twin and repeat scans of Extra-18.",
+  "A pair may join two scanners: the subjects come from three acquisition sites."
+ ],
+ "cases": [
+  "HLN-12-10_NKI-TRT-20-12",
+  "MMRR-21-13_NKI-TRT-20-18",
+  "MMRR-21-15_HLN-12-5",
+  "MMRR-21-5_NKI-TRT-20-13",
+  "MMRR-21-6_MMRR-21-1",
+  "NKI-RS-22-13_NKI-RS-22-8",
+  "NKI-RS-22-20_HLN-12-4",
+  "NKI-RS-22-2_MMRR-21-19",
+  "NKI-RS-22-4_MMRR-21-17",
+  "NKI-TRT-20-2_HLN-12-8"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "non-commercial",
+ "licence_note": "Ask Arno Klein how the CC BY 4.0 release covers its non-commercial upstream before any commercial use.",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

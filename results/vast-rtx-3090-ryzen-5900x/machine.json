@@ -1,0 +1,11 @@
+{
+ "title": "Rented instance, RTX 3090 24 GB, Ryzen 9 5900X",
+ "gpu": "NVIDIA RTX 3090, 24 GB, driver 595.84",
+ "cpu": "AMD Ryzen 9 5900X, 23 usable threads, 62 GB of memory",
+ "os": "Ubuntu 26.04 container",
+ "threads": "GPU methods alone on the GPU; ANTs on 12 threads, NiftyReg and deeds on 8, the three at once",
+ "notes": [
+  "A Vast.ai instance rented from 2026-10-09 to finish corpus v1 when the laptop was needed for other work.",
+  "Not a timing reference: the GPU queue and two CPU queues share the machine."
+ ]
+}

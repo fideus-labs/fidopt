@@ -1,0 +1,126 @@
+{
+ "title": "Sunnybrook Cardiac Data",
+ "description": "Cine MR of the heart, a short-axis stack of one patient at end diastole (fixed) and end systole (moving) (Sunnybrook Cardiac Data, the MICCAI 2009 left ventricle segmentation challenge).",
+ "anatomy": "heart",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 pairs drawn among the 42 outside development, by pathology group",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "heart failure with infarction (HF-I)": [
+    "SC-HF-I-01",
+    "SC-HF-I-02",
+    "SC-HF-I-04",
+    "SC-HF-I-05",
+    "SC-HF-I-06",
+    "SC-HF-I-07",
+    "SC-HF-I-08",
+    "SC-HF-I-09",
+    "SC-HF-I-10",
+    "SC-HF-I-11",
+    "SC-HF-I-12",
+    "SC-HF-I-40"
+   ],
+   "heart failure without infarction (HF)": [
+    "SC-HF-NI-03",
+    "SC-HF-NI-04",
+    "SC-HF-NI-07",
+    "SC-HF-NI-11",
+    "SC-HF-NI-12",
+    "SC-HF-NI-13",
+    "SC-HF-NI-14",
+    "SC-HF-NI-15",
+    "SC-HF-NI-31",
+    "SC-HF-NI-33",
+    "SC-HF-NI-34",
+    "SC-HF-NI-36"
+   ],
+   "hypertrophy (HYP)": [
+    "SC-HYP-01",
+    "SC-HYP-03",
+    "SC-HYP-06",
+    "SC-HYP-07",
+    "SC-HYP-08",
+    "SC-HYP-09",
+    "SC-HYP-10",
+    "SC-HYP-11",
+    "SC-HYP-12",
+    "SC-HYP-37",
+    "SC-HYP-38",
+    "SC-HYP-40"
+   ],
+   "healthy (N)": [
+    "SC-N-02",
+    "SC-N-03",
+    "SC-N-05",
+    "SC-N-06",
+    "SC-N-07",
+    "SC-N-09",
+    "SC-N-10",
+    "SC-N-11",
+    "SC-N-40"
+   ]
+  }
+ },
+ "development": [
+  "SC-HF-I-01",
+  "SC-HF-I-02",
+  "SC-HF-I-04"
+ ],
+ "truth": {
+  "labels": "the left ventricular cavity inside the endocardial contours a cardiologist drew on each slice of the two frames",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cardiacatlas.org/sunnybrook-cardiac-data/",
+  "https://doi.org/10.54294/g80ruo"
+ ],
+ "access": "open",
+ "licence": "CC0 1.0 (the authors ask that Radau et al., MIDAS Journal 2009, be cited)",
+ "notes": [
+  "The contours were drawn by an experienced cardiologist on every slice of the two frames and confirmed by a second one, the papillary muscles and trabeculations inside the cavity (the challenge's data page). prepare.py fills each endocardial contour on its slice: label 1, the cavity. A pixel is in when its centre is inside the contour; the files give the points in pixels without saying where a pixel's centre sits, which leaves half a pixel (0.6 to 0.7 mm) of doubt in the plane.",
+  "One structure: the board says nothing of the myocardium, the right ventricle or the rest of the chest. The challenge's page says the epicardium was drawn at both frames, but the files hold it at end diastole only, on all 45 patients, so the myocardium cannot be scored. The papillary muscle contours are not used.",
+  "The stack is 8 to 16 short-axis slices of 256 x 256 pixels of 1.37 mm (1.21 mm on SC-HF-NI-36), 8 or 10 mm thick and as far apart (SC-HF-NI-36: 8 mm thick, 10 mm apart). Each slice is a 2D image and each contour a 2D drawing on it: a voxel of a label stands for a slab of 8 to 10 mm.",
+  "So the labels check the motion in the plane of the slices better than across them. On 4 of the 10 test cases the end-systolic cavity covers one to three slices fewer than the end-diastolic one, at the base (SC-HF-I-12, SC-HF-NI-33, SC-N-10) or at the apex (SC-HF-NI-33, SC-N-05, SC-N-10). Across the slices a field can only gain or lose the cavity a whole slice at a time: a slice gained or lost weighs a whole slab in the Dice and 8 to 10 mm in the HD95. What a method does between two slices is not checked.",
+  "Cine SSFP at 1.5 T (GE Signa), 20 frames over the cardiac cycle, in breath-holds of 10 to 15 s (the challenge's data page). On 5 of the 10 test cases the headers give each slice location its own acquisition time and heart rate: neighbouring slices can then be offset by different breath-holds, the same offset in both frames. The two frames of a location come from one acquisition on one grid, and the pair is used as delivered.",
+  "The fixed image is the frame contoured with the epicardium, the challenge's end diastole (frame 18 to 20 of 20 on the test cases, the end of the cycle); the moving image is the frame contoured without it, end systole (frame 5 to 9).",
+  "The motion depends on the pathology: between the two frames the cavity label loses 10 % of its volume on SC-HF-I-09, a dilated ventricle that barely contracts, and 76 % on SC-N-10. Unregistered, the two cavities overlap with a Dice of 0.67 on average (0.39 to 0.94) and an HD95 of 11.2 mm (3.9 to 17.3). The draw takes the four pathology groups of the dataset in proportion (heart failure with and without infarction, hypertrophy, healthy: 12, 12, 12 and 9 patients), two or three pairs each.",
+  "The CAP's archives hold each patient's whole study under a new name (SCD0000101 for SC-HF-I-01). prepare.py takes the short-axis cine series the contours number; on every built case the blood pool under the end-diastolic contours is 1.8 to 2.8 times brighter than the ring of 3 pixels around it."
+ ],
+ "cases": [
+  "SC-HF-I-09",
+  "SC-HF-I-12",
+  "SC-HF-NI-03",
+  "SC-HF-NI-33",
+  "SC-HF-NI-36",
+  "SC-HYP-07",
+  "SC-HYP-10",
+  "SC-HYP-40",
+  "SC-N-05",
+  "SC-N-10"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_MR.nii.gz",
+   "moving": "moving_MR.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

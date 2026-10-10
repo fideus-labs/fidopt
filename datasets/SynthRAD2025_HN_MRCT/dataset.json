@@ -1,0 +1,62 @@
+{
+ "title": "SynthRAD2025 MR/CT, head and neck",
+ "description": "CT (fixed) and MR (moving) of one patient (SynthRAD2025, Task 1).",
+ "anatomy": "head and neck",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 pairs picked by a fixed rule before any result: one a patient, centres alternated",
+ "development": [
+  "HN_1HNA001",
+  "HN_1HNA004",
+  "HN_1HNA006"
+ ],
+ "truth": {
+  "labels": "TotalSegmentator (task total) run by us on each image; the MR through a CT synthesised from it",
+  "quality": {
+   "labels": "automatic"
+  }
+ },
+ "origin": [
+  "https://synthrad2025.grand-challenge.org/"
+ ],
+ "access": "registration",
+ "notes": [
+  "The labels come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy.",
+  "The mask is the challenge's body mask, the same for both images."
+ ],
+ "cases": [
+  "HN_1HNA117",
+  "HN_1HNC001",
+  "HN_1HNA119",
+  "HN_1HNC002",
+  "HN_1HNA120",
+  "HN_1HNC003",
+  "HN_1HNA121",
+  "HN_1HNC004",
+  "HN_1HNA124",
+  "HN_1HNC005"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "ct.mha",
+   "moving": "mr.mha",
+   "fixed_mask": "mask.mha",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_mask": "mask.mha",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "licence": "CC BY-NC 4.0 (centres A, B, C, E)",
+ "use": "non-commercial",
+ "licence_note": "Centre D's data may only be used during the challenge: none of this dataset's cases comes from centre D.",
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "MR to CT of the same patient, aligned as delivered by the provider (not voxel for voxel)"
+  }
+ ]
+}

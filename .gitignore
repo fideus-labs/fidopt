@@ -1,0 +1,13 @@
+__pycache__/
+*.egg-info/
+.venv/
+# what a method's setup.sh installs next to its run.sh
+methods/*/venv
+methods/*/src
+methods/*/install
+methods/*/build
+methods/*/ants-*
+methods/*/network_weights
+methods/*/hf_home
+methods/*/*.log
+methods/*/src_*

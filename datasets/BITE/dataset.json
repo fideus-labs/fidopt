@@ -1,0 +1,75 @@
+{
+ "title": "BITE",
+ "description": "Intra-operative 3D ultrasound before resection (fixed) and pre-operative T1-weighted MR with gadolinium (moving) of one patient with a brain tumour (MNI BITE database, group 2).",
+ "anatomy": "brain",
+ "setting": "same patient",
+ "modalities": [
+  "us",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 pairs drawn among the 11 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "case01",
+  "case02",
+  "case03"
+ ],
+ "truth": {
+  "landmarks": "the dataset's homologous landmark pairs, chosen by two experts in every patient and by a third in the first six, the sets pooled: 19 to 40 a patient",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://nist.mni.mcgill.ca/bite-brain-images-of-tumors-for-evaluation-database/",
+  "http://www.bic.mni.mcgill.ca/uploads/Services/00_readme_group2.txt",
+  "https://doi.org/10.1118/1.4709600"
+ ],
+ "access": "open",
+ "licence": "none stated (the page asks to cite Mercier et al. 2012)",
+ "notes": [
+  "The two images come in one frame: the provider moved both into the MNI Talairach-like brain frame (rotation and translation only), the ultrasound through the neuronavigation system's registration of the patient to the MR. That is the alignment a surgeon starts from: 1.5 to 9.4 mm at the landmarks (a patient's mean), 3.4 mm over the test pairs.",
+  "The ultrasound covers a part of the brain around the tumour; the field is asked on its grid (0.3 mm). The mask is where the sweep recorded something. The MR comes resampled by the provider at 0.5 mm in that frame.",
+  "Each expert chose their own points: the corpus pools the two or three sets (the dataset's NN_all.tag).",
+  "The tumour masks are on the MR only: left out.",
+  "The dataset's other groups pose other problems and are not built here: ultrasound before and after resection with 10 landmark pairs by a neuroradiologist (group 1), and MR with ultrasound after resection (group 4, Rivaz et al. 2015).",
+  "RESECT poses the same problem on other patients, with a FLAIR MR."
+ ],
+ "cases": [
+  "case04",
+  "case05",
+  "case06",
+  "case07",
+  "case09",
+  "case10",
+  "case11",
+  "case12",
+  "case13",
+  "case14"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_US.nii.gz",
+   "moving": "moving_T1.nii.gz",
+   "fixed_mask": "fixed_mask.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ },
+ "use": "ask",
+ "licence_note": "Ask the MNI (Louis Collins) about redistribution and commercial use. The patients consented to the online distribution of their anonymised images; the page states no licence and asks to cite Mercier et al., Med Phys 2012.",
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "MR to US of the same patient, aligned as delivered by the provider (not voxel for voxel)"
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+[
+ {
+  "case": "0011_0001_0011_0000",
+  "seconds": 83.19,
+  "ram_mb": 2200,
+  "vram_mb": 20540,
+  "error": "orch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+  "regbench": "0.1.0",
+  "date": "2026-10-09"
+ },
+ {
+  "case": "0011_0002_0011_0000",
+  "seconds": 84.81,
+  "ram_mb": 2220,
+  "vram_mb": 20540,
+  "error": "orch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+  "regbench": "0.1.0",
+  "date": "2026-10-09"
+ },
+ {
+  "case": "0012_0001_0012_0000",
+  "seconds": 87.19,
+  "ram_mb": 2220,
+  "vram_mb": 20938,
+  "error": "orch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+  "regbench": "0.1.0",
+  "date": "2026-10-09"
+ },
+ {
+  "case": "0012_0002_0012_0000",
+  "seconds": 88.49,
+  "ram_mb": 2274,
+  "vram_mb": 20540,
+  "error": "orch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+  "regbench": "0.1.0",
+  "date": "2026-10-09"
+ },
+ {
+  "case": "0013_0001_0013_0000",
+  "seconds": 92.18,
+  "ram_mb": 2274,
+  "vram_mb": 20540,
+  "error": "orch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+  "regbench": "0.1.0",
+  "date": "2026-10-09"
+ },
+ {
+  "case": "0013_0002_0013_0000",
+  "seconds": 96.12,
+  "ram_mb": 2274,
+  "vram_mb": 20540,
+  "error": "orch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+  "regbench": "0.1.0",
+  "date": "2026-10-09"
+ }
+]

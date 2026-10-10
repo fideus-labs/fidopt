@@ -1,0 +1,74 @@
+{
+ "title": "RIDER Lung CT",
+ "description": "Chest CT of one patient with non-small cell lung cancer, scanned twice within 15 minutes on the same scanner (RIDER Lung CT, test and retest).",
+ "anatomy": "lung",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "ants",
+ "split": "10 pairs drawn among the 25 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "RIDER-1129164940",
+  "RIDER-1225316081",
+  "RIDER-1286684383"
+ ],
+ "truth": {
+  "labels": "the primary tumour, drawn by hand on each scan by a radiation oncologist (RIDER-LungCT-Seg, its manual segment)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/rider-lung-ct/",
+  "https://www.cancerimagingarchive.net/analysis-result/rider-lungct-seg/",
+  "https://doi.org/10.7937/K9/TCIA.2015.U1X8A5NR",
+  "https://doi.org/10.7937/tcia.2020.jit9grk8",
+  "https://doi.org/10.1148/radiol.2522081593",
+  "https://doi.org/10.1038/ncomms5006"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (the RIDER-LungCT-Seg page says CC BY 3.0)",
+ "notes": [
+  "The two scans of a pair were taken within 15 minutes on the same scanner with the same protocol, each in one breath hold; between them the patient left the table, walked around and lay down again. The deformation between them is small, so this dataset measures robustness to a near-identity pair: whether a method keeps the tumour where the rigid alignment leaves it, or moves it away. After that alignment the tumour centres are 0.6 to 9.3 mm apart (median 3.0).",
+  "The two scans come on different grids, the patient in another place on each. The corpus aligns them once with ANTs' rigid stage on mutual information, no annotation used, checked on every pair: tumour centres 12 to 51 mm apart as delivered, 0.6 to 9.3 mm after, every pair closer, and the lungs overlap better on every pair.",
+  "The CT files mark the voxels around the reconstructed circle as padding (-3024 HU). prepare.py sets them to air (-1024), the one change it makes: left as they were, that circle, which stays with the scanner when the patient moves, drew ANTs' rigid stage to it and left 9 to 18 mm between the tumour centres on five of the ten pairs.",
+  "The truth is one structure, the primary tumour, drawn on each scan by one radiation oncologist blinded to the other delineations. The two contours of a tumour, minutes apart, differ in volume by 6 to 23%, and on RIDER-1760553574 their centres stay 9 mm apart while the anatomy around them matches: part of what is left after a perfect registration is the contouring. The tumours measure 0.8 to 92 ml; on the small ones a millimetre moves the Dice a lot.",
+  "Only the tumour is scored: the board says nothing of the rest of the chest.",
+  "RIDER-LungCT-Seg contours both scans of 28 of the 32 patients (one patient has no contour, three have one scan contoured): the pairs are drawn among those 28. Its SEG also holds an automatic contour of each tumour, which is not used. The CT is the series the contour was drawn on: 1.25 mm slices, lung kernel, no contrast."
+ ],
+ "cases": [
+  "RIDER-1332496276",
+  "RIDER-1760553574",
+  "RIDER-2073083717",
+  "RIDER-2357766186",
+  "RIDER-2619750334",
+  "RIDER-2655999012",
+  "RIDER-2799584460",
+  "RIDER-3023568408",
+  "RIDER-3115188676",
+  "RIDER-3160137230"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

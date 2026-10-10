@@ -1,0 +1,9 @@
+{
+ "title": "greedy",
+ "device": "cpu",
+ "summary": "greedy's deformable Quick Start command: NCC on a 2x2x2 window (NMI across modalities), 100x50x10 iterations, default smoothing.",
+ "source": "https://github.com/pyushkevich/greedy",
+ "version": "picsl_greedy 1.4.0.3",
+ "licence": "Apache-2.0",
+ "paper": "Yushkevich et al., Alzheimer's & Dementia 2016"
+}

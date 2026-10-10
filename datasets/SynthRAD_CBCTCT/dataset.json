@@ -1,0 +1,61 @@
+{
+ "title": "SynthRAD2023 CBCT/CT, pelvis",
+ "description": "CT (fixed) and CBCT (moving) of one patient (SynthRAD2023, Task 2).",
+ "anatomy": "pelvis",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "cbct"
+ ],
+ "aligned": true,
+ "split": "10 pairs picked by a fixed rule before any result: one a patient, centres alternated",
+ "development": [
+  "pelvis_2PA001",
+  "pelvis_2PA002",
+  "pelvis_2PA003"
+ ],
+ "truth": {
+  "labels": "TotalSegmentator (task total) run by us on each image",
+  "quality": {
+   "labels": "automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/7260705"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0",
+ "notes": [
+  "The labels come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy.",
+  "The mask is the challenge's body mask, the same for both images."
+ ],
+ "cases": [
+  "pelvis_2PA004",
+  "pelvis_2PB067",
+  "pelvis_2PC002",
+  "pelvis_2PA005",
+  "pelvis_2PB068",
+  "pelvis_2PC003",
+  "pelvis_2PA006",
+  "pelvis_2PB070",
+  "pelvis_2PC005",
+  "pelvis_2PA007"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "ct.nii.gz",
+   "moving": "cbct.nii.gz",
+   "fixed_mask": "mask.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_mask": "mask.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "non-commercial",
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "CBCT to CT of the same patient, aligned as delivered by the provider (not voxel for voxel)"
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{
+ "title": "CT Colonography (ACRIN 6664)",
+ "description": "CT colonography of one patient, prone (fixed) and supine (moving) in one exam, the colon distended with gas (ACRIN 6664, the National CT Colonography Trial).",
+ "anatomy": "abdomen",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "labels",
+ "split": "10 pairs drawn among the 51 outside development, out of the 54 patients whose polyp spreadsheets give a polyp slice in both positions",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "1.3.6.1.4.1.9328.50.4.0011",
+  "1.3.6.1.4.1.9328.50.4.0040",
+  "1.3.6.1.4.1.9328.50.4.0080"
+ ],
+ "truth": {
+  "labels": "TotalSegmentator (task total) run by us on each image: the colon and the other structures it finds",
+  "quality": {
+   "labels": "automatic"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/ct-colonography/",
+  "https://doi.org/10.7937/K9/TCIA.2015.NWTESAY1",
+  "https://doi.org/10.1056/NEJMoa0800996"
+ ],
+ "access": "open",
+ "licence": "CC BY 3.0",
+ "notes": [
+  "Between the two scans the patient turns over: the colon moves and changes shape, the gas moves to the side that is now up and the fluid left in the colon to the side that is now down, and the abdominal organs shift. A large deformation, and a content that is not the same on both images.",
+  "The labels come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy. They are the only truth, so the dataset is ranked apart from the datasets people annotated. Both images of a pair hold 62 to 74 of its structures: the colon, the small bowel and the abdominal organs, the vertebrae, ribs, pelvis and muscles. The colon is one label from the rectum to the caecum, its gas included: its overlap says whether the colon lands on the colon, not whether each segment lands on its own.",
+  "The trial's polyp spreadsheets give, for 55 patients, the number of a slice on which a polyp was seen in each position, with each polyp's colon segment and size. They are not turned into landmarks. The slice is all they give of the position, and on one slice the colon crosses several times; some rows give two to eleven slice numbers a position with nothing to pair them; NCI warns that it cannot assure the location data. The numbers read as DICOM instance numbers (so read, the two slices of the 30 mm rectal polyp of 1.3.6.1.4.1.9328.50.4.0175 cut the rectum; counted from the other end, the kidneys), but on 1.3.6.1.4.1.9328.50.4.0011 a search for protrusions into the gas near the two slices found, of the stated size and in the stated segment, a fold on the prone image and nothing on the supine one. The draw is made among those patients, for whoever marks the polyps later.",
+  "The two scans come in the scanner's frame of each position, the bones 25 to 335 mm apart: the table lies under the back in one and under the belly in the other. The corpus aligns them once: the least-squares rigid transform on the centres of the labels both images hold. The labels therefore prepare the pair, the same way for every method. ANTs' rigid on mutual information was tried first and missed on 7 of the 13 built pairs, leaving the lumbar vertebrae, sacrum and hip bones 15 to 470 mm apart. The labels fit leaves those bones 2 to 16 mm apart (median of a pair), since the soft organs, the ribs and the structures the field of view cuts pull it too: the no-registration line is the best rigid fit to all the labels, not to the skeleton (Dice 0.35 to 0.59 on the test pairs, mean 0.46). On two pairs (1.3.6.1.4.1.9328.50.4.0175 and CTC-1230993957) the colon overlaps less after it than in the scanner frame, the bones and the other labels more.",
+  "Scanners from Siemens, GE and Philips (the manufacturer is removed from the CTC- patients); slices 1 to 1.25 mm thick, 0.8 mm apart, pixels 0.59 to 0.92 mm, 400 to 495 mm along the body. Prone and supine are told apart by the DICOM Patient Position, since the series descriptions are often empty; decubitus series are not used, and where one position was scanned twice the series with the lower number is taken. The corners outside the reconstructed circle, at -2048 or -3024 on four pairs, are set to air (-1024) by prepare.py."
+ ],
+ "cases": [
+  "1.3.6.1.4.1.9328.50.4.0152",
+  "1.3.6.1.4.1.9328.50.4.0175",
+  "1.3.6.1.4.1.9328.50.4.0269",
+  "1.3.6.1.4.1.9328.50.4.0635",
+  "1.3.6.1.4.1.9328.50.4.0651",
+  "1.3.6.1.4.1.9328.50.4.0684",
+  "CTC-1050546075",
+  "CTC-1230993957",
+  "CTC-1968343337",
+  "CTC-3105782108"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "open"
+}

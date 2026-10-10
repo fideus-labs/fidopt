@@ -1,0 +1,81 @@
+{
+ "title": "QIN-PROSTATE-Repeatability",
+ "description": "Prostate T2 MR of one patient at two exams within two weeks, on the same scanner with an endorectal coil (QIN-PROSTATE-Repeatability, test and retest).",
+ "anatomy": "prostate",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "centre",
+ "split": "10 pairs drawn among the 12 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "PCAMPMRI-00001",
+  "PCAMPMRI-00002",
+  "PCAMPMRI-00003"
+ ],
+ "truth": {
+  "labels": "the gland outside its peripheral zone, and the peripheral zone, contoured on each exam's T2 by one radiologist",
+  "lesion": "the suspected lesion, contoured on each exam's T2 by the same radiologist: shown, never ranked",
+  "quality": {
+   "labels": "expert",
+   "lesion": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/qin-prostate-repeatability/",
+  "https://doi.org/10.7937/K9/TCIA.2018.MR1CKGND",
+  "https://doi.org/10.1038/sdata.2018.281",
+  "https://doi.org/10.1097/RLI.0000000000000382"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "notes": [
+  "The radiologist contoured each exam on its own, the 30 exams shuffled so that the reader knew neither the patient nor which exam came first. The two contours of a structure therefore differ by the reader's own variation as well as by the anatomy: no registration reaches a Dice of 1, and the authors write that the exact boundaries are not known.",
+  "The three contours were drawn one by one and overlap: 84 to 98% of the peripheral zone lies inside the gland, most of the lesion inside the peripheral zone. The label map paints the peripheral zone over the gland: label 1 is the gland outside the peripheral zone, label 2 the peripheral zone. The lesion is a label set of its own, and its voxels keep in the label map the label the gland and peripheral zone contours give them, as if the lesion had not been drawn: in the test pairs 88% of them are peripheral zone, 8% gland and 3% outside both. The normal region the reader drew on some exams is left out: a sample of tissue, not a structure both exams share.",
+  "A suspected lesion was drawn in 11 of the 15 patients, and 7 of the 10 test pairs hold one in both exams. The lesions are small (20 to 813 mm³) on 3.5 mm slices, and in two test pairs (PCAMPMRI-00004 and -00012) the two contours lie 8 and 14 mm apart once the gland centres are put together, mostly across slices: the reader's variation or two different foci, the data cannot tell. The lesion's Dice is noisy: it is shown (dice_lesion) and never ranked.",
+  "The two exams are each in the scanner's frame of its session, up to 20 cm apart, on oblique grids of 0.27 x 0.27 x 3.5 mm whose slices are tilted 0 to 11 degrees from one another in the test pairs. The corpus aligns them once: the translation that puts the centres of label 1 together (Dice 0.74 after it, 0.67 to 0.83; the lesion 0.33, 0 to 0.69). The contours therefore prepare the pair, the same way for every method; the rotation and the deformation from the endorectal balloon are left to the methods. ANTs' rigid on mutual information was tried first: on 10 of the 13 built pairs it left the whole gland's overlap lower than the centres do, and on one it missed the gland by 46 mm.",
+  "The moving image is resampled onto the fixed grid, across slices 3.5 mm apart: it is smoother along the slice axis than the fixed image, and its labels are taken by nearest neighbour.",
+  "Patients 1 to 7 were scanned on a GE Signa HDxt and 8 to 15 on a GE Discovery MR750w, both exams of a patient on the same scanner, at 3 T with an endorectal coil in an air-filled balloon. The test pairs hold 3 and 7 of them.",
+  "15 patients only: 3 development pairs (PCAMPMRI-00001 to -00003) and 10 test pairs drawn among the 12 others; PCAMPMRI-00005 and -00008 are used for neither."
+ ],
+ "cases": [
+  "PCAMPMRI-00004",
+  "PCAMPMRI-00006",
+  "PCAMPMRI-00007",
+  "PCAMPMRI-00009",
+  "PCAMPMRI-00010",
+  "PCAMPMRI-00011",
+  "PCAMPMRI-00012",
+  "PCAMPMRI-00013",
+  "PCAMPMRI-00014",
+  "PCAMPMRI-00015"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T2.nii.gz",
+   "moving": "moving_T2.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "lesion": [
+     "fixed_lesion.nii.gz",
+     "moving_lesion.nii.gz"
+    ]
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

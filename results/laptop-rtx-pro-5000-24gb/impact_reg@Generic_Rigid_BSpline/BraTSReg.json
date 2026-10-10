@@ -1,0 +1,212 @@
+[
+ {
+  "case": "BraTSReg_010",
+  "seconds": 17.23,
+  "ram_mb": 2291,
+  "vram_mb": 2672,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tre_before": 6.715953044505223,
+  "tre": 1.770127034527247,
+  "tre_p95": 3.0430526168745966,
+  "landmarks": 6,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.023566530320914377,
+  "sdlogj_body": 0.03331258335638766,
+  "regbench": "0.1.0",
+  "date": "2026-10-08"
+ },
+ {
+  "case": "BraTSReg_035",
+  "seconds": 16.47,
+  "ram_mb": 2293,
+  "vram_mb": 2672,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tre_before": 1.2750469233121475,
+  "tre": 1.28013495925303,
+  "tre_p95": 2.2171924867173214,
+  "landmarks": 6,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.014783595108661278,
+  "sdlogj_body": 0.018755766814141143,
+  "regbench": "0.1.0",
+  "date": "2026-10-08"
+ },
+ {
+  "case": "BraTSReg_042",
+  "seconds": 16.96,
+  "ram_mb": 2292,
+  "vram_mb": 2672,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tre_before": 2.0318578549261868,
+  "tre": 2.3314605646429998,
+  "tre_p95": 3.4162535719510068,
+  "landmarks": 6,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.015988413397910243,
+  "sdlogj_body": 0.02666647111960526,
+  "regbench": "0.1.0",
+  "date": "2026-10-08"
+ },
+ {
+  "case": "BraTSReg_043",
+  "seconds": 16.46,
+  "ram_mb": 2293,
+  "vram_mb": 2672,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tre_before": 7.008350780532591,
+  "tre": 6.36455393623728,
+  "tre_p95": 11.856873495273133,
+  "landmarks": 6,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.01755378355090955,
+  "sdlogj_body": 0.026980067518110096,
+  "regbench": "0.1.0",
+  "date": "2026-10-08"
+ },
+ {
+  "case": "BraTSReg_046",
+  "seconds": 16.37,
+  "ram_mb": 2319,
+  "vram_mb": 2672,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tre_before": 2.2689593546142035,
+  "tre": 2.4564993927098118,
+  "tre_p95": 4.312002188811753,
+  "landmarks": 6,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.016756177730353088,
+  "sdlogj_body": 0.026072891930216835,
+  "regbench": "0.1.0",
+  "date": "2026-10-08"
+ },
+ {
+  "case": "BraTSReg_098",
+  "seconds": 16.97,
+  "ram_mb": 2293,
+  "vram_mb": 2690,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tre_before": 5.64051264376886,
+  "tre": 2.5099062743727902,
+  "tre_p95": 4.126556156693865,
+  "landmarks": 8,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.024055471516900507,
+  "sdlogj_body": 0.039492121987471436,
+  "regbench": "0.1.0",
+  "date": "2026-10-08"
+ },
+ {
+  "case": "BraTSReg_108",
+  "seconds": 16.02,
+  "ram_mb": 2299,
+  "vram_mb": 2466,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tre_before": 11.665919884683918,
+  "tre": 2.4730896334450927,
+  "tre_p95": 4.892860420393353,
+  "landmarks": 10,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.018396654567735746,
+  "sdlogj_body": 0.023847485698786378,
+  "regbench": "0.1.0",
+  "date": "2026-10-08"
+ },
+ {
+  "case": "BraTSReg_117",
+  "seconds": 15.82,
+  "ram_mb": 2300,
+  "vram_mb": 2672,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tre_before": 7.765324810878279,
+  "tre": 3.280163463997611,
+  "tre_p95": 6.657399444913351,
+  "landmarks": 10,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0257647171720101,
+  "sdlogj_body": 0.03789384764850302,
+  "regbench": "0.1.0",
+  "date": "2026-10-08"
+ },
+ {
+  "case": "BraTSReg_121",
+  "seconds": 15.42,
+  "ram_mb": 2301,
+  "vram_mb": 2672,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tre_before": 6.565452018191159,
+  "tre": 3.2644372383092897,
+  "tre_p95": 8.914742781500061,
+  "landmarks": 8,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.025650818954148634,
+  "sdlogj_body": 0.04392062471523573,
+  "regbench": "0.1.0",
+  "date": "2026-10-08"
+ },
+ {
+  "case": "BraTSReg_126",
+  "seconds": 14.16,
+  "ram_mb": 2300,
+  "vram_mb": 2672,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tre_before": 12.695682596776589,
+  "tre": 4.131812679751236,
+  "tre_p95": 10.104806694342077,
+  "landmarks": 8,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.021043426115406026,
+  "sdlogj_body": 0.0320869626071768,
+  "regbench": "0.1.0",
+  "date": "2026-10-08"
+ }
+]

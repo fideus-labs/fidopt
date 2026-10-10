@@ -1,0 +1,272 @@
+[
+ {
+  "case": "Prostate-MRI-US-Biopsy-0212",
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.787175487575881,
+  "dice": 0.787175487575881,
+  "per_label": {
+   "1": [
+    0.78718,
+    7.4517
+   ]
+  },
+  "hd95": 7.4517,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0289",
+  "spacing": [
+   0.3516,
+   0.3516,
+   2.999995
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.8593483636267341,
+  "dice": 0.8593483636267341,
+  "per_label": {
+   "1": [
+    0.85935,
+    4.3604
+   ]
+  },
+  "hd95": 4.3604,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0315",
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.8449841935584839,
+  "dice": 0.8449841935584839,
+  "per_label": {
+   "1": [
+    0.84498,
+    4.8845
+   ]
+  },
+  "hd95": 4.8845,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0424",
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.8202621468272907,
+  "dice": 0.8202621468272907,
+  "per_label": {
+   "1": [
+    0.82026,
+    6.6406
+   ]
+  },
+  "hd95": 6.6406,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0529",
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.8397853848326065,
+  "dice": 0.8397853848326065,
+  "per_label": {
+   "1": [
+    0.83979,
+    5.3125
+   ]
+  },
+  "hd95": 5.3125,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 4.440892098500626e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0634",
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.8099083337071763,
+  "dice": 0.8099083337071763,
+  "per_label": {
+   "1": [
+    0.80991,
+    6.126
+   ]
+  },
+  "hd95": 6.126,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 4.440892098500626e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0775",
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.8071177629887749,
+  "dice": 0.8071177629887749,
+  "per_label": {
+   "1": [
+    0.80712,
+    6.4181
+   ]
+  },
+  "hd95": 6.4181,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0923",
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.7452030646145501,
+  "dice": 0.7452030646145501,
+  "per_label": {
+   "1": [
+    0.7452,
+    8.4426
+   ]
+  },
+  "hd95": 8.4426,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0956",
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.8565412986529322,
+  "dice": 0.8565412986529322,
+  "per_label": {
+   "1": [
+    0.85654,
+    6.6947
+   ]
+  },
+  "hd95": 6.6947,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 4.440892098500626e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-1099",
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.780538527020619,
+  "dice": 0.780538527020619,
+  "per_label": {
+   "1": [
+    0.78054,
+    8.9497
+   ]
+  },
+  "hd95": 8.9497,
+  "labels_lost": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ }
+]

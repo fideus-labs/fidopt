@@ -1,0 +1,80 @@
+{
+ "title": "µ-RegPro",
+ "description": "Transrectal ultrasound (fixed) and T2 MR (moving) of the prostate of one patient (µ-RegPro challenge, MICCAI 2023).",
+ "anatomy": "prostate",
+ "setting": "same patient",
+ "modalities": [
+  "us",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "centre",
+ "split": "10 pairs drawn among the 62 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "case000000",
+  "case000001",
+  "case000002"
+ ],
+ "truth": {
+  "labels": "the prostate gland, contoured in both images by the challenge's experts",
+  "landmarks": "1 to 5 structures a patient marked in both images (a calcification, a cyst, the apex, ...), each taken at its centre",
+  "quality": {
+   "labels": "expert",
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/7870105",
+  "https://muregpro.github.io/",
+  "https://doi.org/10.1016/j.media.2023.103068"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-SA 4.0",
+ "notes": [
+  "The two images come each on its own grid, with nothing that relates them. The corpus aligns them once: the translation that puts the centres of the two gland contours together, the usual start for this registration. The gland contour therefore prepares the pair, the same way for every method.",
+  "Few landmarks a patient, 1 to 5: the landmark error of one pair rests on very few points.",
+  "The challenge's test pairs are not public: the pairs are drawn among its 65 training patients."
+ ],
+ "cases": [
+  "case000009",
+  "case000010",
+  "case000011",
+  "case000016",
+  "case000025",
+  "case000039",
+  "case000050",
+  "case000061",
+  "case000063",
+  "case000064"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ },
+ "use": "non-commercial",
+ "licence_note": "The organisers ask to refrain from use outside the challenge when the use is unclear: confirm with them for a standing benchmark.",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  },
+  {
+   "task": "synthesis",
+   "how": "MR to US of the same patient, after the corpus's rigid alignment, with the deformation left"
+  }
+ ]
+}

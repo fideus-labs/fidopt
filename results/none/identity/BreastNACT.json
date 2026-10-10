@@ -1,0 +1,402 @@
+[
+ {
+  "case": "UCSF-BR-06",
+  "spacing": [
+   0.703125,
+   0.703125,
+   2.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.38493641433478193,
+  "dice": 0.38493641433478193,
+  "per_label": {
+   "1": [
+    0.38494,
+    8.2734
+   ]
+  },
+  "hd95": 8.2734,
+  "labels_lost": 0,
+  "labels_tumour": [
+   1
+  ],
+  "dice_before_tumour": 0.33368233692807037,
+  "dice_tumour": 0.33368233692807037,
+  "per_label_tumour": {
+   "1": [
+    0.33368,
+    13.3409
+   ]
+  },
+  "hd95_tumour": 13.3409,
+  "labels_lost_tumour": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "UCSF-BR-08",
+  "spacing": [
+   0.703125,
+   0.703125,
+   2.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.5529484220077383,
+  "dice": 0.5529484220077383,
+  "per_label": {
+   "1": [
+    0.55295,
+    8.9242
+   ]
+  },
+  "hd95": 8.9242,
+  "labels_lost": 0,
+  "labels_tumour": [
+   1
+  ],
+  "dice_before_tumour": 0.19802211949207094,
+  "dice_tumour": 0.19802211949207094,
+  "per_label_tumour": {
+   "1": [
+    0.19802,
+    6.9541
+   ]
+  },
+  "hd95_tumour": 6.9541,
+  "labels_lost_tumour": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "UCSF-BR-19",
+  "spacing": [
+   0.78125,
+   0.78125,
+   2.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.784197111299915,
+  "dice": 0.784197111299915,
+  "per_label": {
+   "1": [
+    0.7842,
+    4.6583
+   ]
+  },
+  "hd95": 4.6583,
+  "labels_lost": 0,
+  "labels_tumour": [
+   1
+  ],
+  "dice_before_tumour": 0.6730769230769231,
+  "dice_tumour": 0.6730769230769231,
+  "per_label_tumour": {
+   "1": [
+    0.67308,
+    4.0258
+   ]
+  },
+  "hd95_tumour": 4.0258,
+  "labels_lost_tumour": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "UCSF-BR-20",
+  "spacing": [
+   0.703125,
+   0.703125,
+   2.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.14874290605878063,
+  "dice": 0.14874290605878063,
+  "per_label": {
+   "1": [
+    0.14874,
+    34.9305
+   ]
+  },
+  "hd95": 34.9305,
+  "labels_lost": 0,
+  "labels_tumour": [
+   1
+  ],
+  "dice_before_tumour": 0.0,
+  "dice_tumour": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.0,
+    43.7173
+   ]
+  },
+  "hd95_tumour": 43.7173,
+  "labels_lost_tumour": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "UCSF-BR-23",
+  "spacing": [
+   0.351562,
+   0.351562,
+   2.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.6659512097896312,
+  "dice": 0.6659512097896312,
+  "per_label": {
+   "1": [
+    0.66595,
+    24.3936
+   ]
+  },
+  "hd95": 24.3936,
+  "labels_lost": 0,
+  "labels_tumour": [
+   1
+  ],
+  "dice_before_tumour": 0.1854284024773583,
+  "dice_tumour": 0.1854284024773583,
+  "per_label_tumour": {
+   "1": [
+    0.18543,
+    9.4191
+   ]
+  },
+  "hd95_tumour": 9.4191,
+  "labels_lost_tumour": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "UCSF-BR-25",
+  "spacing": [
+   0.703125,
+   0.703125,
+   2.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.6696292825020169,
+  "dice": 0.6696292825020169,
+  "per_label": {
+   "1": [
+    0.66963,
+    20.9698
+   ]
+  },
+  "hd95": 20.9698,
+  "labels_lost": 0,
+  "labels_tumour": [
+   1
+  ],
+  "dice_before_tumour": 0.478676708404565,
+  "dice_tumour": 0.478676708404565,
+  "per_label_tumour": {
+   "1": [
+    0.47868,
+    9.2433
+   ]
+  },
+  "hd95_tumour": 9.2433,
+  "labels_lost_tumour": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "UCSF-BR-49",
+  "spacing": [
+   0.703125,
+   0.703125,
+   2.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.055460789154733584,
+  "dice": 0.055460789154733584,
+  "per_label": {
+   "1": [
+    0.05546,
+    19.8127
+   ]
+  },
+  "hd95": 19.8127,
+  "labels_lost": 0,
+  "labels_tumour": [
+   1
+  ],
+  "dice_before_tumour": 0.023970178832633415,
+  "dice_tumour": 0.023970178832633415,
+  "per_label_tumour": {
+   "1": [
+    0.02397,
+    21.9489
+   ]
+  },
+  "hd95_tumour": 21.9489,
+  "labels_lost_tumour": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "UCSF-BR-50",
+  "spacing": [
+   0.703125,
+   0.703125,
+   2.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.20664424602803202,
+  "dice": 0.20664424602803202,
+  "per_label": {
+   "1": [
+    0.20664,
+    24.03
+   ]
+  },
+  "hd95": 24.03,
+  "labels_lost": 0,
+  "labels_tumour": [
+   1
+  ],
+  "dice_before_tumour": 0.0,
+  "dice_tumour": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.0,
+    19.3246
+   ]
+  },
+  "hd95_tumour": 19.3246,
+  "labels_lost_tumour": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "UCSF-BR-51",
+  "spacing": [
+   0.78125,
+   0.78125,
+   2.3
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.5871504183138635,
+  "dice": 0.5871504183138635,
+  "per_label": {
+   "1": [
+    0.58715,
+    5.4688
+   ]
+  },
+  "hd95": 5.4688,
+  "labels_lost": 0,
+  "labels_tumour": [
+   1
+  ],
+  "dice_before_tumour": 0.21458151064450276,
+  "dice_tumour": 0.21458151064450276,
+  "per_label_tumour": {
+   "1": [
+    0.21458,
+    6.0348
+   ]
+  },
+  "hd95_tumour": 6.0348,
+  "labels_lost_tumour": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ },
+ {
+  "case": "UCSF-BR-68",
+  "spacing": [
+   0.78125,
+   0.78125,
+   2.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.6069087908837586,
+  "dice": 0.6069087908837586,
+  "per_label": {
+   "1": [
+    0.60691,
+    17.409
+   ]
+  },
+  "hd95": 17.409,
+  "labels_lost": 0,
+  "labels_tumour": [
+   1
+  ],
+  "dice_before_tumour": 0.26228913477235627,
+  "dice_tumour": 0.26228913477235627,
+  "per_label_tumour": {
+   "1": [
+    0.26229,
+    14.7609
+   ]
+  },
+  "hd95_tumour": 14.7609,
+  "labels_lost_tumour": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 4.440892098500626e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-10"
+ }
+]

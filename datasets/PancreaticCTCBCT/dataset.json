@@ -1,0 +1,75 @@
+{
+ "title": "Pancreatic-CT-CBCT-SEG",
+ "description": "Breath-hold planning CT (fixed) and cone-beam CT (moving) of one patient treated by radiotherapy for pancreatic cancer (Pancreatic-CT-CBCT-SEG).",
+ "anatomy": "abdomen",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "cbct"
+ ],
+ "aligned": true,
+ "split": "10 patients drawn among the 37 outside development, the first of the two CBCTs of each",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "Pancreas-CT-CB_001",
+  "Pancreas-CT-CB_002",
+  "Pancreas-CT-CB_003"
+ ],
+ "truth": {
+  "labels": "the stomach with the first two segments of the duodenum (1) and the rest of the small bowel (2), contoured on both images by radiation oncologists and reviewed by two medical physicists, cut to the volume of interest",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/pancreatic-ct-cbct-seg/",
+  "https://doi.org/10.7937/TCIA.ESHQ-4D90",
+  "https://doi.org/10.1002/mp.14906"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "notes": [
+  "The CBCT comes aligned by the provider: rigidly on an implanted fiducial marker or a surgical stent, then resampled onto the planning CT's grid. The pair is used as delivered.",
+  "On the CBCT the dataset says only the parts of the organs inside the volume of interest were contoured (the low-dose PTV plus 1 cm, drawn on the planning CT), on the planning CT up to 2 cm past it, and its authors compute the overlap inside that volume. The corpus does the same: both label maps are cut to the planning CT's structure \"ROI\", taken to be that volume, and to the slices the CBCT covers, which the volume overruns on one test patient. The board therefore scores the stomach and bowel near the target only: 12 to 141 cm³ a label on the test pairs.",
+  "In the files the CBCT contours also run past that structure: 28 to 100% of a label's voxels lie outside it on the 13 patients built, so the two maps reach to different extents, which the cut evens out.",
+  "One CBCT a patient, the first of the two by date, so that no planning CT is scored twice.",
+  "The planning CT has iodinated contrast, the CBCT none. The CBCT covers about 18 cm along the body and, across, 25 cm (58 of the 80 scans come from a 200-degree rotation); the dataset says the full-rotation scans were cropped to the same size, yet four of the ten test CBCTs are about 45 cm across. Outside its field the resampled image holds -1000. Its numbers vary more between scans than the CT's, with streaks, cupping and gas pockets: inside the labels the CBCT reads -166 to 149 where the CT reads 28 to 83 (medians of the test pairs).",
+  "Every patient carries an implanted fiducial marker or a stent, visible on both images, on which the provider aligned the pair: a possible point truth, not used yet. Since the pair was aligned on it, its error at the start would be close to zero.",
+  "Not used: the second CBCT of each patient, the original CBCTs and the repeat contours of two observers on ten of them, the RT doses, and the lung contours of the structure sets."
+ ],
+ "cases": [
+  "Pancreas-CT-CB_004",
+  "Pancreas-CT-CB_006",
+  "Pancreas-CT-CB_012",
+  "Pancreas-CT-CB_013",
+  "Pancreas-CT-CB_017",
+  "Pancreas-CT-CB_024",
+  "Pancreas-CT-CB_028",
+  "Pancreas-CT-CB_034",
+  "Pancreas-CT-CB_035",
+  "Pancreas-CT-CB_037"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "ct.nii.gz",
+   "moving": "cbct.nii.gz",
+   "fixed_labels": "ct_labels.nii.gz",
+   "moving_labels": "cbct_labels.nii.gz"
+  }
+ },
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  },
+  {
+   "task": "synthesis",
+   "how": "CBCT to CT of the same patient, aligned as delivered by the provider (not voxel for voxel)"
+  }
+ ]
+}

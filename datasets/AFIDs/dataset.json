@@ -1,0 +1,109 @@
+{
+ "title": "AFIDs",
+ "description": "Brain T1 MR of two subjects, whole head, with the 32 anatomical fiducials of the AFIDs protocol (SNSX at 7 T and LHSCPD at 1.5 T).",
+ "anatomy": "brain",
+ "setting": "inter-patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "landmarks-affine",
+ "split": "10 pairs drawn among the 33 outside development, by image set",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "SNSX: healthy adults at 7 T": [
+    "sub-C001_sub-C023",
+    "sub-C003_sub-C034",
+    "sub-C006_sub-C016",
+    "sub-C007_sub-C018",
+    "sub-C008_sub-C020",
+    "sub-C009_sub-C026",
+    "sub-C011_sub-C004",
+    "sub-C012_sub-C024",
+    "sub-C013_sub-C002",
+    "sub-C015_sub-C029",
+    "sub-C022_sub-C010",
+    "sub-C025_sub-C021",
+    "sub-C027_sub-C033",
+    "sub-C030_sub-C005",
+    "sub-C031_sub-C028",
+    "sub-C032_sub-C019"
+   ],
+   "LHSCPD: patients with Parkinson's disease at 1.5 T, with contrast agent": [
+    "sub-107_sub-157",
+    "sub-113_sub-106",
+    "sub-116_sub-127",
+    "sub-126_sub-103",
+    "sub-128_sub-132",
+    "sub-133_sub-131",
+    "sub-136_sub-152",
+    "sub-138_sub-118",
+    "sub-139_sub-125",
+    "sub-141_sub-120",
+    "sub-145_sub-087",
+    "sub-146_sub-149",
+    "sub-147_sub-135",
+    "sub-150_sub-122",
+    "sub-153_sub-124",
+    "sub-158_sub-148",
+    "sub-161_sub-093",
+    "sub-162_sub-151",
+    "sub-163_sub-156",
+    "sub-168_sub-115"
+   ]
+  }
+ },
+ "development": [
+  "sub-116_sub-127",
+  "sub-145_sub-087",
+  "sub-146_sub-149"
+ ],
+ "truth": {
+  "landmarks": "32 anatomical fiducials a brain, the mean placement of several trained raters",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://openneuro.org/datasets/ds004470",
+  "https://openneuro.org/datasets/ds004471",
+  "https://doi.org/10.1038/s41597-023-02330-9",
+  "https://github.com/afids/afids-data"
+ ],
+ "access": "open",
+ "licence": "CC0",
+ "notes": [
+  "The fiducials are points of the deep brain and of the ventricles that the AFIDs protocol defines (the commissures, the mammillary bodies, the tips of the ventricular horns, ...): about 1 mm between raters. They say little of the cortex.",
+  "The two subjects come each on their own grid. The corpus aligns them once: the least-squares affine transform on the pair's 32 fiducial pairs. The fiducials therefore prepare the pair, the same way for every method.",
+  "The images are whole heads, not skull-stripped, and come with no mask.",
+  "The protocol's fiducials on OASIS-1 and on the Human Connectome Project are open too, but their images come under those projects' terms: they are not in the corpus."
+ ],
+ "cases": [
+  "sub-107_sub-157",
+  "sub-113_sub-106",
+  "sub-136_sub-152",
+  "sub-138_sub-118",
+  "sub-158_sub-148",
+  "sub-C003_sub-C034",
+  "sub-C008_sub-C020",
+  "sub-C009_sub-C026",
+  "sub-C015_sub-C029",
+  "sub-C027_sub-C033"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T1.nii.gz",
+   "moving": "moving_T1.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ },
+ "use": "open"
+}
