@@ -59,8 +59,8 @@ It takes the whole evaluation off your hands and keeps it the same for everyone.
   the corpus in the time it used to take to set up one.
 - **Tuning in plain sight.** Defaults compete with defaults; settings chosen for a task are a separate line, shown
   next to the board and never ranked with it. Across 59 datasets, how much a method owes to one dataset shows.
-- **Methods you can reuse.** A method that follows the contract can be published with its results and run by anyone,
-  from the command line or from 3D Slicer.
+- **Methods you can reuse.** A method that follows the contract is published as a KonfAI app with its results, and
+  runs wherever KonfAI runs: the command line, 3D Slicer, and the browser on WebGPU through KonfAI's Rust engine.
 
 ## Three tasks, one set of contracts
 
