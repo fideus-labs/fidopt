@@ -15,6 +15,8 @@ dependencies = [
     "scipy",
     "SimpleITK",
     "psutil",
+    # the evaluator: KonfAI with its surface and field criteria (fideus-labs/KonfAI#263), pinned until a release
+    "konfai[imaging] @ git+https://github.com/fideus-labs/KonfAI@793176882461c01b29913158b019baf735e0e230",
     # DeepMind's surface distances, the code Learn2Reg scores HD95 with; no release since 0.1, so pinned to a commit
     "surface-distance @ git+https://github.com/google-deepmind/surface-distance@1f805cea446805e559badc80dd27f34175e4173d",
 ]
