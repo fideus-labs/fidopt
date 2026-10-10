@@ -40,8 +40,9 @@ def labels(dataset: str, cases: list[Case]) -> list[int]:
     return _LABELS[dataset]
 
 
-def _link(source: Path, destination: Path) -> None:
-    destination.symlink_to(source.resolve())
+def _stage(source: Path, destination: Path) -> None:
+    """The image written uncompressed: KonfAI reads a compressed file whole for every region it serves."""
+    sitk.WriteImage(sitk.ReadImage(str(source)), str(destination), False)
 
 
 def _landmarks(path: Path, points: np.ndarray) -> None:
@@ -53,19 +54,19 @@ def _landmarks(path: Path, points: np.ndarray) -> None:
 def stage(case: Case, field: Path, folder: Path) -> None:
     """One case's folder for KonfAI: the field, the truth and what the evaluation derives from them."""
     folder.mkdir(parents=True)
-    _link(field, folder / "DVF.nii.gz")
+    _stage(field, folder / "DVF.mha")
     fixed = sitk.ReadImage(str(case.fixed))
     body = sitk.Cast(sitk.OtsuThreshold(sitk.Cast(fixed, sitk.sitkFloat32), 0, 1), sitk.sitkUInt8)
-    sitk.WriteImage(body, str(folder / "BODY.nii.gz"), True)
-    sitk.WriteImage(body * 0 + 1, str(folder / "ONES.nii.gz"), True)  # the mask of the whole field
+    sitk.WriteImage(body, str(folder / "BODY.mha"), False)
+    sitk.WriteImage(body * 0 + 1, str(folder / "ONES.mha"), False)  # the mask of the whole field
     if case.fixed_mask:
-        _link(case.fixed_mask, folder / "FIXED_MASK.nii.gz")
+        _stage(case.fixed_mask, folder / "FIXED_MASK.mha")
     sets = {"": case.labels, **{f"_{name}": pair for name, pair in case.other_labels.items()}}
     for suffix, pair in sets.items():
         if pair:
-            _link(pair[0], folder / f"FIXED_LABELS{suffix}.nii.gz")
-            _link(pair[1], folder / f"MOVING_LABELS{suffix}.nii.gz")
-            _link(pair[1], folder / f"UNWARPED_LABELS{suffix}.nii.gz")  # the same map, left where it is: the "before"
+            _stage(pair[0], folder / f"FIXED_LABELS{suffix}.mha")
+            _stage(pair[1], folder / f"MOVING_LABELS{suffix}.mha")
+            shutil.copy(folder / f"MOVING_LABELS{suffix}.mha", folder / f"UNWARPED_LABELS{suffix}.mha")  # left where it is: the "before"
     if case.landmarks:
         fixed_points, moving_points = (np.loadtxt(p, delimiter=",", ndmin=2) for p in case.landmarks)
         moved, inside = fields.at_points(sitk.ReadImage(str(field)), fixed_points)
@@ -153,6 +154,6 @@ def evaluate(dataset: str, outputs: dict[Case, Path], gpu: str = "cpu") -> tuple
         for case, field in outputs.items():
             stage(case, field, work / "Dataset" / case.name)
         metrics, transforms = blocks(dataset, cases)
-        result = konfai.evaluate("eval", str(work / "Dataset") + ":a:nii.gz", metrics, transforms=transforms,
+        result = konfai.evaluate("eval", str(work / "Dataset") + ":a:mha", metrics, transforms=transforms,
                                  gpu=None if gpu == "cpu" else [int(gpu)], quiet=True, evaluations_dir=work / "Evaluations")
         return rows(result.metrics["TRAIN"]), (result.workspace / "Evaluator.yml").read_text()
