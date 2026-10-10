@@ -76,27 +76,32 @@ def stage(case: Case, field: Path, folder: Path) -> None:
         _landmarks(folder / "MOVED_LANDMARKS.fcsv", (fixed_points + moved)[inside])
 
 
-def blocks(dataset: str, cases: list[Case]) -> tuple[dict, dict]:
-    """KonfAI's ``metrics`` and ``transforms`` for the dataset: the blocks every case of it can take (a group a
-    case lacks is skipped by the evaluator)."""
-    from konfai.data.transform import Resample
+def blocks(dataset: str, cases: list[Case], warped: Path) -> tuple[tuple[dict, dict], tuple[dict, dict]]:
+    """KonfAI's ``(metrics, transforms)`` for the dataset, in two runs: the volumes, streamed in patches under the
+    memory budget (the field's regularity, the moving labels warped through the field and saved under ``warped``,
+    their Dice), then the small things (HD95 on the saved warped labels, which needs whole surfaces; the landmarks).
+    A dataset takes the blocks its cases' truth has: a group no case holds is refused by the evaluator."""
+    from konfai.data.transform import Resample, Save
     from konfai.metric.measure import TRE, Dice, HausdorffDistance, Jacobian
 
     scored = labels(dataset, cases)
     masks = {"ONES": "", "BODY": "_body"}
-    if any(case.fixed_mask for case in cases):  # a group no case holds is refused, not skipped
+    if any(case.fixed_mask for case in cases):
         masks["FIXED_MASK"] = "_mask"
-    metrics: dict = {"DVF": {";".join(masks): [Jacobian(names=list(masks.values()))]}}
+    volumes: dict = {"DVF": {";".join(masks): [Jacobian(names=list(masks.values()))]}}
     transforms: dict = {}
+    small: dict = {}
     sets = ([""] if any(case.labels for case in cases) else []) + [f"_{name}" for case in cases for name in case.other_labels]
     for suffix in dict.fromkeys(sets):
-        metrics[f"MOVING_LABELS{suffix}"] = {f"FIXED_LABELS{suffix}": [Dice(scored), HausdorffDistance(95.0, scored)]}
-        metrics[f"UNWARPED_LABELS{suffix}"] = {f"FIXED_LABELS{suffix}": [Dice(scored)]}
-        transforms[f"MOVING_LABELS{suffix}"] = [Resample(field_group="DVF", interpolation="nearest")]
+        volumes[f"MOVING_LABELS{suffix}"] = {f"FIXED_LABELS{suffix}": [Dice(scored)]}
+        volumes[f"UNWARPED_LABELS{suffix}"] = {f"FIXED_LABELS{suffix}": [Dice(scored)]}
+        transforms[f"MOVING_LABELS{suffix}"] = [Resample(field_group="DVF", interpolation="nearest"),
+                                                Save(f"{warped}:mha", f"WARPED_LABELS{suffix}")]
+        small[f"WARPED_LABELS{suffix}"] = {f"FIXED_LABELS{suffix}": [HausdorffDistance(95.0, scored)]}
     if any(case.landmarks for case in cases):
-        metrics["MOVED_LANDMARKS"] = {"MOVING_LANDMARKS": [TRE()]}
-        metrics["FIXED_LANDMARKS"] = {"MOVING_LANDMARKS": [TRE()]}
-    return metrics, transforms
+        small["MOVED_LANDMARKS"] = {"MOVING_LANDMARKS": [TRE()]}
+        small["FIXED_LANDMARKS"] = {"MOVING_LANDMARKS": [TRE()]}
+    return (volumes, transforms), (small, {})
 
 
 #: KonfAI's metric key -> the row's key, for the keys that are one number.
@@ -112,7 +117,8 @@ def rows(report: dict) -> dict[str, dict]:
     for key, values in per_case.items():
         parts = key.split(":")
         output, metric = parts[0], parts[2]
-        suffix = output.removeprefix("MOVING_LABELS").removeprefix("UNWARPED_LABELS")  # "" or "_<set>"
+        # MOVING_LABELS: warped in the run; WARPED_LABELS: the saved warped map; UNWARPED_LABELS: the "before"
+        suffix = output.removeprefix("MOVING_LABELS").removeprefix("UNWARPED_LABELS").removeprefix("WARPED_LABELS")
         for case, value in values.items():
             row = out.setdefault(case, {})
             if key in _KEYS:
@@ -121,7 +127,7 @@ def rows(report: dict) -> dict[str, dict]:
                 row[parts[3]] = value  # sdlogj, folds, sdlogj_body, folds_body, sdlogj_mask, folds_mask
             elif len(parts) == 3 and metric == "Dice":
                 row["dice_before" + suffix if output.startswith("UNWARPED") else "dice" + suffix] = value
-            elif len(parts) == 4 and metric in ("Dice", "HausdorffDistance") and output.startswith("MOVING"):
+            elif len(parts) == 4 and metric in ("Dice", "HausdorffDistance") and not output.startswith("UNWARPED"):
                 label = parts[3]
                 if value is not None and not np.isnan(value):
                     entry = row.setdefault("per_label" + suffix, {}).setdefault(label, [None, None])
@@ -153,7 +159,16 @@ def evaluate(dataset: str, outputs: dict[Case, Path], gpu: str = "cpu") -> tuple
         work = Path(scratch)
         for case, field in outputs.items():
             stage(case, field, work / "Dataset" / case.name)
-        metrics, transforms = blocks(dataset, cases)
-        result = konfai.evaluate("eval", str(work / "Dataset") + ":a:mha", metrics, transforms=transforms,
-                                 gpu=None if gpu == "cpu" else [int(gpu)], quiet=True, evaluations_dir=work / "Evaluations")
-        return rows(result.metrics["TRAIN"]), (result.workspace / "Evaluator.yml").read_text()
+        volumes, small = blocks(dataset, cases, work / "Warped")
+        options = {"memory_budget": os.environ.get("IMBENCH_MEMORY", "auto")}  # the patches' budget, per process
+        report: dict = {"case": {}}
+        records = []
+        for name, (metrics, transforms), datasets in (("volumes", volumes, [work / "Dataset"]), ("small", small, [work / "Dataset", work / "Warped"])):
+            if not metrics:
+                continue
+            result = konfai.evaluate(name, [f"{d}:a:mha" for d in datasets if d.exists()], metrics, transforms=transforms,
+                                     dataset_options=options, gpu=None if gpu == "cpu" else [int(gpu)], quiet=True,
+                                     evaluations_dir=work / "Evaluations")
+            report["case"].update(result.metrics["TRAIN"]["case"])
+            records.append((result.workspace / "Evaluator.yml").read_text())
+        return rows(report), "\n---\n".join(records)

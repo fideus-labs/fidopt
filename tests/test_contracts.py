@@ -290,15 +290,16 @@ def test_the_evaluation_takes_the_blocks_a_truth_allows_and_names_the_rows():
     for name in ("fixed_labels.nii.gz", "moving_labels.nii.gz", "fixed_labels_tumour.nii.gz", "moving_labels_tumour.nii.gz"):
         sitk.WriteImage(sitk.Image(4, 4, 4, sitk.sitkUInt8) + 1, str(folder / "truth" / name))
     case = Case("L2R_OASIS", "x", folder)
-    metrics, transforms = evaluation.blocks("L2R_OASIS", [case])
+    (metrics, transforms), (small, _) = evaluation.blocks("L2R_OASIS", [case], folder / "Warped")
     assert set(metrics) == {"DVF", "MOVING_LABELS", "UNWARPED_LABELS", "MOVING_LABELS_tumour", "UNWARPED_LABELS_tumour"}
     assert list(metrics["DVF"]) == ["ONES;BODY"] and set(transforms) == {"MOVING_LABELS", "MOVING_LABELS_tumour"}
+    assert set(small) == {"WARPED_LABELS", "WARPED_LABELS_tumour"}  # HD95 on the saved warped maps, apart
     # a dataset without landmarks or masks asks for none: a group no case holds is refused by the evaluator
-    assert "MOVED_LANDMARKS" not in metrics
+    assert "MOVED_LANDMARKS" not in small
     report = {"case": {
         "DVF:ONES;BODY:Jacobian:sdlogj": {"x": 0.1}, "DVF:ONES;BODY:Jacobian:folds_body": {"x": 0.0},
         "MOVING_LABELS:FIXED_LABELS:Dice": {"x": 0.5}, "MOVING_LABELS:FIXED_LABELS:Dice:1": {"x": 0.5},
-        "MOVING_LABELS:FIXED_LABELS:HausdorffDistance:1": {"x": 2.0}, "MOVING_LABELS:FIXED_LABELS:HausdorffDistance:2": {"x": None},
+        "WARPED_LABELS:FIXED_LABELS:HausdorffDistance:1": {"x": 2.0}, "WARPED_LABELS:FIXED_LABELS:HausdorffDistance:2": {"x": None},
         "MOVING_LABELS:FIXED_LABELS:Dice:2": {"x": 0.0},
         "UNWARPED_LABELS:FIXED_LABELS:Dice": {"x": 0.4},
         "MOVING_LABELS_tumour:FIXED_LABELS_tumour:Dice": {"x": 0.9},
