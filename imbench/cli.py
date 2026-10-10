@@ -46,6 +46,8 @@ def main() -> None:
     p.add_argument("--voxels", action="store_true",
                    help="the files are Learn2Reg displacements, in voxels along the index axes")
 
+    commands.add_parser("mcp", help="Serve the benchmark to agents over MCP (stdio).")
+
     p = commands.add_parser("check", help="Check a method's field convention on a synthetic pair, or on a case.")
     p.add_argument("method")
     p.add_argument("--on", nargs=2, metavar=("DATASET", "CASE"),
@@ -121,6 +123,9 @@ def main() -> None:
             with http.server.ThreadingHTTPServer(("127.0.0.1", a.serve), handler) as server:
                 print(f"http://127.0.0.1:{a.serve}", flush=True)
                 server.serve_forever()
+    elif a.command == "mcp":
+        from .mcp import serve
+        serve()
     elif a.command == "check":
         from .check import check, check_on
         sys.exit(0 if (check_on(a.method, *a.on, a.gpu) if a.on else check(a.method, a.gpu)) else 1)

@@ -19,6 +19,9 @@ dependencies = [
     "surface-distance @ git+https://github.com/google-deepmind/surface-distance@1f805cea446805e559badc80dd27f34175e4173d",
 ]
 
+[project.optional-dependencies]
+mcp = ["mcp>=2,<3"]  # the server agents query, `imbench mcp`
+
 [project.scripts]
 imbench = "imbench.cli:main"
 

@@ -283,6 +283,48 @@ def test_the_repository_is_consistent():
         assert not machine.is_dir() or machine.name in ("none", "submitted") or (machine / "machine.json").exists(), machine
 
 
+def test_the_evaluation_takes_the_blocks_a_truth_allows_and_names_the_rows():
+    from imbench import evaluation
+    folder = Path(tempfile.mkdtemp())
+    (folder / "truth").mkdir()
+    for name in ("fixed_labels.nii.gz", "moving_labels.nii.gz", "fixed_labels_tumour.nii.gz", "moving_labels_tumour.nii.gz"):
+        sitk.WriteImage(sitk.Image(4, 4, 4, sitk.sitkUInt8) + 1, str(folder / "truth" / name))
+    case = Case("L2R_OASIS", "x", folder)
+    metrics, transforms = evaluation.blocks("L2R_OASIS", [case])
+    assert set(metrics) == {"DVF", "MOVING_LABELS", "UNWARPED_LABELS", "MOVING_LABELS_tumour", "UNWARPED_LABELS_tumour"}
+    assert list(metrics["DVF"]) == ["ONES;BODY"] and set(transforms) == {"MOVING_LABELS", "MOVING_LABELS_tumour"}
+    # a dataset without landmarks or masks asks for none: a group no case holds is refused by the evaluator
+    assert "MOVED_LANDMARKS" not in metrics
+    report = {"case": {
+        "DVF:ONES;BODY:Jacobian:sdlogj": {"x": 0.1}, "DVF:ONES;BODY:Jacobian:folds_body": {"x": 0.0},
+        "MOVING_LABELS:FIXED_LABELS:Dice": {"x": 0.5}, "MOVING_LABELS:FIXED_LABELS:Dice:1": {"x": 0.5},
+        "MOVING_LABELS:FIXED_LABELS:HausdorffDistance:1": {"x": 2.0}, "MOVING_LABELS:FIXED_LABELS:HausdorffDistance:2": {"x": None},
+        "MOVING_LABELS:FIXED_LABELS:Dice:2": {"x": 0.0},
+        "UNWARPED_LABELS:FIXED_LABELS:Dice": {"x": 0.4},
+        "MOVING_LABELS_tumour:FIXED_LABELS_tumour:Dice": {"x": 0.9},
+        "MOVED_LANDMARKS:MOVING_LANDMARKS:TRE": {"x": 1.5}, "MOVED_LANDMARKS:MOVING_LANDMARKS:TRE:Landmarks_0": {"x": 1.0},
+        "MOVED_LANDMARKS:MOVING_LANDMARKS:TRE:Landmarks_1": {"x": 2.0}, "FIXED_LANDMARKS:MOVING_LANDMARKS:TRE": {"x": 3.0},
+    }}
+    row = evaluation.rows(report)["x"]
+    assert row["sdlogj"] == 0.1 and row["folds_body"] == 0.0
+    assert row["dice"] == 0.5 and row["dice_before"] == 0.4 and row["dice_tumour"] == 0.9
+    assert row["hd95"] == 2.0 and row["labels_lost"] == 1 and row["labels"] == [1, 2]  # label 2 erased: infinite, left out
+    assert row["per_label"] == {"1": [0.5, 2.0], "2": [0.0, None]}
+    assert row["tre"] == 1.5 and row["tre_before"] == 3.0 and row["landmarks"] == 2 and row["tre_p95"] == 1.95
+
+
+def test_the_mcp_server_offers_the_tools_and_resources_an_agent_needs():
+    import asyncio
+    from imbench import mcp
+    tools = {t.name for t in asyncio.run(mcp.server.list_tools())}
+    assert tools == {"list_problems", "fetch_cases", "evaluate", "leaderboard"}
+    templates = {str(t.uri_template) for t in asyncio.run(mcp.server.list_resource_templates())}
+    assert "imbench://contract/{task}" in templates
+    assert "imbench://protocol" in {str(r.uri) for r in asyncio.run(mcp.server.list_resources())}
+    assert mcp._line({"a": {"dice": 0.5, "tre": 1.0}, "b": {"error": "no output"}, "c": {"dice": 0.7}}) == {
+        "cases": 3, "failed": 1, "dice": 0.6, "tre": 1.0}
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):
