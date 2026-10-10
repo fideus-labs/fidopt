@@ -5,38 +5,72 @@
 <h1 align="center">ImagingBenchmarks</h1>
 
 <p align="center">
-  <b>An open benchmark for medical image registration.</b><br>
-  Same pairs, same scorer, and every method run the way its authors run it.
+  <b>One corpus, one evaluation, fair baselines, for medical image registration, segmentation and synthesis.</b><br>
+  Run it yourself, or let your agent query it.
 </p>
 
 <p align="center">
   <a href="https://github.com/fideus-labs/ImagingBenchmarks/actions/workflows/tests.yml"><img src="https://github.com/fideus-labs/ImagingBenchmarks/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
   <img src="https://img.shields.io/badge/datasets-59-3d6bff" alt="59 datasets">
   <img src="https://img.shields.io/badge/test%20pairs-654-3d6bff" alt="654 test pairs">
-  <img src="https://img.shields.io/badge/methods-11-3d6bff" alt="11 methods">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-0e1a42" alt="Apache 2.0"></a>
 </p>
 
 ---
 
-## Why
+## The problem
 
-Every registration paper builds its own benchmark: its own datasets, its own splits, its own baselines, often run with
-weaker settings than the new method. Results stop being comparable, and the field loses track of what actually works
-([Jena et al., NeurIPS 2024](https://arxiv.org/abs/2408.05839)). Challenges such as Learn2Reg help, but each task closes
-after one round.
+To compare a new method with the state of the art, a researcher downloads a dozen datasets, writes the preprocessing,
+picks the splits, reimplements the metrics, and runs the baselines, usually with less care than the new method gets.
+Every paper does this again, and every paper does it a little differently. The result is well documented: in
+registration, baselines are under-reported by several Dice points and conclusions flip with the evaluation set
+([Jena et al., NeurIPS 2024](https://arxiv.org/abs/2408.05839)); in segmentation, most claimed improvements over
+U-Net vanish once the baseline is configured properly
+([Isensee et al., MICCAI 2024](https://arxiv.org/abs/2404.09556)); in synthesis, voxel-wise scores against a
+registered reference reward the registration convention, and registration alone produces errors the size of a
+winning challenge entry ([Boussot et al., 2026](https://arxiv.org/abs/2609.29387)). Challenges fix this for one task
+and one round, then close.
 
-ImagingBenchmarks is a shared benchmark that stays open: anyone can run it, check it and extend it.
+This matters more now that experiments are run by agents. An agent that develops a method should be able to ask a
+trusted service how good it is, and iterate, the way a person submits to a challenge, but in a loop.
 
-## What you can trust
+## What ImagingBenchmarks does
 
-- **The same pairs for everyone.** Official splits where they exist, a seeded draw elsewhere, a checksum for every file.
+It takes the whole evaluation off your hands and keeps it the same for everyone.
+
+- **One corpus, built once.** 59 datasets and 654 test pairs, with official splits where they exist and a seeded draw
+  elsewhere, a checksum for every file, no image in two datasets, and every pair aligned the same way for every
+  method. You fetch cases; you do not prepare data.
 - **Ground truth made by people.** Every main track is scored on labels or landmarks that experts drew, placed or
-  checked. Labels produced by a network are ranked separately.
-- **One scorer.** It computes the Learn2Reg metrics exactly like the organisers' code, checked against their own
-  submissions.
-- **Fair baselines.** Each method runs its authors' code at a pinned version, with its published defaults.
-- **Every number traceable.** Each result records the method version, the machine and the date.
+  checked. Labels produced by a network, and deformations we made ourselves, are ranked apart and say so.
+- **One evaluation.** The same scorer for every method, computing the Learn2Reg metrics exactly like the organisers'
+  code and checked against their own submissions. You never reimplement a metric.
+- **Baselines at their best.** Each baseline runs its authors' code at a pinned version, compared line by line with
+  its official configuration, and we tell you where a published setting could not be reproduced. Authors are
+  invited to check how their method runs.
+- **A hidden test, an open development set.** Development cases come with their truth, to iterate on as often as you
+  like. Test truth stays on our server; test submissions are scored there, capped and logged.
+- **Every number traceable.** A result records the method version, the corpus checksums, the machine and the date.
+  Anything on a leaderboard can be questioned, and reproduced.
+- **Methods you can reuse.** A method that follows the contract can be published with its results and run by anyone,
+  from the command line or from 3D Slicer.
+
+## Three tasks, one set of contracts
+
+| Task | A method receives | It returns | Scored against |
+|---|---|---|---|
+| Registration | a fixed and a moving image, their modalities, masks | a displacement field | landmarks and labels: TRE, Dice, HD95, folding |
+| Segmentation | an image and its modality | a label map | labels drawn by people: Dice, surface distance |
+| Synthesis | an image of one modality (MR, CBCT) | the image of another (CT) | the real image: MAE, SSIM, then segmentation and dose computed on the synthetic image |
+
+Segmentation and synthesis reuse the registration machinery: the same descriptors, the same run contract, the same
+boards. See the [roadmap](ROADMAP.md).
+
+## For agents
+
+An MCP server exposes the benchmark to agents: list the problems, fetch the development cases, get
+scored on them as often as needed, submit to the hidden test a limited number of times, and read where the method
+stands next to the baselines. The server is a thin layer over the same commands people use.
 
 ## The corpus
 
@@ -63,7 +97,7 @@ ImagingBenchmarks is a shared benchmark that stays open: anyone can run it, chec
 The images stay with their providers: `imbench build` assembles the corpus from the original downloads and
 `imbench verify` checks every file.
 
-## The methods
+## The baselines
 
 | Method | Kind | Runs on | Install and run |
 |---|---|---|---|
@@ -78,19 +112,9 @@ The images stay with their providers: `imbench build` assembles the corpus from 
 | [SynthMorph](https://github.com/freesurfer/freesurfer/tree/dev/mri_synthmorph) | learned, brain MR | GPU | [`methods/synthmorph`](methods/synthmorph) |
 | [anatomix](https://github.com/neel-dey/anatomix) + ConvexAdam | learned features | GPU | [`methods/anatomix_convexadam`](methods/anatomix_convexadam) |
 
-Each folder holds everything for one method: `setup.sh` downloads and installs the authors' code at a pinned version
-(with the network weights, checked against their hash), `run.sh` registers one pair, `method.json` gives its source,
-version, licence and paper, and `NOTES.md` says exactly what runs and how it compares with the official configuration.
-
-## Get involved
-
-- **Bring your method.** Three files and one command put it on every leaderboard it applies to.
-  See [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Bring a dataset.** A public dataset with a ground truth people made is welcome, especially for anatomies and
-  modalities the corpus lacks.
-- **Wrote one of these methods?** Check how we run it in `methods/<name>/`. If it differs from how you would run it,
-  tell us: we want every baseline at its best.
-- **Spotted a problem?** Open an issue. Every number can be traced back, so every number can be questioned.
+Each folder holds everything for one method: `setup.sh` installs the authors' code at a pinned version (with the
+network weights, checked against their hash), `run.sh` registers one pair, `method.json` gives its source, version,
+licence and paper, and `NOTES.md` says exactly what runs and how it compares with the official configuration.
 
 ## Quick start
 
@@ -109,6 +133,16 @@ imbench site site/ --serve 8090          # the leaderboards as a website, with a
 Already have displacement fields? `imbench score my_method Lung250M --fields /path/to/fields` scores them directly.
 The rules behind every number are in [PROTOCOL.md](PROTOCOL.md).
 
+## Get involved
+
+- **Bring your method.** Three files and one command put it on every leaderboard it applies to.
+  See [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Bring a dataset.** A public dataset with a ground truth people made is welcome, especially for anatomies and
+  modalities the corpus lacks.
+- **Wrote one of these methods?** Check how we run it in `methods/<name>/`. If it differs from how you would run it,
+  tell us: we want every baseline at its best.
+- **Spotted a problem?** Open an issue. Every number can be traced back, so every number can be questioned.
+
 ## Acknowledgements
 
 This benchmark stands on the work of the teams who released the datasets and the methods it uses, credited in each
@@ -117,5 +151,6 @@ logo draws the lungs of a Lung-DIR-QA scan (CC BY 4.0).
 
 ## Status and licence
 
-Private while it is being built, and the numbers are preliminary. The code is released under the
-[Apache 2.0](LICENSE) licence; each dataset keeps its own.
+The code is released under the
+[Apache 2.0](LICENSE) licence; each dataset keeps its own. ImagingBenchmarks is developed by
+[Fideus Labs](https://fideus.io), whose own methods compete under the same rules.
