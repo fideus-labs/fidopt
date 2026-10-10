@@ -50,8 +50,11 @@ It takes the whole evaluation off your hands and keeps it the same for everyone.
   invited to check how their method runs.
 - **A hidden test, an open development set.** Development cases come with their truth, to iterate on as often as you
   like. Test truth stays on our server; test submissions are scored there, capped and logged.
-- **Every number traceable.** A result records the method version, the corpus checksums, the machine and the date.
-  Anything on a leaderboard can be questioned, and reproduced.
+- **Every number traceable, everything in the open.** A result records the method version, the corpus checksums,
+  the machine and the date; the corpus, the protocol, the evaluation code and the submission log are public.
+  Anything on a leaderboard can be questioned, and reproduced. There is nothing to take on trust.
+- **More methods, more datasets.** Since the pipeline is ours, you compare with every baseline on every dataset of
+  the corpus in the time it used to take to set up one.
 - **Methods you can reuse.** A method that follows the contract can be published with its results and run by anyone,
   from the command line or from 3D Slicer.
 
