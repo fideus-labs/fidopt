@@ -29,7 +29,7 @@ U-Net vanish once the baseline is configured properly
 ([Isensee et al., MICCAI 2024](https://arxiv.org/abs/2404.09556)); in synthesis, voxel-wise scores against a
 registered reference reward the registration convention, and registration alone produces errors the size of a
 winning challenge entry ([Boussot et al., 2026](https://arxiv.org/abs/2609.29387)). Challenges fix this for one task
-and one round, then close.
+and one round, on one dataset, then close, and what wins them is tuned to that dataset.
 
 This matters more now that experiments are run by agents. An agent that develops a method should be able to ask a
 trusted service how good it is, and iterate, the way a person submits to a challenge, but in a loop.
