@@ -11,3 +11,4 @@ methods/*/network_weights
 methods/*/hf_home
 methods/*/*.log
 methods/*/src_*
+_build/
