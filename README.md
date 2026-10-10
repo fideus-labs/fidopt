@@ -52,7 +52,9 @@ It takes the whole evaluation off your hands and keeps it the same for everyone.
   like. Test truth stays on our server; test submissions are scored there, capped and logged.
 - **Every number traceable, everything in the open.** A result records the method version, the corpus checksums,
   the machine and the date; the corpus, the protocol, the evaluation code and the submission log are public.
-  Anything on a leaderboard can be questioned, and reproduced. There is nothing to take on trust.
+  Anything on a leaderboard can be questioned, and reproduced. What stays on our server is the test truth, and
+  whatever would let a method learn a truth rather than the anatomy: how a synthetic deformation is drawn, how a
+  synthesis reference was registered.
 - **More methods, more datasets.** Since the pipeline is ours, you compare with every baseline on every dataset of
   the corpus in the time it used to take to set up one.
 - **Tuning in plain sight.** Defaults compete with defaults; settings chosen for a task are a separate line, shown

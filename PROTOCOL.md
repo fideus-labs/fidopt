@@ -40,7 +40,10 @@ test cases. For a Learn2Reg task, the development data is the task's training se
 on them, across a family of datasets (`datasets/families.json`), and keeps its rows out of `results/`.
 
 **Where the ground truth comes from** is in each descriptor (`"truth"`), graded `expert`, `semi-automatic`,
-`automatic`, `synthetic` or `provider`, with its limits. Three cases matter when reading a leaderboard:
+`automatic`, `synthetic` or `provider`, with its limits. The benchmark says what kind of truth a dataset has, who made it,
+how it was checked and what it does not measure; it does not publish what would let a method learn the truth itself:
+the generator of a synthetic deformation, or how a synthesis reference was registered to its input (what happened
+with SynthRAD's references, whose registration every entry learned). Three cases matter when reading a leaderboard:
 
 - Labels produced by a segmentation network (TotalSegmentator, MRSegmentator) are not manual annotations. Where a
   dataset also has landmarks placed by people (POPI, Lung-DIR-QA), its label metrics are listed as `unranked`: they
@@ -55,10 +58,10 @@ from one image to the other, or too easy is not dropped: the corpus makes one, s
 
 - Labels from a public segmentation network run on both images (FastSurfer for LUMIR): graded `automatic`.
 - A known deformation (`"warp"` in the descriptor) for two images aligned by construction, such as two contrasts of
-  one session: the moving side goes through a smooth B-spline transform drawn once from the case's seed (coefficients
-  within `amplitude_mm` and under 0.4 of the knot spacing, so it is one to one), kept in `datasets/<name>/warp/`. Labels follow it, landmark
-  pairs are moved through its inverse, and points drawn inside the body are added. The truth is exact, the deformation
-  made by us: graded `synthetic`.
+  one session: the moving side goes through a smooth, one-to-one synthetic deformation drawn once per case. Labels
+  follow it, landmark pairs are moved through its inverse, and points drawn inside the body are added. The truth is
+  exact, the deformation made by us: graded `synthetic`. The deformation is part of the test truth: it stays with it,
+  and how it is drawn is not published, so that no method can be shaped to its family rather than to anatomy.
 
 Both grades are ranked apart from the datasets people annotated.
 
