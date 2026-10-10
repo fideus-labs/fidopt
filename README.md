@@ -55,6 +55,8 @@ It takes the whole evaluation off your hands and keeps it the same for everyone.
   Anything on a leaderboard can be questioned, and reproduced. There is nothing to take on trust.
 - **More methods, more datasets.** Since the pipeline is ours, you compare with every baseline on every dataset of
   the corpus in the time it used to take to set up one.
+- **Tuning in plain sight.** Defaults compete with defaults; settings chosen for a task are a separate line, shown
+  next to the board and never ranked with it. Across 59 datasets, how much a method owes to one dataset shows.
 - **Methods you can reuse.** A method that follows the contract can be published with its results and run by anyone,
   from the command line or from 3D Slicer.
 
