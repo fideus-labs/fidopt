@@ -26,9 +26,8 @@ import numpy as np
 import psutil
 import SimpleITK as sitk
 
-from . import __version__, fields, previews
+from . import __version__, evaluation, fields, previews
 from .corpus import REPOSITORY, Case, cases, descriptor, results
-from .score import score
 
 METHODS = REPOSITORY / "methods"
 
@@ -166,8 +165,12 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
             work = Path(folder) / "out"
             work.mkdir()
             cost, field = submitted(case, source, voxels) if source else register(method, case, work, gpu, timeout)
-            row = {"case": case.name, **cost, **(score(case, field) if field is not None else {})}
+            row = {"case": case.name, **cost}
             if field is not None:
+                if not (work / "DVF.nii.gz").exists():  # the zero field, or a field read from elsewhere
+                    sitk.WriteImage(field, str(work / "DVF.nii.gz"))
+                row["spacing"] = [round(s, 6) for s in field.GetSpacing()]
+                row.update(evaluation.evaluate(dataset, {case: work / "DVF.nii.gz"}, gpu)[0][case.name])
                 previews.write(case, method, field)  # only where IMBENCH_PREVIEWS names a folder
             log = Path(folder) / "out.log"
             if "error" in row and log.exists():  # a failure is what has to be read

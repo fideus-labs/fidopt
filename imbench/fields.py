@@ -23,6 +23,18 @@ def read(path, fixed: sitk.Image) -> sitk.Image:
     return sitk.Cast(field, sitk.sitkVectorFloat32)
 
 
+def at_points(field: sitk.Image, points: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The displacement at world points, interpolated by a cubic B-spline (0 outside the field) as the official
+    Learn2Reg code reads a field at a landmark, and which points lie inside the field (their nearest voxel exists)."""
+    from scipy.ndimage import map_coordinates
+
+    u = sitk.GetArrayFromImage(field).astype(np.float64)  # (z, y, x, 3), or (y, x, 2) in 2D
+    index = np.array([field.TransformPhysicalPointToContinuousIndex(p.tolist()) for p in points])  # (x, y, z)
+    inside = np.all((np.floor(index + 0.5) >= 0) & (np.floor(index + 0.5) < field.GetSize()), axis=1)
+    moved = np.stack([map_coordinates(u[..., c], index[:, ::-1].T, order=3, mode="constant") for c in range(u.shape[-1])], 1)
+    return moved, inside
+
+
 def zero(fixed: sitk.Image) -> sitk.Image:
     field = sitk.Image(fixed.GetSize(), sitk.sitkVectorFloat32, fixed.GetDimension())
     field.CopyInformation(fixed)

@@ -1,0 +1,158 @@
+"""What a method's output is worth on a case, measured by KonfAI's evaluator.
+
+One evaluation per task, made of blocks, one per kind of truth; a case takes the blocks its truth has. The outputs
+and the truth are staged as KonfAI reads them, one folder per case and one file per group, next to what the
+evaluation derives from them (the fixed image's body, the fixed landmarks carried by the field), and KonfAI writes
+the resolved ``Evaluation.yml`` beside its metric report: that file is the record of how the rows were scored.
+
+Registration: the moving labels warped by the field against the fixed labels (Dice, HD95), the fixed landmarks
+carried by the field against the moving landmarks (TRE), and the field's own regularity (SDlogJ, folds), over the
+whole field, inside the body and inside the fixed mask. Where Learn2Reg defines a metric, the criterion computes it
+as the organisers' code does (``konfai.metric.measure``).
+"""
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import SimpleITK as sitk
+
+from . import fields
+from .corpus import Case, descriptor
+
+#: The labels scored on a dataset: the descriptor's, or every label its truth holds.
+_LABELS: dict[str, list[int]] = {}
+
+
+def labels(dataset: str, cases: list[Case]) -> list[int]:
+    """The dataset's label list: ``"labels"`` in the descriptor, otherwise the labels its fixed maps hold, read once."""
+    if dataset not in _LABELS:
+        info = descriptor(dataset)
+        held: set[int] = set()
+        if "labels" in info:
+            held = {int(k) for k in info["labels"]}
+        else:
+            for case in cases:
+                if case.labels:
+                    held |= {int(v) for v in np.unique(sitk.GetArrayFromImage(sitk.ReadImage(str(case.labels[0]))))}
+        _LABELS[dataset] = sorted(held - {0})
+    return _LABELS[dataset]
+
+
+def _link(source: Path, destination: Path) -> None:
+    destination.symlink_to(source.resolve())
+
+
+def _landmarks(path: Path, points: np.ndarray) -> None:
+    """Points as the fiducial file KonfAI reads: one ``id,x,y,z`` row each, LPS."""
+    rows = "\n".join(f"F-{i + 1},{x:.6f},{y:.6f},{z:.6f}" for i, (x, y, z) in enumerate(points))
+    path.write_text(f"# Markups fiducial file version = 4.6\n# CoordinateSystem = LPS\n# columns = id,x,y,z\n{rows}\n")
+
+
+def stage(case: Case, field: Path, folder: Path) -> None:
+    """One case's folder for KonfAI: the field, the truth and what the evaluation derives from them."""
+    folder.mkdir(parents=True)
+    _link(field, folder / "DVF.nii.gz")
+    fixed = sitk.ReadImage(str(case.fixed))
+    body = sitk.Cast(sitk.OtsuThreshold(sitk.Cast(fixed, sitk.sitkFloat32), 0, 1), sitk.sitkUInt8)
+    sitk.WriteImage(body, str(folder / "BODY.nii.gz"), True)
+    sitk.WriteImage(body * 0 + 1, str(folder / "ONES.nii.gz"), True)  # the mask of the whole field
+    if case.fixed_mask:
+        _link(case.fixed_mask, folder / "FIXED_MASK.nii.gz")
+    sets = {"": case.labels, **{f"_{name}": pair for name, pair in case.other_labels.items()}}
+    for suffix, pair in sets.items():
+        if pair:
+            _link(pair[0], folder / f"FIXED_LABELS{suffix}.nii.gz")
+            _link(pair[1], folder / f"MOVING_LABELS{suffix}.nii.gz")
+            _link(pair[1], folder / f"UNWARPED_LABELS{suffix}.nii.gz")  # the same map, left where it is: the "before"
+    if case.landmarks:
+        fixed_points, moving_points = (np.loadtxt(p, delimiter=",", ndmin=2) for p in case.landmarks)
+        moved, inside = fields.at_points(sitk.ReadImage(str(field)), fixed_points)
+        # a landmark whose nearest voxel is outside the field is left out, as the official code leaves it
+        _landmarks(folder / "FIXED_LANDMARKS.fcsv", fixed_points[inside])
+        _landmarks(folder / "MOVING_LANDMARKS.fcsv", moving_points[inside])
+        _landmarks(folder / "MOVED_LANDMARKS.fcsv", (fixed_points + moved)[inside])
+
+
+def blocks(dataset: str, cases: list[Case]) -> tuple[dict, dict]:
+    """KonfAI's ``metrics`` and ``transforms`` for the dataset: the blocks every case of it can take (a group a
+    case lacks is skipped by the evaluator)."""
+    from konfai.data.transform import Resample
+    from konfai.metric.measure import TRE, Dice, HausdorffDistance, Jacobian
+
+    scored = labels(dataset, cases)
+    masks = {"ONES": "", "BODY": "_body"}
+    if any(case.fixed_mask for case in cases):  # a group no case holds is refused, not skipped
+        masks["FIXED_MASK"] = "_mask"
+    metrics: dict = {"DVF": {";".join(masks): [Jacobian(names=list(masks.values()))]}}
+    transforms: dict = {}
+    sets = ([""] if any(case.labels for case in cases) else []) + [f"_{name}" for case in cases for name in case.other_labels]
+    for suffix in dict.fromkeys(sets):
+        metrics[f"MOVING_LABELS{suffix}"] = {f"FIXED_LABELS{suffix}": [Dice(scored), HausdorffDistance(95.0, scored)]}
+        metrics[f"UNWARPED_LABELS{suffix}"] = {f"FIXED_LABELS{suffix}": [Dice(scored)]}
+        transforms[f"MOVING_LABELS{suffix}"] = [Resample(field_group="DVF", interpolation="nearest")]
+    if any(case.landmarks for case in cases):
+        metrics["MOVED_LANDMARKS"] = {"MOVING_LANDMARKS": [TRE()]}
+        metrics["FIXED_LANDMARKS"] = {"MOVING_LANDMARKS": [TRE()]}
+    return metrics, transforms
+
+
+#: KonfAI's metric key -> the row's key, for the keys that are one number.
+_KEYS = {"MOVED_LANDMARKS:MOVING_LANDMARKS:TRE": "tre", "FIXED_LANDMARKS:MOVING_LANDMARKS:TRE": "tre_before"}
+
+
+def rows(report: dict) -> dict[str, dict]:
+    """The metric report of KonfAI (``{metric key: {case: value}}``) as one row per case, under the benchmark's
+    keys: a label set's keys carry its suffix (``dice_<set>``), HD95 is the mean over the labels the warp kept and
+    ``labels_lost`` counts the others, the landmark error's 95th percentile comes from the per-landmark values."""
+    out: dict[str, dict] = {}
+    per_case = report["case"]
+    for key, values in per_case.items():
+        parts = key.split(":")
+        output, metric = parts[0], parts[2]
+        suffix = output.removeprefix("MOVING_LABELS").removeprefix("UNWARPED_LABELS")  # "" or "_<set>"
+        for case, value in values.items():
+            row = out.setdefault(case, {})
+            if key in _KEYS:
+                row[_KEYS[key]] = value
+            elif len(parts) == 4 and metric == "Jacobian":
+                row[parts[3]] = value  # sdlogj, folds, sdlogj_body, folds_body, sdlogj_mask, folds_mask
+            elif len(parts) == 3 and metric == "Dice":
+                row["dice_before" + suffix if output.startswith("UNWARPED") else "dice" + suffix] = value
+            elif len(parts) == 4 and metric in ("Dice", "HausdorffDistance") and output.startswith("MOVING"):
+                label = parts[3]
+                if value is not None and not np.isnan(value):
+                    entry = row.setdefault("per_label" + suffix, {}).setdefault(label, [None, None])
+                    entry[0 if metric == "Dice" else 1] = value
+            elif len(parts) == 4 and metric == "TRE" and output == "MOVED_LANDMARKS":
+                row.setdefault("_errors", []).append(value)
+    for row in out.values():
+        for suffix in {k[len("per_label"):] for k in row if k.startswith("per_label")}:
+            per_label = row["per_label" + suffix]
+            row["labels" + suffix] = sorted(int(k) for k in per_label)
+            distances = [v[1] for v in per_label.values() if v[1] is not None and np.isfinite(v[1])]
+            row["hd95" + suffix] = float(np.mean(distances)) if distances else float("nan")
+            row["labels_lost" + suffix] = sum(v[1] is None or not np.isfinite(v[1]) for v in per_label.values())
+            row["per_label" + suffix] = {k: [round(v[0], 5) if v[0] is not None else None, round(v[1], 4) if v[1] is not None and np.isfinite(v[1]) else None]
+                                         for k, v in sorted(per_label.items(), key=lambda item: int(item[0]))}
+        if "_errors" in row:
+            errors = np.array(row.pop("_errors"))
+            row["tre_p95"], row["landmarks"] = float(np.percentile(errors, 95)), int(len(errors))
+    return out
+
+
+def evaluate(dataset: str, outputs: dict[Case, Path], gpu: str = "cpu") -> tuple[dict[str, dict], str]:
+    """The rows of these cases' fields, scored by KonfAI in a scratch workspace, and the resolved evaluation
+    configuration KonfAI wrote: the record of how they were scored."""
+    import konfai
+
+    cases = list(outputs)
+    with tempfile.TemporaryDirectory(prefix="imbench_eval_", dir=os.environ.get("IMBENCH_WORK")) as scratch:
+        work = Path(scratch)
+        for case, field in outputs.items():
+            stage(case, field, work / "Dataset" / case.name)
+        metrics, transforms = blocks(dataset, cases)
+        result = konfai.evaluate("eval", str(work / "Dataset") + ":a:nii.gz", metrics, transforms=transforms,
+                                 gpu=None if gpu == "cpu" else [int(gpu)], quiet=True, evaluations_dir=work / "Evaluations")
+        return rows(result.metrics["TRAIN"]), (result.workspace / "Evaluator.yml").read_text()
