@@ -142,12 +142,12 @@ A wrong sign or axis order gives a plausible wrong score, so the convention is c
 
 ## 3. Scoring
 
-One scorer for every method (`imbench/score.py`). Where Learn2Reg defines a metric, it is computed like the
+One evaluation for every method, run by KonfAI's evaluator from the blocks of `imbench/evaluation.py`. Where Learn2Reg defines a metric, it is computed like the
 organisers' code ([MDL-UzL/L2R](https://github.com/MDL-UzL/L2R), `evaluation/`).
 
 | metric | definition |
 |---|---|
-| Dice | Moving labels warped by nearest neighbour; a point mapped outside the moving image is background. Mean over the labels present in both the fixed and the moving map. **A label the warp erased counts 0**, otherwise a field that loses structures would be rewarded (`labels_lost` counts them). |
+| Dice | Moving labels warped by nearest neighbour, as ITK resamples: a point mapped more than half a voxel outside the moving image is background. Mean over the dataset's labels, those its fixed maps hold. **A label the warp erased counts 0**, otherwise a field that loses structures would be rewarded (`labels_lost` counts them). |
 | HD95 | 95th percentile of the surface distances (DeepMind `surface-distance`), in mm, mean over the labels the warp kept. |
 | TRE | `‖x + u(x) − y‖` in mm over the landmark pairs `(x, y)`, with `u` interpolated at `x` by a cubic B-spline. Mean and 95th percentile. |
 | SDlogJ | Standard deviation of `log(clip(det J + 3, 1e-9, 1e9))`, `J` the Jacobian of `x + u(x)`, 2 voxels cropped on each side (the `+ 3` is Learn2Reg's). Also inside the body and inside the fixed mask when there is one. |
