@@ -16,6 +16,7 @@ deformable stage from there, and no linear stage is put in front of it.
 import datetime
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -145,10 +146,11 @@ def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image 
 
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,
         source: Path | None = None, voxels: bool = False, images: bool = False) -> Path:
-    """Append the missing cases to results/<machine>/<method>/<dataset>.json: a run resumes where it stopped, and a
-    failed case is a row too. With ``source``, the fields are read from that folder instead of computed. With
-    ``images``, a case whose preview image is missing is run again and its row replaced: the image and the scores of a
-    result then come from one run."""
+    """Append the missing cases to results/<machine>/<method>/<dataset>.json. The fields are computed (or, with
+    ``source``, read from that folder) case by case and kept under $IMBENCH_WORK, then the dataset is evaluated in
+    one run and the rows written; a run interrupted before that resumes from the fields it kept, and a failed case is
+    a row too. With ``images``, a case whose preview image is missing is run again and its row replaced: the image
+    and the scores of a result then come from one run."""
     if not source and not applies(method, dataset):
         raise SystemExit(f"{method} does not apply to {dataset} (its method.json names the modalities and anatomy it takes)")
     path = results() / machine / method / f"{dataset}.json"
@@ -158,28 +160,40 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     if images:
         done = {name for name in done if previews.kept(Case(dataset, name, Path()), method)}
     scratch = Path(os.environ.get("IMBENCH_WORK", tempfile.gettempdir()))
-    for case in cases(dataset, names):
-        if case.name in done:
+    kept = scratch / "imbench-runs" / f"{machine}__{method}__{dataset}"
+    pending = [case for case in cases(dataset, names) if case.name not in done]
+    costs: dict[str, dict] = {}
+    for case in pending:
+        work = kept / case.name
+        if (work / "cost.json").exists():  # computed by a run interrupted before its evaluation
+            costs[case.name] = json.loads((work / "cost.json").read_text())
             continue
-        with tempfile.TemporaryDirectory(prefix=f"{dataset}_{case.name}_", dir=scratch) as folder:
-            work = Path(folder) / "out"
-            work.mkdir()
-            cost, field = submitted(case, source, voxels) if source else register(method, case, work, gpu, timeout)
-            row = {"case": case.name, **cost}
-            if field is not None:
-                if not (work / "DVF.nii.gz").exists():  # the zero field, or a field read from elsewhere
-                    sitk.WriteImage(field, str(work / "DVF.nii.gz"))
-                row["spacing"] = [round(s, 6) for s in field.GetSpacing()]
-                row.update(evaluation.evaluate(dataset, {case: work / "DVF.nii.gz"}, gpu)[0][case.name])
-                previews.write(case, method, field)  # only where IMBENCH_PREVIEWS names a folder
-            log = Path(folder) / "out.log"
-            if "error" in row and log.exists():  # a failure is what has to be read
-                (scratch / "imbench-logs").mkdir(exist_ok=True)
-                log.replace(scratch / "imbench-logs" / f"{method}__{dataset}__{case.name}.log")
-        version = method_info(method).get("version") if (METHODS / method.partition("@")[0] / "method.json").exists() else None
+        shutil.rmtree(work, ignore_errors=True)
+        work.mkdir(parents=True)
+        cost, field = submitted(case, source, voxels) if source else register(method, case, work, gpu, timeout)
+        if field is not None:
+            if not (work / "DVF.nii.gz").exists():  # the zero field, or a field read from elsewhere
+                sitk.WriteImage(field, str(work / "DVF.nii.gz"))
+            cost["spacing"] = [round(s, 6) for s in field.GetSpacing()]
+            previews.write(case, method, field)  # only where IMBENCH_PREVIEWS names a folder
+        else:
+            (work / "DVF.nii.gz").unlink(missing_ok=True)
+        log = kept / f"{case.name}.log"
+        if "error" in cost and log.exists():  # a failure is what has to be read
+            (scratch / "imbench-logs").mkdir(exist_ok=True)
+            log.replace(scratch / "imbench-logs" / f"{method}__{dataset}__{case.name}.log")
+        (work / "cost.json").write_text(json.dumps(cost))
+        costs[case.name] = cost
+    fields_kept = {case: kept / case.name / "DVF.nii.gz" for case in pending if (kept / case.name / "DVF.nii.gz").exists()}
+    scored = evaluation.evaluate(dataset, fields_kept, gpu)[0] if fields_kept else {}
+    version = method_info(method).get("version") if (METHODS / method.partition("@")[0] / "method.json").exists() else None
+    for case in pending:
+        row = {"case": case.name, **costs[case.name], **scored.get(case.name, {})}
         row.update(**({"version": version} if version else {}), imbench=__version__, date=datetime.date.today().isoformat())
         rows = [r for r in rows if r["case"] != case.name] + [row]
-        path.write_text(json.dumps(rows, indent=1) + "\n")
         shown = {k: v for k, v in row.items() if k not in ("per_label", "labels", "spacing")}
         print(json.dumps({"method": method, "dataset": dataset, **shown}), flush=True)
+    if pending:
+        path.write_text(json.dumps(rows, indent=1) + "\n")
+    shutil.rmtree(kept, ignore_errors=True)
     return path
