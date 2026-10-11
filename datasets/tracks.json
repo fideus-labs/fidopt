@@ -14,7 +14,8 @@
   "title": "Abdomen CT, same patient",
   "datasets": [
    "AbdomenDIRQA",
-   "LiverDIRQA"
+   "LiverDIRQA",
+   "HQColon"
   ]
  },
  "abdomen-ct-inter": {
@@ -31,7 +32,8 @@
    "Mindboggle101",
    "AFIDs",
    "L2R_HippocampusMR",
-   "UltraCortex"
+   "UltraCortex",
+   "MCRIB"
   ]
  },
  "brain-mr-same": {
@@ -53,7 +55,8 @@
    "ProstateMRUS",
    "BITE",
    "CHAOS_MR",
-   "TopCoW"
+   "TopCoW",
+   "LiverUSCT"
   ]
  },
  "learn2reg-validation": {
@@ -84,6 +87,18 @@
    "ACDC"
   ]
  },
+ "heart-spect-inter": {
+  "title": "Heart SPECT, inter-patient",
+  "datasets": [
+   "MyocardialSPECT"
+  ]
+ },
+ "heart-ct-same": {
+  "title": "Heart CT, same animal, months apart",
+  "datasets": [
+   "PigCardiacCT"
+  ]
+ },
  "body-mr-same": {
   "title": "Thorax and abdomen MR, breathing, same patient",
   "datasets": [
@@ -102,13 +117,21 @@
   "datasets": [
    "PDDCA",
    "VerSe",
-   "SpineGeneric"
+   "SpineGeneric",
+   "InnerEarCT",
+   "TongueMR"
   ]
  },
  "knee-mr-inter": {
   "title": "Knee MR, inter-patient",
   "datasets": [
    "KneeMR"
+  ]
+ },
+ "hand-mr-same": {
+  "title": "Hand MR, two poses, same patient",
+  "datasets": [
+   "HandMR"
   ]
  },
  "tumours-same": {
@@ -129,6 +152,18 @@
   "title": "Prostate MR, inter-patient",
   "datasets": [
    "PROMISE12"
+  ]
+ },
+ "microscopy-inter": {
+  "title": "Fluorescence microscopy, between animals",
+  "datasets": [
+   "NeuroPAL"
+  ]
+ },
+ "mouse-microct-same": {
+  "title": "Mouse micro-CT, same animal",
+  "datasets": [
+   "MouseMicroCT"
   ]
  },
  "synthrad-mr-ct": {
@@ -178,6 +213,13 @@
    "BreastNACT",
    "MSLesSeg",
    "HNCBCTCT"
+  ]
+ },
+ "mouse-ctmr-unverified": {
+  "title": "Mouse CT to MR, ranked apart",
+  "truth": "unverified",
+  "datasets": [
+   "MouseCTMR"
   ]
  }
 }

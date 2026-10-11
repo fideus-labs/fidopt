@@ -1,0 +1,833 @@
+[
+ {
+  "case": "contrast_M02",
+  "spacing": [
+   0.28,
+   0.28,
+   0.28
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label": {
+   "1": [
+    0.53671,
+    4.2648
+   ],
+   "2": [
+    0.0,
+    13.4779
+   ],
+   "3": [
+    0.1732,
+    4.801
+   ],
+   "4": [
+    0.0,
+    22.8196
+   ],
+   "5": [
+    0.0,
+    11.6158
+   ],
+   "6": [
+    0.04197,
+    7.6834
+   ],
+   "7": [
+    0.0,
+    9.2103
+   ],
+   "8": [
+    0.63152,
+    4.3468
+   ],
+   "9": [
+    0.0,
+    8.698
+   ],
+   "10": [
+    0.054,
+    5.7519
+   ]
+  },
+  "dice": 0.14373905362561684,
+  "dice_before": 0.14373905362561684,
+  "per_label_thigh": {
+   "1": [
+    0.0,
+    4.4975
+   ]
+  },
+  "dice_thigh": 4.5537340598571336e-10,
+  "dice_before_thigh": 4.5537340598571336e-10,
+  "per_label_tumour": {
+   "1": [
+    0.02855,
+    4.9853
+   ]
+  },
+  "dice_tumour": 0.028545240404799627,
+  "dice_before_tumour": 0.028545240404799627,
+  "labels": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "hd95": 9.266949483803286,
+  "labels_lost": 0,
+  "labels_tumour": [
+   1
+  ],
+  "hd95_tumour": 4.98525828935877,
+  "labels_lost_tumour": 0,
+  "labels_thigh": [
+   1
+  ],
+  "hd95_thigh": 4.49746597232637,
+  "labels_lost_thigh": 0,
+  "imbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "contrast_M04",
+  "spacing": [
+   0.28,
+   0.28,
+   0.28
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label": {
+   "1": [
+    0.70126,
+    2.5815
+   ],
+   "2": [
+    0.13556,
+    5.8533
+   ],
+   "3": [
+    0.18806,
+    3.4178
+   ],
+   "4": [
+    0.00142,
+    4.5235
+   ],
+   "5": [
+    0.05093,
+    9.0557
+   ],
+   "6": [
+    0.07334,
+    6.286
+   ],
+   "7": [
+    0.0,
+    6.8643
+   ],
+   "8": [
+    0.67069,
+    3.7461
+   ],
+   "9": [
+    0.0,
+    5.6418
+   ],
+   "10": [
+    0.10333,
+    4.1719
+   ]
+  },
+  "dice": 0.19245811427810638,
+  "dice_before": 0.19245811427810638,
+  "per_label_thigh": {
+   "1": [
+    0.0,
+    4.4094
+   ]
+  },
+  "dice_thigh": 4.1718815168244133e-10,
+  "dice_before_thigh": 4.1718815168244133e-10,
+  "per_label_tumour": {
+   "1": [
+    0.2573,
+    4.2
+   ]
+  },
+  "dice_tumour": 0.25729676251147976,
+  "dice_before_tumour": 0.25729676251147976,
+  "labels": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "hd95": 5.214202096200994,
+  "labels_lost": 0,
+  "labels_tumour": [
+   1
+  ],
+  "hd95_tumour": 4.200000017881393,
+  "labels_lost_tumour": 0,
+  "labels_thigh": [
+   1
+  ],
+  "hd95_thigh": 4.409444428219712,
+  "labels_lost_thigh": 0,
+  "imbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "contrast_M06",
+  "spacing": [
+   0.28,
+   0.28,
+   0.28
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label": {
+   "1": [
+    0.68379,
+    2.8555
+   ],
+   "2": [
+    0.35892,
+    4.2648
+   ],
+   "3": [
+    0.26149,
+    2.8828
+   ],
+   "4": [
+    0.0,
+    9.0384
+   ],
+   "5": [
+    0.04273,
+    7.089
+   ],
+   "6": [
+    0.05394,
+    7.4818
+   ],
+   "7": [
+    0.0,
+    6.5964
+   ],
+   "8": [
+    0.73274,
+    3.4178
+   ],
+   "9": [
+    0.0,
+    8.0521
+   ],
+   "10": [
+    0.12483,
+    5.586
+   ]
+  },
+  "dice": 0.2258443580014699,
+  "dice_before": 0.2258443580014699,
+  "per_label_thigh": {
+   "1": [
+    0.34664,
+    2.3259
+   ]
+  },
+  "dice_thigh": 0.3466383367208016,
+  "dice_before_thigh": 0.3466383367208016,
+  "per_label_tumour": {
+   "1": [
+    0.36941,
+    4.009
+   ]
+  },
+  "dice_tumour": 0.36940625918620895,
+  "dice_before_tumour": 0.36940625918620895,
+  "labels": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "hd95": 5.72646300505304,
+  "labels_lost": 0,
+  "labels_tumour": [
+   1
+  ],
+  "hd95_tumour": 4.008989914785552,
+  "labels_lost_tumour": 0,
+  "labels_thigh": [
+   1
+  ],
+  "hd95_thigh": 2.325854691519328,
+  "labels_lost_thigh": 0,
+  "imbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "native_M03",
+  "spacing": [
+   0.28,
+   0.28,
+   0.28
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label": {
+   "1": [
+    0.84897,
+    1.2522
+   ],
+   "2": [
+    0.57828,
+    2.6415
+   ],
+   "3": [
+    0.34401,
+    1.8783
+   ],
+   "5": [
+    0.52304,
+    1.1545
+   ],
+   "6": [
+    0.56177,
+    1.8783
+   ],
+   "7": [
+    0.58761,
+    1.7709
+   ],
+   "8": [
+    0.8093,
+    2.457
+   ],
+   "9": [
+    0.20893,
+    3.1305
+   ],
+   "10": [
+    0.28625,
+    2.8
+   ]
+  },
+  "dice": 0.5275737175489666,
+  "dice_before": 0.5275737175489666,
+  "per_label_thigh": {
+   "1": [
+    0.0,
+    5.7723
+   ]
+  },
+  "dice_thigh": 7.401924494891246e-10,
+  "dice_before_thigh": 7.401924494891246e-10,
+  "dice_tumour": NaN,
+  "per_label_tumour": {},
+  "dice_before_tumour": NaN,
+  "labels": [
+   1,
+   2,
+   3,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "hd95": 2.107015258794132,
+  "labels_lost": 0,
+  "labels_tumour": [],
+  "hd95_tumour": NaN,
+  "labels_lost_tumour": 0,
+  "labels_thigh": [
+   1
+  ],
+  "hd95_thigh": 5.77234790044035,
+  "labels_lost_thigh": 0,
+  "imbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "native_M05",
+  "spacing": [
+   0.28,
+   0.28,
+   0.28
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label": {
+   "1": [
+    0.80578,
+    1.5078
+   ],
+   "2": [
+    0.61813,
+    1.7032
+   ],
+   "3": [
+    0.42431,
+    1.6565
+   ],
+   "5": [
+    0.29116,
+    2.1869
+   ],
+   "6": [
+    0.67099,
+    1.4
+   ],
+   "7": [
+    0.56703,
+    1.8991
+   ],
+   "8": [
+    0.77731,
+    1.9799
+   ],
+   "9": [
+    0.12964,
+    3.5528
+   ],
+   "10": [
+    0.33948,
+    3.6935
+   ]
+  },
+  "dice": 0.5137590282439862,
+  "dice_before": 0.5137590282439862,
+  "per_label_thigh": {
+   "1": [
+    0.0,
+    4.0382
+   ]
+  },
+  "dice_thigh": 7.052186172741758e-10,
+  "dice_before_thigh": 7.052186172741758e-10,
+  "dice_tumour": NaN,
+  "per_label_tumour": {},
+  "dice_before_tumour": NaN,
+  "labels": [
+   1,
+   2,
+   3,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "hd95": 2.175510972066917,
+  "labels_lost": 0,
+  "labels_tumour": [],
+  "hd95_tumour": NaN,
+  "labels_lost_tumour": 0,
+  "labels_thigh": [
+   1
+  ],
+  "hd95_thigh": 4.038217445712276,
+  "labels_lost_thigh": 0,
+  "imbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "native_M11",
+  "spacing": [
+   0.28,
+   0.28,
+   0.28
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label": {
+   "1": [
+    0.79142,
+    3.313
+   ],
+   "2": [
+    0.75353,
+    1.12
+   ],
+   "3": [
+    0.55125,
+    1.4549
+   ],
+   "5": [
+    0.33111,
+    2.3923
+   ],
+   "6": [
+    0.48788,
+    1.7929
+   ],
+   "8": [
+    0.61594,
+    4.8254
+   ],
+   "9": [
+    0.0227,
+    8.0473
+   ]
+  },
+  "dice": 0.50769067699584,
+  "dice_before": 0.50769067699584,
+  "dice_thigh": NaN,
+  "per_label_thigh": {},
+  "dice_before_thigh": NaN,
+  "dice_tumour": NaN,
+  "per_label_tumour": {},
+  "dice_before_tumour": NaN,
+  "labels": [
+   1,
+   2,
+   3,
+   5,
+   6,
+   8,
+   9
+  ],
+  "hd95": 3.2779737594626965,
+  "labels_lost": 0,
+  "labels_tumour": [],
+  "hd95_tumour": NaN,
+  "labels_lost_tumour": 0,
+  "labels_thigh": [],
+  "hd95_thigh": NaN,
+  "labels_lost_thigh": 0,
+  "imbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "native_M12",
+  "spacing": [
+   0.28,
+   0.28,
+   0.28
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label": {
+   "1": [
+    0.84639,
+    1.5078
+   ],
+   "2": [
+    0.59483,
+    1.96
+   ],
+   "3": [
+    0.57437,
+    1.4277
+   ],
+   "5": [
+    0.28752,
+    1.9996
+   ],
+   "6": [
+    0.65359,
+    1.5839
+   ],
+   "8": [
+    0.81911,
+    2.0576
+   ],
+   "9": [
+    0.17548,
+    3.8084
+   ]
+  },
+  "dice": 0.564471297926704,
+  "dice_before": 0.564471297926704,
+  "dice_thigh": NaN,
+  "per_label_thigh": {},
+  "dice_before_thigh": NaN,
+  "dice_tumour": NaN,
+  "per_label_tumour": {},
+  "dice_before_tumour": NaN,
+  "labels": [
+   1,
+   2,
+   3,
+   5,
+   6,
+   8,
+   9
+  ],
+  "hd95": 2.0492962781587267,
+  "labels_lost": 0,
+  "labels_tumour": [],
+  "hd95_tumour": NaN,
+  "labels_lost_tumour": 0,
+  "labels_thigh": [],
+  "hd95_thigh": NaN,
+  "labels_lost_thigh": 0,
+  "imbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "native_M13",
+  "spacing": [
+   0.28,
+   0.28,
+   0.28
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label": {
+   "1": [
+    0.78363,
+    1.6085
+   ],
+   "2": [
+    0.60921,
+    2.24
+   ],
+   "3": [
+    0.2964,
+    2.2574
+   ],
+   "5": [
+    0.65744,
+    1.3717
+   ],
+   "6": [
+    0.79175,
+    1.0477
+   ],
+   "8": [
+    0.78199,
+    2.24
+   ],
+   "9": [
+    0.45775,
+    1.5336
+   ]
+  },
+  "dice": 0.625452996905275,
+  "dice_before": 0.625452996905275,
+  "dice_thigh": NaN,
+  "per_label_thigh": {},
+  "dice_before_thigh": NaN,
+  "dice_tumour": NaN,
+  "per_label_tumour": {},
+  "dice_before_tumour": NaN,
+  "labels": [
+   1,
+   2,
+   3,
+   5,
+   6,
+   8,
+   9
+  ],
+  "hd95": 1.7569873211694702,
+  "labels_lost": 0,
+  "labels_tumour": [],
+  "hd95_tumour": NaN,
+  "labels_lost_tumour": 0,
+  "labels_thigh": [],
+  "hd95_thigh": NaN,
+  "labels_lost_thigh": 0,
+  "imbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "native_M14",
+  "spacing": [
+   0.28,
+   0.28,
+   0.28
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label": {
+   "1": [
+    0.87936,
+    1.0477
+   ],
+   "2": [
+    0.8327,
+    1.0477
+   ],
+   "3": [
+    0.49177,
+    1.4277
+   ],
+   "5": [
+    0.54814,
+    0.9699
+   ],
+   "6": [
+    0.75996,
+    1.1545
+   ],
+   "8": [
+    0.77354,
+    2.3759
+   ],
+   "9": [
+    0.1986,
+    3.4293
+   ]
+  },
+  "dice": 0.640582738558296,
+  "dice_before": 0.640582738558296,
+  "dice_thigh": NaN,
+  "per_label_thigh": {},
+  "dice_before_thigh": NaN,
+  "dice_tumour": NaN,
+  "per_label_tumour": {},
+  "dice_before_tumour": NaN,
+  "labels": [
+   1,
+   2,
+   3,
+   5,
+   6,
+   8,
+   9
+  ],
+  "hd95": 1.636090871607637,
+  "labels_lost": 0,
+  "labels_tumour": [],
+  "hd95_tumour": NaN,
+  "labels_lost_tumour": 0,
+  "labels_thigh": [],
+  "hd95_thigh": NaN,
+  "labels_lost_thigh": 0,
+  "imbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "native_M15",
+  "spacing": [
+   0.28,
+   0.28,
+   0.28
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label": {
+   "1": [
+    0.68347,
+    4.6685
+   ],
+   "2": [
+    0.66024,
+    1.6085
+   ],
+   "3": [
+    0.5957,
+    1.5078
+   ],
+   "5": [
+    0.20742,
+    2.7719
+   ],
+   "6": [
+    0.5594,
+    2.3759
+   ],
+   "8": [
+    0.5731,
+    4.1625
+   ],
+   "9": [
+    0.0,
+    7.3283
+   ]
+  },
+  "dice": 0.4684748363380283,
+  "dice_before": 0.4684748363380283,
+  "dice_thigh": NaN,
+  "per_label_thigh": {},
+  "dice_before_thigh": NaN,
+  "dice_tumour": NaN,
+  "per_label_tumour": {},
+  "dice_before_tumour": NaN,
+  "labels": [
+   1,
+   2,
+   3,
+   5,
+   6,
+   8,
+   9
+  ],
+  "hd95": 3.489056381613735,
+  "labels_lost": 0,
+  "labels_tumour": [],
+  "hd95_tumour": NaN,
+  "labels_lost_tumour": 0,
+  "labels_thigh": [],
+  "hd95_thigh": NaN,
+  "labels_lost_thigh": 0,
+  "imbench": "0.1.0",
+  "date": "2026-10-11"
+ }
+]

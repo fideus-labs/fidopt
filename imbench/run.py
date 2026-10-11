@@ -5,9 +5,9 @@ A method is a folder methods/<name>/ whose run.sh follows one contract:
     run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_MASK]
 
 and writes OUTDIR/DVF.nii.gz, the benchmark's field (see fields.py). It is given the pair, its modalities (ct, cbct,
-microct, mr, pet, us) and the masks the dataset allows, never the ground truth. ``<name>@<variant>`` passes
-IMBENCH_VARIANT to run.sh (a preset, for a tool that has several); ``identity`` is the zero field, the "no
-registration" row.
+fluorescence, microct, mr, pet, spect, us) and the masks the dataset allows, never the ground truth.
+``<name>@<variant>`` passes IMBENCH_VARIANT to run.sh (a preset, for a tool that has several); ``identity`` is the
+zero field, the "no registration" row.
 With IMBENCH_PREVIEWS set to a folder, each result also leaves a small image there for the site's viewer (previews.py).
 
 Every pair of the corpus is rigidly aligned, by its provider or by the corpus itself (build.py): a method runs its

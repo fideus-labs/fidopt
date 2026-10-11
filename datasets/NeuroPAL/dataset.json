@@ -1,0 +1,72 @@
+{
+ "title": "NeuroPAL atlas (C. elegans heads)",
+ "description": "Confocal fluorescence volume of the head of two young-adult C. elegans hermaphrodites, the panneuronal channel (TagRFP-T) of the NeuroPAL transgene: the ten worms of the NeuroPAL atlas of neuron positions (DANDI 000715), paired by us.",
+ "anatomy": "worm head",
+ "setting": "inter-patient",
+ "modalities": [
+  "fluorescence",
+  "fluorescence"
+ ],
+ "aligned": false,
+ "alignment": "landmarks-affine",
+ "split": "the three pairs outside development: the ten worms make five pairs",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "sub-55-YAaDV_sub-62-YAaLR",
+  "sub-7-YAaLR_sub-11-YAaLR"
+ ],
+ "truth": {
+  "landmarks": "the centres of the neurons named in both worms, 184 to 188 a pair: the names given by Eviatar Yemini (Hobert lab, Columbia University) from each neuron's NeuroPAL colours and position",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://dandiarchive.org/dandiset/000715/0.241009.1514",
+  "https://doi.org/10.48324/dandi.000715/0.241009.1514",
+  "https://zenodo.org/records/3906530",
+  "https://doi.org/10.1016/j.cell.2020.12.012",
+  "https://www.hobertlab.org/wp-content/uploads/2019/06/NeuroPAL-Reference-Manual-v1_small.pdf",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC10257892/",
+  "https://github.com/focolab/NWBelegans/blob/main/NWB_convert.py"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "notes": [
+  "Each image is the head of one worm, a volume 160 to 210 µm long, 44 to 64 µm wide and 28 to 32 µm deep. It is one channel of a confocal stack of a worm that carries the NeuroPAL transgene: the panneuronal TagRFP-T, the white one of the file's RGBW_channels, which marks the nucleus of every neuron with nearly uniform brightness (Yemini et al. 2021). The image therefore shows all the neurons, named or not. The three colour channels each mark a subset of the neurons by design, and the remaining channel is a transmitted-light image. The intestine's autofluorescent granules show at the back of every volume, and a few large round bodies, several times the size of a nucleus and not annotated, shine in some heads (two in worm 76). No mask is given.",
+  "The values are as delivered: 16-bit counts, no unit. The brightest nuclei are clipped at 65535, and about half the neuron centres sit on a saturated voxel. The TagRFP-T channel carries some bleed-through from the other colours, a filter choice made for faster acquisition (Zenodo README).",
+  "The voxel size is in micrometres, 0.21 x 0.21 x 0.75 µm (1.02 µm between slices in worm 7), and it is written in the image headers as if it were millimetres. On this dataset every distance the board gives in mm (TRE, the displacement) is in micrometres. In true millimetres a voxel would be 0.0002 mm: the board's two decimals would show nothing, and settings given in millimetres would mean nothing.",
+  "The landmarks are the neuron centres of the DANDI files, paired by name: a pair holds the neurons named in both worms (184 to 188; 168 names are in all ten worms). All the names are those of Eviatar Yemini (Hobert lab, Columbia University), who designed NeuroPAL (Zenodo README), given in the NeuroPAL ID software, whose files hold the centres. A neuron is told by its NeuroPAL colours and its position (Yemini et al. 2021). In the original release he marks 73 of the 1,903 names of the ten heads as low confidence: 8 to 18 landmark pairs of a pair hold one (11, 8 and 11 on the test pairs). The DANDI files drop that mark, and the corpus keeps those pairs.",
+  "NeuroPAL cannot tell some neurons of a class apart: the left from the right AVF, SABV, RIG and RIF (Santiago et al. 2022), the dorsal from the ventral SIA and SMB, DB1 from DB2 and VD1 from VD2, which the annotator names by an educated guess from the electron-microscopy reconstructions (his NeuroPAL Reference Manual). These 18 to 20 landmark pairs of a pair are matched by that convention, not by identity.",
+  "Cell bodies change places within a ganglion from one animal to the next (Yemini et al. 2021), and neighbours often swap places (Santiago et al. 2022). A smooth one-to-one deformation cannot follow two neighbours that swap: part of what is left on a pair is no registration error, and no method can be expected to reach zero. After the alignment the largest distances, up to 35 µm, are at the back of the volume: in the retrovesicular ganglion and at the start of the ventral nerve cord.",
+  "The worms come each on its own grid, with no frame relating them. Five were imaged from the side (LR in the file names) and five from above or below (DV): the annotated neurons put the left-right axis along the optical axis in the first, the dorsal-ventral axis in the second, and the head at the start of the first image axis in all ten. A pair across the two views is a quarter turn apart about the body axis, and the optical axis reads short: the left and right neurons of a class are 8 to 9 µm apart along it in the LR worms, 15 to 16 µm apart in the image plane in the DV worms. The dataset does not say why. The corpus aligns each pair once: the least-squares affine transform on the pair's landmark pairs, which takes out the turn and that scale, with no reflection on any pair. The landmarks therefore prepare the pair, the same way for every method. What is left on the three test pairs: TRE 5.9 µm (5.2 to 6.4), 16.6 µm at the 95th percentile.",
+  "The moving image is brought onto the fixed grid linearly, without smoothing. Across the views, its optical axis, sampled every 0.75 µm, lands in the fixed image's plane, sampled every 0.21 µm: there its nuclei look stretched and blurred along one axis, where the fixed nuclei are sharp. Two of the three test pairs join the views (worms 64 and 20, 38 and 70); one joins two worms seen from above or below (76 and 56).",
+  "The DANDI files give each centre rounded to the nearest voxel (round(µm / voxel size) - 1 in NWBelegans' NWB_convert.py, checked against the original files on all 1,903 named neurons): at most half a voxel off, 0.1 µm in the plane and 0.375 µm along the optical axis (0.51 µm in worm 7). Every centre was checked on its image: it lies on a nucleus, the TagRFP-T value there a median 124 to 155 times the volume's median, with no systematic shift to the intensity centroid around it (under 0.15 µm on average along every axis of every worm, against 0.21 and 0.75 µm for one voxel). Four lie on a nucleus faint in TagRFP-T but bright in a colour channel (AVBR in worm 11, ADFL and ADFR in worm 70, AVKL in worm 76). After the alignment one moving landmark of a test pair (VB3 of worm 56) falls 7 µm past the back edge of the fixed image.",
+  "The NWB files carry metadata copied from the conversion of another dataset (process_NPog in NWBelegans' NWB_convert.py): the strain OH16230, a spinning-disk microscope, a microfluidic chip, the paper's publication date as session date, and the name GFP-GCaMP for the channel that shows transmitted light. The original release names otIs669 (strain OH15262) and the paper a Zeiss LSM880 for its NeuroPAL images. The corpus reads only the image, the voxel size, the channel indices and the neurons, which follow the original files.",
+  "Ten worms, each in one pair, make five pairs: three test pairs and two development pairs. Three pairs separate only large differences between methods, though each holds 185 to 188 landmark pairs. All ten worms are young-adult hermaphrodites of one strain and one age, named by one person: the board says nothing of other stages, strains or microscopes, nor of the rest of the body. The tails of the same worms are in the original release (Zenodo 3906530), not in DANDI 000715, and are not built here.",
+  "The pairing is ours: no outside number to compare with."
+ ],
+ "cases": [
+  "sub-38-YAaDV_sub-70-YAaLR",
+  "sub-64-YAaDV_sub-20-YAaLR",
+  "sub-76-YAaDV_sub-56-YAaDV"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_TagRFP-T.nii.gz",
+   "moving": "moving_TagRFP-T.nii.gz",
+   "fixed_landmarks": "fixed_neurons.csv",
+   "moving_landmarks": "moving_neurons.csv",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0,
+    "skip_columns": 1
+   }
+  }
+ }
+}

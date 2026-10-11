@@ -1,0 +1,92 @@
+{
+ "title": "HQColon",
+ "description": "CT colonography of one patient, supine (fixed) and prone (moving) in one exam, the colon distended with gas, with the whole colon segmented on both scans (HQColon masks on TCIA's CT COLONOGRAPHY collection, ACRIN 6664).",
+ "anatomy": "abdomen",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "labels",
+ "split": "10 pairs drawn among the 100 outside development, out of the 110 patients HQColon segments in both positions and CTColonography does not use",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "1.3.6.1.4.1.9328.50.4.0511",
+  "1.3.6.1.4.1.9328.50.4.0776",
+  "1.3.6.1.4.1.9328.50.4.0195",
+  "1.3.6.1.4.1.9328.50.4.0423",
+  "1.3.6.1.4.1.9328.50.4.0328",
+  "1.3.6.1.4.1.9328.50.4.0659",
+  "CTC-3304961391",
+  "1.3.6.1.4.1.9328.50.4.0007",
+  "1.3.6.1.4.1.9328.50.4.0005",
+  "1.3.6.1.4.1.9328.50.4.0060"
+ ],
+ "truth": {
+  "labels": "the whole colon (1), its gas- and fluid-filled parts, the dataset's mask on each scan",
+  "organs": "TotalSegmentator (task total) run by us on each scan, its colon taken out: the small bowel, the abdominal organs, bones, muscles and vessels it finds: shown, never ranked",
+  "quality": {
+   "labels": "semi-automatic",
+   "organs": "automatic"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.1038/s41597-025-06518-z",
+  "https://doi.org/10.17605/OSF.IO/8TKPM",
+  "https://github.com/horizon-europe-2023-ire/colon-segmentation-dataset",
+  "https://www.cancerimagingarchive.net/collection/ct-colonography/",
+  "https://doi.org/10.7937/K9/TCIA.2015.NWTESAY1"
+ ],
+ "access": "open",
+ "licence": "masks CC BY 4.0, images CC BY 3.0",
+ "use": "open",
+ "licence_note": "The OSF project gives CC BY 4.0 for the masks; the images are TCIA's CT COLONOGRAPHY collection, CC BY 3.0. The Scientific Data article is CC BY-NC-ND 4.0, which covers its text.",
+ "notes": [
+  "Between the two scans the patient turns over: the colon moves and changes shape, the gas moves to the side that is now up and the fluid left in the colon to the side that is now down, and the abdominal organs shift. A large deformation, and a content that is not the same on both images.",
+  "The masks (Finocchiaro et al., Scientific Data 2026): the gas-filled colon by a threshold at -800 HU and a region growing from a seed found automatically, in the rectum in most cases, the fluid pockets by RootPainter, a 2D network trained by corrective annotation, inside TotalSegmentator's colon dilated by 35 voxels, the two then joined. A biomedical engineer with three years of experience in segmenting organs, the colon above all, reviewed every mask, on the image and as a surface, and corrected it by hand; 51 scans that needed too much correction were dropped. An abdominal radiologist with six years of experience in CT colonography then rated the 3D reconstructions, supine and prone, of 50 subjects drawn at random: 'strongly agree' that they represent the patient's colon on all 50, 'disagree' on four that the haustral folds and the whole reconstruction match the clinical software (IntelliSense). Graded semi-automatic, like other proposals of a program corrected by hand: a person checked every mask on both images, the radiologist rated a sample, as surfaces, and no figure of agreement between two people is given.",
+  "The ranked truth is one label (1), the whole colon from the rectum to the caecum, its gas and its fluid: the dataset's gas-and-fluid masks. Its overlap says whether the colon lands on the colon, not whether each segment or fold lands on its own. The dataset's gas-only masks are not used: in each position the gas fills another part of the colon. On the test pairs the colon holds 1.4 to 3.2 litres and its volume changes between the two scans by -14 to +5% (smaller prone on 8 of 10), with the gas it holds: a field that matches the masks exactly has to change it. The authors left out the scans whose automatic seed failed and the masks with collapsed segments or that ran into another organ: the dataset favours well-distended colons.",
+  "On the 40 scans built, each mask lies on its TCIA series: it shares the CT's grid (size, origin, spacing and direction; prepare.py checks it), the dataset's gas-only mask, drawn at -800 HU, reads below -800 HU on every voxel of the CT as downloaded and lies inside the whole-colon mask, and the whole colon is 90 to 100% gas.",
+  "So that the rest of the abdomen is scored too, the corpus makes labels on both scans with TotalSegmentator (task total), its colon taken out since the dataset's mask is the truth: the other label set \"organs\" (dice_organs, hd95_organs), shown and never ranked. They come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy. Both images of a test pair hold 60 to 72 of its structures: the small bowel, the abdominal organs, the vertebrae, ribs, pelvis, muscles and vessels. After the alignment the sacrum, vertebrae and hip bones overlap 0.75 on average, the back muscles and the iliopsoas 0.82, the bladder 0.77, the liver 0.65, the small bowel 0.33 and the ribs 0.21: the ribs, about 14 a pair and one label each, weigh in the mean Dice as much as the liver.",
+  "The two scans come in the scanner's frame of each position, the sacrum 249 to 306 mm apart on nine test pairs and 15 mm on the tenth (1.3.6.1.4.1.9328.50.4.0357, the GE scanner): the table lies under the back in one and under the belly in the other. The corpus aligns them once, on the skeleton, which turns over with the patient: the least-squares rigid transform on the centres of the network's labels both images hold, refined by a rigid registration (ITK, mean squares) of the two images' sacrum, vertebrae and hip bones taken as one mask, so that a vertebra the network names differently on the two images (L2 to T12 on 1.3.6.1.4.1.9328.50.4.0262) weighs nothing. The colon, the ranked truth, plays no part in it. prepare.py --labels computes it; imbench build would compute a missing transform from the colon alone, so the files in datasets/HQColon/alignment/ are part of the repository. On every one of the 20 pairs built it overlaps the bones better than the least-squares fit it starts from (Dice of the bones 0.83, 0.67 to 0.93, against 0.69, 0.53 to 0.86; on the test pairs 0.84, 0.75 to 0.91), with rotations of 2 to 22 degrees. On the development pairs 1.3.6.1.4.1.9328.50.4.0195 and 1.3.6.1.4.1.9328.50.4.0423 the spine bends between the two positions and the bones overlap 0.67 and 0.69. ANTs' rigid on mutual information, as imbench build runs it, was tried first and missed on two of the first three pairs (0081 and 0234, test pairs: the bones left 196 and 178 mm apart). A least-squares fit on the centres of the whole bones alone was tried next: where the field of view cuts both hips, the spine alone left the roll free (0357: hips Dice 0.20). What is left on the 10 test pairs: colon Dice 0.51 (0.31 to 0.65), HD95 30.2 mm (15.9 to 56.3); organs Dice 0.50 (0.41 to 0.64), HD95 14.4 mm.",
+  "The supine scan is the fixed image and the prone scan the moving one, both from one exam (CTColonography pairs them the other way). Scanners from Siemens (13 of the 20 patients built), Philips (4) and GE (1), the manufacturer removed from the CTC- patients; pixels 0.60 to 0.82 mm, slices 0.8 mm apart (1.0 mm on one development case), 326 to 498 mm along the body. The CT is in Hounsfield units as read; as in CTColonography, the corners outside the reconstructed circle become air (-1024).",
+  "The dataset's metadata name, for each of its 435 masks, the SeriesInstanceUID of its CT on TCIA and the position: 315 patients, 113 of them segmented in both positions. CTColonography, built from the same collection with network labels, uses three of them (1.3.6.1.4.1.9328.50.4.0080, 1.3.6.1.4.1.9328.50.4.0490 and CTC-3174825007, development cases there): they are left out, so that no scan is in both datasets, and the 10 test pairs are drawn among the 110 others. The ten development pairs are the last of the seeded order (imbench draw --development 10). No series of a test or development patient misses slices, and none of them has a position segmented twice.",
+  "The dataset was made for segmentation and the pairing is ours: no outside number to compare with."
+ ],
+ "cases": [
+  "1.3.6.1.4.1.9328.50.4.0081",
+  "1.3.6.1.4.1.9328.50.4.0234",
+  "1.3.6.1.4.1.9328.50.4.0252",
+  "1.3.6.1.4.1.9328.50.4.0262",
+  "1.3.6.1.4.1.9328.50.4.0357",
+  "1.3.6.1.4.1.9328.50.4.0429",
+  "1.3.6.1.4.1.9328.50.4.0467",
+  "1.3.6.1.4.1.9328.50.4.0484",
+  "1.3.6.1.4.1.9328.50.4.0759",
+  "CTC-5401799343"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_labels": "fixed_colon.nii.gz",
+   "moving_labels": "moving_colon.nii.gz",
+   "other_labels": {
+    "organs": [
+     "fixed_labels.nii.gz",
+     "moving_labels.nii.gz"
+    ]
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its colon masks on both positions, made by a pipeline and corrected by hand"
+  }
+ ]
+}

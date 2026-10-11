@@ -1,0 +1,79 @@
+{
+ "title": "M-CRIB 2.0 and M-CRIB-WM",
+ "description": "Brain T2 MR of two healthy term neonates, skull-stripped (the ten brains of the M-CRIB atlases).",
+ "anatomy": "brain",
+ "setting": "inter-patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "labels-affine",
+ "split": "the three pairs outside development: the 10 subjects make five pairs",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "P05_P07",
+  "P06_P03"
+ ],
+ "truth": {
+  "labels": "the dataset's manual M-CRIB 2.0 parcellation of each brain, 94 regions: the 62 cortical regions of the Desikan-Killiany-Tourville protocol, an 'unknown' label on each side for unassigned voxels in front of the amygdala, and 30 others (cerebral white matter, ventricles, CSF, basal ganglia, thalami, hippocampi, amygdalae, ventral diencephalon, cerebellum, brainstem, corpus callosum)",
+  "wm": "the dataset's manual M-CRIB-WM parcellation of the white matter of each brain, 54 regions (24 left-right pairs, the pontine crossing tract and five sections of the corpus callosum): shown, never ranked",
+  "quality": {
+   "labels": "expert",
+   "wm": "expert"
+  }
+ },
+ "origin": [
+  "https://osf.io/4vthr/",
+  "https://osf.io/mnwv9/",
+  "https://osf.io/2yx8u/",
+  "https://doi.org/10.3389/fnins.2019.00034",
+  "https://doi.org/10.1002/hbm.24948",
+  "https://doi.org/10.1016/j.neuroimage.2016.09.068"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "notes": [
+  "The labels were drawn by hand on the T2. The original M-CRIB (2017, 100 regions) was drawn by four people, from an automatic tissue classification edited by hand. M-CRIB 2.0 (2019) is one person's revision of it to the Desikan-Killiany-Tourville protocol, edited in ITK-SNAP region by region across the ten brains: the frontal and temporal poles and the banks of the superior temporal sulcus, whose boundaries are unclear or arbitrary, were given to the gyri around them, and many boundaries were redrawn. The M-CRIB 2.0 and M-CRIB-WM papers report no agreement between raters.",
+  "M-CRIB 2.0 is ranked rather than the original 100 regions: it follows the protocol of Mindboggle-101's labels, on sulcal landmarks, and leaves out the regions whose boundaries its authors judged arbitrary. The original parcellation, of the same ten brains (osf.io/2yx8u), is not used.",
+  "The white matter regions (M-CRIB-WM, 2020) were drawn by one person on the T2 and the co-registered colour map of the diffusion tensor, and checked on every brain by a neurosurgery research fellow and a paediatric radiologist. Some of their boundaries follow the direction of the fibres, which a T2 does not show, and some are arbitrary (the subdivisions of the corona radiata): a registration of two T2 cannot be expected to find them. They are a label set of their own (dice_wm), shown and never ranked.",
+  "The two brains come each in its own space. The corpus aligns them once: the least-squares affine transform on the centres of the 94 regions, which changes the volume of the moving brain by a factor of 0.92 to 1.26. The labels therefore prepare the pair, the same way for every method. Mean Dice over the 94 regions as delivered, then after it: 0.19 (0.00 to 0.36) then 0.48 on the test pairs, 0.25 then 0.46 on the development pairs, better on every pair. What is left on the 3 test pairs: Dice 0.48 (0.44 to 0.52; 0.33 to 0.41 over the 62 cortical regions alone), HD95 3.7 mm (2.9 to 4.6), white matter Dice 0.47 (0.45 to 0.50), HD95 3.3 mm.",
+  "The images are the authors' preprocessed T2, on which the labels were drawn: bias corrected (N4ITK), skull-stripped (FSL's BET), aligned on the AC-PC line in 3D Slicer and resampled with FLIRT from 0.5 x 0.5 x 1 mm to 0.63 mm, 304 x 304 x 157 voxels. The values are as delivered (32-bit floats, no unit), with 300 to 1,700 negative voxels around each brain, outside its labels. They come with no mask. The raw T2, the T1 and the diffusion maps of the same infants are not used.",
+  "In these brains the white matter, not yet myelinated, is brighter than the cortex on the T2, the reverse of an adult T2, and the CSF brighter still (measured on three of them): a method trained on adult brains meets another contrast.",
+  "The field of view ends close to the top of the head: the labels reach the top slice on four of the ten brains. On P10_P08 the moving image ends below the top of the fixed brain after the alignment, and up to 3 % of the superior frontal, precentral and postcentral gyri and 3.5 % of the CSF have no image to match, for every method alike. Where the moving image ends, the alignment fills the grid with its lowest value (-202 to -342, one of those negative voxels) rather than the background's 0: a band of 4 to 9 % of the grid on the test pairs.",
+  "Ten healthy term-born neonates (four girls, six boys), born at 38.1 to 42.0 weeks of gestation and scanned at 40.3 to 43.0 weeks in natural sleep, on a 3 T Siemens MAGNETOM Trio Tim at the Royal Children's Hospital, Melbourne: controls recruited in studies of preterm infants.",
+  "A subject enters one pair only, so the ten make five pairs. The draw alone would take all five as test cases and leave none for development; as on UltraCortex, the last two pairs of the seeded order are named development first and the draw takes the three others. Three pairs separate only large differences between methods.",
+  "These ten brains are the M-CRIB atlases: the atlases' templates and probability maps were made from them, so a method that uses those has seen the test cases.",
+  "The pairing is ours: no outside number to compare with."
+ ],
+ "cases": [
+  "P01_P09",
+  "P02_P04",
+  "P10_P08"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T2.nii.gz",
+   "moving": "moving_T2.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "wm": [
+     "fixed_wm.nii.gz",
+     "moving_wm.nii.gz"
+    ]
+   }
+  }
+ },
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn by people"
+  }
+ ]
+}

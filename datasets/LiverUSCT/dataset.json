@@ -1,0 +1,118 @@
+{
+ "title": "Liver 3D US-CT",
+ "description": "3D ultrasound of the liver (fixed) and contrast-enhanced CT of the abdomen (moving) of one patient, from two hospitals and two ultrasound devices (the training data of 3D SA-LoIFM).",
+ "anatomy": "abdomen",
+ "setting": "same patient",
+ "modalities": [
+  "us",
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 patients drawn among the 14 outside development, one sweep each",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "ultrasound device 1 (cases 00 to 24)": [
+    "case02",
+    "case03",
+    "case07",
+    "case09",
+    "case11",
+    "case14",
+    "case15",
+    "case19",
+    "case21",
+    "case23",
+    "case24"
+   ],
+   "ultrasound device 2 (cases 25 to 42)": [
+    "case25",
+    "case28",
+    "case29",
+    "case31",
+    "case32",
+    "case34",
+    "case35",
+    "case37",
+    "case38",
+    "case39",
+    "case40",
+    "case41",
+    "case42"
+   ]
+  }
+ },
+ "development": [
+  "case41",
+  "case39",
+  "case09",
+  "case37",
+  "case07",
+  "case35",
+  "case15",
+  "case31",
+  "case19",
+  "case32"
+ ],
+ "truth": {
+  "landmarks": "the dataset's landmark pairs on the liver vessels, those the provider's rigid transform holds left out: 1 to 7 a case",
+  "labels": "the dataset's masks, 1 the liver (its vessels apart), 2 the gallbladder, 3 the liver vessels, on the ultrasound only where the sweep reaches",
+  "quality": {
+   "landmarks": "provider",
+   "labels": "provider"
+  }
+ },
+ "unranked": [
+  "dice",
+  "hd95"
+ ],
+ "origin": [
+  "https://huggingface.co/datasets/hbcfx/Liver-3DUS-CT-registration",
+  "https://github.com/hbcfx/3D-SA-LoIFM",
+  "https://doi.org/10.1016/j.bspc.2026.109664",
+  "https://doi.org/10.1002/mp.16396"
+ ],
+ "access": "open",
+ "licence": "none stated (no dataset card or licence tag on Hugging Face, none in the archive's readme or the code repository)",
+ "use": "ask",
+ "licence_note": "Ask the authors about redistribution and commercial use: the Hugging Face account is Baochun He's, first author of both papers; Fucang Jia (Shenzhen Institutes of Advanced Technology) is their corresponding author.",
+ "notes": [
+  "The CT comes in the scanner's frame, the ultrasound in its own (the volume of the probe, its origin at 0 for the first device). The provider gives the rigid transform of its automatic vessel-based registration (caseNN_C2U.tfm, the method of the 2023 paper), and prepare.py puts the ultrasound in the CT's frame through it, by its header only. That frame is the corpus's alignment: the provider's own, made without the landmarks, so that the landmarks score it rather than prepare it. The liver masks cannot align the pair: the ultrasound sees a part of the liver (220 to 890 mL of livers of 850 to 2430 mL on the cases built), so the centres of the two masks are centimetres apart whatever the alignment.",
+  "On case34 the provider's transform misses every landmark pair by 11 to 35 mm, and the provider leaves case34 out of its own training list (train_input_info.json): there the least-squares rigid on the case's landmark pairs replaces it, so that its no-registration line is the best rigid fit for its truth (5.0 mm). Elsewhere the provider's frame leaves 1.8 to 10 mm per case, up to 23 mm at a point (case03's five pairs fit one rigid transform within 2.2 mm: there the frame itself is off, by 18 to 21 mm at two points). What is left on the 10 test pairs: landmark error 6.2 mm (2.7 to 9.8), label Dice 0.35 (0.23 to 0.49), HD95 39 mm.",
+  "The landmarks are points on the liver vessels (68 of the 72 built CT points inside the CT's vessel label), 2 to 7 a sweep in the archive, which calls them ground truth landmarks and says nothing of who placed them or how. They look placed by hand in a viewer: MITK point sets, off the voxel centres, about half of the CT points on one of its slices. The ultrasound points were placed in the provider's alignment: in 29 pairs the ultrasound point is where that alignment carries the CT point (26 within 0.006 mm, three within 0.1 to 0.3 mm), left where it put it. Those pairs would score that transform and nothing else: they are left out. Whoever places points on images already aligned is drawn to that alignment: methods that move little from it may be favoured.",
+  "A case keeps 1 to 7 pairs, 38 over the 10 test pairs, three of which rest on one or two points: a case's error rests on few points.",
+  "The masks are the provider's, its maker not stated (the 2023 paper segments both images with a 3D U-Net): 1 the liver, its vessels apart, 2 the gallbladder (absent on the CTs of two patients), 3 the liver vessels. On the ultrasound they cover only the part of the liver the sweep reaches, with straight cuts and islands outside the liver on some cases. They are scored over the ultrasound's grid, where the CT's liver beyond the sweep's field counts against every field alike: as aligned, the liver overlaps 0.32 to 0.69 over the grid and 0.48 to 0.87 inside the field, the vessels 0.08 to 0.45. The overlap is shown, never ranked.",
+  "The ultrasound is the archive's original sweep. Its mask and landmarks come only on the copy the provider turned by an average probe pose (caseNN_US_ap, the sweep resampled through that rotation): the landmarks are turned back exactly, the mask is resampled back onto the sweep's grid (nearest neighbour). The field is asked on the sweep's grid (0.24 to 0.65 mm voxels, 23 to 67 million): the ultrasound covers a part of the liver, the CT the whole abdomen. The fixed mask is where the sweep recorded something.",
+  "42 sweeps of 24 patients, one to three each, from three probe positions (intercostal, subcostal, left lobe). Sweeps that share a CT are one patient, and case13's CT is a second series of case11's patient (their liver masks overlap at Dice 0.99 in the scanner frame). One sweep a patient is kept, the one with the most landmark pairs, so that no patient is both a test case and a development case, nor two test cases.",
+  "Two ultrasound devices from two hospitals (2023 paper), told apart by their files: the first device's sweeps are 512 x 510 x 256 voxels with their origin at 0, the second's have 0.5 mm voxels. Which hospital holds which device is not stated. The draw takes five patients from each. The CT is in Hounsfield units, its liver vessels at 130 to 190 HU.",
+  "Outside numbers: the 2023 paper reports a target registration error of 4.9 mm on average over these 42 pairs after its automatic rigid registration and 3.0 mm after its B-spline stage; its rigid transforms leave 5.2 mm at the archive's 175 landmark pairs, the left-out ones included. The B-spline displacement fields in the archive are not used."
+ ],
+ "cases": [
+  "case02",
+  "case03",
+  "case14",
+  "case21",
+  "case24",
+  "case25",
+  "case28",
+  "case29",
+  "case34",
+  "case38"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_US.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_mask": "fixed_mask.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ }
+}

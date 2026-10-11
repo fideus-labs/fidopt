@@ -1,0 +1,56 @@
+[
+ {
+  "case": "sub-38-YAaDV_sub-70-YAaLR",
+  "spacing": [
+   0.207566,
+   0.207566,
+   0.75
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 6.151510554505367,
+  "tre_before": 6.151510554505367,
+  "tre_p95": 17.338515560627187,
+  "landmarks": 188,
+  "imbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "sub-64-YAaDV_sub-20-YAaLR",
+  "spacing": [
+   0.207757,
+   0.207757,
+   0.75
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 6.392979123366688,
+  "tre_before": 6.392979123366688,
+  "tre_p95": 16.668787332570496,
+  "landmarks": 186,
+  "imbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "sub-76-YAaDV_sub-56-YAaDV",
+  "spacing": [
+   0.207732,
+   0.207732,
+   0.75
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 5.176346809386797,
+  "tre_before": 5.176346809386797,
+  "tre_p95": 15.862005425059516,
+  "landmarks": 185,
+  "imbench": "0.1.0",
+  "date": "2026-10-11"
+ }
+]

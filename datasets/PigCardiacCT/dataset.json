@@ -1,0 +1,128 @@
+{
+ "title": "Cardiac CT of growing pigs (A heart for pigs)",
+ "description": "Contrast-enhanced ECG-gated cardiac CT of one pig at two consecutive scanning rounds of its growth: the first phase of the 4D scan of the later round (fixed) and of the earlier round (moving), the heart and the left ventricle drawn on both (a spatially and temporally aligned contrast-non-contrast cardiac CT dataset of pigs, Norsvin, NMBU and NTNU).",
+ "anatomy": "heart",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "centre",
+ "split": "10 pairs drawn among the 29 outside development, from each round interval in proportion",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "rounds 1 and 2": [
+    "Control_1_7569_rounds_1_2",
+    "Control_2_7556_rounds_1_2",
+    "Control_3_7602_rounds_1_2",
+    "Control_4_7570_rounds_1_2",
+    "Control_5_7541_rounds_1_2",
+    "Stent_1_7547_rounds_1_2",
+    "Stent_2_7596_rounds_1_2",
+    "Stent_3_7550_rounds_1_2",
+    "Stent_4_7533_rounds_1_2",
+    "Stent_5_7607_rounds_1_2"
+   ],
+   "rounds 2 and 3": [
+    "Control_1_7569_rounds_2_3",
+    "Control_2_7556_rounds_2_3",
+    "Control_3_7602_rounds_2_3",
+    "Control_4_7570_rounds_2_3",
+    "Control_5_7541_rounds_2_3",
+    "Stent_1_7547_rounds_2_3",
+    "Stent_2_7596_rounds_2_3",
+    "Stent_3_7550_rounds_2_3",
+    "Stent_4_7533_rounds_2_3",
+    "Stent_5_7607_rounds_2_3"
+   ],
+   "rounds 4 and 5": [
+    "Control_1_7569_rounds_4_5",
+    "Control_2_7556_rounds_4_5",
+    "Control_3_7602_rounds_4_5",
+    "Control_5_7541_rounds_4_5",
+    "Stent_1_7547_rounds_4_5",
+    "Stent_2_7596_rounds_4_5",
+    "Stent_3_7550_rounds_4_5",
+    "Stent_4_7533_rounds_4_5",
+    "Stent_5_7607_rounds_4_5"
+   ],
+   "rounds 5 and 6": [
+    "Control_1_7569_rounds_5_6",
+    "Control_2_7556_rounds_5_6",
+    "Control_5_7541_rounds_5_6",
+    "Stent_2_7596_rounds_5_6",
+    "Stent_3_7550_rounds_5_6",
+    "Stent_4_7533_rounds_5_6",
+    "Stent_5_7607_rounds_5_6"
+   ]
+  }
+ },
+ "development": [
+  "Control_1_7569_rounds_1_2",
+  "Control_1_7569_rounds_2_3",
+  "Control_1_7569_rounds_4_5",
+  "Stent_1_7547_rounds_1_2",
+  "Stent_1_7547_rounds_2_3",
+  "Stent_1_7547_rounds_4_5",
+  "Control_1_7569_rounds_5_6"
+ ],
+ "truth": {
+  "labels": "the provider's masks of the first phase of each scan, drawn by hand on the contrast-enhanced images: 1 the heart outside the left ventricle, 2 the left ventricle (its contrast-filled cavity)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.25452/figshare.plus.30398977.v2",
+  "https://plus.figshare.com/articles/dataset/A_spatially_and_temporally_aligned_contrast-non-contrast_cardiac_CT_dataset_of_pigs/30398977"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "notes": [
+  "A case is one pig at two consecutive scanning rounds: the first phase of the contrast-enhanced 4D scan of the later round is the fixed image, that of the earlier round the moving one, each with its own masks. Between the two the heart grows (its labelled volume by 1.08 to 2.75 times on the test pairs, 2.2 to 2.8 times from round 1 to round 2) and lies otherwise in the chest: the board measures how a method follows the growth and the new position of one heart. The other form the data offers, the first phase against the fifth of one scan (typically diastole and systole), was measured on all 62 annotated contrast scans and set aside: unregistered, the two labels overlap with a mean Dice of 0.81 (0.93 for the heart outside the ventricle, 0.69 for the ventricle), little room for a board.",
+  "The masks were drawn by hand on the contrast-enhanced images, the dataset's page says; it does not say by whom, with which tool, or how far two readers differ. It calls them the full heart and the left ventricle. In the files the ventricle (2) is cut out of the heart (1), and its intensities (median 243 to 327 HU on three scans checked) make it the contrast-filled cavity: label 1 holds the myocardium and the other chambers. Two large labels: the board says nothing of the chambers, valves or vessels one by one.",
+  "The files carry no orientation (origin zero, identity axes): each volume lies as the scanner stored it. The scans of rounds 1 to 3, all on the back, and the back scans of rounds 5 and 6 lie one way up; the scans of round 4, even those whose folder says back, and the stomach scans of rounds 5 and 6 lie turned over. A pair across the two would need a half-turn that no header gives, so pairs are formed within each: rounds 1-2 and 2-3 on the back, rounds 4-5 and 5-6 with the stomach scans of rounds 5 and 6, 36 pairs from the ten pigs. Rounds 3 and 4 give no pair. Control_4 was scanned in rounds 1 to 3 only, Control_3 and Stent_1 not in round 6.",
+  "The two rounds are two sessions on two grids. The corpus aligns them once by the translation that puts the centres of label 1 together, as for LCTSC: the labels prepare the pair, the same way for every method. A rigid fit of the whole chest cannot hold both the body and the heart of an animal that has grown, and ANTs' rigid stage, as the builder runs it, was stopped by the 10 GB a job may take on these volumes. The growth and a turn of the heart (2 to 18 degrees on the test pairs, by the direction from the centre of label 1 to that of label 2) are left to the methods. What is left on the 10 test pairs: Dice 0.73 (0.48 to 0.87, median 0.79), HD95 9.2 mm (4.3 to 17.3); 0.48 to 0.53 on the three pairs of rounds 1 and 2, 0.77 to 0.87 on the seven others.",
+  "The room on the board comes mostly from the first interval: from round 2 on, two consecutive rounds start about as close as the two phases of one scan. The draw takes the four intervals in proportion (3, 3, 2 and 2 pairs), so that the test pairs keep the mix of the 36.",
+  "The later round is the fixed image, so that the smaller heart of the earlier round lies inside the fixed field of view: along the scanner's axis (the files' first axis, 0.25 mm slices) a scan covers only 120 to 160 mm, which from round 2 on the heart nearly fills. In the fixed image of Stent_2_7596_rounds_5_6 the heart touches an end of the scan: what lies beyond is not scored. The grids are large: every fixed image of the test pairs is 640 x 512 x 512 voxels, with pixels of 0.78 to 0.79 mm in the slice.",
+  "ECG-gated 4D CT of 10 or 11 phases, with and without contrast, on a Canon Alphenix 4D CT and a Canon Aquilion One Genesis (the page does not say which scan on which). The first phase (IM00001) is the one the provider says typically corresponds to diastole; on 60 of the 62 annotated scans the left ventricle is larger there than at the fifth phase. The values are Hounsfield units as delivered (16-bit integers), -2048 outside the reconstruction circle and lower on a few voxels; where the alignment brings the moving image onto the fixed grid, what lies outside its scan takes its lowest value (-2048 to -5440 on the test pairs).",
+  "Ten pigs, scanned in six rounds while they grew from about 15 to 130 kg; their folders name five Control and five Stent animals, which the page does not explain. Animals are patients: the test pairs come from eight pigs, the seven development pairs from the two others (Control_1_7569 and Stent_1_7547). Several test pairs share a pig, and the two of Control_4_7570 share its round-2 scan: the ten pairs are not ten independent animals.",
+  "Not used: the non-contrast scans, whose masks are the contrast masks carried by the provider's transform (FinalTransformation.txt) rather than drawn, the other phases, and the back scans of rounds 5 and 6. The provider's masks are 64-bit floats holding 0, 1 and 2; prepare.py writes them as 8-bit integers, no value changed.",
+  "No published registration result uses this dataset: no outside number to compare with."
+ ],
+ "cases": [
+  "Control_2_7556_rounds_4_5",
+  "Control_3_7602_rounds_1_2",
+  "Control_4_7570_rounds_1_2",
+  "Control_4_7570_rounds_2_3",
+  "Control_5_7541_rounds_2_3",
+  "Control_5_7541_rounds_4_5",
+  "Stent_2_7596_rounds_5_6",
+  "Stent_3_7550_rounds_2_3",
+  "Stent_4_7533_rounds_5_6",
+  "Stent_5_7607_rounds_1_2"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "the heart and the left ventricle drawn by people on the first and fifth phases (typically diastole and systole) of 62 contrast-enhanced scans"
+  },
+  {
+   "task": "synthesis",
+   "how": "non-contrast to contrast-enhanced cardiac CT of one session, phase by phase, aligned by the provider's transform (FinalTransformation.txt)"
+  }
+ ]
+}

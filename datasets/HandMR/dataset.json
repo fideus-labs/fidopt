@@ -1,0 +1,88 @@
+{
+ "title": "PIANO hand MRI",
+ "description": "T1-weighted MR of one person's right hand in two poses, each held in a mould (PIANO hand MRI dataset, part 1), paired by us.",
+ "anatomy": "hand",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "landmarks",
+ "split": "the 10 pairs outside development, one a person",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "48_49",
+  "14_15"
+ ],
+ "truth": {
+  "landmarks": "the dataset's 25 points of the hand on each image, paired by their number: the centres of the 19 joints of the thumb and fingers (carpometacarpal, metacarpophalangeal and interphalangeal), the 5 fingertips and a point at the wrist",
+  "labels": "the dataset's bone mask on each image, the carpal bones, metacarpals and phalanges in one label (1): shown, not ranked",
+  "quality": {
+   "landmarks": "semi-automatic",
+   "labels": "semi-automatic"
+  }
+ },
+ "unranked": [
+  "dice",
+  "hd95"
+ ],
+ "origin": [
+  "https://github.com/reyuwei/PIANO_mri_data",
+  "https://liyuwei.cc/proj/piano",
+  "https://doi.org/10.24963/ijcai.2021/113",
+  "https://arxiv.org/abs/2202.04533",
+  "https://github.com/reyuwei/PIANO_model"
+ ],
+ "access": "open",
+ "licence": "Apache-2.0 (the licence of the repository that releases the dataset)",
+ "use": "open",
+ "licence_note": "The repository github.com/reyuwei/PIANO_mri_data is under Apache-2.0 and asks to cite PIANO and NIMBLE; the volumes are on Google Drive, linked from its README, with no licence of their own, and neither paper says what the volunteers agreed to. The corpus follows the repository's licence; ask the authors (Yuwei Li, liyw@alumni.shanghaitech.edu.cn) before commercial use or sharing the built files.",
+ "notes": [
+  "The release is part 1 of the PIANO dataset: 50 of its 200 T1 scans of 35 people (19 men and 16 women, NIMBLE's introduction) in up to 50 poses, without the person or the pose of each volume. The corpus grouped the volumes by their bones, which do not change with the pose: each bone fitted rigidly onto the same bone of the other volume on the masks' surfaces, the correlation of the two MR images around the second and third metacarpals (fitted as one body: their carpometacarpal joints barely move) and around eight bones taken one by one, and the lengths between the joints. Around the two metacarpals two volumes of one person correlate 0.60 to 0.92, two people at most 0.72 (median 0.37). A look at the bones settled the closest calls: a dark spot in a metacarpal head marks 00017 and 00018 and none of 00019 to 00023; 00033 and 00034 correlate 0.65 to 0.72 with 00043 and 00044, as one person would, but their fifth metacarpals differ, about 48 mm long and slender against 37 mm and stout, in the masks, the joints and the images alike: two people. Twelve people appear in 2 to 5 volumes, mostly runs of consecutive numbers (00006 to 00010, 00019 to 00023), as an order of acquisition would give; the 13 other volumes match no other volume clearly enough and are left out. The grouping is ours, not the provider's.",
+  "A pair is two volumes of one person, the first two of that person's volumes in the order of sha256(\"2026:HandMR:<volume>\"): each person is in one pair, so the ten test pairs are ten people and the two development pairs two others. The fixed one is the volume whose grid holds more of the other's joints once the pair is aligned: the moving image is resampled onto the fixed grid, and a joint outside it shows a method nothing to find (the seeded order decides a tie). 3 of the 250 moving joints of the test pairs still fall outside (17_18, 22_20 and 32_29, one each), 7 of the 50 of the development pairs: their error stays whatever the method. A pair is named by its two volumes' numbers, fixed first (00003 and 00004 make 03_04). Around the two metacarpals the twelve pairs correlate 0.70 to 0.89. Their poses go from two open hands (16_25) to an open hand and a fist (17_18, 22_20).",
+  "Every volume is a right hand: the PIANO model the authors built from these scans is a right hand, and the joints of the 50 volumes all have one handedness. No image is flipped.",
+  "The scans: T1-weighted, a 3 T United Imaging uMR780, 0.4 x 0.4 x 1 mm (PIANO section 3.1); the hand set in a mould of a liquid that hardens in under 3 minutes, then scanned for 10 minutes. The released volumes come on their own grids: 0.19 to 0.51 mm in plane and 1 mm slices on the 24 volumes of the pairs, 5 of them on an oblique grid, unsigned 16-bit values with no unit (maxima 619 to 1336). No mask is given.",
+  "The joints and the masks were made the same way (PIANO section 3.1): a network labelled every volume, experienced radiologists checked its output and annotated by hand the volumes it got wrong, about a third; which ones is not said. The 25 points are numbered as the repository's figure (piano_joint_id.png): 0 the wrist, 1 to 4 the thumb, 5 to 9 the index finger, then the middle, ring and little fingers, each from its carpometacarpal joint to its tip. The corpus reads them in mm in ITK's LPS frame, where they sit on the bones (median distance to the mask 0 to 0.8 mm a volume); read in RAS they fall off the hand. On the 38 volumes whose grid is not oblique the points lie on the slices (all but 2 of 950): along the slice axis a point is known to half a millimetre at best. No error is published for them; the length between the two joints of one bone, which no pose changes, differs between the two volumes of a pair by 0.8 to 2.9 mm RMS over the 19 bones (median 2.5 mm), by up to 7.3 mm on one proximal phalanx: a joint centre on a bent finger is placed to a few millimetres.",
+  "The mask holds every bone of the hand in one label, the carpal bones, metacarpals and phalanges; it stops about a centimetre above the wrist point, the radius and the ulna are not labelled. One label for all the bones: a field that lays one finger on another still overlaps, so the overlap cannot tell the bones apart. The board ranks the joints; Dice and HD95 are shown, not ranked. The two masks of one hand differ in volume by up to 16% (48_49: 44 and 37 cm³; 16_25, 37_39 and 42_41 by 13 to 15%): the bones are the same, their outlines are not, and a Dice of 1 is out of reach.",
+  "Each scan is in the scanner's frame of its session: as delivered the joints of a pair are 26 to 90 mm apart (mean 53 on the 12 pairs). The corpus aligns them once: the least-squares rigid transform on the 25 joint pairs. The joints therefore prepare the pair, the same way for every method. It spreads over the hand what no rigid transform can do: the palm points (the wrist, carpometacarpal and metacarpophalangeal joints) are left 6 to 34 mm apart, the fingers 12 to 43, and the bones overlap little. ANTs' rigid stage on mutual information, which uses no annotation, was tried first: it lines up the palm on 7 pairs of 12 (2.6 to 8.2 mm on the palm points, where the best rigid fit on them alone leaves 2.0 to 4.4) but misses it by 11 to 15 mm on three pairs, by 24 mm on 34_33 and by 36 mm on 03_04, where it leaves the joints 45 mm apart against 18 for the least-squares fit. What is left on the 10 test pairs: landmark error 28.3 mm (9.7 to 39.6), its 95th percentile 62 mm, 7 to 16 times the pair's own disagreement between bone lengths; bone Dice 0.11 (0.02 to 0.29), HD95 24.9 mm.",
+  "The bones move rigidly, each its own way: between two poses the fingers turn by tens of degrees at each joint, fingers that touched part, and the soft tissue between them folds. A smooth field can follow the palm, not two fingers that move apart: the joints measure how far a method gets.",
+  "The NIMBLE annotation extension adds muscle masks (label 2 next to the same bones), drawn by hand over 'large and notable muscle areas' only (NIMBLE section 3.1): not used, since two masks of one hand need not hold the same muscles.",
+  "PIANO and NIMBLE register a bone template to each scan, not one scan to another: no outside number to compare with. No other dataset of the corpus holds a hand."
+ ],
+ "cases": [
+  "03_04",
+  "08_07",
+  "16_25",
+  "17_18",
+  "22_20",
+  "32_29",
+  "34_33",
+  "37_39",
+  "42_41",
+  "44_43"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii",
+   "moving": "moving.nii",
+   "fixed_labels": "fixed_labels.nii",
+   "moving_labels": "moving_labels.nii",
+   "fixed_landmarks": "fixed_joints.txt",
+   "moving_landmarks": "moving_joints.txt",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its bone masks, labelled by a network and checked by radiologists"
+  }
+ ]
+}

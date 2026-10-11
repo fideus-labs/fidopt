@@ -28,7 +28,7 @@ imbench run <name> <dataset>             # rows in results/<machine>/<name>/<dat
 run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_MASK]
 ```
 
-- **Input.** Two NIfTI images, their modalities (`ct`, `cbct`, `microct`, `mr`, `pet`, `us`) and the masks the dataset allows. The pair
+- **Input.** Two NIfTI images, their modalities (`ct`, `cbct`, `fluorescence`, `microct`, `mr`, `pet`, `spect`, `us`) and the masks the dataset allows. The pair
   is already aligned, rigidly for one patient and by an affine transform between two subjects, so run only your
   deformable stage. A method never sees the ground truth.
 - **Output.** `OUTDIR/DVF.nii.gz`, a 3-component float32 image on the fixed image's grid. Each voxel holds the

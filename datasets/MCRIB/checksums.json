@@ -1,0 +1,20 @@
+{
+ "P01_P09/fixed.nii.gz": "d024d23b8545f31c07f61a289d5bd26734e975462cd87e2852f667556069174a",
+ "P01_P09/moving.nii.gz": "8956cfd76e733fbc9e133a79a117c82254dd2403213f66370d54940dd9344ace",
+ "P01_P09/truth/fixed_labels.nii.gz": "05ce4f9b2eb0e24a222e002a8720ace81f144bc0b8135730026658a05ba8515b",
+ "P01_P09/truth/fixed_labels_wm.nii.gz": "615e232c97a238531ed7aa5f28ede6691482767008224a485c9a6b463bb49d97",
+ "P01_P09/truth/moving_labels.nii.gz": "46733ae0c7170b6d9ab1b1c1a00c4ed8ab499f988cf9405825b2c00e3e1d1abe",
+ "P01_P09/truth/moving_labels_wm.nii.gz": "4a6816d6c148ab4cfc76387bd98351728040e49c0925d5e996993852c6eb6364",
+ "P02_P04/fixed.nii.gz": "903e9598ae407f4a78bf3a55d0e2121f0199cca191bbcc345cc009384acb42e2",
+ "P02_P04/moving.nii.gz": "30662aef70262eaf11121022f0f15cea1d2a90e2e376dc0427973f02a4661387",
+ "P02_P04/truth/fixed_labels.nii.gz": "1b8b3f54d90268a2774f682983755358c143b92e694168960d8dea32a685cc2b",
+ "P02_P04/truth/fixed_labels_wm.nii.gz": "ef44d54b8a6af37c02b99bfe592706d45b2698dcd0f4d9778c0ac092ad53be37",
+ "P02_P04/truth/moving_labels.nii.gz": "2ff1717c9374f68ddec9d95ee60ef4a72cf48ec3cc1fda760010250f2d423470",
+ "P02_P04/truth/moving_labels_wm.nii.gz": "90d818f0cc4f4bcad0fbeef9f697cbbfbc8ff506147e2bd114d3c4880ee05958",
+ "P10_P08/fixed.nii.gz": "bb2f2a08f6c9cc3f3e0628f76da275e7c96e9f6da737a6d2e3334ff881efbd99",
+ "P10_P08/moving.nii.gz": "d5743062337437a8d09883745bd4011fa2b198dbfaf00e9527af022966630249",
+ "P10_P08/truth/fixed_labels.nii.gz": "cd4ce3880dd36f02580bfea204705680c9322e156581ffe9e253cd42241d9d2c",
+ "P10_P08/truth/fixed_labels_wm.nii.gz": "4fbb0fc892f4fc3a5f22fd8e3a9ea96c0676cc6d2803ba8e04213c39a38cfa3e",
+ "P10_P08/truth/moving_labels.nii.gz": "8f02e2a6b2fa4c2df503aebaeabdbca302b72316a0458a4482f0663956340c3f",
+ "P10_P08/truth/moving_labels_wm.nii.gz": "aad97b73ce575a037efea9acff836e4ecb67b569cdd60061ab9a1477f2bdb789"
+}

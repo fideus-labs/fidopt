@@ -32,17 +32,19 @@ const best = () => MAIN.slice().sort((a, b) => rankedOn(b) - rankedOn(a))[0];
 
 // How a problem is classified, read from each dataset's descriptor: the setting, the two modalities, the region, and
 // who made the annotations (the datasets checked against a program's output are ranked apart, never mixed in).
-const MODALITY = {us: "US", mr: "MR", pet: "PET", cbct: "CBCT", ct: "CT", microct: "micro-CT"};
+const MODALITY = {us: "US", mr: "MR", pet: "PET", cbct: "CBCT", ct: "CT", microct: "micro-CT", fluorescence: "Fluorescence", spect: "SPECT"};
 const REGION = {brain: ["head"], "head and neck": ["head"], lung: ["thorax"], heart: ["thorax"], breast: ["thorax"], abdomen: ["abdomen"],
                 "thorax, abdomen": ["thorax", "abdomen"], "whole body": ["thorax", "abdomen", "pelvis"], pelvis: ["pelvis"], prostate: ["pelvis"],
-                spine: ["spine"], knee: ["limbs"]};
+                spine: ["spine"], knee: ["limbs"], hand: ["limbs"], tongue: ["head"]};
 // The grades of what a board ranks: its labels and landmarks, not the other label sets it only shows.
 const rankedGrades = d => ["labels", "landmarks"].map(k => SETS[d].truth.quality?.[k]).filter(Boolean);
 const FACETS = {
   setting: {title: "Setting", options: {intra: "Intra-patient", inter: "Inter-patient"},
             of: d => [SETS[d].setting === "inter-patient" ? "inter" : "intra"]},
   modality: {title: "Modalities", options: {"CT-CT": "CT – CT", "MR-MR": "MR – MR", "MR-CT": "MR – CT", "CBCT-CT": "CBCT – CT", "US-MR": "US – MR",
-                                            "PET-CT": "PET – CT", "CT-micro-CT": "CT – micro-CT"},
+                                            "PET-CT": "PET – CT", "CT-micro-CT": "CT – micro-CT",
+                                            "Fluorescence-Fluorescence": "Fluorescence microscopy", "micro-CT-micro-CT": "micro-CT – micro-CT",
+                                            "SPECT-SPECT": "SPECT – SPECT"},
              of: d => [SETS[d].modalities.map(m => MODALITY[m]).sort((a, b) => Object.values(MODALITY).indexOf(a) - Object.values(MODALITY).indexOf(b)).join("-")]},
   region: {title: "Region", options: {head: "Head and neck", thorax: "Thorax", abdomen: "Abdomen", pelvis: "Pelvis", spine: "Spine", limbs: "Limbs"}, of: d => REGION[SETS[d].anatomy] || []},
   truth: {title: "Annotations", options: {people: "By people", program: "By a program"}, all: false,

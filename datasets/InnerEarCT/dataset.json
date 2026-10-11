@@ -1,0 +1,91 @@
+{
+ "title": "Human Inner Ear Anatomy",
+ "description": "Volume CT at 0.099 mm of two cadaver temporal bones, with the inner ear's fluid space labelled by hand (Human Inner Ear Anatomy).",
+ "anatomy": "head and neck",
+ "setting": "inter-patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "landmarks",
+ "split": "10 pairs drawn among the 11 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "01_22",
+  "29_12",
+  "08_35",
+  "05_19",
+  "20_07",
+  "09_37",
+  "40_03",
+  "34_02",
+  "44_21",
+  "06_18"
+ ],
+ "truth": {
+  "labels": "the dataset's manual labels of the inner ear's fluid space: 1 cochlea, 2 vestibule, 3 semicircular canals",
+  "landmarks": "the dataset's three manual landmarks, the helicotrema (apex of the cochlea), the oval window and the round window: they align the pair, and their error is shown, never ranked",
+  "quality": {
+   "labels": "expert",
+   "landmarks": "expert"
+  }
+ },
+ "unranked": [
+  "tre"
+ ],
+ "origin": [
+  "https://zenodo.org/records/8277158",
+  "https://doi.org/10.1038/s41598-023-45466-9"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "notes": [
+  "The two ears of a pair are two of the dataset's 43 frozen cadaver temporal bones (dataset A of the paper, in-house scans of its Würzburg authors), scanned on a Siemens Axiom-Artis DynaCT flat-panel volume CT (109 kV, 20 s DCT Head protocol, a sharp HU kernel) at 98.6 µm. The pairing is ours: the 43 in the order of sha256(\"2026:InnerEarCT:<nn>\"), paired two by two, each in one pair only (21 pairs; specimen 24 is left over, and 15_32 is neither a test nor a development case). No outside number to compare with.",
+  "The labels are the inner ear's fluid space in three parts: the cochlea, the vestibule and the semicircular canals (one label for the three canals). They were painted by hand in 3D Slicer, helped by intensity thresholds, by a researcher trained and supervised by an otologic surgeon (the paper: about 600 s a specimen; no agreement between raters is given). They say nothing of the temporal bone around the labyrinth. The canals are thin tubes: after the alignment they overlap 0.25 on the test pairs (0.12 to 0.40), against 0.69 for the cochlea and 0.76 for the vestibule, and their Dice moves with a few voxels.",
+  "The landmarks were marked as voxel positions with the labels (the paper gives no agreement between raters). The files give each one in voxels and in mm: the mm positions, those 3D Slicer recorded, are used, since the voxel positions match them only through the transposed header matrix (up to a voxel off otherwise). On the 40 specimens built, the helicotrema lies on the cochlea label, the oval window on the vestibule and the round window on the cochlea, all within 0.22 mm.",
+  "The dataset does not say which ear a specimen is; the anatomy does. The vestibule lies on one side of the plane through the three landmarks in a right ear and on the other side in a left ear: a mirror changes the sign of that distance, a turn does not. It is 1.3 to 2.1 mm in every specimen, never near zero: on one side in 39 specimens, on the other in 12, 18, 22 and 38. The same 39 lie at negative x in the scanner frame (LPS: the patient's right) with their windows facing that way, the same 4 at positive x: 39 right ears and 4 left ears. Four pairs join a right and a left ear, the left ear moving each time: prepare.py mirrors that image with its labels and landmarks (the arrays reversed along their first axis, on the same grid), so that a rigid transform can align two right ears. One is a test case (14_38), three are development cases (01_22, 06_18, 29_12).",
+  "The dataset does not say which specimens come from one donor. The 39 right ears are 39 people; a left ear may be the other ear of one of them, so a mirrored pair may join the two ears of one person.",
+  "The two ears come each on its own grid, 6 to 116 mm apart as delivered on the test pairs and turned 10 to 53 degrees from each other. The corpus aligns them once: the least-squares rigid transform on the three landmark pairs. The landmarks therefore prepare the pair, the same way for every method, and what is left of them is the difference in shape of the two triangles: 0.34 mm on the test pairs (0.15 to 0.71), about three voxels. Ranked, that error would reward a field that leaves the landmarks where the alignment put them: it is shown, never ranked, and the board ranks on the labels. What is left of those on the 10 test pairs: Dice 0.57 (0.51 to 0.65), HD95 1.0 mm (0.72 to 1.23).",
+  "The centres of the three labels cannot align the pair: on all 43 specimens they lie within 0.06 to 0.68 mm of one line 8 to 11 mm long, so a fit on them is free to turn about that line (on the 20 pairs built it turned the moving ear 7 to 170 degrees away from the landmarks' fit, Dice 0.35 against 0.56). Three points are too few for an affine fit: the transform is rigid, and the difference in size between two ears is left to the methods. ANTs' rigid stage on mutual information, which uses no annotation, aligned the bone around the ear instead on two of the three pairs tried: it left the landmarks 31 mm apart on 27_42 and 4.6 mm on 14_38 (Dice 0.00 and 0.01).",
+  "42.hdf5 has no header (no spacing, origin or direction): prepare.py gives it the spacing all the other files carry, the identity direction and the origin its own landmarks give, which the file holds in voxels and in mm (about 0.1 mm off at most). Its landmarks fall on their structures like the others'. It is the moving image of the test pair 27_42.",
+  "Each image is 512 x 512 x 405 voxels of 0.0986 mm (50 x 50 x 40 mm), with the values as delivered, in 16 bits, which hold them all: air at -1000, the labelled fluid at a median of 133 to 338, the densest bone at 3266 to 3847. The field is asked on the fixed image's grid: 106 million voxels, 1.3 GB for a displacement field in single precision.",
+  "No specimen is in BonyLabyrinth, the corpus's other inner-ear dataset: those are 23 temporal bones embalmed with formalin or Thiel at the University of Bern, scanned on a clinical CT and a micro-CT by other authors; these are frozen specimens, the in-house scans of the Würzburg authors on a flat-panel volume CT. The two collections share no image."
+ ],
+ "cases": [
+  "13_11",
+  "14_38",
+  "16_39",
+  "23_25",
+  "26_10",
+  "27_42",
+  "28_04",
+  "30_17",
+  "31_36",
+  "41_43"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its inner-ear labels on both images, drawn by people"
+  }
+ ]
+}

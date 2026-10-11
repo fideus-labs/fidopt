@@ -129,6 +129,16 @@ another. What changes is the "no registration" line, which becomes the best line
 | MSLesSeg | ANTs' rigid | Dice 0.79 (0.66 to 0.83) |
 | PROMISE12 | the translation that matches the centres of the two prostate masks | Dice 0.72 (0.55 to 0.86) |
 | HNCBCTCT | ANTs' rigid | Dice 0.72 (0.61 to 0.82) |
+| MCRIB | affine, least squares on the centres of the 94 regions | Dice 0.48 (0.44 to 0.52) |
+| NeuroPAL | affine, least squares on the neurons identified in both worms | 5.9 µm (5.2 to 6.4) |
+| MouseMicroCT | the translation that matches the centres of the two livers | Dice 0.44 (0.14 to 0.64) |
+| LiverUSCT | the provider's own rigid registration on the vessels; on case34, where it misses, the least-squares rigid on the landmarks | 6.2 mm (2.7 to 9.8) |
+| InnerEarCT | rigid, least squares on the three landmarks, which are then shown and never ranked; a left ear mirrored | Dice 0.57 (0.51 to 0.65) |
+| MyocardialSPECT | the translation that matches the centres of the two myocardium masks | Dice 0.78 (0.63 to 0.86) |
+| TongueMR | the translation that matches the centres of the intrinsic muscles | Dice 0.59 (0.48 to 0.72) |
+| HandMR | rigid, least squares on the 25 joint pairs (ANTs' rigid missed the palm on two pairs) | 28.3 mm (9.7 to 39.6) |
+| HQColon | rigid on the bones: the least-squares fit on the network labels' centres, refined by a rigid registration of the sacrum, vertebrae and hips; the colon plays no part | Dice 0.51 (0.31 to 0.65) |
+| PigCardiacCT | the translation that matches the centres of the hearts | Dice 0.73 (0.48 to 0.87) |
 
 Between two subjects the affine fit the protocol prefers fails on several of these datasets: the centres are too few
 or lie on one line (the four tissue labels of UltraCortex, the discs of a spine), or a field of view that cuts the

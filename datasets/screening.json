@@ -928,29 +928,6 @@
   "reason": "no truth on both images; LV and RV labels on motion states by a public segmenter"
  },
  {
-  "name": "Aligned contrast and non-contrast 4D cardiac CT of growing pigs",
-  "url": "https://doi.org/10.25452/figshare.plus.30398977.v1",
-  "domain": "cardiac",
-  "problem": "4D cardiac CT with and without contrast, same pig, 6 rounds during growth, some in different body positions",
-  "pairs": "10 pigs x 6 rounds x 10-11 cardiac phases",
-  "truth": "manual whole-heart and left-ventricle labels; contrast and non-contrast series aligned by acquisition",
-  "access": "direct",
-  "licence": "CC BY 4.0",
-  "use": "open",
-  "size": "154 GB",
-  "status": "to build",
-  "note": "Rare mix: cardiac motion, growth from 15 to 130 kg, and position change in one animal. Which series carry labels is unverified.",
-  "make": "aligned contrast pairs plus a known warp give exact cross-contrast truth; label the LV on 2 phases per scan",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people"
-   }
-  ],
-  "reason": "Fills a gap: cardiac CT (the corpus has heart MR only), manual whole-heart and LV labels at diastole and systole, with growth and position change; one 22-35 GB round is enough to start (154 GB in all)",
-  "priority": 1
- },
- {
   "name": "CAP LV Segmentation 2011",
   "url": "https://www.cardiacatlas.org/lv-segmentation-challenge/",
   "domain": "cardiac",
@@ -1327,23 +1304,6 @@
    }
   ],
   "reason": "the proposal pairs only 40 CTs with surgical video, with no shared truth (video to 3D: waits for a 2D/3D pose error); it names no CT-TEE pairs; data CC BY-NC"
- },
- {
-  "name": "Myocardial perfusion scintigraphy image database (PhysioNet)",
-  "url": "https://physionet.org/content/myocardial-perfusion-spect/1.0.0/",
-  "domain": "cardiac",
-  "problem": "myocardial perfusion SPECT, likely stress and rest of the same patient",
-  "pairs": "count and stress/rest pairing unverified",
-  "truth": "myocardium masks in NIfTI (who made them unverified)",
-  "access": "direct",
-  "licence": "Open Data Commons ODbL v1.0",
-  "use": "open",
-  "status": "to build",
-  "note": "whether rest and stress are both given per patient must be checked",
-  "make": "if masks exist on stress and rest: mask overlap; add LV apex and mitral-plane landmarks by two people on 10 patients",
-  "other_tasks": [],
-  "reason": "Fills a gap: SPECT, absent from the corpus; inter-patient pairs on a manual myocardium mask in each of about 100 rest studies (one coarse label at 4 mm); small, ODbL",
-  "priority": 1
  },
  {
   "name": "MyoPS 2020",
@@ -2592,29 +2552,6 @@
   "reason": "no truth on both images; Two people place 15 vessel-branch and bone landmarks on pre- and post-procedure CT of 10 patients"
  },
  {
-  "name": "HQColon (435 colon masks on TCIA CT colonography)",
-  "url": "https://doi.org/10.1038/s41597-025-06518-z",
-  "domain": "abdomen",
-  "problem": "CT colonography (ACRIN 6664, prone and supine scans), colon masks",
-  "pairs": "435 segmented scans (number of prone-supine pairs unverified)",
-  "truth": "colon masks (whole and gas-filled) checked by an abdominal radiologist",
-  "both": true,
-  "access": "direct",
-  "licence": "unverified (OSF)",
-  "use": "unknown",
-  "status": "to build",
-  "note": "status change for CT COLONOGRAPHY (ACRIN 6664): new expert-checked colon masks; if both positions of a patient are segmented they give label truth for prone-supine registration.",
-  "make": "teniae coli and haustral fold landmarks placed by two people on 10 prone-supine pairs",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people; listed for segmentation as CT COLONOGRAPHY + HQColon masks"
-   }
-  ],
-  "reason": "Colon masks checked by an expert radiologist on both positions for 113 prone/supine patients (CC BY 4.0, OSF), where CTColonography has only network labels; the TCIA images are already in the corpus.",
-  "priority": 1
- },
- {
   "name": "ImFusion public ultrasound demo: liver sweep to MRI",
   "url": "https://github.com/ImFusionGmbH/public-ultrasound-demos/tree/main/Registration-Sweep-Liver",
   "domain": "abdomen",
@@ -2704,23 +2641,6 @@
    }
   ],
   "reason": "the download needs an account"
- },
- {
-  "name": "Liver 3D US - CT registration (HF hbcfx)",
-  "url": "https://huggingface.co/datasets/hbcfx/Liver-3DUS-CT-registration",
-  "domain": "abdomen",
-  "problem": "3D US vs CT liver (unverified)",
-  "pairs": "Unverified",
-  "truth": "Unverified",
-  "access": "direct",
-  "licence": "none stated (no dataset card, no licence tag)",
-  "use": "unknown",
-  "status": "to build",
-  "note": "Only a zip '3DSA-LoIFM-TrainingData'; possibly from arXiv 2506.21162 (unverified) Licence checked on 2026-10-10 at https://huggingface.co/api/datasets/hbcfx/Liver-3DUS-CT-registration; derived test pairs shareable: unclear; commercial use: unclear. single zip 3DSA-LoIFM-TrainingData.zip, not gated",
-  "make": "Contents unverified: open the zip first; if it holds US-CT pairs, two people mark 10 vessel bifurcations on US and CT of 10 cases.",
-  "other_tasks": [],
-  "reason": "Fills a gap: liver 3D US to CT (the corpus pairs US only with brain and prostate MR), 42 pairs with landmark sets on both and liver masks; no card or licence stated",
-  "priority": 1
  },
  {
   "name": "LLD-MMRI",
@@ -6952,24 +6872,6 @@
   "reason": "its images or its truth are not released"
  },
  {
-  "name": "M-CRIB, M-CRIB 2.0, M-CRIB-WM neonatal atlases",
-  "url": "https://www.frontiersin.org/article/10.3389/fnins.2019.00034/full",
-  "domain": "brain",
-  "problem": "Term neonate T2 MR (with T1 and DTI); inter-subject",
-  "pairs": "10 neonates = 90 directed pairs",
-  "truth": "Manual parcellation: 100 (M-CRIB) / 94 (2.0) regions plus 54 manual white-matter regions",
-  "both": true,
-  "access": "direct",
-  "licence": "CC BY 4.0 (OSF projects 2yx8u and 4vthr)",
-  "use": "open",
-  "published": "Atlas papers",
-  "status": "to build",
-  "note": "Small but dense manual labels; confirm host and licence. Licence checked on 2026-10-10 at https://api.osf.io/v2/nodes/4vthr/; derived test pairs shareable: yes; commercial use: yes. individual T1/T2 + manual parcellations for 10 neonates per version; M-CRIB-WM host not checked",
-  "other_tasks": [],
-  "reason": "Neonatal brain between subjects, which the corpus lacks: manual parcellations (100 or 94 regions, plus 54 white-matter regions) on 10 term neonates (45 pairs); CC BY 4.0.",
-  "priority": 1
- },
- {
   "name": "M4Raw (low-field multi-contrast k-space)",
   "url": "https://zenodo.org/records/8056074",
   "domain": "brain",
@@ -8758,16 +8660,15 @@
   "problem": "upper airway CT before and after midface advancement, Crouzon syndrome, same patient",
   "pairs": "34 patients, 68 scans",
   "truth": "airway annotations (details unverified)",
-  "access": "direct",
-  "licence": "none stated (ScienceDB record: licence field empty, DataCite rightsList empty)",
-  "use": "unknown",
+  "access": "request",
+  "licence": "no licence; a data use agreement (non-commercial, no redistribution, 24-month term)",
+  "use": "ask",
   "size": "0.6 GB",
-  "status": "to build",
+  "status": "needs a request",
   "note": "Large surgical change of bone and airway; Chinese Science Data Bank. Licence checked on 2026-10-10 at https://api.datacite.org/dois/10.57760/sciencedb.36271; derived test pairs shareable: unclear; commercial use: unclear. single 604 MB file; 2026 record",
   "make": "two people mark 15 skull points unchanged by surgery plus moved maxillary points",
   "other_tasks": [],
-  "reason": "Fills a gap: bone surgery, pre- and postoperative craniofacial CT of 34 patients with manual nasal cavity and nasopharynx labels on all 68 scans; 0.6 GB, no licence stated",
-  "priority": 1
+  "reason": "restricted: a ScienceDB request, a signed data use agreement and the provider's approval; the agreement forbids uploading derived data and asks for deletion after 24 months"
  },
  {
   "name": "DentPair-850 (Peking University)",
@@ -8800,7 +8701,7 @@
   "use": "open",
   "size": "0.6 GB",
   "published": "Used for DWI-T2W registration QA at MD Anderson (paper not opened)",
-  "status": "to build",
+  "status": "left out",
   "note": "EPI distortion makes this a real intra-session multimodal deformable task.",
   "other_tasks": [
    {
@@ -8808,8 +8709,7 @@
     "how": "its labels drawn or checked by people"
    }
   ],
-  "reason": "DWI to T2W MRI of the head and neck, a pair the corpus lacks (EPI distortion): 20 patients, glands, cord, brainstem and GTV drawn by a radiologist on both sequences; CC BY 4.0, 0.6 GB.",
-  "priority": 1
+  "reason": "withdrawn by its owners from figshare between May and October 2026 (the page answers 410); no other copy"
  },
  {
   "name": "French speakers real-time 2D and static 3D speech MRI (Isaieva 2021)",
@@ -9001,29 +8901,6 @@
    }
   ],
   "reason": "the data needs a request or a data use agreement"
- },
- {
-  "name": "Human inner ear CT with landmarks (Zenodo 8277158)",
-  "url": "https://doi.org/10.5281/zenodo.8277158",
-  "domain": "head and neck",
-  "problem": "temporal bone cadaver CT at 99 µm, between specimens",
-  "pairs": "43 scans",
-  "truth": "inner-ear fluid-space labels and 3 landmarks (cochlear apex, oval and round window)",
-  "both": true,
-  "access": "direct",
-  "licence": "CC BY 4.0",
-  "use": "open",
-  "status": "to build",
-  "note": "Different from Human Bony Labyrinth already listed; only 3 points.",
-  "make": "two people add 10 landmarks per ear",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people; listed for segmentation as Human inner ear CT (Zenodo 8277158)"
-   }
-  ],
-  "reason": "Temporal bones between specimens with manual inner-ear labels (cochlea, vestibule, canals) and 3 landmarks on 43 cadaver CTs at 99 um; the inner ear is in the corpus only under a known warp; CC BY 4.0, 23 GB.",
-  "priority": 1
  },
  {
   "name": "Multiscale human inner ear dataset (Gerber 2017, SMIR)",
@@ -9451,28 +9328,6 @@
   "reason": "the data needs a request or a data use agreement"
  },
  {
-  "name": "Tongue musculature multi-site MRI with muscle labels",
-  "url": "https://osf.io/wt9fc/",
-  "domain": "head and neck",
-  "problem": "T1w or T2w tongue MRI, between subjects",
-  "pairs": "47 participants from 3 studies",
-  "truth": "manually corrected segmentations of 5 tongue muscles",
-  "both": true,
-  "access": "direct",
-  "licence": "unverified (OSF)",
-  "use": "unknown",
-  "status": "to build",
-  "note": "Sci Data 2025. Images provided already registered to study templates; native space unverified.",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people"
-   }
-  ],
-  "reason": "Tongue muscles, an anatomy the corpus lacks: manually corrected labels of five muscles on 47 participants' T1 or T2 MRI, with affines to study templates; CC0.",
-  "priority": 1
- },
- {
   "name": "ToothFairy (2023)",
   "url": "https://toothfairy.grand-challenge.org/dataset/",
   "domain": "head and neck",
@@ -9871,29 +9726,6 @@
   "make": "two people place 15 bone landmarks (tibial spines, condyles) on 20 test pairs; OAI-ZIB manual labels on both where the subjects overlap",
   "other_tasks": [],
   "reason": "the data needs a request or a data use agreement"
- },
- {
-  "name": "PIANO hand MRI dataset",
-  "url": "https://github.com/reyuwei/PIANO_mri_data",
-  "domain": "spine and MSK",
-  "problem": "hand MRI in many poses, same subject and across subjects",
-  "pairs": "50 volumes released (of 200 scans, 35 subjects, 50 poses)",
-  "truth": "bone masks, 3D joint landmarks (radiologists), muscle masks from NIMBLE",
-  "both": true,
-  "access": "direct",
-  "licence": "Apache-2.0 (repository licence)",
-  "use": "open",
-  "published": "PIANO (IJCAI 2021), NIMBLE (SIGGRAPH 2022)",
-  "status": "to build",
-  "note": "Articulated multi-bone registration; only part 1 is out; Google Drive links.",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people"
-   }
-  ],
-  "reason": "Hand MRI, an anatomy the corpus lacks: 50 released volumes with bone masks and 3D joint landmarks placed by radiologists, across poses and subjects; repo Apache-2.0, files on Google Drive.",
-  "priority": 1
  },
  {
   "name": "QIN-SARCOMA",
@@ -11078,23 +10910,6 @@
   "reason": "no truth on both images; fiducial centroid per scan as a landmark if repeat scans exist"
  },
  {
-  "name": "Preclinical CT and MRI liver dataset (Aachen)",
-  "url": "https://doi.org/10.5281/zenodo.17130082",
-  "domain": "preclinical",
-  "problem": "longitudinal mouse liver MRI (HCC, MASH, fibrosis) and superimposable CT",
-  "pairs": "222 scans",
-  "truth": "segmentations for some scans",
-  "access": "direct",
-  "licence": "CC BY 4.0",
-  "use": "open",
-  "status": "to build",
-  "note": "Which pairs are labelled is unverified; metadata in ISA-Tab.",
-  "make": "one expert labels liver and tumours at both time points for 10 mice",
-  "other_tasks": [],
-  "reason": "Fills a gap: mouse body CT and MRI (12 mice at 0 h and 4-5 h, NIfTI) with organ labels on each scan (Imalytics .segff, read by pygff; who drew them is not stated); download links last one day",
-  "priority": 1
- },
- {
   "name": "PRIME-DE",
   "url": "https://fcon_1000.projects.nitrc.org/indi/indiPRIME.html",
   "domain": "preclinical",
@@ -11132,28 +10947,6 @@
    }
   ],
   "reason": "the data needs a request or a data use agreement"
- },
- {
-  "name": "Rosenhain mouse micro-CT",
-  "url": "https://springernature.figshare.com/collections/4224377",
-  "domain": "preclinical",
-  "problem": "micro-CT at several times, whole mouse, same animal and inter-animal",
-  "pairs": "~210 consecutive pairs",
-  "truth": "organs (heart, liver, kidneys, bone, tumour) on every scan, semi-automatic and expert",
-  "both": true,
-  "access": "direct",
-  "licence": "CC0",
-  "use": "open",
-  "size": "8.9 GB",
-  "status": "to build",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people"
-   }
-  ],
-  "reason": "Mouse micro-CT, which the corpus lacks: 20 mice re-positioned and scanned at 7 time points (plus 85 contrast scans), organs and tumours segmented by hand or semi-automatically on every scan; CC0, 8.9 GB.",
-  "priority": 1
  },
  {
   "name": "SIGMA rat longitudinal EPI set",
@@ -21305,10 +21098,9 @@
   "use": "open",
   "size": "41 GB",
   "published": "Brezovec et al. 2024 (<10 um)",
-  "status": "to build",
+  "status": "left out",
   "other_tasks": [],
-  "reason": "Fills a gap: in vivo fly brain microscopy, 9 flies plus template, scored on the genetically labelled LC11 cells imaged in each fly, independent of any method; 41 GB, CC0",
-  "priority": 1
+  "reason": "below the truth bar: its 9 released flies make 4 pairs, and the truth is the two LC11 glomerulus centres a case; more animals would be needed, not a better truth"
  },
  {
   "name": "BigStitcher 5-angle SPIM example",
@@ -23408,24 +23200,6 @@
    }
   ],
   "reason": "2D two-photon calcium movies with neuron ROIs but no motion truth: waits for point tracking"
- },
- {
-  "name": "NeuroPAL atlas datasets (DANDI 000715)",
-  "url": "https://dandiarchive.org/dandiset/000715",
-  "domain": "microscopy",
-  "problem": "Whole-body C. elegans neuron positions/colours, inter-individual",
-  "pairs": "10 worms",
-  "truth": "Identified neurons = point correspondences across animals",
-  "both": true,
-  "access": "direct",
-  "licence": "CC BY 4.0",
-  "use": "open",
-  "size": "Small",
-  "status": "to build",
-  "note": "Point sets with image volumes",
-  "other_tasks": [],
-  "reason": "Fills a gap: whole-animal fluorescence microscopy, the 10 worms that trained the NeuroPAL atlas, identified neurons giving dense point pairs between animals; small, CC BY 4.0",
-  "priority": 1
  },
  {
   "name": "NIST MIST reference stitching data",

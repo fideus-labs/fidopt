@@ -1,0 +1,14 @@
+{
+ "M31/fixed.nii.gz": "4316ed5b1e361ac950b732c1ee49197d01585df9c5a932cef91cd6f150195831",
+ "M31/moving.nii.gz": "3c0bfe7db6026d5a6ee4a28adb3d4b6f9271773dd1dde5cde3cdb2201e55a13f",
+ "M31/truth/fixed_labels.nii.gz": "5a2edd32ee23cc8e36bd97823e903252851ccc8acc6c0cc02c8581175ad2c2dc",
+ "M31/truth/fixed_labels_spleen.nii.gz": "3d79a6480eda88d550dceeaa1224b64217ddd23375103d0b02e22fe33e1c033c",
+ "M31/truth/moving_labels.nii.gz": "f3e742fb1ae129c5e53e3259e241a5d5cce92a9f8ade95446abcfe2755ed11e3",
+ "M31/truth/moving_labels_spleen.nii.gz": "a2a8c191ded3b982160f07f9c87adc617f349907ebf1cabb0f16277726493a63",
+ "M33/fixed.nii.gz": "a846f908c4661122fdfa0b42fba22b2e0fa7f4f3b4143706d03926df2b2a4090",
+ "M33/moving.nii.gz": "f2d86cce37f8f18495f32d98257a6efc41201ad4955deb27811e52e7634a3c86",
+ "M33/truth/fixed_labels.nii.gz": "769997fa84c32c9ad41f0d4e52e47562f305c21164a0c2591d3081d3f22de295",
+ "M33/truth/fixed_labels_spleen.nii.gz": "fa7472c16bc759764efc4dd13285abeee536bd43f8db4a28953b7063f61e7c26",
+ "M33/truth/moving_labels.nii.gz": "5e9854a1cec25179ca7dfccfd5cfb932c46cff29444a157cbf3a3ab946cf10fc",
+ "M33/truth/moving_labels_spleen.nii.gz": "3111c51d5d42566497c25f71f9f8e317061e95d50519a5ecca574ab60f61c89a"
+}

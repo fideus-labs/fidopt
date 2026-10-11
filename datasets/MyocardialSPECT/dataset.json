@@ -1,0 +1,81 @@
+{
+ "title": "Myocardial perfusion SPECT",
+ "description": "Rest myocardial perfusion SPECT (99mTc-MIBI) of two patients, each with the dataset's mask of the left ventricular wall (Myocardial perfusion scintigraphy image database, PhysioNet), paired by us.",
+ "anatomy": "heart",
+ "setting": "inter-patient",
+ "modalities": [
+  "spect",
+  "spect"
+ ],
+ "aligned": false,
+ "alignment": "centre",
+ "split": "10 pairs drawn among the 30 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "47178689_11174108",
+  "99648767_28771481",
+  "67754110_34187527",
+  "57935602_05758527",
+  "39876800_75500164",
+  "08804386_47600173",
+  "64609613_87000848",
+  "61762032_85230764",
+  "32067012_94893933",
+  "34357317_85471860"
+ ],
+ "truth": {
+  "labels": "the left ventricular wall on each scan (1), the dataset's mask",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://physionet.org/content/myocardial-perfusion-spect/1.0.0/",
+  "https://doi.org/10.13026/ce2z-dw74",
+  "https://doi.org/10.1371/journal.pone.0312257"
+ ],
+ "access": "open",
+ "licence": "ODbL 1.0",
+ "use": "open",
+ "licence_note": "The ODbL (the page and LICENSE.txt) covers the database: use, commercial included, with a notice naming the database on any work made from it and shown in public (a leaderboard), and share-alike for a database derived from it and used in public, which the built pairs would be if they were published. The page names no separate licence for the images themselves.",
+ "notes": [
+  "A weak truth: one coarse label on a 4 mm grid. The masks' wall is 14 to 22 mm thick (twice its volume over its surface), 3.5 to 5.5 voxels, blurred by the camera (spatial resolution 5 mm in the headers). Between two patients its overlap says where the left ventricle sits, how large it is and which way it points, and little of its shape; it says nothing of the right ventricle, the atria or the rest of the field. After the translation alone the two walls overlap at 0.78 on the test pairs: the board ranks the last fifth of the overlap, where one voxel of error weighs much.",
+  "The masks are graded semi-automatic. The page says clinical experts made them by hand; the paper says two nuclear medicine biomedical experts of more than five years' experience made them in 3D Slicer's Segment Editor, selecting with the threshold tool the voxels as bright as the left ventricle, then erasing what is not the left ventricle, and that other specialists checked each mask. The wall's outline is therefore an intensity threshold of the image itself, set by a person: a method that matches intensities follows that outline too. 8 of the 40 masks used keep 1 to 4 isolated voxels away from the wall, left as delivered.",
+  "Who made each mask is not fully stated. The paper says both that 40 and that all 83 of its rest examinations were segmented by hand (the 43 not used to train its nnU-Net were scored against manual masks); the release holds 101 masks, on stress and prone scans too, whose segmentation the paper does not mention, and its README calls the masks 'predicted masks (if included)'. Whether some masks are a network's output the dataset does not say; the corpus uses only rest scans, the kind the paper describes.",
+  "The page describes rest scans only, of 83 patients. The DICOM headers give 81 Patient IDs for the 103 files, and nine patients have stress or prone scans besides their rest scan (image IDs 'ReconStress gate' on 8 files, 'ReconStress pron' on 6, 'ReconRest prone' on 6), each with a mask. The corpus takes from every patient the rest scan in the supine position that has a mask: 80 patients, the only scan of the 81st having none. Pairs of one patient, a rest and a stress scan with a mask on each, exist for 8 patients only, too few for ten test pairs: the pairs join two patients.",
+  "The pairing is ours: the patients in the order of sha256(\"2026:MyocardialSPECT:<scan>\"), two by two, each patient in one pair only; prepare.py names a scan by the last 8 digits of its file name. No outside number to compare with.",
+  "The two scans come from two patients, each in the camera's frame: as delivered, the walls overlap at 0.32 (0.00 to 0.64) on the 20 pairs built, their centres 12 to 80 mm apart. The corpus aligns them once: the translation that puts the centres of the two walls together (one label, whose centre fixes no rotation and no scale), checked on every pair, none worse. The masks therefore prepare the pair, the same way for every method. ANTs on mutual information was tried first: its rigid stage left 3 of the 20 pairs worse than as delivered (Dice 0.57 on average), its affine stage 1 (0.59), with centres still up to 41 and 33 mm apart. What is left on the 10 test pairs: Dice 0.78 (0.63 to 0.86), HD95 9.0 mm (5.7 to 12.0).",
+  "The values are as delivered: 16-bit integers from 0 to 32767, no unit, each scan scaled to its own maximum. On 36 of the 40 scans of the built pairs that maximum lies outside the wall, in activity below and beside the heart or in isolated hot voxels and streaks, and the wall's median goes from 699 (a development scan whose 99.9th percentile is 3942) to 17372: between two patients, a method that compares raw intensities compares two scales. The images are the provider's DICOM files read as they are; each mask lies on its scan's grid (same size, origin and axes on the 40 scans).",
+  "Rest scans of patients referred for myocardial perfusion scintigraphy at Hospital Israelita Albert Einstein, São Paulo, in February and March 2023 (20 to 90 years old, 88 % men, on the page): 99mTc-MIBI, images one hour after the injection, 6 minutes on a GE Discovery NM 530c, a camera of 19 cadmium zinc telluride detectors whose pinholes focus on the heart, reconstructed by MLEM (Myovation for Alcyone). The field, 70 x 70 x 50 voxels of 4 mm, holds the heart and what surrounds it, a disc in each axial slice. No diagnosis, perfusion defect or artefact is labelled; the paper found artefacts on 47 of its 83 patients."
+ ],
+ "cases": [
+  "03647207_56415236",
+  "23245660_54467898",
+  "36446741_18615992",
+  "41721668_37970349",
+  "48717259_97964650",
+  "59252712_84952122",
+  "63814937_73793727",
+  "67674198_64958488",
+  "72377848_16694097",
+  "87408756_50828630"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_SPECT.dcm",
+   "moving": "moving_SPECT.dcm",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its myocardium masks, a threshold cleaned by hand"
+  }
+ ]
+}

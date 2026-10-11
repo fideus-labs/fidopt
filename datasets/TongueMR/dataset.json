@@ -1,0 +1,115 @@
+{
+ "title": "Tongue musculature MRI",
+ "description": "3D MR of the mouth of two healthy adults of one study, T2-weighted (BeLong, EATT4MND) or T1-weighted (BMC), with labels of the tongue muscles (the annotated tongue musculature dataset of Ribeiro et al. 2025), paired by us.",
+ "anatomy": "tongue",
+ "setting": "inter-patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "centre",
+ "split": "10 pairs drawn among the 23, by study: 5 BMC, 4 EATT4MND, 1 BeLong",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "BeLong (Centre for Advanced Imaging, University of Queensland; T2-weighted)": [
+    "BeLong_007_009",
+    "BeLong_013_011"
+   ],
+   "EATT4MND (Herston Imaging Research Facility, Brisbane; T2-weighted)": [
+    "EATT4MND_001_064",
+    "EATT4MND_005_009",
+    "EATT4MND_025_049",
+    "EATT4MND_026_062",
+    "EATT4MND_032_031",
+    "EATT4MND_046_040",
+    "EATT4MND_048_059",
+    "EATT4MND_061_008",
+    "EATT4MND_063_039"
+   ],
+   "BMC (Brain and Mind Centre, University of Sydney; T1-weighted)": [
+    "BMC_001_139",
+    "BMC_035_081",
+    "BMC_037_082",
+    "BMC_078_015",
+    "BMC_085_096",
+    "BMC_087_084",
+    "BMC_095_013",
+    "BMC_098_099",
+    "BMC_107_090",
+    "BMC_108_089",
+    "BMC_130_027",
+    "BMC_140_000"
+   ]
+  }
+ },
+ "development": [
+  "BMC_035_081",
+  "BMC_098_099",
+  "EATT4MND_025_049",
+  "BMC_001_139",
+  "EATT4MND_063_039",
+  "BMC_078_015",
+  "EATT4MND_026_062",
+  "BMC_140_000",
+  "EATT4MND_061_008",
+  "BMC_107_090"
+ ],
+ "truth": {
+  "labels": "the dataset's labels of the tongue muscles: 1 the transverse and vertical muscles (one label), 2 the superior longitudinal, 3 the inferior longitudinal, 4 the genioglossus; proposed by a network or an atlas fusion, then checked and corrected by hand by two of the authors",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://osf.io/wt9fc/",
+  "https://doi.org/10.17605/OSF.IO/WT9FC",
+  "https://doi.org/10.1038/s41597-025-05092-8",
+  "https://github.com/thomshaw92/TongueSegMND",
+  "https://doi.org/10.1016/j.compbiomed.2025.110824"
+ ],
+ "access": "open",
+ "licence": "CC0 1.0",
+ "use": "open",
+ "licence_note": "The OSF project gives CC0 1.0 Universal (its licence field, read on 2026-10-11). The data paper in Scientific Data is CC BY-NC-ND 4.0, which covers the article, not the data. The participants consented to 'deidentified data to be made available through publication and for other research purposes' (the paper's Ethics): research use is what they agreed to.",
+ "notes": [
+  "47 healthy adults (20 women, 25 to 80 years), the controls of three Australian studies of motor neuron disease, one 3D scan each (the data paper's Methods): BeLong, 4 participants, 3 T Siemens Prisma at the Centre for Advanced Imaging, University of Queensland, 3D SPACE T2-weighted for the spinal cord, 0.8 mm isotropic, its 64 sagittal slices 51 mm across (the labels stop short of both sides); EATT4MND, 19 of its 24 controls, 3 T Siemens Prisma at the Herston Imaging Research Facility, Brisbane, 3D SPACE T2-weighted, 1 mm; BMC, 24 of its 25 controls, 3 T GE MR750 at the Brain and Mind Centre, University of Sydney, coronal MPRAGE T1-weighted, 1 mm. The studies' patients are not released. One BMC participant, sub-139 (development pair BMC_001_139), comes on a 0.8 mm grid of 104 x 360 x 360 rather than BMC's 1 mm grid of 256 x 200 x 256.",
+  "The pairing is ours: a pair joins two participants of one study, so its two scans share scanner and contrast. A study's participants are put in the order of sha256(\"2026:TongueMR:<image name>\") and paired two by two, each in one pair only: 2 BeLong, 9 EATT4MND (sub-015 left out) and 12 BMC pairs. The draw takes 1 BeLong, 4 EATT4MND and 5 BMC pairs; the development pairs are 4 EATT4MND and 6 BMC (imbench draw --development 10); BeLong_013_011, EATT4MND_046_040 and BMC_130_027 are in neither. No outside number to compare with.",
+  "The labels: Xiangyun Zhu, a principal house officer with three years of medical experience, drew three BeLong tongues by hand; a DynUNet trained on them with MONAI Label in 3D Slicer then proposed labels that Zhu, Fernanda L. Ribeiro (six years of medical imaging experience) and Thomas B. Shaw (ten years) corrected on 9 more BeLong scans, with Xincheng Ye. On the other scans a retrained network, ANTs joint label fusion of those 12 scans, or the network adapted to each scan proposed labels; the best proposal was corrected by hand where needed, by Ribeiro and Shaw, and the network retrained, until every scan was labelled. Last, Ribeiro and Shaw inspected, corrected and smoothed (1 mm Gaussian, each label apart) every released label map. The protocol is their field guide (Shaw et al. 2025, Computers in Biology and Medicine). The data paper gives no agreement between raters.",
+  "Five muscles in four labels: the transverse and vertical muscles, which interlace, are one label; of the muscles that enter the tongue from outside only the genioglossus is labelled (not the hyoglossus, styloglossus or palatoglossus), and nothing around the tongue (mandible, hyoid, palate): the board measures the tongue alone. On the 40 participants built the transverse and vertical label holds 17.7 to 37.0 cm³, the superior longitudinal, a sheet under the back of the tongue, 10.7 to 26.3, the genioglossus 5.5 to 12.2 and the inferior longitudinal, a thin band on each side, 3.5 to 8.5. Each label map's volumes are those of the release's demographics sheet, which fixes the numbering.",
+  "The images are in their scanner's frame, on the acquisition grid, set to zero outside a box around the mouth for anonymity (4 to 15 % of the grid is left): the authors carried a box drawn on a template into each scan through a rigid registration and multiplied the image and its labels by it (data-org.sh in their repository). The paper says the images were 'registered to study templates', but none was resampled: each keeps its own acquisition grid (64 slices of 0.8 mm for BeLong, as the paper gives it) and its own oblique frame, and the registration only placed the box. Every label lies inside the box, at most 3 % of a genioglossus on its edge. On EATT4MND sub-064 (test pair EATT4MND_001_064) the field of view ends at the lowest tip of the transverse and vertical label (16 voxels on the last slice).",
+  "The two scans come each in its scanner's frame. The corpus aligns them once: the translation that puts the centres of label 1, the transverse and vertical muscles at the core of the tongue, together (Dice 0.08 as delivered, 0.59 after on the test pairs; 0.12 then 0.59 on the development pairs). The labels therefore prepare the pair, the same way for every method. One development pair, EATT4MND_026_062, whose scans already overlapped 0.61 in the scanner frame, ends at 0.58; every other pair is better. The fits the protocol prefers fail here. The four label centres lie within 0.4 to 3.7 mm of one line, over 18 to 28 mm of it: the least-squares affine on them is undetermined (stretches up to 122) and the rigid turns the tongue about that line by 14 to 178 degrees, below the translation on 15 of the 20 pairs built. ANTs' affine stage on mutual information, which uses no annotation, scales an axis by 0.66 to 1.17 and leaves EATT4MND_048_059 at 0.16 and EATT4MND_026_062 at 0.17; ANTs' rigid stage is never below the scanner frame but stays below the translation on 14 of the 20 pairs (0.53 against 0.59 on the test pairs; BMC_001_139 0.34 against 0.56). The tilt of the head and the size of the tongue are left to the methods. What is left on the 10 test pairs: Dice 0.59 (0.48 to 0.72), HD95 6.9 mm (3.5 to 10.1); the transverse and vertical label 0.71, the genioglossus 0.65, the inferior longitudinal 0.52 and the superior longitudinal 0.50 (0.20 to 0.71).",
+  "The values are as delivered: 32-bit floats with no unit and no common scale (maxima 31 to 98 on BMC's T1-weighted scans, 84 to 116 on EATT4MND's, 3,533 to 3,996 on BeLong's, on the participants built). No mask is given.",
+  "The release's affines to the study templates, the templates and its joint label fusion atlas are not used. The templates were built from these participants and the studies' patients, and the atlas from BMC's labels: a method that uses them has seen the test participants.",
+  "One label map, EATT4MND sub-005's (test pair EATT4MND_005_009), is stored as 64-bit floats, all whole numbers: prepare.py writes it as 16-bit integers like the others, values and header unchanged. The release changed on 2026-09-08 (its README): BMC sub-078's labels were corrected (development pair BMC_078_015) and the demographics sheet replaced; the files were read on 2026-10-11. No other dataset of the corpus holds these participants."
+ ],
+ "cases": [
+  "BMC_037_082",
+  "BMC_085_096",
+  "BMC_087_084",
+  "BMC_095_013",
+  "BMC_108_089",
+  "BeLong_007_009",
+  "EATT4MND_001_064",
+  "EATT4MND_005_009",
+  "EATT4MND_032_031",
+  "EATT4MND_048_059"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its tongue muscle labels, proposed by programs and corrected by people"
+  }
+ ]
+}
