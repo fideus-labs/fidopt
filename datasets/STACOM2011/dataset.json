@@ -8,7 +8,7 @@
   "mr"
  ],
  "aligned": true,
- "split": "10 volunteers drawn among the 12 outside development; v7 and v10 are left over",
+ "split": "the 10 volunteers outside development (10 drawn among 12; v7 and v10, left over, joined development)",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -16,7 +16,9 @@
  "development": [
   "v1",
   "v2",
-  "v4"
+  "v4",
+  "v7",
+  "v10"
  ],
  "truth": {
   "landmarks": "the dataset's 12 landmarks of the left ventricular wall, tracked by hand by two observers; the mean of the two",
@@ -37,7 +39,7 @@
   "Each landmark sits on a crossing of tag lines in one wall (anterior, lateral, posterior, septal) at one level (basal, mid, apical) of the left ventricle. Two observers tracked it by hand through the cycle, one landmark at a time. The truth is the mean of the two, or observer 1 alone where the organisers excluded observer 2's track (5 tracks of the test volunteers: v11, v12, v13).",
   "Inter-observer distance: at end diastole the two observers start from the same points on 7 of the 10 test volunteers (0.03 mm on average), so this frame says nothing of their agreement. At end systole they are 0.97 mm apart on average (median 0.87 mm, at most 7.0 mm on one landmark of v15), for 8.7 mm of motion at the landmarks. The paper gives a median of 0.84 mm over all frames.",
   "12 points a pair, all in the left ventricular wall: the board says nothing of the right ventricle, the blood pool or the tissue around the heart.",
-  "Few volunteers: 15 in all, 3 for development, 10 for the test, 2 left over. The phantom (8 landmarks) is left out.",
+  "Few volunteers: 15 in all, 10 for the test and 5 for development (the 2 the draw left over joined the first 3). The phantom (8 landmarks) is left out.",
   "The two frames come from one acquisition on one grid, so nothing is aligned. The volumes come in their own frame (the VTK origin and spacing, no orientation): their axes follow the acquisition, not the patient's LPS axes. The landmarks are given in that frame.",
   "The volume fuses three tagged acquisitions, one for each orthogonal direction, taken in three breath-holds (3 T, tags 7 mm apart, field of view around the left ventricle, 0.96 mm voxels). In the first frames the blood is magnetised like the tissue: the end-diastolic image shows tags everywhere and no blood pool, while the end-systolic image shows it. So intensities change between the two images.",
   "The end-systolic frame is the challenge's own (3DTAG_es in its readme). The cine SSFP and 3D ultrasound of the same volunteers are not used: the landmarks were tracked on the tagged MR and carried to those images by their headers or a similarity transform.",

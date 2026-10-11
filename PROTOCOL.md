@@ -35,9 +35,12 @@ source in proportion to its share (`"draw"` in the descriptor; `imbench draw` re
 number that lets a paired test separate two methods, and small enough to run every method on every dataset. Where
 subjects have to be paired (Mindboggle-101, AFIDs), they are sorted the same way and paired two by two.
 
-**Development cases.** Each drawn dataset sets aside a few public cases for tuning (`"development"`), never used as
-test cases. For a Learn2Reg task, the development data is the task's training set. `imbench tune` compares settings
-on them, across a family of datasets (`datasets/families.json`), and keeps its rows out of `results/`.
+**Development cases.** Each dataset sets aside up to ten public cases for tuning (`"development"`), never used as test
+cases: the last ones of the same seeded order, from the source with the most left, each kept only if the test cases
+drawn stay the same (`imbench draw --development 10`). For a Learn2Reg task they are ten pairs of the task's training
+set, taken in the same order. Their checksums are recorded like the test cases' (`checksums_development.json`).
+`imbench tune` compares settings on them, across a family of datasets (`datasets/families.json`), and keeps its rows
+out of `results/`.
 
 **Where the ground truth comes from** is in each descriptor (`"truth"`), graded `expert`, `semi-automatic`,
 `automatic`, `synthetic` or `provider`, with its limits. The benchmark says what kind of truth a dataset has, who made it,

@@ -8,7 +8,7 @@
   "pet"
  ],
  "aligned": true,
- "split": "10 pairs drawn by scanner among the 594 studies outside development",
+ "split": "10 pairs drawn by scanner among the 587 studies outside development",
  "draw": {
   "seed": 2026,
   "count": 10,
@@ -621,7 +621,14 @@
  "development": [
   "PSMA_0179419e313f7d8c_2002-05-03",
   "PSMA_024e1c55ab49d220_1997-08-27",
-  "PSMA_01a52e26ce5b5e26_1999-10-15"
+  "PSMA_01a52e26ce5b5e26_1999-10-15",
+  "PSMA_53c3a9d0f51745b6_2000-11-16",
+  "PSMA_c81bde6455d07a32_2003-11-12",
+  "PSMA_7fd33c03d8712a0b_2001-07-18",
+  "PSMA_ddf308f3025bd9c8_2001-10-09",
+  "PSMA_798b3279d6980a3b_2002-01-25",
+  "PSMA_9724be80190a0274_2001-01-31",
+  "PSMA_0d2d8c9b29ea6861_2003-03-19"
  ],
  "truth": {
   "labels": "TotalSegmentator's 24 organ classes run by us on the CT, one map on the CT's grid given to both images, then carried through the known deformation",
@@ -654,9 +661,9 @@
   "The lesions are all PSMA-avid tumour lesions, primary tumour and/or metastases, drawn on the PET by a single reader with 3 years of experience in hybrid imaging (mint Medical) and validated by board-certified imaging experts with 4 and more than 10 years: in circular VOIs, the voxels above a threshold the reader set were pre-segmented, then corrected slice by slice. 539 studies hold at least one lesion and 58 none; version 2 (26 February 2026), the one used, corrected the masks of 5 studies of 3 patients. The nine positive test pairs hold 1 to 94 connected lesions, 1.3 to 484 mL in all; PSMA_1cd68411f227b3c4_2003-12-09 has one lesion of 25 PET voxels (2.1 mL), and a lesion Dice of 0.36 with no registration. The SEG of PSMA_206e0f3bf8cb8ed3_1998-11-17 is empty ('No tumor lesions detected'): that pair has no lesion score.",
   "The field is asked on the CT's grid: 512 x 512, 0.98 mm in plane, slices 3 mm apart on the two Siemens scanners and 2.5 mm on the GE (251 to 344 slices, 750 to 969 mm along the body on the test pairs; a field of 1.1 GB on the largest). The PET (Biograph mCT Flow: 200 x 200, 4.07 mm, slices 2 mm apart; Biograph 64: 168 x 168, 4.07 mm, 5 mm; Discovery 690: 256 x 256, 2.73 mm, 3.27 mm; 680 to 810 mm wide against the CT's 500 mm, and as long as the CT) is resampled onto it by the deformation, linearly. Its values are Bq/mL as delivered, not SUV: the files do not give SUV, and the tags it needs (weight, dose, injection time) stay in the DICOM headers. The modality is 'pet', so that a method does not apply a CT window to it.",
   "The CT is a diagnostic CT, usually from the skull base to the mid-thigh, with intravenous contrast in 571 studies and without in 26 (contraindications), at 100 or 120 kV in most; the PET starts on average 74 minutes after the injection of 246 MBq of 18F-PSMA (369 studies) or 214 MBq of 68Ga-PSMA (228 studies). The GE CTs fill the voxels around the reconstructed circle with -3024; prepare.py sets them to air (-1024), as the Siemens files have it, the one change it makes: left as they were, the foreground below would take that circle for the body and put more than half the points in air.",
-  "The public images are TCIA's defaced version, the one published under an open licence: a box is blanked at the top of each image, over the skull base and the neck (-1024 HU on the CT, 0 on the PET), 90 to 132 mm deep on the CT and 98 to 157 mm on the PET at the centre of the image on the 13 cases built. The two images were blanked separately: there the lower edges of their boxes are 1 to 30 mm apart, so near the neck one image shows anatomy where the other is blank, and the boxes' edges are no anatomy.",
+  "The public images are TCIA's defaced version, the one published under an open licence: a box is blanked at the top of each image, over the skull base and the neck (-1024 HU on the CT, 0 on the PET), 90 to 132 mm deep on the CT and 98 to 157 mm on the PET at the centre of the image on the first 13 cases built. The two images were blanked separately: there the lower edges of their boxes are 1 to 30 mm apart, so near the neck one image shows anatomy where the other is blank, and the boxes' edges are no anatomy.",
   "The foreground is where the CT is above its Otsu threshold: the body and the scanner's table. 103 of the 3,000 test points lie where the PET is exactly 0, about half in the strips of neck that the PET's box blanks and the CT's does not, most others on the table; they score only how a method extends its field, as does the one point on each of four test pairs that the deformation carries just past the edge of the resampled PET. 17 to 35 points a case fall in the organ map, 10 in all in the lesions.",
-  "597 studies of 378 men with suspected or diagnosed prostate cancer, before and/or after therapy, examined at LMU University Hospital Munich from 2014 to 2022 (the dates in the files are shifted) on three scanners: 251 on the Siemens Biograph mCT Flow 20, 230 on the GE Discovery 690 and 116 on the Siemens Biograph 64-4R TruePoint, by the collection's TSV. The draw is stratified by scanner: 4, 4 and 2 test pairs, one of them negative. The development pairs are the first study, in alphabetical order, of each scanner; all three hold lesions (PSMA_024e1c55ab49d220_1997-08-27 only 58 PET voxels). 164 patients have two to seven studies; a case is a study, named after the patient and the study date, and no patient is in two of the 13 cases built.",
+  "597 studies of 378 men with suspected or diagnosed prostate cancer, before and/or after therapy, examined at LMU University Hospital Munich from 2014 to 2022 (the dates in the files are shifted) on three scanners: 251 on the Siemens Biograph mCT Flow 20, 230 on the GE Discovery 690 and 116 on the Siemens Biograph 64-4R TruePoint, by the collection's TSV. The draw is stratified by scanner: 4, 4 and 2 test pairs, one of them negative. The first three development pairs are the first study, in alphabetical order, of each scanner; all three hold lesions (PSMA_024e1c55ab49d220_1997-08-27 only 58 PET voxels). The seven others are the last of the seeded order, all from the Biograph mCT Flow, the largest group; one is a negative study. 164 patients have two to seven studies; a case is a study, named after the patient and the study date, and no patient is in two of the 20 cases built.",
   "The pair is the scanner's and the deformation ours: no outside number to compare with. autoPET III and IV are segmentation challenges on these images. Learn2Reg 2026's PSMAReg task registers each follow-up study of a patient to the baseline, with these 597 studies for training and validation and test scans of its own: another problem (two sessions), not this one."
  ],
  "cases": [

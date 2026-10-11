@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "centre",
- "split": "10 pairs drawn among the 51 patients outside development",
+ "split": "10 pairs drawn among the 44 patients outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -17,7 +17,14 @@
  "development": [
   "Patient-01",
   "Patient-02",
-  "Patient-03"
+  "Patient-03",
+  "Patient-20",
+  "Patient-26",
+  "Patient-07",
+  "Patient-05",
+  "Patient-29",
+  "Patient-13",
+  "Patient-22"
  ],
  "truth": {
   "labels": "the liver (label 1), metastases included: the dataset's liver and metastasis masks together, drawn by a deep-learning network, corrected in ITK-SNAP by trained annotators and verified by radiologists",
@@ -35,7 +42,7 @@
  "notes": [
   "The values are not Hounsfield units. The provider clipped each CT to a soft-tissue window (level 40, width 450 HU) and scaled it to [0, 1]: 0 is -185 HU and below, 1 is 265 HU and above, so a value v stands for about 450 v - 185 HU (air reads 0.004, the liver about 0.6). The corpus keeps them as delivered, float32 (float64 for Patient-49 and Patient-50). A method that clips or normalises with fixed Hounsfield values, thresholds air in HU, or runs a network trained on Hounsfield units sees an almost flat image unless it rescales; measures blind to the intensity scale (mutual information, NCC, MIND) see the soft tissue as usual. Air, lung and gas, bone and dense contrast are flat: nothing to register there.",
   "The headers lost the voxel size: every image says 1 mm in each direction, origin at zero, while the scans had 0.5 to 1.0 mm pixels and 1 to 1.2 mm slices (Zenodo record 18074160) and the whole abdomen fills the 256 x 256 slice. The millimetres of HD95 and of the fields are the fixed image's voxels, not millimetres, and the two exams of a pair are on different scales: the liver spans 280 slices in Patient-02's first exam and 132 in its second, ANTs' affine stage finds scale factors of 0.49 to 1.50 along the body axis on the 12 built pairs where it works, and the body is about 18% narrower in Patient-49's second exam.",
-  "The corpus aligns each pair once: the translation that puts the centres of the two livers together, the one annotated organ (liver Dice 0.30 to 0.83 as delivered, 0.51 to 0.89 after it, on the test pairs). ANTs' affine stage on mutual information, which also takes the scale out, was tried first: it brings the livers to 0.80 to 0.92 on 12 of the 13 built pairs but leaves Patient-49, whose second exam also holds the chest above the liver, at 0.18. What the translation leaves, up to a factor of two along the body axis, is left to the methods: the board measures how far a method follows a large scaling made by the files as much as the change of the liver.",
+  "The corpus aligns each pair once: the translation that puts the centres of the two livers together, the one annotated organ (liver Dice 0.30 to 0.83 as delivered, 0.51 to 0.89 after it, on the test pairs). ANTs' affine stage on mutual information, which also takes the scale out, was tried first: it brings the livers to 0.80 to 0.92 on 12 of the first 13 built pairs but leaves Patient-49, whose second exam also holds the chest above the liver, at 0.18. What the translation leaves, up to a factor of two along the body axis, is left to the methods: the board measures how far a method follows a large scaling made by the files as much as the change of the liver.",
   "Only the liver is scored. The metastases shrink, grow, appear or vanish under chemotherapy, so their masks at two dates are not one structure seen twice; they stay inside label 1, as the provider's liver mask holds them, and where they changed, even a perfect field of the parenchyma does not reach a Dice of 1. The liver itself may change between the dates.",
   "The masks were drawn by a network, then reviewed and corrected by hand and verified by radiologists. Some files mark a few voxels 2, a few metastasis voxels lie just outside the liver mask, and in Patient-02's first exam the two files are swapped: label 1 is every voxel either mask marks.",
   "54 patients, 118 exams. The earlier exam, by the date its folder is named after, is the fixed image; for patients 19 and 51 (not built) metadata.tab gives the two dates in the other order. The ten patients with three exams come as two pairs sharing the middle exam: the first pair is the case, so that no exam is scored twice. The 64 pairs match in number the 64 studies of 128 scans that a restricted Zenodo record by the same group describes (18074160).",

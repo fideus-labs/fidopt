@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "labels",
- "split": "10 pairs drawn among the 57 outside development",
+ "split": "10 pairs drawn among the 50 outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -17,7 +17,14 @@
  "development": [
   "pair_0001_0004",
   "pair_0005_0006",
-  "pair_0007_0009"
+  "pair_0007_0009",
+  "pair_0197_0198",
+  "pair_0152_0153",
+  "pair_0054_0057",
+  "pair_0045_0047",
+  "pair_0142_0143",
+  "pair_0030_0033",
+  "pair_0103_0104"
  ],
  "truth": {
   "labels": "15 organs, the dataset's annotations",

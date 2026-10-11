@@ -8,7 +8,7 @@
   "mr"
  ],
  "aligned": true,
- "split": "10 pairs drawn among the 11 outside development",
+ "split": "10 pairs drawn among the 10 outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -16,7 +16,8 @@
  "development": [
   "case01",
   "case02",
-  "case03"
+  "case03",
+  "case08"
  ],
  "truth": {
   "landmarks": "the dataset's homologous landmark pairs, chosen by two experts in every patient and by a third in the first six, the sets pooled: 19 to 40 a patient",

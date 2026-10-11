@@ -8,7 +8,7 @@
   "mr"
  ],
  "aligned": true,
- "split": "10 pairs drawn among the 42 outside development, by pathology group",
+ "split": "10 pairs drawn among the 35 outside development, by pathology group",
  "draw": {
   "seed": 2026,
   "count": 10,
@@ -71,7 +71,14 @@
  "development": [
   "SC-HF-I-01",
   "SC-HF-I-02",
-  "SC-HF-I-04"
+  "SC-HF-I-04",
+  "SC-HF-NI-31",
+  "SC-HYP-09",
+  "SC-HF-NI-12",
+  "SC-HYP-06",
+  "SC-HF-I-05",
+  "SC-HF-NI-13",
+  "SC-HYP-08"
  ],
  "truth": {
   "labels": "the left ventricular cavity inside the endocardial contours a cardiologist drew on each slice of the two frames",

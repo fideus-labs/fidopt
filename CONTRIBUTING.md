@@ -81,16 +81,19 @@ runs the method itself.
 3. Without an official split, name the development cases (`"development"`) and the draw (`"draw"`), then:
 
    ```bash
-   imbench draw <name> --from /path/to/cases            # the test cases, from the descriptor's seed
-   imbench build <name> --from /path/to/cases --record  # the corpus and its checksums
-   imbench run identity <name>                          # the "no registration" line
+   imbench draw <name> --from /path/to/cases                     # the test cases, from the descriptor's seed
+   imbench draw <name> --from /path/to/cases --development 10    # then ten development cases, the test cases unchanged
+   imbench build <name> --from /path/to/cases --record           # the corpus and its checksums
+   imbench build <name> --from /path/to/cases --dev --record     # the development pairs, into $IMBENCH_DEV
+   imbench run identity <name>                                   # the "no registration" line
    ```
 
 4. Add it to a track in `datasets/tracks.json`.
 
 The corpus is not hosted publicly. Each user builds it from the original datasets, and `imbench verify` checks it.
 Members of Fideus Labs can download the private copy instead
-(`huggingface-cli download fideus-labs/ImagingBenchmarks --repo-type dataset --local-dir corpus`):
+(`huggingface-cli download fideus-labs/ImagingBenchmarks --repo-type dataset --local-dir corpus`); its
+`development/` folder holds the development pairs, the folder to give as `$IMBENCH_DEV`:
 
 ```
 $IMBENCH_DATA/<dataset>/<case>/

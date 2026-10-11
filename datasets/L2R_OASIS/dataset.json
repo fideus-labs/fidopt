@@ -9,6 +9,21 @@
  ],
  "aligned": true,
  "split": "official validation pairs",
+ "development": [
+  "0346_0000_0288_0000",
+  "0274_0000_0320_0000",
+  "0230_0000_0004_0000",
+  "0162_0000_0283_0000",
+  "0174_0000_0188_0000",
+  "0110_0000_0344_0000",
+  "0051_0000_0196_0000",
+  "0002_0000_0385_0000",
+  "0111_0000_0039_0000",
+  "0367_0000_0357_0000"
+ ],
+ "development_source": {
+  "what": "the task's training subjects in no validation pair (0001 to 0394), which its JSON leaves unpaired: put in the order of sha256(\"2026:L2R_OASIS:<subject>\") and paired two by two, as the corpus pairs subjects (Mindboggle101, AFIDs)"
+ },
  "truth": {
   "labels": "the challenge's validation labels",
   "quality": {

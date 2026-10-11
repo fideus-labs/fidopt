@@ -12,7 +12,14 @@
  "development": [
   "brain_2BA001",
   "brain_2BA002",
-  "brain_2BA003"
+  "brain_2BA003",
+  "brain_2BA045",
+  "brain_2BB095",
+  "brain_2BB059",
+  "brain_2BB200",
+  "brain_2BC043",
+  "brain_2BC046",
+  "brain_2BC018"
  ],
  "truth": {
   "labels": "bone, sinuses, glands and spine: TotalSegmentator's head tasks merged, run by us on each image",

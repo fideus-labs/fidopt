@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "centre",
- "split": "10 patients drawn among the 839 outside development, the pair of each one's first biopsy",
+ "split": "10 patients drawn among the 832 outside development, the pair of each one's first biopsy",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -17,7 +17,14 @@
  "development": [
   "Prostate-MRI-US-Biopsy-0001",
   "Prostate-MRI-US-Biopsy-0002",
-  "Prostate-MRI-US-Biopsy-0003"
+  "Prostate-MRI-US-Biopsy-0003",
+  "Prostate-MRI-US-Biopsy-0321",
+  "Prostate-MRI-US-Biopsy-0459",
+  "Prostate-MRI-US-Biopsy-1138",
+  "Prostate-MRI-US-Biopsy-1000",
+  "Prostate-MRI-US-Biopsy-0653",
+  "Prostate-MRI-US-Biopsy-0517",
+  "Prostate-MRI-US-Biopsy-0914"
  ],
  "truth": {
   "labels": "the prostate gland on each image, contoured semi-automatically with Eigen's tools (ProFuse on the MR, the Artemis system on the ultrasound), filled by us on each image's grid",

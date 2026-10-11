@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "labels",
- "split": "10 pairs drawn among the 14 outside development",
+ "split": "10 pairs drawn among the 10 outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -17,7 +17,11 @@
  "development": [
   "sub-116845_ses-3mo_ses-6mo",
   "sub-198202_ses-5mo_ses-8mo",
-  "sub-198549_ses-1mo_ses-7mo"
+  "sub-198549_ses-1mo_ses-7mo",
+  "sub-470437_ses-1mo_ses-7mo",
+  "sub-272097_ses-5mo_ses-8mo",
+  "sub-710922_ses-4mo_ses-7mo",
+  "sub-381606_ses-2mo_ses-8mo"
  ],
  "truth": {
   "labels": "the dataset's segmentation of each visit, 31 structures: cerebral white matter and cortex, ventricles, cerebellum, deep grey nuclei, hippocampus, amygdala, ventral diencephalon and brainstem",
@@ -38,12 +42,12 @@
  "licence_note": "The images come from the Baby Connectome Project, whose own release on the NIMH Data Archive is under a data use agreement; BOBs, by the project's investigators, releases these 71 visits under CC BY 4.0 (dataset_description.json, the AWS registry page and the paper agree).",
  "notes": [
   "The labels were started by a program (joint label fusion, then BIBSNet, a network trained on the first corrected maps), corrected by hand in ITK-SNAP by trained markers with the T1w and the T2w side by side, and checked by at least one expert reviewer. Each visit has its own map, drawn on its own: the two maps of a pair are two readings, not one carried over. The paper gives no figure of agreement between markers. BIBSNet was trained on these maps: a method built on BIBSNet's labels or features is scored on its training data.",
-  "The scored structures are the ones the paper's protocol has the markers edit, and the ventral diencephalon, whose boundary with the thalamus the paper defines: 31 labels, held by both visits of every pair (28, the left ventral diencephalon, is on every map but missing from the dataset's dseg.tsv). prepare.py sets the other values to 0: vessels, choroid plexus, CSF, white matter hypointensities, optic chiasm, vermis and the cerebral and cerebellar exteriors are outside the protocol and come and go between two visits (in the 13 pairs built, the vermis is on the earlier visit only in 9 and on neither in the others but for one voxel, the optic chiasm on no visit before 5 months, and the choroid plexus, missing from one map and from one side of another, goes from a tenth to six times its earlier volume), and some are one to three voxels.",
-  "The labels were drawn with both images, so either could be the pair. The corpus takes the T2w because its contrast holds better between two visits: on the 26 visits built, white matter is brighter than the cortex on the T2w until 7.3 months and darker on 4 of the 6 visits after, while on the T1w it is darker until 3.6 months and brighter from 4.1 months. The T2w keeps the sign of that contrast within 7 of the 10 test pairs, the T1w within 4. Even so, inside the brain the two aligned T2w correlate between -0.19 and 0.41: a metric that expects the same intensities (SSD, NCC) meets a contrast that has changed.",
+  "The scored structures are the ones the paper's protocol has the markers edit, and the ventral diencephalon, whose boundary with the thalamus the paper defines: 31 labels, held by both visits of every pair (28, the left ventral diencephalon, is on every map but missing from the dataset's dseg.tsv). prepare.py sets the other values to 0: vessels, choroid plexus, CSF, white matter hypointensities, optic chiasm, vermis and the cerebral and cerebellar exteriors are outside the protocol and come and go between two visits (in the first 13 pairs built, the vermis is on the earlier visit only in 9 and on neither in the others but for one voxel, the optic chiasm on no visit before 5 months, and the choroid plexus, missing from one map and from one side of another, goes from a tenth to six times its earlier volume), and some are one to three voxels.",
+  "The labels were drawn with both images, so either could be the pair. The corpus takes the T2w because its contrast holds better between two visits: on the first 26 visits built, white matter is brighter than the cortex on the T2w until 7.3 months and darker on 4 of the 6 visits after, while on the T1w it is darker until 3.6 months and brighter from 4.1 months. The T2w keeps the sign of that contrast within 7 of the 10 test pairs, the T1w within 4. Even so, inside the brain the two aligned T2w correlate between -0.19 and 0.41: a metric that expects the same intensities (SSD, NCC) meets a contrast that has changed.",
   "The brain grows between the two visits: its labelled volume rises by 17 to 63% within a test pair (367 to 870 ml), unevenly: by a median 43% for the cortex, 64% for the cerebellum, 23% for the white matter, 0% for the thalamus, while the lateral ventricles shrink by a median 8%. A correct field therefore changes volume, by different amounts in different structures: its Jacobian is far from 1 and not uniform, and its folding and log-Jacobian columns do not read as on an adult pair. New tissue has no point to match in the earlier image: the labels score whether each structure lands on its counterpart, not where each point inside it went.",
   "The overlap left after a perfect registration is not 1: the two maps are two readings at two stages of myelination, where the paper says the automatic maps went most wrong: the folding of the cortex, the extent of unmyelinated white matter and the subcortical boundaries, some seen on one image and not the other.",
   "Each visit comes in the dataset's INFANTMNIacpc space, on one 1 mm grid (182 x 218 x 182, acquired at 0.8 mm), but the two visits of an infant are not aligned: the centres of their structures sit 1.6 to 21.9 mm apart, most where the first visit is at one month (Dice 0.06 to 0.71 as delivered). The corpus aligns them once: the least-squares rigid transform on the centres of the 31 structures, rigid since the two images are one infant, so the growth is left to the methods. Dice is then 0.47 to 0.74, better than as delivered on every pair (an affine fit on the same centres would give 0.60 to 0.79). The annotations therefore prepare the pair, the same way for every method. ANTs' rigid on mutual information was tried first: it left sub-372377 worse than delivered (Dice 0.23 against 0.39) and below the label fit on the pairs that start at one or two months.",
-  "One pair per infant: 17 of the 51 infants have two visits or more; the three with three visits give their first and last, and the middle visit is left out. Three pairs for development, ten test pairs drawn among the fourteen others. All come from one site (University of Minnesota) and one scanner (Siemens 3 T Prisma).",
+  "One pair per infant: 17 of the 51 infants have two visits or more; the three with three visits give their first and last, and the middle visit is left out. Ten test pairs, drawn among the fourteen outside the first three development pairs, and seven development pairs in all: every infant with two visits is used. All come from one site (University of Minnesota) and one scanner (Siemens 3 T Prisma).",
   "The images are not skull-stripped (they are defaced). No mask is given: a brain mask taken from the labels would hand over the truth.",
   "The bucket holds the dataset's version 1.0. The providers update the segmentations after further rounds of correction; `regbench verify` tells a later release from this one."
  ],

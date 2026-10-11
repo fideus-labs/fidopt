@@ -14,7 +14,10 @@ same outside the body; no tissue reads below -1024. The labels are made afterwar
 
 The pool of the draw is the 54 patients whose polyp spreadsheets (TCIA-CTC-large-10-mm-polyps.xls and
 TCIA-CTC-6-to-9-mm-polyps.xls on the collection page) give a polyp slice number in both positions and who have a prone
-and a supine series: 1.3.6.1.4.1.9328.50.4.0345, the 55th, has a prone series only. Needs pydicom and SimpleITK.
+and a supine series: 1.3.6.1.4.1.9328.50.4.0345, the 55th, has a prone series only. A series that misses slices is
+refused, since read as one grid it would be stretched: the supine series of 1.3.6.1.4.1.9328.50.4.0518 holds 484 of its
+570 slices on NBIA (gaps of 7, 29 and 35 mm), so that patient stays in the pool of the draw and is never a development
+case (regbench draw --development 10 --avoid). Needs pydicom and SimpleITK.
 """
 import io
 import json
@@ -63,6 +66,9 @@ for patient in sys.argv[3:]:
     for side in ("fixed", "moving"):
         uid = found[side]
         files = sitk.ImageSeriesReader.GetGDCMSeriesFileNames(str(series(uid)), uid)
+        z = sorted(float(pydicom.dcmread(f, stop_before_pixels=True).ImagePositionPatient[2]) for f in files)
+        steps = [b - a for a, b in zip(z, z[1:])]
+        assert max(steps) < 1.5 * min(steps), (patient, side, "the series misses slices")
         ct = sitk.Maximum(sitk.ReadImage(files), -1024)  # outside the reconstructed circle: air
         values = sitk.MinimumMaximumImageFilter()
         values.Execute(ct)

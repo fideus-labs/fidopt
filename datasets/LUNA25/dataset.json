@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "labels",
- "split": "10 pairs drawn among the 84 outside development whose two scans share at least three annotated nodules",
+ "split": "10 pairs drawn among the 77 outside development whose two scans share at least three annotated nodules",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -17,7 +17,14 @@
  "development": [
   "100069_2000_2001",
   "100095_1999_2000",
-  "100438_2000_2001"
+  "100438_2000_2001",
+  "111668_2000_2001",
+  "205113_1999_2000",
+  "129831_2000_2001",
+  "211700_2000_2001",
+  "107933_2000_2001",
+  "124014_1999_2000",
+  "131666_2000_2001"
  ],
  "truth": {
   "landmarks": "the dataset's nodule positions, one point a nodule on each scan, linked by the nodule's lesion ID: 3 to 6 a pair",
@@ -47,7 +54,7 @@
   "So that the whole lung is scored too, the corpus makes labels on both scans with TotalSegmentator: the five lobes (task total) and the airways (task lung_vessels, lumen and wall). They come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy. The board ranks on the nodules; the label overlap is shown, not ranked.",
   "1,132 of the 2,120 participants have two scans with a nodule annotated on both; 827 of them share one nodule, 218 two and 87 three or more. The test and development pairs are drawn among those 87, so that a pair's landmark error is a mean over at least three points rather than one sample of the field. prepare.py builds any other pair.",
   "A case is one participant, so that no scan appears twice: of their two or three scans, the two that share the most annotated nodules, the earlier two on a tie; the earlier scan is fixed. The annotation file dates each scan January 2 of 1999, 2000 or 2001; every pair drawn is one year apart.",
-  "The corpus already holds NLST scans: Lung250M's pairs 114 to 123, which are also L2R_NLST's validation pairs. Their ten NLST participants (Lung250M-4B's data_curation/nlst_test_nbia.csv) are left out. Three of them are in LUNA25 (212587, 216160, 216422), LUNA25 holding four of those very scans; none shares three nodules, so the draw loses no candidate to them. Lung250M's 22 NLST training pairs and Learn2Reg NLST's training pairs publish no participant ID; the lung masks of the 26 scans built here match none of Lung250M's development scans (case_012 to 014) in size and extent.",
+  "The corpus already holds NLST scans: Lung250M's pairs 114 to 123, which are also L2R_NLST's validation pairs. Their ten NLST participants (Lung250M-4B's data_curation/nlst_test_nbia.csv) are left out. Three of them are in LUNA25 (212587, 216160, 216422), LUNA25 holding four of those very scans; none shares three nodules, so the draw loses no candidate to them. Lung250M's 22 NLST training pairs and Learn2Reg NLST's training pairs publish no participant ID; the lung masks of the first 26 scans built here match none of Lung250M's development scans (case_012 to 014) in size and extent.",
   "The two scans come each in its scanner's frame, the nodules 12 to 2306 mm apart as delivered. The corpus aligns them once: the least-squares rigid transform on the centres of the five lobes and the airways of the two label maps, checked on every pair (nodules 1.5 to 4.8 mm apart after, lobes Dice 0.90 to 0.97). The automatic labels prepare the pair; the nodules, which are ranked, play no part in it. ANTs' rigid on mutual information was tried first: it left 1.6 to 6.0 mm on the test pairs and 10.4 mm on development pair 100069_2000_2001, whose second scan holds 14% more lung. The least-squares rigid on the three to six nodules was not used: it is the ranked truth, and on three points it turned the lungs of 214175_1999_2000 out of place (lobes Dice 0.74 against 0.96).",
   "The masks are each scan's five lobes from TotalSegmentator. 5 of the 40 test nodules on the fixed scans and 2 on the moving ones lie outside their scan's mask.",
   "The images are the challenge's .mha files in Hounsfield units, as delivered: low-dose CT from scanners of four makers (GE, Siemens, Toshiba, Philips, by the protocol), 0.56 to 0.74 mm in plane, 1.3 to 2.5 mm slices. The voxels outside the reconstructed circle hold -2048 and are left so; set to air, they left ANTs' result on 100069_2000_2001 at 10 mm."

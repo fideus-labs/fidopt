@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "labels",
- "split": "10 pairs drawn among the 13 outside development",
+ "split": "10 pairs drawn among the 10 outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -17,7 +17,10 @@
  "development": [
   "0522c0002_0522c0190",
   "0522c0009_0522c0003",
-  "0522c0014_0522c0329"
+  "0522c0014_0522c0329",
+  "0522c0457_0522c0328",
+  "0522c0077_0522c0441",
+  "0522c0253_0522c0330"
  ],
  "truth": {
   "labels": "the dataset's manual contours of nine organs at risk: 1 brainstem, 2 optic chiasm, 3 mandible, 4 left and 5 right optic nerve, 6 left and 7 right parotid, 8 left and 9 right submandibular gland",

@@ -12,7 +12,14 @@
  "development": [
   "AB_1ABA005",
   "TH_1THA001",
-  "AB_1ABA009"
+  "AB_1ABA009",
+  "AB_1ABB163",
+  "AB_1ABB043",
+  "AB_1ABC122",
+  "AB_1ABC010",
+  "TH_1THA047",
+  "TH_1THB060",
+  "TH_1THB053"
  ],
  "truth": {
   "labels": "MRSegmentator run by us on each image",

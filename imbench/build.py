@@ -259,9 +259,11 @@ def checksums(dataset: str, names: list[str]) -> dict[str, str]:
     return out
 
 
-def build(dataset: str, source: Path, names: list[str] | None, record: bool, layout: dict | None = None) -> None:
+def build(dataset: str, source: Path, names: list[str] | None, record: bool, layout: dict | None = None,
+          dev: bool = False) -> None:
     """The cases (the test cases by default) from ``source``, one folder each, named as the descriptor's layout says,
-    or ``layout`` (the development pairs of a Learn2Reg task come from its training set, laid out otherwise)."""
+    or ``layout`` (the development pairs of a Learn2Reg task come from its training set, laid out otherwise). With
+    ``record``, their checksums go into the repository: checksums.json, or checksums_development.json for ``dev``."""
     info = descriptor(dataset)
     for name in names or info["cases"]:
         build_case(layout or info["source"]["layout"], source / name, root() / dataset / name)
@@ -271,14 +273,16 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
             warp(dataset, name, root() / dataset / name, info["warp"])
         print(f"{dataset}/{name}", flush=True)
     if record:
-        path = REPOSITORY / "datasets" / dataset / "checksums.json"
-        path.write_text(json.dumps(checksums(dataset, info["cases"]), indent=1, sort_keys=True) + "\n")
+        key, file = ("development", "checksums_development.json") if dev else ("cases", "checksums.json")
+        path = REPOSITORY / "datasets" / dataset / file
+        path.write_text(json.dumps(checksums(dataset, info[key]), indent=1, sort_keys=True) + "\n")
 
 
-def verify(dataset: str) -> bool:
-    """The corpus files of the dataset's cases against the repository's checksums."""
-    expected = json.loads((REPOSITORY / "datasets" / dataset / "checksums.json").read_text())
-    found = checksums(dataset, descriptor(dataset)["cases"])
+def verify(dataset: str, dev: bool = False) -> bool:
+    """The corpus files of the dataset's test cases, or of its development cases, against the repository's checksums."""
+    key, file = ("development", "checksums_development.json") if dev else ("cases", "checksums.json")
+    expected = json.loads((REPOSITORY / "datasets" / dataset / file).read_text())
+    found = checksums(dataset, descriptor(dataset)[key])
     wrong = sorted(k for k in expected.keys() | found.keys() if expected.get(k) != found.get(k))
     for key in wrong:
         print(f"{dataset}/{key}: " + ("missing" if key not in found else "not in the checksums" if key not in expected

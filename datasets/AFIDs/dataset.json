@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "landmarks-affine",
- "split": "10 pairs drawn among the 33 outside development, by image set",
+ "split": "10 pairs drawn among the 26 outside development, by image set",
  "draw": {
   "seed": 2026,
   "count": 10,
@@ -59,7 +59,14 @@
  "development": [
   "sub-116_sub-127",
   "sub-145_sub-087",
-  "sub-146_sub-149"
+  "sub-146_sub-149",
+  "sub-133_sub-131",
+  "sub-C030_sub-C005",
+  "sub-163_sub-156",
+  "sub-C031_sub-C028",
+  "sub-168_sub-115",
+  "sub-C013_sub-C002",
+  "sub-128_sub-132"
  ],
  "truth": {
   "landmarks": "32 anatomical fiducials a brain, the mean placement of several trained raters",

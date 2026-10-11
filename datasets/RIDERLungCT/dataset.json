@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "ants",
- "split": "10 pairs drawn among the 25 outside development",
+ "split": "10 pairs drawn among the 18 outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -17,7 +17,14 @@
  "development": [
   "RIDER-1129164940",
   "RIDER-1225316081",
-  "RIDER-1286684383"
+  "RIDER-1286684383",
+  "RIDER-2669524182",
+  "RIDER-1346917136",
+  "RIDER-2541949645",
+  "RIDER-1825099523",
+  "RIDER-1344011628",
+  "RIDER-1801720707",
+  "RIDER-6324870494"
  ],
  "truth": {
   "labels": "the primary tumour, drawn by hand on each scan by a radiation oncologist (RIDER-LungCT-Seg, its manual segment)",

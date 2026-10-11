@@ -8,7 +8,7 @@
   "mr"
  ],
  "aligned": true,
- "split": "10 pairs drawn among the 137 outside development",
+ "split": "10 pairs drawn among the 130 outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -16,7 +16,14 @@
  "development": [
   "BraTSReg_001",
   "BraTSReg_002",
-  "BraTSReg_003"
+  "BraTSReg_003",
+  "BraTSReg_053",
+  "BraTSReg_122",
+  "BraTSReg_018",
+  "BraTSReg_011",
+  "BraTSReg_067",
+  "BraTSReg_028",
+  "BraTSReg_076"
  ],
  "truth": {
   "landmarks": "the dataset's expert landmarks",

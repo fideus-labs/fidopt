@@ -14,10 +14,12 @@ apt-get update -qq && apt-get install -y -qq python3 python3-venv python3.14-dev
 cd "$R" || exit 1
 [ -x .venv/bin/imbench ] || { python3 -m venv .venv && .venv/bin/pip install -q -e . huggingface_hub; } || exit 1
 log "corpus download"
-until .venv/bin/hf download fideus-labs/RegistrationBenchmarks --repo-type dataset --local-dir "$W/data" >> "$L" 2>&1; do
+until .venv/bin/hf download fideus-labs/RegistrationBenchmarks --repo-type dataset --local-dir "$W/data" \
+    --exclude "development/*" >> "$L" 2>&1; do  # the test pairs only: baselines are not tuned
   log "download interrupted, again in a minute"; sleep 60
 done
-IMBENCH_DATA=$W/data .venv/bin/imbench verify >> "$L" 2>&1 && log "corpus verified" || { log "CORPUS DIFFERS, see $L"; exit 1; }
+present=$(cd "$W/data" && for d in */; do [ -e "$R/datasets/${d%/}/checksums.json" ] && echo "${d%/}"; done)  # what the copy holds
+IMBENCH_DATA=$W/data .venv/bin/imbench verify $present >> "$L" 2>&1 && log "corpus verified" || { log "CORPUS DIFFERS, see $L"; exit 1; }
 for m in $(.venv/bin/python campaign/campaign.py methods); do
   [ -e "methods/$m/setup.sh" ] && [ ! -e "$W/setup/$m.done" ] || continue
   log "setup $m"

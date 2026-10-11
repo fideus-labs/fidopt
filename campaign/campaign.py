@@ -26,13 +26,14 @@ IMBENCH = str(REPOSITORY / ".venv" / "bin" / "imbench")
 
 
 def plan() -> list[str]:
+    present = {p.name for p in Path(os.environ["IMBENCH_DATA"]).iterdir()}  # a dataset the copy does not hold is not run
     lines = []
     for name in sorted(p.parent.name for p in METHODS.glob("*/method.json")):
         info = json.loads((METHODS / name / "method.json").read_text())
         if info.get("board") is False:  # IMPACT-Reg's presets are tuned and run apart
             continue
         for method in [name, *(f"{name}@{v}" for v in info.get("variants", {}))]:
-            lines += [f"{info['device']} {method} {d}" for d in datasets() if applies(method, d)]
+            lines += [f"{info['device']} {method} {d}" for d in datasets() if d in present and applies(method, d)]
     return lines
 
 

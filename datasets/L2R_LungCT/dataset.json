@@ -9,6 +9,33 @@
  ],
  "aligned": true,
  "split": "official validation pairs",
+ "development": [
+  "0008_0000_0008_0001",
+  "0017_0000_0017_0001",
+  "0016_0000_0016_0001",
+  "0015_0000_0015_0001",
+  "0007_0000_0007_0001",
+  "0005_0000_0005_0001",
+  "0018_0000_0018_0001",
+  "0014_0000_0014_0001",
+  "0010_0000_0010_0001",
+  "0012_0000_0012_0001"
+ ],
+ "development_source": {
+  "what": "the task's training pairs 0004 to 0020, exhale fixed and inhale moving: their points are the task's automatic corrField keypoints, its manual landmarks being public for the validation pairs only",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_mask": "fixed_mask.nii.gz",
+   "fixed_landmarks": "fixed_keypoints.csv",
+   "moving_mask": "moving_mask.nii.gz",
+   "moving_landmarks": "moving_keypoints.csv",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
  "truth": {
   "landmarks": "the challenge's public points",
   "quality": {

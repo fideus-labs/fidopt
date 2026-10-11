@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "labels",
- "split": "10 pairs drawn among the 18 outside development",
+ "split": "10 pairs drawn among the 11 outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -17,7 +17,14 @@
  "development": [
   "0004_0047",
   "0005_0013",
-  "0008_0022"
+  "0008_0022",
+  "0048_0012",
+  "0029_0043",
+  "0017_0003",
+  "0042_0040",
+  "0021_0031",
+  "0034_0045",
+  "0018_0046"
  ],
  "truth": {
   "labels": "8 organs, Gibson et al.'s reference segmentations: spleen, left kidney, gallbladder, oesophagus, liver, stomach, pancreas, duodenum",

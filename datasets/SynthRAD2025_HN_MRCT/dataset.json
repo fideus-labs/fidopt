@@ -12,7 +12,14 @@
  "development": [
   "HN_1HNA001",
   "HN_1HNA004",
-  "HN_1HNA006"
+  "HN_1HNA006",
+  "HN_1HNA129",
+  "HN_1HNA060",
+  "HN_1HNC040",
+  "HN_1HNC110",
+  "HN_1HNC072",
+  "HN_1HNC045",
+  "HN_1HNC050"
  ],
  "truth": {
   "labels": "TotalSegmentator (task total) run by us on each image; the MR through a CT synthesised from it",

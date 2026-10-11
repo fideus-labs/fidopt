@@ -8,7 +8,7 @@
   "mr"
  ],
  "aligned": true,
- "split": "10 pairs drawn among the 50 of the challenge's test set, by pathology group",
+ "split": "10 pairs drawn among the 43 of the challenge's test set outside development, by pathology group",
  "draw": {
   "seed": 2026,
   "count": 10,
@@ -78,7 +78,14 @@
  "development": [
   "patient001",
   "patient002",
-  "patient003"
+  "patient003",
+  "patient123",
+  "patient143",
+  "patient101",
+  "patient146",
+  "patient119",
+  "patient130",
+  "patient148"
  ],
  "truth": {
   "labels": "the right ventricular cavity (1), the myocardium (2) and the left ventricular cavity (3), drawn on each short-axis slice of the two frames and checked by two cardiologists",
@@ -103,7 +110,7 @@
   "Cine SSFP in short-axis orientation at 1.5 T or 3 T (two Siemens scanners), in breath-holds with retrospective or prospective gating, at the University Hospital of Dijon over six years (the challenge's data page). The two frames are two time points of one cine on one grid, and the pair is used as delivered. Each patient's Info.cfg names them: end diastole is frame 1 on every test case, end systole frame 9 to 12, of 14 to 30 frames (the data page says 28 to 40 images a cycle).",
   "The files' headers disagree with themselves: pixdim holds the voxel size above, the sform 1 mm voxels, and ITK reads the first, nibabel the second. prepare.py writes each file again with SimpleITK on the geometry ITK reads, no voxel changed. The files carry no patient orientation (the identity direction, the origin at zero), and the heart lies differently in the image from one patient to another; the two frames of a patient share it.",
   "The motion depends on the pathology: between the two frames the left ventricular cavity loses 15 % of its volume on patient133, a dilated ventricle, and 82 % on patient142, a hypertrophic one. Unregistered, the three structures overlap with a mean Dice of 0.56 a pair (0.45 to 0.79; right ventricle 0.63, myocardium 0.45, left ventricle 0.59) and an HD95 of 12.9 mm (8.0 to 17.7). The draw takes the five pathology groups of the challenge's test set in proportion, 10 patients each, so two pairs each: normal, previous myocardial infarction, dilated cardiomyopathy, hypertrophic cardiomyopathy, abnormal right ventricle.",
-  "The development pairs are the first three patients of the challenge's training set, all three with dilated cardiomyopathy. Their images are 16-bit integers up to 713, the test images 32-bit floats holding whole numbers from 10 to 255: the two sets were not delivered on one intensity scale. Values are kept as stored."
+  "Three development pairs are the first three patients of the challenge's training set, all three with dilated cardiomyopathy; the seven others are patients of the challenge's test set outside the draw, from the five groups. The images of the three are 16-bit integers up to 713, those of the challenge's test set 32-bit floats holding whole numbers up to 255 (from 10 on the test pairs): the two sets were not delivered on one intensity scale. Values are kept as stored."
  ],
  "cases": [
   "patient103",

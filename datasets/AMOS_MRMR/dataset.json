@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "labels",
- "split": "10 pairs drawn among the 25 outside development",
+ "split": "10 pairs drawn among the 18 outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -17,7 +17,14 @@
  "development": [
   "pair_0581_0570",
   "pair_0595_0548",
-  "pair_0592_0563"
+  "pair_0592_0563",
+  "pair_0557_0553",
+  "pair_0589_0550",
+  "pair_0585_0559",
+  "pair_0551_0544",
+  "pair_0549_0554",
+  "pair_0573_0588",
+  "pair_0555_0517"
  ],
  "truth": {
   "labels": "the dataset's annotations of 15 organs, of which the MR scans hold 13 (12 or 13 in both scans of a pair)",

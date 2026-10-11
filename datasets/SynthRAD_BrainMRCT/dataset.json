@@ -12,7 +12,14 @@
  "development": [
   "brain_1BA001",
   "brain_1BA005",
-  "brain_1BA012"
+  "brain_1BA012",
+  "brain_1BA103",
+  "brain_1BB076",
+  "brain_1BB033",
+  "brain_1BB090",
+  "brain_1BC046",
+  "brain_1BC008",
+  "brain_1BC039"
  ],
  "truth": {
   "labels": "16 intracranial structures: TotalSegmentator (task brain_structures) run by us; the MR through a CT synthesised from it",

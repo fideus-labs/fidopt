@@ -9,6 +9,21 @@
  ],
  "aligned": true,
  "split": "official validation pairs",
+ "development": [
+  "0034_0000_0200_0000",
+  "0048_0000_0038_0000",
+  "0063_0000_0122_0000",
+  "0137_0000_0171_0000",
+  "0188_0000_0016_0000",
+  "0049_0000_0051_0000",
+  "0001_0000_0021_0000",
+  "0045_0000_0155_0000",
+  "0110_0000_0132_0000",
+  "0123_0000_0165_0000"
+ ],
+ "development_source": {
+  "what": "the task's training images in no validation pair (0001 to 0200, one hippocampus each), which its JSON leaves unpaired: put in the order of sha256(\"2026:L2R_HippocampusMR:<number>\") and paired two by two, as the corpus pairs subjects (Mindboggle101, AFIDs)"
+ },
  "truth": {
   "labels": "the challenge's validation labels",
   "quality": {
@@ -20,7 +35,9 @@
   "https://github.com/MDL-UzL/L2R"
  ],
  "access": "open",
- "notes": [],
+ "notes": [
+  "The images are crops of the Medical Segmentation Decathlon's hippocampus task, which holds a left and a right crop of each person: consecutive numbers 2k-1 and 2k look like one person (their intensity profiles are about ten times closer than other pairs', and the numbers missing from the release drop out two by two). Two official validation pairs, 0230 to 0231 and back, would then join the two crops of one person rather than two people."
+ ],
  "official": {
   "board": "Learn2Reg 2020, Task 4",
   "labels": [

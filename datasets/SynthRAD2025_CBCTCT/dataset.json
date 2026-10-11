@@ -12,7 +12,14 @@
  "development": [
   "AB_2ABA002",
   "TH_2THA005",
-  "AB_2ABA005"
+  "AB_2ABA005",
+  "AB_2ABB119",
+  "AB_2ABB066",
+  "AB_2ABC051",
+  "AB_2ABE200",
+  "TH_2THB079",
+  "TH_2THC099",
+  "TH_2THE028"
  ],
  "truth": {
   "labels": "TotalSegmentator (task total) run by us on each image",

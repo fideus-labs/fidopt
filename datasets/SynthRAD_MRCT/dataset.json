@@ -12,7 +12,14 @@
  "development": [
   "pelvis_1PA001",
   "pelvis_1PA004",
-  "pelvis_1PA005"
+  "pelvis_1PA005",
+  "pelvis_1PA127",
+  "pelvis_1PA171",
+  "pelvis_1PC029",
+  "pelvis_1PC082",
+  "pelvis_1PC039",
+  "pelvis_1PC041",
+  "pelvis_1PC065"
  ],
  "truth": {
   "labels": "MRSegmentator run by us on each image",

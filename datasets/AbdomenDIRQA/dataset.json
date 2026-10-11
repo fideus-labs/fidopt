@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "landmarks",
- "split": "10 pairs drawn among the 27 outside development, by source",
+ "split": "10 pairs drawn among the 20 outside development, by source",
  "draw": {
   "seed": 2026,
   "count": 10,
@@ -53,7 +53,14 @@
  "development": [
   "case01",
   "case02",
-  "case03"
+  "case03",
+  "case20",
+  "case08",
+  "case11",
+  "case19",
+  "case27",
+  "case16",
+  "case07"
  ],
  "truth": {
   "landmarks": "the dataset's vessel bifurcation pairs over the abdomen, about 63 a pair",

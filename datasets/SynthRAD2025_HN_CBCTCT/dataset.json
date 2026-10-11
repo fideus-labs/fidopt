@@ -12,7 +12,14 @@
  "development": [
   "HN_2HNA002",
   "HN_2HNA005",
-  "HN_2HNA010"
+  "HN_2HNA010",
+  "HN_2HNB007",
+  "HN_2HNB105",
+  "HN_2HNB086",
+  "HN_2HNC049",
+  "HN_2HNC051",
+  "HN_2HNE004",
+  "HN_2HNE066"
  ],
  "truth": {
   "labels": "TotalSegmentator (task total) run by us on each image",

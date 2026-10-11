@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "landmarks",
- "split": "10 pairs drawn among the 53 outside development",
+ "split": "10 pairs drawn among the 46 outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -17,11 +17,18 @@
  "development": [
   "Pelvic-Ref-001",
   "Pelvic-Ref-003",
-  "Pelvic-Ref-004"
+  "Pelvic-Ref-004",
+  "Pelvic-Ref-005",
+  "Pelvic-Ref-024",
+  "Pelvic-Ref-049",
+  "Pelvic-Ref-035",
+  "Pelvic-Ref-033",
+  "Pelvic-Ref-054",
+  "Pelvic-Ref-013"
  ],
  "truth": {
   "labels": "TotalSegmentator (task total) run by us on each image",
-  "landmarks": "the dataset's bony landmark pairs, picked by experts on both images, 96 to 178 a pair",
+  "landmarks": "the dataset's bony landmark pairs, picked by experts on both images, 96 to 211 a pair",
   "quality": {
    "labels": "automatic",
    "landmarks": "expert"

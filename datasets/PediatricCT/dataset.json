@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "labels",
- "split": "10 pairs drawn among the 176 outside development, by age",
+ "split": "10 pairs drawn among the 169 outside development, by age",
  "draw": {
   "seed": 2026,
   "count": 10,
@@ -204,7 +204,14 @@
  "development": [
   "34ECBB32_8877A5A3",
   "379_385",
-  "AA032583_6A2228AD"
+  "AA032583_6A2228AD",
+  "7C7F4414_51733317",
+  "4EF8F066_8975C78C",
+  "14403912_CF79E74B",
+  "B722C905_B9DA30EF",
+  "E69AC901_B0308EC6",
+  "7AF2728D_1D20EAD2",
+  "642CA0DF_691FB79F"
  ],
  "truth": {
   "labels": "up to 28 structures a child, the dataset's contours: 25 organs drawn by hand, the lungs and the bones from a threshold corrected by hand",
@@ -226,7 +233,8 @@
   "The two scans come each in its own frame, up to 0.6 m apart. The corpus aligns them once, as AMOS_CTCT: the least-squares rigid transform on the centres of the structures both children hold (Dice 0.06 as delivered, 0.34 after, from 0.18 to 0.48; no pair worse). The annotations therefore prepare the pair, the same way for every method. The size difference between two children is left to the methods. A chest-abdomen-pelvis scan may meet an abdomen-pelvis one, and structures cut by the field of view (the lungs, the bones, the spinal canal) pull the centres: the pair 3B5CED31_397 is the worst aligned (Dice 0.18). An affine fit on the same centres scores higher on 8 of 10 pairs (0.38) but reads a cut field of view as a size: it shrinks one image by a quarter on 2744A45D_DE6ADE22.",
   "The scans differ in protocol: tube voltage, dose, reconstruction, and contrast agent (intravenous, oral, both or none). The children were scanned for clinical reasons: some scans show central lines, feeding tubes, wires or diapers, and some organs have an unusual size (the fixed child of 3B5CED31_397 has a large liver and spleen).",
   "297 scans were resampled to 2-mm slices before contouring; 62 of the GE LightSpeed VCT are at 0.625 mm. The dataset notes that the resampling corrupted the first or last slices of some scans: they are left as they are. Child 377 misses two slices, in its image and its contours: each takes its nearest neighbour (prepare.py).",
-  "The pairing is ours: no outside number to compare with."
+  "The pairing is ours: no outside number to compare with.",
+  "Pair 0D53FEEE_D1572D48 may never become development: child D1572D48's structure set puts the large intestine around both shoulders, a femoral head in the right shoulder and the small intestine in the air outside the body. It stays in the pool, so that the draw is unchanged."
  ],
  "cases": [
   "2744A45D_DE6ADE22",

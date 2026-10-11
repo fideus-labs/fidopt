@@ -8,7 +8,7 @@
   "mr"
  ],
  "aligned": true,
- "split": "10 pairs drawn among the 1,689 pairs of training images outside development",
+ "split": "10 pairs drawn among the 1,682 pairs of training images outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -16,7 +16,14 @@
  "development": [
   "1004_1506",
   "2624_0403",
-  "2203_0518"
+  "2203_0518",
+  "2230_2486",
+  "2283_0487",
+  "3097_2159",
+  "1809_0533",
+  "3326_2166",
+  "1507_1573",
+  "1910_0188"
  ],
  "truth": {
   "labels": "FastSurfer's segmentation run by us on each image: the subcortical structures and the DKT cortical parcellation",
@@ -33,7 +40,7 @@
  "notes": [
   "LUMIR keeps its own labels and landmarks private, so its challenge numbers cannot be reproduced here. The labels of this dataset are made by FastSurfer, a segmentation network that no method of the benchmark uses: the dataset is ranked apart, with the other datasets whose ground truth comes from a network.",
   "The pairs come from LUMIR's training images, never from its validation pairs, which hold OASIS and AFIDs subjects that L2R_OASIS and AFIDs already hold.",
-  "Checked against duplicates: OpenBHB includes CoRR, which holds the NKI scans that Mindboggle-101 also draws from. After an affine alignment, none of the 9 NKI brains of Mindboggle-101 in this corpus correlates with any of the 26 LUMIR brains more than two different brains do (0.905 at most, against a median of 0.917 between two LUMIR brains): no subject is held twice."
+  "Checked against duplicates: OpenBHB includes CoRR, which holds the NKI scans that Mindboggle-101 also draws from. After an affine alignment, none of the 23 NKI brains of Mindboggle-101 in this corpus correlates with any of the 40 LUMIR brains more than two different brains do (0.48 at most, against up to 0.50 between two different brains, and 0.957 and 0.979 for the two Mindboggle-101 people scanned twice): no subject is held twice."
  ],
  "source": {
   "prepare": "prepare.py",

@@ -12,7 +12,9 @@
  "development": [
   "case_0001",
   "case_0002",
-  "case_0003"
+  "case_0003",
+  "case_0005",
+  "case_0004"
  ],
  "development_source": {
   "what": "the task's training subjects 0001 to 0005, MR fixed and CT moving, with the four organs the challenge contoured",

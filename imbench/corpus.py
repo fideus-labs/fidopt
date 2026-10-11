@@ -53,11 +53,12 @@ def shuffled(names, salt: str) -> list[str]:
     return sorted(names, key=lambda name: hashlib.sha256(f"{salt}:{name}".encode()).hexdigest())
 
 
-def draw(dataset: str, pool: list[str]) -> list[str]:
-    """The dataset's test cases out of the pool (its cases that have a ground truth): the development cases never
-    enter, and each stratum gives in proportion to its share of what is left (largest remainders first)."""
+def draw(dataset: str, pool: list[str], development: list[str] | None = None) -> list[str]:
+    """The dataset's test cases out of the pool (its cases that have a ground truth): the development cases (the
+    descriptor's, or these) never enter, and each stratum gives in proportion to its share of what is left (largest
+    remainders first)."""
     info = descriptor(dataset)
-    spec, pool = info["draw"], set(pool) - set(info.get("development", []))
+    spec, pool = info["draw"], set(pool) - set(info.get("development", []) if development is None else development)
     strata = [pool & set(s) for s in spec["strata"].values()] if "strata" in spec else [pool]
     if set().union(*strata) != pool:
         raise SystemExit(f"{dataset}: the strata do not cover {sorted(pool - set().union(*strata))}")
@@ -67,6 +68,29 @@ def draw(dataset: str, pool: list[str]) -> list[str]:
         take[i] += 1
     return sorted(name for s, k in zip(strata, take) for name in shuffled(s, f"{spec['seed']}:{dataset}")[:k])
 
+
+
+def development(dataset: str, pool: list[str], count: int, avoid: list[str] = ()) -> list[str]:
+    """The dataset's development cases brought up to ``count`` out of the pool: those it has, then the last cases of
+    the seeded order, from the source with the most left, each kept only if the test cases drawn stay the same. The
+    cases to ``avoid`` (a test patient's other scans, a test subject in another pair) stay in the pool for the draw
+    and never become development. A Learn2Reg task has no draw: its pool is its training set, taken in the same order."""
+    info = descriptor(dataset)
+    spec, have = info.get("draw"), list(info.get("development", []))
+    test = draw(dataset, pool) if spec else sorted(info["cases"])
+    if test != sorted(info["cases"]):
+        raise SystemExit(f"{dataset}: this pool does not give the test cases the descriptor holds")
+    left = set(pool) - set(test) - set(have) - set(avoid)
+    groups = [left & set(s) for s in spec["strata"].values()] if spec and "strata" in spec else [left]
+    queues = [shuffled(g, f"{spec['seed'] if spec else 2026}:{dataset}")[::-1] for g in groups]
+    while len(have) < count:
+        for queue in sorted((q for q in queues if q), key=len, reverse=True):
+            if not spec or draw(dataset, pool, have + queue[:1]) == test:
+                have.append(queue.pop(0))
+                break
+        else:
+            break  # no source can give one more without changing the test cases
+    return have
 
 @dataclass(frozen=True)
 class Case:

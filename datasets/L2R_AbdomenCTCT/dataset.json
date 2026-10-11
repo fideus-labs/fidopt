@@ -9,6 +9,21 @@
  ],
  "aligned": true,
  "split": "official validation pairs",
+ "development": [
+  "0030_0000_0026_0000",
+  "0024_0000_0011_0000",
+  "0017_0000_0006_0000",
+  "0003_0000_0015_0000",
+  "0023_0000_0021_0000",
+  "0008_0000_0027_0000",
+  "0002_0000_0005_0000",
+  "0018_0000_0009_0000",
+  "0014_0000_0029_0000",
+  "0012_0000_0020_0000"
+ ],
+ "development_source": {
+  "what": "the task's training subjects in no validation pair (20 of its 30), which its JSON leaves unpaired: put in the order of sha256(\"2026:L2R_AbdomenCTCT:<subject>\") and paired two by two, as the corpus pairs subjects (Mindboggle101, AFIDs)"
+ },
  "truth": {
   "labels": "the challenge's validation labels",
   "quality": {

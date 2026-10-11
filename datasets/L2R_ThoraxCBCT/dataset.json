@@ -12,7 +12,14 @@
  "development": [
   "ThoraxCBCT_0000_0001",
   "ThoraxCBCT_0005_0002",
-  "ThoraxCBCT_0009_0001"
+  "ThoraxCBCT_0009_0001",
+  "ThoraxCBCT_0005_0001",
+  "ThoraxCBCT_0000_0002",
+  "ThoraxCBCT_0001_0001",
+  "ThoraxCBCT_0004_0002",
+  "ThoraxCBCT_0002_0001",
+  "ThoraxCBCT_0003_0002",
+  "ThoraxCBCT_0004_0001"
  ],
  "development_source": {
   "what": "the task's training patients 0000 to 0010, CBCT fixed and planning CT moving: their labels come from a segmentation network, and their points are automatic keypoints",

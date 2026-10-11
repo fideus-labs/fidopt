@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "labels-affine",
- "split": "10 pairs drawn among the 33 outside development",
+ "split": "10 pairs drawn among the 26 outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -17,7 +17,14 @@
  "development": [
   "HLN-12-3_NKI-RS-22-17",
   "NKI-RS-22-12_NKI-TRT-20-1",
-  "NKI-TRT-20-20_MMRR-21-11"
+  "NKI-TRT-20-20_MMRR-21-11",
+  "NKI-TRT-20-10_NKI-TRT-20-7",
+  "MMRR-21-14_HLN-12-1",
+  "NKI-RS-22-15_HLN-12-11",
+  "NKI-TRT-20-19_NKI-RS-22-7",
+  "NKI-RS-22-21_MMRR-21-16",
+  "NKI-RS-22-18_NKI-TRT-20-17",
+  "NKI-RS-22-6_NKI-RS-22-5"
  ],
  "truth": {
   "labels": "the dataset's manual cortical labels, 62 regions (DKT31 protocol)",

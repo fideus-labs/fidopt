@@ -13,7 +13,7 @@
  ],
  "aligned": false,
  "alignment": "labels",
- "split": "10 pairs drawn by hospital among the 187 studies with a T1 and a T2 outside development",
+ "split": "10 pairs drawn by hospital among the 180 studies with a T1 and a T2 outside development",
  "draw": {
   "seed": 2026,
   "count": 10,
@@ -219,7 +219,14 @@
  "development": [
   "1",
   "2",
-  "5"
+  "5",
+  "168",
+  "30",
+  "252",
+  "223",
+  "167",
+  "115",
+  "207"
  ],
  "truth": {
   "labels": "each vertebra, intervertebral disc and the spinal canal, one label each, on each series (a network's proposal corrected slice by slice by the dataset's annotators), then carried through the known deformation",
@@ -242,7 +249,7 @@
   "The foreground is where the T1 is brighter than its Otsu threshold: from 19% (study 98, where most points lie in the fat of the back) to 96% (study 35) of the points fall in a labelled structure. The transform is three-dimensional: it also moves the T2 across its sagittal slices, 3.3 to 4.8 mm apart in the test pairs against 0.47 to 1.03 mm in plane (up to 9.6 mm apart in the dataset), over a slab 56 to 93 mm wide, so the deformed T2 mixes neighbouring slices and 0 to 6% of the moving points lie outside its grid. HD95 moves in steps of the slice spacing.",
   "The labels were made with a network's help: twenty T2 SPACE studies were drawn by hand, then a network (the paper's baseline 1, trained four times as the annotation grew) proposed each series' segmentation, which was corrected slice by slice in 3D Slicer under a medical imaging expert and a musculoskeletal radiologist. The vertebral laminae, the disc annulus and the epidural fat needed the most corrections. The labels are positions, not names: 1 is the lowest lumbar vertebra (usually L5, sometimes L4 or L6) and the vertebrae above count up, the lowest disc is 201 and the discs above count up, the canal is 100; the sacrum is not labelled.",
   "In 135 of the 190 studies one label map is the other carried over: the same file in 108 (the two series share one grid), and in 27 others the map resampled onto the second grid, shifted as one block or changed on one or two structures only (Dice 0.98 or more, as delivered or after a rigid fit). The paper made the T1 and T2 labels of its hand-drawn studies this way, by resampling the T2 SPACE's, 'reviewed for misalignment due to patient movement between the acquisitions and corrected if needed'. Through the known deformation such a pair is an exact truth; in the 55 other studies the two maps differ structure by structure, and their difference stays in the label truth. A perfect field therefore scores a Dice of 1 on the six copied test pairs (five same files, study 225 resampled) and 0.92, 0.75, 0.93 and 0.90 on studies 122, 35, 90 and 98 (0.95 on average, up to the nearest-neighbour resampling of the labels); the landmarks are exact on every pair.",
-  "Every study with a sagittal T1 and T2 is a case (190 of the 218 public studies: 20 have a T2 only, 6 a T1 only, 2 a T2 SPACE only); the T2 SPACE of 39 of them is not used. The overview file does not name the hospital. The strata follow the paper's Table 1: only the university medical centre has T2 SPACE studies (39 there hold T1 and T2), the orthopaedic hospital's 90 studies match the 90 whose files name 'Philips Healthcare' (an Ingenia 3 T), and the 61 others are the two regional hospitals' (37 and 24), which the file does not tell apart. 86 of the orthopaedic hospital's 90 studies carry one label map over to the other series. The development pairs are the lowest-numbered study of each stratum.",
+  "Every study with a sagittal T1 and T2 is a case (190 of the 218 public studies: 20 have a T2 only, 6 a T1 only, 2 a T2 SPACE only); the T2 SPACE of 39 of them is not used. The overview file does not name the hospital. The strata follow the paper's Table 1: only the university medical centre has T2 SPACE studies (39 there hold T1 and T2), the orthopaedic hospital's 90 studies match the 90 whose files name 'Philips Healthcare' (an Ingenia 3 T), and the 61 others are the two regional hospitals' (37 and 24), which the file does not tell apart. 86 of the orthopaedic hospital's 90 studies carry one label map over to the other series. The first three development pairs are the lowest-numbered study of each stratum; seven more are the last of the seeded order, all from the orthopaedic hospital, the stratum with the most left.",
   "The pair is aligned once before the deformation, rigidly, as the labels say. In 17 studies of the regional hospitals the left-right coordinate of the origin of one or both series is 1.4 to 3.9 m off, the T1 and the T2 0.3 to 1.8 m apart (the other two coordinates agree), and the two maps do not touch in the scanner frame (in 13 more both series are off by the same amount, which leaves the pair aligned); in 15 others the frame is right but the labels say that the anatomy moved between the series: the least-squares rigid on the centres of the labels both maps hold raises their mean Dice by more than 0.02 (study 98, a test pair: 0.42 to 0.90, 5 mm). Those 32 pairs take that fit (test pairs 98, 122 and 225); the others keep the scanner frame, whose transform in datasets/SPIDER/alignment/ is the identity (regbench build computes a missing file as the label fit, so these files are part of the repository).",
   "The fit is not used everywhere because it is not always the better alignment: the canal and the structures cut by the field of view weigh in it as much as a whole vertebra, and on 17 of the studies whose frame is right it lowers the overlap by 0.01 to 0.06 Dice, and on study 35 (a test pair) by 0.47: its T2's field of view lies 158 mm lower and 16 mm to one side, the shared structures are cut and their centres disagree, and the fit would turn the T2 by 22 degrees and move the points by 35 mm on average. A rigid registration on mutual information within 10 mm of the labels confirms the choice on the four pairs checked: started from the scanner frame of study 98 it goes 5.2 mm to within 0.6 mm of the label fit, on study 35 it stays within 1.4 mm of the scanner frame, 15 mm from the fit, and on studies 90 and 2 the two starts are within 0.7 mm of its optimum. On whole images it missed the spine (ANTs' rigid stage, the first build's four pairs, Dice 0.01 at best). The labels prepare the pair, the same way for every method.",
   "24 of the 26 series of the test and development pairs come with values from -1000 to 3096, the brightest 5% of voxels at 3096 and 186 to 1548 distinct levels, which the dataset's pages do not describe; the two series of study 35 have values from 0 to 718. The corpus leaves them as they are.",

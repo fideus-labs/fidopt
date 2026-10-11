@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "ants",
- "split": "10 pairs drawn among the 30 of the provider's test split",
+ "split": "10 pairs drawn among the 23 of the provider's test split outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -17,7 +17,14 @@
  "development": [
   "0f49c89d1e",
   "1534b76d32",
-  "2618045a3a"
+  "2618045a3a",
+  "af032fbcb0",
+  "a8f15eda80",
+  "045117b0e0",
+  "a597e50502",
+  "c4de9fe968",
+  "bbf14f4f9b",
+  "53c3bce66e"
  ],
  "truth": {
   "landmarks": "the centres of gravity of the lesions segmented by hand on each image, for the lesions the readers linked one to one between the two times: 2 to 40 a pair, 123 in the ten test pairs",
@@ -50,9 +57,9 @@
   "The lesions change under therapy. Between the two scans (62 to 195 days apart in the test pairs) the volume of the 123 linked lesions changed by a median factor of 0.62: 54 shrank by half or more and 12 at least doubled. A lesion that shrinks or grows unevenly moves its centre within the tissue around it, so the follow-up centre is not where the body's motion takes the baseline centre: the landmark error has a floor above zero, a few millimetres for most lesions and up to the radius of a large one that changed unevenly (7 mm across at the median, as the sphere of the same volume, up to 56 mm). The board measures how close a method brings linked lesions together, what lesion tracking asks, not a point-exact correspondence. Lesions that disappeared (32 in the test pairs), appeared (40), merged or split have no one-to-one pair: they are tissue present on one image only, which a deformation cannot match, and they are left out.",
   "The annotation software showed the two scans side by side with their slices synchronised by a deformable registration, and warned when two linked lesions were not at similar positions under that registration: the links were checked against a registration, although each centre comes from a segmentation drawn on its own image. The registration the provider used to propagate the centres lands a median 4.3 mm from the annotated follow-up centres in the test pairs (1.4 to 9.5 mm between quartiles, up to 40 mm).",
   "The labels come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy. The board ranks on the lesion centres; the organ overlap is shown, not ranked. The lesion masks are a label set of their own, shown (dice_lesion) and never ranked: their volume changes under therapy, and an overlap rewards a method that shrinks or grows them. A lesion holds the same label on both masks only when the readers linked it: the lesions both masks hold are the 123 lesions of the landmarks, and dice_lesion is the mean over them. A whole-body scan is too large for TotalSegmentator in 10 GB of memory (up to 116 million voxels at its 1.5 mm), so it ran on overlapping parts of each image, 2 to 8 an image, with the 30 mm margin of its own split; where TotalSegmentator could also run on a whole image or in its own three parts (19 images), the two label maps agree at a mean Dice of 0.90 to 0.99 an image and give the same overlap between the two scans of a pair.",
-  "The two scans of a pair lie on different grids with unrelated origins and cover different lengths of the body (399 to 1610 mm in the test pairs: skull base to mid-thigh as a rule, the whole body when needed, the abdomen and pelvis alone in one baseline). The corpus aligns them once with ANTs' rigid stage on mutual information, checked by eye on every pair: the landmark error after it is 6.7 to 32 mm a pair, 14.9 mm on average. What is left is posture, breathing and the lesions themselves: on 307fd7f231 an adrenal metastasis of 25 mL, the same volume at both times, lies 36 mm from where the rigid transform puts it, and the provider's own deformable registration still leaves 28 mm there. The least-squares rigid on the centres of the TotalSegmentator organs was tried too and failed where one scan covers much less of the body than the other (06138bc5af: 16 mm against 7 mm), the organs its edge cuts pulling their centres; the lesion centres are too few to align on (2 to 4 in three of the ten pairs) and are the ranked truth.",
+  "The two scans of a pair lie on different grids with unrelated origins and cover different lengths of the body (399 to 1610 mm in the test pairs: skull base to mid-thigh as a rule, the whole body when needed, the abdomen and pelvis alone in one baseline). The corpus aligns them once with ANTs' rigid stage on mutual information, checked by eye on every pair (on development pair a597e50502, whose follow-up covers the trunk only, ANTs started from the bodies' centres put the trunk on the legs: it starts there from the least-squares rigid on the centres of the 109 labels whole in both scans): the landmark error after it is 6.7 to 32 mm a pair, 14.9 mm on average. What is left is posture, breathing and the lesions themselves: on 307fd7f231 an adrenal metastasis of 25 mL, the same volume at both times, lies 36 mm from where the rigid transform puts it, and the provider's own deformable registration still leaves 28 mm there. The least-squares rigid on the centres of the TotalSegmentator organs was tried too and failed where one scan covers much less of the body than the other (06138bc5af: 16 mm against 7 mm), the organs its edge cuts pulling their centres; the lesion centres are too few to align on (2 to 4 in three of the ten pairs) and are the ranked truth.",
   "A study can hold two or three acquisition volumes (another body region, such as a dedicated head and neck scan, in about one study in ten): the pair is the first volume of each, and the lesions of the other volumes are left out (one lesion in the ten test pairs).",
-  "The provider splits the 300 patients into 240 training, 30 validation and 30 test patients (data_split.json): the test pairs are drawn from its test split and the development pairs are the first three of its validation split, so that a model trained on the provider's training split has seen none of them.",
+  "The provider splits the 300 patients into 240 training, 30 validation and 30 test patients (data_split.json): the test pairs are drawn from its test split, the first three development pairs are the first three of its validation split and the seven others patients of its test split outside the draw (07e1cd7dca, whose lesions are not linked one to one, never), so that a model trained on the provider's training split has seen none of them.",
   "The CSV counts a centre from the corner of the first voxel: on the masks it is the centroid of the lesion's voxels plus half a voxel, hence first_index 0.5.",
   "Built from version 3 of the FDAT record (2026-09-18); version 2 corrected the lesion information of version 1 and version 3 added the patients' demographics. The paper says the 520 in-house scans come from Siemens scanners; the demographics list the others (one test follow-up on a Philips Ingenuity Core). The scans are portal-venous contrast CT in Hounsfield units, 1.5 to 5 mm slices in the test pairs, and are defaced."
  ],

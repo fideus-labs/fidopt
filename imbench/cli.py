@@ -25,9 +25,14 @@ def main() -> None:
     p = commands.add_parser("draw", help="Draw a dataset's test cases with its descriptor's seed, and write them into it.")
     p.add_argument("dataset", choices=datasets())
     p.add_argument("--from", dest="source", type=Path, required=True, help="the folder that holds one folder per case")
+    p.add_argument("--development", type=int, metavar="N",
+                   help="bring the development cases up to N instead, leaving the test cases as they are")
+    p.add_argument("--avoid", type=Path, metavar="FILE",
+                   help="with --development: cases that may not become development, one a line (a test patient's other scans)")
 
     p = commands.add_parser("verify", help="Check the corpus against the repository's checksums.")
     p.add_argument("dataset", nargs="*", help="default: every dataset")
+    p.add_argument("--dev", action="store_true", help="the development pairs in $IMBENCH_DEV instead")
 
     p = commands.add_parser("run", help="Run a method on a dataset's cases and score it.")
     p.add_argument("method", help="methods/<name>, <name>@<variant>, or identity")
@@ -77,26 +82,29 @@ def main() -> None:
         from .build import build
         from .corpus import descriptor
         if a.dev:
-            if a.record:
-                raise SystemExit("--record writes the test pairs' checksums: not with --dev")
             from .tune import development
             os.environ["IMBENCH_DATA"] = str(development())
         info = descriptor(a.dataset)
         layout = info.get("development_source", {}).get("layout") if a.dev else None
-        build(a.dataset, a.source, info["development"] if a.dev else a.case, a.record, layout)
+        build(a.dataset, a.source, info["development"] if a.dev else a.case, a.record, layout, a.dev)
     elif a.command == "tune":
         from .tune import tune
         tune(a.method, a.family, dict(t.split("=", 1) for t in a.tries), a.gpu, a.timeout)
     elif a.command == "draw":
         import json
-        from .corpus import REPOSITORY, descriptor, draw
-        info = descriptor(a.dataset)
-        info["cases"] = draw(a.dataset, [p.name for p in a.source.iterdir() if p.is_dir()])
+        from .corpus import REPOSITORY, descriptor, development, draw
+        info, pool = descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]
+        key = "development" if a.development else "cases"
+        avoid = a.avoid.read_text().split() if a.avoid else []
+        info[key] = development(a.dataset, pool, a.development, avoid) if a.development else draw(a.dataset, pool)
         (REPOSITORY / "datasets" / a.dataset / "dataset.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
-        print(*info["cases"], sep="\n")
+        print(*info[key], sep="\n")
     elif a.command == "verify":
         from .build import verify
-        sys.exit(0 if all([verify(d) for d in a.dataset or datasets()]) else 1)
+        if a.dev:
+            from .tune import development
+            os.environ["IMBENCH_DATA"] = str(development())
+        sys.exit(0 if all([verify(d, a.dev) for d in a.dataset or datasets()]) else 1)
     elif a.command == "run":
         from .run import run
         run(a.method, a.dataset, a.case, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout, images=a.images)

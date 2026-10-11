@@ -8,7 +8,9 @@ on that exam alone: the prostate, its peripheral zone, the suspected lesion wher
 some exams. The label map is the series' grid with 1 the prostate and 2 the peripheral zone painted over it, so
 that 1 is the gland outside the peripheral zone. The lesion is a map of its own (1 the lesion, empty on an exam
 without one), so that its voxels stay gland or peripheral zone in the label map. The normal region is left out: a
-sample of tissue placed by the reader, not a structure of both exams.
+sample of tissue placed by the reader, not a structure of both exams. A slice of the label map that lies apart from
+the gland, past empty slices, is a stray stroke and is cleared: the first exam of PCAMPMRI-00005 paints the gland
+once more seven empty slices above its top, nearly the contour of the slice ten below (no other exam has a gap).
 The series come from the NBIA API, which needs no account, one folder a series in RAW; all 15 patients, or the ones
 named. The T2, the labels and the lesion are written as NIfTI on the T2's grid, nothing else changed. Needs pydicom,
 SimpleITK and numpy.
@@ -68,6 +70,9 @@ for patient in sys.argv[3:] or sorted(segs):
                     lesion[z][frame > 0] = 1
                 else:
                     label[z][frame > 0] = number
+        filled = np.flatnonzero(label.any((1, 2)))
+        runs = np.split(filled, np.flatnonzero(np.diff(filled) > 1) + 1)
+        label[np.setdiff1d(filled, max(runs, key=len))] = 0  # the gland is one run of slices: a slice apart is a stray stroke
         for name, array in (("labels", label), ("lesion", lesion)):
             image = sitk.GetImageFromArray(array)
             image.CopyInformation(t2)

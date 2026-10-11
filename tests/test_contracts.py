@@ -195,6 +195,25 @@ def test_the_draw_follows_the_seed_the_strata_and_leaves_development_out():
         corpus.descriptor = saved
 
 
+def test_more_development_cases_leave_the_test_cases_as_drawn():
+    from imbench import corpus
+    saved = corpus.descriptor
+    pool = [f"a{i}" for i in range(14)] + [f"b{i}" for i in range(8)] + [f"c{i}" for i in range(5)] + ["a14", "a15", "a16"]
+    spec = {"draw": {"seed": 1, "count": 10, "strata": {k: [n for n in pool if n[0] == k] for k in "abc"}},
+            "development": ["a14", "a15", "a16"]}
+    corpus.descriptor = lambda dataset: spec
+    try:
+        spec["cases"] = corpus.draw("x", pool)
+        more = corpus.development("x", pool, 10)
+        assert len(more) == 10 and more[:3] == ["a14", "a15", "a16"] and not set(more) & set(spec["cases"])
+        assert corpus.draw("x", pool, more) == spec["cases"]           # the test cases stay those drawn
+        assert len(corpus.development("x", pool, 99)) < 99              # never more than the pool can give
+        other = next(n for n in pool if n not in spec["cases"] + spec["development"])
+        assert other not in corpus.development("x", pool, 99, avoid=[other])  # a test patient's other scan never enters
+    finally:
+        corpus.descriptor = saved
+
+
 def test_tuning_ranks_settings_on_development_pairs_only():
     from imbench import tune
     saved = tune.descriptor, tune.tables.load, tables.descriptor

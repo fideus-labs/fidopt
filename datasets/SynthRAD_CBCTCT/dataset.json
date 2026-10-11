@@ -12,10 +12,17 @@
  "development": [
   "pelvis_2PA001",
   "pelvis_2PA002",
-  "pelvis_2PA003"
+  "pelvis_2PA003",
+  "pelvis_2PA056",
+  "pelvis_2PB076",
+  "pelvis_2PB081",
+  "pelvis_2PB050",
+  "pelvis_2PC034",
+  "pelvis_2PC027",
+  "pelvis_2PC097"
  ],
  "truth": {
-  "labels": "TotalSegmentator (task total) run by us on each image",
+  "labels": "TotalSegmentator (task total) on the centre A cases and MRSegmentator on the centre B and C cases, run by us on each image, the same network on both images of a pair",
   "quality": {
    "labels": "automatic"
   }

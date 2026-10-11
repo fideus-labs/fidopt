@@ -8,7 +8,7 @@
   "cbct"
  ],
  "aligned": true,
- "split": "10 patients drawn among the 37 outside development, the first of the two CBCTs of each",
+ "split": "10 patients drawn among the 30 outside development, the first of the two CBCTs of each",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -16,7 +16,14 @@
  "development": [
   "Pancreas-CT-CB_001",
   "Pancreas-CT-CB_002",
-  "Pancreas-CT-CB_003"
+  "Pancreas-CT-CB_003",
+  "Pancreas-CT-CB_030",
+  "Pancreas-CT-CB_008",
+  "Pancreas-CT-CB_038",
+  "Pancreas-CT-CB_007",
+  "Pancreas-CT-CB_023",
+  "Pancreas-CT-CB_010",
+  "Pancreas-CT-CB_018"
  ],
  "truth": {
   "labels": "the stomach with the first two segments of the duodenum (1) and the rest of the small bowel (2), contoured on both images by radiation oncologists and reviewed by two medical physicists, cut to the volume of interest",

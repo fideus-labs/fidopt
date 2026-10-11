@@ -12,7 +12,7 @@
   "T1 with contrast"
  ],
  "aligned": true,
- "split": "10 pairs drawn among the 137 outside development",
+ "split": "10 pairs drawn among the 130 outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -20,7 +20,14 @@
  "development": [
   "VS-SEG-001",
   "VS-SEG-002",
-  "VS-SEG-003"
+  "VS-SEG-003",
+  "VS-SEG-230",
+  "VS-SEG-019",
+  "VS-SEG-149",
+  "VS-SEG-045",
+  "VS-SEG-050",
+  "VS-SEG-165",
+  "VS-SEG-093"
  ],
  "truth": {
   "labels": "the tumour and the cochlea, drawn once by the treating neurosurgeon and physicist and exported into each image by the planning software, then carried through the known deformation",
@@ -41,7 +48,7 @@
  "notes": [
   "The two series are one session in a stereotactic frame: as delivered they are within 0.4 mm of the frame transform (1.4 mm at most), so they leave nothing to register. The corpus therefore deforms the T1 by a known smooth transform (cubic B-spline, knots 40 mm apart, coefficients drawn within 15 mm from the case's seed, datasets/VestibularSchwannoma/warp/), and the truth follows it exactly: the labels are warped with the image, and 300 points drawn in the head are paired through the transform. The deformation is made by us, not by the body; the residual of the frame alignment (0.4 mm on average) stays in the truth.",
   "The tumour (drawn on the T1 in most cases) and the cochlea (on the T2) were contoured once, in consensus by the treating neurosurgeon and physicist with both images, and the planning software (Leksell GammaPlan) exported them into the other image through the transform it computed automatically from the fiducials of the frame's MR indicator box. The two label maps and the two point sets are one delineation seen in two frames: they score how close a method comes to that frame transform at the tumour and the cochlea, not the agreement of two readings.",
-  "The landmarks are the contours' own points (contours.json), which the dataset gives in the frame of each image: the provider's frame transform (inv_T1_LPS_to_T2_LPS.tfm) carries every fixed point onto its moving pair within 1e-12 mm on the 13 cases built. They are the dataset's own pairs, on the anatomy that was treated. The corners of the images would sit in air, where a deformable field is not constrained, and the centroids would give two points a case.",
+  "The landmarks are 300 points drawn inside the head of the fixed image and carried through the known deformation. The dataset's own contour points (contours.json) show that the two images share one frame before it: the provider's frame transform (inv_T1_LPS_to_T2_LPS.tfm) carries every fixed contour point onto its moving pair within 1e-12 mm on the first 13 cases built.",
   "The provider does not state the accuracy of the fiducial registration, and one affine transform cannot hold a difference of distortion between the two sequences: the landmark error is measured against that transform, not against the anatomy itself.",
   "The labels are each image's RT structure set. Where a contour was drawn on the other image, the planning software interpolated it onto this image's slices, so a label is not exactly the contour drawn: through the frame transform itself the two maps overlap with a Dice of 0.84 on the test cases (tumour 0.93, cochlea 0.76), against 0.79 as delivered. The label scores move within that margin; the landmarks are exact.",
   "The two series share the scanner's frame of reference and the head is fixed in the frame: the pair comes aligned by the scanner, as the planner receives it, and is used as delivered, each image on its own grid; the field is asked on the T2's grid. At the contour points this alignment is 0.07 to 1.42 mm from the frame transform (0.39 mm on average). ANTs' rigid stage on mutual information did no better where it worked (0.10 to 0.59 mm) and left VS-SEG-124, whose T2 is a 60 mm slab, 27 mm off along the head's axis. The annotations cannot align the pair without handing over the answer: the labels and the points are the frame transform itself.",

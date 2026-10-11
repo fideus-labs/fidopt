@@ -8,7 +8,7 @@
   "microct"
  ],
  "aligned": true,
- "split": "10 pairs drawn among the 20 outside development, by fixation",
+ "split": "10 pairs drawn among the 13 outside development, by fixation",
  "draw": {
   "seed": 2026,
   "count": 10,
@@ -45,7 +45,14 @@
  "development": [
   "F01",
   "F02",
-  "T01"
+  "T01",
+  "T04",
+  "F05",
+  "T07",
+  "F11",
+  "F13",
+  "T05",
+  "F15"
  ],
  "truth": {
   "labels": "the bony labyrinth, labelled by an expert in the CT and, separately, in the micro-CT, then carried through the known deformation",
@@ -70,7 +77,8 @@
   "The micro-CT (0.061 mm isotropic) is resampled onto the CT's grid (0.156 x 0.156 x 0.2 mm) by the deformation, linearly and without smoothing: what the method receives keeps less of the micro-CT's detail, and some of its noise is aliased.",
   "The micro-CT is not in Hounsfield units: its values reach 15673 in most cases where the CT stops at 3071, and the dataset does not state its scale. It is given as 'microct', so that a method does not apply a CT window to it. In F01 and F02 the provider's resampling left a band of zeros around the rotated micro-CT; where the deformation reaches past the micro-CT's grid, the corpus fills with the image's minimum. Several micro-CTs also hold a small object (3 to 17 mm³ on the cases looked at) at the scanner's ceiling, 15673, where the CT shows water, air or bone; the dataset does not say what it is.",
   "23 specimens from 23 donors (Institute of Anatomy, University of Bern), 15 embalmed with formalin and 8 with Thiel. The identifiers F01 to F15 and T01 to T08 match those counts, so the draw is stratified by fixation: 7 formalin and 3 Thiel test cases.",
-  "The board measures how well a method recovers a synthetic deformation across a change of modality and of resolution, on a small rigid structure. It says nothing of real deformations. The between-specimen pairs the dataset also allows (CT to CT, with the same labels and landmarks) are not built here."
+  "The board measures how well a method recovers a synthetic deformation across a change of modality and of resolution, on a small rigid structure. It says nothing of real deformations. The between-specimen pairs the dataset also allows (CT to CT, with the same labels and landmarks) are not built here.",
+  "In the provider's F12.zip, F12_CT_LABELS.nii is byte for byte F12_CT_RAW.nii: F12 has no CT label. It stays in the pool, so that the stratified draw is unchanged, and is neither a test nor a development case."
  ],
  "cases": [
   "F03",

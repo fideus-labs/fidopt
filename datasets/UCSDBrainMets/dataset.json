@@ -8,7 +8,7 @@
   "mr"
  ],
  "aligned": true,
- "split": "10 pairs drawn among the 297 outside development",
+ "split": "10 pairs drawn among the 290 outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -16,7 +16,14 @@
  "development": [
   "BMETS0001",
   "BMETS0002",
-  "BMETS0003"
+  "BMETS0003",
+  "BMETS0181",
+  "BMETS0299",
+  "BMETS0175",
+  "BMETS0268",
+  "BMETS0094",
+  "BMETS0132",
+  "BMETS0058"
  ],
  "truth": {
   "labels": "SynthSeg's segmentation run by us on each T1c (SynthSeg-robust 2.0 with the cortical parcellation, FreeSurfer 7.4.1): 30 structures (white matter, ventricles, deep grey nuclei, hippocampus, amygdala, cerebellum, brainstem, CSF) and 68 Desikan-Killiany cortical regions, outside the tumour, oedema and resection cavity the dataset segments at that date",

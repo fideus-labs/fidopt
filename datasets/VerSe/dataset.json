@@ -8,7 +8,7 @@
   "ct"
  ],
  "aligned": true,
- "split": "10 pairs drawn among the 110 outside development, by release",
+ "split": "10 pairs drawn among the 103 outside development, by release",
  "draw": {
   "seed": 2026,
   "count": 10,
@@ -135,7 +135,14 @@
  "development": [
   "sub-verse145_sub-verse095",
   "sub-verse505_sub-verse642",
-  "sub-verse716_sub-verse565"
+  "sub-verse716_sub-verse565",
+  "sub-verse591_sub-verse529",
+  "sub-verse600_sub-verse821",
+  "sub-verse596_sub-verse558",
+  "sub-gl047_sub-verse587",
+  "sub-gl016_sub-verse549",
+  "sub-verse762_sub-verse752",
+  "sub-verse599_sub-verse833"
  ],
  "truth": {
   "labels": "the dataset's vertebra masks, one label a vertebra, corrected by hand and approved by radiologists",
@@ -162,7 +169,7 @@
   "The landmarks are the dataset's centroids of the vertebral bodies (VerSe 2019's page), placed by a network and corrected by people where needed; the authors note that centroid annotations vary much within and between raters. One point a vertebra, along the spine: they say nothing of a vertebra's rotation or of the tissue around the spine. A vertebra that either field of view cuts is left out of the landmarks, since its centroid is that of its visible part.",
   "The labels scored are the vertebrae both scans hold, cut ones included: a vertebra the moving scan cuts cannot reach a Dice of 1.",
   "Vertebrae are matched by name (C1 to L6, and T13). Half of the 300 VerSe 2020 subjects were chosen for anatomical variants (transitional vertebrae, 4 or 6 lumbar vertebrae, cervical ribs): a vertebra of one name may not sit at the same level in the two spines. The sacrum, and vertebrae fused with it, are not labelled.",
-  "The two scans come from two patients with unrelated origins (up to 2.7 m apart on the 13 drawn and development pairs). prepare.py moves the moving scan and its mask by the translation that puts the mean of its landmarks onto the mean of the fixed ones, in the header: nothing is resampled, and the orientation stays the scanners' (the two spines' axes are 2 to 13 degrees apart on the test pairs, at most 15 over the 113 pairs). The landmarks therefore prepare the pair, the same way for every method. The least-squares rigid on the landmarks was tried first: the centroids lie along one curve, and it turned one spine around its axis by 23 to 139 degrees on 5 of the 13 drawn and development pairs (by more than 20 degrees on 47 of the 113).",
+  "The two scans come from two patients with unrelated origins (up to 2.7 m apart on the first 13 drawn and development pairs). prepare.py moves the moving scan and its mask by the translation that puts the mean of its landmarks onto the mean of the fixed ones, in the header: nothing is resampled, and the orientation stays the scanners' (the two spines' axes are 2 to 13 degrees apart on the test pairs, at most 15 over the 113 pairs). The landmarks therefore prepare the pair, the same way for every method. The least-squares rigid on the landmarks was tried first: the centroids lie along one curve, and it turned one spine around its axis by 23 to 139 degrees on 5 of the first 13 drawn and development pairs (by more than 20 degrees on 47 of the 113).",
   "Traumatic fractures and bony metastases were left out of both releases. Vertebral fractures (graded in VerSe 2019), degenerative changes and the material of kyphoplasty or spondylodesis are in: a vertebra may change shape between the two spines, and metal may sit in one scan only.",
   "The VerSe 2019 scans were resampled by the authors to about 1 mm (isotropic, or in plane for sagittal series of 2 or 3 mm); the new VerSe 2020 scans keep their own resolution, down to 0.2 mm in plane. The two grids of a pair differ, and the field is asked on the fixed one. The largest test fixed image is 583 x 512 x 1626 voxels: a displacement field on it takes 5.8 GB in single precision.",
   "Some scans fill the space outside the reconstructed field of view with -2048 instead of -1024.",

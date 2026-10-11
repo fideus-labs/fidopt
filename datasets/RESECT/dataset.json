@@ -8,7 +8,7 @@
   "mr"
  ],
  "aligned": true,
- "split": "10 pairs drawn among the 19 outside development",
+ "split": "10 pairs drawn among the 12 outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -16,7 +16,14 @@
  "development": [
   "case01",
   "case02",
-  "case03"
+  "case03",
+  "case18",
+  "case21",
+  "case26",
+  "case25",
+  "case14",
+  "case12",
+  "case19"
  ],
  "truth": {
   "landmarks": "the dataset's expert landmark pairs, 15 or 16 a patient",

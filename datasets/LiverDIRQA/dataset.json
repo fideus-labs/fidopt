@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "landmarks",
- "split": "10 pairs drawn among the 12 that are outside development and that AbdomenDIRQA does not hold, by source",
+ "split": "the 10 pairs that are outside development and that AbdomenDIRQA does not hold",
  "draw": {
   "seed": 2026,
   "count": 10,
@@ -38,7 +38,9 @@
  "development": [
   "case01",
   "case02",
-  "case03"
+  "case03",
+  "case10",
+  "case22"
  ],
  "truth": {
   "landmarks": "the dataset's vessel bifurcation pairs inside the liver, 17 to 140 a pair",

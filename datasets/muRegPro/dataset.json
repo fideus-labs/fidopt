@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "centre",
- "split": "10 pairs drawn among the 62 outside development",
+ "split": "10 pairs drawn among the 55 outside development",
  "draw": {
   "seed": 2026,
   "count": 10
@@ -17,7 +17,14 @@
  "development": [
   "case000000",
   "case000001",
-  "case000002"
+  "case000002",
+  "case000020",
+  "case000060",
+  "case000035",
+  "case000059",
+  "case000047",
+  "case000005",
+  "case000049"
  ],
  "truth": {
   "labels": "the prostate gland, contoured in both images by the challenge's experts",
