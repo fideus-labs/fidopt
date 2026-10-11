@@ -1,0 +1,20 @@
+{
+ "title": "KonfAI app",
+ "device": "gpu",
+ "summary": "A KonfAI app run through baselines-konfai: the variant names the app (fideus-labs/Baselines), which runs its authors' code at a pinned version with the settings its Prediction.yml holds.",
+ "source": "https://github.com/fideus-labs/KonfAI/tree/main/apps/baselines",
+ "version": "baselines-konfai, unreleased",
+ "licence": "Apache-2.0",
+ "paper": "",
+ "board": false,
+ "variant": "app",
+ "variants": {
+  "ConvexAdam_MIND": {
+   "title": "ConvexAdam (MIND), KonfAI app",
+   "summary": "The convexadam_mind baseline as a KonfAI app: the same authors' code at the same commit, the same defaults.",
+   "source": "https://github.com/multimodallearning/convexAdam",
+   "version": "b229e52",
+   "paper": "Siebert et al., MICCAI Workshops 2021"
+  }
+ }
+}
