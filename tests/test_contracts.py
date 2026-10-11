@@ -303,6 +303,7 @@ def test_the_evaluation_takes_the_blocks_a_truth_allows_and_names_the_rows():
         "MOVING_LABELS:FIXED_LABELS:Dice:2": {"x": 0.0},
         "UNWARPED_LABELS:FIXED_LABELS:Dice": {"x": 0.4},
         "MOVING_LABELS_tumour:FIXED_LABELS_tumour:Dice": {"x": 0.9},
+        "MOVING_LABELS_empty:FIXED_LABELS_empty:Dice": {"x": None},  # no label shared: the evaluator's NaN
         "MOVED_LANDMARKS:MOVING_LANDMARKS:TRE": {"x": 1.5}, "MOVED_LANDMARKS:MOVING_LANDMARKS:TRE:Landmarks_0": {"x": 1.0},
         "MOVED_LANDMARKS:MOVING_LANDMARKS:TRE:Landmarks_1": {"x": 2.0}, "FIXED_LANDMARKS:MOVING_LANDMARKS:TRE": {"x": 3.0},
     }}
@@ -312,6 +313,7 @@ def test_the_evaluation_takes_the_blocks_a_truth_allows_and_names_the_rows():
     assert row["hd95"] == 2.0 and row["labels_lost"] == 1 and row["labels"] == [1, 2]  # label 2 erased: infinite, left out
     assert row["per_label"] == {"1": [0.5, 2.0], "2": [0.0, None]}
     assert row["tre"] == 1.5 and row["tre_before"] == 3.0 and row["landmarks"] == 2 and row["tre_p95"] == 1.95
+    assert np.isnan(row["dice_empty"]) and row["labels_empty"] == [] and np.isnan(row["hd95_empty"]) and row["labels_lost_empty"] == 0
 
 
 def test_the_mcp_server_offers_the_tools_and_resources_an_agent_needs():

@@ -137,7 +137,9 @@ def rows(report: dict) -> dict[str, dict]:
             elif len(parts) == 4 and metric == "Jacobian":
                 row[parts[3]] = value  # sdlogj, folds, sdlogj_body, folds_body, sdlogj_mask, folds_mask
             elif len(parts) == 3 and metric == "Dice":
-                row["dice_before" + suffix if output.startswith("UNWARPED") else "dice" + suffix] = value
+                # a null is the evaluator's NaN: a set whose labels the two maps do not share scores nothing
+                row["dice_before" + suffix if output.startswith("UNWARPED") else "dice" + suffix] = float("nan") if value is None else value
+                row.setdefault("per_label" + suffix, {})
             elif len(parts) == 4 and metric in ("Dice", "HausdorffDistance") and not output.startswith("UNWARPED"):
                 label = parts[3]
                 if value is not None and not np.isnan(value):
