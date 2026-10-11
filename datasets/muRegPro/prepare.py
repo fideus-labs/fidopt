@@ -1,5 +1,7 @@
-"""µ-RegPro: one folder a patient, from the challenge's public archive (train.zip of zenodo.org/records/7870105).
+"""µ-RegPro: one folder a pair, from the challenge's two public archives: holdout.zip, its 35 test pairs
+(doi.org/10.5281/zenodo.19414480), and train.zip, its 65 training pairs (zenodo.org/records/7870105).
 
+    python prepare.py holdout.zip OUT
     python prepare.py train.zip OUT
 
 The pair is the transrectal ultrasound (fixed) and the T2 MR (moving) of one prostate, both at 0.8 mm. The label
@@ -26,15 +28,15 @@ def read(name: str) -> sitk.Image:
         return sitk.ReadImage(raw.name)
 
 
-for item in sorted(n for n in archive.namelist() if n.startswith("train/us_images/case")):
-    case = Path(item).name
+for item in sorted(n for n in archive.namelist() if "/us_images/case" in n):
+    split, case = item.split("/")[0], Path(item).name  # holdout or train
     folder = out / case[:-7]
     folder.mkdir(parents=True, exist_ok=True)
     centres = {}
     for side, kind in (("fixed", "us"), ("moving", "mr")):
-        image = read(f"train/{kind}_images/{case}")
+        image = read(f"{split}/{kind}_images/{case}")
         sitk.WriteImage(image, str(folder / f"{side}.nii.gz"), True)
-        masks = sitk.GetArrayFromImage(read(f"train/{kind}_labels/{case}"))  # (mask, z, y, x)
+        masks = sitk.GetArrayFromImage(read(f"{split}/{kind}_labels/{case}"))  # (mask, z, y, x)
         gland = sitk.GetImageFromArray((masks[0] > 0).astype(np.uint8))
         gland.CopyInformation(image)
         sitk.WriteImage(gland, str(folder / f"{side}_labels.nii.gz"), True)

@@ -3801,30 +3801,6 @@
   "reason": "its public successor, µ-RegPro, is in the corpus"
  },
  {
-  "name": "µ-RegPro holdout test set",
-  "url": "https://doi.org/10.5281/zenodo.19414480",
-  "domain": "pelvis",
-  "problem": "prostate T2 MRI to transrectal ultrasound, same patient",
-  "pairs": "holdout test cases of the MICCAI 2023 challenge (count unverified)",
-  "truth": "expert labels and landmarks on both images, as in the challenge",
-  "both": true,
-  "access": "direct",
-  "licence": "CC BY 4.0",
-  "use": "open",
-  "size": "60 MB",
-  "published": "µ-RegPro 2023 challenge results",
-  "status": "to build",
-  "note": "status change: the hidden test set was released on Zenodo in April 2026; the muRegPro corpus entry can add it.",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people"
-   }
-  ],
-  "reason": "The challenge's released test cases (CC BY 4.0, 58 MB) for the muRegPro entry, which now draws from training cases: gives the official split; same problem.",
-  "priority": 2
- },
- {
   "name": "AHOD0831-Tumor-Annotations (on AHOD0831 (COG Hodgkin lymphoma))",
   "url": "https://www.cancerimagingarchive.net/analysis-result/ahod0831-tumor-annotations/",
   "domain": "whole body",

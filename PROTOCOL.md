@@ -104,7 +104,7 @@ another. What changes is the "no registration" line, which becomes the best line
 | LiverDIRQA | rigid, least squares on the landmark pairs | 2.4 mm (1.3 to 6.6) |
 | Mindboggle101 | affine, least squares on the centres of the 62 regions | Dice 0.34 (0.30 to 0.38) |
 | AFIDs | affine, least squares on the 32 fiducial pairs | 2.9 mm (2.3 to 3.9) |
-| muRegPro | the translation that matches the centres of the two gland contours | Dice 0.83, 5.3 mm (2.8 to 9.5) |
+| muRegPro | the translation that matches the centres of the two gland contours | Dice 0.84, 5.8 mm (2.4 to 10.3) |
 | ProstateMRUS | the translation that matches the centres of the two gland contours | Dice 0.82 (0.75 to 0.86) |
 | QINProstateRepeat | the translation that matches the centres of the two gland contours | Dice 0.74 (0.67 to 0.83) |
 | PelvicReference | rigid, least squares on the landmark pairs | 1.9 mm (1.1 to 3.0) |
