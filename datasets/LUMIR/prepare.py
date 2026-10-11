@@ -1,6 +1,6 @@
 """LUMIR (Learn2Reg 2024): one folder a pair of subjects, from the challenge's archive LUMIR_L2R24_TrainVal.zip.
 
-    python prepare.py IMAGES OUT            every pair as an empty folder: the pool `regbench draw LUMIR --from OUT` takes
+    python prepare.py IMAGES OUT            every pair as an empty folder: the pool `imbench draw LUMIR --from OUT` takes
     python prepare.py IMAGES OUT PAIR ...   those pairs written: fixed.nii.gz and moving.nii.gz
 
 IMAGES is the archive's images, extracted into one folder (LUMIRMRI_<id>_0000.nii.gz). LUMIR's brains are OpenBHB's

@@ -24,7 +24,7 @@ nine tenths of each femoral head).
 One structure set is wrong: Pediatric-CT-SEG-D1572D48's draws the large intestine around both shoulders, a femoral head
 in the right shoulder and the small intestine in the air outside the body, which turns the alignment on the centres of
 the structures upside down; its pair 0D53FEEE_D1572D48 stays in the pool of the draw and is never a development case
-(regbench draw --development 10 --avoid).
+(imbench draw --development 10 --avoid).
 """
 import hashlib
 import sys

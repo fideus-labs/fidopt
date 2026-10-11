@@ -17,7 +17,7 @@ TCIA-CTC-6-to-9-mm-polyps.xls on the collection page) give a polyp slice number 
 and a supine series: 1.3.6.1.4.1.9328.50.4.0345, the 55th, has a prone series only. A series that misses slices is
 refused, since read as one grid it would be stretched: the supine series of 1.3.6.1.4.1.9328.50.4.0518 holds 484 of its
 570 slices on NBIA (gaps of 7, 29 and 35 mm), so that patient stays in the pool of the draw and is never a development
-case (regbench draw --development 10 --avoid). Needs pydicom and SimpleITK.
+case (imbench draw --development 10 --avoid). Needs pydicom and SimpleITK.
 """
 import io
 import json

@@ -36,7 +36,7 @@ for case in sys.argv[3:] or info["cases"] + info["development"]:
             shutil.copyfileobj(source, target, 1 << 24)
     for side in ("fixed", "moving"):
         image = sitk.ReadImage(str(folder / f"{side}_CT.nii"))
-        hu = sitk.Cast(sitk.Cast(image, sitk.sitkFloat32) + float(offset), sitk.sitkInt16)  # as regbench/build.py does
+        hu = sitk.Cast(sitk.Cast(image, sitk.sitkFloat32) + float(offset), sitk.sitkInt16)  # as imbench/build.py does
         hu.CopyInformation(image)
         sitk.WriteImage(hu, str(folder / f"{side}_HU.nii.gz"), True)
     print(case, flush=True)

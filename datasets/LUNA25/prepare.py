@@ -2,7 +2,7 @@
 challenge's public training and development set (images zenodo.org/records/14223624, annotations
 zenodo.org/records/14673658).
 
-    python prepare.py LUNA25_Public_Training_Development_Data.csv OUT --pool        one empty folder a pair, for regbench draw
+    python prepare.py LUNA25_Public_Training_Development_Data.csv OUT --pool        one empty folder a pair, for imbench draw
     python prepare.py LUNA25_Public_Training_Development_Data.csv OUT [CASE ...]    the pairs named, or the descriptor's
     TOTALSEG/venv/bin/python prepare.py --labels OUT CASE ...                       then the labels and the lung masks
 

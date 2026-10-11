@@ -16,7 +16,7 @@
   "size": "183 GB",
   "published": "Learn2Reg ThoraxCBCT, OncoReg 2025",
   "status": "to sort",
-  "note": "Source of the Learn2Reg ThoraxCBCT task Catalogues: listed by 0 of 58 catalogue sources read (none; added from the regbench corpus).",
+  "note": "Source of the Learn2Reg ThoraxCBCT task Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
     "task": "registration",
@@ -65,7 +65,7 @@
   "use": "unknown",
   "published": "CyTran (Neurocomputing 2023)",
   "status": "to sort",
-  "note": "Female patients, Romania Catalogues: listed by 0 of 58 catalogue sources read (none; added from the regbench corpus).",
+  "note": "Female patients, Romania Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
     "task": "registration",
@@ -463,7 +463,7 @@
   "use": "open",
   "size": "21.9 GB",
   "status": "to sort",
-  "note": "Synthetic CBCT Catalogues: listed by 0 of 58 catalogue sources read (none; added from the regbench corpus). Simulated CBCT.",
+  "note": "Synthetic CBCT Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus). Simulated CBCT.",
   "other_tasks": [
    {
     "task": "registration",
@@ -661,7 +661,7 @@
   "use": "ask",
   "published": "MM-WHS 2017 (STACOM)",
   "status": "to sort",
-  "note": "Unpaired Catalogues: listed by 0 of 58 catalogue sources read (none; added from the regbench corpus). Unpaired: different patients.",
+  "note": "Unpaired Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus). Unpaired: different patients.",
   "other_tasks": [
    {
     "task": "segmentation",
@@ -758,7 +758,7 @@
   "use": "open",
   "size": "1.5 GB",
   "status": "to sort",
-  "note": "Virtual contrast in 2D Catalogues: listed by 0 of 58 catalogue sources read (none; added from the regbench corpus). Low-energy to recombined (virtual contrast).",
+  "note": "Virtual contrast in 2D Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus). Low-energy to recombined (virtual contrast).",
   "other_tasks": [
    {
     "task": "registration",
@@ -1080,7 +1080,7 @@
   "size": "2 GB",
   "published": "CHAOS challenge (ISBI 2019)",
   "status": "to sort",
-  "note": "Unpaired across modalities Catalogues: listed by 0 of 58 catalogue sources read (none; added from the regbench corpus). Unpaired: different patients.",
+  "note": "Unpaired across modalities Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus). Unpaired: different patients.",
   "other_tasks": [
    {
     "task": "segmentation",
@@ -1301,7 +1301,7 @@
   "use": "open",
   "size": "14.3 GB",
   "status": "to sort",
-  "note": "Contrast mismatch (CT with iodine, CBCT without); small FOV Catalogues: listed by 0 of 58 catalogue sources read (none; added from the regbench corpus). In the registration corpus.",
+  "note": "Contrast mismatch (CT with iodine, CBCT without); small FOV Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus). In the registration corpus.",
   "other_tasks": [
    {
     "task": "segmentation",
@@ -2476,7 +2476,7 @@
   "licence": "none stated; bona fide researchers request access via a short form",
   "use": "ask",
   "status": "to sort",
-  "note": "Healthy brain MR/CT/PET triplets Catalogues: listed by 0 of 58 catalogue sources read (none; added from the regbench corpus). Rare healthy trimodal brain set.",
+  "note": "Healthy brain MR/CT/PET triplets Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus). Rare healthy trimodal brain set.",
   "other_tasks": [
    {
     "task": "registration",
@@ -2894,7 +2894,7 @@
   "use": "open",
   "size": "52 + 11 + 76 GB",
   "status": "to sort",
-  "note": "listed by 0 of 58 catalogue sources read (none; added from the regbench corpus).",
+  "note": "listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
     "task": "registration",
@@ -3108,7 +3108,7 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "status": "to sort",
-  "note": "listed by 0 of 58 catalogue sources read (none; added from the regbench corpus).",
+  "note": "listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
     "task": "registration",
@@ -3642,7 +3642,7 @@
   "size": "4.9 GB",
   "published": "HaN-Seg challenge 2023",
   "status": "to sort",
-  "note": "ND clause blocks redistribution of derived volumes Catalogues: listed by 0 of 58 catalogue sources read (none; added from the regbench corpus).",
+  "note": "ND clause blocks redistribution of derived volumes Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
     "task": "registration",
@@ -3752,7 +3752,7 @@
   "use": "ask",
   "published": "HECKTOR 2021-2025 (MICCAI)",
   "status": "to sort",
-  "note": "listed by 0 of 58 catalogue sources read (none; added from the regbench corpus).",
+  "note": "listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
     "task": "registration",
@@ -5403,7 +5403,7 @@
   "size": "7.7 GB",
   "published": "DeepLIIF (Ghahremani 2022 Nat Mach Intell)",
   "status": "to sort",
-  "note": "Reverse direction (IHC to IF) of the usual virtual IHC task Catalogues: listed by 0 of 58 catalogue sources read (none; added from the regbench corpus).",
+  "note": "Reverse direction (IHC to IF) of the usual virtual IHC task Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
     "task": "registration",
@@ -5625,7 +5625,7 @@
   "use": "open",
   "published": "Dual-branch pix2pix (MICCAI workshop 2024): SSIM, Pearson, PSNR; reused by MIPHEI-ViT and HistoPlexer",
   "status": "to sort",
-  "note": "Small patient count (8 WSIs) Catalogues: listed by 0 of 58 catalogue sources read (none; added from the regbench corpus).",
+  "note": "Small patient count (8 WSIs) Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
     "task": "registration",
@@ -5699,7 +5699,7 @@
   "size": "1 GB",
   "published": "DeepLIIF follow-up (Ghahremani 2023)",
   "status": "to sort",
-  "note": "Small; only registered patches confirmed Catalogues: listed by 0 of 58 catalogue sources read (none; added from the regbench corpus).",
+  "note": "Small; only registered patches confirmed Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
     "task": "registration",
@@ -5857,7 +5857,7 @@
   "size": "~740 GB",
   "published": "Registration benchmark (Lotz 2021), no synthesis results",
   "status": "to sort",
-  "note": "Restained subset is a clean H&E-to-PHH3 synthesis pair Catalogues: listed by 0 of 58 catalogue sources read (none; added from the regbench corpus).",
+  "note": "Restained subset is a clean H&E-to-PHH3 synthesis pair Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
     "task": "registration",

@@ -14,7 +14,7 @@ as datasets/segment.py runs it) on each image, with two differences:
   units, finds little on them. It reads a copy of each image rescaled linearly so that 0 (the air and the background)
   reads -1000 and the most frequent value inside the body (soft tissue) 40. The case keeps the provider's values.
 - The two fields of view do not end at the same levels. The CT's labels are cut to the part the CBCT's grid covers
-  through the case's transform, the build's own (alignment/<case>.tfm, ANTs' rigid stage, computed here by regbench's
+  through the case's transform, the build's own (alignment/<case>.tfm, ANTs' rigid stage, computed here by imbench's
   code and kept when the repository does not hold it yet): no registration can match the rest. The CBCT's labels past
   the CT's grid are dropped by the build, which resamples them onto it.
 It needs SimpleITK, TotalSegmentator (datasets/segment_setup.sh) and, for a new case, ANTs (methods/ants/setup.sh).
@@ -31,7 +31,7 @@ import SimpleITK as sitk
 def labels(out: Path, cases: list[str]) -> None:
     from totalsegmentator.python_api import totalsegmentator
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from regbench.build import alignment
+    from imbench.build import alignment
     for case in cases:
         images = {"fixed": sitk.ReadImage(str(out / case / "ct.nii.gz")), "moving": sitk.ReadImage(str(out / case / "cbct.nii.gz"))}
         maps = {}
