@@ -92,8 +92,8 @@ runs the method itself.
 
 The corpus is not hosted publicly. Each user builds it from the original datasets, and `imbench verify` checks it.
 Members of Fideus Labs can download the private copy instead
-(`huggingface-cli download fideus-labs/ImagingBenchmarks --repo-type dataset --local-dir corpus`); its
-`development/` folder holds the development pairs, the folder to give as `$IMBENCH_DEV`:
+(`huggingface-cli download fideus-labs/ImagingBenchmarks --repo-type dataset --local-dir corpus`); it holds the test
+pairs only, and the development pairs are built from the original datasets (`imbench build <name> --dev`):
 
 ```
 $IMBENCH_DATA/<dataset>/<case>/
