@@ -23,11 +23,24 @@ mask = sitk.Cast(mask != 0, sitk.sitkUInt8)
 if fixed.GetDimension() != 3 or moving.GetDimension() != 3:
     sys.exit(f"corrField needs 3D scalar images: {fixed.GetSize()}, {moving.GetSize()}")
 geometry = lambda im: (im.GetSize(), im.GetSpacing(), im.GetOrigin(), im.GetDirection())
-if geometry(moving) != geometry(fixed):
-    # corrField reads arrays of one size and no geometry: identity resampling, linear, the moving minimum outside
-    moving = sitk.Resample(moving, fixed, sitk.Transform(), sitk.sitkLinear, float(sitk.GetArrayViewFromImage(moving).min()))
-if geometry(mask) != geometry(fixed):
-    mask = sitk.Resample(mask, fixed, sitk.Transform(), sitk.sitkNearestNeighbor, 0)
+# corrField's settings are in voxels (search +-32 then +-8 voxels, patches, keypoint cube), set for the authors' 1 mm
+# grids (Lung250M-4B): an axis finer than 1 mm is run at 1 mm, as the authors resample their scans, and the field goes
+# back onto the fixed grid. Their scans are also cropped to the lungs: a whole chest at a wide field of view that is
+# still above 50 M voxels at 1 mm (LungDIRQA case30, 78 M) is coarsened evenly to 50 M, about 21 GB of VRAM.
+# ponytail: a fixed voxel budget sized for 24 GB GPUs; cropping to the lungs as Lung250M-4B does would keep 1 mm.
+spacing = np.maximum(fixed.GetSpacing(), 1.0)
+spacing = tuple(spacing * max(1.0, (np.prod(np.array(fixed.GetSize()) * fixed.GetSpacing() / spacing) / 50e6) ** (1 / 3)))
+grid = fixed
+if spacing != fixed.GetSpacing():
+    grid = sitk.Image([max(1, round(n * s / t)) for n, s, t in zip(fixed.GetSize(), fixed.GetSpacing(), spacing)], sitk.sitkUInt8)
+    grid.SetSpacing(spacing), grid.SetOrigin(fixed.GetOrigin()), grid.SetDirection(fixed.GetDirection())
+# corrField reads arrays of one size and no geometry: identity resampling onto the grid, linear with the image's minimum
+# outside, nearest with 0 outside for the mask
+on_grid = lambda im, how, outside: im if geometry(im) == geometry(grid) else sitk.Resample(im, grid, sitk.Transform(), how, outside, im.GetPixelID())
+lowest = lambda im: float(sitk.GetArrayViewFromImage(im).min())
+fixed_run = on_grid(fixed, sitk.sitkLinear, lowest(fixed))
+moving = on_grid(moving, sitk.sitkLinear, lowest(moving))
+mask = on_grid(mask, sitk.sitkNearestNeighbor, 0.0)
 
 if os.environ.get("IMBENCH_VARIANT") == "l2r":
     import scipy.ndimage, torch
@@ -36,10 +49,10 @@ if os.environ.get("IMBENCH_VARIANT") == "l2r":
     from corrfield import corrfield  # the organisers' copy
     # their arrays are nibabel's, indexed i, j, k: SimpleITK's are k, j, i
     tensor = lambda image: torch.from_numpy(sitk.GetArrayFromImage(image).transpose(2, 1, 0).copy()).cuda().unsqueeze(0).unsqueeze(0).float()
-    disp = corrfield(tensor(fixed), tensor(mask), tensor(moving), 2.5, 150, 5, 1, 3, 0, 1, 1.4, 0.8, True, [16, 8], [6, 3], [2, 1], [3, 2], ["n", "n"])[0][0].cpu().numpy()
+    disp = corrfield(tensor(fixed_run), tensor(mask), tensor(moving), 2.5, 150, 5, 1, 3, 0, 1, 1.4, 0.8, True, [16, 8], [6, 3], [2, 1], [3, 2], ["n", "n"])[0][0].cpu().numpy()
 else:
     with tempfile.TemporaryDirectory(dir=outdir) as tmp:
-        for name, image in {"fixed": fixed, "moving": moving, "mask": mask}.items():
+        for name, image in {"fixed": fixed_run, "moving": moving, "mask": mask}.items():
             sitk.WriteImage(image, f"{tmp}/{name}.nii.gz")
         subprocess.run([sys.executable, script, "-F", f"{tmp}/fixed.nii.gz", "-M", f"{tmp}/moving.nii.gz",
                         "-m", f"{tmp}/mask.nii.gz", "-O", f"{tmp}/corrfield"], check=True,
@@ -49,8 +62,12 @@ if not np.isfinite(disp).all():
     sys.exit("corrField returned a non-finite displacement")
 
 # voxels along the index axes -> mm along the LPS world axes: u_world = Direction @ diag(spacing) @ u_ijk
-to_world = np.array(fixed.GetDirection()).reshape(3, 3) @ np.diag(fixed.GetSpacing())
+to_world = np.array(grid.GetDirection()).reshape(3, 3) @ np.diag(grid.GetSpacing())
 dvf = sitk.GetImageFromArray((disp @ to_world.T).transpose(2, 1, 0, 3).astype(np.float32), isVector=True)
-dvf.CopyInformation(fixed)
+dvf.CopyInformation(grid)
+if grid is not fixed:  # back onto the fixed grid, linear, the nearest value past the grid's last sample
+    resample = sitk.ResampleImageFilter()
+    resample.SetReferenceImage(fixed), resample.SetInterpolator(sitk.sitkLinear), resample.SetUseNearestNeighborExtrapolator(True)
+    dvf = resample.Execute(dvf)
 sitk.WriteImage(dvf, os.path.join(outdir, "DVF.nii.gz"))
 EOF

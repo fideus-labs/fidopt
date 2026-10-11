@@ -40,9 +40,17 @@ The fixed mask is mandatory: keypoints are taken inside it, so the method is mea
 adapter refuses a missing mask and a mask that is not binary (some layouts name the image itself as the mask). The
 moving mask and the modalities are ignored. GPU only: the authors' code is written for `cuda:0`.
 
-Grids: corrField reads arrays of one size and no geometry, in voxels. A moving image on another grid is resampled onto
-the fixed grid (identity, linear, the moving minimum outside), and a mask on another grid likewise (nearest). Images go
-to the CLI as NIfTI in ITK index order (i, j, k), what `nibabel.get_fdata()` gives it.
+Grids: corrField reads arrays of one size and no geometry, in voxels. Its settings are in voxels too, chosen for the
+authors' grids: Lung250M-4B resamples every scan to 1 mm (`data_curation/process_empire.py`, `process_copd.py`), and
+the Learn2Reg lung tasks come at 1.5 to 1.75 mm. So the adapter runs corrField on the fixed grid with every axis finer
+than 1 mm brought to 1 mm (same origin and direction; linear for the images, each image's minimum outside; nearest for
+the mask, 0 outside), and resamples the field back onto the fixed grid (linear, the nearest value past the last sample).
+Lung250M-4B also crops each scan to the lungs; the adapter does not, so a whole chest at a wide field of view that still
+has more than 50 M voxels at 1 mm is coarsened evenly to 50 M voxels (about 21 GB of VRAM). Lung250M, the Learn2Reg
+sets and ThoraxCBCT (1 mm or coarser) run on their own grid as before; POPI's in-plane 0.78 and 0.98 mm, LUNA25's 0.56
+to 0.74 mm and LungDIRQA's 0.63 to 0.89 mm go to 1 mm, LungDIRQA case30 to 1.16 mm (2026-10-10, see the end of this
+file). A moving image or a mask on another grid is resampled onto that grid the same way. Images go to the CLI as
+NIfTI in ITK index order (i, j, k), what `nibabel.get_fdata()` gives it.
 
 ## Conversion to the benchmark's DVF, and its proof
 
@@ -61,10 +69,10 @@ of the TotalSegmentator labels, mostly outside the lungs, so a weak test): chose
 0.073, components reversed 0.146, negated + reversed 0.077, RAS axes 0.087.
 
 Proof 3, `imbench check corrfield` (a mask of ones): oblique, axis-permuted direction, spacing
-(0.7, 1.1, 2.5) mm, moving shifted by t = (5, -3, 1.5) mm in LPS. Median u = (5.31, -3.44, 1.28) on the fixed grid and
-(5.26, -3.42, 1.31) with the moving on an axis-aligned 1 mm grid: 0.58 and 0.53 mm from t. Wrong readings miss t by
-12.5 mm (negated), 5.3 (components reversed), 12.2 (RAS axes), 8.9 (direction ignored), 8.3 (spacing reversed),
-2.7 (spacing ignored).
+(0.7, 1.1, 2.5) mm, moving shifted by t = (5, -3, 1.5) mm in LPS. Median u = (5.17, -3.44, 1.20) on the fixed grid and
+(5.20, -3.43, 1.19) with the moving on an axis-aligned 1 mm grid: 0.56 and 0.57 mm from t, with the 0.7 mm axis run at
+1 mm (0.58 and 0.53 mm before that change). Wrong readings miss t by 12.3 mm (negated), 5.3 (components reversed),
+12.1 (RAS axes), 8.9 (direction ignored), 7.9 (spacing reversed), 2.6 (spacing ignored).
 
 ## Validation through the benchmark's scorer (laptop GPU, RTX PRO 5000 24 GB)
 
@@ -87,14 +95,15 @@ Published corrField numbers:
 1. Lung250M's landmark TRE is circular for corrField (it is scored against its own output) and favours every
    MIND-based method. corrField must not be ranked on that TRE; the vessel Dice of Lung250M and the manual landmarks of
    the other lung sets are independent.
-2. It needs a lung mask of the fixed image. The layouts have one for LungCT_L2R, EMPIRE10 and Lung250M. LungDIRQA, POPI
-   and ThoraxCBCT name the image itself as the mask: the adapter refuses them until a lung mask is provided.
+2. It needs a lung mask of the fixed image, and is only as good as that mask: the keypoints are taken inside it, the
+   rest of the field is extrapolated. LungCT_L2R, NLST and Lung250M ship one; LungDIRQA and POPI get the lung lobes of
+   TotalSegmentator run on each image. LungDIRQA's were wrong until the corpus rebuilt them (see the end of this file).
 3. Outside the mask the field is a thin-plate-spline extrapolation of the lung keypoints: organ Dice outside the lungs
    barely moves (LungCT_L2R case_001: 0.174 -> 0.183).
 4. Everything is in voxels (search +-32 then +-8 voxels, patches, MIND step): the capture range in mm follows the voxel
-   size, anisotropic on thick slices.
-5. GPU only, no tiling: 7.5-10.6 GB of VRAM on Lung250M volumes; the largest lung volumes (LungDIRQA, 70 M voxels) may
-   not fit 24 GB (not measured).
+   size (at least 1 mm, see Grids), anisotropic on thick slices.
+5. GPU only, no tiling: 7.5-10.6 GB of VRAM on Lung250M volumes. At their own 0.7 mm, LungDIRQA's 512 x 512 scans
+   (95 to 129 M voxels) ran out of 24 GB, every one of them; on the adapter's grid (Grids) they take 15 to 20 GB.
 6. Run-to-run reproducibility on the GPU was not checked beyond the self-check, which gave the same values twice.
 7. `seconds` covers the whole run.sh: Python and torch start-up, the NIfTI rewrite, the CLI, the conversion.
 
@@ -128,3 +137,36 @@ a pair): the keypoints are this baseline's output, and the run here is the organ
 Outside the lungs the organisers' composition leaves large displacements at the volume's borders (SDlogJ of 4.0 over
 the whole image, 21 % of folds): the challenge measures inside the lung mask, where the field is as smooth as the
 default line's.
+
+## LungDIRQA, and the grid rule (2026-10-10)
+
+The first LungDIRQA line was worse than no registration: TRE 9.41 mm against 6.02, five of ten cases without a field.
+Two causes, neither in corrField's settings:
+
+1. The five cases on 512 x 512 grids (case19, 22, 25, 26, 30: 95 to 129 M voxels at 0.63 to 0.89 mm) failed on the
+   RTX 3090: they do not fit 24 GB of VRAM (case19 rerun on the laptop's GPU: 21 GB in use when the CLI's first
+   MIND-SSC call asked for 5 GB more). The Lung250M-4B scans corrField was set for are 13 to 23 M voxels: 1 mm, cropped
+   to the lungs.
+2. The corpus's lung masks were wrong (TotalSegmentator run on the raw files, which store HU + 1024, without the
+   descriptor's offset): 4 to 2771 mL of lung an image instead of 3 to 8.5 L, Dice 0.00 to 0.53 with the lungs. corrField
+   takes its keypoints inside the fixed mask and extrapolates the rest: case05, 09 and 17 ended farther than they
+   started, and with a 12 mL mask (case19) the CLI ran past its 1800 s limit. A dataset fault: the corpus remade the
+   masks and labels on HU on 2026-10-11.
+
+The adapter now runs corrField at 1 mm or coarser (Grids, above) and, past 50 M voxels at 1 mm, coarser still (only
+LungDIRQA case30, 78 M voxels at 1 mm, run at 1.16 mm). On the rebuilt LungDIRQA (laptop GPU): TRE 0.745 mm on all ten
+cases against 6.02 without registration, every case closer (the worst, case25: 4.64 -> 1.50 mm), 15 to 19 GB of VRAM
+on the 512 x 512 scans; Dice 0.330 against 0.271 (unranked). What the change does elsewhere:
+
+| dataset | grid | TRE before -> after the change (identity) |
+|---|---|---|
+| L2R_NLST, 10 cases | unchanged (1.5 mm) | 0.4168 -> 0.4169 mm (9.70), every case within 0.0005 mm; `@l2r` still lands on its own keypoints (0.004 mm on 0101) |
+| Lung250M, L2R_LungCT, L2R_ThoraxCBCT | unchanged (1 mm or coarser) | the same code path as before |
+| POPI, 3 cases | gt 0.78 and ng 0.98 mm in-plane -> 1 mm; mm2 unchanged | 1.061 -> 1.074 mm (9.49): gt 0.82 -> 0.83, ng 1.24 -> 1.27, mm2 1.12 -> 1.12; Dice (unranked) 0.576 -> 0.569 |
+| LUNA25 (no line yet) | 0.56 to 0.74 mm in-plane -> 1 mm | at their own grid 33 to 74 M voxels, several at or past 24 GB |
+
+Where corrField fits at the native grid, the native grid is a few hundredths of a millimetre better (POPI above;
+LungDIRQA case09 with the rebuilt fixed mask: 0.61 mm native, 0.64 mm at 1 mm), but at 47 to 59 M voxels the native runs
+take 23 to 24 GB (the RTX 3090 rows of LungDIRQA's EMPIRE10 cases), and four of those five cases failed at the native
+grid on the laptop's GPU, shared with another process.
+`imbench check corrfield` passes through the new path (Proof 3).

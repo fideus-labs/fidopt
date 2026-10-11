@@ -283,7 +283,9 @@ DINO-Reg is not run: its repository has no licence.
   the authors' Learn2Reg lung submissions; the field then means nothing outside the lungs, so the masked and unmasked
   versions are two lines.
 - **corrField.** `corrfield.py` with its defaults: regularisation 2.5, two non-rigid stages, Foerstner keypoints inside
-  the fixed lung mask, thin-plate spline interpolation. Lung datasets only.
+  the fixed lung mask, thin-plate spline interpolation. Lung datasets only. It runs on the authors' grid: an axis finer
+  than 1 mm is brought to 1 mm, as they resample their scans, and a volume still above 50 million voxels is coarsened
+  evenly (LungDIRQA case30 at 1.16 mm); the field comes back to the fixed grid.
 - **IMPACT-Reg.** `impact-reg-konfai register <preset>` as a user runs it, with the preset's defaults and, since
   2026-10-09, the masks the dataset allows (the 1.8.7 rows ran without them). Its result depends on the machine's
   memory: a pair that fits is registered whole, a larger one by a coarse pass then tiles, and the two paths do not give

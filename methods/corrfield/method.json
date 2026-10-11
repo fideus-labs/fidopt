@@ -4,7 +4,7 @@
  "anatomy": [
   "lung"
  ],
- "summary": "corrfield.py with its defaults: Foerstner keypoints inside the fixed image's lung mask, MIND-SSC, discrete matching, thin-plate splines.",
+ "summary": "corrfield.py with its defaults, on the authors' 1 mm grid or coarser: Foerstner keypoints inside the fixed image's lung mask, MIND-SSC, discrete matching, thin-plate splines.",
  "source": "https://github.com/multimodallearning/Lung250M-4B",
  "version": "53598ca",
  "licence": "Apache-2.0",
