@@ -113,7 +113,8 @@
   "title": "Chest and body CT, inter-patient",
   "datasets": [
    "LCTSC",
-   "PediatricCT"
+   "PediatricCT",
+   "RibSeg"
   ]
  },
  "head-spine-inter": {

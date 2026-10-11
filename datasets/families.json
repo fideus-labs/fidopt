@@ -73,7 +73,8 @@
  ],
  "body-inter-patient": [
   "LCTSC",
-  "PediatricCT"
+  "PediatricCT",
+  "RibSeg"
  ],
  "head-spine-inter-patient": [
   "PDDCA",

@@ -681,29 +681,6 @@
   "reason": "the data needs a request or a data use agreement"
  },
  {
-  "name": "RibSeg v2",
-  "url": "https://github.com/HINTLab/RibSeg",
-  "domain": "thorax",
-  "problem": "rib point clouds and masks from CT (RibFrac), between patients",
-  "pairs": "between shapes",
-  "truth": "rib labels",
-  "both": true,
-  "access": "direct",
-  "licence": "Apache-2.0 (repository)",
-  "use": "open",
-  "published": "listed or used in: Point-cloud shape survey 2025",
-  "status": "to build",
-  "note": "Shape set; the CTs come from RibFrac. Round 4 count: listed in 1 of the 38 round-4 surveys and benchmark papers (Point-cloud shape survey 2025).",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people; listed for segmentation as RibSeg v2"
-   }
-  ],
-  "reason": "24 ribs labelled one by one on RibFrac CTs (morphology output refined by hand); chest CT between patients already covered by LCTSC and PediatricCT; CTs CC BY-NC on Zenodo (60 GB), labels on Google Drive.",
-  "priority": 2
- },
- {
   "name": "RIDER Lung PET-CT",
   "url": "https://www.cancerimagingarchive.net/collection/rider-lung-pet-ct/",
   "domain": "thorax",

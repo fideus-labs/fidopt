@@ -1,0 +1,89 @@
+{
+ "title": "RibSeg v2",
+ "description": "Chest-abdomen CT of two patients, most with rib fractures, from one hospital (RibFrac), their 24 ribs labelled one by one (RibSeg v2), paired by us.",
+ "anatomy": "thorax, abdomen",
+ "setting": "inter-patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "labels",
+ "split": "10 pairs drawn among the 317 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "14_638",
+  "137_449",
+  "570_199",
+  "26_585",
+  "628_66",
+  "649_302",
+  "114_582",
+  "128_609",
+  "298_363",
+  "555_154"
+ ],
+ "truth": {
+  "labels": "the 24 ribs one by one, RibSeg v2's labels: 1 to 12 the left ribs from the first to the twelfth, 13 to 24 the right ones",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://github.com/HINTLab/RibSeg",
+  "https://doi.org/10.1109/TMI.2023.3313627",
+  "https://arxiv.org/abs/2210.09309",
+  "https://docs.google.com/spreadsheets/d/1lz9liWPy8yHybKCdO3BCA9K76QH8a54XduiZS_9fK70",
+  "https://zenodo.org/records/3893508",
+  "https://zenodo.org/records/3893498",
+  "https://zenodo.org/records/3893496",
+  "https://zenodo.org/records/3993380",
+  "https://ribfrac.grand-challenge.org/",
+  "https://arxiv.org/abs/2402.09372",
+  "https://doi.org/10.1016/j.ebiom.2020.103106"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0 (the CTs); the labels carry no licence of their own",
+ "use": "non-commercial",
+ "licence_note": "The four RibFrac records on Zenodo give the CTs under CC BY-NC 4.0, and RibSeg v1's labels (zenodo.org/records/5336592) are CC BY-NC 4.0 too. The v2 labels, a Google Drive file the repository links, state no licence; the repository's Apache-2.0 covers its code. The labels are drawn on the CTs, so the stricter terms are followed: no commercial use.",
+ "notes": [
+  "The labels were made by a program and corrected by people (RibSeg v2 paper, section III-B). For 519 scans RibSeg's morphological pipeline thresholded the CT at 200 HU, cut the ribs from the vertebrae by dilation and erosion, had pieces of clavicle and scapula removed by hand, and numbered the ribs from top to bottom and left to right. For the 127 scans where it failed, one senior radiologist placed ten points along each rib and the rib was grown from that curve. Each step was checked and refined by hand, ribs the morphology lost were added back voxel by voxel, and every label map was checked, refined and confirmed by two junior radiologists and one senior radiologist in consensus (over 400 hours in all). Hence the grade semi-automatic.",
+  "The ribs span the chest wall, from the first ribs to the floating ribs: the board measures how a method carries the rib cage, not the lungs, the heart or the organs of the upper abdomen inside it. On the scans built, the labels stop where the bone stops: the costal cartilages, the sternum, the clavicles, the scapulae and the spine are not labelled. A rib is thin: a few millimetres of error cost much of its overlap, so Dice is harsher here than on an organ and HD95 tells more at the start.",
+  "A rib the scan does not hold is absent from that patient's labels, and the scorer counts only the ribs both patients hold: 238 of the 240 rib pairs of the test cases; the two left out are the 12th pair, which the scan of RibFrac475 (partly scanned, 270 mm long) does not reach. The development pairs count 228 of 240 (RibFrac570 lacks ribs 9 to 12 on both sides, RibFrac114 and 302 the 12th pair). The description sheet lists 70 scans with ribs missing, 40 of them the 12th ribs only; it also lists RibFrac404 as missing ribs 7 to 12, while its labels hold all 24 at their usual volumes.",
+  "The scans were collected for rib fractures: 5,304 fractures in RibFrac's 660 patients. Among the test patients whose fracture labels are public, 16 hold 2 to 25 fractures each and one (RibFrac475, partly scanned) none; the labels of RibFrac's test set (RibFrac539, 581 and 587 here) are not public. A displaced or segmental fracture moves the pieces of a rib, and some patients carry metal (RibFrac283, with 25 fractures, has metal on its ribs; the description sheet lists 99 scans as challenging, for metal, a shifted HU scale, scoliosis, short floating ribs or missing ribs): no registration between two patients matches those pieces exactly.",
+  "The scans come in their scanner's frame, two patients' frames up to 40 cm apart on the test pairs (1.5 m on two development pairs): as delivered the ribs of a test pair overlap little or not at all (Dice 0.006 on average and 0 on eight pairs, HD95 32 to 276 mm; on 475_28 the two rib cages are 40 cm apart). The corpus aligns them once: the least-squares rigid transform on the centroids of the ribs both patients hold, as AMOS_CTCT (turns of 2.5 to 6.4 degrees). What is left on the 10 test pairs: Dice 0.056 (0.001 to 0.25, median 0.031), HD95 32 mm (22 to 52), the matching ribs' centroids 21 mm apart on average. Two pairs lose the few hundredths of Dice that ribs crossing by chance gave them as delivered (112_34 from 0.042 to 0.013, 404_55 from 0.019 to 0.001) while their HD95 drops (32 to 27 mm, 67 to 52 mm). The labels therefore prepare the pair, the same way for every method; the difference in size between two patients is left to the methods (on 404_55 the second rib cage is much smaller, and the matching ribs stay 35 mm apart). A rib cut by the edge of a scan pulls its centroid: on the two development pairs whose short scans cut 8 and 10 ribs (570_199, 649_302) the transform turns the second patient by 13 and 16 degrees, still better than the scanner frames (HD95 44 and 20 mm against 102 and 217); of the test pairs only 475_28 has more than the first ribs cut (10 of its 22), and it starts among the closest (HD95 22 mm).",
+  "ANTs' rigid on mutual information, the protocol's first choice, was tried on 8 test pairs: matching the images as a whole, it leaves the matching ribs further apart on every pair (centroids 31 mm apart on average against 21 mm) and HD95 higher on 6 of 8 (34 mm against 31), while its Dice, a few hundredths either way, is higher on 5; it was killed for memory (10 GB) on 404_55. The least-squares affine on the rib centroids is free along one direction, since the centroids lie close to one surface (their spread across it a tenth of their spread along it): it squashed one axis to 0.05 to 0.56 of its length on nine of the ten pairs and stretched one by 1.7 on the tenth (HD95 93 mm on average).",
+  "One CT a patient. The 654 patients whose ribs are labelled are put in the order of sha256(\"2026:RibSeg:<patient>\") and paired two by two (prepare.py): 327 pairs, each patient in one pair only. The six patients left out have no rib labels (RibFrac452, 485 and 490, partly scanned for the lungs) or labels the description sheet marks wrong (RibFrac462, 471 and 487): the six the paper calls unqualified. RibFrac's own split (420 training, 80 validation, 160 test patients) is for fracture detection; the pairs mix the three. The pairing is ours: no outside number to compare with.",
+  "The CTs are as RibFrac converted them from DICOM at Huadong Hospital (Fudan University, Shanghai), on two scanners, a GE Revolution CT and a Siemens Somatom Definition Flash (RibFrac challenge paper); the files do not say which scanner made a scan, so the draw has no strata. On the 40 scans built: 512 x 512 slices of 0.58 to 0.86 mm, 0.9 to 1.25 mm apart, 179 to 466 mm long. Some scans hold -3024 outside the reconstructed circle, some are stored as 32-bit integers: left as they are."
+ ],
+ "cases": [
+  "112_34",
+  "165_255",
+  "1_587",
+  "227_7",
+  "238_581",
+  "283_197",
+  "33_59",
+  "383_539",
+  "404_55",
+  "475_28"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, made by a program and corrected by people"
+  }
+ ]
+}
