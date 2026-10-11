@@ -134,7 +134,7 @@ Each folder holds everything for one method: `setup.sh` installs the authors' co
 network weights, checked against their hash), `run.sh` registers one pair, `method.json` gives its source, version,
 licence and paper, and `NOTES.md` says exactly what runs and how it compares with the official configuration.
 
-Every baseline is also a [KonfAI app](https://huggingface.co/fideus-labs/Baselines), checked against its `methods/`
+Every baseline is also a [KonfAI app](https://huggingface.co/VBoussot/ImpactReg), checked against its `methods/`
 line: the same authors' code at the same pin, the settings in a `Prediction.yml`. `pip install baselines-konfai`,
 then `baselines-konfai register ANTs_SyN -i fixed.nii.gz -i moving.nii.gz -o out` registers a pair anywhere;
 `imbench run konfai_app@ANTs_SyN <dataset>` runs it through the benchmark.

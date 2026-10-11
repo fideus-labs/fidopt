@@ -1,7 +1,7 @@
 {
  "title": "KonfAI app",
  "device": "gpu",
- "summary": "A KonfAI app run through baselines-konfai: the variant names the app (fideus-labs/Baselines), which runs its authors' code at a pinned version with the settings its Prediction.yml holds.",
+ "summary": "A KonfAI app run through baselines-konfai: the variant names the app (VBoussot/ImpactReg), which runs its authors' code at a pinned version with the settings its Prediction.yml holds.",
  "source": "https://github.com/fideus-labs/KonfAI/tree/main/apps/baselines",
  "version": "baselines-konfai, unreleased",
  "licence": "Apache-2.0",

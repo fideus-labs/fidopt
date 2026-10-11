@@ -1,6 +1,6 @@
 #!/bin/bash
 # A KonfAI app as a method: the app named by the variant (konfai_app@<app>) runs through baselines-konfai,
-# which fetches it from the Hugging Face repository fideus-labs/Baselines (or $BASELINES_KONFAI_REPO, a directory
+# which fetches it from the Hugging Face repository VBoussot/ImpactReg (or $BASELINES_KONFAI_REPO, a directory
 # of app folders) and the authors' code at its pin.
 #   run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_MASK]
 # Writes OUTDIR/DVF.nii.gz: the app's DisplacementField, on the fixed grid, in mm along the ITK (LPS) world axes.
