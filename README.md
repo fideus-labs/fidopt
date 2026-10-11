@@ -11,8 +11,8 @@
 
 <p align="center">
   <a href="https://github.com/fideus-labs/ImagingBenchmarks/actions/workflows/tests.yml"><img src="https://github.com/fideus-labs/ImagingBenchmarks/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
-  <img src="https://img.shields.io/badge/datasets-85-3d6bff" alt="85 datasets">
-  <img src="https://img.shields.io/badge/test%20pairs-920-3d6bff" alt="920 test pairs">
+  <img src="https://img.shields.io/badge/datasets-86-3d6bff" alt="86 datasets">
+  <img src="https://img.shields.io/badge/test%20pairs-930-3d6bff" alt="930 test pairs">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-0e1a42" alt="Apache 2.0"></a>
 </p>
 
@@ -38,7 +38,7 @@ trusted service how good it is, and iterate, the way a person submits to a chall
 
 It takes the whole evaluation off your hands and keeps it the same for everyone.
 
-- **One corpus, built once.** 85 datasets and 920 test pairs, with official splits where they exist and a seeded draw
+- **One corpus, built once.** 86 datasets and 930 test pairs, with official splits where they exist and a seeded draw
   elsewhere, a checksum for every file, no image in two datasets, and every pair aligned the same way for every
   method. You fetch cases; you do not prepare data.
 - **Ground truth made by people.** Every main track is scored on labels or landmarks that experts drew, placed or
@@ -58,7 +58,7 @@ It takes the whole evaluation off your hands and keeps it the same for everyone.
 - **More methods, more datasets.** Since the pipeline is ours, you compare with every baseline on every dataset of
   the corpus in the time it used to take to set up one.
 - **Tuning in plain sight.** Defaults compete with defaults; settings chosen for a task are a separate line, shown
-  next to the board and never ranked with it. Across 85 datasets, how much a method owes to one dataset shows.
+  next to the board and never ranked with it. Across 86 datasets, how much a method owes to one dataset shows.
 - **Methods you can reuse.** A method on the official board is a KonfAI app, published with its line: see below.
 
 ## Three tasks, one set of contracts
@@ -98,7 +98,7 @@ stands next to the baselines. The server is a thin layer over the same commands 
 | Fluorescence microscopy, between animals | NeuroPAL worm heads | identified neurons |
 | Mouse micro-CT, same animal | mice re-positioned between sessions, tumours that grow | organ labels |
 | Chest and body CT, two patients | LCTSC, Pediatric-CT-SEG (children), RibSeg (the 24 ribs) | organ and rib labels |
-| Head, neck and spine, two patients | PDDCA, VerSe, Spine-generic, inner ear CT, tongue muscles MR | labels, landmarks |
+| Head, neck and spine, two patients | PDDCA, VerSe, Spine-generic, inner ear CT, tongue muscles MR, teeth CBCT | labels, landmarks |
 | Knee MR, two patients | OAI-ZIB knees, osteoarthritis grades 0 to 4 | bone and cartilage labels |
 | Hand MR, two poses, same patient | PIANO right hands | joint landmarks |
 | Brain MR, two subjects | Mindboggle-101, AFIDs, Learn2Reg Hippocampus, UltraCortex (9.4 T), M-CRIB neonates | labels, landmarks |

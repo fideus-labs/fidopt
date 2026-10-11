@@ -81,7 +81,8 @@
   "VerSe",
   "SpineGeneric",
   "InnerEarCT",
-  "TongueMR"
+  "TongueMR",
+  "ToothCBCT"
  ],
  "knee-inter-patient": [
   "KneeMR"

@@ -1,0 +1,93 @@
+{
+ "title": "STS-3D-Tooth",
+ "description": "Dental cone-beam CT of two patients, the same side or region of the jaws in both, with the teeth labelled by hand (the 22 labelled crops of STS-3D-Tooth), paired by us.",
+ "anatomy": "head and neck",
+ "setting": "inter-patient",
+ "modalities": [
+  "cbct",
+  "cbct"
+ ],
+ "aligned": false,
+ "alignment": "landmarks",
+ "split": "10 pairs drawn among the 11 that the 22 crops make; the eleventh is the development pair",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "truth": {
+  "labels": "the dataset's tooth masks, every tooth in one label (no tooth numbers): drawn slice by slice in ITK-SNAP by dentists, or proposed by a 2D network and corrected by hand, then reviewed by senior dentists",
+  "landmarks": "the centre of each tooth that both images hold, as TotalSegmentator (task teeth) run by us numbers them, 4 to 15 a pair: they align the pair, and their error is shown, never ranked",
+  "fdi": "TotalSegmentator's 32 teeth (task teeth, run by us on each image), each by its FDI number: shown, never ranked",
+  "quality": {
+   "labels": "semi-automatic",
+   "landmarks": "automatic",
+   "fdi": "automatic"
+  }
+ },
+ "unranked": [
+  "tre"
+ ],
+ "origin": [
+  "https://zenodo.org/records/10597292",
+  "https://huggingface.co/datasets/MedOtter/STS-3D-Tooth",
+  "https://doi.org/10.1038/s41597-024-04306-9",
+  "https://arxiv.org/abs/2407.13246",
+  "https://arxiv.org/abs/2206.08778"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "non-commercial",
+ "licence_note": "The Zenodo record and the Hugging Face copy give CC BY 4.0, and the data paper says the ethics committee approved publication under CC BY. The same paper says the patients consented to their de-identified data being used for non-commercial academic communication, open sharing included, and the challenge paper gives the challenge's data licence as CC BY-NC-ND. The patients' consent is the stricter reading and is followed: non-commercial use only.",
+ "notes": [
+  "The labels are the release's tooth masks: every tooth in one label, the value 1, without tooth numbers (the Hugging Face card speaks of FDI numbers; the files hold none). The data paper: 20 trained dental practitioners labelled the CBCTs, first by hand in ITK-SNAP (slice by slice in the axial view, then corrected in the coronal and sagittal views), then with a 2D network (R2 U-Net) whose proposals they corrected by hand, round after round, so that every CT was corrected by hand; 6 experienced dentists verified the work. The challenge paper: dentists drew the teeth slice by slice in ITK-SNAP, and other dentists graded each annotation and had the poor ones redrawn. Part of the 3D set comes from CTooth, whose 22 volumes four dental trainees drew by hand in ITK-SNAP (about 6 hours a volume, and 1 hour to check it). The release does not say which crop went which way: the grade is semi-automatic. No agreement between raters is given.",
+  "One label for all the teeth: the overlap rewards a field that puts teeth on teeth, not each tooth on its own, and a field that slides a row by one tooth loses little of it. The label holds the pulp; the jaw bones, the canals and the soft tissue are not labelled. Ten masks hold 800 to 14,863 specks under 1 mm³ (about 1 % of the teeth at most), kept as delivered: they count in HD95.",
+  "The two fields of a pair show the same side, not the same teeth. Each image's teeth are cut to the other image's round field through the alignment (prepare.py), so that the two maps hold only teeth both scans show: on the test pairs 0 to 63 % of a fixed mask is cut (the most where the moving field is 40 mm wide: 008_017, 013_009) and 0 to 43 % of a moving one. A tooth one patient lacks stays, without a counterpart.",
+  "The teeth are numbered by TotalSegmentator's task teeth (open), run by us on each image: its teeth overlap the experts' masks at Dice 0.59 to 0.92 on the 22 crops (median 0.84). It mixes the sides on the two crops that hold molars only: three molars of ROI_L_007, a left crop, called right ones (17, 46, 47), and the molars of ROI_L_009 numbered on both sides; those teeth find no counterpart. Counting the teeth of at least 0.05 cm³ on both images, a test pair shares 4 to 15 (median 10); 013_009 and 021_007 share four. The centres of those teeth are the landmarks (each within 0.84 mm of its tooth: a centre falls in the pulp or between the roots); the numbered teeth, cut like the masks, are the label set fdi. Both are automatic, shown, never ranked.",
+  "The crops carry no scanner frame: each grid is centred on the world's origin, so that as delivered the centres of the two fields coincide (teeth Dice 0.04 to 0.30 on the 11 pairs). ANTs' rigid stage on mutual information, which uses no annotation, failed on most pairs (Dice 0.01 to 0.29, the same teeth 6 to 53 mm apart), and the translation that matches the centres of the two teeth masks leaves the same teeth 15 to 22 mm apart where the two fields hold different teeth. The corpus aligns each pair once: the least-squares rigid on the tooth-centre landmark pairs. The network's numbers therefore prepare the pair, the same way for every method; the experts' masks play no part in it. Four points on two pairs are too few for an affine fit: the transform is rigid, and the difference in size between two people's teeth is left to the methods. Checked by eye on the 11 pairs: the moving teeth lie on the fixed ones in every view. What is left of the landmarks is the difference between two people's arches, 2.9 mm on the test pairs (1.2 to 7.1, the most on 013_009, whose ROI_L_009 the network numbers poorly); ranked, that error would reward a field that leaves the teeth where the alignment put them: it is shown, never ranked. What is left on the 10 test pairs: Dice 0.54 (0.41 to 0.61), HD95 5.4 mm (3.6 to 9.4), tooth by tooth (fdi) Dice 0.44 (0.13 to 0.61).",
+  "One scan a patient (the challenge paper): the 22 crops are 22 patients, whom the release does not name, nor the hospital or the scanner of a crop. The pairing is ours, two crops of one side (prepare.py), each crop in one pair only: 5 pairs of left crops, 4 of right ones, the front teeth with a whole arch (008_017) and a whole arch with a right crop (019_006); 003_015 is the development pair. No outside number to compare with: STS-Tooth is a segmentation dataset (the MICCAI 2023 and 2024 STS challenges).",
+  "Each image is one patient's crop as the release gives it: 512 x 512 x 400 voxels of 0.156 x 0.156 x 0.15 mm, 80 x 80 x 60 mm (0.078 mm in the plane on ROI_L_009 and ROI_L_017: 40 x 40 x 60 mm), the scan's round field inscribed in each slice. Most hold the teeth of one side, upper and lower; ROI_L_008 and ROI_L_019 the whole arch, ROI_L_017 the front teeth. The values are 16-bit integers from -1000 (air, and outside the round field) to 3095, on a scale like Hounsfield units, not calibrated: the teeth read 980 to 1460 at their median. The top slice of 12 crops holds the constant 2, and so do the edge row and column of every slice of ROI_L_017. The field is asked on the fixed image's grid: 105 million voxels, 1.3 GB for a displacement field in single precision.",
+  "The spacing is the files' own, and real. The copy used holds the Zenodo archive's files byte for byte (prepare.py), and the teeth measure their size: on the 22 masks the components that hold one tooth are mostly 16 to 27 mm long, 6.6 to 9.4 mm across for single-rooted teeth and about 12 for molars; on ROI_L_017, at 0.078 mm in the plane, a canine is 27.3 x 9.1 x 6.7 mm. The papers give the acquisition, not each crop's: 640 x 640 pixels and slices of 0.25 to 0.3 mm on a HiRes3D-Plus at three Chinese hospitals, 2020 to 2022, before dental surgery, 422 patients aged 10 to 82 (the data paper); an Instrumentarium OP300 with slices of 0.25 mm (the challenge paper) or 0.25 to 0.3 mm (CTooth). The crops lie on finer grids, resampled by the provider, who does not say how. The release's 10 labelled full-field scans (Integrity) carry 1 mm voxels in their header, which are not their size: they are not used.",
+  "prepare.py keeps the masks' label 1 and clears what is painted beyond the teeth: the top slice of 12 masks (2, or 4 on ROI_L_001) and the edge row and column of every slice of ROI_L_017 (2), where the images hold the constant 2, and, in label 1 itself, two whole slices of ROI_L_001 (1.9 of its 7.6 cm³) and most of one slice of ROI_L_017. The 12 crops with the painted top slice are on grids of 0.1559 mm, the 10 others on 0.15625 mm (two on 0.078): two batches, which the release does not explain."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CBCT.nii.gz",
+   "moving": "moving_CBCT.nii.gz",
+   "fixed_labels": "fixed_teeth.nii.gz",
+   "moving_labels": "moving_teeth.nii.gz",
+   "other_labels": {
+    "fdi": [
+     "fixed_fdi.nii.gz",
+     "moving_fdi.nii.gz"
+    ]
+   },
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its tooth masks on every image, drawn or corrected by people"
+  }
+ ],
+ "cases": [
+  "001_018",
+  "002_012",
+  "004_022",
+  "008_017",
+  "010_020",
+  "011_016",
+  "013_009",
+  "014_005",
+  "019_006",
+  "021_007"
+ ],
+ "development": [
+  "003_015"
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "003_015/fixed.nii.gz": "3511eaf70ee0573dd3c41a78800667b9c39dbda378e9c68dc54a755da023e0d5",
+ "003_015/moving.nii.gz": "3e6817295e7461f2feeebaf6ad87775b5bee8e4cc96bda852b50ec512edbf591",
+ "003_015/truth/fixed_labels.nii.gz": "a27dcf5b00adf8db37dda22d6ec89c560bf61e18747e4d6582aa463cd65c9c09",
+ "003_015/truth/fixed_labels_fdi.nii.gz": "3cf5642833652df560308f401214ab5ab0e70cd488f6f21b69b5add7f91d50c6",
+ "003_015/truth/fixed_landmarks.csv": "29620452aac127cc483e03ee1ed46cf2115518c36345d9a6a8ffe7c3d7a8cfa3",
+ "003_015/truth/moving_labels.nii.gz": "4e409130c4ed5a5266bf89ef37c89dcf615ee463ee954edad0fff867412ac538",
+ "003_015/truth/moving_labels_fdi.nii.gz": "fd2663755d3087ae9de273ab164d10a14112b05eb4420dc57187bfee89a022d5",
+ "003_015/truth/moving_landmarks.csv": "66ad9c0f359e4cd9826ff7d2d849fe22e9ba90070acc2c97e343ffe0482b31bf"
+}

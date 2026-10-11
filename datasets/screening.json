@@ -9099,23 +9099,6 @@
   "reason": "the download needs an account"
  },
  {
-  "name": "STS-3D-Tooth",
-  "url": "https://huggingface.co/datasets/MedOtter/STS-3D-Tooth",
-  "domain": "head and neck",
-  "problem": "dental CBCT, inter-patient",
-  "pairs": "22 labelled ROI volumes, about 11 pairs",
-  "truth": "every tooth labelled by FDI number",
-  "both": true,
-  "access": "direct",
-  "licence": "CC BY 4.0",
-  "use": "open",
-  "status": "to build",
-  "note": "No same-patient pairs; the 10 whole-skull volumes lost their real spacing.",
-  "other_tasks": [],
-  "reason": "Dental CBCT is new to the corpus, but only 22 labelled ROI crops between patients (about 11 pairs), no same-patient pairs.",
-  "priority": 2
- },
- {
   "name": "STSR 2025/2026 Task 2: CBCT-IOS teeth registration",
   "url": "https://www.codabench.org/competitions/16042/",
   "domain": "head and neck",
