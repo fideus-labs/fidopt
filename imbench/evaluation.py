@@ -108,6 +108,8 @@ def blocks(dataset: str, cases: list[Case], warped: Path) -> tuple[tuple[dict, d
         # onto the field's grid, the fixed image's: a moving map on its own grid is scored there, as the protocol says
         transforms[f"MOVING_LABELS{suffix}"] = [Resample(reference="{case}", reference_group="DVF", field_group="DVF", interpolation="nearest"),
                                                 Save(f"{warped}:mha", f"WARPED_LABELS{suffix}")]
+        # the "before" on the same grid, through no field: what the zero field gives
+        transforms[f"UNWARPED_LABELS{suffix}"] = [Resample(reference="{case}", reference_group="DVF", interpolation="nearest")]
         small[f"WARPED_LABELS{suffix}"] = {f"FIXED_LABELS{suffix}": [HausdorffDistance(95.0, scored)]}
     if any(case.landmarks for case in cases):
         small["MOVED_LANDMARKS"] = {"MOVING_LANDMARKS": [TRE()]}

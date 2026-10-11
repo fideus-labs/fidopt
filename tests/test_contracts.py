@@ -292,7 +292,7 @@ def test_the_evaluation_takes_the_blocks_a_truth_allows_and_names_the_rows():
     case = Case("L2R_OASIS", "x", folder)
     (metrics, transforms), (small, _) = evaluation.blocks("L2R_OASIS", [case], folder / "Warped")
     assert set(metrics) == {"DVF", "MOVING_LABELS", "UNWARPED_LABELS", "MOVING_LABELS_tumour", "UNWARPED_LABELS_tumour"}
-    assert list(metrics["DVF"]) == ["ONES;BODY"] and set(transforms) == {"MOVING_LABELS", "MOVING_LABELS_tumour"}
+    assert list(metrics["DVF"]) == ["ONES;BODY"] and set(transforms) == {"MOVING_LABELS", "MOVING_LABELS_tumour", "UNWARPED_LABELS", "UNWARPED_LABELS_tumour"}
     assert set(small) == {"WARPED_LABELS", "WARPED_LABELS_tumour"}  # HD95 on the saved warped maps, apart
     # a dataset without landmarks or masks asks for none: a group no case holds is refused by the evaluator
     assert "MOVED_LANDMARKS" not in small
