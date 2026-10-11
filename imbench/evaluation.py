@@ -21,23 +21,25 @@ import SimpleITK as sitk
 from . import fields
 from .corpus import Case, descriptor
 
-#: The labels scored on a dataset: the descriptor's, or every label its truth holds.
-_LABELS: dict[str, list[int]] = {}
+#: The labels scored on a dataset, per label set: the descriptor's, or every label its fixed maps hold.
+_LABELS: dict[tuple[str, str], list[int]] = {}
 
 
-def labels(dataset: str, cases: list[Case]) -> list[int]:
-    """The dataset's label list: ``"labels"`` in the descriptor, otherwise the labels its fixed maps hold, read once."""
-    if dataset not in _LABELS:
+def labels(dataset: str, cases: list[Case], suffix: str = "") -> list[int]:
+    """The dataset's label list for a set (``""`` the labels, ``"_<set>"`` another set): ``"labels"`` in the
+    descriptor for the main set, otherwise the labels the fixed maps of the set hold, read once."""
+    if (dataset, suffix) not in _LABELS:
         info = descriptor(dataset)
         held: set[int] = set()
-        if "labels" in info:
+        if not suffix and "labels" in info:
             held = {int(k) for k in info["labels"]}
         else:
             for case in cases:
-                if case.labels:
-                    held |= {int(v) for v in np.unique(sitk.GetArrayFromImage(sitk.ReadImage(str(case.labels[0]))))}
-        _LABELS[dataset] = sorted(held - {0})
-    return _LABELS[dataset]
+                pair = case.labels if not suffix else case.other_labels.get(suffix[1:])
+                if pair:
+                    held |= {int(v) for v in np.unique(sitk.GetArrayFromImage(sitk.ReadImage(str(pair[0]))))}
+        _LABELS[(dataset, suffix)] = sorted(held - {0})
+    return _LABELS[(dataset, suffix)]
 
 
 def _stage(source: Path, destination: Path) -> None:
@@ -64,8 +66,16 @@ def stage(case: Case, field: Path, folder: Path) -> None:
     sets = {"": case.labels, **{f"_{name}": pair for name, pair in case.other_labels.items()}}
     for suffix, pair in sets.items():
         if pair:
-            _stage(pair[0], folder / f"FIXED_LABELS{suffix}.mha")
-            _stage(pair[1], folder / f"MOVING_LABELS{suffix}.mha")
+            fixed_labels, moving_labels = (sitk.ReadImage(str(p)) for p in pair)
+            # Learn2Reg's rule: a label one of the two maps lacks is not scored. The evaluator scores the labels the
+            # reference holds, so those the moving map lacks are taken out of the fixed map here.
+            held = np.unique(sitk.GetArrayViewFromImage(moving_labels))
+            array = sitk.GetArrayFromImage(fixed_labels)
+            array[~np.isin(array, held)] = 0
+            shared = sitk.GetImageFromArray(array)
+            shared.CopyInformation(fixed_labels)
+            sitk.WriteImage(shared, str(folder / f"FIXED_LABELS{suffix}.mha"), False)
+            sitk.WriteImage(moving_labels, str(folder / f"MOVING_LABELS{suffix}.mha"), False)
             shutil.copy(folder / f"MOVING_LABELS{suffix}.mha", folder / f"UNWARPED_LABELS{suffix}.mha")  # left where it is: the "before"
     if case.landmarks:
         fixed_points, moving_points = (np.loadtxt(p, delimiter=",", ndmin=2) for p in case.landmarks)
@@ -84,7 +94,6 @@ def blocks(dataset: str, cases: list[Case], warped: Path) -> tuple[tuple[dict, d
     from konfai.data.transform import Resample, Save
     from konfai.metric.measure import TRE, Dice, HausdorffDistance, Jacobian
 
-    scored = labels(dataset, cases)
     masks = {"ONES": "", "BODY": "_body"}
     if any(case.fixed_mask for case in cases):
         masks["FIXED_MASK"] = "_mask"
@@ -93,9 +102,11 @@ def blocks(dataset: str, cases: list[Case], warped: Path) -> tuple[tuple[dict, d
     small: dict = {}
     sets = ([""] if any(case.labels for case in cases) else []) + [f"_{name}" for case in cases for name in case.other_labels]
     for suffix in dict.fromkeys(sets):
+        scored = labels(dataset, cases, suffix)
         volumes[f"MOVING_LABELS{suffix}"] = {f"FIXED_LABELS{suffix}": [Dice(scored)]}
         volumes[f"UNWARPED_LABELS{suffix}"] = {f"FIXED_LABELS{suffix}": [Dice(scored)]}
-        transforms[f"MOVING_LABELS{suffix}"] = [Resample(field_group="DVF", interpolation="nearest"),
+        # onto the field's grid, the fixed image's: a moving map on its own grid is scored there, as the protocol says
+        transforms[f"MOVING_LABELS{suffix}"] = [Resample(reference="{case}", reference_group="DVF", field_group="DVF", interpolation="nearest"),
                                                 Save(f"{warped}:mha", f"WARPED_LABELS{suffix}")]
         small[f"WARPED_LABELS{suffix}"] = {f"FIXED_LABELS{suffix}": [HausdorffDistance(95.0, scored)]}
     if any(case.landmarks for case in cases):
