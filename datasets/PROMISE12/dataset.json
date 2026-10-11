@@ -1,0 +1,124 @@
+{
+ "title": "PROMISE12",
+ "description": "Prostate T2 MR of two patients of one centre, from the four centres of the PROMISE12 challenge (its test and live-challenge cases), paired by us.",
+ "anatomy": "prostate",
+ "setting": "inter-patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "centre",
+ "split": "10 pairs drawn among the 24 pairs of the challenge's test and live cases, by centre; 10 development pairs among the 14 others",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "HK (Siemens, 1.5 T, endorectal coil)": [
+    "live-Case06_test-Case25",
+    "live-Case09_live-Case08",
+    "test-Case22_test-Case28",
+    "test-Case24_test-Case23",
+    "test-Case26_live-Case07",
+    "test-Case29_live-Case05"
+   ],
+   "BIDMC (GE, 3 T, endorectal coil)": [
+    "live-Case10_test-Case13",
+    "live-Case11_live-Case14",
+    "live-Case12_test-Case10",
+    "test-Case09_live-Case13",
+    "test-Case11_test-Case07",
+    "test-Case12_test-Case08"
+   ],
+   "UCL (Siemens, 1.5 and 3 T)": [
+    "live-Case02_live-Case01",
+    "live-Case03_test-Case18",
+    "live-Case04_test-Case15",
+    "test-Case14_test-Case20",
+    "test-Case19_test-Case17",
+    "test-Case21_test-Case16"
+   ],
+   "RUNMC (Siemens, 3 T)": [
+    "live-Case15_test-Case05",
+    "live-Case17_test-Case03",
+    "live-Case19_test-Case02",
+    "test-Case01_test-Case00",
+    "test-Case04_live-Case18",
+    "test-Case06_live-Case16"
+   ]
+  }
+ },
+ "development": [
+  "test-Case14_test-Case20",
+  "test-Case01_test-Case00",
+  "test-Case29_live-Case05",
+  "test-Case12_test-Case08",
+  "live-Case04_test-Case15",
+  "live-Case17_test-Case03",
+  "test-Case22_test-Case28",
+  "live-Case12_test-Case10",
+  "live-Case03_test-Case18",
+  "live-Case15_test-Case05"
+ ],
+ "truth": {
+  "labels": "the challenge's reference segmentation of the prostate on each image, one label",
+  "organs": "TotalSegmentator (task total_mr) run by us on each image: shown, never ranked",
+  "quality": {
+   "labels": "expert",
+   "organs": "automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/8026660",
+  "https://promise12.grand-challenge.org/Details/",
+  "https://doi.org/10.1016/j.media.2013.12.002"
+ ],
+ "access": "open",
+ "licence": "none stated beyond the record's LICENSE.TXT: 'You can use this data for your research', citing the paper being mandatory (Zenodo: Other (Attribution))",
+ "use": "ask",
+ "licence_note": "LICENSE.TXT allows research use with a citation of doi.org/10.1016/j.media.2013.12.002 and says nothing of commercial use or redistribution: ask the organisers (Geert Litjens, Radboudumc) before either.",
+ "notes": [
+  "Each centre's reference segmentations were drawn slice by slice by an experienced reader, three readers in all, each a part of the data, with spline-connected points in 3D Slicer or MeVisLab, then checked for consistency, and corrected where needed, by a second expert who had read more than 1000 prostate MR scans and had drawn none of them (the paper, sections 2.2 and 6.1; the challenge's page describes the test cases' reader as a radiologist, resident or image analysis researcher of several years' experience, and the checker as a radiology resident of more than six). On the 30 test cases a second, less experienced observer, blinded to the reference, reached a Dice of 0.90 against it (0.86 at the base, 0.80 at the apex) and an HD95 of 5.6 mm (the paper's table 6): two contours of one gland differ by about that much, so no registration reaches a Dice of 1, and an HD95 under 5 to 6 mm is within what two readers disagree on.",
+  "The ranked truth is one structure, the whole gland (22 to 73 mL in the test pairs, 39 mL at the median): its Dice and HD95 say how well a method matches the gland's outline, not its zones, and nothing of the rest of the pelvis. The organs TotalSegmentator finds on each image are a label set of their own, shown (dice_organs) and never ranked: a network's labels next to an expert truth.",
+  "The organs come from a segmentation network, run by us on each image: a method that registers on that network's features is scored against its own view of the anatomy. On the HK, UCL and RUNMC images of the test pairs it finds 12 to 18 structures: the bladder, the rectum (its colon label, which takes in the endorectal coil where there is one), its own prostate (Dice 0.77 to 0.89 against the reference), the hip bones and the femoral heads, the gluteus maximus and iliopsoas muscles, the iliac vessels and the bottom of the sacrum, the bones, muscles and vessels cut by the field of view. On the BIDMC images (14 to 16 cm across, the endorectal coil filling the rectum) it is often lost: on live-Case14 it finds 8 structures, a humerus among them, and puts its prostate off the gland (Dice 0); on test-Case11 it finds 6 and a fifth of the gland (11 of 56 mL). Fragments at the edges of the field, often under 1 mL, overlap little or nothing whatever the field and pull dice_organs down: 0.35 after the alignment on the test pairs, from 0.02 on live-Case11_live-Case14 to 0.62.",
+  "The two images come each in its own frame: the scanner's for HK, BIDMC and RUNMC, with slices tilted up to 17 degrees in the test pairs, and the image's own corner for UCL, whose files carry no orientation (identity directions, origin at zero). The corpus aligns them once: the translation that puts the centres of the two prostates together, as for the other prostate datasets (Dice 0.14 as delivered on the 10 test pairs, 0.72 after it, 0.55 to 0.86; HD95 7.3 mm, 4.4 to 10.8). The reference segmentation therefore prepares the pair, the same way for every method; the rotation between the two patients, the difference in gland size (up to 2.6 times the volume in a test pair) and the deformation are left to the methods. On 13 pairs of the challenge's training cases, ANTs' affine stage on mutual information scored below the centres on 12, below the images as delivered on the three UCL pairs, and blew two moving images up to three times their volume; its rigid stage missed the gland entirely on one pair and left another at a Dice of 0.24. The least-squares fits on the centres of the network's organs fail as well: on the test pairs the rigid one scores below the centres on 9 of 10 and equal on the tenth, and the affine one is degenerate on live-Case11_live-Case14, the field of view cutting the bones and muscles and the network being lost on BIDMC. The reference holds one structure, too few for a least-squares rigid or affine fit.",
+  "The 2023 version of the record gives the reference segmentation of all 100 cases, the 30 test and 20 live-challenge cases included. The pairs come from those 50 cases, which the challenge held out, so that a model trained on its 50 training cases (not used here) has seen none of them. The paper gives each test and live case's centre (its figures 3 and 4), and the files agree: their voxel sizes, header conventions and endorectal coil match its table 1.",
+  "HK (Siemens, 1.5 T) and BIDMC (GE, 3 T) scanned with an endorectal coil, which fills the rectum behind the gland; UCL (Siemens, 1.5 and 3 T) and RUNMC (Siemens, 3 T) without. A pair joins two patients of one centre: both images with the coil or both without, on one vendor's scanners. In the test pairs the voxels are 0.27 to 0.31 mm across and 2.2 to 2.8 mm apart for BIDMC, 0.35 to 0.63 mm and 3.3 to 3.6 mm for the others; the fields of view are 14 to 20 cm across and 7 to 11 cm along the body. The paper notes coil artefacts near the peripheral zone and the coil's intensity profile.",
+  "The moving image is resampled onto the fixed grid, across slices 2.2 to 3.6 mm apart: it is smoother along the slice axis than the fixed image, and its labels are taken by nearest neighbour.",
+  "The values are as delivered, 16-bit integers without a common scale: in the test pairs at most 1150 to 1427 for UCL, 1344 to 2965 for RUNMC, 3641 to 4095 for HK and 4321 to 31044 for BIDMC, where the coil makes the tissue next to it far brighter than the rest.",
+  "24 pairs of test and live cases: UCL and HK leave one case out each (live-Case00, test-Case27). The 10 development pairs are the last of the same seeded order, kept where the test pairs drawn stay the same (3 UCL, 3 RUNMC, 2 HK, 2 BIDMC); a case enters one pair only, so no development pair holds a patient of a test pair, as far as the record tells (it does not say whether two cases may come from one patient). The pairing is ours: no outside number to compare with."
+ ],
+ "cases": [
+  "live-Case02_live-Case01",
+  "live-Case09_live-Case08",
+  "live-Case11_live-Case14",
+  "test-Case04_live-Case18",
+  "test-Case06_live-Case16",
+  "test-Case09_live-Case13",
+  "test-Case11_test-Case07",
+  "test-Case19_test-Case17",
+  "test-Case24_test-Case23",
+  "test-Case26_live-Case07"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T2.nii.gz",
+   "moving": "moving_T2.nii.gz",
+   "fixed_labels": "fixed_prostate.nii.gz",
+   "moving_labels": "moving_prostate.nii.gz",
+   "other_labels": {
+    "organs": [
+     "fixed_labels.nii.gz",
+     "moving_labels.nii.gz"
+    ]
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its prostate masks on both images, drawn by people (the PROMISE12 task)"
+  }
+ ]
+}

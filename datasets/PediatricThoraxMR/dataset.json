@@ -1,0 +1,95 @@
+{
+ "title": "Pediatric thoracic dynamic MRI",
+ "description": "Free-breathing dynamic MRI of the thorax and upper abdomen of one healthy child, the end-expiration volume (fixed) and the end-inspiration volume (moving) of one 4D image, with the lungs, liver, spleen and kidneys segmented at both phases (Virtual Growing Child normative database, University of Pennsylvania and Children's Hospital of Philadelphia).",
+ "anatomy": "thorax, abdomen",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 children drawn among the 131 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "VGC264",
+  "VGC265",
+  "VGC266",
+  "VGC484",
+  "VGC478",
+  "VGC442",
+  "VGC338",
+  "VGC272",
+  "VGC397",
+  "VGC322"
+ ],
+ "truth": {
+  "labels": "the dataset's masks at both phases: left lung (1), right lung (2), liver (3), spleen (4), left kidney (5), right kidney (6)",
+  "diaphragm": "the dataset's left (1) and right (2) hemi-diaphragm masks at both phases: shown, never ranked",
+  "body": "the dataset's skin outer boundary mask, the whole body (1), at both phases: shown, never ranked",
+  "quality": {
+   "labels": "semi-automatic",
+   "diaphragm": "semi-automatic",
+   "body": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.5061/dryad.vmcvdnczf",
+  "http://www.mipg.upenn.edu/Vnews/mipg_data_share/Thorax_dMRI.html",
+  "https://doi.org/10.1117/12.3006807",
+  "https://doi.org/10.1016/j.media.2021.102088"
+ ],
+ "access": "open",
+ "licence": "CC0 1.0",
+ "use": "open",
+ "licence_note": "The Dryad page's licence panel says public domain, CC0 1.0, as its API does. The authors' page, which serves the same archive, asks that work using the data cite three of their papers (Udupa et al., J Pediatr Orthop 2020; Tong et al., Radiology 2019; Hao et al., Med Image Anal 2021).",
+ "notes": [
+  "The images: free-breathing 3 T true-FISP, 40 sagittal slices at each of about 35 positions over several breathing cycles. The authors' OFx method picks one slice per position and phase to make one 4D image over one breathing cycle (5 to 8 phases), then standardises the intensities of each volume (Dryad's methods). A volume is a stack of 2D slices taken in different breathing cycles, so steps between neighbouring slices are part of the images. The archive holds only the end-expiration and end-inspiration volumes of each child, not the other phases.",
+  "End expiration is the fixed image, end inspiration the moving one, as Learn2Reg's lung CT task pairs them. The two come on one grid, from one acquisition, and are used as delivered: the breathing is what is registered. On the test cases the grid is 224 x 256 pixels of 1.46 to 1.76 mm in the sagittal plane (the methods speak of about 1 mm on a 320 matrix) and 37 to 51 slices 6 mm apart.",
+  "The DICOM files hold the pixels, the pixel spacing, the slice thickness and a slice location, nothing else: no position, no orientation. prepare.py stacks the slices by location and writes the orientation the anatomy shows (location grows from the child's right to the left, rows from the head to the feet, columns from the front to the back; the direction matrix has determinant -1), with the origin at zero. It checks it on every case from the masks' names: the right lung and the liver on the right, the lungs above the liver.",
+  "The labels: the authors segmented ten objects at both phases with a pretrained U-Net, then checked every result by eye and corrected it by hand where needed, under a radiologist with over 25 years of experience in thoracoabdominal MRI (Dryad's methods, which add that 'manual segmentations have been performed for all objects in all data sets'). Graded semi-automatic, like other network proposals corrected by hand: no figure of agreement is given, and the check let errors through. On VGC548 a whole sagittal slice of the right side (22,135 pixels) is marked spleen at end inspiration, and on VGC352 1,062 pixels inside the liver, seven slices from the kidney, are marked right kidney at end expiration; neither is a test or development case. The 20 cases built have no such slice (no label skips a slice or jumps in area from one slice to the next, no two organs overlap beyond their borders).",
+  "Each mask is drawn on 6 mm slices: across the slices a label gains or loses a whole slab at a time. The solid organs, which keep their volume, change between the two phases on the test cases by -9 to +7 % (liver), -13 to +32 % (spleen) and -31 to +38 % (kidneys), while the lungs grow by 11 to 28 %. A field that matches the labels exactly has to change the small organs' volume, and those weigh as much as the lungs in the mean Dice.",
+  "Unregistered, the six organs overlap with a mean Dice of 0.84 a pair (0.80 to 0.86; lungs 0.89, liver 0.86, spleen 0.74, kidneys 0.82 and 0.84) and an HD95 of 9.1 mm (6.9 to 12.1).",
+  "Two more maps are scored and shown, never ranked. The hemi-diaphragms are thin sheets one or two pixels thick along the lung bases that overlap the lungs and the liver: their Dice is 0.04 unregistered, and their HD95, 12.3 mm (8.6 to 17.5), says more. The skin outer boundary, the whole body, barely moves (Dice 0.997, HD95 0.9 mm): it flags a field that tears or shifts the body's outline. The dataset's diaphragm mask is the union of the two hemi-diaphragms and is left out. Where two organ masks overlap at their borders (at most 232 voxels, the spleen and the left kidney of VGC504), the later of lungs, liver, spleen, kidneys keeps the voxel.",
+  "Healthy children of the Virtual Growing Child project. The Dryad abstract speaks of 200 children; its archive, byte for byte the one of the authors' page (sha256 28dff116...ba693ee), holds 141, VGC264 to VGC548, each with both phases and all ten masks. The 10 test children are drawn among the 131 outside development. The ten development children are the first three, VGC264, VGC265 and VGC266, and the last seven of the seeded order (regbench draw --development 10); VGC548 and VGC352, for the stray slices above, may never become development."
+ ],
+ "cases": [
+  "VGC268",
+  "VGC284",
+  "VGC299",
+  "VGC340",
+  "VGC357",
+  "VGC399",
+  "VGC422",
+  "VGC436",
+  "VGC467",
+  "VGC504"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_MR.nii.gz",
+   "moving": "moving_MR.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "diaphragm": [
+     "fixed_diaphragm.nii.gz",
+     "moving_diaphragm.nii.gz"
+    ],
+    "body": [
+     "fixed_body.nii.gz",
+     "moving_body.nii.gz"
+    ]
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

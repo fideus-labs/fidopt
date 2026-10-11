@@ -1,0 +1,402 @@
+[
+ {
+  "case": "P0050",
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.9538691512805656,
+  "dice": 0.9538691512805656,
+  "per_label": {
+   "1": [
+    0.95387,
+    4.0
+   ]
+  },
+  "hd95": 4.0,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.6090530802801177,
+  "dice_lesion": 0.6090530802801177,
+  "per_label_lesion": {
+   "1": [
+    0.60905,
+    5.1962
+   ]
+  },
+  "hd95_lesion": 5.1962,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "P0058",
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.8728674466415063,
+  "dice": 0.8728674466415063,
+  "per_label": {
+   "1": [
+    0.87287,
+    12.2474
+   ]
+  },
+  "hd95": 12.2474,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.6349993300281388,
+  "dice_lesion": 0.6349993300281388,
+  "per_label_lesion": {
+   "1": [
+    0.635,
+    5.0
+   ]
+  },
+  "hd95_lesion": 5.0,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "P0060",
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.822654487833497,
+  "dice": 0.822654487833497,
+  "per_label": {
+   "1": [
+    0.82265,
+    13.3417
+   ]
+  },
+  "hd95": 13.3417,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.8277791726891248,
+  "dice_lesion": 0.8277791726891248,
+  "per_label_lesion": {
+   "1": [
+    0.82778,
+    10.7703
+   ]
+  },
+  "hd95_lesion": 10.7703,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "P0109",
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.957117978791196,
+  "dice": 0.957117978791196,
+  "per_label": {
+   "1": [
+    0.95712,
+    7.0
+   ]
+  },
+  "hd95": 7.0,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.6853544586634166,
+  "dice_lesion": 0.6853544586634166,
+  "per_label_lesion": {
+   "1": [
+    0.68535,
+    9.5394
+   ]
+  },
+  "hd95_lesion": 9.5394,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "P0116",
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.8069291240246783,
+  "dice": 0.8069291240246783,
+  "per_label": {
+   "1": [
+    0.80693,
+    11.5326
+   ]
+  },
+  "hd95": 11.5326,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.6194810395498632,
+  "dice_lesion": 0.6194810395498632,
+  "per_label_lesion": {
+   "1": [
+    0.61948,
+    12.0
+   ]
+  },
+  "hd95_lesion": 12.0,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 0.0,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "P0142",
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.9116433006618333,
+  "dice": 0.9116433006618333,
+  "per_label": {
+   "1": [
+    0.91164,
+    11.5758
+   ]
+  },
+  "hd95": 11.5758,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.7981792520170449,
+  "dice_lesion": 0.7981792520170449,
+  "per_label_lesion": {
+   "1": [
+    0.79818,
+    8.8318
+   ]
+  },
+  "hd95_lesion": 8.8318,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "P0187",
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.9552742087600606,
+  "dice": 0.9552742087600606,
+  "per_label": {
+   "1": [
+    0.95527,
+    5.3852
+   ]
+  },
+  "hd95": 5.3852,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.815905997299144,
+  "dice_lesion": 0.815905997299144,
+  "per_label_lesion": {
+   "1": [
+    0.81591,
+    5.0
+   ]
+  },
+  "hd95_lesion": 5.0,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 4.440892098500626e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "P0219",
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.9716082238591137,
+  "dice": 0.9716082238591137,
+  "per_label": {
+   "1": [
+    0.97161,
+    4.5826
+   ]
+  },
+  "hd95": 4.5826,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.8601809765337483,
+  "dice_lesion": 0.8601809765337483,
+  "per_label_lesion": {
+   "1": [
+    0.86018,
+    9.0
+   ]
+  },
+  "hd95_lesion": 9.0,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 0.0,
+  "regbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "P0235",
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.9662093552712442,
+  "dice": 0.9662093552712442,
+  "per_label": {
+   "1": [
+    0.96621,
+    3.3166
+   ]
+  },
+  "hd95": 3.3166,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.7816369789148786,
+  "dice_lesion": 0.7816369789148786,
+  "per_label_lesion": {
+   "1": [
+    0.78164,
+    5.9161
+   ]
+  },
+  "hd95_lesion": 5.9161,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "P0254",
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "labels": [
+   1
+  ],
+  "dice_before": 0.9591478993113364,
+  "dice": 0.9591478993113364,
+  "per_label": {
+   "1": [
+    0.95915,
+    5.099
+   ]
+  },
+  "hd95": 5.099,
+  "labels_lost": 0,
+  "labels_lesion": [
+   1
+  ],
+  "dice_before_lesion": 0.7169621526468,
+  "dice_lesion": 0.7169621526468,
+  "per_label_lesion": {
+   "1": [
+    0.71696,
+    7.3485
+   ]
+  },
+  "hd95_lesion": 7.3485,
+  "labels_lost_lesion": 0,
+  "folds": 0.0,
+  "folds_body": 0.0,
+  "sdlogj": 2.220446049250313e-16,
+  "sdlogj_body": 2.220446049250313e-16,
+  "regbench": "0.1.0",
+  "date": "2026-10-11"
+ }
+]

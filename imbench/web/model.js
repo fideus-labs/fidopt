@@ -33,7 +33,7 @@ const best = () => MAIN.slice().sort((a, b) => rankedOn(b) - rankedOn(a))[0];
 const MODALITY = {us: "US", mr: "MR", pet: "PET", cbct: "CBCT", ct: "CT", microct: "micro-CT"};
 const REGION = {brain: ["head"], "head and neck": ["head"], lung: ["thorax"], heart: ["thorax"], breast: ["thorax"], abdomen: ["abdomen"],
                 "thorax, abdomen": ["thorax", "abdomen"], "whole body": ["thorax", "abdomen", "pelvis"], pelvis: ["pelvis"], prostate: ["pelvis"],
-                spine: ["spine"]};
+                spine: ["spine"], knee: ["limbs"]};
 // The grades of what a board ranks: its labels and landmarks, not the other label sets it only shows.
 const rankedGrades = d => ["labels", "landmarks"].map(k => SETS[d].truth.quality?.[k]).filter(Boolean);
 const FACETS = {
@@ -42,7 +42,7 @@ const FACETS = {
   modality: {title: "Modalities", options: {"CT-CT": "CT – CT", "MR-MR": "MR – MR", "MR-CT": "MR – CT", "CBCT-CT": "CBCT – CT", "US-MR": "US – MR",
                                             "PET-CT": "PET – CT", "CT-micro-CT": "CT – micro-CT"},
              of: d => [SETS[d].modalities.map(m => MODALITY[m]).sort((a, b) => Object.values(MODALITY).indexOf(a) - Object.values(MODALITY).indexOf(b)).join("-")]},
-  region: {title: "Region", options: {head: "Head and neck", thorax: "Thorax", abdomen: "Abdomen", pelvis: "Pelvis", spine: "Spine"}, of: d => REGION[SETS[d].anatomy] || []},
+  region: {title: "Region", options: {head: "Head and neck", thorax: "Thorax", abdomen: "Abdomen", pelvis: "Pelvis", spine: "Spine", limbs: "Limbs"}, of: d => REGION[SETS[d].anatomy] || []},
   truth: {title: "Annotations", options: {people: "By people", program: "By a program"}, all: false,
           of: d => [rankedGrades(d).every(grade => MADE.has(grade)) ? "program" : "people"]},
 };

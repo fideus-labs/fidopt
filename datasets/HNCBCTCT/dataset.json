@@ -1,0 +1,78 @@
+{
+ "title": "Head Neck CBCT CT (HUST)",
+ "description": "Planning CT (fixed) and first-day cone-beam CT (moving) of one head and neck radiotherapy patient (Huazhong University of Science and Technology).",
+ "anatomy": "head and neck",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "cbct"
+ ],
+ "aligned": false,
+ "alignment": "ants",
+ "split": "10 patients drawn among the 180 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "case000",
+  "case001",
+  "case002",
+  "case063",
+  "case022",
+  "case127",
+  "case125",
+  "case187",
+  "case072",
+  "case038"
+ ],
+ "truth": {
+  "labels": "TotalSegmentator (task total) run by us on each image, read on a copy rescaled towards Hounsfield units; the CT's labels cut to the CBCT's field of view",
+  "quality": {
+   "labels": "automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/13231287",
+  "https://doi.org/10.3390/s24165447"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "notes": [
+  "The archive holds the images only. The paper describes five structures (the eyes, the optic nerves, the brainstem, the spinal cord and the larynx) segmented by experts on the CT and carried to the CBCT by a deformable registration, and 20 landmarks placed by experts on each of its 40 test pairs, 10 in the head and 10 in the neck: neither is in the archive. The labels are therefore TotalSegmentator's, on each image: a method that registers on that network's features is scored against its own view of the anatomy, and the dataset is ranked apart from those people annotated.",
+  "The values are not Hounsfield units. The provider scaled each image to 0 to 255 (16-bit integers for the CT, 32-bit for the CBCT), the background and the air at 0, and does not state the scale, which changes from one image to the next: soft tissue, the most frequent value in the body, reads 60 to 91 on the 190 CTs and 17 to 90 on the CBCTs; 57 CTs and 103 CBCTs reach 255. The corpus keeps the values as delivered. A method that clips or normalises with fixed Hounsfield values, thresholds air in HU, or runs a network trained on Hounsfield units sees another contrast unless it rescales; measures blind to the intensity scale (mutual information, NCC, MIND) are not affected.",
+  "TotalSegmentator, trained on Hounsfield units, finds little on these values: on case000's CBCT, seven labels of 4 to 5307 voxels, where the rescaled copy gives 18. It reads a copy of each image rescaled linearly so that 0 reads -1000 and the most frequent body value 40 (prepare.py --labels). On both images of every test pair it then finds the vertebrae C1 to C6, the spinal cord, the brain and the skull, on most the back muscles, and at the bottom of the field, on some, C7 and T1, the trachea, the oesophagus, the thyroid and the carotid arteries. After the rigid alignment the brain overlaps 0.94 to 0.98 on the test pairs, the skull 0.86 to 0.90, C1 and C2 0.77 to 0.94, but C5 and C6 0.28 to 0.84: the neck is not bent the same way at both sessions. The carotid arteries, found in pieces on 8 test pairs, overlap 0 to 0.45: there the labels measure the network's misses on the CBCT more than the registration, and each weighs in the mean Dice as much as the brain.",
+  "The two fields of view do not end at the same levels: on the 20 cases built the CBCT misses up to 39 mm at the top of the CT's field or up to 21 mm at its bottom. The CT's labels are cut to the CBCT's field through the case's alignment, and the CBCT's labels past the CT's grid fall away when it is resampled onto it, so that the two maps hold the same anatomy: on the test pairs 0 to 17% of a CT's labelled voxels are cut, up to a quarter of its brain.",
+  "Each image keeps its own scanner's frame through the provider's crop: the two grids, both 240 x 240 x 64 voxels at 1 x 1 x 3 mm, have their centres 2 to 68 cm apart (median 23 cm, the 190 pairs), and on the 20 cases built the same voxel index lies 3 to 40 mm apart in the anatomy. The pair is aligned in neither. The corpus aligns them once with ANTs' rigid stage on mutual information, no annotation used, checked by eye on the 20 cases built (rotations of 0.2 to 2.1 degrees): label Dice 0.00 to 0.06 as delivered, 0.61 to 0.82 after it on the test pairs. The rigid follows the head, the larger part: on case169 the same voxel index fits the neck better (C3 to C6 overlap 0.60 to 0.84, against 0.46 to 0.67), the skull worse (0.77 against 0.89). What is left on the 10 test pairs: Dice 0.72 (0.61 to 0.82), HD95 4.2 mm (2.4 to 5.9).",
+  "The CT is from a Philips Brilliance CT Big Bore (512 x 512 pixels of 1.17 mm, 3 mm slices), resampled by the provider to 1 x 1 x 3 mm; the CBCT from the On-Board Imager of a Varian Edge linac in full fan (270 x 270 pixels of 1 mm, 3 mm slices), on the first day of treatment. Both were then cropped to the head and neck, the background, the shoulders and the couch removed. One CBCT a patient; patients 52, 60, 76, 99, 120 and 149 are missing from the archive, and the case names keep its numbers.",
+  "The paper ranks rigid registrations only, on its own labels and landmarks, and splits the 190 patients into 140 training, 10 validation and 40 test patients without saying which: no outside number to compare with."
+ ],
+ "cases": [
+  "case010",
+  "case065",
+  "case080",
+  "case088",
+  "case089",
+  "case091",
+  "case116",
+  "case140",
+  "case159",
+  "case169"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "ct.nii.gz",
+   "moving": "cbct.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "CBCT to CT of the same patient, after the corpus's alignment"
+  }
+ ]
+}

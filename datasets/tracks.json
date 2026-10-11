@@ -52,7 +52,8 @@
    "PelvicReference",
    "ProstateMRUS",
    "BITE",
-   "CHAOS_MR"
+   "CHAOS_MR",
+   "TopCoW"
   ]
  },
  "learn2reg-validation": {
@@ -83,6 +84,12 @@
    "ACDC"
   ]
  },
+ "body-mr-same": {
+  "title": "Thorax and abdomen MR, breathing, same patient",
+  "datasets": [
+   "PediatricThoraxMR"
+  ]
+ },
  "body-ct-inter": {
   "title": "Chest and body CT, inter-patient",
   "datasets": [
@@ -98,17 +105,30 @@
    "SpineGeneric"
   ]
  },
+ "knee-mr-inter": {
+  "title": "Knee MR, inter-patient",
+  "datasets": [
+   "KneeMR"
+  ]
+ },
  "tumours-same": {
   "title": "Tumours under treatment, same patient",
   "datasets": [
    "LongitudinalCT",
-   "HNTSMRG"
+   "HNTSMRG",
+   "CervixMR"
   ]
  },
  "abdomen-mr-inter": {
   "title": "Abdomen MR, inter-patient",
   "datasets": [
    "AMOS_MRMR"
+  ]
+ },
+ "prostate-mr-inter": {
+  "title": "Prostate MR, inter-patient",
+  "datasets": [
+   "PROMISE12"
   ]
  },
  "synthrad-mr-ct": {
@@ -155,7 +175,9 @@
   "datasets": [
    "CTColonography",
    "UCSDBrainMets",
-   "BreastNACT"
+   "BreastNACT",
+   "MSLesSeg",
+   "HNCBCTCT"
   ]
  }
 }

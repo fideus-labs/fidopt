@@ -1,0 +1,94 @@
+{
+ "title": "TopCoW 2024",
+ "description": "Time-of-flight MR angiography (fixed) and CT angiography (moving) of the head of one patient of a stroke centre, with the arteries of the circle of Willis labelled on both (TopCoW 2024 training set).",
+ "anatomy": "brain",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "labels",
+ "split": "10 pairs drawn among the 115 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "topcow_001",
+  "topcow_002",
+  "topcow_003",
+  "topcow_139",
+  "topcow_051",
+  "topcow_009",
+  "topcow_014",
+  "topcow_163",
+  "topcow_031",
+  "topcow_140"
+ ],
+ "truth": {
+  "labels": "the dataset's voxel labels of the circle of Willis on each image, without the internal carotid arteries: basilar artery, posterior, middle and anterior cerebral arteries, posterior and anterior communicating arteries, and a third A2 where there is one (11 classes)",
+  "ica": "the dataset's labels of the two internal carotid arteries on each image, which do not cover the same length on the two: shown, never ranked",
+  "quality": {
+   "labels": "expert",
+   "ica": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/15692630",
+  "https://topcow24.grand-challenge.org/",
+  "https://arxiv.org/abs/2312.17670",
+  "https://opendata.swiss/en/terms-of-use"
+ ],
+ "access": "open",
+ "licence": "opendata.swiss 'Open use. Must provide the source. Use for commercial purposes requires permission of the data owner.'",
+ "use": "non-commercial",
+ "licence_note": "License.txt and README.txt in the archive, the Zenodo record and the paper (supplementary S3) give these terms: use for non-commercial purposes, the source given (the TopCoW paper); commercial use only with the prior permission of the data owner, the Department of Neurology of the University Hospital of Zurich (USZ). The Zenodo record itself carries no licence field.",
+ "notes": [
+  "The two internal carotid arteries (ICA) are not labelled over the same length: on the MRA along their whole curve in the region, through the skull base; on the CTA only from their C7 segment (paper, supplementary S6). On the first 13 cases built the MRA's ICAs hold 3 to 4 times the CTA's volume (median 835 against 248 mm³ on the right, 727 against 186 on the left). A perfect registration leaves them overlapping little, and a field that stretched the CTA's short ICA along the MRA's long one would score better: prepare.py moves them to a label set of their own (dice_ica, hd95_ica), shown and never ranked, and the board ranks the other eleven classes. After the rigid alignment the ICAs overlap 0.34 (0.14 to 0.53), HD95 10.3 mm (7.0 to 13.3), on the 10 test pairs.",
+  "The vessels are 1 to 4 mm wide (paper): a shift of one millimetre halves the overlap of a small artery. The communicating arteries and the third A2 hold a few tens of mm³ and are often on one image only (topcow_008 has a third A2 on its MRA alone): only the classes both maps hold are scored, 7 to 10 a pair among the test pairs.",
+  "The labels were drawn in virtual reality (syGlass) by two doctoral researchers trained by a senior neurosurgeon, each on half of the patients, after looking at both the CTA and the MRA of the patient; uncertain cases went to the neurosurgeon, some to a panel of neurosurgeons and neurologists. The first 260 images were labelled by hand, the others pre-labelled by a network trained on them and corrected by hand. On five patients of the challenge's test set the two annotators agree at Dice about 0.90 per class, 0.76 to 0.89 for the communicating arteries and the third A2 (supplementary S6, S7). Arteries leaving the circle (anterior, middle, posterior cerebral) are labelled up to their first major bifurcation, so where a label ends is a judgement on each image.",
+  "The two scans come from two scanners, their frames up to 1.5 m apart, each cropped by the provider to the braincase and turned to the LPS orientation. ANTs' rigid on mutual information was tried first and missed on the first two pairs it ran (the CTA's vessels left outside the MRA's field of view on one, 80 mm away on the other). The corpus aligns them once: the least-squares rigid transform on the centres of the classes both label maps hold, the ICAs left out, checked on every case (the skull of the CTA on the MRA's). The annotations therefore prepare the pair, the same way for every method. With the ICAs in the fit, their unequal lengths pulled it off: label Dice 0.38 at the start instead of 0.53 on the first 13 cases built. What is left on the 10 test pairs: Dice 0.57 (0.32 to 0.63), HD95 1.7 mm (1.1 to 3.6).",
+  "The MRA is the fixed image, as the MR is in L2R_AbdomenMRCT: its grid is the finer (0.3 mm in plane, 0.6 mm slices, against 0.37 to 0.59 mm and 0.625 to 0.75 mm for the CTA), so the CTA is brought onto it without losing the thin vessels, and the pairs are about 480 x 570 x 190 voxels. The corners of the MRA's box partly lie outside the CTA's; the aligned CTA holds its lowest value there.",
+  "Patients of the Stroke Center of the University Hospital Zurich in 2018 and 2019, admitted with a suspected stroke (ischemic stroke for 61%), median age 74, with no large aneurysm in the circle and without the rare variants the 13 classes cannot describe. The CTA and the MRA are two examinations; the paper does not say how far apart. MRA: 3D time of flight, 3 T for 98%, mostly Siemens; CTA: mostly Siemens (supplementary S1). The faces were removed (masked on the CTA, cut with quickshear on the MRA); nothing else was done to the images. The CTA values are Hounsfield units (some files store them as 16-bit integers with a scale factor), the MRA values have no unit.",
+  "TopBrain 2025/2026 labels more vessels on a paired subset of these images (datasets/screening.json): if it enters the corpus, the patients the two share have to be left to one of them.",
+  "The challenge ranks segmentation, not registration: no outside number to compare with."
+ ],
+ "cases": [
+  "topcow_008",
+  "topcow_043",
+  "topcow_050",
+  "topcow_053",
+  "topcow_069",
+  "topcow_070",
+  "topcow_131",
+  "topcow_137",
+  "topcow_138",
+  "topcow_150"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_MRA.nii.gz",
+   "moving": "moving_CTA.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "ica": [
+     "fixed_ICA.nii.gz",
+     "moving_ICA.nii.gz"
+    ]
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its vessel labels on both images, drawn or corrected by people"
+  },
+  {
+   "task": "synthesis",
+   "how": "MRA to CTA of the same patient, after the corpus's alignment"
+  }
+ ]
+}

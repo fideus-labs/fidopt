@@ -115,11 +115,18 @@ another. What changes is the "no registration" line, which becomes the best line
 | BreastNACT | ANTs' rigid, which leaves two pairs worse than the scanner frame | Dice 0.47 (0.06 to 0.78) |
 | AMOS_MRMR | rigid, least squares on the centres of the annotated organs | Dice 0.33 (0.23 to 0.41) |
 | PancreasCT8 | rigid, least squares on the centres of the annotated organs | Dice 0.35 (0.21 to 0.53) |
+| KneeMR | rigid, least squares on the centres of the five bone and cartilage labels | Dice 0.52 (0.42 to 0.65) |
+| TopCoW | rigid, least squares on the centres of the vessel labels both images hold, the internal carotids left out | Dice 0.57 (0.32 to 0.63) |
+| CervixMR | ANTs' rigid; on the pairs where it turned the pelvis, the least-squares rigid on the centres of the labels both images hold | 9.1 mm (3.5 to 17.5) |
+| MSLesSeg | ANTs' rigid | Dice 0.79 (0.66 to 0.83) |
+| PROMISE12 | the translation that matches the centres of the two prostate masks | Dice 0.72 (0.55 to 0.86) |
+| HNCBCTCT | ANTs' rigid | Dice 0.72 (0.61 to 0.82) |
 
 Between two subjects the affine fit the protocol prefers fails on several of these datasets: the centres are too few
-or lie on one line (the four tissue labels of UltraCortex, the discs of a spine), or a field of view that cuts the body
-reads as a size change (PediatricCT), so the rigid or translation fit is kept, and each descriptor says why. Rotating
-the points of one curve around its own axis is why the spines keep a translation.
+or lie on one line (the four tissue labels of UltraCortex, the discs of a spine), or a field of view that cuts the
+body or the bones reads as a size change (PediatricCT, the femur and tibia shafts of KneeMR), so the rigid or
+translation fit is kept, and each descriptor says why. Rotating the points of one curve around its own axis is why the
+spines keep a translation.
 
 On LiverDIRQA little is left: all the landmarks are in the liver, which moves almost rigidly, so the leaderboard
 measures the last millimetres. ANTs' rigid stage left 3 to 30 mm on those pairs, and without the annotations nothing

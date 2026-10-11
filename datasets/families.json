@@ -25,6 +25,7 @@
  ],
  "mr-ct": [
   "L2R_AbdomenMRCT",
+  "TopCoW",
   "SynthRAD_BrainMRCT",
   "SynthRAD_MRCT",
   "SynthRAD2025_MRCT",
@@ -54,6 +55,9 @@
   "Sunnybrook",
   "ACDC"
  ],
+ "body-mr-same-patient": [
+  "PediatricThoraxMR"
+ ],
  "body-inter-patient": [
   "LCTSC",
   "PediatricCT"
@@ -63,12 +67,18 @@
   "VerSe",
   "SpineGeneric"
  ],
+ "knee-inter-patient": [
+  "KneeMR"
+ ],
  "tumours-same-patient": [
   "LongitudinalCT",
   "HNTSMRG"
  ],
  "abdomen-mr-inter-patient": [
   "AMOS_MRMR"
+ ],
+ "prostate-inter-patient": [
+  "PROMISE12"
  ],
  "mr-two-contrasts": [
   "CHAOS_MR"

@@ -1,0 +1,89 @@
+{
+ "title": "MSLesSeg",
+ "description": "FLAIR MR of the brain of one patient with multiple sclerosis at the first two visits of the dataset, 0.1 to 3.2 years apart, each in its own space as acquired (MSLesSeg training set, raw release).",
+ "anatomy": "brain",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "ants",
+ "split": "10 pairs drawn among the 15 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "P1",
+  "P2",
+  "P3",
+  "P14",
+  "P31",
+  "P22",
+  "P5",
+  "P49",
+  "P6",
+  "P11"
+ ],
+ "truth": {
+  "labels": "SynthSeg's segmentation run by us on each FLAIR (SynthSeg-robust 2.0 with the cortical parcellation, FreeSurfer 7.4.1): 30 structures (white matter, ventricles, deep grey nuclei, hippocampus, amygdala, cerebellum, brainstem, CSF) and 68 Desikan-Killiany cortical regions, outside the lesions the dataset segments at that visit",
+  "lesion": "the dataset's mask of the lesions of each visit, hyperintense on the FLAIR, drawn by a junior rater on the FLAIR registered to MNI152 and validated by a neuroradiologist and a neurologist who specialise in multiple sclerosis, brought onto the raw FLAIR by us through the provider's matrices; shown, never ranked",
+  "quality": {
+   "labels": "automatic",
+   "lesion": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.6084/m9.figshare.27919209",
+  "https://doi.org/10.1038/s41597-025-05250-y",
+  "https://github.com/alessiarondinella/MSLesSeg-2024"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "notes": [
+  "The labels are made by SynthSeg (labels.py), a segmentation network: the dataset is ranked apart, with the other datasets whose ground truth comes from a network. SynthSeg is built for scans of any contrast and resolution; it runs here on the FLAIR, the image that is registered, at 1 mm, and its labels are brought back by nearest neighbour onto the image's grid, whose slices are 1.7 to 6 mm thick (3 mm on most visits). One method of the benchmark is close to it: SynthMorph was trained on label maps made by SynthSeg, to maximise the overlap of 21 of these structures (Hoffmann et al. 2024, doi.org/10.1162/imag_a_00197), so it is scored against labels of the kind it learned from and may be favoured.",
+  "The lesions are a label set of their own, shown (dice_lesion) and never ranked. They are the dataset's truth for segmentation: the lesions hyperintense on the FLAIR, drawn at every visit by one junior rater (JIM 9.0) on the FLAIR registered to MNI152, with the T1 and T2 for the doubtful ones, reviewed with the senior experts as the work went and validated by a neuroradiologist and a neurologist who specialise in multiple sclerosis; the paper gives no agreement between raters. Between the two visits lesions appear, grow and shrink: on the test pairs the second visit holds 0.83 to 7.3 times the lesion volume of the first (P20: 0.7 ml to 4.8 ml; P50: 5.8 ml to 23 ml), and after the rigid alignment the two masks overlap with a Dice of 0.52 (0.16 to 0.77), HD95 17 mm. Their overlap after registration rewards a field that grows or shrinks a lesion to match, not the correspondence of the tissue. The masks also take the lesions out of the labels: inside each visit's mask the labels are 0.",
+  "The provider registered every series to MNI152 (FLIRT, 12 degrees of freedom) and skull-stripped it (BET), and the lesions were drawn on that registered FLAIR, at 1 mm. prepare.py brings each mask onto the raw FLAIR's grid through the provider's FLIRT matrix of that series (mat_files.zip, released to remap the segmentations onto the original images), by nearest neighbour: on thick slices a mask is its 1-mm drawing sampled at the middle of each slice. On the first 26 visits built, the raw FLAIR brought into MNI152 through its matrix matches the dataset's registered FLAIR (correlation 0.99 to 1.00 over the brain), and the lesions sit on hyperintensities of the raw FLAIR (their median 1.3 to 1.9 times that of the rest of the brain).",
+  "The dataset's own images are each registered to MNI152 by a 12-parameter affine transform and resampled onto its 1-mm grid: the two visits of a patient arrive aligned, and a pair of them would leave only what two affine registrations to a template leave. The pairs here are the raw FLAIR of each visit (MSLesSeg_RAW.zip), on its own grid. The provider releases these skull-stripped too: they are zero outside the brain and a margin around it. No mask is given.",
+  "The two visits are two sessions, on two grids with unrelated frames: as delivered the labels overlap with a Dice of 0.00 to 0.52. The corpus aligns them once with ANTs' rigid stage on mutual information, no annotation used. On 11 of the first 13 cases built it agrees with the least-squares rigid on the centres of the labels within 0.7 mm at those centres. On P20, whose first FLAIR stops in the cerebellum, ANTs is the better of the two (label Dice 0.80 against 0.76); on P28, whose first FLAIR has 6-mm slices, it is the worse (0.66 against 0.73; the centres of the labels whole on both visits end 2.1 mm from their pairs against 1.4 mm), and P28 starts further from its pair than the other cases. What is left on the 10 test pairs: label Dice 0.79 (0.66 to 0.83), HD95 2.0 mm (1.4 to 5.5), lesion Dice 0.52 (0.16 to 0.77).",
+  "The FLAIR does not always hold the whole brain: on the test pairs the first visit of P20 stops in the cerebellum (48 ml of cerebellum against 155 ml at the second visit), the second of P28 cuts it too (117 ml against 165 ml), and the first visits of P12 and P19 stop below the top of the brain. A structure that one image cuts cannot overlap whole, whatever the field.",
+  "The scans were collected retrospectively for a study of Garibaldi Hospital (Catania), many of them made in private clinics, on 1.5 T and 3 T scanners with no single protocol. On the first 13 cases built the FLAIR is 0.24 to 1 mm in plane, up to 1024 x 1024 x 100 voxels; on 2 of the 10 test pairs (P28, P51) the two visits differ in resolution. The values are as delivered (32-bit floats, no unit).",
+  "25 of the 53 training patients have two annotated visits or more (15 with two, 5 with three, 5 with four): the pair is the first two, a median of 1.0 year apart (ages are given to a hundredth of a year), 0.1 to 3.2; the test pairs 0.5 to 3.2. The 22 test patients of the dataset have one visit each. The raw archive holds three visits more, left out of the dataset with no mask, so that its visit names run ahead of the dataset's for three patients: prepare.py takes the visits the dataset annotates (for P7, the raw T2 and T3) and checks each raw FLAIR against the dataset's registered one.",
+  "The challenge (MSLesSeg, ICPR 2024) ranks segmentation, not registration: no outside number to compare with."
+ ],
+ "cases": [
+  "P10",
+  "P12",
+  "P19",
+  "P20",
+  "P28",
+  "P4",
+  "P50",
+  "P51",
+  "P7",
+  "P8"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_FLAIR.nii.gz",
+   "moving": "moving_FLAIR.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "lesion": [
+     "fixed_lesions.nii.gz",
+     "moving_lesions.nii.gz"
+    ]
+   }
+  }
+ },
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its lesion masks on both visits, drawn by people and validated (the MSLesSeg task)"
+  }
+ ]
+}

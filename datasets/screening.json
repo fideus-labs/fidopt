@@ -583,22 +583,6 @@
   ]
  },
  {
-  "name": "Pediatric thoracic 4D dynamic MRI (Virtual Growing Child)",
-  "url": "https://datadryad.org/dataset/doi:10.5061/dryad.vmcvdnczf",
-  "domain": "thorax",
-  "problem": "free-breathing dynamic MRI of thorax and upper abdomen, healthy children; end-expiration to end-inspiration, same subject",
-  "pairs": "200 children (one EE-EI pair each)",
-  "truth": "4,000 3D segmentations: skin, both lungs, liver, spleen, both kidneys, diaphragm and hemi-diaphragms at EE and EI",
-  "both": true,
-  "access": "direct",
-  "licence": "Dryad terms (CC0 by default, unverified)",
-  "use": "open",
-  "size": "641 MB",
-  "status": "to sort",
-  "note": "Strong: labels on both phases, many subjects. Check whether full 4D series or only EE/EI volumes are included.",
-  "other_tasks": []
- },
- {
   "name": "Pseudo-CBCT from AAPM thoracic CT (Zenodo 5035494)",
   "url": "https://zenodo.org/records/5035494",
   "domain": "thorax",
@@ -2741,26 +2725,6 @@
   ]
  },
  {
-  "name": "Multi-phase CECT of primary liver cancer (Luo et al., Sci Data 2025)",
-  "url": "https://doi.org/10.57760/sciencedb.12207",
-  "domain": "abdomen",
-  "problem": "four-phase CT (plain, arterial, venous, delayed), same subject",
-  "pairs": "278 cancer + 83 control patients, 3 inter-phase pairs each (1,444 volumes)",
-  "truth": "manual liver and lesion masks on every phase, by clinicians",
-  "both": true,
-  "access": "direct",
-  "licence": "CC BY 4.0",
-  "use": "open",
-  "status": "to sort",
-  "note": "Strong intra-patient multi-phase CT with labels on all phases. Whether phases are pre-aligned is not stated; Science Data Bank download without account unverified.",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people; listed for segmentation as Multi-phase CECT of primary liver cancer (PLC-CECT)"
-   }
-  ]
- },
- {
   "name": "OpenMultiModalLiverCirrhosisDataset",
   "url": "https://doi.org/10.5281/zenodo.18950333",
   "domain": "abdomen",
@@ -3137,27 +3101,6 @@
   "other_tasks": []
  },
  {
-  "name": "CC-Tumor-Heterogeneity",
-  "url": "https://www.cancerimagingarchive.net/collection/cc-tumor-heterogeneity/",
-  "domain": "pelvis",
-  "problem": "MR at 3 radiotherapy times, cervix, same patient",
-  "pairs": "~46",
-  "truth": "manual tumour contours on T2 at each time",
-  "both": true,
-  "access": "direct",
-  "licence": "CC BY 4.0",
-  "use": "open",
-  "size": "28 GB",
-  "status": "to sort",
-  "note": "the tumour shrinks: weak truth without organ labels",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people; listed for segmentation as CC-Tumor-Heterogeneity"
-   }
-  ]
- },
- {
   "name": "COBRA2026 (pelvic CBCT projections)",
   "url": "https://zenodo.org/records/21322350",
   "domain": "pelvis",
@@ -3532,29 +3475,6 @@
    {
     "task": "segmentation",
     "how": "its labels drawn or checked by people"
-   }
-  ]
- },
- {
-  "name": "PROMISE12",
-  "url": "https://zenodo.org/records/8026660",
-  "domain": "pelvis",
-  "problem": "T2 prostate MR, between patients",
-  "pairs": "50 training cases (labelled), 30 test",
-  "truth": "manual prostate masks",
-  "both": true,
-  "access": "direct",
-  "licence": "Other (Attribution)",
-  "use": "open",
-  "size": "638 MB",
-  "published": "listed or used in: Boveiri 2020 review; Zou 2022 review (Front Oncol); Hammoudeh 2023 survey",
-  "status": "to sort",
-  "note": "Listed by Boveiri, Hammoudeh, Zou; used for inter-patient prostate registration (label overlap). Round 4 count: listed in 3 of the 38 round-4 surveys and benchmark papers (Boveiri 2020 review; Zou 2022 review (Front Oncol); Hammoudeh 2023 survey).",
-  "make": "prostate mask overlap only; add 10 manual landmarks (urethra, verumontanum, cysts) on 10 test pairs",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people; listed for segmentation as PROMISE12 (prostate MR segmentation)"
    }
   ]
  },
@@ -6949,31 +6869,6 @@
   ]
  },
  {
-  "name": "MSLesSeg",
-  "url": "https://doi.org/10.6084/m9.figshare.27919209",
-  "domain": "brain",
-  "problem": "FLAIR, T1, T2 at several visits, multiple sclerosis, same patient",
-  "pairs": "40 consecutive pairs",
-  "truth": "expert lesion masks at every visit",
-  "both": true,
-  "access": "direct",
-  "licence": "CC BY 4.0",
-  "use": "open",
-  "size": "2.8 GB",
-  "status": "to sort",
-  "note": "lesions change between visits; images supplied in MNI space with the raw images and transforms",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people; listed for segmentation as MSLesSeg (ICPR 2024)"
-   },
-   {
-    "task": "synthesis",
-    "how": "two modalities of the same patient"
-   }
-  ]
- },
- {
   "name": "MSSEG-2",
   "url": "https://portal.fli-iam.irisa.fr/msseg-2/",
   "domain": "brain",
@@ -8497,31 +8392,6 @@
   "other_tasks": []
  },
  {
-  "name": "Head Neck CBCT CT (HUST)",
-  "url": "https://zenodo.org/records/13231287",
-  "domain": "head and neck",
-  "problem": "Planning CT vs first-fraction CBCT, same patient",
-  "pairs": "Unverified count",
-  "truth": "Ground-truth segmentations of 5 structures on all scans",
-  "both": true,
-  "access": "direct",
-  "licence": "CC BY 4.0",
-  "use": "open",
-  "size": "0.4 GB",
-  "status": "to sort",
-  "note": "Cropped/resampled to 240x240x64 at 1x1x3 mm",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people; listed for segmentation as Head Neck CBCT CT (HUST)"
-   },
-   {
-    "task": "synthesis",
-    "how": "two modalities of the same patient; listed for synthesis as Head Neck CBCT CT (HUST)"
-   }
-  ]
- },
- {
   "name": "Head-Neck Cetuximab (RTOG 0522)",
   "url": "https://www.cancerimagingarchive.net/collection/head-neck-cetuximab/",
   "domain": "head and neck",
@@ -9454,26 +9324,6 @@
   ]
  },
  {
-  "name": "OAIZIB-CM",
-  "url": "https://huggingface.co/datasets/YongchengYAO/OAIZIB-CM",
-  "domain": "spine and MSK",
-  "problem": "knee DESS MR, inter-patient",
-  "pairs": "507",
-  "truth": "femur, tibia, 3 cartilages (ZIB experts)",
-  "both": true,
-  "access": "direct",
-  "licence": "CC BY-NC 4.0",
-  "use": "non-commercial",
-  "size": "12.7 GB",
-  "status": "to sort",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people; listed for segmentation as OAI-ZIB / OAIZIB-CM (knee bone and cartilage)"
-   }
-  ]
- },
- {
   "name": "Osteoarthritis Initiative knee MRI, ICON/GradICON registration split",
   "url": "https://github.com/uncbiag/uniGradICON",
   "domain": "spine and MSK",
@@ -9959,36 +9809,11 @@
   "use": "non-commercial",
   "published": "Challenge leaderboards",
   "status": "to sort",
-  "note": "status change for TopCoW: 34 shared vessel labels across modalities Licence checked on 2026-10-10 at https://zenodo.org/api/records/21972006; derived test pairs shareable: yes; commercial use: no. same terms on the challenge data page; paper records on Zenodo are CC BY 4.0 but the data release uses the opendata.swiss BY-ASK terms",
+  "note": "status change for TopCoW: 34 shared vessel labels across modalities Licence checked on 2026-10-10 at https://zenodo.org/api/records/21972006; derived test pairs shareable: yes; commercial use: no. same terms on the challenge data page; paper records on Zenodo are CC BY 4.0 but the data release uses the opendata.swiss BY-ASK terms Corpus: TopCoW, in the corpus, holds some of the same patients; if TopBrain enters, each shared patient goes to one dataset only.",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "its labels drawn or checked by people; listed for segmentation as TopBrain 2025 and 2026 (whole-brain vessel anatomy)"
-   }
-  ]
- },
- {
-  "name": "TopCoW 2024",
-  "url": "https://zenodo.org/records/15692630",
-  "domain": "vascular",
-  "problem": "CTA to MRA of the circle of Willis, same patient",
-  "pairs": "125",
-  "truth": "13 vessel classes by experts",
-  "both": true,
-  "access": "direct",
-  "licence": "Open use, must provide the source; commercial use requires permission of the data owner (OpenData Swiss)",
-  "use": "non-commercial",
-  "size": "14.4 GB",
-  "status": "to sort",
-  "note": "Licence checked on 2026-10-10 at https://zenodo.org/api/records/15692630; derived test pairs shareable: yes; commercial use: no. Zenodo description; README/License inside the zip not read",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people; listed for segmentation as TopCoW 2024"
-   },
-   {
-    "task": "synthesis",
-    "how": "two modalities of the same patient; listed for synthesis as TopCoW 2024 (CTA and MRA of the circle of Willis)"
    }
   ]
  },

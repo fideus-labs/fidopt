@@ -11,8 +11,8 @@
 
 <p align="center">
   <a href="https://github.com/fideus-labs/ImagingBenchmarks/actions/workflows/tests.yml"><img src="https://github.com/fideus-labs/ImagingBenchmarks/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
-  <img src="https://img.shields.io/badge/datasets-59-3d6bff" alt="59 datasets">
-  <img src="https://img.shields.io/badge/test%20pairs-654-3d6bff" alt="654 test pairs">
+  <img src="https://img.shields.io/badge/datasets-67-3d6bff" alt="67 datasets">
+  <img src="https://img.shields.io/badge/test%20pairs-734-3d6bff" alt="734 test pairs">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-0e1a42" alt="Apache 2.0"></a>
 </p>
 
@@ -38,7 +38,7 @@ trusted service how good it is, and iterate, the way a person submits to a chall
 
 It takes the whole evaluation off your hands and keeps it the same for everyone.
 
-- **One corpus, built once.** 59 datasets and 654 test pairs, with official splits where they exist and a seeded draw
+- **One corpus, built once.** 67 datasets and 734 test pairs, with official splits where they exist and a seeded draw
   elsewhere, a checksum for every file, no image in two datasets, and every pair aligned the same way for every
   method. You fetch cases; you do not prepare data.
 - **Ground truth made by people.** Every main track is scored on labels or landmarks that experts drew, placed or
@@ -58,7 +58,7 @@ It takes the whole evaluation off your hands and keeps it the same for everyone.
 - **More methods, more datasets.** Since the pipeline is ours, you compare with every baseline on every dataset of
   the corpus in the time it used to take to set up one.
 - **Tuning in plain sight.** Defaults compete with defaults; settings chosen for a task are a separate line, shown
-  next to the board and never ranked with it. Across 59 datasets, how much a method owes to one dataset shows.
+  next to the board and never ranked with it. Across 67 datasets, how much a method owes to one dataset shows.
 - **Methods you can reuse.** A method on the official board is a KonfAI app, published with its line: see below.
 
 ## Three tasks, one set of contracts
@@ -94,19 +94,22 @@ stands next to the baselines. The server is a thin layer over the same commands 
 | Abdomen CT, same patient | Abdominal-DIR-QA, Liver-DIR-QA | landmarks |
 | Abdomen CT, two patients | AMOS, Learn2Reg AbdomenCTCT, Pancreas-CT | organ labels |
 | Abdomen MR, two patients | AMOS MR | organ labels |
+| Prostate MR, two patients | PROMISE12, four centres | prostate labels |
 | Chest and body CT, two patients | LCTSC, Pediatric-CT-SEG (children) | organ labels |
 | Head, neck and spine, two patients | PDDCA, VerSe, Spine-generic | labels, landmarks |
+| Knee MR, two patients | OAI-ZIB knees, osteoarthritis grades 0 to 4 | bone and cartilage labels |
 | Brain MR, two subjects | Mindboggle-101, AFIDs, Learn2Reg Hippocampus, UltraCortex (9.4 T) | labels, landmarks |
 | Brain MR, same patient | BraTS-Reg, Baby Open Brains (infants who grow) | landmarks, labels |
 | Heart MR, same patient | STACOM 2011 tagged MR, Sunnybrook and ACDC cine MR | landmarks, labels |
-| Two modalities, same patient | Learn2Reg AbdomenMRCT and ThoraxCBCT, RESECT, BITE, µ-RegPro, Prostate MR–US biopsy, pancreas CT–CBCT, pelvis CT–CBCT, CHAOS MR T1–T2 | labels, landmarks |
+| Thorax and abdomen MR, breathing, same patient | children's dynamic MR at end expiration and end inspiration | organ labels |
+| Two modalities, same patient | Learn2Reg AbdomenMRCT and ThoraxCBCT, RESECT, BITE, µ-RegPro, Prostate MR–US biopsy, pancreas CT–CBCT, pelvis CT–CBCT, CHAOS MR T1–T2, TopCoW brain MRA–CTA | labels, landmarks |
 | Repeat scans, same patient | RIDER lung CT, QIN prostate MR | labels |
-| Tumours under treatment, same patient | autoPET IV whole-body CT follow-up, HNTS-MRG head and neck MR | lesion centres |
+| Tumours under treatment, same patient | autoPET IV whole-body CT follow-up, HNTS-MRG head and neck MR, cervix MR during radiotherapy | lesion centres |
 | Learn2Reg validation sets | AbdomenCTCT, AbdomenMRCT, Hippocampus, LungCT, NLST, OASIS, ThoraxCBCT | as released |
 | Brain MR, two subjects, ranked apart | LUMIR (Learn2Reg 2024) | labels from a network |
 | MR or CBCT to CT, ranked apart | 8 SynthRAD sets | labels from a network |
 | Known deformation, ranked apart | Vestibular schwannoma MR, SPIDER spine MR, inner-ear CT to micro-CT, autoPET FDG and PSMA PET to CT | a known warp, exact |
-| Same patient, ranked apart | CT colonography prone to supine, UCSD brain metastases, breast MR under chemotherapy | labels from a network |
+| Same patient, ranked apart | CT colonography prone to supine, UCSD brain metastases, breast MR under chemotherapy, multiple sclerosis brain MR, head and neck CT to CBCT | labels from a network |
 
 The images stay with their providers: `imbench build` assembles the corpus from the original downloads and
 `imbench verify` checks every file.

@@ -1,0 +1,138 @@
+{
+ "title": "CC-Tumor-Heterogeneity",
+ "description": "Sagittal T2 MR of the pelvis of one patient with advanced cervical cancer, before chemoradiotherapy (fixed) and 2 to 2.5 weeks into it (moving) (CC-Tumor-Heterogeneity, TCIA).",
+ "anatomy": "pelvis",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "ants",
+ "split": "10 pairs drawn among the 13 outside development, from each scanner in proportion",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "GE Signa HDxt": [
+    "CCTH-A01",
+    "CCTH-A02",
+    "CCTH-A03",
+    "CCTH-A04",
+    "CCTH-A05",
+    "CCTH-A06",
+    "CCTH-A07",
+    "CCTH-A08",
+    "CCTH-A09",
+    "CCTH-A10"
+   ],
+   "Philips Ingenia": [
+    "CCTH-A11",
+    "CCTH-A12"
+   ],
+   "Siemens Espree": [
+    "CCTH-B01",
+    "CCTH-B02",
+    "CCTH-B03",
+    "CCTH-B04",
+    "CCTH-B05",
+    "CCTH-B06",
+    "CCTH-B07",
+    "CCTH-B08",
+    "CCTH-B09",
+    "CCTH-B10",
+    "CCTH-B11"
+   ]
+  }
+ },
+ "development": [
+  "CCTH-A01",
+  "CCTH-A02",
+  "CCTH-B01",
+  "CCTH-B09",
+  "CCTH-A10",
+  "CCTH-B03",
+  "CCTH-A09",
+  "CCTH-B07",
+  "CCTH-A06",
+  "CCTH-B04"
+ ],
+ "truth": {
+  "landmarks": "the centre of the tumour on each image, the centroid of the experts' tumour contour (ROI 2) as filled on the image's voxels, one pair a case: 10 in the ten test pairs",
+  "labels": "TotalSegmentator (task total_mr) run by us on each image, its prostate taken out: the bladder, the colon with the rectum, the small bowel, the sacrum, lumbar vertebrae, discs and spinal cord, the hip bones, the iliac vessels and the muscles of the pelvis and back",
+  "tumour": "the tumour contour drawn by hand on each image (ROI 2 of the collection's structure sets): shown, never ranked",
+  "uterus": "the larger contour drawn by hand on each image (ROI 1), which follows the uterus, body and cervix, and holds the tumour: shown, never ranked",
+  "quality": {
+   "landmarks": "expert",
+   "labels": "automatic",
+   "tumour": "expert",
+   "uterus": "expert"
+  }
+ },
+ "unranked": [
+  "dice",
+  "hd95"
+ ],
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/cc-tumor-heterogeneity/",
+  "https://doi.org/10.7937/ERZ5-QZ59",
+  "https://doi.org/10.1002/jmri.25874"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "notes": [
+  "The tumour shrinks between the two scans. On the 20 cases built, the tumour contour of the second time holds 0.04 to 1.56 of the first one's volume (median 0.57; CCTH-B05's small tumour grows from 10 to 16 ml), and the larger contour around it 0.40 to 1.22 (median 0.80). Even a perfect registration of the anatomy cannot make the two tumour contours overlap, and an overlap score would reward a field that stretches the small tumour over the large one: both contours are label sets of their own, shown (dice_tumour, dice_uterus) and never ranked. The board therefore ranks the distance between the centres of the two tumour contours, which a tumour shrinking evenly keeps in place: where a method carries the tumour, as contour propagation needs. What happens to the tissue inside a tumour that regressed nobody can observe.",
+  "Uneven regression moves a centre by an amount nobody measured: a tumour that recedes more on one side moves its centre within the tissue around it, by up to the radius of the first tumour (13 to 39 mm on the test pairs, as the sphere of the same volume). Part of what is left on a pair may be no registration error at all, and no method can be expected to reach zero.",
+  "One point a case: the centre of the tumour, the one structure contoured on both images, so a case's error rests on one point (10 in the ten test pairs). As in HNTSMRG, a tumour on one image only would give no pair and leave the case with its labels only; every structure set of the collection holds a tumour contour, and every case built has its pair.",
+  "The collection gives, for each patient and each time, the contours of the tumour volume as defined on the T2 with the PET/CT registered to it. Each structure set holds two contours drawn by hand in MIM (ROIGenerationAlgorithm MANUAL), both named Ut-MRT2-Sag-<time>, and the collection does not say which is which or who drew them. Read on the 40 images built, ROI 1 follows the outline of the uterus, body and cervix, and ROI 2, which holds 80 to 100% of its voxels inside ROI 1 (median 96%) and shrinks under treatment, the tumour. Each time was contoured on its own image; whether the reader saw the other times is not stated.",
+  "The labels come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy. The board ranks on the centres of the experts' tumour contours; the label overlap is shown, not ranked. Both images of a test pair hold 19 to 25 of its structures. After the alignment the sacrum, the deep back muscles and the iliopsoas overlap 0.77 to 0.81 on average, the hip bones and vertebrae 0.65 to 0.73, the bladder 0.54, the colon 0.40 and the small bowel 0.16. The femurs, the gluteus medius and the bottom of the aorta and vena cava are fragments at the edges of the field, under 20 ml and most under 5, which overlap little whatever the field and pull the mean Dice down. The network has no uterus, cervix or vagina, the organs the tumour changes most: the labels measure the organs around them. Its prostate, which these women do not have, is taken out (prepare.py --labels): it put one on 27 of the 40 images built, on the tumour on some. Where the uterus is distended its bladder runs into the experts' larger contour: by 266 to 310 ml on both images of CCTH-B02 (a test pair), a dark mass that contour holds as part of the uterus, by 68 to 76 ml on both images of CCTH-B03 and by 194 ml on the first image of CCTH-B04 (development pairs).",
+  "The two scans come from two sessions, each in the scanner's frame of its session: as delivered the tumour centres of the test pairs are 17 to 146 mm apart. The corpus aligns them once with ANTs' rigid stage on mutual information, no annotation used. On 16 of the 20 built pairs it brings the bones together (sacrum, vertebrae and hip bones overlap 0.64 to 0.87). On CCTH-B09, a development pair whose second scan stops below the lumbar spine, it leaves them at 0.35 (the sacrum at 0.65) and is kept, the label fit below doing worse (0.17). On CCTH-A04, CCTH-B02 (test pairs) and CCTH-B03 (development) it misses the pelvis (0.27, 0.24 and 0.28, below CCTH-B02's scanner frame at 0.35): these three pairs take the least-squares rigid on the centres of the labels both images hold, which leaves 0.51, 0.59 and 0.47; the tumour centres, the ranked truth, play no part in it (regbench build computes a missing transform with ANTs, so these three files in datasets/CervixMR/alignment/ are part of the repository). The label fit is not used everywhere: on the 17 other pairs it overlaps the bones 0.01 to 0.39 less than ANTs, since the structures the field cuts at its sides weigh in it as much as a whole bone. The labels therefore prepare those three pairs, the same way for every method. What is left on the 10 test pairs: centre error 9.1 mm (3.5 to 17.5), label Dice 0.57 (0.37 to 0.67), HD95 16.3 mm, tumour Dice 0.49 (0.13 to 0.81), uterus Dice 0.67 (0.39 to 0.84).",
+  "The images are the sagittal T2 series the contours were drawn on (spin echo, 1.5 T): GE Signa HDxt for CCTH-A01 to A10, Philips Ingenia for A11 and A12, Siemens Espree for B01 to B11, both times of a patient on one scanner. Pixels of 0.41 to 1.17 mm, 27 to 45 slices 4 mm thick and 4 or 5 mm apart: a slab 12 to 22.5 cm wide across the pelvis, whose sides cut the hip bones and femurs differently at each session. The moving image is resampled onto the fixed grid across these slices, its contours and labels by nearest neighbour. The values are the scanner's, as delivered.",
+  "The collection's patients had advanced cervical cancer (stage IB2 to IVA), treated with radiotherapy and concurrent cisplatin-based chemotherapy, and were scanned at three times: before treatment, 2 to 2.5 weeks into it (20 to 25 Gy) and 4 to 5 weeks into it (45 to 50 Gy). The pair is the first two: every patient has both (CCTH-A06 has no third), and every patient's tumour is still contoured at the second. The study dates put the second scan 16 to 38 days after the first (16 to 29 in the test pairs). The third time, the PET/CT, the other MR series and the provider's REG objects are not used.",
+  "23 patients: 10 test pairs drawn among the 20 outside the first three development pairs (CCTH-A01, A02 and B01), from each scanner in proportion (4 GE, 1 Philips, 5 Siemens), then seven more development pairs, the last of the same seeded order that leave the test pairs unchanged (CCTH-B09, A10, B03, A09, B07, A06 and B04). CCTH-A07, A12 and B08 are used for neither: the corpus sets aside ten development pairs a dataset.",
+  "The collection serves the study of tumour heterogeneity, not registration: no outside number to compare with."
+ ],
+ "cases": [
+  "CCTH-A03",
+  "CCTH-A04",
+  "CCTH-A05",
+  "CCTH-A08",
+  "CCTH-A11",
+  "CCTH-B02",
+  "CCTH-B05",
+  "CCTH-B06",
+  "CCTH-B10",
+  "CCTH-B11"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T2.nii.gz",
+   "moving": "moving_T2.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "tumour": [
+     "fixed_tumour.nii.gz",
+     "moving_tumour.nii.gz"
+    ],
+    "uterus": [
+     "fixed_uterus.nii.gz",
+     "moving_uterus.nii.gz"
+    ]
+   },
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its tumour and uterus contours on both images, drawn by people"
+  }
+ ]
+}
