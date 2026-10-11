@@ -4331,28 +4331,6 @@
   ]
  },
  {
-  "name": "TotalSegmentator MRI",
-  "url": "https://zenodo.org/records/14710732",
-  "domain": "whole body",
-  "problem": "MR, inter-patient",
-  "pairs": "616",
-  "truth": "50 classes, semi-automatic",
-  "both": true,
-  "access": "direct",
-  "licence": "CC BY-NC-SA 2.0",
-  "use": "non-commercial",
-  "size": "5.1 GB",
-  "status": "to build",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people; listed for segmentation as TotalSegmentator MRI"
-   }
-  ],
-  "reason": "616 MR scans with 50 classes (network output corrected by people); MR between patients already covered by AMOS_MRMR, KneeMR and PROMISE12; fields of view vary; NC-SA.",
-  "priority": 2
- },
- {
   "name": "UDPET (Ultra-low dose PET challenge 2022-2024)",
   "url": "https://udpet-challenge.github.io/dataset.html",
   "domain": "whole body",

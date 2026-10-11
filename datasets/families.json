@@ -91,7 +91,8 @@
   "HNTSMRG"
  ],
  "abdomen-mr-inter-patient": [
-  "AMOS_MRMR"
+  "AMOS_MRMR",
+  "TotalSegMRI"
  ],
  "prostate-inter-patient": [
   "PROMISE12"

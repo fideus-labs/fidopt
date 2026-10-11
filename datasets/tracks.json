@@ -147,7 +147,8 @@
  "abdomen-mr-inter": {
   "title": "Abdomen MR, inter-patient",
   "datasets": [
-   "AMOS_MRMR"
+   "AMOS_MRMR",
+   "TotalSegMRI"
   ]
  },
  "prostate-mr-inter": {
