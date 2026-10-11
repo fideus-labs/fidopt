@@ -9,7 +9,7 @@
  ],
  "aligned": false,
  "alignment": "landmarks",
- "split": "10 pairs drawn among the 27 outside development, by source",
+ "split": "10 pairs drawn among the 20 outside development, by source",
  "draw": {
   "seed": 2026,
   "count": 10,
@@ -55,10 +55,17 @@
  "development": [
   "case01",
   "case02",
-  "case03"
+  "case03",
+  "case10",
+  "case08",
+  "case13",
+  "case24",
+  "case12",
+  "case23",
+  "case07"
  ],
  "truth": {
-  "labels": "TotalSegmentator (task total) run by us on each image",
+  "labels": "TotalSegmentator (task total) run by us on each image, in Hounsfield units",
   "landmarks": "600 to 2100 vessel-bifurcation landmark pairs a case, found by a semi-automatic pipeline and checked by the dataset's authors",
   "quality": {
    "labels": "automatic",
@@ -78,9 +85,10 @@
  "notes": [
   "The labels come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy.",
   "The two scans come on different grids with their origin at zero. The corpus aligns them once: the least-squares rigid transform on the pair's own landmark pairs, checked on every pair (landmark error 28 mm as delivered, 9 mm after, every pair closer). The landmarks therefore prepare the pair, the same way for every method. ANTs' rigid on mutual information was tried first and left 17 mm, up to 52 mm on one pair.",
-  "The masks are each image's lung lobes from TotalSegmentator.",
+  "The masks are each image's lungs: its five lobes from TotalSegmentator, together.",
   "The 30 pairs of the dataset are 17 EMPIRE10 scan pairs (cases 1 to 17), 8 TCGA-LUAD and TCGA-LUSC inspiration and expiration pairs (18 to 25) and 5 clinical pairs (26 to 30): the test pairs are drawn from each in proportion.",
-  "The landmarks are vessel bifurcations found and matched by a semi-automatic procedure, then checked by the dataset's authors: more than 1000 a pair. The board ranks on them; the label overlap is shown, not ranked."
+  "The landmarks are vessel bifurcations found and matched by a semi-automatic procedure, then checked by the dataset's authors: more than 1000 a pair. The board ranks on them; the label overlap is shown, not ranked.",
+  "The labels and masks were remade on 2026-10-11 from the images in Hounsfield units: the first ones, made on the stored values (1024 too high), covered at most a third of the lungs."
  ],
  "cases": [
   "case04",
@@ -95,6 +103,7 @@
   "case30"
  ],
  "source": {
+  "prepare": "prepare.py",
   "layout": {
    "fixed": "fixed_CT.nii",
    "moving": "moving_CT.nii",
