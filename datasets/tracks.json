@@ -23,7 +23,8 @@
   "datasets": [
    "L2R_AbdomenCTCT",
    "AMOS_CTCT",
-   "PancreasCT8"
+   "PancreasCT8",
+   "CRLMCT"
   ]
  },
  "brain-mr-inter": {

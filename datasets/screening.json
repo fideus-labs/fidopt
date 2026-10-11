@@ -2282,29 +2282,6 @@
   ]
  },
  {
-  "name": "Colorectal-Liver-Metastases (TCIA)",
-  "url": "https://www.cancerimagingarchive.net/collection/colorectal-liver-metastases/",
-  "domain": "abdomen",
-  "problem": "preoperative portal venous CT of resected liver metastases",
-  "pairs": "none: 197 patients, 1 study each (NBIA API)",
-  "truth": "liver, remnant, hepatic and portal veins, tumour segmentations (single scan)",
-  "access": "direct",
-  "licence": "CC BY 4.0",
-  "use": "open",
-  "size": "10.9 GB",
-  "status": "to build",
-  "note": "Fails pairs (checked).",
-  "make": "not applicable (single time point); vessel labels could seed synthetic known-warp pairs",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people; listed for segmentation as Colorectal-Liver-Metastases"
-   }
-  ],
-  "reason": "Inter-patient abdomen CT with expert organ labels is covered (AMOS, Learn2Reg AbdomenCTCT, PancreasCT8); this adds liver, remnant, hepatic and portal vein labels on 197 CTs",
-  "priority": 2
- },
- {
   "name": "CPTAC-CCRCC-Tumor-Annotations (on CPTAC-CCRCC)",
   "url": "https://www.cancerimagingarchive.net/analysis-result/cptac-ccrcc-tumor-annotations/",
   "domain": "abdomen",
@@ -2732,7 +2709,7 @@
     "how": "its labels drawn or checked by people; listed for segmentation as Medical Segmentation Decathlon (MSD, 10 tasks)"
    }
   ],
-  "reason": "One structure per task, between patients; already covered (Task04 is L2R_HippocampusMR; abdominal organs by AMOS and L2R).",
+  "reason": "One structure per task, between patients; already covered (Task04 is L2R_HippocampusMR; abdominal organs by AMOS and L2R). Task08 (hepatic vessels) comes from MSKCC liver resections like CRLMCT: check for shared scans before building it.",
   "priority": 2
  },
  {

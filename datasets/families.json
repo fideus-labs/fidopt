@@ -13,7 +13,8 @@
  ],
  "abdomen-inter-patient": [
   "AMOS_CTCT",
-  "PancreasCT8"
+  "PancreasCT8",
+  "CRLMCT"
  ],
  "brain-inter-subject": [
   "Mindboggle101",

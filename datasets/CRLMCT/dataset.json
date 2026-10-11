@@ -1,0 +1,80 @@
+{
+ "title": "Colorectal-Liver-Metastases, liver and veins",
+ "description": "Preoperative portal-venous CT of the liver of two patients with colorectal liver metastases, made within six weeks before their resection at Memorial Sloan Kettering Cancer Center (Colorectal-Liver-Metastases), with the liver and its hepatic and portal veins segmented, paired by us.",
+ "anatomy": "abdomen",
+ "setting": "inter-patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "centre",
+ "split": "10 pairs drawn among the 88 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "1037_1030",
+  "1063_1164",
+  "1054_1176",
+  "1167_1004",
+  "1137_1062",
+  "1003_1091",
+  "1028_1100",
+  "1180_1020",
+  "1134_1013",
+  "1192_1105"
+ ],
+ "truth": {
+  "labels": "3 structures, the dataset's segmentations: 1 the liver, its tumours included, then 2 the hepatic veins and 3 the portal veins over it; made semi-automatically in Scout Liver by an expert radiologist or fellow",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/colorectal-liver-metastases/",
+  "https://doi.org/10.7937/QXK2-QG03",
+  "https://doi.org/10.1038/s41597-024-02981-2"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "notes": [
+  "The two scans of a pair come from two of the collection's 197 patients, all operated at Memorial Sloan Kettering Cancer Center: the patients are put in the order of the seed and paired two by two (prepare.py), with no regard to sex, age, scanner or operation; the last one, CRLM-CT-1158, is left out. CRLM-CT-1074, scanned lying prone (collection page), is in neither the test nor the development cases.",
+  "The labels: the liver, the tumours and the vessels were segmented semi-automatically in Scout Liver (Pathfinder Technologies) by an expert radiologist or fellow, who built a 3D model of the liver from them (doi.org/10.1038/s41597-024-02981-2); the collection page says the segmentation objects were verified for all cases. One reader a scan: no second reading and no measure of the labels' accuracy are reported.",
+  "The liver label holds the tumours; the hepatic and portal veins are painted over it. How far each venous tree is followed differs from scan to scan, inside the liver and out: on the 40 scans built, 0.26 to 1.0 of the hepatic veins' segment lies inside the liver (on some scans it includes a stretch of the inferior vena cava), and 0.34 to 1.0 of the portal veins' (the portal trunk outside the liver, followed further on some scans than on others). Two patients' trees do not branch alike either: no field can make them overlap fully, and the vessel overlap measures how far a method brings the main trunks together. The veins make the liver harder to register than its outline alone.",
+  "The collection also segments the tumours and the future liver remnant; the corpus leaves them out. Between two patients neither is one structure seen twice: the tumours of two patients are unrelated (Dice 0.003 once aligned), and the remnant is the part of the liver each patient's own resection left, drawn on the 3D model along the resection performed, from postoperative imaging or the margin width in the pathology report; it holds 0.24 to 0.98 of the liver on the 40 scans built. Their overlap says nothing of a registration's quality.",
+  "The two scans come each in its own frame, the liver centres 28 to 265 mm apart on the test pairs. The corpus aligns them once: the translation that puts the centres of the two livers together, the one annotated organ (Dice 0.09 as delivered, 0.26 after, from 0.19 to 0.33; no pair worse). The annotations therefore prepare the pair, the same way for every method. What is left on the 10 test pairs: liver 0.67 (0.53 to 0.79), hepatic veins 0.06, portal veins 0.04, HD95 33 mm. The least-squares rigid on the centres of the three labels, as AMOS_CTCT, was tried first: the centres lie in the liver and at its hilum, too close together to fix a rotation, and it turned one liver against the other by 16 to 109 degrees between two patients lying on their backs, leaving 2 of the 20 test and development pairs worse than as delivered. The size and shape difference between two patients is left to the methods.",
+  "The CT is the portal-venous phase (80 s after the injection) of a contrast-enhanced scan made within 6 weeks before the resection; after neoadjuvant chemotherapy, the scan after it, and before a portal vein embolisation, the scan before it (doi.org/10.1038/s41597-024-02981-2). The scanners are GE LightSpeed of five models by the headers (the paper names the LightSpeed 16 and VCT), and one Siemens and one Philips among the 197 patients. Each series holds the liver and a few centimetres above and below it, 16.5 to 28 cm on the 40 scans built, though most studies are named chest, abdomen and pelvis; on 4 of the 40 the liver reaches the first or the last slice and may be cut. Slices are 1.5 to 7.5 mm apart (2.5 to 7.5 mm thick), 5 or 7.5 mm on half of the scans built, pixels 0.62 to 0.98 mm: on the thick slices the veins are coarse. Every scan built holds -3024 outside the reconstructed circle: kept as delivered.",
+  "The patients are 197 of 384 consecutive liver resections, with metastases confirmed by pathology, at least 24 months of follow-up and survival past 90 days; patients treated by hepatic artery infusion or local ablation, with more than three wedge resections in the remnant, or with no tumour visible on the CT were left out (doi.org/10.1038/s41597-024-02981-2). No other dataset of the corpus holds these scans.",
+  "The pairing is ours: no outside number to compare with."
+ ],
+ "cases": [
+  "1022_1138",
+  "1025_1117",
+  "1035_1061",
+  "1058_1042",
+  "1070_1152",
+  "1086_1051",
+  "1111_1015",
+  "1115_1055",
+  "1119_1171",
+  "1148_1179"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}
