@@ -116,22 +116,28 @@ The images stay with their providers: `imbench build` assembles the corpus from 
 
 ## The baselines
 
-| Method | Kind | Runs on | Install and run |
-|---|---|---|---|
-| [ANTs](https://github.com/ANTsX/ANTs) SyN | classical | CPU | [`methods/ants`](methods/ants) |
-| [NiftyReg](https://github.com/KCL-BMEIS/niftyreg) | classical | CPU | [`methods/niftyreg`](methods/niftyreg) |
-| [deeds](https://github.com/mattiaspaul/deedsBCV) | classical | CPU | [`methods/deeds`](methods/deeds) |
-| [greedy](https://github.com/pyushkevich/greedy) | classical, one modality | CPU | [`methods/greedy`](methods/greedy) |
-| [Demons](https://github.com/InsightSoftwareConsortium/SimpleITK-Notebooks) | classical, one modality | CPU | [`methods/demons`](methods/demons) |
-| [corrField](https://github.com/multimodallearning/Lung250M-4B) | classical, lungs | GPU | [`methods/corrfield`](methods/corrfield) |
-| [ConvexAdam](https://github.com/multimodallearning/convexAdam) | classical | GPU | [`methods/convexadam_mind`](methods/convexadam_mind) |
-| [uniGradICON and multiGradICON](https://github.com/uncbiag/uniGradICON) | learned | GPU | [`methods/unigradicon`](methods/unigradicon) |
-| [SynthMorph](https://github.com/freesurfer/freesurfer/tree/dev/mri_synthmorph) | learned, brain MR | GPU | [`methods/synthmorph`](methods/synthmorph) |
-| [anatomix](https://github.com/neel-dey/anatomix) + ConvexAdam | learned features | GPU | [`methods/anatomix_convexadam`](methods/anatomix_convexadam) |
+| Method | Kind | Runs on | Install and run | KonfAI app |
+|---|---|---|---|---|
+| [ANTs](https://github.com/ANTsX/ANTs) SyN | classical | CPU | [`methods/ants`](methods/ants) | `ANTs_SyN` |
+| [NiftyReg](https://github.com/KCL-BMEIS/niftyreg) | classical | CPU | [`methods/niftyreg`](methods/niftyreg) | `NiftyReg` |
+| [deeds](https://github.com/mattiaspaul/deedsBCV) | classical | CPU | [`methods/deeds`](methods/deeds) | `Deeds` |
+| [greedy](https://github.com/pyushkevich/greedy) | classical, one modality | CPU | [`methods/greedy`](methods/greedy) | `Greedy` |
+| [Demons](https://github.com/InsightSoftwareConsortium/SimpleITK-Notebooks) | classical, one modality | CPU | [`methods/demons`](methods/demons) | `Demons` |
+| [corrField](https://github.com/multimodallearning/Lung250M-4B) | classical, lungs | GPU | [`methods/corrfield`](methods/corrfield) | `CorrField` |
+| [ConvexAdam](https://github.com/multimodallearning/convexAdam) | classical | GPU | [`methods/convexadam_mind`](methods/convexadam_mind) | `ConvexAdam_MIND` |
+| [uniGradICON and multiGradICON](https://github.com/uncbiag/uniGradICON) | learned | GPU | [`methods/unigradicon`](methods/unigradicon) | `UniGradICON`, `MultiGradICON`, `..._lungmask` |
+| [SynthMorph](https://github.com/freesurfer/freesurfer/tree/dev/mri_synthmorph) | learned, brain MR | GPU | [`methods/synthmorph`](methods/synthmorph) | `SynthMorph` |
+| [anatomix](https://github.com/neel-dey/anatomix) + ConvexAdam | learned features | GPU | [`methods/anatomix_convexadam`](methods/anatomix_convexadam) | `Anatomix_ConvexAdam` |
+| [BrainMorph](https://github.com/alanqrwang/brainmorph) | learned, brain MR | GPU | [`methods/brainmorph`](methods/brainmorph) | `BrainMorph` |
 
 Each folder holds everything for one method: `setup.sh` installs the authors' code at a pinned version (with the
 network weights, checked against their hash), `run.sh` registers one pair, `method.json` gives its source, version,
 licence and paper, and `NOTES.md` says exactly what runs and how it compares with the official configuration.
+
+Every baseline is also a [KonfAI app](https://huggingface.co/fideus-labs/Baselines), checked against its `methods/`
+line: the same authors' code at the same pin, the settings in a `Prediction.yml`. `pip install baselines-konfai`,
+then `baselines-konfai register ANTs_SyN -i fixed.nii.gz -i moving.nii.gz -o out` registers a pair anywhere;
+`imbench run konfai_app@ANTs_SyN <dataset>` runs it through the benchmark.
 
 ## Quick start
 

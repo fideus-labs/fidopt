@@ -11,10 +11,144 @@
  "variants": {
   "ConvexAdam_MIND": {
    "title": "ConvexAdam (MIND), KonfAI app",
-   "summary": "The convexadam_mind baseline as a KonfAI app: the same authors' code at the same commit, the same defaults.",
+   "summary": "The convexadam_mind baseline as a KonfAI app: the same authors' code at the same pin, the same settings.",
    "source": "https://github.com/multimodallearning/convexAdam",
    "version": "b229e52",
-   "paper": "Siebert et al., MICCAI Workshops 2021"
+   "paper": "Siebert et al., IEEE Transactions on Medical Imaging 2024"
+  },
+  "UniGradICON": {
+   "title": "uniGradICON, KonfAI app",
+   "summary": "The unigradicon baseline as a KonfAI app: the same authors' code at the same pin, the same settings.",
+   "source": "https://github.com/uncbiag/uniGradICON",
+   "version": "unigradicon 1.0.5, weights 1.0",
+   "paper": "Tian et al., MICCAI 2024",
+   "modalities": [
+    "ct",
+    "cbct",
+    "mr"
+   ]
+  },
+  "MultiGradICON": {
+   "title": "multiGradICON, KonfAI app",
+   "summary": "The multigradicon baseline as a KonfAI app: the same authors' code at the same pin, the same settings.",
+   "source": "https://github.com/uncbiag/uniGradICON",
+   "version": "unigradicon 1.0.5, weights 1.0",
+   "paper": "Demir et al., WBIR 2024",
+   "modalities": [
+    "ct",
+    "cbct",
+    "mr"
+   ]
+  },
+  "UniGradICON_lungmask": {
+   "title": "uniGradICON (lung masks), KonfAI app",
+   "summary": "The unigradicon_lungmask baseline as a KonfAI app: the same authors' code at the same pin, the same settings.",
+   "source": "https://github.com/uncbiag/uniGradICON",
+   "version": "unigradicon 1.0.5, weights 1.0",
+   "paper": "Tian et al., MICCAI 2024",
+   "anatomy": [
+    "lung"
+   ],
+   "modalities": [
+    "ct"
+   ]
+  },
+  "MultiGradICON_lungmask": {
+   "title": "multiGradICON (lung masks), KonfAI app",
+   "summary": "The multigradicon_lungmask baseline as a KonfAI app: the same authors' code at the same pin, the same settings.",
+   "source": "https://github.com/uncbiag/uniGradICON",
+   "version": "unigradicon 1.0.5, weights 1.0",
+   "paper": "Demir et al., WBIR 2024",
+   "anatomy": [
+    "lung"
+   ],
+   "modalities": [
+    "ct"
+   ]
+  },
+  "Demons": {
+   "title": "Demons, KonfAI app",
+   "summary": "The demons baseline as a KonfAI app: the same authors' code at the same pin, the same settings.",
+   "source": "https://github.com/InsightSoftwareConsortium/SimpleITK-Notebooks/blob/190ad08ccd84164306a8f574df2d4e7cb1724b3f/Python/66_Registration_Demons.ipynb",
+   "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+   "paper": "Thirion, Medical Image Analysis 1998",
+   "modalities": [
+    "ct",
+    "mr"
+   ],
+   "monomodal": true
+  },
+  "CorrField": {
+   "title": "corrField, KonfAI app",
+   "summary": "The corrfield baseline as a KonfAI app: the same authors' code at the same pin, the same settings.",
+   "source": "https://github.com/multimodallearning/Lung250M-4B",
+   "version": "53598ca",
+   "paper": "Heinrich et al., MICCAI 2015",
+   "anatomy": [
+    "lung"
+   ]
+  },
+  "Anatomix_ConvexAdam": {
+   "title": "anatomix + ConvexAdam, KonfAI app",
+   "summary": "The anatomix_convexadam baseline as a KonfAI app: the same authors' code at the same pin, the same settings.",
+   "source": "https://github.com/neel-dey/anatomix",
+   "version": "4c86aee, weights 842cfe9",
+   "paper": "Dey et al., ICLR 2025"
+  },
+  "ANTs_SyN": {
+   "title": "ANTs SyN, KonfAI app",
+   "summary": "The ants baseline as a KonfAI app: the same authors' code at the same pin, the same settings.",
+   "source": "https://github.com/ANTsX/ANTs",
+   "version": "2.6.5 (release binaries)",
+   "paper": "Avants et al., Medical Image Analysis 2008"
+  },
+  "NiftyReg": {
+   "title": "NiftyReg, KonfAI app",
+   "summary": "The niftyreg baseline as a KonfAI app: the same authors' code at the same pin, the same settings.",
+   "source": "https://github.com/KCL-BMEIS/niftyreg",
+   "version": "v2.0.0 (ee6a92d)",
+   "paper": "Modat et al., Computer Methods and Programs in Biomedicine 2010"
+  },
+  "Deeds": {
+   "title": "deeds, KonfAI app",
+   "summary": "The deeds baseline as a KonfAI app: the same authors' code at the same pin, the same settings.",
+   "source": "https://github.com/mattiaspaul/deedsBCV",
+   "version": "00b4653",
+   "paper": "Heinrich et al., IEEE Transactions on Medical Imaging 2013"
+  },
+  "Greedy": {
+   "title": "greedy, KonfAI app",
+   "summary": "The greedy baseline as a KonfAI app: the same authors' code at the same pin, the same settings.",
+   "source": "https://github.com/pyushkevich/greedy",
+   "version": "picsl_greedy 1.4.0.3",
+   "paper": "Yushkevich et al., Alzheimer's & Dementia 2016",
+   "monomodal": true
+  },
+  "SynthMorph": {
+   "title": "SynthMorph, KonfAI app",
+   "summary": "The synthmorph baseline as a KonfAI app: the same authors' code at the same pin, the same settings.",
+   "source": "https://github.com/freesurfer/freesurfer/tree/21b31bf1b58ac195567c7777b21228130e4326e1/mri_synthmorph",
+   "version": "freesurfer 21b31bf, synthmorph.deform.3",
+   "paper": "Hoffmann et al., Imaging Neuroscience 2024",
+   "anatomy": [
+    "brain"
+   ],
+   "modalities": [
+    "mr"
+   ]
+  },
+  "BrainMorph": {
+   "title": "BrainMorph, KonfAI app",
+   "summary": "The brainmorph baseline as a KonfAI app: the same authors' code at the same pin, the same settings.",
+   "source": "https://github.com/alanqrwang/brainmorph/tree/106b029d6048d3d9d2f73cf7996a0b0813cbc4ae",
+   "version": "106b029, foundation-numkey512-numlevels7",
+   "paper": "Wang et al., MELBA 2025",
+   "anatomy": [
+    "brain"
+   ],
+   "modalities": [
+    "mr"
+   ]
   }
  }
 }
