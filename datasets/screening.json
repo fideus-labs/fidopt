@@ -4148,30 +4148,6 @@
   "reason": "meshes only, from public segmentations; structure names are the only correspondence: waits for mesh scoring; mixed source licences"
  },
  {
-  "name": "PSMA-PET-CT-Lesions / Learn2Reg 2026 PSMAReg",
-  "url": "https://fdat.uni-tuebingen.de/records/0zs4c-89f12",
-  "domain": "whole body",
-  "problem": "PET/CT before and after therapy, same patient",
-  "pairs": "up to 219",
-  "truth": "only lesion masks are public; registration truth probably hidden",
-  "both": true,
-  "access": "direct",
-  "licence": "CC BY 4.0 (TCIA version 2); CC BY-NC 4.0 for the FDAT nnU-Net copy",
-  "use": "open",
-  "size": "20.6 GB",
-  "published": "challenge running",
-  "status": "to build",
-  "note": "Already covered as PSMA-PET-CT-Lesions/PSMAReg; listed because the brief asked for its truth/access. Resampled 2.73x2.73x3.27 mm, 192x192x288 Corpus: its PET/CT pairs, one session each, are in the corpus as AutoPSMA (TCIA version 2, CC BY 4.0, a known warp); the follow-up pairs of PSMAReg remain a candidate.",
-  "other_tasks": [
-   {
-    "task": "synthesis",
-    "how": "two modalities of the same patient"
-   }
-  ],
-  "reason": "the follow-up pairs, ranked on lesion centres as LongitudinalCT; the same-session pairs are in the corpus as AutoPSMA, whose patients stay out",
-  "priority": 2
- },
- {
   "name": "QUADRA_HC total-body FDG PET/CT test-retest (Zenodo 16686025)",
   "url": "https://zenodo.org/records/16686025",
   "domain": "whole body",

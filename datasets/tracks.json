@@ -212,14 +212,15 @@
   ]
  },
  "same-patient-automatic": {
-  "title": "Same patient, labels from a network",
+  "title": "Same patient, truth made by a program",
   "truth": "automatic",
   "datasets": [
    "CTColonography",
    "UCSDBrainMets",
    "BreastNACT",
    "MSLesSeg",
-   "HNCBCTCT"
+   "HNCBCTCT",
+   "PSMAFollowUp"
   ]
  },
  "mouse-ctmr-unverified": {

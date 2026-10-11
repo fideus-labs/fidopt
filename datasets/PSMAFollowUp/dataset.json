@@ -1,0 +1,185 @@
+{
+ "title": "PSMA-PET-CT-Lesions follow-up (Learn2Reg 2026 PSMAReg)",
+ "description": "Whole-body CT of one man with prostate cancer at his first PSMA-PET/CT study (fixed) and at his second, 98 to 171 days later (moving), with the PSMA-avid lesions drawn on the PET of each study (PSMA-PET-CT-Lesions, the follow-up pairs of Learn2Reg 2026 PSMAReg).",
+ "anatomy": "whole body",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "ants",
+ "split": "10 pairs drawn by the first study's scanner among the 67 outside development: the patients outside AutoPSMA whose first two studies both hold at least ten lesions, less the three drawn whose lesions the rule could not link",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "Biograph mCT Flow 20": [
+    "PSMA_0198cdca94fbb95f",
+    "PSMA_0d0f9fdf1578eaed",
+    "PSMA_12407d96f040b55b",
+    "PSMA_14c16d0ce2b3229d",
+    "PSMA_18eba3b35ee1ddac",
+    "PSMA_19eed20451e33bc1",
+    "PSMA_1d7ce562612262cb",
+    "PSMA_35650dda11e850e6",
+    "PSMA_438bb68482a3e054",
+    "PSMA_46fcda50b67c2523",
+    "PSMA_4c9d9614d81f3005",
+    "PSMA_4da96443cf212c5f",
+    "PSMA_54d1613921a2d2ae",
+    "PSMA_561766bb23d62cf8",
+    "PSMA_56a3a3e55545e167",
+    "PSMA_5b644577e75785bc",
+    "PSMA_64a9ae45dc1a48f1",
+    "PSMA_6f538887f996bfaf",
+    "PSMA_751d8b9d08e7859c",
+    "PSMA_790ee2c577d4ceed",
+    "PSMA_7a522636008cf840",
+    "PSMA_7e25beff54698eb8",
+    "PSMA_80d66794f885f503",
+    "PSMA_81b53d3911e09543",
+    "PSMA_83df8050261c44fd",
+    "PSMA_8b9bd3dbbb1553f1",
+    "PSMA_95b833d46f153cd2",
+    "PSMA_9a8d486e8ddd0427",
+    "PSMA_9ca84fd27a4b228b",
+    "PSMA_a56129204a801f02",
+    "PSMA_ae15e8ff542ee5a1",
+    "PSMA_af881eca29658895",
+    "PSMA_b165b9d5698b0532",
+    "PSMA_b487a97686e64dbf",
+    "PSMA_b5a4134e681683c0",
+    "PSMA_b5e009b02fb0a848",
+    "PSMA_ba6433757dfc9d21",
+    "PSMA_d221fa198555e92e",
+    "PSMA_d4b471bab61342ff",
+    "PSMA_d67e027e14323000",
+    "PSMA_dc798b834a9962b6",
+    "PSMA_dee1112c5d1380f1",
+    "PSMA_e3c355d21f90cfe7",
+    "PSMA_e7b13a919f814300",
+    "PSMA_eda7ee31495b2bed",
+    "PSMA_ee0aaecb8ed1c922",
+    "PSMA_ef01d295b3511b54",
+    "PSMA_fad59ccacf4b88f2",
+    "PSMA_fd142797eb926383",
+    "PSMA_fe15e4b0571c9233"
+   ],
+   "Biograph 64-4R TruePoint": [
+    "PSMA_0a52cb5b45b821f7",
+    "PSMA_0bf6ac34fa0c97c0",
+    "PSMA_0fcbcd7dc52d5b82",
+    "PSMA_1983760ba540893d",
+    "PSMA_24f62f21c04402ec",
+    "PSMA_2fe466a567a7eab3",
+    "PSMA_36fc7d8bd1286adb",
+    "PSMA_4fc4664327ba8d0b",
+    "PSMA_505ebb983b71c700",
+    "PSMA_55a7e47e7d24b12c",
+    "PSMA_80b075b681bffb02",
+    "PSMA_a5454c6c5eda4112",
+    "PSMA_bc63defabeea583e",
+    "PSMA_bc70d4dbddba497e",
+    "PSMA_daf98725797ce51a",
+    "PSMA_f304b05dd35252f1",
+    "PSMA_f954cb7aa70b9dc2",
+    "PSMA_ffa9445e55e2b071"
+   ],
+   "Discovery 690": [
+    "PSMA_120974a1c4058f4a",
+    "PSMA_25c60014bb1469d3",
+    "PSMA_348a4dbda705c573",
+    "PSMA_7731a871ce8b4642",
+    "PSMA_ad7bc1aa5b586751",
+    "PSMA_ba5034e13e4c31f5",
+    "PSMA_c76a99febb4bf130",
+    "PSMA_ddd1dd20149915fb",
+    "PSMA_f46740fcc3f44f10"
+   ]
+  }
+ },
+ "development": [
+  "PSMA_fd142797eb926383",
+  "PSMA_2fe466a567a7eab3",
+  "PSMA_751d8b9d08e7859c",
+  "PSMA_6f538887f996bfaf",
+  "PSMA_ffa9445e55e2b071",
+  "PSMA_83df8050261c44fd",
+  "PSMA_80d66794f885f503",
+  "PSMA_d221fa198555e92e",
+  "PSMA_bc63defabeea583e",
+  "PSMA_18eba3b35ee1ddac"
+ ],
+ "truth": {
+  "landmarks": "the centres of the lesions drawn on the PET of each study, for the lesions linked one to one between the two studies by the bone they lie in (prepare.py), all in bone but one: 6 to 82 a pair, 233 in the ten test pairs",
+  "labels": "TotalSegmentator (task total) run by us on each CT, in overlapping parts along the body, as for LongitudinalCT",
+  "lesion": "the linked lesions carried from each PET onto its CT's grid, lesion k holding label k on both images: shown, never ranked",
+  "quality": {
+   "landmarks": "automatic",
+   "labels": "automatic",
+   "lesion": "automatic"
+  }
+ },
+ "unranked": [
+  "dice",
+  "hd95"
+ ],
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/psma-pet-ct-lesions/",
+  "https://doi.org/10.7937/r7ep-3x37",
+  "https://www.cancerimagingarchive.net/wp-content/uploads/PSMA-PET-CT-Lesions-CLINICAL_v01_20251118.tsv",
+  "https://wiki.cancerimagingarchive.net/display/Public/TCIA+De-identification+and+Curation+-+Public",
+  "https://learn2reg.grand-challenge.org/",
+  "https://github.com/JHU-MedImage-Reg/Learn2Reg26_PSMA"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "licence_note": "The defaced images, the SEGs (the collection's version 2, served by the NBIA API without an account) and the TSV of acquisition details are CC BY 4.0 on TCIA, and the corpus is built from these files. TCIA's data usage policy asks for the collection's citation (Jeblick et al., 2026, doi.org/10.7937/r7ep-3x37). The copy of these studies on FDAT (CC BY-NC 4.0) and the resampled copy Learn2Reg hands its participants are not used.",
+ "notes": [
+  "The landmarks are the centres of the lesions drawn on the PET of each study (the mean of a lesion's PET voxel centres, a lesion being a 26-connected component of the study's SEG), for the lesions linked one to one between the two studies. The SEGs identify no lesion and the provider links none: the links are ours, made by anatomy (prepare.py). A lesion belongs to the TotalSegmentator structure that holds the largest share of its PET voxels, if that share is a quarter or more, and its position is its offset from the centre of that structure on the same study's CT. Two lesions are linked when they belong to one structure whose volume differs by no more than 10% between the two CTs, their offsets are mutual nearest neighbours within 10 mm, and no other lesion of that structure, on either study, comes within twice their distance. A bone does not deform, so a lesion that stays in place keeps its offset in it. The link compares no image, and the rigid alignment of the corpus plays no part: linking by distance after that alignment, tried first, would have chosen the lesions by the very error the board measures. The four numbers were set on the first pairs processed and kept for all.",
+  "People drew every lesion on both images, but a program made the links and no person checked them: the landmarks are graded automatic and the dataset is ranked apart (PROTOCOL.md, \"What a main leaderboard needs\"), all the more as no registration leaves 8.1 mm against a floor of the links' own of 2.1 to 3.7 mm, two to four times rather than several. By eye, on every test pair (all the links of three pairs, the eight to ten farthest apart after the rigid alignment on the seven others), each link shown joins one lesion at one place of one bone, often a sclerotic focus visible on both CTs; the farthest apart after the rigid alignment are lesions of the shoulder girdle, the arms and the spine of patients lying otherwise (up to 44 mm: a humeral head, the arm placed otherwise). 233 of the 912 lesions of the smaller side of the ten test pairs are linked (6 to 82 a pair, 13 at the median): 98 in ribs, 54 in vertebrae, 27 in the scapulae, 18 in the hip bones, 10 in the sternum, 8 in the femurs, 7 in the clavicles, 7 in the sacrum, 3 in the humeri and one lesion on an iliac vessel. Left unlinked are lymph nodes and other lesions in no structure, lesions that a neighbour in the same bone makes ambiguous (a bone holding several lesions, common here), lesions in a structure that one field of view cuts, and lesions that appeared, disappeared, merged or split. A disease of the lymph nodes alone gives no link: PSMA_06612db91891b34c, drawn first, holds 13 and 23 lesions, those of the first study all outside any structure, and left the pool; the draw was made again and brought in PSMA_b487a97686e64dbf, the development pairs unchanged. The development pairs PSMA_799e088191559ae6 and PSMA_4aa52e14d0947256, mostly diseases of the lymph nodes too, left it for PSMA_bc63defabeea583e and PSMA_18eba3b35ee1ddac.",
+  "The lesions change under therapy: between the two studies (98 to 171 days apart in the test pairs) the volume of the linked lesions changed by a median factor of 1.09; 38 shrank by half or more and 48 at least doubled. A lesion that changes unevenly moves its centre within the bone, and the PET's voxels (4.07 mm across on the two Siemens scanners, 2.73 mm on the GE, slices 2 to 5 mm thick) bound how well a centre is placed: the landmark error has a floor above zero. In its own vertebra's frame a link's two centres disagree by 3.7 mm at the median (54 links), an upper bound that also holds TotalSegmentator's own variation and the turn of the vertebra; two links less than 30 mm apart move by vectors 2.1 mm apart at the median (30 such pairs), an estimate of the floor itself. The board measures how close a method brings linked lesions together, not a point-exact correspondence; the room between no registration (8.1 mm) and that floor is two to four times.",
+  "The pair is the two CTs, and the lesions drawn on each PET are carried to its CT through the scanner's frame. The CT shows the anatomy at 0.98 mm in plane, the PET at 2.7 to 4.1 mm, and the PET's uptake is what therapy changes: a PET pair would be registered on the lesions themselves. Within one study the PET follows the CT by minutes and lasts 11 to 15 minutes (measured on the cases of AutoPSMA, the same scanners): where the body moves, with breathing or the filling bladder, a PET centre is off its CT's anatomy by an amount nobody measured. The linked lesions are in bone, where this matters least.",
+  "The labels come from a segmentation network: shown, not ranked; the board ranks on the lesion centres. A whole-body CT is too large for TotalSegmentator in 10 GB of memory, so it ran on overlapping parts of each image (4 or 5), as for LongitudinalCT. With no registration the labels overlap with a Dice of 0.58 (0.48 to 0.71), an HD95 of 10.6 mm.",
+  "The lesion masks are a label set of their own (lesion), shown (dice_lesion) and never ranked: the linked lesions only, lesion k holding label k on both images, carried onto each CT's grid by nearest neighbour, so that they keep the PET's voxels. Their volume changes under therapy, and an overlap rewards a field that shrinks or grows them. With no registration their Dice is 0.31 (0.19 to 0.39).",
+  "The two studies lie in the frames their scanner's table gave them, 35 to 1325 mm apart at the centre of the fixed image. The corpus aligns them once with ANTs' rigid stage on mutual information, no annotation used, checked by eye on every pair. On two pairs ANTs matched the scanner's table rather than the patient, who lay on it turned by 4.5 and 3.2 degrees, and left the bones 18 and 12 mm apart (PSMA_9a8d486e8ddd0427, PSMA_f954cb7aa70b9dc2): there the transform is the least-squares rigid on the centres of the TotalSegmentator labels whole in both CTs (volumes within 10%), which leaves them 5.6 and 3.1 mm apart; started from it, ANTs drifted back towards the table. The rule, the same for the development pairs (where it replaced ANTs on PSMA_2fe466a567a7eab3 and PSMA_80d66794f885f503): ANTs is replaced where it leaves the centres of the bones whole in both CTs more than twice as far apart as that least-squares rigid (3.2 and 3.8 times on these two, at most 1.8 on the other test pairs). The labels thus prepare two test pairs and two development pairs; the lesions play no part. After the alignment whole bones are 5.2 mm apart at the median, and the linked lesions 8.1 mm on average (5.9 to 15.5 a pair). What is left is posture (the arms, raised at one study and lowered at the other on some pairs, the shoulders, the curve of the spine), breathing and the lesions themselves.",
+  "The first study is the fixed image and the second the moving one, as in Learn2Reg 2026 PSMAReg, which registers each follow-up to the baseline, and in the corpus's other follow-up datasets. The CTs are 512 x 512, 0.98 mm in plane, slices 2.5 or 3 mm apart, 747 to 927 mm along the body on the fixed images of the test pairs. TotalSegmentator finds no structure inside a defaced box, so no lesion inside one is linked.",
+  "A case is a patient: his first two studies. 164 patients have two to seven studies, 149 of them outside the 20 patients of AutoPSMA, who stay out of this dataset entirely. The pool is the 80 whose first two studies both hold at least ten lesions, counted on the SEGs of all 149 before any image was downloaded: fewer cannot give the ten pairs a case that the truth bar asks. The draw is stratified by the first study's scanner (50 Biograph mCT Flow 20, 18 Biograph 64-4R TruePoint and 9 Discovery 690 in the pool), 7, 2 and 1 test pairs; 8 of the 10 pairs stay on one scanner, all CTs have contrast, and 9 test pairs are imaged with 18F-PSMA at both studies, one with 68Ga-PSMA. The development pairs are the last of the seeded order, all from the largest stratum or the next, and no patient is in two of the 20 cases built.",
+  "597 studies of 378 men with suspected or diagnosed prostate cancer, before and/or after therapy (the collection does not say which study is which), examined at LMU University Hospital Munich from 2014 to 2022 on three scanners. The CT is diagnostic, usually from the skull base to the mid-thigh; the lesions are all the PSMA-avid tumour lesions, drawn on the PET by one reader with 3 years of experience in hybrid imaging and validated by board-certified experts with 4 and more than 10 years: in circular VOIs, the voxels above a threshold the reader set were pre-segmented, then corrected slice by slice. Version 2 (26 February 2026), the one used, corrected the masks of 5 studies of 3 patients, none of them here. TCIA offsets every date of a patient by one number, keeping the intervals. The public images are TCIA's defaced version: a box blanked over the head and neck of each image.",
+  "Learn2Reg 2026's PSMAReg task registers these follow-ups: the 597 studies are its training and validation data, resampled to one grid (2.73 x 2.73 x 3.27 mm, 192 x 192 x 288) with TotalSegmentator labels, and it scores the CT labels' Dice and HD95, how well the lesions' volume and uptake are kept (MTV, TLG), and folding, on test pairs of its own from Johns Hopkins. It links no lesion: no outside number to compare with."
+ ],
+ "cases": [
+  "PSMA_0198cdca94fbb95f",
+  "PSMA_56a3a3e55545e167",
+  "PSMA_64a9ae45dc1a48f1",
+  "PSMA_7731a871ce8b4642",
+  "PSMA_7e25beff54698eb8",
+  "PSMA_9a8d486e8ddd0427",
+  "PSMA_b487a97686e64dbf",
+  "PSMA_bc70d4dbddba497e",
+  "PSMA_e3c355d21f90cfe7",
+  "PSMA_f954cb7aa70b9dc2"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "lesion": [
+     "fixed_lesion.nii.gz",
+     "moving_lesion.nii.gz"
+    ]
+   },
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ }
+}
