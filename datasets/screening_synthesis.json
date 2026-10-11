@@ -15,7 +15,7 @@
   "use": "open",
   "size": "183 GB",
   "published": "Learn2Reg ThoraxCBCT, OncoReg 2025",
-  "status": "to sort",
+  "status": "to build",
   "note": "Source of the Learn2Reg ThoraxCBCT task Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
@@ -26,7 +26,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as 4D-Lung"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "ACRIN-NSCLC-FDG-PET (ACRIN 6668)",
@@ -42,13 +43,14 @@
   "licence": "CC BY 3.0",
   "use": "open",
   "size": "146 GB",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as ACRIN-NSCLC-FDG-PET (ACRIN 6668)"
    }
-  ]
+  ],
+  "reason": "PET/CT before and after chemoradiation: CT and FDG PET of one scan aligned by the scanner; 242 patients, 950 studies; public on TCIA, CC BY 3.0, 146 GB."
  },
  {
   "name": "Coltea-Lung-CT-100W",
@@ -64,14 +66,15 @@
   "licence": "no licence stated (GitHub repo has none)",
   "use": "unknown",
   "published": "CyTran (Neurocomputing 2023)",
-  "status": "to sort",
+  "status": "to build",
   "note": "Female patients, Romania Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Coltea-Lung-CT-100W"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject; licence unknown: to settle before any use beyond research"
  },
  {
   "name": "COVID-19-NY-SBU",
@@ -87,14 +90,15 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "511 GB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Weakly paired",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as COVID-19-NY-SBU (TCIA)"
    }
-  ]
+  ],
+  "reason": "2D/3D images: waits for 2D and video support"
  },
  {
   "name": "CT-vs-PET-Ventilation-Imaging",
@@ -111,14 +115,15 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "14.9 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "Truth for CT-ventilation synthesis",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as CT-vs-PET-Ventilation-Imaging"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "ct2xr-projections (Qure.ai, CT-RATE)",
@@ -134,8 +139,9 @@
   "licence": "CC BY-NC-SA 4.0",
   "use": "non-commercial",
   "size": "8.4 GB",
-  "status": "to sort",
-  "other_tasks": []
+  "status": "waits for a tool",
+  "other_tasks": [],
+  "reason": "2D/3D images: waits for 2D and video support"
  },
  {
   "name": "DoseRAD2026",
@@ -152,7 +158,7 @@
   "licence": "CC BY-NC 4.0",
   "use": "non-commercial",
   "published": "DoseRAD2026 challenge",
-  "status": "to sort",
+  "status": "to build",
   "note": "Thorax and abdomen; hosted on Hugging Face; good for MR to CT and MR to dose Catalogues: listed by 1 of 58 catalogue sources read (DoseRAD 2026 challenge). Not image translation: dose calculation, useful for dose-based scoring of synthetic CT.",
   "other_tasks": [
    {
@@ -163,7 +169,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "DRR-RATE",
@@ -179,7 +186,7 @@
   "access": "direct",
   "licence": "CC BY-NC-SA 4.0",
   "use": "non-commercial",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "CT volumes gated on CT-RATE",
   "other_tasks": [
    {
@@ -190,7 +197,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D/3D images: waits for 2D and video support"
  },
  {
   "name": "ICASSP-2024 3D-CBCT challenge",
@@ -207,9 +215,10 @@
   "use": "open",
   "size": "29 GB (validation)",
   "published": "ICASSP 2024 SPGC 3D-CBCT",
-  "status": "to sort",
+  "status": "to build",
   "note": "Source CT and anatomy unverified",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "Validation set open on Zenodo (CC BY 4.0, 29 GB): 100 LIDC-IDRI chest CTs as clean 256^3 targets with simulated sinograms and FDK CBCT reconstructions at clinical and 10% dose, voxel-aligned by construction; the 800 training cases are linked only after challenge registration, test truth hidden."
  },
  {
   "name": "JSRT + BSE-JSRT (bone shadow eliminated)",
@@ -225,9 +234,10 @@
   "licence": "JSRT database terms; BSE images mirror links (repo MIT); original Budapest link broken",
   "use": "ask",
   "size": "2.3 GB (augmented)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Software-made target",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "LIDC-IDRI (CXR and CT of the same patients)",
@@ -244,7 +254,7 @@
   "licence": "CC BY 3.0",
   "use": "open",
   "size": "133 GB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Weakly paired",
   "other_tasks": [
    {
@@ -255,7 +265,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as LIDC-IDRI"
    }
-  ]
+  ],
+  "reason": "2D/3D images: waits for 2D and video support"
  },
  {
   "name": "LIDC-IDRI-DRR",
@@ -271,7 +282,7 @@
   "access": "direct",
   "licence": "CC BY 3.0",
   "use": "open",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
@@ -281,7 +292,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D/3D images: waits for 2D and video support"
  },
  {
   "name": "LoDoPaB-CT",
@@ -298,9 +310,10 @@
   "use": "open",
   "size": "55 GB",
   "published": "LoDoPaB-CT challenge; Leuschner et al. Sci Data 2021",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Reconstruction benchmark Catalogues: listed by 1 of 58 catalogue sources read (LoDoPaB-CT challenge challenge). Truth is the clinical-dose reconstruction, not a high-dose scan.",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "Lung-PET-CT-Dx",
@@ -317,7 +330,7 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "127 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "listed by 1 of 58 catalogue sources read (Nguyen 2024).",
   "other_tasks": [
    {
@@ -328,7 +341,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as Lung-PET-CT-Dx"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "NLST (multi-kernel reconstructions)",
@@ -344,14 +358,15 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "11 TB",
-  "status": "to sort",
+  "status": "to build",
   "note": "Kernel conversion / CT harmonisation",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as NLST"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "NSCLC Radiogenomics",
@@ -368,7 +383,7 @@
   "licence": "CC BY 3.0",
   "use": "open",
   "size": "98 GB",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -378,7 +393,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as NSCLC Radiogenomics"
    }
-  ]
+  ],
+  "reason": "PET/CT studies give CT and FDG PET of one scan aligned by the scanner, on part of the 211 patients (the page does not give the count); public on TCIA, CC BY 3.0, 98 GB."
  },
  {
   "name": "NSCLC-Cetuximab (RTOG 0617)",
@@ -395,13 +411,14 @@
   "licence": "NCTN/NCORP Data Archive License (with collaborative agreement)",
   "use": "ask",
   "size": "43 GB",
-  "status": "to sort",
+  "status": "needs a request",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as NSCLC-Cetuximab (RTOG 0617)"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "Patient-uLDCT (real 2% dose lung CT pairs)",
@@ -416,9 +433,10 @@
   "access": "request",
   "licence": "unverified",
   "use": "unknown",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "Availability claimed by the authors, not confirmed",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "PAX-Ray++",
@@ -435,7 +453,7 @@
   "licence": "CC BY-NC-SA 2.0",
   "use": "non-commercial",
   "size": "3.8 GB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
@@ -445,7 +463,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as PAX-Ray++ (CT-projected CXR anatomy)"
    }
-  ]
+  ],
+  "reason": "2D/3D images: waits for 2D and video support"
  },
  {
   "name": "Pseudo-CBCT from AAPM thoracic CT (Zenodo 5035494)",
@@ -462,7 +481,7 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "21.9 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "Synthetic CBCT Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus). Simulated CBCT.",
   "other_tasks": [
    {
@@ -473,7 +492,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as Pseudo-CBCT from AAPM thoracic CT"
    }
-  ]
+  ],
+  "reason": "Simulated CBCT: each AAPM thoracic planning CT (the LCTSC images, in the corpus for registration only) made into 23 psCBCT/CT/organ-mask triplets, perfectly paired after the same geometric augmentation; Zenodo CC BY 4.0, 22 GB."
  },
  {
   "name": "RIDER Lung PET-CT",
@@ -489,14 +509,15 @@
   "licence": "CC BY 3.0",
   "use": "open",
   "size": "83 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "Repeat scans also allow repeatability checks Catalogues: listed by 1 of 58 catalogue sources read (Nguyen 2024).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as RIDER Lung PET-CT"
    }
-  ]
+  ],
+  "reason": "PET/CT of lung cancer patients, some scanned twice: CT and FDG PET of one scan aligned by the scanner; 243 subjects, 274 studies; public on TCIA, CC BY 3.0, 83 GB."
  },
  {
   "name": "SPARE challenge (sparse-view 4D-CBCT)",
@@ -512,14 +533,15 @@
   "licence": "no formal licence: anyone may use for research, cite Shieh et al.",
   "use": "ask",
   "published": "SPARE challenge (AAPM 2018)",
-  "status": "to sort",
+  "status": "to build",
   "note": "listed by 1 of 58 catalogue sources read (SPARE 2018 challenge). Already in the corpus. Release of test truth unverified.",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as SPARE challenge (sparse-view 4D-CBCT)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Synthetic paired PA/lateral radiographs from LIDC-IDRI CT",
@@ -536,7 +558,7 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "0.47 GB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
@@ -546,7 +568,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D/3D images: waits for 2D and video support"
  },
  {
   "name": "SynthRAD2025 Task 2 (CBCT to CT, head and neck, thorax, abdomen)",
@@ -563,7 +586,7 @@
   "licence": "CC BY-NC 4.0 (centres A, B, C, E); centre D challenge-only licence",
   "use": "non-commercial",
   "published": "SynthRAD2025 challenge (MICCAI 2025)",
-  "status": "to sort",
+  "status": "left out",
   "note": "In the corpus. Largest public CBCT-CT pair set Catalogues: listed by 4 of 58 catalogue sources read (Romoli 2026, Molino 2026, SynthRAD2025 challenge, Zhu 2026). Already in the corpus. Romoli 2026 used head-neck and thorax only. Catalogues: listed by 3 of 58 catalogue sources read (Molino 2026, SynthRAD2025 challenge, Zhu 2026). Already in the corpus. Romoli 2026 used head-neck and thorax only.",
   "other_tasks": [
    {
@@ -574,7 +597,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "Already in the corpus as SynthRAD2025_CBCTCT (thorax, abdomen) and SynthRAD2025_HN_CBCTCT (head and neck), whose cards list CBCT-to-CT synthesis."
  },
  {
   "name": "SZCH-X-Rays (dual-energy subtraction chest radiographs)",
@@ -591,13 +615,14 @@
   "use": "non-commercial",
   "size": "57.5 MB (test set)",
   "published": "BS-LDM (2024)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as SZCH-X-Rays (dual-energy soft-tissue pairs)"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "CMRxRecon 2023-2025 (cardiac multi-contrast k-space)",
@@ -614,7 +639,7 @@
   "licence": "free for research and education; commercial use prohibited",
   "use": "non-commercial",
   "published": "CMRxRecon (MICCAI 2023-2025)",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "Reconstruction first, cross-contrast second Catalogues: listed by 1 of 58 catalogue sources read (CMRxRecon 2023-2025 challenge).",
   "other_tasks": [
    {
@@ -625,7 +650,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "DehazingEcho 2025",
@@ -641,9 +667,10 @@
   "licence": "unverified",
   "use": "unknown",
   "published": "MICCAI 2025",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "listed by 1 of 58 catalogue sources read (DehazingEcho 2025 challenge). Unpaired: easy-to-image vs difficult-to-image patients.",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "the download needs an account"
  },
  {
   "name": "MM-WHS",
@@ -660,14 +687,15 @@
   "licence": "registration form agreement: no dissemination to third parties",
   "use": "ask",
   "published": "MM-WHS 2017 (STACOM)",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "Unpaired Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus). Unpaired: different patients.",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as MM-WHS (CT part)"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "MyoPS 2020 (multi-sequence CMR)",
@@ -683,7 +711,7 @@
   "licence": "unverified",
   "use": "unknown",
   "published": "MyoPS 2020 (MICCAI)",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "URL not confirmed (zmiclab)",
   "other_tasks": [
    {
@@ -694,7 +722,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as MyoPS 2020 (myocardial pathology segmentation)"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "OCMR (multi-coil cardiac cine k-space)",
@@ -709,14 +738,15 @@
   "access": "direct",
   "licence": "OCMR terms: research and educational use only",
   "use": "non-commercial",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "listed by 1 of 58 catalogue sources read (Heckel 2024).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as OCMR (open-access multi-coil k-space cardiac cine)"
    }
-  ]
+  ],
+  "reason": "2D+t images: waits for 2D and video support"
  },
  {
   "name": "AAPM DL-Spectral CT Grand Challenge 2022",
@@ -733,14 +763,15 @@
   "use": "open",
   "size": "3.5 GB",
   "published": "AAPM DL-Spectral CT 2022",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Simulated Catalogues: listed by 1 of 58 catalogue sources read (AAPM DL-spectral CT 2022 challenge).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as AAPM DL-Spectral CT Grand Challenge 2022 data"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "CDD-CESM (contrast-enhanced spectral mammography)",
@@ -757,7 +788,7 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "1.5 GB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Virtual contrast in 2D Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus). Low-energy to recombined (virtual contrast).",
   "other_tasks": [
    {
@@ -768,7 +799,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as CDD-CESM (contrast-enhanced spectral mammography)"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "Duke-Breast-Cancer-MRI",
@@ -785,14 +817,15 @@
   "licence": "CC BY-NC 4.0",
   "use": "non-commercial",
   "size": "368 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "Virtual contrast enhancement",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as Duke-Breast-Cancer-MRI"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "ISPY2",
@@ -809,7 +842,7 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "1.75 TB + 2.41 TB",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -819,7 +852,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as I-SPY2 Trial"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "MAMA-MIA",
@@ -836,13 +870,14 @@
   "licence": "unverified (Synapse)",
   "use": "unknown",
   "published": "MAMA-MIA challenge (MICCAI 2025)",
-  "status": "to sort",
+  "status": "needs an account",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as MAMA-MIA (multi-centre breast DCE-MRI with expert tumour segmentations)"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "MAMA-SYNTH breast DCE virtual contrast",
@@ -859,14 +894,15 @@
   "licence": "unverified (training data from MAMA-MIA)",
   "use": "unknown",
   "published": "MICCAI 2026",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "listed by 1 of 58 catalogue sources read (MAMA-SYNTH 2026 challenge). Training data = MAMA-MIA.",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "QIN-BREAST",
@@ -882,14 +918,15 @@
   "licence": "CC BY 3.0",
   "use": "open",
   "size": "11 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "MR to PET, breast",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as QIN-BREAST"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "20 MRI-CT pairs for colorectal liver metastasis ablation",
@@ -904,13 +941,14 @@
   "access": "request",
   "licence": "CC BY 4.0 (restricted access)",
   "use": "open",
-  "status": "to sort",
+  "status": "needs a request",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as 20 MRI-CT pairs for colorectal liver metastasis ablation"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "AAPM-Mayo 2016 Low Dose CT Grand Challenge",
@@ -926,14 +964,15 @@
   "licence": "AAPM challenge terms (unverified)",
   "use": "unknown",
   "published": "McCollough 2017 (Med Phys); Eulig 2024 benchmark retrains 10+ methods on one split",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "listed by 3 of 58 catalogue sources read (Wang 2021, Eulig 2024, AAPM LDCT 2016 challenge). Most used LDCT set; data now in TCIA LDCT-and-Projection-data.",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "AMOS",
@@ -950,14 +989,15 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "published": "AMOS challenge (MICCAI 2022)",
-  "status": "to sort",
+  "status": "left out",
   "note": "Unpaired CT/MR only",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as AMOS22 (CT part)"
    }
-  ]
+  ],
+  "reason": "unpaired: no reference image of the same subject"
  },
  {
   "name": "AMPLIFAI (multi-phase liver CT, MICCAI 2026)",
@@ -973,7 +1013,7 @@
   "licence": "CC BY-NC-SA 4.0 (HF card, gated manual approval)",
   "use": "non-commercial",
   "published": "AMPLIFAI challenge (MICCAI 2026)",
-  "status": "to sort",
+  "status": "needs an account",
   "other_tasks": [
    {
     "task": "registration",
@@ -983,7 +1023,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as AMPLIFAI (multi-phase liver CT, MICCAI 2026)"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "B-mode-and-CEUS-Liver",
@@ -999,7 +1040,7 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "272 GB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Contrast synthesis in ultrasound",
   "other_tasks": [
    {
@@ -1010,7 +1051,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as B-mode-and-CEUS-Liver"
    }
-  ]
+  ],
+  "reason": "2D+t images: waits for 2D and video support"
  },
  {
   "name": "CARE-Liver 2026",
@@ -1027,7 +1069,7 @@
   "licence": "unverified",
   "use": "unknown",
   "published": "CARE 2026 (MICCAI)",
-  "status": "to sort",
+  "status": "needs an account",
   "other_tasks": [
    {
     "task": "registration",
@@ -1037,7 +1079,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as LiQA / CARE-Liver (liver fibrosis multi-sequence MRI)"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "CBCTLiTS",
@@ -1054,14 +1097,15 @@
   "licence": "unverified (Kaggle)",
   "use": "unknown",
   "published": "Tschuchnig et al. VCBM 2024",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "Synthetic CBCT",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "CHAOS",
@@ -1079,14 +1123,15 @@
   "use": "non-commercial",
   "size": "2 GB",
   "published": "CHAOS challenge (ISBI 2019)",
-  "status": "to sort",
+  "status": "left out",
   "note": "Unpaired across modalities Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus). Unpaired: different patients.",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as CHAOS (CT part)"
    }
-  ]
+  ],
+  "reason": "unpaired: no reference image of the same subject"
  },
  {
   "name": "HCC-TACE-Seg",
@@ -1103,7 +1148,7 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "28.6 GB",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -1113,7 +1158,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as HCC-TACE-Seg"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "LDCT-and-Projection-data (Mayo, incl. 2016 AAPM Low Dose CT Grand Challenge)",
@@ -1131,14 +1177,15 @@
   "use": "open",
   "size": "1.29 TB",
   "published": "2016 AAPM-Mayo Low Dose CT Grand Challenge (McCollough et al. Med Phys 2017)",
-  "status": "to sort",
+  "status": "to build",
   "note": "Head, chest, abdomen; Siemens and GE Catalogues: listed by 1 of 58 catalogue sources read (Eulig 2024).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as LDCT-and-Projection-data (TCIA, DICOM-CT-PD)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "LDCTIQAC 2023 low-dose CT perceptual quality",
@@ -1155,9 +1202,10 @@
   "licence": "unverified",
   "use": "unknown",
   "published": "Lee 2025 (MedIA 99:103343)",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "listed by 1 of 58 catalogue sources read (LDCTIQAC 2023 challenge). No paired clean images: radiologist quality scores only.",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "the download needs an account"
  },
  {
   "name": "Learn2Reg AbdomenMRCT",
@@ -1174,14 +1222,15 @@
   "licence": "CC BY 4.0 (unverified)",
   "use": "open",
   "published": "Learn2Reg 2021",
-  "status": "to sort",
+  "status": "left out",
   "note": "Weakly paired; built from TCIA and other public sets",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as Learn2Reg AbdomenMRCT (MR side labels)"
    }
-  ]
+  ],
+  "reason": "unpaired: no reference image of the same subject"
  },
  {
   "name": "LiQA (CARE 2024 liver track)",
@@ -1198,7 +1247,7 @@
   "licence": "CC BY 4.0 (per dataset paper)",
   "use": "open",
   "published": "CARE 2024 (MICCAI)",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -1208,7 +1257,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as LiQA"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "LLD-MMRI",
@@ -1225,7 +1275,7 @@
   "licence": "CC BY-NC 4.0 (GitHub README); challenge record on Zenodo CC BY-NC-ND 4.0",
   "use": "non-commercial",
   "published": "LLD-MMRI 2023 (MICCAI)",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -1235,7 +1285,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as LLD-MMRI (multi-phase liver lesion MRI)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "MCT-LTDiag (four-phase liver CT)",
@@ -1251,7 +1302,7 @@
   "access": "direct",
   "licence": "unverified (Harvard Dataverse)",
   "use": "unknown",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -1261,7 +1312,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as MCT-LTDiag"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject; licence unknown: to settle before any use beyond research"
  },
  {
   "name": "OpenMultiModalLiverCirrhosisDataset",
@@ -1277,13 +1329,14 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "1.3 GB",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as OpenMultiModalLiverCirrhosisDataset"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Pancreatic-CT-CBCT-SEG",
@@ -1300,14 +1353,15 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "14.3 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "Contrast mismatch (CT with iodine, CBCT without); small FOV Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus). In the registration corpus.",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as Pancreatic-CT-CBCT-SEG"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "TriALS non-contrast and triphasic liver CT",
@@ -1322,7 +1376,7 @@
   "access": "account",
   "licence": "CC BY-NC 4.0 (HF dataset marwankefah/TriALS, gated)",
   "use": "non-commercial",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "listed by 1 of 58 catalogue sources read (TriALS 2024-2025 challenge). Non-contrast to contrast-phase translation possible.",
   "other_tasks": [
    {
@@ -1333,7 +1387,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "TRUSTED (3D transabdominal US and CT, kidney)",
@@ -1349,7 +1404,7 @@
   "access": "request",
   "licence": "data usage agreement e-mailed before download",
   "use": "ask",
-  "status": "to sort",
+  "status": "needs a request",
   "other_tasks": [
    {
     "task": "registration",
@@ -1359,7 +1414,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "COBRA2026 (pelvic CBCT projections)",
@@ -1377,14 +1433,15 @@
   "use": "non-commercial",
   "size": "2.2 GB on Zenodo; projections on an institutional host",
   "published": "COBRA2026 challenge",
-  "status": "to sort",
+  "status": "to build",
   "note": "Reconstruction and CBCT correction; test truth status unverified Catalogues: listed by 1 of 58 catalogue sources read (COBRA 2026 challenge). Already in the corpus.",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as COBRA2026 (pelvic CBCT projections)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "DeepFluoro / SyntheX hip data (real and simulated X-rays)",
@@ -1400,7 +1457,7 @@
   "access": "direct",
   "licence": "not stated (JHU Research Data Repository); code MIT",
   "use": "unknown",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Real X-ray targets",
   "other_tasks": [
    {
@@ -1411,7 +1468,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D/3D images: waits for 2D and video support"
  },
  {
   "name": "Gold Atlas male pelvis (Gentle Radiotherapy)",
@@ -1428,7 +1486,7 @@
   "licence": "restricted files on Zenodo; academic and educational use only, commercial use needs explicit permission",
   "use": "non-commercial",
   "published": "Nyholm et al. Med Phys 2018; common sCT test set, no challenge",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "DICOM Catalogues: listed by 2 of 58 catalogue sources read (Zhu 2026, Lyu 2026). Classic paired pelvis set (ResViT, SynDiff benchmarks).",
   "other_tasks": [
    {
@@ -1439,7 +1497,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as Gold Atlas (male pelvis)"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "LUND-PROBE (prostate MRI-only RT)",
@@ -1456,14 +1515,15 @@
   "licence": "controlled access, free for legal and ethical medical diagnostics research (data sharing agreement); AIDA BY licence within AIDA",
   "use": "ask",
   "size": "176.6 GB",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "Truth is a vendor sCT, not CT: usable for MR to dose or as weak sCT reference only",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as LUND-PROBE"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "mu-RegPro (MR to TRUS prostate, MICCAI 2023) + holdout",
@@ -1481,7 +1541,7 @@
   "use": "non-commercial",
   "size": "0.12 GB",
   "published": "mu-RegPro (MICCAI 2023)",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -1491,7 +1551,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as mu-RegPro (MR-TRUS prostate, MICCAI 2023)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Pelvic CT/MRI corresponding landmarks (LUMC)",
@@ -1507,13 +1568,14 @@
   "access": "direct",
   "licence": "CC BY-NC-ND 4.0",
   "use": "non-commercial",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Pelvic CT/MRI corresponding landmarks (LUMC interobserver study)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Pelvic-Reference-Data",
@@ -1530,8 +1592,9 @@
   "licence": "CC BY 3.0",
   "use": "open",
   "size": "7.2 GB",
-  "status": "to sort",
-  "other_tasks": []
+  "status": "left out",
+  "other_tasks": [],
+  "reason": "Already in the corpus as PelvicReference, whose card lists CT-to-CBCT synthesis."
  },
  {
   "name": "PENGWIN Task 2 (synthetic pelvic X-ray)",
@@ -1549,7 +1612,7 @@
   "use": "open",
   "size": "35 GB",
   "published": "PENGWIN 2024 (MICCAI)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
@@ -1559,7 +1622,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D/3D images: waits for 2D and video support"
  },
  {
   "name": "PI-CAI public training set",
@@ -1576,13 +1640,14 @@
   "licence": "CC BY-NC 4.0",
   "use": "non-commercial",
   "published": "PI-CAI (2022-2023)",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as PI-CAI"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Prostate-MRI-US-Biopsy",
@@ -1599,13 +1664,14 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "79.6 GB",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as Prostate-MR-US-Biopsy"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "PROSTATEx",
@@ -1623,13 +1689,14 @@
   "use": "open",
   "size": "16 GB",
   "published": "PROSTATEx challenge (SPIE 2017)",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "SynthRAD2023 CBCT-to-CT pelvis",
@@ -1646,7 +1713,7 @@
   "licence": "CC BY-NC 4.0",
   "use": "non-commercial",
   "published": "SynthRAD2023 challenge report (Huijben et al., MedIA 2024); leaderboard kept open",
-  "status": "to sort",
+  "status": "to build",
   "note": "listed by 3 of 58 catalogue sources read (Romoli 2026, Molino 2026, SynthRAD2023 challenge). Already in the corpus.",
   "other_tasks": [
    {
@@ -1657,7 +1724,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "SynthRAD2023 MR-to-CT pelvis",
@@ -1674,7 +1742,7 @@
   "licence": "CC BY-NC 4.0",
   "use": "non-commercial",
   "published": "SynthRAD2023 challenge report (Huijben et al., MedIA 2024); leaderboard kept open",
-  "status": "to sort",
+  "status": "to build",
   "note": "listed by 4 of 58 catalogue sources read (Romoli 2026, Molino 2026, Lyu 2026, SynthRAD2023 challenge). Already in the corpus. Lyu 2026 benchmarks this subset.",
   "other_tasks": [
    {
@@ -1685,7 +1753,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "SynthRAD2023 Task 2 (CBCT to CT, brain and pelvis)",
@@ -1703,14 +1772,15 @@
   "use": "non-commercial",
   "size": "25.4 GB (train, both tasks)",
   "published": "SynthRAD2023 challenge (MICCAI 2023)",
-  "status": "to sort",
+  "status": "to build",
   "note": "In the corpus. Task 1 and Task 2 patients are not necessarily the same",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "AAPM CT-MAR Grand Challenge (metal artefact reduction)",
@@ -1727,7 +1797,7 @@
   "licence": "scientific studies only, no commercial use (AAPM page)",
   "use": "non-commercial",
   "published": "AAPM CT-MAR Grand Challenge 2024",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Lung, abdomen, liver, head, pelvis slices Catalogues: listed by 1 of 58 catalogue sources read (AAPM CT-MAR 2024 challenge).",
   "other_tasks": [
    {
@@ -1738,7 +1808,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "autoPET FDG (FDG-PET-CT-Lesions)",
@@ -1756,7 +1827,7 @@
   "use": "open",
   "size": "419 GB",
   "published": "autoPET I-III (MICCAI 2022-2024)",
-  "status": "to sort",
+  "status": "to build",
   "note": "CT to PET, or PET to CT for attenuation correction Catalogues: listed by 2 of 58 catalogue sources read (Romoli 2026, Nguyen 2024). Romoli 2026 used 150 lung cases for CT-to-PET.",
   "other_tasks": [
    {
@@ -1767,7 +1838,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "BIC-MAC 2026 (cross-modal attenuation correction)",
@@ -1783,14 +1855,15 @@
   "licence": "CC BY 4.0 (replacement HF dataset DEPICT-RH/Multimodal-HC, not gated); original DEPICT-RH/BIC-MAC gated and deprecated",
   "use": "open",
   "published": "BIC-MAC challenge 2026",
-  "status": "to sort",
+  "status": "to build",
   "note": "MR to CT for PET/MR attenuation correction",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as BIC-MAC 2026 (cross-modal attenuation correction)"
    }
-  ]
+  ],
+  "reason": "Whole-body Dixon MRI and total-body FDG PET/CT of the same 80 healthy volunteers (20 more after the challenge), separate sessions, BIDS NIfTI; HF DEPICT-RH/Multimodal-HC is not gated, CC BY 4.0, 71 GB without dynamic PET."
  },
  {
   "name": "BIC-MAC whole-body PET/CT/MRI attenuation correction",
@@ -1807,9 +1880,10 @@
   "licence": "challenge set by request on Hugging Face; extended release 'under CC-BY 4.0'",
   "use": "open",
   "published": "MICCAI 2026",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "listed by 1 of 58 catalogue sources read (BIC-MAC 2026 challenge).",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "Cancer Moonshot Biobank (CMB-*) clinical imaging",
@@ -1825,14 +1899,15 @@
   "licence": "CC BY 4.0 (some parts TCIA Restricted)",
   "use": "open",
   "size": "hundreds of GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "Weakly paired",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Cancer Moonshot Biobank (CMB-AML, CRC, GEC, LCA, MEL, MML, OV, BRCA, PCA)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "CPDM large-scale paired CT-PET (Vietnam, 3,454 studies)",
@@ -1848,14 +1923,15 @@
   "licence": "unverified",
   "use": "unknown",
   "published": "Nguyen 2024 CPDM (arXiv 2410.21932)",
-  "status": "to sort",
+  "status": "left out",
   "note": "listed by 1 of 58 catalogue sources read (Nguyen 2024). Only data samples confirmed public; full release unverified.",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "its images or its truth are not released"
  },
  {
   "name": "ENHANCE.PET whole-/total-body FDG PET/CT",
@@ -1872,7 +1948,7 @@
   "licence": "article CC BY 4.0; dataset licence unverified (download via moosez, AWS Open Data per Romoli)",
   "use": "unknown",
   "published": "Ferrara 2026 (Sci Data); Romoli 2026 CT-to-PET SSIM 0.95",
-  "status": "to sort",
+  "status": "to build",
   "note": "listed by 1 of 58 catalogue sources read (Romoli 2026). Romoli 2026 used 583 lung cases not in autoPET.",
   "other_tasks": [
    {
@@ -1883,7 +1959,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject; licence unknown: to settle before any use beyond research"
  },
  {
   "name": "FAST-PET-LD (Sheba fast PET hot-spot detection)",
@@ -1899,7 +1976,7 @@
   "access": "account",
   "licence": "no sharing, no commercial use; cite Green 2019",
   "use": "non-commercial",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "listed by 1 of 58 catalogue sources read (FAST-PET-LD challenge). No full-count PET: low-count and denoised versions only.",
   "other_tasks": [
    {
@@ -1910,7 +1987,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as fastPET-LD"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "FluoroSeg (FluoroSAM)",
@@ -1926,7 +2004,7 @@
   "access": "account",
   "licence": "CC BY-NC-SA 4.0",
   "use": "non-commercial",
-  "status": "to sort",
+  "status": "needs an account",
   "other_tasks": [
    {
     "task": "registration",
@@ -1936,7 +2014,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "HKU CBCT projection dataset",
@@ -1951,14 +2030,15 @@
   "access": "direct",
   "licence": "MIT",
   "use": "open",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Brain, head and neck, lung, prostate, pancreas cases (multi-region, not whole-body scans)",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as HKU CBCT projection dataset (hku-mip/cbct_projection)"
    }
-  ]
+  ],
+  "reason": "Only 2D cone-beam projections (720 a case, npz, three scanner geometries) and no CT volume in the release (cases are named after TCIA collections): waits for a projection-to-volume (2D/3D) builder."
  },
  {
   "name": "NaF-Prostate",
@@ -1974,14 +2054,15 @@
   "licence": "CC BY 3.0",
   "use": "open",
   "size": "13 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "Small",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as NaF PROSTATE"
    }
-  ]
+  ],
+  "reason": "NaF PET/CT: CT and PET of one scan aligned by the scanner; 44 studies of 9 patients (repeat baselines and follow-ups); public on TCIA, CC BY 3.0, 13 GB."
  },
  {
   "name": "PSMA-PET-CT-Lesions (autoPET III)",
@@ -1999,7 +2080,7 @@
   "use": "open",
   "size": "117 GB",
   "published": "autoPET III (MICCAI 2024)",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -2009,7 +2090,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as PSMA-PET-CT-Lesions (autoPET III)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "UDPET (Ultra-low dose PET challenge)",
@@ -2025,14 +2107,15 @@
   "licence": "signed Data Transfer Agreement: academic research only, no commercial use, no redistribution",
   "use": "non-commercial",
   "published": "UDPET challenge 2022-2025 (MICCAI)",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "7 cases labelled FDG are 68Ga-DOTA Catalogues: listed by 1 of 58 catalogue sources read (UDPET 2022-2025 challenge). Low-dose made by list-mode subsampling (same acquisition), per challenge papers (unverified).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as UDPET (Ultra-low dose PET challenge 2022-2024)"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "UK Biobank imaging (brain and body MRI)",
@@ -2047,7 +2130,7 @@
   "access": "controlled",
   "licence": "UK Biobank access application (fee)",
   "use": "ask",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "listed by 2 of 58 catalogue sources read (Acs 2025, Heckel 2024). Listed as a large source of multi-contrast MRI, not as a ready synthesis set.",
   "other_tasks": [
    {
@@ -2058,7 +2141,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as UK Biobank cardiac MR (returned manual annotations)"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "ACRIN-FMISO-Brain (ACRIN 6684)",
@@ -2074,7 +2158,7 @@
   "licence": "CC BY 3.0 clinical; images TCIA Restricted",
   "use": "ask",
   "size": "96 GB",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "Hypoxia PET",
   "other_tasks": [
    {
@@ -2085,7 +2169,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as ACRIN-FMISO-Brain (ACRIN 6684) VOIs"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "ADNI",
@@ -2102,7 +2187,7 @@
   "licence": "ADNI Data Use Agreement (application)",
   "use": "ask",
   "size": "TB scale",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "Most used MR to PET synthesis source; AIBL and A4 sit in the same LONI archive Catalogues: listed by 2 of 58 catalogue sources read (Bahloul 2024, Heckel 2024). Bahloul cites 3,416 ADNI T1 pairs used for synthesis.",
   "other_tasks": [
    {
@@ -2113,7 +2198,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "AIHub stroke MR-CT synthetic pairs (Korea)",
@@ -2128,14 +2214,15 @@
   "access": "controlled",
   "licence": "AI-Hub terms: Korean nationals only, analysis in the AI-Hub safe zone",
   "use": "ask",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "Synthetic targets; not usable outside Korea",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as AIHub stroke MR-CT synthetic pairs (Korea)"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "APIS (paired NCCT and ADC stroke)",
@@ -2152,7 +2239,7 @@
   "licence": "CC BY-NC-SA 4.0",
   "use": "non-commercial",
   "published": "APIS challenge (ISBI 2023)",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "CT to MR synthesis for acute stroke",
   "other_tasks": [
    {
@@ -2163,7 +2250,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as APIS (paired NCCT-ADC stroke)"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "BITE (MNI brain images of tumours for evaluation)",
@@ -2178,14 +2266,15 @@
   "access": "direct",
   "licence": "unverified",
   "use": "unknown",
-  "status": "to sort",
+  "status": "left out",
   "note": "McGill; URL not confirmed",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as BITE"
    }
-  ]
+  ],
+  "reason": "Already in the corpus as BITE, whose card lists MR-to-US synthesis."
  },
  {
   "name": "Brain-TR-GammaKnife",
@@ -2202,7 +2291,7 @@
   "licence": "CC BY 4.0 (parts TCIA Limited/Restricted)",
   "use": "open",
   "size": "9.6 GB",
-  "status": "to sort",
+  "status": "needs a request",
   "other_tasks": [
    {
     "task": "registration",
@@ -2212,7 +2301,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as Brain-TR-GammaKnife"
    }
-  ]
+  ],
+  "reason": "MR, RTSTRUCT and RTDOSE are under the NIH Controlled Data Access Policy (TCIA 'Limited': faces could be reconstructed)."
  },
  {
   "name": "BrainMetShare",
@@ -2228,7 +2318,7 @@
   "access": "account",
   "licence": "Stanford AIMI dataset research use agreement (unverified)",
   "use": "non-commercial",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "Gd-free / virtual contrast in brain metastases",
   "other_tasks": [
    {
@@ -2239,7 +2329,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as BrainMetShare"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "BraSyn (BraTS 2023-2025 missing MRI synthesis)",
@@ -2256,7 +2347,7 @@
   "licence": "Synapse terms (BraTS 2021 images CC BY 4.0 on TCIA)",
   "use": "ask",
   "published": "BraSyn 2023, 2024, 2025 (MICCAI); winners packaged in the brats Python toolkit",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "Reference challenge for missing sequences",
   "other_tasks": [
    {
@@ -2267,7 +2358,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "BraTS 2021-2024 multi-parametric MRI",
@@ -2285,7 +2377,7 @@
   "use": "open",
   "size": "142 GB (TCIA 2021)",
   "published": "BraTS challenges (MICCAI)",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -2295,7 +2387,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as BraTS 2021 adult glioma (RSNA-ASNR-MICCAI)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "BraTS 2023 adult glioma multi-parametric MRI (BraSyn data)",
@@ -2313,7 +2406,7 @@
   "use": "open",
   "size": "142 GB (TCIA 2021 release)",
   "published": "BraSyn 2023-2025 (arXiv 2305.09011); Romoli 2026 T2w-to-FLAIR SSIM 0.83 (SRGAN)",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "listed by 7 of 58 catalogue sources read (Romoli 2026, Molino 2026, Acs 2025, Bahloul 2024, Kui 2025, Heckel 2024, BraSyn 2023-2025 challenge). Most-listed brain set. BraSyn drops one of four sequences in validation/test; later BraTS cohorts (meningioma, metastases, paediatric) also exist.",
   "other_tasks": [
    {
@@ -2324,7 +2417,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "BraTS local synthesis (inpainting of healthy tissue)",
@@ -2341,14 +2435,15 @@
   "licence": "Synapse challenge terms (unverified)",
   "use": "unknown",
   "published": "BraTS 2023-2025 inpainting task",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "listed by 1 of 58 catalogue sources read (BraTS local synthesis (inpainting) 2023-2025 challenge). Inpainting, not modality translation: truth exists only for masked healthy regions.",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "Burdenko-GBM-Progression",
@@ -2365,7 +2460,7 @@
   "licence": "CC BY 4.0 (TCIA lists a TCIA Restricted part too)",
   "use": "open",
   "size": "131 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "MR to CT plus dose re-calculation on glioblastoma",
   "other_tasks": [
    {
@@ -2376,7 +2471,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as Burdenko-GBM-Progression"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "CAI2R simultaneous brain PET-MR raw dataset (NYU)",
@@ -2391,13 +2487,14 @@
   "access": "request",
   "licence": "non-commercial academic use, email agreement form",
   "use": "non-commercial",
-  "status": "to sort",
+  "status": "needs a request",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as CAI2R simultaneous brain PET-MR raw dataset (Knoll 2017, NYU)"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "Calgary-Campinas-359",
@@ -2415,14 +2512,15 @@
   "use": "unknown",
   "size": "~90 GB with raw k-space",
   "published": "MC-MRRec 2020 challenge",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "Unpaired field/vendor; URL not confirmed Catalogues: listed by 2 of 58 catalogue sources read (Heckel 2024, Calgary-Campinas MC-MRRec 2020 challenge).",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as Calgary-Campinas CC-359"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "Cam-CAN ageing cohort MRI",
@@ -2437,14 +2535,15 @@
   "access": "request",
   "licence": "CamCAN Project Terms and Conditions (approved application, non-commercial)",
   "use": "non-commercial",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "listed by 1 of 58 catalogue sources read (Moschetto 2025).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as Cam-CAN (Cambridge ageing cohort MRI)"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "CDMRI diffusion MRI harmonisation (MUSHAC)",
@@ -2458,9 +2557,10 @@
   "access": "request",
   "licence": "unverified",
   "use": "unknown",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "listed by 1 of 58 catalogue sources read (CDMRI harmonisation (MUSHAC) 2017-2019 challenge). Scanner-to-scanner translation of diffusion data.",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "CERMEP-IDB-MRXFDG",
@@ -2475,14 +2575,15 @@
   "access": "request",
   "licence": "none stated; bona fide researchers request access via a short form",
   "use": "ask",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "Healthy brain MR/CT/PET triplets Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus). Rare healthy trimodal brain set.",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as CERMEP-IDB-MRXFDG"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "crossMoDA 2021-2023",
@@ -2500,14 +2601,15 @@
   "use": "non-commercial",
   "size": "9 GB (2022)",
   "published": "crossMoDA 2021-2023 (MICCAI)",
-  "status": "to sort",
+  "status": "left out",
   "note": "Unpaired domain adaptation",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as crossMoDA 2021-2023 (vestibular schwannoma, cross-modality)"
    }
-  ]
+  ],
+  "reason": "unpaired: no reference image of the same subject"
  },
  {
   "name": "crossMoDA vestibular schwannoma ceT1 and hrT2",
@@ -2524,14 +2626,15 @@
   "licence": "unverified",
   "use": "unknown",
   "published": "crossMoDA reports (MedIA 2023)",
-  "status": "to sort",
+  "status": "left out",
   "note": "listed by 1 of 58 catalogue sources read (crossMoDA 2021-2023 challenge). Unpaired by design (domain adaptation via translation).",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "unpaired: no reference image of the same subject"
  },
  {
   "name": "CT-MRI glioblastoma benchmark from Radiopaedia (IEEE DataPort)",
@@ -2546,14 +2649,15 @@
   "access": "account",
   "licence": "CC BY 4.0 on IEEE DataPort, but source cases are Radiopaedia CC BY-NC-SA 3.0",
   "use": "non-commercial",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "Licence conflict",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as CT-MRI glioblastoma benchmark from Radiopaedia (IEEE DataPort)"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "fastMRI (brain, knee, prostate, breast)",
@@ -2571,7 +2675,7 @@
   "use": "non-commercial",
   "size": "TB scale (unverified)",
   "published": "fastMRI challenges 2019-2020",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "listed by 3 of 58 catalogue sources read (Kui 2025, Heckel 2024, fastMRI 2019-2020 challenge). fastMRI+ adds pathology boxes.",
   "other_tasks": [
    {
@@ -2582,7 +2686,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as fastMRI+ (pathology boxes on fastMRI knee and brain)"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "GAAIN Centiloid project datasets",
@@ -2597,9 +2702,10 @@
   "access": "direct",
   "licence": "not stated; data deposited for free public access (Klunk et al. 2015)",
   "use": "unknown",
-  "status": "to sort",
+  "status": "to build",
   "note": "Tracer-to-tracer and MR to PET; DICOM and NIfTI",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "direct download, the two modalities of the same subject; licence unknown: to settle before any use beyond research"
  },
  {
   "name": "GammaKnife-Hippocampal",
@@ -2616,7 +2722,7 @@
   "licence": "TCIA Restricted",
   "use": "ask",
   "size": "312 GB",
-  "status": "to sort",
+  "status": "needs a request",
   "other_tasks": [
    {
     "task": "registration",
@@ -2626,7 +2732,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as GammaKnife-Hippocampal"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "GLIS-RT",
@@ -2643,7 +2750,7 @@
   "licence": "TCIA Restricted (NIH Controlled Data Access Policy)",
   "use": "ask",
   "size": "28 GB",
-  "status": "to sort",
+  "status": "needs a request",
   "other_tasks": [
    {
     "task": "registration",
@@ -2653,7 +2760,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as GLIS-RT"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "HCP Young Adult (incl. 7T subset)",
@@ -2670,14 +2778,15 @@
   "licence": "WU-Minn HCP Open Access Data Use Terms (click-through)",
   "use": "ask",
   "size": "very large",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "3T to 7T diffusion pairs Catalogues: listed by 2 of 58 catalogue sources read (Moschetto 2025, Heckel 2024).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as HCP Young Adult S1200 (full release)"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "ISBI 2015 longitudinal MS lesion challenge",
@@ -2693,7 +2802,7 @@
   "licence": "unverified",
   "use": "unknown",
   "published": "ISBI 2015",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "URL not confirmed",
   "other_tasks": [
    {
@@ -2704,7 +2813,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "ISLES 2022",
@@ -2721,13 +2831,14 @@
   "licence": "unverified",
   "use": "unknown",
   "published": "ISLES 2022 (MICCAI)",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as ISLES 2022 (acute and sub-acute stroke MRI)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject; licence unknown: to settle before any use beyond research"
  },
  {
   "name": "ISLES multi-sequence stroke MRI",
@@ -2743,7 +2854,7 @@
   "access": "account",
   "licence": "not stated on the challenge page",
   "use": "unknown",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "listed by 1 of 58 catalogue sources read (Acs 2025). Acs 2025 names ISLES as a public synthesis set without edition.",
   "other_tasks": [
    {
@@ -2754,7 +2865,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "ISLES'24",
@@ -2771,7 +2883,7 @@
   "licence": "CC BY-NC-SA 4.0",
   "use": "non-commercial",
   "published": "ISLES'24 (MICCAI 2024)",
-  "status": "to sort",
+  "status": "to build",
   "note": "NCCT to CTA is the cleaner synthesis pair",
   "other_tasks": [
    {
@@ -2782,7 +2894,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as ISLES'24"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "IXI",
@@ -2799,7 +2912,7 @@
   "use": "open",
   "size": "about 12 GB (unverified)",
   "published": "Moschetto 2025: Pix2Pix SSIM 0.862 on central slices (IXI+HCP+CamCAN)",
-  "status": "to sort",
+  "status": "to build",
   "note": "Most used T1/T2/PD synthesis set Catalogues: listed by 4 of 58 catalogue sources read (Moschetto 2025, Acs 2025, Kui 2025, Heckel 2024). De facto benchmark for T1/T2/PD synthesis (ResViT, SynDiff line).",
   "other_tasks": [
    {
@@ -2810,7 +2923,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as IXI (corpus callosum)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Kirby21 (multi-modal MRI reproducibility)",
@@ -2825,14 +2939,15 @@
   "access": "direct",
   "licence": "unverified (NITRC)",
   "use": "unknown",
-  "status": "to sort",
+  "status": "to build",
   "note": "URL from memory, check",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as Kirby21 / Multi-Modal MRI Reproducibility Resource"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject; licence unknown: to settle before any use beyond research"
  },
  {
   "name": "LISA low-field paediatric brain MRI (Hyperfine 64 mT)",
@@ -2847,14 +2962,15 @@
   "access": "account",
   "licence": "unverified",
   "use": "unknown",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "listed by 1 of 58 catalogue sources read (LISA 2024-2026 challenge). LISA 2026 adds an enhancement task (participant paper arXiv 2609.20562); high-field reference for it unverified.",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "M4Raw (0.3T low-field multi-contrast k-space)",
@@ -2870,14 +2986,15 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "27.9 GB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Real denoising truth by averaging repeats Catalogues: listed by 1 of 58 catalogue sources read (Heckel 2024). Repetitions give averaged high-SNR targets for denoising.",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as M4Raw (low-field multi-contrast k-space)"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "Monash simultaneous PET/MR (rsPET-MR ds002898, vis-fPET-fMRI, DaCRA)",
@@ -2893,14 +3010,15 @@
   "licence": "CC0",
   "use": "open",
   "size": "52 + 11 + 76 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "MR-ART (movement-related artefacts, OpenNeuro ds004173)",
@@ -2916,14 +3034,15 @@
   "access": "direct",
   "licence": "CC0 (OpenNeuro)",
   "use": "open",
-  "status": "to sort",
+  "status": "to build",
   "note": "Motion artefact correction pairs",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "MRIxFields2026 (cross-field brain MRI, 0.1T to 7T)",
@@ -2940,14 +3059,15 @@
   "licence": "unverified (repo code MIT)",
   "use": "unknown",
   "published": "MRIxFields2026 challenge",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "Point Imaging 0.1T, uMR 670, Prisma, uMR Jupiter 5T, Terra 7T Catalogues: listed by 1 of 58 catalogue sources read (MRIxFields 2026 challenge).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as MRIxFields2026 (cross-field brain MRI, 0.1T to 7T)"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "MSSEG-2016 (MICCAI 2016 MS lesion)",
@@ -2963,7 +3083,7 @@
   "licence": "Shanoir data agreement (unverified)",
   "use": "ask",
   "published": "MSSEG 2016 (MICCAI)",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "Hosted on Shanoir/FLI-IAM; URL not confirmed",
   "other_tasks": [
    {
@@ -2974,7 +3094,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as MSSEG-2016 (MICCAI 2016 MS lesion segmentation)"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "MTL subregion atlas with 3T and 7T MRI (Dryad 2025)",
@@ -2991,7 +3112,7 @@
   "licence": "CC0",
   "use": "open",
   "size": "3.6 GB",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -3001,7 +3122,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "OASIS-3",
@@ -3017,7 +3139,7 @@
   "access": "account",
   "licence": "OASIS Data Use Agreement",
   "use": "ask",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "MR to PET and MR to CT in ageing/AD Catalogues: listed by 1 of 58 catalogue sources read (Heckel 2024). Heckel 2024 lists 'OASIS' among non-raw MRI sets.",
   "other_tasks": [
    {
@@ -3028,7 +3150,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as OASIS-3"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "ON-Harmony (OpenNeuro ds004712)",
@@ -3044,14 +3167,15 @@
   "licence": "CC0",
   "use": "open",
   "size": "62.6 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "Scanner harmonisation",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as ON-Harmony"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Other OpenNeuro simultaneous PET/MR sets (ds004513, ds008786, ds007907, ds007135, ds004054)",
@@ -3067,13 +3191,14 @@
   "licence": "CC0",
   "use": "open",
   "size": "0.5 to 44 GB each",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as Other OpenNeuro simultaneous PET/MR brain sets (ds004513, ds008786, ds007907, ds007135)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Paired 3T/7T multi-modal MRI with hippocampal subfields (Li, Chu 2025)",
@@ -3090,8 +3215,9 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "105 GB",
-  "status": "to sort",
-  "other_tasks": []
+  "status": "to build",
+  "other_tasks": [],
+  "reason": "The same 20 healthy volunteers at 3T and 7T (T1w, T2w, rs-fMRI) in separate sessions, unregistered DICOM and BIDS, manual hippocampal subfields on 7T T2w; figshare+ CC BY 4.0, 105 GB."
  },
  {
   "name": "Paired 3T/7T T1w and T2w MRI (UNC, Chen 2023)",
@@ -3107,7 +3233,7 @@
   "access": "direct",
   "licence": "CC BY 4.0",
   "use": "open",
-  "status": "to sort",
+  "status": "to build",
   "note": "listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
@@ -3118,7 +3244,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Paired CT and MRI dataset (Dhaka, Data in Brief 2025)",
@@ -3133,14 +3260,15 @@
   "access": "direct",
   "licence": "CC BY-NC (article; data licence unverified)",
   "use": "non-commercial",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Anatomy probably head (unverified) Catalogues: listed by 1 of 58 catalogue sources read (Zhu 2026). Also cited by Lyu 2026 as a rare paired set.",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Paired CT and MRI dataset (Dhaka, Data in Brief 2025)"
    }
-  ]
+  ],
+  "reason": "2D/3D unverified images: waits for 2D and video support"
  },
  {
   "name": "Paired Head CT-MRI for cross-modality synthesis (120 neurosurgical patients)",
@@ -3156,14 +3284,15 @@
   "licence": "CC BY-NC 4.0",
   "use": "non-commercial",
   "size": "40.1 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "Pituitary tumour, meningioma, vestibular schwannoma, cerebrovascular cases; also gives a CT kernel pair",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Paired head CT-MRI (120 neurosurgical patients)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Penn epilepsy paired 3T and 7T MRI with iEEG",
@@ -3178,13 +3307,14 @@
   "access": "direct",
   "licence": "CC BY-NC-ND 4.0 (article; data licence unverified)",
   "use": "non-commercial",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Penn epilepsy paired 3T and 7T MRI with iEEG"
    }
-  ]
+  ],
+  "reason": "3T and 7T T1w/T2w (and rs-fMRI) of the same 30 patients in separate sessions, defaced BIDS NIfTI on Pennsieve; single files download without an account, the whole 242 GB only through AWS requester-pays; data licence Creative Commons Attribution."
  },
  {
   "name": "Pre- and postoperative multi-sequence MRI-CT glioma dataset",
@@ -3201,14 +3331,15 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "2.2 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "2026 release, contents not checked",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Pre- and postoperative multi-sequence MRI-CT glioma dataset (Zenodo 19198942)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "RealNoiseMRI (motion-corrupted and still brain scans, OpenNeuro ds004332)",
@@ -3225,14 +3356,15 @@
   "use": "open",
   "size": "9.7 GB",
   "published": "RealNoiseMRI MICCAI 2021 / MedNeurIPS 2021",
-  "status": "to sort",
+  "status": "to build",
   "note": "listed by 1 of 58 catalogue sources read (RealNoiseMRI 2021 challenge). Real motion pairs: the still scan is the target.",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "ReMIND",
@@ -3250,7 +3382,7 @@
   "use": "open",
   "size": "43.5 GB",
   "published": "Learn2Reg ReMIND2Reg 2024-2025",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -3260,7 +3392,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as ReMIND (brain resection multimodal)"
    }
-  ]
+  ],
+  "reason": "114 patients: pre-operative MR (T1, ceT1, T2, FLAIR) and 3D intra-operative US in the neuronavigation frame (rigid, brain shift remains), plus intra-operative MR; public on TCIA (MR defaced), CC BY 4.0, 43.5 GB."
  },
  {
   "name": "ReMIND reference segmentations (ioUS-to-MR synthesis benchmark)",
@@ -3277,7 +3410,7 @@
   "licence": "MIT",
   "use": "open",
   "size": "about 1 MB (labels only)",
-  "status": "to sort",
+  "status": "to build",
   "note": "Labels only; images from ReMIND",
   "other_tasks": [
    {
@@ -3288,7 +3421,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "Labels only: 297 tumour and cavity maps on 77 ReMIND subjects (semi-automatic, reviewed by a neurosurgeon, MIT) for task-based scoring; images come from the ReMIND row, the MR labels on MR co-registered and cropped by the paper's code."
  },
  {
   "name": "RESECT",
@@ -3305,13 +3439,14 @@
   "licence": "CC BY 4.0 (unverified)",
   "use": "open",
   "published": "CuRIOUS 2018, 2019, 2022 (MICCAI)",
-  "status": "to sort",
+  "status": "left out",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as RESECT"
    }
-  ]
+  ],
+  "reason": "Already in the corpus as RESECT (FLAIR to pre-resection US), whose card lists MR-to-US synthesis."
  },
  {
   "name": "RIRE (Retrospective Image Registration Evaluation)",
@@ -3327,14 +3462,15 @@
   "licence": "unverified",
   "use": "unknown",
   "published": "RIRE registration benchmark (1990s)",
-  "status": "to sort",
+  "status": "to build",
   "note": "Legacy thick-slice data; access state unverified",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as RIRE"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject; licence unknown: to settle before any use beyond research"
  },
  {
   "name": "SRPBS Traveling Subjects",
@@ -3349,14 +3485,15 @@
   "access": "account",
   "licence": "DecNef terms: no commercial use, no redistribution",
   "use": "non-commercial",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "Scanner harmonisation",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as SRPBS Traveling Subjects"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "studyforrest (OpenNeuro ds000113)",
@@ -3372,13 +3509,14 @@
   "licence": "PDDL",
   "use": "open",
   "size": "258 GB",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as studyforrest (OpenNeuro ds000113)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "SynthRAD2023 CBCT-to-CT brain",
@@ -3395,7 +3533,7 @@
   "licence": "CC BY-NC 4.0",
   "use": "non-commercial",
   "published": "SynthRAD2023 challenge report (Huijben et al., MedIA 2024); leaderboard kept open",
-  "status": "to sort",
+  "status": "to build",
   "note": "listed by 3 of 58 catalogue sources read (Romoli 2026, Molino 2026, SynthRAD2023 challenge). Already in the corpus.",
   "other_tasks": [
    {
@@ -3406,7 +3544,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "SynthRAD2023 MR-to-CT brain",
@@ -3423,7 +3562,7 @@
   "licence": "CC BY-NC 4.0",
   "use": "non-commercial",
   "published": "SynthRAD2023 challenge report (Huijben et al., MedIA 2024); leaderboard kept open",
-  "status": "to sort",
+  "status": "to build",
   "note": "listed by 3 of 58 catalogue sources read (Romoli 2026, Molino 2026, SynthRAD2023 challenge). Already in the corpus.",
   "other_tasks": [
    {
@@ -3434,7 +3573,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "SynthRAD2023 Task 1 (MR to CT, brain and pelvis)",
@@ -3452,14 +3592,15 @@
   "use": "non-commercial",
   "size": "25.4 GB (train, both tasks)",
   "published": "SynthRAD2023 challenge (MICCAI 2023)",
-  "status": "to sort",
+  "status": "to build",
   "note": "In the corpus. 3 Dutch UMCs (Radboud, Utrecht, Groningen); pelvis listed under the same entry",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "UCSF-PDGM",
@@ -3476,7 +3617,7 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "142 GB",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -3486,7 +3627,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as UCSF-PDGM (preoperative diffuse glioma)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "ULF-EnC 2025 (64 mT to 3T)",
@@ -3502,13 +3644,14 @@
   "licence": "unverified (Zenodo challenge design record CC BY 4.0)",
   "use": "unknown",
   "published": "ULF-EnC 2025 (MICCAI 2025), LNCS proceedings; 26 submissions from 18 teams",
-  "status": "to sort",
+  "status": "needs an account",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "ULF-EnC paired 64 mT and 3 T brain MRI",
@@ -3524,9 +3667,10 @@
   "licence": "proposal CC BY 4.0 (Zenodo 15259777); data terms unverified",
   "use": "unknown",
   "published": "ULF-EnC 2025 proceedings (Springer LNCS)",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "listed by 1 of 58 catalogue sources read (ULF-EnC 2025 challenge). Field-strength translation with real pairs.",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "Unpaired MR-CT brain dataset (Al-Kadi 2022)",
@@ -3542,14 +3686,15 @@
   "access": "direct",
   "licence": "CC BY 4.0 (article; Mendeley record unverified)",
   "use": "open",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "listed by 1 of 58 catalogue sources read (Zhu 2026). Unpaired.",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "UPenn-GBM",
@@ -3566,7 +3711,7 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "139 GB + more",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -3576,7 +3721,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as UPENN-GBM"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Vestibular-Schwannoma-SEG",
@@ -3593,7 +3739,7 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "28 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "Source of crossMoDA; ceT1 and T2 of the same patient here",
   "other_tasks": [
    {
@@ -3604,7 +3750,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as Vestibular-Schwannoma-SEG (London)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "GDP-HMM (AAPM 2025) and HMM-RT DICOM",
@@ -3621,9 +3768,10 @@
   "licence": "CC BY-NC-SA 4.0 (HF card, gated manual approval); TCIA data usage rules",
   "use": "non-commercial",
   "published": "GDP-HMM Grand Challenge (AAPM 2025)",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "Validation references promised after the challenge",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "the download needs an account"
  },
  {
   "name": "HaN-Seg",
@@ -3641,7 +3789,7 @@
   "use": "non-commercial",
   "size": "4.9 GB",
   "published": "HaN-Seg challenge 2023",
-  "status": "to sort",
+  "status": "to build",
   "note": "ND clause blocks redistribution of derived volumes Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
@@ -3652,7 +3800,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as HaN-Seg"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Head Neck CBCT CT (HUST)",
@@ -3669,7 +3818,7 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "0.41 GB",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -3679,7 +3828,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as Head Neck CBCT CT (HUST)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Head-Neck-Cetuximab (RTOG 0522)",
@@ -3696,7 +3846,7 @@
   "licence": "CC BY 3.0 (some TCIA Restricted)",
   "use": "open",
   "size": "52 GB",
-  "status": "to sort",
+  "status": "needs a request",
   "other_tasks": [
    {
     "task": "registration",
@@ -3706,7 +3856,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as Head-Neck Cetuximab (RTOG 0522)"
    }
-  ]
+  ],
+  "reason": "CT, PET, RTDOSE, RTPLAN and RTSTRUCT are under the NIH Controlled Data Access Policy (TCIA 'Limited': faces could be reconstructed); only the protocol is public."
  },
  {
   "name": "Head-Neck-PET-CT",
@@ -3723,7 +3874,7 @@
   "licence": "CC BY 3.0 (some TCIA Restricted)",
   "use": "open",
   "size": "72 GB",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "listed by 1 of 58 catalogue sources read (Nguyen 2024).",
   "other_tasks": [
    {
@@ -3734,7 +3885,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as Head-Neck-PET-CT"
    }
-  ]
+  ],
+  "reason": "PET/CT, planning CT and RTDOSE are under the NIH Controlled Data Access Policy (TCIA 'Limited': faces could be reconstructed); only the clinical data are public."
  },
  {
   "name": "HECKTOR 2021-2025",
@@ -3751,7 +3903,7 @@
   "licence": "terms on approved request, not shown publicly",
   "use": "ask",
   "published": "HECKTOR 2021-2025 (MICCAI)",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
@@ -3762,7 +3914,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as HECKTOR 2021-2026 (PET/CT head and neck)"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "HNC-IMRT-70-33",
@@ -3779,13 +3932,14 @@
   "licence": "CC BY 4.0 (some TCIA Restricted)",
   "use": "open",
   "size": "23 GB",
-  "status": "to sort",
+  "status": "needs a request",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as HNC-IMRT-70-33"
    }
-  ]
+  ],
+  "reason": "CT, RTSTRUCT, RTDOSE and RTPLAN are under the NIH Controlled Data Access Policy (TCIA 'Limited': faces could be reconstructed); only the OAR name list is public."
  },
  {
   "name": "HNSCC (MDACC, incl. Head-Neck-CT-Atlas)",
@@ -3802,7 +3956,7 @@
   "licence": "CC BY 3.0/4.0 clinical; images partly TCIA Restricted",
   "use": "ask",
   "size": "155 GB + 100 GB",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "OpenKBP drew on these",
   "other_tasks": [
    {
@@ -3813,7 +3967,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as HNSCC (MDACC)"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "HNSCC-3DCT-RT",
@@ -3830,7 +3985,7 @@
   "licence": "CC BY 3.0 (some TCIA Restricted)",
   "use": "open",
   "size": "14 GB",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -3840,7 +3995,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as HNSCC-3DCT-RT"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "OpenKBP",
@@ -3857,7 +4013,7 @@
   "licence": "repository MIT (data shipped with the repo)",
   "use": "open",
   "published": "OpenKBP (AAPM 2020), Babier et al. Med Phys 2021",
-  "status": "to sort",
+  "status": "to build",
   "note": "Data derived from TCIA head and neck collections",
   "other_tasks": [
    {
@@ -3868,7 +4024,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as OpenKBP"
    }
-  ]
+  ],
+  "reason": "CT, structure masks and an IMRT dose computed on the same 128^3 grid for 340 patients, shipped in the MIT-licensed GitHub repo; the doses are synthetic and the CTs come from TCIA head and neck collections now partly controlled."
  },
  {
   "name": "SegRap2023",
@@ -3885,7 +4042,7 @@
   "licence": "SegRap2023 End-User Agreement: research only, no commercial use, no redistribution",
   "use": "non-commercial",
   "published": "SegRap2023 (MICCAI 2023)",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "Nasopharyngeal carcinoma",
   "other_tasks": [
    {
@@ -3896,7 +4053,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as SegRap2023"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "SynthRAD2025 Task 1 (MR to CT, head and neck, thorax, abdomen)",
@@ -3913,7 +4071,7 @@
   "licence": "CC BY-NC 4.0 for centres A, B, C, E; centre D limited licence valid only while the challenge runs, data to be deleted after",
   "use": "non-commercial",
   "published": "SynthRAD2025 challenge (MICCAI 2025); dataset paper arXiv 2502.17609",
-  "status": "to sort",
+  "status": "to build",
   "note": "In the corpus. Validation truth and test release dated 2030-03-01 on Zenodo (14918605, 14918722); centres UMCG, UMCU, Radboud, LMU, Cologne Catalogues: listed by 4 of 58 catalogue sources read (Romoli 2026, Molino 2026, SynthRAD2025 challenge, Zhu 2026). Already in the corpus. Romoli 2026 used head-neck and thorax only. Catalogues: listed by 3 of 58 catalogue sources read (Molino 2026, SynthRAD2025 challenge, Zhu 2026). Already in the corpus. Romoli 2026 used head-neck and thorax only.",
   "other_tasks": [
    {
@@ -3924,7 +4082,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "USC multispeaker speech production real-time MRI",
@@ -3938,14 +4097,15 @@
   "access": "direct",
   "licence": "unverified",
   "use": "unknown",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "listed by 1 of 58 catalogue sources read (Heckel 2024). Weak fit: raw data for reconstruction, no fully sampled target.",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "2D+t images: waits for 2D and video support"
  },
  {
   "name": "K2S (UCSF knee 3D FSE raw k-space)",
@@ -3962,7 +4122,7 @@
   "licence": "not stated (grand-challenge terms)",
   "use": "unknown",
   "published": "K2S challenge summary (MICCAI 2022)",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "listed by 1 of 58 catalogue sources read (K2S 2022 challenge). End-to-end from 8x k-space to segmentation.",
   "other_tasks": [
    {
@@ -3973,7 +4133,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as K2S (from undersampled k-space to segmentation)"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "KMAR-50K (knee MRI motion artefact and rescan)",
@@ -3988,13 +4149,14 @@
   "access": "direct",
   "licence": "unverified (Mendeley Data)",
   "use": "unknown",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as KMAR-50K (paired knee MRI with motion artefact and rescan)"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "Ljubljana 2D-3D-GS (cadaver lumbar spine)",
@@ -4010,13 +4172,14 @@
   "licence": "CC BY-NC-ND",
   "use": "non-commercial",
   "size": "75 MB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Ljubljana 2D-3D-GS"
    }
-  ]
+  ],
+  "reason": "2D/3D images: waits for 2D and video support"
  },
  {
   "name": "MMCSD (cervical spondylosis CT and MRI)",
@@ -4031,13 +4194,14 @@
   "access": "account",
   "licence": "unverified (Synapse syn63903115)",
   "use": "unknown",
-  "status": "to sort",
+  "status": "needs an account",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as MMCSD (cervical spondylosis CT and MRI)"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "mridata.org (Stanford fully sampled raw MRI)",
@@ -4052,14 +4216,15 @@
   "access": "direct",
   "licence": "unverified",
   "use": "unknown",
-  "status": "to sort",
+  "status": "to build",
   "note": "listed by 1 of 58 catalogue sources read (Heckel 2024).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject; licence unknown: to settle before any use beyond research"
  },
  {
   "name": "Multimodal 3D US and CT of vertebrae",
@@ -4075,13 +4240,14 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "149 MB",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Multimodal 3D US and CT of vertebrae (spinal surgery database)"
    }
-  ]
+  ],
+  "reason": "Tiny: 3 human lumbar spines with US simulated from their CT, and 2 animal vertebra phantoms with real and simulated US and CT (21 landmark pairs each); CC BY 4.0, 149 MB."
  },
  {
   "name": "R-D-Reg cervical spine CT-MRI",
@@ -4096,13 +4262,14 @@
   "access": "direct",
   "licence": "no data licence; repo MIT covers code; data on a cloud-drive link",
   "use": "unknown",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as R-D-Reg (cervical spine CT-MRI)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject; licence unknown: to settle before any use beyond research"
  },
  {
   "name": "Robotic and handheld lumbar spine US with CT (KU Leuven)",
@@ -4117,13 +4284,14 @@
   "access": "direct",
   "licence": "CC BY 4.0",
   "use": "open",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Robotic and handheld lumbar spine US with CT (KU Leuven)"
    }
-  ]
+  ],
+  "reason": "2D/3D images: waits for 2D and video support"
  },
  {
   "name": "SKM-TEA (quantitative DESS knee)",
@@ -4141,7 +4309,7 @@
   "use": "non-commercial",
   "size": "900 GB compressed",
   "published": "SKM-TEA (NeurIPS Datasets 2021)",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "listed by 1 of 58 catalogue sources read (Heckel 2024).",
   "other_tasks": [
    {
@@ -4152,7 +4320,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as SKM-TEA (Stanford knee qDESS)"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "Soft-tissue-Sarcoma",
@@ -4169,7 +4338,7 @@
   "licence": "CC BY 3.0",
   "use": "open",
   "size": "9.9 GB",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -4179,7 +4348,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as Soft-tissue-Sarcoma"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "SPIDER lumbar spine MRI",
@@ -4196,7 +4366,7 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "published": "SPIDER challenge 2023",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -4206,7 +4376,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as SPIDER (lumbar spine MR)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Spinal-Multiple-Myeloma-SEG",
@@ -4223,7 +4394,7 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "304 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "Check which DECT series are shipped",
   "other_tasks": [
    {
@@ -4234,7 +4405,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as Spinal-Multiple-Myeloma-SEG"
    }
-  ]
+  ],
+  "reason": "One dual-layer DECT acquisition per scan released as conventional CT, VMI at 40, 80 and 120 keV and calcium-suppressed images, voxel-aligned; 72 scans of 67 patients; public on TCIA, CC BY 4.0, 304 GB."
  },
  {
   "name": "UltraBones100k",
@@ -4251,7 +4423,7 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "40 GB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
@@ -4261,7 +4433,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D/3D images: waits for 2D and video support"
  },
  {
   "name": "CMRxRecon2026 4D flow MRI",
@@ -4276,14 +4449,15 @@
   "access": "account",
   "licence": "dataset terms not stated (site MIT)",
   "use": "unknown",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "listed by 1 of 58 catalogue sources read (CMRxRecon2026 challenge). Raw k-space and fully sampled reference not stated on the page.",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "TopCoW 2024 (CTA and MRA of the circle of Willis)",
@@ -4301,7 +4475,7 @@
   "use": "ask",
   "size": "14.4 GB",
   "published": "TopCoW 2023-2024 (MICCAI); TopBrain 2025/2026 reuses the paired subset",
-  "status": "to sort",
+  "status": "to build",
   "note": "CTA to MRA synthesis possible",
   "other_tasks": [
    {
@@ -4312,7 +4486,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as TopCoW 2024"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Piglet dataset (multi-dose CT, Yi and Babyn 2018)",
@@ -4326,9 +4501,10 @@
   "access": "request",
   "licence": "unverified",
   "use": "unknown",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "Cited by LDCT papers as a public set; host not confirmed",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "AAPM DL-sparse-view CT (simulated breast CT)",
@@ -4344,9 +4520,10 @@
   "licence": "unverified",
   "use": "unknown",
   "published": "Sidky 2022 report (arXiv 2109.09640)",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "listed by 1 of 58 catalogue sources read (AAPM DL-sparse-view CT 2021 challenge). Fully simulated, perfect truth.",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "DRR simulators (DeepDRR, DiffDRR, Plastimatch DRR, TIGRE)",
@@ -4361,9 +4538,10 @@
   "access": "direct",
   "licence": "DiffDRR MIT; DeepDRR GPL-3.0; Plastimatch BSD-style; TIGRE BSD-3",
   "use": "open",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Pair generators for CT to X-ray",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "2D/3D images: waits for 2D and video support"
  },
  {
   "name": "Dynamic thorax phantom: 4DCT and HyperSight CBCT (Maastro)",
@@ -4379,13 +4557,14 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "1.6 GB",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Dynamic anthropomorphic thorax phantom: 4D CT and Halcyon HyperSight CBCT with patient breathing traces (Maastro)"
    }
-  ]
+  ],
+  "reason": "One breathing thorax phantom under five patient traces: fast and slow 3D HyperSight CBCTs and 4DCTs, the CBCTs rigidly registered to the 4DCT (NIfTI) with manual delineations; CC BY 4.0, 1.6 GB."
  },
  {
   "name": "MRI-DIR porcine head phantom",
@@ -4402,7 +4581,7 @@
   "licence": "images CC BY 4.0, deformations CC BY 3.0",
   "use": "open",
   "size": "3.1 GB",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
@@ -4412,7 +4591,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as MRI-DIR (porcine phantom)"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Multimodal ground truth for abdominal registration (XCAT + CycleGAN, Bauer 2021)",
@@ -4429,7 +4609,7 @@
   "licence": "CC BY-NC 4.0",
   "use": "non-commercial",
   "size": "34 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "Synthetic",
   "other_tasks": [
    {
@@ -4440,7 +4620,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Phantom FDA (repeat CT, many protocols)",
@@ -4457,14 +4638,15 @@
   "licence": "CC BY 3.0",
   "use": "open",
   "size": "782 GB",
-  "status": "to sort",
+  "status": "to build",
   "note": "Real dose levels on a phantom",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Phantom FDA"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "SCH-Phantom-DECT-SPR",
@@ -4478,9 +4660,10 @@
   "access": "direct",
   "licence": "unverified",
   "use": "unknown",
-  "status": "to sort",
+  "status": "to build",
   "note": "2026 phantom DECT set; host URL not confirmed",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "direct download, the two modalities of the same subject; licence unknown: to settle before any use beyond research"
  },
  {
   "name": "TAM-ARa phantom CT/CBCT supine and upright",
@@ -4496,13 +4679,14 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "68 MB",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as TAM-ARa dynamic phantom CT/CBCT supine and upright"
    }
-  ]
+  ],
+  "reason": "Tiny: one deformable phantom, a supine CT and supine and upright CBCTs (three DICOM scans, at most two CBCT-CT pairs); CC BY 4.0, 68 MB."
  },
  {
   "name": "Thorax phantoms CT and Halcyon kV/MV CBCT (Kaggle)",
@@ -4518,13 +4702,14 @@
   "licence": "Unknown",
   "use": "unknown",
   "size": "6.1 GB",
-  "status": "to sort",
+  "status": "needs an account",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Thorax phantoms CT and Halcyon kV/MV CBCT with pacemakers (Kaggle)"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "Duke SD-OCT denoising datasets (Fang 2012, 2013)",
@@ -4541,8 +4726,9 @@
   "use": "non-commercial",
   "size": "~450 MB (TMI 2013 zip)",
   "published": "Standard OCT denoising test sets (MSBTD, SBSDI and many DL papers)",
-  "status": "to sort",
-  "other_tasks": []
+  "status": "waits for a tool",
+  "other_tasks": [],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "Duke/Isfahan FA video and late FA in DME (Rabbani 2015)",
@@ -4559,14 +4745,15 @@
   "licence": "Duke terms: research and education only, no commercialisation or redistribution",
   "use": "non-commercial",
   "published": "Leakage segmentation",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Early-to-late FA prediction candidate",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as Duke/Isfahan FA video and late FA in DME (Rabbani 2015)"
    }
-  ]
+  ],
+  "reason": "2D+t images: waits for 2D and video support"
  },
  {
   "name": "FIREFLY (fundus registered with FA, Kookmin)",
@@ -4583,7 +4770,7 @@
   "licence": "no licence; synthetic FIREFLY-Gen academic-only on request",
   "use": "ask",
   "published": "Noh 2019/2020 (fundus-FA registration)",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "Access route for the real pairs unclear",
   "other_tasks": [
    {
@@ -4594,7 +4781,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "GAMMA (fundus photo and OCT volume pairs)",
@@ -4612,7 +4800,7 @@
   "use": "non-commercial",
   "size": "a few GB",
   "published": "Glaucoma grading challenge (MedIA 2023)",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "Weak cross-modal pair",
   "other_tasks": [
    {
@@ -4623,7 +4811,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as GAMMA (MICCAI 2021 glaucoma, fundus + OCT)"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "Harvard Whole Brain Atlas fusion pairs (AANLIB)",
@@ -4639,14 +4828,15 @@
   "licence": "(c) 1995-1999 Johnson and Becker, all rights reserved; personal and educational use, no commercial reproduction",
   "use": "non-commercial",
   "size": "about 55 MB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Fusion literature staple, low resolution Catalogues: listed by 2 of 58 catalogue sources read (Zhu 2026, Spadea 2021). 2D fusion pairs; weak for synthesis truth.",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Harvard Whole Brain Atlas fusion pairs (AANLIB CT-MRI, PET-MRI, SPECT-MRI)"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "Harvard-FairDomain (en-face OCT fundus and SLO fundus)",
@@ -4663,7 +4853,7 @@
   "licence": "CC BY-NC-ND 4.0",
   "use": "non-commercial",
   "size": "6.2 GB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "ND clause may block derived pairs",
   "other_tasks": [
    {
@@ -4674,7 +4864,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "HRF image-quality pairs (FAU Erlangen)",
@@ -4689,7 +4880,7 @@
   "access": "direct",
   "licence": "not stated on page (unverified)",
   "use": "unknown",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Real degradation pairs; no public cataract pre/post-surgery pairs found (RCF is private)",
   "other_tasks": [
    {
@@ -4700,7 +4891,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as HRF (High-Resolution Fundus)"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "Isfahan MISP FA and SLO pairs (Almasi 2020)",
@@ -4716,13 +4908,14 @@
   "licence": "none stated",
   "use": "unknown",
   "published": "Almasi 2020 BOE (FA-OCT via SLO)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Isfahan MISP FA and SLO pairs (Almasi 2020)"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "Isfahan MISP fundus and fluorescein angiography (Hajeb Mohammad Alipour 2012)",
@@ -4738,9 +4931,10 @@
   "licence": "none stated on the MISP page; keypoints CC BY 4.0",
   "use": "unknown",
   "published": "Fundus2Angio, DCLAGAN and most CF-to-FA papers",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "The only openly downloadable CF-FA pair set",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "MPOS (Multi-disease Paired Ocular Synthesis)",
@@ -4757,8 +4951,9 @@
   "licence": "not stated; access by e-mail with institutional address",
   "use": "ask",
   "published": "Diffusion-guided GAN for CFP-to-FFA (2024)",
-  "status": "to sort",
-  "other_tasks": []
+  "status": "needs a request",
+  "other_tasks": [],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "OCTA-500",
@@ -4776,7 +4971,7 @@
   "use": "open",
   "size": ">80 GB",
   "published": "Used for OCT-to-OCTA translation (e.g. TransPro); IPN-V2 segmentation baseline",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "Main public OCT-to-OCTA pair set",
   "other_tasks": [
    {
@@ -4787,7 +4982,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as OCTA-500"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "Pune multimodal OCTA and widefield fundus for DR",
@@ -4803,14 +4999,15 @@
   "access": "request",
   "licence": "access on prior permission stating the use; citation required",
   "use": "ask",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "Weak",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Pune multimodal OCTA and widefield fundus for DR"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "SynthOCT digital phantoms",
@@ -4826,9 +5023,10 @@
   "licence": "not stated (Zenodo)",
   "use": "unknown",
   "published": "MICCAI 2026",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "listed by 1 of 58 catalogue sources read (SynthOCT 2026 challenge). Inverse simulation, not image pairs.",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "USenhance 2023 low- to high-quality ultrasound",
@@ -4844,9 +5042,10 @@
   "licence": "proposal CC BY-ND 4.0; data terms unverified",
   "use": "unknown",
   "published": "MICCAI 2023 USenhance",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "listed by 1 of 58 catalogue sources read (USenhance 2023 challenge). Proposal on Zenodo 7841250 (CC BY-ND 4.0); data via challenge.",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "the download needs an account"
  },
  {
   "name": "UT-FSOCTA (UTHealth fundus and en-face OCTA)",
@@ -4864,13 +5063,14 @@
   "use": "unknown",
   "size": "1.15 GB",
   "published": "Coronado 2022",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as UT-FSOCTA (UTHealth fundus and en-face OCTA)"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "DREAMING diminished-reality inpainting",
@@ -4886,9 +5086,10 @@
   "licence": "unverified",
   "use": "unknown",
   "published": "ISBI 2024",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "listed by 1 of 58 catalogue sources read (DREAMING 2024 challenge). Synthetic scenes; inpainting not translation.",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "the download needs an account"
  },
  {
   "name": "10x Genomics Xenium public datasets with post-run H&E (incl. Janesick 2023 breast)",
@@ -4904,7 +5105,7 @@
   "access": "direct",
   "licence": "CC BY 4.0 (10x dataset pages)",
   "use": "open",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
@@ -4914,7 +5115,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "3D-RCAN data (Chen 2021)",
@@ -4931,9 +5133,10 @@
   "use": "open",
   "size": "82.9 GB zipped (521 GB unzipped)",
   "published": "3D-RCAN (Nat Methods 2021)",
-  "status": "to sort",
+  "status": "to build",
   "note": "Only public confocal-to-STED and expansion restoration pairs found",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "Real same-sample 3D pairs for denoising (7 structures, low vs high SNR) and confocal to STED (3 structures, live nuclei); expansion and sphere inputs are synthetic; Zenodo CC BY 4.0, 83 GB zipped (521 GB unzipped)."
  },
  {
   "name": "ACROBAT (H&E and IHC breast WSIs)",
@@ -4951,14 +5154,15 @@
   "use": "open",
   "size": "358 GB",
   "published": "Registration challenge 2022/2023 (no synthesis track)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Weakly paired for synthesis; largest public H&E/IHC WSI collection; test-image availability on the data host unverified Catalogues: listed by 2 of 58 catalogue sources read (Klockner 2025 review, Zhang 2025). Registration challenge data reused for stain transfer (PST-Diff).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as ACROBAT"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "AI4Life-CIDC25 synthetic calcium imaging",
@@ -4973,9 +5177,10 @@
   "access": "account",
   "licence": "not stated",
   "use": "unknown",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "listed by 1 of 58 catalogue sources read (AI4Life-CIDC25 challenge). Synthetic, clean signal known.",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "the download needs an account"
  },
  {
   "name": "AIDPATH breast panel slides",
@@ -4989,9 +5194,10 @@
   "access": "request",
   "licence": "unverified",
   "use": "unknown",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "listed by 1 of 58 catalogue sources read (Klockner 2025 review).",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "Allen label-free determination data (Ounkomol 2018)",
@@ -5008,14 +5214,15 @@
   "use": "ask",
   "size": "~290 GB (20-52 GB per structure)",
   "published": "fnet (Nat Methods 2018): Pearson r per structure",
-  "status": "to sort",
+  "status": "to build",
   "note": "Reference 3D in silico labelling set",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Allen WTC-11 hiPSC Single-Cell Image Dataset (Viana 2023)",
@@ -5032,7 +5239,7 @@
   "licence": "Allen Institute Terms of Use (unverified for Quilt)",
   "use": "ask",
   "size": "very large (unverified)",
-  "status": "to sort",
+  "status": "to build",
   "note": "Largest 3D brightfield-to-fluorescence source",
   "other_tasks": [
    {
@@ -5043,7 +5250,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "ANHIR (multi-stain consecutive sections)",
@@ -5061,14 +5269,15 @@
   "use": "non-commercial",
   "size": "up to ~65k x 75k px",
   "published": "Registration TMI 2020 leaderboard",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "Weakly paired; register first Catalogues: listed by 1 of 58 catalogue sources read (Klockner 2025 review).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as ANHIR"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "BCI (Breast Cancer Immunohistochemical image generation)",
@@ -5085,14 +5294,15 @@
   "licence": "free for non-commercial purposes (BCI dataset licence); code BSD-3-Clause",
   "use": "non-commercial",
   "published": "Pyramid pix2pix PSNR 21.16 dB / SSIM 0.477 (CVPRW 2022); de facto H&E-to-IHC benchmark (ASP, BCIStainer, diffusion models)",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "Same cells are not in both images (consecutive sections); page now asks for a form before download; a cleaned subset (BCI-clean) is defined in the HER2match paper Catalogues: listed by 4 of 58 catalogue sources read (Klockner 2025 review, HER2match 2025, Zhang 2025, BCI 2022 challenge). Most-listed stain set; consecutive sections, poor cell match.",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as BCI (Breast Cancer Immunohistochemical image generation)"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "BioSR",
@@ -5109,13 +5319,14 @@
   "use": "open",
   "size": "12.5 GB",
   "published": "DFCAN/DFGAN (Nat Methods 2021) benchmark of SISR networks",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "BioTISR (time-lapse SR)",
@@ -5132,14 +5343,15 @@
   "use": "open",
   "size": "2D 89.5 GB; 3D 22-39 GB per structure",
   "published": "DPA-TISR (Nat Biotech 2025) vs BasicVSR++, VRT",
-  "status": "to sort",
+  "status": "to build",
   "note": "3D records currently hold WF-averaged inputs (raw SIM to come)",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Brightfield vs Fluorescent Staining Dataset (Caco-2, Trizna 2023)",
@@ -5156,13 +5368,14 @@
   "licence": "figshare (licence not read, unverified)",
   "use": "unknown",
   "published": "U-Net baseline, TROC AUC 0.81 viable / 0.69 dead",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "CARE restoration data (Weigert 2018)",
@@ -5178,9 +5391,10 @@
   "licence": "not stated on page",
   "use": "unknown",
   "published": "CARE (Nat Methods 2018)",
-  "status": "to sort",
+  "status": "to build",
   "note": "Training data come as pre-cut patches Catalogues: listed by 1 of 58 catalogue sources read (AI4Life-MDC25 challenge).",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "Real same-sample 3D test stacks for Planaria and Tribolium (three low-exposure conditions and a high-exposure GT each); training pairs are npz patches, isotropic and tubulin sets synthetic; Edmond (doi 10.17617/3.FDFZOF), CC0, 36 GB."
  },
  {
   "name": "CGCI H&E and IHC whole-slide collections in IDC (BLGSP, HTMCP)",
@@ -5195,14 +5409,15 @@
   "access": "direct",
   "licence": "CC BY 4.0",
   "use": "open",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Weak; usable only after checking which slides share a block",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as CGCI H&E and IHC whole-slide collections in IDC (BLGSP, HTMCP)"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "CODEX imaging of HCC (TCIA)",
@@ -5218,13 +5433,14 @@
   "licence": "unverified (TCIA, likely CC BY 4.0)",
   "use": "unknown",
   "size": "875 GB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as CODEX imaging of HCC (TCIA)"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "Colorectal cancer TMA IHC/ISH/H&E set (Pettersen, DataverseNO)",
@@ -5241,7 +5457,7 @@
   "licence": "CC0 1.0",
   "use": "open",
   "size": "471 GB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Masks on both sides allow a task-based score (epithelium Dice) after translation",
   "other_tasks": [
    {
@@ -5252,7 +5468,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "CPJUMP1 / JUMP Cell Painting with brightfield planes",
@@ -5270,14 +5487,15 @@
   "use": "open",
   "size": "very large (TB scale)",
   "published": "Label-free Cell Painting prediction papers (Cross-Zamirski 2022 used other data)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Brightfield confirmed for CPJUMP1 (cpg0000); not stated in the cpg0016 docs Catalogues: listed by 1 of 58 catalogue sources read (AI4Life-MDC24 challenge). Also usable for label-free to fluorescence (brightfield channels).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "DBiTplus same-section spatial omics with CODEX and H&E",
@@ -5292,14 +5510,15 @@
   "access": "direct",
   "licence": "CC BY 4.0",
   "use": "open",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Tiny",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as DBiTplus same-section spatial omics with CODEX and H&E"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "DeAbe light-sheet de-aberration data (Guo 2024)",
@@ -5316,9 +5535,10 @@
   "use": "open",
   "size": "31.9 GB",
   "published": "DeAbe (Nat Methods 2024)",
-  "status": "to sort",
+  "status": "to build",
   "note": "Real AO-corrected targets for the LLSM set",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Deep Learning Virtual Staining Dataset: breast, mouse, organoids (Ye and Sun 2025)",
@@ -5334,14 +5554,15 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "27 GB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Raw WSIs allow re-registration",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Deep Learning Virtual Staining Dataset: breast, mouse tumour, organoids (Ye and Sun 2025)"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "DeepBacs artificial labelling of E. coli membranes",
@@ -5358,9 +5579,10 @@
   "use": "open",
   "size": "0.31 GB",
   "published": "fnet / CARE baselines (ZeroCostDL4Mic)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Bacteria",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "DeepBacs SIM prediction and denoising sets",
@@ -5377,14 +5599,15 @@
   "use": "open",
   "size": "0.1-0.4 GB per record",
   "published": "CARE models (ZeroCostDL4Mic)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Bacteria",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "DeepLIIF IHC and mpIF same-slide dataset",
@@ -5402,7 +5625,7 @@
   "use": "open",
   "size": "7.7 GB",
   "published": "DeepLIIF (Ghahremani 2022 Nat Mach Intell)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Reverse direction (IHC to IF) of the usual virtual IHC task Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
@@ -5413,7 +5636,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as DeepLIIF"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "Diffractive-optics super-resolution microscopy datasets",
@@ -5429,14 +5653,15 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "0.87 GB (this record)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Sci Data 2026",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as Diffractive-optics super-resolution microscopy pairs"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "DL-SMLM",
@@ -5452,14 +5677,15 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "18.5 GB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Sci Data 2025",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as DL-SMLM (paired low-resolution and SMLM super-resolution)"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "Dual-modality IF and IMC whole-slide data with adjacent H&E (Kim 2023)",
@@ -5476,13 +5702,14 @@
   "use": "open",
   "size": "10.8 GB",
   "published": "Kim 2023 Cell Rep Methods",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as Dual-modality IF and IMC whole-slide data with adjacent H&E (Kim 2023 Cell Rep Methods)"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "E-Staining DermaRepo (unstained and H&E skin biopsies)",
@@ -5500,14 +5727,15 @@
   "use": "non-commercial",
   "size": "0.2-1.7 gigapixel per image",
   "published": "DCLGAN FID 80.47 (Asaf 2024 Sci Rep); ViT-Stain SSIM/PSNR/FID (PLOS One 2026)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Rare public label-free-to-H&E WSI set",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as E-Staining DermaRepo (unstained and H&E skin biopsies)"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "EMDiffuse dataset",
@@ -5524,8 +5752,9 @@
   "use": "unknown",
   "size": "5.3 GB",
   "published": "EMDiffuse (Nat Commun 2024) LPIPS/FSIM/resolution",
-  "status": "to sort",
-  "other_tasks": []
+  "status": "waits for a tool",
+  "other_tasks": [],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "EMPaCT prostate TMA (H&E and IHC)",
@@ -5542,9 +5771,10 @@
   "use": "open",
   "size": "25.85 GB",
   "published": "Pati 2024 VirtualMultiplexer (Nat Mach Intell)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "listed by 1 of 58 catalogue sources read (Zhang 2025).",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "Fluorescence microscopy datasets for training DNNs (Hagen 2021)",
@@ -5560,9 +5790,10 @@
   "licence": "CC0 (GigaDB default, unverified on page)",
   "use": "open",
   "published": "CARE > BM3D > Noise2Void (GigaScience 2021)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "listed by 1 of 58 catalogue sources read (AI4Life-MDC24 challenge).",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "FMD (Fluorescence Microscopy Denoising)",
@@ -5578,14 +5809,15 @@
   "licence": "code MIT; data licence not stated (Google Drive)",
   "use": "unknown",
   "published": "CVPR 2019 denoising benchmark",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "8-bit only Catalogues: listed by 1 of 58 catalogue sources read (AI4Life-MDC25 challenge). Clean target = average of 50 raw frames.",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as FMD"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "Fuse My Cells (ISBI 2025)",
@@ -5601,14 +5833,15 @@
   "licence": "CC BY (rules page)",
   "use": "open",
   "published": "ISBI 2025 challenge leaderboard",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "listed by 1 of 58 catalogue sources read (Fuse My Cells 2025 challenge).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Fuse My Cells (ISBI 2025, single view vs fused multiview light-sheet)"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "HEMIT (H&E to multiplex IHC)",
@@ -5624,14 +5857,15 @@
   "licence": "CC BY 4.0 (Mendeley Data); GitHub repo licence 'Other'",
   "use": "open",
   "published": "Dual-branch pix2pix (MICCAI workshop 2024): SSIM, Pearson, PSNR; reused by MIPHEI-ViT and HistoPlexer",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Small patient count (8 WSIs) Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as HEMIT (H&E to multiplex IHC, same section)"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "HER2match",
@@ -5649,14 +5883,15 @@
   "use": "non-commercial",
   "size": "44.9 GB (H&E WSIs 21.9 GB, IHC WSIs 15.5 GB, tiles 7.4 GB)",
   "published": "GANs vs diffusion (Klockner 2025): GANs best overall, Brownian Bridge diffusion comparable; models trained on HER2match beat BCI-trained ones",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Only public cell-to-cell matched H&E/HER2 set; WSIs allow re-tiling and re-registration Catalogues: listed by 1 of 58 catalogue sources read (HER2match 2025). Same section restained: cell-level match.",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as HER2match (same-slide H&E then HER2 IHC restain)"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "HistoPlexer-Ultivue (H&E and multiplex IF WSIs)",
@@ -5673,14 +5908,15 @@
   "licence": "CC BY-SA 4.0 (Hugging Face card; gated, auto-accept)",
   "use": "open",
   "published": "HistoPlexer (Nat Mach Intell 2025) whole-slide validation",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "Training data of HistoPlexer (TuPro IMC) are separate and on request",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "HNSCC-mIF-mIHC-comparison (TCIA)",
@@ -5698,14 +5934,15 @@
   "use": "open",
   "size": "1 GB",
   "published": "DeepLIIF follow-up (Ghahremani 2023)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Small; only registered patches confirmed Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as HNSCC-mIF-mIHC-comparison"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "HTAN imaging collections in IDC (HMS, OHSU, Vanderbilt, WUSTL)",
@@ -5720,14 +5957,15 @@
   "access": "direct",
   "licence": "CC BY 4.0 (IDC)",
   "use": "open",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "DICOM slide microscopy; adjacency must be checked per specimen",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as HTAN imaging collections in IDC (HMS, OHSU, Vanderbilt, WUSTL)"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "HuBMAP Rochester lung: autofluorescence, PhenoCycler and H&E on the same section",
@@ -5742,14 +5980,15 @@
   "access": "direct",
   "licence": "HuBMAP: permissive, such as CC BY 4.0",
   "use": "open",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Covers both label-free-to-H&E and H&E-to-multiplex",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as HuBMAP Rochester lung: autofluorescence, PhenoCycler and H&E on the same section (LungMAP)"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "HuBMAP Stanford intestine CODEX with H&E on the same section (Hickey 2023)",
@@ -5765,14 +6004,15 @@
   "licence": "HuBMAP: permissive, such as CC BY 4.0",
   "use": "open",
   "size": "hundreds of GB (unverified)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Strong same-section H&E-to-multiplex source; check same vs adjacent per dataset",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as HuBMAP Stanford intestine CODEX with H&E after CODEX on the same section (Hickey 2023)"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "HuBMAP UCSD placenta: H&E, Xenium and Cell DIVE on the same sections",
@@ -5787,13 +6027,14 @@
   "access": "direct",
   "licence": "HuBMAP: permissive, such as CC BY 4.0",
   "use": "open",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as HuBMAP UCSD placenta: H&E, Xenium and Cell DIVE on the same sections"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "HuBMAP Vanderbilt BIOMIC kidney: MALDI IMS, autofluorescence and PAS on the same section",
@@ -5809,14 +6050,15 @@
   "licence": "HuBMAP: permissive, such as CC BY 4.0",
   "use": "open",
   "size": "several TB (unverified)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Autofluorescence-to-PAS virtual staining candidate",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as HuBMAP Vanderbilt BIOMIC kidney: MALDI IMS, pre/post autofluorescence and PAS on the same section"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "HuBMAP Vanderbilt eye: autofluorescence, H&E and PhenoCycler",
@@ -5831,14 +6073,15 @@
   "access": "direct",
   "licence": "HuBMAP: permissive, such as CC BY 4.0",
   "use": "open",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Check pairing per dataset",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as HuBMAP Vanderbilt eye: autofluorescence, H&E and PhenoCycler"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "HyReCo (hybrid restained and consecutive histology)",
@@ -5856,14 +6099,15 @@
   "use": "open",
   "size": "~740 GB",
   "published": "Registration benchmark (Lotz 2021), no synthesis results",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "Restained subset is a clean H&E-to-PHH3 synthesis pair Catalogues: listed by 0 of 58 catalogue sources read (none; added from the corpus).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as HyReCo"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "IBDColEpi (H&E and CD3 colon biopsies)",
@@ -5880,14 +6124,15 @@
   "licence": "CC0 1.0",
   "use": "open",
   "size": "80.6 GB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Probably unpaired in practice",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as IBDColEpi (H&E and CD3 colon biopsies, DataverseNO)"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "IHC4BC",
@@ -5905,14 +6150,15 @@
   "use": "non-commercial",
   "size": "~2 TB on pCloud (quota-limited); compressed ~50 GB on Kaggle (account)",
   "published": "Status prediction AUC ~0.90 with ViT (Akbarnejad 2023/2025); used as a virtual staining test set by later papers",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Manual region-level registration: pixel alignment approximate Catalogues: listed by 1 of 58 catalogue sources read (Klockner 2025 review).",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "In silico labeling (Christiansen 2018, Google)",
@@ -5928,13 +6174,14 @@
   "licence": "not stated for the data (Google Cloud bucket); code Apache-2.0",
   "use": "unknown",
   "published": "In silico labeling (Cell 2018)",
-  "status": "to sort",
+  "status": "to build",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject; licence unknown: to settle before any use beyond research"
  },
  {
   "name": "KPMP kidney biopsy imaging",
@@ -5949,14 +6196,15 @@
   "access": "direct",
   "licence": "no data licence named; site text forbids reproduction without permission; controlled tier needs the KPMP DUA",
   "use": "ask",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Weakly paired special-stain set; terms block redistribution",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as KPMP kidney biopsy imaging (Kidney Precision Medicine Project)"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "Light My Cells 2 transmitted light to fluorescence",
@@ -5972,14 +6220,15 @@
   "licence": "unverified",
   "use": "unknown",
   "published": "submitted to ISBI 2027",
-  "status": "to sort",
+  "status": "needs an account",
   "note": "listed by 1 of 58 catalogue sources read (Light My Cells 2 (ISBI 2027) challenge). Extends LMC with more data and a MIP task.",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "Light My Cells database (France-BioImaging, ISBI 2024)",
@@ -5995,14 +6244,15 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "published": "Light My Cells challenge ISBI 2024 (4 organelles x 5 focus offsets metric matrix; one acquisition site held out)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Database released 2026 (Sci Data); whether the held-out challenge site is now public is unverified Catalogues: listed by 1 of 58 catalogue sources read (Light My Cells 2024 challenge). Label-free to fluorescence.",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as Light My Cells database (BioImage Archive S-BIAD1047)"
    }
-  ]
+  ],
+  "reason": "2D best-focus fluorescence targets from transmitted-light z-stacks of the same field: waits for 2D support."
  },
  {
   "name": "MIPHEI-ViT processed ORION-CRC and HEMIT tiles",
@@ -6020,7 +6270,7 @@
   "use": "open",
   "size": "146 GB",
   "published": "MIPHEI-ViT (2025) H&E-to-mIF benchmark",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Ready-to-train version of the two same-section sets",
   "other_tasks": [
    {
@@ -6031,7 +6281,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "MIST (Multi-IHC Stain Translation)",
@@ -6047,14 +6298,15 @@
   "licence": "not stated for the data (Google Drive / Baidu); repository licence 'Other'",
   "use": "unknown",
   "published": "ASP loss (MICCAI 2023) and many follow-ups report FID/KID/SSIM per stain",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Four target stains with the same protocol; same weakness as BCI (cell-level mismatch) Catalogues: listed by 1 of 58 catalogue sources read (Klockner 2025 review).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as MIST (Multi-IHC Stain Translation)"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "MITOS-ATYPIA-14 (two scanners)",
@@ -6071,7 +6323,7 @@
   "licence": "none stated",
   "use": "unknown",
   "published": "StainNet used it for stain normalisation",
-  "status": "to sort",
+  "status": "needs an account",
   "other_tasks": [
    {
     "task": "registration",
@@ -6081,7 +6333,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "the download needs an account"
  },
  {
   "name": "Multi-scanner canine cutaneous SCC (Wilm 2023)",
@@ -6098,14 +6351,15 @@
   "licence": "CC BY 4.0",
   "use": "open",
   "size": "12 GB",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Scanner-to-scanner translation or normalisation",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as Multi-scanner canine cutaneous SCC dataset (Wilm 2023)"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "OpenSRH (stimulated Raman histology)",
@@ -6123,14 +6377,15 @@
   "use": "non-commercial",
   "size": "~364 GB compressed (~449 GB raw)",
   "published": "Classification and contrastive benchmarks (NeurIPS 2022 D&B)",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "Unpaired SRH-to-H&E only",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "ORION-CRC (Lin, Chen, Campton 2023)",
@@ -6148,7 +6403,7 @@
   "use": "open",
   "size": "several TB (one IF image ~113 GB); AWS S3 s3://lin-2023-orion-crc/data",
   "published": "Used for H&E-to-mIF translation (MIPHEI-ViT, others)",
-  "status": "to sort",
+  "status": "to build",
   "note": "Best same-section H&E/multiplex resource; raw unregistered H&E not obviously listed",
   "other_tasks": [
    {
@@ -6159,7 +6414,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "direct download, the two modalities of the same subject"
  },
  {
   "name": "Paired H&E and IHC whole-slide images, mouse colitis (Dryad 2023)",
@@ -6175,14 +6431,15 @@
   "licence": "CC0",
   "use": "open",
   "size": "147 GB (H&E part)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Made for computational IHC-H&E mapping",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Paired H&E and IHC whole-slide images, mouse colitis (Dryad 2023)"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "PARS virtual vs chemically stained whole slides (S-BIAD2232)",
@@ -6197,14 +6454,15 @@
   "access": "direct",
   "licence": "CC BY 4.0",
   "use": "open",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Whether raw PARS channels are included is unverified",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as PARS virtual vs chemically stained whole slides (BioImage Archive S-BIAD2232)"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "Pediatric Crohn's multi-stain restained WSIs (Ounissi 2025)",
@@ -6221,14 +6479,15 @@
   "use": "open",
   "size": "4.8 GB (one archive; WSI vs tiles content unverified)",
   "published": "Multi-decoder virtual multi-staining (Ounissi 2025)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Eight target stains from one H&E encoder task",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as Pediatric Crohn's multi-stain restained WSIs (Ounissi 2024)"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "PESO (prostate H&E restained with P63/CK8-18)",
@@ -6246,7 +6505,7 @@
   "use": "non-commercial",
   "size": "138 GB",
   "published": "Bulten 2019 epithelium segmentation",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Fails as an image pair: H&E-to-mask only",
   "other_tasks": [
    {
@@ -6257,7 +6516,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "PSSR data (Fang 2021)",
@@ -6274,8 +6534,9 @@
   "use": "unknown",
   "size": "~130 GB of HR training source",
   "published": "PSSR (Nat Methods 2021) PSNR/SSIM/FRC",
-  "status": "to sort",
-  "other_tasks": []
+  "status": "waits for a tool",
+  "other_tasks": [],
+  "reason": "2D SEM pairs and 2D+t live-cell confocal/Airyscan pairs: waits for 2D and video support."
  },
  {
   "name": "RCC H&E slides on multiple scanners (S-BIAD1343)",
@@ -6290,13 +6551,14 @@
   "access": "direct",
   "licence": "CC BY 4.0",
   "use": "open",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as RCC H&E slides digitised on multiple scanners (BioImage Archive S-BIAD1343)"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "SCORPION (same tissue on 5 scanners)",
@@ -6313,13 +6575,14 @@
   "use": "open",
   "size": "0.64 GB",
   "published": "SimCons consistency benchmark (2025)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "SegPath (restaining-based annotation, Komura 2023)",
@@ -6337,7 +6600,7 @@
   "use": "non-commercial",
   "size": "23.7 GB (CD3/CD20 record)",
   "published": "Segmentation (Komura 2023 Cancer Cell)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Fails as an image pair: no target images",
   "other_tasks": [
    {
@@ -6348,7 +6611,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs; listed for segmentation as SegPath"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "SR-CACO-2",
@@ -6365,13 +6629,14 @@
   "licence": "CC BY-NC-SA 4.0 (data); code BSD-3-Clause",
   "use": "non-commercial",
   "published": "16 SISR methods benchmarked (NeurIPS 2024 D&B)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "STHELAR (Xenium with H&E)",
@@ -6387,7 +6652,7 @@
   "access": "direct",
   "licence": "CC BY 4.0",
   "use": "open",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Xenium sets give nuclear-fluorescence-to-H&E pairs with cell labels",
   "other_tasks": [
    {
@@ -6398,7 +6663,8 @@
     "task": "segmentation",
     "how": "masks or labels come with the pairs"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "SUPPORT voltage imaging data",
@@ -6412,9 +6678,10 @@
   "access": "direct",
   "licence": "unverified",
   "use": "unknown",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "listed by 1 of 58 catalogue sources read (AI4Life-MDC24 challenge). No clean truth (self-supervised).",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "2D+t images: waits for 2D and video support"
  },
  {
   "name": "TCGA frozen vs FFPE slides of the same patient",
@@ -6431,9 +6698,10 @@
   "use": "open",
   "size": "tens of TB",
   "published": "Frozen-to-FFPE translation (AI-FFPE, Ozyoruk 2022) trained unpaired",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Unpaired only",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "Tumor Profiler H&E and IMC ROIs (HistoPlexer training data)",
@@ -6449,9 +6717,10 @@
   "licence": "data use agreement with the Tumor Profiler Consortium; no further sharing",
   "use": "ask",
   "published": "HistoPlexer MS-SSIM/PSNR vs baselines",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "Request with scientific proposal, 4-6 week review",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "Twocan-954 paired IF and IMC images",
@@ -6469,14 +6738,15 @@
   "use": "open",
   "size": "13.7 GB",
   "published": "Twocan (Harrigan 2025)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Cross-technology protein imaging translation",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Twocan-954 paired IF and IMC images"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "UCLA transplant virtual staining example pairs (Li 2024, lung and heart)",
@@ -6493,14 +6763,15 @@
   "use": "open",
   "size": "4.7 GB (mostly models)",
   "published": "Li 2024 virtual staining",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Example only; full >3 TB set not public",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as UCLA transplant virtual staining example pairs (Li 2024, lung and heart)"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "UniStain multi-organ autofluorescence and H&E pairs (HKUST)",
@@ -6515,14 +6786,15 @@
   "access": "direct",
   "licence": "research use only (README)",
   "use": "non-commercial",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Google Drive download",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth; listed for registration as UniStain multi-organ autofluorescence and H&E pairs (HKUST)"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "Virtual staining of unlabeled autopsy tissue, example data (Li 2024)",
@@ -6539,14 +6811,15 @@
   "use": "open",
   "size": "0.71 GB (with model)",
   "published": "RegiStain (Li 2024): no significant difference vs histochemistry in pathologist scores",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Example only; the >0.7 TB training set is not public",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "W2S (Widefield2SIM)",
@@ -6562,14 +6835,15 @@
   "licence": "not stated (raw data on datasets.epfl.ch)",
   "use": "unknown",
   "published": "JDSR benchmark: 6 denoisers x 6 SR networks (ECCV-W 2020)",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "listed by 1 of 58 catalogue sources read (AI4Life-MDC24 challenge).",
   "other_tasks": [
    {
     "task": "registration",
     "how": "aligned by construction: a known warp gives an exact truth"
    }
-  ]
+  ],
+  "reason": "2D images: waits for 2D and video support"
  },
  {
   "name": "Warwick HER2 scoring contest slides",
@@ -6584,9 +6858,10 @@
   "access": "request",
   "licence": "unverified",
   "use": "unknown",
-  "status": "to sort",
+  "status": "needs a request",
   "note": "listed by 1 of 58 catalogue sources read (Klockner 2025 review). Slides not registered.",
-  "other_tasks": []
+  "other_tasks": [],
+  "reason": "the data needs a request or a data use agreement"
  },
  {
   "name": "Wu, Temko, Maliga 2022 lung adenocarcinoma CyCIF and adjacent H&E",
@@ -6602,14 +6877,15 @@
   "access": "direct",
   "licence": "unverified (Harvard Tissue Atlas data, Synapse/AWS)",
   "use": "unknown",
-  "status": "to sort",
+  "status": "waits for a tool",
   "note": "Weakly paired",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Wu, Temko, Maliga 2022 lung adenocarcinoma CyCIF and adjacent H&E with matched ROIs"
    }
-  ]
+  ],
+  "reason": "2D (WSI) images: waits for 2D and video support"
  },
  {
   "name": "SLICE-1 and SLICE-2 Tribolium light-sheet",
@@ -6625,14 +6901,15 @@
   "licence": "unverified (Zenodo)",
   "use": "unknown",
   "size": "2.7 TB+",
-  "status": "to sort",
+  "status": "to build",
   "note": "Weak restoration target (computed fusion)",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as SLICE-1 and SLICE-2 Tribolium light-sheet embryogenesis"
    }
-  ]
+  ],
+  "reason": "SLICE-2 (16 embryos) ships the raw single-view z stacks of four directions and the authors' multiview fusions (weighted-average, fusion-deconvolution) of the same time points, Zenodo CC BY 4.0, about 90 GB for the first embryo; SLICE-1 holds raw views only; the target is computed from the views."
  },
  {
   "name": "Visible Human Project",
@@ -6647,12 +6924,13 @@
   "access": "direct",
   "licence": "free since 2019 (NLM), not a CC licence",
   "use": "open",
-  "status": "to sort",
+  "status": "waits for a tool",
   "other_tasks": [
    {
     "task": "registration",
     "how": "paired images of one subject; listed for registration as Visible Human"
    }
-  ]
+  ],
+  "reason": "CT, MR and colour cryosections of the same 2 cadavers, unregistered, free since 2019; the RGB cryosection volumes (male set about 15 GB, female about 40 GB) are too large to read whole: waits for chunked reading."
  }
 ]
