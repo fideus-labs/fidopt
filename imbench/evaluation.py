@@ -72,10 +72,12 @@ def stage(case: Case, field: Path, folder: Path) -> None:
             held = np.unique(sitk.GetArrayViewFromImage(moving_labels))
             array = sitk.GetArrayFromImage(fixed_labels)
             array[~np.isin(array, held)] = 0
+            # 8-bit labels where they fit, 32-bit otherwise: torch has no masked fill for the 16-bit unsigned maps
+            dtype = sitk.sitkUInt8 if max(int(array.max()), int(held.max())) < 256 else sitk.sitkInt32
             shared = sitk.GetImageFromArray(array)
             shared.CopyInformation(fixed_labels)
-            sitk.WriteImage(shared, str(folder / f"FIXED_LABELS{suffix}.mha"), False)
-            sitk.WriteImage(moving_labels, str(folder / f"MOVING_LABELS{suffix}.mha"), False)
+            sitk.WriteImage(sitk.Cast(shared, dtype), str(folder / f"FIXED_LABELS{suffix}.mha"), False)
+            sitk.WriteImage(sitk.Cast(moving_labels, dtype), str(folder / f"MOVING_LABELS{suffix}.mha"), False)
             shutil.copy(folder / f"MOVING_LABELS{suffix}.mha", folder / f"UNWARPED_LABELS{suffix}.mha")  # left where it is: the "before"
     if case.landmarks:
         fixed_points, moving_points = (np.loadtxt(p, delimiter=",", ndmin=2) for p in case.landmarks)
