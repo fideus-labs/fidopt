@@ -1,0 +1,6 @@
+{
+ "A26/fixed.nii.gz": "b47e9cf6e3196e9ff5e93a633a2bf3c12a38fe732193a27af803a76c9fa2486b",
+ "A26/moving.nii.gz": "9461c8da08a7ca5f4dabc1e000bcd300ce89d4e5b4419ab4939a29c7b1b78d6f",
+ "A26/truth/fixed_labels.nii.gz": "4493efc0b9a976c0a65f87a0e2ec2d9bd6345381166605442185f27a07aade65",
+ "A26/truth/moving_labels.nii.gz": "533991e72f378ed460658e74eff4cee29afe19ff4c24271f1f8b061e48f9251a"
+}

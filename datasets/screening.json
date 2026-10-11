@@ -1480,29 +1480,6 @@
   "reason": "no truth on both images; tag-line intersections tracked by two people (as Loecher 2021 did, 11-50 points per slice) on a few slices"
  },
  {
-  "name": "York cardiac MRI",
-  "url": "http://www.cse.yorku.ca/~mridataset/",
-  "domain": "cardiac",
-  "problem": "cine MR, all 20 frames, same patient",
-  "pairs": "33",
-  "truth": "manual endo and epicardium on all frames",
-  "both": true,
-  "access": "direct",
-  "licence": "no licence; 'provided for research purposes only', free of charge, cite the paper",
-  "use": "non-commercial",
-  "size": "0.4 GB",
-  "status": "to build",
-  "note": "Licence checked on 2026-10-10 at http://jtl.lassonde.yorku.ca/software/datasets/; derived test pairs shareable: unclear; commercial use: no. old cse.yorku.ca URL redirects here; research-only disclaimer",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people; listed for segmentation as York cardiac MRI dataset (Andreopoulos 2008)"
-   }
-  ],
-  "reason": "Cine MR of 33 subjects with manual endo- and epicardium on all 20 frames; heart MR same patient already covered (ACDC, Sunnybrook, STACOM2011); research use only.",
-  "priority": 2
- },
- {
   "name": "ACRIN-FLT-Breast (ACRIN 6688)",
   "url": "https://www.cancerimagingarchive.net/collection/acrin-flt-breast/",
   "domain": "breast",
@@ -9899,24 +9876,6 @@
   "priority": 3
  },
  {
-  "name": "Spine-generic single subject",
-  "url": "https://github.com/spine-generic/data-single-subject",
-  "domain": "spine and MSK",
-  "problem": "cervical spinal cord MR (spine-generic protocol), one healthy man scanned on 18 scanners from 3 vendors",
-  "pairs": "18 sessions of the same subject, any pair",
-  "truth": "derivatives folder present (labels; content unverified)",
-  "access": "direct",
-  "licence": "CC BY 4.0",
-  "use": "open",
-  "size": "~1 GB",
-  "status": "to build",
-  "note": "Travelling-subject companion of spine-generic multi-subject (listed). git-annex.",
-  "make": "two raters place disc labels and cord centreline points on all 18 sessions; cross-scanner near-identity",
-  "other_tasks": [],
-  "reason": "Spine MR with hand-placed disc labels is covered (SpineGeneric); adds one man on 15 scanners with disc labels matched by level, a cross-vendor repeat; about 1 GB",
-  "priority": 2
- },
- {
   "name": "Spine-Mets-CT-SEG",
   "url": "https://www.cancerimagingarchive.net/collection/spine-mets-ct-seg/",
   "domain": "spine and MSK",
@@ -10832,24 +10791,6 @@
   "make": "two people place 20 vessel bifurcations on each pair; segmentations give a vessel-overlap check",
   "other_tasks": [],
   "reason": "Repeat 3D photoacoustic mesoscopy of xenografts is new to the corpus, but the vessel segmentations are automatic and the pair count is not stated.",
-  "priority": 2
- },
- {
-  "name": "Porcine cardiac cine MRI with labels at 7T (Sus scrofa)",
-  "url": "https://zenodo.org/records/7684034",
-  "domain": "preclinical",
-  "problem": "2D cardiac cine MR of pigs at 7T, frames of the same slice",
-  "pairs": "unverified (zip not opened; see the linked GitHub repository)",
-  "truth": "cardiac labels (which frames unverified)",
-  "access": "direct",
-  "licence": "CC BY 4.0",
-  "use": "open",
-  "size": "1.8 GB",
-  "status": "to build",
-  "note": "Content not checked beyond the record",
-  "make": "two people click RV insertions and annulus points on ED and ES",
-  "other_tasks": [],
-  "reason": "End-diastole to end-systole cine with expert LV contours is covered (ACDC, Sunnybrook, STACOM 2011); adds 11 pigs at 7T at 4 time points",
   "priority": 2
  },
  {

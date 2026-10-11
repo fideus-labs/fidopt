@@ -1,0 +1,82 @@
+{
+ "title": "York Cardiac MRI",
+ "description": "Cine MR of the heart of a patient under 18, a short-axis stack at end diastole (fixed) and end systole (moving), with the left ventricular cavity and myocardium inside the endocardial and epicardial contours drawn by hand on both frames (York University's cardiac MRI dataset, Andreopoulos and Tsotsos, Medical Image Analysis 2008).",
+ "anatomy": "heart",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 pairs drawn among the 23 outside development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "pat32",
+  "pat7",
+  "pat31",
+  "pat9",
+  "pat10",
+  "pat3",
+  "pat18",
+  "pat19",
+  "pat24",
+  "pat27"
+ ],
+ "truth": {
+  "labels": "the left ventricular cavity (1) and the myocardium (2), inside the endocardial and epicardial contours drawn by hand on each slice of the two frames where both were visible",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "http://jtl.lassonde.yorku.ca/software/datasets/",
+  "https://data.nvision.eecs.yorku.ca/datasets/MRI/metadata.txt",
+  "https://data.nvision.eecs.yorku.ca/datasets/MRI/show_segs.zip",
+  "https://doi.org/10.1016/j.media.2007.12.003"
+ ],
+ "access": "open",
+ "licence": "no licence: use is free of charge, for research purposes only, and the authors ask that Andreopoulos and Tsotsos, Medical Image Analysis 2008, be cited",
+ "use": "non-commercial",
+ "licence_note": "The dataset page and the README of show_segs.zip give no licence: use is free of charge, the paper is to be cited, and the dataset 'is provided for research purposes only', without warranty. Nothing says whether pairs derived from it may be passed on; 'research purposes only' rules out commercial use. Checked on 2026-10-11 at http://jtl.lassonde.yorku.ca/software/datasets/, where the old address http://www.cse.yorku.ca/~mridataset/ leads.",
+ "notes": [
+  "The paper (section 3.1): every image where both the endocardial and the epicardial contour of the left ventricle were visible was segmented by hand by the first author, then a graduate student of York University's department of computer science and engineering (the paper's affiliation and acknowledgements), in about three weeks of full-time work: 5011 images and 10,022 contours over the 33 subjects and their 20 frames. The endocardial contour was drawn behind the papillary muscles and trabeculae, which are therefore inside the cavity label. No clinician is said to have checked the contours and no second observer or agreement figure is given: the truth rests on one person's drawing. The two radiologists of the Hospital for Sick Children whom the dataset thanks provided the images.",
+  "prepare.py fills each contour on its slice: 1 inside the endocardial contour, the cavity; 2 between it and the epicardial contour, the myocardium. A contour is the closed cubic spline through its 32 points that the dataset's own viewer (show_segs.m) draws, and a pixel is in when its centre is inside it. The points are read as that viewer shows them, in pixels counted from 1 at a pixel's centre: so read, the contours follow the image's edges within half a pixel (the image gradient along them falls when they are moved by a whole pixel in any direction), and on every test pair the blood pool under the cavity label is 1.6 to 2.4 times brighter than the myocardium label, at both frames.",
+  "Only the slices where both contours were seen carry labels: at the apex and the base, a slice where one of the two was not visible has no label at all, the cavity and the wall being labelled together or not at all. On 9 of the 10 test pairs the end-systolic labels cover one or two slices fewer than the end-diastolic ones: the basal slice on all nine, the apical one as well on pat16, pat25, pat29 and pat30. Across the slices a field can only gain or lose a label a whole slice at a time: a slice gained or lost weighs a whole slab in the Dice and 6 to 10 mm in the HD95. What a method does between two slices is not checked. The myocardium label also changes volume between the two frames, by -12 % (pat17) to +30 % (pat2): where the drawn wall grows, a field that matches it has to expand it.",
+  "Short-axis cine MR of 33 subjects under 18, from the Department of Diagnostic Imaging of the Hospital for Sick Children, Toronto, on a GE Genesis Signa scanner with the FIESTA protocol (the paper): 20 frames of the cardiac cycle, 8 to 15 slices of 256 x 256 pixels. On the test pairs, 10 to 15 slices, pixels of 1.25 to 1.64 mm, 6 to 10 mm apart (metadata.txt gives the pixel spacing and the spacing between slices, not the slice thickness). Each slice is a 2D image and each contour a 2D drawing on it: a voxel of a label stands for a slab of 6 to 10 mm.",
+  "The files hold only the pixels, as MATLAB arrays of whole numbers ('the raw, unprocessed images, that were originally stored as 16-bit DICOM images'): no position, orientation, acquisition time or heart rate. prepare.py stacks each frame on the spacings of metadata.txt, with the identity direction and the origin at zero. The two frames come from one cine on one grid, and the pair is used as delivered. Values are kept as stored, 16-bit integers (up to 682 to 5396 on the test pairs).",
+  "The dataset names no phase: the fixed image is the frame with the largest left ventricular cavity, end diastole, and the moving image the frame with the smallest, end systole, the cavity being the area inside the endocardial contours summed over the slices. On the test pairs end diastole is frame 18 to 20 of 20 on eight and frame 1 or 2 on two (pat17, pat29), end systole frame 7 to 11.",
+  "Most subjects had heart disease (the paper names cardiomyopathy, aortic regurgitation, enlarged ventricles and ischaemia, and a smaller number with a disease of the left ventricle); metadata.txt gives each one's age and diagnosis. On six of the ten test subjects the diagnosis concerns the right ventricle or its outflow tract (ARVD or its suspicion, an enlarged outflow tract, tetralogy of Fallot, a conduit from the right ventricle to the pulmonary artery), which no label covers: the board measures the left ventricle, nothing of the right ventricle, the atria or the rest of the chest. Between the two frames the cavity label loses 58 % of its volume (pat1, pat2) to 88 % (pat8, where it nearly vanishes at end systole). Unregistered, the two structures overlap with a mean Dice of 0.43 a pair (0.31 to 0.52; cavity 0.47, myocardium 0.39) and an HD95 of 12.8 mm (10.5 to 16.8).",
+  "One source, one hospital and one scanner model, and no diagnosis groups: the ten test pairs are drawn without strata among the 23 subjects outside development, and the ten development pairs are the last ten of the same seeded order. The paper measures segmentation, not registration: no outside number to compare with.",
+  "Of the three checks a main leaderboard needs, it passes all three: people drew the truth on both images (one person, as above); ten test pairs, with the cavity and the wall of the left ventricle labelled on every slice where both were seen; and room at no registration (Dice 0.43, every pair under 0.8, where ACDC leaves 0.56). It is weaker than ACDC on two points: one annotator, not said to be a clinician, and no right ventricle."
+ ],
+ "cases": [
+  "pat1",
+  "pat13",
+  "pat16",
+  "pat17",
+  "pat2",
+  "pat25",
+  "pat26",
+  "pat29",
+  "pat30",
+  "pat8"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_MR.nii.gz",
+   "moving": "moving_MR.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its left ventricle contours on every frame, drawn by hand"
+  }
+ ]
+}

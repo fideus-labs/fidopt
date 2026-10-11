@@ -84,7 +84,9 @@
   "datasets": [
    "STACOM2011",
    "Sunnybrook",
-   "ACDC"
+   "ACDC",
+   "YorkCardiacMR",
+   "PigCardiacMR"
   ]
  },
  "heart-spect-inter": {

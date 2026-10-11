@@ -1,0 +1,89 @@
+{
+ "title": "Cardiac cine MR of pigs at 7 T (cmr-cine-sscrofa)",
+ "description": "Cine MR of the heart of one pig at 7 T, a short-axis stack at end diastole (fixed) and end systole (moving), 12 days after a myocardial infarction or a sham procedure, with the left ventricular cavity and the myocardium drawn at both phases (Cardiac Cine MRI images and labels of Sus scrofa at 7T, University Hospital Würzburg).",
+ "anatomy": "heart",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "one scan a pig, its third (12 days after the procedure): 10 of the 11 pigs drawn, by group; the eleventh is the development case",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "myocardial infarction": [
+    "A09",
+    "A10",
+    "A12",
+    "A20",
+    "A22",
+    "A26",
+    "A27"
+   ],
+   "sham procedure": [
+    "A35",
+    "A38",
+    "A41",
+    "A43"
+   ]
+  }
+ },
+ "development": [
+  "A26"
+ ],
+ "truth": {
+  "labels": "the left ventricular cavity (1, the papillary muscles inside) and the myocardium (2), within the endocardial and epicardial contours observer one drew by hand on the short-axis slices of the two frames (the provider's masks of that reading)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/7684034",
+  "https://github.com/chfc-cmi/cmr-cine-sscrofa",
+  "https://doi.org/10.1038/s41598-024-61417-4"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (the repository asks that the corresponding publication be cited: Kollmann et al., Scientific Reports 2024)",
+ "use": "open",
+ "notes": [
+  "A case is one scan of one pig. The eleven pigs, seven given a myocardial infarction by a 90-minute balloon occlusion of the left anterior descending artery and four a sham procedure, were each scanned four times: before the procedure, then 3 ± 1, 12 ± 1 and 58 ± 1 days after (the paper); 4 of the 44 scans have no high-resolution cine (A03, A04, A14 and A31). The corpus takes each pig's third scan, 12 days after the procedure, the latest that all eleven pigs have: one pig a case keeps the ten test cases independent, and the 29 other scans, of the same pigs, stay out. The draw takes the two groups in proportion, six infarcted pigs and the four sham ones; the seventh infarcted pig (A26) is the development case.",
+  "The paper behind the data: the end-diastolic and end-systolic frames were chosen by eye as the largest and the smallest left ventricular blood pool, then the endocardial and epicardial borders drawn by hand in Medis QMass 3.1.16.8 following a standardised procedure, the papillary muscles left in the blood pool. One observer drew every scan twice, at least a week apart, and a second observer once, blind to the first, on the same two frames. Two of the authors drew them; the paper does not say which one is observer one, nor what training they have. The corpus takes observer one's first reading, the paper's reference (obs0_rep0), as the provider's masks hold it: 1 inside the endocardial contour, 2 between the two contours.",
+  "The labels carry the doubt of their observers. On the ten test cases, measured on the provider's contours, observer two's labels overlap observer one's with a Dice of 0.89 for the cavity and 0.84 for the myocardium (0.82 and 0.79 at worst), observer one's second reading 0.94 and 0.90. The paper gives them image by image over all scans: 0.86 and 0.82 between the two observers, 0.93 and 0.90 within one. No method should be expected far past the agreement of two observers.",
+  "Two labels, the left ventricle: the right ventricle, the atria and the rest of the chest carry none. The stack runs past the labelled ventricle: at the base, one or two slices the observer left unlabelled on 8 of the 10 test cases (the paper: images above the part of the heart the guideline says to segment), at the apex one or two on 4 (two on A20). Those slices carry no label at either frame; on every test case the two frames are labelled on the same slices. On some apical slices, where the paper says a pig's large papillary muscles leave little or no lumen, the observer drew the epicardium alone: the whole section is myocardium there (11 slices and frames on 5 test cases, 8 of them at end systole).",
+  "The stack is 12 to 14 short-axis slices of 752 x 800 pixels of 0.425 mm, 6 mm thick and 6 mm apart. Each slice is a 2D image and each label a 2D drawing on it: a voxel of a label stands for a slab of 6 mm. So the labels check the motion in the plane of the slices better than across them: across the slices a field can only gain or lose a label a whole slice at a time, and what a method does between two slices is not checked. The myocardium label also changes volume between the two frames, by +2 % (A38) to +27 % (A09): where the drawn wall grows, a field that matches it has to expand it.",
+  "Cine MR at 7 T (Siemens MAGNETOM Terra), retrospectively gated 2D gradient echo, 30 frames a cycle, TE 3.18 ms, the flip angle set per scan (13 to 22 degrees on these), under breath hold, with three in-house coils of different sizes for the growing pigs (the paper and the headers). Each slice is its own acquisition of 18 to 46 heartbeats, the slices of a stack 24 s to 3 min 15 s apart: neighbouring slices can be offset by different breath-holds, the same offset in both frames. The two frames of a slice come from one acquisition on one grid, and the pair is used as delivered: each slice where its header puts it, values as stored (12-bit integers, no unit; the brightest voxel 737 to 1377 from one case to another).",
+  "7 T brings its own artefacts: susceptibility at the posterior wall next to the lung, signal voids where the transmit field is uneven, and gating disturbed by the arrhythmias that follow an infarction (the paper's discussion). The paper rated each end-diastolic and end-systolic image from 1 (best) to 4 (nondiagnostic): artefacts 2.6, noise 1.9 and general quality 2.0 on average over the 40 scans.",
+  "The masks are the provider's, drawn by its code from the Medis contour points, outline included: half a pixel (0.2 mm) of doubt in the plane. Slice z of a mask is the series the provider's own naming gives it (the scan's highest series number minus z). On every slice that holds both labels, in the 11 scans built, the blood pool under the cavity label is 1.1 to 2.6 times brighter than the wall under the myocardium label, as a bright-blood cine shows them; on A10 the reversed slice order brings it down to 0.6.",
+  "The motion depends on the group: between the two frames the cavity label loses 34 % to 42 % of its volume on the infarcted pigs and 54 % to 63 % on the sham ones (the paper's mean ejection fractions at this scan: 41 % and 59.5 %). Unregistered, the two labels overlap with a mean Dice of 0.61 a pair (0.46 to 0.71; cavity 0.66, myocardium 0.56), 0.67 on the infarcted pigs and 0.52 on the sham ones, and an HD95 of 9.6 mm (8.0 to 12.0).",
+  "The paper is about segmentation: the pairing of the two frames as a registration is ours, with no outside number to compare with."
+ ],
+ "cases": [
+  "A09",
+  "A10",
+  "A12",
+  "A20",
+  "A22",
+  "A27",
+  "A35",
+  "A38",
+  "A41",
+  "A43"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_MR.nii.gz",
+   "moving": "moving_MR.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "the left ventricular cavity and myocardium drawn by two observers, one of them twice, at end diastole and end systole of 40 scans of 11 pigs"
+  }
+ ]
+}
