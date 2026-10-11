@@ -68,6 +68,14 @@ from one image to the other, or too easy is not dropped: the corpus makes one, s
 
 Both grades are ranked apart from the datasets people annotated.
 
+**What a main leaderboard needs.** Since 2026-10-11 a dataset enters a main leaderboard only when its truth passes
+three checks, made before it is built and again on its no-registration line: people made or verified it on both images
+(`expert` or `semi-automatic`); it is dense enough to separate methods (ten test pairs, and a median of ten landmark
+pairs a case, or labels that cover the anatomy being registered rather than one structure in a corner of it); and the
+no-registration line leaves room (a Dice under 0.8, or a landmark error several times the truth's own error where that
+is known). A dataset that misses a check is ranked apart, or the corpus makes it a better truth. Datasets built before
+keep their place, and their notes say where they fall short.
+
 **Other label sets.** A case may carry a second label map next to its labels (`"other_labels"` in the layout, written
 as `truth/fixed_labels_<set>.nii.gz`): tumours that shrink or grow under treatment, or a network's organs next to
 expert landmarks. It is scored like the labels, under the set's name (`dice_<set>`, `hd95_<set>`), shown, and never

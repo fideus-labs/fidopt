@@ -70,6 +70,7 @@ const pages = {
     if (!track) return pages.missing();
     const notes = [
       track.truth === "automatic" && "Nobody annotated these datasets by hand: their organ contours come from a segmentation program run on each image. A method that itself relies on that program is checked against its own view of the anatomy. These leaderboards are ranked apart for that reason.",
+      track.truth === "unverified" && "Nobody says who made these annotations or how they were checked: the datasets' own records do not tell. These leaderboards are ranked apart until they do.",
       ...flat(track.datasets).map(d => `On ${SETS[d].title}, no method does better than no registration: as far as the annotations can tell, the pairs already match.`),
     ].filter(Boolean);
     return banner("Leaderboard", esc(track.title), `${track.datasets.length} datasets, ${pairsOf(track.datasets)} test pairs. A method is ranked here when it has a result on every pair of every one of them.`)
