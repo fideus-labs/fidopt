@@ -11,8 +11,8 @@
 
 <p align="center">
   <a href="https://github.com/fideus-labs/ImagingBenchmarks/actions/workflows/tests.yml"><img src="https://github.com/fideus-labs/ImagingBenchmarks/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
-  <img src="https://img.shields.io/badge/datasets-83-3d6bff" alt="83 datasets">
-  <img src="https://img.shields.io/badge/test%20pairs-900-3d6bff" alt="900 test pairs">
+  <img src="https://img.shields.io/badge/datasets-84-3d6bff" alt="84 datasets">
+  <img src="https://img.shields.io/badge/test%20pairs-910-3d6bff" alt="910 test pairs">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-0e1a42" alt="Apache 2.0"></a>
 </p>
 
@@ -38,7 +38,7 @@ trusted service how good it is, and iterate, the way a person submits to a chall
 
 It takes the whole evaluation off your hands and keeps it the same for everyone.
 
-- **One corpus, built once.** 83 datasets and 900 test pairs, with official splits where they exist and a seeded draw
+- **One corpus, built once.** 84 datasets and 910 test pairs, with official splits where they exist and a seeded draw
   elsewhere, a checksum for every file, no image in two datasets, and every pair aligned the same way for every
   method. You fetch cases; you do not prepare data.
 - **Ground truth made by people.** Every main track is scored on labels or landmarks that experts drew, placed or
@@ -58,7 +58,7 @@ It takes the whole evaluation off your hands and keeps it the same for everyone.
 - **More methods, more datasets.** Since the pipeline is ours, you compare with every baseline on every dataset of
   the corpus in the time it used to take to set up one.
 - **Tuning in plain sight.** Defaults compete with defaults; settings chosen for a task are a separate line, shown
-  next to the board and never ranked with it. Across 83 datasets, how much a method owes to one dataset shows.
+  next to the board and never ranked with it. Across 84 datasets, how much a method owes to one dataset shows.
 - **Methods you can reuse.** A method on the official board is a KonfAI app, published with its line: see below.
 
 ## Three tasks, one set of contracts
@@ -107,7 +107,7 @@ stands next to the baselines. The server is a thin layer over the same commands 
 | Heart SPECT, two patients | myocardial perfusion scans (PhysioNet) | myocardium masks |
 | Heart CT, same animal, months apart | growing pigs, contrast CT at consecutive rounds | heart and left ventricle labels |
 | Thorax and abdomen MR, breathing, same patient | children's dynamic MR at end expiration and end inspiration | organ labels |
-| Two modalities, same patient | Learn2Reg AbdomenMRCT and ThoraxCBCT, RESECT, BITE, µ-RegPro, Prostate MR–US biopsy, pancreas CT–CBCT, pelvis CT–CBCT, CHAOS MR T1–T2, TopCoW brain MRA–CTA, liver 3D US–CT | labels, landmarks |
+| Two modalities, same patient | Learn2Reg AbdomenMRCT and ThoraxCBCT, RESECT, BITE, µ-RegPro, Prostate MR–US biopsy, pancreas CT–CBCT, pelvis CT–CBCT, CHAOS MR T1–T2, TopCoW and TopBrain brain MRA–CTA, liver 3D US–CT | labels, landmarks |
 | Repeat scans, same patient | RIDER lung CT, QIN prostate MR | labels |
 | Tumours under treatment, same patient | autoPET IV whole-body CT follow-up, HNTS-MRG head and neck MR, cervix MR during radiotherapy | lesion centres |
 | Learn2Reg validation sets | AbdomenCTCT, AbdomenMRCT, Hippocampus, LungCT, NLST, OASIS, ThoraxCBCT | as released |

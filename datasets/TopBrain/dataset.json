@@ -1,0 +1,100 @@
+{
+ "title": "TopBrain 2025/2026",
+ "description": "Time-of-flight MR angiography (fixed) and CT angiography (moving) of the head of one patient of a stroke centre, with the arteries of the whole brain labelled on both (TopBrain training set, the 2025 labels).",
+ "anatomy": "brain",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "labels",
+ "split": "10 pairs drawn among the 20 patients that TopCoW does not hold, the 10 others for development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "topcow_006",
+  "topcow_026",
+  "topcow_021",
+  "topcow_024",
+  "topcow_004",
+  "topcow_011",
+  "topcow_012",
+  "topcow_016",
+  "topcow_007",
+  "topcow_020"
+ ],
+ "truth": {
+  "labels": "the dataset's 2025 voxel labels of the brain's arteries on each image, without the internal carotid and ophthalmic arteries: basilar and vertebral arteries, superior, anterior inferior and posterior inferior cerebellar arteries, posterior (P1-P2, P3-P4), middle (M1, M2, M3) and anterior (A1-A2, A3) cerebral arteries, posterior and anterior communicating arteries, anterior choroidal arteries, and a third A2 and A3 where there is one (30 classes)",
+  "partial": "the dataset's labels of the two internal carotid and the two ophthalmic arteries on each image, which do not cover the same length on the two: shown, never ranked",
+  "quality": {
+   "labels": "expert",
+   "partial": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/21972006",
+  "https://topbrain2025.grand-challenge.org/data/",
+  "https://topbrain2026.grand-challenge.org/",
+  "https://doi.org/10.64898/2026.05.28.26354312",
+  "https://zenodo.org/records/15692630",
+  "https://arxiv.org/abs/2312.17670",
+  "https://opendata.swiss/en/terms-of-use"
+ ],
+ "access": "open",
+ "licence": "opendata.swiss 'Open use. Must provide the source. Use for commercial purposes requires permission of the data owner.'",
+ "use": "non-commercial",
+ "licence_note": "License.txt and README.txt in the archive, the Zenodo record and the challenge's data page give these terms: use for non-commercial purposes, the source given (the TopBrain preprint and the TopCoW paper); commercial use only with the prior permission of the data owner, the Department of Neurology of the University Hospital of Zurich (USZ). The Zenodo record itself carries no licence field.",
+ "notes": [
+  "The internal carotid (ICA) and ophthalmic (OA) arteries are labelled over different lengths on the two images (marked as partly labelled in the preprint's Table 1): the ICA from where the image is cut, at the level of the first two cervical vertebrae, on the MRA, and only its intradural part, beyond the distal dural ring, on the CTA; the OA from its origin on the ICA on the MRA, from the orbital apex on the CTA. On the 20 patients the MRA's ICAs hold 8 to 9 times the CTA's volume (median), its OAs 0.6 times (0.03 to 3). A perfect registration would leave them overlapping little, and a field that stretched one onto the other would score better: prepare.py moves them to a label set of their own (dice_partial, hd95_partial), shown and never ranked, and the board ranks the other 30 classes. After the rigid alignment they overlap 0.12 (0.05 to 0.20), HD95 37 mm (33 to 40), on the 10 test pairs.",
+  "The CTA has 40 classes and the MRA 42, of which 34 are arteries labelled on both (README, preprint 2.3). The others are veins on the CTA (vein of Galen, straight sinus, internal cerebral veins, basal veins of Rosenthal, superior sagittal sinus) and the external carotid artery and its branches on the MRA (superficial temporal, maxillary, middle meningeal), which the two maps write with the same values, 35 to 42: prepare.py sets them to 0. The board ranks arteries only: the veins, labelled on the CTA alone, are not measured.",
+  "The arteries are 1.2 mm (anterior choroidal) to 4 mm (vertebral) wide in median (Table 1): a shift of one millimetre halves the overlap of a small artery. Many are on one image only: the anterior choroidal arteries are labelled on 9 and 14 of the 20 MRAs and on 4 and 5 of the CTAs, a third A2 and A3 on 3 patients. Only the classes both maps hold are scored, 21 to 26 a pair among the test pairs.",
+  "The labels were drawn in virtual reality with TopCoW's workflow, to a protocol by a senior neurosurgeon, by one doctoral researcher he trained on the first four patients; the later images were pre-labelled by a network retrained as labels accumulated, then corrected and verified voxel by voxel by the same researcher, and the complex or uncertain cases checked by the neurosurgeon (preprint, 2.2). Classes 1 to 12 and 15 are TopCoW's labels of the circle of Willis (README). One person labelled both images: the preprint gives no agreement between two annotators. Each artery is defined by its origin, course and end (Table 1), and a branch is labelled as far as the image shows it: the CTA's M3 labels hold 1.3 to 1.5 times the MRA's volume (median over the 20 patients), its P3-P4 1.2 to 3.2 times, so even a perfect field leaves part of those classes unmatched.",
+  "The two scans come from two examinations on two scanners, each cropped to the braincase and turned to the LPS orientation by the provider (TopCoW's paper, 2.1; README); as delivered, the vessels of the two images are 185 to 1488 mm apart, turned by 5 to 32 degrees. The corpus aligns them once, as TopCoW aligns the same images: the least-squares rigid transform on the centres of the circle of Willis classes both maps hold (basilar artery, P1-P2, M1, communicating arteries, A1-A2 and third A2: TopCoW's eleven, without the ICAs), written by prepare.py into datasets/TopBrain/alignment/ (imbench build would compute a missing file from all 30 classes, so these files are part of the repository). The annotations therefore prepare the pair, the same way for every method. The other branches are labelled as far as each image shows them and their centres do not match (4 to 9 mm apart in median for the P3-P4, vertebral and cerebellar arteries): on the 20 patients a fit on all 30 classes leaves a Dice of 0.28 at the start (0.39 on the circle of Willis), this one 0.49 (0.67).",
+  "Checked on every pair: the bone of the aligned CTA follows the skull and the carotid canals of the MRA. On the test pairs, a rigid registration on mutual information started from this alignment moves the vessels by 0.6 to 2.0 mm on average and lowers their overlap on 7 of the 10 (0.48 to 0.41 on average); on topcow_015 it raises it from 0.37 to 0.47: there the right P1-P2 is labelled to different ends on the two images (its centres 4.9 mm apart after the fit), which pulls the fit about a millimetre off. What is left on the 10 test pairs: Dice 0.48 (0.37 to 0.54), HD95 5.5 mm (3.4 to 7.5); in median the basilar artery overlaps 0.82, the other classes of the circle of Willis 0.59 to 0.75, the branches beyond it 0.20 (P3-P4) to 0.58 (vertebral).",
+  "The MRA is the fixed image, as in TopCoW: its grid is the finer (0.3 mm in plane and 0.6 mm slices, 0.35 and 0.5 mm on topcow_006, against 0.40 to 0.55 mm and 0.3 to 0.75 mm for the CTA), so the CTA is brought onto it without losing the thin vessels, and the pairs are about 480 x 590 x 190 voxels. 9 to 24% of the MRA's box lies outside the CTA's field, where the aligned CTA holds its lowest value. Where the MRA's slab goes lower than the CTA's field (topcow_005, 010, 017 and 018 among the test pairs), the bottom of a vertebral artery has nothing to match: 12 to 39% of one of them, against every field alike.",
+  "TopCoW's patients: the Stroke Center of the University Hospital Zurich in 2018 and 2019, admitted for a suspected stroke (ischemic stroke the primary imaging indication for 61%), 40% women, median age 74, with no large aneurysm in the circle of Willis (TopCoW's paper, 2.1 and 3.1). TopBrain also leaves out the patients with a bihemispheric A2 or A3, and holds 'numerous cases characterized by large vessel occlusions (LVO) and severe stenosis' (preprint, 2.1). The CTA and the MRA are two examinations; neither paper says how far apart. MRA: time of flight, 3 T for 98%, Siemens and Philips; CTA: Siemens and GE (TopCoW's paper, S1). The faces were removed (masked with TotalSegmentator on the CTA, cut with quickshear on the MRA; S3). Both images are 16-bit integers with a scale factor: the CTA values are Hounsfield units, the MRA values have no unit.",
+  "The images are TopCoW 2024 images, byte for byte (same names, sizes and CRC-32 in the two archives): TopBrain labels more vessels on the 25 TopCoW patients of its training set (its 20 test patients are not public). Five of them are in datasets/TopCoW (001, 002, 003 and 014 among its development cases, 008 among its test cases) and stay there: this dataset holds the 20 others, 10 test and 10 development cases, so that no image is in two datasets.",
+  "The August 2026 release adds a second version of the labels (36 classes, for the TopAneu challenge): each ICA is split at the distal dural ring and its lower part (C1 to C5) labelled on the CTA too, and the upper part is redrawn on some CTAs (up to 60% of its voxels changed). The data pages do not say how they were made: the corpus uses the 2025 labels the preprint describes. In that version the upper ICA (C6-C7) holds about the same volume on the two images (median MRA/CTA 1.00 and 1.11 on the 20 patients): once its making is documented, it could be ranked.",
+  "The challenge ranks segmentation, not registration: no outside number to compare with."
+ ],
+ "cases": [
+  "topcow_005",
+  "topcow_010",
+  "topcow_013",
+  "topcow_015",
+  "topcow_017",
+  "topcow_018",
+  "topcow_022",
+  "topcow_023",
+  "topcow_025",
+  "topcow_027"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_MRA.nii.gz",
+   "moving": "moving_CTA.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "partial": [
+     "fixed_partial.nii.gz",
+     "moving_partial.nii.gz"
+    ]
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its vessel labels on both images, drawn or corrected by people"
+  },
+  {
+   "task": "synthesis",
+   "how": "MRA to CTA of the same patient, after the corpus's alignment"
+  }
+ ]
+}

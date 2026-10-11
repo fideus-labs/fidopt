@@ -141,6 +141,7 @@ another. What changes is the "no registration" line, which becomes the best line
 | PigCardiacCT | the translation that matches the centres of the hearts | Dice 0.73 (0.48 to 0.87) |
 | TotalSegMRI | rigid, least squares on the centres of the labels both images hold | Dice 0.27 (0.18 to 0.41) |
 | CRLMCT | the translation that matches the centres of the two livers | Dice 0.26 (0.19 to 0.33) |
+| TopBrain | rigid, least squares on the centres of TopCoW's circle of Willis classes both images hold, the internal carotids left out | Dice 0.48 (0.37 to 0.54) |
 
 Between two subjects the affine fit the protocol prefers fails on several of these datasets: the centres are too few
 or lie on one line (the four tissue labels of UltraCortex, the discs of a spine), or a field of view that cuts the

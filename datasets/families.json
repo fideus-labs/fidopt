@@ -32,7 +32,8 @@
   "SynthRAD_BrainMRCT",
   "SynthRAD_MRCT",
   "SynthRAD2025_MRCT",
-  "SynthRAD2025_HN_MRCT"
+  "SynthRAD2025_HN_MRCT",
+  "TopBrain"
  ],
  "cbct-ct": [
   "L2R_ThoraxCBCT",

@@ -10082,29 +10082,6 @@
   "reason": "the download needs an account"
  },
  {
-  "name": "TopBrain 2025/2026",
-  "url": "https://topbrain2025.grand-challenge.org/data/",
-  "domain": "vascular",
-  "problem": "Brain CTA and MRA (paired subset from TopCoW), vessel labels",
-  "pairs": "TopCoW images, batches on Zenodo",
-  "truth": "40 CTA / 42 MRA vessel labels, 34 shared between CTA and MRA",
-  "both": true,
-  "access": "direct",
-  "licence": "Open use, must provide the source; commercial use requires permission of the data owner (opendata.swiss)",
-  "use": "non-commercial",
-  "published": "Challenge leaderboards",
-  "status": "to build",
-  "note": "status change for TopCoW: 34 shared vessel labels across modalities Licence checked on 2026-10-10 at https://zenodo.org/api/records/21972006; derived test pairs shareable: yes; commercial use: no. same terms on the challenge data page; paper records on Zenodo are CC BY 4.0 but the data release uses the opendata.swiss BY-ASK terms Corpus: TopCoW, in the corpus, holds some of the same patients; if TopBrain enters, each shared patient goes to one dataset only.",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people; listed for segmentation as TopBrain 2025 and 2026 (whole-brain vessel anatomy)"
-   }
-  ],
-  "reason": "from the patients TopCoW, in the corpus, does not hold",
-  "priority": 2
- },
- {
   "name": "Allen CCFv3, DevCCF, mouse lemur atlas",
   "url": "https://atlas.brain-map.org/",
   "domain": "preclinical",
