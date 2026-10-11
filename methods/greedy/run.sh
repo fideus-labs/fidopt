@@ -1,7 +1,10 @@
 #!/bin/bash
 # greedy (Yushkevich et al.), the authors' wheel picsl_greedy (version in requirements.txt), the deformable command of
-# its Quick Start: NCC on a 2x2x2 window, 100x50x10 iterations, the tool's default smoothing; NMI when the two images
-# are of different modalities, as its documentation advises. Deformable only: every pair of the corpus is aligned.
+# its Quick Start as first written (docs abef638, 2019): NCC on a 2x2x2 window, 100x50x10 iterations, the tool's default
+# smoothing. The Quick Start's command since 2021 (WNCC, -sv) was compared and not kept (NOTES.md). Deformable only:
+# every pair of the corpus is aligned. One intensity space only (method.json "monomodal", a CBCT counting as a CT):
+# greedy's one metric for two modalities, NMI, "does not work very well for deformable registration, better for
+# affine/rigid" (its reference).
 #   run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_MASK]
 # Writes OUTDIR/DVF.nii.gz: greedy's warp is already the benchmark's field (on the fixed grid, mm, ITK LPS axes).
 # Masks are accepted and ignored: the Quick Start command uses none.
@@ -11,10 +14,9 @@ import os, sys
 import SimpleITK as sitk
 from picsl_greedy import Greedy3D
 
-fixed, moving, out, fixed_modality, moving_modality = sys.argv[1:6]
-metric = "NCC 2x2x2" if fixed_modality == moving_modality else "NMI"
+fixed, moving, out = sys.argv[1:4]
 threads = os.environ.get("ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS", "8")
-Greedy3D().execute(f"-d 3 -threads {threads} -m {metric} -i {fixed} {moving} -n 100x50x10 -o {out}/warp.nii.gz")
+Greedy3D().execute(f"-d 3 -threads {threads} -m NCC 2x2x2 -i {fixed} {moving} -n 100x50x10 -o {out}/warp.nii.gz")
 warp = sitk.ReadImage(f"{out}/warp.nii.gz", sitk.sitkVectorFloat32)
 warp.CopyInformation(sitk.ReadImage(fixed))  # the same grid, written back without rounding of the header
 sitk.WriteImage(warp, f"{out}/DVF.nii.gz")

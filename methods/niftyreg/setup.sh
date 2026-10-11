@@ -4,7 +4,7 @@
 # self-check.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-COMMIT=79a17622608fda35dcce9c65560c834009e8743c  # KCL-BMEIS/niftyreg v2.1.2, 2026-09-22
+COMMIT=ee6a92d71263a4b1eb29b829fdeb3961d26d8a13  # KCL-BMEIS/niftyreg v2.0.0, 2025-11-21: not 2.1.x, see NOTES.md (Version)
 [ -d "$HERE/src/.git" ] || git clone https://github.com/KCL-BMEIS/niftyreg "$HERE/src"
 git -C "$HERE/src" checkout --quiet "$COMMIT"
 cmake -S "$HERE/src" -B "$HERE/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$HERE/install" \

@@ -134,12 +134,14 @@ def parity(dataset: str, tolerance: float = 1e-4) -> bool:
 def board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
     """The dataset's lines, ranked. A line whose settings were chosen for the task (tier 2: the method's or the
     variant's ``tier`` in method.json) is never compared with lines run on defaults: it follows them, unranked. A
-    method whose method.json sets ``"board": false`` is kept in results/ and left off the boards."""
-    from .run import METHODS, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
+    method whose method.json sets ``"board": false`` is kept in results/ and left off the boards, and so are the rows
+    of a dataset its method.json no longer applies to (run before its scope was narrowed)."""
+    from .run import METHODS, applies, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     lines = {key: line(dataset, key[0], rows) for key, rows in load(dataset).items()}
     def described(method):  # not a field scored from elsewhere
         return method == "identity" or (METHODS / method.partition("@")[0] / "method.json").exists()
-    lines = {key: value for key, value in lines.items() if not described(key[0]) or method_info(key[0]).get("board", True)}
+    lines = {key: value for key, value in lines.items()
+             if not described(key[0]) or (method_info(key[0]).get("board", True) and applies(key[0], dataset))}
     tuned = {key: {**value, "tier": 2} for key, value in lines.items() if described(key[0]) and method_info(key[0]).get("tier", 1) > 1}
     return ranked({k: v for k, v in lines.items() if k not in tuned}, descriptor(dataset).get("unranked", ())) + sorted(tuned.items())
 

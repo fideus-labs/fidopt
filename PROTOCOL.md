@@ -233,7 +233,7 @@ cropped and resized images. The organisers' NiftyReg and deeds settings would ha
 | method | version | device | similarity | settings |
 |---|---|---|---|---|
 | `ants` | ANTs 2.6.5 release binaries | CPU | CC radius 2 | the Learn2Reg organisers' `antsRegistrationSyN[so]` call |
-| `niftyreg` | NiftyReg v2.1.2 | CPU | NMI, 64 bins | `reg_f3d` defaults |
+| `niftyreg` | NiftyReg v2.0.0 | CPU | NMI, 64 bins | `reg_f3d` defaults |
 | `deeds` | deedsBCV `00b4653` | CPU | MIND-SSC | `deedsBCV` defaults |
 | `convexadam_mind` | convexAdam `b229e52` | GPU | MIND-SSC, SSD | repository defaults |
 | `anatomix_convexadam` | anatomix `4c86aee`, weights `842cfe9` | GPU | anatomix and MIND-SSC features, SSD | command-line defaults, CT window of the README |
@@ -250,9 +250,14 @@ DINO-Reg is not run: its repository has no licence.
   8x4x2x1, smoothing 3x2x1x0 voxels, single precision, then `antsApplyTransforms` writes the field. The adapter sets
   the thread count and a fixed random seed. Not applied: a mutual information stage for multimodal pairs.
 - **NiftyReg.** `reg_f3d`: cubic B-spline with control points every 5 voxels, NMI with 64 bins, bending energy 0.001,
-  first-order penalty 0.01, no Jacobian penalty, 3 levels, 150 iterations at the last one, CPU build.
+  first-order penalty 0.01, no Jacobian penalty, 3 levels, 150 iterations at the last one, CPU build. Version 2.0.0,
+  not the later 2.1: commit bd9ffd65 (first released in 2.1.0) scaled the bending and first-order gradients down to
+  about two thirds and one third without changing the default weights, so the same defaults regularise far less (brain
+  MR to CT: Dice 0.64 with 2.0.0, 0.35 with 2.1.2).
 - **deeds.** `deedsBCV`: 5 levels, grid 8x7x6x5x4, search radius 8x7x6x5x4, quantisation 5x4x3x2x1, regularisation
-  1.6, symmetric. deeds reads two arrays of one size without geometry, which works because every pair is on one grid.
+  1.6, symmetric. deeds counts all of these in voxels and reads two arrays of one size without geometry: a pair whose
+  voxels are not cubic is first resampled onto a cubic grid of as many voxels, as its README asks for thick slices,
+  and the field is brought back to the fixed grid.
 - **ConvexAdam (MIND).** `convex_adam_pt(fixed, moving)` with no argument: MIND-SSC radius 1, dilation 2; convex stage
   on a 6-voxel grid with search half-width 4 and inverse consistency; Adam stage on a 2-voxel grid, 80 iterations,
   learning rate 1, diffusion weight 1.25; half precision. The capture range is in voxels: 24 voxels are 48 mm on a

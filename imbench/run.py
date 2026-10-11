@@ -48,7 +48,9 @@ def applies(method: str, dataset: str) -> bool:
     return (set(data["modalities"]) <= set(info.get("modalities", data["modalities"]))
             and data["anatomy"] in info.get("anatomy", [data["anatomy"]])
             and dataset in info.get("datasets", [dataset])
-            and not (info.get("monomodal") and len(set(data["modalities"])) > 1))  # a method that compares intensities
+            # a method that compares intensities takes one intensity space: one contrast, a CBCT being a CT on another scale
+            and not (info.get("monomodal") and (len({m.replace("cbct", "ct") for m in data["modalities"]}) > 1
+                                                 or len(set(data.get("contrasts", ()))) > 1)))
 
 
 def command(method: str) -> tuple[list[str], dict[str, str]]:

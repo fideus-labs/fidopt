@@ -7,6 +7,10 @@
   "mr",
   "mr"
  ],
+ "contrasts": [
+  "T1",
+  "T2"
+ ],
  "aligned": true,
  "split": "10 pairs drawn among the 17 labelled patients outside development",
  "draw": {

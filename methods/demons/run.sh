@@ -2,7 +2,8 @@
 # ITK's fast symmetric forces Demons, run as SimpleITK's own Demons notebook runs it (66_Registration_Demons.ipynb of
 # InsightSoftwareConsortium/SimpleITK-Notebooks at 190ad08, Apache-2.0): 20 iterations, the displacement field smoothed
 # with sigma 2, a pyramid shrunk by 4 and 2 and smoothed by 8 and 4 mm, then full resolution. Its two functions below are
-# the notebook's, verbatim. Demons compares intensities: same modality only (method.json).
+# the notebook's, verbatim. Demons compares intensities: same modality only (method.json), and on MR the moving image's
+# histogram is first matched to the fixed one's, as SimpleITK's Demons examples do (DemonsRegistration1/2 at 9b49b9c).
 #   run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_MASK]
 # Writes OUTDIR/DVF.nii.gz. Masks are accepted and ignored: the notebook uses none.
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -63,12 +64,18 @@ def multiscale_demons(registration_algorithm, fixed_image, moving_image, initial
     return sitk.DisplacementFieldTransform(initial_displacement_field)
 
 
-fixed_path, moving_path, out = sys.argv[1:4]
+fixed_path, moving_path, out, fixed_modality = sys.argv[1:5]
 sitk.ProcessObject.SetGlobalDefaultNumberOfThreads(int(os.environ.get("ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS", "8")))
 fixed = sitk.ReadImage(fixed_path, sitk.sitkFloat32)
 moving = sitk.ReadImage(moving_path, sitk.sitkFloat32)
 # the notebook's two images share one grid; the moving image is brought onto the fixed grid as it is (no transform)
 moving = sitk.Resample(moving, fixed, sitk.Transform(), sitk.sitkLinear, float(sitk.GetArrayViewFromImage(moving).min()))
+if fixed_modality == "mr":  # SimpleITK's Demons examples, verbatim: Demons assumes equal intensities, MR breaks that
+    matcher = sitk.HistogramMatchingImageFilter()
+    matcher.SetNumberOfHistogramLevels(1024)
+    matcher.SetNumberOfMatchPoints(7)
+    matcher.ThresholdAtMeanIntensityOn()
+    moving = matcher.Execute(moving, fixed)
 demons_filter = sitk.FastSymmetricForcesDemonsRegistrationFilter()
 demons_filter.SetNumberOfIterations(20)
 demons_filter.SetSmoothDisplacementField(True)

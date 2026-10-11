@@ -75,7 +75,8 @@ runs the method itself.
    comes from and how good it is, and `source.layout`, which file of a case folder is the fixed image, the moving
    image, a mask, labels or landmarks (see `datasets/POPI/dataset.json`). If the pairs are not aligned, set
    `"aligned": false` and say how the corpus aligns them in `"alignment"`. A second label map, shown and never
-   ranked, goes in `"other_labels": {"<set>": ["<fixed file>", "<moving file>"]}`.
+   ranked, goes in `"other_labels": {"<set>": ["<fixed file>", "<moving file>"]}`. Two contrasts of one modality (a T1
+   and a T2 MR) are named in `"contrasts"`, fixed first: a method that compares intensities is not run on them.
 2. If the provider's files need it, add a `prepare.py` that turns the archive into one folder per case.
 3. Without an official split, name the development cases (`"development"`) and the draw (`"draw"`), then:
 

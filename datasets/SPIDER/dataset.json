@@ -7,6 +7,10 @@
   "mr",
   "mr"
  ],
+ "contrasts": [
+  "T1",
+  "T2"
+ ],
  "aligned": false,
  "alignment": "labels",
  "split": "10 pairs drawn by hospital among the 187 studies with a T1 and a T2 outside development",

@@ -7,6 +7,10 @@
   "mr",
   "mr"
  ],
+ "contrasts": [
+  "T2",
+  "T1 with contrast"
+ ],
  "aligned": true,
  "split": "10 pairs drawn among the 137 outside development",
  "draw": {

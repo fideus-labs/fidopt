@@ -118,7 +118,7 @@ The images stay with their providers: `imbench build` assembles the corpus from 
 | [ANTs](https://github.com/ANTsX/ANTs) SyN | classical | CPU | [`methods/ants`](methods/ants) |
 | [NiftyReg](https://github.com/KCL-BMEIS/niftyreg) | classical | CPU | [`methods/niftyreg`](methods/niftyreg) |
 | [deeds](https://github.com/mattiaspaul/deedsBCV) | classical | CPU | [`methods/deeds`](methods/deeds) |
-| [greedy](https://github.com/pyushkevich/greedy) | classical | CPU | [`methods/greedy`](methods/greedy) |
+| [greedy](https://github.com/pyushkevich/greedy) | classical, one modality | CPU | [`methods/greedy`](methods/greedy) |
 | [Demons](https://github.com/InsightSoftwareConsortium/SimpleITK-Notebooks) | classical, one modality | CPU | [`methods/demons`](methods/demons) |
 | [corrField](https://github.com/multimodallearning/Lung250M-4B) | classical, lungs | GPU | [`methods/corrfield`](methods/corrfield) |
 | [ConvexAdam](https://github.com/multimodallearning/convexAdam) | classical | GPU | [`methods/convexadam_mind`](methods/convexadam_mind) |

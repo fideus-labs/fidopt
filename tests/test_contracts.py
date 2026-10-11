@@ -235,6 +235,12 @@ def test_a_2d_field_is_scored_as_a_3d_one():
     assert np.allclose(fields.jacobian(field), 1) and np.allclose(fields.to_voxels(fields.from_voxels(fields.to_voxels(field), fixed)), fields.to_voxels(field))
 
 
+def test_a_method_that_compares_intensities_runs_on_one_intensity_space():
+    assert run.applies("greedy", "L2R_ThoraxCBCT")  # a CBCT is a CT on another scale
+    assert not run.applies("greedy", "L2R_AbdomenMRCT")  # two modalities
+    assert not run.applies("greedy", "CHAOS_MR") and run.applies("ants", "CHAOS_MR")  # two contrasts of one modality
+
+
 def test_a_failed_case_counts_as_no_registration(monkeypatch=None):
     saved = tables.descriptor, tables.reference, tables.notes
     tables.descriptor = lambda dataset: {"cases": ["a", "b"]}
