@@ -42,7 +42,7 @@
   },
   "UniGradICON_lungmask": {
    "title": "uniGradICON (lung masks), KonfAI app",
-   "summary": "The unigradicon_lungmask baseline as a KonfAI app: the same authors' code at the same pin, the same settings.",
+   "summary": "The unigradicon_lungmask baseline as a KonfAI app: the UniGradICON app with --set masks=true, each image multiplied by its lung mask as the authors' lung protocol does.",
    "source": "https://github.com/uncbiag/uniGradICON",
    "version": "unigradicon 1.0.5, weights 1.0",
    "paper": "Tian et al., MICCAI 2024",
@@ -51,11 +51,15 @@
    ],
    "modalities": [
     "ct"
+   ],
+   "app": "UniGradICON",
+   "set": [
+    "masks=true"
    ]
   },
   "MultiGradICON_lungmask": {
    "title": "multiGradICON (lung masks), KonfAI app",
-   "summary": "The multigradicon_lungmask baseline as a KonfAI app: the same authors' code at the same pin, the same settings.",
+   "summary": "The multigradicon_lungmask baseline as a KonfAI app: the MultiGradICON app with --set masks=true, each image multiplied by its lung mask as the authors' lung protocol does.",
    "source": "https://github.com/uncbiag/uniGradICON",
    "version": "unigradicon 1.0.5, weights 1.0",
    "paper": "Demir et al., WBIR 2024",
@@ -64,6 +68,10 @@
    ],
    "modalities": [
     "ct"
+   ],
+   "app": "MultiGradICON",
+   "set": [
+    "masks=true"
    ]
   },
   "Demons": {

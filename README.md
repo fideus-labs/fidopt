@@ -131,7 +131,7 @@ The images stay with their providers: `imbench build` assembles the corpus from 
 | [Demons](https://github.com/InsightSoftwareConsortium/SimpleITK-Notebooks) | classical, one modality | CPU | [`methods/demons`](methods/demons) | `Demons` |
 | [corrField](https://github.com/multimodallearning/Lung250M-4B) | classical, lungs | GPU | [`methods/corrfield`](methods/corrfield) | `CorrField` |
 | [ConvexAdam](https://github.com/multimodallearning/convexAdam) | classical | GPU | [`methods/convexadam_mind`](methods/convexadam_mind) | `ConvexAdam_MIND` |
-| [uniGradICON and multiGradICON](https://github.com/uncbiag/uniGradICON) | learned | GPU | [`methods/unigradicon`](methods/unigradicon) | `UniGradICON`, `MultiGradICON`, `..._lungmask` |
+| [uniGradICON and multiGradICON](https://github.com/uncbiag/uniGradICON) | learned | GPU | [`methods/unigradicon`](methods/unigradicon) | `UniGradICON`, `MultiGradICON` (`--set masks=true` for the lung protocol) |
 | [SynthMorph](https://github.com/freesurfer/freesurfer/tree/dev/mri_synthmorph) | learned, brain MR | GPU | [`methods/synthmorph`](methods/synthmorph) | `SynthMorph` |
 | [anatomix](https://github.com/neel-dey/anatomix) + ConvexAdam | learned features | GPU | [`methods/anatomix_convexadam`](methods/anatomix_convexadam) | `Anatomix_ConvexAdam` |
 | [BrainMorph](https://github.com/alanqrwang/brainmorph) | learned, brain MR | GPU | [`methods/brainmorph`](methods/brainmorph) | `BrainMorph` |
