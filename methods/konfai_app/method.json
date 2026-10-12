@@ -1,9 +1,9 @@
 {
  "title": "KonfAI app",
  "device": "gpu",
- "summary": "A KonfAI app run through baselines-konfai: the variant names the app (VBoussot/ImpactReg), which runs its authors' code at a pinned version with the settings its Prediction.yml holds.",
- "source": "https://github.com/fideus-labs/KonfAI/tree/main/apps/baselines",
- "version": "baselines-konfai, unreleased",
+ "summary": "A KonfAI app run through konfai-apps: the variant names an app of VBoussot/ImpactReg, a bundle that carries its authors' code at a pinned version with the settings its Prediction.yml holds.",
+ "source": "https://huggingface.co/VBoussot/ImpactReg",
+ "version": "VBoussot/ImpactReg, unpublished",
  "licence": "Apache-2.0",
  "paper": "",
  "board": false,
