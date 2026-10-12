@@ -36,7 +36,7 @@ const best = () => MAIN.slice().sort((a, b) => rankedOn(b) - rankedOn(a))[0];
 // How a problem is classified, read from each dataset's descriptor: the setting, the two modalities, the region, and
 // who made the annotations (the datasets checked against a program's output are ranked apart, never mixed in).
 const MODALITY = {us: "US", mr: "MR", pet: "PET", cbct: "CBCT", ct: "CT", microct: "micro-CT", fluorescence: "Fluorescence", spect: "SPECT",
-                  fundus: "Fundus", xray: "X-ray"};
+                  fundus: "Fundus", xray: "X-ray", photo: "Photograph"};
 const REGION = {brain: ["head"], "head and neck": ["head"], lung: ["thorax"], heart: ["thorax"], breast: ["thorax"], abdomen: ["abdomen"],
                 "thorax, abdomen": ["thorax", "abdomen"], "whole body": ["thorax", "abdomen", "pelvis"], pelvis: ["pelvis"], prostate: ["pelvis"],
                 spine: ["spine"], knee: ["limbs"], hand: ["limbs"], tongue: ["head"], eye: ["head"]};
@@ -49,7 +49,7 @@ const FACETS = {
                                             "PET-CT": "PET – CT", "CT-micro-CT": "CT – micro-CT",
                                             "Fluorescence-Fluorescence": "Fluorescence microscopy", "micro-CT-micro-CT": "micro-CT – micro-CT",
                                             "SPECT-SPECT": "SPECT – SPECT", "Fundus-Fundus": "Fundus photography",
-                                            "X-ray-X-ray": "Radiographs"},
+                                            "X-ray-X-ray": "Radiographs", "Photograph-Photograph": "Photographs"},
              of: d => [SETS[d].modalities.map(m => MODALITY[m]).sort((a, b) => Object.values(MODALITY).indexOf(a) - Object.values(MODALITY).indexOf(b)).join("-")]},
   region: {title: "Region", options: {head: "Head and neck", thorax: "Thorax", abdomen: "Abdomen", pelvis: "Pelvis", spine: "Spine", limbs: "Limbs"}, of: d => REGION[SETS[d].anatomy] || []},
   truth: {title: "Annotations", options: {people: "By people", program: "By a program"}, all: false,

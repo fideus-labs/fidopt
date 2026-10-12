@@ -193,6 +193,12 @@
    "AarizCeph"
   ]
  },
+ "scenes-photo": {
+  "title": "Photographs of scenes (2D), two viewpoints or times",
+  "datasets": [
+   "WxBS"
+  ]
+ },
  "synthrad-mr-ct": {
   "title": "MR to CT, same patient (SynthRAD)",
   "truth": "automatic",

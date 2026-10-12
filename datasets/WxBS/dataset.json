@@ -1,0 +1,125 @@
+{
+ "title": "WxBS",
+ "description": "Two colour photographs of one outdoor scene, a building, a square, a park or a landscape, taken from two viewpoints and most often at two times, by day and by night or in two seasons: image 01 (fixed) and image 02 (moving) of a pair of the WxBS dataset (wide multiple baseline stereo, version 1.1).",
+ "anatomy": "scene",
+ "setting": "same patient",
+ "modalities": [
+  "photo",
+  "photo"
+ ],
+ "dimension": 2,
+ "unit": "px",
+ "aligned": false,
+ "alignment": "landmarks-affine",
+ "split": "10 pairs drawn among the 15 scenes outside development, from the dataset's categories in proportion; one pair a scene, the visible pairs only (prepare.py)",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "WGABS: viewpoint and appearance": [
+    "WGABS_kremlin",
+    "WGABS_kyiv",
+    "WGABS_petrzin",
+    "WGABS_strahov",
+    "WGABS_vatutin"
+   ],
+   "WGALBS: viewpoint, appearance and lighting": [
+    "WGALBS_bridge",
+    "WGALBS_flood",
+    "WGALBS_kyiv_dolltheater2",
+    "WGALBS_rovenki",
+    "WGALBS_stadium",
+    "WGALBS_submarine",
+    "WGALBS_tyn",
+    "WGALBS_zanky"
+   ],
+   "WGBS: viewpoint": [
+    "WGBS_kn-church"
+   ],
+   "WGLBS: viewpoint and lighting": [
+    "WGLBS_alupka",
+    "WGLBS_berlin",
+    "WGLBS_charlottenburg",
+    "WGLBS_church",
+    "WGLBS_him",
+    "WGLBS_maidan",
+    "WGLBS_silasveta2",
+    "WGLBS_warsaw"
+   ],
+   "WLABS: lighting and appearance, little viewpoint change": [
+    "WLABS_dh",
+    "WLABS_kpi",
+    "WLABS_ministry"
+   ]
+  }
+ },
+ "development": [
+  "WGABS_petrzin",
+  "WGALBS_kyiv_dolltheater2",
+  "WGALBS_flood",
+  "WLABS_dh",
+  "WGALBS_rovenki",
+  "WGLBS_alupka",
+  "WGABS_kremlin",
+  "WGBS_kn-church",
+  "WGLBS_warsaw",
+  "WGALBS_stadium"
+ ],
+ "truth": {
+  "landmarks": "the dataset's correspondences, 12 to 64 a pair (24 to 40 on the test pairs): points clicked by the authors on both images with pixelstitch, their labelling tool, evenly over the part of the scene both images show, added to and cleaned for version 1.1 (Mishkin et al. 2015; the archive's README)",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "http://cmp.felk.cvut.cz/wbs/",
+  "http://cmp.felk.cvut.cz/wbs/datasets/WxBS_v1.1.zip",
+  "http://cmp.felk.cvut.cz/~mishkdmy/papers/mishkin-mods-wxbs.pdf",
+  "https://github.com/ducha-aiki/wxbs-benchmark",
+  "https://github.com/ducha-aiki/pixelstitch",
+  "https://doi.org/10.1016/j.cviu.2015.08.005"
+ ],
+ "access": "open",
+ "licence": "none stated",
+ "use": "ask",
+ "licence_note": "The dataset's page, the README of its archive and its paper state no licence: the README only asks that the paper be cited (Mishkin et al., BMVC 2015), and the paper says the pairs were collected from Flickr and other sources; two of the photographs carry their author's copyright notice in a corner (image 01 of WGABS_kremlin and of WGALBS_submarine). The Apache-2.0 licence of wxbs-benchmark covers its code, not the images. Without a licence the images are not ours to pass on: the corpus is built locally from the provider's archive, and any use beyond that needs the authors' agreement (Dmytro Mishkin, the first author, CTU Prague), and the photographers' where they are named.",
+ "notes": [
+  "Wide baseline stereo is the matching of two photographs of one scene taken from viewpoints far apart. WxBS (Mishkin et al., BMVC 2015) gathers pairs where more than the viewpoint changes, and names its categories after what changes: G the viewpoint (geometry), L the lighting (day and night), A the appearance (seasons, snow, foliage, a flood, a light show), S the sensor (a thermal camera). The scenes are urban and natural (the paper): buildings, squares, monuments, a park, a mountain, a field, which the pair names place in Prague, Kyiv, Berlin, Moscow and Warsaw among others. The photographs were collected from Flickr and other sources (the paper). The setting reads \"same patient\" for want of a word for one scene seen twice.",
+  "The photographs come from different cameras and are kept as the dataset gives them, PNG or JPEG, in colour, one vector of red, green and blue a pixel: a method that needs one value a pixel makes it in its own adapter. Most are about 800 x 600 pixels (the paper); on the built pairs they range from 400 x 600 to 1707 x 1280, and the two images of a pair differ in size, framing and camera. A photograph has no pixel size, so every distance here (the spacing, a field, the landmark error) is in pixels; the relative error (rTRE) divides it by the diagonal of the fixed image, 721 to 1000 px on the test pairs. Three of the JPEG files carry a density of 72 dpi, which ITK reads as a pixel of 0.35 mm, the others none: prepare.py sets every spacing to 1.",
+  "Version 1.1 holds 34 pairs, image 01 against image 02: the 31 pairs of 2015, three more, and more correspondences, cleaned (its README). The five WGSBS pairs set a thermal image (250 x 250 pixels by the paper, 240 to 292 pixels wide in the files) against a visible photograph: another pair of modalities, which would make a dataset of its own, and too few for ten test pairs (three scenes), so they are left out. The 29 visible pairs show 25 scenes: kyiv_dolltheater and kyiv_dolltheater2 share an image, and three scenes are in two pairs without a shared file, the same views seen by eye (WGABS/kyiv and WLABS/kyiv, WGLBS/ministry and WLABS/ministry, submarine and submarine2). Two pairs of one scene are not independent, so the cases are one pair a scene, the first in the order of sha256(\"2026:WxBS:<case>\"): 25 cases, 5 WGABS (viewpoint and appearance), 8 WGALBS (viewpoint, appearance and lighting), 1 WGBS (viewpoint), 8 WGLBS (viewpoint and lighting) and 3 WLABS (lighting and appearance, little viewpoint change). The draw takes the categories in proportion: two WGABS, three WGALBS, four WGLBS and one WLABS test pair; the one WGBS pair falls to development. WGLBS/maidan holds a third image, 03.png, with no correspondences: it is not used.",
+  "The dataset's own split (wxbs-benchmark) keeps two pairs for validation, kyiv_dolltheater2 and petrzin, and 32 for testing. The two validation pairs, two scenes, are development cases here; the ten test pairs are drawn among the 23 other scenes, and the development cases are brought to ten from the scenes left, so that no scene is in both. Five scenes are in neither: WGABS_vatutin, WGALBS_zanky, WGLBS_berlin, WGLBS_silasveta2 and WLABS_kpi.",
+  "The landmarks are the dataset's correspondences: the authors clicked each point by hand on both images with pixelstitch, their labelling tool, so that the points \"evenly cover the part of the scene visible in both images\" (the paper), and version 1.1 added points and cleaned them (its README). 12 to 64 a pair, a median of 32 over the visible pairs and of 30 on the test pairs (24 to 40). They lie mostly on corners and edges of buildings, statues, rocks and branches, at every depth of the scene.",
+  "How good the points are: with each point the dataset gives its leave-one-out error, the distance of the pair of points to their epipolar lines once the fundamental matrix (OpenCV's 8-point algorithm) is fitted to all the other pairs, sqrt(d1² + d2²) over the two images (recomputed here to within 0.001 px). Its median is 1.3 px over the 983 points of the visible pairs, 90% of them under 4 px, and 0.7 to 2.2 px a test pair. It sees only an error across the epipolar lines: a point moved along its line, to another depth, goes unseen. The points are good to one or two pixels.",
+  "The two images of a pair come unaligned, each with its corner at the origin: the points of a test pair are 90 to 345 px apart on average as delivered. The corpus aligns them once: the least-squares affine transform on the pair's points. Not a rigid one: two photographs of one scene from two viewpoints, with two cameras, differ by a scale (another distance, focal length and image size: the affine scales the test pairs by 0.6 to 2.7) and by the foreshortening of a surface seen from another angle, a shear (the affine's two axes scale up to four times differently). The least-squares rigid transform would leave 64 px on the test pairs, the affine leaves 22 px. ANTs' affine stage on mutual information, no annotation used, left 70 to 219 px, worse than as delivered on three test pairs: the points therefore prepare the pair, the same way for every method. The affine is right near the points and extrapolates elsewhere: where a façade in front and towers behind it pull the fit apart, it shears the image to reach both (WLABS_ministry).",
+  "The scenes are three-dimensional and seen through two perspective projections: points at different depths move by different amounts between the viewpoints (parallax), and the true correspondence breaks at the edge of every object in front of another; what one image shows behind a column, a tree or a statue the other may hide. A smooth displacement field can only approximate it. A field is scored only at the points: the error at a point says nothing of the sky, the ground or what is hidden. The lighting and the seasons change what the pixels show (lit windows at night, snow, foliage): a method that compares intensities sees little that matches.",
+  "What is left on the 10 test pairs after the affine: TRE 22.1 px (3.8 to 45.2), rTRE 0.025, more than ten times the points' own error. WGALBS_tyn keeps 3.8 px, about twice the error of its points (2.0 px): there a method has little to gain. WGLBS_charlottenburg keeps the most, 45 px: a palace seen face on at night and from the side by day.",
+  "On one pair of the pool, not drawn, the affine fails: WGABS_vatutin, a statue on a high pedestal and the platform in front of it, seen face on and from the side, whose points fit no linear map; the least-squares affine crushes the image to a strip. A draw that takes it needs another alignment for it.",
+  "The dataset's benchmark ranks matchers by the share of the correspondences that the fundamental matrix each one estimates explains within a threshold, and methods that find the point matching a query point (COTR) by their distance to the correspondences, from the pairs as delivered, each finding its global geometry: no outside number to compare with.",
+  "The Extreme View Dataset on the same page (15 pairs) is not built: its homographies were estimated by LO-RANSAC on the correspondences of the authors' own matcher and then inspected (Mishkin et al., CVIU 2015, section 5.1), a program's truth."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
+ "cases": [
+  "WGABS_kyiv",
+  "WGABS_strahov",
+  "WGALBS_bridge",
+  "WGALBS_submarine",
+  "WGALBS_tyn",
+  "WGLBS_charlottenburg",
+  "WGLBS_church",
+  "WGLBS_him",
+  "WGLBS_maidan",
+  "WLABS_ministry"
+ ]
+}

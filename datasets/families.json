@@ -120,5 +120,8 @@
  "radiographs-inter-patient": [
   "CSXA",
   "AarizCeph"
+ ],
+ "scenes-photographs": [
+  "WxBS"
  ]
 }
