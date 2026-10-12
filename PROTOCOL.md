@@ -26,6 +26,13 @@ folder per case and changes nothing else. `imbench build` writes the cases as th
 `imbench verify` compares every file with the checksums in the repository. Two rows are comparable only on the same
 checksums.
 
+**Images too large for memory.** Whole slides and light-sheet volumes do not fit in memory. A large dataset
+(`"large": true` in the descriptor) stores each image, mask and label map as a multiscale OME-Zarr store: level 0 holds
+the provider's pixels and channels untouched, and each next level halves the axes, rounded up so that every level
+covers the whole image: the mean of each block of voxels for an image, its most frequent label for a mask or a label
+map. The array axes are the world axes. Building, aligning and downsampling go block by block, never holding an image
+whole, and the alignment gives the voxels a resampling of the whole image gives. A store is one entry of the checksums.
+
 **Which datasets.** A dataset enters a main track when people drew, placed or checked its ground truth, when it can
 be downloaded without a private agreement, and when no other dataset of the corpus already holds its images. The
 SynthRAD sets, whose labels come from a segmentation network, are ranked in separate tracks. The datasets that were
@@ -177,6 +184,12 @@ A method returns `OUTDIR/DVF.nii.gz`: a float32 image on the fixed grid with one
 axes, such that the fixed point `x` matches `x + u(x)` in the moving image.
 `imbench score` also reads Learn2Reg displacements (voxels along the index axes, `--voxels`).
 
+On a large dataset a method reads the level of the images it can hold and returns its field on a grid of its choice,
+coarser, along the fixed image's axes, that covers the fixed image: every fixed voxel centre has a nearest voxel in the
+field. A method that reads no OME-Zarr is given each image and mask at its finest level within the method's
+`"max_voxels"` (2^24 voxels unless its `method.json` says otherwise) and `"max_side"` (NiftyReg smooths no axis longer
+than 2048 voxels), as NIfTI, and returns its field on that level's grid. The zero field is on the coarsest level.
+
 A wrong sign or axis order gives a plausible wrong score, so the convention is checked for every method:
 
 - `imbench check <method>` registers a synthetic volume shifted by a known translation, on an oblique, axis-permuted,
@@ -203,6 +216,12 @@ organisers' code ([MDL-UzL/L2R](https://github.com/MDL-UzL/L2R), `evaluation/`).
 | SDlogJ | Standard deviation of `log(clip(det J + 3, 1e-9, 1e9))`, `J` the Jacobian of `x + u(x)`, 2 voxels cropped on each side (the `+ 3` is Learn2Reg's). Also inside the body and inside the fixed mask when there is one. |
 | folds | Fraction of voxels with `det J ≤ 0`, over the whole field and inside the body (the Otsu foreground of the fixed image). |
 | time, memory | Wall time of `run.sh` including model loading, peak RAM of its process tree, peak GPU memory of its processes. A run that downloads a model first is not timed. |
+
+**On a large dataset** the landmarks are scored at full resolution: the field is read at each fixed landmark from its
+world coordinates, keeping its edge values out to the edges of its voxels as ITK reads it. The labels are scored at a
+reduced level, the same for every method whatever its grid: the finest level of the label maps within 2^26 voxels,
+recorded in the row (`labels_level`), the moving labels warped through the field read at each voxel of that level. The
+regularity is that of the field on its own grid, with the fixed image's body and mask brought onto it.
 
 **What is kept.** One row per test case in `results/<machine>/<method>/<dataset>.json`: the metrics, time and memory,
 the method's version, imbench's version and the date. The displacement field is scored and then deleted.

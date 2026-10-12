@@ -7,6 +7,9 @@
         truth/fixed_labels_<set>.nii.gz, truth/moving_labels_<set>.nii.gz   optional, shown and never ranked
         truth/fixed_landmarks.csv, truth/moving_landmarks.csv        optional: x,y,z in mm (LPS), one point a row
 
+A large dataset (``"large": true``: whole slides, light-sheet volumes) has the same names with .ome.zarr in place of
+.nii.gz for its images, masks and label maps: multiscale OME-Zarr stores, read a level at a time (large.py).
+
 What a method may read sits beside the pair; what it is scored against sits in truth/, which a method is never given.
 A 2D dataset (``"dimension": 2`` in its descriptor) has the same files in 2D: images as delivered, a colour or
 multiband one a vector a pixel, and landmarks x,y. Its ``"unit"`` names the unit of its spacing and of every distance
@@ -103,16 +106,21 @@ class Case:
     folder: Path
 
     def _optional(self, relative: str) -> Path | None:
-        path = self.folder / relative
+        path = self.folder / (relative.replace(".nii.gz", ".ome.zarr") if self.large else relative)
         return path if path.exists() else None
 
     @property
+    def large(self) -> bool:
+        """Stored as OME-Zarr, images too large for memory (large.py)."""
+        return (self.folder / "fixed.ome.zarr").exists()
+
+    @property
     def fixed(self) -> Path:
-        return self.folder / "fixed.nii.gz"
+        return self.folder / ("fixed.ome.zarr" if self.large else "fixed.nii.gz")
 
     @property
     def moving(self) -> Path:
-        return self.folder / "moving.nii.gz"
+        return self.folder / ("moving.ome.zarr" if self.large else "moving.nii.gz")
 
     @property
     def fixed_mask(self) -> Path | None:
@@ -131,9 +139,10 @@ class Case:
     def other_labels(self) -> dict[str, tuple[Path, Path]]:
         """The case's other label sets (tumours that change under treatment, a network's organs next to expert
         labels): each scored like the labels, shown on the boards and never ranked."""
-        sets = {p.name[len("fixed_labels_"):-len(".nii.gz")]: p for p in sorted((self.folder / "truth").glob("fixed_labels_*.nii.gz"))}
-        return {name: (p, p.with_name(f"moving_labels_{name}.nii.gz")) for name, p in sets.items()
-                if p.with_name(f"moving_labels_{name}.nii.gz").exists()}
+        suffix = ".ome.zarr" if self.large else ".nii.gz"
+        sets = {p.name[len("fixed_labels_"):-len(suffix)]: p for p in sorted((self.folder / "truth").glob(f"fixed_labels_*{suffix}"))}
+        return {name: (p, p.with_name(f"moving_labels_{name}{suffix}")) for name, p in sets.items()
+                if p.with_name(f"moving_labels_{name}{suffix}").exists()}
 
     @property
     def landmarks(self) -> tuple[Path, Path] | None:

@@ -15,6 +15,10 @@ dependencies = [
     "scipy",
     "SimpleITK",
     "psutil",
+    # images too large for memory, stored as multiscale OME-Zarr and read a level at a time (imbench/large.py)
+    "dask[array]",
+    "ngff-zarr",
+    "zarr>=3",
     # the evaluator: KonfAI with its surface and field criteria (fideus-labs/KonfAI#263), pinned until a release
     "konfai[imaging] @ git+https://github.com/fideus-labs/KonfAI@9a1ec2fa4c27e769732d63ca90580a72e967eac6",
     # DeepMind's surface distances, the code Learn2Reg scores HD95 with; no release since 0.1, so pinned to a commit

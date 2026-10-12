@@ -259,16 +259,28 @@ def warp(dataset: str, name: str, folder: Path, spec: dict) -> None:
             np.savetxt(folder / "truth" / f"{side}_landmarks.csv", rows, fmt="%.17g", delimiter=",")
 
 
+def digest(path: Path) -> str:
+    """sha256 of a file, or of an OME-Zarr store (large.py): one entry for its many files, over the relative path and
+    sha256 of each, in order."""
+    out = hashlib.sha256()
+    if path.is_dir():
+        for file in sorted(p for p in path.rglob("*") if p.is_file()):
+            out.update(f"{file.relative_to(path).as_posix()} {digest(file)}\n".encode())
+        return out.hexdigest()
+    with open(path, "rb") as stream:
+        for block in iter(lambda: stream.read(1 << 24), b""):
+            out.update(block)
+    return out.hexdigest()
+
+
 def checksums(dataset: str, names: list[str]) -> dict[str, str]:
-    """{<case>/<file>: sha256} of the corpus files of these cases."""
+    """{<case>/<file>: sha256} of the corpus files of these cases, an OME-Zarr store counted as one file."""
     out = {}
     for name in names:
-        for path in sorted(p for p in (root() / dataset / name).rglob("*") if p.is_file()):
-            digest = hashlib.sha256()
-            with open(path, "rb") as stream:
-                for block in iter(lambda: stream.read(1 << 24), b""):
-                    digest.update(block)
-            out[str(path.relative_to(root() / dataset))] = digest.hexdigest()
+        folder = root() / dataset / name
+        for path in sorted(folder.rglob("*")):
+            if (path.is_file() or path.name.endswith(".ome.zarr")) and ".ome.zarr" not in str(path.parent.relative_to(folder)):
+                out[str(path.relative_to(root() / dataset))] = digest(path)
     return out
 
 
@@ -278,10 +290,16 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
     or ``layout`` (the development pairs of a Learn2Reg task come from its training set, laid out otherwise). With
     ``record``, their checksums go into the repository: checksums.json, or checksums_development.json for ``dev``."""
     info = descriptor(dataset)
+    build_one, align_one = build_case, align
+    if info.get("large"):  # images too large for memory: OME-Zarr, written block by block
+        from . import large
+        if info.get("warp"):
+            raise SystemExit(f"{dataset}: a known warp is not drawn on a large dataset yet")
+        build_one, align_one = large.build_case, large.align
     for name in names or info["cases"]:
-        build_case(layout or info["source"]["layout"], source / name, root() / dataset / name)
+        build_one(layout or info["source"]["layout"], source / name, root() / dataset / name)
         if not info["aligned"]:
-            align(dataset, name, root() / dataset / name, info["alignment"])
+            align_one(dataset, name, root() / dataset / name, info["alignment"])
         if info.get("warp"):
             warp(dataset, name, root() / dataset / name, info["warp"])
         print(f"{dataset}/{name}", flush=True)

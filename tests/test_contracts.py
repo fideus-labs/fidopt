@@ -1,13 +1,17 @@
 """The contracts a change can break, without the corpus and without a GPU: `python tests/test_contracts.py` or pytest."""
+import contextlib
+import io
 import json
+import os
 import tempfile
 from pathlib import Path
 
 import numpy as np
 import SimpleITK as sitk
+from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
-from imbench import build, fields, run, score, tables
+from imbench import build, corpus, evaluation, fields, large, run, score, tables
 from imbench.corpus import REPOSITORY, Case, datasets, descriptor, tracks
 
 
@@ -468,6 +472,230 @@ def test_the_mcp_server_offers_the_tools_and_resources_an_agent_needs():
     assert "imbench://protocol" in {str(r.uri) for r in asyncio.run(mcp.server.list_resources())}
     assert mcp._line({"a": {"dice": 0.5, "tre": 1.0}, "b": {"error": "no output"}, "c": {"dice": 0.7}}) == {
         "cases": 3, "failed": 1, "dice": 0.6, "tre": 1.0}
+
+
+@contextlib.contextmanager
+def large_corpus(folder: Path, chunks=None, label_voxels=None):
+    """A repository and a corpus of their own in ``folder``, and large.py's sizes made small enough for a test to
+    cross many blocks and levels."""
+    saved = build.REPOSITORY, corpus.REPOSITORY, os.environ.get("IMBENCH_DATA"), large.CHUNKS, large.LABEL_VOXELS
+    build.REPOSITORY = corpus.REPOSITORY = folder / "repository"
+    os.environ["IMBENCH_DATA"] = str(folder / "data")
+    large.CHUNKS, large.LABEL_VOXELS = chunks or {2: (64, 256), 3: (16, 32)}, label_voxels or large.LABEL_VOXELS
+    evaluation._LABELS.clear()
+    try:
+        yield folder
+    finally:
+        build.REPOSITORY, corpus.REPOSITORY, environment, large.CHUNKS, large.LABEL_VOXELS = saved
+        os.environ.pop("IMBENCH_DATA") if environment is None else os.environ.update(IMBENCH_DATA=environment)
+        evaluation._LABELS.clear()
+
+
+def built(folder: Path, dataset: str, files: dict, info: dict) -> Case:
+    """``files`` (images, or rows of points) as a provider's case, MetaImage and CSV, built as the one case of a large
+    dataset described by ``info``, and verified."""
+    source = folder / "source" / "a"
+    source.mkdir(parents=True)
+    for name, content in files.items():
+        sitk.WriteImage(content, str(source / name), False) if isinstance(content, sitk.Image) else np.savetxt(source / name, content, delimiter=",")
+    (build.REPOSITORY / "datasets" / dataset).mkdir(parents=True)
+    (build.REPOSITORY / "datasets" / dataset / "dataset.json").write_text(json.dumps({"cases": ["a"], "large": True, "anatomy": "synthetic", **info}))
+    build.build(dataset, folder / "source", None, record=True)
+    assert build.verify(dataset)
+    return Case(dataset, "a", folder / "data" / dataset / "a")
+
+
+def smooth(shape, seed=0, top=1000) -> np.ndarray:
+    volume = gaussian_filter(np.random.default_rng(seed).standard_normal(shape), max(shape) / 25)
+    return ((volume - volume.min()) / np.ptp(volume) * top).astype(np.int16 if top > 255 else np.uint8)
+
+
+def pair_3d(folder: Path) -> tuple[Case, sitk.Image, sitk.Transform]:
+    """A 3D large case: a moving image on its own grid, rigidly moved and aligned by the corpus on its landmarks, given
+    in voxels of each image; the provider's moving image and the transform, to compare with."""
+    labels = np.zeros((70, 80, 90), np.uint8)
+    labels[20:50, 25:60, 30:70], labels[30:45, 40:55, 40:60] = 1, 2
+    fixed, fixed_labels = sitk.GetImageFromArray(smooth((70, 80, 90))), sitk.GetImageFromArray(labels)
+    fixed.SetSpacing((1.0, 0.9, 1.1)), fixed.SetOrigin((-20.0, 5.0, 3.0)), fixed_labels.CopyInformation(fixed)
+    rigid = sitk.Euler3DTransform(fixed.TransformContinuousIndexToPhysicalPoint([45, 40, 35]), 0.05, -0.03, 0.08, (4.0, -3.0, 2.0))
+    grid = sitk.Image([96, 84, 74], sitk.sitkInt16)
+    grid.SetSpacing((1.05, 0.95, 1.0)), grid.SetOrigin((-25.0, 0.0, 0.0))
+    inverse = rigid.GetInverse()
+    moving = sitk.Resample(fixed, grid, inverse, sitk.sitkLinear, 0.0)
+    points = np.array([fixed.TransformContinuousIndexToPhysicalPoint(p) for p in
+                       np.random.default_rng(1).uniform([15, 15, 15], [75, 65, 55], (20, 3)).tolist()])
+    files = {"fixed.mha": fixed, "moving.mha": moving, "fixed_labels.mha": fixed_labels,
+             "moving_labels.mha": sitk.Resample(fixed_labels, grid, inverse, sitk.sitkNearestNeighbor, 0),
+             "fixed.csv": [fixed.TransformPhysicalPointToContinuousIndex(p) for p in points.tolist()],
+             "moving.csv": [grid.TransformPhysicalPointToContinuousIndex(inverse.TransformPoint(p))  # a pair that no rigid transform matches
+                            for p in (points + np.random.default_rng(2).normal(0, 1.5, points.shape)).tolist()]}
+    layout = {"fixed": "fixed.mha", "moving": "moving.mha", "fixed_labels": "fixed_labels.mha", "moving_labels": "moving_labels.mha",
+              "fixed_landmarks": "fixed.csv", "moving_landmarks": "moving.csv", "landmarks": {"unit": "voxel", "first_index": 0}}
+    case = built(folder, "Large3D", files, {"aligned": False, "alignment": "landmarks", "modalities": ["mr", "mr"], "source": {"layout": layout}})
+    return case, moving, sitk.ReadTransform(str(build.REPOSITORY / "datasets" / "Large3D" / "alignment" / "a.tfm"))
+
+
+def test_a_large_image_is_stored_as_levels_that_cover_it():
+    """Level 0 is the provider's pixels and channels; each level halves the axes, rounded up, and covers the image;
+    a label map keeps its labels; the checksum of a store is one entry that follows its content."""
+    import dask.array as da
+    rgb = np.random.default_rng(0).integers(0, 255, (3, 1001, 777), dtype=np.uint8)
+    labels = np.zeros((60, 50, 40), np.uint8)
+    labels[10:30, 5:40, 3:20], labels[35:59, 20:49, 25:39] = 3, 7
+    with tempfile.TemporaryDirectory() as folder, large_corpus(Path(folder)):
+        path = Path(folder) / "rgb.ome.zarr"
+        large.write(da.from_array(rgb, chunks=(3, 300, 300)), path, (0.5, 0.25), (-3.0, 10.0))
+        image = large.read(path)
+        assert np.array_equal(np.moveaxis(sitk.GetArrayFromImage(image), -1, 0), rgb) and image.GetOrigin() == (-3.0, 10.0)
+        sizes = [large.grid(path, k).size for k in range(5)]
+        assert sizes == [(777, 1001), (389, 501), (195, 251), (98, 126), (49, 63)]
+        assert all(fields.covers(fields.zero(large.read(path, k)), large.grid(path)) for k in range(5))
+        assert large.grid(path, 2).origin == (-3.0 + 1.5 * 0.5, 10.0 + 1.5 * 0.25)  # the centre of 4 x 4 voxels of level 0
+        once = build.digest(path)
+        large.write(da.from_array(rgb, chunks=(3, 500, 500)), path, (0.5, 0.25), (-3.0, 10.0))
+        assert build.digest(path) == once  # whatever the blocks it was computed in
+        rgb[1, 500, 400] += 1
+        large.write(da.from_array(rgb, chunks=(3, 300, 300)), path, (0.5, 0.25), (-3.0, 10.0))
+        assert build.digest(path) != once
+        path = Path(folder) / "labels.ome.zarr"
+        large.write(da.from_array(labels, chunks=16), path, (1.0, 1.1, 1.2), (0.0, 0.0, 0.0), labels=True)
+        assert all(set(np.unique(sitk.GetArrayFromImage(large.read(path, k)))) == {0, 3, 7} for k in range(3))
+
+
+def test_a_large_pair_is_aligned_block_by_block_as_in_memory():
+    """The out-of-core alignment gives the voxels sitk.Resample gives on the whole image, in 3D and on an RGB slide,
+    and the corpus keeps one checksum a store."""
+    with tempfile.TemporaryDirectory() as folder, large_corpus(Path(folder)):
+        case, moving, transform = pair_3d(Path(folder))
+        assert case.large and case.fixed.name == "fixed.ome.zarr" and case.labels[1].name == "moving_labels.ome.zarr"
+        fixed = sitk.ReadImage(f"{folder}/source/a/fixed.mha")
+        whole = sitk.Resample(moving, fixed, transform, sitk.sitkLinear, float(sitk.GetArrayViewFromImage(moving).min()), moving.GetPixelID())
+        assert np.array_equal(sitk.GetArrayFromImage(large.read(case.moving)), sitk.GetArrayFromImage(whole))
+        y = [moving.TransformContinuousIndexToPhysicalPoint(p) for p in np.loadtxt(f"{folder}/source/a/moving.csv", delimiter=",").tolist()]
+        assert np.allclose([transform.TransformPoint(p) for p in np.loadtxt(case.landmarks[1], delimiter=",").tolist()], y, atol=1e-6)
+        sums = json.loads((build.REPOSITORY / "datasets" / "Large3D" / "checksums.json").read_text())
+        assert sorted(sums) == ["a/fixed.ome.zarr", "a/moving.ome.zarr", "a/truth/fixed_labels.ome.zarr", "a/truth/fixed_landmarks.csv",
+                                "a/truth/moving_labels.ome.zarr", "a/truth/moving_landmarks.csv"]
+    import dask.array as da
+    rgb = smooth((900, 1100, 3), top=255)
+    slide = sitk.GetImageFromArray(rgb, isVector=True)
+    slide.SetSpacing((0.5, 0.5)), slide.SetOrigin((3.0, -7.0))
+    grid = sitk.Image([1000, 800], sitk.sitkUInt8)
+    grid.SetSpacing((0.45, 0.55))
+    turn = sitk.Euler2DTransform((200.0, 220.0), 0.2, (12.0, -9.0))
+    saved = build.alignment
+    with tempfile.TemporaryDirectory() as folder, large_corpus(Path(folder)):
+        (Path(folder) / "truth").mkdir()
+        large.write(da.from_array(np.moveaxis(rgb, -1, 0), chunks=256), Path(folder) / "moving.ome.zarr", slide.GetSpacing(), slide.GetOrigin())
+        large.write(da.zeros((800, 1000), np.uint8, chunks=256), Path(folder) / "fixed.ome.zarr", grid.GetSpacing(), grid.GetOrigin())
+        build.alignment = lambda *arguments: turn
+        try:
+            large.align("x", "a", Path(folder), "landmarks")
+        finally:
+            build.alignment = saved
+        whole = sitk.Resample(slide, grid, turn, sitk.sitkLinear, float(rgb.min()), slide.GetPixelID())
+        assert np.array_equal(sitk.GetArrayFromImage(large.read(Path(folder) / "moving.ome.zarr")), sitk.GetArrayFromImage(whole))
+
+
+def test_a_coarse_field_is_checked_against_the_fixed_image_it_covers():
+    import dask.array as da
+    with tempfile.TemporaryDirectory() as folder, large_corpus(Path(folder)):
+        path = Path(folder) / "fixed.ome.zarr"
+        large.write(da.zeros((61, 52, 43), np.int16, chunks=16), path, (1.0, 1.1, 1.2), (5.0, -3.0, 2.0))
+        fixed = large.grid(path)
+
+        def checked(field):
+            sitk.WriteImage(field, f"{folder}/field.mha")  # ITK reads a NaN of a NIfTI file as 0
+            try:
+                return fields.read(f"{folder}/field.mha", fixed, coarse=True)
+            except ValueError:
+                return None
+
+        level = fields.zero(large.read(path, 2))
+        assert checked(level) is not None  # a level's grid covers the image, its last voxel repeated
+        assert checked(level[:-1, :, :]) is None  # one voxel short at the end of x
+        turned = sitk.Image(level)
+        turned.SetDirection(Rotation.from_rotvec([0, 0, 0.1]).as_matrix().ravel().tolist())
+        assert checked(turned) is None
+        broken = sitk.Image(level)
+        broken[0, 0, 0] = (float("nan"), 0.0, 0.0)
+        assert checked(broken) is None
+        assert checked(sitk.Image(level.GetSize(), sitk.sitkVectorFloat32, 2)) is None  # two components in 3D
+        try:
+            fields.read(f"{folder}/field.mha", large.read(path))  # off the large path, the fixed grid is required
+            raise AssertionError("a field on another grid passed")
+        except ValueError:
+            pass
+
+
+def scored_twice(case: Case, field: sitk.Image, folder: Path) -> tuple[dict, dict]:
+    """KonfAI's row for ``field`` on a large case, and score.py's numbers on the same level and points: the labels at
+    the case's label level through the field as ITK reads it there, the landmarks at full resolution, the regularity
+    on the field's own grid."""
+    path = folder / "field.nii.gz"
+    sitk.WriteImage(field, str(path))
+    row = evaluation.evaluate(case.dataset, {case: path})[0][case.name]
+    truth, moving = (large.read(p, large.labels_level(case)) for p in case.labels)
+    sitk.WriteImage(truth, str(folder / "f.nii.gz")), sitk.WriteImage(moving, str(folder / "m.nii.gz"))
+    on_labels = sitk.Resample(field, truth, sitk.Transform(), sitk.sitkLinear, 0.0, sitk.sitkVectorFloat32)
+    expected = score.label_metrics(folder / "f.nii.gz", folder / "m.nii.gz", truth, on_labels, fields.zero(truth))
+    if case.landmarks:
+        expected.update(score.target_registration_error(field, *map(score.landmarks, case.landmarks)))
+    fixed = large.read(case.fixed, large.level(case.fixed, np.prod(field.GetSize())))
+    expected.update(score.regularity(field, sitk.Resample(fixed, field, sitk.Transform(), sitk.sitkLinear, 0.0), None))
+    return row, expected
+
+
+def test_a_large_case_is_scored_like_score_py_at_its_levels():
+    """A coarse field on a large case, in 3D and in 2D: KonfAI's row equals score.py's numbers at the level the
+    labels are scored at, and at full resolution for the landmarks; a run records the level, and the zero field, on
+    the coarsest level, is the unregistered pair."""
+    tolerance = {"dice": 1e-6, "dice_before": 1e-6, "hd95": 1e-3, "tre": 1e-5, "tre_before": 1e-5, "tre_p95": 1e-5,
+                 "sdlogj": 1e-6, "sdlogj_body": 1e-4, "folds": 1e-9, "folds_body": 1e-9}
+    with tempfile.TemporaryDirectory() as folder, large_corpus(Path(folder), label_voxels=2**16):
+        case, _, _ = pair_3d(Path(folder))
+        level = large.read(case.fixed, 1)
+        u = gaussian_filter(np.random.default_rng(2).standard_normal((*level.GetSize()[::-1], 3)), (4, 4, 4, 0)) * 30
+        field = sitk.GetImageFromArray(u.astype(np.float32), isVector=True)
+        field.CopyInformation(level)
+        row, expected = scored_twice(case, field, Path(folder))
+        assert large.labels_level(case) == 1 and row["landmarks"] == 20
+        assert all(abs(row[k] - expected[k]) < t for k, t in tolerance.items()), {k: (row[k], expected[k]) for k in tolerance}
+        with contextlib.redirect_stdout(io.StringIO()):  # the row it prints
+            row = json.loads(run.run("identity", "Large3D", None, "cpu", "none", 60).read_text())[0]
+        assert row["labels_level"] == 1 and row["spacing"] == list(large.grid(case.fixed, -1).spacing)
+        assert row["dice"] == row["dice_before"] and abs(row["tre"] - row["tre_before"]) < 1e-9 and row["sdlogj"] == 0
+    with tempfile.TemporaryDirectory() as folder, large_corpus(Path(folder), label_voxels=2**18):
+        labels = np.zeros((1800, 2400), np.uint8)
+        labels[300:1200, 400:1500], labels[900:1600, 1300:2200] = 1, 2
+        fixed, fixed_labels = sitk.GetImageFromArray(smooth((1800, 2400), top=255)), sitk.GetImageFromArray(labels)
+        fixed.SetSpacing((0.5, 0.5)), fixed_labels.CopyInformation(fixed)
+        shift = sitk.TranslationTransform(2, (-6.0, 4.0))  # the moving image at x + (6, -4) shows the fixed one at x
+        files = {"fixed.mha": fixed, "moving.mha": sitk.Resample(fixed, fixed, shift, sitk.sitkLinear, 0.0), "fixed_labels.mha": fixed_labels,
+                 "moving_labels.mha": sitk.Resample(fixed_labels, fixed_labels, shift, sitk.sitkNearestNeighbor, 0)}
+        layout = {"fixed": "fixed.mha", "moving": "moving.mha", "fixed_labels": "fixed_labels.mha", "moving_labels": "moving_labels.mha"}
+        case = built(Path(folder), "Large2D", files, {"aligned": True, "modalities": ["mr", "mr"], "source": {"layout": layout}})
+        level = large.read(case.fixed, 4)
+        field = sitk.GetImageFromArray(np.broadcast_to(np.float32([6.0, -4.0]), (*level.GetSize()[::-1], 2)).copy(), isVector=True)
+        field.CopyInformation(level)
+        row, expected = scored_twice(case, field, Path(folder))
+        assert large.labels_level(case) == 3 and row["dice"] > row["dice_before"]
+        assert all(abs(row[k] - expected[k]) < t for k, t in tolerance.items() if k in expected), {k: (row.get(k), expected[k]) for k in expected if k in tolerance}
+
+
+def test_an_adapter_is_given_the_levels_it_can_hold():
+    """A method that reads no OME-Zarr gets each image and its mask at the finest level within its memory, as NIfTI;
+    one that reads OME-Zarr gets the stores."""
+    import dask.array as da
+    with tempfile.TemporaryDirectory() as folder, large_corpus(Path(folder)):
+        case = Case("x", "a", Path(folder) / "a")
+        for name in ("fixed", "moving", "fixed_mask"):
+            large.write(da.zeros((61, 52, 43), np.uint8, chunks=16), case.folder / f"{name}.ome.zarr", (1.0, 1.1, 1.2), (0.0, 0.0, 0.0), labels="mask" in name)
+        given = large.inputs(case, Path(folder) / "inputs", {"max_voxels": 20000})
+        assert given[1:] == [f"{folder}/inputs/moving.nii.gz", f"{folder}/inputs/fixed_mask.nii.gz", ""]
+        assert [sitk.ReadImage(p).GetSize() for p in given[:3]] == [(22, 26, 31)] * 3  # level 1, 17732 voxels; level 0, 136396
+        assert sitk.ReadImage(large.inputs(case, Path(folder) / "inputs", {"max_side": 30})[0]).GetSize() == (11, 13, 16)  # NiftyReg's kind of limit
+        assert large.inputs(case, Path(folder) / "inputs", {"ome_zarr": True, "max_voxels": 20000})[:2] == [str(case.fixed), str(case.moving)]
 
 
 if __name__ == "__main__":

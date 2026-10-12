@@ -10,30 +10,48 @@ import numpy as np
 import SimpleITK as sitk
 
 
-def read(path, fixed: sitk.Image) -> sitk.Image:
-    """The field at ``path``, checked against the fixed image it must be defined on."""
+def covers(field: sitk.Image, fixed) -> bool:
+    """Does every voxel centre of ``fixed`` (an image, or its geometry read the same way) have a nearest voxel in
+    ``field``, the rule a landmark is scored by? The corners of the fixed image answer for all its voxels."""
+    n = fixed.GetDimension()
+    to_world = np.array(fixed.GetDirection()).reshape(n, n) @ np.diag(fixed.GetSpacing())
+    corners = [np.array(fixed.GetOrigin()) + to_world @ (np.array(c) * (np.array(fixed.GetSize()) - 1)) for c in np.ndindex(*[2] * n)]
+    index = np.array([field.TransformPhysicalPointToContinuousIndex(p.tolist()) for p in corners])
+    return bool(np.all((index >= -0.5) & (index < np.array(field.GetSize()) - 0.5)))
+
+
+def read(path, fixed, coarse: bool = False) -> sitk.Image:
+    """The field at ``path``, checked against the fixed image it must be defined on: its grid, or with ``coarse`` (an
+    image too large for memory, large.py) a grid of the method's choice, coarser, along its axes, that covers it.
+    ``fixed`` is the image, or its geometry read the same way."""
     field, n = sitk.ReadImage(str(path)), fixed.GetDimension()
-    if field.GetNumberOfComponentsPerPixel() != n or field.GetSize() != fixed.GetSize():
+    if field.GetNumberOfComponentsPerPixel() != n or field.GetDimension() != n or (field.GetSize() != fixed.GetSize() and not coarse):
         raise ValueError(f"{path}: a field of {n} components on the fixed grid {fixed.GetSize()} is expected, got "
                          f"{field.GetNumberOfComponentsPerPixel()} component(s) on {field.GetSize()}.")
-    if not (np.allclose(field.GetSpacing(), fixed.GetSpacing(), rtol=1e-4)
-            and np.allclose(field.GetDirection(), fixed.GetDirection(), atol=1e-4)
-            and np.allclose(field.GetOrigin(), fixed.GetOrigin(), atol=1e-2)):
+    if coarse:
+        if not (np.allclose(field.GetDirection(), fixed.GetDirection(), atol=1e-4) and covers(field, fixed)):
+            raise ValueError(f"{path}: the field is not along the fixed image's axes or does not cover it (a fixed voxel "
+                             f"centre without a nearest voxel in the field).")
+    elif not (np.allclose(field.GetSpacing(), fixed.GetSpacing(), rtol=1e-4)
+              and np.allclose(field.GetDirection(), fixed.GetDirection(), atol=1e-4)
+              and np.allclose(field.GetOrigin(), fixed.GetOrigin(), atol=1e-2)):
         raise ValueError(f"{path}: the field is not on the fixed image's grid (spacing, direction or origin differ).")
     if not np.isfinite(sitk.GetArrayViewFromImage(field)).all():
         raise ValueError(f"{path}: the field holds non-finite values.")
     return sitk.Cast(field, sitk.sitkVectorFloat32)
 
 
-def at_points(field: sitk.Image, points: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def at_points(field: sitk.Image, points: np.ndarray, mode: str = "constant") -> tuple[np.ndarray, np.ndarray]:
     """The displacement at world points, interpolated by a cubic B-spline (0 outside the field) as the official
-    Learn2Reg code reads a field at a landmark, and which points lie inside the field (their nearest voxel exists)."""
+    Learn2Reg code reads a field at a landmark, and which points lie inside the field (their nearest voxel exists).
+    A coarse field is read with ``mode="nearest"``: past its outer voxel centres, out to the edges of its voxels, it
+    keeps its edge values, as ITK reads it, rather than falling to 0 over half a coarse voxel."""
     from scipy.ndimage import map_coordinates
 
     u = sitk.GetArrayFromImage(field).astype(np.float64)  # (z, y, x, 3), or (y, x, 2) in 2D
     index = np.array([field.TransformPhysicalPointToContinuousIndex(p.tolist()) for p in points])  # (x, y, z)
     inside = np.all((np.floor(index + 0.5) >= 0) & (np.floor(index + 0.5) < field.GetSize()), axis=1)
-    moved = np.stack([map_coordinates(u[..., c], index[:, ::-1].T, order=3, mode="constant") for c in range(u.shape[-1])], 1)
+    moved = np.stack([map_coordinates(u[..., c], index[:, ::-1].T, order=3, mode=mode) for c in range(u.shape[-1])], 1)
     return moved, inside
 
 

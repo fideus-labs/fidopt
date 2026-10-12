@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
 
-from . import fields
+from . import fields, large
 from .corpus import Case, descriptor
 
 #: The labels scored on a dataset, per label set: the descriptor's, or every label its fixed maps hold.
@@ -56,8 +56,10 @@ def _landmarks(path: Path, points: np.ndarray) -> None:
     path.write_text(f"# Markups fiducial file version = 4.6\n# CoordinateSystem = LPS\n# columns = id,x,y,z\n{rows}\n")
 
 
-def stage(case: Case, field: Path, folder: Path) -> None:
-    """One case's folder for KonfAI: the field, the truth and what the evaluation derives from them."""
+def stage(case: Case, field: Path, folder: Path, coarse: bool = False) -> None:
+    """One case's folder for KonfAI: the field, the truth and what the evaluation derives from them. A ``coarse``
+    field, a large image's on a grid of its own (large.py, whose case has its fixed image on that grid), is read at
+    the landmarks as ITK reads it, out to the edges of its voxels."""
     folder.mkdir(parents=True)
     _stage(field, folder / "DVF.mha")
     fixed = sitk.ReadImage(str(case.fixed))
@@ -84,18 +86,20 @@ def stage(case: Case, field: Path, folder: Path) -> None:
             shutil.copy(folder / f"MOVING_LABELS{suffix}.mha", folder / f"UNWARPED_LABELS{suffix}.mha")  # left where it is: the "before"
     if case.landmarks:
         fixed_points, moving_points = (np.loadtxt(p, delimiter=",", ndmin=2) for p in case.landmarks)
-        moved, inside = fields.at_points(sitk.ReadImage(str(field)), fixed_points)
+        moved, inside = fields.at_points(sitk.ReadImage(str(field)), fixed_points, "nearest" if coarse else "constant")
         # a landmark whose nearest voxel is outside the field is left out, as the official code leaves it
         _landmarks(folder / "FIXED_LANDMARKS.fcsv", fixed_points[inside])
         _landmarks(folder / "MOVING_LANDMARKS.fcsv", moving_points[inside])
         _landmarks(folder / "MOVED_LANDMARKS.fcsv", (fixed_points + moved)[inside])
 
 
-def blocks(dataset: str, cases: list[Case], warped: Path) -> tuple[tuple[dict, dict], tuple[dict, dict]]:
+def blocks(dataset: str, cases: list[Case], warped: Path, coarse: bool = False) -> tuple[tuple[dict, dict], tuple[dict, dict]]:
     """KonfAI's ``(metrics, transforms)`` for the dataset, in two runs: the volumes, streamed in patches under the
     memory budget (the field's regularity, the moving labels warped through the field and saved under ``warped``,
     their Dice), then the small things (HD95 on the saved warped labels, which needs whole surfaces; the landmarks).
-    A dataset takes the blocks its cases' truth has: a group no case holds is refused by the evaluator."""
+    A dataset takes the blocks its cases' truth has: a group no case holds is refused by the evaluator. With
+    ``coarse`` fields (a large dataset) the labels are warped onto the fixed labels' grid, their level, the field read
+    on its own."""
     from konfai.data.transform import Resample, Save
     from konfai.metric.measure import TRE, Dice, HausdorffDistance, Jacobian
 
@@ -111,10 +115,11 @@ def blocks(dataset: str, cases: list[Case], warped: Path) -> tuple[tuple[dict, d
         volumes[f"MOVING_LABELS{suffix}"] = {f"FIXED_LABELS{suffix}": [Dice(scored)]}
         volumes[f"UNWARPED_LABELS{suffix}"] = {f"FIXED_LABELS{suffix}": [Dice(scored)]}
         # onto the field's grid, the fixed image's: a moving map on its own grid is scored there, as the protocol says
-        transforms[f"MOVING_LABELS{suffix}"] = [Resample(reference="{case}", reference_group="DVF", field_group="DVF", interpolation="nearest"),
+        grid = f"FIXED_LABELS{suffix}" if coarse else "DVF"
+        transforms[f"MOVING_LABELS{suffix}"] = [Resample(reference="{case}", reference_group=grid, field_group="DVF", interpolation="nearest"),
                                                 Save(f"{warped}:mha", f"WARPED_LABELS{suffix}")]
         # the "before" on the same grid, through no field: what the zero field gives
-        transforms[f"UNWARPED_LABELS{suffix}"] = [Resample(reference="{case}", reference_group="DVF", interpolation="nearest")]
+        transforms[f"UNWARPED_LABELS{suffix}"] = [Resample(reference="{case}", reference_group=grid, interpolation="nearest")]
         small[f"WARPED_LABELS{suffix}"] = {f"FIXED_LABELS{suffix}": [HausdorffDistance(95.0, scored)]}
     if any(case.landmarks for case in cases):
         small["MOVED_LANDMARKS"] = {"MOVING_LANDMARKS": [TRE()]}
@@ -175,11 +180,14 @@ def evaluate(dataset: str, outputs: dict[Case, Path], gpu: str = "cpu") -> tuple
     import konfai
 
     cases = list(outputs)
+    coarse = any(case.large for case in cases)
     with tempfile.TemporaryDirectory(prefix="imbench_eval_", dir=os.environ.get("IMBENCH_WORK")) as scratch:
         work = Path(scratch)
-        for case, field in outputs.items():
-            stage(case, field, work / "Dataset" / case.name)
-        volumes, small = blocks(dataset, cases, work / "Warped")
+        # a large case as an ordinary one, at the levels its field is scored at
+        staged = {large.scored(case, field, work / "Levels") if case.large else case: field for case, field in outputs.items()}
+        for case, field in staged.items():
+            stage(case, field, work / "Dataset" / case.name, coarse)
+        volumes, small = blocks(dataset, list(staged), work / "Warped", coarse)
         options = {"memory_budget": os.environ.get("IMBENCH_MEMORY", "auto")}  # the patches' budget, per process
         report: dict = {"case": {}}
         records = []
@@ -194,8 +202,9 @@ def evaluate(dataset: str, outputs: dict[Case, Path], gpu: str = "cpu") -> tuple
     out = rows(report)
     for case in cases:  # ANHIR's relative error: the TRE over the length of the fixed image's diagonal
         if "tre" in out.get(case.name, {}):
-            reader = sitk.ImageFileReader()
-            reader.SetFileName(str(case.fixed))
-            reader.ReadImageInformation()
-            out[case.name]["rtre"] = out[case.name]["tre"] / float(np.linalg.norm(np.multiply(reader.GetSize(), reader.GetSpacing())))
+            geometry = large.grid(case.fixed) if case.large else sitk.ImageFileReader()  # a store is never read whole
+            if not case.large:
+                geometry.SetFileName(str(case.fixed))
+                geometry.ReadImageInformation()
+            out[case.name]["rtre"] = out[case.name]["tre"] / float(np.linalg.norm(np.multiply(geometry.GetSize(), geometry.GetSpacing())))
     return out, "\n---\n".join(records)

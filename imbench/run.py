@@ -10,6 +10,8 @@ comes as the provider delivers it, a colour photograph one vector a pixel: a met
 it itself, and one whose method.json does not name 2D in ``"dimensions"`` is not run on it.
 ``<name>@<variant>`` passes IMBENCH_VARIANT to run.sh (a preset, for a tool that has several); ``identity`` is the
 zero field, the "no registration" row.
+On a large dataset (large.py) run.sh is given the levels of the pair it can hold, or the OME-Zarr stores, and its field
+may be on a coarser grid that covers the fixed image.
 With IMBENCH_PREVIEWS set to a folder, each result also leaves a small image there for the site's viewer (previews.py).
 
 Every pair of the corpus is rigidly aligned, by its provider or by the corpus itself (build.py): a method runs its
@@ -29,7 +31,7 @@ import numpy as np
 import psutil
 import SimpleITK as sitk
 
-from . import __version__, evaluation, fields, previews
+from . import __version__, evaluation, fields, large, previews
 from .corpus import REPOSITORY, Case, cases, descriptor, results
 
 METHODS = REPOSITORY / "methods"
@@ -109,20 +111,23 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
 
 
 def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:
-    """The method's field on the case, with what it cost; the cost and an error when it returns none."""
-    fixed = sitk.ReadImage(str(case.fixed))
+    """The method's field on the case, with what it cost; the cost and an error when it returns none. On a large case
+    the method is given the stores or the levels it can hold (large.inputs) and returns a field that covers the fixed
+    image; the zero field is on its coarsest level."""
+    fixed = large.grid(case.fixed) if case.large else sitk.ReadImage(str(case.fixed))
     if method == "identity":
-        return {}, fields.zero(fixed)
+        return {}, fields.zero(large.read(case.fixed, -1) if case.large else fixed)
     arguments, extra = command(method)
     modalities = descriptor(case.dataset)["modalities"]
-    arguments += [str(case.fixed), str(case.moving), str(work), *modalities,
-                  str(case.fixed_mask or ""), str(case.moving_mask or "")]
+    images = large.inputs(case, work.parent / f"{work.name}_inputs", method_info(method)) if case.large else \
+        [str(case.fixed), str(case.moving), str(case.fixed_mask or ""), str(case.moving_mask or "")]
+    arguments += [*images[:2], str(work), *modalities, *images[2:]]
     environment = {**os.environ, **extra, "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}
     log = work.parent / f"{work.name}.log"
     code, cost = measure(arguments, environment, log, timeout)
     if code == 0 and (work / "DVF.nii.gz").exists():
         try:
-            return cost, fields.read(work / "DVF.nii.gz", fixed)
+            return cost, fields.read(work / "DVF.nii.gz", fixed, coarse=case.large)
         except ValueError as error:
             return {**cost, "error": str(error)}, None
     tail = " | ".join(log.read_text(errors="replace").strip().splitlines()[-3:])[-300:]
@@ -133,12 +138,15 @@ def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> t
 def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image | None]:
     """The field someone computed for the case, <folder>/<case>.nii.gz: the benchmark's field, or with ``voxels`` a
     Learn2Reg displacement (voxels along the index axes, as [i, j, k, 3] or as a vector image)."""
-    path, fixed = folder / f"{case.name}.nii.gz", sitk.ReadImage(str(case.fixed))
+    path = folder / f"{case.name}.nii.gz"
     if not path.exists():
         return {"error": "no field submitted"}, None
+    fixed = large.grid(case.fixed) if case.large else sitk.ReadImage(str(case.fixed))
     try:
         if not voxels:
-            return {}, fields.read(path, fixed)
+            return {}, fields.read(path, fixed, coarse=case.large)
+        if case.large:  # on a grid of its own: in voxels of which grid?
+            raise ValueError(f"{path}: a large case takes a field in mm, not in voxels.")
         image = sitk.ReadImage(str(path))
         array = sitk.GetArrayFromImage(image)  # (3, k, j, i) for a 4D file, (k, j, i, 3) for a vector image
         array = array.transpose(3, 2, 1, 0) if image.GetDimension() == 4 else array.transpose(2, 1, 0, 3)
@@ -176,11 +184,14 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         shutil.rmtree(work, ignore_errors=True)
         work.mkdir(parents=True)
         cost, field = submitted(case, source, voxels) if source else register(method, case, work, gpu, timeout)
+        if case.large and (case.labels or case.other_labels):  # the level its labels are scored at, the same for every method
+            cost["labels_level"] = large.labels_level(case)
         if field is not None:
             if not (work / "DVF.nii.gz").exists():  # the zero field, or a field read from elsewhere
                 sitk.WriteImage(field, str(work / "DVF.nii.gz"))
             cost["spacing"] = [round(s, 6) for s in field.GetSpacing()]
-            previews.write(case, method, field)  # only where IMBENCH_PREVIEWS names a folder
+            if not case.large:  # previews of a large case: not yet
+                previews.write(case, method, field)  # only where IMBENCH_PREVIEWS names a folder
         else:
             (work / "DVF.nii.gz").unlink(missing_ok=True)
         log = kept / f"{case.name}.log"

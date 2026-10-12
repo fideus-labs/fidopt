@@ -39,6 +39,12 @@ run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_M
   along the world axes (ITK, LPS): the fixed point `x` matches `x + u(x)` in the moving image. This is what
   `sitk.DisplacementFieldTransform` and ANTs read.
 - **Failure.** A non-zero exit, a missing or invalid field, or a timeout is recorded and scored as no registration.
+- **Images too large for memory.** On a large dataset (whole slides, light-sheet volumes) `run.sh` is given each image
+  and mask at its finest level within `"max_voxels"` (`method.json`, 2^24 voxels by default) and `"max_side"` voxels
+  along any axis (a tool's own limit: 2048 for NiftyReg) as NIfTI, or, with `"ome_zarr": true`, the multiscale OME-Zarr
+  stores themselves, to read the level it can hold. It writes
+  `OUTDIR/DVF.nii.gz` on a grid of its choice, along the fixed image's axes, that covers the fixed image: the grid of
+  the level it read does.
 
 Every tool writes its displacement field its own way, and a field read the wrong way still gives a believable score.
 `imbench check` catches this before any run: it shifts a test image by a known amount, asks the method to register
@@ -71,7 +77,7 @@ imbench score my_method L2R_OASIS --fields /path/to/disp --voxels    # Learn2Reg
 ```
 
 The rows go to `results/submitted/`. They show accuracy only: time and memory are measured only when the benchmark
-runs the method itself.
+runs the method itself. On a large dataset a field is in millimetres, on a grid that covers the fixed image.
 
 ## Add a dataset
 
@@ -108,6 +114,11 @@ $IMBENCH_DATA/<dataset>/<case>/
     fixed_mask.nii.gz, moving_mask.nii.gz    optional
     truth/                                   labels and landmarks, read only by the scorer
 ```
+
+Images too large for memory (whole slides, light-sheet volumes) take `"large": true` in the descriptor: they are built
+as multiscale OME-Zarr stores, with the same names and `.ome.zarr` in place of `.nii.gz`, read by blocks from a
+MetaImage, an uncompressed NIfTI or an OME-Zarr store (other formats are read whole); their axes must be the world axes
+and their masks on their image's grid.
 
 ## Before a pull request
 

@@ -34,6 +34,11 @@ component order or unit still gives a plausible score: evaluate on the developme
 when a wrong reading of your field scores better than the field itself.
 A case without a valid field counts as no registration.""",
 }
+CONTRACTS["registration"] += """
+On a large dataset (whole slides, light-sheet volumes) the images, masks and label maps are multiscale OME-Zarr stores,
+<name>.ome.zarr: read the level you can hold and write your field on a grid of your choice, along the fixed image's
+axes, that covers the fixed image (the grid of the level you read does). Landmarks are scored at full resolution, labels
+at a reduced level, the same for every method."""
 
 
 def _development() -> Path:
