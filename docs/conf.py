@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 
-project = "ImagingBenchmarks"
+project = "fidopt"
 author = "Fideus Labs"
 copyright = "2026, Fideus Labs"
 release = re.search(r'__version__ = "(.*)"', (Path(__file__).parents[1] / "imbench" / "__init__.py").read_text()).group(1)

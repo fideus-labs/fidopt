@@ -65,7 +65,7 @@ document.addEventListener("click", event => {
   openViewer(...link.dataset.view.split("|"));
 });
 pick("menu").onclick = event => event.currentTarget.setAttribute("aria-expanded", String(pick("nav").classList.toggle("open")));
-pick("foot").textContent = `ImagingBenchmarks, imbench ${D.version}. Generated on ${D.generated} from the repository's results.`;
+pick("foot").textContent = `fidopt, imbench ${D.version}. Generated on ${D.generated} from the repository's results.`;
 window.addEventListener("hashchange", route);
 window.addEventListener("resize", drawGrid);
 route();

@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/logo.svg" width="180" alt="ImagingBenchmarks logo: lungs carried by a breathing deformation, in a graduated dial">
+  <img src="docs/logo.svg" width="180" alt="fidopt logo: lungs carried by a breathing deformation, in a graduated dial">
 </p>
 
-<h1 align="center">ImagingBenchmarks</h1>
+<h1 align="center">fidopt</h1>
 
 <p align="center">
-  <b>One corpus, one evaluation, fair baselines, for medical image registration, segmentation and synthesis.</b><br>
+  <b>Tune your biomedical image registration, segmentation and synthesis method, or find the very best analysis method for your datasets.</b><br>
   Run it yourself, or let your agent query it.
 </p>
 
@@ -34,7 +34,7 @@ and one round, on one dataset, then close, and what wins them is tuned to that d
 This matters more now that experiments are run by agents. An agent that develops a method should be able to ask a
 trusted service how good it is, and iterate, the way a person submits to a challenge, but in a loop.
 
-## What ImagingBenchmarks does
+## What fidopt does
 
 It takes the whole evaluation off your hands and keeps it the same for everyone.
 
@@ -188,5 +188,5 @@ logo draws the lungs of a Lung-DIR-QA scan (CC BY 4.0).
 ## Status and licence
 
 The code is released under the
-[Apache 2.0](LICENSE) licence; each dataset keeps its own. ImagingBenchmarks is developed by
+[Apache 2.0](LICENSE) licence; each dataset keeps its own. fidopt is developed by
 [Fideus Labs](https://fideus.io), whose own methods compete under the same rules.

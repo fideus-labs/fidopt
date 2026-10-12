@@ -1,6 +1,6 @@
 # Roadmap
 
-Where ImagingBenchmarks is going, and in what order.
+Where fidopt is going, and in what order.
 
 ## The vision
 
