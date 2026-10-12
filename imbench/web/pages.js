@@ -87,6 +87,7 @@ const pages = {
     const track = trackOf(name), notes = notesOf(name), here = `#/dataset/${esc(name)}`;
     const head = banner(track ? `<a href="#/track/${esc(track)}">${esc(TRACKS[track].title)}</a>` : `<a href="#/corpus">Datasets</a>`, esc(set.title), esc(set.description),
       `<div class="chips"><span><b>${set.cases.length}</b> test pairs</span><span>${esc(set.anatomy)}</span><span>${esc(set.setting)}</span><span>${modalities(set)}</span>`
+      + (set.dimension === 2 ? `<span>2D, distances in ${esc(set.unit ?? "mm")}</span>` : "")
       + `<span>${set.aligned ? "delivered aligned" : "aligned once by the benchmark"}</span></div>`
       + `<div class="actions"><a class="btn"${viewAttrs(name)}>Look at the image pairs</a></div>`);
     const parts = {
@@ -95,7 +96,7 @@ const pages = {
           <p class="small">${LEGEND}</p></section>${challengeTables(name)}`,
       pairs: () => {
         const measures = Object.keys(METRIC).filter(k => set.board.some(l => l[k] != null));
-        return `<section><div class="head"><h2>Pair by pair</h2><div class="controls"><label>Measure <select id="pair-metric">${measures.map(k => `<option value="${k}">${esc(label(k))}</option>`).join("")}</select></label></div></div>
+        return `<section><div class="head"><h2>Pair by pair</h2><div class="controls"><label>Measure <select id="pair-metric">${measures.map(k => `<option value="${k}">${esc(label(k, name))}</option>`).join("")}</select></label></div></div>
           <div id="pairs">${measures.length ? pairTable(name, measures[0]) : ""}</div>
           <p class="small"><b>Click a score to look at that result</b>: the fixed image, and over it the moving image after registration, with the annotations. Underlined scores have their image; for the others you see the pair before registration. A green cell gained against no registration on that pair, a red one lost.</p></section>`;
       },
@@ -159,7 +160,7 @@ const pages = {
     const variant = m.variant ? `@<${m.variant}>` : "", gpu = m.device === "gpu" ? " --gpu 0" : "";
     const row = ([d, l]) => { const key = mainMetric(d); return `<tr class="${l.rank == null ? "off" : ""}"><td class="name">${setLink(d)}${l.cases < l.of ? tag(`${l.cases}/${l.of} pairs`, "warn") : ""}</td>`
       + (m.variant ? `<td>${esc(variantOf(l.method)?.title ?? l.method.split("@")[1] ?? "")}</td>` : "")
-      + `<td class="c">${pos(place(SETS[d].board, l))}</td><td class="small">${esc(label(key))}</td><td class="n">${shown(key, l[key])}</td><td class="n">${change(d, key, l[key])}</td>`
+      + `<td class="c">${pos(place(SETS[d].board, l))}</td><td class="small">${esc(label(key, d))}</td><td class="n">${shown(key, l[key])}</td><td class="n">${change(d, key, l[key])}</td>`
       + `<td class="n">${num(l.sdlogj, 3)}</td><td class="n">${l.failed ? tag(l.failed, "bad") : "0"}</td><td class="n">${num(l.seconds, 0)}</td></tr>`; };
     return banner(`<a href="#/methods">Methods</a>`, esc(m.title), esc(m.summary),
         `<div class="chips"><span>${esc(m.device.toUpperCase())}</span><span>version <b>${esc(m.version)}</b></span>`
@@ -181,7 +182,7 @@ const pages = {
         <div><b>Route 1 · Results</b><h3>Send what you computed</h3><p>Run your method on the test pairs at home and hand over one displacement field per pair. Accuracy only: time and memory cannot be compared from another machine.</p></div>
         <div><b>Route 2 · Adapter</b><h3>Add your method to the repository</h3><p>A folder with a run script, a set-up script at a fixed version and a short description. The benchmark runs it: accuracy, time and memory, and anyone can run it again.</p></div>
         <div><b>Route 3 · Container</b><h3>Send an image we run</h3><p>For a method whose code is not public. Run by the maintainers on a reference machine, without network and without the annotations. Planned, not open yet.</p></div></div>
-      <section><h2>The displacement field</h2><p>One file per test pair: a 3-component float32 image on the fixed image's grid, the displacement <code>u</code> of each fixed voxel in mm along the world (ITK, LPS) axes, so that the fixed point <code>x</code> corresponds to <code>x + u(x)</code> in the moving image. Learn2Reg displacements, in voxels, are read too.</p>
+      <section><h2>The displacement field</h2><p>One file per test pair: a float32 image on the fixed image's grid with one component per dimension (3, or 2 on a 2D dataset), the displacement <code>u</code> of each fixed voxel in mm (or the dataset's own unit, pixels for photographs without a pixel size) along the world (ITK, LPS) axes, so that the fixed point <code>x</code> corresponds to <code>x + u(x)</code> in the moving image. Learn2Reg displacements, in voxels, are read too.</p>
         <pre>imbench score my_method Lung250M --fields /path/to/fields         # &lt;pair&gt;.nii.gz, in mm\nimbench score my_method L2R_OASIS --fields /path/to/disp --voxels # Learn2Reg displacements</pre></section>
       <section><h2>The adapter</h2><pre>methods/my_method/run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_MASK]\nimbench check my_method            # its output follows the benchmark's convention\nimbench run my_method &lt;dataset&gt;</pre>
         <p>The method is given the pair, the modalities and the masks the dataset allows, never the annotations. It writes <code>OUTDIR/DVF.nii.gz</code>. Every pair is already roughly aligned: run the deformable part.</p></section>

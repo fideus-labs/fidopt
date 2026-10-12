@@ -6,9 +6,11 @@ evaluation derives from them (the fixed image's body, the fixed landmarks carrie
 the resolved ``Evaluation.yml`` beside its metric report: that file is the record of how the rows were scored.
 
 Registration: the moving labels warped by the field against the fixed labels (Dice, HD95), the fixed landmarks
-carried by the field against the moving landmarks (TRE), and the field's own regularity (SDlogJ, folds), over the
-whole field, inside the body and inside the fixed mask. Where Learn2Reg defines a metric, the criterion computes it
-as the organisers' code does (``konfai.metric.measure``).
+carried by the field against the moving landmarks (TRE, and rTRE, the TRE over the diagonal of the fixed image as
+ANHIR divides it, to compare datasets of other units and sizes), and the field's own regularity (SDlogJ, folds), over
+the whole field, inside the body and inside the fixed mask. Where Learn2Reg defines a metric, the criterion computes
+it as the organisers' code does (``konfai.metric.measure``). A 2D case takes the same blocks: the criteria read 2D
+maps and fields as they are, and a 2D landmark is staged at z = 0.
 """
 import os
 import shutil
@@ -48,7 +50,8 @@ def _stage(source: Path, destination: Path) -> None:
 
 
 def _landmarks(path: Path, points: np.ndarray) -> None:
-    """Points as the fiducial file KonfAI reads: one ``id,x,y,z`` row each, LPS."""
+    """Points as the fiducial file KonfAI reads: one ``id,x,y,z`` row each, LPS; a 2D point has z = 0."""
+    points = np.pad(points, ((0, 0), (0, 3 - points.shape[1])))
     rows = "\n".join(f"F-{i + 1},{x:.6f},{y:.6f},{z:.6f}" for i, (x, y, z) in enumerate(points))
     path.write_text(f"# Markups fiducial file version = 4.6\n# CoordinateSystem = LPS\n# columns = id,x,y,z\n{rows}\n")
 
@@ -58,7 +61,7 @@ def stage(case: Case, field: Path, folder: Path) -> None:
     folder.mkdir(parents=True)
     _stage(field, folder / "DVF.mha")
     fixed = sitk.ReadImage(str(case.fixed))
-    body = sitk.Cast(sitk.OtsuThreshold(sitk.Cast(fixed, sitk.sitkFloat32), 0, 1), sitk.sitkUInt8)
+    body = sitk.Cast(sitk.OtsuThreshold(sitk.Cast(fields.grey(fixed), sitk.sitkFloat32), 0, 1), sitk.sitkUInt8)
     sitk.WriteImage(body, str(folder / "BODY.mha"), False)
     sitk.WriteImage(body * 0 + 1, str(folder / "ONES.mha"), False)  # the mask of the whole field
     if case.fixed_mask:
@@ -188,4 +191,11 @@ def evaluate(dataset: str, outputs: dict[Case, Path], gpu: str = "cpu") -> tuple
                                      evaluations_dir=work / "Evaluations")
             report["case"].update(result.metrics["TRAIN"]["case"])
             records.append((result.workspace / "Evaluator.yml").read_text())
-        return rows(report), "\n---\n".join(records)
+    out = rows(report)
+    for case in cases:  # ANHIR's relative error: the TRE over the length of the fixed image's diagonal
+        if "tre" in out.get(case.name, {}):
+            reader = sitk.ImageFileReader()
+            reader.SetFileName(str(case.fixed))
+            reader.ReadImageInformation()
+            out[case.name]["rtre"] = out[case.name]["tre"] / float(np.linalg.norm(np.multiply(reader.GetSize(), reader.GetSpacing())))
+    return out, "\n---\n".join(records)

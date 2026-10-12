@@ -254,6 +254,122 @@ def test_a_2d_field_is_scored_as_a_3d_one():
     assert np.allclose(fields.jacobian(field), 1) and np.allclose(fields.to_voxels(fields.from_voxels(fields.to_voxels(field), fixed)), fields.to_voxels(field))
 
 
+def colour_image(size=(64, 48)) -> sitk.Image:
+    """A 2D colour photograph on an oblique, anisotropic grid: a bright disc on black, three 8-bit components a pixel."""
+    yy, xx = np.mgrid[:size[1], :size[0]]
+    disc = 200.0 * (((xx - size[0] / 2) / (0.4 * size[0])) ** 2 + ((yy - size[1] / 2) / (0.4 * size[1])) ** 2 < 1)
+    image = sitk.GetImageFromArray(np.stack([disc, 0.6 * disc, 0.3 * disc], -1).astype(np.uint8), isVector=True)
+    image.SetSpacing((0.5, 0.8))
+    image.SetOrigin((3.0, -2.0))
+    image.SetDirection(Rotation.from_rotvec([0, 0, 0.3]).as_matrix()[:2, :2].ravel().tolist())
+    return image
+
+
+def test_konfai_scores_a_2d_case_as_the_reference_scorer_does():
+    """A colour 2D case with a field that folds: KonfAI's rows equal score.py's on every measure, and the landmark error
+    is the one the field was built to leave (an 8 mm sine along the first index axis, landmarks on voxel centres)."""
+    from imbench import evaluation
+    with tempfile.TemporaryDirectory() as name:
+        folder = Path(name)
+        (folder / "truth").mkdir()
+        fixed = colour_image()
+        sitk.WriteImage(fixed, str(folder / "fixed.nii.gz"))
+        labels = np.zeros((48, 64), np.uint8)
+        labels[10:30, 12:40], labels[32:44, 20:50] = 1, 2
+        shift = np.array([1.5, -2.4])
+        fixed_labels = sitk.GetImageFromArray(labels)
+        fixed_labels.CopyInformation(fixed)
+        sitk.WriteImage(fixed_labels, str(folder / "truth" / "fixed_labels.nii.gz"))
+        sitk.WriteImage(sitk.Resample(fixed_labels, fixed, sitk.TranslationTransform(2, (-shift).tolist()), sitk.sitkNearestNeighbor),
+                        str(folder / "truth" / "moving_labels.nii.gz"))
+        bump = 8 * np.sin(np.linspace(0, 2 * np.pi, 64))  # mm along the world x axis, varying along the first index axis
+        u = np.broadcast_to(np.float32(shift), (48, 64, 2)).copy()
+        u[..., 0] += bump.astype(np.float32)
+        field = sitk.GetImageFromArray(u, isVector=True)
+        field.CopyInformation(fixed)
+        sitk.WriteImage(field, str(folder / "DVF.nii.gz"))
+        index = [(20, 15), (40, 30), (10, 8), (55, 40)]
+        points = np.array([fixed.TransformIndexToPhysicalPoint(p) for p in index])
+        np.savetxt(folder / "truth" / "fixed_landmarks.csv", points, delimiter=",")
+        np.savetxt(folder / "truth" / "moving_landmarks.csv", points + shift, delimiter=",")
+        case = Case("x2d", "a", folder)
+        saved = evaluation.descriptor
+        evaluation.descriptor = lambda dataset: {}
+        try:
+            row = evaluation.evaluate("x2d", {case: folder / "DVF.nii.gz"})[0]["a"]
+        finally:
+            evaluation.descriptor = saved
+        reference = score.score(case, field)
+    for key in ("dice", "dice_before", "hd95", "labels_lost", "landmarks", "tre", "tre_before", "tre_p95", "sdlogj",
+                "sdlogj_body", "folds", "folds_body"):
+        assert np.isclose(row[key], reference[key], rtol=1e-6, atol=1e-5), (key, row[key], reference[key])
+    assert row["per_label"] == reference["per_label"] and row["folds"] > 0.05  # the sine folds a quarter of the columns
+    assert np.isclose(row["tre"], np.mean([abs(bump[i]) for i, _ in index]), atol=1e-5)
+    assert np.isclose(row["tre_before"], np.linalg.norm(shift)) and 0 < row["folds_body"] < 1
+    assert np.isclose(row["rtre"], row["tre"] / np.linalg.norm(np.multiply((64, 48), (0.5, 0.8))))
+
+
+def test_the_corpus_aligns_a_2d_colour_pair_and_its_landmarks():
+    """Landmarks in pixels become 2D world points, the least squares fits are 2D, and the colour moving image comes onto
+    the fixed grid with its landmarks, still in colour."""
+    fixed = colour_image((40, 36))
+    with tempfile.TemporaryDirectory() as folder:
+        (Path(folder) / "truth").mkdir()
+        sitk.WriteImage(fixed, f"{folder}/fixed.nii.gz")
+        Path(f"{folder}/points.txt").write_text("12 7 99 99\n30.5 20 99 99\n")
+        build._landmarks(Path(f"{folder}/points.txt"), Path(f"{folder}/fixed.nii.gz"), Path(f"{folder}/out.csv"),
+                         {"unit": "voxel", "first_index": 0})
+        assert np.allclose(np.loadtxt(f"{folder}/out.csv", delimiter=","), [fixed.TransformContinuousIndexToPhysicalPoint(p) for p in ((12, 7), (30.5, 20))])
+    known = sitk.Euler2DTransform((4.0, -1.0), 0.2, (3.0, -2.0))
+    x = np.random.default_rng(2).uniform(-30, 30, (12, 2))
+    y = np.array([known.TransformPoint(p) for p in x.tolist()])
+    found = build.least_squares(x, y)
+    assert np.allclose([found.TransformPoint(p) for p in x.tolist()], y, atol=1e-9) and np.isclose(np.linalg.det(np.array(found.GetMatrix()).reshape(2, 2)), 1)
+    assert np.allclose([build.least_squares(x, 1.1 * y, affine=True).TransformPoint(p) for p in x.tolist()], 1.1 * y, atol=1e-9)
+    moving = colour_image((50, 44))
+    moving.SetOrigin((-1.0, -4.0))  # on its own grid
+    landmark = np.array(moving.TransformContinuousIndexToPhysicalPoint((25.0, 22.0)))  # the disc's centre
+    saved = build.alignment
+    build.alignment = lambda dataset, name, folder, how: known
+    try:
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "truth").mkdir()
+            sitk.WriteImage(fixed, f"{folder}/fixed.nii.gz")
+            sitk.WriteImage(moving, f"{folder}/moving.nii.gz")
+            np.savetxt(f"{folder}/truth/moving_landmarks.csv", [landmark], delimiter=",")
+            build.align("x", "a", Path(folder), "ants")
+            image = sitk.ReadImage(f"{folder}/moving.nii.gz")
+            point = np.loadtxt(f"{folder}/truth/moving_landmarks.csv", delimiter=",")
+    finally:
+        build.alignment = saved
+    assert image.GetSize() == fixed.GetSize() and image.GetNumberOfComponentsPerPixel() == 3
+    assert np.allclose(known.TransformPoint(point.tolist()), landmark, atol=1e-6)  # T(new landmark) = old landmark
+
+
+def test_a_2d_colour_case_is_previewed_whole_in_grey():
+    from imbench import previews
+    with tempfile.TemporaryDirectory() as folder:
+        (Path(folder) / "case" / "truth").mkdir(parents=True)
+        image = colour_image((400, 300))
+        for side in ("fixed", "moving"):
+            sitk.WriteImage(image, f"{folder}/case/{side}.nii.gz")
+            np.savetxt(f"{folder}/case/truth/{side}_landmarks.csv", [image.TransformContinuousIndexToPhysicalPoint((200.0, 150.0))], delimiter=",")
+        saved = previews.descriptor, previews.folder
+        previews.descriptor, previews.folder = (lambda dataset: {}), (lambda case: Path(folder) / "previews")
+        try:
+            previews.write(Case("x", "case", Path(folder) / "case"), "identity", None)
+            shown, points = (sitk.ReadImage(f"{folder}/previews/{name}.nii.gz") for name in ("fixed", "points_fixed"))
+        finally:
+            previews.descriptor, previews.folder = saved
+    assert shown.GetDimension() == 2 and shown.GetNumberOfComponentsPerPixel() == 1 and shown.GetPixelID() == sitk.sitkUInt8
+    assert max(shown.GetSize()) <= 4 * previews.SIDE and sitk.GetArrayViewFromImage(points).sum() == 13  # one disc of radius 2
+
+
+def test_a_3d_only_method_stays_off_a_2d_dataset():
+    assert descriptor("FIRE")["dimension"] == 2 and run.applies("identity", "FIRE")
+    assert run.applies("ants", "FIRE") and not run.applies("deeds", "FIRE") and not run.applies("convexadam_mind", "FIRE")
+
+
 def test_a_method_that_compares_intensities_runs_on_one_intensity_space():
     assert run.applies("greedy", "L2R_ThoraxCBCT")  # a CBCT is a CT on another scale
     assert not run.applies("greedy", "L2R_AbdomenMRCT")  # two modalities
@@ -296,10 +412,11 @@ def test_the_repository_is_consistent():
         if "official" in info:
             official = json.loads((REPOSITORY / "datasets" / name / "official_zero.json").read_text())["cases"]
             assert set(official) == set(info["cases"]), name
+        assert info.get("dimension", 3) in (2, 3) and isinstance(info.get("unit", "mm"), str), name
     methods = [p.parent.name for p in (REPOSITORY / "methods").glob("*/run.sh")]
     for name in methods:
         info = run.method_info(name)
-        assert info["device"] in ("cpu", "gpu") and info["title"], name
+        assert info["device"] in ("cpu", "gpu") and info["title"] and set(info.get("dimensions", [3])) <= {2, 3}, name
     for name, track in tracks().items():
         assert set(track["datasets"]) <= set(datasets()), name
     for note in json.loads((REPOSITORY / "results" / "notes.json").read_text()):

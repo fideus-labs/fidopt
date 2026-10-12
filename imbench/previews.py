@@ -7,11 +7,13 @@
     <previews>/<dataset>/<case>/labels_<method>.nii.gz                        the moving labels through it
 
 Everything of a case is on one grid, the fixed image's box at an isotropic spacing that keeps its longest side under
-``SIDE`` voxels, as 8-bit: a preview shows where structures land, it is not data. An image keeps one intensity window
-(its 0.5th to 99.5th percentiles) before and after the warp, so "moving" and a method's result compare by eye.
+``SIDE`` voxels (four times as many on a 2D image, which is seen whole rather than slice by slice), as 8-bit: a
+preview shows where structures land, it is not data. An image keeps one intensity window (its 0.5th to 99.5th
+percentiles) before and after the warp, so "moving" and a method's result compare by eye.
 
 The label maps keep each structure's value, so the viewer can show one structure or all; the moving labels carried
-by a method's field show where that method put them, over the fixed image's.
+by a method's field show where that method put them, over the fixed image's. A 2D case gives 2D previews, a colour
+image in grey (the mean of its components).
 """
 import os
 from pathlib import Path
@@ -19,6 +21,7 @@ from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
 
+from . import fields
 from .corpus import Case, descriptor
 
 SIDE = 160
@@ -36,20 +39,20 @@ def kept(case: Case, method: str) -> bool:
 
 
 def grid(fixed: sitk.Image) -> sitk.Image:
-    extent = np.array(fixed.GetSize()) * fixed.GetSpacing()
-    spacing = max(extent.max() / SIDE, min(fixed.GetSpacing()))
+    extent, n = np.array(fixed.GetSize()) * fixed.GetSpacing(), fixed.GetDimension()
+    spacing = max(extent.max() / (SIDE if n == 3 else 4 * SIDE), min(fixed.GetSpacing()))
     reference = sitk.Image([max(1, int(round(e / spacing))) for e in extent], sitk.sitkUInt8)
-    reference.SetSpacing([spacing] * 3)
+    reference.SetSpacing([spacing] * n)
     reference.SetDirection(fixed.GetDirection())
     # the same box: the first voxel's corner stays where it is
-    corner = np.array(fixed.TransformContinuousIndexToPhysicalPoint([-0.5] * 3))
-    half = np.array(fixed.GetDirection()).reshape(3, 3) @ ([spacing / 2] * 3)
+    corner = np.array(fixed.TransformContinuousIndexToPhysicalPoint([-0.5] * n))
+    half = np.array(fixed.GetDirection()).reshape(n, n) @ ([spacing / 2] * n)
     reference.SetOrigin((corner + half).tolist())
     return reference
 
 
 def window(image: sitk.Image) -> tuple[float, float]:
-    low, high = np.percentile(sitk.GetArrayViewFromImage(image)[::2, ::2, ::2], (0.5, 99.5))
+    low, high = np.percentile(sitk.GetArrayViewFromImage(image)[(slice(None, None, 2),) * image.GetDimension()], (0.5, 99.5))
     return float(low), float(max(high, low + 1e-6))
 
 
@@ -75,8 +78,8 @@ def points(case: Case, side: int, reference: sitk.Image) -> sitk.Image | None:
     marks = np.loadtxt(case.landmarks[side], delimiter=",", ndmin=2)
     index = np.rint([reference.TransformPhysicalPointToContinuousIndex(p) for p in marks.tolist()]).astype(int)[:, ::-1]
     r = 1 if len(marks) > 400 else 2
-    ball = np.array([(z, y, x) for z in range(-r, r + 1) for y in range(-r, r + 1) for x in range(-r, r + 1) if x * x + y * y + z * z <= r * r])
-    voxels = (index[:, None, :] + ball[None]).reshape(-1, 3)
+    ball = np.array(list(np.ndindex(*(2 * r + 1,) * index.shape[1]))) - r
+    voxels = (index[:, None, :] + ball[(ball ** 2).sum(1) <= r * r][None]).reshape(-1, index.shape[1])
     mask = np.zeros(reference.GetSize()[::-1], np.uint8)
     mask[tuple(voxels[np.all((voxels >= 0) & (voxels < mask.shape), axis=1)].T)] = 1
     image = sitk.GetImageFromArray(mask)
@@ -90,7 +93,7 @@ def write(case: Case, method: str, field: sitk.Image | None) -> None:
     if out is None:
         return
     out.mkdir(parents=True, exist_ok=True)
-    fixed, moving = sitk.ReadImage(str(case.fixed)), sitk.ReadImage(str(case.moving))
+    fixed, moving = fields.grey(sitk.ReadImage(str(case.fixed))), fields.grey(sitk.ReadImage(str(case.moving)))
     reference, limits = grid(fixed), window(moving)
     pair = labels(case)
     once = {"fixed": lambda: shown(fixed, reference, sitk.Transform(), window(fixed)),

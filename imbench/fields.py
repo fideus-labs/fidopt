@@ -2,7 +2,9 @@
 
 The benchmark's field: a float32 image on the fixed image's grid with one component per dimension (3 in 3D, 2 in 2D),
 the displacement u of each fixed voxel in mm along the world (ITK, LPS) axes, so that the fixed point x corresponds to
-x + u(x) in the moving image. It is what ``sitk.DisplacementFieldTransform`` and ANTs read.
+x + u(x) in the moving image. It is what ``sitk.DisplacementFieldTransform`` and ANTs read. A dataset whose descriptor
+names another unit (``"unit": "px"`` for photographs that give no pixel size) has its spacing, its fields and its
+errors in that unit.
 """
 import numpy as np
 import SimpleITK as sitk
@@ -94,3 +96,8 @@ def jacobian(field: sitk.Image) -> np.ndarray:
     rotated.SetSpacing(field.GetSpacing())
     return sitk.GetArrayFromImage(sitk.DisplacementFieldJacobianDeterminant(rotated))
 
+
+def grey(image: sitk.Image) -> sitk.Image:
+    """One value a pixel: a colour or multiband image as the mean of its components, any other image as it is."""
+    n = image.GetNumberOfComponentsPerPixel()
+    return image if n == 1 else sum(sitk.VectorIndexSelectionCast(image, c, sitk.sitkFloat32) for c in range(n)) / n

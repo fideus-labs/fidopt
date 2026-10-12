@@ -13,7 +13,8 @@ Create `methods/<name>/` with three files:
    "source": "https://...", "version": "1.2.3", "licence": "MIT", "paper": "Author et al., Venue 2025"}
   ```
 
-  `"modalities"` and `"anatomy"` restrict it to the datasets it is made for.
+  `"modalities"` and `"anatomy"` restrict it to the datasets it is made for, and `"dimensions": [2, 3]` says it takes
+  2D datasets too (3D only by default).
 
 Then check its output and run it:
 
@@ -28,12 +29,15 @@ imbench run <name> <dataset>             # rows in results/<machine>/<name>/<dat
 run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_MASK]
 ```
 
-- **Input.** Two NIfTI images, their modalities (`ct`, `cbct`, `fluorescence`, `microct`, `mr`, `pet`, `spect`, `us`) and the masks the dataset allows. The pair
+- **Input.** Two NIfTI images, their modalities (`ct`, `cbct`, `fluorescence`, `fundus`, `microct`, `mr`, `pet`, `spect`, `us`) and the masks the dataset allows. The pair
   is already aligned, rigidly for one patient and by an affine transform between two subjects, so run only your
-  deformable stage. A method never sees the ground truth.
-- **Output.** `OUTDIR/DVF.nii.gz`, a 3-component float32 image on the fixed image's grid. Each voxel holds the
-  displacement `u` in millimetres along the world axes (ITK, LPS): the fixed point `x` matches `x + u(x)` in the
-  moving image. This is what `sitk.DisplacementFieldTransform` and ANTs read.
+  deformable stage. A method never sees the ground truth. On a 2D dataset the images are 2D, as the provider
+  delivers them: a colour or multiband image is one vector a pixel. If your tool reads one value a pixel, convert in
+  `run.sh` and say how there (the ANTs, NiftyReg and Demons adapters take the mean of the components).
+- **Output.** `OUTDIR/DVF.nii.gz`, a float32 image on the fixed image's grid with one component per dimension (3, or 2
+  on a 2D dataset). Each voxel holds the displacement `u` in millimetres (in the dataset's unit on a 2D dataset)
+  along the world axes (ITK, LPS): the fixed point `x` matches `x + u(x)` in the moving image. This is what
+  `sitk.DisplacementFieldTransform` and ANTs read.
 - **Failure.** A non-zero exit, a missing or invalid field, or a timeout is recorded and scored as no registration.
 
 Every tool writes its displacement field its own way, and a field read the wrong way still gives a believable score.
@@ -76,7 +80,10 @@ runs the method itself.
    image, a mask, labels or landmarks (see `datasets/POPI/dataset.json`). If the pairs are not aligned, set
    `"aligned": false` and say how the corpus aligns them in `"alignment"`. A second label map, shown and never
    ranked, goes in `"other_labels": {"<set>": ["<fixed file>", "<moving file>"]}`. Two contrasts of one modality (a T1
-   and a T2 MR) are named in `"contrasts"`, fixed first: a method that compares intensities is not run on them.
+   and a T2 MR) are named in `"contrasts"`, fixed first: a method that compares intensities is not run on them. A
+   dataset of 2D images says `"dimension": 2` and its unit, `"unit"`: the unit of the provider's pixel size (`"µm"`,
+   `"m"`), or `"px"` when it gives none, the spacing then 1 (see `datasets/FIRE/dataset.json`). Its images stay as
+   delivered, in colour if they come in colour, and its landmarks are `x,y`.
 2. If the provider's files need it, add a `prepare.py` that turns the archive into one folder per case.
 3. Without an official split, name the development cases (`"development"`) and the draw (`"draw"`), then:
 

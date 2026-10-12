@@ -8,6 +8,10 @@
         truth/fixed_landmarks.csv, truth/moving_landmarks.csv        optional: x,y,z in mm (LPS), one point a row
 
 What a method may read sits beside the pair; what it is scored against sits in truth/, which a method is never given.
+A 2D dataset (``"dimension": 2`` in its descriptor) has the same files in 2D: images as delivered, a colour or
+multiband one a vector a pixel, and landmarks x,y. Its ``"unit"`` names the unit of its spacing and of every distance
+measured on it: the unit of the provider's pixel size (µm for a slide, m for a satellite image), or ``"px"`` with a
+spacing of 1 when none is given. Everywhere else the unit is the mm.
 A dataset is described by datasets/<name>/dataset.json in this repository: its modalities, its cases, where it comes
 from. Nothing else about a dataset lives in the code.
 

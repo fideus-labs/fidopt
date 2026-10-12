@@ -73,7 +73,7 @@ def regularity(field: sitk.Image, fixed: sitk.Image, mask: sitk.Image | None) ->
     log(clip(det J + 3, 1e-9, 1e9)) with 2 voxels cropped on every side (the "+3" is theirs); sdlogj_mask is the same
     inside the fixed mask, what their masked tasks report."""
     determinant = fields.jacobian(field)
-    body = sitk.GetArrayFromImage(sitk.OtsuThreshold(sitk.Cast(fixed, sitk.sitkFloat32), 0, 1)) > 0
+    body = sitk.GetArrayFromImage(sitk.OtsuThreshold(sitk.Cast(fields.grey(fixed), sitk.sitkFloat32), 0, 1)) > 0
     core = (slice(2, -2) if min(determinant.shape) > 4 else slice(None),) * determinant.ndim
     log, inner = np.log(np.clip(determinant[core] + 3, 1e-9, 1e9)), body[core]
     out = {"folds": float((determinant <= 0).mean()),

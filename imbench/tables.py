@@ -52,10 +52,11 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
     out = {"cases": sum(c in rows for c in cases), "of": len(cases), "failed": len(failed)}
     out["date"] = max((r.get("date", "") for r in rows.values()), default="")
     left_out = {m for n in notes(method, dataset) for m in n.get("exclude", [])}
-    for metric in METRICS.keys() - left_out:
+    left_out |= {"rtre"} if "tre" in left_out else set()
+    for metric in (METRICS.keys() | {"rtre"}) - left_out:  # rTRE is shown, never ranked: it is the TRE over a length
         values = [(zero.get(c, {}) if c in failed else rows[c]).get(metric) for c in cases if c in rows]
         values = [v for v in values if v is not None]
-        if values:
+        if values and (metric != "rtre" or len(values) == out["cases"]):  # rows scored before rTRE existed have none
             out[metric] = float(np.mean(values))
     for key in ("folds", "seconds", "ram_mb", "vram_mb"):
         values = [rows[c][key] for c in cases if c in rows and key in rows[c] and c not in failed]
@@ -149,10 +150,11 @@ def board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
 def show(dataset: str) -> None:
     info, lines = descriptor(dataset), board(dataset)
     columns = [m for m in METRICS if any(m in v for _, v in lines)]
+    unit = info.get("unit", "mm")
     print(f"\n{dataset}: {info['title']} ({len(info['cases'])} test cases"
           + ("" if info["aligned"] else "; aligned by the corpus") + ")")
     print(f"{'method':34s}{'machine':28s}{'cases':>7s}{'failed':>7s}{'rank':>6s}"
-          + "".join(f"{METRICS[m][0]:>10s}" for m in columns) + f"{'folds %':>9s}{'seconds':>9s}{'GPU GB':>8s}")
+          + "".join(f"{METRICS[m][0].replace('mm', unit):>10s}" for m in columns) + f"{'folds %':>9s}{'seconds':>9s}{'GPU GB':>8s}")
     for (method, machine), v in lines:
         cells = "".join(f"{v[m]:10.4f}" if m in v else f"{'':>10s}" for m in columns)
         rank = f"{v['rank']:6.1f}" if "rank" in v else f"{'':>6s}"

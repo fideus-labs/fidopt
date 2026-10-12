@@ -5,7 +5,9 @@ A method is a folder methods/<name>/ whose run.sh follows one contract:
     run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_MASK]
 
 and writes OUTDIR/DVF.nii.gz, the benchmark's field (see fields.py). It is given the pair, its modalities (ct, cbct,
-fluorescence, microct, mr, pet, spect, us) and the masks the dataset allows, never the ground truth.
+fluorescence, fundus, microct, mr, pet, spect, us) and the masks the dataset allows, never the ground truth. A 2D pair
+comes as the provider delivers it, a colour photograph one vector a pixel: a method that needs one value a pixel makes
+it itself, and one whose method.json does not name 2D in ``"dimensions"`` is not run on it.
 ``<name>@<variant>`` passes IMBENCH_VARIANT to run.sh (a preset, for a tool that has several); ``identity`` is the
 zero field, the "no registration" row.
 With IMBENCH_PREVIEWS set to a folder, each result also leaves a small image there for the site's viewer (previews.py).
@@ -37,7 +39,7 @@ def method_info(method: str) -> dict:
     """methods/<name>/method.json: what the method is, the device it needs, what it applies to. A variant that the
     file describes (``variants``) adds its own keys: the datasets it was configured for, its tier, its source."""
     if method == "identity":
-        return {"title": "No registration", "device": "cpu", "summary": "The zero field."}
+        return {"title": "No registration", "device": "cpu", "summary": "The zero field.", "dimensions": [2, 3]}
     name, _, variant = method.partition("@")
     info = json.loads((METHODS / name / "method.json").read_text())
     return {**info, **info.get("variants", {}).get(variant, {})}
@@ -46,6 +48,7 @@ def method_info(method: str) -> dict:
 def applies(method: str, dataset: str) -> bool:
     info, data = method_info(method), descriptor(dataset)
     return (set(data["modalities"]) <= set(info.get("modalities", data["modalities"]))
+            and data.get("dimension", 3) in info.get("dimensions", [3])
             and data["anatomy"] in info.get("anatomy", [data["anatomy"]])
             and dataset in info.get("datasets", [dataset])
             # a method that compares intensities takes one intensity space: one contrast, a CBCT being a CT on another scale

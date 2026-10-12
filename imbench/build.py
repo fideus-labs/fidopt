@@ -5,7 +5,9 @@ descriptor says which is which. Building normalises them once, so that nothing d
 uniform names, images as .nii.gz, CT in Hounsfield units, each mask binary on its image's grid, landmarks in mm.
 
 No intensity is touched beyond the Hounsfield offset, and a pair its provider delivers aligned is not resampled: a
-.nii.gz is copied, a .nii is compressed byte for byte.
+.nii.gz is copied, a .nii is compressed byte for byte. A 2D image (``"dimension": 2``) stays as delivered too, its
+colours or bands one vector a pixel, its spacing the provider's pixel size or 1 (``"unit"``): a method that needs one
+value a pixel makes it in its own adapter.
 
 A pair that is not delivered aligned (``"aligned": false`` in the descriptor) is given one alignment here, so that
 every method starts from the same correct one: the moving image, its mask, its labels and its landmarks are brought
@@ -43,6 +45,7 @@ from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
 
+from . import fields
 from .corpus import REPOSITORY, descriptor, root
 
 LOBES = (10, 14)  # TotalSegmentator's five lung lobes
@@ -78,16 +81,20 @@ def _mask(mask: sitk.Image, image_path: Path, destination: Path) -> None:
 
 
 def _landmarks(source: Path, image_path: Path, destination: Path, spec: dict) -> None:
-    """One x,y,z row a point, in mm along the world (LPS) axes. Voxel coordinates go through their own image's
-    geometry; ``skip_columns`` drops leading columns (a rank), since a rank read as a coordinate raises nothing."""
-    points = []
+    """One x,y,z row a point (x,y on a 2D image), in mm along the world (LPS) axes. Voxel coordinates go through their
+    own image's geometry; ``skip_columns`` drops leading columns (a rank), since a rank read as a coordinate raises
+    nothing."""
+    reader = sitk.ImageFileReader()
+    reader.SetFileName(str(image_path))
+    reader.ReadImageInformation()
+    n, points = reader.GetDimension(), []
     for line in source.read_text().splitlines():
         parts = line.strip().replace(",", " ").replace(";", " ").split()[spec.get("skip_columns", 0):]
         try:
-            points.append([float(v) for v in parts[:3]])
+            points.append([float(v) for v in parts[:n]])
         except ValueError:
             continue  # a header
-    points = np.array([p for p in points if len(p) == 3])
+    points = np.array([p for p in points if len(p) == n])
     if spec["unit"] == "voxel":
         image = sitk.ReadImage(str(image_path))
         points = np.array([image.TransformContinuousIndexToPhysicalPoint((p - spec["first_index"]).tolist()) for p in points])
@@ -118,13 +125,13 @@ def build_case(layout: dict, source: Path, destination: Path) -> None:
 
 def least_squares(x: np.ndarray, y: np.ndarray, affine: bool = False) -> sitk.Transform:
     """The rigid transform T that brings the points x closest to the points y (Kabsch), or the affine one: y ~ T(x)."""
-    centre_x, centre_y = x.mean(0), y.mean(0)
+    centre_x, centre_y, n = x.mean(0), y.mean(0), x.shape[1]
     if affine:
         matrix = np.linalg.lstsq(x - centre_x, y - centre_y, rcond=None)[0].T
     else:
         u, _, vt = np.linalg.svd((x - centre_x).T @ (y - centre_y))
-        matrix = vt.T @ np.diag([1, 1, np.sign(np.linalg.det(vt.T @ u.T))]) @ u.T  # a rotation, never a reflection
-    transform = sitk.AffineTransform(3)
+        matrix = vt.T @ np.diag([1] * (n - 1) + [np.sign(np.linalg.det(vt.T @ u.T))]) @ u.T  # a rotation, never a reflection
+    transform = sitk.AffineTransform(n)
     transform.SetMatrix(matrix.ravel().tolist())
     transform.SetTranslation((centre_y - matrix @ centre_x).tolist())
     return transform
@@ -147,18 +154,24 @@ def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform
             ants = next((REPOSITORY / "methods" / "ants").glob("ants-*"))  # installed by methods/ants/setup.sh
             environment = {**os.environ, "PATH": f"{ants}/bin:{os.environ['PATH']}", "LD_LIBRARY_PATH": f"{ants}/lib"}
             with tempfile.TemporaryDirectory(dir=os.environ.get("IMBENCH_WORK")) as tmp:
-                subprocess.run(["antsRegistrationSyN.sh", "-d", "3", "-f", str(folder / "fixed.nii.gz"), "-m", str(folder / "moving.nii.gz"),
+                pair = {side: folder / f"{side}.nii.gz" for side in ("fixed", "moving")}
+                image = sitk.ReadImage(str(pair["fixed"]))
+                if image.GetNumberOfComponentsPerPixel() > 1:  # ANTs takes one value a pixel: the mean of the components
+                    for side in pair:
+                        sitk.WriteImage(fields.grey(sitk.ReadImage(str(pair[side]))), f"{tmp}/{side}.nii.gz")
+                        pair[side] = Path(f"{tmp}/{side}.nii.gz")
+                subprocess.run(["antsRegistrationSyN.sh", "-d", str(image.GetDimension()), "-f", str(pair["fixed"]), "-m", str(pair["moving"]),
                                 "-o", f"{tmp}/rigid", "-t", "a" if how == "ants-affine" else "r", "-n", os.environ.get("OMP_NUM_THREADS", "8"), "-e", "1"],
                                check=True, env=environment, stdout=subprocess.DEVNULL)
                 sitk.WriteTransform(sitk.ReadTransform(f"{tmp}/rigid0GenericAffine.mat"), str(path))
         elif how.startswith("landmarks"):
             x, y = (np.loadtxt(folder / "truth" / f"{side}_landmarks.csv", delimiter=",", ndmin=2) for side in ("fixed", "moving"))
-            sitk.WriteTransform(sitk.TranslationTransform(3, (y.mean(0) - x.mean(0)).tolist()) if how == "landmarks-translation" else
+            sitk.WriteTransform(sitk.TranslationTransform(x.shape[1], (y.mean(0) - x.mean(0)).tolist()) if how == "landmarks-translation" else
                                 least_squares(x, y, how.endswith("-affine")), str(path))
         else:  # "labels", "labels-affine", "centre"
             x, y = (_centroids(folder / "truth" / f"{side}_labels.nii.gz") for side in ("fixed", "moving"))
             both = sorted(x.keys() & y.keys())
-            sitk.WriteTransform(sitk.TranslationTransform(3, (y[1] - x[1]).tolist()) if how == "centre" else
+            sitk.WriteTransform(sitk.TranslationTransform(len(x[1]), (y[1] - x[1]).tolist()) if how == "centre" else
                                 least_squares(np.array([x[k] for k in both]), np.array([y[k] for k in both]), how.endswith("-affine")), str(path))
     return sitk.ReadTransform(str(path))  # always the file's own digits, also right after computing it
 
@@ -235,7 +248,7 @@ def warp(dataset: str, name: str, folder: Path, spec: dict) -> None:
             rows.extend(np.loadtxt(points, delimiter=",", ndmin=2).tolist())
     pairs[1] = [_preimage(transform, np.array(y)) for y in pairs[1]]
     if spec.get("points"):
-        body = sitk.GetArrayFromImage(sitk.OtsuThreshold(fixed, 0, 1)) > 0  # numpy order: z, y, x
+        body = sitk.GetArrayFromImage(sitk.OtsuThreshold(fields.grey(fixed), 0, 1)) > 0  # numpy order: z, y, x
         voxels = np.argwhere(body)[:, ::-1]
         rng = _seed(spec.get("seed", 2026), dataset, name, "points")
         for index in voxels[rng.choice(len(voxels), spec["points"], replace=False)]:

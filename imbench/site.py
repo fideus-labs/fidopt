@@ -21,7 +21,7 @@ from . import __version__, tables
 from .corpus import REPOSITORY, datasets, descriptor, tracks
 from .run import applies
 
-ROW = ("dice", "hd95", "tre", "sdlogj", "folds", "seconds", "labels_lost", "error")
+ROW = ("dice", "hd95", "tre", "rtre", "sdlogj", "folds", "seconds", "labels_lost", "error")
 WEB = Path(__file__).with_name("web")
 SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "app.js")
 OWN = {"fixed", "moving", "labels_fixed", "labels_moving", "points_fixed", "points_moving"}  # a pair's own previews
@@ -53,8 +53,9 @@ def previews(dataset: str) -> dict:
 
 
 def thumbnail(dataset: str, out: Path) -> bool:
-    """out/thumbs/<dataset>.png: the middle slice of the first pair, fixed and moving side by side, each with its own
-    annotations in colour (green, red), the patient's front up and right on the left. False when there is no preview."""
+    """out/thumbs/<dataset>.png: the middle slice of the first pair (a 2D pair whole), fixed and moving side by side,
+    each with its own annotations in colour (green, red), the patient's front up and right on the left. False when there
+    is no preview."""
     if not os.environ.get("IMBENCH_PREVIEWS"):
         return False
     folder = Path(os.environ["IMBENCH_PREVIEWS"]) / dataset / descriptor(dataset)["cases"][0]
@@ -63,6 +64,8 @@ def thumbnail(dataset: str, out: Path) -> bool:
     halves = []
     for side, colour in (("fixed", (62, 196, 109)), ("moving", (229, 83, 61))):
         image = sitk.ReadImage(str(folder / f"{side}.nii.gz"))
+        if image.GetDimension() == 2:  # one slice: a volume of one, which the slicing below shows as stored
+            image = sitk.JoinSeries(image)
         marks = np.zeros(sitk.GetArrayViewFromImage(image).shape, bool)  # the outlines of its labels, its landmarks
         if (folder / f"labels_{side}.nii.gz").exists():
             marks |= sitk.GetArrayFromImage(sitk.LabelContour(sitk.Cast(sitk.ReadImage(str(folder / f"labels_{side}.nii.gz")), sitk.sitkUInt32))) > 0

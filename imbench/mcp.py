@@ -22,14 +22,16 @@ server = MCPServer("imbench", instructions="Benchmarks for medical image registr
                    "like, read the leaderboards. Read imbench://protocol first.")
 
 CONTRACTS = {
-    "registration": """A case holds fixed.nii.gz and moving.nii.gz, the modality of each (ct, cbct, mr, us, pet, spect, microct, fluorescence)
-and, when the dataset allows them, fixed_mask.nii.gz and moving_mask.nii.gz. The pair is already aligned, rigidly for
-one patient and by an affine transform between two subjects: run only your deformable stage.
-Write one file per case, <case>.nii.gz: a 3-component float32 image on the fixed image's grid, each voxel holding the
-displacement u in millimetres along the world axes (ITK, LPS), such that the fixed point x matches x + u(x) in the
-moving image. This is what sitk.DisplacementFieldTransform and ANTs read. A field with a wrong sign, component order
-or unit still gives a plausible score: evaluate on the development cases first, the evaluation warns when a wrong
-reading of your field scores better than the field itself.
+    "registration": """A case holds fixed.nii.gz and moving.nii.gz, the modality of each (ct, cbct, mr, us, pet, spect, microct, fluorescence,
+fundus) and, when the dataset allows them, fixed_mask.nii.gz and moving_mask.nii.gz. The pair is already aligned, rigidly
+for one patient and by an affine transform between two subjects: run only your deformable stage. A 2D dataset
+("dimension": 2) holds 2D images as their provider delivers them, a colour photograph one vector of components a pixel.
+Write one file per case, <case>.nii.gz: a float32 image on the fixed image's grid with one component per dimension (3,
+or 2 in 2D), each voxel holding the displacement u in millimetres along the world axes (ITK, LPS), or in the dataset's
+unit when it names one ("unit": "px" when the provider gives no pixel size), such that the fixed point x matches
+x + u(x) in the moving image. This is what sitk.DisplacementFieldTransform and ANTs read. A field with a wrong sign,
+component order or unit still gives a plausible score: evaluate on the development cases first, the evaluation warns
+when a wrong reading of your field scores better than the field itself.
 A case without a valid field counts as no registration.""",
 }
 
@@ -77,7 +79,8 @@ def list_problems(task: str | None = None, track: str | None = None) -> list[dic
                      for (method, _), line in tables.board(name) if method != "identity" and "rank" in line}
         out.append({"dataset": name, "task": info.get("task", "registration"), "title": info["title"],
                     "description": info["description"], "anatomy": info["anatomy"], "setting": info["setting"],
-                    "modalities": info["modalities"], "truth": {k: v for k, v in truth.items() if k != "quality"},
+                    "modalities": info["modalities"], "dimension": info.get("dimension", 3), "unit": info.get("unit", "mm"),
+                    "truth": {k: v for k, v in truth.items() if k != "quality"},
                     "truth_quality": truth.get("quality", {}), "ranked_on": ranked_on, "test_cases": len(info["cases"]),
                     "development_cases": len(info.get("development", [])), "use": info.get("use"),
                     "tracks": [t for t, v in tracks().items() if name in v["datasets"]], "baselines": baselines})
@@ -106,7 +109,7 @@ def fetch_cases(dataset: str, split: str = "development") -> dict:
 def _line(rows: dict[str, dict]) -> dict:
     """The means over the cases of the metrics the boards show, and how many cases gave no valid output."""
     line = {"cases": len(rows), "failed": sum("error" in r for r in rows.values())}
-    for metric in (*tables.METRICS, "folds"):
+    for metric in (*tables.METRICS, "rtre", "folds"):
         values = [r[metric] for r in rows.values() if metric in r and r[metric] is not None and np.isfinite(r[metric])]
         if values:
             line[metric] = float(np.mean(values))

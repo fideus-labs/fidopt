@@ -10,6 +10,14 @@ moving image and a ground truth. Training data is not part of the benchmark. The
 CONTRIBUTING.md. CT is in Hounsfield units, masks are binary on their image's grid, landmarks are
 `x,y,z` in millimetres in the world (ITK, LPS) frame.
 
+**2D datasets.** A dataset of 2D images (photographs of the retina, stained sections, satellite images) says so
+(`"dimension": 2` in its descriptor). Its images stay as the provider delivers them, a colour or multiband image one
+vector a pixel, and its landmarks are `x,y`. Its unit (`"unit"`) is the provider's pixel size, micrometres for a slide
+or metres for a satellite image, or the pixel when none is given (`"px"`): its spacing, its fields and every distance
+measured on it are in that unit. To compare datasets of other units and sizes, the landmark error is also given
+relative to the diagonal of the fixed image, as ANHIR does (rTRE, section 3). A method runs on 2D datasets when its
+`method.json` names 2D in `"dimensions"`.
+
 **What a method reads and what scores it are kept apart.** A method gets the pair, the modalities and the masks,
 never `truth/`. A label map that is scored is never handed over as a mask.
 
@@ -163,8 +171,9 @@ dataset's files carry a wrong header or an intensity offset, its `prepare.py` fi
 
 ## 2. The field and its convention
 
-A method returns `OUTDIR/DVF.nii.gz`: a 3-component float32 image on the fixed grid, the displacement `u` in
-millimetres along the world (ITK, LPS) axes, such that the fixed point `x` matches `x + u(x)` in the moving image.
+A method returns `OUTDIR/DVF.nii.gz`: a float32 image on the fixed grid with one component per dimension (3, or 2 on a
+2D dataset), the displacement `u` in millimetres (in the dataset's unit on a 2D dataset) along the world (ITK, LPS)
+axes, such that the fixed point `x` matches `x + u(x)` in the moving image.
 `imbench score` also reads Learn2Reg displacements (voxels along the index axes, `--voxels`).
 
 A wrong sign or axis order gives a plausible wrong score, so the convention is checked for every method:
@@ -172,7 +181,9 @@ A wrong sign or axis order gives a plausible wrong score, so the convention is c
 - `imbench check <method>` registers a synthetic volume shifted by a known translation, on an oblique, axis-permuted,
   anisotropic grid, with the moving image once on the fixed grid and once on another. The field as written must
   recover the translation within 1 mm; read with a wrong sign, component order, frame, direction or spacing, it must
-  miss it by more than 2.5 mm.
+  miss it by more than 2.5 mm. A method that takes 2D is also checked on a 2D colour image, three 8-bit components a
+  pixel, on a grid of 0.7 by 2.5 mm whose index axes are turned by 215 degrees: its adapter's conversion to one value
+  a pixel, where it makes one, is checked with it.
 - `imbench check <method> --on <dataset> <case>` uses the real scorer on a corpus case: only the field as written
   may beat the zero field. This is the check for networks trained on anatomy. uniGradICON and multiGradICON pass the
   synthetic check on one grid only, since they read each image in its own voxel frame.
@@ -185,8 +196,9 @@ organisers' code ([MDL-UzL/L2R](https://github.com/MDL-UzL/L2R), `evaluation/`).
 | metric | definition |
 |---|---|
 | Dice | Moving labels warped by nearest neighbour, as ITK resamples: a point mapped more than half a voxel outside the moving image is background. Mean over the labels present in both the fixed and the moving map, as the organisers' code scores. **A label the warp erased counts 0**, otherwise a field that loses structures would be rewarded (`labels_lost` counts them). |
-| HD95 | 95th percentile of the surface distances (DeepMind `surface-distance`), in mm, mean over the labels the warp kept. |
-| TRE | `‖x + u(x) − y‖` in mm over the landmark pairs `(x, y)`, with `u` interpolated at `x` by a cubic B-spline. Mean and 95th percentile. |
+| HD95 | 95th percentile of the surface distances (DeepMind `surface-distance`), in mm (the dataset's unit on a 2D dataset), mean over the labels the warp kept. |
+| TRE | `‖x + u(x) − y‖` in mm (the dataset's unit on a 2D dataset) over the landmark pairs `(x, y)`, with `u` interpolated at `x` by a cubic B-spline. Mean and 95th percentile. |
+| rTRE | The TRE over the length of the fixed image's diagonal, as ANHIR relates its landmark errors, without a unit: it compares datasets of other units and sizes. Shown, never ranked: it is the TRE again. |
 | SDlogJ | Standard deviation of `log(clip(det J + 3, 1e-9, 1e9))`, `J` the Jacobian of `x + u(x)`, 2 voxels cropped on each side (the `+ 3` is Learn2Reg's). Also inside the body and inside the fixed mask when there is one. |
 | folds | Fraction of voxels with `det J ≤ 0`, over the whole field and inside the body (the Otsu foreground of the fixed image). |
 | time, memory | Wall time of `run.sh` including model loading, peak RAM of its process tree, peak GPU memory of its processes. A run that downloads a model first is not timed. |
@@ -225,7 +237,9 @@ literature runs them on aligned pairs. The IMPACT-Reg 1.8.7 rows are the one exc
 and `FireANTs_SyN` and `Generic_Rigid_BSpline` kept their linear stages. The next presets are deformable only.
 
 **Same inputs.** The pair, the modality of each image (`ct`, `cbct`, `mr`, `us`) and the dataset's masks. A method
-is not run on a modality it does not take (`"modalities"` in `method.json`).
+is not run on a modality it does not take (`"modalities"` in `method.json`), nor on a 2D dataset unless it names 2D in
+`"dimensions"`. A 2D colour image is given as it is: an adapter whose tool reads one value a pixel converts it (ANTs,
+NiftyReg and Demons take the mean of its components; greedy weighs the components itself), and its `run.sh` says so.
 
 **One job at a time.** A GPU method runs alone on its GPU; CPU methods run on a stated number of threads
 (`results/<machine>/machine.json`).

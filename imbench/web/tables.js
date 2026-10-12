@@ -3,7 +3,7 @@
 // A cell coloured by a method's place in a dataset's table: the darker, the better.
 function placeCell(dataset, line, cls = "pl") {
   const set = SETS[dataset], lines = ranked(dataset), p = place(lines, line), key = mainMetric(dataset);
-  const tip = `${title(line.method)} on ${set.title}: ${label(key)} ${shown(key, line[key])}`;
+  const tip = `${title(line.method)} on ${set.title}: ${label(key, dataset)} ${shown(key, line[key])}`;
   if (p == null) return `<td class="${cls} part" title="${esc(tip)}, ${line.cases} of ${line.of} pairs"><a href="#/dataset/${esc(dataset)}">${line.cases}/${line.of}</a></td>`;
   const strength = lines.length > 1 ? 1 - (p - 1) / (lines.length - 1) : 1;
   return `<td class="${cls}${strength > 0.62 ? " hi" : ""}" style="--s:${(8 + 74 * strength).toFixed(0)}%" title="${esc(tip)}, place ${p} of ${lines.length}`
@@ -71,7 +71,7 @@ function datasetCard(dataset) {
   const keys = [key, ...(lines.some(l => l.sdlogj != null) ? ["sdlogj"] : [])], top = bestOf(lines, keys);
   const cell = (l, k) => `<td class="n${isBest(top, k, l) ? " best" : ""}">${shown(k, l[k])}</td>`;
   return `<article class="card"><header><h3>${setLink(dataset)}</h3><span>${set.cases.length} pairs · ordered on ${keys.map(k => METRIC[k].name).join(" and ")}</span></header>`
-    + (lines.length ? `<table class="mini"><thead><tr><th class="c">#</th><th>Method</th><th class="n">${esc(label(key))}</th><th class="n">Change</th>`
+    + (lines.length ? `<table class="mini"><thead><tr><th class="c">#</th><th>Method</th><th class="n">${esc(label(key, dataset))}</th><th class="n">Change</th>`
       + (keys[1] ? `<th class="n">SDlogJ</th>` : "") + `</tr></thead><tbody>`
       + lines.map(l => `<tr><td class="c">${pos(place(lines, l))}</td><td class="name">${methodLink(l.method)}</td>${cell(l, key)}`
         + `<td class="n">${change(dataset, key, l[key])}</td>${keys[1] ? cell(l, "sdlogj") : ""}</tr>`).join("")
@@ -116,7 +116,7 @@ function coverageTable() {
 // challenge's settings, and folded, those that are not ranked (an older run, pairs still missing, a failure everywhere).
 function resultsTable(name) {
   const set = SETS[name], lines = set.board, main = mainMetric(name), skipped = set.unranked || [];
-  const others = ["dice", "hd95", "tre"].filter(k => k !== main && lines.some(l => l[k] != null));
+  const others = ["dice", "hd95", "tre", "rtre"].filter(k => k !== main && lines.some(l => l[k] != null));
   const top = lines.filter(l => l.rank != null), tuned = lines.filter(l => l.tier === 2);
   const rest = lines.filter(l => l.rank == null && l.tier !== 2 && l.method !== "identity"), reference = zero(name);
   const machines = [...new Set(top.map(l => l.machine))], short = m => (D.machines[m]?.title ?? m).split(/[ ,]/)[0];
@@ -126,8 +126,8 @@ function resultsTable(name) {
 
   const head = byMachine => `<thead><tr class="grp"><th colspan="2"></th><th colspan="${2 + others.length}">Accuracy</th><th colspan="2">Smoothness</th>`
     + `<th colspan="2">Cost</th><th colspan="${byMachine ? 2 : 1}"></th></tr><tr><th class="c" title="Place by the mean of the method's ranks">#</th>`
-    + `<th data-key="method">Method</th><th data-key="${main}" class="n">${esc(label(main))}</th><th class="n" title="Against no registration">Change</th>`
-    + others.map(k => `<th data-key="${k}" class="n">${esc(label(k))}${skipped.includes(k) ? " *" : ""}</th>`).join("")
+    + `<th data-key="method">Method</th><th data-key="${main}" class="n">${esc(label(main, name))}</th><th class="n" title="Against no registration">Change</th>`
+    + others.map(k => `<th data-key="${k}" class="n">${esc(label(k, name))}${skipped.includes(k) ? " *" : ""}</th>`).join("")
     + `<th data-key="sdlogj" class="n">SDlogJ</th><th data-key="folds" class="n">Folds %</th><th data-key="seconds" class="n">Time s</th>`
     + `<th data-key="vram_mb" class="n">GPU GB</th>${byMachine ? `<th data-key="machine">Machine</th>` : ""}<th>Images</th></tr></thead>`;
   const tags = l => [
@@ -154,7 +154,7 @@ function resultsTable(name) {
   const several = machines.length > 1, rankedOnto = ["dice", "hd95", "tre", "sdlogj"].filter(k => !skipped.includes(k) && top.some(l => l[k] != null));
   return (top.length ? table([...top, ...(reference ? [reference] : [])], several)
       : `<p class="small">No method has a result on every pair of this dataset yet.</p>` + (reference ? table([reference], false) : ""))
-    + (top.length ? `<p class="small">The order averages each method's ranks on ${rankedOnto.map(label).join(", ")}, so the first one is not always the best in every column. `
+    + (top.length ? `<p class="small">The order averages each method's ranks on ${rankedOnto.map(k => label(k, name)).join(", ")}, so the first one is not always the best in every column. `
       + `The best value of each column is in colour. Click a row to see its images, a column title to sort by it.${several ? "" : ` Time and memory measured on <a href="#/machines">${esc(short(machines[0] ?? ""))}</a>.`}</p>` : "")
     + (skipped.length ? `<p class="small">* shown, not ranked: on this dataset it is checked against the output of a program.</p>` : "")
     + (tuned.length ? `<h3 style="margin-top:8px">With the settings of the challenge</h3><p class="small">Run with the settings that the challenge's organisers or the method's authors chose for this task. `
@@ -195,7 +195,7 @@ function pairTable(name, key) {
       + `<a${open} title="${esc(pair)}: look at this result">${num(result[key], digits)}</a></td>`;
   };
   const rows = set.board.filter(l => l.rank != null || l.cases < l.of || l.tier === 2 || l.method === "identity");
-  return scroll(`<thead><tr><th>${esc(label(key))}</th>${set.cases.map((pair, i) => `<th class="n" title="${esc(pair)}">${i + 1}</th>`).join("")}</tr></thead><tbody>`
+  return scroll(`<thead><tr><th>${esc(label(key, name))}</th>${set.cases.map((pair, i) => `<th class="n" title="${esc(pair)}">${i + 1}</th>`).join("")}</tr></thead><tbody>`
     + rows.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method)}</td>${set.cases.map(pair => cell(l, pair)).join("")}</tr>`).join("")
     + `</tbody>`, "heat");
 }

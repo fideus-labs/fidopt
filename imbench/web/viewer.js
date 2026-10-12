@@ -31,7 +31,7 @@ function scores(dataset, pair, method) {
     const diff = k === "sdlogj" || method === "identity" || reference?.[k] == null ? null : result[k] - reference[k];
     const tone = diff == null ? "" : METRIC[k].better * diff > 0 ? "up" : diff ? "dn" : "";
     const unranked = (SETS[dataset].unranked || []).includes(k) ? ` <span class="small">(not ranked)</span>` : "";
-    return `${label(k)} <b>${shown(k, result[k])}</b>${unranked}` + (diff == null ? ""
+    return `${label(k, dataset)} <b>${shown(k, result[k])}</b>${unranked}` + (diff == null ? ""
       : ` <span class="d ${tone}" style="min-width:0">${diff > 0 ? "+" : "−"}${Math.abs(diff).toFixed(METRIC[k].digits)}</span>`);
   }).join("&emsp;");
 }
@@ -59,6 +59,10 @@ async function show() {
     .filter(([side]) => images.labels.includes(side)) : [];
   const points = on ? images.points.filter(side => before || side === "fixed") : [];
   const root = `previews/${dataset}/${pair}/`, nv = await engine();
+  // a 2D image is its own slice, shown as stored: first row on top, first column on the left, no anatomical letters
+  const flat = set.dimension === 2;
+  nv.setSliceType(flat ? nv.sliceTypeAxial : nv.sliceTypeMultiplanar);
+  Object.assign(nv.opts, {isRadiologicalConvention: flat, isOrientationTextVisible: !flat});
   await nv.loadVolumes([
     {url: root + "fixed.nii.gz"},
     {url: root + (before ? "moving" : method) + ".nii.gz", opacity: Number(pick("look-blend").value)},
