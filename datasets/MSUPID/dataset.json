@@ -1,0 +1,79 @@
+{
+ "title": "MSU-PID",
+ "description": "Chlorophyll fluorescence images of one Arabidopsis plant seen from above, at 9 am on day 7 (fixed) and on day 9 (moving) of its nine days in an imaging chamber, every leaf outlined and its two tips marked on both images (MSU-PID, the Multi-Modality Plant Imagery Database of Michigan State University).",
+ "anatomy": "plant",
+ "setting": "same patient",
+ "modalities": [
+  "chlorophyll",
+  "chlorophyll"
+ ],
+ "dimension": 2,
+ "unit": "px",
+ "aligned": true,
+ "split": "the database's own test split, Arabidopsis plants 7 to 16, one pair a plant: its 9 am images of day 7 and day 9 (prepare.py)",
+ "truth": {
+  "labels": "the leaf outlines the database's authors drew by hand on each image, one label a leaf, numbered as the database follows each leaf over the days; a leaf scores where both images hold it, 9 to 11 a pair",
+  "landmarks": "the outer and the inner tip of each leaf, clicked by hand on each image by the same authors, paired by the leaf's number: both tips of each leaf both images give, 18 to 22 pairs a pair",
+  "quality": {
+   "labels": "expert",
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://cvlab.cse.msu.edu/multi-modality-imagery-database-msu-pid.html",
+  "https://cvlab.cse.msu.edu/project-pid-database.html",
+  "https://doi.org/10.1007/s00138-015-0734-6",
+  "https://cvlab.cse.msu.edu/pdfs/Cruz_Yin_Liu_Imran_Morris_Kramer_Chen_MVA2015.pdf"
+ ],
+ "access": "open",
+ "licence": "none stated",
+ "use": "ask",
+ "licence_note": "Neither the database's page nor the archive's README states a licence: both only ask that the paper be cited (Cruz et al., Machine Vision and Applications 27(5), 2016). Without a licence the images are not ours to pass on: the corpus is built locally from the provider's archive, and any use beyond that needs the authors' agreement (the README names Xi Yin as the contact).",
+ "notes": [
+  "Arabidopsis thaliana (Columbia-0), widely used in plant research, grows its leaves in a rosette, a ring of leaves around a centre close to the soil: seen from above the plant is nearly flat, and the authors map their labels between cameras by approximating it with a plane (Cruz et al. 2016, section 4.3). Sixteen plants were grown together in one tray at 20 °C under 16 hours of light a day, the soil covered with black foam so that algae would not glow; at two weeks old they were moved into an imaging chamber and photographed from above every hour of light for nine days by cameras fixed over the tray (sections 3.1 to 3.2). The database cuts each plant out of the tray image with one box for all its frames: 239 to 243 by 240 to 273 pixels on the test pairs.",
+  "An image is the plant's chlorophyll fluorescence, not a photograph of its colours: red light pulsed for 50 µs excites the chlorophyll of the leaves, which glows in the near infrared, and a CCD camera behind an infrared filter records that glow during a flash of white light strong enough to saturate photosynthesis, in sets of five frames, with five more taken without the red light to remove artefacts (section 3.2.1). Against the non-fluorescent background the glow outlines the living leaf area (section 2): an image shows the leaves and, faintly, the rim of the pot. The database gives 8-bit grey PNGs, one value a pixel, kept as delivered, and no pixel size: every distance here (spacing, field, error) is in pixels, and the rTRE divides it by the image's diagonal, 339 to 366 px.",
+  "The leaf outlines and tips were drawn on the fluorescence images, chosen for their clean background, by the authors' team with their own MATLAB tool, which the archive holds (section 4.2): each leaf outlined by a polygon of about 20 clicked points, and its two tips clicked, the outer tip first, then the inner tip, at the other end of the leaf, towards the centre of the rosette; the team then went through the results and corrected inaccurate labels. Four frames a day were labelled (9 am, noon, 4 pm and 8 pm, the archive's README). To keep a leaf's number over the days the tool shows the numbers of the previous frame, and a leaf hidden under another is skipped, its number kept. Where two outlines overlap, the leaf drawn last takes the pixels (the tool's code): a label map holds the visible part of each leaf, and a leaf that a younger one covers loses area from one day to the next. The annotators are not named.",
+  "How good the truth is: two annotators labelling the same nine images (three plants, on days 3, 5 and 9) agree with a symmetric best Dice of 0.81 on day 3, 0.83 on day 5 and 0.90 on day 9 (Table 4); the paper gives no figure for the tips. Measured here on the development plants, between two labelled frames of one day, 3 to 4 hours apart: the outer tips move a median of 3 px and the inner tips 2.2 px, and the leaves overlap with a mean Dice of 0.87, a few hours of growth and the leaves' daily movement included. The tips are good to about 2 to 3 px, and a Dice of about 0.85 to 0.9 is as far as a perfect field can go.",
+  "A case is one plant: its 9 am image on day 7 is the fixed image, its 9 am image on day 9, the last day, the moving one. The rule was set on the development plants before any test pair was built: the same hour on both days, so that the daily rise and fall of the leaves plays no part; the last day, where the plants have the most leaves and the outlines agree best; and the shortest gap whose tips move several times their own error: one day moves them 9 px on the development plants, about three times, two days 17 px, about six times (mean leaf Dice 0.73 and 0.55 as delivered). One pair a plant keeps the cases independent. The test cases are the database's own test plants, 7 to 16, the development cases its training plants, 1 to 6 (the archive's README).",
+  "Between the two days a plant's labelled area grows by half (×1.45 to ×1.74 on the test pairs), each leaf grows and turns about the centre, and up to three new leaves come out of the centre over the older ones: the field has to stretch each leaf as it grew, which no rigid motion does. A leaf scores where both maps hold it: a new leaf, or one hidden on either day (leaf 6 of plant_11 on day 9), is left out, as the scorer leaves out a label one map lacks, and 9 to 11 leaves score a pair. The tips pair by leaf number, both tips of each leaf both files give: 18 to 22 landmark pairs a pair. A leaf's number names it within its plant only: leaf 3 of one plant is not leaf 3 of another.",
+  "The camera and the crop boxes are fixed: the pair comes aligned and is kept as delivered. Checked here: between day 7 and day 9 the background of each crop, every bright structure masked, correlates best with no shift on 15 of the 16 plants and within a pixel on plant_12, and the rim of plant_7's pot stays at the same row and column within 0.3 px. The crops cut into the neighbouring pots: a neighbour's leaves enter some images at their edges, unlabelled, most on day 9 of plant_15 and plant_7; and one leaf reaches the edge of its crop on day 9 (leaf 7 of plant_11), the rest of it outside the image.",
+  "What is left on the 10 test pairs: leaf Dice 0.58 (0.53 to 0.69), HD95 23.1 px, tip error 16.0 px (14.5 to 17.2; the outer tips 23 px, the inner tips 9 px), rTRE 0.046: a Dice well under the annotators' agreement, and an error five to six times the tips' own. ANTs SyN brings the pairs to a Dice of 0.71 and 11.7 px, greedy to 0.72 and 13.4 px, each better than no registration on every pair and without folds.",
+  "The labels of the infrared images, taken by the same camera two minutes later, are the fluorescence images' own; the RGB and depth images were labelled by carrying the fluorescence labels through a homography, slightly worse than a person (Table 4). Neither is used. The five bean plants are left out: one bushy plant a picture whose leaves move fast and in depth (sections 4.1 to 4.3), another problem than a flat rosette, and too few plants, three in the test split, to be ranked on their own.",
+  "The paper scores leaf segmentation, counting, alignment and tracking, not registration: no outside number to compare with."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_fmp.png",
+   "moving": "moving_fmp.png",
+   "fixed_labels": "fixed_labels.png",
+   "moving_labels": "moving_labels.png",
+   "fixed_landmarks": "fixed_tips.txt",
+   "moving_landmarks": "moving_tips.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 1
+   }
+  }
+ },
+ "cases": [
+  "plant_10",
+  "plant_11",
+  "plant_12",
+  "plant_13",
+  "plant_14",
+  "plant_15",
+  "plant_16",
+  "plant_7",
+  "plant_8",
+  "plant_9"
+ ],
+ "development": [
+  "plant_5",
+  "plant_4",
+  "plant_2",
+  "plant_6",
+  "plant_3",
+  "plant_1"
+ ]
+}

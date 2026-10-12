@@ -30205,30 +30205,6 @@
   "reason": "No download found: the set is only named in a 2026 paper"
  },
  {
-  "name": "MSU-PID multi-modality plant imagery database",
-  "url": "https://cvlab.cse.msu.edu/multi-modality-imagery-database-msu-pid.html",
-  "domain": "non-medical",
-  "problem": "Arabidopsis and bean, chlorophyll fluorescence, infrared, RGB and depth cameras, same plant, multimodal and hourly time-lapse",
-  "pairs": "16 Arabidopsis and 5 bean plants imaged hourly over 16 h days (counts from a secondary paper)",
-  "truth": "manual leaf segmentation, leaf tips and leaf tracking labels by the MSU team (Cruz et al. 2016)",
-  "both": true,
-  "access": "direct",
-  "licence": "No licence stated; page asks users to cite Cruz et al. 2016",
-  "use": "unknown",
-  "size": "one zip (size not stated)",
-  "status": "to build",
-  "note": "Multimodal plus temporal with labels; cross-camera calibration is described in the paper (unverified). Labels cover a subset.",
-  "make": "Leaf tips as landmarks across modalities and hours; leaf masks for overlap",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people"
-   }
-  ],
-  "reason": "Leaf outlines and leaf tips drawn by people on fluorescence images of 21 plants, leaf IDs kept over time; ten test plants (the official 7-16); unregistered, leaf Dice 0.70 one day apart and tips move 17 px in three days; direct 318 MB zip; no licence stated",
-  "priority": 1
- },
- {
   "name": "MV-TAP evaluation sets (multi-view point tracking)",
   "url": "https://arxiv.org/abs/2512.02006",
   "domain": "non-medical",

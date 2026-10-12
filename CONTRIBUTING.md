@@ -29,7 +29,7 @@ imbench run <name> <dataset>             # rows in results/<machine>/<name>/<dat
 run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_MASK]
 ```
 
-- **Input.** Two NIfTI images, their modalities (`ct`, `cbct`, `fluorescence`, `fundus`, `microct`, `mr`, `pet`, `spect`, `us`, `xray`, `photo`) and the masks the dataset allows. The pair
+- **Input.** Two NIfTI images, their modalities (`ct`, `cbct`, `fluorescence`, `fundus`, `microct`, `mr`, `pet`, `spect`, `us`, `xray`, `photo`, `chlorophyll`) and the masks the dataset allows. The pair
   is already aligned, rigidly for one patient and by an affine transform between two subjects, so run only your
   deformable stage. A method never sees the ground truth. On a 2D dataset the images are 2D, as the provider
   delivers them: a colour or multiband image is one vector a pixel. If your tool reads one value a pixel, convert in

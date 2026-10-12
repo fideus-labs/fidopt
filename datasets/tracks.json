@@ -199,6 +199,12 @@
    "WxBS"
   ]
  },
+ "plants-same": {
+  "title": "Plants (2D), same plant over days",
+  "datasets": [
+   "MSUPID"
+  ]
+ },
  "synthrad-mr-ct": {
   "title": "MR to CT, same patient (SynthRAD)",
   "truth": "automatic",

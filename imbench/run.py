@@ -5,7 +5,7 @@ A method is a folder methods/<name>/ whose run.sh follows one contract:
     run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_MASK]
 
 and writes OUTDIR/DVF.nii.gz, the benchmark's field (see fields.py). It is given the pair, its modalities (ct, cbct,
-fluorescence, fundus, microct, mr, pet, spect, us, xray, photo) and the masks the dataset allows, never the ground truth. A 2D pair
+fluorescence, fundus, microct, mr, pet, spect, us, xray, photo, chlorophyll) and the masks the dataset allows, never the ground truth. A 2D pair
 comes as the provider delivers it, a colour photograph one vector a pixel: a method that needs one value a pixel makes
 it itself, and one whose method.json does not name 2D in ``"dimensions"`` is not run on it.
 ``<name>@<variant>`` passes IMBENCH_VARIANT to run.sh (a preset, for a tool that has several); ``identity`` is the
