@@ -176,7 +176,8 @@
  "retina-same": {
   "title": "Retina photographs (2D), same eye",
   "datasets": [
-   "FIRE"
+   "FIRE",
+   "COph100"
   ]
  },
  "heart-us-same": {

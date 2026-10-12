@@ -13160,29 +13160,6 @@
   "reason": "visits of one patient are not linked in the release: no pair to form"
  },
  {
-  "name": "COph100",
-  "url": "https://doi.org/10.6084/m9.figshare.27061084",
-  "domain": "2D",
-  "problem": "infant fundus, longitudinal, same eye",
-  "pairs": "491",
-  "truth": "landmark pairs and vessel masks",
-  "both": true,
-  "access": "direct",
-  "licence": "CC BY (source images from RIDIRP, licence unverified)",
-  "use": "open",
-  "size": "128 MB",
-  "published": "baselines in the Sci Data 2025 paper",
-  "status": "to build",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people; listed for segmentation as COph100"
-   }
-  ],
-  "reason": "100 infant eyes (56 infants), 2-9 RetCam sessions, 10 hand-placed points per image numbered alike across sessions; images, points and vessel masks in one 128 MB CC BY zip on figshare, no account; rigid fit leaves 6.8 px against 1.2 px for a quadratic",
-  "priority": 1
- },
- {
   "name": "CORIS glaucoma optic-nerve pairs (EyeLiner)",
   "url": "https://github.com/QTIM-Lab/EyeLiner",
   "domain": "2D",
