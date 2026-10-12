@@ -13315,30 +13315,6 @@
   "reason": "the data needs a request or a data use agreement"
  },
  {
-  "name": "CSXA (Cervical Spine X-ray Atlas)",
-  "url": "https://doi.org/10.57760/sciencedb.15391",
-  "domain": "2D",
-  "problem": "Lateral cervical spine radiographs; between subjects",
-  "pairs": "4,963 images",
-  "truth": "23 keypoints (C2 lower endplate and centre, corners of C3-C7) by four spine surgeons, cross-checked three times",
-  "both": true,
-  "access": "direct",
-  "licence": "CC BY 4.0",
-  "use": "open",
-  "size": "unverified",
-  "published": "Dataset paper (Sci Data 2024)",
-  "status": "to build",
-  "note": "Pixel equivalent per image given. Licence checked on 2026-10-10 at https://api.datacite.org/dois/10.57760/sciencedb.15391; derived test pairs shareable: yes; commercial use: yes. Science Data Bank record V3.0, rights read from DataCite.",
-  "other_tasks": [
-   {
-    "task": "segmentation",
-    "how": "its labels drawn or checked by people; listed for segmentation as CSXA (Cervical Spine X-ray Atlas)"
-   }
-  ],
-  "reason": "4,963 lateral cervical radiographs, 23 keypoints by four spine surgeons cross-checked three times, pixel size from a ruler; CC BY 4.0 on Science Data Bank (2.9 GB)",
-  "priority": 2
- },
- {
   "name": "CTI tri-modal ocular tumour set: FA, ICGA and ocular ultrasound (Beijing Tongren)",
   "url": "https://figshare.com/articles/dataset/CTI_Dataset/28255265",
   "domain": "2D",

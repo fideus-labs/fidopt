@@ -23,7 +23,7 @@ server = MCPServer("imbench", instructions="Benchmarks for medical image registr
 
 CONTRACTS = {
     "registration": """A case holds fixed.nii.gz and moving.nii.gz, the modality of each (ct, cbct, mr, us, pet, spect, microct, fluorescence,
-fundus) and, when the dataset allows them, fixed_mask.nii.gz and moving_mask.nii.gz. The pair is already aligned, rigidly
+fundus, xray) and, when the dataset allows them, fixed_mask.nii.gz and moving_mask.nii.gz. The pair is already aligned, rigidly
 for one patient and by an affine transform between two subjects: run only your deformable stage. A 2D dataset
 ("dimension": 2) holds 2D images as their provider delivers them, a colour photograph one vector of components a pixel.
 Write one file per case, <case>.nii.gz: a float32 image on the fixed image's grid with one component per dimension (3,

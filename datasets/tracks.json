@@ -186,6 +186,12 @@
    "CAMUS"
   ]
  },
+ "radiographs-inter": {
+  "title": "Radiographs (2D), inter-patient",
+  "datasets": [
+   "CSXA"
+  ]
+ },
  "synthrad-mr-ct": {
   "title": "MR to CT, same patient (SynthRAD)",
   "truth": "automatic",

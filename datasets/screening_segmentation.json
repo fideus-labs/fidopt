@@ -14208,14 +14208,14 @@
   "domain": "2D",
   "modality": "X-ray, cervical spine lateral",
   "dim": "2D",
-  "structures": "vertebrae segmentation/landmarks (unverified)",
+  "structures": "23 keypoints on C2 to C7 (corners and centres), no masks",
   "cases": "4963 images (unverified)",
-  "truth": "unverified",
+  "truth": "one spine surgeon placed the keypoints, three others and a senior surgeon reviewed them (Sci Data 2024)",
   "test_truth": "none",
   "access": "direct",
-  "licence": "unverified",
-  "use": "unknown",
-  "status": "waits for a tool",
+  "licence": "CC BY 4.0",
+  "use": "open",
+  "status": "left out",
   "note": "annotation type unverified.",
   "other_tasks": [
    {
@@ -14223,7 +14223,7 @@
     "how": "images of the same patient at several times or contrasts, labels on each; listed for registration as CSXA (Cervical Spine X-ray Atlas)"
    }
   ],
-  "reason": "2D images: waits for 2D and video support"
+  "reason": "keypoints only, no masks: nothing for a segmentation benchmark; its registration pairs are in the corpus (datasets/CSXA)"
  },
  {
   "name": "CT2US for kidney segmentation (Kaggle)",

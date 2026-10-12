@@ -162,6 +162,7 @@ another. What changes is the "no registration" line, which becomes the best line
 | PSMAFollowUp | ANTs' rigid; where it matched the scanner's table, the least-squares rigid on the centres of the labels whole in both CTs | 8.1 mm (5.9 to 15.5) |
 | FIRE | rigid, least squares on the ten point pairs (ANTs' rigid left every pair as delivered) | 9.9 px (1.2 to 18.9) |
 | COph100 | rigid, least squares on the ten point pairs; the infant's retina grows between sessions, left to the methods | 9.4 px (3.1 to 20.2) |
+| CSXA | affine, least squares on the 23 keypoints (ANTs' affine left one pair worse than delivered) | 3.1 mm (1.7 to 5.8) |
 
 Between two subjects the affine fit the protocol prefers fails on several of these datasets: the centres are too few
 or lie on one line (the four tissue labels of UltraCortex, the discs of a spine), or a field of view that cuts the

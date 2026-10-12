@@ -1,0 +1,84 @@
+{
+ "title": "CSXA cervical radiographs",
+ "description": "Lateral radiographs of the cervical spine, 2D views of the neck from the side, of two patients, with 23 keypoints on the vertebral bodies of C2 to C7 placed and checked by spine surgeons on each (the Cervical Spine X-ray Atlas, Dongzhimen Hospital, Beijing).",
+ "anatomy": "spine",
+ "setting": "inter-patient",
+ "modalities": [
+  "xray",
+  "xray"
+ ],
+ "dimension": 2,
+ "unit": "mm",
+ "aligned": false,
+ "alignment": "landmarks-affine",
+ "split": "10 pairs drawn among the 2471 outside development; the 4963 images, one a person, paired two by two in the corpus's seeded order (prepare.py)",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "3575143_4441024",
+  "2590130_3790148",
+  "3515142_2094124",
+  "4376179_1338035",
+  "1424038_0366132",
+  "2926134_4196162",
+  "4251165_2541130",
+  "0861165_3843150",
+  "4329170_0583140",
+  "4112159_3505142"
+ ],
+ "truth": {
+  "landmarks": "the dataset's 23 keypoints on each image: the centre of C2, the two corners of its lower endplate and the four corners of the vertebral bodies of C3 to C7, placed by one spine surgeon, reviewed in turn by three others and the changes agreed by all four (Ran et al. 2024)",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.57760/sciencedb.15391",
+  "https://doi.org/10.1038/s41597-024-03383-0",
+  "https://github.com/yran888/CSXA-dataset",
+  "https://doi.org/10.1186/s12891-022-05927-0"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "licence_note": "The Science Data Bank record (its DataCite and Croissant metadata) and the paper give CC BY 4.0 for the data. The provider's code on GitHub is GPL-3.0: prepare.py takes from it only the order of the keypoints' names.",
+ "notes": [
+  "The radiographs are those of 4963 people seen at Dongzhimen Hospital of Beijing University of Chinese Medicine, 3202 women and 1761 men aged 18 to 87: 4782 patients with neck pain or cervical spondylosis, and 181 people without symptoms who came for a health check (the paper). The paper gives no dates, devices or acquisition settings. One image a person, named by the provider with a number, the sex and the age (0101120: number 101, a woman of 20).",
+  "A case is the radiographs of two people: the 4963 images are put in the order of sha256(\"2026:CSXA:<image>\") and paired two by two, the first fixed (prepare.py): 2481 pairs, each person in one pair only, one image left over, so no test person is a development person. One hospital and one source: the draw is not stratified. The dataset gives each neck one of five curvatures (datasets.xlsx, after the modified Toyama classification: lordotic, straight, two sigmoid types, kyphotic): every test pair joins two different ones.",
+  "Each image is a capture of the hospital viewer's screen, not the radiograph's own file: on the 40 images built, an opaque RGBA PNG of 441 to 712 by 701 to 768 pixels showing the neck from the skull to the shoulders, with what the viewer drew over it: the window and level (W:4096 L:2048) at the bottom, a side marker (R, once L) in a corner, a red or blue line along some edges, and on some images of the archive the toolbar of a Chinese input method. These marks keep their place on the screen whatever the anatomy. The images stay as delivered: prepare.py decodes each once, by content (some files of the archive are JPEGs under a .png name), and keeps red, green and blue, the alpha band left out so that every image holds the same three bands. The radiograph itself is grey, its three bands within 8 levels of each other on more than 98.9% of the pixels of each image, further apart only on the viewer's coloured marks: a method that needs one value a pixel makes it in its own adapter. No mask.",
+  "Two of the twenty test images are shown in negative, bone dark on a light ground: the fixed images of 1681048_1178032 and 3702146_0679150 (none of the twenty development images). A method that compares grey levels as they are meets an inverted pair there: greedy (NCC) leaves both pairs worse than no registration (5.0 and 3.4 mm against 2.6 and 2.2) and improves the eight others, while ANTs' SyN, whose local correlation is squared, improves all ten (1.5 and 2.0 mm on these two).",
+  "The unit is the millimetre of the viewer's ruler. The images show no scale: for each image the provider measured the length in pixels of the viewer's ruler beside the image on the screen (192 to 349 pixels, found by their code as the longest vertical line in that region) and divided it by the length the ruler shows (6 to 11 cm). This pixel equivalent (datasets.xlsx) gives the spacing, 10 / pixel equivalent mm: 0.346 to 0.390 mm on the 40 images built, 0.17 to 0.50 mm across the archive. Checked here on the endplate lengths the spreadsheet gives in pixels for all 4963 images: the upper endplates of C3 to C6 measure a median of 78 pixels on the images of under 0.30 mm a pixel and 50 on the others, but 18.2 to 19.4 mm in every group of pixel size once scaled, 20.3 mm for the men and 17.4 for the women: the pixel equivalents hold. The paper does not say how the viewer calibrates its ruler, at the detector or at the patient: a millimetre here may hold the radiograph's magnification. A pixel is about 0.36 mm, and no keypoint is placed finer.",
+  "The keypoints are 23 an image, placed in labelme on the image as delivered (the JSON embeds the same pixels): the centre of C2, the two corners of its lower endplate, and the four corners of the vertebral bodies of C3 to C7, where the upper and lower endplates meet the front and back edges. The upper endplate of C2 and C1 are left out, their outlines unclear on radiographs (the paper). One spine surgeon (3 years of experience) placed them on all 4963 images; a second (3 years), a third (6) and a fourth (12) reviewed them in turn, each setting aside the images to change and passing the others on; all four discussed and agreed the changes, and a senior spine surgeon reviewed last (the paper). Every image holds the 23 points once each, checked by the provider's script and here on the 40 built.",
+  "The paper gives no agreement between readers. On the same corners of lateral cervical radiographs, three radiologists placing them independently came within 1 mm of each other for 79 to 86% of the points and within 2 mm for 97 to 98% (Yan et al. 2022): the truth's own error is about a millimetre or less. The centre of C2 has no edge to mark it and is the loosest point.",
+  "The two images come each on its own grid at the origin, the keypoints of a test pair 5 to 48 mm apart. The corpus aligns them once: the least-squares affine transform on the 23 keypoint pairs, the corpus's linear alignment between two subjects (its scales along its two axes run from 0.76 to 1.16 on the test pairs). ANTs' affine stage on mutual information, which uses no annotation and sees the whole screen, left the test pairs 2.6 to 28.5 mm apart (0598144_4354173 at 16.5 mm against 5.3 as delivered): the keypoints therefore prepare the pair, the same way for every method.",
+  "What is left on the 10 test pairs: TRE 3.1 mm (1.7 to 5.8), rTRE 0.0092, what no affine transform takes out, the curvature and posture of two necks. The two pairs of a lordotic and a kyphotic neck keep the most (5.3 and 5.8 mm); 0675150_2354127 and 4435024_3119137 keep 1.7 and 2.0 mm, about twice the truth's own error. The points lie on the bodies of six vertebrae: the board measures them, not the skull, the soft tissue or the posterior elements.",
+  "The paper derives 77 measurements from the keypoints; it registers nothing: no outside number to compare with. Built from the Science Data Bank record published on 15 May 2024 (titled V3.0): prepare.py reads only the cases' members of the two archives, by HTTP ranges, without an account."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0.5
+   }
+  }
+ },
+ "cases": [
+  "0598144_4354173",
+  "0675150_2354127",
+  "1632046_0459137",
+  "1681048_1178032",
+  "2321127_2732132",
+  "3436140_2137124",
+  "3547142_1225033",
+  "3702146_0679150",
+  "4435024_3119137",
+  "4931036_4849034"
+ ]
+}
