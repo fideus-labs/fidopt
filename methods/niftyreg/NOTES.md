@@ -35,7 +35,7 @@ Modalities: ignored. No per-dataset tuning. Threads: OpenMP, `OMP_NUM_THREADS`.
 Grids: NiftyReg works in world space with the NIfTI sform, so a moving image on another grid, oblique or anisotropic,
 is passed as is. The adapter only rewrites both images as float32 NIfTI (NiftyReg reads NIfTI only; `.mha` inputs).
 
-Guard: 3D scalar images only (the 2D and multi-channel COMULIS cases are refused), finite output.
+Guard: finite output.
 
 ## Conversion to the benchmark's DVF, and its proof
 
@@ -69,19 +69,61 @@ Wrong readings miss t by 12.1 mm (negated), 5.0 (components reversed), 11.7 (RAS
 8.6 (spacing reversed), 2.9 (spacing ignored).
 
 **2D** (2026-10-12). `reg_f3d` registers a 2D pair as it is, with a 2D control-point grid, and `reg_transform -disp`
-writes a 2D displacement; in 2D the sign change is diag(-1, -1). NMI reads one value a pixel: a colour or multiband
-image (a fundus photograph) is registered as the mean of its components. `imbench check niftyreg` on the 2D colour
-pair (spacing 0.7 x 2.5 mm, index axes turned by 215 degrees, t = (5, -3) mm): 0.08 mm from t on the fixed grid,
-0.02 mm on another grid; every wrong reading misses by 3.4 mm or more.
+writes a 2D displacement; in 2D the sign change is diag(-1, -1). A colour or multiband image (a fundus photograph)
+goes in as its components, the channels of one NIfTI along its 4th axis (NiftyReg's time points; a 2D image is given a
+third axis of one voxel). With no similarity named, `reg_f3d` puts NMI on every channel with weight 1 and normalises
+the weights to a sum of 1 (`CheckParameters`, `reg-lib/_reg_base.cpp`): it registers the mean of the per-channel NMIs,
+each channel with its own joint histogram. `imbench check niftyreg` on the 2D colour pair (spacing 0.7 x 2.5 mm, index
+axes turned by 215 degrees, t = (5, -3) mm): 0.03 mm from t on the fixed grid, 0.02 mm on another grid; every wrong
+reading misses by 3.4 mm or more. NiftyReg's own warped image equals the moving channels warped through the adapter's
+field (FIRE S53, green channel: median difference 0.08 grey level, 99th percentile 0.8).
 
 NiftyReg 2.0.0 refuses an image with a side above 2048 voxels: `reg_tools_kernelConvolution`, which smooths the
 pyramid and the gradient, stops with "This function does not support images with dimensions larger than 2048"
 (`reg-lib/cpu/_reg_tools.cpp`). Every FIRE photograph is 2912 pixels wide, and every case failed so. Such an image is
 now registered on its own grid coarsened evenly to a side of 2048 (linear resampling, no smoothing first), and the
 field goes back onto the fixed grid by linear interpolation, as the corrField adapter does with its voxel budget. A
-FIRE pair is thus registered at 1.42 pixels a voxel: a cost of resolution the other tools do not pay. Its FIRE line
-was worse than no registration (10.5 px against 9.9), for reasons that are not the size, and is withheld until
-that is understood: a baseline worse than no registration is a fault to find, not a result.
+FIRE pair is thus registered at 1.42 pixels a voxel: a cost of resolution the other tools do not pay.
+
+**FIRE: why the first line was worse than no registration** (2026-10-12). The adapter first registered a colour
+photograph as the mean of its components: 10.55 px on the test pairs against 9.95 unregistered, 11.99 against 9.35 on
+the development pairs (every choice below was made on these ten pairs; the test pairs ran once, at the end). The mean
+is mostly the red channel: R carries 57 % of its variance (median over the 20 development images, 43 % at least), and
+the red channel of a fundus photograph holds the light and the choroid at large scale, few vessels (its detail finer
+than 15 px is 0.12 of its coarse variation, green's 0.28). How that pattern in one photograph relates to the other's
+changes across the pair, so NMI aligned it, and the frames where the photographs end, rather than the vessels: the
+field stretched the moving photograph at the edges of the overlap, where most points lie (P39: |log J| > 0.5 on 2.8 %
+of the fixed mask, 0.3 % with the channels). NMI on one channel alone: red 14.07 px, blue 11.40, green 6.35.
+
+| development pairs, mean TRE (no registration 9.35 px) | on the mean of R, G, B | on R, G, B as channels |
+|---|---|---|
+| as is | 11.99 (the first adapter) | **8.17** (kept: 9 of 10 pairs better than unregistered, S53 6.30 -> 14.64) |
+| NaN outside each image's field-of-view mask | 11.72 | 8.40 |
+| a Gaussian of 0.5 coarse pixel before the coarsening to 2048 | 10.55 | 8.66 |
+| the fixed mask as `-rmask` | 10.21 | |
+| NaN outside the moving mask only / the fixed mask only | 13.18 / 12.84 | |
+| luminance instead of the mean, BT.601 / BT.709 | 11.26 / 10.23 | |
+
+NaN is NiftyReg's mark for a pixel without value (its default padding, `reg_tools -nan`): its NMI, the NMI gradient and
+the pyramid's smoothing skip it. It gains nothing here, and the masks stay unused, as in the other default adapters.
+`-fmask` does nothing in `reg_f3d` without `-vel` (`reg_f3d::SetFloatingMask` is empty in `reg-lib/_reg_f3d.h`; only
+`reg_f3d2` reads it): the earlier masked runs (P33 10.3, S19 10.7, P35 22.2) masked the reference alone, with the
+moving frame and the alignment's zero fill still in the histogram. The green channel alone (6.35, 6.58 with NaN
+outside the masks) is the usual choice for fundus photographs: a setting chosen for the task, a variant if ever
+shown, not the default. 8 threads or 24 give the same TREs to the last digit.
+
+Test pairs, run once with the channels (8 threads): **9.16 px** against 9.95 unregistered (ANTs 6.41, greedy 6.50),
+7 of 10 pairs better; SDlogJ in the mask 0.154 (0.197 with the mean), 0.03 % folds; 21 s and 1.0 GB a pair.
+
+| pair | A09 | P07 | P11 | P22 | P33 | P35 | P46 | S04 | S19 | S57 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| no registration | 7.17 | 12.54 | 18.14 | 15.09 | 10.64 | 18.86 | 11.69 | 2.94 | 1.25 | 1.17 |
+| mean of R, G, B | 5.99 | 10.82 | 15.41 | 15.39 | 17.94 | 19.95 | 10.95 | 3.47 | 2.71 | 2.84 |
+| R, G, B as channels | 9.92 | 10.70 | 17.81 | 11.28 | 8.87 | 19.72 | 8.62 | 1.85 | 1.15 | 1.70 |
+
+A scalar image takes the same path as before: the fields of five 3D cases (three of L2R_HippocampusMR, one of
+L2R_AbdomenMRCT, SynthRAD_BrainMRCT brain_1BA014) are the same bit for bit with the adapter before and after, and the
+3D check gives the values of Proof 2.
 
 ## Validation through the benchmark's scorer (CPU, 8 threads)
 

@@ -33,7 +33,8 @@ run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_M
   is already aligned, rigidly for one patient and by an affine transform between two subjects, so run only your
   deformable stage. A method never sees the ground truth. On a 2D dataset the images are 2D, as the provider
   delivers them: a colour or multiband image is one vector a pixel. If your tool reads one value a pixel, convert in
-  `run.sh` and say how there (the ANTs, NiftyReg and Demons adapters take the mean of the components).
+  `run.sh` and say how there (the ANTs and Demons adapters take the mean of the components); if it reads several, give
+  it the components (the greedy and NiftyReg adapters).
 - **Output.** `OUTDIR/DVF.nii.gz`, a float32 image on the fixed image's grid with one component per dimension (3, or 2
   on a 2D dataset). Each voxel holds the displacement `u` in millimetres (in the dataset's unit on a 2D dataset)
   along the world axes (ITK, LPS): the fixed point `x` matches `x + u(x)` in the moving image. This is what

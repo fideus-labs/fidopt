@@ -258,8 +258,9 @@ and `FireANTs_SyN` and `Generic_Rigid_BSpline` kept their linear stages. The nex
 
 **Same inputs.** The pair, the modality of each image (`ct`, `cbct`, `mr`, `us`) and the dataset's masks. A method
 is not run on a modality it does not take (`"modalities"` in `method.json`), nor on a 2D dataset unless it names 2D in
-`"dimensions"`. A 2D colour image is given as it is: an adapter whose tool reads one value a pixel converts it (ANTs,
-NiftyReg and Demons take the mean of its components; greedy weighs the components itself), and its `run.sh` says so.
+`"dimensions"`. A 2D colour image is given as it is: an adapter whose tool reads one value a pixel converts it (ANTs
+and Demons take the mean of its components), one whose tool reads several passes them on (greedy weighs the components
+itself, NiftyReg registers them as the channels of one image), and its `run.sh` says so.
 
 **One job at a time.** A GPU method runs alone on its GPU; CPU methods run on a stated number of threads
 (`results/<machine>/machine.json`).
