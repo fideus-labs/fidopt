@@ -147,9 +147,10 @@ network weights, checked against their hash), `run.sh` registers one pair, `meth
 licence and paper, and `NOTES.md` says exactly what runs and how it compares with the official configuration.
 
 Every baseline is also a [KonfAI app](https://huggingface.co/VBoussot/ImpactReg), checked against its `methods/`
-line: the same authors' code at the same pin, the settings in a `Prediction.yml`. `pip install konfai-apps`, then
-`konfai-apps infer VBoussot/ImpactReg:ANTs_SyN -i fixed.nii.gz -i moving.nii.gz -o out` registers a pair anywhere;
-`imbench run konfai_app@ANTs_SyN <dataset>` runs it through the benchmark.
+line: the same authors' code at the same pin, the settings in a `Prediction.yml`. They run like the IMPACT-Reg
+presets: `impact-reg-konfai register ANTs_SyN -f fixed.nii.gz -m moving.nii.gz -o out`, or with konfai-apps alone,
+`konfai-apps infer VBoussot/ImpactReg:ANTs_SyN -i fixed.nii.gz -i moving.nii.gz -o out`;
+`imbench run konfai_app@ANTs_SyN <dataset>` runs one through the benchmark.
 
 ## Quick start
 
