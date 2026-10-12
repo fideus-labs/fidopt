@@ -163,6 +163,7 @@ another. What changes is the "no registration" line, which becomes the best line
 | FIRE | rigid, least squares on the ten point pairs (ANTs' rigid left every pair as delivered) | 9.9 px (1.2 to 18.9) |
 | COph100 | rigid, least squares on the ten point pairs; the infant's retina grows between sessions, left to the methods | 9.4 px (3.1 to 20.2) |
 | CSXA | affine, least squares on the 23 keypoints (ANTs' affine left one pair worse than delivered) | 3.1 mm (1.7 to 5.8) |
+| AarizCeph | affine, least squares on the 29 landmarks | 3.8 mm (2.4 to 6.1) |
 
 Between two subjects the affine fit the protocol prefers fails on several of these datasets: the centres are too few
 or lie on one line (the four tissue labels of UltraCortex, the discs of a spine), or a field of view that cuts the

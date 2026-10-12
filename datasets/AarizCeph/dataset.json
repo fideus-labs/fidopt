@@ -1,0 +1,133 @@
+{
+ "title": "Aariz cephalograms",
+ "description": "Lateral cephalograms, 2D radiographs of the head seen from the side, of two orthodontic patients, both from one device, with 29 landmarks of bone, teeth and soft tissue placed by orthodontists on each (the test split of the Aariz dataset).",
+ "anatomy": "head and neck",
+ "setting": "inter-patient",
+ "modalities": [
+  "xray",
+  "xray"
+ ],
+ "dimension": 2,
+ "unit": "mm",
+ "aligned": false,
+ "alignment": "landmarks-affine",
+ "split": "10 pairs drawn among the 30 outside development, by device; the 40 pairs are made of the provider's test split and of the three devices whose pixel size holds (prepare.py)",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "ART Plus (BLUEX), 0.1 mm a pixel": [
+    "cks2ip8fq29zp0yuf7cxd3bz2_cks2ip8g62b7l0yufg4h03k4a",
+    "cks2ip8fq2a040yufdl20fomx_cks2ip8g12auj0yuf0ivx85x6",
+    "cks2ip8fr2a2r0yuf718nerfe_cks7u9tyf5z5g0yto3kvl0waz",
+    "cks2ip8fr2a4p0yuffc5t82n9_cks2ip8fz2anl0yufe59x6gbe",
+    "cks2ip8fs2a5o0yuf57hj23ih_cks2ip8g32avx0yuf1buw82up",
+    "cks2ip8ft2a9z0yuff4zy2rlu_cks2ip8fz2aq80yuf2pz61jh3",
+    "cks2ip8ft2aa90yuf097z2qmt_cks2ip8g62b7b0yuffrlb7xa1",
+    "cks2ip8ft2abx0yufa6de8q13_cks2ip8fz2aqd0yufezrmgjit",
+    "cks2ip8fw2aea0yuf1cv2clb1_cks2ip8fy2ajz0yufh35h14xu",
+    "cks2ip8fx2agi0yufhc8i501s_cks2ip8g02arm0yufhgwvdwo2",
+    "cks2ip8fx2ahw0yufhn9xb0jn_cks2ip8fz2anv0yufdoup0vpn",
+    "cks2ip8fy2al80yuf9w4x9x27_cks2ip8g52b3u0yuf558g4ihc",
+    "cks2ip8fy2amm0yufgnfi05dg_cks2ip8fq29zz0yuf15jsfhlu",
+    "cks2ip8fz2ao00yuf0p085exq_cks2ip8g42b030yufalnk3n9m",
+    "cks2ip8fz2ap40yufh17426v6_cks2ip8g32awh0yuf4laacm47",
+    "cks2ip8fz2aqi0yufd759dhwz_cks2ip8g02arh0yufgha87gam",
+    "cks2ip8g02asq0yuf59owfht0_cks2ip8fy2aju0yuf8lqu1038",
+    "cks2ip8g12auy0yufg7dscg3r_cks2ip8fy2ald0yufglun6tq4",
+    "cks2ip8g32aw20yufcvum9zg4_cks2ip8fw2aek0yufd5l89lt6",
+    "cks2ip8g32ax10yufafcahymx_cks2ip8fp29yl0yuf6ry9266i",
+    "cks2ip8g42aze0yuffg2368n3_cks2ip8fy2ak90yuf23jt2wlv",
+    "cks2ip8g42b0d0yufb9vwfwlc_cks2ip8fr2a5e0yuf2k3vg7m5",
+    "cks2ip8g42b0s0yuf23y8917i_cks2ip8g32av80yuf73500e1b",
+    "cks2ip8g62b6w0yuffpy96gut_cks7u9tyf5z5l0yto9w6200ja",
+    "cks2six6b2eqx0yuf8xmh1f10_cks2ip8fx2ai10yuf60ue28fy",
+    "cks7u9tyg5z7j0ytobkyxce57_cks2ip8fr2a3g0yufgxtf43y5",
+    "cks7w6yay4sp00yrp1ebg8fol_cks2ip8g72bas0yuf5i1scd3h"
+   ],
+   "ProMax 2D (Planmeca), 0.139 mm a pixel": [
+    "cl5lc0isc127g072u23n3bcec_cl5lc0isd1298072u53z31emu",
+    "cl5lc0isc127k072u64uvg8es_cl5lc0ise12bw072u5qa90f12",
+    "cl5lc0isd128w072u4hvg4n8y_cl5lc0ise12bs072u9zb31kau"
+   ],
+   "ProMax with ProTouch (Planmeca), 0.139 mm a pixel": [
+    "cl5lg05uc0162074kcqzl2n56_cl5lg05ue0182074k2efjh49e",
+    "cl5lg05uc016m074k8tltapbp_cl5lg05uf019m074k8q27h7oy",
+    "cl5lg05uc0172074kbu3r0s02_cl5lg05ul01gm074k2rztekih",
+    "cl5lg05ud017a074k37pdhlni_cl5lg05ur01lm074kaznu2ncg",
+    "cl5lg05ue018u074kaazdbrpb_cl5lg05ul01g6074k007y5xhr",
+    "cl5lg05uj01cy074kbtgnglzs_cl5lg05up01k2074khosl9t1j",
+    "cl5lg05ul01ga074kg2k84v0q_cl5lg05uc016y074kh0952gjo",
+    "cl5lg05ul01gq074kb4xm8mml_cl5lg05un01hm074k3dwy9l5q",
+    "cl5lg05up01jy074kdce33nfb_cl5lg05uh01c6074k074j7dur",
+    "cl5lg05uq01ka074k6w2h75zi_cl5lg05ug01b2074kf0h42t6e"
+   ]
+  }
+ },
+ "development": [
+  "cks2ip8fr2a4p0yuffc5t82n9_cks2ip8fz2anl0yufe59x6gbe",
+  "cl5lg05ul01gq074kb4xm8mml_cl5lg05un01hm074k3dwy9l5q",
+  "cks7u9tyg5z7j0ytobkyxce57_cks2ip8fr2a3g0yufgxtf43y5",
+  "cks2ip8fx2ahw0yufhn9xb0jn_cks2ip8fz2anv0yufdoup0vpn",
+  "cl5lg05ud017a074k37pdhlni_cl5lg05ur01lm074kaznu2ncg",
+  "cks2ip8fy2al80yuf9w4x9x27_cks2ip8g52b3u0yuf558g4ihc",
+  "cks2ip8fr2a2r0yuf718nerfe_cks7u9tyf5z5g0yto3kvl0waz",
+  "cks2ip8g42aze0yuffg2368n3_cks2ip8fy2ak90yuf23jt2wlv",
+  "cl5lg05uc016m074k8tltapbp_cl5lg05uf019m074k8q27h7oy",
+  "cks2ip8g32aw20yufcvum9zg4_cks2ip8fw2aek0yufd5l89lt6"
+ ],
+ "truth": {
+  "landmarks": "the 29 cephalometric landmarks of the dataset's senior orthodontists' file on each image, 15 of bone, 8 of teeth and 6 of soft tissue: traced by two junior orthodontists each on their own, then reviewed and corrected by two senior orthodontists (Khalid et al. 2025)",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.6084/m9.figshare.27986417",
+  "https://doi.org/10.1038/s41597-025-05542-3",
+  "https://arxiv.org/abs/2212.04808",
+  "https://github.com/manwaarkhd/aariz"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "notes": [
+  "The radiographs are those of 1000 patients aged 12 to 62 in orthodontic treatment at the Islamic International Dental College (Riphah International University, Islamabad), taken with seven devices and chosen among 3500 by junior orthodontists: all permanent teeth erupted up to the first molars, none missing, extracted, impacted or heavily restored, no cleft, syndrome or dentofacial deformity, the cervical spine shown down to the fourth vertebra (the paper's table 3). The provider splits them into 700 training, 150 validation and 150 test images, each device spread evenly.",
+  "The pairs come from the 150 test images only: the dataset is a benchmark of landmark detection, and a method built on a detector trained on its training split would know the truth of those images.",
+  "The unit is the millimetre on the radiograph, from the pixel size the provider gives for each device (cephalogram_machine_mappings.csv; the paper's table 2 prints 1.139 mm for the ProMax 2D, the CSV 0.139). Checked here on the senior landmarks of all 1000 images: at those pixel sizes the distance from sella to nasion is 61 to 83 mm on every ART Plus, ProMax 2D and ProMax with ProTouch image (medians 72.2, 73.4 and 70.8 mm), and the medians of six other distances agree within 3% between the three devices. The four others give medians of 24 mm (Hyperion X5, on all its BMP and 50 of its 58 JPEG files: the device's files come at two scales), 30 mm (Smart3D), 45 mm (Veraviewepocs 2D) and 118 mm (Rotograph EVO), the same factor on every distance: their files were saved at another scale than the CSV gives, so their millimetres are wrong, and they are not in the corpus. The ProMax JPEGs carry a density of 199 dpi (0.128 mm), which prepare.py replaces by the CSV's 0.139 mm, the size at which their anatomy matches the ART Plus.",
+  "A case is two patients imaged by one device: the test images of a device are put in the order of sha256(\"2026:AarizCeph:<id>\") and paired two by two, each patient in one pair only, one ART Plus image left over. That makes 40 pairs: 27 ART Plus, 3 ProMax 2D and 10 ProMax with ProTouch. The draw takes the devices in proportion: 7 ART Plus, 1 ProMax 2D and 2 ProMax with ProTouch test pairs; the development pairs are 7 ART Plus and 3 ProMax with ProTouch.",
+  "The images stay as delivered. The ART Plus ones used here are PNGs of 1904 to 1976 by 2201 to 2225 pixels with three equal 8-bit components a pixel (a method that needs one value a pixel makes it in its own adapter), showing the face and the front of the skull, several with horizontal line artefacts; the ProMax ones are grey JPEGs of 2091 to 2093 by 1592 or 1937 pixels showing the whole head. Both show the ear rods and the nasion rest of the cephalostat. No mask.",
+  "The landmarks are the senior orthodontists' file of each image: 15 of bone (sella, nasion, orbitale, porion, gonion, the chin, ...), 8 of teeth (incisor tips and apices, premolar and molar cusps) and 6 of soft tissue (the soft-tissue nasion, the nose, the lips and the chin), defined in the paper's table 4. Two junior orthodontists (five years of practice) traced every image, each on their own, in three rounds: after the first, the 601 images where critical landmarks differed by more than 50 pixels (about 5 mm) were traced again under the supervision of the expert orthodontists, then the lower incisor tip was corrected on 12 images. Two senior orthodontists (7 to 10 years) then reviewed and corrected the tracings in three rounds of their own, each taking one junior's tracings on half of the images and the other's on the other half. The dataset ships the mean of the two juniors' tracings and the mean of the two seniors' corrected ones (Khalid et al. 2025).",
+  "The paper and the provider's code take the mean of the junior and senior files as the ground truth; the corpus takes the senior file, the tracing after correction, since the mean keeps half of each correction. Checked here on all 1000 images: 55% of the senior points sit where the juniors' mean put them, the others moved by a median of 0.68 mm (0.49 mm on average over all points, as the paper reports), 251 of the 29,000 by more than 5 mm and 4 by more than 20 mm, up to 145 mm.",
+  "How good the points are, from the paper: on a subset of 100 images done again, the seniors' second reading differs from their first by a mean of 1.21 and 1.35 mm (its table 6), the juniors' by 1.47 and 1.65 mm (table 5); the two seniors differ by 0.43 mm and the two juniors by 0.33 mm, after rounds meant to bring them together. The paper's millimetres come from the CSV's pixel sizes (its 0.494 mm between the junior and senior files is what those give over all 1000 images), on images of all seven devices. A point is good to a little over a millimetre.",
+  "The two patients come each on their own grid, in their own position and size. The corpus aligns them once: the least-squares affine transform on the 29 landmark pairs, as between two subjects elsewhere in the corpus (AFIDs). The scored points therefore prepare the pair, the same way for every method, and take out all that an affine map can: what is left is the difference in shape between two heads. On the 10 test pairs the least-squares rigid fit would leave 5.5 mm.",
+  "What is left on the 10 test pairs: TRE 3.8 mm (2.4 to 6.1), rTRE 0.012, the 95th percentile of a pair's points 7.3 mm on average. That is about three times the seniors' repeat error, twice on the closest pair: there is room, though no method can be expected to go much below the points' own error.",
+  "29 points over the face, the jaws and the skull base: they say nothing of the cranial vault, the back of the head or the spine, nor of the image between the points.",
+  "The paper and its challenge (CEPHA29, 2023) rank landmark detection, not registration, and the pairing is ours: no outside number to compare with."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.txt",
+   "moving_landmarks": "moving_landmarks.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
+ "cases": [
+  "cks2ip8fq2a040yufdl20fomx_cks2ip8g12auj0yuf0ivx85x6",
+  "cks2ip8fs2a5o0yuf57hj23ih_cks2ip8g32avx0yuf1buw82up",
+  "cks2ip8ft2a9z0yuff4zy2rlu_cks2ip8fz2aq80yuf2pz61jh3",
+  "cks2ip8ft2aa90yuf097z2qmt_cks2ip8g62b7b0yuffrlb7xa1",
+  "cks2ip8fz2ao00yuf0p085exq_cks2ip8g42b030yufalnk3n9m",
+  "cks2ip8g12auy0yufg7dscg3r_cks2ip8fy2ald0yufglun6tq4",
+  "cks7w6yay4sp00yrp1ebg8fol_cks2ip8g72bas0yuf5i1scd3h",
+  "cl5lc0isd128w072u4hvg4n8y_cl5lc0ise12bs072u9zb31kau",
+  "cl5lg05uc0162074kcqzl2n56_cl5lg05ue0182074k2efjh49e",
+  "cl5lg05up01jy074kdce33nfb_cl5lg05uh01c6074k074j7dur"
+ ]
+}

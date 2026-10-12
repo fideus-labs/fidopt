@@ -189,7 +189,8 @@
  "radiographs-inter": {
   "title": "Radiographs (2D), inter-patient",
   "datasets": [
-   "CSXA"
+   "CSXA",
+   "AarizCeph"
   ]
  },
  "synthrad-mr-ct": {

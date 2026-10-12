@@ -12385,25 +12385,6 @@
   "reason": "simulated 2D breast CT phantoms; a known warp on simulated textures adds nothing the known-warp sets lack"
  },
  {
-  "name": "Aariz",
-  "url": "https://figshare.com/articles/dataset/Aariz_Cephalometric_Dataset/27986417",
-  "domain": "2D",
-  "problem": "Lateral cephalograms from 7 devices; inter-subject",
-  "pairs": "1,000 images",
-  "truth": "29 landmarks (incl. soft tissue) and CVM stage by clinical experts",
-  "both": true,
-  "access": "direct",
-  "licence": "CC BY 4.0 (figshare API)",
-  "use": "open",
-  "size": "2.1 GB",
-  "published": "Landmark detection",
-  "status": "to build",
-  "note": "Top pick for 2D: open, large, multi-device.",
-  "other_tasks": [],
-  "reason": "1,000 lateral cephalograms from 7 devices with pixel sizes, 29 orthodontist landmarks each; CC BY 4.0 figshare zip (2.1 GB), no account; least-squares affine between subjects leaves 4.1 mm: first set of a new radiograph track",
-  "priority": 1
- },
- {
   "name": "AASCE 2019 / SpineWeb Dataset 16",
   "url": "https://zenodo.org/records/4413665",
   "domain": "2D",
