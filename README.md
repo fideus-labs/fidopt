@@ -11,8 +11,8 @@
 
 <p align="center">
   <a href="https://github.com/fideus-labs/ImagingBenchmarks/actions/workflows/tests.yml"><img src="https://github.com/fideus-labs/ImagingBenchmarks/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
-  <img src="https://img.shields.io/badge/datasets-87-3d6bff" alt="87 datasets">
-  <img src="https://img.shields.io/badge/test%20pairs-940-3d6bff" alt="940 test pairs">
+  <img src="https://img.shields.io/badge/datasets-89-3d6bff" alt="89 datasets">
+  <img src="https://img.shields.io/badge/test%20pairs-949-3d6bff" alt="949 test pairs">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-0e1a42" alt="Apache 2.0"></a>
 </p>
 
@@ -38,7 +38,7 @@ trusted service how good it is, and iterate, the way a person submits to a chall
 
 It takes the whole evaluation off your hands and keeps it the same for everyone.
 
-- **One corpus, built once.** 87 datasets and 940 test pairs, with official splits where they exist and a seeded draw
+- **One corpus, built once.** 89 datasets and 949 test pairs, with official splits where they exist and a seeded draw
   elsewhere, a checksum for every file, no image in two datasets, and every pair aligned the same way for every
   method. You fetch cases; you do not prepare data.
 - **Ground truth made by people.** Every main track is scored on labels or landmarks that experts drew, placed or
@@ -58,7 +58,7 @@ It takes the whole evaluation off your hands and keeps it the same for everyone.
 - **More methods, more datasets.** Since the pipeline is ours, you compare with every baseline on every dataset of
   the corpus in the time it used to take to set up one.
 - **Tuning in plain sight.** Defaults compete with defaults; settings chosen for a task are a separate line, shown
-  next to the board and never ranked with it. Across 87 datasets, how much a method owes to one dataset shows.
+  next to the board and never ranked with it. Across 89 datasets, how much a method owes to one dataset shows.
 - **Methods you can reuse.** A method on the official board is a KonfAI app, published with its line: see below.
 
 ## Three tasks, one set of contracts

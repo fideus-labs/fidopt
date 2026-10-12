@@ -3449,28 +3449,6 @@
   "reason": "its images or its truth are not released"
  },
  {
-  "name": "Pelvic CT/MRI corresponding landmarks (LUMC interobserver study)",
-  "url": "https://doi.org/10.4121/b49aadc1-e435-4d67-a7d2-460d9ed02558.v1",
-  "domain": "pelvis",
-  "problem": "CT-CT, MRI-CT and MRI-MRI of the pelvis, same patient (cervical cancer)",
-  "pairs": "scan pairs of 9 patients, 5 per setting",
-  "truth": "23 reference landmarks per pair; 8 to 13 observers (RTTs, PhD students) placed each corresponding point",
-  "both": true,
-  "access": "direct",
-  "licence": "CC BY-NC-ND 4.0",
-  "use": "non-commercial",
-  "published": "Observer spread only: median 3.0 mm CT-CT, 5.6 mm MRI-CT, 2.6 mm MRI-MRI on soft tissue (Radiother Oncol 2026)",
-  "status": "planned",
-  "note": "Small, but multi-observer points give the truth's own error, including MRI-CT.",
-  "other_tasks": [
-   {
-    "task": "synthesis",
-    "how": "two modalities of the same patient; listed for synthesis as Pelvic CT/MRI corresponding landmarks (LUMC)"
-   }
-  ],
-  "reason": "being built as PelvisLandmarks; its download waits for the end of 4TU.ResearchData's maintenance"
- },
- {
   "name": "PENGWIN 2026 Task 3 (pelvic fracture reduction planning)",
   "url": "https://zenodo.org/records/19734383",
   "domain": "pelvis",

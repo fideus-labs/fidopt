@@ -14,7 +14,7 @@ that service, reached through an MCP server, for three tasks that share one set 
 | Segmentation | an image and its modality | a label map | labels drawn by people | Dice, surface distance |
 | Synthesis | an image of one modality (MR, CBCT) | the image of another (CT) | the real image of that modality | MAE, SSIM, and segmentation or dose computed on the synthetic image |
 
-Registration comes first because it is built: 87 datasets, 940 test pairs, a dozen baselines run from their authors'
+Registration comes first because it is built: 89 datasets, 949 test pairs, a dozen baselines run from their authors'
 code, one scorer, convention checks. Segmentation and synthesis reuse the same machinery. Their candidates are listed like
 registration's: `datasets/screening_segmentation.json` (1,080 datasets) and `datasets/screening_synthesis.json` (278),
 and the SynthRAD sets of the corpus are synthesis data already.

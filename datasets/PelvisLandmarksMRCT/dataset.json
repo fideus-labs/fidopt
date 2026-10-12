@@ -1,0 +1,71 @@
+{
+ "title": "Pelvic landmarks MR/CT (LUMC)",
+ "description": "T2-weighted MR of the pelvis of one cervical cancer patient with a brachytherapy applicator in place (fixed) and a CT of her pelvis seven weeks earlier (moving), with corresponding landmarks placed by people on both (LUMC interobserver study of landmark placement).",
+ "anatomy": "pelvis",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "ants",
+ "split": "the four MRI-CT pairs of P06 to P09, all test pairs: every patient is in one, none is left for development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [],
+ "truth": {
+  "landmarks": "23 anatomical landmarks defined for pelvic MRI, 10 of them on bone: on the MRI the reference point, placed by an experienced radiation therapy technologist and verified by a gynaecological radiation oncologist; on the CT the geometric median of the 5 to 7 observers' placements, the study's own consensus. 21 to 23 a pair",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.4121/b49aadc1-e435-4d67-a7d2-460d9ed02558.v1",
+  "https://data.4tu.nl/datasets/b49aadc1-e435-4d67-a7d2-460d9ed02558/1",
+  "https://doi.org/10.1016/j.radonc.2026.111430",
+  "https://ir.cwi.nl/pub/36285"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-ND 4.0",
+ "use": "non-commercial",
+ "licence_note": "The 4TU.ResearchData record and the archive's LICENSE give CC BY-NC-ND 4.0 (the paper itself is CC BY). No derivative may be shared: the corpus converts the images to NIfTI, computes the observers' consensus and resamples the moving image onto the fixed grid, so the built pairs serve non-commercial use where they are built and are not shared, the private Hugging Face copy included, unless the authors (Tanja Alderliesten and Georgios Andreadis, LUMC) say this is no derivative or agree to it.",
+ "notes": [
+  "One of two datasets made from the study, with PelvisLandmarksCT; each image is in one case only. The study's MRI group holds five patients, P05 to P09, each with two MRIs and a CT, and the observers annotated the CT and the second MRI against the first. One pair a patient is kept, the MRI-CT one: the MRI-MRI pairs share its fixed image, and no registration leaves them 3.9 to 4.3 mm apart (aligned on their landmarks or by ANTs), only 2.4 to 2.7 times the truth's own error (1.6 mm). P05's pair is left out: its CT is the full-bladder CT of PelvisLandmarksCT/P05 (one series stored twice), where 13 observers placed its points against 6 here.",
+  "The study (Andreadis et al., Radiotherapy and Oncology 2026) gave each observer the first MRI with its 23 reference points shown, rigidly registered to the CT, and asked for the corresponding point of each on the CT, in RayStation 10B. Eight observers took part in the MRI group, 6 radiation therapy technologists and two PhD students; one technologist annotated only P06 and P07, another only P09. The moving point is the geometric median of their placements, the study's estimate of the true location, which outliers do not pull; the fixed point is the reference placement, one person's checked by a second, which defines the landmark.",
+  "The truth is the weakest of the study's settings, MRI and CT showing the tissue differently. The observers' placements lie a median 1.5 mm from their geometric median on bone and 5.6 mm on soft tissue (the paper's table 2, over the setting's five patients), some more than 50 mm away (the paper names the left uterine artery). Drawing the observers again with replacement (1,000 draws), the geometric median moves a mean 3.3 mm (2.1 to 5.0 a case; 1.1 on bone, 4.9 on soft tissue, at most 15.9 on one landmark of P07). Six or seven observers a patient, 5 to 7 placements a landmark after the exclusions.",
+  "The study's exclusions are applied as its code lists them: placements of the sacral junctions S2/S3 and S3/S4 where observers took one vertebra for the next (P06, P08, P09), and S1/S2 on P08, too close to the edge of the CT's field of view. S1/S2 and S2/S3 are not on P06's reference MRI, S1/S2 not on P08's. 21 to 23 pairs a case, 8 to 10 of them on bone.",
+  "The MRI and the CT come in their own frames, 145 to 220 mm apart. The corpus aligns them once with ANTs' rigid stage on mutual information, no annotation used: it leaves the bony landmarks 2.6 to 6.4 mm apart (mean of a pair), where a rigid fit to the bony landmarks alone would leave 1.5 to 2.2 mm. The least-squares rigid on all the landmark pairs was tried: on P06 and P07 the soft tissue moved 2.5 to 3 cm against the bones between the two scans, and that fit moves the pelvis to follow it, leaving the bones 14.0 and 14.5 mm apart (3.4 mm on P08 and P09). As on SpineSingleSubject, ANTs is kept. On P08 the CT's S2/S3 point falls 2 mm past the top of the MRI's field once aligned; its fixed point is inside, and it is scored like the others.",
+  "What is left at the start: 13.2 mm (8.8 to 18.2) over all the landmarks; 10.7 to 30.2 mm on soft tissue (mean of a pair), 2.6 to 6.4 on bone. That is 4.0 times the truth's own error (3.3 mm); P08 has the least room, 9.1 mm against 2.9 mm (3.1 times).",
+  "The MRI is the study's first one, a Philips Ingenia 1.5 T T2-weighted TSE, axial only, 0.53 mm in the plane and 4 mm slices over 160 mm, acquired for brachytherapy planning after the implantation of the applicator and of interstitial needles where needed. The paper has the first MRI plan fractions 1 and 2 and the second fractions 3 and 4, but P06's first MRI is dated 2019-10-14, a week after its second (2019-10-07). The CT is a pelvic CT of the same patient 47 to 53 days earlier (Philips Brilliance Big Bore, 3 mm slices, 0.84 to 1.14 mm in the plane, iodine contrast on P06 and P07 by their headers), before the brachytherapy: the applicator is in the MRI only, the content mismatch the paper names among the causes of this setting's spread. The fixed grid is the MRI's: the CT, 369 to 495 mm long, is cut to its 160 mm.",
+  "In no leaderboard as it stands: it misses the truth bar (PROTOCOL.md, \"What a main leaderboard needs\") on its four test pairs, where a main board needs ten. It passes the two other checks: people placed the points on both images, 21 to 23 a pair, and the start is 4.0 times the truth's own error.",
+  "prepare.py (in datasets/PelvisLandmarksCT) reads the points from the DICOM RTSTRUCT of each scan, in the scan's own frame. The study's tables (data/*.csv) give the moving placements in the reference scan's frame after its own rigid registration on bone masks, shifted by 500 mm, and are not used: they agree with the points built, the reference points to the micrometre and every distance between two geometric medians of a patient within 0.02 mm.",
+  "The RTSTRUCT files also hold the department's clinical contours on both scans (bladder, rectum, sigmoid, bowel, uterus, cervix and vagina, bones, body, and on the CT the femoral heads and the treatment targets, on the MRI the brachytherapy targets): who drew them is not said, and they are left out of this build. They could give a label set on both images."
+ ],
+ "cases": [
+  "P06",
+  "P07",
+  "P08",
+  "P09"
+ ],
+ "source": {
+  "prepare": "../PelvisLandmarksCT/prepare.py",
+  "layout": {
+   "fixed": "fixed_MR.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm",
+    "skip_columns": 1
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "MR to CT of the same patient after the corpus's rigid alignment, seven weeks apart, the applicator in the MR only"
+  }
+ ]
+}

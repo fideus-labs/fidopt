@@ -1,0 +1,66 @@
+{
+ "title": "Pelvic landmarks CT/CT (LUMC)",
+ "description": "Planning CT of the pelvis of one cervical cancer patient with a full bladder (fixed) and an empty bladder (moving), with corresponding landmarks placed by people on both (LUMC interobserver study of landmark placement).",
+ "anatomy": "pelvis",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "landmarks",
+ "split": "the five pairs of the study's CT group, all test pairs: every patient is in one, none is left for development",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [],
+ "truth": {
+  "landmarks": "23 anatomical landmarks defined for pelvic CT, 7 of them on bone: on the full-bladder CT the reference point, placed by an experienced radiation therapy technologist and verified by a gynaecological radiation oncologist; on the empty-bladder CT the geometric median of the 10 to 13 observers' placements, the study's own consensus. 17 to 23 a pair",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.4121/b49aadc1-e435-4d67-a7d2-460d9ed02558.v1",
+  "https://data.4tu.nl/datasets/b49aadc1-e435-4d67-a7d2-460d9ed02558/1",
+  "https://doi.org/10.1016/j.radonc.2026.111430",
+  "https://ir.cwi.nl/pub/36285"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-ND 4.0",
+ "use": "non-commercial",
+ "licence_note": "The 4TU.ResearchData record and the archive's LICENSE give CC BY-NC-ND 4.0 (the paper itself is CC BY). No derivative may be shared: the corpus converts the images to NIfTI, computes the observers' consensus and resamples the moving image onto the fixed grid, so the built pairs serve non-commercial use where they are built and are not shared, the private Hugging Face copy included, unless the authors (Tanja Alderliesten and Georgios Andreadis, LUMC) say this is no derivative or agree to it.",
+ "notes": [
+  "One of two datasets made from the study, with PelvisLandmarksMRCT; each image is in one case only. The study annotated five pairs in each of three settings: CT-CT here (P01 to P05), MRI-CT and MRI-MRI on P05 to P09. P05's full-bladder CT is also the CT of its MRI-CT pair (one series stored twice): it stays here, where 13 observers placed its points against 6 there. The MRI-MRI pairs are left out: their fixed image is the MRI of the MRI-CT pairs, and no registration leaves them 3.9 to 4.3 mm apart (aligned on their landmarks or by ANTs), only 2.4 to 2.7 times the truth's own error (1.6 mm).",
+  "The study (Andreadis et al., Radiotherapy and Oncology 2026) gave each observer the full-bladder CT with its 23 reference points shown, rigidly registered to the empty-bladder CT, and asked for the corresponding point of each on the empty-bladder CT, in RayStation 10B. Thirteen observers took part in the CT group, 11 radiation therapy technologists and two PhD students. The moving point is the geometric median of their placements, the study's estimate of the true location, which outliers do not pull; the fixed point is the reference placement, one person's checked by a second, which defines the landmark.",
+  "The truth's own error is on the moving side. The observers' placements lie a median 1.4 mm from their geometric median on bone and 3.0 mm on soft tissue (the paper's table 2, found again from the files), 118 of the 891 soft-tissue placements more than 10 mm away, up to 49 mm. Drawing the observers again with replacement (1,000 draws), the geometric median moves a mean 1.2 mm (1.0 to 1.6 a case; 0.6 on bone, 1.4 on soft tissue, at most 5.2 on one landmark of P02).",
+  "The study's exclusions are applied as its code lists them: three observers who misread the top of the uterus, one placement that put the left and right points on the same spot, and the umbilicus (P02) and the aortic bifurcation (P02, P05), just outside the visible area of one scan. On P02, P03 and P05 the empty-bladder CT is shorter (267 to 303 mm against 414 to 504 mm) and stops below the third lumbar vertebra, the lower tips of the kidneys and the aortic bifurcation: those have no placement and leave the pair. 17 to 23 pairs a case, 5 to 7 of them on bone.",
+  "The two CTs come on their own grids, in the scanner's frame of each acquisition. The corpus aligns them once: the least-squares rigid transform on the pair's own landmark pairs. ANTs' rigid on mutual information was tried first: it slid P03 109 mm along the body, and left P02 further apart than the scanner's frames (15.6 mm on the bony landmarks against 13.6 mm). The landmarks therefore prepare the pair, the same way for every method. Fitted to all of them, the transform leaves the bony landmarks 2.5 to 8.3 mm apart (mean of a pair), where a fit to the bony ones alone would leave 1.2 to 5.1 mm. Checked on the images: the bones (above 250 HU) overlap with a Dice of 0.52 to 0.72 after it, 0.36 to 0.47 with the moving image shifted 5 mm along any axis.",
+  "What is left at the start: 6.5 mm (2.6 to 10.2) over all the landmarks, most of it on soft tissue around the bladder, which held 178 to 707 mL on the full-bladder CTs and 36 to 109 mL on the empty-bladder ones (the study's patient table). That is 5.5 times the truth's own error (1.2 mm); P01 has the least room, 2.6 mm against 1.0 mm.",
+  "Philips Brilliance Big Bore CT at 120 kV, 3 mm slices, 0.86 to 1.08 mm in the plane, acquired for external beam radiotherapy planning of patients treated at the LUMC in 2019 and 2020 (EMBRACE-II criteria, aged 31 to 74). The paper says the empty-bladder CT was acquired shortly after the reference: the two are of the same day on four patients, but P04's are dated 2020-06-16 (full, with iodine contrast in the header) and 2020-07-15 (empty).",
+  "In no leaderboard as it stands: it misses the truth bar (PROTOCOL.md, \"What a main leaderboard needs\") on its five test pairs, where a main board needs ten. It passes the two other checks: people placed the points on both images, 17 to 23 a pair, and the start is 5.5 times the truth's own error.",
+  "prepare.py reads the points from the DICOM RTSTRUCT of each scan, in the scan's own frame. The study's tables (data/*.csv) give the moving placements in the reference scan's frame after its own rigid registration on bone masks, shifted by 500 mm, and are not used: they agree with the points built, the reference points to the micrometre and every distance between two geometric medians of a patient within 0.02 mm.",
+  "The RTSTRUCT files also hold the department's clinical contours on both scans (bladder, rectum, sigmoid, bowel, anal canal, femoral heads, bones, body, and the treatment targets on the full-bladder CT): who drew them is not said, and they are left out of this build. They could give a label set on both images."
+ ],
+ "cases": [
+  "P01",
+  "P02",
+  "P03",
+  "P04",
+  "P05"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm",
+    "skip_columns": 1
+   }
+  }
+ }
+}
