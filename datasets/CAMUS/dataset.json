@@ -1,0 +1,142 @@
+{
+ "title": "CAMUS",
+ "description": "2D echocardiography of one patient, an apical two- or four-chamber view at end diastole (fixed) and end systole (moving), with the left ventricular cavity, the myocardium and the left atrium drawn by a cardiologist on both frames (CAMUS, Cardiac Acquisitions for Multi-structure Ultrasound Segmentation).",
+ "anatomy": "heart",
+ "setting": "same patient",
+ "modalities": [
+  "us",
+  "us"
+ ],
+ "dimension": 2,
+ "unit": "mm",
+ "aligned": true,
+ "split": "10 pairs drawn among the 35 of the provider's test split outside development, one view a patient, by view and image quality",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "two-chamber view, good image quality": [
+    "patient0027_2CH",
+    "patient0047_2CH",
+    "patient0051_2CH",
+    "patient0052_2CH",
+    "patient0187_2CH",
+    "patient0197_2CH",
+    "patient0199_2CH",
+    "patient0201_2CH",
+    "patient0208_2CH",
+    "patient0223_2CH",
+    "patient0226_2CH",
+    "patient0228_2CH",
+    "patient0254_2CH"
+   ],
+   "two-chamber view, medium image quality": [
+    "patient0215_2CH",
+    "patient0217_2CH",
+    "patient0218_2CH",
+    "patient0224_2CH",
+    "patient0225_2CH",
+    "patient0227_2CH",
+    "patient0238_2CH",
+    "patient0239_2CH",
+    "patient0242_2CH",
+    "patient0248_2CH",
+    "patient0252_2CH",
+    "patient0261_2CH"
+   ],
+   "four-chamber view, good image quality": [
+    "patient0189_4CH",
+    "patient0191_4CH",
+    "patient0194_4CH",
+    "patient0214_4CH",
+    "patient0219_4CH",
+    "patient0220_4CH",
+    "patient0241_4CH",
+    "patient0243_4CH",
+    "patient0258_4CH",
+    "patient0260_4CH",
+    "patient0275_4CH"
+   ],
+   "four-chamber view, medium image quality": [
+    "patient0213_4CH",
+    "patient0221_4CH",
+    "patient0237_4CH",
+    "patient0246_4CH",
+    "patient0251_4CH",
+    "patient0262_4CH",
+    "patient0263_4CH",
+    "patient0269_4CH",
+    "patient0276_4CH"
+   ]
+  }
+ },
+ "truth": {
+  "labels": "the left ventricular cavity (1), the myocardium (2) and the left atrium (3), drawn by one cardiologist on the end-diastolic and end-systolic frames of each view",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://humanheart-project.creatis.insa-lyon.fr/database/#collection/6373703d73e9f0047faa1bc8",
+  "https://www.creatis.insa-lyon.fr/Challenge/camus/databases.html",
+  "https://www.creatis.insa-lyon.fr/Challenge/camus/evaluation.html",
+  "https://doi.org/10.1109/TMI.2019.2900516",
+  "https://arxiv.org/abs/1908.06948"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-SA 4.0 (the CAMUS paper, Leclerc et al., IEEE TMI 2019, must be cited)",
+ "use": "non-commercial",
+ "licence_note": "LICENSE_TERMS.md in each folder of the portal's collection: free of charge under CC BY-NC-SA 4.0, and 'free to use strictly only non-commercial scientific research purposes', the citation mandatory. Pairs derived from it stay under CC BY-NC-SA 4.0.",
+ "notes": [
+  "The paper (Leclerc et al. 2019, section III-B): three cardiologists took part. The first, with whom the contouring protocol was designed, chose the end-diastolic and end-systolic frames and drew the contours of all 500 patients; the two others drew one fold of 50 patients, which the first drew again seven months later, to measure agreement. The portal gives one set of contours, the first cardiologist's (the challenge's data page: 'manual references based on the analysis of one clinical expert'). On the 40 patients of good and medium quality of that fold, two cardiologists agree with a Dice of 0.82 to 0.92 on the left ventricular cavity and 0.88 to 0.94 on the area inside the epicardium (cavity and wall), their contours 2.2 to 4.0 mm apart on average (Hausdorff 6.0 to 8.8 mm); the first cardiologist drawing twice agrees with a Dice of 0.93 to 0.96 (1.3 to 1.7 mm). No figure is given for the left atrium or for the wall alone, the myocardium label: even a perfect field does not reach a Dice of 1.",
+  "The protocol (the challenge's evaluation page): the trabeculae and papillary muscles inside the cavity; the tissue kept consistent between the two frames; the cavity closed at the mitral valve plane, between the hinge points of the leaflets, and the outflow tract partly left out; the epicardium along the pericardium, and along the right ventricular cavity for the septum; the atrium from the two hinge points along its inner border. The label maps hold 1 the left ventricular cavity, 2 the myocardium (between the endocardial and epicardial contours) and 3 the left atrium, nothing else of the image: the right ventricle and atrium of the four-chamber views, the valves and the rest of the sector are not labelled. The board measures the left heart.",
+  "The acquisitions focus on the left ventricle: the far edge of the sector often cuts the atrium, and its label ends there (the evaluation page: part of the dataset does not cover the full atrium). Parts of the wall can also lie outside the sector (the paper: 'for some patients, parts of the wall were not visible in the images'), and the cardiologist continued the epicardium there: on four test pairs (patient0047_2CH, patient0197_2CH, patient0214_4CH, patient0215_2CH) 10 to 35 % of the end-diastolic myocardium label lies outside the imaged sector, where both images are black and nothing guides a method.",
+  "Between the two frames the cavity label loses 24 % (patient0047_2CH) to 61 % (patient0263_4CH) of its area on the test pairs, the atrium label gains up to 173 % (patient0252_2CH) as it fills, and the myocardium label changes area by -19 % (patient0215_2CH) to +13 % (patient0194_4CH): where the drawn wall grows or shrinks in the plane, a field that matches it has to do the same. Unregistered, the three structures overlap with a mean Dice of 0.73 a pair (0.58 to 0.85; left ventricular cavity 0.75, myocardium 0.66, left atrium 0.76) and an HD95 of 9.9 mm (5.8 to 13.4).",
+  "500 patients of the University Hospital of St Etienne, on GE Vivid E95 scanners with an M5S probe, with no protocol beyond clinical routine and no selection of the data: some cases were difficult to trace, and a five-chamber view was acquired where a four-chamber one could not be; half of the patients have a left ventricular ejection fraction under 45 % (the paper). Each sequence was exported from EchoPAC in polar coordinates and interpolated onto a Cartesian grid, which the paper describes as 0.3 mm along the probe and 0.15 mm in depth. The portal's NIfTI files (database_nifti, added in February 2023) carry square pixels of 0.308 mm on every case built, the NIfTI header and ITK agreeing: not the grid the paper describes, and the portal does not say how they were made from it. On the test pairs the images are 433 x 357 to 669 x 552 pixels, values whole numbers from 0 to 255 stored as 32-bit floats, black outside the sector; the label maps are 32-bit floats holding 0 to 3. Everything is kept as stored.",
+  "End diastole and end systole are the frames where the cardiologist found the left ventricle largest and smallest, the ECG not being reliable (the paper, section III-B). The two frames come from one cine on one grid, with the origin at zero and the identity direction, and the pair is used as delivered. The portal also gives the half sequence from end diastole to end systole with a mask on every frame; neither the paper nor the portal says how those masks were made, and they are not used.",
+  "Image quality: one expert rated each view good, medium or poor (Info_<view>.cfg). The paper's 19 % of poor quality counts patients by the worse of their two views (computed here: 175 good, 231 medium and 94 poor patients, the paper's 35, 46 and 19 %), and its scores leave the poor-quality patients out, their contours 'not considered clinically accurate and workable'. The pool leaves the poor views out: of the 50 patients of the test split, the 5 whose two views are poor give no case and 5 others give their other view.",
+  "The pool is the provider's test split (database_split/subgroup_testing.txt: 50 patients, the split of the paper with a few corrections, information.txt), so that a network trained on the provider's training and validation splits has not seen a test pair. One view a patient keeps the cases independent: of a patient's views not rated poor, the first in the order of sha256(\"2026:CAMUS:<case>\") (prepare.py), 45 cases. The draw takes the four groups of view and quality in proportion: three two-chamber good, three two-chamber medium, two four-chamber good and two four-chamber medium test pairs, with ejection fractions of 38 to 67 % (Info files). The ten development cases are the last ten of the same seeded order; 25 cases are left unused.",
+  "The portal's TED collection holds the full cycles of the four-chamber views of 98 CAMUS patients under its own numbering (patient001 to patient098; its files name no CAMUS patient), on the grid the paper describes (0.308 mm along the probe, 0.154 mm in depth): a TED dataset would have to leave out the images of these cases.",
+  "Of the three checks a main leaderboard needs: people drew the truth on both frames (one cardiologist, compared with two others on one fold); ten test pairs, with the cavity, the wall and the atrium of the left heart labelled, the structures the apical views centre on, the right heart unlabelled; and room at no registration (mean Dice 0.73, under 0.8). Two pairs start above 0.8 (patient0047_2CH 0.85, patient0194_4CH 0.81) and two at 0.80 (patient0214_4CH, patient0261_2CH): on those, what is left is close to the disagreement between two cardiologists.",
+  "The challenge ranks segmentation, not registration: no outside number to compare with."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "ED.nii.gz",
+   "moving": "ES.nii.gz",
+   "fixed_labels": "ED_gt.nii.gz",
+   "moving_labels": "ES_gt.nii.gz"
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both frames of both views, drawn by a cardiologist"
+  }
+ ],
+ "cases": [
+  "patient0047_2CH",
+  "patient0194_4CH",
+  "patient0197_2CH",
+  "patient0214_4CH",
+  "patient0215_2CH",
+  "patient0246_4CH",
+  "patient0252_2CH",
+  "patient0254_2CH",
+  "patient0261_2CH",
+  "patient0263_4CH"
+ ],
+ "development": [
+  "patient0228_2CH",
+  "patient0223_2CH",
+  "patient0217_2CH",
+  "patient0191_4CH",
+  "patient0027_2CH",
+  "patient0224_2CH",
+  "patient0258_4CH",
+  "patient0201_2CH",
+  "patient0238_2CH",
+  "patient0275_4CH"
+ ]
+}

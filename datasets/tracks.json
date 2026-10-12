@@ -179,6 +179,12 @@
    "FIRE"
   ]
  },
+ "heart-us-same": {
+  "title": "Heart ultrasound (2D), same patient",
+  "datasets": [
+   "CAMUS"
+  ]
+ },
  "synthrad-mr-ct": {
   "title": "MR to CT, same patient (SynthRAD)",
   "truth": "automatic",
