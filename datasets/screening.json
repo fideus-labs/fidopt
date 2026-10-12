@@ -29695,25 +29695,6 @@
   "reason": "the download needs an account"
  },
  {
-  "name": "HPatches",
-  "url": "https://github.com/hpatches/hpatches-dataset",
-  "domain": "non-medical",
-  "problem": "real photos of planar scenes, same scene under viewpoint or illumination change",
-  "pairs": "116 sequences x 5 pairs = 580 pairs (57 illumination, 59 viewpoint)",
-  "truth": "homography per pair, estimated by the authors (Balntas et al., 2017)",
-  "both": true,
-  "access": "direct",
-  "licence": "MIT (repository licence)",
-  "use": "open",
-  "published": "standard matching/homography benchmark (MMA, homography accuracy: SuperPoint, D2-Net, LoFTR)",
-  "status": "to build",
-  "note": "Repo mainly ships patches; the full image sequences are linked from it. Planar scenes only. status change: Round 4 count: listed in 1 of the 38 round-4 surveys and benchmark papers (Image matching survey 2025).",
-  "make": "Check the fitted homographies with 10 hand-placed points on 20 pairs by two people.",
-  "other_tasks": [],
-  "reason": "Homographies made by the Oxford protocol (a person's rough points, then an automatic robust fit, never checked after) on 59 viewpoint sequences, 47 of them HPatches' own; an affine alignment leaves 37 px median; MIT, 1.3 GB on Hugging Face; points by two people on the 20 pairs would make it semi-automatic and main",
-  "priority": 1
- },
- {
   "name": "HST Hubble Advanced Products: Single Visit Mosaics aligned to Gaia",
   "url": "https://archive.stsci.edu/contents/newsletters/december-2020/hap-single-visit-mosaics-now-available",
   "domain": "non-medical",

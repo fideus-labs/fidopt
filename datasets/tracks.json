@@ -261,5 +261,12 @@
   "datasets": [
    "MouseCTMR"
   ]
+ },
+ "planar-scenes-provider": {
+  "title": "Photographs of a planar scene (2D), ranked apart",
+  "truth": "provider",
+  "datasets": [
+   "HPatches"
+  ]
  }
 }

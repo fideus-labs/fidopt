@@ -165,6 +165,7 @@ another. What changes is the "no registration" line, which becomes the best line
 | CSXA | affine, least squares on the 23 keypoints (ANTs' affine left one pair worse than delivered) | 3.1 mm (1.7 to 5.8) |
 | AarizCeph | affine, least squares on the 29 landmarks | 3.8 mm (2.4 to 6.1) |
 | WxBS | affine, least squares on the hand-placed correspondences (a rigid fit leaves 64 px, ANTs' affine worse than delivered on three pairs) | 22.1 px (3.8 to 45.2) |
+| HPatches | affine, least squares on the points the homography carries (ANTs' affine worse than delivered on four pairs) | 70.7 px (17.0 to 109.8) |
 
 Between two subjects the affine fit the protocol prefers fails on several of these datasets: the centres are too few
 or lie on one line (the four tissue labels of UltraCortex, the discs of a spine), or a field of view that cuts the

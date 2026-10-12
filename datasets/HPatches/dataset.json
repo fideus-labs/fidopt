@@ -1,0 +1,89 @@
+{
+ "title": "HPatches",
+ "description": "Colour photographs of a planar scene, a poster, a print, a mural or a wall, from two viewpoints: the reference image (fixed) and the last target image (moving) of a viewpoint sequence of HPatches.",
+ "anatomy": "scene",
+ "setting": "same patient",
+ "modalities": [
+  "photo",
+  "photo"
+ ],
+ "dimension": 2,
+ "unit": "px",
+ "aligned": false,
+ "alignment": "landmarks-affine",
+ "split": "10 sequences drawn among the 36 outside development; one pair a sequence, image 1 against image 6 (prepare.py)",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "truth": {
+  "landmarks": "a regular grid of 10 x 10 points on the reference image, those that the dataset's homography carries inside the target image and, on 7 of the 20 pairs built, that lie inside a rectangle drawn by eye around the plane, each with its image under the homography: 13 to 100 a pair",
+  "quality": {
+   "landmarks": "provider"
+  }
+ },
+ "origin": [
+  "https://github.com/hpatches/hpatches-dataset",
+  "https://github.com/hpatches/hpatches-dataset/blob/master/references.txt",
+  "https://huggingface.co/datasets/vbalnt/hpatches",
+  "https://arxiv.org/abs/1704.05939",
+  "https://www.robots.ox.ac.uk/~vgg/research/affine/det_eval_files/mikolajczyk_pami2004.pdf",
+  "https://www.robots.ox.ac.uk/~vgg/research/affine/det_eval_files/vibes_ijcv2004.pdf",
+  "http://www.tnt.uni-hannover.de/project/feature_evaluation/"
+ ],
+ "access": "open",
+ "licence": "MIT",
+ "use": "open",
+ "licence_note": "The MIT licence is that of the dataset's repository (github.com/hpatches/hpatches-dataset, copyright 2020 HPatches) and of the Hugging Face card that hosts its archives; the README asks that the original sources be cited. It is HPatches' to give for the sequences it introduced, the only ones used here: the 12 viewpoint sequences it took from earlier datasets keep their sources' terms. Many of the photographs show other people's work: murals, posters, prints in an exhibition.",
+ "notes": [
+  "HPatches (Balntas et al., CVPR 2017) is a benchmark of local image descriptors: 116 sequences of six photographs, a reference image and five targets, each target with the homography that maps the reference onto it. The sequences were taken so that a homography relates the reference to each target well (the paper). In 57 sequences the light changes and the camera stays, their homographies the identity but for i_leuven: they are left out, nothing moves. In 59 the viewpoint changes.",
+  "Of the 59 viewpoint sequences, the dataset's references.txt credits 12 to earlier datasets, six to the Oxford set, five to Cordes et al.'s Hannover set and one to ASIFT's: they are left out, their images being their sources'. v_sunseason is left out too: references.txt counts it among HPatches' own, but its folder holds the readme of Cordes et al.'s data, pointing to their POSTERS sequence, and its images are 1536 x 1024 pixels, the size of four of the five sequences credited to the Hannover set. That leaves 46 sequences, each a case.",
+  "One pair a sequence, so that no image is in two cases: image 1, the reference, against image 6, the last target, a rule set before the images were looked at. The targets of HPatches' own sequences are not ordered by the size of the change: of the five, image 6 leaves the most after an affine fit on 10 of the 46 sequences, image 3 on 18.",
+  "The photographs stay as the dataset gives them (PPM), in colour, one vector of red, green and blue a pixel: a method that needs one value a pixel makes it in its own adapter. The reference images of the test pairs are 788 x 522 to 1316 x 1327 pixels; on 9 of the 46 sequences image 6 is of another size than image 1. A photograph has no pixel size, so every distance here (the spacing, a field, the landmark error) is in pixels; the relative error (rTRE) divides it by the diagonal of the fixed image, 945 to 1869 px on the test pairs. No mask: the photographs fill their frames, and after the alignment the part of image 1 that image 6 does not reach is black on the moving side.",
+  "The truth is the dataset's homography from image 1 to image 6, estimated, the paper says, as Mikolajczyk and Schmid (2005, section 3.3.1) describe: a first homography from correspondences selected by hand, image 6 warped by it onto image 1, then a residual homography between the two fitted by a robust small-baseline estimator on interest points detected and matched automatically, the two composed. HPatches reports no error for its homographies (the protocol's authors give a root-mean-square error under a pixel on their own sequences, Mikolajczyk et al., IJCV 2005), and nobody says the results were checked: a program's truth from a person's start, graded provider and ranked apart.",
+  "The points are the corpus's: a regular grid of 10 x 10 on image 1, the centres of ten equal strips along each side, about a tenth of the image apart, kept where the homography carries them inside image 6, each with its image under the homography. The grid covers the plane where it is textured and where it is not, so that a method is scored on all of it; but the points of one homography carry its eight numbers only, and their errors are its error, alike from one point to the next. The test pairs keep 13 to 100 points (median 85).",
+  "A homography holds on its plane only. On 7 of the 20 pairs built, part of image 1 is something else: a floor (v_charing, v_yuri), a pavement or a road (v_wall, v_dogman), a neighbouring panel (v_charing, v_yuri), a fence in front (v_coffeehouse), the open lid and the stand of a sample case (v_samples), or a strip of the door that the wall around it hides in image 6 (v_bird). There the points are kept inside a rectangle of image 1 drawn by eye around the plane, the corpus's choice, not the dataset's (prepare.py): v_charing keeps 13 of the 51 points the grid puts inside image 6, v_yuri 35 of 60, v_coffeehouse 55 of 93. What stays is the scene's own relief and its reflections: the folds of a tapestry (v_yard), torn and peeling posters (v_azzola, v_wormhole), reflections in the glass or plastic over some prints, which move with the camera (v_beyus, v_machines).",
+  "How good the truth is, checked here on the 20 pairs built: image 6 brought onto image 1 through the homography, a 41 px patch of image 1 around each point is matched in it within 6 px by normalised correlation, wherever the match is clear (a correlation of 0.8 or more: 11 to 91 points of a test pair). The patches land a median of 0.4 to 2.1 px from where the homography puts them on the test pairs (0.15 to 2.9 px on the development pairs), against 0.1 px or less when the same check runs on an image 6 made from image 1 through the homography itself. A homography refitted to the matched points moves the points by a median of 0.1 to 1.6 px: part of the gap is the provider's homography, the rest what no homography can take out (the lens, the relief) or the matching itself, between photographs under other light and blur. The truth is good to one or two pixels on the plane. The homography maps pixel positions counted from 0 at the centre of the first pixel, as ITK counts them: an origin of 0.5 or 1 fits the images worse wherever the three differ, by up to about a pixel on a target seen at a slant.",
+  "The two images of a pair come unaligned, each with its corner at the origin: the points of a test pair are 100 to 332 px apart as delivered (223 px on average). The corpus aligns them once: the least-squares affine transform on the pair's points. Not a rigid one, although the scene is the same: a plane seen from another viewpoint changes in scale and shears (the affine's two axes scale image 1 by 0.25 to 2.1 on the test pairs, up to 2.8 times differently), which a rigid transform leaves (148 px on average on the test pairs, against 71 px after the affine). ANTs' affine stage on mutual information, no annotation used, left 112 to 257 px, worse than as delivered on four test pairs (v_calder, v_charing, v_dogman, v_wall): the points therefore prepare the pair, the same way for every method. What is left is the perspective part of the homography, which no affine map takes out, and the scene's relief.",
+  "What is left on the 10 test pairs after the affine: TRE 70.7 px (17.0 to 109.8), 95th percentile 165 px on average, rTRE 0.052, more than 30 times the truth's own error on every pair. Measured in image 6's pixels, as the corpus's first look at the dataset measured it, the same residual is a median of 21 to 53 px a test pair (37 px over all the pairs of HPatches' 47 own sequences): the board measures in image 1's pixels, where a target seen at a slant is stretched back. v_charing keeps the least (17 px on its 13 points), v_cartooncity the most (110 px). One development pair, v_machines, keeps 3 px: its image 6 is image 1 seen from farther away, with little change of angle.",
+  "The truth misses the first check of a main board: no person made or checked it on both images. Two people placing about ten points each on the twenty pairs built, on details both images show, would make it semi-automatic and fit for a main board; their points would also say where the plane ends better than a rectangle drawn by eye. The other two checks pass: 13 to 100 points a test pair, and more than 30 times the truth's error left to register.",
+  "HPatches ranks descriptors on patches cut from the sequences (the paper), not registrations of whole images: no outside number to compare with."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
+ "cases": [
+  "v_azzola",
+  "v_bird",
+  "v_calder",
+  "v_cartooncity",
+  "v_charing",
+  "v_dogman",
+  "v_samples",
+  "v_soldiers",
+  "v_wall",
+  "v_yard"
+ ],
+ "development": [
+  "v_wormhole",
+  "v_coffeehouse",
+  "v_tabletop",
+  "v_machines",
+  "v_tempera",
+  "v_beyus",
+  "v_london",
+  "v_yuri",
+  "v_strand",
+  "v_birdwoman"
+ ]
+}

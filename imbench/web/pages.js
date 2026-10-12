@@ -43,7 +43,7 @@ const pages = {
           <p>A one-off evaluation cannot settle it for the next method. This benchmark is the standing answer: the same datasets and the same rules every time, and every number traceable to a method version, a machine and a date.</p>
           <p class="small"><a href="https://arxiv.org/abs/2408.05839" rel="noopener">Jena, Sethi, Chaudhari, Gee. Deep Learning in Medical Image Registration: Magic or Mirage? NeurIPS 2024.</a></p></div>
         <div><h2>What is in the benchmark</h2>
-          <p>${sets.length} datasets across lung, abdomen, brain, prostate, pelvis and head and neck, in CT, CBCT, MR and ultrasound. ${graded("expert")} are checked against annotations made by experts, ${graded("semi-automatic")} against points that a program found and people verified. The others have no human annotation and are ranked apart.</p>
+          <p>${sets.length} datasets, from the lung, abdomen, brain, heart and pelvis to the retina, in CT, CBCT, MR, ultrasound, PET, SPECT and X-ray, in 3D and in 2D, and a few beyond medicine: cells, plants, photographs of scenes. ${graded("expert")} are checked against annotations made by experts, ${graded("semi-automatic")} against points that a program found and people verified. The others have no human annotation and are ranked apart.</p>
           <p>Test pairs follow each challenge's official list where there is one, and a published random draw elsewhere. No image is in two datasets. The seven Learn2Reg validation tasks are scored exactly as their organisers score them.</p>
           <p><a href="#/corpus">The datasets, one by one</a> · <a href="#/images">their images</a></p></div></section>
       ${HOW}</div>`;
@@ -71,6 +71,7 @@ const pages = {
     const notes = [
       track.truth === "automatic" && "Nobody annotated these datasets by hand: their organ contours come from a segmentation program run on each image. A method that itself relies on that program is checked against its own view of the anatomy. These leaderboards are ranked apart for that reason.",
       track.truth === "unverified" && "Nobody says who made these annotations or how they were checked: the datasets' own records do not tell. These leaderboards are ranked apart until they do.",
+      track.truth === "provider" && "These correspondences come from a transform the dataset's authors estimated, partly by hand and partly by an automatic fit, and nobody checked them afterwards. These leaderboards are ranked apart until people do.",
       ...flat(track.datasets).map(d => `On ${SETS[d].title}, no method does better than no registration: as far as the annotations can tell, the pairs already match.`),
     ].filter(Boolean);
     return banner("Leaderboard", esc(track.title), `${track.datasets.length} datasets, ${pairsOf(track.datasets)} test pairs. A method is ranked here when it has a result on every pair of every one of them.`)

@@ -1,0 +1,182 @@
+[
+ {
+  "case": "v_azzola",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 103.1931984421409,
+  "tre_before": 103.1931984421409,
+  "tre_p95": 235.86888019678406,
+  "landmarks": 96,
+  "rtre": 0.07330103301372204,
+  "imbench": "0.1.0",
+  "date": "2026-10-12"
+ },
+ {
+  "case": "v_bird",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 75.61407212041654,
+  "tre_before": 75.61407212041654,
+  "tre_p95": 193.0511239355986,
+  "landmarks": 60,
+  "rtre": 0.052336500134408374,
+  "imbench": "0.1.0",
+  "date": "2026-10-12"
+ },
+ {
+  "case": "v_calder",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 58.746252410982216,
+  "tre_before": 58.746252410982216,
+  "tre_p95": 129.44297946717415,
+  "landmarks": 100,
+  "rtre": 0.04662400984998589,
+  "imbench": "0.1.0",
+  "date": "2026-10-12"
+ },
+ {
+  "case": "v_cartooncity",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 109.82468497138561,
+  "tre_before": 109.82468497138561,
+  "tre_p95": 289.32221934148305,
+  "landmarks": 91,
+  "rtre": 0.07431996011928081,
+  "imbench": "0.1.0",
+  "date": "2026-10-12"
+ },
+ {
+  "case": "v_charing",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 17.00413924916015,
+  "tre_before": 17.00413924916015,
+  "tre_p95": 34.778236750771114,
+  "landmarks": 13,
+  "rtre": 0.010221290650564175,
+  "imbench": "0.1.0",
+  "date": "2026-10-12"
+ },
+ {
+  "case": "v_dogman",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 70.50664280090089,
+  "tre_before": 70.50664280090089,
+  "tre_p95": 146.05387301759458,
+  "landmarks": 55,
+  "rtre": 0.07459337485195411,
+  "imbench": "0.1.0",
+  "date": "2026-10-12"
+ },
+ {
+  "case": "v_samples",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 44.24939777313363,
+  "tre_before": 44.24939777313363,
+  "tre_p95": 88.54112020786431,
+  "landmarks": 88,
+  "rtre": 0.023676714523065127,
+  "imbench": "0.1.0",
+  "date": "2026-10-12"
+ },
+ {
+  "case": "v_soldiers",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 77.94183247110975,
+  "tre_before": 77.94183247110975,
+  "tre_p95": 181.1882841986296,
+  "landmarks": 95,
+  "rtre": 0.04832702757560503,
+  "imbench": "0.1.0",
+  "date": "2026-10-12"
+ },
+ {
+  "case": "v_wall",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 61.91059605405906,
+  "tre_before": 61.91059605405906,
+  "tre_p95": 130.50134806454673,
+  "landmarks": 77,
+  "rtre": 0.052350091731768494,
+  "imbench": "0.1.0",
+  "date": "2026-10-12"
+ },
+ {
+  "case": "v_yard",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 88.39264019101891,
+  "tre_before": 88.39264019101891,
+  "tre_p95": 225.4740826723012,
+  "landmarks": 83,
+  "rtre": 0.06278777995668751,
+  "imbench": "0.1.0",
+  "date": "2026-10-12"
+ }
+]

@@ -23,8 +23,9 @@ const shown = (key, value) => num(value, METRIC[key].digits);
 // Leaderboards: those whose datasets people annotated, then those checked against a program's output or a known
 // synthetic deformation, ranked apart.
 const MADE = new Set(["automatic", "synthetic"]);
-// Ranked apart: a truth a program made, a known deformation, or one nobody says people made or checked.
-const APART_TRUTHS = new Set([...MADE, "unverified"]);
+// Ranked apart: a truth a program made, a known deformation, a transform its provider estimated, or one nobody says
+// people made or checked.
+const APART_TRUTHS = new Set([...MADE, "provider", "unverified"]);
 const MAIN = Object.keys(TRACKS).filter(t => !APART_TRUTHS.has(TRACKS[t].truth));
 const APART = Object.keys(TRACKS).filter(t => APART_TRUTHS.has(TRACKS[t].truth));
 const ORDER = [...new Set([...MAIN, ...APART].flatMap(t => TRACKS[t].datasets))].filter(d => SETS[d]?.cases.length);
