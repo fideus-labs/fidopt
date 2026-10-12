@@ -1,0 +1,137 @@
+{
+ "title": "FIRE",
+ "description": "Colour photographs of the retina of one eye, two by two, taken from two viewpoints in one examination or at two examinations with changes of the retina between them: the reference image (fixed) and the test image (moving) of a pair of the Fundus Image Registration dataset.",
+ "anatomy": "eye",
+ "setting": "same patient",
+ "modalities": [
+  "fundus",
+  "fundus"
+ ],
+ "dimension": 2,
+ "unit": "px",
+ "aligned": false,
+ "alignment": "landmarks",
+ "split": "10 pairs drawn among the 32 outside development, from the three categories in proportion; one pair an eye (prepare.py)",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "S: large overlap, one examination": [
+    "S01",
+    "S04",
+    "S19",
+    "S45",
+    "S46",
+    "S49",
+    "S53",
+    "S54",
+    "S57",
+    "S59",
+    "S61",
+    "S64",
+    "S67"
+   ],
+   "P: small overlap, one examination": [
+    "P03",
+    "P05",
+    "P07",
+    "P11",
+    "P16",
+    "P19",
+    "P20",
+    "P22",
+    "P23",
+    "P24",
+    "P25",
+    "P27",
+    "P28",
+    "P29",
+    "P31",
+    "P32",
+    "P33",
+    "P34",
+    "P35",
+    "P36",
+    "P38",
+    "P39",
+    "P46",
+    "P49"
+   ],
+   "A: large overlap, two examinations, changes of the retina": [
+    "A01",
+    "A02",
+    "A09",
+    "A12",
+    "A14"
+   ]
+  }
+ },
+ "truth": {
+  "landmarks": "the dataset's ten point pairs a pair, chosen by hand on both images by one annotator, mostly on vessels and their crossings, about eight towards the edges of the overlap and two near its centre, then each moved to the best match of the image patches around it (Hernandez-Matas et al. 2017, section 3.2)",
+  "quality": {
+   "landmarks": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://projects.ics.forth.gr/cvrl/fire/",
+  "https://doi.org/10.35119/maio.v1i4.42",
+  "https://carlos.hernandez.im/papers/2017_07_JMO.pdf",
+  "https://arxiv.org/abs/2401.05901",
+  "https://github.com/ruc-aimc-lab/SuperRetina/blob/main/test_on_FIRE.py"
+ ],
+ "access": "open",
+ "licence": "none stated",
+ "use": "ask",
+ "licence_note": "The dataset's page and paper state no licence: the page only asks that the paper be cited when any part of the dataset is used (Hernandez-Matas et al., Journal for Modeling in Ophthalmology 2017). Without a licence the images are not ours to pass on: the corpus is built locally from the provider's archive, and any use beyond that needs the authors' agreement (the page names Carlos Hernandez-Matas as the contact).",
+ "notes": [
+  "The photographs are those of 39 patients of the Hypertension Unit of the Papageorgiou Hospital (Aristotle University of Thessaloniki), aged 19 to 67, taken from 2006 to 2015 with a Nidek AFC-210 camera: 2912 x 2912 pixels, a field of view of 45 degrees, the black frame of a circular field around it. They stay as the camera's JPEG gives them, in colour, one vector of red, green and blue a pixel: a method that needs one value a pixel makes it in its own adapter. The mask of the circular field of view, which the dataset gives for all its images, is each image's mask.",
+  "The camera gives no pixel size, so every distance here (the spacing, a field, the landmark error) is in pixels. The relative error (rTRE) divides it by the diagonal of the image, 4118 pixels. 72 of the 268 files carry a JPEG density of 72 dpi, which ITK reads as a pixel of 0.35 mm, the others none: prepare.py sets every spacing to 1.",
+  "The dataset sorts its 134 pairs into three categories: S, 71 pairs that overlap by more than 75% with no visible change of the retina; P, 49 pairs that overlap by less, as a mosaic needs; A, 14 pairs that overlap widely, taken at two examinations, where retinopathy progressed or receded (vessel tortuosity, microaneurysms, cotton-wool spots, haemorrhages). Disease in S and P pairs is the same on both images. Any pair may show an eye deformed by myopia or hypermetropia.",
+  "The 134 pairs are made of 124 images that differ byte for byte: an image is often in several pairs, up to eight, and 36 pairs are all the pairs of nine images of one eye. Pairs that share an image show the same eye, so the cases are one pair from each group of pairs linked by shared images, the first in the corpus's seeded order: 42 cases, each its own eye, none sharing an image with another, of which 24 are P pairs (a mosaic pair is more often the only pair of its eye), 13 S and 5 A. The draw takes the categories in proportion: six P, three S and one A test pairs. Two groups may still be the same eye, or the two eyes of one patient: the dataset does not name its patients.",
+  "The landmarks are the dataset's ten point pairs a pair. One annotator, not named, chose them by hand on both images, mostly on vessels and their crossings, about eight towards the edges of the overlap and two near its centre; each pair of points was then moved to the best correlation of the image patches around it within a small grid of neighbouring points (Hernandez-Matas et al. 2017). Nobody says the moved points were checked. Ten points sample the overlap sparsely, and the error at a point says nothing of the vessels between them.",
+  "How good the points are, checked here on all 134 pairs: a quadratic map fitted to a pair's ten point pairs leaves a median of 0.7 px on the S pairs, 1.5 px on the P pairs and 3.4 px on the A pairs, where the retina changed; on four pairs looked at, each point lies within 1 to 3 px of the best match of 51 px patches of the green channel. The points are good to about a pixel.",
+  "One point is wrong in the dataset: the sixth of pair P37_1_2 lies 167 px from the quadratic through the nine others, which it leaves within 1.05 px (ConKeD reports a single wrongly tagged point in a P pair and drops it; SuperRetina's evaluation drops the whole pair). P37 is not among the cases: A12 stands for its group.",
+  "The two images of a pair come unaligned, the landmarks of a test pair 20 to 1232 px apart. The corpus aligns them once: the least-squares rigid transform on the pair's ten point pairs (rotations of 2.5 degrees at most on the test pairs). ANTs' rigid stage on mutual information left the pairs where they were (S04 21.7 px against 21.6 as delivered, P07 516 px against 516, A09 37 px against 43), held in place, most likely, by the black frame around the field of view, the same in both images. The landmarks therefore prepare the pair, the same way for every method, and what is left is what no rotation and translation can take out: the projection of a curved retina seen from two viewpoints, and the changes of the A pairs.",
+  "What is left on the 10 test pairs: TRE 9.9 px (1.2 to 18.9), rTRE 0.0024. The six P pairs keep 10.6 to 18.9 px, A09 7.2 px, but two of the three S pairs keep 1.2 and 1.3 px, about the points' own error: on those, a method has nothing to gain.",
+  "The dataset's page ranks methods by the area under the success rate of the mean error per pair, from 0 to 25 px, over the 134 pairs as delivered: other pairs and another starting point, with methods that find a global transform themselves, so no outside number to compare with."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_mask": "mask.png",
+   "moving_mask": "mask.png",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
+ "cases": [
+  "A09",
+  "P07",
+  "P11",
+  "P22",
+  "P33",
+  "P35",
+  "P46",
+  "S04",
+  "S19",
+  "S57"
+ ],
+ "development": [
+  "P23",
+  "P36",
+  "P20",
+  "S53",
+  "P39",
+  "S61",
+  "P25",
+  "S45",
+  "S46",
+  "P19"
+ ]
+}

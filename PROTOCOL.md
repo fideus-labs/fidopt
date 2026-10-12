@@ -153,6 +153,7 @@ another. What changes is the "no registration" line, which becomes the best line
 | RibSeg | rigid, least squares on the centres of the ribs both patients hold | Dice 0.06 (0.00 to 0.25), HD95 32 mm (22 to 52) |
 | ToothCBCT | rigid, least squares on the centres of the teeth both images hold, numbered by TotalSegmentator; the expert masks play no part | Dice 0.54 (0.41 to 0.61) |
 | PSMAFollowUp | ANTs' rigid; where it matched the scanner's table, the least-squares rigid on the centres of the labels whole in both CTs | 8.1 mm (5.9 to 15.5) |
+| FIRE | rigid, least squares on the ten point pairs (ANTs' rigid left every pair as delivered) | 9.9 px (1.2 to 18.9) |
 
 Between two subjects the affine fit the protocol prefers fails on several of these datasets: the centres are too few
 or lie on one line (the four tissue labels of UltraCortex, the discs of a spine), or a field of view that cuts the

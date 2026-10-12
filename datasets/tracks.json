@@ -173,6 +173,12 @@
    "MouseMicroCT"
   ]
  },
+ "retina-same": {
+  "title": "Retina photographs (2D), same eye",
+  "datasets": [
+   "FIRE"
+  ]
+ },
  "synthrad-mr-ct": {
   "title": "MR to CT, same patient (SynthRAD)",
   "truth": "automatic",

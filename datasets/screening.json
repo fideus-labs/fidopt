@@ -13946,24 +13946,6 @@
   "reason": "the download needs an account"
  },
  {
-  "name": "FIRE",
-  "url": "https://www.ics.forth.gr/cvrl/fire/",
-  "domain": "2D",
-  "problem": "fundus pairs in 3 categories, 2912×2912",
-  "pairs": "134",
-  "truth": "10 point pairs per image pair",
-  "both": true,
-  "access": "direct",
-  "licence": "none stated; cite Hernandez-Matas et al. JMO 2017",
-  "use": "unknown",
-  "size": "264 MB",
-  "published": "AUC leaderboard on the site",
-  "status": "waits for a tool",
-  "note": "status change: SuperRetina and ConKeD report the ground truth of pair P37_1_2 is wrong and exclude it; site moved to projects.ics.forth.gr. status change: Round 4 count: listed in 1 of the 38 round-4 surveys and benchmark papers (Retinal registration review 2024). Used in 5 of the 2D and microscopy registration papers read (SuperRetina 2022 (cited); ConKeD 2024; RetinaRegNet 2024; PDM 2026 (17 baselines); ...). Licence checked on 2026-10-10 at https://web.archive.org/web/20190918014029/https://www.ics.forth.gr/cvrl/fire/; derived test pairs shareable: unclear; commercial use: unclear. Live hosts (ics.forth.gr, projects.ics.forth.gr) did not answer; archived page only asks for a citation.",
-  "other_tasks": [],
-  "reason": "2D pairs: waits for the 2D builder"
- },
- {
   "name": "FIREFLY (fundus registered with FA, Kookmin)",
   "url": "https://ailab.kookmin.ac.kr/research/firefly-dataset/",
   "domain": "2D",
