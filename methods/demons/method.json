@@ -1,6 +1,10 @@
 {
  "title": "Demons",
  "device": "cpu",
+ "dimensions": [
+  2,
+  3
+ ],
  "summary": "ITK's fast symmetric forces Demons as SimpleITK's Demons notebook runs it: 20 iterations, field smoothing 2, pyramid 4, 2, 1; on MR the moving histogram is first matched to the fixed one, as SimpleITK's Demons examples do.",
  "source": "https://github.com/InsightSoftwareConsortium/SimpleITK-Notebooks/blob/190ad08ccd84164306a8f574df2d4e7cb1724b3f/Python/66_Registration_Demons.ipynb",
  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",

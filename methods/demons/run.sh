@@ -5,7 +5,8 @@
 # the notebook's, verbatim. Demons compares intensities: same modality only (method.json), and on MR the moving image's
 # histogram is first matched to the fixed one's, as SimpleITK's Demons examples do (DemonsRegistration1/2 at 9b49b9c).
 #   run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_MASK]
-# Writes OUTDIR/DVF.nii.gz. Masks are accepted and ignored: the notebook uses none.
+# Writes OUTDIR/DVF.nii.gz. Masks are accepted and ignored: the notebook uses none. A 2D pair runs the same code in 2D;
+# Demons compares one value a pixel, so a colour or multiband image is registered as the mean of its components.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 exec "$HERE/venv/bin/python" - "$@" <<'PY'
 import os, sys
@@ -66,8 +67,11 @@ def multiscale_demons(registration_algorithm, fixed_image, moving_image, initial
 
 fixed_path, moving_path, out, fixed_modality = sys.argv[1:5]
 sitk.ProcessObject.SetGlobalDefaultNumberOfThreads(int(os.environ.get("ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS", "8")))
-fixed = sitk.ReadImage(fixed_path, sitk.sitkFloat32)
-moving = sitk.ReadImage(moving_path, sitk.sitkFloat32)
+def scalar(path):  # the mean of the components of a colour or multiband image
+    image = sitk.ReadImage(path)
+    n = image.GetNumberOfComponentsPerPixel()
+    return sitk.Cast(image, sitk.sitkFloat32) if n == 1 else sum(sitk.VectorIndexSelectionCast(image, c, sitk.sitkFloat32) for c in range(n)) / n
+fixed, moving = scalar(fixed_path), scalar(moving_path)
 # the notebook's two images share one grid; the moving image is brought onto the fixed grid as it is (no transform)
 moving = sitk.Resample(moving, fixed, sitk.Transform(), sitk.sitkLinear, float(sitk.GetArrayViewFromImage(moving).min()))
 if fixed_modality == "mr":  # SimpleITK's Demons examples, verbatim: Demons assumes equal intensities, MR breaks that

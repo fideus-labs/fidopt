@@ -60,3 +60,10 @@ Other baselines do better than no registration on both (greedy 2.28 and 1.21 mm,
 
 `imbench check demons` (2026-10-10, with the histogram matching, since the check passes two MR images): 0.53 mm on
 the fixed grid, 0.42 mm on another grid; every wrong reading misses by 2.6 mm or more.
+
+**2D** (2026-10-12). The notebook's code runs in 2D as it is. Demons compares one value a pixel: a colour or
+multiband image is registered as the mean of its components. `imbench check demons` on the 2D colour pair (spacing
+0.7 x 2.5 mm, index axes turned by 215 degrees, t = (5, -3) mm): 0.07 mm from t on the fixed grid, 0.09 mm on another
+grid; every wrong reading misses by 3.4 mm or more. The modalities stay CT and MR, so it does not run on fundus
+photographs: their illumination, colour and contrast change from one photograph to the next (FIRE's paper), which
+Demons' equal-intensity assumption does not survive without an intensity matching nobody has written for them.

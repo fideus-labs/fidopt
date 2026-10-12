@@ -77,5 +77,11 @@ rows come from that rounding (`-wp 0` gives none on three Hippocampus pairs, wit
 2.9 mm or more. On a real pair (`--on L2R_ThoraxCBCT 0011_0001_0011_0000`) the field as written gives a Dice of 0.577,
 every wrong reading 0.42 or less, no registration 0.263.
 
+**2D** (2026-10-12). A 2D pair runs the same command with `Greedy2D`, `-d 2` and a 2x2 window. greedy reads a colour
+or multiband image as the multi-component image it is: its metrics weigh and sum the components
+(`MultiComponentImageMetricBase`), so no conversion is made. `imbench check greedy` on the 2D colour pair (spacing
+0.7 x 2.5 mm, index axes turned by 215 degrees, t = (5, -3) mm): 0.08 mm from t on the fixed grid, 0.03 mm on another
+grid; every wrong reading misses by 3.4 mm or more.
+
 No official citation is given by the tool; the reference its users cite is Yushkevich et al., Alzheimer's & Dementia
 12(7S), 2016 (IC-P-174).

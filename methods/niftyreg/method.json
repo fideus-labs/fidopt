@@ -1,6 +1,10 @@
 {
  "title": "NiftyReg",
  "device": "cpu",
+ "dimensions": [
+  2,
+  3
+ ],
  "summary": "reg_f3d with its defaults (cubic B-spline, NMI), from the corpus's rigidly aligned pair.",
  "source": "https://github.com/KCL-BMEIS/niftyreg",
  "version": "v2.0.0 (ee6a92d)",

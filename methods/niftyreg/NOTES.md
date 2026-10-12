@@ -68,6 +68,21 @@ shifted by t = (5, -3, 1.5) mm in LPS. Median u = (5.01, -3.03, 1.49) with the m
 Wrong readings miss t by 12.1 mm (negated), 5.0 (components reversed), 11.7 (RAS axes), 8.4 (direction ignored),
 8.6 (spacing reversed), 2.9 (spacing ignored).
 
+**2D** (2026-10-12). `reg_f3d` registers a 2D pair as it is, with a 2D control-point grid, and `reg_transform -disp`
+writes a 2D displacement; in 2D the sign change is diag(-1, -1). NMI reads one value a pixel: a colour or multiband
+image (a fundus photograph) is registered as the mean of its components. `imbench check niftyreg` on the 2D colour
+pair (spacing 0.7 x 2.5 mm, index axes turned by 215 degrees, t = (5, -3) mm): 0.08 mm from t on the fixed grid,
+0.02 mm on another grid; every wrong reading misses by 3.4 mm or more.
+
+NiftyReg 2.0.0 refuses an image with a side above 2048 voxels: `reg_tools_kernelConvolution`, which smooths the
+pyramid and the gradient, stops with "This function does not support images with dimensions larger than 2048"
+(`reg-lib/cpu/_reg_tools.cpp`). Every FIRE photograph is 2912 pixels wide, and every case failed so. Such an image is
+now registered on its own grid coarsened evenly to a side of 2048 (linear resampling, no smoothing first), and the
+field goes back onto the fixed grid by linear interpolation, as the corrField adapter does with its voxel budget. A
+FIRE pair is thus registered at 1.42 pixels a voxel: a cost of resolution the other tools do not pay. Its FIRE line
+was worse than no registration (10.5 px against 9.9), for reasons that are not the size, and is withheld until
+that is understood: a baseline worse than no registration is a fault to find, not a result.
+
 ## Validation through the benchmark's scorer (CPU, 8 threads)
 
 Measured with 2.1.2, before the version change below.

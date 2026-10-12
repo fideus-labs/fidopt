@@ -1,14 +1,14 @@
 # ANTs SyN baseline (the Learn2Reg organisers' configuration, on the official binaries)
 
 `imbench run ants <dataset>` runs `run.sh FIXED MOVING OUTDIR FIXED_MOD MOVING_MOD [FMASK] [MMASK]`,
-which writes `OUTDIR/DVF.nii.gz`: the fixed->moving displacement on the fixed grid, float32, 3 components, mm, ITK/LPS
+which writes `OUTDIR/DVF.nii.gz`: the fixed->moving displacement on the fixed grid, float32, 3 components (2 in 2D), mm, ITK/LPS
 world axes (a fixed point x maps to x + u(x) in the moving image, what `sitk.DisplacementFieldTransform` expects).
 
 ## Files
 
 | file | what |
 |---|---|
-| `run.sh` | the adapter: two ANTs commands, no Python |
+| `run.sh` | the adapter: two ANTs commands, and the I/O venv to read the image's dimension and to average a colour image's components |
 | `setup.sh` | downloads the release binaries (sha256 checked), creates `venv/` for the self-check, then runs it |
 | `requirements.txt` | the three pins of the self-check venv (numpy, scipy, SimpleITK) |
 | `ants-2.6.5/` | ANTs 2.6.5 (`2.6.5-gfdce4d2`, compiled 2026-01-14), the `ants-2.6.5-ubuntu-24.04-X64-gcc.zip` asset of https://github.com/ANTsX/ANTs/releases/tag/v2.6.5 (Apache-2.0), sha256 `9f6a2c8881d6c94ea17171c0502e55cb898ad9afd50e4e23fde9a8c0997aa04b` |
@@ -69,6 +69,12 @@ shifted by t = (5, -3, 1.5) mm in LPS. Median u = (5.00, -3.00, 1.50) with the m
 (4.99, -3.02, 1.50) with the moving on an axis-aligned 1 mm grid: 0.00 and 0.02 mm from t. Wrong readings miss t by
 12.0 mm (negated), 4.9 (components reversed), 11.7 (RAS axes), 8.4 (direction ignored), 8.7 (spacing reversed),
 2.9 (spacing ignored).
+
+**2D** (2026-10-12). A 2D pair runs the same two commands with `--dimensionality 2` and `-d 2`. SyN's metric reads
+one value a pixel: a colour or multiband image (a fundus photograph) is first written as the mean of its components,
+where ANTs alone would read ITK's luminance without saying so. `imbench check ants` on the 2D colour pair (spacing
+0.7 x 2.5 mm, index axes turned by 215 degrees, t = (5, -3) mm): 0.05 mm from t on the fixed grid, 0.12 mm on another
+grid; every wrong reading misses by 3.4 mm or more.
 
 ## Validation through the benchmark's scorer (CPU, 8 threads)
 

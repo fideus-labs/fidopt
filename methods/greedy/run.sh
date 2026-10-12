@@ -7,16 +7,21 @@
 # affine/rigid" (its reference).
 #   run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_MASK]
 # Writes OUTDIR/DVF.nii.gz: greedy's warp is already the benchmark's field (on the fixed grid, mm, ITK LPS axes).
-# Masks are accepted and ignored: the Quick Start command uses none.
+# Masks are accepted and ignored: the Quick Start command uses none. A 2D pair runs the same command in 2D (a 2x2
+# window); greedy reads a colour or multiband image as it is, its NCC computed on each component and summed.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 exec "$HERE/venv/bin/python" - "$@" <<'PY'
 import os, sys
 import SimpleITK as sitk
-from picsl_greedy import Greedy3D
+from picsl_greedy import Greedy2D, Greedy3D
 
 fixed, moving, out = sys.argv[1:4]
 threads = os.environ.get("ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS", "8")
-Greedy3D().execute(f"-d 3 -threads {threads} -m NCC 2x2x2 -i {fixed} {moving} -n 100x50x10 -o {out}/warp.nii.gz")
+reader = sitk.ImageFileReader()
+reader.SetFileName(fixed)
+reader.ReadImageInformation()
+n = reader.GetDimension()
+(Greedy2D() if n == 2 else Greedy3D()).execute(f"-d {n} -threads {threads} -m NCC {'x'.join(['2'] * n)} -i {fixed} {moving} -n 100x50x10 -o {out}/warp.nii.gz")
 warp = sitk.ReadImage(f"{out}/warp.nii.gz", sitk.sitkVectorFloat32)
 warp.CopyInformation(sitk.ReadImage(fixed))  # the same grid, written back without rounding of the header
 sitk.WriteImage(warp, f"{out}/DVF.nii.gz")

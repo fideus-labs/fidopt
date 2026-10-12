@@ -1,6 +1,10 @@
 {
  "title": "ANTs SyN",
  "device": "cpu",
+ "dimensions": [
+  2,
+  3
+ ],
  "summary": "SyN as the Learn2Reg 2024 organisers ran it for LUMIR: cross-correlation, from the identity, 100x70x50x20 iterations, single precision.",
  "source": "https://github.com/ANTsX/ANTs",
  "version": "2.6.5 (release binaries)",
