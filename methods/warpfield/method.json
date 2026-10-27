@@ -1,0 +1,11 @@
+{
+ "title": "warpfield",
+ "device": "gpu",
+ "summary": "The warpfield library with its default recipe's two deformable levels: FFT block matching of 2D projections on the GPU, from the aligned pair (the recipe's translation and affine levels left out, as for every method). The moving image is brought onto the fixed grid; each image is shifted to start at zero, the recipe's background clipping being made for microscopy.",
+ "source": "https://github.com/danionella/warpfield",
+ "app": "fideus-labs/fidopt-registration:Warpfield",
+ "adapter": true,
+ "version": "0.2.2",
+ "licence": "MIT",
+ "paper": "Hoffmann and Judkewitz, warpfield (software, 2025)"
+}
