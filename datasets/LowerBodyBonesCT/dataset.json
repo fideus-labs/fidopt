@@ -63,7 +63,8 @@
   "Images. Forensic post-mortem CTs from the forensic institutes of Bern and Zurich, the voxels as delivered inside the box of the two segmented blocks (pelvis and thighs, shanks and feet), in Hounsfield units: pixels 0.88 to 1.27 mm, slices 0.25 to 0.7 mm apart, 1,637 to 4,743 slices. The z subjects' headers put the feet at the top; the case is under the author's upside-down frame, so the head is up, nothing resampled.",
   "Truth. The author (Fischer 2023) thresholded bone above 200 HU, split it at every joint and corrected it by hand in 3D Slicer, closing the outer surface's holes; each bone's enclosed space is filled here, marrow included. One reader; no agreement between readers is published. 21 labels: the left and right femur, hip, patella, tibia, fibula, talus, calcaneus, other tarsals, metatarsals and toe phalanges, and the sacrum.",
   "Cases. On development case 002, 2,834 bone voxels of the iliac crest, drawn on its thorax CT, lie past the CT's cut-off and are dropped; the test cases have none.",
-  "Overlap. No other dataset of the corpus holds these CTs."
+  "Overlap. No other dataset of the corpus holds these CTs.",
+  "Start. A mask of the whole image scores a Dice of at most 0.011 for any bone at the median of the test cases, 0.012 on any case. TotalSegmentator (total) on test case z001 scores 0.95 to 0.97 on the five bones it draws, both femurs, both hips and the sacrum, and nothing on the other 16, which its total task does not segment: 0.23 over the 21."
  ],
  "source": {
   "prepare": "prepare.py",

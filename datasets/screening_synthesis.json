@@ -1486,7 +1486,7 @@
   "licence": "CC BY 3.0 (TCIA TCGA CT) and CC BY-NC-SA 4.0 (CHAOS MR), as L2R_AbdomenMRCT reads the readme files",
   "use": "non-commercial",
   "published": "Learn2Reg 2021",
-  "status": "left out",
+  "status": "in the corpus",
   "note": "Weakly paired; built from TCIA and other public sets",
   "other_tasks": [
    {
@@ -1494,7 +1494,8 @@
     "how": "masks or labels come with the pairs; listed for segmentation as Learn2Reg AbdomenMRCT (MR side labels)"
    }
   ],
-  "reason": "The 8 training pairs are L2R_AbdomenMRCT's (and its _SegCT and _SegMR sets'): their CTs are inputs every method sees, so a synthesis target taken from them leaks. The 8 test pairs (0009 to 0016) are free and were registered by the corpus (IMPACT-Reg 1.8.7, Elastix_IMPACT_Static, bending-energy weight 200), but the challenge does not name their patients, so they cannot be checked from metadata against the TCGA images of RCCAID, LiverHCCMR, SAROSBodyCT and TotalSegMR, and the archive was unreachable on 2026-10-22."
+  "reason": "Built as L2R_AbdomenMRCT_Syn on Valentin's word (2026-10-28) from L2R_AbdomenMRCT's eight paired patients, its split kept (3 test, 5 development) so a patient is test or development everywhere; the MR registered onto the CT by the corpus (IMPACT-Reg 1.8.7, Elastix_IMPACT_Static), the transform kept. The 8 challenge test pairs (0009 to 0016) stay out: their patients are not named, so they cannot be checked against the TCGA images of other sets.",
+  "dataset": "L2R_AbdomenMRCT_Syn"
  },
  {
   "name": "LiQA (CARE 2024 liver track)",

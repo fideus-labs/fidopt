@@ -7412,7 +7412,7 @@
   "licence": "CC0 1.0 (Dryad)",
   "use": "open",
   "size": "3.6 GB",
-  "status": "to build",
+  "status": "left out",
   "note": "built to train multi-modality MTL segmentation",
   "make": "if labels exist on both field strengths: label overlap; otherwise two people mark 10 hippocampal landmarks on 10 subjects at 3T and 7T",
   "other_tasks": [
@@ -7421,7 +7421,7 @@
     "how": "two modalities of the same patient; listed for synthesis as MTL subregion atlas with 3T and 7T MRI (Dryad 2025)"
    }
   ],
-  "reason": "25 subjects of the Penn ADRC ASHS atlas set: left and right MTL ROIs of the 7T T2w (0.42x0.42x1 mm) with ABC-protocol subregions (hippocampal subfields, ERC, BA35, BA36, PHC, sulci) drawn by hand, and the 7T T1w, 3T T2w and 3T T1w ROIs rigidly registered onto each 7T T2w ROI by the provider (Dryad README, Hippocampus 2025). The labels exist on the 7T T2w only and the 3T/7T images come aligned, so the scored task is between subjects: manual subregions on both ROIs, covering the crop. 25 subjects give 10 test pairs and 5 subjects (10 pairs among them) for development; synthesis 112 would hold the same ROIs.",
+  "reason": "25 subjects of the Penn ADRC ASHS atlas set: left and right MTL ROIs of the 7T T2w (0.42x0.42x1 mm) with ABC-protocol subregions (hippocampal subfields, ERC, BA35, BA36, PHC, sulci) drawn by hand, and the 7T T1w, 3T T2w and 3T T1w ROIs rigidly registered onto each 7T T2w ROI by the provider (Dryad README, Hippocampus 2025). The labels exist on the 7T T2w only and the 3T/7T images come aligned, so the scored task is between subjects: manual subregions on both ROIs, covering the crop. 25 subjects give 10 test pairs and 5 subjects (10 pairs among them) for development; synthesis 112 would hold the same ROIs. Left out on 2026-10-28: open (CC0) with hand-drawn subregions, but not among the six minor sets Valentin kept under the rule of 2026-10-27 (relevant sets only, no padding).",
   "priority": 2,
   "spdx": "CC0-1.0",
   "checked": {
@@ -30876,10 +30876,10 @@
   "use": "non-commercial",
   "size": "~31 GB (FlyingChairs, unverified)",
   "published": "training data for FlowNet, PWC-Net, RAFT",
-  "status": "to build",
+  "status": "left out",
   "note": "Planar chairs, unrealistic motion: big domain gap; training set more than benchmark.",
   "other_tasks": [],
-  "reason": "Exact flow of chairs moved by affine motions on Flickr backgrounds; the training set of most flow networks; non-commercial",
+  "reason": "Not biomedical (rendered chairs on Flickr photos) and its licence forbids commercial use: outside the corpus rule of 2026-10-27 (open, biomedical).",
   "priority": 3
  },
  {

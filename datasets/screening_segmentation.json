@@ -1775,19 +1775,20 @@
   "cases": "154 scans (100 train, 54 test)",
   "truth": "manual by experts (Utah CARMA)",
   "test_truth": "public",
-  "access": "request",
-  "licence": "CAP terms (unverified)",
+  "access": "direct: one zip on Dropbox linked from the page, no account",
+  "licence": "none stated",
   "use": "ask",
   "published": "STACOM 2018 (Xiong 2021 MedIA)",
-  "status": "to build",
-  "note": "Test labels later released (unverified). Catalogues: listed by 1 of 23 catalogue sources: Project Imaging-X survey; names seen: Atrial Segmentation Challenge; modality, counts, licence and access come from the catalogues (unverified against the dataset page)",
+  "status": "in the corpus",
+  "note": "Test labels later released. Catalogues: listed by 1 of 23 catalogue sources: Project Imaging-X survey; names seen: Atrial Segmentation Challenge; modality, counts, licence and access come from the catalogues (unverified against the dataset page)",
   "other_tasks": [
    {
     "task": "registration",
     "how": "inter-patient registration scored on its labels, as AMOS_CTCT"
    }
   ],
-  "reason": "the Cardiac Atlas Project's page links the data directly; labels drawn by experts"
+  "reason": "Built from the archive the data page links (no licence stated, read locally): the provider's 54 test scans whole and 10 training scans for development, the left atrial cavity. Ranked apart (seg-left-atrium-lge): 154 scans of 60 patients without a patient key, and lengths in voxels. See its descriptor.",
+  "dataset": "LASeg2018"
  },
  {
   "name": "ASC18",
@@ -2462,10 +2463,10 @@
   "dim": "3D",
   "structures": "Heart; Atrial Fibrillation",
   "use": "unknown",
-  "status": "to build",
+  "status": "left out",
   "note": "listed by 4 of 23 catalogue sources: SAM-Med3D (SA-Med3D-140K), SA-Med2D-20M, IMed-361M, Project Imaging-X survey; names seen: Left Atrial Wall Thickness Challenge, STACOM SLAWT, STACOM_SLAWT; modality, counts, licence and access come from the catalogues (unverified against the dataset page)",
   "other_tasks": [],
-  "reason": "the Imperial page links 10 CT and 10 MRI with manual atrial wall and chamber labels for direct download (figshare share links)"
+  "reason": "No licence stated on the Imperial page or the figshare links, so no open licence allowing commercial use: outside the corpus rule of 2026-10-27."
  },
  {
   "name": "UK Biobank cardiac MR (returned manual annotations)",

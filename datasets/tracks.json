@@ -551,7 +551,8 @@
    "PairedHeadMRCT_Syn",
    "MultimodalHC_MRCT_Syn",
    "HaNSeg_Syn",
-   "TopCoW_MRCT_Syn"
+   "TopCoW_MRCT_Syn",
+   "L2R_AbdomenMRCT_Syn"
   ]
  },
  "syn-cbct-ct": {
@@ -847,6 +848,14 @@
   "apart": "the provider files lost their physical voxel size and Hounsfield units",
   "datasets": [
    "LiverPhasesCT_Seg"
+  ]
+ },
+ "seg-left-atrium-lge": {
+  "title": "Left atrium on late gadolinium-enhanced MRI, segmentation",
+  "task": "segmentation",
+  "apart": "154 scans of 60 patients with no patient key: the provider's test set holds several scans of one patient and shares patients with its training set, so test cases are not independent and development may share patients with test; the files lost their physical voxel size, so lengths are in voxels",
+  "datasets": [
+   "LASeg2018"
   ]
  },
  "seg-embryo-nuclei": {

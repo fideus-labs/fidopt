@@ -87,7 +87,7 @@
   },
   {
    "task": "synthesis",
-   "how": "CT to MR of the same patient, aligned as delivered by the provider (not voxel for voxel)"
+   "how": "MR to CT, built as L2R_AbdomenMRCT_Syn (MR registered onto the CT by the corpus)"
   }
  ]
 }

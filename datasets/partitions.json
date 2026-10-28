@@ -8317,6 +8317,27 @@
     ]
    }
   },
+  "L2R_AbdomenMRCT_Syn": {
+   "task": "synthesis",
+   "origin": [
+    "https://learn2reg.grand-challenge.org/Datasets/",
+    "https://github.com/MDL-UzL/L2R",
+    "https://doi.org/10.1109/TMI.2022.3213983",
+    "https://huggingface.co/datasets/VBoussot/synthrad2023-impact-registration"
+   ],
+   "test": [
+    "0006_0000_0006_0001",
+    "0007_0000_0007_0001",
+    "0008_0000_0008_0001"
+   ],
+   "development": [
+    "case_0001",
+    "case_0002",
+    "case_0003",
+    "case_0004",
+    "case_0005"
+   ]
+  },
   "L2R_HippocampusMR": {
    "task": "registration",
    "origin": [
@@ -8641,6 +8662,84 @@
     "a008",
     "a009",
     "a010"
+   ]
+  },
+  "LASeg2018": {
+   "task": "segmentation",
+   "origin": [
+    "https://www.cardiacatlas.org/atriaseg2018-challenge/",
+    "https://www.cardiacatlas.org/atriaseg2018-challenge/atria-seg-data/",
+    "https://doi.org/10.1016/j.media.2020.101832",
+    "https://arxiv.org/abs/2004.12314",
+    "https://www.cardiacatlas.org/policy-documents/"
+   ],
+   "test": [
+    "23G5K6IOGZGUOK7SJEUM",
+    "4URSJYI2QUH1T5S5PP47",
+    "6HDYMTGBRI27MN763XTS",
+    "8E00BQQJ7T5TQSSGZVGE",
+    "8ISA3BO39HPSNJI0R8NH",
+    "8NPX269KV6D4KOELNP9K",
+    "9A18LTR49JLKPEZ7JNT5",
+    "A878KB79QDIBFOTWB0T8",
+    "AY8LY0Z1KBIZ6LMDOAZO",
+    "BFZ0ZTFDZRFG9MCSV1GX",
+    "BP5NOS0LX7U5IXFES424",
+    "C26SF3UO4WM0Z4K04CIB",
+    "D27523DQLTWE8UXKOPLP",
+    "DD3MZ7M8J7MVQ38NZWBZ",
+    "DN9MLO9S6NWF7GYPC8ZD",
+    "DOCC2KQNQCEUHPZ9FAFF",
+    "EJ2SQFVAC1DLV39LYGPH",
+    "EMBIHZTK2UAOEFFJKR6U",
+    "EYFKUIESSPFWI4NEHS9L",
+    "FNGIIDQMPBSHC7X69OP1",
+    "GCAGURFT38WSQCUVCBY0",
+    "GT8QWVDGJSPJ2HR7KHIV",
+    "HQTRB9LB3EVSJPJZDGGN",
+    "JBDRUBWZBRLRDYIE4W7Q",
+    "JG24TOFCDWAFMJ5O807R",
+    "LCEN6QGISJXG5JUUAS03",
+    "M2YZZ592ETSE09NBC233",
+    "MKVZDR7UDH5HES9U96GW",
+    "MMLTFB33BGQJ7ONEI0VF",
+    "MS11OZHE0BROK9VKMOEV",
+    "MY6ABW1UA1MR8MDHANWE",
+    "N4NGBBT16Q282UZV4N8T",
+    "NDHTGYOM4FD148VWEWNZ",
+    "O2ZVEXE0D3QYA5B45XLH",
+    "OKKIVTFXQIUPULV7MA6M",
+    "ONP2RGD9L4VKKV4TFG56",
+    "P1S3QI5UZLB08BQ9O36Z",
+    "PFORURSOR4MDVNQ6QFCZ",
+    "PVXH7YVTMKJ8TU7EQXYR",
+    "S9HMB3CY6737UDPG6TN2",
+    "SXKQQ96IEXC5VZOFAYFN",
+    "TUU018TS5KUK40V4DRXT",
+    "UOTC6ZI12583GTMLHKAL",
+    "WFHG191DWLD2L8BD7CX6",
+    "WOUSH4GFU19S1UW1TZL1",
+    "WP01DLGNFGO38E0YVLSW",
+    "X6X4WSG5012HCI1CRMX3",
+    "X730E6GWUSAFPYEAH15H",
+    "X8T5SI3H0DZO6R9NQ9G3",
+    "XN0S3BIZP80EK5U2LXV5",
+    "Y17SIT4UVACAM0WNBAWD",
+    "YM0P648I12HKMF5QY4JO",
+    "Z4WM2IZVVFPI4NNY9UKZ",
+    "ZQR579BFRMYBFFBX3Q5M"
+   ],
+   "development": [
+    "1MHBF3G6DCPWHSKG7XCP",
+    "9DHWWP5Y66VDMPXISZ13",
+    "A11O45O3NAXWM7T2H8CH",
+    "A5RNNK0A891WUSC2V624",
+    "CCGAKN4EDT72KC8TTJ76",
+    "CMPXO4J23G58J53Q98SZ",
+    "DYXSCIWHLSUOZIDDSZ40",
+    "E2ZMO66WGS74UKXTZPPQ",
+    "IDWWHGWJ5STOQXSDT6GU",
+    "PVNXUK681N9BY14K4Z86"
    ]
   },
   "LCTSC": {
