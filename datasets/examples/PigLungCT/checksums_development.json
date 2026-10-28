@@ -1,0 +1,14 @@
+{
+ "T01_T02/fixed.ome.zarr": "bd1249ad253995aa7119ee48d68d0ae9050ee30e667b3958c15c89de05b60c14",
+ "T01_T02/moving.ome.zarr": "d210517702e440f023eaf5fae60419edd3722bfdd959e42865869c452f5b1ecb",
+ "T01_T02/truth/fixed_landmarks.csv": "5021d6c05642a378aebea3a069bf486e1c554bb7980ab8ea0a792ce42a2fa49b",
+ "T01_T02/truth/moving_landmarks.csv": "058ea68df319176d94d07caa92ce8aac5ac7447c6758e10a9d3856ffb89fe92e",
+ "T01_T03/fixed.ome.zarr": "bd1249ad253995aa7119ee48d68d0ae9050ee30e667b3958c15c89de05b60c14",
+ "T01_T03/moving.ome.zarr": "0909d021ca945cf405501cf3723f7c4a3bd4ebfb7d0d06a41b27650115060a8d",
+ "T01_T03/truth/fixed_landmarks.csv": "5021d6c05642a378aebea3a069bf486e1c554bb7980ab8ea0a792ce42a2fa49b",
+ "T01_T03/truth/moving_landmarks.csv": "14ac3558b094e2c76ebb238362ab1899798c5f3ba73240af5acd3730f5b91166",
+ "T01_T04/fixed.ome.zarr": "bd1249ad253995aa7119ee48d68d0ae9050ee30e667b3958c15c89de05b60c14",
+ "T01_T04/moving.ome.zarr": "292139d683d4c22e250d192dedfb9b5bd48a125318e65d2d0ffa06e1895cb2c5",
+ "T01_T04/truth/fixed_landmarks.csv": "5021d6c05642a378aebea3a069bf486e1c554bb7980ab8ea0a792ce42a2fa49b",
+ "T01_T04/truth/moving_landmarks.csv": "df646bcae3c27da9c8cc43b6b8d895d549852c2ebc91631518f3bd60bf7f0f4e"
+}

@@ -1,0 +1,22 @@
+{
+ "amusement/fixed.ome.zarr": "e0cafc168ee460843b2a310af2d8e2afd3132d897a00d134e955b56dec2932b7",
+ "amusement/moving.ome.zarr": "a739d10b0da82c095ceb5dbf2b7e89191be4cf4b81aae49588a785dc73231c71",
+ "amusement/truth/fixed_landmarks.csv": "2145d1f096a60675fc441591e49e1399c70836f6bd4bed678b26432871158b3e",
+ "amusement/truth/moving_landmarks.csv": "d8dcc6bb4c480cb6d6189c402c02e0593c0c37de56fc6ea913b403df2a6933db",
+ "endofworld/fixed.ome.zarr": "8c94779441b0ba9ce070271d5a97f554b588994ef3d45b8b75fb23a88fc1a418",
+ "endofworld/moving.ome.zarr": "e7bdbe81501c59df6a1bde0bbdb68078e0c3f37924875b7a425886faed4f21de",
+ "endofworld/truth/fixed_landmarks.csv": "962c9a560bc19e42e8485ccca91cbb8a5b6c1fd29d677d89a898c3e1cd2a5312",
+ "endofworld/truth/moving_landmarks.csv": "d2a7326c4ff9814ec3896bf14983173ce84235dc1a9f5084531a2dd220472ac4",
+ "gascola/fixed.ome.zarr": "3c0719124e7ae4187ce0e3a11384d448e6c2c8060332be095e4b212d1dcd5f7c",
+ "gascola/moving.ome.zarr": "1fe8204f9b46ba2b8247798e23efc1e0deee2f4a8c2bd007029b196fece54680",
+ "gascola/truth/fixed_landmarks.csv": "e128bb08ed3410dbdf28e836b6b08822987709a1dbec6573f9ad84532ea5e8aa",
+ "gascola/truth/moving_landmarks.csv": "16424bc8352223283fe0f1e531c52e60e0bdf32b53769cc2165b157cf5647aff",
+ "hospital/fixed.ome.zarr": "b0db72a81727c4a5a0b8c0ee87b7a4eb8b0de72e7f30aff3e26f72a947e3d2cb",
+ "hospital/moving.ome.zarr": "158a8198076d0ce1d44615a66d6bbb98f2b12ed5ca21bd07d6ab00f27e3931a1",
+ "hospital/truth/fixed_landmarks.csv": "a18d20a642856f3db90af35781d4d8180dd2be8a30bdb193652f82fe38c8f751",
+ "hospital/truth/moving_landmarks.csv": "52204dadb7a22394c8d58abe773cd2734ac4fca50b74b4f4108457c23451ec9e",
+ "ocean/fixed.ome.zarr": "de6166c76beb2c044ae81c52f4688264417bb5c14cc13801882a58f265fb5c82",
+ "ocean/moving.ome.zarr": "9f4494cfff84bef6dcf2441488d9f1d8231e4a29650d42f5f9e1a82eab403c4f",
+ "ocean/truth/fixed_landmarks.csv": "dfc4aff7a11c264923f78d0f0e957bf8d73650bba3010b9af80fffa74f38e7bb",
+ "ocean/truth/moving_landmarks.csv": "a0784c1658fbc3e0734db95dd0474aa0ab36f01ceb6b72bc9c1bf1905536d544"
+}

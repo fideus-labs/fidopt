@@ -1,0 +1,85 @@
+{
+ "title": "CT-ORG",
+ "description": "Abdomen-pelvis, chest-abdomen-pelvis or whole-body CT of a patient with lesions in the liver or another labelled organ, with the liver, bladder, lungs, kidneys, bones and brain segmented (CT-ORG).",
+ "task": "segmentation",
+ "anatomy": "whole body",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test cases drawn with seed 2026 among the provider's 21 test scans (case_0 to case_20), whose labels were all drawn or corrected by hand; 10 development cases among its training scans (case_21 to case_139). Training scans 28 to 47, 3D-IRCADb-01's 20, are left out: their headers lost the pixel size and slice spacing, and IRCAD's page puts them under CC BY-NC-ND 4.0.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "case_48",
+  "case_63",
+  "case_24",
+  "case_97",
+  "case_99",
+  "case_75",
+  "case_114",
+  "case_122",
+  "case_69",
+  "case_25"
+ ],
+ "truth": {
+  "labels": {
+   "1": "liver",
+   "2": "urinary_bladder",
+   "3": "lungs",
+   "4": "kidneys",
+   "5": "bone",
+   "6": "brain"
+  },
+  "labels_about": "the dataset's six labels: the liver, the bladder, the lungs, the kidneys (both in one label), the bones (the skeleton in one label) and the brain where a scan shows it; on the test cases all drawn or corrected by hand in ITK-SNAP and reviewed by a radiologist, on the development cases the lungs and the bones made by a morphological algorithm alone",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/ct-org/",
+  "https://doi.org/10.7937/tcia.2019.tt7f4v7o",
+  "https://www.cancerimagingarchive.net/wp-content/uploads/ctorg_README.txt",
+  "https://doi.org/10.1038/s41597-020-00715-8",
+  "https://github.com/bbrister/ctOrganSegmentation",
+  "https://arxiv.org/abs/1901.04056",
+  "https://www.ircad.fr/research/data-sets/liver-segmentation-3d-ircadb-01/"
+ ],
+ "access": "open",
+ "licence": "CC BY 3.0",
+ "spdx": "CC-BY-3.0",
+ "use": "open",
+ "licence_note": "TCIA releases CT-ORG, images and labels, under CC BY 3.0, and the corpus follows it. Most of its scans are LiTS's, which LiTS's organisers allowed CT-ORG to distribute (the README). IRCAD's page puts 3D-IRCADb-01, 20 of CT-ORG's training scans, under CC BY-NC-ND 4.0: those are left out (prepare.py).",
+ "notes": [
+  "Pool. 140 CTs of 140 patients, 131 from the LiTS challenge's sites and 9 PET-CTs from Stanford Healthcare, included for lesions in a labelled organ, mostly the liver. Eight test cases are abdomen-pelvis scans that stop in the lower chest and two run from the pelvis to the lung apices; the lungs are whole on case_13 and case_15 only.",
+  "Truth. A graduate student made or oversaw the liver, kidneys, bladder and brain on every scan in ITK-SNAP, by active contours then hand correction. On the 21 test scans the lungs were made the same way and the bones began as a morphological algorithm's output, corrected by hand; a board-certified radiologist reviewed all 21 and 9 were refined. Graded semi-automatic.",
+  "Development. The training scans' lungs and bones are the algorithm's alone, which the README says 'should not be considered reliable for evaluation': fit for tuning only. The lungs are air below -150 HU, trachea included, and the bones miss the ribs an abdominal scan cuts off before the spine; on case_114 the lungs hold a 70 ml piece of bowel gas.",
+  "Sources. The README's paragraph on the splits says the test scans' organs were labelled with its automatic method B and their bones with A then B; its own description and the data paper say the opposite, and the corpus follows the paper.",
+  "Labels. 1 liver, 2 bladder, 3 lungs, 4 kidneys, 5 bone, 6 brain, which no case built shows; a lesion inside the liver is liver. The lungs hold the trachea on some test cases (case_13) and not others (case_15). The bone label, the skeleton with its marrow, matches no TotalSegmentator structure: a method scores on it only by naming a label bone.",
+  "Images. The collection's files as delivered. On case_10 and case_15 the header's scaling caps the image at 1602 and 2976 HU, and case_0 reads -3024 outside the reconstructed field. TCIA warns that some volumes appear left-right flipped, but each header tells its voxel order: the liver lies 48 to 94 mm right of the body's centre on all 20 cases built.",
+  "TotalSegmentator. Its task total on case_13 scores a Dice of 0.968 on the liver, 0.943 on the bladder, 0.978 on the lungs and 0.957 on the kidneys, and 0 on the bone, a name it does not write, so its line reads 0.769 over five structures.",
+  "Overlap. No other dataset of the corpus holds these scans: none is built from LiTS, the decathlon's liver task or 3D-IRCADb-01. A dataset built from those later would share CT-ORG's scans.",
+  "Outside numbers. None compare: the data paper scores all 21 test scans at 3 mm, the corpus ten at their own resolution. The test scans are public with their labels and in the training collections of VISTA3D, SAT, SegVol and SAM-Med3D, and models trained on LiTS or the decathlon's liver task hold its LiTS scans: such models may have seen the test cases."
+ ],
+ "cases": [
+  "case_0",
+  "case_10",
+  "case_12",
+  "case_13",
+  "case_15",
+  "case_18",
+  "case_2",
+  "case_6",
+  "case_7",
+  "case_8"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

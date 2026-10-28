@@ -1,0 +1,18 @@
+{
+ "case": "00045",
+ "metadata": {
+  "geom_name": "11_00081_1_0_0",
+  "texture_name": "03_berkeley-39746-061.png",
+  "background_name": "wallpaper_Colorful_883.png",
+  "sample_id": "00045"
+ },
+ "uv_shape_y_x_c": [
+  1217,
+  927,
+  2
+ ],
+ "sampling": "32x32 image-coordinate grid; document support and UV in (0.02,0.98); first 256 under seeded SHA256 order.",
+ "fixed_pixel_formula": "uv * texture_size - 0.5 (align_corners=False)",
+ "points": 256,
+ "source_support_pixels_without_finite_uv": 1713
+}

@@ -1,0 +1,63 @@
+{
+ "title": "Mandibular CT Dataset Collection",
+ "description": "A head and neck CT of a patient treated in the oral and maxillofacial surgery department in Graz, with the mandible outlined slice by slice by a clinical expert (Mandibular CT Dataset Collection, Wallner and Egger 2018).",
+ "task": "segmentation",
+ "anatomy": "head and neck",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "All 10 patients are test cases; there are no development cases. One CT a patient; the provider publishes no split.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "truth": {
+  "labels": {
+   "1": "mandible"
+  },
+  "labels_about": "the mandible drawn by hand slice by slice in MeVisLab by clinical expert A, a radiologist, turned into voxels from the surface the deposit gives; expert B, a maxillofacial surgeon, drew it apart (Wallner et al. 2018)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://figshare.com/articles/dataset/Mandibular_CT_Dataset_Collection/6167726/6",
+  "https://doi.org/10.6084/m9.figshare.6167726.v6",
+  "https://doi.org/10.1371/journal.pone.0196378",
+  "https://doi.org/10.1038/sdata.2019.3"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Pool. Ten CTs from the clinical routine of the Department of Oral and Maxillofacial Surgery, Medical University of Graz, 2013 to 2016 (6 men, 4 women), drawn at random among 20 with a healthy mandible, clear bone contours and no osteosynthesis material. Fewer than 20 patients: all are test cases.",
+  "Images. The NRRD files' voxels in Hounsfield units, 0.38 to 0.52 mm in plane and slices 0.75 to 2 mm apart; Pat_2 and Pat_4 are tilted. A box in front of the eyes and nose is set to 1024 HU on every case to hide the face; it touches no mandible.",
+  "Truth. Expert A's mandible (a radiologist), drawn slice by slice in MeVisLab in 35 to 48 minutes a patient. The deposit gives each expert's drawing as a surface of voxel cubes, which prepare.py turns back into exactly the voxels it encloses. Expert B (a maxillofacial surgeon) drew every case apart: A and B agree at a Dice of 0.918 to 0.956 (median 0.943). Graded expert.",
+  "Cases. The mandibles hold 17 to 47 mL (median 31 mL), at a median of 515 to 1,118 HU a case.",
+  "Start. A whole-image mask scores a Dice of 0.005 at the median, an Otsu mask 0.013.",
+  "Overlap. No other dataset of the corpus names Graz or this deposit; PDDCA's and HaNSeg's mandibles are other patients.",
+  "Outside numbers. GrowCut in 3D Slicer reached a mean Dice over 0.85 against both experts on these ten CTs (Wallner et al. 2018)."
+ ],
+ "cases": [
+  "Pat_1",
+  "Pat_10n",
+  "Pat_2",
+  "Pat_3",
+  "Pat_4",
+  "Pat_5",
+  "Pat_6",
+  "Pat_7",
+  "Pat_8",
+  "Pat_9n"
+ ],
+ "development": [],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

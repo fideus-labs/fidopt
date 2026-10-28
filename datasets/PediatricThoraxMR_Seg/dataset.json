@@ -1,0 +1,36 @@
+{
+ "title": "Pediatric thoracic dynamic MRI, six organs",
+ "description": "Dynamic MR of one healthy child's thorax and upper abdomen, at end expiration or end inspiration, with the lungs, liver, spleen and kidneys segmented.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "PediatricThoraxMR",
+  "images": [
+   "fixed",
+   "moving"
+  ]
+ },
+ "anatomy": "thorax, abdomen",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the dataset's masks at both phases: left lung (1), right lung (2), liver (3), spleen (4), left kidney (5), right kidney (6)",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.5061/dryad.vmcvdnczf",
+  "http://www.mipg.upenn.edu/Vnews/mipg_data_share/Thorax_dMRI.html",
+  "https://doi.org/10.1117/12.3006807",
+  "https://doi.org/10.1016/j.media.2021.102088"
+ ],
+ "access": "open",
+ "licence": "CC0 1.0",
+ "use": "open",
+ "licence_note": "The Dryad page's licence panel says public domain, CC0 1.0, as its API does. The authors' page, which serves the same archive, asks that work using the data cite three of their papers (Udupa et al., J Pediatr Orthop 2020; Tong et al., Radiology 2019; Hao et al., Med Image Anal 2021).",
+ "notes": [
+  "Cases. Both images of each PediatricThoraxMR pair, as delivered, on that pair's side of the split, so a child's two phases are in one split.",
+  "Images. Free-breathing 3 T true-FISP, 40 sagittal slices at each of about 35 positions over several breathing cycles. The authors' OFx method picks one slice per position and phase to build one cycle, then standardises each volume's intensities. A volume stacks slices from different cycles, so steps between neighbouring slices belong to the images. The archive holds only the end-expiration and end-inspiration volumes."
+ ]
+}

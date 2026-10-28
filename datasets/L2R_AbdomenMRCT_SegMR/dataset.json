@@ -1,0 +1,32 @@
+{
+ "title": "Abdomen MR (Learn2Reg 2021, AbdomenMRCT)",
+ "description": "Abdominal MR of one patient with the liver, the spleen and the kidneys labelled (the Learn2Reg 2021 abdomen MR/CT task).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "L2R_AbdomenMRCT",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "abdomen",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the challenge's validation labels",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://learn2reg.grand-challenge.org/",
+  "https://github.com/MDL-UzL/L2R"
+ ],
+ "access": "open",
+ "licence": "CC BY 3.0 (TCIA TCGA CT) and CC BY-NC-SA 4.0 (CHAOS MR)",
+ "use": "non-commercial",
+ "licence_note": "CHAOS: 'Any commercial use of data is forbidden'; derived images share alike.",
+ "notes": [
+  "Cases. The fixed images of L2R_AbdomenMRCT's pairs, the MR images: a test pair's image is a test case, a development pair's a development case. The task's validation holds three pairs, so three test images."
+ ]
+}

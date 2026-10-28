@@ -1,0 +1,92 @@
+{
+ "title": "PIANO hand MRI",
+ "description": "T1-weighted MR of one person's right hand in two poses, each held in a mould, paired by us (PIANO hand MRI dataset, part 1).",
+ "anatomy": "hand",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "elastix-rigid",
+ "split": "The 10 pairs outside development and 2 development pairs, one person a pair, from the 12 people the corpus found in 2 to 5 volumes each. A pair is the first two of a person's volumes in the order of sha256(\"2026:HandMR:<volume>\"). The 13 volumes that match no other clearly enough are left out.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "48_49",
+  "14_15"
+ ],
+ "truth": {
+  "landmarks": "the dataset's 25 points of the hand on each image, paired by their number: the centres of the 19 joints of the thumb and fingers (carpometacarpal, metacarpophalangeal and interphalangeal), the 5 fingertips and a point at the wrist",
+  "labels": {
+   "1": "hand_bones"
+  },
+  "labels_about": "the dataset's bone mask on each image, the carpal bones, metacarpals and phalanges in one label (1): shown, not ranked",
+  "quality": {
+   "landmarks": "semi-automatic",
+   "labels": "semi-automatic"
+  }
+ },
+ "unranked": [
+  "dice",
+  "hd95"
+ ],
+ "origin": [
+  "https://github.com/reyuwei/PIANO_mri_data",
+  "https://liyuwei.cc/proj/piano",
+  "https://doi.org/10.24963/ijcai.2021/113",
+  "https://arxiv.org/abs/2202.04533",
+  "https://github.com/reyuwei/PIANO_model"
+ ],
+ "access": "open",
+ "licence": "Apache-2.0 (the licence of the repository that releases the dataset)",
+ "spdx": "Apache-2.0",
+ "use": "open",
+ "licence_note": "The repository github.com/reyuwei/PIANO_mri_data is under Apache-2.0 and asks to cite PIANO and NIMBLE; the volumes are on Google Drive, linked from its README, with no licence of their own, and neither paper says what the volunteers agreed to. The corpus follows the repository's licence; ask the authors (Yuwei Li, liyw@alumni.shanghaitech.edu.cn) before commercial use or sharing the built files.",
+ "notes": [
+  "People. The release, part 1 of PIANO, holds 50 T1 scans without the person or pose of each. The corpus grouped them by their bones, which no pose changes. Around the second and third metacarpals one person's volumes correlate 0.60 to 0.92, two people at most 0.72 (median 0.37); a look at the bones settled the closest calls. The grouping is ours.",
+  "Pairs. A pair is named by its two volumes' numbers, fixed first. Poses go from two open hands (16_25) to an open hand and a fist (17_18, 22_20). Both volumes keep their own grids: after the start, 18 of the 250 moving joints of the test pairs lie outside the fixed grid (up to 7 on 08_07).",
+  "Images. 3 T United Imaging uMR780, the hand set in a hardening mould. Every volume is a right hand; no image is flipped. The volumes come on their own grids, 0.19 to 0.51 mm in plane and 1 mm slices, 5 of the paired ones oblique, with no unit.",
+  "Truth. A network labelled every volume's 25 points and bone mask; radiologists checked them and annotated by hand the volumes it got wrong, about a third. The points are numbered as the repository's piano_joint_id.png and read in mm in ITK's LPS frame, where they sit on the bones. Along the slice axis a point is known to half a millimetre at best.",
+  "Truth error. None is published. The length of a bone between its two joints differs between a pair's volumes by 0.8 to 2.9 mm RMS over the 19 bones (median 2.5 mm), up to 7.3 mm on one proximal phalanx: a joint centre on a bent finger is placed to a few millimetres.",
+  "Mask. One label holds every bone of the hand and stops about a centimetre above the wrist point, so overlap cannot tell the bones apart: the board ranks the joints, not Dice or HD95. A hand's two masks differ in volume by up to 16% (48_49), so a Dice of 1 is out of reach.",
+  "Alignment. As delivered the joints of a pair are 26 to 90 mm apart. Each pair gets one rigid elastix start on mutual information inside each hand, written in the moving headers; no joint or mask is used and no voxel resampled. Rigid, not a translation, because a hand in another pose lies turned in the mould.",
+  "Baseline. With no registration the 10 test pairs leave a landmark error of 35.2 mm (16.2 to 52.7), a bone Dice of 0.38 (0.03 to 0.59) and an HD95 of 32.3 mm (15.4 to 46.3). On a fist against an open hand (03_04) the start misses even the palm.",
+  "Motion. Each bone moves rigidly its own way; fingers turn by tens of degrees, touching fingers part, and the soft tissue folds. A smooth field can follow the palm, not two fingers moving apart.",
+  "Outside numbers. None: PIANO and NIMBLE register a bone template to each scan. No other dataset of the corpus holds a hand."
+ ],
+ "cases": [
+  "03_04",
+  "08_07",
+  "16_25",
+  "17_18",
+  "22_20",
+  "32_29",
+  "34_33",
+  "37_39",
+  "42_41",
+  "44_43"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii",
+   "moving": "moving.nii",
+   "fixed_labels": "fixed_labels.nii",
+   "moving_labels": "moving_labels.nii",
+   "fixed_landmarks": "fixed_joints.txt",
+   "moving_landmarks": "moving_joints.txt",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its bone masks, labelled by a network and checked by radiologists"
+  }
+ ]
+}

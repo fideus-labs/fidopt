@@ -1,0 +1,22 @@
+{
+ "TCGA-B0-5097/image.ome.zarr": "9479aab4a8bdb07aa7ca2ba98a1c9447fbd31cc1acbf97913fe143c328975bef",
+ "TCGA-B0-5097/truth/labels.ome.zarr": "5d801c658cb4456262c27c8608e4b7fec82f90ea247a8d8b669e8c74b31eecd0",
+ "TCGA-B9-4117/image.ome.zarr": "90646a2dcf2ec215e7b26e69d26e3ba42e20fda97097beb8f381dcd35dc34aa3",
+ "TCGA-B9-4117/truth/labels.ome.zarr": "ff89dfe05e885c235046eb66f3a072889233017a28c96c7a2fdc3a2315671a7b",
+ "TCGA-BP-4768/image.ome.zarr": "1db7153e4bd325a916cab80dcdf5836c18715961fd1ec42e8e4bd4d120252096",
+ "TCGA-BP-4768/truth/labels.ome.zarr": "1dda594c9dae3df0131e186321c294eb12205605ce5341d9e01a1cfc48765377",
+ "TCGA-BP-4789/image.ome.zarr": "da4444d429827d88ff8f6b2514d20bcc95f93f8c0e67f15915918da9f7adb7cb",
+ "TCGA-BP-4789/truth/labels.ome.zarr": "c06196006b5a94063efe9f45a7f150eead04a4b16e722803428c08d2aa9e5986",
+ "TCGA-BP-4965/image.ome.zarr": "634061a0824c407467a1e59735d511cf07186514821eae0990f3c5d65f0eb44e",
+ "TCGA-BP-4965/truth/labels.ome.zarr": "44fed86aa73e04c061b7e3dae736b2ce36fbbecbd76f0d85c3611053a0099444",
+ "TCGA-BP-4971/image.ome.zarr": "78c895b28a0f6b3d0b26b16132ad005be8d713d418022e625d8cb071c0315b81",
+ "TCGA-BP-4971/truth/labels.ome.zarr": "9f3cf4bf280a41cda81f6ed2056f3be5ba032f3473a408c13d419c4d750fa982",
+ "TCGA-BP-4995/image.ome.zarr": "5c26e95c3f70dcb837d13f81a9c105fb67609c4ffdaffe8f2e8f6690fdddca48",
+ "TCGA-BP-4995/truth/labels.ome.zarr": "079a77fbfa10c626796a0286e3ff42be22d15ea3dea32320c730d3bd83cf9555",
+ "TCGA-CW-6088/image.ome.zarr": "8726cf21fe61055ab1f983996ac1746ef6e2d2ba9e5dba99de236b9c6aa1e027",
+ "TCGA-CW-6088/truth/labels.ome.zarr": "03e1c513150fe47ad0418a01be3befc54caa0dd24f41f58b1d8411f15a3fa8a4",
+ "TCGA-CZ-5451/image.ome.zarr": "8f6a4dfca539fb6892d08a765b3644d8ebcbb01b81ec399cf772c86b3dfad826",
+ "TCGA-CZ-5451/truth/labels.ome.zarr": "084aea725bc960bca1c72bc425280f7a1d5ad50ddd701972069bb7b9161c66d7",
+ "TCGA-KN-8424/image.ome.zarr": "86dcc5a1ede75f88ada0a5c67bcada059ef598948c4d7414fa5cb9c9716b89e3",
+ "TCGA-KN-8424/truth/labels.ome.zarr": "b6a339661bb1b81fdded0c4f48599118dfb30a84596b7cd836fe3c54fc314ebc"
+}

@@ -1,0 +1,10 @@
+{
+ "case": "Case10",
+ "landmark_names_in_order": [
+  "UA",
+  "UB",
+  "VM"
+ ],
+ "source_coordinates": "RAS millimetres",
+ "output_coordinates": "LPS millimetres"
+}

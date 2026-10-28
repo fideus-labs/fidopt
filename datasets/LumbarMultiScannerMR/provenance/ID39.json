@@ -1,0 +1,28 @@
+{
+ "case": "ID39",
+ "session": "ID39/Siemens_Avanto",
+ "source_foreground_voxels": {
+  "L1": 12059,
+  "L2": 12560,
+  "L3": 14513,
+  "L4": 15067,
+  "L5": 15229,
+  "BS_L1_2": 3344,
+  "BS_L2_3": 4539,
+  "BS_L3_4": 5232,
+  "BS_L4_5": 4339
+ },
+ "maximum_binary_rounding_error": {
+  "L1": 8.791055006440729e-05,
+  "L2": 8.714493742445484e-05,
+  "L3": 8.628948853584006e-05,
+  "L4": 8.51100412546657e-05,
+  "L5": 8.40848297229968e-05,
+  "BS_L1_2": 8.726119995117188e-05,
+  "BS_L2_3": 8.65348702063784e-05,
+  "BS_L3_4": 8.559226989746094e-05,
+  "BS_L4_5": 8.419716323260218e-05
+ },
+ "ignored_overlap_voxels": 109,
+ "mask_geometry": "native voxel indices; physical headers equal within SimpleITK geometry tolerance"
+}

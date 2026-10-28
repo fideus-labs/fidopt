@@ -1,0 +1,38 @@
+{
+ "title": "VerSe, vertebrae",
+ "description": "Spine CT of one patient, from the cervical spine alone to the whole spine, with one mask a vertebra (VerSe 2019 and 2020).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "VerSe",
+  "images": [
+   "fixed",
+   "moving"
+  ]
+ },
+ "anatomy": "spine",
+ "modalities": [
+  "ct"
+ ],
+ "truth": {
+  "labels_about": "the dataset's vertebra masks, one label a vertebra, corrected by hand and approved by radiologists",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://github.com/anjany/verse",
+  "https://osf.io/nqjyw/",
+  "https://osf.io/t98fz/",
+  "https://doi.org/10.1016/j.media.2021.102166",
+  "https://doi.org/10.1148/ryai.2020190138",
+  "https://doi.org/10.1038/s41597-021-01060-0"
+ ],
+ "access": "open",
+ "licence": "CC BY-SA 4.0",
+ "use": "open",
+ "licence_note": "VerSe 2020's page and licence file and the GitHub page give CC BY-SA 4.0; VerSe 2019's OSF page and licence file say CC BY-SA 2.0, its readme 4.0. Version 2.0 lets an adaptation be shared under a later version with the same elements, so CC BY-SA 4.0 covers the pairs of both releases. Share-alike: the test pairs built here are an adaptation (scans paired, the moving one moved in its header, masks recast, landmarks selected and given in mm). Any copy passed on, a private copy or one a paid service hands out included, must be under CC BY-SA 4.0 or a compatible licence, credit VerSe, say what was changed, and add no term or technical measure that restricts what its recipients may do with it. It applies to the files derived from VerSe, not to the other datasets beside them in the corpus. Commercial use is allowed. The authors require the three papers to be cited in any derivative work, commercial ones included, and ask that Glocker's work be cited for the 30 VerSe 2020 scans from his spine set (sub-gl...).",
+ "notes": [
+  "Cases. Both images of each VerSe pair, as delivered: a test pair's images are test cases, a development pair's development cases.",
+  "Field of view. A scan holds only the vertebrae in its field of view, 5 to 20 of the 25 named."
+ ]
+}

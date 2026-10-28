@@ -1,0 +1,78 @@
+{
+ "title": "LUMINOUS, lumbar multifidus in ultrasound",
+ "description": "A transverse B-mode image of a young athlete's lower back at L5, 2D, with the lumbar multifidus outlined by hand on one or both sides (LUMINOUS, Concordia University).",
+ "task": "segmentation",
+ "anatomy": "spine",
+ "modalities": [
+  "us"
+ ],
+ "dimension": 2,
+ "unit": "mm",
+ "aligned": true,
+ "split": "10 test subjects drawn with seed 2026 out of the 109, then 10 development subjects out of the 99 left. One case a subject: the subject's image of lowest frame number, prone for 106 subjects and standing for the three imaged standing only.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "truth": {
+  "labels": {
+   "1": "multifidus"
+  },
+  "labels_about": "the provider's binary masks, one a muscle, outlined in Fiji by one investigator trained by a spine-imaging expert of over ten years; the two agreed on the cross-sectional area at an ICC of 0.93 to 0.99 on 18 images (Belasso et al., BMC Musculoskeletal Disorders 2020)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://users.encs.concordia.ca/~impact/luminous-database/",
+  "https://web.archive.org/web/20250812082450/https://users.encs.concordia.ca/~impact/luminous-database/",
+  "https://doi.org/10.1186/s12891-020-03679-3",
+  "https://doi.org/10.5281/zenodo.22770825"
+ ],
+ "access": "open",
+ "licence": "none stated (the database page gives none; the laboratory site's footer reads 'All rights reserved')",
+ "spdx": "NOASSERTION",
+ "use": "ask",
+ "licence_note": "The database page states no licence or terms; it gives the paper as the reference and the site's footer reads 'Copyright © 2023 IMPACT Laboratory. All rights reserved.' The paper (CC BY 4.0) carries BMC's standard line that the CC0 waiver applies to data made available in the article; the database is not in the article but on the laboratory's page, so the waiver is not taken to cover it. A copy on Academic Torrents is listed as CC BY 4.0 by its uploader, not by the authors. Built locally and ranked on the research board, never uploaded.",
+ "notes": [
+  "Images. 820 x 614 grey TIFFs from a GE LOGIQ e with a curvilinear probe at 5 MHz, gain 60 and 8 cm depth for every image, taken by one investigator; the position ('Prone Rest' or 'Standing Rest') is burnt into most images; subject_083's shows only its side. The pixel size, 10/57 mm, is the Fiji calibration every mask carries; the B-mode files carry none.",
+  "Truth. One rater outlined every muscle; no second reading of the masks is published, and the agreement measured is on the area, not the outline. Images where the muscle's landmarks could not be told were left out of the database.",
+  "Sides. A subject was imaged bilaterally, both muscles on one image, or one side an image when the muscles are large; one label holds the muscles of the case's image, so 23 of the 109 subjects' cases hold two muscles (2 of the 10 test cases) and 86 one.",
+  "Subjects. 109 Concordia varsity athletes, 64 men and 45 women aged 21.1 ± 1.7 years, each with 1 to 4 images (prone and standing, one or both sides); only the case's image is used.",
+  "Overlap. No other dataset of the corpus holds IMPACT Laboratory or Concordia images; SonoCorpus's MD5 manifest finds none of these images in its other 52 datasets.",
+  "Outside numbers. The masks are public since 2020. SonoBase was evaluated on LUMINOUS, not trained on it.",
+  "Start. On the 10 test images, the whole image scores a Dice of 0.14, Otsu's bright and dark pixels 0.21 and 0.10; the muscles cover 7.5% of an image on average. TotalSegmentator has no ultrasound task.",
+  "Tolerance. 1 mm, about 6 pixels: the truth grown or thinned by one pixel keeps a Dice of 0.99 and a surface Dice of 1.0."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ },
+ "cases": [
+  "subject_003",
+  "subject_021",
+  "subject_026",
+  "subject_038",
+  "subject_050",
+  "subject_052",
+  "subject_061",
+  "subject_082",
+  "subject_083",
+  "subject_109"
+ ],
+ "development": [
+  "subject_001",
+  "subject_070",
+  "subject_108",
+  "subject_093",
+  "subject_006",
+  "subject_094",
+  "subject_101",
+  "subject_089",
+  "subject_076",
+  "subject_055"
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "liver_11/image.ome.zarr": "7c0ad3957ce63aad65ea6e714436a1e6c3210f5d8378382c01123688ebb7678c",
+ "liver_11/truth/labels.ome.zarr": "62038cd121437aedf1a65f2c08eef18a49411ffdb809ce3c7edabe5fa95a5a35",
+ "liver_117/image.ome.zarr": "b5faf54770a2c40d2ae9f95504154a977d40c3989f65dc40f14c79ae4ea7014e",
+ "liver_117/truth/labels.ome.zarr": "e945498e7d499c070883e77fa354625c16e36fd759c64876f732357c85a41af6",
+ "liver_119/image.ome.zarr": "c5dcd4cbf2bf0c9416603a16eb49eaf9d7cfcfa9e4d965e77d920388d755eac9",
+ "liver_119/truth/labels.ome.zarr": "e40b2da128558d0d6ca70490580f4fa3d9998f085442adc64636fb7191aaddea",
+ "liver_4/image.ome.zarr": "088811d02a43802ddbdaf1a59fd50cbecf72b09caee048e26b7ae17f24f417fb",
+ "liver_4/truth/labels.ome.zarr": "9808e83f89abc67ee123b225bacec453431c3ad36dd077bcb9f631b8efa78834",
+ "liver_53/image.ome.zarr": "ff263e2556c51bf98f1e19ac278636800a5448b4f1c47352c053200f5c320b26",
+ "liver_53/truth/labels.ome.zarr": "576169b76aa98898e51722c1795eeef204f2d81c7b09fa85a28586a5db879732",
+ "liver_58/image.ome.zarr": "ab4332b61cdfa94fccf1cf7167b81f156a272d35521c5eef6b8d6ecf20c8c0c2",
+ "liver_58/truth/labels.ome.zarr": "e7e1726bdfd4538d75459b9519dca9de5319dd23e8b789a51c37ba60ee95528c",
+ "liver_68/image.ome.zarr": "e3a939a2fe1b9b150d92cde883acf1bd4b242e3a876774456d59cda594c338e8",
+ "liver_68/truth/labels.ome.zarr": "3472351eb0cccd74a4e9db70391a0a2658f903821bccea7817691994eedf59c7",
+ "liver_72/image.ome.zarr": "432a29331542b2a39e24a1fc3238e0f571ba0d6c7c7b55aeba18436d6bfe1031",
+ "liver_72/truth/labels.ome.zarr": "fcf05abf0b54ae3296c1493831243478605f303dc145a739115eb243b9560162",
+ "liver_88/image.ome.zarr": "e05d285339ffe3ac4c1eb66fb4b78b6fca9c12f1bc03632255580bc4065ed61e",
+ "liver_88/truth/labels.ome.zarr": "1dae6d19c70eb6a7f3a9c3f8e282047c02d40ed5793f388f632a65fa34008d61",
+ "liver_94/image.ome.zarr": "331867b687d4505026842576c63e63d15b05bcddecfe5969bb5192974fc2ecd2",
+ "liver_94/truth/labels.ome.zarr": "ff79dcba27bb8b0889964b2983009b1cd57b05b72250163ad0d27b90d8aabedd"
+}

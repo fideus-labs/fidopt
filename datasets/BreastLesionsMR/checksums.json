@@ -1,0 +1,22 @@
+{
+ "AMBL-018/image.ome.zarr": "dba6f47410fd06c7aabc21007d79d724c04ecd86c9de9f42ee000d800fddfdc0",
+ "AMBL-018/truth/labels.ome.zarr": "fa1ad09d6e2901f8e10a6e2ba9b90d29fa208cd04e6854fa83d8d6de65f0003f",
+ "AMBL-049/image.ome.zarr": "a47e77279a5529223cf50ad7a71e3a1bfbd76e6341c9530ce628bbe7d180f022",
+ "AMBL-049/truth/labels.ome.zarr": "4a076125a09145d84b60224cc5c7f5fdeb0e7a7dd91a59ae3242d1c05deb59bd",
+ "AMBL-572/image.ome.zarr": "9c029c9121d9e648d5d5da87051d886bb02a6f8c6da50865515c6c650ce95701",
+ "AMBL-572/truth/labels.ome.zarr": "119d84194e55b042ba2e7b9320f7aee82546e4d6dba144ca121a34d0ee337a42",
+ "AMBL-586/image.ome.zarr": "b798ee1bf6c1389a87a4358a8d81fcdcb548d79f14b10a239ec76ab7cc2559e0",
+ "AMBL-586/truth/labels.ome.zarr": "e3d038de29a7d422e28c8a99dcd9bbdd9730f2e26e20be94f1762c9d8e65edc4",
+ "AMBL-600/image.ome.zarr": "e25b9d1199263fc5bbb188b51d3620f4596e1662305693c178ca509baf1910d3",
+ "AMBL-600/truth/labels.ome.zarr": "61cdd9c534ad46db41d6fa9fcd711eff7bd7438c5d66f03c3d54b4499f3f3f9d",
+ "AMBL-604/image.ome.zarr": "964bd9eb67e0a9dbbb3f71c55c6ce0ca1f09acc373104ee3a241dccd70089fd2",
+ "AMBL-604/truth/labels.ome.zarr": "9147594ea310233b62465ccca3e200224f2f1613dbba8036bf52bb02334f2cdc",
+ "AMBL-612/image.ome.zarr": "96899f5b38fbe010ba765aa188d6a834e866c49ee569f61c51a2bfc3ffe3b392",
+ "AMBL-612/truth/labels.ome.zarr": "0ee3c56d945e32c019f1169ad86525166a3580af8e5a6ce822d920a32d3d4335",
+ "AMBL-613/image.ome.zarr": "77b61d59861cc73fde9f6d694196be1ae47195b373e8bcdd29019032bc55aa33",
+ "AMBL-613/truth/labels.ome.zarr": "86f89d62ec9a62fb032b3cab85f600820d6b03ae282b9d077a62c9263a55653d",
+ "AMBL-626/image.ome.zarr": "32ac2bffe3807f9fe30c97d52a222616b59b7911d6dd2a24f87b41206feabe0e",
+ "AMBL-626/truth/labels.ome.zarr": "650308019d9ae66ecb5f255c91c4ee1c4460f691952c233e11b1b318ec6b1178",
+ "AMBL-632/image.ome.zarr": "2191951737a79356b65811bb6820e2f3a9aba5a6c6a85ea75008c73f308fe37a",
+ "AMBL-632/truth/labels.ome.zarr": "0ce56e5c539fec10424269e0ad31ea14593f7c0739827456ef2460722e84bdab"
+}

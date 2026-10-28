@@ -1,0 +1,38 @@
+{
+ "title": "Tongue musculature MRI, four muscles",
+ "description": "MR of the tongue of one adult with four muscle labels checked and corrected by hand.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "TongueMR",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "tongue",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the dataset's labels of the tongue muscles: 1 the transverse and vertical muscles (one label), 2 the superior longitudinal, 3 the inferior longitudinal, 4 the genioglossus; proposed by a network or an atlas fusion, then checked and corrected by hand by two of the authors",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://osf.io/wt9fc/",
+  "https://doi.org/10.17605/OSF.IO/WT9FC",
+  "https://doi.org/10.1038/s41597-025-05092-8",
+  "https://github.com/thomshaw92/TongueSegMND",
+  "https://doi.org/10.1016/j.compbiomed.2025.110824"
+ ],
+ "access": "open",
+ "licence": "CC0 1.0",
+ "use": "open",
+ "licence_note": "The OSF project gives CC0 1.0 Universal (its licence field, read on 2026-10-11). The data paper in Scientific Data is CC BY-NC-ND 4.0, which covers the article, not the data. The participants consented to 'deidentified data to be made available through publication and for other research purposes' (the paper's Ethics): research use is what they agreed to.",
+ "notes": [
+  "Cases. The fixed images of TongueMR's pairs: a test pair's image is a test case, a development pair's a development case. The moving images are left out.",
+  "Box. Each image is in its scanner's frame on its acquisition grid, set to zero outside a box around the mouth for anonymity, 4 to 15 % of the grid left. The authors placed the box from a template by a rigid registration that resampled nothing. Every label lies inside it, at most 3 % of a genioglossus on its edge.",
+  "Field of view. On EATT4MND sub-064 (test pair EATT4MND_001_064) it ends at the lowest tip of the transverse and vertical label, 16 voxels on the last slice.",
+  "Values. As delivered, 32-bit floats with no unit and no common scale: maxima of 31 to 98 on BMC's T1-weighted scans, 84 to 116 on EATT4MND's and 3,533 to 3,996 on BeLong's. No mask is given."
+ ]
+}

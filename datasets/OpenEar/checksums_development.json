@@ -1,0 +1,6 @@
+{
+ "DELTA__ZETA/fixed.ome.zarr": "4aba006e14f62c5b93ff30d435340bbf06fee3dc0307850068f190d7a30841d4",
+ "DELTA__ZETA/moving.ome.zarr": "7fd46ad373f4e4e56fd784d7fb788d3914f13f6cfbb13c2c2526f93bfb2f7628",
+ "DELTA__ZETA/truth/fixed_labels.ome.zarr": "97e8bb692c89492a65dc10d2b6760613b5d3cefd3b7160f67a299c468ab38451",
+ "DELTA__ZETA/truth/moving_labels.ome.zarr": "1350353c3a9669137ed3f01037c839d6c97f0ef8c51a8efcef0012e992da6188"
+}

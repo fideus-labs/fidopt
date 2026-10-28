@@ -1,0 +1,69 @@
+{
+ "title": "LiverHccSeg, arterial liver MR",
+ "description": "Arterial-phase liver MR of one patient with hepatocellular carcinoma from TCGA-LIHC, the liver and the tumour delineated by hand. The arterial image is used as delivered, without the provider's warps of the other phases.",
+ "task": "segmentation",
+ "anatomy": "abdomen",
+ "modalities": [
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 test patients drawn with seed 2026 among the 16 eligible, one examination each, and the other 6 in development. The archive holds 17 patients: TCGA-DD-A4NJ is left out because L2R_AbdomenMRCT already uses that patient.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "cases": [
+  "TCGA-BC-4073",
+  "TCGA-BC-A216",
+  "TCGA-BC-A69I",
+  "TCGA-DD-A4NB",
+  "TCGA-DD-A4NF",
+  "TCGA-DD-A4NH",
+  "TCGA-G3-A3CJ",
+  "TCGA-G3-A7M7",
+  "TCGA-G3-AAV2",
+  "TCGA-G3-AAV3"
+ ],
+ "development": [
+  "TCGA-BC-A3KG",
+  "TCGA-BC-A5W4",
+  "TCGA-G3-AAV7",
+  "TCGA-BC-A10Y",
+  "TCGA-G3-AAV1",
+  "TCGA-G3-A25T"
+ ],
+ "truth": {
+  "labels": {
+   "1": "liver",
+   "2": "liver_tumour"
+  },
+  "labels_about": "Rater 1: manual liver and tumour masks under the supervision of two board-certified abdominal radiologists. Label 1 is liver excluding tumour; label 2 combines all available rater-1 tumour masks, with tumour taking precedence. The three patients without residual tumour have liver-only truth.",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/8179129",
+  "https://doi.org/10.5281/zenodo.8179129",
+  "https://www.sciencedirect.com/science/article/pii/S2352340923007473",
+  "https://doi.org/10.7937/K9/TCIA.2016.IMMQW8UQ"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The Zenodo data release specifies CC BY 4.0. The release contains the correction to a liver segmentation noted in its version 1.1 changelog.",
+ "notes": [
+  "Size. With the Learn2Reg patient left out, only six independent patients remain for development. This small cohort is ranked apart.",
+  "Truth. Rater 1's masks are used for every case, a choice fixed before the draw; rater 2's are an alternative, not combined with them. The tumour masks are unioned without interpolation. A case without a tumour file has no residual tumour in this release; none is invented.",
+  "Labels. The liver label leaves out the tumour's voxels, as KiTSCT does. A whole-liver score joining labels 1 and 2 would be another measurement.",
+  "Overlap. TCGA identifiers are kept. The patients of TotalSegMR's and LiverSegmentsMR's IDC scans are unknown, so the overlap with them cannot be fully checked, and independence from them is not claimed."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

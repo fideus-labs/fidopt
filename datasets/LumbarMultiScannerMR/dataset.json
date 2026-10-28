@@ -1,0 +1,77 @@
+{
+ "title": "Multi-scanner lumbar T1 MRI, vertebrae and discs",
+ "description": "A native non-contrast T1 lumbar MRI of one patient, with the L1 to L5 vertebral bodies and the four discs between them delineated by hand.",
+ "task": "segmentation",
+ "anatomy": "spine",
+ "modalities": [
+  "mr"
+ ],
+ "aligned": true,
+ "split": "Twenty patients selected among the 32 with a non-contrast T1 scan and all nine masks, shuffled with seed 2026: the first ten are test, the next ten development. One eligible scanner session per patient is chosen deterministically; repeated scans and contrasts never cross the split.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "cases": [
+  "ID04",
+  "ID11",
+  "ID21",
+  "ID23",
+  "ID26",
+  "ID29",
+  "ID30",
+  "ID31",
+  "ID37",
+  "ID39"
+ ],
+ "development": [
+  "ID02",
+  "ID05",
+  "ID12",
+  "ID17",
+  "ID19",
+  "ID20",
+  "ID25",
+  "ID27",
+  "ID33",
+  "ID35"
+ ],
+ "truth": {
+  "labels": {
+   "1": "vertebral_body_L1",
+   "2": "vertebral_body_L2",
+   "3": "vertebral_body_L3",
+   "4": "vertebral_body_L4",
+   "5": "vertebral_body_L5",
+   "6": "disc_L1_L2",
+   "7": "disc_L2_L3",
+   "8": "disc_L3_L4",
+   "9": "disc_L4_L5"
+  },
+  "labels_about": "Nine released masks drawn on non-contrast T1 by a medical doctor in MITK. Vertebral labels describe vertebral bodies, not the complete posterior vertebral elements.",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://osf.io/qx5rt/",
+  "https://osf.io/bj69m/"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0 in the source license.txt; this more specific file takes precedence over the OSF page CC BY 4.0 field.",
+ "spdx": "CC-BY-NC-4.0",
+ "use": "non-commercial",
+ "notes": [
+  "Images. The native T1 intensities, spacing, origin and orientation are kept. Each mask must lie on its T1's grid within SimpleITK's tolerance; no registration or contrast transfer makes the reference.",
+  "Masks. Some masks store binary values as floats with tiny deviations; they are rounded only when every voxel lies within 0.001 of zero or one, and rejected otherwise. Where two released masks overlap, the overlap is ignored rather than given to one class. All nine labels must be present.",
+  "Patients. The provider holds several sessions and sequences for some patients; one annotated non-contrast T1 is kept per patient. The internal IDs cannot show that these patients are absent from other lumbar datasets."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz",
+   "ignore": "ignore.nii.gz"
+  }
+ }
+}

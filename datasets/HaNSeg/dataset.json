@@ -1,0 +1,108 @@
+{
+ "title": "HaN-Seg",
+ "description": "Planning CT of the head and neck of one radiotherapy patient at the Institute of Oncology Ljubljana, with 30 organs at risk delineated by experts and curated (HaN-Seg, public set 1).",
+ "task": "segmentation",
+ "anatomy": "head and neck",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test cases drawn with seed 2026 and 10 development cases, one a patient, from the 41 patients of public set 1: the deposit's 42 less case_19, whose optic chiasm has no mask and whose brainstem, optic nerves and pituitary gland are marked partial in OAR_data.csv. The provider's test set (set 2, 14 patients) is not released.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "case_29",
+  "case_38",
+  "case_10",
+  "case_28",
+  "case_34",
+  "case_39",
+  "case_22",
+  "case_24",
+  "case_05",
+  "case_15"
+ ],
+ "truth": {
+  "labels": {
+   "1": "carotid_artery_left",
+   "2": "carotid_artery_right",
+   "3": "arytenoids",
+   "4": "mandible",
+   "5": "brainstem",
+   "6": "buccal_mucosa",
+   "7": "oral_cavity",
+   "8": "cochlea_left",
+   "9": "cochlea_right",
+   "10": "cricopharyngeal_inlet",
+   "11": "cervical_esophagus",
+   "12": "eye_anterior_segment_left",
+   "13": "eye_anterior_segment_right",
+   "14": "eye_posterior_segment_left",
+   "15": "eye_posterior_segment_right",
+   "16": "lacrimal_gland_left",
+   "17": "lacrimal_gland_right",
+   "18": "submandibular_gland_left",
+   "19": "submandibular_gland_right",
+   "20": "thyroid_gland",
+   "21": "glottis",
+   "22": "supraglottic_larynx",
+   "23": "lips",
+   "24": "optic_chiasm",
+   "25": "optic_nerve_left",
+   "26": "optic_nerve_right",
+   "27": "parotid_gland_left",
+   "28": "parotid_gland_right",
+   "29": "pituitary_gland",
+   "30": "spinal_cord"
+  },
+  "labels_about": "the deposit's 30 binary masks on the CT, one label each: drawn by hand in ARIA, on 29 patients by an RT technologist trained for organs at risk (the MR registered to the CT as support), on 27 by radiation oncologists (organs better seen on the MR drawn there and propagated to the CT), all supervised by a senior radiation oncologist, then curated in Seg3D by a medical imaging researcher (jagged edges, isolated pixels, wrong labels; the carotid arteries cut below the pituitary gland) (Podobnik et al. 2023)",
+  "quality": {
+   "labels": "expert"
+  },
+  "tolerance_mm": 1
+ },
+ "origin": [
+  "https://zenodo.org/records/7442914",
+  "https://doi.org/10.1002/mp.16197",
+  "https://lit.fe.uni-lj.si/en/research/resources/HaN-Seg/",
+  "https://doi.org/10.1016/j.radonc.2024.110410",
+  "https://han-seg2023.grand-challenge.org/"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-ND 4.0",
+ "spdx": "CC-BY-NC-ND-4.0",
+ "use": "non-commercial",
+ "licence_note": "The Zenodo record (7442914, version 1.0) and the archive's LICENSE.txt give CC BY-NC-ND 4.0, and so does the laboratory's page; the archive's README.md says CC BY-ND 4.0. The deposit contradicts itself and the LICENSE file, the stricter reading, is followed. No derivative may be shared: the corpus merges the 30 masks into one label map and stores the CT as OME-Zarr, so the built cases serve non-commercial use where they are built and are not passed on, the private Hugging Face copy included, unless the authors (Tomaž Vrtovec, University of Ljubljana) agree. Cite Podobnik et al., HaN-Seg: The head and neck organ-at-risk CT and MR segmentation dataset, Medical Physics 2023, doi 10.1002/mp.16197, as the record requires.",
+ "notes": [
+  "Case. The planning CT alone, the deposit's NRRD file byte for byte, in Hounsfield units the provider capped at 3000 (metal). The field of view, up to 800 mm across, holds the couch. No mask is given.",
+  "MR. Each patient also has a T1-weighted MR, taken 0 to 11 days later in the same mask, on its own grid and not registered to the CT. The labels were drawn with its help, so a CT-only method is at a disadvantage on the soft-tissue organs: brainstem, optic chiasm and nerves, pituitary, glands.",
+  "Truth. One delineation a patient by one of two annotation teams, curated; graded expert, with no second reader on these cases. The provider's variability study (Podobnik et al. 2024) measures the spread between observers on other patients. The pharyngeal constrictor muscles were left out by the provider as unreliable.",
+  "Labels. The deposit's TG-263 names map to ours. Eye_AL/AR and Eye_PL/PR are the anterior and posterior eyeball segments, whose union is the eyeball; the carotid arteries are cut below the pituitary gland by the curator.",
+  "Small structures. The 30 masks never overlap and all are present on every case. Seven hold under 1 mL as a rule (arytenoids, cochleae, lacrimal glands, optic chiasm, optic nerves, pituitary gland): there one voxel's shift weighs heavily on the Dice, and the surface Dice at 1 mm decides.",
+  "Checks. Each label map lies on its CT's grid; every left structure lies on the patient's left of the brainstem and every right one on the right. The masks sit on the anatomy in the slices looked at on case_07, case_21 and case_42.",
+  "TotalSegmentator. Version 2.18 (head_glands_cavities) on case_21 matches our sides. Its Dice with the truth, 0.59 and 0.58 for the parotids and 0.82 and 0.84 for the submandibular glands, shows a difference of protocol more than an error of the truth: the truth is not that model's output.",
+  "Outside numbers. None on these cases: the challenge scored set 2 only. The provider's nnU-Net was trained on set 1, which holds these cases.",
+  "Overlap. No descriptor of the corpus names HaN-Seg, Ljubljana or Slovenia; its other head and neck sets are other cohorts (PDDCA, HNTSMRG, HNMRLinacADC, HNCBCTCT, SynthRAD2023 and SynthRAD2025)."
+ ],
+ "cases": [
+  "case_07",
+  "case_08",
+  "case_09",
+  "case_12",
+  "case_13",
+  "case_14",
+  "case_21",
+  "case_26",
+  "case_27",
+  "case_42"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "ct.nrrd",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

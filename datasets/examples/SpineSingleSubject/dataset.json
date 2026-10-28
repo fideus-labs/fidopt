@@ -1,0 +1,76 @@
+{
+ "title": "Spine-generic single subject",
+ "description": "Sagittal 3D T1w MR of the head and neck of one healthy man, on two of the 19 scanners he was scanned on with the spine-generic protocol (spine-generic single subject), paired by us.",
+ "anatomy": "spine",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "ants",
+ "split": "Example only, outside the benchmark. All examinations belong to one person. Historical case lists below do not constitute independent test and development partitions.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "sub-juntendoSkyra_sub-chibaIngenia",
+  "sub-glen_sub-tokyoSigna2"
+ ],
+ "truth": {
+  "landmarks": "the posterior tip of each intervertebral disc on each scan, placed by hand by one rater, matched by level: 9 or 10 a pair",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://github.com/spine-generic/data-single-subject/tree/dc0a1771e8a7fb3bbf07d53a84fb7f56de623fed",
+  "https://doi.org/10.5281/zenodo.4299147",
+  "https://doi.org/10.1038/s41597-021-00941-8",
+  "https://doi.org/10.1038/s41596-021-00588-0",
+  "https://github.com/spine-generic/data-single-subject/pull/30",
+  "https://github.com/spine-generic/data-single-subject/pull/33",
+  "https://github.com/spine-generic/data-single-subject/issues/2",
+  "https://spinalcordtoolbox.com/stable/overview/concepts/labeling-conventions.html"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The repository's LICENSE (CC BY 4.0 since 2021, 'to match' the Zenodo record) and the Zenodo record of r20201130 say CC BY 4.0; the record of r20211115 says 'other (open)' and the dataset_description.json CC0. The corpus follows CC BY 4.0.",
+ "notes": [
+  "Example only: All examinations belong to one person. Excluded from benchmark tracks and method comparisons; retained for inspecting data and exercising preparation recipes.",
+  "Historical benchmark assessment (now an example outside the benchmark): too few pairs for a main leaderboard. One man gives 15 scans with disc points, and a scan enters one pair only, so they make seven pairs: five test pairs and two development pairs, not ten. The four scans without disc points would bring nine pairs at most. Ten test pairs would need scans used in several pairs, whose errors are then not independent: five pairs separate only large differences between methods.",
+  "Every scan is of the same man: the development pairs cannot avoid the test cases' patient. They keep to other scanners instead, no scan of a development pair being in a test pair. A method tuned on them has seen this man's spine.",
+  "The disc points are the posterior tip of each intervertebral disc, one voxel a disc on one to four sagittal slices of the T1w, placed by hand by one rater on all 15 scans (each sidecar names Sandrine Bédard, 2023-10-24 or 25; 'manual disc labeling' in her words, pull request #33), numbered as the Spinal Cord Toolbox does: 1 the top of C1, 2 between C1 and C2, 3 the C2/C3 disc, and so on down. A scan holds 9 to 12 levels; a pair is scored on the levels both hold, from the top of C1 down to T1/T2 or T2/T3 (9 or 10 points). One rater and no repeat: their placement error is not given. They lie along the front of the canal and say which disc meets which, little of the rest of the neck.",
+  "Another rater's disc points on the same scans (Yehuda Warszawer, 2023), made to train a segmentation network, wait in an unmerged pull request (#33) and are not used. On average they sit 4 to 6 mm further back than the merged points on 9 of the 15 scans, less than 1.5 mm on the 6 others; with each scan's mean offset taken out, the two raters still differ by 3.2 mm (median over 157 discs). That is about what is left at the start on two test pairs (2.5 and 3.0 mm): there a method may have little to gain.",
+  "One healthy man, 38 years old in the README (39 in participants.tsv), scanned with the spine-generic protocol on 19 scanners from GE, Philips and Siemens, the two Signa HDxt of Tokyo told apart by their serial numbers in the sidecars. The paper calls it a best case: he knew how to position himself and spoke with each site's operator. participants.tsv dates the scans from 2017-10-27 to 2018-11-26 (the paper says within 77 days); the two scans of a test pair are 55 to 196 days apart. chiba750, juntendoAchieva, perform and tokyo750w have no disc points and stay out.",
+  "The pairing is ours: the 15 scans in the order of sha256(\"2026:SpineSingleSubject:<scan>\"), paired two by two, the first one fixed; sub-juntendoPrisma, last, stays out. The draw alone would take all seven pairs as test cases: as on UltraCortex and MCRIB, the last two pairs of its seeded order are named development first and the draw takes the five others. Three test pairs join two scanners of one vendor (two Siemens, one Philips), two a GE and a Siemens; the development pairs join a Siemens and a Philips, a Philips and a GE. No outside number to compare with.",
+  "The two scans come in their scanners' frames, the disc points 24 to 60 mm apart on the test pairs. The corpus aligns them once with ANTs' rigid stage on mutual information, no annotation used, which lines up the head and neck as a whole. What is left on the 5 test pairs: disc error 5.4 mm (2.5 to 9.7), 8.3 mm at the 95th percentile; 2.7 and 3.5 mm on the development pairs. Most of it is posture: the neck was not bent the same way at each session (on sub-juntendo750w_sub-douglas the best rigid fit of the discs turns the moving scan by 18 degrees, ANTs by 10, the top three discs meet within 4 mm and those from C4/C5 down stay 11 to 15 mm apart).",
+  "The least-squares rigid on the discs was tried: it leaves them 1.9 to 4.3 mm apart on the test pairs, but it tilts the head to fit the neck, and the discs, close to one line in one sagittal slice, hardly fix the turn about the spine's own axis: it turns the scans up to 11 degrees about it where ANTs, on the whole image, turns them 4 at most. The translation that matches the means of the discs leaves 2.2 to 10.9 mm.",
+  "The images are the protocol's sagittal 3D T1w as delivered, 1 mm isotropic, 192 slices across by 256 to 320, from the head to the upper thoracic spine; sub-juntendo750w is 188 x 512 x 512 at 1 x 0.625 x 0.625 mm, and a field on that fixed grid takes 0.6 GB in single precision. The provider defaced them: a box in front of the face, reaching down the front of the neck on some scans, is set to zero. The values are as delivered, 64-bit floats or 16-bit integers with no unit, up to about 900 to 1,700 on the Siemens scanners, 14,000 to 31,000 on the GE and 130,000 to 1.1 million on the Philips. No mask is given. The T2w scans of the same sessions are not used: their disc points are only in the unmerged pull request.",
+  "The dataset's exclude.yml leaves oxfordFmrib and tokyoSigna2 out of its T1w cord measurements for a motion artifact (issue #2): oxfordFmrib is in the test pair sub-tokyoSigna1_sub-oxfordFmrib, tokyoSigna2 in a development pair.",
+  "It misses the truth bar (PROTOCOL.md, \"What a main leaderboard needs\"). The 15 scans with disc points make 7 pairs, 5 of them test pairs, and the no-registration error (5.4 mm) is not several times the truth's own (a second rater differs by about 3 mm)."
+ ],
+ "cases": [
+  "sub-juntendo750w_sub-douglas",
+  "sub-mgh_sub-tokyoSkyra",
+  "sub-poly_sub-unf",
+  "sub-tokyoSigna1_sub-oxfordFmrib",
+  "sub-ucl_sub-tokyoIngenia"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T1w.nii.gz",
+   "moving": "moving_T1w.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm",
+    "skip_columns": 1
+   }
+  }
+ }
+}

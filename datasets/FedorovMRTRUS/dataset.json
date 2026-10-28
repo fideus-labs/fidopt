@@ -1,0 +1,62 @@
+{
+ "title": "Fedorov prostate MRI and TRUS, three annotated cases",
+ "description": "One prostate MRI and transrectal ultrasound pair released by SPL and NCIGT, with whole-gland contours and named internal anatomical fiducials.",
+ "anatomy": "prostate",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "us"
+ ],
+ "aligned": true,
+ "split": "All three released patients are test cases; there is no development set. The internal case numbers cannot show independence from other prostate datasets.",
+ "draw": {
+  "seed": 2026,
+  "count": 3
+ },
+ "cases": [
+  "Case10",
+  "Case12",
+  "Case9"
+ ],
+ "development": [],
+ "truth": {
+  "labels": {
+   "1": "prostate"
+  },
+  "landmarks": "Manually placed urethral-base, verumontanum and urethral-apex points, plus cyst/calcium centres where released. Paired by anatomical name, not CSV row order: 3, 4 and 5 pairs for Case10, Case12 and Case9.",
+  "labels_about": "Manual whole-prostate contours prepared by Fedorov and Tuncali; the record describes one annotator without professional radiology training and one with more than ten years of prostate imaging experience.",
+  "quality": {
+   "labels": "expert",
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/16396",
+  "https://doi.org/10.1007/s11548-015-1180-7"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-SA 4.0, Zenodo record",
+ "spdx": "CC-BY-NC-SA-4.0",
+ "use": "non-commercial",
+ "notes": [
+  "Alignment. The released US_resampled volumes already lie on the MRI grids, and their pixels, spacing, origin and direction are kept: the task starts from this provider initialisation, not from the native TRUS pose.",
+  "Points. The record and the FCSV files (CoordinateSystem=0) give RAS millimetres; prepare.py flips x and y to LPS and checks every paired point against its image grid. Points pair by anatomical name, not row order. The sel and vis fields are display states, so every named common point is kept, including Case9's deselected but visible MRI verumontanum.",
+  "Sessions. MRI and ultrasound were acquired in different sessions, before disease staging and before brachytherapy planning: acquisition differences and gland deformation are part of the task.",
+  "Size. Three patients with 3 to 5 point pairs each describe this small release only and cannot support broad claims on prostate registration. The annotations were not reassessed.",
+  "Licence. CC BY-NC-SA 4.0: non-commercial use only."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ }
+}

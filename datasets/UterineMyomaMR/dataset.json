@@ -1,0 +1,112 @@
+{
+ "title": "Uterine Myoma MRI",
+ "description": "Sagittal T2-weighted MRI of the pelvis of a woman with uterine myomas, with the uterine wall, cavity, myomas and nabothian cysts outlined by hand (UMD, Beijing Shijitan Hospital, Pan et al. 2024).",
+ "task": "segmentation",
+ "anatomy": "pelvis",
+ "modalities": [
+  "mr"
+ ],
+ "aligned": true,
+ "split": "26 test cases drawn with seed 2026 among the 243 outside development, and 24 development cases, one scan a patient, from a pool of 267. The 33 cases whose label map came without geometry, 30 of them also with stray marks, are left out.",
+ "draw": {
+  "seed": 2026,
+  "count": 26
+ },
+ "development": [
+  "UMD_221129_168",
+  "UMD_221129_101",
+  "UMD_221129_279",
+  "UMD_221129_265",
+  "UMD_221129_012",
+  "UMD_221129_245",
+  "UMD_221129_149",
+  "UMD_221129_277",
+  "UMD_221129_051",
+  "UMD_221129_246",
+  "UMD_221129_283",
+  "UMD_221129_210",
+  "UMD_221129_102",
+  "UMD_221129_125",
+  "UMD_221129_231",
+  "UMD_221129_056",
+  "UMD_221129_143",
+  "UMD_221129_026",
+  "UMD_221129_212",
+  "UMD_221129_275",
+  "UMD_221129_289",
+  "UMD_221129_261",
+  "UMD_221129_047",
+  "UMD_221129_178"
+ ],
+ "truth": {
+  "labels": {
+   "1": "uterine_wall",
+   "2": "uterine_cavity",
+   "3": "myoma",
+   "4": "nabothian_cyst"
+  },
+  "labels_about": "the dataset's outlines of the uterine wall, the uterine cavity, the myomas and the nabothian cysts, drawn in ITK-SNAP by two clinicians to consensus and reviewed by a radiologist",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.6084/m9.figshare.23541312.v3",
+  "https://doi.org/10.1038/s41597-024-03170-x",
+  "https://arxiv.org/abs/2508.11010"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Cohort. 300 women with myomas confirmed at surgery and by pathology, scanned from 2015 to 2023 on a Philips Ingenia 3.0 T; malignancy, adenomyosis, pregnancy, menstruation and severe motion were excluded. Values are the files' own, 16-bit integers (32-bit floats on 18 of the 267), no unit; the headers' axes are right.",
+  "Truth. Two of eight experienced clinicians outlined each case in ITK-SNAP until they agreed, then a radiologist reviewed it; a doubtful myoma was checked on the other sequences. No agreement between annotators is published, so the truth's own error is unknown. It meets the bar of a main leaderboard: drawn by people on every scan, with room left.",
+  "Labels. The cavity takes in the junctional zone, so it is not the endometrium alone; the wall runs down the cervix, where the cysts lie. Labels 1 to 3 are in every case, label 4 in 11 of the 26 test cases; a case without a cyst does not score label 4 unless a method writes it.",
+  "Sizes. A case holds a median of 97 ml of wall, 17 ml of myoma and 4 ml of cavity, and 0.2 ml of cyst where there is one; the test myomas range from 0.24 to 918 ml (UMD_221129_016's fills the pelvis).",
+  "Slices. 20 to 32 sagittal slices 4.4 to 7.5 mm apart, pixels of 0.25 to 0.78 mm, several protocols over the years. Across the slices a surface is known to a slice, so the HD95 and the surface Dice (at 1 mm, the provider giving no tolerance) move by whole slices there.",
+  "Strata. The archive gives no FIGO type a case, so the draw has no strata.",
+  "Room. An nnU-Net trained on 246 of the 300 cases reached a Dice of 0.86 for the wall, 0.79 for the cavity, 0.70 for the myomas and 0.68 for the cysts (Saleem and Yaqub 2025), on another split whose training cases may hold these test cases: a network trained on UMD may have seen them. TotalSegmentator makes none of the four structures."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "T2.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ },
+ "cases": [
+  "UMD_221129_007",
+  "UMD_221129_016",
+  "UMD_221129_028",
+  "UMD_221129_029",
+  "UMD_221129_038",
+  "UMD_221129_048",
+  "UMD_221129_073",
+  "UMD_221129_093",
+  "UMD_221129_112",
+  "UMD_221129_142",
+  "UMD_221129_155",
+  "UMD_221129_158",
+  "UMD_221129_165",
+  "UMD_221129_169",
+  "UMD_221129_170",
+  "UMD_221129_172",
+  "UMD_221129_205",
+  "UMD_221129_207",
+  "UMD_221129_216",
+  "UMD_221129_218",
+  "UMD_221129_230",
+  "UMD_221129_232",
+  "UMD_221129_240",
+  "UMD_221129_256",
+  "UMD_221129_280",
+  "UMD_221129_281"
+ ],
+ "other_tasks": [
+  {
+   "task": "registration",
+   "how": "inter-patient registration scored on its labels, as AMOS_CTCT"
+  }
+ ]
+}

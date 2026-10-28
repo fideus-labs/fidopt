@@ -1,0 +1,190 @@
+{
+ "parent_partitions": {
+  "cases": [
+   "Test-S1-101",
+   "Test-S1-102",
+   "Test-S1-103",
+   "Test-S1-104",
+   "Test-S1-201",
+   "Test-S1-202",
+   "Test-S1-203",
+   "Test-S1-204",
+   "Test-S2-101",
+   "Test-S2-102",
+   "Test-S2-103",
+   "Test-S2-104",
+   "Test-S2-201",
+   "Test-S2-202",
+   "Test-S2-203",
+   "Test-S2-204",
+   "Test-S3-101",
+   "Test-S3-102",
+   "Test-S3-103",
+   "Test-S3-104",
+   "Test-S3-201",
+   "Test-S3-202",
+   "Test-S3-203",
+   "Test-S3-204"
+  ],
+  "development": [
+   "Train-S1-001",
+   "Train-S1-002",
+   "Train-S1-003",
+   "Train-S1-006",
+   "Train-S1-007",
+   "Train-S1-008",
+   "Train-S1-009",
+   "Train-S1-010",
+   "Train-S2-001",
+   "Train-S2-002",
+   "Train-S2-004",
+   "Train-S2-010",
+   "Train-S2-011",
+   "Train-S2-012",
+   "Train-S3-003",
+   "Train-S3-004",
+   "Train-S3-006",
+   "Train-S3-008",
+   "Train-S3-009",
+   "Train-S3-011"
+  ]
+ },
+ "selected": [
+  {
+   "case": "Test-S1-101",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S1-102",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S1-103",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S1-104",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S1-201",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S1-202",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S1-203",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S1-204",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S2-101",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S2-102",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S2-103",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S2-104",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S2-201",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S2-202",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S2-203",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S2-204",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S3-101",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S3-102",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S3-103",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S3-104",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S3-201",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S3-202",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S3-203",
+   "partition": "cases"
+  },
+  {
+   "case": "Test-S3-204",
+   "partition": "cases"
+  },
+  {
+   "case": "Train-S1-003",
+   "partition": "development"
+  },
+  {
+   "case": "Train-S1-006",
+   "partition": "development"
+  },
+  {
+   "case": "Train-S1-008",
+   "partition": "development"
+  },
+  {
+   "case": "Train-S1-009",
+   "partition": "development"
+  },
+  {
+   "case": "Train-S2-001",
+   "partition": "development"
+  },
+  {
+   "case": "Train-S2-010",
+   "partition": "development"
+  },
+  {
+   "case": "Train-S2-011",
+   "partition": "development"
+  },
+  {
+   "case": "Train-S3-004",
+   "partition": "development"
+  },
+  {
+   "case": "Train-S3-006",
+   "partition": "development"
+  },
+  {
+   "case": "Train-S3-009",
+   "partition": "development"
+  }
+ ]
+}

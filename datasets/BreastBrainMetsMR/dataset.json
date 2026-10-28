@@ -1,0 +1,115 @@
+{
+ "title": "BCBM-RadioGenomics, breast cancer brain metastases",
+ "description": "Post-contrast T1 MR of the brain, skull-stripped, of a patient treated with Gamma Knife radiosurgery for brain metastases of breast cancer at the University of Minnesota, every metastasis outlined for the treatment (BCBM-RadioGenomics, TCIA).",
+ "task": "segmentation",
+ "anatomy": "brain",
+ "modalities": [
+  "mr"
+ ],
+ "aligned": true,
+ "split": "13 test patients drawn with seed 2026 among the 121 outside development, then 12 development patients, the last of the same seeded order. A case is a patient's first radiosurgery; one hospital, so no strata. The notes say which patients are held out.",
+ "draw": {
+  "seed": 2026,
+  "count": 13,
+  "held_out": [
+   "BCBM-RadioGenomics-5",
+   "BCBM-RadioGenomics-10",
+   "BCBM-RadioGenomics-11",
+   "BCBM-RadioGenomics-13",
+   "BCBM-RadioGenomics-14",
+   "BCBM-RadioGenomics-19",
+   "BCBM-RadioGenomics-28",
+   "BCBM-RadioGenomics-31",
+   "BCBM-RadioGenomics-35",
+   "BCBM-RadioGenomics-44",
+   "BCBM-RadioGenomics-46",
+   "BCBM-RadioGenomics-47",
+   "BCBM-RadioGenomics-51",
+   "BCBM-RadioGenomics-66",
+   "BCBM-RadioGenomics-73",
+   "BCBM-RadioGenomics-81",
+   "BCBM-RadioGenomics-87",
+   "BCBM-RadioGenomics-92",
+   "BCBM-RadioGenomics-97",
+   "BCBM-RadioGenomics-107",
+   "BCBM-RadioGenomics-109",
+   "BCBM-RadioGenomics-115",
+   "BCBM-RadioGenomics-116",
+   "BCBM-RadioGenomics-125",
+   "BCBM-RadioGenomics-143",
+   "BCBM-RadioGenomics-154",
+   "BCBM-RadioGenomics-164",
+   "BCBM-RadioGenomics-166",
+   "BCBM-RadioGenomics-169",
+   "BCBM-RadioGenomics-171",
+   "BCBM-RadioGenomics-174",
+   "BCBM-RadioGenomics-176"
+  ]
+ },
+ "truth": {
+  "labels": {
+   "1": "brain_tumour"
+  },
+  "labels_about": "every metastasis contoured for the patient's first radiosurgery, by or with a neurosurgeon and a radiation oncologist, merged into one label; the organs at risk drawn beside them are left out",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/bcbm-radiogenomics/",
+  "https://doi.org/10.7937/rrse-w278",
+  "https://doi.org/10.1038/s41597-025-06066-6",
+  "https://www.cancerimagingarchive.net/wp-content/uploads/BCBM-RadioGenomics-Clinical-data_v01_20250321v2.xlsx",
+  "https://github.com/birra-taha/BreastCancer"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The collection page gives CC BY 4.0 for the skull-stripped NIfTI images and segmentations and for the clinical data (checked 2026-10-26); the heads before skull stripping are under the NIH controlled data access policy and are not used. TCIA's data usage policy asks for the collection's citation and forbids any attempt to identify the patients.",
+ "notes": [
+  "Pool. 165 patients treated with Gamma Knife radiosurgery for brain metastases of breast cancer, 268 sessions; a case is the first session, <patient>-0. 134 patients are in the pool. Held out by the names of their masks: 9 with a resection cavity, 1 with a planning target, 19 with a name that may be an organ at risk or a lesion (a bare 'pons', 'cerebellum', 'vermis', 'thalamus', 'AN'...), and 2 whose sessions start at 1; BCBM-RadioGenomics-169, drawn for development, because one of its masks is a larger region round another.",
+  "Images. The provider's post-contrast T1, skull-stripped with HD-BET and bias-corrected with N4: 0.5 x 0.5 x 1 mm on the drawn cases, values without unit, 0 outside the brain. 1.5 and 3 T scanners. No mask is given.",
+  "Truth. The contours drawn for the treatment, made and reviewed by at least one neurosurgeon and one radiation oncologist, one mask a structure named freely. Every mask but the organs at risk (brainstem, optic nerves and chiasm, cochleae, orbits, lenses, pituitary stalk) is a metastasis, merged into one label. On the drawn cases the masks lie on the image's grid and read 1.1 to 2.8 times brighter than the brain on average, save a cystic cerebellar lesion of BCBM-RadioGenomics-65; all but two of those whose name gives a side lie on that side, the two near the midline. Graded expert.",
+  "Lesions. The test cases hold 1 to 10 metastases, 0.07 to 11 mL in all (median 4.0 mL); 15 of the 41 test lesions are under 0.1 mL, so small lesions weigh on the Dice.",
+  "Start. Over the 13 test cases a whole-image mask scores a Dice of 0.0007 at the median, an Otsu mask 0.0066.",
+  "Overlap. The patients are the University of Minnesota's; no other descriptor names the collection or Minnesota brain data. UCSDBrainMets (UC San Diego), BrainMetsMR and BrainMetsLungMR (Yale) are other hospitals' cohorts.",
+  "Outside numbers. None: the collection has no challenge and no official split."
+ ],
+ "cases": [
+  "BCBM-RadioGenomics-0",
+  "BCBM-RadioGenomics-1",
+  "BCBM-RadioGenomics-103",
+  "BCBM-RadioGenomics-130",
+  "BCBM-RadioGenomics-145",
+  "BCBM-RadioGenomics-147",
+  "BCBM-RadioGenomics-158",
+  "BCBM-RadioGenomics-175",
+  "BCBM-RadioGenomics-18",
+  "BCBM-RadioGenomics-188",
+  "BCBM-RadioGenomics-58",
+  "BCBM-RadioGenomics-65",
+  "BCBM-RadioGenomics-77"
+ ],
+ "development": [
+  "BCBM-RadioGenomics-69",
+  "BCBM-RadioGenomics-57",
+  "BCBM-RadioGenomics-72",
+  "BCBM-RadioGenomics-114",
+  "BCBM-RadioGenomics-17",
+  "BCBM-RadioGenomics-122",
+  "BCBM-RadioGenomics-127",
+  "BCBM-RadioGenomics-67",
+  "BCBM-RadioGenomics-155",
+  "BCBM-RadioGenomics-37",
+  "BCBM-RadioGenomics-173",
+  "BCBM-RadioGenomics-157"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

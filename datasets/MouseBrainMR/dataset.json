@@ -1,0 +1,139 @@
+{
+ "title": "MMB-MRI",
+ "description": "T2-weighted MR at 11.7 T of the skull-stripped brains of two C57BL/6J mice, with 50 regions labelled (MMB-MRI, the 47 mice whose labels were corrected by hand).",
+ "anatomy": "mouse",
+ "setting": "inter-patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "10 test pairs drawn with seed 2026 among the 13 outside development, and 10 development pairs. The 47 mice, put in the order of sha256(\"2026:MouseBrainMR:<case_id>\") and paired two by two, make 23 pairs, each mouse in one; w20191111_111733MGEs30001a001 is left out.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "w20191006_154454MGEs40001a001_w20191009_152924MGEs40001a001",
+  "w20190929_184526MGEs60001a001_w20191111_132007MGEs20001a001",
+  "w20191006_144359MGEs40001a001_w20190929_104242MGEs50001a001",
+  "w20191006_185221MGEs40001a001_w20190929_125158MGEs60001a001",
+  "w20190929_203552MGEs80001a001_wlh_20191006_213508MGEs40001a001",
+  "w20191009_120043MGEs30001a001_w20191006_103531MGEs80001a001",
+  "w20191009_131839MGEs60001a001_w20191027_192010MGEs40001a001",
+  "w20190929_193910MGEs60001a001_w20191009_193654MGEs40001a001",
+  "w20191006_195335MGEs50001a001_w20191006_134349MGEs40001a001",
+  "w20190929_115000MGEs50001a001_w20191027_171956MGEs40001a001"
+ ],
+ "truth": {
+  "labels": {
+   "1": "cerebral_cortex_frontal_lobe_left",
+   "2": "striatum_left",
+   "3": "cerebral_cortex_parieto_temporal_lobe_right",
+   "4": "olfactory_bulbs_left",
+   "5": "cerebellar_cortex_right",
+   "6": "arbor_vita_of_cerebellum_right",
+   "7": "thalamus_right",
+   "8": "midbrain",
+   "9": "cerebral_cortex_entorhinal_cortex_left",
+   "10": "corpus_callosum_left",
+   "11": "hippocampus_left",
+   "12": "pons",
+   "13": "medulla",
+   "14": "fourth_ventricle",
+   "15": "colliculus_inferior_right",
+   "16": "colliculus_superior_left",
+   "17": "amygdala_left",
+   "18": "lateral_septum_right",
+   "19": "cerebral_cortex_occipital_lobe_left",
+   "20": "globus_pallidus",
+   "21": "basal_forebrain_left",
+   "22": "pre_para_subiculum_right",
+   "23": "nucleus_accumbens_left",
+   "24": "interpeduncular_nucleus",
+   "25": "fimbria_right",
+   "26": "lateral_ventricle",
+   "27": "bed_nucleus_of_stria_terminalis_right",
+   "28": "third_ventricle",
+   "29": "internal_capsule_right",
+   "30": "cerebral_cortex_frontal_lobe_right",
+   "31": "striatum_right",
+   "32": "cerebral_cortex_parieto_temporal_lobe_left",
+   "33": "olfactory_bulbs_right",
+   "34": "cerebellar_cortex_left",
+   "35": "arbor_vita_of_cerebellum_left",
+   "36": "thalamus_left",
+   "37": "cerebral_cortex_entorhinal_cortex_right",
+   "38": "corpus_callosum_right",
+   "39": "hippocampus_right",
+   "40": "colliculus_inferior_left",
+   "41": "colliculus_superior_right",
+   "42": "amygdala_right",
+   "43": "lateral_septum_left",
+   "44": "cerebral_cortex_occipital_lobe_right",
+   "45": "basal_forebrain_right",
+   "46": "pre_para_subiculum_left",
+   "47": "nucleus_accumbens_right",
+   "48": "fimbria_left",
+   "49": "bed_nucleus_of_stria_terminalis_left",
+   "50": "internal_capsule_left"
+  },
+  "labels_about": "the dataset's 50 regions on each brain: the 114 labels of the Dorr mouse brain atlas consolidated into 50 regions (label_mapping.csv), mapped onto each brain, then corrected by hand and quality controlled by researchers familiar with mouse brain anatomy; 21 regions come once a side and 8 once for the brain (the midbrain, the pons, the medulla, the third and fourth ventricles, the interpeduncular nucleus, and the globus pallidus and the lateral ventricles, each of both sides together); the thalamus holds the hypothalamus and the mammillary bodies, the olfactory bulbs the olfactory tubercle and the lateral olfactory tract; 23 atlas labels of 13 small structures (tracts, commissures, the cerebral aqueduct, the fundus of the striatum, two nuclei of the medulla) are background",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.57760/sciencedb.nb.00057",
+  "https://www.scidb.cn/detail?dataSetId=ce6faef5c96046fab55b9db6ee112793",
+  "https://api.datacite.org/dois/10.57760/sciencedb.nb.00057",
+  "https://china.scidb.cn/download?fileId=af66303caf1bad9913172b34c1a53694",
+  "https://china.scidb.cn/download?fileId=5039f900e55948f1638a1f0b3035583d",
+  "https://china.scidb.cn/download?fileId=886fc2a201d56258236fbdd24e8f0d95",
+  "https://www.mouseimaging.ca/repo/DSURQE_40micron/Dorr_2008_Steadman_2013_Ullmann_2013_Richards_2011_Qiu_2016_Egan_2015_40micron/mappings/DSURQE_40micron_R_mapping.csv"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Mice. cohort_47mouse's C57BL/6J brains; their age, sex and whether they were scanned alive are not stated. The 28 mice of cohort_28mouse, whose labels were mapped from the atlas and not corrected, are not used. The case ids' prefixes w, wlh and wcon are unexplained; the draw is not stratified by them.",
+  "Truth. The Dorr atlas's 114 labels, consolidated into 50 regions, mapped onto each brain, then corrected by hand by researchers familiar with mouse anatomy. How much was corrected, by how many people, and how well they agree are not stated. Where the image shows no edge the boundary is the atlas's: graded semi-automatic.",
+  "Image. The T2-weighted image, of the six each mouse has, as the provider processed it (brain extraction, registration, N4, intensity normalisation): 0.07 mm, values without unit reaching 1.5 to 2.6, 9 to 10% of the brain's voxels negative, the background 0. No mask is given.",
+  "Alignment. The provider's processing included affine and deformable registration across subjects. The corpus adds one elastix translation on the intensities, no label used, written in the moving image's and truth's headers; native voxels kept.",
+  "Baseline. With no registration the ten test pairs score a mean Dice of 0.7243 (0.6564 to 0.7772) and an HD95 of 0.1869 mm (0.1419 to 0.2373).",
+  "Room. On the earlier label-centroid affine build, greedy, NiftyReg and ANTs SyN at their defaults brought the images closer and the labels further apart (greedy 0.76, NiftyReg 0.70), losing most in the small deep regions the T2 hardly shows: a field that moves less scores better. Those scores do not compare with the current build.",
+  "Sides. Nothing in a mouse brain tells left from right: the sides are the header's and agree with the Dorr atlas's numbering; prepare.py checks that each left region lies left of its counterpart.",
+  "Unlabelled. 25 to 28% of the skull-stripped image is unlabelled, mostly a rim within 0.4 mm of a label, plus thin structures, the gap between the olfactory bulbs and the caudal brainstem.",
+  "Same session. w20191009_120043 series 3 (development) and series 7 (test) share a session time but are two mice: their T2s match no better than two other mice's.",
+  "Outside numbers. None: the pairing is ours."
+ ],
+ "cases": [
+  "w20190929_092616MGEs80001a001_wlh_20191009_173510MGEs50001a001",
+  "w20190929_163915MGEs60001a001_wlh_20191009_190643MGEs40001a001",
+  "w20191006_124207MGEs50001a001_w20191111_115016MGEs50001a001",
+  "w20191009_093915MGEs50001a001_w20191009_105237MGEs40001a001",
+  "w20191009_120043MGEs70001a001_w20191111_121952MGEs30001a001",
+  "w20191027_181940MGEs40001a001_w20191006_164542MGEs40001a001",
+  "wcon_20191111_101345MGEs40001a001_w20190929_144136MGEs90001a001",
+  "wlh_20191006_224410MGEs40001a001_w20191009_142515MGEs40001a001",
+  "wlh_20191009_163354MGEs20001a001_w20191006_174644MGEs40001a001",
+  "wlh_20191009_170503MGEs40001a001_wlh_20191006_210301MGEs30001a001"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T2.nii",
+   "moving": "moving_T2.nii",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, corrected by people"
+  }
+ ]
+}

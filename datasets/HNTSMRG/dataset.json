@@ -1,0 +1,122 @@
+{
+ "title": "HNTS-MRG 2024",
+ "description": "Two T2-weighted neck MRs of one patient with head and neck cancer, before radiotherapy (fixed) and two to four weeks into it (moving) (HNTS-MRG 2024 training set).",
+ "anatomy": "head and neck",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "15 test pairs drawn with seed 2026 among the 137 outside development, and 13 development pairs. The pool is the challenge's 150 public training patients of MD Anderson Cancer Center, mostly oropharyngeal cancer or cancer of unknown primary; its 50 test patients are not public.",
+ "draw": {
+  "seed": 2026,
+  "count": 15
+ },
+ "development": [
+  "2",
+  "3",
+  "4",
+  "115",
+  "169",
+  "157",
+  "53",
+  "104",
+  "175",
+  "159",
+  "163",
+  "196",
+  "42"
+ ],
+ "truth": {
+  "landmarks": "the centre of the primary tumour (GTVp) and the centre of the involved nodes (GTVn) on each image, from the dataset's consensus contours, one pair for each structure both images hold: 1 or 2 a pair",
+  "labels": {
+   "10": "lung_left",
+   "11": "lung_right",
+   "12": "esophagus",
+   "19": "vertebrae",
+   "20": "intervertebral_discs",
+   "21": "spinal_cord",
+   "30": "humerus_left",
+   "31": "humerus_right",
+   "32": "scapula_left",
+   "33": "scapula_right",
+   "34": "clavicula_left",
+   "35": "clavicula_right",
+   "46": "autochthon_left",
+   "47": "autochthon_right",
+   "50": "brain"
+  },
+  "labels_about": "TotalSegmentator (task total_mr) run by us on each image",
+  "tumour": "the dataset's consensus contours on each image, 1 the primary tumour (GTVp) and 2 the involved nodes (GTVn): shown, never ranked",
+  "quality": {
+   "landmarks": "expert",
+   "labels": "automatic",
+   "tumour": "expert"
+  }
+ },
+ "unranked": [
+  "dice",
+  "hd95"
+ ],
+ "origin": [
+  "https://zenodo.org/records/11199559",
+  "https://hntsmrg24.grand-challenge.org/",
+  "https://arxiv.org/abs/2411.18585",
+  "https://doi.org/10.1007/978-3-031-83274-1_1"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0",
+ "spdx": "CC-BY-NC-4.0",
+ "use": "non-commercial",
+ "licence_note": "The Zenodo record and its LICENSE.txt give CC BY-NC 4.0; the challenge's overview paper (section 2.3) says the training data were released under CC BY 4.0. The stricter one is followed: no commercial use without the organisers' agreement (hntsmrg2024@gmail.com).",
+ "notes": [
+  "Tumour. The tumour shrinks between the scans: on the first 13 cases built the mid-RT primary keeps 0 to 0.95 of its pre-RT volume (median 0.33), the nodes 0.11 to 2.2 (median 0.66). No registration can make the contours overlap, so their Dice is shown (dice_tumour), never ranked; the board ranks the distance between the contours' centres.",
+  "Floor. Uneven regression moves a centre by an amount nobody measured. The provider's own elastix B-spline registration leaves the centres 0.7 to 11 mm apart on the first 13 cases built: part of a pair's error may be no registration error, and no method can be expected to reach zero.",
+  "Points. One or two a case, the primary tumour and the nodes, all the nodes of a side as one. A structure on one image gives no pair: test cases 105, 177 and 34 are scored on the nodes alone, 80 on the primary tumour alone. The complete responses at mid-RT (21, 25, 29 and 42) give no pair and keep the labels only.",
+  "Truth. The contours are the STAPLE consensus of 3 to 4 physicians, checked by a senior radiation oncologist. They agree less at mid-RT (median Dice between two of them 0.56 for the primary tumour, 0.81 for the nodes) than before treatment (0.75 and 0.85), and could use their registered pre-RT contours there: a mid-RT contour may carry the shape a registration gave it.",
+  "Labels. TotalSegmentator's total_mr labels are shown, not ranked: a method that registers on that network's features is scored against its own view. They hold the cervical vertebrae as one label, the discs, the cord, the bottom of the brain, and fragments at the edges, often under 1 cm³, that pull the mean Dice down.",
+  "Alignment. The two sessions, sometimes on two scanners and grids, keep their native voxels, their frames up to 25 cm apart. The moving image's header carries one translation from elastix mutual information inside each head, the best of several starts, no annotation used. A rigid fit, turning the sessions 0.3 to 3.6 degrees (12.8 on 69), leaves the centres about where the translation does: 4.0 mm against 4.2.",
+  "Baseline. With no registration the 15 test pairs start at a centre error of 4.2 mm (1.0 to 8.7), a label Dice of 0.51 (0.27 to 0.68), an HD95 of 6.2 mm and a tumour Dice of 0.59 (0.19 to 0.80). The neck is not bent the same way at both sessions.",
+  "Images. The fixed image is the pre-RT T2 as acquired, not the provider's copy registered to mid-RT. T2-weighted, with or without fat suppression, without contrast, at 1.5 T or 3 T, the patient in a thermoplastic mask. Each scan was cropped by hand from the clavicles to the nasal septum, so the two fields of view end at different levels.",
+  "Outside numbers. None: the challenge ranks segmentation, not registration."
+ ],
+ "cases": [
+  "105",
+  "118",
+  "13",
+  "135",
+  "158",
+  "177",
+  "194",
+  "34",
+  "41",
+  "58",
+  "66",
+  "67",
+  "69",
+  "8",
+  "80"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T2.nii.gz",
+   "moving": "moving_T2.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "tumour": [
+     "fixed_GTV.nii.gz",
+     "moving_GTV.nii.gz"
+    ]
+   },
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ }
+}

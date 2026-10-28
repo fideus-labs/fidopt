@@ -1,0 +1,112 @@
+{
+ "title": "SynthRAD2025 MR/CT, thorax and abdomen",
+ "description": "CT (fixed) and MR (moving) of the thorax or abdomen of one patient (SynthRAD2025, Task 1).",
+ "anatomy": "thorax, abdomen",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 test pairs picked by a fixed rule before any result, one a patient, the centres alternated, and 10 development pairs.",
+ "development": [
+  "AB_1ABA005",
+  "TH_1THA001",
+  "AB_1ABA009",
+  "AB_1ABB163",
+  "AB_1ABB043",
+  "AB_1ABC122",
+  "AB_1ABC010",
+  "TH_1THA047",
+  "TH_1THB060",
+  "TH_1THB053"
+ ],
+ "truth": {
+  "labels": {
+   "1": "spleen",
+   "2": "kidney_right",
+   "3": "kidney_left",
+   "4": "gallbladder",
+   "5": "liver",
+   "6": "stomach",
+   "7": "pancreas",
+   "8": "adrenal_gland_right",
+   "9": "adrenal_gland_left",
+   "10": "lung_left",
+   "11": "lung_right",
+   "12": "heart",
+   "13": "aorta",
+   "14": "inferior_vena_cava",
+   "15": "portal_vein_and_splenic_vein",
+   "16": "iliac_artery_left",
+   "17": "iliac_artery_right",
+   "18": "iliac_vena_left",
+   "19": "iliac_vena_right",
+   "20": "esophagus",
+   "21": "small_bowel",
+   "22": "duodenum",
+   "23": "colon",
+   "24": "urinary_bladder",
+   "25": "vertebrae",
+   "26": "sacrum",
+   "27": "hip_left",
+   "28": "hip_right",
+   "29": "femur_left",
+   "30": "femur_right",
+   "31": "autochthon_left",
+   "32": "autochthon_right",
+   "33": "iliopsoas_left",
+   "34": "iliopsoas_right",
+   "35": "gluteus_maximus_left",
+   "36": "gluteus_maximus_right",
+   "37": "gluteus_medius_left",
+   "38": "gluteus_medius_right",
+   "39": "gluteus_minimus_left",
+   "40": "gluteus_minimus_right"
+  },
+  "labels_about": "MRSegmentator run by us on each image",
+  "quality": {
+   "labels": "automatic"
+  }
+ },
+ "origin": [
+  "https://synthrad2025.grand-challenge.org/"
+ ],
+ "access": "registration",
+ "notes": [
+  "Labels. MRSegmentator's, run on each image: a method that registers on that network's features is scored against its own view of the anatomy.",
+  "Mask. The challenge's body mask, the same for both images."
+ ],
+ "cases": [
+  "AB_1ABA011",
+  "AB_1ABB001",
+  "AB_1ABC129",
+  "TH_1THA002",
+  "TH_1THB002",
+  "AB_1ABA012",
+  "AB_1ABB002",
+  "AB_1ABC002",
+  "TH_1THA003",
+  "TH_1THB003"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "ct.mha",
+   "moving": "mr.mha",
+   "fixed_mask": "mask.mha",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_mask": "mask.mha",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "licence": "CC BY-NC 4.0 (centres A, B, C, E)",
+ "spdx": "CC-BY-NC-4.0",
+ "use": "non-commercial",
+ "licence_note": "Centre D's data may only be used during the challenge: none of this dataset's cases comes from centre D.",
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "MR to CT of the same patient, aligned as delivered by the provider (not voxel for voxel)"
+  }
+ ]
+}

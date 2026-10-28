@@ -1,0 +1,14 @@
+[
+ {
+  "file": "train-input.tif",
+  "bytes": 104879598,
+  "sha256": "7a933c81c882bc111f7098953a6e1d9061c88ea36bcad2c11dbddd95d961af7b",
+  "archive_member": "image/train-input.tif"
+ },
+ {
+  "file": "test-input.tif",
+  "bytes": 104875916,
+  "sha256": "4ef4755c198797d0f78943a0c576abc5e4dbd2874570236e1e0a7733bd57dca4",
+  "archive_member": "image/test-input.tif"
+ }
+]

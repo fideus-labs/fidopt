@@ -1,0 +1,22 @@
+{
+ "ReMIND-003/image.ome.zarr": "5f88bfcc95567f3641bb4f1a1b6a3c79719200ebf75a8386f051259a2cc16acf",
+ "ReMIND-003/truth/labels.ome.zarr": "2bc3ed7df2919f71b08005da9edb48ec141ccd2f35b6252c239e2271c89f77aa",
+ "ReMIND-014/image.ome.zarr": "3a046d4ec1d3ec54df3cb4bdfa38f792251556da73d3b6712986297dfbd0af08",
+ "ReMIND-014/truth/labels.ome.zarr": "332a58a51ce686d5bb4d5be624880f385efca584e15c9a73bc53a5f0aa7e831c",
+ "ReMIND-028/image.ome.zarr": "1628a3fb9e1cd65d5c92ccee03a656570f394df6e9b3b13cc3c02044cf921bf1",
+ "ReMIND-028/truth/labels.ome.zarr": "688dffdea1a825ff9146073374f46d5397a25373a312fe75bd477e1b3d587c3e",
+ "ReMIND-049/image.ome.zarr": "cb6e3e36024f09d574ce6170da2f34de93bf3bc15f045e2e5298d2a84dfaac9e",
+ "ReMIND-049/truth/labels.ome.zarr": "97cadac88112a2071f6569490c093de68312f71a68376cf70c087f819a417ef9",
+ "ReMIND-070/image.ome.zarr": "9735d4cad7f9a504256f068f864d0b8579a849df65ed817afe8faeb6b531e0f3",
+ "ReMIND-070/truth/labels.ome.zarr": "a2e623b4e284825748a28a626b8bdc7e937b772ba5f7d7ea09db3f1ac0b8cb30",
+ "ReMIND-072/image.ome.zarr": "655030401d0fa2c36d0f844be5321cf7d293e8db5ac07e63969911fd011ab5ff",
+ "ReMIND-072/truth/labels.ome.zarr": "fcdb38afb529cf037ff01eaa6238bfbb1417024ffd31748ee66f07cdcedcb541",
+ "ReMIND-075/image.ome.zarr": "d4a505c81dc3630d76b452b245d1bb481a492506a60e41c2f9b6160c17ea6138",
+ "ReMIND-075/truth/labels.ome.zarr": "5763ff59f8e72c4a88e30dd6e2a4695e039f08f6155df5ccf576a6c3d9ba1b27",
+ "ReMIND-086/image.ome.zarr": "68600535f6dd902d6fa6cffbec7ca1c44ae671f3806f4a1ce58525dd5df23b79",
+ "ReMIND-086/truth/labels.ome.zarr": "6e33d80a6689d7502d13e6c1f3df2ca6fa3724440d8ce9632dd2fa1d748c5ea9",
+ "ReMIND-106/image.ome.zarr": "482f80a4a0ec26fd7f5bba0e9cc9c3e8432916e2235933a38c3d28bea75c31f2",
+ "ReMIND-106/truth/labels.ome.zarr": "86aba138c6a068517cc8cef8882a8cd15b3d60de6213bc41a0359aa3d3f20807",
+ "ReMIND-111/image.ome.zarr": "2b00576a63b057232075bb01d824d2b87a184d7edaff4c8e683168341158cfe2",
+ "ReMIND-111/truth/labels.ome.zarr": "52179b1d1be6148d54b9e6e4fca663be2acdeaa12ecb291411c6acbcff0b7622"
+}

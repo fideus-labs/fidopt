@@ -1,0 +1,338 @@
+[
+ {
+  "file": "normal/bmode/normal/frame0.mhd",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/normal.zip",
+  "member": "normal/frame0.mhd",
+  "bytes": 336,
+  "sha256": "cb1094358ea36fe34854d2b6c6bd0c889308126519b11080ec54f6741fad09f6"
+ },
+ {
+  "file": "normal/bmode/normal/frame0.raw",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/normal.zip",
+  "member": "normal/frame0.raw",
+  "bytes": 16400384,
+  "sha256": "6dc832736d881b2615e4908de112dd46de1d9b9cb14eb5302bc542618fe99f8d"
+ },
+ {
+  "file": "normal/bmode/normal/frame10.mhd",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/normal.zip",
+  "member": "normal/frame10.mhd",
+  "bytes": 337,
+  "sha256": "e08f5775240776f78193cd28d73a68516db1834763cf7b45824ceaf8f67d9316"
+ },
+ {
+  "file": "normal/bmode/normal/frame10.raw",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/normal.zip",
+  "member": "normal/frame10.raw",
+  "bytes": 16400384,
+  "sha256": "d6c3aca19942db648990056405045bca64e370541de24439608b61ec94edab7b"
+ },
+ {
+  "file": "normal/meshes/normal_meshes/simu___0.vtk",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/meshes/normal.zip",
+  "member": "normal_meshes/simu___0.vtk",
+  "bytes": 2384357,
+  "sha256": "dc884c8eaaae4533299cd0bd1a4b425c73ff3558197da78c3a09e67640b29148"
+ },
+ {
+  "file": "normal/meshes/normal_meshes/simu___10.vtk",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/meshes/normal.zip",
+  "member": "normal_meshes/simu___10.vtk",
+  "bytes": 2384373,
+  "sha256": "8ebc50a8a24d9956f494fe41a027078de4d39ed72393606f81a8d00c4c5efd84"
+ },
+ {
+  "file": "laddist/bmode/mhd/frame0.mhd",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/laddist.zip",
+  "member": "mhd/frame0.mhd",
+  "bytes": 336,
+  "sha256": "cb1094358ea36fe34854d2b6c6bd0c889308126519b11080ec54f6741fad09f6"
+ },
+ {
+  "file": "laddist/bmode/mhd/frame0.raw",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/laddist.zip",
+  "member": "mhd/frame0.raw",
+  "bytes": 16400384,
+  "sha256": "20702159fe51bec92bfb1ba16fdba3de1d24df5227077c249947afdb9e2fede1"
+ },
+ {
+  "file": "laddist/bmode/mhd/frame10.mhd",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/laddist.zip",
+  "member": "mhd/frame10.mhd",
+  "bytes": 337,
+  "sha256": "e08f5775240776f78193cd28d73a68516db1834763cf7b45824ceaf8f67d9316"
+ },
+ {
+  "file": "laddist/bmode/mhd/frame10.raw",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/laddist.zip",
+  "member": "mhd/frame10.raw",
+  "bytes": 16400384,
+  "sha256": "9debb80b00fc78254f82932064e1a9d2c54cf231bbdc4a3427d257947458772b"
+ },
+ {
+  "file": "laddist/meshes/laddist/simu___0.vtk",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/meshes/laddist.zip",
+  "member": "laddist/simu___0.vtk",
+  "bytes": 2384357,
+  "sha256": "dc884c8eaaae4533299cd0bd1a4b425c73ff3558197da78c3a09e67640b29148"
+ },
+ {
+  "file": "laddist/meshes/laddist/simu___10.vtk",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/meshes/laddist.zip",
+  "member": "laddist/simu___10.vtk",
+  "bytes": 2384511,
+  "sha256": "1128ee4f53ba6bd4c11e410406919a2a678830f1bebb073f52ba598051505287"
+ },
+ {
+  "file": "ladprox/bmode/mhd/frame0.mhd",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/ladprox.zip",
+  "member": "mhd/frame0.mhd",
+  "bytes": 336,
+  "sha256": "cb1094358ea36fe34854d2b6c6bd0c889308126519b11080ec54f6741fad09f6"
+ },
+ {
+  "file": "ladprox/bmode/mhd/frame0.raw",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/ladprox.zip",
+  "member": "mhd/frame0.raw",
+  "bytes": 16400384,
+  "sha256": "9e06ba9aa288e9a9d7d8ea15aeedcfb2997e7616d42c9d7cb65d8e2abe66249f"
+ },
+ {
+  "file": "ladprox/bmode/mhd/frame10.mhd",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/ladprox.zip",
+  "member": "mhd/frame10.mhd",
+  "bytes": 337,
+  "sha256": "e08f5775240776f78193cd28d73a68516db1834763cf7b45824ceaf8f67d9316"
+ },
+ {
+  "file": "ladprox/bmode/mhd/frame10.raw",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/ladprox.zip",
+  "member": "mhd/frame10.raw",
+  "bytes": 16400384,
+  "sha256": "3124f657fb6b460f56f4d1a4e3474310b17b90585d13d4060cdb996f5dced37c"
+ },
+ {
+  "file": "ladprox/meshes/ladprox/simu___0.vtk",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/meshes/ladprox.zip",
+  "member": "ladprox/simu___0.vtk",
+  "bytes": 2384357,
+  "sha256": "dc884c8eaaae4533299cd0bd1a4b425c73ff3558197da78c3a09e67640b29148"
+ },
+ {
+  "file": "ladprox/meshes/ladprox/simu___10.vtk",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/meshes/ladprox.zip",
+  "member": "ladprox/simu___10.vtk",
+  "bytes": 2384565,
+  "sha256": "97077a163787a54e5d82c89637e3cac7765fe2da64689709891ac34e56e64f14"
+ },
+ {
+  "file": "lcx/bmode/mhd/frame0.mhd",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/lcx.zip",
+  "member": "mhd/frame0.mhd",
+  "bytes": 336,
+  "sha256": "cb1094358ea36fe34854d2b6c6bd0c889308126519b11080ec54f6741fad09f6"
+ },
+ {
+  "file": "lcx/bmode/mhd/frame0.raw",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/lcx.zip",
+  "member": "mhd/frame0.raw",
+  "bytes": 16400384,
+  "sha256": "53ae3623cb516979a75e5c7e495e29d7f7f1e18fc658ee98e6eaa3bbadf80cee"
+ },
+ {
+  "file": "lcx/bmode/mhd/frame10.mhd",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/lcx.zip",
+  "member": "mhd/frame10.mhd",
+  "bytes": 337,
+  "sha256": "e08f5775240776f78193cd28d73a68516db1834763cf7b45824ceaf8f67d9316"
+ },
+ {
+  "file": "lcx/bmode/mhd/frame10.raw",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/lcx.zip",
+  "member": "mhd/frame10.raw",
+  "bytes": 16400384,
+  "sha256": "8588c4f2a1619f4525a0e3363876c899ddc27cc2c4003b188780ab1488da4efa"
+ },
+ {
+  "file": "lcx/meshes/lcx/simu___0.vtk",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/meshes/lcx.zip",
+  "member": "lcx/simu___0.vtk",
+  "bytes": 2384357,
+  "sha256": "dc884c8eaaae4533299cd0bd1a4b425c73ff3558197da78c3a09e67640b29148"
+ },
+ {
+  "file": "lcx/meshes/lcx/simu___10.vtk",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/meshes/lcx.zip",
+  "member": "lcx/simu___10.vtk",
+  "bytes": 2384491,
+  "sha256": "813f5580a27aab293ba412240a77c18adb6ce758465a8c59750356d2e0637761"
+ },
+ {
+  "file": "rca/bmode/mhd/frame0.mhd",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/rca.zip",
+  "member": "mhd/frame0.mhd",
+  "bytes": 336,
+  "sha256": "cb1094358ea36fe34854d2b6c6bd0c889308126519b11080ec54f6741fad09f6"
+ },
+ {
+  "file": "rca/bmode/mhd/frame0.raw",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/rca.zip",
+  "member": "mhd/frame0.raw",
+  "bytes": 16400384,
+  "sha256": "59c8c2b02a3ff80dd596e16441710113a4f41d2fd11dc88bfde94c4c6e032af3"
+ },
+ {
+  "file": "rca/bmode/mhd/frame10.mhd",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/rca.zip",
+  "member": "mhd/frame10.mhd",
+  "bytes": 337,
+  "sha256": "e08f5775240776f78193cd28d73a68516db1834763cf7b45824ceaf8f67d9316"
+ },
+ {
+  "file": "rca/bmode/mhd/frame10.raw",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/rca.zip",
+  "member": "mhd/frame10.raw",
+  "bytes": 16400384,
+  "sha256": "725fbb53c3c22f5f4db9ae1b2904f74b3dbee7480be3b2661e059d67e52f083a"
+ },
+ {
+  "file": "rca/meshes/rca/simu___0.vtk",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/meshes/rca.zip",
+  "member": "rca/simu___0.vtk",
+  "bytes": 2384357,
+  "sha256": "dc884c8eaaae4533299cd0bd1a4b425c73ff3558197da78c3a09e67640b29148"
+ },
+ {
+  "file": "rca/meshes/rca/simu___10.vtk",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/meshes/rca.zip",
+  "member": "rca/simu___10.vtk",
+  "bytes": 2384519,
+  "sha256": "5b8930c43f814168a06244792d1384aa549bee9816bd506d7d9318acef8f7687"
+ },
+ {
+  "file": "lbbb/bmode/mhd/frame0.mhd",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/lbbb.zip",
+  "member": "mhd/frame0.mhd",
+  "bytes": 336,
+  "sha256": "cb1094358ea36fe34854d2b6c6bd0c889308126519b11080ec54f6741fad09f6"
+ },
+ {
+  "file": "lbbb/bmode/mhd/frame0.raw",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/lbbb.zip",
+  "member": "mhd/frame0.raw",
+  "bytes": 16400384,
+  "sha256": "91e11a612cf59be3e435554f225ad9573df8bd437bcacdd0fcc1ae6e84961773"
+ },
+ {
+  "file": "lbbb/bmode/mhd/frame10.mhd",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/lbbb.zip",
+  "member": "mhd/frame10.mhd",
+  "bytes": 337,
+  "sha256": "e08f5775240776f78193cd28d73a68516db1834763cf7b45824ceaf8f67d9316"
+ },
+ {
+  "file": "lbbb/bmode/mhd/frame10.raw",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/lbbb.zip",
+  "member": "mhd/frame10.raw",
+  "bytes": 16400384,
+  "sha256": "1b4c8b91310843258700161c4df8b3d7de881538b362674ffeff024a35371068"
+ },
+ {
+  "file": "lbbb/meshes/lbbb/simu___0.vtk",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/meshes/lbbb.zip",
+  "member": "lbbb/simu___0.vtk",
+  "bytes": 2626000,
+  "sha256": "7f06fa4d9f2dfc5076f73f4cc31c51a4f6bc5a55f7e6fda84c43cb4e59f9fe08"
+ },
+ {
+  "file": "lbbb/meshes/lbbb/simu___10.vtk",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/meshes/lbbb.zip",
+  "member": "lbbb/simu___10.vtk",
+  "bytes": 2625939,
+  "sha256": "78371382bd3e78e8f30a2161b4224e047271e40707760a9a1eded4402e4e8a92"
+ },
+ {
+  "file": "lbbbsmall/bmode/mhd/frame0.mhd",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/lbbbsmall.zip",
+  "member": "mhd/frame0.mhd",
+  "bytes": 336,
+  "sha256": "cb1094358ea36fe34854d2b6c6bd0c889308126519b11080ec54f6741fad09f6"
+ },
+ {
+  "file": "lbbbsmall/bmode/mhd/frame0.raw",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/lbbbsmall.zip",
+  "member": "mhd/frame0.raw",
+  "bytes": 16400384,
+  "sha256": "c2280f6eb34b2534bcd5f8540ad5177268bf814b8bff3170daa3b560fa492ded"
+ },
+ {
+  "file": "lbbbsmall/bmode/mhd/frame10.mhd",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/lbbbsmall.zip",
+  "member": "mhd/frame10.mhd",
+  "bytes": 337,
+  "sha256": "e08f5775240776f78193cd28d73a68516db1834763cf7b45824ceaf8f67d9316"
+ },
+ {
+  "file": "lbbbsmall/bmode/mhd/frame10.raw",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/lbbbsmall.zip",
+  "member": "mhd/frame10.raw",
+  "bytes": 16400384,
+  "sha256": "4dc74680df8a87ece227677d01b52fdf2f5b8bb4aa6007446cf13ed2d73442e9"
+ },
+ {
+  "file": "lbbbsmall/meshes/lbbbsmall/simu___0.vtk",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/meshes/lbbbsmall.zip",
+  "member": "lbbbsmall/simu___0.vtk",
+  "bytes": 2626000,
+  "sha256": "7f06fa4d9f2dfc5076f73f4cc31c51a4f6bc5a55f7e6fda84c43cb4e59f9fe08"
+ },
+ {
+  "file": "lbbbsmall/meshes/lbbbsmall/simu___10.vtk",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/meshes/lbbbsmall.zip",
+  "member": "lbbbsmall/simu___10.vtk",
+  "bytes": 2626014,
+  "sha256": "27128c21bc9bf1926864488f98bbcbd0e1d1bdaa428c91d01f8d6228b44da7e1"
+ },
+ {
+  "file": "sync/bmode/mhd/frame0.mhd",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/sync.zip",
+  "member": "mhd/frame0.mhd",
+  "bytes": 336,
+  "sha256": "cb1094358ea36fe34854d2b6c6bd0c889308126519b11080ec54f6741fad09f6"
+ },
+ {
+  "file": "sync/bmode/mhd/frame0.raw",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/sync.zip",
+  "member": "mhd/frame0.raw",
+  "bytes": 16400384,
+  "sha256": "2544462f64e3c268009be440e4da8a45843c40214e7e1a9c88b21cb11c121f04"
+ },
+ {
+  "file": "sync/bmode/mhd/frame10.mhd",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/sync.zip",
+  "member": "mhd/frame10.mhd",
+  "bytes": 337,
+  "sha256": "e08f5775240776f78193cd28d73a68516db1834763cf7b45824ceaf8f67d9316"
+ },
+ {
+  "file": "sync/bmode/mhd/frame10.raw",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/Bmode/sync.zip",
+  "member": "mhd/frame10.raw",
+  "bytes": 16400384,
+  "sha256": "68411022ade2dc0a086a11035fc2d762be873202673ac245ddac8e4c86891d84"
+ },
+ {
+  "file": "sync/meshes/sync/simu___0.vtk",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/meshes/sync.zip",
+  "member": "sync/simu___0.vtk",
+  "bytes": 2626000,
+  "sha256": "7f06fa4d9f2dfc5076f73f4cc31c51a4f6bc5a55f7e6fda84c43cb4e59f9fe08"
+ },
+ {
+  "file": "sync/meshes/sync/simu___10.vtk",
+  "archive": "https://www-sop.inria.fr/asclepios/data/STRAUS/meshes/sync.zip",
+  "member": "sync/simu___10.vtk",
+  "bytes": 2625929,
+  "sha256": "1b42bde851a101f9513255027389831d7fefda2d26a7691f15a89df07c1a8fbc"
+ }
+]

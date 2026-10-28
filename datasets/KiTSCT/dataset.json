@@ -1,0 +1,96 @@
+{
+ "title": "C4KC-KiTS",
+ "description": "Late arterial abdominal CT of a patient before the removal of a kidney tumour at the University of Minnesota, with the kidneys and the tumour segmented (C4KC-KiTS on TCIA, KiTS19's training set).",
+ "task": "segmentation",
+ "anatomy": "abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "17 test CTs drawn with seed 2026 among the 162 patients outside development, and 16 development CTs, from a pool of 178. Left out: AorticTreeCTA's 20 patients, the 8 C4KC-KiTS patients SAROSBodyCT then held and four cases whose labels were corrected after TCIA's copy. SAROSBodyCT, grown since to 35 C4KC-KiTS patients, holds none of these cases. The labels of KiTS19's 90 test cases are not public.",
+ "draw": {
+  "seed": 2026,
+  "count": 17
+ },
+ "development": [
+  "KiTS-00164",
+  "KiTS-00057",
+  "KiTS-00071",
+  "KiTS-00155",
+  "KiTS-00005",
+  "KiTS-00034",
+  "KiTS-00000",
+  "KiTS-00185",
+  "KiTS-00102",
+  "KiTS-00130",
+  "KiTS-00051",
+  "KiTS-00190",
+  "KiTS-00065",
+  "KiTS-00043",
+  "KiTS-00016",
+  "KiTS-00131"
+ ],
+ "truth": {
+  "labels": {
+   "1": "kidneys",
+   "2": "kidney_tumour"
+  },
+  "labels_about": "KiTS19's two labels, 1 the kidneys without their tumours, cysts and the hilum's contents included, and 2 the tumours: contours drawn by hand by medical students under a urologic oncologist's supervision on about 50 transverse slices a patient, completed by a program (the boundary with fat at -30 HU, the hilum filled, the slices between interpolated), each case reviewed by a second student and checked against the radiology and pathology reports",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/c4kc-kits/",
+  "https://doi.org/10.7937/TCIA.2019.IX49E8NX",
+  "https://arxiv.org/abs/1904.00445",
+  "https://doi.org/10.1016/j.media.2020.101821",
+  "https://github.com/neheller/kits19",
+  "https://github.com/neheller/kits19/blob/master/changelog.md",
+  "https://github.com/neheller/kits19/blob/master/data/LICENSE",
+  "https://github.com/neheller/kits19/blob/master/starter_code/evaluation.py"
+ ],
+ "access": "open",
+ "licence": "CC BY 3.0 (TCIA) and CC BY-NC-SA 4.0 (the KiTS19 repository)",
+ "spdx": "CC-BY-3.0",
+ "use": "open",
+ "licence_note": "TCIA publishes C4KC-KiTS, CT and SEG series alike, under CC BY 3.0 (the collection's page, and the licence of every series in the NBIA listing). The KiTS19 repository's data/LICENSE and the challenge paper (section 3.1) put the same data under CC BY-NC-SA 4.0, and TCIA's data citation names the same authors. The corpus follows the licence of the page it downloads from, TCIA's, as for its other datasets whose terms disagree (Valentin's rule, 2026-10-12): CC BY 3.0, open.",
+ "notes": [
+  "Cohort. KiTS19's 300 patients had a partial or radical nephrectomy for a kidney tumour at the University of Minnesota from 2010 to mid-2018; the 210 released with their labels are C4KC-KiTS. More than half of the CTs come from over 50 referring institutions.",
+  "Truth. Medical students supervised by a urologic oncologist drew contours on about 50 transverse slices a patient; a program set the boundary with fat at -30 HU, filled the hilum and interpolated between slices, and each case was checked against the radiology and pathology reports. Repeated on 30 cases, the process agreed with itself at a Dice of 0.983 for kidney with tumour and 0.923 for tumour.",
+  "Labels. Label 1 is both kidneys without their tumours but with their cysts and, above -30 HU, the hilum's contents: KiTS19 has no cyst label. The benchmark scores it as kidneys, TotalSegmentator's kidney_left and kidney_right without its kidney cysts. A method that segments the whole kidney with its tumour loses where the tumour is.",
+  "Corrected cases. TCIA's SEGs hold the labels as KiTS19 froze them for the challenge, so the four cases its authors corrected in December 2019 (KiTS-00015, -00023, -00037 and -00125) are left out. On the 20 cases built first, every label map equals the KiTS19 repository's corrected segmentation voxel for voxel.",
+  "Images. TCIA's late arterial series in Hounsfield units, slices 0.5 to 5 mm apart and pixels 0.55 to 0.98 mm on the 20 built first. The scanners' padding at -1024 or -2048 HU stays; test case KiTS-00097 also holds about 32,000 voxels between -6573 and -1025 HU.",
+  "Tumours. The test tumours are mostly small, a median of 17 ml against 35 ml over KiTS19's 300 patients, but include KiTS-00042, a left tumour of 1.4 l, and KiTS-00070, a right one of 451 ml. The development tumours hold 4.6 to 702 ml.",
+  "Checks. Development case KiTS-00005 has a horseshoe kidney. TotalSegmentator on test case KiTS-00083 scores a kidney Dice of 0.916, an HD95 of 5.3 mm and a surface Dice of 0.803 at 1 mm; it has no tumour class, and its kidneys hold 80% of the tumour's voxels.",
+  "Room. On KiTS19's test set the winning entry reached a Dice of 0.974 for the kidney with its tumour and 0.851 for the tumour, the teams' means 0.915 and 0.580: the tumour leaves most of the room. The benchmark scores each label apart, so its kidney Dice is not KiTS19's; the surface Dice is at 1 mm, KiTS19 setting no tolerance.",
+  "Outside numbers. None: KiTS19 ranks its entries on its hidden test set. The test cases are KiTS19 training cases, public with their labels, so a network trained on KiTS19 has seen them.",
+  "Overlap. With AorticTreeCTA's KiTS19 CTs, named by TCIA patient in its prepare.py, left out of the pool, no other dataset of the corpus holds these CTs."
+ ],
+ "cases": [
+  "KiTS-00004",
+  "KiTS-00018",
+  "KiTS-00020",
+  "KiTS-00039",
+  "KiTS-00042",
+  "KiTS-00070",
+  "KiTS-00083",
+  "KiTS-00091",
+  "KiTS-00097",
+  "KiTS-00119",
+  "KiTS-00123",
+  "KiTS-00132",
+  "KiTS-00148",
+  "KiTS-00158",
+  "KiTS-00160",
+  "KiTS-00182",
+  "KiTS-00188"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

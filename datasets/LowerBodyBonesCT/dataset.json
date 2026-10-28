@@ -1,0 +1,95 @@
+{
+ "title": "VSDFullBodyBoneReconstruction",
+ "description": "A forensic post-mortem CT from the forensic institutes of Bern and Zurich, from the lower lumbar spine to the toes, with its 21 bones segmented (Fischer 2023, on the Virtual Skeleton Database's CTs).",
+ "task": "segmentation",
+ "anatomy": "lower limbs",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test subjects drawn with seed 2026 among the 15 complete subjects of the author's table whose two blocks were cut from one CT, then the other 5 for development. Left out: 010, 015, 016 and 017, whose pelvis and legs are two CTs in two frames, and 019, whose zip holds no whole CT; and the ten subjects the author marks incomplete or inconsistent (z013, z036, z049, z050, z055, z057, z061, z063, z064, z066). The record has no test set.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "held_out": [
+   "010",
+   "015",
+   "016",
+   "017",
+   "019"
+  ]
+ },
+ "truth": {
+  "labels": {
+   "1": "femur_left",
+   "2": "femur_right",
+   "3": "hip_left",
+   "4": "hip_right",
+   "5": "sacrum",
+   "6": "patella_left",
+   "7": "patella_right",
+   "8": "tibia_left",
+   "9": "tibia_right",
+   "10": "fibula_left",
+   "11": "fibula_right",
+   "12": "talus_left",
+   "13": "talus_right",
+   "14": "calcaneus_left",
+   "15": "calcaneus_right",
+   "16": "tarsal_other_left",
+   "17": "tarsal_other_right",
+   "18": "metatarsal_left",
+   "19": "metatarsal_right",
+   "20": "phalanges_feet_left",
+   "21": "phalanges_feet_right"
+  },
+  "labels_about": "the author's Reconstruction segmentations: bone above 200 HU, split at every joint and cleaned by hand in 3D Slicer, its outer surface's holes closed by hand; here each bone's enclosed space is filled, marrow included, as the author's bone volumes count it. Sesamoid bones sit in the metatarsals' label, the coccyx in the sacrum's; tarsal_other holds the tarsals other than the talus and the calcaneus (navicular, cuboid, cuneiforms)",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/8302449",
+  "https://doi.org/10.5281/zenodo.8302449",
+  "https://doi.org/10.1038/s41597-023-02669-z",
+  "https://zenodo.org/records/8270365",
+  "https://doi.org/10.2196/jmir.2930"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-SA 4.0 (segmentations); CC BY-NC-SA 3.0 CH (the Virtual Skeleton Database's CTs)",
+ "spdx": "CC-BY-NC-SA-4.0 AND LicenseRef-CC-BY-NC-SA-3.0-CH",
+ "use": "non-commercial",
+ "notes": [
+  "Images. Forensic post-mortem CTs from the forensic institutes of Bern and Zurich, the voxels as delivered inside the box of the two segmented blocks (pelvis and thighs, shanks and feet), in Hounsfield units: pixels 0.88 to 1.27 mm, slices 0.25 to 0.7 mm apart, 1,637 to 4,743 slices. The z subjects' headers put the feet at the top; the case is under the author's upside-down frame, so the head is up, nothing resampled.",
+  "Truth. The author (Fischer 2023) thresholded bone above 200 HU, split it at every joint and corrected it by hand in 3D Slicer, closing the outer surface's holes; each bone's enclosed space is filled here, marrow included. One reader; no agreement between readers is published. 21 labels: the left and right femur, hip, patella, tibia, fibula, talus, calcaneus, other tarsals, metatarsals and toe phalanges, and the sacrum.",
+  "Cases. On development case 002, 2,834 bone voxels of the iliac crest, drawn on its thorax CT, lie past the CT's cut-off and are dropped; the test cases have none.",
+  "Overlap. No other dataset of the corpus holds these CTs."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ },
+ "cases": [
+  "014",
+  "023",
+  "z001",
+  "z004",
+  "z023",
+  "z027",
+  "z035",
+  "z046",
+  "z056",
+  "z062"
+ ],
+ "development": [
+  "z009",
+  "002",
+  "z042",
+  "z019",
+  "006"
+ ],
+ "licence_note": "Zenodo record 8302449 (version 1.0.0) is CC BY-NC-SA 4.0 and holds each subject's CT next to the segmentations; the CTs were shared by the SICAS Medical Image Repository under CC BY-NC-SA 3.0 CH (mirror, record 8270365). Share-alike: anything shared from them keeps those terms."
+}

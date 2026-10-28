@@ -1,0 +1,95 @@
+{
+ "title": "AMOS MR/MR",
+ "description": "Abdominal MR scans of two patients, paired by us from AMOS 2022, with 12 or 13 organs labelled on both.",
+ "anatomy": "abdomen",
+ "setting": "inter-patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "10 test pairs drawn with seed 2026 among the 18 pairs outside development, and 10 development pairs. The pool is the 60 MR scans with public labels, less four that the archive's metadata shows to be repeat scans of three patients; each patient enters one pair only.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "pair_0581_0570",
+  "pair_0595_0548",
+  "pair_0592_0563",
+  "pair_0557_0553",
+  "pair_0589_0550",
+  "pair_0585_0559",
+  "pair_0551_0544",
+  "pair_0549_0554",
+  "pair_0573_0588",
+  "pair_0555_0517"
+ ],
+ "truth": {
+  "labels": {
+   "1": "spleen",
+   "2": "kidney_right",
+   "3": "kidney_left",
+   "4": "gallbladder",
+   "5": "esophagus",
+   "6": "liver",
+   "7": "stomach",
+   "8": "aorta",
+   "9": "inferior_vena_cava",
+   "10": "pancreas",
+   "11": "adrenal_gland_right",
+   "12": "adrenal_gland_left",
+   "13": "duodenum",
+   "14": "urinary_bladder",
+   "15": "prostate_uterus"
+  },
+  "labels_about": "the dataset's annotations of 15 organs, of which the MR scans hold 13 (12 or 13 in both scans of a pair)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/7262581",
+  "https://arxiv.org/abs/2206.08023"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "notes": [
+  "Alignment. The scans keep their native voxels, with unrelated origins. The moving image's header carries one translation from elastix mutual information inside each body, the best of several starts, no annotation used. A rigid fit turns the bodies 1 to 16 degrees on the test pairs without superposing the organs better (pair_0538_0586), so only the translation is kept.",
+  "Baseline. With no registration the 10 test pairs start at a Dice of 0.27 (0.13 to 0.38), against 0.08 as delivered and 0.33 after a fit on the organ centres, and an HD95 of 34 mm (19 to 42).",
+  "Scanners. Most scans come from a Siemens Prisma; by the archive's metadata at least 7 of the 28 pairs join two scanners (Prisma, Philips Ingenia, GE Signa HDe) and 6 two hospitals. The intensities share no scale: the paper's table 9 gives median intensities from 845 to 57422 by scanner.",
+  "Truth. A network's pre-labels, corrected by five junior radiologists and checked by three senior ones, one annotator a scan. The bladder and the prostate or uterus are labelled on one MR scan of the 56 only: the fields of view stop above the pelvis.",
+  "Outside numbers. None: the pairing is ours."
+ ],
+ "cases": [
+  "pair_0508_0545",
+  "pair_0538_0586",
+  "pair_0541_0510",
+  "pair_0546_0507",
+  "pair_0561_0556",
+  "pair_0578_0568",
+  "pair_0580_0596",
+  "pair_0583_0598",
+  "pair_0584_0582",
+  "pair_0590_0597"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_MR.nii.gz",
+   "moving": "moving_MR.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "open",
+ "licence_note": "The Zenodo record states CC BY 4.0, but the archive's own dataset.json says CC-BY-SA 4.0 and the paper's appendix B.3 says CC BY-NC-SA. The record's licence is the one followed, as for AMOS_CTCT, which comes from the same archive.",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

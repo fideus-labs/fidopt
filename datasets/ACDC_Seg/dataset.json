@@ -1,0 +1,35 @@
+{
+ "title": "ACDC, cardiac cine MR",
+ "description": "Short-axis cine MR stack of one patient's heart at end diastole or end systole, with the right ventricular cavity, the myocardium and the left ventricular cavity drawn by hand (ACDC, MICCAI 2017).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "ACDC",
+  "images": [
+   "fixed",
+   "moving"
+  ]
+ },
+ "anatomy": "heart",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the right ventricular cavity (1), the myocardium (2) and the left ventricular cavity (3), drawn on each short-axis slice of the two frames and checked by two cardiologists",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://humanheart-project.creatis.insa-lyon.fr/database/#collection/637218c173e9f0047faa00fb",
+  "https://www.creatis.insa-lyon.fr/Challenge/acdc/databases.html",
+  "https://www.creatis.insa-lyon.fr/Challenge/acdc/evaluation.html",
+  "https://doi.org/10.1109/TMI.2018.2837502"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-SA 4.0 (the ACDC paper, Bernard et al., IEEE TMI 2018, must be cited)",
+ "use": "non-commercial",
+ "licence_note": "LICENSE_TERMS.md in the portal's collection (added in September 2024): free to use strictly for non-commercial scientific research, the citation mandatory; copies and previews stay under CC BY-NC-SA 4.0.",
+ "notes": [
+  "Cases. Both images of each ACDC pair, as delivered: a test pair's images are test cases and a development pair's are development cases, so the two frames of one patient are always in the same split."
+ ]
+}

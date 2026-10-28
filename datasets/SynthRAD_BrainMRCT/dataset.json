@@ -1,0 +1,95 @@
+{
+ "title": "SynthRAD2023 MR/CT, brain",
+ "description": "CT (fixed) and MR (moving) of one patient's brain, rigidly aligned as the challenge delivers them (SynthRAD2023, Task 1).",
+ "anatomy": "brain",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "18 test and 16 development patients among the 180 training patients, chosen before any result, centres 1BA, 1BB and 1BC alternated. The test list takes each centre's consecutive patients in ascending order from 1BA014, 1BB066 and 1BC001, development patients skipped. The development list holds 1BA's first three, seven others and each centre's last two in descending order. No patient is in both.",
+ "development": [
+  "brain_1BA001",
+  "brain_1BA005",
+  "brain_1BA012",
+  "brain_1BA103",
+  "brain_1BB076",
+  "brain_1BB033",
+  "brain_1BB090",
+  "brain_1BC046",
+  "brain_1BC008",
+  "brain_1BC039",
+  "brain_1BA379",
+  "brain_1BB205",
+  "brain_1BC094",
+  "brain_1BA368",
+  "brain_1BB200",
+  "brain_1BC090"
+ ],
+ "truth": {
+  "labels": {
+   "21": "spinal_cord",
+   "30": "humerus_left",
+   "31": "humerus_right",
+   "33": "scapula_right",
+   "36": "femur_left",
+   "43": "gluteus_medius_right",
+   "50": "brain"
+  },
+  "labels_about": "TotalSegmentator through its KonfAI app (VBoussot/TotalSegmentator-KonfAI, revision 07185697, konfai-apps of KonfAI 1.8.7), run by us on each image with one recipe (synthrad.py): task total on the CT, task total_mr on the MR, both reduced to the structures the two tasks name, in total_mr's ids",
+  "quality": {
+   "labels": "automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/7260705"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0",
+ "spdx": "CC-BY-NC-4.0",
+ "notes": [
+  "Labels. TotalSegmentator through its KonfAI app at a pinned revision, one recipe for every case (truth.labels_about, ../synthrad.py). A method that registers on that network's features is scored against its own view of the anatomy.",
+  "Specks. The network also marks structures a head does not hold, each on one image of a case: a humerus, scapula or femur on 7 test MRs (2 to 2,506 voxels of 1 mm³), a gluteus on one test CT (30 voxels), a scapula on two development MRs. They are kept as segmented and never scored, since a structure is scored only where both images hold it: every case is scored on its spinal cord and brain.",
+  "Mask. The challenge's body mask, the same for both images.",
+  "Baseline. The pair is used rigidly aligned, as delivered. With no registration the 18 test pairs score a label Dice of 0.57 (0.45 to 0.68): most methods score below the unregistered pair here."
+ ],
+ "cases": [
+  "brain_1BA014",
+  "brain_1BB066",
+  "brain_1BC001",
+  "brain_1BA022",
+  "brain_1BB071",
+  "brain_1BC004",
+  "brain_1BA032",
+  "brain_1BB072",
+  "brain_1BC006",
+  "brain_1BA040",
+  "brain_1BB073",
+  "brain_1BC007",
+  "brain_1BA054",
+  "brain_1BB075",
+  "brain_1BC009",
+  "brain_1BA058",
+  "brain_1BB079",
+  "brain_1BC010"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "ct.nii.gz",
+   "moving": "mr.nii.gz",
+   "fixed_mask": "mask.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_mask": "mask.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "non-commercial",
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "MR to CT of the same patient, aligned as delivered by the provider (not voxel for voxel)"
+  }
+ ]
+}

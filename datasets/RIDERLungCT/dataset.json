@@ -1,0 +1,84 @@
+{
+ "title": "RIDER Lung CT",
+ "description": "Chest CT of one patient with non-small cell lung cancer, scanned twice within 15 minutes on the same scanner, with the primary tumour drawn by hand on both (RIDER Lung CT, test and retest).",
+ "anatomy": "lung",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "elastix-rigid",
+ "split": "10 test patients and 10 other development patients drawn with seed 2026 among the 28 of 32 whose two scans both carry a manual tumour contour, one pair a patient; the other eight are in neither split. Of the four left out, one has no contour and three have one scan contoured.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "RIDER-1129164940",
+  "RIDER-1225316081",
+  "RIDER-1286684383",
+  "RIDER-2669524182",
+  "RIDER-1346917136",
+  "RIDER-2541949645",
+  "RIDER-1825099523",
+  "RIDER-1344011628",
+  "RIDER-1801720707",
+  "RIDER-6324870494"
+ ],
+ "truth": {
+  "labels": {
+   "1": "lung_tumor"
+  },
+  "labels_about": "the primary tumour, drawn by hand on each scan by a radiation oncologist (RIDER-LungCT-Seg, its manual segment)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/rider-lung-ct/",
+  "https://www.cancerimagingarchive.net/analysis-result/rider-lungct-seg/",
+  "https://doi.org/10.7937/K9/TCIA.2015.U1X8A5NR",
+  "https://doi.org/10.7937/tcia.2020.jit9grk8",
+  "https://doi.org/10.1148/radiol.2522081593",
+  "https://doi.org/10.1038/ncomms5006"
+ ],
+ "access": "open",
+ "licence": "RIDER Lung CT: CC BY 4.0; RIDER-LungCT-Seg contours: CC BY 3.0",
+ "spdx": "CC-BY-4.0 AND CC-BY-3.0",
+ "notes": [
+  "Scans. Same scanner and protocol, each in one breath hold, 1.25 mm slices, lung kernel, no contrast; between them the patient left the table, walked around and lay down again.",
+  "Alignment. The scans keep their native grids. The moving image's and labels' headers carry a rigid start from CT intensities and body masks alone, never the tumour, turning by 1.03 to 5.68 degrees over the 20 patients. prepare.py first sets the padding around the reconstructed circle, -3024 HU, to air.",
+  "Baseline. On the ten test pairs the rigid start leaves a median tumour Dice of 0.778 and an HD95 of 5.58 mm, against 0.609 and 7.24 mm for a translation alone. The Dice improves on all ten; the HD95 rises by 0.78 and 1.00 mm on two.",
+  "Truth. One radiation oncologist drew the primary tumour on each scan, blind to the other delineations; the SEG's automatic contour is not used. The two contours of a tumour differ in volume by 6 to 23%, and on RIDER-1760553574 their centres stay 9 mm apart while the anatomy around them matches: a perfect registration still leaves the contouring.",
+  "Scored. Only the tumour counts, 0.8 to 92 ml, and on the small ones a millimetre moves the Dice a lot. The board says nothing of the rest of the chest, so this near-identity task stands apart from the main registration board."
+ ],
+ "cases": [
+  "RIDER-1332496276",
+  "RIDER-1760553574",
+  "RIDER-2073083717",
+  "RIDER-2357766186",
+  "RIDER-2619750334",
+  "RIDER-2655999012",
+  "RIDER-2799584460",
+  "RIDER-3023568408",
+  "RIDER-3115188676",
+  "RIDER-3160137230"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

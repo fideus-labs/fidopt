@@ -1,0 +1,83 @@
+{
+ "title": "MSD Liver",
+ "description": "Contrast-enhanced CT of the abdomen of a patient with a primary liver tumour or liver metastases, from the LiTS challenge's clinical sites, with the liver and its tumours segmented (Medical Segmentation Decathlon, Task03 Liver).",
+ "task": "segmentation",
+ "anatomy": "abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test cases drawn with seed 2026 among the 81 training cases outside development, and 10 development cases. The pool is the decathlon's 131 training cases less the 20 scans CTORG holds and the 20 scans of 3D-IRCADb-01 (liver_28 to liver_47). The labels of the decathlon's 70 test scans were never released.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "liver_53",
+  "liver_72",
+  "liver_68",
+  "liver_119",
+  "liver_94",
+  "liver_88",
+  "liver_117",
+  "liver_4",
+  "liver_58",
+  "liver_11"
+ ],
+ "truth": {
+  "labels": {
+   "1": "liver",
+   "2": "liver_tumour"
+  },
+  "labels_about": "the decathlon's two labels, which are LiTS's: 1 the liver without its tumours and 2 the tumours, any neoplastic lesion, primary or metastatic, drawn by hand slice by slice in ITK-SNAP by a radiologist with more than 3 years of experience in oncologic imaging and verified by three further readers",
+  "quality": {
+   "labels": "expert"
+  },
+  "tolerance_mm": 7
+ },
+ "origin": [
+  "http://medicaldecathlon.com/",
+  "https://arxiv.org/abs/1902.09063",
+  "https://doi.org/10.1038/s41467-022-30695-9",
+  "https://msd-for-monai.s3-us-west-2.amazonaws.com/Task03_Liver.tar",
+  "https://arxiv.org/abs/1901.04056",
+  "https://doi.org/10.1016/j.media.2022.102680",
+  "https://competitions.codalab.org/competitions/17094",
+  "https://www.ircad.fr/research/data-sets/liver-segmentation-3d-ircadb-01/"
+ ],
+ "access": "open",
+ "licence": "CC BY-SA 4.0",
+ "spdx": "CC-BY-SA-4.0",
+ "use": "open",
+ "licence_note": "The decathlon's site and the archive's dataset.json release the task under CC BY-SA 4.0, and the corpus follows the deposit the files come from. LiTS's paper says of the same scans that 'the data is licensed as CC BY-NC-SA'. IRCAD's page puts 3D-IRCADb-01, 20 of the training scans, under CC BY-NC-ND 4.0: those are left out (prepare.py).",
+ "notes": [
+  "Source. Task03 is the data of LiTS 2017: contrast-enhanced abdominal CT of patients with primary liver tumours or metastases, before and after therapy, from seven sites, some with metal artefacts. Neither provider says which scan comes from which site, nor that a patient gives one scan only. The decathlon calls the scans portal venous; LiTS says only contrast-enhanced.",
+  "Truth. LiTS's labels: a radiologist with more than 3 years in oncologic imaging drew the scans slice by slice in ITK-SNAP, three further blinded readers verified them, and very small, uncertain lesion-like structures were left unlabelled. In the LiTS paper a radiologist who redrew the tumours of 15 scans agrees at a median Dice of 0.70, and two radiologists' corrections left the labels at 0.95.",
+  "Labels. Label 1 is the liver without its tumours: TotalSegmentator's liver overlaps it at a Dice of 0.836 on liver_100 (537 ml of tumours) but both labels together at 0.971. The tumours hold 2.0 to 537 ml on the test cases (median 122 ml) in 1 to 23 pieces. Test case liver_87 and development case liver_119 have no tumour label.",
+  "Images. The decathlon's files as delivered, in Hounsfield units and not clipped: liver_16 and liver_4 go down to -2048, liver_87 up to 14591 and liver_117 up to 17486. On the test cases pixels are 0.56 to 0.95 mm and slices 0.7 to 5 mm apart.",
+  "CTORG. CT-ORG's 131 dedicated CTs are LiTS's, and CTORG holds 20 of them, left out here: its test cases liver_0, 2, 6, 7, 8, 10, 12, 13, 15 and 21 and its development cases liver_24, 25, 48, 63, 69, 75, 97, 99, 114 and 122, each matched by slice count, pixel size and a slice voxel for voxel.",
+  "3D-IRCADb-01. liver_28 to liver_47 are left out: their headers give 1 mm in every direction, the scanner's geometry lost, and IRCAD's page puts them under CC BY-NC-ND 4.0. CTORG leaves out the same 20.",
+  "Other datasets. The headers of all 201 volumes were compared with every image built for CRLMCT, LiverMetsCT, HCCTACE, LiverLesionsCT, MSD_HepaticVessel, LiverPhasesCT, LiverDIRQA and LiverUSCT: none matches in slice count and pixel size but LiverPhasesCT's P0058 and liver_41, which differ by 1279 HU on the slice compared.",
+  "Exposure. The test cases are training cases of LiTS and of the decathlon, public with their labels, and CT-ORG's other scans, not matched, include some of them with public liver labels: a network trained on LiTS, on the decathlon's liver task or on CT-ORG has seen them.",
+  "Outside numbers. None: the decathlon and LiTS rank on hidden test sets. There the 19 entries' mean Dice ran from 0.29 to 0.95 on the liver (median 0.94) and from 0.15 to 0.74 on the tumours (median 0.54; nnU-Net 0.74): methods part on the tumours. The surface Dice here is at 7 mm for both labels, the clinicians' tolerance and the loosest of the ten tasks."
+ ],
+ "cases": [
+  "liver_100",
+  "liver_121",
+  "liver_130",
+  "liver_16",
+  "liver_62",
+  "liver_71",
+  "liver_73",
+  "liver_81",
+  "liver_87",
+  "liver_90"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

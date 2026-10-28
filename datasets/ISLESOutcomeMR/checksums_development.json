@@ -1,0 +1,22 @@
+{
+ "training_1/image.ome.zarr": "2dfba8d0ec6c34a0d845577ea1a5df7aa55cfd59c0f2d3afec31ca01ff8a9418",
+ "training_1/truth/labels.ome.zarr": "c64c3ef6ab04411abbaee1554ed2905ebd1da2652c63ea30b53ebdcf99459aee",
+ "training_15/image.ome.zarr": "816b02c2ece5ba21929ef48816adb0b5702113d3eb0a3c907aec3731c9b454a0",
+ "training_15/truth/labels.ome.zarr": "9fec32afe57da7ef53730cc13cd0d13c61d69ccdcac4837196513378ef7e8fca",
+ "training_16/image.ome.zarr": "63d51665cc3343e5248fc720db1f93e7a6920608a383b7ba51b47924eb0eb008",
+ "training_16/truth/labels.ome.zarr": "a4db323d413a6a993c903f4c52781799771b944574b848057ef3096a86efe1ef",
+ "training_28/image.ome.zarr": "fcc0380112901125b79a87619291dec7f8668a98f16b9b3f1b5c79c5487ec800",
+ "training_28/truth/labels.ome.zarr": "c4254f9ec1e28f61fbaf5b1b73e98f4bc69a03332e18785dcbc7d88b540318fe",
+ "training_37/image.ome.zarr": "378d317ad50818d093d848aee20ac74590787f0d40a30d2dbf4524a51e7b50f4",
+ "training_37/truth/labels.ome.zarr": "b8c8898f0866b55541392c7daee5e5392bc062d38fd2ec38d5c008ebab33a989",
+ "training_38/image.ome.zarr": "06a205badeb5cf76bbe29a1a212d2b76fd9d067afd570a25f7b37bf323c91d46",
+ "training_38/truth/labels.ome.zarr": "fbe789689e7a8bc27b3624ed57496cfe61754c4844c0c5942040013d52a0e14e",
+ "training_39/image.ome.zarr": "692dfad571acef6fc792d9d074fdee94724d8fbf09d0034070a09ef717299cd2",
+ "training_39/truth/labels.ome.zarr": "00ed83c5f1a00f7344e02454226b35f4795fe80296954511c4abe87feca76a91",
+ "training_42/image.ome.zarr": "024dd3af0c920686c752684414d031452341cf504f17f8ecef5d09e68d395e81",
+ "training_42/truth/labels.ome.zarr": "cae0e7bc281101059c4d6b18c4a2ecfa459c9825ac0f772a774f2d6210b61050",
+ "training_44/image.ome.zarr": "a33d2a2c0ec2678d60c7d0eea23057bee9a05b17a3c00a339dbcd5adae0b1185",
+ "training_44/truth/labels.ome.zarr": "73b5241cbd9ba16c20208d18258562a919f82614e8c00b18ab39882f90293bdf",
+ "training_47/image.ome.zarr": "6c5f199aa9777f12de1d51a356f47936edcc3676f180ccacd40909ab6f05ab91",
+ "training_47/truth/labels.ome.zarr": "6d516e635749a4187badce1b732c54b5ca1aa5c34eaed68cf875823596f75415"
+}

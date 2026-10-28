@@ -1,0 +1,22 @@
+{
+ "interobs06/image.ome.zarr": "b431e92906e590eece404950a6e39e08362c131dc3b30e3ace460e7c5cebaf9c",
+ "interobs06/truth/labels.ome.zarr": "c9da7b5100e79c95cb8c3a53b382a8c40ca59f0261846b5b36c7a4e8ed1dede4",
+ "interobs08/image.ome.zarr": "00d06cc4d7fc0532c3d1e67a6eac31e6c52a1dd6c8a069fcda1f85c284cfc9ef",
+ "interobs08/truth/labels.ome.zarr": "d58d51c63c58fe2f6188a7dbb301e8d8085a28ca43aa4db41109a815bfac2bf6",
+ "interobs11/image.ome.zarr": "d19836734d69d531540b56afa88e7cb88cc75bfe534d50fd851e61c0c1cc71cc",
+ "interobs11/truth/labels.ome.zarr": "43138250b53cf0766b4c19f6619f81c913372063ef31229f580482ec9f266d4c",
+ "interobs14/image.ome.zarr": "b667644fb14a4e3f384e4e6605d6b3559960f061b4d3a770bfde9ab973ff6b3c",
+ "interobs14/truth/labels.ome.zarr": "305fa0640b92b07fec6363002caca847921348279cb531331b75aa199b670c21",
+ "interobs18/image.ome.zarr": "2afc4bc407433d55b1a82f7293d5d8cfb8499aa3a78f735808e8f1dce717548e",
+ "interobs18/truth/labels.ome.zarr": "4858c82e39c2b01cf084c3c117270e3c85c3a99009f1dcda883c641d8ea64207",
+ "interobs20/image.ome.zarr": "faaf5aec0ef01262817328f18ae937ae6fd50a704916b1e4bae79d93cf144024",
+ "interobs20/truth/labels.ome.zarr": "b2eb59177ce3d66b2e0c41e9c673a9a78520f4bf526316b852ec76d3148599ff",
+ "interobs22/image.ome.zarr": "53d9ffb79ff4fae97e002115d11a8820b6252b554e0d6d07d9755cc1990d7b52",
+ "interobs22/truth/labels.ome.zarr": "37476c7400d3ee59e3c61828e6b2ad111543a51fb177db9b302c0ff808917728",
+ "interobs27/image.ome.zarr": "226b3da019ce821e8babbb97553f5e94bde90049d107d6d16913584e15e07d6d",
+ "interobs27/truth/labels.ome.zarr": "744e98674d18511fe2cdc774ab7ba019d01a4230322603aa19a883f8740b7fc5",
+ "interobs29/image.ome.zarr": "e0d2ceb8f39114d41aad3d9da4c42bb15b974abac5c64ef572739025ca6bfefb",
+ "interobs29/truth/labels.ome.zarr": "d6407bc9b9be34ea758be0e8e700dd319354ae63efdbc7419f85b3eca966dc8d",
+ "interobs33/image.ome.zarr": "3aa5933f5f026c57877f16015962c8e701d759037ea9979b052790401a62dfaf",
+ "interobs33/truth/labels.ome.zarr": "e3017b93b0c57f43a0305c6187599e505d46fed53eb1a54818f792d2310ad884"
+}

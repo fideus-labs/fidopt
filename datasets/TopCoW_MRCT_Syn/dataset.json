@@ -1,0 +1,119 @@
+{
+ "title": "TopCoW 2024, MR angiography to CT angiography",
+ "description": "Time-of-flight MR angiography of the head of one stroke-centre patient (source) and the same patient's CT angiography (target), registered onto it by the corpus (TopCoW 2024 training set, University Hospital Zurich).",
+ "task": "synthesis",
+ "anatomy": "brain",
+ "modalities": [
+  "mr",
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test patients drawn with seed 2026 among the 85 of the release's 125 labelled training patients that neither TopCoW nor TopBrain holds, then 10 development patients. The 5 validation pairs without labels are not used; the challenge's test patients are hidden.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "held_out": [
+   "topcow_001",
+   "topcow_002",
+   "topcow_003",
+   "topcow_004",
+   "topcow_005",
+   "topcow_006",
+   "topcow_007",
+   "topcow_008",
+   "topcow_009",
+   "topcow_010",
+   "topcow_011",
+   "topcow_012",
+   "topcow_013",
+   "topcow_014",
+   "topcow_015",
+   "topcow_016",
+   "topcow_017",
+   "topcow_018",
+   "topcow_020",
+   "topcow_021",
+   "topcow_022",
+   "topcow_023",
+   "topcow_024",
+   "topcow_025",
+   "topcow_026",
+   "topcow_027",
+   "topcow_031",
+   "topcow_043",
+   "topcow_050",
+   "topcow_051",
+   "topcow_053",
+   "topcow_069",
+   "topcow_070",
+   "topcow_131",
+   "topcow_137",
+   "topcow_138",
+   "topcow_139",
+   "topcow_140",
+   "topcow_150",
+   "topcow_163"
+  ]
+ },
+ "truth": {
+  "target": "the CT angiography in Hounsfield units, registered rigidly onto the MR angiography by the corpus from the intensities and resampled once onto its grid, the transform kept in transforms/",
+  "quality": {
+   "target": "automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/15692630",
+  "https://topcow24.grand-challenge.org/",
+  "https://arxiv.org/abs/2312.17670",
+  "https://opendata.swiss/en/terms-of-use"
+ ],
+ "access": "open",
+ "licence": "opendata.swiss 'Open use. Must provide the source. Use for commercial purposes requires permission of the data owner.'",
+ "spdx": "LicenseRef-opendata-swiss-commercial-on-request",
+ "use": "non-commercial",
+ "licence_note": "As TopCoW reads it: License.txt and README.txt in the archive, the Zenodo record and the paper give these terms, non-commercial use with the source given (the TopCoW paper); commercial use only with the prior permission of the data owner, the Department of Neurology of the University Hospital of Zurich.",
+ "notes": [
+  "Pool. TopCoW 2024's 125 labelled training patients, each with a time-of-flight MR angiography and a CT angiography, from the University Hospital Zurich's Stroke Center in 2018 and 2019. TopCoW and TopBrain, which register these two images, hold 40 of them: they are left out, so that no CT angiography a registration method is given there is a target here. 85 remain.",
+  "Images. The source is the MRA as delivered, 3D time of flight mostly at 3 T, about 0.3 mm in plane and 0.6 mm slices, a slab around the circle of Willis. The target is the CTA, in Hounsfield units, cut to the braincase by the provider (its front edge can cross the face), resampled linearly onto the MRA's grid. The two are separate examinations on separate scanners, how far apart the paper does not say.",
+  "Registration. The release registers nothing, their frames up to 1.5 m apart. The corpus registered the CTA rigidly onto the MRA as it computes an elastix-rigid start (mutual information inside each image's body, from a few starts, on images reduced to 512 voxels an axis), from the intensities alone; the CTA turns by 5 to 23 degrees on the test cases.",
+  "Check. The release's circle-of-Willis labels, drawn by people on both images, carried through the transform: over the classes both images hold, without the internal carotids, the mean Dice is 0.47 to 0.78 on the test cases (median 0.66) and 0.44 to 0.76 on the development cases, near TopCoW's own start (0.61 at the median). The arteries are 1 to 4 mm wide, so these Dice values leave about a millimetre of misalignment, and the skull and vessels fall on each other in the overlays of three test cases. What the registration leaves counts as error for every method: graded automatic.",
+  "Mask. The resampled CTA above -500 HU, its largest part, the holes of each axial slice filled, inside the CTA's own grid: the head within the MRA's slab, 1.8 to 2.6 litres on the test cases.",
+  "Contrast. The target is a contrast CT: its arteries are bright, as on the MRA, but its veins and sinuses are too, which time of flight does not show.",
+  "Baseline. Inside the mask on the 10 test cases, a constant at each CTA's median there (34 to 50 HU) scores an MAE of 176 (136 to 222) HU, a PSNR of 20.5 (18.8 to 22.3) dB and an SSIM of 0.60 (0.57 to 0.64), by the corpus's evaluation. On the 10 development cases, ImpactSynth_MR (TotalSynth's MR-to-CT model, a KonfAI app) scores an MAE of 97 to 126 HU (107 on average) where the constant scores 146 to 211 (176): a method faithful to the MRA beats the constant on every case.",
+  "Overlap. TopCoW and TopBrain hold the other 40 patients. ISLES24_NCCTCTA_Syn and ISLES2024 found no Zurich CT angiography of ISLES 2024 sharing a pixel spacing with any of TopCoW's 125. AneurysmTOF is another cohort.",
+  "Overlap, by image. Each of the 20 CTAs, cut to its top 90 mm, was registered on the skull to each of ISLES24_NCCTCTA_Syn's 7 Zurich CTAs and correlated: at most 0.82 (median 0.59), where each Zurich CTA cut to a TopCoW-sized box and moved by 20 degrees finds itself at 0.993 or more and its own non-contrast CT, another scan of the same head, at 0.968 to 0.986. ISLES2024's 9 other Zurich patients, whose CTAs the corpus does not build, are not checked by image.",
+  "Outside numbers. None: the challenge ranks vessel segmentation, not synthesis."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "MRA.nii.gz",
+   "target": "CTA.nii.gz",
+   "mask": "mask.nii.gz"
+  }
+ },
+ "cases": [
+  "topcow_030",
+  "topcow_054",
+  "topcow_073",
+  "topcow_077",
+  "topcow_082",
+  "topcow_133",
+  "topcow_144",
+  "topcow_146",
+  "topcow_157",
+  "topcow_161"
+ ],
+ "development": [
+  "topcow_058",
+  "topcow_067",
+  "topcow_084",
+  "topcow_159",
+  "topcow_041",
+  "topcow_068",
+  "topcow_136",
+  "topcow_056",
+  "topcow_160",
+  "topcow_076"
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "title": "D-LMBmap, light-sheet mouse brain to the Allen atlas (one pair)",
+ "description": "One cleared mouse brain imaged by light-sheet microscopy (moving) and the Allen mouse brain atlas's template (fixed), both resized by the authors to the atlas's 25 µm grid, with the 18 point pairs of the paper's Extended Data Fig. 9d, 17 kept.",
+ "anatomy": "brain",
+ "setting": "atlas to specimen",
+ "modalities": [
+  "fluorescence",
+  "fluorescence"
+ ],
+ "unit": "µm",
+ "aligned": false,
+ "alignment": "ants-affine",
+ "split": "Example only, outside the benchmark. Only one released landmark-annotated subject is usable for this task. Historical case lists below do not constitute independent test and development partitions.",
+ "draw": {
+  "seed": 2026,
+  "count": 1
+ },
+ "cases": [
+  "figure9d"
+ ],
+ "development": [],
+ "truth": {
+  "landmarks": "The 17 point pairs of Extended Data Fig. 9d's Vaa3D marker files (row 4 left out), one set on the atlas, one on the brain. The caption calls them manually selected; the methods describe points found by 2.5D corner detection and then filtered: semi-automatic. Checked here against the images, they do not follow the anatomy (notes).",
+  "quality": {
+   "landmarks": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/8123585",
+  "https://doi.org/10.1038/s41592-023-01998-6",
+  "https://github.com/lmbneuron/D-LMBmap"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0, Zenodo source-data record",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Example only: Only one released landmark-annotated subject is usable for this task. Excluded from benchmark tracks and method comparisons; retained for inspecting data and exercising preparation recipes.",
+  "The record's Extended Data Figure Source Data.zip holds, for Fig. 9d, two TIFF stacks of 528 x 456 x 320 voxels with no calibration (the Allen average template and one light-sheet brain, both on the atlas's 25 µm grid as the paper registers at that resolution), two Vaa3D marker files of 18 points each (x, y, z from 1) and a table of each landmark's distance after registration by four methods. These are not the full-resolution light-sheet acquisitions. The brain's stack is cut: the back of the cerebellum and the olfactory bulbs are outside it, and its background is not black (median 591 against 1 for the atlas).",
+  "Row 4 places the atlas point at y 324 and the brain point at y 130, the mirror image across the midline (y 227.5): opposite hemispheres. It is left out; no point is invented.",
+  "Alignment: as delivered the pair is not aligned (the brain is 5 to 8% larger than the atlas along each axis). The corpus gives it the start other inter-subject sets get: ANTs' affine stage on mutual information, no annotation used (alignment/figure9d.tfm: scales 1.076, 1.061, 1.053). Overlaid, the affine brings the ventricles, striatum, hippocampus and the brain's outline onto the atlas's; the least-squares affine on the 17 point pairs instead leaves the brain's outline and its coronal planes visibly off the atlas's.",
+  "The points do not measure registration. As delivered they are 449 µm apart (18 voxels). After the image affine that aligns the anatomy they are 832 µm apart (the identity row on the built pair, 95th percentile 1246 µm): a transform that visibly aligns the two brains moves the points apart. 33 voxels (830 µm) of that is a mean offset along x (the anterior-posterior axis), and what is left once the offset is removed is still 395 µm; the least-squares affine on the points themselves leaves 313 µm (426 leave-one-out). Rendered on the images, matching points sit on different structures: points 2 and 3 on the hippocampus's edge in the atlas and on the striatum's edge in the brain; no flip or swap of axes or of the two files brings them closer (checked: all eight flips, and the files exchanged). This is not a non-linear deformation the methods could recover: it is points that are noisy and partly in another frame than the released stacks.",
+  "The paper's own table (Extended Data Fig9.xlsx) agrees: after D-LMBmap's registration the 18 landmarks are 9.3 to 21.6 voxels from their pairs (mean 14.4 on the 17 kept), after aMAP, mBrainAligner and ClearMap 10 to 57; and for points 2, 3, 15 and 16 the table's distance after registration (12 to 19 voxels) is larger than their distance in the released files with no registration at all (4.6 to 6.7). The released marker files are therefore not the points the table was measured on, or not in the same frame.",
+  "Baselines on the unaligned first build (2026-10-14): ConvexAdam ended at 560 µm against 449 µm unregistered. That is what any method that aligns the anatomy does to these points (the image affine alone gives 832 to 893 µm), not a fault of ConvexAdam. ANTs' SyN timed out at 1800 s holding 13.9 GB (the row says 1800 s, where `fidopt run` defaults to 3600 s: the builder set the shorter limit). On the aligned pair (2026-10-15) it was killed by the memory cap of 16 GB after 20 minutes on 8 threads: SyN on the full 528 x 456 x 320 grid (77 million voxels, its fields and their inverses in single precision) needs more than 16 GB and more than half an hour. Neither failure is a fault of the data; a run with 24 GB and the corpus's 3600 s would likely finish, and would still be scored against these points.",
+  "Historical decision, superseded by retaining this as an example outside the benchmark: Kept, ranked apart, as a curiosity (Valentin, 2026-10-14): one pair, a semi-automatic truth that does not follow the released images, and an atlas that is a template rather than an animal."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ }
+}

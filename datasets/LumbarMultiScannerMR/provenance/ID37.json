@@ -1,0 +1,28 @@
+{
+ "case": "ID37",
+ "session": "ID37/Philips_Achieva",
+ "source_foreground_voxels": {
+  "L1": 49444,
+  "L2": 57981,
+  "L3": 55889,
+  "L4": 62658,
+  "L5": 52829,
+  "BS_L1_2": 23511,
+  "BS_L2_3": 29329,
+  "BS_L3_4": 20496,
+  "BS_L4_5": 26166
+ },
+ "maximum_binary_rounding_error": {
+  "L1": 7.456541061401367e-05,
+  "L2": 7.063150405883789e-05,
+  "L3": 6.628036499023438e-05,
+  "L4": 6.35981559753418e-05,
+  "L5": 5.459785461425781e-05,
+  "BS_L1_2": 7.367134094238281e-05,
+  "BS_L2_3": 6.884336471557617e-05,
+  "BS_L3_4": 6.276369094848633e-05,
+  "BS_L4_5": 5.8650970458984375e-05
+ },
+ "ignored_overlap_voxels": 291,
+ "mask_geometry": "native voxel indices; physical headers equal within SimpleITK geometry tolerance"
+}

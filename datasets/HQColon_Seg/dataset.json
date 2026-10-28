@@ -1,0 +1,35 @@
+{
+ "title": "HQColon, colon",
+ "description": "CT colonography of one patient, with the whole colon segmented, its gas- and fluid-filled parts together (HQColon).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "HQColon",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "truth": {
+  "labels_about": "the whole colon (1), its gas- and fluid-filled parts, the dataset's mask on each scan",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.1038/s41597-025-06518-z",
+  "https://doi.org/10.17605/OSF.IO/8TKPM",
+  "https://github.com/horizon-europe-2023-ire/colon-segmentation-dataset",
+  "https://www.cancerimagingarchive.net/collection/ct-colonography/",
+  "https://doi.org/10.7937/K9/TCIA.2015.NWTESAY1"
+ ],
+ "access": "open",
+ "licence": "masks CC BY 4.0, images CC BY 3.0",
+ "use": "open",
+ "licence_note": "The OSF project gives CC BY 4.0 for the masks; the images are TCIA's CT COLONOGRAPHY collection, CC BY 3.0. The Scientific Data article is CC BY-NC-ND 4.0, which covers its text.",
+ "notes": [
+  "Cases. HQColon's fixed images: a test pair's image is a test case, a development pair's a development case. The moving images are left out: their headers carry the pair's start, so they are not the images as delivered."
+ ]
+}

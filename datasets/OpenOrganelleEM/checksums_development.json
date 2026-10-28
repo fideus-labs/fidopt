@@ -1,0 +1,16 @@
+{
+ "jrc_cos7-1b_crop291/image.ome.zarr": "ca54ef5168579d4a4e18be96620b6a53348bd91437c7b3678d54793a3c334562",
+ "jrc_cos7-1b_crop291/truth/labels.ome.zarr": "535400bbbaba2e8c3503bb0ca5aeb6931e17390f576f824b8901628e9a5bb1ea",
+ "jrc_fly-vnc-1_crop79/image.ome.zarr": "3bf8516c1cfc0eecb8c9caf042a98508383195b88ad5668f4b067ea287fcc0b8",
+ "jrc_fly-vnc-1_crop79/truth/labels.ome.zarr": "35b6373bd995b99e3eb68397ff378edecc1cdf1c5ccc6e41d01fbe7847f5a5e7",
+ "jrc_macrophage-2_crop39/image.ome.zarr": "f9eefd1bfb13acf456cfec26df294ff04dcad6e21ee51ac6cf4e0a0adaeebc82",
+ "jrc_macrophage-2_crop39/truth/labels.ome.zarr": "e82fd5b4e429e5faad9aa992988d5fb4a44e66c7e80307c8ee44d9e9a0fdeb8b",
+ "jrc_mus-liver-zon-2_crop376/image.ome.zarr": "4422c0dbbbcdfa3955105f0e06edda2307518e96f0b47b0ad041ad1582521c16",
+ "jrc_mus-liver-zon-2_crop376/truth/labels.ome.zarr": "37aa18df196d8a89cd6ca64ee9bf421814b02ae3539474acbc78ca23d97d6df0",
+ "jrc_mus-liver_crop137/image.ome.zarr": "ef18d5ca40f8506f7c59c804bfcd39f165662431a19ff43b3c441c7af7f4cedc",
+ "jrc_mus-liver_crop137/truth/labels.ome.zarr": "0e84e9de1a4649db6a0d6f31c313e53461f01f921d5e8f54a9636c724e100ef0",
+ "jrc_mus-nacc-1_crop115/image.ome.zarr": "0f23762fd32cbead38b6e19db2296dffeb43509d1575f4f9b59bea0e46325678",
+ "jrc_mus-nacc-1_crop115/truth/labels.ome.zarr": "6225c4aa55cca5272f11b9ea770a74beef43b371e89f49c2711b78a173fbfdc9",
+ "jrc_sum159-1_crop20/image.ome.zarr": "d6a4e2a7010f83f3913f91a8d90aabca3583cb0427fdf0217586907e8164c498",
+ "jrc_sum159-1_crop20/truth/labels.ome.zarr": "ca3ef4347a5481c83afb63ba3f7b21bffe2b28150942a5e4cb2e1596540bafa6"
+}

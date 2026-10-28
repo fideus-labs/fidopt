@@ -1,0 +1,37 @@
+{
+ "title": "M-CRIB neonatal brain, 94 regions",
+ "description": "T2 MR of the brain of one term neonate with the manual M-CRIB 2.0 parcellation of 94 regions.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "MCRIB",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "brain",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the dataset's manual M-CRIB 2.0 parcellation of each brain, 94 regions: the 62 cortical regions of the Desikan-Killiany-Tourville protocol, an 'unknown' label on each side for unassigned voxels in front of the amygdala, and 30 others (cerebral white matter, ventricles, CSF, basal ganglia, thalami, hippocampi, amygdalae, ventral diencephalon, cerebellum, brainstem, corpus callosum)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://osf.io/4vthr/",
+  "https://osf.io/mnwv9/",
+  "https://osf.io/2yx8u/",
+  "https://doi.org/10.3389/fnins.2019.00034",
+  "https://doi.org/10.1002/hbm.24948",
+  "https://doi.org/10.1016/j.neuroimage.2016.09.068"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "notes": [
+  "Cases. The fixed images of MCRIB's pairs: a test pair's image is a test case, a development pair's a development case. M-CRIB has ten neonates, so the test set holds three images and the development set two. The moving images are left out.",
+  "Images. The authors' preprocessed T2, on which the labels were drawn: bias corrected (N4ITK), skull-stripped (FSL's BET), aligned on the AC-PC line in 3D Slicer and resampled with FLIRT from 0.5 x 0.5 x 1 mm to 0.63 mm. The values are as delivered, 32-bit floats without unit, with 300 to 1,700 negative voxels around each brain, outside its labels. No mask is given.",
+  "Contrast. The white matter, not yet myelinated, is brighter than the cortex on these T2, the reverse of an adult T2, and the CSF brighter still (measured on three brains): a method trained on adult brains meets another contrast."
+ ]
+}

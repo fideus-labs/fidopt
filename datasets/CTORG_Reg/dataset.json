@@ -1,0 +1,85 @@
+{
+ "title": "CT-ORG, pairs of patients",
+ "description": "CT scans of two patients from CT-ORG, each on its own grid, with up to six organs labelled: liver, urinary bladder, lungs, kidneys, bone and brain.",
+ "anatomy": "thorax, abdomen",
+ "setting": "inter-patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "Ten test pairs from eight people: the eight provider test scans left once CTORG's and MSD_Liver's cases are out, paired in a seeded ring with two more cross-pairs. Ten development pairs use twenty distinct provider training scans. prepare.py defines both pools and their seeded order.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "case_96_case_95",
+  "case_135_case_78",
+  "case_65_case_51",
+  "case_67_case_120",
+  "case_101_case_54",
+  "case_91_case_113",
+  "case_49_case_111",
+  "case_127_case_131",
+  "case_89_case_56",
+  "case_128_case_134"
+ ],
+ "truth": {
+  "labels": {
+   "1": "liver",
+   "2": "urinary_bladder",
+   "3": "lungs",
+   "4": "kidneys",
+   "5": "bone",
+   "6": "brain"
+  },
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "cases": [
+  "case_14_case_3",
+  "case_17_case_20",
+  "case_19_case_1",
+  "case_19_case_5",
+  "case_1_case_14",
+  "case_20_case_1",
+  "case_3_case_9",
+  "case_5_case_14",
+  "case_5_case_17",
+  "case_9_case_19"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_img.nii.gz",
+   "moving": "moving_img.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/ct-org/",
+  "https://doi.org/10.7937/tcia.2019.tt7f4v7o",
+  "https://www.cancerimagingarchive.net/wp-content/uploads/ctorg_README.txt",
+  "https://doi.org/10.1038/s41597-020-00715-8",
+  "https://github.com/bbrister/ctOrganSegmentation",
+  "https://arxiv.org/abs/1901.04056",
+  "https://www.ircad.fr/research/data-sets/liver-segmentation-3d-ircadb-01/"
+ ],
+ "access": "open",
+ "licence": "CC BY 3.0",
+ "spdx": "CC-BY-3.0",
+ "use": "open",
+ "licence_note": "TCIA releases CT-ORG, images and labels, under CC BY 3.0, and the corpus follows it. Most of its scans are LiTS's, which LiTS's organisers allowed CT-ORG to distribute (the README). IRCAD's page puts 3D-IRCADb-01, 20 of CT-ORG's training scans, under CC BY-NC-ND 4.0: those are left out (prepare.py).",
+ "notes": [
+  "Pool. prepare.py leaves out scans already in CTORG or MSD_Liver, and all twenty scans of 3D-IRCADb-01, whose geometry was lost and whose licence is CC BY-NC-ND 4.0. Test and development use disjoint source scans.",
+  "Truth. People drew or corrected the test labels. In the provider training set used for development, lungs and bones come from morphological algorithms, another standard than the test truth's.",
+  "Pairs. Several test pairs reuse a patient, so their scores are correlated: the ten pairs are not ten independent groups.",
+  "Alignment. The moving CT's and labels' headers carry one elastix translation on mutual information inside each body, no label used. Both scans keep their voxels and grids, in Hounsfield units at the scanner's voxel size.",
+  "Baseline. With no registration the ten test pairs start at a mean Dice of 0.41 (0.10 to 0.54) over the labels both maps hold, and an HD95 of 81 mm (26 to 179). Scans seldom cover the same part of the body: bone and lung labels are cut where each scan ends, and a perfect registration stays under a Dice of 1 on them.",
+  "case_19_case_5. An abdomen and pelvis placed on a whole body, ambiguous along the body axis for mutual information: the start puts the pelvis on the pelvis but leaves the kidneys' centres 23 mm, the liver's 55 mm and the bladder's 8 mm apart, Dice 0.10. It is the best of every start tried."
+ ]
+}

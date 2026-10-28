@@ -1,0 +1,33 @@
+{
+ "title": "Cine MR of pigs at 7 T, left ventricle",
+ "description": "Short-axis cine MR stack of one pig's heart at 7 T, at end diastole or end systole, 12 days after a myocardial infarction or sham procedure, the left ventricular cavity and myocardium drawn by hand.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "PigCardiacMR",
+  "images": [
+   "fixed",
+   "moving"
+  ]
+ },
+ "anatomy": "heart",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the left ventricular cavity (1, the papillary muscles inside) and the myocardium (2), within the endocardial and epicardial contours observer one drew by hand on the short-axis slices of the two frames (the provider's masks of that reading)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/7684034",
+  "https://github.com/chfc-cmi/cmr-cine-sscrofa",
+  "https://doi.org/10.1038/s41598-024-61417-4"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (the repository asks that the corresponding publication be cited: Kollmann et al., Scientific Reports 2024)",
+ "use": "open",
+ "notes": [
+  "Cases. Both images of each of PigCardiacMR's pairs, as delivered: a test pair's images are test cases, a development pair's development cases, so the two frames of one pig are always on the same side."
+ ]
+}

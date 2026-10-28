@@ -1,0 +1,117 @@
+{
+ "title": "FLARE22",
+ "description": "Portal venous abdominal CT of a patient before resection of a pancreatic mass at Memorial Sloan Kettering (the decathlon's Task07 Pancreas), with 13 abdominal organs segmented for the FLARE 2022 challenge.",
+ "task": "segmentation",
+ "anatomy": "abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test cases drawn with seed 2026 among the 46 cases of the deposit's 50 that no other dataset holds, and 10 development cases, the last of the same seeded order. draw.held_out lists the four that MSD_Pancreas holds. The challenge's tuning, validation and test labels are not public.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "held_out": [
+   "FLARE22_Tr_0003",
+   "FLARE22_Tr_0008",
+   "FLARE22_Tr_0010",
+   "FLARE22_Tr_0016"
+  ]
+ },
+ "development": [
+  "FLARE22_Tr_0023",
+  "FLARE22_Tr_0039",
+  "FLARE22_Tr_0022",
+  "FLARE22_Tr_0015",
+  "FLARE22_Tr_0002",
+  "FLARE22_Tr_0031",
+  "FLARE22_Tr_0035",
+  "FLARE22_Tr_0006",
+  "FLARE22_Tr_0040",
+  "FLARE22_Tr_0005"
+ ],
+ "truth": {
+  "labels": {
+   "1": "liver",
+   "2": "kidney_right",
+   "3": "spleen",
+   "4": "pancreas",
+   "5": "aorta",
+   "6": "inferior_vena_cava",
+   "7": "adrenal_gland_right",
+   "8": "adrenal_gland_left",
+   "9": "gallbladder",
+   "10": "esophagus",
+   "11": "stomach",
+   "12": "duodenum",
+   "13": "kidney_left"
+  },
+  "labels_about": "FLARE22's 13 organs, in the challenge's numbering: the decathlon's pancreas and mass, drawn by hand by an expert abdominal radiologist and revised, and twelve organs from AbdomenCT-1K, a network's proposal corrected by junior annotators (one to five years of experience) and verified by a senior radiologist (over ten years), the cases a cross-validated network scored low checked again",
+  "quality": {
+   "labels": "expert"
+  },
+  "tolerance_mm": {
+   "liver": 5,
+   "kidney_right": 3,
+   "spleen": 3,
+   "pancreas": 5,
+   "aorta": 2,
+   "inferior_vena_cava": 2,
+   "adrenal_gland_right": 2,
+   "adrenal_gland_left": 2,
+   "gallbladder": 2,
+   "esophagus": 3,
+   "stomach": 5,
+   "duodenum": 7,
+   "kidney_left": 3
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/7860267",
+  "https://doi.org/10.5281/zenodo.7860267",
+  "https://flare22.grand-challenge.org/",
+  "https://flare22.grand-challenge.org/Dataset/",
+  "https://arxiv.org/abs/2308.05862",
+  "https://github.com/JunMa11/FLARE/blob/main/FLARE22/Evaluation/FLARE22_DSC_NSD_Eval.py",
+  "https://arxiv.org/abs/2010.14808",
+  "https://github.com/JunMa11/AbdomenCT-1K",
+  "http://medicaldecathlon.com/",
+  "https://msd-for-monai.s3-us-west-2.amazonaws.com/Task07_Pancreas.tar"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (the Zenodo record's licence field); the record's description gives the organ labels from AbdomenCT-1K for research purposes only",
+ "spdx": "CC-BY-4.0 AND LicenseRef-research-use",
+ "use": "ask",
+ "licence_note": "The record shows CC BY 4.0 but its description says the CTs and the pancreas labels come from the decathlon and 'the other organ annotations are from AbdomenCT-1K (research purpose only)'. It holds no LICENSE file, and AbdomenCT-1K's repository states no data licence (Apache-2.0 covers its code). The stricter reading is followed, as for LNDbNodules: research use, kept off the boards and the private copy until the authors (Jun Ma, Bo Wang) agree. The CTs are the decathlon's files, which medicaldecathlon.com gives under CC BY-SA 4.0.",
+ "notes": [
+  "Pool. The deposit's 50 labelled CTs, the challenge's labelled training set, are decathlon Task07 training scans: each equals one decathlon file in byte size, NIfTI header and first 64 KB (FLARE22_Tr_0001 is pancreas_001, FLARE22_Tr_0050 pancreas_313). The matcher finds the decathlon's three known copies (pancreas_027 and 032, 007 and 228, 290 and 291).",
+  "Truth. Twelve organs start from a network's proposal; the paper gives no agreement between readers for these cases. Graded expert with that doubt, as AMOS. The pancreas label holds the mass and is a revision of the decathlon's: a Dice of 0.988, 0.973 and 0.955 with the decathlon's labels 1 and 2 together on FLARE22_Tr_0001, _0021 and _0050.",
+  "Labels. Every map of the 50 holds all 13 labels, as 16-bit integers on its CT's grid; 16 of them carry only a qform, with the CT's geometry.",
+  "Scoring. The challenge scored the aorta, the inferior vena cava and the oesophagus only on the slices their truth covers; the benchmark scores them on the whole image.",
+  "Images. The decathlon's NIfTI files as delivered: Hounsfield units as 32-bit floats, values below -1024 set to -1024, slices 2.5 mm apart on 47 cases and 4 or 5 mm on 3.",
+  "Cases. The ten test CTs hold 71 to 110 slices of 0.64 to 0.90 mm pixels. FLARE22_Tr_0026's slices lie 4 mm apart and its stomach holds oral contrast (a median of 193 HU); FLARE22_Tr_0014's pancreas label, 148 mL at a median of -21 HU, is mostly a cystic mass.",
+  "TotalSegmentator. Version 2.18 (task total) on test case FLARE22_Tr_0001 finds the 13 organs at a mean Dice of 0.900 and a mean surface Dice of 0.954 at the challenge's tolerances, the duodenum lowest (0.768). Its aorta adds a piece 7 cm in front of the descending aorta on the top five slices, which the truth leaves out (HD95 55 mm).",
+  "Overlap. MSD_Pancreas holds four of these scans (pancreas_006, 029 and 055 in its test set, pancreas_095 in development): they are held out. Matched by slice count, matrix and pixel size against the 13,216 built images of the corpus, the 50 find those four and three others: AbdomenDIRQA's case20 (pancreas_029, ruled out by MSD_Pancreas), TotalSegMR's s0363 (an MR) and PANORAMA's 101178_00001, which holds no slice of FLARE22_Tr_0019 (a mean difference of 94 HU or more; 0 HU for FLARE22_Tr_0003 against pancreas_006). PANORAMA leaves the decathlon's patients out.",
+  "Public labels. The cases are public training cases of FLARE22, AbdomenCT-1K and the decathlon, with their labels: a network trained on any of them has seen them.",
+  "Room. On the challenge's hidden internal validation set the top three teams, trained on these 50 cases and 2,000 unlabelled ones, reached a median Dice of 0.886 to 0.894 over the 13 organs (0.916 for the algorithms with the best Dice). No outside number compares: the challenge ranks on its hidden sets."
+ ],
+ "cases": [
+  "FLARE22_Tr_0001",
+  "FLARE22_Tr_0004",
+  "FLARE22_Tr_0009",
+  "FLARE22_Tr_0014",
+  "FLARE22_Tr_0021",
+  "FLARE22_Tr_0025",
+  "FLARE22_Tr_0026",
+  "FLARE22_Tr_0029",
+  "FLARE22_Tr_0033",
+  "FLARE22_Tr_0037"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

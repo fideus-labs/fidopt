@@ -1,0 +1,18 @@
+{
+ "coronacases_001/image.ome.zarr": "947a3c00ee276723c28357488c08d296654c840f3be0556f8111a3a4bb6295ad",
+ "coronacases_001/truth/labels.ome.zarr": "cdc3001d768e4ee39a22d61b0d25bf2be25602882addca432368256eaee73359",
+ "coronacases_003/image.ome.zarr": "a1da62d1149aca777907d234f65c705d86b7ca1d5d83a33bdcded2df8f2e16fb",
+ "coronacases_003/truth/labels.ome.zarr": "5b6e673570545ebfb855f9bc1587ccf5a44b2751da0b7b8d39e30fd5acb9f33d",
+ "coronacases_006/image.ome.zarr": "60a810fed2c224f5db5c8695ad70279840755b55ed785ae97920009487131994",
+ "coronacases_006/truth/labels.ome.zarr": "ef30bb4bb5aec33403341e3b9c18d8833eca22142e6d03ddf568078537440aaf",
+ "coronacases_007/image.ome.zarr": "35b536292ab7c750ac153bf3fce42d9a2a496eb396a63f1b76034611fa5b81c4",
+ "coronacases_007/truth/labels.ome.zarr": "bab3e31fe9101ee382d2f579751ac6f3848f92e1bae8afd7c8e462549255863a",
+ "radiopaedia_10_85902_1/image.ome.zarr": "8d6004438770167edbb69cef4eb5818efc3da05502a3d858788b447ae75aa824",
+ "radiopaedia_10_85902_1/truth/labels.ome.zarr": "66437857dccb55dd801d73f4156a2dedfc60f84e19d6045ed93ae98df93533ea",
+ "radiopaedia_27_86410_0/image.ome.zarr": "f325a5ec63d8efb2f7c3727309499fe32b53c88d08a766819cb3bbb7a560ce46",
+ "radiopaedia_27_86410_0/truth/labels.ome.zarr": "7de7d8b126472db2be4d7708fba11ca577c04b8bc9021e733bb540eb1942e317",
+ "radiopaedia_4_85506_1/image.ome.zarr": "5a145d71b9296ee081ca3adfae6410790ad02dd57635acf1e9a5652bd4dbc46e",
+ "radiopaedia_4_85506_1/truth/labels.ome.zarr": "a525d0a776631ab9990a7ac2389e6b94cada840821e1112fbbeeb5cb8276b964",
+ "radiopaedia_7_85703_0/image.ome.zarr": "a0d94e9abb7ff0a2484f0fcc98c292e32004f3400f7fa86307448a9509595575",
+ "radiopaedia_7_85703_0/truth/labels.ome.zarr": "15edfcefe6f471aee18df5be586701e802fdf052db1feeb552d45bb61534f0fd"
+}

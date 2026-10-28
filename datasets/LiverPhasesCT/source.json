@@ -1,0 +1,418 @@
+{
+  "archive": "CECT.tar",
+  "version": "Science Data Bank record 10.57760/sciencedb.12207 v4",
+  "size": 42051328000,
+  "etag": "\"66cbc44a-9ca745800\"",
+  "index_sha256": "614b430608f3bed3ec27ba385611dbf8498ad33f4f74f5930899e952e812397b",
+  "files": {
+    "P0001": {
+      "ct_C1.nii.gz": "ec76d3c56a3e73e50cc8f810316ace0928f32b4dec15ba54e110d63d39d9bcc8",
+      "ct_C3.nii.gz": "6ec88e906da0da8d98acbc80a3a8b63a623feda98d47436661637dead0a02ab7",
+      "livermask_C1.nii.gz": "160eb8c8210091c1c2478ac853df9842137e60ddb4e8d986a5bd3425880e1a4c",
+      "livermask_C3.nii.gz": "b53307f73462f4a59a59c418d533b11cae02dfd0c65299dd65b9dcdbe97eabce",
+      "mask_C1.nii.gz": "5de4b4dd0e1077d0392b7cdb87fa6d3843258123a62e801157c7a82d13d6d90e",
+      "mask_C3.nii.gz": "5ec1b39ae3faefb1e1e365e4d9f64b3eda337e272930ccd8f7b754d1b3b9b353"
+    },
+    "P0009": {
+      "ct_C1.nii.gz": "b4d797ad7461ab80b1015e52882f9900177268a1f0bd8df8a8da4865eee5b83d",
+      "ct_C3.nii.gz": "bcdd5a77ac4149b8f4d58e6d33e65a5e05803c7e0d2a66715402ff4e52f38a64",
+      "livermask_C1.nii.gz": "87be208b22336fc042e47a967f039c775ea1e55ef04d7e2868758d96649150cd",
+      "livermask_C3.nii.gz": "9e0cb9c5aa3103f849103a8ba1957982acfe6653516643e15887a444f0165b82",
+      "mask_C1.nii.gz": "cda350630822f2469bce10ac6169fb306cfdcd6dbb4dcfd7f7048d6652731490",
+      "mask_C3.nii.gz": "19b67b0fff71a7850491aab846275e0b5f5416ac4e07d39107096ebc1847cfb2"
+    },
+    "P0024": {
+      "ct_C1.nii.gz": "f634781e82cbeba118b6dfa523dd72cc4f1e56c8259fbb0add38699f3a986374",
+      "ct_C3.nii.gz": "95d29307b5c66533bf6bd095083a1840cab4821e042aa2237756ce59dc2da81c",
+      "livermask_C1.nii.gz": "6b8c178898e03f6a038fee663a16a649308ffb1e50150c82f1958404a1d96346",
+      "livermask_C3.nii.gz": "d672371ffec01be05e802dfced59baeb8b3426bc2fc5700188c4ca2a228cd051",
+      "mask_C1.nii.gz": "e04401e8a36074334db439d02f346afbd2de2585f3d1bb56d8a81a2a4a1c74b4",
+      "mask_C3.nii.gz": "2816b7eb0082b339eb7958ce4e5cc94ff758c1ad6177b2696807bbd267a41aae"
+    },
+    "P0026": {
+      "ct_C1.nii.gz": "abd717e98126f3e0d043573a620eae0c3371795e67642c7bf2ce2d3d0a6e4bb5",
+      "ct_C3.nii.gz": "9198d95265ff0b449b66109cd992c1c18f2e8f10a701281dc78e9fd7a6c80017",
+      "livermask_C1.nii.gz": "8ff8d785adc355ec8ba9656e2e7322ef415a572d4c6d98f1edef966b2c4838f4",
+      "livermask_C3.nii.gz": "6bfee06345fa5da271e69def2c89f7c2376459bb8d64d1412d97273238f71337",
+      "mask_C1.nii.gz": "c234be320db5d362403fb8a60be262f9a3ff830c036fb2a4b7b7255c6321043c",
+      "mask_C3.nii.gz": "e054660c788037340ebdea502821661ef9c1d13280c84792f216068d187fc51e"
+    },
+    "P0032": {
+      "ct_C1.nii.gz": "6706b3d9aa8bdb3d0d05c075254e3789c7159bdfb3685c1f8af6352436707b78",
+      "ct_C3.nii.gz": "62dd47c7a6e4bdbacb929909fd67b533cf90c845f3b2362f5235076a813ddc57",
+      "livermask_C1.nii.gz": "ac9bbe86f5f59a29e120b4b2a2291928eee348cc8cfb6673ed433f01c1bc2097",
+      "livermask_C3.nii.gz": "68dd2249b57eaa98d505f028bcfb233abd28282a8e34dce38818ec4f69793ff5",
+      "mask_C1.nii.gz": "2d2e62b2e504e9c813d86f6ffc62419c6f69abd54dc4ab623ece786de25491cd",
+      "mask_C3.nii.gz": "ca4efd5c89c6bcbccbb95bc80ebe06ae293e1f8567901a0223109ad320b8b5f7"
+    },
+    "P0033": {
+      "ct_C1.nii.gz": "904cabce88f898e1ad75fb83536df8bcab09c8d1d1fada5b5d2ea3e2284e131e",
+      "ct_C3.nii.gz": "2c33d5cb208fbec6b13d61130705121bb280e1803e08a0a990919f3089e1a298",
+      "livermask_C1.nii.gz": "59a673bfd0df3e71ef6d006891a2f2c728db36138f455be9ba7be4c9f1f5c803",
+      "livermask_C3.nii.gz": "99ad25ac7dc10dcbf903eef36c1c8886a346393d4c5fb231601b9ee9a396f41e",
+      "mask_C1.nii.gz": "80a69998701b5492d62a832c788874e717dbaae9c05f77b2b66a6b4b6ffebd8c",
+      "mask_C3.nii.gz": "487512ef700858891d81f13ef2f86d1f595c9f2c6281eacdaf6976a75a8cfd5b"
+    },
+    "P0035": {
+      "ct_C1.nii.gz": "28d09744ef6ccf83f0530ea993e09c50ae709b539fe5b2b7af0265d873a5d550",
+      "ct_C3.nii.gz": "eec5fb7a4c6e72ec42056f7e5df57e61f429566dcab7ee3c5b4bf2a216e2987f",
+      "livermask_C1.nii.gz": "9ddf75173e0b97d7f350bc6d386dcca20d99d4ebdbf837378f966290a9946eb1",
+      "livermask_C3.nii.gz": "af97770abf061648a43d79ab8b9c592584a76e2b79b5b8d944e857b67a1db18a",
+      "mask_C1.nii.gz": "00e7e8f8499e59692b4aaa24ce5b05cf0e7b53e10418212f8c5ccfe9ec67f0ff",
+      "mask_C3.nii.gz": "34fe2055acc9b7f60f7a91742a467ed530014c218f35a148119f97880b788e7c"
+    },
+    "P0041": {
+      "ct_C1.nii.gz": "69caad3f79b76d5b6a1134c1cfdfc3f8cd5feccb18ff8a73859c14fb176ce28e",
+      "ct_C3.nii.gz": "05b78cbe620fb0bc3bb5bae4917e4aca05ab1490fd3dfa368e80ef8d0d70314e",
+      "livermask_C1.nii.gz": "d0940f291512a7ced50d3478fdfaafbba5434c3f14795a44e2ba2bf6cd55fe06",
+      "livermask_C3.nii.gz": "959fc44f8018324e3663e435933750f55c010e45db11a42b499d8f0885ebe23c",
+      "mask_C1.nii.gz": "92d6fd9337dfb55704ac2d731ed65d6ba065b0e3785ce7d2512a00def6fb854b",
+      "mask_C3.nii.gz": "2dac0a526a94b45dbee293fb6f9a11f94ec058a9b15ac92d4dd9e3218c3babb9"
+    },
+    "P0050": {
+      "ct_C1.nii.gz": "125d9d831ea5da3516eff0dc7513af66e0441d3996de767d7b0f89058f1d8ad3",
+      "ct_C3.nii.gz": "b028870e874f3fbbd3e995a0d14ad55e86f6ddbcacf2dd8b90e6088972e51e57",
+      "livermask_C1.nii.gz": "e6432f6722fffd9da3bf29d6b8460ad716fd69cad99835be926d6411ce6784f6",
+      "livermask_C3.nii.gz": "9db8bf8c88dfe793b588aae228a80ac1792e81d087a64fbe8d9e46ee43f2e2d1",
+      "mask_C1.nii.gz": "2facf31fd5eb9ab282de339d59d56b8d1b25ba5b3de6cf63801f0d3fc2906979",
+      "mask_C3.nii.gz": "ff4d4527c0c465edca3a2e8ac267348d7a4ec5bc75e7a99b71f829f61ec845a5"
+    },
+    "P0058": {
+      "ct_C1.nii.gz": "ec12e22db5cbed26225b8b4f9f8e0fbd2161e9e671788129ae0738fe09d5bf0d",
+      "ct_C3.nii.gz": "76eb56a02c4344460ae2a20746cc0e95a2bf704c469b7065b3b2e670882354b1",
+      "livermask_C1.nii.gz": "ad251d7a5c0be56b1345e8e1f5b0bc4434046060298de085d197188c330af72c",
+      "livermask_C3.nii.gz": "44342232b9c25ea2381130ec2c9c3aeb04603a916b99f5ceb3054485c4071d95",
+      "mask_C1.nii.gz": "c2b7ee20cc55b47b64cf1208b51508337af1f80271230720504e5577a6492321",
+      "mask_C3.nii.gz": "d636f22ad0df97ffa7338dd0279afe56c408a6508281988a615ddf708ddb7a04"
+    },
+    "P0060": {
+      "ct_C1.nii.gz": "8ee2d4c4e29885a54b1fdb144f52aa06c88522fcfce0905f7832dc1b73a998b8",
+      "ct_C3.nii.gz": "2d81bb52fdaf30e40471bd6f7d2f0a9d9ec569611f1682bbc558fac9fcf7758d",
+      "livermask_C1.nii.gz": "1fcb5bfd79c13cac1d3c7601960f5bd5583b55d38d435905da348f1874cfc408",
+      "livermask_C3.nii.gz": "b8243ebb0125f1f67a7008c8e9a229722e2c9ab1d02b5016815da0d55055cd85",
+      "mask_C1.nii.gz": "d92f8e3fc3e32d6a493bf2886c8cfa0d8102c2a07eb6bfa759dcef22b83c48f3",
+      "mask_C3.nii.gz": "25aa1636dcfb1cdeb1eef54ea472805d4e149e56eaeecfb936893d572ea2c372"
+    },
+    "P0062": {
+      "ct_C1.nii.gz": "87bddc8e16d18b0d6f7815a2186e24d795867ddfb5ca9716cabcade9d9b523e0",
+      "ct_C3.nii.gz": "27bdcd0f71857d1da25ab321a8f23404ef7211a6b39430ffb1f8d0d1f839aef0",
+      "livermask_C1.nii.gz": "7baa3b6c1dffbb06fafde1889c286eaffd2db37c03604adb99bd60cd5103ecb0",
+      "livermask_C3.nii.gz": "6a40eacdf26c2774b9555ba48f9be4d988745693cb3b4053ac233d2241a63534",
+      "mask_C1.nii.gz": "b9d006a3b2ccf2f09eb605119e4d2c1a26aad7c5d8641bd25cb4bd348e9ea940",
+      "mask_C3.nii.gz": "43d467a5b45617c18d867a16b2539626f1361ad31d6b3a2e0a0de8bbd1c1aa85"
+    },
+    "P0064": {
+      "ct_C1.nii.gz": "8dc549acf5e0677cc36fde7adce6781aaf8d6d70c99e8451f19b64c7522a022c",
+      "ct_C3.nii.gz": "598294dfc483d1818c27167b6e88f3fc5457ea23183f40ad3c5c7dde73856a7d",
+      "livermask_C1.nii.gz": "b7f23401d45ade78733561c56e3d2b8db572f2e7148b3cbd07021255a30c9d9a",
+      "livermask_C3.nii.gz": "c61fb8844ad8b68b6e7e2c66ec8e111a206a7586381b28c29611e692cd4566c6",
+      "mask_C1.nii.gz": "80ded19e725750a7394a8273daf2681e59c4236a83fe25ca882956ff1ddd83c6",
+      "mask_C3.nii.gz": "a60d8a3d6c53c2708167e3252a08caffbf96130df474788e468c25f735897a78"
+    },
+    "P0075": {
+      "ct_C1.nii.gz": "999c085106b6eb81308d868b7baa83d995fa3a51a311d57fe2d66d5ae7b8bc8b",
+      "ct_C3.nii.gz": "8750a985b131b474af2914be80da744f123fe0acb844ba874510969a8a4c2b3a",
+      "livermask_C1.nii.gz": "bd2b870cbe90d0348b4fa7bb8210b5d01c8b3c3954911ea43219578a7dd2c236",
+      "livermask_C3.nii.gz": "c0b9fd6f7cadfcb356d6b4754893983a207ec97b1e16807c944c92e2864f21db",
+      "mask_C1.nii.gz": "0c4c21626116e1442cd208b232c98f1b2fd20103be7ceecd95079f3e73399f0f",
+      "mask_C3.nii.gz": "5e93db16bcd1529f612f100195b79eabb2e74b3dba1fa82a2d8c0cccdbe04479"
+    },
+    "P0079": {
+      "ct_C1.nii.gz": "6dc949e5c9d2d0153f0b5fbe929e6dd51d76d990faf5a5c3fb0e806a6397c866",
+      "ct_C3.nii.gz": "67e34414f520b03f7584ee41b40175a3f2f4a8095916427140f5fbc47cb0b6ab",
+      "livermask_C1.nii.gz": "ba4ca7963be65394825524b2268e2302c4d1592ddad21a2e6b93bf3df1d48038",
+      "livermask_C3.nii.gz": "bdd443015b1559fc93403e2d99c86c106c552f91889718adb1d996a42876fd1c",
+      "mask_C1.nii.gz": "8601bb15b3e03da05a7c553f5f09cd8c109080af93210b2a46611b99eb5facf8",
+      "mask_C3.nii.gz": "d96cc2f7f869c9ad34dcb02babfa0ee7d2073c0f8456b1f5c588e7ed6b3db6fa"
+    },
+    "P0088": {
+      "ct_C1.nii.gz": "25bc2354b5afd1a98b4e4f44066dfdbc6444a93165f4d2f83ace840876c50ca5",
+      "ct_C3.nii.gz": "567813469d64f0c8951af6a5f734b4091fb049e504b1231a8d346e6969cbc474",
+      "livermask_C1.nii.gz": "0276ba856dd481542cb9a284126a6e3c45511a1c51233f7ee6937b13f0702fc5",
+      "livermask_C3.nii.gz": "896a86b6fe254af10829a25491169c71d2dcb8489ab64bef221f11bc48e58873",
+      "mask_C1.nii.gz": "d2f7c8d597aa46977f78d203149eea7bad32a45a8da7762bd540bfcaf339496b",
+      "mask_C3.nii.gz": "54d35170a05d6943e3f115f90be79d3a0c5e3d6dfc51537b28479ef646e7ffc2"
+    },
+    "P0094": {
+      "ct_C1.nii.gz": "3f1d55f4396a7e0ec77ecedf8955837218ea02f08d23448cd69db99424fd3763",
+      "ct_C3.nii.gz": "e791487902a43765dd74a413f3c54353b7eaee9c2b1fa47ce2c4fafb75bd705e",
+      "livermask_C1.nii.gz": "dac903ee50a17a49dd0780dcab5d2b0634a520176fa6255b513967fe7291905c",
+      "livermask_C3.nii.gz": "4a4a07027554b9c2bf9b0208fcc62ce81ab82cd7d0a42cab4fe170aeb7fdd308",
+      "mask_C1.nii.gz": "dcbcab485137c8e5beb647b326a2d58898cccb1096ce2a2ad0df5fb3972bb8bf",
+      "mask_C3.nii.gz": "f578268a555418f9c2e1f7855962f4264c2c65ed48417cfb7fb8ac74df8e388c"
+    },
+    "P0095": {
+      "ct_C1.nii.gz": "2520e048baa665bbb2f120d970d3723212a62883f8cc8479b0357b7d45c1dd34",
+      "ct_C3.nii.gz": "50770c2a802df2cc1117d3710116d18c6616d39579b2ea58edd650d2e4d2af0c",
+      "livermask_C1.nii.gz": "777062b43d94dc7d415ab88c267f5b00b326a2f4a164d3fd1f225705a6bab933",
+      "livermask_C3.nii.gz": "84224e682bc559a22b8fd11a38266bd52cd53ee070f41b71160516315fdf8f6b",
+      "mask_C1.nii.gz": "c65ea99c964dde456f666f7b22023f153385b6ef3780454853d03aaeb9c8fc4f",
+      "mask_C3.nii.gz": "7f252755daa9676a1c242e9c74a8573060dbc829cd85d9eeb834b3fdac2b37a3"
+    },
+    "P0101": {
+      "ct_C1.nii.gz": "42aaeccd32a9c35b5c91a5fa04082306b6bb550b2b06ac5266a0b963a09218bc",
+      "ct_C3.nii.gz": "2bfd5680f4636c721d16a272e7d31ff2741bcd216534809bec43c88ec6be6158",
+      "livermask_C1.nii.gz": "4714c087d7900c1a55c514de09a3be0767b58782a25d49c4478fa312c8fbe65d",
+      "livermask_C3.nii.gz": "aefd8ca49f3227fa42eaef9dd0d6a1242e7fd34229aa5d520f10905792c636c1",
+      "mask_C1.nii.gz": "f90853a6dd3f514094db6f96e57f7664d804c8cfe27c2e9bb40896e02ecfb994",
+      "mask_C3.nii.gz": "d9a96a26f2dd19daa4e43488160032ab06bdc7d96c6187c5cf7a1fc2deebb6d7"
+    },
+    "P0109": {
+      "ct_C1.nii.gz": "60b41a026c312aef866798d55f9213b86d682b041f866da70f508e39c3447b26",
+      "ct_C3.nii.gz": "db1b1df7c6513af65f50c91b76e295fe2294ef6b4fbeed662eb29f1ea655a5b6",
+      "livermask_C1.nii.gz": "35a0bf1cb7f0d0d47ff1391054d6a8f4606d49ed46484cac23bf0ae191b95b24",
+      "livermask_C3.nii.gz": "a74b588295194bd7d337f4ef4c904b79e5ed6d40653bc48770714789d65c0376",
+      "mask_C1.nii.gz": "84bdfca5c27b2b0b0d7c89b636ea78982a6815d2714657c8d0e0a2b91d43b3fc",
+      "mask_C3.nii.gz": "399fc4b9430592b14fb4dfa1b078b4866936b8185acac0a40ebd4ceab80f9c4d"
+    },
+    "P0111": {
+      "ct_C1.nii.gz": "cdaed05f04f4a72f8a4f17ec30462d44a7a8ae00ff34abf86877c5cefdfe6969",
+      "ct_C3.nii.gz": "584d0d7fbff84685c99c9f4d9baff9d6284fda640d9f2e26acc9389716806fd7",
+      "livermask_C1.nii.gz": "29d6d0474ce2b58bfdc5d5df0ce4f5c862e2c944bc4097d8380c42705e024d9f",
+      "livermask_C3.nii.gz": "8f7f3c76f33df5119595d06384742034a245aae2604bb61b25381be8b60293ea",
+      "mask_C1.nii.gz": "50dbe3dd351ab3f9b751d19df74c0f25f32b7c36d4c9a0865bc8371f48688de9",
+      "mask_C3.nii.gz": "772afd8cf34a7830f2df9860c58edbb19147dd07bbd8ace44a2e4b917e88f0e8"
+    },
+    "P0113": {
+      "ct_C1.nii.gz": "e1b0b7720b236c8bbe33fae9655b56a8a4eb5bbf2016f9d5b37379fc978b2443",
+      "ct_C3.nii.gz": "79b644f569e6b9bea4f53d3840ab3900e36dee91c92d1481641177750afa0049",
+      "livermask_C1.nii.gz": "8df60562fafcdfd1889dbeaebf1e9007f72859d5dafc27ccda1bea5c1520faea",
+      "livermask_C3.nii.gz": "63c51190a01ab5d5894133a5b172a0d96a1d0dbd686e0d18a44851c7cb71dd61",
+      "mask_C1.nii.gz": "00eff19dbe69cc5e97601c42b638749be6651c43d9ac379e032f82e2efb92d9c",
+      "mask_C3.nii.gz": "12bcba15c375df925294e25fc990a7b2816dcf67995be87b66560c445ddaf70e"
+    },
+    "P0115": {
+      "ct_C1.nii.gz": "01568237822da151513f3cb8d8de54a0fe2815e3652a8f632945003256ba907b",
+      "ct_C3.nii.gz": "83bdc723d5330a2b825aed984674de96b6e991b2239d7bde1d52cc8055936f7e",
+      "livermask_C1.nii.gz": "ed67e8d80de3e768c476c745bda5f520ea1bf68dfb3c1695a765ca64db8ceb61",
+      "livermask_C3.nii.gz": "d3dcbcb30a534630f54fc7cfccd1c7ab1af9fea60eecc673b5e4c963345e3171",
+      "mask_C1.nii.gz": "27e04eb70cfb8230681798920129fbae738ec96ef5a86323d1ab28f19881ceaf",
+      "mask_C3.nii.gz": "68cf56aca5e53b5d04a8bb6d603fff44b466d82a75cbbde996d5f9a04a8f0be9"
+    },
+    "P0116": {
+      "ct_C1.nii.gz": "42e1bc191b382b2d9da120bf57784a55dc2a288e50effd3c76d7073e11979c03",
+      "ct_C3.nii.gz": "60967abfe6ec80cbd524c8243cf054400d576973e577f81997b4754fc9013691",
+      "livermask_C1.nii.gz": "83350fce2fa3927bddf6fc248f261d3add761c515bb0377f091b46e218133bfa",
+      "livermask_C3.nii.gz": "8c4326153422070942094803e92d464caa57be9d42d58471b1612e5e11419c44",
+      "mask_C1.nii.gz": "2d045dfda0d29254ba637d1c40b6ecd9cd5ccaec455f6c60eeca20541b7be75a",
+      "mask_C3.nii.gz": "3f9d24523efccb196af5cf65c02e4700e2926cfca0646bb689573a405e2531b1"
+    },
+    "P0119": {
+      "ct_C1.nii.gz": "6fd53f9bd461a03b2e6d285f0aeadf0232419f07d7934d32555c2d67d3d1ce59",
+      "ct_C3.nii.gz": "d3ef01b16d17e1e27d505fe61a3ddd305e55f8d209fa9a75c8826636ef66557e",
+      "livermask_C1.nii.gz": "8e4aacb456cdc24ee1760b72fa644abf713825161f9176fa5349c376176daeea",
+      "livermask_C3.nii.gz": "462bd2401437f47572b8bf3095068139ae317804df9526921fe3245579ab5138",
+      "mask_C1.nii.gz": "3ec91fdd324de9eb60592453668c294ad1239b5aa89b8b1ae4f4e91bd34a2a5b",
+      "mask_C3.nii.gz": "4d791609f85ca1182eba389006351c8493959efa060b1a98b47f37c28adede12"
+    },
+    "P0142": {
+      "ct_C1.nii.gz": "4c23241a23fc3a639da292d02b2d5feaef878385b5c27d59bd7b1c326475b6a4",
+      "ct_C3.nii.gz": "dc67908163531487d4c164ac3c2f111d830c961dea3be0f5b08198c98a786134",
+      "livermask_C1.nii.gz": "635e31c59393ab1b02c13a81ae51119463232d74dba22796a90602bc47fc0ca9",
+      "livermask_C3.nii.gz": "4ba3a7dac5b2ea1a2438b530a04031237aa435912fc2a118a29c6b2b36c2b878",
+      "mask_C1.nii.gz": "70ccc19a926d5d138f688de65dadb3efae4c41f774d7951015a56d0355d92544",
+      "mask_C3.nii.gz": "6b5fec19174e1b0685f5d4c6fc62e7d7ed6ad6dbac3eb2415a5a8c650bcc1ae8"
+    },
+    "P0149": {
+      "ct_C1.nii.gz": "c00ca082f71b18f0c8a106a6281b3405bf7c75aba04ed524f9a5de7c56041038",
+      "ct_C3.nii.gz": "ef187d3cdfee32bb28e1e50deefd1de665100e7bd29c6c8e261131bc0e4f2b4a",
+      "livermask_C1.nii.gz": "b6ee716b1d4e3962281cb0a36bcbd8e0b692c3986dbd7694d3dc27649519f433",
+      "livermask_C3.nii.gz": "e6f2aba23c0f8dc734002f2b65d247b7e71fa6eb52c82ee66f8a9125d0a91121",
+      "mask_C1.nii.gz": "2a6d5619db99dfb3cb42e53a25fdbdfcbb9a3022ff65fbd2582f95248f8a70a3",
+      "mask_C3.nii.gz": "5081da1f2a3ba34895bab2d2723c859cfc3dce0ce9c030070842a9014fbc9403"
+    },
+    "P0155": {
+      "ct_C1.nii.gz": "64425b959a0c42f54746e4b31b073c0ab55f123fcc0be2e751d178327bec8318",
+      "ct_C3.nii.gz": "26099f0d0680fa72cab9cd63e77b5ca8dd6b528e043abca9f2ef6668dead9840",
+      "livermask_C1.nii.gz": "8441cc4fa3bf0282ea116ec55ab9bae692644053a0e45bcf7e1a3e71db08ff06",
+      "livermask_C3.nii.gz": "90c93d2012f320262d95ae80ef98ee769bfdc2ebd5e56ed5d41368288efe2b64",
+      "mask_C1.nii.gz": "d434c1c94298813c38a4e776b7c2497fb5b65c2258ebeec00e8d97dec2135718",
+      "mask_C3.nii.gz": "4daec3d4bd458c5a9024caa487ae00562b73ed372d2218f6ae89af9a6b614472"
+    },
+    "P0159": {
+      "ct_C1.nii.gz": "27a16969c87e8a456736bb10b701e98c167aa6cc8d2be26ddc9836cce9787a48",
+      "ct_C3.nii.gz": "9817d27448bf04a65d03fbe0766fe3d2713dca9cfea9cf1d90fd028ddfca7fbc",
+      "livermask_C1.nii.gz": "3008e387dbd4fe0c057555660a5aff6036abbb1c0bba134f62da444f1bfa99c8",
+      "livermask_C3.nii.gz": "4339cc79fa20bfb935530171dda5e5ce783c24e09105d4bb557bf11ddea450f7",
+      "mask_C1.nii.gz": "826b14c311d33fb45f8e4228652e6d30977692a7a00385dffff9012f8538507e",
+      "mask_C3.nii.gz": "593b88dd6b74a69b670250bf1305313087ec6ed2198e092b446b7f2c449ca44f"
+    },
+    "P0162": {
+      "ct_C1.nii.gz": "df8d2b2e81ae729b3029e49a643825d1afd935e68162d22605acc20b2d195637",
+      "ct_C3.nii.gz": "56f2c7bf3d99ab2a5292bd5da9c9febc75260006dd4cd08b7edf0333d605c7e5",
+      "livermask_C1.nii.gz": "d5315d8fed6f3977d76cf5a3f3aab9a3bdabd1e19f6552000b1cddccd421f5fb",
+      "livermask_C3.nii.gz": "1b43bddd0f8631aac4173498d625ad0a7310edaa9387d26f6957053e6a4f277d",
+      "mask_C1.nii.gz": "7ea7aa6c644c9fbcf8ebb1bcfa2830d53cbbb9c7fbc22295576879fa5fbf10c6",
+      "mask_C3.nii.gz": "3bc0de4f3f52740da0d35b0cdf7b594863b6ef8eb0e2dc6c92293e38a889fb02"
+    },
+    "P0165": {
+      "ct_C1.nii.gz": "050bc48d06d96e0b7f0df65b25fe8a55db11b4e6a171f209a814abf5abc6eb90",
+      "ct_C3.nii.gz": "c1dfeaaa2945633fd251bd8f71781fa23994a0ae8156cd8f08a68b48306be0fd",
+      "livermask_C1.nii.gz": "c8c32a5a58144d477fd02a2f190e7bfbc99313a19c5842a77aae58bdee082a1a",
+      "livermask_C3.nii.gz": "d43dc6cd5039a70164086d76e3ae86905de3ecbee57999fd078e06c0955a292b",
+      "mask_C1.nii.gz": "cf749c8566adf49e297627f4de7bbc8ac78045f3888338eca6d447bf75820c14",
+      "mask_C3.nii.gz": "b69424c055b0525433961d4ab20962d8266b0af619d1ea73be33ca1005503643"
+    },
+    "P0166": {
+      "ct_C1.nii.gz": "5a6ca56aed53e5ef665c22297513fa2ea2b2a7d14d0354c8a16f603e02078c8f",
+      "ct_C3.nii.gz": "5b44af128c3c6d140333a932a08aa1d076feaf63b924443c3a657e96021915c7",
+      "livermask_C1.nii.gz": "f19931740a6f824e0a29d8acc346f82b88e383f3d9d07c0ada169507eab9adab",
+      "livermask_C3.nii.gz": "303b418972ca6583f9f1a3a782f045d8ed935d95080d7ee5060e891ae0a1b724",
+      "mask_C1.nii.gz": "b6a54cd6a288b8e5c055d1cdd7668d286d544119d9f31f7b1d898ed46d58c636",
+      "mask_C3.nii.gz": "a29ceb10133c3412a2d5a484730c08c8558c09c0fa095eb1aeb092b783b05571"
+    },
+    "P0171": {
+      "ct_C1.nii.gz": "900fc8a15f1b40db807da6660c32a267a8c7ac15ff3f4f521e4dcdde27420c2c",
+      "ct_C3.nii.gz": "9087f1c33b2f6150e04a312f13be391953028f0da94ec9d427ca215271ea24ad",
+      "livermask_C1.nii.gz": "32340b2b2104fd318d65d0d515837e9841fa122ccc008e07703802fd0a80b541",
+      "livermask_C3.nii.gz": "267e5bbddbe8dda148d9976168f8e5ccba8f6a9efea3c24089b39d0592bba952",
+      "mask_C1.nii.gz": "806e5a38d901e435dd8ed29632b203679f16d0b90b3fd2d41b4e9306f489a9f9",
+      "mask_C3.nii.gz": "8d991c8c0db92b37f7688a0e6f031ed402209b1eb9e73a2570c794911edd9ecc"
+    },
+    "P0176": {
+      "ct_C1.nii.gz": "50a068508b80454be082a3ae6d76fbf2cd9589f48c4ac6464ed855449fa770af",
+      "ct_C3.nii.gz": "5e6eae3e5e566d6404930125808e39bf4bccfa47d8247a5611d1cabb012d9d52",
+      "livermask_C1.nii.gz": "61dbc67f31d0a9c3e4430aaf4584c4b25dc65db655b4c170b8af54b0b2b2a378",
+      "livermask_C3.nii.gz": "438a477c6fc079933e8e140dc924c9cafe2d276b499c82b82aca626e8e2d06b4",
+      "mask_C1.nii.gz": "ecfd0a9ebe3436c0a4691262e3301f5dde495075ffd2a45a6949c1770578c4e2",
+      "mask_C3.nii.gz": "ee3e9f74eeaad121f2d784748363953b1d59777525e563df68e34a922de49cff"
+    },
+    "P0187": {
+      "ct_C1.nii.gz": "85f75f84bdc58e572ef05d35e8cb938b7e885f786a5b2fde8c401b48f79fca35",
+      "ct_C3.nii.gz": "ec9975f318177035af875f306560054dc0b75d34f57f4823cd3b48b6045480d5",
+      "livermask_C1.nii.gz": "7f3d295ec36182c36e767e0c2957839f313c55d8960d941b40654d23cc2297c3",
+      "livermask_C3.nii.gz": "224bbac0671f5e5d6107dabe154f719738295c222e675eb9b1f2d95ab4c3a33d",
+      "mask_C1.nii.gz": "d5799ff9f1c0004b195ac5874c511f38d211146d7db56162c7f4117bddf076de",
+      "mask_C3.nii.gz": "78356c3acf3e57f5b5f06bb520048040263c1f77cbd274265f97a9c38cefde00"
+    },
+    "P0194": {
+      "ct_C1.nii.gz": "c4f54dde6c9c9c789e44a60c2603d482e2c4708db60a8ef0a37411aefee4eaaf",
+      "ct_C3.nii.gz": "fa844b3527936d346b697b92f5f338cd0bdd716500474b583d551f505b157d89",
+      "livermask_C1.nii.gz": "b29aac80107da4c015798a1b538b436f2fd4cce7731b8511688ff1bc94fd9f53",
+      "livermask_C3.nii.gz": "91b163df6ed98592110f9239994ecda08ad19b7aa5657441446fc8c39b47b4f0",
+      "mask_C1.nii.gz": "905be3ab24d1d58ab9ee5d9444d98bac4802c663843118c3c2abbfc56a831d79",
+      "mask_C3.nii.gz": "d3190ff3a5bee828c490cc841f2d168cdbd2358e926f9ce7917579dfd9339f62"
+    },
+    "P0203": {
+      "ct_C1.nii.gz": "2e6608c0995f17cc95c0496726da52d9b698b4777ab711e7604e5b66b747b542",
+      "ct_C3.nii.gz": "6aa51abab48ee2e70ac28958d5a57142e5d12ff284fd0cc7623f6ed54da516ec",
+      "livermask_C1.nii.gz": "17908f8ce8daef6ae667c1d4e241a8e4aa87985bce96e9551969ec84dead08b2",
+      "livermask_C3.nii.gz": "f42ec83cc66100dde4cde566d0a77c9958923faf55485541aba44ed1f4f4d648",
+      "mask_C1.nii.gz": "bf0eeb661953779c8486462aa8a2db45aa7540288a6339b114d3bec5cf2b8918",
+      "mask_C3.nii.gz": "69d5c8a371b6f56816c5eeb417a1efbec8167184e632b94ad2f9ccdc137bb970"
+    },
+    "P0206": {
+      "ct_C1.nii.gz": "99b5566d29a6614eb663bc3462c3750d68c7215f2325de459469e5bd5d2e4e3a",
+      "ct_C3.nii.gz": "bc961ca178cd2061d30af2f211ddf411e3fb6098163deaac6961f80bad2432a8",
+      "livermask_C1.nii.gz": "fa77c9900653448edde33b47dd71228a653f338ab4ad952ca879625a6b385e98",
+      "livermask_C3.nii.gz": "acc828617dec4a1e335104f956dbe8ca49f64634f16c0e70312cfbce0a68c7b2",
+      "mask_C1.nii.gz": "0fe15d5bf3522ec95a5dda0baa3cd0842eea734b6cf9a572c4cfb04b15be010a",
+      "mask_C3.nii.gz": "bfc277d30970369dcb17cc83310e0337d8888a0e6693efd256e8014adb618907"
+    },
+    "P0207": {
+      "ct_C1.nii.gz": "986da27e129ad88fc2cfa803966bdea635717391d19ec2fbebe636337c8e3723",
+      "ct_C3.nii.gz": "0583e3486193d356fcc5fd825aac628e137f968f35c58934606f9edf19ac17fa",
+      "livermask_C1.nii.gz": "5e2b65238ad4f2d7d885d6058e917e2cc2145ec34f1a1a6a4818d790b026e39f",
+      "livermask_C3.nii.gz": "af4d33a501cf4b4a4f6ea1e0a72e4bcc3828b4a3830e4bc0b240f32a746c0085",
+      "mask_C1.nii.gz": "5f73ffce17cdf60f560281810a5af20b83d0afba7e8a3793449aa3ce46150bdd",
+      "mask_C3.nii.gz": "d888d5dd3078c806c394c8c551c526d8d8899b8f263a1d808391e9a159583260"
+    },
+    "P0217": {
+      "ct_C1.nii.gz": "06002aef4688dcef092772a786aec942feb0912573c04587664dbcfb15d1d81c",
+      "ct_C3.nii.gz": "edbff7fc46fe7e950a021969df36206435f61f70b144cf0460d9223745fa68c5",
+      "livermask_C1.nii.gz": "82c862cdf819d7e26398e38cfb02c2e9547261a008b652c05c3a0adeda23ecff",
+      "livermask_C3.nii.gz": "dc6c4afc29d8eea3a9cb235f2ea0a759267e05345c58831429e6e1ac70c25b67",
+      "mask_C1.nii.gz": "2902b49e0f64a7f141904a9826a42e08795a6740710f535f4377559180f78a89",
+      "mask_C3.nii.gz": "5dca9c1985fa1eb5e6500ac850307316c2054360a9b6dc3504875b75923d07ed"
+    },
+    "P0219": {
+      "ct_C1.nii.gz": "b8808a48219b5f58b2b5e6032a1545f36a9e83e0da06cb3870bd415fd4cb4275",
+      "ct_C3.nii.gz": "f28e52ef0ff0a01f21085ecfbdffdb1cbf182550277ff7fff5aaf7975c4606e4",
+      "livermask_C1.nii.gz": "985230b4847480b62653ea0499a9eb21fa8f76f558f0eaecf4dd11667a4ce2c7",
+      "livermask_C3.nii.gz": "24091349f37798046cb224115d17031a5e018268e2fffc0d289d1c662a17970d",
+      "mask_C1.nii.gz": "a1b01a48a679dffcaac38da94fd359e1a1084816c95d6d7c025efb0c03edf37f",
+      "mask_C3.nii.gz": "6f8767d331acc521206cc466c96ad908cb01463a3717ea062ba57aa217179b0d"
+    },
+    "P0224": {
+      "ct_C1.nii.gz": "369a20b4989e142251141a8ed708c0d94d17511b3e1f458659eb99e12ab4c600",
+      "ct_C3.nii.gz": "811da9357bd6abc1157d523a8b364325648d1a51fa00d44ac3f14d924aac39cf",
+      "livermask_C1.nii.gz": "43afa62c69d1a138f9005676ac142eb7883f1bfc8699e5a99ee6f34e00033920",
+      "livermask_C3.nii.gz": "b1d27cfa80857669d1ba20353c4d1515ebf1a27e81d458b04b0b6ffb1b5cfaca",
+      "mask_C1.nii.gz": "36fc5fed3ed1bfbabc4e2fe9712b320159e05338d2f1db9c38377fbbe28f9adf",
+      "mask_C3.nii.gz": "d0e101f0e4d1cf7f21c59690ac24e2d60ad609884b5fcbbeab89e907519de1e5"
+    },
+    "P0228": {
+      "ct_C1.nii.gz": "321637fb4de5ddd9919afa0a545b73215463707b3086b7f5acff5bf89d7c2df4",
+      "ct_C3.nii.gz": "302d3fece2f58f9d4332114ca4e63573e3b45b614d5a19bc37a87f6aa5d13a95",
+      "livermask_C1.nii.gz": "448e31d2554c27d341aacad4697938f39d3954f95d36df0d864594d02e45470e",
+      "livermask_C3.nii.gz": "d44f7829d98798b5ee17a2074a1f0d3d9ff57eb59f9f3df7c1a3df9a740b5df0",
+      "mask_C1.nii.gz": "13e5e1f5b62b8f80d878f7660f3be084904bb285d0cead4658b933e2d297474b",
+      "mask_C3.nii.gz": "56398484f32f7cd28bd5b0bd0a1609bca399d2dbbbbe419893e24379c435f4e9"
+    },
+    "P0235": {
+      "ct_C1.nii.gz": "cb3f8693d2bd15038cfc5fbf1c0e87ac1ecfac96fce4f2c8e4d2ed1625a8feca",
+      "ct_C3.nii.gz": "10a3a088212523f63be3d9e46b7a21984724b0d8539ea75d2048b20ddfd141c6",
+      "livermask_C1.nii.gz": "940025069b21fc2840365620893ff2a5e3e1695151151b92274faf20600ad363",
+      "livermask_C3.nii.gz": "9f2e49185d25572cbd17e776f0e62dd009f6ba253103a7b13cc55a133acfc13b",
+      "mask_C1.nii.gz": "74821e76d12f3c433c3f4f674578e1f5debf59ac2da98ece4f6caf5d81de416b",
+      "mask_C3.nii.gz": "20884cc96e92a91e12295ecab1d68f8aadde32b15386fccfeaf262145aac9509"
+    },
+    "P0238": {
+      "ct_C1.nii.gz": "ae81b790f24d34d3e67ea542b1dedf750c985f9c2a745ff19f6cf4c6fac6e113",
+      "ct_C3.nii.gz": "dbda5e1ec8f82bc01954a19329a30c8476b822a1477ff513908b6ad79e41489f",
+      "livermask_C1.nii.gz": "719f0872495532ef36768c06ae1bba97cb0ad36517fe13396c88afd28fc46e09",
+      "livermask_C3.nii.gz": "4b884708bf45759476130ef336f483187f1de1733961551cd86b231ad0d21e48",
+      "mask_C1.nii.gz": "d3a2d84685d01cfa5617d68d0dff8aa3fa68613368c2a83c6b42b5cf73bfede5",
+      "mask_C3.nii.gz": "c99bb15ba28ce8220fafbd2cc7c1563371a741542bced735908558b1edc4bb91"
+    },
+    "P0246": {
+      "ct_C1.nii.gz": "93cb0a4a4cc1f544176c4cead3a7eae488d196f514e17d9b6aa58a8b0ed01a02",
+      "ct_C3.nii.gz": "c56efafc2c4160e72a19e9425159034650f43553c05edc9e9e49c7545c63df5a",
+      "livermask_C1.nii.gz": "e5ceeb57aa361deb77555fffb41f5f2de6cc66ba92c799a2eb5bbd9b153a6f74",
+      "livermask_C3.nii.gz": "2fbb1889dcac52451c0e922315a807f9fcb95a9346e6cfd57b0c4a61b960af5b",
+      "mask_C1.nii.gz": "7a2befb0f17c08dbb61e19b2196aebfa3cbecbc84cd9152b3ff89637c46b08b8",
+      "mask_C3.nii.gz": "96ecb6609d20daf0640edc4586094b9896a8b2e42cfcf6af9edeebebcfcc7522"
+    },
+    "P0254": {
+      "ct_C1.nii.gz": "3aa760ab731510a8e2f11af5636bf6cffeb69433d6477691e92dfc361005b206",
+      "ct_C3.nii.gz": "a6ee568c238303bdf87abae4fd61d0502663a6f27d8d776c2715ef8542f571af",
+      "livermask_C1.nii.gz": "67ec941a1437249a2042728bab77ba7d19f3dc9e4b37a5166a169de35ecfac3b",
+      "livermask_C3.nii.gz": "99d3de5b10eec3e0c485c804c5b98d88dbdde2468c5045fb381bcb9ff39807cc",
+      "mask_C1.nii.gz": "a7c2b893cfec5d510b2de607a6950de1d9369dd3f6f1a77522c57314cf41ac5e",
+      "mask_C3.nii.gz": "4582b35e9a393c9d582948580e114944f42bc089e9e5888cacb6ffe859caff93"
+    },
+    "P0262": {
+      "ct_C1.nii.gz": "0bcb2cc7ac262e3cbe2298f3f28fef05d6ff7d67732ccd0bda541135416d5a4d",
+      "ct_C3.nii.gz": "05c0c86b52afa21373a63786ff53e71545afa050338cae0927c28c22ea262a7d",
+      "livermask_C1.nii.gz": "fff667f37fb28f7d671f0c7cbce0482ae59ccdd3b25c5cbd2027dc1da2955c7f",
+      "livermask_C3.nii.gz": "229a0845f82b7709077ed5850769a5feb69c5e273dceadd1c510bd808e4e2dc2",
+      "mask_C1.nii.gz": "8133953e8aae96f5b4304b58f75b33c341f1064ac4cf6e949ca5e3b07fdda787",
+      "mask_C3.nii.gz": "338d6c65af1d93565268ad43554175ad3ae3f48fa7b2bd4520445162fe9ca433"
+    },
+    "P0266": {
+      "ct_C1.nii.gz": "d3d0e53090f26913cd6223ec12f0d805b58fe7332427dcce2366f599817c188c",
+      "ct_C3.nii.gz": "569db5d566ecc069a618ccb3ca1c202e7a8f5559262b6ac693389359fb3dbe7c",
+      "livermask_C1.nii.gz": "837365238eef3520d3af0716e69ee372a866eec93145962f8f70466333f8cfc6",
+      "livermask_C3.nii.gz": "b2b1a29063c1deee67856e7d5b445cd016af57e5ddead39e046c94407243a9b2",
+      "mask_C1.nii.gz": "9d8bcce79ec8b0b08b961839c996ba4145c0b3df2ea9d20727f70df851912be3",
+      "mask_C3.nii.gz": "e1b4a42c9447a67d346aeb763e0a43109822f2626b627b46d78523ae0a572467"
+    },
+    "P0272": {
+      "ct_C1.nii.gz": "afed19209bee9c78884b382b33b994ba0d0bdec51b7d92ee771c455568d8668f",
+      "ct_C3.nii.gz": "5f52182adef634cdc4be909060a23509eb003b17edab09e279ae0a18ae3040f8",
+      "livermask_C1.nii.gz": "bcedf6ff3d9a3884b8f1a8586755012656e2fa4c1573936781e1d5b4b353b688",
+      "livermask_C3.nii.gz": "01d17e6d73d97db2a53f53e8acbacf8baf6dbb9abe822ad178889cd07a774602",
+      "mask_C1.nii.gz": "d61ceb962ec33d516e997f0415924e1e7cb19653a3f3df6641d7d8745c152980",
+      "mask_C3.nii.gz": "12b155c907a4ba733d9fb1191417dda63f8af48e09ae033881152192fcfd64e2"
+    },
+    "P0276": {
+      "ct_C1.nii.gz": "a256ca452e43f397032eeb55f93cdeb627e0913624eb4bd27147783e2ebb10ea",
+      "ct_C3.nii.gz": "56473581746b2ec8b7997e6fa191e7a746b3e40dea5d3795bc9c2239d606a2ec",
+      "livermask_C1.nii.gz": "bb3119f25d62810d39a24319c8b5254a36cbf51174451e49c2f1b4f75164e82c",
+      "livermask_C3.nii.gz": "da759ae0c9c0a61b83b8b9d40fa21514508ddb3a4762b5d511187d6edd499254",
+      "mask_C1.nii.gz": "fa3252ef69a0621de9a0bb18df0e63850e90a9470a0de093fae5ac4d98166b95",
+      "mask_C3.nii.gz": "d6fa2f741a57d33084709c0fd2af72f5d50e51e30a86ceb38e5ba2cea80c15c6"
+    }
+  },
+  "url": "https://china.scidb.cn/download?fileId=cfdd5e37e35a013dc0015aa361531b01"
+}

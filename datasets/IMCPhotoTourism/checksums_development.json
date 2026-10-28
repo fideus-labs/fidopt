@@ -1,0 +1,14 @@
+{
+ "reichstag/fixed.ome.zarr": "fa12b0a34dd885f89d29ff12b453c4c1aa35bddb55dd6de2703d9225ff595bf3",
+ "reichstag/moving.ome.zarr": "d6931ef78b787690188c4aa266f32883b83375b2537c09cca6c31a92038d5b0c",
+ "reichstag/truth/fixed_landmarks.csv": "ff69e8c9f6c3b59bab39ade9e5b7dcc87330645540cf0bc98a1e52c3de21763c",
+ "reichstag/truth/moving_landmarks.csv": "ed3f819279551e7176b80fd806aa522ec02b1bb6d84e708aeff041f181f20cf2",
+ "sacre_coeur/fixed.ome.zarr": "d4df126395c5bdd9b42feb2477c64349563cc8e53dc0a7b3d16bb6004a32628b",
+ "sacre_coeur/moving.ome.zarr": "813963c81321bd21c9073988893119ab56c40da3e1d4827be3bc37426e176994",
+ "sacre_coeur/truth/fixed_landmarks.csv": "2e3336ca057a3cda0d8796c6aca7eb64b8d323aa5ad4d348b0451dc7f39aeffb",
+ "sacre_coeur/truth/moving_landmarks.csv": "eb3bf60b697323a68bf69e837006a0a9cbc4fe76f7e3392d9a3d7d511368f4d2",
+ "st_peters_square/fixed.ome.zarr": "776038a68725add8eb3ff6769d6a6c36b92c41bca7ad1fc16fff58b245d15bcf",
+ "st_peters_square/moving.ome.zarr": "b337598fe6b563a51a976a690fd89a4ea4690c45b9993ce4700bc5e4c289e233",
+ "st_peters_square/truth/fixed_landmarks.csv": "a05d21af8eaf123691987368952f87b520b68a08900a4acc5586667dd15ed260",
+ "st_peters_square/truth/moving_landmarks.csv": "5d937dad9a756ee946b4a1851c2d981763b68338cb99d06dce041cc39c7d604e"
+}

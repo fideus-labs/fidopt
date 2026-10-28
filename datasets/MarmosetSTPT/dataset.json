@@ -1,0 +1,110 @@
+{
+ "title": "Marmoset STPT, between-animal registration",
+ "description": "Serial two-photon tomography brains of two marmosets from the Brain/MINDS Marmoset Connectivity Resource, at 0.1 mm, with 36 atlas-derived regional labels.",
+ "anatomy": "brain",
+ "setting": "inter-subject",
+ "modalities": [
+  "fluorescence",
+  "fluorescence"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "The 52 released animals are shuffled with salt 2026:MarmosetSTPT:subjects and paired consecutively into 26 disjoint pairs. Ten test and ten development pairs follow in seed-2026 order, the first ten and the reversed last ten. The template and the six remaining pairs are not used; each animal appears once.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "cases": [
+  "R01_0054__R01_0061",
+  "R01_0071__R01_0103",
+  "R01_0090__R04_0080",
+  "R01_0095__R01_0057",
+  "R01_0101__R01_0059",
+  "R01_0107__R01_0072",
+  "R01_0112__R01_0062",
+  "R04_0058__R01_0048",
+  "R04_0079__R01_0040",
+  "R04_0095__R01_0052"
+ ],
+ "development": [
+  "R01_0026__R01_0115",
+  "R01_0078__R01_0063",
+  "R01_0034__R01_0114",
+  "R01_0033__R01_0110",
+  "R01_0064__R01_0056",
+  "R01_0069__R01_0029",
+  "R04_0023__R01_0094",
+  "R01_0030__R01_0060",
+  "R01_0053__R01_0092",
+  "R01_0104__R01_0091"
+ ],
+ "truth": {
+  "labels": {
+   "1": "bmcr_region_01",
+   "2": "bmcr_region_02",
+   "3": "bmcr_region_03",
+   "4": "bmcr_region_04",
+   "5": "bmcr_region_05",
+   "6": "bmcr_region_06",
+   "7": "bmcr_region_07",
+   "8": "bmcr_region_08",
+   "9": "bmcr_region_09",
+   "10": "bmcr_region_10",
+   "11": "bmcr_region_11",
+   "12": "bmcr_region_12",
+   "13": "bmcr_region_13",
+   "14": "bmcr_region_14",
+   "15": "bmcr_region_15",
+   "16": "bmcr_region_16",
+   "17": "bmcr_region_17",
+   "18": "bmcr_region_18",
+   "19": "bmcr_region_19",
+   "20": "bmcr_region_20",
+   "21": "bmcr_region_21",
+   "22": "bmcr_region_22",
+   "23": "bmcr_region_23",
+   "24": "bmcr_region_24",
+   "25": "bmcr_region_25",
+   "26": "bmcr_region_26",
+   "27": "bmcr_region_27",
+   "28": "bmcr_region_28",
+   "29": "bmcr_region_29",
+   "30": "bmcr_region_30",
+   "31": "bmcr_region_31",
+   "32": "bmcr_region_32",
+   "33": "bmcr_region_33",
+   "34": "bmcr_region_34",
+   "35": "bmcr_region_35",
+   "36": "bmcr_region_36"
+  },
+  "labels_about": "Thirty-six nonzero atlas-derived region identifiers in the released label.nii.gz files. They are preserved by identifier; the derivative archive supplies no numeric-to-anatomical-name legend, so no anatomical names are inferred. Atlas propagation by the BMCR registration pipeline makes this automatic truth, not independent manual delineation on each subject.",
+  "quality": {
+   "labels": "automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/19041877",
+  "https://doi.org/10.5281/zenodo.19041876",
+  "https://neurodata.riken.jp/id/20230630-001",
+  "https://doi.org/10.1371/journal.pbio.3002158"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Truth. The labels are atlas regions propagated by the BMCR registration pipeline, automatic rather than drawn on each animal, so the dataset is ranked apart from independently annotated tasks. The release names none of the 36 identifiers: scores use them as they are, with no correspondence to other datasets.",
+  "Images. Only org/img.nii.gz and org/label.nii.gz are used; the affine_s and translate_s copies are not other animals. Images keep their intensities and native grids. The labels, stored as floating-point integers, are checked and kept as uint8 with the same values.",
+  "Alignment. The moving header carries an elastix translation from the intensities alone, no label used.",
+  "Baseline. With no registration the ten test pairs start at a median region Dice of 0.537 (0.222 to 0.721) and an HD95 of 0.784 mm."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ }
+}

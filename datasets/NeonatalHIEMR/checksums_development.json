@@ -1,0 +1,22 @@
+{
+ "MGHNICU_028/image.ome.zarr": "fddd2fdc4716c216b8f400551346fc91a3a39cad6b3576b8065db24c8d9ad6f8",
+ "MGHNICU_028/truth/labels.ome.zarr": "395c9af1cf0666ca9cde4ceadb628e1ee20f765650c08eae39661445f449d6e2",
+ "MGHNICU_062/image.ome.zarr": "cb995825b7fabc1dab83db36e2594fea2c9e58665f8e82d64c5e33c088ad61ee",
+ "MGHNICU_062/truth/labels.ome.zarr": "417c7bc5fa36e791891199b9ae0f9b8f0b00bdc4b3473635a5ee4ba6ac033924",
+ "MGHNICU_071/image.ome.zarr": "d57a9becf8902c6fdb79656394d00a6c1706e832e026530bba502b7752c6f604",
+ "MGHNICU_071/truth/labels.ome.zarr": "c8a9080e9ae50d86afd8ec46a35c27504575c5efd3e97cdd109f3555c394cb44",
+ "MGHNICU_174/image.ome.zarr": "25bbdc2a2636eac9089f1f50c1233d1fc342f4db3abfb65e62cb1f50fb26499a",
+ "MGHNICU_174/truth/labels.ome.zarr": "446a32bf47cd2f16b7570facb421c570f0098d825027f75e29350dc4d5d386ae",
+ "MGHNICU_290/image.ome.zarr": "a34aeaee9b586511b2a40ed49b68b12d6d41d7c82c63e87638a45281d15293dc",
+ "MGHNICU_290/truth/labels.ome.zarr": "96fff813e426a0ed9eeeb74305c493f17e942341cfba0e73c9655f3dc3e2e019",
+ "MGHNICU_309/image.ome.zarr": "2f32037a3ad71dc6563f77cfd10dd52bb42a8c302657345bae2ce566eac59f93",
+ "MGHNICU_309/truth/labels.ome.zarr": "485f2646f66b0fa8a8a80395a50ac4b10d8f625cc79c12e7010a121e8265fea8",
+ "MGHNICU_338/image.ome.zarr": "2d1f06091835d889d745faa19b61815baaf9363d2ba486866498bce073c0a848",
+ "MGHNICU_338/truth/labels.ome.zarr": "cb46584a8034c63ed84cdbb94455fc98c84b5cb85165b3baedb9a84f66cc6e8c",
+ "MGHNICU_437/image.ome.zarr": "c7f53eaef2c3e96d5f34343047459b111dbf5c4623f1181bcd174bb309cba49b",
+ "MGHNICU_437/truth/labels.ome.zarr": "2916606ca3be44b03828604559ce98ea4bb0306042b52be5e33f24f34a02882d",
+ "MGHNICU_439/image.ome.zarr": "e683f6a69f28e5c081cfd8c7b0d1bbf566895a82a47a84959c144390354d5f26",
+ "MGHNICU_439/truth/labels.ome.zarr": "f658bf0ee4e96e4d0c3bb133dea44f1e9df0de08f52c4b9beb9af50841eb1b59",
+ "MGHNICU_446/image.ome.zarr": "072a5dc72cc9768cb3e98175af6801e667cbf2c4b0b606c3fe8312c0173d199f",
+ "MGHNICU_446/truth/labels.ome.zarr": "c87b528ea3a5ce86cef73464463deddfe35ca2b511640de5f2572223cbe10b22"
+}

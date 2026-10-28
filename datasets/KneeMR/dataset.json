@@ -1,0 +1,122 @@
+{
+ "title": "OAIZIB-CM",
+ "description": "Sagittal 3D DESS MR of the right knee of two adults of the Osteoarthritis Initiative at baseline, paired by us, with the femur, the tibia and their cartilage labelled (OAIZIB-CM).",
+ "anatomy": "knee",
+ "setting": "inter-patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "25 test pairs drawn with seed 2026 among the 253 pairs, then 22 development pairs from the 228 left; each person is in one pair only. The 507 subjects are paired two by two in sha256(\"2026:KneeMR:<subject>\") order, and one subject is left out.",
+ "draw": {
+  "seed": 2026,
+  "count": 25
+ },
+ "development": [
+  "241_261",
+  "474_167",
+  "266_313",
+  "156_357",
+  "274_050",
+  "082_084",
+  "119_228",
+  "132_321",
+  "113_419",
+  "222_092",
+  "311_272",
+  "037_008",
+  "103_362",
+  "415_464",
+  "329_169",
+  "288_421",
+  "359_055",
+  "198_192",
+  "136_067",
+  "314_206",
+  "041_005",
+  "501_086"
+ ],
+ "truth": {
+  "labels": {
+   "1": "femur_right",
+   "2": "femoral_cartilage",
+   "3": "tibia",
+   "4": "medial_tibial_cartilage",
+   "5": "lateral_tibial_cartilage"
+  },
+  "labels_about": "the dataset's labels: femur, femoral cartilage, tibia, medial and lateral tibial cartilage (OAI-ZIB's labels, the tibial cartilage split in two by a script)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://huggingface.co/datasets/YongchengYAO/OAIZIB-CM",
+  "https://zenodo.org/records/14934086",
+  "https://doi.org/10.1016/j.media.2018.11.009",
+  "https://doi.org/10.12752/4.ATEZ.1.0",
+  "https://doi.org/10.1016/j.media.2023.103035",
+  "https://github.com/YongchengYAO/CartiMorph",
+  "https://nda.nih.gov/oai"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0, over OAI images (the OAI's data use agreement) and ZIB segmentations for scientific use only",
+ "spdx": "CC-BY-NC-4.0 AND LicenseRef-OAI-data-use-agreement",
+ "notes": [
+  "Knees. All 507 are right knees, so no image is flipped, of adults aged 45 to 79 scanned at baseline on a Siemens 3T Trio with the OAI's DESS. They span Kellgren-Lawrence grades 0 to 4, so a pair may join a knee without radiographic osteoarthritis to a severe one (046_348, 349_043, 367_080); one test subject has no grade.",
+  "Truth. Experienced users at the Zuse Institute Berlin revised a statistical shape model's segmentations of the femur, the tibia and their cartilage. OAIZIB-CM splits the tibial cartilage into medial and lateral by a script, splitTC.m, which also drops isolated clusters. No agreement between raters is given.",
+  "Field of view. 140 mm square: the femur and tibia labels stop where it cuts the shafts, at heights that depend on how the knee sat in the coil, and a piece of shaft one image holds and the other does not overlaps nothing whatever the field. The patella, fibula, menisci and patellar cartilage are not labelled.",
+  "Cartilage. The cartilage labels are thin, 9 to 26 cm³ for the femoral and 0.7 to 3.5 cm³ for each tibial cartilage on the first 40 subjects, so a one-voxel shift changes their Dice substantially.",
+  "Alignment. Each knee keeps its native grid. A starting translation, found from MR intensities and body masks only, is written in the moving image and label headers without resampling. Pose, knee bend and anatomy are left to the methods.",
+  "Baseline. With no registration after this start, the 25 test pairs score a median Dice of 0.4158 (0.1877 to 0.6013) and a median HD95 of 9.43 mm.",
+  "Labels. OAI-ZIB gave its masks without a pose; OAIZIB-CM gives each mask its image's header, and prepare.py checks that each label map lies on its image's grid where a right knee puts it.",
+  "Images. 16-bit DESS intensities with no common scale. No mask is given.",
+  "Overlap. KneeMR_Seg's cases are these pairs' fixed images, its test and development subjects KneeMR's; no other dataset of the corpus holds these knees.",
+  "Outside numbers. None: the pairing is ours."
+ ],
+ "cases": [
+  "010_027",
+  "038_186",
+  "045_309",
+  "046_348",
+  "064_284",
+  "081_217",
+  "096_423",
+  "098_379",
+  "114_011",
+  "125_219",
+  "152_488",
+  "207_453",
+  "215_345",
+  "252_305",
+  "256_034",
+  "263_107",
+  "289_343",
+  "333_403",
+  "349_043",
+  "367_080",
+  "392_049",
+  "420_201",
+  "428_003",
+  "466_235",
+  "484_283"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "non-commercial",
+ "licence_note": "The release says CC BY-NC 4.0 and asks to cite CartiMorph (Yao et al. 2024). Its two sources are narrower. ZIB allows its segmentations 'for scientific purposes only and free of charge' (the OAI-ZIB README; its record 10.12752/4.ATEZ.1.0 shows CC BY 4.0). The images belong to the OAI: ZIB left them out of its archive as 'subject to the copyright of the OAI' and its data use agreement, given today on the NIMH Data Archive after a login (not read here), and the release does not say it had the OAI's leave to redistribute them. Non-commercial research only; ask the OAI (NDA help desk) before sharing the built files beyond the people who build them, the private copy included.",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

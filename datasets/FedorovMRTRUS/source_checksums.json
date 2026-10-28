@@ -1,0 +1,110 @@
+[
+ {
+  "file": "Case10_US_resampled.nrrd",
+  "bytes": 900783,
+  "sha256": "34decf58b1e6794069acbe947b460252262fe95b6858c5e320aeab03bc82ebb2",
+  "url": "https://zenodo.org/api/records/16396/files/Case10_US_resampled.nrrd/content"
+ },
+ {
+  "file": "Case12-MR-label.nrrd",
+  "bytes": 19897,
+  "sha256": "5edf96119409f8977e05749722773e8871ba6bb6b2217f5d08020a1535af4838",
+  "url": "https://zenodo.org/api/records/16396/files/Case12-MR-label.nrrd/content"
+ },
+ {
+  "file": "Case9_US_resampled.nrrd",
+  "bytes": 1157047,
+  "sha256": "02bd3541d3de6c408521593fc896064aafb46ebe3a510e1dd3ab74d0ac086cc9",
+  "url": "https://zenodo.org/api/records/16396/files/Case9_US_resampled.nrrd/content"
+ },
+ {
+  "file": "Case10_US_resampled-label.nrrd",
+  "bytes": 18362,
+  "sha256": "d00e945db8b64b9bcdb9399106d9010a91db7719b12a99291a809ee2d6445961",
+  "url": "https://zenodo.org/api/records/16396/files/Case10_US_resampled-label.nrrd/content"
+ },
+ {
+  "file": "Case9-MR.nrrd",
+  "bytes": 10116117,
+  "sha256": "b6728d772917c898b33ae9f20e46c83c4c9386dacc99b10f5b639bf13165e643",
+  "url": "https://zenodo.org/api/records/16396/files/Case9-MR.nrrd/content"
+ },
+ {
+  "file": "Case10-MR-fiducials.fcsv",
+  "bytes": 444,
+  "sha256": "f0bc4fcf20d768469ac2a51fab4f59358b3368294b4682e9e0c44e018ce753e5",
+  "url": "https://zenodo.org/api/records/16396/files/Case10-MR-fiducials.fcsv/content"
+ },
+ {
+  "file": "Case9-MR-fiducials.fcsv",
+  "bytes": 644,
+  "sha256": "441d833a0359b029051e21d1460699c55316eca36bdc9a8ff9e4f2ba3870a4d5",
+  "url": "https://zenodo.org/api/records/16396/files/Case9-MR-fiducials.fcsv/content"
+ },
+ {
+  "file": "Case12_US_resampled.nrrd",
+  "bytes": 1013753,
+  "sha256": "c030b04a8427429b5ee59a918c9913a9ab8b9f771799287a39753eda33cd2e0e",
+  "url": "https://zenodo.org/api/records/16396/files/Case12_US_resampled.nrrd/content"
+ },
+ {
+  "file": "Case9-US-fiducials.fcsv",
+  "bytes": 642,
+  "sha256": "a7c033aba57c9388829193b22682ed3f1f889d3c6d6a368e7f0d87d8a59ceeb7",
+  "url": "https://zenodo.org/api/records/16396/files/Case9-US-fiducials.fcsv/content"
+ },
+ {
+  "file": "Case9_US_resampled-label.nrrd",
+  "bytes": 20730,
+  "sha256": "5e3a6c1e080033767ca767d878a0025d2541664c463c3e4bce0f01a6597e5425",
+  "url": "https://zenodo.org/api/records/16396/files/Case9_US_resampled-label.nrrd/content"
+ },
+ {
+  "file": "Case10-US-fiducials.fcsv",
+  "bytes": 444,
+  "sha256": "22e337ae5dbbe76f696a42ce432905952d80171ee9669ecf9f24f78a387e4a20",
+  "url": "https://zenodo.org/api/records/16396/files/Case10-US-fiducials.fcsv/content"
+ },
+ {
+  "file": "Case9-MR-label.nrrd",
+  "bytes": 20637,
+  "sha256": "03d2a197fe2df027d6fecfc25f73831f5b660d5ef524741578458690dd4b4e57",
+  "url": "https://zenodo.org/api/records/16396/files/Case9-MR-label.nrrd/content"
+ },
+ {
+  "file": "Case10-MR-label.nrrd",
+  "bytes": 18426,
+  "sha256": "6dfa46e0bc89fd9e88b92ef281cc712e4003b56a203bf85db84613f1a93f9d80",
+  "url": "https://zenodo.org/api/records/16396/files/Case10-MR-label.nrrd/content"
+ },
+ {
+  "file": "Case12-MR.nrrd",
+  "bytes": 10693759,
+  "sha256": "e8a9ade1587624ac1d6ca02003ed0287f7c634922e15fbf8937c4bc4f429dbd4",
+  "url": "https://zenodo.org/api/records/16396/files/Case12-MR.nrrd/content"
+ },
+ {
+  "file": "Case12-MR-fiducials.fcsv",
+  "bytes": 545,
+  "sha256": "dde8bcccb2fc93db8239fcd0d0a6887a5efbd9ab6f85286f767edb42a76102c7",
+  "url": "https://zenodo.org/api/records/16396/files/Case12-MR-fiducials.fcsv/content"
+ },
+ {
+  "file": "Case12-US-fiducials.fcsv",
+  "bytes": 545,
+  "sha256": "b00351615203ceb8818d09141811014a64ceacfff1c72732c9384dc435ca84dc",
+  "url": "https://zenodo.org/api/records/16396/files/Case12-US-fiducials.fcsv/content"
+ },
+ {
+  "file": "Case10-MR.nrrd",
+  "bytes": 10132241,
+  "sha256": "4843cdc9ea5d7bcce61650d1492ce01035727c892019339dca726380496896aa",
+  "url": "https://zenodo.org/api/records/16396/files/Case10-MR.nrrd/content"
+ },
+ {
+  "file": "Case12_US_resampled-label.nrrd",
+  "bytes": 19516,
+  "sha256": "97420c0cde867ab5bf963c868953b19f5a3abd96f7f648733f041c700f02838c",
+  "url": "https://zenodo.org/api/records/16396/files/Case12_US_resampled-label.nrrd/content"
+ }
+]

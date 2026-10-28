@@ -1,0 +1,128 @@
+{
+ "u2os": {
+  "study": 1,
+  "set": 37,
+  "modality": "BF",
+  "image": "Images/Study_1/image_37_BF_z0.ome.tiff",
+  "image_etag": "\"58cc67-64a0050c7f100\"",
+  "target": "Images/Study_1/image_37_Nucleus.ome.tiff",
+  "target_etag": "\"474d4e-64a0050c7f100\""
+ },
+ "fibroblast_crsa": {
+  "study": 2,
+  "set": 46,
+  "modality": "DIC",
+  "image": "Images/Study_2/image_46_DIC_z6.ome.tiff",
+  "image_etag": "\"17b4a7-64a005a9da440\"",
+  "target": "Images/Study_2/image_46_Nucleus.ome.tiff",
+  "target_etag": "\"ff964-64a005a6fdd80\""
+ },
+ "myoblast_genethon": {
+  "study": 3,
+  "set": 56,
+  "modality": "BF",
+  "image": "Images/Study_3/image_56_BF_z0.ome.tiff",
+  "image_etag": "\"5ff5d9-64a005adaad40\"",
+  "target": "Images/Study_3/image_56_Nucleus.ome.tiff",
+  "target_etag": "\"fb68d-64a005ae9ef80\""
+ },
+ "hela_roussy": {
+  "study": 4,
+  "set": 62,
+  "modality": "DIC",
+  "image": "Images/Study_4/image_62_DIC_z0.ome.tiff",
+  "image_etag": "\"1a3b63-64a0057dfbcc0\"",
+  "target": "Images/Study_4/image_62_Nucleus.ome.tiff",
+  "target_etag": "\"12408f-64a0057d07a80\""
+ },
+ "human_muscle_amu": {
+  "study": 5,
+  "set": 101,
+  "modality": "PC",
+  "image": "Images/Study_5/image_101_PC_z3.ome.tiff",
+  "image_etag": "\"2b55c8-64a0059f5cb80\"",
+  "target": "Images/Study_5/image_101_Nucleus.ome.tiff",
+  "target_etag": "\"2a5762-64a005a050dc0\""
+ },
+ "human_intestine_amu": {
+  "study": 7,
+  "set": 121,
+  "modality": "DIC",
+  "image": "Images/Study_7/image_121_DIC_z0.ome.tiff",
+  "image_etag": "\"2393bc-64a005a609b40\"",
+  "target": "Images/Study_7/image_121_Nucleus.ome.tiff",
+  "target_etag": "\"348bda-64a005a609b40\""
+ },
+ "human_liver_carcinoma": {
+  "study": 8,
+  "set": 124,
+  "modality": "BF",
+  "image": "Images/Study_8/image_124_BF_z10.ome.tiff",
+  "image_etag": "\"62ed37-64a0051514540\"",
+  "target": "Images/Study_8/image_124_Nucleus.ome.tiff",
+  "target_etag": "\"6d15a5-64a0051514540\""
+ },
+ "urinary_bladder_carcinoma": {
+  "study": 10,
+  "set": 141,
+  "modality": "BF",
+  "image": "Images/Study_10/image_141_BF_z26.ome.tiff",
+  "image_etag": "\"573660-64a0051acd2c0\"",
+  "target": "Images/Study_10/image_141_Nucleus.ome.tiff",
+  "target_etag": "\"5ddf50-64a0051acd2c0\""
+ },
+ "human_prostate_cancer": {
+  "study": 12,
+  "set": 156,
+  "modality": "PC",
+  "image": "Images/Study_12/image_156_PC_z5.ome.tiff",
+  "image_etag": "\"63868a-64a00509a2a40\"",
+  "target": "Images/Study_12/image_156_Nucleus.ome.tiff",
+  "target_etag": "\"45e878-64a00504ddf00\""
+ },
+ "hela_vienna": {
+  "study": 17,
+  "set": 243,
+  "modality": "DIC",
+  "image": "Images/Study_17/image_243_DIC_z12.ome.tiff",
+  "image_etag": "\"642cd8-64a004fe30f40\"",
+  "target": "Images/Study_17/image_243_Nucleus.ome.tiff",
+  "target_etag": "\"5210f6-64a004fd3cd00\""
+ },
+ "cocker": {
+  "study": 24,
+  "set": 397,
+  "modality": "DIC",
+  "image": "Images/Study_24/image_397_DIC_z4.ome.tiff",
+  "image_etag": "\"220a93-64a0055129300\"",
+  "target": "Images/Study_24/image_397_Nucleus.ome.tiff",
+  "target_etag": "\"23154c-64a0055311780\""
+ },
+ "u2os_h2b_gfp": {
+  "study": 29,
+  "set": 2505,
+  "modality": "PC",
+  "image": "Images/Study_29/image_2505_PC_z12.ome.tiff",
+  "image_etag": "\"635988-64a0056ae8fc0\"",
+  "target": "Images/Study_29/image_2505_Nucleus.ome.tiff",
+  "target_etag": "\"524bc4-64a005680c900\""
+ },
+ "hela_igh": {
+  "study": 25,
+  "set": 853,
+  "modality": "BF",
+  "image": "Images/Study_25/image_853_BF_z12.ome.tiff",
+  "image_etag": "\"5e4d7-64c1c5380a900\"",
+  "target": "Images/Study_25/image_853_Nucleus.ome.tiff",
+  "target_etag": "\"457e9-64c1c3f6a72c0\""
+ },
+ "scan_hela_h2b_gfp": {
+  "study": 28,
+  "set": 2494,
+  "modality": "PC",
+  "image": "Images/Study_28/image_2494_PC_z9.ome.tiff",
+  "image_etag": "\"692f3a-64c1c2bfc1540\"",
+  "target": "Images/Study_28/image_2494_Nucleus.ome.tiff",
+  "target_etag": "\"571fc9-64c1c2becd300\""
+ }
+}

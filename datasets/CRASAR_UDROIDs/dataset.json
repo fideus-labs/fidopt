@@ -1,0 +1,75 @@
+{
+ "title": "CRASAR-U-DROIDs, drone and crewed aerial registration",
+ "description": "A native drone RGB orthomosaic of an area hit by a hurricane and the crewed aircraft image of the same area, with building correspondences derived from human local alignment corrections (CRASAR-U-DROIDs).",
+ "anatomy": "earth",
+ "setting": "same area",
+ "modalities": [
+  "optical",
+  "optical"
+ ],
+ "dimension": 2,
+ "unit": "m",
+ "large": true,
+ "aligned": true,
+ "split": "4 test UAS orthomosaics from the provider's test split, Hurricanes Michael and Idalia, then 10 development orthomosaics taken in seed-2026 order among eligible areas of its training split, Hurricane Ian. Each orthomosaic is used once, with its crewed counterpart when available. Test and development share no disaster and no building ID.",
+ "draw": {
+  "seed": 2026,
+  "count": 4
+ },
+ "cases": [
+  "10132018-MexicoBeach",
+  "10142018-MexicoBeach",
+  "20230830-SteinhatcheeRiver",
+  "20230831-Jena-SteinhatcheeRiverSouth"
+ ],
+ "development": [
+  "1001-Ft-Myers-Beach-Boone",
+  "1001-Ft-Myers-Beach-DIRT",
+  "1001-Harlem-Heights",
+  "1001-McGregor-College-Pkwy-South.3",
+  "1001-Summerlin-San-Carlos",
+  "1002-Ft-Myers-Beach-LCSO",
+  "1002-Ft-Myers-Beach-TFD",
+  "1002-Palm-Acers.1",
+  "1002-Palm-Acers.3",
+  "1002-Palm-Acers.4"
+ ],
+ "truth": {
+  "landmarks": "Area centroids of matching building_id polygons, translated separately in each source image by the nearest published human building_alignment_adjustment. Only no-damage or minor-damage buildings in both views are eligible. One lexicographically first building is retained per distinct pair of nearest human corrections. Polygon footprints themselves originate from Microsoft or custom author additions, and are not independently traced point landmarks.",
+  "quality": {
+   "landmarks": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://huggingface.co/datasets/CRASAR/CRASAR-U-DROIDs/tree/c3f5421e1167bb7e88a765e3afa38bebd9898479",
+  "https://arxiv.org/abs/2407.17673",
+  "https://arxiv.org/abs/2405.06593"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0, pinned Hugging Face dataset card",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Truth. The provider's uncorrected building polygons share the same world coordinates in both images, so their raw centres carry no registration truth. Each matching polygon's area centroid is moved in each image by the nearest published human building_alignment_adjustment. The footprints come from Microsoft or the authors, not from traced points: graded semi-automatic.",
+  "Points. Only buildings with no or minor damage in both views count, one per distinct pair of nearest corrections. The corrections are piecewise translations shared by nearby buildings, so the points are not independent. Roof relief, perspective, annotation error and post-disaster change limit their precision.",
+  "Images. The drone image keeps its native uint8 RGB pixels and UTM resolution, its alpha or nodata stored as a separate validity mask. A crewed image in degrees is reprojected once to the drone's UTM zone, bilinearly at GDAL's suggested resolution, not upsampled to the drone's.",
+  "Alignment. Coordinates are metres east and south of the drone image's upper-left corner. The start is the source georeferencing; no fit uses the evaluation points.",
+  "Sites. The two Mexico Beach acquisitions overlap within the test set, and development views overlap too: the orthomosaics are not independent sites.",
+  "Ranked apart. Four test orthomosaics from two disasters, overlapping sites and semi-automatic references without a second annotation: not an independent expert landmark benchmark, nor a damage classification task."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.mha",
+   "moving": "moving.mha",
+   "fixed_mask": "fixed_mask.mha",
+   "moving_mask": "moving_mask.mha",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ }
+}

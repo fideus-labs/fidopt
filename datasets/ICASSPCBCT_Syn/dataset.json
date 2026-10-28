@@ -1,0 +1,89 @@
+{
+ "title": "ICASSP-2024 3D-CBCT challenge, simulated low-dose CBCT to CT",
+ "description": "Chest cone-beam CT simulated at a tenth of the clinical dose from a LIDC-IDRI CT (source) and the noiseless reconstruction of the same simulated scan (target), on one grid (ICASSP-2024 3D-CBCT challenge, validation set).",
+ "task": "synthesis",
+ "anatomy": "lung",
+ "modalities": [
+  "cbct",
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test patients drawn with seed 2026 among the 94 of the challenge's validation set (0801 to 0900) left once six are out, then 10 development patients. The six (draw.held_out) are LIDC-IDRI patients whose CT, of which the target is a reconstruction, the test or development cases of LIDCNodules or SAROSBodyCT show.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "held_out": [
+   "0814",
+   "0835",
+   "0843",
+   "0849",
+   "0885",
+   "0891"
+  ]
+ },
+ "development": [
+  "0802",
+  "0848",
+  "0851",
+  "0815",
+  "0878",
+  "0899",
+  "0807",
+  "0829",
+  "0838",
+  "0810"
+ ],
+ "truth": {
+  "target": "the provider's 'ground truth', an over-sampled noiseless cone-beam reconstruction (FDK) of the patient's CT put in the simulated scanner, in the provider's unit (attenuation relative to water: air near 0, water near 1); the source is the FDK reconstruction of the same scan simulated with noise at 10% of the clinical dose, on the same grid, so nothing is registered",
+  "quality": {
+   "target": "synthetic"
+  },
+  "dynamic_range": 4.095
+ },
+ "origin": [
+  "https://sites.google.com/view/icassp2024-spgc-3dcbct/home",
+  "https://sites.google.com/view/icassp2024-spgc-3dcbct/data",
+  "https://sites.google.com/view/icassp2024-spgc-3dcbct/evaluation",
+  "https://sites.google.com/view/icassp2024-spgc-3dcbct/results",
+  "https://zenodo.org/records/8377374",
+  "https://doi.org/10.5281/zenodo.8377374",
+  "https://www.cancerimagingarchive.net/collection/lidc-idri/",
+  "https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (the Zenodo record); the CTs it is made from are LIDC-IDRI's, CC BY 3.0 (TCIA)",
+ "spdx": "CC-BY-4.0 AND CC-BY-3.0",
+ "use": "open",
+ "licence_note": "The Zenodo record of the validation set (8377374, Biguri and Mukherjee, 2023) carries CC BY 4.0 and no licence file; the challenge's data page says 'You are free to use this data for the challenge as you please'. The volumes are derived from LIDC-IDRI's CTs, which TCIA gives under CC BY 3.0 (the licence its API lists for the series compared here) and whose citation it asks for (Armato et al., doi 10.7937/K9/TCIA.2015.LO9QL9SX): both are named. The training set (800 patients) is linked only after the challenge's registration form and is not used; the test set (110 patients) is not released.",
+ "notes": [
+  "Simulation. The organisers simulated cone-beam sinograms from LIDC-IDRI's chest CTs with the ASTRA toolbox, without Monte Carlo physics, with photon, electronic and quantification noise and a simplified scatter and flat-field correction. No cone-beam scanner imaged these patients: no real scatter, beam hardening, motion or detector lag. Graded synthetic and ranked apart: a method that does well here denoises this simulation.",
+  "Case. The source is the provider's FDK reconstruction of the low-dose sinogram, the target its 'over-sampled noiseless reconstruction', both 256 voxels a side of 1.171875 mm, as delivered. The clinical-dose reconstruction and the sinograms are not used.",
+  "Size. The organisers resized each CT to 256 voxels a side whatever its extent: on the twenty cases built first a voxel is really 1.02 to 1.56 mm in the slice and 1.03 to 1.68 mm along the body. A chest reads up to a quarter smaller than it is, and is stretched or squeezed along the body by up to a third.",
+  "Values. Not Hounsfield units: the target is about HU / 1000 + 1, air near 0.02 and water near 1.02, so a method that writes Hounsfield units must convert. truth.dynamic_range is 4.095, CT's 4095 HU on this scale, so that the PSNR and the SSIM read as on the corpus's other CTs.",
+  "Target. The noiseless reconstruction, not the CT: 0.02 to 0.05 from the resized CT in the middle slices. Towards both ends the cone beam sees less of each slice and both images darken; the target is still 0.05 to 0.15 under the CT at the mask's end slices.",
+  "Mask. The body above 0.5 (-500 HU), the table detached and the holes filled, inside the scanner's field of view, a cylinder of 158 mm radius less two voxels, and inside slices 26 to 229, which every projection sees. The 300 mm cube cuts the sides of the larger chests, 0858 among the test cases.",
+  "Baseline. Inside the mask on the ten test cases, at a range of 4.095, a constant at the target's median scores an MAE of 0.320 (0.244 to 0.352), a PSNR of 18.9 dB (18.6 to 20.8) and an SSIM of 0.56 (0.52 to 0.65). The source scores 0.203 (0.168 to 0.254), 24.1 dB (22.2 to 25.8) and 0.41 (0.33 to 0.49): its noise is what a method has to take out.",
+  "Overlap. The challenge's patient n is LIDC-IDRI-(n+1): on the twenty cases built first each target correlates at 0.990 to 0.999 with that patient's CT, against 0.05 to 0.56 with another's. Of the corpus, only LIDCNodules and SAROSBodyCT hold LIDC-IDRI CTs, hence the six held out. A later dataset built on LIDC-IDRI leaves these twenty patients out.",
+  "Outside numbers. None: the challenge ranked the mean squared error on 110 unreleased test patients. Its validation set is public with its targets and the entrants tuned on it, so a network trained for the challenge may have seen these test cases; LIDC-IDRI's CTs are widely used to train networks."
+ ],
+ "cases": [
+  "0811",
+  "0819",
+  "0830",
+  "0844",
+  "0854",
+  "0856",
+  "0858",
+  "0874",
+  "0889",
+  "0897"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "cbct.nii.gz",
+   "target": "ct.nii.gz",
+   "mask": "mask.nii.gz"
+  }
+ }
+}

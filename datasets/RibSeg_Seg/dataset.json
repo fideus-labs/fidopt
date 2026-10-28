@@ -1,0 +1,43 @@
+{
+ "title": "RibSeg v2, individual ribs",
+ "description": "A native chest-abdomen CT with its 24 ribs numbered one by one (RibSeg v2): the fixed images of RibSeg's registration pairs.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "RibSeg",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "thorax, abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "truth": {
+  "labels_about": "The RibSeg v2 morphological or point-assisted rib annotations, with manual correction and numbering by people.",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://github.com/HINTLab/RibSeg",
+  "https://doi.org/10.1109/TMI.2023.3313627",
+  "https://arxiv.org/abs/2210.09309",
+  "https://docs.google.com/spreadsheets/d/1lz9liWPy8yHybKCdO3BCA9K76QH8a54XduiZS_9fK70",
+  "https://zenodo.org/records/3893508",
+  "https://zenodo.org/records/3893498",
+  "https://zenodo.org/records/3893496",
+  "https://zenodo.org/records/3993380",
+  "https://ribfrac.grand-challenge.org/",
+  "https://arxiv.org/abs/2402.09372",
+  "https://doi.org/10.1016/j.ebiom.2020.103106"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0 (the CTs); the labels carry no licence of their own",
+ "spdx": "CC-BY-NC-4.0",
+ "use": "non-commercial",
+ "notes": [
+  "Split. The 30 test and 29 development cases inherit RibSeg's patient split. Only the native fixed image and its manual or manually corrected masks are used; the moving image is not counted as a new segmentation case.",
+  "Files. The images and annotations are referenced from RibSeg, not copied.",
+  "Ribs. The task segments whole ribs and their numbering; RibFrac's fracture annotations do not stand in for rib masks. The source cohort includes fractures."
+ ]
+}

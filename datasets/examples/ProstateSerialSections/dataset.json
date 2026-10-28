@@ -1,0 +1,71 @@
+{
+ "title": "Serial sections of a prostate sample, four stains (MIIT test data)",
+ "description": "Two consecutive serial sections of one fresh-frozen human prostate sample, a core 3 mm across cut every 10 µm, each stained its own way (haematoxylin-erythrosine-saffron, haematoxylin-eosin, Masson's trichrome or immunohistochemistry) and scanned at 1 µm a pixel: the earlier section (fixed) and the next one (moving), with about a hundred landmark pairs placed by people, from the test data of MIIT (Wess et al., GigaScience 2025).",
+ "anatomy": "prostate",
+ "setting": "same patient",
+ "modalities": [
+  "brightfield",
+  "brightfield"
+ ],
+ "dimension": 2,
+ "unit": "µm",
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "Example only, outside the benchmark. All sections belong to one prostate specimen. Historical case lists below do not constitute independent test and development partitions.",
+ "truth": {
+  "landmarks": "the record's landmarks placed on both sections, 98 to 124 a pair, matched by their labels: histological features (the shape of a gland, a gland against its stroma, a dense cluster of cells, a hole in a gland) placed by hand in BigWarp and checked by a second annotator, as the paper describes for its study",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/14931377",
+  "https://doi.org/10.5281/zenodo.14931377",
+  "https://doi.org/10.1093/gigascience/giaf035",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC12077394/",
+  "https://github.com/mwess/miit"
+ ],
+ "access": "open",
+ "licence": "CC0 1.0",
+ "spdx": "CC0-1.0",
+ "use": "open",
+ "notes": [
+  "Example only: All sections belong to one prostate specimen. Excluded from benchmark tracks and method comparisons; retained for inspecting data and exercising preparation recipes.",
+  "One sample: the record's test data for MIIT, a toolset that brings spatial transcriptomics and mass-spectrometry imaging of serial sections together through the registration of their stained images (Wess et al., GigaScience 2025). The paper's samples are cores 3 mm across, drilled from a fresh-frozen slice of a prostate removed for cancer and cut at 10 µm in a cryostat; its sections were scanned at 20x (Olympus VS200) and exported at 1 µm a pixel. The record holds nine sections of one sample, 'anonymized and reduced', numbered 1, 2, 3, 6, 7, 8, 9, 10 and 11 (4 and 5 'not being part of this project'), stained, in that order, HES, HE, HES, HES, HES, MTS, IHC, IHC and HES (haematoxylin-erythrosine-saffron, haematoxylin-eosin, Masson's trichrome, immunohistochemistry). It does not say which of the paper's samples this is, nor repeat the pixel size: the images are 2787 to 3105 pixels a side around a disc of tissue about 3000 pixels across, the 3 mm of a core at 1 µm a pixel, the value prepare.py writes (the TIFFs carry none). Every distance here is in µm.",
+  "A case is two consecutive sections, the earlier fixed, the next moving: the step by which the toolset carries data from one section to another. The eight pairs join the stains as the record orders them: HES to HE (s01_s02), HE to HES (s02_s03), HES to HES (s03_s06, s06_s07), HES to MTS (s07_s08), MTS to IHC (s08_s09), IHC to IHC (s09_s10) and IHC to HES (s10_s11). s03_s06 skips the two sections left out, 30 µm apart where the others are 10. In the paper's protocol section 2 lies on a spatial-transcriptomics slide and sections 3, 6 and 7 were stained after the mass-spectrometry imaging, section 3 after five minutes at 95 °C: their tissue went through more than a stain. The images stay as delivered, 8 bits of red, green and blue: a method that needs one value a pixel makes it in its own adapter.",
+  "The masks are the record's tissue masks, 'semi-manually generated': in the paper, a threshold on the smoothed image in QuPath, then corrected by hand. They are each image's mask, given to the methods.",
+  "The landmarks are the record's: 124 labels (Pt-0 to Pt-123), each a point on every section where it was placed, 'landmarks with matching labels across all sections'. A pair keeps the labels placed on both its sections: 124 on the first pair, falling to 98 on the last, as features end from one section to the next (the file marks a missing point with inf). The paper says how its study's landmarks were made: three annotators placed them in BigWarp (Fiji) on features that show in adjacent sections, the shape of a gland, a gland against its stroma, a dense cluster of cells, a hole in a gland, aiming for the same landmarks through a sample's sections and spread over the tissue; another annotator, who had not worked on that sample, then checked them, and disagreements were settled together. The record does not say that this sample's points are among them (the paper counts 77 a pair on average, this sample has more), but their labels and the inf of a missing point are what BigWarp writes: they are graded expert on that reading. The points are x, y in pixels; nobody says where the first pixel's centre lies, and prepare.py takes 0 (at 0.5 or 1 every point moves by under 1 µm).",
+  "How good the points are: the provider gives no number. Checked here on the eight pairs, after the rigid fit on the points: a thin-plate spline through a pair's other points predicts a point within 16 to 32 µm (median of a pair; 43 to 74 µm at the 90th percentile), and an affine map leaves a median of 15 to 32 µm. That is nearly what the rigid fit leaves (a median of 16 to 46 µm): either the sections deform at a finer scale than the points sample, about 250 µm apart, or the points themselves are good to some 15 to 20 µm, a feature being cut 10 µm further in the next section and drawn in another stain. The paper's best method ends at a median of 21 µm on its own pairs. A method has little to gain here, from about 35 µm to about 20, and nothing below that can be told from the truth's own scatter.",
+  "The sections come as scanned, each as it lay on its slide, turned by 17 to 171 degrees against each other, and keep their pixels. The corpus gives each pair one starting translation, from elastix's mutual information on the intensities, run from several starts found from the intensities and kept where the normalised mutual information is highest, no annotation used, written in the moving image's header: it puts the round cores over each other and leaves the turn, which neither a translation nor elastix's rigid transform from these starts finds (the rigid one turns them by 0.2 degrees at most). The turn of the slide is left to the methods. Where one section's canvas does not reach the other nothing is filled: each image keeps its own grid.",
+  "What is left on the 8 pairs: TRE 919 µm (274 to 1792), its 95th percentile 1357 µm on average, rTRE 0.22, mostly the turn of the slide (35.1 µm after the rigid fit on the points used before: what a rigid transform cannot take out, the stretch and compression of a frozen section as it is cut and mounted, and its tears).",
+  "The paper scores its registration (GreedyFHist: Greedy after a tissue segmentation and denoising) by the median landmark error of a pair, over the pairs of adjacent sections of its 32 samples, registered from the scanned position with an affine stage first: a median of 21.0 µm over the pairs and 37.5 µm on average, against 25.5 and 216 µm for HistoReg. Other samples, and the median where the board gives the mean: no outside number to compare with.",
+  "The record also holds what the toolset joins, left out here: the spot positions of the spatial transcriptomics of section 2 (no counts), the reduced mass-spectrometry data of sections 6 and 7 (spermine, citrate and zinc only), and pathologists' annotations of sections 2, 6 and 7.",
+  "Historical benchmark assessment (now an example outside the benchmark): one sample. The eight pairs share nine images, each section but the first and the last in two pairs, all of one core of one prostate, cut, stained and scanned in one laboratory: they are eight readings of one specimen, not eight independent cases, and there are eight where a board needs ten. No development pair either, a specimen being on one side only: nothing to tune on here but other datasets. The truth passes the first two checks of a main board (people placed the points on both sections, about a hundred a pair) and passes the third: the start leaves the turn of the slide, many times the points' own scatter, though once that is found little is left beyond it (about 35 µm against 15 to 20). The paper's full data, 32 samples from eight patients, would lift the first limit: they are under restricted access (patient consent, GDPR)."
+ ],
+ "cases": [
+  "s01_s02",
+  "s02_s03",
+  "s03_s06",
+  "s06_s07",
+  "s07_s08",
+  "s08_s09",
+  "s09_s10",
+  "s10_s11"
+ ],
+ "development": [],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_mask": "fixed_mask.tif",
+   "moving_mask": "moving_mask.tif",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ }
+}

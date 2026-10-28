@@ -1,0 +1,2012 @@
+[
+ {
+  "file": "license.txt",
+  "bytes": 19753,
+  "sha256": "43a372304b1da21ff143b9dd10424d93dc193073aecd5984a6b3872416dc7acd",
+  "url": "https://osf.io/download/f5q49/",
+  "provider_hashes": {
+   "md5": "5fde05b08a3df8590d9b1a7b9746cc93",
+   "sha256": "43a372304b1da21ff143b9dd10424d93dc193073aecd5984a6b3872416dc7acd"
+  }
+ },
+ {
+  "file": "ID31/Philips_Ingenia/Images/T1_non_contrast.nii.gz",
+  "bytes": 8633973,
+  "sha256": "c96beafef94a5f7b0b59c6f63276cd29379dd339010930038c5eb183620a16bc",
+  "url": "https://osf.io/download/605536d4e8afef01325f252e/",
+  "provider_hashes": {
+   "md5": "849754a9ae696b94763b3940006fec26",
+   "sha256": "c96beafef94a5f7b0b59c6f63276cd29379dd339010930038c5eb183620a16bc"
+  }
+ },
+ {
+  "file": "ID31/Philips_Ingenia/Labels/L1.nii.gz",
+  "bytes": 104224,
+  "sha256": "e33f95eedc113f1afcd87193202a2f9a3450d5b6cb7848c9bce3123e183e560d",
+  "url": "https://osf.io/download/605536e790bb4e01401539a5/",
+  "provider_hashes": {
+   "md5": "f2f9d36530c668cbdf3330b2309655a2",
+   "sha256": "e33f95eedc113f1afcd87193202a2f9a3450d5b6cb7848c9bce3123e183e560d"
+  }
+ },
+ {
+  "file": "ID31/Philips_Ingenia/Labels/L2.nii.gz",
+  "bytes": 108641,
+  "sha256": "9afdbeaa4e311333ef1cbb904c87db83d2bfde2160777f1db32e6e953a1a118c",
+  "url": "https://osf.io/download/605536e790bb4e01401539a6/",
+  "provider_hashes": {
+   "md5": "5ae73efb0f6d7f2ed3ad33921de399ef",
+   "sha256": "9afdbeaa4e311333ef1cbb904c87db83d2bfde2160777f1db32e6e953a1a118c"
+  }
+ },
+ {
+  "file": "ID31/Philips_Ingenia/Labels/L3.nii.gz",
+  "bytes": 110914,
+  "sha256": "d10c42c8136bb7cf42cd061cbaf6ea3c0bd135068f49d814b4109895c65da4b9",
+  "url": "https://osf.io/download/605536e6c402cc0117979ac6/",
+  "provider_hashes": {
+   "md5": "14ed9dc3c2235aa92b720920805f84ad",
+   "sha256": "d10c42c8136bb7cf42cd061cbaf6ea3c0bd135068f49d814b4109895c65da4b9"
+  }
+ },
+ {
+  "file": "ID31/Philips_Ingenia/Labels/L4.nii.gz",
+  "bytes": 97593,
+  "sha256": "af6fca29caa36e063edde61d1ddcf17369e8d7898a5d44f7aac67152bea780f8",
+  "url": "https://osf.io/download/605536e8c402cc011897ceb1/",
+  "provider_hashes": {
+   "md5": "8f525b618e7b4dd1b8ebd61e1439ab4b",
+   "sha256": "af6fca29caa36e063edde61d1ddcf17369e8d7898a5d44f7aac67152bea780f8"
+  }
+ },
+ {
+  "file": "ID31/Philips_Ingenia/Labels/L5.nii.gz",
+  "bytes": 100215,
+  "sha256": "ed5e8125f9c7732652d50639eee6e590a5edfee4906a0014967d0a7bfcbc8222",
+  "url": "https://osf.io/download/605536e9c402cc0117979ad7/",
+  "provider_hashes": {
+   "md5": "8e446c3a1c1f85c84fe08edcc7277321",
+   "sha256": "ed5e8125f9c7732652d50639eee6e590a5edfee4906a0014967d0a7bfcbc8222"
+  }
+ },
+ {
+  "file": "ID31/Philips_Ingenia/Labels/BS_L1_2.nii.gz",
+  "bytes": 75202,
+  "sha256": "10bcdbf0fa88ad3f0f2eb1d300b8da24efbb3ffd87bda3cb752f30f3eada30f6",
+  "url": "https://osf.io/download/605536e990bb4e0141155b16/",
+  "provider_hashes": {
+   "md5": "d5a36f811fcd22743ea47a65b69dccd8",
+   "sha256": "10bcdbf0fa88ad3f0f2eb1d300b8da24efbb3ffd87bda3cb752f30f3eada30f6"
+  }
+ },
+ {
+  "file": "ID31/Philips_Ingenia/Labels/BS_L2_3.nii.gz",
+  "bytes": 75786,
+  "sha256": "e3980a6f1a0bdc988891a72f092a6336f95e7bddfebe4c35e6e666620c715f37",
+  "url": "https://osf.io/download/605536e9e8afef01395f6f36/",
+  "provider_hashes": {
+   "md5": "6b1aaa3b2263f433ef12b116f7e88577",
+   "sha256": "e3980a6f1a0bdc988891a72f092a6336f95e7bddfebe4c35e6e666620c715f37"
+  }
+ },
+ {
+  "file": "ID31/Philips_Ingenia/Labels/BS_L3_4.nii.gz",
+  "bytes": 78834,
+  "sha256": "b862432d176d3cb05168267160602bf659a4336f8acbef1ba1f6fffdfaeeda19",
+  "url": "https://osf.io/download/605536e5e8afef01385f3f6c/",
+  "provider_hashes": {
+   "md5": "0a98488baf301562ee442bc967099ad3",
+   "sha256": "b862432d176d3cb05168267160602bf659a4336f8acbef1ba1f6fffdfaeeda19"
+  }
+ },
+ {
+  "file": "ID31/Philips_Ingenia/Labels/BS_L4_5.nii.gz",
+  "bytes": 82728,
+  "sha256": "cfc2c298cc6b44d36a7d0f1df67acdfa9f39c20f786976eac473694fb56a7a5d",
+  "url": "https://osf.io/download/605536e590bb4e013d1525c6/",
+  "provider_hashes": {
+   "md5": "0529b6c157cdea1209a9812f1a2d3e69",
+   "sha256": "cfc2c298cc6b44d36a7d0f1df67acdfa9f39c20f786976eac473694fb56a7a5d"
+  }
+ },
+ {
+  "file": "ID04/Siemens_Espree/Images/T1_non_contrast.nii.gz",
+  "bytes": 3507826,
+  "sha256": "74020d9c1aaafa7f21ec4a996dbf8acfd0bee74884a0027e2b93550be401eb97",
+  "url": "https://osf.io/download/u2j7g/",
+  "provider_hashes": {
+   "md5": "acbd1372d63f3f8e2fde20111cc80c0f",
+   "sha256": "74020d9c1aaafa7f21ec4a996dbf8acfd0bee74884a0027e2b93550be401eb97"
+  }
+ },
+ {
+  "file": "ID04/Siemens_Espree/Labels/L1.nii.gz",
+  "bytes": 28149,
+  "sha256": "35e17daa51c54cea1d5bb709d2b39a580632cc10244fc0d000dfd5b7cc19597e",
+  "url": "https://osf.io/download/cr5z8/",
+  "provider_hashes": {
+   "md5": "052f8efe616ca1cf017bbefc61c7b786",
+   "sha256": "35e17daa51c54cea1d5bb709d2b39a580632cc10244fc0d000dfd5b7cc19597e"
+  }
+ },
+ {
+  "file": "ID04/Siemens_Espree/Labels/L2.nii.gz",
+  "bytes": 28532,
+  "sha256": "c846756af032daa8964c7d3e3f418c5a43616d21be77047a6502bf391255b4c4",
+  "url": "https://osf.io/download/43ptg/",
+  "provider_hashes": {
+   "md5": "1da250d0b8fda725c0e0d6899d30adad",
+   "sha256": "c846756af032daa8964c7d3e3f418c5a43616d21be77047a6502bf391255b4c4"
+  }
+ },
+ {
+  "file": "ID04/Siemens_Espree/Labels/L3.nii.gz",
+  "bytes": 29217,
+  "sha256": "a04caa4e7872335cab44458378f69678d71d6661e8060f4ca13762ef77364635",
+  "url": "https://osf.io/download/p64he/",
+  "provider_hashes": {
+   "md5": "9db46a6355e918da939938d058fe711c",
+   "sha256": "a04caa4e7872335cab44458378f69678d71d6661e8060f4ca13762ef77364635"
+  }
+ },
+ {
+  "file": "ID04/Siemens_Espree/Labels/L4.nii.gz",
+  "bytes": 29316,
+  "sha256": "723fb25321a0e2c2f73d351d0055c7ca9a29ceeb2c54a47b0c77ababd41ce406",
+  "url": "https://osf.io/download/8f29v/",
+  "provider_hashes": {
+   "md5": "938c3c1e0f004c657e653944175bf592",
+   "sha256": "723fb25321a0e2c2f73d351d0055c7ca9a29ceeb2c54a47b0c77ababd41ce406"
+  }
+ },
+ {
+  "file": "ID04/Siemens_Espree/Labels/L5.nii.gz",
+  "bytes": 30003,
+  "sha256": "c0b5fdad21e7e2f8c37d1bd4cf49fbed4a3bbbb28700e28918ebb27a014a52ca",
+  "url": "https://osf.io/download/ean9m/",
+  "provider_hashes": {
+   "md5": "f8dcb2f4e39b90f766e17b73edbe6d76",
+   "sha256": "c0b5fdad21e7e2f8c37d1bd4cf49fbed4a3bbbb28700e28918ebb27a014a52ca"
+  }
+ },
+ {
+  "file": "ID04/Siemens_Espree/Labels/BS_L1_2.nii.gz",
+  "bytes": 18981,
+  "sha256": "be4116a876d40c51da687c6c7bccbffe23e6ed7d8700e5284dc322bab36d795d",
+  "url": "https://osf.io/download/3k2z5/",
+  "provider_hashes": {
+   "md5": "8b4b5f5129fbe77bf8daf1f8a144f43c",
+   "sha256": "be4116a876d40c51da687c6c7bccbffe23e6ed7d8700e5284dc322bab36d795d"
+  }
+ },
+ {
+  "file": "ID04/Siemens_Espree/Labels/BS_L2_3.nii.gz",
+  "bytes": 20673,
+  "sha256": "67a1e4e733a3d0554da20c0655a705b5fb91410ae92ee680cb3fc288da5054d0",
+  "url": "https://osf.io/download/cqyzs/",
+  "provider_hashes": {
+   "md5": "4b99239d23bf99ccf43413a2650df2b0",
+   "sha256": "67a1e4e733a3d0554da20c0655a705b5fb91410ae92ee680cb3fc288da5054d0"
+  }
+ },
+ {
+  "file": "ID04/Siemens_Espree/Labels/BS_L3_4.nii.gz",
+  "bytes": 21504,
+  "sha256": "c64e60965c1c689d15f0b48f4fae14ad5566eb27415a650a65d607e26b5b33d3",
+  "url": "https://osf.io/download/uz2pk/",
+  "provider_hashes": {
+   "md5": "baf27ed728d2f7493e4fb55a0877aff0",
+   "sha256": "c64e60965c1c689d15f0b48f4fae14ad5566eb27415a650a65d607e26b5b33d3"
+  }
+ },
+ {
+  "file": "ID04/Siemens_Espree/Labels/BS_L4_5.nii.gz",
+  "bytes": 22547,
+  "sha256": "fbccd5031907b5a5de6e080066f988f4d1f328af2395687bb2e28a2420b690b7",
+  "url": "https://osf.io/download/zaypd/",
+  "provider_hashes": {
+   "md5": "fa776e75e3cbc3f260c033e96d136b94",
+   "sha256": "fbccd5031907b5a5de6e080066f988f4d1f328af2395687bb2e28a2420b690b7"
+  }
+ },
+ {
+  "file": "ID11/Philips_Achieva/Images/T1_non_contrast.nii.gz",
+  "bytes": 15116602,
+  "sha256": "c61aaa68293400d13ce2c84de6a4f47b7a22675b3c089854ad3eaa9943eb1734",
+  "url": "https://osf.io/download/32r9z/",
+  "provider_hashes": {
+   "md5": "b064696a9aa4b8de2fd1878105a37c32",
+   "sha256": "c61aaa68293400d13ce2c84de6a4f47b7a22675b3c089854ad3eaa9943eb1734"
+  }
+ },
+ {
+  "file": "ID11/Philips_Achieva/Labels/L1.nii.gz",
+  "bytes": 153455,
+  "sha256": "e6c6a41c3cf214314e865542ba3a86ee48a9524baf373be32dc52a21111568cb",
+  "url": "https://osf.io/download/8exn7/",
+  "provider_hashes": {
+   "md5": "07feb482795e49260b7125a78bd33317",
+   "sha256": "e6c6a41c3cf214314e865542ba3a86ee48a9524baf373be32dc52a21111568cb"
+  }
+ },
+ {
+  "file": "ID11/Philips_Achieva/Labels/L2.nii.gz",
+  "bytes": 163411,
+  "sha256": "41eecb2127ee199c9195d4d7c100f88753ced659f8f28a6dcd6f14b07136d031",
+  "url": "https://osf.io/download/jpu87/",
+  "provider_hashes": {
+   "md5": "df01dd6b54a1f0fed6dd90304e8e5721",
+   "sha256": "41eecb2127ee199c9195d4d7c100f88753ced659f8f28a6dcd6f14b07136d031"
+  }
+ },
+ {
+  "file": "ID11/Philips_Achieva/Labels/L3.nii.gz",
+  "bytes": 159259,
+  "sha256": "20b7ee9699058a07c5ee52f416a4dce02657c56a59523be0c73487baf72cf6e5",
+  "url": "https://osf.io/download/u2ng4/",
+  "provider_hashes": {
+   "md5": "00a22d3a86562b05138a186656221787",
+   "sha256": "20b7ee9699058a07c5ee52f416a4dce02657c56a59523be0c73487baf72cf6e5"
+  }
+ },
+ {
+  "file": "ID11/Philips_Achieva/Labels/L4.nii.gz",
+  "bytes": 158123,
+  "sha256": "ad918270844cedc0313adb3166dc2ccd89518d9fecb210ef9a89749ae13f923d",
+  "url": "https://osf.io/download/nh249/",
+  "provider_hashes": {
+   "md5": "0ed12da1d1f0e003648602eae284c74b",
+   "sha256": "ad918270844cedc0313adb3166dc2ccd89518d9fecb210ef9a89749ae13f923d"
+  }
+ },
+ {
+  "file": "ID11/Philips_Achieva/Labels/L5.nii.gz",
+  "bytes": 157746,
+  "sha256": "28a1d0474f635b6668b5e1ddbe6ea1908528bc2f39c53bbdf0afe911e8020aa9",
+  "url": "https://osf.io/download/j8ktp/",
+  "provider_hashes": {
+   "md5": "ef11808395f7aa9dec8ce29b52d21137",
+   "sha256": "28a1d0474f635b6668b5e1ddbe6ea1908528bc2f39c53bbdf0afe911e8020aa9"
+  }
+ },
+ {
+  "file": "ID11/Philips_Achieva/Labels/BS_L1_2.nii.gz",
+  "bytes": 115802,
+  "sha256": "c4fc5ed2e42d637766247b6a8f5cf62ca45102f7c36f85a43f4344d6bfd25d73",
+  "url": "https://osf.io/download/hmwbx/",
+  "provider_hashes": {
+   "md5": "07287d24c22d3efa2766127ca910eeeb",
+   "sha256": "c4fc5ed2e42d637766247b6a8f5cf62ca45102f7c36f85a43f4344d6bfd25d73"
+  }
+ },
+ {
+  "file": "ID11/Philips_Achieva/Labels/BS_L2_3.nii.gz",
+  "bytes": 119843,
+  "sha256": "f5aec13add2f8fe43e8453559a5fd2d14498802eab160f5b8fef806979ef6f14",
+  "url": "https://osf.io/download/tk3mv/",
+  "provider_hashes": {
+   "md5": "7f1021956d717e0445b30cc6c848592c",
+   "sha256": "f5aec13add2f8fe43e8453559a5fd2d14498802eab160f5b8fef806979ef6f14"
+  }
+ },
+ {
+  "file": "ID11/Philips_Achieva/Labels/BS_L3_4.nii.gz",
+  "bytes": 114400,
+  "sha256": "0a23b74380b5f1e0d4d4b425f72652c5e5ade60f5606b4cf7dfe37f73c0359c0",
+  "url": "https://osf.io/download/7az5s/",
+  "provider_hashes": {
+   "md5": "b0faff26b495736a1956ceacee44faa6",
+   "sha256": "0a23b74380b5f1e0d4d4b425f72652c5e5ade60f5606b4cf7dfe37f73c0359c0"
+  }
+ },
+ {
+  "file": "ID11/Philips_Achieva/Labels/BS_L4_5.nii.gz",
+  "bytes": 116430,
+  "sha256": "eb2c2bf83aa6c3e015a7d1e9efed377091efa6a15446ec00028c8fa4eeafe77e",
+  "url": "https://osf.io/download/42dc5/",
+  "provider_hashes": {
+   "md5": "e9afe7e48a648a098ffaadf2bdf9a7fa",
+   "sha256": "eb2c2bf83aa6c3e015a7d1e9efed377091efa6a15446ec00028c8fa4eeafe77e"
+  }
+ },
+ {
+  "file": "ID21/Siemens_Amira/Images/T1_non_contrast.nii.gz",
+  "bytes": 2572118,
+  "sha256": "e33eed1b1e499d4d1724dbd67ecf9639e060b8c68fc8cce9f2a36d68a7117f29",
+  "url": "https://osf.io/download/60800367c146950080390621/",
+  "provider_hashes": {
+   "md5": "c6e2612e5727be53979ea4aa3460764c",
+   "sha256": "e33eed1b1e499d4d1724dbd67ecf9639e060b8c68fc8cce9f2a36d68a7117f29"
+  }
+ },
+ {
+  "file": "ID21/Siemens_Amira/Labels/L1.nii.gz",
+  "bytes": 20338,
+  "sha256": "64878fd7759e6d99abbbf61c0b18b6a2ccf035d8c7eaf5cc5c905fdee7663104",
+  "url": "https://osf.io/download/608003af9b0849007f04094c/",
+  "provider_hashes": {
+   "md5": "0376e15547135fe1caa1b1d7867b8ac8",
+   "sha256": "64878fd7759e6d99abbbf61c0b18b6a2ccf035d8c7eaf5cc5c905fdee7663104"
+  }
+ },
+ {
+  "file": "ID21/Siemens_Amira/Labels/L2.nii.gz",
+  "bytes": 21503,
+  "sha256": "86544abbb6a0ba7abbd4e67feb707e76441b35d23ee8276bbe4bf6c03b6bb706",
+  "url": "https://osf.io/download/608003af7f02c0008401688a/",
+  "provider_hashes": {
+   "md5": "64b30bfeabc320c42991a8f1adec3a60",
+   "sha256": "86544abbb6a0ba7abbd4e67feb707e76441b35d23ee8276bbe4bf6c03b6bb706"
+  }
+ },
+ {
+  "file": "ID21/Siemens_Amira/Labels/L3.nii.gz",
+  "bytes": 21381,
+  "sha256": "1b8610780f30f0dbdecfb511a750e65feb5c8ddd54ed9407e47df2b3331ce18f",
+  "url": "https://osf.io/download/608003ad7f02c0007901c681/",
+  "provider_hashes": {
+   "md5": "271afa08644e0f461bb6f37951321869",
+   "sha256": "1b8610780f30f0dbdecfb511a750e65feb5c8ddd54ed9407e47df2b3331ce18f"
+  }
+ },
+ {
+  "file": "ID21/Siemens_Amira/Labels/L4.nii.gz",
+  "bytes": 22236,
+  "sha256": "7b2e1b8ab4ed301de23e553ba9b948405a0e15e288eb81faeede90eb00cd6b91",
+  "url": "https://osf.io/download/rncsm/",
+  "provider_hashes": {
+   "md5": "057b9337d713c901c5499ecd85712ddc",
+   "sha256": "7b2e1b8ab4ed301de23e553ba9b948405a0e15e288eb81faeede90eb00cd6b91"
+  }
+ },
+ {
+  "file": "ID21/Siemens_Amira/Labels/L5.nii.gz",
+  "bytes": 21858,
+  "sha256": "f71e8b814038028538e7c27201777e388036360e9787a00226496e3a9fb119f0",
+  "url": "https://osf.io/download/qam8s/",
+  "provider_hashes": {
+   "md5": "fa0b5139761a818231aa86c39130be11",
+   "sha256": "f71e8b814038028538e7c27201777e388036360e9787a00226496e3a9fb119f0"
+  }
+ },
+ {
+  "file": "ID21/Siemens_Amira/Labels/BS_L1_2.nii.gz",
+  "bytes": 15688,
+  "sha256": "b01592b45341f85b1f5ade85d3eb078efbfd99de14f6a7ca9e0f8470b3648534",
+  "url": "https://osf.io/download/608003b09b0849008e039448/",
+  "provider_hashes": {
+   "md5": "e9c823ab322b5daa6acf888b1437f633",
+   "sha256": "b01592b45341f85b1f5ade85d3eb078efbfd99de14f6a7ca9e0f8470b3648534"
+  }
+ },
+ {
+  "file": "ID21/Siemens_Amira/Labels/BS_L2_3.nii.gz",
+  "bytes": 17170,
+  "sha256": "2dc1718c824d20b5b89376ad223b2823d02d91c92bd1eb6017167e7403c86cc1",
+  "url": "https://osf.io/download/608003af9b08490059042149/",
+  "provider_hashes": {
+   "md5": "a1d2a988e29bfc82a1fa333c5cf9e960",
+   "sha256": "2dc1718c824d20b5b89376ad223b2823d02d91c92bd1eb6017167e7403c86cc1"
+  }
+ },
+ {
+  "file": "ID21/Siemens_Amira/Labels/BS_L3_4.nii.gz",
+  "bytes": 18914,
+  "sha256": "cef297a19b2cbd44753028457ddee73c13729bfa03583b51744fa1b8f0a6de79",
+  "url": "https://osf.io/download/608003b29b0849008d039269/",
+  "provider_hashes": {
+   "md5": "c070475c07304ca5699b9209a6c686dd",
+   "sha256": "cef297a19b2cbd44753028457ddee73c13729bfa03583b51744fa1b8f0a6de79"
+  }
+ },
+ {
+  "file": "ID21/Siemens_Amira/Labels/BS_L4_5.nii.gz",
+  "bytes": 17947,
+  "sha256": "0fd2738a291a3b289d77b77ef27254c14878602b350c42b15897404487746658",
+  "url": "https://osf.io/download/608003b27f02c0006901c004/",
+  "provider_hashes": {
+   "md5": "fa17a591c675060c7178d7a9ce959b54",
+   "sha256": "0fd2738a291a3b289d77b77ef27254c14878602b350c42b15897404487746658"
+  }
+ },
+ {
+  "file": "ID26/Philips_Achieva/Images/T1_non_contrast.nii.gz",
+  "bytes": 5956228,
+  "sha256": "b730525a24a7205eae8b4bdc556ec352909e98edb9aa14bed67208fbc01e397f",
+  "url": "https://osf.io/download/60553477c402cc0117979633/",
+  "provider_hashes": {
+   "md5": "9d6ff780f051beef4ffa6a8f8224bb80",
+   "sha256": "b730525a24a7205eae8b4bdc556ec352909e98edb9aa14bed67208fbc01e397f"
+  }
+ },
+ {
+  "file": "ID26/Philips_Achieva/Labels/L1.nii.gz",
+  "bytes": 66630,
+  "sha256": "d4f1b8315cc86e3f2b75e10a52dd89cadddcd7e868bdb6bb110d9954fe4a37a8",
+  "url": "https://osf.io/download/6055349890bb4e0140153544/",
+  "provider_hashes": {
+   "md5": "aa9c88c5b2485f5a5945cfb9f92f01e2",
+   "sha256": "d4f1b8315cc86e3f2b75e10a52dd89cadddcd7e868bdb6bb110d9954fe4a37a8"
+  }
+ },
+ {
+  "file": "ID26/Philips_Achieva/Labels/L2.nii.gz",
+  "bytes": 71759,
+  "sha256": "34ee15f6d96982ccc189c9b421b7acff8abc51321ffb9f6d126529e9c5ad24e9",
+  "url": "https://osf.io/download/6055349790bb4e013d152300/",
+  "provider_hashes": {
+   "md5": "a66c7749db3a71f9746873681b6f772d",
+   "sha256": "34ee15f6d96982ccc189c9b421b7acff8abc51321ffb9f6d126529e9c5ad24e9"
+  }
+ },
+ {
+  "file": "ID26/Philips_Achieva/Labels/L3.nii.gz",
+  "bytes": 70411,
+  "sha256": "4763450953334436716680db670c9d02fe3cb18fb02cbd39bed10f0666f298d1",
+  "url": "https://osf.io/download/60553498e8afef01395f68f6/",
+  "provider_hashes": {
+   "md5": "ecb283c808a0996b92b787537b84994f",
+   "sha256": "4763450953334436716680db670c9d02fe3cb18fb02cbd39bed10f0666f298d1"
+  }
+ },
+ {
+  "file": "ID26/Philips_Achieva/Labels/L4.nii.gz",
+  "bytes": 68366,
+  "sha256": "663e58ca8d791ceca1af65dc867739be80b02e51cdcbd88623f435dfbbbfc4f8",
+  "url": "https://osf.io/download/6055349ac402cc0117979665/",
+  "provider_hashes": {
+   "md5": "73c67f1c317e58e4613a21e6216cc8fe",
+   "sha256": "663e58ca8d791ceca1af65dc867739be80b02e51cdcbd88623f435dfbbbfc4f8"
+  }
+ },
+ {
+  "file": "ID26/Philips_Achieva/Labels/L5.nii.gz",
+  "bytes": 80634,
+  "sha256": "9ac7d5007efdcd3d77c1a8538718c178832983d55860a30e082a260d8552af53",
+  "url": "https://osf.io/download/6055349bc402cc011897c727/",
+  "provider_hashes": {
+   "md5": "72c87b878b85c2e86d3c1f85968435eb",
+   "sha256": "9ac7d5007efdcd3d77c1a8538718c178832983d55860a30e082a260d8552af53"
+  }
+ },
+ {
+  "file": "ID26/Philips_Achieva/Labels/BS_L1_2.nii.gz",
+  "bytes": 48665,
+  "sha256": "adfdc0b4a39cd8adce1a5075f4cb4a5b9338ed79a95b01d767d140e39aa4a533",
+  "url": "https://osf.io/download/6055349bc402cc01149780e9/",
+  "provider_hashes": {
+   "md5": "97d030fc59f355f09717f2d6ba8183a2",
+   "sha256": "adfdc0b4a39cd8adce1a5075f4cb4a5b9338ed79a95b01d767d140e39aa4a533"
+  }
+ },
+ {
+  "file": "ID26/Philips_Achieva/Labels/BS_L2_3.nii.gz",
+  "bytes": 50222,
+  "sha256": "85c701bbd96db6e520b1d53587858bddfa51a26f636824d1e548636bafa61772",
+  "url": "https://osf.io/download/6055349b90bb4e014115550b/",
+  "provider_hashes": {
+   "md5": "0cc4bdbbc58a56433d4467580c1db365",
+   "sha256": "85c701bbd96db6e520b1d53587858bddfa51a26f636824d1e548636bafa61772"
+  }
+ },
+ {
+  "file": "ID26/Philips_Achieva/Labels/BS_L3_4.nii.gz",
+  "bytes": 53707,
+  "sha256": "7614470108ba1fc6edfa764e1db5184da56b62b6ecdb6211093cc0078fc08d8a",
+  "url": "https://osf.io/download/6055349890bb4e014015353c/",
+  "provider_hashes": {
+   "md5": "1e3e44353116d7ea6c3f35a6e5fe76b7",
+   "sha256": "7614470108ba1fc6edfa764e1db5184da56b62b6ecdb6211093cc0078fc08d8a"
+  }
+ },
+ {
+  "file": "ID26/Philips_Achieva/Labels/BS_L4_5.nii.gz",
+  "bytes": 62852,
+  "sha256": "6eeb08856b10249daa67528c713c408187ad7d6c900db630a0281e120c662990",
+  "url": "https://osf.io/download/6055349a90bb4e0141155500/",
+  "provider_hashes": {
+   "md5": "3b6ac07ae41fe5b64ca8464e48754962",
+   "sha256": "6eeb08856b10249daa67528c713c408187ad7d6c900db630a0281e120c662990"
+  }
+ },
+ {
+  "file": "ID23/Philips_Achieva/Images/T1_non_contrast.nii.gz",
+  "bytes": 15200929,
+  "sha256": "7bf1f7dcb9a402e7fa51bffc49f6f3f8080710d8194e5a1c6434d525ee312fd5",
+  "url": "https://osf.io/download/4vfx5/",
+  "provider_hashes": {
+   "md5": "41aa4c79541b8761f77ee8d545b61319",
+   "sha256": "7bf1f7dcb9a402e7fa51bffc49f6f3f8080710d8194e5a1c6434d525ee312fd5"
+  }
+ },
+ {
+  "file": "ID23/Philips_Achieva/Labels/L1.nii.gz",
+  "bytes": 239628,
+  "sha256": "c305039a06b78cdc6db5c1589fdf7d6e03142e006b37be03f89e6e3edf903972",
+  "url": "https://osf.io/download/605532bae8afef01395f6427/",
+  "provider_hashes": {
+   "md5": "bfd21b6efc504fd27762b75d3e246c8b",
+   "sha256": "c305039a06b78cdc6db5c1589fdf7d6e03142e006b37be03f89e6e3edf903972"
+  }
+ },
+ {
+  "file": "ID23/Philips_Achieva/Labels/L2.nii.gz",
+  "bytes": 248343,
+  "sha256": "5c8ad7cad1220ffaa5234202c10b4e7d5fd9f80b6595d49e63061a8270a2c2f6",
+  "url": "https://osf.io/download/605532bac402cc011897c258/",
+  "provider_hashes": {
+   "md5": "6c5223e6376fe504e8fc5044fc5d1baa",
+   "sha256": "5c8ad7cad1220ffaa5234202c10b4e7d5fd9f80b6595d49e63061a8270a2c2f6"
+  }
+ },
+ {
+  "file": "ID23/Philips_Achieva/Labels/L3.nii.gz",
+  "bytes": 251494,
+  "sha256": "c6a131bd3bc8dff70e8cb56e951538ae6ad8e7445e729d2e228bce6d87228d74",
+  "url": "https://osf.io/download/605532bae8afef01395f642b/",
+  "provider_hashes": {
+   "md5": "cddfaa28a7e67b9dc04c340b691bf40a",
+   "sha256": "c6a131bd3bc8dff70e8cb56e951538ae6ad8e7445e729d2e228bce6d87228d74"
+  }
+ },
+ {
+  "file": "ID23/Philips_Achieva/Labels/L4.nii.gz",
+  "bytes": 225397,
+  "sha256": "80fc6b4b39e50cf68cb4f26fe21e4fe20ccd03839417fc22837096259d6a597a",
+  "url": "https://osf.io/download/605532bdc402cc0114977fd3/",
+  "provider_hashes": {
+   "md5": "7dcdd0790f5899dc8624799449412612",
+   "sha256": "80fc6b4b39e50cf68cb4f26fe21e4fe20ccd03839417fc22837096259d6a597a"
+  }
+ },
+ {
+  "file": "ID23/Philips_Achieva/Labels/L5.nii.gz",
+  "bytes": 222376,
+  "sha256": "55b66a52473d8ad037f515ab90f69178ec3354989701d0323394caf02b1ebf0b",
+  "url": "https://osf.io/download/605532bde8afef01395f6432/",
+  "provider_hashes": {
+   "md5": "39961a057a6868a55d3a409338fa4404",
+   "sha256": "55b66a52473d8ad037f515ab90f69178ec3354989701d0323394caf02b1ebf0b"
+  }
+ },
+ {
+  "file": "ID23/Philips_Achieva/Labels/BS_L1_2.nii.gz",
+  "bytes": 150877,
+  "sha256": "9a693009144aa4f4e0292a72e7bf5925381d72969b95fa935608b714d5515023",
+  "url": "https://osf.io/download/605532bdc402cc01179793c4/",
+  "provider_hashes": {
+   "md5": "3c40a91d836bb9ae4ac827e3ad4c813d",
+   "sha256": "9a693009144aa4f4e0292a72e7bf5925381d72969b95fa935608b714d5515023"
+  }
+ },
+ {
+  "file": "ID23/Philips_Achieva/Labels/BS_L2_3.nii.gz",
+  "bytes": 154020,
+  "sha256": "b255b9ff4e1d0acae1940aa80a7a8fa812b83253e4b1814450d37966cd7aa634",
+  "url": "https://osf.io/download/605532bd90bb4e013d152131/",
+  "provider_hashes": {
+   "md5": "bc57c27503331bd47503f874c112b5d8",
+   "sha256": "b255b9ff4e1d0acae1940aa80a7a8fa812b83253e4b1814450d37966cd7aa634"
+  }
+ },
+ {
+  "file": "ID23/Philips_Achieva/Labels/BS_L3_4.nii.gz",
+  "bytes": 139253,
+  "sha256": "03feb981302f0d1907d1d49fd7f3a4ed3df838b6e28837b236220a41877eb5bf",
+  "url": "https://osf.io/download/605532b990bb4e0140153255/",
+  "provider_hashes": {
+   "md5": "07119b92c366c07b1ec706a6255bf966",
+   "sha256": "03feb981302f0d1907d1d49fd7f3a4ed3df838b6e28837b236220a41877eb5bf"
+  }
+ },
+ {
+  "file": "ID23/Philips_Achieva/Labels/BS_L4_5.nii.gz",
+  "bytes": 140527,
+  "sha256": "c52a1b83f3a3c2e1f2d6547949460fcf93f62639b508c10352cfbda88e5591a5",
+  "url": "https://osf.io/download/605532b9c402cc01179793bd/",
+  "provider_hashes": {
+   "md5": "723c2fb26145e7d0d6ff7cb015a3a1f6",
+   "sha256": "c52a1b83f3a3c2e1f2d6547949460fcf93f62639b508c10352cfbda88e5591a5"
+  }
+ },
+ {
+  "file": "ID29/Philips_Ingenia/Images/T1_non_contrast.nii.gz",
+  "bytes": 3732862,
+  "sha256": "a9ccc30cf003471136e12346cac9dfe7f1d8dec49069444f2741511214ddcccd",
+  "url": "https://osf.io/download/60553625c402cc011897cc4a/",
+  "provider_hashes": {
+   "md5": "cc08dfd00cd905e5de98fa0598b43170",
+   "sha256": "a9ccc30cf003471136e12346cac9dfe7f1d8dec49069444f2741511214ddcccd"
+  }
+ },
+ {
+  "file": "ID29/Philips_Ingenia/Labels/L1.nii.gz",
+  "bytes": 38698,
+  "sha256": "10e5f679e5204bc50c5afa55d76f5aefbc9e6fd42dfad276fb7eabad3e3102e5",
+  "url": "https://osf.io/download/6055363390bb4e013d1524f7/",
+  "provider_hashes": {
+   "md5": "fd6c180b77f83b5d2667da36af8b2516",
+   "sha256": "10e5f679e5204bc50c5afa55d76f5aefbc9e6fd42dfad276fb7eabad3e3102e5"
+  }
+ },
+ {
+  "file": "ID29/Philips_Ingenia/Labels/L2.nii.gz",
+  "bytes": 43346,
+  "sha256": "46229720e229bfac0b513fdb5b91d5ede1a9864df22ef2c5a601dbca08515571",
+  "url": "https://osf.io/download/6055363390bb4e0140153847/",
+  "provider_hashes": {
+   "md5": "3c793deba3031832779a8a6eda225545",
+   "sha256": "46229720e229bfac0b513fdb5b91d5ede1a9864df22ef2c5a601dbca08515571"
+  }
+ },
+ {
+  "file": "ID29/Philips_Ingenia/Labels/L3.nii.gz",
+  "bytes": 51810,
+  "sha256": "1ff805376bee15cf859abaa977f006faf3c1b477e56248dc1d1827f24631c69a",
+  "url": "https://osf.io/download/60553633c402cc011897cc83/",
+  "provider_hashes": {
+   "md5": "f06ee612883831337be2b2479042e785",
+   "sha256": "1ff805376bee15cf859abaa977f006faf3c1b477e56248dc1d1827f24631c69a"
+  }
+ },
+ {
+  "file": "ID29/Philips_Ingenia/Labels/L4.nii.gz",
+  "bytes": 53918,
+  "sha256": "ea7d8513d81c4b4de6c412a01d22b3e9f08c59bb149bd5c9463ed7759094f7e9",
+  "url": "https://osf.io/download/60553635e8afef01385f3e55/",
+  "provider_hashes": {
+   "md5": "53dc563e7e6891fa0e7def9b01423aec",
+   "sha256": "ea7d8513d81c4b4de6c412a01d22b3e9f08c59bb149bd5c9463ed7759094f7e9"
+  }
+ },
+ {
+  "file": "ID29/Philips_Ingenia/Labels/L5.nii.gz",
+  "bytes": 37756,
+  "sha256": "2fd8afe63d30bfa8c9d3be243928f2dae6555ba1b874c6f9459ed25109a6fd99",
+  "url": "https://osf.io/download/6055363790bb4e0141155950/",
+  "provider_hashes": {
+   "md5": "fc36fbad5d8242edcd3a888aeddbaadf",
+   "sha256": "2fd8afe63d30bfa8c9d3be243928f2dae6555ba1b874c6f9459ed25109a6fd99"
+  }
+ },
+ {
+  "file": "ID29/Philips_Ingenia/Labels/BS_L1_2.nii.gz",
+  "bytes": 31641,
+  "sha256": "a52bc9a8dda9c9e70d0afbd800c68846372ffac55b817318cbe49c36329cc8dc",
+  "url": "https://osf.io/download/6055363790bb4e013d152500/",
+  "provider_hashes": {
+   "md5": "b78e537bad082cfb903d9fb65726ae1a",
+   "sha256": "a52bc9a8dda9c9e70d0afbd800c68846372ffac55b817318cbe49c36329cc8dc"
+  }
+ },
+ {
+  "file": "ID29/Philips_Ingenia/Labels/BS_L2_3.nii.gz",
+  "bytes": 28351,
+  "sha256": "54649de3aa8a515a46f93038558c6cc5e5ef57729bce6e983b59783415360916",
+  "url": "https://osf.io/download/60553637e8afef01385f3e5b/",
+  "provider_hashes": {
+   "md5": "5d48ff2aaeeb77ab7f97b11ec495ee94",
+   "sha256": "54649de3aa8a515a46f93038558c6cc5e5ef57729bce6e983b59783415360916"
+  }
+ },
+ {
+  "file": "ID29/Philips_Ingenia/Labels/BS_L3_4.nii.gz",
+  "bytes": 39227,
+  "sha256": "4083f58e2c57bb0fae4133eb3730f9b74f7765983b97c87141c8932e16ff3a7e",
+  "url": "https://osf.io/download/60553633e8afef01395f6d64/",
+  "provider_hashes": {
+   "md5": "6392bf974d9584c1f4aacb4f197fc3f3",
+   "sha256": "4083f58e2c57bb0fae4133eb3730f9b74f7765983b97c87141c8932e16ff3a7e"
+  }
+ },
+ {
+  "file": "ID29/Philips_Ingenia/Labels/BS_L4_5.nii.gz",
+  "bytes": 35699,
+  "sha256": "c4225ac094c44b14d6d8a6e22bfdadaece69ba3c1768005cc50ec01d692ddfce",
+  "url": "https://osf.io/download/60553632e8afef01385f3e51/",
+  "provider_hashes": {
+   "md5": "7ada59f765e0c64fef1fce34bea5105e",
+   "sha256": "c4225ac094c44b14d6d8a6e22bfdadaece69ba3c1768005cc50ec01d692ddfce"
+  }
+ },
+ {
+  "file": "ID39/Siemens_Avanto/Images/T1_non_contrast.nii.gz",
+  "bytes": 4976975,
+  "sha256": "83864a2dac80d8690ee7098714becf6c9e58532979f0a093a5ad3ed0b9112fa0",
+  "url": "https://osf.io/download/phxad/",
+  "provider_hashes": {
+   "md5": "739dd6cd26387f9b2f43133eab0b2632",
+   "sha256": "83864a2dac80d8690ee7098714becf6c9e58532979f0a093a5ad3ed0b9112fa0"
+  }
+ },
+ {
+  "file": "ID39/Siemens_Avanto/Labels/L1.nii.gz",
+  "bytes": 37300,
+  "sha256": "891e94e83e196e74a77bc03d843ef7648ab2522fd18261054482d65c2cab0e06",
+  "url": "https://osf.io/download/60553c6bc402cc011f975a9e/",
+  "provider_hashes": {
+   "md5": "d5cb3acc366e63e08b6758aff3195f08",
+   "sha256": "891e94e83e196e74a77bc03d843ef7648ab2522fd18261054482d65c2cab0e06"
+  }
+ },
+ {
+  "file": "ID39/Siemens_Avanto/Labels/L2.nii.gz",
+  "bytes": 37440,
+  "sha256": "ba9396114f6576fc741f1d70aafcbb09059acf884b37dbf5863bd6208e2aa770",
+  "url": "https://osf.io/download/60553c6be8afef013f5f01cd/",
+  "provider_hashes": {
+   "md5": "52b984bb0dca21b94b258b2cecb4c478",
+   "sha256": "ba9396114f6576fc741f1d70aafcbb09059acf884b37dbf5863bd6208e2aa770"
+  }
+ },
+ {
+  "file": "ID39/Siemens_Avanto/Labels/L3.nii.gz",
+  "bytes": 39369,
+  "sha256": "6a8f2cf91d16a875c3bc7f60dc578cb096b8c8749e4e6f2bda2c7ae2d58d54c4",
+  "url": "https://osf.io/download/60553c6be8afef013f5f01cf/",
+  "provider_hashes": {
+   "md5": "915928c8ba46145e7faae93e36663505",
+   "sha256": "6a8f2cf91d16a875c3bc7f60dc578cb096b8c8749e4e6f2bda2c7ae2d58d54c4"
+  }
+ },
+ {
+  "file": "ID39/Siemens_Avanto/Labels/L4.nii.gz",
+  "bytes": 40732,
+  "sha256": "4883b1dc849076ef0dc7b44c48038f93488edd2ae19d9b30548d6ce40f07791f",
+  "url": "https://osf.io/download/60553c6cc402cc0120975fcb/",
+  "provider_hashes": {
+   "md5": "45594d7c5780cf8e62db6e78dc97c961",
+   "sha256": "4883b1dc849076ef0dc7b44c48038f93488edd2ae19d9b30548d6ce40f07791f"
+  }
+ },
+ {
+  "file": "ID39/Siemens_Avanto/Labels/L5.nii.gz",
+  "bytes": 41704,
+  "sha256": "e790f7e90cf3892beb5d4ebee77584d18b0f9e60922e0e4d7473c7ed655d0758",
+  "url": "https://osf.io/download/60553c6ce8afef01405f0690/",
+  "provider_hashes": {
+   "md5": "ab40ecf6c31ae53ece65060b0b58ab4e",
+   "sha256": "e790f7e90cf3892beb5d4ebee77584d18b0f9e60922e0e4d7473c7ed655d0758"
+  }
+ },
+ {
+  "file": "ID39/Siemens_Avanto/Labels/BS_L1_2.nii.gz",
+  "bytes": 30252,
+  "sha256": "70a88051d5abe04d483ce2772d7e4fe732c831f5fcfb2966c8a3025794711da6",
+  "url": "https://osf.io/download/60553c6ee8afef01405f069a/",
+  "provider_hashes": {
+   "md5": "9b178c10eed1a2f12f4b58bc7811407c",
+   "sha256": "70a88051d5abe04d483ce2772d7e4fe732c831f5fcfb2966c8a3025794711da6"
+  }
+ },
+ {
+  "file": "ID39/Siemens_Avanto/Labels/BS_L2_3.nii.gz",
+  "bytes": 30581,
+  "sha256": "1682e92f3fa3e3720bdc55321a3387e9e2977b206f77f82f3b4552fbd8c30131",
+  "url": "https://osf.io/download/60553c6f90bb4e014714f9a3/",
+  "provider_hashes": {
+   "md5": "fa6969c20eb0a2fad2061956a91b9495",
+   "sha256": "1682e92f3fa3e3720bdc55321a3387e9e2977b206f77f82f3b4552fbd8c30131"
+  }
+ },
+ {
+  "file": "ID39/Siemens_Avanto/Labels/BS_L3_4.nii.gz",
+  "bytes": 32798,
+  "sha256": "8ba2fe2d21664885b2bc5d371cef341e2e3de2f4b54e8a27c93e2adc94227292",
+  "url": "https://osf.io/download/60553c6ae8afef013f5f01c5/",
+  "provider_hashes": {
+   "md5": "de03d941d445c1b60d8ed2380c26fa73",
+   "sha256": "8ba2fe2d21664885b2bc5d371cef341e2e3de2f4b54e8a27c93e2adc94227292"
+  }
+ },
+ {
+  "file": "ID39/Siemens_Avanto/Labels/BS_L4_5.nii.gz",
+  "bytes": 32678,
+  "sha256": "5e25e45aa5d8ff3043c9393d09515120baeb138b15a4b943fe8c284277774e36",
+  "url": "https://osf.io/download/60553c69e8afef01405f067a/",
+  "provider_hashes": {
+   "md5": "79ddd6dcfcb2b994b72e2baed197c43b",
+   "sha256": "5e25e45aa5d8ff3043c9393d09515120baeb138b15a4b943fe8c284277774e36"
+  }
+ },
+ {
+  "file": "ID30/Philips_Achieva/Images/T1_non_contrast.nii.gz",
+  "bytes": 2882146,
+  "sha256": "926eb4f445f93b1595e347ab420145941020148a857b81b05ab5e7aec5f6c101",
+  "url": "https://osf.io/download/60553672e8afef01385f3ebf/",
+  "provider_hashes": {
+   "md5": "9a214ccae3e93116f7dc6e925ac2b8db",
+   "sha256": "926eb4f445f93b1595e347ab420145941020148a857b81b05ab5e7aec5f6c101"
+  }
+ },
+ {
+  "file": "ID30/Philips_Achieva/Labels/L1.nii.gz",
+  "bytes": 40411,
+  "sha256": "b82f32b69b4333e15802e4efa7e9b53e370c027689f11f9f06c0cb9421bd0af5",
+  "url": "https://osf.io/download/60553681e8afef01335f0f20/",
+  "provider_hashes": {
+   "md5": "5dff672ca996a95e176f553a42d65efd",
+   "sha256": "b82f32b69b4333e15802e4efa7e9b53e370c027689f11f9f06c0cb9421bd0af5"
+  }
+ },
+ {
+  "file": "ID30/Philips_Achieva/Labels/L2.nii.gz",
+  "bytes": 38049,
+  "sha256": "8017311686baaacb20c8507ecc70a1994777196ce3483efc22f109bf1f2083aa",
+  "url": "https://osf.io/download/60553680c402cc01149782ad/",
+  "provider_hashes": {
+   "md5": "4c318510b40f61a618bcb7045737f067",
+   "sha256": "8017311686baaacb20c8507ecc70a1994777196ce3483efc22f109bf1f2083aa"
+  }
+ },
+ {
+  "file": "ID30/Philips_Achieva/Labels/L3.nii.gz",
+  "bytes": 40278,
+  "sha256": "32bb9875e414f92d96ce2f8d9be1513a757a36acfcf6a41ee7ce9d4b1ccfb1ed",
+  "url": "https://osf.io/download/6055368190bb4e01401538e9/",
+  "provider_hashes": {
+   "md5": "e43353fdbc7f7ee969f63e3d7d2781f7",
+   "sha256": "32bb9875e414f92d96ce2f8d9be1513a757a36acfcf6a41ee7ce9d4b1ccfb1ed"
+  }
+ },
+ {
+  "file": "ID30/Philips_Achieva/Labels/L4.nii.gz",
+  "bytes": 42915,
+  "sha256": "ccb963d9e51ee3c91a60cd72342dc00031cbd41ddbdb2024be605ec837b5a8b1",
+  "url": "https://osf.io/download/60553685c402cc0117979a31/",
+  "provider_hashes": {
+   "md5": "decdf8bdcfe60615f8f004748dd36c3a",
+   "sha256": "ccb963d9e51ee3c91a60cd72342dc00031cbd41ddbdb2024be605ec837b5a8b1"
+  }
+ },
+ {
+  "file": "ID30/Philips_Achieva/Labels/L5.nii.gz",
+  "bytes": 46108,
+  "sha256": "93a3d27ad438bcfd39b82c1ad98b14930935d30e3d4dfe78a001df67ad618301",
+  "url": "https://osf.io/download/60553686c402cc011897cda7/",
+  "provider_hashes": {
+   "md5": "84cb9a2c41e22707ac144a8d21584622",
+   "sha256": "93a3d27ad438bcfd39b82c1ad98b14930935d30e3d4dfe78a001df67ad618301"
+  }
+ },
+ {
+  "file": "ID30/Philips_Achieva/Labels/BS_L1_2.nii.gz",
+  "bytes": 31639,
+  "sha256": "0875d603be9fb0464bf03ad0e445a1484cb9e0146eb966ece6276d95af586463",
+  "url": "https://osf.io/download/60553686c402cc011897cda3/",
+  "provider_hashes": {
+   "md5": "534f68c11a76f20b7d1e928e4afa3fa9",
+   "sha256": "0875d603be9fb0464bf03ad0e445a1484cb9e0146eb966ece6276d95af586463"
+  }
+ },
+ {
+  "file": "ID30/Philips_Achieva/Labels/BS_L2_3.nii.gz",
+  "bytes": 26648,
+  "sha256": "492b8238df122e2f53228f092732e5bbd6cb66a78fbdbbb52902fd8722f351ce",
+  "url": "https://osf.io/download/6055368690bb4e0141155a26/",
+  "provider_hashes": {
+   "md5": "63f28b5cdf0813232a432386e02e43d6",
+   "sha256": "492b8238df122e2f53228f092732e5bbd6cb66a78fbdbbb52902fd8722f351ce"
+  }
+ },
+ {
+  "file": "ID30/Philips_Achieva/Labels/BS_L3_4.nii.gz",
+  "bytes": 39669,
+  "sha256": "0b6f12a2db854eb649b3c631fcb77b55116bce259fe14abe73c561d09aff859e",
+  "url": "https://osf.io/download/6055368290bb4e01401538eb/",
+  "provider_hashes": {
+   "md5": "aa56a154d3481d1d557467687ec8429f",
+   "sha256": "0b6f12a2db854eb649b3c631fcb77b55116bce259fe14abe73c561d09aff859e"
+  }
+ },
+ {
+  "file": "ID30/Philips_Achieva/Labels/BS_L4_5.nii.gz",
+  "bytes": 40089,
+  "sha256": "579cd0ad55daa13a660d4a71217fd7185dc8d5ca245517203c377673262b06d8",
+  "url": "https://osf.io/download/60553682c402cc0117979a1d/",
+  "provider_hashes": {
+   "md5": "c9c33ee523a636ad0956d89cae8a1ead",
+   "sha256": "579cd0ad55daa13a660d4a71217fd7185dc8d5ca245517203c377673262b06d8"
+  }
+ },
+ {
+  "file": "ID37/Philips_Achieva/Images/T1_non_contrast.nii.gz",
+  "bytes": 7223048,
+  "sha256": "084158e1c5e09e72509bf1132f12b017ea7fc29a700fb84bd30276b4b1e128ab",
+  "url": "https://osf.io/download/60553abdc402cc0117979e6a/",
+  "provider_hashes": {
+   "md5": "f7f322a9b8cb1ed2b8d756bd62ab1317",
+   "sha256": "084158e1c5e09e72509bf1132f12b017ea7fc29a700fb84bd30276b4b1e128ab"
+  }
+ },
+ {
+  "file": "ID37/Philips_Achieva/Labels/L1.nii.gz",
+  "bytes": 80353,
+  "sha256": "55669b557384b4606e7ddc5c34c08819f77324378ba515e5d67d7bcaeb904872",
+  "url": "https://osf.io/download/98fvh/",
+  "provider_hashes": {
+   "md5": "284a035317243248b59beffeb8b82f1e",
+   "sha256": "55669b557384b4606e7ddc5c34c08819f77324378ba515e5d67d7bcaeb904872"
+  }
+ },
+ {
+  "file": "ID37/Philips_Achieva/Labels/L2.nii.gz",
+  "bytes": 78743,
+  "sha256": "ad202c1faf3caa5d75630c32a8789734d1f0d85549681c3c75ec686c69cb517e",
+  "url": "https://osf.io/download/60553ac6e8afef01405f01a0/",
+  "provider_hashes": {
+   "md5": "6f1b879fc7c0e842adffa3f13b65f6db",
+   "sha256": "ad202c1faf3caa5d75630c32a8789734d1f0d85549681c3c75ec686c69cb517e"
+  }
+ },
+ {
+  "file": "ID37/Philips_Achieva/Labels/L3.nii.gz",
+  "bytes": 80689,
+  "sha256": "bc356b077b552c409404ff317b36b557deb665ab5cd31240c9158fda7e145d0e",
+  "url": "https://osf.io/download/60553ac6e8afef01405f01a4/",
+  "provider_hashes": {
+   "md5": "8a5f5229c513bc95ae479cabd250e5ec",
+   "sha256": "bc356b077b552c409404ff317b36b557deb665ab5cd31240c9158fda7e145d0e"
+  }
+ },
+ {
+  "file": "ID37/Philips_Achieva/Labels/L4.nii.gz",
+  "bytes": 85020,
+  "sha256": "e7e0ae9d46f3d2ae0436290c8a30a4d1d0b3abaf179986247cb85c705b97c82e",
+  "url": "https://osf.io/download/60553ac7e8afef01405f01aa/",
+  "provider_hashes": {
+   "md5": "272138b4c1bacdeaadc6ffa5468a4fbb",
+   "sha256": "e7e0ae9d46f3d2ae0436290c8a30a4d1d0b3abaf179986247cb85c705b97c82e"
+  }
+ },
+ {
+  "file": "ID37/Philips_Achieva/Labels/L5.nii.gz",
+  "bytes": 84442,
+  "sha256": "395a32886610ca82f80cec17e276d0f2a5ddbca012f90f68fa67504a681cb516",
+  "url": "https://osf.io/download/60553ac890bb4e014814f95e/",
+  "provider_hashes": {
+   "md5": "afb61aac2de359eaa7a4ef10b996d454",
+   "sha256": "395a32886610ca82f80cec17e276d0f2a5ddbca012f90f68fa67504a681cb516"
+  }
+ },
+ {
+  "file": "ID37/Philips_Achieva/Labels/BS_L1_2.nii.gz",
+  "bytes": 75487,
+  "sha256": "38efbaedd5c556c18ce8def743fadbabaee72a4f086e7fb6fab7d43161b9b198",
+  "url": "https://osf.io/download/60553ac990bb4e014714f715/",
+  "provider_hashes": {
+   "md5": "4516bece9003118137f6a5bd65c509f1",
+   "sha256": "38efbaedd5c556c18ce8def743fadbabaee72a4f086e7fb6fab7d43161b9b198"
+  }
+ },
+ {
+  "file": "ID37/Philips_Achieva/Labels/BS_L2_3.nii.gz",
+  "bytes": 71129,
+  "sha256": "e6cc659199370b9125906e46d0e599d4452dc3611f85e94377be75f2669758d8",
+  "url": "https://osf.io/download/60553acae8afef01395f74ba/",
+  "provider_hashes": {
+   "md5": "98010541715783f1fed656ea2113c69c",
+   "sha256": "e6cc659199370b9125906e46d0e599d4452dc3611f85e94377be75f2669758d8"
+  }
+ },
+ {
+  "file": "ID37/Philips_Achieva/Labels/BS_L3_4.nii.gz",
+  "bytes": 67222,
+  "sha256": "ce1e81698757850f58a560e54d1943e9f1334f65c36211128feaaf983872b5e7",
+  "url": "https://osf.io/download/60553aca90bb4e013d152857/",
+  "provider_hashes": {
+   "md5": "6e9843971ecb6eff06e1f8b1b25939cc",
+   "sha256": "ce1e81698757850f58a560e54d1943e9f1334f65c36211128feaaf983872b5e7"
+  }
+ },
+ {
+  "file": "ID37/Philips_Achieva/Labels/BS_L4_5.nii.gz",
+  "bytes": 71748,
+  "sha256": "69e826cf861d0a3a1e2182e419b7d84a66d4a2c8052613b0427c6de264f4e762",
+  "url": "https://osf.io/download/60553ac590bb4e014714f709/",
+  "provider_hashes": {
+   "md5": "0a8d550944a8f07d7afe1497a7ce0b08",
+   "sha256": "69e826cf861d0a3a1e2182e419b7d84a66d4a2c8052613b0427c6de264f4e762"
+  }
+ },
+ {
+  "file": "ID35/Philips_Ingenia/Images/T1_non_contrast.nii.gz",
+  "bytes": 6818612,
+  "sha256": "94552e38819d00c958a4279d778ffb3d5c81ec9d0cb1f609894fb577a1cb5417",
+  "url": "https://osf.io/download/605539abe8afef01395f73ab/",
+  "provider_hashes": {
+   "md5": "b5498e6f623446fade7c0c3d6b6d2c17",
+   "sha256": "94552e38819d00c958a4279d778ffb3d5c81ec9d0cb1f609894fb577a1cb5417"
+  }
+ },
+ {
+  "file": "ID35/Philips_Ingenia/Labels/L1.nii.gz",
+  "bytes": 84924,
+  "sha256": "5ff98a62ea7a685ad3c3a6939a2dded50f41c3ef284cd959145d212447609a4a",
+  "url": "https://osf.io/download/605539bec402cc012097574f/",
+  "provider_hashes": {
+   "md5": "19179c7a07828764bca373467413666a",
+   "sha256": "5ff98a62ea7a685ad3c3a6939a2dded50f41c3ef284cd959145d212447609a4a"
+  }
+ },
+ {
+  "file": "ID35/Philips_Ingenia/Labels/L2.nii.gz",
+  "bytes": 71964,
+  "sha256": "28bec7ce660a31831c66e74f492d24fb5a79b6d098eedccc818c6a49b8352988",
+  "url": "https://osf.io/download/605539bee8afef01405efe28/",
+  "provider_hashes": {
+   "md5": "0fe170c193c974b5de59d8285afa84bb",
+   "sha256": "28bec7ce660a31831c66e74f492d24fb5a79b6d098eedccc818c6a49b8352988"
+  }
+ },
+ {
+  "file": "ID35/Philips_Ingenia/Labels/L3.nii.gz",
+  "bytes": 73964,
+  "sha256": "cbef2251e98ffb9b3556c7f0e9ccc1922ef576080bf6dec6fee48a0e6fa1c8b5",
+  "url": "https://osf.io/download/605539be90bb4e014814f6a1/",
+  "provider_hashes": {
+   "md5": "c611edb3daa8e8838e9d31db85ef8adb",
+   "sha256": "cbef2251e98ffb9b3556c7f0e9ccc1922ef576080bf6dec6fee48a0e6fa1c8b5"
+  }
+ },
+ {
+  "file": "ID35/Philips_Ingenia/Labels/L4.nii.gz",
+  "bytes": 68738,
+  "sha256": "f50f69093d5b869d6c754e2e68667919cfe49e74543d8eec60a14354497164a2",
+  "url": "https://osf.io/download/605539c0c402cc0120975760/",
+  "provider_hashes": {
+   "md5": "c4b9b87868774efc6e7540617750cbd2",
+   "sha256": "f50f69093d5b869d6c754e2e68667919cfe49e74543d8eec60a14354497164a2"
+  }
+ },
+ {
+  "file": "ID35/Philips_Ingenia/Labels/L5.nii.gz",
+  "bytes": 63198,
+  "sha256": "74a365204aafbe08c5f4689f696dd335b864d650007eff091ec30a5cc901bfb5",
+  "url": "https://osf.io/download/605539c0e8afef01385f422d/",
+  "provider_hashes": {
+   "md5": "9c6f6798eb4621d937918a6849d64d4f",
+   "sha256": "74a365204aafbe08c5f4689f696dd335b864d650007eff091ec30a5cc901bfb5"
+  }
+ },
+ {
+  "file": "ID35/Philips_Ingenia/Labels/BS_L1_2.nii.gz",
+  "bytes": 52524,
+  "sha256": "0f51561cb1ffdf3ecd6cd55e35342a53a2ccbc0a8b6404bea28f7f75450e8992",
+  "url": "https://osf.io/download/605539c1e8afef01395f73c8/",
+  "provider_hashes": {
+   "md5": "43966601a4d3549b07d28bc8d93eb84e",
+   "sha256": "0f51561cb1ffdf3ecd6cd55e35342a53a2ccbc0a8b6404bea28f7f75450e8992"
+  }
+ },
+ {
+  "file": "ID35/Philips_Ingenia/Labels/BS_L2_3.nii.gz",
+  "bytes": 54195,
+  "sha256": "fd90ec3d05cbd3f134eb9712edaf49d72601326c7fadb9a25ae01a27dbe10021",
+  "url": "https://osf.io/download/605539c2c402cc0120975768/",
+  "provider_hashes": {
+   "md5": "ce6eb57f7e734ba675f63b4fb2786eaf",
+   "sha256": "fd90ec3d05cbd3f134eb9712edaf49d72601326c7fadb9a25ae01a27dbe10021"
+  }
+ },
+ {
+  "file": "ID35/Philips_Ingenia/Labels/BS_L3_4.nii.gz",
+  "bytes": 54437,
+  "sha256": "af03d25ac5b0a4e0ddbae6f0f93b98993c0f162d2355d9413dc7c55bf985931c",
+  "url": "https://osf.io/download/605539bec402cc0120975753/",
+  "provider_hashes": {
+   "md5": "a9e0fffa96472b5bedc21f65539af8e8",
+   "sha256": "af03d25ac5b0a4e0ddbae6f0f93b98993c0f162d2355d9413dc7c55bf985931c"
+  }
+ },
+ {
+  "file": "ID35/Philips_Ingenia/Labels/BS_L4_5.nii.gz",
+  "bytes": 50295,
+  "sha256": "c913a4a5e906edd2c9dbb4f3c5c02bfaaae689439a06510221caebed29064b62",
+  "url": "https://osf.io/download/605539be90bb4e014814f69f/",
+  "provider_hashes": {
+   "md5": "2c604a7f9e06e1b0ad7c4e4e82b956b1",
+   "sha256": "c913a4a5e906edd2c9dbb4f3c5c02bfaaae689439a06510221caebed29064b62"
+  }
+ },
+ {
+  "file": "ID17/Philips_Achieva/Images/T1_non_contrast.nii.gz",
+  "bytes": 8168126,
+  "sha256": "1005891d3e6bd4d2a9340cb71ebd487aaf05db604634f9d059f818c6601889d7",
+  "url": "https://osf.io/download/wc9s4/",
+  "provider_hashes": {
+   "md5": "6cccbdb782f183481bef571ffd0f89e9",
+   "sha256": "1005891d3e6bd4d2a9340cb71ebd487aaf05db604634f9d059f818c6601889d7"
+  }
+ },
+ {
+  "file": "ID17/Philips_Achieva/Labels/L1.nii.gz",
+  "bytes": 81281,
+  "sha256": "9de31938586f60928e29f222f91dcaad97a1f7361f77c75d83cb9b9142234287",
+  "url": "https://osf.io/download/60552d72c402cc0114977c30/",
+  "provider_hashes": {
+   "md5": "3fb6a132a3fef704e095d52ef9ae1853",
+   "sha256": "9de31938586f60928e29f222f91dcaad97a1f7361f77c75d83cb9b9142234287"
+  }
+ },
+ {
+  "file": "ID17/Philips_Achieva/Labels/L2.nii.gz",
+  "bytes": 81714,
+  "sha256": "dd85c5dff4b8aa991b2558e6b84ffd3eaf67a877f467d765cf00b3c8ce867b47",
+  "url": "https://osf.io/download/60552d72e8afef01385f320a/",
+  "provider_hashes": {
+   "md5": "ef5d1e53ea8d34fb53ad18753a56a7ad",
+   "sha256": "dd85c5dff4b8aa991b2558e6b84ffd3eaf67a877f467d765cf00b3c8ce867b47"
+  }
+ },
+ {
+  "file": "ID17/Philips_Achieva/Labels/L3.nii.gz",
+  "bytes": 84582,
+  "sha256": "5331c30e342d418b3d59d4d9d63079ccca07ac481ac65becb19b71c4ac1b0b44",
+  "url": "https://osf.io/download/60552d70e8afef01325f1e2e/",
+  "provider_hashes": {
+   "md5": "3cab552c49da34bfffdb250c3789a2c6",
+   "sha256": "5331c30e342d418b3d59d4d9d63079ccca07ac481ac65becb19b71c4ac1b0b44"
+  }
+ },
+ {
+  "file": "ID17/Philips_Achieva/Labels/L4.nii.gz",
+  "bytes": 83581,
+  "sha256": "6e37f4d0ea3f2cbd492dc1b23b8b1c6516afe5d3e1f7edc0ef601391b3ee9d50",
+  "url": "https://osf.io/download/60552d73e8afef01325f1e37/",
+  "provider_hashes": {
+   "md5": "83e555fe6a9fb33de1a169020bff2f1c",
+   "sha256": "6e37f4d0ea3f2cbd492dc1b23b8b1c6516afe5d3e1f7edc0ef601391b3ee9d50"
+  }
+ },
+ {
+  "file": "ID17/Philips_Achieva/Labels/L5.nii.gz",
+  "bytes": 85831,
+  "sha256": "e3d9dca9b6563ddbf781f4b80e93fc64499c8700e362222c92e6e94ec4884e4a",
+  "url": "https://osf.io/download/60552d76c402cc0117978c33/",
+  "provider_hashes": {
+   "md5": "c04c0ae45e9e7b967d94d9d6a0ed8928",
+   "sha256": "e3d9dca9b6563ddbf781f4b80e93fc64499c8700e362222c92e6e94ec4884e4a"
+  }
+ },
+ {
+  "file": "ID17/Philips_Achieva/Labels/BS_L1_2.nii.gz",
+  "bytes": 58438,
+  "sha256": "082001c360ec4a7f63273f4fc2900ce2cd0f58ba193cf93247faa8188b59ccaa",
+  "url": "https://osf.io/download/60552d76c402cc011897b4ed/",
+  "provider_hashes": {
+   "md5": "29a7f2cbeac0c8e15d3ff91e5d08b12b",
+   "sha256": "082001c360ec4a7f63273f4fc2900ce2cd0f58ba193cf93247faa8188b59ccaa"
+  }
+ },
+ {
+  "file": "ID17/Philips_Achieva/Labels/BS_L2_3.nii.gz",
+  "bytes": 59078,
+  "sha256": "819e07c5f2a1f6b0ae63735cc8bcc45b9b738028d6c75925c709207513cdd1de",
+  "url": "https://osf.io/download/60552d74e8afef01385f3211/",
+  "provider_hashes": {
+   "md5": "2ffb41190f650197383cf9be48f7a8ea",
+   "sha256": "819e07c5f2a1f6b0ae63735cc8bcc45b9b738028d6c75925c709207513cdd1de"
+  }
+ },
+ {
+  "file": "ID17/Philips_Achieva/Labels/BS_L3_4.nii.gz",
+  "bytes": 60999,
+  "sha256": "fb9f803105023bde6e2ad439b471399728403b9df25eaa6dd8a0c926fab27d63",
+  "url": "https://osf.io/download/60552d7390bb4e01411545b8/",
+  "provider_hashes": {
+   "md5": "8909b3b0541d8692892f22570e163c25",
+   "sha256": "fb9f803105023bde6e2ad439b471399728403b9df25eaa6dd8a0c926fab27d63"
+  }
+ },
+ {
+  "file": "ID17/Philips_Achieva/Labels/BS_L4_5.nii.gz",
+  "bytes": 63983,
+  "sha256": "e8438324b1952757db64366ba0dd38ded80812ed0877f9e3be95a7b0f836cd90",
+  "url": "https://osf.io/download/60552d71c402cc01139769ac/",
+  "provider_hashes": {
+   "md5": "0314cdc82becb4ca5e86922dbf3bac08",
+   "sha256": "e8438324b1952757db64366ba0dd38ded80812ed0877f9e3be95a7b0f836cd90"
+  }
+ },
+ {
+  "file": "ID02/Philips_Achieva/Images/T1_non_contrast.nii.gz",
+  "bytes": 9441568,
+  "sha256": "7d31c130d18ae8fcb1e7e15b8667e117e407d9d14e3a901eaef88b5fb6b263e1",
+  "url": "https://osf.io/download/bcmsh/",
+  "provider_hashes": {
+   "md5": "4d777c4132d47f4e33017c10a2920dc3",
+   "sha256": "7d31c130d18ae8fcb1e7e15b8667e117e407d9d14e3a901eaef88b5fb6b263e1"
+  }
+ },
+ {
+  "file": "ID02/Philips_Achieva/Labels/L1.nii.gz",
+  "bytes": 89836,
+  "sha256": "777d70af1de5a5c92698e23c1f435501d6929efe2ec42664968af49ff95a95fa",
+  "url": "https://osf.io/download/pjw9f/",
+  "provider_hashes": {
+   "md5": "0f19d39a871b97f630e604ee4cdcabbb",
+   "sha256": "777d70af1de5a5c92698e23c1f435501d6929efe2ec42664968af49ff95a95fa"
+  }
+ },
+ {
+  "file": "ID02/Philips_Achieva/Labels/L2.nii.gz",
+  "bytes": 93078,
+  "sha256": "7d4140948c9116e65b1a58e907533df82411a44d76c562b1fd37a1cac6cd18d1",
+  "url": "https://osf.io/download/a8pg5/",
+  "provider_hashes": {
+   "md5": "736498a507842fcca5c1e151a9ad9d70",
+   "sha256": "7d4140948c9116e65b1a58e907533df82411a44d76c562b1fd37a1cac6cd18d1"
+  }
+ },
+ {
+  "file": "ID02/Philips_Achieva/Labels/L3.nii.gz",
+  "bytes": 79888,
+  "sha256": "322435828cc7a0ed474685848f6a6658c282c112c7d46e95a016d82ec50e7d78",
+  "url": "https://osf.io/download/4z9xh/",
+  "provider_hashes": {
+   "md5": "69a99d5275d5f6bc2b38bcda7e9fcae9",
+   "sha256": "322435828cc7a0ed474685848f6a6658c282c112c7d46e95a016d82ec50e7d78"
+  }
+ },
+ {
+  "file": "ID02/Philips_Achieva/Labels/L4.nii.gz",
+  "bytes": 94825,
+  "sha256": "9d4a1cb132c3fee855a34779216303bccc2b8ee03c7d4ff1610844f392136e99",
+  "url": "https://osf.io/download/42d6v/",
+  "provider_hashes": {
+   "md5": "742d83f8a083f7f5d2da4f06babc35cd",
+   "sha256": "9d4a1cb132c3fee855a34779216303bccc2b8ee03c7d4ff1610844f392136e99"
+  }
+ },
+ {
+  "file": "ID02/Philips_Achieva/Labels/L5.nii.gz",
+  "bytes": 90999,
+  "sha256": "b36274274c29cd2ae476c94f334792178c07d4bb946bbb03308e3d8cdc921e92",
+  "url": "https://osf.io/download/sjqz7/",
+  "provider_hashes": {
+   "md5": "0ba9619476fc660799dd9fa3fc62d3d2",
+   "sha256": "b36274274c29cd2ae476c94f334792178c07d4bb946bbb03308e3d8cdc921e92"
+  }
+ },
+ {
+  "file": "ID02/Philips_Achieva/Labels/BS_L1_2.nii.gz",
+  "bytes": 73644,
+  "sha256": "60953337e34bf91a12eb4bb3d2e8801005131a3792073b754b7ca516d1a88e62",
+  "url": "https://osf.io/download/rmdbg/",
+  "provider_hashes": {
+   "md5": "158c98e9560efaeae4af28ab3f09308d",
+   "sha256": "60953337e34bf91a12eb4bb3d2e8801005131a3792073b754b7ca516d1a88e62"
+  }
+ },
+ {
+  "file": "ID02/Philips_Achieva/Labels/BS_L2_3.nii.gz",
+  "bytes": 72935,
+  "sha256": "43a234e1947a4cfa2c5f93204791fba033437a4123b92b4925ded5cd2dfc9369",
+  "url": "https://osf.io/download/543pr/",
+  "provider_hashes": {
+   "md5": "ed7d68286aa56e64a9afbc28e55c183e",
+   "sha256": "43a234e1947a4cfa2c5f93204791fba033437a4123b92b4925ded5cd2dfc9369"
+  }
+ },
+ {
+  "file": "ID02/Philips_Achieva/Labels/BS_L3_4.nii.gz",
+  "bytes": 68985,
+  "sha256": "4b436eb379c89471c692170e72cc4da9d9d32faa6ab113d9ac275458c089a2dc",
+  "url": "https://osf.io/download/nvrhe/",
+  "provider_hashes": {
+   "md5": "75c31e6b9586344881991c87633bbe27",
+   "sha256": "4b436eb379c89471c692170e72cc4da9d9d32faa6ab113d9ac275458c089a2dc"
+  }
+ },
+ {
+  "file": "ID02/Philips_Achieva/Labels/BS_L4_5.nii.gz",
+  "bytes": 71529,
+  "sha256": "d0552bbcd25fdb417b7a7eb13cc9c344e42e6f9c1d8f79e41c7159a889d1519d",
+  "url": "https://osf.io/download/6p7uy/",
+  "provider_hashes": {
+   "md5": "be5e60ca146aa73568350dda153a3b4c",
+   "sha256": "d0552bbcd25fdb417b7a7eb13cc9c344e42e6f9c1d8f79e41c7159a889d1519d"
+  }
+ },
+ {
+  "file": "ID25/Philips_Achieva/Images/T1_non_contrast.nii.gz",
+  "bytes": 13369433,
+  "sha256": "5d444b6272db42a34e3872b6d727ab292b3d827a75dda583c91b9c1d875be656",
+  "url": "https://osf.io/download/60553368e8afef01395f6633/",
+  "provider_hashes": {
+   "md5": "ef4c3cfbc454ec408baed2ff17d7dc9c",
+   "sha256": "5d444b6272db42a34e3872b6d727ab292b3d827a75dda583c91b9c1d875be656"
+  }
+ },
+ {
+  "file": "ID25/Philips_Achieva/Labels/L1.nii.gz",
+  "bytes": 153817,
+  "sha256": "bc0fe98a61e5e7798fabfdfef2fdb070d6052e9a83424ef80727bd02b743fc62",
+  "url": "https://osf.io/download/6055339790bb4e01401533b6/",
+  "provider_hashes": {
+   "md5": "aaf76fe38640c8a64d26c7d6f4ed5738",
+   "sha256": "bc0fe98a61e5e7798fabfdfef2fdb070d6052e9a83424ef80727bd02b743fc62"
+  }
+ },
+ {
+  "file": "ID25/Philips_Achieva/Labels/L2.nii.gz",
+  "bytes": 171529,
+  "sha256": "5332b17fb22906157d3571add0cb00ed1aa5efce23cbbc8d0c7eff9a1f1d4c86",
+  "url": "https://osf.io/download/60553397c402cc0117979506/",
+  "provider_hashes": {
+   "md5": "a2c65d9b1bbbb12b2177322e08eadc9d",
+   "sha256": "5332b17fb22906157d3571add0cb00ed1aa5efce23cbbc8d0c7eff9a1f1d4c86"
+  }
+ },
+ {
+  "file": "ID25/Philips_Achieva/Labels/L3.nii.gz",
+  "bytes": 164164,
+  "sha256": "597ce9a4a89fde11e8ac10c819d1f47f8921d8b93d2c50dce617de02c515e7be",
+  "url": "https://osf.io/download/60553396e8afef01395f6696/",
+  "provider_hashes": {
+   "md5": "228dddd9f626d67f30266e4d6c679a6a",
+   "sha256": "597ce9a4a89fde11e8ac10c819d1f47f8921d8b93d2c50dce617de02c515e7be"
+  }
+ },
+ {
+  "file": "ID25/Philips_Achieva/Labels/L4.nii.gz",
+  "bytes": 159545,
+  "sha256": "d73efd6791ddf4fe2b1e0fa31fa3d21dc62acea1b58737b2f7596689bfee3253",
+  "url": "https://osf.io/download/60553399e8afef01385f3a56/",
+  "provider_hashes": {
+   "md5": "549c2f90e93d09305a804cc86be4c591",
+   "sha256": "d73efd6791ddf4fe2b1e0fa31fa3d21dc62acea1b58737b2f7596689bfee3253"
+  }
+ },
+ {
+  "file": "ID25/Philips_Achieva/Labels/L5.nii.gz",
+  "bytes": 164823,
+  "sha256": "cf06bc4b352a849d446ecd0cc10ba950473984b69ac09458e7982a39691620e6",
+  "url": "https://osf.io/download/6055339ae8afef01335f0e0d/",
+  "provider_hashes": {
+   "md5": "2c8ed10b5a99d2df6ddda220bbe893bd",
+   "sha256": "cf06bc4b352a849d446ecd0cc10ba950473984b69ac09458e7982a39691620e6"
+  }
+ },
+ {
+  "file": "ID25/Philips_Achieva/Labels/BS_L1_2.nii.gz",
+  "bytes": 118260,
+  "sha256": "e4310b36fb68def362a04b69aa160f99634b969902d6dd4fdad1f2d4348b98cf",
+  "url": "https://osf.io/download/60553399e8afef01325f22b9/",
+  "provider_hashes": {
+   "md5": "60a5f2799559c82ecf67498cecb857eb",
+   "sha256": "e4310b36fb68def362a04b69aa160f99634b969902d6dd4fdad1f2d4348b98cf"
+  }
+ },
+ {
+  "file": "ID25/Philips_Achieva/Labels/BS_L2_3.nii.gz",
+  "bytes": 156584,
+  "sha256": "4e9c923f5e98dc71c5251faccb53110f8ea5dd7805cd5e1d40b98a131aa6f044",
+  "url": "https://osf.io/download/6055339b90bb4e013d152210/",
+  "provider_hashes": {
+   "md5": "ac834171d9e7af97d4e49fb78e7cc92e",
+   "sha256": "4e9c923f5e98dc71c5251faccb53110f8ea5dd7805cd5e1d40b98a131aa6f044"
+  }
+ },
+ {
+  "file": "ID25/Philips_Achieva/Labels/BS_L3_4.nii.gz",
+  "bytes": 146026,
+  "sha256": "abb412c1df7bcd9d1992a41572334d32f4905ff2a46f3135c80883cc1d23ed71",
+  "url": "https://osf.io/download/6055339590bb4e013d152205/",
+  "provider_hashes": {
+   "md5": "787232cd51675acb0db497a2faa2a13e",
+   "sha256": "abb412c1df7bcd9d1992a41572334d32f4905ff2a46f3135c80883cc1d23ed71"
+  }
+ },
+ {
+  "file": "ID25/Philips_Achieva/Labels/BS_L4_5.nii.gz",
+  "bytes": 134465,
+  "sha256": "cfe4adb4b27acb0324966280ab0b01d2e76b30d9789a6849d4d5234a06930a0f",
+  "url": "https://osf.io/download/6055339590bb4e01401533af/",
+  "provider_hashes": {
+   "md5": "40759d3cf1c0d815999343fd5349fe02",
+   "sha256": "cfe4adb4b27acb0324966280ab0b01d2e76b30d9789a6849d4d5234a06930a0f"
+  }
+ },
+ {
+  "file": "ID19/Siemens_Avanto/Images/T1_non_contrast.nii.gz",
+  "bytes": 2658415,
+  "sha256": "ded20637f21b276d462b4d3e6936d2fcbbddfcaea3b51c6c769349bd44cd4396",
+  "url": "https://osf.io/download/60552ecde8afef01395f5b20/",
+  "provider_hashes": {
+   "md5": "f615641888f8add85996725d28d9a67c",
+   "sha256": "ded20637f21b276d462b4d3e6936d2fcbbddfcaea3b51c6c769349bd44cd4396"
+  }
+ },
+ {
+  "file": "ID19/Siemens_Avanto/Labels/L1.nii.gz",
+  "bytes": 22053,
+  "sha256": "14c621107d9a0cee96f49d94f3cb03e03d488df6d2c6a019948bac1eef7c2bbb",
+  "url": "https://osf.io/download/60552ef9c402cc011897b891/",
+  "provider_hashes": {
+   "md5": "5e0820c7a7deaf06e3eba8c7f1f301cb",
+   "sha256": "14c621107d9a0cee96f49d94f3cb03e03d488df6d2c6a019948bac1eef7c2bbb"
+  }
+ },
+ {
+  "file": "ID19/Siemens_Avanto/Labels/L2.nii.gz",
+  "bytes": 21774,
+  "sha256": "5b1b28d10cf225cfc95b562977dafb1c80644f6fa8d9e41dd2f6cf9db340171f",
+  "url": "https://osf.io/download/60552efac402cc011897b898/",
+  "provider_hashes": {
+   "md5": "791866fcce7251cf7fe22b5e6ef43a24",
+   "sha256": "5b1b28d10cf225cfc95b562977dafb1c80644f6fa8d9e41dd2f6cf9db340171f"
+  }
+ },
+ {
+  "file": "ID19/Siemens_Avanto/Labels/L3.nii.gz",
+  "bytes": 22387,
+  "sha256": "ef6217860d878a5e7e1a58138377fdd382b2c4838d2a7cac18a9519be8ea332a",
+  "url": "https://osf.io/download/60552efb90bb4e01411548e1/",
+  "provider_hashes": {
+   "md5": "7c99528a83a0340880ac90b4f0662888",
+   "sha256": "ef6217860d878a5e7e1a58138377fdd382b2c4838d2a7cac18a9519be8ea332a"
+  }
+ },
+ {
+  "file": "ID19/Siemens_Avanto/Labels/L4.nii.gz",
+  "bytes": 21777,
+  "sha256": "f00aca84bb927b11d760968fca8da07f0ca5a1979d15ee08f6af5a8190c51192",
+  "url": "https://osf.io/download/60552efbc402cc011897b89f/",
+  "provider_hashes": {
+   "md5": "7cfe8ad4adc0032edada7e8ed55fea5a",
+   "sha256": "f00aca84bb927b11d760968fca8da07f0ca5a1979d15ee08f6af5a8190c51192"
+  }
+ },
+ {
+  "file": "ID19/Siemens_Avanto/Labels/L5.nii.gz",
+  "bytes": 22637,
+  "sha256": "d616debddb28190333316519f2eebe78b019f951215f029a708a01dcd1b4f157",
+  "url": "https://osf.io/download/60552efcc402cc0113976a38/",
+  "provider_hashes": {
+   "md5": "395a6ca531f74f4badc1e737663575b4",
+   "sha256": "d616debddb28190333316519f2eebe78b019f951215f029a708a01dcd1b4f157"
+  }
+ },
+ {
+  "file": "ID19/Siemens_Avanto/Labels/BS_L1_2.nii.gz",
+  "bytes": 18739,
+  "sha256": "a5f15b1d48d481e4f48fa047eeb8a004f1d134b5d771c20f4b2f7484ec229881",
+  "url": "https://osf.io/download/60552efe90bb4e013d151dcf/",
+  "provider_hashes": {
+   "md5": "f705b506ab7aa677a6a3db7bac827a3e",
+   "sha256": "a5f15b1d48d481e4f48fa047eeb8a004f1d134b5d771c20f4b2f7484ec229881"
+  }
+ },
+ {
+  "file": "ID19/Siemens_Avanto/Labels/BS_L2_3.nii.gz",
+  "bytes": 19966,
+  "sha256": "089d166d1593a782eea7d84ba3c082b54423ecbca8b1e543fa650442b1bf1212",
+  "url": "https://osf.io/download/60552efdc402cc0114977d4c/",
+  "provider_hashes": {
+   "md5": "bffbd188230bb2276e4a6e29ce1f1b64",
+   "sha256": "089d166d1593a782eea7d84ba3c082b54423ecbca8b1e543fa650442b1bf1212"
+  }
+ },
+ {
+  "file": "ID19/Siemens_Avanto/Labels/BS_L3_4.nii.gz",
+  "bytes": 19544,
+  "sha256": "877768a16ea556507582a729266672e87e9a3aea787dba8d14c2e5ae3fd6701b",
+  "url": "https://osf.io/download/60552eff90bb4e01411548f0/",
+  "provider_hashes": {
+   "md5": "b73ceb0e30d2f69541956887d441c0e5",
+   "sha256": "877768a16ea556507582a729266672e87e9a3aea787dba8d14c2e5ae3fd6701b"
+  }
+ },
+ {
+  "file": "ID19/Siemens_Avanto/Labels/BS_L4_5.nii.gz",
+  "bytes": 18831,
+  "sha256": "3bb357800abbf3d30304d49a8f8a976483306dd8621142e2939a6739a3ca33fa",
+  "url": "https://osf.io/download/60552efac402cc0114977d42/",
+  "provider_hashes": {
+   "md5": "0d519daa745621e86fa973f65be919e8",
+   "sha256": "3bb357800abbf3d30304d49a8f8a976483306dd8621142e2939a6739a3ca33fa"
+  }
+ },
+ {
+  "file": "ID27/Philips_Achieva/Images/T1_non_contrast.nii.gz",
+  "bytes": 3125322,
+  "sha256": "c3c3705329bc4cee2120b0dcd3d840109652f27b3f0572672e03ed7c1fe235b2",
+  "url": "https://osf.io/download/r3d92/",
+  "provider_hashes": {
+   "md5": "8781e93f9ac2254025621f2861c963c5",
+   "sha256": "c3c3705329bc4cee2120b0dcd3d840109652f27b3f0572672e03ed7c1fe235b2"
+  }
+ },
+ {
+  "file": "ID27/Philips_Achieva/Labels/L1.nii.gz",
+  "bytes": 29711,
+  "sha256": "cffbe00801ddf3cb7b80f7155cda0282e50b90d3e2f41933c3781d4ed0616c8a",
+  "url": "https://osf.io/download/605534e6c402cc011897c851/",
+  "provider_hashes": {
+   "md5": "9e7df7606987924d8544b61a6da2c7be",
+   "sha256": "cffbe00801ddf3cb7b80f7155cda0282e50b90d3e2f41933c3781d4ed0616c8a"
+  }
+ },
+ {
+  "file": "ID27/Philips_Achieva/Labels/L2.nii.gz",
+  "bytes": 29761,
+  "sha256": "17cfea00babc4ac4dbdd9e81b09e5e0e35794f6a9dd46e8b9e26772235cbaf75",
+  "url": "https://osf.io/download/605534e6c402cc011897c857/",
+  "provider_hashes": {
+   "md5": "b593cb15943e9924b4b74c2c23c3cdde",
+   "sha256": "17cfea00babc4ac4dbdd9e81b09e5e0e35794f6a9dd46e8b9e26772235cbaf75"
+  }
+ },
+ {
+  "file": "ID27/Philips_Achieva/Labels/L3.nii.gz",
+  "bytes": 30459,
+  "sha256": "796eee16c253974bd70ee56d4943a1281129edfbf34e3332c5e37a3804e93deb",
+  "url": "https://osf.io/download/605534e6c402cc0117979705/",
+  "provider_hashes": {
+   "md5": "f3b4107d829648a8c8ed37483c9e361d",
+   "sha256": "796eee16c253974bd70ee56d4943a1281129edfbf34e3332c5e37a3804e93deb"
+  }
+ },
+ {
+  "file": "ID27/Philips_Achieva/Labels/L4.nii.gz",
+  "bytes": 32854,
+  "sha256": "508d8f1eaa1aea809d2d0ade2f856fdbdc517a430a009621126cde8fa0a320f5",
+  "url": "https://osf.io/download/605534e8c402cc011897c865/",
+  "provider_hashes": {
+   "md5": "57bf2e86b91065b5d28a8fdff24a8fae",
+   "sha256": "508d8f1eaa1aea809d2d0ade2f856fdbdc517a430a009621126cde8fa0a320f5"
+  }
+ },
+ {
+  "file": "ID27/Philips_Achieva/Labels/L5.nii.gz",
+  "bytes": 40244,
+  "sha256": "b5a2a86215eb0c7d984859dbbdb2447cb5527a32cfa49003e99720aefe76be76",
+  "url": "https://osf.io/download/605534ebc402cc011897c86d/",
+  "provider_hashes": {
+   "md5": "f767f82a98cd596cd29b2cd513c64d35",
+   "sha256": "b5a2a86215eb0c7d984859dbbdb2447cb5527a32cfa49003e99720aefe76be76"
+  }
+ },
+ {
+  "file": "ID27/Philips_Achieva/Labels/BS_L1_2.nii.gz",
+  "bytes": 26798,
+  "sha256": "05f0c07a49f0af1a8890a2071058eb288c4cc394cd7ca7dfeaa8b9bd65647b13",
+  "url": "https://osf.io/download/605534e990bb4e01411555e6/",
+  "provider_hashes": {
+   "md5": "db7f5565f8e654737464a106cf4d91cd",
+   "sha256": "05f0c07a49f0af1a8890a2071058eb288c4cc394cd7ca7dfeaa8b9bd65647b13"
+  }
+ },
+ {
+  "file": "ID27/Philips_Achieva/Labels/BS_L2_3.nii.gz",
+  "bytes": 26245,
+  "sha256": "32710e0500ab9cb3e064004b41d00e545ede8fa95eff30293fb45d874bcb2570",
+  "url": "https://osf.io/download/605534eb90bb4e01401535de/",
+  "provider_hashes": {
+   "md5": "d3bd064e22066c4afb45af62f60b7009",
+   "sha256": "32710e0500ab9cb3e064004b41d00e545ede8fa95eff30293fb45d874bcb2570"
+  }
+ },
+ {
+  "file": "ID27/Philips_Achieva/Labels/BS_L3_4.nii.gz",
+  "bytes": 28041,
+  "sha256": "2fb988535c84e7639350e28af4afadce6dce4347c72c32a7c7e2cb40ed1661b9",
+  "url": "https://osf.io/download/605534e790bb4e013d15236a/",
+  "provider_hashes": {
+   "md5": "7d8ca66d5086c80e6b450d0a7f8040e5",
+   "sha256": "2fb988535c84e7639350e28af4afadce6dce4347c72c32a7c7e2cb40ed1661b9"
+  }
+ },
+ {
+  "file": "ID27/Philips_Achieva/Labels/BS_L4_5.nii.gz",
+  "bytes": 30558,
+  "sha256": "06e0a4ed0abba9473dc10b8379623809f4ac1f269002c73f0a0190043be7eec3",
+  "url": "https://osf.io/download/605534e7e8afef01395f69ec/",
+  "provider_hashes": {
+   "md5": "b995284063946600446be8d4bd857e87",
+   "sha256": "06e0a4ed0abba9473dc10b8379623809f4ac1f269002c73f0a0190043be7eec3"
+  }
+ },
+ {
+  "file": "ID12/Philips_Achieva/Images/T1_non_contrast.nii.gz",
+  "bytes": 13601428,
+  "sha256": "cd12b56c849429ecbe174a3fb96a3f0311c1cf49de96a95a272e1539f0c865d5",
+  "url": "https://osf.io/download/psjn9/",
+  "provider_hashes": {
+   "md5": "d7af6c18aec8e7854c3aa866c281362b",
+   "sha256": "cd12b56c849429ecbe174a3fb96a3f0311c1cf49de96a95a272e1539f0c865d5"
+  }
+ },
+ {
+  "file": "ID12/Philips_Achieva/Labels/L1.nii.gz",
+  "bytes": 176775,
+  "sha256": "b4480f5c8b71f053fdd5f8092389a7b5dfa29770dd22346d91cdda50f1193ab0",
+  "url": "https://osf.io/download/ekhba/",
+  "provider_hashes": {
+   "md5": "bb11e2feecbfb65deab503b18e80d69b",
+   "sha256": "b4480f5c8b71f053fdd5f8092389a7b5dfa29770dd22346d91cdda50f1193ab0"
+  }
+ },
+ {
+  "file": "ID12/Philips_Achieva/Labels/L2.nii.gz",
+  "bytes": 169561,
+  "sha256": "07e9c983dd53908e76d99d78db70fe778292a6d42abedb29adf15c9a15d019f8",
+  "url": "https://osf.io/download/w4rfu/",
+  "provider_hashes": {
+   "md5": "c1ff38b725b86f4658e8416481abd9c5",
+   "sha256": "07e9c983dd53908e76d99d78db70fe778292a6d42abedb29adf15c9a15d019f8"
+  }
+ },
+ {
+  "file": "ID12/Philips_Achieva/Labels/L3.nii.gz",
+  "bytes": 173052,
+  "sha256": "a75621a4a381de9db3c3accd2db967846fc89521ab52f02ac7751a44c668511e",
+  "url": "https://osf.io/download/93qz4/",
+  "provider_hashes": {
+   "md5": "d76f271683c7a3e3a154843a67216fef",
+   "sha256": "a75621a4a381de9db3c3accd2db967846fc89521ab52f02ac7751a44c668511e"
+  }
+ },
+ {
+  "file": "ID12/Philips_Achieva/Labels/L4.nii.gz",
+  "bytes": 186189,
+  "sha256": "eab4201cc8d25cc2a42b372489f7ebf3797d9a44970e79e40856bd8cf669ad50",
+  "url": "https://osf.io/download/pkxeu/",
+  "provider_hashes": {
+   "md5": "5bceab66b03851a70d896e872dfc7d8f",
+   "sha256": "eab4201cc8d25cc2a42b372489f7ebf3797d9a44970e79e40856bd8cf669ad50"
+  }
+ },
+ {
+  "file": "ID12/Philips_Achieva/Labels/L5.nii.gz",
+  "bytes": 178640,
+  "sha256": "ba1052707c30def3469fcb7b8337946302dd50477edcb0007e308195f43a7384",
+  "url": "https://osf.io/download/jxv29/",
+  "provider_hashes": {
+   "md5": "6fae63c80944dd42fa4e0fe68a1f3ff4",
+   "sha256": "ba1052707c30def3469fcb7b8337946302dd50477edcb0007e308195f43a7384"
+  }
+ },
+ {
+  "file": "ID12/Philips_Achieva/Labels/BS_L1_2.nii.gz",
+  "bytes": 110115,
+  "sha256": "a252a51199b563c44b1ff1cbe031402ab5d2b27b238be45501f20663fa132ca0",
+  "url": "https://osf.io/download/4pzjq/",
+  "provider_hashes": {
+   "md5": "ae78b5e4b4c44f2f98bf16ef2ee69dad",
+   "sha256": "a252a51199b563c44b1ff1cbe031402ab5d2b27b238be45501f20663fa132ca0"
+  }
+ },
+ {
+  "file": "ID12/Philips_Achieva/Labels/BS_L2_3.nii.gz",
+  "bytes": 122520,
+  "sha256": "a9440a5ededb07b8ded0805a1bb3700540273490951a014ad142e404f0551992",
+  "url": "https://osf.io/download/gm4f5/",
+  "provider_hashes": {
+   "md5": "202a7fb7fd67e7a5097c134208a94c1f",
+   "sha256": "a9440a5ededb07b8ded0805a1bb3700540273490951a014ad142e404f0551992"
+  }
+ },
+ {
+  "file": "ID12/Philips_Achieva/Labels/BS_L3_4.nii.gz",
+  "bytes": 122197,
+  "sha256": "8367eb245d10ab1b5047a8e3a7a211884a0617aa9efc6dcc4cdb1aae650ea152",
+  "url": "https://osf.io/download/gn9vx/",
+  "provider_hashes": {
+   "md5": "8d0cb8f2c15ff8912640091b09775832",
+   "sha256": "8367eb245d10ab1b5047a8e3a7a211884a0617aa9efc6dcc4cdb1aae650ea152"
+  }
+ },
+ {
+  "file": "ID12/Philips_Achieva/Labels/BS_L4_5.nii.gz",
+  "bytes": 181691,
+  "sha256": "d6bd2d8153d0bf7697f38cfbf73d1dba9a46948d2c862511ace3241f7e399904",
+  "url": "https://osf.io/download/7npty/",
+  "provider_hashes": {
+   "md5": "f829913068320f5d03c23006cce4f03f",
+   "sha256": "d6bd2d8153d0bf7697f38cfbf73d1dba9a46948d2c862511ace3241f7e399904"
+  }
+ },
+ {
+  "file": "ID20/Philips_Achieva/Images/T1_non_contrast.nii.gz",
+  "bytes": 6025686,
+  "sha256": "7257b7a0b1729d7764bd0b6148a363fe5d397b5a3ce8d7846fd88b4303be5a07",
+  "url": "https://osf.io/download/60552f5c90bb4e01411549af/",
+  "provider_hashes": {
+   "md5": "154f15c2557bcd0e91473f95e512683c",
+   "sha256": "7257b7a0b1729d7764bd0b6148a363fe5d397b5a3ce8d7846fd88b4303be5a07"
+  }
+ },
+ {
+  "file": "ID20/Philips_Achieva/Labels/L1.nii.gz",
+  "bytes": 65161,
+  "sha256": "2708bd76ba07d76ba61b013248c8f101047efb8b243b2597211115091ca6ccb0",
+  "url": "https://osf.io/download/60552f79c402cc011897b9ce/",
+  "provider_hashes": {
+   "md5": "b1688bcf443546be239a3a2b5b702871",
+   "sha256": "2708bd76ba07d76ba61b013248c8f101047efb8b243b2597211115091ca6ccb0"
+  }
+ },
+ {
+  "file": "ID20/Philips_Achieva/Labels/L2.nii.gz",
+  "bytes": 66497,
+  "sha256": "5963e98258fe780f62b8d5f10eaea5ad01b7534e15ad94e8bb306246f6bf5c05",
+  "url": "https://osf.io/download/60552f79e8afef01385f34e6/",
+  "provider_hashes": {
+   "md5": "9059d0c344b38dc429977a8a8a856be7",
+   "sha256": "5963e98258fe780f62b8d5f10eaea5ad01b7534e15ad94e8bb306246f6bf5c05"
+  }
+ },
+ {
+  "file": "ID20/Philips_Achieva/Labels/L3.nii.gz",
+  "bytes": 68899,
+  "sha256": "aa1598afbdeafb19cac5b5c3e94fc72caf2f09ef04cf5151582cba4acd5739cb",
+  "url": "https://osf.io/download/60552f7ac402cc011897b9d6/",
+  "provider_hashes": {
+   "md5": "b9d71daf6528d6d38792780cf37ec337",
+   "sha256": "aa1598afbdeafb19cac5b5c3e94fc72caf2f09ef04cf5151582cba4acd5739cb"
+  }
+ },
+ {
+  "file": "ID20/Philips_Achieva/Labels/L4.nii.gz",
+  "bytes": 72187,
+  "sha256": "e55006176f80ce9f9906ef95e9a18d341381b7df90d6d117f3fff024e196b70d",
+  "url": "https://osf.io/download/60552f79e8afef01395f5ca5/",
+  "provider_hashes": {
+   "md5": "cb84225a7f777eb3714f7f7caba358dd",
+   "sha256": "e55006176f80ce9f9906ef95e9a18d341381b7df90d6d117f3fff024e196b70d"
+  }
+ },
+ {
+  "file": "ID20/Philips_Achieva/Labels/L5.nii.gz",
+  "bytes": 71574,
+  "sha256": "25ff23dd78da3ebc91c33af309f94000519bd406c42b3d5491c8918f28b2de2a",
+  "url": "https://osf.io/download/60552f7cc402cc011897b9e0/",
+  "provider_hashes": {
+   "md5": "cc39d7a963054362d5cf46b40ce913ae",
+   "sha256": "25ff23dd78da3ebc91c33af309f94000519bd406c42b3d5491c8918f28b2de2a"
+  }
+ },
+ {
+  "file": "ID20/Philips_Achieva/Labels/BS_L1_2.nii.gz",
+  "bytes": 50345,
+  "sha256": "a3785c0b1acd784b490e242476e7ee5758592fd1baecbb28064fd4901b1573b2",
+  "url": "https://osf.io/download/60552f7ce8afef01385f34ef/",
+  "provider_hashes": {
+   "md5": "b353906e5734249aaf7f1acbdc014a3d",
+   "sha256": "a3785c0b1acd784b490e242476e7ee5758592fd1baecbb28064fd4901b1573b2"
+  }
+ },
+ {
+  "file": "ID20/Philips_Achieva/Labels/BS_L2_3.nii.gz",
+  "bytes": 53812,
+  "sha256": "f0265b0609b4514f13fcd81cacecf235bf6f408b64b2fbce57ead4ace5e2ee45",
+  "url": "https://osf.io/download/60552f7de8afef01325f1fcc/",
+  "provider_hashes": {
+   "md5": "bed70a146713c74ae5ac78cfb94f1884",
+   "sha256": "f0265b0609b4514f13fcd81cacecf235bf6f408b64b2fbce57ead4ace5e2ee45"
+  }
+ },
+ {
+  "file": "ID20/Philips_Achieva/Labels/BS_L3_4.nii.gz",
+  "bytes": 56641,
+  "sha256": "5789782e4bfbdae39046971f7fddf6a8fb6a3b16b3337f83d4f545e10ad6c85c",
+  "url": "https://osf.io/download/60552f7fe8afef01325f1fd5/",
+  "provider_hashes": {
+   "md5": "14c352d4ffc3471482c48e9fb7c6ee41",
+   "sha256": "5789782e4bfbdae39046971f7fddf6a8fb6a3b16b3337f83d4f545e10ad6c85c"
+  }
+ },
+ {
+  "file": "ID20/Philips_Achieva/Labels/BS_L4_5.nii.gz",
+  "bytes": 54881,
+  "sha256": "f1f2cd92965883888d2ff6676ca292b4b466bbafe30ec36d07068c6f087c2066",
+  "url": "https://osf.io/download/60552f7ae8afef01335f0cc3/",
+  "provider_hashes": {
+   "md5": "0b694b70080f9f6e9b086e4d58ca1505",
+   "sha256": "f1f2cd92965883888d2ff6676ca292b4b466bbafe30ec36d07068c6f087c2066"
+  }
+ },
+ {
+  "file": "ID05/Siemens_Verio/Images/T1_non_contrast.nii.gz",
+  "bytes": 4781390,
+  "sha256": "8c1ce3ae1ef3bc536d40eb127ce95272ad0155d9e3320e8ff79c34f18e2ac0d4",
+  "url": "https://osf.io/download/vumrg/",
+  "provider_hashes": {
+   "md5": "9edf85f502dd24bf4a381db92ee1e893",
+   "sha256": "8c1ce3ae1ef3bc536d40eb127ce95272ad0155d9e3320e8ff79c34f18e2ac0d4"
+  }
+ },
+ {
+  "file": "ID05/Siemens_Verio/Labels/L1.nii.gz",
+  "bytes": 35883,
+  "sha256": "8cd855dc348660c81282e70be5619386e63d54fa4a8822e4b3ca59209522e677",
+  "url": "https://osf.io/download/cv84a/",
+  "provider_hashes": {
+   "md5": "787ba87fa24c330db7b344775cf1ba5c",
+   "sha256": "8cd855dc348660c81282e70be5619386e63d54fa4a8822e4b3ca59209522e677"
+  }
+ },
+ {
+  "file": "ID05/Siemens_Verio/Labels/L2.nii.gz",
+  "bytes": 36518,
+  "sha256": "372272375be81033fc7488362231ba91f14098afd95b2f5fee26bd50b9b629d8",
+  "url": "https://osf.io/download/pqwr6/",
+  "provider_hashes": {
+   "md5": "b76801754de38c1102872c25a9f8a4fa",
+   "sha256": "372272375be81033fc7488362231ba91f14098afd95b2f5fee26bd50b9b629d8"
+  }
+ },
+ {
+  "file": "ID05/Siemens_Verio/Labels/L3.nii.gz",
+  "bytes": 37583,
+  "sha256": "8cdc08023b584bd6d298094e755726444019485522c8e473cf32a5b424694f5b",
+  "url": "https://osf.io/download/rmbs7/",
+  "provider_hashes": {
+   "md5": "e2e84a85ba8d10b7756776462d4d1848",
+   "sha256": "8cdc08023b584bd6d298094e755726444019485522c8e473cf32a5b424694f5b"
+  }
+ },
+ {
+  "file": "ID05/Siemens_Verio/Labels/L4.nii.gz",
+  "bytes": 36933,
+  "sha256": "c532b7c2e0a50645e76da0f089de9a3d754872625f21219f308311ccff8e6f5a",
+  "url": "https://osf.io/download/rxc47/",
+  "provider_hashes": {
+   "md5": "693bfd60e754806df86a905fbf7a7aeb",
+   "sha256": "c532b7c2e0a50645e76da0f089de9a3d754872625f21219f308311ccff8e6f5a"
+  }
+ },
+ {
+  "file": "ID05/Siemens_Verio/Labels/L5.nii.gz",
+  "bytes": 37189,
+  "sha256": "93891263f3c30fa4ede1d0b6f9fe8577f2035311d887b540a2f82a95a2d7a21e",
+  "url": "https://osf.io/download/d2u79/",
+  "provider_hashes": {
+   "md5": "5491021662ad7923e8d898a292191c11",
+   "sha256": "93891263f3c30fa4ede1d0b6f9fe8577f2035311d887b540a2f82a95a2d7a21e"
+  }
+ },
+ {
+  "file": "ID05/Siemens_Verio/Labels/BS_L1_2.nii.gz",
+  "bytes": 23915,
+  "sha256": "ffe521baef61e22099169e176947b125d8cc3bf5a89a05d6d71490d6a9ed8108",
+  "url": "https://osf.io/download/pzjxf/",
+  "provider_hashes": {
+   "md5": "7edb6b56051fbb32b192f115ce06535d",
+   "sha256": "ffe521baef61e22099169e176947b125d8cc3bf5a89a05d6d71490d6a9ed8108"
+  }
+ },
+ {
+  "file": "ID05/Siemens_Verio/Labels/BS_L2_3.nii.gz",
+  "bytes": 25362,
+  "sha256": "220fa5b9722709031b84a01a7db7978480aa13b5cbec8613e3353a4190a77266",
+  "url": "https://osf.io/download/qx2r7/",
+  "provider_hashes": {
+   "md5": "b4fbcd8804e5fcbdc6056277b16d555d",
+   "sha256": "220fa5b9722709031b84a01a7db7978480aa13b5cbec8613e3353a4190a77266"
+  }
+ },
+ {
+  "file": "ID05/Siemens_Verio/Labels/BS_L3_4.nii.gz",
+  "bytes": 26438,
+  "sha256": "a66bcc5d196503836441c379f4bfd128c34fcb253871767cfc6e9be6def69fe2",
+  "url": "https://osf.io/download/jwvcu/",
+  "provider_hashes": {
+   "md5": "67c188c224ee6821538c0f77fbc36100",
+   "sha256": "a66bcc5d196503836441c379f4bfd128c34fcb253871767cfc6e9be6def69fe2"
+  }
+ },
+ {
+  "file": "ID05/Siemens_Verio/Labels/BS_L4_5.nii.gz",
+  "bytes": 26925,
+  "sha256": "af277ea09851b39eb0ce9fe84fd6d732a42ffffec9417de95b08ee74a2d94102",
+  "url": "https://osf.io/download/cp95t/",
+  "provider_hashes": {
+   "md5": "ca39ff74126ff363074a5344556532c0",
+   "sha256": "af277ea09851b39eb0ce9fe84fd6d732a42ffffec9417de95b08ee74a2d94102"
+  }
+ },
+ {
+  "file": "ID33/Philips_Achieva/Images/T1_non_contrast.nii.gz",
+  "bytes": 9049172,
+  "sha256": "78de67f1d11be6d8a017e0f6d255c941b4fd26391fa5c68dc8404f7159d9a492",
+  "url": "https://osf.io/download/60553842e8afef01385f417d/",
+  "provider_hashes": {
+   "md5": "42e86b3461ec5da6e2112c53794e9e71",
+   "sha256": "78de67f1d11be6d8a017e0f6d255c941b4fd26391fa5c68dc8404f7159d9a492"
+  }
+ },
+ {
+  "file": "ID33/Philips_Achieva/Labels/L1.nii.gz",
+  "bytes": 96792,
+  "sha256": "c706d6236c2747f654f3a5941158080b8dca7ea2e0601b47df6129e644adc0f1",
+  "url": "https://osf.io/download/6055385290bb4e013d152701/",
+  "provider_hashes": {
+   "md5": "22bd7c654cceeb41ddd07c2439ae8cd5",
+   "sha256": "c706d6236c2747f654f3a5941158080b8dca7ea2e0601b47df6129e644adc0f1"
+  }
+ },
+ {
+  "file": "ID33/Philips_Achieva/Labels/L2.nii.gz",
+  "bytes": 106294,
+  "sha256": "2fea055cf0b029fcfb1a0261131cd85685b03dc3e165a4b1a9100e2b640b8c13",
+  "url": "https://osf.io/download/60553852e8afef01325f262f/",
+  "provider_hashes": {
+   "md5": "713c2e5392f4b3443317e01e6bd303f0",
+   "sha256": "2fea055cf0b029fcfb1a0261131cd85685b03dc3e165a4b1a9100e2b640b8c13"
+  }
+ },
+ {
+  "file": "ID33/Philips_Achieva/Labels/L3.nii.gz",
+  "bytes": 110015,
+  "sha256": "0145857f0a60d25494217145685ad6a1cf78c227f5320ad7145d8e3a78fc7a99",
+  "url": "https://osf.io/download/60553853c402cc011497840b/",
+  "provider_hashes": {
+   "md5": "c481ae50fc73e57d3c94195c2c8b6856",
+   "sha256": "0145857f0a60d25494217145685ad6a1cf78c227f5320ad7145d8e3a78fc7a99"
+  }
+ },
+ {
+  "file": "ID33/Philips_Achieva/Labels/L4.nii.gz",
+  "bytes": 117289,
+  "sha256": "5afcddcde3bd8a7786e6d252d4ae876e4e4c3f5dc7d2b5a7179a0db980884042",
+  "url": "https://osf.io/download/60553854c402cc011897d30d/",
+  "provider_hashes": {
+   "md5": "a378f76036d1b3613eb282a7cf7cc41b",
+   "sha256": "5afcddcde3bd8a7786e6d252d4ae876e4e4c3f5dc7d2b5a7179a0db980884042"
+  }
+ },
+ {
+  "file": "ID33/Philips_Achieva/Labels/L5.nii.gz",
+  "bytes": 103260,
+  "sha256": "db94980fae53501bb76515fbc32139ce084f2e1322ce9d24179f319f61d3d98a",
+  "url": "https://osf.io/download/6055385590bb4e0141155e44/",
+  "provider_hashes": {
+   "md5": "965aafb9dc2783a2f7951d63338fb2dd",
+   "sha256": "db94980fae53501bb76515fbc32139ce084f2e1322ce9d24179f319f61d3d98a"
+  }
+ },
+ {
+  "file": "ID33/Philips_Achieva/Labels/BS_L1_2.nii.gz",
+  "bytes": 86102,
+  "sha256": "a90f0872f41df6ec7740c4bd2d57c17e56650a8b937653296e636c01d61cb58a",
+  "url": "https://osf.io/download/60553855c402cc0117979d64/",
+  "provider_hashes": {
+   "md5": "544de071c65659b5fa204191d487d6b0",
+   "sha256": "a90f0872f41df6ec7740c4bd2d57c17e56650a8b937653296e636c01d61cb58a"
+  }
+ },
+ {
+  "file": "ID33/Philips_Achieva/Labels/BS_L2_3.nii.gz",
+  "bytes": 90174,
+  "sha256": "8a0eb2b5bf4f2df0d3ea2410b6e54fcaef3863fd4eae78bc3f54fc91657ec7d7",
+  "url": "https://osf.io/download/60553856c402cc011897d31a/",
+  "provider_hashes": {
+   "md5": "cc999ef7017dc05af17d92f5b15598a2",
+   "sha256": "8a0eb2b5bf4f2df0d3ea2410b6e54fcaef3863fd4eae78bc3f54fc91657ec7d7"
+  }
+ },
+ {
+  "file": "ID33/Philips_Achieva/Labels/BS_L3_4.nii.gz",
+  "bytes": 94869,
+  "sha256": "5e4555f7b7c26c7289ef981ff05b5c94c6268c23ffb292b47ce0322525e77907",
+  "url": "https://osf.io/download/6055385190bb4e0141155e33/",
+  "provider_hashes": {
+   "md5": "0a073751ba4fc382bd559636c6f9d83a",
+   "sha256": "5e4555f7b7c26c7289ef981ff05b5c94c6268c23ffb292b47ce0322525e77907"
+  }
+ },
+ {
+  "file": "ID33/Philips_Achieva/Labels/BS_L4_5.nii.gz",
+  "bytes": 102829,
+  "sha256": "f7d2ba3d884609aa086458be30d72426ea4b9b994651f0ddcba54d0b414bfac6",
+  "url": "https://osf.io/download/60553850c402cc0117979d4a/",
+  "provider_hashes": {
+   "md5": "e38ad5196916a2d5cffffc32bac0b907",
+   "sha256": "f7d2ba3d884609aa086458be30d72426ea4b9b994651f0ddcba54d0b414bfac6"
+  }
+ }
+]

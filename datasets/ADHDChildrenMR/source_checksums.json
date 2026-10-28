@@ -1,0 +1,289 @@
+[
+ {
+  "id": "sub-01",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-01/ses-T1/anat/sub-01_ses-T1_T1w.nii.gz",
+  "bytes": 8852203,
+  "sha256": "105f185473b796910d133d9f574689f51042dc0793520ee15eb87d0140f3f439",
+  "etag": "\"8850adc3b84b728f70cb83fe98f3afde\""
+ },
+ {
+  "id": "sub-02",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-02/ses-T1/anat/sub-02_ses-T1_T1w.nii.gz",
+  "bytes": 8470886,
+  "sha256": "1fb1f894d536b7bb8b2c4921139fd46bf2afd135b9eb262640484736877c34cb",
+  "etag": "\"2c57d7109c2135c3975b3c62b67c01ce\""
+ },
+ {
+  "id": "sub-04",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-04/ses-T1/anat/sub-04_ses-T1_T1w.nii.gz",
+  "bytes": 8857362,
+  "sha256": "e24f2c01e979936f51a369424e061c511dc1013869361bb8c4aac6150f374d04",
+  "etag": "\"625b7b8a209b4b5b92b3a0d0d9e0667a\""
+ },
+ {
+  "id": "sub-05",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-05/ses-T1/anat/sub-05_ses-T1_T1w.nii.gz",
+  "bytes": 7757557,
+  "sha256": "317b432fe83b331b1855a115adc1fc92cb5a9e08ec95e37e366bf7fc0a1b7b52",
+  "etag": "\"f9a9e6816557bfaffee9c539055d6f01\""
+ },
+ {
+  "id": "sub-06",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-06/ses-T1/anat/sub-06_ses-T1_T1w.nii.gz",
+  "bytes": 7352080,
+  "sha256": "4b3cfec36e4496fa2d23f1fce766fec8f722d25ee47bad4e99866abfc0a81eef",
+  "etag": "\"213210624dbbaef59cae039b1076bc8d\""
+ },
+ {
+  "id": "sub-08",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-08/ses-T1/anat/sub-08_ses-T1_T1w.nii.gz",
+  "bytes": 7749049,
+  "sha256": "181bccd49d403715a9e34a2adf708e1a37346b868a2688f416713c20fe134cea",
+  "etag": "\"e766ab87ac053166051c185c4c0edac0\""
+ },
+ {
+  "id": "sub-09",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-09/ses-T1/anat/sub-09_ses-T1_T1w.nii.gz",
+  "bytes": 8814693,
+  "sha256": "e60755426c0dbda333090802eef0250a91b7aa1bdacf48962d0f9fb3688ab9da",
+  "etag": "\"c0a8f01606b742ecc20dcfcebe4457b5\""
+ },
+ {
+  "id": "sub-10",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-10/ses-T1/anat/sub-10_ses-T1_T1w.nii.gz",
+  "bytes": 7963844,
+  "sha256": "78925548192a69851da7fab682ab6e34491d409769d900a2f1a9e91f0307296b",
+  "etag": "\"a13a249451b87f8edbf5787f985504cd\""
+ },
+ {
+  "id": "sub-11",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-11/ses-T1/anat/sub-11_ses-T1_T1w.nii.gz",
+  "bytes": 7243306,
+  "sha256": "d4336c810da38d391cc8a01f7dab1044c7e46ae3c22a0dc17e9b51d3cf816bfd",
+  "etag": "\"384ab7994fefbd0825b4d31d75878c1b\""
+ },
+ {
+  "id": "sub-12",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-12/ses-T1/anat/sub-12_ses-T1_T1w.nii.gz",
+  "bytes": 7741916,
+  "sha256": "df70c38ea0f1bd6fe9acf9eff45c0ff10938b69f779dd313748f4540a2b8f49e",
+  "etag": "\"87b8b4cdd83b7f004d8cc79eb86d1021\""
+ },
+ {
+  "id": "sub-13",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-13/ses-T1/anat/sub-13_ses-T1_T1w.nii.gz",
+  "bytes": 8480783,
+  "sha256": "c69c356cc27e30f4a0ca772af6679bfa67816d6c7de49ecc97888e93124e2d5a",
+  "etag": "\"f6085ca7e0ed1a235a04fafa721bb829\""
+ },
+ {
+  "id": "sub-14",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-14/ses-T1/anat/sub-14_ses-T1_T1w.nii.gz",
+  "bytes": 8455911,
+  "sha256": "1c19a9bbdbc75fc32d00c7f77ef25b661d239e5283fc973dba5bea5d277879d1",
+  "etag": "\"9da5b3aa4644208928af62ccf41f264f\""
+ },
+ {
+  "id": "sub-17",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-17/ses-T1/anat/sub-17_ses-T1_T1w.nii.gz",
+  "bytes": 8380110,
+  "sha256": "9fd98574f368802b372a4c4bc7f64737012e97e29bedcb8d0036741ad583b8bf",
+  "etag": "\"bc9082730184841fbe3c73e0812b0279\""
+ },
+ {
+  "id": "sub-23",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-23/ses-T1/anat/sub-23_ses-T1_T1w.nii.gz",
+  "bytes": 7567579,
+  "sha256": "ae2c7bca7751ae6ed56d6abb61c4c7affa1ee3ec66c4b67968a779bf4d65156d",
+  "etag": "\"b5a19b1f9e53ffa181108098b6850d23\""
+ },
+ {
+  "id": "sub-24",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-24/ses-T1/anat/sub-24_ses-T1_T1w.nii.gz",
+  "bytes": 7655563,
+  "sha256": "3a03822f7b10d0d55f82427173589bcd7acfc4cf90d030304db3d1c892b75f50",
+  "etag": "\"25a42ee7b2abc2b45e19c5ee4410672b\""
+ },
+ {
+  "id": "sub-25",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-25/ses-T1/anat/sub-25_ses-T1_T1w.nii.gz",
+  "bytes": 8535754,
+  "sha256": "7f524b554718941def33131bb04ff66b4d08e57439eb91dd9fb6a41515b28440",
+  "etag": "\"e3038b838f9afe985bb2024e4f08a6b3\""
+ },
+ {
+  "id": "sub-27",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-27/ses-T1/anat/sub-27_ses-T1_T1w.nii.gz",
+  "bytes": 6288165,
+  "sha256": "f4e33d3adb8d03a9d13085d7ce20b06b7e50ccc3cf3ec6fa4ea9aa822b5b1c78",
+  "etag": "\"a7311c12d094d9031419aa4ee42f2503\""
+ },
+ {
+  "id": "sub-29",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-29/ses-T1/anat/sub-29_ses-T1_T1w.nii.gz",
+  "bytes": 8657426,
+  "sha256": "a0c60bfc89b9f5e141c1ab425e10d729aeba43e0ce1f0a279aad7f4930ebe540",
+  "etag": "\"9f990d8d1cb4fd53e0915c1dbe42011a\""
+ },
+ {
+  "id": "sub-30",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-30/ses-T1/anat/sub-30_ses-T1_T1w.nii.gz",
+  "bytes": 8007210,
+  "sha256": "eb51130af982ad3c366b13c2b03479ab22a0e70fdb48caf200afc07bb893a3b3",
+  "etag": "\"d18c27661fba7704b02c7814efaa91ff\""
+ },
+ {
+  "id": "sub-32",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-32/ses-T1/anat/sub-32_ses-T1_T1w.nii.gz",
+  "bytes": 8139573,
+  "sha256": "ef62b57bd3def3cdf36a6d09816b499e999986b3d4740b1d7fe828aa49f4edc2",
+  "etag": "\"0ed22e056ea7ff0d1fc168c4f9938b95\""
+ },
+ {
+  "id": "sub-33",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-33/ses-T1/anat/sub-33_ses-T1_T1w.nii.gz",
+  "bytes": 8269554,
+  "sha256": "3173210fc4fc7b0b1907638b8bde01b2afbac0086ae7481b8ad2f08e729b3d25",
+  "etag": "\"7104d2d835518cefd62cee2a0b73e9c2\""
+ },
+ {
+  "id": "sub-41",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-41/ses-T1/anat/sub-41_ses-T1_T1w.nii.gz",
+  "bytes": 6677643,
+  "sha256": "9c7e212874a7f88d0dda7a880bc59ba61187552663e014f12b86aecb8acc1369",
+  "etag": "\"c45f701c104152cec4fd6e6828b55f1e\""
+ },
+ {
+  "id": "sub-44",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-44/ses-T1/anat/sub-44_ses-T1_T1w.nii.gz",
+  "bytes": 8793263,
+  "sha256": "8d3f91bdf80395a7b7e9aaee08ab87b7a18a4520b5e8cdb98417d3b757b0eb2b",
+  "etag": "\"d0d57cfacafb3c0bf48eebc0e1213362\""
+ },
+ {
+  "id": "sub-50",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-50/ses-T1/anat/sub-50_ses-T1_T1w.nii.gz",
+  "bytes": 8338333,
+  "sha256": "2366605319b299f40ef25b534201b5115fb1ad1cf760bb0ba57b6b154d1745ac",
+  "etag": "\"79eb5d36c0f8c937ed6c7f941423b841\""
+ },
+ {
+  "id": "sub-52",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-52/ses-T1/anat/sub-52_ses-T1_T1w.nii.gz",
+  "bytes": 7882313,
+  "sha256": "3d8f431862ea3c168e547d01308b03ae5d898d82f94237be1f26cf074d6b72ac",
+  "etag": "\"e6644589adc3f04bd89841b7a21782fb\""
+ },
+ {
+  "id": "sub-54",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-54/ses-T1/anat/sub-54_ses-T1_T1w.nii.gz",
+  "bytes": 7964388,
+  "sha256": "6bf6378bf3703ec748d29633238c78218cfb4715b84b1092471f112f65cceaba",
+  "etag": "\"7b382baa9913fdda60b0ce5718dcdf5f\""
+ },
+ {
+  "id": "sub-55",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-55/ses-T1/anat/sub-55_ses-T1_T1w.nii.gz",
+  "bytes": 7980466,
+  "sha256": "033d86f2a13f6ffc60fdf1b0ebebea8b497bef33d0d748df56355249caedd112",
+  "etag": "\"9aae0e0902a0e6003549b136ba388634\""
+ },
+ {
+  "id": "sub-57",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-57/ses-T1/anat/sub-57_ses-T1_T1w.nii.gz",
+  "bytes": 7769346,
+  "sha256": "5a770815f5dfe34a21e4ae7e8d8a37d4fb8faedf1aea722625abee7cd33fa7f0",
+  "etag": "\"a3732f456d1c0482f527db56ba6b8e08\""
+ },
+ {
+  "id": "sub-65",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-65/ses-T1/anat/sub-65_ses-T1_T1w.nii.gz",
+  "bytes": 8522175,
+  "sha256": "44f8dc79cf93ff807d3133c7d16912c0c7e5965fbcf222ba0a8a390ee6368d2e",
+  "etag": "\"8c117d7be8d01bda75f39f3636150be2\""
+ },
+ {
+  "id": "sub-66",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-66/ses-T1/anat/sub-66_ses-T1_T1w.nii.gz",
+  "bytes": 7971803,
+  "sha256": "39ca3b244056fe53ee0e593123c333a39a8b698e755dc5210fa2ecbc83433db0",
+  "etag": "\"5c96998ecb0dc43e8664d6a23256377a\""
+ },
+ {
+  "id": "sub-67",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-67/ses-T1/anat/sub-67_ses-T1_T1w.nii.gz",
+  "bytes": 8194175,
+  "sha256": "b0e4525545ced81f647d171421e51df7b04a3764a9d8324458e5a013699b8b3e",
+  "etag": "\"e9926db76f30f79e69d7e41fbd71361a\""
+ },
+ {
+  "id": "sub-68",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-68/ses-T1/anat/sub-68_ses-T1_T1w.nii.gz",
+  "bytes": 8372128,
+  "sha256": "ba72fff024d44ddc25579f9da315465c23a80daad3f6009b9cd4c1474fb8458f",
+  "etag": "\"98878cea53deeef759b0fad3d0601d26\""
+ },
+ {
+  "id": "sub-70",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-70/ses-T1/anat/sub-70_ses-T1_T1w.nii.gz",
+  "bytes": 8277761,
+  "sha256": "028be712ec6190886638e2d468b6ed6f5281d02eb3c6c312e2da01dae733c57e",
+  "etag": "\"83aa6fce1273ff4db3691c3d3f2fda91\""
+ },
+ {
+  "id": "sub-71",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-71/ses-T1/anat/sub-71_ses-T1_T1w.nii.gz",
+  "bytes": 8117450,
+  "sha256": "381a9777ea2bf532def89dd27332959ef01d889a1af4492283b06e6fbf05ff16",
+  "etag": "\"c35768db71f27a5dabb9160ff9286312\""
+ },
+ {
+  "id": "sub-73",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-73/ses-T1/anat/sub-73_ses-T1_T1w.nii.gz",
+  "bytes": 6566789,
+  "sha256": "b5309ea979406d5b6873750f9764c50c9810bb6240166b482daffe3e02419247",
+  "etag": "\"ccf1ef78ab4a3ebe8c05f0f8ba233829\""
+ },
+ {
+  "id": "sub-74",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-74/ses-T1/anat/sub-74_ses-T1_T1w.nii.gz",
+  "bytes": 8065563,
+  "sha256": "3fdbb9cbc6b799070e7d9697855a24119040d202c29cdf04161e7fdcb06196b8",
+  "etag": "\"67972aaf675f76b6a1e076e128432bdc\""
+ },
+ {
+  "id": "sub-75",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-75/ses-T1/anat/sub-75_ses-T1_T1w.nii.gz",
+  "bytes": 7204932,
+  "sha256": "c279d2671491f8d68e685f7edeaa7a64835f90c4f2f2c60c72d074f590fa1a60",
+  "etag": "\"fe0ffb1f41dc574c4744ad7d9087ad8f\""
+ },
+ {
+  "id": "sub-76",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-76/ses-T1/anat/sub-76_ses-T1_T1w.nii.gz",
+  "bytes": 8248949,
+  "sha256": "e018120826a08ed02dc9e1ce0dc3a244fe33609731e4b915f303d43c77f5bbb6",
+  "etag": "\"280aec0e9e32f68d96ab999125eddf82\""
+ },
+ {
+  "id": "sub-77",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-77/ses-T1/anat/sub-77_ses-T1_T1w.nii.gz",
+  "bytes": 7865551,
+  "sha256": "53ca92dbcec63847cd29be72f4cf8f55d41e3049f1c4be8c59e3412e6497afb7",
+  "etag": "\"146420c7940be60e80662261f9d44b2d\""
+ },
+ {
+  "id": "sub-78",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-78/ses-T1/anat/sub-78_ses-T1_T1w.nii.gz",
+  "bytes": 8425945,
+  "sha256": "5da714b302ae90963c1953eee1c635ebb792898e02ca9765fb35fcfa7837d4b7",
+  "etag": "\"25f49f09d67bf6b6ff01cdb149133a73\""
+ },
+ {
+  "id": "sub-79",
+  "url": "https://s3.amazonaws.com/openneuro.org/ds002424/sub-79/ses-T1/anat/sub-79_ses-T1_T1w.nii.gz",
+  "bytes": 7940643,
+  "sha256": "f63dad2308f1fd0161a423e3d333434b37f64a566bf95ea97d0b4318f5a78447",
+  "etag": "\"9fbeea88a6a45c7f082379f47f6d7de5\""
+ }
+]

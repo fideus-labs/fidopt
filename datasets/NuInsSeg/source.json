@@ -1,0 +1,194 @@
+{
+ "human_bladder": {
+  "folder": "human bladder",
+  "patch": "human_bladder_09",
+  "of": 12,
+  "image": "b257dbd6ca7dca7f9c97e8d298c8954a493f87c19086190ae5e4169c0159bb8a",
+  "labels": "1b87c3e8bab358239d7689fd2dd6ea7fdbf1663f2563780ff6edba418e5ca558",
+  "ignore": "487b925ba71c32200c7e9db99be0202c21c01dcc5e792eea09af673902cb855b"
+ },
+ "human_brain": {
+  "folder": "human brain",
+  "patch": "human_brain_2",
+  "of": 12,
+  "image": "9ad2d55cf1aad5b2764847cf38f80a48e6d5252656f077207024abdef12530af",
+  "labels": "e83f59978356cbaaa4188e163b2572542b02c9bdaa0bb543fab9c692f7a1a0d7",
+  "ignore": "3158d5ea526e6aafafe3c4211fefa27f322995ca36629bae07f46148505ca264"
+ },
+ "human_cardia": {
+  "folder": "human cardia",
+  "patch": "human_cardia_4",
+  "of": 12,
+  "image": "2d8865d2491e6891801d84adef1790ddc672ec1c6b62eb29daafe61521a0056f",
+  "labels": "f13f3536c8ba0ba5f00f0f19e00aa90ed4a44e0dc907448f9d05cb22ed66abc7",
+  "ignore": "d77fa8ea2013d3074292992e8ad87b2d5ad4c154e1bf055197658e3074d3d674"
+ },
+ "human_cerebellum": {
+  "folder": "human cerebellum",
+  "patch": "human_cerebellum_1",
+  "of": 12,
+  "image": "0afcab20099fd31fbd11ed6cbfe8b4c11ee535ea3e7ef1a5e2045d9b150a4e26",
+  "labels": "3230a2108408f9655307e70e851edfe9d9bd53833284bbfc51fca9d4658dedce",
+  "ignore": "0a45089404c20d52f874b12eefbef216987f8d03fb66271e0f98cfd493c2b14f"
+ },
+ "human_epiglottis": {
+  "folder": "human epiglottis",
+  "patch": "human_epiglottis_10",
+  "of": 11,
+  "image": "19e030e8011746b248c5c479ce1666970bbc5a059c18eaec02d13f7ac10e4802",
+  "labels": "98145f924d760e561a1c088e40c59625c4f272d98a43c61be5f895f9a6454f18",
+  "ignore": "d286c5b3a3d0967c53a411163f752771dde43e6a7747ce2a6d19e92bd1bac0f7"
+ },
+ "human_jejunum": {
+  "folder": "human jejunum",
+  "patch": "human_jejunum_03",
+  "of": 10,
+  "image": "be86ee0e796124ad04af7718de4015016fce8ebded450158a2e7300ce89d78e6",
+  "labels": "1e000a64a1600d6ff7f5d72a3e09512c36e67bdd832a39d647fa21cf20772b6b",
+  "ignore": "13a146cfa7e303e7474c6641f7215336b74c1d99fcbd39f5a29c8c46ec9d68a2"
+ },
+ "human_kidney": {
+  "folder": "human kidney",
+  "patch": "human_kidney_03",
+  "of": 11,
+  "image": "d4aeda8e3b6b8b435f5d1ab3e13a6eab07107342728bd0ad0b54c6167db26cb5",
+  "labels": "69bd7c12b60eb21456657b4ce9ed5d28f48d434d5bb9821b3d3dcfc30afb433f",
+  "ignore": "495643691ae137801844f202e14d925911d104bc67fab98cd2a95e2221e5690e"
+ },
+ "human_liver": {
+  "folder": "human liver",
+  "patch": "human_liver_28",
+  "of": 40,
+  "image": "c17252353bf0a6026e7a68648403ce91618f89278de8cb11b69c945095c5204f",
+  "labels": "81c969518bea6ea50b59f6675719107dfa40b4b66e1db54312390be1aeb343b1",
+  "ignore": "fd99b09c1b936bd3903f84041d327e3d81dac358a33f3ed9a3aab2c2e8892435"
+ },
+ "human_lung": {
+  "folder": "human lung",
+  "patch": "human_lung_10",
+  "of": 11,
+  "image": "f7278f289986e01a6b64118b90c8d7c2418ff2bf1d053d657bf5e6af5da0b390",
+  "labels": "7f2140b44b9d2a12fb7bd802dd47e5b97e565d5ad8ccf57a08ef0573935b9d44",
+  "ignore": "cc5d654c29e5e56723b0b26c7508279eed36c82187532bb4cccc4544dddd808f"
+ },
+ "human_melanoma": {
+  "folder": "human melanoma",
+  "patch": "human_melanoma_04",
+  "of": 12,
+  "image": "166efca3d7beb14b41774b3df181dd062f6e134deff1a56c962c23826baf9b55",
+  "labels": "d057ea906892502672e116d9f047f8468521b93142d85c318e276d5285f4a671",
+  "ignore": "1768771877ccc84603a22a0dae53ca4335f9a2620dc56ea4c9ed24d13956c468"
+ },
+ "human_muscle": {
+  "folder": "human muscle",
+  "patch": "human_muscle_10",
+  "of": 9,
+  "image": "47f0da60984ef86fafab4dc91142635f07e9ef0bd215a5a48bcdf05e543d650e",
+  "labels": "f8cb9731d23c2a83582e331e17f0050fe5cb261698269cf453ed3cbe7f8539f5",
+  "ignore": "d27d9f66afbd0e0532732631aaee1c993bc6aa5d18bd73b14158c9a8beffaca3"
+ },
+ "human_oesophagus": {
+  "folder": "human oesophagus",
+  "patch": "human_oesophagus_05",
+  "of": 47,
+  "image": "2414e5c8b4dd05c34b7cd951e777d9691eca0394a268be6c353f183d88e9d6e9",
+  "labels": "cfe3cbeabd98f3211f40df5c4ff3b18e6be6e0ea87f58fc38176db383d5f91e6",
+  "ignore": "7af3c6611cc0306048f09cd0fec609fac1cd8d4e58357042afeb5b0d76fd03b1"
+ },
+ "human_pancreas": {
+  "folder": "human pancreas",
+  "patch": "human_pancreas_25",
+  "of": 44,
+  "image": "33c5d471b51ba9086b80bfce4bfa7306489345d56f4d78303d8d2357623e692e",
+  "labels": "dfcf800bb0d026ba0a115e7f84ff9e8d4648dff17a35906af738ec001937e300",
+  "ignore": "8dc7ce994c3695aa206bf400560456f1c97b3e86e6d79904bd5e4d974a491606"
+ },
+ "human_peritoneum": {
+  "folder": "human peritoneum",
+  "patch": "human_peritoneum_12",
+  "of": 12,
+  "image": "f2702057ceb890670e3a5f99a54c0aed466a24f6b6de5130557e8505d1613381",
+  "labels": "8a55fa9fab967d6c1089afeb7044e2ce50e05cbc24e156e9d18cdb230fd1ff21",
+  "ignore": "7ba9212cf3440a0e4dee5edcbffa734824e1303750e3dd7b012612520f816457"
+ },
+ "human_placenta": {
+  "folder": "human placenta",
+  "patch": "human_placenta_38",
+  "of": 40,
+  "image": "8954a0daf5c1d7df2d7fb7de2384df716615738551b14c10bd70216fc8c33869",
+  "labels": "d7cfeed1eb9ba40dea4f946c120de2dcff850542707480000345b38a855a22ab",
+  "ignore": "458d685cf373686f864ac61606cd4106d4f1a01ee90ae2e00608ad389ffaf75c"
+ },
+ "human_pylorus": {
+  "folder": "human pylorus",
+  "patch": "human_pylorus_10",
+  "of": 12,
+  "image": "80f07e232bf06ccb4b8f9ebbfe530d50fc6729f355d4aefd1a61ee23afcdb5ed",
+  "labels": "55b7b69c6b8ccd635c18dfdfe6183b586ad85841038b4bd254ef519e14fef33c",
+  "ignore": "2c7305bd1434f06f808d0be6fafe4da1362c2676d364c35e0c0ff1d0a20bfbef"
+ },
+ "human_rectum": {
+  "folder": "human rectum",
+  "patch": "human_rectum_8",
+  "of": 12,
+  "image": "32f0080e9541ce4b9441c67b660133f7c55f007be34caabe22f9991c61745651",
+  "labels": "2346bf63aa285fc88c8332bb8f9f42bc589d2ce7c0d8b253dd0903c21253da60",
+  "ignore": "4a1071b99e8caf34eb39b7bf4f8bb19ec8a9e8c42ff85323cf0c671195f94c3e"
+ },
+ "human_salivory_gland": {
+  "folder": "human salivory gland",
+  "patch": "human_salivory_09",
+  "of": 44,
+  "image": "eb7f6eae79def5c25efbb6a7455ff3107338be31cb2fc309bf9305ea8dcc3b3d",
+  "labels": "7f3dbd1de6ef1ffea49be6f5adc1adedd6f9ec1275de303364c81a7296410cb3",
+  "ignore": "8b94b3c4b730b940bf1ec355fcba9e884828289f7a0c08c3717a575ffffba529"
+ },
+ "human_spleen": {
+  "folder": "human spleen",
+  "patch": "human_spleen_16",
+  "of": 34,
+  "image": "56cc4d1d0466d48c7b682fa9f585ce0e8912e40d6cdee3b1cc751449761fea14",
+  "labels": "abc90c163f698fedee129b06fb996effa77c69d05d32a04c9b5a41ed8c386dd0",
+  "ignore": "26ba837f66e3362b531abcc624b642b1431746a990b89c48070cf15623e24f48"
+ },
+ "human_testis": {
+  "folder": "human testis",
+  "patch": "human_testis_11",
+  "of": 12,
+  "image": "d4358d3fb73c0c750b071697961889a908235dda43128fabd9901689b266b2d4",
+  "labels": "b33bf9cf864373381ef0d5eed0cc8a84546899d25d79d2beb42a0e41cabcd98b",
+  "ignore": "4993d531046ebd11890e051d22a22f9d2e37e705bead5df90d40864467eb0b57"
+ },
+ "human_tongue": {
+  "folder": "human tongue",
+  "patch": "human_tongue_16",
+  "of": 40,
+  "image": "efcba9ac867c8319e9e5b2c608d4a019bb980ad4af5d2136a7164e1b06eff700",
+  "labels": "33a9677bcc85a6e505f806d71540c1846e60c91910d16bd8cdc0b04f14d00e72",
+  "ignore": "282683eb564052333cd74e395b5ff7d14755291f63b703ccfaa8a5f35e2d3c44"
+ },
+ "human_tonsile": {
+  "folder": "human tonsile",
+  "patch": "human_tonsile_3",
+  "of": 12,
+  "image": "e6817ac36c37c0965ba166cf7f45e4246fe7a2e359f721cc0fd00b224c0859fd",
+  "labels": "13efaf7c1e8d4e4fa14aa671df22914c0e97536b74af385aec10c15f85daf251",
+  "ignore": "f81ad490fd5fc602db6ae9df4b6226e4b87721f3584b5b1fef80a3a6bf049675"
+ },
+ "human_umbilical_cord": {
+  "folder": "human umbilical cord",
+  "patch": "human_umbilical_cord_07",
+  "of": 11,
+  "image": "4000ea2495af6fae86f250e106fa0d23dc1f2cba315cf9cdf5ed49658dbab7b4",
+  "labels": "7e475722ae0b87624edad1cb3a249639fe60bbab083d3dbec29488ee92cbff58",
+  "ignore": "0c5486230f7659645d310730ec26527224e0209231a088ae732c4683541a0ae4"
+ },
+ "mouse": {
+  "folder": "mouse kidney",
+  "patch": "mouse_kidney_38",
+  "of": 193,
+  "image": "072f0a4182c3cc6d8d50c27ded2fa987e0837505c810ffc340c60091504adc2f",
+  "labels": "9e65da99de8e385beecef5c76f30088e985b14c570ae1ef2042d7d2c3530e0a8",
+  "ignore": "eb4997eb2a85ecfd2618ece06ffda149c961cde68469cca78f38fdda03e07c55"
+ }
+}

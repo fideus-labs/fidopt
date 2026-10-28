@@ -1,0 +1,69 @@
+{
+ "title": "2D DIC Challenge 1.0",
+ "description": "A speckle pattern's reference image (fixed) and an image of it moved by a known sub-pixel to few-pixel displacement (moving), from the 2D Digital Image Correlation Challenge 1.0.",
+ "anatomy": "speckle",
+ "setting": "same patient",
+ "modalities": [
+  "photo",
+  "photo"
+ ],
+ "dimension": 2,
+ "unit": "px",
+ "aligned": true,
+ "split": "All nine cases are test cases, one a speckle pattern among the challenge's samples whose displacement is documented: fewer than ten, so none is left for development.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "truth": {
+  "landmarks": "the displacement each moved image was made with, as the challenge documents it (a uniform shift, a sine of rising frequency, a strain concentration with a step), at a 16 x 16 grid of pixels of the reference: 256 a pair",
+  "quality": {
+   "landmarks": "synthetic"
+  }
+ },
+ "origin": [
+  "https://idics.org/challenge/",
+  "https://drive.google.com/drive/folders/1tNUKPJ7UJOm23JhERtkrIy5gSBiwV3Dj",
+  "https://doi.org/10.1007/s11340-017-0349-0",
+  "https://www.osti.gov/servlets/purl/1498434"
+ ],
+ "access": "open",
+ "licence": "none stated",
+ "spdx": "NOASSERTION",
+ "use": "ask",
+ "licence_note": "The challenge's page and its Drive folder state no licence; its organisers write that the images are freely available and encourage their use in publications (Jones et al., SEM 2018), which is no licence. The MATLAB analysis is Sandia's (NTESS) copyright. The corpus builds the cases locally from the provider's files; any use beyond that needs the DIC Challenge board's agreement (info@idics.org).",
+ "notes": [
+  "Images. Speckle patterns on a flat surface, real or rendered, as digital image correlation measures them: grey, 8 bits, 325 x 487 to 1000 x 2000 px, noise of 0.3 to 8 grey levels, some at low contrast (Samples 2, 4, 7) or with a contrast that changes between the two images (Samples 1, 5). As delivered, spacing 1; distances in pixels from 0 at the first pixel's centre. No mask.",
+  "Cases. One a speckle pattern, since images of one pattern are not independent: Samples 3 and 3b share one, 5, 9 and 11b another (peaks of cross-correlation 1.0, every other pair under 0.25). Each case pairs the reference with the image the challenge moved most (shifts) or analysed (14, 15). Left out: rotations 8 and 9 (no centre stated), the strain gradients 10, 11 and 11b (their functions' parameters are not published), and the experiments 12, 13, 16 and 17 (no exact truth).",
+  "Truth. Samples 1 to 7: a uniform shift of 1.0 px in x and y, exact by construction (TexGen, Fourier shift, or a 16-megapixel image binned 10 by 10 from offset rows and columns); TexGen counts y upwards, so Samples 1 and 2 move by -1.0 px in image rows. Sample 14: u(x) = a sine of 0.1 px whose period shrinks along x. Sample 15: v(y) up to 9.6 px with a strain concentration and a step. 14 and 15 come from the challenge's commanded fields, moved to the reference's positions with its own code. A displacement imposed by the image generator, made by no person: graded synthetic and ranked apart.",
+  "Checked. On every case the moving image sampled through the truth matches the reference better than with no displacement or the reversed one: residual 0.43 against 33.6 and 54.7 grey levels on Sample 6, 3.37 against 28.2 and 31.2 on Sample 15, 5.07 against 5.10 and 5.18 on Sample 14, where 0.1 px hides in 5 levels of noise.",
+  "Alignment. The two images come together, as the challenge gives them, and get no starting transform: the displacement is the task, most of it below a pixel.",
+  "Baseline. With no registration the nine test pairs score a TRE of 1.60 px (0.047 to 4.47), rTRE 0.0018: 1.41 px on each of the seven shifts, 0.047 on Sample 14 and 4.47 on Sample 15. The truth is exact, so the room is the whole start.",
+  "Outside numbers. None compare: the challenge reports bias, noise and spatial resolution of DIC codes on Samples 14 and 15, not point errors."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
+ "cases": [
+  "Sample1",
+  "Sample14",
+  "Sample15",
+  "Sample2",
+  "Sample3",
+  "Sample4",
+  "Sample5",
+  "Sample6",
+  "Sample7"
+ ],
+ "development": []
+}

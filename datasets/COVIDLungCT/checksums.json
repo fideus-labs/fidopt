@@ -1,0 +1,22 @@
+{
+ "coronacases_002/image.ome.zarr": "a686032cfd7c71fce216e5fef6127ab9d0fbdce9585c04c945fac42644117faa",
+ "coronacases_002/truth/labels.ome.zarr": "696a2f1f488d8d7805d5cd0cd9dcf24e1d13db7dedc6794403ef4d16be199fd0",
+ "coronacases_004/image.ome.zarr": "23a03274e59471de75f28e80b47e88507080fd53bb6139957d66e3e00742e6b0",
+ "coronacases_004/truth/labels.ome.zarr": "b9818c187667f9fd07ff5c425e4007b75b9800006e93fe31e27f64613d8cccc9",
+ "coronacases_005/image.ome.zarr": "db090335f1e2a98f2e857b8dfa5f579c38472bd9db10cda902fe14add89ac121",
+ "coronacases_005/truth/labels.ome.zarr": "a9af9e27cf9361a9616200acf4e36c597dc764e0ebf14f0dd969211e7d495715",
+ "coronacases_008/image.ome.zarr": "d6f992c592b3f58488a94f6adc6e5f8234e85be8eb485d3040292afd72c137f2",
+ "coronacases_008/truth/labels.ome.zarr": "2907f7597accaf603c25fcb5df1dc951a5b7780db375cbd77541b6f9c323914a",
+ "coronacases_009/image.ome.zarr": "71a37480aee12ec12c411dba3f2c8e3a4c0bdb89a29f28ce3e84d9bb42877214",
+ "coronacases_009/truth/labels.ome.zarr": "262922e99481a3b3765698fa32db01421feaab7f38029e3eb1dce72c1dc2a861",
+ "coronacases_010/image.ome.zarr": "3133d75013829f0397a57c77e18d5e6dfe6173c0acadf6eea06c5cbaadc21554",
+ "coronacases_010/truth/labels.ome.zarr": "18680f878e42229f11e2c6a3c262f5fea9126945b6483beb6f2bb6d5d9a5d80b",
+ "radiopaedia_14_85914_0/image.ome.zarr": "261a4383184891dd129d80e1b5c3fa5fc3dc9fce1496187874e89479b44a0102",
+ "radiopaedia_14_85914_0/truth/labels.ome.zarr": "4dfddf388e42d8e08f9dbb24790cd36adf74e96d8d394c476594d27ee8c80b17",
+ "radiopaedia_29_86490_1/image.ome.zarr": "96f80e4cecbe852ba6b5607f67a23225c73c34cc938f6ff88dc9f67bd19db930",
+ "radiopaedia_29_86490_1/truth/labels.ome.zarr": "6e5a84dc85ebb90c3c328bdddb0031a36784d0c7d18cb52228e146b2c280f56d",
+ "radiopaedia_36_86526_0/image.ome.zarr": "92208fab34940a302dfd228d48c502fa5070952aed2de358586b97f6a7d58491",
+ "radiopaedia_36_86526_0/truth/labels.ome.zarr": "1c28076761485c3f5a95a8065331a1966a6aaaf42ca9279ac97903121c48aa92",
+ "radiopaedia_40_86625_0/image.ome.zarr": "5a799143e32965354991ceb009bd0cf43a276a2f051ad99054b1675c57ea3742",
+ "radiopaedia_40_86625_0/truth/labels.ome.zarr": "df334d2616ca7c8679f882705f7aef55b5d582359bae041c405f78583d447c88"
+}

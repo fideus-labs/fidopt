@@ -1,0 +1,147 @@
+{
+ "title": "COph100",
+ "description": "Colour retinal photographs of one eye of an infant screened for retinopathy of prematurity, at the last (fixed) and first (moving) of two to nine sessions 2 to 51 weeks apart (COph100, photographs from RIDIRP).",
+ "anatomy": "eye",
+ "setting": "same patient",
+ "modalities": [
+  "fundus",
+  "fundus"
+ ],
+ "dimension": 2,
+ "unit": "px",
+ "aligned": true,
+ "split": "10 test pairs drawn with seed 2026 among the 46 eyes outside development, by diagnosis group in proportion: 4 with retinal haemorrhages at both sessions, 4 physiological at both, 2 with retinopathy of prematurity or another disease. 10 development pairs. One eye an infant, the first of its eyes in the seeded order, so no two cases share an infant.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "retinal haemorrhages at both sessions": [
+    "001",
+    "002-1",
+    "003",
+    "004",
+    "005",
+    "007",
+    "008",
+    "009",
+    "010",
+    "012",
+    "013-1",
+    "014-1",
+    "016",
+    "017",
+    "019",
+    "020",
+    "021-1",
+    "022",
+    "023",
+    "024",
+    "025-1",
+    "026",
+    "027"
+   ],
+   "a physiological finding at both sessions": [
+    "028",
+    "033",
+    "036",
+    "041",
+    "044-1",
+    "047-1",
+    "048-1",
+    "049-1",
+    "050-1",
+    "054",
+    "056-1",
+    "057-1",
+    "058",
+    "061",
+    "062-1",
+    "063",
+    "064-1",
+    "065-1",
+    "067-1",
+    "068",
+    "070-1",
+    "071",
+    "076-1"
+   ],
+   "retinopathy of prematurity and other diseases": [
+    "011",
+    "031",
+    "040",
+    "045",
+    "051-1",
+    "052-1",
+    "055",
+    "059",
+    "066",
+    "069-1"
+   ]
+  }
+ },
+ "truth": {
+  "landmarks": "the dataset's ten points on every photograph, placed by hand by its authors, mostly around vessel crossings, and numbered alike in all the sessions of an eye: ten pairs a case",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.6084/m9.figshare.27061084",
+  "https://doi.org/10.1038/s41597-025-04426-w",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC11742693/",
+  "https://doi.org/10.6084/m9.figshare.c.6626162.v1",
+  "https://doi.org/10.6084/m9.figshare.24565681",
+  "https://doi.org/10.1038/s41597-024-03409-7"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The COph100 record on figshare (the points and the vessel masks) is CC BY 4.0. The photographs are RIDIRP's: its figshare items, images.zip among them, say CC0, and the DataCite record of its collection CC BY 4.0. Both allow use, sharing and changes with credit: COph100's README asks that its paper be cited (Hu et al., Scientific Data 2025) and credits RIDIRP's (Timkovič et al., Scientific Data 2024), which the corpus cites too.",
+ "notes": [
+  "Photographs. RIDIRP's photographs from the University Hospital Ostrava, all with a RetCam 3 and its 130-degree lens: 640 x 480 pixels, a circular field on a black ground, kept in colour as the camera's JPEG from RIDIRP's images.zip, not COph100's re-encoded copies. COph100 picked its eyes to be harder than FIRE: blur, lesions or eyelids in the way, changes of light, rotation, small overlap.",
+  "Units. The camera gives no pixel size, so every distance is in pixels and prepare.py sets every spacing to 1. The rTRE divides the error by the image diagonal, 800 pixels.",
+  "Cases. The fixed image is the eye's last session and the moving image its first, as the paper registers the earlier examination to the later; the middle sessions and the other eye stay out. The groups follow the diagnosis RIDIRP's ophthalmologists gave each session; haemorrhages can fade from one session to the next.",
+  "Truth. Ten points a photograph, placed by hand by COph100's authors, mostly around vessel crossings and numbered alike in every session of an eye; nobody says they were checked. A quadratic map fitted to a case's ten pairs leaves a median of 1.5 px (0.4 to 6.0) over the 56 cases: good to about 2 px where the vessels are sharp, silent between the points.",
+  "Point errors. Comparing each eye's sessions found duplicated numbers in three files and misplaced points in four sessions. prepare.py restores point 3 of 050-1's last session and leaves out point 10 of 051-1's, which keeps nine pairs; neither case is in the split, and the other errors lie in sessions no case uses.",
+  "Baseline. No transform is computed: as delivered the test pairs' points lie 44.3 px apart (10.4 to 93.9), an rTRE of 0.055, turned by up to 26 degrees, closer than after an elastix translation (55.8 px) on 8 of the 10 pairs. The turn is left to the methods.",
+  "Outside numbers. None: the paper scores homographies on its 491 session pairs as delivered, other pairs and another start. The dataset's vessel masks come from a network and are not used."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0.5
+   }
+  }
+ },
+ "cases": [
+  "016",
+  "019",
+  "020",
+  "024",
+  "031",
+  "040",
+  "054",
+  "058",
+  "068",
+  "076-1"
+ ],
+ "development": [
+  "010",
+  "033",
+  "055",
+  "017",
+  "070-1",
+  "009",
+  "028",
+  "007",
+  "056-1",
+  "011"
+ ]
+}

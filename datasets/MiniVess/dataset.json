@@ -1,0 +1,71 @@
+{
+ "title": "MiniVess, rodent cortical microvessels",
+ "description": "An in vivo multiphoton fluorescence volume of rodent cortical blood vessels, with a binary vessel mask made by an automated pipeline and proofread by hand.",
+ "task": "segmentation",
+ "anatomy": "brain microvasculature",
+ "modalities": [
+  "fluorescence"
+ ],
+ "unit": "µm",
+ "aligned": true,
+ "split": "10 test volumes from a seed-2026 shuffle of mv01 to mv70, and 10 development volumes from the other end of that order. The release identifies volumes, not animals, so animal independence between the two is not established.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "cases": [
+  "mv13",
+  "mv26",
+  "mv30",
+  "mv33",
+  "mv40",
+  "mv51",
+  "mv56",
+  "mv63",
+  "mv68",
+  "mv70"
+ ],
+ "development": [
+  "mv65",
+  "mv43",
+  "mv09",
+  "mv44",
+  "mv21",
+  "mv58",
+  "mv22",
+  "mv14",
+  "mv10",
+  "mv17"
+ ],
+ "truth": {
+  "labels": {
+   "1": "blood_vessels"
+  },
+  "labels_about": "the released binary microvessel mask, from automated segmentation followed by manual proofreading",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.25493/HPBE-YHK",
+  "https://doi.org/10.1038/s41597-023-02048-8",
+  "https://data-proxy.ebrains.eu/api/v1/buckets/d-bf268b89-1420-476b-b428-b85a913eb523"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-SA 4.0",
+ "spdx": "CC-BY-NC-SA-4.0",
+ "use": "non-commercial",
+ "licence_note": "The EBRAINS DataCite record and deposited licence specify CC BY-NC-SA 4.0 for the data. The article licence does not replace the dataset licence. This dataset is excluded from the commercial-use official boards.",
+ "notes": [
+  "Truth. The released binary mask, scored as semantic segmentation of the vasculature, not as individual vessels.",
+  "Kept apart. The per-volume JSON names no animal, so a split by volume cannot establish animal independence and the dataset is kept apart.",
+  "Geometry. Spacing in micrometres, checked against each volume's JSON sidecar; values and axis orientation as delivered, nothing resampled. The sidecar of mv43 gives a z step of zero; its image and mask headers give 5 µm, which is kept."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

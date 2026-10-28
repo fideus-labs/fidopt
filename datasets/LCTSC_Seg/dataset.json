@@ -1,0 +1,47 @@
+{
+ "title": "LCTSC, thoracic organs at risk",
+ "description": "Radiotherapy planning CT of one patient's thorax, with five organs at risk contoured by hand (AAPM Lung CT Segmentation Challenge 2017).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "LCTSC",
+  "images": [
+   "fixed",
+   "moving"
+  ]
+ },
+ "anatomy": "lung",
+ "modalities": [
+  "ct"
+ ],
+ "truth": {
+  "labels_about": "the dataset's manual contours of five organs at risk: 1 heart, 2 oesophagus, 3 left lung, 4 right lung, 5 spinal cord",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/lctsc/",
+  "https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08",
+  "https://doi.org/10.1002/mp.13141"
+ ],
+ "access": "open",
+ "licence": "CC BY 3.0",
+ "use": "open",
+ "notes": [
+  "Cases. Both CTs and their contours of each LCTSC test pair, shared with that dataset rather than stored twice. A moving CT and its labels keep the intensity-derived start written in their headers.",
+  "Check. On test CT Test-S1-101, TotalSegmentator matches the expert contours at a Dice of 0.757 for the heart, 0.751 for the oesophagus, 0.977 for each lung and 0.842 for the spinal cord: a sanity check on one case, not a baseline."
+ ],
+ "development": [
+  "Train-S1-007_Train-S1-006/moving",
+  "Train-S1-008_Train-S1-003/fixed",
+  "Train-S1-008_Train-S1-003/moving",
+  "Train-S1-010_Train-S1-009/moving",
+  "Train-S2-001_Train-S2-012/fixed",
+  "Train-S2-002_Train-S2-010/moving",
+  "Train-S2-004_Train-S2-011/moving",
+  "Train-S3-006_Train-S3-004/fixed",
+  "Train-S3-006_Train-S3-004/moving",
+  "Train-S3-011_Train-S3-009/moving"
+ ],
+ "split": "All 24 released Test patients, each once, from LCTSC's test pairs. Ten development Train patients, 4/3/3 across S1/S2/S3, chosen from LCTSC's development patients in the PsCBCT family's SHA256 order; the other ten stay family training exclusions but are not cases here."
+}

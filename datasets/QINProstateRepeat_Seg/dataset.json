@@ -1,0 +1,33 @@
+{
+ "title": "QIN-PROSTATE-Repeatability, zones",
+ "description": "T2 MR of the prostate of one patient, with the gland and its peripheral zone contoured by a radiologist.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "QINProstateRepeat",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "prostate",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the gland outside its peripheral zone, and the peripheral zone, contoured on each exam's T2 by one radiologist",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/qin-prostate-repeatability/",
+  "https://doi.org/10.7937/K9/TCIA.2018.MR1CKGND",
+  "https://doi.org/10.1038/sdata.2018.281",
+  "https://doi.org/10.1097/RLI.0000000000000382"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "notes": [
+  "Cases. The fixed images of QINProstateRepeat's pairs, each on its pair's side of the split. The moving images are left out."
+ ]
+}

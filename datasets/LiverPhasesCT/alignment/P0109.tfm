@@ -1,0 +1,5 @@
+#Insight Transform File V1.0
+#Transform 0
+Transform: TranslationTransform_double_3_3
+Parameters: -2.616425023978847 -0.5227925121280377 4.5190948496218
+FixedParameters:

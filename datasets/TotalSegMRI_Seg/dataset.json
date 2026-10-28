@@ -1,0 +1,37 @@
+{
+ "title": "TotalSegmentator MRI, 50 structures",
+ "description": "Axial T1-weighted gradient-echo MR of one adult's upper abdomen (fat, fat-suppressed, in phase or opposed phase), with the TotalSegmentator MRI dataset's masks of the structures it holds (University Hospital Basel).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "TotalSegMRI",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "abdomen",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the dataset's masks of the 50 structures of TotalSegmentator's task total_mr on each image, merged into one map (a voxel two masks claim goes to the smaller structure); the two images of a test pair hold 22 to 26 of them in common",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/22688334",
+  "https://zenodo.org/records/14710732",
+  "https://arxiv.org/abs/2405.19492",
+  "https://doi.org/10.1148/radiol.241613",
+  "https://github.com/wasserth/TotalSegmentator"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "licence_note": "Version 3.0.0, whose files are used, is CC BY 4.0 on its Zenodo record; version 2.0.0 (record 14710732, the one the paper links and the screening row names) was CC BY-NC-SA 2.0. The scans used were already in 2.0.0; the corpus takes them from 3.0.0 and follows its licence.",
+ "notes": [
+  "Cases. The fixed images of TotalSegMRI's pairs: a test pair's image is a test case, a development pair's a development case. The moving images are left out.",
+  "Outside models. TotalSegmentator's own MR models were trained on this dataset, so their line on it is not a fair comparison.",
+  "Values. As delivered: 16-bit integers with no common scale (maxima 311 to 1265 on the test pairs). No mask is given."
+ ]
+}

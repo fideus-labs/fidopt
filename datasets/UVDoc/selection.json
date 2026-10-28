@@ -1,0 +1,245 @@
+{
+ "pool": [
+  "00000",
+  "00001",
+  "00002",
+  "00003",
+  "00004",
+  "00005",
+  "00006",
+  "00007",
+  "00008",
+  "00009",
+  "00010",
+  "00011",
+  "00012",
+  "00013",
+  "00014",
+  "00015",
+  "00016",
+  "00017",
+  "00018",
+  "00019",
+  "00020",
+  "00021",
+  "00022",
+  "00023",
+  "00024",
+  "00025",
+  "00026",
+  "00027",
+  "00028",
+  "00048",
+  "00041",
+  "00031",
+  "00038",
+  "00035",
+  "00049",
+  "00045",
+  "00036",
+  "00032",
+  "00042"
+ ],
+ "cases": [
+  "00002",
+  "00003",
+  "00005",
+  "00006",
+  "00013",
+  "00015",
+  "00020",
+  "00022",
+  "00024",
+  "00025"
+ ],
+ "development": [
+  "00048",
+  "00041",
+  "00031",
+  "00038",
+  "00035",
+  "00049",
+  "00045",
+  "00036",
+  "00032",
+  "00042"
+ ],
+ "capture_groups": {
+  "09": [
+   "00009",
+   "00021",
+   "00007",
+   "00019",
+   "00015",
+   "00008",
+   "00024",
+   "00002",
+   "00014",
+   "00020",
+   "00011",
+   "00025",
+   "00018",
+   "00017",
+   "00013",
+   "00026",
+   "00012",
+   "00003",
+   "00001",
+   "00010",
+   "00023",
+   "00006",
+   "00000",
+   "00016",
+   "00005",
+   "00004",
+   "00028",
+   "00027",
+   "00022"
+  ],
+  "11": [
+   "00040",
+   "00041",
+   "00046",
+   "00034",
+   "00035",
+   "00049",
+   "00045",
+   "00031",
+   "00029",
+   "00030",
+   "00032",
+   "00033",
+   "00042",
+   "00047",
+   "00043",
+   "00038",
+   "00037",
+   "00044",
+   "00039",
+   "00036",
+   "00048"
+  ]
+ },
+ "selected": {
+  "00002": {
+   "geom_name": "09_00005_1_0_0",
+   "texture_name": "05-09.png",
+   "background_name": "cardboard_805.png",
+   "sample_id": "00002"
+  },
+  "00003": {
+   "geom_name": "09_00006_1_0_0",
+   "texture_name": "03_berkeley-39746-040.png",
+   "background_name": "wood_Dark_631.png",
+   "sample_id": "00003"
+  },
+  "00005": {
+   "geom_name": "09_00008_1_0_0",
+   "texture_name": "03_berkeley-39746-006.png",
+   "background_name": "dirt_416.png",
+   "sample_id": "00005"
+  },
+  "00006": {
+   "geom_name": "09_00009_1_0_0",
+   "texture_name": "01_stagedancing_f0007.png",
+   "background_name": "paper_Light_713.png",
+   "sample_id": "00006"
+  },
+  "00013": {
+   "geom_name": "09_00016_1_0_0",
+   "texture_name": "libregraphicsmag_2_2-45.png",
+   "background_name": "plastic_801.png",
+   "sample_id": "00013"
+  },
+  "00015": {
+   "geom_name": "09_00020_1_0_0",
+   "texture_name": "libregraphicsmag_1_2-33.png",
+   "background_name": "stone_Light_842.png",
+   "sample_id": "00015"
+  },
+  "00020": {
+   "geom_name": "09_00025_1_0_0",
+   "texture_name": "03_berkeley-39746--162.png",
+   "background_name": "metal_Light_047.png",
+   "sample_id": "00020"
+  },
+  "00022": {
+   "geom_name": "09_00027_1_0_0",
+   "texture_name": "libregraphicsmag_2_2-21.png",
+   "background_name": "metal_Dark_169.png",
+   "sample_id": "00022"
+  },
+  "00024": {
+   "geom_name": "09_00029_1_0_0",
+   "texture_name": "02_artificialice-29375-21.png",
+   "background_name": "leather_175.png",
+   "sample_id": "00024"
+  },
+  "00025": {
+   "geom_name": "09_00030_1_0_0",
+   "texture_name": "02_artificialice-29375-06.png",
+   "background_name": "sand_Light_122.png",
+   "sample_id": "00025"
+  },
+  "00048": {
+   "geom_name": "11_00096_1_0_0",
+   "texture_name": "libregraphicsmag_2_2-44.png",
+   "background_name": "wood_Colorful_417.png",
+   "sample_id": "00048"
+  },
+  "00041": {
+   "geom_name": "11_00060_1_0_0",
+   "texture_name": "04-05.png",
+   "background_name": "marble_Colorful_466.png",
+   "sample_id": "00041"
+  },
+  "00031": {
+   "geom_name": "11_00006_1_0_0",
+   "texture_name": "libregraphicsmag_2_2-20.png",
+   "background_name": "plastic_Light_743.png",
+   "sample_id": "00031"
+  },
+  "00038": {
+   "geom_name": "11_00046_1_0_0",
+   "texture_name": "libregraphicsmag_1_2-32.png",
+   "background_name": "stone_Colorful_004.png",
+   "sample_id": "00038"
+  },
+  "00035": {
+   "geom_name": "11_00020_1_0_0",
+   "texture_name": "02_artificialice-29375-20.png",
+   "background_name": "concrete_Colorful_289.png",
+   "sample_id": "00035"
+  },
+  "00049": {
+   "geom_name": "11_00099_1_0_0",
+   "texture_name": "05-03.png",
+   "background_name": "wood_Dark_542.png",
+   "sample_id": "00049"
+  },
+  "00045": {
+   "geom_name": "11_00081_1_0_0",
+   "texture_name": "03_berkeley-39746-061.png",
+   "background_name": "wallpaper_Colorful_883.png",
+   "sample_id": "00045"
+  },
+  "00036": {
+   "geom_name": "11_00038_1_0_0",
+   "texture_name": "libregraphicsmag_2_2-19.png",
+   "background_name": "wood_Light_038.png",
+   "sample_id": "00036"
+  },
+  "00032": {
+   "geom_name": "11_00011_1_0_0",
+   "texture_name": "02_artificialice-29375-08.png",
+   "background_name": "ceramic_Light_082.png",
+   "sample_id": "00032"
+  },
+  "00042": {
+   "geom_name": "11_00068_1_0_0",
+   "texture_name": "05-04.png",
+   "background_name": "glass_Light_240.png",
+   "sample_id": "00042"
+  }
+ }
+}

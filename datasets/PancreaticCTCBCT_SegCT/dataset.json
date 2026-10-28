@@ -1,0 +1,32 @@
+{
+ "title": "Pancreatic-CT-CBCT-SEG, bowel on the planning CT",
+ "description": "Breath-hold planning CT of one patient treated for pancreatic cancer, with the stomach and duodenum and the small bowel contoured by radiation oncologists.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "PancreaticCTCBCT",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "truth": {
+  "labels_about": "the stomach with the first two segments of the duodenum (1) and the rest of the small bowel (2), contoured on both images by radiation oncologists and reviewed by two medical physicists, cut to the volume of interest",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/pancreatic-ct-cbct-seg/",
+  "https://doi.org/10.7937/TCIA.ESHQ-4D90",
+  "https://doi.org/10.1002/mp.14906"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "notes": [
+  "Cases. The planning CTs, the fixed images of PancreaticCTCBCT's pairs: a test pair's image is a test case, a development pair's a development case."
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "patient_01/image.ome.zarr": "a0c387a226c316c08f9b555a39e616208f636c3de49b3e931771b794b4dd26fc",
+ "patient_01/truth/labels.ome.zarr": "036fbb162df4d5c3aeddec96af957d704e52f3309055c1897f8443bd2bef6e1f",
+ "patient_02/image.ome.zarr": "ccc2f0ab5a90149e746f2a8588766a79f89bc30f59dfdb13b84f6970f703aae2",
+ "patient_02/truth/labels.ome.zarr": "e62411933886e64cd8241202759c530edced11110e91da8b1780055bf4e88670",
+ "patient_03/image.ome.zarr": "3033e3defd9bfbf0b050ba5aec2f4d5a009a53fc0698149be6733953a837afd9",
+ "patient_03/truth/labels.ome.zarr": "37e32d5a7aadd772fa3fe519987dae6a009949e5a873e4b88fd0da3c536ed2da",
+ "patient_04/image.ome.zarr": "898fabeb0668e5ae696522e7d5925cc162cd58fc6570638fee179fed65905847",
+ "patient_04/truth/labels.ome.zarr": "bf12cd89b3a3ed105e29188a30f5e95ee189d5df817b716fd7ed9a772335af37",
+ "patient_05/image.ome.zarr": "2e586c79deee9a0b9e2229453a988c976dad29b2e54ab6ac34422c17b7c76719",
+ "patient_05/truth/labels.ome.zarr": "1e524af2f02bf77df8f0022a7c1895e1958197eae838e7d0200abffdd16ce63e",
+ "patient_06/image.ome.zarr": "b2f6ccf1007b1261840942d725842c4c9e17565fba35a6ee9668e8113335ed88",
+ "patient_06/truth/labels.ome.zarr": "e07e33bc745c1d89bd82da3fe5bb89bc98099dae63fa6db2fa47a978b126b4f1",
+ "patient_08/image.ome.zarr": "726e1e08fb63fc89f59c0cd43b4456d423eba88a16ddcdbf279f2796b35ea766",
+ "patient_08/truth/labels.ome.zarr": "43eb191fb1a21ceb2f01224272193ac1168ffc10a43d70122b2c7e03193530f7",
+ "patient_11/image.ome.zarr": "b3f486052e07e51939e72aaf3d392db096d6f81de6ea1119d0a5fc11c97375f5",
+ "patient_11/truth/labels.ome.zarr": "8f26c5b0818e330143c6d81378da3d846d7ea03c97b0841825afdf222fd8a92e",
+ "patient_12/image.ome.zarr": "f90bf55879156ab0af3707cae1a9476a8795d987ead49c165509d73d4535898d",
+ "patient_12/truth/labels.ome.zarr": "cfed88427e902cae71bb079a891e10b526be1d8452a8358bf0890df5b34e1e2b",
+ "patient_13/image.ome.zarr": "df83aee7f7b6381e386d9e449a4c630ef0e8a06abc72fdb66a819a1a715ff347",
+ "patient_13/truth/labels.ome.zarr": "e1f30616e08127d546e28510ca8dee3750505fa4e0f932c7b0d544f914e3152e"
+}

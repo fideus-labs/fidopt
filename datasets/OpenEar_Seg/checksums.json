@@ -1,0 +1,14 @@
+{
+ "ALPHA/image.ome.zarr": "aadb068e0fd3dfb9a7109f2c2937e0159bfb1b4bdc3e99082051177249a21a2c",
+ "ALPHA/truth/ignore.ome.zarr": "8325fe5ec4825adf21f4a53faca31cf7f1ff5330b091ec933df2f989bce1c4f1",
+ "ALPHA/truth/labels.ome.zarr": "8e694008249d983fbb1fd94d8279f233d55a279c48467470ef5a6549f7cf2bb8",
+ "EPSILON/image.ome.zarr": "15e302db9888bbdda60d297234c5bb36043f53db368c8cf8e98a42dc48816545",
+ "EPSILON/truth/ignore.ome.zarr": "00ca65739fcef3f705f5f8ff9115e839e2a396178cd9bd4f5ab91742e8c7d1d3",
+ "EPSILON/truth/labels.ome.zarr": "bb1f0fb01f48fdfb594316d7d3a65955181baab1e4781ce80a6268459e74c3d6",
+ "ETA/image.ome.zarr": "70265e15f9615695937dcc23337c0502bfc4f1057009cce6e53aac5a1ede2d77",
+ "ETA/truth/ignore.ome.zarr": "2d455685ba05b9d09e94758a0c27549744f89591f23bc89380f2fd13a71d3c24",
+ "ETA/truth/labels.ome.zarr": "979ea15282f5b855e213228e42d15e9457ae37c39314a080860676423402fbb3",
+ "THETA/image.ome.zarr": "058d809201fb26981bd24cd1b4987130794cce8f494dfcbde4351fb1bf91e63b",
+ "THETA/truth/ignore.ome.zarr": "4f91b110d2f2707a129eb632999554928277842dc8c57d8633ab6f8468abaf77",
+ "THETA/truth/labels.ome.zarr": "1357f2b5269e5b1dca9cf44e33f6e6fa48f820699d1bf6e19434a41efaf35e0f"
+}

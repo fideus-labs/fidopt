@@ -1,0 +1,33 @@
+{
+ "title": "Pediatric-CT-SEG, organs of children",
+ "description": "Chest, abdomen and pelvis CT of one child with up to 28 structures contoured (Pediatric-CT-SEG).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "PediatricCT",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "thorax, abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "truth": {
+  "labels_about": "up to 28 structures a child, the dataset's contours: 25 organs drawn by hand, the lungs and the bones from a threshold corrected by hand",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/pediatric-ct-seg/",
+  "https://doi.org/10.7937/TCIA.X0H0-1706",
+  "https://doi.org/10.1002/mp.15485"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "licence_note": "TCIA's metadata spreadsheet of March 2022 lists CC BY-NC 4.0; the collection page and the NBIA API list CC BY 4.0 today (checked 2026-10-10).",
+ "notes": [
+  "Cases. The fixed images of PediatricCT's pairs, each on its pair's side of the split. The moving images are left out."
+ ]
+}

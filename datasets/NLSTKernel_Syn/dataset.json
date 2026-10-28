@@ -1,0 +1,129 @@
+{
+ "title": "NLST, sharp-kernel CT to soft-kernel CT",
+ "description": "Two reconstructions of one low-dose chest CT acquisition from the National Lung Screening Trial: a sharp kernel (source: Siemens B50f, GE LUNG or BONE) and the maker's soft kernel (target: Siemens B30f, GE STANDARD).",
+ "task": "synthesis",
+ "anatomy": "lung",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": true,
+ "split": "30 test participants drawn with seed 2026, then 30 development participants, the last of the same seeded order. The pool is the 8,081 NLST participants with a sharp and a soft reconstruction of one screening acquisition, once the corpus's other NLST participants and LIDC-annot-NLST501's 501 are left out. Five drawn participants whose pair failed prepare.py's checks are held out.",
+ "draw": {
+  "seed": 2026,
+  "count": 30,
+  "held_out": [
+   "105262",
+   "117236",
+   "122947",
+   "133841",
+   "213641"
+  ]
+ },
+ "development": [
+  "116378",
+  "101204",
+  "214844",
+  "133182",
+  "215825",
+  "201156",
+  "214826",
+  "214111",
+  "205275",
+  "216101",
+  "217983",
+  "202252",
+  "202127",
+  "118611",
+  "206074",
+  "103003",
+  "130531",
+  "206525",
+  "130681",
+  "120589",
+  "215528",
+  "110881",
+  "211035",
+  "201489",
+  "115759",
+  "217755",
+  "115606",
+  "216155",
+  "112609",
+  "108073"
+ ],
+ "truth": {
+  "target": "the same low-dose CT reconstructed by the scanner with the maker's soft kernel (Siemens B30f, GE STANDARD), from the acquisition the source was reconstructed from with a sharp kernel (B50f, LUNG or BONE), on the same slices and pixels, in Hounsfield units as delivered",
+  "quality": {
+   "target": "provider"
+  },
+  "geometry": true
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/nlst/",
+  "https://doi.org/10.7937/TCIA.HMQ8-J677",
+  "https://nlst.cancerimagingarchive.net/nbia-api/services/v1/getSeries?Collection=NLST&Modality=CT",
+  "https://www.cancerimagingarchive.net/analysis-result/lidc-annot-nlst501/",
+  "https://www.cancerimagingarchive.net/wp-content/uploads/LIDC-annot-NLST501_TCIA_documentation.pdf",
+  "https://pubmed.ncbi.nlm.nih.gov/38530135/",
+  "https://pubmed.ncbi.nlm.nih.gov/41206352/",
+  "https://raw.githubusercontent.com/multimodallearning/Lung250M-4B/main/data_curation/nlst_test_nbia.csv"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (NLST's CT images, TCIA)",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "NLST's CT images are CC BY 4.0 on the collection's TCIA page, which says they can be downloaded without restriction (they were restricted before). TCIA's data usage policy asks for the collection's citation: the National Lung Screening Trial Research Team (2013), Data from the National Lung Screening Trial (NLST), doi 10.7937/TCIA.HMQ8-J677. NLST's full clinical data stay on NCI's CDAS under its own agreement and are not used.",
+ "notes": [
+  "Pairs. Two original axial series of one study and maker, one sharp and one soft kernel, matching in number of images, model, reconstruction diameter, slice thickness, kVp, mAs, effective mAs and pitch, and covering at least 25 cm. Letter-coded kernels, Philips and Toshiba are left out. A case is a participant's earliest screening with a pair, then its pair with the most images, then the thinnest slices.",
+  "Alignment. One acquisition reconstructed twice is aligned by construction; nothing is resampled or registered. prepare.py checks one frame of reference, slice positions equal within 0.01 mm and evenly spaced, the same orientation, pixel size and matrix, and each header's kernel. The difference images show noise and edges, no structure out of place.",
+  "Held out. 117236, 105262 and 122947 hold their reconstructions on different slice positions, 213641 has unevenly spaced slices, and 133841 a rescale slope that leaves fractions of a Hounsfield unit other than 4096/4095's.",
+  "Values. The series' 16-bit Hounsfield units. A rescale slope of 4096/4095, as on 109666, is rounded to whole units, at most 0.5 HU off. The GE CTs read -3024 HU outside the reconstructed circle, left as is.",
+  "Mask. The body on the soft-kernel image: above -500 HU, opened by one voxel in the slice to detach the table, its largest connected part, holes filled slice by slice. The table lies outside it; where the reconstructed circle cuts the body (103578, 211515) the mask stops at the circle.",
+  "Baseline. Inside the mask on the 30 test cases, with KonfAI's criteria at CT's default range, a constant at the target's median scores an MAE of 266 HU (148 to 344), a PSNR of 20.0 dB (18.3 to 24.5) and an SSIM of 0.16 (0.05 to 0.33). The source, the line to beat, scores 58 HU (34 to 222), 34.0 dB (23.2 to 38.8) and 0.85 (0.51 to 0.95).",
+  "Kernels. The draw is not stratified: the first ten test cases are eight Siemens B50f to B30f, one GE LUNG and one GE BONE. Only on 203067, GE LUNG on 1.25 mm slices, does the source score worse than a constant, 165 against 148 HU. 218480, GE BONE on a large patient streaked by photon starvation, has the largest source error, 222 HU.",
+  "Geometry. TotalSegmentator's KonfAI port segments the synthetic image and the target; the Dice and HD95 of its structures are shown beside the line, never ranked.",
+  "Outside numbers. Krishnan et al. (Medical Physics 2024 and 2025) trained kernel conversions on NLST pairs of the same kinds; the first warns that such pairs may be misaligned, which the checks rule out. No published number is scored as here. NLST is public, so a model trained on its kernel pairs may have seen these test participants.",
+  "Overlap. The pool leaves out by ID (prepare.py's IN_CORPUS) Lung250M's ten, also L2R_NLST's validation pairs, LUNA25's twenty, NLSTNodules' cases, NLSTSeg's sixty and LIDC-annot-NLST501's 501. Lung250M's 22 NLST training pairs and Learn2Reg NLST's training pairs publish no participant ID and cannot be checked."
+ ],
+ "cases": [
+  "101329",
+  "103578",
+  "104386",
+  "105850",
+  "105899",
+  "107743",
+  "109666",
+  "118526",
+  "119902",
+  "121887",
+  "122185",
+  "126803",
+  "130740",
+  "131967",
+  "133308",
+  "133481",
+  "200299",
+  "202896",
+  "203067",
+  "203567",
+  "203668",
+  "204985",
+  "207694",
+  "210035",
+  "211515",
+  "211715",
+  "212974",
+  "218284",
+  "218342",
+  "218480"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "sharp.nii.gz",
+   "target": "soft.nii.gz",
+   "mask": "mask.nii.gz"
+  }
+ }
+}

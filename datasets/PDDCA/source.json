@@ -1,0 +1,2450 @@
+{
+ "version": "1.4.1",
+ "archives": [
+  {
+   "url": "https://www.imagenglab.com/data/pddca/PDDCA-1.4.1_part1.zip",
+   "members": [
+    {
+     "name": "0522c0001/Landmarks_0001.fcsv",
+     "size": 623,
+     "crc32": 4173490994
+    },
+    {
+     "name": "0522c0001/img.nrrd",
+     "size": 23152324,
+     "crc32": 1885625918
+    },
+    {
+     "name": "0522c0001/structures/BrainStem.nrrd",
+     "size": 28586,
+     "crc32": 1784373029
+    },
+    {
+     "name": "0522c0001/structures/Chiasm.nrrd",
+     "size": 27726,
+     "crc32": 430913721
+    },
+    {
+     "name": "0522c0001/structures/Mandible.nrrd",
+     "size": 30829,
+     "crc32": 4012057747
+    },
+    {
+     "name": "0522c0001/structures/OpticNerve_L.nrrd",
+     "size": 27753,
+     "crc32": 1541672599
+    },
+    {
+     "name": "0522c0001/structures/OpticNerve_R.nrrd",
+     "size": 27747,
+     "crc32": 1924303108
+    },
+    {
+     "name": "0522c0001/structures/Parotid_L.nrrd",
+     "size": 28483,
+     "crc32": 2704357890
+    },
+    {
+     "name": "0522c0001/structures/Parotid_R.nrrd",
+     "size": 28393,
+     "crc32": 2965321337
+    },
+    {
+     "name": "0522c0001/structures/Submandibular_L.nrrd",
+     "size": 28207,
+     "crc32": 2526962502
+    },
+    {
+     "name": "0522c0001/structures/Submandibular_R.nrrd",
+     "size": 28144,
+     "crc32": 2507868806
+    },
+    {
+     "name": "0522c0002/Landmarks_0002.fcsv",
+     "size": 640,
+     "crc32": 3117197320
+    },
+    {
+     "name": "0522c0002/img.nrrd",
+     "size": 32022549,
+     "crc32": 503230179
+    },
+    {
+     "name": "0522c0002/structures/BrainStem.nrrd",
+     "size": 34826,
+     "crc32": 38601497
+    },
+    {
+     "name": "0522c0002/structures/Chiasm.nrrd",
+     "size": 33622,
+     "crc32": 119642306
+    },
+    {
+     "name": "0522c0002/structures/Mandible.nrrd",
+     "size": 38251,
+     "crc32": 960779884
+    },
+    {
+     "name": "0522c0002/structures/OpticNerve_L.nrrd",
+     "size": 33654,
+     "crc32": 2954564268
+    },
+    {
+     "name": "0522c0002/structures/OpticNerve_R.nrrd",
+     "size": 33667,
+     "crc32": 1517924948
+    },
+    {
+     "name": "0522c0002/structures/Parotid_L.nrrd",
+     "size": 34711,
+     "crc32": 3422994924
+    },
+    {
+     "name": "0522c0002/structures/Parotid_R.nrrd",
+     "size": 34624,
+     "crc32": 780668311
+    },
+    {
+     "name": "0522c0002/structures/Submandibular_L.nrrd",
+     "size": 33973,
+     "crc32": 3638091494
+    },
+    {
+     "name": "0522c0002/structures/Submandibular_R.nrrd",
+     "size": 33975,
+     "crc32": 321772086
+    },
+    {
+     "name": "0522c0003/Landmarks_0003.fcsv",
+     "size": 637,
+     "crc32": 3724527103
+    },
+    {
+     "name": "0522c0003/img.nrrd",
+     "size": 30001585,
+     "crc32": 4032531327
+    },
+    {
+     "name": "0522c0003/structures/BrainStem.nrrd",
+     "size": 35671,
+     "crc32": 1117725943
+    },
+    {
+     "name": "0522c0003/structures/Chiasm.nrrd",
+     "size": 34614,
+     "crc32": 3102288037
+    },
+    {
+     "name": "0522c0003/structures/Mandible.nrrd",
+     "size": 38280,
+     "crc32": 2881859665
+    },
+    {
+     "name": "0522c0003/structures/OpticNerve_L.nrrd",
+     "size": 34633,
+     "crc32": 2742743154
+    },
+    {
+     "name": "0522c0003/structures/OpticNerve_R.nrrd",
+     "size": 34664,
+     "crc32": 2416446164
+    },
+    {
+     "name": "0522c0003/structures/Parotid_L.nrrd",
+     "size": 35550,
+     "crc32": 415842674
+    },
+    {
+     "name": "0522c0003/structures/Parotid_R.nrrd",
+     "size": 35625,
+     "crc32": 2634876300
+    },
+    {
+     "name": "0522c0003/structures/Submandibular_L.nrrd",
+     "size": 34877,
+     "crc32": 1856928566
+    },
+    {
+     "name": "0522c0003/structures/Submandibular_R.nrrd",
+     "size": 34853,
+     "crc32": 706611672
+    },
+    {
+     "name": "0522c0009/Landmarks_0009.fcsv",
+     "size": 627,
+     "crc32": 246623498
+    },
+    {
+     "name": "0522c0009/img.nrrd",
+     "size": 34538069,
+     "crc32": 31701307
+    },
+    {
+     "name": "0522c0009/structures/BrainStem.nrrd",
+     "size": 38241,
+     "crc32": 123407199
+    },
+    {
+     "name": "0522c0009/structures/Chiasm.nrrd",
+     "size": 37151,
+     "crc32": 3297490901
+    },
+    {
+     "name": "0522c0009/structures/Mandible.nrrd",
+     "size": 41908,
+     "crc32": 3593843341
+    },
+    {
+     "name": "0522c0009/structures/OpticNerve_L.nrrd",
+     "size": 37201,
+     "crc32": 3869440561
+    },
+    {
+     "name": "0522c0009/structures/OpticNerve_R.nrrd",
+     "size": 37167,
+     "crc32": 715832970
+    },
+    {
+     "name": "0522c0009/structures/Parotid_L.nrrd",
+     "size": 38204,
+     "crc32": 2070770798
+    },
+    {
+     "name": "0522c0009/structures/Parotid_R.nrrd",
+     "size": 38328,
+     "crc32": 1942623205
+    },
+    {
+     "name": "0522c0009/structures/Submandibular_L.nrrd",
+     "size": 37606,
+     "crc32": 4280494942
+    },
+    {
+     "name": "0522c0009/structures/Submandibular_R.nrrd",
+     "size": 37520,
+     "crc32": 4054164105
+    },
+    {
+     "name": "0522c0013/Landmarks_0013.fcsv",
+     "size": 631,
+     "crc32": 1101451730
+    },
+    {
+     "name": "0522c0013/img.nrrd",
+     "size": 31148390,
+     "crc32": 105998050
+    },
+    {
+     "name": "0522c0013/structures/BrainStem.nrrd",
+     "size": 36559,
+     "crc32": 3753758401
+    },
+    {
+     "name": "0522c0013/structures/Chiasm.nrrd",
+     "size": 35621,
+     "crc32": 115732453
+    },
+    {
+     "name": "0522c0013/structures/Mandible.nrrd",
+     "size": 39422,
+     "crc32": 2134351808
+    },
+    {
+     "name": "0522c0013/structures/OpticNerve_L.nrrd",
+     "size": 35669,
+     "crc32": 3709168176
+    },
+    {
+     "name": "0522c0013/structures/OpticNerve_R.nrrd",
+     "size": 35690,
+     "crc32": 1156917268
+    },
+    {
+     "name": "0522c0013/structures/Parotid_L.nrrd",
+     "size": 36845,
+     "crc32": 557517922
+    },
+    {
+     "name": "0522c0013/structures/Parotid_R.nrrd",
+     "size": 36705,
+     "crc32": 297984303
+    },
+    {
+     "name": "0522c0013/structures/Submandibular_L.nrrd",
+     "size": 36094,
+     "crc32": 3608497305
+    },
+    {
+     "name": "0522c0013/structures/Submandibular_R.nrrd",
+     "size": 36063,
+     "crc32": 762890186
+    },
+    {
+     "name": "0522c0014/Landmarks_0014.fcsv",
+     "size": 631,
+     "crc32": 3952018582
+    },
+    {
+     "name": "0522c0014/img.nrrd",
+     "size": 20706280,
+     "crc32": 1915054737
+    },
+    {
+     "name": "0522c0014/structures/BrainStem.nrrd",
+     "size": 42213,
+     "crc32": 399038785
+    },
+    {
+     "name": "0522c0014/structures/Chiasm.nrrd",
+     "size": 40968,
+     "crc32": 3641749039
+    },
+    {
+     "name": "0522c0014/structures/Mandible.nrrd",
+     "size": 47242,
+     "crc32": 2840075541
+    },
+    {
+     "name": "0522c0014/structures/OpticNerve_L.nrrd",
+     "size": 41024,
+     "crc32": 185867785
+    },
+    {
+     "name": "0522c0014/structures/OpticNerve_R.nrrd",
+     "size": 41016,
+     "crc32": 2078294409
+    },
+    {
+     "name": "0522c0014/structures/Parotid_L.nrrd",
+     "size": 41857,
+     "crc32": 2976629313
+    },
+    {
+     "name": "0522c0014/structures/Parotid_R.nrrd",
+     "size": 42052,
+     "crc32": 1948070777
+    },
+    {
+     "name": "0522c0014/structures/Submandibular_L.nrrd",
+     "size": 41427,
+     "crc32": 540742309
+    },
+    {
+     "name": "0522c0017/Landmarks_0017.fcsv",
+     "size": 639,
+     "crc32": 1247211546
+    },
+    {
+     "name": "0522c0017/img.nrrd",
+     "size": 33885521,
+     "crc32": 1754585902
+    },
+    {
+     "name": "0522c0017/structures/BrainStem.nrrd",
+     "size": 41482,
+     "crc32": 521165347
+    },
+    {
+     "name": "0522c0017/structures/Chiasm.nrrd",
+     "size": 40205,
+     "crc32": 2737763755
+    },
+    {
+     "name": "0522c0017/structures/Mandible.nrrd",
+     "size": 44533,
+     "crc32": 305583163
+    },
+    {
+     "name": "0522c0017/structures/OpticNerve_L.nrrd",
+     "size": 40262,
+     "crc32": 3894659464
+    },
+    {
+     "name": "0522c0017/structures/OpticNerve_R.nrrd",
+     "size": 40284,
+     "crc32": 537004005
+    },
+    {
+     "name": "0522c0017/structures/Parotid_L.nrrd",
+     "size": 41554,
+     "crc32": 2703267819
+    },
+    {
+     "name": "0522c0017/structures/Parotid_R.nrrd",
+     "size": 41614,
+     "crc32": 1982683228
+    },
+    {
+     "name": "0522c0017/structures/Submandibular_L.nrrd",
+     "size": 40610,
+     "crc32": 198905007
+    },
+    {
+     "name": "0522c0017/structures/Submandibular_R.nrrd",
+     "size": 40641,
+     "crc32": 3027942207
+    },
+    {
+     "name": "0522c0057/Landmarks_0057.fcsv",
+     "size": 632,
+     "crc32": 783829716
+    },
+    {
+     "name": "0522c0057/img.nrrd",
+     "size": 34838604,
+     "crc32": 1305701226
+    },
+    {
+     "name": "0522c0057/structures/BrainStem.nrrd",
+     "size": 39121,
+     "crc32": 2836711487
+    },
+    {
+     "name": "0522c0057/structures/Chiasm.nrrd",
+     "size": 37425,
+     "crc32": 3025066039
+    },
+    {
+     "name": "0522c0057/structures/Mandible.nrrd",
+     "size": 43676,
+     "crc32": 206027743
+    },
+    {
+     "name": "0522c0057/structures/OpticNerve_L.nrrd",
+     "size": 37499,
+     "crc32": 2263500846
+    },
+    {
+     "name": "0522c0057/structures/OpticNerve_R.nrrd",
+     "size": 37508,
+     "crc32": 1406198547
+    },
+    {
+     "name": "0522c0057/structures/Parotid_L.nrrd",
+     "size": 38701,
+     "crc32": 656385715
+    },
+    {
+     "name": "0522c0057/structures/Parotid_R.nrrd",
+     "size": 39353,
+     "crc32": 2526833758
+    },
+    {
+     "name": "0522c0057/structures/Submandibular_L.nrrd",
+     "size": 38179,
+     "crc32": 2233643723
+    },
+    {
+     "name": "0522c0057/structures/Submandibular_R.nrrd",
+     "size": 38218,
+     "crc32": 2907492979
+    },
+    {
+     "name": "0522c0070/Landmarks_0070.fcsv",
+     "size": 625,
+     "crc32": 1152355980
+    },
+    {
+     "name": "0522c0070/img.nrrd",
+     "size": 27654763,
+     "crc32": 4249457197
+    },
+    {
+     "name": "0522c0070/structures/BrainStem.nrrd",
+     "size": 34270,
+     "crc32": 3478046912
+    },
+    {
+     "name": "0522c0070/structures/Chiasm.nrrd",
+     "size": 33072,
+     "crc32": 1885554707
+    },
+    {
+     "name": "0522c0070/structures/Mandible.nrrd",
+     "size": 37559,
+     "crc32": 158360908
+    },
+    {
+     "name": "0522c0070/structures/OpticNerve_L.nrrd",
+     "size": 33097,
+     "crc32": 226273293
+    },
+    {
+     "name": "0522c0070/structures/OpticNerve_R.nrrd",
+     "size": 33094,
+     "crc32": 2589742467
+    },
+    {
+     "name": "0522c0070/structures/Parotid_L.nrrd",
+     "size": 34415,
+     "crc32": 1636522770
+    },
+    {
+     "name": "0522c0070/structures/Parotid_R.nrrd",
+     "size": 34409,
+     "crc32": 551641273
+    },
+    {
+     "name": "0522c0070/structures/Submandibular_L.nrrd",
+     "size": 33595,
+     "crc32": 2316090980
+    },
+    {
+     "name": "0522c0070/structures/Submandibular_R.nrrd",
+     "size": 33532,
+     "crc32": 3774654496
+    },
+    {
+     "name": "0522c0077/Landmarks_0077.fcsv",
+     "size": 627,
+     "crc32": 50144794
+    },
+    {
+     "name": "0522c0077/img.nrrd",
+     "size": 28354796,
+     "crc32": 2636618855
+    },
+    {
+     "name": "0522c0077/structures/BrainStem.nrrd",
+     "size": 34692,
+     "crc32": 1230737838
+    },
+    {
+     "name": "0522c0077/structures/Chiasm.nrrd",
+     "size": 33577,
+     "crc32": 406699448
+    },
+    {
+     "name": "0522c0077/structures/Mandible.nrrd",
+     "size": 38458,
+     "crc32": 2366668452
+    },
+    {
+     "name": "0522c0077/structures/OpticNerve_L.nrrd",
+     "size": 33646,
+     "crc32": 2622675366
+    },
+    {
+     "name": "0522c0077/structures/OpticNerve_R.nrrd",
+     "size": 33640,
+     "crc32": 2999455145
+    },
+    {
+     "name": "0522c0077/structures/Parotid_L.nrrd",
+     "size": 35468,
+     "crc32": 1291631588
+    },
+    {
+     "name": "0522c0077/structures/Parotid_R.nrrd",
+     "size": 35595,
+     "crc32": 806579113
+    },
+    {
+     "name": "0522c0077/structures/Submandibular_L.nrrd",
+     "size": 34071,
+     "crc32": 1680676497
+    },
+    {
+     "name": "0522c0079/Landmarks_0079.fcsv",
+     "size": 627,
+     "crc32": 548274940
+    },
+    {
+     "name": "0522c0079/img.nrrd",
+     "size": 25929693,
+     "crc32": 2426978723
+    },
+    {
+     "name": "0522c0079/structures/BrainStem.nrrd",
+     "size": 34662,
+     "crc32": 2039423422
+    },
+    {
+     "name": "0522c0079/structures/Chiasm.nrrd",
+     "size": 33587,
+     "crc32": 1687025387
+    },
+    {
+     "name": "0522c0079/structures/Mandible.nrrd",
+     "size": 38027,
+     "crc32": 725537360
+    },
+    {
+     "name": "0522c0079/structures/OpticNerve_L.nrrd",
+     "size": 33651,
+     "crc32": 431208422
+    },
+    {
+     "name": "0522c0079/structures/OpticNerve_R.nrrd",
+     "size": 33631,
+     "crc32": 3737356705
+    },
+    {
+     "name": "0522c0079/structures/Parotid_L.nrrd",
+     "size": 34731,
+     "crc32": 2346832778
+    },
+    {
+     "name": "0522c0079/structures/Parotid_R.nrrd",
+     "size": 34759,
+     "crc32": 3311585484
+    },
+    {
+     "name": "0522c0079/structures/Submandibular_R.nrrd",
+     "size": 33953,
+     "crc32": 2944927846
+    },
+    {
+     "name": "0522c0081/Landmarks_0081.fcsv",
+     "size": 651,
+     "crc32": 24446852
+    },
+    {
+     "name": "0522c0081/img.nrrd",
+     "size": 57471067,
+     "crc32": 146930389
+    },
+    {
+     "name": "0522c0081/structures/BrainStem.nrrd",
+     "size": 43015,
+     "crc32": 3751899872
+    },
+    {
+     "name": "0522c0081/structures/Chiasm.nrrd",
+     "size": 41266,
+     "crc32": 824888299
+    },
+    {
+     "name": "0522c0081/structures/Mandible.nrrd",
+     "size": 47221,
+     "crc32": 581419031
+    },
+    {
+     "name": "0522c0081/structures/OpticNerve_L.nrrd",
+     "size": 41294,
+     "crc32": 3228029892
+    },
+    {
+     "name": "0522c0081/structures/OpticNerve_R.nrrd",
+     "size": 41315,
+     "crc32": 3620969456
+    },
+    {
+     "name": "0522c0081/structures/Parotid_L.nrrd",
+     "size": 43055,
+     "crc32": 1820058359
+    },
+    {
+     "name": "0522c0081/structures/Parotid_R.nrrd",
+     "size": 43256,
+     "crc32": 737016874
+    },
+    {
+     "name": "0522c0081/structures/Submandibular_L.nrrd",
+     "size": 42046,
+     "crc32": 4230190098
+    },
+    {
+     "name": "0522c0081/structures/Submandibular_R.nrrd",
+     "size": 41993,
+     "crc32": 857113627
+    },
+    {
+     "name": "0522c0125/Landmarks_0125.fcsv",
+     "size": 619,
+     "crc32": 1516006818
+    },
+    {
+     "name": "0522c0125/img.nrrd",
+     "size": 8215057,
+     "crc32": 115439963
+    },
+    {
+     "name": "0522c0125/structures/BrainStem.nrrd",
+     "size": 21105,
+     "crc32": 28709073
+    },
+    {
+     "name": "0522c0125/structures/Chiasm.nrrd",
+     "size": 19859,
+     "crc32": 753717705
+    },
+    {
+     "name": "0522c0125/structures/Mandible.nrrd",
+     "size": 24050,
+     "crc32": 1732015031
+    },
+    {
+     "name": "0522c0125/structures/OpticNerve_L.nrrd",
+     "size": 19868,
+     "crc32": 2579688374
+    },
+    {
+     "name": "0522c0125/structures/OpticNerve_R.nrrd",
+     "size": 19842,
+     "crc32": 617104212
+    },
+    {
+     "name": "0522c0125/structures/Parotid_L.nrrd",
+     "size": 21074,
+     "crc32": 1615952593
+    },
+    {
+     "name": "0522c0125/structures/Parotid_R.nrrd",
+     "size": 20893,
+     "crc32": 1511346237
+    },
+    {
+     "name": "0522c0125/structures/Submandibular_L.nrrd",
+     "size": 20288,
+     "crc32": 1492802855
+    },
+    {
+     "name": "0522c0125/structures/Submandibular_R.nrrd",
+     "size": 20516,
+     "crc32": 442207266
+    },
+    {
+     "name": "0522c0132/Landmarks_0132.fcsv",
+     "size": 623,
+     "crc32": 960469405
+    },
+    {
+     "name": "0522c0132/img.nrrd",
+     "size": 23946796,
+     "crc32": 381567935
+    },
+    {
+     "name": "0522c0132/structures/BrainStem.nrrd",
+     "size": 30678,
+     "crc32": 3882733527
+    },
+    {
+     "name": "0522c0132/structures/Chiasm.nrrd",
+     "size": 29775,
+     "crc32": 3730054088
+    },
+    {
+     "name": "0522c0132/structures/Mandible.nrrd",
+     "size": 33078,
+     "crc32": 230821833
+    },
+    {
+     "name": "0522c0132/structures/OpticNerve_L.nrrd",
+     "size": 29800,
+     "crc32": 523513186
+    },
+    {
+     "name": "0522c0132/structures/OpticNerve_R.nrrd",
+     "size": 29802,
+     "crc32": 1621727058
+    },
+    {
+     "name": "0522c0132/structures/Parotid_L.nrrd",
+     "size": 31136,
+     "crc32": 533088960
+    },
+    {
+     "name": "0522c0132/structures/Parotid_R.nrrd",
+     "size": 31101,
+     "crc32": 2084339425
+    },
+    {
+     "name": "0522c0132/structures/Submandibular_L.nrrd",
+     "size": 30124,
+     "crc32": 1653202479
+    },
+    {
+     "name": "0522c0132/structures/Submandibular_R.nrrd",
+     "size": 30209,
+     "crc32": 4082150526
+    },
+    {
+     "name": "0522c0147/Landmarks_0147.fcsv",
+     "size": 646,
+     "crc32": 3162635386
+    },
+    {
+     "name": "0522c0147/img.nrrd",
+     "size": 65000446,
+     "crc32": 3060628840
+    },
+    {
+     "name": "0522c0147/structures/BrainStem.nrrd",
+     "size": 73541,
+     "crc32": 3170509147
+    },
+    {
+     "name": "0522c0147/structures/Chiasm.nrrd",
+     "size": 69923,
+     "crc32": 741696899
+    },
+    {
+     "name": "0522c0147/structures/Mandible.nrrd",
+     "size": 82912,
+     "crc32": 2170185353
+    },
+    {
+     "name": "0522c0147/structures/OpticNerve_L.nrrd",
+     "size": 70052,
+     "crc32": 32566550
+    },
+    {
+     "name": "0522c0147/structures/OpticNerve_R.nrrd",
+     "size": 70085,
+     "crc32": 2753251139
+    },
+    {
+     "name": "0522c0147/structures/Parotid_L.nrrd",
+     "size": 74603,
+     "crc32": 999951691
+    },
+    {
+     "name": "0522c0147/structures/Parotid_R.nrrd",
+     "size": 75006,
+     "crc32": 3280101580
+    },
+    {
+     "name": "0522c0147/structures/Submandibular_L.nrrd",
+     "size": 70710,
+     "crc32": 1629982920
+    },
+    {
+     "name": "0522c0149/Landmarks_0149.fcsv",
+     "size": 634,
+     "crc32": 2871684509
+    },
+    {
+     "name": "0522c0149/img.nrrd",
+     "size": 37729197,
+     "crc32": 1878714158
+    },
+    {
+     "name": "0522c0149/structures/BrainStem.nrrd",
+     "size": 34323,
+     "crc32": 1284517650
+    },
+    {
+     "name": "0522c0149/structures/Chiasm.nrrd",
+     "size": 33364,
+     "crc32": 1789422214
+    },
+    {
+     "name": "0522c0149/structures/Mandible.nrrd",
+     "size": 38471,
+     "crc32": 1553051158
+    },
+    {
+     "name": "0522c0149/structures/OpticNerve_L.nrrd",
+     "size": 33415,
+     "crc32": 2944385696
+    },
+    {
+     "name": "0522c0149/structures/OpticNerve_R.nrrd",
+     "size": 33399,
+     "crc32": 1065368243
+    },
+    {
+     "name": "0522c0149/structures/Parotid_L.nrrd",
+     "size": 35516,
+     "crc32": 3933990538
+    },
+    {
+     "name": "0522c0149/structures/Parotid_R.nrrd",
+     "size": 35495,
+     "crc32": 1276091499
+    },
+    {
+     "name": "0522c0149/structures/Submandibular_L.nrrd",
+     "size": 33870,
+     "crc32": 1570645355
+    },
+    {
+     "name": "0522c0149/structures/Submandibular_R.nrrd",
+     "size": 33902,
+     "crc32": 2729158268
+    }
+   ]
+  },
+  {
+   "url": "https://www.imagenglab.com/data/pddca/PDDCA-1.4.1_part2.zip",
+   "members": [
+    {
+     "name": "0522c0159/Landmarks_0159.fcsv",
+     "size": 652,
+     "crc32": 1878884381
+    },
+    {
+     "name": "0522c0159/img.nrrd",
+     "size": 52424803,
+     "crc32": 360223114
+    },
+    {
+     "name": "0522c0159/structures/BrainStem.nrrd",
+     "size": 40185,
+     "crc32": 599468605
+    },
+    {
+     "name": "0522c0159/structures/Chiasm.nrrd",
+     "size": 38740,
+     "crc32": 3283260752
+    },
+    {
+     "name": "0522c0159/structures/Mandible.nrrd",
+     "size": 45309,
+     "crc32": 3205320177
+    },
+    {
+     "name": "0522c0159/structures/OpticNerve_L.nrrd",
+     "size": 38777,
+     "crc32": 1260667555
+    },
+    {
+     "name": "0522c0159/structures/OpticNerve_R.nrrd",
+     "size": 38803,
+     "crc32": 1895078969
+    },
+    {
+     "name": "0522c0159/structures/Parotid_L.nrrd",
+     "size": 41445,
+     "crc32": 1381845336
+    },
+    {
+     "name": "0522c0159/structures/Parotid_R.nrrd",
+     "size": 41364,
+     "crc32": 3813834241
+    },
+    {
+     "name": "0522c0161/Landmarks_0161.fcsv",
+     "size": 631,
+     "crc32": 1979192339
+    },
+    {
+     "name": "0522c0161/img.nrrd",
+     "size": 28541214,
+     "crc32": 462477284
+    },
+    {
+     "name": "0522c0161/structures/BrainStem.nrrd",
+     "size": 36569,
+     "crc32": 148667323
+    },
+    {
+     "name": "0522c0161/structures/Chiasm.nrrd",
+     "size": 35161,
+     "crc32": 1915772697
+    },
+    {
+     "name": "0522c0161/structures/Mandible.nrrd",
+     "size": 40624,
+     "crc32": 3880123005
+    },
+    {
+     "name": "0522c0161/structures/OpticNerve_L.nrrd",
+     "size": 35196,
+     "crc32": 3817950929
+    },
+    {
+     "name": "0522c0161/structures/OpticNerve_R.nrrd",
+     "size": 35205,
+     "crc32": 1540415688
+    },
+    {
+     "name": "0522c0161/structures/Parotid_L.nrrd",
+     "size": 37391,
+     "crc32": 4143520978
+    },
+    {
+     "name": "0522c0161/structures/Parotid_R.nrrd",
+     "size": 37457,
+     "crc32": 2268003651
+    },
+    {
+     "name": "0522c0190/Landmarks_0190.fcsv",
+     "size": 626,
+     "crc32": 296900395
+    },
+    {
+     "name": "0522c0190/img.nrrd",
+     "size": 28826014,
+     "crc32": 570242846
+    },
+    {
+     "name": "0522c0190/structures/BrainStem.nrrd",
+     "size": 36803,
+     "crc32": 2575737236
+    },
+    {
+     "name": "0522c0190/structures/Chiasm.nrrd",
+     "size": 35890,
+     "crc32": 2187223300
+    },
+    {
+     "name": "0522c0190/structures/Mandible.nrrd",
+     "size": 39970,
+     "crc32": 3609704168
+    },
+    {
+     "name": "0522c0190/structures/OpticNerve_L.nrrd",
+     "size": 35922,
+     "crc32": 3291845868
+    },
+    {
+     "name": "0522c0190/structures/OpticNerve_R.nrrd",
+     "size": 35926,
+     "crc32": 1734994813
+    },
+    {
+     "name": "0522c0190/structures/Parotid_L.nrrd",
+     "size": 37447,
+     "crc32": 422518395
+    },
+    {
+     "name": "0522c0190/structures/Parotid_R.nrrd",
+     "size": 36912,
+     "crc32": 2653986994
+    },
+    {
+     "name": "0522c0190/structures/Submandibular_L.nrrd",
+     "size": 36443,
+     "crc32": 2581881001
+    },
+    {
+     "name": "0522c0195/Landmarks_0195.fcsv",
+     "size": 627,
+     "crc32": 3536680525
+    },
+    {
+     "name": "0522c0195/img.nrrd",
+     "size": 26357096,
+     "crc32": 1826045705
+    },
+    {
+     "name": "0522c0195/structures/BrainStem.nrrd",
+     "size": 34399,
+     "crc32": 3540561160
+    },
+    {
+     "name": "0522c0195/structures/Chiasm.nrrd",
+     "size": 33613,
+     "crc32": 3182771780
+    },
+    {
+     "name": "0522c0195/structures/Mandible.nrrd",
+     "size": 37038,
+     "crc32": 337966848
+    },
+    {
+     "name": "0522c0195/structures/OpticNerve_L.nrrd",
+     "size": 33653,
+     "crc32": 3434538527
+    },
+    {
+     "name": "0522c0195/structures/OpticNerve_R.nrrd",
+     "size": 33640,
+     "crc32": 88086435
+    },
+    {
+     "name": "0522c0195/structures/Parotid_L.nrrd",
+     "size": 34433,
+     "crc32": 3313388438
+    },
+    {
+     "name": "0522c0195/structures/Parotid_R.nrrd",
+     "size": 34628,
+     "crc32": 321291846
+    },
+    {
+     "name": "0522c0195/structures/Submandibular_L.nrrd",
+     "size": 34066,
+     "crc32": 538942345
+    },
+    {
+     "name": "0522c0195/structures/Submandibular_R.nrrd",
+     "size": 34071,
+     "crc32": 2503320595
+    },
+    {
+     "name": "0522c0226/Landmarks_0226.fcsv",
+     "size": 640,
+     "crc32": 450919619
+    },
+    {
+     "name": "0522c0226/img.nrrd",
+     "size": 36259624,
+     "crc32": 1397603050
+    },
+    {
+     "name": "0522c0226/structures/BrainStem.nrrd",
+     "size": 43421,
+     "crc32": 554951411
+    },
+    {
+     "name": "0522c0226/structures/Chiasm.nrrd",
+     "size": 41759,
+     "crc32": 513089734
+    },
+    {
+     "name": "0522c0226/structures/Mandible.nrrd",
+     "size": 48262,
+     "crc32": 2272029
+    },
+    {
+     "name": "0522c0226/structures/OpticNerve_L.nrrd",
+     "size": 41829,
+     "crc32": 3729567195
+    },
+    {
+     "name": "0522c0226/structures/OpticNerve_R.nrrd",
+     "size": 41829,
+     "crc32": 3359874950
+    },
+    {
+     "name": "0522c0226/structures/Parotid_L.nrrd",
+     "size": 44070,
+     "crc32": 2973487791
+    },
+    {
+     "name": "0522c0226/structures/Parotid_R.nrrd",
+     "size": 44508,
+     "crc32": 1469375949
+    },
+    {
+     "name": "0522c0226/structures/Submandibular_R.nrrd",
+     "size": 42383,
+     "crc32": 3527393767
+    },
+    {
+     "name": "0522c0248/Landmarks_0248.fcsv",
+     "size": 636,
+     "crc32": 4164932903
+    },
+    {
+     "name": "0522c0248/img.nrrd",
+     "size": 46538382,
+     "crc32": 3893336948
+    },
+    {
+     "name": "0522c0248/structures/BrainStem.nrrd",
+     "size": 46993,
+     "crc32": 1274990521
+    },
+    {
+     "name": "0522c0248/structures/Chiasm.nrrd",
+     "size": 45317,
+     "crc32": 302118759
+    },
+    {
+     "name": "0522c0248/structures/Mandible.nrrd",
+     "size": 51844,
+     "crc32": 424453074
+    },
+    {
+     "name": "0522c0248/structures/OpticNerve_L.nrrd",
+     "size": 45379,
+     "crc32": 1757955400
+    },
+    {
+     "name": "0522c0248/structures/OpticNerve_R.nrrd",
+     "size": 45371,
+     "crc32": 587129372
+    },
+    {
+     "name": "0522c0248/structures/Parotid_L.nrrd",
+     "size": 46714,
+     "crc32": 499472677
+    },
+    {
+     "name": "0522c0248/structures/Parotid_R.nrrd",
+     "size": 46944,
+     "crc32": 2499419711
+    },
+    {
+     "name": "0522c0248/structures/Submandibular_L.nrrd",
+     "size": 45846,
+     "crc32": 1820124528
+    },
+    {
+     "name": "0522c0248/structures/Submandibular_R.nrrd",
+     "size": 45962,
+     "crc32": 1745093187
+    },
+    {
+     "name": "0522c0251/Landmarks_0251.fcsv",
+     "size": 641,
+     "crc32": 1385067307
+    },
+    {
+     "name": "0522c0251/img.nrrd",
+     "size": 28650722,
+     "crc32": 3302054475
+    },
+    {
+     "name": "0522c0251/structures/BrainStem.nrrd",
+     "size": 32300,
+     "crc32": 863392983
+    },
+    {
+     "name": "0522c0251/structures/Chiasm.nrrd",
+     "size": 30806,
+     "crc32": 929004709
+    },
+    {
+     "name": "0522c0251/structures/Mandible.nrrd",
+     "size": 35395,
+     "crc32": 570418387
+    },
+    {
+     "name": "0522c0251/structures/OpticNerve_L.nrrd",
+     "size": 30874,
+     "crc32": 1739390966
+    },
+    {
+     "name": "0522c0251/structures/OpticNerve_R.nrrd",
+     "size": 30880,
+     "crc32": 1894160304
+    },
+    {
+     "name": "0522c0251/structures/Parotid_L.nrrd",
+     "size": 32603,
+     "crc32": 953904356
+    },
+    {
+     "name": "0522c0251/structures/Parotid_R.nrrd",
+     "size": 32618,
+     "crc32": 753045334
+    },
+    {
+     "name": "0522c0251/structures/Submandibular_L.nrrd",
+     "size": 31389,
+     "crc32": 64522772
+    },
+    {
+     "name": "0522c0251/structures/Submandibular_R.nrrd",
+     "size": 31473,
+     "crc32": 771627443
+    },
+    {
+     "name": "0522c0253/Landmarks_0253.fcsv",
+     "size": 647,
+     "crc32": 2135608005
+    },
+    {
+     "name": "0522c0253/img.nrrd",
+     "size": 53702392,
+     "crc32": 1636247381
+    },
+    {
+     "name": "0522c0253/structures/BrainStem.nrrd",
+     "size": 42553,
+     "crc32": 55439866
+    },
+    {
+     "name": "0522c0253/structures/Chiasm.nrrd",
+     "size": 41274,
+     "crc32": 2290109232
+    },
+    {
+     "name": "0522c0253/structures/Mandible.nrrd",
+     "size": 47277,
+     "crc32": 1197957672
+    },
+    {
+     "name": "0522c0253/structures/OpticNerve_L.nrrd",
+     "size": 41380,
+     "crc32": 1784432539
+    },
+    {
+     "name": "0522c0253/structures/OpticNerve_R.nrrd",
+     "size": 41328,
+     "crc32": 2694032881
+    },
+    {
+     "name": "0522c0253/structures/Parotid_L.nrrd",
+     "size": 43619,
+     "crc32": 677061153
+    },
+    {
+     "name": "0522c0253/structures/Parotid_R.nrrd",
+     "size": 43499,
+     "crc32": 707346522
+    },
+    {
+     "name": "0522c0253/structures/Submandibular_L.nrrd",
+     "size": 41937,
+     "crc32": 1686253674
+    },
+    {
+     "name": "0522c0253/structures/Submandibular_R.nrrd",
+     "size": 41846,
+     "crc32": 2770179503
+    },
+    {
+     "name": "0522c0328/Landmarks_0328.fcsv",
+     "size": 636,
+     "crc32": 3467789360
+    },
+    {
+     "name": "0522c0328/img.nrrd",
+     "size": 46634296,
+     "crc32": 3535079265
+    },
+    {
+     "name": "0522c0328/structures/BrainStem.nrrd",
+     "size": 50956,
+     "crc32": 3201597580
+    },
+    {
+     "name": "0522c0328/structures/Chiasm.nrrd",
+     "size": 49922,
+     "crc32": 648535584
+    },
+    {
+     "name": "0522c0328/structures/Mandible.nrrd",
+     "size": 54742,
+     "crc32": 1326911913
+    },
+    {
+     "name": "0522c0328/structures/OpticNerve_L.nrrd",
+     "size": 49995,
+     "crc32": 4190536336
+    },
+    {
+     "name": "0522c0328/structures/OpticNerve_R.nrrd",
+     "size": 49978,
+     "crc32": 3431404970
+    },
+    {
+     "name": "0522c0328/structures/Parotid_L.nrrd",
+     "size": 51375,
+     "crc32": 2466860830
+    },
+    {
+     "name": "0522c0328/structures/Parotid_R.nrrd",
+     "size": 51229,
+     "crc32": 560836951
+    },
+    {
+     "name": "0522c0328/structures/Submandibular_L.nrrd",
+     "size": 50505,
+     "crc32": 317065283
+    },
+    {
+     "name": "0522c0328/structures/Submandibular_R.nrrd",
+     "size": 50542,
+     "crc32": 512062962
+    },
+    {
+     "name": "0522c0329/Landmarks_0329.fcsv",
+     "size": 627,
+     "crc32": 3478322612
+    },
+    {
+     "name": "0522c0329/img.nrrd",
+     "size": 29057327,
+     "crc32": 87895973
+    },
+    {
+     "name": "0522c0329/structures/BrainStem.nrrd",
+     "size": 33331,
+     "crc32": 1122350384
+    },
+    {
+     "name": "0522c0329/structures/Chiasm.nrrd",
+     "size": 32566,
+     "crc32": 1727692238
+    },
+    {
+     "name": "0522c0329/structures/OpticNerve_L.nrrd",
+     "size": 32600,
+     "crc32": 965798131
+    },
+    {
+     "name": "0522c0329/structures/OpticNerve_R.nrrd",
+     "size": 32564,
+     "crc32": 3665982501
+    },
+    {
+     "name": "0522c0329/structures/Parotid_L.nrrd",
+     "size": 32967,
+     "crc32": 3205127659
+    },
+    {
+     "name": "0522c0329/structures/Parotid_R.nrrd",
+     "size": 32979,
+     "crc32": 1700928931
+    },
+    {
+     "name": "0522c0329/structures/Submandibular_L.nrrd",
+     "size": 32893,
+     "crc32": 4201134127
+    },
+    {
+     "name": "0522c0329/structures/Submandibular_R.nrrd",
+     "size": 32887,
+     "crc32": 2874171313
+    },
+    {
+     "name": "0522c0330/Landmarks_0330.fcsv",
+     "size": 632,
+     "crc32": 2933925521
+    },
+    {
+     "name": "0522c0330/img.nrrd",
+     "size": 45922659,
+     "crc32": 2601347185
+    },
+    {
+     "name": "0522c0330/structures/BrainStem.nrrd",
+     "size": 47766,
+     "crc32": 977204926
+    },
+    {
+     "name": "0522c0330/structures/Chiasm.nrrd",
+     "size": 46597,
+     "crc32": 3481644986
+    },
+    {
+     "name": "0522c0330/structures/OpticNerve_L.nrrd",
+     "size": 46660,
+     "crc32": 766392456
+    },
+    {
+     "name": "0522c0330/structures/OpticNerve_R.nrrd",
+     "size": 46669,
+     "crc32": 2832325874
+    },
+    {
+     "name": "0522c0330/structures/Parotid_L.nrrd",
+     "size": 48419,
+     "crc32": 506152989
+    },
+    {
+     "name": "0522c0330/structures/Parotid_R.nrrd",
+     "size": 48563,
+     "crc32": 1336327578
+    },
+    {
+     "name": "0522c0427/Landmarks_0427.fcsv",
+     "size": 639,
+     "crc32": 1564276561
+    },
+    {
+     "name": "0522c0427/img.nrrd",
+     "size": 34894428,
+     "crc32": 1965262302
+    },
+    {
+     "name": "0522c0427/structures/BrainStem.nrrd",
+     "size": 45076,
+     "crc32": 3478524339
+    },
+    {
+     "name": "0522c0427/structures/Chiasm.nrrd",
+     "size": 43825,
+     "crc32": 3725494634
+    },
+    {
+     "name": "0522c0427/structures/OpticNerve_L.nrrd",
+     "size": 43882,
+     "crc32": 935374049
+    },
+    {
+     "name": "0522c0427/structures/OpticNerve_R.nrrd",
+     "size": 43863,
+     "crc32": 3049319773
+    },
+    {
+     "name": "0522c0427/structures/Parotid_L.nrrd",
+     "size": 46196,
+     "crc32": 313800260
+    },
+    {
+     "name": "0522c0427/structures/Parotid_R.nrrd",
+     "size": 46281,
+     "crc32": 4069176607
+    },
+    {
+     "name": "0522c0427/structures/Submandibular_L.nrrd",
+     "size": 44661,
+     "crc32": 3977513177
+    },
+    {
+     "name": "0522c0427/structures/Submandibular_R.nrrd",
+     "size": 44615,
+     "crc32": 759749486
+    },
+    {
+     "name": "0522c0433/Landmarks_0433.fcsv",
+     "size": 629,
+     "crc32": 3555928198
+    },
+    {
+     "name": "0522c0433/img.nrrd",
+     "size": 19288034,
+     "crc32": 365588030
+    },
+    {
+     "name": "0522c0433/structures/BrainStem.nrrd",
+     "size": 32916,
+     "crc32": 2381670684
+    },
+    {
+     "name": "0522c0433/structures/Chiasm.nrrd",
+     "size": 32050,
+     "crc32": 535937154
+    },
+    {
+     "name": "0522c0433/structures/OpticNerve_L.nrrd",
+     "size": 32078,
+     "crc32": 961732178
+    },
+    {
+     "name": "0522c0433/structures/OpticNerve_R.nrrd",
+     "size": 32090,
+     "crc32": 1734398796
+    },
+    {
+     "name": "0522c0433/structures/Parotid_L.nrrd",
+     "size": 32930,
+     "crc32": 2851867525
+    },
+    {
+     "name": "0522c0433/structures/Parotid_R.nrrd",
+     "size": 33145,
+     "crc32": 88223836
+    },
+    {
+     "name": "0522c0433/structures/Submandibular_L.nrrd",
+     "size": 32394,
+     "crc32": 1092685600
+    },
+    {
+     "name": "0522c0441/Landmarks_0441.fcsv",
+     "size": 638,
+     "crc32": 1522126192
+    },
+    {
+     "name": "0522c0441/img.nrrd",
+     "size": 71349769,
+     "crc32": 1980209424
+    },
+    {
+     "name": "0522c0441/structures/BrainStem.nrrd",
+     "size": 94543,
+     "crc32": 2130612144
+    },
+    {
+     "name": "0522c0441/structures/Chiasm.nrrd",
+     "size": 92227,
+     "crc32": 2697392351
+    },
+    {
+     "name": "0522c0441/structures/OpticNerve_L.nrrd",
+     "size": 92350,
+     "crc32": 506801381
+    },
+    {
+     "name": "0522c0441/structures/OpticNerve_R.nrrd",
+     "size": 92304,
+     "crc32": 3904015809
+    },
+    {
+     "name": "0522c0441/structures/Parotid_L.nrrd",
+     "size": 95282,
+     "crc32": 2674894348
+    },
+    {
+     "name": "0522c0441/structures/Parotid_R.nrrd",
+     "size": 95277,
+     "crc32": 48426909
+    },
+    {
+     "name": "0522c0455/Landmarks_0455.fcsv",
+     "size": 638,
+     "crc32": 20910090
+    },
+    {
+     "name": "0522c0455/img.nrrd",
+     "size": 16837424,
+     "crc32": 2533483313
+    },
+    {
+     "name": "0522c0455/structures/BrainStem.nrrd",
+     "size": 33452,
+     "crc32": 2879752231
+    },
+    {
+     "name": "0522c0455/structures/Chiasm.nrrd",
+     "size": 32366,
+     "crc32": 3367731690
+    },
+    {
+     "name": "0522c0455/structures/OpticNerve_L.nrrd",
+     "size": 32391,
+     "crc32": 2305456203
+    },
+    {
+     "name": "0522c0455/structures/OpticNerve_R.nrrd",
+     "size": 32409,
+     "crc32": 2859250664
+    },
+    {
+     "name": "0522c0455/structures/Parotid_L.nrrd",
+     "size": 33720,
+     "crc32": 2949996636
+    },
+    {
+     "name": "0522c0455/structures/Parotid_R.nrrd",
+     "size": 33896,
+     "crc32": 3334028668
+    },
+    {
+     "name": "0522c0457/Landmarks_0457.fcsv",
+     "size": 633,
+     "crc32": 3848283907
+    },
+    {
+     "name": "0522c0457/img.nrrd",
+     "size": 32617770,
+     "crc32": 4150668729
+    },
+    {
+     "name": "0522c0457/structures/BrainStem.nrrd",
+     "size": 47694,
+     "crc32": 3012241152
+    },
+    {
+     "name": "0522c0457/structures/Chiasm.nrrd",
+     "size": 46576,
+     "crc32": 1612004266
+    },
+    {
+     "name": "0522c0457/structures/OpticNerve_L.nrrd",
+     "size": 46599,
+     "crc32": 2991594268
+    },
+    {
+     "name": "0522c0457/structures/OpticNerve_R.nrrd",
+     "size": 46600,
+     "crc32": 2436103030
+    },
+    {
+     "name": "0522c0457/structures/Parotid_L.nrrd",
+     "size": 48194,
+     "crc32": 1415859509
+    },
+    {
+     "name": "0522c0457/structures/Parotid_R.nrrd",
+     "size": 48331,
+     "crc32": 3532076945
+    },
+    {
+     "name": "0522c0457/structures/Submandibular_L.nrrd",
+     "size": 47274,
+     "crc32": 3749264782
+    }
+   ]
+  },
+  {
+   "url": "https://www.imagenglab.com/data/pddca/PDDCA-1.4.1_part3.zip",
+   "members": [
+    {
+     "name": "0522c0479/Landmarks_0479.fcsv",
+     "size": 644,
+     "crc32": 2730477868
+    },
+    {
+     "name": "0522c0479/img.nrrd",
+     "size": 49148727,
+     "crc32": 3720141488
+    },
+    {
+     "name": "0522c0479/structures/BrainStem.nrrd",
+     "size": 46737,
+     "crc32": 410529970
+    },
+    {
+     "name": "0522c0479/structures/Chiasm.nrrd",
+     "size": 45350,
+     "crc32": 739454600
+    },
+    {
+     "name": "0522c0479/structures/OpticNerve_L.nrrd",
+     "size": 45401,
+     "crc32": 492928600
+    },
+    {
+     "name": "0522c0479/structures/OpticNerve_R.nrrd",
+     "size": 45405,
+     "crc32": 178960001
+    },
+    {
+     "name": "0522c0479/structures/Parotid_L.nrrd",
+     "size": 46534,
+     "crc32": 651374946
+    },
+    {
+     "name": "0522c0479/structures/Parotid_R.nrrd",
+     "size": 46552,
+     "crc32": 2738200697
+    },
+    {
+     "name": "0522c0479/structures/Submandibular_L.nrrd",
+     "size": 45809,
+     "crc32": 4224812704
+    },
+    {
+     "name": "0522c0555/img.nrrd",
+     "size": 63923073,
+     "crc32": 682559092
+    },
+    {
+     "name": "0522c0555/structures/BrainStem.nrrd",
+     "size": 68972,
+     "crc32": 3005410127
+    },
+    {
+     "name": "0522c0555/structures/Chiasm.nrrd",
+     "size": 67500,
+     "crc32": 896778619
+    },
+    {
+     "name": "0522c0555/structures/Mandible.nrrd",
+     "size": 75137,
+     "crc32": 2480535141
+    },
+    {
+     "name": "0522c0555/structures/OpticNerve_L.nrrd",
+     "size": 67537,
+     "crc32": 16824887
+    },
+    {
+     "name": "0522c0555/structures/OpticNerve_R.nrrd",
+     "size": 67547,
+     "crc32": 3392596645
+    },
+    {
+     "name": "0522c0555/structures/Parotid_L.nrrd",
+     "size": 69447,
+     "crc32": 3747992886
+    },
+    {
+     "name": "0522c0555/structures/Parotid_R.nrrd",
+     "size": 69878,
+     "crc32": 1019683540
+    },
+    {
+     "name": "0522c0555/structures/Submandibular_L.nrrd",
+     "size": 67835,
+     "crc32": 1028190461
+    },
+    {
+     "name": "0522c0555/structures/Submandibular_R.nrrd",
+     "size": 67895,
+     "crc32": 3491375432
+    },
+    {
+     "name": "0522c0576/img.nrrd",
+     "size": 53550392,
+     "crc32": 1213686649
+    },
+    {
+     "name": "0522c0576/structures/BrainStem.nrrd",
+     "size": 53716,
+     "crc32": 4048581988
+    },
+    {
+     "name": "0522c0576/structures/Chiasm.nrrd",
+     "size": 52477,
+     "crc32": 1945450181
+    },
+    {
+     "name": "0522c0576/structures/Mandible.nrrd",
+     "size": 57408,
+     "crc32": 1133509264
+    },
+    {
+     "name": "0522c0576/structures/OpticNerve_L.nrrd",
+     "size": 52525,
+     "crc32": 2874899929
+    },
+    {
+     "name": "0522c0576/structures/OpticNerve_R.nrrd",
+     "size": 52561,
+     "crc32": 2442882277
+    },
+    {
+     "name": "0522c0576/structures/Parotid_L.nrrd",
+     "size": 54156,
+     "crc32": 2147953955
+    },
+    {
+     "name": "0522c0576/structures/Parotid_R.nrrd",
+     "size": 54155,
+     "crc32": 1906947349
+    },
+    {
+     "name": "0522c0576/structures/Submandibular_L.nrrd",
+     "size": 52988,
+     "crc32": 1309806601
+    },
+    {
+     "name": "0522c0576/structures/Submandibular_R.nrrd",
+     "size": 53151,
+     "crc32": 2800988473
+    },
+    {
+     "name": "0522c0598/img.nrrd",
+     "size": 28567975,
+     "crc32": 2609982947
+    },
+    {
+     "name": "0522c0598/structures/BrainStem.nrrd",
+     "size": 35782,
+     "crc32": 1822439109
+    },
+    {
+     "name": "0522c0598/structures/Chiasm.nrrd",
+     "size": 34885,
+     "crc32": 491731467
+    },
+    {
+     "name": "0522c0598/structures/Mandible.nrrd",
+     "size": 38908,
+     "crc32": 4027590064
+    },
+    {
+     "name": "0522c0598/structures/OpticNerve_L.nrrd",
+     "size": 34899,
+     "crc32": 3959634664
+    },
+    {
+     "name": "0522c0598/structures/OpticNerve_R.nrrd",
+     "size": 34908,
+     "crc32": 2478441993
+    },
+    {
+     "name": "0522c0598/structures/Parotid_L.nrrd",
+     "size": 36184,
+     "crc32": 3829146024
+    },
+    {
+     "name": "0522c0598/structures/Parotid_R.nrrd",
+     "size": 36141,
+     "crc32": 362345686
+    },
+    {
+     "name": "0522c0598/structures/Submandibular_L.nrrd",
+     "size": 35258,
+     "crc32": 4033636485
+    },
+    {
+     "name": "0522c0598/structures/Submandibular_R.nrrd",
+     "size": 35309,
+     "crc32": 2343355965
+    },
+    {
+     "name": "0522c0659/img.nrrd",
+     "size": 31953764,
+     "crc32": 1499960844
+    },
+    {
+     "name": "0522c0659/structures/BrainStem.nrrd",
+     "size": 43616,
+     "crc32": 39823390
+    },
+    {
+     "name": "0522c0659/structures/Chiasm.nrrd",
+     "size": 42532,
+     "crc32": 295222542
+    },
+    {
+     "name": "0522c0659/structures/Mandible.nrrd",
+     "size": 47891,
+     "crc32": 3565846670
+    },
+    {
+     "name": "0522c0659/structures/OpticNerve_L.nrrd",
+     "size": 42596,
+     "crc32": 2368476523
+    },
+    {
+     "name": "0522c0659/structures/OpticNerve_R.nrrd",
+     "size": 42582,
+     "crc32": 954634739
+    },
+    {
+     "name": "0522c0659/structures/Parotid_L.nrrd",
+     "size": 43800,
+     "crc32": 386230302
+    },
+    {
+     "name": "0522c0659/structures/Parotid_R.nrrd",
+     "size": 44063,
+     "crc32": 2745756764
+    },
+    {
+     "name": "0522c0659/structures/Submandibular_L.nrrd",
+     "size": 43110,
+     "crc32": 2034419949
+    },
+    {
+     "name": "0522c0659/structures/Submandibular_R.nrrd",
+     "size": 43148,
+     "crc32": 2389853049
+    },
+    {
+     "name": "0522c0661/img.nrrd",
+     "size": 16290595,
+     "crc32": 3223275165
+    },
+    {
+     "name": "0522c0661/structures/BrainStem.nrrd",
+     "size": 40310,
+     "crc32": 4084447149
+    },
+    {
+     "name": "0522c0661/structures/Chiasm.nrrd",
+     "size": 38976,
+     "crc32": 2301455891
+    },
+    {
+     "name": "0522c0661/structures/Mandible.nrrd",
+     "size": 44463,
+     "crc32": 1081050346
+    },
+    {
+     "name": "0522c0661/structures/OpticNerve_L.nrrd",
+     "size": 38983,
+     "crc32": 2593224974
+    },
+    {
+     "name": "0522c0661/structures/OpticNerve_R.nrrd",
+     "size": 39007,
+     "crc32": 4145384295
+    },
+    {
+     "name": "0522c0661/structures/Parotid_L.nrrd",
+     "size": 40814,
+     "crc32": 3989741648
+    },
+    {
+     "name": "0522c0661/structures/Parotid_R.nrrd",
+     "size": 40693,
+     "crc32": 2644208893
+    },
+    {
+     "name": "0522c0661/structures/Submandibular_L.nrrd",
+     "size": 39588,
+     "crc32": 2506943441
+    },
+    {
+     "name": "0522c0661/structures/Submandibular_R.nrrd",
+     "size": 39598,
+     "crc32": 3231910507
+    },
+    {
+     "name": "0522c0667/img.nrrd",
+     "size": 30495571,
+     "crc32": 1305823080
+    },
+    {
+     "name": "0522c0667/structures/BrainStem.nrrd",
+     "size": 38694,
+     "crc32": 2048787880
+    },
+    {
+     "name": "0522c0667/structures/Chiasm.nrrd",
+     "size": 37709,
+     "crc32": 1626221109
+    },
+    {
+     "name": "0522c0667/structures/Mandible.nrrd",
+     "size": 41943,
+     "crc32": 1674588821
+    },
+    {
+     "name": "0522c0667/structures/OpticNerve_L.nrrd",
+     "size": 37766,
+     "crc32": 2367240827
+    },
+    {
+     "name": "0522c0667/structures/OpticNerve_R.nrrd",
+     "size": 37757,
+     "crc32": 1450858265
+    },
+    {
+     "name": "0522c0667/structures/Parotid_L.nrrd",
+     "size": 39580,
+     "crc32": 3051947217
+    },
+    {
+     "name": "0522c0667/structures/Parotid_R.nrrd",
+     "size": 39401,
+     "crc32": 691441637
+    },
+    {
+     "name": "0522c0667/structures/Submandibular_L.nrrd",
+     "size": 38297,
+     "crc32": 1591600194
+    },
+    {
+     "name": "0522c0667/structures/Submandibular_R.nrrd",
+     "size": 38233,
+     "crc32": 1643927917
+    },
+    {
+     "name": "0522c0669/img.nrrd",
+     "size": 26309365,
+     "crc32": 3515376876
+    },
+    {
+     "name": "0522c0669/structures/BrainStem.nrrd",
+     "size": 36531,
+     "crc32": 3515836008
+    },
+    {
+     "name": "0522c0669/structures/Chiasm.nrrd",
+     "size": 35397,
+     "crc32": 3390619792
+    },
+    {
+     "name": "0522c0669/structures/Mandible.nrrd",
+     "size": 40642,
+     "crc32": 3003789294
+    },
+    {
+     "name": "0522c0669/structures/OpticNerve_L.nrrd",
+     "size": 35440,
+     "crc32": 1370754832
+    },
+    {
+     "name": "0522c0669/structures/OpticNerve_R.nrrd",
+     "size": 35432,
+     "crc32": 1392650969
+    },
+    {
+     "name": "0522c0669/structures/Parotid_L.nrrd",
+     "size": 36812,
+     "crc32": 3004664912
+    },
+    {
+     "name": "0522c0669/structures/Parotid_R.nrrd",
+     "size": 36936,
+     "crc32": 1956160234
+    },
+    {
+     "name": "0522c0669/structures/Submandibular_L.nrrd",
+     "size": 35781,
+     "crc32": 1093683091
+    },
+    {
+     "name": "0522c0669/structures/Submandibular_R.nrrd",
+     "size": 35792,
+     "crc32": 602684245
+    },
+    {
+     "name": "0522c0708/img.nrrd",
+     "size": 32246691,
+     "crc32": 3777769411
+    },
+    {
+     "name": "0522c0708/structures/BrainStem.nrrd",
+     "size": 42118,
+     "crc32": 1567807907
+    },
+    {
+     "name": "0522c0708/structures/Chiasm.nrrd",
+     "size": 41004,
+     "crc32": 1333907245
+    },
+    {
+     "name": "0522c0708/structures/Mandible.nrrd",
+     "size": 45505,
+     "crc32": 4291986654
+    },
+    {
+     "name": "0522c0708/structures/OpticNerve_L.nrrd",
+     "size": 41034,
+     "crc32": 2999110550
+    },
+    {
+     "name": "0522c0708/structures/OpticNerve_R.nrrd",
+     "size": 41050,
+     "crc32": 3519305124
+    },
+    {
+     "name": "0522c0708/structures/Parotid_L.nrrd",
+     "size": 42449,
+     "crc32": 1872099354
+    },
+    {
+     "name": "0522c0708/structures/Parotid_R.nrrd",
+     "size": 42469,
+     "crc32": 999759950
+    },
+    {
+     "name": "0522c0708/structures/Submandibular_L.nrrd",
+     "size": 41575,
+     "crc32": 457421098
+    },
+    {
+     "name": "0522c0708/structures/Submandibular_R.nrrd",
+     "size": 41440,
+     "crc32": 2724991945
+    },
+    {
+     "name": "0522c0727/img.nrrd",
+     "size": 26902202,
+     "crc32": 627966554
+    },
+    {
+     "name": "0522c0727/structures/BrainStem.nrrd",
+     "size": 34836,
+     "crc32": 1712006639
+    },
+    {
+     "name": "0522c0727/structures/Chiasm.nrrd",
+     "size": 33839,
+     "crc32": 2430879852
+    },
+    {
+     "name": "0522c0727/structures/Mandible.nrrd",
+     "size": 38470,
+     "crc32": 3841008007
+    },
+    {
+     "name": "0522c0727/structures/OpticNerve_L.nrrd",
+     "size": 33900,
+     "crc32": 1812104556
+    },
+    {
+     "name": "0522c0727/structures/OpticNerve_R.nrrd",
+     "size": 33903,
+     "crc32": 3172388716
+    },
+    {
+     "name": "0522c0727/structures/Parotid_L.nrrd",
+     "size": 35463,
+     "crc32": 431878754
+    },
+    {
+     "name": "0522c0727/structures/Parotid_R.nrrd",
+     "size": 35557,
+     "crc32": 2713018489
+    },
+    {
+     "name": "0522c0727/structures/Submandibular_L.nrrd",
+     "size": 34241,
+     "crc32": 3323391330
+    },
+    {
+     "name": "0522c0727/structures/Submandibular_R.nrrd",
+     "size": 34270,
+     "crc32": 1487540071
+    },
+    {
+     "name": "0522c0746/img.nrrd",
+     "size": 23755336,
+     "crc32": 2389739580
+    },
+    {
+     "name": "0522c0746/structures/BrainStem.nrrd",
+     "size": 29507,
+     "crc32": 3806151585
+    },
+    {
+     "name": "0522c0746/structures/Chiasm.nrrd",
+     "size": 28248,
+     "crc32": 1176696073
+    },
+    {
+     "name": "0522c0746/structures/Mandible.nrrd",
+     "size": 32813,
+     "crc32": 3000554113
+    },
+    {
+     "name": "0522c0746/structures/OpticNerve_L.nrrd",
+     "size": 28313,
+     "crc32": 3959717391
+    },
+    {
+     "name": "0522c0746/structures/OpticNerve_R.nrrd",
+     "size": 28289,
+     "crc32": 3900105400
+    },
+    {
+     "name": "0522c0746/structures/Parotid_L.nrrd",
+     "size": 29945,
+     "crc32": 3980523067
+    },
+    {
+     "name": "0522c0746/structures/Parotid_R.nrrd",
+     "size": 29854,
+     "crc32": 864200777
+    },
+    {
+     "name": "0522c0746/structures/Submandibular_L.nrrd",
+     "size": 28960,
+     "crc32": 990229966
+    },
+    {
+     "name": "0522c0746/structures/Submandibular_R.nrrd",
+     "size": 28825,
+     "crc32": 405976600
+    },
+    {
+     "name": "0522c0788/img.nrrd",
+     "size": 25828173,
+     "crc32": 448097192
+    },
+    {
+     "name": "0522c0788/structures/BrainStem.nrrd",
+     "size": 34900,
+     "crc32": 3255881896
+    },
+    {
+     "name": "0522c0788/structures/Chiasm.nrrd",
+     "size": 33842,
+     "crc32": 438461162
+    },
+    {
+     "name": "0522c0788/structures/Mandible.nrrd",
+     "size": 38601,
+     "crc32": 148867641
+    },
+    {
+     "name": "0522c0788/structures/OpticNerve_L.nrrd",
+     "size": 33898,
+     "crc32": 296157783
+    },
+    {
+     "name": "0522c0788/structures/OpticNerve_R.nrrd",
+     "size": 33891,
+     "crc32": 1758626363
+    },
+    {
+     "name": "0522c0788/structures/Parotid_L.nrrd",
+     "size": 35338,
+     "crc32": 4023274523
+    },
+    {
+     "name": "0522c0788/structures/Parotid_R.nrrd",
+     "size": 35119,
+     "crc32": 1605205286
+    },
+    {
+     "name": "0522c0788/structures/Submandibular_L.nrrd",
+     "size": 34498,
+     "crc32": 246865962
+    },
+    {
+     "name": "0522c0788/structures/Submandibular_R.nrrd",
+     "size": 34513,
+     "crc32": 2557141826
+    },
+    {
+     "name": "0522c0806/img.nrrd",
+     "size": 23864201,
+     "crc32": 3421962433
+    },
+    {
+     "name": "0522c0806/structures/BrainStem.nrrd",
+     "size": 33195,
+     "crc32": 2228201627
+    },
+    {
+     "name": "0522c0806/structures/Chiasm.nrrd",
+     "size": 32072,
+     "crc32": 1605554584
+    },
+    {
+     "name": "0522c0806/structures/Mandible.nrrd",
+     "size": 37509,
+     "crc32": 2447060178
+    },
+    {
+     "name": "0522c0806/structures/OpticNerve_L.nrrd",
+     "size": 32118,
+     "crc32": 195519623
+    },
+    {
+     "name": "0522c0806/structures/OpticNerve_R.nrrd",
+     "size": 32090,
+     "crc32": 1233230524
+    },
+    {
+     "name": "0522c0806/structures/Parotid_L.nrrd",
+     "size": 34144,
+     "crc32": 2055787005
+    },
+    {
+     "name": "0522c0806/structures/Parotid_R.nrrd",
+     "size": 34172,
+     "crc32": 5962205
+    },
+    {
+     "name": "0522c0806/structures/Submandibular_L.nrrd",
+     "size": 32591,
+     "crc32": 1784720342
+    },
+    {
+     "name": "0522c0806/structures/Submandibular_R.nrrd",
+     "size": 32594,
+     "crc32": 3732628830
+    },
+    {
+     "name": "0522c0845/img.nrrd",
+     "size": 32549117,
+     "crc32": 2795790679
+    },
+    {
+     "name": "0522c0845/structures/BrainStem.nrrd",
+     "size": 44191,
+     "crc32": 4030500856
+    },
+    {
+     "name": "0522c0845/structures/Chiasm.nrrd",
+     "size": 43006,
+     "crc32": 3225003701
+    },
+    {
+     "name": "0522c0845/structures/Mandible.nrrd",
+     "size": 47934,
+     "crc32": 2213575858
+    },
+    {
+     "name": "0522c0845/structures/OpticNerve_L.nrrd",
+     "size": 43069,
+     "crc32": 285656395
+    },
+    {
+     "name": "0522c0845/structures/OpticNerve_R.nrrd",
+     "size": 43065,
+     "crc32": 3364365724
+    },
+    {
+     "name": "0522c0845/structures/Parotid_L.nrrd",
+     "size": 45290,
+     "crc32": 3467502243
+    },
+    {
+     "name": "0522c0845/structures/Parotid_R.nrrd",
+     "size": 45346,
+     "crc32": 3857017192
+    },
+    {
+     "name": "0522c0845/structures/Submandibular_L.nrrd",
+     "size": 43525,
+     "crc32": 2456206156
+    },
+    {
+     "name": "0522c0845/structures/Submandibular_R.nrrd",
+     "size": 43518,
+     "crc32": 549569897
+    },
+    {
+     "name": "0522c0857/img.nrrd",
+     "size": 32379836,
+     "crc32": 3762832753
+    },
+    {
+     "name": "0522c0857/structures/BrainStem.nrrd",
+     "size": 40163,
+     "crc32": 2447626451
+    },
+    {
+     "name": "0522c0857/structures/Chiasm.nrrd",
+     "size": 38928,
+     "crc32": 684919004
+    },
+    {
+     "name": "0522c0857/structures/Mandible.nrrd",
+     "size": 43447,
+     "crc32": 2634368463
+    },
+    {
+     "name": "0522c0857/structures/OpticNerve_L.nrrd",
+     "size": 38976,
+     "crc32": 1818870669
+    },
+    {
+     "name": "0522c0857/structures/OpticNerve_R.nrrd",
+     "size": 38974,
+     "crc32": 4080471148
+    },
+    {
+     "name": "0522c0857/structures/Parotid_L.nrrd",
+     "size": 40930,
+     "crc32": 1293365883
+    },
+    {
+     "name": "0522c0857/structures/Parotid_R.nrrd",
+     "size": 40828,
+     "crc32": 1099375381
+    },
+    {
+     "name": "0522c0857/structures/Submandibular_L.nrrd",
+     "size": 39428,
+     "crc32": 591153401
+    },
+    {
+     "name": "0522c0857/structures/Submandibular_R.nrrd",
+     "size": 39372,
+     "crc32": 1282120753
+    },
+    {
+     "name": "0522c0878/img.nrrd",
+     "size": 29557803,
+     "crc32": 3691850657
+    },
+    {
+     "name": "0522c0878/structures/BrainStem.nrrd",
+     "size": 35264,
+     "crc32": 4143971548
+    },
+    {
+     "name": "0522c0878/structures/Chiasm.nrrd",
+     "size": 34115,
+     "crc32": 1612890647
+    },
+    {
+     "name": "0522c0878/structures/Mandible.nrrd",
+     "size": 38991,
+     "crc32": 439514948
+    },
+    {
+     "name": "0522c0878/structures/OpticNerve_L.nrrd",
+     "size": 34136,
+     "crc32": 2773764553
+    },
+    {
+     "name": "0522c0878/structures/OpticNerve_R.nrrd",
+     "size": 34116,
+     "crc32": 503811306
+    },
+    {
+     "name": "0522c0878/structures/Parotid_L.nrrd",
+     "size": 35662,
+     "crc32": 167386259
+    },
+    {
+     "name": "0522c0878/structures/Parotid_R.nrrd",
+     "size": 35628,
+     "crc32": 1204054600
+    },
+    {
+     "name": "0522c0878/structures/Submandibular_L.nrrd",
+     "size": 34604,
+     "crc32": 3385900116
+    },
+    {
+     "name": "0522c0878/structures/Submandibular_R.nrrd",
+     "size": 34624,
+     "crc32": 2214110523
+    }
+   ]
+  }
+ ]
+}

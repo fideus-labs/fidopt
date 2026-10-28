@@ -1,0 +1,136 @@
+{
+ "title": "Learn2Reg 2020, Task 4, validation",
+ "description": "Hippocampus MR crops of two people, with the head and the tail of the hippocampus labelled (Learn2Reg 2020 Task 4, from the Medical Segmentation Decathlon).",
+ "anatomy": "brain",
+ "setting": "inter-patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "The 60 official validation pairs are the test cases. The 10 development pairs join the task's training images 0001 to 0200, which no validation pair uses, put in the order of sha256(\"2026:L2R_HippocampusMR:<number>\") and paired two by two.",
+ "development": [
+  "0034_0000_0200_0000",
+  "0048_0000_0038_0000",
+  "0063_0000_0122_0000",
+  "0137_0000_0171_0000",
+  "0188_0000_0016_0000",
+  "0049_0000_0051_0000",
+  "0001_0000_0021_0000",
+  "0045_0000_0155_0000",
+  "0110_0000_0132_0000",
+  "0123_0000_0165_0000"
+ ],
+ "development_source": {
+  "what": "the task's training images in no validation pair (0001 to 0200, one hippocampus each), which its JSON leaves unpaired: put in the order of sha256(\"2026:L2R_HippocampusMR:<number>\") and paired two by two, as the corpus pairs subjects (Mindboggle101, AFIDs)"
+ },
+ "truth": {
+  "labels": {
+   "1": "hippocampus_head",
+   "2": "hippocampus_tail"
+  },
+  "labels_about": "the challenge's validation labels",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://learn2reg.grand-challenge.org/",
+  "https://github.com/MDL-UzL/L2R"
+ ],
+ "access": "open",
+ "notes": [
+  "Crops. The images are crops of the Medical Segmentation Decathlon's hippocampus task, a left and a right crop of each person: consecutive numbers 2k-1 and 2k look like one person, their intensity profiles about ten times closer than other pairs', and the numbers missing from the release drop out two by two.",
+  "Validation pairs. Two official pairs, 0230 to 0231 and back, would then join the two crops of one person rather than two people."
+ ],
+ "official": {
+  "board": "Learn2Reg 2020, Task 4",
+  "labels": [
+   1,
+   2
+  ],
+  "tre_is_the_boards": false,
+  "std_ddof": 1,
+  "sdlogj_in_mask": false
+ },
+ "cases": [
+  "0201_0000_0260_0000",
+  "0202_0000_0259_0000",
+  "0203_0000_0258_0000",
+  "0204_0000_0257_0000",
+  "0205_0000_0256_0000",
+  "0206_0000_0255_0000",
+  "0207_0000_0254_0000",
+  "0208_0000_0253_0000",
+  "0209_0000_0252_0000",
+  "0210_0000_0251_0000",
+  "0211_0000_0250_0000",
+  "0212_0000_0249_0000",
+  "0213_0000_0248_0000",
+  "0214_0000_0247_0000",
+  "0215_0000_0246_0000",
+  "0216_0000_0245_0000",
+  "0217_0000_0244_0000",
+  "0218_0000_0243_0000",
+  "0219_0000_0242_0000",
+  "0220_0000_0241_0000",
+  "0221_0000_0240_0000",
+  "0222_0000_0239_0000",
+  "0223_0000_0238_0000",
+  "0224_0000_0237_0000",
+  "0225_0000_0236_0000",
+  "0226_0000_0235_0000",
+  "0227_0000_0234_0000",
+  "0228_0000_0233_0000",
+  "0229_0000_0232_0000",
+  "0230_0000_0231_0000",
+  "0231_0000_0230_0000",
+  "0232_0000_0229_0000",
+  "0233_0000_0228_0000",
+  "0234_0000_0227_0000",
+  "0235_0000_0226_0000",
+  "0236_0000_0225_0000",
+  "0237_0000_0224_0000",
+  "0238_0000_0223_0000",
+  "0239_0000_0222_0000",
+  "0240_0000_0221_0000",
+  "0241_0000_0220_0000",
+  "0242_0000_0219_0000",
+  "0243_0000_0218_0000",
+  "0244_0000_0217_0000",
+  "0245_0000_0216_0000",
+  "0246_0000_0215_0000",
+  "0247_0000_0214_0000",
+  "0248_0000_0213_0000",
+  "0249_0000_0212_0000",
+  "0250_0000_0211_0000",
+  "0251_0000_0210_0000",
+  "0252_0000_0209_0000",
+  "0253_0000_0208_0000",
+  "0254_0000_0207_0000",
+  "0255_0000_0206_0000",
+  "0256_0000_0205_0000",
+  "0257_0000_0204_0000",
+  "0258_0000_0203_0000",
+  "0259_0000_0202_0000",
+  "0260_0000_0201_0000"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "licence": "CC BY-SA 4.0 (Medical Segmentation Decathlon)",
+ "spdx": "CC-BY-SA-4.0",
+ "use": "open",
+ "licence_note": "Copies and previews stay under CC BY-SA 4.0.",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

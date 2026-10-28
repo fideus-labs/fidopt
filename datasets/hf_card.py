@@ -1,0 +1,119 @@
+"""Rewrite the private Hugging Face copy's card from the descriptors and what the copy holds: python datasets/hf_card.py
+
+Run it after datasets/upload_hf.py, so that the counts shown are the committed partitions.
+"""
+import sys
+from pathlib import Path
+
+from huggingface_hub import HfApi
+from huggingface_hub.hf_api import RepoFile, RepoFolder
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fidopt import corpus  # noqa: E402
+
+REPO = "fideus-labs/fidopt"
+UNIT = {"registration": "pairs", "segmentation": "images", "synthesis": "pairs"}
+HEAD = """---
+license: other
+pretty_name: fidopt corpus
+viewer: false
+tags:
+- medical-imaging
+- image-registration
+- image-segmentation
+- image-synthesis
+- benchmark
+---
+
+# fidopt corpus (private)
+
+The test and development cases of [fidopt](https://github.com/fideus-labs/fidopt), for registration, segmentation and
+synthesis, exactly as `fidopt build` writes them, with their ground truth. This copy is private to Fideus Labs, so that
+the team can run the benchmark without rebuilding the corpus. **Do not share it outside the organisation.** Each
+dataset keeps its own licence, listed below.
+
+No case here may be used for training, nor the same patients from another collection. The case names of every split
+are public in the [partition manifest](https://github.com/fideus-labs/fidopt/blob/main/datasets/partitions.json).
+
+## Use
+
+```bash
+hf download fideus-labs/fidopt --repo-type dataset --local-dir corpus
+mkdir -p corpus-test corpus-development
+ln -s "$PWD/corpus/ACDC/test" corpus-test/ACDC
+ln -s "$PWD/corpus/ACDC/development" corpus-development/ACDC
+export FIDOPT_DATA=$PWD/corpus-test FIDOPT_DEV=$PWD/corpus-development
+python -m fidopt verify ACDC        # the test cases against the checksums of the code repository
+python -m fidopt verify --dev ACDC  # the development cases
+```
+
+## Layout
+
+```
+<dataset>/test/<case>/ and <dataset>/development/<case>/
+    fixed.ome.zarr, moving.ome.zarr           registration: the pair on its native grids, the start in the moving header
+    fixed_mask.ome.zarr, moving_mask.ome.zarr when the dataset has them
+    image.ome.zarr, mask.ome.zarr             segmentation and synthesis: the image a method receives, its mask
+    truth/                                    labels, landmarks (CSV), the synthesis target: read by the scorer only
+```
+
+Every image is an OME-Zarr store (NGFF 0.5, Zarr v3, lossless): level 0 is the image as built, with a pyramid below
+it. NGFF 0.5 has no rotation, so the full geometry (direction, origin, spacing) is also kept in the store's `konfai`
+attribute, which `fidopt` reads. CT is in Hounsfield units. `fidopt` hands methods NIfTI.
+
+A derived dataset (`in <source>` below) has no images of its own: its `SOURCE.md` points to its source's cases. A split
+not uploaded holds a `PENDING.md`. Datasets under no-derivatives or unclear (`ask`) terms, and test sets over 20 GB,
+stay on the reference machine. Each dataset is described in `datasets/<dataset>/dataset.json` of the code repository.
+
+## Datasets
+
+`use`: `open` allows commercial use, `non-commercial` excludes it, `ask` means the terms are unclear. `here`: whether
+the test and development cases are in this copy.
+"""
+
+
+def held(api: HfApi, folder: str) -> int | None:
+    """How many cases a split folder of the copy holds; None when absent or pending."""
+    try:
+        entries = list(api.list_repo_tree(REPO, repo_type="dataset", path_in_repo=folder))
+    except Exception:  # noqa: BLE001  the folder does not exist
+        return None
+    if any(isinstance(e, RepoFile) and e.path.endswith("PENDING.md") for e in entries):
+        return None
+    return sum(isinstance(e, RepoFolder) for e in entries) or None
+
+
+def main() -> None:
+    api = HfApi()
+    present = {e.path for e in api.list_repo_tree(REPO, repo_type="dataset") if isinstance(e, RepoFolder)}
+    names = sorted({n for t in corpus.tracks().values() for n in t["datasets"]})
+    rows = {t: [] for t in UNIT}
+    total = {t: [0, 0] for t in UNIT}
+    for name in names:
+        info = corpus.descriptor(name)
+        task = corpus.task(info)
+        test, dev = len(info["cases"]), len(info.get("development", []))
+        total[task][0] += test
+        total[task][1] += dev
+        if "from" in info:
+            here = f"in `{info['from']['dataset']}`"
+        elif name not in present:
+            here = "reference machine"
+        else:
+            got = [held(api, f"{name}/{split}") for split in ("test", "development")]
+            here = " / ".join("–" if n == 0 else "yes" if g == n else "no" if g is None else f"{g} of {n}"
+                              for g, n in zip(got, (test, dev)))
+        licence = str(info.get("licence", "see the source")).replace("|", "/")
+        rows[task].append(f"| `{name}` | {info['title']} | {test} | {dev} | {here} | {licence} | {info.get('use', 'ask')} |")
+    body = []
+    for task, unit in UNIT.items():
+        body += [f"\n### {task.capitalize()}: {len(rows[task])} datasets, {total[task][0]} test and {total[task][1]} "
+                 f"development {unit}\n\n| dataset | title | test | development | here | licence | use |\n"
+                 "|---|---|---|---|---|---|---|\n" + "\n".join(rows[task]) + "\n"]
+    api.upload_file(path_or_fileobj=(HEAD + "".join(body)).encode(), path_in_repo="README.md", repo_id=REPO,
+                    repo_type="dataset", commit_message="Card: " + ", ".join(f"{len(rows[t])} {t}" for t in UNIT))
+    print({t: (len(rows[t]), *total[t]) for t in UNIT})
+
+
+if __name__ == "__main__":
+    main()

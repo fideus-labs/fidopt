@@ -1,0 +1,22 @@
+{
+ "test_Emb1_t051/image.ome.zarr": "5f9ddf4a4bd2d648fbfc6a1a812d54d39baa60fca2b7ac513c041cac3d4dbf4d",
+ "test_Emb1_t051/truth/labels.ome.zarr": "21d044dc17111a06be627278294f0f7e3f62684d56b1f80c2db8bb7a7cd8012f",
+ "test_Emb1_t101/image.ome.zarr": "99be9d53890689edb7bd93e3b468da4f72f41bb2282c2f633d4f3690d85dcad7",
+ "test_Emb1_t101/truth/labels.ome.zarr": "c2ef2984c5d4585cdbfc630775b34c1bfe8a1b7448452c0acb124e9ddae7c92e",
+ "test_Emb1_t351/image.ome.zarr": "f6235f3ab66a1e6acd9012d1c7fe16263c740164b78f0b9a2e25e90044e1a661",
+ "test_Emb1_t351/truth/labels.ome.zarr": "9949e22eb6513f972d8e643b8a019eb9afb8eb306f4724dc03c721003cd3e0f9",
+ "test_Emb2_t101/image.ome.zarr": "64aba4c42cdfa5104cd646faf44e41efbfd05830d57e3b95e15ff238ac9eb2c8",
+ "test_Emb2_t101/truth/labels.ome.zarr": "aa8e07b916eb7aad01394cab917e5bb88e0780170282b911ca320e933ed4ac05",
+ "test_Emb2_t301/image.ome.zarr": "4e2c480d358154431fffbd24f8aa7cc80618489db430aea21fe033a8600b3f78",
+ "test_Emb2_t301/truth/labels.ome.zarr": "ed67ba26be6de01ab76edc02879e59120a0713c49d68a2e49d73633073e96cb4",
+ "test_Emb2_t501/image.ome.zarr": "3aefa0674894fc7eb77755b79f982277d5df5664ba36d5f55bc3a9ee5224a953",
+ "test_Emb2_t501/truth/labels.ome.zarr": "07c95683da7156b111a5716075fc924b077707a775f0d68599f0d9925e920538",
+ "test_Emb3_t101/image.ome.zarr": "6145d3b23da1b89ff39408939fd5c56d398cab909b7866548bd617299e68d214",
+ "test_Emb3_t101/truth/labels.ome.zarr": "9d596f156eb8076a6e53b39067d6d12c7a09133b96c9d35c9747c0323fb78331",
+ "test_Emb3_t301/image.ome.zarr": "97783624c6cc012d8ecbf13dda79e26014d6da7ac63df0a2a54b1335b5ec69a1",
+ "test_Emb3_t301/truth/labels.ome.zarr": "505891b3d32c5db040305ded7caf9186449714515591609c4971809ea7371473",
+ "test_Emb4_t201/image.ome.zarr": "e6279037ba2bc779a4c7e13f9fd887dfec50c5f19e0b54b192be94c5e53257d9",
+ "test_Emb4_t201/truth/labels.ome.zarr": "4fc7e6ba2c2f2ebd0dd0b05c2f17c35ae1efe110ad430c4b687eb1c10bfc1eba",
+ "test_Emb4_t401/image.ome.zarr": "c4e57ea93d503e3079dfd395e4ecba43e7b988daec82e204c1113ecfcd614d1b",
+ "test_Emb4_t401/truth/labels.ome.zarr": "985d8ed8d364ef7c6008a1aba6d79b02c30ab103f9b8bc7ff7477af38a047f3e"
+}

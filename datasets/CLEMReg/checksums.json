@@ -1,0 +1,10 @@
+{
+ "S-BSST1075/fixed.ome.zarr": "c8c2915adbf058c6f7983115b86836eb299b4c447001764fa48422cd003db0b2",
+ "S-BSST1075/moving.ome.zarr": "6c82258b8fb414f6576e78306863fa9280e39bfb57e8a691c5567270b250f260",
+ "S-BSST1075/truth/fixed_landmarks.csv": "a6da83215c27178665c8bdfa7ca4a09d2d2e5162fe0bab50d9b9d2b7d4f00132",
+ "S-BSST1075/truth/moving_landmarks.csv": "b10267e1727a0ab313bcbe18a25286973cfd6ee0627eb88e2d98bd333a2c24ab",
+ "S-BSST707/fixed.ome.zarr": "bfb35526af40f97644981b83beca6d482a86af586aa360f61e0751a33d4eb0b1",
+ "S-BSST707/moving.ome.zarr": "c167d9d0929cebc84fde981592c6072165739357af71fd7ce373445fb0e6e01d",
+ "S-BSST707/truth/fixed_landmarks.csv": "c28a7b5f46758448d10d54574e6f1bf2d2f51f0fb94538e09f78e89bc596a4a3",
+ "S-BSST707/truth/moving_landmarks.csv": "4b8fa3fc36223e4ce33ab45e06650140d0803d544f6e35d5c4e1720dfe8ec23f"
+}

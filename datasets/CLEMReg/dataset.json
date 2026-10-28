@@ -1,0 +1,60 @@
+{
+ "title": "CLEM-Reg, Airyscan fluorescence to volume electron microscopy",
+ "description": "One cell specimen imaged twice, an Airyscan fluorescence volume (moving) and a volume electron microscopy (fixed), with manually placed BigWarp correspondences.",
+ "anatomy": "cells",
+ "setting": "same specimen",
+ "modalities": [
+  "em",
+  "fluorescence"
+ ],
+ "unit": "µm",
+ "large": true,
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "The two released specimens are the test cases. No independent development pair is available: a shared cell culture and donor do not make another pair independent. S-BSST1175/EMPIAR-11666 is excluded pending coordinate-frame clarification: its active moving landmarks reach y = 68.59 µm, outside the CZI's 63.50 µm height, and no axis swap, rotation, rescaling or point deletion is inferred to force agreement.",
+ "draw": {
+  "seed": 2026,
+  "count": 2
+ },
+ "cases": [
+  "S-BSST707",
+  "S-BSST1075"
+ ],
+ "development": [],
+ "truth": {
+  "landmarks": "145 and 42 active source correspondences for S-BSST707 and S-BSST1075, all scored. Inactive source rows are excluded.",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BSST707",
+  "https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BSST1075",
+  "https://www.ebi.ac.uk/empiar/EMPIAR-10819/",
+  "https://www.ebi.ac.uk/empiar/EMPIAR-11537/",
+  "https://doi.org/10.1038/s41592-025-02794-0"
+ ],
+ "access": "open",
+ "licence": "EMPIAR volumes are CC0; no explicit reusable image licence was identified for these two BioStudies light-microscopy records. Local evaluation does not establish redistribution permission.",
+ "spdx": "NOASSERTION",
+ "use": "ask",
+ "notes": [
+  "Images. The moving image is the CZI's MitoTracker channel, identified from its metadata. The fixed image is the author-aligned, cropped and downscaled EM TIFF that matches the released landmarks, not a composite holding warped fluorescence. Both keep their native intensities, voxels and grids.",
+  "Units. Calibration stays in micrometres, including non-rounded TIFF resolution and slice spacing. The landmarks are in ImageJ image coordinates starting at zero, as BigWarp uses them, not CZI tile offsets: S-BSST1075 starts at storage tile (12,12), recorded in provenance.",
+  "Alignment. Each pair gets one start from the intensities alone, an elastix translation (elastix-translation) on mutual information inside each image's body, written in the moving image's header and points. Every active landmark pair is scored.",
+  "Baseline. With no registration the points lie 0.56 µm apart on S-BSST707 (145 points) and 9.10 µm on S-BSST1075 (42 points), where the cell's fluorescence lies beside its EM outline. The difference in scale and shape between the two volumes is left to the methods.",
+  "Caveats. Only two cellular specimens, author-selected reference landmarks and mixed or unspecified source licences: keep results apart."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.mha",
+   "moving": "moving.mha",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "µm"
+   }
+  }
+ }
+}

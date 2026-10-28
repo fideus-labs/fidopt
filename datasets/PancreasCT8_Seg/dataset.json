@@ -1,0 +1,34 @@
+{
+ "title": "Pancreas-CT, 8 organs",
+ "description": "Portal venous abdominal CT of one person with Gibson et al.'s reference segmentations of eight organs (NIH Pancreas-CT).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "PancreasCT8",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "truth": {
+  "labels_about": "8 organs, Gibson et al.'s reference segmentations: spleen, left kidney, gallbladder, oesophagus, liver, stomach, pancreas, duodenum",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/pancreas-ct/",
+  "https://doi.org/10.7937/K9/TCIA.2016.tNB1kqBU",
+  "https://zenodo.org/records/1169361",
+  "https://doi.org/10.1109/TMI.2018.2806309"
+ ],
+ "access": "open",
+ "licence": "CC BY 3.0 (images), CC BY 4.0 (labels)",
+ "use": "open",
+ "licence_note": "The images are CC BY 3.0 (TCIA, Pancreas-CT version 2), the labels CC BY 4.0 (Zenodo 1169361). The label record says its terms of use include those of the TCIA collection and of BTCV: only its TCIA half is used, and its BTCV half, whose terms need a Synapse login, is not downloaded.",
+ "notes": [
+  "Cases. The fixed images of PancreasCT8's pairs: a test pair's image is a test case, a development pair's a development case. The moving images are left out."
+ ]
+}

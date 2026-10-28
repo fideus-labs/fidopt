@@ -1,0 +1,79 @@
+{
+ "title": "UVDoc, measured paper geometry with rendered document texture",
+ "description": "A flat document texture and its rendering on a measured, deformed sheet of paper, with the source UV map as known correspondence (UVDoc).",
+ "anatomy": "document",
+ "setting": "same document",
+ "modalities": [
+  "optical",
+  "optical"
+ ],
+ "dimension": 2,
+ "unit": "px",
+ "aligned": true,
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "cases": [
+  "00002",
+  "00003",
+  "00005",
+  "00006",
+  "00013",
+  "00015",
+  "00020",
+  "00022",
+  "00024",
+  "00025"
+ ],
+ "development": [
+  "00048",
+  "00041",
+  "00031",
+  "00038",
+  "00035",
+  "00049",
+  "00045",
+  "00036",
+  "00032",
+  "00042"
+ ],
+ "split": "10 test cases drawn with seed 2026 among source geometries whose identifiers begin 09_, 10 development cases among those beginning 11_, all from the released 50-example benchmark, not its training archive. Geometry identifiers and texture filenames are disjoint across partitions; the prefixes are groupings, not verified separate paper specimens.",
+ "truth": {
+  "landmarks": "Up to 256 interior correspondences sampled from the released dense UV map. The image renderer applies this map to a flat document texture using grid_sample with align_corners=False; flat-image pixel coordinates are UV×texture_size−0.5. Paper geometry was physically captured, while the document appearance is composited through that geometry.",
+  "quality": {
+   "landmarks": "synthetic"
+  }
+ },
+ "origin": [
+  "https://igl.ethz.ch/projects/uvdoc/",
+  "https://github.com/tanguymagne/UVDoc-Dataset",
+  "https://github.com/tanguymagne/UVDoc"
+ ],
+ "access": "open",
+ "licence": "The hosting page supplies no explicit archive data licence. The UVDoc-Dataset code repository is MIT-licensed; linked archive images include third-party textures whose terms are not consolidated in the release. Redistribution/commercial permission for this derivative is not established.",
+ "spdx": "NOASSERTION",
+ "use": "ask",
+ "notes": [
+  "Truth. Up to 256 interior correspondences sampled from the released UV map, not a network's prediction, only where the UV values are finite and inside the document support. The paper's geometry was captured physically and the document's appearance composited through it: semi-synthetic truth, kept apart.",
+  "Alignment. The pair starts as delivered, with no starting transform: bringing the flat texture onto the sheet is the task, and an affine fitted on the known points would hand every method most of the truth. The same points score the whole registration, global pose included.",
+  "Baseline. As delivered the 10 test pairs score a TRE of 370 px (41 to 1948), rTRE 0.13; 00006, a 2666 x 4166 px texture against a 1008 x 1148 photograph, starts farthest.",
+  "Images. RGB values and the released document mask as delivered, each image on its own grid. Coordinates are image pixels, not paper millimetres.",
+  "Independence. Texture filenames are disjoint, but different pages can come from one publication, and documents rendered on measured shapes are not independent natural-image registrations.",
+  "Licence. Source data are prepared locally. No permission to redistribute the archive or its third-party textures follows from the code repository's licence."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "moving_mask": "moving_mask.nii.gz",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ }
+}

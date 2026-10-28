@@ -1,0 +1,117 @@
+{
+ "title": "Pelvic landmarks MR/CT (LUMC)",
+ "description": "T2-weighted pelvic MR of a cervical cancer patient with a brachytherapy applicator in place (fixed) and her CT seven weeks earlier (moving), with landmarks placed by people on both (LUMC interobserver study).",
+ "anatomy": "pelvis",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "ants",
+ "split": "The four MRI-CT pairs of P06 to P09, all test pairs, one a patient; none is left for development. P05's pair is left out: its CT is PelvisLandmarksCT/P05's full-bladder CT. The MRI-MRI pairs are not used: they share the fixed image and start only 2.4 to 2.7 times the truth's own error apart.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [],
+ "truth": {
+  "labels": {
+   "1": "spleen",
+   "2": "kidney_right",
+   "3": "kidney_left",
+   "4": "gallbladder",
+   "5": "liver",
+   "6": "stomach",
+   "7": "pancreas",
+   "8": "adrenal_gland_right",
+   "9": "adrenal_gland_left",
+   "10": "lung_left",
+   "11": "lung_right",
+   "12": "esophagus",
+   "13": "small_bowel",
+   "14": "duodenum",
+   "15": "colon",
+   "16": "urinary_bladder",
+   "18": "sacrum",
+   "21": "spinal_cord",
+   "22": "heart",
+   "23": "aorta",
+   "24": "inferior_vena_cava",
+   "25": "portal_vein_and_splenic_vein",
+   "26": "iliac_artery_left",
+   "27": "iliac_artery_right",
+   "28": "iliac_vena_left",
+   "29": "iliac_vena_right",
+   "36": "femur_left",
+   "37": "femur_right",
+   "38": "hip_left",
+   "39": "hip_right",
+   "40": "gluteus_maximus_left",
+   "41": "gluteus_maximus_right",
+   "42": "gluteus_medius_left",
+   "43": "gluteus_medius_right",
+   "44": "gluteus_minimus_left",
+   "45": "gluteus_minimus_right",
+   "46": "autochthon_left",
+   "47": "autochthon_right",
+   "48": "iliopsoas_left",
+   "49": "iliopsoas_right"
+  },
+  "labels_about": "TotalSegmentator run by us on each image (datasets/segment.py total_mr,total), task total_mr on the MRI and task total on the CT, reduced to the structures both tasks name, in total_mr's ids: the CT's lung lobes make the two lungs and its S1 joins its sacrum, the vertebrae and discs are left out; its prostate is taken out (prepare.py --labels), these women having none; a secondary truth, graded automatic: shown, not ranked, the landmarks rank",
+  "landmarks": "23 anatomical landmarks defined for pelvic MRI, 10 of them on bone: on the MRI the reference point, placed by an experienced radiation therapy technologist and verified by a gynaecological radiation oncologist; on the CT the geometric median of the 5 to 7 observers' placements, the study's own consensus. 21 to 23 a pair",
+  "quality": {
+   "landmarks": "expert",
+   "labels": "automatic"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.4121/b49aadc1-e435-4d67-a7d2-460d9ed02558.v1",
+  "https://data.4tu.nl/datasets/b49aadc1-e435-4d67-a7d2-460d9ed02558/1",
+  "https://doi.org/10.1016/j.radonc.2026.111430",
+  "https://ir.cwi.nl/pub/36285"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-ND 4.0",
+ "spdx": "CC-BY-NC-ND-4.0",
+ "use": "non-commercial",
+ "licence_note": "The 4TU.ResearchData record and the archive's LICENSE give CC BY-NC-ND 4.0 (the paper itself is CC BY). No derivative may be shared: the corpus converts the images to NIfTI, computes the observers' consensus and resamples the moving image onto the fixed grid, so the built pairs serve non-commercial use where they are built and are not shared, the private Hugging Face copy included, unless the authors (Tanja Alderliesten and Georgios Andreadis, LUMC) say this is no derivative or agree to it. The starting transforms are computed from these images, so they are kept on the reference machine and not distributed (alignment/ is ignored by git); prepare.py pins each one's sha256 and puts it back for a build there.",
+ "notes": [
+  "Study. One of two datasets made from the study, with PelvisLandmarksCT; each image is in one case only. Each observer saw the first MRI with its 23 reference points shown, rigidly registered to the CT, and placed the corresponding point of each on the CT in RayStation 10B.",
+  "Truth. The fixed point is the reference placement, one person's checked by a second; the moving point is the geometric median of the observers' placements. Eight observers took part, six radiation therapy technologists and two PhD students, six or seven a patient, 5 to 7 placements a landmark after the exclusions.",
+  "Truth error. This is the weakest of the study's settings: placements lie a median 1.5 mm from their geometric median on bone and 5.6 mm on soft tissue, some more than 50 mm away. Resampling the observers (1,000 draws) moves the geometric median a mean 3.3 mm (2.1 to 5.0 a case; 1.1 on bone, 4.9 on soft tissue).",
+  "Exclusions. The study's own: placements of S2/S3 and S3/S4 where observers took one vertebra for the next (P06, P08, P09), and S1/S2 on P08, too close to the edge of the CT's field of view. S1/S2 and S2/S3 are not on P06's reference MRI, S1/S2 not on P08's. That leaves 21 to 23 pairs a case, 8 to 10 of them on bone.",
+  "Alignment. The MRI and CT come 145 to 230 mm apart. The start is ANTs' rigid stage on mutual information (3.5 to 5.3 degrees), from the intensities alone, written in the moving headers; elastix placed P09 21 cm off along the body in every mode tried. The start leaves the bony landmarks 2.6 to 6.4 mm apart, where a rigid fit to them would leave 1.5 to 2.2 mm.",
+  "Baseline. With no registration from that start: 13.2 mm (8.8 to 18.2) over all landmarks, 10.7 to 30.2 mm on soft tissue, 4.0 times the truth's own error; P08 has the least room, 9.1 mm against 2.9 mm. The TotalSegmentator labels, shown and not ranked, overlap with a Dice of 0.53 (0.44 to 0.63), HD95 22.7 mm.",
+  "Images. The MRI is the study's first, a 1.5 T axial T2-weighted TSE with 4 mm slices over 160 mm, for brachytherapy planning; P06's is dated a week after its second. The CT, 47 to 53 days earlier, has no applicator, a mismatch the paper names among this setting's causes of spread, and is cut to the MRI's 160 mm.",
+  "Points. Read from each scan's RTSTRUCT, they agree with the study's tables within 0.02 mm. The clinical contours in the same files, by unnamed people, are left out; the labels are TotalSegmentator's.",
+  "Ranked apart. It misses the truth bar on its four test pairs, where a main board needs ten, and passes the two other checks: people placed the points on both images, and the start is 4.0 times the truth's own error."
+ ],
+ "cases": [
+  "P06",
+  "P07",
+  "P08",
+  "P09"
+ ],
+ "source": {
+  "prepare": "../PelvisLandmarksCT/prepare.py",
+  "layout": {
+   "fixed": "fixed_MR.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm",
+    "skip_columns": 1
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "MR to CT of the same patient after the corpus's rigid alignment, seven weeks apart, the applicator in the MR only"
+  }
+ ]
+}

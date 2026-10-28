@@ -1,0 +1,18 @@
+{
+ "case": "00042",
+ "metadata": {
+  "geom_name": "11_00068_1_0_0",
+  "texture_name": "05-04.png",
+  "background_name": "glass_Light_240.png",
+  "sample_id": "00042"
+ },
+ "uv_shape_y_x_c": [
+  1144,
+  868,
+  2
+ ],
+ "sampling": "32x32 image-coordinate grid; document support and UV in (0.02,0.98); first 256 under seeded SHA256 order.",
+ "fixed_pixel_formula": "uv * texture_size - 0.5 (align_corners=False)",
+ "points": 256,
+ "source_support_pixels_without_finite_uv": 1961
+}

@@ -1,0 +1,88 @@
+{
+ "title": "QIN-PROSTATE-Repeatability",
+ "description": "Prostate T2 MR of one patient at two exams within two weeks, on the same scanner with an endorectal coil (QIN-PROSTATE-Repeatability, test and retest).",
+ "anatomy": "prostate",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "10 test pairs drawn with seed 2026 and 5 development pairs: all 15 patients of the collection, one pair each.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "PCAMPMRI-00001",
+  "PCAMPMRI-00002",
+  "PCAMPMRI-00003",
+  "PCAMPMRI-00005",
+  "PCAMPMRI-00008"
+ ],
+ "truth": {
+  "labels": {
+   "1": "prostate_outside_peripheral_zone",
+   "2": "peripheral_zone"
+  },
+  "labels_about": "the gland outside its peripheral zone, and the peripheral zone, contoured on each exam's T2 by one radiologist",
+  "lesion": "the suspected lesion, contoured on each exam's T2 by the same radiologist: shown, never ranked",
+  "quality": {
+   "labels": "expert",
+   "lesion": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/qin-prostate-repeatability/",
+  "https://doi.org/10.7937/K9/TCIA.2018.MR1CKGND",
+  "https://doi.org/10.1038/sdata.2018.281",
+  "https://doi.org/10.1097/RLI.0000000000000382"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Truth. One radiologist contoured each of the 30 exams on its own, shuffled so that the reader knew neither the patient nor which exam came first. The two contours of a structure differ by the reader's own variation as well as by the anatomy: no registration reaches a Dice of 1.",
+  "Labels. The contours overlap, so the map paints the peripheral zone over the gland: label 1 is the gland outside the peripheral zone, label 2 the peripheral zone. Lesion voxels keep the label the gland and zone contours give them. The normal region drawn on some exams is left out.",
+  "Lesion. A suspected lesion is drawn in both exams of 7 of the 10 test pairs, small (20 to 813 mm³) on 3.5 mm slices. In PCAMPMRI-00004 and -00012 its two contours lie 8 and 14 mm apart, the reader's variation or two foci. Its Dice is noisy: shown (dice_lesion), never ranked.",
+  "Alignment. Each exam is in its session's scanner frame, up to 20 cm apart, the slice normals 0.2 to 10.7 degrees apart on the test pairs. The moving header and its truth coordinates carry one elastix translation from the intensities, no contour used; neither side is resampled. Rotation and the endorectal balloon's deformation remain for the methods.",
+  "Baseline. With no registration the ten test pairs start at a mean label Dice of 0.64 (0.38 to 0.82); the lesion Dice is 0.30 (0.00 to 0.75) on the seven pairs where it is defined.",
+  "Images. Native oblique grids of 0.2734 to 0.3906 mm in plane and 3.0 to 3.5 mm between slices. Patients 1 to 7 on a GE Signa HDxt, 8 to 15 on a GE Discovery MR750w, at 3 T with an endorectal coil in an air-filled balloon, both exams of a patient on one scanner.",
+  "Label fix. On the first exam of PCAMPMRI-00005 the reader painted the gland once more seven empty slices above its top: prepare.py clears a slice of the label map that lies apart from the gland."
+ ],
+ "cases": [
+  "PCAMPMRI-00004",
+  "PCAMPMRI-00006",
+  "PCAMPMRI-00007",
+  "PCAMPMRI-00009",
+  "PCAMPMRI-00010",
+  "PCAMPMRI-00011",
+  "PCAMPMRI-00012",
+  "PCAMPMRI-00013",
+  "PCAMPMRI-00014",
+  "PCAMPMRI-00015"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T2.nii.gz",
+   "moving": "moving_T2.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "lesion": [
+     "fixed_lesion.nii.gz",
+     "moving_lesion.nii.gz"
+    ]
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

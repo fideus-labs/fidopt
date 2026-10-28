@@ -1,0 +1,32 @@
+{
+ "title": "Human inner ear CT, fluid spaces",
+ "description": "Flat-panel volume CT at 0.0986 mm of one cadaver temporal bone, with the inner ear's fluid space labelled by hand: cochlea, vestibule, semicircular canals.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "InnerEarCT",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "head and neck",
+ "modalities": [
+  "ct"
+ ],
+ "truth": {
+  "labels_about": "the dataset's manual labels of the inner ear's fluid space: 1 cochlea, 2 vestibule, 3 semicircular canals",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/8277158",
+  "https://doi.org/10.1038/s41598-023-45466-9"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "notes": [
+  "Cases. The fixed images of InnerEarCT's pairs: a test pair's image is a test case, a development pair's a development case. The moving images are left out: their headers carry the pair's rigid start, and the left ears among them are mirrored, so they are not the images as delivered.",
+  "Donors. The dataset does not say which specimens come from one donor. The 39 right ears are 39 people; a left ear may be the other ear of one of them, so a mirrored pair may join the two ears of one person."
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "0s1JawDdbBymwtwOjgx8/image.ome.zarr": "7ef07f35024674e6ea21f30cc95c6f393e3231020f8d596cd22d6039b3cd0373",
+ "0s1JawDdbBymwtwOjgx8/truth/labels.ome.zarr": "a7d5f5ac4ac4da1f77f62707f65471a694aaf7e54275263e9eb3890bd71b38da",
+ "9SNS8ZHu7wx8HstQg2Vo/image.ome.zarr": "ffc561133df7aef44cb0e225548b2d898224d956ae311abeed531d1e88335bd0",
+ "9SNS8ZHu7wx8HstQg2Vo/truth/labels.ome.zarr": "c3d87a72feab22ac1a34430957e6bd3b752f72a26d02fba72a81237f596c9cbc",
+ "AH9rwncuiyjonmnTpzc6/image.ome.zarr": "7b08d9fefe64ba975651f812c5b80cebafa86c2ed583c16446da32343f72a341",
+ "AH9rwncuiyjonmnTpzc6/truth/labels.ome.zarr": "dacacabd341be70371cbe80ef2afb31a4001ced9f471938ef33e20ecb7a99d88",
+ "AvUtncbaV60ITOmLlAkQ/image.ome.zarr": "a322f95a2cb94e0d829f15ab5aee089d1bf4122116fd656c03a0b5ab10d03849",
+ "AvUtncbaV60ITOmLlAkQ/truth/labels.ome.zarr": "2bc112d7ad9bb5707085e5dc604bb6741670df5ebe30c67a1ee8dde9b3ffb9bf",
+ "PRV36TemoPe3oPNL0RXZ/image.ome.zarr": "f439084e061032e75b624808b9245b918769006ff74f9dd9eed8852a57f6f62a",
+ "PRV36TemoPe3oPNL0RXZ/truth/labels.ome.zarr": "468e455ad1215bacb78858cab47c20020572435738fa1408030489f36bf1c9df",
+ "QLwSiZlPfFaKn9UkVw5A/image.ome.zarr": "6926ede15d49626c928eeefc74e3e662cdb3ad426b0c7ae8f88cc91e912bfe45",
+ "QLwSiZlPfFaKn9UkVw5A/truth/labels.ome.zarr": "ab775a608b030675d0f85f047f48d63368e0ab1f47f86b9de291a6272d3daf8b",
+ "Ub2PGMk15slpiDOMy6gd/image.ome.zarr": "ccbb8a7d66583c71c419b8ae06bcf4137a40f8c7ccbb0473faab3bb865a83f99",
+ "Ub2PGMk15slpiDOMy6gd/truth/labels.ome.zarr": "207157d45f333b5655c904ac12d8b9838d06b3a15064a8cebe2a1da8e8fb502d",
+ "cwpw4Zu4rqVzbTMPhql2/image.ome.zarr": "e642629073c6076802bed129d647906a0e5cf942fa0cb02c126b32fae561eb47",
+ "cwpw4Zu4rqVzbTMPhql2/truth/labels.ome.zarr": "62f92d3f33e4039908e02eb8a78f749e788b4dc5be43e6e29f0729f7abca1284",
+ "d2Cvt7UfKPIAnaJGlKpw/image.ome.zarr": "f3cab806574f42053af8fc60cce829ac466cb34e0d8a73a5203d18a5150832bd",
+ "d2Cvt7UfKPIAnaJGlKpw/truth/labels.ome.zarr": "b36f4cde98423f4c18f6a2981d2adfee0c077bceab3a5423fa2ae7888b49448e",
+ "uBBsOocNXDq5poteflbh/image.ome.zarr": "b8730d0e0019253a0701562562dd2a00a4285308ae48356ca6d577abb73046b9",
+ "uBBsOocNXDq5poteflbh/truth/labels.ome.zarr": "e836d624bd7ecfa2b6b65ba0088ee938b5406f4e41a6a2ed7a195a9385a03fa2"
+}

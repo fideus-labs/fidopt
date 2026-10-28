@@ -1,0 +1,141 @@
+{
+ "title": "Head Neck CBCT CT (HUST)",
+ "description": "Planning CT (fixed) and first-day cone-beam CT (moving) of one head and neck radiotherapy patient at Huazhong University of Science and Technology.",
+ "anatomy": "head and neck",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "cbct"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "17 test patients drawn with seed 2026 and 15 development patients, from the 170 independent patients left once the 20 patients HNCBCTCT_Syn then held are reserved (draw.held_out). HNCBCTCT_Syn's nine later patients are none of these 32, so the two tasks use no image twice.",
+ "draw": {
+  "seed": 2026,
+  "count": 17,
+  "held_out": [
+   "case012",
+   "case020",
+   "case037",
+   "case047",
+   "case056",
+   "case070",
+   "case090",
+   "case100",
+   "case103",
+   "case105",
+   "case130",
+   "case133",
+   "case136",
+   "case137",
+   "case139",
+   "case151",
+   "case166",
+   "case167",
+   "case177",
+   "case184"
+  ]
+ },
+ "development": [
+  "case000",
+  "case001",
+  "case002",
+  "case063",
+  "case022",
+  "case127",
+  "case125",
+  "case187",
+  "case072",
+  "case038",
+  "case150",
+  "case046",
+  "case160",
+  "case039",
+  "case003"
+ ],
+ "truth": {
+  "labels": {
+   "10": "lung_upper_lobe_left",
+   "15": "esophagus",
+   "16": "trachea",
+   "17": "thyroid_gland",
+   "42": "vertebrae_T2",
+   "43": "vertebrae_T1",
+   "44": "vertebrae_C7",
+   "45": "vertebrae_C6",
+   "46": "vertebrae_C5",
+   "47": "vertebrae_C4",
+   "48": "vertebrae_C3",
+   "49": "vertebrae_C2",
+   "50": "vertebrae_C1",
+   "57": "common_carotid_artery_right",
+   "58": "common_carotid_artery_left",
+   "73": "clavicula_left",
+   "79": "spinal_cord",
+   "86": "autochthon_left",
+   "87": "autochthon_right",
+   "90": "brain",
+   "91": "skull",
+   "92": "rib_left_1",
+   "93": "rib_left_2",
+   "104": "rib_right_1",
+   "105": "rib_right_2"
+  },
+  "labels_about": "TotalSegmentator (task total) run by us on each image, read on a copy rescaled towards Hounsfield units; the CT's labels cut to the CBCT's field of view",
+  "quality": {
+   "labels": "automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/13231287",
+  "https://doi.org/10.3390/s24165447"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "notes": [
+  "Truth. The archive holds the images only: the paper's expert structures and landmarks are not in it. The labels are TotalSegmentator 2.18.0's (task total) on each image, automatic truth: a method that registers on that network's features is scored against its own view of the anatomy, and the dataset is ranked apart from those people annotated.",
+  "Values. Not Hounsfield units: the provider scaled each image to 0 to 255, air at 0, by a scale that changes between images (soft tissue reads 60 to 91 on the CTs, 17 to 90 on the CBCTs), kept as delivered. Fixed HU windows or thresholds and networks trained on HU see another contrast unless the method rescales; mutual information, NCC and MIND are not affected.",
+  "Labels. TotalSegmentator read copies rescaled so that the background reads -1000 and the most frequent body value 40. All 17 test pairs share C1-C6, the spinal cord, the brain and the skull. The carotid arteries come out fragmented, the right in seven test pairs (median Dice 0.203), the left in twelve (0.129): weak truth.",
+  "Field of view. The CT and the CBCT cover different superior and inferior levels. The CT's labels are cut to the CBCT's field through the starting transform, so only the common field is scored.",
+  "Alignment. Each image keeps its scanner frame, on 240 x 240 x 64 grids of 1 x 1 x 3 mm whose centres lie 2 to 68 cm apart (median 23 cm). The moving image's and labels' headers carry one translation a patient from elastix mutual information on intensities and body masks, no annotation used; all voxels stay native.",
+  "Baseline. With no registration from that start the 17 test pairs score a median Dice of 0.696 (0.434 to 0.820) and a median HD95 of 4.20 mm; per structure the median Dice is 0.96 for the brain, 0.878 for the skull, 0.838 for the spinal cord and 0.634 to 0.834 for C1-C6. The neck's posture is left to register.",
+  "Images. The CT is from a Philips Brilliance CT Big Bore, resampled by the provider to 1 x 1 x 3 mm; the CBCT from a Varian Edge's On-Board Imager on the first day of treatment. Both were cropped to the head and neck, the shoulders and the couch removed. Patients 52, 60, 76, 99, 120 and 149 are missing from the archive.",
+  "Outside numbers. None: the paper ranks rigid registrations only, on its own labels and landmarks, and does not say which patients form its test split."
+ ],
+ "cases": [
+  "case007",
+  "case010",
+  "case025",
+  "case065",
+  "case080",
+  "case088",
+  "case089",
+  "case091",
+  "case092",
+  "case106",
+  "case108",
+  "case112",
+  "case116",
+  "case140",
+  "case159",
+  "case169",
+  "case189"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "ct.nii.gz",
+   "moving": "cbct.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "CBCT to CT of the same patient, after the corpus's alignment"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "CLINIC_0014/image.ome.zarr": "67fd275f2881f9c4436920c60738e152925f9344460da4d50c35620ae4224f70",
+ "CLINIC_0014/truth/labels.ome.zarr": "5e70410c52d7346bf0e67f28b52542fcfa16311e0559d748d2fccbb20ef1ec22",
+ "CLINIC_0030/image.ome.zarr": "73fe8c00dbfcb5c67443a384e1a26d4cbcef3d79c74c3c18d432257e12d1ac4f",
+ "CLINIC_0030/truth/labels.ome.zarr": "7d6b0775a04c8de932191b7c8489a401bb1fef7528d53def44a1e168e74d01ae",
+ "CLINIC_0040/image.ome.zarr": "fd8b086c4851e65f2642104781fcdd8bd13ee1e73c0f823cb5ce7ce0dd5180e2",
+ "CLINIC_0040/truth/labels.ome.zarr": "459c66cbbb3eceffc947a718375622e3a6c18a8120cfec0a4eea73ead9da1240",
+ "CLINIC_0043/image.ome.zarr": "7f29f298b7f5468b0a1ec5b0b3d67215b7c00444f399758ef7cee7960c6e67aa",
+ "CLINIC_0043/truth/labels.ome.zarr": "c892436ea50c6532f31950fa89b0b23ea71dbf342c3f3e806f587c29e814f760",
+ "CLINIC_0055/image.ome.zarr": "810e6bef2934a43387a2b30e11ea01600c190ce89c84d84fe48800876727c02b",
+ "CLINIC_0055/truth/labels.ome.zarr": "0c1bbc0ebad940b56dfdbb489b16539857d26987fa1e41e97edb3d337b1633d8",
+ "CLINIC_0066/image.ome.zarr": "b2632dfd3be6ace2a4cadf41a55594550ec349e6c6af5192c9b2f5002742f7a6",
+ "CLINIC_0066/truth/labels.ome.zarr": "2da8d5acfc73a50e728cea5659fa910412af49fff60bc1e5d6e2e3c9a7007d67",
+ "CLINIC_0070/image.ome.zarr": "9dc32665ab8b7f6c30ff4bbfea961796ac0034e1f06d9cce549741e1ed671bf5",
+ "CLINIC_0070/truth/labels.ome.zarr": "28db836d092c6c69e1642fbc4a92237b3623c062bbbe06ae09aa062394403b37",
+ "CLINIC_0075/image.ome.zarr": "68a5476609560d57079fd9fb500f2f28868bc046a142b9ae2a22776073d62bb5",
+ "CLINIC_0075/truth/labels.ome.zarr": "1c9ea10e456383bc2989693d49c00e276accca824c2f78d90c4ebf0eec6e64b5",
+ "CLINIC_0083/image.ome.zarr": "95cc6b9120af33e28c31b45cd7120c1139f610af989b2a9419a240968aec76e8",
+ "CLINIC_0083/truth/labels.ome.zarr": "17dc6fbe5f78890414980ebe1f8e10f7b2df82f6e8b54a5cb714db3db1b83191",
+ "CLINIC_0087/image.ome.zarr": "3588d42e335ca79eb6839f36726a9deb88e5646be9ae0321f93edc3dda56ee70",
+ "CLINIC_0087/truth/labels.ome.zarr": "65163c67b3731e427ad23d382c3fd9d4f26753927b302beffa3bc83eb8057010"
+}

@@ -1,0 +1,115 @@
+{
+ "title": "Baby Open Brains (BOBs)",
+ "description": "Brain T2w MR of one infant at two visits 2 to 6 months apart, between 1 and 9 months of age (Baby Open Brains, from the Baby Connectome Project).",
+ "anatomy": "brain",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "elastix-rigid",
+ "split": "10 test pairs drawn with seed 2026 among the 14 outside the first three development pairs, and 7 development pairs: every infant with two visits or more, 17 of the 51, one pair each. The three infants with three visits give their first and last.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "sub-116845_ses-3mo_ses-6mo",
+  "sub-198202_ses-5mo_ses-8mo",
+  "sub-198549_ses-1mo_ses-7mo",
+  "sub-470437_ses-1mo_ses-7mo",
+  "sub-272097_ses-5mo_ses-8mo",
+  "sub-710922_ses-4mo_ses-7mo",
+  "sub-381606_ses-2mo_ses-8mo"
+ ],
+ "truth": {
+  "labels": {
+   "2": "cerebral_white_matter_left",
+   "3": "cerebral_cortex_left",
+   "4": "lateral_ventricle_left",
+   "5": "ventricle_temporal_horn_left",
+   "7": "cerebellum_white_matter_left",
+   "8": "cerebellum_cortex_left",
+   "10": "thalamus_left",
+   "11": "caudate_nucleus_left",
+   "12": "putamen_left",
+   "13": "pallidum_left",
+   "14": "third_ventricle",
+   "15": "fourth_ventricle",
+   "16": "brainstem",
+   "17": "hippocampus_left",
+   "18": "amygdala_left",
+   "26": "accumbens_area_left",
+   "28": "ventraldc_left",
+   "41": "cerebral_white_matter_right",
+   "42": "cerebral_cortex_right",
+   "43": "lateral_ventricle_right",
+   "44": "ventricle_temporal_horn_right",
+   "46": "cerebellum_white_matter_right",
+   "47": "cerebellum_cortex_right",
+   "49": "thalamus_right",
+   "50": "caudate_nucleus_right",
+   "51": "putamen_right",
+   "52": "pallidum_right",
+   "53": "hippocampus_right",
+   "54": "amygdala_right",
+   "58": "accumbens_area_right",
+   "60": "ventraldc_right"
+  },
+  "labels_about": "the dataset's segmentation of each visit, 31 structures: cerebral white matter and cortex, ventricles, cerebellum, deep grey nuclei, hippocampus, amygdala, ventral diencephalon and brainstem",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://registry.opendata.aws/bobsrepository",
+  "https://doi.org/10.1038/s41597-025-05404-y",
+  "https://doi.org/10.17605/OSF.IO/WDR78",
+  "https://openneuro.org/datasets/ds005450",
+  "https://bobsrepository.readthedocs.io"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The images come from the Baby Connectome Project, whose own release on the NIMH Data Archive is under a data use agreement; BOBs, by the project's investigators, releases these 71 visits under CC BY 4.0 (dataset_description.json, the AWS registry page and the paper agree).",
+ "notes": [
+  "Truth. Each visit's map was started by a program (joint label fusion, then BIBSNet), corrected by hand in ITK-SNAP by trained markers and checked by at least one expert. The two maps of a pair are two readings, and no agreement between markers is published. BIBSNet was trained on these maps: a method built on its labels or features is scored on its training data.",
+  "Labels. The structures the protocol has the markers edit, and the ventral diencephalon: 31 labels on both visits of every pair (28, the left ventral diencephalon, is missing from the dataset's dseg.tsv). prepare.py sets the others to 0: vessels, choroid plexus, CSF, white matter hypointensities, optic chiasm, vermis and the cerebral and cerebellar exteriors, which come and go between visits.",
+  "Contrast. The T2w is taken because its contrast holds better between visits: it keeps the sign of white matter against cortex within 7 of the 10 test pairs, the T1w within 4. Inside the brain the two aligned T2w still correlate only between -0.19 and 0.41: a metric that expects the same intensities, SSD or NCC, meets a changed contrast.",
+  "Growth. The labelled brain grows by 17 to 63% within a test pair, unevenly: by a median 43% for the cortex, 64% for the cerebellum, 23% for the white matter and 0% for the thalamus; the lateral ventricles shrink by a median 8%. A correct field changes volume, so its Jacobian columns do not read as on an adult pair.",
+  "Ceiling. A perfect registration leaves an overlap below 1: two readings at two stages of myelination, which differ most at the cortical folding, the unmyelinated white matter and the subcortical boundaries. New tissue has no point to match: the labels score whether each structure lands on its counterpart.",
+  "Alignment. Both visits come on one 1 mm INFANTMNIacpc grid but are not aligned (Dice 0.06 to 0.71 as delivered). The moving image's and labels' headers carry one elastix rigid transform on mutual information inside each head, no label used; both visits keep their voxels. A translation alone left sub-584381 tilted by 22 degrees.",
+  "Baseline. With no registration the ten test pairs start at a mean Dice of 0.596 (0.387 to 0.745) and a mean HD95 of 4.39 mm (2.28 to 7.42).",
+  "Images. One site (University of Minnesota) and one scanner (Siemens 3 T Prisma). Defaced, not skull-stripped. No mask is given: one taken from the labels would hand over the truth.",
+  "Version. The bucket holds version 1.0; the providers keep correcting the segmentations, and `fidopt verify` tells a later release from this one."
+ ],
+ "cases": [
+  "sub-372377_ses-2mo_ses-8mo",
+  "sub-402408_ses-4mo_ses-7mo",
+  "sub-439083_ses-1mo_ses-7mo",
+  "sub-552990_ses-5mo_ses-8mo",
+  "sub-584381_ses-1mo_ses-4mo",
+  "sub-657158_ses-4mo_ses-7mo",
+  "sub-726893_ses-5mo_ses-8mo",
+  "sub-938316_ses-2mo_ses-5mo",
+  "sub-981664_ses-2mo_ses-5mo",
+  "sub-993015_ses-2mo_ses-5mo"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T2w.nii.gz",
+   "moving": "moving_T2w.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

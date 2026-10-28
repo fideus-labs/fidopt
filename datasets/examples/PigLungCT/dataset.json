@@ -1,0 +1,70 @@
+{
+ "title": "Thorax X-ray and CT interventional dataset, CT/CT",
+ "description": "CT of one pig lung, out of the body, inflated with different amounts of oxygen and scanned in each state: state T01 (fixed) against another state of the same lung (moving).",
+ "anatomy": "lung",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": true,
+ "split": "Example only, outside the benchmark. All respiratory phases belong to one animal. Historical case lists below do not constitute independent test and development partitions.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "T01_T02",
+  "T01_T03",
+  "T01_T04"
+ ],
+ "truth": {
+  "landmarks": "the dataset's 120 landmarks a state, placed by hand and checked by several radiologists; the same row is the same point in every state",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/1400558",
+  "https://doi.org/10.1002/mp.13174",
+  "https://pubmed.ncbi.nlm.nih.gov/30187928/"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "notes": [
+  "Example only: All respiratory phases belong to one animal. Excluded from benchmark tracks and method comparisons; retained for inspecting data and exercising preparation recipes.",
+  "All the pairs come from one animal: one pig lung, whose 14 states used here were scanned within 45 minutes on one scanner. The ten test pairs share their fixed image (T01) with each other and with the development pairs, so they are not ten independent samples: the spread across cases measures how a method copes with more or less deflation, not with another subject.",
+  "The provider says the lung was inflated with different amounts of oxygen to simulate respiratory phases, and gives no volume per state. By the spread of the landmarks, T01, T11 and T15 are the most inflated and T07 the least. T01 is the fixed image of every pair: as delivered, the landmarks of the other states are 1.1 mm (T11) to 11.2 mm (T07) from their T01 pairs on average.",
+  "The landmarks were annotated by hand and checked by several radiologists with semi-automatic software (the Matching Points Annotator of isimatch), in the provider's words; the dataset gives no figure for how far two observers' placements differ. They are whole voxel indices: each point is rounded to its voxel (0.62 to 0.63 mm in plane, 1 mm slices), so a perfect field still scores about 0.5 mm.",
+  "The images show the lungs and the trachea alone, lying on the table. The scans share the scanner's frame and, as far as the landmarks tell, the lung lay still between them: T11, as inflated as T01, is within 1.1 mm of it as delivered. The pairs are used as delivered, each image on its own grid; the field is asked on T01's grid. As the lung deflates, the centre of its landmarks moves up to 8 mm toward the table and 4.5 mm toward the trachea: a rigid alignment would take that part of the deformation away (the least-squares rigid on the landmarks leaves 0.6 to 6.6 mm), so none is applied.",
+  "The dataset has 17 states. T15 to T17 are left out, their files being inconsistent: the landmarks of T15 sit one voxel off along each axis of its volume, and the ITK volumes of T16 and T17 differ from their DICOM series by more than a shift, with landmarks a constant offset of up to 6 voxels off them. On T02 to T14 each landmark's neighbourhood matches its T01 pair best at zero shift, and the ITK volume is its DICOM series voxel for voxel; prepare.py says how this was measured. The provider's T13.mhd names T12.raw: prepare.py points it at T13.raw, whose size and geometry it describes.",
+  "The CT is a Siemens SOMATOM Definition Edge, 120 kV, I70f kernel, in Hounsfield units (float). The scouts and the X-rays of each state, the dataset's 2D/3D part, are not used: the scorer has no 2D/3D pose error. No lung mask is given."
+ ],
+ "cases": [
+  "T01_T05",
+  "T01_T06",
+  "T01_T07",
+  "T01_T08",
+  "T01_T09",
+  "T01_T10",
+  "T01_T11",
+  "T01_T12",
+  "T01_T13",
+  "T01_T14"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.mhd",
+   "moving": "moving_CT.mhd",
+   "fixed_landmarks": "fixed_landmarks.txt",
+   "moving_landmarks": "moving_landmarks.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
+ "use": "open"
+}

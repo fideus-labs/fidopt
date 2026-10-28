@@ -1,0 +1,35 @@
+{
+ "title": "CT follow-up of liver metastases, liver",
+ "description": "Abdominal CT of one patient followed for liver metastases, with the liver and its metastases as one mask.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "LiverMetsCT",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "truth": {
+  "labels_about": "the liver (label 1), metastases included: the dataset's liver and metastasis masks together, drawn by a deep-learning network, corrected in ITK-SNAP by trained annotators and verified by radiologists",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.7910/DVN/TUW8FZ",
+  "https://zenodo.org/records/18074160",
+  "https://doi.org/10.1016/j.rineng.2025.108734"
+ ],
+ "access": "open",
+ "licence": "CC0 1.0",
+ "use": "open",
+ "licence_note": "CC0 on Harvard Dataverse. The images were withdrawn from version 2.0 (2026-06-24), which lists only metadata.tab and Readme.txt, without a stated reason; version 1.2 still serves them. Ask the depositor whether the withdrawal is intended before relying on them.",
+ "notes": [
+  "Cases. The fixed images of LiverMetsCT's pairs, each on its pair's side of the split. The moving images are left out: their headers carry the pair's start, so they are not the images as delivered.",
+  "Values. Not Hounsfield units: the provider clipped each CT to a soft-tissue window (level 40, width 450 HU) and scaled it to [0, 1], so a value v stands for about 450 v - 185 HU; air reads 0.004, the liver about 0.6. They are kept as delivered, float32 (float64 for Patient-49 and Patient-50).",
+  "Methods. A method that clips or normalises with fixed Hounsfield values, thresholds air in HU, or runs a network trained on Hounsfield units sees an almost flat image unless it rescales. Air, lung, gas, bone and dense contrast are flat."
+ ]
+}

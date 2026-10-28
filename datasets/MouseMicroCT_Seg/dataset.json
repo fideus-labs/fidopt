@@ -1,0 +1,34 @@
+{
+ "title": "Mouse whole-body micro-CT, ten organs",
+ "description": "Whole-body micro-CT of one mouse with ten organs segmented: the fixed images of MouseMicroCT's pairs.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "MouseMicroCT",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "mouse",
+ "modalities": [
+  "microct"
+ ],
+ "truth": {
+  "labels_about": "the dataset's organs on each scan, one numbering for all: liver (1), heart (2), lung (3), trachea (4), spleen (5), kidneys (6), stomach (7), intestine (8), bladder (9), bone (10); bone and lung found by a threshold and region growing from a seed point, the heart, liver, kidneys, stomach, intestine and bladder drawn by hand (notes)",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.6084/m9.figshare.c.4224377",
+  "https://doi.org/10.1038/sdata.2018.294",
+  "https://doi.org/10.7150/thno.17263"
+ ],
+ "access": "open",
+ "licence": "CC0 1.0",
+ "use": "open",
+ "notes": [
+  "Cases. A test pair's fixed image is a test case, a development pair's a development case. The moving images are left out.",
+  "Labels. Native M01 to M05, the OsteoSense group, also hold bone, stomach and part of the thigh muscle; the 15 other native mice hold seven organs (lung, heart, liver, spleen, kidneys, intestine, bladder); the contrast-enhanced maps add the trachea, missing on contrast_M03's last scan.",
+  "Images. The native mice were scanned on a Tomoscope Duo (dual energy, 65 kV), two scans a time point to cover the whole body, the contrast-enhanced mice on an InSyTe (75 kV). The native images are cut around the mouse, each to its own size; the contrast-enhanced ones keep the whole 43 x 34 x 68 mm field. Values are Hounsfield units as delivered (air -1000)."
+ ]
+}

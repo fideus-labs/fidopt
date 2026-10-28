@@ -1,0 +1,1373 @@
+{
+ "lung-ct": {
+  "title": "Lung CT, same patient",
+  "datasets": [
+   "L2R_LungCT",
+   "Lung250M",
+   "POPI",
+   "LungDIRQA",
+   "LUNA25"
+  ]
+ },
+ "abdomen-ct-same": {
+  "title": "Abdomen CT, same patient",
+  "datasets": [
+   "AbdomenDIRQA",
+   "LiverDIRQA",
+   "HQColon"
+  ]
+ },
+ "abdomen-ct-inter": {
+  "title": "Abdomen CT, inter-patient",
+  "datasets": [
+   "L2R_AbdomenCTCT",
+   "AMOS_CTCT",
+   "PancreasCT8",
+   "CRLMCT"
+  ]
+ },
+ "abdomen-ct-inter-automatic": {
+  "title": "Abdomen CT, inter-patient, automatic organ labels",
+  "truth": "automatic",
+  "datasets": [
+   "KiTS23_CTCT"
+  ]
+ },
+ "brain-mr-inter": {
+  "title": "Brain MR, inter-subject",
+  "datasets": [
+   "Mindboggle101",
+   "AFIDs",
+   "L2R_HippocampusMR",
+   "UltraCortex",
+   "MCRIB"
+  ]
+ },
+ "brain-mr-same": {
+  "title": "Brain MR, same patient",
+  "datasets": [
+   "BraTSReg",
+   "BOBs"
+  ]
+ },
+ "two-modalities": {
+  "title": "Two modalities, same patient",
+  "datasets": [
+   "L2R_AbdomenMRCT",
+   "L2R_ThoraxCBCT",
+   "RESECT",
+   "muRegPro",
+   "PancreaticCTCBCT",
+   "PelvicReference",
+   "ProstateMRUS",
+   "BITE",
+   "CHAOS_MR",
+   "TopCoW",
+   "LiverUSCT",
+   "TopBrain"
+  ]
+ },
+ "learn2reg-validation": {
+  "title": "Learn2Reg official validation pairs",
+  "datasets": [
+   "L2R_AbdomenCTCT",
+   "L2R_AbdomenMRCT",
+   "L2R_HippocampusMR",
+   "L2R_LungCT",
+   "L2R_NLST",
+   "L2R_OASIS",
+   "L2R_ThoraxCBCT"
+  ],
+  "note": "The seven tasks scored as their organisers score them, to read a line beside the official boards. OASIS and NLST have an automatic ground truth and enter no other track."
+ },
+ "repeat-scans": {
+  "title": "Repeat scans, same patient",
+  "datasets": [
+   "QINProstateRepeat"
+  ]
+ },
+ "repeat-scans-tumour": {
+  "title": "Repeat chest CT, same patient, tumour truth",
+  "apart": "one small tumour is the only scored structure, so its contour cannot establish registration accuracy across the whole chest",
+  "datasets": [
+   "RIDERLungCT"
+  ]
+ },
+ "heart-mr-same": {
+  "title": "Heart MR, same patient",
+  "datasets": [
+   "STACOM2011",
+   "Sunnybrook",
+   "ACDC",
+   "YorkCardiacMR",
+   "PigCardiacMR"
+  ]
+ },
+ "heart-spect-inter": {
+  "title": "Heart SPECT, inter-patient",
+  "datasets": [
+   "MyocardialSPECT"
+  ]
+ },
+ "heart-ct-same": {
+  "title": "Heart CT, same animal, months apart",
+  "datasets": [
+   "PigCardiacCT"
+  ]
+ },
+ "body-mr-same": {
+  "title": "Thorax and abdomen MR, breathing, same patient",
+  "datasets": [
+   "PediatricThoraxMR"
+  ]
+ },
+ "body-ct-inter": {
+  "title": "Chest and body CT, inter-patient",
+  "datasets": [
+   "LCTSC",
+   "PediatricCT",
+   "RibSeg"
+  ]
+ },
+ "head-spine-inter": {
+  "title": "Head, neck and spine, inter-patient",
+  "datasets": [
+   "PDDCA",
+   "VerSe",
+   "SpineGeneric",
+   "InnerEarCT",
+   "TongueMR",
+   "ToothCBCT",
+   "OpenKBP"
+  ]
+ },
+ "knee-mr-inter": {
+  "title": "Knee MR, inter-patient",
+  "datasets": [
+   "KneeMR"
+  ]
+ },
+ "hand-mr-same": {
+  "title": "Hand MR, two poses, same patient",
+  "datasets": [
+   "HandMR"
+  ]
+ },
+ "tumours-same": {
+  "title": "Tumours under treatment, same patient",
+  "datasets": [
+   "LongitudinalCT",
+   "HNTSMRG",
+   "CervixMR"
+  ]
+ },
+ "abdomen-mr-inter": {
+  "title": "Abdomen MR, inter-patient",
+  "datasets": [
+   "AMOS_MRMR",
+   "TotalSegMRI"
+  ]
+ },
+ "prostate-mr-inter": {
+  "title": "Prostate MR, inter-patient",
+  "datasets": [
+   "PROMISE12"
+  ]
+ },
+ "microscopy-inter": {
+  "title": "Fluorescence microscopy, between animals",
+  "datasets": [
+   "NeuroPAL"
+  ]
+ },
+ "mouse-microct-same": {
+  "title": "Mouse micro-CT, same animal",
+  "datasets": [
+   "MouseMicroCT"
+  ]
+ },
+ "retina-same": {
+  "title": "Retina photographs (2D), same eye",
+  "datasets": [
+   "FIRE",
+   "COph100",
+   "FIMD"
+  ]
+ },
+ "heart-us-same": {
+  "title": "Heart ultrasound (2D), same patient",
+  "datasets": [
+   "CAMUS"
+  ]
+ },
+ "radiographs-inter": {
+  "title": "Radiographs (2D), inter-patient",
+  "datasets": [
+   "CSXA",
+   "AarizCeph",
+   "DigitalHandAtlas",
+   "BUULSpine",
+   "RHPE"
+  ]
+ },
+ "scenes-photo": {
+  "title": "Photographs of scenes (2D), two viewpoints or times",
+  "apart": "outside biomedical imaging, kept as a generic 2D registration problem",
+  "datasets": [
+   "WxBS"
+  ]
+ },
+ "scenes-photo-automatic": {
+  "title": "Photographs of scenes (2D), two viewpoints, points from depth and camera poses",
+  "apart": "outside biomedical imaging, kept as a generic 2D registration problem; the correspondences are made by a program from depth and camera poses, not checked by people",
+  "datasets": [
+   "SUN3D",
+   "IMCPhotoTourism",
+   "ETH3D"
+  ]
+ },
+ "speckle-synthetic": {
+  "title": "Speckle images (2D), known sub-pixel displacement, ranked apart",
+  "truth": "synthetic",
+  "apart": "outside biomedical imaging, kept as a generic 2D registration problem; displacements imposed by the image generator; nine test pairs, where a main leaderboard needs ten",
+  "datasets": [
+   "DICChallenge2D"
+  ]
+ },
+ "scenes-flow": {
+  "title": "Frames of a scene (2D), optical flow, ranked apart",
+  "apart": "outside biomedical imaging, kept as a generic 2D registration problem; the flow is measured, rendered or computed by a program, not checked by people",
+  "datasets": [
+   "MiddleburyFlow",
+   "TartanAir"
+  ]
+ },
+ "plants-same": {
+  "title": "Plants (2D), same plant over days",
+  "apart": "outside biomedical imaging, kept as a generic 2D registration problem",
+  "datasets": [
+   "MSUPID"
+  ]
+ },
+ "synthrad-mr-ct": {
+  "title": "MR to CT, same patient (SynthRAD)",
+  "truth": "automatic",
+  "datasets": [
+   "SynthRAD_BrainMRCT",
+   "SynthRAD_MRCT",
+   "SynthRAD2025_MRCT",
+   "SynthRAD2025_HN_MRCT"
+  ]
+ },
+ "synthrad-cbct-ct": {
+  "title": "CBCT to CT, same patient (SynthRAD)",
+  "truth": "automatic",
+  "datasets": [
+   "SynthRAD_BrainCBCTCT",
+   "SynthRAD_CBCTCT",
+   "SynthRAD2025_CBCTCT",
+   "SynthRAD2025_HN_CBCTCT"
+  ]
+ },
+ "brain-mr-inter-automatic": {
+  "title": "Brain MR, inter-subject, automatic labels",
+  "truth": "automatic",
+  "datasets": [
+   "LUMIR",
+   "CalgaryCampinas"
+  ]
+ },
+ "known-warp": {
+  "title": "Known deformation, two images of one session",
+  "truth": "synthetic",
+  "datasets": [
+   "VestibularSchwannoma",
+   "SPIDER",
+   "BonyLabyrinth",
+   "AutoPETCT",
+   "AutoPSMA"
+  ]
+ },
+ "same-patient-automatic": {
+  "title": "Same patient, truth made by a program",
+  "truth": "automatic",
+  "datasets": [
+   "CTColonography",
+   "UCSDBrainMets",
+   "BreastNACT",
+   "MSLesSeg",
+   "HNCBCTCT",
+   "PSMAFollowUp",
+   "MultimodalHC_MRCT",
+   "QuadraHC",
+   "PanTrack"
+  ]
+ },
+ "mouse-ctmr-unverified": {
+  "title": "Mouse CT to MR, ranked apart",
+  "truth": "unverified",
+  "datasets": [
+   "MouseCTMR"
+  ]
+ },
+ "planar-scenes-provider": {
+  "title": "Photographs of a planar scene (2D), ranked apart",
+  "truth": "provider",
+  "apart": "outside biomedical imaging, kept as a generic 2D registration problem",
+  "datasets": [
+   "HPatches"
+  ]
+ },
+ "seg-abdomen-ct": {
+  "title": "Abdomen CT, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "AMOS_CTCT_Seg",
+   "PancreasCT8_Seg",
+   "CRLMCT_Seg",
+   "LiverMetsCT_Seg",
+   "HQColon_Seg",
+   "PancreaticCTCBCT_SegCT",
+   "L2R_AbdomenCTCT_Seg",
+   "L2R_AbdomenMRCT_SegCT",
+   "MSD_Spleen",
+   "MSD_Pancreas",
+   "KiTSCT",
+   "HCCTACE",
+   "MSD_Liver",
+   "RCCAID",
+   "FLARE22",
+   "IRCADb01",
+   "CHAOS_CT_Seg",
+   "KiTS23"
+  ]
+ },
+ "seg-body-ct": {
+  "title": "Body CT, many structures, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "PediatricCT_Seg",
+   "TotalSegCT",
+   "CTORG",
+   "SAROSBodyCT",
+   "EnhancePETBodyCT"
+  ]
+ },
+ "seg-abdomen-mr": {
+  "title": "Abdomen MR, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "AMOS_MRMR_Seg",
+   "TotalSegMRI_Seg",
+   "KidneyT2MR",
+   "LiverSegmentsMR",
+   "PediatricThoraxMR_Seg",
+   "CHAOS_MR_Seg",
+   "L2R_AbdomenMRCT_SegMR",
+   "BowelSegmentsMR",
+   "PancreasMR",
+   "CirrhoticLiverMR"
+  ]
+ },
+ "seg-heart": {
+  "title": "Heart, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "Sunnybrook_Seg",
+   "PigCardiacMR_Seg",
+   "HVSMR",
+   "LASC2013",
+   "PigCardiacCT_Seg",
+   "ACDC_Seg",
+   "YorkCardiacMR_Seg",
+   "CAMUS_Seg",
+   "LVScarLGE"
+  ]
+ },
+ "seg-brain-mr": {
+  "title": "Brain MR, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "BOBs_Seg",
+   "MCRIB_Seg",
+   "UltraCortex_Seg",
+   "L2R_HippocampusMR_Seg",
+   "Mindboggle101_Seg",
+   "HippoSubfields7T",
+   "MRBrainS18",
+   "SynthStripMR",
+   "CalgaryCampinas_Seg",
+   "Claustrum7T",
+   "NFBSBrainMask"
+  ]
+ },
+ "seg-chest-ct": {
+  "title": "Chest CT, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "LCTSC_Seg",
+   "AeroPath",
+   "COVIDLungCT",
+   "PleThoraCT",
+   "PericardialEffusionCT",
+   "ATM22",
+   "RICORD1aCOVIDCT"
+  ]
+ },
+ "seg-head-neck": {
+  "title": "Head and neck, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "PDDCA_Seg",
+   "TongueMR_Seg",
+   "InnerEarCT_Seg",
+   "TOM500Orbit",
+   "HaNSeg",
+   "MandibleCT"
+  ]
+ },
+ "seg-spine-bones": {
+  "title": "Spine, bones and joints, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "VerSe_Seg",
+   "SPIDER_Seg",
+   "SpineGeneric_Seg",
+   "PENGWIN",
+   "HandMR_Seg",
+   "KneeMR_Seg",
+   "SpineMetsCT",
+   "MyelomaSpineCT",
+   "HipImplantCT",
+   "CTSpine1K",
+   "CSI2014Vertebrae",
+   "PENGWIN2026_Femur",
+   "WholeSpineMR",
+   "MyoSegmenTUM",
+   "LowerBodyBonesCT"
+  ]
+ },
+ "seg-prostate-pelvis": {
+  "title": "Prostate and pelvis, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "QINProstateRepeat_Seg",
+   "ProstateISBI2013",
+   "ProstateMRUS_Seg",
+   "PROMISE12_Seg",
+   "UterineMyomaMR",
+   "ProstateEdgeCasesCT",
+   "PROSTATEx_Seg"
+  ]
+ },
+ "seg-lesions": {
+  "title": "Lesions and tumours, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "RIDERLungCT_Seg",
+   "VestibularSchwannoma_Seg",
+   "ISLES2022",
+   "MSD_Colon",
+   "MSD_Lung",
+   "AneurysmTOF",
+   "VestibularSchwannomaMCRC",
+   "LNDbNodules",
+   "UCSDBrainMets_Seg",
+   "CervixMR_Seg",
+   "MSLesionsMR",
+   "SarcomaLimbMR",
+   "ChronicStrokeT2",
+   "FCDBonnFLAIR",
+   "MediastinalLymphNodesCT",
+   "NLSTNodules",
+   "AutoPET_Seg",
+   "ISPY1BreastMR",
+   "PituitaryTumourMR",
+   "NLSTSeg",
+   "PSMALesionsPET",
+   "AdrenalACC",
+   "BreastLesionsMR",
+   "ReMINDTumourMR",
+   "LiverLesionsCT",
+   "LIDCNodules",
+   "CPTACPDALesions",
+   "CPTACCCRCC_Seg",
+   "WAWTACE",
+   "VestibularSchwannomaUCSD_Seg",
+   "VestibularSchwannomaMCRC2",
+   "PANORAMA",
+   "NeonatalHIEMR",
+   "MSLesionsLjubljana",
+   "NSCLCRadiomicsGTV",
+   "FUMPE",
+   "BreastBrainMetsMR",
+   "BrainHaemorrhageCT",
+   "MCTLTDiag",
+   "NSCLCInterobserver",
+   "READPE",
+   "PanTrackCT",
+   "CancerVerseCT"
+  ]
+ },
+ "seg-lesion-voi": {
+  "title": "One lesion in a CT volume of interest, segmentation",
+  "task": "segmentation",
+  "apart": "each volume is cut around one lesion and only that lesion is drawn, so another lesion a method finds in the volume counts against it: a task segmenters of whole scans do not take",
+  "datasets": [
+   "ULS23Lesions"
+  ]
+ },
+ "seg-vessels": {
+  "title": "Vessels, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "AorticTreeCTA",
+   "TopBrain_SegMRA",
+   "TopCoW_SegMRA",
+   "MSD_HepaticVessel"
+  ]
+ },
+ "seg-other": {
+  "title": "Cone-beam CT, ultrasound and mouse, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "PancreaticCTCBCT_SegCBCT",
+   "muRegPro_SegUS",
+   "MouseMicroCT_Seg",
+   "MicroUSProstate",
+   "LegMuscleUS",
+   "NeAtMouseBrainMR"
+  ]
+ },
+ "syn-mr-ct": {
+  "title": "MR to CT, synthesis",
+  "task": "synthesis",
+  "datasets": [
+   "SynthRAD_MRCT_Syn",
+   "SynthRAD_BrainMRCT_Syn",
+   "SynthRAD2025_MRCT_Syn",
+   "SynthRAD2025_HN_MRCT_Syn",
+   "DoseRAD2026_MRCT_Syn",
+   "PairedHeadMRCT_Syn",
+   "MultimodalHC_MRCT_Syn",
+   "HaNSeg_Syn",
+   "TopCoW_MRCT_Syn"
+  ]
+ },
+ "syn-cbct-ct": {
+  "title": "CBCT to CT, synthesis",
+  "task": "synthesis",
+  "datasets": [
+   "SynthRAD_CBCTCT_Syn",
+   "SynthRAD_BrainCBCTCT_Syn",
+   "SynthRAD2025_CBCTCT_Syn",
+   "SynthRAD2025_HN_CBCTCT_Syn",
+   "PelvicReference_Syn",
+   "COBRA2026_CBCTCT_Syn"
+  ]
+ },
+ "syn-mr-mr": {
+  "title": "MR to MR, another contrast, field strength or scanner, synthesis",
+  "task": "synthesis",
+  "datasets": [
+   "IXI_T2PD",
+   "MR3T7T_Syn",
+   "ISPY2_Syn",
+   "VestibularSchwannoma_T1T2_Syn",
+   "DukeBreastMR_Syn",
+   "ONHarmony_Syn"
+  ]
+ },
+ "syn-mr-denoising": {
+  "title": "MR to MR, one acquisition to the mean of its repetitions, synthesis",
+  "task": "synthesis",
+  "datasets": [
+   "M4Raw_T2_Syn"
+  ]
+ },
+ "microscopy-known-warp": {
+  "title": "Microscopy (2D), two modalities, known deformation",
+  "truth": "synthetic",
+  "datasets": [
+   "SHGBF"
+  ]
+ },
+ "syn-ct-pet": {
+  "title": "CT to PET, synthesis",
+  "task": "synthesis",
+  "datasets": [
+   "AutoPET_CTPET_Syn",
+   "AutoPSMA_CTPET_Syn",
+   "ACRIN6668_CTPET_Syn",
+   "NSCLCRadiogenomics_CTPET_Syn",
+   "QINBreast_CTPET_Syn",
+   "LungPETCTDx_CTPET_Syn",
+   "RIDERLung_CTPET_Syn",
+   "ENHANCEPET_CTPET_Syn"
+  ]
+ },
+ "histology-same": {
+  "title": "Histology serial sections (2D), same block",
+  "apart": "four point pairs a pair, from two blocks",
+  "datasets": [
+   "KartasaloHistology"
+  ]
+ },
+ "seg-body-mr": {
+  "title": "Body MR, many structures, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "TotalSegMR",
+   "DukeBreastFGT"
+  ]
+ },
+ "syn-cbct-ct-scaled": {
+  "title": "CBCT to CT, values scaled per image, synthesis",
+  "task": "synthesis",
+  "apart": "the provider scaled each image to 0-255 by its own unstated factor, not Hounsfield units",
+  "datasets": [
+   "HNCBCTCT_Syn"
+  ]
+ },
+ "mouse-lightsheet-inter": {
+  "title": "Light-sheet microscopy of whole mice, between animals",
+  "apart": "seven test pairs, where a main leaderboard needs ten",
+  "datasets": [
+   "AIMOSLightSheet"
+  ]
+ },
+ "abdomen-ct-same-voxels": {
+  "title": "Abdomen CT, same patient, files without their voxel size",
+  "apart": "the files lost their voxel size and Hounsfield units, so distances are in voxels and part of what separates the two images is a scale the files made",
+  "datasets": [
+   "LiverMetsCT",
+   "LiverPhasesCT"
+  ]
+ },
+ "pelvis-same-few": {
+  "title": "Pelvis CT to CT and MR to CT, same patient",
+  "apart": "five and four test pairs, where a main leaderboard needs ten",
+  "datasets": [
+   "PelvisLandmarksCT",
+   "PelvisLandmarksMRCT"
+  ]
+ },
+ "optical-sar-same": {
+  "title": "Optical to SAR (2D), same place",
+  "apart": "outside biomedical imaging, kept as a generic 2D registration problem; six test pairs, where a main leaderboard needs ten",
+  "datasets": [
+   "OpticalSAR"
+  ]
+ },
+ "syn-pet-ct": {
+  "title": "PET to CT, synthesis",
+  "task": "synthesis",
+  "datasets": [
+   "MultimodalHC_PETCT_Syn"
+  ]
+ },
+ "syn-ct-ct": {
+  "title": "CT to CT, another reconstruction, dose or contrast phase, synthesis",
+  "task": "synthesis",
+  "datasets": [
+   "NLSTKernel_Syn",
+   "MayoLDCT_Syn",
+   "MyelomaSpineDECT_Syn",
+   "ISLES24_NCCTCTA_Syn",
+   "MCTLTDiag_Syn"
+  ]
+ },
+ "syn-mr-pet": {
+  "title": "MR to PET, synthesis",
+  "task": "synthesis",
+  "datasets": [
+   "PBR28_MRPET_Syn",
+   "MonashPETMR_Syn"
+  ]
+ },
+ "mouse-brain-mr-inter": {
+  "title": "Mouse brain MR, between animals",
+  "apart": "every deformable baseline lowers the labels' overlap: inside the brain they follow their atlas more than the images",
+  "datasets": [
+   "MouseBrainMR"
+  ]
+ },
+ "seg-brain-tumours-mr": {
+  "title": "Brain tumours, four MR sequences, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "BraTS2021",
+   "BraTSAfrica",
+   "BraTSPEDs",
+   "BrainMetsMR",
+   "MUGliomaPostMR",
+   "UCSDGliomaPostMR",
+   "GliomaUTSWMR",
+   "BraTS_MEN",
+   "RHUHGlioblastomaMR"
+  ]
+ },
+ "syn-mr-sequences": {
+  "title": "Several MR sequences to the contrast T1, synthesis",
+  "task": "synthesis",
+  "datasets": [
+   "BraTS2021_Syn"
+  ]
+ },
+ "seg-stroke-dwi-adc": {
+  "title": "Stroke lesion, DWI and ADC, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "SOOPStroke",
+   "ISLES2024"
+  ]
+ },
+ "seg-electron-microscopy": {
+  "title": "Electron microscopy, organelles, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "MitoNetTEM",
+   "OpenOrganelleEM",
+   "CryoETPombe"
+  ]
+ },
+ "syn-cbct-ct-few": {
+  "title": "CBCT to CT of the lung, five patients, synthesis",
+  "task": "synthesis",
+  "apart": "ten test cases of five patients, two a patient",
+  "datasets": [
+   "Lung4D_CBCTCT_Syn"
+  ]
+ },
+ "syn-ct-pet-few": {
+  "title": "CT to sodium fluoride bone PET, nine patients, synthesis",
+  "task": "synthesis",
+  "apart": "nine test patients, where a main leaderboard needs ten, and no development case",
+  "datasets": [
+   "NaFProstate_CTPET_Syn"
+  ]
+ },
+ "seg-lung-tumour-few": {
+  "title": "Lung tumour and nodes on 4D CT, five patients, segmentation",
+  "task": "segmentation",
+  "apart": "ten test cases of five patients, two a patient",
+  "datasets": [
+   "Lung4DCT_Seg"
+  ]
+ },
+ "seg-ms-lesions-pixels": {
+  "title": "Multiple sclerosis lesions, files without their pixel size, segmentation",
+  "task": "segmentation",
+  "apart": "the files give no pixel size and no orientation, so distances across a slice are in pixels",
+  "datasets": [
+   "MSLesionsBaghdad"
+  ]
+ },
+ "syn-cbct-ct-simulated": {
+  "title": "Simulated CBCT to CT, synthesis",
+  "task": "synthesis",
+  "truth": "synthetic",
+  "datasets": [
+   "ICASSPCBCT_Syn"
+  ]
+ },
+ "syn-fluorescence": {
+  "title": "Fluorescence microscopy, confocal to STED, synthesis",
+  "task": "synthesis",
+  "datasets": [
+   "RCANConfocalSTED_Syn"
+  ]
+ },
+ "seg-uterus-mr-mixed": {
+  "title": "Uterus on MR of endometrial cancer, segmentation",
+  "task": "segmentation",
+  "apart": "the outline is the whole uterus on most cases and a region inside it on some",
+  "datasets": [
+   "CPTACUCECLesions"
+  ]
+ },
+ "seg-lymph-nodes-marked": {
+  "title": "Lymph nodes on CT, the marked nodes only, segmentation",
+  "task": "segmentation",
+  "apart": "only the nodes the readers marked are traced, so another node a method finds counts against it",
+  "datasets": [
+   "CTLymphNodes_Mediastinum",
+   "CTLymphNodes_Abdomen"
+  ]
+ },
+ "seg-rib-fractures-loose": {
+  "title": "Rib fractures on CT, loose regions about each break, segmentation",
+  "task": "segmentation",
+  "apart": "loose regions drawn around each break, noisy by the provider's own account: two radiologists drawing alone reach a Dice of 0.53 and 0.64 against them",
+  "datasets": [
+   "RibFracCT"
+  ]
+ },
+ "seg-brain-mets-resected": {
+  "title": "Brain metastasis on post-contrast MR, the resected lesion only, segmentation",
+  "task": "segmentation",
+  "apart": "only the metastasis later resected is drawn, so a case is scored within 20 mm of it and a lesion a method finds farther away counts neither for nor against it",
+  "datasets": [
+   "BrainMetsLungMR"
+  ]
+ },
+ "abdomen-ct-inter-repeated": {
+  "title": "Body CT, repeated pairs of eight test patients",
+  "apart": "ten test pairs reuse eight patients and are not ten independent patient groups",
+  "datasets": [
+   "CTORG_Reg"
+  ]
+ },
+ "worm-same": {
+  "title": "Fluorescence microscopy, repeated volumes of one worm",
+  "apart": "the test pairs are from one worm; development uses another worm",
+  "datasets": [
+   "ZephIRWorm"
+  ]
+ },
+ "syn-mr-motion": {
+  "title": "Motion-corrupted to still brain MR, corpus-aligned",
+  "task": "synthesis",
+  "truth": "automatic",
+  "apart": "the corpus registers the target; alignment error is part of the synthesis reference",
+  "datasets": [
+   "MRART_Syn"
+  ]
+ },
+ "syn-widefield-sim": {
+  "title": "Wide-field fluorescence to structured illumination",
+  "task": "synthesis",
+  "datasets": [
+   "BioTISR_Syn"
+  ]
+ },
+ "seg-liver-ct-voxels": {
+  "title": "Liver segmentation on CT without physical geometry",
+  "task": "segmentation",
+  "apart": "the provider files lost their physical voxel size and Hounsfield units",
+  "datasets": [
+   "LiverPhasesCT_Seg"
+  ]
+ },
+ "seg-embryo-nuclei": {
+  "title": "Mouse embryo nuclei, fluorescence segmentation",
+  "task": "segmentation",
+  "apart": "ten test volumes from four embryos; time points within an embryo are correlated; instances merged into one foreground label, their separation is not scored",
+  "datasets": [
+   "MouseEmbryoNuclei"
+  ]
+ },
+ "seg-microvessels-fluorescence": {
+  "title": "Rodent microvessels, multiphoton fluorescence segmentation",
+  "task": "segmentation",
+  "apart": "animal identities are not provided for the volume split",
+  "datasets": [
+   "MiniVess"
+  ]
+ },
+ "seg-liver-hcc-mr-small": {
+  "title": "Arterial liver MR, liver and hepatocellular carcinoma",
+  "task": "segmentation",
+  "apart": "six development patients; incomplete patient linkage to IDC-derived corpus scans",
+  "datasets": [
+   "LiverHCCMR"
+  ]
+ },
+ "seg-pelvic-clinic": {
+  "title": "Clinical pelvic bones, CTPelvic1K",
+  "task": "segmentation",
+  "apart": "shared source cohort with PENGWIN, screened for duplicate images without a patient crosswalk",
+  "datasets": [
+   "CTPelvic1K_Clinic"
+  ]
+ },
+ "clem-synthetic-small": {
+  "title": "CLEM, known added deformation",
+  "apart": "synthetic correspondences relative to manual alignment; four validation tiles, animal identities unavailable",
+  "datasets": [
+   "DeepCLEM"
+  ],
+  "truth": "synthetic"
+ },
+ "marmoset-stpt-automatic": {
+  "title": "Marmoset STPT, propagated atlas regions",
+  "apart": "automatic atlas labels; source region identifiers without an anatomical legend",
+  "datasets": [
+   "MarmosetSTPT"
+  ]
+ },
+ "seg-endometriosis-mr": {
+  "title": "Endometriosis pelvic MRI, uterus and ovaries",
+  "task": "segmentation",
+  "apart": "single-rater masks drawn under supervision",
+  "datasets": [
+   "UTEndoMRI"
+  ]
+ },
+ "seg-ribs": {
+  "title": "RibSeg v2, individual ribs",
+  "task": "segmentation",
+  "datasets": [
+   "RibSeg_Seg"
+  ]
+ },
+ "seg-head-neck-tumour-mr": {
+  "title": "HNTS-MRG 2024, pretreatment tumour segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "HNTSMRG_Seg"
+  ]
+ },
+ "seg-liver-lesions-mr": {
+  "title": "Liver lesions, curated MRI",
+  "task": "segmentation",
+  "apart": "visually curated training-source scans; patient independence and cohort crosswalk unavailable",
+  "datasets": [
+   "LiverLesionsMR"
+  ]
+ },
+ "crasar-aerial": {
+  "title": "Drone to crewed aerial photographs",
+  "apart": "outside biomedical imaging, kept as a generic 2D registration problem; four test mosaics from two disasters; shared human correction vectors and overlapping sites",
+  "datasets": [
+   "CRASAR_UDROIDs"
+  ]
+ },
+ "straus-synthetic-us": {
+  "title": "Simulated 3D cardiac ultrasound",
+  "apart": "eight simulation scenarios, synthetic motion and citation-ware terms",
+  "datasets": [
+   "STRAUS3DEcho"
+  ]
+ },
+ "uvdoc-paper": {
+  "title": "UVDoc paper deformation",
+  "apart": "rendered document textures on measured geometry; archive licence not established",
+  "datasets": [
+   "UVDoc"
+  ]
+ },
+ "cardiac-cine-simulation": {
+  "title": "Cardiac cine MRI, model motion",
+  "apart": "simulated motion derived from the existing STACOM2011 volunteers; citation notice without standard redistribution licence",
+  "datasets": [
+   "SyntheticCineMR"
+  ]
+ },
+ "serial-em-synthetic": {
+  "title": "Serial EM, known in-plane deformation",
+  "apart": "same-section synthetic warps; train and test stacks share one animal; no independent anatomical registration truth",
+  "datasets": [
+   "SNEMI3D",
+   "ISBI2012EM",
+   "CREMI"
+  ],
+  "truth": "synthetic"
+ },
+ "prostate-mrus-three-cases": {
+  "title": "Prostate MR–TRUS, three annotated cases",
+  "apart": "three patients, 3–5 anatomical points each, provider-resampled ultrasound and noncommercial share-alike licence",
+  "datasets": [
+   "FedorovMRTRUS"
+  ]
+ },
+ "clemreg-cellular-volumes": {
+  "title": "CLEM-Reg cellular volumes",
+  "apart": "two specimens, processed EM, held-out manual points after eight-point initialization, unspecified LM reuse licence",
+  "datasets": [
+   "CLEMReg"
+  ]
+ },
+ "deepliif-synthetic": {
+  "title": "DeepLIIF IHC–DAPI, known deformation",
+  "apart": "synthetic warp on top of the provider's IHC/DAPI registration, itself off by a 3 to 12 px shift a tile (the floor of the error); unknown patient independence",
+  "datasets": [
+   "DeepLIIF"
+  ],
+  "truth": "synthetic"
+ },
+ "seg-lumbar-multiscanner": {
+  "title": "Lumbar vertebral bodies and discs, multiple scanners",
+  "task": "segmentation",
+  "datasets": [
+   "LumbarMultiScannerMR"
+  ]
+ },
+ "brain-mr-exvivo": {
+  "title": "Ex vivo medial temporal lobe MRI, between donors",
+  "datasets": [
+   "ExVivoMTL"
+  ]
+ },
+ "head-neck-mr-treatment-centres": {
+  "title": "Head and neck MR during treatment, tumour centres",
+  "apart": "one to four tumour-centre landmarks per pair; shrinking tumour contours are not stable anatomical points",
+  "datasets": [
+   "HNMRLinacADC"
+  ]
+ },
+ "seg-temporal-bone-exvivo": {
+  "title": "Ex-vivo temporal bone, CBCT segmentation",
+  "task": "segmentation",
+  "apart": "seven specimens from at most four donors; donor linkage unavailable",
+  "datasets": [
+   "OpenEar_Seg"
+  ]
+ },
+ "marmoset-in-ex-vivo-mr": {
+  "title": "Marmoset MRI before and after fixation",
+  "apart": "automatic atlas labels propagated on each image, the alignment fitted on that same truth, and a ceiling near a Dice of 0.70 set by the truth's own noise",
+  "datasets": [
+   "MarmosetInVivoExVivoMR"
+  ]
+ },
+ "thorax-simulated-cbct-registration": {
+  "title": "Simulated thoracic CBCT, known motion",
+  "apart": "simulated CBCT made from LCTSC's own planning CTs, with a known synthetic warp as truth",
+  "datasets": [
+   "PsCBCTThorax"
+  ],
+  "truth": "synthetic"
+ },
+ "thorax-simulated-cbct-segmentation": {
+  "title": "Simulated thoracic CBCT contours",
+  "apart": "LCTSC's contours on a simulated, normalised CBCT, not drawn on a real one",
+  "datasets": [
+   "PsCBCTThorax_Seg"
+  ]
+ },
+ "thorax-simulated-cbct-synthesis": {
+  "title": "Simulated CBCT to CT",
+  "apart": "the source is a CBCT simulated from the target CT itself",
+  "datasets": [
+   "PsCBCTThorax_Syn"
+  ]
+ },
+ "trackrad-target-motion": {
+  "title": "MR-linac cine target motion",
+  "apart": "one small target per pair, the pair chosen on the truth as the widest motion, and a pool restricted to targets that move",
+  "datasets": [
+   "TrackRAD2025"
+  ]
+ },
+ "seg-trackrad-target": {
+  "title": "MR-linac cine target segmentation",
+  "task": "segmentation",
+  "apart": "one small, heterogeneous tracking target per image",
+  "datasets": [
+   "TrackRAD2025_Seg"
+  ]
+ },
+ "orion-roi-registration": {
+  "title": "ORION native ROIs, known warp",
+  "apart": "known added warp on the provider's automatic registration (synthetic truth), and no licence stated for the images",
+  "datasets": [
+   "OrionCRC"
+  ],
+  "truth": "synthetic"
+ },
+ "syn-ct-ventilation-pet": {
+  "title": "Attenuation CT to Galligas ventilation PET",
+  "task": "synthesis",
+  "apart": "relative ventilation map of an inhaled tracer, normalised per case; 19 patients, one session each",
+  "datasets": [
+   "VentilationCTPET_Syn"
+  ]
+ },
+ "syn-he-if": {
+  "title": "Histology, H&E to Hoechst on the same section, synthesis",
+  "task": "synthesis",
+  "apart": "no licence stated for the images; the target is aligned by the provider's automatic registration, one tissue-selected square a specimen",
+  "datasets": [
+   "OrionCRC_HEIF_Syn"
+  ]
+ },
+ "temporal-bone-cbct-inter": {
+  "title": "Temporal bone CBCT, between donors",
+  "task": "registration",
+  "apart": "two test pairs of cadaver temporal bones from at most four donors, donor linkage unavailable; nine small middle- and inner-ear structures",
+  "datasets": [
+   "OpenEar"
+  ]
+ },
+ "seg-retina-vessels-2d": {
+  "title": "Retinal vessels on fundus photographs, 2D segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "FIVES",
+   "STARE"
+  ]
+ },
+ "seg-chest-xray-2d": {
+  "title": "Lungs and heart on chest X-rays, 2D segmentation",
+  "task": "segmentation",
+  "apart": "the provider asks that the data stay within the research group",
+  "datasets": [
+   "MontgomeryCXR"
+  ]
+ },
+ "seg-prostate-zones-mr": {
+  "title": "Prostate zones on T2 and ADC, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "MSD_Prostate",
+   "Prostate158"
+  ]
+ },
+ "seg-prostate-cancer-bpmri": {
+  "title": "Prostate cancer on biparametric MR, segmentation",
+  "task": "segmentation",
+  "apart": "only clinically significant cancers (ISUP 2 or more) are traced, so a lower-grade or benign lesion a method finds counts against it; two label sets drawn on different grids",
+  "datasets": [
+   "PICAI"
+  ]
+ },
+ "seg-skin-lesions-2d": {
+  "title": "Skin lesions on dermoscopy, 2D segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "ISIC2018"
+  ]
+ },
+ "seg-polyps-2d": {
+  "title": "Polyps on colonoscopy, 2D segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "KvasirSEG"
+  ]
+ },
+ "seg-obstetric-us-2d": {
+  "title": "Fetal and obstetric ultrasound, 2D segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "HC18",
+   "ACOUSLIC"
+  ]
+ },
+ "seg-cervix-us-few": {
+  "title": "Cervical lips on transvaginal ultrasound, nine examinations, 2D segmentation",
+  "task": "segmentation",
+  "apart": "nine test images, one an examination: the provider's 300 test images are frames of nine examinations",
+  "datasets": [
+   "FUGC"
+  ]
+ },
+ "seg-pelvic-floor-us-2d": {
+  "title": "Pelvic floor on transperineal ultrasound, 2D segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "PFUS"
+  ]
+ },
+ "seg-multifidus-us-2d": {
+  "title": "Lumbar multifidus on ultrasound, 2D segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "LUMINOUS"
+  ]
+ },
+ "seg-ovarian-ceus-2d": {
+  "title": "Ovarian tumours on contrast-enhanced ultrasound, 2D segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "MMOTU_CEUS"
+  ]
+ },
+ "seg-colon-wall-us-2d": {
+  "title": "Colon wall on transabdominal ultrasound, 2D segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "CTRUS"
+  ]
+ },
+ "seg-brachial-plexus-us-2d": {
+  "title": "Brachial plexus on neck ultrasound videos, 2D segmentation, ranked apart",
+  "task": "segmentation",
+  "truth": "semi-automatic",
+  "apart": "anaesthesiologists' boxes shrunk to the plexus by an active contour: coarse by design, not outlines drawn by people",
+  "datasets": [
+   "BrachialPlexusUS"
+  ]
+ },
+ "seg-breast-tumour-us-2d": {
+  "title": "Breast tumours on ultrasound, 2D segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "BUSBRA",
+   "BUSI"
+  ]
+ },
+ "seg-thyroid-nodule-us-2d": {
+  "title": "Thyroid nodules on ultrasound, 2D segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "DDTI"
+  ]
+ },
+ "seg-nuclei-2d": {
+  "title": "Cell nuclei on histology and fluorescence microscopy, 2D segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "NuInsSeg",
+   "DSB2018Nuclei"
+  ]
+ },
+ "seg-thyroid-us": {
+  "title": "Thyroid lobes on 3D ultrasound, segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "ThyroidLobeUS"
+  ]
+ },
+ "syn-widefield-sim-2d": {
+  "title": "Wide-field to structured illumination, 2D synthesis",
+  "task": "synthesis",
+  "datasets": [
+   "BioSR_CCP_Syn",
+   "BioSR_ER_Syn",
+   "BioSR_MT_Syn",
+   "BioSR_Actin_Syn"
+  ]
+ },
+ "syn-transmitted-fluorescence-2d": {
+  "title": "Transmitted light to nucleus fluorescence, 2D synthesis",
+  "task": "synthesis",
+  "datasets": [
+   "LightMyCells_Nucleus_Syn",
+   "InSilicoLabeling_Syn"
+  ]
+ },
+ "syn-transmitted-fluorescence-3d": {
+  "title": "Transmitted light to fluorescence, 3D synthesis",
+  "task": "synthesis",
+  "datasets": [
+   "AllenLabelFree_Syn",
+   "AllenWTC11_Syn"
+  ]
+ },
+ "syn-fluorescence-denoising-few": {
+  "title": "Fluorescence microscopy, low to high exposure, three specimens, synthesis",
+  "task": "synthesis",
+  "apart": "twenty test stacks of three specimens: sixteen overlapping tiles of one fixed worm and two stacks each of two live worms",
+  "datasets": [
+   "CAREPlanaria_Syn"
+  ]
+ },
+ "rigid-ct-us": {
+  "title": "Rigid registration, CT to ultrasound",
+  "task": "registration",
+  "apart": "two ex vivo phantoms of rigid bone, registered from the provider's poses 14 to 25 cm apart",
+  "datasets": [
+   "SpineUSCT"
+  ]
+ },
+ "adhd-pediatric-mr": {
+  "title": "Pediatric T1 MRI with automatic regional labels",
+  "apart": "FastSurfer labels, not checked by people and not validated on children; a parent-reported earlier diagnosis",
+  "datasets": [
+   "ADHDChildrenMR"
+  ],
+  "truth": "automatic"
+ },
+ "ixi-atlas-automatic": {
+  "title": "IXI atlas registration, automatic labels",
+  "apart": "automatic FreeSurfer labels; one public atlas is the fixed image of every case, as in TransMorph's benchmark",
+  "datasets": [
+   "IXI_TransMorph"
+  ],
+  "truth": "automatic"
+ },
+ "colorectal-tma-automatic": {
+  "title": "Colorectal TMA serial-section epithelium",
+  "apart": "automatic epithelium masks from two networks on two stains, sections an unknown distance apart, and a start already close to the Dice a smooth transform can reach",
+  "datasets": [
+   "ColorectalTMAStains"
+  ],
+  "truth": "automatic"
+ },
+ "lightsheet-mouse-brain-known-warp": {
+  "title": "Light-sheet whole mouse brains, two channels, known warp (out of core)",
+  "task": "registration",
+  "truth": "synthetic",
+  "apart": "a known smooth warp between two channels of the same brain; stitching and tissue distortions are shared by both channels and not measured",
+  "datasets": [
+   "AINDSmartSPIM"
+  ]
+ },
+ "seg-em-blocks": {
+  "title": "Electron microscopy, blocks of one animal each, segmentation",
+  "task": "segmentation",
+  "apart": "blocks cut from the volumes of one animal each, so the test cases are correlated and not independent subjects; instances merged into one foreground label, their separation is not scored",
+  "datasets": [
+   "CREMIClefts",
+   "LucchiMitoEM"
+  ]
+ },
+ "seg-histology-layers": {
+  "title": "Cortical layers on histological sections (2D), one brain, segmentation",
+  "task": "segmentation",
+  "apart": "twelve sections of one donor brain, and the layers drawn on a few strips of cortex only, so a case is scored inside its strips",
+  "datasets": [
+   "BigBrainLayers"
+  ]
+ },
+ "seg-lightsheet-patches": {
+  "title": "Cleared brains, light-sheet microscopy patches, segmentation",
+  "task": "segmentation",
+  "apart": "tiles cut from a few volumes, with no animal or donor named; the tiles of one volume, and tiles that touch, lie on one side of the test-development split; one structure a dataset, instances merged into one label",
+  "datasets": [
+   "SELMA3D_Vessels",
+   "SELMA3D_Plaques",
+   "SELMA3D_CFos",
+   "SELMA3D_Nuclei"
+  ]
+ },
+ "brain-mr-inter-simulated": {
+  "title": "Brain MR, inter-subject, simulated phantoms",
+  "truth": "synthetic",
+  "apart": "simulated T1 images of twenty digital phantoms: the classes are exact, the images carry no real scanner's artefacts",
+  "datasets": [
+   "BrainWeb20"
+  ]
+ },
+ "seg-brain-mr-simulated": {
+  "title": "Brain and head tissue classes on simulated MR, segmentation",
+  "task": "segmentation",
+  "truth": "synthetic",
+  "apart": "simulated T1 images of twenty digital phantoms: the classes are exact, the images carry no real scanner's artefacts",
+  "datasets": [
+   "BrainWebSim"
+  ]
+ },
+ "seg-stroke-outcome": {
+  "title": "Final infarct from acute diffusion and perfusion MR, segmentation",
+  "task": "segmentation",
+  "apart": "outcome prediction: the scored infarct is drawn on a 90-day follow-up methods never see, by one rater, two raters agreeing at a Dice of 0.58",
+  "datasets": [
+   "ISLESOutcomeMR"
+  ]
+ },
+ "syn-dwi-flair-registered": {
+  "title": "Diffusion MR to FLAIR of the same session, corpus-aligned, synthesis",
+  "task": "synthesis",
+  "truth": "automatic",
+  "apart": "the corpus registers the target; alignment error is part of the synthesis reference",
+  "datasets": [
+   "ISLES2022_Syn"
+  ]
+ },
+ "seg-retina-oct-2d": {
+  "title": "Retinal layers on OCT B-scans, 2D segmentation",
+  "task": "segmentation",
+  "datasets": [
+   "DukeAMDOCT"
+  ]
+ },
+ "spatial-transcriptomics-sections": {
+  "title": "Spatial transcriptomics, adjacent H&E sections (2D)",
+  "apart": "four test pairs from two donors; the layers are given a spot at a time, on a 100 µm grid",
+  "datasets": [
+   "DLPFCVisium"
+  ]
+ }
+}

@@ -1,0 +1,542 @@
+{
+ "1019": {
+  "imaging-data/images/CT/1019.nii.gz": "4128c824d2ec32f2f844121346b01340-11",
+  "imaging-data/ground-truth/Organs/1019.nii.gz": "b43c8909b8de117f0cca6a208a47e003",
+  "imaging-data/ground-truth/Cardiac/1019.nii.gz": "55ea961e13fedbdb3f4abfefe4f073ee",
+  "imaging-data/ground-truth/Muscles/1019.nii.gz": "0a5ce206820c88510fc349bfcbd3b017",
+  "imaging-data/ground-truth/Peripheral-Bones/1019.nii.gz": "b9ab8ec39d6625f7a658e14694620094",
+  "imaging-data/ground-truth/Ribs/1019.nii.gz": "a5cae0da2f1492be2d8ce5bc0ba1cd04",
+  "imaging-data/ground-truth/Vertebrae/1019.nii.gz": "0a8cbd2852e41ee84d976c5acbae5a9f"
+ },
+ "1041": {
+  "imaging-data/images/CT/1041.nii.gz": "7f232355fa140819b5badd6698820a72-10",
+  "imaging-data/ground-truth/Organs/1041.nii.gz": "3160c07fbddc845c3dbb958f2f6277b5",
+  "imaging-data/ground-truth/Cardiac/1041.nii.gz": "c9bbad78e3eb1ea726b7320b8d3f14bb",
+  "imaging-data/ground-truth/Muscles/1041.nii.gz": "216b6862cb2968ad3d71ab30197e3887",
+  "imaging-data/ground-truth/Peripheral-Bones/1041.nii.gz": "e44aa5c165f9622871f4335be8faada5",
+  "imaging-data/ground-truth/Ribs/1041.nii.gz": "e4615e96470abe90f2a10214cc120c52",
+  "imaging-data/ground-truth/Vertebrae/1041.nii.gz": "61f14a8b7fa7146f764e8155585f084e"
+ },
+ "1053": {
+  "imaging-data/images/CT/1053.nii.gz": "652cd61c85fc3437bfa2dbd45cb7fde9-10",
+  "imaging-data/ground-truth/Organs/1053.nii.gz": "d77c1649633443f1bcd0a65b9ff5c671",
+  "imaging-data/ground-truth/Cardiac/1053.nii.gz": "70cff3825c91608086a58b0f6ceb0b35",
+  "imaging-data/ground-truth/Muscles/1053.nii.gz": "30a2a5e911af36917876c384e9a1d25a",
+  "imaging-data/ground-truth/Peripheral-Bones/1053.nii.gz": "1c11a4c347dc3fb6309b1c39a2d0e27b",
+  "imaging-data/ground-truth/Ribs/1053.nii.gz": "5fa4b9c85b6fd9bf0927a59aff55dd3f",
+  "imaging-data/ground-truth/Vertebrae/1053.nii.gz": "b19c93b253be5dd9e376d29e994d74c9"
+ },
+ "1062": {
+  "imaging-data/images/CT/1062.nii.gz": "2623e6715a627ce5cdd7c03f6614ac10-10",
+  "imaging-data/ground-truth/Organs/1062.nii.gz": "c90760a5669010df504371b23c863322",
+  "imaging-data/ground-truth/Cardiac/1062.nii.gz": "eaff373ea84ea87d8c589efb4833c4ab",
+  "imaging-data/ground-truth/Muscles/1062.nii.gz": "6da8a98d22340c2668f9e0bc7557df5c",
+  "imaging-data/ground-truth/Peripheral-Bones/1062.nii.gz": "29187de31f719685725b5f6a9d224744",
+  "imaging-data/ground-truth/Ribs/1062.nii.gz": "9c37d05d5dcb5a4daa9ebdb28eb22dc3",
+  "imaging-data/ground-truth/Vertebrae/1062.nii.gz": "16912972927c4d35dc0d3e2a64dd03b0"
+ },
+ "1074": {
+  "imaging-data/images/CT/1074.nii.gz": "b70d46f10934f81356bc9a2d8d65fe1c-10",
+  "imaging-data/ground-truth/Organs/1074.nii.gz": "788165886afa9ceca7516ca90d9c876f",
+  "imaging-data/ground-truth/Cardiac/1074.nii.gz": "95132fb3f1e0bb55150ce814039ea0da",
+  "imaging-data/ground-truth/Muscles/1074.nii.gz": "bba3830aadf8dbc0c96e70b27e0a8ed9",
+  "imaging-data/ground-truth/Peripheral-Bones/1074.nii.gz": "ec5bc5ac3df02834f0597b354d84c197",
+  "imaging-data/ground-truth/Ribs/1074.nii.gz": "28619468e522dfafeb1a1937eaaf2c95",
+  "imaging-data/ground-truth/Vertebrae/1074.nii.gz": "c19ea70c33fee65398443b5f3b07b777"
+ },
+ "1089": {
+  "imaging-data/images/CT/1089.nii.gz": "05e6a978dca7b518eb6b23ae83e3ffc1-10",
+  "imaging-data/ground-truth/Organs/1089.nii.gz": "7f4354e48ffa7c867437127d8ae9067e",
+  "imaging-data/ground-truth/Cardiac/1089.nii.gz": "17dfd748a57ffa65f53f7213202c76a8",
+  "imaging-data/ground-truth/Muscles/1089.nii.gz": "ea702c7fb9a437f9561f9a91d643e7df",
+  "imaging-data/ground-truth/Peripheral-Bones/1089.nii.gz": "733d98d5b8521eb966015e91463e4054",
+  "imaging-data/ground-truth/Ribs/1089.nii.gz": "7bba5243793da9c4c33e61159a5612ad",
+  "imaging-data/ground-truth/Vertebrae/1089.nii.gz": "1f42411418bc66382f4b78e410f0724e"
+ },
+ "1097": {
+  "imaging-data/images/CT/1097.nii.gz": "e03daa5ca43e4c40ffa8026fbeb297e7-10",
+  "imaging-data/ground-truth/Organs/1097.nii.gz": "7a70c3317d52c103c5e2b53a1bfb76d5",
+  "imaging-data/ground-truth/Cardiac/1097.nii.gz": "c305a85a3fcd7f65e921448a91a1aab6",
+  "imaging-data/ground-truth/Muscles/1097.nii.gz": "7027855ba8c53b07e3f7356aee78b369",
+  "imaging-data/ground-truth/Peripheral-Bones/1097.nii.gz": "bba691a598455e7d76c131f2d35587dd",
+  "imaging-data/ground-truth/Ribs/1097.nii.gz": "0380bd6e713283cdb1d59b90cd6d897a",
+  "imaging-data/ground-truth/Vertebrae/1097.nii.gz": "4c8b9e5013211ed00e9b82047b0803a9"
+ },
+ "1127": {
+  "imaging-data/images/CT/1127.nii.gz": "b88761eb64bca1038290be6988e60925-10",
+  "imaging-data/ground-truth/Organs/1127.nii.gz": "bf81ae500f31de91c9160b2673770657",
+  "imaging-data/ground-truth/Cardiac/1127.nii.gz": "edee912e090374a486f3fd3adbe6cd7f",
+  "imaging-data/ground-truth/Muscles/1127.nii.gz": "4eede2f267dfd7a5d6e8ab3acd77a57d",
+  "imaging-data/ground-truth/Peripheral-Bones/1127.nii.gz": "415893a5a9ef7ff90460b5a0c080f94d",
+  "imaging-data/ground-truth/Ribs/1127.nii.gz": "0baccbc8c26e7843803a0489bbc1be4f",
+  "imaging-data/ground-truth/Vertebrae/1127.nii.gz": "b48e7136825af7010871e27c4113a22e"
+ },
+ "1132": {
+  "imaging-data/images/CT/1132.nii.gz": "78b87d04f497d0ea83d42dda74f2e9e7-10",
+  "imaging-data/ground-truth/Organs/1132.nii.gz": "a7b6f9f1ce73dba59f5915e02c144f0f",
+  "imaging-data/ground-truth/Cardiac/1132.nii.gz": "365503078d5d0dd601d88948e54610c3",
+  "imaging-data/ground-truth/Muscles/1132.nii.gz": "07d943ec950592fd073bde3e90534e7c",
+  "imaging-data/ground-truth/Peripheral-Bones/1132.nii.gz": "e2aa358a3913867ef940674d9b95da8c",
+  "imaging-data/ground-truth/Ribs/1132.nii.gz": "60655b82710629bc3a73030242635306",
+  "imaging-data/ground-truth/Vertebrae/1132.nii.gz": "3dc5db29911a3ba1b6e57c153606347f"
+ },
+ "1134": {
+  "imaging-data/images/CT/1134.nii.gz": "75cb0befb0182f9281228045e4765fa8-10",
+  "imaging-data/ground-truth/Organs/1134.nii.gz": "3360943b773d724a57bbe9cb890fb99b",
+  "imaging-data/ground-truth/Cardiac/1134.nii.gz": "06a4d841040a5da5ce2ec5ce4e28d69f",
+  "imaging-data/ground-truth/Muscles/1134.nii.gz": "1a09c3bc8b48ce47e4e83d1b02e7ce52",
+  "imaging-data/ground-truth/Peripheral-Bones/1134.nii.gz": "5833eafeb73d8f8b3651757850979909",
+  "imaging-data/ground-truth/Ribs/1134.nii.gz": "192a6994dac0f3609b6f5e5e5f2a9959",
+  "imaging-data/ground-truth/Vertebrae/1134.nii.gz": "5be13d3cd09747ff38f63c6d8ccc1000"
+ },
+ "1163": {
+  "imaging-data/images/CT/1163.nii.gz": "65c6b0e8e3ce5d15aa5f3b6a5f7d0841-9",
+  "imaging-data/ground-truth/Organs/1163.nii.gz": "04a6807d2571ce04ec80892c1abd4a75",
+  "imaging-data/ground-truth/Cardiac/1163.nii.gz": "65c44f5bc44838153ac517581d58368e",
+  "imaging-data/ground-truth/Muscles/1163.nii.gz": "3836bcee49efd0d8709c9d8bc489762b",
+  "imaging-data/ground-truth/Peripheral-Bones/1163.nii.gz": "baf744e9af5de498032300ae796a9609",
+  "imaging-data/ground-truth/Ribs/1163.nii.gz": "70924cc9bb12308408378d58567a2f3c",
+  "imaging-data/ground-truth/Vertebrae/1163.nii.gz": "295f0cfe23f009375388948c95eeb27d"
+ },
+ "1165": {
+  "imaging-data/images/CT/1165.nii.gz": "6f286955fa67161d9cefcf65593d4f42-12",
+  "imaging-data/ground-truth/Organs/1165.nii.gz": "d3cd17d30557854de92e4ad8acfb2a13",
+  "imaging-data/ground-truth/Cardiac/1165.nii.gz": "5492721e344b6001357710950b549ebf",
+  "imaging-data/ground-truth/Muscles/1165.nii.gz": "95599dba546ae932568c526616b36d3e",
+  "imaging-data/ground-truth/Peripheral-Bones/1165.nii.gz": "c299be734b990e22ab7fb4fd94645202",
+  "imaging-data/ground-truth/Ribs/1165.nii.gz": "8855156dd4ccef4f860db9e85f798533",
+  "imaging-data/ground-truth/Vertebrae/1165.nii.gz": "e1231526f3a03f982ddbe5c35fdd5354"
+ },
+ "1210": {
+  "imaging-data/images/CT/1210.nii.gz": "04f230dd8ece3bd07f30b26a32173967-10",
+  "imaging-data/ground-truth/Organs/1210.nii.gz": "739da49f6c029ea631293d462e837ee8",
+  "imaging-data/ground-truth/Cardiac/1210.nii.gz": "4f15d3820eb89d5dace4eab81e091a28",
+  "imaging-data/ground-truth/Muscles/1210.nii.gz": "86c0c536a563efb2eace7ffb1f58937e",
+  "imaging-data/ground-truth/Peripheral-Bones/1210.nii.gz": "fcf6c8959cb7b4ab484725d5737c75ff",
+  "imaging-data/ground-truth/Ribs/1210.nii.gz": "e27358eb2c6d9e6253f39ba23022d6eb",
+  "imaging-data/ground-truth/Vertebrae/1210.nii.gz": "90b7b4e42ef0b8074bfc50069dc2dd8f"
+ },
+ "1216": {
+  "imaging-data/images/CT/1216.nii.gz": "8236b0025493172680a252def4249b6b-27",
+  "imaging-data/ground-truth/Organs/1216.nii.gz": "215c41041cc76a36f0fa2817bfde9758",
+  "imaging-data/ground-truth/Cardiac/1216.nii.gz": "2ed8ee04e2409cc5152bdc447ed2dc4c",
+  "imaging-data/ground-truth/Muscles/1216.nii.gz": "b2f3ced5e89bbf4c441f54b11df24167",
+  "imaging-data/ground-truth/Peripheral-Bones/1216.nii.gz": "a089326adca2cd4399f6e99b054ba1de",
+  "imaging-data/ground-truth/Ribs/1216.nii.gz": "9290944631ea32c249daf47580e2880c",
+  "imaging-data/ground-truth/Vertebrae/1216.nii.gz": "dc86dafbfd5fe2d6be50a115b4805bab"
+ },
+ "1259": {
+  "imaging-data/images/CT/1259.nii.gz": "fc27e01724032173e9a833bbfd1e7ef8-10",
+  "imaging-data/ground-truth/Organs/1259.nii.gz": "647cad831cdf9ca1fe498052ba936f30",
+  "imaging-data/ground-truth/Cardiac/1259.nii.gz": "2854cabaffaa63b461bf8acf4b5af968",
+  "imaging-data/ground-truth/Muscles/1259.nii.gz": "bd8ecf11ece6de3d88945004c16a635e",
+  "imaging-data/ground-truth/Peripheral-Bones/1259.nii.gz": "3c773b1b51ab7c62b5f4e027a0a35f2a",
+  "imaging-data/ground-truth/Ribs/1259.nii.gz": "c3451eb70ad97e8f268c8fd8dbf22b51",
+  "imaging-data/ground-truth/Vertebrae/1259.nii.gz": "87d852d9ae837cb2265198ea189241ae"
+ },
+ "1276": {
+  "imaging-data/images/CT/1276.nii.gz": "f2e6a3676e716d6fd714fa5cf865e861-9",
+  "imaging-data/ground-truth/Organs/1276.nii.gz": "470edbdb650020c9e520be8058798ada",
+  "imaging-data/ground-truth/Cardiac/1276.nii.gz": "df49187619f396034e8ee4629123f3d2",
+  "imaging-data/ground-truth/Muscles/1276.nii.gz": "dc93e93cd6c9e11df7bab5237e8dfa38",
+  "imaging-data/ground-truth/Peripheral-Bones/1276.nii.gz": "9df122c478097d1dc897ca2028cc91f6",
+  "imaging-data/ground-truth/Ribs/1276.nii.gz": "d11f1bc225d5abcfd93f352c8c036ae2",
+  "imaging-data/ground-truth/Vertebrae/1276.nii.gz": "b4321b4c704d419ed979cb52c0810eb7"
+ },
+ "1296": {
+  "imaging-data/images/CT/1296.nii.gz": "21bfc0d850c7c6191f3d9e8826874f18-24",
+  "imaging-data/ground-truth/Organs/1296.nii.gz": "95b47d90cf5d693490d7e3f1f2559c4f",
+  "imaging-data/ground-truth/Cardiac/1296.nii.gz": "930d23b77e3c63ec52798f6f26af2b2f",
+  "imaging-data/ground-truth/Muscles/1296.nii.gz": "c1966817af61bc917f8bb00d87fdb078",
+  "imaging-data/ground-truth/Peripheral-Bones/1296.nii.gz": "ac003779a553c2fc632493811ef75ab0",
+  "imaging-data/ground-truth/Ribs/1296.nii.gz": "221c7a07256a881825b345bc9556cc33",
+  "imaging-data/ground-truth/Vertebrae/1296.nii.gz": "11d08706ab490382a5d45e4b4a35e5c1"
+ },
+ "1299": {
+  "imaging-data/images/CT/1299.nii.gz": "181d69e7e844d687fddd9712939b0078-9",
+  "imaging-data/ground-truth/Organs/1299.nii.gz": "6a9af67b058a3064963d36a76f174bef",
+  "imaging-data/ground-truth/Cardiac/1299.nii.gz": "3acaa3cd931ee124c472acd73f37480a",
+  "imaging-data/ground-truth/Muscles/1299.nii.gz": "1a89d9986d90dbbbf7cf56007a5f34e2",
+  "imaging-data/ground-truth/Peripheral-Bones/1299.nii.gz": "f646d4ffcda001665c30f3517416e6e4",
+  "imaging-data/ground-truth/Ribs/1299.nii.gz": "685c5e3ee0d1ead847aa6a69d078f8ad",
+  "imaging-data/ground-truth/Vertebrae/1299.nii.gz": "c2bec78ad7155d40d2964d9f60180ebc"
+ },
+ "1324": {
+  "imaging-data/images/CT/1324.nii.gz": "c91998acc5eea3de6a12047ddcd904e7-26",
+  "imaging-data/ground-truth/Organs/1324.nii.gz": "f26ba8a3cd473340525bad990ef440eb",
+  "imaging-data/ground-truth/Cardiac/1324.nii.gz": "aafc35e795de487756fa84b743a6b6df",
+  "imaging-data/ground-truth/Muscles/1324.nii.gz": "270ef15be0133679ac168a8c7be3f21b",
+  "imaging-data/ground-truth/Peripheral-Bones/1324.nii.gz": "077340bef22c3f72be2a4eb069738474",
+  "imaging-data/ground-truth/Ribs/1324.nii.gz": "6ea5bb00a82d1ef803dd5f783d312e2b",
+  "imaging-data/ground-truth/Vertebrae/1324.nii.gz": "edc5d8b1f76ff196f1a422255b627d4a"
+ },
+ "1336": {
+  "imaging-data/images/CT/1336.nii.gz": "458bcb567872dfec2b7f77a1e7d8fdcb-11",
+  "imaging-data/ground-truth/Organs/1336.nii.gz": "eb98fedef74b00651363c5f73ed7e811",
+  "imaging-data/ground-truth/Cardiac/1336.nii.gz": "7cf2307d2401c51bd2fa23e1a473119a",
+  "imaging-data/ground-truth/Muscles/1336.nii.gz": "493349ed8bc7e2d2509bd4c5eda5ce28",
+  "imaging-data/ground-truth/Peripheral-Bones/1336.nii.gz": "71fb9486488cbac7dd905e39c645a234",
+  "imaging-data/ground-truth/Ribs/1336.nii.gz": "d287c6eda8fa4c605ad2eed87d022bfe",
+  "imaging-data/ground-truth/Vertebrae/1336.nii.gz": "32070fe7c24c5c94d0e01837d25ea0f5"
+ },
+ "1356": {
+  "imaging-data/images/CT/1356.nii.gz": "c8774f3046d5db74ca1c6222a13ca58e-28",
+  "imaging-data/ground-truth/Organs/1356.nii.gz": "01066f817f42ba60aaef527c314832d3",
+  "imaging-data/ground-truth/Cardiac/1356.nii.gz": "29e877b1a4d993c3bdc41ed86f889b3c",
+  "imaging-data/ground-truth/Muscles/1356.nii.gz": "76767b1ac2dadbabfd392819912a3ad0",
+  "imaging-data/ground-truth/Peripheral-Bones/1356.nii.gz": "d776f7451e1ba7f527da924a56aa39b3",
+  "imaging-data/ground-truth/Ribs/1356.nii.gz": "dd84ca66c164bb519262e460f47a126f",
+  "imaging-data/ground-truth/Vertebrae/1356.nii.gz": "25fd16f0f35d5c59cc48594c023ae6ba"
+ },
+ "1379": {
+  "imaging-data/images/CT/1379.nii.gz": "3e10a367b0c3b5b4e9c76d787c3c4bf8-7",
+  "imaging-data/ground-truth/Organs/1379.nii.gz": "551a22c838645c1808a609532fd65e68",
+  "imaging-data/ground-truth/Cardiac/1379.nii.gz": "eecf0ee2cb1a3df1680140cc433a454f",
+  "imaging-data/ground-truth/Muscles/1379.nii.gz": "64233c1485243d35bf55a91dd18eb417",
+  "imaging-data/ground-truth/Peripheral-Bones/1379.nii.gz": "b8221cf4114ab11f391dd6c71a0bb683",
+  "imaging-data/ground-truth/Ribs/1379.nii.gz": "a1c6a6520aea7376540f124f463a740c",
+  "imaging-data/ground-truth/Vertebrae/1379.nii.gz": "8d48d45cc0db85a540046b71af7e6ad0"
+ },
+ "1399": {
+  "imaging-data/images/CT/1399.nii.gz": "c541da22783f2ae47bdf56a186c440de-7",
+  "imaging-data/ground-truth/Organs/1399.nii.gz": "16a987bf4baf1276dae61480a740cc31",
+  "imaging-data/ground-truth/Cardiac/1399.nii.gz": "7b419c2ee69b044de19a905f69c6d0e4",
+  "imaging-data/ground-truth/Muscles/1399.nii.gz": "b428f64174572d9f5acb468b44ae3ce1",
+  "imaging-data/ground-truth/Peripheral-Bones/1399.nii.gz": "07ef133e49396ab77a42008e4add074a",
+  "imaging-data/ground-truth/Ribs/1399.nii.gz": "f36891ec0f7fc01bc35d0801e6c766ea",
+  "imaging-data/ground-truth/Vertebrae/1399.nii.gz": "8d7a14acd9f376fa45026e076c169ce9"
+ },
+ "1428": {
+  "imaging-data/images/CT/1428.nii.gz": "a7e0083981e6d4b2aaebdc4946797440-5",
+  "imaging-data/ground-truth/Organs/1428.nii.gz": "6f6f2615cdb568de7c87d4c4952cf22c",
+  "imaging-data/ground-truth/Cardiac/1428.nii.gz": "2528030a19cd37c2476944938662717a",
+  "imaging-data/ground-truth/Muscles/1428.nii.gz": "4bee4b254a7b71233b53cd992bb78c8c",
+  "imaging-data/ground-truth/Peripheral-Bones/1428.nii.gz": "1e209549484d890f199627f0d3112153",
+  "imaging-data/ground-truth/Ribs/1428.nii.gz": "11d191e952e4e1f19bd07e348a465d07",
+  "imaging-data/ground-truth/Vertebrae/1428.nii.gz": "abba3eb7175d53143c24709061b89b65"
+ },
+ "1446": {
+  "imaging-data/images/CT/1446.nii.gz": "27a5b157e5dd49323110bc6fbcd55fdf-4",
+  "imaging-data/ground-truth/Organs/1446.nii.gz": "aebb9ec532de5d0ab93de63242fb9a78",
+  "imaging-data/ground-truth/Cardiac/1446.nii.gz": "3af19b9541976d81b1d28de31e7d52ce",
+  "imaging-data/ground-truth/Muscles/1446.nii.gz": "49ee92b4369d14ddfb9909bcca5139dc",
+  "imaging-data/ground-truth/Peripheral-Bones/1446.nii.gz": "ef39b4b3191de9ab00327ce2d8b372c0",
+  "imaging-data/ground-truth/Ribs/1446.nii.gz": "d587cf5634a2f50e91e1dc9884546c16",
+  "imaging-data/ground-truth/Vertebrae/1446.nii.gz": "850eaea80fa0010fdf1437b89d032aa8"
+ },
+ "1447": {
+  "imaging-data/images/CT/1447.nii.gz": "006d34423bea6e6580c44fa64300a6df-9",
+  "imaging-data/ground-truth/Organs/1447.nii.gz": "f88accf3a8fded32d3d4dd0b5cb0ebfb",
+  "imaging-data/ground-truth/Cardiac/1447.nii.gz": "d7eb40b67b39bfa4492303d4855ce5a3",
+  "imaging-data/ground-truth/Muscles/1447.nii.gz": "af9c956f6b26acea896ee5d830cb3e42",
+  "imaging-data/ground-truth/Peripheral-Bones/1447.nii.gz": "a767b48057c9c8804ca467cb8e257593",
+  "imaging-data/ground-truth/Ribs/1447.nii.gz": "3bcbf89f4e56cebaa83e158ad538e318",
+  "imaging-data/ground-truth/Vertebrae/1447.nii.gz": "dc2e80907a61c76c8b6dcab16aeb6eac"
+ },
+ "1477": {
+  "imaging-data/images/CT/1477.nii.gz": "e1f2bb2532e6d745adaca521ef254a92-6",
+  "imaging-data/ground-truth/Organs/1477.nii.gz": "3effbfc10a56b9dcaaae907e12a7cd3e",
+  "imaging-data/ground-truth/Cardiac/1477.nii.gz": "9072c1f29b87b23e5752d36cd2752ba8",
+  "imaging-data/ground-truth/Muscles/1477.nii.gz": "efec28abdbc59f82c9cb03d3ca3f09d7",
+  "imaging-data/ground-truth/Peripheral-Bones/1477.nii.gz": "6963c6967076bb7e6e18f49c975fe668",
+  "imaging-data/ground-truth/Ribs/1477.nii.gz": "b98bf45f231334f23f6357e79806717d",
+  "imaging-data/ground-truth/Vertebrae/1477.nii.gz": "cdc73ede3f400dbcf56a73a1fcda46f4"
+ },
+ "1502": {
+  "imaging-data/images/CT/1502.nii.gz": "c101bc2159358f2f9fdec7cd1ac9f7ea-6",
+  "imaging-data/ground-truth/Organs/1502.nii.gz": "c44b1e5baea66f64da89c554bf56b30c",
+  "imaging-data/ground-truth/Cardiac/1502.nii.gz": "d43d578b071be3b3c8c54bfb28b9a403",
+  "imaging-data/ground-truth/Muscles/1502.nii.gz": "183cff0470b6f87de9387be1866d69ea",
+  "imaging-data/ground-truth/Peripheral-Bones/1502.nii.gz": "34b22bc0f48dcfd5f29f5e68ce0989f6",
+  "imaging-data/ground-truth/Ribs/1502.nii.gz": "d711fa4d7e095a0487d2f4c18f581876",
+  "imaging-data/ground-truth/Vertebrae/1502.nii.gz": "d693289e726deb8ae1e5fef0abaf38c7"
+ },
+ "1589": {
+  "imaging-data/images/CT/1589.nii.gz": "cc79c6c72f157e477f11b0ca9cb893ca-10",
+  "imaging-data/ground-truth/Organs/1589.nii.gz": "d173073a5f49b49a2ad014ea39dc756c",
+  "imaging-data/ground-truth/Cardiac/1589.nii.gz": "1765efd2c341a967e619e7435a531760",
+  "imaging-data/ground-truth/Muscles/1589.nii.gz": "a2c1a55c44a66996e249eb6495ab6a59",
+  "imaging-data/ground-truth/Peripheral-Bones/1589.nii.gz": "180971ffdeeafe8c67654dcda8da17b4",
+  "imaging-data/ground-truth/Ribs/1589.nii.gz": "6881cf9e43a119aa346bcb258013101b",
+  "imaging-data/ground-truth/Vertebrae/1589.nii.gz": "a64c9b0a93933c7fbd94e096f155fbfb"
+ },
+ "1597": {
+  "imaging-data/images/CT/1597.nii.gz": "ab0d2910d909f4b15c9469f756ffebc5-11",
+  "imaging-data/ground-truth/Organs/1597.nii.gz": "9be64b2ed28530d550d2b1626a5e001b",
+  "imaging-data/ground-truth/Cardiac/1597.nii.gz": "ebd9de5cdeb82a1e7708ef45063454bf",
+  "imaging-data/ground-truth/Muscles/1597.nii.gz": "5e030dfe765d86108ea6c997b2d5ff59",
+  "imaging-data/ground-truth/Peripheral-Bones/1597.nii.gz": "8763ab6df663f049ec8b507e6725723e",
+  "imaging-data/ground-truth/Ribs/1597.nii.gz": "fd0c4e97a20d861d4e6594d95605e45a",
+  "imaging-data/ground-truth/Vertebrae/1597.nii.gz": "7661f71d57a89d2afa266eddc01459ff"
+ },
+ "1223": {
+  "imaging-data/images/CT/1223.nii.gz": "df60bd15846a280e8426719e3c558b32-8",
+  "imaging-data/ground-truth/Organs/1223.nii.gz": "0c76a3eb83a5ebc97f87820a403d258b",
+  "imaging-data/ground-truth/Cardiac/1223.nii.gz": "471a5cc6fa0a08431ddd17a2b5fdf3a0",
+  "imaging-data/ground-truth/Muscles/1223.nii.gz": "fcdf6c68ff6a2185cd98fa295e4a8fac",
+  "imaging-data/ground-truth/Peripheral-Bones/1223.nii.gz": "3c8f0606078b50ceb5c4ddd3b812b142",
+  "imaging-data/ground-truth/Ribs/1223.nii.gz": "101aa9f7a2f47b1ffc7f441059ecaebf",
+  "imaging-data/ground-truth/Vertebrae/1223.nii.gz": "e27be8e38c66de46f300f2f17e36a53b"
+ },
+ "1480": {
+  "imaging-data/images/CT/1480.nii.gz": "2957bba51048af0f4347aff1195113c1-6",
+  "imaging-data/ground-truth/Organs/1480.nii.gz": "7991c696e9be15cfd88c73653e2911c3",
+  "imaging-data/ground-truth/Cardiac/1480.nii.gz": "ac020948cb245f826dc3e04b4ddb7261",
+  "imaging-data/ground-truth/Muscles/1480.nii.gz": "7dff2ed3c189dd9847af505bc901aea4",
+  "imaging-data/ground-truth/Peripheral-Bones/1480.nii.gz": "9e990b2ded77f93b80dd4c67064fdc28",
+  "imaging-data/ground-truth/Ribs/1480.nii.gz": "f4ad4f049ee8d1f67ac0893ea7ef7686",
+  "imaging-data/ground-truth/Vertebrae/1480.nii.gz": "e9d037666ae3519a312216e5ba44d2e6"
+ },
+ "1146": {
+  "imaging-data/images/CT/1146.nii.gz": "db9aaaa6e36428de7a4ab7043b421945-27",
+  "imaging-data/ground-truth/Organs/1146.nii.gz": "e8aff757d4723dc6cd1351b149da8e56",
+  "imaging-data/ground-truth/Cardiac/1146.nii.gz": "52a38f3db94f8d34ed2a6657141cfb40",
+  "imaging-data/ground-truth/Muscles/1146.nii.gz": "8e58a9c774067355944c5b647989cb89",
+  "imaging-data/ground-truth/Peripheral-Bones/1146.nii.gz": "fa9a96e83ea8c492c8899f4b3843d986",
+  "imaging-data/ground-truth/Ribs/1146.nii.gz": "0076b62ba6da2016b03bf8c34741dc1b",
+  "imaging-data/ground-truth/Vertebrae/1146.nii.gz": "a6cb7543005272212bdf4331b63ce42d"
+ },
+ "1242": {
+  "imaging-data/images/CT/1242.nii.gz": "926b37cd53dea08a48c957b33e350de4-9",
+  "imaging-data/ground-truth/Organs/1242.nii.gz": "19dcdac21fceab153f128cd3f57d6bfc",
+  "imaging-data/ground-truth/Cardiac/1242.nii.gz": "22fe2f68c3767877f365fa5058f519d9",
+  "imaging-data/ground-truth/Muscles/1242.nii.gz": "c0aa4b0028825a983d487a057eb1a4d3",
+  "imaging-data/ground-truth/Peripheral-Bones/1242.nii.gz": "5a7ef4416a82341460930739cf683884",
+  "imaging-data/ground-truth/Ribs/1242.nii.gz": "347839c66f145ea1a245de8685e24380",
+  "imaging-data/ground-truth/Vertebrae/1242.nii.gz": "ad127d0f2df3dd67b4d34fbd8617d418"
+ },
+ "1274": {
+  "imaging-data/images/CT/1274.nii.gz": "d002cf67c294e78102edb1090013cd81-11",
+  "imaging-data/ground-truth/Organs/1274.nii.gz": "4db84f6843838b6057930ee7b7822931",
+  "imaging-data/ground-truth/Cardiac/1274.nii.gz": "a14d47ccdd55ffffd0a9beff0994b850",
+  "imaging-data/ground-truth/Muscles/1274.nii.gz": "84d51c053083669c6d0490d1c1c4553a",
+  "imaging-data/ground-truth/Peripheral-Bones/1274.nii.gz": "93ab50d7b0ef5b1bac8668bcc971c501",
+  "imaging-data/ground-truth/Ribs/1274.nii.gz": "1197872bc91e10c1a045a4b8d06a382d",
+  "imaging-data/ground-truth/Vertebrae/1274.nii.gz": "95e61baf80d0ddf9855b28cd753d8817"
+ },
+ "1590": {
+  "imaging-data/images/CT/1590.nii.gz": "86978abe0a18ba1a73a64c21c690748a-6",
+  "imaging-data/ground-truth/Organs/1590.nii.gz": "73761710e428f38116a4b2d881fe6e58",
+  "imaging-data/ground-truth/Cardiac/1590.nii.gz": "90b38a5a6ef314fa3f0c8cbb013df1bf",
+  "imaging-data/ground-truth/Muscles/1590.nii.gz": "2e720fe263990bb05d40542cfd76f3f7",
+  "imaging-data/ground-truth/Peripheral-Bones/1590.nii.gz": "c1d3ba710399e3cb11812b0b3b5a40c6",
+  "imaging-data/ground-truth/Ribs/1590.nii.gz": "7d908abb96f91e5ecee2bb4af53559c9",
+  "imaging-data/ground-truth/Vertebrae/1590.nii.gz": "4e232df3c90c6222104bf3b61f3db00c"
+ },
+ "1209": {
+  "imaging-data/images/CT/1209.nii.gz": "c08c154ad99ace64e4ec108f21015633-10",
+  "imaging-data/ground-truth/Organs/1209.nii.gz": "3cb9e15f69eb1f0369ad2e919c352a58",
+  "imaging-data/ground-truth/Cardiac/1209.nii.gz": "441a6a9fa8b74f7834e53c28b68e4b84",
+  "imaging-data/ground-truth/Muscles/1209.nii.gz": "6fc15880b6226a439c3cf1391dcfe0f5",
+  "imaging-data/ground-truth/Peripheral-Bones/1209.nii.gz": "1fe80725d66c8904155ca079aa51fea2",
+  "imaging-data/ground-truth/Ribs/1209.nii.gz": "6dfec39f4449b2f1ff6278dd96b2cae4",
+  "imaging-data/ground-truth/Vertebrae/1209.nii.gz": "2cfaafac8b519ca1ea6ec2f95baea480"
+ },
+ "1383": {
+  "imaging-data/images/CT/1383.nii.gz": "3ec1d14fa7721d827234618ae9a7e129-10",
+  "imaging-data/ground-truth/Organs/1383.nii.gz": "572037864abe0c6f89d9be9c58474016",
+  "imaging-data/ground-truth/Cardiac/1383.nii.gz": "d4d78ea06fff58b6ed2e24a599f27341",
+  "imaging-data/ground-truth/Muscles/1383.nii.gz": "3c8a3c3214e4d67d2a3abfca47094de0",
+  "imaging-data/ground-truth/Peripheral-Bones/1383.nii.gz": "a04be67ec6b108cb58581c4e4d03f695",
+  "imaging-data/ground-truth/Ribs/1383.nii.gz": "acd137dfcd66428f4a29ba9b3804afa5",
+  "imaging-data/ground-truth/Vertebrae/1383.nii.gz": "3b5f13865ad9639719e18088dddae7fe"
+ },
+ "1034": {
+  "imaging-data/images/CT/1034.nii.gz": "55abb583f35869b3f845ac192f8b6ae5-10",
+  "imaging-data/ground-truth/Organs/1034.nii.gz": "b0400d68873f7a28cddb184807d0feb4",
+  "imaging-data/ground-truth/Cardiac/1034.nii.gz": "5127f02b64649c7571b8da5f0895a088",
+  "imaging-data/ground-truth/Muscles/1034.nii.gz": "3744d4013a5a8bbeeb8e1fd164224763",
+  "imaging-data/ground-truth/Peripheral-Bones/1034.nii.gz": "4961c98df553e56a835a641b3e1d52ca",
+  "imaging-data/ground-truth/Ribs/1034.nii.gz": "3722ed8194a884f50b09d449ac66e4fd",
+  "imaging-data/ground-truth/Vertebrae/1034.nii.gz": "41065cbce21a7f9fd530556b5970ac9e"
+ },
+ "1456": {
+  "imaging-data/images/CT/1456.nii.gz": "ac4f11b06d89c825c2dfe8f274e52ec7-5",
+  "imaging-data/ground-truth/Organs/1456.nii.gz": "e97bf9bd28341d5272cc303f76b278ac",
+  "imaging-data/ground-truth/Cardiac/1456.nii.gz": "c10adf5af36e79690b4286c2781afb31",
+  "imaging-data/ground-truth/Muscles/1456.nii.gz": "8062e2da1e3a1412ffe61d24c5f94c8e",
+  "imaging-data/ground-truth/Peripheral-Bones/1456.nii.gz": "95f31939db1d513b0323e4fd8e2d738f",
+  "imaging-data/ground-truth/Ribs/1456.nii.gz": "014e4d6c92838912205ee887c86709c0",
+  "imaging-data/ground-truth/Vertebrae/1456.nii.gz": "4bf94389d7d4addd560211690b1eec32"
+ },
+ "1119": {
+  "imaging-data/images/CT/1119.nii.gz": "9c972a9fb1522bed9a8c363a24177818-11",
+  "imaging-data/ground-truth/Organs/1119.nii.gz": "55ff99db5b80a44f54f5c4046d0ddf3c",
+  "imaging-data/ground-truth/Cardiac/1119.nii.gz": "780b3e793a10fe8adc3661300a7a93d6",
+  "imaging-data/ground-truth/Muscles/1119.nii.gz": "dc7f75abd2e058c55fea8b135868ccba",
+  "imaging-data/ground-truth/Peripheral-Bones/1119.nii.gz": "685461091c5462a10d55170db5abfa74",
+  "imaging-data/ground-truth/Ribs/1119.nii.gz": "9df8815ca5f714f7a63fd87384857c8a",
+  "imaging-data/ground-truth/Vertebrae/1119.nii.gz": "7c3d6f7f1d095c4c52f58fd6aa62e689"
+ },
+ "1181": {
+  "imaging-data/images/CT/1181.nii.gz": "37a36cec3fe69d31ff3d44a85cc6e264-9",
+  "imaging-data/ground-truth/Organs/1181.nii.gz": "c9ab01418e3e5e2d24fe5f84877469a0",
+  "imaging-data/ground-truth/Cardiac/1181.nii.gz": "1874fb0c84aa8ed7d44311ce73d387f4",
+  "imaging-data/ground-truth/Muscles/1181.nii.gz": "247735f29d0b4c490d4141a43c79badd",
+  "imaging-data/ground-truth/Peripheral-Bones/1181.nii.gz": "ec2abb51b939097cd5ff4d5879c54a3c",
+  "imaging-data/ground-truth/Ribs/1181.nii.gz": "04c8d84a20c13537df0c8f529b2e66fb",
+  "imaging-data/ground-truth/Vertebrae/1181.nii.gz": "307bbb2ceba460f63057263d46b293d1"
+ },
+ "1476": {
+  "imaging-data/images/CT/1476.nii.gz": "177debee40f4f46bf91062e0cff2f08a-5",
+  "imaging-data/ground-truth/Organs/1476.nii.gz": "7acdbc330bb6220304655610a3d81ab2",
+  "imaging-data/ground-truth/Cardiac/1476.nii.gz": "6af20c95400befed3c10ec664950897a",
+  "imaging-data/ground-truth/Muscles/1476.nii.gz": "32e64dc79fda916349c98c6c25d94d3c",
+  "imaging-data/ground-truth/Peripheral-Bones/1476.nii.gz": "110d7cdabc7eddb25937029d7c3a3abe",
+  "imaging-data/ground-truth/Ribs/1476.nii.gz": "570ac840dcca3f54047c9e722a1ca2f3",
+  "imaging-data/ground-truth/Vertebrae/1476.nii.gz": "b16d554459429cbf9fe61059b9a628f6"
+ },
+ "1061": {
+  "imaging-data/images/CT/1061.nii.gz": "455e56967acd811206067e1b0981e0f0-9",
+  "imaging-data/ground-truth/Organs/1061.nii.gz": "a0e28b2ff83cf2f5b3f45a426302035d",
+  "imaging-data/ground-truth/Cardiac/1061.nii.gz": "5f4c79a8bbe3b057b9ee9b90bd0b6ad2",
+  "imaging-data/ground-truth/Muscles/1061.nii.gz": "6ce82b17e05d8f8c649809732a6ad748",
+  "imaging-data/ground-truth/Peripheral-Bones/1061.nii.gz": "b029cf869f5eab8d799f4dcd7631ddd3",
+  "imaging-data/ground-truth/Ribs/1061.nii.gz": "00f934e466820f56173f427fd6e4e439",
+  "imaging-data/ground-truth/Vertebrae/1061.nii.gz": "afb76139f4fcf38683cd0acbbb34e23f"
+ },
+ "1308": {
+  "imaging-data/images/CT/1308.nii.gz": "4b0b010ddbe7d35671e74d69f448132a-9",
+  "imaging-data/ground-truth/Organs/1308.nii.gz": "807b68ff3ddbf2286e958af95369b569",
+  "imaging-data/ground-truth/Cardiac/1308.nii.gz": "d92530834dce70c07664bfc433438aec",
+  "imaging-data/ground-truth/Muscles/1308.nii.gz": "037ccefbb6078061c19bf5df46dd5b0a",
+  "imaging-data/ground-truth/Peripheral-Bones/1308.nii.gz": "6abe4741b7921a63883bd229a2c0f8c1",
+  "imaging-data/ground-truth/Ribs/1308.nii.gz": "5f2bd8828feeeb38e93b16f19eb0deeb",
+  "imaging-data/ground-truth/Vertebrae/1308.nii.gz": "b5d06a3872d8be445de6b52c04d68403"
+ },
+ "1212": {
+  "imaging-data/images/CT/1212.nii.gz": "18ee259dbbadd3ea4349a930e11a565d-9",
+  "imaging-data/ground-truth/Organs/1212.nii.gz": "6e798507de0333241e08112122b3b7e0",
+  "imaging-data/ground-truth/Cardiac/1212.nii.gz": "29d6557ef226511efebf4d24e8c68a27",
+  "imaging-data/ground-truth/Muscles/1212.nii.gz": "6735d123ce7c1922d53719b0090db73f",
+  "imaging-data/ground-truth/Peripheral-Bones/1212.nii.gz": "d6b6b998252e56fed710433c812b8deb",
+  "imaging-data/ground-truth/Ribs/1212.nii.gz": "05516e426e89b76576c4a97cf6e73444",
+  "imaging-data/ground-truth/Vertebrae/1212.nii.gz": "49f2eea8d54a021352d5cd1ff3b1cb66"
+ },
+ "1406": {
+  "imaging-data/images/CT/1406.nii.gz": "df6ecfdc1ebe5ff3db5d1b350214b979-6",
+  "imaging-data/ground-truth/Organs/1406.nii.gz": "64d289073be1764dbb3b0573810e96c0",
+  "imaging-data/ground-truth/Cardiac/1406.nii.gz": "c54eb6b5c34bad77c9050fc74f4396da",
+  "imaging-data/ground-truth/Muscles/1406.nii.gz": "07531cd2927cbdf4b811d3729e9a3040",
+  "imaging-data/ground-truth/Peripheral-Bones/1406.nii.gz": "619c17a86271593aa094ca3555964022",
+  "imaging-data/ground-truth/Ribs/1406.nii.gz": "e865ee6325bb0573bfae298c9849b566",
+  "imaging-data/ground-truth/Vertebrae/1406.nii.gz": "2e9f424a276c4d45448e5ace4fc1a37c"
+ },
+ "1192": {
+  "imaging-data/images/CT/1192.nii.gz": "3f29a4c7ad2d21fa0bf7ab048631bda7-9",
+  "imaging-data/ground-truth/Organs/1192.nii.gz": "20217530b15e0bc40d71a3373ff31ea5",
+  "imaging-data/ground-truth/Cardiac/1192.nii.gz": "b3e001e7e0eb4287e3045ec6344263c0",
+  "imaging-data/ground-truth/Muscles/1192.nii.gz": "02d7435b5a7c9d4d4ca253ba9b8bed90",
+  "imaging-data/ground-truth/Peripheral-Bones/1192.nii.gz": "5eb2c1ae04883aba6f145f1dfe456126",
+  "imaging-data/ground-truth/Ribs/1192.nii.gz": "2aa131ad08214cc60742e4022faa24a8",
+  "imaging-data/ground-truth/Vertebrae/1192.nii.gz": "34140260ee3a09340816c85d9a3baba0"
+ },
+ "1311": {
+  "imaging-data/images/CT/1311.nii.gz": "1ef3ca361807c71db93764e49a364b56-11",
+  "imaging-data/ground-truth/Organs/1311.nii.gz": "b3672eb8d4499801d0db23d80c7af83c",
+  "imaging-data/ground-truth/Cardiac/1311.nii.gz": "c9883684590d73786ce56f7e575c3634",
+  "imaging-data/ground-truth/Muscles/1311.nii.gz": "16b770f1d484d308bbf9f171c70d6bcc",
+  "imaging-data/ground-truth/Peripheral-Bones/1311.nii.gz": "3fa3446856ea6440971b6c9912329e2b",
+  "imaging-data/ground-truth/Ribs/1311.nii.gz": "c06d784bdcc441db66cb9a445f3976d5",
+  "imaging-data/ground-truth/Vertebrae/1311.nii.gz": "7b88668e31a4170043d792a4b5b491c6"
+ },
+ "1064": {
+  "imaging-data/images/CT/1064.nii.gz": "935cb9a28b06a60010db1440c02a8175-10",
+  "imaging-data/ground-truth/Organs/1064.nii.gz": "9b3b668f5769796fa25c1db112f47f0a",
+  "imaging-data/ground-truth/Cardiac/1064.nii.gz": "2f777aceb441f937ee7a8e3c5d208323",
+  "imaging-data/ground-truth/Muscles/1064.nii.gz": "f155116e08778f839fc7de874046d4f6",
+  "imaging-data/ground-truth/Peripheral-Bones/1064.nii.gz": "db0e7bc7c6807b64efad7a295f69d16b",
+  "imaging-data/ground-truth/Ribs/1064.nii.gz": "0018e9fc99b3777fb0bce42a8baf4c24",
+  "imaging-data/ground-truth/Vertebrae/1064.nii.gz": "081561c0cf9dd6b2366962bc79f65d94"
+ },
+ "1545": {
+  "imaging-data/images/CT/1545.nii.gz": "96cdfe64867b5ea2c32bdab53a6ea8d4-5",
+  "imaging-data/ground-truth/Organs/1545.nii.gz": "e611bcac03794f95e1333f7914a2867b",
+  "imaging-data/ground-truth/Cardiac/1545.nii.gz": "27453b57a9047ad7bc289390a2069ed0",
+  "imaging-data/ground-truth/Muscles/1545.nii.gz": "380d1f81a509454c0660b469d276aec8",
+  "imaging-data/ground-truth/Peripheral-Bones/1545.nii.gz": "8f098c8720e0de7256cc0960e683b172",
+  "imaging-data/ground-truth/Ribs/1545.nii.gz": "f4020c9c2296390c9255212113ce8e48",
+  "imaging-data/ground-truth/Vertebrae/1545.nii.gz": "9ae6d3fdfc24713306318e3e2faee86b"
+ },
+ "1143": {
+  "imaging-data/images/CT/1143.nii.gz": "c4683faf75f5eb6bed9ef28f5de3915e-10",
+  "imaging-data/ground-truth/Organs/1143.nii.gz": "34c982f3f55544eb57a62683fd85c0fd",
+  "imaging-data/ground-truth/Cardiac/1143.nii.gz": "e6ebc34dd2ac1b184c4e89f571a9719d",
+  "imaging-data/ground-truth/Muscles/1143.nii.gz": "8f81301817b3ea65abf2b4ede0522679",
+  "imaging-data/ground-truth/Peripheral-Bones/1143.nii.gz": "943d77b9859d5c54f017a2b431da232d",
+  "imaging-data/ground-truth/Ribs/1143.nii.gz": "c689b65beed732f32107656da3766582",
+  "imaging-data/ground-truth/Vertebrae/1143.nii.gz": "66c6e4bd05caab1f58ce0d28d79f4296"
+ },
+ "1358": {
+  "imaging-data/images/CT/1358.nii.gz": "37d9cacc6d4a61e2221e88e8a886c4bc-10",
+  "imaging-data/ground-truth/Organs/1358.nii.gz": "2058f0ce6162bfedfc6a46f11e67ebad",
+  "imaging-data/ground-truth/Cardiac/1358.nii.gz": "2386d4f9d2b0d9a58d98f9c2b278a8fd",
+  "imaging-data/ground-truth/Muscles/1358.nii.gz": "404d3f48db8e5085d6aea3d44d82f5fa",
+  "imaging-data/ground-truth/Peripheral-Bones/1358.nii.gz": "7f1217d589968ba9af56df199eeed6a9",
+  "imaging-data/ground-truth/Ribs/1358.nii.gz": "8b4c2b13bdf20fc43945fa4ba1df8441",
+  "imaging-data/ground-truth/Vertebrae/1358.nii.gz": "54659c9ee65a573b4e65dc577d0dc10c"
+ },
+ "1435": {
+  "imaging-data/images/CT/1435.nii.gz": "63b5e788674fa44cc5d8fce6640f6979-6",
+  "imaging-data/ground-truth/Organs/1435.nii.gz": "9fe66e549fdea2a2ecee715bdd7ed48b",
+  "imaging-data/ground-truth/Cardiac/1435.nii.gz": "1b6fc5e5928e8ac3a8e45782b41d0af6",
+  "imaging-data/ground-truth/Muscles/1435.nii.gz": "9f331f47b3039636196bc23bdb72a954",
+  "imaging-data/ground-truth/Peripheral-Bones/1435.nii.gz": "fe955163d582d615309d02257b5ca888",
+  "imaging-data/ground-truth/Ribs/1435.nii.gz": "c04341fd6b3272999c84d83eca652e99",
+  "imaging-data/ground-truth/Vertebrae/1435.nii.gz": "33a53bd7b497b6916708586560880943"
+ },
+ "1366": {
+  "imaging-data/images/CT/1366.nii.gz": "113b9e10742ee6fbd09c8ea1c6fd50ac-10",
+  "imaging-data/ground-truth/Organs/1366.nii.gz": "d1e70bc0f0f18bcbb09031e90c784173",
+  "imaging-data/ground-truth/Cardiac/1366.nii.gz": "6c1386e7bd40c79381f42e0457545157",
+  "imaging-data/ground-truth/Muscles/1366.nii.gz": "8f822ed9615b6caa998d98b8977c125d",
+  "imaging-data/ground-truth/Peripheral-Bones/1366.nii.gz": "e8a199c422e1e4bb8bf25104f1e46e8f",
+  "imaging-data/ground-truth/Ribs/1366.nii.gz": "983a9fb1d15b7871e0a85f485d4fa494",
+  "imaging-data/ground-truth/Vertebrae/1366.nii.gz": "96a977a82a0745bd062b1e50fa045c51"
+ },
+ "1179": {
+  "imaging-data/images/CT/1179.nii.gz": "851e6261c92f452389a905593602892c-10",
+  "imaging-data/ground-truth/Organs/1179.nii.gz": "2210c41dc389a39c61bd23e4c4d4ee65",
+  "imaging-data/ground-truth/Cardiac/1179.nii.gz": "534141f5b6bff4bc29e35d6d9e80f04d",
+  "imaging-data/ground-truth/Muscles/1179.nii.gz": "247eaeada3e0070650b750d6ccfae80f",
+  "imaging-data/ground-truth/Peripheral-Bones/1179.nii.gz": "b218a55c2de19f024cfc9ffd4d6e31d5",
+  "imaging-data/ground-truth/Ribs/1179.nii.gz": "11d504e459477b58ccd5ceedba4d30a1",
+  "imaging-data/ground-truth/Vertebrae/1179.nii.gz": "ab79130c86e00e7605fd0902dfda9bcc"
+ },
+ "1046": {
+  "imaging-data/images/CT/1046.nii.gz": "deed34078e658cfde785e595e2ef906e-10",
+  "imaging-data/ground-truth/Organs/1046.nii.gz": "bfe64892824389656f0c922de2b28829",
+  "imaging-data/ground-truth/Cardiac/1046.nii.gz": "5cf5479fb097ec06deea68a42025ad8f",
+  "imaging-data/ground-truth/Muscles/1046.nii.gz": "74b9e0cfdac0e67a1d7e0137f3cf0677",
+  "imaging-data/ground-truth/Peripheral-Bones/1046.nii.gz": "b1562aed2b38c8f09af5f19f7b1b9a92",
+  "imaging-data/ground-truth/Ribs/1046.nii.gz": "8aa1cfb499801abdc9c754c58c1afd24",
+  "imaging-data/ground-truth/Vertebrae/1046.nii.gz": "6f84cc4d4539d69f08f584dd93368273"
+ },
+ "1520": {
+  "imaging-data/images/CT/1520.nii.gz": "1b44c989bd8de1191e31c3201f545ffa-5",
+  "imaging-data/ground-truth/Organs/1520.nii.gz": "311b84ee3681a720bce105ce91224701",
+  "imaging-data/ground-truth/Cardiac/1520.nii.gz": "cf93ab6c1361671b0005352ef60813ce",
+  "imaging-data/ground-truth/Muscles/1520.nii.gz": "e1f8235ff17ac5ca2f2d9d8b5b32ad05",
+  "imaging-data/ground-truth/Peripheral-Bones/1520.nii.gz": "6769b5afd3488d99676c138375d3d3f7",
+  "imaging-data/ground-truth/Ribs/1520.nii.gz": "c3a18b92a8aedec177b9694c954608ad",
+  "imaging-data/ground-truth/Vertebrae/1520.nii.gz": "1a28ea33ffd896ed5b9a3022c283463e"
+ },
+ "1171": {
+  "imaging-data/images/CT/1171.nii.gz": "290802c66cf4ec9ecf3738f48e0273dc-26",
+  "imaging-data/ground-truth/Organs/1171.nii.gz": "7cc64a19e4b16c1cdfff9288be9dfb44",
+  "imaging-data/ground-truth/Cardiac/1171.nii.gz": "c4e8c2f0380d8d42526514ec208c154d",
+  "imaging-data/ground-truth/Muscles/1171.nii.gz": "a09329d033c7a7efb3698f7450c17f79",
+  "imaging-data/ground-truth/Peripheral-Bones/1171.nii.gz": "dc5208e746d1727f23a5161c5e02869a",
+  "imaging-data/ground-truth/Ribs/1171.nii.gz": "761eb9561e24b87238e201ecc8b10727",
+  "imaging-data/ground-truth/Vertebrae/1171.nii.gz": "5cc3644e202bd606e64a65a74d35ff11"
+ },
+ "1215": {
+  "imaging-data/images/CT/1215.nii.gz": "c1ac5892325016cdc426dd13a5dc493f-29",
+  "imaging-data/ground-truth/Organs/1215.nii.gz": "4f889d06967eba39ff453e2e9bbc3be1",
+  "imaging-data/ground-truth/Cardiac/1215.nii.gz": "feb2b45b1a7674e3f78bc713cfb9a773",
+  "imaging-data/ground-truth/Muscles/1215.nii.gz": "44f52773c46a65b0686670d93577b560",
+  "imaging-data/ground-truth/Peripheral-Bones/1215.nii.gz": "8899bfa3e9f3aee2bd27e11076132e84",
+  "imaging-data/ground-truth/Ribs/1215.nii.gz": "7cff334f7c81e6cc38ebbda726668cd3",
+  "imaging-data/ground-truth/Vertebrae/1215.nii.gz": "357f6fdc423aa10bb7b11a5a87977e4a"
+ }
+}

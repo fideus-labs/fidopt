@@ -1,0 +1,18 @@
+{
+ "case": "00015",
+ "metadata": {
+  "geom_name": "09_00020_1_0_0",
+  "texture_name": "libregraphicsmag_1_2-33.png",
+  "background_name": "stone_Light_842.png",
+  "sample_id": "00015"
+ },
+ "uv_shape_y_x_c": [
+  1184,
+  848,
+  2
+ ],
+ "sampling": "32x32 image-coordinate grid; document support and UV in (0.02,0.98); first 256 under seeded SHA256 order.",
+ "fixed_pixel_formula": "uv * texture_size - 0.5 (align_corners=False)",
+ "points": 256,
+ "source_support_pixels_without_finite_uv": 3674
+}

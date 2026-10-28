@@ -1,0 +1,102 @@
+{
+ "title": "M4Raw, one 0.3 T T2 repetition to the mean of the others",
+ "description": "An axial T2-weighted brain MR of a healthy adult at 0.3 T: one acquisition as source and the mean of the same session's other repetitions of it as target (M4Raw).",
+ "task": "synthesis",
+ "anatomy": "brain",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "contrasts": [
+  "T2w, one repetition",
+  "T2w, mean of repetitions"
+ ],
+ "aligned": true,
+ "split": "The provider's 25 test subjects, taken whole, are the test cases, and 16 development subjects are drawn with seed 2026 among its 158 training and validation subjects. One case a subject; the 25 subjects the provider moved out for motion are left out.",
+ "draw": {
+  "seed": 2026,
+  "count": 25
+ },
+ "cases": [
+  "2022101101",
+  "2022101102",
+  "2022101103",
+  "2022101201",
+  "2022101204",
+  "2022101301",
+  "2022101302",
+  "2022101303",
+  "2022112702",
+  "2022112704",
+  "2022120401",
+  "2022120402",
+  "2022120403",
+  "2022120404",
+  "2022120406",
+  "2022120407",
+  "2022120408",
+  "2022120409",
+  "2022121701",
+  "2022121702",
+  "2022121703",
+  "2022121705",
+  "2022121706",
+  "2022121707",
+  "2022121708"
+ ],
+ "development": [
+  "2022091501",
+  "2022062402",
+  "2022070502",
+  "2022061214",
+  "2022090104",
+  "2022070507",
+  "2022090305",
+  "2022090901",
+  "2022061408",
+  "2022092001",
+  "2022091411",
+  "2022061209",
+  "2022092502",
+  "2022091508",
+  "2022070501",
+  "2022061404"
+ ],
+ "truth": {
+  "target": "the mean of the session's other T2 repetitions (five on a test subject, two on a development one), each the provider's root sum of squares of its four coils' images, on the source's grid by acquisition",
+  "quality": {
+   "target": "provider"
+  },
+  "dynamic_range": 91.3
+ },
+ "origin": [
+  "https://zenodo.org/records/8056074",
+  "https://doi.org/10.5281/zenodo.8056074",
+  "https://doi.org/10.1038/s41597-023-02181-4",
+  "https://github.com/mylyu/M4Raw"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (the Zenodo record's licence field)",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Task. Denoising: the target is the source's own acquisition repeated, averaged. The provider's demo averages all repetitions, the input among them; here the source is left out of the mean so that its noise is not in the target. The source is the repetition the demo takes as input, the n // 2-th of n.",
+  "Target noise. The target keeps the noise of its mean: a fifth of a repetition's variance on a test subject, half on a development one, so a perfect denoiser does not score an MAE of 0, least of all on development.",
+  "Alignment. The repetitions are one protocol run again in one session, nothing registered. Head motion between them is small on most subjects (the source's MAE 3.1 to 3.7 on 23 of 25), not on 2022101102, whose repetitions drift up to a pixel (0.94 mm) from the source by phase correlation (MAE 4.5), nor quite on 2022101302 (4.0). There it blurs the target and counts as error for every method, least for one that smooths.",
+  "Images. 18 axial slices of 256 x 256 pixels, 0.9375 mm in plane, 5 mm thick and 6 mm apart, from a 0.3 T XinGaoYi scanner at Shenzhen Technology University (fast spin echo, TR 5500 ms, TE 128 ms). The values are the provider's root sum of squares in arbitrary units, as stored. The files give no orientation: the direction is the identity, and left and right cannot be told.",
+  "Mask. The head on the target: above the triangle threshold, just over the noise floor, its largest connected part, closed by 3 pixels and filled slice by slice. It is made from the target and given to every method.",
+  "Range. truth.dynamic_range is 91.3, the median of the 99.9th percentiles inside the mask of the 25 test targets (83.4 to 98.7): one range for the dataset's PSNR and SSIM.",
+  "Baseline. Inside the mask on the 25 test cases a constant at the target's median scores an MAE of 10.1 (9.3 to 11.5), a PSNR of 16.5 dB and an SSIM of 0.19; the source as given 3.4 (3.1 to 4.5), 26.4 dB and 0.90, better than the constant on all 25: it is the line a denoiser must beat.",
+  "Subjects. A session is a subject: the 208 sessions of the record (train, validation, test and motion zips) carry 208 different patient_id values, a field the same session's files share across zips (its GRE files).",
+  "Other contrasts. The record also holds T1 and FLAIR repetitions of the same subjects; a subject sits in one dataset only, so they are not cases.",
+  "Outside numbers. The record was made for denoising and reconstruction and publishes its test targets: a model trained on it may have seen these subjects. The provider asks that the test images not be used for tuning."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "target": "target.nii.gz",
+   "mask": "mask.nii.gz"
+  }
+ }
+}

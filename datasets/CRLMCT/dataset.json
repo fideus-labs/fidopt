@@ -1,0 +1,87 @@
+{
+ "title": "Colorectal-Liver-Metastases, liver and veins",
+ "description": "Preoperative portal-venous CT of the liver of two patients with colorectal liver metastases, paired by us, with the liver and its hepatic and portal veins segmented (Colorectal-Liver-Metastases, Memorial Sloan Kettering).",
+ "anatomy": "abdomen",
+ "setting": "inter-patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "10 test pairs drawn with seed 2026 among the 88 pairs outside development, and 10 development pairs. The 197 patients are put in the seed's order and paired two by two, with no regard to sex, age, scanner or operation; the last, CRLM-CT-1158, is left out.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "1037_1030",
+  "1063_1164",
+  "1054_1176",
+  "1167_1004",
+  "1137_1062",
+  "1003_1091",
+  "1028_1100",
+  "1180_1020",
+  "1134_1013",
+  "1192_1105"
+ ],
+ "truth": {
+  "labels": {
+   "1": "liver",
+   "2": "hepatic_veins",
+   "3": "portal_veins"
+  },
+  "labels_about": "3 structures, the dataset's segmentations: 1 the liver, its tumours included, then 2 the hepatic veins and 3 the portal veins over it; made semi-automatically in Scout Liver by an expert radiologist or fellow",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/colorectal-liver-metastases/",
+  "https://doi.org/10.7937/QXK2-QG03",
+  "https://doi.org/10.1038/s41597-024-02981-2"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "notes": [
+  "Truth. The liver and its hepatic and portal veins, segmented semi-automatically in Scout Liver by one expert radiologist or fellow a scan. The collection says every segmentation was verified, but reports no second reading and no measure of accuracy. The liver label holds the tumours, and the veins are painted over it.",
+  "Veins. How far each venous tree is followed differs from scan to scan: on the 40 scans built, 0.26 to 1.0 of the hepatic veins and 0.34 to 1.0 of the portal veins lie inside the liver. Two patients' trees do not branch alike, so no field overlaps them fully; the vessel overlap measures how far the main trunks come together.",
+  "Left out. The collection's tumour and future liver remnant labels: between two patients neither is one structure seen twice, so their overlap says nothing of a registration.",
+  "Alignment. The scans keep their native voxels, the liver centres 28 to 265 mm apart on the test pairs. The moving image's header carries one translation from elastix mutual information inside each body, table left out, the best of several starts, no annotation used. A rigid fit turns the bodies by 2 to 11 degrees, a posture difference, so only the translation is kept.",
+  "Baseline. With no registration the 10 test pairs start at a Dice of 0.22 (0.11 to 0.31), liver 0.58 (0.32 to 0.77), hepatic veins 0.05 and portal veins 0.02, and an HD95 of 45 mm (26 to 89).",
+  "Scans. The portal-venous phase, 80 s after injection, of a contrast CT made within 6 weeks before the resection, mostly on GE LightSpeed scanners. Each series covers the liver and a few centimetres around it; on 4 of the 40 scans built the liver reaches an end slice and may be cut. Slices lie 1.5 to 7.5 mm apart, and on thick ones the veins are coarse.",
+  "Patients. 197 of 384 consecutive liver resections at Memorial Sloan Kettering, the metastases confirmed by pathology. CRLM-CT-1074, scanned prone, is in neither the test nor the development cases.",
+  "Overlap. CRLMCT_Seg's cases are these pairs' fixed images, each on its pair's side of the split; no other dataset of the corpus holds these scans.",
+  "Outside numbers. None: the pairing is ours."
+ ],
+ "cases": [
+  "1022_1138",
+  "1025_1117",
+  "1035_1061",
+  "1058_1042",
+  "1070_1152",
+  "1086_1051",
+  "1111_1015",
+  "1115_1055",
+  "1119_1171",
+  "1148_1179"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

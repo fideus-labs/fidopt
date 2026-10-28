@@ -1,0 +1,120 @@
+{
+ "title": "CTPelvic1K, CLINIC pelvic bones",
+ "description": "One preoperative pelvic CT from the CLINIC sub-dataset of CTPelvic1K, with the sacrum and the two hip bones annotated through an iterative network-and-expert correction workflow.",
+ "task": "segmentation",
+ "anatomy": "pelvis",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test and 10 development scans from the 43 CLINIC cases whose pelvic bone shapes differ from all 100 public PENGWIN cases. Test is the first ten in the seed-2026 order, development the last ten.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "eligible_CLINIC": [
+    "CLINIC_0001",
+    "CLINIC_0004",
+    "CLINIC_0008",
+    "CLINIC_0009",
+    "CLINIC_0014",
+    "CLINIC_0018",
+    "CLINIC_0019",
+    "CLINIC_0022",
+    "CLINIC_0023",
+    "CLINIC_0024",
+    "CLINIC_0027",
+    "CLINIC_0030",
+    "CLINIC_0036",
+    "CLINIC_0037",
+    "CLINIC_0039",
+    "CLINIC_0040",
+    "CLINIC_0042",
+    "CLINIC_0043",
+    "CLINIC_0044",
+    "CLINIC_0046",
+    "CLINIC_0050",
+    "CLINIC_0053",
+    "CLINIC_0055",
+    "CLINIC_0058",
+    "CLINIC_0059",
+    "CLINIC_0060",
+    "CLINIC_0063",
+    "CLINIC_0065",
+    "CLINIC_0066",
+    "CLINIC_0068",
+    "CLINIC_0070",
+    "CLINIC_0072",
+    "CLINIC_0074",
+    "CLINIC_0075",
+    "CLINIC_0083",
+    "CLINIC_0085",
+    "CLINIC_0087",
+    "CLINIC_0089",
+    "CLINIC_0091",
+    "CLINIC_0092",
+    "CLINIC_0096",
+    "CLINIC_0097",
+    "CLINIC_0103"
+   ]
+  }
+ },
+ "cases": [
+  "CLINIC_0014",
+  "CLINIC_0030",
+  "CLINIC_0040",
+  "CLINIC_0043",
+  "CLINIC_0055",
+  "CLINIC_0066",
+  "CLINIC_0070",
+  "CLINIC_0075",
+  "CLINIC_0083",
+  "CLINIC_0087"
+ ],
+ "development": [
+  "CLINIC_0027",
+  "CLINIC_0053",
+  "CLINIC_0059",
+  "CLINIC_0042",
+  "CLINIC_0068",
+  "CLINIC_0009",
+  "CLINIC_0023",
+  "CLINIC_0039",
+  "CLINIC_0091",
+  "CLINIC_0046"
+ ],
+ "truth": {
+  "labels": {
+   "1": "sacrum",
+   "2": "hip_left",
+   "3": "hip_right"
+  },
+  "labels_about": "The released sacrum and hip-bone masks, initially threshold-assisted manual contours or network predictions, checked and corrected by human experts in the AID workflow. The CLINIC mask also retains label 4 for lumbar spine, which this pelvic-bone task does not score.",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/4588403",
+  "https://github.com/ICT-MIRACLE-lab/CTPelvic1K"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The downloaded Zenodo record specifies CC BY 4.0. The paper announces CC BY-NC-SA; this corpus follows the licence of the source of the files.",
+ "notes": [
+  "Source. Only sub-dataset 6, CLINIC's 103 scans, is used; images and masks keep their released values and geometry, without resampling. The images include pelvic fractures.",
+  "Labels. On the masks checked, label 2 lies on the patient's left and label 3 on the right. Label 4, the lumbar spine, stays in the truth file but is not scored.",
+  "Overlap. 31 of the 103 CLINIC scans are PENGWIN images under other names: 27 identical voxel for voxel, 4 cropped and flipped (correlation 0.998 to 1.000). A case is kept when its root-mean-square log difference to every PENGWIN case, over the volume and three principal lengths of each bone, is at least 0.04; the shared images lie at 0.002 to 0.016, other images from 0.026. 43 cases pass.",
+  "Overlap check. The twenty scans drawn, aligned rigidly to the corpus's twenty PENGWIN scans as one bone mask, reach a Dice of at most 0.71, where known shared images reach 0.97 to 0.98: none is a pelvis the corpus already holds. No provider gives a patient crosswalk, and PENGWIN's 50 scans that are not public could not be compared.",
+  "Cohort. This dataset and PENGWIN share a source cohort; they are grouped apart rather than treated as independent populations."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "CT.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

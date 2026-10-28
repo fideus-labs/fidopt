@@ -1,0 +1,10 @@
+{
+ "ALPHA__THETA/fixed.ome.zarr": "7fd6e36d19c6a0af5a141af5a4eca651610664d30660870853ffb0ad86d6a415",
+ "ALPHA__THETA/moving.ome.zarr": "465f0d4ab367f9754221b5810dbe8e19398c01dc3cd1a588a796b441b5ece55a",
+ "ALPHA__THETA/truth/fixed_labels.ome.zarr": "8e2146acb221f060729961352e97a519a435fea7718372071115254f82c9089f",
+ "ALPHA__THETA/truth/moving_labels.ome.zarr": "07d7d589544635971b9931966a647cf3dc73dadf2ae3d58fc91f86a58f0abcd7",
+ "EPSILON__ETA/fixed.ome.zarr": "681e24dd8da5ea6a707b3d2dd9265080778a950519fcf2119de839d505d552b0",
+ "EPSILON__ETA/moving.ome.zarr": "3387c281b08f6d53f6d6607347bf8b424ffcbca6cc07cc8a1956b8202d803e99",
+ "EPSILON__ETA/truth/fixed_labels.ome.zarr": "3e2a9d00a08e5b5d76098f07c8a60137092c6f1ff94a45caec4550b311fafae6",
+ "EPSILON__ETA/truth/moving_labels.ome.zarr": "5eb837117b3a9015e233995ed34f34833b9ece7363ffcc3c4bac591dfdd70809"
+}

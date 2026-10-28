@@ -1,0 +1,65 @@
+{
+ "title": "Lung250M-4B",
+ "description": "Chest CT of one patient, inspiration and expiration or baseline and follow-up, with manual landmarks (Lung250M-4B validation pairs).",
+ "anatomy": "lung",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": true,
+ "split": "The 12 validation pairs with manual landmarks that no other dataset here holds, two from TCIA-Ventilation and ten from TCIA-NLST. Of the 27 pairs with manual landmarks, 054 to 056 are L2R_LungCT's validation pairs, and 002, 008 (EMPIRE10) and 104 to 113 (DIR-Lab COPDgene) come without their images. The 3 development cases are training pairs, whose correspondences are automatic.",
+ "development": [
+  "case_012",
+  "case_013",
+  "case_014"
+ ],
+ "truth": {
+  "landmarks": "the dataset's manual landmarks, 100 a pair",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://github.com/multimodallearning/Lung250M-4B",
+  "https://cloud.imi.uni-luebeck.de/s/s64fqbPpXNexBPP"
+ ],
+ "access": "open",
+ "notes": [
+  "Truth. The dataset's manual landmarks, 100 a pair. The masks are the dataset's lung masks.",
+  "Overlap. Pairs 114 to 123 are the scans of L2R_NLST's ten validation pairs, here on another grid and with manual landmarks instead of automatic keypoints."
+ ],
+ "cases": [
+  "case_094",
+  "case_097",
+  "case_114",
+  "case_115",
+  "case_116",
+  "case_117",
+  "case_118",
+  "case_119",
+  "case_120",
+  "case_121",
+  "case_122",
+  "case_123"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_mask": "fixed_lungmask.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_mask": "moving_lungmask.nii.gz",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
+ "licence": "CC BY 4.0, except its EMPIRE10 and DIR-Lab COPDgene cases",
+ "spdx": "CC-BY-4.0 AND LicenseRef-EMPIRE10-terms",
+ "use": "ask",
+ "licence_note": "EMPIRE10 scans may not be redistributed nor used for commercial products; DIR-Lab COPDgene (the test cases 104 to 113) come on request, with no licence."
+}

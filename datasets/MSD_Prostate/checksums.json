@@ -1,0 +1,22 @@
+{
+ "prostate_06/image.ome.zarr": "4c29ce41eea413fb294be326b1a505e59dd53460a172b1003aae2c87fe3ebc21",
+ "prostate_06/truth/labels.ome.zarr": "263bb29ca4bbde8a602a4ed26d6cd9bdbfb81df1fc15683195f617c6ad1adaee",
+ "prostate_07/image.ome.zarr": "c47487172351da799f6f2ea123b8322ed126512211e4beeaf058fbb0a5f41ce6",
+ "prostate_07/truth/labels.ome.zarr": "56f541f0c5f98ae01ea5179f5868122c0bba76fb778e888fb4b970a5490773e8",
+ "prostate_13/image.ome.zarr": "0a48ccb749fe88f4df692d14f7e8b8cd65e1811e15103eaf3ae5c3c7375b18db",
+ "prostate_13/truth/labels.ome.zarr": "ecb9a5caba620c730161f8765551e3cabf9e416307d0c66b6815b1b9b6492968",
+ "prostate_16/image.ome.zarr": "29e77660392d7f7d44ba8d0ab7825141855e2b92113b16e4693599221d4db65c",
+ "prostate_16/truth/labels.ome.zarr": "9ad375b62f953a566da6e94bf8db27d18a51cf37bfdd7a6a10e6218d7e249b0c",
+ "prostate_17/image.ome.zarr": "60ad4ca19b23018fa3fab9043c60af064afce45cf188b8787e8891ef201bb3a3",
+ "prostate_17/truth/labels.ome.zarr": "30be3f0ea0f3c609a163bbb01198227e56c7e0b1f6d3785af3359c1949eb824c",
+ "prostate_29/image.ome.zarr": "1a572105eece5aee9105d774160f18fb0021e2a9c5722cfd4f39e27921a61317",
+ "prostate_29/truth/labels.ome.zarr": "ea86244a0de66256d36dbb9418945c9c27f1178590bb3b937a77d82c3f8b4a24",
+ "prostate_38/image.ome.zarr": "223eaff2a91f34842acc7ff88d3488547f47ec72950c401e518609ea83ff09bc",
+ "prostate_38/truth/labels.ome.zarr": "f94dd08e0c6482005454f19f64024a21a7f0ed4174c642ff52505e4c782940db",
+ "prostate_40/image.ome.zarr": "21ea15fa09203160b64076d0f7b2e818413e95f05224b1d0e3d07e67f3e2baf7",
+ "prostate_40/truth/labels.ome.zarr": "35a66b8e1e0b4fd3391cdab6e5f926f5c05dfcff89335d55277465a026850df6",
+ "prostate_42/image.ome.zarr": "61f11adc02c3402c263b70bc9971358a759265f713c10966ac39fc45b353685a",
+ "prostate_42/truth/labels.ome.zarr": "0376b8115d7661576688c9983ee1b325baecf3796d90e8b0af6739c1f22e0315",
+ "prostate_44/image.ome.zarr": "29f86b6ce16ff3cafe425da50f8a8fc8fd9943332a2f06c196d5af6827a11e6c",
+ "prostate_44/truth/labels.ome.zarr": "00dcb6f23c3c4aca013495f80641fce7e1fcc65592eac81dab459ed918864d87"
+}

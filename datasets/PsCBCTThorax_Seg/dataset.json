@@ -1,0 +1,98 @@
+{
+ "anatomy": "thorax",
+ "aligned": true,
+ "split": "10 test and 6 development patients, the 16 LCTSC Train patients no other dataset holds: LCTSC uses the 24 provider Test patients and 20 Train patients, PsCBCTThorax the 24 Test patients and 10 of those 20. The test patients were drawn with seed 2026 by site in proportion (2, 4 and 4 from S1, S2 and S3); the other six are the development patients.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "site S1": [
+    "Train-S1-004",
+    "Train-S1-005",
+    "Train-S1-011",
+    "Train-S1-012"
+   ],
+   "site S2": [
+    "Train-S2-003",
+    "Train-S2-005",
+    "Train-S2-006",
+    "Train-S2-007",
+    "Train-S2-008",
+    "Train-S2-009"
+   ],
+   "site S3": [
+    "Train-S3-001",
+    "Train-S3-002",
+    "Train-S3-005",
+    "Train-S3-007",
+    "Train-S3-010",
+    "Train-S3-012"
+   ]
+  }
+ },
+ "cases": [
+  "Train-S1-005",
+  "Train-S1-011",
+  "Train-S2-003",
+  "Train-S2-005",
+  "Train-S2-008",
+  "Train-S2-009",
+  "Train-S3-002",
+  "Train-S3-005",
+  "Train-S3-007",
+  "Train-S3-010"
+ ],
+ "development": [
+  "Train-S1-004",
+  "Train-S1-012",
+  "Train-S2-006",
+  "Train-S2-007",
+  "Train-S3-001",
+  "Train-S3-012"
+ ],
+ "origin": [
+  "https://zenodo.org/records/5035494",
+  "https://doi.org/10.5281/zenodo.5035494",
+  "https://doi.org/10.1088/1361-6560/abe2eb",
+  "https://www.cancerimagingarchive.net/collection/lctsc/",
+  "https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (the Zenodo record); the planning CTs and contours it is made of are LCTSC's, CC BY 3.0",
+ "spdx": "CC-BY-4.0 AND CC-BY-3.0",
+ "use": "open",
+ "notes": [
+  "Images. The deposit's base pair without its geometric augmentations: the CBCT (OS-SART reconstruction) is simulated from the planning CT on the same cropped grid; no real cone-beam acquisition is involved. The CBCT stays on the provider's normalised scale, which differs by patient, without Hounsfield units.",
+  "Truth. LCTSC's clinical contours as the deposit resampled them on the cropped grid, drawn on the planning CT, not on a real CBCT. Voxels two contours claim are in the ignore region.",
+  "Cone. The simulated cone is empty outside its reconstructed field of view; those voxels are in the ignore region.",
+  "Scope. Contours scored on a simulated, normalised CBCT say nothing of real CBCT acquisitions, and a method that expects Hounsfield units has to handle the input itself.",
+  "Overlap. These patients are LCTSC Train patients outside LCTSC's development pairs and outside PsCBCTThorax. A method trained on LCTSC's Train set has seen them and must leave them out. PsCBCTThorax_Seg and PsCBCTThorax_Syn share these patients and this partition; neither shows the other's truth."
+ ],
+ "task": "segmentation",
+ "source": {
+  "prepare": "../PsCBCTThorax/prepare.py",
+  "layout": {
+   "image": "pcbct.nii.gz",
+   "labels": "labels.nii.gz",
+   "ignore": "ignore.nii.gz"
+  }
+ },
+ "title": "Simulated thoracic CBCT, four clinical contours",
+ "description": "Simulated CBCT of the thorax (normalised, no unit) with the clinical contours of the spinal cord, oesophagus, heart and lungs of the planning CT it was simulated from.",
+ "modalities": [
+  "cbct"
+ ],
+ "truth": {
+  "labels": {
+   "1": "spinal_cord",
+   "2": "esophagus",
+   "3": "heart",
+   "4": "lungs"
+  },
+  "labels_about": "LCTSC's four clinical contours as the deposit resampled them. Voxels two contours claim, and the empty cone of the simulated CBCT, are in the ignore region rather than given to one structure.",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "licence_note": "Zenodo record 5035494 (Alam et al., 2021) is CC BY 4.0. Its CTs and contours come from TCIA's LCTSC collection, CC BY 3.0, whose citation TCIA's data usage policy asks for (doi.org/10.7937/K9/TCIA.2017.3R3FVZ08)."
+}

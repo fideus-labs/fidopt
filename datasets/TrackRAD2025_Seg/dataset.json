@@ -1,0 +1,38 @@
+{
+ "title": "TrackRAD2025, the tracking target on a cine MR frame",
+ "description": "One sagittal cine MR frame of a patient, with the tracking target drawn by people: the moving frame of a TrackRAD2025 registration pair.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "TrackRAD2025",
+  "images": [
+   "moving"
+  ]
+ },
+ "anatomy": "thorax, abdomen and pelvis",
+ "dimension": 2,
+ "unit": "mm",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "The provider's target masks: drawn on every labelled frame by people (students, a medical physicist or radiation oncologists, depending on the centre), then all reviewed and corrected where needed by a medical physics doctoral student with four years of tumour tracking. The target is what the treatment tracks, a tumour as a rule; it is one small structure, not an organ.",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://huggingface.co/datasets/LMUK-RADONC-PHYS-RES/TrackRAD2025",
+  "https://trackrad2025.grand-challenge.org/data/",
+  "https://doi.org/10.1002/mp.17964",
+  "https://doi.org/10.1016/j.media.2026.104134"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0, provider Hugging Face data licence",
+ "spdx": "CC-BY-NC-4.0",
+ "use": "non-commercial",
+ "notes": [
+  "Cases. The 19 test and ten development images are the moving frames of the TrackRAD2025 pairs and keep its patient split; they are read from that dataset, not stored again. A pair's fixed frame, the same patient a moment earlier, is not counted as another case.",
+  "Frame. The one where the target lies farthest from its place in the first labelled frame, of a patient whose target moves by 5 mm or more: for a segmentation, a frame like any other of the sequence.",
+  "Target. What the treatment tracks, a tumour as a rule, in the thorax, the abdomen or the pelvis: one small structure whose nature changes from patient to patient. The frames are stored upright, as TrackRAD2025's notes say."
+ ]
+}

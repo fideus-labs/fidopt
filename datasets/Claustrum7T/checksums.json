@@ -1,0 +1,22 @@
+{
+ "0p7_sub-02/image.ome.zarr": "6889d74732429bf098177e7d672c954563d384043a8ba92d86d1b8c47cf6d813",
+ "0p7_sub-02/truth/labels.ome.zarr": "c07f1d34dfe082423a2f4603f04cce128737055353d7ba521e14530b6f92beea",
+ "0p7_sub-05/image.ome.zarr": "a5fc6c64304eb7c1d101296cc20ef61b971205a640602ec98cfd2ad3205a617b",
+ "0p7_sub-05/truth/labels.ome.zarr": "29858f0493899ccf4404d120a1092a634075067988884cafb91d035b8c01fcd2",
+ "0p7_sub-06/image.ome.zarr": "deb2fd89e13a766726272495f98c920ae543465c6ea944a27311191449806ad9",
+ "0p7_sub-06/truth/labels.ome.zarr": "85dab40396ef9968428922f971d4d515cf271a575d509e6311ad1015c58d8c93",
+ "0p7_sub-07/image.ome.zarr": "f3de4ca4531c89bbc4dad7a31dffe97837e0a6c7b5ce2ee9901261926a82291e",
+ "0p7_sub-07/truth/labels.ome.zarr": "17fe69284832f054862a5430abca5559a1f63866740ddc28b53229c4e5ce3327",
+ "0p7_sub-08/image.ome.zarr": "f5d6b801abf77d4dac0d2371e543194e1f5a2c1b2dfc0652b77223fb505d12d5",
+ "0p7_sub-08/truth/labels.ome.zarr": "955578fdd897ed1f732678ab08302cff3186fcbcfc0b8ba3882d28f2d2fcb093",
+ "0p7_sub-10/image.ome.zarr": "ee639152185516670eb89f14e3dee8288021f096fbee856b82d26dd3c5368451",
+ "0p7_sub-10/truth/labels.ome.zarr": "f05ce04d5a7156dc3d664ea66a1945bda8deeba6b3aebe012bb57f1a2ff40ecd",
+ "1p0_sub-01/image.ome.zarr": "15a3d333df4b34533f6a8b40826c2f15de791972844bae6634327320cd5a245e",
+ "1p0_sub-01/truth/labels.ome.zarr": "0cfc415448d7339e39af7fd214e0c720687e0511bcf9415a56f1c14ba7392db3",
+ "1p0_sub-02/image.ome.zarr": "1f8225b685fbbbbd154744b3e523d40fb6deb387653e4d051cfcc8f0cf6f6d96",
+ "1p0_sub-02/truth/labels.ome.zarr": "271a866a9695159606412dcc0e066af8d40e29627ecc575a7a9330310321cda8",
+ "1p0_sub-07/image.ome.zarr": "df11a479fd27a1ecc54117fb954f1d69e47da707f9037f090b838eaeff2d6ef1",
+ "1p0_sub-07/truth/labels.ome.zarr": "60519e7c8ec502de6fedeb709fd1fc872f4475f27f5d1afe5533c94b1c8cd189",
+ "1p0_sub-10/image.ome.zarr": "0445f7d21642075d64dd3286021c22876ea67b2c10afbab960a1fad2acade8a5",
+ "1p0_sub-10/truth/labels.ome.zarr": "48f427517f29c39bab7c8ce0f7a9c4c2f980e09e4e23687b6830247dc6facc23"
+}

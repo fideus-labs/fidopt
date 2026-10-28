@@ -1,0 +1,220 @@
+{
+ "eligible": {
+  "ID02": [
+   "ID02/Philips_Achieva"
+  ],
+  "ID04": [
+   "ID04/Philips_Achieva",
+   "ID04/Siemens_Espree"
+  ],
+  "ID05": [
+   "ID05/Philips_Achieva",
+   "ID05/Siemens_Verio"
+  ],
+  "ID07": [
+   "ID07/Philips_Achieva",
+   "ID07/Siemens_Avanto"
+  ],
+  "ID10": [
+   "ID10/Philips_Ingenia",
+   "ID10/Siemens_Verio"
+  ],
+  "ID11": [
+   "ID11/Philips_Achieva"
+  ],
+  "ID12": [
+   "ID12/Philips_Achieva",
+   "ID12/Philips_Ingenia"
+  ],
+  "ID16": [
+   "ID16/Philips_Achieva",
+   "ID16/Siemens_Avanto"
+  ],
+  "ID17": [
+   "ID17/Philips_Achieva"
+  ],
+  "ID18": [
+   "ID18/Philips_Achieva"
+  ],
+  "ID19": [
+   "ID19/Philips_Achieva",
+   "ID19/Siemens_Avanto"
+  ],
+  "ID20": [
+   "ID20/Philips_Achieva"
+  ],
+  "ID22": [
+   "ID22/Philips_Elition",
+   "ID22/Siemens_Verio"
+  ],
+  "ID23": [
+   "ID23/Philips_Achieva"
+  ],
+  "ID24": [
+   "ID24/Philips_Elition"
+  ],
+  "ID25": [
+   "ID25/Philips_Achieva"
+  ],
+  "ID26": [
+   "ID26/Philips_Achieva"
+  ],
+  "ID27": [
+   "ID27/Philips_Achieva"
+  ],
+  "ID28": [
+   "ID28/Siemens_Verio"
+  ],
+  "ID29": [
+   "ID29/Philips_Ingenia"
+  ],
+  "ID30": [
+   "ID30/Philips_Achieva",
+   "ID30/Siemens_Espree"
+  ],
+  "ID31": [
+   "ID31/Philips_Ingenia"
+  ],
+  "ID32": [
+   "ID32/Philips_Achieva",
+   "ID32/Philips_Elition"
+  ],
+  "ID33": [
+   "ID33/Philips_Achieva",
+   "ID33/Siemens_Aera"
+  ],
+  "ID34": [
+   "ID34/Philips_Achieva",
+   "ID34/Siemens_Avanto"
+  ],
+  "ID35": [
+   "ID35/Philips_Elition",
+   "ID35/Philips_Ingenia"
+  ],
+  "ID37": [
+   "ID37/Philips_Achieva",
+   "ID37/Philips_Achieva_external"
+  ],
+  "ID38": [
+   "ID38/GE_Signa",
+   "ID38/Philips_Achieva"
+  ],
+  "ID39": [
+   "ID39/Philips_Achieva",
+   "ID39/Siemens_Avanto"
+  ],
+  "ID13": [
+   "ID13/Philips_Achieva"
+  ],
+  "ID15": [
+   "ID15/Siemens_Symphony",
+   "ID15/Philips_Achieva"
+  ],
+  "ID21": [
+   "ID21/Philips_Elition",
+   "ID21/Siemens_Amira"
+  ]
+ },
+ "selected": [
+  {
+   "case": "ID31",
+   "partition": "cases",
+   "session": "ID31/Philips_Ingenia"
+  },
+  {
+   "case": "ID04",
+   "partition": "cases",
+   "session": "ID04/Siemens_Espree"
+  },
+  {
+   "case": "ID11",
+   "partition": "cases",
+   "session": "ID11/Philips_Achieva"
+  },
+  {
+   "case": "ID21",
+   "partition": "cases",
+   "session": "ID21/Siemens_Amira"
+  },
+  {
+   "case": "ID26",
+   "partition": "cases",
+   "session": "ID26/Philips_Achieva"
+  },
+  {
+   "case": "ID23",
+   "partition": "cases",
+   "session": "ID23/Philips_Achieva"
+  },
+  {
+   "case": "ID29",
+   "partition": "cases",
+   "session": "ID29/Philips_Ingenia"
+  },
+  {
+   "case": "ID39",
+   "partition": "cases",
+   "session": "ID39/Siemens_Avanto"
+  },
+  {
+   "case": "ID30",
+   "partition": "cases",
+   "session": "ID30/Philips_Achieva"
+  },
+  {
+   "case": "ID37",
+   "partition": "cases",
+   "session": "ID37/Philips_Achieva"
+  },
+  {
+   "case": "ID35",
+   "partition": "development",
+   "session": "ID35/Philips_Ingenia"
+  },
+  {
+   "case": "ID17",
+   "partition": "development",
+   "session": "ID17/Philips_Achieva"
+  },
+  {
+   "case": "ID02",
+   "partition": "development",
+   "session": "ID02/Philips_Achieva"
+  },
+  {
+   "case": "ID25",
+   "partition": "development",
+   "session": "ID25/Philips_Achieva"
+  },
+  {
+   "case": "ID19",
+   "partition": "development",
+   "session": "ID19/Siemens_Avanto"
+  },
+  {
+   "case": "ID27",
+   "partition": "development",
+   "session": "ID27/Philips_Achieva"
+  },
+  {
+   "case": "ID12",
+   "partition": "development",
+   "session": "ID12/Philips_Achieva"
+  },
+  {
+   "case": "ID20",
+   "partition": "development",
+   "session": "ID20/Philips_Achieva"
+  },
+  {
+   "case": "ID05",
+   "partition": "development",
+   "session": "ID05/Siemens_Verio"
+  },
+  {
+   "case": "ID33",
+   "partition": "development",
+   "session": "ID33/Philips_Achieva"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "C3L-00963/image.ome.zarr": "1f6c00c1cd0c4fdba41e0afd3fc3164057bc305bd2ea6fedcca788973ff3aeff",
+ "C3L-00963/truth/labels.ome.zarr": "78355b70644ee412205e12a560e7cba88dac5411385884b219d12c7c331b9a03",
+ "C3N-01003/image.ome.zarr": "3725932b73a2c64ee25b5d61b5ae603b539984be4deb8d977fc635194b9cf7aa",
+ "C3N-01003/truth/labels.ome.zarr": "82931dd3bdaf1c91626d38fb923739a51545d2a6ea660a6fb2f63c0bcbeb234f",
+ "C3N-01007/image.ome.zarr": "739aa8ae09b9f80ad3ef178fbf55847c17de50e169b1a730655f7947e09cf468",
+ "C3N-01007/truth/labels.ome.zarr": "6ae7943d60c010d88fd61fba7f6f7dde9f6be3843b4a03c3f8df1eeeae318f04",
+ "C3N-01172/image.ome.zarr": "de3c4cda40c7720e6e298d0fdad45f0937f6bfe64b37859f522b569b03bc008e",
+ "C3N-01172/truth/labels.ome.zarr": "24c7ca1eec795f596252f5e19be8782395a812d909ef253c2500e30ac13852fb",
+ "C3N-01342/image.ome.zarr": "de824dbcdd2a5f1c1586dcadc9ea880456490c6f2c758ae694cfb5606a60524a",
+ "C3N-01342/truth/labels.ome.zarr": "47b6358162d2fb3ce4baf9ee8c7a106a58808d56ba7494cc5ada9cd9799fb342",
+ "C3N-01764/image.ome.zarr": "886ecf381a56d208d0e157d8c91a350e5b529848fb2057ac715dc6b250a4f1d3",
+ "C3N-01764/truth/labels.ome.zarr": "4f27000a4442f9d1cd678a8d35466a6abb59c694535e0f8450c3eae37c682258",
+ "C3N-01877/image.ome.zarr": "afee794bb8bac0cb6483323d3a233a276a9ba9da79e7dd2a93fb9c0926cf5fce",
+ "C3N-01877/truth/labels.ome.zarr": "88f011eb982c2d3549c1bd5f95963d0fb87b002443b6087bff7390b69ab51151",
+ "C3N-02595/image.ome.zarr": "566790651f9e8775310d11d39979ddc13e64d3cf5ea901cfc1605e18767b2140",
+ "C3N-02595/truth/labels.ome.zarr": "fccf2ac96e160def445e28ac3cb75317b09f7dd1240027d06723ca55b25cbc14",
+ "C3N-02979/image.ome.zarr": "1216aae9d5e75d9a6c16e8fa6c938c259df0824aef647f38669500a7d432ed0f",
+ "C3N-02979/truth/labels.ome.zarr": "4950ea128181aaf937073269639604f5b485e8604852cf4d60b2d0c850c5a22b",
+ "C3N-03417/image.ome.zarr": "f7d5dea49af60e9f1e883ce68b33835f99342b95977bda2ae441d0fe483034ea",
+ "C3N-03417/truth/labels.ome.zarr": "b7c929a36218f36fc3d7d10f1cb1db43bee71cf6571b1d4bc0ee7ec681551502"
+}

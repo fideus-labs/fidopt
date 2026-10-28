@@ -1,0 +1,34 @@
+{
+ "title": "Cardiac CT of pigs, heart and left ventricle",
+ "description": "Contrast-enhanced ECG-gated cardiac CT of one growing pig, the first phase of the 4D scan, with the heart and its left ventricular cavity drawn by hand.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "PigCardiacCT",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "heart",
+ "modalities": [
+  "ct"
+ ],
+ "truth": {
+  "labels_about": "the provider's masks of the first phase of each scan, drawn by hand on the contrast-enhanced images: 1 the heart outside the left ventricle, 2 the left ventricle (its contrast-filled cavity)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.25452/figshare.plus.30398977.v2",
+  "https://plus.figshare.com/articles/dataset/A_spatially_and_temporally_aligned_contrast-non-contrast_cardiac_CT_dataset_of_pigs/30398977"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "notes": [
+  "Cases. The fixed images of PigCardiacCT's pairs, each on its pair's side of the split. The moving images are left out.",
+  "Truth. The provider says the masks were drawn by hand on the contrast-enhanced images, not by whom, with which tool or how far two readers differ. The left ventricle (2) is cut out of the heart (1), and its intensities (median 243 to 327 HU on three scans checked) make it the contrast-filled cavity: label 1 holds the myocardium and the other chambers.",
+  "Images. ECG-gated 4D CT of 10 or 11 phases on two Canon scanners. The first phase (IM00001) is the one the provider says typically corresponds to diastole; on 60 of the 62 annotated scans the left ventricle is larger there than at the fifth. Hounsfield units as delivered, -2048 outside the reconstruction circle.",
+  "Coverage. Two large labels: the board says nothing of the chambers, valves or vessels one by one."
+ ]
+}

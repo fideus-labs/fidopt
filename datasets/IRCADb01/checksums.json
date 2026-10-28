@@ -1,0 +1,22 @@
+{
+ "patient_01/image.ome.zarr": "1b86c587c6b40f2415878f1082a4af4d61d13ae9846ff2de1158f6422e7798d8",
+ "patient_01/truth/labels.ome.zarr": "b21eda5df81019e11f2cf3bc3e1f2bb1c931a2bb0513ad4f14b19934670f5819",
+ "patient_04/image.ome.zarr": "be154712ec2d00b0da89124ae463cf4c3934837b88fee271e1e1a72e85189583",
+ "patient_04/truth/labels.ome.zarr": "9e3f69cfb97b58660fb3a6ae407cc92cd2239a54a12ffa810657ea66d258a9ad",
+ "patient_08/image.ome.zarr": "c1df8f24de499732076d437516d05cda127f975ee922368ee3f1d7fb08c33052",
+ "patient_08/truth/labels.ome.zarr": "cdb4bdde592cbd552d9b785629d7ced213f43251e8d45b76fee0719c73f1b680",
+ "patient_09/image.ome.zarr": "404562d75b8f68e2ff8f67829598f1fa6d6efca3b93dce6a51e309d7c33b2bb7",
+ "patient_09/truth/labels.ome.zarr": "a926ebbb76dd7556bfe232f8ffd4dc31188f179ef7389671ac31ead9dc504967",
+ "patient_10/image.ome.zarr": "eda37f065e3f6823dba175c70720b8fe16dea94c5bbcd690eaae02cad15d7830",
+ "patient_10/truth/labels.ome.zarr": "dbf2e12c65a9301c5e30817ba6d298d906aa3709b6d5f3339526a4c67833630e",
+ "patient_12/image.ome.zarr": "a209a6faa8bbe9b4fb3a502a98894defee09c414ab50b05d7d972c8da316a931",
+ "patient_12/truth/labels.ome.zarr": "bdbc86857be85c593f58a0b5a7aaf1196af39d65081e115bfa5130706c73b942",
+ "patient_14/image.ome.zarr": "2e8fb97dba0f4fa6583d8e23fab509e9b855e3fb0ff69282673813aaafbd108b",
+ "patient_14/truth/labels.ome.zarr": "9c327b8e6d3acaa58b8c687ccdbd4fc08941691588bffb869b6b7dc4d8215e64",
+ "patient_16/image.ome.zarr": "6cda2a8b2643542044e5012061eb3c2ac21a62905768db3d7b7b2746590cf7d5",
+ "patient_16/truth/labels.ome.zarr": "407ee9780edd17f0779b74b185a9af0522bb8d5442d8eea04151ab8ddb91e819",
+ "patient_18/image.ome.zarr": "2790047399a1f7db4c559dfc84fda883d0b41d804e8abe4a1cd5b1a1e340d837",
+ "patient_18/truth/labels.ome.zarr": "0639ba6243c69f5fb1d48021aba64b439dcdee47ca3c25386218f2871837ab06",
+ "patient_20/image.ome.zarr": "bbb1fd4dc86bcd2f6bdd8d53dcf22bd0fb3da0aeca3565b0ea7ff55d5c06b698",
+ "patient_20/truth/labels.ome.zarr": "55d7cb238b7895e8b2bf92b4a80561a42df1f674e2386a22573269c20f11e428"
+}

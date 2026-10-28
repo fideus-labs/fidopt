@@ -1,0 +1,150 @@
+{
+ "title": "HVSMR-2.0",
+ "description": "Whole-heart 3D cardiovascular MR at 1.5 T of one child or adult with congenital heart disease, cropped around the heart, with its four chambers and four great vessels labelled (HVSMR-2.0).",
+ "task": "segmentation",
+ "anatomy": "heart",
+ "modalities": [
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 test scans drawn with seed 2026 among the 50 outside development, from the two sources in proportion, 3 of them from the 20 scans of HVSMR 2016, and 10 development scans. The splits of HVSMR 2016 and of Pace et al. 2022 are not used.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "the 20 scans of the HVSMR 2016 challenge": [
+    "pat0",
+    "pat1",
+    "pat2",
+    "pat3",
+    "pat4",
+    "pat5",
+    "pat6",
+    "pat7",
+    "pat8",
+    "pat9",
+    "pat10",
+    "pat11",
+    "pat12",
+    "pat13",
+    "pat14",
+    "pat15",
+    "pat16",
+    "pat17",
+    "pat18",
+    "pat19"
+   ],
+   "the 40 scans added in HVSMR-2.0": [
+    "pat20",
+    "pat21",
+    "pat22",
+    "pat23",
+    "pat24",
+    "pat25",
+    "pat26",
+    "pat27",
+    "pat28",
+    "pat29",
+    "pat30",
+    "pat31",
+    "pat32",
+    "pat33",
+    "pat34",
+    "pat35",
+    "pat36",
+    "pat37",
+    "pat38",
+    "pat39",
+    "pat40",
+    "pat41",
+    "pat42",
+    "pat43",
+    "pat44",
+    "pat45",
+    "pat46",
+    "pat47",
+    "pat48",
+    "pat49",
+    "pat50",
+    "pat51",
+    "pat52",
+    "pat53",
+    "pat54",
+    "pat55",
+    "pat56",
+    "pat57",
+    "pat58",
+    "pat59"
+   ]
+  }
+ },
+ "development": [
+  "pat21",
+  "pat20",
+  "pat2",
+  "pat42",
+  "pat33",
+  "pat19",
+  "pat59",
+  "pat53",
+  "pat12",
+  "pat38"
+ ],
+ "truth": {
+  "labels": {
+   "1": "heart_ventricle_left",
+   "2": "heart_ventricle_right",
+   "3": "heart_atrium_left",
+   "4": "heart_atrium_right",
+   "5": "aorta",
+   "6": "pulmonary_artery",
+   "7": "superior_vena_cava",
+   "8": "inferior_vena_cava"
+  },
+  "labels_about": "the dataset's eight structures on each scan, the blood pool of the four chambers and of the four great vessels, no myocardium: divided by hand on the 20 scans of HVSMR 2016, a network's map corrected by hand on the 40 others, every scan reviewed by a pediatric cardiologist",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.6084/m9.figshare.c.7074755.v2",
+  "https://figshare.com/articles/dataset/HVSMR-2_0_cropped_/25226366",
+  "https://doi.org/10.1038/s41597-024-03469-9",
+  "https://doi.org/10.1016/j.media.2022.102469",
+  "https://segchd.csail.mit.edu/"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Pool. 60 scans of 60 patients aged under 1 to 52 (mean 11.6) from clinical routine at Boston Children's Hospital, most free-breathing SSFP with a respiratory navigator and ECG gating, many with gadolinium. The provider grades the malformations of 12 as mild, 11 as moderate and 37 as severe; the test cases hold 1, 3 and 6. hvsmr_clinical.csv has no row for pat59, a development case.",
+  "Images. The provider's cropped release, which its own evaluation used: each image cut by hand to a tight box around the heart, at its acquired resolution (0.38 to 1.60 mm), with the scanner's intensities as delivered. The full field of view and the normalised crop are not used.",
+  "Truth. On the 20 scans of HVSMR 2016, trained raters divided a manual blood pool, reviewed by two clinicians, into the eight structures. On the 40 added scans people corrected the map of four networks trained on those 20, 4 to 8 hours a scan. A paediatric cardiologist reviewed all 60, hence the grade semi-automatic. The truth meets the bar of a main leaderboard.",
+  "Protocol. The labels follow the provider's protocol (Table 2 of its paper), not TotalSegmentator's: the left atrium takes the pulmonary veins up to their branching, papillary muscles and trabeculations stay out of the ventricles, and after a Glenn or Fontan operation the pulmonary stump is right ventricle. There is no myocardium label.",
+  "Chambers. They are named by morphology, not side: the anatomic left ventricle lies on the patient's right in 15 scans, 4 of them test cases. Most single ventricles are labelled left ventricle and a common atrium left atrium, the other label left empty, so 4 test cases hold no right atrium.",
+  "Ignore zones. The provider marks optional zones at the ends of the great vessels and pulmonary veins, to be removed before scoring. The corpus zeroes them in both maps for every structure, where the protocol takes each out of its own vessel only, and never shows them to methods. On the test cases they remove a quarter of the venae cavae's labelled volume (16 to 38% a scan), an eighth of the pulmonary artery's (6 to 22%) and 8% of the left atrium's.",
+  "Room. A network trained on the first 20 scans reached a Dice of 0.88 on the mild and moderate scans of the 40 others and 0.65 on the severe ones (Pace et al. 2022). TotalSegmentator's task total_mr makes only the aorta and the inferior vena cava: on one test case they score 0.72 and 0.80.",
+  "Outside numbers. None compare: the corpus draws its own split and scores each scan at its own resolution, where Pace et al. 2022 resized the crops."
+ ],
+ "cases": [
+  "pat0",
+  "pat11",
+  "pat24",
+  "pat25",
+  "pat30",
+  "pat39",
+  "pat45",
+  "pat49",
+  "pat55",
+  "pat9"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz",
+   "ignore": "ignore.nii.gz"
+  }
+ }
+}

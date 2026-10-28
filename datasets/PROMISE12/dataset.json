@@ -1,0 +1,130 @@
+{
+ "title": "PROMISE12",
+ "description": "Prostate T2 MR of two patients of one centre, from the PROMISE12 challenge's test and live-challenge cases, paired by us, with the prostate segmented on both.",
+ "anatomy": "prostate",
+ "setting": "inter-patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "10 test pairs drawn with seed 2026 among the 24 pairs of the challenge's test and live cases, stratified by centre, and 10 development pairs, the last of the same seeded order (3 UCL, 3 RUNMC, 2 HK, 2 BIDMC). UCL and HK each leave one case out of the pairing (live-Case00, test-Case27).",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "HK (Siemens, 1.5 T, endorectal coil)": [
+    "live-Case06_test-Case25",
+    "live-Case09_live-Case08",
+    "test-Case22_test-Case28",
+    "test-Case24_test-Case23",
+    "test-Case26_live-Case07",
+    "test-Case29_live-Case05"
+   ],
+   "BIDMC (GE, 3 T, endorectal coil)": [
+    "live-Case10_test-Case13",
+    "live-Case11_live-Case14",
+    "live-Case12_test-Case10",
+    "test-Case09_live-Case13",
+    "test-Case11_test-Case07",
+    "test-Case12_test-Case08"
+   ],
+   "UCL (Siemens, 1.5 and 3 T)": [
+    "live-Case02_live-Case01",
+    "live-Case03_test-Case18",
+    "live-Case04_test-Case15",
+    "test-Case14_test-Case20",
+    "test-Case19_test-Case17",
+    "test-Case21_test-Case16"
+   ],
+   "RUNMC (Siemens, 3 T)": [
+    "live-Case15_test-Case05",
+    "live-Case17_test-Case03",
+    "live-Case19_test-Case02",
+    "test-Case01_test-Case00",
+    "test-Case04_live-Case18",
+    "test-Case06_live-Case16"
+   ]
+  }
+ },
+ "development": [
+  "test-Case14_test-Case20",
+  "test-Case01_test-Case00",
+  "test-Case29_live-Case05",
+  "test-Case12_test-Case08",
+  "live-Case04_test-Case15",
+  "live-Case17_test-Case03",
+  "test-Case22_test-Case28",
+  "live-Case12_test-Case10",
+  "live-Case03_test-Case18",
+  "live-Case15_test-Case05"
+ ],
+ "truth": {
+  "labels": {
+   "1": "prostate"
+  },
+  "labels_about": "the challenge's reference segmentation of the prostate on each image, one label",
+  "organs": "TotalSegmentator (task total_mr) run by us on each image: shown, never ranked",
+  "quality": {
+   "labels": "expert",
+   "organs": "automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/8026660",
+  "https://promise12.grand-challenge.org/Details/",
+  "https://doi.org/10.1016/j.media.2013.12.002"
+ ],
+ "access": "open",
+ "licence": "none stated beyond the record's LICENSE.TXT: 'You can use this data for your research', citing the paper being mandatory (Zenodo: Other (Attribution))",
+ "spdx": "LicenseRef-research-use",
+ "use": "ask",
+ "licence_note": "LICENSE.TXT allows research use with a citation of doi.org/10.1016/j.media.2013.12.002 and says nothing of commercial use or redistribution: ask the organisers (Geert Litjens, Radboudumc) before either.",
+ "notes": [
+  "Truth. An experienced reader drew each centre's references slice by slice, three readers in all; a second expert, who had read more than 1000 prostate MR scans, checked and corrected them.",
+  "Readers. On the 30 test cases a less experienced blinded observer reached a Dice of 0.90 (0.86 at the base, 0.80 at the apex) and an HD95 of 5.6 mm: no registration reaches a Dice of 1, and an HD95 under 5 to 6 mm is within what two readers disagree on.",
+  "Labels. The ranked truth is the whole gland, 22 to 73 mL in the test pairs (median 39 mL): it scores the gland's outline, not its zones or the rest of the pelvis.",
+  "Organs. TotalSegmentator's organs, run by us on each image, are shown (dice_organs), never ranked. It finds 12 to 18 structures on the HK, UCL and RUNMC images but is often lost on BIDMC's: on live-Case14 its prostate misses the gland, on test-Case11 it finds a fifth of it. Small fragments at the field's edges pull dice_organs down.",
+  "Alignment. HK, BIDMC and RUNMC come in the scanner's frame, slices tilted up to 17 degrees; UCL's files carry no orientation. Each pair gets one elastix translation on mutual information inside each body, no label used, written in the moving image's and labels' headers. The rotation, the difference in gland size (up to 2.6 times the volume) and the deformation are left to the methods.",
+  "Baseline. With no registration the 10 test pairs score a prostate Dice of 0.62 (0.39 to 0.81), an HD95 of 10.8 mm (7.5 to 18.3) and an organ Dice of 0.37 (0.02 to 0.61).",
+  "Scanners. HK (Siemens, 1.5 T) and BIDMC (GE, 3 T) used an endorectal coil, which fills the rectum behind the gland; UCL and RUNMC did not. A pair joins two patients of one centre. Slices lie 2.2 to 2.8 mm apart for BIDMC and 3.3 to 3.6 mm for the others.",
+  "Values. 16-bit integers as delivered, with no common scale: at most 1150 to 1427 for UCL but 4321 to 31044 for BIDMC, where the coil makes the tissue next to it far brighter.",
+  "Exposure. The 2023 record gives the reference of all 100 cases. The pairs come from the 50 test and live cases the challenge held out, so a model trained on its 50 training cases has seen none of them. A case enters one pair only; the record does not say whether two cases may come from one patient.",
+  "Overlap. Seven Radboud images, test-Case00, 01, 03 and 04 and live-Case15, 17 and 19, are training cases of the decathlon's Task05 Prostate, voxel for voxel (prostate_20, 21, 24, 25, 32, 35, 37); MSD_Prostate leaves them out.",
+  "Outside numbers. None: the pairing is ours."
+ ],
+ "cases": [
+  "live-Case02_live-Case01",
+  "live-Case09_live-Case08",
+  "live-Case11_live-Case14",
+  "test-Case04_live-Case18",
+  "test-Case06_live-Case16",
+  "test-Case09_live-Case13",
+  "test-Case11_test-Case07",
+  "test-Case19_test-Case17",
+  "test-Case24_test-Case23",
+  "test-Case26_live-Case07"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T2.nii.gz",
+   "moving": "moving_T2.nii.gz",
+   "fixed_labels": "fixed_prostate.nii.gz",
+   "moving_labels": "moving_prostate.nii.gz",
+   "other_labels": {
+    "organs": [
+     "fixed_labels.nii.gz",
+     "moving_labels.nii.gz"
+    ]
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its prostate masks on both images, drawn by people (the PROMISE12 task)"
+  }
+ ]
+}

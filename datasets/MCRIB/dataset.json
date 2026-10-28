@@ -1,0 +1,173 @@
+{
+ "title": "M-CRIB 2.0 and M-CRIB-WM",
+ "description": "Skull-stripped brain T2 MR of two healthy term neonates, with each brain's manual M-CRIB 2.0 parcellation (the ten brains of the M-CRIB atlases).",
+ "anatomy": "brain",
+ "setting": "inter-patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "image-centres",
+ "split": "The three pairs outside development, of the five the ten subjects make, each subject in one pair. The draw alone would take all five as test cases, so, as on UltraCortex, the last two pairs of the seeded order are development and the draw takes the other three.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "P05_P07",
+  "P06_P03"
+ ],
+ "truth": {
+  "labels": {
+   "2": "cerebral_white_matter_left",
+   "4": "lateral_ventricle_left",
+   "9": "thalamus_left",
+   "11": "caudate_nucleus_left",
+   "12": "putamen_left",
+   "13": "pallidum_left",
+   "14": "third_ventricle",
+   "15": "fourth_ventricle",
+   "17": "hippocampus_left",
+   "18": "amygdala_left",
+   "24": "csf",
+   "26": "accumbens_area_left",
+   "28": "ventraldc_left",
+   "41": "cerebral_white_matter_right",
+   "43": "lateral_ventricle_right",
+   "48": "thalamus_right",
+   "50": "caudate_nucleus_right",
+   "51": "putamen_right",
+   "52": "pallidum_right",
+   "53": "hippocampus_right",
+   "54": "amygdala_right",
+   "58": "accumbens_area_right",
+   "60": "ventraldc_right",
+   "75": "cerebellar_vermis_superior_posterior",
+   "76": "cerebellar_vermis_anterior",
+   "90": "cerebellar_vermis_inferior_posterior",
+   "91": "cerebellar_hemisphere_left",
+   "93": "cerebellar_hemisphere_right",
+   "170": "brainstem",
+   "192": "corpus_callosum",
+   "1000": "ctx_unknown_left",
+   "1002": "caudalanteriorcingulate_left",
+   "1003": "caudalmiddlefrontal_left",
+   "1005": "cuneus_left",
+   "1006": "entorhinal_left",
+   "1007": "fusiform_left",
+   "1008": "inferiorparietal_left",
+   "1009": "inferiortemporal_left",
+   "1010": "isthmuscingulate_left",
+   "1011": "lateraloccipital_left",
+   "1012": "lateralorbitofrontal_left",
+   "1013": "lingual_left",
+   "1014": "medialorbitofrontal_left",
+   "1015": "middletemporal_left",
+   "1016": "parahippocampal_left",
+   "1017": "paracentral_left",
+   "1018": "parsopercularis_left",
+   "1019": "parsorbitalis_left",
+   "1020": "parstriangularis_left",
+   "1021": "pericalcarine_left",
+   "1022": "postcentral_left",
+   "1023": "posteriorcingulate_left",
+   "1024": "precentral_left",
+   "1025": "precuneus_left",
+   "1026": "rostralanteriorcingulate_left",
+   "1027": "rostralmiddlefrontal_left",
+   "1028": "superiorfrontal_left",
+   "1029": "superiorparietal_left",
+   "1030": "superiortemporal_left",
+   "1031": "supramarginal_left",
+   "1034": "transversetemporal_left",
+   "1035": "insula_left",
+   "2000": "ctx_unknown_right",
+   "2002": "caudalanteriorcingulate_right",
+   "2003": "caudalmiddlefrontal_right",
+   "2005": "cuneus_right",
+   "2006": "entorhinal_right",
+   "2007": "fusiform_right",
+   "2008": "inferiorparietal_right",
+   "2009": "inferiortemporal_right",
+   "2010": "isthmuscingulate_right",
+   "2011": "lateraloccipital_right",
+   "2012": "lateralorbitofrontal_right",
+   "2013": "lingual_right",
+   "2014": "medialorbitofrontal_right",
+   "2015": "middletemporal_right",
+   "2016": "parahippocampal_right",
+   "2017": "paracentral_right",
+   "2018": "parsopercularis_right",
+   "2019": "parsorbitalis_right",
+   "2020": "parstriangularis_right",
+   "2021": "pericalcarine_right",
+   "2022": "postcentral_right",
+   "2023": "posteriorcingulate_right",
+   "2024": "precentral_right",
+   "2025": "precuneus_right",
+   "2026": "rostralanteriorcingulate_right",
+   "2027": "rostralmiddlefrontal_right",
+   "2028": "superiorfrontal_right",
+   "2029": "superiorparietal_right",
+   "2030": "superiortemporal_right",
+   "2031": "supramarginal_right",
+   "2034": "transversetemporal_right",
+   "2035": "insula_right"
+  },
+  "labels_about": "the dataset's manual M-CRIB 2.0 parcellation of each brain, 94 regions: the 62 cortical regions of the Desikan-Killiany-Tourville protocol, an 'unknown' label on each side for unassigned voxels in front of the amygdala, and 30 others (cerebral white matter, ventricles, CSF, basal ganglia, thalami, hippocampi, amygdalae, ventral diencephalon, cerebellum, brainstem, corpus callosum)",
+  "wm": "the dataset's manual M-CRIB-WM parcellation of the white matter of each brain, 54 regions (24 left-right pairs, the pontine crossing tract and five sections of the corpus callosum): shown, never ranked",
+  "quality": {
+   "labels": "expert",
+   "wm": "expert"
+  }
+ },
+ "origin": [
+  "https://osf.io/4vthr/",
+  "https://osf.io/mnwv9/",
+  "https://osf.io/2yx8u/",
+  "https://doi.org/10.3389/fnins.2019.00034",
+  "https://doi.org/10.1002/hbm.24948",
+  "https://doi.org/10.1016/j.neuroimage.2016.09.068"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "notes": [
+  "Truth. M-CRIB 2.0 is one person's revision, region by region in ITK-SNAP, of the original M-CRIB, drawn by hand on the T2 by four people from an automatic tissue classification. It follows Mindboggle-101's Desikan-Killiany-Tourville protocol and gives the regions with unclear or arbitrary boundaries to the gyri around them. No agreement between raters is reported. The original 100 regions (osf.io/2yx8u) are not used.",
+  "White matter. M-CRIB-WM was drawn by one person on the T2 and the diffusion tensor's colour map, and checked on every brain by a neurosurgery research fellow and a paediatric radiologist. Some boundaries follow the fibres, which a T2 does not show, and some are arbitrary: shown (dice_wm), never ranked.",
+  "Alignment. The images' geometric centres put together, written in the moving image's and labels' headers, no label used. On the three test pairs that gives a Dice of 0.36 (0.30 to 0.41), equal on every pair to an elastix translation, against 0.19 as delivered (0.00 on P01_P09).",
+  "Images. The authors' preprocessed T2 the labels were drawn on: bias-corrected (N4ITK), skull-stripped (FSL's BET), aligned on the AC-PC line and resampled to 0.63 mm. Values as delivered, 32-bit floats without unit, with 300 to 1,700 negative voxels around each brain, outside its labels. No mask is given.",
+  "Contrast. The white matter, not yet myelinated, is brighter than the cortex on these T2, the reverse of an adult's, and the CSF brighter still: a method trained on adult brains meets another contrast.",
+  "Field of view. It ends close to the top of the head: the labels reach the top slice on four of the ten brains. On P10_P08, after the start, 0.2 % of the fixed brain's CSF lies outside the moving image, for every method alike.",
+  "Subjects. Ten healthy term-born neonates (four girls, six boys), scanned at 40.3 to 43.0 weeks in natural sleep at 3 T at the Royal Children's Hospital, Melbourne, as controls of preterm studies. Three test pairs separate only large differences between methods.",
+  "Outside numbers. None: the pairing is ours. The atlases' templates and probability maps were made from these ten brains, so a method that uses them has seen the test cases."
+ ],
+ "cases": [
+  "P01_P09",
+  "P02_P04",
+  "P10_P08"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T2.nii.gz",
+   "moving": "moving_T2.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "wm": [
+     "fixed_wm.nii.gz",
+     "moving_wm.nii.gz"
+    ]
+   }
+  }
+ },
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn by people"
+  }
+ ]
+}

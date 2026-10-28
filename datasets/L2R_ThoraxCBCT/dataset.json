@@ -1,0 +1,134 @@
+{
+ "title": "ThoraxCBCT (Learn2Reg 2023), validation",
+ "description": "One Learn2Reg 2023 ThoraxCBCT validation pair on the board's 1 mm grid, CBCT fixed and FBCT moving, with the Dec 2023 validation labels (13 of the 15 classes) and manual landmarks (fixed_keypoints.csv: Dec 2023 keypoints).",
+ "anatomy": "lung",
+ "setting": "same patient",
+ "modalities": [
+  "cbct",
+  "ct"
+ ],
+ "aligned": true,
+ "split": "The 6 official validation pairs are the test cases. The 10 development pairs are the task's training patients 0000 to 0010, CBCT fixed and planning CT moving, with network labels and automatic keypoints.",
+ "development": [
+  "ThoraxCBCT_0000_0001",
+  "ThoraxCBCT_0005_0002",
+  "ThoraxCBCT_0009_0001",
+  "ThoraxCBCT_0005_0001",
+  "ThoraxCBCT_0000_0002",
+  "ThoraxCBCT_0001_0001",
+  "ThoraxCBCT_0004_0002",
+  "ThoraxCBCT_0002_0001",
+  "ThoraxCBCT_0003_0002",
+  "ThoraxCBCT_0004_0001"
+ ],
+ "development_source": {
+  "what": "the task's training patients 0000 to 0010, CBCT fixed and planning CT moving: their labels come from a segmentation network, and their points are automatic keypoints",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_mask": {
+    "lobes_of": "fixed_labels.nii.gz"
+   },
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_mask": {
+    "lobes_of": "moving_labels.nii.gz"
+   },
+   "moving_labels": "moving_labels.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
+ "truth": {
+  "labels": {
+   "1": "aorta",
+   "3": "lungs",
+   "4": "combined_vertebrae_ribs",
+   "5": "esophagus",
+   "6": "trachea",
+   "7": "pulmonary_artery",
+   "8": "scapula_left",
+   "9": "scapula_right",
+   "10": "clavicula_left",
+   "11": "clavicula_right",
+   "12": "heart",
+   "14": "tumor",
+   "15": "spinal_cord"
+  },
+  "labels_about": "the challenge's validation labels",
+  "landmarks": "the challenge's public points",
+  "quality": {
+   "labels": "provider",
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://learn2reg.grand-challenge.org/",
+  "https://github.com/MDL-UzL/L2R"
+ ],
+ "access": "open",
+ "notes": [
+  "Labels. The board scores 15 labels on its own grid; the released validation labels hold 13 of them, since no released map has the inferior vena cava or the carina. Each map renumbers its labels from 1: the original ids were recovered against the board's per-label Dice at zero displacement.",
+  "Scores. The labels were put back on the board's 1 mm grid: Dice and HD95 here are within 0.008 and 0.8 mm of the board's per-label values at zero displacement, and are not the board's numbers. The board's keypoints are not public, so the landmark error here is on the released manual landmarks, 8 to 19 a pair.",
+  "Development. The training pairs' label maps are TotalSegmentator's (task total). renumber_development.py puts them into the challenge's numbering (totalsegmentator_ids.json): the lobes as the lungs (3), the vertebrae and ribs as one label (4), the other scored structures under their own ids, the rest dropped. TotalSegmentator makes no pulmonary artery or tumour, so these pairs hold 9 to 11 of the 13 named labels."
+ ],
+ "official": {
+  "board": "ThoraxCBCT (Learn2Reg 2023)",
+  "labels": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15
+  ],
+  "tre_is_the_boards": false,
+  "std_ddof": 0,
+  "sdlogj_in_mask": false
+ },
+ "cases": [
+  "0011_0001_0011_0000",
+  "0011_0002_0011_0000",
+  "0012_0001_0012_0000",
+  "0012_0002_0012_0000",
+  "0013_0001_0013_0000",
+  "0013_0002_0013_0000"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_mask": "fixed_mask.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_mask": "moving_mask.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
+ "licence": "CC BY 3.0 (TCIA 4D-Lung)",
+ "spdx": "CC-BY-3.0",
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "CT to CBCT of the same patient, aligned as delivered by the provider (not voxel for voxel)"
+  }
+ ]
+}

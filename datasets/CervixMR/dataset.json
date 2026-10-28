@@ -1,0 +1,173 @@
+{
+ "title": "CC-Tumor-Heterogeneity",
+ "description": "Sagittal T2 MR of the pelvis of one patient with advanced cervical cancer, before chemoradiotherapy (fixed) and 2 to 2.5 weeks into it (moving), from CC-Tumor-Heterogeneity (TCIA).",
+ "anatomy": "pelvis",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "10 test pairs drawn with seed 2026 by scanner, in proportion (4 GE, 1 Philips, 5 Siemens), among the 20 of the 23 patients outside the first three development pairs (CCTH-A01, A02 and B01); then 7 more development pairs, the last of the same seeded order. CCTH-A07, A12 and B08 are used for neither.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "GE Signa HDxt": [
+    "CCTH-A01",
+    "CCTH-A02",
+    "CCTH-A03",
+    "CCTH-A04",
+    "CCTH-A05",
+    "CCTH-A06",
+    "CCTH-A07",
+    "CCTH-A08",
+    "CCTH-A09",
+    "CCTH-A10"
+   ],
+   "Philips Ingenia": [
+    "CCTH-A11",
+    "CCTH-A12"
+   ],
+   "Siemens Espree": [
+    "CCTH-B01",
+    "CCTH-B02",
+    "CCTH-B03",
+    "CCTH-B04",
+    "CCTH-B05",
+    "CCTH-B06",
+    "CCTH-B07",
+    "CCTH-B08",
+    "CCTH-B09",
+    "CCTH-B10",
+    "CCTH-B11"
+   ]
+  }
+ },
+ "development": [
+  "CCTH-A01",
+  "CCTH-A02",
+  "CCTH-B01",
+  "CCTH-B09",
+  "CCTH-A10",
+  "CCTH-B03",
+  "CCTH-A09",
+  "CCTH-B07",
+  "CCTH-A06",
+  "CCTH-B04"
+ ],
+ "truth": {
+  "landmarks": "the centre of the tumour on each image, the centroid of the experts' tumour contour (ROI 2) as filled on the image's voxels, one pair a case: 10 in the ten test pairs",
+  "labels": {
+   "2": "kidney_right",
+   "3": "kidney_left",
+   "4": "gallbladder",
+   "5": "liver",
+   "11": "lung_right",
+   "13": "small_bowel",
+   "15": "colon",
+   "16": "urinary_bladder",
+   "18": "sacrum",
+   "19": "vertebrae",
+   "20": "intervertebral_discs",
+   "21": "spinal_cord",
+   "22": "heart",
+   "23": "aorta",
+   "24": "inferior_vena_cava",
+   "26": "iliac_artery_left",
+   "27": "iliac_artery_right",
+   "28": "iliac_vena_left",
+   "29": "iliac_vena_right",
+   "30": "humerus_left",
+   "31": "humerus_right",
+   "36": "femur_left",
+   "37": "femur_right",
+   "38": "hip_left",
+   "39": "hip_right",
+   "40": "gluteus_maximus_left",
+   "41": "gluteus_maximus_right",
+   "42": "gluteus_medius_left",
+   "43": "gluteus_medius_right",
+   "46": "autochthon_left",
+   "47": "autochthon_right",
+   "48": "iliopsoas_left",
+   "49": "iliopsoas_right"
+  },
+  "labels_about": "TotalSegmentator (task total_mr) run by us on each image, its prostate taken out: the bladder, the colon with the rectum, the small bowel, the sacrum, lumbar vertebrae, discs and spinal cord, the hip bones, the iliac vessels and the muscles of the pelvis and back",
+  "tumour": "the tumour contour drawn by hand on each image (ROI 2 of the collection's structure sets): shown, never ranked",
+  "uterus": "the larger contour drawn by hand on each image (ROI 1), which follows the uterus, body and cervix, and holds the tumour: shown, never ranked",
+  "quality": {
+   "landmarks": "expert",
+   "labels": "automatic",
+   "tumour": "expert",
+   "uterus": "expert"
+  }
+ },
+ "unranked": [
+  "dice",
+  "hd95"
+ ],
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/cc-tumor-heterogeneity/",
+  "https://doi.org/10.7937/ERZ5-QZ59",
+  "https://doi.org/10.1002/jmri.25874"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Truth. The tumour shrinks between the scans: on the 20 cases its second contour holds 0.04 to 1.56 of the first's volume, median 0.57. No registration can make the two contours overlap, so the board ranks the distance between their centres, one point a case, which an even shrinkage keeps in place.",
+  "Limits. Uneven regression moves the centre by an amount nobody measured, up to the first tumour's radius (13 to 39 mm on the test pairs). Part of what is left on a pair may be no registration error, and no method can be expected to reach zero.",
+  "Contours. Each structure set holds two hand contours drawn in MIM, both named Ut-MRT2-Sag-<time>; the collection does not say which is which or who drew them. Read on the images, ROI 1 outlines the uterus, body and cervix, and ROI 2, 80 to 100% inside it, the tumour. Shown as dice_tumour and dice_uterus, never ranked.",
+  "Labels. TotalSegmentator's organs, shown and not ranked: 19 to 25 structures on both images of a test pair, but no uterus, cervix or vagina, and its prostate taken out. Fragments at the field's edges (femurs, gluteus medius, the bottom of the aorta and vena cava) pull the mean Dice down. Where the uterus is distended its bladder runs into the experts' uterus contour, by 266 to 310 ml on test pair CCTH-B02.",
+  "Alignment. Each session is in its scanner's frame, the tumour centres 17 to 146 mm apart as delivered. The moving image's, labels' and landmark's headers carry one elastix translation on mutual information inside each body, no label or contour used; both scans keep their voxels. It brings the bones together on every test pair looked at, the pelvis tilted by a few degrees on CCTH-A04.",
+  "Baseline. With no registration the 10 test pairs score a centre error of 9.2 mm (3.8 to 18.8), a label Dice of 0.50 (0.27 to 0.64), an HD95 of 17.6 mm (10.4 to 26.2), a tumour Dice of 0.49 (0.14 to 0.81) and a uterus Dice of 0.65 (0.31 to 0.83).",
+  "Images. The sagittal T2 series the contours were drawn on (spin echo, 1.5 T), both times on one scanner: GE Signa HDxt (CCTH-A01 to A10), Philips Ingenia (A11, A12), Siemens Espree (B01 to B11). The slab of 4 mm slices, 12 to 22.5 cm wide, cuts the hip bones and femurs differently each session.",
+  "Times. The pair is the first two of three scans, before treatment and at 20 to 25 Gy, 16 to 38 days apart; every patient has both, the tumour still contoured at the second. The third time, the PET/CT, the other MR series and the provider's REG objects are not used.",
+  "Outside numbers. None: the collection serves the study of tumour heterogeneity, not registration."
+ ],
+ "cases": [
+  "CCTH-A03",
+  "CCTH-A04",
+  "CCTH-A05",
+  "CCTH-A08",
+  "CCTH-A11",
+  "CCTH-B02",
+  "CCTH-B05",
+  "CCTH-B06",
+  "CCTH-B10",
+  "CCTH-B11"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T2.nii.gz",
+   "moving": "moving_T2.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "tumour": [
+     "fixed_tumour.nii.gz",
+     "moving_tumour.nii.gz"
+    ],
+    "uterus": [
+     "fixed_uterus.nii.gz",
+     "moving_uterus.nii.gz"
+    ]
+   },
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its tumour and uterus contours on both images, drawn by people"
+  }
+ ]
+}

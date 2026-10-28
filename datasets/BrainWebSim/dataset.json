@@ -1,0 +1,38 @@
+{
+ "title": "BrainWeb, 20 simulated brains, tissue classes",
+ "description": "A simulated T1-weighted head MR of one of BrainWeb's 20 digital brain phantoms, with the eleven tissue classes it was simulated from.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "BrainWeb20",
+  "images": [
+   "fixed",
+   "moving"
+  ]
+ },
+ "anatomy": "brain",
+ "modalities": [
+  "mr"
+ ],
+ "split": "Both images of BrainWeb20's ten test pairs: 20 test cases, one a phantom, and no development case, as in BrainWeb20.",
+ "truth": {
+  "labels_about": "the phantom's discrete anatomical model brought to the T1's 1 mm grid by the class filling most of each voxel (BrainWeb20's labels); the image is simulated from the phantom, so the classes are exact by construction",
+  "quality": {
+   "labels": "synthetic"
+  }
+ },
+ "origin": [
+  "https://brainweb.bic.mni.mcgill.ca/brainweb/anatomic_normal_20.html",
+  "https://brainweb.bic.mni.mcgill.ca/brainweb/",
+  "https://doi.org/10.1109/TMI.2006.883453"
+ ],
+ "access": "open",
+ "licence": "none stated: the BrainWeb pages ask only that their references be cited",
+ "spdx": "NOASSERTION",
+ "use": "ask",
+ "notes": [
+  "Cases. Both images of BrainWeb20's test pairs, one a phantom, named <pair>/<side>. A method gets the simulated T1 alone.",
+  "Truth. Graded synthetic: the eleven classes the image was simulated from (BrainWeb20's), exact by construction up to the class filling most of each 1 mm voxel; thin classes (vessels, dura, the connective tissue around fat) are a few voxels wide.",
+  "Start. Labelling the whole image as each class scores a mean Dice of 0.056 over the eleven at the median of the 20 cases, an Otsu mask 0.148 (grey matter 0.481, white matter 0.330). TotalSegmentator has no tissue class of the brain or the scalp on MR: not run.",
+  "Licence. None stated; the pages ask that their references be cited."
+ ]
+}

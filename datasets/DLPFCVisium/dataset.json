@@ -1,0 +1,68 @@
+{
+ "title": "spatialLIBD DLPFC Visium, adjacent sections",
+ "description": "Two adjacent H&E sections, 10 µm apart, of one adult's dorsolateral prefrontal cortex on 10x Visium slides, with the cortical layer people assigned to each spot (spatialLIBD, Maynard et al. 2021).",
+ "anatomy": "brain",
+ "setting": "same patient",
+ "modalities": [
+  "brightfield",
+  "brightfield"
+ ],
+ "dimension": 2,
+ "unit": "µm",
+ "large": true,
+ "aligned": false,
+ "alignment": "elastix-rigid",
+ "split": "Each donor gives two pairs of adjacent sections. The three donors in the order of sha256(\"2026:DLPFCVisium:<donor>\"): the first two give the four test pairs (Br8100, Br5292), the last the two development pairs (Br5595).",
+ "cases": [
+  "151507_151508",
+  "151509_151510",
+  "151673_151674",
+  "151675_151676"
+ ],
+ "development": [
+  "151669_151670",
+  "151671_151672"
+ ],
+ "truth": {
+  "labels": {
+   "1": "cortical_layer_1",
+   "2": "cortical_layer_2",
+   "3": "cortical_layer_3",
+   "4": "cortical_layer_4",
+   "5": "cortical_layer_5",
+   "6": "cortical_layer_6",
+   "7": "white_matter"
+  },
+  "labels_about": "the layer (L1 to L6 or white matter) the authors assigned by hand to each Visium spot over the tissue, from the H&E's cytoarchitecture and marker genes, spread to the pixels nearest each spot (10X/barcode_level_layer_map.tsv of the HumanPilot repository)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://research.libd.org/spatialLIBD/",
+  "https://bioconductor.org/packages/release/data/experiment/html/spatialLIBD.html",
+  "https://github.com/LieberInstitute/HumanPilot",
+  "https://doi.org/10.1038/s41593-020-00787-0"
+ ],
+ "access": "open",
+ "licence": "none stated for the images (the authors' public S3 bucket); the HumanPilot repository, which holds the spots and their layers, is under the Artistic License 2.0, as is the spatialLIBD package",
+ "spdx": "LicenseRef-no-licence-images AND Artistic-2.0",
+ "use": "ask",
+ "notes": [
+  "Sections. Twelve sections of the dorsolateral prefrontal cortex of three neurotypical adults (Br5292, Br5595, Br8100), four each: two pairs of adjacent sections 10 µm apart, the pairs 300 µm apart. Kept although small: no other dataset of the corpus holds spatial transcriptomics.",
+  "Images. The H&E scans as delivered, 8-bit colour, cut to the box of the spots over the tissue widened by 57.7 µm: the full scans hold the slide's fiducial frame, which elastix aligned instead of the tissue (a start Dice of 0.53 on 151675_151676, 0.72 once cut). Pixels of 0.719 to 0.725 µm from the spots' 100 µm grid; distances are in µm. No mask is given.",
+  "Truth. The layer the authors gave each spot over the tissue, by hand from the cytoarchitecture and marker genes, spread to the pixels within 57.7 µm of the spot: a map with the spots' 100 µm grain and stepped borders. Br5595's sections, the development pairs, hold no L1 or L2 spots.",
+  "Alignment. elastix rigid on the cut images: rotations under 2.5 degrees, shifts up to 0.46 mm. From that start the four test pairs have a mean Dice of 0.782 over the layers (0.723 to 0.826) and an HD95 of 283 µm (217 to 355): little room is left above a truth of 100 µm grain.",
+  "Independence. The four test pairs come from two donors, two pairs each, and are not four independent samples; development comes from the third donor.",
+  "Overlap. No other dataset of the corpus holds Visium sections or the Lieber Institute's brains."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.mha",
+   "moving": "moving.mha",
+   "fixed_labels": "fixed_labels.mha",
+   "moving_labels": "moving_labels.mha"
+  }
+ }
+}

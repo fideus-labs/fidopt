@@ -1,0 +1,32 @@
+{
+ "title": "Sunnybrook cine MR, left ventricle",
+ "description": "Short-axis cine MR stack of the heart of one patient, at end diastole or end systole, with the left ventricular cavity drawn by a cardiologist (MICCAI 2009).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "Sunnybrook",
+  "images": [
+   "fixed",
+   "moving"
+  ]
+ },
+ "anatomy": "heart",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the left ventricular cavity inside the endocardial contours a cardiologist drew on each slice of the two frames",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cardiacatlas.org/sunnybrook-cardiac-data/",
+  "https://doi.org/10.54294/g80ruo"
+ ],
+ "access": "open",
+ "licence": "CC0 1.0 (the authors ask that Radau et al., MIDAS Journal 2009, be cited)",
+ "use": "open",
+ "notes": [
+  "Cases. Both images of each of Sunnybrook's pairs, as delivered, each on its pair's side of the split: a patient's two frames are two cases of the same split."
+ ]
+}

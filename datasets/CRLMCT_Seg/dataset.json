@@ -1,0 +1,32 @@
+{
+ "title": "Colorectal-Liver-Metastases, liver and veins",
+ "description": "Portal venous CT of one patient with colorectal liver metastases, with the liver, the hepatic veins and the portal veins segmented (Colorectal-Liver-Metastases).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "CRLMCT",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "truth": {
+  "labels_about": "3 structures, the dataset's segmentations: 1 the liver, its tumours included, then 2 the hepatic veins and 3 the portal veins over it; made semi-automatically in Scout Liver by an expert radiologist or fellow",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/colorectal-liver-metastases/",
+  "https://doi.org/10.7937/QXK2-QG03",
+  "https://doi.org/10.1038/s41597-024-02981-2"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "notes": [
+  "Cases. The cases are the fixed images of CRLMCT's pairs, each on its pair's side of the split. The moving images are left out: their headers carry the pair's start, so they are not the images as delivered."
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "title": "SynthRAD2023 MR/CT, pelvis",
+ "description": "CT (fixed) and MR (moving) of one patient's pelvis, rigidly aligned by the challenge (SynthRAD2023, Task 1).",
+ "anatomy": "pelvis",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "18 test patients (10% of the 180 training patients) and 16 development patients (10% of those left), one a patient, chosen before any result, centres 1PA and 1PC alternated. The test list takes each centre's consecutive patients in ascending order, from 1PA144 and from 1PC000. The development list holds 1PA's first three, seven others and each centre's last three in descending order. No patient is in both.",
+ "development": [
+  "pelvis_1PA001",
+  "pelvis_1PA004",
+  "pelvis_1PA005",
+  "pelvis_1PA127",
+  "pelvis_1PA171",
+  "pelvis_1PC029",
+  "pelvis_1PC082",
+  "pelvis_1PC039",
+  "pelvis_1PC041",
+  "pelvis_1PC065",
+  "pelvis_1PA188",
+  "pelvis_1PC098",
+  "pelvis_1PA187",
+  "pelvis_1PC097",
+  "pelvis_1PA185",
+  "pelvis_1PC096"
+ ],
+ "truth": {
+  "labels": {
+   "2": "kidney_right",
+   "3": "kidney_left",
+   "4": "gallbladder",
+   "5": "liver",
+   "6": "stomach",
+   "7": "pancreas",
+   "10": "lung_left",
+   "11": "lung_right",
+   "13": "small_bowel",
+   "14": "duodenum",
+   "15": "colon",
+   "16": "urinary_bladder",
+   "17": "prostate",
+   "18": "sacrum",
+   "21": "spinal_cord",
+   "22": "heart",
+   "23": "aorta",
+   "24": "inferior_vena_cava",
+   "25": "portal_vein_and_splenic_vein",
+   "26": "iliac_artery_left",
+   "27": "iliac_artery_right",
+   "28": "iliac_vena_left",
+   "29": "iliac_vena_right",
+   "31": "humerus_right",
+   "36": "femur_left",
+   "37": "femur_right",
+   "38": "hip_left",
+   "39": "hip_right",
+   "40": "gluteus_maximus_left",
+   "41": "gluteus_maximus_right",
+   "42": "gluteus_medius_left",
+   "43": "gluteus_medius_right",
+   "44": "gluteus_minimus_left",
+   "45": "gluteus_minimus_right",
+   "46": "autochthon_left",
+   "47": "autochthon_right",
+   "48": "iliopsoas_left",
+   "49": "iliopsoas_right",
+   "50": "brain"
+  },
+  "labels_about": "TotalSegmentator through its KonfAI app (VBoussot/TotalSegmentator-KonfAI, revision 07185697, konfai-apps of KonfAI 1.8.7), run by us on each image with one recipe (synthrad.py): task total on the CT, task total_mr on the MR, both reduced to the structures the two tasks name, in total_mr's ids",
+  "quality": {
+   "labels": "automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/7260705"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0",
+ "spdx": "CC-BY-NC-4.0",
+ "notes": [
+  "Truth. Every case's labels are TotalSegmentator's, through its KonfAI app at a pinned revision: a method that registers on that network's features is scored against its own view of the anatomy.",
+  "Alignment. The pair is used as the challenge delivers it, rigidly aligned. The mask is the challenge's body mask, the same for both images.",
+  "Baseline. With no registration the 18 test pairs score a label Dice of 0.69 (0.49 to 0.79)."
+ ],
+ "cases": [
+  "pelvis_1PA144",
+  "pelvis_1PC000",
+  "pelvis_1PA145",
+  "pelvis_1PC001",
+  "pelvis_1PA146",
+  "pelvis_1PC004",
+  "pelvis_1PA147",
+  "pelvis_1PC006",
+  "pelvis_1PA148",
+  "pelvis_1PC007",
+  "pelvis_1PA150",
+  "pelvis_1PC010",
+  "pelvis_1PA151",
+  "pelvis_1PC011",
+  "pelvis_1PA152",
+  "pelvis_1PC013",
+  "pelvis_1PA154",
+  "pelvis_1PC015"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "ct.nii.gz",
+   "moving": "mr.nii.gz",
+   "fixed_mask": "mask.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_mask": "mask.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "non-commercial",
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "MR to CT of the same patient, aligned as delivered by the provider (not voxel for voxel)"
+  }
+ ]
+}

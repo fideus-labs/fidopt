@@ -1,0 +1,8 @@
+{
+ "patient_07/image.ome.zarr": "85e797ea0f2323ec215c271f62b7efb9c2960d9c28de7bfb39b9449b9c9b8534",
+ "patient_07/truth/labels.ome.zarr": "810b2049a453229b7490e8a12068438861813f7ffb68ecf8033906f699c9e2fe",
+ "patient_09/image.ome.zarr": "b9cce7c5c362d08e07b25e1ceb358b22a8a43a63c44b76d67e497cbbeec86523",
+ "patient_09/truth/labels.ome.zarr": "cff87ec37693ef07c257a6cd443ed5016373e22d56882cdd5199c247aee5300c",
+ "patient_10/image.ome.zarr": "5b9209c4790823f5605c4ad03493c0da9d88d792e0606bdef35421da20b7f6b8",
+ "patient_10/truth/labels.ome.zarr": "dee107ec0a1d69ea21dd2844eea0a91bf63cb9148bd5893441d392654ce3c3a5"
+}

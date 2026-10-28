@@ -1,0 +1,367 @@
+{
+ "url": "https://zenodo.org/records/15750762/files/UT-EndoMRI.zip?download=1",
+ "record": "15750762",
+ "provider_archive_md5": "7ace6e1b08efa10d0a1967073b0ba41c",
+ "files": {
+  "D2-024_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-024/D2-024_ut.nii.gz",
+   "size": 9270,
+   "crc": 1570614978,
+   "sha256": "24f67bb37a9671e08125b1f1f72706cb0c2416e4fa96561c984ec9fa61542056"
+  },
+  "D2-024_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-024/D2-024_T2FS.nii.gz",
+   "size": 4471199,
+   "crc": 811431663,
+   "sha256": "bc3e4e64773e1e2ca7e59ba81fb8f7c6b292f471bba8c7a83750b54a50b485e6"
+  },
+  "D2-024_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-024/D2-024_ov.nii.gz",
+   "size": 7783,
+   "crc": 2882747914,
+   "sha256": "73cc310170fa0fa43e551e1848b3642469142d34592d54c7ba9dea4762be0291"
+  },
+  "D2-012_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-012/D2-012_ov.nii.gz",
+   "size": 9451,
+   "crc": 2401956973,
+   "sha256": "7bbbb0269608bd39515641e883f9c6211ab053afacb6a120194665daa723ea18"
+  },
+  "D2-012_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-012/D2-012_ut.nii.gz",
+   "size": 10897,
+   "crc": 2688858799,
+   "sha256": "e7e476e76f166ca7af0896a96c8d207c81ca730406357d53f50fc52862b87e59"
+  },
+  "D2-012_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-012/D2-012_T2FS.nii.gz",
+   "size": 6028730,
+   "crc": 2424070000,
+   "sha256": "0cefc899226a45f307038db50d2e0ad8ab1f1df3b58d57f7f4212bdac44e0fbb"
+  },
+  "D2-048_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-048/D2-048_ov.nii.gz",
+   "size": 9216,
+   "crc": 796597275,
+   "sha256": "dd8efbe11eaeeb274d014054a5f6805b7ae5a94d037ab23692c3192bf2f1fdcf"
+  },
+  "D2-048_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-048/D2-048_T2FS.nii.gz",
+   "size": 6022306,
+   "crc": 797916665,
+   "sha256": "c109e3832d73ab4e254a641b3d120161c1c52d9199215df276298fb5b22836b9"
+  },
+  "D2-048_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-048/D2-048_ut.nii.gz",
+   "size": 12892,
+   "crc": 63541483,
+   "sha256": "b2671e75e9429fc212f7f3c61d7cbd335205cf18ad37ac974673dcdf737ea950"
+  },
+  "D2-013_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-013/D2-013_ov.nii.gz",
+   "size": 7525,
+   "crc": 3018192702,
+   "sha256": "fb5684482daa31158f065627de1875d0af99be6b138a211b93fdb7e0e6c2a24c"
+  },
+  "D2-013_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-013/D2-013_T2FS.nii.gz",
+   "size": 4418447,
+   "crc": 1922418195,
+   "sha256": "a1f0e1e24f9fc6b645809c2458d8106689a172bc81c83ab118a1ca3ce6d164f9"
+  },
+  "D2-013_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-013/D2-013_ut.nii.gz",
+   "size": 9360,
+   "crc": 197470763,
+   "sha256": "6530d7ac9448dce12e9d110261affddbea0b165c12d24e5eaa8a2e2e46995081"
+  },
+  "D2-014_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-014/D2-014_ov.nii.gz",
+   "size": 8933,
+   "crc": 2688508280,
+   "sha256": "dcde48c0790dfa8df9f008ef9497ed8b1b016e68f35f788df4e37bdb4f450999"
+  },
+  "D2-014_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-014/D2-014_T2FS.nii.gz",
+   "size": 5615241,
+   "crc": 3497690693,
+   "sha256": "09dc7113f290da97531cf79a4b7f656163b753acc7bb03c4992e95f0aad6166f"
+  },
+  "D2-014_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-014/D2-014_ut.nii.gz",
+   "size": 12025,
+   "crc": 1995000054,
+   "sha256": "8290306d88b8e78966cd87c599798b906153a81d0284f89715be8e824c7fd77b"
+  },
+  "D2-025_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-025/D2-025_ut.nii.gz",
+   "size": 9795,
+   "crc": 3454225321,
+   "sha256": "cb913f21b5ba93cecb4ac4e46f218090b9e17e928989e96d2ec1cb340f7f74c3"
+  },
+  "D2-025_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-025/D2-025_T2FS.nii.gz",
+   "size": 5365524,
+   "crc": 3208860884,
+   "sha256": "e3e2c9ee5f33c852552b79b4f607e9c59092e8ea1d716ddb83000a5a5c18a61a"
+  },
+  "D2-025_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-025/D2-025_ov.nii.gz",
+   "size": 9066,
+   "crc": 1088007203,
+   "sha256": "6fb35fec173ed77c11d47338167a5123431835e7bf781b45a1b7c980c7c5c4ec"
+  },
+  "D2-040_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-040/D2-040_ut.nii.gz",
+   "size": 8035,
+   "crc": 2173090235,
+   "sha256": "c9cbc292c699ff78d683513cc85505205d8da93070b747fe7b2594ad15dd3873"
+  },
+  "D2-040_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-040/D2-040_T2FS.nii.gz",
+   "size": 4209953,
+   "crc": 2877293067,
+   "sha256": "1c5361916d7ffa4389cb18c65c6ff504a54b09f316cdd05f2b275e7445e17f61"
+  },
+  "D2-040_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-040/D2-040_ov.nii.gz",
+   "size": 7040,
+   "crc": 4273733494,
+   "sha256": "a83cae4ce8532a684ad4910f40b1ef82995450d202f4cc0c81299df43788a0b3"
+  },
+  "D2-078_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-078/D2-078_ut.nii.gz",
+   "size": 6806,
+   "crc": 1787809828,
+   "sha256": "6b2c6be215349b1c87486d852d7360312b31086e83a76f452c2486dbf6e9da3a"
+  },
+  "D2-078_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-078/D2-078_T2FS.nii.gz",
+   "size": 3268284,
+   "crc": 2247437945,
+   "sha256": "2603b2af3a156befcdba142e62de60d3b0ff6a3a5e51f6961c24dcfb050c104d"
+  },
+  "D2-078_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-078/D2-078_ov.nii.gz",
+   "size": 6882,
+   "crc": 2475538,
+   "sha256": "f1adb8e12b2d2f8b16b23cc640ff73ce17239dce8bd2085dc2f8405e0a0786ef"
+  },
+  "D2-038_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-038/D2-038_ov.nii.gz",
+   "size": 7652,
+   "crc": 3420933489,
+   "sha256": "b73d325c4c2f7a60857c7870a12018f1f1913ec28a29496e1c836ad2ceb65fce"
+  },
+  "D2-038_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-038/D2-038_T2FS.nii.gz",
+   "size": 4379571,
+   "crc": 4051746835,
+   "sha256": "0cb265688efc9a8cb8aea66487c37786f6589102c29eb6627b21d44a08f5c483"
+  },
+  "D2-038_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-038/D2-038_ut.nii.gz",
+   "size": 10041,
+   "crc": 2113190230,
+   "sha256": "2ede9028fca12af84839cfa45a79e4ffa981d97ad8e0f871bdb2d18810ff6fa3"
+  },
+  "D2-007_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-007/D2-007_ov.nii.gz",
+   "size": 8961,
+   "crc": 3438796050,
+   "sha256": "a1e1d98da416e1adaa741b1cc483bf67bb63bf20d6229ff2719f45b07006ac4f"
+  },
+  "D2-007_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-007/D2-007_ut.nii.gz",
+   "size": 9393,
+   "crc": 3890878384,
+   "sha256": "d65c02ca027eb660d84f0e84c72e9977f6cdda99c404e275eb5b308679ebaa28"
+  },
+  "D2-007_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-007/D2-007_T2FS.nii.gz",
+   "size": 5792006,
+   "crc": 1100605665,
+   "sha256": "999d4f23817c8ecaa21456b651899b1fa6f312ba26ce5362ae8edad8da51025d"
+  },
+  "D2-000_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-000/D2-000_T2FS.nii.gz",
+   "size": 6085384,
+   "crc": 1761248092,
+   "sha256": "26821a5a6b4a33c9377d2dc01b6d7b6989688db369fea3ea1bef529f879ae40c"
+  },
+  "D2-000_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-000/D2-000_ov.nii.gz",
+   "size": 9580,
+   "crc": 1208561072,
+   "sha256": "690471f91021c33492a984686b007efad6f704668fd2734350aa50ae413ffd0f"
+  },
+  "D2-000_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-000/D2-000_ut.nii.gz",
+   "size": 10247,
+   "crc": 2982610003,
+   "sha256": "c2ade4a2b2a0217c7ab1674576d8c56bfb608d69aaae75489a1591e6ede6d550"
+  },
+  "D2-055_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-055/D2-055_ut.nii.gz",
+   "size": 9199,
+   "crc": 3194115063,
+   "sha256": "b247f42ef0ff7fb6cb90f20a4302d9768b991a623d90cd0b805734d666055929"
+  },
+  "D2-055_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-055/D2-055_ov.nii.gz",
+   "size": 7940,
+   "crc": 2030167874,
+   "sha256": "d0b9130ae060783245afece87c690800cfca7e444e129de680523dd4d914273b"
+  },
+  "D2-055_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-055/D2-055_T2FS.nii.gz",
+   "size": 4789885,
+   "crc": 2432146334,
+   "sha256": "0035ed652db57c53437c37959418634b4594758eb105a7e69120b1fbf3c40653"
+  },
+  "D2-042_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-042/D2-042_T2FS.nii.gz",
+   "size": 6636053,
+   "crc": 4194022887,
+   "sha256": "ecea6d9559b230cc2ee94ea0df2db3e4147c9a0d631a33858bfec5cda11409e7"
+  },
+  "D2-042_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-042/D2-042_ov.nii.gz",
+   "size": 8663,
+   "crc": 3932330213,
+   "sha256": "12dc294a7f8a5a8e271a73c21a5b56886800c79d5fb5067faa4b96591308d68d"
+  },
+  "D2-042_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-042/D2-042_ut.nii.gz",
+   "size": 10317,
+   "crc": 868474585,
+   "sha256": "79c45e5a75a5595d72a5807e2a0ec4ca7df31e5c78cdca03d5d664b35ad67e1d"
+  },
+  "D2-073_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-073/D2-073_ut.nii.gz",
+   "size": 9871,
+   "crc": 799049809,
+   "sha256": "058debd7c7a324ef0f2aaaa12e73c5f5b0bbaf8ab236400d7e8b0126d2ce9d15"
+  },
+  "D2-073_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-073/D2-073_T2FS.nii.gz",
+   "size": 4974475,
+   "crc": 247437277,
+   "sha256": "a107a33839644f4ff8bd76058cc681088cfda3596912177f9b192a380a4e3ed0"
+  },
+  "D2-073_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-073/D2-073_ov.nii.gz",
+   "size": 8296,
+   "crc": 1114069221,
+   "sha256": "8e6fee17abb3a26448510db416068621959d6ae149d82f00c83d82576ebc6cea"
+  },
+  "D2-011_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-011/D2-011_ut.nii.gz",
+   "size": 10323,
+   "crc": 3848549951,
+   "sha256": "19aff9002db2b07984a871e2916eb95a55b8fb7af0c5d79139f552caa1071b2d"
+  },
+  "D2-011_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-011/D2-011_T2FS.nii.gz",
+   "size": 6079091,
+   "crc": 941564581,
+   "sha256": "eafa28a8a5a66bff1f87c0b59f8b980b36811379fd9dca4055e02d7ab2ce49cc"
+  },
+  "D2-011_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-011/D2-011_ov.nii.gz",
+   "size": 9279,
+   "crc": 537066660,
+   "sha256": "5b0aaad4584645b6f023e77d28ee624117420685061834327a4bd163a3257866"
+  },
+  "D2-029_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-029/D2-029_ut.nii.gz",
+   "size": 11023,
+   "crc": 3782029389,
+   "sha256": "a6eec7cc8f6216328a78f2d6948b622e33645c070af4b0e657d6a7486eddbfbe"
+  },
+  "D2-029_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-029/D2-029_ov.nii.gz",
+   "size": 8845,
+   "crc": 2502564156,
+   "sha256": "0b4d14282dd7cf05defa2d188413051a7f6a24fbef39aae25822700be93cfc97"
+  },
+  "D2-029_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-029/D2-029_T2FS.nii.gz",
+   "size": 5944563,
+   "crc": 3259201909,
+   "sha256": "7e27b51d5d10a5aa83a086856d97746ed4b39114349333ae0a3974c255e0678c"
+  },
+  "D2-072_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-072/D2-072_ut.nii.gz",
+   "size": 11847,
+   "crc": 3915076713,
+   "sha256": "788ddd38e647c84353f848ed6f8a2e7fb0b6ad935683cd7fb6ab8c457f4a7008"
+  },
+  "D2-072_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-072/D2-072_ov.nii.gz",
+   "size": 7997,
+   "crc": 503708319,
+   "sha256": "9d034e0e53ee0e80f35eecda0cca996caafe74c599b71c07e703902e880907bd"
+  },
+  "D2-072_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-072/D2-072_T2FS.nii.gz",
+   "size": 5637709,
+   "crc": 2222887885,
+   "sha256": "87d713f66906fe4fea062e2700f99f705eb0174b3bde7fc5b910fc6cbb1d69d7"
+  },
+  "D2-019_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-019/D2-019_T2FS.nii.gz",
+   "size": 6108023,
+   "crc": 1814534266,
+   "sha256": "d166ddac9b0d2b2ca7009db7c20d7b5c28ac88261cf758dc724519931b9006e8"
+  },
+  "D2-019_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-019/D2-019_ov.nii.gz",
+   "size": 9714,
+   "crc": 1811949819,
+   "sha256": "e2a37bd92ae950ed385faffedc7064abb4bb388dee18399e295930394977e3de"
+  },
+  "D2-019_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-019/D2-019_ut.nii.gz",
+   "size": 10654,
+   "crc": 3705723039,
+   "sha256": "982b68f7c0d448a2d1641e5e61818432a71f4c1071648b1182c67d8d7e3ef4e8"
+  },
+  "D2-061_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-061/D2-061_ut.nii.gz",
+   "size": 15480,
+   "crc": 419067281,
+   "sha256": "43904c139fe2566022ae28c56d0f60736c1215e3b58da2ffe3085c7c2680150a"
+  },
+  "D2-061_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-061/D2-061_T2FS.nii.gz",
+   "size": 8393485,
+   "crc": 1065221160,
+   "sha256": "16636d40ae49e38f3d89b6cf75d7f53a6dc94224918d26778190ce1f0088ae50"
+  },
+  "D2-061_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-061/D2-061_ov.nii.gz",
+   "size": 12658,
+   "crc": 2686384584,
+   "sha256": "e5f4ef773ad975e5c261365acf962b2c3adce96887dba243b4e9f2e9904b307f"
+  },
+  "D2-059_ut.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-059/D2-059_ut.nii.gz",
+   "size": 10380,
+   "crc": 929964832,
+   "sha256": "80aad3456def1ca07e1b7078bb10b13aa6344b3a1e0d29a68e01a534f13b7b11"
+  },
+  "D2-059_ov.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-059/D2-059_ov.nii.gz",
+   "size": 7512,
+   "crc": 660530247,
+   "sha256": "2fa434e79373fa454ff400f1aa00a3a277a2ffb0f7988aa110c2860bf12821ea"
+  },
+  "D2-059_T2FS.nii.gz": {
+   "member": "UT-EndoMRI/D2_TCPW/D2-059/D2-059_T2FS.nii.gz",
+   "size": 4429874,
+   "crc": 3847161349,
+   "sha256": "4c4a810ddd108b864dd912a989800d3a8ad5aefe574d16e9889624f7b437df4b"
+  }
+ }
+}

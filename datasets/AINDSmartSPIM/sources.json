@@ -1,0 +1,389 @@
+{
+ "823898": {
+  "asset": "SmartSPIM_823898_2026-03-25_09-01-51_stitched_2026-03-26_20-00-01",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "b27cbadbb7aad1c28917195fb820e64bfd90b253e84ffecea019aa7e1a0ea458",
+   "moving": "4c3c79a6efeeb4fcc283dd949e87e05cf5c73b3a8425a51949b1c863f78d26d0"
+  }
+ },
+ "824662": {
+  "asset": "SmartSPIM_824662_2025-10-20_12-13-30_stitched_2026-08-04_18-27-37",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "9b5ae10f10a6bf22525c606a90969ff27b53b07aa1a6d8afb26443770b63e73d",
+   "moving": "1868de2dd4eee04ffaa1f14f596113fa342da4c269623e2a2da78928a84efddf"
+  }
+ },
+ "824714": {
+  "asset": "SmartSPIM_824714_2026-03-26_08-04-05_stitched_2026-03-28_00-59-28",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "3567d6103eaeda1d5ca6b5bf132e088840da9e6156eec0c0b2e7220f7e080bfc",
+   "moving": "9e4ddb75f80207b15672415c16885b547516ef58df5c07411e38b33751a21934"
+  }
+ },
+ "825186": {
+  "asset": "SmartSPIM_825186_2026-03-06_13-40-58_stitched_2026-05-15_16-56-51",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "fbdf2b47bbd4f5bdbae96a7c816b1b8aa6349857da10bd339d164b281fb66600",
+   "moving": "2829576e05b3c80785fc24e1d4fe7a36fd14310dd9ec8d1632df206cc8e8712d"
+  }
+ },
+ "825320": {
+  "asset": "SmartSPIM_825320_2026-03-05_17-19-31_stitched_2026-03-08_05-35-45",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "5991be73ccba3f42209db350a6c3bbc4de9bfca3623e6c071e28d84a35b1a1ea",
+   "moving": "b2a6a3898504b451eed2a63f58498e8dc03938f71793610e999ff980bf10b593"
+  }
+ },
+ "825882": {
+  "asset": "SmartSPIM_825882_2026-03-28_15-20-39_stitched_2026-03-29_18-03-30",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "481e2700cb6624708138db1fde085e98c5f5d7b73256fd1b114d1157fc6ef06e",
+   "moving": "21d5c20dc9a1e5c9f1d9401dfe85dd48cb7d7bd6fd39c0bce72fdaeabc18f8ef"
+  }
+ },
+ "825897": {
+  "asset": "SmartSPIM_825897_2026-05-01_22-05-57_stitched_2026-05-05_07-20-49",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "5a415e5038f9d439ddb61eff204f65141e2d79944f52ba65a695a1a2975980c0",
+   "moving": "1044fe5d6f9017fa066926ff2c56dac99574f9215fbe325e3a0a6b0744bcdd1d"
+  }
+ },
+ "827555": {
+  "asset": "SmartSPIM_827555_2026-03-11_18-17-58_stitched_2026-05-16_05-32-24",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "0462273d7b813441ede481125ec4eb8dbf6c742a6911ba906a561e8dde59c215",
+   "moving": "7524833cd15b9e9237f6565b224dc7f1bed5623f23560580259eb76e22760f38"
+  }
+ },
+ "830675": {
+  "asset": "SmartSPIM_830675_2026-03-12_19-22-03_stitched_2026-05-16_04-39-37",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "39d7751d6fe5f364fc740a628369e077dc07a45baf8d3fa447689e2d5d5006bd",
+   "moving": "73841ac81d8341c09863192e36c951cec2cda372b3b5413282cfdc842bdf8238"
+  }
+ },
+ "832991": {
+  "asset": "SmartSPIM_832991_2026-03-19_01-50-34_stitched_2026-03-20_06-40-50",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "689cd1abd108066e22d86ed13877d2660b4b6bd920b3ae37b57f04e01290926a",
+   "moving": "3c20321a18f4a471cfe91b05d60f611b43ae7ce32b2a07650477254fce0eedc5"
+  }
+ },
+ "842478": {
+  "asset": "SmartSPIM_842478_2026-09-05_12-37-49_stitched_2026-09-10_06-40-54",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "7ce0a2ebdd23b1ef7e6e3864ca377951415d7ebb44f6ae606d299c239e303716",
+   "moving": "4d40d281ea7bee1466236201c7430a0f4ecd0cac4c6068a6d05602d62f250cf2"
+  }
+ },
+ "842479": {
+  "asset": "SmartSPIM_842479_2026-09-05_04-08-44_stitched_2026-09-10_07-02-15",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "d8c069ea13153416aa16a214465eec9f435916d4f149a61799fd179c5cb4997b",
+   "moving": "e822c8ec086baa138603e6a377dc3d6d164f3ea8a3f46f7ded26448605f3937b"
+  }
+ },
+ "860118": {
+  "asset": "SmartSPIM_860118_2026-06-24_13-38-12_stitched_2026-06-26_05-20-22",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "419eff4778c1aa14aef72561679ac72b8651929301bffff079c34624a1407fee",
+   "moving": "a2be756e951542b150552dd2a5d93de5bf0cc831e56b93f75c5365fc96a5ed45"
+  }
+ },
+ "861561": {
+  "asset": "SmartSPIM_861561_2026-07-23_01-43-21_stitched_2026-07-29_05-46-18",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "544f9502d5a3d2b1ac7eae6b436953864b1a0abbd0f4560f309269d6f93fbba2",
+   "moving": "f0f88687099939dc1d48c9f84212c1348e3bfcf9402409e6bd80299c263801da"
+  }
+ },
+ "861565": {
+  "asset": "SmartSPIM_861565_2026-07-18_01-24-40_stitched_2026-07-29_16-07-26",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "d1e033d40bc3b697ea9cbe4f122b5ba73399e2b8d6e48d9fd2af02abb27137cf",
+   "moving": "2a72691d390f00adf5aede5a8ed417d0e749dd06f30f6138a08f43d81470be66"
+  }
+ },
+ "864780": {
+  "asset": "SmartSPIM_864780_2026-06-19_06-09-51_stitched_2026-06-23_02-57-07",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "bed08cda415367de8f67643cf5f38afe6f4a695d14ad201dbe06c4d284d14078",
+   "moving": "b9b74a0c6d76956642bceb359bc1aea3f7c2105fb739f47d61d006fbdf9d118a"
+  }
+ },
+ "866230": {
+  "asset": "SmartSPIM_866230_2026-08-29_09-59-00_stitched_2026-09-01_07-23-53",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "f34156eaa13ad7ba98e5b5cc706be2852978aab64e8d655e0ede09f8634c403d",
+   "moving": "660b8ce94cf486d7c27e2ef6b4026d6c7397bc376f5d5979620857adbfaea157"
+  }
+ },
+ "866567": {
+  "asset": "SmartSPIM_866567_2026-09-05_02-14-56_stitched_2026-09-10_19-59-17",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "14c2b3dc39605a9a12f88aad05593d5d9ee08e409aefba73ea54f45363bc14b4",
+   "moving": "217c854f6c4795552211ba443c26061cfb6a39c2b705808ae8d1641a4b78320b"
+  }
+ },
+ "868536": {
+  "asset": "SmartSPIM_868536_2026-08-25_08-26-24_stitched_2026-08-29_15-52-19",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "34e04fb670747ed2f17ef510d050be990723d29362f4b8a9dc968709b4d343ee",
+   "moving": "ce95cac8fc168e3a2b3642863410e97213afd9b6c1778a94c1df9e8a0236d82f"
+  }
+ },
+ "868539": {
+  "asset": "SmartSPIM_868539_2026-08-29_06-00-41_stitched_2026-09-01_05-57-44",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "5271fda47047fcd0bb41b96313c5470fdbf0370acb1381f43bf5d8d0e3c5e8da",
+   "moving": "81ed66787e13d5c02e80402c3b42beefc45eab5bce4a4845dd8d6fdb0272d422"
+  }
+ },
+ "824736": {
+  "asset": "SmartSPIM_824736_2026-03-27_18-53-31_stitched_2026-03-29_07-41-28",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "77c2d897f2bdbbb252b424c12d91be322c085a2e253f285adebc967a4fb019fc",
+   "moving": "ed3923bbe6cc4def49744ce0c00c47d99c7642c34f7c7c3e8aeafea934ff0ba9"
+  }
+ },
+ "825053": {
+  "asset": "SmartSPIM_825053_2026-01-17_15-32-21_stitched_2026-03-26_20-42-08",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "691b154330dc6118046afbccf6810b04d608bf9224fe4e429d2faaf947a95412",
+   "moving": "434aad1d6fecfa27498ad2a30e7171a8dfa13357908b7eee0422ceaf0a82bd5d"
+  }
+ },
+ "825881": {
+  "asset": "SmartSPIM_825881_2026-03-28_11-21-00_stitched_2026-03-29_13-08-35",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "9429dc1f629dd78e3057868476fbe2bef7ff466e134854c45b23bc4af9461ca4",
+   "moving": "896fbb66097611623ebec48a2a792ffbef3363eb5c56074c75923540104e2693"
+  }
+ },
+ "825885": {
+  "asset": "SmartSPIM_825885_2026-03-31_18-27-14_stitched_2026-04-20_16-52-05",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "0eaa9aff6606b0d1843da3887b73ac439cf395872396680a7c1fd50812519348",
+   "moving": "029f316174ac718a4ffd190578f657da0f067917cbf5be6d40947472faa6a2a0"
+  }
+ },
+ "825886": {
+  "asset": "SmartSPIM_825886_2026-03-31_22-30-56_stitched_2026-04-20_14-45-53",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "544834542fe4487a501442ba7c2d5675f2079c75bb4a20ce821f93fa5a4b8c28",
+   "moving": "0b0ded7ec8ba0b1201b3c7cd1c76d3d29863be8d0be022cd95c1892212e0838c"
+  }
+ },
+ "826927": {
+  "asset": "SmartSPIM_826927_2026-03-19_17-09-33_stitched_2026-03-20_20-37-53",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "57a86164df7d45396087768e6462d4ec3fd3c2d7a343084828ad996e4c77222a",
+   "moving": "d0a3034167ceaf62168778418f85f6bfc47d86bebf8c1e15a8ac439cdcb97780"
+  }
+ },
+ "827676": {
+  "asset": "SmartSPIM_827676_2026-03-13_12-10-58_stitched_2026-05-31_08-02-27",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "f0cbd649db31c915af80b1089b8f54c8e73d73eca5d9a42bdbe3f3b2b572f98c",
+   "moving": "51eedce7664089e0eb0cb1081893859911246240eb675e8570bb46bd2640cbaa"
+  }
+ },
+ "830673": {
+  "asset": "SmartSPIM_830673_2026-03-13_23-13-29_stitched_2026-05-16_17-19-51",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "c924c5f493aef7daa911ebb1f761d8517a6ea07ae04a3ede3195975c4afcb34c",
+   "moving": "093e3e5cc96a2189efb1dc86653d3fe35e69a3f37c9e78ec1c31c45ab9a1a269"
+  }
+ },
+ "831229": {
+  "asset": "SmartSPIM_831229_2026-03-18_17-41-07_stitched_2026-03-20_00-33-22",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "bb72d48656585dc0465ba614bfc575a6d9be60109900596131fc6ea1197d4ff1",
+   "moving": "6d2cf850d7b0d67121779a4c57a4b5498907f02f6ed9fcbd2fc60939d56800ba"
+  }
+ },
+ "846224": {
+  "asset": "SmartSPIM_846224_2026-04-11_14-05-14_stitched_2026-05-17_15-30-18",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "b9f1c67c56ca3a532092bc04e028ca7d688ebc2b0e67da3c4bbe414b8869580e",
+   "moving": "279c57a41d966b69d883cb573a334bfecab2e79b280d26a822a77cd2d3b8c80d"
+  }
+ },
+ "847930": {
+  "asset": "SmartSPIM_847930_2026-04-11_18-14-25_stitched_2026-04-18_11-46-42",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "be8e4383535b4464bd3b09732fd75526f253c67d4ea48b6508c1ef3681ebc71f",
+   "moving": "223809189a8bb82bc235bbcd95223aa259cae1d7e76724a249dd0fedf95c2641"
+  }
+ },
+ "868538": {
+  "asset": "SmartSPIM_868538_2026-08-27_04-02-54_stitched_2026-08-29_23-12-49",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "d20b51388dadb9ce9c5145dda3fcfd1d3bd5b02ea48da63950f5871bccd0d288",
+   "moving": "5c34601d8ec0cee0f266d9c0d5f2bf4b486aaacb6afd2fc97a6e8e8caa277890"
+  }
+ },
+ "868549": {
+  "asset": "SmartSPIM_868549_2026-08-25_12-23-50_stitched_2026-08-29_15-45-28",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "a7bb09756fc4e813e5df7d809479656e02ec36df75f1255813b44ec602084c4c",
+   "moving": "d9098d93cd27fbaf21edcd97d95048eea8937cda3ff6ed23bc13b55ea3734752"
+  }
+ },
+ "826930": {
+  "asset": "SmartSPIM_826930_2026-03-19_05-52-28_stitched_2026-03-20_10-53-53",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "1a98ebebb0652346f91bebe647e8809cd81b5d8bbd7d1f35fe15e63255f86388",
+   "moving": "377edd39a76f53d3083b1453899ae6eb3445571de22c2276796c9497c3830740"
+  }
+ },
+ "847928": {
+  "asset": "SmartSPIM_847928_2026-04-15_03-17-50_stitched_2026-04-20_13-31-48",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "501eb9d449ff5f27f5d80a68663b37693980ee648f53bc8d65e744a82a3ff58d",
+   "moving": "eddb67faa0c737bc531415ead9e2a5204c46ce563857780dbb93fda6c97d2287"
+  }
+ },
+ "825914": {
+  "asset": "SmartSPIM_825914_2025-11-22_16-16-50_stitched_2025-12-17_22-34-50",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "2478cd0c7c5ef2141aead0a1e9f9ec2c633c227901b80bcd5b0ee491139567b0",
+   "moving": "986a1762a4e82cb31ea2b6bbdca5ecd82a7ca97c429dad5c4d53fb31867d96ba"
+  }
+ },
+ "876743": {
+  "asset": "SmartSPIM_876743_2026-09-16_12-46-17_stitched_2026-09-22_04-50-01",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "4944b6fd0681f989bead411b1d67d47e360600629705065f2c8be521c4087996",
+   "moving": "11a5dfe8069c5a8bfa196163a1ace9edf9ab38cd6467f459e9caf6c186e98e18"
+  }
+ },
+ "864061": {
+  "asset": "SmartSPIM_864061_2026-07-17_05-59-07_stitched_2026-10-13_17-59-48",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "7adde0934328ae1dac6c2c6e6dbdd83aa626263f30701423d2545f2899e11af8",
+   "moving": "0b3f0d2af6d8617966f2297d374410b2315fce68ee647821f60776865c37b33d"
+  }
+ },
+ "869343": {
+  "asset": "SmartSPIM_869343_2026-09-05_11-12-59_stitched_2026-09-10_18-57-16",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "35f3b4ec0812427c5ff8271eb6ceb9c85154c9065dbdb5698a2a56877790b672",
+   "moving": "42c9f51b001a896d4603dcc8cea7f80468006abcf99fdb3cf247946e702a62d3"
+  }
+ },
+ "864785": {
+  "asset": "SmartSPIM_864785_2026-06-11_11-32-05_stitched_2026-06-13_05-11-44",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "43285650ab26cdc9966bd1efef32bbe36fb93bd50d5b468925933b1406819780",
+   "moving": "f75b38d6e8210328e4d761557b070bb3486aec0784664d48cf0e0b6840cac5b9"
+  }
+ },
+ "872321": {
+  "asset": "SmartSPIM_872321_2026-07-30_03-55-12_stitched_2026-08-05_07-44-01",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "e7c09fa8e77896369227186701b388a845190b947482c8ce907cf76b85c0a6c7",
+   "moving": "9040a44559cd533f52fe2f793c1996967bcaa071dcbf14f4a0e07f449dad81d7"
+  }
+ },
+ "830757": {
+  "asset": "SmartSPIM_830757_2026-09-04_15-31-51_stitched_2026-09-10_06-27-02",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "12c0ca484d7d27aaec1bcb5c4762e5310061bbe138a2c355fa644c0c945490f4",
+   "moving": "37c3b73d064477b66d2399374368858af2ba8aacd6d3b6a9e2d3af68f3aa90b9"
+  }
+ },
+ "834129": {
+  "asset": "SmartSPIM_834129_2026-02-12_16-16-03_stitched_2026-02-13_21-06-23",
+  "fixed": "Ex_488_Em_525",
+  "moving": "Ex_639_Em_680",
+  "sha256": {
+   "fixed": "3ccf8131badc72c8f7323b7b010ec505020fb58eb8ca8f20975a273d97b1f47f",
+   "moving": "bb8d45543a4f0918702be549bd823123aac769faf81d24903aa776e819d475f3"
+  }
+ }
+}

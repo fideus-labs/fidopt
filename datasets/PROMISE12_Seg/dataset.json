@@ -1,0 +1,33 @@
+{
+ "title": "PROMISE12, prostate",
+ "description": "T2 MR of one patient's prostate, with the challenge's reference segmentation of the gland (PROMISE12).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "PROMISE12",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "prostate",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the challenge's reference segmentation of the prostate on each image, one label",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/8026660",
+  "https://promise12.grand-challenge.org/Details/",
+  "https://doi.org/10.1016/j.media.2013.12.002"
+ ],
+ "access": "open",
+ "licence": "none stated beyond the record's LICENSE.TXT: 'You can use this data for your research', citing the paper being mandatory (Zenodo: Other (Attribution))",
+ "use": "ask",
+ "licence_note": "LICENSE.TXT allows research use with a citation of doi.org/10.1016/j.media.2013.12.002 and says nothing of commercial use or redistribution: ask the organisers (Geert Litjens, Radboudumc) before either.",
+ "notes": [
+  "Cases. The fixed images of PROMISE12's pairs, each on its pair's side of the split. The moving images are left out."
+ ]
+}

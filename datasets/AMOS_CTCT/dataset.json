@@ -1,0 +1,93 @@
+{
+ "title": "AMOS CT/CT",
+ "description": "Abdominal CT scans of two patients from two scanners, paired by us from AMOS 2022, with 15 organs labelled on both.",
+ "anatomy": "abdomen",
+ "setting": "inter-patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "10 test pairs drawn with seed 2026 among the 50 pairs outside development, and 10 development pairs.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "pair_0001_0004",
+  "pair_0005_0006",
+  "pair_0007_0009",
+  "pair_0197_0198",
+  "pair_0152_0153",
+  "pair_0054_0057",
+  "pair_0045_0047",
+  "pair_0142_0143",
+  "pair_0030_0033",
+  "pair_0103_0104"
+ ],
+ "truth": {
+  "labels": {
+   "1": "spleen",
+   "2": "kidney_right",
+   "3": "kidney_left",
+   "4": "gallbladder",
+   "5": "esophagus",
+   "6": "liver",
+   "7": "stomach",
+   "8": "aorta",
+   "9": "inferior_vena_cava",
+   "10": "pancreas",
+   "11": "adrenal_gland_right",
+   "12": "adrenal_gland_left",
+   "13": "duodenum",
+   "14": "urinary_bladder",
+   "15": "prostate_uterus"
+  },
+  "labels_about": "15 organs, the dataset's annotations",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/7155725"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "notes": [
+  "Alignment. The scans keep their native voxels, with unrelated origins up to two metres apart. The moving image's header carries one translation from elastix mutual information inside each body, the best of several starts, no annotation used. A rigid fit turns the bodies 2.7 to 9.5 degrees on the test pairs, a difference of posture, so only the translation is kept.",
+  "Baseline. With no registration the 10 test pairs start at a Dice of 0.18 (0.08 to 0.28), against 0.09 as delivered and 0.26 after a fit on the organ centres, and an HD95 of 44 mm (32 to 62). Where one scan covers chest, abdomen and pelvis and the other only the abdomen, organs can start centimetres apart (pair_0185_0186, Dice 0.10).",
+  "Overlap. AMOS_CTCT_Seg's cases are these pairs' fixed images, each on the same side of the split.",
+  "Outside numbers. None: the pairing is ours."
+ ],
+ "cases": [
+  "pair_0048_0049",
+  "pair_0058_0059",
+  "pair_0066_0067",
+  "pair_0069_0071",
+  "pair_0124_0125",
+  "pair_0133_0134",
+  "pair_0135_0137",
+  "pair_0170_0171",
+  "pair_0185_0186",
+  "pair_0192_0193"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "open",
+ "licence_note": "The Zenodo record (7262581, 7155725) says CC BY 4.0, the archive's own dataset.json says CC-BY-SA 4.0, and the paper's appendix B.3 says CC BY-NC-SA. The corpus follows the record; the owner of the benchmark decides before any commercial use.",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

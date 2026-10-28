@@ -1,0 +1,97 @@
+{
+ "title": "LNDb",
+ "description": "Chest CT of an adult from the São João University Hospital Centre in Porto, with the lung nodules of 3 mm or more segmented by one radiologist (LNDb, the training set of the LNDb challenge).",
+ "task": "segmentation",
+ "anatomy": "lung",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "20 test CTs drawn with seed 2026 among the 191 outside development, then 18 development CTs, the last of the same seeded order. The pool is the 209 of LNDb's 236 training CTs in which a radiologist painted a nodule; the 27 others hold only centres or nothing. The masks of LNDb's 58 test CTs are not public.",
+ "draw": {
+  "seed": 2026,
+  "count": 20
+ },
+ "development": [
+  "LNDb-0171",
+  "LNDb-0016",
+  "LNDb-0121",
+  "LNDb-0049",
+  "LNDb-0034",
+  "LNDb-0109",
+  "LNDb-0112",
+  "LNDb-0258",
+  "LNDb-0143",
+  "LNDb-0280",
+  "LNDb-0020",
+  "LNDb-0003",
+  "LNDb-0251",
+  "LNDb-0265",
+  "LNDb-0188",
+  "LNDb-0268",
+  "LNDb-0055",
+  "LNDb-0174"
+ ],
+ "truth": {
+  "labels": {
+   "1": "lung_nodule"
+  },
+  "labels_about": "the lung nodules of 3 mm or more that one radiologist painted with a brush on the axial slices, reading the CT once, blind to the others and without review: of the CT's one to three radiologists, the first in the dataset's numbering who painted a nodule",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/8348419",
+  "https://arxiv.org/abs/1911.08434",
+  "https://doi.org/10.1016/j.media.2021.102027",
+  "https://lndb.grand-challenge.org/Evaluation/",
+  "https://lndb.grand-challenge.org/Rules/",
+  "https://doi.org/10.1038/s41597-024-03345-6"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-ND 4.0 (the record's description, its README and the challenge's rules); the record's licence field says CC BY 4.0",
+ "spdx": "CC-BY-NC-ND-4.0",
+ "use": "ask",
+ "licence_note": "The Zenodo record (version 4, 2023) shows CC BY 4.0 in its licence field, but its own description says the dataset is available under a CC BY-NC-ND licence, for research with credit to the authors' papers, as do the README.pdf it holds and the challenge's rules page, which add that the dataset and any data derived from it may not be given to anyone outside the registered team, nor modified data redistributed. The stricter reading is followed, as for muRegPro: no commercial use and no derivative shared. The corpus converts the CTs to NIfTI and keeps one radiologist's nodules as the truth, so the built cases serve non-commercial use where they are built and are kept off the private Hugging Face copy, unless the authors (João Pedrosa, INESC TEC) agree. The record asks that its papers be cited: Pedrosa et al., arXiv:1911.08434; Pedrosa et al., Medical Image Analysis 2021; Ferreira et al., Scientific Data 2024. Its record forbids passing the data or anything made from it outside a registered team: the dataset is built and scored locally, kept off the boards and the private copy until the authors agree (\"use\": \"ask\").",
+ "notes": [
+  "Cohort. Chest CTs collected retrospectively at the Centro Hospitalar e Universitário de São João (CHUSJ), Porto, from 2016 to 2018, one a patient, on three Siemens scanners. Following LIDC-IDRI: adults without a known history of cancer, no intravenous contrast, slices of 1 mm or less; CTs with another lung disease, noise, motion, artefacts, more than six nodules or a nodule wider than 30 mm left out.",
+  "Reading. Five radiologists of the hospital read the CTs, one to three a CT, each once and blind to the others, with no review or consensus. Each painted every nodule of 3 mm or more with a brush on the axial slices and marked smaller nodules and non-nodules by their centre alone.",
+  "Truth. Label 1 is one radiologist's painted nodules: when several read the CT, the first in the dataset's numbering who painted one, a rule that looks at no outline. A case's Dice pools its nodules, so the largest weighs most. The ten test truths drawn first hold 22 nodules of 15 to 383 mm³; the ten added later, larger, 36 connected parts of 8 to 1,866 mm³.",
+  "Left out. Nodules under 3 mm, non-nodules and nodules that only the CT's other radiologists painted are not in the truth: a method that segments one is charged with it. LNDb's radiologists often find different nodules: the paper's detection agreement between two of them is 0.23 to 0.40 (its table II).",
+  "Spread. Against the truth, the other radiologists' maps on the six of the ten test CTs drawn first that were read more than once: three of seven empty, the four others at a Dice of 0.01, 0.20, 0.64 and 0.86, an HD95 of 0.7 mm on LNDb-0264, where both painted one nodule, and 114 to 227 mm elsewhere. No method should be expected to beat another radiologist; HD95 mostly counts nodules found or missed.",
+  "Images. The archives' MetaImage files written as NIfTI, untouched, in 16-bit Hounsfield units. The Somatom go.Up's CTs pad the field with -8192 HU; values reach 23439 on LNDb-0280 and -28,165 to 28,598 outside LNDb-0154's reconstructed field. Some CTs are wider than 512 pixels, and some have axes turned from the world's, by 1 to 5 degrees on the go.Up's.",
+  "TotalSegmentator. Version 2.18 (task lung_nodules) on two test cases: on LNDb-0099 a Dice of 0.57 and an HD95 of 3.5 mm, its two nodules inside the truth's two but drawn smaller; on LNDb-0215 a Dice of 0.008. On neither does it find a nodule the truth lacks.",
+  "Outside numbers. None: LNDb's sub-challenge B gave the nodule centres and scored each outline against each radiologist's. LNDb sets no surface tolerance, so the surface Dice is at 1 mm, one slice. The test CTs are public with their masks, so a model trained on LNDb has seen them; TotalSegmentator's README does not say whether its lung_nodules model, trained partly on LIDC-IDRI, saw LNDb.",
+  "Overlap. No other dataset of the corpus holds these CTs: LNDb's come from CHUSJ alone, and no descriptor names LNDb or CHUSJ as a source."
+ ],
+ "cases": [
+  "LNDb-0002",
+  "LNDb-0008",
+  "LNDb-0035",
+  "LNDb-0063",
+  "LNDb-0082",
+  "LNDb-0087",
+  "LNDb-0096",
+  "LNDb-0099",
+  "LNDb-0100",
+  "LNDb-0113",
+  "LNDb-0119",
+  "LNDb-0124",
+  "LNDb-0154",
+  "LNDb-0215",
+  "LNDb-0227",
+  "LNDb-0243",
+  "LNDb-0264",
+  "LNDb-0288",
+  "LNDb-0292",
+  "LNDb-0305"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

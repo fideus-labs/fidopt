@@ -1,0 +1,22 @@
+{
+ "defocus_TS_028/image.ome.zarr": "6f83a6668c62f04e0cba26d765b217b55883e84cb98072d111856d2a26655ba2",
+ "defocus_TS_028/truth/labels.ome.zarr": "583afb058b5522d70486961a656258a904d30128619a6d26f0eabba4fb508eda",
+ "defocus_TS_030/image.ome.zarr": "25a2b4c92748d7e61bf26113cb08fed21609ffb3315fc2fbada1e9c54cd5282d",
+ "defocus_TS_030/truth/labels.ome.zarr": "e1cd97596ce94d0e7a4829f62fe3c9751cede873a9f33550d5becd1916672ffc",
+ "defocus_TS_037/image.ome.zarr": "0a46480c1fc4a2aaa0457bcfc5d001d222a4685c03f8ea7247032db94ae93dbd",
+ "defocus_TS_037/truth/labels.ome.zarr": "005fe490441cd3ce684d80b6b5a07ebdbec8353254deef920438489fac970c79",
+ "defocus_TS_041/image.ome.zarr": "3c2f0f5e8f7e5eb30a71c7e51d6c05f9211ffbf256a2f0d3a2780d92eed014d2",
+ "defocus_TS_041/truth/labels.ome.zarr": "22cdd828ce67cb737afd6a891a20d64e651d692e8c0743b63b8763a6c9b0b31f",
+ "defocus_TS_045/image.ome.zarr": "5f1ee1f0d62d1aa9c91505899e21f0927a5a9f4f3dff8cf73925324719f6306a",
+ "defocus_TS_045/truth/labels.ome.zarr": "8a27570becf110546e820c1a6150d48e1afd8daa7ddf7d9445c0b8a44abe3814",
+ "vpp_TS_0001/image.ome.zarr": "f1ece736552831b80fd601aa12117b6d2662fae141e04c2c2ff20cdddcd9618b",
+ "vpp_TS_0001/truth/labels.ome.zarr": "c79f56970f0a3600c409edfa159b5c9f1c65d643c5f072d8dd54356d70badb0c",
+ "vpp_TS_0003/image.ome.zarr": "1a76b791d9b288a5f429859c61368a0362c2dd15f5e5d7f77830855bf952c07f",
+ "vpp_TS_0003/truth/labels.ome.zarr": "74223bbe703ec969dbe305db8ef3ae718710a9c056dd801ae7f5d81d249a7e3c",
+ "vpp_TS_0005/image.ome.zarr": "e4cfa85d927eef13bab4a62d3dc600a82765a789d33f5e2ccab8cc329ad37bad",
+ "vpp_TS_0005/truth/labels.ome.zarr": "2900293ec7c7d44fc81e171d3054f187dc810bb9845899bb4d136603e8374f41",
+ "vpp_TS_0006/image.ome.zarr": "cb14351b49204fb4d72b5a1b3fc3b1ebb066dff0db1232d2e1e2e7bc6fba25ea",
+ "vpp_TS_0006/truth/labels.ome.zarr": "500994e80e94c69c8b255a37e536eb3c57e2c38811bcdae43e3796769ab0e28b",
+ "vpp_TS_0009/image.ome.zarr": "f1024a00daf10dec9b067d1b0c1d36c660faabed97d6f9980446f2335fe74e8f",
+ "vpp_TS_0009/truth/labels.ome.zarr": "d7583fac47eef5483e1ce7aab75b971232eb8dac4d29d53ec64ba563c67fda74"
+}

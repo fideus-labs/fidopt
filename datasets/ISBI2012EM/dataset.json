@@ -1,0 +1,83 @@
+{
+ "title": "ISBI 2012 EM sections, known in-plane deformation",
+ "description": "A section of a serial-section TEM stack of a Drosophila first instar larva's ventral nerve cord paired with a known smooth deformation of itself: it measures the recovery of a known in-plane warp, not the alignment of adjacent sections.",
+ "anatomy": "drosophila ventral nerve cord",
+ "setting": "same section",
+ "modalities": [
+  "electron microscopy",
+  "electron microscopy"
+ ],
+ "dimension": 2,
+ "unit": "nm",
+ "aligned": true,
+ "split": "10 test sections drawn with seed 2026 from the provider's 30-section test stack and 10 development sections from its 30-section training stack. Both stacks come from one larva and neighbouring sections are correlated: a stack-separated synthetic track, not an animal-independent split.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "cases": [
+  "test_z000",
+  "test_z004",
+  "test_z008",
+  "test_z011",
+  "test_z013",
+  "test_z016",
+  "test_z017",
+  "test_z018",
+  "test_z024",
+  "test_z028"
+ ],
+ "development": [
+  "train_z008",
+  "train_z028",
+  "train_z006",
+  "train_z025",
+  "train_z022",
+  "train_z024",
+  "train_z020",
+  "train_z011",
+  "train_z015",
+  "train_z000"
+ ],
+ "truth": {
+  "landmarks": "One hundred interior image points paired through the inverse of the corpus-added B-spline deformation of that same section.",
+  "quality": {
+   "landmarks": "synthetic"
+  }
+ },
+ "warp": {
+  "seed": 2026,
+  "amplitude_mm": 64,
+  "spacing_mm": 256
+ },
+ "origin": [
+  "https://imagej.net/events/isbi-2012-segmentation-challenge",
+  "https://downloads.imagej.net/ISBI-2012-challenge.zip",
+  "https://doi.org/10.1371/journal.pbio.1000502",
+  "https://doi.org/10.3389/fnana.2015.00142"
+ ],
+ "access": "open",
+ "licence": "none stated: the challenge page offers the training and test stacks for download and names no terms",
+ "spdx": "NOASSERTION",
+ "use": "ask",
+ "notes": [
+  "Truth. Both sides are the same original section before the warp, since a known warp applied to a neighbouring section would not make its correspondence exact. The points lie at least 20 pixels (80 nm) inside every border, beyond the 16-pixel (64 nm) bound on each deformation component.",
+  "Units. The TIFF headers give 4 nm a pixel, so coordinates and distances are in nanometres; the build fields amplitude_mm and spacing_mm hold nanometres here (16 and 64 pixels, SNEMI3D's warp in pixels).",
+  "Labels. The provider's membrane maps, test labels included since 2016, are not read: the ISBI 2012 segmentation task on these sections is not built, since it would hold the same images twice.",
+  "Start. With no registration the mean landmark error of a test section is 19.0 to 24.5 nm (4.8 to 6.1 pixels), median 22.1 nm. Fixed and moving are one image before the warp, so the line checks a method's convention and interpolation more than it separates methods.",
+  "Licence. The page states no licence and the challenge rules once limited training to the training stack: ask before any use beyond research."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_landmarks": "landmarks.csv",
+   "moving_landmarks": "landmarks.csv",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ }
+}

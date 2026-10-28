@@ -1,0 +1,22 @@
+{
+ "D10/image.ome.zarr": "2c55574409bf49acfb3327808af71eae76139c3fa5499fa6ef7c6fb6c87b42da",
+ "D10/truth/labels.ome.zarr": "80a90712cd367f2718a2160ac8dda0c2cb9a95560becb3af3a386d20ac102313",
+ "D14/image.ome.zarr": "d60ae0693b64b05e20faeb38b6fc91c9eb4b99bb0f69372b4b11dcb7fa2d92bd",
+ "D14/truth/labels.ome.zarr": "5f69f2f7d3a707fb47c040a1287a4fd41f2ecd5420216ccb290a5ace76f00c80",
+ "D5/image.ome.zarr": "15a60596f0a1e92d2d1892f5f752bc46fe670ce425afb5c77a974ee1c86287b0",
+ "D5/truth/labels.ome.zarr": "adbafada9c4594801f31dbb23823db19494c8eb9bdaf01cfd60225ab02e7ee3b",
+ "K1/image.ome.zarr": "d60f216cfd3a413cfd53f089637ef92c3b4a890b91997b08ed67cbf6ea8226f7",
+ "K1/truth/labels.ome.zarr": "c09926fe04cde9d00501d7c6e3fa7f43fb0739067b16194680d27dfb5df390c4",
+ "K10/image.ome.zarr": "11ee273c029b4b68d79526c5200fdf8d51be8b87f1bbe02a9709a15e8001b359",
+ "K10/truth/labels.ome.zarr": "6c4d07a795f631184fd143aac8fec549cb6de67299932baa84e07d295634d0e5",
+ "K15/image.ome.zarr": "e66ae5ca44d4659a68d2c71ff8f8955cb417b8d3c146558cd35f5797900ffce1",
+ "K15/truth/labels.ome.zarr": "2ca051ea9cce5e2c1dd4ba91bc5be1159469a2d428c79c8beb4c2e96ce4784a3",
+ "K2/image.ome.zarr": "0bbd72a865e6610412cb480b2b7b3242cfc557ab00a28b73c7d747dbab2e0a5c",
+ "K2/truth/labels.ome.zarr": "9bdabdd6dc857cf1734679e021c8a3d9a9419d549a3af67d22f92da009ed5a5b",
+ "R1/image.ome.zarr": "efc3c66ad43f8a12b714ea858bf37dfce405826c93f92665972cef5fcf0dc692",
+ "R1/truth/labels.ome.zarr": "4e9601de9255be677c7f9c3e311aadb670d8f5839f324e81d86187a08414e3da",
+ "R12/image.ome.zarr": "4d08539bfd1334cc47b70dc81cad58b9a58e0e3a3a3cd0b3ea5a8eac055a0fd6",
+ "R12/truth/labels.ome.zarr": "67fdf993f08c8e13be2006c66302dd2424122afd1bbfda240d2183b7b72a18e6",
+ "R17/image.ome.zarr": "eda9f2b3e0ec0ac0a1e94702d8422a616c8ae08dfa4725a02519a1cb4eeedb45",
+ "R17/truth/labels.ome.zarr": "4f16db65493ca56b354043f0ed28f79186b976e47ae605bb5bf84ae752299fc5"
+}

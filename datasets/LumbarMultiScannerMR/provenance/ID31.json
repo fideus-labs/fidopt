@@ -1,0 +1,28 @@
+{
+ "case": "ID31",
+ "session": "ID31/Philips_Ingenia",
+ "source_foreground_voxels": {
+  "L1": 75936,
+  "L2": 88354,
+  "L3": 91693,
+  "L4": 97450,
+  "L5": 86965,
+  "BS_L1_2": 37915,
+  "BS_L2_3": 42458,
+  "BS_L3_4": 48232,
+  "BS_L4_5": 54032
+ },
+ "maximum_binary_rounding_error": {
+  "L1": 0.0001544356346130371,
+  "L2": 0.0001494202297180891,
+  "L3": 0.00014150142669677734,
+  "L4": 0.00013659324031323195,
+  "L5": 0.00012872273509856313,
+  "BS_L1_2": 0.0001519322395324707,
+  "BS_L2_3": 0.00014483928680419922,
+  "BS_L3_4": 0.0001392364501953125,
+  "BS_L4_5": 0.0001316070556640625
+ },
+ "ignored_overlap_voxels": 609,
+ "mask_geometry": "native voxel indices; physical headers equal within SimpleITK geometry tolerance"
+}

@@ -1,0 +1,21 @@
+{
+ "FastSurfer_version": "v2.5.4",
+ "FastSurfer_git_commit": "cdfccea89e6c2bdbd6a2abb3f033f2e618a54538",
+ "python": "3.12.14",
+ "torch": "2.7.1+cu128",
+ "torchvision": "0.22.1+cu128",
+ "device": "NVIDIA RTX PRO 5000 Blackwell GPU",
+ "flags": [
+  "--seg_only",
+  "--no_cereb",
+  "--no_hypothal",
+  "--threads 4"
+ ],
+ "output": "aparc.DKTatlas+aseg.deep.mgz",
+ "resampling": "nearest neighbor to each native input image grid",
+ "checkpoint_sha256": {
+  "checkpoints/aparc_vinn_coronal_v2.0.0.pkl": "73813957e83ec99d2c4e22f7854308916ec276d66ab7ed8ef8bf3998ba05e289",
+  "checkpoints/aparc_vinn_axial_v2.0.0.pkl": "81ab25ccbfc432cc41fb6089d11ff2a45b5a88e659092096cb1e067269f806b8",
+  "checkpoints/aparc_vinn_sagittal_v2.0.0.pkl": "edae6262d69526fea39a019f2dfd8df75eb705f8f025b9b97166e3e17b917414"
+ }
+}

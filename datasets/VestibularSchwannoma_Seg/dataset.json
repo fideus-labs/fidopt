@@ -1,0 +1,33 @@
+{
+ "title": "Vestibular-Schwannoma-SEG, tumour and cochlea",
+ "description": "High-resolution T2 MR of the head of one patient with a vestibular schwannoma, with the tumour and the cochlea drawn by the treating neurosurgeon and physicist.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "VestibularSchwannoma",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "brain",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the tumour and the cochlea, drawn by the treating neurosurgeon and physicist and exported into the T2 by the planning software",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/vestibular-schwannoma-seg/",
+  "https://doi.org/10.7937/TCIA.9YTJ-5Q73",
+  "https://doi.org/10.1038/s41597-021-01064-w",
+  "https://github.com/KCL-BMEIS/VS_Seg"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "notes": [
+  "Cases. The fixed images of VestibularSchwannoma's pairs, as delivered, with their own labels: a test pair's image is a test case, a development pair's a development case. The moving images carry a known synthetic deformation and are left out."
+ ]
+}

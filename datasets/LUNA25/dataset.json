@@ -1,0 +1,101 @@
+{
+ "title": "LUNA25",
+ "description": "Low-dose chest CT of one participant at two rounds of the National Lung Screening Trial, with the nodules annotated on both scans (LUNA25 public training and development set).",
+ "anatomy": "lung",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "10 test pairs drawn with seed 2026 among the 77 outside development, and 10 development pairs. The pool is the 87 participants whose two scans share at least three annotated nodules, so that a pair's landmark error averages at least three points.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "100069_2000_2001",
+  "100095_1999_2000",
+  "100438_2000_2001",
+  "111668_2000_2001",
+  "205113_1999_2000",
+  "129831_2000_2001",
+  "211700_2000_2001",
+  "107933_2000_2001",
+  "124014_1999_2000",
+  "131666_2000_2001"
+ ],
+ "truth": {
+  "landmarks": "the dataset's nodule positions, one point a nodule on each scan, linked by the nodule's lesion ID: 3 to 6 a pair",
+  "labels": {
+   "10": "lung_upper_lobe_left",
+   "11": "lung_lower_lobe_left",
+   "12": "lung_upper_lobe_right",
+   "13": "lung_middle_lobe_right",
+   "14": "lung_lower_lobe_right",
+   "16": "lung_trachea_bronchia"
+  },
+  "labels_about": "the five lung lobes and the airways, TotalSegmentator (tasks total and lung_vessels) run by us on each scan",
+  "quality": {
+   "landmarks": "expert",
+   "labels": "automatic"
+  }
+ },
+ "unranked": [
+  "dice",
+  "hd95"
+ ],
+ "origin": [
+  "https://zenodo.org/records/14223624",
+  "https://zenodo.org/records/14673658",
+  "https://doi.org/10.5281/zenodo.15094631",
+  "https://luna25.grand-challenge.org/",
+  "https://github.com/DIAGNijmegen/luna25-baseline-public",
+  "https://doi.org/10.7937/TCIA.HMQ8-J677"
+ ],
+ "access": "open",
+ "licence": "images CC BY 4.0, annotations CC BY-NC 4.0",
+ "spdx": "CC-BY-4.0 AND CC-BY-NC-4.0",
+ "notes": [
+  "Truth. The ranked truth is the nodule positions, 3 to 6 points a pair, each on a nodule of 4 mm or more. All are benign, stable over a median follow-up of at least six years by the protocol, and placed by two medical students trained by an experienced radiologist, from each nodule's lobe and CT section. No figure gives how far two placements differ.",
+  "Labels. TotalSegmentator's five lobes and airways, made by us on both scans, score the whole lung but are shown, not ranked: a method that registers on that network's features is scored against its own view of the anatomy. The nodules sample the field at a few places and say nothing of the rest of the chest.",
+  "Pool. 1,132 of the 2,120 participants have two scans with a nodule annotated on both: 827 share one nodule, 218 two and 87 three or more. A case is the participant's two scans that share the most nodules, the earlier two on a tie, the earlier fixed. Every pair drawn is one year apart.",
+  "Alignment. The scans come each in its scanner's frame, the nodules 12 to 2306 mm apart. The moving headers carry one elastix translation on mutual information inside each body; neither the nodules nor the labels are used, and no voxel is resampled.",
+  "Baseline. With no registration the 10 test pairs leave a nodule error of 7.1 mm (3.9 to 14.0), a lobe and airway Dice of 0.83 (0.74 to 0.88) and an HD95 of 6.7 mm.",
+  "Masks. Each scan's five TotalSegmentator lobes. 5 of the 40 test nodules on the fixed scans and 2 on the moving ones lie outside their scan's mask.",
+  "Images. The challenge's .mha files in Hounsfield units, as delivered: low-dose CT from four makers, 0.56 to 0.74 mm in plane, 1.3 to 2.5 mm slices. The -2048 outside the reconstructed circle is kept; set to air, it left ANTs' result on 100069_2000_2001 at 10 mm.",
+  "Overlap. Lung250M's ten NLST participants, also L2R_NLST's validation pairs, are left out; three are in LUNA25 (212587, 216160, 216422), none sharing three nodules. Lung250M's 22 NLST training pairs and Learn2Reg NLST's training pairs publish no participant ID; the lung masks of the first 26 scans built match none of Lung250M's development scans."
+ ],
+ "cases": [
+  "102609_2000_2001",
+  "117947_2000_2001",
+  "121380_1999_2000",
+  "122721_2000_2001",
+  "124829_1999_2000",
+  "124836_1999_2000",
+  "203358_1999_2000",
+  "214175_1999_2000",
+  "215785_2000_2001",
+  "217292_1999_2000"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.mha",
+   "moving": "moving_CT.mha",
+   "fixed_mask": "fixed_lungmask.nii.gz",
+   "moving_mask": "moving_lungmask.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm",
+    "skip_columns": 1
+   }
+  }
+ },
+ "use": "non-commercial",
+ "licence_note": "The nodule annotations, from which the landmarks come, are CC BY-NC 4.0: no commercial use. The images are CC BY 4.0, derived from TCIA's NLST collection (CC BY 4.0)."
+}

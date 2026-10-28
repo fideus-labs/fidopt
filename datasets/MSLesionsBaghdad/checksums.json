@@ -1,0 +1,22 @@
+{
+ "Patient-16/image.ome.zarr": "726a9cf8cdb1d35bceb45935baf81aca2a28e3612c07cf4bd28e5f248a204fce",
+ "Patient-16/truth/labels.ome.zarr": "5733c551513ac34ad95e2dc608d33e34573f1488f05f38a874d1c481d1657ce7",
+ "Patient-19/image.ome.zarr": "51d543ddbc0107e65ffa63a7a1a8c2b4c7b8cbb21a7cafeddfde03b742997c21",
+ "Patient-19/truth/labels.ome.zarr": "af486888124ec4293e878a857ed487e26427d7830351f58c2d01d5affcd70c3a",
+ "Patient-20/image.ome.zarr": "432cbd6e044d6b9952c2d119f36bbd16646a03fc2266c1e7361ce50a3423b4ae",
+ "Patient-20/truth/labels.ome.zarr": "69b3515a510b5d9a41bc42751427fa1c4a1eca67d5d5904ea273656cb3334e07",
+ "Patient-26/image.ome.zarr": "8937846d70dba3e7e6ae444b8ab6d8ff35a6e0690a49520d1e419301b793ace7",
+ "Patient-26/truth/labels.ome.zarr": "91bd3cc2f57113c04e7de3aa97b22fae413eae516535bb45439372c8e51038da",
+ "Patient-34/image.ome.zarr": "c52ff3b50fce3c63ab3d39af287ec89c4b10d1f2d86700e9d9a351f7201501eb",
+ "Patient-34/truth/labels.ome.zarr": "23b86b9eb746e6802e3c4471cd56b8e28a1b59329f324739ed8c8dd800bb8f9c",
+ "Patient-36/image.ome.zarr": "2245a206ad4b91d8076bb4ef5151869bd9ea4c130b7ec6c55990d131d2984ac9",
+ "Patient-36/truth/labels.ome.zarr": "9759799c8ab95e2a463b8fb7a0d73eb8aa07f4f5c1c91aaff3bdfcf36d76a27e",
+ "Patient-38/image.ome.zarr": "b19c7d5fe098422a4d530eb5914b95bd405fe7241b7559f18ee889f173a0c549",
+ "Patient-38/truth/labels.ome.zarr": "dbd52920ff6fbfe2293cea6a57c134862f8409848606e82befcb0c9c1c766d87",
+ "Patient-42/image.ome.zarr": "8de66b09e2a301a8033623ab03d850f31c08ce5217530e9d619c54fac29fc206",
+ "Patient-42/truth/labels.ome.zarr": "07c3b602224e4e874b6972f0797a9c7e363eeb67d60508af8f192392ab080b9a",
+ "Patient-47/image.ome.zarr": "a5bf40fec4b39912738aede895c7a95de5ed2570937279747df7d5713ba3ff5e",
+ "Patient-47/truth/labels.ome.zarr": "1d771c1802686c70c6a39bcb1138deaddb588e38dee3ed16c20f7548f0a20834",
+ "Patient-56/image.ome.zarr": "d76fe1b78c5f969028f1c08e53f5a8dc60bfa2e21465870fbec9ccfff08199d2",
+ "Patient-56/truth/labels.ome.zarr": "c572a048ae401ed8ae1d7932c15681f79a377a5187a032effab7c3eae94a2a99"
+}

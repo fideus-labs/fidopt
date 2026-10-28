@@ -1,0 +1,6 @@
+{
+ "figure9d/fixed.ome.zarr": "5aa4d8dc5e31008cb82d2d9a1ed8388f592c624516e63f7809f37ec34c16a241",
+ "figure9d/moving.ome.zarr": "70b5b629ae57ff88272be015bf901d7a6c39eb1fa9181bfafe4ae5666cef5d62",
+ "figure9d/truth/fixed_landmarks.csv": "6fbc1b316217711abb3d56e168a87db3a919d851d61d4cbaa03f4b5afd8ce804",
+ "figure9d/truth/moving_landmarks.csv": "3eee2114877d2675a313dc9689bbc3fde6ea092e6cf6f01e416586f4b5a3f15e"
+}

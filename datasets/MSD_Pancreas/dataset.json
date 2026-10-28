@@ -1,0 +1,111 @@
+{
+ "title": "MSD Pancreas",
+ "description": "Portal venous abdominal CT of a patient before resection of a pancreatic mass at Memorial Sloan Kettering Cancer Center, with the pancreas and the mass segmented (Medical Segmentation Decathlon, Task07 Pancreas).",
+ "task": "segmentation",
+ "anatomy": "abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "28 test cases drawn with seed 2026 among the 255 training cases outside development, out of a pool of 280, and 25 development cases. pancreas_291, a copy of pancreas_290, is left out. The labels of the decathlon's 139 test scans were never released.",
+ "draw": {
+  "seed": 2026,
+  "count": 28
+ },
+ "development": [
+  "pancreas_228",
+  "pancreas_194",
+  "pancreas_310",
+  "pancreas_323",
+  "pancreas_074",
+  "pancreas_327",
+  "pancreas_211",
+  "pancreas_331",
+  "pancreas_045",
+  "pancreas_395",
+  "pancreas_111",
+  "pancreas_344",
+  "pancreas_283",
+  "pancreas_098",
+  "pancreas_181",
+  "pancreas_129",
+  "pancreas_095",
+  "pancreas_404",
+  "pancreas_279",
+  "pancreas_369",
+  "pancreas_166",
+  "pancreas_058",
+  "pancreas_114",
+  "pancreas_147",
+  "pancreas_376"
+ ],
+ "truth": {
+  "labels": {
+   "1": "pancreas",
+   "2": "pancreatic_tumour"
+  },
+  "labels_about": "the decathlon's two labels, drawn by hand on every slice by an expert abdominal radiologist in the Scout application: 1 the pancreatic parenchyma, the mass left out of it, and 2 the mass, cyst or tumour",
+  "quality": {
+   "labels": "expert"
+  },
+  "tolerance_mm": 5
+ },
+ "origin": [
+  "http://medicaldecathlon.com/",
+  "https://arxiv.org/abs/1902.09063",
+  "https://doi.org/10.1038/s41467-022-30695-9",
+  "https://msd-for-monai.s3-us-west-2.amazonaws.com/Task07_Pancreas.tar"
+ ],
+ "access": "open",
+ "licence": "CC BY-SA 4.0",
+ "spdx": "CC-BY-SA-4.0",
+ "use": "open",
+ "notes": [
+  "Pool. The decathlon's Task07: 420 portal venous CTs of patients operated for a pancreatic mass (intraductal mucinous neoplasm, pancreatic neuroendocrine tumour or ductal adenocarcinoma) at Memorial Sloan Kettering. The archive holds 281 training scans with labels (the site says 282) and 139 test scans; the cases here are training cases.",
+  "Truth. One expert abdominal radiologist drew both labels by hand on every slice in the Scout application; no second reading is reported. Label 1 is the gland without its mass, label 2 the mass, cyst or tumour: a method that segments the whole pancreas loses where the mass is. Every map of the 53 cases holds 0, 1 and 2 on its image's grid.",
+  "Sizes. The mass holds 0.9 to 14 ml on the ten test cases drawn first (median 2.4 ml) and 1.5 to 92 ml on the other eighteen; the gland 28 to 173 ml and 20 to 185 ml.",
+  "Fragments. On 15 of the pool's 280 labels, 12 of them numbered 365 to 415, the pancreas falls in more than ten pieces. Test cases pancreas_387 and pancreas_414 are two of them, with 16 and 20 pieces, all but two or three of a few voxels.",
+  "TotalSegmentator. On pancreas_006 its pancreas, about half as large as labels 1 and 2 together, overlaps label 1 at a Dice of 0.58 (HD95 10.0 mm, surface Dice 0.81 at 5 mm) and both labels at 0.68, and holds 92% of the mass. On pancreas_055 it overlaps label 1 at 0.72.",
+  "Images. The decathlon's NIfTI files as delivered: Hounsfield units with values below -1024 set to -1024, the voxels transposed without resampling to the closest RAS orientation.",
+  "Overlap. Two of the challenge's test scans are training scans byte for byte (pancreas_027 is pancreas_032, pancreas_007 is pancreas_228, a development case). No other dataset of the corpus holds these scans: PancreasCT8 is NIH's Pancreas-CT, and pancreas_029 and pancreas_074, which share the slice count and pixel size of AbdomenDIRQA's case20 and CRLM-CT-1174, hold no slice of them. FLARE22 holds 50 of the training scans with its own labels, the four drawn here left out: its 20 drawn cases stay out of this pool if the dataset grows.",
+  "Public labels. The test cases are public training cases with their labels: a network trained on the decathlon's pancreas task, as the challenge's entries were, has seen them.",
+  "Room. On the hidden test set the 19 entries' mean Dice ran from 0.48 to 0.79 on the pancreas (median 0.69; nnU-Net 0.79) and from 0.01 to 0.52 on the mass (median 0.21; nnU-Net 0.52). The surface Dice is at 5 mm, the error the challenge's clinicians accepted. No outside number compares: the challenge ranks on its hidden test set."
+ ],
+ "cases": [
+  "pancreas_006",
+  "pancreas_019",
+  "pancreas_025",
+  "pancreas_029",
+  "pancreas_050",
+  "pancreas_055",
+  "pancreas_066",
+  "pancreas_078",
+  "pancreas_093",
+  "pancreas_127",
+  "pancreas_137",
+  "pancreas_172",
+  "pancreas_191",
+  "pancreas_196",
+  "pancreas_198",
+  "pancreas_222",
+  "pancreas_225",
+  "pancreas_261",
+  "pancreas_267",
+  "pancreas_270",
+  "pancreas_305",
+  "pancreas_333",
+  "pancreas_342",
+  "pancreas_360",
+  "pancreas_387",
+  "pancreas_398",
+  "pancreas_413",
+  "pancreas_414"
+ ],
+ "source": {
+  "prepare": "../MSD_Spleen/prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

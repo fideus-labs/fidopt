@@ -1,0 +1,408 @@
+{
+ "2015_06_26_B3": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/GLS/2015_06_26/lab-GLS,condition-2015_06_26,acquisition_date,year-2015,month-6,day-26,well-B3,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594651575862",
+   "md5Hash": "HUP2AmGDbH+0BmCvEx2gQw==",
+   "size": "10282629"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/GLS/2015_06_26/lab-GLS,condition-2015_06_26,acquisition_date,year-2015,month-6,day-26,well-B3,z_depth-6,channel,value-DIC,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594737376168",
+   "md5Hash": "5jqeoubWLo8AV2rNs8SgpA==",
+   "size": "22892479"
+  }
+ },
+ "alicia_2_0_A1": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-A1,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594625422074",
+   "md5Hash": "blcYWymX1JoiZAUNB348vw==",
+   "size": "6043578"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-A1,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594565766560",
+   "md5Hash": "V8pkFRE1NHDeHhtBPawlGQ==",
+   "size": "11290076"
+  }
+ },
+ "alicia_2_0_A2": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-A2,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594618346519",
+   "md5Hash": "heQByl9OVLJ9G4NiEiCvfA==",
+   "size": "6402935"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-A2,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594650128773",
+   "md5Hash": "sAj0ivaYP0tobtVMKCIjBQ==",
+   "size": "11229249"
+  }
+ },
+ "alicia_2_0_A3": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-A3,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594618037570",
+   "md5Hash": "Rp68dsfGugAPwNstEF7g4g==",
+   "size": "6622752"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-A3,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594681841463",
+   "md5Hash": "NVDh8oGFmL6mLY9xe6w2rw==",
+   "size": "11241167"
+  }
+ },
+ "alicia_2_0_A4": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-A4,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594620283778",
+   "md5Hash": "ovVwYBefjX8pkhAVXksULA==",
+   "size": "6298394"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-A4,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594651187741",
+   "md5Hash": "8iQFbHX5/PsFBaQosotFxg==",
+   "size": "11256588"
+  }
+ },
+ "alicia_2_0_A5": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-A5,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594627033937",
+   "md5Hash": "bMcdkd82bAZjTu0uSRyKvw==",
+   "size": "6221654"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-A5,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594662151254",
+   "md5Hash": "VR3T22apbyyuFk6OwvyPFQ==",
+   "size": "11221470"
+  }
+ },
+ "alicia_2_0_A6": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-A6,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594626542253",
+   "md5Hash": "HErmFFXDQFyccDW0vtBFlQ==",
+   "size": "6458092"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-A6,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594754485353",
+   "md5Hash": "d9ijKfPtS9lHrli+jJzuPA==",
+   "size": "11265156"
+  }
+ },
+ "alicia_2_0_A7": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-A7,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594626438697",
+   "md5Hash": "JZGF7kU9avnJFiRX9eSycg==",
+   "size": "6480973"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-A7,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594725398156",
+   "md5Hash": "+osiTiF/ZMWLZBTG84JABw==",
+   "size": "11245052"
+  }
+ },
+ "alicia_2_0_A8": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-A8,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594619764376",
+   "md5Hash": "eGu/qqZ2l1Y4raRksKK4sg==",
+   "size": "5919324"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-A8,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594651275763",
+   "md5Hash": "qSKO6VKPaM6I+fI27vB+QQ==",
+   "size": "11346641"
+  }
+ },
+ "kevan_0_10_A1": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/kevan_0_10/lab-Finkbeiner,condition-kevan_0_10,acquisition_date,year-2015,month-10,day-6,well-A1,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594576978881",
+   "md5Hash": "SwA/udRssdoqptigaHkuBQ==",
+   "size": "27349960"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/kevan_0_10/lab-Finkbeiner,condition-kevan_0_10,acquisition_date,year-2015,month-10,day-6,well-A1,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594608171797",
+   "md5Hash": "H3chtoIygJ8sb/Zgs1NM7w==",
+   "size": "39500419"
+  }
+ },
+ "kevan_0_7_A7": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/kevan_0_7/lab-Finkbeiner,condition-kevan_0_7,acquisition_date,year-2015,month-9,day-23,well-A7,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594599457612",
+   "md5Hash": "DUvW4aXeQ0oWyEyQfrJBhA==",
+   "size": "16503564"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/kevan_0_7/lab-Finkbeiner,condition-kevan_0_7,acquisition_date,year-2015,month-9,day-23,well-A7,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594708743668",
+   "md5Hash": "xgtTIfq93o6jAp+1yrQmvQ==",
+   "size": "41100126"
+  }
+ },
+ "kevan_0_8_A4": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/kevan_0_8/lab-Finkbeiner,condition-kevan_0_8,acquisition_date,year-2015,month-9,day-28,well-A4,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594573768625",
+   "md5Hash": "zhJBzz/7ztMlrJxFmhkfgA==",
+   "size": "20870025"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/kevan_0_8/lab-Finkbeiner,condition-kevan_0_8,acquisition_date,year-2015,month-9,day-28,well-A4,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594605066260",
+   "md5Hash": "YOwZzhrY3vzSSd3NCBQdJw==",
+   "size": "39721052"
+  }
+ },
+ "kevan_0_9_A1": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/kevan_0_9/lab-Finkbeiner,condition-kevan_0_9,acquisition_date,year-2015,month-10,day-2,well-A1,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594581077548",
+   "md5Hash": "AfHxbv02+XyeDHC/d7yakg==",
+   "size": "25127251"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/kevan_0_9/lab-Finkbeiner,condition-kevan_0_9,acquisition_date,year-2015,month-10,day-2,well-A1,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594658499163",
+   "md5Hash": "KNYtyNP58JUcnVgAv4viNw==",
+   "size": "40545466"
+  }
+ },
+ "scott_1_0_r03c04": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/Rubin/scott_1_0/lab-Rubin,condition-scott_1_0,acquisition_date,year-2016,month-2,day-6,well-r03c04,depth_computation,value-MAXPROJECT,channel,value-DAPI_WIDEFIELD,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594540657799",
+   "md5Hash": "QiZHYVItrH5ueegxr3LK4g==",
+   "size": "7112970"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/Rubin/scott_1_0/lab-Rubin,condition-scott_1_0,acquisition_date,year-2016,month-2,day-6,well-r03c04,z_depth-6,channel,value-BRIGHTFIELD,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594542468151",
+   "md5Hash": "d0DjwCHnbC20afZqmYHtcA==",
+   "size": "9266586"
+  }
+ },
+ "scott_1_0_r03c06": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/Rubin/scott_1_0/lab-Rubin,condition-scott_1_0,acquisition_date,year-2016,month-2,day-6,well-r03c06,depth_computation,value-MAXPROJECT,channel,value-DAPI_WIDEFIELD,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594546130240",
+   "md5Hash": "cZ7lVL4GmXTmRqaloageFA==",
+   "size": "6827163"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/Rubin/scott_1_0/lab-Rubin,condition-scott_1_0,acquisition_date,year-2016,month-2,day-6,well-r03c06,z_depth-6,channel,value-BRIGHTFIELD,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594645848107",
+   "md5Hash": "FCkvZeBK7Xwkw7A1kDbORA==",
+   "size": "8957272"
+  }
+ },
+ "scott_1_0_r03c07": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/Rubin/scott_1_0/lab-Rubin,condition-scott_1_0,acquisition_date,year-2016,month-2,day-6,well-r03c07,depth_computation,value-MAXPROJECT,channel,value-DAPI_WIDEFIELD,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594559669668",
+   "md5Hash": "N7Tzgl3rBErKlZ4ZXcPgGQ==",
+   "size": "7209305"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/Rubin/scott_1_0/lab-Rubin,condition-scott_1_0,acquisition_date,year-2016,month-2,day-6,well-r03c07,z_depth-6,channel,value-BRIGHTFIELD,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594545582550",
+   "md5Hash": "GqOsPVmV5jxsCCZ5EnMfpw==",
+   "size": "9497209"
+  }
+ },
+ "yusha_0_1_B6": {
+  "nucleus": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/yusha_0_1/lab-Finkbeiner,condition-yusha_0_1,acquisition_date,year-2015,month-8,day-19,well-B6,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594765585272",
+   "md5Hash": "uDK1kjSlKvxbnH9KdkR8JA==",
+   "size": "23519962"
+  },
+  "transmitted": {
+   "name": "paper_data/test_single_channel_images/Finkbeiner/yusha_0_1/lab-Finkbeiner,condition-yusha_0_1,acquisition_date,year-2015,month-8,day-19,well-B6,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594610736872",
+   "md5Hash": "0k1TN0LGJHN58y3tNwHcCQ==",
+   "size": "38836397"
+  }
+ },
+ "scott_1_0_r05c07": {
+  "nucleus": {
+   "name": "paper_data/train_single_channel_images/Rubin/scott_1_0/lab-Rubin,condition-scott_1_0,acquisition_date,year-2016,month-2,day-6,well-r05c07,depth_computation,value-MAXPROJECT,channel,value-DAPI_WIDEFIELD,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594542858259",
+   "md5Hash": "EzMTodFMfpmo27xiuFhhTQ==",
+   "size": "6896559"
+  },
+  "transmitted": {
+   "name": "paper_data/train_single_channel_images/Rubin/scott_1_0/lab-Rubin,condition-scott_1_0,acquisition_date,year-2016,month-2,day-6,well-r05c07,z_depth-6,channel,value-BRIGHTFIELD,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594531546606",
+   "md5Hash": "jcEtXfEbY/PMh223cvPmQg==",
+   "size": "9156107"
+  }
+ },
+ "alicia_2_0_C11": {
+  "nucleus": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-C11,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594868450094",
+   "md5Hash": "EYq7LNdwxp6cygo3AnePFQ==",
+   "size": "6709790"
+  },
+  "transmitted": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-C11,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594848617147",
+   "md5Hash": "0rFGq4TYyym5EM9dx5nvrw==",
+   "size": "11247967"
+  }
+ },
+ "alicia_2_0_E4": {
+  "nucleus": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-E4,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594799031459",
+   "md5Hash": "mq2DjVAyx9PgdUFmRv4ZuA==",
+   "size": "5210302"
+  },
+  "transmitted": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-E4,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594922422615",
+   "md5Hash": "DbeP/kWwrO1+oFRGaAqZ8Q==",
+   "size": "11503907"
+  }
+ },
+ "kevan_0_7_B8": {
+  "nucleus": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/kevan_0_7/lab-Finkbeiner,condition-kevan_0_7,acquisition_date,year-2015,month-9,day-24,well-B8,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594770774838",
+   "md5Hash": "bTR0S1PTEe/ralPqEMP0ew==",
+   "size": "17781913"
+  },
+  "transmitted": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/kevan_0_7/lab-Finkbeiner,condition-kevan_0_7,acquisition_date,year-2015,month-9,day-24,well-B8,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594771492475",
+   "md5Hash": "bjwOxqQvEo5WwojsWRwxfg==",
+   "size": "41136607"
+  }
+ },
+ "scott_1_0_r06c06": {
+  "nucleus": {
+   "name": "paper_data/train_single_channel_images/Rubin/scott_1_0/lab-Rubin,condition-scott_1_0,acquisition_date,year-2016,month-2,day-6,well-r06c06,depth_computation,value-MAXPROJECT,channel,value-DAPI_WIDEFIELD,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594540503684",
+   "md5Hash": "6Eq2wIa8TZF960Azr9tIlQ==",
+   "size": "6763083"
+  },
+  "transmitted": {
+   "name": "paper_data/train_single_channel_images/Rubin/scott_1_0/lab-Rubin,condition-scott_1_0,acquisition_date,year-2016,month-2,day-6,well-r06c06,z_depth-6,channel,value-BRIGHTFIELD,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594555176016",
+   "md5Hash": "oDQTUWC5LZsbKVnTsUugMw==",
+   "size": "9138540"
+  }
+ },
+ "kevan_0_9_C1": {
+  "nucleus": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/kevan_0_9/lab-Finkbeiner,condition-kevan_0_9,acquisition_date,year-2015,month-10,day-4,well-C1,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594656035590",
+   "md5Hash": "KbUae0ID6BEkZ66rYp8dJg==",
+   "size": "24920314"
+  },
+  "transmitted": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/kevan_0_9/lab-Finkbeiner,condition-kevan_0_9,acquisition_date,year-2015,month-10,day-4,well-C1,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594678025948",
+   "md5Hash": "S8IfohmR+vaAD84rYXFUVQ==",
+   "size": "39359614"
+  }
+ },
+ "alicia_2_0_H1": {
+  "nucleus": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-H1,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594855153923",
+   "md5Hash": "KaquHh6pgn4mRzu+xkspQg==",
+   "size": "6089428"
+  },
+  "transmitted": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-H1,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594826342235",
+   "md5Hash": "p9IukvQznj90QRA9LAP+4Q==",
+   "size": "11291510"
+  }
+ },
+ "alicia_2_0_G11": {
+  "nucleus": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-G11,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594917269181",
+   "md5Hash": "E9xTAmy5fuBtWV89x56/og==",
+   "size": "6799478"
+  },
+  "transmitted": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-G11,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594896376808",
+   "md5Hash": "cvylsKZRgDcylsoE1NrA7Q==",
+   "size": "11357127"
+  }
+ },
+ "alicia_2_0_C4": {
+  "nucleus": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-C4,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594882184063",
+   "md5Hash": "8b6SDTpbn32c8umkb5hZow==",
+   "size": "6623534"
+  },
+  "transmitted": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-C4,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594890036624",
+   "md5Hash": "53VBEtwUgQqPnVN4O3rnlw==",
+   "size": "11254147"
+  }
+ },
+ "alicia_2_0_B10": {
+  "nucleus": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-B10,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594861154224",
+   "md5Hash": "ipfl2/ETZZlnalDmQLxavA==",
+   "size": "6663217"
+  },
+  "transmitted": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-B10,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594799350178",
+   "md5Hash": "+7Oyl0VAOE/S3vxIxsgvPw==",
+   "size": "11242533"
+  }
+ },
+ "alicia_2_0_G10": {
+  "nucleus": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-G10,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594883908766",
+   "md5Hash": "ul5BoqtqGuL+xYT/E45DQg==",
+   "size": "6672193"
+  },
+  "transmitted": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-G10,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594874698241",
+   "md5Hash": "qS3Z8g2E5k6a5f8K+XaELg==",
+   "size": "11328825"
+  }
+ },
+ "alicia_2_0_D9": {
+  "nucleus": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-D9,depth_computation,value-MAXPROJECT,channel,value-DAPI_CONFOCAL,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594901631786",
+   "md5Hash": "d3LfKyCA3sN3ina6IlP5Pw==",
+   "size": "7428548"
+  },
+  "transmitted": {
+   "name": "paper_data/train_single_channel_images/Finkbeiner/alicia_2_0/lab-Finkbeiner,condition-alicia_2_0,acquisition_date,year-2016,month-4,day-11,well-D9,z_depth-6,channel,value-PHASE_CONTRAST,is_mask-false,kind,value-ORIGINAL.png",
+   "generation": "1521594870025270",
+   "md5Hash": "pw1/vxzCEyrEDUK0d2b+7Q==",
+   "size": "11224688"
+  }
+ }
+}

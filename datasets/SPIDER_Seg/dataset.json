@@ -1,0 +1,32 @@
+{
+ "title": "SPIDER, lumbar vertebrae, discs and canal",
+ "description": "Sagittal T1 MR of the lumbar spine of one patient with low back pain, with each vertebra, intervertebral disc and the spinal canal labelled.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "SPIDER",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "spine",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "each vertebra, intervertebral disc and the spinal canal, a network's proposal corrected slice by slice by the dataset's annotators",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/10159290",
+  "https://doi.org/10.1038/s41597-024-03090-w",
+  "https://spider.grand-challenge.org/data/"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "notes": [
+  "Cases. The fixed images of SPIDER's pairs, as delivered, with their own labels: a test pair's image is a test case, a development pair's a development case. The moving images are left out: they carry a known synthetic deformation."
+ ]
+}

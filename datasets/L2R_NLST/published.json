@@ -1,0 +1,42 @@
+{
+ "source": "Learn2Reg 2024: New Benchmark Datasets Driving Progress on New Challenges, MELBA 2025, Table 1 (NLST 2023)",
+ "url": "https://arxiv.org/abs/2509.01217",
+ "on": "the challenge's test set",
+ "rows": [
+  {
+   "name": "Initial",
+   "TRE": 10.4
+  },
+  {
+   "name": "LapIRNv2",
+   "TRE": 1.441,
+   "SDlogJ": 0.042
+  },
+  {
+   "name": "corrfield",
+   "TRE": 1.638,
+   "SDlogJ": 0.038
+  },
+  {
+   "name": "Birmingham",
+   "TRE": 1.425,
+   "SDlogJ": 0.045
+  },
+  {
+   "name": "UKE",
+   "TRE": 2.435,
+   "SDlogJ": 0.062
+  },
+  {
+   "name": "MONAI",
+   "TRE": 2.042,
+   "SDlogJ": 0.039
+  },
+  {
+   "name": "UCLA",
+   "TRE": 2.934,
+   "SDlogJ": 0.071
+  }
+ ],
+ "note": "The challenge measures its landmark error on manual landmarks that are not public; the lines of this board above are on the public keypoints, which are automatic. The same ten validation scans carry manual landmarks in Lung250M (pairs 114 to 123): read that board against these rows."
+}

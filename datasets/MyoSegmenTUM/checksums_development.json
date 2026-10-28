@@ -1,0 +1,10 @@
+{
+ "HV002/image.ome.zarr": "5d4f3e2382e592467936de308c1d6ffb228f09eed35bc7d5093c95e86a9c2749",
+ "HV002/truth/labels.ome.zarr": "d997e63798006a5d188c4bb7315feee444bc723f80ea1e8e39d2e0c3a971ca7f",
+ "HV006/image.ome.zarr": "1d8e408aad582d1dd43004e376e996d65b90a8cefe0ca60cfda7fbf9df34da3f",
+ "HV006/truth/labels.ome.zarr": "0b2160ace7a4a6fd5cf27b72da0d5503fecc1624d627d53c63bd113b560d108b",
+ "HV010/image.ome.zarr": "b7df19becf21095fa8c0e3d1cefb002552e591db1c137895ebcec957124e8039",
+ "HV010/truth/labels.ome.zarr": "7bc66b33e5896519fb87c2dd518bc7c5fc67be4fb2ad1470e4a4b4cc4e73ade9",
+ "P002/image.ome.zarr": "e9f015016e5139d689f51d7b338fd1fb05bfe887a7fa928745c8de91ec0c2f2e",
+ "P002/truth/labels.ome.zarr": "7b6fcbd4d7deda85c470f288f3156c2202bc06c22e4fb6b1fde6651cfe58618d"
+}

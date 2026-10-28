@@ -1,0 +1,142 @@
+[
+ {
+  "case": "Lung_36000_34000_1_3",
+  "partition": "cases",
+  "source_split": "Testing",
+  "roi_group": "Lung_36000_34000",
+  "member": "DeepLIIF_Testing_Set/Lung_36000_34000_1_3.png"
+ },
+ {
+  "case": "Lung_26000_28000_1_0",
+  "partition": "cases",
+  "source_split": "Testing",
+  "roi_group": "Lung_26000_28000",
+  "member": "DeepLIIF_Testing_Set/Lung_26000_28000_1_0.png"
+ },
+ {
+  "case": "Bladder_38000_38000_0_2",
+  "partition": "cases",
+  "source_split": "Testing",
+  "roi_group": "Bladder_38000_38000",
+  "member": "DeepLIIF_Testing_Set/Bladder_38000_38000_0_2.png"
+ },
+ {
+  "case": "Lung_28000_20000_3_2",
+  "partition": "cases",
+  "source_split": "Testing",
+  "roi_group": "Lung_28000_20000",
+  "member": "DeepLIIF_Testing_Set/Lung_28000_20000_3_2.png"
+ },
+ {
+  "case": "Lung_34000_40000_3_1",
+  "partition": "cases",
+  "source_split": "Testing",
+  "roi_group": "Lung_34000_40000",
+  "member": "DeepLIIF_Testing_Set/Lung_34000_40000_3_1.png"
+ },
+ {
+  "case": "Lung_28000_32000_1_1",
+  "partition": "cases",
+  "source_split": "Testing",
+  "roi_group": "Lung_28000_32000",
+  "member": "DeepLIIF_Testing_Set/Lung_28000_32000_1_1.png"
+ },
+ {
+  "case": "Lung_30000_40000_1_0",
+  "partition": "cases",
+  "source_split": "Testing",
+  "roi_group": "Lung_30000_40000",
+  "member": "DeepLIIF_Testing_Set/Lung_30000_40000_1_0.png"
+ },
+ {
+  "case": "Lung_32000_40000_2_0",
+  "partition": "cases",
+  "source_split": "Testing",
+  "roi_group": "Lung_32000_40000",
+  "member": "DeepLIIF_Testing_Set/Lung_32000_40000_2_0.png"
+ },
+ {
+  "case": "Bladder_48000_62000_0_0",
+  "partition": "cases",
+  "source_split": "Testing",
+  "roi_group": "Bladder_48000_62000",
+  "member": "DeepLIIF_Testing_Set/Bladder_48000_62000_0_0.png"
+ },
+ {
+  "case": "Lung_34000_26000_2_1",
+  "partition": "cases",
+  "source_split": "Testing",
+  "roi_group": "Lung_34000_26000",
+  "member": "DeepLIIF_Testing_Set/Lung_34000_26000_2_1.png"
+ },
+ {
+  "case": "Lung_24000_28000_0_3",
+  "partition": "development",
+  "source_split": "Training",
+  "roi_group": "Lung_24000_28000",
+  "member": "DeepLIIF_Training_Set/Lung_24000_28000_0_3.png"
+ },
+ {
+  "case": "Bladder_22000_42000_1_1",
+  "partition": "development",
+  "source_split": "Training",
+  "roi_group": "Bladder_22000_42000",
+  "member": "DeepLIIF_Training_Set/Bladder_22000_42000_1_1.png"
+ },
+ {
+  "case": "Bladder_22000_40000_0_0",
+  "partition": "development",
+  "source_split": "Training",
+  "roi_group": "Bladder_22000_40000",
+  "member": "DeepLIIF_Training_Set/Bladder_22000_40000_0_0.png"
+ },
+ {
+  "case": "Lung_22000_44000_2_1",
+  "partition": "development",
+  "source_split": "Training",
+  "roi_group": "Lung_22000_44000",
+  "member": "DeepLIIF_Training_Set/Lung_22000_44000_2_1.png"
+ },
+ {
+  "case": "Lung_24000_20000_3_0",
+  "partition": "development",
+  "source_split": "Training",
+  "roi_group": "Lung_24000_20000",
+  "member": "DeepLIIF_Training_Set/Lung_24000_20000_3_0.png"
+ },
+ {
+  "case": "Bladder_22000_44000_2_3",
+  "partition": "development",
+  "source_split": "Training",
+  "roi_group": "Bladder_22000_44000",
+  "member": "DeepLIIF_Training_Set/Bladder_22000_44000_2_3.png"
+ },
+ {
+  "case": "Lung_22000_42000_0_1",
+  "partition": "development",
+  "source_split": "Training",
+  "roi_group": "Lung_22000_42000",
+  "member": "DeepLIIF_Training_Set/Lung_22000_42000_0_1.png"
+ },
+ {
+  "case": "Lung_24000_16000_0_3",
+  "partition": "development",
+  "source_split": "Training",
+  "roi_group": "Lung_24000_16000",
+  "member": "DeepLIIF_Training_Set/Lung_24000_16000_0_3.png"
+ },
+ {
+  "case": "Lung_24000_26000_1_2",
+  "partition": "development",
+  "source_split": "Training",
+  "roi_group": "Lung_24000_26000",
+  "member": "DeepLIIF_Training_Set/Lung_24000_26000_1_2.png"
+ },
+ {
+  "case": "Bladder_22000_52000_0_0",
+  "partition": "development",
+  "source_split": "Training",
+  "roi_group": "Bladder_22000_52000",
+  "member": "DeepLIIF_Training_Set/Bladder_22000_52000_0_0.png"
+ }
+]

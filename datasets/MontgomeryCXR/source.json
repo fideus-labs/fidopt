@@ -1,0 +1,352 @@
+{
+ "MCUCXR_0002_0": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0002_0.png",
+   "etag": "00bd35cdcedd2549ae50bbfb43252dca"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0002_0.png",
+   "etag": "4953e4d88c0641746873b9ab56a16201"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0002_0.png",
+   "etag": "2746ef3f89164b86f0298cab9cfbfe36"
+  }
+ },
+ "MCUCXR_0004_0": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0004_0.png",
+   "etag": "59b15fcaa0d4060c812dc323e36dd3c8"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0004_0.png",
+   "etag": "dbd2c6025ddced04368c93de09005010"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0004_0.png",
+   "etag": "e761f4b9220c5ebdbdce1b02eba3643d"
+  }
+ },
+ "MCUCXR_0006_0": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0006_0.png",
+   "etag": "35199a07f1f3443c994b19f30101b5d8"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0006_0.png",
+   "etag": "799d070fd9b342fae7be8d639b8cc0db"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0006_0.png",
+   "etag": "35211d913460c5611326cabc7efffa8e"
+  }
+ },
+ "MCUCXR_0013_0": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0013_0.png",
+   "etag": "8716033c8130847af28aeb3280ec8f96"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0013_0.png",
+   "etag": "f11973bcdb10bb7d21e45d71bc53e8f1"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0013_0.png",
+   "etag": "84c9043d51b05d84f6162f1db66385af"
+  }
+ },
+ "MCUCXR_0028_0": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0028_0.png",
+   "etag": "bf17ad5952de899ad4c6123b00cfa123"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0028_0.png",
+   "etag": "6d418ec027f102e01030d8c13a3bc4e6"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0028_0.png",
+   "etag": "785a6167ae68cdefc235a35ec45fa47a"
+  }
+ },
+ "MCUCXR_0029_0": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0029_0.png",
+   "etag": "1b0818ff8a04120aaad3efd53bc6168b"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0029_0.png",
+   "etag": "2f4c0ac29cacd28e7ca033cd463de822"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0029_0.png",
+   "etag": "fde60adc737c51dc2bf811d9b3a60186"
+  }
+ },
+ "MCUCXR_0046_0": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0046_0.png",
+   "etag": "8fe2fb7e1b151aa4cc99d06ce9466dc6"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0046_0.png",
+   "etag": "3eed020f18802fafeb34a536854121ca"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0046_0.png",
+   "etag": "f5fa22631a1daafaf4ee64015f7e1845"
+  }
+ },
+ "MCUCXR_0058_0": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0058_0.png",
+   "etag": "50d3f0d25d561343f6b7918410c35ba9"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0058_0.png",
+   "etag": "9dcef93ea38be31919b735cb3578e193"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0058_0.png",
+   "etag": "142389ac0e3df53ce21b6957f30ff49d"
+  }
+ },
+ "MCUCXR_0063_0": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0063_0.png",
+   "etag": "34a923b457c11c5bea73621bb4ebbf4d"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0063_0.png",
+   "etag": "e7aa2714c9e5d3ec920f2a677b4085e0"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0063_0.png",
+   "etag": "b84ae473391b2df7660f0a1fc476d715"
+  }
+ },
+ "MCUCXR_0070_0": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0070_0.png",
+   "etag": "a9c7c3cf480d0340462ad587b2f3fc1e"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0070_0.png",
+   "etag": "71625e940146772aaf4641642d11012b"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0070_0.png",
+   "etag": "0705cdc0e6dee78e59d84706a4a1662c"
+  }
+ },
+ "MCUCXR_0074_0": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0074_0.png",
+   "etag": "108602ca28b8ec69e7c301564fec5b62"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0074_0.png",
+   "etag": "1cd560ed96500cc97f2f5e8bacf60ad4"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0074_0.png",
+   "etag": "cc122bba65dcc32f1f668530c0ad8d5d"
+  }
+ },
+ "MCUCXR_0075_0": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0075_0.png",
+   "etag": "7581feb101925eb3b83861166bfed76d"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0075_0.png",
+   "etag": "bdae03fba185ff30d537bef15030c575"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0075_0.png",
+   "etag": "3c748dc6506cd1c0577b07ee815cf17a"
+  }
+ },
+ "MCUCXR_0083_0": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0083_0.png",
+   "etag": "86232bcfea9e2b5be76cc91f57291dd3"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0083_0.png",
+   "etag": "bac66325bad437063b83a3f8b1f5f290"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0083_0.png",
+   "etag": "0978f5888164f7516485820a54453fd4"
+  }
+ },
+ "MCUCXR_0085_0": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0085_0.png",
+   "etag": "28ae292c95d085a9a8ad932d8d5f7a3d"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0085_0.png",
+   "etag": "6889b245334f98a481c207f1b8ef23a4"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0085_0.png",
+   "etag": "26aa85c1e8dd2d2b901f10a5682a8879"
+  }
+ },
+ "MCUCXR_0086_0": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0086_0.png",
+   "etag": "8b9d8a72da9800a9527dcd2fc1343793"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0086_0.png",
+   "etag": "b4b9a6b26aa8bab9a69f9c396855b169"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0086_0.png",
+   "etag": "579d71aa9d7f3338ca130f51ae42e422"
+  }
+ },
+ "MCUCXR_0141_1": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0141_1.png",
+   "etag": "5249e666453cdb17275285e4df7a4ceb"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0141_1.png",
+   "etag": "d05c259a72b75caefd9c2c476fc98ba5"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0141_1.png",
+   "etag": "1b99fada6ddaf8d5f9a63ac5956da9d7"
+  }
+ },
+ "MCUCXR_0188_1": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0188_1.png",
+   "etag": "bcbf174fa8ad23add11e8f797fc678d0"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0188_1.png",
+   "etag": "71919cff205aa32b9f2e98d999b9a970"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0188_1.png",
+   "etag": "2162d7b6f4a6f2a561b223f2b88f35b5"
+  }
+ },
+ "MCUCXR_0196_1": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0196_1.png",
+   "etag": "8d801ad8d4ac6c25a46b4a7ebd11ad6f"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0196_1.png",
+   "etag": "af9c0c0516c5e49b361ce55c0241d772"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0196_1.png",
+   "etag": "92a901ee2743a3134b446fd86ce61a05"
+  }
+ },
+ "MCUCXR_0255_1": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0255_1.png",
+   "etag": "29c997f28bf0f135a430158812372e04"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0255_1.png",
+   "etag": "39680dfe486d709cb5aabd52765dbfe3"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0255_1.png",
+   "etag": "ef578e655842219a0decd6009766f4aa"
+  }
+ },
+ "MCUCXR_0282_1": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0282_1.png",
+   "etag": "fb643ba9e71c201b2addc84ad86aa729"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0282_1.png",
+   "etag": "97e62e32d1b5c438ea92b775305c6b46"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0282_1.png",
+   "etag": "05050b5d2d3e70d1e8c86371af082782"
+  }
+ },
+ "MCUCXR_0311_1": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0311_1.png",
+   "etag": "4e58693879750222cbdad9927c3fbd4c"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0311_1.png",
+   "etag": "d8e9cf621f0eaa950e8ecbc7f7e88551"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0311_1.png",
+   "etag": "5e6d3d4330e1d7783e0af94963607004"
+  }
+ },
+ "MCUCXR_0313_1": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0313_1.png",
+   "etag": "0893a2aeaba444d483746cbf6e97d208"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0313_1.png",
+   "etag": "d6834ee0bb71a5b72f4a4096f1a2e0a3"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0313_1.png",
+   "etag": "4e641246390d53f0aedba432f44a6ef0"
+  }
+ },
+ "MCUCXR_0338_1": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0338_1.png",
+   "etag": "335b6eb44f37ea14db350b89e494e369"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0338_1.png",
+   "etag": "62c272d0f82ef5c4b19c044a4a3f4ac9"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0338_1.png",
+   "etag": "95782ecd1f0354a8b59044a9e4ee64a8"
+  }
+ },
+ "MCUCXR_0367_1": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0367_1.png",
+   "etag": "4f93ec79fbc7a2abd01e5a18a52c2b14"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0367_1.png",
+   "etag": "b8de05602108e18179330b645f4ef4d4"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0367_1.png",
+   "etag": "feca54be5d93924bff5845256f355829"
+  }
+ },
+ "MCUCXR_0390_1": {
+  "radiograph": {
+   "path": "CXR_png/MCUCXR_0390_1.png",
+   "etag": "55782d58697a052e0527d758d6f8ee4b"
+  },
+  "leftMask": {
+   "path": "ManualMask/leftMask/MCUCXR_0390_1.png",
+   "etag": "5c7cee33a4c6aa2ce783c4ae37a23308"
+  },
+  "rightMask": {
+   "path": "ManualMask/rightMask/MCUCXR_0390_1.png",
+   "etag": "9b12be5715ae90b5e4ac074ea21ba517"
+  }
+ }
+}

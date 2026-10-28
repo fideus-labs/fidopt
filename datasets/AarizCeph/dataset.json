@@ -1,0 +1,133 @@
+{
+ "title": "Aariz cephalograms",
+ "description": "Two lateral cephalograms, 2D radiographs of the head seen from the side, of two orthodontic patients from one device, with 29 landmarks of bone, teeth and soft tissue placed by orthodontists (Aariz, test split).",
+ "anatomy": "head and neck",
+ "setting": "inter-patient",
+ "modalities": [
+  "xray",
+  "xray"
+ ],
+ "dimension": 2,
+ "unit": "mm",
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "10 test pairs drawn with seed 2026 among the 30 outside development, the devices in proportion: 7 ART Plus, 1 ProMax 2D and 2 ProMax with ProTouch. The 40 pairs come from the provider's test images of the three devices whose pixel size holds; the 10 development pairs are 7 ART Plus and 3 ProMax with ProTouch.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "ART Plus (BLUEX), 0.1 mm a pixel": [
+    "cks2ip8fq29zp0yuf7cxd3bz2_cks2ip8g62b7l0yufg4h03k4a",
+    "cks2ip8fq2a040yufdl20fomx_cks2ip8g12auj0yuf0ivx85x6",
+    "cks2ip8fr2a2r0yuf718nerfe_cks7u9tyf5z5g0yto3kvl0waz",
+    "cks2ip8fr2a4p0yuffc5t82n9_cks2ip8fz2anl0yufe59x6gbe",
+    "cks2ip8fs2a5o0yuf57hj23ih_cks2ip8g32avx0yuf1buw82up",
+    "cks2ip8ft2a9z0yuff4zy2rlu_cks2ip8fz2aq80yuf2pz61jh3",
+    "cks2ip8ft2aa90yuf097z2qmt_cks2ip8g62b7b0yuffrlb7xa1",
+    "cks2ip8ft2abx0yufa6de8q13_cks2ip8fz2aqd0yufezrmgjit",
+    "cks2ip8fw2aea0yuf1cv2clb1_cks2ip8fy2ajz0yufh35h14xu",
+    "cks2ip8fx2agi0yufhc8i501s_cks2ip8g02arm0yufhgwvdwo2",
+    "cks2ip8fx2ahw0yufhn9xb0jn_cks2ip8fz2anv0yufdoup0vpn",
+    "cks2ip8fy2al80yuf9w4x9x27_cks2ip8g52b3u0yuf558g4ihc",
+    "cks2ip8fy2amm0yufgnfi05dg_cks2ip8fq29zz0yuf15jsfhlu",
+    "cks2ip8fz2ao00yuf0p085exq_cks2ip8g42b030yufalnk3n9m",
+    "cks2ip8fz2ap40yufh17426v6_cks2ip8g32awh0yuf4laacm47",
+    "cks2ip8fz2aqi0yufd759dhwz_cks2ip8g02arh0yufgha87gam",
+    "cks2ip8g02asq0yuf59owfht0_cks2ip8fy2aju0yuf8lqu1038",
+    "cks2ip8g12auy0yufg7dscg3r_cks2ip8fy2ald0yufglun6tq4",
+    "cks2ip8g32aw20yufcvum9zg4_cks2ip8fw2aek0yufd5l89lt6",
+    "cks2ip8g32ax10yufafcahymx_cks2ip8fp29yl0yuf6ry9266i",
+    "cks2ip8g42aze0yuffg2368n3_cks2ip8fy2ak90yuf23jt2wlv",
+    "cks2ip8g42b0d0yufb9vwfwlc_cks2ip8fr2a5e0yuf2k3vg7m5",
+    "cks2ip8g42b0s0yuf23y8917i_cks2ip8g32av80yuf73500e1b",
+    "cks2ip8g62b6w0yuffpy96gut_cks7u9tyf5z5l0yto9w6200ja",
+    "cks2six6b2eqx0yuf8xmh1f10_cks2ip8fx2ai10yuf60ue28fy",
+    "cks7u9tyg5z7j0ytobkyxce57_cks2ip8fr2a3g0yufgxtf43y5",
+    "cks7w6yay4sp00yrp1ebg8fol_cks2ip8g72bas0yuf5i1scd3h"
+   ],
+   "ProMax 2D (Planmeca), 0.139 mm a pixel": [
+    "cl5lc0isc127g072u23n3bcec_cl5lc0isd1298072u53z31emu",
+    "cl5lc0isc127k072u64uvg8es_cl5lc0ise12bw072u5qa90f12",
+    "cl5lc0isd128w072u4hvg4n8y_cl5lc0ise12bs072u9zb31kau"
+   ],
+   "ProMax with ProTouch (Planmeca), 0.139 mm a pixel": [
+    "cl5lg05uc0162074kcqzl2n56_cl5lg05ue0182074k2efjh49e",
+    "cl5lg05uc016m074k8tltapbp_cl5lg05uf019m074k8q27h7oy",
+    "cl5lg05uc0172074kbu3r0s02_cl5lg05ul01gm074k2rztekih",
+    "cl5lg05ud017a074k37pdhlni_cl5lg05ur01lm074kaznu2ncg",
+    "cl5lg05ue018u074kaazdbrpb_cl5lg05ul01g6074k007y5xhr",
+    "cl5lg05uj01cy074kbtgnglzs_cl5lg05up01k2074khosl9t1j",
+    "cl5lg05ul01ga074kg2k84v0q_cl5lg05uc016y074kh0952gjo",
+    "cl5lg05ul01gq074kb4xm8mml_cl5lg05un01hm074k3dwy9l5q",
+    "cl5lg05up01jy074kdce33nfb_cl5lg05uh01c6074k074j7dur",
+    "cl5lg05uq01ka074k6w2h75zi_cl5lg05ug01b2074kf0h42t6e"
+   ]
+  }
+ },
+ "development": [
+  "cks2ip8fr2a4p0yuffc5t82n9_cks2ip8fz2anl0yufe59x6gbe",
+  "cl5lg05ul01gq074kb4xm8mml_cl5lg05un01hm074k3dwy9l5q",
+  "cks7u9tyg5z7j0ytobkyxce57_cks2ip8fr2a3g0yufgxtf43y5",
+  "cks2ip8fx2ahw0yufhn9xb0jn_cks2ip8fz2anv0yufdoup0vpn",
+  "cl5lg05ud017a074k37pdhlni_cl5lg05ur01lm074kaznu2ncg",
+  "cks2ip8fy2al80yuf9w4x9x27_cks2ip8g52b3u0yuf558g4ihc",
+  "cks2ip8fr2a2r0yuf718nerfe_cks7u9tyf5z5g0yto3kvl0waz",
+  "cks2ip8g42aze0yuffg2368n3_cks2ip8fy2ak90yuf23jt2wlv",
+  "cl5lg05uc016m074k8tltapbp_cl5lg05uf019m074k8q27h7oy",
+  "cks2ip8g32aw20yufcvum9zg4_cks2ip8fw2aek0yufd5l89lt6"
+ ],
+ "truth": {
+  "landmarks": "the 29 cephalometric landmarks of the dataset's senior orthodontists' file on each image, 15 of bone, 8 of teeth and 6 of soft tissue: traced by two junior orthodontists each on their own, then reviewed and corrected by two senior orthodontists (Khalid et al. 2025)",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.6084/m9.figshare.27986417",
+  "https://doi.org/10.1038/s41597-025-05542-3",
+  "https://arxiv.org/abs/2212.04808",
+  "https://github.com/manwaarkhd/aariz"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Pool. 1000 patients aged 12 to 62 in orthodontic treatment in Islamabad, imaged with seven devices; the provider splits them into 700 training, 150 validation and 150 test images. Only test images are used: a detector trained on the training split knows that split's truth.",
+  "Pairs. A device's test images, in the order of sha256(\"2026:AarizCeph:<id>\"), are paired two by two, each patient in one pair, one ART Plus image left over: 27 ART Plus, 3 ProMax 2D and 10 ProMax with ProTouch pairs.",
+  "Unit. Millimetres on the radiograph, from the pixel size the provider gives for each device in cephalogram_machine_mappings.csv; the paper's table 2 prints 1.139 mm for the ProMax 2D, the CSV 0.139. prepare.py gives the ProMax JPEGs that 0.139 mm in place of their 199 dpi (0.128 mm), the size at which their anatomy matches the ART Plus.",
+  "Devices. At those sizes sella to nasion measures 61 to 83 mm on every ART Plus, ProMax 2D and ProMax with ProTouch image, and six other distances agree within 3%. The four other devices give medians of 24, 30, 45 and 118 mm: their files are at another scale than the CSV gives, so they are left out.",
+  "Images. As delivered, with the cephalostat's ear rods and nasion rest. The ART Plus PNGs show the face and the front of the skull, several with horizontal line artefacts, in three equal 8-bit components a pixel; the ProMax grey JPEGs show the whole head. No mask.",
+  "Truth. Two junior orthodontists traced each image on their own, then two seniors corrected the tracings. The corpus takes the senior file, not the mean of both that the paper takes, which keeps half of each correction. 55% of the senior points sit where the juniors' mean put them; the others moved a median of 0.68 mm, 251 of the 29,000 by more than 5 mm.",
+  "Precision. On a subset of 100 images read again, the seniors' second reading differs from their first by a mean of 1.21 and 1.35 mm, the juniors' by 1.47 and 1.65 mm: a point is good to a little over a millimetre.",
+  "Alignment. Each image keeps its own grid and pixels. The moving image's header carries one translation from elastix mutual information, the best of several starts, no annotation used. Every head faces the same way in the cephalostat: a rigid fit turns them by under half a degree.",
+  "Baseline. With no registration the 10 test pairs score a TRE of 12.6 mm (6.2 to 26.4), rTRE 0.040, and a 95th percentile of 19.2 mm on average, against 3.8 mm after an affine fit on the points. That is about ten times the seniors' repeat error.",
+  "Coverage. The 29 points lie on the face, the jaws and the skull base: nothing scores the cranial vault, the back of the head, the spine or the image between the points.",
+  "Outside numbers. None: the paper and its challenge, CEPHA29 (2023), rank landmark detection, and the pairing is ours."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.txt",
+   "moving_landmarks": "moving_landmarks.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
+ "cases": [
+  "cks2ip8fq2a040yufdl20fomx_cks2ip8g12auj0yuf0ivx85x6",
+  "cks2ip8fs2a5o0yuf57hj23ih_cks2ip8g32avx0yuf1buw82up",
+  "cks2ip8ft2a9z0yuff4zy2rlu_cks2ip8fz2aq80yuf2pz61jh3",
+  "cks2ip8ft2aa90yuf097z2qmt_cks2ip8g62b7b0yuffrlb7xa1",
+  "cks2ip8fz2ao00yuf0p085exq_cks2ip8g42b030yufalnk3n9m",
+  "cks2ip8g12auy0yufg7dscg3r_cks2ip8fy2ald0yufglun6tq4",
+  "cks7w6yay4sp00yrp1ebg8fol_cks2ip8g72bas0yuf5i1scd3h",
+  "cl5lc0isd128w072u4hvg4n8y_cl5lc0ise12bs072u9zb31kau",
+  "cl5lg05uc0162074kcqzl2n56_cl5lg05ue0182074k2efjh49e",
+  "cl5lg05up01jy074kdce33nfb_cl5lg05uh01c6074k074j7dur"
+ ]
+}

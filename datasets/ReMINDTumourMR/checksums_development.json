@@ -1,0 +1,22 @@
+{
+ "ReMIND-010/image.ome.zarr": "de67ea90fcb79103f4328cf415d9058273c2c44ca214c8a95687bddff2c4840b",
+ "ReMIND-010/truth/labels.ome.zarr": "ec98e6c27c2bf6084621eb5cebfcc6d32aad8662ae89e99dca05d629a75f4fc4",
+ "ReMIND-013/image.ome.zarr": "115013bbcb0747ce24eecf35908c24c93d474cf4598b5eb44ffd2f57685f9186",
+ "ReMIND-013/truth/labels.ome.zarr": "f450c69cf0e4c7704f9d28f14bd41f4d7c8d126f5947fe30474dd11d6de5de3f",
+ "ReMIND-027/image.ome.zarr": "2bfa5a43435de046084339449a3cd0fc867894a7fbca4e6313eaf400ab8155a7",
+ "ReMIND-027/truth/labels.ome.zarr": "37f0bd84a725b7bfb685c263b3014b14dbb5837d1c0c5ddc61df7ddc5e70b54e",
+ "ReMIND-029/image.ome.zarr": "1e73f14f2df9249a169872e01ba0e7d057b8431ca2d5f515a9e5344bdd88129e",
+ "ReMIND-029/truth/labels.ome.zarr": "10f235e3ff1835507e27a53ba70f600d9765d2dd3e5325c58ddd0bbd3dea12ea",
+ "ReMIND-050/image.ome.zarr": "f4c714500d28c92d6ea9de7b5a4383b0355d24eb1d7780267ef2340f3129a508",
+ "ReMIND-050/truth/labels.ome.zarr": "ef1cb25929d4ee96443262f428a1db400d34355a5e87d2914209b27ba7c3082b",
+ "ReMIND-054/image.ome.zarr": "53aebedde59ad2c5f1a1a8fa256c56877938d7517b5599b230495ab1f5362600",
+ "ReMIND-054/truth/labels.ome.zarr": "3e2f20ea09a9d6bec1314070c4bcdb60878efe541fdb11b53c441034d612c7de",
+ "ReMIND-094/image.ome.zarr": "000e68c6a49cbf912e701923edf162b1850e55f959f7ac465db86c5abe5b0d4a",
+ "ReMIND-094/truth/labels.ome.zarr": "aac4050a0ceee45e5e44c27926221936ff1fb20047ba725c971de8871afdad46",
+ "ReMIND-100/image.ome.zarr": "52590b35cc7da8a88e87646e81cba86b28d9bef73aa5b7002fca69e79031ff08",
+ "ReMIND-100/truth/labels.ome.zarr": "8ef8ec830354f0e463dbb930c13c286e3325093566a2717bb11b8e01bfa6e057",
+ "ReMIND-105/image.ome.zarr": "857c09a0762bf6f2b2e3e28e8112d0550361db7f8cb93417ec4c2e6e7f1b0e1c",
+ "ReMIND-105/truth/labels.ome.zarr": "b3719bd5dd2335abf010fc582094f63cee15e0282e29376ab76f7c1e900c8513",
+ "ReMIND-112/image.ome.zarr": "ee9f924fe414e61447091e0289b66f894b2e9fd1841a16efc381d5be187c435d",
+ "ReMIND-112/truth/labels.ome.zarr": "1caec053d997eff120a826beca17679b5f909cd37fad2bc8ccdd98250ede3e71"
+}

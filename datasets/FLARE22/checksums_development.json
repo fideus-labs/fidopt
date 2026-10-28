@@ -1,0 +1,22 @@
+{
+ "FLARE22_Tr_0002/image.ome.zarr": "d35c66bf1804b1befb32229faac674b65b9bdc78fd0c4638d449fd055eb1cf22",
+ "FLARE22_Tr_0002/truth/labels.ome.zarr": "d7cb6477e477e5333763fdf6057058a1869e185dcb0b0dee4130cf2932bc3d1b",
+ "FLARE22_Tr_0005/image.ome.zarr": "2fcee7bc61336d3a9505ffb72ab935233bece5367f9604266040a6c7058bab98",
+ "FLARE22_Tr_0005/truth/labels.ome.zarr": "c0df4e1dc6bea991496e1036f6a0085fd134915afe189675a03306460bfccc64",
+ "FLARE22_Tr_0006/image.ome.zarr": "523e2d3be29bf6a3dfeb68383ef6a051d5f41839f34d58cd1aa8a1337b68cfed",
+ "FLARE22_Tr_0006/truth/labels.ome.zarr": "4d632f191394505042725231b346d0f44d4fd89989d6908f324847f6cf367488",
+ "FLARE22_Tr_0015/image.ome.zarr": "bc404179609fee5c56b39c08322d8f71b0c534d1cca7facea3c64378f5e9874a",
+ "FLARE22_Tr_0015/truth/labels.ome.zarr": "81213fbd429e5d43059bfd5be6b90e700d42b74854098efa6c799123249b576c",
+ "FLARE22_Tr_0022/image.ome.zarr": "8451d739efe19e220a0df8452af783cc152ae1fa3eb6851977dccf0bda3a8118",
+ "FLARE22_Tr_0022/truth/labels.ome.zarr": "aa5e538b569ab6052e17114c02969c56d9e28bca7c49c5016714b2931175ce28",
+ "FLARE22_Tr_0023/image.ome.zarr": "67af5973907c851c0083c12876791f48a9f3efde8e07f6de47552d68e087867c",
+ "FLARE22_Tr_0023/truth/labels.ome.zarr": "376d959b93b570241c3f38de0494659ca93b5107db6ab807ab8ab16b07723f34",
+ "FLARE22_Tr_0031/image.ome.zarr": "b687749a2a1da72c8399f9dfc6853819fac77595301ff09d6a2d57a946dd8e44",
+ "FLARE22_Tr_0031/truth/labels.ome.zarr": "01d0fbdeb79c4b5ffa630a1650739c61e0fd50e088674c37db6dc2dbdca07142",
+ "FLARE22_Tr_0035/image.ome.zarr": "70bbab9bc78143227e5c67302cbd0ff54bbff18dd395407368b5927b8e15bbc0",
+ "FLARE22_Tr_0035/truth/labels.ome.zarr": "2bb33c6b608d334f138ba9e844dba2298f2cc571e891fde1cae29070ab30f935",
+ "FLARE22_Tr_0039/image.ome.zarr": "5aeee57ec3142e887b911e0987dbfa2f5acbf680fceec936146031f19b4e1f0e",
+ "FLARE22_Tr_0039/truth/labels.ome.zarr": "99dddc73d3f28427e60363d4fc386fb4bc3b6c93589cce56f0603ce5ac63e12d",
+ "FLARE22_Tr_0040/image.ome.zarr": "2a4240ba775b793b6e9f682a1a4dc097f96697fdfa3444d882543e0b9e0b21d0",
+ "FLARE22_Tr_0040/truth/labels.ome.zarr": "ab46d517e0c6086749331149a77339975a3141435c7d005cb0ce88a9c790e651"
+}

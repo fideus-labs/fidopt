@@ -1,0 +1,65 @@
+{
+ "title": "NaF PROSTATE PET-CT, CT to sodium fluoride PET",
+ "description": "Low-dose CT (source) and 18F-sodium fluoride bone PET in body-weight SUV (target) of one prostate cancer patient's PET/CT session on a Philips Gemini TF, the CT brought onto the PET grid through their shared scanner frame (NaF PROSTATE collection).",
+ "task": "synthesis",
+ "anatomy": "whole body",
+ "modalities": [
+  "ct",
+  "pet"
+ ],
+ "aligned": true,
+ "split": "All nine patients are test cases, one study each, the first by date: the collection holds nine, so none is left for development. Their repeat baselines and follow-up studies are not used.",
+ "draw": {
+  "seed": 2026,
+  "count": 9
+ },
+ "development": [],
+ "cases": [
+  "NaF-PROSTATE-01-0001",
+  "NaF-PROSTATE-01-0002",
+  "NaF-PROSTATE-01-0003",
+  "NaF-PROSTATE-01-0004",
+  "NaF-PROSTATE-01-0005",
+  "NaF-PROSTATE-01-0006",
+  "NaF-PROSTATE-01-0007",
+  "NaF-PROSTATE-01-0008",
+  "NaF-PROSTATE-01-0009"
+ ],
+ "truth": {
+  "target": "the attenuation-corrected 18F-NaF PET of the same PET/CT session in body-weight SUV, aligned by the scanner frame",
+  "quality": {
+   "target": "provider"
+  },
+  "dynamic_range": 20
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/naf-prostate/",
+  "https://doi.org/10.7937/K9/TCIA.2015.ISOQTHKO",
+  "https://services.cancerimagingarchive.net/nbia-api/services/v1/getSeries?Collection=NaF%20PROSTATE"
+ ],
+ "access": "open",
+ "licence": "CC BY 3.0",
+ "spdx": "CC-BY-3.0",
+ "use": "open",
+ "notes": [
+  "Patients. Nine men with prostate cancer and known or suspected bone metastases, imaged on a Philips Gemini TF PET/CT between 2005 and 2007, 3 mCi of 18F-sodium fluoride prescribed (112 to 193 MBq in the headers). A case is the patient's first study date.",
+  "Pairs. The attenuation-corrected whole-body PET ('[WB_CTAC] Total Body', 4 mm voxels) and the low-dose CT of its study and frame of reference (120 kV, 5 mm slices, 600 mm field), 117 to 143 minutes after the injection. NaF-PROSTATE-01-0001 has no whole-body pass: its PET is the last of three passes over the trunk, 57 minutes after the injection. On NaF-PROSTATE-01-0008 the 600 mm CT misses five slices and the complete 450 mm reconstruction of the same acquisition is used; 11% of its voxels over 0.3 SUV, the arms mostly, fall outside its field and the mask.",
+  "Alignment. Nothing is registered: the CT is resampled onto the PET grid through the shared frame of reference with a cubic B-spline, air outside it, and rounded to whole Hounsfield units (the spline undershoots below -1024 HU at the body's edge).",
+  "Target. Body-weight SUV from the PET's Bq/mL and its dose, weight and decay information (AutoPET_CTPET_Syn.suv_factor). The headers of NaF-PROSTATE-01-0001 to 0003 name fluorodeoxyglucose, a protocol default (the others sodium fluoride): the collection is NaF only, and the images show the skeleton's uptake, not FDG's.",
+  "Uptake. NaF marks bone turnover: the skeleton, the metastases, degenerative joints and the bladder's urine are bright, soft tissue is near 0.5 SUV. A metastasis the CT barely shows counts against every method.",
+  "Mask. The body where both images hold data, lungs included (AutoPET_CTPET_Syn.body), 67 to 100 litres.",
+  "Range. A dynamic range of 20 SUV, as in the other CT to PET datasets; bone metastases and the bladder reach 28 to 114 SUV, past it.",
+  "Baseline. On the nine test cases a constant at the target's median inside the mask scores an MAE of 0.6 (0.5 to 0.9) SUV, a PSNR of 21.5 (14.4 to 26.5) dB and an SSIM of 0.64 (0.59 to 0.68).",
+  "Ranked apart. Nine patients give nine test cases, where a main leaderboard needs ten, and no development case.",
+  "Overlap. No other descriptor names this collection or its patients."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "CT.nii.gz",
+   "target": "SUV.nii.gz",
+   "mask": "mask.nii.gz"
+  }
+ },
+ "licence_note": "TCIA releases every series of NaF PROSTATE (214 in the NBIA listing) under CC BY 3.0; cite the collection DOI and Kurdziel et al. (2012), J Nucl Med."
+}

@@ -1,0 +1,81 @@
+{
+ "title": "SNEMI3D sections, known in-plane deformation",
+ "description": "A mouse cortex serial-section electron microscopy image paired with a known smooth deformation of itself: it measures the recovery of a known in-plane warp, not the alignment of adjacent sections.",
+ "anatomy": "mouse cortex",
+ "setting": "same section",
+ "modalities": [
+  "electron microscopy",
+  "electron microscopy"
+ ],
+ "dimension": 2,
+ "unit": "px",
+ "aligned": true,
+ "split": "10 test sections from the provider's test stack and 10 development sections from its training stack. Both stacks come from one animal, and neighbouring sections are correlated: a stack-separated synthetic track, not an animal-independent split.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "cases": [
+  "test_z005",
+  "test_z011",
+  "test_z027",
+  "test_z028",
+  "test_z040",
+  "test_z071",
+  "test_z076",
+  "test_z080",
+  "test_z085",
+  "test_z099"
+ ],
+ "development": [
+  "train_z030",
+  "train_z006",
+  "train_z082",
+  "train_z031",
+  "train_z067",
+  "train_z049",
+  "train_z022",
+  "train_z043",
+  "train_z058",
+  "train_z016"
+ ],
+ "truth": {
+  "landmarks": "One hundred interior image points paired through the inverse of the corpus-added B-spline deformation of that same section.",
+  "quality": {
+   "landmarks": "synthetic"
+  }
+ },
+ "warp": {
+  "seed": 2026,
+  "amplitude_mm": 16,
+  "spacing_mm": 64
+ },
+ "origin": [
+  "https://zenodo.org/records/7142003",
+  "https://snemi3d.grand-challenge.org/",
+  "https://doi.org/10.1016/j.cell.2015.06.054"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0, Zenodo record 7142003",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Truth. Both sides are the same original section before the warp, since a known warp applied to a neighbouring section would not make its correspondence exact. The reference points lie at least 20 pixels inside every border, beyond the 16-pixel bound on each deformation component, and every inverse-warped point is checked inside the image.",
+  "Units. Coordinates and distances are in pixels; no physical scale is read from the uncalibrated TIFF metadata. The build fields amplitude_mm and spacing_mm hold pixel values here.",
+  "Labels. The provider's test stack has no public neurite labels, and the synthetic truth does not use them. The training stack's instance labels are not turned into a segmentation task.",
+  "Baseline. Fixed and moving are one image before the warp, so any single-modality similarity recovers it: ANTs SyN ends at 0.05 to 0.11 pixel from a start of 5.2 to 6.5 on the ten test sections. The line checks a method's convention and interpolation more than it separates methods."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_landmarks": "landmarks.csv",
+   "moving_landmarks": "landmarks.csv",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ }
+}

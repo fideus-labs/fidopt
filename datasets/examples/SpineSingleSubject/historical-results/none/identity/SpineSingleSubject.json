@@ -1,0 +1,92 @@
+[
+ {
+  "case": "sub-juntendo750w_sub-douglas",
+  "spacing": [
+   1.0,
+   0.625,
+   0.625
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 9.714965259939415,
+  "tre_before": 9.714965259939415,
+  "tre_p95": 15.040329724398944,
+  "landmarks": 10,
+  "fidopt": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "sub-mgh_sub-tokyoSkyra",
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 3.0157218986043817,
+  "tre_before": 3.0157218986043817,
+  "tre_p95": 5.41980666577054,
+  "landmarks": 10,
+  "fidopt": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "sub-poly_sub-unf",
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 2.5042098502978822,
+  "tre_before": 2.5042098502978822,
+  "tre_p95": 3.8612867223958656,
+  "landmarks": 9,
+  "fidopt": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "sub-tokyoSigna1_sub-oxfordFmrib",
+  "spacing": [
+   1.000353,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 4.608284736683725,
+  "tre_before": 4.608284736683725,
+  "tre_p95": 7.869911074414736,
+  "landmarks": 10,
+  "fidopt": "0.1.0",
+  "date": "2026-10-11"
+ },
+ {
+  "case": "sub-ucl_sub-tokyoIngenia",
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "tre": 7.090791919800131,
+  "tre_before": 7.090791919800131,
+  "tre_p95": 9.27478274439802,
+  "landmarks": 10,
+  "fidopt": "0.1.0",
+  "date": "2026-10-11"
+ }
+]

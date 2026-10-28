@@ -1,0 +1,110 @@
+{
+ "title": "UTSW-Glioma, adult glioma before surgery",
+ "description": "Brain MR of an adult with a glioma before any resection: T1, T1Gd, T2 and FLAIR as one four-channel image, registered to SRI24 and skull-stripped, with necrotic core, oedema and enhancing tumour labelled (UTSW-Glioma, TCIA).",
+ "task": "segmentation",
+ "anatomy": "brain",
+ "modalities": [
+  "mr"
+ ],
+ "channels": [
+  "t1",
+  "t1c",
+  "t2",
+  "flair"
+ ],
+ "aligned": true,
+ "split": "21 test subjects drawn with seed 2026 among the 197 outside development, then 19 development subjects, the last of the same seeded order. The pool of 216 is the 362 subjects with a label map refined by hand, less 121 whose map holds a value the provider does not describe (3 or 5), 24 whose label 1 is a shell around the tumour, and BT0848, its map off the brain.",
+ "draw": {
+  "seed": 2026,
+  "count": 21
+ },
+ "development": [
+  "BT0285",
+  "BT0196",
+  "BT0276",
+  "BT0460",
+  "BT0226",
+  "BT0602",
+  "BT0501",
+  "BT0083",
+  "BT0632",
+  "BT0491",
+  "BT0818",
+  "BT0324",
+  "BT0643",
+  "BT0361",
+  "BT0235",
+  "BT0292",
+  "BT0772",
+  "BT0835",
+  "BT0802"
+ ],
+ "truth": {
+  "labels": {
+   "1": "non_enhancing_tumour_core",
+   "2": "peritumoral_oedema",
+   "4": "enhancing_tumour"
+  },
+  "labels_about": "the dataset's three labels, 1 the necrotic tumour core, 2 the peritumoral oedema and non-enhancing infiltrated tissue, 4 the enhancing tumour: the FeTS tool's automatic map refined in 3D Slicer by trained research staff given the four sequences, reviewed by neuroradiologists and returned for revision until they accepted it",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/utsw-glioma/",
+  "https://doi.org/10.7937/dfae-1b86",
+  "https://doi.org/10.1038/s41597-026-07274-4",
+  "https://www.cancerimagingarchive.net/wp-content/uploads/UTSW_Glioma_Metadata-2-1.tsv",
+  "https://doi.org/10.1109/cvprw63382.2024.00243",
+  "https://doi.org/10.48550/arXiv.2107.02314",
+  "https://www.cancerimagingarchive.net/wp-content/uploads/BraTS2021_MappingToTCIA.xlsx",
+  "https://gdc.cancer.gov/resources-tcga-users/tcga-code-tables/tissue-source-site-codes"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The collection page gives CC BY 4.0 for the images and segmentations and for the clinical data (checked 2026-10-13). TCIA's data usage policy asks for the collection's citation (Reddy et al. 2026, doi 10.7937/dfae-1b86) and forbids any attempt to identify the patients.",
+ "notes": [
+  "Images. One examination a subject before surgery, on scanners of five makers at 0.3 to 3 T; one hospital, so the draw has no strata. The FeTS tool registered each scan to SRI24, resampled it to 1 mm and skull-stripped it, on BraTS 2021's grid. The channels T1, T1Gd, T2, FLAIR keep the provider's values, whose scales differ between scanners. No mask: the brain is the foreground.",
+  "Skull stripping. Ragged on some subjects, it cuts into tumours at the brain's surface, leaving label voxels where all four sequences are zero: 10,756 of test case BT0694's 58,356, 5,813 of BT0143's 60,818, 4,585 of development case BT0285's, 824 or fewer on the other test cases. No method sees anything there.",
+  "Truth. Trained research staff refined the FeTS tool's map by hand, and neuroradiologists sent maps back until they accepted them; one map a subject, no second reader. Refined and automatic maps agree at a median Dice of 0.988 for the whole tumour and 0.79 for the necrosis, so a method close to FeTS's networks may be favoured. Graded semi-automatic.",
+  "Labels. 4 is what enhances on the T1Gd, 1 the necrotic core, 2 the FLAIR hyperintensity, non-enhancing tumour included. The core lies mostly within the enhancing tumour but not wholly: it touches the oedema on 15 of the 17 test maps that hold it, and test case BT0233's 101 voxels of 1 lie in the oedema with no 4 at all. A glioma without enhancement is label 2 alone, as test cases BT0652, BT0694 and BT0757 are. Each label is scored on its own, not as BraTS's nested regions, so challenge numbers do not compare.",
+  "Left out. On most maps with a 3, the 3 rings every boundary, as if the map had been resampled as an image; the 24 shell maps have label 1 on the tumour's outer surface. The rule that left out BT0848 was checked only on the subjects prepared. The maps kept are those edited least: 72 % glioblastomas against 62 % of the collection.",
+  "Absent labels. Every pool map holds the oedema, 176 the enhancing tumour, 180 the necrosis. A label a case lacks is not scored there unless a method writes it, a false positive at 0. In test cases BT0191 and BT0716 the necrosis is a few voxels.",
+  "Room. Moved by one voxel, the first ten test labels keep a Dice of 0.82, 0.91 and 0.89 for the necrosis, the oedema and the enhancing tumour. The surface Dice is at 1 mm, as the provider sets no tolerance.",
+  "Outside numbers. None on these cases as scored here. The label maps are public, so a network trained on this collection may have seen these subjects.",
+  "BraTS. Not BraTS 2021's patients as far as its sources tell: its crosswalk, TCGA site codes and contributors name no UT Southwestern, though some of its hospitals are unknown. On the 20 cases built first the T1Gd correlates at most 0.48 with any of the 20 BraTS2021 cases then built, where a subject moved by a voxel keeps 0.91.",
+  "Overlap. No other dataset of the corpus holds these patients. The registration screening lists this collection: a dataset built from it must keep these test subjects among its test cases and these development subjects out."
+ ],
+ "cases": [
+  "BT0139",
+  "BT0141",
+  "BT0143",
+  "BT0145",
+  "BT0191",
+  "BT0233",
+  "BT0320",
+  "BT0364",
+  "BT0373",
+  "BT0376",
+  "BT0638",
+  "BT0652",
+  "BT0672",
+  "BT0679",
+  "BT0694",
+  "BT0716",
+  "BT0719",
+  "BT0728",
+  "BT0732",
+  "BT0757",
+  "BT0787"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii",
+   "labels": "seg.nii.gz"
+  }
+ }
+}

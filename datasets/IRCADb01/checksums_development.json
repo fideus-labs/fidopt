@@ -1,0 +1,22 @@
+{
+ "patient_02/image.ome.zarr": "d4ab2e2afd60d60f81674d4dfc8e23efc4b420fd0ad62e1feee62dc794dd943f",
+ "patient_02/truth/labels.ome.zarr": "6a429332c7bd9d5db4fe10598b65c3836482efd124618cb777e4a1140811a66e",
+ "patient_03/image.ome.zarr": "9cd01601a049045a447b57f90d063ceea84d256d14e7569f7fa7cbaf32eabee2",
+ "patient_03/truth/labels.ome.zarr": "2b86943b003d92fa4ba9753161e375b13ae864d45a1486500b9b8719756f3091",
+ "patient_05/image.ome.zarr": "95b1b5b1810c14682a2f743906df18159ce646e57d8b7890c62ed746168a5286",
+ "patient_05/truth/labels.ome.zarr": "8bd1bc2379c48eb3d9d76a93a4bc9f31752eddd46f27a3e4a38dd8898bf79f1a",
+ "patient_06/image.ome.zarr": "ba236ba21ff5503e1c831ad6a51e2b95a7eca6901c514bf81a6cbb3e113f7991",
+ "patient_06/truth/labels.ome.zarr": "0f1e91e451e5dec87237c8f3779b903dfedb7957fac0523c8ab588f23165a936",
+ "patient_07/image.ome.zarr": "8b75468067c804891fb083240a51b93be6edfb04a61e3da22414781f8cc8405e",
+ "patient_07/truth/labels.ome.zarr": "fd332675f23905a84c25829da479969818fbd9ff6788ba230a9cf37599e31941",
+ "patient_11/image.ome.zarr": "ca5fc0c0b163c9169a7415fac82e759fec2a7567c3fe5ac20b30e7066b7927a0",
+ "patient_11/truth/labels.ome.zarr": "71e254ee8abf3cbd72601d113d6f5a0804c29b02195ea5eaea84a60368a7b1e4",
+ "patient_13/image.ome.zarr": "18acedd98e43e17035621f4bf19567c5d941230e54f8d52f5837c969cf8c9adf",
+ "patient_13/truth/labels.ome.zarr": "5c81cf6415255d12442366d7d704009c3b1b48cd3fc31755f27b81b242d67118",
+ "patient_15/image.ome.zarr": "5f979ad3a75616ed8f3d7da33f5a4f321d913a05952e8d01d14fadd19cd493ce",
+ "patient_15/truth/labels.ome.zarr": "0ea143fcbbff7aa259c860f9f83e7b8f49f883b748b65493e4bdf9af4faf5dd8",
+ "patient_17/image.ome.zarr": "75144dde4efef8e78accc4034a58705e5ae777c10c2a29abe508d7d36a08d1e7",
+ "patient_17/truth/labels.ome.zarr": "ef866ce947746065a6e296824378ac17b7a28cda75a3c223701f53d1d035da0b",
+ "patient_19/image.ome.zarr": "7d08fa1b9a99dc45a428dc1c261039789e2cf747675b6ff06c86fea9973212eb",
+ "patient_19/truth/labels.ome.zarr": "fb87815b3626f900f24e13ed9a61454f5ea41400514c9ed46898a3b1903a3378"
+}

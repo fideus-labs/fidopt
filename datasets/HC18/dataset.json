@@ -1,0 +1,122 @@
+{
+ "title": "HC18, the fetal head as a sonographer measured it",
+ "description": "A 2D ultrasound image of the fetal head in its standard plane with the ellipse an experienced sonographer drew around the skull to measure the head circumference, filled: one examination of HC18 (Radboud University Medical Center, 2014 to 2015).",
+ "task": "segmentation",
+ "anatomy": "fetus",
+ "modalities": [
+  "us"
+ ],
+ "dimension": 2,
+ "unit": "mm",
+ "aligned": true,
+ "split": "30 test images drawn with seed 2026 among the 806 examinations of the provider's training set, and 30 development images from the rest; the provider's 335 test images have no published truth. One image an examination, its first (<n>_HC); one woman's two examinations cannot be told apart (notes).",
+ "draw": {
+  "seed": 2026,
+  "count": 30
+ },
+ "truth": {
+  "labels": {
+   "1": "fetal_head"
+  },
+  "labels_about": "the ellipse that best fits the head circumference, drawn on the image by an experienced sonographer during the routine examination (van den Heuvel et al. 2018), released as a closed line about 2.5 pixels wide (<n>_HC_Annotation.png) and filled here, the line included; its circumference is the head circumference that training_set_pixel_size_and_HC.csv gives",
+  "tolerance_mm": 2,
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/1327317",
+  "https://doi.org/10.5281/zenodo.1327317",
+  "https://hc18.grand-challenge.org/",
+  "https://doi.org/10.1371/journal.pone.0200412",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC6107118/"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (the Zenodo deposit's licence)",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The Zenodo deposit (record 1327317, the latest version of concept 10.5281/zenodo.1322000) gives CC BY 4.0. The challenge site states no licence and sends to the deposit; the paper (van den Heuvel et al., PLoS ONE 2018) is CC BY 4.0 too.",
+ "notes": [
+  "Truth. A filled ellipse, not an outline: the clinical head circumference measurement, which the sonographer fitted to the skull and which the paper says never fits the skull's outer edge exactly. A method that traces the skull is scored against the ellipse. In the first trimester the skull is not yet bright and the ellipse follows a faint edge.",
+  "Ellipse. The annotation is the ellipse's line drawn about 2.5 pixels wide; filled with its line, the label reaches about 1.3 pixels past the ellipse. The middle of the line gives the CSV's circumference to 0.01 mm on the four images checked (000_HC, 010_HC, 010_2HC, 500_HC).",
+  "Agreement. On the provider's 335 test images a trained medical researcher's ellipses meet the sonographer's at a Dice of 0.968, 0.975 and 0.974 by trimester and a Hausdorff distance of 0.9, 1.8 and 3.3 mm (the paper's Table 4): a method near these is as close as a second person.",
+  "Tolerance. 2 mm, about the second observer's Hausdorff distance in the second trimester, which holds most images.",
+  "Start. On the 30 test images Otsu's dark pixels score a Dice of 0.43 and a surface Dice of 0.20 at 2 mm; one constant mask, the development ellipses' pixel majority, scores 0.81 and 0.31. The head fills the middle of most images, so the Dice says little below about 0.9 and the surface Dice separates methods.",
+  "Images. 999 training images of the provider's 1334 from 551 pregnant women, GE Voluson E8 or 730, grey, mostly 800 x 540 pixels (test case 456_HC is 794 x 543, development case 500_HC 788 x 545), 0.052 to 0.326 mm a pixel as the CSV gives it, which the PNGs' own pixel size matches. Most screen text is blacked out in boxes.",
+  "Subjects. The files name the examination (n in <n>_HC, <n>_2HC), numbered in the order of the head circumference, not the woman. Routine scans fall at 12 and 20 weeks and the 1334 images come from 551 women, so a test and a development case may be one woman's two examinations; nothing released tells them apart. The provider split by examination too.",
+  "Repeats. 392_HC and 392_2HC are one file, and the annotations of examinations 243, 392, 507 and 788 repeat within their examination; one image an examination keeps one of each. SonoCorpus's copy (other file names) holds one pair of identical pixels with one annotation; in this deposit every repeated file lies within one examination.",
+  "Outside numbers. The 999 training images and their ellipses are public since 2018; HC18's leaderboard scores the hidden test set. Networks trained on the training set (SonoBase on 698 of its images) have seen the test cases. SonoCorpus's nnU-Net, trained on HC18, scores a Dice of 0.977 on the 201 training images it held out, the second observer's level: little room is left.",
+  "Overlap. No other dataset of the corpus holds fetal ultrasound, and SonoCorpus's MD5s match no HC18 image in another of its datasets."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ },
+ "cases": [
+  "015_HC",
+  "090_HC",
+  "091_HC",
+  "097_HC",
+  "100_HC",
+  "102_HC",
+  "138_HC",
+  "191_HC",
+  "207_HC",
+  "211_HC",
+  "291_HC",
+  "299_HC",
+  "336_HC",
+  "338_HC",
+  "376_HC",
+  "391_HC",
+  "429_HC",
+  "447_HC",
+  "456_HC",
+  "543_HC",
+  "557_HC",
+  "564_HC",
+  "609_HC",
+  "628_HC",
+  "690_HC",
+  "724_HC",
+  "728_HC",
+  "735_HC",
+  "790_HC",
+  "804_HC"
+ ],
+ "development": [
+  "146_HC",
+  "791_HC",
+  "689_HC",
+  "042_HC",
+  "037_HC",
+  "197_HC",
+  "434_HC",
+  "703_HC",
+  "458_HC",
+  "621_HC",
+  "685_HC",
+  "730_HC",
+  "786_HC",
+  "119_HC",
+  "632_HC",
+  "668_HC",
+  "001_HC",
+  "640_HC",
+  "608_HC",
+  "029_HC",
+  "487_HC",
+  "707_HC",
+  "802_HC",
+  "341_HC",
+  "741_HC",
+  "500_HC",
+  "561_HC",
+  "618_HC",
+  "696_HC",
+  "550_HC"
+ ]
+}

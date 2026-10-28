@@ -1,0 +1,10 @@
+{
+ "sub-glen_sub-tokyoSigna2/fixed.ome.zarr": "add5f88520a8788b0ce29bbe12b8cda016b248d90e3690e491decd400d94b4b8",
+ "sub-glen_sub-tokyoSigna2/moving.ome.zarr": "5de601137cb6ba2c064c82e2f13bc3eb17090b9773d74f1d3d1b2684de4d73c0",
+ "sub-glen_sub-tokyoSigna2/truth/fixed_landmarks.csv": "27fb08d9544a29972567f0d6e2c779cded0d3839e192adda9a17efa8c852c8f3",
+ "sub-glen_sub-tokyoSigna2/truth/moving_landmarks.csv": "6bbc1c040f3107237671c1e675dfb016227c3313d260b2930e7490740fcc7892",
+ "sub-juntendoSkyra_sub-chibaIngenia/fixed.ome.zarr": "8cb3229fa65239d1c64ed55fcb7ad71f6209c4213fc4d202b6fa828f40fcfaf0",
+ "sub-juntendoSkyra_sub-chibaIngenia/moving.ome.zarr": "b437d6f412bb0caab8bb16ccbf0958101a637e06e472a0b67bb76179a6f83260",
+ "sub-juntendoSkyra_sub-chibaIngenia/truth/fixed_landmarks.csv": "e1881c3c9c57f369ef74905ac12fe0d97450c79d1d2dd7e2d2e8377f73f6614c",
+ "sub-juntendoSkyra_sub-chibaIngenia/truth/moving_landmarks.csv": "3e0d0de55aa92da5943b502e58686ddd3657d5273008ece65be64b4072df4d56"
+}

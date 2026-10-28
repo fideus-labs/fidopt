@@ -1,0 +1,28 @@
+{
+ "case": "ID04",
+ "session": "ID04/Siemens_Espree",
+ "source_foreground_voxels": {
+  "L1": 13353,
+  "L2": 14518,
+  "L3": 16336,
+  "L4": 15276,
+  "L5": 14692,
+  "BS_L1_2": 3751,
+  "BS_L2_3": 5886,
+  "BS_L3_4": 6184,
+  "BS_L4_5": 6060
+ },
+ "maximum_binary_rounding_error": {
+  "L1": 8.379516657441854e-05,
+  "L2": 8.074432844296098e-05,
+  "L3": 7.761611777823418e-05,
+  "L4": 7.479464693460613e-05,
+  "L5": 7.283098238985986e-05,
+  "BS_L1_2": 8.14199447631836e-05,
+  "BS_L2_3": 7.814168930053711e-05,
+  "BS_L3_4": 7.522106170654297e-05,
+  "BS_L4_5": 7.337331771850586e-05
+ },
+ "ignored_overlap_voxels": 6,
+ "mask_geometry": "native voxel indices; physical headers equal within SimpleITK geometry tolerance"
+}

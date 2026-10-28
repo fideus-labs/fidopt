@@ -1,0 +1,110 @@
+{
+ "title": "TopCoW 2024",
+ "description": "Time-of-flight MR angiography (fixed) and CT angiography (moving) of the head of one patient of a stroke centre, with the arteries of the circle of Willis labelled on both (TopCoW 2024 training set).",
+ "anatomy": "brain",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "elastix-rigid",
+ "split": "10 test patients drawn with seed 2026 among the 105 eligible, then 10 different development patients. The 20 patients TopBrain holds are left out of the pool.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "topcow_001",
+  "topcow_002",
+  "topcow_003",
+  "topcow_139",
+  "topcow_051",
+  "topcow_009",
+  "topcow_014",
+  "topcow_163",
+  "topcow_031",
+  "topcow_140"
+ ],
+ "truth": {
+  "labels": {
+   "1": "ba",
+   "2": "pca_right",
+   "3": "pca_left",
+   "5": "mca_right",
+   "7": "mca_left",
+   "8": "pcom_right",
+   "9": "pcom_left",
+   "10": "acom",
+   "11": "aca_right",
+   "12": "aca_left",
+   "15": "3rd_a2"
+  },
+  "labels_about": "the dataset's voxel labels of the circle of Willis on each image, without the internal carotid arteries: basilar artery, posterior, middle and anterior cerebral arteries, posterior and anterior communicating arteries, and a third A2 where there is one (11 classes)",
+  "ica": "the dataset's labels of the two internal carotid arteries on each image, which do not cover the same length on the two: shown, never ranked",
+  "quality": {
+   "labels": "expert",
+   "ica": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/15692630",
+  "https://topcow24.grand-challenge.org/",
+  "https://arxiv.org/abs/2312.17670",
+  "https://opendata.swiss/en/terms-of-use"
+ ],
+ "access": "open",
+ "licence": "opendata.swiss 'Open use. Must provide the source. Use for commercial purposes requires permission of the data owner.'",
+ "spdx": "LicenseRef-opendata-swiss-commercial-on-request",
+ "use": "non-commercial",
+ "licence_note": "License.txt and README.txt in the archive, the Zenodo record and the paper (supplementary S3) give these terms: use for non-commercial purposes, the source given (the TopCoW paper); commercial use only with the prior permission of the data owner, the Department of Neurology of the University Hospital of Zurich (USZ). The Zenodo record itself carries no licence field.",
+ "notes": [
+  "Truth. Two doctoral researchers trained by a senior neurosurgeon labelled the vessels in virtual reality, each on half of the patients, viewing both images, uncertain cases going to the neurosurgeon or a panel; after the first 260 images a network pre-labelled and people corrected. On five patients the annotators agree at a Dice of about 0.90 a class, 0.76 to 0.89 for the communicating arteries and the third A2.",
+  "Label ends. Arteries leaving the circle are labelled up to their first major bifurcation, so where a label ends is a judgement on each image.",
+  "Carotids. The internal carotids are labelled along their whole course on the MRA but only from C7 on the CTA, the MRA's holding 3 to 4 times the volume on the first 13 cases built. No field can make those extents equal, so they form a separate label set (dice_ica, hd95_ica), shown, never ranked; the board ranks the other eleven classes.",
+  "Small vessels. The arteries are 1 to 4 mm wide, so a one-millimetre shift halves a small artery's overlap. The communicating arteries and the third A2 hold a few tens of mm³ and are often on one image only: only the classes both maps hold are scored, 7 to 10 a test pair.",
+  "Alignment. The scans come from separate scanners, frame origins up to about 1.5 m apart, both cropped to the braincase. The moving header carries one rigid start from the intensities and body masks, no vessel label used, turning the CTA by 9.58 to 38.67 degrees; a translation alone left gross rotation (Dice 0.014, HD95 8.21 mm).",
+  "Baseline. After the start the ten test pairs score a median Dice of 0.614 (0.498 to 0.745) and an HD95 of 1.61 mm (0.97 to 3.28); the carotid set 0.348 and 10.14 mm.",
+  "Images. Each keeps its native grid: the MRA, 3D time of flight mostly at 3 T, about 0.3 mm in plane and 0.6 mm slices; the CTA, in Hounsfield units, 0.37 to 0.59 mm and 0.625 to 0.75 mm. The two are separate examinations, how far apart the paper does not say.",
+  "Cohort. Patients of the University Hospital Zurich's Stroke Center in 2018 and 2019 with a suspected stroke, median age 74, without a large aneurysm in the circle or a rare variant the 13 classes cannot describe.",
+  "Overlap. TopBrain labels more vessels on 25 of these patients: the five here (008 in test; 001, 002, 003 and 014 in development) stay, and TopBrain holds the 20 others, which a larger draw here must avoid.",
+  "Outside numbers. None: the challenge ranks segmentation, not registration."
+ ],
+ "cases": [
+  "topcow_008",
+  "topcow_043",
+  "topcow_050",
+  "topcow_053",
+  "topcow_069",
+  "topcow_070",
+  "topcow_131",
+  "topcow_137",
+  "topcow_138",
+  "topcow_150"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_MRA.nii.gz",
+   "moving": "moving_CTA.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "ica": [
+     "fixed_ICA.nii.gz",
+     "moving_ICA.nii.gz"
+    ]
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its vessel labels on both images, drawn or corrected by people"
+  },
+  {
+   "task": "synthesis",
+   "how": "MRA to CTA of the same patient, after the corpus's alignment"
+  }
+ ]
+}

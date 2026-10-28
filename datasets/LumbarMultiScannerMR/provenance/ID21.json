@@ -1,0 +1,28 @@
+{
+ "case": "ID21",
+ "session": "ID21/Siemens_Amira",
+ "source_foreground_voxels": {
+  "L1": 9790,
+  "L2": 11323,
+  "L3": 11543,
+  "L4": 11863,
+  "L5": 10262,
+  "BS_L1_2": 3231,
+  "BS_L2_3": 4695,
+  "BS_L3_4": 4426,
+  "BS_L4_5": 4377
+ },
+ "maximum_binary_rounding_error": {
+  "L1": 1.4345961062645074e-05,
+  "L2": 1.3887882232666016e-05,
+  "L3": 1.3053417205810547e-05,
+  "L4": 1.2040138244628906e-05,
+  "L5": 1.1086463928222656e-05,
+  "BS_L1_2": 1.4126300811767578e-05,
+  "BS_L2_3": 1.3530254364013672e-05,
+  "BS_L3_4": 1.2576580047607422e-05,
+  "BS_L4_5": 1.1742115020751953e-05
+ },
+ "ignored_overlap_voxels": 6,
+ "mask_geometry": "native voxel indices; physical headers equal within SimpleITK geometry tolerance"
+}

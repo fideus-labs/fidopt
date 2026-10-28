@@ -1,0 +1,15 @@
+{
+ "patient_01": {"file": "9U3YBUK", "image": "a4b97ca9fced408cfbd235e6579d92d780981828", "labels": "087399edcd8a2b5bff4fb929de0e2cc3a74beb8e"},
+ "patient_02": {"file": "2ALOUEY", "image": "bb5bd7c9c6883888e69ce6de17442d10796c8205", "labels": "b536ef5245c46f7345a2d006ff1594fda962e305"},
+ "patient_03": {"file": "AKJH4XC", "image": "2a9c2d5e80d199fbbc07910e62d520dc8a5ff3f2", "labels": "fa2f12fe984bb80bbb56fe261c4fe7dcda853245"},
+ "patient_04": {"file": "A6H1UWU", "image": "7da864b951e9ff1d20f154cd35bf356eeddcaceb", "labels": "f8f348b5b8c4bef1b3c4fdde9c8bff211ef4f751"},
+ "patient_05": {"file": "89QL8JX", "image": "5cde475030501d39f0178435bcf668129ad40e44", "labels": "e2489048fb84cd0a8923d5dda2357ac518e7a5b3"},
+ "patient_06": {"file": "N6MSAZX", "image": "134c4b63178c32308cd72e2b2f48b5168588c705", "labels": "2393a9d918997176f5474130546adf1900dfa8e3"},
+ "patient_07": {"file": "SGAUHIY", "image": "760c4acdd997bc00373007c01a424aee522344e6", "labels": "069c19093dffeeb3c9d115239107810efa189ee3"},
+ "patient_08": {"file": "T0ZGPSX", "image": "1fcd3a886d5ad63de8d5978b84c228a271f6f90a", "labels": "dbc1922eec62617b97674547533ca1d26d994ce5"},
+ "patient_09": {"file": "5YO5NFY", "image": "1ad7d331227dd2c81b581c173d907561811c569e", "labels": "c6ffc104fddd554a173689a9550e46e52029509a"},
+ "patient_10": {"file": "2EGS30H", "image": "3cce60996d39b870af63f4376440871de66b79c4", "labels": "f8a9dc31c05ce0f77384d4a888db27393c7de82d"},
+ "patient_11": {"file": "A1BNW06", "image": "d27c23b774dd935882a535e186791ba557858612", "labels": "95b17b80b58f7a4a6d112070352d2f80dd065cdb"},
+ "patient_12": {"file": "K5EOZIM", "image": "17c4431c9e0617f0c93957734bbbeda333ad5d05", "labels": "618491d8fbebf191b0a2238962c6f01a7db9a68b"},
+ "patient_13": {"file": "NHY6QJ0", "image": "5150a429c8c8137bb5f6582162999739ae7d4abb", "labels": "5f263987255389e894db628986e67bf7ccf83687"}
+}

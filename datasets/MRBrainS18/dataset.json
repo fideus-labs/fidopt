@@ -1,0 +1,102 @@
+{
+ "title": "MRBrainS18",
+ "description": "Brain MR of an adult over 50 (diabetes, dementia or Alzheimer's disease, or a control with raised cardiovascular risk), T1, T1 inversion recovery and FLAIR aligned as one three-channel image, eight brain structures segmented by hand (MRBrainS18, UMC Utrecht).",
+ "task": "segmentation",
+ "anatomy": "brain",
+ "modalities": [
+  "mr"
+ ],
+ "channels": [
+  "t1",
+  "t1ir",
+  "flair"
+ ],
+ "aligned": true,
+ "split": "The challenge's test set taken whole: its 23 subjects, whose references are now public. Development: its 7 training subjects, all of them. One examination a subject.",
+ "draw": {
+  "seed": 2026,
+  "count": 23
+ },
+ "cases": [
+  "subject_10",
+  "subject_11",
+  "subject_12",
+  "subject_13",
+  "subject_15",
+  "subject_16",
+  "subject_17",
+  "subject_18",
+  "subject_19",
+  "subject_2",
+  "subject_20",
+  "subject_21",
+  "subject_22",
+  "subject_23",
+  "subject_24",
+  "subject_25",
+  "subject_26",
+  "subject_28",
+  "subject_3",
+  "subject_30",
+  "subject_6",
+  "subject_8",
+  "subject_9"
+ ],
+ "development": [
+  "subject_1",
+  "subject_27",
+  "subject_7",
+  "subject_14",
+  "subject_5",
+  "subject_29",
+  "subject_4"
+ ],
+ "truth": {
+  "labels": {
+   "1": "cerebral_cortex",
+   "2": "basal_ganglia",
+   "3": "cerebral_white_matter",
+   "4": "white_matter_hyperintensity",
+   "5": "extracerebral_csf",
+   "6": "ventricles",
+   "7": "cerebellum",
+   "8": "brainstem"
+  },
+  "labels_about": "the challenge's manual reference on the FLAIR's grid, made by experts in brain segmentation: every structure drawn on the T1 except the white matter lesions (on the FLAIR) and the outer border of the CSF (on the T1 and the T1-IR); MRBrainS13's protocol, which this set revises and extends, has trained research assistants draw every axial slice with closed freehand splines, checked and corrected by three experts. Labels 9 (infarction) and 10 (other) are not scored, as in the challenge",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.34894/E0U32Q",
+  "https://dataverse.nl/api/datasets/:persistentId/?persistentId=doi:10.34894/E0U32Q",
+  "https://mrbrains18.isi.uu.nl/",
+  "https://github.com/umcu-isi/mrbrains18",
+  "https://doi.org/10.34894/645ZIN"
+ ],
+ "access": "open",
+ "licence": "UMC Utrecht Data Access License",
+ "spdx": "LicenseRef-UMC-Utrecht-Data-Access-License",
+ "use": "ask",
+ "notes": [
+  "Cohort. 30 subjects over 50 scanned on a 3 T scanner at UMC Utrecht: patients with diabetes, dementia or Alzheimer's disease and matched controls with increased cardiovascular risk, with varying atrophy and white matter lesions (the record's readme). MRBrainS18 revises and extends MRBrainS13, whose 20 subjects it contains.",
+  "Images. The provider's bias-corrected (N4ITK) T1 and T1 inversion recovery registered to the multi-slice FLAIR, and the FLAIR, as one image of channels t1, t1ir, flair: 240 x 240 x 48 voxels of 0.958 x 0.958 x 3 mm, oblique, 32-bit floats without unit. The 3D T1 at 1 mm and the unregistered scans are not given, nor is a mask. Some T1-IR show artefacts at the bottom of the scan (the readme).",
+  "Channels. No method of the corpus takes t1, t1ir and flair yet; a method that takes a single image does not run here.",
+  "Truth. One reference a subject, made by experts; no agreement between raters is published for this set. Graded expert. The CSF label holds the venous sinuses and the falx; vessels are not segmented apart.",
+  "Ignored. Label 9 (infarction) appears on 5 test subjects (subject_24, 25, 26, 28, 30; 392 to 7,897 voxels) and 2 development subjects; label 10 on none. As in the challenge's evaluation, those voxels are taken out of the truth and of the prediction (ignore). subject_13 has no white matter lesion.",
+  "Checks. On every test subject the T1 reads white matter brighter than cortex and cortex brighter than the ventricles, and the lesions read 1.24 to 1.77 times the white matter on the FLAIR.",
+  "Room. Each structure of the test subjects moved one voxel in plane keeps a Dice of 0.57 or more; with 3 mm slices the surface Dice at 1 mm is strict.",
+  "Start. Labelling the whole head (the FLAIR's non-zero voxels) as each structure scores a mean Dice of 0.07 over the eight on the test subjects. TotalSegmentator has no brain-tissue task for MR.",
+  "Overlap. No other dataset of the corpus names MRBrainS or UMC Utrecht's brain data, and no built image has the grid of any of the 30 subjects (12,304 stores compared by size and spacing, a check that finds AbdomenDIRQA's case20 in MSD_Pancreas).",
+  "Outside numbers. The challenge ranked on these 23 subjects with labels 9 and 10 left out, Dice, HD95 and volume similarity per structure: comparable in definition, not in scoring code."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii",
+   "labels": "labels.nii.gz",
+   "ignore": "ignore.nii.gz"
+  }
+ },
+ "licence_note": "The record's terms of use are the UMC Utrecht Data Access License (PDF linked from the record): academic research only, no commercial use, no sharing with third parties, results to be reported to UMC Utrecht. Its terms of access say that downloading the files implies their acceptance; Valentin accepted the terms for the benchmark on 2026-10-25. Research board only, never uploaded, the private copy included (\"use\": \"ask\"); results computed on it are reported to UMC Utrecht. Cite the dataset as the record asks (author, year, title, DOI, version, repository) with an acknowledgement to UMC Utrecht."
+}

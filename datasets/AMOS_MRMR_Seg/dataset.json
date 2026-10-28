@@ -1,0 +1,33 @@
+{
+ "title": "AMOS MR, abdominal organs",
+ "description": "Abdominal MR of one patient with the AMOS annotations of its organs (AMOS 2022, MR part).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "AMOS_MRMR",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "abdomen",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the dataset's annotations of 15 organs, of which the MR scans hold 13 (12 or 13 in both scans of a pair)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/7262581",
+  "https://arxiv.org/abs/2206.08023"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "licence_note": "The Zenodo record states CC BY 4.0, but the archive's own dataset.json says CC-BY-SA 4.0 and the paper's appendix B.3 says CC BY-NC-SA. The record's licence is the one followed, as for AMOS_CTCT, which comes from the same archive.",
+ "notes": [
+  "Cases. The fixed images of AMOS_MRMR's pairs: a test pair's image is a test case, a development pair's a development case. The moving images are left out: their headers carry the pair's start, so they are not the images as delivered.",
+  "Intensities. The MR intensities have no common scale: the paper gives median intensities from 845 to 57422 depending on the scanner (its table 9), and the files are 16-bit integers or floats."
+ ]
+}

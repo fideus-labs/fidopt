@@ -1,0 +1,129 @@
+{
+ "title": "Prostate-MRI-US-Biopsy",
+ "description": "T2 MR (fixed) and 3D transrectal ultrasound (moving) of one patient's prostate, the MR before an MR-ultrasound fusion biopsy and the ultrasound at its start (Prostate-MRI-US-Biopsy, UCLA).",
+ "anatomy": "prostate",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "us"
+ ],
+ "aligned": false,
+ "alignment": "image-centres",
+ "split": "30 test patients drawn with seed 2026, 10% of the 842 with a contoured MR and ultrasound pair, at most 30, then 30 development patients from the 812 left. A case is the pair of each patient's first biopsy.",
+ "draw": {
+  "seed": 2026,
+  "count": 30
+ },
+ "development": [
+  "Prostate-MRI-US-Biopsy-0001",
+  "Prostate-MRI-US-Biopsy-0002",
+  "Prostate-MRI-US-Biopsy-0003",
+  "Prostate-MRI-US-Biopsy-0321",
+  "Prostate-MRI-US-Biopsy-0459",
+  "Prostate-MRI-US-Biopsy-1138",
+  "Prostate-MRI-US-Biopsy-1000",
+  "Prostate-MRI-US-Biopsy-0653",
+  "Prostate-MRI-US-Biopsy-0517",
+  "Prostate-MRI-US-Biopsy-0914",
+  "Prostate-MRI-US-Biopsy-0713",
+  "Prostate-MRI-US-Biopsy-0908",
+  "Prostate-MRI-US-Biopsy-1037",
+  "Prostate-MRI-US-Biopsy-0075",
+  "Prostate-MRI-US-Biopsy-0876",
+  "Prostate-MRI-US-Biopsy-0309",
+  "Prostate-MRI-US-Biopsy-0668",
+  "Prostate-MRI-US-Biopsy-0650",
+  "Prostate-MRI-US-Biopsy-0152",
+  "Prostate-MRI-US-Biopsy-1004",
+  "Prostate-MRI-US-Biopsy-1038",
+  "Prostate-MRI-US-Biopsy-0421",
+  "Prostate-MRI-US-Biopsy-0718",
+  "Prostate-MRI-US-Biopsy-0455",
+  "Prostate-MRI-US-Biopsy-0802",
+  "Prostate-MRI-US-Biopsy-1067",
+  "Prostate-MRI-US-Biopsy-1111",
+  "Prostate-MRI-US-Biopsy-1142",
+  "Prostate-MRI-US-Biopsy-0328",
+  "Prostate-MRI-US-Biopsy-0425"
+ ],
+ "truth": {
+  "labels": {
+   "1": "prostate"
+  },
+  "labels_about": "the prostate gland on each image, contoured semi-automatically with Eigen's tools (ProFuse on the MR, the Artemis system on the ultrasound), filled by us on each image's grid",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/prostate-mri-us-biopsy/",
+  "https://doi.org/10.7937/TCIA.2020.A61IOC1A",
+  "https://doi.org/10.1016/j.juro.2012.08.095",
+  "https://github.com/SlicerHeart/SlicerHeart/blob/master/Docs/ImageImportExport.md#eigen-artemis",
+  "https://zenodo.org/records/10069911"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Truth. Semi-automatic gland contours: the user traced the prostate on one or more planes, the software segmented the rest in 3D, and the user could move its vertices; TCIA finds them generally good, their accuracy depending on the user. A pair's two contours were drawn apart with two programs, so no registration reaches a Dice of 1: the ultrasound gland is 14% smaller to 46% larger than the MR's on the test pairs (16% larger at the median).",
+  "Left out. The ultrasound's lesion regions and the biopsy cores' MR coordinates rest on the vendor's nonrigid fusion, 3 to 4 mm on average according to TCIA: scored against them, a method would be scored against that registration.",
+  "Geometry. The ultrasound's DICOM holds no geometry: prepare.py gives it the manufacturer's convention as SlicerHeart reads it, isotropic voxels of 0.25 to 0.44 mm centred on 0, turned by the axis permutation TCIA applied to the ultrasound surfaces, which then lie on the gland on the 13 pairs checked by eye.",
+  "Alignment. The two images come on unrelated grids. The start puts their geometric centres together (image-centres), nothing optimised and no contour used, in the moving image's and gland's headers. An elastix translation on intensities left a Dice of 0.17, 0.00 on ten pairs, and is not used. The probe's angle and the deformation are left to the methods.",
+  "Baseline. With no registration the 30 test pairs start at a gland Dice of 0.62 (0.40 to 0.80) and an HD95 of 12.8 mm.",
+  "Patients. 257 of the 842 patients have more than one pair; only the first biopsy is used. The MR came 2 to 193 days before the ultrasound on the test pairs. Test pair 0289's MR is a GE scan with an endorectal coil, one of the few TCIA says came from other institutions; the rest are UCLA's 3 T Siemens scans.",
+  "Contours. The MR contours filled here match the Imaging Data Commons' DICOM SEG of the same surfaces at a Dice of 0.996 to 0.997 on the 13 pairs checked. The ultrasound surfaces are only in TCIA's STL package, behind a public link that needs no account."
+ ],
+ "cases": [
+  "Prostate-MRI-US-Biopsy-0015",
+  "Prostate-MRI-US-Biopsy-0019",
+  "Prostate-MRI-US-Biopsy-0037",
+  "Prostate-MRI-US-Biopsy-0110",
+  "Prostate-MRI-US-Biopsy-0184",
+  "Prostate-MRI-US-Biopsy-0212",
+  "Prostate-MRI-US-Biopsy-0219",
+  "Prostate-MRI-US-Biopsy-0247",
+  "Prostate-MRI-US-Biopsy-0289",
+  "Prostate-MRI-US-Biopsy-0315",
+  "Prostate-MRI-US-Biopsy-0365",
+  "Prostate-MRI-US-Biopsy-0388",
+  "Prostate-MRI-US-Biopsy-0424",
+  "Prostate-MRI-US-Biopsy-0454",
+  "Prostate-MRI-US-Biopsy-0529",
+  "Prostate-MRI-US-Biopsy-0616",
+  "Prostate-MRI-US-Biopsy-0634",
+  "Prostate-MRI-US-Biopsy-0660",
+  "Prostate-MRI-US-Biopsy-0665",
+  "Prostate-MRI-US-Biopsy-0666",
+  "Prostate-MRI-US-Biopsy-0698",
+  "Prostate-MRI-US-Biopsy-0757",
+  "Prostate-MRI-US-Biopsy-0775",
+  "Prostate-MRI-US-Biopsy-0923",
+  "Prostate-MRI-US-Biopsy-0924",
+  "Prostate-MRI-US-Biopsy-0956",
+  "Prostate-MRI-US-Biopsy-1099",
+  "Prostate-MRI-US-Biopsy-1122",
+  "Prostate-MRI-US-Biopsy-1136",
+  "Prostate-MRI-US-Biopsy-1148"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_MR.nii.gz",
+   "moving": "moving_US.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, found by a program and checked by people"
+  },
+  {
+   "task": "synthesis",
+   "how": "US to MR of the same patient, after the corpus's rigid alignment, with the deformation left"
+  }
+ ]
+}

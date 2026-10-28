@@ -1,0 +1,118 @@
+{
+ "title": "Head Neck CBCT to CT (HUST)",
+ "description": "First-day cone-beam CT (source) and planning CT (target) of one head and neck radiotherapy patient, the CBCT registered onto the CT by the corpus (Huazhong University of Science and Technology).",
+ "task": "synthesis",
+ "anatomy": "head and neck",
+ "modalities": [
+  "cbct",
+  "ct"
+ ],
+ "aligned": true,
+ "split": "15 test and 14 development patients drawn with seed 2026 from the archive's 158 patients left once HNCBCTCT's 32 registration patients are held out (draw.held_out). No patient or image is in both datasets or both splits.",
+ "draw": {
+  "seed": 2026,
+  "count": 15,
+  "held_out": [
+   "case000",
+   "case001",
+   "case002",
+   "case003",
+   "case007",
+   "case010",
+   "case022",
+   "case025",
+   "case038",
+   "case039",
+   "case046",
+   "case063",
+   "case065",
+   "case072",
+   "case080",
+   "case088",
+   "case089",
+   "case091",
+   "case092",
+   "case106",
+   "case108",
+   "case112",
+   "case116",
+   "case125",
+   "case127",
+   "case140",
+   "case150",
+   "case159",
+   "case160",
+   "case169",
+   "case187",
+   "case189"
+  ]
+ },
+ "development": [
+  "case167",
+  "case137",
+  "case047",
+  "case070",
+  "case037",
+  "case139",
+  "case184",
+  "case136",
+  "case105",
+  "case012",
+  "case045",
+  "case057",
+  "case004",
+  "case094"
+ ],
+ "truth": {
+  "target": "the patient's planning CT as delivered, on the provider's 0 to 255 scale (not Hounsfield units), the CBCT registered onto it by the corpus with IMPACT-Reg (preset Elastix_IMPACT_Jacobian)",
+  "quality": {
+   "target": "automatic"
+  },
+  "dynamic_range": 255
+ },
+ "origin": [
+  "https://zenodo.org/records/13231287",
+  "https://doi.org/10.3390/s24165447"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Registration. The archive gives each CT and CBCT in its own scanner frame. The corpus registered the CBCT onto the CT with IMPACT-Reg's Elastix_IMPACT_Jacobian preset (impact-reg-konfai 1.8.7, elastix-IMPACT 1.1.0): a mutual-information rigid stage, then a cubic B-spline on TotalSegmentator-network features, mutual information and a bending penalty. The nine cases added later used 1.8.7.dev185, without an explicit rigid stage.",
+  "Check. On the original 20 cases, the TotalSegmentator (task total) structures inside the CBCT field gave a median per-case mean Dice of 0.25 as delivered, 0.80 after the rigid stage and 0.87 after the B-spline (0.73 to 0.89); all 20 were checked by eye. The nine added were checked by transform comparisons, image overlap and overlays.",
+  "Values. Not Hounsfield units, the target's included: the provider scaled each image to 0 to 255, air at 0, by an unstated scale that changes from image to image; the most frequent value in the body reads 66 to 89 on the original 20 CTs. The MAE is in those units, PSNR and SSIM over 255.",
+  "Scale. A method that writes Hounsfield units must rescale, and part of any method's error is each CT's own scale, which nothing in the CBCT gives.",
+  "Mask. The CT's body, holes filled so that airways and sinuses count, where the transform lands inside the CBCT's grid. On the original ten test cases it leaves out 0 to 29% of the CT's body (case103's and case166's CBCTs stop near the skull base); inside it, 0.1% to 1.2% of voxels read 0 in the CBCT and tissue in the CT.",
+  "Anatomy. The CBCT is from the first day of treatment, the CT from planning: the neck bends otherwise, and the mouth and the air in it change. The registration follows only larger changes; residual misalignment, CBCT artefacts and noise count against every method.",
+  "Baseline. Inside the mask on the 15 test cases, a constant at each CT's median scores a median MAE of 10.55 (8.85 to 14.88), a PSNR of 21.58 dB and an SSIM of 0.629; the registered CBCT 10.37 (6.20 to 50.27), 25.59 dB and 0.911, beating the constant on MAE in 7 of 15. A high SSIM need not mean a low MAE.",
+  "ImpactSynth. ImpactSynth_CBCT's rows cover only the original ten test cases: a median MAE of 164.55, a PSNR of -0.92 dB and an SSIM of 0.141, far worse than the constant. Its wrapper does not rescale its CT to this 0-255 scale, a plausible but unmeasured cause: the rows are no competitive baseline.",
+  "Images. The CT from a Philips Brilliance CT Big Bore, resampled by the provider to 1 x 1 x 3 mm; the CBCT from a Varian Edge's On-Board Imager in full fan. Both cropped to 240 x 240 x 64 voxels of the head and neck, background, shoulders and couch removed.",
+  "Outside numbers. None: Peng et al. (Sensors 2024) rank rigid registrations and report no synthesis, and the segmentations and landmarks they describe are not in the archive."
+ ],
+ "cases": [
+  "case020",
+  "case023",
+  "case029",
+  "case056",
+  "case090",
+  "case100",
+  "case103",
+  "case104",
+  "case130",
+  "case133",
+  "case142",
+  "case151",
+  "case166",
+  "case175",
+  "case177"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "cbct.nii.gz",
+   "target": "ct.nii.gz",
+   "mask": "mask.nii.gz"
+  }
+ }
+}

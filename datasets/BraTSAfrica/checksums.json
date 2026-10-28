@@ -1,0 +1,22 @@
+{
+ "BraTS-SSA-00015-000/image.ome.zarr": "bde93e58c5dd94700bf9916c5722539e2175307a02ae4b1e2d374a92f8909ea2",
+ "BraTS-SSA-00015-000/truth/labels.ome.zarr": "2692f1add40c8aa9ae5204fc01dbe5590e63fefb7fb0fbba135feca234f996d5",
+ "BraTS-SSA-00025-000/image.ome.zarr": "06a53eabe5f794146707bd9bdacc11b6d4f9ac6042ff1567e0dc3a627c14d292",
+ "BraTS-SSA-00025-000/truth/labels.ome.zarr": "dafad2343c0aaa0b76fa767a4bb5a9e89c59af46206de4d987434147adc54736",
+ "BraTS-SSA-00074-000/image.ome.zarr": "7ea3a4bcec01cc09fbafa79bef6106db38dfdb494ba88395a8d069a1cbca81ba",
+ "BraTS-SSA-00074-000/truth/labels.ome.zarr": "820d6607f0f18cc3489b7fdffe306d94f3476955a2d9b1bc4d513923f9688b2c",
+ "BraTS-SSA-00092-000/image.ome.zarr": "14c31dc0d2aad04f31b5e57e48dd4c1a36b297bacee93994590d858963dd46e7",
+ "BraTS-SSA-00092-000/truth/labels.ome.zarr": "817a3f6c1da9e297f396187b03d65967d6d54ae6c1e0d1166306629e64cd7762",
+ "BraTS-SSA-00113-000/image.ome.zarr": "cbae15e7640236ae31a8ba59e73ea73a350730d0c22533a95fe495643b507025",
+ "BraTS-SSA-00113-000/truth/labels.ome.zarr": "605a3796bb3c4690c18c671c1b8e2926729dcc1e75dbde30ee46c7422af22182",
+ "BraTS-SSA-00130-000/image.ome.zarr": "f5ac37ce9695c2b9ffd019039555b726838f8abb66aa56819b498fd0915011a7",
+ "BraTS-SSA-00130-000/truth/labels.ome.zarr": "585603232d3cf68f5239577e8332e3b2869f6cd0f5d8aa51b4986790e1fc65d7",
+ "BraTS-SSA-00132-000/image.ome.zarr": "5890fd4284115063cec2703bff8c91c154783ad153f0713334e5fa4bc3f0feec",
+ "BraTS-SSA-00132-000/truth/labels.ome.zarr": "5149dce45d527677ff1721606077c34ea76d203f5ec1da358cbd61089decc90a",
+ "BraTS-SSA-00158-000/image.ome.zarr": "9139c429a89c9caf3fb1425d9ce673d331b8d3788c5e0583b1ec491426ff9766",
+ "BraTS-SSA-00158-000/truth/labels.ome.zarr": "8cf1e247f4b9368fda57d7dd10dec5e884f5b6c1621efe4f71f0ba032366d40e",
+ "BraTS-SSA-00179-000/image.ome.zarr": "42a32a71d23ec183b72de158b4021990d437e4379d6c09983a602d7cfd5215f9",
+ "BraTS-SSA-00179-000/truth/labels.ome.zarr": "920cb29df5248ebe475ce3042fd0d0b6eec92e6b49f777e3c9d321d67d2c57a7",
+ "BraTS-SSA-00220-000/image.ome.zarr": "975de0d3e290fae0215c04d4ac98eddcf7f7433bc860e29db8c4e1407d537eec",
+ "BraTS-SSA-00220-000/truth/labels.ome.zarr": "25fa4700eb1c3a48f3f073505c3b6588e7b59d5a0ae41b2eb63732d4165937ad"
+}

@@ -1,0 +1,22 @@
+{
+ "Adrenal_Ki67_Seg_001/image.ome.zarr": "54d8b996dd99459c621a879ba9a7971e248f8c3a3f658e585acf43eaf6290e2b",
+ "Adrenal_Ki67_Seg_001/truth/labels.ome.zarr": "e57381d4fd4f977846dedc9bb3eeeeab6637052d8b1ffcdb4c671e02aec929cc",
+ "Adrenal_Ki67_Seg_004/image.ome.zarr": "73172a14ba5a5a0dec34362d96bff3d9de810f7ba43ea4ec86cca7c2e6418464",
+ "Adrenal_Ki67_Seg_004/truth/labels.ome.zarr": "4cd9cb44ed92b91ee96da535edbbab9cc2c94da09d0f555d1c5204a9dfeafb76",
+ "Adrenal_Ki67_Seg_009/image.ome.zarr": "b72f579fb9abfa2007e097259f922ef85712f5c739f9a4ead12b06a21bd47583",
+ "Adrenal_Ki67_Seg_009/truth/labels.ome.zarr": "a1c771ebc3bc1a79a6087c38868f736979b19cd2f7a6baf08dea20a161dbbac8",
+ "Adrenal_Ki67_Seg_015/image.ome.zarr": "4ee8770d130d0a1bc3d41c3779b47add5df69b1acc90b207618014f68c615cf6",
+ "Adrenal_Ki67_Seg_015/truth/labels.ome.zarr": "69491cd4fe1c6772c9a13f8e91b8c5ddf0573f52fc452e5076fbf9e40da8dddf",
+ "Adrenal_Ki67_Seg_030/image.ome.zarr": "011821523cbafeb43913a1225b3f1c224eb20d19c20765a535cb44f161299c74",
+ "Adrenal_Ki67_Seg_030/truth/labels.ome.zarr": "3a78a4cd0bc4d81c027f74812af3356b0856ae36479eb21e2d1c7559a732dec9",
+ "Adrenal_Ki67_Seg_034/image.ome.zarr": "c8ed515e3b67a3abd79c7d1da67b0f17147ba669e10fa88d07be80bd1ade582f",
+ "Adrenal_Ki67_Seg_034/truth/labels.ome.zarr": "eea4370b0b00fc3b57b849d117141fc637404f1abee82c42a65b297840439df6",
+ "Adrenal_Ki67_Seg_046/image.ome.zarr": "254e9360aad47f236490dfc3945211e825b394eb6bea3e5e37d2cd38cdceecd5",
+ "Adrenal_Ki67_Seg_046/truth/labels.ome.zarr": "81dce7bcf0ffaebe8983b1bc4fb61edec2821db7e58f15017dad412a18127bb0",
+ "Adrenal_Ki67_Seg_048/image.ome.zarr": "9351ca4f68635f8be4d6a0287272ecb674d91c219c7ab5ef1a289a9a7f087ad0",
+ "Adrenal_Ki67_Seg_048/truth/labels.ome.zarr": "63367729a8338e80e542ca2e3f0d79f34bf14939c2ac0b320f3559b41dddcc21",
+ "Adrenal_Ki67_Seg_050/image.ome.zarr": "4fe37cdc1798195303c3f17639ddbc75cbb5ebc3e278feae0db1b094ef00e9f2",
+ "Adrenal_Ki67_Seg_050/truth/labels.ome.zarr": "5505023ec6cf5cd6767c786038086bfd7998e227d58633e1f27365828b4a4720",
+ "Adrenal_Ki67_Seg_053/image.ome.zarr": "31f4b1c437cd4c1611990280cf005ef261fd368d75dd33fd049b2a793bb64af0",
+ "Adrenal_Ki67_Seg_053/truth/labels.ome.zarr": "a18503a289e511bed454ff373d03f29e5b9b09ed428b1dfdb31e0b5a97e7ab63"
+}

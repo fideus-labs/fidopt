@@ -1,0 +1,6 @@
+{
+ "A26/fixed.ome.zarr": "0da58fef29d31472738a8c210fd0e5d337fa1af43c105f8f71fa1371e77c1582",
+ "A26/moving.ome.zarr": "2ad400b923bfa45ad675de367d1a7051a58fc8b576382021ef779f1df10287c7",
+ "A26/truth/fixed_labels.ome.zarr": "f99dfcf3cfd21dc81ea2ef7281ea2f49e602d11d5ad046d12408e2478cbe0a51",
+ "A26/truth/moving_labels.ome.zarr": "a989332272c984b1673365cc467364d8402cb51c4a63620158d682353dc7cc3c"
+}

@@ -1,0 +1,22 @@
+{
+ "Prostate3T-03-0001/image.ome.zarr": "22335e09741b0780246b0ce5d8011909aea58cad05c5f272ea25c2913a767a5c",
+ "Prostate3T-03-0001/truth/labels.ome.zarr": "338e1c307027378d8b292d9d1faccaa5653e18b4fff805eb2460b7cfa5f426ce",
+ "Prostate3T-03-0002/image.ome.zarr": "5fa88f98abb28be3494b8dc07ba5ebe557ebab1d8b04c1787806f43663ab7b8b",
+ "Prostate3T-03-0002/truth/labels.ome.zarr": "c710f8e8897672d6d3ca845ed707ffe8bb7f297fbcfa16c22c3230d6f9558799",
+ "Prostate3T-03-0003/image.ome.zarr": "d4b27d23c067de040937664ae6f6fca95fe5de3054a387e337257eb2ef617e5f",
+ "Prostate3T-03-0003/truth/labels.ome.zarr": "3852116e79da903def53f37c14b0d45fb7e82d96ce135ca136d30657ba52669d",
+ "Prostate3T-03-0004/image.ome.zarr": "7f074c45c38572993f0f6c95101672730ebd76f22530b978404e1914dd20e614",
+ "Prostate3T-03-0004/truth/labels.ome.zarr": "10b8192236f48b86ba6b9e582af98d78377a3b146b6647e71f8ebafc4dfc7c73",
+ "Prostate3T-03-0005/image.ome.zarr": "d592d8a5ee320373cd6a8f95deaa4d4d4e634bd915edbfa9568ba19b2db4bd93",
+ "Prostate3T-03-0005/truth/labels.ome.zarr": "e227034e8ade32b7a4dcb4abfb0983f241fd4202c54cfecbf5384f574f691ee4",
+ "ProstateDx-03-0001/image.ome.zarr": "50b7e871df858627e519df1f60c2176110b34c2541064b2397d4303cdf1c23ef",
+ "ProstateDx-03-0001/truth/labels.ome.zarr": "6c2aa0ac6ddaead046332640e6de7f3ff78ccc31d9e6602861efde61324b37f4",
+ "ProstateDx-03-0002/image.ome.zarr": "30eb7fbc6f8c7f39343763f65ab8420efc53bbd0cb21510ac2f19b9949ab78ba",
+ "ProstateDx-03-0002/truth/labels.ome.zarr": "9804c76a702bee4d61578777fcf1272b00d7ed380e8fc41440b55fd9c06f96cf",
+ "ProstateDx-03-0003/image.ome.zarr": "37830645b7f530e78f3c88edca40723d3ce01bd4361a44f4d1e937b7d3c5493c",
+ "ProstateDx-03-0003/truth/labels.ome.zarr": "d71b5c98fcd9125ecbb96c9fc7e82dbae31161595e06190dc674b0ae10e2f7a6",
+ "ProstateDx-03-0004/image.ome.zarr": "7f5657c422948cc0e7aee0f07d5e60bfd7fd96316d9770d20b4e8b339b527f8e",
+ "ProstateDx-03-0004/truth/labels.ome.zarr": "5ec5d4a91be2e8cad13a929d9784b41c10d99dd901d0631c3f5d0c5731813386",
+ "ProstateDx-03-0005/image.ome.zarr": "d69042a381ba0a9718c08d7c771fe53ca964f662a57f710397878864f5b2449d",
+ "ProstateDx-03-0005/truth/labels.ome.zarr": "c6c9aea7b5a84b2b42fe09c20399cdac93b54a306a05231c83d9a18bf603c175"
+}

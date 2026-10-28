@@ -1,0 +1,76 @@
+{
+ "title": "MR-ART (OpenNeuro ds004173), motion-corrupted T1w to still T1w",
+ "task": "synthesis",
+ "anatomy": "brain",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": true,
+ "draw": {
+  "seed": 2026,
+  "count": 11
+ },
+ "development": [
+  "sub-630780",
+  "sub-764976",
+  "sub-460834",
+  "sub-337488",
+  "sub-988484",
+  "sub-938344",
+  "sub-253306",
+  "sub-089207",
+  "sub-848092",
+  "sub-282628"
+ ],
+ "truth": {
+  "target": "the same-session still MPRAGE after the corpus rigid registration and B-spline resampling onto the headmotion2 scan, in scanner intensity units",
+  "quality": {
+   "target": "automatic"
+  },
+  "dynamic_range": 835
+ },
+ "origin": [
+  "https://openneuro.org/datasets/ds004173/versions/1.0.2",
+  "https://doi.org/10.18112/openneuro.ds004173.v1.0.2",
+  "https://doi.org/10.1038/s41597-022-01694-8"
+ ],
+ "cases": [
+  "sub-010769",
+  "sub-012322",
+  "sub-149050",
+  "sub-212152",
+  "sub-453666",
+  "sub-561646",
+  "sub-664050",
+  "sub-669067",
+  "sub-694330",
+  "sub-802945",
+  "sub-886764"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "motion.nii.gz",
+   "target": "still.nii.gz",
+   "mask": "mask.nii.gz"
+  }
+ },
+ "description": "A motion-corrupted T1-weighted brain MRI (headmotion2) and a still T1-weighted scan of the same session, rigidly registered onto it by the corpus as the target (MR-ART, OpenNeuro ds004173).",
+ "contrasts": [
+  "T1w headmotion2",
+  "T1w still"
+ ],
+ "split": "11 test subjects and 10 development subjects, drawn with seed 2026 from the 115 whose still scan the provider rates good and whose headmotion2 scan it rates medium or bad. prepare.py --pool rebuilds the list.",
+ "access": "open",
+ "licence": "CC0 1.0",
+ "spdx": "CC0-1.0",
+ "use": "open",
+ "licence_note": "The provider dataset_description.json declares CC0 and asks for citation of Narai et al., Scientific Data 9, 630 (2022).",
+ "notes": [
+  "Target. The still MPRAGE, rigidly registered by the corpus onto the headmotion2 scan and resampled once with a cubic B-spline, negative overshoots set to zero; the source is as delivered. Separate acquisitions and an imperfect registration make it no exact voxelwise truth: graded automatic and ranked apart from provider-aligned targets.",
+  "Mask. The head on the registered still scan, intersected with nonzero data in both scans, so defaced voxels and voxels outside the field are out. It depends on the target and is given to every method.",
+  "Intensities. No physical calibration is assumed. truth.dynamic_range is 835, the median of the 99.9th percentiles inside the mask of the ten test targets drawn first (567 to 955; 834 over the 11), one range for the dataset's PSNR and SSIM, as in BraTS2021_Syn.",
+  "Baseline. Inside the mask of the test cases a constant at the target's median is off by 77 to 124 on average, and the motion scan itself by 15 to 66: a method has to do better than its own input."
+ ]
+}

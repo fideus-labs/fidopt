@@ -1,0 +1,338 @@
+[
+ {
+  "file": "test/annotations/CREWED/building_alignment_adjustments/10132018-MexicoBeach.geo.tif_20181011a_RGB.geo.tif.json",
+  "bytes": 1817,
+  "sha256": "4e9937e2a39813ef9e26770b8a008eba0e4b0610f7251f0f623f19f6b0d1338a",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/annotations/CREWED/building_alignment_adjustments/10142018-MexicoBeach.geo.tif_20181011a_RGB.geo.tif.json",
+  "bytes": 822,
+  "sha256": "db65609776c7003aef33ca32d82adf172ef428ab5ecb656ebad9e2a0be7ebc25",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/annotations/CREWED/building_alignment_adjustments/20230830-SteinhatcheeRiver.geo.tif_20230831a_RGB.geo.tif.json",
+  "bytes": 5757,
+  "sha256": "204ff2694f3bf4596c3fa6c32e2ee89b9e208e1216c5f5cb2590c69f660032c9",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/annotations/CREWED/building_alignment_adjustments/20230831-Jena-SteinhatcheeRiverSouth.geo.tif_20230831a_RGB.geo.tif.json",
+  "bytes": 1484,
+  "sha256": "af580d4b671d233d156b85e3ab78360a3de0c4f36dfeea3620cf4ce11d4a5170",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/annotations/CREWED/building_damage_assessment/10132018-MexicoBeach.geo.tif_20181011a_RGB.geo.tif.json",
+  "bytes": 808540,
+  "sha256": "29e41f379cf087a95801f3d7038705e05b559b1b8d0c3c9b32b55d8c2b5cd28f",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/annotations/CREWED/building_damage_assessment/10142018-MexicoBeach.geo.tif_20181011a_RGB.geo.tif.json",
+  "bytes": 981582,
+  "sha256": "cb4fef40e7170a3dd5549138f7721ad3cd3fa3e6d028541f8274e4f2bba9f517",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/annotations/CREWED/building_damage_assessment/20230830-SteinhatcheeRiver.geo.tif_20230831a_RGB.geo.tif.json",
+  "bytes": 961224,
+  "sha256": "6ad949496e9dc362885fb2af582df6cb2ccf38797fe8e960d5f4185eda63fe23",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/annotations/CREWED/building_damage_assessment/20230831-Jena-SteinhatcheeRiverSouth.geo.tif_20230831a_RGB.geo.tif.json",
+  "bytes": 226702,
+  "sha256": "cfc73b2509e61fbf920b4f3703d15cb00d670d2606b43e7e7e4ae95554530f9b",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/annotations/UAS/building_alignment_adjustments/10132018-MexicoBeach.geo.tif.json",
+  "bytes": 8211,
+  "sha256": "f158cfdd35ee67cfcd54cd815cb388eee62e7d20f98b409f80ca1d47827168f0",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/annotations/UAS/building_alignment_adjustments/10142018-MexicoBeach.geo.tif.json",
+  "bytes": 19114,
+  "sha256": "4af28275e1509470e5a00e2d230c368e5828de7a22e265312c49e639d0d7c212",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/annotations/UAS/building_alignment_adjustments/20230830-SteinhatcheeRiver.geo.tif.json",
+  "bytes": 9743,
+  "sha256": "3826984fb836fd736f1a9996cdf6afe732b10c62a75d982143959f969501404a",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/annotations/UAS/building_alignment_adjustments/20230831-Jena-SteinhatcheeRiverSouth.geo.tif.json",
+  "bytes": 2985,
+  "sha256": "ed57ff757d9cadb18d73bba745400296846a12790d1b235142d81c542db5a299",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/annotations/UAS/building_damage_assessment/10132018-MexicoBeach.geo.tif.json",
+  "bytes": 805280,
+  "sha256": "0a444ce4149f21b2e992513ea51823f31f76304e1eea9dbadbc93357cbc25449",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/annotations/UAS/building_damage_assessment/10142018-MexicoBeach.geo.tif.json",
+  "bytes": 974633,
+  "sha256": "992fe06eb3f75f850fa460cc63a80359e889f6607e17867d37f0046c76db8bd2",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/annotations/UAS/building_damage_assessment/20230830-SteinhatcheeRiver.geo.tif.json",
+  "bytes": 963649,
+  "sha256": "25b22f54f6dfe5537651b5d2c974d27f254b89ea7ccd8532dae47c4e4fa1a112",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/annotations/UAS/building_damage_assessment/20230831-Jena-SteinhatcheeRiverSouth.geo.tif.json",
+  "bytes": 253948,
+  "sha256": "d9e353c92d15db97d0d7a7ae87aaf23fa054e42f09264f23a61dd629f67a2ade",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_alignment_adjustments/1001-Ft-Myers-Beach-Boone.geo.tif_20220930d_RGB.geo.tif.json",
+  "bytes": 7672,
+  "sha256": "560a2d910fc784ae7396d426c64ea83251c2f8e9c6e597971003d7b9ad8054e7",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_alignment_adjustments/1001-Ft-Myers-Beach-DIRT.geo.tif_20220930d_RGB.geo.tif.json",
+  "bytes": 4952,
+  "sha256": "68e9851db315b7e9704712512040ad5cb3efe7cce255d4bf78ce51c69819eb76",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_alignment_adjustments/1001-Harlem-Heights.geo.tif_20220930d_RGB.geo.tif.json",
+  "bytes": 5290,
+  "sha256": "3781e0a782ad634c95f9cf076c79a6b744f539c484ef6f5e23643c8336eb1929",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_alignment_adjustments/1001-McGregor-College-Pkwy-South.3.geo.tif_20220929a_RGB.geo.tif.json",
+  "bytes": 1008,
+  "sha256": "289f0b23083d26f81bb24cca9dfe8742a50d870ae3477c9b324b67c1640fbe02",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_alignment_adjustments/1001-Summerlin-San-Carlos.geo.tif_20220930d_RGB.geo.tif.json",
+  "bytes": 6053,
+  "sha256": "3ac4971c280a8be8cdaa95ed77c4f7636d624304a23c392f02bb4861b27f56f1",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_alignment_adjustments/1002-Ft-Myers-Beach-LCSO.geo.tif_20220930d_RGB.geo.tif.json",
+  "bytes": 1228,
+  "sha256": "ea02eca91d6a8529656c36d25874e9cdc484cfb5780eecfb51ade7f057071a0a",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_alignment_adjustments/1002-Ft-Myers-Beach-TFD.geo.tif_20220930d_RGB.geo.tif.json",
+  "bytes": 6269,
+  "sha256": "a961aa87f4cda3abc76652f4b52bf0288f92c8ba7f46c252acbeb1d72705a3ae",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_alignment_adjustments/1002-Palm-Acers.1.geo.tif_20220929a_RGB.geo.tif.json",
+  "bytes": 1647,
+  "sha256": "7234ee429b8cb4a6c8e3771eb816d452ebf2adbf65dd4d97c16d09e80bd17438",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_alignment_adjustments/1002-Palm-Acers.3.geo.tif_20220929a_RGB.geo.tif.json",
+  "bytes": 673,
+  "sha256": "70a0fec5303890babc49eceff8f8d0c67c64eb293ac6d5f633bae9bf23380d58",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_alignment_adjustments/1002-Palm-Acers.4.geo.tif_20220930d_RGB.geo.tif.json",
+  "bytes": 136,
+  "sha256": "4276ad00009312156ab0187d81d95bc2578c35c28ae26dcde896541b4d0f5f70",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_damage_assessment/1001-Ft-Myers-Beach-Boone.geo.tif_20220930d_RGB.geo.tif.json",
+  "bytes": 1820842,
+  "sha256": "d0aae98cf862e8629435a838f91677ef7675a0d6a5eb3029d3b062c0cce46733",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_damage_assessment/1001-Ft-Myers-Beach-DIRT.geo.tif_20220930d_RGB.geo.tif.json",
+  "bytes": 1598677,
+  "sha256": "2b3b7291eb093516f677b2e5280d0172ffa505a20fde978695b93a97222a6195",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_damage_assessment/1001-Harlem-Heights.geo.tif_20220930d_RGB.geo.tif.json",
+  "bytes": 1590722,
+  "sha256": "3ccdd63b0ce79b03d2d19870492a02267c4b431b71ab67c4a0727fc30941e464",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_damage_assessment/1001-McGregor-College-Pkwy-South.3.geo.tif_20220929a_RGB.geo.tif.json",
+  "bytes": 487876,
+  "sha256": "864a30b8e2310bc6d8e84d3422ba598cf8153f5c13d540a65123cd18d272bf6e",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_damage_assessment/1001-Summerlin-San-Carlos.geo.tif_20220930d_RGB.geo.tif.json",
+  "bytes": 3557656,
+  "sha256": "b888e280764fdc677d1e3c6bcc065181e5fc94d1d82a80b82e43b1351da55dce",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_damage_assessment/1002-Ft-Myers-Beach-LCSO.geo.tif_20220930d_RGB.geo.tif.json",
+  "bytes": 1341364,
+  "sha256": "7b738c4ba53be8dffad9cb5795e2703985c8f2640392b1c0d1de9161c2bf47b8",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_damage_assessment/1002-Ft-Myers-Beach-TFD.geo.tif_20220930d_RGB.geo.tif.json",
+  "bytes": 1295942,
+  "sha256": "d66a0008635423b14d357bcb859781790d1d24f69f57d46753eb9972cd5817a0",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_damage_assessment/1002-Palm-Acers.1.geo.tif_20220929a_RGB.geo.tif.json",
+  "bytes": 291335,
+  "sha256": "ecb1a3da4405daf1d5a43a6ee032ce68c0e305a22b68142f300a5c1c699ed7bf",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_damage_assessment/1002-Palm-Acers.3.geo.tif_20220929a_RGB.geo.tif.json",
+  "bytes": 126855,
+  "sha256": "d6d1e09f4a7aba87c58bc4b13cbc4a83094e44e8fc9f55efaf13105e1e42ae7c",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/CREWED/building_damage_assessment/1002-Palm-Acers.4.geo.tif_20220930d_RGB.geo.tif.json",
+  "bytes": 99201,
+  "sha256": "006adb83779f141914213bcf4048a8510a218f8cc8e1422b74e1267f04256601",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_alignment_adjustments/1001-Ft-Myers-Beach-Boone.geo.tif.json",
+  "bytes": 21112,
+  "sha256": "8b4e0b9e1631facc236721398616223b304a68d5adfed7a076ff820862bc7f56",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_alignment_adjustments/1001-Ft-Myers-Beach-DIRT.geo.tif.json",
+  "bytes": 7803,
+  "sha256": "36cd934aa2f84b2d08b787881b480da56bb58640a1b3846dd0e480607d31d4e6",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_alignment_adjustments/1001-Harlem-Heights.geo.tif.json",
+  "bytes": 12377,
+  "sha256": "0a625186ed1f1f795d13a658f0e0b78fccd3026dd8da48700fefa4d01d8f2b1f",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_alignment_adjustments/1001-McGregor-College-Pkwy-South.3.geo.tif.json",
+  "bytes": 2563,
+  "sha256": "414cf2a73fc96fa075688c3d0c148acea31517816c3dba46be1c5610a0225774",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_alignment_adjustments/1001-Summerlin-San-Carlos.geo.tif.json",
+  "bytes": 23705,
+  "sha256": "953cd9e9b830a5ed2debd8eb75c35700430a908ee4dfd6eaad7db27b5c0308f8",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_alignment_adjustments/1002-Ft-Myers-Beach-LCSO.geo.tif.json",
+  "bytes": 12835,
+  "sha256": "4f195c7f28f464d08c260188eececb51b72ad634e9745ce6e508f8519a8c3c19",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_alignment_adjustments/1002-Ft-Myers-Beach-TFD.geo.tif.json",
+  "bytes": 12878,
+  "sha256": "e16573b84261a71009fc924f7bdf1e9b86b7c39633832fc21545c463ffb2d6bf",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_alignment_adjustments/1002-Palm-Acers.1.geo.tif.json",
+  "bytes": 3991,
+  "sha256": "6d19dabbfb2550fd96847a55069aec39348e83bee26a28d114d29b59a91878f3",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_alignment_adjustments/1002-Palm-Acers.3.geo.tif.json",
+  "bytes": 2029,
+  "sha256": "2c3f800e042fcc1b6d750788457824aaaf4da722769d4da6ca61bb10d4d63893",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_alignment_adjustments/1002-Palm-Acers.4.geo.tif.json",
+  "bytes": 7617,
+  "sha256": "133fe506645289eb5123a688f52228ae150aac6bab86ed98f6568778f7bf564b",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_damage_assessment/1001-Ft-Myers-Beach-Boone.geo.tif.json",
+  "bytes": 1811736,
+  "sha256": "b7a4081b1ee719cc5c688a6288fcde7b143d79e7a78621068480dbff6090b98b",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_damage_assessment/1001-Ft-Myers-Beach-DIRT.geo.tif.json",
+  "bytes": 1590788,
+  "sha256": "2b47614b054a873f975ef446498c36204be5230aac1ad17abcc59288d4e95c4f",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_damage_assessment/1001-Harlem-Heights.geo.tif.json",
+  "bytes": 1598062,
+  "sha256": "ed7fd32a70785f4c51070aeefa3c6dfd5aae0e330003ace8b28ae2d5b5e14ee4",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_damage_assessment/1001-McGregor-College-Pkwy-South.3.geo.tif.json",
+  "bytes": 485724,
+  "sha256": "c6718a19733f9545caf84c3954c9b3be67ad2d92b8339a40fd25ad4b1b3bd4eb",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_damage_assessment/1001-Summerlin-San-Carlos.geo.tif.json",
+  "bytes": 3533022,
+  "sha256": "bb073bfa036868fdf4ee524533f5aabe9b4cd8ffc49932a1d1034c267d1a8021",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_damage_assessment/1002-Ft-Myers-Beach-LCSO.geo.tif.json",
+  "bytes": 1328884,
+  "sha256": "c5b94e926aef8b46b1060661a69118f8b211f2a2e888a3757853624447f37491",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_damage_assessment/1002-Ft-Myers-Beach-TFD.geo.tif.json",
+  "bytes": 1289511,
+  "sha256": "ba279479ef19c2bee7aecd9c71cfa52b9fbc4a62c311d424677eceb64e36b00c",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_damage_assessment/1002-Palm-Acers.1.geo.tif.json",
+  "bytes": 291819,
+  "sha256": "e8acb78d5c5780193337db0ca1ff4dbbb84eebe930d32ee93067b6554d307295",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_damage_assessment/1002-Palm-Acers.3.geo.tif.json",
+  "bytes": 126399,
+  "sha256": "46ffc453cd34cfe8cdd27dc6235887ae06272de349e5b499fc3e406df114ea70",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/annotations/UAS/building_damage_assessment/1002-Palm-Acers.4.geo.tif.json",
+  "bytes": 1167077,
+  "sha256": "19317dc2e6735b13b18da9f8c7a65136bb3c86a3ce82556bef4fa7c4289593d9",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ }
+]

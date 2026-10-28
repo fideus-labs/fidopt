@@ -1,0 +1,5 @@
+#Insight Transform File V1.0
+#Transform 0
+Transform: Euler2DTransform_double_2_2
+Parameters: -0.015025026266409818 333.15218538499045 19.96712330574468
+FixedParameters: 3411.130061864853 5144.410093307495

@@ -1,0 +1,242 @@
+{
+ "1016": {
+  "imaging-data/images/CT/1016.nii.gz": "e2a25b6b9e6ab233ca7b5bc86175fa7f-9",
+  "imaging-data/images/PT/1016.nii.gz": "67758e7e3924f29fe24957c855aa69df"
+ },
+ "1022": {
+  "imaging-data/images/CT/1022.nii.gz": "e0ed0b2e9b5261a4b2d675bb3ca7688d-11",
+  "imaging-data/images/PT/1022.nii.gz": "e6a54246e42875c87f13e1c005461f54"
+ },
+ "1042": {
+  "imaging-data/images/CT/1042.nii.gz": "27044f199a763431528790ebea00b0cc-8",
+  "imaging-data/images/PT/1042.nii.gz": "0502f1d8947745d179741817b5efc625"
+ },
+ "1056": {
+  "imaging-data/images/CT/1056.nii.gz": "4262a27ceadd2f5b799d7834c062ebda-11",
+  "imaging-data/images/PT/1056.nii.gz": "1e5ad544bb23b67f0cb346911cc0f42e-2"
+ },
+ "1075": {
+  "imaging-data/images/CT/1075.nii.gz": "7f4212a5d571f57b0aa04c0cc75f219e-10",
+  "imaging-data/images/PT/1075.nii.gz": "158681953437cbf1ae2358b94953d52e"
+ },
+ "1103": {
+  "imaging-data/images/CT/1103.nii.gz": "6942ea87c4f5f76908fcc1fc33aa9bb8-35",
+  "imaging-data/images/PT/1103.nii.gz": "74dcb8e73091658a55f1b697b4979fd3-2"
+ },
+ "1151": {
+  "imaging-data/images/CT/1151.nii.gz": "760b8587d533922b548635992f28a880-11",
+  "imaging-data/images/PT/1151.nii.gz": "836d43a95b65c08ef01e5ebc484c1526"
+ },
+ "1166": {
+  "imaging-data/images/CT/1166.nii.gz": "35b4ab9779c3eb5270ce53ddde127fc7-11",
+  "imaging-data/images/PT/1166.nii.gz": "356356f1947f0ae92c28fd789839aeba"
+ },
+ "1189": {
+  "imaging-data/images/CT/1189.nii.gz": "e2e53b21390f9f3ac0da210360997c62-10",
+  "imaging-data/images/PT/1189.nii.gz": "0111c08a0990bd743eb3bb4e9385ffad"
+ },
+ "1193": {
+  "imaging-data/images/CT/1193.nii.gz": "460d28578b1c9a9d38770a3d23b57d01-10",
+  "imaging-data/images/PT/1193.nii.gz": "072341f919656f022882845a6a77ea89"
+ },
+ "1202": {
+  "imaging-data/images/CT/1202.nii.gz": "646d9fdd0aef8ece5f1d3349483751e7-10",
+  "imaging-data/images/PT/1202.nii.gz": "dc4d6e1e297966c95faf0e58535f2bdc"
+ },
+ "1208": {
+  "imaging-data/images/CT/1208.nii.gz": "8cb76f9bbed2c00f201cb641f130a5e0-10",
+  "imaging-data/images/PT/1208.nii.gz": "d5c510b6ea21fb40fe4cfa0583e53ebf"
+ },
+ "1233": {
+  "imaging-data/images/CT/1233.nii.gz": "4106d3092504641f8ceb8a1e78f1a383-11",
+  "imaging-data/images/PT/1233.nii.gz": "e35510635f0c2ad15eb7b729262f346a"
+ },
+ "1234": {
+  "imaging-data/images/CT/1234.nii.gz": "657bfaeb48c3a70829e6b889bf0084c8-11",
+  "imaging-data/images/PT/1234.nii.gz": "5bf3a36c3b0aae31076fee17290fed35"
+ },
+ "1269": {
+  "imaging-data/images/CT/1269.nii.gz": "f2ae42cd0f1323750ec9c866b4370e13-10",
+  "imaging-data/images/PT/1269.nii.gz": "51e3f000b32fe7a6ac8ca04cb611aa8f"
+ },
+ "1277": {
+  "imaging-data/images/CT/1277.nii.gz": "01a66be621f4574af143215fdc344833-10",
+  "imaging-data/images/PT/1277.nii.gz": "48539352932ade6bed4e236cf7217541"
+ },
+ "1280": {
+  "imaging-data/images/CT/1280.nii.gz": "d031cd427bcf851f546024fd78e436eb-9",
+  "imaging-data/images/PT/1280.nii.gz": "126e10bd7fd1ba740849b196aa9ea59f"
+ },
+ "1286": {
+  "imaging-data/images/CT/1286.nii.gz": "f940b909c70a838d3ec3a328de5a057e-9",
+  "imaging-data/images/PT/1286.nii.gz": "7c35af7297b8ec3797818e6a3bb1ef18"
+ },
+ "1288": {
+  "imaging-data/images/CT/1288.nii.gz": "80a8f75d71a490aba57a81f7e6d55b95-10",
+  "imaging-data/images/PT/1288.nii.gz": "f5b19c887ce86d95654a40250e4417ea"
+ },
+ "1290": {
+  "imaging-data/images/CT/1290.nii.gz": "f50ef90dbf0a55f9cc8321eb28d602b7-12",
+  "imaging-data/images/PT/1290.nii.gz": "ca6a04f009a6c904b3215fc6579c31c9-2"
+ },
+ "1294": {
+  "imaging-data/images/CT/1294.nii.gz": "9bd51ee07e91faf887fa1c579edbc65f-11",
+  "imaging-data/images/PT/1294.nii.gz": "368d72570bd2a320ba70ab4cfb02e148"
+ },
+ "1312": {
+  "imaging-data/images/CT/1312.nii.gz": "426226afc1bc273f545cc9caf9fb7f32-10",
+  "imaging-data/images/PT/1312.nii.gz": "dbdcd0781f9b737707d6c895eeaea787"
+ },
+ "1316": {
+  "imaging-data/images/CT/1316.nii.gz": "92bb7c3fba62891a27942e6252fc5ab6-10",
+  "imaging-data/images/PT/1316.nii.gz": "ee61d81c6d593738488ecf429da3d267"
+ },
+ "1319": {
+  "imaging-data/images/CT/1319.nii.gz": "87614ba1428688ba567abc2ef2afb08f-11",
+  "imaging-data/images/PT/1319.nii.gz": "701129753a12ba5d19434f139d6e046f"
+ },
+ "1344": {
+  "imaging-data/images/CT/1344.nii.gz": "fcd3ce7857283f9a5361fc159d18448f-11",
+  "imaging-data/images/PT/1344.nii.gz": "bd9694b781631983a9d91c1cfdbe6b4a"
+ },
+ "1352": {
+  "imaging-data/images/CT/1352.nii.gz": "fc6e29801b21c30ed5a664096f47ae3b-10",
+  "imaging-data/images/PT/1352.nii.gz": "5ef6e774e6be7b17a293868c795b19ec"
+ },
+ "1368": {
+  "imaging-data/images/CT/1368.nii.gz": "fe8314a6598e87a915d810fb647f38ee-9",
+  "imaging-data/images/PT/1368.nii.gz": "73e62653ee6a2c60a7dc99c163390a4d"
+ },
+ "1380": {
+  "imaging-data/images/CT/1380.nii.gz": "a2b93c8e62cf5ee939f9a0f671df6def-11",
+  "imaging-data/images/PT/1380.nii.gz": "20e609b07b48f4ae4b1a7455db24e3b1-2"
+ },
+ "1389": {
+  "imaging-data/images/CT/1389.nii.gz": "0da454245bbf428f660917fcbe5735e0-28",
+  "imaging-data/images/PT/1389.nii.gz": "990333ca6ee2e9edbbbfd9231e646193-2"
+ },
+ "1394": {
+  "imaging-data/images/CT/1394.nii.gz": "2d36643a518a057d432986c558331fb6-10",
+  "imaging-data/images/PT/1394.nii.gz": "e895a0843d1e9c56bc914b76b15cbdc0"
+ },
+ "1385": {
+  "imaging-data/images/CT/1385.nii.gz": "3240392cb264c56e55293c8f5157eeca-9",
+  "imaging-data/images/PT/1385.nii.gz": "06faafbebfc6958e4f1a6108a22d3667"
+ },
+ "1033": {
+  "imaging-data/images/CT/1033.nii.gz": "01edb8e33903c48c0394cd7cffafeafc-9",
+  "imaging-data/images/PT/1033.nii.gz": "d252ce95dad2152071ec3edc1d1e636f"
+ },
+ "1139": {
+  "imaging-data/images/CT/1139.nii.gz": "28f57a533271d84bc99c2c9caf9f804b-9",
+  "imaging-data/images/PT/1139.nii.gz": "50035c6bd5c5d1bbf983cdd3057d7b2c"
+ },
+ "1225": {
+  "imaging-data/images/CT/1225.nii.gz": "bf1dfbb60e6584a9418366c028c4bf21-10",
+  "imaging-data/images/PT/1225.nii.gz": "d79943b6ab3a7c7e92e5cefa9613c189"
+ },
+ "1245": {
+  "imaging-data/images/CT/1245.nii.gz": "bcf7fa49707983673a73d021c66db636-8",
+  "imaging-data/images/PT/1245.nii.gz": "792277cf66241d3b2bc729ca11d9c68e"
+ },
+ "1138": {
+  "imaging-data/images/CT/1138.nii.gz": "cda8545100385998efbe74966cdf2ed8-9",
+  "imaging-data/images/PT/1138.nii.gz": "63de30c11c54734111a52bc14357e5ef"
+ },
+ "1249": {
+  "imaging-data/images/CT/1249.nii.gz": "d9e8c2475915929bcf8d10fdbb48d8bb-10",
+  "imaging-data/images/PT/1249.nii.gz": "2acfe942b336e35c5dc83e73cc64a8c8"
+ },
+ "1085": {
+  "imaging-data/images/CT/1085.nii.gz": "2917ca9171fce4fdb556e211f4e92234-10",
+  "imaging-data/images/PT/1085.nii.gz": "399ac679ceabffd6446b233222261d8c"
+ },
+ "1360": {
+  "imaging-data/images/CT/1360.nii.gz": "44ec25b883c9610fbde77a828a445cc0-10",
+  "imaging-data/images/PT/1360.nii.gz": "d974514efa73b838ffefd65889af3f80"
+ },
+ "1110": {
+  "imaging-data/images/CT/1110.nii.gz": "5109e8ba596a4836341e07a442a7dbe6-11",
+  "imaging-data/images/PT/1110.nii.gz": "089699e34bdc3c961f2d5755136dc35f"
+ },
+ "1160": {
+  "imaging-data/images/CT/1160.nii.gz": "80702abbaecd56cc6de5c79936f990d9-10",
+  "imaging-data/images/PT/1160.nii.gz": "499b98b356cdf9519a74c45537cb995b"
+ },
+ "1148": {
+  "imaging-data/images/CT/1148.nii.gz": "481eff4e71a4bc2d28571fdfb7826fad-9",
+  "imaging-data/images/PT/1148.nii.gz": "e3e898ad3f3de8ed63cd84c9ab00aed7"
+ },
+ "1096": {
+  "imaging-data/images/CT/1096.nii.gz": "80d0974733ec5c34da68276507326e62-10",
+  "imaging-data/images/PT/1096.nii.gz": "dec5c3f2ce1b3ef90ac0ac6a70034d19"
+ },
+ "1101": {
+  "imaging-data/images/CT/1101.nii.gz": "326aacd3f164f22c50e2c1240eb85f7d-10",
+  "imaging-data/images/PT/1101.nii.gz": "39db3a8166c954bc2892690771493b63"
+ },
+ "1338": {
+  "imaging-data/images/CT/1338.nii.gz": "324401766c8e2bc371f37cb1a24446e4-10",
+  "imaging-data/images/PT/1338.nii.gz": "c0fc02cfd5e4e469516a7ac409f4ebdf"
+ },
+ "1199": {
+  "imaging-data/images/CT/1199.nii.gz": "003f22e7b5325dfe3d2ecc59b6173014-10",
+  "imaging-data/images/PT/1199.nii.gz": "296edd8ec1a715f2f58f7276e54e45a4"
+ },
+ "1370": {
+  "imaging-data/images/CT/1370.nii.gz": "b4f9c7946606d4a78598d65777960dc6-10",
+  "imaging-data/images/PT/1370.nii.gz": "097b608fb6da049547cbf6ee48ff8356"
+ },
+ "1270": {
+  "imaging-data/images/CT/1270.nii.gz": "5d3ea9201bca7fce1f2f286959bef93b-9",
+  "imaging-data/images/PT/1270.nii.gz": "8a01006b46184fa3cc1e3157fbab5c73"
+ },
+ "1252": {
+  "imaging-data/images/CT/1252.nii.gz": "5a7973b38a8fc428fae334548f37d29d-11",
+  "imaging-data/images/PT/1252.nii.gz": "a77f9c4d9729381e884907bc1042d949"
+ },
+ "1190": {
+  "imaging-data/images/CT/1190.nii.gz": "2a1d5d8b2a592ca68af95b6edd1ba0f7-23",
+  "imaging-data/images/PT/1190.nii.gz": "6bfc5e52d40729973add4c0ce366e92e"
+ },
+ "1140": {
+  "imaging-data/images/CT/1140.nii.gz": "15e8a09bde8e012a893cf0be8a835657-28",
+  "imaging-data/images/PT/1140.nii.gz": "a23ea0aab66c24418ec77fafe415bab5-2"
+ },
+ "1130": {
+  "imaging-data/images/CT/1130.nii.gz": "4a802abe2a079ed1c8cf7b6027fa3fa8-11",
+  "imaging-data/images/PT/1130.nii.gz": "d60fff1383eb3845c5e63bf11962d3e5"
+ },
+ "1049": {
+  "imaging-data/images/CT/1049.nii.gz": "1492828b6aadee9d635f23ee811d2678-8",
+  "imaging-data/images/PT/1049.nii.gz": "53f42df18af3ab310becf9375cd9ec14"
+ },
+ "1077": {
+  "imaging-data/images/CT/1077.nii.gz": "df0766f5c908be96f6a0a519e327a12e-9",
+  "imaging-data/images/PT/1077.nii.gz": "6f8bcbeb5e4719849b10adf0a85fa30c"
+ },
+ "1180": {
+  "imaging-data/images/CT/1180.nii.gz": "6a424b3170837e0d1df06e0d700539ae-12",
+  "imaging-data/images/PT/1180.nii.gz": "0eba8a48ea61235b321dd5ff334e22c9"
+ },
+ "1323": {
+  "imaging-data/images/CT/1323.nii.gz": "cc723d8857a704ba6275eb7608143c0d-12",
+  "imaging-data/images/PT/1323.nii.gz": "58d96e803d9676e1a9c54d8044cbddae"
+ },
+ "1320": {
+  "imaging-data/images/CT/1320.nii.gz": "7406b5c17686030fce7781d38a3d50bf-11",
+  "imaging-data/images/PT/1320.nii.gz": "e71126489ccf6e69a753357b8f3036c7"
+ },
+ "1102": {
+  "imaging-data/images/CT/1102.nii.gz": "ce5a31c22a754016d141ab5888839157-10",
+  "imaging-data/images/PT/1102.nii.gz": "72847568c903549e970bc8fb0b47426e"
+ },
+ "1133": {
+  "imaging-data/images/CT/1133.nii.gz": "27d88780b86fce37a1b00aa022919476-11",
+  "imaging-data/images/PT/1133.nii.gz": "49808259cf5f5ac4291c6caba4bcdaf1"
+ },
+ "1144": {
+  "imaging-data/images/CT/1144.nii.gz": "77e52d5c87f0dd8717f044734ccfed33-10",
+  "imaging-data/images/PT/1144.nii.gz": "c41f85346fef1efe450909f448cff9a6"
+ }
+}

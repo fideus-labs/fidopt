@@ -1,0 +1,31 @@
+{
+ "title": "AMOS CT, abdominal organs",
+ "description": "Abdominal CT of one patient from the CT part of AMOS 2022, with the AMOS annotations of 15 organs.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "AMOS_CTCT",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "truth": {
+  "labels_about": "15 organs, the dataset's annotations",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/7155725"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "licence_note": "The Zenodo record (7262581, 7155725) says CC BY 4.0, the archive's own dataset.json says CC-BY-SA 4.0, and the paper's appendix B.3 says CC BY-NC-SA. The corpus follows the record; the owner of the benchmark decides before any commercial use.",
+ "notes": [
+  "Cases. The fixed images of AMOS_CTCT's pairs, each on its pair's side of the split. The moving images are left out: their headers carry the pair's start, so they are not the images as delivered."
+ ]
+}

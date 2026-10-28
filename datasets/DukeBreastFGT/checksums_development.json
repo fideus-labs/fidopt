@@ -1,0 +1,22 @@
+{
+ "Breast_MRI_166/image.ome.zarr": "508afa4ba5a554dead58beb6647c10d28ff0f9ea7b86fcffc12f1ec22793cf61",
+ "Breast_MRI_166/truth/labels.ome.zarr": "9506b81a1667089d941784a8930db0d3fb2cf5e568cf5efc00ea45953bcab6b5",
+ "Breast_MRI_238/image.ome.zarr": "4eeb8f70c157c03a3b08e1b189c7059f9cbf7578d1b1828b7321e56c759f6054",
+ "Breast_MRI_238/truth/labels.ome.zarr": "ec1f092eeb727828dd37c512215f0bc1f31a6876c6feccde6c48f725144e830e",
+ "Breast_MRI_320/image.ome.zarr": "6beec9d40b4d5e92260559de3663bf32f24bbffa71a5e6fbc028477037b031ad",
+ "Breast_MRI_320/truth/labels.ome.zarr": "891420d73bc4563072cadf9d9dc7acfdfc5e6204d757c7bfe682804825385d08",
+ "Breast_MRI_337/image.ome.zarr": "32f55a30b060ed2042e7f295594222d5054dad4c3e5d84e1df6c33e0d8f5b59a",
+ "Breast_MRI_337/truth/labels.ome.zarr": "dce4fafb3ff6cd0da93d7889ad89b305539987b82d1ce2b0fff3b3fdd1d96e25",
+ "Breast_MRI_525/image.ome.zarr": "ef1b6e3bf2ab4b3f742e90dd6bcf73874d55ce79a4d41aa30cd83fdec9836cb8",
+ "Breast_MRI_525/truth/labels.ome.zarr": "3058569c3a877bdc1c0f4bac77996d82a6f676e7c187bc102a0948c8fe6ab785",
+ "Breast_MRI_529/image.ome.zarr": "fbfa68f6aeb2620522108e64d6bf06ff01cf381e15fd5670d852ba33af7ae4c1",
+ "Breast_MRI_529/truth/labels.ome.zarr": "9f95457a2109dccf5ca39d5156f8822e5a1d0076d35e3db1ed6dbcd8b1c74bdb",
+ "Breast_MRI_636/image.ome.zarr": "700e2881dac78d523b7db09510bd286cc65d2271c9d0a38c2ec11368d5bd2eb0",
+ "Breast_MRI_636/truth/labels.ome.zarr": "4426e7fd1355e913e14877f9c06f43e57d9191db4869406c1f9b5d09cde90fb4",
+ "Breast_MRI_640/image.ome.zarr": "492c64e20013409016d29661026334d64b2741fe55c2332965a9aac6aecdcfea",
+ "Breast_MRI_640/truth/labels.ome.zarr": "a1efd2b751ffc2b384ef6126def059b0df2a213524a4d3bbde1e144d9ffc4ba2",
+ "Breast_MRI_723/image.ome.zarr": "7f9a878474f24e87b622207f5bd460be55fe94225ce992bb51c5a1882ce06f37",
+ "Breast_MRI_723/truth/labels.ome.zarr": "3bbb92aa362cd3a20dc6c3d63b36ddac410f11c1405b158424c86ac3939e9419",
+ "Breast_MRI_741/image.ome.zarr": "fa99a788e2a2da07ed8ebcfeaf31fa5416e0457f429c6ec4be05c08bfcef5607",
+ "Breast_MRI_741/truth/labels.ome.zarr": "c8ad7fb74fde5cb4283a5deccad26bcf7246e5fd8988c1a6e6473d1f4585acff"
+}

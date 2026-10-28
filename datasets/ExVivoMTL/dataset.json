@@ -1,0 +1,117 @@
+{
+ "title": "Ex vivo medial temporal lobe MRI (Penn)",
+ "description": "Fixed temporal lobe specimens of two donors from one brain bank, T2-weighted MR at 9.4 T and 0.2 mm, with the medial temporal lobe cortex segmented on each (OpenNeuro ds004767, Ravikumar et al. 2024).",
+ "anatomy": "brain",
+ "setting": "inter-patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 test pairs drawn with seed 2026 among the 26 pairs outside development, by brain bank: 6 from CNDR and 4 from HNL. Each specimen is in one pair only, so none is in both sets. CNDR08 and CNDR31 are left out, with no image in the space of their label map, and one HNL specimen stays unpaired.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "CNDR": [
+    "CNDR07_CNDR12",
+    "CNDR14_CNDR15",
+    "CNDR13_CNDR04",
+    "CNDR05_CNDR01",
+    "CNDR20_CNDR17",
+    "CNDR27_CNDR18",
+    "CNDR19_CNDR09",
+    "CNDR26_CNDR11",
+    "CNDR03_CNDR29",
+    "CNDR02_CNDR25",
+    "CNDR28_CNDR23",
+    "CNDR06_CNDR16",
+    "CNDR22_CNDR32",
+    "CNDR30_CNDR24",
+    "CNDR34_CNDR33",
+    "CNDR10_CNDR21"
+   ],
+   "HNL": [
+    "HNL15_HNL11",
+    "HNL12_HNL08",
+    "HNL05_HNL14",
+    "HNL19_HNL17",
+    "HNL16_HNL03",
+    "HNL20_HNL06",
+    "HNL21_HNL07",
+    "HNL10_HNL09",
+    "HNL01_HNL18",
+    "HNL13_HNL02"
+   ]
+  }
+ },
+ "truth": {
+  "labels": {
+   "1": "medial_temporal_lobe_cortex",
+   "2": "collateral_sulcus_lateral_bank"
+  },
+  "labels_about": "the release's segmentation of each specimen: interpolated between hand-traced slices or started by a network, then checked and corrected by hand on every specimen",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://openneuro.org/datasets/ds004767",
+  "https://doi.org/10.18112/openneuro.ds004767.v1.0.0",
+  "https://s3.amazonaws.com/openneuro.org/ds004767/README",
+  "https://doi.org/10.1038/s41467-024-49205-0",
+  "https://doi.org/10.1186/s40478-021-01275-7"
+ ],
+ "access": "open",
+ "licence": "CC0 (the release's dataset_description.json)",
+ "spdx": "CC0-1.0",
+ "use": "open",
+ "notes": [
+  "Pool. 55 specimens of 55 donors aged 57 to 99, most on the Alzheimer's disease continuum: 34 from the University of Pennsylvania's brain bank (CNDR) and 21 from the University of Castilla-La Mancha's (HNL), scanned ex vivo at 9.4 T. A case pairs two specimens of one bank.",
+  "Images. The release's files in the space of its segmentations, copied as they are: 0.2 mm, 32-bit floats, each on its own grid. The intensity scale differs by three orders of magnitude between specimens, the 99th percentile running from about 80 to 124,000 on the test cases, several capped at 1000. A method has to normalise each image itself.",
+  "Labels. Value 1 is the cortical ribbon from the hippocampus to the collateral sulcus; 2, the release's 3, a smaller part beside it that the release labels apart. The release names no values: the names are the corpus's reading of the paper's protocol. Its values 2 and 4, small regions at the ends of the ribbons absent from many specimens, are set to 0.",
+  "Scored region. The ribbons end on flat cuts where the protocol stops, not on an anatomical border, and only this cortex is labelled: the score says nothing of the rest of the specimen.",
+  "Alignment. None: each specimen keeps its native grid, turned to one orientation by the provider. As delivered, the ten test pairs start at a Dice of 0.33 (0.12 to 0.44), at least as good as an elastix translation on every pair (0.18, 0.00 to 0.42) and better than the image centres put together (0.29).",
+  "Baseline. ConvexAdam with MIND reached a Dice of 0.63 (0.48 to 0.74) on the test pairs, run from a former start fitted on the label maps, which handed the truth to the start (cortex Dice 0.49).",
+  "Specimens. Fixed and scanned out of the skull, the tissue is cut, torn or missing in places, and the provider mirrored specimens where needed so that all look like one side. Nothing here transfers to in vivo MR without care."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, checked and corrected by people"
+  }
+ ],
+ "cases": [
+  "CNDR05_CNDR01",
+  "CNDR06_CNDR16",
+  "CNDR07_CNDR12",
+  "CNDR20_CNDR17",
+  "CNDR27_CNDR18",
+  "CNDR30_CNDR24",
+  "HNL05_HNL14",
+  "HNL10_HNL09",
+  "HNL16_HNL03",
+  "HNL21_HNL07"
+ ],
+ "development": [
+  "CNDR14_CNDR15",
+  "CNDR13_CNDR04",
+  "CNDR03_CNDR29",
+  "HNL13_HNL02",
+  "CNDR26_CNDR11",
+  "CNDR02_CNDR25",
+  "HNL19_HNL17",
+  "CNDR22_CNDR32",
+  "HNL15_HNL11",
+  "CNDR19_CNDR09"
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "title": "AeroPath",
+ "description": "A contrast-enhanced chest CT angiography of a patient examined for lung cancer, most with disease that deforms the airways, with the airway tree labelled (AeroPath).",
+ "task": "segmentation",
+ "anatomy": "lung",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test CTs drawn with seed 2026 among the 17 outside development, and 10 development CTs, out of the dataset's 27. One CT a patient, so a patient is a test or a development case, never both.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "20",
+  "1",
+  "23",
+  "5",
+  "12",
+  "2",
+  "26",
+  "6",
+  "8",
+  "13"
+ ],
+ "truth": {
+  "labels": {
+   "1": "lung_trachea_bronchia"
+  },
+  "labels_about": "the airway tree, trachea and bronchi: the dataset's airway masks, grown by programs, corrected by hand by a trained engineer supervised by a pulmonologist, and checked case by case by a pulmonologist",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/10069289",
+  "https://github.com/raidionics/AeroPath",
+  "https://doi.org/10.1371/journal.pone.0311416",
+  "https://arxiv.org/abs/2311.01138"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The Zenodo record and the archive's own license.md say CC BY 4.0. The copy on Hugging Face (andreped/AeroPath, by one of the authors) says MIT in its card's metadata and CC BY 4.0 in its text; the MIT licence of the GitHub repository is its code's. The corpus follows the record.",
+ "notes": [
+  "Pool. 27 CT angiography scans of 27 patients undergoing tests for lung cancer at St. Olavs hospital, Trondheim (Støverud et al., PLOS ONE 2024). Most have large tumours or collapsed segments partly blocking the airways of at least one lobe; others a dilated trachea or oesophagus, emphysema or sarcoidosis.",
+  "Images. The CT, in Hounsfield units, and its airway mask are copied byte for byte. They have 0.56 to 0.82 mm in plane and slices 0.5 to 1.25 mm apart; the paper gives 0.68 to 0.76 mm in plane, but the files hold the wider range.",
+  "Truth. Region growing in FAST, or grow-cut in 3D Slicer where it leaked, drew the trachea and first branches, and BronchiNet, a network, the peripheral airways. A trained engineer supervised by a pulmonologist corrected the tree by hand, and a pulmonologist checked every case. Graded semi-automatic: as the paper says of its own results, a method close to FAST or BronchiNet may be favoured.",
+  "Coverage. The tree holds 128 ± 56 branches a scan, against 208 ± 74 in ATM'22's non-contrast training scans: disease hides branches, and the labels were made for planning bronchoscopy, not to reach the smallest airways. On a few scans the paper's network found branches the labels lack; such branches count against a method.",
+  "Lungs. The archive's lung masks stay out of the truth: neither the paper nor the README says how they were made or whether anybody checked them. On test case 3 they match TotalSegmentator's five lobes with a Dice of 0.97.",
+  "TotalSegmentator. Version 2.18's lung_airways class reaches a Dice of 0.81 on test case 3's airway tree; the paper reports 0.82 ± 0.03 for an earlier version over the 27 scans, the trachea clipped.",
+  "Outside numbers. None compare. The paper clips the trachea at the top of the lungs and uses ATM'22's measures; here the whole tree is scored by Dice, HD95 and surface Dice, which see a missed peripheral branch only by its few voxels.",
+  "Overlap. The scans are this dataset's own: no other dataset of the corpus holds them."
+ ],
+ "cases": [
+  "11",
+  "14",
+  "15",
+  "18",
+  "22",
+  "24",
+  "25",
+  "3",
+  "4",
+  "7"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

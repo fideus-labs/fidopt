@@ -1,0 +1,87 @@
+{
+ "title": "York Cardiac MRI",
+ "description": "Short-axis cardiac cine MR of a patient under 18 at end diastole (fixed) and end systole (moving), with the left ventricular cavity and myocardium drawn by hand on both (York University's cardiac MRI dataset).",
+ "anatomy": "heart",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 test pairs drawn with seed 2026 among the 23 subjects outside development, and 10 development pairs, the last ten of the same seeded order. One source, one hospital and one scanner model, and no diagnosis groups: the draw has no strata.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "pat32",
+  "pat7",
+  "pat31",
+  "pat9",
+  "pat10",
+  "pat3",
+  "pat18",
+  "pat19",
+  "pat24",
+  "pat27"
+ ],
+ "truth": {
+  "labels": {
+   "1": "left_ventricle_cavity",
+   "2": "myocardium"
+  },
+  "labels_about": "the left ventricular cavity (1) and the myocardium (2), inside the endocardial and epicardial contours drawn by hand on each slice of the two frames where both were visible",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "http://jtl.lassonde.yorku.ca/software/datasets/",
+  "https://data.nvision.eecs.yorku.ca/datasets/MRI/metadata.txt",
+  "https://data.nvision.eecs.yorku.ca/datasets/MRI/show_segs.zip",
+  "https://doi.org/10.1016/j.media.2007.12.003"
+ ],
+ "access": "open",
+ "licence": "no licence: use is free of charge, for research purposes only, and the authors ask that Andreopoulos and Tsotsos, Medical Image Analysis 2008, be cited",
+ "spdx": "LicenseRef-research-use",
+ "use": "non-commercial",
+ "licence_note": "The dataset page and the README of show_segs.zip give no licence: use is free of charge, the paper is to be cited, and the dataset 'is provided for research purposes only', without warranty. Nothing says whether pairs derived from it may be passed on; 'research purposes only' rules out commercial use. Checked on 2026-10-11 at http://jtl.lassonde.yorku.ca/software/datasets/, where the old address http://www.cse.yorku.ca/~mridataset/ leads.",
+ "notes": [
+  "Truth. One person, the first author, then a graduate student in computer science, drew every contour by hand where both the endocardium and the epicardium were visible. No clinician check, second observer or agreement is reported. The papillary muscles and trabeculae lie inside the cavity label.",
+  "Labels. prepare.py fills each contour on its slice, the closed cubic spline through its 32 points that the dataset's viewer draws: 1 inside the endocardium, 2 between it and the epicardium. Read from 1 at a pixel's centre, the contours follow the image's edges within half a pixel.",
+  "Slices. Only slices where both contours were seen carry labels. On 9 of the 10 test pairs end systole has one or two labelled slices fewer, and a slice gained or lost weighs a whole slab in the Dice and 6 to 10 mm in the HD95. The myocardium label changes volume by -12 % (pat17) to +30 % (pat2) between the frames.",
+  "Images. 33 subjects from the Hospital for Sick Children, Toronto, on a GE Genesis Signa with the FIESTA protocol, 20 frames a cycle; on the test pairs 10 to 15 slices of 1.25 to 1.64 mm pixels, 6 to 10 mm apart. The files hold only pixels: prepare.py stacks each frame with the identity direction at the origin, values as stored.",
+  "Phases. The dataset names none: the fixed frame has the largest cavity, the moving frame the smallest. The pair comes from one cine on one grid and is used as delivered.",
+  "Scored. On six of the ten test subjects the diagnosis concerns the right ventricle or its outflow tract, which no label covers: the board measures the left ventricle only. The cavity loses 58 % (pat1, pat2) to 88 % (pat8) of its volume between the frames.",
+  "Baseline. With no registration the test pairs start at a mean Dice of 0.43 (0.31 to 0.52; cavity 0.47, myocardium 0.39) and an HD95 of 12.8 mm (10.5 to 16.8).",
+  "Truth bar. It passes the main board's three checks but is weaker than ACDC, which leaves 0.56 unregistered: one annotator, not said to be a clinician, and no right ventricle.",
+  "Outside numbers. None: the paper measures segmentation, not registration."
+ ],
+ "cases": [
+  "pat1",
+  "pat13",
+  "pat16",
+  "pat17",
+  "pat2",
+  "pat25",
+  "pat26",
+  "pat29",
+  "pat30",
+  "pat8"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_MR.nii.gz",
+   "moving": "moving_MR.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its left ventricle contours on every frame, drawn by hand"
+  }
+ ]
+}

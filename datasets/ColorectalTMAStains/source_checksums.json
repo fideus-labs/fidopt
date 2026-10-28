@@ -1,0 +1,482 @@
+[
+ {
+  "file": "HE/Cancer/HE__A006-5.jpg",
+  "bytes": 36284587,
+  "sha256": "68de2c640bf43cd809a0ca51a49d3311ac137aae5920b504848ab1e184e72e49",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A006-5.png",
+  "bytes": 230607,
+  "sha256": "224d2673a6aa796b10cb693214423fa75fa946752c111bfecaa9fa863a1d1a6d",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A006-5.jpg",
+  "bytes": 35390744,
+  "sha256": "380da63ffa4c2c513b1f39e1e0189ec565e271cabeb31e991489180ecc008566",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A006-5.png",
+  "bytes": 248297,
+  "sha256": "6391577974dca50c496db2f2c0c0606c7426ecc33c37c4ce4277ad2e38975323",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A030-6.jpg",
+  "bytes": 37518878,
+  "sha256": "6c925d22daf4b6fa9a786b566b17206d64ad04845df9dea3a9eefee2455cbfd1",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A030-6.png",
+  "bytes": 159133,
+  "sha256": "b12ebe017193dee5d149bcecfbd86c18b7ad510ba1cc6972e4f0e3f4a006e8d4",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A030-6.jpg",
+  "bytes": 34606581,
+  "sha256": "e4d793dca8ded42686b2c8fb5b43f2b83c9b01a184c180bd2b8ed87079c9c875",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A030-6.png",
+  "bytes": 160321,
+  "sha256": "82b140dc113d3952a71093a0f5dbc1da7ce76ffd1321d2acecb97f5bcf35ae2a",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A031-5.jpg",
+  "bytes": 45661810,
+  "sha256": "0b4936684168b746f0b7977db3e59335ca79fcf9788b4a66f3975477074300be",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A031-5.png",
+  "bytes": 219102,
+  "sha256": "c7b38d338b2c30030cce8899e8d1455ae17eca857eca49948c75f9602fe9e447",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A031-5.jpg",
+  "bytes": 35955858,
+  "sha256": "b81ff8844211227f7aa4d0959032abe15a9a8cad03b1927994f303009acbb43a",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A031-5.png",
+  "bytes": 268651,
+  "sha256": "ad60adde50937ce195b2f23940f19d32cc1744a49f50dea9ce45b63de5013f14",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A040-4.jpg",
+  "bytes": 47099316,
+  "sha256": "43d39984ba76c8d3b5ca937df5080bf06ab61724c9c738dcc0dc9e14ffb60ae5",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A040-4.png",
+  "bytes": 281718,
+  "sha256": "b75a68656b8542130e8b5c47de807fd7878198646f25076f09c7a20252592e0d",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A040-4.jpg",
+  "bytes": 30621055,
+  "sha256": "2a9a982c7b0c54c065b47fe6ebff12e439a75392e533c289544ee58363af6550",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A040-4.png",
+  "bytes": 237690,
+  "sha256": "b4785564e391dc9a688ba99bdaec78933fdba2a4df97ab2c781f76e3521a72d2",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A065-5.jpg",
+  "bytes": 29281479,
+  "sha256": "2f736d861c79a760e6b39249b6a53f4cd532dd19441bd5c633fab798ad056260",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A065-5.png",
+  "bytes": 225195,
+  "sha256": "89b38cb2b991d1d63b93128cfbe56786852bd2108bb91b383fb65d980bc020e1",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A065-5.jpg",
+  "bytes": 22818734,
+  "sha256": "c3cc58a7d157d7ccb7d937bbe94231b1452a9e349a42c3a74dc51239fe470424",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A065-5.png",
+  "bytes": 215618,
+  "sha256": "7702ec3ceb37e831cede710cded7dc5105f7758c866dd1bd0744bf352d39ce49",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A069-6.jpg",
+  "bytes": 48322646,
+  "sha256": "76677d87b736f99f365bb9839eb2d4fe3fb6ca7a063a3e02f45f2dc9a6f4fdcf",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A069-6.png",
+  "bytes": 196145,
+  "sha256": "82924f7d2181f0553657b7ab2b74f4aa3f9f6615a6f57a9789137f7b79a96014",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A069-6.jpg",
+  "bytes": 36171414,
+  "sha256": "1d11e6f991035f77169645dcf6e383120d094826a19681c5f09c92e54ebbd949",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A069-6.png",
+  "bytes": 199190,
+  "sha256": "5319a7e4bf21cf41c3d4046eaed9513f28c169b7fe4f95d99f3d5460c10ea55b",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A070-6.jpg",
+  "bytes": 42092174,
+  "sha256": "2449a289f2062e076b24dd2c8f7a847b832025b323b130af516529d693ce31ea",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A070-6.png",
+  "bytes": 271103,
+  "sha256": "044296d948be909cb41918a440da39c68fe5f5d3f46db9a42d1cf2e69b47034d",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A070-6.jpg",
+  "bytes": 39648092,
+  "sha256": "2749ce28a692f50d4bce98fb527d01154f9b8ea291d7de2bfc35ad82c11225a8",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A070-6.png",
+  "bytes": 269505,
+  "sha256": "addf3c590bd2c0969b0e8663fbe8c8c788ceecb5e9b60c45fa3be49e90af8077",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A071-6.jpg",
+  "bytes": 48011024,
+  "sha256": "3b4b452ab994d621496cb4287ed4dc3177ca264cecb5ad5e18e35dfe10e80930",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A071-6.png",
+  "bytes": 302674,
+  "sha256": "4bd066a3c607d6ea5dfe2c239b0fb0087d1d8d99a12dc034ba5a06310928b210",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A071-6.jpg",
+  "bytes": 44793250,
+  "sha256": "26872dcc879eed1812b11f1c72700d40b0de0883ff9c7d2daa76e6ed05d20603",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A071-6.png",
+  "bytes": 285372,
+  "sha256": "9c24ff9e9f571a68c07b83100a6f392d4bb507066e98292e8547acc999fb720a",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A081-4.jpg",
+  "bytes": 32857503,
+  "sha256": "8c07200aa63d75df079dbda70b078ed272e26a63429dde68606fc1c0d127fe6b",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A081-4.png",
+  "bytes": 169729,
+  "sha256": "86d5034f0d83316d2f057a43631724820808cb1cf56b9aa9823e03d53d481691",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A081-4.jpg",
+  "bytes": 28475205,
+  "sha256": "35fe3daee9d3e7973f6b48ddd1a2631eb691e2ecb8550867e22802e697402664",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A081-4.png",
+  "bytes": 180207,
+  "sha256": "aa935e348b8e67574b983d3a7e27c8188e0c9c6a14fa40767076918b6975da6b",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A091-5.jpg",
+  "bytes": 46044768,
+  "sha256": "85cd84a5b06f1f482790c093be40da7414a8360117a79d45ee54772e46198e82",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A091-5.png",
+  "bytes": 293017,
+  "sha256": "ddf7bc09ccda91352b6e835d53cd6a03fe9e0122b17853f3cebc28fd67fcfee4",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A091-5.jpg",
+  "bytes": 40210467,
+  "sha256": "df09c0c61dd258f1230cb81b3118520b689974d0cfce6d6138ee9669aa24f247",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A091-5.png",
+  "bytes": 263618,
+  "sha256": "0f04e1a1625e3c36482ba704cd7036c5ba6e8932634d2c544284c9dc06180844",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A067-6.jpg",
+  "bytes": 44311883,
+  "sha256": "98da602f96bd7576de8f19a083408ed069b7abb391ad84b23434efbfdafd5839",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A067-6.png",
+  "bytes": 169394,
+  "sha256": "1ed8ee7d4531f12bb9a2e6dbff21bf67ce005a5d6086a8f8ebfe0c24e6715008",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A067-6.jpg",
+  "bytes": 44912697,
+  "sha256": "58cf14d0df3c9c2ac5d63d926841b1c2bafb036b3ee1d46f55da3799e33eeca5",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A067-6.png",
+  "bytes": 199837,
+  "sha256": "aafe002f5379308e01b9dc990883f8b990bf131226082e638635387cd36bb625",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A051-5.jpg",
+  "bytes": 51487710,
+  "sha256": "9053133cf5c9614ecc4e79a4a163dd5113ce60e0d06ff78eab292d1961daf079",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A051-5.png",
+  "bytes": 206327,
+  "sha256": "14da7ffb33c8ff8b90a719ea58538e6fa001be25f5a1544883ea66d03ec14693",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A051-5.jpg",
+  "bytes": 43265460,
+  "sha256": "f3fd6bdddc26c3f168352d948ffedb069cbad41a70ed69fae7732eae1e8c1342",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A051-5.png",
+  "bytes": 224725,
+  "sha256": "76be9ade8ab4b6c18351d91d247e24883bdff59df29fd694551d1641ee9e371a",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A047-4.jpg",
+  "bytes": 48857468,
+  "sha256": "00c1804b0b2f43a74feaa573eb2f25110f3a49a830dd04bb6eb3ef7b96927a2c",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A047-4.png",
+  "bytes": 327305,
+  "sha256": "8d6a4568b1ab9e2efa18251973f8d02411d9877a6bb00e8941bc023dafcd3f1c",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A047-4.jpg",
+  "bytes": 42715237,
+  "sha256": "0cd8fcbffcbae32be931b9c03dc770b0d2b0c44260e422fe8bc6ea59a4147edb",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A047-4.png",
+  "bytes": 299299,
+  "sha256": "b76c7c6104d656c1fb7502eb50542252c2a6d088618b4fc808a3712c379b9dae",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A088-6.jpg",
+  "bytes": 33639498,
+  "sha256": "336d71783e81f8290ab7c298e395a7f22a59e895d992dd6be4572adffbd325e7",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A088-6.png",
+  "bytes": 228025,
+  "sha256": "bfa04083f80b3033359875e47a587f904533bf6f6c52e18c889b4e3a46e84f64",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A088-6.jpg",
+  "bytes": 31484392,
+  "sha256": "6d37700a602d8cf6a4d9e4884b7ebc734d8b72ab78eba0e804c4d4c4cc24eee6",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A088-6.png",
+  "bytes": 215786,
+  "sha256": "9174a383f29a1d970ab79badb027520a5e71d2f3c1c75bf3ed7660cd5d6100c4",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A037-4.jpg",
+  "bytes": 38375564,
+  "sha256": "787ac9affd56c9412a3429f5845c7324b122cabd7cdb414f814aae2c65ebdec8",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A037-4.png",
+  "bytes": 279695,
+  "sha256": "309e74a028498f2cb59be6cf4d6e59e3fb8db5441b54928827bac1f2d0417293",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A037-4.jpg",
+  "bytes": 37430584,
+  "sha256": "7d7eac577db4b546d20ae0b5497f39fb592dcf53b274f74d439c5733d82de368",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A037-4.png",
+  "bytes": 274593,
+  "sha256": "440053de59abb5f5a16755b320f642767eb7db84e30b9fdf87257377d28319c6",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A084-4.jpg",
+  "bytes": 33461927,
+  "sha256": "bdf1052f7b3ab5753ce074a09bd6e9b310e077400a1070b9c42b89bf31f05729",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A084-4.png",
+  "bytes": 170568,
+  "sha256": "6d4be4c098ee0f4c676f7c57bb9eb98a0233e173c7f7e6756873e12a61edb09e",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A084-4.jpg",
+  "bytes": 24912557,
+  "sha256": "e2de2304528ee94a9789946fbaa4caf00f1a52f0726b0a57a132037a354ed623",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A084-4.png",
+  "bytes": 165750,
+  "sha256": "e2a2fb6961ec65d65e20f9e3541ca22eb64df7ed50baa59c6279dbaed6fb5bd7",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A097-4.jpg",
+  "bytes": 39303711,
+  "sha256": "61387c6077352aa522556ab9d0804d120d47ece1dacffdbb8a4d08ba3e3679b9",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A097-4.png",
+  "bytes": 243468,
+  "sha256": "a983d2369b8ac9066917556cffc5a38fc0474444eed8be82fcec0b868726ff25",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A097-4.jpg",
+  "bytes": 32262615,
+  "sha256": "05e2b33c1baee7bf73b78d936808e38144c107babdb05aec5c15bcd7fc1d30c4",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A097-4.png",
+  "bytes": 240633,
+  "sha256": "a9e3ce4107e78e29ef000b23e22180fdbc636ebe9ad87550a8dc48ea0b5e132d",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A080-5.jpg",
+  "bytes": 40850379,
+  "sha256": "931b8e7c04efc2cfb1726fe1dbf3349476a07960f02461de51c9f7b9f8288f7e",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A080-5.png",
+  "bytes": 292436,
+  "sha256": "826e23ce76c7dc76babe3a72b92e9ea28db7a96d9bf9de1ca604acfab620397f",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A080-5.jpg",
+  "bytes": 32855673,
+  "sha256": "4d53172abf59cdc6c16c00d059f409766dcfb7d8ef9a67689e87241e259e26d1",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A080-5.png",
+  "bytes": 219953,
+  "sha256": "637c8d8aa282f8b8197111aa166094527cce94fd8490774788f106b8333577f0",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A079-5.jpg",
+  "bytes": 41532786,
+  "sha256": "1aa324918a089864884136ec27b1a7c60eff658f52e5e6d9bfdfd5d641fcc942",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A079-5.png",
+  "bytes": 230746,
+  "sha256": "810abb64551d1c454857e7efc16922c09b205159d9872b4f3ff446fc41acf6d9",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A079-5.jpg",
+  "bytes": 36170220,
+  "sha256": "6fb0104f675061716219019006a8bcebb5d26a3a4e03fdf676b4fbf9e0d3548e",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A079-5.png",
+  "bytes": 213965,
+  "sha256": "e00ade4152131bde8745ee3c315555af9d9a3a972daeb135aac546ee5c868fad",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "HE/Cancer/HE__A033-5.jpg",
+  "bytes": 38176218,
+  "sha256": "7730b2c8a5ab2af82f48d4754af194ca0511e895c45df3b914bb31a9c8259ecc",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "HE/Cancer/HE__A033-5.png",
+  "bytes": 159658,
+  "sha256": "eb6faab717261956fab701a6c6822cb746082a5d1fe7ae7a1abac89c4264ad3a",
+  "archive": "https://dataverse.no/api/access/datafile/233917"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A033-5.jpg",
+  "bytes": 32246158,
+  "sha256": "cc9876570fc842449278919e525cbed307cc84c3c6148f14104703e4c33c525b",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ },
+ {
+  "file": "CD44/Cancer/CD44_A033-5.png",
+  "bytes": 160366,
+  "sha256": "d676e90de2895cdeece852eedbeac3d083c8f0175834f8d68372942667c7d94d",
+  "archive": "https://dataverse.no/api/access/datafile/233913"
+ }
+]

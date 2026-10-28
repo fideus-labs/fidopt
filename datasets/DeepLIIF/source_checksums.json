@@ -1,0 +1,142 @@
+[
+ {
+  "file": "Lung_36000_34000_1_3.png",
+  "bytes": 1815329,
+  "sha256": "af6d01ff5715d3b98b8514318c78fc390d597a5db71a0fadc635775757510f00",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Testing_Set.zip/content",
+  "member": "DeepLIIF_Testing_Set/Lung_36000_34000_1_3.png"
+ },
+ {
+  "file": "Lung_26000_28000_1_0.png",
+  "bytes": 1719437,
+  "sha256": "5b5591c99eee4c1a6eb378ae2f0c4908cbed87ae3de77f797bdfdbad55b4d692",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Testing_Set.zip/content",
+  "member": "DeepLIIF_Testing_Set/Lung_26000_28000_1_0.png"
+ },
+ {
+  "file": "Bladder_38000_38000_0_2.png",
+  "bytes": 1758813,
+  "sha256": "c9aebb006e8f7b4b0fef9e880b8aea3eabc0e1af0a0d865cdcf87b17f4ba6755",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Testing_Set.zip/content",
+  "member": "DeepLIIF_Testing_Set/Bladder_38000_38000_0_2.png"
+ },
+ {
+  "file": "Lung_28000_20000_3_2.png",
+  "bytes": 1815344,
+  "sha256": "b20ed2f4bbd57eaff8bda9cc9d479a85dfdef045d0a31de6ee815449623577bb",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Testing_Set.zip/content",
+  "member": "DeepLIIF_Testing_Set/Lung_28000_20000_3_2.png"
+ },
+ {
+  "file": "Lung_34000_40000_3_1.png",
+  "bytes": 1767960,
+  "sha256": "6ac1c5433051a62515e123ccfdf95988aed5abb4836f34125a6213c9bedc9523",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Testing_Set.zip/content",
+  "member": "DeepLIIF_Testing_Set/Lung_34000_40000_3_1.png"
+ },
+ {
+  "file": "Lung_28000_32000_1_1.png",
+  "bytes": 1676692,
+  "sha256": "d5046adfb4abe79b233af65c030c5ea9ce829025e0d048e222e051176ebcc50c",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Testing_Set.zip/content",
+  "member": "DeepLIIF_Testing_Set/Lung_28000_32000_1_1.png"
+ },
+ {
+  "file": "Lung_30000_40000_1_0.png",
+  "bytes": 1759716,
+  "sha256": "8dd556f0c41e706558f692eb992006c47d4cdefb516116ab0636ec63eb5056f7",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Testing_Set.zip/content",
+  "member": "DeepLIIF_Testing_Set/Lung_30000_40000_1_0.png"
+ },
+ {
+  "file": "Lung_32000_40000_2_0.png",
+  "bytes": 1819179,
+  "sha256": "d20a71418791c5d50b19e9c31f3e19cc17a7feb8a9ef11ba87dd9cd49249ae9e",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Testing_Set.zip/content",
+  "member": "DeepLIIF_Testing_Set/Lung_32000_40000_2_0.png"
+ },
+ {
+  "file": "Bladder_48000_62000_0_0.png",
+  "bytes": 1980399,
+  "sha256": "9f4c89ac6993e3afc252ab7fd8b0e77c04a624037aa2aa68d2c6a0f5d38dd82b",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Testing_Set.zip/content",
+  "member": "DeepLIIF_Testing_Set/Bladder_48000_62000_0_0.png"
+ },
+ {
+  "file": "Lung_34000_26000_2_1.png",
+  "bytes": 1687032,
+  "sha256": "8909d353023550ec5b46bbe2e35e26f22fe7ee8080df95df6cc82bd419584aef",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Testing_Set.zip/content",
+  "member": "DeepLIIF_Testing_Set/Lung_34000_26000_2_1.png"
+ },
+ {
+  "file": "Lung_24000_28000_0_3.png",
+  "bytes": 1778276,
+  "sha256": "42dff0f1f04454efc435fc85c8783839976752188c091503ba8c87e1ea8fc77c",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Training_Set.zip/content",
+  "member": "DeepLIIF_Training_Set/Lung_24000_28000_0_3.png"
+ },
+ {
+  "file": "Bladder_22000_42000_1_1.png",
+  "bytes": 1708351,
+  "sha256": "277de8b4aaacf99da447a72deca0cf4ca729e28ad0bb0575f69cd496645c4a1b",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Training_Set.zip/content",
+  "member": "DeepLIIF_Training_Set/Bladder_22000_42000_1_1.png"
+ },
+ {
+  "file": "Bladder_22000_40000_0_0.png",
+  "bytes": 1844835,
+  "sha256": "1b627156b3100ca8419f3d0ae0fc871e9cb553831f64e5e0373840cec4b93c68",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Training_Set.zip/content",
+  "member": "DeepLIIF_Training_Set/Bladder_22000_40000_0_0.png"
+ },
+ {
+  "file": "Lung_22000_44000_2_1.png",
+  "bytes": 1804871,
+  "sha256": "fc65fc2da4e3cadcf88683dc18a262281fdaa01bcfd68ce220134ff644a383b3",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Training_Set.zip/content",
+  "member": "DeepLIIF_Training_Set/Lung_22000_44000_2_1.png"
+ },
+ {
+  "file": "Lung_24000_20000_3_0.png",
+  "bytes": 1710328,
+  "sha256": "4bbc11045e76cb16c9893677485df458a1e0aa1f7adcdd5836749a865aafa4f9",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Training_Set.zip/content",
+  "member": "DeepLIIF_Training_Set/Lung_24000_20000_3_0.png"
+ },
+ {
+  "file": "Bladder_22000_44000_2_3.png",
+  "bytes": 1855779,
+  "sha256": "c9cdc12c50d8f4a22429e89379f7f1fd5f0a795c8e8b76e56a17dd6e3722022e",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Training_Set.zip/content",
+  "member": "DeepLIIF_Training_Set/Bladder_22000_44000_2_3.png"
+ },
+ {
+  "file": "Lung_22000_42000_0_1.png",
+  "bytes": 1761584,
+  "sha256": "5258f41fc23f221b8e3eb2b130f7e5ae9e03b85bb5ac4fd084744dfce0246a89",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Training_Set.zip/content",
+  "member": "DeepLIIF_Training_Set/Lung_22000_42000_0_1.png"
+ },
+ {
+  "file": "Lung_24000_16000_0_3.png",
+  "bytes": 1585328,
+  "sha256": "156623bb3800c6bdceef34ef9d3385bf7b4e2d85baf32ac820fc10c12b18bcdf",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Training_Set.zip/content",
+  "member": "DeepLIIF_Training_Set/Lung_24000_16000_0_3.png"
+ },
+ {
+  "file": "Lung_24000_26000_1_2.png",
+  "bytes": 1635258,
+  "sha256": "4cd8493d1a3e664af6ecf9a82dcc3c36fc37dfa949f6240f96f65a0c6544c819",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Training_Set.zip/content",
+  "member": "DeepLIIF_Training_Set/Lung_24000_26000_1_2.png"
+ },
+ {
+  "file": "Bladder_22000_52000_0_0.png",
+  "bytes": 2059693,
+  "sha256": "8730893c624eb11f917f449e2f362e9111b1aca912a7fe2829785f001f7afacb",
+  "archive": "https://zenodo.org/api/records/4751737/files/DeepLIIF_Training_Set.zip/content",
+  "member": "DeepLIIF_Training_Set/Bladder_22000_52000_0_0.png"
+ }
+]

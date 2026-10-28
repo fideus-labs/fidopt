@@ -1,0 +1,432 @@
+{
+ "archive": {
+  "md5": "aab94bed377ad71bfbde3f7e26d652c5",
+  "record": 21972006,
+  "size": 1963719117,
+  "url": "https://zenodo.org/api/records/21972006/files/TopBrain_Data_Release_Batches1n2nTA36_081726.zip/content"
+ },
+ "cases": [
+  "topcow_004",
+  "topcow_005",
+  "topcow_006",
+  "topcow_007",
+  "topcow_010",
+  "topcow_011",
+  "topcow_012",
+  "topcow_013",
+  "topcow_015",
+  "topcow_016",
+  "topcow_017",
+  "topcow_018",
+  "topcow_020",
+  "topcow_021",
+  "topcow_022",
+  "topcow_023",
+  "topcow_024",
+  "topcow_025",
+  "topcow_026",
+  "topcow_027"
+ ],
+ "members": {
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_004_0000.nii.gz": {
+   "crc": 2504973786,
+   "sha256": "28f8ca12f8b5c4cd93e43d29b0eac70f0ef1d96bcaa85cbcadc3dbf2d209751e",
+   "size": 42531755
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_005_0000.nii.gz": {
+   "crc": 3912711719,
+   "sha256": "9e28db6a7834037402e2c4ad400e3af2052edbe36ae412ad89674c8ddd7e9bc1",
+   "size": 30716554
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_006_0000.nii.gz": {
+   "crc": 1066721997,
+   "sha256": "48ad0db73b6960931456135e37afacc43d9daa6e6a546e7789d6d0c1ca0ddba7",
+   "size": 28985253
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_007_0000.nii.gz": {
+   "crc": 4241578174,
+   "sha256": "f5ee50d69de55985591b31230cb9791e996f941edca4ce18ea65167e2499a7fa",
+   "size": 22970558
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_010_0000.nii.gz": {
+   "crc": 2361841725,
+   "sha256": "7d1257b45c039ee8a8123f883e8872714f068e13de262b7d6545d46afe530a30",
+   "size": 26693899
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_011_0000.nii.gz": {
+   "crc": 2294281967,
+   "sha256": "df30df89e039dccf82fe25104efe20ae18ab339e441439b36448fe2e46a6d4e1",
+   "size": 32487013
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_012_0000.nii.gz": {
+   "crc": 557425093,
+   "sha256": "fb7ce816c4dcff765179a2154b74d63fef7db649525fcfa4e26e0a583224ca70",
+   "size": 37109398
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_013_0000.nii.gz": {
+   "crc": 340598417,
+   "sha256": "2d28b39d668c78141dff486cb49b1ac2ef5e23362a91258bf7783902d62e0322",
+   "size": 29058989
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_015_0000.nii.gz": {
+   "crc": 2027371544,
+   "sha256": "2c77c5e192f0319533ba481886bedee59f08dec28fcc734bbe464206b37a2be8",
+   "size": 31972819
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_016_0000.nii.gz": {
+   "crc": 3381735395,
+   "sha256": "cd27ee7d3fa2e6e2ff0ac8676e1cb75ac3673ce23a9cbf536ace4fbd32ae944d",
+   "size": 26324166
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_017_0000.nii.gz": {
+   "crc": 2297956821,
+   "sha256": "787219f69964a56ed54b8f83c0acabfaba44f8980b64bd3991b0090bef2fd1f0",
+   "size": 88145803
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_018_0000.nii.gz": {
+   "crc": 2367554174,
+   "sha256": "34c06627ffe67b3c90b4f3492ab6089352f7782d7d1419cc531429feac2d58d5",
+   "size": 28293426
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_020_0000.nii.gz": {
+   "crc": 3434793215,
+   "sha256": "f1c8ca9fead7c519f5db08b08a3366bda8ece237354dcf9117c8c044d58a526d",
+   "size": 29047349
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_021_0000.nii.gz": {
+   "crc": 1287098454,
+   "sha256": "f6728fab23c6185ea27f6535ddaf8b533b3f36b7f5bf36cc6538142ece139a68",
+   "size": 25223470
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_022_0000.nii.gz": {
+   "crc": 1052627110,
+   "sha256": "7a150cbe115446a39d54def5a138cc95da83406dde62ce2f1b6b176b21fe7462",
+   "size": 27881792
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_023_0000.nii.gz": {
+   "crc": 3072285906,
+   "sha256": "f37e6825c4e69ffcc1013262ab326aad81ff9278b160a165cc55081e65662b8f",
+   "size": 33859675
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_024_0000.nii.gz": {
+   "crc": 2548601460,
+   "sha256": "e8cdf064d68b529495b7f073db8d1fc828f0d24b092bda52605bae1e403cc823",
+   "size": 31556996
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_025_0000.nii.gz": {
+   "crc": 581049352,
+   "sha256": "ca1e6e2e4b45e46cd993f086b05f43042cf3e9f02e2ab67765d2300c2e3a90ac",
+   "size": 24544840
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_026_0000.nii.gz": {
+   "crc": 1909592688,
+   "sha256": "fd3acea81ca28b290f981e79d54faa35edcf273bccafd8b267b286f0129b5042",
+   "size": 24032733
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_ct_027_0000.nii.gz": {
+   "crc": 1083666143,
+   "sha256": "04cb0e99b76d8bcdaedf0231719c3c37db13fb51618e244c9888b6198d801180",
+   "size": 26710210
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_004_0000.nii.gz": {
+   "crc": 1192299418,
+   "sha256": "110c463d05b1632cd7d2562db4f53a76b49377a70be5586085c89af1668a6ef7",
+   "size": 57554550
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_005_0000.nii.gz": {
+   "crc": 4266582869,
+   "sha256": "4fc89afe96f9584306d0ee6ca7455a6395483fecc2c14ce8c8edcce7933f1834",
+   "size": 45429893
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_006_0000.nii.gz": {
+   "crc": 3401681493,
+   "sha256": "6178324725c61238bf6c509c6cd04f7f936dbe77a8afaad87cc5cdab7bbdf38b",
+   "size": 27829675
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_007_0000.nii.gz": {
+   "crc": 2550676167,
+   "sha256": "51c967d85e6017331b30dfd4f95502f2489342d8d9bf27c871dc8dd15467bbd2",
+   "size": 51533699
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_010_0000.nii.gz": {
+   "crc": 1419486959,
+   "sha256": "2787674a4358a2a4e10bec9af02a41c8500e2186c82f928b9cddaf6d8f84b46b",
+   "size": 41608471
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_011_0000.nii.gz": {
+   "crc": 680375786,
+   "sha256": "83b75503296976254291e267f685fa4930a9ed553f9b8486772213859bc49359",
+   "size": 39074687
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_012_0000.nii.gz": {
+   "crc": 3730244003,
+   "sha256": "1aa532b6c76e0fdeba85eebed58951ef355e03aca26425755b69df3505341044",
+   "size": 49347570
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_013_0000.nii.gz": {
+   "crc": 1630822771,
+   "sha256": "a1a9279e9afc39fd50b2f866d0bb92c8286c313bc934a7c28895260264b505f6",
+   "size": 47475535
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_015_0000.nii.gz": {
+   "crc": 1288057605,
+   "sha256": "29c1e8cb847695262e4e12f8d7e86cb545c3d788282030178fac7d7775ab176b",
+   "size": 50117607
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_016_0000.nii.gz": {
+   "crc": 1391553908,
+   "sha256": "2136793343594b837f6f43e449f956dc2e8bc683958a2eebd13635b365b183ee",
+   "size": 43235710
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_017_0000.nii.gz": {
+   "crc": 1106522716,
+   "sha256": "c23c376932a4a2e0bed012f58f91f0f4b38f8d0dadd3086f0aac6433d09a2992",
+   "size": 57692889
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_018_0000.nii.gz": {
+   "crc": 1055704380,
+   "sha256": "b8fa9ff4961ad447a0d133f434e2fadd1bd3dcb234688f7025bda1031843f016",
+   "size": 51022252
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_020_0000.nii.gz": {
+   "crc": 2082149201,
+   "sha256": "ce58b411a61fe60ed2e7d2a901537cb82e9207a9abe590c0e1dfb3fcc8b0d554",
+   "size": 47244999
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_021_0000.nii.gz": {
+   "crc": 4001785854,
+   "sha256": "1e9bbdb89892b7117b1b12ce9d9b9fec5e3058f999bf53fb47cba42d85d50291",
+   "size": 39216904
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_022_0000.nii.gz": {
+   "crc": 1717267312,
+   "sha256": "cd28992e23aa4e0a15f2b95facf6f8d0b5e3f684d7f3b8983e36d17a3211b038",
+   "size": 61760333
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_023_0000.nii.gz": {
+   "crc": 1080485835,
+   "sha256": "d7e689cbaf22c41685176a4fdeea54190813a83e1389e4d9effff17cafe73f5b",
+   "size": 49078706
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_024_0000.nii.gz": {
+   "crc": 2544290229,
+   "sha256": "bd9d4d083ccfafcfbd1b4122e2146831b601570910e8672ea5189dc1a7c3c695",
+   "size": 38359380
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_025_0000.nii.gz": {
+   "crc": 1294711943,
+   "sha256": "5ee4e219df56fe1d1b759bd1e0514af93d2bdab2abf0031b5e4201dc45a99ec7",
+   "size": 43151126
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_026_0000.nii.gz": {
+   "crc": 3225477304,
+   "sha256": "39063d7d2994724425a8be3b72eb074834ba86c9e9faf4a1fbfca881724143c4",
+   "size": 45207566
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/imagesTr_topbrain/topcow_mr_027_0000.nii.gz": {
+   "crc": 3271511091,
+   "sha256": "7082108d68effc7604a9e618bb77ad1bd71c3e3c1d9c2f333bd5b90ac8a915a4",
+   "size": 50334109
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_004.nii.gz": {
+   "crc": 692778127,
+   "sha256": "1296910a5cf92d8e813cfef148cf617ad237a551ce6934e496d53f852a0f54ff",
+   "size": 227859
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_005.nii.gz": {
+   "crc": 2364103446,
+   "sha256": "08bc5b76e89f0671b5efdfc58f1d761aa5ac08f229b3b87376eb6b821cad3516",
+   "size": 176584
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_006.nii.gz": {
+   "crc": 4279701168,
+   "sha256": "14c8b06be1050163b1534bf07aa289044f32b6b64e69550a81b34e9d7f486398",
+   "size": 136250
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_007.nii.gz": {
+   "crc": 1014200968,
+   "sha256": "df4eea1786426c0d784183c6cb00e740eb7f397ab15bae59fc18d2e480748085",
+   "size": 111358
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_010.nii.gz": {
+   "crc": 340181562,
+   "sha256": "242496a467300cea5debfda18bb8a40331e241e790665ac939158161d961502b",
+   "size": 131661
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_011.nii.gz": {
+   "crc": 2940046553,
+   "sha256": "5ebced38e4e5c2b4b0ece3c2a242dd6665b8c2536ef1410032b6e08dfe5385f7",
+   "size": 183566
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_012.nii.gz": {
+   "crc": 3034259716,
+   "sha256": "ce4bf6b8954ff86a2e8fa17934432b4414abd0a5caa54a1ed2e839c097c8716d",
+   "size": 214726
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_013.nii.gz": {
+   "crc": 1468012189,
+   "sha256": "2fd26a0b283e175b267a8dbe7597793703122f7b13650baa936aacd3c48bef71",
+   "size": 150157
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_015.nii.gz": {
+   "crc": 2736487632,
+   "sha256": "8fdb8bc3ba5196588df3d3463b9897788effd23ea8c7349299c217eeeabc49a3",
+   "size": 156182
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_016.nii.gz": {
+   "crc": 3223999558,
+   "sha256": "a22accce14dec8a3cd9863df196dd324d839225be4e8d0fa9a6569cda8f37916",
+   "size": 124491
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_017.nii.gz": {
+   "crc": 2920625126,
+   "sha256": "715f5a36423b587cc34af608b679a696523ead7ee3684aa1fec142e860b2ba15",
+   "size": 447260
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_018.nii.gz": {
+   "crc": 2735011045,
+   "sha256": "340d379adc23651f5e93754216619604b1dc3189bbeb51b4f953b150513df237",
+   "size": 141992
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_020.nii.gz": {
+   "crc": 1524517775,
+   "sha256": "49ac7a74209672a2b07a3559327b53876b36df60203521265219e94aeebc1cea",
+   "size": 145959
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_021.nii.gz": {
+   "crc": 2547319658,
+   "sha256": "8b0534febc4a73ec8a793eb00d993409d24974772afa669590d5d7b97cf9da8b",
+   "size": 144546
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_022.nii.gz": {
+   "crc": 3566785860,
+   "sha256": "8b8dd7b4cbe30b4059247338de845f04d477911dc49c39ca5fcad3ab68071341",
+   "size": 171477
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_023.nii.gz": {
+   "crc": 3307284152,
+   "sha256": "26876c49df4482c497fc557f95a759dff1437d02fad5ab01a5847494372eab3a",
+   "size": 171553
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_024.nii.gz": {
+   "crc": 468633289,
+   "sha256": "0d3a848e8e9b0726840d02a60ac9e7d8782cb6a1961dd5b2e97686422a49c669",
+   "size": 156218
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_025.nii.gz": {
+   "crc": 3087609324,
+   "sha256": "1ba1af40182019b7d6454eafe85b651731a6bb960b286b27d908b7d9524bdd01",
+   "size": 131440
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_026.nii.gz": {
+   "crc": 1901231119,
+   "sha256": "74b6474cfa39b3f705994beeac6142e6318d71dc77ce6047f06ba31cd5c34172",
+   "size": 134854
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_ct/topcow_ct_027.nii.gz": {
+   "crc": 80040361,
+   "sha256": "f46465020151db37eaa464a0237aff06b35c25a13f962b3551e307683e7a640f",
+   "size": 134628
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_004.nii.gz": {
+   "crc": 3933290242,
+   "sha256": "809fe41448778f4289b3746e38d6ddcacb638a9cd2489c33863b9f22a630af33",
+   "size": 405369
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_005.nii.gz": {
+   "crc": 1782676379,
+   "sha256": "1d2c8f8ec760d19841db46cf875b18fe92d4a3035bed860f955baabcf72ce300",
+   "size": 316133
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_006.nii.gz": {
+   "crc": 4259202746,
+   "sha256": "8e0d626836f9212bc7d73461fe198e9888f4749d66cab5c6da97b86daffb1b57",
+   "size": 223095
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_007.nii.gz": {
+   "crc": 2503174216,
+   "sha256": "692dad1805e6d4c5ed87ee869ae5d0b8666eed89dcebeeb1bb103a5e424164eb",
+   "size": 378956
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_010.nii.gz": {
+   "crc": 1037006222,
+   "sha256": "9c20f027eaa947b9e54487d57f8668befbd114e429e3f9c36b866ee8c793c73e",
+   "size": 324664
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_011.nii.gz": {
+   "crc": 3784666365,
+   "sha256": "bda8bc8523e96bbc63132183d6a85a69d5dd38f273fe550838697d94cb6f23db",
+   "size": 311292
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_012.nii.gz": {
+   "crc": 827866042,
+   "sha256": "71f3e04e50d546485afb264a3369d6aea26e878e16a38ef3049512faea0f2b8d",
+   "size": 370516
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_013.nii.gz": {
+   "crc": 374685366,
+   "sha256": "08f2ca2d726490357b1c80d41346eafc103b5e946b27a6cb50ae64a8606ebb7a",
+   "size": 322496
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_015.nii.gz": {
+   "crc": 3091416679,
+   "sha256": "e8617409c947b5e0f2566611806a316bb45c48d1563bc2cae3a3c2f4a16a62ef",
+   "size": 350407
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_016.nii.gz": {
+   "crc": 791852467,
+   "sha256": "e1cbaeb1155b0027ed1e88f5ce702f0349d01ade17571b3d80d5421da73f3472",
+   "size": 301824
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_017.nii.gz": {
+   "crc": 2522676167,
+   "sha256": "b75ae22707614da7c8b7ad155ef5c4f37afa81d0e09ed88bfd4284caf45358a9",
+   "size": 413603
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_018.nii.gz": {
+   "crc": 1681894556,
+   "sha256": "efedcd971f3daa47639544ba4fd63268bb96d5e261ced4167efb1e37c3bbb104",
+   "size": 379941
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_020.nii.gz": {
+   "crc": 1512654402,
+   "sha256": "49355e6326b40c7457a8dda6ab1efb22de0edf1cedbb0095c0394cb2b297a2c4",
+   "size": 345436
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_021.nii.gz": {
+   "crc": 3695416564,
+   "sha256": "3b74eba71365a0b0f0101f016770be44df414500e96fea928f68cf99ebcb7ca1",
+   "size": 363511
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_022.nii.gz": {
+   "crc": 1570708871,
+   "sha256": "c19c2fc67b92ae89709c1872ef10fca0052e67c710d20eb24242b8418fb7fc41",
+   "size": 411647
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_023.nii.gz": {
+   "crc": 573850924,
+   "sha256": "85d5485bdd9ee79babcd1baa8a5206204db6677557ab661dbad65608e4248ea3",
+   "size": 343694
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_024.nii.gz": {
+   "crc": 3663966932,
+   "sha256": "58be7b14ccc0f210fa54c7b46c280e62776af04bf2338a8bfae02ca4754d3704",
+   "size": 268161
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_025.nii.gz": {
+   "crc": 2044523787,
+   "sha256": "f5a4bb9723c42eb0a48d056eca7ad6ceb7b11759ebfc63007ff448ce82b2264a",
+   "size": 339474
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_026.nii.gz": {
+   "crc": 2825133222,
+   "sha256": "6e2190c541014d8c9d269dec6816290daa4841720791976135ec1462055df27d",
+   "size": 324178
+  },
+  "TopBrain_Data_Release_Batches1n2nTA36_081726/labelsTr_topbrain_v1_mr/topcow_mr_027.nii.gz": {
+   "crc": 4292901,
+   "sha256": "9fb57dd8cf15c9a79dc45a4ed63f6d479001e66d8760230d5a2750c36b6c63f0",
+   "size": 355051
+  }
+ }
+}

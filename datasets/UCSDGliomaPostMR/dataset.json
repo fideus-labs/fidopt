@@ -1,0 +1,123 @@
+{
+ "title": "UCSD-PTGBM, glioblastoma after treatment",
+ "description": "Brain MR of a patient treated for a high-grade glioma at UC San Diego, four sequences as one image on a 1 mm MNI grid, the four compartments of BraTS 2024 labelled (UCSD-PTGBM, TCIA).",
+ "task": "segmentation",
+ "anatomy": "brain",
+ "modalities": [
+  "mr"
+ ],
+ "channels": [
+  "t1",
+  "t1c",
+  "t2",
+  "flair"
+ ],
+ "aligned": true,
+ "split": "The 40 subjects of the collection's BraTS-GLI 2024 Test Data, BraTS 2024's held-out glioma test data, whose four sequences cover the brain, taken whole. 13 development subjects drawn with seed 2026 among the 130 such subjects of the main package, the last of their seeded order. Eight subjects whose first T2 covers only a slab are left out. A case is a subject's first timepoint.",
+ "draw": {
+  "seed": 2026,
+  "count": 40
+ },
+ "development": [
+  "UCSD-PTGBM-0035_01",
+  "UCSD-PTGBM-0084_01",
+  "UCSD-PTGBM-0008_01",
+  "UCSD-PTGBM-0172_01",
+  "UCSD-PTGBM-0163_01",
+  "UCSD-PTGBM-0142_01",
+  "UCSD-PTGBM-0097_01",
+  "UCSD-PTGBM-0025_01",
+  "UCSD-PTGBM-0059_01",
+  "UCSD-PTGBM-0110_01",
+  "UCSD-PTGBM-0167_01",
+  "UCSD-PTGBM-0062_01",
+  "UCSD-PTGBM-0136_01"
+ ],
+ "truth": {
+  "labels": {
+   "1": "non_enhancing_tumour_core",
+   "2": "peritumoral_oedema",
+   "3": "enhancing_tumour",
+   "4": "resection_cavity"
+  },
+  "labels_about": "the dataset's BraTS-style label map, 1 the non-enhancing or necrotic tumour core, 2 the surrounding non-enhancing FLAIR hyperintensity, 3 the enhancing tumour, 4 the resection cavity (the numbers read from the images, see the notes): OnQ Neuro's automatic segmentation corrected by trained radiologists, every map reviewed by a board-certified neuroradiologist who sent an inaccurate one back to another annotator until it was accurate",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/ucsd-ptgbm/",
+  "https://doi.org/10.7937/fwv2-dt74",
+  "https://doi.org/10.1038/s41597-025-06499-z",
+  "https://www.cancerimagingarchive.net/wp-content/uploads/UCSD_PTGBM-clinical-information_v3_2026-12-Mar.xlsx",
+  "https://arxiv.org/abs/2405.18368",
+  "https://www.cancerimagingarchive.net/collection/ucsd-bmets-longitudinal/"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The collection page gives CC BY 4.0 for the images and segmentations (checked 2026-10-13), and the data descriptor says the same: the data may be copied and redistributed for any purpose, even commercially. TCIA's data usage policy asks for the collection's citation and forbids any attempt to identify the patients.",
+ "notes": [
+  "Cohort. 178 patients with a histopathologically proven high-grade glioma treated at UC San Diego from 2010 to 2022: 243 post-treatment timepoints, 235 of them glioblastomas, all on 3 T GE scanners at two UCSD-affiliated institutions. One hospital: no strata in the draw.",
+  "Test data. BraTS-GLI 2024 Test Data, 42 subjects, was BraTS 2024's hidden test set, so a network trained on its released data has not seen it; its labels have been public on TCIA since January 2026. A subject is in one split only.",
+  "Image. T1pre, T1post, T2 and FLAIR as one image of four components a voxel, as on BraTS2021: the sequences the annotators read. Only a method that takes those four channels runs on it. The provider's 32-bit floats, untouched.",
+  "Grid. The provider registered each series to a 1 mm MNI atlas grid and skull-stripped it with a brain mask from the FLAIR, a neuroradiology fellow checking every registration. The images are zero outside the brain; no mask is given. The T2, acquired in 3 mm slices, stays blurred head to foot on 14 of the 20 cases built first.",
+  "Truth. OnQ Neuro (Cortechs.ai), a deep-learning product, segmented each timepoint; trained radiologists corrected every map, and a board-certified neuroradiologist sent an inaccurate one back until it was accurate. One final map a timepoint, no measure of agreement.",
+  "Labels. Read from the images on the first 20 cases, the data descriptor giving no numbers: 1 the non-enhancing or necrotic core, 2 the FLAIR hyperintensity, 3 the enhancing tumour, 4 the resection cavity, BraTS 2024's numbering. Each is scored on its own; BraTS 2024 also scores lesion by lesion, the tumour core and the whole tumour, so its numbers do not compare.",
+  "Presence. All forty test cases hold the enhancing tumour and the FLAIR hyperintensity, 25 the non-enhancing core and 31 the cavity.",
+  "Checks. Every case holds only 0 to 4 on its image's grid, and where looked at the labels lie on their lesion. Skull stripping cut into some lesions, leaving label voxels where the channels are zero (30 of UCSD-PTGBM-0048_01's cavity) that no method can see.",
+  "Held out. UCSD-PTGBM-0017, 0018, 0037, 0039, 0047, 0053, 0038 and 0041, whose first T2 covers only 1 to 39% of what the post-contrast T1 covers. 0017_01 had been drawn for development; the next of the seeded order, 0110_01, replaced it.",
+  "Room. Small labels weigh on the Dice: moved by one voxel, the first ten test maps keep a mean Dice of 0.85 for the enhancing tumour, 0.78 for the core, 0.87 for the FLAIR hyperintensity and 0.90 for the cavity. The surface Dice, at 1 mm as the provider sets no tolerance, forgives such a move.",
+  "Overlap. Not UCSDBrainMets's patients: UCSD-BMETS-Longitudinal holds metastases of cancers from elsewhere, this collection primary high-grade gliomas, and the two diagnoses exclude each other; no other descriptor names this collection. A registration dataset built later from it should keep these 40 test subjects among its test cases and these 13 development subjects out of them."
+ ],
+ "cases": [
+  "UCSD-PTGBM-0001_01",
+  "UCSD-PTGBM-0003_01",
+  "UCSD-PTGBM-0004_01",
+  "UCSD-PTGBM-0013_01",
+  "UCSD-PTGBM-0014_01",
+  "UCSD-PTGBM-0015_01",
+  "UCSD-PTGBM-0027_01",
+  "UCSD-PTGBM-0028_01",
+  "UCSD-PTGBM-0030_01",
+  "UCSD-PTGBM-0033_01",
+  "UCSD-PTGBM-0040_01",
+  "UCSD-PTGBM-0042_01",
+  "UCSD-PTGBM-0043_01",
+  "UCSD-PTGBM-0046_01",
+  "UCSD-PTGBM-0048_01",
+  "UCSD-PTGBM-0052_01",
+  "UCSD-PTGBM-0054_01",
+  "UCSD-PTGBM-0057_01",
+  "UCSD-PTGBM-0061_01",
+  "UCSD-PTGBM-0065_01",
+  "UCSD-PTGBM-0067_01",
+  "UCSD-PTGBM-0068_01",
+  "UCSD-PTGBM-0069_01",
+  "UCSD-PTGBM-0070_01",
+  "UCSD-PTGBM-0095_01",
+  "UCSD-PTGBM-0096_01",
+  "UCSD-PTGBM-0098_01",
+  "UCSD-PTGBM-0102_01",
+  "UCSD-PTGBM-0109_01",
+  "UCSD-PTGBM-0111_01",
+  "UCSD-PTGBM-0112_01",
+  "UCSD-PTGBM-0115_01",
+  "UCSD-PTGBM-0116_01",
+  "UCSD-PTGBM-0121_01",
+  "UCSD-PTGBM-0141_01",
+  "UCSD-PTGBM-0143_01",
+  "UCSD-PTGBM-0144_01",
+  "UCSD-PTGBM-0145_01",
+  "UCSD-PTGBM-0146_01",
+  "UCSD-PTGBM-0149_01"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii",
+   "labels": "seg.nii.gz"
+  }
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "title": "Synthetic cardiac cine MRI, healthy model motion",
+ "description": "Two frames of a healthy cine MRI simulation generated from one STACOM 2011 volunteer, with the corresponding model mesh vertices.",
+ "anatomy": "heart",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "The same ten test and five development volunteers as STACOM2011 in this corpus: derived images of the same people, not a new cohort. One healthy simulation per volunteer, frames 0 and 10; infarct variants add no cases.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "cases": [
+  "v11",
+  "v12",
+  "v13",
+  "v14",
+  "v15",
+  "v16",
+  "v5",
+  "v6",
+  "v8",
+  "v9"
+ ],
+ "development": [
+  "v1",
+  "v2",
+  "v4",
+  "v7",
+  "v10"
+ ],
+ "truth": {
+  "landmarks": "Indexed model mesh nodes that remain inside both image grids. The model drives the synthetic image motion; these are not independent manual measurements.",
+  "quality": {
+   "landmarks": "synthetic"
+  }
+ },
+ "origin": [
+  "https://team.inria.fr/epione/en/data/synthetic-cardiac-mr-images/",
+  "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/"
+ ],
+ "access": "open",
+ "licence": "Provider copyright notice requests citation of Duchateau et al. (TMI 2018) and Tobon-Gomez et al. (MedIA 2013); no standard redistribution licence is stated.",
+ "spdx": "LicenseRef-citation-required",
+ "use": "ask",
+ "notes": [
+  "Frames. Frame 10 is a common selected time point, not asserted to be physiological end systole for every volunteer.",
+  "Geometry. The source VTK origin and spacing are kept, in millimetres. VTK gives no anatomical direction matrix here; images and mesh vertices share the source frame.",
+  "Truth. Synthetic, ranked apart: the model drives the image motion, so the track measures recovery of simulated motion, not observed cardiac motion. All mesh nodes inside both image grids are reported, with their source indices; they are dense, correlated simulation samples, not independent expert annotations.",
+  "Images. Generating the images and sampling their voxels may add interpolation error even where the vertex motion is exact."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ }
+}

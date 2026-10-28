@@ -1,0 +1,11 @@
+{
+ "DELTA/image.ome.zarr": "2ff60a32aa2f2bda67dd2ca9e70ab14cbb6710b0e26fb1117fc5f96bb6fc0159",
+ "DELTA/truth/ignore.ome.zarr": "28c436657b11d927c9fe5cd8c0e8563a2276ecbbb619c2a82afd7d398da300c9",
+ "DELTA/truth/labels.ome.zarr": "4d00644a97a8dcd114688198eb9f9645d7cf50c7a0a8f8f022aff7a2e750d25b",
+ "GAMMA/image.ome.zarr": "98097d19e9574a5038fdf68b8dffe5e1fe3a9b54f6acf89ebc2a673b858826e3",
+ "GAMMA/truth/ignore.ome.zarr": "a8083e5843bdc2024b5286894261c7a600cb5b32181c729cddc80a39989d8a9e",
+ "GAMMA/truth/labels.ome.zarr": "01a77899f8c736322c33abb054139dff42b9df53d4e71423ee748cf8ed5b9ce9",
+ "ZETA/image.ome.zarr": "1f82b007c722b83f8a9a41cb33e34a18271319743bfc5765fdc1736427cbb025",
+ "ZETA/truth/ignore.ome.zarr": "ec8a2a82d5d25f7385619647bf2eeae08e3affa94e7cf8fe2a36e5d6381fa36b",
+ "ZETA/truth/labels.ome.zarr": "bbb7ddde5b39bd5bdd0c726017c1c2f480c89c7c5fd086b799124b6684113672"
+}

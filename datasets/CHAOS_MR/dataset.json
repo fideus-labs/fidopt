@@ -1,0 +1,97 @@
+{
+ "title": "CHAOS MR T1/T2",
+ "description": "T1-DUAL in-phase (fixed) and T2-SPIR (moving) MR of the upper abdomen of one patient, two series of one study, with the liver, kidneys and spleen drawn on each (CHAOS).",
+ "anatomy": "abdomen",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "contrasts": [
+  "T1",
+  "T2"
+ ],
+ "aligned": true,
+ "split": "10 test pairs drawn with seed 2026 among the 10 labelled patients outside development, and 10 development pairs. Only 20 of the 40 MR patients have labels, the challenge's training set; the labels of the challenge's 20 test patients are withheld, and those patients are not used.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "case01",
+  "case02",
+  "case03",
+  "case10",
+  "case31",
+  "case20",
+  "case05",
+  "case19",
+  "case37",
+  "case32"
+ ],
+ "truth": {
+  "labels": {
+   "1": "liver",
+   "2": "kidney_right",
+   "3": "kidney_left",
+   "4": "spleen"
+  },
+  "labels_about": "the liver, right kidney, left kidney and spleen, drawn by hand on every slice of each sequence by three radiologists and merged by majority vote (the dataset's labels)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/3431873",
+  "https://chaos.grand-challenge.org/Data/",
+  "https://chaos.grand-challenge.org/Rules/",
+  "https://doi.org/10.1016/j.media.2020.101950",
+  "https://learn2reg.grand-challenge.org/Learn2Reg2021/"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-SA 4.0",
+ "spdx": "CC-BY-NC-SA-4.0",
+ "notes": [
+  "Truth. Three radiology experts (10, 12 and 28 years of experience) drew every slice by hand, the majority vote being the label, once on the T1-DUAL and once on the T2-SPIR. These are two readings on two sequences: on the test pairs an organ is 0.90 to 1.73 times as large on the T2 as on the T1 (the kidneys a median 1.15).",
+  "Slices. They lie 5.5 to 9 mm apart, so the labels are staircases along the body's axis. The two test pairs whose organs moved by less than 5 mm (case15, case21) overlap at a Dice of 0.90 and 0.87 with no registration: about the most a perfect field can reach here.",
+  "Alignment. The two series share the study's frame and were taken 3.8 to 12.6 minutes apart on the test pairs, the T2-SPIR first; the provider says they are not registered. As delivered the organ centres lie 1.6 to 64 mm apart (median 19 mm), the T2's higher and further back, as when breathing out; the labels overlap at a Dice of 0.27 (case22) to 0.90.",
+  "Start. Each image stays on its own grid, and the field is asked on the T1's grid. No rigid start and no known deformation are added: a fit on the organ centres would remove the breathing to be registered, and nothing outside the four organs is annotated to tell patient motion from organ motion. On case22, whose organs moved most, the spinal canals coincide.",
+  "Field of view. It cuts an organ, the liver dome or a kidney's pole, on 6 of the 10 test pairs: no field brings back what one image does not hold.",
+  "Contrast. The T2-SPIR suppresses fat, so fat bright on the T1 is dark on the T2 and the intensities do not map one to one. The T1-DUAL's opposed-phase echo is not used. 1.5 T Philips scanner, 1.36 to 2.03 mm in the slice.",
+  "Overlap. Learn2Reg 2021's AbdomenMRCT used CHAOS MR only as unpaired auxiliary training scans, so multiGradICON, trained on that task, has seen these scans; its paired cases, which L2R_AbdomenMRCT holds, are eight TCGA patients of TCIA. No image is in both datasets.",
+  "Cohort. The provider describes the organs as healthy, with no tumours, metastases or lesions at their borders. All patients come from Dokuz Eylul University Hospital, Izmir."
+ ],
+ "cases": [
+  "case08",
+  "case13",
+  "case15",
+  "case21",
+  "case22",
+  "case33",
+  "case34",
+  "case36",
+  "case38",
+  "case39"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T1_InPhase.nii.gz",
+   "moving": "moving_T2SPIR.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "non-commercial",
+ "licence_note": "The Zenodo record and the challenge's rules say CC BY-NC-SA 4.0 ('Any commercial use of data is forbidden'; 'The data can be used for developing segmentation algorithms as well as other educational purposes'); the challenge paper says CC-BY-SA 4.0. The corpus follows the record and the rules: no commercial use, and derived images share alike.",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  },
+  {
+   "task": "synthesis",
+   "how": "T2-SPIR to T1 MR of the same patient, two breath-holds apart (not voxel for voxel)"
+  }
+ ]
+}

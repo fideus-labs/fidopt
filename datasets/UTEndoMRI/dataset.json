@@ -1,0 +1,73 @@
+{
+ "title": "UT-EndoMRI, uterus and ovaries on T2 fat-sat MRI",
+ "description": "Pelvic T2-weighted fat-suppressed MRI of one subject from the Texas Children’s Hospital Pavilion for Women subset of UT-EndoMRI, with the uterus and the ovaries contoured by hand.",
+ "task": "segmentation",
+ "anatomy": "pelvis",
+ "modalities": [
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 test subjects drawn with seed 2026 among eligible D2 identifiers 038 and later, which the archive README says were not used for RAovSeg development, and 10 development subjects among those below 038 in the seeded order, D2-009 left out as a duplicate. Eligible means the T2FS image and both the ut and ov masks.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "cases": [
+  "D2-038",
+  "D2-040",
+  "D2-042",
+  "D2-048",
+  "D2-055",
+  "D2-059",
+  "D2-061",
+  "D2-072",
+  "D2-073",
+  "D2-078"
+ ],
+ "development": [
+  "D2-025",
+  "D2-029",
+  "D2-000",
+  "D2-024",
+  "D2-013",
+  "D2-011",
+  "D2-019",
+  "D2-007",
+  "D2-012",
+  "D2-014"
+ ],
+ "truth": {
+  "labels": {
+   "1": "uterus",
+   "2": "ovaries"
+  },
+  "labels_about": "Dataset 2 masks manually contoured on T2-weighted fat suppression MRI by an obstetrician-gynecologist assistant supervised by an expert gynecologist. The ov mask combines the ovaries; laterality is not inferred. Endometriomas and cysts have separate provider files and are not scored here.",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/15750762",
+  "https://doi.org/10.1038/s41597-025-05623-3"
+ ],
+ "access": "open",
+ "licence": "Zenodo metadata: CC BY 4.0; archive README and record user agreement: exclusively non-commercial scientific research, with citation. Both are recorded and the non-commercial restriction is retained.",
+ "spdx": "CC-BY-4.0 AND LicenseRef-UTEndoMRI-non-commercial-research",
+ "use": "non-commercial",
+ "notes": [
+  "Truth. One obstetrician-gynecologist assistant, supervised by an expert gynecologist, contoured the masks: not a consensus. The source paper reports limited agreement between raters on ovarian boundaries in the separate D1 subset.",
+  "Labels. The ovaries form one label, with no side; endometriomas and cysts are not scored. Voxels where the uterus and ovary masks overlap are ignored rather than given to one organ.",
+  "Images. The T2FS as delivered, its intensities, geometry and thick slice spacing kept, nothing resampled or registered; predictions are scored in that geometry.",
+  "Duplicates. D2-007 and D2-009 share one T2FS image byte for byte, with different masks: D2-007 is kept, and D2-014 fills the tenth development place. The twenty images drawn have distinct voxel digests, which rules out a duplicate image, not a shared patient; the images not drawn were not all compared.",
+  "Outside numbers. The article and the README disagree on whether the first 38 identifiers were for training or testing, so no published, model-independent test claim is made for them.",
+  "Licence. Zenodo says CC BY 4.0, but the archive README and the record's user agreement allow only non-commercial scientific research, with citation: the dataset stays off the open commercial-use leaderboard."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz",
+   "ignore": "ignore.nii.gz"
+  }
+ }
+}

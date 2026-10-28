@@ -1,0 +1,37 @@
+{
+ "title": "CC-Tumor-Heterogeneity, cervical tumour",
+ "description": "Sagittal T2 MR of the pelvis of one patient with advanced cervical cancer before chemoradiotherapy, with the tumour drawn by hand (CC-Tumor-Heterogeneity, TCIA).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "CervixMR",
+  "images": [
+   "fixed"
+  ],
+  "labels": "tumour"
+ },
+ "anatomy": "pelvis",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels": {
+   "1": "cervical_tumour"
+  },
+  "labels_about": "the tumour contour drawn by hand on each image (ROI 2 of the collection's structure sets)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/cc-tumor-heterogeneity/",
+  "https://doi.org/10.7937/ERZ5-QZ59",
+  "https://doi.org/10.1002/jmri.25874"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "notes": [
+  "Cases. The fixed images of CervixMR's pairs, before chemoradiotherapy, each on its pair's side of the split. The moving images are left out: their headers carry the pair's start, so they are not the images as delivered.",
+  "Truth. Every one of the 20 images holds a tumour. The collection's larger contour, which follows the uterus, body and cervix and holds the tumour, is not scored: where the uterus is distended it takes in part of the bladder (CervixMR's notes)."
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "title": "STARE, retinal vessels drawn by hand",
+ "description": "A colour photograph of the retina, 2D, with its blood vessels drawn by hand: one of the twenty images of the STARE project's vessel segmentation set (Hoover, Kouznetsova and Goldbaum 2000), nine normal, eleven diseased.",
+ "task": "segmentation",
+ "anatomy": "eye",
+ "modalities": [
+  "fundus"
+ ],
+ "dimension": 2,
+ "unit": "px",
+ "aligned": true,
+ "split": "10 test images drawn with seed 2026 among the 20, normal and diseased retinas in proportion, and 3 development images. The partners of four linked test images are kept out of development, and seven images are unused. One image a case.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "normal": [
+    "im0081",
+    "im0082",
+    "im0162",
+    "im0163",
+    "im0235",
+    "im0236",
+    "im0239",
+    "im0240",
+    "im0255"
+   ],
+   "disease": [
+    "im0001",
+    "im0002",
+    "im0003",
+    "im0004",
+    "im0005",
+    "im0044",
+    "im0077",
+    "im0139",
+    "im0291",
+    "im0319",
+    "im0324"
+   ]
+  }
+ },
+ "truth": {
+  "labels": {
+   "1": "retinal_vessel"
+  },
+  "labels_about": "the vessel network of the photograph drawn by hand by the first of the two observers the page names, Adam Hoover, one of the paper's authors; the second observer's drawing (Valentina Kouznetsova) is not used",
+  "tolerance_mm": 1,
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "http://cecas.clemson.edu/~ahoover/stare/probing/index.html",
+  "http://cecas.clemson.edu/~ahoover/stare/",
+  "http://cecas.clemson.edu/~ahoover/stare/diagnoses/all-mg-codes.txt",
+  "https://doi.org/10.1109/42.845178"
+ ],
+ "access": "open",
+ "licence": "none stated",
+ "spdx": "NOASSERTION",
+ "use": "ask",
+ "licence_note": "The STARE pages state no licence and no terms; the vessel page says its data is described in the paper (Hoover, Kouznetsova and Goldbaum, IEEE Transactions on Medical Imaging 2000), and Adam Hoover's project page asks to be contacted with any question or request about the data. Without a licence the images are not ours to pass on: the corpus is built locally from the page's archives, and any use beyond that needs the authors' agreement.",
+ "notes": [
+  "Images. 700 x 605 pixels, in colour as stored, one vector of red, green and blue a pixel. No pixel size is given, so distances are in pixels and the surface tolerance is one pixel. No mask of the field of view is given or made.",
+  "Truth. The page gives two drawings of each image; the truth is Adam Hoover's, the first it lists. The two disagree a good deal: Hoover marks 7.6% of the pixels as vessel (4.3 to 10.2), Valentina Kouznetsova 10.9%, drawing many more of the thin vessels. A method that finds the thin vessels Hoover left out is scored down for them.",
+  "Strictness. On the ten test images Kouznetsova's drawing scores a Dice of 0.75 (0.68 to 0.80) and a surface Dice of 0.70 (0.59 to 0.78) against Hoover's; the truth grown by one pixel scores 0.76 and 0.75; the dark pixels of the green channel (Otsu) a Dice of 0.06. A method near 0.75 is as close to the truth as the second person.",
+  "Strata. The project's diagnosis list calls nine images normal and gives the other eleven a disease: diabetic retinopathy, artery or vein occlusion, emboli, choroidal neovascularisation, drusen, retinitis, vasculitis or hypertensive retinopathy. im0077, 'Normal AND Hypertensive Retinopathy', counts as diseased.",
+  "Linked images. The project names no patient, but some images are linked: im0235 and im0236 show one eye; im0239 and im0240, and im0081 and im0082, look like one person's two eyes; im0162 and im0163 may be one eye in another field. Their test members' partners are kept out of development. im0001 to im0005 may also come from one person."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ },
+ "cases": [
+  "im0001",
+  "im0004",
+  "im0077",
+  "im0081",
+  "im0163",
+  "im0235",
+  "im0239",
+  "im0255",
+  "im0291",
+  "im0319"
+ ],
+ "development": [
+  "im0044",
+  "im0003",
+  "im0324"
+ ]
+}

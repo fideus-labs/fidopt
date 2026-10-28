@@ -1,0 +1,63 @@
+{
+ "source": "Heyer et al., OncoReg: Medical Image Registration for Oncological Challenges, MELBA 2026, Table 3 (10 test pairs)",
+ "url": "https://arxiv.org/abs/2503.23179",
+ "on": "the challenge's test set",
+ "rows": [
+  {
+   "name": "Initial",
+   "TRE": 11.91,
+   "DSC": 0.2904,
+   "HD95": 48.13
+  },
+  {
+   "name": "ConvexAdam",
+   "TRE": 4.93,
+   "DSC": 0.684,
+   "HD95": 38.0,
+   "SDlogJ": 0.1
+  },
+  {
+   "name": "SynDeeds",
+   "TRE": 6.01,
+   "DSC": 0.7016,
+   "HD95": 22.97,
+   "SDlogJ": 0.15
+  },
+  {
+   "name": "Niftyreg",
+   "TRE": 4.9,
+   "DSC": 0.6211,
+   "HD95": 43.41,
+   "SDlogJ": 0.05
+  },
+  {
+   "name": "DeedsBCV",
+   "TRE": 8.76,
+   "DSC": 0.69,
+   "HD95": 22.38,
+   "SDlogJ": 0.16
+  },
+  {
+   "name": "Fourier-Net",
+   "TRE": 4.03,
+   "DSC": 0.6191,
+   "HD95": 47.8,
+   "SDlogJ": 0.07
+  },
+  {
+   "name": "SSKJLBW",
+   "TRE": 5.8,
+   "DSC": 0.6945,
+   "HD95": 17.6,
+   "SDlogJ": 0.26
+  },
+  {
+   "name": "Voxelmorph++",
+   "TRE": 13.06,
+   "DSC": 0.4628,
+   "HD95": 33.34,
+   "SDlogJ": 0.12
+  }
+ ],
+ "note": "The challenge's keypoints and two of its 15 labels are not public: the lines of this board above are on the released landmarks and 13 labels."
+}

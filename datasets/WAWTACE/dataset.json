@@ -1,0 +1,99 @@
+{
+ "title": "WAW-TACE",
+ "description": "One CT phase of a patient with hepatocellular carcinoma before a first transarterial chemoembolisation: the phase on which all their liver tumours were segmented (WAW-TACE, Medical University of Warsaw).",
+ "task": "segmentation",
+ "anatomy": "abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "23 test cases drawn with seed 2026 among the 212 patients outside development, out of the deposit's 233, and 21 development cases, the last of the same seeded order. Names follow the deposit, <patient>_<phase>: 1 late arterial, 2 portal venous, 3 delayed. The provider publishes no test set.",
+ "draw": {
+  "seed": 2026,
+  "count": 23
+ },
+ "development": [
+  "57_3",
+  "46_2",
+  "375_3",
+  "188_2",
+  "493_3",
+  "522_1",
+  "517_1",
+  "14_1",
+  "394_2",
+  "144_1",
+  "33_1",
+  "134_3",
+  "447_1",
+  "381_1",
+  "524_1",
+  "349_1",
+  "179_1",
+  "326_3",
+  "19_3",
+  "48_2",
+  "539_1"
+ ],
+ "truth": {
+  "labels": {
+   "1": "liver_tumor"
+  },
+  "labels_about": "every hepatocellular carcinoma the deposit holds a mask of, under one label: the proposal of a TotalSegmentator extension corrected in 3D Slicer by a radiologist with 6 years of experience, who outlined the tumour on axial sections, filled between them and smoothed the mask with a 3 mm Gaussian filter, then validated and modified by two radiologists with 14 and 11 years of experience (Bartnik et al. 2024)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/12741586",
+  "https://doi.org/10.1148/ryai.240296",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC11605144/"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Pool. Multiphase CTs of 233 treatment-naive patients with unresectable hepatocellular carcinoma, within 90 days before their first TACE. All of a patient's tumour masks lie on one phase: late arterial for 126 patients, portal venous for 74, delayed for 30, before contrast for 3, none of whom was drawn. The other phases and the organ masks, TotalSegmentator's, are left out.",
+  "Truth. Radiologists corrected and validated a TotalSegmentator extension's proposal, smoothing each mask with a 3 mm Gaussian filter. The paper gives no agreement between readers and does not say how much of the proposal remains. Graded expert with that doubt: a method close to TotalSegmentator's liver tumour model may be favoured, and no boundary finer than 3 mm is in the truth.",
+  "TotalSegmentator. Version 2.18's liver_tumor scores a Dice of 0.899 on 18_2 (388.1 mL) and writes no tumour on 510_1 (19.4 mL in two tumours), so the truth is not that model's output.",
+  "Labels. The masks may miss tumours: the clinical table's lesion count, capped at 4, matches the masks for 207 of the 233 patients, is larger for 9 and smaller for 17. Test case 487_2 lists 2 lesions for 3 masks; development cases 375_3, 493_3 and 522_1 one more lesion than masks. A tumour without a mask counts against a method that finds it.",
+  "Cases. The first ten test cases drawn are 6 portal venous and 4 late arterial, with 4.0 to 388.1 mL of tumour (median 39 mL) in 1 to 3 pieces. The other 13 are 7 portal venous, 5 late arterial and 1 delayed, with 3.5 to 327 mL (median 49 mL).",
+  "Images. The deposit's CTs byte for byte, in Hounsfield units. On the first ten test cases the slices lie 0.625 to 5 mm apart, and nine read -3024 outside the reconstructed circle. Development case 493_3 is stored as 32-bit floats. No mask is given.",
+  "Masks. Every map holds 0 and 1 on its CT's grid. Only test case 158_2's deposit mask lies off that grid; prepare.py places it by its position in the world, where it keeps its 83.6 mL on the liver mass.",
+  "Overlap. No other dataset of the corpus holds these CTs, and no descriptor names Warsaw or this deposit; HCCTACE is the same disease and treatment in another cohort, at MD Anderson. A later dataset built from this deposit must leave these 44 patients' other CTs out or keep each patient on the same side.",
+  "Outside numbers. None: the deposit has no challenge, no official split and no surface tolerance."
+ ],
+ "cases": [
+  "114_2",
+  "119_1",
+  "139_2",
+  "158_2",
+  "169_2",
+  "18_2",
+  "198_1",
+  "347_1",
+  "358_1",
+  "371_1",
+  "383_2",
+  "460_3",
+  "465_2",
+  "486_1",
+  "487_2",
+  "494_2",
+  "496_1",
+  "510_1",
+  "527_1",
+  "540_2",
+  "54_2",
+  "59_2",
+  "93_2"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

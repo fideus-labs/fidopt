@@ -1,0 +1,75 @@
+{
+ "title": "NLST (Learn2Reg 2022-23), validation",
+ "description": "Baseline CT (fixed) and follow-up CT (moving) of the lungs of one NLST participant, a validation pair of Learn2Reg 2022/23, with the challenge's public corrField keypoints.",
+ "anatomy": "lung",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": true,
+ "split": "The challenge's 10 official validation pairs are the test cases, with 10 development pairs.",
+ "development": [
+  "0039_0000_0039_0001",
+  "0256_0000_0256_0001",
+  "0298_0000_0298_0001",
+  "0226_0000_0226_0001",
+  "0263_0000_0263_0001",
+  "0202_0000_0202_0001",
+  "0014_0000_0014_0001",
+  "0264_0000_0264_0001",
+  "0214_0000_0214_0001",
+  "0097_0000_0097_0001"
+ ],
+ "truth": {
+  "landmarks": "the challenge's public points",
+  "quality": {
+   "landmarks": "automatic"
+  }
+ },
+ "origin": [
+  "https://learn2reg.grand-challenge.org/",
+  "https://github.com/MDL-UzL/L2R"
+ ],
+ "access": "open",
+ "notes": [
+  "Truth. The landmark error is the board's TRE(KP), on the public corrField keypoints: automatic correspondences, not manual landmarks. The board's TRE(LM) uses 100 landmarks a case that are not public.",
+  "Overlap. The scans are those of Lung250M's pairs 114 to 123, which carry manual landmarks: the lung track ranks on Lung250M, and this dataset stays for the comparison with the challenge's board."
+ ],
+ "cases": [
+  "0101_0000_0101_0001",
+  "0102_0000_0102_0001",
+  "0103_0000_0103_0001",
+  "0104_0000_0104_0001",
+  "0105_0000_0105_0001",
+  "0106_0000_0106_0001",
+  "0107_0000_0107_0001",
+  "0108_0000_0108_0001",
+  "0109_0000_0109_0001",
+  "0110_0000_0110_0001"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_mask": "fixed_mask.nii.gz",
+   "fixed_landmarks": "fixed_keypoints.csv",
+   "moving_mask": "moving_mask.nii.gz",
+   "moving_landmarks": "moving_keypoints.csv",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
+ "official": {
+  "board": "NLST (Learn2Reg 2022-23)",
+  "labels": [],
+  "tre_is_the_boards": true,
+  "std_ddof": 0,
+  "sdlogj_in_mask": true
+ },
+ "licence": "CC BY 4.0 (TCIA NLST)",
+ "spdx": "CC-BY-4.0",
+ "use": "open"
+}

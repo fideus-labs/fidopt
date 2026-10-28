@@ -1,0 +1,198 @@
+{
+ "title": "MIDRC-RICORD-1A",
+ "description": "One chest CT of an adult with COVID-19, from four sites in four countries, with the infectious opacities outlined slice by slice by a thoracic radiologist (MIDRC-RICORD-1A, RSNA and the Society of Thoracic Radiology).",
+ "task": "segmentation",
+ "anatomy": "lung",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test CTs drawn with seed 2026 among the 93 patients outside development, the four sites in proportion, and 10 development CTs. A case is a patient's earliest outlined study; the 104 patients whose outlines hold an infectious finding make the pool, less SITE2-000051, whose series holds two different images at ten slice positions. RICORD publishes no test set.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "site 419639": [
+    "419639-000082",
+    "419639-000361",
+    "419639-000582",
+    "419639-000800",
+    "419639-000831",
+    "419639-000906",
+    "419639-001012",
+    "419639-001085",
+    "419639-001155",
+    "419639-001336",
+    "419639-001446",
+    "419639-001476",
+    "419639-001533",
+    "419639-001596"
+   ],
+   "site 440808": [
+    "440808-000001",
+    "440808-000002",
+    "440808-000003",
+    "440808-000004",
+    "440808-000005",
+    "440808-000006",
+    "440808-000007",
+    "440808-000008",
+    "440808-000009",
+    "440808-000010",
+    "440808-000011",
+    "440808-000012",
+    "440808-000013",
+    "440808-000015",
+    "440808-000016",
+    "440808-000017",
+    "440808-000018",
+    "440808-000019",
+    "440808-000021"
+   ],
+   "site 660042": [
+    "660042-000008",
+    "660042-000018",
+    "660042-000020",
+    "660042-000036",
+    "660042-000047",
+    "660042-000049",
+    "660042-000053",
+    "660042-000063",
+    "660042-000073",
+    "660042-000080",
+    "660042-000097",
+    "660042-000100",
+    "660042-000107",
+    "660042-000124",
+    "660042-000127",
+    "660042-000149",
+    "660042-000150",
+    "660042-000153",
+    "660042-000163"
+   ],
+   "site SITE2": [
+    "SITE2-000001",
+    "SITE2-000004",
+    "SITE2-000006",
+    "SITE2-000007",
+    "SITE2-000011",
+    "SITE2-000016",
+    "SITE2-000019",
+    "SITE2-000020",
+    "SITE2-000021",
+    "SITE2-000022",
+    "SITE2-000023",
+    "SITE2-000024",
+    "SITE2-000028",
+    "SITE2-000037",
+    "SITE2-000038",
+    "SITE2-000039",
+    "SITE2-000046",
+    "SITE2-000048",
+    "SITE2-000051",
+    "SITE2-000064",
+    "SITE2-000065",
+    "SITE2-000082",
+    "SITE2-000096",
+    "SITE2-000099",
+    "SITE2-000105",
+    "SITE2-000110",
+    "SITE2-000115",
+    "SITE2-000119",
+    "SITE2-000123",
+    "SITE2-000125",
+    "SITE2-000145",
+    "SITE2-000154",
+    "SITE2-000160",
+    "SITE2-000174",
+    "SITE2-000175",
+    "SITE2-000187",
+    "SITE2-000194",
+    "SITE2-000198",
+    "SITE2-000199",
+    "SITE2-000200",
+    "SITE2-000212",
+    "SITE2-000223",
+    "SITE2-000235",
+    "SITE2-000236",
+    "SITE2-000239",
+    "SITE2-000245",
+    "SITE2-000248",
+    "SITE2-000259",
+    "SITE2-000272",
+    "SITE2-000275",
+    "SITE2-000293",
+    "SITE2-000296"
+   ]
+  },
+  "held_out": [
+   "SITE2-000051"
+  ]
+ },
+ "truth": {
+  "labels": {
+   "1": "lung_covid_infiltrate"
+  },
+  "labels_about": "the polygons of the findings 'Infectious opacity', 'Infectious TIB/micronodules' and 'Infectious cavity' on the outlined axial series, filled with their edge: drawn by hand on each slice in MD.ai by one of six thoracic radiologists (6 years of experience on average), one reader a series for most; the non-infectious findings outlined beside them (nodule or mass, atelectasis, other opacity) are the ignore region",
+  "quality": {
+   "labels": "expert"
+  },
+  "tolerance_mm": {
+   "lung_covid_infiltrate": 3
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/midrc-ricord-1a/",
+  "https://doi.org/10.7937/VTW4-X588",
+  "https://doi.org/10.1148/radiol.2021203957",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC7993245/",
+  "https://docs.md.ai/data/json/",
+  "https://github.com/QIICR/dcmqi/blob/add-mdai-converter/util/mdai2dcm.py"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0",
+ "spdx": "CC-BY-NC-4.0",
+ "use": "non-commercial",
+ "notes": [
+  "Pool. 120 chest CT studies of 110 COVID-19 positive adults from four sites, named by pseudonymous site ids (419639, 440808, 660042, SITE2); 118 studies are outlined. A patient is one case: the earliest outlined study of the eight patients with several. Left out: two patients without outlines and four whose outlines hold only non-infectious findings.",
+  "Truth. Six subspecialist thoracic radiologists outlined the findings slice by slice under a schema agreed with the STR and EuSoMII (Tsai et al. 2021), only opacities and nodules over 1 cm, so a smaller opacity is background; 86 of the pool's 104 series hold one reader's polygons, 18 two readers'. No agreement between readers is published. Graded expert. Some outlines skip a slice now and then: on 419639-001155 (slices 1.25 mm apart) the coronal view shows upper-lobe opacities missing on single slices.",
+  "Labels. lung_covid_infiltrate merges the three infectious findings, as COVIDLungCT's infection. The non-infectious findings (atelectasis, nodule or mass, other opacity) are taken out of the truth and of the prediction (ignore.nii.gz), where no infectious finding lies: present on 3 test CTs, 1.9 mL at most. The surface Dice uses 3 mm, as COVIDLungCT.",
+  "Cases. The test infiltrates hold 0.9 to 2312 mL (median 451 mL); 660042-000100 (0.9 mL in 5 polygons) and SITE2-000198 (1.7 mL of tree-in-bud and a cavity) are small, where a single missed or extra blob moves the Dice from 0 to 1.",
+  "Images. The outlined series as delivered, in Hounsfield units, slices 1.25 to 3 mm apart, pixels 0.61 to 0.88 mm on the test CTs; three read -3024 outside the reconstructed circle. prepare.py stops on a series whose slices are not evenly spaced.",
+  "Start. A mask of the whole image scores a Dice of 0.022 at the median of the test CTs (0 to 0.103), an Otsu mask 0.032. TotalSegmentator 2.18.0's five lung lobes as a mask score 0.705 on 440808-000008, whose opacities fill 66% of the lungs, and 0.359 on SITE2-000001 (25%).",
+  "Overlap. No other dataset of the corpus names MIDRC or RICORD; COVIDLungCT's CTs come from Coronacases and Radiopaedia. RICORD 1b (COVID-negative CTs) and 1c (radiographs) are not used.",
+  "Outside numbers. None: RICORD has no challenge and no official split."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz",
+   "ignore": "ignore.nii.gz"
+  }
+ },
+ "cases": [
+  "419639-001155",
+  "440808-000008",
+  "440808-000012",
+  "660042-000047",
+  "660042-000100",
+  "SITE2-000001",
+  "SITE2-000082",
+  "SITE2-000154",
+  "SITE2-000198",
+  "SITE2-000199"
+ ],
+ "development": [
+  "SITE2-000024",
+  "440808-000019",
+  "660042-000063",
+  "SITE2-000016",
+  "419639-001336",
+  "SITE2-000007",
+  "SITE2-000038",
+  "440808-000016",
+  "660042-000107",
+  "SITE2-000174"
+ ]
+}

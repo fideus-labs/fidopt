@@ -1,0 +1,77 @@
+{
+ "title": "CARE Planaria, low-exposure to high-exposure fluorescence, 3D",
+ "description": "A spinning-disk confocal stack of planarian flatworms stained for their nuclei, taken at 58 times less light (source) and at full light (target), the two conditions interleaved plane by plane in one acquisition (CARE, Weigert et al. 2018).",
+ "task": "synthesis",
+ "anatomy": "flatworm",
+ "modalities": [
+  "fluorescence",
+  "fluorescence"
+ ],
+ "contrasts": [
+  "low exposure",
+  "high exposure"
+ ],
+ "unit": "px",
+ "aligned": true,
+ "split": "The provider's 20 test stacks whole; its training data are patches cut from other stacks, so there is no development case. The stacks are not 20 subjects: 16 are overlapping tiles of one fixed worm and 4 are two stacks each of two live worms.",
+ "cases": [
+  "EXP278_Smed_fixed_RedDot1_sub_5_N7_m0001",
+  "EXP278_Smed_fixed_RedDot1_sub_5_N7_m0002",
+  "EXP278_Smed_fixed_RedDot1_sub_5_N7_m0003",
+  "EXP278_Smed_fixed_RedDot1_sub_5_N7_m0004",
+  "EXP278_Smed_fixed_RedDot1_sub_5_N7_m0005",
+  "EXP278_Smed_fixed_RedDot1_sub_5_N7_m0006",
+  "EXP278_Smed_fixed_RedDot1_sub_5_N7_m0007",
+  "EXP278_Smed_fixed_RedDot1_sub_5_N7_m0008",
+  "EXP278_Smed_fixed_RedDot1_sub_5_N7_m0009",
+  "EXP278_Smed_fixed_RedDot1_sub_5_N7_m0010",
+  "EXP278_Smed_fixed_RedDot1_sub_5_N7_m0011",
+  "EXP278_Smed_fixed_RedDot1_sub_5_N7_m0012",
+  "EXP278_Smed_fixed_RedDot1_sub_5_N7_m0013",
+  "EXP278_Smed_fixed_RedDot1_sub_5_N7_m0014",
+  "EXP278_Smed_fixed_RedDot1_sub_5_N7_m0015",
+  "EXP278_Smed_fixed_RedDot1_sub_5_N7_m0016",
+  "EXP280_Smed_live_RedDot1_slide_mnt_N2_stk",
+  "EXP280_Smed_live_RedDot1_slide_mnt_N2_stk2",
+  "EXP280_Smed_live_RedDot1_slide_mnt_N3_stk1",
+  "EXP280_Smed_live_RedDot1_slide_mnt_N3_stk3"
+ ],
+ "development": [],
+ "truth": {
+  "target": "the stack at high laser power and exposure (GT, 2.31 mW and 30 ms), interleaved plane by plane with the low-exposure one in one acquisition on one microscope, on the same grid, not registered",
+  "quality": {
+   "target": "provider"
+  },
+  "dynamic_range": 18225
+ },
+ "origin": [
+  "https://doi.org/10.17617/3.FDFZOF",
+  "https://publications.mpi-cbg.de/publications-sites/7207/",
+  "https://doi.org/10.1038/s41592-018-0216-7",
+  "https://csbdeep.bioimagecomputing.com/CARE_SupplementaryMaterial.pdf",
+  "https://github.com/CSBDeep/CSBDeep"
+ ],
+ "access": "open",
+ "licence": "CC0 1.0 (the Edmond deposit's licence field)",
+ "spdx": "CC0-1.0",
+ "use": "open",
+ "licence_note": "The Edmond dataset (version 1.0, released 2025-01-09) gives CC0 1.0 for all its files; none is restricted. The CSBDeep code is BSD-3-Clause; none of it is used.",
+ "notes": [
+  "Pairs. On a spinning-disk confocal with a 30x silicon-oil objective, the provider imaged planarians stained for their nuclei (RedDot1) in four conditions interleaved plane by plane: GT at 2.31 mW and 30 ms, and C1 to C3 at less light. The source is C2, 0.12 mW and 10 ms, 58 times less light than GT, the paper's 60-fold example; C1 and C3 are not used.",
+  "Stacks. The 20 test stacks are 1024 x 1024 pixels of 26 to 95 planes. Sixteen (EXP278 ... m0001 to m0016) are tiles of one fixed worm, six rows of two or three, overlapping their neighbours by about 158 pixels (found by phase correlation of their projections), so a fifth of their voxels repeat another tile's; the other four are two stacks each of two live animals (EXP280 N2 and N3), the two stacks of a worm not overlapping. The cases are not twenty independent samples.",
+  "Values. Both stacks are uint16 camera counts as delivered, on an offset near 490. The low-exposure stack peaks near 660 to 950 at its 99.9th percentile and is mostly noise; the target's 99.9th percentile runs from 6,000 to 30,400, and truth.dynamic_range, 18,225, is that percentile over every voxel of the 20 stacks. The files give no voxel size: the unit is the voxel.",
+  "Alignment. The provider interleaved the conditions plane by plane to keep the stacks registered; nothing is registered here.",
+  "Mask. The whole stack, as the paper scores it: much of the tiles is empty slide.",
+  "Baseline. On the whole stack of the 20 test cases, at a range of 18,225, a constant at the target's median scores an MAE of 656 (99 to 1,446), a PSNR of 23.1 dB (16.6 to 33.3) and an SSIM of 0.70 (0.38 to 0.96); the low-exposure stack itself scores 999 (111 to 3,029), 21.9 dB and 0.63, worse than the constant on all 20, being on another scale.",
+  "Outside numbers. The paper scores its network, NLM and other denoisers on these stacks with NRMSE and SSIM after a normalisation of its own, not on this scale; its training patches come from other stacks of the same experiments.",
+  "Overlap. No other dataset of the corpus holds images of this deposit."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "low.nii.gz",
+   "target": "high.nii.gz",
+   "mask": "mask.nii.gz"
+  }
+ }
+}

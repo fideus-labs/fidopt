@@ -1,0 +1,122 @@
+{
+ "title": "WxBS",
+ "description": "Two colour photographs of one outdoor scene from two viewpoints, most often at two times, by day and night or in two seasons: images 01 (fixed) and 02 (moving) of a WxBS pair (version 1.1).",
+ "anatomy": "scene",
+ "setting": "same patient",
+ "modalities": [
+  "photo",
+  "photo"
+ ],
+ "dimension": 2,
+ "unit": "px",
+ "aligned": true,
+ "split": "10 test pairs drawn with seed 2026 among the 15 scenes outside development, the categories in proportion, one pair a scene. The development cases are the provider's two validation pairs, kyiv_dolltheater2 and petrzin, brought to ten from the scenes left. Five scenes are in neither, and the thermal WGSBS pairs are left out.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "WGABS: viewpoint and appearance": [
+    "WGABS_kremlin",
+    "WGABS_kyiv",
+    "WGABS_petrzin",
+    "WGABS_strahov",
+    "WGABS_vatutin"
+   ],
+   "WGALBS: viewpoint, appearance and lighting": [
+    "WGALBS_bridge",
+    "WGALBS_flood",
+    "WGALBS_kyiv_dolltheater2",
+    "WGALBS_rovenki",
+    "WGALBS_stadium",
+    "WGALBS_submarine",
+    "WGALBS_tyn",
+    "WGALBS_zanky"
+   ],
+   "WGBS: viewpoint": [
+    "WGBS_kn-church"
+   ],
+   "WGLBS: viewpoint and lighting": [
+    "WGLBS_alupka",
+    "WGLBS_berlin",
+    "WGLBS_charlottenburg",
+    "WGLBS_church",
+    "WGLBS_him",
+    "WGLBS_maidan",
+    "WGLBS_silasveta2",
+    "WGLBS_warsaw"
+   ],
+   "WLABS: lighting and appearance, little viewpoint change": [
+    "WLABS_dh",
+    "WLABS_kpi",
+    "WLABS_ministry"
+   ]
+  }
+ },
+ "development": [
+  "WGABS_petrzin",
+  "WGALBS_kyiv_dolltheater2",
+  "WGALBS_flood",
+  "WLABS_dh",
+  "WGALBS_rovenki",
+  "WGLBS_alupka",
+  "WGABS_kremlin",
+  "WGBS_kn-church",
+  "WGLBS_warsaw",
+  "WGALBS_stadium"
+ ],
+ "truth": {
+  "landmarks": "the dataset's correspondences, 12 to 64 a pair (24 to 40 on the test pairs): points clicked by the authors on both images with pixelstitch, their labelling tool, evenly over the part of the scene both images show, added to and cleaned for version 1.1 (Mishkin et al. 2015; the archive's README)",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "http://cmp.felk.cvut.cz/wbs/",
+  "http://cmp.felk.cvut.cz/wbs/datasets/WxBS_v1.1.zip",
+  "http://cmp.felk.cvut.cz/~mishkdmy/papers/mishkin-mods-wxbs.pdf",
+  "https://github.com/ducha-aiki/wxbs-benchmark",
+  "https://github.com/ducha-aiki/pixelstitch",
+  "https://doi.org/10.1016/j.cviu.2015.08.005"
+ ],
+ "access": "open",
+ "licence": "none stated",
+ "spdx": "NOASSERTION",
+ "use": "ask",
+ "licence_note": "The dataset's page, the README of its archive and its paper state no licence: the README only asks that the paper be cited (Mishkin et al., BMVC 2015), and the paper says the pairs were collected from Flickr and other sources; two of the photographs carry their author's copyright notice in a corner (image 01 of WGABS_kremlin and of WGALBS_submarine). The Apache-2.0 licence of wxbs-benchmark covers its code, not the images. Without a licence the images are not ours to pass on: the corpus is built locally from the provider's archive, and any use beyond that needs the authors' agreement (Dmytro Mishkin, the first author, CTU Prague), and the photographers' where they are named.",
+ "notes": [
+  "Scenes. WxBS pairs photographs where more than the viewpoint changes, and names its categories after what changes: G the viewpoint, L the lighting, A the appearance (seasons, snow, a flood), S the sensor. Buildings, squares, a park and landscapes, collected from Flickr and other sources. The setting reads \"same patient\" for want of a word for one scene seen twice.",
+  "Pool. Version 1.1's 29 visible pairs show 25 scenes; one pair a scene is kept, the first in the order of sha256(\"2026:WxBS:<case>\"), since two pairs of one scene are not independent. The five WGSBS pairs set a thermal image against a photograph, too few for ten test pairs.",
+  "Images. As delivered, PNG or JPEG, red, green and blue a pixel, 400 x 600 to 1707 x 1280 pixels; the two of a pair differ in size, framing and camera. Distances are in pixels, prepare.py setting every spacing to 1, and the rTRE divides by the fixed image's diagonal.",
+  "Truth. The authors clicked 12 to 64 correspondences a pair (24 to 40 on the test pairs) by hand on both images with pixelstitch, evenly over the part of the scene both show, mostly on corners and edges at every depth.",
+  "Precision. Each point's leave-one-out distance to its epipolar lines has a median of 1.3 px over the 983 visible points, 0.7 to 2.2 px a test pair. It misses an error along the line, to another depth: the points are good to one or two pixels.",
+  "Alignment. The images come unaligned, each corner at the origin, and get no starting transform: two viewpoints differ by a scale, foreshortening and depth, which no translation or rigid fit from the intensities takes out. Neither image is resampled.",
+  "Parallax. Points at different depths move by different amounts, and the true correspondence breaks at the edge of every object in front of another: a smooth field only approximates it, and is scored only at the points. Lighting and seasons change what the pixels show, so a method that compares intensities sees little that matches.",
+  "Baseline. With no registration the 10 test pairs score a TRE of 178 px (90 to 344), rTRE 0.20, more than 50 times the points' own error. WGLBS_charlottenburg and WGLBS_maidan start closest, WGLBS_church farthest.",
+  "Outside numbers. None: the dataset's benchmark ranks matchers by the share of the correspondences their fundamental matrix explains, and point matchers by their distance, each on the pairs as delivered."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
+ "cases": [
+  "WGABS_kyiv",
+  "WGABS_strahov",
+  "WGALBS_bridge",
+  "WGALBS_submarine",
+  "WGALBS_tyn",
+  "WGLBS_charlottenburg",
+  "WGLBS_church",
+  "WGLBS_him",
+  "WGLBS_maidan",
+  "WLABS_ministry"
+ ]
+}

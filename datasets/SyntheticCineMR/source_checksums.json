@@ -1,0 +1,362 @@
+[
+ {
+  "file": "v1/imageSYNTH_000.vtk",
+  "bytes": 572376,
+  "sha256": "9fb42c382817325464cb57c362a739f91a18eeaa6042bb57fbcbb8028bf5d484",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v1/SyntheticData/Healthy/imageSYNTH_000.vtk"
+ },
+ {
+  "file": "v1/imageSYNTH_010.vtk",
+  "bytes": 572376,
+  "sha256": "0a85a6bd7c9e2191663efed4811b99a75aabd17f468b0420a861dfad5845cca0",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v1/SyntheticData/Healthy/imageSYNTH_010.vtk"
+ },
+ {
+  "file": "v1/meshSYNTH_000.vtk",
+  "bytes": 1895329,
+  "sha256": "34abe7f976ff32320aabefd8ab26ebf2b9f74e010c0fcb239924ab2138fe5d22",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v1/SyntheticData/Healthy/meshSYNTH_000.vtk"
+ },
+ {
+  "file": "v1/meshSYNTH_010.vtk",
+  "bytes": 1895559,
+  "sha256": "f5385b73984165db182ae51b9626c5d7edc5c5334744a638d7b11006d3ab7d8c",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v1/SyntheticData/Healthy/meshSYNTH_010.vtk"
+ },
+ {
+  "file": "v10/imageSYNTH_000.vtk",
+  "bytes": 504375,
+  "sha256": "cbe1da17e7b98a2e0667d3c96242c127c496ab7e50b6fe7071f692ca9886fb76",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v10/SyntheticData/Healthy/imageSYNTH_000.vtk"
+ },
+ {
+  "file": "v10/imageSYNTH_010.vtk",
+  "bytes": 504375,
+  "sha256": "e9c3dcccd262427d2967fc2c173bbbd227666b928d9624a4f0397612386f336d",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v10/SyntheticData/Healthy/imageSYNTH_010.vtk"
+ },
+ {
+  "file": "v10/meshSYNTH_000.vtk",
+  "bytes": 1402353,
+  "sha256": "e7f66bacd9b243b27d2621f667e3cdcbaa88e35581e0115a62ba84fae4b424c5",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v10/SyntheticData/Healthy/meshSYNTH_000.vtk"
+ },
+ {
+  "file": "v10/meshSYNTH_010.vtk",
+  "bytes": 1402392,
+  "sha256": "7cfa84d3ac310ab03ed1d8f7c8897f75c4f936c29050ca2ab19a9c86449ec27c",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v10/SyntheticData/Healthy/meshSYNTH_010.vtk"
+ },
+ {
+  "file": "v11/imageSYNTH_000.vtk",
+  "bytes": 613240,
+  "sha256": "93473f4c0266025dba638180c97af29058f0d6797b8c751f5afb73ccc2ded96e",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v11/SyntheticData/Healthy/imageSYNTH_000.vtk"
+ },
+ {
+  "file": "v11/imageSYNTH_010.vtk",
+  "bytes": 613240,
+  "sha256": "1748870d23a0914760e66136b8c75fda34d335234b58b6e87931fc6a512bf10b",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v11/SyntheticData/Healthy/imageSYNTH_010.vtk"
+ },
+ {
+  "file": "v11/meshSYNTH_000.vtk",
+  "bytes": 1461525,
+  "sha256": "be865a10a6f4ed41791b466d52e06bdb69a23850b5a85f42d6b0c2b3a86ceb47",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v11/SyntheticData/Healthy/meshSYNTH_000.vtk"
+ },
+ {
+  "file": "v11/meshSYNTH_010.vtk",
+  "bytes": 1461024,
+  "sha256": "87630f3f85de810b9ca766f0b9b2068b2093ae2246086af2fb802c84a6251d74",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v11/SyntheticData/Healthy/meshSYNTH_010.vtk"
+ },
+ {
+  "file": "v12/imageSYNTH_000.vtk",
+  "bytes": 588376,
+  "sha256": "303d7ec7d39c472f2bf780d6f0ef0c23c3276615a1b98bbb77ec03f2df90f8ea",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v12/SyntheticData/Healthy/imageSYNTH_000.vtk"
+ },
+ {
+  "file": "v12/imageSYNTH_010.vtk",
+  "bytes": 588376,
+  "sha256": "f8d48f3a201091c5a0bb106e1453b81bd1f29b0bc1dfc79ccab61947e340c0aa",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v12/SyntheticData/Healthy/imageSYNTH_010.vtk"
+ },
+ {
+  "file": "v12/meshSYNTH_000.vtk",
+  "bytes": 1655653,
+  "sha256": "121ce0dfc489eab15285a06d5ce1c8e051a59ac2a2ad5c29c2466a10ecdb7e3b",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v12/SyntheticData/Healthy/meshSYNTH_000.vtk"
+ },
+ {
+  "file": "v12/meshSYNTH_010.vtk",
+  "bytes": 1655414,
+  "sha256": "5ce4810b88262519fcd385fc73270bb8af41d4427ec353724eb3c00fef4031d7",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v12/SyntheticData/Healthy/meshSYNTH_010.vtk"
+ },
+ {
+  "file": "v13/imageSYNTH_000.vtk",
+  "bytes": 676577,
+  "sha256": "8916b0e3dc9edd8533850c08c0580ea5458edc59d60de86d505df44d12be35aa",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v13/SyntheticData/Healthy/imageSYNTH_000.vtk"
+ },
+ {
+  "file": "v13/imageSYNTH_010.vtk",
+  "bytes": 676577,
+  "sha256": "e7f00faed5a30a59b5109129319902c000247ca0493027392af9504b407615f5",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v13/SyntheticData/Healthy/imageSYNTH_010.vtk"
+ },
+ {
+  "file": "v13/meshSYNTH_000.vtk",
+  "bytes": 1908779,
+  "sha256": "b79528a2c1ca7e23184802ba0b277e43a1fd5d3bfd466a3c849e018bbdd3bbfe",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v13/SyntheticData/Healthy/meshSYNTH_000.vtk"
+ },
+ {
+  "file": "v13/meshSYNTH_010.vtk",
+  "bytes": 1908907,
+  "sha256": "4b8adfd219c92cef2daca5a50e0ee605659f50489fde226aa995ed3e623f4324",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v13/SyntheticData/Healthy/meshSYNTH_010.vtk"
+ },
+ {
+  "file": "v14/imageSYNTH_000.vtk",
+  "bytes": 504377,
+  "sha256": "45929470d459856d0b343657d064d413b39937c4b9a3a74316137e6b7659d056",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v14/SyntheticData/Healthy/imageSYNTH_000.vtk"
+ },
+ {
+  "file": "v14/imageSYNTH_010.vtk",
+  "bytes": 504377,
+  "sha256": "ade5a9b472d9d66d85af40f6f3868cf7e61390c54f1a5a4cd22887a81eab00e5",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v14/SyntheticData/Healthy/imageSYNTH_010.vtk"
+ },
+ {
+  "file": "v14/meshSYNTH_000.vtk",
+  "bytes": 1497886,
+  "sha256": "6f6ba540db62e15070a090a20bae612212af8ccbc3c9223374c158a0e8c8015a",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v14/SyntheticData/Healthy/meshSYNTH_000.vtk"
+ },
+ {
+  "file": "v14/meshSYNTH_010.vtk",
+  "bytes": 1499159,
+  "sha256": "3cea06f327eca68f59b5abcbf1f635698650aac57ed741ae49f81925e04324b6",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v14/SyntheticData/Healthy/meshSYNTH_010.vtk"
+ },
+ {
+  "file": "v15/imageSYNTH_000.vtk",
+  "bytes": 432375,
+  "sha256": "b2344bc51e783d468dfe956bb2f72c16baa4c3b925528180c85060ecdd3b8d04",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v15/SyntheticData/Healthy/imageSYNTH_000.vtk"
+ },
+ {
+  "file": "v15/imageSYNTH_010.vtk",
+  "bytes": 432375,
+  "sha256": "1a1de4134186dd619f59616fdff87be002c7968fe63f8d46b4feb85ccc67d3ba",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v15/SyntheticData/Healthy/imageSYNTH_010.vtk"
+ },
+ {
+  "file": "v15/meshSYNTH_000.vtk",
+  "bytes": 1424453,
+  "sha256": "a816f71638ef22dfa359174553441656bed4961655139e177a962af9467b382a",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v15/SyntheticData/Healthy/meshSYNTH_000.vtk"
+ },
+ {
+  "file": "v15/meshSYNTH_010.vtk",
+  "bytes": 1423604,
+  "sha256": "a3b3839d812455304c2469fcbc83b76f7329b668eff88c438610c68f5158fe36",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v15/SyntheticData/Healthy/meshSYNTH_010.vtk"
+ },
+ {
+  "file": "v16/imageSYNTH_000.vtk",
+  "bytes": 740976,
+  "sha256": "c3cdf9dd9a6c0f3d65f5441b3ea23fff179ba62aa715aac75249c6ce5ff79f06",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v16/SyntheticData/Healthy/imageSYNTH_000.vtk"
+ },
+ {
+  "file": "v16/imageSYNTH_010.vtk",
+  "bytes": 740976,
+  "sha256": "2d60153c750e380a235279aebc7e687b27fef7813eda485a6e6c1ac3fbd6712e",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v16/SyntheticData/Healthy/imageSYNTH_010.vtk"
+ },
+ {
+  "file": "v16/meshSYNTH_000.vtk",
+  "bytes": 1767639,
+  "sha256": "1e43e0741cd43bb012ac3ecfa68926819440b2142128f5a4a6c53ce73e7655a7",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v16/SyntheticData/Healthy/meshSYNTH_000.vtk"
+ },
+ {
+  "file": "v16/meshSYNTH_010.vtk",
+  "bytes": 1768300,
+  "sha256": "7a92890a79b27975e3a258ac21635c8ad0112e9d73074b83dd3116ccb96a57c3",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v16/SyntheticData/Healthy/meshSYNTH_010.vtk"
+ },
+ {
+  "file": "v2/imageSYNTH_000.vtk",
+  "bytes": 346875,
+  "sha256": "2049cd005ade6d00e041f5cb6409d0e35bfb7cd34381865f9eba148ebd9a7556",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v2/SyntheticData/Healthy/imageSYNTH_000.vtk"
+ },
+ {
+  "file": "v2/imageSYNTH_010.vtk",
+  "bytes": 346875,
+  "sha256": "80054e81dc5ff360320972c7ca18d253cd3edeb898f5dbb9d9fc836b0c2fcd0b",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v2/SyntheticData/Healthy/imageSYNTH_010.vtk"
+ },
+ {
+  "file": "v2/meshSYNTH_000.vtk",
+  "bytes": 1446249,
+  "sha256": "c225f859774bc47bad8450e3c2d3fec5c5da905cceabc65c125896a9f2a504ac",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v2/SyntheticData/Healthy/meshSYNTH_000.vtk"
+ },
+ {
+  "file": "v2/meshSYNTH_010.vtk",
+  "bytes": 1446089,
+  "sha256": "b4e8b853a664c3ffecb66c5f99ed02ed0526218ef7a84ac262a127a13dee09cf",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v2/SyntheticData/Healthy/meshSYNTH_010.vtk"
+ },
+ {
+  "file": "v4/imageSYNTH_000.vtk",
+  "bytes": 421575,
+  "sha256": "98aa5ca71a580389e8910805edcae563d1486bd1568d2431af4f92aa24bf9657",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v4/SyntheticData/Healthy/imageSYNTH_000.vtk"
+ },
+ {
+  "file": "v4/imageSYNTH_010.vtk",
+  "bytes": 421575,
+  "sha256": "f3fbcf93260c086554eabb540583dbf024efbe93dbc1df7b51693949ecfa1213",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v4/SyntheticData/Healthy/imageSYNTH_010.vtk"
+ },
+ {
+  "file": "v4/meshSYNTH_000.vtk",
+  "bytes": 1477948,
+  "sha256": "c61e5482024d7cf34d8e3b96975da1d8c67ef349dcc6d365323c0c20385716f6",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v4/SyntheticData/Healthy/meshSYNTH_000.vtk"
+ },
+ {
+  "file": "v4/meshSYNTH_010.vtk",
+  "bytes": 1478030,
+  "sha256": "b7c5dc822c0954ff9300d1cc94789274944fe6a0d4aecc249cc72938d741d7b9",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v4/SyntheticData/Healthy/meshSYNTH_010.vtk"
+ },
+ {
+  "file": "v5/imageSYNTH_000.vtk",
+  "bytes": 494375,
+  "sha256": "e9ed101aee6e38930abaaa288d0c518c2abe3092cd31e4e239e76bb7e93b2054",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v5/SyntheticData/Healthy/imageSYNTH_000.vtk"
+ },
+ {
+  "file": "v5/imageSYNTH_010.vtk",
+  "bytes": 494375,
+  "sha256": "c49b2cb672cdf525b5caf22b7ab36b266d817f12b49d1ea9d4140c6f3acc1596",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v5/SyntheticData/Healthy/imageSYNTH_010.vtk"
+ },
+ {
+  "file": "v5/meshSYNTH_000.vtk",
+  "bytes": 1381268,
+  "sha256": "a66e4cb76a35f4bf65d16a5c1ea3556a05237bca0b0d6e91dfec9bdf46f30f46",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v5/SyntheticData/Healthy/meshSYNTH_000.vtk"
+ },
+ {
+  "file": "v5/meshSYNTH_010.vtk",
+  "bytes": 1381253,
+  "sha256": "9e36601e245ef9b067f08b5b848f09b92337547a49a04e830219848062da8cd6",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v5/SyntheticData/Healthy/meshSYNTH_010.vtk"
+ },
+ {
+  "file": "v6/imageSYNTH_000.vtk",
+  "bytes": 505774,
+  "sha256": "ac2d671776d25b81796040f3b3e14ede0bedde4926cf30fe26b823fa31f50795",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v6/SyntheticData/Healthy/imageSYNTH_000.vtk"
+ },
+ {
+  "file": "v6/imageSYNTH_010.vtk",
+  "bytes": 505774,
+  "sha256": "5aa955dc8cffdad89e867d7cbe057d57f91d708ce9f642a3532e8931331bdc58",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v6/SyntheticData/Healthy/imageSYNTH_010.vtk"
+ },
+ {
+  "file": "v6/meshSYNTH_000.vtk",
+  "bytes": 1459363,
+  "sha256": "a19239d137c0bb6dc456e96cb177318d9887a6c670ceb6fdf6d4aa453abcd519",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v6/SyntheticData/Healthy/meshSYNTH_000.vtk"
+ },
+ {
+  "file": "v6/meshSYNTH_010.vtk",
+  "bytes": 1460019,
+  "sha256": "9741b44b6aed96a35314fba953841abb7f43d48fd2e517c8e220f0ee7e9f91c9",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v6/SyntheticData/Healthy/meshSYNTH_010.vtk"
+ },
+ {
+  "file": "v7/imageSYNTH_000.vtk",
+  "bytes": 696232,
+  "sha256": "d9ae84dbdb6b45cdf41aebf7ae5f76c6b9005f5f0e1eb9c2bf78283244510b0c",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v7/SyntheticData/Healthy/imageSYNTH_000.vtk"
+ },
+ {
+  "file": "v7/imageSYNTH_010.vtk",
+  "bytes": 696232,
+  "sha256": "4c45d411038f07ea054f679217a1363b6182e1901017c510befaa1065a794f94",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v7/SyntheticData/Healthy/imageSYNTH_010.vtk"
+ },
+ {
+  "file": "v7/meshSYNTH_000.vtk",
+  "bytes": 2319767,
+  "sha256": "313a2ca3ea98df0e23b92b1d7b3f869e44801dbe4e2d5f640b173b43eed48201",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v7/SyntheticData/Healthy/meshSYNTH_000.vtk"
+ },
+ {
+  "file": "v7/meshSYNTH_010.vtk",
+  "bytes": 2319510,
+  "sha256": "b02c1d5d0a9dcd61769ba827a6f6598c37452d07de81298912e546d495c83880",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v7/SyntheticData/Healthy/meshSYNTH_010.vtk"
+ },
+ {
+  "file": "v8/imageSYNTH_000.vtk",
+  "bytes": 705977,
+  "sha256": "8667164fbfb70b5e828cac51d416ab43e3eb5927be1008d12e77ab42d02b6378",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v8/SyntheticData/Healthy/imageSYNTH_000.vtk"
+ },
+ {
+  "file": "v8/imageSYNTH_010.vtk",
+  "bytes": 705977,
+  "sha256": "95b24aacb55dc3f15e0f85fc04107caa71eaec375b68f639621227b5e400e9d9",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v8/SyntheticData/Healthy/imageSYNTH_010.vtk"
+ },
+ {
+  "file": "v8/meshSYNTH_000.vtk",
+  "bytes": 2006065,
+  "sha256": "7d72b71d59f1b46bc83d9dc0953fa4e797ae0d9d7d8a265cffdba569264daae0",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v8/SyntheticData/Healthy/meshSYNTH_000.vtk"
+ },
+ {
+  "file": "v8/meshSYNTH_010.vtk",
+  "bytes": 2006223,
+  "sha256": "a49a6a8b23f61fb52e5c2b41d8efa1916c4425bb118275eccc019404cae6d1f6",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v8/SyntheticData/Healthy/meshSYNTH_010.vtk"
+ },
+ {
+  "file": "v9/imageSYNTH_000.vtk",
+  "bytes": 585575,
+  "sha256": "62b8c3419ce0a5899de3c29f927387a40976022903a9fa45ff3b37b4946e3af7",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v9/SyntheticData/Healthy/imageSYNTH_000.vtk"
+ },
+ {
+  "file": "v9/imageSYNTH_010.vtk",
+  "bytes": 585575,
+  "sha256": "6163666091eb4b96f34c1f9a522a0fd8bf7059fa4db97a28d0bed2fd8810302f",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v9/SyntheticData/Healthy/imageSYNTH_010.vtk"
+ },
+ {
+  "file": "v9/meshSYNTH_000.vtk",
+  "bytes": 1468902,
+  "sha256": "6daefdb17acff3c4653de8a6333f583d925f784c7ecd43899171bd7fcba937df",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v9/SyntheticData/Healthy/meshSYNTH_000.vtk"
+ },
+ {
+  "file": "v9/meshSYNTH_010.vtk",
+  "bytes": 1469767,
+  "sha256": "3b787d7d36f6c25367f08c552ceead5ca1badeb2f1d388b63851b77c2dad7068",
+  "url": "https://www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/v9/SyntheticData/Healthy/meshSYNTH_010.vtk"
+ }
+]

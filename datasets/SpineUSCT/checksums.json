@@ -1,0 +1,10 @@
+{
+ "CaninePhantom/fixed.ome.zarr": "f5f557c5995cd8b91b0995f16fddb3356564c48ce437604475567bb391b0b58a",
+ "CaninePhantom/moving.ome.zarr": "c841ec464e3168c9ebaf6b4fbcc499dbd234a186cc5efcdb0ea5912b90fbb47a",
+ "CaninePhantom/truth/fixed_landmarks.csv": "80808b9f7bf946a3c2662a6f1a5537a67f0c29a83c9a663417899a6a83e440ce",
+ "CaninePhantom/truth/moving_landmarks.csv": "8853636c7d33432b15d37c29aa94cf07f60d610f39fbfc9c221c2d2257c412f0",
+ "Lamb/fixed.ome.zarr": "b513248bb60695bea29f3f04a967c65f8465bf316d0ea1b7a0050d4c5624a2b0",
+ "Lamb/moving.ome.zarr": "c030ce5f59c87aa02eefeed17b0f025ba538989ed58b92aa978b7cf434b603bf",
+ "Lamb/truth/fixed_landmarks.csv": "f475da00612346f1ac24329c93a72e0d59478ac248251a1b6e1b5b7c4a9fca42",
+ "Lamb/truth/moving_landmarks.csv": "84ae0848ff89f8bc4e074f36e81f239b8cb5156e9009228318b0ead0a91e4155"
+}

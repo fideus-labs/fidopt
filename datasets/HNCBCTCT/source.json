@@ -1,0 +1,2290 @@
+{
+  "archive": {
+    "url": "https://zenodo.org/api/records/13231287/files/Head-Neck-CBCT-CT.rar/content",
+    "record": "https://zenodo.org/records/13231287",
+    "size": 406022191,
+    "md5": "f81a695252a7ac9e2bf92104c8b8cac1"
+  },
+  "files": {
+    "case000": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/0.nii.gz",
+        "size": 877231,
+        "sha256": "f7ea9371eac30f7e392bf0f09c41e2b7f474b1544fe418844c5a5fdec0d65c1e"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/0.nii.gz",
+        "size": 902055,
+        "sha256": "a8fc907ca5819a8fd5317f8a0cb6fb85208dc9038ffc0837da8006fb2c89ea9d"
+      }
+    },
+    "case001": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/1.nii.gz",
+        "size": 905098,
+        "sha256": "38497cab3cb7a2cca70159704177e8bb93e469844b6bec681c48d122c6fea2ca"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/1.nii.gz",
+        "size": 1278689,
+        "sha256": "69936b1941f895126b56a8b1f0523df0021442bc9c56655c7cbf8325eeba9683"
+      }
+    },
+    "case002": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/2.nii.gz",
+        "size": 863787,
+        "sha256": "d0c51747bb51e78c276765cb66cebf468d41253f0a088eefd66998d38671e3c5"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/2.nii.gz",
+        "size": 957406,
+        "sha256": "0505b869fd9486e2d16b346e0a290a3ebc443cdfb26f68cd6a679408ef253671"
+      }
+    },
+    "case003": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/3.nii.gz",
+        "size": 943090,
+        "sha256": "4c0e9ed473da7449e105bee3ef1bf8feef733a7ac4672ac4228f9fa645026527"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/3.nii.gz",
+        "size": 1284804,
+        "sha256": "fc0ad9fb8e557516512b486e8c721576c6e0a38c5d250d9018206ced40a1a412"
+      }
+    },
+    "case004": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/4.nii.gz",
+        "size": 1189027,
+        "sha256": "b2865fd9a2ac2922f7ac49180a22455bb96af9791236f356caeec54df2267aa9"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/4.nii.gz",
+        "size": 945245,
+        "sha256": "291ea582f5ab6f5091f1e884cbd2581671c47604f228be364bc1fa7b48f6d0cf"
+      }
+    },
+    "case005": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/5.nii.gz",
+        "size": 1425830,
+        "sha256": "28c868801e248efb7543356e9f190fb9c3cc325dfee2d2c7056e4a0037bd9400"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/5.nii.gz",
+        "size": 1029823,
+        "sha256": "1f6d4c25321d23a5db1999697f923a3ef6a4445226b06b54f20942aee7cffedc"
+      }
+    },
+    "case006": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/6.nii.gz",
+        "size": 1195557,
+        "sha256": "8046af35a70f19134c0987dd715da05ddbe4407fb18ad34527bbd6969fdad07f"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/6.nii.gz",
+        "size": 847166,
+        "sha256": "a2d4a1174d9eb9b3f1dc18bd911cba6f42a96b4934a3fb0fc97cd83a00b78181"
+      }
+    },
+    "case007": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/7.nii.gz",
+        "size": 922832,
+        "sha256": "4017bfcea432b785212c4a9c5819b6b8b3caa2bffe9280eef8d7e2b85b9b03df"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/7.nii.gz",
+        "size": 1341688,
+        "sha256": "50cc768e36d9ec2c7bf41aa5a55db271c687061a8e25b6649f7642a4f03349f5"
+      }
+    },
+    "case008": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/8.nii.gz",
+        "size": 1294139,
+        "sha256": "d311eaed7bcdc66f43338c71959dd134464fc8b7c30cc50bcb5d93aad4393ee5"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/8.nii.gz",
+        "size": 968791,
+        "sha256": "523fb36fb7ad133e9172f48859c1b33c65f3cbaf9fdd20b227c287f2f645a514"
+      }
+    },
+    "case009": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/9.nii.gz",
+        "size": 1359258,
+        "sha256": "004c284a8778217c329c3ca1a11e46937f27ccb57827d57496dad5039df23063"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/9.nii.gz",
+        "size": 954154,
+        "sha256": "e59b72a33e1e60440bfb04391d3ce4d5371e126b1c2b5d5dc446b2f89f6d8d3e"
+      }
+    },
+    "case010": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/10.nii.gz",
+        "size": 862903,
+        "sha256": "0c3e081aa204eb0acb437528d666902db1b28a4567805ee21a0e14724802a292"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/10.nii.gz",
+        "size": 1218568,
+        "sha256": "3a8da798dbbac7ba051986877ff5059796daee846bea78987d75a35f5740d266"
+      }
+    },
+    "case011": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/11.nii.gz",
+        "size": 1322566,
+        "sha256": "989fbfd20bdef882f22eb8f966c2d7e91cdb15ab2aa126af76ade06f64d28245"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/11.nii.gz",
+        "size": 1008448,
+        "sha256": "52e6ffae4d9d6a8cdd35ac6e7e5fa5ca0278fccaace111aacf91e0ce181b303e"
+      }
+    },
+    "case012": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/12.nii.gz",
+        "size": 1264864,
+        "sha256": "5449e5cf227a59493ed28e1d69ce295ef793988cffcae3d4c1f4a92957d4e8b0"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/12.nii.gz",
+        "size": 919298,
+        "sha256": "9f597dfe7bc720b936facdb5d22407d7a798397b61b63cff4faea39f980dec5b"
+      }
+    },
+    "case013": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/13.nii.gz",
+        "size": 1132210,
+        "sha256": "026021262b8af3a70561aea91296af84a532ab07b479941c79a4ef36b02d4242"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/13.nii.gz",
+        "size": 866367,
+        "sha256": "c2b3f3eeced3e6574d775212c10047a7cd7f226a4155715cf5c1882a77e0f13c"
+      }
+    },
+    "case014": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/14.nii.gz",
+        "size": 1346452,
+        "sha256": "cf4e58ac832a65830cfb44da1a9e686d00a521a584e911c8c7a7ea32a2ce8be4"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/14.nii.gz",
+        "size": 909034,
+        "sha256": "c5e0d41ceaef166cb46738bea71b08b0a42b5da628851e53ab272e680fb91b15"
+      }
+    },
+    "case015": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/15.nii.gz",
+        "size": 1349904,
+        "sha256": "094253b41ff9f255d33bb046065c8352c6a46a1394dbbd085869e85c2ece7c5a"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/15.nii.gz",
+        "size": 1185588,
+        "sha256": "9c3b4994943241dfcadb6e7e0f498137548b7790be8305f84b5df19ce522531f"
+      }
+    },
+    "case016": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/16.nii.gz",
+        "size": 896354,
+        "sha256": "e4bb282727d023fa86f9e6cf1a766e4d06ab5082d07cc16244dbedd6988d5d0f"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/16.nii.gz",
+        "size": 843222,
+        "sha256": "7620fd5c610a3f19455f5cd90f2c0ec517576236f848bdf39626837b4dad629a"
+      }
+    },
+    "case017": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/17.nii.gz",
+        "size": 1255696,
+        "sha256": "20e68d4c7f6df5a9fc7353217bb7ad83f975ffb7ee8ccb7a362c5853528c7835"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/17.nii.gz",
+        "size": 862875,
+        "sha256": "9500dda98e1fa940f0e523f0222dcdde5e1d4f878340d3a87e54e30886badc39"
+      }
+    },
+    "case018": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/18.nii.gz",
+        "size": 1234395,
+        "sha256": "d6cd611e2284339416d2b495d14844916f0d865ad6ddb9d03b15331d44f92c93"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/18.nii.gz",
+        "size": 876393,
+        "sha256": "957d14b5de0f17fe27dd054720bd2ce39957787f260e378bc2d14f389a50c12c"
+      }
+    },
+    "case019": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/19.nii.gz",
+        "size": 1394039,
+        "sha256": "12dba7a0c844d424195fb7bb8e6a9fb47df5535bc9842d95e4c8070548329f41"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/19.nii.gz",
+        "size": 962363,
+        "sha256": "c48e36e91ccae701a6fce1d35485d6c23142177dd5c22418d48c861c4e25193d"
+      }
+    },
+    "case020": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/20.nii.gz",
+        "size": 1093237,
+        "sha256": "d28f65557e445de67a3117c3454bf2c941aa250bc11fb3e76cea8ff67c845d3f"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/20.nii.gz",
+        "size": 844409,
+        "sha256": "443b0b2a66bf32a8e5071a8e7ec3c2ad771d5f7c9a8c8767323029f0c5cdf90d"
+      }
+    },
+    "case021": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/21.nii.gz",
+        "size": 1508002,
+        "sha256": "9ba6d7830eb94482dacd227d608d70f872cfde9783eb00ab4e9e0aaab4d5b42d"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/21.nii.gz",
+        "size": 945901,
+        "sha256": "170fb07e2233e475db5314bc918010f430aac9d313e12b09770f6ee5d10f0b24"
+      }
+    },
+    "case022": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/22.nii.gz",
+        "size": 1109016,
+        "sha256": "e62b4457246414e6bc9a6fcbab8b1f618deba501deca5b27ffc8d800ecf16105"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/22.nii.gz",
+        "size": 1356583,
+        "sha256": "e5569e0d85001a327badd4a8732dbcd2dc86cc68d74c3f5bcc95b26c9f450dc9"
+      }
+    },
+    "case023": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/23.nii.gz",
+        "size": 1450019,
+        "sha256": "de77493a1ba054f3fa02c237791dfd43babd7b3e48880bbcc5c91e955b324ebe"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/23.nii.gz",
+        "size": 1092645,
+        "sha256": "a7cee197e001e7cdef55f22a8a4664ac91d04a16b9e7bb45c22503195878e00d"
+      }
+    },
+    "case024": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/24.nii.gz",
+        "size": 1325494,
+        "sha256": "26886985d54538c9a9b0b28245e1318b8f3f1b8a4b0f68645c0f29449e988889"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/24.nii.gz",
+        "size": 911257,
+        "sha256": "f61e488e35c04cac7e03c5b4acc07e360e473172f6934c59b556530bf09e9f11"
+      }
+    },
+    "case025": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/25.nii.gz",
+        "size": 891437,
+        "sha256": "336790aa21f298bbbed78a4685214cb5b5641a2911bd40321270e61dd4374721"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/25.nii.gz",
+        "size": 924571,
+        "sha256": "c505878c7d0c76f9ec2fab4ab927f3153f3f959191e69c13aac248b097793552"
+      }
+    },
+    "case026": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/26.nii.gz",
+        "size": 1094279,
+        "sha256": "616ece32bd06744d7dbbc79a3b985e42eac982cfbd339c3baa4f2add0c3be64b"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/26.nii.gz",
+        "size": 826999,
+        "sha256": "e34fc2b6d6ea6ca2b136416698535ca3b9a9573656696d58cc8129b3ffe339cf"
+      }
+    },
+    "case027": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/27.nii.gz",
+        "size": 1333151,
+        "sha256": "a5bec4882ef5ce3d72388a147f70e6c1691f5c612de25f4c5746137c3fe7415d"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/27.nii.gz",
+        "size": 838755,
+        "sha256": "7951744c1a68642413e3f398e97b2952f66e7ec107420055d0b293972b2c30aa"
+      }
+    },
+    "case028": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/28.nii.gz",
+        "size": 791894,
+        "sha256": "5601dbdbf4586dd39bc22c65342e8577416a67f1b0c6c4a8ad82d8cd0869489a"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/28.nii.gz",
+        "size": 953322,
+        "sha256": "59ad2de271f24b33302c0a4b9ba89acb0584e4c72c77f5dc7318187f8b471f52"
+      }
+    },
+    "case029": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/29.nii.gz",
+        "size": 1335197,
+        "sha256": "02f56163ae57c3d9ace1beb45c0f507a269dc3653096fcbd278f3b8b956ed560"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/29.nii.gz",
+        "size": 886396,
+        "sha256": "5b05683d75ce3683db4fc111fe34b560bbe555f63454141843ee7cd273407350"
+      }
+    },
+    "case030": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/30.nii.gz",
+        "size": 1452231,
+        "sha256": "a20fa6f0e8076572b06d0acb0236babf39ace349ead30540987874f125295c87"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/30.nii.gz",
+        "size": 1001451,
+        "sha256": "8d1173a4465516828b29a4820d87d59a3ff811477ce81db371e8e3f3a25c9c11"
+      }
+    },
+    "case031": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/31.nii.gz",
+        "size": 1188291,
+        "sha256": "37f38c1fc1943a08e1c6c546dfa2683adbfb3b091f38542c5c8db8856eb7f47b"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/31.nii.gz",
+        "size": 943919,
+        "sha256": "e5a4a683b7a30510ddab1768e2b246c4d84669731c295afdfa00158d6f94cd62"
+      }
+    },
+    "case032": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/32.nii.gz",
+        "size": 1243919,
+        "sha256": "6c383bcda0f1c99cc08a560507b3158406cb2c0ec402560732137ecb969101c6"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/32.nii.gz",
+        "size": 1010110,
+        "sha256": "1726a0bdf6dc316f3a650a0cc482b92676f89918bf34808e584537a6c391e0aa"
+      }
+    },
+    "case033": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/33.nii.gz",
+        "size": 1222442,
+        "sha256": "74ed96b46eb749b87050591cd1ec9a3f2a19eb0426d76da8173d25018427f326"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/33.nii.gz",
+        "size": 943708,
+        "sha256": "8dbce820b74fa5f9717907bc55ba6ca48735b0d1468162bbbb622e2183b65ac1"
+      }
+    },
+    "case034": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/34.nii.gz",
+        "size": 1232197,
+        "sha256": "e8567c946df38182e233b77d65344cc14d23e7b7aaabfb606d17df07d0f4b36e"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/34.nii.gz",
+        "size": 932499,
+        "sha256": "0928bf3a004b42e25e6b891a897716c80753c68ec6f2974876fe572d88a89701"
+      }
+    },
+    "case035": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/35.nii.gz",
+        "size": 1347741,
+        "sha256": "d9c63005cbb29f7ec21d8c8b0af2f2d5e389403bca41260c96e6dd9624bf9320"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/35.nii.gz",
+        "size": 1053660,
+        "sha256": "430139161a0c9afe7e0295d338e20d0a8c98cac9076dba48a6f8c4b51a1ec9a6"
+      }
+    },
+    "case036": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/36.nii.gz",
+        "size": 1291473,
+        "sha256": "33c6252b4e8cf9df7949bc1cc9b50c66b31189cf03bf13e483ed9c6a556f3835"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/36.nii.gz",
+        "size": 887130,
+        "sha256": "a98bcf3f9f2ebb6a43519071cbff0172e9b3720e48a04d6fbf593ef404f7e7b4"
+      }
+    },
+    "case037": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/37.nii.gz",
+        "size": 1062130,
+        "sha256": "07adca7ee6a78bf1f5c767904e5201661a10adf3a20d59ce6af117ef2035d78d"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/37.nii.gz",
+        "size": 965970,
+        "sha256": "c6c77e00b499f53c2103be8bce5ead8bfb01fc8b6e269c49e0e6179ba263744f"
+      }
+    },
+    "case038": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/38.nii.gz",
+        "size": 988909,
+        "sha256": "e71fb33478890e53e69298630740a375e01046c0f8c3d9cf2a305d3920c20234"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/38.nii.gz",
+        "size": 1481032,
+        "sha256": "951199023d44a7ddcb5f3c1390e9bb3c3baabc55aed67facf39127bec707b4a5"
+      }
+    },
+    "case039": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/39.nii.gz",
+        "size": 860122,
+        "sha256": "3e07043b723dfb10316e3f66610f0b4f5c99809276751407bb5507c3b5a7ebc7"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/39.nii.gz",
+        "size": 1045888,
+        "sha256": "5798a9074af90e7a4d12471da1ca43249b9a13f37b1f33223b7785d1ad601e6e"
+      }
+    },
+    "case040": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/40.nii.gz",
+        "size": 1076959,
+        "sha256": "36d3ca11f73546c17846a3b5527c29972d021f7aa9e7187a15ef1945670be0a9"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/40.nii.gz",
+        "size": 957247,
+        "sha256": "0f636600c9d1e7fb84f9bc4f3b575d936c8e8ef9236e45134f1d6ea59b3efdad"
+      }
+    },
+    "case041": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/41.nii.gz",
+        "size": 1022059,
+        "sha256": "a3909357595d5349513ec4572159f78082fe3ed8add8c89c0325030f06e2a2fd"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/41.nii.gz",
+        "size": 953187,
+        "sha256": "1ce30b4fce3ffa5d55f69b39d2e969842684998fa5e8c362d559755a589c47b2"
+      }
+    },
+    "case042": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/42.nii.gz",
+        "size": 1091942,
+        "sha256": "a104b56d33882a3feef14d7efa5b809f3d0a5ab9ea7eb6186fd4cce47b209bbb"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/42.nii.gz",
+        "size": 735188,
+        "sha256": "b4f02c866a7374aae9d7f37a77dcf53b15fc181638682bc2af0b8513c90aa76a"
+      }
+    },
+    "case043": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/43.nii.gz",
+        "size": 1412374,
+        "sha256": "983e70d8c55d41bf916df7c5d3548642b35c68e5d261ccbc7f9734ebd57e1c82"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/43.nii.gz",
+        "size": 1019593,
+        "sha256": "8c6c45d38efbe20920dbc6b585adbdf7a0d00feae592e1f141be5dad8ea7830b"
+      }
+    },
+    "case044": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/44.nii.gz",
+        "size": 1228891,
+        "sha256": "c55521c0a1a1e93df036369caf94ed4d2a3b96624a19120cfeea74245b5b7bf7"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/44.nii.gz",
+        "size": 884400,
+        "sha256": "4275d575486d38befe46080221509aaf17110a029544dc081509c2428247b250"
+      }
+    },
+    "case045": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/45.nii.gz",
+        "size": 1529095,
+        "sha256": "ff030d260c5b222317ec8c3ff521c136385b093cad7d8180bfcfa72866b68006"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/45.nii.gz",
+        "size": 1132916,
+        "sha256": "755fadd599ab003bad8f8d567271c231d5f2c712ae664d8fcfddd5b0814253ba"
+      }
+    },
+    "case046": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/46.nii.gz",
+        "size": 803462,
+        "sha256": "2a5103285ecf5751817cf257f542adfbb181f99282a27e9c1613a3a4abc04eb0"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/46.nii.gz",
+        "size": 794240,
+        "sha256": "5bc3adc538bd02e2b03bbad86a4e53f4daa93d6fdb1365339510a25f32825992"
+      }
+    },
+    "case047": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/47.nii.gz",
+        "size": 1396420,
+        "sha256": "eecfc14c6d2fd1e84f06e4eec7087861157ee8c9e83170622cd87137217b03ea"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/47.nii.gz",
+        "size": 1022401,
+        "sha256": "c2032981ea357dc334ccc34ebb08d44d0bf41c5728a33ea54e7c45cfbd6e4900"
+      }
+    },
+    "case048": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/48.nii.gz",
+        "size": 1463616,
+        "sha256": "9edbf88a3336b6deeae2de9040c6b1111b8fbff93052cc4b9cd078834a99776e"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/48.nii.gz",
+        "size": 984639,
+        "sha256": "93293d89d5083af8f8010fa3e514d3b6a4ae2702c852b6a9cae92588bb3998a0"
+      }
+    },
+    "case049": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/49.nii.gz",
+        "size": 789565,
+        "sha256": "f0f901f9d202bcc0d878dc06bf158cbcfcd44c1e0aba41f55a4f6fb39e7a3d37"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/49.nii.gz",
+        "size": 762773,
+        "sha256": "674fa9363acc176074d835018b3a6d177da9a16504baafbad1541a910f9b0fb4"
+      }
+    },
+    "case050": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/50.nii.gz",
+        "size": 1415968,
+        "sha256": "4358c3eaafcc02e7e3ab4a73a314e6b3fb16269eb4ba66c6f2dd4f6738a82004"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/50.nii.gz",
+        "size": 1017185,
+        "sha256": "166531f4cb39aefe5e41a76fa416c7b59ffecb001204f5238521cf8d6af0e1ff"
+      }
+    },
+    "case051": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/51.nii.gz",
+        "size": 967824,
+        "sha256": "b42aa51b34a92d15f40a6f764cdbe9b45c601abcc4cfc2470e1b86bc913aa21a"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/51.nii.gz",
+        "size": 833569,
+        "sha256": "0dd3c37a5aaa3d8a49853ea72c4da16c91f9b31e681e8794ef48c39dccc77df6"
+      }
+    },
+    "case053": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/53.nii.gz",
+        "size": 1029332,
+        "sha256": "e0c6b366a7e22fcdd93c11e27deaf0e9a0fff3099f5dcaf0159c05a629b8fbe5"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/53.nii.gz",
+        "size": 1011345,
+        "sha256": "11877dfa85f5b4fa40851c4d8d8419417cb25fc6b24b8a5fee0888e55ab0df42"
+      }
+    },
+    "case054": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/54.nii.gz",
+        "size": 1152553,
+        "sha256": "6cb9c6b7680ef36824a6e72e92c59e25001fa71a1acbdcc71e71ee9ab92bd676"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/54.nii.gz",
+        "size": 1037341,
+        "sha256": "08198a25bccc0b4f0390dddf009c9a8a6b0ed76625b805bc508e9a1e295ed69f"
+      }
+    },
+    "case055": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/55.nii.gz",
+        "size": 1363466,
+        "sha256": "1487f8ad6f73a843b625051b657c40e0c0cbe1c9fd6b332498db6533355b9950"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/55.nii.gz",
+        "size": 1001533,
+        "sha256": "7f8a4968dccdfa667110c77d5b14d4ce97c3228a9ef5e7e1b232b975297f68ae"
+      }
+    },
+    "case056": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/56.nii.gz",
+        "size": 1093799,
+        "sha256": "e964bab9436d1110c72b40eec4a5b8ce382b7135a7dcb38adca21b14ba569084"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/56.nii.gz",
+        "size": 932259,
+        "sha256": "f5b3f925e08eab2d04c7a5178d05d186994acec1d27082c5f59349734bf9b2be"
+      }
+    },
+    "case057": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/57.nii.gz",
+        "size": 1014478,
+        "sha256": "4ce3b5333c095e40a0dd0686ec0bbd23a3ff3f7ecbb1e221b9585c641d48b4b7"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/57.nii.gz",
+        "size": 732430,
+        "sha256": "1d352b8b4cc9a77782357e54465d52e402b17ed33d45b57dd584c633a0e7f05b"
+      }
+    },
+    "case058": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/58.nii.gz",
+        "size": 1329548,
+        "sha256": "aeab56f7c3048bd5eb836a0e1158c5ba7a522567a4d95d70957d6d29451c32b8"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/58.nii.gz",
+        "size": 987254,
+        "sha256": "75ef32301b6780ab7cd8467be8082e3c9f0b4f967ed530160c1d48da9ddb11d6"
+      }
+    },
+    "case059": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/59.nii.gz",
+        "size": 1069873,
+        "sha256": "c7f734378886ec6ba11d7e109df5aec24804d01cef8bc80d2e2faec6479e0199"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/59.nii.gz",
+        "size": 830342,
+        "sha256": "9f5577b7525d976bf6521b0baa57ded1400d92b02b83fd5281632036aeec2320"
+      }
+    },
+    "case061": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/61.nii.gz",
+        "size": 1374701,
+        "sha256": "0e0ea7ef0e2cae99b2b3c046cac15d0b31a3375c34000a000100270c8f2c284f"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/61.nii.gz",
+        "size": 867646,
+        "sha256": "95f60a3574a5dcda8ed8f66b6f4a7d57164a82a9fe227290b9eaa45b28b044e7"
+      }
+    },
+    "case062": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/62.nii.gz",
+        "size": 953999,
+        "sha256": "8340829ccf716cb8ffed570b287a4f53b4a7f0157c9e354ed2861ef205f96914"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/62.nii.gz",
+        "size": 966123,
+        "sha256": "1d7937463e475c59bcabe6533799860fa5ee07086712e6a8249ae10bad30ea1d"
+      }
+    },
+    "case063": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/63.nii.gz",
+        "size": 1031220,
+        "sha256": "bb8670c906e8b735a2e1e738aa38da7cd9d5ca6ccbb6f70cae5445c5eba34872"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/63.nii.gz",
+        "size": 1302694,
+        "sha256": "4ead4c8a1172354bd42ea56c00041ef124ef697c082f67ff9a71334e157d7885"
+      }
+    },
+    "case064": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/64.nii.gz",
+        "size": 673280,
+        "sha256": "87fb03bdf8d5f996dfbf351ad726efae10368ed20eede55fafa1da6fb35f4e9b"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/64.nii.gz",
+        "size": 760067,
+        "sha256": "a33897d6c007cb20496c16195e4abf605750b6137130805f91a5062b03a96080"
+      }
+    },
+    "case065": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/65.nii.gz",
+        "size": 1035225,
+        "sha256": "9aa4adcd8f4dbcfc185ae51cafa30f94e95577b1602c3a3a5e5d285268750883"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/65.nii.gz",
+        "size": 1463051,
+        "sha256": "449ce37ae3a7b4d11e362bc0709ac1f7fc55c00806936c816c9f488c3557b8a0"
+      }
+    },
+    "case066": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/66.nii.gz",
+        "size": 1187433,
+        "sha256": "a974cce854a7699eeae5db19b91f6e01abe26b4a35cd6653f42f20cb2181e6b9"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/66.nii.gz",
+        "size": 839547,
+        "sha256": "393ae03229526b0522605f6b400f546c452d27394ef4573993632a2d00470f76"
+      }
+    },
+    "case067": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/67.nii.gz",
+        "size": 1327953,
+        "sha256": "16045c31b2eabb9d59d98c682aa879a22df2cd94029e0bb3e8d5c4cb606d82e7"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/67.nii.gz",
+        "size": 973495,
+        "sha256": "7886fbc1c0b03bfcea72dceede421a9ca49fe6df41aad81d4dd7dc565e5f49c0"
+      }
+    },
+    "case068": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/68.nii.gz",
+        "size": 1401292,
+        "sha256": "d820c96cc4858798384cf0a85f8c86daa5dcc1faf8dafc2977e481c73a4da079"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/68.nii.gz",
+        "size": 1010121,
+        "sha256": "7a319535fb41bc7de14c3a0805c730909f44ffe0a2376873adb49adb3ca4bbba"
+      }
+    },
+    "case069": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/69.nii.gz",
+        "size": 1408936,
+        "sha256": "ee7139b508eb7116bcd09f2f5e8060a2f13df72489209abba95af55ff97e83c0"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/69.nii.gz",
+        "size": 971041,
+        "sha256": "db25eafefc02c76bc06d4905bef686f8d97163f03f3b147b9c0a503f99059316"
+      }
+    },
+    "case070": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/70.nii.gz",
+        "size": 850434,
+        "sha256": "506ced0402a26c06fa1b311a2b7a97a73d65f954994af7c6e77d1dd0e8b4b3c0"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/70.nii.gz",
+        "size": 909293,
+        "sha256": "d4833891184962ad45ace32ccdbd0e8bfb03cc4d93de5cec2b581ab52419ce22"
+      }
+    },
+    "case071": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/71.nii.gz",
+        "size": 1113353,
+        "sha256": "2870848a705c2ab71935d78349a2e4709e82c0a6347f1ab4b6b85092397cd04e"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/71.nii.gz",
+        "size": 808285,
+        "sha256": "653ce5906722694a835d17b5b213778a1847ec380ef5d38bdf1adba1839bafe8"
+      }
+    },
+    "case072": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/72.nii.gz",
+        "size": 893425,
+        "sha256": "5d39438d297545b7ed35dda9c46a8cd2dbc174425b67fef1840c46680f73047e"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/72.nii.gz",
+        "size": 1146542,
+        "sha256": "93040265e6b926412c5ef2b65d6f6468cd16086d3b7c5911afccd14a11fa7c7c"
+      }
+    },
+    "case073": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/73.nii.gz",
+        "size": 1226132,
+        "sha256": "aa74db837b9c4ddbabf20d7d7f7d3f93b606ae35fad0a1c51b0a050f991c7ffa"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/73.nii.gz",
+        "size": 823087,
+        "sha256": "cbd39a6fd411d8c0df6ea2f4c2e56f3d3bc477f0811e4062a5fb53a138b81b06"
+      }
+    },
+    "case074": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/74.nii.gz",
+        "size": 1356927,
+        "sha256": "ce6f9080fb0076cfc1a7b2e49fae51483c76aa7e845db5161fde3cf793beca6f"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/74.nii.gz",
+        "size": 927468,
+        "sha256": "3a31d18d81853a93f98dedfd5eac6190ae4a76c0eb7228e232024d81059972ee"
+      }
+    },
+    "case075": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/75.nii.gz",
+        "size": 1271210,
+        "sha256": "4f6fff542dc1c9d6154470d49268dcd6b22b9f5169385560bb55837f438be7e6"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/75.nii.gz",
+        "size": 913546,
+        "sha256": "32cdcdd0064b7dfe086e4a35920be06318a16559ec30fd8f2b6298610fb73ff0"
+      }
+    },
+    "case077": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/77.nii.gz",
+        "size": 1454337,
+        "sha256": "13900e8902903cc1e624172c75699c8bee9708e8e05fecdc95bfb067f4995db1"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/77.nii.gz",
+        "size": 1101580,
+        "sha256": "4fe97023972ac66d70c7090f4959596c4fce65afe47823d1f3173463e388c264"
+      }
+    },
+    "case078": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/78.nii.gz",
+        "size": 928429,
+        "sha256": "e247e87644a18309a15780406e788996adc6e86ba0ca3e78160b7fff1e5239ed"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/78.nii.gz",
+        "size": 872680,
+        "sha256": "9c9b576f2425747aaecd3fea8cbe02502e9f59b56b223dfe56895ea5cf87d8ff"
+      }
+    },
+    "case079": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/79.nii.gz",
+        "size": 1103285,
+        "sha256": "b1696b61fc7932deca3623ff6a28a6206b744387351ec4705922ffca247e48b9"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/79.nii.gz",
+        "size": 829034,
+        "sha256": "9e503f26bf26ee14452cb7e4649da1b6add0b21abbf2bd46c2cc451b84277c29"
+      }
+    },
+    "case080": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/80.nii.gz",
+        "size": 993841,
+        "sha256": "1ee8b661c74059ce8205ab5ad15c31c3ed14cfad32291f64883f27c6104611e0"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/80.nii.gz",
+        "size": 1333175,
+        "sha256": "1357ba0fee46436f66c7315ecd61b5d5b893467eb38b843773daf1737e5accd0"
+      }
+    },
+    "case081": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/81.nii.gz",
+        "size": 1118221,
+        "sha256": "f8d506256ab9144a4a5a00dc4c9158a1f760367698350e08ea498968bb403e9e"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/81.nii.gz",
+        "size": 855393,
+        "sha256": "2f19226a8072fa35cbfe6581a304a52d65965f4191c3af15254495a73017c1ff"
+      }
+    },
+    "case082": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/82.nii.gz",
+        "size": 1457698,
+        "sha256": "c9218c2dac541a8ebeacdf89995ddaabcfb0252d0db58360faf848aafec33a4f"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/82.nii.gz",
+        "size": 1003292,
+        "sha256": "8549453bd4b3184bffc003fecfe8b35da8c04189ec52f6f7478e86430225c915"
+      }
+    },
+    "case083": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/83.nii.gz",
+        "size": 998857,
+        "sha256": "fa881eabab27afc2f454f2af8213d510e6bb47af9ecb48a7a0c7cd4dde9a08f5"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/83.nii.gz",
+        "size": 753320,
+        "sha256": "3da5078e2ee3afa9deadeebfb54a3ec7ee4e28b8de82cfa1e9ad3f75d9f52f8a"
+      }
+    },
+    "case084": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/84.nii.gz",
+        "size": 1292598,
+        "sha256": "91f34dcf573c5dae68a2baadd4f23aa92a67cea555860f666d892c19165df7ed"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/84.nii.gz",
+        "size": 929754,
+        "sha256": "75be9c19b898d6b621fa17257a83614a29c9e6b872a5f47577cba5bca92983e1"
+      }
+    },
+    "case085": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/85.nii.gz",
+        "size": 1110758,
+        "sha256": "c61d71c4a78122d0747d5c585c5d9b1b351d263e4e634ab8d5361d24190c6835"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/85.nii.gz",
+        "size": 956391,
+        "sha256": "5f2411f0b73597beb3adc6c9c575cdc702bde73607697ec4095a78e30b491ac1"
+      }
+    },
+    "case086": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/86.nii.gz",
+        "size": 1058672,
+        "sha256": "ab9e1c90dc4cda559e48b3bf06a3bc14341c820b467f8d83197f856146f5a0b4"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/86.nii.gz",
+        "size": 811047,
+        "sha256": "e5e620354f2f4d32df1ca980faf6609e6b058923ec858c59609f41feba68f5b2"
+      }
+    },
+    "case087": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/87.nii.gz",
+        "size": 1286896,
+        "sha256": "b0425fdd3f5476944a2bcd899225327dbd7a6962c447daf8c2195517f7981e2b"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/87.nii.gz",
+        "size": 976106,
+        "sha256": "122812d9bb0604bd2c11e2446bd078b7a2e5385b063ade14d89f589de7ef23fc"
+      }
+    },
+    "case088": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/88.nii.gz",
+        "size": 851917,
+        "sha256": "14ff2fe7070ae8aa0a6c890b988042e654237c5dffc15cc4a79c8b22b032bf64"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/88.nii.gz",
+        "size": 940971,
+        "sha256": "44c70459f490b0a7345d93c8cf42a948848bf4bb0ef636bacce87643ee870c71"
+      }
+    },
+    "case089": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/89.nii.gz",
+        "size": 930474,
+        "sha256": "2f0f8920134e67acf06ee5f112b02f6d93e19fa4dac7a2322490caa818a4b6e3"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/89.nii.gz",
+        "size": 1348741,
+        "sha256": "23a4217688190f6fb8b03f5dd0cecd02a4b48df01d9d90abc888ed05d1041a2d"
+      }
+    },
+    "case090": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/90.nii.gz",
+        "size": 1264086,
+        "sha256": "7cdeb558b1559dc580a9bb1681897dc49c8d2318ffa90f2c4ac7cadaf5854c16"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/90.nii.gz",
+        "size": 905184,
+        "sha256": "7d97d24d090a4c17a230664f2a30d426dde055084cc83af62d623a7a75f208df"
+      }
+    },
+    "case091": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/91.nii.gz",
+        "size": 943753,
+        "sha256": "daa2b2548a798b5d3904ad7bbe3d6b6c63957801266638cd6d3998e6eed12fae"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/91.nii.gz",
+        "size": 979481,
+        "sha256": "2fde7134050dfc05a43ba40e719407950603437263f85cd2487a8f4f1f25ddc0"
+      }
+    },
+    "case092": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/92.nii.gz",
+        "size": 1165864,
+        "sha256": "58beebce463ec6c9992528ff7be6b30914c06bf9ea2949c50e08baf572570d80"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/92.nii.gz",
+        "size": 1491484,
+        "sha256": "15bde76c8491b71417150540e6a33dcdaf66745210c0d78e9fd7eb682913b115"
+      }
+    },
+    "case093": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/93.nii.gz",
+        "size": 1231318,
+        "sha256": "f39002ad9d8488781cdcfa5cea5be4d646e4d76aa57aa8539758a87e68b12d04"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/93.nii.gz",
+        "size": 871169,
+        "sha256": "29de3fcf2d2af3df1329e1c72302b33fcecf83b24d6cb66cfa2b3a303985aa3c"
+      }
+    },
+    "case094": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/94.nii.gz",
+        "size": 1194759,
+        "sha256": "a6230929d616a36124fc3674dd6ef69e6e30cef4855ed5f64a4a3bdc8a7e6ff6"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/94.nii.gz",
+        "size": 807983,
+        "sha256": "8938634903d26358ec2613e87481b5fe25006c979fdff3bdb69ec576f01869c9"
+      }
+    },
+    "case095": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/95.nii.gz",
+        "size": 1101008,
+        "sha256": "a27d174636697fb356523c7fbb78e14b677fd36833da4c3554be99296a65f3d3"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/95.nii.gz",
+        "size": 1078749,
+        "sha256": "3aba8302371d354659da66239600369ef37aada136f47c0c2f622241f0835924"
+      }
+    },
+    "case096": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/96.nii.gz",
+        "size": 1047891,
+        "sha256": "f2720c5c52f720081783d3d632663aab6ce1c554a121b17126806f7680819743"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/96.nii.gz",
+        "size": 971698,
+        "sha256": "41c8655a84cacaf73e3ffbabc45a34bacc1533a476b3d607cd8b2d6c760d9ff3"
+      }
+    },
+    "case097": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/97.nii.gz",
+        "size": 1404698,
+        "sha256": "f7feb9d65191d8f337758ac1c3dcd4c6311326b7c9656e6248d477d8b3500ca1"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/97.nii.gz",
+        "size": 953608,
+        "sha256": "89b4d7872a91f0f324cc7219b7780e7920fc803c50cd5a659be1dbe467465590"
+      }
+    },
+    "case098": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/98.nii.gz",
+        "size": 1179973,
+        "sha256": "9982f75ca9da2f983586f7fc068eb45e80c830e68a91b824b285e01afc8127f3"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/98.nii.gz",
+        "size": 765954,
+        "sha256": "f71082e358942914b0845a433c3eb1eed057aa67f443c771e8dd1942d3f4209b"
+      }
+    },
+    "case100": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/100.nii.gz",
+        "size": 967230,
+        "sha256": "2075c458aaed52cfb9488a8fc431569dd81ec9657205445357d548382b4c2529"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/100.nii.gz",
+        "size": 894176,
+        "sha256": "d7dfd459bdc8aa70e404877b6ef5f28171a528cda80335641bb430f2bd740608"
+      }
+    },
+    "case101": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/101.nii.gz",
+        "size": 1429978,
+        "sha256": "a96748400af256f44db7234d82a019e8baf98516784d13e71d22329dc67b296d"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/101.nii.gz",
+        "size": 1023875,
+        "sha256": "7370698859a6b2f1feb113ce56c9c42736a8668c90d38bc9588e710ed4cb35b0"
+      }
+    },
+    "case102": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/102.nii.gz",
+        "size": 1363617,
+        "sha256": "06d0d68ee9a190ac757897a8205b0f516db29842f2ab838f998bd0b2d90869ec"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/102.nii.gz",
+        "size": 897281,
+        "sha256": "2de3d64930fd0272cfaec4485df1da12c6c69bfb9b2bf3b9935a4ff7d9f4008b"
+      }
+    },
+    "case103": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/103.nii.gz",
+        "size": 1515319,
+        "sha256": "a097368eba268c7d77bda69c52a230e5372131c666244a83aa3cf18d4f179e4b"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/103.nii.gz",
+        "size": 1109282,
+        "sha256": "2b1a935dbd3299966143ca583dc624b37052dd236c0352a7f7b241265e05d0b3"
+      }
+    },
+    "case104": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/104.nii.gz",
+        "size": 1487786,
+        "sha256": "89e513ddb14c85ad34e8b4a8becee7e686304ec59300e687ed2136013471df85"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/104.nii.gz",
+        "size": 967329,
+        "sha256": "cd4dc81f4c892c023c6aca4da23ab1aa293b443195c0c8628fb81279a3fb7083"
+      }
+    },
+    "case105": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/105.nii.gz",
+        "size": 898684,
+        "sha256": "53ddefdbc3279570d89f7172dabe833ba43faf9e4c37198a7b8c97c357ef09ca"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/105.nii.gz",
+        "size": 800947,
+        "sha256": "5cb96d2857be5791b0e4c9bf1139e6b5d9e8c3157498d740e82f7994d8f28d58"
+      }
+    },
+    "case106": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/106.nii.gz",
+        "size": 916982,
+        "sha256": "a033fb75757bfc8100ad16fdcbedb3078dfffc19b3265603897ae80521bc2d71"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/106.nii.gz",
+        "size": 955984,
+        "sha256": "477a5083de96613a63a142525c47e805b38da378c663c092a2482666f783cabb"
+      }
+    },
+    "case107": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/107.nii.gz",
+        "size": 1598140,
+        "sha256": "13a6a8b46d75e9796151da4c7043ea524b13fd94af9a076020f972351ea9a8fd"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/107.nii.gz",
+        "size": 1101566,
+        "sha256": "d82e5075a172ffaee1a5ca775d1a6dcf2722074da28fca2e1909460456b6981e"
+      }
+    },
+    "case108": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/108.nii.gz",
+        "size": 909576,
+        "sha256": "c9923375f093f238c988c9e3fbabdb06fa45b03bacaaf9c292bcbe605b18fe3a"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/108.nii.gz",
+        "size": 1396096,
+        "sha256": "6f5a9f4decf44883d9468b948ad9a4116ecf618530737f38197d3ead2fb0af40"
+      }
+    },
+    "case109": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/109.nii.gz",
+        "size": 1404434,
+        "sha256": "750942ee9a79d74846fec8e7a217288f53317963a6c0f77bc82093d1b86d6133"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/109.nii.gz",
+        "size": 901453,
+        "sha256": "2106d682f788f7cf7d340441fa568af91a3e300a231692a3bd8e241d2460fc68"
+      }
+    },
+    "case110": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/110.nii.gz",
+        "size": 1476390,
+        "sha256": "8507e4353dcc129c414dc18a1df13dba12af2b271de64332e9b9592fb9625bff"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/110.nii.gz",
+        "size": 1077383,
+        "sha256": "b42cdb77db7da95019dd482a95a9e766bd2d953f6a6c29ccb5bee5ba00c71a3e"
+      }
+    },
+    "case111": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/111.nii.gz",
+        "size": 1356187,
+        "sha256": "b308a6c07b9a586a5375f306de60eaad679c4fab956717473c2baf4089d754fe"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/111.nii.gz",
+        "size": 793251,
+        "sha256": "c09f4760c88c959368459d5e6d7ded19d4516375ca8389dc0a27711c77fa7580"
+      }
+    },
+    "case112": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/112.nii.gz",
+        "size": 991757,
+        "sha256": "00f8bef9c3af25c49db7a7c2c5a8bf39fa1753cb24963b1c04caa222b789c82b"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/112.nii.gz",
+        "size": 1588082,
+        "sha256": "5d65d3582c1635669d4bc8e4d8342402bda7ec5947326217b6ef64cca189b46d"
+      }
+    },
+    "case113": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/113.nii.gz",
+        "size": 888007,
+        "sha256": "84b221bb3277f61f5692bff78b4248382a87658da94e9880d0efc3163c55fa29"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/113.nii.gz",
+        "size": 823171,
+        "sha256": "8b74df6302cfc40bf421e7ef019dd00473661c1765107334c26b72858471cfeb"
+      }
+    },
+    "case114": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/114.nii.gz",
+        "size": 1249156,
+        "sha256": "2345b83f477cc8f420c7e48d11501f3b6cb2d60930fb10ea6438fb291352af59"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/114.nii.gz",
+        "size": 827386,
+        "sha256": "6964142698e5183adcba2aaf22ed069e023ff20b28104d978ceab77e91c5004f"
+      }
+    },
+    "case115": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/115.nii.gz",
+        "size": 1416153,
+        "sha256": "bb330b48907e15aaa2f482170445e47bb57c0922b8885b07899e1abd0e72831a"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/115.nii.gz",
+        "size": 986704,
+        "sha256": "d332d3d0a5dc24936c2ee36c1891b0d3016fba796423d64747c1d160348e6de7"
+      }
+    },
+    "case116": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/116.nii.gz",
+        "size": 832107,
+        "sha256": "18a23acb9849213e9b5340c92344e275c22b254d3313be074df1e59d35fbb7fa"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/116.nii.gz",
+        "size": 791171,
+        "sha256": "263fe72a0ee01fbcc1e246bc6f251f782dcc6b6af5281cdb91f322a5415a75ae"
+      }
+    },
+    "case117": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/117.nii.gz",
+        "size": 1607595,
+        "sha256": "aad8e1cbcf5f3cd247dc370fbf9339900bcd83c7fe2d3b84c37b65a520bfa3f9"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/117.nii.gz",
+        "size": 1139323,
+        "sha256": "7db94cd5208eff8ed3f7c47c44abfdb31c65992d542a887a1ab4a6ebc011f05e"
+      }
+    },
+    "case118": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/118.nii.gz",
+        "size": 1209086,
+        "sha256": "fdbd799d16cb37dade6bf966475b5aa6149e7a472253f26926c99fd7655a405e"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/118.nii.gz",
+        "size": 837398,
+        "sha256": "d947bae7e59b6d20e3955091ef5e14e2f2ff25e9ac5069e281b29d1d73347e4e"
+      }
+    },
+    "case119": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/119.nii.gz",
+        "size": 1436216,
+        "sha256": "62c0347229d5ff2f45e6e0a83b732425a81cbc75ccdac9a44531471cdb13269e"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/119.nii.gz",
+        "size": 994202,
+        "sha256": "f131544369a5fd22b65f109d205afcaae23f8babe2aa4e8ee89b41d067c6e7fb"
+      }
+    },
+    "case121": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/121.nii.gz",
+        "size": 1384272,
+        "sha256": "508bc41fe67d08cc0cce089edf7f6066fdda386384b1538e4266c6c99caa80b1"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/121.nii.gz",
+        "size": 977681,
+        "sha256": "a60bc8bab68440f4a35c46747f27ed12fadb3b27e633a16f3503b2c4652b2823"
+      }
+    },
+    "case122": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/122.nii.gz",
+        "size": 1010763,
+        "sha256": "ab3721e7f1edd166ab1e0da542b796e30b18b29a032f37703be684515cdb2d80"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/122.nii.gz",
+        "size": 876556,
+        "sha256": "7f20768e08c658cbe7d704bb5b01a8f74c9c49a5676a0cee109ce17dfb5be122"
+      }
+    },
+    "case123": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/123.nii.gz",
+        "size": 1366821,
+        "sha256": "c4762e242b4dff9b1d33cfb23dd18795820e4b0bf156d23c764d0f4da56317f0"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/123.nii.gz",
+        "size": 905228,
+        "sha256": "03b486a9bf157f2e599dfe822cb023e1d5b16cadb196834cb9ef6eb7f235114a"
+      }
+    },
+    "case124": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/124.nii.gz",
+        "size": 1253098,
+        "sha256": "46d422b1f35d9bf0fdf6df8221664b90ebca16dc79d40f93bb49f3534763ed6f"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/124.nii.gz",
+        "size": 894284,
+        "sha256": "56b0c5dc4e0e91b0440acdb83f75c7cf050470d91e8d80bfe566fa5da06df0a6"
+      }
+    },
+    "case125": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/125.nii.gz",
+        "size": 895965,
+        "sha256": "5da5d530d9b4f057ad8f0023584532d2744c21155c74b5882bf41882945b4a20"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/125.nii.gz",
+        "size": 1269883,
+        "sha256": "7c3f962a4d8ab74b9b58fedebf3253b84550b76d15c43f95381b75cd61980266"
+      }
+    },
+    "case126": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/126.nii.gz",
+        "size": 1427514,
+        "sha256": "a174f5a44a8dba7250a5a9f565667eedcedf622a74095151da43eb3dacc1b366"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/126.nii.gz",
+        "size": 1048701,
+        "sha256": "64896e783c5d6221f1ce3429c05aa4dd849b7c532898f7522c9655903d5de4b4"
+      }
+    },
+    "case127": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/127.nii.gz",
+        "size": 937780,
+        "sha256": "5ae6ec06adf8dc609170c8672644489ab62f5d9a018262f88c2ba09a213c8f64"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/127.nii.gz",
+        "size": 912995,
+        "sha256": "03651ceeef422a6942bf07e00d34519aaf896636f49b77eee4c32345b441434f"
+      }
+    },
+    "case128": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/128.nii.gz",
+        "size": 928865,
+        "sha256": "57be458a50a5faf9095a53889e88d76b15a08ddc57234f08ce57bfeefcdb3baf"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/128.nii.gz",
+        "size": 939781,
+        "sha256": "7159ab7a76fafd4b2ef4c756f926d8cc4071c8e4f2a90869d72f0bc7ab3110ad"
+      }
+    },
+    "case129": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/129.nii.gz",
+        "size": 1141246,
+        "sha256": "b3130fb67f1db8fb24e1decf6903a7b393353ad56ef9dc98e92afaf9501b4ec1"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/129.nii.gz",
+        "size": 1042640,
+        "sha256": "9a69b9716228afe90ea60232681ae24c0e5608f8edec9dd3c81c809dfc0d7541"
+      }
+    },
+    "case130": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/130.nii.gz",
+        "size": 1414051,
+        "sha256": "eb79ccbc3cc57c58816cb4a1186c11681c2b4f3f69d785c46413073d69fdb3c3"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/130.nii.gz",
+        "size": 1005080,
+        "sha256": "873c0003220328064d0b7aa3dbe0cf3c964c2227fc2890bd0542b9455dcd2718"
+      }
+    },
+    "case131": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/131.nii.gz",
+        "size": 971225,
+        "sha256": "002dd693806f84027ce6492b95d175ce956055c4e65a75c448327122ac913992"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/131.nii.gz",
+        "size": 997778,
+        "sha256": "c457e011e81840f297788c6a1f61a6893504d2b272ef0d7eadb6b547f80a754b"
+      }
+    },
+    "case132": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/132.nii.gz",
+        "size": 1331704,
+        "sha256": "7ff5c1f384d8a5788fabe973d12beb7878f387fca5b8e8c49917c0fefce52cf0"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/132.nii.gz",
+        "size": 946950,
+        "sha256": "025ef0a353c423a0abc12a8938e2facd9dec02b80aaa0e1cf228f150eefc1a89"
+      }
+    },
+    "case133": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/133.nii.gz",
+        "size": 1200100,
+        "sha256": "4a655a44650f964bf6a33cd39749d62df691d19c9262ad92cda13a6e4c70f3d9"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/133.nii.gz",
+        "size": 851730,
+        "sha256": "42fea37f79981111cbf3f0e00a8ef798080d90df0f4a186be793b40fd2f487a5"
+      }
+    },
+    "case134": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/134.nii.gz",
+        "size": 921025,
+        "sha256": "86aad8cff70bec7443d8c84fbc4b0c755e4d81b1575a524380a28f2f5c46c1e0"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/134.nii.gz",
+        "size": 848386,
+        "sha256": "1ff5002d7591ac8151b083352addb7c2973e63c04b58b5f5da52272d34c7c37e"
+      }
+    },
+    "case135": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/135.nii.gz",
+        "size": 970663,
+        "sha256": "6ec03215569464688e12f7088150ab2d2ca17552a03698d707ca13df36952b9e"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/135.nii.gz",
+        "size": 805173,
+        "sha256": "d9003da180184d679168d2d5eb36512a05dad635d57a1e43e79d045590710fe7"
+      }
+    },
+    "case136": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/136.nii.gz",
+        "size": 1518068,
+        "sha256": "d7f4f671b3bf20af674012a4785742dda162e361fa1f5f29a58b6270b90aaf11"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/136.nii.gz",
+        "size": 1005296,
+        "sha256": "939efe3599033ce100b69aa98f5c04708e1d4d114a2d2f0bbd540eb2461b5bcf"
+      }
+    },
+    "case137": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/137.nii.gz",
+        "size": 1058503,
+        "sha256": "c942671433fc1bb36450cba39bd6c8134418ba84e5c78a27374f2106b18eb98e"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/137.nii.gz",
+        "size": 834028,
+        "sha256": "0a3d66e5af428ff09aebd2e049069366082ff0f5ed95f75db6d04761080a9e24"
+      }
+    },
+    "case138": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/138.nii.gz",
+        "size": 1169667,
+        "sha256": "036d50e6a9f875f919be8a7855cfe0c1246001b3582e424990441b809ee1f028"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/138.nii.gz",
+        "size": 840789,
+        "sha256": "d628519b9bcd3f32cb12009f22f610386cc5272f138d8a43ccdcab4fcdf97b76"
+      }
+    },
+    "case139": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/139.nii.gz",
+        "size": 1051089,
+        "sha256": "f55b74caf09790ba471dd0ebccdb9d2e6c9c064a595a6d83e0d3ced636941a08"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/139.nii.gz",
+        "size": 1071868,
+        "sha256": "5294b9c8ccc1ba9fef85c10d2b30d6fe2d874b36125d9ec8c4e922b7a7635d84"
+      }
+    },
+    "case140": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/140.nii.gz",
+        "size": 800942,
+        "sha256": "cb6f7d612b58827a402cafe2e6b657e07d57b2bf8793f23fb76e3c277419252b"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/140.nii.gz",
+        "size": 1150267,
+        "sha256": "8a4b404d108180972b820077fc1422b5197b2c76505910eda91edccaf91ef5e5"
+      }
+    },
+    "case141": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/141.nii.gz",
+        "size": 1301726,
+        "sha256": "f289e1d3a2ff4af72154dd9ad3c267f4d4391b012a666159d7383b2882e732b6"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/141.nii.gz",
+        "size": 879493,
+        "sha256": "6e99f149ef1aca071b06dc20fe3b7fa3560115344f88f08534764dfc8cbf7c1e"
+      }
+    },
+    "case142": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/142.nii.gz",
+        "size": 1337378,
+        "sha256": "dcefb2405d69f308e1d95c1c5079ac0f24b49475e732fed131fe107f26b7e2b1"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/142.nii.gz",
+        "size": 953660,
+        "sha256": "0621b7c7d4b8fb253d85943aff67b3e8890b6b7648d15467244ab5d49f343be7"
+      }
+    },
+    "case143": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/143.nii.gz",
+        "size": 1185101,
+        "sha256": "64b0625599c68007045d1f59c7ec9ac26a2a8371b8db734bdf3c6888cc7b5ddc"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/143.nii.gz",
+        "size": 864083,
+        "sha256": "425c38711659fc680f6423716152f84d404897947a0180d74c1fb863d971545f"
+      }
+    },
+    "case144": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/144.nii.gz",
+        "size": 1183457,
+        "sha256": "f94fc66fea79fc23ef701573f0769d9ffced16ce0f80c1e09432334c316e782a"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/144.nii.gz",
+        "size": 925513,
+        "sha256": "1a0ad286239c653e62898cec4071a92003c5ce58ad00c0e61390e5ffd6179f6e"
+      }
+    },
+    "case145": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/145.nii.gz",
+        "size": 1345538,
+        "sha256": "cdbbd2a925ea513db8143362876931ae3325c3483c5517963915ea8444c3872b"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/145.nii.gz",
+        "size": 955419,
+        "sha256": "8d5d35c51f5ad25ca191ec555f5bb46f91a9c1ab94947536f8074048b2f6db02"
+      }
+    },
+    "case146": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/146.nii.gz",
+        "size": 1109522,
+        "sha256": "27cbe1a0be16f956360eaeff4725204cc37681cd2455909c7c012eaac038b2fb"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/146.nii.gz",
+        "size": 966333,
+        "sha256": "51910c50c8af0e02c6a9dd812c63c7dff14251cbf4cb1c0290a2139e4ce34809"
+      }
+    },
+    "case147": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/147.nii.gz",
+        "size": 1394314,
+        "sha256": "3dc2f120eaa073ef7422a25ffb4e5214be26b0afd55956e6778d856b245a123b"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/147.nii.gz",
+        "size": 1047758,
+        "sha256": "19d487f4217323fb9c6cbcd4617a11fa9659884dd606cf24fa141c21b2b56b1a"
+      }
+    },
+    "case148": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/148.nii.gz",
+        "size": 1212544,
+        "sha256": "de6f334af07fcf54f94ac4947695feca961bc51e51042c42519fed8d0a84e6f4"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/148.nii.gz",
+        "size": 974767,
+        "sha256": "ee8774167058d20f8207ee07346597386b7ac5eb405982b4379e117259baa444"
+      }
+    },
+    "case150": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/150.nii.gz",
+        "size": 1028067,
+        "sha256": "652e92469b2709ad9cc2224850ed615b87ded74935c1c71189348f618e144cbc"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/150.nii.gz",
+        "size": 1424730,
+        "sha256": "7341a7aa7d25e2de3c0cd3febba35386ae4fde4ebd9753fbff74e81fc1ae0562"
+      }
+    },
+    "case151": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/151.nii.gz",
+        "size": 1024165,
+        "sha256": "0080318773e461036eb6daf2a53b7d0b0f1395062a7072d83452a78a209d53b3"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/151.nii.gz",
+        "size": 872973,
+        "sha256": "fb976bd67fed5842b46577c0bba9ce17d0fbec689f6fb573cb48c3551c6f7669"
+      }
+    },
+    "case152": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/152.nii.gz",
+        "size": 791843,
+        "sha256": "ae6b287e313f265a8c2789eed3bd48ea7cd89852af1755c26b3ce28c1060e31b"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/152.nii.gz",
+        "size": 846277,
+        "sha256": "58a0dfa5a8d30e19166c66f66f52ba6daa3b8564d2ad16be04ddd00f7b61656f"
+      }
+    },
+    "case153": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/153.nii.gz",
+        "size": 1137343,
+        "sha256": "31231a80a5850ba2dd8b90e4769d9c2c4fdd689f0570c10d8b40e695b749cf07"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/153.nii.gz",
+        "size": 974042,
+        "sha256": "b5660f682c0eb9d578a9d2aad2b17e406cfd7646bb3d18e6964b227d44a26fc4"
+      }
+    },
+    "case154": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/154.nii.gz",
+        "size": 1196218,
+        "sha256": "97f732c3bdbacbe1bc1e4c19e356d0481d69289b0ed3ec6e9cdd75612fb833d1"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/154.nii.gz",
+        "size": 907849,
+        "sha256": "4ab88af38ed394fda6576756435ea7d11d588e5903440c1bee409259ad1d08ff"
+      }
+    },
+    "case155": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/155.nii.gz",
+        "size": 1044624,
+        "sha256": "3847b7352b359571441dcdf6cfd15d2b48108ea8b9edf43e86e934111472d801"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/155.nii.gz",
+        "size": 843362,
+        "sha256": "eaf36a037a11ae2f713ae012610b032f64571856452c8fd14ca1270347e4a2f7"
+      }
+    },
+    "case156": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/156.nii.gz",
+        "size": 951002,
+        "sha256": "2b7b814b62324b458b457474845bb4abff3c8a018283b1adaeb09acdcd958157"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/156.nii.gz",
+        "size": 827296,
+        "sha256": "57efe12ce3f5f4dc7bbb06e85e8d8110cdc95612a1b0463159381664a0f8cb48"
+      }
+    },
+    "case157": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/157.nii.gz",
+        "size": 635759,
+        "sha256": "b19a57c0d75f508781aa5dd47bda27d90644ebe179e9cf19dd38e345dbb0a4fb"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/157.nii.gz",
+        "size": 711049,
+        "sha256": "31a9d0a031b2a9e1fa56ece5aa488f4a74ab8ddf23bc27866e2c2d0d04b9b86a"
+      }
+    },
+    "case158": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/158.nii.gz",
+        "size": 628783,
+        "sha256": "8daa234fa97cef785336092b4551a21236d186f173f9cfc137337c766f207e2a"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/158.nii.gz",
+        "size": 841181,
+        "sha256": "33fa36aebceb1f6c46777b6fddaa8e4c49c15f118daa51de909fb24e6011ba2d"
+      }
+    },
+    "case159": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/159.nii.gz",
+        "size": 974665,
+        "sha256": "4a579d446b5050eb2eeb9fab54d098b6a8ceb7082c415f34cd5e5861003f94a1"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/159.nii.gz",
+        "size": 1299144,
+        "sha256": "f74ba8694b58533269f1411bf30a1bb3f54aac136303675e136d23a0803a69f1"
+      }
+    },
+    "case160": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/160.nii.gz",
+        "size": 968020,
+        "sha256": "e674b3691f025dbe0e7e2fa258afb49649ee0a9b49160b85639ae680d9a329be"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/160.nii.gz",
+        "size": 1293217,
+        "sha256": "eda0c22f984f4e3412b81fe17dd406deada89a0e8652d5a370f28023e6f74384"
+      }
+    },
+    "case161": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/161.nii.gz",
+        "size": 1195576,
+        "sha256": "bfa9bae6dc690ea3c1be3d7f036e973156230f19f6077148ffab272baac2315c"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/161.nii.gz",
+        "size": 1019293,
+        "sha256": "e8628eeac15cacf8ed464497aa5d66d67c02f5c4e128843db51fb4ca262a15c2"
+      }
+    },
+    "case162": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/162.nii.gz",
+        "size": 1329947,
+        "sha256": "98944edd8736f4761f425c8ee6ab0d75576f1e34e889745867c9d8e293860eee"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/162.nii.gz",
+        "size": 958205,
+        "sha256": "b9afe54cd4f48003bcba9dfad05a54cb0fa03ac0cecaa516b778e5995fdad51f"
+      }
+    },
+    "case163": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/163.nii.gz",
+        "size": 1581488,
+        "sha256": "d72f95b56f795d6cc2fe82824ae1ae138a5dc9d24d39eb1b1cfcd8570013f028"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/163.nii.gz",
+        "size": 1121928,
+        "sha256": "d4f67420bd1c47a55f7c1f5b9de7534f47f7b8cac4475546cacc76ccf9c69b8c"
+      }
+    },
+    "case164": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/164.nii.gz",
+        "size": 1416786,
+        "sha256": "99772e50970e8ac14f1d8e7e0350cda284c9043ae93719aca56fff2bac6f813c"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/164.nii.gz",
+        "size": 941062,
+        "sha256": "220cc019c84f8e949df64d395b1a69cf49c6a1caeb4fcc4a481117699fe7728a"
+      }
+    },
+    "case165": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/165.nii.gz",
+        "size": 1311750,
+        "sha256": "36bf9966f1fdbd7e7094e13aaf04a7e43760477135b4010f8b3fa14964139928"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/165.nii.gz",
+        "size": 928451,
+        "sha256": "f6f64f49b9a30abfdfc7cd74d29fa907976bdb55459b8379661b18a799d80d05"
+      }
+    },
+    "case166": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/166.nii.gz",
+        "size": 1271295,
+        "sha256": "8af1eb4c8fa318aa504587da84505498581f3b39623005c0e66a49a1ed947c4a"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/166.nii.gz",
+        "size": 926047,
+        "sha256": "8d3290abc5fa8a25ae7f22312ed78354098e9dd49a5e10f75998bbe6ac0a3553"
+      }
+    },
+    "case167": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/167.nii.gz",
+        "size": 1185990,
+        "sha256": "71b4ab8f0a397885ca399051f965afa1f8b129538b2a1db1163d2e26971526b7"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/167.nii.gz",
+        "size": 883748,
+        "sha256": "6d4a1214b4864dd9d43c2d5f315635fbdb5f9bf3797da20d99ed7098ed0480c7"
+      }
+    },
+    "case168": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/168.nii.gz",
+        "size": 1103213,
+        "sha256": "d5c2ef06874d0898bae58027fb3e5291935ba190a0275082ff3ce683f931a41d"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/168.nii.gz",
+        "size": 814482,
+        "sha256": "474b12f36c7a157d1200037d7a51941e5271b5a9c8a2e0c810274b0f18b8a860"
+      }
+    },
+    "case169": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/169.nii.gz",
+        "size": 844587,
+        "sha256": "dde686351170ef237fb265942ca45118e96fc75fa61d61a7f635e7187b0af6dc"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/169.nii.gz",
+        "size": 1219287,
+        "sha256": "fe2de02b3cfd2a9a9d84fda73f6bc18c26eafe802e4fd3f6fe70ab0f40c8ced3"
+      }
+    },
+    "case170": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/170.nii.gz",
+        "size": 1245088,
+        "sha256": "86fa6089b7ab4f5faf17b615e36ddfb4aa90b13fa2efeeaf04c78a03e2c75451"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/170.nii.gz",
+        "size": 819560,
+        "sha256": "8af9dcf099bb25d5491bd5602a3881ca10465754e6f3b774fa3763887d43a984"
+      }
+    },
+    "case171": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/171.nii.gz",
+        "size": 899671,
+        "sha256": "09b4ba040dae75b8b0ea6907bc010a9e0911522a4ce022ebd007d3ec6239c48e"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/171.nii.gz",
+        "size": 761846,
+        "sha256": "99ad0010587bfc9854a44aeb3bb60c919d222020dc5040c17eb4c7c14c3f2d75"
+      }
+    },
+    "case172": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/172.nii.gz",
+        "size": 840429,
+        "sha256": "b5f254493c5a46515c0046967c72e2f3a3e721875cbbdbf7f131bff2a14ef59b"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/172.nii.gz",
+        "size": 777613,
+        "sha256": "1ab6f40fd48d759d8dba6415f218ad366e1377a983745fafa4b2837a88bec56e"
+      }
+    },
+    "case173": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/173.nii.gz",
+        "size": 1153083,
+        "sha256": "30918827449d22a453309076ef57159be1498740b57ad32d524157070faa269a"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/173.nii.gz",
+        "size": 786611,
+        "sha256": "1ab670846e6a61d02de7f36528b40dc45351857ba77767365df0d7151b5fa793"
+      }
+    },
+    "case174": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/174.nii.gz",
+        "size": 1533473,
+        "sha256": "2e9061f82ff495f296e1db44fae8cdb77833f350963a772ebaaca23fae90f76d"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/174.nii.gz",
+        "size": 920526,
+        "sha256": "6095e7c2ac70d882f4f0098dfec280fbe41285523e2ad3e147293fb498bd733c"
+      }
+    },
+    "case175": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/175.nii.gz",
+        "size": 978412,
+        "sha256": "9d3d885a992f57ed1558a8b9b4b8241038bd9ea3ac5a2dc292c1c4c4cf97c75e"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/175.nii.gz",
+        "size": 894876,
+        "sha256": "b1da6f8156df69cdb08a49a2b84575fa38d690f6b31f9eadc9098c220d188f1e"
+      }
+    },
+    "case176": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/176.nii.gz",
+        "size": 1007554,
+        "sha256": "b2c80b2b57c60de1e4cf24578f963540f3ff87711d02396dae1767811ba00709"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/176.nii.gz",
+        "size": 1035126,
+        "sha256": "440f2191aa21acbe58450e47c93ed1ce9de83756e899b215754ce45b152aa967"
+      }
+    },
+    "case177": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/177.nii.gz",
+        "size": 1352761,
+        "sha256": "6f151cd2b1a8da068a656b299f73941cd13214fbaac340913a4c971a628b3867"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/177.nii.gz",
+        "size": 925501,
+        "sha256": "915fac32c3c9fdcacf87f15346b6972f08b908383aebb8c0752cf34ba6181713"
+      }
+    },
+    "case178": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/178.nii.gz",
+        "size": 1128725,
+        "sha256": "a1fe0a0085006e389c6ebdc3735a2706a3c56a2f0b60d9f95795b9b5704282a8"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/178.nii.gz",
+        "size": 924301,
+        "sha256": "18873d3c08774657c7765d6c73ebbaf893bf74b1084431d82c59a8a135bfc30c"
+      }
+    },
+    "case179": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/179.nii.gz",
+        "size": 1219776,
+        "sha256": "6c80755bc2f8f8dbc18239bdbade36f68a2b56fbccf4dc6a2cfe972297dc7193"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/179.nii.gz",
+        "size": 872439,
+        "sha256": "31d062ab3db9da8204f1d884fb086f00333959d06778411548f1f16da5ccb77a"
+      }
+    },
+    "case180": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/180.nii.gz",
+        "size": 1176307,
+        "sha256": "6e3228cca06c85ff0b4e999432c8d4fddd91dbc81b6585e7656da172f416b179"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/180.nii.gz",
+        "size": 810703,
+        "sha256": "debcfea5129e14d39bf09e15b82c9d067f2d5a1b12f2aa7624741e746c2c1124"
+      }
+    },
+    "case181": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/181.nii.gz",
+        "size": 1383405,
+        "sha256": "a361dfdbbe59696fb01a8e057bc2785360c85c6d34c1b5376c70edb78160ef97"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/181.nii.gz",
+        "size": 951685,
+        "sha256": "cbd5559c6c83019729410f5edd499239726d872cb1a6a4e2cfabfcf85428464c"
+      }
+    },
+    "case182": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/182.nii.gz",
+        "size": 1341490,
+        "sha256": "656fe3f633e5e0189a1dc7f6b6d6dad50f344875e122db70e227139fc22c9555"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/182.nii.gz",
+        "size": 933618,
+        "sha256": "4e67e1bbd52030708ebe6f2726d3fb3655ad57439d45085a3a4ba5a8cd9345d5"
+      }
+    },
+    "case183": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/183.nii.gz",
+        "size": 1455910,
+        "sha256": "4c243e6316bfb6ec1217cbd357dec3cf69e049681d9199c5833a0a9b1e6d4709"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/183.nii.gz",
+        "size": 944352,
+        "sha256": "f75ca06565b1c75036ed3710c784655418a1e5a75e472418104b119f0b725d8d"
+      }
+    },
+    "case184": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/184.nii.gz",
+        "size": 1109583,
+        "sha256": "ea72beda52b3789a9024b706b090e9f6e91d14b80e66c683e1d21716ed4b15af"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/184.nii.gz",
+        "size": 997879,
+        "sha256": "254566ab7b4ced5b148fe081f33057c6acde22a7198937d2de217be726ef47cc"
+      }
+    },
+    "case185": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/185.nii.gz",
+        "size": 1219102,
+        "sha256": "5910098ca0671fe3d0e9df6fda70417b1be0631e064e1ebf1044381171c4ba31"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/185.nii.gz",
+        "size": 887045,
+        "sha256": "23467f9a6775e0dde9db5ed4a6ef7fcd4781861d55194cb81ba9302e58f3b356"
+      }
+    },
+    "case186": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/186.nii.gz",
+        "size": 1312244,
+        "sha256": "cd166ccab263fd53950956b653d2e44b8f70076ea0ba9913ad503128f616a0bb"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/186.nii.gz",
+        "size": 956392,
+        "sha256": "75659a6a1d56a9fa0e38e64e2c7988b67316c493e28f0cf342fe23a83e3e14b1"
+      }
+    },
+    "case187": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/187.nii.gz",
+        "size": 984343,
+        "sha256": "4c9cfb4f1d67769f1dec950bdec792784b4ee553d7dea9bde0a3f18db6997f94"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/187.nii.gz",
+        "size": 1287767,
+        "sha256": "ccce1902c1c4cf63f9d4b49da59f62aa9f5f34bf9dc9870dc420460f93f541a0"
+      }
+    },
+    "case188": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/188.nii.gz",
+        "size": 1352761,
+        "sha256": "6f151cd2b1a8da068a656b299f73941cd13214fbaac340913a4c971a628b3867"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/188.nii.gz",
+        "size": 925501,
+        "sha256": "915fac32c3c9fdcacf87f15346b6972f08b908383aebb8c0752cf34ba6181713"
+      }
+    },
+    "case189": {
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/189.nii.gz",
+        "size": 1013706,
+        "sha256": "9255a38ac61124911a1f54558998f33f1013fe90abab2fe7539a9d9905d4b952"
+      },
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/189.nii.gz",
+        "size": 1312114,
+        "sha256": "497de58da2bd395579ec6a27ca0e0b40e562210c72125a05013e4fae381efc50"
+      }
+    },
+    "case190": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/190.nii.gz",
+        "size": 1271274,
+        "sha256": "6d6100fd40492d0d63886dc9cdf411489918251664477f043e6100747a5ae7a1"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/190.nii.gz",
+        "size": 921960,
+        "sha256": "00c11c75142498ac4ee9c3e62bfd74790d0cf895b25493bf17a6933095f99580"
+      }
+    },
+    "case191": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/191.nii.gz",
+        "size": 1298664,
+        "sha256": "0932f25ae82063efd81a2c4c9e376d4088f0cae1507f911e2499a9abf0b9782b"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/191.nii.gz",
+        "size": 920813,
+        "sha256": "5104f67e3ceba1679013078efbba75d15744cf779907c029e52e87acc7cd4101"
+      }
+    },
+    "case192": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/192.nii.gz",
+        "size": 1173624,
+        "sha256": "ffd119f8408a124992b7222766eb25b42c30e79a327aa673054d1c9bd007578e"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/192.nii.gz",
+        "size": 868783,
+        "sha256": "043b1ace5f13081bc4d3df7666f0a33e996feb7518b9d6c80c729813cda065bb"
+      }
+    },
+    "case193": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/193.nii.gz",
+        "size": 1317997,
+        "sha256": "5ac8b51ee4b9983869b22e7b8923011b94bbc42b01ff61a52cf174d7daf816ad"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/193.nii.gz",
+        "size": 1034715,
+        "sha256": "3cced8ac1c80046d7ab64ea77f728faaf02e143580745a9f48ce3251ae6a8a8c"
+      }
+    },
+    "case194": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/194.nii.gz",
+        "size": 927148,
+        "sha256": "29b216361a680bca43eb85a316a544101161eb8a759720e5006a7ef13adb41cf"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/194.nii.gz",
+        "size": 941690,
+        "sha256": "44aed27680e9ddc5ea05b8ff3c3372c7d45e6a259aeab17898191d373127e094"
+      }
+    },
+    "case195": {
+      "cbct": {
+        "member": "Head-Neck-CBCT-CT/cbct/195.nii.gz",
+        "size": 1114778,
+        "sha256": "88db6a45483eb4fd60efeed98b02dde8ab3f94ea743fb270c0d21f77122ef126"
+      },
+      "ct": {
+        "member": "Head-Neck-CBCT-CT/ct/195.nii.gz",
+        "size": 801586,
+        "sha256": "b83c2eb61483533cd905d73e42e338c1e56297ac9d74b5b30c8702ee0518e176"
+      }
+    }
+  }
+}

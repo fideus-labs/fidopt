@@ -1,0 +1,103 @@
+{
+ "files": {
+  "stage2_solution_final.csv": "5e2181c10c4567c059f5b02ebe9def3c977ce13a8969762449739b7884c87b42",
+  "stage1_solution.csv": "b697d9ae093d72079f45adea7e9823204d3f67dd5ab657f68ce86ab988fc32f9",
+  "stage1_train_labels.csv": "0218e99f70dffd145f8a3b16322fc18e19321cd446542affb912aaac3814458d"
+ },
+ "michesonn_annedm_fraunhofer": {
+  "split": "stage2",
+  "image": "c6e656c7886b251bbcf5624e2b7949c00664920b83f9cd26ec8cc0db3449876d",
+  "sha256": "4cc96ed34c4c27b0d53852965c1d44b2f5d61fca8e46710beee37a66dd9979fa",
+  "of": 40
+ },
+ "marinaccio": {
+  "split": "stage2",
+  "image": "8ac1bb51234d469a09daab42b8cf7526431bdefb71a6673815816324921bfdf6",
+  "sha256": "d3a82f6ac73aa530ce9982f95f96d33846ef79f2155a742260028fa5e71bf262",
+  "of": 16
+ },
+ "moscow": {
+  "split": "stage2",
+  "image": "11ef794d62ef47d62bc712171353e5223c5e8ff0308e76590a2523f855180441",
+  "sha256": "e9cd0c5d051b2035230e3750434818c2ad55e0b59174dcc469a72e9915e81c6d",
+  "of": 16
+ },
+ "nelson_frias": {
+  "split": "stage2",
+  "image": "e5d0fee7b49a212832118a5f55b1135e998a866a0542bbf4c2181eadd770fc30",
+  "sha256": "7d5c25a72fc5d78c9b240c68ac55af169c3cbf7137d834c8fb3c406aae736bc1",
+  "of": 10
+ },
+ "montel": {
+  "split": "stage2",
+  "image": "0682759f81d3e26c9cebc9973f297025bbdb07b419edf748d98bab84594bc2f1",
+  "sha256": "f625ccc861ed54a2423c95404bbe216a55ec7d4cad41807d500816f33a71ee43",
+  "of": 8
+ },
+ "ure_pig": {
+  "split": "stage2",
+  "image": "b4bddf912a20b65e8c1236d025541f5ddac1c973c5910b9c683456fc41e0aa61",
+  "sha256": "1b02883908489dedd86cbbeff870148a0a3934391ebe5c2702cfada6731f8c7c",
+  "of": 4
+ },
+ "florian": {
+  "split": "stage2",
+  "image": "87c8d7e7a7048e256e777f2d9428958e75cd501f6ccd45bf5745bd961ac09922",
+  "sha256": "07f1b58a6fa1a16fc101a3494acf5ea8dbe21814e4fd5aae68d121c9adfad893",
+  "of": 4
+ },
+ "cham": {
+  "split": "stage2",
+  "image": "042ef58ce8420704ac352c7cf0f9d3fbc7d58899ce29879ffb46a21f9b321f5f",
+  "sha256": "52435e5c8651fe19771a0a3306d3a423b2580e72e1843fe8707c7793215b4c53",
+  "of": 1
+ },
+ "fraunhofer_sturgeon": {
+  "split": "stage2",
+  "image": "b45aa69520b8bba2bb3e07666625b293a3d17133a75c00c5102ca0b06d3c290e",
+  "sha256": "281a9880ee2a69d954c371b57f11950d03a369ab5a7176b02912834e089627a9",
+  "of": 1
+ },
+ "cc0_public_set1": {
+  "split": "stage2",
+  "image": "8b80aca225c1dd0aa5637229f0e0bec0dbd7b5313b462effd768da2bb5a56a06",
+  "sha256": "018564e58c23162ce558bc31fca79025d27dcec5cc89379fbe98dcb365c31ce4",
+  "of": 6
+ },
+ "jager": {
+  "split": "stage1_test",
+  "image": "1cdbfee1951356e7b0a215073828695fe1ead5f8b1add119b6645d2fdc8d844e",
+  "sha256": "7066423803211fef997473a924631a91ef447769fcee6bd4da5ef0b77d409880",
+  "of": 8
+ },
+ "mito": {
+  "split": "stage1_test",
+  "image": "df40099c6306ca1f47fcc8a62e2fa39486d4e223177afdc51b2ad189691802d8",
+  "sha256": "d5d48db39ea236caafa7e065a903a5b66c4d4c39daa5f0758ec83abe3d683a5b",
+  "of": 4
+ },
+ "isbi": {
+  "split": "stage1_train",
+  "image": "1a11552569160f0b1ea10bedbd628ce6c14f29edec5092034c2309c556df833e",
+  "sha256": "6a0c17af51406faaf5a263d6403e767e39ddccf02be6f21d4948fd4f1d874d45",
+  "of": 16
+ },
+ "keller": {
+  "split": "stage1_train",
+  "image": "a102535b0e88374bea4a1cfd9ee7cb3822ff54f4ab2a9845d428ec22f9ee2288",
+  "sha256": "e5f9604c8d54346597e2d83ab6b327b19715eb922a30dbcca304d1bb2b9d973b",
+  "of": 6
+ },
+ "stachler_bw": {
+  "split": "stage1_train",
+  "image": "a6515d73077866808ad4cb837ecdac33612527b8a1041e82135e40fce2bb9380",
+  "sha256": "5733ba85691db4a16f49bc4400a86fa229e40dc37ff3565ad145de4bd35a5af5",
+  "of": 4
+ },
+ "eggert_bbbc022": {
+  "split": "stage1_train",
+  "image": "aaa52100fafaa50877e777229cdf6cde7c422f145ff6719449b80631d9a3b0f6",
+  "sha256": "ed384974a5f13b6706c53c961079e2c7a7e9a0f6272066ebb4c459f29498ced9",
+  "of": 92
+ }
+}

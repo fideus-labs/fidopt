@@ -1,0 +1,402 @@
+[
+ {
+  "file": "UVDoc_benchmark/img/00002.png",
+  "sha256": "aa477daf45271c982d64afd015c99e9e5d2f639cac5757115a9fab028721ec01",
+  "bytes": 2029190
+ },
+ {
+  "file": "UVDoc_benchmark/textures/05-09.png",
+  "sha256": "6a462611d87d4420609f6f8fcff82e2e832021a1ee23a0b6c0b1a782774598b9",
+  "bytes": 1132041
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/09_00005_1_0_0.mat",
+  "sha256": "62322507dd122b650d39abe11b36c0356401d6e7efc60d89d1a4ba35513b0fc9",
+  "bytes": 10506372
+ },
+ {
+  "file": "UVDoc_benchmark/seg/09_00005_1_0_0.mat",
+  "sha256": "6351e00a43849873067e8ec021c53335081631d525127046613a58a123fe3fd6",
+  "bytes": 10486
+ },
+ {
+  "file": "UVDoc_benchmark/img/00003.png",
+  "sha256": "606107333524b1bcc9e87506bd10d3588c871a8abb583e6c70d60bd635123ac7",
+  "bytes": 2076684
+ },
+ {
+  "file": "UVDoc_benchmark/textures/03_berkeley-39746-040.png",
+  "sha256": "b98b9d8ebffa993f26b2ef6751a4972f6b43dd8e7bbf516edf89f130f8037d46",
+  "bytes": 546618
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/09_00006_1_0_0.mat",
+  "sha256": "581a184faaa739cc78b31279b3803f057bd9b6143a317d6a99b535516f003d31",
+  "bytes": 10038488
+ },
+ {
+  "file": "UVDoc_benchmark/seg/09_00006_1_0_0.mat",
+  "sha256": "cdb041c358962d7f765638c6d72f0a0f525203ad61b7c33f1c1f5e067a717622",
+  "bytes": 10455
+ },
+ {
+  "file": "UVDoc_benchmark/img/00005.png",
+  "sha256": "948aaf153061582c0aa62770d8e6af9447fbe8a0981bad5e885876b19e1b8851",
+  "bytes": 1270750
+ },
+ {
+  "file": "UVDoc_benchmark/textures/03_berkeley-39746-006.png",
+  "sha256": "ebc65e5bf8f39ee7c7b20587de901e4398864d1a433cc93590d8d57674b8c764",
+  "bytes": 397513
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/09_00008_1_0_0.mat",
+  "sha256": "b9b027bf19c4540d7f1895904f022ffd10cdd28bd8bfe81cdbc5a59fc0969891",
+  "bytes": 10022002
+ },
+ {
+  "file": "UVDoc_benchmark/seg/09_00008_1_0_0.mat",
+  "sha256": "60afe3625bb37f5c8dd91efea2079cbb2a7f138dd2f84c45e3475e013b3c3d44",
+  "bytes": 9462
+ },
+ {
+  "file": "UVDoc_benchmark/img/00006.png",
+  "sha256": "6b9efb4be90ec9e7deafc4daa87391a159ea66a427df2cbc94a9a80962653ca3",
+  "bytes": 1520894
+ },
+ {
+  "file": "UVDoc_benchmark/textures/01_stagedancing_f0007.png",
+  "sha256": "23aca97c4e81be914487d565759e7baa1e527b20c22fa38676c20bbacb28569c",
+  "bytes": 450137
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/09_00009_1_0_0.mat",
+  "sha256": "99b4e206f71210c1d72086e94a2eedc3fa5016b3fc684eaa71c526203e2f46b3",
+  "bytes": 10204149
+ },
+ {
+  "file": "UVDoc_benchmark/seg/09_00009_1_0_0.mat",
+  "sha256": "c8e98654e64c8212dc06570633d52690d3b3d9fb3ba036e00a7fd7419d271b54",
+  "bytes": 9911
+ },
+ {
+  "file": "UVDoc_benchmark/img/00013.png",
+  "sha256": "1bfc9922a418727a5f0d9c08cc7d59b8e4cfeaaf8418a5c9208a02ca91fb77fe",
+  "bytes": 2016331
+ },
+ {
+  "file": "UVDoc_benchmark/textures/libregraphicsmag_2_2-45.png",
+  "sha256": "3b87a19b6c44a0a280b7340a237b6f116a037777ee7fe22020e1135d159eddd5",
+  "bytes": 4190961
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/09_00016_1_0_0.mat",
+  "sha256": "f40e88527891ba221eb364d609003442f815d045501896b5937f8e946b759446",
+  "bytes": 10275266
+ },
+ {
+  "file": "UVDoc_benchmark/seg/09_00016_1_0_0.mat",
+  "sha256": "ddf0a365045d6e40ebed405795e246383c9e84b8d7c852f08689873315ded0b2",
+  "bytes": 10430
+ },
+ {
+  "file": "UVDoc_benchmark/img/00015.png",
+  "sha256": "d83f041c659bd64782344dd4ad686d72ab858dd6b9e91f5b28a3f105d4b71785",
+  "bytes": 1214779
+ },
+ {
+  "file": "UVDoc_benchmark/textures/libregraphicsmag_1_2-33.png",
+  "sha256": "417fcca3d8ebd4aa0d611426c3101e13633794b10294630d7687a8be8c4d1a8a",
+  "bytes": 960544
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/09_00020_1_0_0.mat",
+  "sha256": "af98c4b551b8b2765225267583b5bcc56140577b0e87439f6fc615c9a248a6b5",
+  "bytes": 9753071
+ },
+ {
+  "file": "UVDoc_benchmark/seg/09_00020_1_0_0.mat",
+  "sha256": "b0d1c96725303c0195c2d7e110c48f6e3a16e7e951f8150913d716df0f5ef632",
+  "bytes": 9142
+ },
+ {
+  "file": "UVDoc_benchmark/img/00020.png",
+  "sha256": "238d9d6450e940e80ada6acb2005365a7c286bcbc7b29211600d1282f8e04efa",
+  "bytes": 1658772
+ },
+ {
+  "file": "UVDoc_benchmark/textures/03_berkeley-39746--162.png",
+  "sha256": "dcdb468a8829889e20325560fa67e11c07b2a63d92f345046dc4067318e82c2d",
+  "bytes": 447834
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/09_00025_1_0_0.mat",
+  "sha256": "e7a068ef5bde71089be7542b02a981b25ce0e6c361e8b347973a0c062fb931b8",
+  "bytes": 10846653
+ },
+ {
+  "file": "UVDoc_benchmark/seg/09_00025_1_0_0.mat",
+  "sha256": "9d4eed1c33f8f4ff6ad46a6597f9583ad111ffc7729eb8fa04bfa7342d186d35",
+  "bytes": 10519
+ },
+ {
+  "file": "UVDoc_benchmark/img/00022.png",
+  "sha256": "953064a495c52e3410661271f13061cd78306af31b2cd8a6557a2a63c4fd9f28",
+  "bytes": 1678987
+ },
+ {
+  "file": "UVDoc_benchmark/textures/libregraphicsmag_2_2-21.png",
+  "sha256": "0387c337b0786665fd56dea7916f01ce76f9d3ee1e7eed1d559150d456cf97ca",
+  "bytes": 598737
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/09_00027_1_0_0.mat",
+  "sha256": "dcb27fa64341eaddaa4448998c57cc2f2a06aec882d147e3ed039abe6d4fce31",
+  "bytes": 11657926
+ },
+ {
+  "file": "UVDoc_benchmark/seg/09_00027_1_0_0.mat",
+  "sha256": "3b3eb9607946c1df98e27c3c9ffa3cd7653ff1ba1e0daadcebd1b2c308ff507e",
+  "bytes": 10316
+ },
+ {
+  "file": "UVDoc_benchmark/img/00024.png",
+  "sha256": "361fe21e69d21bffbb5a630ccf7a435d81245c0cc70e35baab971b675afd3d9e",
+  "bytes": 1374180
+ },
+ {
+  "file": "UVDoc_benchmark/textures/02_artificialice-29375-21.png",
+  "sha256": "8a5250f78705d9e7b6528fa9aab27d9711a810a493d1288da4312251ddd697c3",
+  "bytes": 240028
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/09_00029_1_0_0.mat",
+  "sha256": "b342b84f7f05a17f863cd24a946b16d52f8f7aca055916e118f37e19305ca571",
+  "bytes": 10893192
+ },
+ {
+  "file": "UVDoc_benchmark/seg/09_00029_1_0_0.mat",
+  "sha256": "e887f2592c8fb309b00ca1f7421a1db4c094613ef1557dab849e6ac5758d00d7",
+  "bytes": 9987
+ },
+ {
+  "file": "UVDoc_benchmark/img/00025.png",
+  "sha256": "d4771be18fabd5d65aa59cb396f2362651ac08e36077b8403a3ad2d6257b81df",
+  "bytes": 1421349
+ },
+ {
+  "file": "UVDoc_benchmark/textures/02_artificialice-29375-06.png",
+  "sha256": "c1ff979b7b051b843b427a3e0724c82dfe531d04c846ce6abf97785498969dfc",
+  "bytes": 394853
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/09_00030_1_0_0.mat",
+  "sha256": "5e9f212cc0912739cbfe9eb273ec1cf0cd14d500f1498cab4be2697e024e3630",
+  "bytes": 10989308
+ },
+ {
+  "file": "UVDoc_benchmark/seg/09_00030_1_0_0.mat",
+  "sha256": "09ecf8a79e43bc5c758addfeb6e75f248d7e0608062025b066cbf7781884229d",
+  "bytes": 9973
+ },
+ {
+  "file": "UVDoc_benchmark/img/00048.png",
+  "sha256": "116db6ca9a3e512bc3205a38ce1670a2ce6f4ab74cfde84038a24c9f2811b2d6",
+  "bytes": 1809305
+ },
+ {
+  "file": "UVDoc_benchmark/textures/libregraphicsmag_2_2-44.png",
+  "sha256": "b88ce8df7c41aa75693971c46b1daf4972dccbdb5716dfe9ae81699083ec5332",
+  "bytes": 2622225
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/11_00096_1_0_0.mat",
+  "sha256": "c7b1a352bd72383e560c3af4b38afe7c4ff936f4af38f02d999134cc295e17d8",
+  "bytes": 9891420
+ },
+ {
+  "file": "UVDoc_benchmark/seg/11_00096_1_0_0.mat",
+  "sha256": "c2b215657021cc9f86a6bbe177d940d36913709619e31bde7328e616b179b265",
+  "bytes": 9644
+ },
+ {
+  "file": "UVDoc_benchmark/img/00041.png",
+  "sha256": "dfe5c8f1843385e60584043f08fc10389e3deb7aa21038ca5ee14bc87ba9e56a",
+  "bytes": 1418397
+ },
+ {
+  "file": "UVDoc_benchmark/textures/04-05.png",
+  "sha256": "2e29efb210e634648ebb49cd95464eec69e3d56ae774f4b0d684bf39fa0dd0f9",
+  "bytes": 832738
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/11_00060_1_0_0.mat",
+  "sha256": "2b6e5eea0a5fd43c1ef2d5818c061ffa30a5672aff35989c7f236fec884021bf",
+  "bytes": 11126025
+ },
+ {
+  "file": "UVDoc_benchmark/seg/11_00060_1_0_0.mat",
+  "sha256": "0e98808a83174f43505bf480b60f3babee0669b84206cd92ccdea5f7a4c44488",
+  "bytes": 10526
+ },
+ {
+  "file": "UVDoc_benchmark/img/00031.png",
+  "sha256": "bb4527714f4ee9e9a688fca76b0669d053dc67740751741fb5caa910a8efd856",
+  "bytes": 1424377
+ },
+ {
+  "file": "UVDoc_benchmark/textures/libregraphicsmag_2_2-20.png",
+  "sha256": "6ea1bac60f892531dbf51aba2c741120957bb1bf053db462e1e7c96c1ec78c68",
+  "bytes": 382526
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/11_00006_1_0_0.mat",
+  "sha256": "f25d877ad5750449a6069fd29b11d4e480dda24acd6455c1d5ad3354b02e82a9",
+  "bytes": 10932186
+ },
+ {
+  "file": "UVDoc_benchmark/seg/11_00006_1_0_0.mat",
+  "sha256": "bc2ccf275e41bc515ffb346f922cdd491db027f8e14414404977215c9a79c39c",
+  "bytes": 9866
+ },
+ {
+  "file": "UVDoc_benchmark/img/00038.png",
+  "sha256": "2544e06c94ab5b6fc2ac578ae3af75114aeccf4186f403680dc27046073a6a44",
+  "bytes": 1264441
+ },
+ {
+  "file": "UVDoc_benchmark/textures/libregraphicsmag_1_2-32.png",
+  "sha256": "0079a0f16000dc733cfec1ee3fe478bf75c68ab58029cbf56cf090e12f8b250e",
+  "bytes": 1090352
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/11_00046_1_0_0.mat",
+  "sha256": "bcb126c01a74a2aa2e863ec730926d5d463e8200dc5455608a8259aad4b42288",
+  "bytes": 10222586
+ },
+ {
+  "file": "UVDoc_benchmark/seg/11_00046_1_0_0.mat",
+  "sha256": "4a6e0a957bee3ffdbbf14482c8912ac05fe3c5722b29d68cd60bae95ece40c99",
+  "bytes": 9847
+ },
+ {
+  "file": "UVDoc_benchmark/img/00035.png",
+  "sha256": "ec2f5e3a9b3eab6811f9b5a9f4d0120deb3dd9e9e5353d6e1c2e6c28065282ac",
+  "bytes": 1009634
+ },
+ {
+  "file": "UVDoc_benchmark/textures/02_artificialice-29375-20.png",
+  "sha256": "f93e430a28e2a4d9f6c95af55a0cac61d3a5d03087378eb10b7581abddb93b33",
+  "bytes": 482761
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/11_00020_1_0_0.mat",
+  "sha256": "f0edf7f2c285ff3d154dabdb4998d8ad6c343d101b204ee0a58a28f6051a9d79",
+  "bytes": 10246202
+ },
+ {
+  "file": "UVDoc_benchmark/seg/11_00020_1_0_0.mat",
+  "sha256": "f1015667443f77c8aa6bdfe0dc2a6c8265ac35179f016967345ad02f88168c9c",
+  "bytes": 9477
+ },
+ {
+  "file": "UVDoc_benchmark/img/00049.png",
+  "sha256": "b30ffb98420dcf2397b77efcba364a23dd74319c04b9a7b101d594944570c147",
+  "bytes": 1634040
+ },
+ {
+  "file": "UVDoc_benchmark/textures/05-03.png",
+  "sha256": "e23872610c0e93ed05f307ff1cf5f0dcd4ac3873e0e3261f0341a694db786f7b",
+  "bytes": 962713
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/11_00099_1_0_0.mat",
+  "sha256": "4500b448cf4ca170afd90d3c268a638cd8625794a502f30abf89ca0dbc32da33",
+  "bytes": 10137855
+ },
+ {
+  "file": "UVDoc_benchmark/seg/11_00099_1_0_0.mat",
+  "sha256": "76adbc4514c7675a30936e9a19ea8f5c5d6f516c3eda26a0d4e17967b2e15e0d",
+  "bytes": 9719
+ },
+ {
+  "file": "UVDoc_benchmark/img/00045.png",
+  "sha256": "5bcec0b7db4b9da21f1da3400e1e1b0feaff271cc84760147a6e8f3b65be418f",
+  "bytes": 1375641
+ },
+ {
+  "file": "UVDoc_benchmark/textures/03_berkeley-39746-061.png",
+  "sha256": "b2a6ec7dd7d9796a2d6e1ad636befd9a6a124f82b5e3cb263310f615cdcf2432",
+  "bytes": 414169
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/11_00081_1_0_0.mat",
+  "sha256": "b1d7fa959bbd8cb4279763c27a5ea57bbd9d5e21d77d54375a70e9d7900f6d71",
+  "bytes": 10156724
+ },
+ {
+  "file": "UVDoc_benchmark/seg/11_00081_1_0_0.mat",
+  "sha256": "d5020f86279e7e5a2ebcef993c063826070a302bb02798566ae1cf7bd1584d15",
+  "bytes": 9973
+ },
+ {
+  "file": "UVDoc_benchmark/img/00036.png",
+  "sha256": "426ce8b95589dc8d54331c1fbf9e6c7442ee18eb6545919af3883ef211986d6c",
+  "bytes": 1193058
+ },
+ {
+  "file": "UVDoc_benchmark/textures/libregraphicsmag_2_2-19.png",
+  "sha256": "e70218de5eecfea7264e391110dc10ade35e946b4199c7091d6618957caae77c",
+  "bytes": 1037780
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/11_00038_1_0_0.mat",
+  "sha256": "03c018ebddff8f4eefc67fce7a41a46b941b5740a1d0d471eb26d24be5da2017",
+  "bytes": 9336506
+ },
+ {
+  "file": "UVDoc_benchmark/seg/11_00038_1_0_0.mat",
+  "sha256": "64fd7df292565c0d088de4b35c8b2f8f60968f86621fc88136cc8c61503f706d",
+  "bytes": 9882
+ },
+ {
+  "file": "UVDoc_benchmark/img/00032.png",
+  "sha256": "d92c1ee6323a2fef36805e9ff9e7e8f4a795e9ea98183bc0a94b81df27c8104a",
+  "bytes": 1029240
+ },
+ {
+  "file": "UVDoc_benchmark/textures/02_artificialice-29375-08.png",
+  "sha256": "6c6ae66b2c1e8a636a2d74f05e4871a32a62f9f45b8f91ba2f29ee14387db715",
+  "bytes": 329397
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/11_00011_1_0_0.mat",
+  "sha256": "94107287c65ea9e5758d745f43ed5ffe271396ff4e7ccb2acb993b6cc103ec76",
+  "bytes": 9787389
+ },
+ {
+  "file": "UVDoc_benchmark/seg/11_00011_1_0_0.mat",
+  "sha256": "9c8f8a3d69a70878e37858fa21ec3553436dd346cb5fbd4354baf0cc08064481",
+  "bytes": 9111
+ },
+ {
+  "file": "UVDoc_benchmark/img/00042.png",
+  "sha256": "380368884918bc26b3127737ebf5be58c301b9988fcdf355599c0e6b0c2e1be9",
+  "bytes": 1672683
+ },
+ {
+  "file": "UVDoc_benchmark/textures/05-04.png",
+  "sha256": "cda1dc6b7bf34d456bd33412a0d3117b284f3d6e2bcbf7bb2b04964460589923",
+  "bytes": 922836
+ },
+ {
+  "file": "UVDoc_benchmark/uvmap/11_00068_1_0_0.mat",
+  "sha256": "1c6e8e6ca8cf517b11a7945d1e90de29594b0062068a5f4470fdefe9d6f964b0",
+  "bytes": 9461357
+ },
+ {
+  "file": "UVDoc_benchmark/seg/11_00068_1_0_0.mat",
+  "sha256": "9ff1881b6d77c7636ff8b03c5d012f7c56b06521b7bd5ae579923b209e6ac008",
+  "bytes": 9616
+ }
+]

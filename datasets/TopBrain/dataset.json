@@ -1,0 +1,134 @@
+{
+ "title": "TopBrain 2025/2026",
+ "description": "Time-of-flight MR angiography (fixed) and CT angiography (moving) of the head of one stroke-centre patient, the arteries of the whole brain labelled on both (TopBrain training set, its 2025 labels).",
+ "anatomy": "brain",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "elastix-rigid",
+ "split": "10 test pairs drawn with seed 2026 among the 20 training patients that TopCoW does not hold, the 10 others for development. The other 5 training patients stay in TopCoW; TopBrain's 20 test patients are not public.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "topcow_006",
+  "topcow_026",
+  "topcow_021",
+  "topcow_024",
+  "topcow_004",
+  "topcow_011",
+  "topcow_012",
+  "topcow_016",
+  "topcow_007",
+  "topcow_020"
+ ],
+ "truth": {
+  "labels": {
+   "1": "ba",
+   "2": "p1p2_right",
+   "3": "p1p2_left",
+   "5": "m1_right",
+   "7": "m1_left",
+   "8": "pcom_right",
+   "9": "pcom_left",
+   "10": "acom",
+   "11": "a1a2_right",
+   "12": "a1a2_left",
+   "13": "a3_right",
+   "14": "a3_left",
+   "15": "3rd_a2",
+   "16": "3rd_a3",
+   "17": "m2_right",
+   "18": "m3_right",
+   "19": "m2_left",
+   "20": "m3_left",
+   "21": "p3p4_right",
+   "22": "p3p4_left",
+   "23": "va_right",
+   "24": "va_left",
+   "25": "sca_right",
+   "26": "sca_left",
+   "27": "aica_right",
+   "28": "aica_left",
+   "29": "pica_right",
+   "30": "pica_left",
+   "31": "acha_right",
+   "32": "acha_left"
+  },
+  "labels_about": "the dataset's 2025 voxel labels of the brain's arteries on each image, without the internal carotid and ophthalmic arteries: basilar and vertebral arteries, superior, anterior inferior and posterior inferior cerebellar arteries, posterior (P1-P2, P3-P4), middle (M1, M2, M3) and anterior (A1-A2, A3) cerebral arteries, posterior and anterior communicating arteries, anterior choroidal arteries, and a third A2 and A3 where there is one (30 classes)",
+  "partial": "the dataset's labels of the two internal carotid and the two ophthalmic arteries on each image, which do not cover the same length on the two: shown, never ranked",
+  "quality": {
+   "labels": "expert",
+   "partial": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/21972006",
+  "https://topbrain2025.grand-challenge.org/data/",
+  "https://topbrain2026.grand-challenge.org/",
+  "https://doi.org/10.64898/2026.05.28.26354312",
+  "https://zenodo.org/records/15692630",
+  "https://arxiv.org/abs/2312.17670",
+  "https://opendata.swiss/en/terms-of-use"
+ ],
+ "access": "open",
+ "licence": "opendata.swiss 'Open use. Must provide the source. Use for commercial purposes requires permission of the data owner.'",
+ "spdx": "LicenseRef-opendata-swiss-commercial-on-request",
+ "use": "non-commercial",
+ "licence_note": "License.txt and README.txt in the archive, the Zenodo record and the challenge's data page give these terms: use for non-commercial purposes, the source given (the TopBrain preprint and the TopCoW paper); commercial use only with the prior permission of the data owner, the Department of Neurology of the University Hospital of Zurich (USZ). The Zenodo record itself carries no licence field.",
+ "notes": [
+  "Alignment. The two scans are separate examinations whose scanner frames differ by 185 to 1488 mm, with rotation. The moving CTA's and labels' headers carry one rigid start estimated from intensities and body masks only, turning by 4.54 to 32.54 degrees on the 20 patients; both images keep their native grids.",
+  "Baseline. With no registration after that start the ten test pairs score a median Dice of 0.442 (0.367 to 0.515) and an HD95 of 5.80 mm (3.49 to 7.62).",
+  "Truth. One doctoral researcher, trained by a senior neurosurgeon, labelled both images in virtual reality with TopCoW's workflow; later images were pre-labelled by a network retrained as labels accumulated, then corrected voxel by voxel, the hard cases checked by the neurosurgeon. No agreement between annotators is given.",
+  "Extents. A branch is labelled as far as each image shows it: the CTA's M3 holds 1.3 to 1.5 times the MRA's volume, its P3-P4 1.2 to 3.2 times, so a perfect field leaves part unmatched. Arteries are 1.2 to 4 mm wide, and a 1 mm shift halves a small one's overlap. Only classes both maps hold are scored, 21 to 26 a test pair.",
+  "Partial. The internal carotid and ophthalmic arteries are labelled over different lengths on the two images, the MRA's carotids holding 8 to 9 times the CTA's volume. They form a partial set, shown, never ranked: median Dice 0.115 and HD95 37.14 mm on the test pairs after the start. The other 30 classes are ranked.",
+  "Removed. The CTA's veins and the MRA's external carotid branches share the values 35 to 42 on the two maps: prepare.py sets them to 0, so veins are not measured.",
+  "Images. The MRA is about 0.3 mm in plane with 0.6 mm slices, the CTA about 0.40 to 0.55 mm in plane and 0.3 to 0.75 mm through it; both are defaced, the CTA in Hounsfield units, the MRA without unit. Where the MRA slab extends below the CTA, part of a vertebral artery cannot be matched.",
+  "Cohort. Patients of the University Hospital Zurich's Stroke Center admitted for a suspected stroke, with no large aneurysm in the circle of Willis and many large vessel occlusions and severe stenoses. Neither paper says how far apart the two examinations were.",
+  "Overlap. The images are TopCoW 2024's, byte for byte. Five of the 25 patients are in datasets/TopCoW (001, 002, 003 and 014 among its development cases, 008 among its test cases) and stay there, so no image is in two datasets.",
+  "Labels version. The August 2026 release adds 36-class labels whose making is not documented; the corpus uses the 2025 labels the preprint describes.",
+  "Outside numbers. None: the challenge ranks segmentation, not registration.",
+  "Licence. Commercial use needs the prior permission of the University Hospital of Zurich's Department of Neurology."
+ ],
+ "cases": [
+  "topcow_005",
+  "topcow_010",
+  "topcow_013",
+  "topcow_015",
+  "topcow_017",
+  "topcow_018",
+  "topcow_022",
+  "topcow_023",
+  "topcow_025",
+  "topcow_027"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_MRA.nii.gz",
+   "moving": "moving_CTA.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "partial": [
+     "fixed_partial.nii.gz",
+     "moving_partial.nii.gz"
+    ]
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its vessel labels on both images, drawn or corrected by people"
+  },
+  {
+   "task": "synthesis",
+   "how": "MRA to CTA of the same patient, after the corpus's alignment"
+  }
+ ]
+}

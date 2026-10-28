@@ -1,0 +1,330 @@
+{
+ "archive": {
+  "url": "https://zenodo.org/api/records/15692630/files/TopCoW2024_Data_Release.zip/content",
+  "record": 15692630,
+  "size": 10512833650,
+  "md5": "d248a932166316c6c906644b22296d6c"
+ },
+ "members": {
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_030_0000.nii.gz": [
+   49028777,
+   3785823347
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_030_0000.nii.gz": [
+   24298422,
+   760888912
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_030.nii.gz": [
+   248046,
+   3371302130
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_030.nii.gz": [
+   91275,
+   519446394
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_041_0000.nii.gz": [
+   53995479,
+   450443056
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_041_0000.nii.gz": [
+   42966230,
+   1788510681
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_041.nii.gz": [
+   278708,
+   3968593900
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_041.nii.gz": [
+   152296,
+   4128774164
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_054_0000.nii.gz": [
+   52180797,
+   898176216
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_054_0000.nii.gz": [
+   39398922,
+   1464656005
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_054.nii.gz": [
+   267498,
+   2796853494
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_054.nii.gz": [
+   138562,
+   3143477087
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_056_0000.nii.gz": [
+   49228313,
+   3189564963
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_056_0000.nii.gz": [
+   41590631,
+   2968791664
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_056.nii.gz": [
+   262943,
+   126880467
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_056.nii.gz": [
+   164578,
+   3220038982
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_058_0000.nii.gz": [
+   46949327,
+   421487867
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_058_0000.nii.gz": [
+   48978787,
+   831643351
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_058.nii.gz": [
+   240403,
+   3141047735
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_058.nii.gz": [
+   176565,
+   1284343840
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_067_0000.nii.gz": [
+   49700030,
+   1458588612
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_067_0000.nii.gz": [
+   26531644,
+   1654661871
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_067.nii.gz": [
+   252738,
+   2901212079
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_067.nii.gz": [
+   96980,
+   316238170
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_068_0000.nii.gz": [
+   30853846,
+   3459064553
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_068_0000.nii.gz": [
+   19423907,
+   4142675168
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_068.nii.gz": [
+   127954,
+   1483978273
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_068.nii.gz": [
+   67129,
+   110729937
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_073_0000.nii.gz": [
+   55052738,
+   2369456765
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_073_0000.nii.gz": [
+   37890769,
+   3515822588
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_073.nii.gz": [
+   279762,
+   2874983535
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_073.nii.gz": [
+   146476,
+   4207864551
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_076_0000.nii.gz": [
+   50383604,
+   1584047316
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_076_0000.nii.gz": [
+   38942951,
+   3161937969
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_076.nii.gz": [
+   256702,
+   4206311358
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_076.nii.gz": [
+   148032,
+   923115252
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_077_0000.nii.gz": [
+   59203275,
+   1397588217
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_077_0000.nii.gz": [
+   51532827,
+   3125916159
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_077.nii.gz": [
+   280462,
+   2016717343
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_077.nii.gz": [
+   187272,
+   2735519222
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_082_0000.nii.gz": [
+   43531248,
+   4024318275
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_082_0000.nii.gz": [
+   38228825,
+   1875507515
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_082.nii.gz": [
+   259586,
+   1454027601
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_082.nii.gz": [
+   150774,
+   2600900332
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_084_0000.nii.gz": [
+   50526231,
+   4267380517
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_084_0000.nii.gz": [
+   34532368,
+   2129935370
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_084.nii.gz": [
+   271763,
+   4154617953
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_084.nii.gz": [
+   137587,
+   2200897691
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_133_0000.nii.gz": [
+   63046726,
+   789251574
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_133_0000.nii.gz": [
+   28627402,
+   1547343788
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_133.nii.gz": [
+   309370,
+   2463347249
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_133.nii.gz": [
+   100895,
+   572073722
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_136_0000.nii.gz": [
+   50385381,
+   177010098
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_136_0000.nii.gz": [
+   40346942,
+   1574918795
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_136.nii.gz": [
+   253618,
+   3207115788
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_136.nii.gz": [
+   152884,
+   3036696581
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_144_0000.nii.gz": [
+   48491767,
+   2001485474
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_144_0000.nii.gz": [
+   32928209,
+   1583340168
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_144.nii.gz": [
+   238356,
+   3322067153
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_144.nii.gz": [
+   124095,
+   3500921981
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_146_0000.nii.gz": [
+   58230493,
+   4005415425
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_146_0000.nii.gz": [
+   38344880,
+   4107470262
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_146.nii.gz": [
+   291557,
+   1459423653
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_146.nii.gz": [
+   144462,
+   528845029
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_157_0000.nii.gz": [
+   58252016,
+   967361278
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_157_0000.nii.gz": [
+   45258896,
+   900984518
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_157.nii.gz": [
+   269179,
+   396813690
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_157.nii.gz": [
+   174194,
+   1911057527
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_159_0000.nii.gz": [
+   59215531,
+   3126789006
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_159_0000.nii.gz": [
+   26914451,
+   959059092
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_159.nii.gz": [
+   291006,
+   3763723007
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_159.nii.gz": [
+   102031,
+   2544894952
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_160_0000.nii.gz": [
+   49150721,
+   3739462231
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_160_0000.nii.gz": [
+   32044439,
+   101972602
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_160.nii.gz": [
+   246257,
+   3683013764
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_160.nii.gz": [
+   120147,
+   1489683805
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_161_0000.nii.gz": [
+   46517235,
+   2089208135
+  ],
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_161_0000.nii.gz": [
+   30865215,
+   3633934210
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_161.nii.gz": [
+   250518,
+   780058548
+  ],
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_161.nii.gz": [
+   121929,
+   94307387
+  ]
+ }
+}

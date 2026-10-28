@@ -1,0 +1,34 @@
+{
+ "title": "Prostate-MRI-US-Biopsy, the gland on MR",
+ "description": "T2 MR of the prostate of one patient before a fusion biopsy, with the gland contoured semi-automatically.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "ProstateMRUS",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "prostate",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the prostate gland on each image, contoured semi-automatically with Eigen's tools (ProFuse on the MR, the Artemis system on the ultrasound), filled by us on each image's grid",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/prostate-mri-us-biopsy/",
+  "https://doi.org/10.7937/TCIA.2020.A61IOC1A",
+  "https://doi.org/10.1016/j.juro.2012.08.095",
+  "https://github.com/SlicerHeart/SlicerHeart/blob/master/Docs/ImageImportExport.md#eigen-artemis",
+  "https://zenodo.org/records/10069911"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "notes": [
+  "Cases. The MR images, the fixed images of ProstateMRUS's pairs, each on its pair's side of the split. The ultrasound images are left out."
+ ]
+}

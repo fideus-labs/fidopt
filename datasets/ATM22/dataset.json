@@ -1,0 +1,83 @@
+{
+ "title": "ATM22",
+ "description": "One chest CT without contrast from the Shanghai Chest Hospital, from healthy people to patients with severe lung disease, with the airway tree labelled down to the small bronchi (ATM'22 challenge, first training batch).",
+ "task": "segmentation",
+ "anatomy": "lung",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "14 test CTs drawn with seed 2026 outside development, then 13 development CTs, the last of the same seeded order, from a pool of 148: the first training batch's 149 Shanghai Chest Hospital CTs less ATM_164, whose label the provider says is misaligned. No CT of LIDC-IDRI or EXACT'09 is used: ATM_172, from LIDC-IDRI, and the whole second batch stay out.",
+ "draw": {
+  "seed": 2026,
+  "count": 14
+ },
+ "development": [
+  "ATM_089",
+  "ATM_060",
+  "ATM_083",
+  "ATM_033",
+  "ATM_079",
+  "ATM_010",
+  "ATM_127",
+  "ATM_015",
+  "ATM_042",
+  "ATM_026",
+  "ATM_121",
+  "ATM_028",
+  "ATM_019"
+ ],
+ "truth": {
+  "labels": {
+   "1": "lung_trachea_bronchia"
+  },
+  "labels_about": "the airway tree, trachea and bronchi: drawn first by an ensemble of three networks, then delineated and double-checked by hand by three radiologists with more than five years of experience, 60 to 90 minutes a scan (the challenge's paper)",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/7949582",
+  "https://atm22.grand-challenge.org/",
+  "https://doi.org/10.1016/j.media.2023.102957",
+  "https://arxiv.org/abs/2303.05745"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The Zenodo record (10.5281/zenodo.7949582, open, no account) says CC BY 4.0 and asks to cite its five references. The challenge's page, written for the 2022 challenge, says that redistributing the data is prohibited and that participants sign a data agreement, and also that the data are free to use once the challenge's results are published (they were, in Medical Image Analysis, 2023). The corpus follows the deposit.",
+ "notes": [
+  "Source. ATM'22 (MICCAI 2022) trains on two Zenodo archives of chest CTs from LIDC-IDRI and the Shanghai Chest Hospital. The first holds 149 CTs of the hospital and one of LIDC-IDRI; only the hospital's are used.",
+  "Patients. The provider's table gives no patient identifier for the hospital's CTs, and the paper does not say whether anyone was scanned twice: one CT is taken as one patient, which nothing confirms.",
+  "Truth. Three networks trained on the BAS dataset drew each tree, merged by majority vote, then three radiologists delineated and double-checked it by hand. Graded semi-automatic: a method close to those networks may be favoured. Each scan has one label, and the paper gives no agreement between the radiologists.",
+  "Specks. On 18 of the 20 cases built first, the mask is one tree plus 1 to 96 loose specks of a few voxels, 0.3 % of the airway at most. They are scored as labelled.",
+  "Images. Axial CTs of 0.63 to 0.91 mm in plane and 0.5 mm slices, in Hounsfield units, copied byte for byte with their masks, which lie on the same grid.",
+  "Orientation. As ITK reads the headers, the direction is the identity. On test case ATM_041, TotalSegmentator 2.18 puts the liver on the right and the heart, spleen and stomach on the left, and its lung_airways class (lung_vessels task) reaches a Dice of 0.84 against the tree, precision 0.76, recall 0.95.",
+  "Scoring. The challenge ranks tree length and branches detected, Dice and precision on a prediction's largest connected piece. The corpus scores the whole mask by Dice, HD95 and surface Dice, which see a missed peripheral branch only by its few voxels. The challenge's numbers are on its hidden sets: none compares.",
+  "Overlap. No other dataset of the corpus holds the hospital's CTs. LIDC-IDRI, which other datasets of the corpus are built on, is left out."
+ ],
+ "cases": [
+  "ATM_009",
+  "ATM_011",
+  "ATM_041",
+  "ATM_046",
+  "ATM_051",
+  "ATM_063",
+  "ATM_067",
+  "ATM_071",
+  "ATM_072",
+  "ATM_075",
+  "ATM_120",
+  "ATM_123",
+  "ATM_130",
+  "ATM_158"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

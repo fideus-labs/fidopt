@@ -1,0 +1,121 @@
+{
+ "title": "CPTAC-UCEC-Tumor-Annotations",
+ "description": "A post-contrast T1-weighted pelvic MR of a woman with endometrial carcinoma before treatment, the uterus holding the tumour outlined as a target lesion by radiologists and reviewed by board-certified radiologists (CPTAC-UCEC-Tumor-Annotations on CPTAC-UCEC, TCIA).",
+ "task": "segmentation",
+ "anatomy": "pelvis",
+ "modalities": [
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 test patients drawn with seed 2026 by the maker of the annotated MR among the 24 outside development (5 Siemens, 4 whose series names no maker, 1 GE), and 10 development patients, the last of the same seeded order; one series each.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "Siemens": [
+    "C3N-00858",
+    "C3N-00860",
+    "C3N-01001",
+    "C3N-01003",
+    "C3N-01007",
+    "C3N-01172",
+    "C3N-01341",
+    "C3N-01342",
+    "C3N-01346",
+    "C3N-01761",
+    "C3N-01763",
+    "C3N-01871",
+    "C3N-01873",
+    "C3N-01875",
+    "C3N-01876",
+    "C3N-01877",
+    "C3N-01878"
+   ],
+   "unknown": [
+    "C3N-01764",
+    "C3N-01765",
+    "C3N-01879",
+    "C3N-01880",
+    "C3N-02595",
+    "C3N-02631",
+    "C3N-02632",
+    "C3N-02639",
+    "C3N-02678",
+    "C3N-02976",
+    "C3N-02978",
+    "C3N-02979",
+    "C3N-03417"
+   ],
+   "GE": [
+    "C3L-00963",
+    "C3L-01248",
+    "C3L-01277",
+    "C3L-02403"
+   ]
+  }
+ },
+ "development": [
+  "C3N-01007",
+  "C3N-01342",
+  "C3N-01172",
+  "C3N-03417",
+  "C3N-01003",
+  "C3N-02979",
+  "C3N-02595",
+  "C3N-01877",
+  "C3N-01764",
+  "C3L-00963"
+ ],
+ "truth": {
+  "labels": {
+   "1": "uterus"
+  },
+  "labels_about": "the target lesion named 'UTERUS', drawn by hand in the axial plane by radiologists (MBBS or higher) and reviewed by US board-certified radiologists: on 18 of the 20 cases built the outline follows the outer wall of the uterus that holds the tumour, on two (C3L-01248, a test case, and C3N-01764) a region inside it",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/analysis-result/cptac-ucec-tumor-annotations/",
+  "https://doi.org/10.7937/89M3-KQ43",
+  "https://www.cancerimagingarchive.net/wp-content/uploads/Metadata_Report_CPTAC_UCEC_2025-10-20.csv",
+  "https://www.cancerimagingarchive.net/collection/cptac-ucec/",
+  "https://doi.org/10.7937/K9/TCIA.2018.3R3JUISW",
+  "https://services.cancerimagingarchive.net/nbia-api/services/v1/getSeries?Collection=CPTAC-UCEC"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The analysis result's page gives CC BY 4.0 for the annotations, the metadata report and the original images, and the NBIA API gives CC BY 4.0 for every series of the collection (checked 2026-10-13); TCIA's data usage policy asks for the citations of the annotations and of the collection.",
+ "notes": [
+  "Annotations. Version 2 of 2025-10-20 of TCIA's annotations, public since 2023. Radiologists holding MBBS degrees or higher drew each lesion by hand in the axial plane, on all axial T1-weighted post-contrast sequences, and US board-certified radiologists reviewed it, as RECIST 1.1 target lesions: five a scan and two an organ at most.",
+  "Cases. A case is a patient's MR series with a contour named 'UTERUS', before treatment: the earliest such examination, then the series with the most images, then the highest series number; of a dynamic acquisition, the last phase. 34 patients have one: the pool. 30 of the 34 series are one Siemens Avanto_fit protocol, those naming no maker included, so the strata are makers as the series give them, not sites.",
+  "Truth. On 18 of the 20 cases built the outline follows the outer wall of the uterus, with the myometrium and the tumour inside; on C3L-01248 (test) and C3N-01764 (development) it encloses a region inside the wall. The label is named uterus: a method that segments the tumour alone is charged the myometrium, and on those two cases a method that segments the uterus is charged the wall.",
+  "Ranked apart. The truth is people's and reviewed but not one structure throughout, so the set misses the bar of a main leaderboard; a tumour set would need the contours redrawn. TotalSegmentator's total_mr makes no uterus, so no network checked the label.",
+  "Not labelled. The caps leave the pelvic and iliac nodes, the ovaries and the pelvic masses beyond them undrawn. Only the uterus' contours are written, one on 32 of the 34 series and two on 2; the other target lesions, on 6 series, are not. The 34 patients annotated on CT alone are not built: CT shows the tumour poorly.",
+  "Images. 18 of the 20 series built follow the Siemens protocol, 0.80 to 1.03 mm in plane, slices 2 mm apart. C3L-01248 (test, GE) has 20 slices 10 mm apart, four of them labelled; C3L-00963 (development, GE) is sagittal, the contours drawn in its plane. The values are the scanner's, on scales that differ (maxima of 415 to 3512).",
+  "Volumes. The ten test labels hold 32 to 583 ml (median 82; 16 to 252 ml in development), in one piece but C3N-00858 (two). The filled volumes agree with the report's on 17 cases (0.97 to 1.16 times); the report gives 93.5 ml for C3N-02595's 252, 7.8 ml for C3N-01764's 15.9 and 0.24 ml for C3L-00963's 41.5.",
+  "Room. Moved by one voxel in plane, the test masks keep a Dice of 0.93 to 0.98 (mean 0.97); by one slice, 0.58 (C3L-01248, 10 mm slices) to 0.96 (0.90).",
+  "Overlap. SAROSBodyCT holds CTs of 7 other CPTAC-UCEC patients and leaves these 20 out. None of the 40 images TotalSegMR and LiverSegmentsMR, the corpus's sets of Imaging Data Commons scans, then held matches an MR series of CPTAC-UCEC by slice count, rows, columns and pixel size; a series holding several volumes was not tried. UterineMyomaMR, the other uterus set, holds sagittal T2 of other women."
+ ],
+ "cases": [
+  "C3L-01248",
+  "C3N-00858",
+  "C3N-01763",
+  "C3N-01765",
+  "C3N-01871",
+  "C3N-01875",
+  "C3N-01878",
+  "C3N-01879",
+  "C3N-02631",
+  "C3N-02976"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

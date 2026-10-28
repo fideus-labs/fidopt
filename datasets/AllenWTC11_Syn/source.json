@@ -1,0 +1,242 @@
+{
+ "3500000527_100X_20170314_D04_P11": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/fba6685e_3500000527_100X_20170314_D04_P11.ome.tiff",
+  "etag": "757abc87eb0f9e92be0604a033593181-54"
+ },
+ "3500000645_10X_20170301_E07_P27": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/cca48f79_3500000645_10X_20170301_E07_P27.ome.tiff",
+  "etag": "1bb259f37065f7173a69486779123c1e-63"
+ },
+ "3500000654_100X_20170301_F08_P20": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/fe6bd54ec55ce126148500b78567a0d1ad2b0900467beec6573e436ac219a34f_3500000654_100X_20170301_F08_P20.ome.tiff",
+  "etag": "7d1d40811d2a9b54daac32ffb4d48190-28"
+ },
+ "3500000680_100X_20170307_F04_P27": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/72f22cd0e41c73587aef671e3d58045e29fc20b21c808f24f54313c197aeb809_3500000680_100X_20170307_F04_P27.ome.tiff",
+  "etag": "4d8e7057c6ecdeda3611a53da01825f5-30"
+ },
+ "3500000722_100X_20170317_E04_P08": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/be3d686c_3500000722_100X_20170317_E04_P08.ome.tiff",
+  "etag": "563bd56000ada38e328b1f99a800b687-71"
+ },
+ "3500000786_100X_20170403_1-Scene-7-P21-E06": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/3d2b9ee5_3500000786_100X_20170403_1-Scene-7-P21-E06.ome.tiff",
+  "etag": "cd5116cde365dc4c44205cea80ddb837-57"
+ },
+ "3500000790_10X_20170403_E06_P07": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/0e9edbaa_3500000790_10X_20170403_E06_P07.ome.tiff",
+  "etag": "c1ab5604bc05b57619283377941a0ae5-21"
+ },
+ "3500000794_100X_20170404_E05_P06": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/70bb3ac4_3500000794_100X_20170404_E05_P06.ome.tiff",
+  "etag": "d2785dca499813a838b4eec7cf383d7e-41"
+ },
+ "3500000801_100X_20170407_E05_P23": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/e4c02ae1_3500000801_100X_20170407_E05_P23.ome.tiff",
+  "etag": "4225240b9d597cc4f89a98b15d064b3d-31"
+ },
+ "3500000839_100X_20170417_F06_P35": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/01f92cfca8f2d5d7c8aee76021fac72e6abc22e09436be29b48163fb59339d81_3500000839_100X_20170417_F06_P35.ome.tiff",
+  "etag": "da792258371e20baa5d9b9a4110beaa1-23"
+ },
+ "3500000961_100X_20170609_2-Scene-27-P48-F08": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/0a01f66cccae1a21283989de83bca4c190076cb86bbeb80cc27b21e7fd2451cd_3500000961_100X_20170609_2-Scene-27-P48-F08.ome.tiff",
+  "etag": "84db446ecd235937f3f5260177285227-45"
+ },
+ "3500000976_100X_20170613_2-Scene-02-P14-E06": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/164e89b8e6d9ffa1c12bfa77a720d08cefecf85a360ac9c508c07c07de3a287a_3500000976_100X_20170613_2-Scene-02-P14-E06.ome.tiff",
+  "etag": "d7b26835615ad103f730f6a2f24b9e4f-47"
+ },
+ "3500000989_100X_20170619_3-Scene-2-P5-E04": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/d6f53a84_3500000989_100X_20170619_3-Scene-2-P5-E04.ome.tiff",
+  "etag": "54486ce6e047897e216e378d23334d9b-46"
+ },
+ "3500001022_100X_20170630_1-Scene-5-P12-E05": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/49476d43d7c96c727d305279526c07020040c3c744acf65bdebac7eb3beac4f6_3500001022_100X_20170630_1-Scene-5-P12-E05.ome.tiff",
+  "etag": "ba541a23b6e2260e1360a3ba940fda4f-52"
+ },
+ "3500001034_100X_20170705_3e-Scene-3-P17-E06": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/4e495fa5_3500001034_100X_20170705_3e-Scene-3-P17-E06.ome.tiff",
+  "etag": "9b8a7c2f294e0ff8f7812784fb61b48f-46"
+ },
+ "3500001093_100X_20170718_2-Scene-1-P20-E08": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/5bb23213_3500001093_100X_20170718_2-Scene-1-P20-E08.ome.tiff",
+  "etag": "fe9778b5f0d4097324dc1f27d9960edd-49"
+ },
+ "3500001100_100X_20170721_9-Scene-07-P41-F06": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/d01bd94c_3500001100_100X_20170721_9-Scene-07-P41-F06.ome.tiff",
+  "etag": "09e51e1be4d060d83ed28a72d12164c7-50"
+ },
+ "3500001105_100X_20170725_4-Scene-5-P37-F05": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/fa6098df_3500001105_100X_20170725_4-Scene-5-P37-F05.ome.tiff",
+  "etag": "36c7f90d1f672830b984974d79894d4c-50"
+ },
+ "3500001121_100X_20170726_2-Scene-03-P27-F04": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/4af0b127b00a9145d7bac26d55de6909b4d7a438e927c82489ee64f004b55cbd_3500001121_100X_20170726_2-Scene-03-P27-F04.ome.tiff",
+  "etag": "4d6d3d0dd10056ce17519fb644d4097d-50"
+ },
+ "3500001131_100X_20170728_1-Scene-11-P13-E06": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/c96d1704_3500001131_100X_20170728_1-Scene-11-P13-E06.ome.tiff",
+  "etag": "a65df4be966dbd9c4a1ce0ac4a3892da-46"
+ },
+ "3500001153_100X_20170804_2-Scene-10-P40-F07": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/5838737f_3500001153_100X_20170804_2-Scene-10-P40-F07.ome.tiff",
+  "etag": "3aef5354ebdc864ca37b26f625b6ed1c-48"
+ },
+ "3500001205_100X_20170818_6-Scene-08-P24-F04": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/fc173c53d731ecad64354bd91072ee0ef1bca37d4be3eb3e695656516ef79975_3500001205_100X_20170818_6-Scene-08-P24-F04.ome.tiff",
+  "etag": "bd0b575fa710eeb755805d211ed1b4af-50"
+ },
+ "3500001238_10X_20170828_2-Scene-02-P5-E04": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/5c3034e9_3500001238_10X_20170828_2-Scene-02-P5-E04.ome.tiff",
+  "etag": "93ffa6867a512b435a9e21e338509788-51"
+ },
+ "3500001250_100X_20170829_3-Scene-07-P25-F05": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/7154af68_3500001250_100X_20170829_3-Scene-07-P25-F05.ome.tiff",
+  "etag": "19810ef882dfd181c33645100091d4e4-42"
+ },
+ "3500001303_100X_20170918_1-Scene-06-P18-E05": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/105ca2e7f4474e25996ddb869f03430b487c65ccb12559e3906ed7b1b9c6982b_3500001303_100X_20170918_1-Scene-06-P18-E05.ome.tiff",
+  "etag": "59537407cbc7803be8828bf97d28721b-48"
+ },
+ "3500001309_100X_20170919_16_184_1-Scene-02-P6-E04": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/99dbd997e6dac65b15907d447e564bdcf01544aeced8afa764270faeebf81bdc_3500001309_100X_20170919_16_184_1-Scene-02-P6-E04.ome.tiff",
+  "etag": "83aca8b068e0624ae6aa196fab07cd95-50"
+ },
+ "3500001328_100X_20170926_1-Scene-01-P1-E04": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/34f91bdd_3500001328_100X_20170926_1-Scene-01-P1-E04.ome.tiff",
+  "etag": "5d95f2ba24ece2784068aae05044c79a-49"
+ },
+ "3500001345_100X_20170926_4-Scene-03-P27-E08": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/cdbd004e_3500001345_100X_20170926_4-Scene-03-P27-E08.ome.tiff",
+  "etag": "8f185ca8d2385981f4b87377ed13d269-48"
+ },
+ "3500001371_100X_20171006_5-Scene-10-P50-E08": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/af95aa66_3500001371_100X_20171006_5-Scene-10-P50-E08.ome.tiff",
+  "etag": "a7219cf96d8d30cc5d3f41d03b23df46-42"
+ },
+ "3500001464_100X_20171024_5-Scene-7-P33-E07": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/eac81ee9b4cb09421ad260b18ff43fb1495675815a38e2d43aed74bdd048932d_3500001464_100X_20171024_5-Scene-7-P33-E07.ome.tiff",
+  "etag": "5453c43b24bed00793c5d109bf36f4f1-50"
+ },
+ "3500001497_100X_20171103_3-Scene-01-P41-E08": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/1d8698c3ed1a77ed9755bb73e32352e0133b32fdfbd9dda2180d592db7812f1b_3500001497_100X_20171103_3-Scene-01-P41-E08.ome.tiff",
+  "etag": "6425e4862eff47cfa557c7ef7712a926-43"
+ },
+ "3500001502_100X_20171106_2-Scene-20-P40-F06": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/b84d8c16_3500001502_100X_20171106_2-Scene-20-P40-F06.ome.tiff",
+  "etag": "ef90049af70e1f91c8d77496a4805d5f-44"
+ },
+ "3500001506_100X_20171106_2-Scene-25-P45-F07": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/b574e2bbdc48ced51f126ab32c1255cdbe9d6efb35cef44ad6ad06832eda16bd_3500001506_100X_20171106_2-Scene-25-P45-F07.ome.tiff",
+  "etag": "d757d8d1ceafa030b8795f89e4947d2f-45"
+ },
+ "3500001519_100X_20171110_1-Scene-15-P45-F05": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/ff04745f_3500001519_100X_20171110_1-Scene-15-P45-F05.ome.tiff",
+  "etag": "e25cc36882cb2f28c8376d0014351fda-47"
+ },
+ "3500001541_100X_20171114_1-Scene-07-P8-E05": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/c31c4fcfa94b7426fdc785a52470ed7f94b0fa6238099f5077013fdc6048af57_3500001541_100X_20171114_1-Scene-07-P8-E05.ome.tiff",
+  "etag": "ff77409d223b84a8959840139c597c23-51"
+ },
+ "3500001549_100X_20171117_2r-Scene-02-P35-F05": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/1aa8b3f1cc9e3a1b5499b6127f8d6c90c4de227ed71ff41b030b16ac0eba371f_3500001549_100X_20171117_2r-Scene-02-P35-F05.ome.tiff",
+  "etag": "2bd7ca1991d9467562b379594a0ddfa7-52"
+ },
+ "3500001554_100X_20171120_1e-Scene-17-P49-F08": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/128b92dca783068b021f45fcba47ebc63bc5568a1713a0315b236cfd0f4eec65_3500001554_100X_20171120_1e-Scene-17-P49-F08.ome.tiff",
+  "etag": "c98d9bac08b6459d8ac99afe15662919-45"
+ },
+ "3500001560_100X_20171120_1e-Scene-10-P28-F04": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/e806a250_3500001560_100X_20171120_1e-Scene-10-P28-F04.ome.tiff",
+  "etag": "71939078cc91e16e21bb9e2ba754e206-50"
+ },
+ "3500001582_100X_20171212_3-Scene-4-P12-E05": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/04f2bbcedd5f6a97f0fa51f6ae7f8f98a1c59179a1d95382681e2ce4c1e0949e_3500001582_100X_20171212_3-Scene-4-P12-E05.ome.tiff",
+  "etag": "725aefeffb6503fa1158c05e1c5a41e6-46"
+ },
+ "3500001597_100X_20171219_2-Scene-1-P3-F08": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/a68eef96_3500001597_100X_20171219_2-Scene-1-P3-F08.ome.tiff",
+  "etag": "d8b7f96891362634eceef832cca2fa21-48"
+ },
+ "3500001607_100X_20180112_1-Scene-03-P9-E04": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/a634425a_3500001607_100X_20180112_1-Scene-03-P9-E04.ome.tiff",
+  "etag": "7201e1f11eae3784269c8ca59ee0aa2a-51"
+ },
+ "3500001610_100X_20180112_1-Scene-15-P45-F07": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/e893afb8d341a8a816d656844ccc50266cf3cd540337812b0314006401a1016d_3500001610_100X_20180112_1-Scene-15-P45-F07.ome.tiff",
+  "etag": "563fcf4b069d46cd1a42f3127b66dacd-48"
+ },
+ "3500001827_100X_20180319_1-Scene-05-P12-E06": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/e7c71f45_3500001827_100X_20180319_1-Scene-05-P12-E06.ome.tiff",
+  "etag": "41e156dc75da9df8773e19fe964e6f7f-48"
+ },
+ "3500001829_10X_20180319_1e-Scene-18-P52-F07": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/c2a20361_3500001829_10X_20180319_1e-Scene-18-P52-F07.ome.tiff",
+  "etag": "88649a7ee509e74fe8d91463f6bd4fc4-46"
+ },
+ "3500001830_100X_20180319_1-Scene-14-P15-E06": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/e6511074_3500001830_100X_20180319_1-Scene-14-P15-E06.ome.tiff",
+  "etag": "2f981afc42492fcc7c4494e066677607-47"
+ },
+ "3500001850_100X_20180323_2-Scene-04-P35-F04": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/3249888bdc2836655dd3953430db3022de0bcc905d52aae7ce38d2218e99292c_3500001850_100X_20180323_2-Scene-04-P35-F04.ome.tiff",
+  "etag": "4c4b53bc60670e647c262e6e7e2ada06-45"
+ },
+ "3500001856_100X_20180326_4-Scene-1-P11-E07": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/6e268adbfad957453953a40bd792b177782a9d3c330de52e90e216a88d6f4311_3500001856_100X_20180326_4-Scene-1-P11-E07.ome.tiff",
+  "etag": "69a9aa012ac7a504eaf2fda374cf7130-44"
+ },
+ "3500001858_100X_20180326_2-Scene-7-P27-E08": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/800ffeb7_3500001858_100X_20180326_2-Scene-7-P27-E08.ome.tiff",
+  "etag": "700245c5cbee07a0a85a3b7c057d3dc4-44"
+ },
+ "3500001859_100X_20180326_2e-Scene-11-P52-F04": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/3a1be90e_3500001859_100X_20180326_2e-Scene-11-P52-F04.ome.tiff",
+  "etag": "d745493b12a7b468244c7298eddbbfd4-48"
+ },
+ "3500001917_100X_20180409_2-Scene-07-P17-E06": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/f131fdad_3500001917_100X_20180409_2-Scene-07-P17-E06.ome.tiff",
+  "etag": "1d9af55fd46695238f74849f74cd3e68-45"
+ },
+ "3500001920_100X_20180409_2-Scene-27-P37-E07": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/f310b200fc79ead844b4796dd98f9265c16f244131f7a2b4d58b4a8f185e99e2_3500001920_100X_20180409_2-Scene-27-P37-E07.ome.tiff",
+  "etag": "9d0fe503988f3de57b3afa07fb42b950-42"
+ },
+ "3500001988_100X_20180430_3-Scene-14-P55-F04": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/c85c34fc_3500001988_100X_20180430_3-Scene-14-P55-F04.ome.tiff",
+  "etag": "1bbafa1d1dc600ec0e10ce9bedb0f315-47"
+ },
+ "3500001994_100X_20180501_2-Scene-10-P23-E07": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/d0d2846a_3500001994_100X_20180501_2-Scene-10-P23-E07.ome.tiff",
+  "etag": "1685a8e95f2e8d088ce75136199e18ef-47"
+ },
+ "3500002002_100X_20180504_2-Scene-01-P22-E07": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/ef05c84a_3500002002_100X_20180504_2-Scene-01-P22-E07.ome.tiff",
+  "etag": "6d8cf26f8068316367905819fefe0fb8-49"
+ },
+ "3500002031_100X_20180511_2r-Scene-12-P35-E08": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/8da94c78_3500002031_100X_20180511_2r-Scene-12-P35-E08.ome.tiff",
+  "etag": "94c75e99ce7c4cf183b1b74f98ed3d49-55"
+ },
+ "3500002036_100X_20180515_1-Scene-26-P27-F07": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/614dda79_3500002036_100X_20180515_1-Scene-26-P27-F07.ome.tiff",
+  "etag": "633e92b730a179ef97e326e77dc2f97c-44"
+ },
+ "3500002055_100X_20180522_3c-Scene-07-P21-E05": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/f930814e_3500002055_100X_20180522_3c-Scene-07-P21-E05.ome.tiff",
+  "etag": "d4505aae3184681c62fd276a8049d22f-44"
+ },
+ "3500002059_100X_20180522_1e-Scene-04-P10-E05": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/dbbdf27da5f1db77f2b241b0a052c91949559e7d3043e85666edac6668a0eb19_3500002059_100X_20180522_1e-Scene-04-P10-E05.ome.tiff",
+  "etag": "b99b9c2c42618e2b82b6f7763fd4719b-46"
+ },
+ "9999999185_100X_20180316_2-Scene-01-P15-E06": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/14ee79e1_9999999185_100X_20180316_2-Scene-01-P15-E06.ome.tiff",
+  "etag": "52152582d01367ed9730429c2e5858af-45"
+ },
+ "9999999314_100X_20180514_1-Scene-17-P32-F04": {
+  "key": "aics/hipsc_single_cell_image_dataset/fov_path/a9d4d5fe_9999999314_100X_20180514_1-Scene-17-P32-F04.ome.tiff",
+  "etag": "6235c39ffde1c85d85c811736fa3875d-44"
+ }
+}

@@ -1,0 +1,198 @@
+[
+ {
+  "file": "test/imagery/CREWED/10132018-MexicoBeach.geo.tif_20181011a_RGB.geo.tif",
+  "bytes": 256301430,
+  "sha256": "22d33d37e195ccd44052c7f2377fe0bd1c933298b40ac80adf10cc29c920cb24",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/imagery/CREWED/10142018-MexicoBeach.geo.tif_20181011a_RGB.geo.tif",
+  "bytes": 257869394,
+  "sha256": "c6712e9deb01b92252a689ee8e1d8cc276b640d2da35f0b8e66487aee10a1498",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/imagery/CREWED/20230830-SteinhatcheeRiver.geo.tif_20230831a_RGB.geo.tif",
+  "bytes": 829298864,
+  "sha256": "b27981837c8f12965bff0a67ea01b9e472cb3eeb56a23041ca6b89575c7eed97",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/imagery/CREWED/20230831-Jena-SteinhatcheeRiverSouth.geo.tif_20230831a_RGB.geo.tif",
+  "bytes": 769935211,
+  "sha256": "04ef03983167987bf637d01bf8e67007e03307021e5269fa354b27d414ef1fa9",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/imagery/UAS/10132018-MexicoBeach.geo.tif",
+  "bytes": 11170131141,
+  "sha256": "308236a825207a0b2da7a56a72eb120d8edae8f2e8b2e515061b33693305e5f8",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/imagery/UAS/10142018-MexicoBeach.geo.tif",
+  "bytes": 15004858213,
+  "sha256": "8e764c6431cc3e89445419b115d9d5817f5e024c9836ca36306a12218242325b",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/imagery/UAS/20230830-SteinhatcheeRiver.geo.tif",
+  "bytes": 552849062,
+  "sha256": "610e61cb10e6a21d233d03f6f303a6a93e2b88ea8594bddc5bc60eff77e6ea0e",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "test/imagery/UAS/20230831-Jena-SteinhatcheeRiverSouth.geo.tif",
+  "bytes": 652378960,
+  "sha256": "9bb372ce1cac8a554698930b8fd9fc95275a82074efcaa61c2722498ce1dd4ea",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/CREWED/1001-Ft-Myers-Beach-Boone.geo.tif_20220930d_RGB.geo.tif",
+  "bytes": 543400290,
+  "sha256": "d49cb1855a083d51e65d3605db92b1685b1b845f96197ae13eff2f6c9712a001",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/CREWED/1001-Ft-Myers-Beach-DIRT.geo.tif_20220930d_RGB.geo.tif",
+  "bytes": 417235482,
+  "sha256": "373ec0c8295e5dc8696f59c68a1b4599a63fadc12be50cf61e95b0c546edad9c",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/CREWED/1001-Harlem-Heights.geo.tif_20220930d_RGB.geo.tif",
+  "bytes": 53428116,
+  "sha256": "4298ef2addde1e4abf7d8ec7e6ad2243078cf06551af854aaffdf3edf6ac566b",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/CREWED/1001-McGregor-College-Pkwy-South.3.geo.tif_20220929a_RGB.geo.tif",
+  "bytes": 61101618,
+  "sha256": "819f38f68f88a5badefa0e0f2c4199851ccd64d521c31261607183b47511a7b6",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/CREWED/1001-Summerlin-San-Carlos.geo.tif_20220930d_RGB.geo.tif",
+  "bytes": 196967226,
+  "sha256": "0130e2ee2762e05086c465febce813a4f30c3720340891a5d35c1e535666cbc2",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/CREWED/1002-Ft-Myers-Beach-LCSO.geo.tif_20220930d_RGB.geo.tif",
+  "bytes": 260171958,
+  "sha256": "9ede62566064f8b888797e8a6cc4468add8a9cb670018d76c3ba6fa73cae1be6",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/CREWED/1002-Ft-Myers-Beach-TFD.geo.tif_20220930d_RGB.geo.tif",
+  "bytes": 209017269,
+  "sha256": "7944245dc2ccead7c1bf5c46e7ecf6827410553b012916dd5ec859ae6bba46fe",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/CREWED/1002-Palm-Acers.1.geo.tif_20220929a_RGB.geo.tif",
+  "bytes": 26391843,
+  "sha256": "1606ec795f3c4f219728523a4467f10315ccc580c4c4cc3d6f48ba1624aa6725",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/CREWED/1002-Palm-Acers.3.geo.tif_20220929a_RGB.geo.tif",
+  "bytes": 39489678,
+  "sha256": "1395e90aa54e53a599d35ea3268d2fd20ef1408eb6bae425c95d857df77c12c8",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/CREWED/1002-Palm-Acers.4.geo.tif_20220930d_RGB.geo.tif",
+  "bytes": 73749690,
+  "sha256": "8fabb8ea597f48e65ffe18106721d5d297e06e88af2b3a15ecc8ce934829f0c2",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/UAS/1001-Ft-Myers-Beach-Boone.geo.tif",
+  "bytes": 9675605934,
+  "sha256": "d2cf1535564f408e0259ad9d6296f1d90c2c2d32f89d1c97b8da54138923a14f",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/UAS/1001-Ft-Myers-Beach-DIRT.geo.tif",
+  "bytes": 6566098965,
+  "sha256": "42f2b108b54055e5aaf51515df48aec45339df9097481dbb261dffa397581aeb",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/UAS/1001-Harlem-Heights.geo.tif",
+  "bytes": 879599604,
+  "sha256": "b797e72612bec8eb907d2fe21fd6da22b76e445d2634781010dd48440a51c1a5",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/UAS/1001-McGregor-College-Pkwy-South.3.geo.tif",
+  "bytes": 1014994598,
+  "sha256": "4d7dfd6bf48f38041c6baf0be52947e3466ba224b03721a2e01770339cc78ece",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/UAS/1001-Summerlin-San-Carlos.geo.tif",
+  "bytes": 4555396422,
+  "sha256": "31bee26c085ae80775a8d939a63460fddd757c9281443222c03a2514ffa242e5",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/UAS/1002-Ft-Myers-Beach-LCSO.geo.tif",
+  "bytes": 4135313529,
+  "sha256": "a67ebdf17a0a90a81fd32809080419c772289ae3d1b79216c9e98c2cb7036ca0",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/UAS/1002-Ft-Myers-Beach-TFD.geo.tif",
+  "bytes": 3536113635,
+  "sha256": "b741c319b874e498b1989d5ee9c93d919e15becae9dab86b64e60656133170bb",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/UAS/1002-Palm-Acers.1.geo.tif",
+  "bytes": 2659333141,
+  "sha256": "d45dd982ffea98e1946f4b57ef86080253cd6fcd6fd157372c0c263e38522ccf",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/UAS/1002-Palm-Acers.3.geo.tif",
+  "bytes": 829825686,
+  "sha256": "84b74389eafefb1618ebbe4588ebd855da64945b25032771dd6c76f1bd96042d",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ },
+ {
+  "file": "train/imagery/UAS/1002-Palm-Acers.4.geo.tif",
+  "bytes": 2099241782,
+  "sha256": "8c7eb124e355b41c74c0dd49cb18c3eae130da559a2d54731d9ddd34691e84e4",
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479"
+ }
+]

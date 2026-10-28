@@ -1,0 +1,78 @@
+{
+ "title": "NuInsSeg, nuclei outlined by hand on H&E",
+ "description": "A 512-pixel H&E patch of one whole slide of a human or mouse organ, every nucleus outlined by hand and the areas too ambiguous to outline marked apart (NuInsSeg, Medical University of Vienna).",
+ "task": "segmentation",
+ "anatomy": "tissue",
+ "modalities": [
+  "histology"
+ ],
+ "dimension": 2,
+ "unit": "px",
+ "aligned": true,
+ "split": "10 test slides drawn with seed 2026, then 10 development slides, one patch a slide. The pool is the 23 human slides, one an organ, and the eight mouse slides taken together as one case, since the deposit does not say which mice their organs came from.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "cases": [
+  "human_bladder",
+  "human_cerebellum",
+  "human_epiglottis",
+  "human_kidney",
+  "human_liver",
+  "human_lung",
+  "human_oesophagus",
+  "human_rectum",
+  "human_salivory_gland",
+  "human_umbilical_cord"
+ ],
+ "development": [
+  "human_muscle",
+  "human_tonsile",
+  "mouse",
+  "human_placenta",
+  "human_jejunum",
+  "human_pancreas",
+  "human_brain",
+  "human_tongue",
+  "human_testis",
+  "human_melanoma"
+ ],
+ "truth": {
+  "labels": {
+   "1": "nucleus"
+  },
+  "labels_about": "every nucleus of the patch outlined freehand in ImageJ by one of three students trained in cell biology, checked and corrected where needed by a senior cell biologist; the corpus merges the instances into one label",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/10518968",
+  "https://doi.org/10.5281/zenodo.10518968",
+  "https://doi.org/10.1038/s41597-024-03117-2",
+  "https://github.com/masih4/NuInsSeg"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (the Zenodo record's licence field)",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Slides. 31 whole slides, one an organ, scanned at 40x on a TissueFAXS: 23 human organs from the teaching collection of the Medical University of Vienna's Center for Anatomy and Cell Biology, and eight organs of 8-week-old male C57BL/6J mice. A senior cell biologist chose the fields of each slide (9 to 47 human, 6 to 42 mouse); each patch is the centre of one field.",
+  "Subjects. The deposit names no donor: each human slide is taken as a subject, though two organs of the collection may come from one body. The mouse slides are one case because their animals are not told apart.",
+  "Ignore. The provider's ambiguous areas, where the authors judged no outline deterministic, are taken out of the truth and the prediction before scoring and never shown to methods.",
+  "Labels. The provider numbers each nucleus; prepare.py makes them one label, so touching nuclei become one region and the corpus scores no instances.",
+  "Preparation. Ten human tissues were embedded in celloidin and cut at about 15 to 20 µm (jejunum, kidney, liver, oesophagus, tonsil, pancreas, placenta, salivary gland, spleen, tongue), the others in paraffin at 4 to 5 µm: thick sections show nuclei out of focus.",
+  "Units. The files give no pixel size, so distances are in pixels and the surface tolerance is one pixel.",
+  "Start. On the 10 test patches the nuclei cover 9.4% of a patch on average (0.9 to 31%, ambiguous areas out): the whole patch scores a Dice of 0.18, Otsu's dark pixels 0.42 and its bright ones 0.02, with a surface Dice of 0.10 at one pixel for the dark ones. TotalSegmentator has no histology task.",
+  "Overlap. No other dataset of the corpus holds these slides; the record is also on Kaggle (ipateam/nuinsseg), which this copy does not use."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz",
+   "ignore": "ignore.nii.gz"
+  }
+ }
+}

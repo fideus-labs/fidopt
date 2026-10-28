@@ -1,0 +1,18 @@
+{
+ "case": "00024",
+ "metadata": {
+  "geom_name": "09_00029_1_0_0",
+  "texture_name": "02_artificialice-29375-21.png",
+  "background_name": "leather_175.png",
+  "sample_id": "00024"
+ },
+ "uv_shape_y_x_c": [
+  1239,
+  968,
+  2
+ ],
+ "sampling": "32x32 image-coordinate grid; document support and UV in (0.02,0.98); first 256 under seeded SHA256 order.",
+ "fixed_pixel_formula": "uv * texture_size - 0.5 (align_corners=False)",
+ "points": 256,
+ "source_support_pixels_without_finite_uv": 1329
+}

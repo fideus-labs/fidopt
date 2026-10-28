@@ -1,0 +1,81 @@
+{
+ "title": "ORION colorectal cancer, H&E and Hoechst of one section, known warp",
+ "description": "A 2048-pixel square (0.67 mm) of one colorectal cancer section: its H&E (fixed, colour) and its Hoechst channel imaged before staining (moving), deformed by a known smooth warp (ORION study, Nature Cancer 2023).",
+ "anatomy": "colorectal tissue",
+ "setting": "same section",
+ "modalities": [
+  "histology",
+  "fluorescence"
+ ],
+ "dimension": 2,
+ "unit": "µm",
+ "aligned": true,
+ "split": "10 test specimens drawn with seed 2026 among the 40 of the public bucket (CRC01 to CRC40; CRC33 is its first piece, CRC33_01), then 10 for development; prepare.py draws one square a specimen. The study gives no patient key for these identifiers, so a specimen is taken as a patient.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "cases": [
+  "CRC01",
+  "CRC07",
+  "CRC10",
+  "CRC12",
+  "CRC14",
+  "CRC21",
+  "CRC27",
+  "CRC28",
+  "CRC29",
+  "CRC39"
+ ],
+ "development": [
+  "CRC03",
+  "CRC04",
+  "CRC22",
+  "CRC23",
+  "CRC26",
+  "CRC30",
+  "CRC31",
+  "CRC33",
+  "CRC34",
+  "CRC38"
+ ],
+ "truth": {
+  "landmarks": "100 points a case, drawn in the tissue where Hoechst is bright, 150 pixels or more from the border, and carried exactly through the known warp. They measure how well a method undoes that warp, on top of the authors' own registration of the two images, which they do not measure: by the nuclei of the two stains it is off by 0.2 to 0.5 µm (median over tiles of 256 pixels, a case) and 2.3 µm at worst on 19 cases, by 0.8 µm and 4.1 µm at worst on CRC21, whose fluorescence image is partly out of focus.",
+  "quality": {
+   "landmarks": "synthetic"
+  }
+ },
+ "warp": {
+  "seed": 2026,
+  "amplitude_mm": 30,
+  "spacing_mm": 100
+ },
+ "origin": [
+  "https://www.tissue-atlas.org/atlas-datasets/lin-chen-campton-2023/",
+  "https://doi.org/10.1038/s43018-023-00576-1",
+  "https://zenodo.org/records/7637988"
+ ],
+ "access": "open",
+ "licence": "None stated for the images, on the bucket, the atlas page or the repository's README. The companion record (Zenodo 7637988, MIT) covers the index and the code, not the images.",
+ "spdx": "NOASSERTION",
+ "use": "ask",
+ "notes": [
+  "Images. The provider's pixels, 0.325 µm a pixel, read from the whole slides: nothing is resampled before the warp, and both images carry the square's place in the slide. The square is drawn among those the H&E's overview shows covered by tissue: tissue chosen, not a census of the slide.",
+  "Start. The H&E was stained after the fluorescence scan, on the same section, and registered onto it by the authors with palom, automatically. That registration is the start, not a truth, and fails where the section changed: prepare.py draws again until the nuclei of the two stains agree, as on CRC21, whose first square fell beside a fold. The 20 squares kept correlate at 0.36 to 0.81.",
+  "Warp. amplitude_mm and spacing_mm are in this dataset's unit, the µm: B-spline coefficients within 30 µm on knots 100 µm apart move a point by 10 to 12 µm on average and 26 µm at most, twenty times and more the residual of the authors' registration.",
+  "Border. The warped Hoechst image is filled with its minimum where the warp reads outside the square, a band of at most 92 pixels along the border."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.mha",
+   "moving": "moving.mha",
+   "fixed_landmarks": "landmarks.csv",
+   "moving_landmarks": "landmarks.csv",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ }
+}

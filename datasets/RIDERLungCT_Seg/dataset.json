@@ -1,0 +1,36 @@
+{
+ "title": "RIDER Lung CT, primary tumour",
+ "description": "Chest CT of one patient with non-small cell lung cancer, with the primary tumour drawn by hand by a radiation oncologist (RIDER-LungCT-Seg).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "RIDERLungCT",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "lung",
+ "modalities": [
+  "ct"
+ ],
+ "truth": {
+  "labels_about": "the primary tumour, drawn by hand on each scan by a radiation oncologist (RIDER-LungCT-Seg, its manual segment)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/rider-lung-ct/",
+  "https://www.cancerimagingarchive.net/analysis-result/rider-lungct-seg/",
+  "https://doi.org/10.7937/K9/TCIA.2015.U1X8A5NR",
+  "https://doi.org/10.7937/tcia.2020.jit9grk8",
+  "https://doi.org/10.1148/radiol.2522081593",
+  "https://doi.org/10.1038/ncomms5006"
+ ],
+ "access": "open",
+ "licence": "RIDER Lung CT: CC BY 4.0; RIDER-LungCT-Seg contours: CC BY 3.0",
+ "spdx": "CC-BY-4.0 AND CC-BY-3.0",
+ "use": "open",
+ "notes": [
+  "Cases. The fixed native-grid images of RIDERLungCT's pairs: a test pair's image is a test case, a development pair's a development case. The moving images stay in the registration task and are not copied here."
+ ]
+}

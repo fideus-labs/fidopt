@@ -1,0 +1,38 @@
+[
+ {
+  "file": "S-BSST707.czi",
+  "url": "https://www.ebi.ac.uk/biostudies/files/S-BSST707/EM04468_2_63x_pos8T_Hoechst_GFP-TGN46_lysotracker-red_mitotracker-deep-red_Airyscan_processing_standard-Z-Stack%20Alignment_all.czi",
+  "bytes": 337829536,
+  "sha256": "c781a2b3a79f13619cb142dd5f042a299eb3560e3a71e51d6cb2acb6b5965e16"
+ },
+ {
+  "file": "S-BSST1075.czi",
+  "url": "https://www.ebi.ac.uk/biostudies/files/S-BSST1075/EM04480_05_4G_Hoechst_GFP-TGN46_agglutinin_mitotracker.czi",
+  "bytes": 1222831936,
+  "sha256": "786364cea25eadaf078f93e7926c586741daf514a6f54253342192256508ea13"
+ },
+ {
+  "file": "EMPIAR-10819.tif",
+  "url": "https://ftp.ebi.ac.uk/empiar/world_availability/10819/data/MP014_FIB_cropped_XZ_20nm/MP014_EM04468_2_8T_crop_XZ_rotated-20nm.tif",
+  "bytes": 631535748,
+  "sha256": "b9f04d244f3339b41ba26b015685c095ff36045227dc0c79b34d75eeacd5b47c"
+ },
+ {
+  "file": "EMPIAR-11537.tif",
+  "url": "https://ftp.ebi.ac.uk/empiar/world_availability/11537/data/Downscaled20nm/MP014_EM04480_5_4G_crop_XZ_20nm3.tif",
+  "bytes": 1623965874,
+  "sha256": "24aab75881a05cbf3ec055d054b1de8e3acd94499973cc457d0b6aed920a54a6"
+ },
+ {
+  "file": "S-BSST707-landmarks.csv",
+  "bytes": 20873,
+  "sha256": "456ac5340dece62fe231926d3c50e6c2bd8bc7c5dbc6c8c09d3991ad3c809327",
+  "source": "Biostudies S-BSST707 original BigWarp landmark CSV"
+ },
+ {
+  "file": "S-BSST1075-landmarks.csv",
+  "bytes": 5781,
+  "sha256": "5743b56bff6f8eb48f00808d43c1e8efc21f7c16f9634ee98fa5a1202d038f21",
+  "source": "Biostudies S-BSST1075 original BigWarp landmark CSV"
+ }
+]

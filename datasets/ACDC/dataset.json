@@ -1,0 +1,157 @@
+{
+ "title": "ACDC",
+ "description": "Cine MR short-axis stack of one patient's heart at end diastole (fixed) and end systole (moving), both ventricular cavities and the myocardium drawn at both phases (ACDC, the MICCAI 2017 Automated Cardiac Diagnosis Challenge).",
+ "anatomy": "heart",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 test pairs drawn with seed 2026 among the 50 patients of the challenge's test set, two from each of its five pathology groups. Seven of them were left out of the draw (draw.held_out): they were the development cases when it was made. The 10 development pairs are the first ten of the reverse seeded order over the challenge's training set (patient001 to patient100, both frames labelled on all).",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "normal (NOR)": [
+    "patient102",
+    "patient107",
+    "patient110",
+    "patient123",
+    "patient125",
+    "patient128",
+    "patient130",
+    "patient139",
+    "patient144",
+    "patient150"
+   ],
+   "previous myocardial infarction (MINF)": [
+    "patient103",
+    "patient112",
+    "patient115",
+    "patient118",
+    "patient120",
+    "patient135",
+    "patient137",
+    "patient143",
+    "patient145",
+    "patient148"
+   ],
+   "dilated cardiomyopathy (DCM)": [
+    "patient101",
+    "patient106",
+    "patient113",
+    "patient117",
+    "patient122",
+    "patient131",
+    "patient132",
+    "patient133",
+    "patient136",
+    "patient149"
+   ],
+   "hypertrophic cardiomyopathy (HCM)": [
+    "patient104",
+    "patient105",
+    "patient108",
+    "patient111",
+    "patient114",
+    "patient116",
+    "patient134",
+    "patient138",
+    "patient142",
+    "patient146"
+   ],
+   "abnormal right ventricle (RV)": [
+    "patient109",
+    "patient119",
+    "patient121",
+    "patient124",
+    "patient126",
+    "patient127",
+    "patient129",
+    "patient140",
+    "patient141",
+    "patient147"
+   ]
+  },
+  "held_out": [
+   "patient123",
+   "patient143",
+   "patient101",
+   "patient146",
+   "patient119",
+   "patient130",
+   "patient148"
+  ]
+ },
+ "development": [
+  "patient099",
+  "patient069",
+  "patient075",
+  "patient023",
+  "patient007",
+  "patient026",
+  "patient039",
+  "patient041",
+  "patient034",
+  "patient009"
+ ],
+ "truth": {
+  "labels": {
+   "1": "right_ventricle_cavity",
+   "2": "myocardium",
+   "3": "left_ventricle_cavity"
+  },
+  "labels_about": "the right ventricular cavity (1), the myocardium (2) and the left ventricular cavity (3), drawn on each short-axis slice of the two frames and checked by two cardiologists",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://humanheart-project.creatis.insa-lyon.fr/database/#collection/637218c173e9f0047faa00fb",
+  "https://www.creatis.insa-lyon.fr/Challenge/acdc/databases.html",
+  "https://www.creatis.insa-lyon.fr/Challenge/acdc/evaluation.html",
+  "https://doi.org/10.1109/TMI.2018.2837502"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-SA 4.0 (the ACDC paper, Bernard et al., IEEE TMI 2018, must be cited)",
+ "spdx": "CC-BY-NC-SA-4.0",
+ "use": "non-commercial",
+ "licence_note": "LICENSE_TERMS.md in the portal's collection (added in September 2024): free to use strictly for non-commercial scientific research, the citation mandatory; copies and previews stay under CC BY-NC-SA 4.0.",
+ "notes": [
+  "Truth. An experienced user traced the contours on both frames; a cardiologist with 10 years of experience corrected and validated them, then a second from another university hospital (20 years), reaching a consensus where they disagreed. The papillary muscles lie inside the left cavity; the contours stop at the aortic valve. The training and test pages speak instead of 'manual references given by one clinical expert'.",
+  "Slices. The test stacks hold 8 to 20 short-axis slices 10 mm apart (5 mm on patient140 and patient147), with pixels of 1.37 to 1.74 mm. Each label is a 2D drawing on its slice, so a label voxel stands for a slab of 5 to 10 mm.",
+  "Through-plane. The labels check motion within the slices better than across them: at end systole the left cavity loses one to three slices on 8 of the 10 test cases, the right ventricle one or two at the base on all ten. A slice gained or lost weighs a whole slab in the Dice and 5 to 10 mm in the HD95; between slices nothing is checked.",
+  "Volume. The motion depends on the pathology: the left cavity loses 15 % of its volume on patient133, a dilated ventricle, and 82 % on patient142, a hypertrophic one. The myocardium label also changes volume between frames, by -2 % to +30 % (patient138), so a field that matches the drawn wall has to expand it.",
+  "Images. Cine SSFP at 1.5 T or 3 T on two Siemens scanners, University Hospital of Dijon. The two frames are time points of one cine on one grid: end diastole is frame 1 on every test case, end systole frame 9 to 12. The headers disagree, so prepare.py rewrites each file on the geometry ITK reads, no voxel changed. No patient orientation is given.",
+  "Baseline. With no registration the test pairs overlap with a mean Dice of 0.56 a pair (0.45 to 0.79; right ventricle 0.63, myocardium 0.45, left ventricle 0.59) and an HD95 of 12.9 mm (8.0 to 17.7).",
+  "Development. Two normal, one previous myocardial infarction, two dilated, four hypertrophic and one abnormal right ventricle. The training set has no common intensity scale: patient007, patient023 and patient026 are 16-bit integers up to 1415, the seven others, like the test set, 32-bit floats holding whole numbers up to 255. Values are kept as stored."
+ ],
+ "cases": [
+  "patient103",
+  "patient107",
+  "patient112",
+  "patient128",
+  "patient133",
+  "patient136",
+  "patient138",
+  "patient140",
+  "patient142",
+  "patient147"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_MR.nii.gz",
+   "moving": "moving_MR.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "VS-MC-RC-005/image.ome.zarr": "14638d09e3992b1c08479b72e6a31432f11f6b3776cee7ea07cf86248ec3472c",
+ "VS-MC-RC-005/truth/labels.ome.zarr": "2c5a97f21eef322825524138f5bd3f7b7295573de10ec0a00ca26375d0903f27",
+ "VS-MC-RC-007/image.ome.zarr": "edf8e50a94839f70cb338fca0b7d196e2e6c5f4e224f2b05332b4f7c06181c3f",
+ "VS-MC-RC-007/truth/labels.ome.zarr": "46f87e9e242b8391102cbecb1ff65e1673a29204ab9294736ffadd90bf1ff5ea",
+ "VS-MC-RC-011/image.ome.zarr": "f77bf61d66b66fedfa0078982f7822849d194db6285c2ad2723b4a1e4f1134b0",
+ "VS-MC-RC-011/truth/labels.ome.zarr": "164bdd00bdaf0c5efc961bbbe7be0614e40cea7c9dbb66f660fcabce57463d78",
+ "VS-MC-RC-024/image.ome.zarr": "f0f987f9aee2f7bc35497b8ada2cceb9f755b49eeac48e855932878fa163aaa9",
+ "VS-MC-RC-024/truth/labels.ome.zarr": "5d20d4245a1a5ab57a4c9b1a330ddd2999b833c5e76dc9cf038d5d7829fe657c",
+ "VS-MC-RC-028/image.ome.zarr": "a67e98420fcbfaf10443631471038bc2fe2baaad488ae24d21085f18440e5e97",
+ "VS-MC-RC-028/truth/labels.ome.zarr": "51ffa15d93500e88401513b6f459a25418528685e2683df055055ac652f6a7f0",
+ "VS-MC-RC-052/image.ome.zarr": "84c5f3ff40413bc4fccd68e55608148cd51e1ec5207974f84db2750a6db89507",
+ "VS-MC-RC-052/truth/labels.ome.zarr": "473b97a7295fe949b717e3dcbb3af9023011ab5128332334d8fd64791f7174bb",
+ "VS-MC-RC-062/image.ome.zarr": "5d9ec41d2df07acbc544b25dff2b74642589cd0d59ca408df9dd312fd6264bd3",
+ "VS-MC-RC-062/truth/labels.ome.zarr": "1d310b44a78a87cb1e287810ccb8c1c0dc32c3319f5a3e437ce104dfa7c7591d",
+ "VS-MC-RC-063/image.ome.zarr": "589f8eae09d3c3299ddf6fa7cfdb7d260b7da858a8aa9538c70983283bc8a0d9",
+ "VS-MC-RC-063/truth/labels.ome.zarr": "31d57ec2e29a92264d6e7b42aec34646b9a79c9327ffa243eed35e07a50b4218",
+ "VS-MC-RC-074/image.ome.zarr": "9a0b6d1d8d1f90eae1b4a0648ba7f9e75b3c29fe3e2ed3573b50b195aa5abc9a",
+ "VS-MC-RC-074/truth/labels.ome.zarr": "3f2c9f2b69e253557dbcfebfbf29b25ed53a7b93e1a37e4fadf91dea42550518",
+ "VS-MC-RC-086/image.ome.zarr": "207ea49f359ce4650d6edb8fa1200770975a3dd75142a5d515aec336fbd2ae49",
+ "VS-MC-RC-086/truth/labels.ome.zarr": "160f7307ddeefe07d5debbf2b50f9694d6b406b5f69c9e8589547558c3759b84"
+}

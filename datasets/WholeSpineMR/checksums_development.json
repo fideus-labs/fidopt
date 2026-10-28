@@ -1,0 +1,22 @@
+{
+ "sub-amuAM/image.ome.zarr": "4377e3b250f3ee480986d4254943cf3e31229ed46bf9802a4676699c07b8d4ce",
+ "sub-amuAM/truth/labels.ome.zarr": "ff98fd437fb12883383eb29b96f430fb151f048379f355cfd4f8b658ba239fe6",
+ "sub-amuFL/image.ome.zarr": "99084e474b1e5e8d643fa3092d2de1d6f69e8252bb403c5851d14419a6d6c0f5",
+ "sub-amuFL/truth/labels.ome.zarr": "0adcd32f5864a70fdaef87598f6723f5a6a2a82e833bf80b69acf7dd15f47e08",
+ "sub-unfErssm001/image.ome.zarr": "811db99df7dd57101f8e3affb947bad8b5b86e47f9a132db1d40af8b1898f742",
+ "sub-unfErssm001/truth/labels.ome.zarr": "1f7f1f5a067a3d080eaae4fbae4632e179dcca8cfefe8ba100ece79863cafe45",
+ "sub-unfErssm009/image.ome.zarr": "1d3f1f18eda55a7236930f1dc573d013fd355b401f298b7d3e610602aca6759d",
+ "sub-unfErssm009/truth/labels.ome.zarr": "82ecf260e11833c9eedc2c8321a4e371fba9efdb908c41b04a1f749a11bfd570",
+ "sub-unfErssm012/image.ome.zarr": "aee9c11468c7c10413f1a1656d63bfed9b9c111040c7f735b38bc1eeb0cd7c3c",
+ "sub-unfErssm012/truth/labels.ome.zarr": "e3e14d23fd62c70667ca9db751868807ddc1e93173a97b7d21119e9ee1b559bc",
+ "sub-unfErssm016/image.ome.zarr": "5f12df2d8ba3399b881ed237cbde6900000adeaa0aebfe78c0f471a70ad28a81",
+ "sub-unfErssm016/truth/labels.ome.zarr": "e90719644562a14233cb14a578a7f7edafd4d89002b46d805ad98af3d5e7c7df",
+ "sub-unfErssm018/image.ome.zarr": "8b29b2af699a66a7cd217078f7802919b8b8d0b3b492ca5ba81ab1e88e0efc96",
+ "sub-unfErssm018/truth/labels.ome.zarr": "9e00b57bbbe59280fd9c3d3e245a12c4d04535fd9539f83e5d056d64854c80d4",
+ "sub-unfErssm021/image.ome.zarr": "ea057fa06272119b0c0338e0f0d9f48f11104cc496ce21f9cd1315dcf5ba5b58",
+ "sub-unfErssm021/truth/labels.ome.zarr": "09fa95610829a398c7b83e53cdc07764521719d4cd5385376a1a25a93c521838",
+ "sub-unfPain003/image.ome.zarr": "78d7c0ea4f55c4ef72a6a226dac0222c1a5ffa97427b5334fde16918e745d3e0",
+ "sub-unfPain003/truth/labels.ome.zarr": "2e6fad68fa0e37ccf0e5372cbc8b0a68312b065000a6d3e7c9649d493ccd8ffa",
+ "sub-unfPain004/image.ome.zarr": "42852d96ea9c9c8a0f9b118848586bc8abc4b85778150171006924c310d5a5b5",
+ "sub-unfPain004/truth/labels.ome.zarr": "84da9884c5a3127073be50c4419d1f516879742905a22388102659de7767a9a8"
+}

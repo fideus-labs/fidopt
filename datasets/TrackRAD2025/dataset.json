@@ -1,0 +1,118 @@
+{
+ "title": "TrackRAD2025, two frames of a sagittal cine MR sequence",
+ "description": "Two frames of one patient's sagittal cine MR on an MR-linac, the tracking target drawn by people on each: the first labelled frame and the one where the target lies farthest from it (TrackRAD2025).",
+ "anatomy": "thorax, abdomen and pelvis",
+ "setting": "same patient, different frame",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "dimension": 2,
+ "unit": "mm",
+ "aligned": true,
+ "split": "Test: all 19 patients of the provider's final-testing set, centres A, B, C and X, whose target moves by 5 mm or more; centre D is not released. Development: ten of the 36 such patients among the provider's 50 labelled training patients, in the seeded order. The provider's two sets share no patient, and a patient gives one pair.",
+ "draw": {
+  "seed": 2026,
+  "count": 19,
+  "strata": {
+   "centre A": [
+    "A_009",
+    "A_018"
+   ],
+   "centre B": [
+    "B_004",
+    "B_005",
+    "B_009",
+    "B_013",
+    "B_014",
+    "B_015",
+    "B_020"
+   ],
+   "centre C": [
+    "C_002",
+    "C_007",
+    "C_015",
+    "C_017",
+    "C_022"
+   ],
+   "centre X": [
+    "X_001",
+    "X_003",
+    "X_004",
+    "X_005",
+    "X_006"
+   ]
+  }
+ },
+ "cases": [
+  "A_009",
+  "A_018",
+  "B_004",
+  "B_005",
+  "B_009",
+  "B_013",
+  "B_014",
+  "B_015",
+  "B_020",
+  "C_002",
+  "C_007",
+  "C_015",
+  "C_017",
+  "C_022",
+  "X_001",
+  "X_003",
+  "X_004",
+  "X_005",
+  "X_006"
+ ],
+ "development": [
+  "B_026",
+  "C_016",
+  "A_023",
+  "A_007",
+  "A_016",
+  "B_002",
+  "A_021",
+  "A_003",
+  "A_006",
+  "A_027"
+ ],
+ "truth": {
+  "labels": {
+   "1": "tracking_target"
+  },
+  "labels_about": "The provider's target masks: drawn on every labelled frame by people (students, a medical physicist or radiation oncologists, depending on the centre), then all reviewed and corrected where needed by a medical physics doctoral student with four years of tumour tracking. The target is what the treatment tracks, a tumour as a rule; it is one small structure, not an organ.",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://huggingface.co/datasets/LMUK-RADONC-PHYS-RES/TrackRAD2025",
+  "https://trackrad2025.grand-challenge.org/data/",
+  "https://doi.org/10.1002/mp.17964",
+  "https://doi.org/10.1016/j.media.2026.104134"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0, provider Hugging Face data licence",
+ "spdx": "CC-BY-NC-4.0",
+ "use": "non-commercial",
+ "notes": [
+  "Pair. The fixed frame is the first with a mask, the moving frame the one whose target's centre lies farthest from it: the widest motion the sequence holds, chosen on the masks alone, never on a method's result.",
+  "Pool. Only patients whose target moves 5 mm or more enter: 19 of the 30 final-testing and 36 of the 50 training patients. In the others the two frames overlap at 0.8 or more before any registration, so the scores say nothing of targets that stay still.",
+  "Baseline. With no registration the target overlaps at a Dice of 0.53 on average on the 19 test pairs (0.00 to 0.84), its centre 5.5 to 27 mm away. On some pairs its outline changes as the organ moves through the 5 to 8 mm slice (C_002: 371 pixels then 670, no overlap), which no in-plane registration brings to a Dice of 1.",
+  "Ranked apart. A Dice on one target of a few hundred pixels, on 19 pairs, carries the score.",
+  "Truth. Frames without a mask are not used, whether the target left the plane or was not drawn. The second observers' masks given for some patients are not used.",
+  "Orientation. Each frame is stored with its rows reversed, so that a viewer shows the patient upright with the front on the left; coordinates run in mm to the back and to the feet. The header's origin is (0, 0, 0) at centre C: positions are not scanner coordinates. The provider's 1 mm pixels and 16-bit values are unchanged.",
+  "Timing. The time between the two frames is their index difference over the provider's frame rate, 1.3 to 8 frames a second; where the labelled frames were picked by hand it is not exact.",
+  "Overlap. TrackRAD2025_Seg takes its images from these pairs and keeps the split."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ }
+}

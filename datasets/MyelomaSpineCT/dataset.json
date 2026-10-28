@@ -1,0 +1,104 @@
+{
+ "title": "Spinal-Multiple-Myeloma-SEG, vertebrae and lytic lesions",
+ "description": "The conventional CT of a dual-layer low-dose scan of a patient with multiple myeloma, cropped to the spine, each vertebra from C1 to L5 and the spine's lytic lesions segmented (Spinal-Multiple-Myeloma-SEG, TCIA).",
+ "task": "segmentation",
+ "anatomy": "spine",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test patients drawn with seed 2026 among the collection's 67, one scan each, then 10 development patients, the last of the same seeded order. Of the patients scanned twice, 012, 018, 023, 043 and 052, the earlier scan is used. MyelomaSpineDECT_Syn draws its patients outside this partition, and a later dataset of this collection keeps each of these patients on the same side.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "Myel_008",
+  "Myel_036",
+  "Myel_071",
+  "Myel_046",
+  "Myel_039",
+  "Myel_064",
+  "Myel_044",
+  "Myel_042",
+  "Myel_006",
+  "Myel_077"
+ ],
+ "truth": {
+  "labels": {
+   "1": "vertebrae_C1",
+   "2": "vertebrae_C2",
+   "3": "vertebrae_C3",
+   "4": "vertebrae_C4",
+   "5": "vertebrae_C5",
+   "6": "vertebrae_C6",
+   "7": "vertebrae_C7",
+   "8": "vertebrae_T1",
+   "9": "vertebrae_T2",
+   "10": "vertebrae_T3",
+   "11": "vertebrae_T4",
+   "12": "vertebrae_T5",
+   "13": "vertebrae_T6",
+   "14": "vertebrae_T7",
+   "15": "vertebrae_T8",
+   "16": "vertebrae_T9",
+   "17": "vertebrae_T10",
+   "18": "vertebrae_T11",
+   "19": "vertebrae_T12",
+   "20": "vertebrae_L1",
+   "21": "vertebrae_L2",
+   "22": "vertebrae_L3",
+   "23": "vertebrae_L4",
+   "24": "vertebrae_L5",
+   "25": "vertebrae_L6",
+   "26": "lytic_bone_lesion"
+  },
+  "labels_about": "each vertebra in the provider's numbering (1 to 25, C1 to L6) and every lytic lesion of the spine under one label (26): the vertebrae drawn by an nnU-Net trained on VerSe 2020 and corrected by hand; the lesions (hypodense, without a sclerotic rim, over 5 mm) drawn by a network in a loop, then removed, corrected or added by hand on the 40 keV image of the same scan, the corrections verified by one of two board-certified radiologists. A lesion voxel carries the lesion's label, so a vertebra's label is the vertebra without its lesions",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/spinal-multiple-myeloma-seg/",
+  "https://doi.org/10.7937/k4qv-hh78",
+  "https://services.cancerimagingarchive.net/nbia-api/services/v1/getSeries?Collection=Spinal-Multiple-Myeloma-SEG",
+  "https://www.cancerimagingarchive.net/wp-content/uploads/Spinal-Multiple-Myeloma-SEG_Table_of_image_data_description.tsv",
+  "https://www.cancerimagingarchive.net/wp-content/uploads/Spinal-Multiple-Myeloma-SEG_Table_of_acquisition_parameters.tsv",
+  "https://doi.org/10.59275/j.melba.2026-d741",
+  "https://github.com/MISAG-BUT/Spinal-Multiple-Myeloma-SEG"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The collection page gives CC BY 4.0 for the images, the segmentations and the tables, and the NBIA API lists every one of its 720 series under that licence (checked 2026-10-13). TCIA's data usage policy asks for the collection's citation (Nohel et al. 2026, doi 10.7937/k4qv-hh78) and forbids any attempt to identify the patients.",
+ "notes": [
+  "Pool. 72 whole-body low-dose scans without contrast agent of 67 patients with multiple myeloma at the University Hospital Brno, on a Philips IQon Spectral CT, the slices of the spine kept. Patients without a lytic lesion of the spine, without spectral data or with heavy artefacts from spinal metal were excluded, so every case holds lesions.",
+  "Images. 512 x 512 pixels of 0.88 to 0.98 mm over the full field of view, arms and table included, slices every 0.6 mm, in Hounsfield units from -1024 to 3071. They are noisy, as low-dose images are. The acquisition table gives 66 to 134 mA and the kernels B and C; the collection page's text says 10 mA and a sharp kernel.",
+  "Anatomy. The provider's table notes a metal implant in the spine of test patients 018, 040 and 061, an L6 in 021, 055 and 060, and eleven thoracic vertebrae in 030 and in development patient 077, whose labels have no T12.",
+  "Image. The image is the conventional CT, not the 40 keV image of the same acquisition the lesions were corrected on: it is what a CT method is trained for, and the 40 keV image is MyelomaSpineDECT_Syn's hidden target. The labels lie on both; a lesion may be fainter here than where it was drawn.",
+  "Truth. An nnU-Net trained on VerSe 2020 drew the vertebrae and a network in a loop the lesions; both were corrected by hand, and one of two board-certified radiologists verified the lesion corrections. The page does not say how many vertebrae or lesions changed: a method close to nnU-Net on VerSe may be favoured where the proposal stayed.",
+  "Lesions. The provider gives one segment a lesion (12 to 94 on the test cases, 3.5 to 115 mL a patient), all put under one label: the score is the Dice of all the lesions together, not detection. A lesion voxel carries the lesion's label, so a vertebra is scored without its lesions; lesions are 0.4 to 11.5% of a test case's labelled voxels.",
+  "TotalSegmentator. Its task total gives a mean Dice of 0.914 over the 24 vertebrae of test case Myel_004 (0.85 to 0.95), 0.930 with the lesion voxels left out of both maps: a method that segments whole vertebrae loses about 0.02 to the lesions cut out of the truth.",
+  "Overlap. No patient of this collection is in another dataset of the corpus: VerSe is from Munich and other centres, Spine-Mets-CT-SEG from Boston, this one from Brno."
+ ],
+ "cases": [
+  "Myel_004",
+  "Myel_005",
+  "Myel_011",
+  "Myel_015",
+  "Myel_018",
+  "Myel_020",
+  "Myel_038",
+  "Myel_040",
+  "Myel_048",
+  "Myel_061"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "ct.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "title": "Mindboggle-101, 62 cortical regions",
+ "description": "T1 MR of the brain of one healthy adult, skull-stripped, with the 62 cortical regions of the DKT31 protocol labelled by hand (Mindboggle-101).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "Mindboggle101",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "brain",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the dataset's manual cortical labels, 62 regions (DKT31 protocol)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://osf.io/nhtur/",
+  "https://osf.io/9ahyp/",
+  "https://doi.org/10.3389/fnins.2012.00171"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0, over upstream scans under non-commercial terms (NKI-RS) and the BIRN licence (Kirby21)",
+ "use": "non-commercial",
+ "licence_note": "Ask Arno Klein how the CC BY 4.0 release covers its non-commercial upstream before any commercial use.",
+ "notes": [
+  "Cases. The fixed images of Mindboggle101's pairs: a test pair's image is a test case, a development pair's a development case. The moving images are left out."
+ ]
+}

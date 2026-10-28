@@ -1,0 +1,18 @@
+{
+ "case": "00048",
+ "metadata": {
+  "geom_name": "11_00096_1_0_0",
+  "texture_name": "libregraphicsmag_2_2-44.png",
+  "background_name": "wood_Colorful_417.png",
+  "sample_id": "00048"
+ },
+ "uv_shape_y_x_c": [
+  1194,
+  875,
+  2
+ ],
+ "sampling": "32x32 image-coordinate grid; document support and UV in (0.02,0.98); first 256 under seeded SHA256 order.",
+ "fixed_pixel_formula": "uv * texture_size - 0.5 (align_corners=False)",
+ "points": 256,
+ "source_support_pixels_without_finite_uv": 2419
+}

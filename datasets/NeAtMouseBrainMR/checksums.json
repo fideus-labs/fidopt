@@ -1,0 +1,22 @@
+{
+ "invivo_A0/image.ome.zarr": "2e25730e6b783ab22c716baa908861d0f5b193b9a0a451c1ef120c97c81ad883",
+ "invivo_A0/truth/labels.ome.zarr": "6b3d2ab0e85e774e6287270a0a019b58606eeb9f96605a8258814e7c7adebf00",
+ "invivo_A11/image.ome.zarr": "0cd01f13428696324991bba18a0f653343c26a9f48c1d524013b2325df4e2efc",
+ "invivo_A11/truth/labels.ome.zarr": "66d6a6af0e3832b11194f9351ac6f6b11682f8fab964a4e8da4fa1ad4c4da187",
+ "invivo_A2/image.ome.zarr": "18e9f16c651dbd1483d2e417581138d21dee84f2fb3cb148acb3b0ad00765363",
+ "invivo_A2/truth/labels.ome.zarr": "5b519efa08ddfb85aa6ba7be5506fd7c1980a8abd4b35d1db2e2b2d76b80bd8e",
+ "invivo_A3/image.ome.zarr": "65ec20c0407412e53a9958c05e782730c530c34065f024279b467226999bfb38",
+ "invivo_A3/truth/labels.ome.zarr": "98a2431266dfb7fdd3298d9afeae88b18ba7250f5f13031d23d12889aae30bb2",
+ "invivo_A4/image.ome.zarr": "3326ecfc27ee05fa22e931c8f2f48e6818f788de100b75c29582380b1ccfd595",
+ "invivo_A4/truth/labels.ome.zarr": "377e88a748193fec87da5f13ea7abbdd4df0c78003de05c6e19daf3a0256ff55",
+ "invivo_A5/image.ome.zarr": "e78e762e2bee41c3cd19a6c19a937a1b985e9332082443306174c1f5ae78f258",
+ "invivo_A5/truth/labels.ome.zarr": "cb203314c7d5d786e97150b8b17fcd1906eef0bea810cab5f0eaaf4fb721cf5c",
+ "invivo_A6/image.ome.zarr": "a61fdb0c9d8516528b0d6503f6861c8a1f088597a94bffe9e544f6bea87197a0",
+ "invivo_A6/truth/labels.ome.zarr": "9207bb8cd57a043fdde88f47773103d11d0423c293dfa5e820843fcdf66b64dc",
+ "invivo_A7/image.ome.zarr": "185c304871eac61ab301ba1cfbede0695ff7236a35ed2f99f0bdb6b1a50f4eba",
+ "invivo_A7/truth/labels.ome.zarr": "20be3346ade552b0be9e2e577c88997cb82596e41e2ca6b1792f8e0e755df21d",
+ "invivo_A8/image.ome.zarr": "cd8125bd25dc03a99543a36050398da6e10372255e7ea9eba7de8cbcfb14c783",
+ "invivo_A8/truth/labels.ome.zarr": "5b4b34f1d7aa6e50230ea0546d4824bfcece93a73142401bca08e8c97436996d",
+ "invivo_A9/image.ome.zarr": "365de4e51fdcdeac30904bbb8a453ad7b7f8a1a45c32b70d55e9f52ecdc90937",
+ "invivo_A9/truth/labels.ome.zarr": "dfe2f574e3370dbdce2118a3790930ce1445ff4d47725f44793c6fd507c70b52"
+}

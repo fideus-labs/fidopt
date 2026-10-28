@@ -1,0 +1,2102 @@
+[
+ {
+  "file": "LCTSC-Test-S1-101_CT_plan_50.nrrd",
+  "bytes": 20138737,
+  "sha256": "8734c71f7d44c68e9ff0ef3d335a49e9cbfbe755106cfef9816b0a6643583bc4",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-101/LCTSC-Test-S1-101_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-101_CT_plan_Cord_50-label.nrrd",
+  "bytes": 6194559,
+  "sha256": "716e7419797661e78e7ea51f6dd3eec19b0b128830168e127ae5842e380d3a51",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-101/LCTSC-Test-S1-101_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-101_CT_plan_Eso_50-label.nrrd",
+  "bytes": 6194560,
+  "sha256": "de1224c07cccd0d6720d030e890654b09dfa1cb926203b33596de2d448142672",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-101/LCTSC-Test-S1-101_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-101_CT_plan_Heart_50-label.nrrd",
+  "bytes": 6194559,
+  "sha256": "2147bc61dbc3d8bb92e4b39b2bbcb3ef2da04aa1b38e5d4e6d1ea7b700ab27c4",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-101/LCTSC-Test-S1-101_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-101_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 6194559,
+  "sha256": "b7cf09697be1f427fa5afcca575173b6504c017bcada69dbfd10530e914aad30",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-101/LCTSC-Test-S1-101_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-101_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 21422838,
+  "sha256": "62ac64880dba6e3da3ef4ec07e130b458ec136e4307279d4e8007eec7a2799a4",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-101/LCTSC-Test-S1-101_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-102_CT_plan_50.nrrd",
+  "bytes": 17391583,
+  "sha256": "b916b272ea1a9e58e60f4f428b29e90fb6e62f1f37bf06aa4475c723b7631777",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-102/LCTSC-Test-S1-102_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-102_CT_plan_Cord_50-label.nrrd",
+  "bytes": 5321594,
+  "sha256": "b8dddc9df895c6674fe2299be059afd369c1c6829ddde72802d8c65ad59715e5",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-102/LCTSC-Test-S1-102_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-102_CT_plan_Eso_50-label.nrrd",
+  "bytes": 5321594,
+  "sha256": "ff44eddd45021e0f29e89b4c0280891f619e563c7db6f69fb9fd593600d3ad85",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-102/LCTSC-Test-S1-102_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-102_CT_plan_Heart_50-label.nrrd",
+  "bytes": 5321594,
+  "sha256": "fa1a51e9a8853d9f7e04be9f94033adeb77fbd227050a1b904f236ced21aa5d7",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-102/LCTSC-Test-S1-102_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-102_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 5321594,
+  "sha256": "7ed934b696d5a22c6adc2ab4a5cdcb40cfe0d83760aa857f41ad060b61fb0fca",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-102/LCTSC-Test-S1-102_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-102_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 18399679,
+  "sha256": "8658922888f4fd82e6b548fdfb569a3f3fa88522d45b66f460567726d1a0ce88",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-102/LCTSC-Test-S1-102_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-103_CT_plan_50.nrrd",
+  "bytes": 22326475,
+  "sha256": "5e767fa27046ffc63a07a51fbc6c5ded48b42d9e401a36f356143297d272ad4a",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-103/LCTSC-Test-S1-103_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-103_CT_plan_Cord_50-label.nrrd",
+  "bytes": 6806350,
+  "sha256": "9b7507a6cb392fe0f1cf4203af67fbc3c6446ddef20362baef99a6577d108449",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-103/LCTSC-Test-S1-103_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-103_CT_plan_Eso_50-label.nrrd",
+  "bytes": 6806350,
+  "sha256": "fab9c2e4a281aa096674eb03847c6bfa06fa3a114270dcda1692ffe465af002a",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-103/LCTSC-Test-S1-103_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-103_CT_plan_Heart_50-label.nrrd",
+  "bytes": 6806350,
+  "sha256": "8e1578c7480648036be924f359f4aec249f4a9cb961de2d76d2b855cf33a6d2e",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-103/LCTSC-Test-S1-103_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-103_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 6806350,
+  "sha256": "72b678835e313d1b54ef80fcec4906dbaab0fb6e9727b02bb912c1b92c330551",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-103/LCTSC-Test-S1-103_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-103_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 23570493,
+  "sha256": "2478bab1f1387e551c7799fbdc5084b687e26960f2068877c8ef5393e81c4270",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-103/LCTSC-Test-S1-103_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-104_CT_plan_50.nrrd",
+  "bytes": 19987200,
+  "sha256": "78473342a2a7b37a2ccb0d047d7bd5f3caea8ce2e2d16f31553f740cb8cce3c7",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-104/LCTSC-Test-S1-104_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-104_CT_plan_Cord_50-label.nrrd",
+  "bytes": 6341672,
+  "sha256": "686dc8247d2ae53ea59d22b4ead171c836369a230b7fd6db0ccb691f1b4579f5",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-104/LCTSC-Test-S1-104_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-104_CT_plan_Eso_50-label.nrrd",
+  "bytes": 6341672,
+  "sha256": "5d18d99d46ee79710e96593cdb3e034e4240d0b0852d37dcfafa110c12d663d8",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-104/LCTSC-Test-S1-104_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-104_CT_plan_Heart_50-label.nrrd",
+  "bytes": 6341672,
+  "sha256": "0584956dc7b511707d9ba2f7f5642dd0873a4639e2bdddfb27b6ae0bc4b41541",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-104/LCTSC-Test-S1-104_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-104_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 6341672,
+  "sha256": "3ce977ede2f8a3d8517d89b2090a0327817861ff6a12cd03f536069e052323ee",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-104/LCTSC-Test-S1-104_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-104_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 21897908,
+  "sha256": "7a94f03d05be1acd7a49f65fe8682d6df07eeb190d50c3ecdc05c6aaf5e61921",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-104/LCTSC-Test-S1-104_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-201_CT_plan_50.nrrd",
+  "bytes": 17171572,
+  "sha256": "4eb712879aa1f874b810e60f424c0d5313135f726f61031f59ee7665bbf379cc",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-201/LCTSC-Test-S1-201_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-201_CT_plan_Cord_50-label.nrrd",
+  "bytes": 5400045,
+  "sha256": "9a5486777d427ce0e5dc3d16b6073cf7e7ce608f3951247d6a4769a36439c519",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-201/LCTSC-Test-S1-201_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-201_CT_plan_Eso_50-label.nrrd",
+  "bytes": 5400045,
+  "sha256": "f064350484acd8ae7a302101a2c0d5b06d6ee11f4f4ff0d3bebda09d5b3f1a3d",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-201/LCTSC-Test-S1-201_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-201_CT_plan_Heart_50-label.nrrd",
+  "bytes": 5400045,
+  "sha256": "7af3c0471832c208a72cf3068866b0de40cb06fdfdcf738ea1293b2f027947e3",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-201/LCTSC-Test-S1-201_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-201_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 5400045,
+  "sha256": "35ea4788ea3b4efa854a3f14fe490d69983c678d3dc404394abb3c1c7c65ec22",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-201/LCTSC-Test-S1-201_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-201_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 18550673,
+  "sha256": "7835ff82fd77b4a55fe0d8b44d0247b210d48f4dc9dfbecd7ac60fa8b7e382d3",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-201/LCTSC-Test-S1-201_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-202_CT_plan_50.nrrd",
+  "bytes": 17502590,
+  "sha256": "68cc0f24dfdf7daf90bb0bfc64c3f040b4ec062c6e197cfd56c98b492977d0b3",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-202/LCTSC-Test-S1-202_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-202_CT_plan_Cord_50-label.nrrd",
+  "bytes": 5378358,
+  "sha256": "15ea47cd1c6137d300a27d5384ce652a4e88af7e66082c79e85e75456d702a53",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-202/LCTSC-Test-S1-202_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-202_CT_plan_Eso_50-label.nrrd",
+  "bytes": 5378358,
+  "sha256": "d251db47d0cf69f50e4133cbd09a1d39b739e3fd634156614e4f91fdb1b146cf",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-202/LCTSC-Test-S1-202_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-202_CT_plan_Heart_50-label.nrrd",
+  "bytes": 5378358,
+  "sha256": "fd7401915a06dc1273dbe8b0eaa1d8005057f894f8662a3134dfc1531a1452c7",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-202/LCTSC-Test-S1-202_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-202_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 5378358,
+  "sha256": "321a198365999b453ce66cb693fa9c61bc7672e9f02523fb89489602d22dff7f",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-202/LCTSC-Test-S1-202_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-202_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 18692626,
+  "sha256": "f25cc810d5f43f48978177508f43221b3046fd3973808d8f93c7a4ace72f7bd2",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-202/LCTSC-Test-S1-202_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-203_CT_plan_50.nrrd",
+  "bytes": 19584258,
+  "sha256": "5448eb7c38ba9a5188cab1b4d8db4e09501aa8b2ba3922aaa7aeb738135ece84",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-203/LCTSC-Test-S1-203_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-203_CT_plan_Cord_50-label.nrrd",
+  "bytes": 6134454,
+  "sha256": "a1079db04c2b252cd5b22da797bf7a92ea9183ce660523c8c028e21b4f4d2811",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-203/LCTSC-Test-S1-203_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-203_CT_plan_Eso_50-label.nrrd",
+  "bytes": 6134454,
+  "sha256": "35f41c3f80833ff32f7227c7f9dea6d59520c938162f6a68d67418b980471dc8",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-203/LCTSC-Test-S1-203_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-203_CT_plan_Heart_50-label.nrrd",
+  "bytes": 6134454,
+  "sha256": "cd7abce17b51fd64ba48918d0da1a414f0e3dc181ff4bbbf4d2dd22e8165d2dd",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-203/LCTSC-Test-S1-203_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-203_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 6134454,
+  "sha256": "13c847e730ceab428ecd550b32a674f8eac93a380ff52ba160a8c0fd85be99f6",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-203/LCTSC-Test-S1-203_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-203_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 21290660,
+  "sha256": "9415b634790a8f9fae324461fb9867289f69204faa7a3c7b16aeaea7de46a12c",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-203/LCTSC-Test-S1-203_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-204_CT_plan_50.nrrd",
+  "bytes": 21836325,
+  "sha256": "1579f781832377db038750c870ff5e4fe2dfbadcf700f53d99509f3d1d643aef",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-204/LCTSC-Test-S1-204_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-204_CT_plan_Cord_50-label.nrrd",
+  "bytes": 6742864,
+  "sha256": "e02674843c5f25492ea20d6a24131cd58171070d63c230029b1ac2bae673ee3a",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-204/LCTSC-Test-S1-204_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-204_CT_plan_Eso_50-label.nrrd",
+  "bytes": 6742864,
+  "sha256": "d97a739ef2c0f50dea068af8ff04a1b52c7dca5bd3b41fa03030b32e800f5839",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-204/LCTSC-Test-S1-204_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-204_CT_plan_Heart_50-label.nrrd",
+  "bytes": 6742864,
+  "sha256": "30f27591e81a36911035a2bd9e1f229f317626746f92635d6059fef0ae9d1ac2",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-204/LCTSC-Test-S1-204_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-204_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 6742864,
+  "sha256": "ab8869f8baa9a1c16f039898bd515098569223917a62f90e8a8f8b892f67a3a3",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-204/LCTSC-Test-S1-204_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S1-204_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 23541474,
+  "sha256": "6c20b9e61fbf19192303dc993451104fe2ab415c4987be1539ffab063b56a8e8",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S1-204/LCTSC-Test-S1-204_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-101_CT_plan_50.nrrd",
+  "bytes": 21103469,
+  "sha256": "945a2dc67af64e588e203e3320964d7eba321e677abac6210ade883ac6ed8d1e",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-101/LCTSC-Test-S2-101_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-101_CT_plan_Cord_50-label.nrrd",
+  "bytes": 6490996,
+  "sha256": "82f5f8d017e0ddb801f7e22f31e55c81ee7a2744a9f9948ca47bf17c7de68646",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-101/LCTSC-Test-S2-101_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-101_CT_plan_Eso_50-label.nrrd",
+  "bytes": 6490996,
+  "sha256": "48475e87fb1698dbd4e14bb4be2483643c6ae3a5a17041e65bf3a332ccb0b745",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-101/LCTSC-Test-S2-101_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-101_CT_plan_Heart_50-label.nrrd",
+  "bytes": 6490996,
+  "sha256": "3e40a4c652462aad44672fcda46ed412c0bf9316931460a20da4f1d27549d60c",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-101/LCTSC-Test-S2-101_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-101_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 6490996,
+  "sha256": "37f6ba110f630808bff29426bfd038f9f163483e78af278cf1a6523a896df0f4",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-101/LCTSC-Test-S2-101_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-101_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 22478744,
+  "sha256": "bfdf144bd0c038d8fd43abb0bb9ab21c09d0cd00afa403ca039ef7d50ffad73b",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-101/LCTSC-Test-S2-101_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-102_CT_plan_50.nrrd",
+  "bytes": 23320777,
+  "sha256": "de76ccc6cf1004b7a0f609b2e0f6dbc2441d9903feda07dfd00fc7842b9896da",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-102/LCTSC-Test-S2-102_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-102_CT_plan_Cord_50-label.nrrd",
+  "bytes": 7195155,
+  "sha256": "7e3080e3b0319bb792ec5f0829fa118a727ae0b1ea29ff54c3e64c6688b22dfb",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-102/LCTSC-Test-S2-102_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-102_CT_plan_Eso_50-label.nrrd",
+  "bytes": 7195152,
+  "sha256": "f548fe707fad248d4d279c4e4ce4400d4fc1d6f88d5ac3034c85aac2ea6bd8e4",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-102/LCTSC-Test-S2-102_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-102_CT_plan_Heart_50-label.nrrd",
+  "bytes": 7195155,
+  "sha256": "d0d0d9e872a03a73a71c7867e835040a372565f6e6be6c44acab79b1acb59cb2",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-102/LCTSC-Test-S2-102_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-102_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 7195155,
+  "sha256": "e934069e98516b9ca1413681524bff90b92d8e95ce2e42f3ebb01192b42aef01",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-102/LCTSC-Test-S2-102_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-102_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 24759223,
+  "sha256": "f5a3c9c29e1d3feb8e3e3a8e24d9f8c60c4907930f41310b0f9931920b55c465",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-102/LCTSC-Test-S2-102_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-103_CT_plan_50.nrrd",
+  "bytes": 21983930,
+  "sha256": "71d7ac4941c303b697242f3a21bdd0e3423bb5d901b8229fe26bc170dd77c76a",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-103/LCTSC-Test-S2-103_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-103_CT_plan_Cord_50-label.nrrd",
+  "bytes": 6936385,
+  "sha256": "7724bd2b2ac6e9af53fc89af36169f642cb793de41af8a06f7a3a71642e573a1",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-103/LCTSC-Test-S2-103_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-103_CT_plan_Eso_50-label.nrrd",
+  "bytes": 6936382,
+  "sha256": "21a1188bd4739cadee0174eb16c0ff281cbb072a9675d7e2e61cb2cbd383df70",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-103/LCTSC-Test-S2-103_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-103_CT_plan_Heart_50-label.nrrd",
+  "bytes": 6936385,
+  "sha256": "27c7ac6bbdf1057c217979fd95cf585e117a77e3dda1b967b962f50a37be7bee",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-103/LCTSC-Test-S2-103_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-103_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 6936385,
+  "sha256": "3abf9d0ea044f53cad6d1f96c8bb2061e7a4ca696de0eca695ab6a75f2adc503",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-103/LCTSC-Test-S2-103_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-103_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 23831838,
+  "sha256": "db4d8d54e909083e72accd0fe0670e48a0781ffab3fa52184974a8793624da82",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-103/LCTSC-Test-S2-103_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-104_CT_plan_50.nrrd",
+  "bytes": 22900187,
+  "sha256": "78fe0e1af9efa8e8b8f7c6d423820ad5a71badf9b8bcedbfe82823abba1fc852",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-104/LCTSC-Test-S2-104_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-104_CT_plan_Cord_50-label.nrrd",
+  "bytes": 7104097,
+  "sha256": "831be86da61464308d18589be0b487cb0dfc3b594630dfc8242eedb1abfea7df",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-104/LCTSC-Test-S2-104_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-104_CT_plan_Eso_50-label.nrrd",
+  "bytes": 7104096,
+  "sha256": "a8bbf6ad502612e9b04d69fccb5fe8118bc59cde11a5bd8509be9d9f4b80b879",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-104/LCTSC-Test-S2-104_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-104_CT_plan_Heart_50-label.nrrd",
+  "bytes": 7104097,
+  "sha256": "399a9b817468f644c12e0bc23bb48c3f74c0fe7dfab653d913c133e2e89ee4ff",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-104/LCTSC-Test-S2-104_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-104_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 7104097,
+  "sha256": "3d1673669d351e15d956e72e090bde3cb02f09f9b21b8393bde707e833a8da8c",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-104/LCTSC-Test-S2-104_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-104_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 24293409,
+  "sha256": "30510ab4ad9c71f7d6d34bf60b3852d546d9dc1417cd834a0bd2f7148c106469",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-104/LCTSC-Test-S2-104_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-201_CT_plan_50.nrrd",
+  "bytes": 16138449,
+  "sha256": "315494aff7f2fc7d126c27f96173bedabba24d781999d3928fa734a1176473c1",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-201/LCTSC-Test-S2-201_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-201_CT_plan_Cord_50-label.nrrd",
+  "bytes": 5093991,
+  "sha256": "46d642bcea3c614f07003e23ddddb0e9ac627d5324209afde6a48e477e11cd39",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-201/LCTSC-Test-S2-201_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-201_CT_plan_Eso_50-label.nrrd",
+  "bytes": 5093988,
+  "sha256": "e97affb49b0afb21aba013c704816087ee04a5be9cee7d17980f5cd0f12907d5",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-201/LCTSC-Test-S2-201_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-201_CT_plan_Heart_50-label.nrrd",
+  "bytes": 5093991,
+  "sha256": "340c1c37266ce0b562fc1d7b3fb0c49cc54d2dd55385e2ed42dc2cb7038d8083",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-201/LCTSC-Test-S2-201_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-201_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 5093991,
+  "sha256": "aa0a35190d794650acae38de732fe9f01bebbd723223bce8ffb48bc48915a3e1",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-201/LCTSC-Test-S2-201_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-201_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 17474660,
+  "sha256": "2d960594b16c0774e6515bb5d5218a818eff4722f15cabd2948d9183c5e3192b",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-201/LCTSC-Test-S2-201_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-202_CT_plan_50.nrrd",
+  "bytes": 19819851,
+  "sha256": "4b22f8063fb7adecd81910fb8c5248f458446bcda8a49c83b1d0d67d13443994",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-202/LCTSC-Test-S2-202_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-202_CT_plan_Cord_50-label.nrrd",
+  "bytes": 6193539,
+  "sha256": "4d3138d93ee28a1b8d31b911dbd2988c2766ff0adea0aba88166c80780fb0f3e",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-202/LCTSC-Test-S2-202_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-202_CT_plan_Eso_50-label.nrrd",
+  "bytes": 6193536,
+  "sha256": "36a360ad7db68a11df6be50e135f6b537367ddef9506be0214d879579d633449",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-202/LCTSC-Test-S2-202_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-202_CT_plan_Heart_50-label.nrrd",
+  "bytes": 6193539,
+  "sha256": "72d6096e83e7d2daf72e31f1decfab7dd146c998f14794e702f37fc154767efb",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-202/LCTSC-Test-S2-202_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-202_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 6193539,
+  "sha256": "da8a4b181b052cc42c5ba5a0cfa92fe910cb92d082c8aa37ce7b04fbf771e946",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-202/LCTSC-Test-S2-202_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-202_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 21589282,
+  "sha256": "1a09911676bcf23121c63c0f28336ceb0eb25e1fd1c8b6a2bab94d8e40307c73",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-202/LCTSC-Test-S2-202_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-203_CT_plan_50.nrrd",
+  "bytes": 19661761,
+  "sha256": "8e0bc9eca2f9c21ba02fb587c1e9b06bd1adcd39c344045af2527feb23772342",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-203/LCTSC-Test-S2-203_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-203_CT_plan_Cord_50-label.nrrd",
+  "bytes": 6182605,
+  "sha256": "a12b83ba0b06ce5953cb4447b4f56a5e126cde0231705e77f1eb2b32aeb9c274",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-203/LCTSC-Test-S2-203_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-203_CT_plan_Eso_50-label.nrrd",
+  "bytes": 6182602,
+  "sha256": "95f69398a54cadd79d83f628514da933dec20cff176500ef1eadb3d2ea31c990",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-203/LCTSC-Test-S2-203_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-203_CT_plan_Heart_50-label.nrrd",
+  "bytes": 6182605,
+  "sha256": "321f59710a691d7ca0d31b334f737b487c0dd253620cfc52e13d69ecbe73811f",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-203/LCTSC-Test-S2-203_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-203_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 6182605,
+  "sha256": "0c6486593b68b0abd8cfa0fc4d1e2a42c04956feb576a5d2b9bbb7eaaa5531cb",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-203/LCTSC-Test-S2-203_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-203_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 21164189,
+  "sha256": "2b411737179a4f6474ecf97ef8ddba4c8f39feb5ba192f04102b7252cce477f4",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-203/LCTSC-Test-S2-203_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-204_CT_plan_50.nrrd",
+  "bytes": 18303694,
+  "sha256": "7823c1bf8e734bc26cff3558ee2b3dae7ace28e9996ca9db1c4af04d762d7a91",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-204/LCTSC-Test-S2-204_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-204_CT_plan_Cord_50-label.nrrd",
+  "bytes": 5595481,
+  "sha256": "aa6a3da48ad4b3a3c96cad0f01eb73faadf1b52241c27ecdc143a2fe7454adf6",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-204/LCTSC-Test-S2-204_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-204_CT_plan_Eso_50-label.nrrd",
+  "bytes": 5595478,
+  "sha256": "48362a3e7850cd043d6de0e73619aaa7f8fec0c50ffa629659d0d49c4b1848af",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-204/LCTSC-Test-S2-204_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-204_CT_plan_Heart_50-label.nrrd",
+  "bytes": 5595481,
+  "sha256": "908c2b0cf43e90cb00420b7c315918eeaf49aa1f43602cbafa17bb7d5c69ce42",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-204/LCTSC-Test-S2-204_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-204_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 5595481,
+  "sha256": "c210da896ec186c28e26d9a9e52a45f9b17fd3846b7c95e72bf0703acf6f75a6",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-204/LCTSC-Test-S2-204_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S2-204_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 19212210,
+  "sha256": "a83c17de87aa50abaf1d7dc6e25eabbbd9c5efa723d3ebc129b4d8c20199ec80",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S2-204/LCTSC-Test-S2-204_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-101_CT_plan_50.nrrd",
+  "bytes": 10738090,
+  "sha256": "f73df39e350ae13ff0d2e04bb670d8d6b13f8e9c0e249bacecf019a453ce2148",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-101/LCTSC-Test-S3-101_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-101_CT_plan_Cord_50-label.nrrd",
+  "bytes": 3352747,
+  "sha256": "ba755c560217785641a7fb447162a42ff3713655ab4a1c1beead716b484c54fe",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-101/LCTSC-Test-S3-101_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-101_CT_plan_Eso_50-label.nrrd",
+  "bytes": 3352747,
+  "sha256": "cbb8e3b64b15b0e980670d7918f8d6fb403f2b97dbfbb3537b7ad7459d979c3d",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-101/LCTSC-Test-S3-101_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-101_CT_plan_Heart_50-label.nrrd",
+  "bytes": 3352747,
+  "sha256": "b92394f31512c79fc0fe278e97e30f4497e6b1e989b735798bd3e09eb40e1f22",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-101/LCTSC-Test-S3-101_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-101_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 3352747,
+  "sha256": "9036175b13f3f22a3952ed783e4740e3cd8874e8590836826404f78fad6b8a6e",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-101/LCTSC-Test-S3-101_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-101_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 11449414,
+  "sha256": "2153d730919473f5139105b27c37bc476e929a62184f6d871838f4579558365f",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-101/LCTSC-Test-S3-101_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-102_CT_plan_50.nrrd",
+  "bytes": 23242688,
+  "sha256": "7e0ad263418a86eb4c52a52869275f2fba1d7e6a76d7fb1bd32b1a71c05e6ed9",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-102/LCTSC-Test-S3-102_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-102_CT_plan_Cord_50-label.nrrd",
+  "bytes": 7298387,
+  "sha256": "ea24098698b7188fadff5e75a00098fba3b9adafd01bc6163b1dc2777aaf5aa8",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-102/LCTSC-Test-S3-102_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-102_CT_plan_Eso_50-label.nrrd",
+  "bytes": 7298384,
+  "sha256": "d5a5cdac8edf3ce1932b26e40f82869f110da54359b40c79f20783bf6c5a898f",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-102/LCTSC-Test-S3-102_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-102_CT_plan_Heart_50-label.nrrd",
+  "bytes": 7298387,
+  "sha256": "ca9935ef47bd8fb3a8cc07b6a13d2d7ab7175e294320f5a1ad5790b9485384a2",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-102/LCTSC-Test-S3-102_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-102_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 7298387,
+  "sha256": "c48f53803e7a73ea4f0ccad689abf61508387799a20542752c55ac3bf62d3a6c",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-102/LCTSC-Test-S3-102_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-102_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 25053444,
+  "sha256": "12113f583ccca01ad1e4b2c5aa5af4106c4dd2cadc0457e389a7f5ec378fd2e2",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-102/LCTSC-Test-S3-102_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-103_CT_plan_50.nrrd",
+  "bytes": 7538432,
+  "sha256": "97cee455a63ebf52344a2dd00207dac4efe1687400a694dcfd39d039bfd84196",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-103/LCTSC-Test-S3-103_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-103_CT_plan_Cord_50-label.nrrd",
+  "bytes": 2321400,
+  "sha256": "2e86ae7d6d2a27a709fc8c23fd6fd0524b8be1a5ae233f7cc6365a1288448a13",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-103/LCTSC-Test-S3-103_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-103_CT_plan_Eso_50-label.nrrd",
+  "bytes": 2321400,
+  "sha256": "773df740dfdb2d49b1e638006facf497ba5e0aaba9d30b5b6341c47fd5a2c0a4",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-103/LCTSC-Test-S3-103_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-103_CT_plan_Heart_50-label.nrrd",
+  "bytes": 2321400,
+  "sha256": "032ff3d11ec93241cfe7b3967919ce0c292eb7766ede18642027f97d938b9b5c",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-103/LCTSC-Test-S3-103_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-103_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 2321400,
+  "sha256": "41a2ea292257d895181e9b60d1f62067449bb7841421b0f06cc645435cb9a494",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-103/LCTSC-Test-S3-103_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-103_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 7965877,
+  "sha256": "f7fef32702afb6a25dc5ad93c7f3fa257bbcc218c35a2c6ece64db4295dcb78d",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-103/LCTSC-Test-S3-103_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-104_CT_plan_50.nrrd",
+  "bytes": 22399644,
+  "sha256": "dc390a07178008ff17c531c0c1f47ea4cf47440202e293e66d64a400b06864e1",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-104/LCTSC-Test-S3-104_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-104_CT_plan_Cord_50-label.nrrd",
+  "bytes": 6943323,
+  "sha256": "1fef730e3bc0b11991c20ccd29ec67ef36ad4aaae341b65379c6dad00e43888d",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-104/LCTSC-Test-S3-104_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-104_CT_plan_Eso_50-label.nrrd",
+  "bytes": 6943320,
+  "sha256": "88a546c4743636ed94808dea53fb13721e454fac213f33b942688b9a6540e3c5",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-104/LCTSC-Test-S3-104_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-104_CT_plan_Heart_50-label.nrrd",
+  "bytes": 6943323,
+  "sha256": "9440229279688ba8329427bd5e74f3755dfb31c21042a24309ec81cc84e15525",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-104/LCTSC-Test-S3-104_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-104_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 6943323,
+  "sha256": "41be1371a62a1748a3d9f936c241bc1aa3258f0bb323d076cbcff367d87d221c",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-104/LCTSC-Test-S3-104_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-104_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 24169781,
+  "sha256": "1ec87a44ffaecdb5177903bb9b9575de98953f902c2865bed7ccbb19a3680b69",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-104/LCTSC-Test-S3-104_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-201_CT_plan_50.nrrd",
+  "bytes": 7747451,
+  "sha256": "c71ab13d76f062e29de1eca811135fe642e82727d139277821e93e0eef96ba55",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-201/LCTSC-Test-S3-201_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-201_CT_plan_Cord_50-label.nrrd",
+  "bytes": 2449541,
+  "sha256": "0038bd4e4766676f69d086ea7f4ea6bf4856e3e7de804cd6c8aae9ad4c2e41e2",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-201/LCTSC-Test-S3-201_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-201_CT_plan_Eso_50-label.nrrd",
+  "bytes": 2449541,
+  "sha256": "c31807c57855e43eb6439dbb33b255f0d96e8e8796cd1432a9709f0031814b33",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-201/LCTSC-Test-S3-201_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-201_CT_plan_Heart_50-label.nrrd",
+  "bytes": 2449541,
+  "sha256": "3f73123191a4f7e84f97bb96d6377b42150f7bc77ce2d3f96ed95bba572a64f4",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-201/LCTSC-Test-S3-201_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-201_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 2449541,
+  "sha256": "5154a5aacb773facb93e1e1e50a89946c6ccfc40365616205bb9a009fafe1b21",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-201/LCTSC-Test-S3-201_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-201_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 8376118,
+  "sha256": "7dd538f8277a51f327876e06d4be241f2a130e4ac46cc5010f3b12d6d6c3b415",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-201/LCTSC-Test-S3-201_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-202_CT_plan_50.nrrd",
+  "bytes": 18791235,
+  "sha256": "9433bb86563ef5bedb2468b98452502e337875de6fb47b1d770381bcce4a48fd",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-202/LCTSC-Test-S3-202_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-202_CT_plan_Cord_50-label.nrrd",
+  "bytes": 5867555,
+  "sha256": "056fb0a0294a1a2a837a5e770c2919f4399d7ab8294aec32b76105fbcf4c8ccd",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-202/LCTSC-Test-S3-202_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-202_CT_plan_Eso_50-label.nrrd",
+  "bytes": 5867552,
+  "sha256": "82bacf7129742a0fa042b18c8df4a3ab292249216eb4dfd572f87351d56c3576",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-202/LCTSC-Test-S3-202_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-202_CT_plan_Heart_50-label.nrrd",
+  "bytes": 5867555,
+  "sha256": "fb52eac9092416198331136488174bd1aabd37d7c1c303b7e23c119566bac3d3",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-202/LCTSC-Test-S3-202_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-202_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 5867555,
+  "sha256": "c8e9561f5db9b8c9c48246902a1feeeb4c50abd335a9cbb0ac09ec90f8b7b42d",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-202/LCTSC-Test-S3-202_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-202_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 20315036,
+  "sha256": "054a655967c96db6effc8537efbcbf5d9864c3500c602dfbc6febb46d81fca29",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-202/LCTSC-Test-S3-202_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-203_CT_plan_50.nrrd",
+  "bytes": 18334070,
+  "sha256": "18fe14cf549a4058c10e1bf0f2ed3c674b476e170640a5204c048c085d0dcf74",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-203/LCTSC-Test-S3-203_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-203_CT_plan_Cord_50-label.nrrd",
+  "bytes": 5665169,
+  "sha256": "f1066702468eff740dbcc3e1b611468c8b8e7587dbf79b6329bf27d0b2273f20",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-203/LCTSC-Test-S3-203_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-203_CT_plan_Eso_50-label.nrrd",
+  "bytes": 5665166,
+  "sha256": "beb88499bef67fbbea11761414d3194e06bace18ffa28a140fff30748ee274c0",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-203/LCTSC-Test-S3-203_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-203_CT_plan_Heart_50-label.nrrd",
+  "bytes": 5665169,
+  "sha256": "332a391f94ba65b00e2be920e33017b1393ebf17690755147b19699110afea58",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-203/LCTSC-Test-S3-203_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-203_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 5665169,
+  "sha256": "8f72bd58e0bfa98cab79566cd0b1dee4adf7a88bdbbe0d391f180370637cf7c7",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-203/LCTSC-Test-S3-203_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-203_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 19625669,
+  "sha256": "5018a306300d769e02210d2ccbbba7e14195ac89147bd0f764de0a9283df0ff7",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-203/LCTSC-Test-S3-203_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-204_CT_plan_50.nrrd",
+  "bytes": 20895444,
+  "sha256": "dcaca8b2b8db53b1c8c485d63203e64c77a9f2007c9956ff8beb4165f0fd5baf",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-204/LCTSC-Test-S3-204_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-204_CT_plan_Cord_50-label.nrrd",
+  "bytes": 6700851,
+  "sha256": "0a321df6a2a96fb9b8609fc17ba66c241f79975366434a338a397449a6cb81f5",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-204/LCTSC-Test-S3-204_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-204_CT_plan_Eso_50-label.nrrd",
+  "bytes": 6700848,
+  "sha256": "8828be3d54f92693c3a43f6393ab5be7eb2546550ad3cb74fb3e942537b55d2e",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-204/LCTSC-Test-S3-204_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-204_CT_plan_Heart_50-label.nrrd",
+  "bytes": 6700851,
+  "sha256": "6e9f33586af746fd69bcb8a2f5b1044276c1f9b2d267fd4c813cf1c13a6c8ed9",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-204/LCTSC-Test-S3-204_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-204_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 6700851,
+  "sha256": "153b9c3991808a6247894681a0f46e7c36c272feb9af878d97f5062e4a16fa51",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-204/LCTSC-Test-S3-204_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Test-S3-204_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 22976793,
+  "sha256": "146da832e5b67daafea69fc9896c1f4578e29106fafdc8a55bf2d82f6d085315",
+  "archive": "https://zenodo.org/api/records/5035494/files/test_psCBCT_AAPM.zip/content",
+  "member": "test_psCBCT_AAPM/LCTSC-Test-S3-204/LCTSC-Test-S3-204_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-003_CT_plan_50.nrrd",
+  "bytes": 31633142,
+  "sha256": "96a3f6858cec74bb7311410d5b994e9f7ff9af5e9563e07978bd5c06272a1a43",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-003/LCTSC-Train-S1-003_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-003_CT_plan_Cord_50-label.nrrd",
+  "bytes": 9942414,
+  "sha256": "657da35df2b14ac8c96bb7c0243c42d1216500f811f0b8691688c13bd0c18b3f",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-003/LCTSC-Train-S1-003_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-003_CT_plan_Eso_50-label.nrrd",
+  "bytes": 9942414,
+  "sha256": "2d651078d0a242d75fe3f7eda8e5206851be99fc3d46668ef50795072a42c3ea",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-003/LCTSC-Train-S1-003_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-003_CT_plan_Heart_50-label.nrrd",
+  "bytes": 9942414,
+  "sha256": "2f2a2346c7e09d6f3a15fdb7998db608b28165b41c0ab12b0d03cc1c5d09868e",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-003/LCTSC-Train-S1-003_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-003_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 9942414,
+  "sha256": "5b6d3a522a68f9bd30561204533f36c6033451c56672d76805b46d0e2378cd79",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-003/LCTSC-Train-S1-003_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-003_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 31499679,
+  "sha256": "83e07abafddcd7631b5aefe8a7bacd00bb56d32abc5c6729252e6ac1bd3a4eb2",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-003/LCTSC-Train-S1-003_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-006_CT_plan_50.nrrd",
+  "bytes": 17641065,
+  "sha256": "c3dc46ec399ff3e05bfdf27f152b94990ab49853a9de1672e20027a6ceb56247",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-006/LCTSC-Train-S1-006_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-006_CT_plan_Cord_50-label.nrrd",
+  "bytes": 5631304,
+  "sha256": "7460abf6e80101b4601c2042ab5b20c61f5eec4cb8174d5e9eec9a7a3ae22620",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-006/LCTSC-Train-S1-006_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-006_CT_plan_Eso_50-label.nrrd",
+  "bytes": 5631304,
+  "sha256": "5d7e26fba62b8f16bc8e9d6d920addd8751299452ce04275fe4c559b86e97aa7",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-006/LCTSC-Train-S1-006_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-006_CT_plan_Heart_50-label.nrrd",
+  "bytes": 5631304,
+  "sha256": "ecbed3f172f1ec5e18b3bcd55d04c2dd1d1befbd2f9780abf1811de5a8b24145",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-006/LCTSC-Train-S1-006_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-006_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 5631304,
+  "sha256": "9d5a82c726e5c46f8d7fc877a952d745db3a5f877e951da11320b485f268c932",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-006/LCTSC-Train-S1-006_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-006_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 19373808,
+  "sha256": "536d1568c9d6e8ed0e2b9f998f6f4d048cad9a6a5ba5156e62a6c22461ebe503",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-006/LCTSC-Train-S1-006_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-008_CT_plan_50.nrrd",
+  "bytes": 18740745,
+  "sha256": "e3e26cde29b401c6909e0d42514037897d66d65168bd28dbf46e6e72cb5cdcd8",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-008/LCTSC-Train-S1-008_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-008_CT_plan_Cord_50-label.nrrd",
+  "bytes": 5846778,
+  "sha256": "63e3997b2c606ef4f2d0ee591f874146b43ec00bf58f037500235d90948530e6",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-008/LCTSC-Train-S1-008_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-008_CT_plan_Eso_50-label.nrrd",
+  "bytes": 5846778,
+  "sha256": "6236a256e5f1c31060a0c66cb080130cc71a90c6684e9af9427c33fcc1a737a2",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-008/LCTSC-Train-S1-008_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-008_CT_plan_Heart_50-label.nrrd",
+  "bytes": 5846778,
+  "sha256": "dd3e151bdb49321b181587f6112136b8c4f95e02b16b76ac7ce0be61b1cde3b3",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-008/LCTSC-Train-S1-008_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-008_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 5846778,
+  "sha256": "eac6ce0f04eeba5e641105c042c224c3192fb99d5856d5dcc26239a79e9c967c",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-008/LCTSC-Train-S1-008_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-008_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 20184440,
+  "sha256": "8953b1aa210fc69816deb8aaeab9968684ce0a59a83d44e65dc041c52e9a21ae",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-008/LCTSC-Train-S1-008_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-009_CT_plan_50.nrrd",
+  "bytes": 28210801,
+  "sha256": "36df14c90afa7db82efdf99269926a252ed332dc6f325f08ba960f48b714baa7",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-009/LCTSC-Train-S1-009_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-009_CT_plan_Cord_50-label.nrrd",
+  "bytes": 8927723,
+  "sha256": "0e5d65e764ef77ca3308f13d0bce839388408ab6a4e7a00e41214b3306a08b58",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-009/LCTSC-Train-S1-009_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-009_CT_plan_Eso_50-label.nrrd",
+  "bytes": 8927723,
+  "sha256": "048913667d5613797f3151ae5d8fdc8f0b11200adf46e1a8f4c19dda657df5d5",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-009/LCTSC-Train-S1-009_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-009_CT_plan_Heart_50-label.nrrd",
+  "bytes": 8927723,
+  "sha256": "4c430b6f32f1d7b8e7e9f827128823f5681857e26b5d057f1a34f1e49d2be955",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-009/LCTSC-Train-S1-009_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-009_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 8927723,
+  "sha256": "bb397a5a52473b732cc09dde1cb361baf49fab347b6118cd1114cc88c238ddad",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-009/LCTSC-Train-S1-009_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-009_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 29328549,
+  "sha256": "a53a4d3aae80202d58924e6fa4ad9dc6c863123087956d3f38e88f17e84cc81f",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-009/LCTSC-Train-S1-009_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-001_CT_plan_50.nrrd",
+  "bytes": 23508056,
+  "sha256": "2e4e2dfbf6007d6443136c952144ed87586b8645164d61eb3df2aec519adcb03",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-001/LCTSC-Train-S2-001_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-001_CT_plan_Cord_50-label.nrrd",
+  "bytes": 7235681,
+  "sha256": "20c764960c2ce074b85cceececa4220d8b7f8d306c2c74bb806246de6c9841a9",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-001/LCTSC-Train-S2-001_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-001_CT_plan_Eso_50-label.nrrd",
+  "bytes": 7235678,
+  "sha256": "26d7d010f98114b94c1bf8be4c24f05f5ea017bb17fc28ee19e2e69c5a121a55",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-001/LCTSC-Train-S2-001_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-001_CT_plan_Heart_50-label.nrrd",
+  "bytes": 7235681,
+  "sha256": "eac69b4dcc938ea6abe77691c321f280355c517da0331e7c86c9a8134da601a4",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-001/LCTSC-Train-S2-001_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-001_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 7235681,
+  "sha256": "70808504bd331df6ffc6f3d5df79befdbbd426541be3bc4e931bf1c53bc946ff",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-001/LCTSC-Train-S2-001_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-001_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 25002540,
+  "sha256": "1b862402e6f37e54f44f68970b81b5b23cb39e08f61a3bf03514eb95d39db8de",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-001/LCTSC-Train-S2-001_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-010_CT_plan_50.nrrd",
+  "bytes": 16511051,
+  "sha256": "ed6fc042ddadd03b545f4ef890df00e3456b8f43234edc65aff01cdca45fd092",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-010/LCTSC-Train-S2-010_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-010_CT_plan_Cord_50-label.nrrd",
+  "bytes": 5695116,
+  "sha256": "d131645ad9b76547f2fd075bf6aa7f9508bac413988adf4912babfc6c02a5ae8",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-010/LCTSC-Train-S2-010_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-010_CT_plan_Eso_50-label.nrrd",
+  "bytes": 5695113,
+  "sha256": "3696c6a540e3d078e9f71bb585d6ec23a0f418d418fafa4cde72646a8575026c",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-010/LCTSC-Train-S2-010_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-010_CT_plan_Heart_50-label.nrrd",
+  "bytes": 5695116,
+  "sha256": "cdde3b5e73e2dbff2f6f664250d668ed23175ba41044988d1f0035b5b99c46a6",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-010/LCTSC-Train-S2-010_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-010_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 5695116,
+  "sha256": "4e300b0752b8d779985f7e055635f82f1621251decc52f9285a6d37ca38bc27e",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-010/LCTSC-Train-S2-010_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-010_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 18747671,
+  "sha256": "99f87af4ab3f8443eb67c492a97cf06307f424796c0d1da35dd0d5e45d47a96e",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-010/LCTSC-Train-S2-010_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-011_CT_plan_50.nrrd",
+  "bytes": 20731396,
+  "sha256": "fb9ca9e4690ceea347aec009cbf8704714342ddf6533e9b025c7510c61d4d28d",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-011/LCTSC-Train-S2-011_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-011_CT_plan_Cord_50-label.nrrd",
+  "bytes": 6393065,
+  "sha256": "303b67315081f223ba5e9350e9c48214cd2369a96357a9b4f8228ca4f96f4596",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-011/LCTSC-Train-S2-011_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-011_CT_plan_Eso_50-label.nrrd",
+  "bytes": 6393062,
+  "sha256": "a04bf738762f4f2ba7ee56c66faabb25a140b3cec24fd2795c41ffa599a072ad",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-011/LCTSC-Train-S2-011_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-011_CT_plan_Heart_50-label.nrrd",
+  "bytes": 6393065,
+  "sha256": "82ad38245eb03400d924de67c9e52314028678707e11377a5224fdb3a15b56fe",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-011/LCTSC-Train-S2-011_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-011_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 6393065,
+  "sha256": "846df7381ac45ff037942d6e2694f5a10f1cf8c6d611d430526ad8d19d72bb5c",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-011/LCTSC-Train-S2-011_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-011_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 22282900,
+  "sha256": "4388eb5ba0e0b8db22ffa405a0e63ff8a397829ab6370d9ca00700e235d92489",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-011/LCTSC-Train-S2-011_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-004_CT_plan_50.nrrd",
+  "bytes": 7955720,
+  "sha256": "2327e9540a1490f3188150ff1081cd9319104110d3d661cff88dbdfb64bc1b9a",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-004/LCTSC-Train-S3-004_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-004_CT_plan_Cord_50-label.nrrd",
+  "bytes": 2395145,
+  "sha256": "e71734ebc7e13e10d03a997f1a679ca891203b988c4bf09b3e2b98a71c479ff8",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-004/LCTSC-Train-S3-004_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-004_CT_plan_Eso_50-label.nrrd",
+  "bytes": 2395148,
+  "sha256": "f1a68073db6e6de5a3fb69feda8419e07ff3c0b716037e437644cfb2bf245343",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-004/LCTSC-Train-S3-004_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-004_CT_plan_Heart_50-label.nrrd",
+  "bytes": 2395145,
+  "sha256": "c459452a47f7ace25c8af2c478c3ccccdf5b559bfa93324b6cf514dded6fd26f",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-004/LCTSC-Train-S3-004_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-004_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 2395145,
+  "sha256": "f1ca0490c3ce43bc34948f6772e04e62bca420c3dd76b607cbec856fddcd5f74",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-004/LCTSC-Train-S3-004_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-004_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 8226792,
+  "sha256": "0a1ef114dddfbf3a152dc1af7e63ff83376d7b581062b87d2bd78ccd22257568",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-004/LCTSC-Train-S3-004_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-006_CT_plan_50.nrrd",
+  "bytes": 12842750,
+  "sha256": "b6875a9d8ffc521490e91e212ba8f91b4a49dab52cb0db61a56bbef7245d5a8a",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-006/LCTSC-Train-S3-006_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-006_CT_plan_Cord_50-label.nrrd",
+  "bytes": 4300922,
+  "sha256": "f06fbb85c5b7ea5c91c09b154da44c998157d655dbbd47baef90cdbe2506c10e",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-006/LCTSC-Train-S3-006_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-006_CT_plan_Eso_50-label.nrrd",
+  "bytes": 4300922,
+  "sha256": "ae96fa22ee5f998d9a08695fcd4d36a17ec9b4f33b298b56bf17471907cd30b8",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-006/LCTSC-Train-S3-006_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-006_CT_plan_Heart_50-label.nrrd",
+  "bytes": 4300922,
+  "sha256": "bd168e021303eb8f2682df90f9d9181ab9c6688b99ac3c79760dcd3760dd39b7",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-006/LCTSC-Train-S3-006_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-006_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 4300922,
+  "sha256": "72cc726fc7e718422f2bbbd787be0a8842992166abd58c6c8c71e1f657c0284c",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-006/LCTSC-Train-S3-006_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-006_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 14937169,
+  "sha256": "7031c85676202adf36ff5197c15a8c96aa525908ddade1bebe709fa15e18fe08",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-006/LCTSC-Train-S3-006_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-009_CT_plan_50.nrrd",
+  "bytes": 12177695,
+  "sha256": "4f985ce173ec61d631d90df39546efabf4a236d9a8c521190673363179ddb06d",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-009/LCTSC-Train-S3-009_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-009_CT_plan_Cord_50-label.nrrd",
+  "bytes": 4148599,
+  "sha256": "b8744991fecba2edf7344893caee20414c43fa60ac8c4aa7f54ae2d203f50c9b",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-009/LCTSC-Train-S3-009_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-009_CT_plan_Eso_50-label.nrrd",
+  "bytes": 4148599,
+  "sha256": "d881aa7f208cd3d5a8487485de1435c58200c4f7a3b50cbb4f89d0312025989c",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-009/LCTSC-Train-S3-009_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-009_CT_plan_Heart_50-label.nrrd",
+  "bytes": 4148599,
+  "sha256": "3a13b3596adbdd77cd77ce3dd38eb33e1216c08e3f8d2515435f7f3bc1d52d20",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-009/LCTSC-Train-S3-009_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-009_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 4148599,
+  "sha256": "b149900bf45c1102bf10ea89e05a831b1c4bd5f877ec0240b064fc759ab839eb",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-009/LCTSC-Train-S3-009_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-009_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 14392797,
+  "sha256": "7fb5f333f10fe7fc6ae4c58fd56803112371d96660334989e025c45191560940",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-009/LCTSC-Train-S3-009_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-005_CT_plan_50.nrrd",
+  "bytes": 20503667,
+  "sha256": "740a31c6c00500ddc6de77aef08e4698f31b5786dae5f3736e99a91a2dd55231",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-005/LCTSC-Train-S1-005_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-005_CT_plan_Cord_50-label.nrrd",
+  "bytes": 6412744,
+  "sha256": "6f4cf5892ff19c81b90a297f1c7e8fc8db8d39ad8cad4c2cb1be7096c410b600",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-005/LCTSC-Train-S1-005_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-005_CT_plan_Eso_50-label.nrrd",
+  "bytes": 6412744,
+  "sha256": "0b1162ba837253892ab17c4dc152f5bbb8d0f848be874e6299eba89f4499d3c7",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-005/LCTSC-Train-S1-005_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-005_CT_plan_Heart_50-label.nrrd",
+  "bytes": 6412744,
+  "sha256": "f66f2a3a30fb679a7e244b89d09269c9009f0e16b745c066ee714c252b936bf7",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-005/LCTSC-Train-S1-005_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-005_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 6412744,
+  "sha256": "ea7d6f256c2ea65fc2d12cc7d67209a66877d1bb0f085a79e619a2127358ea22",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-005/LCTSC-Train-S1-005_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-005_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 22246153,
+  "sha256": "448aa57797de66aef084baeed7a9d1585cc4f25002694131e37f279c8b68c021",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-005/LCTSC-Train-S1-005_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-011_CT_plan_50.nrrd",
+  "bytes": 25360199,
+  "sha256": "01ca3682c583fcd869394fc3619edc6baf9656cdfd45301be75f2f96a1fe5154",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-011/LCTSC-Train-S1-011_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-011_CT_plan_Cord_50-label.nrrd",
+  "bytes": 7795977,
+  "sha256": "1013af2bff01c82035dd2d327b409a7c48d1fa9df1e86c03f69acdc6aa62be99",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-011/LCTSC-Train-S1-011_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-011_CT_plan_Eso_50-label.nrrd",
+  "bytes": 7795977,
+  "sha256": "f256f8bee8dcf73a1272165c35b49524c63b40cebd7c60a6965fb92af682c21c",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-011/LCTSC-Train-S1-011_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-011_CT_plan_Heart_50-label.nrrd",
+  "bytes": 7795977,
+  "sha256": "e11e923945cba67bd2133cbcfd484d8cab100c0614c2f08218b505dd641dac8d",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-011/LCTSC-Train-S1-011_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-011_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 7795977,
+  "sha256": "c13ba8eeed42619ea850dcc0177055dc31a67ea0e1396755ae68d5e8b70baedf",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-011/LCTSC-Train-S1-011_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-011_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 26892754,
+  "sha256": "48cc87693cf54886b38d7e7c538d5f75281530604514bb1f67b2d8bc6b6fe8a7",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-011/LCTSC-Train-S1-011_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-003_CT_plan_50.nrrd",
+  "bytes": 26467751,
+  "sha256": "173d52f6f79706c5265ce2ff5180209c3368fc08331f6bbf17d1ed52b9029d79",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-003/LCTSC-Train-S2-003_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-003_CT_plan_Cord_50-label.nrrd",
+  "bytes": 8114337,
+  "sha256": "2460166b7b6b7c92d6371cf7af6ec29c3448a7ff3df52de1582aab52e79f00d1",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-003/LCTSC-Train-S2-003_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-003_CT_plan_Eso_50-label.nrrd",
+  "bytes": 8114334,
+  "sha256": "bc6012447b060dccbca7b2490651ecf8517af89229787d44c9912a46dd840a35",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-003/LCTSC-Train-S2-003_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-003_CT_plan_Heart_50-label.nrrd",
+  "bytes": 8114337,
+  "sha256": "98db926d479761a9ab5332be8a3940b78a5f8a68d05a7d5c21d5ef86f3d0978f",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-003/LCTSC-Train-S2-003_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-003_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 8114337,
+  "sha256": "317e677258c4f2f2aa2ab5e61bd03412ca2b37be516a9d643047db243ec2bdc6",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-003/LCTSC-Train-S2-003_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-003_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 27544972,
+  "sha256": "cb6136ac1edf23813a15413c1290181a1ac4f65665bc748b525dbd954f0d31d9",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-003/LCTSC-Train-S2-003_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-005_CT_plan_50.nrrd",
+  "bytes": 14900966,
+  "sha256": "a580442d44230a26634181c5ad53ea4a0cc4a49e2683df784f31b6949ffe0cae",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-005/LCTSC-Train-S2-005_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-005_CT_plan_Cord_50-label.nrrd",
+  "bytes": 4686783,
+  "sha256": "c29fbd4503dbc40ad49a4267fda106bf85adbf7de4ffb640ceb961744d160bd1",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-005/LCTSC-Train-S2-005_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-005_CT_plan_Eso_50-label.nrrd",
+  "bytes": 4686781,
+  "sha256": "c06f74b1341dda6f0393d4d73da46a6caa3338f7d896906a0da856d84ff39107",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-005/LCTSC-Train-S2-005_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-005_CT_plan_Heart_50-label.nrrd",
+  "bytes": 4686783,
+  "sha256": "ba618b7675ef2a2d6b51176c6bc696f1dd9b52437785ad773cd78cb14c117f79",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-005/LCTSC-Train-S2-005_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-005_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 4686783,
+  "sha256": "f7705c2509c3da8e7f46f76078e3791a41cc25ee346f6035d399b69611a48909",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-005/LCTSC-Train-S2-005_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-005_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 16141260,
+  "sha256": "a4b521b86c2fb3f7e3da5ecc2cb1c2c135182e1f5a1ce039f8973ebb6b6f62f6",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-005/LCTSC-Train-S2-005_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-008_CT_plan_50.nrrd",
+  "bytes": 20856906,
+  "sha256": "24da00164c8545ee76ea9774110795fdbba103307bf526d38625b9dff0fb0dcd",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-008/LCTSC-Train-S2-008_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-008_CT_plan_Cord_50-label.nrrd",
+  "bytes": 6618691,
+  "sha256": "8376d220688eed95de9b40e567f0e30c680f8890c0c7f6e8ea14bc3398aa40c0",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-008/LCTSC-Train-S2-008_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-008_CT_plan_Eso_50-label.nrrd",
+  "bytes": 6618688,
+  "sha256": "bf8ce7f2a9bee7e5352a5d6b0910cf19862575b7b819520854d180db70c89673",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-008/LCTSC-Train-S2-008_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-008_CT_plan_Heart_50-label.nrrd",
+  "bytes": 6618691,
+  "sha256": "7d25ec55319bbbfce2efd97d97435890e8675a8d8f40f35499f38bcc6e111bd0",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-008/LCTSC-Train-S2-008_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-008_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 6618691,
+  "sha256": "decbac8ada87cfbe6cc54b9a6a770521951fc66a1ae8984a1be165c936f76c21",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-008/LCTSC-Train-S2-008_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-008_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 22795154,
+  "sha256": "86d79e8817dcad90343951d7a6e068faea4d9406a22295ca68c233d412ef8b11",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-008/LCTSC-Train-S2-008_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-009_CT_plan_50.nrrd",
+  "bytes": 19317719,
+  "sha256": "e509b2c02eb6238d9de0d3213f85c95940a1ccce84aafae72f8b5901a315fea2",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-009/LCTSC-Train-S2-009_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-009_CT_plan_Cord_50-label.nrrd",
+  "bytes": 6043883,
+  "sha256": "0ea63095cfaaee02defaafd08a65603ec63ae10ff9f64d3eb21d88c25febb0df",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-009/LCTSC-Train-S2-009_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-009_CT_plan_Eso_50-label.nrrd",
+  "bytes": 6043882,
+  "sha256": "3e22a6a93e41bad9e6ff0f2c3b844bbab220b5901bef5dc7a60d9d53198010fc",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-009/LCTSC-Train-S2-009_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-009_CT_plan_Heart_50-label.nrrd",
+  "bytes": 6043883,
+  "sha256": "06531ac16d6c7de4c9fe62f33c2aeb1fba1e7047f554b782b90c4428247a78e8",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-009/LCTSC-Train-S2-009_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-009_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 6043883,
+  "sha256": "57a059e04e8867804c8b0c05de39f056b487af7362c2aa22675390c8776c08c2",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-009/LCTSC-Train-S2-009_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-009_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 20906425,
+  "sha256": "b6ea4b6a64af0144223516851c1db256b90d8e27af6b3ef0a60792a319145cb7",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-009/LCTSC-Train-S2-009_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-002_CT_plan_50.nrrd",
+  "bytes": 23510754,
+  "sha256": "94967b8db643ab765c0de308714e498ec4003e82ab5eddd5880c15423c119ef3",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-002/LCTSC-Train-S3-002_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-002_CT_plan_Cord_50-label.nrrd",
+  "bytes": 7270946,
+  "sha256": "ad1787515c7896b8ef71a92f261e8e71ec84a48a409c41a6807fa77b7ee20f1a",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-002/LCTSC-Train-S3-002_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-002_CT_plan_Eso_50-label.nrrd",
+  "bytes": 7270943,
+  "sha256": "88b7c0391fcf515a2699750853a787d2d5a802ae6b8114dc9afbef0ef35e5a1d",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-002/LCTSC-Train-S3-002_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-002_CT_plan_Heart_50-label.nrrd",
+  "bytes": 7270946,
+  "sha256": "d2008c517b32678ebe9b885879db71e0f6514b1e6d3c6d6699ca43e8c686430d",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-002/LCTSC-Train-S3-002_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-002_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 7270946,
+  "sha256": "bf41345cf8fc307e73453a923305b7689977b4135d4817d49236d7a5b2f77fff",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-002/LCTSC-Train-S3-002_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-002_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 25010784,
+  "sha256": "14fc42ae3b99452780b06dbaacd3d78bf1cc4aa5ba5bd9cb41bfd70467060a8d",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-002/LCTSC-Train-S3-002_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-005_CT_plan_50.nrrd",
+  "bytes": 10278421,
+  "sha256": "b2a00bb611820fcd7ac2b3edde2981bb607052b6ad31605e5cca24dae6dc8928",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-005/LCTSC-Train-S3-005_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-005_CT_plan_Cord_50-label.nrrd",
+  "bytes": 3346982,
+  "sha256": "8bff013ac4311e6a086203c436f752070899523516ff99607123913c9b33fa93",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-005/LCTSC-Train-S3-005_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-005_CT_plan_Eso_50-label.nrrd",
+  "bytes": 3346982,
+  "sha256": "3229668e3e6648fc72d975373cccaa2355118a7adc969805f417afa844e43ea4",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-005/LCTSC-Train-S3-005_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-005_CT_plan_Heart_50-label.nrrd",
+  "bytes": 3346982,
+  "sha256": "c0308b8e68219c506d2dec12cfdc4c574f2f7bc4f7a9c99cf892427261a7ef1b",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-005/LCTSC-Train-S3-005_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-005_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 3346982,
+  "sha256": "8d235e0ff0d18c6df3510e94ac9ba6dadf51bc71b3a394e884ab6aa97914df22",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-005/LCTSC-Train-S3-005_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-005_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 11591088,
+  "sha256": "086a2c38765a222e4436a1100f865de9bb0e188cf0eedf7e8fa21b34ca89b2f4",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-005/LCTSC-Train-S3-005_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-007_CT_plan_50.nrrd",
+  "bytes": 7044172,
+  "sha256": "4451c03a74ca720e42dd19d1e20c3c88f56971ec4821ce39c0b26d844c0405a2",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-007/LCTSC-Train-S3-007_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-007_CT_plan_Cord_50-label.nrrd",
+  "bytes": 2199053,
+  "sha256": "f672c8de0c07cfdea5c62a63155138428b06ae263b8dc05593ede10cc55cfcdb",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-007/LCTSC-Train-S3-007_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-007_CT_plan_Eso_50-label.nrrd",
+  "bytes": 2199058,
+  "sha256": "ebef6c92e29cbecd11fcedac893135ca8ce6e8e901bfbf3ad9384b2598178436",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-007/LCTSC-Train-S3-007_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-007_CT_plan_Heart_50-label.nrrd",
+  "bytes": 2199053,
+  "sha256": "f157242b9e8d019fb34f0f30998886471d10ea62d2e7286dc500dffde026bdd4",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-007/LCTSC-Train-S3-007_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-007_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 2199053,
+  "sha256": "7ae5cf3c08225490dc3a2a0b2fb0962391dbf65f6524f68c093550da5896170d",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-007/LCTSC-Train-S3-007_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-007_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 7560766,
+  "sha256": "ef320f2040b0428fdac21def5e692e98c283638828cad970b19384e587d4531c",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-007/LCTSC-Train-S3-007_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-010_CT_plan_50.nrrd",
+  "bytes": 14183833,
+  "sha256": "94f412f9fb8ae9ba5eb3a5cfdeee4062761923b2f1a2590122ee26e959919507",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-010/LCTSC-Train-S3-010_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-010_CT_plan_Cord_50-label.nrrd",
+  "bytes": 4648482,
+  "sha256": "53c852c01b1d0c829ae7cca099a60722790dc406ccc9cfa59ed981f0417baf49",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-010/LCTSC-Train-S3-010_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-010_CT_plan_Eso_50-label.nrrd",
+  "bytes": 4648484,
+  "sha256": "330e984c7e1d84194169342703238f967306f2e18547fd33efee07195b23fd93",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-010/LCTSC-Train-S3-010_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-010_CT_plan_Heart_50-label.nrrd",
+  "bytes": 4648482,
+  "sha256": "f5995dd7a3c1b38d49223adf4138c3838f6ffd9401e57c22f7a5897024bedcf3",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-010/LCTSC-Train-S3-010_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-010_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 4648482,
+  "sha256": "0eaa64255506315538df6c23a60bd897549bd77b8ccf73485cee1ebeaeecc045",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-010/LCTSC-Train-S3-010_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-010_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 16054385,
+  "sha256": "ea8ab16405d2ffc9a72c68a9bad40f154e2ad512ed9c5cc22cd3167894d457fd",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-010/LCTSC-Train-S3-010_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-004_CT_plan_50.nrrd",
+  "bytes": 25921475,
+  "sha256": "a89db9015c4fd9880fbffa64854f52fa95e9c857ef31ea4a608c163776ddc28b",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-004/LCTSC-Train-S1-004_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-004_CT_plan_Cord_50-label.nrrd",
+  "bytes": 8005196,
+  "sha256": "af65ea0b997cda625f6a92d4f7bf61bab6f3baacfaf162dec9a7ffbecc2a2474",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-004/LCTSC-Train-S1-004_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-004_CT_plan_Eso_50-label.nrrd",
+  "bytes": 8005196,
+  "sha256": "8dbbcce5d97a264d548312dca5eeaf61ce89d1117ee7010cb1924ffae5ef4c96",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-004/LCTSC-Train-S1-004_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-004_CT_plan_Heart_50-label.nrrd",
+  "bytes": 8005196,
+  "sha256": "864861e3629e6a3bd8dfb0f06c5c7f7b2238d651aab4d48bf8f6424e48fbd9aa",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-004/LCTSC-Train-S1-004_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-004_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 8005196,
+  "sha256": "646d2ebef6800b3cc7b815a5c49481d90b2cbb6be06196b76454269859f30452",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-004/LCTSC-Train-S1-004_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-004_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 27854393,
+  "sha256": "ca98581fe66fc1f32239707b60a93b1221a5204c9661589f63cd0d7667ae6bd6",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-004/LCTSC-Train-S1-004_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-012_CT_plan_50.nrrd",
+  "bytes": 26803342,
+  "sha256": "5092a82f1890f48d87b57600260354d8c210de2306b6e38da61a861b364476d7",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-012/LCTSC-Train-S1-012_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-012_CT_plan_Cord_50-label.nrrd",
+  "bytes": 8219849,
+  "sha256": "7ed75df03405b98e5ba09dcaf60370077de3a6ff5f0ed0e65d4f3ca033b9c12e",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-012/LCTSC-Train-S1-012_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-012_CT_plan_Eso_50-label.nrrd",
+  "bytes": 8219849,
+  "sha256": "81103509b744fadc79178d28b9c17e91b8ec245b092b59c13e535eacf8b0f9b9",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-012/LCTSC-Train-S1-012_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-012_CT_plan_Heart_50-label.nrrd",
+  "bytes": 8219849,
+  "sha256": "c34852ac78841a43166a54d1ae92cd4660802aac434c6a8000d8574103f6d38d",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-012/LCTSC-Train-S1-012_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-012_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 8219849,
+  "sha256": "70e640e5741299788d7689a0eff777f95dda08e2e0ba9f9fe2c805e6c21e58e5",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-012/LCTSC-Train-S1-012_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S1-012_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 28562661,
+  "sha256": "b28d390708044c3410c185494173b7f556f84c94d2f7540798ca0cd5846bc682",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S1-012/LCTSC-Train-S1-012_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-006_CT_plan_50.nrrd",
+  "bytes": 19650801,
+  "sha256": "2b1064366d5c348597a9d4b5c9b400839a489c2c6707caa59549fa911322f790",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-006/LCTSC-Train-S2-006_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-006_CT_plan_Cord_50-label.nrrd",
+  "bytes": 6077077,
+  "sha256": "9068128c19fd7373bb5429abfccb882a8010ee881dcbc0224bfdae16ed3a16e2",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-006/LCTSC-Train-S2-006_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-006_CT_plan_Eso_50-label.nrrd",
+  "bytes": 6077074,
+  "sha256": "e475a2a09c458d619c3308070cdb7ace9a89dba0df54d4f01d0f18438e52a73d",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-006/LCTSC-Train-S2-006_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-006_CT_plan_Heart_50-label.nrrd",
+  "bytes": 6077077,
+  "sha256": "495b110fc28be535b014e8f339097c44e2f669a1d0611369e7a357f742578d83",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-006/LCTSC-Train-S2-006_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-006_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 6077077,
+  "sha256": "1fab9c80695ddf0dd5d4bf695b8935491e6b5e7c22ffdcb54a0deda9e79c0690",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-006/LCTSC-Train-S2-006_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-006_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 20881354,
+  "sha256": "e27861f3a5a1af739b0dd53eb7be762105893db9431669fba73e90414d51fc5b",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-006/LCTSC-Train-S2-006_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-007_CT_plan_50.nrrd",
+  "bytes": 18770097,
+  "sha256": "6bd870e24f3c80e08c453b70235ccbab896e9938d55f9c8a39e440da690f30c6",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-007/LCTSC-Train-S2-007_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-007_CT_plan_Cord_50-label.nrrd",
+  "bytes": 5946627,
+  "sha256": "af61b4da1304c082d681a0b0cb418c03c66764510b05f8d58cc0f398ba2a68a6",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-007/LCTSC-Train-S2-007_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-007_CT_plan_Eso_50-label.nrrd",
+  "bytes": 5946624,
+  "sha256": "6f4e5947589542f0c1b5d966b6b9e57f8df2fd2812fc103a29d3072684ef635b",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-007/LCTSC-Train-S2-007_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-007_CT_plan_Heart_50-label.nrrd",
+  "bytes": 5946627,
+  "sha256": "4eca693f8c63c407a7f15babb7750590fa99dfd7d2467b6c0df6bb32d48e0bf7",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-007/LCTSC-Train-S2-007_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-007_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 5946627,
+  "sha256": "5051f2058e95dafbb349038b5bf0d590f334c63a8be92e4fb89cb3c93e8856b2",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-007/LCTSC-Train-S2-007_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S2-007_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 20422168,
+  "sha256": "136e8b5d5831ebbf56f9f00541cce0102ce879add3bbe6c3dc003e263bf32b2f",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S2-007/LCTSC-Train-S2-007_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-001_CT_plan_50.nrrd",
+  "bytes": 11872841,
+  "sha256": "0988db754fa3b53976f6a6429df5a6775de02638a1742d87d8c4189c40ce2c34",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-001/LCTSC-Train-S3-001_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-001_CT_plan_Cord_50-label.nrrd",
+  "bytes": 3811134,
+  "sha256": "be026bfbca6727c5f930b0cd6e788a2f3e31e0c1591c9186aeaa6f145685234c",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-001/LCTSC-Train-S3-001_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-001_CT_plan_Eso_50-label.nrrd",
+  "bytes": 3811134,
+  "sha256": "cade670e107313fabe4e63b5c2de766f16c9bae6177a3d986528c5a9c5306a44",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-001/LCTSC-Train-S3-001_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-001_CT_plan_Heart_50-label.nrrd",
+  "bytes": 3811134,
+  "sha256": "4dc71d06c752460ba7e55558e7f6278877e5c419a0490edaf4dc27858fe54d94",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-001/LCTSC-Train-S3-001_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-001_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 3811134,
+  "sha256": "44d12309d47eb10025be10ec67347e25d3fda34b2ed44f0d0c0bbc1499ec505b",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-001/LCTSC-Train-S3-001_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-001_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 13300366,
+  "sha256": "9153db90d349ed421614a592dab3cc2a8e52aac78a26ef26060ef8cdfad3a082",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-001/LCTSC-Train-S3-001_pCT_OSSART_0.5_0.5.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-012_CT_plan_50.nrrd",
+  "bytes": 16823713,
+  "sha256": "71c0b0a4a1ff2da42d40e95dd737493d9c4746a63a952fe4bb90de32ec86edaf",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-012/LCTSC-Train-S3-012_CT_plan_50.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-012_CT_plan_Cord_50-label.nrrd",
+  "bytes": 5369750,
+  "sha256": "ae122fab503f115b831118050789b6fa24943ccb18f9b493a980666f8fc18f21",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-012/LCTSC-Train-S3-012_CT_plan_Cord_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-012_CT_plan_Eso_50-label.nrrd",
+  "bytes": 5369747,
+  "sha256": "08e31efba9567e29806f6701c56b73ca0ba949eb2ce829885ba12b5c6b66701d",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-012/LCTSC-Train-S3-012_CT_plan_Eso_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-012_CT_plan_Heart_50-label.nrrd",
+  "bytes": 5369750,
+  "sha256": "84269b1f0fc34bacc6a43c17b2527e599d7b83fb4e863275a70d83b3e04c58d7",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-012/LCTSC-Train-S3-012_CT_plan_Heart_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-012_CT_plan_Lungs_50-label.nrrd",
+  "bytes": 5369750,
+  "sha256": "047386006ff1f98cdd6987f766edc8a517ecd0bae9b3897067ed259f74510e2b",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-012/LCTSC-Train-S3-012_CT_plan_Lungs_50-label.nrrd"
+ },
+ {
+  "file": "LCTSC-Train-S3-012_pCT_OSSART_0.5_0.5.nrrd",
+  "bytes": 18413849,
+  "sha256": "d7b5f173acf8efd8afa1c483098fa6b7012b15a3b745da367b0633018f584ce3",
+  "archive": "https://zenodo.org/api/records/5035494/files/train_psCBCT_AAPM.zip/content",
+  "member": "train_psCBCT_AAPM/LCTSC-Train-S3-012/LCTSC-Train-S3-012_pCT_OSSART_0.5_0.5.nrrd"
+ }
+]

@@ -1,0 +1,117 @@
+{
+ "title": "µ-RegPro",
+ "description": "Transrectal ultrasound (fixed) and T2 MR (moving) of the prostate of one patient (µ-RegPro challenge, MICCAI 2023, holdout test set).",
+ "anatomy": "prostate",
+ "setting": "same patient",
+ "modalities": [
+  "us",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "The challenge's 35 holdout test pairs, all of them, released with their truth in April 2026. The 10 development pairs are among its 65 training pairs; its 8 validation pairs are not used.",
+ "development": [
+  "case000000",
+  "case000001",
+  "case000002",
+  "case000020",
+  "case000060",
+  "case000035",
+  "case000059",
+  "case000047",
+  "case000005",
+  "case000049"
+ ],
+ "truth": {
+  "labels": {
+   "1": "prostate"
+  },
+  "labels_about": "the prostate gland in both images, contoured or corrected by hand",
+  "landmarks": "2 to 4 structures a pair marked in both images (a calcification, a cyst, the apex, ...), each taken at its centre",
+  "quality": {
+   "labels": "expert",
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.5281/zenodo.19414480",
+  "https://zenodo.org/records/7870105",
+  "https://muregpro.github.io/",
+  "https://zenodo.org/records/7844908",
+  "https://github.com/muregpro/Baseline-Networks"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (the holdout: the test pairs), CC BY-NC-SA 4.0 (the training pairs: development)",
+ "spdx": "CC-BY-4.0 AND CC-BY-NC-SA-4.0 AND LicenseRef-research-use",
+ "notes": [
+  "Alignment. Each image keeps its own grid in the challenge's common frame, used as delivered; no transform is computed. An elastix translation from the intensities left 20 of the 35 pairs worse than that frame, up to 89 mm, and is not used.",
+  "Baseline. With no registration the 35 test pairs start at a landmark error of 24.8 mm (11.4 to 39.1), a gland Dice of 0.22 (0.00 to 0.52) and an HD95 of 25.7 mm.",
+  "Landmarks. 2 to 4 a test pair (median 3, 93 in all), 1 to 5 on the training pairs, so a pair's error rests on very few points. The challenge's design document announces at least three a case; 15 of the 35 test pairs hold two.",
+  "Truth. The gland was contoured on the MR under the SmartTarget trial's protocol and, on the ultrasound, by an automatic method two research fellows edited by hand. Each landmark was placed by a radiologist or a researcher and agreed by at least one other annotator, and an observer of over ten years' experience checked every case. The challenge gives no figure for the annotators' error.",
+  "Bar. It falls short of a main leaderboard's bar: the landmarks number far fewer than ten a pair, against an error of their own nobody measured.",
+  "Patients. The 35 test pairs come from 26 patients: six have two or three ultrasound volumes, each paired with the same MR (cases 79 and 80, 86 to 88, 91 and 92, 93 to 95, 97 and 98, 105 to 107), so those pairs' errors are not independent. None of the 46 training patients' MRs is among the test pairs.",
+  "Outside numbers. The challenge registered the ultrasound onto the MR and scored otherwise: its leaderboard on these 35 pairs does not compare."
+ ],
+ "cases": [
+  "case000073",
+  "case000074",
+  "case000075",
+  "case000076",
+  "case000077",
+  "case000078",
+  "case000079",
+  "case000080",
+  "case000081",
+  "case000082",
+  "case000083",
+  "case000084",
+  "case000085",
+  "case000086",
+  "case000087",
+  "case000088",
+  "case000089",
+  "case000090",
+  "case000091",
+  "case000092",
+  "case000093",
+  "case000094",
+  "case000095",
+  "case000096",
+  "case000097",
+  "case000098",
+  "case000099",
+  "case000100",
+  "case000101",
+  "case000102",
+  "case000103",
+  "case000104",
+  "case000105",
+  "case000106",
+  "case000107"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ },
+ "use": "non-commercial",
+ "licence_note": "The holdout's Zenodo record says CC BY 4.0, but its own text, like the training data's, allows research use only, never commercial, and asks to refrain from use outside the challenge when the use is unclear: the stricter reading is followed. Confirm with the organisers (muregpro@gmail.com) for a standing benchmark.",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  },
+  {
+   "task": "synthesis",
+   "how": "MR to US of the same patient, as delivered in the challenge's common frame, with the deformation left"
+  }
+ ]
+}

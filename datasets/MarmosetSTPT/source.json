@@ -1,0 +1,329 @@
+{
+  "md5": "82c973f9aec602a7a5f127ec132811b3",
+  "members": {
+    "marmoset_brain_data/R01_0026/org/img.nii.gz": {
+      "sha256": "6f5289d43efa2841020453bb6c64b91e527ca0da8757f7fc97a20da4176d4632",
+      "size": 20635258
+    },
+    "marmoset_brain_data/R01_0026/org/label.nii.gz": {
+      "sha256": "fe9fd17cc0e53bd91d57102a4d334de3c0b4497e14f976c76bb786ef54522d01",
+      "size": 666625
+    },
+    "marmoset_brain_data/R01_0029/org/img.nii.gz": {
+      "sha256": "8cc979527fe14d9b947983f3255cab9f7796e1725a5be64e520341b53ebf6037",
+      "size": 18917268
+    },
+    "marmoset_brain_data/R01_0029/org/label.nii.gz": {
+      "sha256": "c4a91ef9d1c597ff3ad310cf0bc8f1466b058c1bda915cf589500565a6421d85",
+      "size": 631153
+    },
+    "marmoset_brain_data/R01_0030/org/img.nii.gz": {
+      "sha256": "7e0627bddde3b5e4747bd8f0caa7afd12309845229bc8da405d3097a10972af3",
+      "size": 18501771
+    },
+    "marmoset_brain_data/R01_0030/org/label.nii.gz": {
+      "sha256": "a407815fbd4015440e996c43c32fbed966b7488acba1590de6ba0eb034cb3ae2",
+      "size": 641037
+    },
+    "marmoset_brain_data/R01_0033/org/img.nii.gz": {
+      "sha256": "99a7411f5e42ce664ee8688992ae07de3346bdd5ff2a1040e6f2c1897b6a7f23",
+      "size": 19936839
+    },
+    "marmoset_brain_data/R01_0033/org/label.nii.gz": {
+      "sha256": "00305fe40fa6c654b9c20f3d7cbb3bf601a3aed4f4c6fda1d83d97c4b66410e7",
+      "size": 666940
+    },
+    "marmoset_brain_data/R01_0034/org/img.nii.gz": {
+      "sha256": "ca63d900d2a8e2a559e91f67f945f1bd848b01bbed4483cb8ed049666f704d40",
+      "size": 21311914
+    },
+    "marmoset_brain_data/R01_0034/org/label.nii.gz": {
+      "sha256": "9a4a488f593da50f2555a9d8800969c8039a4ae29a88143e11f55520a54589d4",
+      "size": 663960
+    },
+    "marmoset_brain_data/R01_0040/org/img.nii.gz": {
+      "sha256": "ba741d060cb4ab36b695b2ec4908b9407a1993c522733ad6edff2ad558b1870a",
+      "size": 21670627
+    },
+    "marmoset_brain_data/R01_0040/org/label.nii.gz": {
+      "sha256": "273ec033c827c8f588a32f380cbbe80e92a844758e2803775a7f9d6f71d12b8d",
+      "size": 685690
+    },
+    "marmoset_brain_data/R01_0048/org/img.nii.gz": {
+      "sha256": "f6f6761a3dba543b0489e525c58b4587fabbe9f6de2839ea9d04c638123fcf99",
+      "size": 20532624
+    },
+    "marmoset_brain_data/R01_0048/org/label.nii.gz": {
+      "sha256": "5d1a845183497871ddca78bb604d4ed1b111a73f319454f927b975c81fd5e6ff",
+      "size": 686132
+    },
+    "marmoset_brain_data/R01_0052/org/img.nii.gz": {
+      "sha256": "9439f1fff3796460ca66133b1b49443742adadca308bc419f9ffb9c5158e1742",
+      "size": 20260377
+    },
+    "marmoset_brain_data/R01_0052/org/label.nii.gz": {
+      "sha256": "23dc0805de01368a2b93cd0987ce8a1235cb1f73be6c6bcb568f7149014dbe2f",
+      "size": 675678
+    },
+    "marmoset_brain_data/R01_0053/org/img.nii.gz": {
+      "sha256": "358d108b1f2c29cf95d708b347b7f6843c857ee997983216a6833ca7094974ba",
+      "size": 18772351
+    },
+    "marmoset_brain_data/R01_0053/org/label.nii.gz": {
+      "sha256": "ff1747e6f764b61887d94a740e48c3351515b007f3354703b7af380943f8dabd",
+      "size": 623245
+    },
+    "marmoset_brain_data/R01_0054/org/img.nii.gz": {
+      "sha256": "6be5924e840faaa160cb8a6db025eef54524799f7f4aaac7b4807fbd238ab0c5",
+      "size": 20044358
+    },
+    "marmoset_brain_data/R01_0054/org/label.nii.gz": {
+      "sha256": "d9fd410771fc86963b8f99edc95011fe09f00582a3ee993ef3738e88081ca16a",
+      "size": 657401
+    },
+    "marmoset_brain_data/R01_0056/org/img.nii.gz": {
+      "sha256": "1728cbed51cd246fe633d1a2fd2bf16763d02a67f6f321c636fbbc46759d7730",
+      "size": 21257806
+    },
+    "marmoset_brain_data/R01_0056/org/label.nii.gz": {
+      "sha256": "a0b267ccb9516636ce2cfda150f9b35641fa2c338281669c15e691b3addfc098",
+      "size": 694866
+    },
+    "marmoset_brain_data/R01_0057/org/img.nii.gz": {
+      "sha256": "d29272ac3302b6567230f05bb1e424e35208bdffb37e32455f8068a8dd6bbd37",
+      "size": 20534958
+    },
+    "marmoset_brain_data/R01_0057/org/label.nii.gz": {
+      "sha256": "c94ac41519039e80258f58d7ab42f214e87b818f911db2db0cb3dcdc06cecd7f",
+      "size": 688105
+    },
+    "marmoset_brain_data/R01_0059/org/img.nii.gz": {
+      "sha256": "2ab6919ca9d4a64d3fc5d2ea15b2abfacb4fcb25ee252c1cadde7f37d8173445",
+      "size": 19363553
+    },
+    "marmoset_brain_data/R01_0059/org/label.nii.gz": {
+      "sha256": "d74de63c1191d60e53866e955ebded654d4e1bbadf093f80d02c9c6bea21c854",
+      "size": 627885
+    },
+    "marmoset_brain_data/R01_0060/org/img.nii.gz": {
+      "sha256": "0e9826b37b5757ca6da39df90adc11144e5eabe3bac607d81e1ef143cbe2868e",
+      "size": 19626707
+    },
+    "marmoset_brain_data/R01_0060/org/label.nii.gz": {
+      "sha256": "8ef4be3ff96bccb188150e01ac96a4542e361aaf3207f78237ea13459c335bf2",
+      "size": 614161
+    },
+    "marmoset_brain_data/R01_0061/org/img.nii.gz": {
+      "sha256": "fa343113f91bb119fc1fb55b0e9ea81b7c66299a7bbd1cf4ffc6ed70cea11a96",
+      "size": 21140481
+    },
+    "marmoset_brain_data/R01_0061/org/label.nii.gz": {
+      "sha256": "f0ace55b7718a05f90cc66f7fa92a82bf20ea2cb34ef9f112461830e66d6da27",
+      "size": 685393
+    },
+    "marmoset_brain_data/R01_0062/org/img.nii.gz": {
+      "sha256": "d8841f5a5b928ecf5b2d8dc9fd2cc151e2ac0ee71dfd3710cee24fdf63bd9f88",
+      "size": 20874445
+    },
+    "marmoset_brain_data/R01_0062/org/label.nii.gz": {
+      "sha256": "8b65f5550161b28032527958d91e1cfdfbc1138ae75a63b2a501a736e8eb2a0a",
+      "size": 681918
+    },
+    "marmoset_brain_data/R01_0063/org/img.nii.gz": {
+      "sha256": "e01a594e8c22683608e33514d71dbd3ed24813be5ec6a231a03e2794315e117d",
+      "size": 18438403
+    },
+    "marmoset_brain_data/R01_0063/org/label.nii.gz": {
+      "sha256": "ab0b46afa1ec2388629093e4cf3d2335ec1dc0a20773a2ba46db30f54e022028",
+      "size": 645444
+    },
+    "marmoset_brain_data/R01_0064/org/img.nii.gz": {
+      "sha256": "9f6bb7d32725ce113a08104c92f9b588b8238a3de2de6bc2aefd0f21037c8704",
+      "size": 19665135
+    },
+    "marmoset_brain_data/R01_0064/org/label.nii.gz": {
+      "sha256": "29094eb444ad0374192fb02749715b36489fcae49d6d5da6bcfb1d31b5b69ae9",
+      "size": 649628
+    },
+    "marmoset_brain_data/R01_0069/org/img.nii.gz": {
+      "sha256": "e2a82c9a0d93851db8c7dadd93067aba2b774109b5836083e41a04c93e2a7ffa",
+      "size": 18718665
+    },
+    "marmoset_brain_data/R01_0069/org/label.nii.gz": {
+      "sha256": "72f45303e9fd800d4e1cf4fdd485ed4820c1168839b6f71b9d049fa0b65a34df",
+      "size": 614274
+    },
+    "marmoset_brain_data/R01_0071/org/img.nii.gz": {
+      "sha256": "a7859b13ac3d899b516ebb69e1776df659aae3f8ec43d3b638735b25c5f17e74",
+      "size": 20864393
+    },
+    "marmoset_brain_data/R01_0071/org/label.nii.gz": {
+      "sha256": "beffc9e6dd00acda31346b8a7752b1c63ac9339322371fcf016a2c4988729e6c",
+      "size": 673141
+    },
+    "marmoset_brain_data/R01_0072/org/img.nii.gz": {
+      "sha256": "f5050a97061705588bad2e65fb6094c845fc17cdafab6c157af50707e7bf7e18",
+      "size": 20069110
+    },
+    "marmoset_brain_data/R01_0072/org/label.nii.gz": {
+      "sha256": "c22a7117ff4856bb18b30fb7ec394c496351a5051388a96b7c492c8bcb794f87",
+      "size": 660741
+    },
+    "marmoset_brain_data/R01_0078/org/img.nii.gz": {
+      "sha256": "7f841a4490d900dc979d2e5ad6aa40d3bf1786b9aeadee414bbbea58b1e1aee5",
+      "size": 21550383
+    },
+    "marmoset_brain_data/R01_0078/org/label.nii.gz": {
+      "sha256": "39254e73b5217d5f02226532a899faa5f0a89a7921c6ef907a8fed28ec0e50cc",
+      "size": 718300
+    },
+    "marmoset_brain_data/R01_0090/org/img.nii.gz": {
+      "sha256": "edaff5317d5bc523d635f1ff46951e67a92fc2cba27d10b33d49ad2c1dc55a33",
+      "size": 20117212
+    },
+    "marmoset_brain_data/R01_0090/org/label.nii.gz": {
+      "sha256": "07e6d969d97fb0eca84a99dab7feb7bdb218af96f8790f814bed0fc672deeb01",
+      "size": 663836
+    },
+    "marmoset_brain_data/R01_0091/org/img.nii.gz": {
+      "sha256": "1a506895d0daed1815cd5a054e186cd880d791636f09cba455eb16da8f9f22c2",
+      "size": 22462218
+    },
+    "marmoset_brain_data/R01_0091/org/label.nii.gz": {
+      "sha256": "097d3dc9327a813436e0b516a2fe76f8e16221cad77684d61076f41810cfcc4d",
+      "size": 715557
+    },
+    "marmoset_brain_data/R01_0092/org/img.nii.gz": {
+      "sha256": "077dda824a48c5dffe6e1b87b32dd44aa4454c8d9b499a5f4f7e539e446cf2b0",
+      "size": 17862747
+    },
+    "marmoset_brain_data/R01_0092/org/label.nii.gz": {
+      "sha256": "43177b1ad6b1cef65deb7f2ae354ae25125e54231de4a3b9803d46dd446cb9a2",
+      "size": 609609
+    },
+    "marmoset_brain_data/R01_0094/org/img.nii.gz": {
+      "sha256": "c7f66ff4cf8342f932f90bee2f0063542ab721349f123f8cd8b0d2a16267d8e2",
+      "size": 20366961
+    },
+    "marmoset_brain_data/R01_0094/org/label.nii.gz": {
+      "sha256": "db27086f84a4c1839d1a34cd3cb2e1785d9eeedc5420f44ffe7e3f4badc0a402",
+      "size": 658499
+    },
+    "marmoset_brain_data/R01_0095/org/img.nii.gz": {
+      "sha256": "a0702fde9b3fae98208c06988d904d637167bcc0bc05866617b276a7be4afbeb",
+      "size": 17180912
+    },
+    "marmoset_brain_data/R01_0095/org/label.nii.gz": {
+      "sha256": "254746bc5507c6862bb4d8d66a8b36d59687b94da65ffa0da1288d2ceb764775",
+      "size": 612730
+    },
+    "marmoset_brain_data/R01_0101/org/img.nii.gz": {
+      "sha256": "599dd0713d6252d39b09455d40c38fd1a36b4ded2e9a23e3b13b153c4e952153",
+      "size": 19652357
+    },
+    "marmoset_brain_data/R01_0101/org/label.nii.gz": {
+      "sha256": "f067222b38d79ade3877f26c56799889b2ae61c8566489d965949c00bdb4ce40",
+      "size": 655958
+    },
+    "marmoset_brain_data/R01_0103/org/img.nii.gz": {
+      "sha256": "b08ac138df7e915b9cad7bb246a9d31c267f183ef9c392c6be1927447aeddb89",
+      "size": 17638370
+    },
+    "marmoset_brain_data/R01_0103/org/label.nii.gz": {
+      "sha256": "6c6945d2ae5b1c5dcdd498c35d4fb0f38b0202f41cd515aef5e867489b4fae2a",
+      "size": 620071
+    },
+    "marmoset_brain_data/R01_0104/org/img.nii.gz": {
+      "sha256": "1ef107d69bc9c8405af8934c8d7ffacb99a1da9c891e4b78383c640c5122b499",
+      "size": 18096525
+    },
+    "marmoset_brain_data/R01_0104/org/label.nii.gz": {
+      "sha256": "b547358cba36edeb05c6ad01c2569926f19312c33383e5b69f1265c6daa027e3",
+      "size": 614779
+    },
+    "marmoset_brain_data/R01_0107/org/img.nii.gz": {
+      "sha256": "c53b0716e3d80e0a3b8d4965783dba44016dfd3a584da8ecf3cf16bdf3683293",
+      "size": 19771287
+    },
+    "marmoset_brain_data/R01_0107/org/label.nii.gz": {
+      "sha256": "98487c4d78b5fddac6f0bd6a8f6483ddba42fb2d19482b091842d8ddb71b8fc8",
+      "size": 678243
+    },
+    "marmoset_brain_data/R01_0110/org/img.nii.gz": {
+      "sha256": "eb70ff1cd1bac17c8fda5f50b8b2d91fcd730eccc84cbd709ca0bbee70a71f51",
+      "size": 21109611
+    },
+    "marmoset_brain_data/R01_0110/org/label.nii.gz": {
+      "sha256": "c654a4ebe53d9ce0b71278e103ce944e6b64d9d5d0f69d173698cb3da6149a60",
+      "size": 712427
+    },
+    "marmoset_brain_data/R01_0112/org/img.nii.gz": {
+      "sha256": "c4e510db2cf03c7fe22b45527a46735ceee83a92ed84c9d2360a2f3aea812cfb",
+      "size": 16899764
+    },
+    "marmoset_brain_data/R01_0112/org/label.nii.gz": {
+      "sha256": "c08232cc9a746809ae6823ec3f7757e7154ac742965b5e61b47b96e5b69d51bc",
+      "size": 644738
+    },
+    "marmoset_brain_data/R01_0114/org/img.nii.gz": {
+      "sha256": "430755924e5d83d65c151408358bed5ac7c5cbd604054bfdc09eaa906afd9b60",
+      "size": 17303878
+    },
+    "marmoset_brain_data/R01_0114/org/label.nii.gz": {
+      "sha256": "eb1bbb689160b26b2610ad4cd8e6baf2d81634f315f69d7a150cae94a64f9d64",
+      "size": 599560
+    },
+    "marmoset_brain_data/R01_0115/org/img.nii.gz": {
+      "sha256": "3c085b637b45340eb0fe3e1d0bf0eba50794eab8624f6a94d3f7994c4189b998",
+      "size": 16269479
+    },
+    "marmoset_brain_data/R01_0115/org/label.nii.gz": {
+      "sha256": "ba841ff499a9673a1577a7438f0298001f3b32038a104d8acc804e2847d16bad",
+      "size": 604688
+    },
+    "marmoset_brain_data/R04_0023/org/img.nii.gz": {
+      "sha256": "0f79bd68770d2571176488f300c4f1e52fa987ccd6108860bfcb8ce5d7847b08",
+      "size": 16462580
+    },
+    "marmoset_brain_data/R04_0023/org/label.nii.gz": {
+      "sha256": "1b37c523a5027801ed702cb4ede319df47dceb2d096c6bf6ccef5402d43c1d62",
+      "size": 643480
+    },
+    "marmoset_brain_data/R04_0058/org/img.nii.gz": {
+      "sha256": "92ac1f9bdb84eb88edd957f440ff75694a9f14610dfcdb05ae4db04a508b4866",
+      "size": 20880987
+    },
+    "marmoset_brain_data/R04_0058/org/label.nii.gz": {
+      "sha256": "aca520258b5f54955b3909d220ebdec2eac35b6feff394c073b7ee22812a553c",
+      "size": 712839
+    },
+    "marmoset_brain_data/R04_0079/org/img.nii.gz": {
+      "sha256": "a9bf8a7b078b7a9c49d90b80d24979f6c4953339fc9b8f143468ef5aa60d5521",
+      "size": 16006540
+    },
+    "marmoset_brain_data/R04_0079/org/label.nii.gz": {
+      "sha256": "ba4f365b657ec9d609146b75514f048739408e5923e50df8b8f5bdcdadaa5015",
+      "size": 566135
+    },
+    "marmoset_brain_data/R04_0080/org/img.nii.gz": {
+      "sha256": "e3f0c69b0583fa644c73a30e81fcf8d9a6d90d2215c64a4a3e7850a7bc0efa25",
+      "size": 18711081
+    },
+    "marmoset_brain_data/R04_0080/org/label.nii.gz": {
+      "sha256": "d9aa1af4c4e4534d0d4ab7dea936ee3025da3a3ebbc42786d7c67e9b13402f75",
+      "size": 645670
+    },
+    "marmoset_brain_data/R04_0095/org/img.nii.gz": {
+      "sha256": "0e816105b2aaf96908dc14f09b0330b2070d169e610081fcd736f3d2f53b8326",
+      "size": 19334953
+    },
+    "marmoset_brain_data/R04_0095/org/label.nii.gz": {
+      "sha256": "f03bcf002626c5a5eefd52dcaa244668474c1f5867909c3a040f8634fc235c28",
+      "size": 617028
+    }
+  },
+  "record": "https://zenodo.org/records/19041877",
+  "size": 1509484756,
+  "url": "https://zenodo.org/api/records/19041877/files/marmoset_brain_data.zip/content",
+  "version": "v1"
+}

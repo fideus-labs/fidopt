@@ -1,0 +1,92 @@
+{
+ "title": "CREMI synaptic clefts",
+ "description": "A block of a serial-section TEM volume of an adult Drosophila brain, 4 x 4 x 40 nm a voxel, its synaptic clefts segmented by hand and merged into one label (CREMI).",
+ "task": "segmentation",
+ "anatomy": "drosophila brain",
+ "modalities": [
+  "em"
+ ],
+ "unit": "nm",
+ "aligned": true,
+ "split": "Each of the three labelled volumes is cut into eight blocks, halves along each axis. 10 test blocks drawn with seed 2026 from volumes A and B, five each, and the 8 blocks of volume C for development, so no volume crosses the split. All three volumes are cut-outs of one fly brain.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "A": [
+    "A_z000_y0000_x0000",
+    "A_z000_y0000_x0625",
+    "A_z000_y0625_x0000",
+    "A_z000_y0625_x0625",
+    "A_z062_y0000_x0000",
+    "A_z062_y0000_x0625",
+    "A_z062_y0625_x0000",
+    "A_z062_y0625_x0625"
+   ],
+   "B": [
+    "B_z000_y0000_x0000",
+    "B_z000_y0000_x0625",
+    "B_z000_y0625_x0000",
+    "B_z000_y0625_x0625",
+    "B_z062_y0000_x0000",
+    "B_z062_y0000_x0625",
+    "B_z062_y0625_x0000",
+    "B_z062_y0625_x0625"
+   ]
+  }
+ },
+ "cases": [
+  "A_z000_y0000_x0625",
+  "A_z000_y0625_x0625",
+  "A_z062_y0000_x0000",
+  "A_z062_y0000_x0625",
+  "A_z062_y0625_x0000",
+  "B_z000_y0000_x0000",
+  "B_z000_y0625_x0625",
+  "B_z062_y0000_x0000",
+  "B_z062_y0625_x0000",
+  "B_z062_y0625_x0625"
+ ],
+ "development": [
+  "C_z062_y0000_x0625",
+  "C_z000_y0625_x0625",
+  "C_z000_y0000_x0000",
+  "C_z000_y0625_x0000",
+  "C_z000_y0000_x0625",
+  "C_z062_y0625_x0625",
+  "C_z062_y0000_x0000",
+  "C_z062_y0625_x0000"
+ ],
+ "truth": {
+  "labels": {
+   "1": "synaptic_cleft"
+  },
+  "labels_about": "volumes/labels/clefts, the synaptic clefts drawn by hand by Julia Buhmann and Chong Zhang, reviewed by Jan Funke, one id a cleft; the corpus merges the ids into one label",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://cremi.org/",
+  "https://cremi.org/data/",
+  "https://doi.org/10.1016/j.cell.2018.06.019"
+ ],
+ "access": "open",
+ "licence": "none stated: cremi.org offers the volumes for download and names no terms",
+ "spdx": "NOASSERTION",
+ "use": "ask",
+ "notes": [
+  "Truth. The clefts are thin sheets a few voxels thick; the neuron ids and the synaptic partner annotations of the same volumes are not used, waiting for an instance metric.",
+  "Ranked apart. Three volumes of one fly cut into blocks: the ten test blocks come from two volumes and are correlated, not ten independent subjects.",
+  "Volumes. The test volumes A+, B+ and C+ have no public labels; their sections are the registration set CREMI, so no image is in both. Volume C, the development one, holds two blank sections (14 and 74) and three times the cleft density of A and B.",
+  "Start. Clefts are 0.01 to 0.55% of a test block: the whole block named cleft scores a median Dice of 0.005, its dark voxels (Otsu) 0.012.",
+  "Licence. cremi.org states no licence: ask before any use beyond research."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

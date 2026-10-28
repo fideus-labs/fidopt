@@ -1,0 +1,37 @@
+{
+ "title": "PIANO hand MRI, bones",
+ "description": "MR of one hand in one pose with its bones as one mask (PIANO).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "HandMR",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "hand",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the dataset's bone mask on each image, the carpal bones, metacarpals and phalanges in one label (1)",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://github.com/reyuwei/PIANO_mri_data",
+  "https://liyuwei.cc/proj/piano",
+  "https://doi.org/10.24963/ijcai.2021/113",
+  "https://arxiv.org/abs/2202.04533",
+  "https://github.com/reyuwei/PIANO_model"
+ ],
+ "access": "open",
+ "licence": "Apache-2.0 (the licence of the repository that releases the dataset)",
+ "use": "open",
+ "licence_note": "The repository github.com/reyuwei/PIANO_mri_data is under Apache-2.0 and asks to cite PIANO and NIMBLE; the volumes are on Google Drive, linked from its README, with no licence of their own, and neither paper says what the volunteers agreed to. The corpus follows the repository's licence; ask the authors (Yuwei Li, liyw@alumni.shanghaitech.edu.cn) before commercial use or sharing the built files.",
+ "notes": [
+  "Cases. The fixed images of HandMR's pairs: a test pair's image is a test case, a development pair's a development case. The moving images are left out: their headers carry the pair's start, so they are not the images as delivered.",
+  "People. The release, part 1 of PIANO, holds 50 of its 200 T1 scans of 35 people in up to 50 poses, without the person or pose of each volume. The corpus grouped the volumes by their bones, which no pose changes: rigid fits of each bone, image correlation around the second and third metacarpals and eight other bones, and the lengths between joints.",
+  "Groups. Around the two metacarpals one person's volumes correlate 0.60 to 0.92, two people's at most 0.72 (median 0.37); a look at the bones settled the closest calls. Twelve people appear in 2 to 5 volumes, mostly runs of consecutive numbers; the 13 other volumes match no other clearly enough and are left out. The grouping is ours, not the provider's."
+ ]
+}

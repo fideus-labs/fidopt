@@ -1,0 +1,126 @@
+{
+ "anatomy": "thorax",
+ "aligned": true,
+ "split": "All 24 patients of the provider's test archive are test cases. 10 development patients are drawn from the 20 Train patients LCTSC reserves for development, by SHA256(2026:PsCBCTThorax:<patient>) within site (4/3/3 for S1/S2/S3). No patient crosses the LCTSC/PsCBCT family partitions.",
+ "draw": {
+  "seed": 2026,
+  "count": 24
+ },
+ "cases": [
+  "Test-S1-101",
+  "Test-S1-102",
+  "Test-S1-103",
+  "Test-S1-104",
+  "Test-S1-201",
+  "Test-S1-202",
+  "Test-S1-203",
+  "Test-S1-204",
+  "Test-S2-101",
+  "Test-S2-102",
+  "Test-S2-103",
+  "Test-S2-104",
+  "Test-S2-201",
+  "Test-S2-202",
+  "Test-S2-203",
+  "Test-S2-204",
+  "Test-S3-101",
+  "Test-S3-102",
+  "Test-S3-103",
+  "Test-S3-104",
+  "Test-S3-201",
+  "Test-S3-202",
+  "Test-S3-203",
+  "Test-S3-204"
+ ],
+ "development": [
+  "Train-S1-003",
+  "Train-S1-006",
+  "Train-S1-008",
+  "Train-S1-009",
+  "Train-S2-001",
+  "Train-S2-010",
+  "Train-S2-011",
+  "Train-S3-004",
+  "Train-S3-006",
+  "Train-S3-009"
+ ],
+ "origin": [
+  "https://zenodo.org/records/5035494",
+  "https://doi.org/10.5281/zenodo.5035494",
+  "https://doi.org/10.1088/1361-6560/abe2eb",
+  "https://www.cancerimagingarchive.net/collection/lctsc/",
+  "https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (the Zenodo record); the planning CTs and contours it is made of are LCTSC's, CC BY 3.0",
+ "spdx": "CC-BY-4.0 AND CC-BY-3.0",
+ "use": "open",
+ "notes": [
+  "Pair. The deposit's base pair, without its geometric augmentations: the CBCT (OS-SART reconstruction, 0.5/0.5) is simulated from its planning CT on the same cropped grid. No real cone-beam acquisition is involved.",
+  "Values. The provider scales each planning CT to 0–1; preparation restores Hounsfield units by fitting the scale to the patient's original TCIA CT: median case mean absolute residual 0.311 HU (maximum case mean 2.722 HU), at most 0.576% of voxels off by over 20 HU, chiefly near crop edges. The simulated CBCT stays on the normalised scale, which differs by patient.",
+  "Field of view. The simulated cone is empty outside its reconstructed field; preparation marks those voxels outside the evaluation mask or inside the ignore region.",
+  "Truth. The known deformation is added to the CBCT side only, and the points paired through it are exact up to interpolation. With no registration the 24 test patients score a median TRE of 1.224 mm (range 1.123–1.498 mm): the deformation is deliberately mild.",
+  "Labels. LCTSC's clinical contours as the deposit resampled them, drawn on the planning CT, not on a real CBCT. The four are scored as separate binary label sets, shown, not ranked: they overlap, and the exact reference is the points.",
+  "Overlap. These patients are LCTSC's: every test patient is in its official Test set and every development patient in its Train-side development set. A method trained on either collection must exclude this family consistently."
+ ],
+ "task": "registration",
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "ct.nii.gz",
+   "moving": "pcbct.nii.gz",
+   "fixed_mask": "fov.nii.gz",
+   "moving_mask": "fov.nii.gz",
+   "fixed_landmarks": "landmarks.csv",
+   "moving_landmarks": "landmarks.csv",
+   "landmarks": {
+    "unit": "mm"
+   },
+   "other_labels": {
+    "cord": [
+     "cord.nii.gz",
+     "cord.nii.gz"
+    ],
+    "esophagus": [
+     "esophagus.nii.gz",
+     "esophagus.nii.gz"
+    ],
+    "heart": [
+     "heart.nii.gz",
+     "heart.nii.gz"
+    ],
+    "lungs": [
+     "lungs.nii.gz",
+     "lungs.nii.gz"
+    ]
+   }
+  }
+ },
+ "title": "LCTSC CT and simulated CBCT, known deformation",
+ "description": "Planning CT of the thorax (fixed, Hounsfield units) and the CBCT simulated from it (moving, normalised, no unit), deformed by a known transform the corpus adds (LCTSC through Zenodo 5035494).",
+ "modalities": [
+  "ct",
+  "cbct"
+ ],
+ "setting": "same patient",
+ "warp": {
+  "seed": 2026,
+  "amplitude_mm": 4,
+  "spacing_mm": 32
+ },
+ "truth": {
+  "landmarks": "One hundred points drawn in the body inside the CBCT's field of view, paired through the inverse of the known added B-spline deformation.",
+  "quality": {
+   "landmarks": "synthetic",
+   "cord": "expert",
+   "esophagus": "expert",
+   "heart": "expert",
+   "lungs": "expert"
+  },
+  "cord": "LCTSC's clinical contour as the deposit resampled it, one binary label set a structure since the contours overlap; empty where the simulated CBCT holds nothing.",
+  "esophagus": "LCTSC's clinical contour as the deposit resampled it, one binary label set a structure since the contours overlap; empty where the simulated CBCT holds nothing.",
+  "heart": "LCTSC's clinical contour as the deposit resampled it, one binary label set a structure since the contours overlap; empty where the simulated CBCT holds nothing.",
+  "lungs": "LCTSC's clinical contour as the deposit resampled it, one binary label set a structure since the contours overlap; empty where the simulated CBCT holds nothing."
+ },
+ "licence_note": "Zenodo record 5035494 (Alam et al., 2021) is CC BY 4.0. Its CTs and contours come from TCIA's LCTSC collection, CC BY 3.0, whose citation TCIA's data usage policy asks for (doi.org/10.7937/K9/TCIA.2017.3R3FVZ08)."
+}

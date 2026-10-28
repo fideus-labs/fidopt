@@ -1,0 +1,35 @@
+{
+ "title": "µ-RegPro, prostate on transrectal ultrasound",
+ "description": "Transrectal ultrasound of the prostate of one patient, with the gland contoured or corrected by hand (µ-RegPro, MICCAI 2023).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "muRegPro",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "prostate",
+ "modalities": [
+  "us"
+ ],
+ "truth": {
+  "labels_about": "the prostate gland in both images, contoured or corrected by hand",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.5281/zenodo.19414480",
+  "https://zenodo.org/records/7870105",
+  "https://muregpro.github.io/",
+  "https://zenodo.org/records/7844908",
+  "https://github.com/muregpro/Baseline-Networks"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (the holdout: the test pairs), CC BY-NC-SA 4.0 (the training pairs: development)",
+ "use": "non-commercial",
+ "licence_note": "The holdout's Zenodo record says CC BY 4.0, but its own text, like the training data's, allows research use only, never commercial, and asks to refrain from use outside the challenge when the use is unclear: the stricter reading is followed. Confirm with the organisers (muregpro@gmail.com) for a standing benchmark.",
+ "notes": [
+  "Cases. The cases are the fixed images of muRegPro's pairs, the ultrasound, each on its pair's side of the split. The MR images are left out."
+ ]
+}

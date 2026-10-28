@@ -1,0 +1,22 @@
+{
+ "Patient-12/image.ome.zarr": "58445744e5b52eb9e1d85c00ffa852d950033a4690784caa64733d969cbadd48",
+ "Patient-12/truth/labels.ome.zarr": "4cce59b9f58efd437b3929b4aff242deab4e9280b434b63ee81cd43c64b10b1b",
+ "Patient-14/image.ome.zarr": "5303f352278049a70375df07f657f7fab98a8504b4b237d5736c7a2942a59092",
+ "Patient-14/truth/labels.ome.zarr": "9ce15cf64ae35b5410ccb941d8a268fef8000a724afbe930bcd02c3ce3d15cec",
+ "Patient-17/image.ome.zarr": "573ed1cbc5a267a0fa624ac7ec374fd29c3c54c8756db4dba2c2f6c9051f93f9",
+ "Patient-17/truth/labels.ome.zarr": "a67a2452233f1d86fcf4b773839f55ad4b52d46a0e589fcb1d5c7617afa03ea7",
+ "Patient-22/image.ome.zarr": "388a06d48a362f15597db90a745965eb105f67e838bea2604598f7deddf97492",
+ "Patient-22/truth/labels.ome.zarr": "559ef0bbf15e01554f8a5affce01e106c9a4dd89982dd95e919e3e0117430dad",
+ "Patient-23/image.ome.zarr": "fdf1a9e201a7fbce2eed136569aea031dabf44141d97334352afd78e103be641",
+ "Patient-23/truth/labels.ome.zarr": "79915404b02baeff222da713fa1a7b1f65910315a1b3df483fe6150eb4c1cde0",
+ "Patient-27/image.ome.zarr": "e0cc8006da0a6941f4463852a44ae39d72731ea54187ef1c01fdf155296bd1d9",
+ "Patient-27/truth/labels.ome.zarr": "8fff9ebfa81598e09fd7089a7ca1c246125c60b1589e806b5fac1cec5c8be746",
+ "Patient-32/image.ome.zarr": "761a83d6be75c1c309052a8bbe78c46857580dc477a31eae0f468d361c82465e",
+ "Patient-32/truth/labels.ome.zarr": "5edab03eae179260991bd703c42dc1009bb5d521a478cce83e454ca39e6539fb",
+ "Patient-53/image.ome.zarr": "8ffb5f6f17e52d9b7933ae24463914bb57958125915bebe6db520aa01f2819a7",
+ "Patient-53/truth/labels.ome.zarr": "1705fc31b7c743dd844179f2747649b21585b94fc64957a09be2463cc3df9bd6",
+ "Patient-54/image.ome.zarr": "7c15154079566c0dc9f5c85d3229cacff18979a3d48482ea44737f8257c8b063",
+ "Patient-54/truth/labels.ome.zarr": "b4ffec5a3171d42fe257622777cd964975cd8559787c4bb3abc96613a317cfef",
+ "Patient-58/image.ome.zarr": "2b975af3a4095c8b553f31cfd815d302a3d5b55fce32599998755816ef8fd82e",
+ "Patient-58/truth/labels.ome.zarr": "4a326a34e42703496a2b6fd06e1f3aa7f9de0de0fd292b75367bb64543820446"
+}

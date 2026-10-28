@@ -1,0 +1,22 @@
+{
+ "training_13/image.ome.zarr": "f6fca13ea976f94e113a9e213e4b9091d15dc1a048a73a9fad3d575a521c764f",
+ "training_13/truth/labels.ome.zarr": "7f003d9a1435a03501e9d1145fd70a57ad1b500991c2d41db83122afecd9c380",
+ "training_14/image.ome.zarr": "5b92eca574ec6fc972ea584451f37f91cdc1accc26a5af78303f1c04dadf9063",
+ "training_14/truth/labels.ome.zarr": "8dde525aae60bd5f27f42bf082c7372dfa6f8b07d9973b13b6bf2cf15d1e729e",
+ "training_30/image.ome.zarr": "d83700ab3dd1d12bd3eaae310fca2194b6cec38244d7d08538d1a862d39d533a",
+ "training_30/truth/labels.ome.zarr": "9d4b210f99712bd42329d780b51405e900d71c17bad8ec825df7d56790b91f35",
+ "training_31/image.ome.zarr": "b75db71c4512edb38a7b126c28dba01f81e177e1df5c37c852b14a3b110bf215",
+ "training_31/truth/labels.ome.zarr": "70d73460be14bd79e01e1300d78e2c3f20099a9b9c3a5fd9c89b055abbbcb17e",
+ "training_33/image.ome.zarr": "6929dea531ddbb52c8b4336370869106662d61b07d1e46ca31f8c6a5d0d62433",
+ "training_33/truth/labels.ome.zarr": "c7130e7d4a1053e0d055b6f8c94153abbb17aba06ae62e8cc593eededed4ea11",
+ "training_36/image.ome.zarr": "733ea2e6e7c84ecf41125471c6b86da3a0660f742d75d3de2aeeac10aa5bbf5f",
+ "training_36/truth/labels.ome.zarr": "fc1af54099ea52cabde2c1611b7b22489d82004969eab1b017f0d3696b002f82",
+ "training_41/image.ome.zarr": "23f011facb552976f40b5ab7102c5b53f42569e24dbe1e6ced7b354a07303193",
+ "training_41/truth/labels.ome.zarr": "28acb2a2cace9774fd385ae4bc24ec9cc67c817c393ea12470602672cc1e5d60",
+ "training_48/image.ome.zarr": "db4ade90c5df4c530a535e69ce5928ad9954384f04b9efaa1e42be581f59f162",
+ "training_48/truth/labels.ome.zarr": "3205fbecaabf0e3fe33bc49d662acb9904f301c3b32454bbf67e7da97f8835fe",
+ "training_5/image.ome.zarr": "6a9e046a9cf4096229f5da93d826bcc29af29eb8c4776c8e673964ea42c61cf4",
+ "training_5/truth/labels.ome.zarr": "8610fa991142b7824c431766ef225dd1d78651361ca1c82c80a522ecf584d54b",
+ "training_7/image.ome.zarr": "3cabb38db11474d2781d465b8ac78dd3fcd3deda7b516503a25eaccbec6143b2",
+ "training_7/truth/labels.ome.zarr": "f09bce5f08bda7beb5d100ff0718021e3001dbe4837173bbea9825264060424d"
+}

@@ -1,0 +1,22 @@
+{
+ "ID_05331dc6_ID_47213b7e2e/image.ome.zarr": "8ee061fc537a6602e80d6db275efd9c8af45b275e948e8700350222bc82851e5",
+ "ID_05331dc6_ID_47213b7e2e/truth/labels.ome.zarr": "ffbed1cad8a5cbb6edf81ebadccd3993239fb2056064d272d03b7cd51bf22580",
+ "ID_089596a9_ID_ea71b57820/image.ome.zarr": "9857b949edeca327dd39219151906469cdb3e4cb7e8f9021532b618feffeece0",
+ "ID_089596a9_ID_ea71b57820/truth/labels.ome.zarr": "9a3fad376d8ac6ea1f68adde39129e9e1aedfd50f663d3e90410ab1ed6d0536e",
+ "ID_346de481_ID_2e8fea0d9a/image.ome.zarr": "521268f4a32085c4b1e649666a8c23ad9066811c4fc275a02369f672842739f9",
+ "ID_346de481_ID_2e8fea0d9a/truth/labels.ome.zarr": "d119dc58e9897c86ccae125781a331e0c067cdbb3ae0fc03c1550ab351443a59",
+ "ID_4ec93c83_ID_b76a4106f8/image.ome.zarr": "35ec4e02d751f66a3e5139e7120770de79ba068e87f91fb887f7bc4b70f8fb37",
+ "ID_4ec93c83_ID_b76a4106f8/truth/labels.ome.zarr": "965a032401287719898f5d2434c504036c5e1ae633ed653ea9ab48ce4a28b677",
+ "ID_50b54af0_ID_fbeeed4370/image.ome.zarr": "e02ae389e595a6d4df5321001865e797513a2a2aee3914699f53804669f4a25d",
+ "ID_50b54af0_ID_fbeeed4370/truth/labels.ome.zarr": "e80e19c4a3e8b97286e9a6f209d4051df74b26e2f35a9f77888b4c4b3bc17f3d",
+ "ID_73cae446_ID_852cb06998/image.ome.zarr": "d7023b7b2e24d87bfdcdcd1056693cb97e0818278ff53a91ccdfdbdaf345c493",
+ "ID_73cae446_ID_852cb06998/truth/labels.ome.zarr": "9435c1fbc402b750dacf70ee43b044ad7222c9dba4c91072fce860619a752f70",
+ "ID_8d326f80_ID_87b6843dde/image.ome.zarr": "e8a26c99c6c06c54b63df7867b971d491882f6519a9c74fd9f5fc57511939c56",
+ "ID_8d326f80_ID_87b6843dde/truth/labels.ome.zarr": "3511bccc8f30fed8eec585db7388d03c33a6b17f24700555ccab9d02b7d489e0",
+ "ID_96967deb_ID_5d782e9379/image.ome.zarr": "7d0e26fbcacda24792159c326891f0f4fd8dada39a781aba0a0fadaae2014fbe",
+ "ID_96967deb_ID_5d782e9379/truth/labels.ome.zarr": "acab7f6cbad7d8efa4104fedb9b5399cda9382729c844f35df998e0d5e740997",
+ "ID_b79a2d4a_ID_710cdb6530/image.ome.zarr": "5ad9649cab155bdd6973450cc734c74448ed196d65c0b40d654233ef0f064393",
+ "ID_b79a2d4a_ID_710cdb6530/truth/labels.ome.zarr": "8f121d601ff8ed390b6383d1d1f0c982e5c75b2e0b3d1b7d52ecaa498b79f881",
+ "ID_ba3a77dd_ID_70715be365/image.ome.zarr": "3be40c7580ea8233cc10de4647fecec7346b30aaf84ef7564ababb51bf5240d3",
+ "ID_ba3a77dd_ID_70715be365/truth/labels.ome.zarr": "26ee54039770a06f5b60b8b1d641225cbeb8212ae6f284ada2ab3c208b03ae51"
+}

@@ -1,0 +1,125 @@
+{
+ "title": "BBBC050, nuclei of mouse embryonic cells",
+ "description": "A three-dimensional fluorescence volume of an early mouse embryo at one annotated time point, its manually annotated nuclei merged into one foreground label (BBBC050).",
+ "task": "segmentation",
+ "anatomy": "cell",
+ "modalities": [
+  "fluorescence"
+ ],
+ "unit": "µm",
+ "aligned": true,
+ "split": "The 10 test volumes are time points of the provider's four test embryos, Emb1 to Emb4, drawn with seed 2026 and stratified by embryo; four embryos cannot give ten independent subjects, so the set stays as drawn under the 10% rule. The 11 development cases are one seeded time point from each of the provider's eleven training embryos: no embryo crosses the provider split.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "Emb1": [
+    "test_Emb1_t401",
+    "test_Emb1_t201",
+    "test_Emb1_t001",
+    "test_Emb1_t501",
+    "test_Emb1_t101",
+    "test_Emb1_t301",
+    "test_Emb1_t251",
+    "test_Emb1_t051",
+    "test_Emb1_t451",
+    "test_Emb1_t151",
+    "test_Emb1_t351"
+   ],
+   "Emb2": [
+    "test_Emb2_t451",
+    "test_Emb2_t051",
+    "test_Emb2_t251",
+    "test_Emb2_t351",
+    "test_Emb2_t151",
+    "test_Emb2_t001",
+    "test_Emb2_t201",
+    "test_Emb2_t401",
+    "test_Emb2_t301",
+    "test_Emb2_t101",
+    "test_Emb2_t501"
+   ],
+   "Emb3": [
+    "test_Emb3_t451",
+    "test_Emb3_t051",
+    "test_Emb3_t251",
+    "test_Emb3_t351",
+    "test_Emb3_t151",
+    "test_Emb3_t001",
+    "test_Emb3_t201",
+    "test_Emb3_t401",
+    "test_Emb3_t301",
+    "test_Emb3_t101",
+    "test_Emb3_t501"
+   ],
+   "Emb4": [
+    "test_Emb4_t351",
+    "test_Emb4_t151",
+    "test_Emb4_t051",
+    "test_Emb4_t251",
+    "test_Emb4_t451",
+    "test_Emb4_t501",
+    "test_Emb4_t301",
+    "test_Emb4_t101",
+    "test_Emb4_t401",
+    "test_Emb4_t001",
+    "test_Emb4_t201"
+   ]
+  }
+ },
+ "cases": [
+  "test_Emb1_t051",
+  "test_Emb1_t101",
+  "test_Emb1_t351",
+  "test_Emb2_t101",
+  "test_Emb2_t301",
+  "test_Emb2_t501",
+  "test_Emb3_t101",
+  "test_Emb3_t301",
+  "test_Emb4_t201",
+  "test_Emb4_t401"
+ ],
+ "development": [
+  "train_Emb09_t001",
+  "train_Emb06_t301",
+  "train_Emb03_t051",
+  "train_Emb08_t051",
+  "train_Emb07_t451",
+  "train_Emb04_t451",
+  "train_Emb01_t001",
+  "train_Emb02_t001",
+  "train_Emb10_t351",
+  "train_Emb11_t301",
+  "train_Emb05_t151"
+ ],
+ "truth": {
+  "labels": {
+   "1": "nucleus"
+  },
+  "labels_about": "all nonzero instances of the manually annotated GroundTruth_QCANet map, merged into one nuclei foreground label",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://bbbc.broadinstitute.org/BBBC050",
+  "https://doi.org/10.1038/s41540-020-00152-8"
+ ],
+ "access": "open",
+ "licence": "CC BY 3.0",
+ "spdx": "CC-BY-3.0",
+ "use": "open",
+ "licence_note": "The BBBC050 provider page licenses images and ground truth under CC BY 3.0, with commercial use allowed, and requests citation of BBBC050, Tokuoka et al. (2020), and the Broad Bioimage Benchmark Collection.",
+ "notes": [
+  "Imaging. The training embryos were imaged on IX71 with H2B-mRFP1 and the test embryos on CV1000 with H2B-mCherry, at published spacings of (0.8, 0.8, 1.75) and (0.8, 0.8, 2.0) micrometres. The TIFF headers carry no spacing: prepare.py assigns the published values without resampling.",
+  "Truth. Only the whole-nucleus instance maps are used, all positive IDs merged: this is semantic nuclei segmentation, not instance separation or tracking.",
+  "Ranked apart. The test set holds four embryos, not ten independent subjects, and the time points of one embryo are correlated."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

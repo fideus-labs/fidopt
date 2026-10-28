@@ -1,0 +1,171 @@
+{
+ "title": "RCC-AID",
+ "description": "Contrast-enhanced abdominal CT of a patient with a clear cell, papillary or chromophobe renal cell carcinoma (TCGA-KIRC, TCGA-KIRP, TCGA-KICH), kidneys, masses and cysts segmented by a model and corrected by students (RCC-AID).",
+ "task": "segmentation",
+ "anatomy": "abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test patients drawn with seed 2026 by collection (8 TCGA-KIRC, 1 TCGA-KIRP, 1 TCGA-KICH) among the 78 of the 91 annotated patients the corpus cannot hold elsewhere, one CT each, then 10 development patients, the last of the same seeded order. Left out: the 4 patients whose CT and MR L2R_AbdomenMRCT holds and 9 others with an MR series in the Imaging Data Commons. The provider gives no split.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "TCGA-KIRC": [
+    "TCGA-B0-5097",
+    "TCGA-B0-5115",
+    "TCGA-B8-4148",
+    "TCGA-B8-4154",
+    "TCGA-B8-4619",
+    "TCGA-B8-4620",
+    "TCGA-B8-5164",
+    "TCGA-B8-5165",
+    "TCGA-B8-5549",
+    "TCGA-B8-A54G",
+    "TCGA-BP-4345",
+    "TCGA-BP-4347",
+    "TCGA-BP-4352",
+    "TCGA-BP-4353",
+    "TCGA-BP-4768",
+    "TCGA-BP-4770",
+    "TCGA-BP-4777",
+    "TCGA-BP-4784",
+    "TCGA-BP-4789",
+    "TCGA-BP-4790",
+    "TCGA-BP-4797",
+    "TCGA-BP-4962",
+    "TCGA-BP-4965",
+    "TCGA-BP-4970",
+    "TCGA-BP-4971",
+    "TCGA-BP-4975",
+    "TCGA-BP-4977",
+    "TCGA-BP-4986",
+    "TCGA-BP-4995",
+    "TCGA-BP-5001",
+    "TCGA-BP-5004",
+    "TCGA-BP-5009",
+    "TCGA-BP-5184",
+    "TCGA-BP-5186",
+    "TCGA-BP-5196",
+    "TCGA-CJ-4635",
+    "TCGA-CJ-4870",
+    "TCGA-CJ-4893",
+    "TCGA-CJ-4894",
+    "TCGA-CJ-4897",
+    "TCGA-CJ-4902",
+    "TCGA-CJ-4918",
+    "TCGA-CJ-5679",
+    "TCGA-CJ-5686",
+    "TCGA-CW-5589",
+    "TCGA-CW-5590",
+    "TCGA-CW-6088",
+    "TCGA-CZ-4858",
+    "TCGA-CZ-4859",
+    "TCGA-CZ-4866",
+    "TCGA-CZ-5451",
+    "TCGA-CZ-5452",
+    "TCGA-CZ-5984",
+    "TCGA-DV-5565",
+    "TCGA-DV-5567",
+    "TCGA-DV-5568",
+    "TCGA-DV-5574",
+    "TCGA-DV-A4W0"
+   ],
+   "TCGA-KIRP": [
+    "TCGA-B9-4114",
+    "TCGA-B9-4117",
+    "TCGA-B9-4617",
+    "TCGA-B9-5156",
+    "TCGA-DW-5560",
+    "TCGA-DW-7840",
+    "TCGA-G7-6792",
+    "TCGA-G7-6796",
+    "TCGA-G7-7501",
+    "TCGA-G7-A8LB"
+   ],
+   "TCGA-KICH": [
+    "TCGA-KM-8440",
+    "TCGA-KM-8441",
+    "TCGA-KM-8442",
+    "TCGA-KM-8443",
+    "TCGA-KM-8639",
+    "TCGA-KN-8419",
+    "TCGA-KN-8422",
+    "TCGA-KN-8424",
+    "TCGA-KN-8425",
+    "TCGA-KN-8430"
+   ]
+  }
+ },
+ "development": [
+  "TCGA-CZ-5451",
+  "TCGA-BP-4789",
+  "TCGA-B9-4117",
+  "TCGA-BP-4965",
+  "TCGA-BP-4971",
+  "TCGA-KN-8424",
+  "TCGA-B0-5097",
+  "TCGA-BP-4995",
+  "TCGA-CW-6088",
+  "TCGA-BP-4768"
+ ],
+ "truth": {
+  "labels": {
+   "1": "kidneys",
+   "2": "kidney_tumour",
+   "3": "kidney_cyst"
+  },
+  "labels_about": "RCC-AID's label map, one class each: 1 the kidneys without the masses and cysts, 2 the renal masses, 3 the renal cysts. A segmentation model made the first kidney and lesion masks; two trained students checked and corrected them and annotated the tumours and cysts, a board-certified radiologist checking the uncertain cases (the paper's abstract). IDC converted the NIfTI masks to DICOM label map segmentations, every segment marked SEMIAUTOMATIC.",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.5281/zenodo.22284133",
+  "https://doi.org/10.5281/zenodo.20719257",
+  "https://doi.org/10.59275/j.melba.2026-2dg2",
+  "https://www.citedrive.com/en/discovery/rcc-aid-renal-cell-carcinoma-ai-dataset-for-medical-imaging-research/",
+  "https://doi.org/10.64898/2026.04.22.26351451",
+  "https://portal.imaging.datacommons.cancer.gov/",
+  "https://pypi.org/project/idc-index-data/25.0.0/",
+  "https://doi.org/10.7937/K9/TCIA.2016.V6PBVTDR",
+  "https://doi.org/10.7937/K9/TCIA.2016.ACWOGBEF",
+  "https://doi.org/10.7937/K9/TCIA.2016.YU3RBCZN",
+  "https://services.cancerimagingarchive.net/nbia-api/services/v1/getSeries?Collection=TCGA-KIRC"
+ ],
+ "access": "open",
+ "licence": "CC BY 3.0 (TCIA TCGA CTs) and CC BY 4.0 (RCC-AID annotations, IDC's DICOM conversion)",
+ "spdx": "CC-BY-3.0 AND CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The annotations are read from IDC's DICOM conversion (analysis result rcc_aid, doi.org/10.5281/zenodo.22284133), which IDC's index (idc-index-data 25.0.0) gives under CC BY 4.0, every one of its 129 series; the CTs from TCIA's NBIA API, which gives CC BY 3.0 for the TCGA collections (CC BY 3.0 Unported on the series read, and in IDC's index for all CTs of TCGA-KIRC, TCGA-KIRP and TCGA-KICH). The original RCC-AID record (doi.org/10.5281/zenodo.20719257, version 2.0.0), read through its DataCite metadata on 2026-10-14 since Zenodo refused this network, gives CC BY 4.0 in its rights and, in its description, CC BY 4.0 for the segmentation annotations and TCIA's CC BY 3.0 for its NIfTI images and metadata.csv; the same metadata gives IDC's conversion CC BY 4.0. To be read once more on Zenodo's page before a public release. The citations asked: the MELBA paper, the RCC-AID record, IDC's conversion and the three TCGA collections.",
+ "notes": [
+  "Pool. RCC-AID kept 129 contrast-enhanced CTs of 91 patients from TCGA's 1,915 renal CT scans, by metadata and a reader study; 38 of the 129 hold a cyst. A preprint counts 142 CTs of 101 patients in an earlier record; the files used are IDC release 25's 129, read as DICOM label maps.",
+  "Cases. A case is a patient's earliest study, then the venous, arterial or delayed phase in that order, then the file name, cut to the slices the segmentation covers. The 10 test CTs are 5 venous, 3 arterial and 2 delayed, slices 1 to 5 mm apart, in Hounsfield units with the scanner's padding at -3024 or -3027.",
+  "Truth. A model's masks corrected by two trained students, a radiologist seeing only the cases they marked uncertain; no agreement between readers is published. It passes the bar of a main leaderboard with these limits. The kidney label stops where the annotated slices stop and is one class, its sides left to the scorer's merge of kidney_left and kidney_right.",
+  "Scans. They are what the clinics acquired, not always before surgery: development case TCGA-CW-6088 follows a right nephrectomy. The test masses hold 7.4 to 440 ml (median 56); one test case holds a cyst (TCGA-KM-8442, 1.2 ml).",
+  "Checks. Seven cases looked at one by one show the labels on the kidneys, the masses on renal masses and the cysts on fluid-dense renal lesions. TotalSegmentator 2.18.0 on TCGA-B9-4617 scores a kidney Dice of 0.94, and on it and TCGA-BP-4352 puts the mass in the kidney on the side the label gives.",
+  "Room. Moved by one voxel in plane, the test masks keep a Dice of 0.95 to 0.99 for the masses and 0.96 to 0.98 for the kidneys; moved by one slice, 0.70 to 0.98 and 0.87 to 0.97. The surface Dice is at 1 mm, the provider giving no tolerance.",
+  "Overlap. Checked by the patient IDs of every descriptor and prepare.py: no other of the 91 appears elsewhere. The 9 with an IDC MR are left out because TotalSegMR and LiverSegmentsMR hold IDC MR whose patients are not all identified. KiTSCT and AorticTreeCTA (C4KC-KiTS) and CPTACCCRCC_Seg (CPTAC-CCRCC) are other collections with other patient IDs; SAROSBodyCT draws no TCGA kidney collection.",
+  "Public labels. The annotations are public since 2026: a network trained on them may have seen the test cases."
+ ],
+ "cases": [
+  "TCGA-B8-4619",
+  "TCGA-B8-5164",
+  "TCGA-B8-5549",
+  "TCGA-B9-4617",
+  "TCGA-BP-4352",
+  "TCGA-BP-4797",
+  "TCGA-BP-4977",
+  "TCGA-BP-5001",
+  "TCGA-CZ-5984",
+  "TCGA-KM-8442"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

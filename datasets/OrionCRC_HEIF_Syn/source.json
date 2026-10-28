@@ -1,0 +1,202 @@
+{
+ "CRC02": {
+  "he": "data/CRC02/18459_LSP10364_US_SCAN_OR_001__092347-registered.ome.tif",
+  "he_etag": "39b65f2416e4a33e55c718b7d8f092a6-90",
+  "if": "data/CRC02/P37_S30_A24_C59kX_E15_20220106_014319_409148-zlib.ome.tiff",
+  "if_etag": "c8dbaaa3e68846fa22a8818b83f2d3c1-8755",
+  "roi": [
+   10240,
+   19456
+  ]
+ },
+ "CRC05": {
+  "he": "data/CRC05/18459_LSP10397_US_SCAN_OR_001__091631-registered.ome.tif",
+  "he_etag": "8f90291bf1568d0d27ab7c9f7fb8c3f4-136",
+  "if": "data/CRC05/P37_S33_A24_C59kX_E15_20220107_180446_881530-zlib.ome.tiff",
+  "if_etag": "a0d306e28351f4ac8b376b8d88851a00-7718",
+  "roi": [
+   49152,
+   22528
+  ]
+ },
+ "CRC06": {
+  "he": "data/CRC06/18459_LSP10408_US_SCAN_OR_001__092559-registered.ome.tif",
+  "he_etag": "9ac3b528707ad616e12ce7ceb026d29d-91",
+  "if": "data/CRC06/P37_S34_A24_C59kX_E15_20220107_202112_212579-zlib.ome.tiff",
+  "if_etag": "fcf90aa9f2c95c7e72435ee11b329ef0-5170",
+  "roi": [
+   31744,
+   50176
+  ]
+ },
+ "CRC08": {
+  "he": "data/CRC08/19510_C8_US_SCAN_OR_001__150825-registered.ome.tif",
+  "he_etag": "6c2434b8a6026d1d6ad5dd388b57bc6c-86",
+  "if": "data/CRC08/P37_S57_Full_A24_C59nX_E15_20220224_011032_774034-zlib.ome.tiff",
+  "if_etag": "0898c4e5750a467e079b07703031f8ca-9087",
+  "roi": [
+   18432,
+   48128
+  ]
+ },
+ "CRC09": {
+  "he": "data/CRC09/18459_LSP10441_US_SCAN_OR_001__091844-registered.ome.tif",
+  "he_etag": "9cc99b7744d3e2eb2579baf5723cbe9e-106",
+  "if": "data/CRC09/P37_S37_A24_C59kX_E15_20220108_012113_953544-zlib.ome.tiff",
+  "if_etag": "523ca44ed54613ae7b8f029159986231-6099",
+  "roi": [
+   32768,
+   8192
+  ]
+ },
+ "CRC11": {
+  "he": "data/CRC11/19510_C11_US_SCAN_OR_001__151039-registered.ome.tif",
+  "he_etag": "792b66756007e1efc0ef61a5090eb8bf-70",
+  "if": "data/CRC11/P37_S43_Full_A24_C59mX_E15_20220128_171510_544056-zlib.ome.tiff",
+  "if_etag": "14c82313c6507a1ea159f4193a9dedb1-5461",
+  "roi": [
+   20480,
+   31744
+  ]
+ },
+ "CRC13": {
+  "he": "data/CRC13/19510_C13_US_SCAN_OR_001__151503-registered.ome.tif",
+  "he_etag": "fb4cf30ba571dba62017a21af32f3868-115",
+  "if": "data/CRC13/P37_S45_Full_A24_C59mX_E15_20220128_171409_633341-zlib.ome.tiff",
+  "if_etag": "6ff0d23de84b0b1cf0add7d6a7b91862-6145",
+  "roi": [
+   36864,
+   35840
+  ]
+ },
+ "CRC15": {
+  "he": "data/CRC15/19510_C15_US_SCAN_OR_001__152234-registered.ome.tif",
+  "he_etag": "40326d32bd19ecadffd3f512ff0e343d-128",
+  "if": "data/CRC15/P37_S47_Full_A24_C59mX_E15_20220128_020654_901143-zlib.ome.tiff",
+  "if_etag": "8f31466538c5edbbf3a3d1aec7d7b94b-6690",
+  "roi": [
+   1024,
+   17408
+  ]
+ },
+ "CRC16": {
+  "he": "data/CRC16/19510_C16_US_SCAN_OR_001__152020-registered.ome.tif",
+  "he_etag": "5248bb4b3ee1c88253d167a5c19cb813-207",
+  "if": "data/CRC16/P37_S48_Full_A24_C59mX_E15_20220129_015105_865195-zlib.ome.tiff",
+  "if_etag": "64a1e8469d5e9d963c57b4f0fd81e787-9011",
+  "roi": [
+   65536,
+   54272
+  ]
+ },
+ "CRC17": {
+  "he": "data/CRC17/19510_C17_US_SCAN_OR_001__152525-registered.ome.tif",
+  "he_etag": "284e1a05df9752ea34ffed0426af2778-191",
+  "if": "data/CRC17/P37_S49_Full_A24_C59mX_E15_20220129_015121_911264-zlib.ome.tiff",
+  "if_etag": "9e3dbd8b06b9b7fb853633fe34753ec6-9396",
+  "roi": [
+   47104,
+   53248
+  ]
+ },
+ "CRC18": {
+  "he": "data/CRC18/19510_C18_US_SCAN_OR_001__152757-registered.ome.tif",
+  "he_etag": "27d2e4b6d5e0a347329354b418d443eb-143",
+  "if": "data/CRC18/P37_S50_Full_A24_C59mX_E15_20220129_015242_755602-zlib.ome.tiff",
+  "if_etag": "6fd1102a0c628025760eb565c67050f4-7505",
+  "roi": [
+   18432,
+   19456
+  ]
+ },
+ "CRC19": {
+  "he": "data/CRC19/19510_C19_US_SCAN_OR_001__153041-registered.ome.tif",
+  "he_etag": "037aa1234bba13ff7807bd6580b7f6f0-133",
+  "if": "data/CRC19/P37_S51_Full_A24_C59mX_E15_20220129_015300_669681-zlib.ome.tiff",
+  "if_etag": "b828aa9c17ccdb6fb95e00f2adff0675-7430",
+  "roi": [
+   23552,
+   34816
+  ]
+ },
+ "CRC20": {
+  "he": "data/CRC20/19510_C20_US_SCAN_OR_001__153341-registered.ome.tif",
+  "he_etag": "376471e08a52a7765b28e7fef95a23c9-156",
+  "if": "data/CRC20/P37_S52_Full_A24_C59mX_E15_20220129_015324_574779-zlib.ome.tiff",
+  "if_etag": "ead88525f22c4543e319687bd570cdf4-8110",
+  "roi": [
+   32768,
+   37888
+  ]
+ },
+ "CRC24": {
+  "he": "data/CRC24/19510_C24_US_SCAN_OR_001__091904-registered.ome.tif",
+  "he_etag": "ff06c045faf6b4e68dfee2b105463f98-148",
+  "if": "data/CRC24/P37_S61_Full_A24_C59nX_E15_20220224_011149_079291-zlib.ome.tiff",
+  "if_etag": "1edce30c859eea2659295bae16296002-7983",
+  "roi": [
+   37888,
+   13312
+  ]
+ },
+ "CRC25": {
+  "he": "data/CRC25/19510_C25_US_SCAN_OR_001__154712-registered.ome.tif",
+  "he_etag": "b8901838463e1b08496e7f506db34e32-109",
+  "if": "data/CRC25/P37_S62_Full_A24_C59nX_E15_20220224_011204_784145-zlib.ome.tiff",
+  "if_etag": "9c3a82fc2ce16ebcd80c4a31dbe5cb8c-7141",
+  "roi": [
+   83968,
+   7168
+  ]
+ },
+ "CRC32": {
+  "he": "data/CRC32/19510_C32_US_SCAN_OR_001__160434-registered.ome.tif",
+  "he_etag": "823286ca23a7deae44664665e85804a3-137",
+  "if": "data/CRC32/P37_S75_Full_A24_C59qX_E15_20220302_235001_586560-zlib.ome.tiff",
+  "if_etag": "4c58ad5ecddeb3497ce187f2ea222eb7-7142",
+  "roi": [
+   65536,
+   11264
+  ]
+ },
+ "CRC35": {
+  "he": "data/CRC35/19510_C35_US_SCAN_OR_001__161209-registered.ome.tif",
+  "he_etag": "dc44c1f53908f7ad5d8f7fd2c4005355-130",
+  "if": "data/CRC35/P37_S78_Full_A24_C59qX_E15_20220302_235239_498836-zlib.ome.tiff",
+  "if_etag": "80a48dbdd318460c815c3f818db3ced1-6910",
+  "roi": [
+   47104,
+   46080
+  ]
+ },
+ "CRC36": {
+  "he": "data/CRC36/19510_C36_US_SCAN_OR_001__161442-registered.ome.tif",
+  "he_etag": "47b5ea277137fc6966e3a07a48e1a11d-87",
+  "if": "data/CRC36/P37_S79_Full_A24_C59qX_E15_20220302_235254_496641-zlib.ome.tiff",
+  "if_etag": "09bc465efd2363368f4961b37734fde0-6283",
+  "roi": [
+   62464,
+   45056
+  ]
+ },
+ "CRC37": {
+  "he": "data/CRC37/19510_C37_US_SCAN_OR_001__161733-registered.ome.tif",
+  "he_etag": "c4b26f0deb3e410988802fa971ea6525-159",
+  "if": "data/CRC37/P37_S80_Full_A24_C59qX_E15_20220307_235159_333000-zlib.ome.tiff",
+  "if_etag": "2a7d6d9949fc89fbf27136e9ee2ea101-8554",
+  "roi": [
+   29696,
+   37888
+  ]
+ },
+ "CRC40": {
+  "he": "data/CRC40/19510_P37-S83_C40_US_SCAN_OR_001__163912-registered.ome.tif",
+  "he_etag": "01ef0dcfb479aefb302b0eab3657851b-112",
+  "if": "data/CRC40/P37_S83_Full_A24_C59qX_E15_20220304_200429_490805-zlib.ome.tiff",
+  "if_etag": "e4f0b406c3e54e1357671b2b46f94e6e-5615",
+  "roi": [
+   39936,
+   37888
+  ]
+ }
+}

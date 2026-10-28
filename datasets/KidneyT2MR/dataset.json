@@ -1,0 +1,75 @@
+{
+ "title": "T2-weighted Kidney MRI",
+ "description": "Coronal T2-weighted MR of the kidneys of a healthy volunteer or a patient with chronic kidney disease, both kidneys traced by hand as one label (University of Nottingham, Daniel et al. 2021).",
+ "task": "segmentation",
+ "anatomy": "abdomen",
+ "modalities": [
+  "mr"
+ ],
+ "aligned": true,
+ "split": "The provider's test set: the ten subjects it held out to test its network, 5 healthy and 5 CKD, the first of their five scans each. 10 development cases, ten of the 50 others in the seeded order, 7 healthy and 3 CKD; with the test set fixed by the provider, the draw has no strata.",
+ "development": [
+  "HC_16",
+  "HC_02",
+  "CKD_20",
+  "HC_11",
+  "HC_04",
+  "CKD_07",
+  "HC_23",
+  "CKD_15",
+  "HC_09",
+  "HC_07"
+ ],
+ "truth": {
+  "labels": {
+   "1": "kidneys"
+  },
+  "labels_about": "both kidneys under one label, traced by hand by one of three trained observers, the renal hilum and cysts left out",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/5153568",
+  "https://doi.org/10.1002/mrm.28768",
+  "https://github.com/alexdaniel654/Renal_Segmentor"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Scans. A coronal 2D HASTE on a 3 T Philips Ingenia, tuned for the contrast around the kidneys, in one breath-hold of 17 to 23 s: 13 slices of 1.46 x 1.46 mm, 5 mm thick and 5.5 mm apart. The values are the files' own floats, without a unit. The headers' axes are right, checked on the anatomy.",
+  "Subjects. 30 healthy volunteers and 30 patients with chronic kidney disease, stages 1 to 5, whose kidneys often hold cysts.",
+  "Truth. Each subject's mask was drawn by hand in MRIcron by one of three trained observers, the renal hilum and cysts left out. The files hold one label for both kidneys, so a method's kidney_left and kidney_right are merged before scoring, and a swapped side goes unseen.",
+  "Room. On four healthy test subjects traced by all three observers, two observers agree at a Dice of 0.93 to 0.94 and an HD95 of 3.6 to 5.8 mm, the left kidney a little less, its border with the spleen faint. A method at a Dice of 0.93 is as close to the truth as a second observer.",
+  "Split. The provider trained its network, Renal_Segmentor, on the 50 subjects scanned once, and tested it on the ten scanned five times in one session, placed again between scans. Only the first scan of each test subject is in the corpus, so no subject is in both test and development.",
+  "Surfaces. The slices are 5.5 mm apart: front to back a kidney's surface is known to a slice, so the HD95 and the surface Dice at 1 mm, the provider giving no tolerance, move by whole slices there.",
+  "Outside numbers. The provider's network scored a Dice of 0.93 on all five scans of the ten test subjects: the same subjects, on five scans each where the corpus holds one. A model trained on the whole record has seen the test scans."
+ ],
+ "cases": [
+  "CKD_26",
+  "CKD_27",
+  "CKD_28",
+  "CKD_29",
+  "CKD_30",
+  "HC_26",
+  "HC_27",
+  "HC_28",
+  "HC_29",
+  "HC_30"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "T2W.nii.gz",
+   "labels": "T2W_mask.nii.gz"
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "registration",
+   "how": "the five scans of each of ten subjects in one session, placed again between scans, a kidney mask on each"
+  }
+ ]
+}

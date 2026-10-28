@@ -1,0 +1,102 @@
+{
+ "title": "Vestibular-Schwannoma-SEG",
+ "description": "High-resolution T2 (fixed) and contrast-enhanced T1 (moving) MR of the head of one patient with a vestibular schwannoma, from one Gamma Knife session in a stereotactic frame, the T1 deformed by a known warp (Vestibular-Schwannoma-SEG).",
+ "anatomy": "brain",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "contrasts": [
+  "T2",
+  "T1 with contrast"
+ ],
+ "aligned": true,
+ "split": "12 test pairs drawn with seed 2026 from a pool of 124 patients, then 11 development pairs. Of the 242 patients, the pool keeps the 140 with both series on NBIA and a contour named cochlea, so every case is scored at two places, less the 15 of VestibularSchwannoma_T1T2_Syn, so no image is in two datasets, and VS-SEG-026, once one of its development patients.",
+ "draw": {
+  "seed": 2026,
+  "count": 12
+ },
+ "development": [
+  "VS-SEG-001",
+  "VS-SEG-002",
+  "VS-SEG-003",
+  "VS-SEG-230",
+  "VS-SEG-019",
+  "VS-SEG-149",
+  "VS-SEG-045",
+  "VS-SEG-050",
+  "VS-SEG-165",
+  "VS-SEG-093",
+  "VS-SEG-071"
+ ],
+ "truth": {
+  "labels": {
+   "1": "vestibular_schwannoma",
+   "2": "cochlea"
+  },
+  "labels_about": "the tumour and the cochlea, drawn once by the treating neurosurgeon and physicist and exported into each image by the planning software, then carried through the known deformation",
+  "landmarks": "300 points drawn inside the head of the fixed image, paired through the known deformation",
+  "quality": {
+   "labels": "synthetic",
+   "landmarks": "synthetic"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/vestibular-schwannoma-seg/",
+  "https://doi.org/10.7937/TCIA.9YTJ-5Q73",
+  "https://doi.org/10.1038/s41597-021-01064-w",
+  "https://github.com/KCL-BMEIS/VS_Seg"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "notes": [
+  "Truth. As delivered the two series are within 0.4 mm of the frame transform (1.4 mm at most) and leave nothing to register, so the corpus deforms the T1 by a known cubic B-spline (knots 40 mm apart, coefficients within 15 mm, datasets/VestibularSchwannoma/warp/). The labels are warped with the image, and 300 points drawn in the fixed image's head are paired through the transform, every pair inside both images.",
+  "Labels. The treating neurosurgeon and physicist contoured the tumour and the cochlea once, in consensus, and Leksell GammaPlan exported them into the other image through the transform it computed from the frame's fiducials. Label 1 is the case's first structure, the tumour; later volumes and *Skull are left out.",
+  "Label margin. Each label is its image's RT structure set, a contour drawn on the other image interpolated onto this one's slices. Through the frame transform the two maps overlap at a Dice of 0.84 on the 12 test pairs (tumour 0.93, cochlea 0.74), against 0.79 as delivered: label scores move within that margin, while the landmarks are exact.",
+  "Frame error. The provider does not state the fiducial registration's accuracy, and one affine transform cannot hold a difference of distortion between the sequences: errors are measured against that transform, not the anatomy, and its residual, 0.4 mm on average, stays in the truth.",
+  "Alignment. As delivered the two series share the scanner's frame with the head fixed, 0.06 to 1.42 mm from the frame transform at the contour points (0.37 mm on average); each image keeps its own grid and the field is asked on the T2's. With the known warp the 12 test pairs start at a TRE of 4.70 mm (4.26 to 5.03) and a label Dice of 0.25 (0.00 to 0.55), tumour 0.45 and cochlea 0.06.",
+  "Scope. The board measures how well a method recovers a synthetic smooth deformation between two MR contrasts of one head, not a real one; its labels are small targets, the tumour and the cochlea.",
+  "Field of view. The T2's field lies inside the T1's but for up to 7 mm at the edge of the slice and 2 mm below. Both images show the indicator box's fiducials at the edges of the slices."
+ ],
+ "cases": [
+  "VS-SEG-004",
+  "VS-SEG-005",
+  "VS-SEG-012",
+  "VS-SEG-043",
+  "VS-SEG-091",
+  "VS-SEG-124",
+  "VS-SEG-146",
+  "VS-SEG-172",
+  "VS-SEG-182",
+  "VS-SEG-202",
+  "VS-SEG-210",
+  "VS-SEG-234"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_T2.nii.gz",
+   "moving": "moving_T1.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "open",
+ "warp": {
+  "amplitude_mm": 15,
+  "spacing_mm": 40,
+  "points": 300
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn by people on one image and carried by the known warp"
+  },
+  {
+   "task": "synthesis",
+   "how": "one MR contrast to another (the two contrasts of one session) of the same patient, aligned by construction before the known warp"
+  }
+ ]
+}

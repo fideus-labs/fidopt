@@ -1,0 +1,76 @@
+{
+ "title": "PENGWIN CT",
+ "description": "Pelvic CT of a patient with a pelvic fracture before reduction surgery, from six medical centres in China, with the sacrum and the two hip bones labelled (PENGWIN 2024 challenge, task 1).",
+ "task": "segmentation",
+ "anatomy": "pelvis",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test CTs drawn with seed 2026 among the 90 of the public training set outside development, and 10 development CTs. One CT a patient; the dataset names no centre or fracture type, so the draw has no strata. The challenge's 20 validation and 30 test CTs are not public.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "truth": {
+  "labels": {
+   "1": "sacrum",
+   "2": "hip_left",
+   "3": "hip_right"
+  },
+  "labels_about": "the sacrum (1), the left hip bone (2) and the right hip bone (3), each the union of the dataset's fragments of that bone (prepare.py): a network's draft of the three bones corrected by hand and cut into fragments by hand, by two annotators independently, the better of the two chosen by a senior orthopaedic expert",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/10927452",
+  "https://pengwin.grand-challenge.org/",
+  "https://arxiv.org/abs/2504.02382",
+  "https://github.com/YzzLiu/PENGWIN-example-algorithm/blob/main/evaluation_CT_core.py"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The Zenodo record says CC BY 4.0; the challenge's summary paper (Sang et al., arXiv 2504.02382v2, section III-B1) says the CT training set is public under CC BY-NC-SA. The corpus follows the record, as for AMOS; the owner of the benchmark decides before any commercial use.",
+ "notes": [
+  "Pool. 150 patients aged 16 to 94, scanned before surgery on seven scanner models, without significant artefact, cropped to the pelvis; the challenge's 100 training CTs are public. The CTs are the provider's files unchanged, in Hounsfield units, some reading -2048 or below outside the scanner's field of view.",
+  "Labels. The dataset labels each fragment of a broken bone. prepare.py merges each bone's fragments into sacrum (1), hip_left (2) and hip_right (3), as the challenge's anatomy scores do: a fragment has no name that holds across patients. What is scored is each bone of a broken pelvis, fracture lines and displaced pieces included. The ten test CTs hold 4 to 9 fragments each.",
+  "Truth. An nnU-Net trained on CTPelvic1K, mostly unbroken pelvises, drew the bones; two annotators each corrected the draft and cut the fragments by hand, and a senior orthopaedic expert chose the better. Graded semi-automatic: the draft's prior may bias it, the authors write. Fragments under 500 mm³ were omitted, so a small loose piece of bone may be background.",
+  "Agreement. A third annotator redid the 30 hidden test CTs from the same draft: the three bones agreed at an IoU of 0.9996 (HD95 1.07 mm), about a millimetre at the surface, the surface Dice's tolerance.",
+  "Sides. hip_left lies on the patient's left in every case built. TotalSegmentator 2.18.0 on test case 006 scores a Dice of 0.93 for each hip bone and 0.81 for the sacrum, 0.90 once its vertebrae_S1, which the dataset's sacrum holds, is counted in.",
+  "Overlap. An image comparison with CTPelvic1K's CLINIC component found 31 shared images under other filenames, 4 of them cropped and flipped; seven built cases are CLINIC images (test 011, 041, 064, 065, 094; development 052, 067). CTPelvic1K_Clinic leaves those and other close candidates out by bone shape and finds no duplicate voxel-wise; the two still share a source cohort and are not independent populations."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "CT.mha",
+   "labels": "labels.nii.gz"
+  }
+ },
+ "cases": [
+  "006",
+  "011",
+  "027",
+  "039",
+  "041",
+  "064",
+  "065",
+  "081",
+  "094",
+  "100"
+ ],
+ "development": [
+  "017",
+  "033",
+  "055",
+  "086",
+  "075",
+  "089",
+  "052",
+  "009",
+  "067",
+  "099"
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "patch_007/image.ome.zarr": "69eae748676b88bcaeb32a6a54653446b4164310e05c4b4a9f039f71bb99765a",
+ "patch_007/truth/labels.ome.zarr": "20085e0e56d505b01de2aa26226304573aedf6fcaf4b0baf8a396a79f64b50b0",
+ "patch_008/image.ome.zarr": "8efcf6ff44419ccc4f9b83c27218e635509d003411a20556f561b38e51f2a595",
+ "patch_008/truth/labels.ome.zarr": "4896e18c9de06b7dfef93978ac47c47fc306c4543d6374bae7c50da7cf2812bd"
+}

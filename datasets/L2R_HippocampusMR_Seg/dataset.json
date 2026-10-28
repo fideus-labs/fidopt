@@ -1,0 +1,33 @@
+{
+ "title": "Hippocampus MR (Learn2Reg 2020, Task 4)",
+ "description": "MR crop around one hippocampus of one adult, with its head and its tail labelled (the Medical Segmentation Decathlon's hippocampus images, as Learn2Reg 2020 prepared them).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "L2R_HippocampusMR",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "brain",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the challenge's validation labels",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://learn2reg.grand-challenge.org/",
+  "https://github.com/MDL-UzL/L2R"
+ ],
+ "access": "open",
+ "licence": "CC BY-SA 4.0 (Medical Segmentation Decathlon)",
+ "use": "open",
+ "licence_note": "Copies and previews stay under CC BY-SA 4.0.",
+ "notes": [
+  "Cases. The fixed images of L2R_HippocampusMR's pairs. Every image of the task's validation pairs is the fixed image of exactly one pair, so each is a test case once; the training pairs' fixed images are the development cases.",
+  "Subjects. The Decathlon holds a left and a right crop of each person, and consecutive numbers 2k-1 and 2k look like one person: their intensity profiles are about ten times closer than other pairs', and the numbers missing from the release drop out two by two. Two official validation pairs, 0230 to 0231 and back, would then join the two crops of one person."
+ ]
+}

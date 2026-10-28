@@ -1,0 +1,42 @@
+{
+ "title": "HNTS-MRG 2024, pretreatment tumour segmentation",
+ "description": "Pretreatment T2 MRI of the head and neck of one patient, with consensus contours of the primary tumour and the involved lymph nodes: the native fixed images of HNTSMRG.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "HNTSMRG",
+  "images": [
+   "fixed"
+  ],
+  "labels": "tumour"
+ },
+ "anatomy": "head and neck",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "GTVp (primary tumour) and GTVn (involved lymph nodes), consensus from 3–4 independently contouring physicians using STAPLE, reviewed and corrected by a senior radiation oncologist.",
+  "quality": {
+   "labels": "expert"
+  },
+  "labels": {
+   "1": "head_neck_primary_tumour",
+   "2": "head_neck_nodal_tumour"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/11199559",
+  "https://hntsmrg24.grand-challenge.org/",
+  "https://arxiv.org/abs/2411.18585",
+  "https://doi.org/10.1007/978-3-031-83274-1_1"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0",
+ "spdx": "CC-BY-NC-4.0",
+ "use": "non-commercial",
+ "notes": [
+  "Cases. The 15 test and 13 development cases inherit HNTSMRG's patient split. Only the native fixed image and its manual or manually corrected masks are used; the moving image is not a new case.",
+  "Labels. The expert tumour labels, not the automatic organ masks used for registration. Treatment regression plays no part in this single pretreatment image task.",
+  "Overlap. The source is the challenge's public training set of 150 patients, not its unavailable official test set: a method trained on that public set must declare the overlap."
+ ],
+ "licence_note": "The Zenodo record and its LICENSE.txt give CC BY-NC 4.0; the challenge's overview paper (section 2.3) says the training data were released under CC BY 4.0. The stricter one is followed: no commercial use without the organisers' agreement (hntsmrg2024@gmail.com)."
+}

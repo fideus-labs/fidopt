@@ -1,0 +1,39 @@
+{
+ "title": "Spine-generic, spinal cord",
+ "description": "Sagittal 3D T2-weighted MR of the cervical spine of one adult, with the spinal cord segmented by a network and corrected by hand.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "SpineGeneric",
+  "images": [
+   "fixed",
+   "moving"
+  ]
+ },
+ "anatomy": "spine",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the spinal cord mask of each image (label 1): a network's output (sct_deepseg_sc) corrected by hand",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://github.com/spine-generic/data-multi-subject/tree/r20250310",
+  "https://doi.org/10.5281/zenodo.4299140",
+  "https://doi.org/10.1038/s41597-021-00941-8",
+  "https://doi.org/10.1038/s41596-021-00588-0",
+  "https://spine-generic.readthedocs.io/en/latest/analysis-pipeline.html",
+  "https://github.com/spine-generic/data-multi-subject/pull/178",
+  "https://spinalcordtoolbox.com/stable/overview/concepts/labeling-conventions.html"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "licence_note": "The repository's LICENSE (since 2021) and the Zenodo record say CC BY 4.0; its dataset_description.json still says CC0. The corpus follows CC BY 4.0.",
+ "notes": [
+  "Cases. Both images of each of SpineGeneric's pairs, as delivered: a test pair's images are test cases, a development pair's development cases.",
+  "Images. Sagittal 3D acquisitions at 0.8 mm, 56 to 64 slices across by 320 by 320, from the posterior fossa to the upper thoracic spine, defaced by the provider, as 64-bit floats. Values differ by site: up to 1700 to 4100 on most scanners, up to 1.8 million on Sherbrooke's Philips scanner. No mask is given."
+ ]
+}

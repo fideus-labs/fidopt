@@ -1,0 +1,36 @@
+{
+ "title": "Baby Open Brains, 31 structures",
+ "description": "Brain MR of one infant with the dataset's segmentation of 31 structures (Baby Open Brains).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "BOBs",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "brain",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the dataset's segmentation of each visit, 31 structures: cerebral white matter and cortex, ventricles, cerebellum, deep grey nuclei, hippocampus, amygdala, ventral diencephalon and brainstem",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://registry.opendata.aws/bobsrepository",
+  "https://doi.org/10.1038/s41597-025-05404-y",
+  "https://doi.org/10.17605/OSF.IO/WDR78",
+  "https://openneuro.org/datasets/ds005450",
+  "https://bobsrepository.readthedocs.io"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "use": "open",
+ "licence_note": "The images come from the Baby Connectome Project, whose own release on the NIMH Data Archive is under a data use agreement; BOBs, by the project's investigators, releases these 71 visits under CC BY 4.0 (dataset_description.json, the AWS registry page and the paper agree).",
+ "notes": [
+  "Cases. The fixed images of BOBs's pairs: a test pair's image is a test case, a development pair's a development case. The moving images are left out: their headers carry the pair's start, so they are not the images as delivered.",
+  "Labels. The 31 structures the protocol has the markers edit, with the ventral diencephalon (28, the left ventral diencephalon, is missing from the dataset's dseg.tsv). prepare.py sets the other values to 0: vessels, choroid plexus, CSF, white matter hypointensities, optic chiasm, vermis and the cerebral and cerebellar exteriors, which are outside the protocol and come and go between visits."
+ ]
+}

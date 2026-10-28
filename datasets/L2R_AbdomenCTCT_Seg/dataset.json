@@ -1,0 +1,45 @@
+{
+ "title": "Abdomen CT (Learn2Reg 2020, Task 3)",
+ "description": "Abdominal CT of one patient with 13 organs labelled (the Learn2Reg 2020 abdomen task, from the Multi-Atlas Labeling Beyond the Cranial Vault challenge).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "L2R_AbdomenCTCT",
+  "images": [
+   "fixed",
+   "moving"
+  ]
+ },
+ "anatomy": "abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "truth": {
+  "labels_about": "the challenge's validation labels",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://learn2reg.grand-challenge.org/",
+  "https://github.com/MDL-UzL/L2R"
+ ],
+ "access": "open",
+ "licence": "unclear: the BTCV terms on Synapse are not public",
+ "use": "ask",
+ "licence_note": "Learn2Reg states no licence; its CT come from BTCV (Synapse syn3193805), whose terms need a login. Ask the Landman lab or Learn2Reg before redistributing images or any commercial use.",
+ "cases": [
+  "0001_0000_0004_0000/fixed",
+  "0001_0000_0004_0000/moving",
+  "0001_0000_0007_0000/moving",
+  "0001_0000_0010_0000/moving",
+  "0001_0000_0013_0000/moving",
+  "0001_0000_0016_0000/moving",
+  "0001_0000_0019_0000/moving",
+  "0001_0000_0022_0000/moving",
+  "0001_0000_0025_0000/moving",
+  "0001_0000_0028_0000/moving"
+ ],
+ "notes": [
+  "Cases. The test cases are the ten images of L2R_AbdomenCTCT's validation pairs, each taken once and named after the first pair that holds it; the 45 pairs join them two by two. The development cases are both images of L2R_AbdomenCTCT's development pairs."
+ ]
+}

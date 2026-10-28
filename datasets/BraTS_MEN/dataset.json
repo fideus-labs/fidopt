@@ -1,0 +1,130 @@
+{
+ "title": "BraTS 2023 meningioma",
+ "description": "Pre-operative brain MR of a patient with a meningioma, T1, T1Gd, T2 and FLAIR as one four-channel image, with the non-enhancing tumour core, the surrounding FLAIR hyperintensity and the enhancing tumour labelled (ASNR-MICCAI BraTS 2023 meningioma training set, Synapse).",
+ "task": "segmentation",
+ "anatomy": "brain",
+ "modalities": [
+  "mr"
+ ],
+ "channels": [
+  "t1",
+  "t1c",
+  "t2",
+  "flair"
+ ],
+ "aligned": true,
+ "split": "30 test patients drawn with seed 2026 among the 944 patients of the 1,000 training examinations, then 30 development patients, the last of the same seeded order. A patient enters by their first examination; the clinical table names no centre, so the draw is not stratified, and the challenge's validation and test labels are not public.",
+ "draw": {
+  "seed": 2026,
+  "count": 30
+ },
+ "cases": [
+  "BraTS-MEN-00065-000",
+  "BraTS-MEN-00136-000",
+  "BraTS-MEN-00212-000",
+  "BraTS-MEN-00232-000",
+  "BraTS-MEN-00271-000",
+  "BraTS-MEN-00319-000",
+  "BraTS-MEN-00345-000",
+  "BraTS-MEN-00380-000",
+  "BraTS-MEN-00461-000",
+  "BraTS-MEN-00503-000",
+  "BraTS-MEN-00510-000",
+  "BraTS-MEN-00604-000",
+  "BraTS-MEN-00666-000",
+  "BraTS-MEN-00719-000",
+  "BraTS-MEN-00739-000",
+  "BraTS-MEN-00751-000",
+  "BraTS-MEN-00829-000",
+  "BraTS-MEN-00891-000",
+  "BraTS-MEN-00947-000",
+  "BraTS-MEN-01006-000",
+  "BraTS-MEN-01035-000",
+  "BraTS-MEN-01062-000",
+  "BraTS-MEN-01080-000",
+  "BraTS-MEN-01103-000",
+  "BraTS-MEN-01136-000",
+  "BraTS-MEN-01163-000",
+  "BraTS-MEN-01164-000",
+  "BraTS-MEN-01275-000",
+  "BraTS-MEN-01317-000",
+  "BraTS-MEN-01383-000"
+ ],
+ "development": [
+  "BraTS-MEN-01309-000",
+  "BraTS-MEN-00047-000",
+  "BraTS-MEN-00367-000",
+  "BraTS-MEN-00199-000",
+  "BraTS-MEN-00671-000",
+  "BraTS-MEN-00941-000",
+  "BraTS-MEN-01214-000",
+  "BraTS-MEN-01183-000",
+  "BraTS-MEN-01268-000",
+  "BraTS-MEN-01085-000",
+  "BraTS-MEN-00417-000",
+  "BraTS-MEN-00704-000",
+  "BraTS-MEN-00404-000",
+  "BraTS-MEN-00977-000",
+  "BraTS-MEN-00056-000",
+  "BraTS-MEN-00596-000",
+  "BraTS-MEN-01300-000",
+  "BraTS-MEN-01321-000",
+  "BraTS-MEN-01294-000",
+  "BraTS-MEN-01216-000",
+  "BraTS-MEN-00412-000",
+  "BraTS-MEN-01051-000",
+  "BraTS-MEN-00159-000",
+  "BraTS-MEN-00161-000",
+  "BraTS-MEN-00057-000",
+  "BraTS-MEN-01042-000",
+  "BraTS-MEN-00209-000",
+  "BraTS-MEN-01366-000",
+  "BraTS-MEN-00741-000",
+  "BraTS-MEN-00946-000"
+ ],
+ "truth": {
+  "labels": {
+   "1": "non_enhancing_tumour_core",
+   "2": "peritumoral_oedema",
+   "3": "enhancing_tumour"
+  },
+  "labels_about": "the dataset's three labels, 1 the non-enhancing tumour core, 2 the surrounding non-enhancing FLAIR hyperintensity, 3 the enhancing tumour: an nnU-Net pre-segmentation corrected in ITK-SNAP by annotators from medical students to neuroradiologists, every map reviewed by one board-certified neuroradiologist and returned until accepted",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://www.synapse.org/Synapse:syn51514055",
+  "https://www.synapse.org/Synapse:syn51514106",
+  "https://www.synapse.org/Synapse:syn51156910/wiki/627000",
+  "https://doi.org/10.1038/s41597-024-03350-9",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC11096318/",
+  "https://doi.org/10.48550/arXiv.2305.07642"
+ ],
+ "access": "registration",
+ "licence": "CC BY-NC 4.0 (BraTS 2023 post-challenge terms)",
+ "spdx": "CC-BY-NC-4.0",
+ "use": "non-commercial",
+ "licence_note": "The Synapse page's post-challenge terms put the BraTS 2023 data under CC BY-NC 4.0, ask for their attribution statement and the citation of the challenge paper (arXiv 2305.07642), and let Sage Bionetworks share the downloader's activity with the organisers. The Scientific Data paper's CC BY 4.0 covers the article, not the data.",
+ "notes": [
+  "Access. The archive is given only to a Synapse account that accepts the terms, so prepare.py reads a copy kept on the reference machine, checked against Synapse's MD5 of version 3 of the training archive.",
+  "Pool. 944 patients with a meningioma imaged before treatment at six US centres (Duke, Thomas Jefferson, UCSF, Yale, Penn and Missouri) on varied scanners and protocols; a patient with any other intracranial tumour was excluded. Sixteen patients have two to eight examinations: only the first enters, the 56 others stay out. The test patients are 18 to 86 years old; the table grades 13 of them 1, five 2, two 3 (one an anaplastic haemangiopericytoma) and ten not.",
+  "Images. One image of four channels a voxel, T1, T1Gd, T2, FLAIR (the files t1n, t1c, t2w, t2f), as delivered: registered to the SRI24 atlas, resampled to 1 mm and skull-stripped by the provider, 240 x 240 x 155 voxels on every case. No mask is given.",
+  "Values. Each scanner's units, untouched: the T1Gd's median in the brain runs from 68 to 447,000 over the test cases, three of them above 300,000.",
+  "Truth. An nnU-Net pre-segmentation corrected in ITK-SNAP by annotators of every experience, each map reviewed by one board-certified neuroradiologist and returned until accepted. One map a patient, no second reader and no agreement measure: graded semi-automatic.",
+  "Labels. 1 the non-enhancing tumour core, 2 the surrounding non-enhancing FLAIR hyperintensity (oedema or other change, named peritumoral_oedema), 3 the enhancing tumour, values as delivered. Each label is scored on its own, not as the challenge's nested regions, so the numbers do not compare with the challenge's. A label a case lacks scores only if a method writes it.",
+  "Tumours. The 30 test tumours hold 0.3 to 209 ml (median 11.9 ml); all have an enhancing tumour, 16 the FLAIR hyperintensity, 12 a non-enhancing core, nine all three.",
+  "Start. The whole brain given as each label scores a mean Dice of 0.025 for the enhancing tumour on the 30 test cases, 0.067 for the FLAIR hyperintensity on the 16 that hold it and 0.001 for the non-enhancing core on its 12; counting the cases without the label, where it is a false positive at 0, 0.035 and 0.000.",
+  "Room. The test labels moved by one voxel keep a mean Dice of 0.66 for the non-enhancing core, 0.84 for the FLAIR hyperintensity and 0.91 for the enhancing tumour, means of six moves; the surface Dice is at 1 mm, BraTS setting no tolerance.",
+  "Version. The FIX-V4 archive beside it is older and not applied: its 46 label maps are in version 3 byte for byte, its images differ by rounding only, and its one other map, BraTS-MEN-00364's, was revised again in version 3.",
+  "Exposure. The training labels are public: a network trained on BraTS data may have seen these patients.",
+  "Overlap. The other BraTS datasets of the corpus (BraTS2021, BraTS2021_Syn, BraTSAfrica, BraTSPEDs, BraTSReg), GliomaUTSWMR and UCSDGliomaPostMR hold gliomas, BrainMetsMR Yale's metastases and MUGliomaPostMR Missouri's gliomas, which this cohort's criteria exclude, and ExVivoMTL post-mortem lobes from Penn; PairedHeadMRCT_Syn's meningiomas are from Sun Yat-sen University and ReMINDTumourMR's tumours from Brigham and Women's, neither a centre of this cohort. On the T1Gd inside the brain, each drawn case correlates at most 0.54 with the 356 SRI24 images of those sets, where one examination in its two releases (FIX-V4 and version 3) reads 0.9998 and a case moved by a voxel 0.92; another examination of one patient reads -0.06 to 0.91, so only the cohorts tell those apart."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii",
+   "labels": "seg.nii.gz"
+  }
+ }
+}

@@ -1,0 +1,110 @@
+{
+ "title": "Pediatric thoracic dynamic MRI",
+ "description": "Free-breathing dynamic MRI of one healthy child's thorax and upper abdomen, the end-expiration (fixed) and end-inspiration (moving) volumes of one 4D image, lungs, liver, spleen and kidneys segmented at both (Virtual Growing Child).",
+ "anatomy": "thorax, abdomen",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "14 test children (10% of the 141) drawn with seed 2026, then 12 development children (10% of the 127 left): VGC264, VGC265 and VGC266 and the last nine of the seeded order. VGC548 and VGC352, whose labels hold stray slices, are kept out of development. One case a child.",
+ "draw": {
+  "seed": 2026,
+  "count": 14
+ },
+ "development": [
+  "VGC264",
+  "VGC265",
+  "VGC266",
+  "VGC484",
+  "VGC478",
+  "VGC442",
+  "VGC338",
+  "VGC272",
+  "VGC397",
+  "VGC322",
+  "VGC285",
+  "VGC430"
+ ],
+ "truth": {
+  "labels": {
+   "1": "lung_left",
+   "2": "lung_right",
+   "3": "liver",
+   "4": "spleen",
+   "5": "kidney_left",
+   "6": "kidney_right"
+  },
+  "labels_about": "the dataset's masks at both phases: left lung (1), right lung (2), liver (3), spleen (4), left kidney (5), right kidney (6)",
+  "diaphragm": "the dataset's left (1) and right (2) hemi-diaphragm masks at both phases: shown, never ranked",
+  "body": "the dataset's skin outer boundary mask, the whole body (1), at both phases: shown, never ranked",
+  "quality": {
+   "labels": "semi-automatic",
+   "diaphragm": "semi-automatic",
+   "body": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.5061/dryad.vmcvdnczf",
+  "http://www.mipg.upenn.edu/Vnews/mipg_data_share/Thorax_dMRI.html",
+  "https://doi.org/10.1117/12.3006807",
+  "https://doi.org/10.1016/j.media.2021.102088"
+ ],
+ "access": "open",
+ "licence": "CC0 1.0",
+ "spdx": "CC0-1.0",
+ "use": "open",
+ "licence_note": "The Dryad page's licence panel says public domain, CC0 1.0, as its API does. The authors' page, which serves the same archive, asks that work using the data cite three of their papers (Udupa et al., J Pediatr Orthop 2020; Tong et al., Radiology 2019; Hao et al., Med Image Anal 2021).",
+ "notes": [
+  "Pool. Healthy children of the Virtual Growing Child project, University of Pennsylvania and Children's Hospital of Philadelphia. The Dryad abstract speaks of 200 children; its archive, byte for byte the one of the authors' page, holds 141, VGC264 to VGC548, each with both phases and all ten masks.",
+  "Images. Free-breathing 3 T true-FISP. The authors' OFx method picks one sagittal slice per position and phase to build one 4D image over one breathing cycle, then standardises each volume's intensities. A volume stacks slices from different breathing cycles, so steps between neighbouring slices are part of the images. The archive holds only the end-expiration and end-inspiration volumes.",
+  "Pairs. End expiration is fixed and end inspiration moving, as in Learn2Reg's lung CT task. The two share one grid from one acquisition and are used as delivered: the breathing is what is registered. On the test cases, pixels of 1.46 to 1.76 mm in the sagittal plane and 37 to 51 slices 6 mm apart.",
+  "Orientation. The DICOM files hold no position or orientation. prepare.py stacks the slices by location and writes the orientation the anatomy shows, origin at zero, checked on every case from the masks: the right lung and the liver on the right, the lungs above the liver.",
+  "Truth. A pretrained U-Net segmented ten objects at both phases; the authors checked each result by eye and corrected it by hand where needed, under a radiologist with over 25 years of experience in thoracoabdominal MRI. Graded semi-automatic: no agreement is given, and the check let errors through, on VGC548 and VGC352. The 20 cases built first have no such slice.",
+  "Volumes. Masks are drawn on 6 mm slices, so a label gains or loses a whole slab at a time. Between the phases the test cases' liver changes by -9 to +7 %, spleen by -13 to +32 % and kidneys by -31 to +38 %, while the lungs grow by 6 to 28 %. Matching the labels exactly takes changing the small organs' volume, which weigh as much as the lungs in the mean Dice.",
+  "Baseline. Unregistered, the six organs overlap with a mean Dice of 0.84 a pair (0.80 to 0.87; lungs 0.89 and 0.90, liver 0.86, spleen 0.74, kidneys 0.83 and 0.84) and an HD95 of 8.8 mm (6.4 to 12.1).",
+  "Shown apart. Two maps are shown, never ranked. The hemi-diaphragms, sheets one or two pixels thick, score a Dice of 0.05 unregistered, so their HD95, 12.2 mm (8.6 to 17.5), says more. The skin outer boundary barely moves (Dice 0.998, HD95 0.7 mm) and flags a field that tears or shifts the body's outline."
+ ],
+ "cases": [
+  "VGC268",
+  "VGC284",
+  "VGC288",
+  "VGC299",
+  "VGC313",
+  "VGC340",
+  "VGC357",
+  "VGC392",
+  "VGC399",
+  "VGC422",
+  "VGC436",
+  "VGC467",
+  "VGC504",
+  "VGC511"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_MR.nii.gz",
+   "moving": "moving_MR.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz",
+   "other_labels": {
+    "diaphragm": [
+     "fixed_diaphragm.nii.gz",
+     "moving_diaphragm.nii.gz"
+    ],
+    "body": [
+     "fixed_body.nii.gz",
+     "moving_body.nii.gz"
+    ]
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

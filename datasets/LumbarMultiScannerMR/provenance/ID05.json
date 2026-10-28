@@ -1,0 +1,28 @@
+{
+ "case": "ID05",
+ "session": "ID05/Siemens_Verio",
+ "source_foreground_voxels": {
+  "L1": 18743,
+  "L2": 20834,
+  "L3": 21243,
+  "L4": 24108,
+  "L5": 24094,
+  "BS_L1_2": 4061,
+  "BS_L2_3": 5671,
+  "BS_L3_4": 7724,
+  "BS_L4_5": 8466
+ },
+ "maximum_binary_rounding_error": {
+  "L1": 5.4955482482910156e-05,
+  "L2": 5.4000785894459113e-05,
+  "L3": 5.331614738679491e-05,
+  "L4": 5.352497100830078e-05,
+  "L5": 5.25243412994314e-05,
+  "BS_L1_2": 5.354727909434587e-05,
+  "BS_L2_3": 5.441904067993164e-05,
+  "BS_L3_4": 5.3763389587402344e-05,
+  "BS_L4_5": 5.316734313964844e-05
+ },
+ "ignored_overlap_voxels": 2,
+ "mask_geometry": "native voxel indices; physical headers equal within SimpleITK geometry tolerance"
+}

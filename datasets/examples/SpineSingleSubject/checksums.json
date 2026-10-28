@@ -1,0 +1,22 @@
+{
+ "sub-juntendo750w_sub-douglas/fixed.ome.zarr": "e115af9a1ba2836caf06c604325c1494355a0c7ed5361ef4693b9ec0fa245d4e",
+ "sub-juntendo750w_sub-douglas/moving.ome.zarr": "4d7f5364ae1d7c58b646afc1e2bbc01265f704a03ab84a1a346d2497f8a54669",
+ "sub-juntendo750w_sub-douglas/truth/fixed_landmarks.csv": "22512639eef65881af191773e3432720d1c4cff308fbf9b90b38a6875ed3d92a",
+ "sub-juntendo750w_sub-douglas/truth/moving_landmarks.csv": "854173ca46c3cdd6f835966eb284d5eb4575c097869aefdc74d935be52ce9c1e",
+ "sub-mgh_sub-tokyoSkyra/fixed.ome.zarr": "2d8390c57c94a234edcc7dfd8237ab341b6edfb3d7c8cba18cb382f30c62cb56",
+ "sub-mgh_sub-tokyoSkyra/moving.ome.zarr": "f3e31b1d6cf84b8a4c11d6626009a574286592c23f38b06fc23418228790bda5",
+ "sub-mgh_sub-tokyoSkyra/truth/fixed_landmarks.csv": "e49332203dbe6413e8f5a2583a531a19c0f9a5d7feab249645f77f3466c54f3f",
+ "sub-mgh_sub-tokyoSkyra/truth/moving_landmarks.csv": "2c81a82accdfd2a0de88290f00bf15480aed8efe217b420c3c6922645c7a6fda",
+ "sub-poly_sub-unf/fixed.ome.zarr": "687b3a537bb835f84c4dcb75af94edb9d28137a07c3d3ffc6a2c72c65dd2f14d",
+ "sub-poly_sub-unf/moving.ome.zarr": "34b2741e8b0eef0c1de336b96495854ec526bc226726c49b55b37ae382db4f38",
+ "sub-poly_sub-unf/truth/fixed_landmarks.csv": "093c8be25c2b04ee35e6acee11a0838a5b72dcadf6cd41a6321c84e1f618e90e",
+ "sub-poly_sub-unf/truth/moving_landmarks.csv": "46e8f1416338f0ab3c187587ce81b4486baaabe33ecd5a94d0b69530eb4bcfde",
+ "sub-tokyoSigna1_sub-oxfordFmrib/fixed.ome.zarr": "9288466371cecd51c520ec05e89f1315b8ca2f7f227986d74d6c350d34563304",
+ "sub-tokyoSigna1_sub-oxfordFmrib/moving.ome.zarr": "0011ba70f96da59e7fcd325d41cf2941b34ab5419006d90f374a97f565615ff3",
+ "sub-tokyoSigna1_sub-oxfordFmrib/truth/fixed_landmarks.csv": "c9291a78726739f4f471c900875a87b62eb4809e9b37b8765c0bf364f4b2a413",
+ "sub-tokyoSigna1_sub-oxfordFmrib/truth/moving_landmarks.csv": "f5cde592aac1a2ca76ca34a7db2da0cc90e08844cdd8e8d31a7f49e492b8c2f7",
+ "sub-ucl_sub-tokyoIngenia/fixed.ome.zarr": "011e893bfd1be71f3392aab801ba5b2e68908a4d31a2db415b23e03e86084243",
+ "sub-ucl_sub-tokyoIngenia/moving.ome.zarr": "94369398d134b1836b4d351744f4f89017e3ccc6aa20eeb5a85a4bbe9959bce5",
+ "sub-ucl_sub-tokyoIngenia/truth/fixed_landmarks.csv": "2a981d10f942d588649f2190804c602c13470726a2936451721029546f4d9c6a",
+ "sub-ucl_sub-tokyoIngenia/truth/moving_landmarks.csv": "637f49384b70c43b2919f4f126a199dace32b3f1585403456fb412be75943560"
+}

@@ -1,0 +1,108 @@
+{
+ "title": "LCTSC",
+ "description": "Radiotherapy planning CTs of the thorax of two patients of one institution, with five organs at risk contoured on both (Lung CT Segmentation Challenge, AAPM 2017), paired by us.",
+ "anatomy": "lung",
+ "setting": "inter-patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "The provider's 24 test patients, from sites S1, S2 and S3, all stay test, paired within site into 12 pairs. 10 development pairs use 20 of its 36 training patients, 4, 3 and 3 pairs by site, chosen by SHA256(2026:LCTSC:<patient>) within partition and site. No person, CT or RTSTRUCT crosses partitions.",
+ "draw": {
+  "seed": 2026,
+  "count": 12,
+  "strata": {
+   "institution S1 official test": [
+    "Test-S1-101_Test-S1-103",
+    "Test-S1-104_Test-S1-102",
+    "Test-S1-202_Test-S1-201",
+    "Test-S1-204_Test-S1-203"
+   ],
+   "institution S2 official test": [
+    "Test-S2-101_Test-S2-103",
+    "Test-S2-102_Test-S2-204",
+    "Test-S2-104_Test-S2-201",
+    "Test-S2-203_Test-S2-202"
+   ],
+   "institution S3 official test": [
+    "Test-S3-103_Test-S3-102",
+    "Test-S3-104_Test-S3-203",
+    "Test-S3-201_Test-S3-101",
+    "Test-S3-204_Test-S3-202"
+   ]
+  }
+ },
+ "development": [
+  "Train-S1-002_Train-S1-001",
+  "Train-S1-007_Train-S1-006",
+  "Train-S1-008_Train-S1-003",
+  "Train-S1-010_Train-S1-009",
+  "Train-S2-001_Train-S2-012",
+  "Train-S2-002_Train-S2-010",
+  "Train-S2-004_Train-S2-011",
+  "Train-S3-003_Train-S3-008",
+  "Train-S3-006_Train-S3-004",
+  "Train-S3-011_Train-S3-009"
+ ],
+ "truth": {
+  "labels": {
+   "1": "heart",
+   "2": "esophagus",
+   "3": "lung_left",
+   "4": "lung_right",
+   "5": "spinal_cord"
+  },
+  "labels_about": "the dataset's manual contours of five organs at risk: 1 heart, 2 oesophagus, 3 left lung, 4 right lung, 5 spinal cord",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/lctsc/",
+  "https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08",
+  "https://doi.org/10.1002/mp.13141"
+ ],
+ "access": "open",
+ "licence": "CC BY 3.0",
+ "spdx": "CC-BY-3.0",
+ "notes": [
+  "Truth. The contours drawn in the clinic for treatment planning, reviewed and edited where needed to the RTOG 1106 atlas so that the 60 patients agree. The challenge's inter-rater study found the oesophagus and the spinal cord the most variable in Dice, the lungs and the heart in surface distance. Between two patients the contours are no verified correspondence.",
+  "Lungs. They leave out the tumour in most scans, with no guarantee on its extent, and may leave out collapsed lung; the hilar airways and the vessels over about 5 mm are out. The challenge masked those regions out of its scores; the corpus has no such mask, so a lung's overlap counts them.",
+  "Cord and oesophagus. The cord runs from below the cricoid, or the skull base, to L2, and may go past either end; the oesophagus from below the cricoid to the stomach. Where each stops differs between the two patients, which bounds the overlap of those thin organs whatever the registration.",
+  "Pairs. Two patients of one institution, S1, S2 or S3 in the name, one scan a patient, so one clinic's practice. On the series fetched, institution 1's headers name the 50% exhale phase of a respiratory CT, institution 2's the average of a 4D CT's ten phases; institution 3's say nothing.",
+  "Alignment. Each scan keeps its native grid. The moving image's and labels' headers carry one translation from CT intensities and body masks, no contour used. With no registration the 12 test pairs score a median mean-organ Dice of 0.450 (0.251 to 0.594) and a median HD95 of 37.3 mm.",
+  "Outside numbers. None: the pairing is ours."
+ ],
+ "cases": [
+  "Test-S1-101_Test-S1-103",
+  "Test-S1-104_Test-S1-102",
+  "Test-S1-202_Test-S1-201",
+  "Test-S1-204_Test-S1-203",
+  "Test-S2-101_Test-S2-103",
+  "Test-S2-102_Test-S2-204",
+  "Test-S2-104_Test-S2-201",
+  "Test-S2-203_Test-S2-202",
+  "Test-S3-103_Test-S3-102",
+  "Test-S3-104_Test-S3-203",
+  "Test-S3-201_Test-S3-101",
+  "Test-S3-204_Test-S3-202"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

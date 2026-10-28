@@ -1,0 +1,14 @@
+{
+ "fibroblast_crsa/image.ome.zarr": "766ed499f23931d9bf0c3c626945b121aac96669ecf731b6c6b74dfcf07c3f49",
+ "fibroblast_crsa/mask.ome.zarr": "e132e502dc08dbf6c6e36213ae380c6e5632595a918cb0f3cb75d61c7528b23b",
+ "fibroblast_crsa/truth/target.ome.zarr": "d723aeb20121df944f333a60fc278af3ce41140c566ec967925e13687d1da276",
+ "hela_roussy/image.ome.zarr": "d6473cd78abdc94b36ec3a08b572a752e271eb50a344ef4f42d6804276d80ab5",
+ "hela_roussy/mask.ome.zarr": "762d3f8ff32f2b23113d0048a2b10d28b84d9ac12a0791a8ccbee7b3b2709601",
+ "hela_roussy/truth/target.ome.zarr": "f0905ab42f6c099a92b3603c20a94eaf809ca7119e3d570249e8bf22241d91dc",
+ "human_liver_carcinoma/image.ome.zarr": "aa3f3da5bb8a47cf456dc4ac714f1263c039c2e9c37ae7ccb06314cd7cad0c26",
+ "human_liver_carcinoma/mask.ome.zarr": "af1870596cbbe3cfdbdc3a12542602b69c8f5311a985042ae415188025192042",
+ "human_liver_carcinoma/truth/target.ome.zarr": "c7f040aaeb6244718b410dc58090e163ee609ee0b0e3c722b0ba87f4272c6344",
+ "scan_hela_h2b_gfp/image.ome.zarr": "473a8a3854d60e209e676d0d66bef9d5da093c794158be1c89c5299ee4013510",
+ "scan_hela_h2b_gfp/mask.ome.zarr": "2c9142c2fb0182f70d68c417279ea29c981a6b0aadcb0592c5611aaa2090f685",
+ "scan_hela_h2b_gfp/truth/target.ome.zarr": "100a766ef57911a4d256efe53dd8f72394d856a90385df68bb0af6e8480897e1"
+}

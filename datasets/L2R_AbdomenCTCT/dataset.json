@@ -1,0 +1,142 @@
+{
+ "title": "Learn2Reg 2020, Task 3, validation",
+ "description": "Abdominal CT scans of two different patients, a validation pair of Learn2Reg 2020 Task 3, with 13 labels on both.",
+ "anatomy": "abdomen",
+ "setting": "inter-patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": true,
+ "split": "The 45 official validation pairs are the test cases. The 10 development pairs join the 20 of the task's 30 training subjects that are in no validation pair, two by two in the order of sha256(\"2026:L2R_AbdomenCTCT:<subject>\").",
+ "development": [
+  "0030_0000_0026_0000",
+  "0024_0000_0011_0000",
+  "0017_0000_0006_0000",
+  "0003_0000_0015_0000",
+  "0023_0000_0021_0000",
+  "0008_0000_0027_0000",
+  "0002_0000_0005_0000",
+  "0018_0000_0009_0000",
+  "0014_0000_0029_0000",
+  "0012_0000_0020_0000"
+ ],
+ "development_source": {
+  "what": "the task's training subjects in no validation pair (20 of its 30), which its JSON leaves unpaired: put in the order of sha256(\"2026:L2R_AbdomenCTCT:<subject>\") and paired two by two, as the corpus pairs subjects (Mindboggle101, AFIDs)"
+ },
+ "truth": {
+  "labels": {
+   "1": "spleen",
+   "2": "kidney_right",
+   "3": "kidney_left",
+   "4": "gallbladder",
+   "5": "esophagus",
+   "6": "liver",
+   "7": "stomach",
+   "8": "aorta",
+   "9": "inferior_vena_cava",
+   "10": "portal_vein_and_splenic_vein",
+   "11": "pancreas",
+   "12": "adrenal_gland_right",
+   "13": "adrenal_gland_left"
+  },
+  "labels_about": "the challenge's validation labels",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://learn2reg.grand-challenge.org/",
+  "https://github.com/MDL-UzL/L2R"
+ ],
+ "access": "open",
+ "notes": [
+  "Board. The board's HD95 is in voxels of the 2 mm grid: half the value in mm shown here."
+ ],
+ "official": {
+  "board": "Learn2Reg 2020, Task 3",
+  "labels": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "tre_is_the_boards": false,
+  "std_ddof": 1,
+  "sdlogj_in_mask": false
+ },
+ "cases": [
+  "0001_0000_0004_0000",
+  "0001_0000_0007_0000",
+  "0001_0000_0010_0000",
+  "0001_0000_0013_0000",
+  "0001_0000_0016_0000",
+  "0001_0000_0019_0000",
+  "0001_0000_0022_0000",
+  "0001_0000_0025_0000",
+  "0001_0000_0028_0000",
+  "0004_0000_0007_0000",
+  "0004_0000_0010_0000",
+  "0004_0000_0013_0000",
+  "0004_0000_0016_0000",
+  "0004_0000_0019_0000",
+  "0004_0000_0022_0000",
+  "0004_0000_0025_0000",
+  "0004_0000_0028_0000",
+  "0007_0000_0010_0000",
+  "0007_0000_0013_0000",
+  "0007_0000_0016_0000",
+  "0007_0000_0019_0000",
+  "0007_0000_0022_0000",
+  "0007_0000_0025_0000",
+  "0007_0000_0028_0000",
+  "0010_0000_0013_0000",
+  "0010_0000_0016_0000",
+  "0010_0000_0019_0000",
+  "0010_0000_0022_0000",
+  "0010_0000_0025_0000",
+  "0010_0000_0028_0000",
+  "0013_0000_0016_0000",
+  "0013_0000_0019_0000",
+  "0013_0000_0022_0000",
+  "0013_0000_0025_0000",
+  "0013_0000_0028_0000",
+  "0016_0000_0019_0000",
+  "0016_0000_0022_0000",
+  "0016_0000_0025_0000",
+  "0016_0000_0028_0000",
+  "0019_0000_0022_0000",
+  "0019_0000_0025_0000",
+  "0019_0000_0028_0000",
+  "0022_0000_0025_0000",
+  "0022_0000_0028_0000",
+  "0025_0000_0028_0000"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "licence": "unclear: the BTCV terms on Synapse are not public",
+ "spdx": "NOASSERTION",
+ "use": "ask",
+ "licence_note": "Learn2Reg states no licence; its CT come from BTCV (Synapse syn3193805), whose terms need a login. Ask the Landman lab or Learn2Reg before redistributing images or any commercial use.",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

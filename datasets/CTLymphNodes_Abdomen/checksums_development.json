@@ -1,0 +1,22 @@
+{
+ "ABD_LYMPH_003/image.ome.zarr": "72540e3625c1cae97cfddab8c1ac8cce7024c0cd9acf5cf241eb2ef658605f65",
+ "ABD_LYMPH_003/truth/labels.ome.zarr": "acf97dd407eec1244ad36af91c526aa6658f90f0a28f5da883dc343499905fa6",
+ "ABD_LYMPH_021/image.ome.zarr": "0358cb27cda408d693719c757fa309667071402d345c1dedd4cd44c27ed5fba7",
+ "ABD_LYMPH_021/truth/labels.ome.zarr": "68eb2ceeb34d9b6088d4a6bef9a535448f9ba1f8c758e959c178184036b7e46a",
+ "ABD_LYMPH_030/image.ome.zarr": "490eb71aa329655f16ced3a1a0a987ca7fe3b135299e8bb2ec884dc7d0270669",
+ "ABD_LYMPH_030/truth/labels.ome.zarr": "380d4589cbfb5fae15ef84e0c1ba46fe2da0735992f6f9bf2387dd49effe3122",
+ "ABD_LYMPH_047/image.ome.zarr": "31f72bbb26f35dea1aea225746700e257d6370bf81d52ea8ef2428c4905ea0fa",
+ "ABD_LYMPH_047/truth/labels.ome.zarr": "1951e68d45bb67d5f0f635f0c653f92e09770c3c5001e2347a04407d4b688294",
+ "ABD_LYMPH_057/image.ome.zarr": "e05b005cd475f29b07433ac2ce82548c4aa9f9d087dacbcb24a85640887327a5",
+ "ABD_LYMPH_057/truth/labels.ome.zarr": "2346b0a6fbe0d1adafeebab43cb3e16b1c777c59d3c6daab48d30f553de4152c",
+ "ABD_LYMPH_064/image.ome.zarr": "6fa97f6eab4f5ea2ddc9aaf0bf6956afea509d08cbc1ac3160cee04296f9b663",
+ "ABD_LYMPH_064/truth/labels.ome.zarr": "a446d2969b54d6b4dc1bac91d5d789e25b69b0439f8615c23fefa263aefcd615",
+ "ABD_LYMPH_079/image.ome.zarr": "1786723a6d505cceabf12d8291adfa772f5874eb2c4522292a283423b0f5f20f",
+ "ABD_LYMPH_079/truth/labels.ome.zarr": "978936a1f73ba0590bed4d1efde634dcbc6ca60cf67142c139b06ef6ecdf1adf",
+ "ABD_LYMPH_080/image.ome.zarr": "6c06b5485c62dba112f4fc48c88b574591486bcd1f8191a5148ea47785edb7a8",
+ "ABD_LYMPH_080/truth/labels.ome.zarr": "dfbe44b1c5ab7da2c1886c5822fd510a90783f64c09c66f626d591a61d67d3fc",
+ "ABD_LYMPH_084/image.ome.zarr": "9317c24771f2a0e07ec63ee5b7764b8b31648d8d92ee49f1f1add3039ee64892",
+ "ABD_LYMPH_084/truth/labels.ome.zarr": "38364ba1756d657d7ab85d07d8b3afd943173eb84b5b6bb64598fff61862693b",
+ "ABD_LYMPH_085/image.ome.zarr": "d404c869d80225a31fb87c6b88bf35fb7f49a3ae255ee4b9ead4a3fc5583f547",
+ "ABD_LYMPH_085/truth/labels.ome.zarr": "b8e7ae154784480a67f642d6d9f7ab582ef1c56525fcb02b271de475cf87f342"
+}

@@ -1,0 +1,35 @@
+{
+ "title": "York cardiac MRI, left ventricle",
+ "description": "Short-axis cine MR stack of the heart of a patient under 18, at end diastole or end systole, the left ventricular cavity and the myocardium drawn by hand (York Cardiac MRI).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "YorkCardiacMR",
+  "images": [
+   "fixed",
+   "moving"
+  ]
+ },
+ "anatomy": "heart",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the left ventricular cavity (1) and the myocardium (2), inside the endocardial and epicardial contours drawn by hand on each slice of the two frames where both were visible",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "http://jtl.lassonde.yorku.ca/software/datasets/",
+  "https://data.nvision.eecs.yorku.ca/datasets/MRI/metadata.txt",
+  "https://data.nvision.eecs.yorku.ca/datasets/MRI/show_segs.zip",
+  "https://doi.org/10.1016/j.media.2007.12.003"
+ ],
+ "access": "open",
+ "licence": "no licence: use is free of charge, for research purposes only, and the authors ask that Andreopoulos and Tsotsos, Medical Image Analysis 2008, be cited",
+ "use": "non-commercial",
+ "licence_note": "The dataset page and the README of show_segs.zip give no licence: use is free of charge, the paper is to be cited, and the dataset 'is provided for research purposes only', without warranty. Nothing says whether pairs derived from it may be passed on; 'research purposes only' rules out commercial use. Checked on 2026-10-11 at http://jtl.lassonde.yorku.ca/software/datasets/, where the old address http://www.cse.yorku.ca/~mridataset/ leads.",
+ "notes": [
+  "Cases. Both images of each of YorkCardiacMR's pairs, as delivered: a test pair's images are test cases and a development pair's development cases, so a patient's two frames stay in one split."
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "source": "Hering et al., Learn2Reg: comprehensive multi-task medical image registration challenge, dataset and evaluation in the era of deep learning, IEEE TMI 2023, Table V",
+ "url": "https://arxiv.org/abs/2112.04489",
+ "on": "the challenge's test set",
+ "rows": [
+  {
+   "name": "Initial",
+   "DSC": 0.28,
+   "HD95": 21.78
+  },
+  {
+   "name": "ConvexAdam",
+   "DSC": 0.69,
+   "HD95": 11.03,
+   "SDlogJ": 0.06
+  },
+  {
+   "name": "LapIRN",
+   "DSC": 0.67,
+   "HD95": 12.51,
+   "SDlogJ": 0.12
+  },
+  {
+   "name": "Estienne",
+   "DSC": 0.69,
+   "HD95": 11.77,
+   "SDlogJ": 0.18
+  },
+  {
+   "name": "MEVIS",
+   "DSC": 0.51,
+   "HD95": 18.21,
+   "SDlogJ": 0.14
+  },
+  {
+   "name": "corrField",
+   "DSC": 0.49,
+   "HD95": 17.22,
+   "SDlogJ": 0.28
+  },
+  {
+   "name": "PIMed",
+   "DSC": 0.49,
+   "HD95": 15.75,
+   "SDlogJ": 0.05
+  },
+  {
+   "name": "PDD-Net",
+   "DSC": 0.49,
+   "HD95": 17.75,
+   "SDlogJ": 0.41
+  },
+  {
+   "name": "Joutard",
+   "DSC": 0.4,
+   "HD95": 17.25,
+   "SDlogJ": 0.05
+  },
+  {
+   "name": "NiftyReg",
+   "DSC": 0.45,
+   "HD95": 20.7,
+   "SDlogJ": 0.36
+  },
+  {
+   "name": "Gunnarsson",
+   "DSC": 0.43,
+   "HD95": 18.55,
+   "SDlogJ": 0.13
+  }
+ ]
+}

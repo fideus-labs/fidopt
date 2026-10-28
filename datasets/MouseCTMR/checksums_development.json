@@ -1,0 +1,14 @@
+{
+ "M31/fixed.ome.zarr": "9487b5d0274c38c99149e0d488b9530262e90eb1927a7f814247325be458b8d8",
+ "M31/moving.ome.zarr": "fecd2aae13b5ac8e7fffe9547338e0aea2061570cd86b2cb275965f4cf8e4bd0",
+ "M31/truth/fixed_labels.ome.zarr": "a61ec56c7d68a09f4372fd2e75e502e5b067aa448697f81c82323cfc10c15c86",
+ "M31/truth/fixed_labels_spleen.ome.zarr": "27620995f90099934861f122eb8898682acbd10f880a83aa34ef0717e5fb70eb",
+ "M31/truth/moving_labels.ome.zarr": "0cfca76881cc6539c13067feb448718be3430cda74590d385518612a972be94e",
+ "M31/truth/moving_labels_spleen.ome.zarr": "3cee6b895290c3516face35a621a94c0a06292734bd7cd2c093827f81e09be29",
+ "M33/fixed.ome.zarr": "b216e48b98d20264a5eaf6144c7d8895ea01341b28bf7d6c6bb5588b1541caa9",
+ "M33/moving.ome.zarr": "04e18403f781da20825f7e5c2f342b6e1cac9a5fc5d1918117103244dcf9c646",
+ "M33/truth/fixed_labels.ome.zarr": "cd86d98c5e7d8871e8d55e5ab4a9147bb4feaeab54468ddf035188f511bdeb95",
+ "M33/truth/fixed_labels_spleen.ome.zarr": "d3cc8272407c7640064885f7b66fee9cc1cf7a4740144a62c46dfaaf44e4ad57",
+ "M33/truth/moving_labels.ome.zarr": "167c4a2fd2648c84394d426bf1f4385953fc18ea3ddd8815cb5ec5e414f90e6f",
+ "M33/truth/moving_labels_spleen.ome.zarr": "f3ca385b19c706d866d7ea1e31f7a61d1fe7e6a9ae915a0effa83a062d871609"
+}

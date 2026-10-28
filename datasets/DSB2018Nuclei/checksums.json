@@ -1,0 +1,22 @@
+{
+ "cc0_public_set1/image.ome.zarr": "ddb46ee3a1346116fc36add8df5bdae9bd98973db0cfb1dd161b5594288e08da",
+ "cc0_public_set1/truth/labels.ome.zarr": "a0d29a48b5270e573c4ae9f585b21b30473e1ed8126283f7251da1a04a5283f4",
+ "cham/image.ome.zarr": "2813f42258fcd890b1c2ab879473c2a20c1bd2cce16e5f23a015356dffe26537",
+ "cham/truth/labels.ome.zarr": "3ffac9e570a1d52aea722757948e5adfeb3a3c9eeac14fd93ff6decebdbd623f",
+ "florian/image.ome.zarr": "11c7d0560f210b3073cb5a525ed92245e1ccaed4bf1ec000c0715ae0083b4a12",
+ "florian/truth/labels.ome.zarr": "9488b26c2cc11640d04be0221ef485e3e4e7dc379f6b67bba00be1033c190a42",
+ "fraunhofer_sturgeon/image.ome.zarr": "a8bf2fefc72899b464ae8c9f1cc94260d06397c24bb8d23bf2987d0254aaecfa",
+ "fraunhofer_sturgeon/truth/labels.ome.zarr": "64fa58fcdc99c1ad7c594f2505d61a27bcec4c34a2e105d8ab9920e4efe8b7ec",
+ "marinaccio/image.ome.zarr": "26d622246c357c5f710d022dfc592245ab75e4cc8a2b6062ea1f618cd6c96b1e",
+ "marinaccio/truth/labels.ome.zarr": "9398cb788c663247582f753a742f7433ec14e53f08255e5da43a3f4457901873",
+ "michesonn_annedm_fraunhofer/image.ome.zarr": "dc98a57540d442d4862e61943645ea157e352a38b95c23207316fd3d54d9b1d0",
+ "michesonn_annedm_fraunhofer/truth/labels.ome.zarr": "c08179a4699cd21f3ec7e1644501c3f0303ead5c7627480e4763bab9cc61ce05",
+ "montel/image.ome.zarr": "75065b9a7680e75f1cccf37f85cb37e898fd7102c0ad0b7494daa94b7da10e5b",
+ "montel/truth/labels.ome.zarr": "2a142e9b424ef125780c0417344ceea08815fdc7b1e376ce27887286763632f1",
+ "moscow/image.ome.zarr": "ab09c99838ac1d236659b62d955fc1b832132241530867363f9090d5f92fc920",
+ "moscow/truth/labels.ome.zarr": "ffcd988d743b89636b732235a0451739d0a04d4e2c501b29d72f439f5e66d654",
+ "nelson_frias/image.ome.zarr": "4f26dcf5b0462547578ed751d7f05c0560f4baaf7b2eb0c189f06c948118925a",
+ "nelson_frias/truth/labels.ome.zarr": "96972042c6ca3f29a9e538cdce1783ce055026c9def6a30e4265ba2a5307deb4",
+ "ure_pig/image.ome.zarr": "5a672b220b9405378592704007f3c547be5e24ecca7b8beac527d76f21f6c048",
+ "ure_pig/truth/labels.ome.zarr": "e9ec59246b7484f81502ffa96b24152441ed6f8ac9ca08789cdfabd463ce9522"
+}

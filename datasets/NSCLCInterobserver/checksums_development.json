@@ -1,0 +1,8 @@
+{
+ "interobs12/image.ome.zarr": "809360fd05e9fc3a33713d83f0cf3a7fb86c306413f9bf402eebd4a50fba7de4",
+ "interobs12/truth/labels.ome.zarr": "9b968c7c29811bc5328eca00d6d88ab52199d5fb2e6c72c879daab4b3f888b63",
+ "interobs13/image.ome.zarr": "47e10982d16ce4e2cb6e4855d7df00bb88e79298574c906106f42b2941381f00",
+ "interobs13/truth/labels.ome.zarr": "d619aca1976270699b85a0db5db54f6a681e7200193e5a834449fd87fda5d282",
+ "interobs28/image.ome.zarr": "f60846325ca373c3769a9e80c5ead224dd3c4f0c5d9e80f4703109b313436087",
+ "interobs28/truth/labels.ome.zarr": "d5259bcc58af1026f619fcecad181a89d9f024e9e4bda89281edd50f1309e3d8"
+}

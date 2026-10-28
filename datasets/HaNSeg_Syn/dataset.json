@@ -1,0 +1,100 @@
+{
+ "title": "HaN-Seg, T1 MR to CT",
+ "description": "T1-weighted MR (source) and planning CT (target) of the head and neck of one radiotherapy patient at the Institute of Oncology Ljubljana, the MR registered onto the CT by the corpus (HaN-Seg, public set 1).",
+ "task": "synthesis",
+ "anatomy": "head and neck",
+ "modalities": [
+  "mr",
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test and 10 development patients drawn with seed 2026 from the 22 of public set 1 that HaNSeg holds in neither its test nor its development cases (draw.held_out), case_19 included: HaNSeg gives methods those 20 planning CTs, which would be targets here. case_23 and case_40 are left over.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "held_out": [
+   "case_05",
+   "case_07",
+   "case_08",
+   "case_09",
+   "case_10",
+   "case_12",
+   "case_13",
+   "case_14",
+   "case_15",
+   "case_21",
+   "case_22",
+   "case_24",
+   "case_26",
+   "case_27",
+   "case_28",
+   "case_29",
+   "case_34",
+   "case_38",
+   "case_39",
+   "case_42"
+  ]
+ },
+ "cases": [
+  "case_03",
+  "case_04",
+  "case_11",
+  "case_16",
+  "case_19",
+  "case_20",
+  "case_25",
+  "case_32",
+  "case_35",
+  "case_41"
+ ],
+ "development": [
+  "case_18",
+  "case_33",
+  "case_37",
+  "case_06",
+  "case_36",
+  "case_01",
+  "case_17",
+  "case_30",
+  "case_02",
+  "case_31"
+ ],
+ "truth": {
+  "target": "the patient's planning CT in Hounsfield units, cut to the box of its grid the MR reaches; the MR registered onto it by the corpus with IMPACT-Reg 1.8.7 (ConvexAdam_Composite, regularisation 10), three patients rigidly",
+  "quality": {
+   "target": "automatic"
+  },
+  "geometry": true
+ },
+ "origin": [
+  "https://zenodo.org/records/7442914",
+  "https://doi.org/10.1002/mp.16197",
+  "https://lit.fe.uni-lj.si/en/research/resources/HaN-Seg/"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-ND 4.0",
+ "spdx": "CC-BY-NC-ND-4.0",
+ "use": "non-commercial",
+ "notes": [
+  "Case. The planning CT and the T1-weighted MR of one patient, taken 0 to 11 days apart in the same thermoplastic mask, each on its own grid and in its own frame: the deposit does not register them.",
+  "Registration. The CT is never resampled: it is cut to the box the MR reaches, and the MR is resampled into it once, linearly, through a stored transform. The start is a translation matching the two bodies' areas slab by slab along the head-foot axis; then IMPACT-Reg 1.8.7's ConvexAdam_Composite (MIND features, an affine stage on mutual information, then coarse and fine deformable stages) with regularisation 10 instead of the preset's 1.25.",
+  "Choice. The recipe was chosen on HaNSeg's 20 patients, none of them here: Elastix_IMPACT_Static failed the check below on 16; ConvexAdam_Composite at regularisation 1.25, 2.5, 5, 10 and 20 failed it on 7, 5, 2, 1 and 1 (a mean Dice more than 0.02 below the start's or the rigid's, or a bone, the brain or the cord losing more than 0.25).",
+  "Check. TotalSegmentator (total_mr and vertebrae_mr) on both images, matched by name, inside the CT's body where the MR holds data: over the 5 to 28 structures both hold (spinal cord, brain, vertebrae one by one, discs, clavicles, lungs), the median mean Dice is 0.47 after the start, 0.65 after an elastix rigid on mutual information and 0.66 after the transform kept (0.63 to 0.72). Four test cases (case_03, case_16, case_19, case_20) were looked at in three planes.",
+  "Exception. ConvexAdam failed the check on case_18 (vertebra C7), case_20 and case_35 (a mean Dice 0.02 to 0.03 below the rigid's): they keep an elastix rigid. case_04 and case_01 stay 0.013 and 0.005 below their rigid.",
+  "Storage. The transforms hold each displacement sampled every 3 mm in tenths of a mm (23 MB): it departs from the full field by 0.16 to 0.43 mm at the 99th percentile, 2.9 mm at most. Folding: 0.005% of the region on case_16 and 0.001% on case_17, none elsewhere.",
+  "Residual. The neck bends otherwise, the jaw and tongue move and the swallowing structures change between the scans; TotalSegmentator's MR labels are themselves coarse. What the registration leaves misaligned counts as error for every method, and no method reaches an MAE of 0.",
+  "Mask. The CT's body (above -500 HU, the couch and the thermoplastic mask cut away, holes filled slice by slice) where the MR holds data through the transform: inside its grid and off the deposit's blank voxels, whole slices and corners at 0. The MR's field bounds it: the head and neck, on case_19 the neck and upper chest. On a slice where the nostrils or an ear canal open to the outside, their air stays out.",
+  "Values. The CT in Hounsfield units from -1000 to 3000, as the provider clipped it; dental fillings and their streaks are in it (case_03, case_20). The MR in the scanner's units; the deposit stores case_01's, case_06's and case_20's from 32768 up, and prepare.py takes 32768 off them, so that every MR's blank is 0.",
+  "Baseline. Inside the mask on the 10 test cases, with KonfAI's criteria at CT's range of 4095, a constant at each CT's median there scores an MAE of 164 (142 to 185) HU, a PSNR of 22.0 (20.7 to 23.1) dB and an SSIM of 0.37 (0.32 to 0.44).",
+  "Overlap. HaN-Seg's public set 1 also gives HaNSeg its planning CTs; its 20 test and development patients are held out here, so no CT is both a method's input there and a target here. No other descriptor names HaN-Seg, Ljubljana or Slovenia.",
+  "Licence. No derivatives: the cases are never uploaded, and the transforms, fields computed from these CC BY-NC-ND images, are kept on the reference machine and not distributed, so the set builds there only. prepare.py pins each transform's sha256."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "MR.nii.gz",
+   "target": "CT.nii.gz",
+   "mask": "mask.nii.gz"
+  }
+ }
+}

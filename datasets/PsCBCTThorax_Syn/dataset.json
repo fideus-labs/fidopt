@@ -1,0 +1,94 @@
+{
+ "anatomy": "thorax",
+ "aligned": true,
+ "split": "10 test and 6 development patients, the 16 LCTSC Train patients no other dataset holds: LCTSC uses the 24 provider Test patients and 20 Train patients, PsCBCTThorax the 24 Test patients and 10 of those 20. The test patients were drawn with seed 2026 by site in proportion (2, 4 and 4 from S1, S2 and S3); the other six are the development patients.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "site S1": [
+    "Train-S1-004",
+    "Train-S1-005",
+    "Train-S1-011",
+    "Train-S1-012"
+   ],
+   "site S2": [
+    "Train-S2-003",
+    "Train-S2-005",
+    "Train-S2-006",
+    "Train-S2-007",
+    "Train-S2-008",
+    "Train-S2-009"
+   ],
+   "site S3": [
+    "Train-S3-001",
+    "Train-S3-002",
+    "Train-S3-005",
+    "Train-S3-007",
+    "Train-S3-010",
+    "Train-S3-012"
+   ]
+  }
+ },
+ "cases": [
+  "Train-S1-005",
+  "Train-S1-011",
+  "Train-S2-003",
+  "Train-S2-005",
+  "Train-S2-008",
+  "Train-S2-009",
+  "Train-S3-002",
+  "Train-S3-005",
+  "Train-S3-007",
+  "Train-S3-010"
+ ],
+ "development": [
+  "Train-S1-004",
+  "Train-S1-012",
+  "Train-S2-006",
+  "Train-S2-007",
+  "Train-S3-001",
+  "Train-S3-012"
+ ],
+ "origin": [
+  "https://zenodo.org/records/5035494",
+  "https://doi.org/10.5281/zenodo.5035494",
+  "https://doi.org/10.1088/1361-6560/abe2eb",
+  "https://www.cancerimagingarchive.net/collection/lctsc/",
+  "https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (the Zenodo record); the planning CTs and contours it is made of are LCTSC's, CC BY 3.0",
+ "spdx": "CC-BY-4.0 AND CC-BY-3.0",
+ "use": "open",
+ "notes": [
+  "Images. The deposit's base pair without its geometric augmentations: the CBCT (OS-SART reconstruction) is simulated from the planning CT on the same cropped grid; no real cone-beam acquisition is involved. The CBCT stays on the provider's normalised scale, which differs by patient, without Hounsfield units.",
+  "Target. The provider scales each planning CT to 0–1; preparation restores Hounsfield units by fitting the scale to the patient's original TCIA CT. Over the 16 patients the median case mean absolute residual is 0.218 HU (at most 1.924 HU), and at most 0.505% of voxels differ by over 20 HU, mostly near crop edges.",
+  "Alignment. No deformation is added: the pair is aligned by construction.",
+  "Mask. The body inside the CBCT's field of view, the CT above -970 HU, lungs included, not the air around the patient nor that of the trachea and large bronchi: an evaluation mask, not an anatomical truth. Voxels outside the simulated cone lie outside it.",
+  "Baseline. Inside the mask on the 10 test patients a constant at each target's median scores a median MAE of 300.5 HU, PSNR of 19.41 dB and SSIM of 0.111. The source is normalised per patient, so a method must recover the CT scale rather than copy its input.",
+  "Overlap. These patients are LCTSC Train patients outside LCTSC's development pairs and outside PsCBCTThorax. A method trained on LCTSC's Train set has seen them and must leave them out. PsCBCTThorax_Seg and PsCBCTThorax_Syn share these patients and this partition; neither shows the other's truth."
+ ],
+ "task": "synthesis",
+ "source": {
+  "prepare": "../PsCBCTThorax/prepare.py",
+  "layout": {
+   "image": "pcbct.nii.gz",
+   "target": "ct.nii.gz",
+   "mask": "mask.nii.gz"
+  }
+ },
+ "title": "Simulated CBCT to planning CT, LCTSC",
+ "description": "Simulated CBCT (normalised, no unit) as source and the planning CT it was simulated from, in Hounsfield units, as target on the same cropped grid.",
+ "modalities": [
+  "cbct",
+  "ct"
+ ],
+ "truth": {
+  "target": "The planning CT the provider simulated the CBCT from, on the same grid, in Hounsfield units recovered from LCTSC's original CT; aligned by construction.",
+  "quality": {
+   "target": "provider"
+  }
+ },
+ "licence_note": "Zenodo record 5035494 (Alam et al., 2021) is CC BY 4.0. Its CTs and contours come from TCIA's LCTSC collection, CC BY 3.0, whose citation TCIA's data usage policy asks for (doi.org/10.7937/K9/TCIA.2017.3R3FVZ08)."
+}

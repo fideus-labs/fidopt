@@ -1,0 +1,18 @@
+{
+ "s6_ds/fixed.ome.zarr": "871ee9f6a41c4684d4646783af6cde61768ce7060559525265ef0e7fefd667b9",
+ "s6_ds/moving.ome.zarr": "32eb690ab7d0f102dae1044b7b4b574bc307750c0725de0f70d10071ec71dec5",
+ "s6_ds/truth/fixed_landmarks.csv": "a1af2a8657549c7c40a52e5a1ae92803fa32d000a1961278c797bb31b8fa69fb",
+ "s6_ds/truth/moving_landmarks.csv": "de708200d8ec80af775a14298f028750437227ed6d03028340a2fd7c22964aa3",
+ "s7_ds/fixed.ome.zarr": "d023dc80e380ec229fb1a5cc2f76bcb252814a3224645018e5ff412070c23f1e",
+ "s7_ds/moving.ome.zarr": "af513a4bea37ba14ac654ddd7f9cfd0d6224e4f738500d920e30529f8fe9a0d0",
+ "s7_ds/truth/fixed_landmarks.csv": "77759b563c67cca962c0af6b227290ea4d7cdc1faa07ed199edb248cfa50026f",
+ "s7_ds/truth/moving_landmarks.csv": "1fd9c203598cac0a6e82d8b10222da554fcd624d75abb06c6ec2d7e263475198",
+ "s8_ds/fixed.ome.zarr": "f4100cffb2ff0bcd1d71f316cd152189b46838c5cfc63a2b4ce0b846105851ae",
+ "s8_ds/moving.ome.zarr": "58ceafd6f767df21a1e1f178ebb53383099b00a1a6a3c5b50e0f5171d349776b",
+ "s8_ds/truth/fixed_landmarks.csv": "4492f73c0c52dedea6de1f3af61bc4462346e38eaa1eb327ca85e299c40ba76c",
+ "s8_ds/truth/moving_landmarks.csv": "b02869cd606ef2abd7bce201faef223b1fdff0ed5888397cd2b97aa984d53744",
+ "s9_ds/fixed.ome.zarr": "40cac447357bf572b4fbaa070621b2ed939942904a4cb32aac06dd4835887e8d",
+ "s9_ds/moving.ome.zarr": "ed053d3ed6d0f897079d22ee9b2de6717219f93fab74c01153c4be8a3644951c",
+ "s9_ds/truth/fixed_landmarks.csv": "4fdf41085cc7466a33b0629b2f3257bf63c2d0125dc29dcac5288c0f5434c6ba",
+ "s9_ds/truth/moving_landmarks.csv": "d1508ab6c8d065940b0a2a85674866d059c8a30db0649bd2206806c82416ab95"
+}

@@ -1,0 +1,22 @@
+{
+ "Myel_004/image.ome.zarr": "91e743429579149147fe12973af36450fa063e73e07b65c4c16a2ab6f42c4cb9",
+ "Myel_004/truth/labels.ome.zarr": "2d839db2967a2a72904a31b937f353a67b09afc62dc7f598838c59d0cfcdedfd",
+ "Myel_005/image.ome.zarr": "ae61ca0e5ea3a5dec7c9987957c62be39eb2fae8d96825d673a52325dcdd0b91",
+ "Myel_005/truth/labels.ome.zarr": "ed79a3077615cab9d5b6f4f860d2b2528b762d1c513ce9bfb3ca12abbbadf0c8",
+ "Myel_011/image.ome.zarr": "7c9b5a7a63219a30ecccaa500779627b2d4d0ca8abdcef6e3ee2f5cd47dd5718",
+ "Myel_011/truth/labels.ome.zarr": "046dabf3f9cd07e9f43666d718a8e28f987ab01a1bf09d386c320c6f8a5cc602",
+ "Myel_015/image.ome.zarr": "6c87e96b5727cfc88acc23a039dab428b124169b2eb21edd672a5eb77e90e53e",
+ "Myel_015/truth/labels.ome.zarr": "56cc09a587b6cdc34bc53c444d3e2574f035a9043f2c04a93318aec2d48059e0",
+ "Myel_018/image.ome.zarr": "0d5263292ace197c7ebe0918d711914cfd9b1767ce3f4b1ab4871e0a0e71e64f",
+ "Myel_018/truth/labels.ome.zarr": "1b933e15325ef8a7577d4132c9b5362916607395573ef57465bd388ac56a9ad1",
+ "Myel_020/image.ome.zarr": "0c6d0645ec176b681b54fb54bbd0721fca7f238efc43a013728b3d45171b7a94",
+ "Myel_020/truth/labels.ome.zarr": "de3bb68f779dfc166aa646a0d7e72284fafa1a098ddf221dfd482194dfdea835",
+ "Myel_038/image.ome.zarr": "817b47e974cb81d16e250e9481e83fc08d353be0e3c31552f761462abd9b7e55",
+ "Myel_038/truth/labels.ome.zarr": "f4a7cb6f933b90d23f45aca45565fbc660b40f966bd2e3c29548803776d4eafa",
+ "Myel_040/image.ome.zarr": "601ff4685d2194732a4a934ce253527b68b1ab175e3d8a5e0bb838d1dcd5b31e",
+ "Myel_040/truth/labels.ome.zarr": "303b03cf15c1e343eea6a00b41a188ea975f58eeca287318b0868cbd1288c1f8",
+ "Myel_048/image.ome.zarr": "50a90c6630b0726bb3d4637bc63ed29959fd35d6c40b6ff3db285ea359d37161",
+ "Myel_048/truth/labels.ome.zarr": "2fe3f6a0e59c526212652554e8ce126cce059189cf6315ccf2619dea7e6090ee",
+ "Myel_061/image.ome.zarr": "be40bc3309cdaa8cb5ded17e9d5672e4fb4b0bfba5d19de2c005a1689a42f64d",
+ "Myel_061/truth/labels.ome.zarr": "59d21e6323633ac6ab43c418a32ed8e651f66446980b44ac6f592ccc70ee4951"
+}

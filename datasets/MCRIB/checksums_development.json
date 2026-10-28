@@ -1,0 +1,14 @@
+{
+ "P05_P07/fixed.ome.zarr": "be0608e3cf6e6294f4beb618b6109038acbd6a0682e25fa4dd6c38dc108b8e05",
+ "P05_P07/moving.ome.zarr": "9fdfe590cb239e446ccaf8d34cd1bb7a8e7bdae4736d28144a22fc05e20af696",
+ "P05_P07/truth/fixed_labels.ome.zarr": "84e13586a361cd2ba929b691153208848d6786549d6696517198d6f2245f0e86",
+ "P05_P07/truth/fixed_labels_wm.ome.zarr": "67d70bf12b6d311cb0cecf7d96dc9618f1e6d7b06326b2b4f88053a8e3b41689",
+ "P05_P07/truth/moving_labels.ome.zarr": "5ede67dac48239b0c073cf5ad6c04c536090b1e4c9bdcf8ad4e09fad2ff75cee",
+ "P05_P07/truth/moving_labels_wm.ome.zarr": "2f5ae9d0cc3b7a2b589a0f6fb6b63d473309433173f24c1aeb0463f2517044be",
+ "P06_P03/fixed.ome.zarr": "5d899a74adce09f592dfec1abb5e48a03ed9a8be7319061e0f4c8737d43c229c",
+ "P06_P03/moving.ome.zarr": "efafb0e1f57dcc9d5bcd3fe951905de86a5be941ab16331e485f8477b29e0ffa",
+ "P06_P03/truth/fixed_labels.ome.zarr": "652406273aff4e378e89c1fc7f29621078d8e3a42442fa7b105601f3ee10aa65",
+ "P06_P03/truth/fixed_labels_wm.ome.zarr": "4bc08e3e430b458d40ccecce3e1e2ca4dd281c3152b888e8ff2f873eb24c6b2d",
+ "P06_P03/truth/moving_labels.ome.zarr": "a757e6c85cc2fae14c8ab6a46831fe456ad5c662ee7bf484a178fa064183b520",
+ "P06_P03/truth/moving_labels_wm.ome.zarr": "0fafed96a601b2ef7f78234562d4d0799e1d45fb89653344a81790e6bc8f7b33"
+}

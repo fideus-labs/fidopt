@@ -1,0 +1,93 @@
+{
+ "title": "Pancreas-CT, 8 organs",
+ "description": "Contrast-enhanced abdominal CT of two patients of the NIH Clinical Center in the portal-venous phase (Pancreas-CT), with eight organs labelled by Gibson et al., paired by us.",
+ "anatomy": "abdomen",
+ "setting": "inter-patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "10 test pairs drawn with seed 2026 among the 11 outside development, and 10 development pairs. prepare.py puts the 42 patients with labels in the seed's order and pairs them two by two.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "0004_0047",
+  "0005_0013",
+  "0008_0022",
+  "0048_0012",
+  "0029_0043",
+  "0017_0003",
+  "0042_0040",
+  "0021_0031",
+  "0034_0045",
+  "0018_0046"
+ ],
+ "truth": {
+  "labels": {
+   "1": "spleen",
+   "3": "kidney_left",
+   "4": "gallbladder",
+   "5": "esophagus",
+   "6": "liver",
+   "7": "stomach",
+   "11": "pancreas",
+   "14": "duodenum"
+  },
+  "labels_about": "8 organs, Gibson et al.'s reference segmentations: spleen, left kidney, gallbladder, oesophagus, liver, stomach, pancreas, duodenum",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/pancreas-ct/",
+  "https://doi.org/10.7937/K9/TCIA.2016.tNB1kqBU",
+  "https://zenodo.org/records/1169361",
+  "https://doi.org/10.1109/TMI.2018.2806309"
+ ],
+ "access": "open",
+ "licence": "CC BY 3.0 (images), CC BY 4.0 (labels)",
+ "spdx": "CC-BY-3.0 AND CC-BY-4.0",
+ "notes": [
+  "Cohort. Patients scanned at the NIH Clinical Center about 70 seconds after a contrast injection: 17 healthy kidney donors and patients with neither a major abdominal disease nor a pancreatic cancer lesion. The files say neither which is which nor the patients' sex or age.",
+  "Truth. Gibson et al. drew the seven organs the collection lacks, an image research fellow supervised by a radiologist, and edited the collection's pancreas so that all eight follow one protocol.",
+  "Gaps. The labels may be incomplete outside the box each scan was cropped to in its paper (cropping.csv); they are kept as delivered. The oesophagus is labelled only from about the top of the liver down, on every scan alike. Patient 0032 has no gallbladder label, so 0044_0032 is scored on seven organs.",
+  "Alignment. The scans carry no position of their own, each origin at zero, at a corner of its top slice, and keep their native voxels. The moving header carries one elastix translation on mutual information inside each body, the best of several starts, no annotation used. A rigid fit turns the bodies 2.9 to 9.6 degrees on the test pairs, so only the translation is kept.",
+  "Baseline. With no registration the 10 test pairs start at a Dice of 0.28 (0.13 to 0.49), against 0.19 as delivered and 0.35 after a fit on the organ centres, and an HD95 of 40 mm (19 to 63). On 0011_0030 the larger moving body leaves the spines a centimetre or two apart. The size difference between two patients is left to the methods.",
+  "Overlap. Patient 0025 is left out: TCIA removed it as the same scan as patient 0002, cropped otherwise. No other dataset of the corpus holds these scans: L2R_AbdomenCTCT comes from BTCV, scanned at Vanderbilt University Medical Center, and PancreaticCTCBCT holds patients treated for a pancreatic cancer.",
+  "Images. The slices are 1 mm apart (0.5 mm on patient 0044), where the collection gives a thickness of 1.5 to 2.5 mm. Five of the 26 scans built read -2048 outside the field of view, the others -1024, as delivered.",
+  "Outside numbers. None: the pairing is ours."
+ ],
+ "cases": [
+  "0009_0027",
+  "0011_0030",
+  "0014_0007",
+  "0016_0002",
+  "0020_0028",
+  "0035_0026",
+  "0038_0024",
+  "0039_0006",
+  "0041_0033",
+  "0044_0032"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "open",
+ "licence_note": "The images are CC BY 3.0 (TCIA, Pancreas-CT version 2), the labels CC BY 4.0 (Zenodo 1169361). The label record says its terms of use include those of the TCIA collection and of BTCV: only its TCIA half is used, and its BTCV half, whose terms need a Synapse login, is not downloaded.",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

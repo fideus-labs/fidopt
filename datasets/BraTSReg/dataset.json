@@ -1,0 +1,78 @@
+{
+ "title": "BraTS-Reg",
+ "description": "Two contrast-enhanced T1 brain MRs of one patient, before surgery and at follow-up, the follow-up scan being the fixed image (BraTS-Reg).",
+ "anatomy": "brain",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "14 test pairs drawn with seed 2026 among the 140 training patients, then 12 development pairs among the 126 left, one pair a patient. The challenge's validation landmarks are not public, so only its training pairs are used.",
+ "draw": {
+  "seed": 2026,
+  "count": 14
+ },
+ "development": [
+  "BraTSReg_001",
+  "BraTSReg_002",
+  "BraTSReg_003",
+  "BraTSReg_053",
+  "BraTSReg_122",
+  "BraTSReg_018",
+  "BraTSReg_011",
+  "BraTSReg_067",
+  "BraTSReg_028",
+  "BraTSReg_076",
+  "BraTSReg_034",
+  "BraTSReg_026"
+ ],
+ "truth": {
+  "landmarks": "the dataset's expert landmarks",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/14642405",
+  "https://bratsreg.github.io/"
+ ],
+ "access": "open",
+ "notes": [
+  "Truth. 6 to 50 landmarks a pair, placed by clinical experts.",
+  "Overlap. Whether a BraTS-Reg patient is also in another BraTS-derived dataset of the corpus is not known: the challenge publishes no crosswalk to its source cohorts."
+ ],
+ "cases": [
+  "BraTSReg_010",
+  "BraTSReg_027",
+  "BraTSReg_035",
+  "BraTSReg_042",
+  "BraTSReg_043",
+  "BraTSReg_046",
+  "BraTSReg_047",
+  "BraTSReg_060",
+  "BraTSReg_098",
+  "BraTSReg_103",
+  "BraTSReg_108",
+  "BraTSReg_117",
+  "BraTSReg_121",
+  "BraTSReg_126"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_t1ce.nii.gz",
+   "moving": "moving_t1ce.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm",
+    "skip_columns": 1
+   }
+  }
+ },
+ "licence": "CC BY-ND 4.0 (Zenodo); the organisers ask not to redistribute the data",
+ "spdx": "CC-BY-ND-4.0",
+ "use": "ask",
+ "licence_note": "No derivative may be shared: resampled copies and previews need the organisers' consent."
+}

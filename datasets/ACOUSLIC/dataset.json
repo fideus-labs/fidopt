@@ -1,0 +1,133 @@
+{
+ "title": "ACOUSLIC-AI, the fetal abdomen on blind-sweep ultrasound",
+ "description": "One frame of six blind ultrasound sweeps over a pregnant woman's abdomen, made by a novice with a low-cost probe, with the fetal abdomen drawn as an ellipse by a trained reader: one subject of ACOUSLIC-AI's training set (Sierra Leone).",
+ "task": "segmentation",
+ "anatomy": "fetus",
+ "modalities": [
+  "us"
+ ],
+ "dimension": 2,
+ "unit": "mm",
+ "aligned": true,
+ "split": "28 test subjects drawn with seed 2026 among the 281 subjects of the provider's training set, and 25 development subjects from the rest; the challenge's test set is hidden. A subject with two examinations gives the first by uuid (draw.held_out the 19 others). One frame a subject.",
+ "draw": {
+  "seed": 2026,
+  "count": 28,
+  "held_out": [
+   "1dccf454-18df-4bfb-b7bf-92acbea3d8e1",
+   "30555893-2ac6-45c9-b404-8ca2d9f90b05",
+   "67d1dc32-1791-4595-937a-c51d4372c15c",
+   "6ef0b571-c9e2-4ec4-855e-bfbae65daa08",
+   "9b42608f-5e7a-421f-881c-fa48ae65e146",
+   "a2648805-a897-453b-a512-036c744843ec",
+   "a5c63b85-28f2-430d-8e44-dfaeee4aaa8b",
+   "ab71c2e2-c1aa-49e1-aae2-f2aa649ff9a1",
+   "b4482878-52b1-4339-bb97-fad3efe826aa",
+   "b48630a1-6dd5-4961-82f4-9eabb90f5db2",
+   "ced55401-e5ba-4da3-b24f-57b711f604bf",
+   "d15a282b-25ca-40ab-915c-215335a0d3cf",
+   "d42fb920-5df1-4341-93df-480c17355e44",
+   "d624338f-d09b-4bda-bbc3-3fa417015d6b",
+   "dcdcb9a4-fec7-45a2-b2b7-a282f963c551",
+   "e3670fa9-574c-4fbc-89af-f69aad63696d",
+   "ea724ff0-9990-4557-ab53-16f2fe1f1c8f",
+   "f1fcabfc-f998-44c7-8420-c7a5ae5aaab7",
+   "f5a702f0-d759-4b53-8215-462e8145e638"
+  ]
+ },
+ "truth": {
+  "labels": {
+   "1": "fetal_abdomen"
+  },
+  "labels_about": "the provider's mask on the chosen frame, its optimal (1) and suboptimal (2) planes merged: an ellipse drawn by hand around the fetal abdomen by one of two readers with about two years of blind-sweep experience, each reading half of the cases, on a frame they drew rather than interpolated (the challenge's dataset page)",
+  "tolerance_mm": 2,
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/12697994",
+  "https://doi.org/10.5281/zenodo.12697994",
+  "https://zenodo.org/records/11005384",
+  "https://acouslic-ai.grand-challenge.org/datasets/"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-SA 4.0 (the Zenodo deposit's licence)",
+ "spdx": "CC-BY-NC-SA-4.0",
+ "use": "non-commercial",
+ "licence_note": "Both versions of the Zenodo deposit (11005384 and 12697994) give CC BY-NC-SA 4.0, as the challenge's dataset page does for the training data. Version 1.1 changes only the circumference table: its images and masks have version 1.0's CRC-32s.",
+ "notes": [
+  "Frame. A case stacks six sweeps of 140 frames. The readers drew ellipses on the first and last frames of each run where the abdomen and its plane type were seen, and where it changed much; the frames between were interpolated. The case is the first frame of the stack drawn on an optimal plane, or on a suboptimal one when none is: the start of a run, drawn by hand. Of the 53 cases drawn, 35 are optimal planes and 18 suboptimal, 39 in the first sweep.",
+  "Truth. A filled ellipse, not an outline: the clinical abdominal circumference measurement, set to zero outside the sector, so a frame near the sector's edge holds a cut ellipse. The page names no review of the training set's ellipses; the hidden test set's were reviewed by a sonographer of 37 years.",
+  "Subjects. The circumference table names each case's subject: 300 cases of 281 subjects, 19 with two examinations, kept to one.",
+  "Images. Novices with an hour of training sweeping blind by the obstetric sweep protocol, three transverse and three sagittal sweeps, with a Telemed MicrUs Pro-C60S on a smartphone, at three public health units in Sierra Leone: 744 x 562 pixels of 0.28 mm, grey.",
+  "Tolerance. 2 mm, 7 pixels, as HC18.",
+  "Start. On the 28 test frames Otsu's dark pixels score a Dice of 0.06 and a surface Dice of 0.05 at 2 mm; one constant mask, the development ellipses' pixel majority, scores 0.37 and 0.07.",
+  "Outside numbers. The challenge ranks the abdominal circumference on a hidden test set from Tanzania and Radboudumc, not these frames; networks trained on the 300 public cases have seen the test cases.",
+  "Overlap. No other dataset of the corpus holds fetal ultrasound; HC18's Radboud images (2014 to 2015, GE Voluson) are another acquisition, and SonoCorpus's MD5s match no ACOUSLIC stack in another of its datasets."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ },
+ "cases": [
+  "071ee12c-a8a5-45fd-b191-fd5ec3b00766",
+  "21127c13-cd7f-456b-ad07-71531d1cb054",
+  "28c99f94-69b1-4e19-95de-2fc228c419cf",
+  "2a2817fe-e4d8-4fe6-a530-7456c3648c01",
+  "2cf6450c-a57e-41a8-8918-74218df6e9bf",
+  "33397b96-5fad-441e-9b64-ff3bd5d0b2f9",
+  "339c3f53-eaa7-4660-a2bb-b9e1726cd079",
+  "47540baa-7ab8-425a-9e77-8005cb1c02f4",
+  "484c03b0-441d-4966-b10e-06b31d84e55e",
+  "4d1f4689-55ad-4b3d-bc3f-c43e66e0b92d",
+  "4eebb2cd-df34-4bbb-871d-f37ed26a0204",
+  "5d0e2f3c-f494-48a7-942b-2c5942982aaf",
+  "6f3af20f-895c-4209-88a1-81b4ec0dcca6",
+  "776b10a9-baa8-4c61-b096-bf8755b062e9",
+  "793bcf72-bcac-4d42-a726-66316996a6c5",
+  "7c98b80e-5a64-4973-9c2e-db2ee4b14736",
+  "7f9d11c1-349b-4304-a672-4ed3f532d2f0",
+  "82fe659c-d3cd-4f0b-a171-a3947209662b",
+  "9323ce9c-6523-428e-93a9-894f2203f1f0",
+  "970b5275-ac9c-4844-abf5-d291becaf186",
+  "a94b5a1e-a67f-45b0-9a51-8a7a0ca4d112",
+  "abb19883-26c3-46cd-96be-8c521827a2dd",
+  "c4ea83c8-62a9-40d4-bff3-52fe8cd60339",
+  "e5a2d914-a35c-4207-9bc8-5e5cee7dbfba",
+  "e9025780-a9bb-4300-be4e-fb220e824646",
+  "ea2a8fbf-f7fe-43f4-9e0d-1da0ae9b1a0c",
+  "f256d725-9b06-4a88-a6b5-f9eee0f050f4",
+  "fc167d1b-045a-4057-936d-4862644af1f3"
+ ],
+ "development": [
+  "c0319132-d83e-4e3a-ad50-4b281f2dcebc",
+  "ae6eed2f-58ca-47c2-a25d-c0d6ed80e178",
+  "aa609674-742e-4bd3-9b07-fb501abeba3b",
+  "97363a66-8aec-4b52-8797-514e8c98205b",
+  "de964751-ec9d-4c53-9da3-9d7f200987b1",
+  "1dab0e37-e5e4-41d4-b132-32103b385c78",
+  "833c09d1-7257-45fc-9d41-76060614481f",
+  "bd55bc61-5335-41af-920b-f66206c47502",
+  "7d44ea4e-9079-4a4f-bd0e-2e27ff70e9ea",
+  "7b06f498-6552-4d51-bf8a-11bb23b70a92",
+  "7112c87c-fd2b-488e-bad7-f447f6b49caa",
+  "f8039e25-4652-440c-9476-b425f3fccb22",
+  "ae58606d-8adf-4552-b42e-c251f446485e",
+  "8ba63007-395c-4f8b-b5a0-a5f17596588a",
+  "1ff3221d-43d3-4065-9393-347f2d0edac0",
+  "585178ca-483e-45fa-9c89-2dbd51ebb69e",
+  "ec65aa35-d54c-44da-80a4-883f631c345e",
+  "c9a235e5-f070-4b9f-afb9-149067423cd5",
+  "d234b2ec-e6e7-4336-93cd-288314639995",
+  "ba6acb2e-8a8f-4a21-a986-ee1c2a1d41fc",
+  "21883c54-c2ac-4bc3-b557-aa6d41d51087",
+  "fe236600-a41c-4d26-b4ea-6d3ff109cf41",
+  "3d902e8c-626f-46b6-8942-243b3270d929",
+  "af8fa0cf-5f02-47f5-b8dd-d215b049f264",
+  "30d9ee24-7603-46c5-9d05-7d8a6d6a292e"
+ ]
+}

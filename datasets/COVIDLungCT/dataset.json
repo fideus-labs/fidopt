@@ -1,0 +1,113 @@
+{
+ "title": "COVID-19 CT Lung and Infection",
+ "description": "One chest CT of a patient with COVID-19 pneumonia, with the left lung, the right lung and the infection drawn by hand and checked by a senior radiologist (COVID-19-CT-Seg, Ma et al. 2021).",
+ "task": "segmentation",
+ "anatomy": "lung",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test scans drawn with seed 2026 among the first scans of the 18 patients, the two sources in proportion (6 Coronacases, 4 Radiopaedia), and the 8 others for development. A patient is one case: the second scans of two Radiopaedia patients, case 10's second series and case 29's second study, are left out.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "Coronacases (Wenzhou Medical University), Hounsfield units": [
+    "coronacases_001",
+    "coronacases_002",
+    "coronacases_003",
+    "coronacases_004",
+    "coronacases_005",
+    "coronacases_006",
+    "coronacases_007",
+    "coronacases_008",
+    "coronacases_009",
+    "coronacases_010"
+   ],
+   "Radiopaedia, 8-bit lung window": [
+    "radiopaedia_4_85506_1",
+    "radiopaedia_7_85703_0",
+    "radiopaedia_10_85902_1",
+    "radiopaedia_14_85914_0",
+    "radiopaedia_27_86410_0",
+    "radiopaedia_29_86490_1",
+    "radiopaedia_36_86526_0",
+    "radiopaedia_40_86625_0"
+   ]
+  }
+ },
+ "development": [
+  "radiopaedia_7_85703_0",
+  "coronacases_007",
+  "radiopaedia_27_86410_0",
+  "coronacases_006",
+  "radiopaedia_4_85506_1",
+  "coronacases_001",
+  "radiopaedia_10_85902_1",
+  "coronacases_003"
+ ],
+ "truth": {
+  "labels": {
+   "1": "lung_left",
+   "2": "lung_right",
+   "3": "lung_covid_infiltrate"
+  },
+  "labels_about": "the two lungs and the infection, drawn by hand slice by slice, refined by two radiologists and checked by a senior one; the infection is written over the lungs, so lung_left and lung_right are the lungs without their infected part",
+  "quality": {
+   "labels": "expert"
+  },
+  "tolerance_mm": {
+   "lung_covid_infiltrate": 3
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/3757476",
+  "https://doi.org/10.1002/mp.14676",
+  "https://arxiv.org/abs/2004.12537",
+  "https://github.com/JunMa11/COVID-19-CT-Seg-Benchmark",
+  "https://github.com/JunMa11/COVID-19-CT-Seg-Benchmark/blob/master/utils/COVID-19-Seg-Evaluation.py",
+  "https://academictorrents.com/details/136ffddd0959108becb2b3a86630bec049fcb0ff",
+  "https://github.com/ieee8023/covid-chestxray-dataset/blob/master/metadata.csv"
+ ],
+ "access": "open",
+ "licence": "images CC BY-NC-SA 2.0 (their source); labels CC BY 4.0 on the Zenodo record, CC BY-NC-SA in its ReadMe and the paper",
+ "spdx": "CC-BY-NC-SA-2.0 AND CC-BY-4.0",
+ "use": "non-commercial",
+ "licence_note": "The ReadMe in the scans' archive says the 20 scans, from the Coronacases Initiative and Radiopaedia, can be downloaded from the Academic Torrents copy of the COVID-19 image data collection (Cohen et al.) under CC BY-NC-SA, which that copy gives as version 2.0, and that the license of the annotations is 'also CC BY-NC-SA'; the paper says the same of both. The Zenodo record says CC BY 4.0, which the corpus follows for the labels, the record's own work, as for AMOS_CTCT. The images are not open: non-commercial use only, derived files shared alike. The collection's metadata.csv lists the ten Coronacases scans under Apache 2.0 and the Radiopaedia ones under CC BY-NC-SA, and coronacases.org did not answer here: the stricter reading holds for all 20 scans. Ask the authors (Jun Ma) and the image sources before any commercial use, the labels included.",
+ "notes": [
+  "Source. The 20 CT volumes of the COVID-19 image data collection (Cohen et al.) as of 30 March 2020: ten from coronacases.org, patients of Wenzhou Medical University, and ten from Radiopaedia, eight patients from Iran, Italy, Ukraine, Turkey and Belgium.",
+  "Values. The Coronacases scans are in Hounsfield units. The Radiopaedia scans are 8-bit, kept as delivered: the provider mapped the lung window [-1250, 250] HU to [0, 255], so nothing above 250 HU is told apart, and the window varies from scan to scan, so no exact conversion exists. A method that expects Hounsfield units reads the four Radiopaedia test scans on another scale.",
+  "Geometry. The Radiopaedia scans all share 0.684 mm pixels and one in-plane origin, from a source the dataset's pages do not give; distances on them are in that geometry. Three of the four Radiopaedia test scans have 4 or 6 mm slices, where the HD95 and the surface Dice move by whole slices.",
+  "Truth. Junior annotators drew the lungs and the infection by hand, slice by slice, two radiologists refined them and a senior chest radiologist verified them (Ma et al. 2021). The infection is 'all visibly affected regions of the lungs'. No agreement between readers is published.",
+  "Labels. The infection is written over the lungs, so lung_left and lung_right are the lungs without their infected part; left is the patient's left, checked on all 18 cases. A whole-lung outline loses the infection's share: on radiopaedia_40_86625_0, where the infection fills 59% of the lungs, it scores about 0.58.",
+  "Infection. It fills 0.01% to 59% of the lungs on the test scans, 4% at the median. On radiopaedia_29_86490_1 it is 0.5 cm3 in two pieces, so its Dice is all or nothing.",
+  "Tolerance. The surface Dice uses 1 mm for the lungs and 3 mm for the infection, the provider's tolerances from the variation between two radiologists (truth.tolerance_mm).",
+  "TotalSegmentator. Version 2.18, its lobes merged into lungs, scores a Dice of 0.966 and 0.958 for the left and right lung on coronacases_002, and 0.801 and 0.852 on radiopaedia_14_85914_0, in 8 bits. It makes no infection, and its lung HD95 of 20 to 29 mm comes from the infection's borders counting as lung surface.",
+  "Outside numbers. The provider's nnU-Net, in five-fold cross-validation on these 20 scans with four training scans a fold, reaches a Dice of 0.65 for the left lung, 0.75 for the right and 0.61 for the infection on this map (Ma et al. 2021, table IV). The scans and labels have been public since April 2020: a model trained on the whole record has seen the test scans."
+ ],
+ "cases": [
+  "coronacases_002",
+  "coronacases_004",
+  "coronacases_005",
+  "coronacases_008",
+  "coronacases_009",
+  "coronacases_010",
+  "radiopaedia_14_85914_0",
+  "radiopaedia_29_86490_1",
+  "radiopaedia_36_86526_0",
+  "radiopaedia_40_86625_0"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "CT.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "registration",
+   "how": "inter-patient pairs scored on the lungs, as AMOS_CTCT; the two studies of Radiopaedia case 29, two days apart, labels on each"
+  }
+ ]
+}

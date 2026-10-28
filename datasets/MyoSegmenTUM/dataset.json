@@ -1,0 +1,106 @@
+{
+ "title": "MyoSegmenTUM thigh muscles",
+ "description": "Water image of a chemical-shift-encoded MR of both thighs, the stack nearest the hip, of a healthy volunteer or a patient with a neuromuscular disease, with four muscle groups of each thigh drawn by hand and checked by a radiologist (MyoSegmenTUM_thigh).",
+ "task": "segmentation",
+ "anatomy": "thigh",
+ "modalities": [
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 test subjects drawn with seed 2026, healthy volunteers and patients in proportion (7 and 3), and the 4 others for development, one session each. Of the 19 subjects five are held out: HV011, whose images are HV010's, and HV012 to HV015, whose water image is a DICOM without frame positions.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "healthy volunteers": [
+    "HV001",
+    "HV002",
+    "HV003",
+    "HV004",
+    "HV005",
+    "HV006",
+    "HV007",
+    "HV008",
+    "HV009",
+    "HV010",
+    "HV011",
+    "HV012",
+    "HV013",
+    "HV014",
+    "HV015"
+   ],
+   "patients with a neuromuscular disease": [
+    "P001",
+    "P002",
+    "P003",
+    "P004"
+   ]
+  },
+  "held_out": [
+   "HV011",
+   "HV012",
+   "HV013",
+   "HV014",
+   "HV015"
+  ]
+ },
+ "truth": {
+  "labels": {
+   "1": "quadriceps_femoris_left",
+   "2": "quadriceps_femoris_right",
+   "3": "sartorius_left",
+   "4": "sartorius_right",
+   "5": "gracilis_left",
+   "6": "gracilis_right",
+   "7": "hamstrings_left",
+   "8": "hamstrings_right"
+  },
+  "labels_about": "the deposit's masks of the quadriceps, sartorius, gracilis and hamstrings of each thigh, drawn by hand slice by slice on the water and fat images by one operator and reviewed by a musculoskeletal radiologist (Schlaeger et al. 2018)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://osf.io/svwa7/?view_only=c2c980c17b3a40fca35d088a3cdd83e2",
+  "https://doi.org/10.1371/journal.pone.0198200"
+ ],
+ "access": "open",
+ "licence": "none stated: the OSF project carries no licence and is shared through a view-only link",
+ "spdx": "NOASSERTION",
+ "use": "ask",
+ "licence_note": "The project (osf.io/svwa7) has no licence set, and its wiki and the paper's data statement point to the view-only link without terms. No licence stated: use is ask, never uploaded.",
+ "notes": [
+  "Cases. The water image of a six-echo chemical-shift-encoded MR of both thighs on a Philips Ingenia 3 T, the stack nearest the hip: 672 by 672 by 65 voxels of 0.78 by 0.78 by 4 mm for the volunteers, 512 by 512 by 30 of 0.82 by 0.82 by 4 mm for the patients (myotonic dystrophy type 2, limb-girdle dystrophy 2A, ALS). Values as delivered, no unit. The fat image and the fat fraction map, and the stacks nearer the knee, are not used. No mask.",
+  "Header. The NIfTI files give 1 mm pixels, and on the patients 1 mm between slices; the stacks' own DICOM gives 0.78125 or 0.81875 mm and 4 mm, which prepare.py writes. The masks share the image's voxels; their headers carry the same wrong spacing and, on the patients, an origin 8 mm off.",
+  "Labels. Quadriceps, sartorius, gracilis and hamstrings of each thigh, left being the patient's left. Where two masks claim a voxel, 18 voxels on HV001, the smaller muscle keeps it. On the volunteers the muscles are cut at the stack's lower edge, towards the knee, and end at their origins near the hip, above which the stack holds the unlabelled pelvis; on the patients' 30-slice stacks the quadriceps and sartorius run through all slices, the gracilis and hamstrings through all of them on P001 and stop 3 to 12 slices short of the top on P003 and P004.",
+  "Truth. Drawn by hand slice by slice by one operator on the water and fat images and reviewed by a musculoskeletal radiologist (Schlaeger et al. 2018). HV010 and HV011 hold the same images with two different delineations, which agree at a Dice of 0.94 on the left quadriceps, 0.92 on the right hamstrings, 0.91 on the right gracilis and 0.88 on the left sartorius: the truth is good to that.",
+  "Start. A mask of the whole image scores a Dice of 0.004 at the median over the test cases and muscles, an Otsu mask 0.018 (0.005 to 0.26, the quadriceps highest). TotalSegmentator 2.18.0's total_mr has no thigh muscle (its thigh_shoulder_muscles_mr task needs a licence) and writes only the femurs and gluteal muscles on HV001 and P001.",
+  "Small set. 14 subjects: 10 test cases and 4 development cases, as for any set under 20 subjects.",
+  "Overlap. No other dataset of the corpus holds MyoSegmenTUM images: SarcomaLimbMR's limb MR is another collection, and the screening's Huashan and Folkhälsan thigh set, which reuses MyoSegmenTUM, is not built."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ },
+ "cases": [
+  "HV001",
+  "HV003",
+  "HV004",
+  "HV005",
+  "HV007",
+  "HV008",
+  "HV009",
+  "P001",
+  "P003",
+  "P004"
+ ],
+ "development": [
+  "HV006",
+  "HV010",
+  "P002",
+  "HV002"
+ ]
+}

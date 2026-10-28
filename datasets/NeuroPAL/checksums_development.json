@@ -1,0 +1,10 @@
+{
+ "sub-55-YAaDV_sub-62-YAaLR/fixed.ome.zarr": "e3d30fde2909356d49d41cf6736d0f189e0fc901a678e4322bc00a087ed82cb5",
+ "sub-55-YAaDV_sub-62-YAaLR/moving.ome.zarr": "1d19d54d79a407c28b6b5d1052c83c89d4248bca4ae3b1353240f8288d3eb2f6",
+ "sub-55-YAaDV_sub-62-YAaLR/truth/fixed_landmarks.csv": "968c1b4ab79d46779e7462bc4aff65797bd25664c765d8103f78897650a56b2e",
+ "sub-55-YAaDV_sub-62-YAaLR/truth/moving_landmarks.csv": "93465d8acc838f968db19d174637a8ae968aba2503989bd786a19902541c3d80",
+ "sub-7-YAaLR_sub-11-YAaLR/fixed.ome.zarr": "8694abffd3a20e7b3bd6af760c37159d808fbb6b45e9538a87e3a52878ec8cde",
+ "sub-7-YAaLR_sub-11-YAaLR/moving.ome.zarr": "c6cb3efaa189d11847abd9eb1fee750720623f0f90ba8c77ac9167a7fffdb0ee",
+ "sub-7-YAaLR_sub-11-YAaLR/truth/fixed_landmarks.csv": "11265321250bda37c6c639d1abf7f07ceff9da5cc25b643e115806b88a5aefab",
+ "sub-7-YAaLR_sub-11-YAaLR/truth/moving_landmarks.csv": "0f3063bbe522755e1fd5498aaf62e1dd4c95becd28a2d2423d5af6425c3205d5"
+}

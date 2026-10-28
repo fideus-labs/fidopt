@@ -1,0 +1,74 @@
+{
+ "title": "FIMD",
+ "description": "Colour fundus photographs of one child's eye as myopia developed (FIMD): the first visit at 6 or 7 years old (fixed) and the last, four or five years later, on another camera (moving).",
+ "anatomy": "eye",
+ "setting": "same patient",
+ "modalities": [
+  "fundus",
+  "fundus"
+ ],
+ "dimension": 2,
+ "unit": "px",
+ "aligned": false,
+ "alignment": "image-centres",
+ "split": "All ten cases are test pairs, one an eye: its first and last visits. The ten eyes are those of five children, so none is left for development.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [],
+ "truth": {
+  "landmarks": "the dataset's twelve point pairs a pair, mainly at the bifurcations and crossings of vessels, placed by hand on both images with the help of experienced ophthalmologists by FIRE's annotation method, whose correction by patch matching can at most have moved the later photograph's points",
+  "quality": {
+   "landmarks": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://data.mendeley.com/datasets/jkzsh6pcv4",
+  "https://doi.org/10.17632/jkzsh6pcv4.2",
+  "https://doi.org/10.1016/j.media.2024.103242",
+  "https://pubmed.ncbi.nlm.nih.gov/38901099/",
+  "https://doi.org/10.21227/zwxk-kd91",
+  "https://doi.org/10.35119/maio.v1i4.42"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "Mendeley Data gives the record (the photographs, the points and the screening table) under CC BY 4.0, which allows use, sharing and changes with credit; the page asks that the paper be cited (Wang et al., Medical Image Analysis 2024), which the corpus cites. The copy on IEEE DataPort needs an account: the corpus takes Mendeley's.",
+ "notes": [
+  "Pool. Ten eyes of five children, three girls and two boys, photographed at five or six visits from 6 or 7 years old to 11 or 12; on the cases the uncorrected visual acuity fell from 0.8 to 1.2 to 0.1 to 0.4. The dataset's 70 pairs of 57 photographs link into the ten eyes, and capture times and the screening table into five children.",
+  "Images. The first visit's photographs are 3888 x 2592 pixels from a Canon EOS 40D; the last visit's, from another camera, 2592 x 1728 (1924 x 1556 on case 31), with other brightness, contrast and field of view. Each camera leaves a reflex of its own in the field. The JPEG colour is kept; no field-of-view mask is given.",
+  "Units. The cameras give no pixel size, so prepare.py sets every spacing to 1 and distances are in pixels of the fixed photograph. The rTRE divides by its diagonal, 4673 pixels.",
+  "Truth. Twelve point pairs a pair, mainly at vessel bifurcations and crossings, placed with the help of experienced ophthalmologists by FIRE's method: chosen by hand on both images, then moved to the best patch correlation nearby. A reference photograph's points are the same in every pair that shares it, so only the later photograph's can have moved. Twelve points sample the retina sparsely.",
+  "Truth error. Points placed twice on one photograph lie a median of 1.0 px apart (245 points on 23 photographs, 8.1 px at most): about 2 px a pair on the fixed grid. A quadratic map fitted to a case's twelve pairs leaves 4.4 to 25 px (median 6.8): unlike FIRE's, these pairs change more than such a map follows.",
+  "Alignment. The photographs come unaligned and at other scales, the points 760 to 1080 px apart on average. The moving header carries only the image centres put together, nothing optimised. A fit on the points enlarges the last photograph 1.66 to 2.10 times onto the first: that scale, which cannot be told from the eye's growth, is left to the methods.",
+  "Baseline. With no registration the 10 test pairs leave a TRE of 506 px (433 to 554), rTRE 0.11, mostly the scale between the two cameras: an affine fit on the points leaves 14.6 px.",
+  "Outside numbers. None: the paper evaluates registration on FIRE and FIMD, but it is not open and was not read."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
+ "cases": [
+  "09",
+  "10",
+  "16",
+  "17",
+  "31",
+  "32",
+  "39",
+  "40",
+  "61",
+  "62"
+ ]
+}

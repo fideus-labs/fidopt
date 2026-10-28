@@ -1,0 +1,22 @@
+{
+ "jrc_cos7-1a_crop248/image.ome.zarr": "ed530f438ec776bc71e72abb77f4e0321bb0a5fd1610357856d634e2cea35d54",
+ "jrc_cos7-1a_crop248/truth/labels.ome.zarr": "d71c9f334ff47936dca2d82bc280e2748272f227d569d5c4f12fb09d0bf4795a",
+ "jrc_ctl-id8-1_crop118/image.ome.zarr": "09a4396d2ce51f5f70cf876117505a57d2a5c3c74753e0f8fa8beb19686d9759",
+ "jrc_ctl-id8-1_crop118/truth/labels.ome.zarr": "3d2e10b072a648fac3daf22b5eb6220cb8e59cf8f26cc5a1502a7fa8b576adaf",
+ "jrc_fly-mb-1a_crop121/image.ome.zarr": "757d2a69c154f9c57d24a20ace3464b55c626cf0b47951904fd786ad9151835c",
+ "jrc_fly-mb-1a_crop121/truth/labels.ome.zarr": "384343e7c0571fcca4ee73d26ef8a9b1400a0b7fa41efb28d1cb4313b8fe907d",
+ "jrc_hela-2_crop113/image.ome.zarr": "d1b511273bedf7ea2561f1ff8467a5a56e5a8708ef8e545451ee7686f1bd30b9",
+ "jrc_hela-2_crop113/truth/labels.ome.zarr": "585d4ef01deb79b96ac8c8d7960fc66453244d69b3225d207fd20eb21f9344d7",
+ "jrc_hela-3_crop111/image.ome.zarr": "cdde7cc7dcc84a96aa2b83a1ee88e21ae2bcf0730f7d4f5aeef2e19f7f47e57f",
+ "jrc_hela-3_crop111/truth/labels.ome.zarr": "165f2e06403c13ed88bde082404cc226c144efdd041171731cccb30158470518",
+ "jrc_jurkat-1_crop182/image.ome.zarr": "925b2ab8b661a6cd8826237573e1060389c06ca8dbfaa74f63aa7dc269235688",
+ "jrc_jurkat-1_crop182/truth/labels.ome.zarr": "031b8f586bd6be5dccc587875f426ed2bd6ca8f35dc6290c5010eb981fe8503e",
+ "jrc_mus-kidney_crop165/image.ome.zarr": "a129e30eabe6e11383f44099c9bdce845e8a6483cc9e5d13cedc4985e211db72",
+ "jrc_mus-kidney_crop165/truth/labels.ome.zarr": "aaf7476a6033b86538e41f264c3bb7fee54127fb9759e47f6f966c3c19c4be65",
+ "jrc_mus-liver-zon-1_crop279/image.ome.zarr": "8b27dccad9e57c3c786ad3ac9fcee14c3304d4344684dcd515f1c25e884e23eb",
+ "jrc_mus-liver-zon-1_crop279/truth/labels.ome.zarr": "c18d1ff822ae7e87922bb1062f46c1413bd2a5277b3197b36f8958831cac710e",
+ "jrc_sum159-4_crop219/image.ome.zarr": "37d0cea2ea407e1f90a6190904baa5caf4b472eec17792201dae1e3b248a6e43",
+ "jrc_sum159-4_crop219/truth/labels.ome.zarr": "1fae80810be8ea7d876508d2f3c3d9ab6005b1ad5e4e9d6cb0765fb20e7aba0c",
+ "jrc_ut21-1413-003_crop198/image.ome.zarr": "b865d82c6977191aa9c25dc5f3f3603c6da7682ea3ed885f5df831a39171581c",
+ "jrc_ut21-1413-003_crop198/truth/labels.ome.zarr": "0f4dfde56f84a05ab111af13025199d301a3b85b2c3c4654419f55e10b2589d8"
+}

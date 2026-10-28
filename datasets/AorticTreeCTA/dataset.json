@@ -1,0 +1,144 @@
+{
+ "title": "AVT aortic vessel tree",
+ "description": "CT, usually an angiography, from the neck to the groin of one patient, the aorta and its branches labelled as one structure (AVT aortic vessel tree, the training set of the SEG.A. 2023 challenge).",
+ "task": "segmentation",
+ "anatomy": "whole body",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test CTs drawn with seed 2026 among the 46 outside development, the three sources in proportion: four KiTS, three RIDER and three Dongyang. 10 development CTs.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "KiTS: 20 CTs of the KiTS19 training set, University of Minnesota Medical Center": [
+    "K1",
+    "K2",
+    "K3",
+    "K4",
+    "K5",
+    "K6",
+    "K7",
+    "K8",
+    "K9",
+    "K10",
+    "K11",
+    "K12",
+    "K13",
+    "K14",
+    "K15",
+    "K16",
+    "K17",
+    "K18",
+    "K19",
+    "K20"
+   ],
+   "RIDER: 18 CTs of the RIDER Lung PET-CT collection": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R16",
+    "R17",
+    "R18"
+   ],
+   "Dongyang: 18 CTs of the Affiliated Dongyang Hospital of Wenzhou Medical University": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D8",
+    "D9",
+    "D10",
+    "D11",
+    "D12",
+    "D13",
+    "D14",
+    "D15",
+    "D16",
+    "D17",
+    "D18"
+   ]
+  }
+ },
+ "development": [
+  "K13",
+  "K14",
+  "R13",
+  "D15",
+  "K8",
+  "R18",
+  "D18",
+  "K12",
+  "R5",
+  "D16"
+ ],
+ "truth": {
+  "labels": {
+   "1": "aortic_vessel_tree"
+  },
+  "labels_about": "one label, the aorta from its root to the iliac arteries with its branches: the brachiocephalic trunk, the left common carotid and the left subclavian arteries on every CT, smaller branches (the celiac trunk, the superior mesenteric artery) where the slices show them; drawn in 3D Slicer by one annotator, a biomedical student, from a local threshold grown by GrowCut and corrected by hand (a few CTs drawn by hand), then checked by a senior radiologist (the challenge's proposal)",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.6084/m9.figshare.14806362.v1",
+  "https://doi.org/10.1016/j.dib.2022.107801",
+  "https://doi.org/10.5281/zenodo.7861733",
+  "https://arxiv.org/abs/2510.24009",
+  "https://multicenteraorta.grand-challenge.org/",
+  "https://doi.org/10.7937/TCIA.2019.IX49E8NX",
+  "https://doi.org/10.7937/K9/TCIA.2015.OFIP7TVM",
+  "https://github.com/neheller/kits19/blob/master/data/LICENSE"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (the figshare record)",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The figshare record says CC BY 4.0, and that the collection partly builds on other public collections, whose licences apply. The paper's ethics statement says the data adapted from them are released under their licences, CC BY-NC-SA 4.0 and an end-user licence agreement: KiTS19 releases its CTs under CC BY-NC-SA 4.0 (its repository's data/LICENSE), while TCIA publishes the same CTs under CC BY 3.0 (C4KC-KiTS), as it does the RIDER Lung PET-CT ones. The Zenodo record of the SEG.A. challenge (7861733), under CC BY-NC-ND 4.0, is the challenge's proposal, not the data, and its data-usage section is empty. The corpus follows the figshare record; the owner of the benchmark decides before any commercial use.",
+ "notes": [
+  "Sources. 56 CTs, one patient each, chosen by the authors for image quality and a whole aortic tree: 20 arterial-phase KiTS19 training CTs with healthy aortas; 18 RIDER Lung PET-CT CTs of lung cancer patients, five with an aortic dissection (R1, R2, R5, R7, R8) and one with an abdominal aortic aneurysm (R6); 18 CT angiographies of the Affiliated Dongyang Hospital of Wenzhou Medical University.",
+  "Contrast. Four RIDER CTs (R14, R15, R16, R18) are the CT of a PET/CT, with no contrast agent recorded. On R18, a development case, the blood inside the label reads 37 HU (median), against 117 to 439 HU on the 19 other CTs built; the KiTS CTs show the least contrast (117 to 178 HU, K1 397).",
+  "Truth. One label a CT, drawn once by one annotator: no second reading tells how far two people would differ. On a dissection the true and false lumens were drawn apart and joined, the flap kept out by a shell of 2.5 mm.",
+  "Branches. Every CT has the ascending aorta, the arch and its three branches, the thoracic and abdominal aorta and the iliac arteries; smaller branches (the celiac trunk, the superior mesenteric artery, on some the renal arteries) run only as far as the annotator followed them. A method that follows a branch further or less far than the label loses there, however well it draws the aorta.",
+  "TotalSegmentator. The structure is the whole tree, not TotalSegmentator's aorta. On test case R12, version 2.18.0's aorta alone covers 74% of the tree (Dice 0.78, HD95 171 mm); with its brachiocephalic trunk, subclavian, common carotid and iliac arteries 93% (Dice 0.86, HD95 26 mm), its neck and shoulder arteries lying only 30 to 51% inside the label.",
+  "Values. The KiTS and RIDER files hold the Hounsfield units plus 1024, K18 excepted; prepare.py takes the 1024 off, its one change. The RIDER CTs keep TCIA's padding of -3024 HU around the reconstructed circle. Test cases K1 and R1 hold 1059 and 1064 slices of 512 by 512 voxels, close to 280 million voxels.",
+  "Overlap. The paper names RIDER Lung CT as the RIDER source, but each RIDER CT matches a series of RIDER Lung PET-CT by slice count, pixel spacing and origin, and a slice of each of the six built equals its DICOM voxel for voxel. No other dataset of the corpus holds these CTs: none is built from KiTS19 or RIDER Lung PET-CT, and RIDERLungCT holds other patients.",
+  "Outside numbers. None: SEG.A. 2023 trained on these 56 CTs and ranked its entries on five hidden CTs of a fourth centre."
+ ],
+ "cases": [
+  "D10",
+  "D14",
+  "D5",
+  "K1",
+  "K10",
+  "K15",
+  "K2",
+  "R1",
+  "R12",
+  "R17"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nrrd",
+   "labels": "labels.seg.nrrd"
+  }
+ }
+}

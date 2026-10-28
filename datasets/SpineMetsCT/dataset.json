@@ -1,0 +1,158 @@
+{
+ "title": "Spine-Mets-CT-SEG",
+ "description": "Radiotherapy simulation CT of a patient with spinal metastases at Brigham and Women's Hospital, each vertebra from T1 to L5 segmented in the annotated slices (Spine-Mets-CT-SEG, TCIA).",
+ "task": "segmentation",
+ "anatomy": "spine",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test CTs drawn with seed 2026 by scanner among the 40 outside development: 7 Siemens SOMATOM Confidence and 3 GE LightSpeed RT16. 10 development CTs, the last of the same seeded order (7 Siemens, 3 GE). Five CTs whose levels are not whole or not those of their spine are left out.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "Siemens SOMATOM Confidence": [
+    "10250",
+    "10352",
+    "10355",
+    "10456",
+    "10543",
+    "11084",
+    "11471",
+    "12459",
+    "12855",
+    "13055",
+    "13627",
+    "13641",
+    "13683",
+    "13697",
+    "13800",
+    "13819",
+    "13838",
+    "13977",
+    "13989",
+    "14089",
+    "14151",
+    "14293",
+    "14313",
+    "14427",
+    "14445",
+    "14487",
+    "14636",
+    "14650",
+    "14797",
+    "14826",
+    "14912",
+    "15001",
+    "15027",
+    "15040",
+    "15067",
+    "15094"
+   ],
+   "GE LightSpeed RT16": [
+    "10458",
+    "12196",
+    "13089",
+    "13643",
+    "13653",
+    "13662",
+    "13681",
+    "13843",
+    "14078",
+    "14138",
+    "14316",
+    "14434",
+    "14439",
+    "14638",
+    "14643",
+    "14655",
+    "14659",
+    "14874",
+    "15041"
+   ]
+  }
+ },
+ "development": [
+  "12196",
+  "12459",
+  "14313",
+  "14874",
+  "13683",
+  "10456",
+  "14316",
+  "15027",
+  "15001",
+  "11471"
+ ],
+ "truth": {
+  "labels": {
+   "1": "vertebrae_T1",
+   "2": "vertebrae_T2",
+   "3": "vertebrae_T3",
+   "4": "vertebrae_T4",
+   "5": "vertebrae_T5",
+   "6": "vertebrae_T6",
+   "7": "vertebrae_T7",
+   "8": "vertebrae_T8",
+   "9": "vertebrae_T9",
+   "10": "vertebrae_T10",
+   "11": "vertebrae_T11",
+   "12": "vertebrae_T12",
+   "13": "vertebrae_L1",
+   "14": "vertebrae_L2",
+   "15": "vertebrae_L3",
+   "16": "vertebrae_L4",
+   "17": "vertebrae_L5"
+  },
+  "labels_about": "each vertebra from T1 to L5 in the slices the provider annotated, one label a vertebra in its numbering (T1 to L5 as 1 to 17): grown from seeds in 3D Slicer by a spine biomechanics expert, the segmentation and the levels confirmed by a radiologist; a vertebra the scan's end cuts is labelled in the part the scan holds, and the slices beyond a plane where the annotation stops inside the scan are the ignore region",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/spine-mets-ct-seg/",
+  "https://doi.org/10.7937/kh36-ds04",
+  "https://doi.org/10.1101/2024.10.14.24314447",
+  "https://github.com/rouge1616/Spine-Mets-CT-SEG",
+  "https://www.cancerimagingarchive.net/wp-content/uploads/Spine-Mets-CT-SEG_Clinical.xlsx"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The collection page, the NBIA API and the LICENSE file of each download give CC BY 4.0 (checked 2026-10-12); TCIA's data usage policy asks for the collection's citation and forbids any attempt to identify the patients.",
+ "notes": [
+  "Pool. 55 patients with spinal metastases, one CT each: the simulation scan of a spine radiotherapy, stereotactic or not, on a Siemens SOMATOM Confidence (36 CTs) or a GE LightSpeed RT16 (19), without gating or breath hold.",
+  "Images. The CTs as delivered, in Hounsfield units; 13055 is on the scanner's extended scale, up to 30710 in metal. 13653's series holds each slice three times, and prepare.py keeps each once.",
+  "Truth. A spine biomechanics expert (R. N. Alkalay) segmented each level with 3D Slicer's Grow from Seeds, and an expert radiologist (D. B. Hackney) confirmed anatomy and labelling. One segmentation a CT, no agreement between readers: graded semi-automatic. Masks follow the bone, leaving holes where a lytic lesion has eaten it (15001's L4).",
+  "Coverage. T1 to L5 as the field of view allows, 11 to 17 vertebrae a test CT; no cervical vertebra, sacrum or rib is labelled or scored. A vertebra the scan's end cuts is annotated in the part the scan holds (15041's T5, 13977's T7), though the preprint says such vertebrae were not.",
+  "Ignore region. On 13055, a test CT, and 13683, a development CT, the labels stop on a plane inside the scan, through T1 and T2 on one and T8 and T9 on the other. The slices beyond are taken out of both maps before scoring and never shown, so a method that segments the whole vertebra loses nothing.",
+  "Metastases. Not segmented: a lesion is part of its vertebra's label. 183 of the 787 vertebrae annotated hold one, 58 blastic, 54 lytic and 71 mixed. Eight of the ten test CTs hold such a vertebra.",
+  "Held out. 15094 and 14659 skip a level, so part of each spine is named a level off; 13627 and 13800 leave a vertebra of the image unlabelled (T1 on 13627, T2 on 13800), so a method that segments it scores a false positive; 14655's T1 to L5 are a level off its ribs. The draw took the next CTs of its order.",
+  "TotalSegmentator. Version 2.18's fast model gives every vertebra the truth's name on 19 of the 20 CTs built, with a mean Dice of 0.80 to 0.89 on nine test CTs. On 13055, a spine of compression fractures, it names T1 to T4 and T11 to L2 a level higher; its full model scores a mean Dice of 0.47 there.",
+  "Masks. Each label lies on bone (234 to 626 HU on the test CTs). Small pieces apart from their vertebra, on the test CTs at most 0.66 ml of 15041's T12, are scored as delivered.",
+  "Room. The provider's nnU-Net, trained on these 55 CTs, reached a mean Dice of 0.943 (± 0.022) in three-fold cross-validation; its weights are announced, not released. Methods part on the right level and the last points of the Dice; the surface Dice is at 1 mm, as the provider sets no tolerance.",
+  "Overlap. No descriptor names the collection, so no other dataset of the corpus holds these CTs. No outside number compares: no challenge uses it."
+ ],
+ "cases": [
+  "13055",
+  "13653",
+  "13977",
+  "14151",
+  "14636",
+  "14643",
+  "14797",
+  "14826",
+  "15040",
+  "15041"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "ct.nii.gz",
+   "labels": "labels.nii.gz",
+   "ignore": "ignore.nii.gz"
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "im0003/image.ome.zarr": "4abcfb0a8dfc8d17ed17d75c17d7361de3de71e4cf3d5d3129176f925405fbfc",
+ "im0003/truth/labels.ome.zarr": "c14149d795a2d1afb6228af3f4fb70501bd15af66f8eebb76eba6a8c7644a415",
+ "im0044/image.ome.zarr": "52d4831d5f2e0183553ffe35ddab66115fd57b1fb5021be23e64546a4593a567",
+ "im0044/truth/labels.ome.zarr": "75ff9b52d9a6160835d6a3887dc025a38cbf243da88b7eea2757acbfe1ab0d81",
+ "im0324/image.ome.zarr": "cfb7f1f2ba18e563b9ddb396c66d8c5ae7595f391d0764bed80e2772b34ffdd1",
+ "im0324/truth/labels.ome.zarr": "87542241139c6c520196fb0802c5fe3185528e731aff093d97e9b32be90f5ca0"
+}

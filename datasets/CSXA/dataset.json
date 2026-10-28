@@ -1,0 +1,124 @@
+{
+ "title": "CSXA cervical radiographs",
+ "description": "Lateral radiographs of the cervical spine of two people, with 23 keypoints on the vertebral bodies of C2 to C7 placed and checked by spine surgeons on each (Cervical Spine X-ray Atlas, Dongzhimen Hospital, Beijing).",
+ "anatomy": "spine",
+ "setting": "inter-patient",
+ "modalities": [
+  "xray",
+  "xray"
+ ],
+ "dimension": 2,
+ "unit": "mm",
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "30 test pairs drawn with seed 2026 among the 2451 outside development, and 30 development pairs. The 4963 images, one a person, are put in the order of sha256(\"2026:CSXA:<image>\") and paired two by two, the first fixed, one image left over. One hospital and one source: the draw is not stratified.",
+ "draw": {
+  "seed": 2026,
+  "count": 30
+ },
+ "development": [
+  "3575143_4441024",
+  "2590130_3790148",
+  "3515142_2094124",
+  "4376179_1338035",
+  "1424038_0366132",
+  "2926134_4196162",
+  "4251165_2541130",
+  "0861165_3843150",
+  "4329170_0583140",
+  "4112159_3505142",
+  "2176125_0206127",
+  "1935069_4489026",
+  "1577043_0972025",
+  "0473138_2809133",
+  "0611145_2330127",
+  "1895064_1177032",
+  "4292168_4378179",
+  "1838060_2599131",
+  "4893035_2660131",
+  "4101159_3789148",
+  "4107159_3076136",
+  "4237164_2762133",
+  "0919022_1602044",
+  "2940135_1389037",
+  "3762148_2625131",
+  "1152030_0983025",
+  "0380132_2115124",
+  "2582130_3487141",
+  "0601144_1861062",
+  "4871034_3981154"
+ ],
+ "truth": {
+  "landmarks": "the dataset's 23 keypoints on each image: the centre of C2, the two corners of its lower endplate and the four corners of the vertebral bodies of C3 to C7, placed by one spine surgeon, reviewed in turn by three others and the changes agreed by all four (Ran et al. 2024)",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.57760/sciencedb.15391",
+  "https://doi.org/10.1038/s41597-024-03383-0",
+  "https://github.com/yran888/CSXA-dataset",
+  "https://doi.org/10.1186/s12891-022-05927-0"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The Science Data Bank record (its DataCite and Croissant metadata) and the paper give CC BY 4.0 for the data. The provider's code on GitHub is GPL-3.0: prepare.py takes from it only the order of the keypoints' names.",
+ "notes": [
+  "People. 4963 people seen at one hospital, 3202 women and 1761 men aged 18 to 87: 4782 with neck pain or cervical spondylosis and 181 without symptoms. No dates, devices or settings are given. Every test pair joins two different curvatures of the dataset's five.",
+  "Images. Each is a capture of the hospital viewer's screen, not the radiograph's own file, with the viewer's marks fixed on the screen: window and level, a side marker, coloured lines. prepare.py keeps red, green and blue as delivered; the grey radiograph's bands agree within 8 levels on over 98.9% of the pixels. No mask.",
+  "Negatives. Four test images show bone dark on a light ground: the fixed images of 1681048_1178032, 3702146_0679150 and 4951037_1925068 and the moving image of 4328170_1914066, as does the moving image of development pair 1935069_4489026. On the first ten test pairs greedy (NCC) did worse than no registration on the two inverted ones, while ANTs' SyN improved all ten.",
+  "Unit. The millimetre of the viewer's ruler, from the provider's pixel equivalent: 0.17 to 0.50 mm a pixel across the archive. Scaled endplates measure 18.2 to 19.4 mm whatever the pixel size, so the scale holds, but whether the ruler is calibrated at the detector or the patient is not said: a millimetre may hold the magnification.",
+  "Truth. 23 points an image: the centre of C2, the corners of its lower endplate and the four corners of C3 to C7; C1 and C2's upper endplate are left out as unclear. One spine surgeon placed them all, three others reviewed them in turn, all four agreed the changes, and a senior surgeon reviewed last.",
+  "Truth error. The paper gives no agreement between readers. On the same corners, three radiologists placing them independently came within 1 mm of each other for 79 to 86% of the points (Yan et al. 2022). The centre of C2, with no edge to mark it, is the loosest point.",
+  "Alignment. Each image lies on its own grid at the origin. The moving image's header carries one translation from elastix mutual information inside each body, the best of several starts, no annotation used. A rigid fit turns the necks 0 to 11 degrees, a matter of posture, so only the translation is kept; size and curvature are left to the methods.",
+  "Baseline. With no registration the 30 test pairs start at a TRE of 13.9 mm (3.3 to 28.5), rTRE 0.041. The points lie on six vertebral bodies: the board does not measure the skull, the soft tissue or the posterior elements.",
+  "Outside numbers. None: the paper derives measurements from the keypoints and registers nothing."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0.5
+   }
+  }
+ },
+ "cases": [
+  "0598144_4354173",
+  "0675150_2354127",
+  "0804158_2419128",
+  "1040027_3226138",
+  "1249033_2949135",
+  "1356036_0329133",
+  "1632046_0459137",
+  "1681048_1178032",
+  "1867063_0497136",
+  "2146124_0826167",
+  "2196125_3574143",
+  "2243126_4933036",
+  "2321127_2732132",
+  "2700132_4081158",
+  "2865134_1593044",
+  "2954135_2607131",
+  "3069136_3904152",
+  "3436140_2137124",
+  "3547142_1225033",
+  "3702146_0679150",
+  "3848150_0977025",
+  "3849150_3294139",
+  "4232164_4819033",
+  "4328170_1914066",
+  "4393020_3081136",
+  "4435024_3119137",
+  "4695030_3755147",
+  "4931036_4849034",
+  "4951037_1925068",
+  "4985038_1592044"
+ ]
+}

@@ -1,0 +1,118 @@
+{
+ "title": "READ-PE pulmonary emboli",
+ "description": "CT pulmonary angiography of one patient with acute pulmonary embolism, on a GE or Toshiba scanner, with the emboli drawn by a radiology resident and revised by a radiologist (READ-PE).",
+ "task": "segmentation",
+ "anatomy": "lung",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test exams drawn with seed 2026, five on each scanner, and 10 development exams, from the deposit's 40 (20 GE Revolution, 20 Toshiba Aquilion), one exam a patient. No split is released.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "GE Revolution": [
+    "01GE",
+    "02GE",
+    "03GE",
+    "04GE",
+    "05GE",
+    "06GE",
+    "07GE",
+    "08GE",
+    "09GE",
+    "10GE",
+    "11GE",
+    "12GE",
+    "13GE",
+    "14GE",
+    "15GE",
+    "16GE",
+    "17GE",
+    "18GE",
+    "19GE",
+    "20GE"
+   ],
+   "Toshiba Aquilion": [
+    "01TS",
+    "02TS",
+    "03TS",
+    "04TS",
+    "05TS",
+    "06TS",
+    "07TS",
+    "08TS",
+    "09TS",
+    "10TS",
+    "11TS",
+    "12TS",
+    "13TS",
+    "14TS",
+    "15TS",
+    "16TS",
+    "17TS",
+    "18TS",
+    "19TS",
+    "20TS"
+   ]
+  }
+ },
+ "truth": {
+  "labels": {
+   "1": "pulmonary_embolism"
+  },
+  "labels_about": "the deposit's embolus masks, drawn in ITK-SNAP by a third-year radiology resident and revised by a board-certified radiologist (de Andrade et al. 2023)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.6084/m9.figshare.c.6033134.v1",
+  "https://doi.org/10.6084/m9.figshare.22345240.v1",
+  "https://doi.org/10.1038/s41597-023-02374-x"
+ ],
+ "access": "open",
+ "licence": "CC0",
+ "spdx": "CC0-1.0",
+ "use": "open",
+ "licence_note": "Both figshare items of the collection, the data (22345240) and the revised description (23657580), are CC0.",
+ "notes": [
+  "Cases. A CT pulmonary angiography a patient with acute pulmonary embolism, from its DICOM slices: 0.59 to 0.82 mm pixels, slices 0.625 mm (GE Revolution) or 0.8 mm (Toshiba Aquilion) apart, in whole Hounsfield units, padding and metal values as delivered. No mask.",
+  "Labels. The emboli, one label, drawn on the CT's own voxels; the masks' NIfTI headers round the slice spacing (0.801 mm for the DICOM's 0.800), so prepare.py gives them the image's geometry, voxel for voxel.",
+  "Truth. A third-year radiology resident drew the emboli in ITK-SNAP and a board-certified radiologist revised them (de Andrade et al. 2023). One delineation an exam; no agreement between readers is published. The emboli measure 0.07 to 30 mL on the test exams: on the smallest a few voxels' error weighs on the Dice.",
+  "Start. A mask of the whole image scores a Dice of 0.0005 at the median of the test exams, an Otsu mask 0.0008. TotalSegmentator has no embolus class.",
+  "Overlap. FUMPE's CT angiographies come from Mashhad, Iran (NeuViz 16); these from Curitiba, Brazil (Hospital de Clínicas UFPR and DAPI, 2018–2019): other hospitals, other patients. No other dataset of the corpus names READ-PE."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ },
+ "cases": [
+  "05TS",
+  "06TS",
+  "09GE",
+  "10GE",
+  "10TS",
+  "11TS",
+  "13TS",
+  "16GE",
+  "17GE",
+  "18GE"
+ ],
+ "development": [
+  "19GE",
+  "03TS",
+  "06GE",
+  "20TS",
+  "08GE",
+  "02TS",
+  "05GE",
+  "09TS",
+  "11GE",
+  "07TS"
+ ]
+}

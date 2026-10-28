@@ -1,0 +1,67 @@
+{
+ "title": "OpenEar, inter-specimen temporal-bone CBCT",
+ "description": "A pair of distinct cadaver temporal bones, CBCT to CBCT, scored on the nine small middle- and inner-ear structures both specimens hold whole, drawn by the provider (OpenEar).",
+ "anatomy": "head and neck",
+ "setting": "inter-specimen",
+ "modalities": [
+  "cbct",
+  "cbct"
+ ],
+ "aligned": false,
+ "alignment": "elastix-rigid-oriented",
+ "split": "Two test pairs and one development pair, kept within the OpenEar_Seg specimen partitions; each specimen is in one pair only, and GAMMA is unused. The eight specimens come from four donors and the deposit gives no donor crosswalk, so a pair's two specimens may be one donor's two ears.",
+ "draw": {
+  "seed": 2026,
+  "count": 2
+ },
+ "cases": [
+  "ALPHA__THETA",
+  "EPSILON__ETA"
+ ],
+ "development": [
+  "DELTA__ZETA"
+ ],
+ "truth": {
+  "labels": {
+   "1": "scala_tympani",
+   "2": "scala_vestibuli",
+   "3": "malleus",
+   "4": "incus",
+   "5": "stapes",
+   "6": "vestibulocochlear_nerve",
+   "7": "facial_nerve",
+   "8": "chorda_tympani",
+   "9": "tympanic_membrane"
+  },
+  "labels_about": "The provider's manual, threshold-assisted Slicer segments of the structures both images of a pair hold whole, as one label map: 1 scala tympani, 2 scala vestibuli (with the vestibule and the semicircular canals, as the provider drew it), 3 malleus, 4 incus, 5 stapes, 6 vestibulocochlear nerve (the content of the internal auditory canal), 7 facial nerve, 8 chorda tympani, 9 tympanic membrane. A structure cut by the provider's segmentation box in one specimen is left out of both maps of its pair: the vestibulocochlear nerve of DELTA, so DELTA__ZETA has eight. The temporal bone, sinus and dura, the external auditory canal and the internal carotid artery are not scored (notes).",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/1473724",
+  "https://doi.org/10.1038/sdata.2018.297"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Images. The provider's registered CBCT of each full, unembedded specimen, at 0.125 mm, as delivered. ALPHA has no such scan: its only CBCT is of the specimen cut for embedding, a 39 x 39 x 62 mm field, which still holds every scored structure.",
+  "Labels. Each segment of the provider's Slicer segmentation, found by name, is sampled by nearest neighbour onto its CBCT through the provider's registration in the headers. A voxel two kept structures claim, 0 to 38 a specimen, is left at 0.",
+  "Scored set. A structure is kept when no voxel touches a face of the provider's segmentation box, checked on every build, and it looks whole in three planes on all six specimens: the ossicles, scalae, chorda tympani and tympanic membrane, the facial nerve filling its canal and the vestibulocochlear nerve the internal auditory canal. DELTA's vestibulocochlear nerve touches the box, so DELTA__ZETA has eight.",
+  "Not scored. The temporal bone, whose mask stops at the box and at ALPHA's saw cut; sinus and dura, a block drawn over empty space; the external auditory canal and the internal carotid artery, closed by flat planes where the lumen goes on, so a pair's two masks cover different lengths.",
+  "Alignment. Both specimens keep their native voxels. The moving image's and labels' headers carry one rigid transform from elastix mutual information inside each body, no label used, run from each of the 24 axis-aligned rotations of the moving specimen and kept where the densest tenth of each body, the bone, overlaps most. The specimens were scanned 167 degrees apart on ALPHA__THETA, 78 on DELTA__ZETA and 22 on EPSILON__ETA, further than mutual information turns from a single start. Size and shape are left to the methods.",
+  "Baseline. With no registration the two test pairs start at a label Dice of 0.23 (0.22 to 0.23) and an HD95 of 2.3 mm (2.0 to 2.6), the development pair at 0.16 and 2.0 mm. The structures sit within a few millimetres of each other but overlap little; the stapes, facial nerve and chorda tympani score 0 to 0.10 on the test pairs.",
+  "Ranking. Two test pairs from at most four donors: results are shown, not ranked. The specimens are OpenEar_Seg's, and post-mortem specimens on a 0.125 mm CBCT do not stand for clinical scans of the ear."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ }
+}

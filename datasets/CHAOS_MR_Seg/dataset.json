@@ -1,0 +1,36 @@
+{
+ "title": "CHAOS MR, liver, kidneys and spleen",
+ "description": "T1-DUAL in-phase or T2-SPIR MR of one patient's upper abdomen, with the liver, kidneys and spleen drawn by hand (CHAOS).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "CHAOS_MR",
+  "images": [
+   "fixed",
+   "moving"
+  ]
+ },
+ "anatomy": "abdomen",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the liver, right kidney, left kidney and spleen, drawn by hand on every slice of each sequence by three radiologists and merged by majority vote (the dataset's labels)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/3431873",
+  "https://chaos.grand-challenge.org/Data/",
+  "https://chaos.grand-challenge.org/Rules/",
+  "https://doi.org/10.1016/j.media.2020.101950",
+  "https://learn2reg.grand-challenge.org/Learn2Reg2021/"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-SA 4.0",
+ "use": "non-commercial",
+ "licence_note": "The Zenodo record and the challenge's rules say CC BY-NC-SA 4.0 ('Any commercial use of data is forbidden'; 'The data can be used for developing segmentation algorithms as well as other educational purposes'); the challenge paper says CC-BY-SA 4.0. The corpus follows the record and the rules: no commercial use, and derived images share alike.",
+ "notes": [
+  "Cases. Both images of each CHAOS_MR pair, as delivered: a test pair's images are test cases and a development pair's development cases, so a patient's two series stay in one split."
+ ]
+}

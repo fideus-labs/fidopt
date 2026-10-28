@@ -1,0 +1,60 @@
+{
+ "title": "STRAUS 3D synthetic echocardiography",
+ "description": "B-mode frames 0 and 10 of one simulated 3D echocardiographic sequence, one cardiac activation scenario, with the simulation's myocardial mesh vertices paired between the two frames (STRAUS).",
+ "anatomy": "heart",
+ "setting": "same simulation",
+ "modalities": [
+  "us",
+  "us"
+ ],
+ "aligned": true,
+ "draw": {
+  "seed": 2026,
+  "count": 8
+ },
+ "cases": [
+  "laddist",
+  "ladprox",
+  "lbbb",
+  "lbbbsmall",
+  "lcx",
+  "normal",
+  "rca",
+  "sync"
+ ],
+ "development": [],
+ "split": "All eight released scenarios are test cases, and no development case is made from other frames of the same simulations. The scenarios share one simulation framework and may share geometry: they are not eight independent patients.",
+ "truth": {
+  "landmarks": "The same indexed vertices of the provider electromechanical myocardial meshes at frames 0 and 10. Topology and vertex count must agree. Vertices outside either image header grid or without a nonzero B-mode value in a 3×3×3 neighborhood in either frame are excluded before scoring; every surviving node is retained.",
+  "quality": {
+   "landmarks": "synthetic"
+  }
+ },
+ "origin": [
+  "https://team.inria.fr/epione/en/data/straus/",
+  "https://www-sop.inria.fr/asclepios/data/STRAUS/"
+ ],
+ "access": "open",
+ "licence": "Citation-ware: the provider permits use with citation to Alessandrini et al., A pipeline for the generation of realistic 3D synthetic echocardiographic sequences: methodology and open-access database, IEEE TMI 34(7), 2015. No standard data redistribution/commercial licence is stated.",
+ "spdx": "LicenseRef-citation-ware",
+ "use": "ask",
+ "notes": [
+  "Images. The released Cartesian B-mode MetaImage data, not the RF polar data, with their spacing, origin, direction and int16 values. The source's MATLAB code main_map_gt2polar.m treats mesh coordinates as Cartesian millimetres on the B-mode grid, so no polar conversion is applied.",
+  "Coordinates. The source's MATLAB view spans each axis from zero to Dimension×Spacing, while a MetaImage header puts the last voxel centre at (Dimension−1)×Spacing. The published header is used throughout; no sub-voxel precision beyond that convention is claimed.",
+  "Truth. The simulated mesh motion, not annotated human heart motion. Frame 10 is a fixed index, not a claim that every scenario reaches end systole there.",
+  "Ranked apart. Eight correlated simulated scenarios, a synthetic truth and nonstandard citation-ware terms.",
+  "Licence. Preparing the data locally gives no permission to republish it."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_landmarks": "fixed_points.txt",
+   "moving_landmarks": "moving_points.txt",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ }
+}

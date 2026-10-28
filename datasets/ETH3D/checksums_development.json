@@ -1,0 +1,6 @@
+{
+ "facade/fixed.ome.zarr": "e8f6dc98de78ccac14965bba298a227b18e86971f9dd08fa201b9ea5518c4b2a",
+ "facade/moving.ome.zarr": "6c860e92ed04aeeccfca44bef11855ad1e2c08cf465e8a53ab29ef342c1282be",
+ "facade/truth/fixed_landmarks.csv": "061d5c11f22f812c3fcd4b604e7b4c4991fea81bd90c94a4ef1b32deef587a97",
+ "facade/truth/moving_landmarks.csv": "d7f27a5bb9e6c9ebd5819793933049b34889908b75a1ec2b5c8b6450041f98cc"
+}

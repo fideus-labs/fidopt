@@ -1,0 +1,36 @@
+{
+ "title": "PLC-CECT, delayed-phase liver segmentation",
+ "description": "The delayed contrast phase of a primary liver cancer CT examination, with the liver label refined by clinicians: the fixed images of LiverPhasesCT, referenced on their native grid without copying or resampling.",
+ "task": "segmentation",
+ "from": {
+  "dataset": "LiverPhasesCT",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "truth": {
+  "labels_about": "the liver (label 1) on each phase: the LiverMask network's segmentation refined by clinicians in ITK-SNAP",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.57760/sciencedb.12207",
+  "https://doi.org/10.1038/s41597-025-05125-2",
+  "https://github.com/ljwa2323/PLC_CECT"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "The Science Data Bank record and the paper's Data Records and Usage Notes give CC BY 4.0 for the data; the article itself is CC BY-NC-ND 4.0.",
+ "notes": [
+  "Split. LiverPhasesCT's partition is kept: 27 test patients and 24 distinct development patients. Only the delayed fixed image is used.",
+  "Images. The provider's images lost their physical voxel size and hold an 8-bit soft-tissue window, not Hounsfield units. As LiverPhasesCT, the dataset is ranked apart, and its surface distances are not millimetres.",
+  "Labels. Only the liver is scored; the parent's separate lesion label set does not stand in for it."
+ ]
+}

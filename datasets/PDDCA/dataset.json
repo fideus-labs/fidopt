@@ -1,0 +1,96 @@
+{
+ "title": "PDDCA",
+ "description": "Head and neck CT of two patients treated by radiotherapy for stage III or IV cancer of the oropharynx, hypopharynx or larynx, paired by us from PDDCA 1.4.1 (RTOG 0522 trial; MICCAI 2015 challenge).",
+ "anatomy": "head and neck",
+ "setting": "inter-patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "10 test pairs drawn with seed 2026 among the 10 outside development, and 6 development pairs. Only 33 of the 48 patients have landmarks, the challenge's training and additional training cases; they are paired, each in one pair only, and one is left over.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "0522c0002_0522c0190",
+  "0522c0009_0522c0003",
+  "0522c0014_0522c0329",
+  "0522c0457_0522c0328",
+  "0522c0077_0522c0441",
+  "0522c0253_0522c0330"
+ ],
+ "truth": {
+  "labels": {
+   "1": "brainstem",
+   "2": "optic_chiasm",
+   "3": "mandible",
+   "4": "optic_nerve_left",
+   "5": "optic_nerve_right",
+   "6": "parotid_gland_left",
+   "7": "parotid_gland_right",
+   "8": "submandibular_gland_left",
+   "9": "submandibular_gland_right"
+  },
+  "labels_about": "the dataset's manual contours of nine organs at risk: 1 brainstem, 2 optic chiasm, 3 mandible, 4 left and 5 right optic nerve, 6 left and 7 right parotid, 8 left and 9 right submandibular gland",
+  "landmarks": "the dataset's five manual bony landmarks: chin, right and left mandibular condyle, odontoid process, occipital bone",
+  "quality": {
+   "labels": "expert",
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://www.imagenglab.com/newsite/pddca/",
+  "https://www.imagenglab.com/data/pddca/pddca.odt",
+  "https://doi.org/10.1002/mp.12197",
+  "https://doi.org/10.7937/K9/TCIA.2015.7AKGJUPZ"
+ ],
+ "access": "open",
+ "licence": "none stated: PDDCA calls itself 'A Public Domain Database for Computational Anatomy' and says its CT were 'made available to the public domain' through TCIA (Head-Neck Cetuximab)",
+ "spdx": "LicenseRef-public-domain-statement",
+ "use": "ask",
+ "licence_note": "TCIA now lists the Head-Neck Cetuximab images under the NIH Controlled Data Access Policy (status 'Limited', updated 2023-11-20), because they could be used to reconstruct a face. PDDCA still serves its copies without an account. Ask TCIA or Gregory Sharp's group whether the corpus may hold and pass on these scans.",
+ "notes": [
+  "Truth. The PDDCA authors redrew the contours on current RTOG protocols and published guidelines, not from the trial's structure sets. The chiasm is hard to see on CT and was drawn from anatomy; the brainstem is cut on one axial slice at each end, with about one slice of doubt at the bottom.",
+  "Landmarks. Five bony points on the mandible, the dens and the occipital bone, placed for gross alignment: they say nothing of the soft tissue and give a coarse error.",
+  "Missing contours. Some patients lack the mandible, others one or both submandibular glands, upstream. A pair is scored on the organs both patients hold.",
+  "Alignment. Each scan keeps its native grid, the world frames up to 1.4 m apart. The moving header carries one translation from elastix on the intensities; no contour or landmark sets the start.",
+  "Baseline. With no registration the ten test pairs score a mean landmark error of 19.9 mm (11.1 to 39.3) and a mean Dice of 0.201 (0.011 to 0.422). 0522c0125_0522c0057 (39.3 mm) and 0522c0455_0522c0079 (36.9 mm) start furthest.",
+  "Field of view. The fixed scan of 0522c0125_0522c0057 ends one to three slices above its chiasm, so the other patient's chiasm and optic nerves fall outside it and have zero overlap; all nine organs stay in the Dice. The scans come from many RTOG 0522 sites: a pair may join two scanners and two lengths of neck.",
+  "Outside numbers. None: the pairing is ours."
+ ],
+ "cases": [
+  "0522c0017_0522c0149",
+  "0522c0070_0522c0433",
+  "0522c0125_0522c0057",
+  "0522c0132_0522c0427",
+  "0522c0147_0522c0081",
+  "0522c0161_0522c0013",
+  "0522c0248_0522c0226",
+  "0522c0251_0522c0195",
+  "0522c0455_0522c0079",
+  "0522c0479_0522c0001"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_img.nrrd",
+   "moving": "moving_img.nrrd",
+   "fixed_labels": "fixed_labels.nrrd",
+   "moving_labels": "moving_labels.nrrd",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

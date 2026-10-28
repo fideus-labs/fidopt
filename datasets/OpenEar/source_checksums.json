@@ -1,0 +1,14 @@
+{
+ "ALPHA.zip/05_Registred_Slicer_Volumes/CBCT_Alpha.nrrd": "0b0301569d35ddb0cff9c26fdbcb18438a5bfebde6f018af4ace8bfb565ec97b",
+ "ALPHA.zip/06_Segmentation/Segmentation.seg.nrrd": "bdf3037abac311101501a129b20237cac13fc686c5900ed934783911288d4b3b",
+ "DELTA.zip/05_Registred_Slicer_Volumes/CBCT_UNEMBEDDED_Delta.nrrd": "f6ceb99eee619a96301213c3ccd6789585312dc68047e137fffc2900ebb3da97",
+ "DELTA.zip/06_Segmentation/Segmentation.seg.nrrd": "57f5dc52d7853e8a4bf596728cc4a0d2ae2cefd187361ce716300734f59ba101",
+ "EPSILON.zip/05_Registred_Slicer_Volumes/CBCT_UNEMBEDDED.nrrd": "6d542fa3514cc75600b69952afb81ef083ec558c9706d28b2fbe977d32648b57",
+ "EPSILON.zip/06_Segmentation/Segmentation.seg.nrrd": "ba64e603e42a048eea11747f92f8ed53dc4bf5bad73eff4c27a82329c7bd15cb",
+ "ETA.zip/05_Registred_Slicer_Volumes/CBCT_UNEMBEDDED.nrrd": "de5eab6f20a34eb34f3b0e2a2a187dd9e5204ba341b3187916786b1ba6f721db",
+ "ETA.zip/06_Segmentation/Segmentation.seg.nrrd": "48934374c485450dbfd29509853494d19a8e6fa9729aa758ce48237b461e1331",
+ "THETA.zip/05_Registred_Slicer_Volumes/CBCT_Unembedded.nrrd": "0681f37e5a2da6517b1981cfd7499c0cdbd67f61b1777c5716ba5124b0c3936e",
+ "THETA.zip/06_Segmentation/Segmentation.seg.nrrd": "c3a1577f84b3eaa92564b62bfa2cd1966ab35d01628581d9b6637b0cc9820616",
+ "ZETA.zip/05_Registred_Slicer_Volumes/CBCT_Unembedded.nrrd": "fa41f82bcc5038a592bb7fc3bfd9d75de5f498ed912990c8021363c3bc419550",
+ "ZETA.zip/06_Segmentation/Segmentation.seg.nrrd": "623e4a93c002200a322ffe8550dd4e8d9d2c7830085642c8685426056167f48a"
+}

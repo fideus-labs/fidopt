@@ -1,0 +1,142 @@
+{
+ "_note": "The datasets whose development pairs a family is tuned on. A dataset enters when its development pairs carry a ground truth that people made or verified: Lung250M's are training pairs with automatic correspondences, so it stays out, and the SynthRAD sets (a program's labels) only tell multimodal settings apart.",
+ "lung-ct": [
+  "POPI",
+  "LungDIRQA",
+  "LUNA25"
+ ],
+ "abdomen-same-patient": [
+  "AbdomenDIRQA",
+  "LiverDIRQA",
+  "HQColon"
+ ],
+ "abdomen-inter-patient": [
+  "AMOS_CTCT",
+  "PancreasCT8",
+  "CRLMCT",
+  "L2R_AbdomenCTCT"
+ ],
+ "brain-inter-subject": [
+  "Mindboggle101",
+  "AFIDs",
+  "UltraCortex",
+  "MCRIB"
+ ],
+ "brain-same-patient": [
+  "BraTSReg",
+  "BOBs"
+ ],
+ "mr-ct": [
+  "L2R_AbdomenMRCT",
+  "TopCoW",
+  "SynthRAD_BrainMRCT",
+  "SynthRAD_MRCT",
+  "SynthRAD2025_MRCT",
+  "SynthRAD2025_HN_MRCT",
+  "TopBrain"
+ ],
+ "cbct-ct": [
+  "L2R_ThoraxCBCT",
+  "SynthRAD_BrainCBCTCT",
+  "SynthRAD_CBCTCT",
+  "SynthRAD2025_CBCTCT",
+  "SynthRAD2025_HN_CBCTCT",
+  "PancreaticCTCBCT",
+  "PelvicReference"
+ ],
+ "ultrasound": [
+  "RESECT",
+  "muRegPro",
+  "ProstateMRUS",
+  "BITE",
+  "LiverUSCT"
+ ],
+ "repeat-scans": [
+  "RIDERLungCT",
+  "QINProstateRepeat"
+ ],
+ "heart-same-patient": [
+  "STACOM2011",
+  "Sunnybrook",
+  "ACDC",
+  "YorkCardiacMR",
+  "PigCardiacMR"
+ ],
+ "heart-spect-inter-patient": [
+  "MyocardialSPECT"
+ ],
+ "heart-ct-same-animal": [
+  "PigCardiacCT"
+ ],
+ "body-mr-same-patient": [
+  "PediatricThoraxMR"
+ ],
+ "body-inter-patient": [
+  "LCTSC",
+  "PediatricCT",
+  "RibSeg"
+ ],
+ "head-spine-inter-patient": [
+  "PDDCA",
+  "VerSe",
+  "SpineGeneric",
+  "InnerEarCT",
+  "TongueMR",
+  "ToothCBCT"
+ ],
+ "knee-inter-patient": [
+  "KneeMR"
+ ],
+ "hand-same-patient": [
+  "HandMR"
+ ],
+ "tumours-same-patient": [
+  "LongitudinalCT",
+  "HNTSMRG",
+  "CervixMR"
+ ],
+ "abdomen-mr-inter-patient": [
+  "AMOS_MRMR",
+  "TotalSegMRI"
+ ],
+ "prostate-inter-patient": [
+  "PROMISE12"
+ ],
+ "microscopy-inter-animal": [
+  "NeuroPAL"
+ ],
+ "mouse-same-animal": [
+  "MouseMicroCT"
+ ],
+ "mr-two-contrasts": [
+  "CHAOS_MR"
+ ],
+ "retina-same-eye": [
+  "FIRE",
+  "COph100",
+  "FIMD"
+ ],
+ "heart-us-same-patient": [
+  "CAMUS"
+ ],
+ "radiographs-inter-patient": [
+  "CSXA",
+  "AarizCeph"
+ ],
+ "scenes-photographs": [
+  "WxBS"
+ ],
+ "plants-same-plant": [
+  "MSUPID"
+ ],
+ "abdomen-same-patient-voxels": [
+  "LiverMetsCT",
+  "LiverPhasesCT"
+ ],
+ "histology-same-block": [
+  "KartasaloHistology"
+ ],
+ "hippocampus-inter-subject": [
+  "L2R_HippocampusMR"
+ ]
+}

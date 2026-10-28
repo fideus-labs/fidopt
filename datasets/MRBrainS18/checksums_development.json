@@ -1,0 +1,23 @@
+{
+ "subject_1/image.ome.zarr": "15183585b031aa4b5f2684d52e6266ffbaefaa8a96c705558255e4d8ed33f0ed",
+ "subject_1/truth/ignore.ome.zarr": "4e7c837221d257646d3e32e4d3301e9c5d9cd35f7306dc9bfcc2756ded185ad9",
+ "subject_1/truth/labels.ome.zarr": "07d096677fcff91353453634326770f91b3259432a1de5549ca9d6aed9c4cd1a",
+ "subject_14/image.ome.zarr": "1d60b3b467986a09c36bf6787ab90a698758a09da9ca4922620e690caa334321",
+ "subject_14/truth/ignore.ome.zarr": "2ebf1807b06b949566a931fbdc0c0f04512457ca6fd1e850645f7aeac231533f",
+ "subject_14/truth/labels.ome.zarr": "40e4345cf3c81fa882ed41007999e7fc88b585ce98e5f9634fce042f892d5e68",
+ "subject_27/image.ome.zarr": "73f006cf00c892066d31cb63197e1f4d756eed2c9962d4603a887e286501d09b",
+ "subject_27/truth/ignore.ome.zarr": "86ce87e6f3dad0d264ef04c86ccab0f4454e3869cf482f3a516c09801c3bce96",
+ "subject_27/truth/labels.ome.zarr": "4ad8cd54fc19f2d45d4a1e97c6f0e5190593a42b9cbc6eb1f5c0fbb19b691c4b",
+ "subject_29/image.ome.zarr": "16c6be937a3e7fd043dd1be02a7f31308df60049847963343dcfa8cd3b66a0ac",
+ "subject_29/truth/ignore.ome.zarr": "e4c78e68b06c9e79f57dfec02bea833948904cfe01f4ef8a909158f34c1ba4c5",
+ "subject_29/truth/labels.ome.zarr": "a52d42608bbce01152206a4271ba3997e10397d7e82ac8a94ee6eb536c8561f9",
+ "subject_4/image.ome.zarr": "1ee80c741358ee15a59cb6a3493f9705e6fceea06cc9f35fa78436af45c0d511",
+ "subject_4/truth/ignore.ome.zarr": "bbede4edec3d3c0fc511e91336258146f998cd8722c092e23242778311288789",
+ "subject_4/truth/labels.ome.zarr": "c087baa4bcaf6eff7bb6444f4ddc0df5ce378de0e5af65de79365c2c5efe66f9",
+ "subject_5/image.ome.zarr": "0fc06735ba3a79dabca813ca6a1a27a70864d02b789af71f97041dff1efd2083",
+ "subject_5/truth/ignore.ome.zarr": "a0f71d40dcdbbd5bbd80f7a0ac0fd5295f078c8a7a8b92b5c7c9ed4337c6205b",
+ "subject_5/truth/labels.ome.zarr": "814966c1934eb37cc7b001ddd1fb61f4dc1175bcc06e49de4ab46f2c1e16cf3b",
+ "subject_7/image.ome.zarr": "900a55e38451c90e4e6fb00bb9c18381efbb44afb3b2c2a1928f08f2645e794e",
+ "subject_7/truth/ignore.ome.zarr": "c9faea6d9b04e638dcf2c68b745d4519d00744d027844bd24ab687392e0de3a6",
+ "subject_7/truth/labels.ome.zarr": "ad2a1ad6bf711f388a8ffc074b56bc6f0a5b46c05dc32e4c155de83195529e99"
+}

@@ -1,0 +1,82 @@
+{
+ "title": "Learn2Reg 2021, LungCT, validation",
+ "description": "Lung CT of one patient at exhale (fixed) and inhale (moving), with manual landmarks (Learn2Reg 2021 Task 2, LungCT, validation).",
+ "anatomy": "lung",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": true,
+ "split": "The task's 3 official validation pairs are the test cases. The 10 development pairs come from its training pairs 0004 to 0020, scored on its official corrField keypoints (fixed_keypoints.csv), since its manual landmarks are public for the validation pairs only.",
+ "development": [
+  "0008_0000_0008_0001",
+  "0017_0000_0017_0001",
+  "0016_0000_0016_0001",
+  "0015_0000_0015_0001",
+  "0007_0000_0007_0001",
+  "0005_0000_0005_0001",
+  "0018_0000_0018_0001",
+  "0014_0000_0014_0001",
+  "0010_0000_0010_0001",
+  "0012_0000_0012_0001"
+ ],
+ "development_source": {
+  "what": "the task's training pairs 0004 to 0020, exhale fixed and inhale moving: their points are the task's automatic corrField keypoints, its manual landmarks being public for the validation pairs only",
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_mask": "fixed_mask.nii.gz",
+   "fixed_landmarks": "fixed_keypoints.csv",
+   "moving_mask": "moving_mask.nii.gz",
+   "moving_landmarks": "moving_keypoints.csv",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
+ "truth": {
+  "landmarks": "the challenge's public points",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://learn2reg.grand-challenge.org/",
+  "https://github.com/MDL-UzL/L2R"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "notes": [
+  "Truth. 81 to 100 manual landmarks a case."
+ ],
+ "cases": [
+  "0001_0000_0001_0001",
+  "0002_0000_0002_0001",
+  "0003_0000_0003_0001"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_mask": "fixed_mask.nii.gz",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_mask": "moving_mask.nii.gz",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 0
+   }
+  }
+ },
+ "official": {
+  "board": "Learn2Reg 2021, LungCT",
+  "labels": [],
+  "tre_is_the_boards": true,
+  "std_ddof": 1,
+  "sdlogj_in_mask": true
+ },
+ "use": "open"
+}

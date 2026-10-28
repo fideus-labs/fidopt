@@ -1,0 +1,38 @@
+{
+ "title": "TopBrain, brain arteries on MR angiography",
+ "description": "Time-of-flight MR angiography of the head of one patient, with the arteries of the whole brain labelled (TopBrain, the 2025 labels).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "TopBrain",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "brain",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the dataset's 2025 voxel labels of the brain's arteries on each image, without the internal carotid and ophthalmic arteries: basilar and vertebral arteries, superior, anterior inferior and posterior inferior cerebellar arteries, posterior (P1-P2, P3-P4), middle (M1, M2, M3) and anterior (A1-A2, A3) cerebral arteries, posterior and anterior communicating arteries, anterior choroidal arteries, and a third A2 and A3 where there is one (30 classes)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/21972006",
+  "https://topbrain2025.grand-challenge.org/data/",
+  "https://topbrain2026.grand-challenge.org/",
+  "https://doi.org/10.64898/2026.05.28.26354312",
+  "https://zenodo.org/records/15692630",
+  "https://arxiv.org/abs/2312.17670",
+  "https://opendata.swiss/en/terms-of-use"
+ ],
+ "access": "open",
+ "licence": "opendata.swiss 'Open use. Must provide the source. Use for commercial purposes requires permission of the data owner.'",
+ "use": "non-commercial",
+ "licence_note": "License.txt and README.txt in the archive, the Zenodo record and the challenge's data page give these terms: use for non-commercial purposes, the source given (the TopBrain preprint and the TopCoW paper); commercial use only with the prior permission of the data owner, the Department of Neurology of the University Hospital of Zurich (USZ). The Zenodo record itself carries no licence field.",
+ "notes": [
+  "Cases. The fixed images of TopBrain's pairs, the MR angiographies: a test pair's image is a test case, a development pair's a development case.",
+  "Images. The CT angiographies keep their native grids for registration; this segmentation task uses one MR angiography per patient."
+ ]
+}

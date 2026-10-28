@@ -1,0 +1,14 @@
+{
+ "eggert_bbbc022/image.ome.zarr": "5385b909bd6b7439620a1652eedcbb85be15645420cbe2b60a1c6f8d4e66aeef",
+ "eggert_bbbc022/truth/labels.ome.zarr": "cdd61b172301449f3424b6a75c39851afde0eac682a201b7fa8bb15796396b31",
+ "isbi/image.ome.zarr": "f9b908672c297bf5ad9bc3cbf31b60285455b08256d10b64c10b91813f9d8da3",
+ "isbi/truth/labels.ome.zarr": "4cf64f19c2b76c54dc1d2a609a8097b2fb20865089f4f4baa8b90bbca619a61c",
+ "jager/image.ome.zarr": "8687eb4565ec2df77eaab963c50f95c5cb9402511705103971b7bfc2348420b2",
+ "jager/truth/labels.ome.zarr": "44b5100c8af9d527f65ed31140ecef0ffb1ba02865b6b3b68c3de07237671066",
+ "keller/image.ome.zarr": "1db9cb2418c1447297838104fdfd29d80930941c7fe0cd48d596c2f4c9c795e3",
+ "keller/truth/labels.ome.zarr": "be09ee01f18df2b541707cbbe9c7964c7da0936833b1e62efe729335aaa4e4c4",
+ "mito/image.ome.zarr": "7192d65f546c36c1e917f2838212530c5320fc25227f17fb9a383af0f1134264",
+ "mito/truth/labels.ome.zarr": "1614085d6bbb42095424383068247612edf2fa279835c658f529375d3294e509",
+ "stachler_bw/image.ome.zarr": "b7bf1dd5567e1809dbbb715d1cc64125b220a43112d04ed17d024535c9177f40",
+ "stachler_bw/truth/labels.ome.zarr": "bb8c859e899c3761388b7e9c8bb75201d76895f66439723842f53648d4119fda"
+}

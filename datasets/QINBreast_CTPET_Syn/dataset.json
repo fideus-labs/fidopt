@@ -1,0 +1,78 @@
+{
+ "title": "QIN-BREAST, prone CT to PET",
+ "description": "Low-dose CT (source) and FDG-PET in SUV (target) of the chest of a woman with breast cancer lying prone, from one PET/CT session before or during neoadjuvant chemotherapy, the CT on the PET's grid (QIN-BREAST).",
+ "task": "synthesis",
+ "anatomy": "breast",
+ "modalities": [
+  "ct",
+  "pet"
+ ],
+ "aligned": true,
+ "split": "10 test patients drawn with seed 2026 among the 33 outside development, then 10 development patients, the last of the same seeded order. The pool is the 43 patients with a prone PET/CT study, each patient's first one, drawn without strata: one scanner, one protocol.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "QIN-BREAST-01-0061",
+  "QIN-BREAST-01-0033",
+  "QIN-BREAST-01-0017",
+  "QIN-BREAST-01-0006",
+  "QIN-BREAST-01-0005",
+  "QIN-BREAST-01-0001",
+  "QIN-BREAST-01-0034",
+  "QIN-BREAST-01-0022",
+  "QIN-BREAST-01-0020",
+  "QIN-BREAST-01-0035"
+ ],
+ "truth": {
+  "target": "the FDG-PET of the same prone session, attenuation-corrected, in body-weight SUV, on its own grid, which the CT is brought onto through the scanner's frame of reference",
+  "quality": {
+   "target": "provider"
+  },
+  "dynamic_range": 20
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/collection/qin-breast/",
+  "https://doi.org/10.7937/K9/TCIA.2016.21JUEBH0",
+  "https://services.cancerimagingarchive.net/nbia-api/services/v1/getSeries?Collection=QIN-BREAST",
+  "https://doi.org/10.1097/RLI.0000000000000100"
+ ],
+ "access": "open",
+ "licence": "CC BY 3.0",
+ "spdx": "CC-BY-3.0",
+ "use": "open",
+ "licence_note": "The collection page gives CC BY 3.0 for the images, and the NBIA listing carries it on each of the 536 series (checked 2026-10-13); the page's version 2 (2020-01-10) lifted the restricted access the collection first had. TCIA's data usage policy asks for the collection's citation (Li et al., 2016, doi.org/10.7937/K9/TCIA.2016.21JUEBH0).",
+ "notes": [
+  "Alignment. One prone session on one GE Discovery STE at Vanderbilt University: the low-dose CT, then the PET 1.2 to 4.8 minutes after its first slice, on one table and in one frame of reference. As in AutoPET_CTPET_Syn, prepare.py brings the CT onto the PET's grid of 5.47 mm voxels by a cubic spline, rounded to whole Hounsfield units; nothing is registered.",
+  "Prone. The breasts hang in a support built in-house: anatomy and protocol are what this dataset adds to AutoPET_CTPET_Syn's supine whole bodies. The files keep the scanner's prone patient axes, as the direction matrix says. The patients' MR is not used.",
+  "Target. Attenuation-corrected PET in body-weight SUV, the dose decayed to the start of the series, with AutoPET_CTPET_Syn's function. The weight, dose and injection time come from the PET's header and were checked against nothing else.",
+  "Source. The low-dose CT without contrast agent, its padding set to air. On the PET's grid one CT voxel in four is kept in the plane, with no smoothing: the source keeps the CT's noise and no detail finer than 5.5 mm. The support and table lie in the source, outside the mask.",
+  "Motion and uptake. The PET averages 2 minutes a bed position of free breathing: near the diaphragm and heart a perfect synthesis is still scored off, alike for every method. Myocardial uptake varies, the tumours take up the tracer, and the hottest voxels, up to 60 SUV on a test case, lie in the lowest slices on most cases past 20 SUV.",
+  "Mask. The body where both images hold it: the CT above -500 HU with the air it encloses in the body (lungs, airways), opened by one voxel to detach the support and table, its largest component, holes filled slice by slice, minus the voxels where the PET reads exactly 0. The target is scored in it, and methods are given it.",
+  "Range. truth.dynamic_range is 20, as in AutoPET_CTPET_Syn, so the track reads one SUV scale: 0 to 20 holds 99.95 to 100% of each test mask's voxels. Voxels past 20 still count, with their whole error.",
+  "Baseline. On the test cases a constant at the target's median inside the mask scores, as the mean over the cases and its range, an MAE of 0.39 (0.31 to 0.53) SUV, a PSNR of 28.5 (22.4 to 32.3) dB and an SSIM of 0.78 (0.73 to 0.82). The source, in Hounsfield units, is not scored against the target.",
+  "Time point. A case is a patient's first prone study by date; whether it falls before treatment, after its first cycle or later was not checked against the collection's treatment-response sheet.",
+  "Overlap. No other dataset of the corpus holds QIN-BREAST images. These test and development patients keep their partition in any later dataset of this collection, and their later studies stay out of this one."
+ ],
+ "cases": [
+  "QIN-BREAST-01-0002",
+  "QIN-BREAST-01-0010",
+  "QIN-BREAST-01-0013",
+  "QIN-BREAST-01-0014",
+  "QIN-BREAST-01-0016",
+  "QIN-BREAST-01-0021",
+  "QIN-BREAST-01-0023",
+  "QIN-BREAST-01-0025",
+  "QIN-BREAST-01-0032",
+  "QIN-BREAST-01-0066"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "CT.nii.gz",
+   "target": "SUV.nii.gz",
+   "mask": "mask.nii.gz"
+  }
+ }
+}

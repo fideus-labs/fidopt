@@ -1,0 +1,6 @@
+{
+ "CC0181/image.ome.zarr": "f4d51c795f089d2f4be631e7e72d733763120c0b24adbc770f4b076c1a85d0a2",
+ "CC0181/truth/labels.ome.zarr": "70e1f99bf676620921c763ae2034020cda9067eb59a7115237d0b004e61effb4",
+ "CC0300/image.ome.zarr": "6f4c643b70fd68073d2c01ddf80c52182435c1f033f9e45b31115a67eb3cf620",
+ "CC0300/truth/labels.ome.zarr": "180784f4a2cf1eb9b0ae07a790aad1afd94b0eb58ea285ce2527c996b263312a"
+}

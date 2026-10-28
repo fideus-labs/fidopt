@@ -1,0 +1,139 @@
+{
+ "title": "SynthRAD2025 MR/CT, head and neck",
+ "description": "CT (fixed) and MR (moving) of the head and neck of one patient (SynthRAD2025, Task 1).",
+ "anatomy": "head and neck",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "mr"
+ ],
+ "aligned": true,
+ "split": "10 test pairs picked by a fixed rule before any result, one a patient, the centres alternated; 10 development pairs. No case comes from centre D, whose data may only be used during the challenge.",
+ "development": [
+  "HN_1HNA001",
+  "HN_1HNA004",
+  "HN_1HNA006",
+  "HN_1HNA129",
+  "HN_1HNA060",
+  "HN_1HNC040",
+  "HN_1HNC110",
+  "HN_1HNC072",
+  "HN_1HNC045",
+  "HN_1HNC050"
+ ],
+ "truth": {
+  "labels": {
+   "3": "kidney_left",
+   "4": "gallbladder",
+   "5": "liver",
+   "6": "stomach",
+   "7": "pancreas",
+   "8": "adrenal_gland_right",
+   "10": "lung_upper_lobe_left",
+   "11": "lung_lower_lobe_left",
+   "12": "lung_upper_lobe_right",
+   "13": "lung_middle_lobe_right",
+   "14": "lung_lower_lobe_right",
+   "15": "esophagus",
+   "16": "trachea",
+   "17": "thyroid_gland",
+   "18": "small_bowel",
+   "19": "duodenum",
+   "20": "colon",
+   "21": "urinary_bladder",
+   "22": "prostate",
+   "39": "vertebrae_T5",
+   "40": "vertebrae_T4",
+   "41": "vertebrae_T3",
+   "42": "vertebrae_T2",
+   "43": "vertebrae_T1",
+   "44": "vertebrae_C7",
+   "45": "vertebrae_C6",
+   "46": "vertebrae_C5",
+   "47": "vertebrae_C4",
+   "48": "vertebrae_C3",
+   "49": "vertebrae_C2",
+   "50": "vertebrae_C1",
+   "52": "aorta",
+   "54": "brachiocephalic_trunk",
+   "55": "subclavian_artery_right",
+   "56": "subclavian_artery_left",
+   "57": "common_carotid_artery_right",
+   "58": "common_carotid_artery_left",
+   "59": "brachiocephalic_vein_left",
+   "60": "brachiocephalic_vein_right",
+   "62": "superior_vena_cava",
+   "69": "humerus_left",
+   "70": "humerus_right",
+   "71": "scapula_left",
+   "72": "scapula_right",
+   "73": "clavicula_left",
+   "74": "clavicula_right",
+   "76": "femur_right",
+   "79": "spinal_cord",
+   "81": "gluteus_maximus_right",
+   "83": "gluteus_medius_right",
+   "86": "autochthon_left",
+   "87": "autochthon_right",
+   "90": "brain",
+   "91": "skull",
+   "92": "rib_left_1",
+   "93": "rib_left_2",
+   "94": "rib_left_3",
+   "95": "rib_left_4",
+   "96": "rib_left_5",
+   "104": "rib_right_1",
+   "105": "rib_right_2",
+   "106": "rib_right_3",
+   "107": "rib_right_4",
+   "108": "rib_right_5",
+   "116": "sternum",
+   "117": "costal_cartilages"
+  },
+  "labels_about": "TotalSegmentator (task total) run by us on each image; the MR through a CT synthesised from it",
+  "quality": {
+   "labels": "automatic"
+  }
+ },
+ "origin": [
+  "https://synthrad2025.grand-challenge.org/"
+ ],
+ "access": "registration",
+ "notes": [
+  "Labels. TotalSegmentator, run by us on each image, the MR through a CT synthesised from it: a method that registers on that network's features is scored against its own view of the anatomy.",
+  "Specks. The network also marks specks of the abdomen and pelvis in these head and neck scans, 2 to 1,103 voxels, kept as segmented. A speck on one image only is never scored, since a structure is scored only where both images hold it, but 6 of the 10 test pairs hold some on both images, 21 structures in all (stomach, liver, colon, gallbladder, pancreas, bladder and others), scored like the rest of the case.",
+  "Mask. The challenge's body mask, the same for both images."
+ ],
+ "cases": [
+  "HN_1HNA117",
+  "HN_1HNC001",
+  "HN_1HNA119",
+  "HN_1HNC002",
+  "HN_1HNA120",
+  "HN_1HNC003",
+  "HN_1HNA121",
+  "HN_1HNC004",
+  "HN_1HNA124",
+  "HN_1HNC005"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "ct.mha",
+   "moving": "mr.mha",
+   "fixed_mask": "mask.mha",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_mask": "mask.mha",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "licence": "CC BY-NC 4.0 (centres A, B, C, E)",
+ "spdx": "CC-BY-NC-4.0",
+ "use": "non-commercial",
+ "licence_note": "Centre D's data may only be used during the challenge: none of this dataset's cases comes from centre D.",
+ "other_tasks": [
+  {
+   "task": "synthesis",
+   "how": "MR to CT of the same patient, aligned as delivered by the provider (not voxel for voxel)"
+  }
+ ]
+}

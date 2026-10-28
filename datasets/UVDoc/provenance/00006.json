@@ -1,0 +1,18 @@
+{
+ "case": "00006",
+ "metadata": {
+  "geom_name": "09_00009_1_0_0",
+  "texture_name": "01_stagedancing_f0007.png",
+  "background_name": "paper_Light_713.png",
+  "sample_id": "00006"
+ },
+ "uv_shape_y_x_c": [
+  1148,
+  1008,
+  2
+ ],
+ "sampling": "32x32 image-coordinate grid; document support and UV in (0.02,0.98); first 256 under seeded SHA256 order.",
+ "fixed_pixel_formula": "uv * texture_size - 0.5 (align_corners=False)",
+ "points": 256,
+ "source_support_pixels_without_finite_uv": 3819
+}

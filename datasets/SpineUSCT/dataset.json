@@ -1,0 +1,55 @@
+{
+ "title": "Spine CT and ultrasound, two ex-vivo phantoms",
+ "description": "CT and acquired 3D ultrasound of a canine or lamb vertebra phantom, each in its own frame, with the authors' corresponding landmarks, for a rigid CT to ultrasound registration from the provider's pose.",
+ "anatomy": "spine",
+ "setting": "same specimen",
+ "modalities": [
+  "ct",
+  "us"
+ ],
+ "registration": "rigid",
+ "aligned": true,
+ "split": "Both released real-ultrasound phantom pairs are test cases, and no development case is made from these two specimens. The three human CT and simulated-ultrasound subjects are another task and are not included.",
+ "draw": {
+  "seed": 2026,
+  "count": 2
+ },
+ "cases": [
+  "CaninePhantom",
+  "Lamb"
+ ],
+ "development": [],
+ "truth": {
+  "landmarks": "The provider supplies 21 CT-US landmark pairs per phantom, placed by the authors, who used them for a fiducial registration as their silver standard. Pairs with a point outside its image are excluded (lamb 2, 7, 14); the first six valid pairs, the initialisation pairs of the first build, are not scored either; the remaining 15 canine and 12 lamb pairs are the scored references.",
+  "quality": {
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/4813508",
+  "https://doi.org/10.5281/zenodo.4813508"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "notes": [
+  "Images. The original CT.nii and US.nii named in Landmarks.tag, byte for byte, their RAS coordinates converted to ITK's LPS. The deposit's corrected NIfTI files have other origins, do not match the supplied coordinates and are not used.",
+  "Alignment. Nothing is resampled and no transform is fitted: \"aligned\": true only says the corpus aligns nothing. The ultrasound stays on its own grid, in the provider's frame, and the two frames do not overlap.",
+  "Truth. 21 landmark pairs a phantom, placed by the authors for a fiducial registration, their silver standard. Lamb pairs 2, 7 and 14, with a point outside US.nii, are excluded without clamping; the first six valid pairs are not scored either, leaving 15 canine and 12 lamb pairs.",
+  "Baseline. The scored landmarks start 252 mm (canine) and 137 mm (lamb) apart. The best rigid fit on them leaves 2.6 and 3.3 mm, the floor any method meets, and turns the lamb's ultrasound by 86 degrees, the canine's by 5.",
+  "Task. run.sh is given FIDOPT_REGISTRATION=rigid and runs its rigid stage alone; only methods that can do so are run. Two ex-vivo phantoms of rigid bone are no clinical cohort: the task is ranked apart."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed.nii",
+   "moving": "moving.nii",
+   "fixed_landmarks": "fixed_landmarks.csv",
+   "moving_landmarks": "moving_landmarks.csv",
+   "landmarks": {
+    "unit": "mm"
+   }
+  }
+ }
+}

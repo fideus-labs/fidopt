@@ -1,0 +1,73 @@
+{
+ "title": "UltraCortex",
+ "description": "Brain T1 MR at 9.4 T of two healthy adults, skull-stripped, 0.6 to 0.8 mm, with a manual segmentation of the cortex and white matter of each hemisphere (UltraCortex).",
+ "anatomy": "brain",
+ "setting": "inter-patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "Only 12 of the dataset's 86 images, one a subject on its first session, have a manual segmentation. A subject enters one pair only, so they make six pairs: 3 for development and the 3 others as test pairs. The other 74 images, repeat sessions included, stay out.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "sub-29_sub-44",
+  "sub-20_sub-70",
+  "sub-3_sub-57"
+ ],
+ "truth": {
+  "labels": {
+   "2": "cerebral_white_matter_left",
+   "3": "cerebral_cortex_left",
+   "41": "cerebral_white_matter_right",
+   "42": "cerebral_cortex_right"
+  },
+  "labels_about": "the dataset's manual segmentation of the cerebral cortex and the cerebral white matter of each hemisphere (4 labels), corrected voxel by voxel from FreeSurfer's and validated by two neuroradiologists",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://openneuro.org/datasets/ds005216",
+  "https://doi.org/10.18112/openneuro.ds005216.v1.1.0",
+  "https://doi.org/10.1038/s41597-025-04779-2",
+  "https://github.com/MPI-Neuroinformatics/UltraCortex"
+ ],
+ "access": "open",
+ "licence": "CC0",
+ "spdx": "CC0-1.0",
+ "notes": [
+  "Labels. FreeSurfer's cortical ribbon: the cortex and white matter of each hemisphere. The deep grey nuclei count as white matter; the hippocampi, amygdalae, cerebellum and brainstem are background. The labels are large, so the Dice is high from the start and moves little with the folds; HD95 says more of the cortical surface.",
+  "Truth. FreeSurfer 7.1.1's ribbon (recon-all -hires), corrected voxel by voxel in ITK-SNAP by trained segmenters under neuroradiologists' review, then checked by two neuroradiologists. No agreement between raters is given. Near the ear canals the signal drops out in every subject and the cortex was drawn closed: there the labels are a guess.",
+  "Alignment. Each brain comes in its own scanner space. The start is an elastix translation on mutual information inside each brain, no label used, written in the moving image's and labels' headers. It beats the images as delivered (Dice 0.17 to 0.30) and with their centres together (0.36 to 0.46); elastix-rigid did no better. The difference in brain size is left to the methods.",
+  "Baseline. With no registration the three test pairs score a Dice of 0.50 (0.42 to 0.55) and an HD95 of 10.9 mm (5.3 to 20.2). sub-45_sub-73 keeps a pitch of the head.",
+  "Images. The dataset's skull-stripped T1, from SynthStrip, which was not made for 9.4 T, so the brain outline is approximate; it holds 99.9 % of the labelled voxels. No mask is given, and the gradient non-linearity is not corrected. The field is asked on the fixed grid, 352 x 352 x 256 or 288 voxels at 0.6 mm.",
+  "Sequences. 9 subjects had MP2RAGE and 3 MP-RAGE (sub-37, sub-45, sub-57), at 0.6 mm except sub-29 (0.8 mm). Two of the three test pairs join the two sequences, whose contrast and intensity scale differ: MP2RAGE up to about 10,000, MP-RAGE under 1,000.",
+  "Power. Three test pairs separate only large differences between methods."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_skullstrip.nii",
+   "moving": "moving_skullstrip.nii",
+   "fixed_labels": "fixed_seg.nii",
+   "moving_labels": "moving_seg.nii"
+  }
+ },
+ "cases": [
+  "sub-45_sub-73",
+  "sub-69_sub-37",
+  "sub-9_sub-46"
+ ],
+ "use": "open",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  }
+ ]
+}

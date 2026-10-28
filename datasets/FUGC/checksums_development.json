@@ -1,0 +1,10 @@
+{
+ "train_0001/image.ome.zarr": "242e3011662604faa9acdf4abe9d6c29fab083f8bbd0d25635d8e7b577e44c05",
+ "train_0001/truth/labels.ome.zarr": "0fa65a06f64c55f60bb6e7860a288d04d15997ffcf0573989e03b1aefba46f79",
+ "val_0007/image.ome.zarr": "05a103e583d5c235d1b78dd9e6a4dc6da8056ad0a74e875eba98a66eb425f919",
+ "val_0007/truth/labels.ome.zarr": "00dc2f89b2c6c7d4aff24defe2df5568319394585617c6afe612d3f26ccd6ebf",
+ "val_0013/image.ome.zarr": "01f9532196d81ff8465a2bce3ca5d10a10b7c95c7286d86b1e84ec22d8cc0caa",
+ "val_0013/truth/labels.ome.zarr": "c4dd8f8e786140407476723a268d7213759d2d9c9b19640e95d6a50655bcd0b3",
+ "val_0019/image.ome.zarr": "a41662857f4ea98f83ed78fcc4ddb5d7718a484501806a8bdc6973790c548b5b",
+ "val_0019/truth/labels.ome.zarr": "d1933f0619582c18ed578b3d99b96ba0d1d4c304421dfa72bc2c1e7d94c1e1ef"
+}

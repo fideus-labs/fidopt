@@ -1,0 +1,432 @@
+{
+ "archive": {
+  "md5": "d248a932166316c6c906644b22296d6c",
+  "record": 15692630,
+  "size": 10512833650,
+  "url": "https://zenodo.org/api/records/15692630/files/TopCoW2024_Data_Release.zip/content"
+ },
+ "cases": [
+  "topcow_001",
+  "topcow_002",
+  "topcow_003",
+  "topcow_008",
+  "topcow_009",
+  "topcow_014",
+  "topcow_031",
+  "topcow_043",
+  "topcow_050",
+  "topcow_051",
+  "topcow_053",
+  "topcow_069",
+  "topcow_070",
+  "topcow_131",
+  "topcow_137",
+  "topcow_138",
+  "topcow_139",
+  "topcow_140",
+  "topcow_150",
+  "topcow_163"
+ ],
+ "members": {
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_001.nii.gz": {
+   "crc": 2874001489,
+   "sha256": "bfb0ad5dc7436e2947c4a21a9f43a9af1160b8cc2721faff755e811a909b96ac",
+   "size": 105546
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_002.nii.gz": {
+   "crc": 2314004791,
+   "sha256": "033f233d5717ab951afc9fd01ed3393fedeef6cba69c6c498119f98eaae00dda",
+   "size": 95923
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_003.nii.gz": {
+   "crc": 717333119,
+   "sha256": "c186dbeb03e1ac1ccec2dfb899551097e0edb6fa99bc9436aef9275b0bc3aa75",
+   "size": 78247
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_008.nii.gz": {
+   "crc": 2922755881,
+   "sha256": "7629746f8abe8e3143cb9398d7706f4d73fbc4772825acef03f024c5270bb492",
+   "size": 86317
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_009.nii.gz": {
+   "crc": 4270784107,
+   "sha256": "1c5e9683b904b17ba8a57eb55c507e08781e1df21f51456d230820669cd85383",
+   "size": 129975
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_014.nii.gz": {
+   "crc": 1047496239,
+   "sha256": "d3da5525899004b98e2297984b1749d0fe53df3b5ae9e9cd3a7571f5f96cb728",
+   "size": 79098
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_031.nii.gz": {
+   "crc": 1634838114,
+   "sha256": "69d4d715e54377983cff3962806b463f439f81be74a5b93db6959720f962f9bb",
+   "size": 109044
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_043.nii.gz": {
+   "crc": 174124395,
+   "sha256": "db2fac9b190f0a8723be50922293cbacfd6a178215c8d4c0ef66e87a37166ff0",
+   "size": 124317
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_050.nii.gz": {
+   "crc": 4259636637,
+   "sha256": "7293b3aaa624fc279783167525636e179bb0e139539d217c366c864fad150da2",
+   "size": 116500
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_051.nii.gz": {
+   "crc": 570753858,
+   "sha256": "1bb7f25c0f05f09244958fb7a3f9b1d9cff6e8849fc2939ee44bdaeb0efd7c5f",
+   "size": 120653
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_053.nii.gz": {
+   "crc": 937875,
+   "sha256": "752297d51afd47af0ec7b5dea74806d04ae3ee36dec46b3183ae98981f43b22e",
+   "size": 125921
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_069.nii.gz": {
+   "crc": 4293511597,
+   "sha256": "ad2a825bf509e2244548ba7db11fa1d3ae8ec92b5a60caf365d3d8b4b79cab5a",
+   "size": 135156
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_070.nii.gz": {
+   "crc": 202786080,
+   "sha256": "5c41631266ada9abaa61b36b003101187a6a1908f5822fc8d798e978ad9d8a01",
+   "size": 131215
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_131.nii.gz": {
+   "crc": 3845804424,
+   "sha256": "693bf4bc82bf72f1c35167e9c95c86502d6bdb83fc96c390b8e0c3dd38fa25ca",
+   "size": 78333
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_137.nii.gz": {
+   "crc": 2144587049,
+   "sha256": "aab8ad148f12cffd24f88054d298a2a0e1f0f5f6def55a105ae5c26cea308a4b",
+   "size": 124625
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_138.nii.gz": {
+   "crc": 905236542,
+   "sha256": "c8397f25067540686dae2c785efd6bfebd3b9f2ff5650d2ea1a420871acfd1a9",
+   "size": 172476
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_139.nii.gz": {
+   "crc": 494626111,
+   "sha256": "d813e573911af0f7e9fb9e4fda3bfee124f45b9fddb730ff2dcc0c2107355a12",
+   "size": 128543
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_140.nii.gz": {
+   "crc": 1425380801,
+   "sha256": "5b950f337965cd02f111cc41837d688187554f6ccaee1d00c80db7ae336febe5",
+   "size": 133773
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_150.nii.gz": {
+   "crc": 258737579,
+   "sha256": "40dda8528bd2474ee55c4915afa241f6a1e9a68cd8fb87e1cd9127e96c3de49a",
+   "size": 112801
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_ct_163.nii.gz": {
+   "crc": 2247166064,
+   "sha256": "6fac6fb49d7d27e6a226a91dcdce641a35479ee8707853c11f5bd5cb422e1c50",
+   "size": 66244
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_001.nii.gz": {
+   "crc": 3866772414,
+   "sha256": "75f64fde6a190026a7c315a4439462f598ef7fc01a8109a56dfe86f6a31de97f",
+   "size": 269738
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_002.nii.gz": {
+   "crc": 2009863657,
+   "sha256": "c46d48d5e64177d983e32d98b16ba54a3f96a1cafd744f8c4631c0433eff3812",
+   "size": 298278
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_003.nii.gz": {
+   "crc": 455095429,
+   "sha256": "da1557ac236b3a8896aa6e3251461ef25c1aa4d7193736617c6949c2bd139d8a",
+   "size": 254125
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_008.nii.gz": {
+   "crc": 1607658512,
+   "sha256": "d709a00acec4de8713bc747fc1b816ca63d78d757e0bbf76ca942776eacf5c1a",
+   "size": 251699
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_009.nii.gz": {
+   "crc": 1833746435,
+   "sha256": "6f43e527ccbf1cd9021a9bc1b29a43f7f97181bccc34ee29ff409e15c7b46213",
+   "size": 271960
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_014.nii.gz": {
+   "crc": 1479724679,
+   "sha256": "3379b3ba8c8df741fea509eedc896ce3a1e8ef880efb5e4f467c800cb41e6a62",
+   "size": 254503
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_031.nii.gz": {
+   "crc": 163113745,
+   "sha256": "bf577b418377dd4e68a7435a416c749fdbc61cf4ecfc62b6b9c168460162636a",
+   "size": 264779
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_043.nii.gz": {
+   "crc": 3924802358,
+   "sha256": "25b9e83891de718827a4d9f7080b8a2701707b4e477822c97e91756de17be057",
+   "size": 259391
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_050.nii.gz": {
+   "crc": 1844605171,
+   "sha256": "6c67a1b171dba16d1330d2395d40a6a3a037d6f38c54a607d0a60cc560c49194",
+   "size": 258842
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_051.nii.gz": {
+   "crc": 2993207084,
+   "sha256": "ad004e6737b30fc72b58de4ec43a056f7c30206ae19a55f6cdac01fe3a5ec470",
+   "size": 243550
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_053.nii.gz": {
+   "crc": 3362552985,
+   "sha256": "9abc057084c1bbcc3a7909afbafecd45541cf150d582ec5b1dce97a8859e26ad",
+   "size": 230695
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_069.nii.gz": {
+   "crc": 2653646986,
+   "sha256": "c74b994d98a7ac78acee49b100707151833b85b269e063b307013a28c8eaab3f",
+   "size": 220449
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_070.nii.gz": {
+   "crc": 4233007511,
+   "sha256": "d89646ff4c2c031515f51a8bd62983311efb43a751737c56be36b76c9cba17ee",
+   "size": 312186
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_131.nii.gz": {
+   "crc": 798842444,
+   "sha256": "adc3b0114d136c1e892ab89c11b903aee59093e19082ed33b9549160280d00c6",
+   "size": 243302
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_137.nii.gz": {
+   "crc": 2133820416,
+   "sha256": "7975a084c08fb785101db74830a857861acec072ba9e5f43887f3c798a2a7ee5",
+   "size": 226708
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_138.nii.gz": {
+   "crc": 3161829354,
+   "sha256": "b76cd134075ab6ba043c7919057269201f998e2ed90c37a7ed82b340255cc20c",
+   "size": 245983
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_139.nii.gz": {
+   "crc": 3497455968,
+   "sha256": "536e694556df74124cff6910c43b35ac906bdaf99d8db6979e33dad42b5c28c9",
+   "size": 267218
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_140.nii.gz": {
+   "crc": 3561628348,
+   "sha256": "1697beec548baf86000bc67937ad1324702f344e0f50f9cbbcb48201b0c90262",
+   "size": 264152
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_150.nii.gz": {
+   "crc": 3806375455,
+   "sha256": "5ec034a99a630a7ef7e98423246f5a3a7dc2397c3830a908b98a7358dd7740c7",
+   "size": 216950
+  },
+  "TopCoW2024_Data_Release/cow_seg_labelsTr/topcow_mr_163.nii.gz": {
+   "crc": 905908624,
+   "sha256": "f0b3f7508d97723619a58911481de2f3e00e0d23365200a8d5dca461dc19f32e",
+   "size": 279628
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_001_0000.nii.gz": {
+   "crc": 2145431491,
+   "sha256": "9dea5c8138e6884bdd9480d16ac4ed05f6a61ed9cccde658b2052d4d627030b3",
+   "size": 30072191
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_002_0000.nii.gz": {
+   "crc": 1215509581,
+   "sha256": "ad9453bf00519e0a58ae7ab9a841491f66e6d170ed9bcf73b33a5378aafe3dc5",
+   "size": 26054057
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_003_0000.nii.gz": {
+   "crc": 2020984512,
+   "sha256": "8dbfc0d72de79aab3204c8dd43f9806a40c93c1462d7b4b6bd48a1847dbded04",
+   "size": 21476537
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_008_0000.nii.gz": {
+   "crc": 2289278583,
+   "sha256": "120b3d44c7fbaa034dc180ab4a053d23070f8c8427e49acfa351952a5041da29",
+   "size": 24761009
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_009_0000.nii.gz": {
+   "crc": 799514417,
+   "sha256": "097282b7042d0a08c1e9147a5b1960dfd0521cdaba048dffc27ca82d22da243b",
+   "size": 34657406
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_014_0000.nii.gz": {
+   "crc": 1086472909,
+   "sha256": "215ecd3c59ac28294b6befd487d8d11427bb9b98aed28cf03db6857d2c9e5e08",
+   "size": 21897116
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_031_0000.nii.gz": {
+   "crc": 2908809038,
+   "sha256": "3a27b02e25f10a209e6c4848028cc7d344b80c7371d53e236f9539a256bdd3d7",
+   "size": 29549994
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_043_0000.nii.gz": {
+   "crc": 4054700230,
+   "sha256": "c7ce41e44cc0bb38f4e753f5ff0b25fbbce6377e82b7169dc204924a0a8c825a",
+   "size": 34127634
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_050_0000.nii.gz": {
+   "crc": 2718132473,
+   "sha256": "0c88efbc80c46a919a2029e398916fda73c94922f530859d347a6a8946aa2ce2",
+   "size": 31038172
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_051_0000.nii.gz": {
+   "crc": 295500676,
+   "sha256": "9d1ceaf231cea8eac4b6ec3fb75abe2efd36083e913f9afb8a1ecf33276dcdc2",
+   "size": 33590762
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_053_0000.nii.gz": {
+   "crc": 2055562604,
+   "sha256": "f81caadc6da62931a21cca432997cd0a5ccc6ce5110931eac2c46427eac85de2",
+   "size": 33925999
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_069_0000.nii.gz": {
+   "crc": 3426660832,
+   "sha256": "1cf4e5de0bf900f088a3f7dc733de95aacfddc92d50e4d92dfc664a59bead0fd",
+   "size": 37689525
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_070_0000.nii.gz": {
+   "crc": 1060589538,
+   "sha256": "5dfebaa08a7988c0fe844a42d3f2a879fd9e1d63bfc54238809f5c392306519b",
+   "size": 36965651
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_131_0000.nii.gz": {
+   "crc": 887732956,
+   "sha256": "4c3bdd75b1b09e9e31256e5a9e44a674f8fd72b573c77c55fadb7c898838df1d",
+   "size": 22276249
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_137_0000.nii.gz": {
+   "crc": 3099601431,
+   "sha256": "b90d58448b4c2cdae1aa375e5748720e3377e7b74643ad1c5f38798d30b47780",
+   "size": 32775769
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_138_0000.nii.gz": {
+   "crc": 849057617,
+   "sha256": "3409743500ab4208008866ffdb766c665c60babe473c755b39ae9534379ab2a8",
+   "size": 46627587
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_139_0000.nii.gz": {
+   "crc": 1313213118,
+   "sha256": "577d1c259a99a211125bc21cc0dca7bf47930a9e4753d8a22504f3b997517af4",
+   "size": 35807022
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_140_0000.nii.gz": {
+   "crc": 442889644,
+   "sha256": "9d89b6aae22574a8d46f0fdb51070e5c508f4a4f260044e180289b15ac78fa12",
+   "size": 35263735
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_150_0000.nii.gz": {
+   "crc": 4154929707,
+   "sha256": "13a8cbedb22ab37aa42f25987d14ed8558fb8c4984f1c5e606ae89a814dc0ce3",
+   "size": 31104865
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_ct_163_0000.nii.gz": {
+   "crc": 338061627,
+   "sha256": "097f27054f33516a051f3cd643a181e679e74b84e67ac06e61cc5510a2bc7a35",
+   "size": 19188646
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_001_0000.nii.gz": {
+   "crc": 1824290882,
+   "sha256": "2ab93fbe7cffe6bd962815f10874a4b6c782041e290a23164a9f2c535b72b4a7",
+   "size": 55099107
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_002_0000.nii.gz": {
+   "crc": 1171227810,
+   "sha256": "fb16447a4307551d05bb214c3bb1575e7f0f0ba2238a28084b0bb03b7aecfacc",
+   "size": 44694463
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_003_0000.nii.gz": {
+   "crc": 1121220219,
+   "sha256": "202323cd54ae535296cbcfb578954fc17ae8145e7dc8ad7c3adc5797c28d864f",
+   "size": 48302927
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_008_0000.nii.gz": {
+   "crc": 762802330,
+   "sha256": "35796e44b9f7a75dae887cd44506de375a6b3554cafb46a214e3c9ec3d2c852a",
+   "size": 48089557
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_009_0000.nii.gz": {
+   "crc": 1471268484,
+   "sha256": "7c44c3da7ab28582e1a69d2e20f52488b51fde6ea4968c9996b984752f1625e9",
+   "size": 52107936
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_014_0000.nii.gz": {
+   "crc": 3627218976,
+   "sha256": "386432a7ce65cd1a7ca9f6a4d3a8d58e45cd15b3eaf2a0229298948de99b6839",
+   "size": 48811296
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_031_0000.nii.gz": {
+   "crc": 1781175205,
+   "sha256": "28bca15dc3a04cb76d685ad2f50c315614ef8433a2d4c200d18ee5b6d5a7c567",
+   "size": 43561930
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_043_0000.nii.gz": {
+   "crc": 2117253228,
+   "sha256": "99366ed562db3353831f869aa4f9ab45cdc0d29d41ed7f9633413b28b04b902f",
+   "size": 51633693
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_050_0000.nii.gz": {
+   "crc": 3646625524,
+   "sha256": "77f1c7e9a4a494c07c92c308bcf9421f3099992e86feae33acc14c771deccae2",
+   "size": 48629860
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_051_0000.nii.gz": {
+   "crc": 1451791473,
+   "sha256": "7e76b395344edaca50285d0194eafcca80945945d890110f9be58d6a8584c2aa",
+   "size": 52443446
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_053_0000.nii.gz": {
+   "crc": 3795205819,
+   "sha256": "0ee4e2e9b66ffe988e93b971b6d3c5a4b4a2fa638c0a117329315bcd0a976995",
+   "size": 46907284
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_069_0000.nii.gz": {
+   "crc": 3488011308,
+   "sha256": "9510f4e15ef7464c454ce56311b185cf71588854324ab498eb3e8f6138ed5268",
+   "size": 42627706
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_070_0000.nii.gz": {
+   "crc": 396637731,
+   "sha256": "8b02ec012debff3f158d182dd10c83d3e3d1df8f2cee432172ced25bddb28578",
+   "size": 54062538
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_131_0000.nii.gz": {
+   "crc": 2207078898,
+   "sha256": "ba2f6135aff827ecaf573094e3b796083cf7fe0d3479d36f573a96c8be2b86d2",
+   "size": 47658865
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_137_0000.nii.gz": {
+   "crc": 3429413478,
+   "sha256": "3c7b9ac9e4ae6a55469166f9cf43c60b7c68d17ab3539a20f0c4d4753f490cce",
+   "size": 43430895
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_138_0000.nii.gz": {
+   "crc": 3143034008,
+   "sha256": "3e5d5ea4457a77d0938b2ec44ffccac2511e5fdfb5ad22e5ff9aa1652d303f7e",
+   "size": 48656604
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_139_0000.nii.gz": {
+   "crc": 1261103882,
+   "sha256": "bbb11b9b4d116539b313ab4cbb6ab0c7be64fd677f38ffaee6e882fa90f67972",
+   "size": 55995910
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_140_0000.nii.gz": {
+   "crc": 403895510,
+   "sha256": "8652a2977a80269a8bb2b5f0e87208cf8741bdaac6d60a63e520daf630f58e01",
+   "size": 52651498
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_150_0000.nii.gz": {
+   "crc": 639558471,
+   "sha256": "ea2bdabe4090b95f558029f421abc002174054f48f251d2b861be456a99a365e",
+   "size": 44304276
+  },
+  "TopCoW2024_Data_Release/imagesTr/topcow_mr_163_0000.nii.gz": {
+   "crc": 1023467094,
+   "sha256": "35fd0c5ca83982ff0c911a6fbf938b057c990e5b614a6d7b62e5940135490669",
+   "size": 55275130
+  }
+ }
+}

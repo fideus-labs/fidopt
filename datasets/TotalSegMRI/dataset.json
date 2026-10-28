@@ -1,0 +1,159 @@
+{
+ "title": "TotalSegmentator MRI",
+ "description": "Axial T1-weighted gradient-echo MR of the upper abdomen of two adults, one kind of image on both (fat, fat-suppressed, in or opposed phase), paired by us (TotalSegmentator MRI 3.0.0, University Hospital Basel).",
+ "anatomy": "abdomen",
+ "setting": "inter-patient",
+ "modalities": [
+  "mr",
+  "mr"
+ ],
+ "aligned": false,
+ "alignment": "elastix-translation",
+ "split": "10 test pairs drawn with seed 2026 among the 19, by image kind in proportion: 5 fat, 3 fat-suppressed, 1 in-phase and 1 opposed-phase. The other 9 are the development pairs.",
+ "draw": {
+  "seed": 2026,
+  "count": 10,
+  "strata": {
+   "fat images": [
+    "s0181_s0222",
+    "s0201_s0241",
+    "s0204_s0272",
+    "s0228_s0281",
+    "s0238_s0168",
+    "s0252_s0171",
+    "s0254_s0197",
+    "s0265_s0184",
+    "s0289_s0270",
+    "s0295_s0180"
+   ],
+   "fat-suppressed images after contrast": [
+    "s0155_s0207",
+    "s0195_s0271",
+    "s0235_s0248",
+    "s0242_s0158",
+    "s0260_s0182"
+   ],
+   "in-phase images": [
+    "s0166_s0159",
+    "s0278_s0213"
+   ],
+   "opposed-phase images": [
+    "s0189_s0170",
+    "s0293_s0199"
+   ]
+  }
+ },
+ "development": [
+  "s0181_s0222",
+  "s0252_s0171",
+  "s0201_s0241",
+  "s0242_s0158",
+  "s0166_s0159",
+  "s0254_s0197",
+  "s0293_s0199",
+  "s0155_s0207",
+  "s0289_s0270"
+ ],
+ "truth": {
+  "labels": {
+   "1": "spleen",
+   "2": "kidney_right",
+   "3": "kidney_left",
+   "4": "gallbladder",
+   "5": "liver",
+   "6": "stomach",
+   "7": "pancreas",
+   "8": "adrenal_gland_right",
+   "9": "adrenal_gland_left",
+   "10": "lung_left",
+   "11": "lung_right",
+   "12": "esophagus",
+   "13": "small_bowel",
+   "14": "duodenum",
+   "15": "colon",
+   "18": "sacrum",
+   "19": "vertebrae",
+   "20": "intervertebral_discs",
+   "21": "spinal_cord",
+   "22": "heart",
+   "23": "aorta",
+   "24": "inferior_vena_cava",
+   "25": "portal_vein_and_splenic_vein",
+   "26": "iliac_artery_left",
+   "27": "iliac_artery_right",
+   "28": "iliac_vena_left",
+   "29": "iliac_vena_right",
+   "30": "humerus_left",
+   "31": "humerus_right",
+   "33": "scapula_right",
+   "38": "hip_left",
+   "39": "hip_right",
+   "40": "gluteus_maximus_left",
+   "41": "gluteus_maximus_right",
+   "42": "gluteus_medius_left",
+   "43": "gluteus_medius_right",
+   "44": "gluteus_minimus_left",
+   "45": "gluteus_minimus_right",
+   "46": "autochthon_left",
+   "47": "autochthon_right",
+   "48": "iliopsoas_left",
+   "49": "iliopsoas_right"
+  },
+  "labels_about": "the dataset's masks of the 50 structures of TotalSegmentator's task total_mr on each image, merged into one map (a voxel two masks claim goes to the smaller structure); the two images of a test pair hold 22 to 26 of them in common",
+  "quality": {
+   "labels": "semi-automatic"
+  }
+ },
+ "origin": [
+  "https://zenodo.org/records/22688334",
+  "https://zenodo.org/records/14710732",
+  "https://arxiv.org/abs/2405.19492",
+  "https://doi.org/10.1148/radiol.241613",
+  "https://github.com/wasserth/TotalSegmentator"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0",
+ "spdx": "CC-BY-4.0",
+ "notes": [
+  "Pool. The abdomen is the region the dataset holds most of, and its 41 axial T1-weighted gradient-echo slabs of adults the largest group of one sequence; s0163, whose slab holds the pelvis and no liver, stays out. The scans version 3.0.0 adds are not used: their annotation is not described.",
+  "Images. Slabs of 60 to 96 slices of 3 or 3.3 mm on Siemens scanners at 1.5 or 3 T; twelve of the 19 pairs join two scanner models. Values are 16-bit integers with no common scale; no mask is given.",
+  "Kinds. meta.csv names the sequence, not which Dixon image a slab is. The corpus read the kind off the images and checked each by eye: 20 fat images, 11 fat-suppressed after contrast, 4 in-phase and 5 opposed-phase. A pair joins two of one kind, one contrast on both sides.",
+  "Pairs. Within each kind the slabs are put in the order of sha256(\"2026:TotalSegMRI:<scan>\") and paired two by two, s0203 and s0253 left over: 10 fat, 5 fat-suppressed, 2 in-phase and 2 opposed-phase pairs. The pairing is ours: no outside number compares.",
+  "Truth. Two board-certified radiologists segmented the first scans by hand or refined MRSegmentator's output; retrained nnU-Nets predicted the next, refined by hand where needed, until every examination was reviewed. Version 3.0.0 improved the labels without saying how. No agreement between readers is given; the masks are a corrected network output.",
+  "Merging. The 50 masks overlap at their borders, 0.07 to 4.1% of a scan's labelled voxels. prepare.py gives such a voxel to the smaller structure, since the larger mask spills, as the liver's over the gallbladder on s0201, s0272 and s0278. The rule fails on s0242 (development), where the small bowel's mask takes some of the cysts of its polycystic kidneys.",
+  "Seen. TotalSegmentator MRI was trained on these labels: 37 of the 38 scans are in its training split, s0293 in its test split. A method using that network or its features has seen this truth.",
+  "Alignment. The slabs keep their native voxels; the moving header carries one elastix translation on mutual information, no annotation used. A rigid fit turns the bodies 1.0 to 8.5 degrees, a difference of posture, so only the translation is kept. From head to feet the start leaves shared labels' centres 17 to 67 mm apart on 7 of the 10 test pairs.",
+  "Baseline. With no registration the 10 test pairs score a Dice of 0.18 (0.02 to 0.32), against 0.04 as delivered and 0.27 after a fit on the label centres, and an HD95 of 52 mm (30 to 97); the liver overlaps 0.48.",
+  "Field. A test pair's images share 22 to 26 labels; a structure one slab cuts shorter overlaps only along their common length.",
+  "Overlap. Every scan comes from Basel, none from the Imaging Data Commons, so no other dataset of the corpus holds them. meta.csv holds no patient ID; the two scans of a pair differ in sex or age, and at a glance where both are close."
+ ],
+ "cases": [
+  "s0189_s0170",
+  "s0195_s0271",
+  "s0204_s0272",
+  "s0228_s0281",
+  "s0235_s0248",
+  "s0238_s0168",
+  "s0260_s0182",
+  "s0265_s0184",
+  "s0278_s0213",
+  "s0295_s0180"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_MR.nii.gz",
+   "moving": "moving_MR.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "use": "open",
+ "licence_note": "Version 3.0.0, whose files are used, is CC BY 4.0 on its Zenodo record; version 2.0.0 (record 14710732, the one the paper links and the screening row names) was CC BY-NC-SA 2.0. The scans used were already in 2.0.0; the corpus takes them from 3.0.0 and follows its licence.",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, corrected by people"
+  }
+ ]
+}

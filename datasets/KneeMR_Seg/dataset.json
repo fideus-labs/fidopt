@@ -1,0 +1,37 @@
+{
+ "title": "OAIZIB-CM, knee bones and cartilage",
+ "description": "Sagittal 3D DESS MR of the right knee of one adult of the Osteoarthritis Initiative, with the femur, the tibia and their cartilage labelled (OAIZIB-CM).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "KneeMR",
+  "images": [
+   "fixed"
+  ]
+ },
+ "anatomy": "knee",
+ "modalities": [
+  "mr"
+ ],
+ "truth": {
+  "labels_about": "the dataset's labels: femur, femoral cartilage, tibia, medial and lateral tibial cartilage (OAI-ZIB's labels, the tibial cartilage split in two by a script)",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://huggingface.co/datasets/YongchengYAO/OAIZIB-CM",
+  "https://zenodo.org/records/14934086",
+  "https://doi.org/10.1016/j.media.2018.11.009",
+  "https://doi.org/10.12752/4.ATEZ.1.0",
+  "https://doi.org/10.1016/j.media.2023.103035",
+  "https://github.com/YongchengYAO/CartiMorph",
+  "https://nda.nih.gov/oai"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC 4.0, over OAI images (the OAI's data use agreement) and ZIB segmentations for scientific use only",
+ "use": "non-commercial",
+ "licence_note": "The release says CC BY-NC 4.0 and asks to cite CartiMorph (Yao et al. 2024). Its two sources are narrower. ZIB allows its segmentations 'for scientific purposes only and free of charge' (the OAI-ZIB README; its record 10.12752/4.ATEZ.1.0 shows CC BY 4.0). The images belong to the OAI: ZIB left them out of its archive as 'subject to the copyright of the OAI' and its data use agreement, given today on the NIMH Data Archive after a login (not read here), and the release does not say it had the OAI's leave to redistribute them. Non-commercial research only; ask the OAI (NDA help desk) before sharing the built files beyond the people who build them, the private copy included.",
+ "notes": [
+  "Cases. The fixed MR of each KneeMR pair with its corrected labels, so the test and development subjects stay KneeMR's, apart. The pair's other MR stays on its native grid for the registration task."
+ ]
+}

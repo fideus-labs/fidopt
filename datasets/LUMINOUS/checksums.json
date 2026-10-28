@@ -1,0 +1,22 @@
+{
+ "subject_003/image.ome.zarr": "fcea4ff158c7514a4da5c47c886fa35aad2a152ffb19b218e824171070655867",
+ "subject_003/truth/labels.ome.zarr": "0468bbdc31734afd54c9778abae3c7480e41f88129d0ab3a9b502d08f235e71d",
+ "subject_021/image.ome.zarr": "83463394c40ef048fdb0e62d28025add499d61fd91b96859c6b1e29e0a677fba",
+ "subject_021/truth/labels.ome.zarr": "d038c3c5495e9f0b387718a9fa831cfb00446ef100fe26b6961490b29f4f747f",
+ "subject_026/image.ome.zarr": "d9b92423410121b6e58c43e037b2f79a7d66d7c0223f76dcccd4bf0b89cec970",
+ "subject_026/truth/labels.ome.zarr": "5431a2a569da99744c31f940859fbb70eb8da73d3e189f9da1182a1d5b720c47",
+ "subject_038/image.ome.zarr": "ced8f28cd1d1bff66de8dd1559267ca668b9de84f963d7e21dd155b30d34faf2",
+ "subject_038/truth/labels.ome.zarr": "6fbb31cf15522f22cda0541d5025da123da69742227af98927216c9466894c86",
+ "subject_050/image.ome.zarr": "0d519459d923672b5b0f19b8ec74fb1cddab9c763a21628238f6e7f3c278b305",
+ "subject_050/truth/labels.ome.zarr": "5286c1bc28957fe8f90eb7f6bc5d7c4037ddca911d8eeaf2aa5b077eec48708c",
+ "subject_052/image.ome.zarr": "2fca54fbbc89c3888f67cbc6bdb3648d3f89f35df22e4d7a163522b108baf9f8",
+ "subject_052/truth/labels.ome.zarr": "c186cbb8396b7b875999ecb693df3ceaf4ee7441a5697090e79f68ca9418e545",
+ "subject_061/image.ome.zarr": "416d202db2d7ae01aff81828b3fd5ba488b7dc2b716b1c151880e81e76037050",
+ "subject_061/truth/labels.ome.zarr": "c30a59c0d3328bc23f5363a198cd43c8961d8545c43cd8f3134faa7bc3f818d6",
+ "subject_082/image.ome.zarr": "897c3c438b0a88fca4d1e3c9f8844b6e0bb6e19390b870b5b483c6befc107ba0",
+ "subject_082/truth/labels.ome.zarr": "c524b332abf7b282f4be84d013c6b9e06cb65b4dd2707ffe03ede3d7b3b5d199",
+ "subject_083/image.ome.zarr": "b10fb0017fe862ffe8e9ee4600a8525a70f97c9de6fd933bcd485a614b894cd3",
+ "subject_083/truth/labels.ome.zarr": "9df823ea30fef69e854055ef238fa211f3588b587a5f7dd7a13e9480655ce18a",
+ "subject_109/image.ome.zarr": "ad00bb207d78034e06e05576e83e9dd13b40eb22aa82bc7c486c2fc49daf944e",
+ "subject_109/truth/labels.ome.zarr": "a47a8c238dd8ffcb4e7592a37874bdbde97c8386158ed112d22c2b065d15a3f3"
+}

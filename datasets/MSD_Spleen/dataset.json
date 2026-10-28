@@ -1,0 +1,77 @@
+{
+ "title": "MSD Spleen",
+ "description": "Portal venous abdominal CT of a patient treated by chemotherapy for liver metastases at Memorial Sloan Kettering Cancer Center, with the spleen segmented (Medical Segmentation Decathlon, Task09 Spleen).",
+ "task": "segmentation",
+ "anatomy": "abdomen",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "10 test cases drawn with seed 2026 among the 27 training cases outside development, and 10 development cases. Four scans of Colorectal-Liver-Metastases are left out. The labels of the decathlon's 20 test scans were never released.",
+ "draw": {
+  "seed": 2026,
+  "count": 10
+ },
+ "development": [
+  "spleen_13",
+  "spleen_31",
+  "spleen_26",
+  "spleen_56",
+  "spleen_9",
+  "spleen_25",
+  "spleen_22",
+  "spleen_32",
+  "spleen_8",
+  "spleen_46"
+ ],
+ "truth": {
+  "labels": {
+   "1": "spleen"
+  },
+  "labels_about": "the spleen (label 1), the decathlon's mask: a spline drawn on it grown by a level set in the Scout application, the contours then adjusted by hand by an expert abdominal radiologist",
+  "quality": {
+   "labels": "semi-automatic"
+  },
+  "tolerance_mm": 3
+ },
+ "origin": [
+  "http://medicaldecathlon.com/",
+  "https://arxiv.org/abs/1902.09063",
+  "https://doi.org/10.1038/s41467-022-30695-9",
+  "https://msd-for-monai.s3-us-west-2.amazonaws.com/Task09_Spleen.tar",
+  "https://www.cancerimagingarchive.net/collection/colorectal-liver-metastases/"
+ ],
+ "access": "open",
+ "licence": "CC BY-SA 4.0",
+ "spdx": "CC-BY-SA-4.0",
+ "use": "open",
+ "notes": [
+  "Pool. The decathlon's Task09: 61 portal venous CTs of patients treated by chemotherapy for liver metastases at Memorial Sloan Kettering, 41 training scans with labels and 20 test scans. The cases here are training cases.",
+  "Truth. A spline drawn on the spleen was grown by a level set in the Scout application, then an expert abdominal radiologist adjusted the contours by hand; no second reading is reported. Every map holds 0 and 1 on its image's grid, the spleen 107 to 427 ml on the test cases.",
+  "Images. The decathlon's NIfTI files as delivered: Hounsfield units with values below -1024 set to -1024, the voxels transposed without resampling to the closest RAS orientation.",
+  "Left out. spleen_12, spleen_14, spleen_18 and spleen_19 are scans of TCIA's Colorectal-Liver-Metastases, from which CRLMCT draws its pairs: each shares a slice with CRLM-CT-1032, -1033, -1114 and -1003, and spleen_19 is, voxel for voxel once clipped, the fixed image of CRLMCT's development pair 1003_1091.",
+  "Overlap. The task shares six files byte for byte with the hepatic vessel task and three scans with the colon task; spleen_32, a development case, is colon_041, which MSD_Colon leaves out. Of the 100 cases built for the five MSD datasets none has another's grid; spleen_9 shares CRLM-CT-1108's slice count and pixel size but holds no slice of it.",
+  "Public labels. The test cases are public training cases with their labels: a network trained on the decathlon's spleen task, as the challenge's entries were, has seen them.",
+  "Room. Little: on the hidden test set the 19 entries' mean Dice ran from 0.82 to 0.97 (median 0.94; nnU-Net 0.96), and the live challenge's median rose to 0.97. TotalSegmentator scores 0.954 on spleen_10 (HD95 2.2 mm, surface Dice 0.976). The surface Dice is at 3 mm, the error the challenge's clinicians accepted.",
+  "Outside numbers. None compare: the challenge ranks its entries on its hidden test set."
+ ],
+ "cases": [
+  "spleen_10",
+  "spleen_16",
+  "spleen_29",
+  "spleen_3",
+  "spleen_38",
+  "spleen_40",
+  "spleen_41",
+  "spleen_44",
+  "spleen_59",
+  "spleen_6"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

@@ -1,0 +1,93 @@
+{
+ "title": "Learn2Reg 2021, AbdomenMRCT, validation",
+ "description": "An abdominal MR, fixed, and CT, moving, of one patient, with four organs labelled and ROI masks, from Learn2Reg 2021 Task 1's validation.",
+ "anatomy": "abdomen",
+ "setting": "same patient",
+ "modalities": [
+  "mr",
+  "ct"
+ ],
+ "aligned": true,
+ "split": "The test cases are the challenge's 3 official validation pairs. The 5 development cases are its training subjects 0001 to 0005.",
+ "development": [
+  "case_0001",
+  "case_0002",
+  "case_0003",
+  "case_0005",
+  "case_0004"
+ ],
+ "development_source": {
+  "what": "the task's training subjects 0001 to 0005, MR fixed and CT moving, with the four organs the challenge contoured",
+  "layout": {
+   "fixed": "fixed_MR.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_mask": "fixed_mask.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_mask": "moving_mask.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "truth": {
+  "labels": {
+   "1": "liver",
+   "2": "spleen",
+   "3": "kidney_right",
+   "4": "kidney_left"
+  },
+  "labels_about": "the challenge's validation labels",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://learn2reg.grand-challenge.org/",
+  "https://github.com/MDL-UzL/L2R",
+  "https://learn2reg.grand-challenge.org/Datasets/"
+ ],
+ "access": "open",
+ "notes": [
+  "Board. The board's HD95 is in voxels of the 2 mm grid, half the value in mm shown here, and its SDlogJ is taken inside the MR's ROI mask.",
+  "Overlap. The patients are eight of TCIA's TCGA collections, named on Learn2Reg's datasets page: TCGA-B8-5158 (0002), TCGA-B8-5545 (0004), TCGA-B8-5551 (0006), TCGA-BP-5006 (0008), TCGA-DD-A1EI (0010), TCGA-DD-A4NJ (0012), TCGA-G7-7502 (0014) and TCGA-G7-A8LC (0016). No other dataset of the corpus holds them: LiverSegmentsMR leaves out its one image of TCGA-B8-5158. TotalSegMR v3's training split holds other MR series of TCGA-B8-5158, TCGA-DD-A1EI and TCGA-G7-7502: the same patients, not the same images, so a model trained on it has seen three of these patients."
+ ],
+ "official": {
+  "board": "Learn2Reg 2021, AbdomenMRCT",
+  "labels": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "tre_is_the_boards": false,
+  "std_ddof": 1,
+  "sdlogj_in_mask": true
+ },
+ "cases": [
+  "0006_0000_0006_0001",
+  "0007_0000_0007_0001",
+  "0008_0000_0008_0001"
+ ],
+ "source": {
+  "layout": {
+   "fixed": "fixed.nii.gz",
+   "moving": "moving.nii.gz",
+   "fixed_mask": "fixed_mask.nii.gz",
+   "fixed_labels": "fixed_labels.nii.gz",
+   "moving_mask": "moving_mask.nii.gz",
+   "moving_labels": "moving_labels.nii.gz"
+  }
+ },
+ "licence": "CC BY 3.0 (TCIA TCGA CT) and CC BY-NC-SA 4.0 (CHAOS MR)",
+ "spdx": "CC-BY-3.0 AND CC-BY-NC-SA-4.0",
+ "use": "non-commercial",
+ "licence_note": "CHAOS: 'Any commercial use of data is forbidden'; derived images share alike.",
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its labels on both images, drawn or corrected by people"
+  },
+  {
+   "task": "synthesis",
+   "how": "CT to MR of the same patient, aligned as delivered by the provider (not voxel for voxel)"
+  }
+ ]
+}

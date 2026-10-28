@@ -1,0 +1,98 @@
+{
+ "title": "LIDC-annot-NLST501",
+ "description": "Low-dose chest CT of a National Lung Screening Trial participant, with the lung nodules and masses that at least two of four independent radiologists segmented (LIDC-annot-NLST501, a TCIA analysis result of 2026).",
+ "task": "segmentation",
+ "anatomy": "lung",
+ "modalities": [
+  "ct"
+ ],
+ "aligned": true,
+ "split": "20 test CTs drawn with seed 2026 among the 207 of LIDC-annot-NLST501's 501 whose four reads segmented every nodule and mass they reported and share a nodule, outside development; 18 development CTs, the last of the same seeded order. The corpus's NLST participants and one broken series are left out. The provider publishes no test set.",
+ "draw": {
+  "seed": 2026,
+  "count": 20
+ },
+ "development": [
+  "106850",
+  "130695",
+  "205736",
+  "122937",
+  "118970",
+  "212863",
+  "124298",
+  "211707",
+  "123521",
+  "212510",
+  "207647",
+  "206971",
+  "201769",
+  "211436",
+  "129124",
+  "123546",
+  "118560",
+  "104765"
+ ],
+ "truth": {
+  "labels": {
+   "1": "lung_nodule"
+  },
+  "labels_about": "the voxels that at least two of the CT's four independent reads put inside a nodule of 4 to 30 mm or a mass they segmented (LIDC's 50% agreement), each read by one of 20 board-certified radiologists who outlined their up to six most suspicious lesions in 3D",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://www.cancerimagingarchive.net/analysis-result/lidc-annot-nlst501/",
+  "https://doi.org/10.7937/y2dx-e334",
+  "https://www.cancerimagingarchive.net/wp-content/uploads/LIDC-annot-NLST501_TCIA_documentation.pdf",
+  "https://www.cancerimagingarchive.net/collection/nlst/",
+  "https://doi.org/10.7937/TCIA.HMQ8-J677",
+  "https://raw.githubusercontent.com/multimodallearning/Lung250M-4B/main/data_curation/nlst_test_nbia.csv"
+ ],
+ "access": "open",
+ "licence": "CC BY 4.0 (the analysis result's masks and tables, and NLST's CT images, on their TCIA pages)",
+ "spdx": "CC-BY-4.0",
+ "use": "open",
+ "licence_note": "Every file of the analysis result (version 1, 2026-08-05: the DICOM SEGs, the NIfTI masks, the tables) is CC BY 4.0 on its TCIA page, and so are NLST's CT images on the collection's page, which says they can be downloaded without restriction (they were restricted before). TCIA's data usage policy asks for both citations: Renoust et al. (2026), LIDC-IDRI-like Multi-Reader annotations of lung nodules on NLST CT scans (LIDC-annot-NLST501), doi 10.7937/Y2DX-E334; and the National Lung Screening Trial Research Team (2013), Data from the National Lung Screening Trial (NLST), doi 10.7937/TCIA.HMQ8-J677.",
+ "notes": [
+  "Cohort. 501 low-dose NLST CTs, one a participant, chosen by Median Technologies: 152 with an NLST lung cancer diagnosis and 349 without. A cancer participant's CT is at diagnosis or the latest within a year before it, the others' their first; slices are under 5 mm and cover the whole lung.",
+  "Reads. Four of 20 board-certified radiologists read each CT independently, blind to clinical data, after LIDC-IDRI's protocol: nodules of 4 to 30 mm and masses above 30 mm reported, nothing under 4 mm, and up to six of the most suspicious segmented in 3D, ground-glass parts included. Vessels, airways and the pleura were left to each reader.",
+  "Pool. The CTs where every read segmented every nodule and mass it reported, so no reader stopped at six (240 of the 501), and where two reads segmented one same nodule (208 of the 240). 116385's corrected series still skips a slice position and is left out. Test case 204367's three slices filled with copies by the provider hold no truth: it is kept.",
+  "Truth. Label 1 where at least two of the four reads put a nodule or a mass. The ten test CTs drawn first hold 1 to 7 nodules each, of 7 to 3,090 mm³. On 120570 two reads outlined a mass and two a nodule of about 1,000 mm³: the truth keeps 3,090 mm³ there.",
+  "Left out. Nodules under 4 mm, other focal findings and nodules one read alone segmented are not in the truth: on the first ten test CTs, 25 such parts (0 to 4 a CT). A method that outlines one is charged with its voxels.",
+  "Spread. Each read scored against the voxels two of the other three hold: on the first ten test CTs the 40 reads reach a median Dice of 0.70 (0 to 0.88), seven at 0; on the development CTs 0.16 to 0.90 (median 0.65). No method should be expected to beat that. A case's Dice pools its nodules, so the largest weighs most; HD95 mostly counts nodules found or missed.",
+  "TotalSegmentator. Version 2.18's lung_nodules scores a Dice of 0.71 on 122866's nodule of 1,089 mm³, drawing it smaller than the readers, and finds none of 108433's three nodules of about 6 mm.",
+  "Images. The NLST DICOM series as delivered, in Hounsfield units, from GE, Siemens and Philips scanners, slices 1.25 to 2.5 mm apart over the twenty test CTs; some GE CTs read -3024 or -2048 HU outside the reconstructed circle. No mask is given: a method gets the CT alone and must find the nodules.",
+  "Outside numbers. None: the provider's paper is in submission. The CTs and reads are public, so a model trained on LIDC-annot-NLST501 has seen these test cases.",
+  "Overlap. By NLST participant ID, none of the corpus's thirty other NLST participants (Lung250M, L2R_NLST, LUNA25) is here; NLSTKernel_Syn leaves out all 501, and NLSTSeg these 38. Lung250M's 22 NLST training pairs and Learn2Reg NLST's publish no participant ID and cannot be checked."
+ ],
+ "cases": [
+  "101811",
+  "102161",
+  "102214",
+  "105513",
+  "107110",
+  "107443",
+  "107889",
+  "108433",
+  "111395",
+  "118946",
+  "120570",
+  "122361",
+  "122866",
+  "126412",
+  "128903",
+  "130491",
+  "132925",
+  "202529",
+  "204367",
+  "210118"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "image": "image.nii.gz",
+   "labels": "labels.nii.gz"
+  }
+ }
+}

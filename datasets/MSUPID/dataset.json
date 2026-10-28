@@ -1,0 +1,94 @@
+{
+ "title": "MSU-PID",
+ "description": "Chlorophyll fluorescence images of one Arabidopsis plant seen from above at 9 am on day 7 (fixed) and day 9 (moving), every leaf outlined and its two tips marked on both (MSU-PID, Michigan State University).",
+ "anatomy": "plant",
+ "setting": "same patient",
+ "modalities": [
+  "chlorophyll",
+  "chlorophyll"
+ ],
+ "dimension": 2,
+ "unit": "px",
+ "aligned": true,
+ "split": "The database's own test split, Arabidopsis plants 7 to 16, one pair a plant; the development cases are its training plants, 1 to 6. The five bean plants are left out: bushy plants whose leaves move fast and in depth, too few to be ranked on their own.",
+ "truth": {
+  "labels": {
+   "1": "leaf_1",
+   "2": "leaf_2",
+   "3": "leaf_3",
+   "4": "leaf_4",
+   "5": "leaf_5",
+   "6": "leaf_6",
+   "7": "leaf_7",
+   "8": "leaf_8",
+   "9": "leaf_9",
+   "10": "leaf_10",
+   "11": "leaf_11",
+   "12": "leaf_12",
+   "13": "leaf_13"
+  },
+  "labels_about": "the leaf outlines the database's authors drew by hand on each image, one label a leaf, numbered as the database follows each leaf over the days; a leaf scores where both images hold it, 9 to 11 a pair",
+  "landmarks": "the outer and the inner tip of each leaf, clicked by hand on each image by the same authors, paired by the leaf's number: both tips of each leaf both images give, 18 to 22 pairs a pair",
+  "quality": {
+   "labels": "expert",
+   "landmarks": "expert"
+  }
+ },
+ "origin": [
+  "https://cvlab.cse.msu.edu/multi-modality-imagery-database-msu-pid.html",
+  "https://cvlab.cse.msu.edu/project-pid-database.html",
+  "https://doi.org/10.1007/s00138-015-0734-6",
+  "https://cvlab.cse.msu.edu/pdfs/Cruz_Yin_Liu_Imran_Morris_Kramer_Chen_MVA2015.pdf"
+ ],
+ "access": "open",
+ "licence": "none stated",
+ "spdx": "NOASSERTION",
+ "use": "ask",
+ "licence_note": "Neither the database's page nor the archive's README states a licence: both only ask that the paper be cited (Cruz et al., Machine Vision and Applications 27(5), 2016). Without a licence the images are not ours to pass on: the corpus is built locally from the provider's archive, and any use beyond that needs the authors' agreement (the README names Xi Yin as the contact).",
+ "notes": [
+  "Plants. Arabidopsis grows its leaves in a rosette that is nearly flat seen from above. Sixteen plants grew in one tray and were photographed from above every hour of light for nine days by fixed cameras; the database cuts each plant out with one box for all its frames.",
+  "Images. Chlorophyll glows in the near infrared, outlining the living leaf area against a dark background, with the pot's rim faint. The 8-bit grey PNGs are kept as delivered and carry no pixel size: every distance is in pixels, and the rTRE divides it by the image's diagonal, 339 to 366 px.",
+  "Truth. The authors' team outlined each leaf with a polygon of about 20 clicked points and clicked its outer and inner tips, then corrected inaccurate labels; the annotators are not named. Where outlines overlap, the leaf drawn last takes the pixels: a map holds each leaf's visible part, and a leaf that a younger one covers loses area.",
+  "Agreement. Two annotators labelling nine images agree with a symmetric best Dice of 0.81 to 0.90, with no figure for the tips. Between two frames of one day on the development plants the outer tips move a median of 3 px, the inner tips 2.2 px, and the leaves overlap at a Dice of 0.87. The tips are good to about 2 to 3 px, and a Dice of about 0.85 to 0.9 is as far as a perfect field can go.",
+  "Pair. Set on the development plants before any test pair was built: the same hour on both days, so the leaves' daily movement plays no part; the last day, where outlines agree best; and two days, over which the tips move 17 px on the development plants, about six times their own error.",
+  "Growth. Between the two days a plant's labelled area grows by ×1.45 to ×1.74 on the test pairs, each leaf grows and turns, and up to three new leaves appear: no rigid motion fits. A leaf scores only where both maps hold it: 9 to 11 leaves and 18 to 22 tip pairs a pair.",
+  "Alignment. Camera and crop boxes are fixed, so the pair is kept as delivered: the background correlates best with no shift on 15 of the 16 plants, within a pixel on plant_12. Unlabelled leaves of neighbouring plants enter some crops at their edges, and leaf 7 of plant_11 reaches its crop's edge on day 9.",
+  "Baseline. With no registration the 10 test pairs score a leaf Dice of 0.58 (0.53 to 0.69), an HD95 of 23.1 px and a tip error of 16.0 px (14.5 to 17.2), rTRE 0.046. ANTs SyN reaches 0.71 and 11.7 px, greedy 0.72 and 13.4 px, each better than no registration on every pair and without folds.",
+  "Outside numbers. None: the paper scores leaf segmentation, counting, alignment and tracking, not registration."
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_fmp.png",
+   "moving": "moving_fmp.png",
+   "fixed_labels": "fixed_labels.png",
+   "moving_labels": "moving_labels.png",
+   "fixed_landmarks": "fixed_tips.txt",
+   "moving_landmarks": "moving_tips.txt",
+   "landmarks": {
+    "unit": "voxel",
+    "first_index": 1
+   }
+  }
+ },
+ "cases": [
+  "plant_10",
+  "plant_11",
+  "plant_12",
+  "plant_13",
+  "plant_14",
+  "plant_15",
+  "plant_16",
+  "plant_7",
+  "plant_8",
+  "plant_9"
+ ],
+ "development": [
+  "plant_5",
+  "plant_4",
+  "plant_2",
+  "plant_6",
+  "plant_3",
+  "plant_1"
+ ]
+}

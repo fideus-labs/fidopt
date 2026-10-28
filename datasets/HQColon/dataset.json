@@ -1,0 +1,97 @@
+{
+ "title": "HQColon",
+ "description": "CT colonography of one patient, supine (fixed) and prone (moving) in one exam, the colon distended with gas and segmented whole on both scans (HQColon masks on TCIA's CT COLONOGRAPHY, ACRIN 6664).",
+ "anatomy": "abdomen",
+ "setting": "same patient",
+ "modalities": [
+  "ct",
+  "ct"
+ ],
+ "aligned": false,
+ "alignment": "elastix-rigid",
+ "split": "11 test pairs drawn with seed 2026 among the 100 outside development, then 10 development pairs, the last of the same seeded order. The pool is the 113 patients HQColon segments in both positions, less three that CTColonography uses (1.3.6.1.4.1.9328.50.4.0080, 1.3.6.1.4.1.9328.50.4.0490 and CTC-3174825007), so that no scan is in both datasets.",
+ "draw": {
+  "seed": 2026,
+  "count": 11
+ },
+ "development": [
+  "1.3.6.1.4.1.9328.50.4.0511",
+  "1.3.6.1.4.1.9328.50.4.0776",
+  "1.3.6.1.4.1.9328.50.4.0195",
+  "1.3.6.1.4.1.9328.50.4.0423",
+  "1.3.6.1.4.1.9328.50.4.0328",
+  "1.3.6.1.4.1.9328.50.4.0659",
+  "CTC-3304961391",
+  "1.3.6.1.4.1.9328.50.4.0007",
+  "1.3.6.1.4.1.9328.50.4.0005",
+  "1.3.6.1.4.1.9328.50.4.0060"
+ ],
+ "truth": {
+  "labels": {
+   "1": "colon"
+  },
+  "labels_about": "the whole colon (1), its gas- and fluid-filled parts, the dataset's mask on each scan",
+  "organs": "TotalSegmentator (task total) run by us on each scan, its colon taken out: the small bowel, the abdominal organs, bones, muscles and vessels it finds: shown, never ranked",
+  "quality": {
+   "labels": "semi-automatic",
+   "organs": "automatic"
+  }
+ },
+ "origin": [
+  "https://doi.org/10.1038/s41597-025-06518-z",
+  "https://doi.org/10.17605/OSF.IO/8TKPM",
+  "https://github.com/horizon-europe-2023-ire/colon-segmentation-dataset",
+  "https://www.cancerimagingarchive.net/collection/ct-colonography/",
+  "https://doi.org/10.7937/K9/TCIA.2015.NWTESAY1"
+ ],
+ "access": "open",
+ "licence": "masks CC BY 4.0, images CC BY 3.0",
+ "spdx": "CC-BY-4.0 AND CC-BY-3.0",
+ "use": "open",
+ "licence_note": "The OSF project gives CC BY 4.0 for the masks; the images are TCIA's CT COLONOGRAPHY collection, CC BY 3.0. The Scientific Data article is CC BY-NC-ND 4.0, which covers its text.",
+ "notes": [
+  "Motion. The patient turns over between the scans: the colon moves and changes shape, the gas moves to the side now up and the fluid to the side now down, and the organs shift. A large deformation, and content that differs between the two images.",
+  "Truth. The gas by a threshold at -800 HU and region growing, the fluid by RootPainter, joined; a biomedical engineer reviewed every mask and corrected it by hand. A radiologist rated the reconstructions of 50 subjects as the patient's colon on all 50, disagreeing on four that the folds match the clinical software. No agreement between two people is given: graded semi-automatic.",
+  "Label. One label, the whole colon from the rectum to the caecum with its gas and fluid: it says whether the colon lands on the colon, not each segment or fold. On the test pairs the colon holds 1.4 to 3.1 litres and its volume changes by -14 to +10% between the scans, so a field that matches the masks must change it.",
+  "Selection. The authors dropped 51 scans that needed too much correction, the scans whose automatic seed failed and the masks with collapsed segments or running into another organ: the dataset favours well-distended colons.",
+  "Organs. TotalSegmentator (task total), run by us on both scans with its colon taken out, gives the label set organs, 60 to 72 structures a test pair: shown, never ranked. A method that registers on that network's features is scored against its own view. The ribs, one label each, weigh in the mean Dice as much as the liver.",
+  "Alignment. As delivered the sacrum lies 249 to 306 mm apart on most test pairs. The corpus gives each pair one rigid transform from elastix mutual information inside each body, no annotation used, written in the moving image's header; a translation alone left the bodies rolled by up to 22 degrees.",
+  "Baseline. With no registration the 11 test pairs score a colon Dice of 0.52 (0.31 to 0.64), against 0.51 after a fit on labels and bone, and an HD95 of 30 mm (19 to 57); the organs a Dice of 0.47 (0.35 to 0.62) and an HD95 of 17 mm.",
+  "Images. Native voxels in Hounsfield units as read; the corners outside the reconstructed circle become air (-1024). On the 40 scans built first each mask shares its CT's grid and its gas reads below -800 HU on every voxel.",
+  "Outside numbers. None: the dataset was made for segmentation and the pairing is ours."
+ ],
+ "cases": [
+  "1.3.6.1.4.1.9328.50.4.0081",
+  "1.3.6.1.4.1.9328.50.4.0234",
+  "1.3.6.1.4.1.9328.50.4.0252",
+  "1.3.6.1.4.1.9328.50.4.0262",
+  "1.3.6.1.4.1.9328.50.4.0357",
+  "1.3.6.1.4.1.9328.50.4.0429",
+  "1.3.6.1.4.1.9328.50.4.0467",
+  "1.3.6.1.4.1.9328.50.4.0484",
+  "1.3.6.1.4.1.9328.50.4.0585",
+  "1.3.6.1.4.1.9328.50.4.0759",
+  "CTC-5401799343"
+ ],
+ "source": {
+  "prepare": "prepare.py",
+  "layout": {
+   "fixed": "fixed_CT.nii.gz",
+   "moving": "moving_CT.nii.gz",
+   "fixed_labels": "fixed_colon.nii.gz",
+   "moving_labels": "moving_colon.nii.gz",
+   "other_labels": {
+    "organs": [
+     "fixed_labels.nii.gz",
+     "moving_labels.nii.gz"
+    ]
+   }
+  }
+ },
+ "other_tasks": [
+  {
+   "task": "segmentation",
+   "how": "its colon masks on both positions, made by a pipeline and corrected by hand"
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "title": "CAMUS, 2D echocardiography",
+ "description": "2D echocardiography of one patient, an apical two- or four-chamber view at end diastole or end systole, with the left ventricular cavity, the myocardium and the left atrium drawn by a cardiologist (CAMUS).",
+ "task": "segmentation",
+ "from": {
+  "dataset": "CAMUS",
+  "images": [
+   "fixed",
+   "moving"
+  ]
+ },
+ "anatomy": "heart",
+ "modalities": [
+  "us"
+ ],
+ "truth": {
+  "labels_about": "the left ventricular cavity (1), the myocardium (2) and the left atrium (3), drawn by one cardiologist on the end-diastolic and end-systolic frames of each view",
+  "quality": {
+   "labels": "expert"
+  }
+ },
+ "origin": [
+  "https://humanheart-project.creatis.insa-lyon.fr/database/#collection/6373703d73e9f0047faa1bc8",
+  "https://www.creatis.insa-lyon.fr/Challenge/camus/databases.html",
+  "https://www.creatis.insa-lyon.fr/Challenge/camus/evaluation.html",
+  "https://doi.org/10.1109/TMI.2019.2900516",
+  "https://arxiv.org/abs/1908.06948"
+ ],
+ "access": "open",
+ "licence": "CC BY-NC-SA 4.0 (the CAMUS paper, Leclerc et al., IEEE TMI 2019, must be cited)",
+ "use": "non-commercial",
+ "licence_note": "LICENSE_TERMS.md in each folder of the portal's collection: free of charge under CC BY-NC-SA 4.0, and 'free to use strictly only non-commercial scientific research purposes', the citation mandatory. Pairs derived from it stay under CC BY-NC-SA 4.0.",
+ "notes": [
+  "Cases. Both images of each of CAMUS's pairs, as delivered: a test pair's images are test cases, a development pair's development cases, so the two frames of one view are always on the same side."
+ ]
+}
