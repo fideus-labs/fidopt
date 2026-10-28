@@ -235,11 +235,12 @@ def channels(path, have: list[str], want: list[str], folder: Path) -> Path:
     return out
 
 
-def segment(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:
+def segment(method: str, case: Case, work: Path, gpu: str, timeout: float, own: bool = False) -> tuple[dict, sitk.Image | None]:
     """The method's label map on the case, written in the dataset's label ids: the contract gives the image, the
     folder, the modality and the mask, and takes back SEG.nii.gz with terminology.json (the method's own ids and
     names); the names are matched with the dataset's (structures.match) and the map rewritten. A structure the
-    method does not produce is background, and scores 0."""
+    method does not produce is background, and scores 0. With ``own`` the map as the method wrote it is kept beside,
+    SEG_own.nii.gz (fidopt compare holds a port to it)."""
     from . import structures
     given = work.parent / f"{work.name}_inputs"
     image = channels(case.image, descriptor(case.dataset).get("channels", []), method_info(method).get("channels", []), given)
@@ -247,6 +248,8 @@ def segment(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tu
     code, cost, log = _launch(method, inputs, work, gpu, timeout)
     if code == 0 and (work / "SEG.nii.gz").exists() and (work / "terminology.json").exists():
         prediction = store.read(work / "SEG.nii.gz")
+        if own:
+            shutil.copy(work / "SEG.nii.gz", work / "SEG_own.nii.gz")
         if error := _off_grid(prediction, store.read(case.image), "SEG.nii.gz"):
             return {**cost, "error": error}, None
         matches = structures.match(descriptor(case.dataset)["truth"]["labels"], json.loads((work / "terminology.json").read_text()))

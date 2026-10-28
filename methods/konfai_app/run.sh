@@ -21,8 +21,11 @@ if [ -n "${6:-}" ] && [ -n "${7:-}" ]; then
 fi
 GPU=()
 [ -n "${CUDA_VISIBLE_DEVICES:-}" ] && GPU=(--gpu 0)
-# --force-update: the app as published, not the copy the cache kept (konfai-apps reads a cached file as it is)
-"$HERE/venv/bin/konfai-apps" infer "$APP" "${INPUTS[@]}" -o "$OUT/app" --tmp-dir "$OUT/tmp" --force-update "${GPU[@]}" "${SET[@]}"
+# --force-update: the app as published, not the copy the cache kept (konfai-apps reads a cached file as it is).
+# FIDOPT_APP_RUNNER, another runner of konfai-apps' interface (konfai-edge-apps: KonfAI Edge), with FIDOPT_APP_RUNNER_ARGS
+RUNNER=${FIDOPT_APP_RUNNER:-$HERE/venv/bin/konfai-apps}
+read -ra MORE <<< "${FIDOPT_APP_RUNNER_ARGS:-}"
+"$RUNNER" infer "$APP" "${INPUTS[@]}" -o "$OUT/app" --tmp-dir "$OUT/tmp" --force-update "${GPU[@]}" "${SET[@]}" "${MORE[@]}"
 # the app's output: a displacement field, or a transform (the IMPACT-Reg presets) sampled on the fixed grid
 FIELD=$(find "$OUT/app" -name "DisplacementField.mha" -o -name "Transform.h5" | head -1)
 [ -n "$FIELD" ] || { echo "the app wrote no DisplacementField.mha nor Transform.h5 under $OUT/app" >&2; exit 3; }

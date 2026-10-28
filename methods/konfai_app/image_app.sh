@@ -34,8 +34,11 @@ INPUTS=(-i "$(realpath "$1")")
 if [ -n "$MASK" ] && [ "$("$HERE/venv/bin/python" -c 'import json, sys; print(len(json.load(open(sys.argv[1]))["inputs"]))' "$MANIFEST")" -ge 2 ]; then
     INPUTS+=(-i "$(realpath "$MASK")")
 fi
-# --force-update: the app as published, not the copy the cache kept (konfai-apps reads a cached file as it is)
-"$HERE/venv/bin/konfai-apps" infer "$APP" "${INPUTS[@]}" -o "$OUT/app" --tmp-dir "$OUT/tmp" --force-update "${GPU[@]}" "${SET[@]}"
+# --force-update: the app as published, not the copy the cache kept (konfai-apps reads a cached file as it is).
+# FIDOPT_APP_RUNNER, another runner of konfai-apps' interface (konfai-edge-apps: KonfAI Edge), with FIDOPT_APP_RUNNER_ARGS
+RUNNER=${FIDOPT_APP_RUNNER:-$HERE/venv/bin/konfai-apps}
+read -ra MORE <<< "${FIDOPT_APP_RUNNER_ARGS:-}"
+"$RUNNER" infer "$APP" "${INPUTS[@]}" -o "$OUT/app" --tmp-dir "$OUT/tmp" --force-update "${GPU[@]}" "${SET[@]}" "${MORE[@]}"
 # the app's output: one image. A label map comes with its terminology.
 "$HERE/venv/bin/python" - "$TASK" "$MANIFEST" "$OUT" <<'PY'
 import json, sys

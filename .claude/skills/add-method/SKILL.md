@@ -5,8 +5,9 @@ description: Add a published method to fidopt for registration, segmentation or 
 
 # Add a method
 
-fidopt has three parts. **Corpus**: the datasets (`add-dataset`). **Methods**: this skill, with `wrap-method` (the
-method as a KonfAI app, the form every method takes in public) and `verify-method` (the review before admission).
+fidopt has three parts. **Corpus**: the datasets (`add-dataset`). **Methods**: this skill, with `konfai-app` (the
+method made a whole KonfAI app, the form every method takes in public), `wrap-method` (the per-task contract and
+templates, and the stopgap for a tool nothing else can carry) and `verify-method` (the review before admission).
 **Evaluation and boards**: `score-and-boards`. The methods part owns `methods/` (the reference adapters, the
 `konfai_*` runners of the apps) and runs the methods; the rows it produces go to the corpus part, which owns
 `results/` and commits them.
@@ -46,8 +47,9 @@ the truth: such a method is "prompted" and does not enter the boards).
    (old Python, old CUDA), make one with `uv venv -p <version>`; when their CUDA kernels do not build for the GPU, run
    their reference implementation on the CPU; when an old API is gone, map the names at import time. Never edit the
    authors' files: wrap them.
-4. **The KonfAI app.** Every method takes this form: written with `wrap-method` from its templates (`model.py`,
-   `Prediction.yml`, `app.json`, `requirements.txt`, the shared `baselines.py`), named by its method's
+4. **The KonfAI app.** Every method takes this form, a whole KonfAI app made by `konfai-app` (a port of the network,
+   an IMPACT-Reg app, a parameter-free model; `wrap-method` only as a stopgap, from its templates `model.py`,
+   `Prediction.yml`, `app.json`, `requirements.txt`), proved by `fidopt compare` and `fidopt check-app`, named by its method's
    `methods/<name>/method.json` (`"app": "<repository>:<app>"`, CONTRIBUTING.md), and published in
    `fideus-labs/fidopt-registration`, `-segmentation` or `-synthesis` once Valentin agrees. It does what the authors'
    own script does (their resize, normalisation, threshold, test-time augmentation), calling their functions where it
