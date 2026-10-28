@@ -1,0 +1,36 @@
+# How a synthesis is scored, as KonfAI's evaluator runs it (the layout is registration.yml's): the synthetic image
+# (SYN) against the real image of the target modality (TARGET) inside the dataset's mask (MASK) or, where it gives
+# none, the real image's body (BODY). The mean absolute error and the PSNR in patches, the SSIM on the whole image;
+# the dynamic range is the descriptor's truth.dynamic_range, else KonfAI's for CT.
+
+target:
+  groups:
+    TARGET:
+      BODY:  # above Otsu's threshold of the whole real image
+        Otsu: {}
+  streamed:
+    SYN:
+      TARGET;${mask}:
+        MAE: {}
+        PSNR: {dynamic_range: "${dynamic_range}"}
+  whole:
+    SYN:
+      TARGET;${mask}:
+        SSIM: {dynamic_range: "${dynamic_range}"}
+
+geometry:  # the anatomy kept: TotalSegmentator's KonfAI port (its total task at 3 mm) run on the synthetic and on the real
+  # image, then Dice and HD95 over the structures of the real one, as SynthRAD 2025 scores it and ImpactSynth's own
+  # evaluation does. Shown, never ranked: the reference is a program's reading of the real image. A dataset whose
+  # target is a CT asks for it (truth.geometry).
+  groups:
+    SYN:
+      SYN_STRUCTURES:
+        konfai_apps.transforms:KonfAIInference: {repo_id: VBoussot/TotalSegmentator-KonfAI, model_name: total-3mm, checkpoints_name: [M297.pt], number_of_tta: 0, number_of_mc: 0, per_channel: false}
+    TARGET:
+      TARGET_STRUCTURES:
+        konfai_apps.transforms:KonfAIInference: {repo_id: VBoussot/TotalSegmentator-KonfAI, model_name: total-3mm, checkpoints_name: [M297.pt], number_of_tta: 0, number_of_mc: 0, per_channel: false}
+  whole:
+    SYN_STRUCTURES:
+      TARGET_STRUCTURES:
+        Dice: {labels: "None"}
+        HausdorffDistance: {percentile: 95.0, labels: "None"}

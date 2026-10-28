@@ -1,0 +1,18 @@
+# How a segmentation is scored, as KonfAI's evaluator runs it (the layout is registration.yml's): the method's map in
+# the dataset's ids (PRED) against the truth (TRUTH), both with the case's ignore region taken out.
+
+labels:  # Dice in patches, the 95th percentile Hausdorff distance on whole maps, of every structure the dataset names
+  streamed:
+    PRED:
+      TRUTH:
+        Dice: {labels: "${labels}"}
+  whole:
+    PRED:
+      TRUTH:
+        HausdorffDistance: {percentile: 95.0, labels: "${labels}"}
+
+surface:  # the surface Dice at the dataset's tolerance (truth.tolerance_mm, 1 mm unless given), once per tolerance its structures take
+  whole:
+    PRED:
+      TRUTH:
+        SurfaceDice: {tolerance: "${tolerance_mm}", labels: "${labels}"}

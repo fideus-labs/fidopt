@@ -1,0 +1,247 @@
+// What the page knows: the data the generator wrote into it, and the few values every part derives from it.
+const D = JSON.parse(document.getElementById("data").textContent);
+const SETS = D.datasets, TRACKS = D.tracks, METHODS = D.methods;
+// Where the rest of the project is: the code, the corpus, the documentation on its own host.
+const LINKS = {code: "https://github.com/fideus-labs/fidopt", data: "https://huggingface.co/datasets/fideus-labs/fidopt", docs: "https://docs.fidopt.io/"};
+
+// The tasks, as the descriptors and the tracks name them. In every list, a dataset whose licence admits it to a
+// public leaderboard comes before one shown apart.
+const TASKS = {registration: "Registration", segmentation: "Segmentation", synthesis: "Synthesis"};
+const taskOf = track => TRACKS[track].task ?? "registration";
+// A leaderboard is a part of its task's page: #/registration/lung-ct.
+const trackLink = track => `#/${taskOf(track)}/${track}`;
+const openFirst = list => [...list].sort((a, b) => (SETS[b]?.admitted === true) - (SETS[a]?.admitted === true));
+for (const track of Object.values(TRACKS)) track.datasets = openFirst(track.datasets);
+// What a method's result on a dataset is called: a registered pair, or a case. The viewer shows a pair and its warp.
+const NOUN = {registration: "pair", segmentation: "case", synthesis: "case"};
+// Its two images, in its task's own words: a pair's fixed and moving, a segmentation's image and its truth, a
+// synthesis's source and the target it is checked against.
+const IMAGES = {registration: ["fixed", "moving"], segmentation: ["image", "truth"], synthesis: ["source", "target"]};
+// What each task asks of a method, in a sentence.
+const ASKS = {registration: "Align a moving image onto a fixed one: the method returns the deformation, checked on the contours and landmarks of both.",
+              segmentation: "Outline the structures of an image: the method returns a label map, checked against the truth.",
+              synthesis: "Make the image of another modality or contrast from a source image, checked against the real target."};
+// the home page's pictures: varied and readable, openly licensed (the public site has no other thumbnails)
+const SHOWCASE = ["L2R_LungCT", "BraTS2021", "COph100", "AMOS_CTCT", "SPIDER", "ColorectalTMAStains", "PSMALesionsPET", "UltraCortex",
+  "KvasirSEG", "MouseMicroCT", "CSXA", "TotalSegCT"];
+const noun = (dataset, n) => `${n} ${NOUN[SETS[dataset].task]}${n === 1 ? "" : "s"}`;
+const nounOf = datasets => datasets.length && datasets.every(d => SETS[d].task === "registration") ? "pairs" : "cases";
+
+// A measure: its name, +1 when higher is better, the digits it is shown with, its unit (a distance is in the dataset's
+// unit, mm unless its descriptor names another). rTRE is shown and never ranked: the TRE over the image's diagonal.
+const METRIC = {
+  dice: {name: "Dice", better: 1, digits: 3, unit: ""},
+  sdice: {name: "Surface Dice", better: 1, digits: 3, unit: ""},
+  hd95: {name: "HD95", better: -1, digits: 2, unit: "mm"},
+  tre: {name: "TRE", better: -1, digits: 2, unit: "mm"},
+  rtre: {name: "rTRE", better: -1, digits: 4, unit: ""},
+  sdlogj: {name: "SDlogJ", better: -1, digits: 3, unit: ""},
+  mae: {name: "MAE", better: -1, digits: 1, unit: ""},
+  psnr: {name: "PSNR", better: 1, digits: 2, unit: "dB"},
+  ssim: {name: "SSIM", better: 1, digits: 3, unit: ""},
+  seg_dice: {name: "Anatomy Dice", better: 1, digits: 3, unit: ""},
+  seg_hd95: {name: "Anatomy HD95", better: -1, digits: 2, unit: "mm"},
+};
+// Shown, never ranked: rTRE, a TRE over a length; the anatomy of a synthetic image, against a program's reading.
+const SHOWN = new Set(["rtre", "seg_dice", "seg_hd95"]);
+// What each measure says, for a legend of the measures a page shows.
+const MEANS = {
+  dice: "<b>Dice</b>: how much the organ contours overlap, 1 is perfect.",
+  sdice: "<b>Surface Dice</b>: the share of the contours' surfaces within a tolerance of each other, 1 is perfect.",
+  hd95: "<b>HD95</b>: distance between the contours' surfaces.",
+  tre: "<b>TRE</b>: distance between matching landmarks.",
+  rtre: "<b>rTRE</b>: the TRE over the length of the image's diagonal, to compare datasets of other sizes and units.",
+  sdlogj: "<b>SDlogJ</b>: how irregular the deformation is, 0 is perfectly smooth.",
+  folds: "<b>Folds</b>: share of the image where the deformation folds over itself.",
+  mae: "<b>MAE</b>: mean absolute error of a synthetic image against its target, inside the body, in the image's units.",
+  psnr: "<b>PSNR</b>: the same by signal-to-noise ratio, higher is better.",
+  ssim: "<b>SSIM</b>: the same by structural similarity, 1 is perfect.",
+  seg_dice: "<b>Anatomy Dice</b> and <b>HD95</b>: TotalSegmentator run on the synthetic and on the target image, the structures compared; shown, not ranked.",
+};
+// The legend of the measures some results hold.
+const legend = lines => Object.keys(MEANS).filter(k => lines.some(l => l[k] != null)).map(k => MEANS[k]).join(" ");
+
+const num = (value, digits) => value == null ? "" : Number(value).toFixed(digits);
+const label = (key, dataset) => METRIC[key].name + (METRIC[key].unit ? " " + (SETS[dataset]?.unit ?? METRIC[key].unit) : "");
+const shown = (key, value) => num(value, METRIC[key].digits);
+
+// Leaderboards: those whose datasets people annotated, then those checked against a program's output or a known
+// synthetic deformation, ranked apart.
+const MADE = new Set(["automatic", "synthetic"]);
+// Ranked apart: a truth a program made, a known deformation, a transform its provider estimated, one nobody says
+// people made or checked, or a track that says why itself ("apart": a truth too sparse to rank on, say).
+const APART_TRUTHS = new Set([...MADE, "provider", "unverified"]);
+const isApart = t => APART_TRUTHS.has(TRACKS[t].truth) || !!TRACKS[t].apart;
+const MAIN = Object.keys(TRACKS).filter(t => !isApart(t));
+const APART = Object.keys(TRACKS).filter(isApart);
+const ORDER = [...new Set([...MAIN, ...APART].flatMap(t => TRACKS[t].datasets))].filter(d => SETS[d]?.cases.length);
+const trackOf = dataset => Object.keys(TRACKS).find(t => TRACKS[t].datasets.includes(dataset));
+const loose = openFirst(Object.keys(SETS).filter(d => !trackOf(d)));  // the datasets no leaderboard holds
+// A task's leaderboards, those ranked apart last, and its datasets by leaderboard, those no leaderboard holds last.
+const tracksOf = task => [...MAIN, ...APART].filter(t => taskOf(t) === task);
+const groupsByTrack = task => [...tracksOf(task).map(t => [TRACKS[t].title, TRACKS[t].datasets.filter(d => trackOf(d) === t)]),
+  ["Other datasets", loose.filter(d => SETS[d].task === task)]].filter(g => g[1].length);
+// Two boards. The official one ranks the datasets whose licence admits them, as the paid service and any public
+// release of the data do; the research one ranks every dataset of the corpus, each showing its licence. An address
+// ending in "?research" or "?official" chooses; the choice stays while one moves through the site.
+let RESEARCH = false;
+const entered = datasets => datasets.filter(d => SETS[d]?.cases.length && (RESEARCH || SETS[d].admitted));
+const trackBoard = track => RESEARCH ? leaderboard(entered(TRACKS[track].datasets)) : TRACKS[track].board;
+const rankedOn = track => trackBoard(track).filter(line => line.rank != null).length;
+
+// What a dataset is, read from its descriptor: its modalities, its region, and who made its annotations (the datasets
+// checked against a program's output are ranked apart, never mixed in).
+const MODALITY = {us: "US", mr: "MR", pet: "PET", cbct: "CBCT", ct: "CT", microct: "micro-CT", fluorescence: "Fluorescence", spect: "SPECT",
+                  fundus: "Fundus", xray: "X-ray", photo: "Photograph", shg: "SHG", brightfield: "Bright field",
+                  chlorophyll: "Chlorophyll fluorescence", optical: "Optical", sar: "SAR", em: "EM"};
+const REGION = {brain: ["head"], "head and neck": ["head"], lung: ["thorax"], heart: ["thorax"], breast: ["thorax"], abdomen: ["abdomen"],
+                "thorax, abdomen": ["thorax", "abdomen"], "whole body": ["thorax", "abdomen", "pelvis"], pelvis: ["pelvis"], prostate: ["pelvis"],
+                spine: ["spine"], knee: ["limbs"], hand: ["limbs"], tongue: ["head"], eye: ["head"], orbit: ["head"],
+                limbs: ["limbs"], cell: ["cell"]};
+// The grades of what a board ranks: its labels and landmarks, not the other label sets it only shows.
+const rankedGrades = d => ["labels", "landmarks", "target"].map(k => SETS[d].truth.quality?.[k]).filter(Boolean);
+// How a dataset is found on the datasets page: every dataset of the corpus, whatever its licence, by what it is.
+const FAMILY = {ct: "ct", cbct: "cbct", mr: "mr", us: "us", pet: "nuclear", spect: "nuclear", xray: "xray", microct: "microct",
+                fluorescence: "microscopy", em: "microscopy", shg: "microscopy", brightfield: "microscopy",
+                fundus: "photo", photo: "photo", chlorophyll: "photo", optical: "photo", sar: "photo"};
+const BROWSE = {
+  task: {title: "Task", options: TASKS, of: d => [SETS[d].task]},
+  modality: {title: "Modality", options: {ct: "CT", mr: "MR", cbct: "CBCT", us: "Ultrasound", nuclear: "PET and SPECT", xray: "X-ray",
+                                           microct: "micro-CT", microscopy: "Microscopy", photo: "Photographs"},
+             of: d => [...new Set(SETS[d].modalities.map(m => FAMILY[m]))]},
+  region: {title: "Region", options: {head: "Head and neck", thorax: "Thorax", abdomen: "Abdomen", pelvis: "Pelvis", spine: "Spine", limbs: "Limbs",
+                                      cell: "Cells", other: "Other"}, of: d => REGION[SETS[d].anatomy] || ["other"]},
+  truth: {title: "Annotations", options: {people: "By people", program: "By a program"},
+          of: d => [rankedGrades(d).every(grade => MADE.has(grade)) ? "program" : "people"]},
+  licence: {title: "Licence", options: {open: "Open", restricted: "Restricted"}, of: d => [SETS[d].admitted ? "open" : "restricted"]},
+  dimension: {title: "Images", options: {3: "3D", 2: "2D"}, of: d => [String(SETS[d].dimension ?? 3)]},
+};
+const EVERY = Object.fromEntries(Object.keys(BROWSE).map(f => [f, "all"]));
+const found = choice => openFirst(Object.keys(SETS).filter(d => Object.entries(choice).every(([f, v]) => v === "all" || BROWSE[f].of(d).includes(v))));
+const browseLink = choice => `#/datasets/${Object.keys(BROWSE).map(f => choice[f] ?? "all").join("+")}`;
+// How many datasets each option of a facet holds, the largest first.
+const tally = facet => Object.entries(BROWSE[facet].options)
+  .map(([value, text]) => ({value, text, n: found({...EVERY, [facet]: value}).length})).filter(o => o.n).sort((a, b) => b.n - a.n);
+
+// The leaderboards' filters, on a task's page (its tab chooses the task): the setting (a registration's), the
+// modalities, and the region and who made the annotations as the datasets page reads them. A filter keeps the datasets
+// the board in force ranks, less the one whose scans another holds (NLST's ten validation pairs are Lung250M's, there with
+// landmarks placed by people).
+const kinds = d => [...SETS[d].modalities].sort((a, b) => Object.keys(MODALITY).indexOf(a) - Object.keys(MODALITY).indexOf(b)).map(m => MODALITY[m] ?? m);
+const FACETS = {
+  setting: {title: "Setting", options: {intra: "Intra-patient", inter: "Inter-patient"}, for: "registration",
+            of: d => SETS[d].setting ? [/^inter|atlas/.test(SETS[d].setting) ? "inter" : "intra"] : []},
+  modality: {title: "Modalities", options: Object.fromEntries(Object.keys(SETS).map(d => [kinds(d).join("-"), kinds(d).join(" – ")]).sort()),
+             of: d => [kinds(d).join("-")]},
+  region: BROWSE.region,
+  truth: BROWSE.truth,
+};
+const COPIES = ["L2R_NLST"];
+const matching = (task, choice) => entered(Object.keys(SETS)).filter(d => SETS[d].task === task && !COPIES.includes(d)
+  && Object.entries(choice).every(([f, v]) => v === "all" || FACETS[f].of(d).includes(v)));
+// Datasets problem by problem: a track is one kind of problem, and no ranking mixes two, since a method that leads one
+// can trail another. {track: datasets}, "" for the datasets no track holds.
+const byProblem = datasets => Object.groupBy(datasets, d => trackOf(d) ?? "");
+
+// A leaderboard of any datasets: each method's place on each, and its mean place when it has them all.
+function leaderboard(datasets) {
+  const ranks = {};
+  for (const d of datasets) {
+    const lines = ranked(d);
+    for (const line of lines) (ranks[line.method] ??= {})[d] = place(lines, line);
+  }
+  return Object.entries(ranks).map(([method, r]) => {
+    const values = Object.values(r);
+    return {method, ranks: r, ...(values.length === datasets.length ? {rank: values.reduce((a, b) => a + b, 0) / values.length} : {})};
+  }).sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.method.localeCompare(b.method));
+}
+
+// A method's KonfAI app: its folder on Hugging Face and the command that runs it on one case at the benchmark's
+// settings: method.json's "app" ("{variant}" for a preset; "app": null where no app runs that configuration) and "set",
+// the --set it needs, a variant's own first; a runner's variant (konfai_app@<App>) names an app of fidopt's repository.
+// The fidopt app repositories are private until they open: a Hugging Face token with access reads them.
+const APP_REPOS = {konfai_app: "fideus-labs/fidopt-registration", konfai_segmentation: "fideus-labs/fidopt-segmentation",
+                   konfai_synthesis: "fideus-labs/fidopt-synthesis"};
+function appOf(method) {
+  const name = base(method), info = METHODS[name], variant = method.split("@")[1], v = variantOf(method) ?? {};
+  if (!info) return null;
+  let app = "app" in v ? v.app : APP_REPOS[name] ? variant : info.app;
+  if (!app || (app.includes("{variant}") && !variant)) return null;
+  app = app.replace("{variant}", variant);
+  const ref = app.includes(":") ? app : `${APP_REPOS[name]}:${app}`, [repo, folder] = ref.split(":");
+  // a setting the benchmark fills per pair ({fixed_modality}, {registration}) is left to the app's default
+  const set = (v.set ?? info.set ?? []).filter(x => !x.includes("{")),
+        masks = set.includes("masks=true") ? " -i fixed_mask.nii.gz -i moving_mask.nii.gz" : "";
+  const inputs = (info.task ?? "registration") === "registration" ? `-i fixed.nii.gz -i moving.nii.gz${masks}` : "-i image.nii.gz";
+  const gpu = (v.device ?? info.device) === "gpu" ? " --gpu 0" : "";
+  return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`, private: repo.startsWith("fideus-labs/fidopt-"),
+          command: `konfai-apps infer ${ref} ${inputs} -o out${gpu}${set.map(x => ` --set=${x}`).join("")}`};
+}
+// A method's runnable configurations: its own (unless only its variants run) and each variant, as [title, method].
+const configurations = name => [...(METHODS[name].variants_only ? [] : [[METHODS[name].title, name]]),
+  ...Object.entries(METHODS[name].variants ?? {}).map(([v, x]) => [x.title ?? v, `${name}@${v}`])];
+const hasApp = name => configurations(name).some(([, m]) => appOf(m));
+
+// The methods page's filters: each facet's options with what a method answers, a method without a restriction
+// answering every option. The sort: by name, or by the datasets it is ranked on under the board in force.
+const rankedSets = name => entered(Object.keys(SETS)).filter(d => SETS[d].board.some(l => base(l.method) === name && l.rank != null)).length;
+const METHOD_FACETS = {
+  task: {title: "Task", options: TASKS, of: m => [m.task ?? "registration"]},
+  device: {title: "Runs on", options: {gpu: "GPU", cpu: "CPU"}, of: m => [m.device]},
+  kind: {title: "Kind", options: {app: "KonfAI app", none: "No app yet"}, of: (m, k) => [hasApp(k) ? "app" : "none"]},
+  dimension: {title: "Images", options: {"3": "3D", "2": "2D"}, of: m => (m.dimensions ?? [3]).map(String)},
+  modality: {title: "Modalities", options: Object.fromEntries([...new Set(Object.values(METHODS).flatMap(m => m.modalities ?? []))].sort().map(x => [x, MODALITY[x] ?? x[0].toUpperCase() + x.slice(1)])),
+             of: m => m.modalities ?? Object.keys(METHOD_FACETS.modality.options)},
+  region: {title: "Region", options: Object.fromEntries([...new Set(Object.values(METHODS).flatMap(m => m.anatomy ?? []))].sort().map(x => [x, x[0].toUpperCase() + x.slice(1)])),
+           of: m => m.anatomy ?? Object.keys(METHOD_FACETS.region.options)},
+  licence: {title: "Licence", options: {open: "Open", other: "Other"}, of: m => [m.open ? "open" : "other"]},
+};
+const SORTS = {name: "Name", ranked: "Datasets ranked on"};
+const methodsMatching = choice => Object.keys(METHODS).filter(k => k !== "identity" && Object.entries(METHOD_FACETS)
+  .every(([f, facet]) => choice[f] === "all" || facet.of(METHODS[k], k).includes(choice[f])));
+
+// Methods: "name" or "name@configuration".
+const base = method => method.split("@")[0];
+const variantOf = method => METHODS[base(method)]?.variants?.[method.split("@")[1]];
+function title(method, dataset) {
+  // The reference: the zero field, within one modality the source as given; a segmentation has none, only its truth.
+  if (method === "identity") return {synthesis: "Source as given", segmentation: "No method"}[SETS[dataset]?.task] ?? "No registration";
+  const name = METHODS[base(method)]?.title ?? base(method);
+  return method.includes("@") ? `${name} · ${variantOf(method)?.title ?? method.split("@")[1]}` : name;
+}
+
+// A dataset's results.
+const zero = dataset => SETS[dataset].board.find(line => line.method === "identity");
+const ranked = dataset => SETS[dataset].board.filter(line => line.rank != null);
+const place = (lines, line) =>
+  line.rank == null ? null : 1 + lines.filter(other => other.rank != null && other.rank < line.rank - 1e-9).length;
+
+// The measure a dataset is read by: the first that its annotations allow and that its table ranks.
+function mainMetric(dataset) {
+  const set = SETS[dataset], skipped = set.unranked || [], order = ["dice", "tre", "hd95", "mae", "psnr", "ssim"];
+  const has = key => set.board.some(line => line[key] != null);
+  return order.find(key => !skipped.includes(key) && has(key)) || order.find(has) || "dice";
+}
+
+// The result that stands for a method on a dataset: its ranked one, else the one with the most pairs.
+function lineOf(dataset, method) {
+  const lines = SETS[dataset].board.filter(line => line.method === method);
+  return lines.find(line => line.rank != null) || lines.sort((a, b) => b.cases - a.cases)[0];
+}
+
+// What a method gained against no registration on a measure, positive when it did better; null when it cannot be said.
+function gain(dataset, key, value) {
+  const reference = zero(dataset)?.[key];
+  return value == null || reference == null ? null : METRIC[key].better * (value - reference);
+}
+
+// The datasets where no ranked method does better than no registration on the main measure.
+const flat = datasets => datasets.filter(d => {
+  const key = mainMetric(d), lines = ranked(d).filter(line => line[key] != null);
+  return zero(d)?.[key] != null && lines.length && !lines.some(line => gain(d, key, line[key]) > 0);
+});
+
+// The preview images kept for a pair: its own, and each method's result on it.
+const kept = (dataset, pair) => SETS[dataset].previews[pair];
+const seen = (dataset, pair, method) =>
+  method === "identity" ? !!kept(dataset, pair) : !!kept(dataset, pair)?.methods.includes(method);

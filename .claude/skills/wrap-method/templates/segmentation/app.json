@@ -1,0 +1,34 @@
+{
+    "display_name": "<Method>",
+    "short_description": "<What runs, at which pin, with which settings: one sentence.> The fidopt baseline <code><name></code>.",
+    "description": "<The short description, then:> <Modality and anatomy the method was trained for.> <Mask: used how, or ignored.> <What is fetched on first use and checked how.> Output: the label map on the image's grid, the structures named below.<br><br><b>How to cite:</b><br><cite><Authors>, <i><Title></i>, <Venue Year>.</cite>",
+    "license": "<SPDX identifier of the authors' code: MIT, Apache-2.0, BSD-3-Clause, ...>",
+    "task": "segmentation",
+    "tta": 0,
+    "mc_dropout": 0,
+    "models": [],
+    "inputs": {
+        "Volume": {
+            "display_name": "Image (<modality>)",
+            "volume_type": "VOLUME",
+            "required": true
+        },
+        "Mask": {
+            "display_name": "Mask (<used how, or ignored by this method>)",
+            "volume_type": "SEGMENTATION",
+            "required": false,
+            "default": "ones"
+        }
+    },
+    "outputs": {
+        "Segmentation": {
+            "display_name": "Segmentation",
+            "volume_type": "SEGMENTATION",
+            "required": true
+        }
+    },
+    "terminology": {
+        "1": {"name": "<structure, TotalSegmentator's name where it has it: kidney_right, lung_upper_lobe_left>", "color": "#4B79EA"},
+        "2": {"name": "<structure>", "color": "#A8EA4B"}
+    }
+}

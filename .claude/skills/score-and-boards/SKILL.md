@@ -1,0 +1,76 @@
+---
+name: score-and-boards
+description: Change how fidopt scores registration, segmentation or synthesis, or how its boards and site show the results - a new metric, a change to an evaluation config, a new KonfAI criterion, the ranking and its uncertainty, the static site. Use when asked to add or fix a metric, to explain or check a score, to change the ranking, the tables or the leaderboards, or to build, serve or check the site.
+---
+
+# Scoring and boards
+
+fidopt has three parts. **Corpus**: the datasets, their licences, truth and split (`add-dataset`, the corpus's).
+**Methods**: wrapping and admitting a method (`wrap-method`, `verify-method`). **Evaluation and boards**: this skill.
+It owns `fidopt/` (except what `add-dataset` names), `evaluation/`, `tests/`, `methods/konfai_*`, README, PROTOCOL,
+CONTRIBUTING, `docs/` and the site. It never edits `datasets/` (except `structures.json`) or `results/`: rescoring
+rows is a request to the corpus.
+
+PROTOCOL.md section 3 (scoring) and 5 (leaderboards) are the reference; this skill is the order of work.
+
+## How a score is made
+
+1. `fidopt run` (or `score`, `server`) stages each case for KonfAI: the method's output and the truth under group
+   names (`evaluation.stage`, `stage_segmentation`, `stage_synthesis`).
+2. KonfAI's evaluator runs `evaluation/<task>.yml`. Its blocks (`streamed` in patches, `whole` on whole images,
+   `groups` for derived images) name each criterion and its settings; `${labels}`, `${tolerance_mm}`, `${mask}`,
+   `${dynamic_range}` are filled per dataset (`evaluation.configuration`). A criterion used twice takes an
+   occurrence key (`TRE#2`, `SurfaceDice#2`).
+3. KonfAI writes one report per run (`case`: `{OUTPUT:TARGET:Criterion[:label]: {case: value}}`).
+   `evaluation.rows`, `rows_segmentation`, `rows_synthesis` rename its keys to the row's (`_KEYS`), and nothing else.
+4. `tables.line` takes the mean of each metric over the test cases, a failed case counted as unregistered (or an
+   empty map); `tables.ranked` ranks the complete lines and marks ties; `fidopt site` writes them into the page.
+
+**Every value is KonfAI's.** A new measure, a percentile, a count, a mean that skips something: write it as a KonfAI
+criterion (`konfai/metric/measure/`), in a pull request to KonfAI, never as arithmetic in `fidopt/`. Then pin the
+merged commit in `pyproject.toml`, `requirements.txt` and `.github/workflows/tests.yml` together.
+
+## Add or change a metric
+
+1. The KonfAI criterion, with its tests and its row in KonfAI's `docs/source/reference/components/losses-metrics.md`. KonfAI's commits are
+   Conventional, imperative, under 72 characters; its pre-commit runs ruff, mypy and bandit.
+2. `evaluation/<task>.yml`: the criterion where it belongs, streamed when it can be cut into patches.
+3. `evaluation.py`: its key in `_KEYS` or in the rows function of its task.
+4. `tables.METRICS` (title, +1 when higher is better); `tables.MAIN` if it can be a dataset's main measure;
+   `tables.SHOWN` instead if it is shown and never ranked. The page's twin is `METRIC` in `fidopt/web/model.js`.
+5. `tests/reference_scorer.py` computes it independently with SimpleITK and NumPy, and `tests/test_contracts.py`
+   checks KonfAI's rows against it on a synthetic case.
+6. PROTOCOL section 3: what it measures, on which voxels, its unit.
+
+## Before changing the scorer
+
+Gate it: score the same cases before and after, the zero field and random smooth fields on several datasets of each
+task (scratch under `$FIDOPT_WORK`, GPU jobs one at a time), and compare every row value. A refactor must give
+identical values (1e-12); a deliberate change must show only the values it meant to change, and the corpus then
+rescores the stored rows. `fidopt table --parity` checks the Learn2Reg tasks against the organisers' own
+zero-field values.
+
+## The boards
+
+- **Rank**: the mean of the ranks on every metric all complete lines share, minus the dataset's `unranked`. The zero
+  field, a line failed on every case, an older run and a line with missing cases are shown, not ranked. A tier-2
+  method (settings chosen for the task) follows the board, unranked.
+- **Uncertainty**: each mean has its 95% t interval (`line["ci"]`); two neighbours are tied when a paired Wilcoxon test
+  on the main measure does not separate them (`tables.separated`), and a tied line shows the places it could hold
+  (`line["places"]`). Never remove this to make a board look decided.
+- **Tracks** (`datasets/tracks.json`) rank on admitted datasets only (open licence); the others are shown after them.
+- `results/notes.json` flags a line or takes a metric out of it.
+
+## The site
+
+`fidopt site OUT --serve 8092` writes one page (the scripts of `fidopt/web/` inlined) and serves it on
+127.0.0.1. It also writes the pages that need no script in plain HTML at their routes (`OUT/dataset/<name>/index.html`, drawn by the
+same scripts under node and set in `fidopt/web/page.html`), for agents and crawlers, with robots.txt, sitemap.xml and
+llms.txt. CI builds it as an artifact (`.github/workflows/website.yml`). Thumbnails come from `$FIDOPT_PREVIEWS`, else `docs/thumbs`, which holds
+those of open-licence datasets only. After a change to the page, open it and look (the `agent-browser` skill) at a
+dataset's page, a task's page and one of its leaderboards, in both themes and at phone width.
+
+## Finish
+
+`PYTHONPATH=$PWD .venv/bin/python -m pytest -q tests` (the shared venv imports another checkout's fidopt without
+`PYTHONPATH`). Commits are Conventional and signed, without any AI attribution.

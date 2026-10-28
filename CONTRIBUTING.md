@@ -1,0 +1,275 @@
+# Contributing
+
+## Add a method
+
+A method joins as a KonfAI app: one folder that runs the authors' code at a pinned version and writes its result in
+the benchmark's convention. The same app is what people run, from `konfai-apps`, 3D Slicer or a server, so the line on
+the board and the tool in their hands are one thing.
+
+| file | what |
+|---|---|
+| `model.py` | the wrapper: an engine that calls the authors' code, and the KonfAI model that hands it the inputs: `RegistrationNet`, `SegmentationNet` or `SynthesisNet` |
+| `baselines.py` | what every app shares, copied as it is from the templates |
+| `Prediction.yml` | KonfAI's prediction config: `classpath: model:<Task>Net` and the method's settings |
+| `app.json` | what the app is and how to cite it; a segmentation's `terminology` names its labels |
+| `requirements.txt` | the authors' packages, pinned |
+
+The templates are under `.claude/skills/wrap-method/templates/<task>/`. The published apps are the examples:
+[fidopt-registration](https://huggingface.co/fideus-labs/fidopt-registration),
+[fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation) and
+[fidopt-synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis) (private for now: ask us for access), and
+Valentin Boussot's apps ([ImpactSeg](https://huggingface.co/VBoussot/ImpactSeg),
+[TotalSegmentator-KonfAI](https://huggingface.co/VBoussot/TotalSegmentator-KonfAI),
+[ImpactSynth](https://huggingface.co/VBoussot/ImpactSynth)).
+
+The method is then a folder of its own, `methods/<name>/`, whose `method.json` names the app and says what runs:
+
+```json
+{"title": "My method", "summary": "One sentence on what runs.", "app": "me/my-apps:MyMethod", "device": "gpu",
+ "source": "https://...", "version": "1.2.3", "licence": "MIT", "paper": "Author et al., Venue 2025"}
+```
+
+- **Licence.** An SPDX identifier among the open ones the benchmark admits: MIT, Apache-2.0, BSD-2-Clause,
+  BSD-3-Clause, ISC, Zlib, CC0-1.0, Unlicense, for the code and for the weights. A method under another licence
+  (non-commercial, share-alike, copyleft, custom) can be run: its results are shown apart, ranked nowhere. A method
+  with no licence, or whose terms forbid running it here, is not added.
+- **Where it runs.** `"modalities"` and `"anatomy"` restrict it to the datasets it is made for, and
+  `"dimensions": [2, 3]` says it takes 2D datasets too (3D only by default). A method names the channels it reads in
+  `"channels"`, in its order (`["t1", "t1c", "t2", "flair"]`, or `["t1"]`): it runs on the datasets whose
+  `"channels"` hold all of them and is given those, in that order, one channel as a single image. A method without
+  the key, or naming one channel, runs on single-image datasets.
+  `"monomodal": true` keeps a method that compares intensities directly off pairs of two modalities or two contrasts;
+  `"masks": "required"` runs it only on the datasets that give masks. A segmentation method names the structures it
+  writes in `"structures"`: it runs where the dataset's truth holds at least one of them (names matched as in
+  scoring).
+- **What it saw.** `"trained_on"` lists the datasets whose cases its weights saw: it is never run on them.
+- **Which app.** `"app"` is `<repository>:<app>` on Hugging Face (`"fideus-labs/fidopt-registration:ANTs_SyN"`,
+  `"VBoussot/ImpactSynth:MR"`), `{variant}` standing for the variant's name where each variant is a preset
+  (`"VBoussot/ImpactReg:{variant}"`); `"set"` gives it settings, passed as `--set NAME=VALUE` (`["masks=true"]`). A
+  variant may name its own app and settings, or `"app": null` where no app runs it.
+- **Tuned settings.** `"tier": 2` marks settings chosen for a task (below). `"board": false` runs a method and keeps
+  its rows without showing them.
+
+An agent can do this for you: the `wrap-method` skill (`.claude/skills/`) writes the app from a template per task and
+checks it, `add-method` is the order of work, from the licence of the code and the weights and the training data
+against the test cases to the run, and `verify-method` reviews a method the way a maintainer does.
+
+Then check it and run it, with `FIDOPT_APPS=/path/to/apps` (a folder named like the app inside) while the app is not
+published yet:
+
+```bash
+fidopt check my_method --gpu 0                        # the licence, then the field convention on a synthetic pair
+fidopt check my_method --on <dataset> <case> --gpu 0  # on a real case, for a network trained on anatomy
+fidopt run my_method <dataset>                        # rows in results/<machine>/my_method/<dataset>.json
+```
+
+Before it has a folder, an app of fidopt's repository of its task runs by its name: `fidopt check konfai_app@<App>`
+(registration), `konfai_segmentation@<App>`, `konfai_synthesis@<App>`.
+
+Beside the rows, `<dataset>.evaluation.yml` is how they were scored: the `Evaluation.yml` KonfAI ran, every default
+resolved, the scratch folder written `$WORK`. It is rewritten by every run that scores rows.
+
+### The contract
+
+**Registration.** Inputs `Fixed`, `Moving` and, when the dataset gives them, `FixedMask`, `MovingMask` (KonfAI gives
+a mask of ones when none is given, which `Registration` turns into `None`). Output `DisplacementField`.
+
+- **Input.** The two images (the benchmark writes them from the corpus's OME-Zarr stores) and the masks the dataset
+  allows; their modalities (`ct`, `cbct`, `fluorescence`, `fundus`, `microct`, `mr`, `pet`, `spect`, `us`, `xray`,
+  `photo`, `shg`, `brightfield`, `chlorophyll`, `optical`, `sar`, `em`), if the tool needs them, are read off the
+  intensities or given as settings. The pair is already aligned, rigidly for one patient and by an affine transform
+  between two subjects, so run only your deformable stage. The exception is a dataset scored as a rigid registration
+  (`"registration": "rigid"` in its descriptor): its images are left where their provider put them, and it is run
+  only by a method whose `method.json` says `"rigid": true`, a preset that runs its rigid stage alone and writes that
+  transform as the field. A method never sees the ground truth. On a 2D dataset the images are 2D, as the provider
+  delivers them: a colour or multiband image is one vector a pixel. If your tool reads one value a pixel, convert in
+  the app and say how in `app.json` (ANTs and Demons are given the mean of the components here); if it reads several,
+  give it the components (greedy, NiftyReg).
+- **Output.** On the fixed image's grid, one component per dimension (3, or 2 on a 2D dataset). Each voxel holds the
+  displacement `u` in millimetres (in the dataset's unit on a 2D dataset) along the world axes (ITK, LPS): the fixed
+  point `x` matches `x + u(x)` in the moving image. This is what `sitk.DisplacementFieldTransform` and ANTs read. The
+  engine returns it as a float32 array `[D, k, j, i]` (components first, then the array axes in NumPy order); an app
+  that writes a transform (`Transform.h5`) has it sampled on the fixed grid.
+- **Failure.** An error, a missing or invalid field, or a timeout is recorded and scored as no registration.
+- **Images too large for memory.** On a large dataset (whole slides, light-sheet volumes) the app is given each image
+  and mask at its finest level within `"max_voxels"` (`method.json`, 2^24 voxels by default) and returns its field on
+  that level's grid, which covers the fixed image.
+
+Every tool writes its displacement field its own way, and a field read the wrong way still gives a believable score.
+`fidopt check` catches this before any run: it shifts a test image by a known amount, asks the method to register
+it back, and checks that the field finds that shift. For a network that only works on real anatomy, use a real case:
+`fidopt check <method> --on <dataset> <case>`.
+
+**Segmentation.** Inputs `Volume` (one image; on a dataset with `"channels"`, a vector image, one component per
+channel in the descriptor's order) and `Mask` (the mask a dataset gives, when it gives one and `app.json` declares a
+second input). Output `Segmentation`.
+
+- **Output.** The label map on the image's grid, in the method's own label ids, each named in `app.json`'s
+  `terminology` (`{"1": {"name": "spleen", "color": "#4B79EA"}}`). The benchmark matches the names with the dataset's
+  (`datasets/structures.json`: aliases and merges, `kidneys` being `kidney_left` and `kidney_right`; TotalSegmentator's
+  spelling where it has the structure) and scores every structure the case's truth holds among those the method
+  writes (its `"structures"`): one of them it does not produce on a case counts 0, one it writes where the truth has
+  none is a false positive at 0, the dataset's structures it never writes are left out, and the line says its
+  coverage and how many it produced. The engine returns `[1, k, j, i]`.
+- **Failure.** An error, a missing or invalid map, or a timeout is recorded and scored as an empty map.
+
+`fidopt check <method> --on <dataset> <case>` scores the method on one case, structure by structure.
+
+**Synthesis.** Inputs `Volume` (the image of the source modality; a source of several channels is a vector image, as
+for a segmentation) and `Mask` (as above). Output `Synthetic`; `app.json` names the two modalities
+(`"modalities": ["mr", "ct"]`).
+
+- **Output.** The synthetic image of the target modality on the input's grid, in that modality's units (Hounsfield
+  units for a CT), finite everywhere. The engine returns `[1, k, j, i]`.
+- **Scoring.** Inside the body (the dataset's mask, or the real image's Otsu body): the mean absolute error, the PSNR
+  and the SSIM against the real image of the target modality, as SynthRAD scores them. A failed case is recorded
+  with its error.
+
+`fidopt check <method> --on <dataset> <case>` scores the method on one case against an image that knows
+nothing, a constant at the real image's median.
+
+### Tuned settings
+
+Defaults compete with defaults. Settings chosen for a task, by a challenge's organisers or by the authors for their
+entry, go in a variant of their own whose `"set"` passes them to the app, with `"tier": 2`, its source and the
+datasets it was configured for (`"datasets"`). Variants are shown next to the leaderboard and never ranked in it.
+
+Tune your own settings on the development pairs, never on the test pairs: `fidopt build <dataset> --from
+/path/to/cases --dev` builds them into `$FIDOPT_DEV`.
+
+## Score fields computed elsewhere
+
+For registration, put one field per test case in a folder, named `<case>.nii.gz`:
+
+```bash
+fidopt score my_method Lung250M --fields /path/to/fields            # the format above, in millimetres
+fidopt score my_method L2R_OASIS --fields /path/to/disp --voxels    # Learn2Reg displacements, in voxels
+```
+
+`fidopt score` reads the truth of the cases from your copy of the corpus. The rows go to `results/submitted/`. They
+show accuracy only: time and memory are measured only when the benchmark runs the method itself. On a large dataset a
+field is in millimetres, on a grid that covers the fixed image.
+
+A scoring server that holds the truth of the test cases, and answers a submission with its line and never a case's
+score, is planned: no server is open yet.
+
+## Add a dataset
+
+The corpus's rules (licence, ground truth, no image twice, the split, the review) are in the `add-dataset` skill,
+`.claude/skills/add-dataset/SKILL.md`. This section is the reference for the descriptor and the commands. Read a
+committed dataset of the same task first: `WAWTACE` (segmentation), `AMOS_CTCT` (registration with labels),
+`LiverDIRQA` (landmarks), `FIRE` (2D), `BraTS2021` (several MR sequences), `SynthRAD_MRCT_Syn` (synthesis).
+
+### The descriptor
+
+`datasets/<name>/dataset.json`:
+
+| Key | What it holds |
+|---|---|
+| `title`, `description` | the dataset's name, and one sentence on what a case is |
+| `task` | `registration` (the default), `segmentation` or `synthesis` |
+| `modalities`, `anatomy` | `["ct", "ct"]`, `"lung"`; for synthesis, the source then the target |
+| `origin` | the dataset's own pages, papers and code |
+| `licence`, `spdx`, `use` | the licence in words, as an SPDX expression, and `open`, `non-commercial` or `ask` |
+| `cases`, `development` | the test and development case names |
+| `draw` | how they were drawn: `seed`, `count`, `strata`, `held_out` (cases left out of the pool), and `name` when the draw was made under another dataset name |
+| `split` | two or three sentences on how the cases were chosen |
+| `truth` | what results are checked against (below) and its `quality`: `expert`, `semi-automatic`, `automatic`, `synthetic` or `provider` |
+| `source` | `prepare` (the script) and `layout`: which file of a case folder is which image |
+| `notes` | short facts a reader needs: where the truth falls short, how aligned the pairs start |
+
+The `layout` names a case folder's files:
+
+- **Registration:** `fixed`, `moving`, and optionally `fixed_mask`, `moving_mask`, `fixed_labels`, `moving_labels`,
+  `fixed_landmarks`, `moving_landmarks` (see `datasets/POPI`).
+- **Segmentation** (`"task": "segmentation"`): `image`, `labels`, and optionally `mask` (given to methods) and
+  `ignore` (taken out of both the truth and the prediction before scoring, never given to methods).
+- **Synthesis** (`"task": "synthesis"`): `image` (the source), `target` (the real image of the target modality, on the
+  source's grid) and `mask`.
+
+The `truth`:
+
+- `labels`: label values to names, `{"1": "spleen", "2": "kidney_right"}`, with the names of
+  `datasets/structures.json` (TotalSegmentator's spelling where it has the structure). `labels_about` says in one
+  sentence where they come from. Each structure is scored by name; the surface Dice uses `tolerance_mm`, one number or
+  one a structure (1 mm by default).
+- `landmarks`: what the points are. Landmark files are CSV in world coordinates (`x,y` in 2D).
+- `target` (synthesis): what the target image is. `dynamic_range` sets the PSNR and SSIM range (CT's 4095 by
+  default). `"geometry": true` on a CT target also reports TotalSegmentator's organs on the synthetic and real images,
+  shown and never ranked.
+- `other_labels`: a second label set, shown and never ranked: `{"<set>": ["<fixed file>", "<moving file>"]}`.
+
+Optional keys:
+
+- **Alignment.** `"aligned": true` when the provider delivers the pair aligned. Otherwise `"alignment"` is
+  `"image-centres"`, `"elastix-translation"` or `"elastix-rigid"` (elastix on mutual information), with `-centred`
+  when one image is cut out of the other. `"elastix-rigid-oriented"` is for 3D images in arbitrary orientation, such
+  as two specimens: elastix rigid from each of the 24 axis-aligned rotations of the moving image, the run kept whose
+  densest tenth of each body overlaps most. The build writes the start into the moving image's header; nothing is
+  resampled.
+- **Derived datasets.** `"from": {"dataset": "AMOS_CTCT", "images": ["fixed", "moving"]}` makes each image of a
+  registration pair a segmentation case, named `<pair>/<side>`, with no file copied; `"labels": "<set>"` takes the
+  source's other label set. `"from": {"dataset": ..., "source": "moving", "target": "fixed"}` makes each pair a
+  synthesis case. Cases, development cases, labels and licence follow the source unless the descriptor says otherwise.
+- **Several images of one modality** (BraTS's T1, T1Gd, T2 and FLAIR): one vector image from `prepare.py`, its
+  components named in `"channels"` from `t1`, `t1c`, `t1ir`, `t2`, `flair`, `pd`, `dwi`, `adc`. A method runs on it
+  when it names channels the image holds, and is given those.
+- **Two contrasts of one modality** (a T1 and a T2 MR): `"contrasts"`, fixed first. Methods that compare
+  intensities directly are not run on them.
+- **2D images:** `"dimension": 2` and `"unit"`, the unit of the provider's pixel size (`"µm"`, `"m"`), or `"px"`
+  when it gives none. Images stay as delivered, colour included.
+- **Images too large for memory** (whole slides, light-sheet volumes): `"large": true`. They are built block by
+  block from a MetaImage, an uncompressed NIfTI or an OME-Zarr store, their axes the world axes.
+
+The licence: the official board, a public release and a paid service take only datasets whose every part allows
+commercial use; the research board takes every dataset (`LICENCES` in `fidopt/corpus.py`: CC0, PDDL, CC BY, CC BY-SA, ODC-By, ODbL, MIT, Apache-2.0, BSD).
+Images and annotations under different licences join with `AND`: `"CC-BY-3.0 AND CC-BY-4.0"`. Other terms are
+`"LicenseRef-<terms>"`, no stated licence `"NOASSERTION"`.
+
+### Build
+
+A `prepare.py` turns the provider's files into one folder a case. Then:
+
+```bash
+fidopt draw <name> --from /path/to/cases                      # the test cases, with the descriptor's seed
+fidopt draw <name> --from /path/to/cases --development 10     # the development cases, the test cases unchanged
+fidopt draw <name> --from /path/to/training --development 10  # or from the provider's training split
+fidopt build <name> --from /path/to/cases --record            # the test cases as OME-Zarr, and their checksums
+fidopt build <name> --from /path/to/cases --dev --record      # the development cases, into $FIDOPT_DEV
+fidopt verify <name> && fidopt verify --dev <name>            # every file against the recorded checksums
+fidopt run identity <name>                                    # the "no registration" line
+```
+
+Then add the dataset to a track in `datasets/tracks.json` and regenerate `datasets/partitions.json`
+(`python datasets/partitions.py`).
+
+### Storage
+
+`fidopt build` writes every image, mask and label map as one OME-Zarr store (NGFF 0.5, Zarr v3, lossless) and checks
+it reads back as the same image. NGFF 0.5 has no rotation, so the full geometry is also kept in the store's `konfai`
+attribute. Methods are still given NIfTI and return NIfTI.
+
+```
+$FIDOPT_DATA/<dataset>/<case>/
+    fixed.ome.zarr, moving.ome.zarr              registration, CT in Hounsfield units
+    fixed_mask.ome.zarr, moving_mask.ome.zarr    optional
+    image.ome.zarr, mask.ome.zarr                segmentation and synthesis
+    truth/                                       labels, landmarks (CSV), the synthesis target: read by the scorer only
+```
+
+A copy built as NIfTI before the move to OME-Zarr converts in place with `fidopt convert <name> --record` (and
+`--dev`); `fidopt build --nifti` still writes NIfTI.
+
+### The private copy
+
+The corpus is built by each user from the original datasets. Members of Fideus Labs can download the private copy
+instead: `hf download fideus-labs/fidopt --repo-type dataset --local-dir corpus`. Each dataset has
+`<dataset>/test/<case>/` and `<dataset>/development/<case>/`; a derived dataset's `SOURCE.md` points to its source,
+and a `PENDING.md` marks a split not uploaded. Link a split into `$FIDOPT_DATA/<dataset>` or `$FIDOPT_DEV/<dataset>`
+to use it. After building and verifying a dataset, `python datasets/upload_hf.py <name>` uploads both splits.
+
+## Before a pull request
+
+```bash
+python tests/test_contracts.py
+```

@@ -1,0 +1,27 @@
+__pycache__/
+*.egg-info/
+.venv/
+# local only (2026-10-22), kept in <private> where the campaign runs: the campaign's scripts, each
+# method's reference adapter (its app is the public form) and the roadmap. The task runners of the apps stay.
+/campaign/
+/ROADMAP.md
+/methods/grey.py
+/methods/*/*
+!/methods/*/method.json
+!/methods/*/tuning.json
+!/methods/konfai_*/*
+# what a method's setup.sh installs next to its run.sh
+methods/*/venv
+methods/*/src
+methods/*/install
+methods/*/build
+methods/*/ants-*
+methods/*/network_weights
+methods/*/hf_home
+methods/*/torch
+methods/*/*.log
+methods/*/src_*
+_build/
+.serena/
+.venv
+methods/*/models

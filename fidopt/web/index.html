@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>fidopt</title>
+<meta name="description" content="Tune your biomedical image registration, segmentation and synthesis method, or find the very best analysis method for your datasets.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="fidopt">
+<meta property="og:description" content="Tune your biomedical image registration, segmentation and synthesis method, or find the very best analysis method for your datasets.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="canonical" href="https://fidopt.io/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "fidopt", "url": "https://fidopt.io/",
+  "description": "One open benchmark for biomedical image registration, segmentation and synthesis.",
+  "publisher": {"@type": "Organization", "name": "Fideus Labs"}}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#/"><img src="logo.svg" alt="">fidopt</a>
+  <button id="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
+  <nav id="nav" aria-label="Sections"></nav>
+  <form class="search" role="search" onsubmit="return false"><input id="search" type="search" placeholder="Search" aria-label="Search a method, a dataset or a leaderboard" autocomplete="off"><div id="search-list" class="search-list" hidden></div></form>
+  <span class="state" title="The datasets and the results are being consolidated">preview</span>
+  <a class="btn primary submit" href="#/submit">Submit</a>
+</div></header>
+<main id="page">__INDEX__</main>
+<footer class="end"><div class="wrap">
+  <div class="about-us"><a class="brand" href="#/"><img src="logo.svg" alt="">fidopt</a>
+    <p>One open benchmark for biomedical image registration, segmentation and synthesis.</p><span id="foot"></span></div>
+  <nav aria-label="Leaderboards"><h2>Leaderboards</h2><a href="#/registration">Registration</a><a href="#/segmentation">Segmentation</a><a href="#/synthesis">Synthesis</a></nav>
+  <nav aria-label="Corpus"><h2>Corpus</h2><a href="#/datasets">Datasets</a><a href="https://huggingface.co/datasets/fideus-labs/fidopt" rel="noopener">Hugging Face</a></nav>
+  <nav aria-label="Methods"><h2>Methods</h2><a href="#/methods">All methods</a><a href="#/submit">Submit a method</a><a href="https://docs.fidopt.io/" rel="noopener">Docs</a></nav>
+  <nav aria-label="About"><h2>About</h2><a href="#/about">About</a><a href="#/about/protocol">Protocol</a><a href="#/about/machines">Machines</a><a href="https://github.com/fideus-labs/fidopt" rel="noopener">GitHub</a><a href="llms.txt">llms.txt</a></nav>
+</div></footer>
+<dialog id="look" aria-labelledby="look-title">
+  <header>
+    <div><div class="eyebrow" id="look-set"></div><h2 id="look-title"></h2></div>
+    <button id="look-forget" type="button" hidden title="Forget the Hugging Face token kept in this browser">Forget token</button> <button id="look-close" type="button">Close</button>
+  </header>
+  <div class="controls">
+    <label>Dataset <select id="look-dataset"></select></label>
+    <button id="look-prev" type="button">Previous</button>
+    <button id="look-next" type="button">Next</button>
+    <label>Method <select id="look-method"></select></label>
+    <label id="look-blending"><span id="look-base">fixed image</span> <input id="look-blend" type="range" min="0" max="1" step="0.02" value="0.5"> <span id="look-shown"></span></label>
+    <label><input id="look-truth" type="checkbox" checked> annotations</label>
+    <label id="look-pick" hidden>structure <select id="look-structure"><option value="all">all</option></select></label>
+  </div>
+  <p id="look-note" hidden></p>
+  <div class="viewer"><canvas id="look-canvas"></canvas></div>
+  <div class="key" id="look-key"></div>
+  <p id="look-row"></p>
+</dialog>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>

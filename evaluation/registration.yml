@@ -1,0 +1,60 @@
+# How a registration is scored, as KonfAI's evaluator runs it. One block per kind of truth; a dataset takes the
+# blocks its cases' truth has. In a block:
+#   groups    what a stored group becomes before it is measured: KonfAI's groups_src, each stored group giving one or
+#             several groups through a chain of konfai.data.transform; a group not named here is read as stored.
+#   streamed  output group -> target group -> criteria of konfai.metric.measure with their arguments, measured in
+#             patches under the memory budget;
+#   whole     the same on whole volumes, for the criteria a patch cannot give (a surface distance).
+#
+# fidopt stages each case as it is stored (the field, the fixed image, its mask, the label maps, the landmarks),
+# fills ${name} from the descriptor, writes one Evaluation.yml per run and runs `konfai EVALUATION` on it; the
+# resolved file KonfAI writes back is kept beside the rows it scored. {case} is KonfAI's own placeholder: the case
+# being read.
+
+field:  # the field's own regularity, whatever the truth: SDlogJ and folds over the whole field, inside the body, inside the fixed mask
+  groups:
+    FIXED:
+      BODY:  # the fixed image's body: above Otsu's threshold of the whole image
+        Otsu: {}
+  streamed:
+    DVF:
+      ${field_masks}:
+        Jacobian: {whole: "", names: "${field_mask_names}"}
+
+labels:  # once per label set: "" the main one, "_<set>" another, shown and never ranked
+  groups:
+    MOVING_LABELS${set}:
+      MOVING_LABELS${set}:  # warped onto the field's grid (a large case: onto the labels' level), then saved for the surface distances
+        Resample: {reference: "{case}", reference_group: "${grid}", field_group: DVF, interpolation: nearest}
+        Save: {dataset: "${warped}:mha", group: "WARPED_LABELS${set}"}
+      UNWARPED_LABELS${set}:  # the same labels through no field: what the zero field gives, the "before"
+        Resample: {reference: "{case}", reference_group: "${grid}", interpolation: nearest}
+    FIXED_LABELS${set}:
+      FIXED_LABELS${set}:  # Learn2Reg's rule: a label is scored when both maps hold it, one the warp erases at 0
+        KeepLabels: {group: "MOVING_LABELS${set}"}
+  streamed:
+    MOVING_LABELS${set}:
+      FIXED_LABELS${set}:
+        Dice: {labels: "${labels}"}
+    UNWARPED_LABELS${set}:
+      FIXED_LABELS${set}:
+        Dice: {labels: "${labels}"}
+  whole:
+    WARPED_LABELS${set}:
+      FIXED_LABELS${set}:
+        HausdorffDistance: {percentile: 95.0, labels: "${labels}"}  # its mean is over the labels the warp kept
+        MissingLabels: {labels: "${labels}"}  # those it lost
+
+landmarks:
+  groups:
+    FIXED_LANDMARKS:
+      MOVED_LANDMARKS:  # carried by the field, read at each landmark as ITK's DisplacementFieldTransform reads it
+        Displace: {field_group: DVF}
+  whole:
+    MOVED_LANDMARKS:
+      MOVING_LANDMARKS:
+        TRE: {}
+        "TRE#2": {percentile: 95.0}  # the error all but the worst twentieth of a case's landmarks stay under
+    FIXED_LANDMARKS:
+      MOVING_LANDMARKS:
+        TRE: {}

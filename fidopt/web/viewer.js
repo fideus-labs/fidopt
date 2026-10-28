@@ -1,0 +1,573 @@
+// The viewer: a case's image and, over it, what a method made of it: the moving image as its field left it, its
+// segmentation, its synthetic image; with the annotations the case is checked against. One NiiVue instance for the
+// page, in a dialog.
+const look = {dataset: null, index: 0, nv: null, origin: "", shown: 0};  // shown: which call of show() is the latest
+const pick = id => document.getElementById(id);
+const COLOURS = {fixed: ["green", "#3ec46d"], moving: ["red", "#e5533d"]};
+
+function script(url) {
+  return new Promise((resolve, reject) => {
+    const element = Object.assign(document.createElement("script"), {src: url, onload: resolve});
+    element.onerror = () => reject(new Error("could not load " + url));
+    document.head.appendChild(element);
+  });
+}
+
+async function engine() {  // not named niivue: that is the library's global
+  if (look.nv) return look.nv;
+  if (!window.niivue) await script("https://unpkg.com/@niivue/niivue@0.69.0/dist/niivue.umd.js");
+  look.nv = new niivue.Niivue({backColor: [0.03, 0.045, 0.06, 1], show3Dcrosshair: false, isColorbar: false,
+                               crosshairWidth: 0.5, multiplanarShowRender: 0, multiplanarLayout: 3});
+  await look.nv.attachToCanvas(pick("look-canvas"));
+  look.nv.setSliceType(look.nv.sliceTypeMultiplanar);
+  return look.nv;
+}
+
+// Images read live from the private Hugging Face copies, with the visitor's own read-only token, kept in this browser
+// only (the page holds none): the case's images from the corpus, a method's field from fidopt-results
+// (docs/results-format.md). A case is drawn as its levels arrive (STAGES): every store at its coarsest pyramid level
+// first (one chunk), then within a quarter of a million voxels, then at its finest level within VOXELS voxels and SIDE
+// a side; each handed to NiiVue as a NIfTI built in memory, so that images on different grids overlay by their headers.
+const HF = {corpus: "https://huggingface.co/datasets/fideus-labs/fidopt/resolve/main/",
+            results: "https://huggingface.co/datasets/fideus-labs/fidopt-results/resolve/main/"};
+const ZARRITA = "https://cdn.jsdelivr.net/npm/zarrita@0.7.5/+esm";
+const VOXELS = 2 ** 24, SIDE = 512, STAGES = [[0, 0], [2 ** 21, 256], [VOXELS, SIDE]];  // voxels and side of each stage
+const live = {zarr: null, hf: new Map(), pyramids: new Map(), stores: new Map(), fields: new Map()};
+const hfToken = () => { try { return localStorage.getItem("fidopt-hf-token") || ""; } catch { return ""; } };
+function setToken(value) {
+  try { value ? localStorage.setItem("fidopt-hf-token", value) : localStorage.removeItem("fidopt-hf-token"); } catch { /* storage refused */ }
+  Object.values(live).forEach(cache => cache instanceof Map && cache.clear());
+}
+
+// zarrita's store contract (get, getRange) over a Hugging Face repository, each file read whole, once: a level is read
+// whole, and Hugging Face's storage serves a shard in one request (4.5 MB in about a second) far faster than its 36
+// chunks as ranges (about 0.9 s each, a few at a time). The files of the last FILES bytes are kept for the next reads.
+const FILES = 2 ** 28;
+class HFStore {
+  constructor(base) { this.base = base; this.files = new Map(); this.sizes = new Map(); this.held = 0; }
+  get(key) {
+    if (!this.files.has(key)) {
+      const reading = fetch(this.base + key.slice(1), {headers: {Authorization: `Bearer ${hfToken()}`}}).then(bytes);
+      reading.then(file => {
+        this.sizes.set(key, file?.length ?? 0);
+        this.held += this.sizes.get(key);
+        for (const old of this.files.keys()) {  // the oldest first, as a Map iterates; not one still being read
+          if (this.held <= FILES) break;
+          if (old === key || !this.sizes.has(old)) continue;
+          this.held -= this.sizes.get(old);
+          this.sizes.delete(old);
+          this.files.delete(old);
+        }
+      }, () => this.files.delete(key));  // a failed read is tried again next time
+      this.files.set(key, reading);
+    }
+    return this.files.get(key);
+  }
+  async getRange(key, range) {
+    const file = await this.get(key);
+    return file && ("suffixLength" in range ? file.subarray(file.length - range.suffixLength) : file.subarray(range.offset, range.offset + range.length));
+  }
+}
+async function bytes(reply) {
+  if (reply.status === 404) return undefined;
+  if (!reply.ok) throw new Error(`${reply.status} ${reply.statusText}`);
+  return new Uint8Array(await reply.arrayBuffer());
+}
+async function hfRoot(base) {
+  live.zarr ??= await import(ZARRITA);
+  if (!live.hf.has(base)) live.hf.set(base, live.zarr.root(new HFStore(base)));
+  return live.hf.get(base);
+}
+
+const numbers = text => String(text).replace(/[[\]]/g, " ").trim().split(/\s+/).map(Number);
+const eye = n => Array.from({length: n * n}, (_, i) => i % (n + 1) === 0 ? 1 : 0);
+
+// The case's files on Hugging Face: a derived dataset reads its source's pair, one side of it.
+function caseFiles(dataset, pair) {
+  const set = SETS[dataset], from = set.from, task = set.task;
+  if (from) {
+    const [name, side] = from.images ? [pair.slice(0, pair.lastIndexOf("/")), pair.slice(pair.lastIndexOf("/") + 1)] : [pair, from.source];
+    const root = `${from.dataset}/test/${name}/`, extra = from.labels ? `_${from.labels}` : "";
+    return from.images ? {base: `${root}${side}.ome.zarr`, labels_fixed: `${root}truth/${side}_labels${extra}.ome.zarr`}
+                       : {base: `${root}${from.target}.ome.zarr`, moving: `${root}${from.source}.ome.zarr`};
+  }
+  const root = `${dataset}/test/${pair}/`;
+  if (task === "segmentation") return {base: `${root}image.ome.zarr`, labels_fixed: `${root}truth/labels.ome.zarr`};
+  if (task === "synthesis") return {base: `${root}truth/target.ome.zarr`, moving: `${root}image.ome.zarr`};
+  return {base: `${root}fixed.ome.zarr`, moving: `${root}moving.ome.zarr`, labels_fixed: `${root}truth/fixed_labels.ome.zarr`,
+          labels_moving: `${root}truth/moving_labels.ome.zarr`, points_fixed: `${root}truth/fixed_landmarks.csv`,
+          points_moving: `${root}truth/moving_landmarks.csv`};
+}
+
+// A store's pyramid, its metadata read once: the group, level 0's array, and each level's shape, which follows from
+// level 0's and the scales (every next level halves each spatial axis, rounded up: large.py); null if absent.
+function pyramid(base, path) {
+  const key = base + path;
+  if (!live.pyramids.has(key)) live.pyramids.set(key, (async () => {
+    const root = await hfRoot(base), z = live.zarr;
+    let group;
+    try { group = await z.open(root.resolve(path), {kind: "group"}); } catch (error) { if (/NotFound/.test(error.name + error._tag)) return null; throw error; }
+    const ms = group.attrs.ome.multiscales[0], axes = ms.axes.map(a => a.name), spatial = axes.map(a => a !== "c" && a !== "t");
+    const first = await z.open(root.resolve(`${path}/${ms.datasets[0].path}`), {kind: "array"});
+    const scale = d => d.coordinateTransformations.find(t => t.type === "scale").scale, s0 = scale(ms.datasets[0]);
+    const shapes = ms.datasets.map(d => first.shape.map((n, i) => spatial[i] ? Math.ceil(n * s0[i] / scale(d)[i] - 1e-6) : n));
+    const fits = (shape, voxels, side) => { const sizes = shape.filter((_, i) => spatial[i]); return sizes.reduce((a, b) => a * b, 1) <= voxels && Math.max(...sizes) <= side; };
+    const levels = STAGES.map(([voxels, side]) => { const k = shapes.findIndex(shape => fits(shape, voxels, side)); return k < 0 ? shapes.length - 1 : k; });
+    return {root, group, ms, axes, spatial, first, levels};
+  })());
+  return live.pyramids.get(key);
+}
+
+// A store at the level of a stage (STAGES; the last by default) as {data (x fastest), dims, spacing, origin, direction
+// (row-major, LPS, as fidopt reads it), rgb, level, refinable: a finer level is still to come}; null if absent.
+async function readStore(base, path, channels = [], stage = STAGES.length - 1) {
+  const p = await pyramid(base, path);
+  if (!p) return null;
+  const level = p.levels[stage], key = `${base}${path}@${level}`;
+  if (!live.stores.has(key)) live.stores.set(key, (async () => {
+    const z = live.zarr, {root, group, ms, axes, spatial} = p;
+    const array = level === 0 ? p.first : await z.open(root.resolve(`${path}/${ms.datasets[level].path}`), {kind: "array"});
+    let {data, shape} = await z.get(array);
+    if (data.constructor.name === "Float16Array") data = Float32Array.from(data);
+    const of = d => Object.fromEntries(d.coordinateTransformations.map(t => [t.type, t[t.type]]));
+    const xyz = values => values.filter((_, i) => spatial[i]).reverse();  // the array's z, y, x as x, y, z
+    const first = of(ms.datasets[0]), here = of(ms.datasets[level]), dims = xyz(shape), n = dims.length;
+    const konfai = group.attrs.konfai?.attributes;
+    const direction = konfai ? numbers(konfai.Direction_0) : eye(n);
+    const shift = xyz(here.translation || Array(axes.length).fill(0)).map((t, i) => t - xyz(first.translation || Array(axes.length).fill(0))[i]);
+    const origin0 = konfai ? numbers(konfai.Origin_0) : xyz(first.translation || Array(axes.length).fill(0));
+    const origin = origin0.map((o, r) => o + shift.reduce((sum, t, c) => sum + direction[r * n + c] * t, 0));
+    let rgb = false, count = dims.reduce((a, b) => a * b, 1);
+    const c = axes.indexOf("c");
+    if (c >= 0) {  // a photograph keeps its colour; MR sequences show one of them
+      const parts = shape[c];
+      if (n === 2 && parts >= 3) {
+        let top = 1;
+        for (let i = 0; i < 3 * count; i++) top = Math.max(top, Math.abs(data[i]));  // not a spread: a photograph is millions of values
+        const out = new Uint8Array(3 * count);
+        for (let i = 0; i < count; i++) for (let k = 0; k < 3; k++) out[3 * i + k] = top > 255 ? data[k * count + i] * 255 / top : data[k * count + i];
+        data = out; rgb = true;
+      } else {
+        const pick = Math.max(0, ["t1c", "t1", "flair", "t2"].map(name => channels.indexOf(name)).find(i => i >= 0) ?? 0);
+        data = data.slice(pick * count, (pick + 1) * count);
+      }
+    }
+    return {data, dims, spacing: xyz(here.scale), origin, direction, rgb, row: group.attrs.fidopt, level, refinable: level !== p.levels.at(-1)};
+  })());
+  return live.stores.get(key);
+}
+
+async function readText(path) {
+  const reply = await fetch(HF.corpus + path, {headers: {Authorization: `Bearer ${hfToken()}`}});
+  return reply.ok ? reply.text() : null;
+}
+
+// world (LPS) point -> continuous index of an image, and back
+function toIndex(image, point) {
+  const n = image.dims.length, m = Array.from({length: n * n}, (_, i) => image.direction[i] * image.spacing[i % n]);
+  const d = point.map((p, r) => p - image.origin[r]);
+  if (n === 2) {
+    const det = m[0] * m[3] - m[1] * m[2];
+    return [(m[3] * d[0] - m[1] * d[1]) / det, (-m[2] * d[0] + m[0] * d[1]) / det];
+  }
+  const [a, b, c, e, f, g, h, i, j] = m, det = a * (f * j - g * i) - b * (e * j - g * h) + c * (e * i - f * h);
+  return [((f * j - g * i) * d[0] - (b * j - c * i) * d[1] + (b * g - c * f) * d[2]) / det,
+          (-(e * j - g * h) * d[0] + (a * j - c * h) * d[1] - (a * g - c * e) * d[2]) / det,
+          ((e * i - f * h) * d[0] - (a * i - c * h) * d[1] + (a * f - b * e) * d[2]) / det];
+}
+
+// The landmarks of a CSV (world coordinates, x,y[,z]) as small balls on an image's grid.
+function balls(text, image) {
+  const n = image.dims.length, rows = text.trim().split(/\r?\n/).map(line => line.split(",").map(Number)).filter(r => r.every(Number.isFinite) && r.length >= n);
+  const out = new Uint8Array(image.dims.reduce((a, b) => a * b, 1)), [nx, ny, nz = 1] = image.dims, radius = 2;
+  for (const row of rows) {
+    const [x, y, z = 0] = toIndex(image, row.slice(-n)).map(Math.round);
+    for (let dz = n === 3 ? -radius : 0; dz <= (n === 3 ? radius : 0); dz++)
+      for (let dy = -radius; dy <= radius; dy++)
+        for (let dx = -radius; dx <= radius; dx++) {
+          const i = x + dx, j = y + dy, k = z + dz;
+          if (dx * dx + dy * dy + dz * dz <= radius * radius && i >= 0 && j >= 0 && k >= 0 && i < nx && j < ny && k < nz) out[i + nx * (j + ny * k)] = 1;
+        }
+  }
+  return {...image, data: out, rgb: false};
+}
+
+// An image as a NIfTI-1 file in memory, its header in RAS as NIfTI wants it; a blob URL NiiVue reads by its name.
+function niftiUrl(image, name) {
+  const {dims, spacing, origin, direction, rgb} = image;
+  let data = image.data;
+  const n = dims.length, codes = {Uint8Array: [2, 8], Int16Array: [4, 16], Int32Array: [8, 32], Float32Array: [16, 32],
+    Float64Array: [64, 64], Int8Array: [256, 8], Uint16Array: [512, 16], Uint32Array: [768, 32]};
+  if (!codes[data.constructor.name]) data = Float32Array.from(data);
+  const [code, bits] = rgb ? [128, 24] : codes[data.constructor.name];
+  const header = new ArrayBuffer(352), view = new DataView(header);
+  view.setInt32(0, 348, true);
+  [3, dims[0], dims[1], dims[2] ?? 1, 1, 1, 1, 1].forEach((v, i) => view.setInt16(40 + 2 * i, v, true));
+  view.setInt16(70, code, true);
+  view.setInt16(72, bits, true);
+  [1, spacing[0], spacing[1], spacing[2] ?? 1, 0, 0, 0, 0].forEach((v, i) => view.setFloat32(76 + 4 * i, v, true));
+  view.setFloat32(108, 352, true);
+  view.setFloat32(112, 1, true);
+  view.setUint8(123, 2);
+  view.setInt16(254, 2, true);
+  const d3 = n === 3 ? direction : [direction[0], direction[1], 0, direction[2], direction[3], 0, 0, 0, 1];
+  const o3 = n === 3 ? origin : [origin[0], origin[1], 0], s3 = n === 3 ? spacing : [spacing[0], spacing[1], 1];
+  for (let r = 0; r < 3; r++) {  // LPS to RAS: the first two rows change sign
+    const sign = r < 2 ? -1 : 1;
+    [0, 1, 2].forEach(c => view.setFloat32(280 + 16 * r + 4 * c, sign * d3[3 * r + c] * s3[c], true));
+    view.setFloat32(280 + 16 * r + 12, sign * o3[r], true);
+  }
+  [110, 43, 49, 0].forEach((v, i) => view.setUint8(344 + i, v));  // "n+1\0"
+  const url = URL.createObjectURL(new Blob([header, data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength)]));
+  return {url, name};
+}
+
+// An image's value at a continuous index: linear, or the nearest voxel; outside, its lowest value (air, not grey).
+function sample(image, index, nearest) {
+  const [nx, ny, nz = 1] = image.dims, [x, y, zz = 0] = index;
+  if (x < -0.5 || y < -0.5 || zz < -0.5 || x > nx - 0.5 || y > ny - 0.5 || zz > nz - 0.5) return nearest ? 0 : (image.low ??= image.data.reduce((a, b) => b < a ? b : a, Infinity));
+  if (nearest) return image.data[Math.round(Math.min(Math.max(x, 0), nx - 1)) + nx * (Math.round(Math.min(Math.max(y, 0), ny - 1)) + ny * Math.round(Math.min(Math.max(zz, 0), nz - 1)))];
+  const cx = Math.min(Math.max(x, 0), nx - 1), cy = Math.min(Math.max(y, 0), ny - 1), cz = Math.min(Math.max(zz, 0), nz - 1);
+  const x0 = Math.floor(cx), y0 = Math.floor(cy), z0 = Math.floor(cz), x1 = Math.min(x0 + 1, nx - 1), y1 = Math.min(y0 + 1, ny - 1), z1 = Math.min(z0 + 1, nz - 1);
+  const fx = cx - x0, fy = cy - y0, fz = cz - z0, v = (i, j, k) => image.data[i + nx * (j + ny * k)];
+  return ((v(x0, y0, z0) * (1 - fx) + v(x1, y0, z0) * fx) * (1 - fy) + (v(x0, y1, z0) * (1 - fx) + v(x1, y1, z0) * fx) * fy) * (1 - fz)
+       + ((v(x0, y0, z1) * (1 - fx) + v(x1, y0, z1) * fx) * (1 - fy) + (v(x0, y1, z1) * (1 - fx) + v(x1, y1, z1) * fx) * fy) * fz;
+}
+
+// A method's field from fidopt-results (one level, at most 128 samples a side) as {u, size, step, low}; null when that
+// row has no field, or one of another build.
+function readField(path, built) {
+  if (!live.fields.has(path)) live.fields.set(path, (async () => {
+    const root = await hfRoot(HF.results), z = live.zarr;
+    let group;
+    try { group = await z.open(root.resolve(path), {kind: "group"}); } catch { return null; }
+    if (group.attrs.fidopt?.built !== built) return null;
+    const sequence = group.attrs.ome.multiscales[0].datasets[0].coordinateTransformations[0].transformations;
+    const scale = sequence.find(t => t.type === "scale").scale, start = sequence.find(t => t.type === "translation").translation;
+    const field = await z.get(await z.open(root.resolve(`${path}/0`), {kind: "array"}));
+    const n = field.shape.length - 1;  // [z, y, x, d] or [y, x, d]
+    return {u: Float32Array.from(field.data), size: field.shape.slice(0, n).reverse(), step: scale.slice(0, n).reverse(), low: start.slice(0, n).reverse()};
+  })());
+  return live.fields.get(path);
+}
+
+// A field as the displacement at a world point: trilinear, the nearest sample past the grid; u is stored z, y, x.
+function fieldSampler({u, size, step, low}) {
+  const n = size.length, strides = [n, n * size[0], n * size[0] * (size[1] ?? 1)];
+  return point => {
+    const f = point.map((p, a) => Math.min(Math.max((p - low[a]) / step[a], 0), size[a] - 1));
+    const i0 = f.map(Math.floor), w = f.map((v, a) => v - i0[a]), out = new Array(n).fill(0);
+    for (let corner = 0; corner < 1 << n; corner++) {
+      let weight = 1, offset = 0;
+      for (let a = 0; a < n; a++) {
+        const up = (corner >> a) & 1, at = Math.min(i0[a] + up, size[a] - 1);
+        weight *= up ? w[a] : 1 - w[a];
+        offset += at * strides[a];
+      }
+      if (weight) for (let a = 0; a < n; a++) out[a] += weight * u[offset + (n - 1 - a)];
+    }
+    return out;
+  };
+}
+
+// An image brought onto another's grid through world coordinates, moved by a displacement (a function of the world
+// point) when one is given: what the viewer compares voxel by voxel.
+function resample(grid, image, nearest, displacement = null) {
+  const n = grid.dims.length, [nx, ny, nz = 1] = grid.dims;
+  const out = nearest ? new image.data.constructor(nx * ny * nz) : new Float32Array(nx * ny * nz);
+  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const index = n === 3 ? [i, j, k] : [i, j];
+    const point = grid.origin.map((o, r) => o + index.reduce((sum, v, c) => sum + grid.direction[r * n + c] * grid.spacing[c] * v, 0));
+    const shift = displacement ? displacement(point) : null;
+    out[i + nx * (j + ny * k)] = sample(image, toIndex(image, shift ? point.map((p, a) => p + shift[a]) : point), nearest);
+  }
+  return {...grid, data: out, rgb: false};
+}
+
+// The voxel loops run in a worker, so that the page stays live while a fine level is resampled (millions of voxels):
+// its source is these functions' own text. resample(grid, image, nearest), or warp(grid, moving, labels, field).
+const ON_GRID = {worker: null, jobs: new Map(), next: 0};
+function inWorker(kind, args) {
+  ON_GRID.worker ??= (() => {
+    const body = `onmessage = ({data: [id, kind, args]}) => {
+      try {
+        const [grid, image, third, field] = args, moved = kind === "warp" ? fieldSampler(field) : null;
+        const out = kind === "warp" ? {image: resample(grid, image, false, moved), labels: third ? resample(grid, third, true, moved) : null}
+                                    : resample(grid, image, third);
+        postMessage([id, out, null]);
+      } catch (error) { postMessage([id, null, String(error)]); }
+    };`;
+    const worker = new Worker(URL.createObjectURL(new Blob([[toIndex, sample, resample, fieldSampler].join("\n"), body], {type: "text/javascript"})));
+    worker.onmessage = ({data: [id, out, error]}) => { const [resolve, reject] = ON_GRID.jobs.get(id); ON_GRID.jobs.delete(id); error ? reject(new Error(error)) : resolve(out); };
+    return worker;
+  })();
+  return new Promise((resolve, reject) => { const id = ++ON_GRID.next; ON_GRID.jobs.set(id, [resolve, reject]); ON_GRID.worker.postMessage([id, kind, args]); });
+}
+
+// An image on a grid: as it is when it is already on that grid (a label map stored on its image's), else resampled.
+const sameGrid = (a, b) => a.dims.length === b.dims.length && a.dims.every((d, i) => d === b.dims[i])
+  && [a.spacing, a.origin, a.direction].every((values, k) => values.every((v, i) => Math.abs(v - [b.spacing, b.origin, b.direction][k][i]) < 1e-4));
+const onGrid = (grid, image, nearest) => sameGrid(grid, image) ? image : inWorker("resample", [grid, image, nearest]);
+
+// The volumes NiiVue loads for a case, read live, every file at once, each at the level of a stage: [base, over?,
+// label maps, landmarks], with what each shows, the levels read and whether a finer reading is to come; {same: true}
+// when every level is the one the former stage drew (``drawn``). The first stage also asks for the finest levels at
+// once, while the coarser ones are read and drawn: the bandwidth, not the stages one after the other, sets when the
+// full resolution is on screen.
+async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "") {
+  const set = SETS[dataset], files = caseFiles(dataset, pair), channels = set.channels || [];
+  const read = (base, path, ch) => path ? readStore(base, path, ch, stage) : null;
+  const line = lineOf(dataset, method), row = line?.rows[pair], stem = row?.built && `${line.machine}/${method}/${dataset}/${pair.replaceAll("/", "__")}/`;
+  const stored = !before && stem && set.task !== "registration" ? `${stem}${set.task === "segmentation" ? "labels" : "image"}.ome.zarr` : null;
+  const fieldPath = !before && stem && set.task === "registration" && files.moving ? `${stem}field.ome.zarr` : null;
+  const sides = on ? (before ? ["fixed", "moving"] : ["fixed"]) : [];
+  if (!stage) [[HF.corpus, files.base, channels], [HF.corpus, files.moving, channels], [HF.corpus, on && files.labels_fixed],
+    [HF.corpus, on && files.labels_moving], [HF.results, stored, channels]].forEach(([from, path, ch]) => path && readStore(from, path, ch).catch(() => {}));  // a failure shows when its stage reads it
+  const [base, moving, fixedLabels, movingLabels, result, field, ...csvs] = await Promise.all([
+    read(HF.corpus, files.base, channels), read(HF.corpus, files.moving, channels),
+    on ? read(HF.corpus, files.labels_fixed) : null, on ? read(HF.corpus, files.labels_moving) : null,
+    stored ? read(HF.results, stored, channels) : null, fieldPath ? readField(fieldPath, row.built) : null,
+    ...sides.map(side => files[`points_${side}`] ? readText(files[`points_${side}`]) : null)]);
+  if (!base) return null;
+  const levels = [base, moving, fixedLabels, movingLabels, result].map(image => image?.level ?? "").join();
+  if (levels === drawn) return {same: true, levels};
+  const out = {base: niftiUrl(base, "base.nii"), over: null, labels: [], points: [], carried: false, result: !before, levels,
+               refine: [base, moving, fixedLabels, movingLabels, result].some(image => image?.refinable)};
+  if (fixedLabels) out.labels.push(["fixed", niftiUrl(await onGrid(base, fixedLabels, true), "labels_fixed.nii")]);
+  if (before) {
+    if (moving) out.over = niftiUrl(moving, "moving.nii");
+    if (movingLabels) out.labels.push(["moving", niftiUrl(await onGrid(base, movingLabels, true), "labels_moving.nii")]);  // compared voxel by voxel with the fixed one's
+  } else if (set.task !== "registration") {  // a segmentation's map or a synthetic image, stored as the row left it
+    out.result = !!result && result.row?.built === row.built;
+    if (out.result && set.task === "segmentation" && on) { out.labels.push(["moving", niftiUrl(await onGrid(base, result, true), "labels_result.nii")]); out.carried = true; }
+    if (out.result && set.task === "synthesis") out.over = niftiUrl(result, "result.nii");
+  } else if (moving) {  // the moving image and its labels through the method's field, on the fixed image's grid
+    out.result = !!field;
+    if (field) {
+      const warped = await inWorker("warp", [base, moving, movingLabels, field]);
+      out.over = niftiUrl(warped.image, "result.nii");
+      if (warped.labels) { out.labels.push(["moving", niftiUrl(warped.labels, "labels_result.nii")]); out.carried = true; }
+    }
+  }
+  sides.forEach((side, k) => {
+    const grid = side === "fixed" ? base : moving;
+    if (csvs[k] && grid) out.points.push([side, niftiUrl(balls(csvs[k], grid), `points_${side}.nii`)]);
+  });
+  out.has = {labels: !!(files.labels_fixed && (fixedLabels || !on)), points: !!files.points_fixed};
+  return out;
+}
+
+// Nothing to show: no image of a former case left behind, no legend, no slider.
+function clearView() {
+  if (look.nv) while (look.nv.volumes.length) look.nv.removeVolume(look.nv.volumes[0]);
+  look.labels = [];
+  pick("look-key").innerHTML = "";
+  pick("look-blending").hidden = pick("look-pick").hidden = true;
+}
+
+// Where the visitor gives their token: once, kept in this browser.
+function askToken(message) {
+  clearView();
+  const note = pick("look-note");
+  note.hidden = false;
+  note.innerHTML = `${esc(message)} The images are read from the private copy on Hugging Face with your own read-only token, kept in this browser only: <a href="https://huggingface.co/settings/tokens" rel="noopener">create one</a> with access to fideus-labs/fidopt, then paste it here.
+    <span class="token"><input id="look-token" type="password" autocomplete="off" placeholder="hf_..." aria-label="Hugging Face token"> <button id="look-token-save" type="button">Use it</button></span>`;
+  pick("look-token-save").onclick = () => { setToken(pick("look-token").value.trim()); show(); };
+}
+
+// The scores of the chosen method on this pair, each with its change against no registration.
+function scores(dataset, pair, method) {
+  const result = lineOf(dataset, method)?.rows[pair], reference = zero(dataset)?.rows[pair];
+  if (!result) return "";
+  if (result.error) return `${tag("failed", "bad")} ${esc(result.error)}`;
+  return Object.keys(METRIC).filter(k => result[k] != null).map(k => {
+    const diff = k === "sdlogj" || method === "identity" || reference?.[k] == null ? null : result[k] - reference[k];
+    const tone = diff == null ? "" : METRIC[k].better * diff > 0 ? "up" : diff ? "dn" : "";
+    const unranked = (SETS[dataset].unranked || []).includes(k) ? ` <span class="small">(not ranked)</span>` : "";
+    return `${label(k, dataset)} <b>${shown(k, result[k])}</b>${unranked}` + (diff == null ? ""
+      : ` <span class="d ${tone}" style="min-width:0">${diff > 0 ? "+" : "−"}${Math.abs(diff).toFixed(METRIC[k].digits)}</span>`);
+  }).join("&emsp;");
+}
+
+// What the viewer calls the images of each task: the image under everything, the one shown over it before any method,
+// a method's result, and the two label maps it draws.
+const WORDS = {
+  registration: {base: "fixed image", before: "moving image, before registration", after: m => `moving image, registered by ${title(m)}`,
+                 truth: "fixed image", other: "moving image", carried: m => `moving image, carried by ${title(m)}`},
+  segmentation: {base: "image", before: "", after: () => "", truth: "truth", other: "", carried: m => `${title(m)}'s map`},
+  synthesis: {base: "target image", before: "source image", after: m => `synthetic image by ${title(m)}`, truth: "", other: "", carried: () => ""},
+};
+
+async function show() {
+  const turn = ++look.shown;  // a slower former call that ends later must not draw over this one
+  const {dataset} = look, set = SETS[dataset], pair = set.cases[look.index], images = kept(dataset, pair), words = WORDS[set.task];
+  const wanted = pick("look-method").value, at = ORDER.indexOf(dataset);
+  pick("look-set").textContent = set.title;
+  pick("look-title").textContent = `${set.task === "registration" ? "Pair" : "Case"} ${look.index + 1} of ${set.cases.length} · ${pair}`;
+  pick("look-prev").disabled = look.index === 0 && at <= 0;
+  pick("look-next").disabled = look.index === set.cases.length - 1 && at === ORDER.length - 1;
+  pick("look-base").textContent = words.base;
+  pick("look-row").innerHTML = scores(dataset, pair, wanted);
+  pick("look-forget").hidden = !hfToken();
+  history.replaceState(null, "", viewLink(dataset, pair, wanted));
+  if (hfToken()) return showLive(dataset, pair, wanted, words, turn);
+  if (!images) return askToken("No image of this case is kept on this site.");
+  const method = seen(dataset, pair, wanted) ? wanted : "identity", before = method === "identity", on = pick("look-truth").checked;
+  // the image over the base one: before any method, the moving (or source) image; after, the method's result when it is an image
+  const over = before ? (images.moving ? "moving" : null) : images.images.includes(method) ? method : null;
+  pick("look-blending").hidden = over === null;
+  pick("look-shown").textContent = over === null ? "" : before ? words.before : words.after(method);
+  pick("look-note").hidden = wanted === method;
+  pick("look-note").textContent = wanted !== method ? `${title(wanted)}'s result on this case was not kept: this picture is the case without it. The scores below are the method's.` : "";
+  // the annotations: the base image's in green; in red the moving image's before registration, and after a method the
+  // labels it gives: carried by its field, or its segmentation (landmarks: the base image's only after a method)
+  const carried = !before && images.carried.includes(method);
+  const labels = on ? [["fixed", "labels_fixed"], ...(before ? [["moving", "labels_moving"]] : carried ? [["moving", `labels_${method}`]] : [])]
+    .filter(([side, file]) => file === `labels_${method}` || images.labels.includes(side)) : [];
+  const points = on ? images.points.filter(side => before || side === "fixed") : [];
+  const root = `previews/${dataset}/${pair.replaceAll("/", "__")}/`;
+  await draw(set, {base: {url: root + "fixed.nii.gz"}, over: over ? {url: root + over + ".nii.gz"} : null,
+    labels: labels.map(([side, file]) => [side, {url: root + file + ".nii.gz"}]), points: points.map(side => [side, {url: `${root}points_${side}.nii.gz`}])},
+    words, method, before, carried, images.labels.length + images.points.length > 0,
+    set.task === "registration" && !before && !carried && images.labels.includes("moving"), turn);
+}
+
+// The case read live from Hugging Face, and a method's field from fidopt-results when that row has one.
+async function showLive(dataset, pair, wanted, words, turn) {
+  const set = SETS[dataset], before = wanted === "identity", on = pick("look-truth").checked;
+  pick("look-note").hidden = false;
+  pick("look-note").textContent = "Reading the case from Hugging Face...";
+  engine();  // NiiVue loads while the case is read
+  let drawn = "";
+  for (let stage = 0; stage < STAGES.length; stage++) {  // the coarsest levels first, drawn at once; then the finer ones
+    let volumes;
+    try {
+      volumes = await liveVolumes(dataset, pair, wanted, before, on, stage, drawn);
+      if (turn !== look.shown) return;
+      if (volumes?.same) continue;
+    } catch (error) {
+      if (turn !== look.shown) return;
+      if (/401|403|Unauthorized|Forbidden/.test(String(error))) return askToken("This token cannot read the private copy.");
+      if (/Float16/.test(String(error))) { clearView(); pick("look-note").textContent = "This browser cannot read the stored fields (no Float16Array): try a recent Chrome, Firefox or Safari."; return; }
+      throw error;
+    }
+    if (!volumes) { clearView(); pick("look-note").textContent = "This case is not in the private copy on Hugging Face: a dataset under unclear or no-derivatives terms, or with a test set over 20 GB, stays on the reference machine."; return; }
+    const images = kept(dataset, pair);  // a local build's preview of the method, when Hugging Face has no field for it
+    if (!before && !volumes.over && images?.images.includes(wanted)) {
+      const root = `previews/${dataset}/${pair.replaceAll("/", "__")}/`;
+      volumes.over = {url: root + wanted + ".nii.gz"};
+      if (on && images.carried.includes(wanted)) { volumes.labels.push(["moving", {url: `${root}labels_${wanted}.nii.gz`}]); volumes.carried = true; }
+      volumes.result = true;
+    }
+    const shownBefore = before && !!volumes.over, refining = volumes.refine;
+    pick("look-blending").hidden = !volumes.over;
+    pick("look-shown").textContent = !volumes.over ? "" : shownBefore ? words.before : words.after(wanted);
+    pick("look-note").hidden = !refining && (before || volumes.result);
+    pick("look-note").textContent = !before && !volumes.result ? `${title(wanted)} has no stored result for this case (only runs scored since result images exist have one): this picture is the case without it. The scores below are the method's.`
+      : refining ? "A coarser view; the full resolution is on its way." : "";
+    await draw(set, volumes, words, wanted, before, volumes.carried, volumes.has.labels || volumes.has.points, false, turn, stage > 0);
+    if (!refining || turn !== look.shown) return;
+    drawn = volumes.levels;
+  }
+}
+
+// NiiVue's volumes for one case, and the legend under them.
+async function draw(set, volumes, words, method, before, carried, annotated, older, turn, refined = false) {
+  const nv = await engine();
+  if (turn !== look.shown) return;
+  // a finer reading of the case on screen keeps the visitor's place: the slices and the 2D zoom and pan
+  const place = refined && nv.volumes.length ? {crosshairPos: [...nv.scene.crosshairPos], pan2Dxyzmm: [...nv.scene.pan2Dxyzmm]} : null;
+  // a 2D image is its own slice, shown as stored: first row on top, first column on the left, no anatomical letters
+  const flat = set.dimension === 2;
+  nv.setSliceType(flat ? nv.sliceTypeAxial : nv.sliceTypeMultiplanar);
+  Object.assign(nv.opts, {isRadiologicalConvention: flat, isOrientationTextVisible: !flat});
+  const {labels, points} = volumes;
+  await nv.loadVolumes([
+    volumes.base,
+    ...(volumes.over ? [{...volumes.over, opacity: Number(pick("look-blend").value)}] : []),
+    ...labels.map(([side, v]) => ({...v, colormap: COLOURS[side][0], cal_min: 0.5, cal_max: 1, opacity: 0.45})),
+    ...points.map(([side, v]) => ({...v, colormap: COLOURS[side][0], cal_min: 0.5, cal_max: 1, opacity: 1})),
+  ]);
+  [volumes.base, volumes.over, ...labels.map(([, v]) => v), ...points.map(([, v]) => v)]  // NiiVue holds its own copy now
+    .forEach(v => v?.url.startsWith("blob:") && URL.revokeObjectURL(v.url));
+  if (turn !== look.shown) return show();  // overtaken while loading: draw the case asked for last
+  if (place) { for (const [k, v] of Object.entries(place)) nv.scene[k]?.set ? nv.scene[k].set(v) : nv.scene[k] = v; nv.drawScene(); }
+  const first = volumes.over ? 2 : 1;
+  look.labels = nv.volumes.slice(first, first + labels.length);
+  look.labels.forEach(volume => { volume.values = volume.img.slice(); });
+  look.words = labels.length > 1 ? [words.truth, before ? words.other : words.carried(method)] : [words.truth];
+  const present = [...new Set(look.labels.flatMap(volume => [...new Set(volume.values)]))].filter(Boolean).sort((a, b) => a - b);
+  const names = typeof set.truth.labels === "object" ? set.truth.labels : {};
+  const choice = pick("look-structure"), keep = choice.value;
+  choice.innerHTML = `<option value="all">all</option>` + present.map(k => `<option value="${k}">${k}${names[k] ? " " + esc(names[k]) : ""}</option>`).join("");
+  choice.value = present.includes(Number(keep)) ? keep : "all";
+  pick("look-pick").hidden = present.length < 2;
+  pick("look-key").innerHTML = (labels.length || points.length ? labels.concat(points).filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i)
+      .map(([side]) => `<span><i style="background:${COLOURS[side][1]}"></i>${esc(side === "fixed" ? words.truth : before ? words.other : words.carried(method))}</span>`).join("") : "")
+    + (annotated ? "" : `<span>No annotation to draw for this dataset.</span>`)
+    + (labels.length ? `<span id="look-mode"></span>` : "")
+    + (older ? `<span>This run predates the carried labels: only the fixed image's are drawn.</span>` : "");
+  structure();
+}
+
+// The label maps on screen. One structure: the first map's in green, the second's in red, yellow where they overlap.
+// All of them: with two maps, the voxels where they disagree (what Dice counts against a method); with one, each
+// structure in its own colour.
+function structure() {
+  const k = pick("look-structure").value, [a, b] = look.labels || [], [first, second] = look.words || [];
+  if (!a) return;
+  const set = (volume, value, colormap, top, opacity) => {
+    for (let i = 0; i < volume.values.length; i++) volume.img[i] = value(i);
+    Object.assign(volume, {colormap, cal_min: 0.5, cal_max: top, opacity});
+  };
+  if (k !== "all") {
+    set(a, i => a.values[i] === Number(k) ? 1 : 0, COLOURS.fixed[0], 1, 0.45);
+    if (b) set(b, i => b.values[i] === Number(k) ? 1 : 0, COLOURS.moving[0], 1, 0.45);
+  } else if (b) {
+    set(a, i => a.values[i] !== b.values[i] ? 1 : 0, COLOURS.moving[0], 1, 0.6);
+    set(b, () => 0, COLOURS.moving[0], 1, 0);
+  } else {
+    set(a, i => a.values[i] ? 1 + (a.values[i] * 7919) % 255 : 0, "nih", 256, 0.4);  // scattered so neighbours differ
+  }
+  look.nv.updateGLVolume();
+  pick("look-mode").textContent = k !== "all" ? `Structure ${k}: green the ${first}'s, red the ${second}'s, yellow where they overlap.`
+    : b ? "In red, the voxels where the two label maps disagree." : `Each structure of the ${first} in its own colour.`;
+}
+
+function openViewer(dataset, pair, method = "identity") {
+  const set = SETS[dataset];
+  look.dataset = dataset;
+  look.index = Math.max(0, set.cases.indexOf(pair));
+  if (!pick("look-dataset").options.length)
+    pick("look-dataset").innerHTML = ORDER.map(d => `<option value="${esc(d)}">${esc(SETS[d].title)}</option>`).join("");
+  pick("look-dataset").value = dataset;
+  const methods = [...new Set(set.board.map(l => l.method))].filter(m => m !== "identity");
+  pick("look-method").innerHTML = `<option value="identity">${esc(title("identity", dataset))}</option>`
+    + methods.map(m => `<option value="${esc(m)}">${esc(title(m))}</option>`).join("");
+  pick("look-method").value = methods.includes(method) ? method : "identity";
+  if (!pick("look").open) {
+    look.origin = location.hash.replace(/\/view\/.*$/, "");  // the page under the dialog, given back when it closes
+    pick("look").showModal();
+  }
+  show().catch(error => { pick("look-row").textContent = "The viewer could not start: " + error.message; });
+}
+
+// One pair on, into the neighbouring dataset at either end.
+function step(by) {
+  const set = SETS[look.dataset], to = look.index + by;
+  if (to >= 0 && to < set.cases.length) { look.index = to; return show(); }
+  const next = ORDER[ORDER.indexOf(look.dataset) + by];
+  if (next) openViewer(next, SETS[next].cases[by > 0 ? 0 : SETS[next].cases.length - 1], pick("look-method").value);
+}
+
+function wireViewer() {
+  pick("look-method").onchange = pick("look-truth").onchange = () => show();
+  pick("look-structure").onchange = () => structure();
+  pick("look-blend").oninput = event => look.nv?.volumes.length > 1 && look.nv.setOpacity(1, Number(event.target.value));
+  pick("look-prev").onclick = () => step(-1);
+  pick("look-next").onclick = () => step(1);
+  pick("look-dataset").onchange = event => openViewer(event.target.value, SETS[event.target.value].cases[0]);
+  pick("look-close").onclick = () => pick("look").close();
+  pick("look-forget").onclick = () => { setToken(""); show(); };
+  pick("look").onclose = () => history.replaceState(null, "", look.origin || "#/");
+}

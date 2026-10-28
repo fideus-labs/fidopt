@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fidopt"
+version = "0.1.0"
+description = "fidopt: tune your biomedical image registration, segmentation and synthesis method, or find the very best analysis method for your datasets"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Valentin Boussot" }]
+dependencies = [
+    "numpy",
+    "PyYAML",
+    "scipy",
+    "SimpleITK",
+    "psutil",
+    # images too large for memory, stored as multiscale OME-Zarr and read a level at a time (fidopt/large.py)
+    "dask[array]",
+    "ngff-zarr",
+    "zarr>=3",
+    # the evaluator: KonfAI with its surface and field criteria (fideus-labs/KonfAI#263: its criteria and evaluation stages), pinned until a release
+    "konfai[imaging] @ git+https://github.com/fideus-labs/KonfAI@607003dbfeb351617b21c83cd690496b1cbe636a",
+    # the inference stage of a synthesis's geometry (KonfAIInference), at the same commit; its own pin on konfai is
+    # konfai's, so it is installed without its dependencies, which are these
+    "requests",
+    "requests-toolbelt",
+    "huggingface_hub",
+    # what the geometry's segmenter, TotalSegmentator's KonfAI port, needs
+    "segmentation_models_pytorch",
+    # a field sent to the scoring server: a Zarr store compressed by ZFP
+    "zfpy",
+]
+
+[project.optional-dependencies]
+# the scoring server (fidopt server)
+server = ["fastapi", "uvicorn"]
+
+[project.scripts]
+fidopt = "fidopt.cli:main"
+
+[tool.setuptools]
+packages = ["fidopt"]
+
+[tool.setuptools.package-data]
+fidopt = ["web/*"]

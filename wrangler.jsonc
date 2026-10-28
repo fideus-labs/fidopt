@@ -1,0 +1,10 @@
+// The boards at https://fidopt.io: what `fidopt site _build/site` writes, served as it is (.github/workflows/website.yml)
+{
+  "name": "fidopt",
+  "compatibility_date": "2026-10-01",
+  // an address that is no file gets 404.html with the status 404; /dataset/NAME redirects to /dataset/NAME/, whose
+  // index.html is that page in plain HTML (html_handling's default); the app's own addresses are fragments of /
+  "assets": { "directory": "_build/site", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "fidopt.io", "custom_domain": true }],
+  "previews": {}
+}

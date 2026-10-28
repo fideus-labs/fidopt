@@ -1,0 +1,44 @@
+"""The site's pages, drawn under node from the repository's data: a page that throws is a page nobody can open."""
+import json
+import shutil
+import subprocess
+
+import pytest
+
+from fidopt import site
+from fidopt.site import SCRIPTS, WEB
+
+DRAW = r"""
+const fs = require("fs"), vm = require("vm");
+const [data, ...scripts] = process.argv.slice(1);
+globalThis.document = {getElementById: () => ({textContent: fs.readFileSync(data, "utf8")})};
+for (const file of scripts) vm.runInThisContext(fs.readFileSync(file, "utf8"), {filename: file});
+const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+app+3+ct+lung+open+name"], ["submit"], ["about"],
+  ...Object.keys(TASKS).map(t => [t]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+CT-CT+thorax+people"], ["registration", "filter", "all+CBCT-CT+thorax+all"],
+  ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+MR+head+program"], [t, "filter", "all+nothing+all+all"]]),
+  ...Object.keys(SETS).map(d => ["dataset", d]), ...Object.keys(METHODS).map(m => ["method", m])];
+const drawAll = board => { for (const [page, ...args] of calls) {
+  const html = pages[page](...args);
+  if (typeof html !== "string" || html.length < 200) throw new Error(`${board}: ${page} ${args.join(" ")} drew ${JSON.stringify(html).slice(0, 80)}`);
+} };
+drawAll("official"); vm.runInThisContext("RESEARCH = true"); drawAll("research");  // every page under both boards
+for (const task of Object.keys(TASKS))  // no ranking mixes two kinds of problem: a whole task shows a card for each
+  if (pages[task]().includes('class="places"')) throw new Error(`${task}: a ranking across its problems`);
+console.log(calls.length);
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_every_page_draws_for_every_task(tmp_path):
+    content = site.data()
+    # a result of each kind, so that the segmentation and synthesis columns are drawn before the first campaign lands
+    for task, scores in (("segmentation", {"dice": 0.9, "sdice": 0.8, "hd95": 3.0}), ("synthesis", {"mae": 40.0, "psnr": 30.0, "ssim": 0.9})):
+        dataset = next(s for s in content["datasets"].values() if s["task"] == task and s["cases"])
+        method = next(m for m, info in content["methods"].items() if info.get("task") == task)
+        dataset["board"].append({"method": method, "machine": "m", "cases": len(dataset["cases"]), "of": len(dataset["cases"]), "failed": 0,
+                                 "rank": 1.0, "seconds": 1.0, "notes": [], "rows": {c: scores for c in dataset["cases"]}, **scores})
+    (tmp_path / "data.json").write_text(json.dumps(content))
+    scripts = [str(WEB / name) for name in SCRIPTS if name != "app.js"]  # app.js wires the document: it needs a browser
+    drawn = subprocess.run(["node", "-e", DRAW, "--", str(tmp_path / "data.json"), *scripts], capture_output=True, text=True)
+    assert drawn.returncode == 0, drawn.stderr
+    assert int(drawn.stdout) > len(content["datasets"]) + len(content["tracks"])
