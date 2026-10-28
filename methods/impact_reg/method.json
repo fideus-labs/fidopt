@@ -1,0 +1,26 @@
+{
+ "title": "IMPACT-Reg",
+ "device": "gpu",
+ "summary": "A preset of impact-reg-konfai, named by the variant (impact_reg@<preset>), with the preset's defaults and the masks the dataset allows.",
+ "source": "https://github.com/fideus-labs/KonfAI/tree/main/apps/impact_reg",
+ "app": "VBoussot/ImpactReg:{variant}",
+ "adapter": true,
+ "version": "impact-reg-konfai 1.8.7",
+ "licence": "Apache-2.0",
+ "paper": "Boussot et al., arXiv:2503.24121",
+ "variant": "preset",
+ "board": false,
+ "rigid": true,
+ "variants": {
+  "Elastix_IMPACT_Static": {
+   "trained_on": [
+    "TotalSegMRI"
+   ]
+  },
+  "Elastix_IMPACT_Jacobian": {
+   "trained_on": [
+    "TotalSegMRI"
+   ]
+  }
+ }
+}

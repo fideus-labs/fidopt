@@ -1,0 +1,232 @@
+{
+ "title": "KonfAI segmentation app",
+ "task": "segmentation",
+ "device": "gpu",
+ "summary": "A KonfAI segmentation app run through konfai-apps: the variant names an app of fideus-labs/fidopt-segmentation, or one of Valentin Boussot's apps where it lives; the app writes its own labels, matched with the dataset's structures by name.",
+ "source": "https://huggingface.co/fideus-labs/fidopt-segmentation",
+ "version": "fideus-labs/fidopt-segmentation (private on Hugging Face for now)",
+ "licence": "Apache-2.0",
+ "paper": "",
+ "variant": "app",
+ "variants_only": true,
+ "variants": {
+  "TotalSegmentator": {
+   "title": "TotalSegmentator (total), the authors' package",
+   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its total task: 117 structures of CT, the nnU-Net ensemble at its own resolution, in an environment of its own.",
+   "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator",
+   "version": "TotalSegmentator 2.18.0",
+   "licence": "Apache-2.0",
+   "paper": "Wasserthal et al., Radiology: AI 2023",
+   "modalities": [
+    "ct"
+   ],
+   "structures": ["spleen", "kidney_right", "kidney_left", "gallbladder", "liver", "stomach", "pancreas", "adrenal_gland_right", "adrenal_gland_left", "lung_upper_lobe_left", "lung_lower_lobe_left", "lung_upper_lobe_right", "lung_middle_lobe_right", "lung_lower_lobe_right", "esophagus", "trachea", "thyroid_gland", "small_bowel", "duodenum", "colon", "urinary_bladder", "prostate", "kidney_cyst_left", "kidney_cyst_right", "sacrum", "vertebrae_S1", "vertebrae_L5", "vertebrae_L4", "vertebrae_L3", "vertebrae_L2", "vertebrae_L1", "vertebrae_T12", "vertebrae_T11", "vertebrae_T10", "vertebrae_T9", "vertebrae_T8", "vertebrae_T7", "vertebrae_T6", "vertebrae_T5", "vertebrae_T4", "vertebrae_T3", "vertebrae_T2", "vertebrae_T1", "vertebrae_C7", "vertebrae_C6", "vertebrae_C5", "vertebrae_C4", "vertebrae_C3", "vertebrae_C2", "vertebrae_C1", "heart", "aorta", "pulmonary_vein", "brachiocephalic_trunk", "subclavian_artery_right", "subclavian_artery_left", "common_carotid_artery_right", "common_carotid_artery_left", "brachiocephalic_vein_left", "brachiocephalic_vein_right", "atrial_appendage_left", "superior_vena_cava", "inferior_vena_cava", "portal_vein_and_splenic_vein", "iliac_artery_left", "iliac_artery_right", "iliac_vena_left", "iliac_vena_right", "humerus_left", "humerus_right", "scapula_left", "scapula_right", "clavicula_left", "clavicula_right", "femur_left", "femur_right", "hip_left", "hip_right", "spinal_cord", "gluteus_maximus_left", "gluteus_maximus_right", "gluteus_medius_left", "gluteus_medius_right", "gluteus_minimus_left", "gluteus_minimus_right", "autochthon_left", "autochthon_right", "iliopsoas_left", "iliopsoas_right", "brain", "skull", "rib_left_1", "rib_left_2", "rib_left_3", "rib_left_4", "rib_left_5", "rib_left_6", "rib_left_7", "rib_left_8", "rib_left_9", "rib_left_10", "rib_left_11", "rib_left_12", "rib_right_1", "rib_right_2", "rib_right_3", "rib_right_4", "rib_right_5", "rib_right_6", "rib_right_7", "rib_right_8", "rib_right_9", "rib_right_10", "rib_right_11", "rib_right_12", "sternum", "costal_cartilages"]
+  },
+  "TotalSegmentator_KonfAI": {
+   "title": "TotalSegmentator (total), KonfAI app",
+   "app": "VBoussot/TotalSegmentator-KonfAI:total",
+   "summary": "TotalSegmentator's total task, 117 structures of CT, as the KonfAI adaptation runs it at 1.5 mm.",
+   "source": "https://huggingface.co/VBoussot/TotalSegmentator-KonfAI",
+   "version": "TotalSegmentator-KonfAI, total",
+   "licence": "Apache-2.0",
+   "paper": "Wasserthal et al., Radiology: AI 2023",
+   "modalities": [
+    "ct"
+   ],
+   "structures": ["spleen", "kidney_right", "kidney_left", "gallbladder", "liver", "stomach", "pancreas", "adrenal_gland_right", "adrenal_gland_left", "lung_upper_lobe_left", "lung_lower_lobe_left", "lung_upper_lobe_right", "lung_middle_lobe_right", "lung_lower_lobe_right", "esophagus", "trachea", "thyroid_gland", "small_bowel", "duodenum", "colon", "urinary_bladder", "prostate", "kidney_cyst_left", "kidney_cyst_right", "sacrum", "vertebrae_S1", "vertebrae_L5", "vertebrae_L4", "vertebrae_L3", "vertebrae_L2", "vertebrae_L1", "vertebrae_T12", "vertebrae_T11", "vertebrae_T10", "vertebrae_T9", "vertebrae_T8", "vertebrae_T7", "vertebrae_T6", "vertebrae_T5", "vertebrae_T4", "vertebrae_T3", "vertebrae_T2", "vertebrae_T1", "vertebrae_C7", "vertebrae_C6", "vertebrae_C5", "vertebrae_C4", "vertebrae_C3", "vertebrae_C2", "vertebrae_C1", "heart", "aorta", "pulmonary_vein", "brachiocephalic_trunk", "subclavian_artery_right", "subclavian_artery_left", "common_carotid_artery_right", "common_carotid_artery_left", "brachiocephalic_vein_left", "brachiocephalic_vein_right", "atrial_appendage_left", "superior_vena_cava", "inferior_vena_cava", "portal_vein_and_splenic_vein", "iliac_artery_left", "iliac_artery_right", "iliac_vena_left", "iliac_vena_right", "humerus_left", "humerus_right", "scapula_left", "scapula_right", "clavicula_left", "clavicula_right", "femur_left", "femur_right", "hip_left", "hip_right", "spinal_cord", "gluteus_maximus_left", "gluteus_maximus_right", "gluteus_medius_left", "gluteus_medius_right", "gluteus_minimus_left", "gluteus_minimus_right", "autochthon_left", "autochthon_right", "iliopsoas_left", "iliopsoas_right", "brain", "skull", "rib_left_1", "rib_left_2", "rib_left_3", "rib_left_4", "rib_left_5", "rib_left_6", "rib_left_7", "rib_left_8", "rib_left_9", "rib_left_10", "rib_left_11", "rib_left_12", "rib_right_1", "rib_right_2", "rib_right_3", "rib_right_4", "rib_right_5", "rib_right_6", "rib_right_7", "rib_right_8", "rib_right_9", "rib_right_10", "rib_right_11", "rib_right_12", "sternum", "costal_cartilages"]
+  },
+  "TotalSegmentator_MR": {
+   "title": "TotalSegmentator (total_mr), the authors' package",
+   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its total_mr task: 50 structures of MR, the nnU-Net ensemble at its own resolution, in an environment of its own.",
+   "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_MR",
+   "version": "TotalSegmentator 2.18.0",
+   "licence": "Apache-2.0",
+   "paper": "D'Antonoli et al., Radiology 2025",
+   "modalities": [
+    "mr"
+   ],
+   "structures": ["spleen", "kidney_right", "kidney_left", "gallbladder", "liver", "stomach", "pancreas", "adrenal_gland_right", "adrenal_gland_left", "lung_left", "lung_right", "esophagus", "small_bowel", "duodenum", "colon", "urinary_bladder", "prostate", "sacrum", "vertebrae", "intervertebral_discs", "spinal_cord", "heart", "aorta", "inferior_vena_cava", "portal_vein_and_splenic_vein", "iliac_artery_left", "iliac_artery_right", "iliac_vena_left", "iliac_vena_right", "humerus_left", "humerus_right", "scapula_left", "scapula_right", "clavicula_left", "clavicula_right", "femur_left", "femur_right", "hip_left", "hip_right", "gluteus_maximus_left", "gluteus_maximus_right", "gluteus_medius_left", "gluteus_medius_right", "gluteus_minimus_left", "gluteus_minimus_right", "autochthon_left", "autochthon_right", "iliopsoas_left", "iliopsoas_right", "brain"],
+   "trained_on": [
+    "TotalSegMRI_Seg"
+   ]
+  },
+  "TotalSegmentator_MR_KonfAI": {
+   "title": "TotalSegmentator (total_mr), KonfAI app",
+   "app": "VBoussot/TotalSegmentator-KonfAI:total_mr",
+   "summary": "TotalSegmentator's total_mr task, 50 structures of MR, as the KonfAI adaptation runs it.",
+   "source": "https://huggingface.co/VBoussot/TotalSegmentator-KonfAI",
+   "version": "TotalSegmentator-KonfAI, total_mr",
+   "licence": "Apache-2.0",
+   "paper": "D'Antonoli et al., Radiology 2025",
+   "modalities": [
+    "mr"
+   ],
+   "structures": ["spleen", "kidney_right", "kidney_left", "gallbladder", "liver", "stomach", "pancreas", "adrenal_gland_right", "adrenal_gland_left", "lung_left", "lung_right", "esophagus", "small_bowel", "duodenum", "colon", "urinary_bladder", "prostate", "sacrum", "vertebrae", "intervertebral_discs", "spinal_cord", "heart", "aorta", "inferior_vena_cava", "portal_vein_and_splenic_vein", "iliac_artery_left", "iliac_artery_right", "iliac_vena_left", "iliac_vena_right", "humerus_left", "humerus_right", "scapula_left", "scapula_right", "clavicula_left", "clavicula_right", "femur_left", "femur_right", "hip_left", "hip_right", "gluteus_maximus_left", "gluteus_maximus_right", "gluteus_medius_left", "gluteus_medius_right", "gluteus_minimus_left", "gluteus_minimus_right", "autochthon_left", "autochthon_right", "iliopsoas_left", "iliopsoas_right", "brain"],
+   "trained_on": [
+    "TotalSegMRI_Seg"
+   ]
+  },
+  "ImpactSeg_Body": {
+   "title": "IMPACTSeg body, KonfAI app",
+   "app": "VBoussot/ImpactSeg:body",
+   "summary": "IMPACTSeg's body model, 11 labels of soft tissues, cavities, bones and central structures on CT, MR and CBCT, trained on 232 CBCT, 282 MR and 955 CT scans; of SAROS, only its training split (its maintainer, 2026-10-21).",
+   "source": "https://huggingface.co/VBoussot/ImpactSeg",
+   "version": "ImpactSeg, body",
+   "licence": "Apache-2.0",
+   "paper": "",
+   "modalities": [
+    "ct",
+    "cbct",
+    "mr"
+   ],
+   "structures": ["subcutaneous_tissue", "muscle", "abdominal_cavity", "thoracic_cavity", "bones", "gland_structure", "pericardium", "prosthetic_breast_implant", "mediastinum", "spinal_cord", "brain"]
+  },
+  "MRSegmentator": {
+   "title": "MRSegmentator, KonfAI app",
+   "app": "VBoussot/MRSegmentator-KonfAI:MRSegmentator",
+   "summary": "MRSegmentator, 40 structures of MR and CT, as the KonfAI adaptation runs it.",
+   "source": "https://huggingface.co/VBoussot/MRSegmentator-KonfAI",
+   "version": "MRSegmentator-KonfAI",
+   "licence": "Apache-2.0",
+   "paper": "Häntze et al., Radiology 2025",
+   "modalities": [
+    "mr",
+    "ct"
+   ],
+   "structures": ["spleen", "right_kidney", "left_kidney", "gallbladder", "liver", "stomach", "pancreas", "right_adrenal_gland", "left_adrenal_gland", "left_lung", "right_lung", "heart", "aorta", "inferior_vena_cava", "portal_vein_and_splenic_vein", "left_iliac_artery", "right_iliac_artery", "left_iliac_vena", "right_iliac_vena", "esophagus", "small_bowel", "duodenum", "colon", "urinary_bladder", "spine", "sacrum", "left_hip", "right_hip", "left_femur", "right_femur", "left_autochthonous_muscle", "right_autochthonous_muscle", "left_iliopsoas_muscle", "right_iliopsoas_muscle", "left_gluteus_maximus", "right_gluteus_maximus", "left_gluteus_medius", "right_gluteus_medius", "left_gluteus_minimus", "right_gluteus_minimus"],
+   "trained_on": [
+    "TotalSegCT"
+   ]
+  },
+  "DentalSegmentator": {
+   "title": "DentalSegmentator, KonfAI app",
+   "app": "VBoussot/DentalSegmentator-KonfAI:DentalSegmentator",
+   "summary": "DentalSegmentator, the jaws, teeth and mandibular canal on CBCT and CT, as the KonfAI adaptation runs it.",
+   "source": "https://huggingface.co/VBoussot/DentalSegmentator-KonfAI",
+   "version": "DentalSegmentator-KonfAI",
+   "licence": "CC-BY-4.0",
+   "paper": "Dot et al., Journal of Dentistry 2024",
+   "modalities": [
+    "cbct",
+    "ct"
+   ],
+   "anatomy": [
+    "head and neck"
+   ],
+   "structures": ["Maxilla & Upper Skull", "Mandible", "Upper Teeth", "Lower Teeth", "Mandibular canal"]
+  },
+  "TotalSegmentator_lung_vessels": {
+   "title": "TotalSegmentator (lung_vessels), the authors' package",
+   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its lung_vessels task: the airways, their walls and the pulmonary arteries and veins of a chest CT, one nnU-Net at 0.70 x 0.70 x 1.0 mm inside the lungs, in an environment of its own.",
+   "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_lung_vessels",
+   "version": "TotalSegmentator 2.18.0, lung_vessels (Dataset117, v2.5.0-weights)",
+   "licence": "Apache-2.0",
+   "paper": "Wasserthal et al., Radiology: AI 2023; Liu et al., Scientific Data 2025",
+   "modalities": [
+    "ct"
+   ],
+   "structures": ["lung_airways", "lung_airways_wall", "lung_arteries", "lung_veins"],
+   "trained_on": [
+    "LIDCNodules"
+   ]
+  },
+  "TotalSegmentator_lung_nodules": {
+   "title": "TotalSegmentator (lung_nodules), the authors' package",
+   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its lung_nodules task: the lungs and the lung nodules of a chest CT (BLUEMIND AI's model), one nnU-Net at 1.5 mm inside the lungs, in an environment of its own.",
+   "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_lung_nodules",
+   "version": "TotalSegmentator 2.18.0, lung_nodules (Dataset913, v2.5.0-weights)",
+   "licence": "Apache-2.0",
+   "paper": "Wasserthal et al., Radiology: AI 2023",
+   "modalities": [
+    "ct"
+   ],
+   "structures": ["lung", "lung_nodules"],
+   "trained_on": [
+    "LIDCNodules",
+    "CTORG"
+   ]
+  },
+  "TotalSegmentator_liver_vessels": {
+   "title": "TotalSegmentator (liver_vessels), the authors' package",
+   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its liver_vessels task: the liver vessels and liver tumours of an abdominal CT, one nnU-Net trained on the Medical Segmentation Decathlon's hepatic vessel task, inside the liver, in an environment of its own.",
+   "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_liver_vessels",
+   "version": "TotalSegmentator 2.18.0, liver_vessels (Dataset008, v2.4.0-weights)",
+   "licence": "Apache-2.0",
+   "paper": "Wasserthal et al., Radiology: AI 2023; Simpson et al., arXiv 2019",
+   "modalities": [
+    "ct"
+   ],
+   "structures": ["liver_vessels", "liver_tumor"],
+   "trained_on": [
+    "MSD_HepaticVessel",
+    "CRLMCT_Seg"
+   ]
+  },
+  "TotalSegmentator_kidney_cysts": {
+   "title": "TotalSegmentator (kidney_cysts), the authors' package",
+   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its kidney_cysts task: the cysts of the left and right kidneys of an abdominal CT, one nnU-Net at 1.5 mm around the kidneys, in an environment of its own.",
+   "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_kidney_cysts",
+   "version": "TotalSegmentator 2.18.0, kidney_cysts (Dataset789, v2.5.0-weights)",
+   "licence": "Apache-2.0",
+   "paper": "Wasserthal et al., Radiology: AI 2023",
+   "modalities": [
+    "ct"
+   ],
+   "structures": ["kidney_cyst_left", "kidney_cyst_right"]
+  },
+  "TotalSegmentator_pleural_pericard_effusion": {
+   "title": "TotalSegmentator (pleural_pericard_effusion), the authors' package",
+   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its pleural_pericard_effusion task: the lungs with the pleural space, the pleural and the pericardial effusion of a chest CT, one nnU-Net at 1.5 mm around the lungs, in an environment of its own.",
+   "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_pleural_pericard_effusion",
+   "version": "TotalSegmentator 2.18.0, pleural_pericard_effusion (Dataset315, v2.0.0-weights)",
+   "licence": "Apache-2.0",
+   "paper": "Wasserthal et al., Radiology: AI 2023; Sexauer et al., Investigative Radiology 2022; Wilder-Smith et al., Diagnostics 2022",
+   "modalities": [
+    "ct"
+   ],
+   "structures": ["lung_pleural", "pleural_effusion", "pericardial_effusion"],
+   "trained_on": [
+    "PericardialEffusionCT"
+   ]
+  },
+  "TotalSegmentator_trunk_cavities": {
+   "title": "TotalSegmentator (trunk_cavities), the authors' package",
+   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its trunk_cavities task: the abdominal and thoracic cavities, the pericardium and the mediastinum of a CT, one nnU-Net at 1.5 mm, in an environment of its own.",
+   "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_trunk_cavities",
+   "version": "TotalSegmentator 2.18.0, trunk_cavities (Dataset343, v2.5.0-weights)",
+   "licence": "Apache-2.0",
+   "paper": "Wasserthal et al., Radiology: AI 2023",
+   "modalities": [
+    "ct"
+   ],
+   "structures": ["abdominal_cavity", "thoracic_cavity", "pericardium", "mediastinum"]
+  },
+  "TotalSegmentator_head_glands_cavities": {
+   "title": "TotalSegmentator (head_glands_cavities), the authors' package",
+   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its head_glands_cavities task: 19 structures of the head, the eyes, optic nerves, salivary glands, pharynx, nasal cavities, auditory canals and palate, one nnU-Net at 0.75 x 0.75 x 1.0 mm inside the skull, in an environment of its own.",
+   "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_head_glands_cavities",
+   "version": "TotalSegmentator 2.18.0, head_glands_cavities (Dataset775, v2.3.0-weights)",
+   "licence": "Apache-2.0",
+   "paper": "Wasserthal et al., Radiology: AI 2023; Walter et al., Cancers 2024",
+   "modalities": [
+    "ct"
+   ],
+   "structures": ["eye_left", "eye_right", "eye_lens_left", "eye_lens_right", "optic_nerve_left", "optic_nerve_right", "parotid_gland_left", "parotid_gland_right", "submandibular_gland_right", "submandibular_gland_left", "nasopharynx", "oropharynx", "hypopharynx", "nasal_cavity_right", "nasal_cavity_left", "auditory_canal_right", "auditory_canal_left", "soft_palate", "hard_palate"]
+  },
+  "TotalSegmentator_craniofacial_structures": {
+   "title": "TotalSegmentator (craniofacial_structures), the authors' package",
+   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its craniofacial_structures task: the mandible, teeth, skull, head and the maxillary and frontal sinuses of a head CT, one nnU-Net at 0.5 mm inside the skull, in an environment of its own.",
+   "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_craniofacial_structures",
+   "version": "TotalSegmentator 2.18.0, craniofacial_structures (Dataset115, v2.5.0-weights)",
+   "licence": "Apache-2.0",
+   "paper": "Wasserthal et al., Radiology: AI 2023; Beyer et al., Int J Oral Maxillofac Surg 2025",
+   "modalities": [
+    "ct"
+   ],
+   "anatomy": [
+    "head and neck"
+   ],
+   "structures": ["mandible", "teeth_lower", "skull", "head", "sinus_maxillary", "sinus_frontal", "teeth_upper"]
+  }
+ }
+}

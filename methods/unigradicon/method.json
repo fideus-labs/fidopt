@@ -1,0 +1,20 @@
+{
+ "title": "uniGradICON",
+ "device": "gpu",
+ "modalities": [
+  "ct",
+  "cbct",
+  "mr"
+ ],
+ "summary": "unigradicon-register with its defaults: the network's prediction, then 50 steps of instance optimisation on LNCC.",
+ "source": "https://github.com/uncbiag/uniGradICON",
+ "app": "fideus-labs/fidopt-registration:UniGradICON",
+ "adapter": true,
+ "version": "unigradicon 1.0.5, weights 1.0",
+ "licence": "Apache-2.0",
+ "paper": "Tian et al., MICCAI 2024",
+ "trained_on": [
+  "KneeMR",
+  "L2R_AbdomenCTCT"
+ ]
+}

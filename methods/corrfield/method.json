@@ -1,0 +1,30 @@
+{
+ "title": "corrField",
+ "device": "gpu",
+ "anatomy": [
+  "lung"
+ ],
+ "masks": "required",
+ "summary": "corrfield.py with its defaults, on the authors' 1 mm grid or coarser: Foerstner keypoints inside the fixed image's lung mask, MIND-SSC, discrete matching, thin-plate splines.",
+ "source": "https://github.com/multimodallearning/Lung250M-4B",
+ "app": "fideus-labs/fidopt-registration:CorrField",
+ "version": "53598ca",
+ "licence": "Apache-2.0",
+ "paper": "Heinrich et al., MICCAI 2015",
+ "variant": "configuration",
+ "variants": {
+  "l2r": {
+   "title": "Learn2Reg organisers' baseline",
+   "summary": "The organisers' own copy of corrField, called as their NLST baseline script calls it: symmetric matching, MIND sigma 0.8, the two stages composed. Otherwise the same parameters as the defaults.",
+   "source": "https://github.com/MDL-UzL/L2R/tree/main/examples/basic_docker_examples/corrfield",
+   "version": "MDL-UzL/L2R 8847509",
+   "tier": 2,
+   "datasets": [
+    "L2R_NLST",
+    "L2R_LungCT",
+    "Lung250M"
+   ],
+   "set": ["code=l2r"]
+  }
+ }
+}

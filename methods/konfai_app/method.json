@@ -1,0 +1,12 @@
+{
+ "title": "KonfAI app",
+ "device": "gpu",
+ "summary": "A KonfAI app run through konfai-apps: the variant names an app of fideus-labs/fidopt-registration, a bundle that carries its authors' code at a pinned version with the settings its Prediction.yml holds.",
+ "source": "https://huggingface.co/fideus-labs/fidopt-registration",
+ "version": "fideus-labs/fidopt-registration (private on Hugging Face for now)",
+ "licence": "Apache-2.0",
+ "paper": "",
+ "board": false,
+ "variant": "app",
+ "variants_only": true
+}

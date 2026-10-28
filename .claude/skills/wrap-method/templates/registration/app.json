@@ -1,0 +1,41 @@
+{
+    "display_name": "<Method>",
+    "short_description": "<What runs, at which pin, with which settings: one sentence.> The fidopt baseline <code><name></code>.",
+    "description": "<The short description, then:> The pair must be aligned (rigidly for one patient, by an affine transform between two subjects): only the deformable stage runs. <Masks: used how, or ignored.> <Modalities.> <What is fetched on first use and checked how.> Output: the displacement field on the fixed grid, in mm along the world axes (ITK, LPS).<br><br><b>How to cite:</b><br><cite><Authors>, <i><Title></i>, <Venue Year>.</cite>",
+    "license": "<SPDX identifier of the authors' code: MIT, Apache-2.0, BSD-3-Clause, ...>",
+    "task": "registration",
+    "tta": 0,
+    "mc_dropout": 0,
+    "models": [],
+    "inputs": {
+        "Fixed": {
+            "display_name": "Fixed image",
+            "volume_type": "VOLUME",
+            "required": true
+        },
+        "Moving": {
+            "display_name": "Moving image",
+            "volume_type": "VOLUME",
+            "required": true
+        },
+        "FixedMask": {
+            "display_name": "Fixed mask (<used how, or ignored by this method>)",
+            "volume_type": "SEGMENTATION",
+            "required": false,
+            "default": "ones"
+        },
+        "MovingMask": {
+            "display_name": "Moving mask (<used how, or ignored by this method>)",
+            "volume_type": "SEGMENTATION",
+            "required": false,
+            "default": "ones"
+        }
+    },
+    "outputs": {
+        "DisplacementField": {
+            "display_name": "Displacement field",
+            "volume_type": "VOLUME",
+            "required": true
+        }
+    }
+}

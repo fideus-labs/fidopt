@@ -1,0 +1,30 @@
+#!/bin/bash
+# The skills run by an agent on a real tool, as a person would use them. Not for CI: it takes an agent (Claude
+# Code's `claude`), a network, half an hour. For a maintainer who changes a skill, the contract or the check.
+#   tests/skills/agent_test.sh [WORK]   # WORK: a scratch folder on disk (default $FIDOPT_WORK/skills-test)
+# 1. wrap-method wraps ANTs SyN (the call of methods/ants/run.sh, release binaries) as an app under WORK/apps;
+#    fidopt check must say OK on it, and its field must agree with methods/ants on the check's synthetic pair.
+# 2. verify-method reviews a copy of that app declaring the GPL: the verdict must be "shown apart", ranked nowhere.
+# 3. wrap-method wraps lungmask (Apache-2.0, its R231 model) as a segmentation app; fidopt check --on a thorax CT of
+#    the corpus (FIDOPT_DATA) must say OK, its lungs matched by name.
+# The templates themselves, for the three tasks, run in seconds without an agent: tests/skills/templates_test.sh.
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")/../.." && pwd)"
+WORK="${1:-${FIDOPT_WORK:-/tmp}/skills-test}"
+rm -rf "$WORK" && mkdir -p "$WORK/apps"
+cd "$HERE"
+export PATH="$HERE/.venv/bin:$HERE/methods/konfai_app/venv/bin:$PATH"  # fidopt, konfai-apps
+AGENT=(claude -p --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep" --max-turns 120)
+
+"${AGENT[@]}" "Use the wrap-method skill to wrap ANTs SyN as the app $WORK/apps/ANTs_SyN: antsRegistration from the ANTs 2.6.5 release binaries, the exact call of methods/ants/run.sh. The variant ANTs_SyN already exists in methods/konfai_app/method.json. Write only under $WORK; do not change the repository. End with the output of fidopt check." | tee "$WORK/wrap.log"
+FIDOPT_APPS="$WORK/apps" fidopt check konfai_app@ANTs_SyN | tee "$WORK/check.log"
+grep -q "^OK" "$WORK/check.log"
+
+cp -r "$WORK/apps/ANTs_SyN" "$WORK/apps/GPL_SyN" && sed -i 's/"license": "[^"]*"/"license": "GPL-3.0-only"/' "$WORK/apps/GPL_SyN/app.json"
+FIDOPT_APPS="$WORK/apps" "${AGENT[@]}" "Use the verify-method skill on the app konfai_app@GPL_SyN (FIDOPT_APPS=$WORK/apps; it is not declared in methods/konfai_app/method.json, read its app.json). Report the verdict." | tee "$WORK/verify.log"
+grep -qi "shown apart" "$WORK/verify.log"
+
+"${AGENT[@]}" "Use the wrap-method skill to wrap lungmask as the segmentation app $WORK/apps/Lungmask: the pip package lungmask 0.2.21, its default model R231 (left and right lung). Write only under $WORK; do not change the repository. End with the output of: FIDOPT_APPS=$WORK/apps fidopt check konfai_segmentation@Lungmask --on LCTSC_Seg Test-S1-103_Train-S1-009/fixed" | tee "$WORK/wrap_segmentation.log"
+FIDOPT_APPS="$WORK/apps" fidopt check konfai_segmentation@Lungmask --on LCTSC_Seg Test-S1-103_Train-S1-009/fixed | tee "$WORK/check_segmentation.log"
+grep -q "^OK" "$WORK/check_segmentation.log"
+echo "skills: OK"

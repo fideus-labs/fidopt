@@ -1,0 +1,13 @@
+{
+ "title": "ANTs DenoiseImage",
+ "task": "synthesis",
+ "device": "cpu",
+ "summary": "ANTs' DenoiseImage, Manjón et al.'s adaptive non-local means for MR, at the command's defaults (Gaussian noise model, patch radius 1, search radius 2): no learnt weights.",
+ "source": "https://github.com/ANTsX/ANTs/releases/tag/v2.6.5",
+ "app": "fideus-labs/fidopt-synthesis:ANTs_Denoise",
+ "version": "ANTs 2.6.5, release ants-2.6.5-ubuntu-24.04-X64-gcc.zip (sha256 9f6a2c88)",
+ "licence": "Apache-2.0",
+ "paper": "Manjón et al., JMRI 2010; Tustison et al., Sci. Rep. 2021",
+ "modalities": ["mr", "mr"],
+ "datasets": ["M4Raw_T2_Syn"]
+}

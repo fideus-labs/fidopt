@@ -1,0 +1,16 @@
+{
+ "title": "Cellpose (cyto3)",
+ "task": "segmentation",
+ "device": "cpu",
+ "dimensions": [2],
+ "summary": "Cellpose 3's generalist cyto3 model, trained on nine datasets among which the 2018 Data Science Bowl, run as the package's Cellpose class runs it at its defaults (grey, diameter 30), every mask one nucleus.",
+ "source": "https://github.com/MouseLand/cellpose/tree/v3.1.1.2",
+ "app": "fideus-labs/fidopt-segmentation:Cellpose_cyto3",
+ "version": "cellpose 3.1.1.2, models cyto3 and size_cyto3.npy of cellpose.org (sha256 2dc3087a, 87f91feb)",
+ "licence": "BSD-3-Clause",
+ "training_licence": "CC-BY-NC-4.0 AND CC-BY-NC-SA-4.0 AND NOASSERTION",
+ "paper": "Stringer and Pachitariu, Nature Methods 2025; Stringer et al., Nature Methods 2021",
+ "modalities": ["histology", "microscopy"],
+ "structures": ["nucleus"],
+ "trained_on": ["DSB2018Nuclei"]
+}

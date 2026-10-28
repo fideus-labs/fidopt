@@ -1,0 +1,11 @@
+{
+ "title": "FireANTs (tutorial settings)",
+ "device": "gpu",
+ "summary": "The FireANTs library used alone as its first tutorial does: greedy deformable registration on local cross-correlation, from the aligned pair (the tutorial's affine stage left out, as for every method). Kept for the comparison of costs with IMPACT-Reg's FireANTs engine.",
+ "source": "https://github.com/rohitrango/FireANTs",
+ "app": "fideus-labs/fidopt-registration:FireANTs_Greedy",
+ "adapter": true,
+ "version": "1.5.1 as of commit f8a9cc2 (2026-09-13, not released)",
+ "licence": "Apache-2.0",
+ "paper": "Jena et al., arXiv:2404.01249"
+}

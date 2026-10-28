@@ -1,0 +1,13 @@
+{
+ "title": "DIPY non-local means",
+ "task": "synthesis",
+ "device": "cpu",
+ "summary": "DIPY's blockwise non-local means with a Rician noise model, the noise's level estimated from the image by estimate_sigma, both at their defaults: no learnt weights.",
+ "source": "https://github.com/dipy/dipy/tree/1.12.1",
+ "app": "fideus-labs/fidopt-synthesis:DIPY_NLMeans",
+ "version": "dipy 1.12.1",
+ "licence": "BSD-3-Clause",
+ "paper": "Garyfallidis et al., Front. Neuroinform. 2014; Coupé et al., IEEE TMI 2008",
+ "modalities": ["mr", "mr"],
+ "datasets": ["M4Raw_T2_Syn"]
+}

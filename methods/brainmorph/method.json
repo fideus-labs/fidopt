@@ -1,0 +1,23 @@
+{
+ "title": "BrainMorph",
+ "device": "gpu",
+ "anatomy": [
+  "brain"
+ ],
+ "modalities": [
+  "mr"
+ ],
+ "summary": "BrainMorph as the LUMIR organisers run it: 512 keypoints, the H model, thin-plate splines without regularisation; a keypoint network trained on 100,000 brain MR images.",
+ "source": "https://github.com/alanqrwang/brainmorph/tree/106b029d6048d3d9d2f73cf7996a0b0813cbc4ae",
+ "app": "fideus-labs/fidopt-registration:BrainMorph",
+ "adapter": true,
+ "version": "106b029, foundation-numkey512-numlevels7",
+ "licence": "MIT (code); weights: no licence stated",
+ "paper": "Wang et al., MELBA 2025",
+ "trained_on": [
+  "BraTSReg",
+  "IXI_TransMorph",
+  "L2R_OASIS",
+  "LUMIR"
+ ]
+}

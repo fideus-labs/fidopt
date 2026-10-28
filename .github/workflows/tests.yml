@@ -1,0 +1,26 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+      # the exact versions the rows of results/ were scored with, then the package itself
+      - run: pip install -r requirements.txt && pip install --no-deps -e .
+      # KonfAI's apps package, for the inference stage of a synthesis's geometry, at the commit of konfai itself
+      - run: pip install --no-deps "konfai-apps @ git+https://github.com/fideus-labs/KonfAI@607003dbfeb351617b21c83cd690496b1cbe636a#subdirectory=konfai-apps"
+      # the contracts that need neither the corpus nor a GPU: conventions, scoring rules, boards, repository consistency
+      - run: python tests/test_contracts.py
+      # the scoring server and its client, end to end on a small dataset
+      - run: python -m pytest -q tests/test_server.py

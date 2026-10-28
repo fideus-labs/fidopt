@@ -1,0 +1,20 @@
+{
+ "title": "FCBFormer",
+ "task": "segmentation",
+ "device": "cpu",
+ "dimensions": [
+  2
+ ],
+ "summary": "FCBFormer, a PVTv2 transformer branch fused with a fully convolutional branch, with its authors' Kvasir-SEG model, run as their predict.py runs it: 352 x 352, the logits kept above 0.",
+ "source": "https://github.com/ESandML/FCBFormer/tree/c3531990ddfac6b1ae6153dbfa0ad921ff63dedd",
+ "app": "fideus-labs/fidopt-segmentation:FCBFormer",
+ "version": "FCBFormer c353199, FCBFormer_Kvasir.pt (sha256 e0ef52cc), PVTv2-B3 (sha256 48b51a06)",
+ "licence": "Apache-2.0 (code); weights: no licence stated",
+ "paper": "Sanderson and Matuszewski, MIUA 2022",
+ "modalities": [
+  "endoscopy"
+ ],
+ "structures": [
+  "polyp"
+ ]
+}

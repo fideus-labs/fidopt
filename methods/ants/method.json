@@ -1,0 +1,16 @@
+{
+ "title": "ANTs SyN",
+ "device": "cpu",
+ "dimensions": [
+  2,
+  3
+ ],
+ "summary": "SyN as the Learn2Reg 2024 organisers ran it for LUMIR: cross-correlation, from the identity, 100x70x50x20 iterations, single precision.",
+ "source": "https://github.com/ANTsX/ANTs",
+ "app": "fideus-labs/fidopt-registration:ANTs_SyN",
+ "set": ["registration={registration}"],
+ "version": "2.6.5 (release binaries)",
+ "licence": "Apache-2.0",
+ "paper": "Avants et al., Medical Image Analysis 2008",
+ "rigid": true
+}

@@ -1,0 +1,14 @@
+{
+ "title": "Otsu nuclei",
+ "task": "segmentation",
+ "device": "cpu",
+ "dimensions": [2],
+ "summary": "A classical baseline with no learnt weights: Otsu's threshold with scikit-image: the nuclei above it on a stained section's haematoxylin (colour deconvolution), or on the side of it that holds fewer pixels on a grey image; small holes and specks removed.",
+ "source": "https://github.com/scikit-image/scikit-image/tree/v0.26.0",
+ "app": "fideus-labs/fidopt-segmentation:Otsu_Nuclei",
+ "version": "scikit-image 0.26.0",
+ "licence": "BSD-3-Clause",
+ "paper": "Otsu, IEEE Trans. SMC 1979; Ruifrok and Johnston, Anal. Quant. Cytol. Histol. 2001; van der Walt et al., PeerJ 2014",
+ "modalities": ["histology", "microscopy"],
+ "structures": ["nucleus"]
+}

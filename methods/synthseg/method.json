@@ -1,0 +1,54 @@
+{
+ "title": "SynthSeg 1.0",
+ "task": "segmentation",
+ "device": "cpu",
+ "dimensions": [
+  3
+ ],
+ "channels": ["t1"],
+ "summary": "SynthSeg 1.0, a U-Net trained only on synthetic scans drawn from brain label maps, so that one model reads any MR contrast and resolution: 32 brain structures, run as its authors' SynthSeg_predict.py --v1 runs it.",
+ "source": "https://github.com/BBillot/SynthSeg/tree/2a2aa3bbfccb83f8253a51ca8b329b9938a2646d",
+ "app": "fideus-labs/fidopt-segmentation:SynthSeg",
+ "version": "SynthSeg 2a2aa3b, models/synthseg_1.0.h5 of the repository (sha256 7d2e32d2)",
+ "licence": "Apache-2.0",
+ "paper": "Billot et al., Medical Image Analysis 2023",
+ "modalities": [
+  "mr"
+ ],
+ "anatomy": [
+  "brain"
+ ],
+ "structures": [
+  "3rd ventricle",
+  "4th ventricle",
+  "brain-stem",
+  "left cerebral white matter",
+  "left cerebral cortex",
+  "left lateral ventricle",
+  "left inferior lateral ventricle",
+  "left cerebellum white matter",
+  "left cerebellum cortex",
+  "left thalamus",
+  "left caudate",
+  "left putamen",
+  "left pallidum",
+  "left hippocampus",
+  "left amygdala",
+  "left accumbens area",
+  "left ventral DC",
+  "right cerebral white matter",
+  "right cerebral cortex",
+  "right lateral ventricle",
+  "right inferior lateral ventricle",
+  "right cerebellum white matter",
+  "right cerebellum cortex",
+  "right thalamus",
+  "right caudate",
+  "right putamen",
+  "right pallidum",
+  "right hippocampus",
+  "right amygdala",
+  "right accumbens area",
+  "right ventral DC"
+ ]
+}

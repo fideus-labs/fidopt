@@ -1,0 +1,24 @@
+{
+ "title": "ConvexAdam (MIND)",
+ "device": "gpu",
+ "summary": "convex_adam_MIND with the repository's defaults: MIND-SSC features, a coupled-convex coarse search, then Adam instance optimisation.",
+ "source": "https://github.com/multimodallearning/convexAdam",
+ "app": "fideus-labs/fidopt-registration:ConvexAdam_MIND",
+ "adapter": true,
+ "version": "b229e52",
+ "licence": "Apache-2.0",
+ "paper": "Siebert et al., IEEE Transactions on Medical Imaging 2024",
+ "variant": "configuration",
+ "variants": {
+  "l2r2021-lungct": {
+   "title": "the authors' Learn2Reg 2021 LungCT entry",
+   "summary": "The steps and settings of the authors' script for the Learn2Reg 2021 LungCT task: images filled outside the lung masks, a search over 13^3 displacements on a grid of 4, no inverse consistency, 50 Adam steps with a diffusion weight of 0.65, the field smoothed and stored at half resolution.",
+   "source": "https://github.com/multimodallearning/convexAdam/blob/main/l2r_2021_convexAdam_task2_docker.py",
+   "tier": 2,
+   "datasets": [
+    "L2R_LungCT"
+   ],
+   "app": null
+  }
+ }
+}

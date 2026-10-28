@@ -1,0 +1,277 @@
+"""The corpus: one folder per dataset and per case, the same file names everywhere.
+
+    $FIDOPT_DATA/<dataset>/<case>/
+        fixed.ome.zarr, moving.ome.zarr              the pair (CT in Hounsfield units)
+        fixed_mask.ome.zarr, moving_mask.ome.zarr    optional: the masks a method may use, each on its image's grid
+        truth/fixed_labels.ome.zarr, truth/moving_labels.ome.zarr        optional
+        truth/fixed_labels_<set>.ome.zarr, truth/moving_labels_<set>.ome.zarr   optional, shown and never ranked
+        truth/fixed_landmarks.csv, truth/moving_landmarks.csv            optional: x,y,z in mm (LPS), one point a row
+
+A segmentation dataset (``"task": "segmentation"``) has one image a case:
+    $FIDOPT_DATA/<dataset>/<case>/
+        image.ome.zarr                           the image
+        mask.ome.zarr                            optional: the mask a method may use
+        truth/labels.ome.zarr                    the label map, its labels named in the descriptor (``truth.labels``)
+        truth/ignore.ome.zarr                    optional: a region taken out of both maps before scoring (a protocol's)
+A synthesis dataset (``"task": "synthesis"``) has the same files, the image in the source modality, and
+        truth/target.ome.zarr                    the real image of the target modality, on the image's grid
+Every image, mask and label map is one OME-Zarr store (large.py says what it holds; store.py reads one as the image
+it was written from, voxel for voxel, and gives a method the NIfTI it expects). A copy of the corpus that is not
+converted yet holds the same names in .nii.gz, and is read the same: a store is taken where there is one.
+A dataset may take its cases from another's pairs without a file copied (``"from"`` in its descriptor): each image
+of a pair is a segmentation case, ``<pair>/<side>``, with that side's mask and label map; a pair is a synthesis case,
+its ``source`` image and its ``target``. What it inherits, its cases, its development cases, its label names, its
+licence, ``descriptor`` resolves; and the partition follows the image: a test pair's images are test cases.
+A large dataset (``"large": true``: whole slides, light-sheet volumes) has images that do not fit in memory: its
+stores are built block by block and read a level at a time (large.py).
+
+What a method may read sits beside the pair; what it is scored against sits in truth/, which a method is never given.
+A 2D dataset (``"dimension": 2`` in its descriptor) has the same files in 2D: images as delivered, a colour or
+multiband one a vector a pixel, and landmarks x,y. Its ``"unit"`` names the unit of its spacing and of every distance
+measured on it: the unit of the provider's pixel size (µm for a slide, m for a satellite image), or ``"px"`` with a
+spacing of 1 when none is given. Everywhere else the unit is the mm.
+A dataset is described by datasets/<name>/dataset.json in this repository: its modalities, its cases, where it comes
+from. Nothing else about a dataset lives in the code.
+
+Where a dataset has an official split, its test cases are that split. Where it has none, they are drawn: the
+descriptor's ``draw`` states the seed, the count and, when the dataset mixes sources, the strata, and its
+``development`` cases, public for tuning, never enter the draw.
+"""
+import hashlib
+import json
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+REPOSITORY = Path(__file__).resolve().parents[1]
+
+# The licences a dataset of the official leaderboards may carry (SPDX identifiers): open, commercial use allowed,
+# share-alike included; non-commercial, no-derivatives, research-only and unstated terms are not.
+LICENCES = {"CC0-1.0", "PDDL-1.0", "CC-BY-2.0", "CC-BY-2.5", "CC-BY-3.0", "CC-BY-4.0", "ODC-By-1.0", "CC-BY-SA-3.0",
+            "CC-BY-SA-4.0", "ODbL-1.0", "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause"}
+
+
+#: The licences a method is ranked under, for its code and its weights: open, and allowing commercial use. A method
+#: under another (non-commercial, share-alike, custom) is run and shown apart, ranked nowhere.
+METHOD_LICENCES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "CC0-1.0", "Unlicense"}
+
+
+def apart_reason(info: dict) -> str | None:
+    """Why a method (its method.json) is shown apart, ranked nowhere, or None when it is ranked: its code and weights
+    (``licence``) under a licence outside METHOD_LICENCES, or weights learnt from data (``training_licence``, an SPDX
+    expression, its parts joined by AND) that could not join the official board as a dataset (LICENCES)."""
+    if info.get("licence") not in METHOD_LICENCES:
+        return info.get("licence", "")
+    data = info.get("training_licence")
+    if data and not all(part.strip() in LICENCES for part in data.split(" AND ")):
+        return f"trained on {data} data"
+    return None
+
+
+def root() -> Path:
+    if "FIDOPT_DATA" not in os.environ:
+        raise SystemExit("FIDOPT_DATA is not set: the folder that holds the corpus, one folder per dataset.")
+    return Path(os.environ["FIDOPT_DATA"])
+
+
+def results() -> Path:
+    """Where rows are written and read: the repository's results, unless FIDOPT_RESULTS names another folder (tuning
+    writes its rows apart, never among the benchmark's)."""
+    return Path(os.environ.get("FIDOPT_RESULTS", REPOSITORY / "results"))
+
+
+def datasets() -> list[str]:
+    return sorted(p.parent.name for p in (REPOSITORY / "datasets").glob("*/dataset.json"))
+
+
+def descriptor(dataset: str) -> dict:
+    """The dataset's descriptor; one derived from another (``from``) with what it takes from it filled in."""
+    info = json.loads((REPOSITORY / "datasets" / dataset / "dataset.json").read_text())
+    if "from" in info:
+        spec, source = info["from"], descriptor(info["from"]["dataset"])
+        sides = spec.get("images", [None])  # one case an image, or one a pair
+        for key in ("cases", "development"):
+            if key in source:
+                info.setdefault(key, [f"{pair}/{side}" if side else pair for pair in source[key] for side in sides])
+        info.setdefault("spdx", source.get("spdx", "NOASSERTION"))
+        if "images" in spec and "labels" not in spec:  # its main labels; a synthesis segments both images itself
+            info.setdefault("truth", {}).setdefault("labels", source.get("truth", {}).get("labels", {}))
+    return info
+
+
+def admitted(dataset: str) -> bool:
+    """Does the dataset's licence admit it to the official leaderboards? ``spdx`` in its descriptor is an SPDX
+    expression, its parts joined by AND when images and annotations differ: every part must be an admitted licence."""
+    return all(part.strip() in LICENCES for part in descriptor(dataset).get("spdx", "NOASSERTION").split(" AND "))
+
+
+def task(info: dict) -> str:
+    """The task a dataset's descriptor or a method's method.json names: ``registration`` unless it says otherwise."""
+    return info.get("task", "registration")
+
+
+def tracks() -> dict:
+    return json.loads((REPOSITORY / "datasets" / "tracks.json").read_text())
+
+
+def shuffled(names, salt: str) -> list[str]:
+    """The names in the order of sha256("<salt>:<name>"): a shuffle anyone can redo, whatever the language."""
+    return sorted(names, key=lambda name: hashlib.sha256(f"{salt}:{name}".encode()).hexdigest())
+
+
+def draw(dataset: str, pool: list[str], development: list[str] | None = None) -> list[str]:
+    """The dataset's test cases out of the pool (its cases that have a ground truth): the development cases (the
+    descriptor's, or these) and the draw's ``held_out`` (cases left out when it was made, such as development cases
+    since taken from another split) never enter, and each stratum gives in proportion to its share of what is left
+    (largest remainders first)."""
+    info = descriptor(dataset)
+    spec = info["draw"]
+    pool = set(pool) - set(info.get("development", []) if development is None else development) - set(spec.get("held_out", []))
+    strata = [pool & set(s) for s in spec["strata"].values()] if "strata" in spec else [pool]
+    if set().union(*strata) != pool:
+        raise SystemExit(f"{dataset}: the strata do not cover {sorted(pool - set().union(*strata))}")
+    share = [spec["count"] * len(s) / len(pool) for s in strata]
+    take = [int(x) for x in share]
+    for i in sorted(range(len(strata)), key=lambda i: take[i] - share[i])[:spec["count"] - sum(take)]:
+        take[i] += 1
+    salt = f"{spec['seed']}:{spec.get('name', dataset)}"  # ``name``: a draw made under another name keeps that name's order
+    return sorted(name for s, k in zip(strata, take) for name in shuffled(s, salt)[:k])
+
+
+
+def development(dataset: str, pool: list[str], count: int, avoid: list[str] = ()) -> list[str]:
+    """The dataset's development cases brought up to ``count`` out of the pool: those it has, then the last cases of
+    the seeded order, each stratum in proportion to its share of what the test draw left, as that draw takes them
+    (the stratum furthest below its share gives the next one), each kept only if the test cases drawn stay the same. The
+    cases to ``avoid`` (a test patient's other scans, a test subject in another pair) stay in the pool for the draw
+    and never become development. A pool that holds none of the test cases is another split (a training set, when
+    the test cases are the provider's or drawn from its test set): it owes the draw nothing and is taken in its
+    seeded order."""
+    info = descriptor(dataset)
+    spec, have, test = info.get("draw"), list(info.get("development", [])), sorted(info["cases"])
+    drawn = bool(spec) and bool(set(test) & set(pool))  # the pool the test cases came out of
+    if drawn and draw(dataset, pool) != test:
+        raise SystemExit(f"{dataset}: this pool does not give the test cases the descriptor holds")
+    # the draw's held_out (another dataset's patients, say) never becomes development either
+    left = set(pool) - set(test) - set(have) - set(avoid) - set((spec or {}).get("held_out", []))
+    strata = [set(s) for s in spec["strata"].values()] if drawn and "strata" in spec else [set(pool)]
+    queues = [shuffled(left & s, f"{spec['seed'] if spec else 2026}:{(spec or {}).get('name', dataset)}")[::-1] for s in strata]
+    taken = [len(set(have) & s) for s in strata]
+    share = [len(q) + t for q, t in zip(queues, taken)]  # a stratum's development cases and what is left of it
+    while len(have) < count:
+        for i in sorted((i for i, q in enumerate(queues) if q), key=lambda i: (taken[i] + 0.5) / share[i]):
+            if not drawn or draw(dataset, pool, have + queues[i][:1]) == test:
+                have.append(queues[i].pop(0))
+                taken[i] += 1
+                break
+        else:
+            break  # no stratum can give one more without changing the test cases
+    return have
+
+#: A case's files by role, in its own folder; a dataset derived from another names a pair's files instead.
+FILES = {"image": "image.nii.gz", "mask": "mask.nii.gz", "labels": "truth/labels.nii.gz", "ignore": "truth/ignore.nii.gz",
+         "target": "truth/target.nii.gz"}
+
+
+@dataclass(frozen=True)
+class Case:
+    dataset: str
+    name: str
+    folder: Path
+    files: dict = field(default_factory=lambda: dict(FILES), compare=False)  # the files, not the identity
+
+    @property
+    def slug(self) -> str:
+        """The name as a file name: a case taken from a pair's side, ``<pair>/<side>``, is ``<pair>__<side>`` on disk and
+        in KonfAI's groups; the rows keep the name."""
+        return self.name.replace("/", "__")
+
+    def _path(self, relative: str) -> Path:
+        """A file of the case: its OME-Zarr store, as the corpus keeps an image, or the NIfTI of a copy not converted."""
+        store = self.folder / relative.replace(".nii.gz", ".ome.zarr")
+        return store if store.exists() else self.folder / relative
+
+    def _optional(self, relative: str) -> Path | None:
+        path = self._path(relative)
+        return path if path.exists() else None
+
+    @property
+    def large(self) -> bool:
+        """Images too large for memory, read a level at a time (large.py): the descriptor's ``"large"``."""
+        return ((self.folder / "fixed.ome.zarr").exists() and (REPOSITORY / "datasets" / self.dataset / "dataset.json").exists()
+                and bool(descriptor(self.dataset).get("large")))
+
+    @property
+    def fixed(self) -> Path:
+        return self._path("fixed.nii.gz")
+
+    @property
+    def moving(self) -> Path:
+        return self._path("moving.nii.gz")
+
+    @property
+    def fixed_mask(self) -> Path | None:
+        return self._optional("fixed_mask.nii.gz")
+
+    @property
+    def moving_mask(self) -> Path | None:
+        return self._optional("moving_mask.nii.gz")
+
+    @property
+    def image(self) -> Path:
+        """A segmentation case's image."""
+        return self._path(self.files["image"])
+
+    @property
+    def mask(self) -> Path | None:
+        return self._optional(self.files["mask"])
+
+    @property
+    def target(self) -> Path | None:
+        """A synthesis case's real image of the target modality."""
+        return self._optional(self.files["target"])
+
+    @property
+    def truth_labels(self) -> Path | None:
+        """A segmentation case's label map."""
+        return self._optional(self.files["labels"])
+
+    @property
+    def ignore(self) -> Path | None:
+        """A region a segmentation protocol takes out of both maps before scoring (HVSMR's vessel ends)."""
+        return self._optional(self.files["ignore"])
+
+    @property
+    def labels(self) -> tuple[Path, Path] | None:
+        pair = self._optional("truth/fixed_labels.nii.gz"), self._optional("truth/moving_labels.nii.gz")
+        return pair if all(pair) else None
+
+    @property
+    def other_labels(self) -> dict[str, tuple[Path, Path]]:
+        """The case's other label sets (tumours that change under treatment, a network's organs next to expert
+        labels): each scored like the labels, shown on the boards and never ranked."""
+        names = sorted({p.name[len("fixed_labels_"):].removesuffix(suffix) for suffix in (".ome.zarr", ".nii.gz")
+                        for p in (self.folder / "truth").glob(f"fixed_labels_*{suffix}")})
+        pairs = {name: (self._optional(f"truth/fixed_labels_{name}.nii.gz"), self._optional(f"truth/moving_labels_{name}.nii.gz")) for name in names}
+        return {name: pair for name, pair in pairs.items() if all(pair)}
+
+    @property
+    def landmarks(self) -> tuple[Path, Path] | None:
+        pair = self._optional("truth/fixed_landmarks.csv"), self._optional("truth/moving_landmarks.csv")
+        return pair if all(pair) else None
+
+
+def cases(dataset: str, names: list[str] | None = None) -> list[Case]:
+    """The dataset's test cases, in the descriptor's order, or the ``names`` asked for."""
+    info = descriptor(dataset)
+    if "from" not in info:
+        return [Case(dataset, name, root() / dataset / name) for name in names or info["cases"]]
+    spec, folder = info["from"], root() / info["from"]["dataset"]
+    out = []
+    for name in names or info["cases"]:  # a pair's image of one side, or a pair's source and target
+        pair, side = (name.rsplit("/", 1) if "images" in spec else (name, spec["source"]))
+        labels = f"_{spec['labels']}" if "labels" in spec else ""  # one of the source's other label sets
+        files = {"image": f"{side}.nii.gz", "mask": f"{side}_mask.nii.gz", "labels": f"truth/{side}_labels{labels}.nii.gz",
+                 "ignore": f"truth/{side}_ignore.nii.gz", "target": f"{spec['target']}.nii.gz" if "target" in spec else ""}
+        out.append(Case(dataset, name, folder / pair, files))
+    return out

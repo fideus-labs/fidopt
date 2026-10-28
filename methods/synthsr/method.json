@@ -1,0 +1,15 @@
+{
+ "title": "SynthSR",
+ "task": "synthesis",
+ "device": "cpu",
+ "summary": "SynthSR 1.0, a U-Net trained on scans synthesised from brain label maps to turn a brain MR of any contrast, orientation and resolution into a 1 mm MPRAGE-like T1, run as its authors' predict_command_line.py runs it; brought back onto the input's grid and scaled onto the input's intensities.",
+ "source": "https://github.com/BBillot/SynthSR/tree/9e63935503d97a433fcf7082b9f69abc5e7a1ddd",
+ "app": "fideus-labs/fidopt-synthesis:SynthSR",
+ "version": "SynthSR 9e63935, models/SynthSR_v10_210712.h5 of the repository (sha256 2fd59e96)",
+ "licence": "Apache-2.0",
+ "paper": "Iglesias et al., Science Advances 2023",
+ "modalities": ["mr", "mr"],
+ "anatomy": ["brain"],
+ "datasets": ["MRART_Syn", "MR3T7T_Syn"],
+ "trained_on": ["L2R_OASIS", "BraTS2021", "BraTS2021_Syn"]
+}

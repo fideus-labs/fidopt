@@ -1,0 +1,42 @@
+{
+ "title": "lungmask",
+ "task": "segmentation",
+ "device": "gpu",
+ "dimensions": [
+  3
+ ],
+ "summary": "lungmask's U-Net(R231), trained on 231 routine CTs of varied disease, the right and left lungs slice by slice, run as its authors' command line runs it.",
+ "source": "https://github.com/JoHof/lungmask/tree/v0.2.21",
+ "app": "fideus-labs/fidopt-segmentation:Lungmask",
+ "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+ "licence": "Apache-2.0",
+ "paper": "Hofmanninger et al., European Radiology Experimental 2020",
+ "modalities": [
+  "ct"
+ ],
+ "anatomy": [
+  "lung",
+  "thorax",
+  "thorax, abdomen",
+  "thorax, abdomen and pelvis",
+  "whole body"
+ ],
+ "variants": {
+  "lobes": {
+   "title": "lobes",
+   "summary": "LTRCLobes_R231: the U-Net(LTRCLobes), trained on a subset of LTRC, gives the five lobes, filled by R231 where it finds lung, as the authors recommend.",
+   "structures": [
+    "lung_upper_lobe_left",
+    "lung_lower_lobe_left",
+    "lung_upper_lobe_right",
+    "lung_middle_lobe_right",
+    "lung_lower_lobe_right"
+   ],
+   "app": "fideus-labs/fidopt-segmentation:Lungmask_Lobes"
+  }
+ },
+ "structures": [
+  "lung_right",
+  "lung_left"
+ ]
+}

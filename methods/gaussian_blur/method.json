@@ -1,0 +1,23 @@
+{
+ "title": "Gaussian blur",
+ "task": "synthesis",
+ "device": "cpu",
+ "summary": "SimpleITK's recursive Gaussian smoothing at its default standard deviation, 1 mm along every axis: the simplest denoiser, no learnt weights.",
+ "source": "https://github.com/SimpleITK/SimpleITK/tree/v2.5.6",
+ "app": "fideus-labs/fidopt-synthesis:Gaussian_Blur",
+ "version": "SimpleITK 2.5.6",
+ "licence": "Apache-2.0",
+ "paper": "Deriche, INRIA RR-1893 1993; Lowekamp et al., Front. Neuroinform. 2013",
+ "modalities": ["mr", "mr"],
+ "datasets": ["M4Raw_T2_Syn"],
+ "variant": "setting",
+ "variants": {
+  "sigma055": {
+   "title": "sigma 0.55 mm",
+   "summary": "The standard deviation that gave the lowest MAE on M4Raw_T2_Syn's 16 development cases among 0.3 to 0.8 mm (0.55 mm, 0.59 pixel in the plane), never the test cases.",
+   "set": ["sigma=0.55"],
+   "tier": 2,
+   "datasets": ["M4Raw_T2_Syn"]
+  }
+ }
+}

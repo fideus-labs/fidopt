@@ -1,0 +1,15 @@
+{
+ "title": "StarDist (H&E)",
+ "task": "segmentation",
+ "device": "cpu",
+ "dimensions": [2],
+ "summary": "StarDist's pretrained 2D_versatile_he, nuclei as star-convex polygons, trained on MoNuSeg 2018 and TNBC, run as the README runs a pretrained model, every nucleus one label.",
+ "source": "https://github.com/stardist/stardist/tree/0.9.2",
+ "app": "fideus-labs/fidopt-segmentation:StarDist_HE",
+ "version": "stardist 0.9.2, model 2D_versatile_he of the stardist-models release v0.1 (sha256 f1696ef0)",
+ "licence": "BSD-3-Clause",
+ "training_licence": "CC-BY-NC-SA-4.0 AND CC-BY-4.0",
+ "paper": "Schmidt et al., MICCAI 2018; Weigert and Schmidt, ISBI 2022",
+ "modalities": ["histology"],
+ "structures": ["nucleus"]
+}

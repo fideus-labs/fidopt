@@ -1,0 +1,54 @@
+{
+ "title": "vismatch matchers",
+ "task": "registration",
+ "device": "gpu",
+ "dimensions": [
+  2
+ ],
+ "monomodal": true,
+ "summary": "2D feature matchers run by vismatch, each with its authors' code and weights, the homography from the fixed image to the moving one fitted by OpenCV's MAGSAC: the variant names the matcher.",
+ "source": "https://github.com/gmberton/vismatch/tree/v1.4.0",
+ "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+ "licence": "BSD-3-Clause",
+ "paper": "Berton, Stoken et al., vismatch (image-matching-models)",
+ "variant": "matcher",
+ "variants_only": true,
+ "variants": {
+  "roma": {
+   "title": "RoMa",
+   "summary": "RoMa's dense matcher, its outdoor (MegaDepth) weights and DINOv2 backbone.",
+   "licence": "MIT",
+   "paper": "Edstedt et al., CVPR 2024"
+  },
+  "loftr": {
+   "title": "LoFTR",
+   "summary": "LoFTR's detector-free matcher, its outdoor (MegaDepth) weights, from kornia.",
+   "licence": "Apache-2.0",
+   "paper": "Sun et al., CVPR 2021"
+  },
+  "disk-lightglue": {
+   "title": "DISK + LightGlue",
+   "summary": "DISK keypoints matched by LightGlue, both from cvg/LightGlue.",
+   "licence": "Apache-2.0",
+   "paper": "Tyszkiewicz et al., NeurIPS 2020; Lindenberger et al., ICCV 2023"
+  },
+  "aliked-lightglue": {
+   "title": "ALIKED + LightGlue",
+   "summary": "ALIKED keypoints matched by LightGlue.",
+   "licence": "BSD-3-Clause",
+   "paper": "Zhao et al., IEEE TIM 2023; Lindenberger et al., ICCV 2023"
+  },
+  "xfeat": {
+   "title": "XFeat",
+   "summary": "XFeat's sparse keypoints and matcher.",
+   "licence": "Apache-2.0",
+   "paper": "Potje et al., CVPR 2024"
+  },
+  "sift-lightglue": {
+   "title": "SIFT + LightGlue",
+   "summary": "OpenCV's SIFT keypoints matched by LightGlue's SIFT weights.",
+   "licence": "Apache-2.0",
+   "paper": "Lowe, IJCV 2004; Lindenberger et al., ICCV 2023"
+  }
+ }
+}

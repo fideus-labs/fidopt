@@ -1,0 +1,67 @@
+Predictor:
+  Model:
+    classpath: model:SegmentationNet
+    SegmentationNet:
+      setting: 1
+      outputs_criterions: None
+  Dataset:
+    groups_src:
+      Volume_0:
+        groups_dest:
+          Volume:
+            transforms:
+              TensorCast:
+                dtype: float32
+                inverse: false
+            patch_transforms: None
+            is_input: true
+      Volume_1:
+        groups_dest:
+          Mask:
+            transforms:
+              TensorCast:
+                dtype: float32
+                inverse: false
+            patch_transforms: None
+            is_input: true
+    augmentations: None
+    Patch:
+      patch_size:
+      - 0
+      - 0
+      - 0
+      overlap: 0
+      pad_value: None
+      extend_slice: 0
+      mode: resample
+      max_voxels: None
+    subset: None
+    dataset_filenames:
+    - ./Dataset/:mha
+    batch_size: 1
+    num_workers: None
+    pin_memory: false
+    prefetch_factor: None
+    persistent_workers: None
+  outputs_dataset:
+    Segmentation:
+      OutputDataset:
+        name_class: OutputDataset
+        before_reduction_transforms: None
+        after_reduction_transforms: None
+        final_transforms:
+          TensorCast:
+            dtype: uint8
+            inverse: false
+        dataset_filename: Segmentation:mha
+        group: Segmentation
+        same_as_group: Volume_0:Volume
+        patch_combine: Cosinus
+        reduction: Mean
+        Mean: {}
+  train_name: Baselines-<App>
+  manual_seed: 42
+  gpu_checkpoints: None
+  combine: Mean
+  autocast: false
+  data_log: None

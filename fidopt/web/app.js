@@ -1,0 +1,174 @@
+// The router: the address after "#/" names a page and what it shows; a page is drawn again only when that changes.
+//   #/TASK[/TRACK|/filter/CHOICE]   #/dataset/NAME[/pairs|/data]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about[/machines]   ...
+let drawn = "";
+// The addresses of the pages that are gone, to the page that holds what they showed.
+const MOVED = {track: name => TRACKS[name] ? trackLink(name).slice(2) : "",
+               explore: choice => { const [task, ...rest] = choice?.split("+") ?? []; return !TASKS[task] ? "registration" : rest.length ? `${task}/filter/${rest.join("+")}` : task; },
+               coverage: () => "registration", corpus: () => "datasets", images: () => "datasets", protocol: () => "about/protocol", machines: () => "about/machines"};
+
+async function route() {
+  const [path, board] = decodeURIComponent(location.hash).split("?");
+  if (board === "research" || board === "official") RESEARCH = board === "research";  // otherwise the board stays
+  const [kind = "", name, part, pair, method] = path.replace(/^#\/?/, "").split("/");
+  if (MOVED[kind]) return location.replace(`#/${MOVED[kind](name)}${board ? `?${board}` : ""}`);
+  const page = !kind ? "home" : pages[kind] ? kind : "missing", viewing = part === "view";
+  const key = [page, name, viewing ? "" : part, RESEARCH].join("/");
+  if (key !== drawn) {
+    drawn = key;
+    pick("nav").innerHTML = topnav(page);
+    pick("nav").classList.remove("open");
+    pick("menu").setAttribute("aria-expanded", "false");
+    pick("page").innerHTML = pages[page](name, viewing ? undefined : part);
+    window.scrollTo(0, 0);
+    afterDraw(page, name, part);
+  }
+  if (viewing && SETS[name]) openViewer(name, pair, method);  // an address can name a result to look at
+}
+
+// What a page needs once it is in the document; an address that names a part of it scrolls to that part.
+async function afterDraw(page, name, part) {
+  const at = page === "about" ? name : page === "dataset" ? {pairs: "cases"}[part] ?? part : null;
+  if (at) pick(at)?.scrollIntoView();
+  sortable();
+  if (page === "home") drawGrid();
+  const find = pick("find");  // the datasets page's search: the cards whose words hold every word typed
+  if (find) find.oninput = () => {
+    const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const card of pick("sets")?.children ?? []) n += !(card.hidden = !words.every(w => card.dataset.find.includes(w)));
+    pick("found").textContent = n;
+  };
+  const measure = pick("pair-metric");
+  if (measure) measure.onchange = () => { pick("pairs").innerHTML = pairTable(name, measure.value); };
+  if (page === "about") {  // the rules, as written until marked.js sets them in HTML
+    const host = pick("rules");
+    try {
+      if (!window.marked) await script("https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js");
+      host.innerHTML = marked.parse(RULES).replace(/<table>/g, '<div class="scroll"><table>').replace(/<\/table>/g, "</table></div>");
+    } catch {}
+  }
+}
+
+// Motion, where it is welcome: cards and pictures rise in as they scroll in (nothing is hidden without the class this
+// sets), and a light follows a fine pointer over the cards. One pointer listener, read once a frame.
+const MOVING = !matchMedia("(prefers-reduced-motion: reduce)").matches, FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
+const rising = MOVING && "IntersectionObserver" in window
+  && new IntersectionObserver(seen => seen.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rising.unobserve(e.target); } }), {rootMargin: "0px 0px -6% 0px"});
+if (rising) {
+  document.documentElement.classList.add("reveal");
+  new MutationObserver(() => document.querySelectorAll(":is(.cards, .gallery, .steps, .glance, .methods, .figures) > :not(.in)")
+    .forEach((el, i) => { el.style.setProperty("--i", i % 4); rising.observe(el); })).observe(pick("page"), {childList: true});
+}
+let pointer = null, moved = null;  // the pointer on the screen, and the last move not yet read
+if (FINE) document.addEventListener("pointermove", event => {
+  if (!moved) requestAnimationFrame(() => {
+    pointer = [moved.clientX, moved.clientY];
+    const lit = moved.target.closest?.(".card, .shot, .method, .steps > div, .glance > div");
+    if (lit) { const r = lit.getBoundingClientRect(); lit.style.setProperty("--mx", `${moved.clientX - r.left}px`); lit.style.setProperty("--my", `${moved.clientY - r.top}px`); }
+    moved = null;
+  });
+  moved = event;
+}, {passive: true});
+
+// The band's drawing: a regular grid, bent by a smooth field as a registration bends one image onto another, lit by
+// diagonal beams in the logo's blue, violet and coral. The grid drifts, the beams sweep slowly and the grid swells a
+// little under the pointer; all of it stands still when motion is reduced.
+const BEAMS = [[-0.33, 0.022, 0.5], [-0.2, 0.028, 0.8], [-0.07, 0.025, 1], [0.06, 0.03, 0.95], [0.19, 0.024, 0.75], [0.32, 0.026, 0.45]];
+const TINTS = [[74, 108, 255], [139, 108, 240], [255, 107, 87]];
+let drawing = 0;  // the frame asked for: one loop at a time
+function drawGrid() {
+  cancelAnimationFrame(drawing);
+  const canvas = pick("grid");
+  if (!canvas) return;
+  const ratio = Math.min(window.devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight, g = canvas.getContext("2d");
+  canvas.width = w * ratio; canvas.height = h * ratio;
+  const tint = v => { const i = v < 0.5 ? 0 : 1, t = v < 0.5 ? 2 * v : 2 * v - 1; return TINTS[i].map((c, k) => Math.round(c + (TINTS[i + 1][k] - c) * t)); };
+  const cx = 0.56 * w, cy = 0.46 * h, size = Math.hypot(w, h);
+  const light = (x, y, shift = 0) => { const u = (x - cx - y + cy) / Math.SQRT2 / size - shift, v = (x - cx + y - cy) / Math.SQRT2 / size;
+    return Math.min(1, BEAMS.reduce((a, [c, s, k]) => a + k * Math.exp(-((u - c) ** 2) / (2 * s * s)), 0) * Math.exp(-(v * v) / 0.08)); };
+  const clear = (x, y) => 1 - 0.8 * Math.exp(-(((x - w / 2) / (0.27 * w)) ** 2 + ((y - 0.42 * h) / (0.2 * h)) ** 2));  // the grid fades behind the title
+  // the glow: the beams at an eighth of the resolution, with a margin for the sweep, made once and scaled up smooth
+  const q = 8, pad = 64, glow = document.createElement("canvas"), gw = glow.width = Math.ceil((w + 2 * pad) / q), gh = glow.height = Math.ceil((h + 2 * pad) / q);
+  const pixels = glow.getContext("2d").createImageData(gw, gh);
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const v = light(i * q - pad, j * q - pad); pixels.data.set([...tint(v), 107 * v], 4 * (j * gw + i)); }
+  glow.getContext("2d").putImageData(pixels, 0, 0);
+  let shown = -Infinity, swell = 0, at = [w / 2, h / 2];
+  const frame = time => {
+    if (!canvas.isConnected || document.hidden) return;
+    if (MOVING) drawing = requestAnimationFrame(frame);
+    const box = canvas.getBoundingClientRect();
+    if (time - shown < 40 || box.bottom <= 0) return;  // at most 25 frames a second, none out of sight
+    shown = time;
+    const t = MOVING ? time / 1000 : 0, sweep = MOVING ? 0.025 * Math.sin(0.12 * t) : 0, slide = sweep * size / Math.SQRT2;
+    // the swell follows the pointer over the band, eased in and out
+    const inside = pointer && pointer[1] < box.bottom && pointer[1] > box.top;
+    swell += ((inside ? 1 : 0) - swell) * 0.12;
+    if (inside) at = at.map((c, k) => c + ((k ? pointer[1] - box.top : pointer[0] - box.left) - c) * 0.18);
+    const N = 20, paths = Array.from({length: N}, () => new Path2D());
+    const bend = (x, y) => {
+      const p = [x + 22 * Math.sin(y / 97 + 0.25 * t) + 9 * Math.sin((x + y) / 173 - 0.18 * t), y + 22 * Math.cos(x / 113 - 0.22 * t)];
+      if (swell < 0.01) return p;
+      const dx = p[0] - at[0], dy = p[1] - at[1], f = 0.32 * swell * Math.exp(-(dx * dx + dy * dy) / 28800);
+      return [p[0] + dx * f, p[1] + dy * f];
+    };
+    for (const along of [true, false]) for (let line = -60; line < (along ? h : w) + 60; line += 26) {
+      let last = null;
+      for (let s = -60; s <= (along ? w : h) + 60; s += 10) {
+        const [x, y] = along ? bend(s, line) : bend(line, s);
+        if (last) { const b = Math.min(N - 1, Math.floor(light(x, y, sweep) * clear(x, y) * N)); paths[b].moveTo(...last); paths[b].lineTo(x, y); }
+        last = [x, y];
+      }
+    }
+    g.setTransform(ratio, 0, 0, ratio, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingQuality = "high";
+    g.drawImage(glow, slide - pad, -slide - pad, w + 2 * pad, h + 2 * pad);
+    g.globalCompositeOperation = "lighter"; g.lineWidth = 1;
+    paths.forEach((path, b) => { const v = (b + 0.5) / N; g.strokeStyle = `rgba(${tint(v)},${0.012 + 0.85 * v})`; g.stroke(path); });
+    g.globalCompositeOperation = "source-over";
+  };
+  frame(performance.now());
+}
+
+wireViewer();
+// a link to a result opens the viewer over the page, without leaving it
+document.addEventListener("click", event => {
+  const link = event.target.closest("a[data-view]") || (!event.target.closest("a, button") && event.target.closest("tr[data-view]"));
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  openViewer(...link.dataset.view.split("|"));
+});
+document.addEventListener("click", async event => {  // a command's Copy button
+  const button = event.target.closest("button.copy");
+  if (!button) return;
+  try { await navigator.clipboard.writeText(button.previousElementSibling.textContent); button.textContent = "Copied"; }
+  catch { button.textContent = "Select and copy"; }
+  setTimeout(() => { button.textContent = "Copy"; }, 1500);
+});
+// The search in the top bar: the methods, datasets and leaderboards whose name or title holds every word typed;
+// Enter opens the first, Escape clears.
+{
+  const input = pick("search"), list = pick("search-list"), items = [
+    ...Object.entries(METHODS).filter(([k]) => k !== "identity").map(([k, m]) => ["Method", m.title, k, `#/method/${k}`]),
+    ...Object.entries(SETS).map(([k, x]) => ["Dataset", x.title, k, `#/dataset/${k}`]),
+    ...Object.entries(TRACKS).map(([k, t]) => ["Leaderboard", t.title, k, trackLink(k)]),
+  ].map(([kind, text, key, href]) => ({kind, text, href, words: `${key} ${text}`.toLowerCase()}));
+  const show = () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = words.length ? items.filter(x => words.every(w => x.words.includes(w))).slice(0, 8) : [];
+    list.innerHTML = hits.map(x => `<a href="${esc(x.href)}"><span>${x.kind}</span>${esc(x.text)}</a>`).join("") || `<p>Nothing by that name.</p>`;
+    list.hidden = !words.length;
+  };
+  const clear = () => { input.value = ""; show(); input.blur(); };
+  input.oninput = show;
+  input.onkeydown = event => {
+    if (event.key === "Enter") { const first = list.querySelector("a"); if (first) location.hash = first.getAttribute("href"); clear(); }
+    if (event.key === "Escape") clear();
+  };
+  list.onclick = event => { if (event.target.closest("a")) clear(); };
+  document.addEventListener("click", event => { if (!event.target.closest(".search")) list.hidden = true; });
+}
+pick("menu").onclick = event => event.currentTarget.setAttribute("aria-expanded", String(pick("nav").classList.toggle("open")));
+pick("foot").textContent = `fidopt ${D.version}. Generated on ${D.generated} from the repository's results.`;
+window.addEventListener("hashchange", route);
+window.addEventListener("resize", drawGrid);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) drawGrid(); });
+route();

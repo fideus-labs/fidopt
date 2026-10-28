@@ -1,0 +1,20 @@
+{
+ "title": "Little W-Net",
+ "task": "segmentation",
+ "device": "cpu",
+ "dimensions": [
+  2
+ ],
+ "summary": "Little W-Net, a small W-shaped network for retinal vessels, with its authors' DRIVE model, run by their predict_one_image.py: test-time flips, the threshold 0.42 they chose on DRIVE.",
+ "source": "https://github.com/agaldran/lwnet/tree/ce72ddabcf5fc9af14197ac0d43bd29000b17df2",
+ "app": "fideus-labs/fidopt-segmentation:LWNet",
+ "version": "lwnet ce72dda, experiments/wnet_drive (sha256 91f0cada)",
+ "licence": "MIT",
+ "paper": "Galdran et al., Scientific Reports 2022",
+ "modalities": [
+  "fundus"
+ ],
+ "structures": [
+  "retinal_vessel"
+ ]
+}

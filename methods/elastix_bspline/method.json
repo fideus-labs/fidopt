@@ -1,0 +1,10 @@
+{
+ "title": "elastix (B-spline)",
+ "device": "cpu",
+ "summary": "elastix's own default B-spline parameter map (mutual information with a bending-energy penalty, four resolutions, 256 iterations, a 10 mm grid), run by IMPACT-Reg's elastix engine with the IMPACT metric unused: a preset of that engine, not elastix's own executable.",
+ "source": "https://github.com/SuperElastix/elastix",
+ "app": "fideus-labs/fidopt-registration:Elastix_BSpline",
+ "version": "elastix as ImpactElastix 1.0.0, impact-reg-konfai 1.8.7",
+ "licence": "Apache-2.0",
+ "paper": "Klein et al., IEEE TMI 2010"
+}

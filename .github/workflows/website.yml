@@ -1,0 +1,101 @@
+name: website
+
+# the boards at https://fidopt.io and the documentation at https://docs.fidopt.io, two Workers on Cloudflare
+# (wrangler.jsonc, docs/wrangler.jsonc); a pull request gets a preview of each, deleted when it closes
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # main's copy of this file deletes the previews: pull_request skips a pull request in conflict, even when it closes
+  pull_request_target:
+    types: [closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# the last push wins: an older build never deploys over a newer one; on main a run waits rather than stop mid-deploy
+concurrency:
+  group: website-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  WRANGLER: wrangler@4.146.0
+  PREVIEW: pr-${{ github.event.pull_request.number }}
+
+jobs:
+  build:
+    if: github.event_name != 'pull_request_target'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+      # the boards, from the repository's results, with the package at the versions the rows were scored with
+      - run: pip install -r requirements.txt && pip install --no-deps -e .
+      # node draws the pages that need no script in plain HTML, with the page's own scripts (Object.groupBy: node 21+)
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - run: fidopt site _build/site
+      # the documentation, for its own host
+      - run: pip install -r docs/requirements.txt && python -m sphinx -W -q -b html -d "$RUNNER_TEMP/doctrees" docs _build/docs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: website
+          path: _build
+          retention-days: 1
+
+  # the Cloudflare token stays out of the job that installs and runs the build's packages
+  deploy:
+    needs: build
+    # production from main only; a preview for a pull request from this repository (a fork's gets no secrets)
+    if: github.ref == 'refs/heads/main' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: website
+          path: _build
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - if: github.event_name != 'pull_request'
+        run: |
+          # runs need not queue in push order: a newer commit on main is deployed by its own run
+          [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA" ] || { echo "::notice::main has moved past $GITHUB_SHA"; exit 0; }
+          npx --yes "$WRANGLER" deploy
+          npx --yes "$WRANGLER" deploy -c docs/wrangler.jsonc
+      - if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          site=$(npx --yes "$WRANGLER" preview --name "$PREVIEW" --json | jq -er '.preview.urls[0]')
+          docs=$(npx --yes "$WRANGLER" preview -c docs/wrangler.jsonc --name "$PREVIEW" --json | jq -er '.preview.urls[0]')
+          gh pr comment "$PR" --edit-last --create-if-none --body "Preview of ${SHA::7}: [the boards]($site) · [the documentation]($docs)"
+
+  cleanup:
+    if: github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      # main, never the pull request's code: this job holds the secrets
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - run: |
+          npx --yes "$WRANGLER" preview delete --name "$PREVIEW" --skip-confirmation
+          npx --yes "$WRANGLER" preview delete -c docs/wrangler.jsonc --name "$PREVIEW" --skip-confirmation

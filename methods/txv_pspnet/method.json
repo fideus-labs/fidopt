@@ -1,0 +1,33 @@
+{
+ "title": "TorchXRayVision PSPNet",
+ "task": "segmentation",
+ "device": "cpu",
+ "dimensions": [
+  2
+ ],
+ "summary": "TorchXRayVision's chest radiograph anatomy model, a PSPNet whose training images were not released: 14 structures, lungs and heart among them, from a frontal radiograph, run as the authors' segmentation notebook runs it.",
+ "source": "https://github.com/mlmed/torchxrayvision/tree/1.5.5",
+ "app": "fideus-labs/fidopt-segmentation:TXV_PSPNet",
+ "version": "torchxrayvision 1.5.5, weights pspnet_chestxray_best_model_4.pth (sha256 019b167e)",
+ "licence": "Apache-2.0",
+ "paper": "Cohen et al., MIDL 2022; Lian et al., IEEE TMI 2021 (ChestX-Det)",
+ "modalities": [
+  "xr"
+ ],
+ "structures": [
+  "clavicula_left",
+  "clavicula_right",
+  "scapula_left",
+  "scapula_right",
+  "lung_left",
+  "lung_right",
+  "pulmonary_hilum_left",
+  "pulmonary_hilum_right",
+  "heart",
+  "aorta",
+  "diaphragm",
+  "mediastinum",
+  "trachea",
+  "vertebrae"
+ ]
+}

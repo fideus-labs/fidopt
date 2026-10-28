@@ -1,0 +1,70 @@
+"""Displacement fields and what is done with them.
+
+The benchmark's field: a float32 image on the fixed image's grid with one component per dimension (3 in 3D, 2 in 2D),
+the displacement u of each fixed voxel in mm along the world (ITK, LPS) axes, so that the fixed point x corresponds to
+x + u(x) in the moving image. It is what ``sitk.DisplacementFieldTransform`` and ANTs read. A dataset whose descriptor
+names another unit (``"unit": "px"`` for photographs that give no pixel size) has its spacing, its fields and its
+errors in that unit.
+"""
+import numpy as np
+import SimpleITK as sitk
+
+
+def covers(field: sitk.Image, fixed) -> bool:
+    """Does every voxel centre of ``fixed`` (an image, or its geometry read the same way) have a nearest voxel in
+    ``field``, the rule a landmark is scored by? The corners of the fixed image answer for all its voxels."""
+    n = fixed.GetDimension()
+    to_world = np.array(fixed.GetDirection()).reshape(n, n) @ np.diag(fixed.GetSpacing())
+    corners = [np.array(fixed.GetOrigin()) + to_world @ (np.array(c) * (np.array(fixed.GetSize()) - 1)) for c in np.ndindex(*[2] * n)]
+    index = np.array([field.TransformPhysicalPointToContinuousIndex(p.tolist()) for p in corners])
+    return bool(np.all((index >= -0.5) & (index < np.array(field.GetSize()) - 0.5)))
+
+
+def read(path, fixed, coarse: bool = False) -> sitk.Image:
+    """The field at ``path``, checked against the fixed image it must be defined on: its grid, or with ``coarse`` (an
+    image too large for memory, large.py) a grid of the method's choice, coarser, along its axes, that covers it.
+    ``fixed`` is the image, or its geometry read the same way."""
+    field, n = sitk.ReadImage(str(path)), fixed.GetDimension()
+    if field.GetNumberOfComponentsPerPixel() != n or field.GetDimension() != n or (field.GetSize() != fixed.GetSize() and not coarse):
+        raise ValueError(f"{path}: a field of {n} components on the fixed grid {fixed.GetSize()} is expected, got "
+                         f"{field.GetNumberOfComponentsPerPixel()} component(s) on {field.GetSize()}.")
+    if coarse:
+        if not (np.allclose(field.GetDirection(), fixed.GetDirection(), atol=1e-4) and covers(field, fixed)):
+            raise ValueError(f"{path}: the field is not along the fixed image's axes or does not cover it (a fixed voxel "
+                             f"centre without a nearest voxel in the field).")
+    elif not (np.allclose(field.GetSpacing(), fixed.GetSpacing(), rtol=1e-4)
+              and np.allclose(field.GetDirection(), fixed.GetDirection(), atol=1e-4)
+              and np.allclose(field.GetOrigin(), fixed.GetOrigin(), atol=1e-2)):
+        raise ValueError(f"{path}: the field is not on the fixed image's grid (spacing, direction or origin differ).")
+    if not np.isfinite(sitk.GetArrayViewFromImage(field)).all():
+        raise ValueError(f"{path}: the field holds non-finite values.")
+    return sitk.Cast(field, sitk.sitkVectorFloat32)
+
+
+
+
+def zero(fixed: sitk.Image) -> sitk.Image:
+    field = sitk.Image(fixed.GetSize(), sitk.sitkVectorFloat32, fixed.GetDimension())
+    field.CopyInformation(fixed)
+    return field
+
+
+def from_voxels(displacement: np.ndarray, fixed: sitk.Image) -> sitk.Image:
+    """A Learn2Reg field, ``displacement[i, j, k] = (di, dj, dk)`` in voxels along the index axes, as a benchmark field:
+    u = D S d, with D the direction and S the spacing of the fixed image."""
+    n = fixed.GetDimension()
+    to_world = np.array(fixed.GetDirection()).reshape(n, n) @ np.diag(fixed.GetSpacing())
+    array = np.ascontiguousarray(np.transpose(displacement, (*reversed(range(n)), n)) @ to_world.T, dtype=np.float32)
+    field = sitk.GetImageFromArray(array, isVector=True)
+    field.CopyInformation(fixed)
+    return field
+
+
+
+
+
+
+def grey(image: sitk.Image) -> sitk.Image:
+    """One value a pixel: a colour or multiband image as the mean of its components, any other image as it is."""
+    n = image.GetNumberOfComponentsPerPixel()
+    return image if n == 1 else sum(sitk.VectorIndexSelectionCast(image, c, sitk.sitkFloat32) for c in range(n)) / n

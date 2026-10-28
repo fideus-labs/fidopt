@@ -1,0 +1,16 @@
+{
+ "title": "InstanSeg",
+ "task": "segmentation",
+ "device": "cpu",
+ "dimensions": [2],
+ "summary": "InstanSeg's released nuclei models, brightfield (trained on TNBC, LyNSeC, NuInsSeg, IHC TMA and CoNSeP) or fluorescence (CPDMI 2023) as the image calls for, run as the package's README runs them, every nucleus one label.",
+ "source": "https://github.com/instanseg/instanseg/tree/v0.1.2",
+ "app": "fideus-labs/fidopt-segmentation:InstanSeg",
+ "version": "instanseg-torch 0.1.2, models brightfield_nuclei and fluorescence_nuclei_and_cells 0.1.1 of release instanseg_models_v0.1.1 (sha256 427aa9cf, d5289ce1)",
+ "licence": "Apache-2.0",
+ "training_licence": "CC-BY-4.0 AND Apache-2.0",
+ "paper": "Goldsborough et al., arXiv 2408.15954, 2024; Goldsborough et al., bioRxiv 2024.09.04.611150",
+ "modalities": ["histology", "microscopy"],
+ "structures": ["nucleus"],
+ "trained_on": ["NuInsSeg"]
+}

@@ -1,0 +1,20 @@
+{
+ "title": "VM-UNet",
+ "task": "segmentation",
+ "device": "cpu",
+ "dimensions": [
+  2
+ ],
+ "summary": "VM-UNet, a U-shaped network of Vision Mamba blocks, with its authors' ISIC 2018 checkpoint, run as their test loop runs it: normalised with their ISIC 2018 statistics, resized to 256 x 256, the sigmoid kept above 0.5.",
+ "source": "https://github.com/JCruan519/VM-UNet/tree/b87827eb5a5faff00bd4b7b6505e56d3ca813ca2",
+ "app": "fideus-labs/fidopt-segmentation:VMUNet",
+ "version": "VM-UNet b87827e, best-vmunet-isic18.pth (sha256 a5b2c175)",
+ "licence": "Apache-2.0 (code); weights: no licence stated",
+ "paper": "Ruan et al., arXiv 2402.02491, 2024",
+ "modalities": [
+  "dermoscopy"
+ ],
+ "structures": [
+  "skin_lesion"
+ ]
+}

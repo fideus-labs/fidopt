@@ -1,0 +1,55 @@
+#!/bin/bash
+# The run.sh of konfai_segmentation and konfai_synthesis: a KonfAI app that takes one image and writes one, run through
+# konfai-apps, which fetches the app and installs its requirements on first use: the app a method's method.json names
+# (FIDOPT_APP, "VBoussot/ImpactSynth:MR"), with its settings (FIDOPT_APP_SET). The GPU is the one CUDA_VISIBLE_DEVICES
+# shows, or none.
+#   image_app.sh segmentation IMAGE OUTDIR MODALITY [MASK]
+#   image_app.sh synthesis IMAGE OUTDIR SOURCE_MODALITY TARGET_MODALITY [MASK]
+# The mask goes to the app when the dataset gives one and the app's app.json declares a second input.
+set -euo pipefail
+TASK=$1
+shift
+HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"  # methods/konfai_app: one venv for the three tasks
+[ -n "${FIDOPT_APP:-}" ] || { echo "the app to run is FIDOPT_APP, which fidopt run sets from method.json" >&2; exit 2; }
+APP=$FIDOPT_APP  # <repository>:<app>; FIDOPT_APPS names a local folder of apps, used for an app it holds
+[ -n "${FIDOPT_APPS:-}" ] && [ -d "$FIDOPT_APPS/${APP#*:}" ] && APP="$FIDOPT_APPS/${APP#*:}"
+readarray -t SET < <(printf '%s\n' "${FIDOPT_APP_SET:-}" | sed '/^$/d; s/^/--set=/')
+OUT=$(realpath "$2")
+MASK=""
+case "$TASK" in segmentation) MASK="${4:-}" ;; synthesis) MASK="${5:-}" ;; esac
+GPU=()
+[ -n "${CUDA_VISIBLE_DEVICES:-}" ] && GPU=(--gpu 0)
+# the app's manifest, next to the app or from the Hugging Face cache: its inputs, and a segmentation's terminology
+MANIFEST=$("$HERE/venv/bin/python" -c '
+import sys
+from pathlib import Path
+app = sys.argv[1]
+if ":" in app:
+    from huggingface_hub import hf_hub_download
+    repo, entry = app.rsplit(":", 1)
+    print(hf_hub_download(repo, f"{entry}/app.json", repo_type="model"))
+else:
+    print(Path(app) / "app.json")' "$APP")
+INPUTS=(-i "$(realpath "$1")")
+if [ -n "$MASK" ] && [ "$("$HERE/venv/bin/python" -c 'import json, sys; print(len(json.load(open(sys.argv[1]))["inputs"]))' "$MANIFEST")" -ge 2 ]; then
+    INPUTS+=(-i "$(realpath "$MASK")")
+fi
+# --force-update: the app as published, not the copy the cache kept (konfai-apps reads a cached file as it is)
+"$HERE/venv/bin/konfai-apps" infer "$APP" "${INPUTS[@]}" -o "$OUT/app" --tmp-dir "$OUT/tmp" --force-update "${GPU[@]}" "${SET[@]}"
+# the app's output: one image. A label map comes with its terminology.
+"$HERE/venv/bin/python" - "$TASK" "$MANIFEST" "$OUT" <<'PY'
+import json, sys
+from pathlib import Path
+import SimpleITK as sitk
+
+task, manifest, out = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+images = sorted(p for p in (out / "app").rglob("*.mha") if "Evaluations" not in p.parts)
+if len(images) != 1:
+    sys.exit(f"the app wrote {len(images)} .mha files under {out / 'app'}, one image is expected")
+name, pixel = ("SEG.nii.gz", sitk.sitkInt32) if task == "segmentation" else ("SYN.nii.gz", sitk.sitkFloat32)
+sitk.WriteImage(sitk.Cast(sitk.ReadImage(str(images[0])), pixel), str(out / name))
+if task == "segmentation":
+    terminology = {k: v["name"] for k, v in json.loads(manifest.read_text())["terminology"].items()}
+    (out / "terminology.json").write_text(json.dumps(terminology))
+PY
+rm -rf "$OUT/app" "$OUT/tmp"

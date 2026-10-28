@@ -1,0 +1,37 @@
+{
+ "title": "DFCAN",
+ "task": "synthesis",
+ "device": "cpu",
+ "dimensions": [
+  2
+ ],
+ "summary": "DFCAN, the Fourier channel attention network of the BioSR paper, with its authors' single-image models (wide field to linear SIM, one model a structure), run as their predict.py runs it.",
+ "source": "https://github.com/qc17-THU/DL-SR/tree/7f9c8865aea1e6a067d055d419b19a459e7102c1",
+ "version": "DL-SR 7f9c886, pre-trained_models.zip of figshare 13531292 (sha256 31a57833)",
+ "licence": "MIT",
+ "paper": "Qiao et al., Nature Methods 2021",
+ "modalities": [
+  "fluorescence",
+  "fluorescence"
+ ],
+ "datasets": [],
+ "variants": {
+  "MTs": {
+   "title": "microtubules",
+   "summary": "The authors' DFCAN-SISR_MTs model, trained on BioSR's microtubule cells 1 to 35.",
+   "datasets": [
+    "BioSR_MT_Syn"
+   ],
+   "app": "fideus-labs/fidopt-synthesis:DFCAN_MTs"
+  },
+  "F-actin": {
+   "title": "F-actin",
+   "summary": "The authors' DFCAN-SISR_F-actin model, trained on BioSR's F-actin cells 1 to 35.",
+   "datasets": [
+    "BioSR_Actin_Syn"
+   ],
+   "app": "fideus-labs/fidopt-synthesis:DFCAN_Factin"
+  }
+ },
+ "variants_only": true
+}

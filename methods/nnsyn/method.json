@@ -1,0 +1,29 @@
+{
+ "title": "nnsyn",
+ "task": "synthesis",
+ "device": "gpu",
+ "summary": "nnsyn, CSIRO AEHRC's nnU-Net ResEnc-L that regresses the CT (team KoalAI, first in SynthRAD2025's MR-to-CT task), with its authors' released SynthRAD2025 models, one per source modality and region, run as their challenge docker runs them on the one fold they published.",
+ "source": "https://github.com/aehrc/nnsyn/tree/af364831c57353490989b3652e09dd4b8aa0f250",
+ "version": "nnsyn af36483; fold 0 of huggingface.co/aehrc/Synthrad2025_task1 (ee17646) and aehrc/Synthrad2025_task2 (30da517), SHA-256 checked; CT de-normalisation of aehrc/synthrad2025_docker (25cbfe7)",
+ "licence": "Apache-2.0",
+ "training_licence": "CC-BY-NC-4.0",
+ "paper": "Rogowski et al., SynthRAD2025 challenge report, arXiv:2605.13555 (2026), team KoalAI",
+ "app": "fideus-labs/fidopt-synthesis:nnsyn_{variant}",
+ "trained_on": [
+  "DoseRAD2026_MRCT_Syn",
+  "SynthRAD2025_CBCTCT_Syn",
+  "SynthRAD2025_HN_CBCTCT_Syn",
+  "SynthRAD2025_HN_MRCT_Syn",
+  "SynthRAD2025_MRCT_Syn"
+ ],
+ "variant": "model",
+ "variants_only": true,
+ "variants": {
+  "CBCT_HN": {"title": "CBCT to CT, head and neck", "summary": "Their task 2 head and neck model (Dataset542), trained on SynthRAD2025's 325 head and neck CBCT-CT training patients, centres A to E; brain cases too, as their own test of the docker does.", "modalities": ["cbct", "ct"], "anatomy": ["head and neck", "brain"]},
+  "CBCT_TH": {"title": "CBCT to CT, thorax", "summary": "Their task 2 thorax model (Dataset544), trained on SynthRAD2025's 321 thorax CBCT-CT training patients, centres A to E.", "modalities": ["cbct", "ct"], "anatomy": ["thorax", "lung"]},
+  "CBCT_AB": {"title": "CBCT to CT, abdomen", "summary": "Their task 2 abdomen model (Dataset540), trained on SynthRAD2025's 309 abdomen CBCT-CT training patients, centres A to E; the pelvis too, the adjacent region, which SynthRAD2025 does not hold.", "modalities": ["cbct", "ct"], "anatomy": ["abdomen", "pelvis"]},
+  "MR_HN": {"title": "MR to CT, head and neck", "summary": "Their task 1 head and neck model (Dataset262), trained on SynthRAD2025's 221 head and neck MR-CT training patients, centres A to E; brain cases too.", "modalities": ["mr", "ct"], "anatomy": ["head and neck", "brain"]},
+  "MR_TH": {"title": "MR to CT, thorax", "summary": "Their task 1 thorax model (Dataset264), trained on SynthRAD2025's 182 thorax MR-CT training patients, centres A to E.", "modalities": ["mr", "ct"], "anatomy": ["thorax", "lung"]},
+  "MR_AB": {"title": "MR to CT, abdomen", "summary": "Their task 1 abdomen model (Dataset260), trained on SynthRAD2025's 175 abdomen MR-CT training patients, centres A to E; the pelvis too.", "modalities": ["mr", "ct"], "anatomy": ["abdomen", "pelvis"]}
+ }
+}

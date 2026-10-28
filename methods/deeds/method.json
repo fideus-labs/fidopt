@@ -1,0 +1,10 @@
+{
+ "title": "deeds",
+ "device": "cpu",
+ "summary": "deedsBCV with its defaults (MIND-SSC, discrete optimisation), from the corpus's rigidly aligned pair, on an isotropic grid as its README asks for thick slices.",
+ "source": "https://github.com/mattiaspaul/deedsBCV",
+ "app": "fideus-labs/fidopt-registration:Deeds",
+ "version": "00b4653",
+ "licence": "MIT",
+ "paper": "Heinrich et al., IEEE Transactions on Medical Imaging 2013"
+}

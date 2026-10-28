@@ -1,0 +1,23 @@
+{
+ "title": "Medical SAM3",
+ "task": "segmentation",
+ "device": "gpu",
+ "dimensions": [2],
+ "summary": "SAM 3 fine-tuned on 33 medical datasets, its authors' 2D model prompted by text alone, no box or point: the structure the authors' prompt names, the mask of highest score above 0.1, as their evaluation script runs it.",
+ "source": "https://github.com/AIM-Research-Lab/Medical-SAM3/tree/b610242cf814016191403986f2f58483b4d707fc",
+ "app": "fideus-labs/fidopt-segmentation:MedicalSAM3",
+ "version": "Medical-SAM3 b610242, checkpoint_2D.pt of huggingface.co/ChongCong/Medical-SAM3 at 6ea30a2 (sha256 f7fb9f20; its model's storages 261296b5)",
+ "licence": "SAM License (code); weights: MIT on the model card, a fine-tune of SAM 3's weights (SAM License)",
+ "training_licence": "CC-BY-NC-SA-4.0 AND CC-BY-NC-4.0 AND NOASSERTION",
+ "paper": "Jiang et al., arXiv 2601.10880, 2026",
+ "modalities": ["us"],
+ "anatomy": ["fetus", "head and neck"],
+ "structures": ["fetal_head", "thyroid_nodule"],
+ "trained_on": ["ACOUSLIC", "BUSI", "ISIC2018", "KvasirSEG", "MontgomeryCXR", "COph100"],
+ "variant": "prompt",
+ "variants_only": true,
+ "variants": {
+  "fetal_head": {"title": "fetal head", "summary": "The prompt 'fetal head', the authors' own for HC18, which their paper evaluates as an external set.", "set": ["structure=fetal_head"], "anatomy": ["fetus"], "structures": ["fetal_head"]},
+  "thyroid_nodule": {"title": "thyroid nodule", "summary": "The prompt 'thyroid nodule', the authors' own for TN3K, DDTI and TG3K.", "set": ["structure=thyroid_nodule"], "anatomy": ["head and neck"], "structures": ["thyroid_nodule"]}
+ }
+}

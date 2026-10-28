@@ -1,0 +1,34 @@
+{
+ "title": "MONAI BraTS SegResNet",
+ "task": "segmentation",
+ "device": "gpu",
+ "dimensions": [
+  3
+ ],
+ "summary": "MONAI's brats_mri_segmentation bundle, a SegResNet trained on BraTS 2018: the tumour core, whole tumour and enhancing tumour of a glioma from T1, T1c, T2 and FLAIR, as BraTS labels, run as the bundle's inference.json runs it.",
+ "source": "https://huggingface.co/MONAI/brats_mri_segmentation",
+ "app": "fideus-labs/fidopt-segmentation:MONAI_BraTS",
+ "version": "bundle 0.5.4, models/model.pt (sha256 860ccb3f), MONAI 1.5.1",
+ "licence": "Apache-2.0",
+ "paper": "Myronenko, BrainLes 2018 (MICCAI)",
+ "modalities": [
+  "mr"
+ ],
+ "channels": [
+  "t1",
+  "t1c",
+  "t2",
+  "flair"
+ ],
+ "anatomy": [
+  "brain"
+ ],
+ "trained_on": [
+  "BraTS2021"
+ ],
+ "structures": [
+  "non_enhancing_tumour_core",
+  "peritumoral_oedema",
+  "enhancing_tumour"
+ ]
+}

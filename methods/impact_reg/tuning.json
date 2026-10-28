@@ -1,0 +1,55 @@
+{
+ "_note": "The settings tried for each IMPACT-Reg engine, the same on every family; each family keeps its best. 'base' removes the engine's linear stages (the presets become deformable only). The named starting points are the engines' authors' own per-task settings: ConvexAdam's Learn2Reg 2021 scripts (github.com/multimodallearning/convexAdam, l2r_2021_convexAdam_task1_docker.py for abdomen MR/CT, task2 for lung CT), FireANTs' EMPIRE10 tuning script (github.com/rohitrango/FireANTs, fireants/scripts/hyperparameter_tuning/tune_empire10.py). The IMPACT tries add a feature network to ConvexAdam's MIND (models.1), or change FireANTs_IMPACT's (models.0): a deep layer of TotalSegmentator's MR and CT model (TS/M852, as Elastix_IMPACT_Static), its early layers (TS/M732, as Elastix_IMPACT_Jacobian), or anatomix (as FireANTs_Anatomix).",
+ "ConvexAdam_Composite": {
+  "base": "--set linear=false",
+  "try": {
+   "default": "",
+   "adam-step-1": "--set learning_rate=1.0",
+   "authors-lung": "--set grid_spacing=4 --set displacement_half_width=6 --set iterations=50 --set regularization_weight=0.65 --set learning_rate=1.0",
+   "authors-abdomen-mrct": "--set grid_spacing=4 --set displacement_half_width=8 --set grid_shrink=3 --set iterations=40 --set regularization_weight=0.6 --set learning_rate=1.0",
+   "wider-search": "--set displacement_half_width=6",
+   "smoother": "--set regularization_weight=2.0",
+   "softer": "--set regularization_weight=0.75",
+   "ts-deep": "--set Predictor.Model.RegistrationNet.models.1={\"ref\":\"VBoussot/impact-torchscript-models:TS/M852.pt\",\"voxel_size\":[3.0,3.0,3.0],\"layers_mask\":\"0000001\",\"layers_weight\":1.0,\"pca\":8,\"distance\":\"L1\"}",
+   "ts-early": "--set Predictor.Model.RegistrationNet.models.1={\"ref\":\"VBoussot/impact-torchscript-models:TS/M732.pt\",\"voxel_size\":[3.0,3.0,3.0],\"layers_mask\":\"01\",\"layers_weight\":1.0,\"pca\":8,\"distance\":\"L1\"}",
+   "anatomix": "--set Predictor.Model.RegistrationNet.models.1={\"ref\":\"VBoussot/impact-torchscript-models:Anatomix/Anatomix.pt\",\"voxel_size\":[3.0,3.0,3.0],\"layers_mask\":\"1\",\"layers_weight\":1.0,\"pca\":8,\"distance\":\"L2\"}"
+  }
+ },
+ "FireANTs_SyN": {
+  "base": "--set linear_method=none",
+  "try": {
+   "default": "",
+   "authors-lung": "--set scales=[6,4,2,1] --set deformable_iterations=[200,150,75,25] --set affine_iterations=[200,150,75,25]",
+   "coarser-start": "--set scales=[8,4,2,1] --set deformable_iterations=[200,150,100,50] --set affine_iterations=[200,150,100,50]",
+   "window-3": "--set cc_kernel=3",
+   "window-7": "--set cc_kernel=7",
+   "smaller-step": "--set deformable_lr=0.1",
+   "smoother": "--set smooth_warp_sigma=1.0"
+  }
+ },
+ "Generic_Rigid_BSpline": {
+  "base": "--set parameter_maps=[Parameters_BSpline.txt]",
+  "try": {
+   "default": "",
+   "grid-8mm": "--set final_grid_spacing=8",
+   "grid-10mm": "--set final_grid_spacing=10",
+   "more-samples": "--set spatial_samples=5000",
+   "more-iterations": "--set max_iterations=1000",
+   "grid-10mm-more": "--set final_grid_spacing=10 --set spatial_samples=5000 --set max_iterations=1000"
+  }
+ },
+ "FireANTs_IMPACT": {
+  "base": "--set linear_method=none",
+  "try": {
+   "default": "",
+   "ts-deep": "--set Predictor.Model.RegistrationNet.models.0.ref=VBoussot/impact-torchscript-models:TS/M852.pt --set Predictor.Model.RegistrationNet.models.0.layers_mask=0000001",
+   "ts-early": "--set Predictor.Model.RegistrationNet.models.0.ref=VBoussot/impact-torchscript-models:TS/M732.pt --set Predictor.Model.RegistrationNet.models.0.layers_mask=01"
+  }
+ },
+ "FireANTs_Anatomix": {
+  "base": "--set linear_method=none",
+  "try": {
+   "default": ""
+  }
+ }
+}

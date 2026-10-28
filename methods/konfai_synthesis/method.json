@@ -1,0 +1,55 @@
+{
+ "title": "KonfAI synthesis app",
+ "task": "synthesis",
+ "device": "gpu",
+ "summary": "A KonfAI synthesis app run through konfai-apps: the variant names an app of fideus-labs/fidopt-synthesis, or one of Valentin Boussot's apps where it lives; the app writes the image of the target modality on the image's grid.",
+ "source": "https://huggingface.co/fideus-labs/fidopt-synthesis",
+ "version": "fideus-labs/fidopt-synthesis (private on Hugging Face for now)",
+ "licence": "Apache-2.0",
+ "paper": "",
+ "variant": "app",
+ "variants_only": true,
+ "variants": {
+  "ImpactSynth_MR": {
+   "title": "TotalSynth MR to CT, KonfAI app",
+   "app": "VBoussot/ImpactSynth:MR",
+   "summary": "TotalSynth's MRI-to-CT model, head to pelvis, a five-fold ensemble.",
+   "source": "https://huggingface.co/VBoussot/ImpactSynth",
+   "version": "ImpactSynth, MR",
+   "licence": "Apache-2.0",
+   "paper": "",
+   "modalities": [
+    "mr",
+    "ct"
+   ],
+   "trained_on": [
+    "DoseRAD2026_MRCT_Syn",
+    "SynthRAD2025_HN_MRCT_Syn",
+    "SynthRAD2025_MRCT_Syn",
+    "SynthRAD_BrainMRCT_Syn",
+    "SynthRAD_MRCT_Syn"
+   ],
+   "training_licence": "CC-BY-NC-4.0"
+  },
+  "ImpactSynth_CBCT": {
+   "title": "TotalSynth CBCT to CT, KonfAI app",
+   "app": "VBoussot/ImpactSynth:CBCT",
+   "summary": "TotalSynth's CBCT-to-CT model, head to pelvis, a five-fold ensemble.",
+   "source": "https://huggingface.co/VBoussot/ImpactSynth",
+   "version": "ImpactSynth, CBCT",
+   "licence": "Apache-2.0",
+   "paper": "",
+   "modalities": [
+    "cbct",
+    "ct"
+   ],
+   "trained_on": [
+    "SynthRAD2025_CBCTCT_Syn",
+    "SynthRAD2025_HN_CBCTCT_Syn",
+    "SynthRAD_BrainCBCTCT_Syn",
+    "SynthRAD_CBCTCT_Syn"
+   ],
+   "training_licence": "CC-BY-NC-4.0"
+  }
+ }
+}

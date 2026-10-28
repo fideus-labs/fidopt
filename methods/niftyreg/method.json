@@ -1,0 +1,17 @@
+{
+ "title": "NiftyReg",
+ "device": "cpu",
+ "dimensions": [
+  2,
+  3
+ ],
+ "summary": "reg_f3d with its defaults (cubic B-spline, NMI), from the corpus's rigidly aligned pair.",
+ "source": "https://github.com/KCL-BMEIS/niftyreg",
+ "app": "fideus-labs/fidopt-registration:NiftyReg",
+ "set": ["registration={registration}"],
+ "version": "v2.0.0 (ee6a92d)",
+ "licence": "BSD-3-Clause",
+ "paper": "Modat et al., Computer Methods and Programs in Biomedicine 2010",
+ "max_side": 2048,
+ "rigid": true
+}

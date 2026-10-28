@@ -1,0 +1,8 @@
+// The documentation at https://docs.fidopt.io: the Sphinx build of this folder (.github/workflows/website.yml)
+{
+  "name": "fidopt-docs",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "../_build/docs" },
+  "routes": [{ "pattern": "docs.fidopt.io", "custom_domain": true }],
+  "previews": {}
+}

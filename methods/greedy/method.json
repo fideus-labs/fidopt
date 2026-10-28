@@ -1,0 +1,17 @@
+{
+ "title": "greedy",
+ "device": "cpu",
+ "dimensions": [
+  2,
+  3
+ ],
+ "summary": "greedy's deformable Quick Start command as first written (2019): NCC on a 2x2x2 window, 100x50x10 iterations, default smoothing; one intensity space, as its reference advises (NMI does not work very well for deformable registration).",
+ "source": "https://github.com/pyushkevich/greedy",
+ "app": "fideus-labs/fidopt-registration:Greedy",
+ "set": ["registration={registration}", "modalities=[{fixed_modality},{moving_modality}]"],
+ "version": "picsl_greedy 1.4.0.3",
+ "licence": "Apache-2.0",
+ "paper": "Yushkevich et al., Alzheimer's & Dementia 2016",
+ "monomodal": true,
+ "rigid": true
+}

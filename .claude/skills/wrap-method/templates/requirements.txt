@@ -1,0 +1,2 @@
+SimpleITK
+# the authors' packages, pinned at the versions the pin needs, e.g. unigradicon==1.0.5

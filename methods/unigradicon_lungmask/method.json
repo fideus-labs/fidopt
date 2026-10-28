@@ -1,0 +1,21 @@
+{
+ "title": "uniGradICON (lung masks)",
+ "device": "gpu",
+ "modalities": [
+  "ct"
+ ],
+ "anatomy": [
+  "lung"
+ ],
+ "masks": "required",
+ "summary": "uniGradICON with its authors' lung protocol: each image multiplied by its lung mask. The field means nothing outside the lungs.",
+ "source": "https://github.com/uncbiag/uniGradICON",
+ "set": [
+  "masks=true"
+ ],
+ "app": "fideus-labs/fidopt-registration:UniGradICON",
+ "adapter": true,
+ "version": "unigradicon 1.0.5, weights 1.0",
+ "licence": "Apache-2.0",
+ "paper": "Tian et al., MICCAI 2024"
+}
