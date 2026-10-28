@@ -1,0 +1,402 @@
+[
+ {
+  "case": "CLINIC_0014",
+  "seconds": 12.29,
+  "ram_mb": 2933,
+  "vram_mb": 12096,
+  "structures": 3,
+  "spacing": [
+   0.782,
+   0.782,
+   0.800049
+  ],
+  "per_structure": {
+   "sacrum": [
+    0.91784,
+    1.7568,
+    0.88269
+   ],
+   "hip_left": [
+    0.89693,
+    3.128,
+    0.78864
+   ],
+   "hip_right": [
+    0.91208,
+    2.5991,
+    0.84041
+   ]
+  },
+  "dice": 0.9089499999999999,
+  "sdice": 0.8372466666666667,
+  "hd95": 2.4946333333333333,
+  "of": 3,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "4ba4cd2296728fe9",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "CLINIC_0030",
+  "seconds": 12.75,
+  "ram_mb": 2951,
+  "vram_mb": 14092,
+  "structures": 3,
+  "spacing": [
+   0.911,
+   0.911,
+   0.801025
+  ],
+  "per_structure": {
+   "sacrum": [
+    0.9297,
+    2.0371,
+    0.91663
+   ],
+   "hip_left": [
+    0.91572,
+    2.9901,
+    0.84049
+   ],
+   "hip_right": [
+    0.91735,
+    3.0157,
+    0.86677
+   ]
+  },
+  "dice": 0.9209233333333332,
+  "sdice": 0.8746300000000001,
+  "hd95": 2.6809666666666665,
+  "of": 3,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "72ab75bd0e05c5f9",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "CLINIC_0040",
+  "seconds": 15.21,
+  "ram_mb": 2932,
+  "vram_mb": 12096,
+  "structures": 3,
+  "spacing": [
+   0.782,
+   0.782,
+   0.79895
+  ],
+  "per_structure": {
+   "sacrum": [
+    0.89957,
+    3.128,
+    0.85156
+   ],
+   "hip_left": [
+    0.91999,
+    3.845,
+    0.83992
+   ],
+   "hip_right": [
+    0.90253,
+    13.2612,
+    0.79251
+   ]
+  },
+  "dice": 0.9073633333333334,
+  "sdice": 0.8279966666666666,
+  "hd95": 6.7447333333333335,
+  "of": 3,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "6c34091d59abe97f",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "CLINIC_0043",
+  "seconds": 20.48,
+  "ram_mb": 3457,
+  "vram_mb": 15982,
+  "structures": 3,
+  "spacing": [
+   0.976,
+   0.976,
+   0.801025
+  ],
+  "per_structure": {
+   "sacrum": [
+    0.92906,
+    3.1886,
+    0.90682
+   ],
+   "hip_left": [
+    0.93856,
+    1.8759,
+    0.925
+   ],
+   "hip_right": [
+    0.92265,
+    3.096,
+    0.89397
+   ]
+  },
+  "dice": 0.93009,
+  "sdice": 0.9085966666666666,
+  "hd95": 2.720166666666666,
+  "of": 3,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "a68c67303cbe95d6",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "CLINIC_0055",
+  "seconds": 19.28,
+  "ram_mb": 3579,
+  "vram_mb": 15204,
+  "structures": 3,
+  "spacing": [
+   0.976,
+   0.976,
+   0.79895
+  ],
+  "per_structure": {
+   "sacrum": [
+    0.92955,
+    2.7659,
+    0.91881
+   ],
+   "hip_left": [
+    0.92524,
+    1.8724,
+    0.89375
+   ],
+   "hip_right": [
+    0.90138,
+    2.8738,
+    0.86105
+   ]
+  },
+  "dice": 0.9187233333333333,
+  "sdice": 0.8912033333333333,
+  "hd95": 2.5040333333333336,
+  "of": 3,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "876f2b239324d341",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "CLINIC_0066",
+  "seconds": 13.95,
+  "ram_mb": 2947,
+  "vram_mb": 13614,
+  "structures": 3,
+  "spacing": [
+   0.881,
+   0.881,
+   0.801025
+  ],
+  "per_structure": {
+   "sacrum": [
+    0.94214,
+    1.1907,
+    0.94748
+   ],
+   "hip_left": [
+    0.87187,
+    6.7923,
+    0.78049
+   ],
+   "hip_right": [
+    0.89095,
+    104.0059,
+    0.80151
+   ]
+  },
+  "dice": 0.9016533333333334,
+  "sdice": 0.84316,
+  "hd95": 37.329633333333334,
+  "of": 3,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "2832c9e298f70574",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "CLINIC_0070",
+  "seconds": 10.09,
+  "ram_mb": 2865,
+  "vram_mb": 9224,
+  "structures": 3,
+  "spacing": [
+   0.64,
+   0.64,
+   0.799927
+  ],
+  "per_structure": {
+   "sacrum": [
+    0.91573,
+    1.5999,
+    0.89037
+   ],
+   "hip_left": [
+    0.90206,
+    5.12,
+    0.84746
+   ],
+   "hip_right": [
+    0.85143,
+    11.9311,
+    0.73517
+   ]
+  },
+  "dice": 0.8897400000000001,
+  "sdice": 0.8243333333333333,
+  "hd95": 6.217,
+  "of": 3,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "64db0145d9b8ef8f",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "CLINIC_0075",
+  "seconds": 20.98,
+  "ram_mb": 2980,
+  "vram_mb": 12836,
+  "structures": 3,
+  "spacing": [
+   0.78125,
+   0.78125,
+   0.799988
+  ],
+  "per_structure": {
+   "sacrum": [
+    0.90943,
+    2.8378,
+    0.87795
+   ],
+   "hip_left": [
+    0.94168,
+    1.5625,
+    0.90044
+   ],
+   "hip_right": [
+    0.93218,
+    1.7469,
+    0.8751
+   ]
+  },
+  "dice": 0.9277633333333334,
+  "sdice": 0.8844966666666666,
+  "hd95": 2.0490666666666666,
+  "of": 3,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "e5d29e8aec10439b",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "CLINIC_0083",
+  "seconds": 14.31,
+  "ram_mb": 2898,
+  "vram_mb": 10660,
+  "structures": 3,
+  "spacing": [
+   0.736,
+   0.736,
+   0.801025
+  ],
+  "per_structure": {
+   "sacrum": [
+    0.85479,
+    3.8709,
+    0.80712
+   ],
+   "hip_left": [
+    0.90787,
+    2.8255,
+    0.8145
+   ],
+   "hip_right": [
+    0.90238,
+    2.6268,
+    0.81158
+   ]
+  },
+  "dice": 0.8883466666666666,
+  "sdice": 0.8110666666666667,
+  "hd95": 3.1077333333333335,
+  "of": 3,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "c62c83a3ffb9738c",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "CLINIC_0087",
+  "seconds": 12.59,
+  "ram_mb": 3124,
+  "vram_mb": 12096,
+  "structures": 3,
+  "spacing": [
+   0.782,
+   0.782,
+   0.800049
+  ],
+  "per_structure": {
+   "sacrum": [
+    0.91928,
+    2.4001,
+    0.89057
+   ],
+   "hip_left": [
+    0.90619,
+    2.2118,
+    0.8225
+   ],
+   "hip_right": [
+    0.8413,
+    5.0186,
+    0.6721
+   ]
+  },
+  "dice": 0.8889233333333334,
+  "sdice": 0.7950566666666666,
+  "hd95": 3.2101666666666673,
+  "of": 3,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "a8ec9d2f41a207b8",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

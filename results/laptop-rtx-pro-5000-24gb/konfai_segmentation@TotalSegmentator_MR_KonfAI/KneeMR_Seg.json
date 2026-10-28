@@ -1,0 +1,1377 @@
+[
+ {
+  "case": "010_027/fixed",
+  "seconds": 4.18,
+  "ram_mb": 2265,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.91593,
+    7.2384,
+    0.59084
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.18318600000000002,
+  "sdice": 0.11816800000000001,
+  "hd95": 7.2384,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "16ee5d888cdd2822",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "038_186/fixed",
+  "seconds": 3.73,
+  "ram_mb": 2065,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.92801,
+    6.4705,
+    0.64737
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.185602,
+  "sdice": 0.129474,
+  "hd95": 6.4705,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "85119fa92cf25237",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "045_309/fixed",
+  "seconds": 3.82,
+  "ram_mb": 2079,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.90708,
+    8.1421,
+    0.59351
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.181416,
+  "sdice": 0.118702,
+  "hd95": 8.1421,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "637a525640691376",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "046_348/fixed",
+  "seconds": 3.87,
+  "ram_mb": 2079,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.92566,
+    3.8061,
+    0.51946
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.18513200000000002,
+  "sdice": 0.10389200000000001,
+  "hd95": 3.8061,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "cf6fc15ea49340f6",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "064_284/fixed",
+  "seconds": 4.28,
+  "ram_mb": 2300,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.93455,
+    4.1726,
+    0.66595
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.18691,
+  "sdice": 0.13319,
+  "hd95": 4.1726,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "8b3afa59dff88a75",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "081_217/fixed",
+  "seconds": 5.23,
+  "ram_mb": 1949,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.91748,
+    7.1274,
+    0.62705
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.183496,
+  "sdice": 0.12541,
+  "hd95": 7.1274,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "185238851acf2aea",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "096_423/fixed",
+  "seconds": 5.48,
+  "ram_mb": 2100,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.93481,
+    3.3411,
+    0.65019
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.18696200000000002,
+  "sdice": 0.13003800000000001,
+  "hd95": 3.3411,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "21fa82d6e72eb958",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "098_379/fixed",
+  "seconds": 5.38,
+  "ram_mb": 2101,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.9224,
+    3.664,
+    0.60288
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.18448,
+  "sdice": 0.12057599999999999,
+  "hd95": 3.664,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "dd1e25cb65f168f7",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "114_011/fixed",
+  "seconds": 5.28,
+  "ram_mb": 2079,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.91773,
+    5.8217,
+    0.55088
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.18354600000000001,
+  "sdice": 0.11017600000000001,
+  "hd95": 5.8217,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "32bb85134530b2ae",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "125_219/fixed",
+  "seconds": 4.84,
+  "ram_mb": 2108,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.92651,
+    4.8529,
+    0.57703
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.185302,
+  "sdice": 0.11540600000000001,
+  "hd95": 4.8529,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "e16e64204aaeddc7",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "152_488/fixed",
+  "seconds": 5.13,
+  "ram_mb": 2079,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.93779,
+    4.6117,
+    0.68123
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.187558,
+  "sdice": 0.136246,
+  "hd95": 4.6117,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "c91f1ed91fff2b1f",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "207_453/fixed",
+  "seconds": 4.58,
+  "ram_mb": 2079,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.9115,
+    6.8903,
+    0.56798
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.1823,
+  "sdice": 0.113596,
+  "hd95": 6.8903,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "785c46414feaea78",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "215_345/fixed",
+  "seconds": 4.08,
+  "ram_mb": 2079,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.93531,
+    2.3678,
+    0.59052
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.187062,
+  "sdice": 0.11810400000000001,
+  "hd95": 2.3678,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "cfff8a1cfec64122",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "252_305/fixed",
+  "seconds": 4.03,
+  "ram_mb": 2289,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.94412,
+    2.4457,
+    0.6638
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.188824,
+  "sdice": 0.13276,
+  "hd95": 2.4457,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "f5a209203a4f3603",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "256_034/fixed",
+  "seconds": 3.88,
+  "ram_mb": 2079,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.9309,
+    3.3613,
+    0.60016
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.18617999999999998,
+  "sdice": 0.120032,
+  "hd95": 3.3613,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "6dd433aafd23ecf5",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "263_107/fixed",
+  "seconds": 3.83,
+  "ram_mb": 2079,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.92761,
+    4.791,
+    0.61862
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.18552200000000002,
+  "sdice": 0.12372399999999999,
+  "hd95": 4.791,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "fab8446479de8a71",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "289_343/fixed",
+  "seconds": 3.93,
+  "ram_mb": 2079,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.93045,
+    2.9109,
+    0.59374
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.18609,
+  "sdice": 0.118748,
+  "hd95": 2.9109,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "94629ef7c796e486",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "333_403/fixed",
+  "seconds": 4.48,
+  "ram_mb": 2183,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.93677,
+    2.5567,
+    0.61239
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.187354,
+  "sdice": 0.122478,
+  "hd95": 2.5567,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "d3a8320168ee731d",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "349_043/fixed",
+  "seconds": 5.64,
+  "ram_mb": 2079,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.87907,
+    6.0647,
+    0.45854
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.175814,
+  "sdice": 0.091708,
+  "hd95": 6.0647,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "1276e2d1586a52f1",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "367_080/fixed",
+  "seconds": 5.38,
+  "ram_mb": 2079,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.93107,
+    3.2236,
+    0.60516
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.186214,
+  "sdice": 0.121032,
+  "hd95": 3.2236,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "5da6dc15dd94b853",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "392_049/fixed",
+  "seconds": 5.08,
+  "ram_mb": 2079,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.92194,
+    5.9368,
+    0.65998
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.184388,
+  "sdice": 0.131996,
+  "hd95": 5.9368,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "87396c531dbf87d3",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "420_201/fixed",
+  "seconds": 4.93,
+  "ram_mb": 2130,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.93693,
+    2.1,
+    0.66306
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.187386,
+  "sdice": 0.132612,
+  "hd95": 2.1,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "aec57ec1d650f6b4",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "428_003/fixed",
+  "seconds": 4.98,
+  "ram_mb": 2265,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.93925,
+    2.6463,
+    0.6819
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.18785000000000002,
+  "sdice": 0.13638,
+  "hd95": 2.6463,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "0d9132756f14776e",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "466_235/fixed",
+  "seconds": 4.08,
+  "ram_mb": 2079,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.92444,
+    3.1096,
+    0.50856
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.184888,
+  "sdice": 0.101712,
+  "hd95": 3.1096,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "bebdb656499965a3",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "484_283/fixed",
+  "seconds": 4.07,
+  "ram_mb": 2079,
+  "vram_mb": 3410,
+  "structures": 1,
+  "spacing": [
+   0.7,
+   0.364583,
+   0.364583
+  ],
+  "per_structure": {
+   "femur_right": [
+    0.94393,
+    2.1314,
+    0.70003
+   ],
+   "femoral_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "tibia": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medial_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_tibial_cartilage": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.188786,
+  "sdice": 0.14000600000000002,
+  "hd95": 2.1314,
+  "of": 5,
+  "missing": [
+   "femoral_cartilage",
+   "lateral_tibial_cartilage",
+   "medial_tibial_cartilage",
+   "tibia"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "b00b31f7a98bb9b2",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

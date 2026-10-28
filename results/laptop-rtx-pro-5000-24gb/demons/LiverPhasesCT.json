@@ -1,0 +1,1217 @@
+[
+ {
+  "case": "P0009",
+  "seconds": 18.87,
+  "ram_mb": 3123,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.028508812657721913,
+  "folds": 0.0,
+  "sdlogj_body": 0.049010651902973094,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.9455,
+    5.0
+   ]
+  },
+  "dice": 0.9454982436010629,
+  "dice_before": 0.9335579069884808,
+  "per_label_lesion": {
+   "1": [
+    0.80642,
+    7.0
+   ]
+  },
+  "dice_lesion": 0.8064168105170672,
+  "dice_before_lesion": 0.8868252043990871,
+  "hd95": 5.0,
+  "labels_lost": 0,
+  "hd95_lesion": 7.0,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "67e401d72505063b",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0026",
+  "seconds": 14.49,
+  "ram_mb": 2505,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.030983637730541927,
+  "folds": 0.0,
+  "sdlogj_body": 0.047898283509471624,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.94991,
+    4.1231
+   ]
+  },
+  "dice": 0.9499054983961515,
+  "dice_before": 0.9527803929061671,
+  "per_label_lesion": {
+   "1": [
+    0.73203,
+    14.2478
+   ]
+  },
+  "dice_lesion": 0.7320294689670018,
+  "dice_before_lesion": 0.7362279389675446,
+  "hd95": 4.123105625617661,
+  "labels_lost": 0,
+  "hd95_lesion": 14.247806848775006,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "da395e68033f5a92",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0032",
+  "seconds": 17.12,
+  "ram_mb": 3019,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.036163564888750346,
+  "folds": 0.0,
+  "sdlogj_body": 0.05211767226578357,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.95546,
+    4.1231
+   ]
+  },
+  "dice": 0.9554582649551597,
+  "dice_before": 0.9402239159328354,
+  "per_label_lesion": {
+   "1": [
+    0.78363,
+    22.6495
+   ]
+  },
+  "dice_lesion": 0.7836262349282599,
+  "dice_before_lesion": 0.7695757851507763,
+  "hd95": 4.123105625617661,
+  "labels_lost": 0,
+  "hd95_lesion": 22.64950330581225,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "61ccd7388cb3c46f",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0050",
+  "seconds": 23.75,
+  "ram_mb": 3900,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.029437329594521375,
+  "folds": 0.0,
+  "sdlogj_body": 0.04488055012620073,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.94262,
+    4.1231
+   ]
+  },
+  "dice": 0.9426187011468093,
+  "dice_before": 0.9538691512805845,
+  "per_label_lesion": {
+   "1": [
+    0.46579,
+    6.0
+   ]
+  },
+  "dice_lesion": 0.46578684709627444,
+  "dice_before_lesion": 0.6090530802999568,
+  "hd95": 4.123105625617661,
+  "labels_lost": 0,
+  "hd95_lesion": 6.0,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "d1a896a0856c4bcd",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0058",
+  "seconds": 22.93,
+  "ram_mb": 4073,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.03584685457917425,
+  "folds": 0.0,
+  "sdlogj_body": 0.05456383910288801,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.89688,
+    9.434
+   ]
+  },
+  "dice": 0.8968844602941342,
+  "dice_before": 0.8726580871303831,
+  "per_label_lesion": {
+   "1": [
+    0.49258,
+    6.0
+   ]
+  },
+  "dice_lesion": 0.49257768691082815,
+  "dice_before_lesion": 0.6461208629474661,
+  "hd95": 9.433981132056603,
+  "labels_lost": 0,
+  "hd95_lesion": 6.0,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "962b395b762c29a7",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0060",
+  "seconds": 25.84,
+  "ram_mb": 4529,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.035175205523007194,
+  "folds": 0.0,
+  "sdlogj_body": 0.05354716281656279,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.91638,
+    15.0665
+   ]
+  },
+  "dice": 0.9163767827489858,
+  "dice_before": 0.8225179079839392,
+  "per_label_lesion": {
+   "1": [
+    0.88353,
+    7.874
+   ]
+  },
+  "dice_lesion": 0.8835255808304691,
+  "dice_before_lesion": 0.8283154486056478,
+  "hd95": 15.066519173319364,
+  "labels_lost": 0,
+  "hd95_lesion": 7.874007874011811,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "beccf4203408325a",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0064",
+  "seconds": 10.15,
+  "ram_mb": 1766,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0242809094352936,
+  "folds": 0.0,
+  "sdlogj_body": 0.04563009447159999,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.90074,
+    4.1231
+   ]
+  },
+  "dice": 0.9007370605770028,
+  "dice_before": 0.8638318434855609,
+  "per_label_lesion": {
+   "1": [
+    0.67886,
+    5.4772
+   ]
+  },
+  "dice_lesion": 0.6788568660822291,
+  "dice_before_lesion": 0.5782725211470512,
+  "hd95": 4.123105625617661,
+  "labels_lost": 0,
+  "hd95_lesion": 5.477225575051661,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "e0ba56496e37e8e6",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0079",
+  "seconds": 53.72,
+  "ram_mb": 9116,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.03458526112376933,
+  "folds": 0.0,
+  "sdlogj_body": 0.05083289707526642,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.94321,
+    6.3246
+   ]
+  },
+  "dice": 0.9432108688056537,
+  "dice_before": 0.9415590239227098,
+  "per_label_lesion": {
+   "1": [
+    0.77212,
+    10.247
+   ]
+  },
+  "dice_lesion": 0.772121262805961,
+  "dice_before_lesion": 0.7842946826254593,
+  "hd95": 6.324555320336759,
+  "labels_lost": 0,
+  "hd95_lesion": 10.246950765959598,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "525ffe717a99a9dd",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0094",
+  "seconds": 19.92,
+  "ram_mb": 3586,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.026171859934111946,
+  "folds": 0.0,
+  "sdlogj_body": 0.04700789855735099,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.95625,
+    4.899
+   ]
+  },
+  "dice": 0.9562546751257777,
+  "dice_before": 0.9417994021691122,
+  "per_label_lesion": {
+   "1": [
+    0.77739,
+    7.874
+   ]
+  },
+  "dice_lesion": 0.777388321277393,
+  "dice_before_lesion": 0.8351831726187422,
+  "hd95": 4.898979485566356,
+  "labels_lost": 0,
+  "hd95_lesion": 7.874007874011811,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "690f68c604c23a0f",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0101",
+  "seconds": 43.41,
+  "ram_mb": 7264,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.025860511230944946,
+  "folds": 0.0,
+  "sdlogj_body": 0.046069367798277826,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.93793,
+    7.0711
+   ]
+  },
+  "dice": 0.9379290171024889,
+  "dice_before": 0.9285096366760133,
+  "per_label_lesion": {
+   "1": [
+    0.70887,
+    4.4721
+   ]
+  },
+  "dice_lesion": 0.708871231093744,
+  "dice_before_lesion": 0.769064281081955,
+  "hd95": 7.0710678118654755,
+  "labels_lost": 0,
+  "hd95_lesion": 4.47213595499958,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "ff34174f5359c83a",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0109",
+  "seconds": 59.59,
+  "ram_mb": 10413,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.029852603783025792,
+  "folds": 0.0,
+  "sdlogj_body": 0.04847693680897339,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.97563,
+    5.0
+   ]
+  },
+  "dice": 0.9756274603545275,
+  "dice_before": 0.9561276687513517,
+  "per_label_lesion": {
+   "1": [
+    0.71842,
+    8.2462
+   ]
+  },
+  "dice_lesion": 0.7184168012938287,
+  "dice_before_lesion": 0.6933028005812921,
+  "hd95": 5.0,
+  "labels_lost": 0,
+  "hd95_lesion": 8.246211251235321,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "2a2ed3586bffa056",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0116",
+  "seconds": 18.03,
+  "ram_mb": 2994,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.034897105825428855,
+  "folds": 0.0,
+  "sdlogj_body": 0.054381032063168994,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.95396,
+    4.5826
+   ]
+  },
+  "dice": 0.953958883616634,
+  "dice_before": 0.7969923033621125,
+  "per_label_lesion": {
+   "1": [
+    0.77769,
+    7.3485
+   ]
+  },
+  "dice_lesion": 0.7776876356715877,
+  "dice_before_lesion": 0.6194810395524458,
+  "hd95": 4.58257569495584,
+  "labels_lost": 0,
+  "hd95_lesion": 7.3484692283495345,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "351cf8cc52c73e51",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0142",
+  "seconds": 57.45,
+  "ram_mb": 9894,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.031459440511013896,
+  "folds": 0.0,
+  "sdlogj_body": 0.055554869586033846,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.94957,
+    9.0
+   ]
+  },
+  "dice": 0.9495743958438898,
+  "dice_before": 0.9116433006618473,
+  "per_label_lesion": {
+   "1": [
+    0.81971,
+    9.0
+   ]
+  },
+  "dice_lesion": 0.819709236023927,
+  "dice_before_lesion": 0.7981792520173177,
+  "hd95": 9.0,
+  "labels_lost": 0,
+  "hd95_lesion": 9.0,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "980d814c550e1920",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0149",
+  "seconds": 35.46,
+  "ram_mb": 6496,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0378956000873002,
+  "folds": 0.0,
+  "sdlogj_body": 0.053634380453190154,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.94407,
+    8.544
+   ]
+  },
+  "dice": 0.9440728227220396,
+  "dice_before": 0.8825978821385407,
+  "per_label_lesion": {
+   "1": [
+    0.85597,
+    9.2736
+   ]
+  },
+  "dice_lesion": 0.855973315143235,
+  "dice_before_lesion": 0.7939766160547687,
+  "hd95": 8.54400374531753,
+  "labels_lost": 0,
+  "hd95_lesion": 9.273618495495704,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "b47facb59b38d68c",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0159",
+  "seconds": 25.59,
+  "ram_mb": 4582,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.026968650342843396,
+  "folds": 0.0,
+  "sdlogj_body": 0.0460163278997942,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.9548,
+    7.0711
+   ]
+  },
+  "dice": 0.9547955521989513,
+  "dice_before": 0.9177416287656921,
+  "per_label_lesion": {
+   "1": [
+    0.79648,
+    5.4772
+   ]
+  },
+  "dice_lesion": 0.7964792923333762,
+  "dice_before_lesion": 0.8402498884437395,
+  "hd95": 7.0710678118654755,
+  "labels_lost": 0,
+  "hd95_lesion": 5.477225575051661,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "66c628b223047ca3",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0166",
+  "seconds": 55.07,
+  "ram_mb": 9327,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.026356605627710444,
+  "folds": 0.0,
+  "sdlogj_body": 0.045132848140126094,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.97183,
+    4.0
+   ]
+  },
+  "dice": 0.9718270838133706,
+  "dice_before": 0.9333820753689637,
+  "per_label_lesion": {
+   "1": [
+    0.66425,
+    3.3166
+   ]
+  },
+  "dice_lesion": 0.6642520826193103,
+  "dice_before_lesion": 0.4138915319441137,
+  "hd95": 4.0,
+  "labels_lost": 0,
+  "hd95_lesion": 3.3166247903554,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "0648abc7dc3d7499",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0176",
+  "seconds": 55.84,
+  "ram_mb": 9327,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.03707454590473246,
+  "folds": 0.0,
+  "sdlogj_body": 0.06161810659078347,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.90553,
+    20.2731
+   ]
+  },
+  "dice": 0.9055302851872638,
+  "dice_before": 0.7944889894933893,
+  "per_label_lesion": {
+   "1": [
+    0.68986,
+    12.6886
+   ]
+  },
+  "dice_lesion": 0.6898555871626929,
+  "dice_before_lesion": 0.627572262047322,
+  "hd95": 20.273134932713294,
+  "labels_lost": 0,
+  "hd95_lesion": 12.68857754044952,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "f3b6c9e9e75ac01d",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0187",
+  "seconds": 48.77,
+  "ram_mb": 8579,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.028319587584652695,
+  "folds": 0.0,
+  "sdlogj_body": 0.05183335659499087,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.97835,
+    3.1623
+   ]
+  },
+  "dice": 0.9783450883890465,
+  "dice_before": 0.9552742087600663,
+  "per_label_lesion": {
+   "1": [
+    0.8236,
+    4.899
+   ]
+  },
+  "dice_lesion": 0.8236049627069403,
+  "dice_before_lesion": 0.8159059973001345,
+  "hd95": 3.1622776601683795,
+  "labels_lost": 0,
+  "hd95_lesion": 4.898979485566356,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "a6b4ff6ce8defa0a",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0206",
+  "seconds": 32.33,
+  "ram_mb": 5500,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.042760688617843615,
+  "folds": 0.0,
+  "sdlogj_body": 0.06626483193181514,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.93112,
+    8.6023
+   ]
+  },
+  "dice": 0.9311216934210256,
+  "dice_before": 0.8013020250475963,
+  "per_label_lesion": {
+   "1": [
+    0.88259,
+    4.2426
+   ]
+  },
+  "dice_lesion": 0.8825900391194137,
+  "dice_before_lesion": 0.7290533340164803,
+  "hd95": 8.602325267042627,
+  "labels_lost": 0,
+  "hd95_lesion": 4.242640687119285,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "247b2db812c358a6",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0207",
+  "seconds": 28.41,
+  "ram_mb": 4647,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.031745863100135246,
+  "folds": 0.0,
+  "sdlogj_body": 0.04518732039140851,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.98108,
+    2.0
+   ]
+  },
+  "dice": 0.9810794983174089,
+  "dice_before": 0.8982053535957283,
+  "per_label_lesion": {
+   "1": [
+    0.72588,
+    8.0
+   ]
+  },
+  "dice_lesion": 0.7258832011552874,
+  "dice_before_lesion": 0.5282554125113347,
+  "hd95": 2.0,
+  "labels_lost": 0,
+  "hd95_lesion": 8.0,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "dd2250fe7d737e91",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0219",
+  "seconds": 28.77,
+  "ram_mb": 5158,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.036558832420275834,
+  "folds": 0.0,
+  "sdlogj_body": 0.05567125366111661,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.95088,
+    6.1644
+   ]
+  },
+  "dice": 0.9508823008787396,
+  "dice_before": 0.9677335025574053,
+  "per_label_lesion": {
+   "1": [
+    0.81845,
+    8.0623
+   ]
+  },
+  "dice_lesion": 0.8184471533155031,
+  "dice_before_lesion": 0.8580916568415975,
+  "hd95": 6.164414002968976,
+  "labels_lost": 0,
+  "hd95_lesion": 8.06225774829855,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "cc3415c9c558b730",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0224",
+  "seconds": 27.8,
+  "ram_mb": 4858,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.043254150374039006,
+  "folds": 0.0,
+  "sdlogj_body": 0.05300370758576628,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.96308,
+    4.0
+   ]
+  },
+  "dice": 0.9630753037966835,
+  "dice_before": 0.870203656992265,
+  "per_label_lesion": {
+   "1": [
+    0.78626,
+    6.0828
+   ]
+  },
+  "dice_lesion": 0.7862607212195405,
+  "dice_before_lesion": 0.6900276450468377,
+  "hd95": 4.0,
+  "labels_lost": 0,
+  "hd95_lesion": 6.082762530298219,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "b4a856dad6fb91d9",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0235",
+  "seconds": 31.58,
+  "ram_mb": 5207,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.032621880317972585,
+  "folds": 0.0,
+  "sdlogj_body": 0.0498366478839713,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.96244,
+    4.6904
+   ]
+  },
+  "dice": 0.9624425605419625,
+  "dice_before": 0.9662104028158056,
+  "per_label_lesion": {
+   "1": [
+    0.70848,
+    10.6301
+   ]
+  },
+  "dice_lesion": 0.7084846588602822,
+  "dice_before_lesion": 0.7816369789156906,
+  "hd95": 4.69041575982343,
+  "labels_lost": 0,
+  "hd95_lesion": 10.63014581273465,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "1a8787bd5dabda4d",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0238",
+  "seconds": 26.15,
+  "ram_mb": 4491,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.03061219640442313,
+  "folds": 0.0,
+  "sdlogj_body": 0.05003866888080145,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.95893,
+    4.0
+   ]
+  },
+  "dice": 0.9589281120919746,
+  "dice_before": 0.9347850242571252,
+  "per_label_lesion": {
+   "1": [
+    0.58997,
+    7.8102
+   ]
+  },
+  "dice_lesion": 0.5899661615720195,
+  "dice_before_lesion": 0.35132306777161587,
+  "hd95": 4.0,
+  "labels_lost": 0,
+  "hd95_lesion": 7.810249675906654,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "eaa890bbe1e8b5be",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0254",
+  "seconds": 33.37,
+  "ram_mb": 5832,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.030102073889441024,
+  "folds": 0.0,
+  "sdlogj_body": 0.04889463113722631,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.95394,
+    5.6569
+   ]
+  },
+  "dice": 0.953940669238459,
+  "dice_before": 0.958662424713084,
+  "per_label_lesion": {
+   "1": [
+    0.73435,
+    8.6023
+   ]
+  },
+  "dice_lesion": 0.734346465947832,
+  "dice_before_lesion": 0.7162205855962258,
+  "hd95": 5.656854249492381,
+  "labels_lost": 0,
+  "hd95_lesion": 8.602325267042627,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "2cf9c32db26359db",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0262",
+  "seconds": 35.23,
+  "ram_mb": 5777,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.028148272270882464,
+  "folds": 0.0,
+  "sdlogj_body": 0.04046555446667828,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.98507,
+    2.0
+   ]
+  },
+  "dice": 0.9850746092842976,
+  "dice_before": 0.9349447779009062,
+  "per_label_lesion": {
+   "1": [
+    0.94739,
+    3.7417
+   ]
+  },
+  "dice_lesion": 0.9473858317907059,
+  "dice_before_lesion": 0.9235967091802809,
+  "hd95": 2.0,
+  "labels_lost": 0,
+  "hd95_lesion": 3.7416573867739413,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "bd7c145d7abec618",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0276",
+  "seconds": 24.93,
+  "ram_mb": 4388,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0459091920152544,
+  "folds": 3.439481141137295e-07,
+  "sdlogj_body": 0.0594886625918912,
+  "folds_body": 9.455099195164765e-07,
+  "per_label": {
+   "1": [
+    0.93801,
+    7.2111
+   ]
+  },
+  "dice": 0.9380091682270578,
+  "dice_before": 0.8484305027020002,
+  "per_label_lesion": {
+   "1": [
+    0.60036,
+    17.1172
+   ]
+  },
+  "dice_lesion": 0.6003637896275553,
+  "dice_before_lesion": 0.4664226246453679,
+  "hd95": 7.211102550927978,
+  "labels_lost": 0,
+  "hd95_lesion": 17.11724276862369,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "0c90f49fed28a554",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

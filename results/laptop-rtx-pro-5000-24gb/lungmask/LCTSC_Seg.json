@@ -1,0 +1,1298 @@
+[
+ {
+  "case": "Test-S1-101_Test-S1-103/fixed",
+  "seconds": 46.36,
+  "ram_mb": 3640,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   3.0
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.97835,
+    3.1549,
+    0.90986
+   ],
+   "lung_right": [
+    0.97818,
+    4.3054,
+    0.90023
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.39130600000000004,
+  "sdice": 0.362018,
+  "hd95": 3.73015,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "fd866346a1a92f0a",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S1-101_Test-S1-103/moving",
+  "seconds": 57.14,
+  "ram_mb": 3464,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   3.0
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.97335,
+    4.6258,
+    0.90613
+   ],
+   "lung_right": [
+    0.97777,
+    3.0,
+    0.89994
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.390224,
+  "sdice": 0.36121400000000004,
+  "hd95": 3.8129,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "fd866346a1a92f0a",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S1-104_Test-S1-102/fixed",
+  "seconds": 49.81,
+  "ram_mb": 3647,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   3.0
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.97366,
+    3.5798,
+    0.90029
+   ],
+   "lung_right": [
+    0.97684,
+    7.6272,
+    0.90553
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.3901,
+  "sdice": 0.361164,
+  "hd95": 5.6035,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "bb7e6ccf3006cea2",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S1-104_Test-S1-102/moving",
+  "seconds": 59.48,
+  "ram_mb": 3611,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   3.0
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.97472,
+    2.9297,
+    0.89719
+   ],
+   "lung_right": [
+    0.98068,
+    2.1837,
+    0.92337
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.39108,
+  "sdice": 0.364112,
+  "hd95": 2.5567,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "bb7e6ccf3006cea2",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S1-202_Test-S1-201/fixed",
+  "seconds": 46.79,
+  "ram_mb": 3645,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   3.0
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.94799,
+    8.196,
+    0.82212
+   ],
+   "lung_right": [
+    0.97298,
+    3.0,
+    0.88807
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.38419400000000004,
+  "sdice": 0.34203799999999995,
+  "hd95": 5.598,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "8f7debfde8d46f24",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S1-202_Test-S1-201/moving",
+  "seconds": 42.39,
+  "ram_mb": 3630,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   3.0
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.9667,
+    3.0,
+    0.89541
+   ],
+   "lung_right": [
+    0.97121,
+    3.7106,
+    0.90225
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.387582,
+  "sdice": 0.359532,
+  "hd95": 3.3552999999999997,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "8f7debfde8d46f24",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S1-204_Test-S1-203/fixed",
+  "seconds": 48.96,
+  "ram_mb": 3641,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   3.0
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.98665,
+    0.9766,
+    0.96353
+   ],
+   "lung_right": [
+    0.98828,
+    0.9766,
+    0.97462
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.394986,
+  "sdice": 0.38763000000000003,
+  "hd95": 0.9766,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "62d3254e0662805b",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S1-204_Test-S1-203/moving",
+  "seconds": 57.08,
+  "ram_mb": 3667,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   3.0
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.97685,
+    3.0,
+    0.92854
+   ],
+   "lung_right": [
+    0.98645,
+    1.9531,
+    0.95076
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.39266,
+  "sdice": 0.37586,
+  "hd95": 2.47655,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "62d3254e0662805b",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S2-101_Test-S2-103/fixed",
+  "seconds": 58.24,
+  "ram_mb": 3710,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   2.5
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.93864,
+    9.7761,
+    0.73608
+   ],
+   "lung_right": [
+    0.94233,
+    9.3441,
+    0.75073
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.37619400000000003,
+  "sdice": 0.297362,
+  "hd95": 9.560099999999998,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "051b8cba81f98d02",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S2-101_Test-S2-103/moving",
+  "seconds": 42.6,
+  "ram_mb": 3596,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   2.5
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.96437,
+    3.1725,
+    0.81056
+   ],
+   "lung_right": [
+    0.92645,
+    7.8125,
+    0.69797
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.378164,
+  "sdice": 0.301706,
+  "hd95": 5.4925,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "051b8cba81f98d02",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S2-102_Test-S2-204/fixed",
+  "seconds": 67.11,
+  "ram_mb": 3721,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   2.5
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.9472,
+    9.12,
+    0.73911
+   ],
+   "lung_right": [
+    0.94152,
+    10.0645,
+    0.69509
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.377744,
+  "sdice": 0.28684000000000004,
+  "hd95": 9.59225,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "cf60aae636d78c42",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S2-102_Test-S2-204/moving",
+  "seconds": 65.54,
+  "ram_mb": 3712,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   2.5
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.94363,
+    7.6261,
+    0.7056
+   ],
+   "lung_right": [
+    0.94535,
+    6.345,
+    0.71019
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.377796,
+  "sdice": 0.28315799999999997,
+  "hd95": 6.98555,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "cf60aae636d78c42",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S2-104_Test-S2-201/fixed",
+  "seconds": 57.22,
+  "ram_mb": 3614,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   2.5
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.94035,
+    10.0,
+    0.69738
+   ],
+   "lung_right": [
+    0.86159,
+    18.0579,
+    0.60823
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.36038800000000004,
+  "sdice": 0.261122,
+  "hd95": 14.02895,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "0a3148b3e10e9ed7",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S2-104_Test-S2-201/moving",
+  "seconds": 46.32,
+  "ram_mb": 3611,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   2.5
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.94917,
+    4.1432,
+    0.78246
+   ],
+   "lung_right": [
+    0.9547,
+    5.456,
+    0.75858
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.380774,
+  "sdice": 0.30820800000000004,
+  "hd95": 4.7996,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "0a3148b3e10e9ed7",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S2-203_Test-S2-202/fixed",
+  "seconds": 48.61,
+  "ram_mb": 3568,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   2.5
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.95112,
+    4.6378,
+    0.76199
+   ],
+   "lung_right": [
+    0.82379,
+    20.2231,
+    0.61994
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.354982,
+  "sdice": 0.276386,
+  "hd95": 12.43045,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "e55f07f4ca6e1283",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S2-203_Test-S2-202/moving",
+  "seconds": 47.21,
+  "ram_mb": 3678,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   2.5
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.97244,
+    2.5,
+    0.88118
+   ],
+   "lung_right": [
+    0.97347,
+    2.1837,
+    0.87556
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.38918200000000003,
+  "sdice": 0.351348,
+  "hd95": 2.34185,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "e55f07f4ca6e1283",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S3-103_Test-S3-102/fixed",
+  "seconds": 46.45,
+  "ram_mb": 3655,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   1.269531,
+   1.269531,
+   3.0
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.69259,
+    69.0234,
+    0.3602
+   ],
+   "lung_right": [
+    0.97584,
+    3.0,
+    0.79882
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.33368600000000004,
+  "sdice": 0.23180399999999998,
+  "hd95": 36.0117,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "dccdf16df16d8d76",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S3-103_Test-S3-102/moving",
+  "seconds": 71.78,
+  "ram_mb": 3779,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   2.5
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.97367,
+    3.0882,
+    0.92239
+   ],
+   "lung_right": [
+    0.97796,
+    5.0,
+    0.89588
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.39032600000000006,
+  "sdice": 0.36365400000000003,
+  "hd95": 4.0441,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "dccdf16df16d8d76",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S3-104_Test-S3-203/fixed",
+  "seconds": 54.07,
+  "ram_mb": 3714,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   2.5
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.98218,
+    2.1837,
+    0.92992
+   ],
+   "lung_right": [
+    0.98433,
+    3.521,
+    0.93526
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.393302,
+  "sdice": 0.37303600000000003,
+  "hd95": 2.85235,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "3dfa019bc86eed29",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S3-104_Test-S3-203/moving",
+  "seconds": 63.85,
+  "ram_mb": 3770,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   2.5
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.80898,
+    20.6695,
+    0.55099
+   ],
+   "lung_right": [
+    0.96982,
+    2.684,
+    0.83434
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.35575999999999997,
+  "sdice": 0.277066,
+  "hd95": 11.67675,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "3dfa019bc86eed29",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S3-201_Test-S3-101/fixed",
+  "seconds": 58.93,
+  "ram_mb": 3681,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   1.171875,
+   1.171875,
+   2.0
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.95634,
+    4.6361,
+    0.61239
+   ],
+   "lung_right": [
+    0.93234,
+    10.0,
+    0.60469
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.37773599999999996,
+  "sdice": 0.243416,
+  "hd95": 7.3180499999999995,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "680a24828aff085d",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S3-201_Test-S3-101/moving",
+  "seconds": 69.06,
+  "ram_mb": 3753,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   1.171875,
+   1.171875,
+   2.0
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.60282,
+    36.2792,
+    0.27436
+   ],
+   "lung_right": [
+    0.96384,
+    4.6747,
+    0.61455
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.31333200000000005,
+  "sdice": 0.17778200000000002,
+  "hd95": 20.476950000000002,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "680a24828aff085d",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S3-204_Test-S3-202/fixed",
+  "seconds": 51.42,
+  "ram_mb": 3727,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   2.5
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.97105,
+    2.5,
+    0.88848
+   ],
+   "lung_right": [
+    0.96754,
+    2.9297,
+    0.85539
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.387718,
+  "sdice": 0.34877400000000003,
+  "hd95": 2.71485,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "c5b3f0120e1c5eb1",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Test-S3-204_Test-S3-202/moving",
+  "seconds": 30.41,
+  "ram_mb": 3595,
+  "vram_mb": 0,
+  "structures": 2,
+  "spacing": [
+   0.976562,
+   0.976562,
+   3.0
+  ],
+  "per_structure": {
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.98579,
+    0.9766,
+    0.95741
+   ],
+   "lung_right": [
+    0.98786,
+    0.9766,
+    0.96763
+   ],
+   "spinal_cord": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.39473,
+  "sdice": 0.385008,
+  "hd95": 0.9766,
+  "of": 5,
+  "missing": [
+   "esophagus",
+   "heart",
+   "spinal_cord"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "c5b3f0120e1c5eb1",
+  "version": "lungmask 0.2.21, weights unet_r231-d5d2fc3d.pth and unet_ltrclobes-3a07043d.pth of release v0.0 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

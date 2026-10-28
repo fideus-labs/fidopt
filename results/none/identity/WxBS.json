@@ -1,0 +1,192 @@
+[
+ {
+  "case": "WGABS_kyiv",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 31,
+  "tre": 208.3963919113444,
+  "tre_p95": 343.56051816491106,
+  "tre_before": 208.3963919113444,
+  "rtre": 0.26857702920117804,
+  "built": "7dd7ac9d03a8ffc3",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "WGABS_strahov",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 28,
+  "tre": 197.23271978505997,
+  "tre_p95": 263.1693555078424,
+  "tre_before": 197.23271978505997,
+  "rtre": 0.21268633400244094,
+  "built": "fbf4b80b8b687a35",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "WGALBS_bridge",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 29,
+  "tre": 281.68329002903295,
+  "tre_p95": 350.63388964036585,
+  "tre_before": 281.68329002903295,
+  "rtre": 0.2928556449685307,
+  "built": "4c27cfa7e6ab45e5",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "WGALBS_submarine",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 24,
+  "tre": 161.7823460640728,
+  "tre_p95": 189.77482940171313,
+  "tre_before": 161.7823460640728,
+  "rtre": 0.16858731444251274,
+  "built": "238b247878c26138",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "WGALBS_tyn",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 29,
+  "tre": 142.92654534415368,
+  "tre_p95": 220.16728774298613,
+  "tre_before": 142.92654534415368,
+  "rtre": 0.1982034568704904,
+  "built": "19dcab32da4d0702",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "WGLBS_charlottenburg",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 40,
+  "tre": 90.10966380609419,
+  "tre_p95": 172.227662600289,
+  "tre_before": 90.10966380609419,
+  "rtre": 0.12495962048757468,
+  "built": "10ae42df7dddb6a0",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "WGLBS_church",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 32,
+  "tre": 344.4907077767317,
+  "tre_p95": 408.9240931101768,
+  "tre_before": 344.4907077767317,
+  "rtre": 0.35815418231312957,
+  "built": "303158a8e9432a4a",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "WGLBS_him",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 35,
+  "tre": 138.66580603973773,
+  "tre_p95": 234.8536736896736,
+  "tre_before": 138.66580603973773,
+  "rtre": 0.13866580603973774,
+  "built": "97af9a096b0fe7d3",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "WGLBS_maidan",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 27,
+  "tre": 91.08099145521234,
+  "tre_p95": 129.56831982975,
+  "tre_before": 91.08099145521234,
+  "rtre": 0.09201090624811199,
+  "built": "47052383a855a521",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "WLABS_ministry",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 36,
+  "tre": 128.41473886885404,
+  "tre_p95": 189.6067028386973,
+  "tre_before": 128.41473886885404,
+  "rtre": 0.13366212956944393,
+  "built": "615f5036409b896d",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ }
+]

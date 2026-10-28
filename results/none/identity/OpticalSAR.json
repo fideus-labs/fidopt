@@ -1,0 +1,116 @@
+[
+ {
+  "case": "adiyaman01",
+  "spacing": [
+   9.764854,
+   9.765289
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 161,
+  "tre": 31.874585292175308,
+  "tre_p95": 46.738708338190975,
+  "tre_before": 31.874585292175308,
+  "rtre": 0.00776676597390562,
+  "built": "2d1a6d81c35c2323",
+  "imbench": "0.1.0",
+  "date": "2026-10-18"
+ },
+ {
+  "case": "bata",
+  "spacing": [
+   22.4,
+   22.4
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 255,
+  "tre": 8.139477106152267,
+  "tre_p95": 15.484371965770261,
+  "tre_before": 8.139477106152267,
+  "rtre": 0.0009112487088719672,
+  "built": "54ef94bd48c318f0",
+  "imbench": "0.1.0",
+  "date": "2026-10-18"
+ },
+ {
+  "case": "gaziantep01",
+  "spacing": [
+   9.765625,
+   9.765625
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 151,
+  "tre": 32.15293661508925,
+  "tre_p95": 67.79335270738474,
+  "tre_before": 32.15293661508925,
+  "rtre": 0.009893154180985363,
+  "built": "e0933bb08d270f0d",
+  "imbench": "0.1.0",
+  "date": "2026-10-18"
+ },
+ {
+  "case": "gaziantep02",
+  "spacing": [
+   9.765625,
+   9.765625
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 104,
+  "tre": 26.08032510683199,
+  "tre_p95": 48.11347190088434,
+  "tre_before": 26.08032510683199,
+  "rtre": 0.007832654176143712,
+  "built": "8c4ae5e9afb5eaa2",
+  "imbench": "0.1.0",
+  "date": "2026-10-18"
+ },
+ {
+  "case": "lapalma",
+  "spacing": [
+   22.4,
+   22.4
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 308,
+  "tre": 9.458802919523965,
+  "tre_p95": 21.41430764016324,
+  "tre_before": 9.458802919523965,
+  "rtre": 0.0008538478624631374,
+  "built": "ca262962bf5dd05c",
+  "imbench": "0.1.0",
+  "date": "2026-10-18"
+ },
+ {
+  "case": "noto",
+  "spacing": [
+   10.98225,
+   10.98225
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 64,
+  "tre": 16.96751797256204,
+  "tre_p95": 46.79282777455976,
+  "tre_before": 16.96751797256204,
+  "rtre": 0.0021592335280185963,
+  "built": "1925897fde0ca900",
+  "imbench": "0.1.0",
+  "date": "2026-10-18"
+ }
+]

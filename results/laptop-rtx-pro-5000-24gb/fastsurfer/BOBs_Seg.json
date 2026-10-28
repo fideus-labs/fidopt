@@ -1,0 +1,1979 @@
+[
+ {
+  "case": "sub-372377_ses-2mo_ses-8mo/fixed",
+  "seconds": 33.88,
+  "ram_mb": 2495,
+  "vram_mb": 3768,
+  "structures": 23,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "cerebral_white_matter_left": [
+    0.58757,
+    8.0623,
+    0.62327
+   ],
+   "cerebral_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_left": [
+    0.00072,
+    45.8803,
+    0.00631
+   ],
+   "ventricle_temporal_horn_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_left": [
+    0.0,
+    39.0512,
+    0.0
+   ],
+   "cerebellum_cortex_left": [
+    0.00027,
+    30.0333,
+    0.00901
+   ],
+   "thalamus_left": [
+    0.00357,
+    25.632,
+    0.00788
+   ],
+   "caudate_nucleus_left": [
+    0.02319,
+    12.4499,
+    0.19322
+   ],
+   "putamen_left": [
+    0.47709,
+    3.0,
+    0.66654
+   ],
+   "pallidum_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "third_ventricle": [
+    0.06602,
+    14.8661,
+    0.1972
+   ],
+   "fourth_ventricle": [
+    0.0,
+    null,
+    0.0
+   ],
+   "brainstem": [
+    0.00678,
+    17.1172,
+    0.04619
+   ],
+   "hippocampus_left": [
+    0.0,
+    22.5832,
+    0.02674
+   ],
+   "amygdala_left": [
+    0.10265,
+    21.2132,
+    0.23086
+   ],
+   "accumbens_area_left": [
+    0.3038,
+    10.8167,
+    0.5222
+   ],
+   "ventraldc_left": [
+    0.0,
+    14.6969,
+    0.01499
+   ],
+   "cerebral_white_matter_right": [
+    0.57493,
+    8.3066,
+    0.59166
+   ],
+   "cerebral_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_right": [
+    0.0,
+    25.632,
+    0.0025
+   ],
+   "ventricle_temporal_horn_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_right": [
+    0.0,
+    37.108,
+    0.0
+   ],
+   "cerebellum_cortex_right": [
+    0.0,
+    27.0924,
+    0.02033
+   ],
+   "thalamus_right": [
+    0.01308,
+    19.9499,
+    0.03695
+   ],
+   "caudate_nucleus_right": [
+    0.00664,
+    15.3948,
+    0.16793
+   ],
+   "putamen_right": [
+    0.51581,
+    5.6569,
+    0.54698
+   ],
+   "pallidum_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "hippocampus_right": [
+    0.0,
+    15.2315,
+    0.0
+   ],
+   "amygdala_right": [
+    0.03193,
+    14.8661,
+    0.12686
+   ],
+   "accumbens_area_right": [
+    0.24873,
+    10.8628,
+    0.40755
+   ],
+   "ventraldc_right": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.0955735483870968,
+  "sdice": 0.1433925806451613,
+  "hd95": 19.36970869565217,
+  "of": 31,
+  "missing": [
+   "cerebral_cortex_left",
+   "cerebral_cortex_right",
+   "fourth_ventricle",
+   "pallidum_left",
+   "pallidum_right",
+   "ventraldc_right",
+   "ventricle_temporal_horn_left",
+   "ventricle_temporal_horn_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "8792c04bdcdc8ffd",
+  "version": "FastSurfer v2.6.0 (1dc0247), checkpoints aparc_vinn_{axial,coronal,sagittal}_v2.0.0.pkl of Zenodo 10390573 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "sub-402408_ses-4mo_ses-7mo/fixed",
+  "seconds": 27.25,
+  "ram_mb": 2614,
+  "vram_mb": 3768,
+  "structures": 11,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "cerebral_white_matter_left": [
+    0.14606,
+    16.3401,
+    0.22698
+   ],
+   "cerebral_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ventricle_temporal_horn_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_left": [
+    0.0,
+    26.1725,
+    0.0
+   ],
+   "cerebellum_cortex_left": [
+    0.0,
+    35.8608,
+    0.00151
+   ],
+   "thalamus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudate_nucleus_left": [
+    0.0051,
+    24.3721,
+    0.02943
+   ],
+   "putamen_left": [
+    0.0159,
+    11.7898,
+    0.02792
+   ],
+   "pallidum_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "third_ventricle": [
+    0.01266,
+    15.0,
+    0.05103
+   ],
+   "fourth_ventricle": [
+    0.0,
+    null,
+    0.0
+   ],
+   "brainstem": [
+    0.0,
+    41.3884,
+    0.0
+   ],
+   "hippocampus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "amygdala_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "accumbens_area_left": [
+    0.01575,
+    10.4403,
+    0.19299
+   ],
+   "ventraldc_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebral_white_matter_right": [
+    0.14705,
+    17.3205,
+    0.20591
+   ],
+   "cerebral_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_right": [
+    0.0,
+    40.0,
+    0.0
+   ],
+   "ventricle_temporal_horn_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "thalamus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudate_nucleus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "putamen_right": [
+    0.01423,
+    11.5326,
+    0.01477
+   ],
+   "pallidum_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "hippocampus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "amygdala_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "accumbens_area_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ventraldc_right": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.011508064516129032,
+  "sdice": 0.02421096774193548,
+  "hd95": 22.747009090909092,
+  "of": 31,
+  "missing": [
+   "accumbens_area_right",
+   "amygdala_left",
+   "amygdala_right",
+   "caudate_nucleus_right",
+   "cerebellum_cortex_right",
+   "cerebellum_white_matter_right",
+   "cerebral_cortex_left",
+   "cerebral_cortex_right",
+   "fourth_ventricle",
+   "hippocampus_left",
+   "hippocampus_right",
+   "lateral_ventricle_left",
+   "pallidum_left",
+   "pallidum_right",
+   "thalamus_left",
+   "thalamus_right",
+   "ventraldc_left",
+   "ventraldc_right",
+   "ventricle_temporal_horn_left",
+   "ventricle_temporal_horn_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "3dd3439cae72edfe",
+  "version": "FastSurfer v2.6.0 (1dc0247), checkpoints aparc_vinn_{axial,coronal,sagittal}_v2.0.0.pkl of Zenodo 10390573 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "sub-439083_ses-1mo_ses-7mo/fixed",
+  "seconds": 27.7,
+  "ram_mb": 2473,
+  "vram_mb": 3768,
+  "structures": 16,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "cerebral_white_matter_left": [
+    0.51373,
+    8.3666,
+    0.58676
+   ],
+   "cerebral_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_left": [
+    0.0,
+    37.027,
+    0.00443
+   ],
+   "ventricle_temporal_horn_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "thalamus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudate_nucleus_left": [
+    0.01717,
+    10.198,
+    0.08206
+   ],
+   "putamen_left": [
+    0.33501,
+    4.4721,
+    0.43104
+   ],
+   "pallidum_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "third_ventricle": [
+    0.00903,
+    14.0357,
+    0.02403
+   ],
+   "fourth_ventricle": [
+    0.0,
+    null,
+    0.0
+   ],
+   "brainstem": [
+    0.00521,
+    26.1725,
+    0.04069
+   ],
+   "hippocampus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "amygdala_left": [
+    0.0,
+    17.0294,
+    0.0
+   ],
+   "accumbens_area_left": [
+    0.02083,
+    8.9443,
+    0.29632
+   ],
+   "ventraldc_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebral_white_matter_right": [
+    0.53012,
+    7.8102,
+    0.57194
+   ],
+   "cerebral_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_right": [
+    0.0,
+    31.5119,
+    0.0
+   ],
+   "ventricle_temporal_horn_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_right": [
+    0.0,
+    32.3419,
+    0.0
+   ],
+   "cerebellum_cortex_right": [
+    0.01719,
+    27.0924,
+    0.08246
+   ],
+   "thalamus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudate_nucleus_right": [
+    0.0,
+    8.775,
+    0.04731
+   ],
+   "putamen_right": [
+    0.10953,
+    9.0,
+    0.25583
+   ],
+   "pallidum_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "hippocampus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "amygdala_right": [
+    0.0,
+    9.0,
+    0.0
+   ],
+   "accumbens_area_right": [
+    0.0,
+    14.8661,
+    0.0
+   ],
+   "ventraldc_right": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.05025225806451613,
+  "sdice": 0.07815709677419354,
+  "hd95": 16.66519375,
+  "of": 31,
+  "missing": [
+   "cerebellum_cortex_left",
+   "cerebellum_white_matter_left",
+   "cerebral_cortex_left",
+   "cerebral_cortex_right",
+   "fourth_ventricle",
+   "hippocampus_left",
+   "hippocampus_right",
+   "pallidum_left",
+   "pallidum_right",
+   "thalamus_left",
+   "thalamus_right",
+   "ventraldc_left",
+   "ventraldc_right",
+   "ventricle_temporal_horn_left",
+   "ventricle_temporal_horn_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "03121df86b77ecee",
+  "version": "FastSurfer v2.6.0 (1dc0247), checkpoints aparc_vinn_{axial,coronal,sagittal}_v2.0.0.pkl of Zenodo 10390573 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "sub-552990_ses-5mo_ses-8mo/fixed",
+  "seconds": 34.76,
+  "ram_mb": 2704,
+  "vram_mb": 3768,
+  "structures": 13,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "cerebral_white_matter_left": [
+    0.31517,
+    12.7671,
+    0.34933
+   ],
+   "cerebral_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_left": [
+    0.0005,
+    42.5441,
+    0.00599
+   ],
+   "ventricle_temporal_horn_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "thalamus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudate_nucleus_left": [
+    0.02359,
+    19.3391,
+    0.10334
+   ],
+   "putamen_left": [
+    0.12244,
+    12.1244,
+    0.18853
+   ],
+   "pallidum_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "third_ventricle": [
+    0.0,
+    null,
+    0.0
+   ],
+   "fourth_ventricle": [
+    0.0,
+    null,
+    0.0
+   ],
+   "brainstem": [
+    0.0,
+    null,
+    0.0
+   ],
+   "hippocampus_left": [
+    0.0015,
+    21.2603,
+    0.02057
+   ],
+   "amygdala_left": [
+    0.0,
+    13.6015,
+    0.06257
+   ],
+   "accumbens_area_left": [
+    0.20115,
+    3.1623,
+    0.55252
+   ],
+   "ventraldc_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebral_white_matter_right": [
+    0.2722,
+    13.0,
+    0.35742
+   ],
+   "cerebral_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ventricle_temporal_horn_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_cortex_right": [
+    0.0,
+    53.0377,
+    0.0
+   ],
+   "thalamus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudate_nucleus_right": [
+    0.07079,
+    8.6023,
+    0.19678
+   ],
+   "putamen_right": [
+    0.09553,
+    11.3137,
+    0.12655
+   ],
+   "pallidum_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "hippocampus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "amygdala_right": [
+    0.00318,
+    10.0,
+    0.04717
+   ],
+   "accumbens_area_right": [
+    0.09292,
+    14.3527,
+    0.19448
+   ],
+   "ventraldc_right": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.038676451612903215,
+  "sdice": 0.07113709677419354,
+  "hd95": 18.08501538461538,
+  "of": 31,
+  "missing": [
+   "brainstem",
+   "cerebellum_cortex_left",
+   "cerebellum_white_matter_left",
+   "cerebellum_white_matter_right",
+   "cerebral_cortex_left",
+   "cerebral_cortex_right",
+   "fourth_ventricle",
+   "hippocampus_right",
+   "lateral_ventricle_right",
+   "pallidum_left",
+   "pallidum_right",
+   "thalamus_left",
+   "thalamus_right",
+   "third_ventricle",
+   "ventraldc_left",
+   "ventraldc_right",
+   "ventricle_temporal_horn_left",
+   "ventricle_temporal_horn_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "75e236a370aa0f3b",
+  "version": "FastSurfer v2.6.0 (1dc0247), checkpoints aparc_vinn_{axial,coronal,sagittal}_v2.0.0.pkl of Zenodo 10390573 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "sub-584381_ses-1mo_ses-4mo/fixed",
+  "seconds": 31.27,
+  "ram_mb": 2500,
+  "vram_mb": 3768,
+  "structures": 8,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "cerebral_white_matter_left": [
+    0.46224,
+    9.0554,
+    0.55052
+   ],
+   "cerebral_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ventricle_temporal_horn_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_left": [
+    0.0,
+    27.313,
+    0.0
+   ],
+   "cerebellum_cortex_left": [
+    0.04612,
+    18.0555,
+    0.24372
+   ],
+   "thalamus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudate_nucleus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "putamen_left": [
+    0.01034,
+    13.6015,
+    0.05024
+   ],
+   "pallidum_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "third_ventricle": [
+    0.0,
+    null,
+    0.0
+   ],
+   "fourth_ventricle": [
+    0.0,
+    null,
+    0.0
+   ],
+   "brainstem": [
+    0.08406,
+    12.8062,
+    0.0785
+   ],
+   "hippocampus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "amygdala_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "accumbens_area_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ventraldc_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebral_white_matter_right": [
+    0.3425,
+    9.8995,
+    0.47065
+   ],
+   "cerebral_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ventricle_temporal_horn_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_right": [
+    0.0,
+    19.4165,
+    0.02781
+   ],
+   "cerebellum_cortex_right": [
+    0.03815,
+    14.3178,
+    0.16993
+   ],
+   "thalamus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudate_nucleus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "putamen_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "pallidum_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "hippocampus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "amygdala_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "accumbens_area_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ventraldc_right": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.031722903225806454,
+  "sdice": 0.051334516129032254,
+  "hd95": 15.558175,
+  "of": 31,
+  "missing": [
+   "accumbens_area_left",
+   "accumbens_area_right",
+   "amygdala_left",
+   "amygdala_right",
+   "caudate_nucleus_left",
+   "caudate_nucleus_right",
+   "cerebral_cortex_left",
+   "cerebral_cortex_right",
+   "fourth_ventricle",
+   "hippocampus_left",
+   "hippocampus_right",
+   "lateral_ventricle_left",
+   "lateral_ventricle_right",
+   "pallidum_left",
+   "pallidum_right",
+   "putamen_right",
+   "thalamus_left",
+   "thalamus_right",
+   "third_ventricle",
+   "ventraldc_left",
+   "ventraldc_right",
+   "ventricle_temporal_horn_left",
+   "ventricle_temporal_horn_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "d7f756d2bb37877a",
+  "version": "FastSurfer v2.6.0 (1dc0247), checkpoints aparc_vinn_{axial,coronal,sagittal}_v2.0.0.pkl of Zenodo 10390573 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "sub-657158_ses-4mo_ses-7mo/fixed",
+  "seconds": 32.04,
+  "ram_mb": 2630,
+  "vram_mb": 3768,
+  "structures": 16,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "cerebral_white_matter_left": [
+    0.26809,
+    11.9164,
+    0.35498
+   ],
+   "cerebral_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_left": [
+    0.0,
+    72.7393,
+    0.0
+   ],
+   "ventricle_temporal_horn_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_left": [
+    0.0,
+    24.779,
+    0.0014
+   ],
+   "cerebellum_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "thalamus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudate_nucleus_left": [
+    0.00222,
+    21.7945,
+    0.05665
+   ],
+   "putamen_left": [
+    0.06869,
+    11.3578,
+    0.11542
+   ],
+   "pallidum_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "third_ventricle": [
+    0.0042,
+    18.0278,
+    0.03056
+   ],
+   "fourth_ventricle": [
+    0.0,
+    null,
+    0.0
+   ],
+   "brainstem": [
+    0.0,
+    34.8855,
+    0.0
+   ],
+   "hippocampus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "amygdala_left": [
+    0.0,
+    19.7231,
+    0.0
+   ],
+   "accumbens_area_left": [
+    0.24886,
+    12.0416,
+    0.45586
+   ],
+   "ventraldc_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebral_white_matter_right": [
+    0.29569,
+    11.5326,
+    0.37227
+   ],
+   "cerebral_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_right": [
+    0.0,
+    29.1376,
+    0.0
+   ],
+   "ventricle_temporal_horn_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_right": [
+    0.00023,
+    24.6982,
+    0.01655
+   ],
+   "cerebellum_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "thalamus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudate_nucleus_right": [
+    0.00981,
+    12.4499,
+    0.05014
+   ],
+   "putamen_right": [
+    0.09953,
+    12.3693,
+    0.23165
+   ],
+   "pallidum_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "hippocampus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "amygdala_right": [
+    0.01285,
+    7.8102,
+    0.01848
+   ],
+   "accumbens_area_right": [
+    0.0463,
+    10.247,
+    0.19241
+   ],
+   "ventraldc_right": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.03407967741935484,
+  "sdice": 0.06117322580645162,
+  "hd95": 20.969362500000003,
+  "of": 31,
+  "missing": [
+   "cerebellum_cortex_left",
+   "cerebellum_cortex_right",
+   "cerebral_cortex_left",
+   "cerebral_cortex_right",
+   "fourth_ventricle",
+   "hippocampus_left",
+   "hippocampus_right",
+   "pallidum_left",
+   "pallidum_right",
+   "thalamus_left",
+   "thalamus_right",
+   "ventraldc_left",
+   "ventraldc_right",
+   "ventricle_temporal_horn_left",
+   "ventricle_temporal_horn_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "a8cba619dc5e083a",
+  "version": "FastSurfer v2.6.0 (1dc0247), checkpoints aparc_vinn_{axial,coronal,sagittal}_v2.0.0.pkl of Zenodo 10390573 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "sub-726893_ses-5mo_ses-8mo/fixed",
+  "seconds": 29.85,
+  "ram_mb": 2636,
+  "vram_mb": 3768,
+  "structures": 11,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "cerebral_white_matter_left": [
+    0.15003,
+    17.088,
+    0.20413
+   ],
+   "cerebral_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_left": [
+    0.0,
+    69.606,
+    0.0
+   ],
+   "ventricle_temporal_horn_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_left": [
+    0.00375,
+    21.1187,
+    0.02968
+   ],
+   "cerebellum_cortex_left": [
+    0.00054,
+    34.6699,
+    0.00411
+   ],
+   "thalamus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudate_nucleus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "putamen_left": [
+    0.00691,
+    13.6015,
+    0.02148
+   ],
+   "pallidum_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "third_ventricle": [
+    0.0,
+    null,
+    0.0
+   ],
+   "fourth_ventricle": [
+    0.0,
+    null,
+    0.0
+   ],
+   "brainstem": [
+    0.0,
+    32.6956,
+    0.0
+   ],
+   "hippocampus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "amygdala_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "accumbens_area_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ventraldc_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebral_white_matter_right": [
+    0.0447,
+    21.7486,
+    0.1241
+   ],
+   "cerebral_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_right": [
+    0.0,
+    60.1997,
+    0.0
+   ],
+   "ventricle_temporal_horn_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_right": [
+    0.00111,
+    19.8242,
+    0.02586
+   ],
+   "cerebellum_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "thalamus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudate_nucleus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "putamen_right": [
+    0.0006,
+    15.3948,
+    0.00024
+   ],
+   "pallidum_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "hippocampus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "amygdala_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "accumbens_area_right": [
+    0.0,
+    18.0278,
+    0.0
+   ],
+   "ventraldc_right": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.006698064516129031,
+  "sdice": 0.013212903225806451,
+  "hd95": 29.452254545454547,
+  "of": 31,
+  "missing": [
+   "accumbens_area_left",
+   "amygdala_left",
+   "amygdala_right",
+   "caudate_nucleus_left",
+   "caudate_nucleus_right",
+   "cerebellum_cortex_right",
+   "cerebral_cortex_left",
+   "cerebral_cortex_right",
+   "fourth_ventricle",
+   "hippocampus_left",
+   "hippocampus_right",
+   "pallidum_left",
+   "pallidum_right",
+   "thalamus_left",
+   "thalamus_right",
+   "third_ventricle",
+   "ventraldc_left",
+   "ventraldc_right",
+   "ventricle_temporal_horn_left",
+   "ventricle_temporal_horn_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "e17ea6837060b550",
+  "version": "FastSurfer v2.6.0 (1dc0247), checkpoints aparc_vinn_{axial,coronal,sagittal}_v2.0.0.pkl of Zenodo 10390573 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "sub-938316_ses-2mo_ses-5mo/fixed",
+  "seconds": 31.76,
+  "ram_mb": 2489,
+  "vram_mb": 3768,
+  "structures": 7,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "cerebral_white_matter_left": [
+    0.34152,
+    11.1803,
+    0.35981
+   ],
+   "cerebral_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ventricle_temporal_horn_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_cortex_left": [
+    0.00473,
+    25.0799,
+    0.01796
+   ],
+   "thalamus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudate_nucleus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "putamen_left": [
+    0.04966,
+    7.8102,
+    0.15946
+   ],
+   "pallidum_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "third_ventricle": [
+    0.0,
+    null,
+    0.0
+   ],
+   "fourth_ventricle": [
+    0.0,
+    null,
+    0.0
+   ],
+   "brainstem": [
+    0.0,
+    null,
+    0.0
+   ],
+   "hippocampus_left": [
+    0.0,
+    32.6497,
+    0.0
+   ],
+   "amygdala_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "accumbens_area_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ventraldc_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebral_white_matter_right": [
+    0.27925,
+    11.7047,
+    0.33418
+   ],
+   "cerebral_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ventricle_temporal_horn_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "thalamus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudate_nucleus_right": [
+    0.0,
+    15.6525,
+    0.01085
+   ],
+   "putamen_right": [
+    0.08838,
+    8.2462,
+    0.2297
+   ],
+   "pallidum_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "hippocampus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "amygdala_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "accumbens_area_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ventraldc_right": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.02463032258064516,
+  "sdice": 0.03586967741935484,
+  "hd95": 16.04621428571429,
+  "of": 31,
+  "missing": [
+   "accumbens_area_left",
+   "accumbens_area_right",
+   "amygdala_left",
+   "amygdala_right",
+   "brainstem",
+   "caudate_nucleus_left",
+   "cerebellum_cortex_right",
+   "cerebellum_white_matter_left",
+   "cerebellum_white_matter_right",
+   "cerebral_cortex_left",
+   "cerebral_cortex_right",
+   "fourth_ventricle",
+   "hippocampus_right",
+   "lateral_ventricle_left",
+   "lateral_ventricle_right",
+   "pallidum_left",
+   "pallidum_right",
+   "thalamus_left",
+   "thalamus_right",
+   "third_ventricle",
+   "ventraldc_left",
+   "ventraldc_right",
+   "ventricle_temporal_horn_left",
+   "ventricle_temporal_horn_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "f01a8f0efe211c2d",
+  "version": "FastSurfer v2.6.0 (1dc0247), checkpoints aparc_vinn_{axial,coronal,sagittal}_v2.0.0.pkl of Zenodo 10390573 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "sub-981664_ses-2mo_ses-5mo/fixed",
+  "seconds": 31.52,
+  "ram_mb": 2678,
+  "vram_mb": 3768,
+  "structures": 19,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "cerebral_white_matter_left": [
+    0.51045,
+    9.0554,
+    0.54637
+   ],
+   "cerebral_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_left": [
+    0.02934,
+    46.0977,
+    0.05522
+   ],
+   "ventricle_temporal_horn_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "thalamus_left": [
+    0.00386,
+    27.3679,
+    0.00917
+   ],
+   "caudate_nucleus_left": [
+    0.05855,
+    10.8167,
+    0.09176
+   ],
+   "putamen_left": [
+    0.32086,
+    4.4721,
+    0.4155
+   ],
+   "pallidum_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "third_ventricle": [
+    0.35036,
+    11.0,
+    0.51797
+   ],
+   "fourth_ventricle": [
+    0.0,
+    null,
+    0.0
+   ],
+   "brainstem": [
+    0.00023,
+    24.0624,
+    0.00622
+   ],
+   "hippocampus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "amygdala_left": [
+    0.02167,
+    6.7082,
+    0.10865
+   ],
+   "accumbens_area_left": [
+    0.01709,
+    5.831,
+    0.25316
+   ],
+   "ventraldc_left": [
+    0.00183,
+    14.1774,
+    0.04807
+   ],
+   "cerebral_white_matter_right": [
+    0.50765,
+    10.0499,
+    0.51601
+   ],
+   "cerebral_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_right": [
+    0.00113,
+    42.3556,
+    0.00438
+   ],
+   "ventricle_temporal_horn_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_cortex_right": [
+    0.0,
+    29.8998,
+    0.00145
+   ],
+   "thalamus_right": [
+    0.01057,
+    24.3516,
+    0.03953
+   ],
+   "caudate_nucleus_right": [
+    0.01733,
+    15.5242,
+    0.04878
+   ],
+   "putamen_right": [
+    0.26244,
+    7.2111,
+    0.40728
+   ],
+   "pallidum_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "hippocampus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "amygdala_right": [
+    0.17021,
+    4.899,
+    0.35721
+   ],
+   "accumbens_area_right": [
+    0.03401,
+    8.4853,
+    0.16129
+   ],
+   "ventraldc_right": [
+    0.0,
+    16.4012,
+    0.01118
+   ]
+  },
+  "dice": 0.07476064516129032,
+  "sdice": 0.11610322580645162,
+  "hd95": 16.777184210526315,
+  "of": 31,
+  "missing": [
+   "cerebellum_cortex_left",
+   "cerebellum_white_matter_left",
+   "cerebellum_white_matter_right",
+   "cerebral_cortex_left",
+   "cerebral_cortex_right",
+   "fourth_ventricle",
+   "hippocampus_left",
+   "hippocampus_right",
+   "pallidum_left",
+   "pallidum_right",
+   "ventricle_temporal_horn_left",
+   "ventricle_temporal_horn_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "2e9b342a88afcf48",
+  "version": "FastSurfer v2.6.0 (1dc0247), checkpoints aparc_vinn_{axial,coronal,sagittal}_v2.0.0.pkl of Zenodo 10390573 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "sub-993015_ses-2mo_ses-5mo/fixed",
+  "seconds": 27.6,
+  "ram_mb": 2475,
+  "vram_mb": 3768,
+  "structures": 19,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "cerebral_white_matter_left": [
+    0.59262,
+    7.5498,
+    0.62937
+   ],
+   "cerebral_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ventricle_temporal_horn_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_cortex_left": [
+    0.00775,
+    16.6433,
+    0.06283
+   ],
+   "thalamus_left": [
+    0.01387,
+    18.1384,
+    0.02054
+   ],
+   "caudate_nucleus_left": [
+    0.05096,
+    6.3246,
+    0.11332
+   ],
+   "putamen_left": [
+    0.50299,
+    3.6056,
+    0.51742
+   ],
+   "pallidum_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "third_ventricle": [
+    0.07171,
+    13.3417,
+    0.25916
+   ],
+   "fourth_ventricle": [
+    0.0,
+    null,
+    0.0
+   ],
+   "brainstem": [
+    0.0,
+    34.0,
+    0.0
+   ],
+   "hippocampus_left": [
+    0.0,
+    32.9848,
+    0.0
+   ],
+   "amygdala_left": [
+    0.0,
+    23.1084,
+    0.01545
+   ],
+   "accumbens_area_left": [
+    0.18237,
+    5.3852,
+    0.53944
+   ],
+   "ventraldc_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebral_white_matter_right": [
+    0.56717,
+    8.0623,
+    0.56873
+   ],
+   "cerebral_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateral_ventricle_right": [
+    0.0,
+    29.6142,
+    0.0
+   ],
+   "ventricle_temporal_horn_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_white_matter_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellum_cortex_right": [
+    0.00559,
+    26.9258,
+    0.06472
+   ],
+   "thalamus_right": [
+    0.04155,
+    15.3623,
+    0.07354
+   ],
+   "caudate_nucleus_right": [
+    0.24338,
+    5.7446,
+    0.33115
+   ],
+   "putamen_right": [
+    0.28683,
+    9.8489,
+    0.2908
+   ],
+   "pallidum_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "hippocampus_right": [
+    0.0,
+    33.0,
+    0.0
+   ],
+   "amygdala_right": [
+    0.2225,
+    5.3852,
+    0.45002
+   ],
+   "accumbens_area_right": [
+    0.53883,
+    2.4495,
+    0.828
+   ],
+   "ventraldc_right": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.10735870967741937,
+  "sdice": 0.1536932258064516,
+  "hd95": 15.656557894736842,
+  "of": 31,
+  "missing": [
+   "cerebellum_white_matter_left",
+   "cerebellum_white_matter_right",
+   "cerebral_cortex_left",
+   "cerebral_cortex_right",
+   "fourth_ventricle",
+   "lateral_ventricle_left",
+   "pallidum_left",
+   "pallidum_right",
+   "ventraldc_left",
+   "ventraldc_right",
+   "ventricle_temporal_horn_left",
+   "ventricle_temporal_horn_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "91e044bacc96b547",
+  "version": "FastSurfer v2.6.0 (1dc0247), checkpoints aparc_vinn_{axial,coronal,sagittal}_v2.0.0.pkl of Zenodo 10390573 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

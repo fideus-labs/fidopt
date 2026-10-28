@@ -1,0 +1,346 @@
+[
+ {
+  "case": "liver_100",
+  "seconds": 43.0,
+  "ram_mb": 4148,
+  "vram_mb": 18862,
+  "structures": 1,
+  "spacing": [
+   0.699219,
+   0.699219,
+   0.7
+  ],
+  "per_structure": {
+   "liver": [
+    0.83853,
+    18.0501,
+    0.89368
+   ],
+   "liver_tumour": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.419265,
+  "sdice": 0.44684,
+  "hd95": 18.0501,
+  "of": 2,
+  "missing": [
+   "liver_tumour"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "bcafd29e5924f378",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "liver_121",
+  "seconds": 30.46,
+  "ram_mb": 4691,
+  "vram_mb": 22744,
+  "structures": 1,
+  "spacing": [
+   0.794922,
+   0.794922,
+   1.5
+  ],
+  "per_structure": {
+   "liver": [
+    0.97327,
+    2.1858,
+    0.9927
+   ],
+   "liver_tumour": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.486635,
+  "sdice": 0.49635,
+  "hd95": 2.1858,
+  "of": 2,
+  "missing": [
+   "liver_tumour"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "1e653f853f98af3d",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "liver_130",
+  "seconds": 37.94,
+  "ram_mb": 3795,
+  "vram_mb": 17048,
+  "structures": 1,
+  "spacing": [
+   0.683594,
+   0.683594,
+   0.7
+  ],
+  "per_structure": {
+   "liver": [
+    0.83491,
+    14.1839,
+    0.8981
+   ],
+   "liver_tumour": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.417455,
+  "sdice": 0.44905,
+  "hd95": 14.1839,
+  "of": 2,
+  "missing": [
+   "liver_tumour"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "e835e980de79ece9",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "liver_16",
+  "seconds": 41.1,
+  "ram_mb": 4430,
+  "vram_mb": 20218,
+  "structures": 1,
+  "spacing": [
+   0.703125,
+   0.703125,
+   0.8
+  ],
+  "per_structure": {
+   "liver": [
+    0.90974,
+    19.3181,
+    0.8926
+   ],
+   "liver_tumour": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.45487,
+  "sdice": 0.4463,
+  "hd95": 19.3181,
+  "of": 2,
+  "missing": [
+   "liver_tumour"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "65faea99e73cbf0e",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "liver_62",
+  "seconds": 17.11,
+  "ram_mb": 2557,
+  "vram_mb": 9360,
+  "structures": 1,
+  "spacing": [
+   0.644531,
+   0.644531,
+   2.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.96677,
+    4.6261,
+    0.97613
+   ],
+   "liver_tumour": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.483385,
+  "sdice": 0.488065,
+  "hd95": 4.6261,
+  "of": 2,
+  "missing": [
+   "liver_tumour"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "664fa57f8317c567",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "liver_71",
+  "seconds": 9.45,
+  "ram_mb": 2549,
+  "vram_mb": 7506,
+  "structures": 1,
+  "spacing": [
+   0.556641,
+   0.556641,
+   5.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.88585,
+    9.7322,
+    0.94742
+   ],
+   "liver_tumour": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.442925,
+  "sdice": 0.47371,
+  "hd95": 9.7322,
+  "of": 2,
+  "missing": [
+   "liver_tumour"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "f6a21b2ec4d1a17b",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "liver_73",
+  "seconds": 17.67,
+  "ram_mb": 3278,
+  "vram_mb": 17804,
+  "structures": 1,
+  "spacing": [
+   0.951172,
+   0.951172,
+   4.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.93917,
+    12.679,
+    0.94658
+   ],
+   "liver_tumour": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.469585,
+  "sdice": 0.47329,
+  "hd95": 12.679,
+  "of": 2,
+  "missing": [
+   "liver_tumour"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "331a9468e5510cea",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "liver_81",
+  "seconds": 21.88,
+  "ram_mb": 2971,
+  "vram_mb": 13374,
+  "structures": 1,
+  "spacing": [
+   0.703125,
+   0.703125,
+   1.25
+  ],
+  "per_structure": {
+   "liver": [
+    0.95975,
+    5.7797,
+    0.97402
+   ],
+   "liver_tumour": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.479875,
+  "sdice": 0.48701,
+  "hd95": 5.7797,
+  "of": 2,
+  "missing": [
+   "liver_tumour"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "25898329bed0ab6d",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "liver_87",
+  "seconds": 46.11,
+  "ram_mb": 6240,
+  "vram_mb": 19030,
+  "error": "    raise RuntimeError(f\"Failed to evaluate {self}\") from e | RuntimeError: Failed to evaluate ConfigExpression:  | \"$__local_refs['evaluator'].run()\"",
+  "built": "e5f4cb1b7af69c91",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "liver_90",
+  "seconds": 41.45,
+  "ram_mb": 4950,
+  "vram_mb": 22918,
+  "structures": 1,
+  "spacing": [
+   0.781,
+   0.781,
+   0.8
+  ],
+  "per_structure": {
+   "liver": [
+    0.92935,
+    9.4623,
+    0.94248
+   ],
+   "liver_tumour": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.464675,
+  "sdice": 0.47124,
+  "hd95": 9.4623,
+  "of": 2,
+  "missing": [
+   "liver_tumour"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "11d38ae84ba3d3eb",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

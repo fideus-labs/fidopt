@@ -1,0 +1,11 @@
+{
+ "title": "Rented instance, RTX 3090 24 GB",
+ "gpu": "NVIDIA RTX 3090, 24 GB",
+ "cpu": "24 usable cores (model not recorded)",
+ "os": "Ubuntu 26.04 container",
+ "threads": "GPU methods alone on the GPU",
+ "notes": [
+  "A Vast.ai instance rented for the campaign (2026-10-05 to 2026-10-06), since destroyed: its CPU model and RAM were not recorded.",
+  "Not a timing reference."
+ ]
+}

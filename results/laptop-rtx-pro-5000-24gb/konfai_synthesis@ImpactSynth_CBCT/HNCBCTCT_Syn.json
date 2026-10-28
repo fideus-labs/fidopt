@@ -1,0 +1,272 @@
+[
+ {
+  "case": "case020",
+  "seconds": 9.54,
+  "ram_mb": 3334,
+  "vram_mb": 13676,
+  "spacing": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "mae": 176.9566192626953,
+  "psnr": -1.92568039894104,
+  "ssim": 0.14333720546301704,
+  "built": "c562bd45483a4a8f",
+  "version": "ImpactSynth, CBCT",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "case023",
+  "seconds": 10.5,
+  "ram_mb": 3223,
+  "vram_mb": 13676,
+  "spacing": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "mae": 151.45559692382812,
+  "psnr": -0.07296757400035858,
+  "ssim": 0.12702499984509633,
+  "built": "36b5e9c43c5bdb46",
+  "version": "ImpactSynth, CBCT",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "case029",
+  "seconds": 11.46,
+  "ram_mb": 3228,
+  "vram_mb": 13676,
+  "spacing": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "mae": 139.43165588378906,
+  "psnr": 0.3441689610481262,
+  "ssim": 0.1090886902324145,
+  "built": "22a1aedfd286cbf4",
+  "version": "ImpactSynth, CBCT",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "case056",
+  "seconds": 11.55,
+  "ram_mb": 3249,
+  "vram_mb": 13676,
+  "spacing": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "mae": 147.23245239257812,
+  "psnr": -0.4427315294742584,
+  "ssim": 0.12892273658186854,
+  "built": "8a7bb92c9d4d1b12",
+  "version": "ImpactSynth, CBCT",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "case090",
+  "seconds": 10.4,
+  "ram_mb": 3283,
+  "vram_mb": 13676,
+  "spacing": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "mae": 161.98947143554688,
+  "psnr": -1.0016591548919678,
+  "ssim": 0.15701404716158865,
+  "built": "fc2eff01d9270218",
+  "version": "ImpactSynth, CBCT",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "case100",
+  "seconds": 10.96,
+  "ram_mb": 3223,
+  "vram_mb": 13676,
+  "spacing": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "mae": 173.77149963378906,
+  "psnr": -1.5836101770401,
+  "ssim": 0.14519083199372995,
+  "built": "3f9315403ee12b11",
+  "version": "ImpactSynth, CBCT",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "case103",
+  "seconds": 10.95,
+  "ram_mb": 3223,
+  "vram_mb": 13676,
+  "spacing": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "mae": 184.31468200683594,
+  "psnr": -1.691549301147461,
+  "ssim": 0.08920448290259392,
+  "built": "9a1c07302ad5ff4a",
+  "version": "ImpactSynth, CBCT",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "case104",
+  "seconds": 11.21,
+  "ram_mb": 3224,
+  "vram_mb": 13676,
+  "spacing": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "mae": 160.45851135253906,
+  "psnr": -1.3509715795516968,
+  "ssim": 0.14980160565221803,
+  "built": "5d1908fc9b280bd9",
+  "version": "ImpactSynth, CBCT",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "case130",
+  "seconds": 9.75,
+  "ram_mb": 3224,
+  "vram_mb": 13676,
+  "spacing": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "mae": 168.1310577392578,
+  "psnr": -1.2602736949920654,
+  "ssim": 0.15417470058673685,
+  "built": "613324547c1eb4c3",
+  "version": "ImpactSynth, CBCT",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "case133",
+  "seconds": 10.5,
+  "ram_mb": 3223,
+  "vram_mb": 13676,
+  "spacing": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "mae": 165.62254333496094,
+  "psnr": -0.817604660987854,
+  "ssim": 0.130622931008351,
+  "built": "46b1dbe0b2ef3af6",
+  "version": "ImpactSynth, CBCT",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "case142",
+  "seconds": 11.25,
+  "ram_mb": 3223,
+  "vram_mb": 13676,
+  "spacing": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "mae": 150.57383728027344,
+  "psnr": -0.2863500118255615,
+  "ssim": 0.15563955144313987,
+  "built": "40e309a258a18843",
+  "version": "ImpactSynth, CBCT",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "case151",
+  "seconds": 11.21,
+  "ram_mb": 3223,
+  "vram_mb": 13676,
+  "spacing": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "mae": 158.63404846191406,
+  "psnr": -0.8432182669639587,
+  "ssim": 0.1455586262427384,
+  "built": "590ade7163124b8a",
+  "version": "ImpactSynth, CBCT",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "case166",
+  "seconds": 10.66,
+  "ram_mb": 3223,
+  "vram_mb": 13676,
+  "spacing": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "mae": 149.51226806640625,
+  "psnr": -0.4186563491821289,
+  "ssim": 0.09410055443567877,
+  "built": "5d23a97a42deaa4d",
+  "version": "ImpactSynth, CBCT",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "case175",
+  "seconds": 9.95,
+  "ram_mb": 3223,
+  "vram_mb": 13676,
+  "spacing": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "mae": 151.99929809570312,
+  "psnr": -0.8482280969619751,
+  "ssim": 0.16417759305817842,
+  "built": "5b88f6aa5937349d",
+  "version": "ImpactSynth, CBCT",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "case177",
+  "seconds": 10.55,
+  "ram_mb": 3223,
+  "vram_mb": 13676,
+  "spacing": [
+   1.0,
+   1.0,
+   3.0
+  ],
+  "mae": 163.49940490722656,
+  "psnr": -0.8334319591522217,
+  "ssim": 0.1390657090877609,
+  "built": "b5733afc3fdfe821",
+  "version": "ImpactSynth, CBCT",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

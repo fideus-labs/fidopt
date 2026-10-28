@@ -1,0 +1,591 @@
+[
+ {
+  "case": "A_009",
+  "seconds": 3.72,
+  "ram_mb": 47,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.10336088670262635,
+  "folds": 0.0,
+  "sdlogj_body": 0.09706264083009795,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.89444,
+    5.0
+   ]
+  },
+  "dice": 0.8944444444810957,
+  "dice_before": 0.6038382455093084,
+  "hd95": 5.0,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "4e929c4b11cf16a7",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "A_018",
+  "seconds": 1.87,
+  "ram_mb": 63,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.13602818064300853,
+  "folds": 0.0,
+  "sdlogj_body": 0.12601985384410055,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.0,
+    22.6274
+   ]
+  },
+  "dice": 2.197802192971863e-09,
+  "dice_before": 2.4330900184109732e-09,
+  "hd95": 22.627416997969522,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "b982ad5abe7056ba",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "B_004",
+  "seconds": 2.42,
+  "ram_mb": 76,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.09237647814418079,
+  "folds": 0.0,
+  "sdlogj_body": 0.10724578221505009,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.84805,
+    6.0
+   ]
+  },
+  "dice": 0.8480480481393105,
+  "dice_before": 0.48554913327838845,
+  "hd95": 6.0,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "85bfe6fedcd24113",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "B_005",
+  "seconds": 2.57,
+  "ram_mb": 75,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.10216678353032958,
+  "folds": 0.0,
+  "sdlogj_body": 0.11084285718755493,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.30995,
+    16.7631
+   ]
+  },
+  "dice": 0.30994602983041936,
+  "dice_before": 0.21386138691696893,
+  "hd95": 16.76305461424021,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "e7db880c4c013ed1",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "B_009",
+  "seconds": 2.37,
+  "ram_mb": 74,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.059129391301932406,
+  "folds": 0.0,
+  "sdlogj_body": 0.07132311884141114,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.87946,
+    2.2361
+   ]
+  },
+  "dice": 0.8794642859833387,
+  "dice_before": 0.3275862083457194,
+  "hd95": 2.23606797749979,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "2d2123ffa7ab19ec",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "B_013",
+  "seconds": 2.47,
+  "ram_mb": 78,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.05753568360013138,
+  "folds": 0.0,
+  "sdlogj_body": 0.09329836773020445,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.76984,
+    5.0
+   ]
+  },
+  "dice": 0.769841270297934,
+  "dice_before": 0.4627249371138176,
+  "hd95": 5.0,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "57eedbefea105d1d",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "B_014",
+  "seconds": 2.37,
+  "ram_mb": 75,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.06468247216716327,
+  "folds": 0.0,
+  "sdlogj_body": 0.08512284546099107,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.80103,
+    8.0
+   ]
+  },
+  "dice": 0.8010291596903695,
+  "dice_before": 0.7061688314073304,
+  "hd95": 8.0,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "8f61880774634177",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "B_015",
+  "seconds": 2.57,
+  "ram_mb": 79,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0482131973441303,
+  "folds": 0.0,
+  "sdlogj_body": 0.05397079526516523,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.93643,
+    3.0
+   ]
+  },
+  "dice": 0.9364261168566935,
+  "dice_before": 0.8163027657012218,
+  "hd95": 3.0,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "1349f732b6b5f396",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "B_020",
+  "seconds": 2.97,
+  "ram_mb": 74,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.08749877107240846,
+  "folds": 0.0,
+  "sdlogj_body": 0.10811358593738798,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.90552,
+    3.1623
+   ]
+  },
+  "dice": 0.9055151774666459,
+  "dice_before": 0.44125846298635674,
+  "hd95": 3.1622776601683795,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "33f15915d26e65b6",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "C_002",
+  "seconds": 2.57,
+  "ram_mb": 73,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.10878503711560147,
+  "folds": 0.0,
+  "sdlogj_body": 0.15946737449196213,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.0,
+    32.0
+   ]
+  },
+  "dice": 1.2642225015622977e-09,
+  "dice_before": 9.606147925450384e-10,
+  "hd95": 32.0,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "b94afbb1b937ce1b",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "C_007",
+  "seconds": 2.32,
+  "ram_mb": 69,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.08802511890479223,
+  "folds": 0.0,
+  "sdlogj_body": 0.08988281281024733,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.95508,
+    5.0
+   ]
+  },
+  "dice": 0.9550781250027418,
+  "dice_before": 0.8174079846650637,
+  "hd95": 5.0,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "6c6e3de3c66cc76c",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "C_015",
+  "seconds": 2.37,
+  "ram_mb": 74,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0835110761595099,
+  "folds": 0.0,
+  "sdlogj_body": 0.11375005439750188,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.82846,
+    7.0711
+   ]
+  },
+  "dice": 0.828457037317999,
+  "dice_before": 0.5656050956797437,
+  "hd95": 7.0710678118654755,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "2ccd240f627425b6",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "C_017",
+  "seconds": 2.42,
+  "ram_mb": 75,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.09606929324915994,
+  "folds": 0.0,
+  "sdlogj_body": 0.1161864456737091,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.83911,
+    5.0
+   ]
+  },
+  "dice": 0.8391089110902118,
+  "dice_before": 0.5323943668557826,
+  "hd95": 5.0,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "3e4392b0d59a71ac",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "C_022",
+  "seconds": 2.37,
+  "ram_mb": 73,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.07796307980052669,
+  "folds": 0.0,
+  "sdlogj_body": 0.08399572480254121,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.89663,
+    4.4721
+   ]
+  },
+  "dice": 0.8966256026263387,
+  "dice_before": 0.6841066141736888,
+  "hd95": 4.47213595499958,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "2e6ac0e73b50fff5",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "X_001",
+  "seconds": 2.37,
+  "ram_mb": 74,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.06803115339904232,
+  "folds": 0.0,
+  "sdlogj_body": 0.08027372504878276,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.832,
+    2.8284
+   ]
+  },
+  "dice": 0.8320000002687999,
+  "dice_before": 0.7627627631189748,
+  "hd95": 2.8284271247461903,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "2629b370233af4dc",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "X_003",
+  "seconds": 2.42,
+  "ram_mb": 73,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.06408046203904207,
+  "folds": 0.0,
+  "sdlogj_body": 0.07003459576572724,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.89863,
+    5.0
+   ]
+  },
+  "dice": 0.8986280488191204,
+  "dice_before": 0.7689379521245003,
+  "hd95": 5.0,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "aa31d9cde4430e19",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "X_004",
+  "seconds": 2.52,
+  "ram_mb": 74,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.08667887331348498,
+  "folds": 0.0,
+  "sdlogj_body": 0.09910939000084892,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.42018,
+    23.0217
+   ]
+  },
+  "dice": 0.42018072300071896,
+  "dice_before": 0.37216117227616097,
+  "hd95": 23.021728866442675,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "89ac03f75f04a4db",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "X_005",
+  "seconds": 2.22,
+  "ram_mb": 74,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.06533508108531746,
+  "folds": 0.0,
+  "sdlogj_body": 0.07149091957059768,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.86214,
+    8.6023
+   ]
+  },
+  "dice": 0.8621429750929267,
+  "dice_before": 0.8367867389485517,
+  "hd95": 8.602325267042627,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "557f6c8cc2121ac8",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "X_006",
+  "seconds": 2.52,
+  "ram_mb": 74,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.09210494298697257,
+  "folds": 0.0,
+  "sdlogj_body": 0.09489135942143605,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.9213,
+    4.0
+   ]
+  },
+  "dice": 0.9213002566632591,
+  "dice_before": 0.7628509720246865,
+  "hd95": 4.0,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "43760db0a999c9b3",
+  "version": "2.6.5 (release binaries)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ }
+]

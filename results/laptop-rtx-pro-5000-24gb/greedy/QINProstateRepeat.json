@@ -1,0 +1,481 @@
+[
+ {
+  "case": "PCAMPMRI-00004",
+  "seconds": 22.19,
+  "ram_mb": 1682,
+  "vram_mb": 0,
+  "spacing": [
+   0.3125,
+   0.3125,
+   2.999999
+  ],
+  "sdlogj": 0.07126344076702426,
+  "folds": 7.2479248046875e-06,
+  "sdlogj_body": 0.08312817203535283,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.55613,
+    8.8036
+   ],
+   "2": [
+    0.55595,
+    5.7381
+   ]
+  },
+  "dice": 0.5560397538809895,
+  "dice_before": 0.3762681519788454,
+  "per_label_lesion": {
+   "1": [
+    0.0,
+    6.0163
+   ]
+  },
+  "dice_lesion": 7.874015686031373e-09,
+  "dice_before_lesion": 7.3529411224048445e-09,
+  "hd95": 7.270863793428916,
+  "labels_lost": 0,
+  "hd95_lesion": 6.016252123358864,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1,
+   2
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "0611f75750d3fce5",
+  "version": "picsl_greedy 1.4.0.3",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "PCAMPMRI-00006",
+  "seconds": 26.16,
+  "ram_mb": 1884,
+  "vram_mb": 0,
+  "spacing": [
+   0.3125,
+   0.3125,
+   2.999996
+  ],
+  "sdlogj": 0.05341760171665264,
+  "folds": 0.0,
+  "sdlogj_body": 0.060618163449082246,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.8379,
+    3.2046
+   ],
+   "2": [
+    0.74575,
+    3.0936
+   ]
+  },
+  "dice": 0.791826376973176,
+  "dice_before": 0.6823535031963018,
+  "dice_lesion": NaN,
+  "per_label_lesion": {},
+  "dice_before_lesion": NaN,
+  "hd95": 3.1490998777888963,
+  "labels_lost": 0,
+  "hd95_lesion": NaN,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1,
+   2
+  ],
+  "labels_lesion": [],
+  "built": "ff3e2477f5c51667",
+  "version": "picsl_greedy 1.4.0.3",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "PCAMPMRI-00007",
+  "seconds": 26.02,
+  "ram_mb": 1780,
+  "vram_mb": 0,
+  "spacing": [
+   0.3125,
+   0.3125,
+   2.999997
+  ],
+  "sdlogj": 0.06587203452227998,
+  "folds": 0.0,
+  "sdlogj_body": 0.07629891967013311,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.68409,
+    7.661
+   ],
+   "2": [
+    0.39754,
+    9.0971
+   ]
+  },
+  "dice": 0.5408153326589126,
+  "dice_before": 0.45685636444669137,
+  "per_label_lesion": {
+   "1": [
+    0.0,
+    18.0271
+   ]
+  },
+  "dice_lesion": 4.819277106111192e-10,
+  "dice_before_lesion": 0.016194332426363322,
+  "hd95": 8.379077640843882,
+  "labels_lost": 0,
+  "hd95_lesion": 18.02708918598168,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1,
+   2
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "38ef8bcdd098d2ec",
+  "version": "picsl_greedy 1.4.0.3",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "PCAMPMRI-00009",
+  "seconds": 22.65,
+  "ram_mb": 1580,
+  "vram_mb": 0,
+  "spacing": [
+   0.2734,
+   0.2734,
+   3.49999
+  ],
+  "sdlogj": 0.055907129133150324,
+  "folds": 1.3623918805803572e-06,
+  "sdlogj_body": 0.0570697574237553,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.82354,
+    10.5
+   ],
+   "2": [
+    0.67069,
+    4.7345
+   ]
+  },
+  "dice": 0.7471146170479646,
+  "dice_before": 0.7030124438497589,
+  "per_label_lesion": {
+   "1": [
+    0.34927,
+    3.5948
+   ]
+  },
+  "dice_lesion": 0.3492653897434879,
+  "dice_before_lesion": 0.7491384001906152,
+  "hd95": 7.617241598260456,
+  "labels_lost": 0,
+  "hd95_lesion": 3.5948103323537284,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1,
+   2
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "e9c99f8d346e83a8",
+  "version": "picsl_greedy 1.4.0.3",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "PCAMPMRI-00010",
+  "seconds": 21.66,
+  "ram_mb": 1580,
+  "vram_mb": 0,
+  "spacing": [
+   0.2734,
+   0.2734,
+   3.5
+  ],
+  "sdlogj": 0.05679124090435264,
+  "folds": 4.087175641741071e-07,
+  "sdlogj_body": 0.056248763852769786,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.82567,
+    3.6362
+   ],
+   "2": [
+    0.62622,
+    4.4413
+   ]
+  },
+  "dice": 0.7259465754709047,
+  "dice_before": 0.7155407317770854,
+  "per_label_lesion": {
+   "1": [
+    0.41227,
+    3.1172
+   ]
+  },
+  "dice_lesion": 0.4122699393714479,
+  "dice_before_lesion": 0.21678321769605685,
+  "hd95": 4.038711924784837,
+  "labels_lost": 0,
+  "hd95_lesion": 3.117239711170441,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1,
+   2
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "c8e5b340ed8406ce",
+  "version": "picsl_greedy 1.4.0.3",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "PCAMPMRI-00011",
+  "seconds": 20.59,
+  "ram_mb": 1580,
+  "vram_mb": 0,
+  "spacing": [
+   0.2734,
+   0.2734,
+   3.500002
+  ],
+  "sdlogj": 0.05956667771313222,
+  "folds": 3.5422188895089287e-06,
+  "sdlogj_body": 0.06789024399949853,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.71484,
+    7.0
+   ],
+   "2": [
+    0.76117,
+    3.5948
+   ]
+  },
+  "dice": 0.7380066563922716,
+  "dice_before": 0.8076913642959344,
+  "per_label_lesion": {
+   "1": [
+    0.38274,
+    3.553
+   ]
+  },
+  "dice_lesion": 0.3827367014443839,
+  "dice_before_lesion": 0.549168975225357,
+  "hd95": 5.29741299912569,
+  "labels_lost": 0,
+  "hd95_lesion": 3.5529920973880498,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1,
+   2
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "53a246f1353049a9",
+  "version": "picsl_greedy 1.4.0.3",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "PCAMPMRI-00012",
+  "seconds": 20.75,
+  "ram_mb": 1682,
+  "vram_mb": 0,
+  "spacing": [
+   0.2734,
+   0.2734,
+   3.499996
+  ],
+  "sdlogj": 0.06720098696209785,
+  "folds": 1.6530354817708334e-06,
+  "sdlogj_body": 0.07463295118971883,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.88553,
+    5.7211
+   ],
+   "2": [
+    0.62248,
+    3.6669
+   ]
+  },
+  "dice": 0.7540024725454033,
+  "dice_before": 0.6859460983021023,
+  "per_label_lesion": {
+   "1": [
+    0.0,
+    21.4943
+   ]
+  },
+  "dice_lesion": 1.6611295653469608e-09,
+  "dice_before_lesion": 1.6920473744635407e-09,
+  "hd95": 4.693976897643876,
+  "labels_lost": 0,
+  "hd95_lesion": 21.494256077120866,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1,
+   2
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "ca61d75672ec03ea",
+  "version": "picsl_greedy 1.4.0.3",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "PCAMPMRI-00013",
+  "seconds": 19.09,
+  "ram_mb": 1581,
+  "vram_mb": 0,
+  "spacing": [
+   0.2734,
+   0.2734,
+   3.500025
+  ],
+  "sdlogj": 0.06531634808314611,
+  "folds": 0.0,
+  "sdlogj_body": 0.06639985744858685,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.78215,
+    3.5
+   ],
+   "2": [
+    0.8482,
+    3.5
+   ]
+  },
+  "dice": 0.8151751647495835,
+  "dice_before": 0.8203844623752448,
+  "per_label_lesion": {
+   "1": [
+    0.5369,
+    4.4841
+   ]
+  },
+  "dice_lesion": 0.5368968780660129,
+  "dice_before_lesion": 0.5621219172726565,
+  "hd95": 3.5000245571136475,
+  "labels_lost": 0,
+  "hd95_lesion": 4.4840935445755665,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1,
+   2
+  ],
+  "labels_lesion": [
+   1
+  ],
+  "built": "d627a7e862f7e912",
+  "version": "picsl_greedy 1.4.0.3",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "PCAMPMRI-00014",
+  "seconds": 19.39,
+  "ram_mb": 1580,
+  "vram_mb": 0,
+  "spacing": [
+   0.2734,
+   0.2734,
+   3.499983
+  ],
+  "sdlogj": 0.05711538473892127,
+  "folds": 0.0,
+  "sdlogj_body": 0.06389476332955207,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.63318,
+    5.468
+   ],
+   "2": [
+    0.70159,
+    4.9957
+   ]
+  },
+  "dice": 0.6673884635004487,
+  "dice_before": 0.527679919914209,
+  "dice_lesion": NaN,
+  "per_label_lesion": {},
+  "dice_before_lesion": NaN,
+  "hd95": 5.2318474522194265,
+  "labels_lost": 0,
+  "hd95_lesion": NaN,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1,
+   2
+  ],
+  "labels_lesion": [],
+  "built": "d692c9eb2540f2c0",
+  "version": "picsl_greedy 1.4.0.3",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "PCAMPMRI-00015",
+  "seconds": 23.57,
+  "ram_mb": 1579,
+  "vram_mb": 0,
+  "spacing": [
+   0.2734,
+   0.2734,
+   3.5
+  ],
+  "sdlogj": 0.05390461499778356,
+  "folds": 0.0,
+  "sdlogj_body": 0.04868934602605324,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.86125,
+    6.5495
+   ],
+   "2": [
+    0.53426,
+    7.0053
+   ]
+  },
+  "dice": 0.6977545270289109,
+  "dice_before": 0.6555003469927025,
+  "dice_lesion": NaN,
+  "per_label_lesion": {},
+  "dice_before_lesion": NaN,
+  "hd95": 6.777439883880637,
+  "labels_lost": 0,
+  "hd95_lesion": NaN,
+  "labels_lost_lesion": 0,
+  "labels": [
+   1,
+   2
+  ],
+  "labels_lesion": [],
+  "built": "abdb720c354dfeda",
+  "version": "picsl_greedy 1.4.0.3",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

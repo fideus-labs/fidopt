@@ -1,0 +1,891 @@
+[
+ {
+  "case": "100",
+  "seconds": 4.33,
+  "ram_mb": 2111,
+  "vram_mb": 7796,
+  "structures": 3,
+  "spacing": [
+   1.17188,
+   1.17188,
+   4.8
+  ],
+  "per_structure": {
+   "stomach": [
+    0.68833,
+    21.3848,
+    0.18262
+   ],
+   "duodenum": [
+    0.05242,
+    85.5401,
+    0.02071
+   ],
+   "small_bowel": [
+    0.35103,
+    36.6295,
+    0.10639
+   ],
+   "cecum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ascending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transverse_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "descending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "sigmoid_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.12130888888888888,
+  "sdice": 0.03441333333333333,
+  "hd95": 47.85146666666666,
+  "of": 9,
+  "missing": [
+   "ascending_colon",
+   "cecum",
+   "descending_colon",
+   "rectum",
+   "sigmoid_colon",
+   "transverse_colon"
+  ],
+  "spurious": [],
+  "absent": [
+   "appendix"
+  ],
+  "built": "5bf39e6562e93d3b",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "104",
+  "seconds": 4.73,
+  "ram_mb": 2082,
+  "vram_mb": 6188,
+  "structures": 3,
+  "spacing": [
+   1.17188,
+   1.17188,
+   4.799999
+  ],
+  "per_structure": {
+   "stomach": [
+    0.7378,
+    26.1457,
+    0.29859
+   ],
+   "duodenum": [
+    0.10443,
+    45.0984,
+    0.08821
+   ],
+   "small_bowel": [
+    0.40844,
+    28.3198,
+    0.14394
+   ],
+   "cecum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ascending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transverse_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "descending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "sigmoid_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.13896333333333333,
+  "sdice": 0.05897111111111111,
+  "hd95": 33.18796666666667,
+  "of": 9,
+  "missing": [
+   "ascending_colon",
+   "cecum",
+   "descending_colon",
+   "rectum",
+   "sigmoid_colon",
+   "transverse_colon"
+  ],
+  "spurious": [],
+  "absent": [
+   "appendix"
+  ],
+  "built": "0c58ee97a2e85274",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "30",
+  "seconds": 3.93,
+  "ram_mb": 2282,
+  "vram_mb": 12116,
+  "structures": 3,
+  "spacing": [
+   1.17188,
+   1.17188,
+   4.800002
+  ],
+  "per_structure": {
+   "stomach": [
+    0.82342,
+    9.6,
+    0.25251
+   ],
+   "duodenum": [
+    0.13475,
+    35.7183,
+    0.09831
+   ],
+   "small_bowel": [
+    0.39965,
+    26.7686,
+    0.20222
+   ],
+   "cecum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ascending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transverse_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "descending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "sigmoid_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.15086888888888889,
+  "sdice": 0.061448888888888886,
+  "hd95": 24.028966666666665,
+  "of": 9,
+  "missing": [
+   "ascending_colon",
+   "cecum",
+   "descending_colon",
+   "rectum",
+   "sigmoid_colon",
+   "transverse_colon"
+  ],
+  "spurious": [],
+  "absent": [
+   "appendix"
+  ],
+  "built": "91af9e8179deecbe",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "37",
+  "seconds": 4.13,
+  "ram_mb": 2111,
+  "vram_mb": 7796,
+  "structures": 3,
+  "spacing": [
+   1.17188,
+   1.17188,
+   4.800004
+  ],
+  "per_structure": {
+   "stomach": [
+    0.81079,
+    10.4887,
+    0.23894
+   ],
+   "duodenum": [
+    0.13624,
+    24.5814,
+    0.13088
+   ],
+   "small_bowel": [
+    0.60195,
+    16.4388,
+    0.33195
+   ],
+   "appendix": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cecum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ascending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transverse_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "descending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "sigmoid_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.154898,
+  "sdice": 0.070177,
+  "hd95": 17.169633333333334,
+  "of": 10,
+  "missing": [
+   "appendix",
+   "ascending_colon",
+   "cecum",
+   "descending_colon",
+   "rectum",
+   "sigmoid_colon",
+   "transverse_colon"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "d7bae59549ad8410",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "40",
+  "seconds": 4.48,
+  "ram_mb": 2084,
+  "vram_mb": 6138,
+  "structures": 3,
+  "spacing": [
+   1.40625,
+   1.40625,
+   4.8
+  ],
+  "per_structure": {
+   "stomach": [
+    0.79172,
+    29.8511,
+    0.22077
+   ],
+   "duodenum": [
+    0.00831,
+    42.4586,
+    0.06746
+   ],
+   "small_bowel": [
+    0.35486,
+    29.1746,
+    0.10994
+   ],
+   "cecum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ascending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transverse_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "descending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "sigmoid_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.1283211111111111,
+  "sdice": 0.044241111111111106,
+  "hd95": 33.8281,
+  "of": 9,
+  "missing": [
+   "ascending_colon",
+   "cecum",
+   "descending_colon",
+   "rectum",
+   "sigmoid_colon",
+   "transverse_colon"
+  ],
+  "spurious": [],
+  "absent": [
+   "appendix"
+  ],
+  "built": "e271624992396d42",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "60",
+  "seconds": 5.08,
+  "ram_mb": 2080,
+  "vram_mb": 6288,
+  "structures": 3,
+  "spacing": [
+   1.40625,
+   1.40625,
+   4.8
+  ],
+  "per_structure": {
+   "stomach": [
+    0.75737,
+    17.6203,
+    0.40715
+   ],
+   "duodenum": [
+    0.1475,
+    27.65,
+    0.05828
+   ],
+   "small_bowel": [
+    0.61032,
+    19.8874,
+    0.26691
+   ],
+   "appendix": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cecum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ascending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transverse_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "descending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "sigmoid_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.15151900000000001,
+  "sdice": 0.073234,
+  "hd95": 21.719233333333335,
+  "of": 10,
+  "missing": [
+   "appendix",
+   "ascending_colon",
+   "cecum",
+   "descending_colon",
+   "rectum",
+   "sigmoid_colon",
+   "transverse_colon"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "5b3250c0e6e43c04",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "61",
+  "seconds": 5.78,
+  "ram_mb": 2085,
+  "vram_mb": 6138,
+  "structures": 3,
+  "spacing": [
+   1.40625,
+   1.40625,
+   4.8
+  ],
+  "per_structure": {
+   "stomach": [
+    0.77146,
+    13.964,
+    0.23014
+   ],
+   "duodenum": [
+    0.07835,
+    53.5006,
+    0.04166
+   ],
+   "small_bowel": [
+    0.3403,
+    30.7967,
+    0.1241
+   ],
+   "appendix": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cecum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ascending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transverse_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "descending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "sigmoid_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.119011,
+  "sdice": 0.03959,
+  "hd95": 32.75376666666667,
+  "of": 10,
+  "missing": [
+   "appendix",
+   "ascending_colon",
+   "cecum",
+   "descending_colon",
+   "rectum",
+   "sigmoid_colon",
+   "transverse_colon"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "fa4a46e6dac36e96",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "73",
+  "seconds": 5.68,
+  "ram_mb": 2097,
+  "vram_mb": 6188,
+  "structures": 3,
+  "spacing": [
+   1.17188,
+   1.17188,
+   4.799992
+  ],
+  "per_structure": {
+   "stomach": [
+    0.65542,
+    13.35,
+    0.20219
+   ],
+   "duodenum": [
+    0.02487,
+    52.8776,
+    0.04693
+   ],
+   "small_bowel": [
+    0.40895,
+    31.2037,
+    0.11408
+   ],
+   "appendix": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cecum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ascending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transverse_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "descending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "sigmoid_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.10892399999999999,
+  "sdice": 0.036320000000000005,
+  "hd95": 32.4771,
+  "of": 10,
+  "missing": [
+   "appendix",
+   "ascending_colon",
+   "cecum",
+   "descending_colon",
+   "rectum",
+   "sigmoid_colon",
+   "transverse_colon"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "6e3e356a494b7b6f",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "75",
+  "seconds": 5.38,
+  "ram_mb": 2168,
+  "vram_mb": 6354,
+  "structures": 3,
+  "spacing": [
+   1.17188,
+   1.17188,
+   4.799998
+  ],
+  "per_structure": {
+   "stomach": [
+    0.77913,
+    17.0628,
+    0.35885
+   ],
+   "duodenum": [
+    0.0658,
+    59.7659,
+    0.05922
+   ],
+   "small_bowel": [
+    0.33,
+    32.8776,
+    0.07234
+   ],
+   "cecum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ascending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transverse_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "descending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "sigmoid_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.1305477777777778,
+  "sdice": 0.054490000000000004,
+  "hd95": 36.56876666666667,
+  "of": 9,
+  "missing": [
+   "ascending_colon",
+   "cecum",
+   "descending_colon",
+   "rectum",
+   "sigmoid_colon",
+   "transverse_colon"
+  ],
+  "spurious": [],
+  "absent": [
+   "appendix"
+  ],
+  "built": "c4abaf3ed48c3a66",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "77",
+  "seconds": 5.08,
+  "ram_mb": 2084,
+  "vram_mb": 7730,
+  "structures": 3,
+  "spacing": [
+   1.40625,
+   1.40625,
+   4.800003
+  ],
+  "per_structure": {
+   "stomach": [
+    0.79773,
+    29.1219,
+    0.29654
+   ],
+   "duodenum": [
+    0.15949,
+    58.2704,
+    0.06458
+   ],
+   "small_bowel": [
+    0.32627,
+    33.0218,
+    0.18306
+   ],
+   "cecum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ascending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transverse_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "descending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "sigmoid_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.14261000000000001,
+  "sdice": 0.060464444444444446,
+  "hd95": 40.13803333333333,
+  "of": 9,
+  "missing": [
+   "ascending_colon",
+   "cecum",
+   "descending_colon",
+   "rectum",
+   "sigmoid_colon",
+   "transverse_colon"
+  ],
+  "spurious": [],
+  "absent": [
+   "appendix"
+  ],
+  "built": "0c5623d56f070377",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "90",
+  "seconds": 5.23,
+  "ram_mb": 2194,
+  "vram_mb": 6288,
+  "structures": 3,
+  "spacing": [
+   1.40625,
+   1.40625,
+   4.8
+  ],
+  "per_structure": {
+   "stomach": [
+    0.77198,
+    12.965,
+    0.17601
+   ],
+   "duodenum": [
+    0.01024,
+    50.625,
+    0.06448
+   ],
+   "small_bowel": [
+    0.20885,
+    27.3044,
+    0.06346
+   ],
+   "appendix": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cecum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ascending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transverse_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "descending_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "sigmoid_colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.099107,
+  "sdice": 0.030395,
+  "hd95": 30.298133333333336,
+  "of": 10,
+  "missing": [
+   "appendix",
+   "ascending_colon",
+   "cecum",
+   "descending_colon",
+   "rectum",
+   "sigmoid_colon",
+   "transverse_colon"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "97053329275ab6e1",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

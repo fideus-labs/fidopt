@@ -1,0 +1,346 @@
+[
+ {
+  "case": "Pancreas-CT-CB_004/fixed",
+  "seconds": 21.03,
+  "ram_mb": 3450,
+  "vram_mb": 22004,
+  "structures": 1,
+  "spacing": [
+   1.171875,
+   1.171875,
+   2.0
+  ],
+  "per_structure": {
+   "stomach_duo": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.04298,
+    101.4641,
+    0.02272
+   ]
+  },
+  "dice": 0.02149,
+  "sdice": 0.01136,
+  "hd95": 101.4641,
+  "of": 2,
+  "missing": [
+   "stomach_duo"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "384d95645b582526",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Pancreas-CT-CB_006/fixed",
+  "seconds": 15.31,
+  "ram_mb": 3918,
+  "vram_mb": 23746,
+  "structures": 1,
+  "spacing": [
+   1.367188,
+   1.367188,
+   3.0
+  ],
+  "per_structure": {
+   "stomach_duo": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.10133,
+    105.3099,
+    0.07554
+   ]
+  },
+  "dice": 0.050665,
+  "sdice": 0.03777,
+  "hd95": 105.3099,
+  "of": 2,
+  "missing": [
+   "stomach_duo"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "37a477c952b15767",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Pancreas-CT-CB_012/fixed",
+  "seconds": 11.2,
+  "ram_mb": 2749,
+  "vram_mb": 16012,
+  "structures": 1,
+  "spacing": [
+   1.074219,
+   1.074219,
+   3.0
+  ],
+  "per_structure": {
+   "stomach_duo": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.08388,
+    101.8097,
+    0.05998
+   ]
+  },
+  "dice": 0.04194,
+  "sdice": 0.02999,
+  "hd95": 101.8097,
+  "of": 2,
+  "missing": [
+   "stomach_duo"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "a9740de1f55e6bad",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Pancreas-CT-CB_013/fixed",
+  "seconds": 13.8,
+  "ram_mb": 3125,
+  "vram_mb": 19854,
+  "structures": 1,
+  "spacing": [
+   1.269531,
+   1.269531,
+   3.0
+  ],
+  "per_structure": {
+   "stomach_duo": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.00042,
+    150.0993,
+    0.00307
+   ]
+  },
+  "dice": 0.00021,
+  "sdice": 0.001535,
+  "hd95": 150.0993,
+  "of": 2,
+  "missing": [
+   "stomach_duo"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "53c0df9222621283",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Pancreas-CT-CB_017/fixed",
+  "seconds": 10.99,
+  "ram_mb": 2654,
+  "vram_mb": 11766,
+  "structures": 1,
+  "spacing": [
+   1.171875,
+   1.171875,
+   3.0
+  ],
+  "per_structure": {
+   "stomach_duo": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.16211,
+    38.3839,
+    0.05843
+   ]
+  },
+  "dice": 0.081055,
+  "sdice": 0.029215,
+  "hd95": 38.3839,
+  "of": 2,
+  "missing": [
+   "stomach_duo"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "64fab535cce7f9f9",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Pancreas-CT-CB_024/fixed",
+  "seconds": 15.77,
+  "ram_mb": 2773,
+  "vram_mb": 13936,
+  "structures": 1,
+  "spacing": [
+   0.976562,
+   0.976562,
+   2.0
+  ],
+  "per_structure": {
+   "stomach_duo": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.11572,
+    105.5951,
+    0.1295
+   ]
+  },
+  "dice": 0.05786,
+  "sdice": 0.06475,
+  "hd95": 105.5951,
+  "of": 2,
+  "missing": [
+   "stomach_duo"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "3b40530a512d723c",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Pancreas-CT-CB_028/fixed",
+  "seconds": 12.45,
+  "ram_mb": 2601,
+  "vram_mb": 14044,
+  "structures": 1,
+  "spacing": [
+   1.171875,
+   1.171875,
+   3.0
+  ],
+  "per_structure": {
+   "stomach_duo": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.08791,
+    69.7333,
+    0.04678
+   ]
+  },
+  "dice": 0.043955,
+  "sdice": 0.02339,
+  "hd95": 69.7333,
+  "of": 2,
+  "missing": [
+   "stomach_duo"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "f732bd15cc95c7fa",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Pancreas-CT-CB_034/fixed",
+  "seconds": 13.75,
+  "ram_mb": 3598,
+  "vram_mb": 19142,
+  "structures": 1,
+  "spacing": [
+   1.171875,
+   1.171875,
+   2.0
+  ],
+  "per_structure": {
+   "stomach_duo": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    4e-05,
+    72.1424,
+    0.00316
+   ]
+  },
+  "dice": 2e-05,
+  "sdice": 0.00158,
+  "hd95": 72.1424,
+  "of": 2,
+  "missing": [
+   "stomach_duo"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "29809bde5a2cb969",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Pancreas-CT-CB_035/fixed",
+  "seconds": 13.66,
+  "ram_mb": 2924,
+  "vram_mb": 17074,
+  "structures": 1,
+  "spacing": [
+   1.025391,
+   1.025391,
+   2.0
+  ],
+  "per_structure": {
+   "stomach_duo": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.00841,
+    118.6109,
+    0.01137
+   ]
+  },
+  "dice": 0.004205,
+  "sdice": 0.005685,
+  "hd95": 118.6109,
+  "of": 2,
+  "missing": [
+   "stomach_duo"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "a4d77b7f68f83556",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Pancreas-CT-CB_037/fixed",
+  "seconds": 21.02,
+  "ram_mb": 4555,
+  "vram_mb": 22652,
+  "error": "    raise RuntimeError(f\"Failed to evaluate {self}\") from e | RuntimeError: Failed to evaluate ConfigExpression:  | \"$__local_refs['evaluator'].run()\"",
+  "built": "ac7fc7bf5302d473",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

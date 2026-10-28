@@ -1,0 +1,119 @@
+[
+ {
+  "case": "MCUCXR_0086_0",
+  "seconds": 7.05,
+  "ram_mb": 2906,
+  "vram_mb": 0,
+  "structures": 3,
+  "spacing": [
+   0.0875,
+   0.0875
+  ],
+  "per_structure": {
+   "lung_left": [
+    0.9065,
+    21.9376,
+    0.18196
+   ],
+   "lung_right": [
+    0.94061,
+    16.2005,
+    0.37128
+   ],
+   "heart": [
+    0.68847,
+    26.2024,
+    0.04061
+   ]
+  },
+  "dice": 0.8451933333333334,
+  "sdice": 0.19795,
+  "hd95": 21.446833333333334,
+  "of": 3,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "217eb72122a0123c",
+  "version": "torchxrayvision 1.5.5, weights pspnet_chestxray_best_model_4.pth (sha256 019b167e)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "MCUCXR_0255_1",
+  "seconds": 5.73,
+  "ram_mb": 2006,
+  "vram_mb": 0,
+  "structures": 3,
+  "spacing": [
+   0.0875,
+   0.0875
+  ],
+  "per_structure": {
+   "lung_left": [
+    0.86913,
+    68.3765,
+    0.1041
+   ],
+   "lung_right": [
+    0.96482,
+    8.0205,
+    0.29782
+   ],
+   "heart": [
+    0.6157,
+    44.6584,
+    0.00924
+   ]
+  },
+  "dice": 0.81655,
+  "sdice": 0.13705333333333333,
+  "hd95": 40.3518,
+  "of": 3,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "3af1596b40459ec6",
+  "version": "torchxrayvision 1.5.5, weights pspnet_chestxray_best_model_4.pth (sha256 019b167e)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "MCUCXR_0338_1",
+  "seconds": 5.63,
+  "ram_mb": 2501,
+  "vram_mb": 0,
+  "structures": 3,
+  "spacing": [
+   0.0875,
+   0.0875
+  ],
+  "per_structure": {
+   "lung_left": [
+    0.85844,
+    52.893,
+    0.33213
+   ],
+   "lung_right": [
+    0.95004,
+    12.0133,
+    0.20043
+   ],
+   "heart": [
+    0.38007,
+    49.2898,
+    0.0
+   ]
+  },
+  "dice": 0.7295166666666666,
+  "sdice": 0.17751999999999998,
+  "hd95": 38.06536666666667,
+  "of": 3,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "20b4b3e4b63f4540",
+  "version": "torchxrayvision 1.5.5, weights pspnet_chestxray_best_model_4.pth (sha256 019b167e)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

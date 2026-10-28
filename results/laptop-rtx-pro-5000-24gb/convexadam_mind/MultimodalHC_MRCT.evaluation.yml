@@ -1,0 +1,320 @@
+Evaluator:
+  train_name: streamed
+  metrics:
+    DVF:
+      targets_criterions:
+        BODY;FIXED_MASK:
+          criterions_loader:
+            Jacobian:
+              whole: ''
+              names:
+              - _body
+              - _mask
+    MOVING_LABELS:
+      targets_criterions:
+        FIXED_LABELS:
+          criterions_loader:
+            Dice:
+              labels:
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+              - 6
+              - 7
+              - 8
+              - 9
+              - 10
+              - 11
+              - 12
+              - 13
+              - 14
+              - 15
+              - 16
+              - 17
+              - 18
+              - 21
+              - 22
+              - 23
+              - 24
+              - 25
+              - 26
+              - 27
+              - 28
+              - 29
+              - 30
+              - 31
+              - 32
+              - 33
+              - 34
+              - 35
+              - 36
+              - 37
+              - 38
+              - 39
+              - 40
+              - 41
+              - 42
+              - 43
+              - 44
+              - 45
+              - 46
+              - 47
+              - 48
+              - 49
+              - 50
+    UNWARPED_LABELS:
+      targets_criterions:
+        FIXED_LABELS:
+          criterions_loader:
+            Dice:
+              labels:
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+              - 6
+              - 7
+              - 8
+              - 9
+              - 10
+              - 11
+              - 12
+              - 13
+              - 14
+              - 15
+              - 16
+              - 17
+              - 18
+              - 21
+              - 22
+              - 23
+              - 24
+              - 25
+              - 26
+              - 27
+              - 28
+              - 29
+              - 30
+              - 31
+              - 32
+              - 33
+              - 34
+              - 35
+              - 36
+              - 37
+              - 38
+              - 39
+              - 40
+              - 41
+              - 42
+              - 43
+              - 44
+              - 45
+              - 46
+              - 47
+              - 48
+              - 49
+              - 50
+  Dataset:
+    dataset_filenames:
+    - $WORK/Dataset:a:mha
+    groups_src:
+      FIXED:
+        groups_dest:
+          BODY:
+            transforms:
+              Otsu: {}
+      DVF:
+        groups_dest:
+          DVF:
+            transforms: None
+      FIXED_LABELS:
+        groups_dest:
+          FIXED_LABELS:
+            transforms:
+              KeepLabels:
+                group: MOVING_LABELS
+      FIXED_MASK:
+        groups_dest:
+          FIXED_MASK:
+            transforms: None
+      MOVING_LABELS:
+        groups_dest:
+          MOVING_LABELS:
+            transforms:
+              Resample:
+                reference: '{case}'
+                reference_group: DVF
+                field_group: DVF
+                interpolation: nearest
+                spacing: None
+                shape: None
+                reference_dataset: None
+                transforms: None
+                field: None
+                align: extent
+                fill: 0.0
+                inverse: true
+                precision: exact
+              Save:
+                dataset: $WORK/Warped:mha
+                group: WARPED_LABELS
+                scale_factors: None
+                downsample_method: None
+          UNWARPED_LABELS:
+            transforms:
+              Resample:
+                reference: '{case}'
+                reference_group: DVF
+                interpolation: nearest
+                spacing: None
+                shape: None
+                reference_dataset: None
+                transforms: None
+                field: None
+                field_group: None
+                align: extent
+                fill: 0.0
+                inverse: true
+                precision: exact
+    memory_budget: auto
+    subset: None
+    validation: None
+    num_workers: None
+    pin_memory: false
+    prefetch_factor: None
+    persistent_workers: None
+---
+Evaluator:
+  train_name: whole
+  metrics:
+    WARPED_LABELS:
+      targets_criterions:
+        FIXED_LABELS:
+          criterions_loader:
+            HausdorffDistance:
+              percentile: 95.0
+              labels:
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+              - 6
+              - 7
+              - 8
+              - 9
+              - 10
+              - 11
+              - 12
+              - 13
+              - 14
+              - 15
+              - 16
+              - 17
+              - 18
+              - 21
+              - 22
+              - 23
+              - 24
+              - 25
+              - 26
+              - 27
+              - 28
+              - 29
+              - 30
+              - 31
+              - 32
+              - 33
+              - 34
+              - 35
+              - 36
+              - 37
+              - 38
+              - 39
+              - 40
+              - 41
+              - 42
+              - 43
+              - 44
+              - 45
+              - 46
+              - 47
+              - 48
+              - 49
+              - 50
+            MissingLabels:
+              labels:
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+              - 6
+              - 7
+              - 8
+              - 9
+              - 10
+              - 11
+              - 12
+              - 13
+              - 14
+              - 15
+              - 16
+              - 17
+              - 18
+              - 21
+              - 22
+              - 23
+              - 24
+              - 25
+              - 26
+              - 27
+              - 28
+              - 29
+              - 30
+              - 31
+              - 32
+              - 33
+              - 34
+              - 35
+              - 36
+              - 37
+              - 38
+              - 39
+              - 40
+              - 41
+              - 42
+              - 43
+              - 44
+              - 45
+              - 46
+              - 47
+              - 48
+              - 49
+              - 50
+  Dataset:
+    dataset_filenames:
+    - $WORK/Dataset:a:mha
+    - $WORK/Warped:a:mha
+    groups_src:
+      FIXED_LABELS:
+        groups_dest:
+          FIXED_LABELS:
+            transforms:
+              KeepLabels:
+                group: MOVING_LABELS
+      WARPED_LABELS:
+        groups_dest:
+          WARPED_LABELS:
+            transforms: None
+    memory_budget: auto
+    subset: None
+    validation: None
+    num_workers: None
+    pin_memory: false
+    prefetch_factor: None
+    persistent_workers: None

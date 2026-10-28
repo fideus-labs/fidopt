@@ -1,0 +1,902 @@
+[
+ {
+  "case": "Prostate-MRI-US-Biopsy-0015/fixed",
+  "seconds": 4.53,
+  "ram_mb": 2230,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.66608,
+    13.7608,
+    0.27099
+   ]
+  },
+  "dice": 0.66608,
+  "sdice": 0.27099,
+  "hd95": 13.7608,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "d2a15155fa78ede0",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0019/fixed",
+  "seconds": 4.78,
+  "ram_mb": 1904,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.90832,
+    3.0505,
+    0.57837
+   ]
+  },
+  "dice": 0.90832,
+  "sdice": 0.57837,
+  "hd95": 3.0505,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "7b317aac7e335254",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0037/fixed",
+  "seconds": 4.48,
+  "ram_mb": 1906,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.73461,
+    14.4731,
+    0.14694
+   ]
+  },
+  "dice": 0.73461,
+  "sdice": 0.14694,
+  "hd95": 14.4731,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "287a04aad09dc066",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0110/fixed",
+  "seconds": 4.38,
+  "ram_mb": 2025,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.87507,
+    3.9844,
+    0.46817
+   ]
+  },
+  "dice": 0.87507,
+  "sdice": 0.46817,
+  "hd95": 3.9844,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "f7a11c297015dc77",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0184/fixed",
+  "seconds": 4.28,
+  "ram_mb": 1933,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.63586,
+    9.4381,
+    0.20151
+   ]
+  },
+  "dice": 0.63586,
+  "sdice": 0.20151,
+  "hd95": 9.4381,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "7db1c9a07addf4c1",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0212/fixed",
+  "seconds": 4.48,
+  "ram_mb": 2025,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.82238,
+    6.476,
+    0.32533
+   ]
+  },
+  "dice": 0.82238,
+  "sdice": 0.32533,
+  "hd95": 6.476,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "9267177a7ede261d",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0219/fixed",
+  "seconds": 4.37,
+  "ram_mb": 1894,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.74896,
+    8.2167,
+    0.23445
+   ]
+  },
+  "dice": 0.74896,
+  "sdice": 0.23445,
+  "hd95": 8.2167,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "bbf68d17e7b6f8e1",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0247/fixed",
+  "seconds": 3.98,
+  "ram_mb": 1904,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.82763,
+    6.1452,
+    0.38984
+   ]
+  },
+  "dice": 0.82763,
+  "sdice": 0.38984,
+  "hd95": 6.1452,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "a34c3adb4ee98560",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0289/fixed",
+  "seconds": 3.74,
+  "ram_mb": 2083,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.3516,
+   0.3516,
+   2.999995
+  ],
+  "per_structure": {
+   "prostate": [
+    0.69431,
+    13.7089,
+    0.27693
+   ]
+  },
+  "dice": 0.69431,
+  "sdice": 0.27693,
+  "hd95": 13.7089,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "8ecd12fcfcb937a4",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0315/fixed",
+  "seconds": 3.63,
+  "ram_mb": 2117,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.8763,
+    5.0181,
+    0.52633
+   ]
+  },
+  "dice": 0.8763,
+  "sdice": 0.52633,
+  "hd95": 5.0181,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "8f9eddd08774b420",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0365/fixed",
+  "seconds": 3.32,
+  "ram_mb": 1904,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.525862
+  ],
+  "per_structure": {
+   "prostate": [
+    0.77604,
+    5.9766,
+    0.31963
+   ]
+  },
+  "dice": 0.77604,
+  "sdice": 0.31963,
+  "hd95": 5.9766,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "c0cffed80be86d76",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0388/fixed",
+  "seconds": 4.52,
+  "ram_mb": 2180,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.332031,
+   0.332031,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.83347,
+    6.9146,
+    0.34766
+   ]
+  },
+  "dice": 0.83347,
+  "sdice": 0.34766,
+  "hd95": 6.9146,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "b6b9fc02f4f2a947",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0424/fixed",
+  "seconds": 5.03,
+  "ram_mb": 2088,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.83765,
+    6.8079,
+    0.38779
+   ]
+  },
+  "dice": 0.83765,
+  "sdice": 0.38779,
+  "hd95": 6.8079,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "8514a068f443287c",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0454/fixed",
+  "seconds": 5.03,
+  "ram_mb": 2053,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.82326,
+    9.2645,
+    0.3268
+   ]
+  },
+  "dice": 0.82326,
+  "sdice": 0.3268,
+  "hd95": 9.2645,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "47a945a97f5863dc",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0529/fixed",
+  "seconds": 4.58,
+  "ram_mb": 1891,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.78776,
+    8.9497,
+    0.31977
+   ]
+  },
+  "dice": 0.78776,
+  "sdice": 0.31977,
+  "hd95": 8.9497,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "4cfa5f55bcb147f0",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0616/fixed",
+  "seconds": 4.89,
+  "ram_mb": 1908,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.83316,
+    5.5924,
+    0.42886
+   ]
+  },
+  "dice": 0.83316,
+  "sdice": 0.42886,
+  "hd95": 5.5924,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "c67ef6cc60cbb70d",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0634/fixed",
+  "seconds": 4.58,
+  "ram_mb": 1904,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.86506,
+    3.8721,
+    0.40749
+   ]
+  },
+  "dice": 0.86506,
+  "sdice": 0.40749,
+  "hd95": 3.8721,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "7970bfbb859d8240",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0660/fixed",
+  "seconds": 4.22,
+  "ram_mb": 2084,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.87075,
+    3.9844,
+    0.47798
+   ]
+  },
+  "dice": 0.87075,
+  "sdice": 0.47798,
+  "hd95": 3.9844,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "8ec8948b73a8c0ee",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0665/fixed",
+  "seconds": 4.28,
+  "ram_mb": 1893,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.71964,
+    13.8291,
+    0.18953
+   ]
+  },
+  "dice": 0.71964,
+  "sdice": 0.18953,
+  "hd95": 13.8291,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "90db98937fb3dc2e",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0666/fixed",
+  "seconds": 4.48,
+  "ram_mb": 2025,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.70315,
+    6.7201,
+    0.2136
+   ]
+  },
+  "dice": 0.70315,
+  "sdice": 0.2136,
+  "hd95": 6.7201,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "c2c268a261b76526",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0698/fixed",
+  "seconds": 4.23,
+  "ram_mb": 2066,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.82609,
+    6.2648,
+    0.30071
+   ]
+  },
+  "dice": 0.82609,
+  "sdice": 0.30071,
+  "hd95": 6.2648,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "eab42e6d9b986826",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0757/fixed",
+  "seconds": 3.58,
+  "ram_mb": 1980,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.90148,
+    3.3271,
+    0.55115
+   ]
+  },
+  "dice": 0.90148,
+  "sdice": 0.55115,
+  "hd95": 3.3271,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "3ab4337ae0a0c136",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0775/fixed",
+  "seconds": 3.58,
+  "ram_mb": 2235,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.8097,
+    6.0366,
+    0.35967
+   ]
+  },
+  "dice": 0.8097,
+  "sdice": 0.35967,
+  "hd95": 6.0366,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "9592a74cc1311277",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0923/fixed",
+  "seconds": 3.28,
+  "ram_mb": 1904,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.84315,
+    3.8721,
+    0.36153
+   ]
+  },
+  "dice": 0.84315,
+  "sdice": 0.36153,
+  "hd95": 3.8721,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "dcb6a9450994d58c",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0924/fixed",
+  "seconds": 4.68,
+  "ram_mb": 2117,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.80501,
+    5.5324,
+    0.35727
+   ]
+  },
+  "dice": 0.80501,
+  "sdice": 0.35727,
+  "hd95": 5.5324,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "2c63245e41105758",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-0956/fixed",
+  "seconds": 5.19,
+  "ram_mb": 2110,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.85532,
+    6.332,
+    0.25815
+   ]
+  },
+  "dice": 0.85532,
+  "sdice": 0.25815,
+  "hd95": 6.332,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "028d5e81873b297f",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-1099/fixed",
+  "seconds": 4.73,
+  "ram_mb": 1904,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.78555,
+    9.4381,
+    0.28219
+   ]
+  },
+  "dice": 0.78555,
+  "sdice": 0.28219,
+  "hd95": 9.4381,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "1a9b655b9da42d49",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-1122/fixed",
+  "seconds": 4.83,
+  "ram_mb": 1937,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.83453,
+    5.5202,
+    0.3754
+   ]
+  },
+  "dice": 0.83453,
+  "sdice": 0.3754,
+  "hd95": 5.5202,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "2a4399537517ea65",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-1136/fixed",
+  "seconds": 4.77,
+  "ram_mb": 2245,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.82203,
+    9.1392,
+    0.39218
+   ]
+  },
+  "dice": 0.82203,
+  "sdice": 0.39218,
+  "hd95": 9.1392,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "eef9960055d662d6",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "Prostate-MRI-US-Biopsy-1148/fixed",
+  "seconds": 4.28,
+  "ram_mb": 1890,
+  "vram_mb": 2060,
+  "structures": 1,
+  "spacing": [
+   0.664062,
+   0.664062,
+   1.5
+  ],
+  "per_structure": {
+   "prostate": [
+    0.75808,
+    5.3092,
+    0.24633
+   ]
+  },
+  "dice": 0.75808,
+  "sdice": 0.24633,
+  "hd95": 5.3092,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "6b1cf02e16b79eed",
+  "version": "TotalSegmentator-KonfAI, total_mr",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

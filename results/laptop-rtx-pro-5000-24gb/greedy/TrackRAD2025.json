@@ -1,0 +1,591 @@
+[
+ {
+  "case": "A_009",
+  "seconds": 0.42,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.07571759749434392,
+  "folds": 0.0,
+  "sdlogj_body": 0.06565585731542699,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.90872,
+    4.4721
+   ]
+  },
+  "dice": 0.9087207329797351,
+  "dice_before": 0.6038382455093084,
+  "hd95": 4.47213595499958,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "4e929c4b11cf16a7",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "A_018",
+  "seconds": 0.37,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.10981381652280461,
+  "folds": 0.00031020408163265307,
+  "sdlogj_body": 0.09913758086723744,
+  "folds_body": 0.0005846292615297242,
+  "per_label": {
+   "1": [
+    0.0,
+    27.5136
+   ]
+  },
+  "dice": 3.2362459442192688e-09,
+  "dice_before": 2.4330900184109732e-09,
+  "hd95": 27.51363298439521,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "b982ad5abe7056ba",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "B_004",
+  "seconds": 0.47,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.08976131803362568,
+  "folds": 0.0,
+  "sdlogj_body": 0.09834944041506886,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.39826,
+    13.0
+   ]
+  },
+  "dice": 0.39826212932783334,
+  "dice_before": 0.48554913327838845,
+  "hd95": 13.0,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "85bfe6fedcd24113",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "B_005",
+  "seconds": 0.47,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.09734329046821986,
+  "folds": 8.304498269896193e-05,
+  "sdlogj_body": 0.10511594504981472,
+  "folds_body": 0.00012437617574353633,
+  "per_label": {
+   "1": [
+    0.86224,
+    2.8284
+   ]
+  },
+  "dice": 0.8622398415636869,
+  "dice_before": 0.21386138691696893,
+  "hd95": 2.8284271247461903,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "e7db880c4c013ed1",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "B_009",
+  "seconds": 0.47,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.07320127344691874,
+  "folds": 5.562477750089e-06,
+  "sdlogj_body": 0.06654862326569642,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.89888,
+    2.2361
+   ]
+  },
+  "dice": 0.8988764047216261,
+  "dice_before": 0.3275862083457194,
+  "hd95": 2.23606797749979,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "2d2123ffa7ab19ec",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "B_013",
+  "seconds": 0.53,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.08428691622053117,
+  "folds": 0.0,
+  "sdlogj_body": 0.07492083553409984,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.80165,
+    5.0
+   ]
+  },
+  "dice": 0.8016528929717915,
+  "dice_before": 0.4627249371138176,
+  "hd95": 5.0,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "57eedbefea105d1d",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "B_014",
+  "seconds": 0.47,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.07256575758584403,
+  "folds": 5.536332179930796e-06,
+  "sdlogj_body": 0.07221825229731234,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.77657,
+    10.0499
+   ]
+  },
+  "dice": 0.7765690378438752,
+  "dice_before": 0.7061688314073304,
+  "hd95": 10.04987562112089,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "8f61880774634177",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "B_015",
+  "seconds": 0.47,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.07807038155619071,
+  "folds": 0.0,
+  "sdlogj_body": 0.04417253120185081,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.93918,
+    2.2361
+   ]
+  },
+  "dice": 0.9391755549324948,
+  "dice_before": 0.8163027657012218,
+  "hd95": 2.23606797749979,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "1349f732b6b5f396",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "B_020",
+  "seconds": 0.47,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.09397298536240635,
+  "folds": 8.858131487889273e-05,
+  "sdlogj_body": 0.10595239714382258,
+  "folds_body": 0.00026882276308443103,
+  "per_label": {
+   "1": [
+    0.90839,
+    3.6056
+   ]
+  },
+  "dice": 0.9083904109981206,
+  "dice_before": 0.44125846298635674,
+  "hd95": 3.605551275463989,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "33f15915d26e65b6",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "C_002",
+  "seconds": 0.47,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.09239007343465394,
+  "folds": 4.471047175136507e-05,
+  "sdlogj_body": 0.10514498015619791,
+  "folds_body": 0.00010535557506584723,
+  "per_label": {
+   "1": [
+    0.11817,
+    26.4008
+   ]
+  },
+  "dice": 0.11817168437216088,
+  "dice_before": 9.606147925450384e-10,
+  "hd95": 26.40075756488817,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "b94afbb1b937ce1b",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "C_007",
+  "seconds": 0.47,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.07533605212608799,
+  "folds": 0.0,
+  "sdlogj_body": 0.07483283656322334,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.9468,
+    5.831
+   ]
+  },
+  "dice": 0.9468014283152696,
+  "dice_before": 0.8174079846650637,
+  "hd95": 5.830951894845301,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "6c6e3de3c66cc76c",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "C_015",
+  "seconds": 0.47,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.08675177235313675,
+  "folds": 7.824332556488887e-05,
+  "sdlogj_body": 0.11081116133668939,
+  "folds_body": 0.00037290242386575515,
+  "per_label": {
+   "1": [
+    0.78549,
+    10.2956
+   ]
+  },
+  "dice": 0.7854889590582054,
+  "dice_before": 0.5656050956797437,
+  "hd95": 10.295630140987,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "2ccd240f627425b6",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "C_017",
+  "seconds": 0.47,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.08190919259740144,
+  "folds": 0.0,
+  "sdlogj_body": 0.09630342875134126,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.83847,
+    4.4721
+   ]
+  },
+  "dice": 0.8384710236270394,
+  "dice_before": 0.5323943668557826,
+  "hd95": 4.47213595499958,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "3e4392b0d59a71ac",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "C_022",
+  "seconds": 0.47,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.08091532925612714,
+  "folds": 0.0,
+  "sdlogj_body": 0.08575321730740419,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.86632,
+    5.6569
+   ]
+  },
+  "dice": 0.8663157895440443,
+  "dice_before": 0.6841066141736888,
+  "hd95": 5.656854249492381,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "2e6ac0e73b50fff5",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "X_001",
+  "seconds": 0.53,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.07725057293098872,
+  "folds": 0.0,
+  "sdlogj_body": 0.08495324306609771,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.82803,
+    2.2361
+   ]
+  },
+  "dice": 0.8280254779808511,
+  "dice_before": 0.7627627631189748,
+  "hd95": 2.23606797749979,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "2629b370233af4dc",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "X_003",
+  "seconds": 0.47,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.07169620129597593,
+  "folds": 0.0,
+  "sdlogj_body": 0.07457889749128148,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.90045,
+    5.3852
+   ]
+  },
+  "dice": 0.9004524887253196,
+  "dice_before": 0.7689379521245003,
+  "hd95": 5.385164807134504,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "aa31d9cde4430e19",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "X_004",
+  "seconds": 0.47,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.09041944121524675,
+  "folds": 4.982698961937716e-05,
+  "sdlogj_body": 0.10552004129527505,
+  "folds_body": 0.00011410872931779282,
+  "per_label": {
+   "1": [
+    0.58717,
+    19.6469
+   ]
+  },
+  "dice": 0.587171613854116,
+  "dice_before": 0.37216117227616097,
+  "hd95": 19.6468827043885,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "89ac03f75f04a4db",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "X_005",
+  "seconds": 0.47,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.06781333591040753,
+  "folds": 0.0,
+  "sdlogj_body": 0.06740793152510029,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.86302,
+    8.9443
+   ]
+  },
+  "dice": 0.863015951346322,
+  "dice_before": 0.8367867389485517,
+  "hd95": 8.94427190999916,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "557f6c8cc2121ac8",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "X_006",
+  "seconds": 0.54,
+  "ram_mb": 0,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.08627011396608547,
+  "folds": 5.5363321799307956e-05,
+  "sdlogj_body": 0.09052828249403042,
+  "folds_body": 4.993092888171363e-05,
+  "per_label": {
+   "1": [
+    0.90583,
+    8.0
+   ]
+  },
+  "dice": 0.905829596450946,
+  "dice_before": 0.7628509720246865,
+  "hd95": 8.0,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "43760db0a999c9b3",
+  "version": "picsl_greedy 1.4.0.3",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ }
+]

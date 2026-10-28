@@ -1,0 +1,1778 @@
+[
+ {
+  "case": "Test-S1-101",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.91507,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9150734245021065,
+  "dice_before_cord": 0.9150734245021065,
+  "per_label_esophagus": {
+   "1": [
+    0.8777,
+    1.3811
+   ]
+  },
+  "dice_esophagus": 0.8776950492276069,
+  "dice_before_esophagus": 0.8776950492276069,
+  "per_label_heart": {
+   "1": [
+    0.98056,
+    1.3811
+   ]
+  },
+  "dice_heart": 0.980559808706418,
+  "dice_before_heart": 0.980559808706418,
+  "per_label_lungs": {
+   "1": [
+    0.97047,
+    1.3811
+   ]
+  },
+  "dice_lungs": 0.9704710149932533,
+  "dice_before_lungs": 0.9704710149932533,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.3810672576553995,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.3810672576553995,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 1.3810672576553995,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.3888153967471744,
+  "tre_p95": 2.079691271697248,
+  "tre_before": 1.3888153967471744,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.004308134198157351,
+  "built": "24762d023ac1b058",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S1-102",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.93775,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9377455155675907,
+  "dice_before_cord": 0.9377455155675907,
+  "per_label_esophagus": {
+   "1": [
+    0.91422,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9142200797077283,
+  "dice_before_esophagus": 0.9142200797077283,
+  "per_label_heart": {
+   "1": [
+    0.98392,
+    1.3811
+   ]
+  },
+  "dice_heart": 0.9839168686128057,
+  "dice_before_heart": 0.9839168686128057,
+  "per_label_lungs": {
+   "1": [
+    0.9806,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.98060139472091,
+  "dice_before_lungs": 0.98060139472091,
+  "hd95_cord": 0.9765625,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765625,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.3810679320049757,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765625,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.2791836887385033,
+  "tre_p95": 2.1569795099634366,
+  "tre_before": 1.2791836887385033,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.004228734121422651,
+  "built": "3ac4ac27e614f9a9",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S1-103",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.94211,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9421072381593759,
+  "dice_before_cord": 0.9421072381593759,
+  "per_label_esophagus": {
+   "1": [
+    0.88523,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.8852310161343311,
+  "dice_before_esophagus": 0.8852310161343311,
+  "per_label_heart": {
+   "1": [
+    0.98628,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9862809838929885,
+  "dice_before_heart": 0.9862809838929885,
+  "per_label_lungs": {
+   "1": [
+    0.97578,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9757839121233326,
+  "dice_before_lungs": 0.9757839121233326,
+  "hd95_cord": 0.9765625,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765625,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765625,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765625,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.2015604576478423,
+  "tre_p95": 1.8521120915080889,
+  "tre_before": 1.2015604576478423,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.0036249058108678645,
+  "built": "3220efc6edc72c11",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S1-104",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.88806,
+    1.6915
+   ]
+  },
+  "dice_cord": 0.8880575216280412,
+  "dice_before_cord": 0.8880575216280412,
+  "per_label_esophagus": {
+   "1": [
+    0.90928,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9092834221129309,
+  "dice_before_esophagus": 0.9092834221129309,
+  "per_label_heart": {
+   "1": [
+    0.9826,
+    1.3811
+   ]
+  },
+  "dice_heart": 0.9826026256677053,
+  "dice_before_heart": 0.9826026256677053,
+  "per_label_lungs": {
+   "1": [
+    0.97015,
+    1.3811
+   ]
+  },
+  "dice_lungs": 0.9701495061397994,
+  "dice_before_lungs": 0.9701495061397994,
+  "hd95_cord": 1.6914558667664816,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765625,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.3810679320049757,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 1.3810679320049757,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.1741634834732286,
+  "tre_p95": 2.0010303376337126,
+  "tre_before": 1.1741634834732286,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.003645859402343395,
+  "built": "d8618f133eaf706f",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S1-201",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.89872,
+    1.3811
+   ]
+  },
+  "dice_cord": 0.8987213376790631,
+  "dice_before_cord": 0.8987213376790631,
+  "per_label_esophagus": {
+   "1": [
+    0.85182,
+    1.3811
+   ]
+  },
+  "dice_esophagus": 0.8518185982619915,
+  "dice_before_esophagus": 0.8518185982619915,
+  "per_label_heart": {
+   "1": [
+    0.97848,
+    1.9531
+   ]
+  },
+  "dice_heart": 0.9784762374271256,
+  "dice_before_heart": 0.9784762374271256,
+  "per_label_lungs": {
+   "1": [
+    0.97198,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9719755001684501,
+  "dice_before_lungs": 0.9719755001684501,
+  "hd95_cord": 1.3810679320049757,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.3810679320049757,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.953125,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765625,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.2301875260730173,
+  "tre_p95": 2.1441286662088954,
+  "tre_before": 1.2301875260730173,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.004071241193928863,
+  "built": "048b89b8741040f8",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S1-202",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.93058,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9305819764637479,
+  "dice_before_cord": 0.9305819764637479,
+  "per_label_esophagus": {
+   "1": [
+    0.86621,
+    1.9531
+   ]
+  },
+  "dice_esophagus": 0.8662054364691164,
+  "dice_before_esophagus": 0.8662054364691164,
+  "per_label_heart": {
+   "1": [
+    0.98156,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9815623997801021,
+  "dice_before_heart": 0.9815623997801021,
+  "per_label_lungs": {
+   "1": [
+    0.97282,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9728194536806504,
+  "dice_before_lungs": 0.9728194536806504,
+  "hd95_cord": 0.9765625,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.953125,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765625,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765625,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.228851053651389,
+  "tre_p95": 1.9003465251485556,
+  "tre_before": 1.228851053651389,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.004014350074859366,
+  "built": "1e444a1df81607a6",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S1-203",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.90074,
+    1.3811
+   ]
+  },
+  "dice_cord": 0.9007392493026901,
+  "dice_before_cord": 0.9007392493026901,
+  "per_label_esophagus": {
+   "1": [
+    0.90441,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9044068863935903,
+  "dice_before_esophagus": 0.9044068863935903,
+  "per_label_heart": {
+   "1": [
+    0.9808,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9808028143175176,
+  "dice_before_heart": 0.9808028143175176,
+  "per_label_lungs": {
+   "1": [
+    0.97665,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9766525535608483,
+  "dice_before_lungs": 0.9766525535608483,
+  "hd95_cord": 1.3810679320049757,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765625,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765625,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765625,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.218594859373629,
+  "tre_p95": 1.9511705411797005,
+  "tre_before": 1.218594859373629,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.0037963391245767653,
+  "built": "d24d902f96cc2cb2",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S1-204",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.89797,
+    1.3811
+   ]
+  },
+  "dice_cord": 0.8979674235271209,
+  "dice_before_cord": 0.8979674235271209,
+  "per_label_esophagus": {
+   "1": [
+    0.87056,
+    1.3811
+   ]
+  },
+  "dice_esophagus": 0.8705586693803125,
+  "dice_before_esophagus": 0.8705586693803125,
+  "per_label_heart": {
+   "1": [
+    0.97532,
+    1.3811
+   ]
+  },
+  "dice_heart": 0.975317893700557,
+  "dice_before_heart": 0.975317893700557,
+  "per_label_lungs": {
+   "1": [
+    0.98088,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9808785384864261,
+  "dice_before_lungs": 0.9808785384864261,
+  "hd95_cord": 1.3810679320049757,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.3810679320049757,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.3810679320049757,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765625,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.1726163329014923,
+  "tre_p95": 1.9404586283494702,
+  "tre_before": 1.1726163329014923,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.0036043721235786193,
+  "built": "b0d4a920838d19d0",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S2-101",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.88896,
+    1.9531
+   ]
+  },
+  "dice_cord": 0.8889648520969227,
+  "dice_before_cord": 0.8889648520969227,
+  "per_label_esophagus": {
+   "1": [
+    0.90413,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9041283408184554,
+  "dice_before_esophagus": 0.9041283408184554,
+  "per_label_heart": {
+   "1": [
+    0.97806,
+    1.3811
+   ]
+  },
+  "dice_heart": 0.9780638736190188,
+  "dice_before_heart": 0.9780638736190188,
+  "per_label_lungs": {
+   "1": [
+    0.96939,
+    1.3811
+   ]
+  },
+  "dice_lungs": 0.9693851497115711,
+  "dice_before_lungs": 0.9693851497115711,
+  "hd95_cord": 1.9531240463256836,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.3810672576553995,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 1.3810672576553995,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.271775879069483,
+  "tre_p95": 2.0325708961740836,
+  "tre_before": 1.271775879069483,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.003966922824950981,
+  "built": "0c0137ecc255de0a",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S2-102",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.86774,
+    1.9531
+   ]
+  },
+  "dice_cord": 0.8677405995490359,
+  "dice_before_cord": 0.8677405995490359,
+  "per_label_esophagus": {
+   "1": [
+    0.85225,
+    1.9531
+   ]
+  },
+  "dice_esophagus": 0.8522515917966271,
+  "dice_before_esophagus": 0.8522515917966271,
+  "per_label_heart": {
+   "1": [
+    0.98288,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9828834831264148,
+  "dice_before_heart": 0.9828834831264148,
+  "per_label_lungs": {
+   "1": [
+    0.97355,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9735539735352872,
+  "dice_before_lungs": 0.9735539735352872,
+  "hd95_cord": 1.9531240463256836,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.9531240463256836,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.1855209228015091,
+  "tre_p95": 1.9964682103937896,
+  "tre_before": 1.1855209228015091,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.003434997568901933,
+  "built": "703cce9d9cf822c2",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S2-103",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.90943,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9094318614681147,
+  "dice_before_cord": 0.9094318614681147,
+  "per_label_esophagus": {
+   "1": [
+    0.91574,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9157369059466541,
+  "dice_before_esophagus": 0.9157369059466541,
+  "per_label_heart": {
+   "1": [
+    0.97799,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9779882292493994,
+  "dice_before_heart": 0.9779882292493994,
+  "per_label_lungs": {
+   "1": [
+    0.97848,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.978477616448052,
+  "dice_before_lungs": 0.978477616448052,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.2892623452242657,
+  "tre_p95": 1.88842260247174,
+  "tre_before": 1.2892623452242657,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.0038863200478526467,
+  "built": "2d584a5e674c02b7",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S2-104",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.89281,
+    1.3811
+   ]
+  },
+  "dice_cord": 0.8928123135183981,
+  "dice_before_cord": 0.8928123135183981,
+  "per_label_esophagus": {
+   "1": [
+    0.92874,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9287384168138969,
+  "dice_before_esophagus": 0.9287384168138969,
+  "per_label_heart": {
+   "1": [
+    0.98443,
+    1.9531
+   ]
+  },
+  "dice_heart": 0.9844262604670436,
+  "dice_before_heart": 0.9844262604670436,
+  "per_label_lungs": {
+   "1": [
+    0.97422,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9742245555891172,
+  "dice_before_lungs": 0.9742245555891172,
+  "hd95_cord": 1.3810672576553995,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.9531240463256836,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.1230399635408,
+  "tre_p95": 1.8831126792959962,
+  "tre_before": 1.1230399635408,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.0033222933069753315,
+  "built": "cd1161da53d33b52",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S2-201",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.90123,
+    1.3811
+   ]
+  },
+  "dice_cord": 0.9012308005306136,
+  "dice_before_cord": 0.9012308005306136,
+  "per_label_esophagus": {
+   "1": [
+    0.84199,
+    1.9531
+   ]
+  },
+  "dice_esophagus": 0.8419863763121685,
+  "dice_before_esophagus": 0.8419863763121685,
+  "per_label_heart": {
+   "1": [
+    0.9792,
+    1.3811
+   ]
+  },
+  "dice_heart": 0.9792046956805591,
+  "dice_before_heart": 0.9792046956805591,
+  "per_label_lungs": {
+   "1": [
+    0.97336,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9733617802244819,
+  "dice_before_lungs": 0.9733617802244819,
+  "hd95_cord": 1.3810672576553995,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.9531240463256836,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.3810672576553995,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.2050213021127782,
+  "tre_p95": 2.1166116491693217,
+  "tre_before": 1.2050213021127782,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.004094778802894831,
+  "built": "51394251a041406e",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S2-202",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.9394,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9393979803375069,
+  "dice_before_cord": 0.9393979803375069,
+  "per_label_esophagus": {
+   "1": [
+    0.88822,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.888219198345507,
+  "dice_before_esophagus": 0.888219198345507,
+  "per_label_heart": {
+   "1": [
+    0.97024,
+    1.9531
+   ]
+  },
+  "dice_heart": 0.9702360033521977,
+  "dice_before_heart": 0.9702360033521977,
+  "per_label_lungs": {
+   "1": [
+    0.97821,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9782077199538715,
+  "dice_before_lungs": 0.9782077199538715,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.9531240463256836,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.1686156744709102,
+  "tre_p95": 1.91952414665266,
+  "tre_before": 1.1686156744709102,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.0035365248865598343,
+  "built": "5f6c2bb213d6127f",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S2-203",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.93538,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9353770613613397,
+  "dice_before_cord": 0.9353770613613397,
+  "per_label_esophagus": {
+   "1": [
+    0.84681,
+    1.3811
+   ]
+  },
+  "dice_esophagus": 0.8468125834339116,
+  "dice_before_esophagus": 0.8468125834339116,
+  "per_label_heart": {
+   "1": [
+    0.9738,
+    1.9531
+   ]
+  },
+  "dice_heart": 0.9738009783962127,
+  "dice_before_heart": 0.9738009783962127,
+  "per_label_lungs": {
+   "1": [
+    0.96939,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9693914664686508,
+  "dice_before_lungs": 0.9693914664686508,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.3810672576553995,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.9531240463256836,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.2578060480159041,
+  "tre_p95": 1.90254461134771,
+  "tre_before": 1.2578060480159041,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.0040160297445813,
+  "built": "51a78ac9afb8e2cf",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S2-204",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.92759,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.927593516760946,
+  "dice_before_cord": 0.927593516760946,
+  "per_label_esophagus": {
+   "1": [
+    0.84953,
+    1.6915
+   ]
+  },
+  "dice_esophagus": 0.8495257536056887,
+  "dice_before_esophagus": 0.8495257536056887,
+  "per_label_heart": {
+   "1": [
+    0.97926,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9792613793725096,
+  "dice_before_heart": 0.9792613793725096,
+  "per_label_lungs": {
+   "1": [
+    0.97287,
+    1.3811
+   ]
+  },
+  "dice_lungs": 0.9728718985402229,
+  "dice_before_lungs": 0.9728718985402229,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.6914550408602969,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 1.3810672576553995,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.1697162955017435,
+  "tre_p95": 2.035086217128652,
+  "tre_before": 1.1697162955017435,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.00377214152889127,
+  "built": "86bb97beb0af39d4",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S3-101",
+  "spacing": [
+   1.171875,
+   1.171875,
+   1.171875
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.90559,
+    1.6573
+   ]
+  },
+  "dice_cord": 0.9055934714520294,
+  "dice_before_cord": 0.9055934714520294,
+  "per_label_esophagus": {
+   "1": [
+    0.90816,
+    1.1719
+   ]
+  },
+  "dice_esophagus": 0.9081615737427728,
+  "dice_before_esophagus": 0.9081615737427728,
+  "per_label_heart": {
+   "1": [
+    0.97669,
+    1.1719
+   ]
+  },
+  "dice_heart": 0.9766915626195781,
+  "dice_before_heart": 0.9766915626195781,
+  "per_label_lungs": {
+   "1": [
+    0.97052,
+    1.1719
+   ]
+  },
+  "dice_lungs": 0.9705185573322289,
+  "dice_before_lungs": 0.9705185573322289,
+  "hd95_cord": 1.6572815184059708,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.171875,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.171875,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 1.171875,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.1825573687564184,
+  "tre_p95": 2.1010932763835735,
+  "tre_before": 1.1825573687564184,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.0038578578442563572,
+  "built": "8eb916f61170306e",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S3-102",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.9066,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.906596185948877,
+  "dice_before_cord": 0.906596185948877,
+  "per_label_esophagus": {
+   "1": [
+    0.89718,
+    1.3811
+   ]
+  },
+  "dice_esophagus": 0.8971762543938355,
+  "dice_before_esophagus": 0.8971762543938355,
+  "per_label_heart": {
+   "1": [
+    0.97875,
+    1.9531
+   ]
+  },
+  "dice_heart": 0.9787509667940315,
+  "dice_before_heart": 0.9787509667940315,
+  "per_label_lungs": {
+   "1": [
+    0.97521,
+    1.3811
+   ]
+  },
+  "dice_lungs": 0.9752110042268783,
+  "dice_before_lungs": 0.9752110042268783,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.3810672576553995,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.9531240463256836,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 1.3810672576553995,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.4978294038219784,
+  "tre_p95": 2.349507987206154,
+  "tre_before": 1.4978294038219784,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.004407845001767833,
+  "built": "f76511fd558e95cf",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S3-103",
+  "spacing": [
+   1.269531,
+   1.269531,
+   1.269531
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.89291,
+    1.2695
+   ]
+  },
+  "dice_cord": 0.8929111274798298,
+  "dice_before_cord": 0.8929111274798298,
+  "per_label_esophagus": {
+   "1": [
+    0.89792,
+    1.2695
+   ]
+  },
+  "dice_esophagus": 0.8979216479703113,
+  "dice_before_esophagus": 0.8979216479703113,
+  "per_label_heart": {
+   "1": [
+    0.98418,
+    1.2695
+   ]
+  },
+  "dice_heart": 0.9841765541901761,
+  "dice_before_heart": 0.9841765541901761,
+  "per_label_lungs": {
+   "1": [
+    0.97161,
+    1.2695
+   ]
+  },
+  "dice_lungs": 0.9716074590573903,
+  "dice_before_lungs": 0.9716074590573903,
+  "hd95_cord": 1.269531011581421,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.269531011581421,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.269531011581421,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 1.269531011581421,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.2629734014509533,
+  "tre_p95": 1.9768356421908466,
+  "tre_before": 1.2629734014509533,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.004256213115345221,
+  "built": "dd6785a0261438e4",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S3-104",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.90203,
+    1.3811
+   ]
+  },
+  "dice_cord": 0.902031830483167,
+  "dice_before_cord": 0.902031830483167,
+  "per_label_esophagus": {
+   "1": [
+    0.90093,
+    1.3811
+   ]
+  },
+  "dice_esophagus": 0.9009269677981306,
+  "dice_before_esophagus": 0.9009269677981306,
+  "per_label_heart": {
+   "1": [
+    0.97753,
+    1.3811
+   ]
+  },
+  "dice_heart": 0.9775259870776147,
+  "dice_before_heart": 0.9775259870776147,
+  "per_label_lungs": {
+   "1": [
+    0.97798,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9779751462565197,
+  "dice_before_lungs": 0.9779751462565197,
+  "hd95_cord": 1.3810672576553995,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.3810672576553995,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.3810672576553995,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.279150468531138,
+  "tre_p95": 2.0087576463670427,
+  "tre_before": 1.279150468531138,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.0038466998384502704,
+  "built": "a54e6242a9a6169f",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S3-201",
+  "spacing": [
+   1.171875,
+   1.171875,
+   1.171875
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.87139,
+    1.6573
+   ]
+  },
+  "dice_cord": 0.8713902947353606,
+  "dice_before_cord": 0.8713902947353606,
+  "per_label_esophagus": {
+   "1": [
+    0.91811,
+    1.1719
+   ]
+  },
+  "dice_esophagus": 0.9181120098306929,
+  "dice_before_esophagus": 0.9181120098306929,
+  "per_label_heart": {
+   "1": [
+    0.97841,
+    1.1719
+   ]
+  },
+  "dice_heart": 0.9784140710400437,
+  "dice_before_heart": 0.9784140710400437,
+  "per_label_lungs": {
+   "1": [
+    0.972,
+    1.1719
+   ]
+  },
+  "dice_lungs": 0.9719981041080524,
+  "dice_before_lungs": 0.9719981041080524,
+  "hd95_cord": 1.6572815184059708,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.171875,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.171875,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 1.171875,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.2047890976763176,
+  "tre_p95": 2.049910474750003,
+  "tre_before": 1.2047890976763176,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.004390046675957022,
+  "built": "c300705a0cf44ea6",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S3-202",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.85662,
+    1.6915
+   ]
+  },
+  "dice_cord": 0.8566171751346409,
+  "dice_before_cord": 0.8566171751346409,
+  "per_label_esophagus": {
+   "1": [
+    0.90436,
+    1.3811
+   ]
+  },
+  "dice_esophagus": 0.9043587482952166,
+  "dice_before_esophagus": 0.9043587482952166,
+  "per_label_heart": {
+   "1": [
+    0.97585,
+    1.3811
+   ]
+  },
+  "dice_heart": 0.9758505711865122,
+  "dice_before_heart": 0.9758505711865122,
+  "per_label_lungs": {
+   "1": [
+    0.97841,
+    1.3811
+   ]
+  },
+  "dice_lungs": 0.9784067299097929,
+  "dice_before_lungs": 0.9784067299097929,
+  "hd95_cord": 1.6914550408602969,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.3810672576553995,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.3810672576553995,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 1.3810672576553995,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.280910380598622,
+  "tre_p95": 2.2309115999039935,
+  "tre_before": 1.280910380598622,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.004046865946160609,
+  "built": "be13cc102967f24d",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S3-203",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.89327,
+    1.3811
+   ]
+  },
+  "dice_cord": 0.8932693233573151,
+  "dice_before_cord": 0.8932693233573151,
+  "per_label_esophagus": {
+   "1": [
+    0.88913,
+    1.3811
+   ]
+  },
+  "dice_esophagus": 0.8891284815823604,
+  "dice_before_esophagus": 0.8891284815823604,
+  "per_label_heart": {
+   "1": [
+    0.97465,
+    1.9531
+   ]
+  },
+  "dice_heart": 0.9746543436540238,
+  "dice_before_heart": 0.9746543436540238,
+  "per_label_lungs": {
+   "1": [
+    0.97318,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9731843842873519,
+  "dice_before_lungs": 0.9731843842873519,
+  "hd95_cord": 1.3810672576553995,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.3810672576553995,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.9531240463256836,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.2823550640374697,
+  "tre_p95": 2.1809682176220178,
+  "tre_before": 1.2823550640374697,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.0041221987747988,
+  "built": "a1a02cf56e24a82e",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "Test-S3-204",
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.91787,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9178743961362625,
+  "dice_before_cord": 0.9178743961362625,
+  "per_label_esophagus": {
+   "1": [
+    0.88285,
+    1.3811
+   ]
+  },
+  "dice_esophagus": 0.8828475654803435,
+  "dice_before_esophagus": 0.8828475654803435,
+  "per_label_heart": {
+   "1": [
+    0.98011,
+    1.3811
+   ]
+  },
+  "dice_heart": 0.9801093012666281,
+  "dice_before_heart": 0.9801093012666281,
+  "per_label_lungs": {
+   "1": [
+    0.97625,
+    1.3811
+   ]
+  },
+  "dice_lungs": 0.9762498637644661,
+  "dice_before_lungs": 0.9762498637644661,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.3810672576553995,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.3810672576553995,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 1.3810672576553995,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 1.1794953599080316,
+  "tre_p95": 2.02632414838276,
+  "tre_before": 1.1794953599080316,
+  "labels_heart": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "rtre": 0.0035506906399187343,
+  "built": "eabd845b50e7b1fe",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ }
+]

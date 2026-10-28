@@ -1,0 +1,452 @@
+[
+ {
+  "case": "UCSF-BR-06",
+  "seconds": 9.1,
+  "ram_mb": 2294,
+  "vram_mb": 1344,
+  "spacing": [
+   0.703125,
+   0.703125,
+   2.0
+  ],
+  "sdlogj": 0.06406069405710224,
+  "folds": 2.44140625e-05,
+  "sdlogj_body": 0.07094925294203151,
+  "folds_body": 0.00019206425422323104,
+  "per_label": {
+   "1": [
+    0.58406,
+    8.8203
+   ]
+  },
+  "dice": 0.584060347656268,
+  "dice_before": 0.38542529061278213,
+  "per_label_tumour": {
+   "1": [
+    0.40076,
+    13.1628
+   ]
+  },
+  "dice_tumour": 0.40076448104299855,
+  "dice_before_tumour": 0.3338175441438785,
+  "hd95": 8.820322879754743,
+  "labels_lost": 0,
+  "hd95_tumour": 13.162789719627257,
+  "labels_lost_tumour": 0,
+  "labels": [
+   1
+  ],
+  "labels_tumour": [
+   1
+  ],
+  "built": "e62bfe698faeb138",
+  "version": "b229e52",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "UCSF-BR-08",
+  "seconds": 8.29,
+  "ram_mb": 2294,
+  "vram_mb": 1344,
+  "spacing": [
+   0.703125,
+   0.703125,
+   2.0
+  ],
+  "sdlogj": 0.06931772253656666,
+  "folds": 0.0012598673502604166,
+  "sdlogj_body": 0.047651378058661466,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.79566,
+    7.4442
+   ]
+  },
+  "dice": 0.7956571072605706,
+  "dice_before": 0.663881578948948,
+  "per_label_tumour": {
+   "1": [
+    0.30028,
+    5.7981
+   ]
+  },
+  "dice_tumour": 0.30028199936975447,
+  "dice_before_tumour": 0.24260747446277195,
+  "hd95": 7.44419338465645,
+  "labels_lost": 0,
+  "hd95_tumour": 5.798117286024835,
+  "labels_lost_tumour": 0,
+  "labels": [
+   1
+  ],
+  "labels_tumour": [
+   1
+  ],
+  "built": "d78694ba1c837f37",
+  "version": "b229e52",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "UCSF-BR-19",
+  "seconds": 8.24,
+  "ram_mb": 2294,
+  "vram_mb": 1344,
+  "spacing": [
+   0.78125,
+   0.78125,
+   2.0
+  ],
+  "sdlogj": 0.056150517013437644,
+  "folds": 8.341471354166667e-05,
+  "sdlogj_body": 0.043316848417767104,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.87595,
+    2.6555
+   ]
+  },
+  "dice": 0.8759457310669388,
+  "dice_before": 0.7873328586653036,
+  "per_label_tumour": {
+   "1": [
+    0.77257,
+    3.9062
+   ]
+  },
+  "dice_tumour": 0.7725653206875925,
+  "dice_before_tumour": 0.6593383363640907,
+  "hd95": 2.655514604083359,
+  "labels_lost": 0,
+  "hd95_tumour": 3.90625,
+  "labels_lost_tumour": 0,
+  "labels": [
+   1
+  ],
+  "labels_tumour": [
+   1
+  ],
+  "built": "b45c955f3c6d77b5",
+  "version": "b229e52",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "UCSF-BR-20",
+  "seconds": 8.75,
+  "ram_mb": 2294,
+  "vram_mb": 1344,
+  "spacing": [
+   0.703125,
+   0.703125,
+   2.0
+  ],
+  "sdlogj": 0.11664554620857738,
+  "folds": 0.00958709716796875,
+  "sdlogj_body": 0.10622692394250245,
+  "folds_body": 0.0028801077122281066,
+  "per_label": {
+   "1": [
+    0.28728,
+    31.625
+   ]
+  },
+  "dice": 0.28727772905582416,
+  "dice_before": 0.21178189673598116,
+  "per_label_tumour": {
+   "1": [
+    0.00324,
+    29.3197
+   ]
+  },
+  "dice_tumour": 0.0032386281461447624,
+  "dice_before_tumour": 0.0051792287031239975,
+  "hd95": 31.62495276858458,
+  "labels_lost": 0,
+  "hd95_tumour": 29.31970353260271,
+  "labels_lost_tumour": 0,
+  "labels": [
+   1
+  ],
+  "labels_tumour": [
+   1
+  ],
+  "built": "c8314a1df2c531be",
+  "version": "b229e52",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "UCSF-BR-23",
+  "seconds": 17.22,
+  "ram_mb": 2982,
+  "vram_mb": 4618,
+  "spacing": [
+   0.351562,
+   0.351562,
+   2.0
+  ],
+  "sdlogj": 0.12358928817361953,
+  "folds": 0.007576644420623779,
+  "sdlogj_body": 0.0825137809600277,
+  "folds_body": 0.0006175245086643634,
+  "per_label": {
+   "1": [
+    0.73044,
+    19.3042
+   ]
+  },
+  "dice": 0.7304360622564118,
+  "dice_before": 0.6250092841826559,
+  "per_label_tumour": {
+   "1": [
+    0.23557,
+    9.4661
+   ]
+  },
+  "dice_tumour": 0.23556822020650298,
+  "dice_before_tumour": 0.1651324741892565,
+  "hd95": 19.30420407773655,
+  "labels_lost": 0,
+  "hd95_tumour": 9.466096370855617,
+  "labels_lost_tumour": 0,
+  "labels": [
+   1
+  ],
+  "labels_tumour": [
+   1
+  ],
+  "built": "1af923bc949326d9",
+  "version": "b229e52",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "UCSF-BR-25",
+  "seconds": 8.25,
+  "ram_mb": 2294,
+  "vram_mb": 1344,
+  "spacing": [
+   0.703125,
+   0.703125,
+   2.0
+  ],
+  "sdlogj": 0.0833338473722309,
+  "folds": 0.001561737060546875,
+  "sdlogj_body": 0.07019575799611245,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.84823,
+    19.8432
+   ]
+  },
+  "dice": 0.8482300363165689,
+  "dice_before": 0.6548731376024273,
+  "per_label_tumour": {
+   "1": [
+    0.68771,
+    4.24
+   ]
+  },
+  "dice_tumour": 0.6877105631936457,
+  "dice_before_tumour": 0.4443992981859415,
+  "hd95": 19.843232672248238,
+  "labels_lost": 0,
+  "hd95_tumour": 4.239992589044399,
+  "labels_lost_tumour": 0,
+  "labels": [
+   1
+  ],
+  "labels_tumour": [
+   1
+  ],
+  "built": "6ac6bbaf20d18d3f",
+  "version": "b229e52",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "UCSF-BR-49",
+  "seconds": 8.93,
+  "ram_mb": 2294,
+  "vram_mb": 1344,
+  "spacing": [
+   0.703125,
+   0.703125,
+   2.0
+  ],
+  "sdlogj": 0.11591902741404678,
+  "folds": 0.010036468505859375,
+  "sdlogj_body": 0.07593984935169194,
+  "folds_body": 0.00018200361946820603,
+  "per_label": {
+   "1": [
+    0.48691,
+    10.5703
+   ]
+  },
+  "dice": 0.4869138725689515,
+  "dice_before": 0.24213183731565632,
+  "per_label_tumour": {
+   "1": [
+    0.62124,
+    6.0075
+   ]
+  },
+  "dice_tumour": 0.6212442143397958,
+  "dice_before_tumour": 0.3424715708327056,
+  "hd95": 10.570286516043451,
+  "labels_lost": 0,
+  "hd95_tumour": 6.007502633426389,
+  "labels_lost_tumour": 0,
+  "labels": [
+   1
+  ],
+  "labels_tumour": [
+   1
+  ],
+  "built": "c1f278e6c7aec08e",
+  "version": "b229e52",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "UCSF-BR-50",
+  "seconds": 8.09,
+  "ram_mb": 2333,
+  "vram_mb": 1344,
+  "spacing": [
+   0.703125,
+   0.703125,
+   2.0
+  ],
+  "sdlogj": 0.08603747443405857,
+  "folds": 0.002800750732421875,
+  "sdlogj_body": 0.0655221502285513,
+  "folds_body": 2.8689218304868847e-05,
+  "per_label": {
+   "1": [
+    0.45296,
+    18.4342
+   ]
+  },
+  "dice": 0.4529644821681533,
+  "dice_before": 0.31500594829359857,
+  "per_label_tumour": {
+   "1": [
+    0.03435,
+    13.1029
+   ]
+  },
+  "dice_tumour": 0.034351145959588596,
+  "dice_before_tumour": 9.56937798127332e-10,
+  "hd95": 18.43421580919568,
+  "labels_lost": 0,
+  "hd95_tumour": 13.102892467528878,
+  "labels_lost_tumour": 0,
+  "labels": [
+   1
+  ],
+  "labels_tumour": [
+   1
+  ],
+  "built": "a9fb2023b52161fb",
+  "version": "b229e52",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "UCSF-BR-51",
+  "seconds": 8.7,
+  "ram_mb": 2294,
+  "vram_mb": 1344,
+  "spacing": [
+   0.78125,
+   0.78125,
+   2.3
+  ],
+  "sdlogj": 0.0747390487089406,
+  "folds": 0.00047251383463541664,
+  "sdlogj_body": 0.06417453832259869,
+  "folds_body": 0.0003801389211133089,
+  "per_label": {
+   "1": [
+    0.74766,
+    3.9062
+   ]
+  },
+  "dice": 0.7476563676359742,
+  "dice_before": 0.5900152678952468,
+  "per_label_tumour": {
+   "1": [
+    0.30697,
+    6.0348
+   ]
+  },
+  "dice_tumour": 0.30697309775615955,
+  "dice_before_tumour": 0.21084284331848765,
+  "hd95": 3.90625,
+  "labels_lost": 0,
+  "hd95_tumour": 6.034798469876325,
+  "labels_lost_tumour": 0,
+  "labels": [
+   1
+  ],
+  "labels_tumour": [
+   1
+  ],
+  "built": "606c9a57c10f0dad",
+  "version": "b229e52",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "UCSF-BR-68",
+  "seconds": 7.04,
+  "ram_mb": 2294,
+  "vram_mb": 1344,
+  "spacing": [
+   0.78125,
+   0.78125,
+   2.0
+  ],
+  "sdlogj": 0.10246296355661805,
+  "folds": 0.0065539042154947914,
+  "sdlogj_body": 0.07387552185874083,
+  "folds_body": 0.0002078778179340952,
+  "per_label": {
+   "1": [
+    0.75483,
+    19.8138
+   ]
+  },
+  "dice": 0.7548269184176032,
+  "dice_before": 0.6150929011961039,
+  "per_label_tumour": {
+   "1": [
+    0.62712,
+    11.8225
+   ]
+  },
+  "dice_tumour": 0.6271213576987575,
+  "dice_before_tumour": 0.013219847970552348,
+  "hd95": 19.81380614779755,
+  "labels_lost": 0,
+  "hd95_tumour": 11.82245777376684,
+  "labels_lost_tumour": 0,
+  "labels": [
+   1
+  ],
+  "labels_tumour": [
+   1
+  ],
+  "built": "d4993255926ab4b8",
+  "version": "b229e52",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

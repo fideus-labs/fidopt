@@ -1,0 +1,352 @@
+[
+ {
+  "case": "1130545713",
+  "spacing": [
+   1.0,
+   1.0,
+   4.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.12717,
+    4.0
+   ]
+  },
+  "dice_tumour": 0.12716763510307727,
+  "dice_before_tumour": 0.12716763510307727,
+  "hd95_tumour": 4.0,
+  "labels_lost_tumour": 0,
+  "landmarks": 1,
+  "tre": 2.142335324171727,
+  "tre_p95": 2.142335324171727,
+  "tre_before": 2.142335324171727,
+  "labels_tumour": [
+   1
+  ],
+  "rtre": 0.005017963168506033,
+  "built": "76ade1e6a4c81df1",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "1574315175",
+  "spacing": [
+   1.25,
+   1.25,
+   4.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.31061,
+    5.5902
+   ]
+  },
+  "dice_tumour": 0.31060606321740125,
+  "dice_before_tumour": 0.31060606321740125,
+  "hd95_tumour": 5.5901699437494745,
+  "labels_lost_tumour": 0,
+  "landmarks": 1,
+  "tre": 5.51436621015498,
+  "tre_p95": 5.51436621015498,
+  "tre_before": 5.51436621015498,
+  "labels_tumour": [
+   1
+  ],
+  "rtre": 0.00861199315471319,
+  "built": "230924900cbfab06",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "1669379823",
+  "spacing": [
+   1.0,
+   1.0,
+   4.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.66232,
+    5.0
+   ],
+   "2": [
+    0.51324,
+    6.4031
+   ]
+  },
+  "dice_tumour": 0.5877825094248932,
+  "dice_before_tumour": 0.5877825094248932,
+  "hd95_tumour": 5.701562118716424,
+  "labels_lost_tumour": 0,
+  "landmarks": 2,
+  "tre": 3.723699162877391,
+  "tre_p95": 6.109510360963976,
+  "tre_before": 3.723699162877391,
+  "labels_tumour": [
+   1,
+   2
+  ],
+  "rtre": 0.00850949535486724,
+  "built": "c32c31ffd76b82f6",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "1781492641",
+  "spacing": [
+   1.5625,
+   1.5625,
+   4.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.13761,
+    7.8125
+   ]
+  },
+  "dice_tumour": 0.13761468285497852,
+  "dice_before_tumour": 0.13761468285497852,
+  "hd95_tumour": 7.8125,
+  "labels_lost_tumour": 0,
+  "landmarks": 1,
+  "tre": 7.81296957823989,
+  "tre_p95": 7.81296957823989,
+  "tre_before": 7.81296957823989,
+  "labels_tumour": [
+   1
+  ],
+  "rtre": 0.017230765742882678,
+  "built": "96510cadedf33aff",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "2172009929",
+  "spacing": [
+   1.5625,
+   1.5625,
+   4.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.42523,
+    10.152
+   ],
+   "2": [
+    0.39144,
+    7.9672
+   ]
+  },
+  "dice_tumour": 0.4083354777217181,
+  "dice_before_tumour": 0.4083354777217181,
+  "hd95_tumour": 9.0595941210561,
+  "labels_lost_tumour": 0,
+  "landmarks": 4,
+  "tre": 5.102407347242518,
+  "tre_p95": 6.442767880532166,
+  "tre_before": 5.102407347242518,
+  "labels_tumour": [
+   1,
+   2
+  ],
+  "rtre": 0.011252877007221825,
+  "built": "2ac4560795c9129e",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "2274590586",
+  "spacing": [
+   1.0,
+   1.0,
+   4.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.4087,
+    2.8284
+   ]
+  },
+  "dice_tumour": 0.4086956547448015,
+  "dice_before_tumour": 0.4086956547448015,
+  "hd95_tumour": 2.8284271247461903,
+  "labels_lost_tumour": 0,
+  "landmarks": 1,
+  "tre": 1.7283343743283597,
+  "tre_p95": 1.7283343743283597,
+  "tre_before": 1.7283343743283597,
+  "labels_tumour": [
+   1
+  ],
+  "rtre": 0.004048254321062315,
+  "built": "5e198c175733dab0",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "2638457871",
+  "spacing": [
+   1.0,
+   1.0,
+   4.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.04808,
+    5.6569
+   ]
+  },
+  "dice_tumour": 0.048076927653476306,
+  "dice_before_tumour": 0.048076927653476306,
+  "hd95_tumour": 5.656854249492381,
+  "labels_lost_tumour": 0,
+  "landmarks": 1,
+  "tre": 4.8350999170799955,
+  "tre_p95": 4.8350999170799955,
+  "tre_before": 4.8350999170799955,
+  "labels_tumour": [
+   1
+  ],
+  "rtre": 0.011049297616437427,
+  "built": "e467e049d4f0a850",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "3986412807",
+  "spacing": [
+   1.0,
+   1.0,
+   4.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.52115,
+    7.2801
+   ],
+   "2": [
+    0.8052,
+    4.1231
+   ]
+  },
+  "dice_tumour": 0.6631727356117049,
+  "dice_before_tumour": 0.6631727356117049,
+  "hd95_tumour": 5.701607757449089,
+  "labels_lost_tumour": 0,
+  "landmarks": 4,
+  "tre": 2.925243190639781,
+  "tre_p95": 4.357562031209553,
+  "tre_before": 2.925243190639781,
+  "labels_tumour": [
+   1,
+   2
+  ],
+  "rtre": 0.006684842747439171,
+  "built": "5a71b1ecd9498f28",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "6394075659",
+  "spacing": [
+   1.0,
+   1.0,
+   4.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "2": [
+    0.66374,
+    5.3852
+   ]
+  },
+  "dice_tumour": 0.6637401229517406,
+  "dice_before_tumour": 0.6637401229517406,
+  "hd95_tumour": 5.385164807134504,
+  "labels_lost_tumour": 0,
+  "landmarks": 1,
+  "tre": 1.03085201839304,
+  "tre_p95": 1.03085201839304,
+  "tre_before": 1.03085201839304,
+  "labels_tumour": [
+   2
+  ],
+  "rtre": 0.0023557301700206997,
+  "built": "2aa45111ffa96f3c",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "7360233906",
+  "spacing": [
+   1.0,
+   1.0,
+   4.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.61111,
+    5.0
+   ],
+   "2": [
+    0.3433,
+    17.1172
+   ]
+  },
+  "dice_tumour": 0.4772045435708653,
+  "dice_before_tumour": 0.4772045435708653,
+  "hd95_tumour": 11.058621384311845,
+  "labels_lost_tumour": 0,
+  "landmarks": 4,
+  "tre": 7.969427945131462,
+  "tre_p95": 16.50879252949301,
+  "tre_before": 7.969427945131462,
+  "labels_tumour": [
+   1,
+   2
+  ],
+  "rtre": 0.01821194653857119,
+  "built": "f1e1b03a742f3a06",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ }
+]

@@ -1,0 +1,50 @@
+[
+ {
+  "case": "CaninePhantom",
+  "seconds": 4.23,
+  "ram_mb": 197,
+  "vram_mb": 0,
+  "spacing": [
+   0.351562,
+   0.351562,
+   0.625
+  ],
+  "sdlogj": 3.951899916077801e-06,
+  "folds": 0.0,
+  "sdlogj_body": 3.9509770894337505e-06,
+  "folds_body": 0.0,
+  "landmarks": 15,
+  "tre": 12.303187899466879,
+  "tre_p95": 16.297701150465432,
+  "tre_before": 251.79205441422144,
+  "rtre": 0.09079372281216697,
+  "version": "2.6.5 (release binaries)",
+  "imbench": "0.1.0",
+  "date": "2026-10-14",
+  "built": "f55e8270c489933f"
+ },
+ {
+  "case": "Lamb",
+  "seconds": 12.76,
+  "ram_mb": 513,
+  "vram_mb": 0,
+  "spacing": [
+   0.351562,
+   0.351562,
+   0.625
+  ],
+  "sdlogj": 1.2194249476466644e-06,
+  "folds": 0.0,
+  "sdlogj_body": 1.1448862576186907e-06,
+  "folds_body": 0.0,
+  "landmarks": 12,
+  "tre": 39.60597100455418,
+  "tre_p95": 51.20654213095544,
+  "tre_before": 137.370996357586,
+  "rtre": 0.19602333221179896,
+  "version": "2.6.5 (release binaries)",
+  "imbench": "0.1.0",
+  "date": "2026-10-14",
+  "built": "8ef922a4360d2d14"
+ }
+]

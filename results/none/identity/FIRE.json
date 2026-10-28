@@ -1,0 +1,212 @@
+[
+ {
+  "case": "A09",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "landmarks": 10,
+  "tre": 43.25388655751571,
+  "tre_p95": 74.86061735161675,
+  "tre_before": 43.25388655751571,
+  "rtre": 0.010503130665347877,
+  "built": "a9d988c2fdf03637",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "P07",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "landmarks": 10,
+  "tre": 515.4208798343068,
+  "tre_p95": 539.6627922761649,
+  "tre_before": 515.4208798343068,
+  "rtre": 0.12515714261537603,
+  "built": "0f9d6f4f77474942",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "P11",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "landmarks": 10,
+  "tre": 729.5768024233728,
+  "tre_p95": 757.92918500705,
+  "tre_before": 729.5768024233728,
+  "rtre": 0.17715958255149894,
+  "built": "4a56a8c1a0dfbfca",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "P22",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "landmarks": 10,
+  "tre": 1075.060283068594,
+  "tre_p95": 1092.902480695435,
+  "tre_before": 1075.060283068594,
+  "rtre": 0.26105165396364427,
+  "built": "9aa4427f8f05f9e7",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "P33",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "landmarks": 10,
+  "tre": 532.8619445295815,
+  "tre_p95": 573.6773922778762,
+  "tre_before": 532.8619445295815,
+  "rtre": 0.1293922714330759,
+  "built": "2535d7f120806d11",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "P35",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "landmarks": 10,
+  "tre": 933.2557174031044,
+  "tre_p95": 962.3379550493084,
+  "tre_before": 933.2557174031044,
+  "rtre": 0.22661794174342426,
+  "built": "bfc1b4ef7afc4387",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "P46",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "landmarks": 10,
+  "tre": 607.6758108390015,
+  "tre_p95": 630.2649680079884,
+  "tre_before": 607.6758108390015,
+  "rtre": 0.1475589583129436,
+  "built": "70f8277e2b2e524e",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "S04",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "landmarks": 10,
+  "tre": 5.701937610466305,
+  "tre_p95": 9.085949115313419,
+  "tre_before": 5.701937610466305,
+  "rtre": 0.001384573746656368,
+  "built": "e0d7c1421b09031b",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "S19",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "landmarks": 10,
+  "tre": 7.135026395428385,
+  "tre_p95": 10.445820622817703,
+  "tre_before": 7.135026395428385,
+  "rtre": 0.0017325637184589357,
+  "built": "23cc721b00f23199",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "S57",
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0,
+  "folds_mask": 0.0,
+  "landmarks": 10,
+  "tre": 32.72572469476792,
+  "tre_p95": 42.048639599145375,
+  "tre_before": 32.72572469476792,
+  "rtre": 0.007946628382868975,
+  "built": "799246aa5b2a1760",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ }
+]

@@ -1,0 +1,146 @@
+[
+ {
+  "case": "sub-45_sub-73/fixed",
+  "seconds": 64.58,
+  "ram_mb": 4219,
+  "vram_mb": 9024,
+  "structures": 2,
+  "spacing": [
+   0.596591,
+   0.596591,
+   0.6
+  ],
+  "per_structure": {
+   "cerebral_white_matter_left": [
+    0.85526,
+    6.1691,
+    0.84426
+   ],
+   "cerebral_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebral_white_matter_right": [
+    0.82387,
+    5.9391,
+    0.81597
+   ],
+   "cerebral_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.4197825,
+  "sdice": 0.41505749999999997,
+  "hd95": 6.0541,
+  "of": 4,
+  "missing": [
+   "cerebral_cortex_left",
+   "cerebral_cortex_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "6e7946b6754d04fe",
+  "version": "FastSurfer v2.6.0 (1dc0247), checkpoints aparc_vinn_{axial,coronal,sagittal}_v2.0.0.pkl of Zenodo 10390573 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "sub-69_sub-37/fixed",
+  "seconds": 63.21,
+  "ram_mb": 4178,
+  "vram_mb": 9024,
+  "structures": 2,
+  "spacing": [
+   0.599432,
+   0.599432,
+   0.6
+  ],
+  "per_structure": {
+   "cerebral_white_matter_left": [
+    0.89354,
+    4.4087,
+    0.92812
+   ],
+   "cerebral_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebral_white_matter_right": [
+    0.90003,
+    4.2,
+    0.93118
+   ],
+   "cerebral_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.44839249999999997,
+  "sdice": 0.464825,
+  "hd95": 4.3043499999999995,
+  "of": 4,
+  "missing": [
+   "cerebral_cortex_left",
+   "cerebral_cortex_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "17482ebd65f7aea8",
+  "version": "FastSurfer v2.6.0 (1dc0247), checkpoints aparc_vinn_{axial,coronal,sagittal}_v2.0.0.pkl of Zenodo 10390573 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "sub-9_sub-46/fixed",
+  "seconds": 71.29,
+  "ram_mb": 3932,
+  "vram_mb": 9024,
+  "structures": 2,
+  "spacing": [
+   0.599432,
+   0.599432,
+   0.6
+  ],
+  "per_structure": {
+   "cerebral_white_matter_left": [
+    0.85738,
+    5.0866,
+    0.87978
+   ],
+   "cerebral_cortex_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebral_white_matter_right": [
+    0.85265,
+    5.3615,
+    0.86217
+   ],
+   "cerebral_cortex_right": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.42750750000000004,
+  "sdice": 0.4354875,
+  "hd95": 5.22405,
+  "of": 4,
+  "missing": [
+   "cerebral_cortex_left",
+   "cerebral_cortex_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "d1bf0a02e3cf8523",
+  "version": "FastSurfer v2.6.0 (1dc0247), checkpoints aparc_vinn_{axial,coronal,sagittal}_v2.0.0.pkl of Zenodo 10390573 (SHA-256 checked)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

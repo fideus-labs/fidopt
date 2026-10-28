@@ -1,0 +1,75 @@
+[
+ {
+  "method": "corrfield@l2r",
+  "dataset": "L2R_NLST",
+  "exclude": [
+   "tre",
+   "tre_p95"
+  ],
+  "note": "The task's public keypoints are the output of this very baseline: run here, the organisers' corrField lands on them to the hundredth of a millimetre. Its landmark error there is not a result; the same scans carry manual landmarks in Lung250M."
+ },
+ {
+  "method": "corrfield",
+  "dataset": "L2R_NLST",
+  "exclude": [
+   "tre",
+   "tre_p95"
+  ],
+  "note": "The task's public keypoints were made with corrField: its landmark error there is not a result."
+ },
+ {
+  "method": "konfai_segmentation@TotalSegmentator_MR_KonfAI",
+  "dataset": "UTEndoMRI",
+  "note": "The total_mr model exports neither uterus nor ovaries. All ten rows report both structures missing and Dice zero; they document lack of label coverage, not a validation of anatomical segmentation accuracy."
+ },
+ {
+  "method": "konfai_segmentation@TotalSegmentator_MR_KonfAI",
+  "dataset": "LiverHCCMR",
+  "note": "The total_mr model has no liver tumour class: on 7 of 10 rows liver_tumour is reported missing. This is the model's label coverage, not a measure of its tumour segmentation."
+ },
+ {
+  "method": "convexadam_mind",
+  "dataset": "FedorovMRTRUS",
+  "note": "Three pairs of 3 to 5 points each. ConvexAdam lowers the gland Dice on all three and raises the point error on two; the cause was not established."
+ },
+ {
+  "method": "convexadam_mind",
+  "dataset": "SyntheticCineMR",
+  "note": "All ten rows are errors: the method's pooling fails on 12 to 16 slices of 8 mm (\"W: 2 smaller than kernel\"). The method on a thin grid, not the data; ANTs runs on all ten."
+ },
+ {
+  "method": "ants",
+  "dataset": "DeepCLEM",
+  "note": "ANTs ends above the start on two tiles (s7_ds 12.2 against 5.4 px, s9_ds 7.7 against 6.4); the 100 points of a tile sit in a few clusters on the fluorescent spots."
+ },
+ {
+  "method": "ants",
+  "dataset": "SpineUSCT",
+  "note": "Rigid stage alone (centres of mass, MI). Every rigid method fails on the lamb, whose ultrasound is turned 86 degrees from the CT: none of the rigid stages searches rotations that large from a centre start. The lamb's ultrasound landmarks also sit on dim voxels (median about the image median, against the top 1% on the canine), so its truth may be weaker."
+ },
+ {
+  "method": "niftyreg",
+  "dataset": "SpineUSCT",
+  "note": "reg_aladin -rigOnly from the image centres: 3.25 mm on the canine phantom, against a floor of 2.6 mm (the best rigid fit on the scored points); fails on the lamb (86 degrees of rotation)."
+ },
+ {
+  "method": "impact_reg",
+  "dataset": "SpineUSCT",
+  "note": "On a rigid dataset the bare method runs the Generic_Rigid preset (elastix Euler, Mattes MI, from the image centres); other presets refuse to run. Fails on the lamb (86 degrees of rotation). Run on CPU."
+ },
+ {
+  "method": "greedy",
+  "dataset": "SpineUSCT",
+  "note": "Rigid stage alone (dof 6, NMI across CT and ultrasound, image centres): 19.4 mm on the canine phantom, 36.3 mm on the lamb (86 degrees of rotation). From the landmark fit itself NMI runs away, so its metric, not its start, fails on CT/US here."
+ },
+ {
+  "method": "dfcan@MTs",
+  "dataset": "BioSR_MT_Syn",
+  "note": "At signal level 1 its background is brighter than the target's, so its MAE ties a constant image's on some cells (mt_036: 0.063 against 0.062) while its structure is right (correlation 0.90, SSIM 0.69 against the constant's 0.43). The authors' model as they run it."
+ },
+ {
+  "method": "ants",
+  "dataset": "DeepLIIF",
+  "note": "SyN alone from the identity (the LUMIR preset): better than no registration on 9 of 10 tiles (mean 15.4 against 20.5 px), worse on Bladder_48000_62000_0_0 (37.4 against 36.2). The warp's slow part is nearly affine over a 512 px tile; an affine stage first brings that tile to 20.0 (checked on three tiles, not part of the preset). Every tile keeps the provider's own 3 to 12 px IHC/DAPI shift as a floor."
+ }
+]

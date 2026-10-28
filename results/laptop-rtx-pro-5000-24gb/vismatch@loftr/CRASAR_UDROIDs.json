@@ -1,0 +1,102 @@
+[
+ {
+  "case": "10132018-MexicoBeach",
+  "seconds": 6.9,
+  "ram_mb": 3261,
+  "vram_mb": 16578,
+  "spacing": [
+   0.628674,
+   0.628674
+  ],
+  "sdlogj": 0.00014809081690938272,
+  "folds": 0.0,
+  "sdlogj_body": 0.00011231680759234349,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.00011273822801625477,
+  "folds_mask": 0.0,
+  "landmarks": 106,
+  "tre": 2.1720495567815803,
+  "tre_p95": 4.030225190498373,
+  "tre_before": 2.209205324005338,
+  "rtre": 0.0006673977843753796,
+  "built": "2dfda77fcac923cd",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "10142018-MexicoBeach",
+  "seconds": 7.34,
+  "ram_mb": 3336,
+  "vram_mb": 22734,
+  "spacing": [
+   0.622869,
+   0.622869
+  ],
+  "sdlogj": 0.0008898045035678949,
+  "folds": 0.0,
+  "sdlogj_body": 0.0007402735370205878,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0007377458009173496,
+  "folds_mask": 0.0,
+  "landmarks": 242,
+  "tre": 1.7313771224623256,
+  "tre_p95": 3.5067873551872664,
+  "tre_before": 1.8732875170421954,
+  "rtre": 0.0005466861425345775,
+  "built": "6de08b98f6c35b95",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "20230830-SteinhatcheeRiver",
+  "seconds": 4.48,
+  "ram_mb": 2559,
+  "vram_mb": 7942,
+  "spacing": [
+   1.016,
+   1.016
+  ],
+  "sdlogj": 0.0006293039314230042,
+  "folds": 0.0,
+  "sdlogj_body": 0.0006152664895027068,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.0005978358646099208,
+  "folds_mask": 0.0,
+  "landmarks": 282,
+  "tre": 2.76804596919653,
+  "tre_p95": 5.016497153774213,
+  "tre_before": 2.680423407540333,
+  "rtre": 0.0007204471159179173,
+  "built": "12e69275534fb25f",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "20230831-Jena-SteinhatcheeRiverSouth",
+  "seconds": 4.43,
+  "ram_mb": 2519,
+  "vram_mb": 9012,
+  "spacing": [
+   1.016,
+   1.016
+  ],
+  "sdlogj": 0.00025409450023544433,
+  "folds": 0.0,
+  "sdlogj_body": 0.0001834967532677402,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.00018509524402047503,
+  "folds_mask": 0.0,
+  "landmarks": 62,
+  "tre": 3.164194709884098,
+  "tre_p95": 5.792485585557181,
+  "tre_before": 5.9655981827747455,
+  "rtre": 0.0008820322347028583,
+  "built": "e60c13a1f1656a9e",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

@@ -1,0 +1,392 @@
+[
+ {
+  "case": "1130545713",
+  "seconds": 2.57,
+  "ram_mb": 519,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   4.0
+  ],
+  "sdlogj": 0.04961202937404175,
+  "folds": 0.0,
+  "sdlogj_body": 0.07296623062712954,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.44586,
+    3.6056
+   ]
+  },
+  "dice_tumour": 0.4458598761410199,
+  "dice_before_tumour": 0.12716763510307727,
+  "hd95_tumour": 3.605551275463989,
+  "labels_lost_tumour": 0,
+  "landmarks": 1,
+  "tre": 2.580602775750706,
+  "tre_p95": 2.580602775750706,
+  "tre_before": 2.142335324171727,
+  "labels_tumour": [
+   1
+  ],
+  "rtre": 0.006044511116049484,
+  "built": "76ade1e6a4c81df1",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "1574315175",
+  "seconds": 6.74,
+  "ram_mb": 1176,
+  "vram_mb": 0,
+  "spacing": [
+   1.25,
+   1.25,
+   4.0
+  ],
+  "sdlogj": 0.08124344905874577,
+  "folds": 0.0042385416666666665,
+  "sdlogj_body": 0.10668567592356434,
+  "folds_body": 0.021371196542891935,
+  "per_label_tumour": {
+   "1": [
+    0.0,
+    11.3358
+   ]
+  },
+  "dice_tumour": 5.376344057116429e-09,
+  "dice_before_tumour": 0.31060606321740125,
+  "hd95_tumour": 11.335784048754634,
+  "labels_lost_tumour": 0,
+  "landmarks": 1,
+  "tre": 12.686923444924899,
+  "tre_p95": 12.686923444924899,
+  "tre_before": 5.51436621015498,
+  "labels_tumour": [
+   1
+  ],
+  "rtre": 0.01981364561186675,
+  "built": "230924900cbfab06",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "1669379823",
+  "seconds": 3.12,
+  "ram_mb": 615,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   4.0
+  ],
+  "sdlogj": 0.04543888243169173,
+  "folds": 0.0,
+  "sdlogj_body": 0.06643417799820846,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.41631,
+    8.4853
+   ],
+   "2": [
+    0.41524,
+    7.8102
+   ]
+  },
+  "dice_tumour": 0.4157716930884225,
+  "dice_before_tumour": 0.5877825094248932,
+  "hd95_tumour": 8.14776552507261,
+  "labels_lost_tumour": 0,
+  "landmarks": 2,
+  "tre": 7.160435714491246,
+  "tre_p95": 8.302712386160959,
+  "tre_before": 3.723699162877391,
+  "labels_tumour": [
+   1,
+   2
+  ],
+  "rtre": 0.016363216196070302,
+  "built": "c32c31ffd76b82f6",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "1781492641",
+  "seconds": 1.37,
+  "ram_mb": 349,
+  "vram_mb": 0,
+  "spacing": [
+   1.5625,
+   1.5625,
+   4.0
+  ],
+  "sdlogj": 0.05679613849125798,
+  "folds": 0.0,
+  "sdlogj_body": 0.06395853020851451,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.22449,
+    8.1512
+   ]
+  },
+  "dice_tumour": 0.22448979987505202,
+  "dice_before_tumour": 0.13761468285497852,
+  "hd95_tumour": 8.151159810112913,
+  "labels_lost_tumour": 0,
+  "landmarks": 1,
+  "tre": 6.463527018034057,
+  "tre_p95": 6.463527018034057,
+  "tre_before": 7.81296957823989,
+  "labels_tumour": [
+   1
+  ],
+  "rtre": 0.01425469775675585,
+  "built": "96510cadedf33aff",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "2172009929",
+  "seconds": 1.32,
+  "ram_mb": 349,
+  "vram_mb": 0,
+  "spacing": [
+   1.5625,
+   1.5625,
+   4.0
+  ],
+  "sdlogj": 0.041953531149143276,
+  "folds": 0.0,
+  "sdlogj_body": 0.0609722921825681,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.28571,
+    9.375
+   ],
+   "2": [
+    0.24731,
+    11.646
+   ]
+  },
+  "dice_tumour": 0.26650964876273486,
+  "dice_before_tumour": 0.4083354777217181,
+  "hd95_tumour": 10.510491204054837,
+  "labels_lost_tumour": 0,
+  "landmarks": 4,
+  "tre": 9.931123466738029,
+  "tre_p95": 11.441567638553376,
+  "tre_before": 5.102407347242518,
+  "labels_tumour": [
+   1,
+   2
+  ],
+  "rtre": 0.021902153887249372,
+  "built": "2ac4560795c9129e",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "2274590586",
+  "seconds": 2.27,
+  "ram_mb": 519,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   4.0
+  ],
+  "sdlogj": 0.05343960237062096,
+  "folds": 0.0,
+  "sdlogj_body": 0.07573205312417114,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.17899,
+    8.124
+   ]
+  },
+  "dice_tumour": 0.17898833004284695,
+  "dice_before_tumour": 0.4086956547448015,
+  "hd95_tumour": 8.12403840463596,
+  "labels_lost_tumour": 0,
+  "landmarks": 1,
+  "tre": 7.304243660238978,
+  "tre_p95": 7.304243660238978,
+  "tre_before": 1.7283343743283597,
+  "labels_tumour": [
+   1
+  ],
+  "rtre": 0.017108631523425732,
+  "built": "5e198c175733dab0",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "2638457871",
+  "seconds": 2.82,
+  "ram_mb": 615,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   4.0
+  ],
+  "sdlogj": 0.07080283669771914,
+  "folds": 2.2002797067901235e-05,
+  "sdlogj_body": 0.1080163295198173,
+  "folds_body": 0.00020620129200645156,
+  "per_label_tumour": {
+   "1": [
+    0.2905,
+    4.1231
+   ]
+  },
+  "dice_tumour": 0.2905027972597609,
+  "dice_before_tumour": 0.048076927653476306,
+  "hd95_tumour": 4.123105625617661,
+  "labels_lost_tumour": 0,
+  "landmarks": 1,
+  "tre": 3.691487179105612,
+  "tre_p95": 3.691487179105612,
+  "tre_before": 4.8350999170799955,
+  "labels_tumour": [
+   1
+  ],
+  "rtre": 0.0084358836815587,
+  "built": "e467e049d4f0a850",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "3986412807",
+  "seconds": 2.83,
+  "ram_mb": 615,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   4.0
+  ],
+  "sdlogj": 0.03772169752186127,
+  "folds": 0.0,
+  "sdlogj_body": 0.06148133108014589,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "1": [
+    0.48107,
+    9.0554
+   ],
+   "2": [
+    0.65561,
+    5.0
+   ]
+  },
+  "dice_tumour": 0.5683393080764101,
+  "dice_before_tumour": 0.6631727356117049,
+  "hd95_tumour": 7.027692569068709,
+  "labels_lost_tumour": 0,
+  "landmarks": 4,
+  "tre": 5.0956307993685,
+  "tre_p95": 6.126747452268818,
+  "tre_before": 2.925243190639781,
+  "labels_tumour": [
+   1,
+   2
+  ],
+  "rtre": 0.011644669647222099,
+  "built": "5a71b1ecd9498f28",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "6394075659",
+  "seconds": 2.83,
+  "ram_mb": 615,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   4.0
+  ],
+  "sdlogj": 0.032762549322435705,
+  "folds": 0.0,
+  "sdlogj_body": 0.04513346615103848,
+  "folds_body": 0.0,
+  "per_label_tumour": {
+   "2": [
+    0.62937,
+    6.4031
+   ]
+  },
+  "dice_tumour": 0.6293674868408755,
+  "dice_before_tumour": 0.6637401229517406,
+  "hd95_tumour": 6.4031242374328485,
+  "labels_lost_tumour": 0,
+  "landmarks": 1,
+  "tre": 2.764078746116781,
+  "tre_p95": 2.764078746116781,
+  "tre_before": 1.03085201839304,
+  "labels_tumour": [
+   2
+  ],
+  "rtre": 0.006316545516097181,
+  "built": "2aa45111ffa96f3c",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "7360233906",
+  "seconds": 2.93,
+  "ram_mb": 615,
+  "vram_mb": 0,
+  "spacing": [
+   1.0,
+   1.0,
+   4.0
+  ],
+  "sdlogj": 0.06147656496715877,
+  "folds": 9.042245370370371e-07,
+  "sdlogj_body": 0.0672267703320046,
+  "folds_body": 1.0898509447191272e-05,
+  "per_label_tumour": {
+   "1": [
+    0.29178,
+    8.775
+   ],
+   "2": [
+    0.32899,
+    12.0416
+   ]
+  },
+  "dice_tumour": 0.3103858325541965,
+  "dice_before_tumour": 0.4772045435708653,
+  "hd95_tumour": 10.408279483092208,
+  "labels_lost_tumour": 0,
+  "landmarks": 4,
+  "tre": 8.012416037150679,
+  "tre_p95": 12.206928233520571,
+  "tre_before": 7.969427945131462,
+  "labels_tumour": [
+   1,
+   2
+  ],
+  "rtre": 0.018310184058132107,
+  "built": "f1e1b03a742f3a06",
+  "version": "SimpleITK 2.5.6, notebook 190ad08, examples 9b49b9c",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

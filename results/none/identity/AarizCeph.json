@@ -1,0 +1,192 @@
+[
+ {
+  "case": "cks2ip8fq2a040yufdl20fomx_cks2ip8g12auj0yuf0ivx85x6",
+  "spacing": [
+   0.1,
+   0.1
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 29,
+  "tre": 12.741841149220093,
+  "tre_p95": 22.256969541678277,
+  "tre_before": 12.741841149220093,
+  "rtre": 0.04285688142063136,
+  "built": "09ef53fcc0b58499",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "cks2ip8fs2a5o0yuf57hj23ih_cks2ip8g32avx0yuf1buw82up",
+  "spacing": [
+   0.1,
+   0.1
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 29,
+  "tre": 9.7276435280467,
+  "tre_p95": 18.100319357656698,
+  "tre_before": 9.7276435280467,
+  "rtre": 0.03274790554117144,
+  "built": "94101ef3f99bd47f",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "cks2ip8ft2a9z0yuff4zy2rlu_cks2ip8fz2aq80yuf2pz61jh3",
+  "spacing": [
+   0.1,
+   0.1
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 29,
+  "tre": 26.388622587925195,
+  "tre_p95": 34.70766445870067,
+  "tre_before": 26.388622587925195,
+  "rtre": 0.08875750810735283,
+  "built": "944de4e79c9d144e",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "cks2ip8ft2aa90yuf097z2qmt_cks2ip8g62b7b0yuffrlb7xa1",
+  "spacing": [
+   0.1,
+   0.1
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 29,
+  "tre": 20.16347108689339,
+  "tre_p95": 23.44560761792386,
+  "tre_before": 20.16347108689339,
+  "rtre": 0.06818885057246708,
+  "built": "01f9848cad82783d",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "cks2ip8fz2ao00yuf0p085exq_cks2ip8g42b030yufalnk3n9m",
+  "spacing": [
+   0.1,
+   0.1
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 29,
+  "tre": 11.117374652901518,
+  "tre_p95": 19.24745900898164,
+  "tre_before": 11.117374652901518,
+  "rtre": 0.037393026771276,
+  "built": "5e0b0ef183d9facf",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "cks2ip8g12auy0yufg7dscg3r_cks2ip8fy2ald0yufglun6tq4",
+  "spacing": [
+   0.1,
+   0.1
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 29,
+  "tre": 6.219948797729084,
+  "tre_p95": 9.749320624985723,
+  "tre_before": 6.219948797729084,
+  "rtre": 0.020939325655969603,
+  "built": "e56fd34ad41ae3b5",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "cks7w6yay4sp00yrp1ebg8fol_cks2ip8g72bas0yuf5i1scd3h",
+  "spacing": [
+   0.1,
+   0.1
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 29,
+  "tre": 8.186482349773565,
+  "tre_p95": 11.53081292317064,
+  "tre_before": 8.186482349773565,
+  "rtre": 0.027559619134058067,
+  "built": "0606615a7d5b6c5f",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "cl5lc0isd128w072u4hvg4n8y_cl5lc0ise12bs072u9zb31kau",
+  "spacing": [
+   0.139,
+   0.139
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 29,
+  "tre": 9.946130625515377,
+  "tre_p95": 14.147540616178139,
+  "tre_before": 9.946130625515377,
+  "rtre": 0.02722717933477003,
+  "built": "845e7eca22e33ab2",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "cl5lg05uc0162074kcqzl2n56_cl5lg05ue0182074k2efjh49e",
+  "spacing": [
+   0.139,
+   0.139
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 29,
+  "tre": 13.871464226767856,
+  "tre_p95": 26.23443019098047,
+  "tre_before": 13.871464226767856,
+  "rtre": 0.03796114700207808,
+  "built": "93b42f8cc5f412bf",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ },
+ {
+  "case": "cl5lg05up01jy074kdce33nfb_cl5lg05uh01c6074k074j7dur",
+  "spacing": [
+   0.139,
+   0.139
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "landmarks": 29,
+  "tre": 7.685143407807465,
+  "tre_p95": 12.426734725917331,
+  "tre_before": 7.685143407807465,
+  "rtre": 0.019392498434863164,
+  "built": "da01fcf8d2a33774",
+  "imbench": "0.1.0",
+  "date": "2026-10-16"
+ }
+]

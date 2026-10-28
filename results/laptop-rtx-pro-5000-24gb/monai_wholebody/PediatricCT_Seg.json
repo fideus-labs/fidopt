@@ -1,0 +1,2746 @@
+[
+ {
+  "case": "2744A45D_DE6ADE22/fixed",
+  "seconds": 9.75,
+  "ram_mb": 2146,
+  "vram_mb": 5748,
+  "structures": 13,
+  "spacing": [
+   0.507812,
+   0.507812,
+   2.0
+  ],
+  "per_structure": {
+   "small_bowel": [
+    0.0,
+    null,
+    0.0
+   ],
+   "colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "spinal_canal": [
+    0.0,
+    null,
+    0.0
+   ],
+   "kidney_left": [
+    0.90378,
+    3.6446,
+    0.49406
+   ],
+   "kidney_right": [
+    0.84154,
+    11.7214,
+    0.55455
+   ],
+   "spleen": [
+    0.85905,
+    12.2513,
+    0.41577
+   ],
+   "liver": [
+    0.84512,
+    41.1453,
+    0.38998
+   ],
+   "stomach": [
+    0.79237,
+    29.2385,
+    0.27992
+   ],
+   "pancreas": [
+    0.466,
+    10.7545,
+    0.16512
+   ],
+   "duodenum": [
+    0.16319,
+    37.1186,
+    0.03969
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    49.5479,
+    0.0
+   ],
+   "adrenal_gland_right": [
+    0.02738,
+    18.2048,
+    0.04915
+   ],
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.42038,
+    52.7334,
+    0.27186
+   ],
+   "lung_left": [
+    0.89585,
+    6.4536,
+    0.58878
+   ],
+   "lung_right": [
+    0.96122,
+    9.0913,
+    0.80493
+   ],
+   "breast_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "breast_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "bones": [
+    0.65465,
+    11.855,
+    0.66222
+   ]
+  },
+  "dice": 0.4121331578947368,
+  "sdice": 0.2482121052631579,
+  "hd95": 22.59693846153846,
+  "of": 17,
+  "missing": [
+   "breast_left",
+   "breast_right",
+   "heart",
+   "spinal_canal"
+  ],
+  "spurious": [
+   "colon",
+   "small_bowel"
+  ],
+  "absent": [
+   "colon",
+   "femur_left",
+   "femur_right",
+   "gallbladder",
+   "gonads",
+   "prostate",
+   "rectum",
+   "small_bowel",
+   "thymus",
+   "urinary_bladder",
+   "utero_cervix"
+  ],
+  "built": "40a382c506868551",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "2B699758_377/fixed",
+  "seconds": 10.61,
+  "ram_mb": 2677,
+  "vram_mb": 7840,
+  "structures": 17,
+  "spacing": [
+   0.507812,
+   0.507812,
+   2.0
+  ],
+  "per_structure": {
+   "urinary_bladder": [
+    0.8773,
+    6.6698,
+    0.40592
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gonads": [
+    0.0,
+    null,
+    0.0
+   ],
+   "utero_cervix": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.70338,
+    16.3718,
+    0.36911
+   ],
+   "colon": [
+    0.51718,
+    16.5938,
+    0.30456
+   ],
+   "spinal_canal": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gallbladder": [
+    0.0,
+    47.3333,
+    0.0
+   ],
+   "kidney_left": [
+    0.95399,
+    2.0635,
+    0.84056
+   ],
+   "kidney_right": [
+    0.94887,
+    2.0,
+    0.81644
+   ],
+   "spleen": [
+    0.94241,
+    2.5649,
+    0.78673
+   ],
+   "liver": [
+    0.94882,
+    7.3853,
+    0.56719
+   ],
+   "stomach": [
+    0.95058,
+    2.2431,
+    0.67628
+   ],
+   "pancreas": [
+    0.72938,
+    12.4703,
+    0.459
+   ],
+   "duodenum": [
+    0.50059,
+    9.3247,
+    0.22971
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    26.5705,
+    0.0
+   ],
+   "adrenal_gland_right": [
+    0.04238,
+    23.7483,
+    0.08878
+   ],
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.44211,
+    21.7836,
+    0.31396
+   ],
+   "lung_left": [
+    0.95857,
+    5.254,
+    0.85661
+   ],
+   "lung_right": [
+    0.92982,
+    7.6349,
+    0.73421
+   ],
+   "breast_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "breast_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "thymus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "bones": [
+    0.79428,
+    4.8175,
+    0.79207
+   ]
+  },
+  "dice": 0.4162837037037037,
+  "sdice": 0.305227037037037,
+  "hd95": 12.637017647058823,
+  "of": 27,
+  "missing": [
+   "breast_left",
+   "breast_right",
+   "femur_left",
+   "femur_right",
+   "gonads",
+   "heart",
+   "rectum",
+   "spinal_canal",
+   "thymus",
+   "utero_cervix"
+  ],
+  "spurious": [],
+  "absent": [
+   "prostate"
+  ],
+  "built": "6ded960e9f2799a8",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "387_375/fixed",
+  "seconds": 8.52,
+  "ram_mb": 2524,
+  "vram_mb": 6158,
+  "structures": 17,
+  "spacing": [
+   0.46875,
+   0.46875,
+   2.0
+  ],
+  "per_structure": {
+   "urinary_bladder": [
+    0.50384,
+    23.6141,
+    0.16593
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gonads": [
+    0.0,
+    null,
+    0.0
+   ],
+   "utero_cervix": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.46032,
+    24.0395,
+    0.06692
+   ],
+   "colon": [
+    0.72618,
+    21.0042,
+    0.32631
+   ],
+   "spinal_canal": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gallbladder": [
+    0.8115,
+    6.6159,
+    0.56145
+   ],
+   "kidney_left": [
+    0.9409,
+    2.6185,
+    0.84797
+   ],
+   "kidney_right": [
+    0.94351,
+    2.3902,
+    0.82156
+   ],
+   "spleen": [
+    0.91712,
+    4.0,
+    0.70454
+   ],
+   "liver": [
+    0.94695,
+    4.1084,
+    0.62719
+   ],
+   "stomach": [
+    0.8685,
+    6.3898,
+    0.61299
+   ],
+   "pancreas": [
+    0.63145,
+    6.3898,
+    0.37803
+   ],
+   "duodenum": [
+    0.40174,
+    21.5427,
+    0.30913
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    15.9708,
+    0.02217
+   ],
+   "adrenal_gland_right": [
+    0.0,
+    25.3188,
+    0.0
+   ],
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.43461,
+    11.4131,
+    0.3387
+   ],
+   "lung_left": [
+    0.93595,
+    10.0,
+    0.80449
+   ],
+   "lung_right": [
+    0.95222,
+    12.1637,
+    0.82179
+   ],
+   "breast_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "breast_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "bones": [
+    0.81831,
+    3.1166,
+    0.83872
+   ]
+  },
+  "dice": 0.43435,
+  "sdice": 0.3172265384615385,
+  "hd95": 11.80565294117647,
+  "of": 26,
+  "missing": [
+   "breast_left",
+   "breast_right",
+   "femur_left",
+   "femur_right",
+   "gonads",
+   "heart",
+   "rectum",
+   "spinal_canal",
+   "utero_cervix"
+  ],
+  "spurious": [],
+  "absent": [
+   "prostate",
+   "thymus"
+  ],
+  "built": "11b5756a70a846d9",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "3B5CED31_397/fixed",
+  "seconds": 19.8,
+  "ram_mb": 3333,
+  "vram_mb": 16296,
+  "structures": 16,
+  "spacing": [
+   0.703125,
+   0.703125,
+   2.0
+  ],
+  "per_structure": {
+   "urinary_bladder": [
+    0.8675,
+    8.2244,
+    0.37288
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gonads": [
+    0.0,
+    null,
+    0.0
+   ],
+   "utero_cervix": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.75784,
+    27.4579,
+    0.44481
+   ],
+   "colon": [
+    0.59011,
+    76.7108,
+    0.26008
+   ],
+   "spinal_canal": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gallbladder": [
+    0.52516,
+    12.0,
+    0.19421
+   ],
+   "kidney_left": [
+    0.96232,
+    63.2008,
+    0.87063
+   ],
+   "kidney_right": [
+    0.96529,
+    2.2336,
+    0.88466
+   ],
+   "spleen": [
+    0.87392,
+    15.5455,
+    0.40643
+   ],
+   "liver": [
+    0.93283,
+    26.8664,
+    0.47133
+   ],
+   "stomach": [
+    0.81948,
+    27.5959,
+    0.42163
+   ],
+   "pancreas": [
+    0.67039,
+    64.0039,
+    0.37263
+   ],
+   "duodenum": [
+    0.55642,
+    44.0226,
+    0.32504
+   ],
+   "adrenal_gland_left": [
+    0.2652,
+    18.6933,
+    0.27833
+   ],
+   "adrenal_gland_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.37357,
+    24.1661,
+    0.26877
+   ],
+   "lung_left": [
+    0.7148,
+    46.815,
+    0.45608
+   ],
+   "lung_right": [
+    0.71496,
+    14.6311,
+    0.38124
+   ],
+   "breast_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "breast_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "bones": [
+    0.78717,
+    6.9541,
+    0.74689
+   ]
+  },
+  "dice": 0.43757538461538464,
+  "sdice": 0.2752169230769231,
+  "hd95": 29.9450875,
+  "of": 25,
+  "missing": [
+   "breast_left",
+   "breast_right",
+   "femur_left",
+   "femur_right",
+   "gonads",
+   "heart",
+   "rectum",
+   "spinal_canal",
+   "utero_cervix"
+  ],
+  "spurious": [
+   "adrenal_gland_right"
+  ],
+  "absent": [
+   "adrenal_gland_right",
+   "prostate",
+   "thymus"
+  ],
+  "built": "f1076e74b6283aa0",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "56A68720_05F65878/fixed",
+  "seconds": 27.32,
+  "ram_mb": 3746,
+  "vram_mb": 15320,
+  "structures": 17,
+  "spacing": [
+   0.546875,
+   0.546875,
+   0.625
+  ],
+  "per_structure": {
+   "urinary_bladder": [
+    0.5976,
+    26.7431,
+    0.11868
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gonads": [
+    0.0,
+    null,
+    0.0
+   ],
+   "prostate": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.668,
+    28.3687,
+    0.30088
+   ],
+   "colon": [
+    0.61996,
+    37.6281,
+    0.2618
+   ],
+   "spinal_canal": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gallbladder": [
+    0.74234,
+    33.1417,
+    0.43213
+   ],
+   "kidney_left": [
+    0.93672,
+    5.8071,
+    0.77853
+   ],
+   "kidney_right": [
+    0.95185,
+    6.0601,
+    0.8732
+   ],
+   "spleen": [
+    0.8913,
+    24.029,
+    0.66475
+   ],
+   "liver": [
+    0.95683,
+    3.705,
+    0.75279
+   ],
+   "stomach": [
+    0.9233,
+    4.409,
+    0.51112
+   ],
+   "pancreas": [
+    0.63632,
+    15.2672,
+    0.41236
+   ],
+   "duodenum": [
+    0.5433,
+    11.8165,
+    0.23807
+   ],
+   "adrenal_gland_left": [
+    0.02589,
+    110.2966,
+    0.05241
+   ],
+   "adrenal_gland_right": [
+    0.45473,
+    12.3766,
+    0.5046
+   ],
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.66976,
+    7.059,
+    0.62542
+   ],
+   "lung_left": [
+    0.94653,
+    13.205,
+    0.74485
+   ],
+   "lung_right": [
+    0.95664,
+    12.8529,
+    0.80418
+   ],
+   "thymus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "bones": [
+    0.78721,
+    18.0068,
+    0.82381
+   ]
+  },
+  "dice": 0.49233119999999997,
+  "sdice": 0.3559832,
+  "hd95": 21.81014117647059,
+  "of": 25,
+  "missing": [
+   "femur_left",
+   "femur_right",
+   "gonads",
+   "heart",
+   "prostate",
+   "rectum",
+   "spinal_canal",
+   "thymus"
+  ],
+  "spurious": [],
+  "absent": [
+   "breast_left",
+   "breast_right",
+   "utero_cervix"
+  ],
+  "built": "bd21157646923de2",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "72C58EB3_769F1A5A/fixed",
+  "seconds": 10.41,
+  "ram_mb": 2717,
+  "vram_mb": 5874,
+  "structures": 16,
+  "spacing": [
+   0.373047,
+   0.373047,
+   2.0
+  ],
+  "per_structure": {
+   "urinary_bladder": [
+    0.60419,
+    11.9252,
+    0.14653
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gonads": [
+    0.0,
+    null,
+    0.0
+   ],
+   "prostate": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.33694,
+    37.1884,
+    0.1076
+   ],
+   "colon": [
+    0.64244,
+    24.2801,
+    0.28089
+   ],
+   "spinal_canal": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gallbladder": [
+    0.46699,
+    12.4766,
+    0.14231
+   ],
+   "kidney_left": [
+    0.91161,
+    2.2383,
+    0.65693
+   ],
+   "kidney_right": [
+    0.90352,
+    2.9549,
+    0.6123
+   ],
+   "spleen": [
+    0.76259,
+    18.0656,
+    0.31644
+   ],
+   "liver": [
+    0.91126,
+    10.0,
+    0.40636
+   ],
+   "stomach": [
+    0.77858,
+    50.0348,
+    0.35451
+   ],
+   "pancreas": [
+    0.22003,
+    41.9187,
+    0.08881
+   ],
+   "duodenum": [
+    0.01567,
+    34.3045,
+    0.05773
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "adrenal_gland_right": [
+    0.15735,
+    68.737,
+    0.26566
+   ],
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.26519,
+    26.2435,
+    0.18466
+   ],
+   "lung_left": [
+    0.85004,
+    8.8033,
+    0.62935
+   ],
+   "lung_right": [
+    0.79217,
+    7.834,
+    0.60674
+   ],
+   "thymus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "bones": [
+    0.58271,
+    12.3477,
+    0.57035
+   ]
+  },
+  "dice": 0.3680512,
+  "sdice": 0.21708680000000002,
+  "hd95": 23.0845375,
+  "of": 25,
+  "missing": [
+   "adrenal_gland_left",
+   "femur_left",
+   "femur_right",
+   "gonads",
+   "heart",
+   "prostate",
+   "rectum",
+   "spinal_canal",
+   "thymus"
+  ],
+  "spurious": [],
+  "absent": [
+   "breast_left",
+   "breast_right",
+   "utero_cervix"
+  ],
+  "built": "69744d345c235fef",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "B1B6F67A_03A54FD1/fixed",
+  "seconds": 24.47,
+  "ram_mb": 3222,
+  "vram_mb": 13672,
+  "structures": 15,
+  "spacing": [
+   0.46875,
+   0.46875,
+   0.625
+  ],
+  "per_structure": {
+   "urinary_bladder": [
+    0.67009,
+    18.9829,
+    0.19043
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.31855,
+    51.1513,
+    0.10128
+   ],
+   "colon": [
+    0.70959,
+    12.9941,
+    0.24091
+   ],
+   "spinal_canal": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gallbladder": [
+    0.73598,
+    9.0166,
+    0.4295
+   ],
+   "kidney_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "kidney_right": [
+    0.95546,
+    1.9327,
+    0.87993
+   ],
+   "spleen": [
+    0.80329,
+    28.395,
+    0.41599
+   ],
+   "liver": [
+    0.94473,
+    3.8654,
+    0.54744
+   ],
+   "stomach": [
+    0.87926,
+    18.0501,
+    0.37206
+   ],
+   "pancreas": [
+    0.58569,
+    16.4805,
+    0.36284
+   ],
+   "duodenum": [
+    0.70737,
+    17.2357,
+    0.42826
+   ],
+   "adrenal_gland_right": [
+    0.02138,
+    16.2116,
+    0.11524
+   ],
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.18946,
+    19.4335,
+    0.1873
+   ],
+   "lung_left": [
+    0.92914,
+    10.1562,
+    0.79338
+   ],
+   "lung_right": [
+    0.64532,
+    19.5537,
+    0.6055
+   ],
+   "thymus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "bones": [
+    0.67579,
+    24.4789,
+    0.71333
+   ]
+  },
+  "dice": 0.44414090909090903,
+  "sdice": 0.2901540909090909,
+  "hd95": 17.862546666666667,
+  "of": 21,
+  "missing": [
+   "femur_left",
+   "femur_right",
+   "heart",
+   "rectum",
+   "spinal_canal",
+   "thymus"
+  ],
+  "spurious": [
+   "kidney_left"
+  ],
+  "absent": [
+   "adrenal_gland_left",
+   "breast_left",
+   "breast_right",
+   "gonads",
+   "kidney_left",
+   "prostate",
+   "utero_cervix"
+  ],
+  "built": "0a27bd24c8ddf59b",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "C9616E71_52AA7DB5/fixed",
+  "seconds": 32.65,
+  "ram_mb": 4654,
+  "vram_mb": 22510,
+  "structures": 17,
+  "spacing": [
+   0.703125,
+   0.703125,
+   0.625
+  ],
+  "per_structure": {
+   "urinary_bladder": [
+    0.19406,
+    60.7323,
+    0.09212
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "prostate": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.84282,
+    10.0454,
+    0.53069
+   ],
+   "colon": [
+    0.69641,
+    74.031,
+    0.30712
+   ],
+   "spinal_canal": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gallbladder": [
+    0.72815,
+    7.7843,
+    0.4793
+   ],
+   "kidney_left": [
+    0.94206,
+    5.7797,
+    0.74275
+   ],
+   "kidney_right": [
+    0.94417,
+    9.4799,
+    0.81108
+   ],
+   "spleen": [
+    0.95545,
+    2.2235,
+    0.79461
+   ],
+   "liver": [
+    0.94075,
+    21.7565,
+    0.61019
+   ],
+   "stomach": [
+    0.93384,
+    31.2221,
+    0.55327
+   ],
+   "pancreas": [
+    0.82006,
+    4.5265,
+    0.62465
+   ],
+   "duodenum": [
+    0.69656,
+    19.2943,
+    0.43506
+   ],
+   "adrenal_gland_left": [
+    0.61747,
+    7.059,
+    0.5715
+   ],
+   "adrenal_gland_right": [
+    0.62472,
+    25.625,
+    0.61186
+   ],
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.39211,
+    29.4385,
+    0.32162
+   ],
+   "lung_left": [
+    0.89169,
+    24.0403,
+    0.74639
+   ],
+   "lung_right": [
+    0.92789,
+    36.1758,
+    0.72098
+   ],
+   "bones": [
+    0.8345,
+    4.6725,
+    0.88363
+   ]
+  },
+  "dice": 0.5644656521739132,
+  "sdice": 0.4276878260869565,
+  "hd95": 21.99332941176471,
+  "of": 23,
+  "missing": [
+   "femur_left",
+   "femur_right",
+   "heart",
+   "prostate",
+   "rectum",
+   "spinal_canal"
+  ],
+  "spurious": [],
+  "absent": [
+   "breast_left",
+   "breast_right",
+   "gonads",
+   "thymus",
+   "utero_cervix"
+  ],
+  "built": "042347a991eca492",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "CE81FF83_4CC9C8B4/fixed",
+  "seconds": 8.3,
+  "ram_mb": 2516,
+  "vram_mb": 4938,
+  "structures": 16,
+  "spacing": [
+   0.429688,
+   0.429688,
+   2.0
+  ],
+  "per_structure": {
+   "urinary_bladder": [
+    0.10056,
+    17.8824,
+    0.0
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gonads": [
+    0.0,
+    null,
+    0.0
+   ],
+   "prostate": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.07629,
+    48.9904,
+    0.05199
+   ],
+   "colon": [
+    0.54233,
+    20.4751,
+    0.22175
+   ],
+   "spinal_canal": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gallbladder": [
+    0.34685,
+    18.4349,
+    0.17741
+   ],
+   "kidney_left": [
+    0.88102,
+    5.8862,
+    0.67812
+   ],
+   "kidney_right": [
+    0.90669,
+    2.4307,
+    0.76269
+   ],
+   "spleen": [
+    0.81557,
+    10.5222,
+    0.54016
+   ],
+   "liver": [
+    0.93724,
+    3.4375,
+    0.62779
+   ],
+   "stomach": [
+    0.62054,
+    34.3297,
+    0.3132
+   ],
+   "pancreas": [
+    0.21872,
+    12.2793,
+    0.20284
+   ],
+   "duodenum": [
+    0.45355,
+    22.4658,
+    0.29593
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "adrenal_gland_right": [
+    0.02494,
+    15.4428,
+    0.07544
+   ],
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.07395,
+    11.8975,
+    0.1484
+   ],
+   "lung_left": [
+    0.96221,
+    1.2891,
+    0.93298
+   ],
+   "lung_right": [
+    0.95196,
+    2.0,
+    0.89542
+   ],
+   "bones": [
+    0.70948,
+    45.8639,
+    0.76539
+   ]
+  },
+  "dice": 0.3592458333333333,
+  "sdice": 0.27872958333333336,
+  "hd95": 17.10171875,
+  "of": 24,
+  "missing": [
+   "adrenal_gland_left",
+   "femur_left",
+   "femur_right",
+   "gonads",
+   "heart",
+   "prostate",
+   "rectum",
+   "spinal_canal"
+  ],
+  "spurious": [],
+  "absent": [
+   "breast_left",
+   "breast_right",
+   "thymus",
+   "utero_cervix"
+  ],
+  "built": "78e8e6884f3263ef",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "F4E60C6E_CB9BF05E/fixed",
+  "seconds": 16.61,
+  "ram_mb": 3167,
+  "vram_mb": 14002,
+  "structures": 16,
+  "spacing": [
+   0.644531,
+   0.644531,
+   2.0
+  ],
+  "per_structure": {
+   "urinary_bladder": [
+    0.0453,
+    55.0787,
+    0.03015
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gonads": [
+    0.0,
+    null,
+    0.0
+   ],
+   "prostate": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.72317,
+    14.9749,
+    0.38992
+   ],
+   "colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "spinal_canal": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gallbladder": [
+    0.62167,
+    20.2455,
+    0.28932
+   ],
+   "kidney_left": [
+    0.9608,
+    1.9336,
+    0.90787
+   ],
+   "kidney_right": [
+    0.94418,
+    3.2227,
+    0.86541
+   ],
+   "spleen": [
+    0.96409,
+    2.1013,
+    0.83114
+   ],
+   "liver": [
+    0.93523,
+    35.9012,
+    0.51232
+   ],
+   "stomach": [
+    0.81126,
+    8.9787,
+    0.47114
+   ],
+   "pancreas": [
+    0.65349,
+    39.5179,
+    0.45118
+   ],
+   "duodenum": [
+    0.38515,
+    17.8818,
+    0.27486
+   ],
+   "adrenal_gland_left": [
+    0.14511,
+    140.2514,
+    0.19841
+   ],
+   "adrenal_gland_right": [
+    0.2066,
+    20.654,
+    0.35262
+   ],
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.48754,
+    11.8971,
+    0.41348
+   ],
+   "lung_left": [
+    0.87406,
+    169.8603,
+    0.70363
+   ],
+   "lung_right": [
+    0.87736,
+    44.0047,
+    0.6157
+   ],
+   "thymus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "bones": [
+    0.79436,
+    5.8008,
+    0.8007
+   ]
+  },
+  "dice": 0.41717479999999996,
+  "sdice": 0.324314,
+  "hd95": 37.0190375,
+  "of": 24,
+  "missing": [
+   "femur_left",
+   "femur_right",
+   "gonads",
+   "heart",
+   "prostate",
+   "rectum",
+   "spinal_canal",
+   "thymus"
+  ],
+  "spurious": [
+   "colon"
+  ],
+  "absent": [
+   "breast_left",
+   "breast_right",
+   "colon",
+   "utero_cervix"
+  ],
+  "built": "f8a5449774c8ea86",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "2AA52776_382/fixed",
+  "seconds": 8.67,
+  "ram_mb": 2692,
+  "vram_mb": 6016,
+  "structures": 17,
+  "spacing": [
+   0.46875,
+   0.46875,
+   2.0
+  ],
+  "per_structure": {
+   "urinary_bladder": [
+    0.39532,
+    18.6626,
+    0.09383
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gonads": [
+    0.0,
+    null,
+    0.0
+   ],
+   "utero_cervix": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.44192,
+    21.4911,
+    0.10344
+   ],
+   "colon": [
+    0.76455,
+    19.7155,
+    0.38442
+   ],
+   "spinal_canal": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gallbladder": [
+    0.69533,
+    7.4683,
+    0.53239
+   ],
+   "kidney_left": [
+    0.93589,
+    2.0542,
+    0.84328
+   ],
+   "kidney_right": [
+    0.94815,
+    1.4062,
+    0.90636
+   ],
+   "spleen": [
+    0.94391,
+    1.875,
+    0.86389
+   ],
+   "liver": [
+    0.9458,
+    3.3802,
+    0.64843
+   ],
+   "stomach": [
+    0.84187,
+    36.0907,
+    0.53632
+   ],
+   "pancreas": [
+    0.71035,
+    6.0938,
+    0.40787
+   ],
+   "duodenum": [
+    0.38089,
+    14.5245,
+    0.28269
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    25.5149,
+    0.0
+   ],
+   "adrenal_gland_right": [
+    0.17057,
+    15.965,
+    0.33439
+   ],
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.63243,
+    6.0,
+    0.65153
+   ],
+   "lung_left": [
+    0.97006,
+    15.6601,
+    0.87763
+   ],
+   "lung_right": [
+    0.97094,
+    16.9017,
+    0.85536
+   ],
+   "breast_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "bones": [
+    0.83102,
+    2.4449,
+    0.86505
+   ]
+  },
+  "dice": 0.46316,
+  "sdice": 0.3674752,
+  "hd95": 12.661688235294116,
+  "of": 25,
+  "missing": [
+   "breast_right",
+   "femur_left",
+   "femur_right",
+   "gonads",
+   "heart",
+   "rectum",
+   "spinal_canal",
+   "utero_cervix"
+  ],
+  "spurious": [],
+  "absent": [
+   "breast_left",
+   "prostate",
+   "thymus"
+  ],
+  "built": "a03588013881d052",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "388_389/fixed",
+  "seconds": 9.1,
+  "ram_mb": 2702,
+  "vram_mb": 5958,
+  "structures": 17,
+  "spacing": [
+   0.429688,
+   0.429688,
+   2.0
+  ],
+  "per_structure": {
+   "urinary_bladder": [
+    0.79389,
+    6.0,
+    0.40946
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "utero_cervix": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.32261,
+    30.9967,
+    0.09283
+   ],
+   "colon": [
+    0.76375,
+    37.3101,
+    0.40301
+   ],
+   "spinal_canal": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gallbladder": [
+    0.71533,
+    10.765,
+    0.34787
+   ],
+   "kidney_left": [
+    0.93933,
+    2.1768,
+    0.84878
+   ],
+   "kidney_right": [
+    0.93654,
+    2.0,
+    0.81784
+   ],
+   "spleen": [
+    0.89942,
+    6.5259,
+    0.5842
+   ],
+   "liver": [
+    0.94467,
+    4.2319,
+    0.64615
+   ],
+   "stomach": [
+    0.75891,
+    10.2646,
+    0.4211
+   ],
+   "pancreas": [
+    0.55594,
+    20.9844,
+    0.38095
+   ],
+   "duodenum": [
+    0.03388,
+    27.7194,
+    0.09613
+   ],
+   "adrenal_gland_left": [
+    0.01695,
+    25.8194,
+    0.07918
+   ],
+   "adrenal_gland_right": [
+    0.13807,
+    22.6981,
+    0.25493
+   ],
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.42876,
+    23.6908,
+    0.36817
+   ],
+   "lung_left": [
+    0.95177,
+    14.8019,
+    0.82367
+   ],
+   "lung_right": [
+    0.96081,
+    13.3592,
+    0.8641
+   ],
+   "breast_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "breast_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "bones": [
+    0.82775,
+    3.0078,
+    0.87409
+   ]
+  },
+  "dice": 0.43953520000000007,
+  "sdice": 0.33249839999999997,
+  "hd95": 15.432470588235292,
+  "of": 25,
+  "missing": [
+   "breast_left",
+   "breast_right",
+   "femur_left",
+   "femur_right",
+   "heart",
+   "rectum",
+   "spinal_canal",
+   "utero_cervix"
+  ],
+  "spurious": [],
+  "absent": [
+   "gonads",
+   "prostate",
+   "thymus"
+  ],
+  "built": "55418ec7927216dd",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "402_08305CA0/fixed",
+  "seconds": 16.22,
+  "ram_mb": 2862,
+  "vram_mb": 12944,
+  "structures": 3,
+  "spacing": [
+   0.664062,
+   0.664062,
+   2.0
+  ],
+  "per_structure": {
+   "urinary_bladder": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.0,
+    null,
+    0.0
+   ],
+   "colon": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gallbladder": [
+    0.0,
+    null,
+    0.0
+   ],
+   "kidney_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "kidney_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "spleen": [
+    0.0,
+    null,
+    0.0
+   ],
+   "liver": [
+    0.0,
+    null,
+    0.0
+   ],
+   "stomach": [
+    0.0,
+    null,
+    0.0
+   ],
+   "pancreas": [
+    0.0,
+    null,
+    0.0
+   ],
+   "duodenum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "adrenal_gland_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lung_left": [
+    0.71275,
+    34.3143,
+    0.44323
+   ],
+   "lung_right": [
+    0.74404,
+    41.8071,
+    0.44535
+   ],
+   "bones": [
+    0.8339,
+    64.8918,
+    0.74062
+   ]
+  },
+  "dice": 0.1347464705882353,
+  "sdice": 0.09583529411764706,
+  "hd95": 47.004400000000004,
+  "of": 3,
+  "missing": [],
+  "spurious": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "colon",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "small_bowel",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "absent": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "breast_left",
+   "breast_right",
+   "colon",
+   "duodenum",
+   "esophagus",
+   "femur_left",
+   "femur_right",
+   "gallbladder",
+   "gonads",
+   "heart",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "rectum",
+   "small_bowel",
+   "spinal_canal",
+   "spleen",
+   "stomach",
+   "thymus",
+   "urinary_bladder",
+   "utero_cervix"
+  ],
+  "built": "35150a38c605ebc9",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "7C205617_272B6C5D/fixed",
+  "seconds": 8.39,
+  "ram_mb": 2321,
+  "vram_mb": 5428,
+  "structures": 16,
+  "spacing": [
+   0.46875,
+   0.46875,
+   2.0
+  ],
+  "per_structure": {
+   "urinary_bladder": [
+    0.57606,
+    16.5603,
+    0.17882
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "prostate": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.06535,
+    41.9425,
+    0.01927
+   ],
+   "colon": [
+    0.2754,
+    46.4991,
+    0.06816
+   ],
+   "spinal_canal": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gallbladder": [
+    0.05062,
+    28.3509,
+    0.02066
+   ],
+   "kidney_left": [
+    0.49387,
+    28.0157,
+    0.29495
+   ],
+   "kidney_right": [
+    0.54851,
+    19.6378,
+    0.20631
+   ],
+   "spleen": [
+    0.11623,
+    17.873,
+    0.03196
+   ],
+   "liver": [
+    0.88935,
+    10.8305,
+    0.40554
+   ],
+   "stomach": [
+    0.55428,
+    48.5969,
+    0.16894
+   ],
+   "pancreas": [
+    0.32697,
+    25.8044,
+    0.13248
+   ],
+   "duodenum": [
+    0.43822,
+    27.0288,
+    0.116
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    32.7457,
+    0.0
+   ],
+   "adrenal_gland_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.51098,
+    6.921,
+    0.40306
+   ],
+   "lung_left": [
+    0.93595,
+    8.0,
+    0.79788
+   ],
+   "lung_right": [
+    0.94285,
+    10.271,
+    0.77694
+   ],
+   "thymus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "bones": [
+    0.64107,
+    11.2511,
+    0.66463
+   ]
+  },
+  "dice": 0.3069045833333333,
+  "sdice": 0.17856666666666668,
+  "hd95": 23.77054375,
+  "of": 24,
+  "missing": [
+   "adrenal_gland_right",
+   "femur_left",
+   "femur_right",
+   "heart",
+   "prostate",
+   "rectum",
+   "spinal_canal",
+   "thymus"
+  ],
+  "spurious": [],
+  "absent": [
+   "breast_left",
+   "breast_right",
+   "gonads",
+   "utero_cervix"
+  ],
+  "built": "fcadcaec2f7e76e3",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "885F9D36_65C8CFBB/fixed",
+  "seconds": 15.62,
+  "ram_mb": 3013,
+  "vram_mb": 14654,
+  "structures": 17,
+  "spacing": [
+   0.644531,
+   0.644531,
+   2.0
+  ],
+  "per_structure": {
+   "urinary_bladder": [
+    0.56385,
+    42.6928,
+    0.22185
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gonads": [
+    0.0,
+    null,
+    0.0
+   ],
+   "utero_cervix": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.66839,
+    43.5729,
+    0.40321
+   ],
+   "colon": [
+    0.71179,
+    40.0622,
+    0.42802
+   ],
+   "spinal_canal": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gallbladder": [
+    0.87229,
+    4.0764,
+    0.67885
+   ],
+   "kidney_left": [
+    0.89084,
+    49.1547,
+    0.76333
+   ],
+   "kidney_right": [
+    0.95658,
+    2.0,
+    0.88477
+   ],
+   "spleen": [
+    0.83826,
+    26.0022,
+    0.67377
+   ],
+   "liver": [
+    0.96124,
+    7.1673,
+    0.73884
+   ],
+   "stomach": [
+    0.94391,
+    2.7819,
+    0.6262
+   ],
+   "pancreas": [
+    0.8154,
+    4.1585,
+    0.6598
+   ],
+   "duodenum": [
+    0.63218,
+    19.6245,
+    0.38701
+   ],
+   "adrenal_gland_left": [
+    0.33999,
+    7.3947,
+    0.3861
+   ],
+   "adrenal_gland_right": [
+    0.08939,
+    16.6364,
+    0.16311
+   ],
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.49258,
+    14.3263,
+    0.45512
+   ],
+   "lung_left": [
+    0.9726,
+    3.2865,
+    0.87113
+   ],
+   "lung_right": [
+    0.79103,
+    41.9192,
+    0.55172
+   ],
+   "breast_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "breast_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "thymus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "bones": [
+    0.8096,
+    5.0598,
+    0.81769
+   ]
+  },
+  "dice": 0.4574044444444444,
+  "sdice": 0.3596488888888889,
+  "hd95": 19.406841176470586,
+  "of": 27,
+  "missing": [
+   "breast_left",
+   "breast_right",
+   "femur_left",
+   "femur_right",
+   "gonads",
+   "heart",
+   "rectum",
+   "spinal_canal",
+   "thymus",
+   "utero_cervix"
+  ],
+  "spurious": [],
+  "absent": [
+   "prostate"
+  ],
+  "built": "a64f133156c30a84",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "DB982328_CAB73EEC/fixed",
+  "seconds": 7.94,
+  "ram_mb": 2712,
+  "vram_mb": 4874,
+  "structures": 17,
+  "spacing": [
+   0.351562,
+   0.351562,
+   2.0
+  ],
+  "per_structure": {
+   "urinary_bladder": [
+    0.67733,
+    18.9521,
+    0.35051
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "prostate": [
+    0.0,
+    null,
+    0.0
+   ],
+   "utero_cervix": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.34046,
+    29.9453,
+    0.12428
+   ],
+   "colon": [
+    0.35519,
+    22.2264,
+    0.07022
+   ],
+   "spinal_canal": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gallbladder": [
+    0.5643,
+    12.0206,
+    0.31443
+   ],
+   "kidney_left": [
+    0.76209,
+    10.0247,
+    0.55053
+   ],
+   "kidney_right": [
+    0.87811,
+    4.1149,
+    0.56033
+   ],
+   "spleen": [
+    0.8388,
+    8.3377,
+    0.34869
+   ],
+   "liver": [
+    0.91411,
+    9.2482,
+    0.44841
+   ],
+   "stomach": [
+    0.79777,
+    5.8242,
+    0.45726
+   ],
+   "pancreas": [
+    0.66442,
+    7.1131,
+    0.38603
+   ],
+   "duodenum": [
+    0.27575,
+    27.8518,
+    0.16918
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    21.3329,
+    0.0
+   ],
+   "adrenal_gland_right": [
+    0.0,
+    45.117,
+    0.0
+   ],
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.06949,
+    13.2576,
+    0.07521
+   ],
+   "lung_left": [
+    0.71948,
+    10.2497,
+    0.51687
+   ],
+   "lung_right": [
+    0.84694,
+    4.9024,
+    0.66654
+   ],
+   "breast_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "thymus": [
+    0.0,
+    null,
+    0.0
+   ],
+   "bones": [
+    0.48729,
+    16.7972,
+    0.53234
+   ]
+  },
+  "dice": 0.3535203846153846,
+  "sdice": 0.21426269230769235,
+  "hd95": 15.72445882352941,
+  "of": 26,
+  "missing": [
+   "breast_left",
+   "femur_left",
+   "femur_right",
+   "heart",
+   "prostate",
+   "rectum",
+   "spinal_canal",
+   "thymus",
+   "utero_cervix"
+  ],
+  "spurious": [],
+  "absent": [
+   "breast_right",
+   "gonads"
+  ],
+  "built": "30a0a153edc11e12",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "FA258908_322E479E/fixed",
+  "seconds": 8.74,
+  "ram_mb": 2493,
+  "vram_mb": 5714,
+  "structures": 17,
+  "spacing": [
+   0.46875,
+   0.46875,
+   2.0
+  ],
+  "per_structure": {
+   "urinary_bladder": [
+    0.06095,
+    52.6986,
+    0.00107
+   ],
+   "rectum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gonads": [
+    0.0,
+    null,
+    0.0
+   ],
+   "prostate": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "femur_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "small_bowel": [
+    0.26143,
+    33.7219,
+    0.11883
+   ],
+   "colon": [
+    0.46353,
+    20.1246,
+    0.14708
+   ],
+   "spinal_canal": [
+    0.0,
+    null,
+    0.0
+   ],
+   "gallbladder": [
+    0.49587,
+    13.3476,
+    0.17504
+   ],
+   "kidney_left": [
+    0.80696,
+    12.0,
+    0.66074
+   ],
+   "kidney_right": [
+    0.73875,
+    12.0954,
+    0.33275
+   ],
+   "spleen": [
+    0.80433,
+    13.729,
+    0.51039
+   ],
+   "liver": [
+    0.93401,
+    6.6265,
+    0.64172
+   ],
+   "stomach": [
+    0.5583,
+    30.6244,
+    0.27486
+   ],
+   "pancreas": [
+    0.37523,
+    13.0272,
+    0.26785
+   ],
+   "duodenum": [
+    0.16036,
+    18.6918,
+    0.14453
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    34.0323,
+    0.0
+   ],
+   "adrenal_gland_right": [
+    0.0,
+    23.0764,
+    0.0
+   ],
+   "heart": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.50572,
+    11.764,
+    0.43599
+   ],
+   "lung_left": [
+    0.97034,
+    2.7415,
+    0.91365
+   ],
+   "lung_right": [
+    0.97262,
+    8.0,
+    0.91292
+   ],
+   "bones": [
+    0.71476,
+    12.897,
+    0.72763
+   ]
+  },
+  "dice": 0.36763166666666663,
+  "sdice": 0.26104375,
+  "hd95": 18.77636470588235,
+  "of": 24,
+  "missing": [
+   "femur_left",
+   "femur_right",
+   "gonads",
+   "heart",
+   "prostate",
+   "rectum",
+   "spinal_canal"
+  ],
+  "spurious": [],
+  "absent": [
+   "breast_left",
+   "breast_right",
+   "thymus",
+   "utero_cervix"
+  ],
+  "built": "02e5c5d3dba15cf9",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

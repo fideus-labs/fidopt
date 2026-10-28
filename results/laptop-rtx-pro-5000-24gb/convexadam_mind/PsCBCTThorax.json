@@ -1,0 +1,1874 @@
+[
+ {
+  "case": "Test-S1-101",
+  "seconds": 5.04,
+  "ram_mb": 2496,
+  "vram_mb": 1914,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.030494696728107427,
+  "folds": 0.0,
+  "sdlogj_body": 0.03240892596790737,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.030494696728107427,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.9771,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9771015496496288,
+  "dice_before_cord": 0.9150734245021065,
+  "per_label_esophagus": {
+   "1": [
+    0.97177,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.971773136415769,
+  "dice_before_esophagus": 0.8776950492276069,
+  "per_label_heart": {
+   "1": [
+    0.99335,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9933451299680076,
+  "dice_before_heart": 0.980559808706418,
+  "per_label_lungs": {
+   "1": [
+    0.99078,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9907782920382449,
+  "dice_before_lungs": 0.9704710149932533,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.2661416260177171,
+  "tre_p95": 0.5164867915908467,
+  "tre_before": 1.3888153967471744,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0008255768500879158,
+  "built": "24762d023ac1b058",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S1-102",
+  "seconds": 4.63,
+  "ram_mb": 2378,
+  "vram_mb": 1694,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.024980050500668913,
+  "folds": 0.0,
+  "sdlogj_body": 0.02629885019711503,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.024980050500668913,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.98186,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9818622448981905,
+  "dice_before_cord": 0.9377455155675907,
+  "per_label_esophagus": {
+   "1": [
+    0.97725,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9772469706219641,
+  "dice_before_esophagus": 0.9142200797077283,
+  "per_label_heart": {
+   "1": [
+    0.99424,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9942431360928409,
+  "dice_before_heart": 0.9839168686128057,
+  "per_label_lungs": {
+   "1": [
+    0.99411,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9941134422411338,
+  "dice_before_lungs": 0.98060139472091,
+  "hd95_cord": 0.9765625,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765625,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765625,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765625,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.22855026837013234,
+  "tre_p95": 0.422731889606084,
+  "tre_before": 1.2791836887385033,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0007555430285936476,
+  "built": "3ac4ac27e614f9a9",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S1-103",
+  "seconds": 5.09,
+  "ram_mb": 2477,
+  "vram_mb": 2068,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.026297298340029557,
+  "folds": 0.0,
+  "sdlogj_body": 0.027783941044741002,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.026297298340029557,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.98014,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9801386062942943,
+  "dice_before_cord": 0.9421072381593759,
+  "per_label_esophagus": {
+   "1": [
+    0.9715,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9715042092447556,
+  "dice_before_esophagus": 0.8852310161343311,
+  "per_label_heart": {
+   "1": [
+    0.99559,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9955937022319062,
+  "dice_before_heart": 0.9862809838929885,
+  "per_label_lungs": {
+   "1": [
+    0.99288,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9928795338086884,
+  "dice_before_lungs": 0.9757839121233326,
+  "hd95_cord": 0.9765625,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765625,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765625,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765625,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.23409191490900708,
+  "tre_p95": 0.46747579238165377,
+  "tre_before": 1.2015604576478423,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0007062159354777509,
+  "built": "3220efc6edc72c11",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S1-104",
+  "seconds": 4.99,
+  "ram_mb": 2444,
+  "vram_mb": 1956,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.026892081200921996,
+  "folds": 0.0,
+  "sdlogj_body": 0.028302741411772327,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.026892081200921996,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.96126,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9612610916023833,
+  "dice_before_cord": 0.8880575216280412,
+  "per_label_esophagus": {
+   "1": [
+    0.96674,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9667403618060139,
+  "dice_before_esophagus": 0.9092834221129309,
+  "per_label_heart": {
+   "1": [
+    0.99546,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9954590199264942,
+  "dice_before_heart": 0.9826026256677053,
+  "per_label_lungs": {
+   "1": [
+    0.99206,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9920570076385322,
+  "dice_before_lungs": 0.9701495061397994,
+  "hd95_cord": 0.9765625,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765625,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765625,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765625,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.2058223314098094,
+  "tre_p95": 0.4348418229429247,
+  "tre_before": 1.1741634834732286,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0006390926755471708,
+  "built": "d8618f133eaf706f",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S1-201",
+  "seconds": 4.69,
+  "ram_mb": 2383,
+  "vram_mb": 1716,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.02847954829584638,
+  "folds": 2.5927361533536764e-06,
+  "sdlogj_body": 0.030646956645112678,
+  "folds_body": 3.710856428555146e-06,
+  "sdlogj_mask": 0.02847954829584638,
+  "folds_mask": 2.5927361533536764e-06,
+  "per_label_cord": {
+   "1": [
+    0.97524,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9752374594122655,
+  "dice_before_cord": 0.8987213376790631,
+  "per_label_esophagus": {
+   "1": [
+    0.96668,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9666771981346911,
+  "dice_before_esophagus": 0.8518185982619915,
+  "per_label_heart": {
+   "1": [
+    0.99539,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9953866693578327,
+  "dice_before_heart": 0.9784762374271256,
+  "per_label_lungs": {
+   "1": [
+    0.99122,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9912231832946212,
+  "dice_before_lungs": 0.9719755001684501,
+  "hd95_cord": 0.9765625,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765625,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765625,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765625,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.2435093741822334,
+  "tre_p95": 0.48581190844253375,
+  "tre_before": 1.2301875260730173,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0008058815215296719,
+  "built": "048b89b8741040f8",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S1-202",
+  "seconds": 4.64,
+  "ram_mb": 2382,
+  "vram_mb": 1712,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.027078605672952918,
+  "folds": 0.0,
+  "sdlogj_body": 0.028885359906915698,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.027078605672952918,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.98115,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9811496342468387,
+  "dice_before_cord": 0.9305819764637479,
+  "per_label_esophagus": {
+   "1": [
+    0.97503,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9750282499909969,
+  "dice_before_esophagus": 0.8662054364691164,
+  "per_label_heart": {
+   "1": [
+    0.99495,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9949450260009789,
+  "dice_before_heart": 0.9815623997801021,
+  "per_label_lungs": {
+   "1": [
+    0.99221,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9922127300145313,
+  "dice_before_lungs": 0.9728194536806504,
+  "hd95_cord": 0.9765625,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765625,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765625,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765625,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.2332647803263056,
+  "tre_p95": 0.4166445453320722,
+  "tre_before": 1.228851053651389,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0007620178910882117,
+  "built": "1e444a1df81607a6",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S1-203",
+  "seconds": 4.89,
+  "ram_mb": 2431,
+  "vram_mb": 1902,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.02862014352555664,
+  "folds": 0.0,
+  "sdlogj_body": 0.031460394819051385,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.02862014352555664,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.97897,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9789731821899508,
+  "dice_before_cord": 0.9007392493026901,
+  "per_label_esophagus": {
+   "1": [
+    0.9728,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9727998566648436,
+  "dice_before_esophagus": 0.9044068863935903,
+  "per_label_heart": {
+   "1": [
+    0.99389,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9938857655448073,
+  "dice_before_heart": 0.9808028143175176,
+  "per_label_lungs": {
+   "1": [
+    0.99319,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9931925176289984,
+  "dice_before_lungs": 0.9766525535608483,
+  "hd95_cord": 0.9765625,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765625,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765625,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765625,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.2645238716534765,
+  "tre_p95": 0.5512386575418241,
+  "tre_before": 1.218594859373629,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0008240821923857424,
+  "built": "d24d902f96cc2cb2",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S1-204",
+  "seconds": 5.48,
+  "ram_mb": 2470,
+  "vram_mb": 2056,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.027671663122927608,
+  "folds": 1.7797494765311852e-06,
+  "sdlogj_body": 0.03000872124484512,
+  "folds_body": 3.4236277101579603e-06,
+  "sdlogj_mask": 0.027671663122927608,
+  "folds_mask": 1.7797494765311852e-06,
+  "per_label_cord": {
+   "1": [
+    0.97602,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9760227153225783,
+  "dice_before_cord": 0.8979674235271209,
+  "per_label_esophagus": {
+   "1": [
+    0.97273,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9727328891787685,
+  "dice_before_esophagus": 0.8705586693803125,
+  "per_label_heart": {
+   "1": [
+    0.99303,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9930285303003739,
+  "dice_before_heart": 0.975317893700557,
+  "per_label_lungs": {
+   "1": [
+    0.994,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9939962362684248,
+  "dice_before_lungs": 0.9808785384864261,
+  "hd95_cord": 0.9765625,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765625,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765625,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765625,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.24854732245365518,
+  "tre_p95": 0.42676924674876776,
+  "tre_before": 1.1726163329014923,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0007639813767776668,
+  "built": "b0d4a920838d19d0",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S2-101",
+  "seconds": 5.09,
+  "ram_mb": 2453,
+  "vram_mb": 1992,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.030937973304146868,
+  "folds": 9.244117736781143e-07,
+  "sdlogj_body": 0.03192808231584472,
+  "folds_body": 1.3640096062649872e-06,
+  "sdlogj_mask": 0.030937973304146868,
+  "folds_mask": 9.244117736781143e-07,
+  "per_label_cord": {
+   "1": [
+    0.97142,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9714197251533639,
+  "dice_before_cord": 0.8889648520969227,
+  "per_label_esophagus": {
+   "1": [
+    0.97308,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9730846091459394,
+  "dice_before_esophagus": 0.9041283408184554,
+  "per_label_heart": {
+   "1": [
+    0.99311,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9931097970778802,
+  "dice_before_heart": 0.9780638736190188,
+  "per_label_lungs": {
+   "1": [
+    0.99061,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9906075303982301,
+  "dice_before_lungs": 0.9693851497115711,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.2711239514618447,
+  "tre_p95": 0.5678048786617866,
+  "tre_before": 1.271775879069483,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0008456897234376092,
+  "built": "0c0137ecc255de0a",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S2-102",
+  "seconds": 5.24,
+  "ram_mb": 2574,
+  "vram_mb": 2168,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.03140507612076315,
+  "folds": 2.0848483231147967e-06,
+  "sdlogj_body": 0.03213946014943045,
+  "folds_body": 3.0679903476933006e-06,
+  "sdlogj_mask": 0.03140507612076315,
+  "folds_mask": 2.0848483231147967e-06,
+  "per_label_cord": {
+   "1": [
+    0.96391,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9639148606148055,
+  "dice_before_cord": 0.8677405995490359,
+  "per_label_esophagus": {
+   "1": [
+    0.96458,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.964583135214925,
+  "dice_before_esophagus": 0.8522515917966271,
+  "per_label_heart": {
+   "1": [
+    0.99224,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9922402653412665,
+  "dice_before_heart": 0.9828834831264148,
+  "per_label_lungs": {
+   "1": [
+    0.99054,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9905364928993445,
+  "dice_before_lungs": 0.9735539735352872,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.25517493632078636,
+  "tre_p95": 0.5300240499008936,
+  "tre_before": 1.1855209228015091,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0007393587654575394,
+  "built": "703cce9d9cf822c2",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S2-103",
+  "seconds": 5.28,
+  "ram_mb": 2485,
+  "vram_mb": 2104,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.032340088000719164,
+  "folds": 0.0,
+  "sdlogj_body": 0.03530097885546673,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.032340088000719164,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.97542,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9754237288139184,
+  "dice_before_cord": 0.9094318614681147,
+  "per_label_esophagus": {
+   "1": [
+    0.96901,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9690088514919789,
+  "dice_before_esophagus": 0.9157369059466541,
+  "per_label_heart": {
+   "1": [
+    0.9885,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9884970361605917,
+  "dice_before_heart": 0.9779882292493994,
+  "per_label_lungs": {
+   "1": [
+    0.99195,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9919536693571587,
+  "dice_before_lungs": 0.978477616448052,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.3066353231355311,
+  "tre_p95": 0.6138179015688905,
+  "tre_before": 1.2892623452242657,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.000924313820298612,
+  "built": "2d584a5e674c02b7",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S2-104",
+  "seconds": 5.54,
+  "ram_mb": 2496,
+  "vram_mb": 2146,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.030429466074309065,
+  "folds": 4.9270015451076846e-06,
+  "sdlogj_body": 0.030858916734671678,
+  "folds_body": 6.913027204737201e-06,
+  "sdlogj_mask": 0.030429466074309065,
+  "folds_mask": 4.9270015451076846e-06,
+  "per_label_cord": {
+   "1": [
+    0.98256,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9825626243353643,
+  "dice_before_cord": 0.8928123135183981,
+  "per_label_esophagus": {
+   "1": [
+    0.97677,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.976765386784018,
+  "dice_before_esophagus": 0.9287384168138969,
+  "per_label_heart": {
+   "1": [
+    0.99093,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9909320433836413,
+  "dice_before_heart": 0.9844262604670436,
+  "per_label_lungs": {
+   "1": [
+    0.98923,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9892307333152586,
+  "dice_before_lungs": 0.9742245555891172,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.2686072286080673,
+  "tre_p95": 0.5315071942224233,
+  "tre_before": 1.1230399635408,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.000794621764835668,
+  "built": "cd1161da53d33b52",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S2-201",
+  "seconds": 5.73,
+  "ram_mb": 2364,
+  "vram_mb": 1636,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.03414584079554133,
+  "folds": 1.177947873450704e-06,
+  "sdlogj_body": 0.036321230095730496,
+  "folds_body": 1.5681149950996407e-06,
+  "sdlogj_mask": 0.03414584079554133,
+  "folds_mask": 1.177947873450704e-06,
+  "per_label_cord": {
+   "1": [
+    0.97125,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9712464285129193,
+  "dice_before_cord": 0.9012308005306136,
+  "per_label_esophagus": {
+   "1": [
+    0.96328,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9632756735149369,
+  "dice_before_esophagus": 0.8419863763121685,
+  "per_label_heart": {
+   "1": [
+    0.98872,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.988722051404528,
+  "dice_before_heart": 0.9792046956805591,
+  "per_label_lungs": {
+   "1": [
+    0.98876,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9887558433953013,
+  "dice_before_lungs": 0.9733617802244819,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.318723893156188,
+  "tre_p95": 0.690491550649494,
+  "tre_before": 1.2050213021127782,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.001083054581179454,
+  "built": "51394251a041406e",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S2-202",
+  "seconds": 5.83,
+  "ram_mb": 2435,
+  "vram_mb": 1914,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.03538145148709483,
+  "folds": 3.1001984126984125e-05,
+  "sdlogj_body": 0.03920824407401475,
+  "folds_body": 5.1866028966636904e-05,
+  "sdlogj_mask": 0.03538145148709483,
+  "folds_mask": 3.1001984126984125e-05,
+  "per_label_cord": {
+   "1": [
+    0.97581,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9758078078080984,
+  "dice_before_cord": 0.9393979803375069,
+  "per_label_esophagus": {
+   "1": [
+    0.95759,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9575898290494207,
+  "dice_before_esophagus": 0.888219198345507,
+  "per_label_heart": {
+   "1": [
+    0.98899,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9889901354640063,
+  "dice_before_heart": 0.9702360033521977,
+  "per_label_lungs": {
+   "1": [
+    0.99231,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9923061120773353,
+  "dice_before_lungs": 0.9782077199538715,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.30149280549432556,
+  "tre_p95": 0.6427391837335658,
+  "tre_before": 1.1686156744709102,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0009123930416491835,
+  "built": "5f6c2bb213d6127f",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S2-203",
+  "seconds": 5.63,
+  "ram_mb": 2434,
+  "vram_mb": 1914,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.031218172935682312,
+  "folds": 0.0,
+  "sdlogj_body": 0.032650993953423295,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.031218172935682312,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.98487,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9848661233995462,
+  "dice_before_cord": 0.9353770613613397,
+  "per_label_esophagus": {
+   "1": [
+    0.95933,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9593284195360212,
+  "dice_before_esophagus": 0.8468125834339116,
+  "per_label_heart": {
+   "1": [
+    0.99102,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.991015302422112,
+  "dice_before_heart": 0.9738009783962127,
+  "per_label_lungs": {
+   "1": [
+    0.98916,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.989155368019142,
+  "dice_before_lungs": 0.9693914664686508,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.260479040878433,
+  "tre_p95": 0.5053769558564547,
+  "tre_before": 1.2578060480159041,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0008316795563655678,
+  "built": "51a78ac9afb8e2cf",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S2-204",
+  "seconds": 5.53,
+  "ram_mb": 2397,
+  "vram_mb": 1768,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.030801726438498055,
+  "folds": 0.0,
+  "sdlogj_body": 0.03170439067614221,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.030801726438498055,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.97879,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.978789571083092,
+  "dice_before_cord": 0.927593516760946,
+  "per_label_esophagus": {
+   "1": [
+    0.96011,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9601114481208981,
+  "dice_before_esophagus": 0.8495257536056887,
+  "per_label_heart": {
+   "1": [
+    0.99239,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9923857659367084,
+  "dice_before_heart": 0.9792613793725096,
+  "per_label_lungs": {
+   "1": [
+    0.99038,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9903825073896634,
+  "dice_before_lungs": 0.9728718985402229,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.2754457531185241,
+  "tre_p95": 0.5870228232087951,
+  "tre_before": 1.1697162955017435,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0008882669825929326,
+  "built": "86bb97beb0af39d4",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S3-101",
+  "seconds": 4.19,
+  "ram_mb": 2253,
+  "vram_mb": 1194,
+  "spacing": [
+   1.171875,
+   1.171875,
+   1.171875
+  ],
+  "sdlogj": 0.029616367733885218,
+  "folds": 0.0,
+  "sdlogj_body": 0.03034618321368409,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.029616367733885218,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.97384,
+    1.1719
+   ]
+  },
+  "dice_cord": 0.9738386308074856,
+  "dice_before_cord": 0.9055934714520294,
+  "per_label_esophagus": {
+   "1": [
+    0.97269,
+    1.1719
+   ]
+  },
+  "dice_esophagus": 0.9726886956525539,
+  "dice_before_esophagus": 0.9081615737427728,
+  "per_label_heart": {
+   "1": [
+    0.9927,
+    1.1719
+   ]
+  },
+  "dice_heart": 0.9926988048954295,
+  "dice_before_heart": 0.9766915626195781,
+  "per_label_lungs": {
+   "1": [
+    0.98888,
+    1.1719
+   ]
+  },
+  "dice_lungs": 0.9888816918248056,
+  "dice_before_lungs": 0.9705185573322289,
+  "hd95_cord": 1.171875,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.171875,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.171875,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 1.171875,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.29129990159939473,
+  "tre_p95": 0.5568745807815959,
+  "tre_before": 1.1825573687564184,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0009503079005783164,
+  "built": "8eb916f61170306e",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S3-102",
+  "seconds": 5.54,
+  "ram_mb": 2508,
+  "vram_mb": 2200,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.03358853307582012,
+  "folds": 4.1107152644560155e-07,
+  "sdlogj_body": 0.03730727989128398,
+  "folds_body": 6.700665845165034e-07,
+  "sdlogj_mask": 0.03358853307582012,
+  "folds_mask": 4.1107152644560155e-07,
+  "per_label_cord": {
+   "1": [
+    0.97866,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9786602846960005,
+  "dice_before_cord": 0.906596185948877,
+  "per_label_esophagus": {
+   "1": [
+    0.96831,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9683129287801964,
+  "dice_before_esophagus": 0.8971762543938355,
+  "per_label_heart": {
+   "1": [
+    0.99333,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.993325984793024,
+  "dice_before_heart": 0.9787509667940315,
+  "per_label_lungs": {
+   "1": [
+    0.99192,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9919229792781136,
+  "dice_before_lungs": 0.9752110042268783,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.2859938522438419,
+  "tre_p95": 0.5550657224638481,
+  "tre_before": 1.4978294038219784,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0008416289391386354,
+  "built": "f76511fd558e95cf",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S3-103",
+  "seconds": 3.93,
+  "ram_mb": 2187,
+  "vram_mb": 938,
+  "spacing": [
+   1.269531,
+   1.269531,
+   1.269531
+  ],
+  "sdlogj": 0.031696739143060856,
+  "folds": 0.0,
+  "sdlogj_body": 0.03324806377102538,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.031696739143060856,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.94703,
+    1.2695
+   ]
+  },
+  "dice_cord": 0.9470329336793507,
+  "dice_before_cord": 0.8929111274798298,
+  "per_label_esophagus": {
+   "1": [
+    0.96934,
+    1.2695
+   ]
+  },
+  "dice_esophagus": 0.9693447472454948,
+  "dice_before_esophagus": 0.8979216479703113,
+  "per_label_heart": {
+   "1": [
+    0.99117,
+    1.2695
+   ]
+  },
+  "dice_heart": 0.9911712617793162,
+  "dice_before_heart": 0.9841765541901761,
+  "per_label_lungs": {
+   "1": [
+    0.98881,
+    1.2695
+   ]
+  },
+  "dice_lungs": 0.9888109821620554,
+  "dice_before_lungs": 0.9716074590573903,
+  "hd95_cord": 1.269531011581421,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.269531011581421,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.269531011581421,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 1.269531011581421,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.3483594185275166,
+  "tre_p95": 0.7211426090621811,
+  "tre_before": 1.2629734014509533,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0011739692413850337,
+  "built": "dd6785a0261438e4",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S3-104",
+  "seconds": 8.37,
+  "ram_mb": 2486,
+  "vram_mb": 2106,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.029406849778168136,
+  "folds": 0.0,
+  "sdlogj_body": 0.032779698300264365,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.029406849778168136,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.9738,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9737977312672745,
+  "dice_before_cord": 0.902031830483167,
+  "per_label_esophagus": {
+   "1": [
+    0.97398,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9739769707708239,
+  "dice_before_esophagus": 0.9009269677981306,
+  "per_label_heart": {
+   "1": [
+    0.99331,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9933078526369519,
+  "dice_before_heart": 0.9775259870776147,
+  "per_label_lungs": {
+   "1": [
+    0.99356,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9935648637574453,
+  "dice_before_lungs": 0.9779751462565197,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.3078289098839599,
+  "tre_p95": 0.6367307577845448,
+  "tre_before": 1.279150468531138,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0009257123747769058,
+  "built": "a54e6242a9a6169f",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S3-201",
+  "seconds": 7.15,
+  "ram_mb": 2194,
+  "vram_mb": 968,
+  "spacing": [
+   1.171875,
+   1.171875,
+   1.171875
+  ],
+  "sdlogj": 0.031085372740087415,
+  "folds": 0.0,
+  "sdlogj_body": 0.034353188696317434,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.031085372740087415,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.95961,
+    1.1719
+   ]
+  },
+  "dice_cord": 0.9596134973971611,
+  "dice_before_cord": 0.8713902947353606,
+  "per_label_esophagus": {
+   "1": [
+    0.97249,
+    1.1719
+   ]
+  },
+  "dice_esophagus": 0.9724905845756409,
+  "dice_before_esophagus": 0.9181120098306929,
+  "per_label_heart": {
+   "1": [
+    0.99173,
+    1.1719
+   ]
+  },
+  "dice_heart": 0.9917301934485397,
+  "dice_before_heart": 0.9784140710400437,
+  "per_label_lungs": {
+   "1": [
+    0.98962,
+    1.1719
+   ]
+  },
+  "dice_lungs": 0.9896209599928586,
+  "dice_before_lungs": 0.9719981041080524,
+  "hd95_cord": 1.171875,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 1.171875,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 1.171875,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 1.171875,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.3143643459368721,
+  "tre_p95": 0.6237689665862733,
+  "tre_before": 1.2047890976763176,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0011454902393965253,
+  "built": "c300705a0cf44ea6",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S3-202",
+  "seconds": 8.78,
+  "ram_mb": 2413,
+  "vram_mb": 1834,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.03393539662588649,
+  "folds": 0.0,
+  "sdlogj_body": 0.03839752090648532,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.03393539662588649,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.9616,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.961597477667649,
+  "dice_before_cord": 0.8566171751346409,
+  "per_label_esophagus": {
+   "1": [
+    0.96281,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9628082217335918,
+  "dice_before_esophagus": 0.9043587482952166,
+  "per_label_heart": {
+   "1": [
+    0.98598,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9859832848501768,
+  "dice_before_heart": 0.9758505711865122,
+  "per_label_lungs": {
+   "1": [
+    0.99294,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9929385733098416,
+  "dice_before_lungs": 0.9784067299097929,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.341126624090421,
+  "tre_p95": 0.8771152890418046,
+  "tre_before": 1.280910380598622,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0010777441882507774,
+  "built": "be13cc102967f24d",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S3-203",
+  "seconds": 8.71,
+  "ram_mb": 2457,
+  "vram_mb": 1782,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.030785121918618923,
+  "folds": 0.0,
+  "sdlogj_body": 0.0324277779792501,
+  "folds_body": 0.0,
+  "sdlogj_mask": 0.030785121918618923,
+  "folds_mask": 0.0,
+  "per_label_cord": {
+   "1": [
+    0.97427,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9742676495765445,
+  "dice_before_cord": 0.8932693233573151,
+  "per_label_esophagus": {
+   "1": [
+    0.96572,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9657181099248219,
+  "dice_before_esophagus": 0.8891284815823604,
+  "per_label_heart": {
+   "1": [
+    0.99303,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9930272066096691,
+  "dice_before_heart": 0.9746543436540238,
+  "per_label_lungs": {
+   "1": [
+    0.99158,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9915784026259136,
+  "dice_before_lungs": 0.9731843842873519,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.26250395652661596,
+  "tre_p95": 0.5214084460148424,
+  "tre_before": 1.2823550640374697,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0008438329744391571,
+  "built": "a1a02cf56e24a82e",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ },
+ {
+  "case": "Test-S3-204",
+  "seconds": 9.27,
+  "ram_mb": 2534,
+  "vram_mb": 2046,
+  "spacing": [
+   0.976562,
+   0.976562,
+   0.976562
+  ],
+  "sdlogj": 0.02964381762984266,
+  "folds": 2.2386509352188147e-06,
+  "sdlogj_body": 0.03168862683205917,
+  "folds_body": 3.208451145876937e-06,
+  "sdlogj_mask": 0.02964381762984266,
+  "folds_mask": 2.2386509352188147e-06,
+  "per_label_cord": {
+   "1": [
+    0.98023,
+    0.9766
+   ]
+  },
+  "dice_cord": 0.9802327110964659,
+  "dice_before_cord": 0.9178743961362625,
+  "per_label_esophagus": {
+   "1": [
+    0.97377,
+    0.9766
+   ]
+  },
+  "dice_esophagus": 0.9737726462031937,
+  "dice_before_esophagus": 0.8828475654803435,
+  "per_label_heart": {
+   "1": [
+    0.99471,
+    0.9766
+   ]
+  },
+  "dice_heart": 0.9947082608658004,
+  "dice_before_heart": 0.9801093012666281,
+  "per_label_lungs": {
+   "1": [
+    0.99279,
+    0.9766
+   ]
+  },
+  "dice_lungs": 0.9927904685300161,
+  "dice_before_lungs": 0.9762498637644661,
+  "hd95_cord": 0.9765620231628418,
+  "labels_lost_cord": 0,
+  "hd95_esophagus": 0.9765620231628418,
+  "labels_lost_esophagus": 0,
+  "hd95_heart": 0.9765620231628418,
+  "labels_lost_heart": 0,
+  "hd95_lungs": 0.9765620231628418,
+  "labels_lost_lungs": 0,
+  "landmarks": 100,
+  "tre": 0.2657661828349492,
+  "tre_p95": 0.5039293594172982,
+  "tre_before": 1.1794953599080316,
+  "labels_heart": [
+   1
+  ],
+  "labels_cord": [
+   1
+  ],
+  "labels_esophagus": [
+   1
+  ],
+  "labels_lungs": [
+   1
+  ],
+  "rtre": 0.0008000485036859867,
+  "built": "eabd845b50e7b1fe",
+  "version": "b229e52",
+  "fidopt": "0.1.0",
+  "date": "2026-10-20"
+ }
+]

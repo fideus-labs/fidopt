@@ -1,0 +1,422 @@
+[
+ {
+  "case": "coronacases_002",
+  "seconds": 16.62,
+  "ram_mb": 2761,
+  "vram_mb": 8830,
+  "structures": 2,
+  "spacing": [
+   0.683594,
+   0.683594,
+   1.5
+  ],
+  "per_structure": {
+   "lung_left": [
+    0.95864,
+    18.6116,
+    0.78689
+   ],
+   "lung_right": [
+    0.95311,
+    21.8623,
+    0.79461
+   ],
+   "lung_covid_infiltrate": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.63725,
+  "sdice": 0.5271666666666667,
+  "hd95": 20.23695,
+  "of": 3,
+  "missing": [
+   "lung_covid_infiltrate"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "27e2ec76a61f81cd",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "coronacases_004",
+  "seconds": 14.24,
+  "ram_mb": 2834,
+  "vram_mb": 9256,
+  "structures": 2,
+  "spacing": [
+   0.683594,
+   0.683594,
+   1.0
+  ],
+  "per_structure": {
+   "lung_left": [
+    0.96809,
+    14.4204,
+    0.86668
+   ],
+   "lung_right": [
+    0.98602,
+    1.0,
+    0.96259
+   ],
+   "lung_covid_infiltrate": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.65137,
+  "sdice": 0.6097566666666666,
+  "hd95": 7.7102,
+  "of": 3,
+  "missing": [
+   "lung_covid_infiltrate"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "f44cad8a615cb109",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "coronacases_005",
+  "seconds": 15.41,
+  "ram_mb": 2858,
+  "vram_mb": 9958,
+  "structures": 2,
+  "spacing": [
+   0.683594,
+   0.683594,
+   1.0
+  ],
+  "per_structure": {
+   "lung_left": [
+    0.98273,
+    1.0,
+    0.9558
+   ],
+   "lung_right": [
+    0.97005,
+    12.7259,
+    0.89494
+   ],
+   "lung_covid_infiltrate": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.6509266666666667,
+  "sdice": 0.6169133333333333,
+  "hd95": 6.86295,
+  "of": 3,
+  "missing": [
+   "lung_covid_infiltrate"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "07cc50d79cdee62e",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "coronacases_008",
+  "seconds": 16.15,
+  "ram_mb": 2877,
+  "vram_mb": 11004,
+  "structures": 2,
+  "spacing": [
+   0.724609,
+   0.724609,
+   1.0
+  ],
+  "per_structure": {
+   "lung_left": [
+    0.94535,
+    17.8965,
+    0.80849
+   ],
+   "lung_right": [
+    0.9408,
+    20.9248,
+    0.78086
+   ],
+   "lung_covid_infiltrate": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.6287166666666667,
+  "sdice": 0.5297833333333334,
+  "hd95": 19.41065,
+  "of": 3,
+  "missing": [
+   "lung_covid_infiltrate"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "8f5bf5ff2f4ac8d1",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "coronacases_009",
+  "seconds": 15.71,
+  "ram_mb": 2818,
+  "vram_mb": 8862,
+  "structures": 2,
+  "spacing": [
+   0.683594,
+   0.683594,
+   1.0
+  ],
+  "per_structure": {
+   "lung_left": [
+    0.97819,
+    1.2113,
+    0.94395
+   ],
+   "lung_right": [
+    0.94496,
+    12.4154,
+    0.83377
+   ],
+   "lung_covid_infiltrate": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.64105,
+  "sdice": 0.5925733333333333,
+  "hd95": 6.81335,
+  "of": 3,
+  "missing": [
+   "lung_covid_infiltrate"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "f9631a952ad5f7ae",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "coronacases_010",
+  "seconds": 14.96,
+  "ram_mb": 2871,
+  "vram_mb": 10266,
+  "structures": 2,
+  "spacing": [
+   0.683594,
+   0.683594,
+   1.0
+  ],
+  "per_structure": {
+   "lung_left": [
+    0.86635,
+    16.7186,
+    0.73695
+   ],
+   "lung_right": [
+    0.88681,
+    15.1001,
+    0.71562
+   ],
+   "lung_covid_infiltrate": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.5843866666666666,
+  "sdice": 0.48419000000000006,
+  "hd95": 15.90935,
+  "of": 3,
+  "missing": [
+   "lung_covid_infiltrate"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "06d537fc4558bfcd",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "radiopaedia_14_85914_0",
+  "seconds": 8.78,
+  "ram_mb": 2128,
+  "vram_mb": 6092,
+  "structures": 2,
+  "spacing": [
+   0.683594,
+   0.683594,
+   2.0
+  ],
+  "per_structure": {
+   "lung_left": [
+    0.58273,
+    23.4228,
+    0.37698
+   ],
+   "lung_right": [
+    0.34229,
+    37.9652,
+    0.25685
+   ],
+   "lung_covid_infiltrate": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.30834,
+  "sdice": 0.21127666666666667,
+  "hd95": 30.694000000000003,
+  "of": 3,
+  "missing": [
+   "lung_covid_infiltrate"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "bd1585f82e27e8dc",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "radiopaedia_29_86490_1",
+  "seconds": 9.21,
+  "ram_mb": 2413,
+  "vram_mb": 8238,
+  "structures": 2,
+  "spacing": [
+   0.683594,
+   0.683594,
+   6.0
+  ],
+  "per_structure": {
+   "lung_left": [
+    0.7557,
+    27.241,
+    0.44823
+   ],
+   "lung_right": [
+    0.5575,
+    95.63,
+    0.45252
+   ],
+   "lung_covid_infiltrate": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.43773333333333336,
+  "sdice": 0.30024999999999996,
+  "hd95": 61.4355,
+  "of": 3,
+  "missing": [
+   "lung_covid_infiltrate"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "673e691c757974ac",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "radiopaedia_36_86526_0",
+  "seconds": 10.13,
+  "ram_mb": 2174,
+  "vram_mb": 8722,
+  "structures": 2,
+  "spacing": [
+   0.683594,
+   0.683594,
+   6.0
+  ],
+  "per_structure": {
+   "lung_left": [
+    0.0319,
+    74.1252,
+    0.07037
+   ],
+   "lung_right": [
+    0.02293,
+    177.7474,
+    0.0633
+   ],
+   "lung_covid_infiltrate": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.018276666666666667,
+  "sdice": 0.04455666666666667,
+  "hd95": 125.9363,
+  "of": 3,
+  "missing": [
+   "lung_covid_infiltrate"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "b6343db6141804a8",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "radiopaedia_40_86625_0",
+  "seconds": 12.99,
+  "ram_mb": 2741,
+  "vram_mb": 12136,
+  "structures": 2,
+  "spacing": [
+   0.683594,
+   0.683594,
+   4.0
+  ],
+  "per_structure": {
+   "lung_left": [
+    0.36231,
+    22.6944,
+    0.31963
+   ],
+   "lung_right": [
+    0.17203,
+    78.6229,
+    0.25759
+   ],
+   "lung_covid_infiltrate": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.17811333333333335,
+  "sdice": 0.1924066666666667,
+  "hd95": 50.65865,
+  "of": 3,
+  "missing": [
+   "lung_covid_infiltrate"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "04642c1b45fcbf0c",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

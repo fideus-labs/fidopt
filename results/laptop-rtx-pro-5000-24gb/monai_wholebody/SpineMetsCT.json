@@ -1,0 +1,1064 @@
+[
+ {
+  "case": "13055",
+  "seconds": 25.49,
+  "ram_mb": 4511,
+  "vram_mb": 22958,
+  "structures": 17,
+  "spacing": [
+   0.728516,
+   0.728516,
+   1.5
+  ],
+  "per_structure": {
+   "vertebrae_T1": [
+    0.01994,
+    44.6667,
+    0.0265
+   ],
+   "vertebrae_T2": [
+    0.0,
+    51.8118,
+    0.0
+   ],
+   "vertebrae_T3": [
+    0.0,
+    62.93,
+    0.0
+   ],
+   "vertebrae_T4": [
+    0.0,
+    50.8795,
+    0.0
+   ],
+   "vertebrae_T5": [
+    0.04375,
+    45.5409,
+    0.06393
+   ],
+   "vertebrae_T6": [
+    0.09907,
+    31.3197,
+    0.09496
+   ],
+   "vertebrae_T7": [
+    0.56374,
+    14.7763,
+    0.33106
+   ],
+   "vertebrae_T8": [
+    0.60072,
+    18.0,
+    0.36611
+   ],
+   "vertebrae_T9": [
+    0.6672,
+    14.8004,
+    0.37241
+   ],
+   "vertebrae_T10": [
+    0.66263,
+    21.032,
+    0.3898
+   ],
+   "vertebrae_T11": [
+    0.3527,
+    15.7668,
+    0.21128
+   ],
+   "vertebrae_T12": [
+    0.35859,
+    23.2249,
+    0.17611
+   ],
+   "vertebrae_L1": [
+    0.20808,
+    27.1763,
+    0.15922
+   ],
+   "vertebrae_L2": [
+    0.52915,
+    18.1129,
+    0.18096
+   ],
+   "vertebrae_L3": [
+    0.75167,
+    12.4062,
+    0.35782
+   ],
+   "vertebrae_L4": [
+    0.81301,
+    6.062,
+    0.51383
+   ],
+   "vertebrae_L5": [
+    0.77929,
+    8.0467,
+    0.45927
+   ]
+  },
+  "dice": 0.3793847058823529,
+  "sdice": 0.21783882352941178,
+  "hd95": 27.444300000000002,
+  "of": 17,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "9f094503f4713fa2",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "13653",
+  "seconds": 25.89,
+  "ram_mb": 3789,
+  "vram_mb": 14244,
+  "structures": 17,
+  "spacing": [
+   0.3125,
+   0.3125,
+   1.25
+  ],
+  "per_structure": {
+   "vertebrae_T1": [
+    0.84766,
+    3.9775,
+    0.75456
+   ],
+   "vertebrae_T2": [
+    0.83557,
+    2.6882,
+    0.74075
+   ],
+   "vertebrae_T3": [
+    0.86333,
+    3.671,
+    0.79424
+   ],
+   "vertebrae_T4": [
+    0.84777,
+    2.5195,
+    0.74258
+   ],
+   "vertebrae_T5": [
+    0.87244,
+    2.3385,
+    0.8052
+   ],
+   "vertebrae_T6": [
+    0.89293,
+    1.5625,
+    0.8393
+   ],
+   "vertebrae_T7": [
+    0.89836,
+    1.6829,
+    0.83384
+   ],
+   "vertebrae_T8": [
+    0.88282,
+    2.8641,
+    0.79065
+   ],
+   "vertebrae_T9": [
+    0.86292,
+    3.0936,
+    0.73455
+   ],
+   "vertebrae_T10": [
+    0.9007,
+    2.5,
+    0.82315
+   ],
+   "vertebrae_T11": [
+    0.90502,
+    1.5625,
+    0.80528
+   ],
+   "vertebrae_T12": [
+    0.87522,
+    2.5388,
+    0.72321
+   ],
+   "vertebrae_L1": [
+    0.91848,
+    1.6829,
+    0.83209
+   ],
+   "vertebrae_L2": [
+    0.91847,
+    1.3258,
+    0.8402
+   ],
+   "vertebrae_L3": [
+    0.93037,
+    1.3975,
+    0.88785
+   ],
+   "vertebrae_L4": [
+    0.91934,
+    2.001,
+    0.8406
+   ],
+   "vertebrae_L5": [
+    0.76585,
+    7.1329,
+    0.58505
+   ]
+  },
+  "dice": 0.8786617647058824,
+  "sdice": 0.7866529411764708,
+  "hd95": 2.6199529411764706,
+  "of": 17,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "6f8d5e984a9a4e41",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "13977",
+  "seconds": 16.21,
+  "ram_mb": 3410,
+  "vram_mb": 17426,
+  "structures": 11,
+  "spacing": [
+   0.699219,
+   0.699219,
+   1.5
+  ],
+  "per_structure": {
+   "vertebrae_T5": [
+    0.0,
+    null,
+    0.0
+   ],
+   "vertebrae_T6": [
+    0.0,
+    null,
+    0.0
+   ],
+   "vertebrae_T7": [
+    0.22284,
+    19.5125,
+    0.32781
+   ],
+   "vertebrae_T8": [
+    0.50314,
+    22.5,
+    0.3787
+   ],
+   "vertebrae_T9": [
+    0.38337,
+    22.5,
+    0.31801
+   ],
+   "vertebrae_T10": [
+    0.38088,
+    13.8044,
+    0.30408
+   ],
+   "vertebrae_T11": [
+    0.76445,
+    9.1968,
+    0.5387
+   ],
+   "vertebrae_T12": [
+    0.88874,
+    23.0262,
+    0.75299
+   ],
+   "vertebrae_L1": [
+    0.88447,
+    2.9336,
+    0.73441
+   ],
+   "vertebrae_L2": [
+    0.91007,
+    1.655,
+    0.80035
+   ],
+   "vertebrae_L3": [
+    0.92463,
+    1.5,
+    0.84353
+   ],
+   "vertebrae_L4": [
+    0.92395,
+    1.5,
+    0.82735
+   ],
+   "vertebrae_L5": [
+    0.92163,
+    1.5635,
+    0.84085
+   ]
+  },
+  "dice": 0.592936153846154,
+  "sdice": 0.5128292307692308,
+  "hd95": 10.88109090909091,
+  "of": 11,
+  "missing": [],
+  "spurious": [
+   "vertebrae_T5",
+   "vertebrae_T6"
+  ],
+  "absent": [
+   "vertebrae_T1",
+   "vertebrae_T2",
+   "vertebrae_T3",
+   "vertebrae_T4",
+   "vertebrae_T5",
+   "vertebrae_T6"
+  ],
+  "built": "6ba57cc396481e91",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "14151",
+  "seconds": 24.34,
+  "ram_mb": 4435,
+  "vram_mb": 22020,
+  "structures": 16,
+  "spacing": [
+   0.84375,
+   0.84375,
+   0.5
+  ],
+  "per_structure": {
+   "vertebrae_T1": [
+    0.89971,
+    2.0,
+    0.89379
+   ],
+   "vertebrae_T2": [
+    0.87332,
+    3.1164,
+    0.87236
+   ],
+   "vertebrae_T3": [
+    0.89292,
+    2.3865,
+    0.8965
+   ],
+   "vertebrae_T4": [
+    0.8857,
+    2.1707,
+    0.88043
+   ],
+   "vertebrae_T5": [
+    0.86452,
+    15.2183,
+    0.83834
+   ],
+   "vertebrae_T6": [
+    0.85781,
+    9.0442,
+    0.8177
+   ],
+   "vertebrae_T7": [
+    0.90179,
+    5.0,
+    0.87986
+   ],
+   "vertebrae_T8": [
+    0.88487,
+    3.083,
+    0.85279
+   ],
+   "vertebrae_T9": [
+    0.90016,
+    10.7649,
+    0.86556
+   ],
+   "vertebrae_T10": [
+    0.91105,
+    2.4383,
+    0.88612
+   ],
+   "vertebrae_T11": [
+    0.91547,
+    3.0609,
+    0.88816
+   ],
+   "vertebrae_T12": [
+    0.918,
+    2.7146,
+    0.89244
+   ],
+   "vertebrae_L1": [
+    0.9296,
+    1.721,
+    0.92921
+   ],
+   "vertebrae_L2": [
+    0.80627,
+    5.9662,
+    0.77912
+   ],
+   "vertebrae_L3": [
+    0.7771,
+    30.7153,
+    0.67628
+   ],
+   "vertebrae_L4": [
+    0.15784,
+    43.1372,
+    0.19137
+   ],
+   "vertebrae_L5": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.7868311764705882,
+  "sdice": 0.7670605882352941,
+  "hd95": 8.90859375,
+  "of": 16,
+  "missing": [],
+  "spurious": [
+   "vertebrae_L5"
+  ],
+  "absent": [
+   "vertebrae_L5"
+  ],
+  "built": "20c2809952c553fe",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "14636",
+  "seconds": 25.74,
+  "ram_mb": 4266,
+  "vram_mb": 23354,
+  "structures": 17,
+  "spacing": [
+   0.847656,
+   0.847656,
+   1.5
+  ],
+  "per_structure": {
+   "vertebrae_T1": [
+    0.8333,
+    13.7051,
+    0.7789
+   ],
+   "vertebrae_T2": [
+    0.84437,
+    13.0608,
+    0.79603
+   ],
+   "vertebrae_T3": [
+    0.78871,
+    13.5,
+    0.65951
+   ],
+   "vertebrae_T4": [
+    0.6595,
+    16.47,
+    0.56201
+   ],
+   "vertebrae_T5": [
+    0.45183,
+    16.387,
+    0.40047
+   ],
+   "vertebrae_T6": [
+    0.45103,
+    19.4711,
+    0.35739
+   ],
+   "vertebrae_T7": [
+    0.33827,
+    19.6563,
+    0.30593
+   ],
+   "vertebrae_T8": [
+    0.21773,
+    24.5476,
+    0.23858
+   ],
+   "vertebrae_T9": [
+    0.3719,
+    16.6776,
+    0.33888
+   ],
+   "vertebrae_T10": [
+    0.28743,
+    14.4511,
+    0.32698
+   ],
+   "vertebrae_T11": [
+    0.71383,
+    24.015,
+    0.49749
+   ],
+   "vertebrae_T12": [
+    0.55263,
+    28.9006,
+    0.38006
+   ],
+   "vertebrae_L1": [
+    0.37282,
+    26.7324,
+    0.33114
+   ],
+   "vertebrae_L2": [
+    0.76501,
+    21.0,
+    0.57458
+   ],
+   "vertebrae_L3": [
+    0.86044,
+    7.5,
+    0.74881
+   ],
+   "vertebrae_L4": [
+    0.89204,
+    2.8281,
+    0.78375
+   ],
+   "vertebrae_L5": [
+    0.8867,
+    3.0,
+    0.78908
+   ]
+  },
+  "dice": 0.6051494117647058,
+  "sdice": 0.5217405882352941,
+  "hd95": 16.58251176470588,
+  "of": 17,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "f09637cb23449efb",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "14643",
+  "seconds": 21.17,
+  "ram_mb": 4337,
+  "vram_mb": 23508,
+  "structures": 17,
+  "spacing": [
+   0.820312,
+   0.820312,
+   1.25
+  ],
+  "per_structure": {
+   "vertebrae_T1": [
+    0.65089,
+    21.1769,
+    0.49541
+   ],
+   "vertebrae_T2": [
+    0.42826,
+    20.9528,
+    0.30784
+   ],
+   "vertebrae_T3": [
+    0.31945,
+    19.0703,
+    0.24068
+   ],
+   "vertebrae_T4": [
+    0.17573,
+    20.0,
+    0.21791
+   ],
+   "vertebrae_T5": [
+    0.336,
+    16.6295,
+    0.28088
+   ],
+   "vertebrae_T6": [
+    0.63379,
+    13.7031,
+    0.50135
+   ],
+   "vertebrae_T7": [
+    0.77627,
+    6.3036,
+    0.59642
+   ],
+   "vertebrae_T8": [
+    0.76831,
+    7.5584,
+    0.55763
+   ],
+   "vertebrae_T9": [
+    0.85437,
+    12.9645,
+    0.68112
+   ],
+   "vertebrae_T10": [
+    0.88806,
+    2.6355,
+    0.78137
+   ],
+   "vertebrae_T11": [
+    0.88775,
+    2.5941,
+    0.75118
+   ],
+   "vertebrae_T12": [
+    0.91257,
+    2.4609,
+    0.81132
+   ],
+   "vertebrae_L1": [
+    0.88566,
+    2.5,
+    0.74646
+   ],
+   "vertebrae_L2": [
+    0.90555,
+    2.4609,
+    0.78041
+   ],
+   "vertebrae_L3": [
+    0.90515,
+    6.25,
+    0.78756
+   ],
+   "vertebrae_L4": [
+    0.8838,
+    3.8387,
+    0.71074
+   ],
+   "vertebrae_L5": [
+    0.87996,
+    4.8034,
+    0.68047
+   ]
+  },
+  "dice": 0.7112688235294118,
+  "sdice": 0.5840441176470589,
+  "hd95": 9.758976470588234,
+  "of": 17,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "578534cf2dffbb47",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "14797",
+  "seconds": 26.64,
+  "ram_mb": 4522,
+  "vram_mb": 20422,
+  "structures": 13,
+  "spacing": [
+   0.767578,
+   0.767578,
+   0.5
+  ],
+  "per_structure": {
+   "vertebrae_T4": [
+    0.0,
+    null,
+    0.0
+   ],
+   "vertebrae_T5": [
+    0.60254,
+    45.3456,
+    0.64216
+   ],
+   "vertebrae_T6": [
+    0.87258,
+    2.5213,
+    0.8295
+   ],
+   "vertebrae_T7": [
+    0.84745,
+    4.9565,
+    0.78783
+   ],
+   "vertebrae_T8": [
+    0.86855,
+    9.4888,
+    0.79086
+   ],
+   "vertebrae_T9": [
+    0.88933,
+    4.1187,
+    0.82097
+   ],
+   "vertebrae_T10": [
+    0.89348,
+    3.8703,
+    0.83817
+   ],
+   "vertebrae_T11": [
+    0.89341,
+    4.2845,
+    0.82898
+   ],
+   "vertebrae_T12": [
+    0.88809,
+    6.7067,
+    0.79125
+   ],
+   "vertebrae_L1": [
+    0.89069,
+    5.7347,
+    0.82709
+   ],
+   "vertebrae_L2": [
+    0.90944,
+    3.0703,
+    0.87429
+   ],
+   "vertebrae_L3": [
+    0.91374,
+    2.3027,
+    0.89288
+   ],
+   "vertebrae_L4": [
+    0.92214,
+    1.9864,
+    0.90843
+   ],
+   "vertebrae_L5": [
+    0.90735,
+    2.3027,
+    0.86003
+   ]
+  },
+  "dice": 0.8070564285714286,
+  "sdice": 0.7637457142857143,
+  "hd95": 7.437630769230769,
+  "of": 13,
+  "missing": [],
+  "spurious": [
+   "vertebrae_T4"
+  ],
+  "absent": [
+   "vertebrae_T1",
+   "vertebrae_T2",
+   "vertebrae_T3",
+   "vertebrae_T4"
+  ],
+  "built": "f632337ce0d5e9e9",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "14826",
+  "seconds": 31.06,
+  "ram_mb": 4403,
+  "vram_mb": 19878,
+  "structures": 13,
+  "spacing": [
+   0.742188,
+   0.742188,
+   0.5
+  ],
+  "per_structure": {
+   "vertebrae_T4": [
+    0.0,
+    null,
+    0.0
+   ],
+   "vertebrae_T5": [
+    0.83963,
+    2.676,
+    0.90319
+   ],
+   "vertebrae_T6": [
+    0.89821,
+    1.5,
+    0.91723
+   ],
+   "vertebrae_T7": [
+    0.8935,
+    1.6596,
+    0.89938
+   ],
+   "vertebrae_T8": [
+    0.89722,
+    1.8308,
+    0.89096
+   ],
+   "vertebrae_T9": [
+    0.8985,
+    2.8567,
+    0.87492
+   ],
+   "vertebrae_T10": [
+    0.91082,
+    2.4408,
+    0.89351
+   ],
+   "vertebrae_T11": [
+    0.91253,
+    2.5512,
+    0.89781
+   ],
+   "vertebrae_T12": [
+    0.92143,
+    2.0992,
+    0.90677
+   ],
+   "vertebrae_L1": [
+    0.87957,
+    3.3408,
+    0.84797
+   ],
+   "vertebrae_L2": [
+    0.90138,
+    17.2892,
+    0.85023
+   ],
+   "vertebrae_L3": [
+    0.87572,
+    4.3277,
+    0.77011
+   ],
+   "vertebrae_L4": [
+    0.87797,
+    23.3189,
+    0.74642
+   ],
+   "vertebrae_L5": [
+    0.91875,
+    2.1333,
+    0.8834
+   ]
+  },
+  "dice": 0.8303735714285712,
+  "sdice": 0.8058500000000001,
+  "hd95": 5.23263076923077,
+  "of": 13,
+  "missing": [],
+  "spurious": [
+   "vertebrae_T4"
+  ],
+  "absent": [
+   "vertebrae_T1",
+   "vertebrae_T2",
+   "vertebrae_T3",
+   "vertebrae_T4"
+  ],
+  "built": "322cbf35c208f10c",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "15040",
+  "seconds": 23.98,
+  "ram_mb": 4983,
+  "vram_mb": 21512,
+  "structures": 13,
+  "spacing": [
+   0.818359,
+   0.818359,
+   0.5
+  ],
+  "per_structure": {
+   "vertebrae_T4": [
+    0.0,
+    null,
+    0.0
+   ],
+   "vertebrae_T5": [
+    0.90699,
+    1.897,
+    0.91046
+   ],
+   "vertebrae_T6": [
+    0.85476,
+    14.6772,
+    0.78767
+   ],
+   "vertebrae_T7": [
+    0.81138,
+    12.1779,
+    0.70838
+   ],
+   "vertebrae_T8": [
+    0.8679,
+    3.5982,
+    0.80459
+   ],
+   "vertebrae_T9": [
+    0.9138,
+    2.6305,
+    0.89281
+   ],
+   "vertebrae_T10": [
+    0.92527,
+    1.5295,
+    0.92601
+   ],
+   "vertebrae_T11": [
+    0.92923,
+    1.8299,
+    0.92407
+   ],
+   "vertebrae_T12": [
+    0.93106,
+    2.4551,
+    0.91948
+   ],
+   "vertebrae_L1": [
+    0.88474,
+    27.0831,
+    0.82098
+   ],
+   "vertebrae_L2": [
+    0.85676,
+    12.0,
+    0.78477
+   ],
+   "vertebrae_L3": [
+    0.91616,
+    2.0853,
+    0.89818
+   ],
+   "vertebrae_L4": [
+    0.9319,
+    1.6367,
+    0.92647
+   ],
+   "vertebrae_L5": [
+    0.92068,
+    1.897,
+    0.89755
+   ]
+  },
+  "dice": 0.8321878571428573,
+  "sdice": 0.8001014285714286,
+  "hd95": 6.576723076923077,
+  "of": 13,
+  "missing": [],
+  "spurious": [
+   "vertebrae_T4"
+  ],
+  "absent": [
+   "vertebrae_T1",
+   "vertebrae_T2",
+   "vertebrae_T3",
+   "vertebrae_T4"
+  ],
+  "built": "0e90e9233588c45e",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "15041",
+  "seconds": 18.48,
+  "ram_mb": 3404,
+  "vram_mb": 17714,
+  "structures": 13,
+  "spacing": [
+   0.794922,
+   0.794922,
+   1.25
+  ],
+  "per_structure": {
+   "vertebrae_T2": [
+    0.0,
+    null,
+    0.0
+   ],
+   "vertebrae_T5": [
+    0.50409,
+    8.786,
+    0.58781
+   ],
+   "vertebrae_T6": [
+    0.76982,
+    11.6907,
+    0.65082
+   ],
+   "vertebrae_T7": [
+    0.86252,
+    2.6233,
+    0.74671
+   ],
+   "vertebrae_T8": [
+    0.86467,
+    8.8252,
+    0.72102
+   ],
+   "vertebrae_T9": [
+    0.80701,
+    13.2842,
+    0.66071
+   ],
+   "vertebrae_T10": [
+    0.73203,
+    16.466,
+    0.60444
+   ],
+   "vertebrae_T11": [
+    0.69489,
+    7.5838,
+    0.56242
+   ],
+   "vertebrae_T12": [
+    0.81582,
+    11.6907,
+    0.63266
+   ],
+   "vertebrae_L1": [
+    0.8254,
+    16.8981,
+    0.64284
+   ],
+   "vertebrae_L2": [
+    0.80853,
+    9.6319,
+    0.61409
+   ],
+   "vertebrae_L3": [
+    0.79679,
+    5.5219,
+    0.51723
+   ],
+   "vertebrae_L4": [
+    0.85199,
+    4.1981,
+    0.6229
+   ],
+   "vertebrae_L5": [
+    0.83462,
+    7.0906,
+    0.60606
+   ]
+  },
+  "dice": 0.7262985714285716,
+  "sdice": 0.5835507142857141,
+  "hd95": 9.56080769230769,
+  "of": 13,
+  "missing": [],
+  "spurious": [
+   "vertebrae_T2"
+  ],
+  "absent": [
+   "vertebrae_T1",
+   "vertebrae_T2",
+   "vertebrae_T3",
+   "vertebrae_T4"
+  ],
+  "built": "018540f3b133d697",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

@@ -1,0 +1,1705 @@
+[
+ {
+  "case": "P01_P09/fixed",
+  "seconds": 25.05,
+  "ram_mb": 4398,
+  "vram_mb": 0,
+  "structures": 22,
+  "spacing": [
+   0.629961,
+   0.629961,
+   0.629961
+  ],
+  "per_structure": {
+   "cerebral_white_matter_left": [
+    0.79757,
+    2.2714,
+    0.84779
+   ],
+   "lateral_ventricle_left": [
+    0.23308,
+    22.9309,
+    0.31059
+   ],
+   "thalamus_left": [
+    0.78248,
+    4.5862,
+    0.64192
+   ],
+   "caudate_nucleus_left": [
+    0.57439,
+    8.8643,
+    0.53709
+   ],
+   "putamen_left": [
+    0.8245,
+    1.7818,
+    0.8483
+   ],
+   "pallidum_left": [
+    0.4477,
+    4.8388,
+    0.44676
+   ],
+   "third_ventricle": [
+    0.53237,
+    4.4097,
+    0.67194
+   ],
+   "fourth_ventricle": [
+    0.0,
+    null,
+    0.0
+   ],
+   "hippocampus_left": [
+    0.4703,
+    9.365,
+    0.56207
+   ],
+   "amygdala_left": [
+    0.25768,
+    4.5862,
+    0.28183
+   ],
+   "csf": [
+    0.0,
+    null,
+    0.0
+   ],
+   "accumbens_area_left": [
+    0.46999,
+    3.1498,
+    0.56637
+   ],
+   "ventraldc_left": [
+    0.10206,
+    8.7743,
+    0.17778
+   ],
+   "cerebral_white_matter_right": [
+    0.81226,
+    1.9921,
+    0.86191
+   ],
+   "lateral_ventricle_right": [
+    0.25998,
+    21.7039,
+    0.35529
+   ],
+   "thalamus_right": [
+    0.80409,
+    3.7269,
+    0.66223
+   ],
+   "caudate_nucleus_right": [
+    0.68773,
+    5.6345,
+    0.73315
+   ],
+   "putamen_right": [
+    0.78972,
+    1.7818,
+    0.7785
+   ],
+   "pallidum_right": [
+    0.28386,
+    4.7976,
+    0.27691
+   ],
+   "hippocampus_right": [
+    0.60606,
+    10.7093,
+    0.65049
+   ],
+   "amygdala_right": [
+    0.43782,
+    4.4545,
+    0.47497
+   ],
+   "accumbens_area_right": [
+    0.45449,
+    3.1498,
+    0.56583
+   ],
+   "ventraldc_right": [
+    0.08014,
+    8.2137,
+    0.15304
+   ],
+   "cerebellar_vermis_superior_posterior": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellar_vermis_anterior": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellar_vermis_inferior_posterior": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellar_hemisphere_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellar_hemisphere_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "brainstem": [
+    0.0005,
+    29.6148,
+    0.00327
+   ],
+   "corpus_callosum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ctx_unknown_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudalanteriorcingulate_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudalmiddlefrontal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cuneus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "entorhinal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "fusiform_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "inferiorparietal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "inferiortemporal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "isthmuscingulate_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateraloccipital_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateralorbitofrontal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lingual_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medialorbitofrontal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "middletemporal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parahippocampal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "paracentral_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parsopercularis_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parsorbitalis_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parstriangularis_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "pericalcarine_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "postcentral_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "posteriorcingulate_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "precentral_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "precuneus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rostralanteriorcingulate_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rostralmiddlefrontal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiorfrontal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiorparietal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiortemporal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "supramarginal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transversetemporal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "insula_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ctx_unknown_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudalanteriorcingulate_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudalmiddlefrontal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cuneus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "entorhinal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "fusiform_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "inferiorparietal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "inferiortemporal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "isthmuscingulate_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateraloccipital_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateralorbitofrontal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lingual_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medialorbitofrontal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "middletemporal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parahippocampal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "paracentral_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parsopercularis_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parsorbitalis_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parstriangularis_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "pericalcarine_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "postcentral_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "posteriorcingulate_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "precentral_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "precuneus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rostralanteriorcingulate_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rostralmiddlefrontal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiorfrontal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiorparietal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiortemporal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "supramarginal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transversetemporal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "insula_right": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.11392308510638299,
+  "sdice": 0.12136202127659575,
+  "hd95": 7.7880590909090905,
+  "of": 94,
+  "missing": [
+   "caudalanteriorcingulate_left",
+   "caudalanteriorcingulate_right",
+   "caudalmiddlefrontal_left",
+   "caudalmiddlefrontal_right",
+   "cerebellar_hemisphere_left",
+   "cerebellar_hemisphere_right",
+   "cerebellar_vermis_anterior",
+   "cerebellar_vermis_inferior_posterior",
+   "cerebellar_vermis_superior_posterior",
+   "corpus_callosum",
+   "csf",
+   "ctx_unknown_left",
+   "ctx_unknown_right",
+   "cuneus_left",
+   "cuneus_right",
+   "entorhinal_left",
+   "entorhinal_right",
+   "fourth_ventricle",
+   "fusiform_left",
+   "fusiform_right",
+   "inferiorparietal_left",
+   "inferiorparietal_right",
+   "inferiortemporal_left",
+   "inferiortemporal_right",
+   "insula_left",
+   "insula_right",
+   "isthmuscingulate_left",
+   "isthmuscingulate_right",
+   "lateraloccipital_left",
+   "lateraloccipital_right",
+   "lateralorbitofrontal_left",
+   "lateralorbitofrontal_right",
+   "lingual_left",
+   "lingual_right",
+   "medialorbitofrontal_left",
+   "medialorbitofrontal_right",
+   "middletemporal_left",
+   "middletemporal_right",
+   "paracentral_left",
+   "paracentral_right",
+   "parahippocampal_left",
+   "parahippocampal_right",
+   "parsopercularis_left",
+   "parsopercularis_right",
+   "parsorbitalis_left",
+   "parsorbitalis_right",
+   "parstriangularis_left",
+   "parstriangularis_right",
+   "pericalcarine_left",
+   "pericalcarine_right",
+   "postcentral_left",
+   "postcentral_right",
+   "posteriorcingulate_left",
+   "posteriorcingulate_right",
+   "precentral_left",
+   "precentral_right",
+   "precuneus_left",
+   "precuneus_right",
+   "rostralanteriorcingulate_left",
+   "rostralanteriorcingulate_right",
+   "rostralmiddlefrontal_left",
+   "rostralmiddlefrontal_right",
+   "superiorfrontal_left",
+   "superiorfrontal_right",
+   "superiorparietal_left",
+   "superiorparietal_right",
+   "superiortemporal_left",
+   "superiortemporal_right",
+   "supramarginal_left",
+   "supramarginal_right",
+   "transversetemporal_left",
+   "transversetemporal_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "0068d79a2e3eb202",
+  "version": "SynthSeg 2a2aa3b, models/synthseg_1.0.h5 of the repository (sha256 7d2e32d2)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P02_P04/fixed",
+  "seconds": 25.69,
+  "ram_mb": 5820,
+  "vram_mb": 0,
+  "structures": 22,
+  "spacing": [
+   0.629961,
+   0.629961,
+   0.629961
+  ],
+  "per_structure": {
+   "cerebral_white_matter_left": [
+    0.78525,
+    2.3571,
+    0.82859
+   ],
+   "lateral_ventricle_left": [
+    0.32858,
+    11.633,
+    0.37523
+   ],
+   "thalamus_left": [
+    0.8043,
+    3.6188,
+    0.68479
+   ],
+   "caudate_nucleus_left": [
+    0.23829,
+    6.9009,
+    0.28087
+   ],
+   "putamen_left": [
+    0.70298,
+    4.0826,
+    0.6236
+   ],
+   "pallidum_left": [
+    0.45477,
+    4.4545,
+    0.47992
+   ],
+   "third_ventricle": [
+    0.10931,
+    9.4704,
+    0.17555
+   ],
+   "fourth_ventricle": [
+    0.0,
+    null,
+    0.0
+   ],
+   "hippocampus_left": [
+    0.62549,
+    9.4284,
+    0.69877
+   ],
+   "amygdala_left": [
+    0.55825,
+    4.7561,
+    0.59827
+   ],
+   "csf": [
+    0.0,
+    null,
+    0.0
+   ],
+   "accumbens_area_left": [
+    0.45558,
+    2.5198,
+    0.6593
+   ],
+   "ventraldc_left": [
+    0.02534,
+    9.4494,
+    0.0711
+   ],
+   "cerebral_white_matter_right": [
+    0.79565,
+    2.3571,
+    0.84003
+   ],
+   "lateral_ventricle_right": [
+    0.17094,
+    20.6546,
+    0.32497
+   ],
+   "thalamus_right": [
+    0.7211,
+    3.6733,
+    0.51546
+   ],
+   "caudate_nucleus_right": [
+    0.24025,
+    9.7796,
+    0.2526
+   ],
+   "putamen_right": [
+    0.71702,
+    3.3924,
+    0.64713
+   ],
+   "pallidum_right": [
+    0.25464,
+    4.8388,
+    0.2743
+   ],
+   "hippocampus_right": [
+    0.66013,
+    6.7261,
+    0.71541
+   ],
+   "amygdala_right": [
+    0.52223,
+    3.8319,
+    0.53322
+   ],
+   "accumbens_area_right": [
+    0.29162,
+    3.2122,
+    0.54172
+   ],
+   "ventraldc_right": [
+    0.0,
+    19.4473,
+    0.0
+   ],
+   "cerebellar_vermis_superior_posterior": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellar_vermis_anterior": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellar_vermis_inferior_posterior": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellar_hemisphere_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellar_hemisphere_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "brainstem": [
+    0.14254,
+    15.862,
+    0.09177
+   ],
+   "corpus_callosum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ctx_unknown_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudalanteriorcingulate_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudalmiddlefrontal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cuneus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "entorhinal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "fusiform_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "inferiorparietal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "inferiortemporal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "isthmuscingulate_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateraloccipital_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateralorbitofrontal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lingual_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medialorbitofrontal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "middletemporal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parahippocampal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "paracentral_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parsopercularis_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parsorbitalis_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parstriangularis_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "pericalcarine_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "postcentral_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "posteriorcingulate_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "precentral_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "precuneus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rostralanteriorcingulate_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rostralmiddlefrontal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiorfrontal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiorparietal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiortemporal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "supramarginal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transversetemporal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "insula_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ctx_unknown_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudalanteriorcingulate_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudalmiddlefrontal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cuneus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "entorhinal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "fusiform_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "inferiorparietal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "inferiortemporal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "isthmuscingulate_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateraloccipital_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateralorbitofrontal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lingual_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medialorbitofrontal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "middletemporal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parahippocampal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "paracentral_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parsopercularis_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parsorbitalis_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parstriangularis_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "pericalcarine_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "postcentral_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "posteriorcingulate_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "precentral_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "precuneus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rostralanteriorcingulate_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rostralmiddlefrontal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiorfrontal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiorparietal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiortemporal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "supramarginal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transversetemporal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "insula_right": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.10217297872340425,
+  "sdice": 0.10864468085106384,
+  "hd95": 7.3839227272727275,
+  "of": 94,
+  "missing": [
+   "caudalanteriorcingulate_left",
+   "caudalanteriorcingulate_right",
+   "caudalmiddlefrontal_left",
+   "caudalmiddlefrontal_right",
+   "cerebellar_hemisphere_left",
+   "cerebellar_hemisphere_right",
+   "cerebellar_vermis_anterior",
+   "cerebellar_vermis_inferior_posterior",
+   "cerebellar_vermis_superior_posterior",
+   "corpus_callosum",
+   "csf",
+   "ctx_unknown_left",
+   "ctx_unknown_right",
+   "cuneus_left",
+   "cuneus_right",
+   "entorhinal_left",
+   "entorhinal_right",
+   "fourth_ventricle",
+   "fusiform_left",
+   "fusiform_right",
+   "inferiorparietal_left",
+   "inferiorparietal_right",
+   "inferiortemporal_left",
+   "inferiortemporal_right",
+   "insula_left",
+   "insula_right",
+   "isthmuscingulate_left",
+   "isthmuscingulate_right",
+   "lateraloccipital_left",
+   "lateraloccipital_right",
+   "lateralorbitofrontal_left",
+   "lateralorbitofrontal_right",
+   "lingual_left",
+   "lingual_right",
+   "medialorbitofrontal_left",
+   "medialorbitofrontal_right",
+   "middletemporal_left",
+   "middletemporal_right",
+   "paracentral_left",
+   "paracentral_right",
+   "parahippocampal_left",
+   "parahippocampal_right",
+   "parsopercularis_left",
+   "parsopercularis_right",
+   "parsorbitalis_left",
+   "parsorbitalis_right",
+   "parstriangularis_left",
+   "parstriangularis_right",
+   "pericalcarine_left",
+   "pericalcarine_right",
+   "postcentral_left",
+   "postcentral_right",
+   "posteriorcingulate_left",
+   "posteriorcingulate_right",
+   "precentral_left",
+   "precentral_right",
+   "precuneus_left",
+   "precuneus_right",
+   "rostralanteriorcingulate_left",
+   "rostralanteriorcingulate_right",
+   "rostralmiddlefrontal_left",
+   "rostralmiddlefrontal_right",
+   "superiorfrontal_left",
+   "superiorfrontal_right",
+   "superiorparietal_left",
+   "superiorparietal_right",
+   "superiortemporal_left",
+   "superiortemporal_right",
+   "supramarginal_left",
+   "supramarginal_right",
+   "transversetemporal_left",
+   "transversetemporal_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "9042e0d129401a66",
+  "version": "SynthSeg 2a2aa3b, models/synthseg_1.0.h5 of the repository (sha256 7d2e32d2)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P10_P08/fixed",
+  "seconds": 28.46,
+  "ram_mb": 5033,
+  "vram_mb": 0,
+  "structures": 23,
+  "spacing": [
+   0.629961,
+   0.629961,
+   0.629961
+  ],
+  "per_structure": {
+   "cerebral_white_matter_left": [
+    0.79101,
+    2.5974,
+    0.83075
+   ],
+   "lateral_ventricle_left": [
+    0.22613,
+    19.5795,
+    0.31238
+   ],
+   "thalamus_left": [
+    0.83207,
+    4.0826,
+    0.75585
+   ],
+   "caudate_nucleus_left": [
+    0.67179,
+    7.9933,
+    0.73523
+   ],
+   "putamen_left": [
+    0.79275,
+    3.0862,
+    0.77107
+   ],
+   "pallidum_left": [
+    0.52,
+    4.0337,
+    0.51451
+   ],
+   "third_ventricle": [
+    0.63814,
+    3.1498,
+    0.73145
+   ],
+   "fourth_ventricle": [
+    0.0,
+    50.0254,
+    0.0
+   ],
+   "hippocampus_left": [
+    0.64752,
+    7.0713,
+    0.76272
+   ],
+   "amygdala_left": [
+    0.61339,
+    4.0826,
+    0.66153
+   ],
+   "csf": [
+    0.0,
+    null,
+    0.0
+   ],
+   "accumbens_area_left": [
+    0.46937,
+    2.5974,
+    0.68442
+   ],
+   "ventraldc_left": [
+    0.47372,
+    5.9763,
+    0.49018
+   ],
+   "cerebral_white_matter_right": [
+    0.80431,
+    1.9921,
+    0.86917
+   ],
+   "lateral_ventricle_right": [
+    0.37933,
+    13.7585,
+    0.45167
+   ],
+   "thalamus_right": [
+    0.76031,
+    5.1178,
+    0.61716
+   ],
+   "caudate_nucleus_right": [
+    0.69636,
+    6.6071,
+    0.73603
+   ],
+   "putamen_right": [
+    0.78527,
+    1.9921,
+    0.75668
+   ],
+   "pallidum_right": [
+    0.49575,
+    5.1948,
+    0.53477
+   ],
+   "hippocampus_right": [
+    0.64266,
+    9.8604,
+    0.72825
+   ],
+   "amygdala_right": [
+    0.59646,
+    3.3924,
+    0.64651
+   ],
+   "accumbens_area_right": [
+    0.4714,
+    2.5198,
+    0.65341
+   ],
+   "ventraldc_right": [
+    0.45575,
+    5.6345,
+    0.43512
+   ],
+   "cerebellar_vermis_superior_posterior": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellar_vermis_anterior": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellar_vermis_inferior_posterior": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellar_hemisphere_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cerebellar_hemisphere_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "brainstem": [
+    0.07688,
+    18.4095,
+    0.09006
+   ],
+   "corpus_callosum": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ctx_unknown_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudalanteriorcingulate_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudalmiddlefrontal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cuneus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "entorhinal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "fusiform_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "inferiorparietal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "inferiortemporal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "isthmuscingulate_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateraloccipital_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateralorbitofrontal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lingual_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medialorbitofrontal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "middletemporal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parahippocampal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "paracentral_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parsopercularis_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parsorbitalis_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parstriangularis_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "pericalcarine_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "postcentral_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "posteriorcingulate_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "precentral_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "precuneus_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rostralanteriorcingulate_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rostralmiddlefrontal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiorfrontal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiorparietal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiortemporal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "supramarginal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transversetemporal_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "insula_left": [
+    0.0,
+    null,
+    0.0
+   ],
+   "ctx_unknown_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudalanteriorcingulate_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "caudalmiddlefrontal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "cuneus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "entorhinal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "fusiform_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "inferiorparietal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "inferiortemporal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "isthmuscingulate_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateraloccipital_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lateralorbitofrontal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "lingual_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "medialorbitofrontal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "middletemporal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parahippocampal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "paracentral_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parsopercularis_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parsorbitalis_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "parstriangularis_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "pericalcarine_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "postcentral_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "posteriorcingulate_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "precentral_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "precuneus_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rostralanteriorcingulate_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "rostralmiddlefrontal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiorfrontal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiorparietal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "superiortemporal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "supramarginal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "transversetemporal_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "insula_right": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.13659968085106383,
+  "sdice": 0.14647787234042553,
+  "hd95": 8.206717391304347,
+  "of": 94,
+  "missing": [
+   "caudalanteriorcingulate_left",
+   "caudalanteriorcingulate_right",
+   "caudalmiddlefrontal_left",
+   "caudalmiddlefrontal_right",
+   "cerebellar_hemisphere_left",
+   "cerebellar_hemisphere_right",
+   "cerebellar_vermis_anterior",
+   "cerebellar_vermis_inferior_posterior",
+   "cerebellar_vermis_superior_posterior",
+   "corpus_callosum",
+   "csf",
+   "ctx_unknown_left",
+   "ctx_unknown_right",
+   "cuneus_left",
+   "cuneus_right",
+   "entorhinal_left",
+   "entorhinal_right",
+   "fusiform_left",
+   "fusiform_right",
+   "inferiorparietal_left",
+   "inferiorparietal_right",
+   "inferiortemporal_left",
+   "inferiortemporal_right",
+   "insula_left",
+   "insula_right",
+   "isthmuscingulate_left",
+   "isthmuscingulate_right",
+   "lateraloccipital_left",
+   "lateraloccipital_right",
+   "lateralorbitofrontal_left",
+   "lateralorbitofrontal_right",
+   "lingual_left",
+   "lingual_right",
+   "medialorbitofrontal_left",
+   "medialorbitofrontal_right",
+   "middletemporal_left",
+   "middletemporal_right",
+   "paracentral_left",
+   "paracentral_right",
+   "parahippocampal_left",
+   "parahippocampal_right",
+   "parsopercularis_left",
+   "parsopercularis_right",
+   "parsorbitalis_left",
+   "parsorbitalis_right",
+   "parstriangularis_left",
+   "parstriangularis_right",
+   "pericalcarine_left",
+   "pericalcarine_right",
+   "postcentral_left",
+   "postcentral_right",
+   "posteriorcingulate_left",
+   "posteriorcingulate_right",
+   "precentral_left",
+   "precentral_right",
+   "precuneus_left",
+   "precuneus_right",
+   "rostralanteriorcingulate_left",
+   "rostralanteriorcingulate_right",
+   "rostralmiddlefrontal_left",
+   "rostralmiddlefrontal_right",
+   "superiorfrontal_left",
+   "superiorfrontal_right",
+   "superiorparietal_left",
+   "superiorparietal_right",
+   "superiortemporal_left",
+   "superiortemporal_right",
+   "supramarginal_left",
+   "supramarginal_right",
+   "transversetemporal_left",
+   "transversetemporal_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "081adbd7bfe4ed56",
+  "version": "SynthSeg 2a2aa3b, models/synthseg_1.0.h5 of the repository (sha256 7d2e32d2)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

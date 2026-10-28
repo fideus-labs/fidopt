@@ -1,0 +1,812 @@
+[
+ {
+  "case": "P0009/fixed",
+  "seconds": 8.17,
+  "ram_mb": 2503,
+  "vram_mb": 10474,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.84566,
+    31.257,
+    0.63485
+   ]
+  },
+  "dice": 0.84566,
+  "sdice": 0.63485,
+  "hd95": 31.257,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "67e401d72505063b",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0026/fixed",
+  "seconds": 7.03,
+  "ram_mb": 2502,
+  "vram_mb": 10118,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.76527,
+    27.8209,
+    0.43152
+   ]
+  },
+  "dice": 0.76527,
+  "sdice": 0.43152,
+  "hd95": 27.8209,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "da395e68033f5a92",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0032/fixed",
+  "seconds": 7.24,
+  "ram_mb": 2500,
+  "vram_mb": 10420,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.78346,
+    101.2225,
+    0.47998
+   ]
+  },
+  "dice": 0.78346,
+  "sdice": 0.47998,
+  "hd95": 101.2225,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "61ccd7388cb3c46f",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0050/fixed",
+  "seconds": 6.68,
+  "ram_mb": 2490,
+  "vram_mb": 10940,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.62225,
+    92.1629,
+    0.35241
+   ]
+  },
+  "dice": 0.62225,
+  "sdice": 0.35241,
+  "hd95": 92.1629,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "d1a896a0856c4bcd",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0058/fixed",
+  "seconds": 7.09,
+  "ram_mb": 2506,
+  "vram_mb": 11018,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.73996,
+    74.2563,
+    0.46439
+   ]
+  },
+  "dice": 0.73996,
+  "sdice": 0.46439,
+  "hd95": 74.2563,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "962b395b762c29a7",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0060/fixed",
+  "seconds": 8.04,
+  "ram_mb": 2654,
+  "vram_mb": 11292,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.83025,
+    36.7287,
+    0.52817
+   ]
+  },
+  "dice": 0.83025,
+  "sdice": 0.52817,
+  "hd95": 36.7287,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "beccf4203408325a",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0064/fixed",
+  "seconds": 8.09,
+  "ram_mb": 2566,
+  "vram_mb": 9712,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.81619,
+    65.192,
+    0.58577
+   ]
+  },
+  "dice": 0.81619,
+  "sdice": 0.58577,
+  "hd95": 65.192,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "e0ba56496e37e8e6",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0079/fixed",
+  "seconds": 32.05,
+  "ram_mb": 3988,
+  "vram_mb": 9714,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.87607,
+    26.3439,
+    0.52242
+   ]
+  },
+  "dice": 0.87607,
+  "sdice": 0.52242,
+  "hd95": 26.3439,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "525ffe717a99a9dd",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0094/fixed",
+  "seconds": 7.49,
+  "ram_mb": 2603,
+  "vram_mb": 10746,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.80173,
+    26.6271,
+    0.49179
+   ]
+  },
+  "dice": 0.80173,
+  "sdice": 0.49179,
+  "hd95": 26.6271,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "690f68c604c23a0f",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0101/fixed",
+  "seconds": 27.1,
+  "ram_mb": 3569,
+  "vram_mb": 12760,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.6828,
+    33.6155,
+    0.23391
+   ]
+  },
+  "dice": 0.6828,
+  "sdice": 0.23391,
+  "hd95": 33.6155,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "ff34174f5359c83a",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0109/fixed",
+  "seconds": 41.04,
+  "ram_mb": 4932,
+  "vram_mb": 9684,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.87422,
+    31.9061,
+    0.44483
+   ]
+  },
+  "dice": 0.87422,
+  "sdice": 0.44483,
+  "hd95": 31.9061,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "2a2ed3586bffa056",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0116/fixed",
+  "seconds": 8.57,
+  "ram_mb": 2589,
+  "vram_mb": 10392,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.183,
+    42.0,
+    0.10625
+   ]
+  },
+  "dice": 0.183,
+  "sdice": 0.10625,
+  "hd95": 42.0,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "351cf8cc52c73e51",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0142/fixed",
+  "seconds": 37.54,
+  "ram_mb": 4316,
+  "vram_mb": 10134,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.83513,
+    42.7668,
+    0.5142
+   ]
+  },
+  "dice": 0.83513,
+  "sdice": 0.5142,
+  "hd95": 42.7668,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "980d814c550e1920",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0149/fixed",
+  "seconds": 24.8,
+  "ram_mb": 3979,
+  "vram_mb": 12326,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.83526,
+    28.7054,
+    0.4271
+   ]
+  },
+  "dice": 0.83526,
+  "sdice": 0.4271,
+  "hd95": 28.7054,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "b47facb59b38d68c",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0159/fixed",
+  "seconds": 7.45,
+  "ram_mb": 2538,
+  "vram_mb": 11320,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.78791,
+    45.0888,
+    0.43263
+   ]
+  },
+  "dice": 0.78791,
+  "sdice": 0.43263,
+  "hd95": 45.0888,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "66c628b223047ca3",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0166/fixed",
+  "seconds": 34.46,
+  "ram_mb": 4321,
+  "vram_mb": 9782,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.87366,
+    23.0868,
+    0.55205
+   ]
+  },
+  "dice": 0.87366,
+  "sdice": 0.55205,
+  "hd95": 23.0868,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "0648abc7dc3d7499",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0176/fixed",
+  "seconds": 34.48,
+  "ram_mb": 4603,
+  "vram_mb": 9784,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.89951,
+    24.6982,
+    0.56689
+   ]
+  },
+  "dice": 0.89951,
+  "sdice": 0.56689,
+  "hd95": 24.6982,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "f3b6c9e9e75ac01d",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0187/fixed",
+  "seconds": 31.99,
+  "ram_mb": 4468,
+  "vram_mb": 8708,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.93251,
+    15.5563,
+    0.63952
+   ]
+  },
+  "dice": 0.93251,
+  "sdice": 0.63952,
+  "hd95": 15.5563,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "a6b4ff6ce8defa0a",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0206/fixed",
+  "seconds": 11.27,
+  "ram_mb": 2588,
+  "vram_mb": 11838,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.78304,
+    46.3141,
+    0.4401
+   ]
+  },
+  "dice": 0.78304,
+  "sdice": 0.4401,
+  "hd95": 46.3141,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "247b2db812c358a6",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0207/fixed",
+  "seconds": 8.61,
+  "ram_mb": 2656,
+  "vram_mb": 11346,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.83829,
+    38.6264,
+    0.54518
+   ]
+  },
+  "dice": 0.83829,
+  "sdice": 0.54518,
+  "hd95": 38.6264,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "dd2250fe7d737e91",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0219/fixed",
+  "seconds": 7.9,
+  "ram_mb": 2591,
+  "vram_mb": 11648,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.56939,
+    48.3011,
+    0.19983
+   ]
+  },
+  "dice": 0.56939,
+  "sdice": 0.19983,
+  "hd95": 48.3011,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "cc3415c9c558b730",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0224/fixed",
+  "seconds": 7.54,
+  "ram_mb": 2539,
+  "vram_mb": 11456,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.80218,
+    31.6228,
+    0.45752
+   ]
+  },
+  "dice": 0.80218,
+  "sdice": 0.45752,
+  "hd95": 31.6228,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "b4a856dad6fb91d9",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0235/fixed",
+  "seconds": 6.85,
+  "ram_mb": 2550,
+  "vram_mb": 11648,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.787,
+    31.7805,
+    0.40479
+   ]
+  },
+  "dice": 0.787,
+  "sdice": 0.40479,
+  "hd95": 31.7805,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "1a8787bd5dabda4d",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0238/fixed",
+  "seconds": 6.68,
+  "ram_mb": 2534,
+  "vram_mb": 11264,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.78355,
+    39.5221,
+    0.50153
+   ]
+  },
+  "dice": 0.78355,
+  "sdice": 0.50153,
+  "hd95": 39.5221,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "eaa890bbe1e8b5be",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0254/fixed",
+  "seconds": 22.93,
+  "ram_mb": 3347,
+  "vram_mb": 11974,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.04591,
+    91.6679,
+    0.02902
+   ]
+  },
+  "dice": 0.04591,
+  "sdice": 0.02902,
+  "hd95": 91.6679,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "2cf9c32db26359db",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0262/fixed",
+  "seconds": 23.95,
+  "ram_mb": 3842,
+  "vram_mb": 11974,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.27566,
+    68.3959,
+    0.16554
+   ]
+  },
+  "dice": 0.27566,
+  "sdice": 0.16554,
+  "hd95": 68.3959,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "bd7c145d7abec618",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "P0276/fixed",
+  "seconds": 8.04,
+  "ram_mb": 2541,
+  "vram_mb": 11180,
+  "structures": 1,
+  "spacing": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "per_structure": {
+   "liver": [
+    0.46283,
+    113.0708,
+    0.2081
+   ]
+  },
+  "dice": 0.46283,
+  "sdice": 0.2081,
+  "hd95": 113.0708,
+  "of": 1,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "0c90f49fed28a554",
+  "version": "TotalSegmentator-KonfAI, total",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

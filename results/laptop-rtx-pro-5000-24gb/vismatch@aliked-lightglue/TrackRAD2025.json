@@ -1,0 +1,591 @@
+[
+ {
+  "case": "A_009",
+  "seconds": 3.08,
+  "ram_mb": 2361,
+  "vram_mb": 2146,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0058083593570072145,
+  "folds": 0.0,
+  "sdlogj_body": 0.004758847407309016,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.8384,
+    7.2111
+   ]
+  },
+  "dice": 0.8383977901110505,
+  "dice_before": 0.6038382455093084,
+  "hd95": 7.211102550927978,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "4e929c4b11cf16a7",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "B_004",
+  "seconds": 3.03,
+  "ram_mb": 2356,
+  "vram_mb": 2154,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0026805564679899625,
+  "folds": 0.0,
+  "sdlogj_body": 0.0020412764658392034,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.48596,
+    12.53
+   ]
+  },
+  "dice": 0.4859568912567231,
+  "dice_before": 0.48554913327838845,
+  "hd95": 12.529964086141668,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "85bfe6fedcd24113",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "B_005",
+  "seconds": 3.02,
+  "ram_mb": 2347,
+  "vram_mb": 2144,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.03355544714885536,
+  "folds": 0.0,
+  "sdlogj_body": 0.02628701740246632,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.85326,
+    3.6056
+   ]
+  },
+  "dice": 0.8532555880920741,
+  "dice_before": 0.21386138691696893,
+  "hd95": 3.605551275463989,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "e7db880c4c013ed1",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "B_013",
+  "seconds": 2.98,
+  "ram_mb": 2356,
+  "vram_mb": 2150,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0007046086637545076,
+  "folds": 0.0,
+  "sdlogj_body": 0.00026305508305787915,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.50919,
+    8.0623
+   ]
+  },
+  "dice": 0.5091863529942615,
+  "dice_before": 0.4627249371138176,
+  "hd95": 8.06225774829855,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "57eedbefea105d1d",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "B_020",
+  "seconds": 3.03,
+  "ram_mb": 2356,
+  "vram_mb": 2156,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.004004441946053837,
+  "folds": 0.0,
+  "sdlogj_body": 0.002226743615987323,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.45358,
+    19.8494
+   ]
+  },
+  "dice": 0.45358401901543915,
+  "dice_before": 0.44125846298635674,
+  "hd95": 19.849433241279208,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "33f15915d26e65b6",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "C_002",
+  "seconds": 3.08,
+  "ram_mb": 2355,
+  "vram_mb": 2154,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.013523310098875073,
+  "folds": 0.0,
+  "sdlogj_body": 0.005774413875378077,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.0,
+    31.3847
+   ]
+  },
+  "dice": 1.0152284253652502e-09,
+  "dice_before": 9.606147925450384e-10,
+  "hd95": 31.38470965295043,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "b94afbb1b937ce1b",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "C_017",
+  "seconds": 3.07,
+  "ram_mb": 2347,
+  "vram_mb": 2150,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.002738393767539259,
+  "folds": 0.0,
+  "sdlogj_body": 0.0019483889859656896,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.6,
+    6.4031
+   ]
+  },
+  "dice": 0.6000000005633803,
+  "dice_before": 0.5323943668557826,
+  "hd95": 6.4031242374328485,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "3e4392b0d59a71ac",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "C_022",
+  "seconds": 3.03,
+  "ram_mb": 2355,
+  "vram_mb": 2154,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0028037968970567938,
+  "folds": 0.0,
+  "sdlogj_body": 0.0018763887064119785,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.7157,
+    10.0
+   ]
+  },
+  "dice": 0.7156959527563199,
+  "dice_before": 0.6841066141736888,
+  "hd95": 10.0,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "2e6ac0e73b50fff5",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "X_003",
+  "seconds": 3.08,
+  "ram_mb": 2356,
+  "vram_mb": 2154,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0038757671266224617,
+  "folds": 0.0,
+  "sdlogj_body": 0.0022934175676310323,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.79375,
+    7.2111
+   ]
+  },
+  "dice": 0.7937476173108091,
+  "dice_before": 0.7689379521245003,
+  "hd95": 7.211102550927978,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "aa31d9cde4430e19",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "X_004",
+  "seconds": 3.08,
+  "ram_mb": 2347,
+  "vram_mb": 2144,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.002255080105452648,
+  "folds": 0.0,
+  "sdlogj_body": 0.0017027236332154457,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.35428,
+    21.9317
+   ]
+  },
+  "dice": 0.3542773402904786,
+  "dice_before": 0.37216117227616097,
+  "hd95": 21.93171219946131,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "89ac03f75f04a4db",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "A_018",
+  "seconds": 6.34,
+  "ram_mb": 2148,
+  "vram_mb": 2144,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.35329596167873967,
+  "folds": 0.011314285714285714,
+  "sdlogj_body": 0.4198683906398321,
+  "folds_body": 0.0026725909098501677,
+  "per_label": {
+   "1": [
+    0.0,
+    null
+   ]
+  },
+  "dice": 4.8309178510583675e-09,
+  "dice_before": 2.4330900184109732e-09,
+  "hd95": NaN,
+  "labels_lost": 1,
+  "labels": [
+   1
+  ],
+  "built": "b982ad5abe7056ba",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-21"
+ },
+ {
+  "case": "B_009",
+  "seconds": 4.03,
+  "ram_mb": 2197,
+  "vram_mb": 2150,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.008736633539970238,
+  "folds": 0.0,
+  "sdlogj_body": 0.006519465862746431,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.86207,
+    2.2361
+   ]
+  },
+  "dice": 0.8620689658145065,
+  "dice_before": 0.3275862083457194,
+  "hd95": 2.23606797749979,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "2d2123ffa7ab19ec",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-21"
+ },
+ {
+  "case": "B_014",
+  "seconds": 4.33,
+  "ram_mb": 2184,
+  "vram_mb": 2150,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.002374980800991137,
+  "folds": 0.0,
+  "sdlogj_body": 0.001962218113479265,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.71334,
+    14.0
+   ]
+  },
+  "dice": 0.7133443165458448,
+  "dice_before": 0.7061688314073304,
+  "hd95": 14.0,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "8f61880774634177",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-21"
+ },
+ {
+  "case": "B_015",
+  "seconds": 4.33,
+  "ram_mb": 2200,
+  "vram_mb": 2150,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.0024933955968780303,
+  "folds": 0.0,
+  "sdlogj_body": 0.0013484857026491999,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.8163,
+    6.0828
+   ]
+  },
+  "dice": 0.8163027657012218,
+  "dice_before": 0.8163027657012218,
+  "hd95": 6.082762530298219,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "1349f732b6b5f396",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-21"
+ },
+ {
+  "case": "C_007",
+  "seconds": 3.93,
+  "ram_mb": 2189,
+  "vram_mb": 2144,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.009609759255475454,
+  "folds": 0.0,
+  "sdlogj_body": 0.007765738627895781,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.91285,
+    7.8102
+   ]
+  },
+  "dice": 0.9128527389190862,
+  "dice_before": 0.8174079846650637,
+  "hd95": 7.810249675906654,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "6c6e3de3c66cc76c",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-21"
+ },
+ {
+  "case": "C_015",
+  "seconds": 4.23,
+  "ram_mb": 2184,
+  "vram_mb": 2154,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.00698394417137394,
+  "folds": 0.0,
+  "sdlogj_body": 0.0036141434938749503,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.59045,
+    18.7883
+   ]
+  },
+  "dice": 0.5904458600030428,
+  "dice_before": 0.5656050956797437,
+  "hd95": 18.788294228055936,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "2ccd240f627425b6",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-21"
+ },
+ {
+  "case": "X_001",
+  "seconds": 4.08,
+  "ram_mb": 2206,
+  "vram_mb": 2154,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.003962615707420992,
+  "folds": 0.0,
+  "sdlogj_body": 0.0030626186107104124,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.82569,
+    3.6056
+   ]
+  },
+  "dice": 0.8256880736610274,
+  "dice_before": 0.7627627631189748,
+  "hd95": 3.605551275463989,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "2629b370233af4dc",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-21"
+ },
+ {
+  "case": "X_005",
+  "seconds": 3.93,
+  "ram_mb": 2197,
+  "vram_mb": 2154,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.004892534559960856,
+  "folds": 0.0,
+  "sdlogj_body": 0.0028458266610403046,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.84217,
+    9.2195
+   ]
+  },
+  "dice": 0.842171717196627,
+  "dice_before": 0.8367867389485517,
+  "hd95": 9.219544457292887,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "557f6c8cc2121ac8",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-21"
+ },
+ {
+  "case": "X_006",
+  "seconds": 4.13,
+  "ram_mb": 2176,
+  "vram_mb": 2148,
+  "spacing": [
+   1.0,
+   1.0
+  ],
+  "sdlogj": 0.01285584017168656,
+  "folds": 0.0,
+  "sdlogj_body": 0.009649528002029147,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.78335,
+    9.0
+   ]
+  },
+  "dice": 0.7833547834477244,
+  "dice_before": 0.7628509720246865,
+  "hd95": 9.0,
+  "labels_lost": 0,
+  "labels": [
+   1
+  ],
+  "built": "43760db0a999c9b3",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "fidopt": "0.1.0",
+  "date": "2026-10-21"
+ }
+]

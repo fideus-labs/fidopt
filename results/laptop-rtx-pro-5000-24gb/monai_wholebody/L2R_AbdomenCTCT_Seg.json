@@ -1,0 +1,911 @@
+[
+ {
+  "case": "0001_0000_0004_0000/fixed",
+  "seconds": 9.59,
+  "ram_mb": 2387,
+  "vram_mb": 9584,
+  "structures": 12,
+  "spacing": [
+   2.0,
+   2.0,
+   2.0
+  ],
+  "per_structure": {
+   "spleen": [
+    0.00017,
+    220.6717,
+    0.00058
+   ],
+   "kidney_right": [
+    0.0,
+    132.8608,
+    0.0
+   ],
+   "kidney_left": [
+    0.0,
+    132.9361,
+    0.0
+   ],
+   "gallbladder": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.56964,
+    55.1725,
+    0.26106
+   ],
+   "liver": [
+    0.34072,
+    113.4548,
+    0.21602
+   ],
+   "stomach": [
+    0.22208,
+    92.5419,
+    0.08928
+   ],
+   "aorta": [
+    0.75589,
+    28.8444,
+    0.56381
+   ],
+   "inferior_vena_cava": [
+    0.01131,
+    69.9714,
+    0.00526
+   ],
+   "portal_vein_and_splenic_vein": [
+    0.31065,
+    33.8231,
+    0.17333
+   ],
+   "pancreas": [
+    0.13789,
+    52.345,
+    0.07254
+   ],
+   "adrenal_gland_right": [
+    0.0,
+    76.0526,
+    0.0
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    74.4312,
+    0.0
+   ]
+  },
+  "dice": 0.18064230769230769,
+  "sdice": 0.10629846153846155,
+  "hd95": 90.25879166666665,
+  "of": 13,
+  "missing": [
+   "gallbladder"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "305da62b6cdf127b",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "0001_0000_0004_0000/moving",
+  "seconds": 11.49,
+  "ram_mb": 2334,
+  "vram_mb": 9584,
+  "structures": 12,
+  "spacing": [
+   2.0,
+   2.0,
+   2.0
+  ],
+  "per_structure": {
+   "spleen": [
+    0.0,
+    187.7125,
+    0.0
+   ],
+   "kidney_right": [
+    0.0,
+    160.4743,
+    0.0
+   ],
+   "kidney_left": [
+    0.0,
+    159.7122,
+    0.0
+   ],
+   "gallbladder": [
+    0.0,
+    141.5062,
+    0.0
+   ],
+   "esophagus": [
+    0.5945,
+    14.1421,
+    0.48532
+   ],
+   "liver": [
+    0.47278,
+    81.8046,
+    0.33503
+   ],
+   "stomach": [
+    0.04588,
+    96.7057,
+    0.02495
+   ],
+   "aorta": [
+    0.49884,
+    33.0454,
+    0.4448
+   ],
+   "inferior_vena_cava": [
+    0.00257,
+    51.923,
+    0.00504
+   ],
+   "portal_vein_and_splenic_vein": [
+    0.2876,
+    37.5766,
+    0.22501
+   ],
+   "pancreas": [
+    0.31408,
+    34.5254,
+    0.16926
+   ],
+   "adrenal_gland_right": [
+    0.0,
+    70.5124,
+    0.0
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    null,
+    0.0
+   ]
+  },
+  "dice": 0.17048076923076924,
+  "sdice": 0.12995461538461536,
+  "hd95": 89.1367,
+  "of": 13,
+  "missing": [
+   "adrenal_gland_left"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "305da62b6cdf127b",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "0001_0000_0007_0000/moving",
+  "seconds": 12.32,
+  "ram_mb": 2308,
+  "vram_mb": 9584,
+  "structures": 12,
+  "spacing": [
+   2.0,
+   2.0,
+   2.0
+  ],
+  "per_structure": {
+   "spleen": [
+    0.0,
+    194.0515,
+    0.0
+   ],
+   "kidney_right": [
+    0.0,
+    153.4275,
+    0.0
+   ],
+   "kidney_left": [
+    0.0,
+    152.4861,
+    0.0
+   ],
+   "gallbladder": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.51164,
+    24.0832,
+    0.3366
+   ],
+   "liver": [
+    0.23163,
+    119.4822,
+    0.19722
+   ],
+   "stomach": [
+    0.42982,
+    57.7235,
+    0.2156
+   ],
+   "aorta": [
+    0.65806,
+    30.0666,
+    0.48145
+   ],
+   "inferior_vena_cava": [
+    0.0,
+    70.7107,
+    0.0
+   ],
+   "portal_vein_and_splenic_vein": [
+    0.17493,
+    48.7032,
+    0.1187
+   ],
+   "pancreas": [
+    0.02429,
+    83.6421,
+    0.05159
+   ],
+   "adrenal_gland_right": [
+    0.0,
+    84.7113,
+    0.0
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    87.8635,
+    0.0
+   ]
+  },
+  "dice": 0.1561823076923077,
+  "sdice": 0.10778153846153846,
+  "hd95": 92.24595000000001,
+  "of": 13,
+  "missing": [
+   "gallbladder"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "1d07e84425684f73",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "0001_0000_0010_0000/moving",
+  "seconds": 9.79,
+  "ram_mb": 2452,
+  "vram_mb": 9584,
+  "structures": 13,
+  "spacing": [
+   2.0,
+   2.0,
+   2.0
+  ],
+  "per_structure": {
+   "spleen": [
+    0.0,
+    258.8204,
+    0.0
+   ],
+   "kidney_right": [
+    0.0,
+    143.3597,
+    0.0
+   ],
+   "kidney_left": [
+    0.0,
+    143.6245,
+    0.0
+   ],
+   "gallbladder": [
+    0.0,
+    211.9623,
+    0.0
+   ],
+   "esophagus": [
+    0.65531,
+    22.3607,
+    0.42956
+   ],
+   "liver": [
+    0.28168,
+    99.6795,
+    0.16553
+   ],
+   "stomach": [
+    0.35287,
+    79.6241,
+    0.17239
+   ],
+   "aorta": [
+    0.65906,
+    36.2215,
+    0.45903
+   ],
+   "inferior_vena_cava": [
+    0.00646,
+    60.0333,
+    0.01376
+   ],
+   "portal_vein_and_splenic_vein": [
+    0.11218,
+    52.0384,
+    0.05065
+   ],
+   "pancreas": [
+    0.22697,
+    37.4166,
+    0.13198
+   ],
+   "adrenal_gland_right": [
+    0.0,
+    77.2787,
+    0.0
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    74.4849,
+    0.0
+   ]
+  },
+  "dice": 0.17650230769230768,
+  "sdice": 0.10945384615384615,
+  "hd95": 99.7618923076923,
+  "of": 13,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "a2791954a50ac434",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "0001_0000_0013_0000/moving",
+  "seconds": 10.15,
+  "ram_mb": 2192,
+  "vram_mb": 9584,
+  "structures": 12,
+  "spacing": [
+   2.0,
+   2.0,
+   2.0
+  ],
+  "per_structure": {
+   "spleen": [
+    0.0,
+    202.4944,
+    0.0
+   ],
+   "kidney_right": [
+    0.0,
+    145.6709,
+    0.0
+   ],
+   "kidney_left": [
+    0.0,
+    139.327,
+    0.0
+   ],
+   "esophagus": [
+    0.78839,
+    7.2111,
+    0.64463
+   ],
+   "liver": [
+    0.23048,
+    126.2696,
+    0.12371
+   ],
+   "stomach": [
+    0.59811,
+    68.4982,
+    0.246
+   ],
+   "aorta": [
+    0.57335,
+    61.5142,
+    0.38821
+   ],
+   "inferior_vena_cava": [
+    0.11045,
+    46.6905,
+    0.06802
+   ],
+   "portal_vein_and_splenic_vein": [
+    0.0,
+    82.3893,
+    0.0
+   ],
+   "pancreas": [
+    0.00748,
+    66.873,
+    0.01327
+   ],
+   "adrenal_gland_right": [
+    0.0,
+    79.8749,
+    0.0
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    75.9737,
+    0.0
+   ]
+  },
+  "dice": 0.19235500000000003,
+  "sdice": 0.12365333333333332,
+  "hd95": 91.89890000000001,
+  "of": 12,
+  "missing": [],
+  "spurious": [],
+  "absent": [
+   "gallbladder"
+  ],
+  "built": "91c137afb0b512d3",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "0001_0000_0016_0000/moving",
+  "seconds": 10.6,
+  "ram_mb": 2579,
+  "vram_mb": 9584,
+  "structures": 13,
+  "spacing": [
+   2.0,
+   2.0,
+   2.0
+  ],
+  "per_structure": {
+   "spleen": [
+    0.0,
+    210.1999,
+    0.0
+   ],
+   "kidney_right": [
+    0.0,
+    161.1707,
+    0.0
+   ],
+   "kidney_left": [
+    0.0,
+    160.3621,
+    0.0
+   ],
+   "gallbladder": [
+    0.0,
+    215.9444,
+    0.0
+   ],
+   "esophagus": [
+    0.58188,
+    19.799,
+    0.35214
+   ],
+   "liver": [
+    0.42998,
+    102.489,
+    0.19483
+   ],
+   "stomach": [
+    0.3006,
+    93.8296,
+    0.14332
+   ],
+   "aorta": [
+    0.74738,
+    24.3311,
+    0.53295
+   ],
+   "inferior_vena_cava": [
+    0.0,
+    91.4112,
+    0.0
+   ],
+   "portal_vein_and_splenic_vein": [
+    0.22163,
+    55.3534,
+    0.12326
+   ],
+   "pancreas": [
+    0.20316,
+    49.0306,
+    0.12196
+   ],
+   "adrenal_gland_right": [
+    0.0,
+    72.9383,
+    0.0
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    72.6911,
+    0.0
+   ]
+  },
+  "dice": 0.19112538461538459,
+  "sdice": 0.11295846153846155,
+  "hd95": 102.2731076923077,
+  "of": 13,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "601ef25e40eb292e",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "0001_0000_0019_0000/moving",
+  "seconds": 10.95,
+  "ram_mb": 2225,
+  "vram_mb": 9584,
+  "structures": 12,
+  "spacing": [
+   2.0,
+   2.0,
+   2.0
+  ],
+  "per_structure": {
+   "spleen": [
+    0.0,
+    188.9021,
+    0.0
+   ],
+   "kidney_right": [
+    0.0,
+    152.4467,
+    0.0
+   ],
+   "kidney_left": [
+    0.0,
+    153.0751,
+    0.0
+   ],
+   "gallbladder": [
+    0.0,
+    165.0212,
+    0.0
+   ],
+   "esophagus": [
+    0.59551,
+    101.6268,
+    0.43963
+   ],
+   "liver": [
+    0.32569,
+    107.9815,
+    0.22632
+   ],
+   "stomach": [
+    0.50504,
+    78.0769,
+    0.18521
+   ],
+   "aorta": [
+    0.70975,
+    34.0,
+    0.56287
+   ],
+   "inferior_vena_cava": [
+    0.00787,
+    99.2169,
+    0.00724
+   ],
+   "portal_vein_and_splenic_vein": [
+    0.16895,
+    108.591,
+    0.11872
+   ],
+   "pancreas": [
+    0.32216,
+    58.1034,
+    0.20512
+   ],
+   "adrenal_gland_right": [
+    0.0,
+    null,
+    0.0
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    80.6226,
+    0.0
+   ]
+  },
+  "dice": 0.20269,
+  "sdice": 0.13423923076923075,
+  "hd95": 110.63868333333333,
+  "of": 13,
+  "missing": [
+   "adrenal_gland_right"
+  ],
+  "spurious": [],
+  "absent": [],
+  "built": "bbede52731a000eb",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "0001_0000_0022_0000/moving",
+  "seconds": 10.9,
+  "ram_mb": 2346,
+  "vram_mb": 9584,
+  "structures": 13,
+  "spacing": [
+   2.0,
+   2.0,
+   2.0
+  ],
+  "per_structure": {
+   "spleen": [
+    0.0,
+    227.9912,
+    0.0
+   ],
+   "kidney_right": [
+    0.0,
+    145.8081,
+    0.0
+   ],
+   "kidney_left": [
+    0.0,
+    145.5198,
+    0.0
+   ],
+   "gallbladder": [
+    0.0,
+    167.8809,
+    0.0
+   ],
+   "esophagus": [
+    0.59831,
+    12.8062,
+    0.41271
+   ],
+   "liver": [
+    0.25322,
+    112.0893,
+    0.17058
+   ],
+   "stomach": [
+    0.03832,
+    121.4249,
+    0.02237
+   ],
+   "aorta": [
+    0.59136,
+    28.2843,
+    0.47701
+   ],
+   "inferior_vena_cava": [
+    0.00225,
+    66.6033,
+    0.00714
+   ],
+   "portal_vein_and_splenic_vein": [
+    0.23045,
+    96.8297,
+    0.16086
+   ],
+   "pancreas": [
+    0.2981,
+    71.9444,
+    0.16778
+   ],
+   "adrenal_gland_right": [
+    0.0,
+    69.1375,
+    0.0
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    64.405,
+    0.0
+   ]
+  },
+  "dice": 0.15477000000000002,
+  "sdice": 0.10911153846153845,
+  "hd95": 102.36343076923077,
+  "of": 13,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "30309549262a8eee",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "0001_0000_0025_0000/moving",
+  "seconds": 10.95,
+  "ram_mb": 2304,
+  "vram_mb": 9584,
+  "structures": 12,
+  "spacing": [
+   2.0,
+   2.0,
+   2.0
+  ],
+  "per_structure": {
+   "spleen": [
+    0.0,
+    188.616,
+    0.0
+   ],
+   "kidney_right": [
+    0.0,
+    121.2436,
+    0.0
+   ],
+   "kidney_left": [
+    0.0,
+    115.7238,
+    0.0
+   ],
+   "gallbladder": [
+    0.0,
+    null,
+    0.0
+   ],
+   "esophagus": [
+    0.52484,
+    23.4094,
+    0.39212
+   ],
+   "liver": [
+    0.25915,
+    112.3032,
+    0.13557
+   ],
+   "stomach": [
+    0.47262,
+    62.482,
+    0.16078
+   ],
+   "aorta": [
+    0.62604,
+    22.3607,
+    0.4593
+   ],
+   "inferior_vena_cava": [
+    0.0,
+    77.7174,
+    0.0
+   ],
+   "portal_vein_and_splenic_vein": [
+    0.36735,
+    37.8418,
+    0.22329
+   ],
+   "pancreas": [
+    0.32628,
+    36.3868,
+    0.16226
+   ],
+   "adrenal_gland_right": [
+    0.0,
+    65.1153,
+    0.0
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    62.3538,
+    0.0
+   ]
+  },
+  "dice": 0.19817538461538461,
+  "sdice": 0.11794769230769231,
+  "hd95": 77.12948333333334,
+  "of": 12,
+  "missing": [],
+  "spurious": [
+   "gallbladder"
+  ],
+  "absent": [
+   "gallbladder"
+  ],
+  "built": "05cde287abd1e728",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "0001_0000_0028_0000/moving",
+  "seconds": 10.25,
+  "ram_mb": 2437,
+  "vram_mb": 9584,
+  "structures": 13,
+  "spacing": [
+   2.0,
+   2.0,
+   2.0
+  ],
+  "per_structure": {
+   "spleen": [
+    0.0,
+    209.3896,
+    0.0
+   ],
+   "kidney_right": [
+    0.0,
+    141.7745,
+    0.0
+   ],
+   "kidney_left": [
+    0.0,
+    140.4849,
+    0.0
+   ],
+   "gallbladder": [
+    0.0,
+    103.9615,
+    0.0
+   ],
+   "esophagus": [
+    0.74154,
+    7.4833,
+    0.4965
+   ],
+   "liver": [
+    0.15744,
+    127.9687,
+    0.07658
+   ],
+   "stomach": [
+    0.58234,
+    63.1506,
+    0.12542
+   ],
+   "aorta": [
+    0.58641,
+    24.8193,
+    0.42546
+   ],
+   "inferior_vena_cava": [
+    0.00034,
+    62.0645,
+    0.0237
+   ],
+   "portal_vein_and_splenic_vein": [
+    0.23532,
+    34.9857,
+    0.11372
+   ],
+   "pancreas": [
+    0.37308,
+    25.5343,
+    0.15368
+   ],
+   "adrenal_gland_right": [
+    0.0,
+    70.0286,
+    0.0
+   ],
+   "adrenal_gland_left": [
+    0.0,
+    71.0493,
+    0.0
+   ]
+  },
+  "dice": 0.2058823076923077,
+  "sdice": 0.10885076923076925,
+  "hd95": 83.28421538461538,
+  "of": 13,
+  "missing": [],
+  "spurious": [],
+  "absent": [],
+  "built": "7c9df1c2b9fd7112",
+  "version": "bundle 0.2.7, models/model.pt (sha256 80b429fb) and model_lowres.pt (sha256 c3ab55eb), MONAI 1.5.1",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]

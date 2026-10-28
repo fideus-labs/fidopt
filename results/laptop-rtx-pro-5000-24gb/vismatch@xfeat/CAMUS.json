@@ -1,0 +1,412 @@
+[
+ {
+  "case": "patient0047_2CH",
+  "seconds": 2.97,
+  "ram_mb": 2217,
+  "vram_mb": 432,
+  "spacing": [
+   0.308,
+   0.308
+  ],
+  "sdlogj": 0.002143125836486302,
+  "folds": 0.0,
+  "sdlogj_body": 0.001674697415124542,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.85255,
+    7.0907
+   ],
+   "2": [
+    0.82091,
+    6.16
+   ],
+   "3": [
+    0.90068,
+    3.8097
+   ]
+  },
+  "dice": 0.8580469918145225,
+  "dice_before": 0.851564389545131,
+  "hd95": 5.686813998830427,
+  "labels_lost": 0,
+  "labels": [
+   1,
+   2,
+   3
+  ],
+  "built": "60d441e87981dfc3",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "patient0194_4CH",
+  "seconds": 2.87,
+  "ram_mb": 2210,
+  "vram_mb": 442,
+  "spacing": [
+   0.308,
+   0.308
+  ],
+  "sdlogj": 0.02929533547938774,
+  "folds": 0.0,
+  "sdlogj_body": 0.02159915536920588,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.76037,
+    7.3211
+   ],
+   "2": [
+    0.76415,
+    6.9214
+   ],
+   "3": [
+    0.94376,
+    5.852
+   ]
+  },
+  "dice": 0.8227573518318257,
+  "dice_before": 0.8149792345878325,
+  "hd95": 6.698171823803301,
+  "labels_lost": 0,
+  "labels": [
+   1,
+   2,
+   3
+  ],
+  "built": "4c9e6dc69de07a66",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "patient0197_2CH",
+  "seconds": 2.87,
+  "ram_mb": 2218,
+  "vram_mb": 442,
+  "spacing": [
+   0.308,
+   0.308
+  ],
+  "sdlogj": 0.018173796852341835,
+  "folds": 0.0,
+  "sdlogj_body": 0.014341261432166748,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.76443,
+    9.7884
+   ],
+   "2": [
+    0.5805,
+    9.3826
+   ],
+   "3": [
+    0.62246,
+    13.183
+   ]
+  },
+  "dice": 0.6557984371021017,
+  "dice_before": 0.6388660686626736,
+  "hd95": 10.784667035343503,
+  "labels_lost": 0,
+  "labels": [
+   1,
+   2,
+   3
+  ],
+  "built": "cc5c0d326f004e5b",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "patient0214_4CH",
+  "seconds": 2.93,
+  "ram_mb": 2203,
+  "vram_mb": 428,
+  "spacing": [
+   0.308,
+   0.308
+  ],
+  "sdlogj": 0.0503663344814397,
+  "folds": 0.0,
+  "sdlogj_body": 0.040400401252021836,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.88919,
+    5.2631
+   ],
+   "2": [
+    0.80556,
+    5.163
+   ],
+   "3": [
+    0.8977,
+    7.7
+   ]
+  },
+  "dice": 0.8641510552139762,
+  "dice_before": 0.7975144517281362,
+  "hd95": 6.042042343361093,
+  "labels_lost": 0,
+  "labels": [
+   1,
+   2,
+   3
+  ],
+  "built": "b33e6234d84a8cd2",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "patient0215_2CH",
+  "seconds": 2.82,
+  "ram_mb": 2191,
+  "vram_mb": 408,
+  "spacing": [
+   0.308,
+   0.308
+  ],
+  "sdlogj": 0.0,
+  "folds": 0.0,
+  "sdlogj_body": 0.0,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.67988,
+    16.3269
+   ],
+   "2": [
+    0.57544,
+    15.3445
+   ],
+   "3": [
+    0.84935,
+    6.3421
+   ]
+  },
+  "dice": 0.7015549067029249,
+  "dice_before": 0.7015549067029249,
+  "hd95": 12.671157736604217,
+  "labels_lost": 0,
+  "labels": [
+   1,
+   2,
+   3
+  ],
+  "built": "ff7d7d3348fb266b",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "patient0246_4CH",
+  "seconds": 2.88,
+  "ram_mb": 2216,
+  "vram_mb": 428,
+  "spacing": [
+   0.308,
+   0.308
+  ],
+  "sdlogj": 0.006069303669664739,
+  "folds": 0.0,
+  "sdlogj_body": 0.004834628505533162,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.77337,
+    12.0278
+   ],
+   "2": [
+    0.73863,
+    9.5132
+   ],
+   "3": [
+    0.70623,
+    11.9009
+   ]
+  },
+  "dice": 0.7394089699626306,
+  "dice_before": 0.7255560913430609,
+  "hd95": 11.14728962905292,
+  "labels_lost": 0,
+  "labels": [
+   1,
+   2,
+   3
+  ],
+  "built": "4d1b70a6d552d702",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "patient0252_2CH",
+  "seconds": 2.88,
+  "ram_mb": 2174,
+  "vram_mb": 428,
+  "spacing": [
+   0.308,
+   0.308
+  ],
+  "sdlogj": 0.03929811199843981,
+  "folds": 0.0,
+  "sdlogj_body": 0.03059416383002009,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.73316,
+    11.2409
+   ],
+   "2": [
+    0.74835,
+    9.8416
+   ],
+   "3": [
+    0.57536,
+    11.396
+   ]
+  },
+  "dice": 0.685622569231251,
+  "dice_before": 0.6809099183788391,
+  "hd95": 10.826165630047997,
+  "labels_lost": 0,
+  "labels": [
+   1,
+   2,
+   3
+  ],
+  "built": "4c769501a64ffaba",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "patient0254_2CH",
+  "seconds": 2.82,
+  "ram_mb": 2192,
+  "vram_mb": 412,
+  "spacing": [
+   0.308,
+   0.308
+  ],
+  "sdlogj": 0.0069939842334514005,
+  "folds": 0.0,
+  "sdlogj_body": 0.005633499361506334,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.77335,
+    11.3585
+   ],
+   "2": [
+    0.6698,
+    10.1313
+   ],
+   "3": [
+    0.51692,
+    10.5127
+   ]
+  },
+  "dice": 0.6533581440883665,
+  "dice_before": 0.6577979291819039,
+  "hd95": 10.667481645816457,
+  "labels_lost": 0,
+  "labels": [
+   1,
+   2,
+   3
+  ],
+  "built": "adad9e0e7e604b4e",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "patient0261_2CH",
+  "seconds": 2.88,
+  "ram_mb": 2203,
+  "vram_mb": 428,
+  "spacing": [
+   0.308,
+   0.308
+  ],
+  "sdlogj": 0.013173981512101184,
+  "folds": 0.0,
+  "sdlogj_body": 0.009955563650607761,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.8025,
+    7.2495
+   ],
+   "2": [
+    0.76628,
+    7.144
+   ],
+   "3": [
+    0.86479,
+    4.7115
+   ]
+  },
+  "dice": 0.8111906419754842,
+  "dice_before": 0.7982084348611029,
+  "hd95": 6.3683198867527535,
+  "labels_lost": 0,
+  "labels": [
+   1,
+   2,
+   3
+  ],
+  "built": "7e5fb7d831f3edb2",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ },
+ {
+  "case": "patient0263_4CH",
+  "seconds": 2.83,
+  "ram_mb": 2196,
+  "vram_mb": 440,
+  "spacing": [
+   0.308,
+   0.308
+  ],
+  "sdlogj": 0.027753223582940748,
+  "folds": 0.0,
+  "sdlogj_body": 0.01900261679020284,
+  "folds_body": 0.0,
+  "per_label": {
+   "1": [
+    0.57757,
+    15.4
+   ],
+   "2": [
+    0.41593,
+    14.0773
+   ],
+   "3": [
+    0.85199,
+    6.776
+   ]
+  },
+  "dice": 0.6151624054735116,
+  "dice_before": 0.5798372606306054,
+  "hd95": 12.084439432738066,
+  "labels_lost": 0,
+  "labels": [
+   1,
+   2,
+   3
+  ],
+  "built": "b48f27d4a1a41d81",
+  "version": "vismatch 1.4.0 (PyPI), weights checked by SHA-256 (setup.sh)",
+  "imbench": "0.1.0",
+  "date": "2026-10-19"
+ }
+]
