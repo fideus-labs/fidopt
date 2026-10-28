@@ -82,6 +82,27 @@ def main() -> None:
                    help="on this case of the corpus instead: the real scorer under wrong readings of the field")
     p.add_argument("--gpu", default="", help="the GPU the method may use (default: none)")
 
+    p = commands.add_parser("compare", help="Hold a port to what it ports, output by output, on cases of the corpus (compare.py).")
+    p.add_argument("reference", help="what the candidate must reproduce: the adapter of the authors' tool, or the app that wraps it")
+    p.add_argument("candidate", help="the port, a KonfAI app (FIDOPT_APPS names a local folder of apps)")
+    p.add_argument("--on", nargs="+", required=True, metavar=("DATASET", "CASE"), help="a dataset, and cases of it (default: its test cases)")
+    p.add_argument("--gpu", default="0", help="the GPU both may use, or 'cpu' (default: 0)")
+    p.add_argument("--tolerance", type=float, help="the share of voxels apart, the relative L2, or the 99th percentile in mm the candidate may reach")
+    p.add_argument("--repeat", action="store_true", help="run the reference twice: a tool that does not repeat itself is held to its own spread")
+    p.add_argument("--streaming", action="store_true", help="run the candidate streamed and whole: both must write the same values")
+    p.add_argument("--candidate-args", default="", metavar="ARGS", help="konfai-apps infer options for the candidate ('--tta 8', '--ensemble 1')")
+    p.add_argument("--edge", default="", metavar="RUNNER", help="run the candidate's portable program with RUNNER (konfai-edge-apps) too")
+    p.add_argument("--backend", default="", help="the backend --edge's runner uses (ort, burn-wgpu, burn-cuda...)")
+    p.add_argument("--timeout", type=float, default=3600, help="seconds a run may take (default: 3600)")
+    p.add_argument("--out", type=Path, help="write every number as JSON")
+
+    p = commands.add_parser("check-app", help="Check that an app is a whole KonfAI app: every konfai-apps command on a case (appcheck.py).")
+    p.add_argument("candidate", help="a method run as an app of FIDOPT_APPS (konfai_segmentation@<App>)")
+    p.add_argument("--on", nargs=2, required=True, metavar=("DATASET", "CASE"))
+    p.add_argument("--gpu", default="0", help="the GPU it may use, or 'cpu' (default: 0)")
+    p.add_argument("--no-fine-tune", action="store_true", help="leave out the fine-tuning check")
+    p.add_argument("--out", type=Path, help="write the report as JSON")
+
     p = commands.add_parser("tune", help="Compare settings of a method on a family's development pairs.")
     p.add_argument("method")
     p.add_argument("--family", required=True, help="a family of datasets/families.json")
@@ -121,6 +142,13 @@ def main() -> None:
             convert(dataset, a.dev)
             if a.record:
                 record_checksums(dataset, a.dev)
+    elif a.command == "compare":
+        from .compare import compare
+        sys.exit(0 if compare(a.reference, a.candidate, a.on[0], a.on[1:] or None, a.gpu, a.tolerance, a.repeat, a.streaming,
+                              a.edge, a.backend, a.timeout, a.out, a.candidate_args) else 1)
+    elif a.command == "check-app":
+        from .appcheck import check_app
+        sys.exit(0 if check_app(a.candidate, *a.on, a.gpu, not a.no_fine_tune, a.out) else 1)
     elif a.command == "tune":
         from .tune import tune
         tune(a.method, a.family, dict(t.split("=", 1) for t in a.tries), a.gpu, a.timeout)

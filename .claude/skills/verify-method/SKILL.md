@@ -35,6 +35,8 @@ as "not admitted" with the reason.
    setting chosen for a task must be a declared variant, never the main line. Anything that could not be
    reproduced must be written down where the method is described. An app with a reference adapter must give the
    adapter's result on the same cases (wrap-method, step 8): the numbers reported, within the tool's own spread.
+   A port is held to it by `fidopt compare` (konfai-app), at every level it claims: its outputs, streaming, Edge;
+   and `fidopt check-app` must say OK: every feature of a KonfAI app runs on a real case.
 
 Write the verdict as: ranked, shown apart (and under which licence) or not admitted; the licence and where it is
 confirmed; the check's output lines; the pins; the settings and any departure from the official configuration; the

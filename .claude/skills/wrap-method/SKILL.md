@@ -5,6 +5,10 @@ description: Wrap a registration, segmentation or synthesis method as a fidopt a
 
 # Wrap a method as a fidopt app
 
+**A wrapped app is a stopgap.** A method becomes a whole KonfAI app through `konfai-app` (a port, an IMPACT-Reg app, a
+parameter-free model); wrap only what none of those can carry, and say which features the app lacks
+(`fidopt check-app` lists them). This skill also holds the per-task contract and the templates every app uses.
+
 The app is the public form of a method: what the site's "Run it" shows and what people run. A reference adapter in
 `methods/<name>/`, when there is one, stays private: it runs the authors' code untouched and the app is held to it
 (step 8).
@@ -52,7 +56,8 @@ intensities or given as settings.
 
 ## Wrap or port
 
-A method that is **one network** (a U-Net, a SegResNet, a hypernetwork) is **ported**: its weights converted once to
+A method that is **one network** (a U-Net, a SegResNet, a hypernetwork) is **ported**, by the skill `konfai-app`
+(its steps, and `fidopt compare` and `fidopt check-app` to prove it): its weights converted once to
 the KonfAI checkpoint (`convert.py` beside `model.py`, the published weights fetched by hash), the network defined in
 `model.py` as a `network.Network`, its preprocessing as KonfAI transforms in `Prediction.yml` or as a module before
 the network, its windows, overlap and blending in `Patch` and the output's `patch_combine`. KonfAI then streams the
