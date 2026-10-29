@@ -1,0 +1,82 @@
+# Porting details
+
+## What to read in the authors' inference (A.1)
+
+- **Reader**: their reader is part of the method. Simplest exact route: write the case as the wrapped app writes it
+  (SimpleITK), read it back with their reader from bytes (`nib.Nifti1Image.from_bytes`), call their functions. The
+  way back too (FastSurfer: mgz → NIfTI → SimpleITK nearest; float32 headers can flip nearest ties).
+- **Orientation**: RAS/LPS/LIA, nibabel (i, j, k) vs ITK (z, y, x); resampled or permuted to the nearest axes.
+  LPS = `Canonical` + `Flip` 1, 2.
+- **Grid rule** (voxel count and where voxel 0 lands):
+  - MONAI: voxel 0's centre kept, `round((n-1) s/s' + 1)`.
+  - scipy zoom (TotalSegmentator): corners aligned, `round(n s/s')`.
+  - nnU-Net: `round(n s/s')`, extents aligned, B-spline 3, order 0 along z if anisotropy > 3.
+  - KonfAI `Resample`: extents aligned, `floor(n s/s')`.
+  - Nearest neighbour: half to even in torch `grid_sample`, up in ITK. Antialiasing: PIL/torchvision triangle,
+    skimage Gaussian `(s-1)/2`.
+- **Intensities**: clip, statistics over what, ddof (nnU-Net 0, KonfAI 1), int casts, scaling.
+- **Crops**: crop to non-zero, body mask, cascade crop (TotalSegmentator 2.18: always 20 mm), per-slice box.
+- **Window**: size, overlap, placement (nnU-Net spreads steps evenly), padding, blending, precision. Forks change
+  this (nnsyn: no Gaussian, fp16 accumulation; FastSurfer adds logits in fp16).
+- **Copies and folds**: nnU-Net mirrors the checkpoint's `inference_allowed_mirroring_axes`, whatever
+  `use_mirroring` says.
+- **Output**: argmax then nearest back, or nnU-Net's logits resampled back then `Argmax` in `final_transforms`;
+  label merges, components, instance ids; a synthesis's de-normalisation.
+- **Training**: loss, heads, patch, batch, optimiser, schedule, augmentations, data and its licence.
+- **A value read from the case** (FastSurfer's scale = 1/voxel size) cannot reach a network: fix it and name the
+  variant it equals (`--vox_size 1`).
+
+## Network and weights
+
+- nnU-Net: `plainconvunet.py` / `residualencoderunet.py` are weight-exact but cannot be subclassed from `model.py`:
+  compose `blocks.ResidualBlockD` + `_nnunet_common.build_unet_decoder`.
+- A network that pads itself or runs one whole window: `downsampling_factor()` returns `None`.
+- An intensity step or float de-normalisation can sit inside the network (it exports with it).
+- Keras `.h5` with h5py, no TensorFlow: layers under `model_weights` or root; auto-named layers sort by suffix;
+  conv kernel `permute(4, 3, 0, 1, 2)`; BN eps 1e-3.
+- Mamba's selective scan exports as an associative scan; checkpoint it for fine-tuning.
+- Docstring: weights' URL, hash, licence, training data and its licence.
+
+## Stages
+
+- A `Resample` inverted onto labels takes no `interpolation` (stated, it is used for the inverse too).
+- A stage used twice: `TensorCast#2`.
+- `UnNormalize` takes ints only. `Standardize` defaults to `inverse: true`: an input's ZScore needs `{inverse: false}`.
+- `Mask` names the source group on disk (`Volume_1`); in `final_transforms` it blocks Edge.
+- Every group read with the input's windows (a mask too) needs the input's shape-changing stages, or KonfAI stops
+  with "groups disagree on the patch grid".
+- Custom `Resample`: subclass it, target grid a `_DerivedGrid`, `patch_locality` WHOLE_VOLUME with a reason;
+  integer maps take the built-in's nearest. `transform_shape` gets spatial shapes only.
+- Every custom stage declares `patch_locality` (`konfai.data.transform.base`).
+
+## Windows, output, streaming
+
+- `patch_combine`: `Mean`, `Gaussian`, `Cosinus`, `Trim`; `None` is not a mean.
+- `full_precision_outputs = True`, or KonfAI blends in fp16 (2e-4).
+- Labels: `reduction: Vote` after `Argmax`. Output chain: `after_reduction_transforms`, inverses, `final_transforms`.
+- Streaming: KonfAI sweeps the axis where the window covers the least, and streams only if that is axis 0. Permute
+  inside the network, prove it on a case long along axis 0. A network needing every slice of another axis holds the
+  whole volume: say it does not stream.
+
+## Postprocessing that is not tensors
+
+In tensors where possible (authors' torch code verbatim), otherwise a Python stage from their code at their library
+version, checked decision by decision. Per window: in the network; per case: `final_transforms`. Data-dependent
+shapes cost Edge only. numba promotes to float64; `fastremap.renumber` numbers by first appearance.
+
+## Configs
+
+- `Evaluation.yml`: Dice per label; synthesis MAE/PSNR/SSIM in `Mask_0` (`dynamic_range` for MR).
+  `"inputs_evaluations"` in app.json.
+- `Uncertainty.yml` only with copies; fails on 2D today.
+- `Config.yml`: groups `Volume_0`, `Reference_0`. nnU-Net: CE + Dice, SGD Nesterov 0.99, wd 3e-5, Poly 1e-2 / 0.9.
+  Training-only aux heads dropped. Constant LR is `ConstantLR`. Instance methods: `"no_fine_tune"`. Say whether the
+  batch fits 10 GB.
+- `app.json`: terminology, volume types, `"models"`, `"tta"`, SPDX licence, `icon.png`, a description saying what
+  runs and what is left out.
+- Test-time copies: konfai-apps runs none by default; when the authors' default has copies, say the app differs.
+
+## Parameter-free export (C)
+
+`t.max()` not `t.amax()`; no boolean `torch.where`; Python loops unroll, keep the graph to hundreds of nodes; export
+and run in ONNX Runtime once before the benches.
