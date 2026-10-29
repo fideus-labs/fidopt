@@ -95,6 +95,8 @@ def main() -> None:
     p.add_argument("--backend", default="", help="the backend --edge's runner uses (ort, burn-wgpu, burn-cuda...)")
     p.add_argument("--timeout", type=float, default=3600, help="seconds a run may take (default: 3600)")
     p.add_argument("--out", type=Path, help="write every number as JSON")
+    p.add_argument("--keep", type=Path, help="keep every output as DIR/<case>/<run>.npy")
+    p.add_argument("--reference-from", type=Path, help="take the reference's outputs from a folder --keep wrote")
 
     p = commands.add_parser("check-app", help="Check that an app is a whole KonfAI app: every konfai-apps command on a case (appcheck.py).")
     p.add_argument("candidate", help="a method run as an app of FIDOPT_APPS (konfai_segmentation@<App>)")
@@ -145,7 +147,7 @@ def main() -> None:
     elif a.command == "compare":
         from .compare import compare
         sys.exit(0 if compare(a.reference, a.candidate, a.on[0], a.on[1:] or None, a.gpu, a.tolerance, a.repeat, a.streaming,
-                              a.edge, a.backend, a.timeout, a.out, a.candidate_args) else 1)
+                              a.edge, a.backend, a.timeout, a.out, a.candidate_args, a.keep, a.reference_from) else 1)
     elif a.command == "check-app":
         from .appcheck import check_app
         sys.exit(0 if check_app(a.candidate, *a.on, a.gpu, not a.no_fine_tune, a.out) else 1)

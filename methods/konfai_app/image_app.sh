@@ -46,7 +46,7 @@ from pathlib import Path
 import SimpleITK as sitk
 
 task, manifest, out = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
-images = sorted(p for p in (out / "app").rglob("*.mha") if "Evaluations" not in p.parts)
+images = sorted(p for p in (out / "app").rglob("*.mha") if "Evaluations" not in p.parts and p.name != "InferenceStack.mha")
 if len(images) != 1:
     sys.exit(f"the app wrote {len(images)} .mha files under {out / 'app'}, one image is expected")
 name, pixel = ("SEG.nii.gz", sitk.sitkInt32) if task == "segmentation" else ("SYN.nii.gz", sitk.sitkFloat32)
