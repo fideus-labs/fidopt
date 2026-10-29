@@ -192,6 +192,8 @@ class Case:
         return store if store.exists() else self.folder / relative
 
     def _optional(self, relative: str) -> Path | None:
+        if not relative:  # a file the case's kind has none of ("target" of a segmentation drawn from pairs)
+            return None
         path = self._path(relative)
         return path if path.exists() else None
 

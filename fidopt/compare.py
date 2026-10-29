@@ -25,8 +25,14 @@ is for.
 setting: ``"--tta 8"`` against a reference whose authors mirror the case eight times (a variant of the method that
 does), ``"--ensemble 1"`` against one fold.
 
-``--keep DIR`` keeps every output (``DIR/<case>/<run>.npy``) and ``--reference-from DIR`` takes the reference's from
-there instead of running it again, so a port is iterated without rerunning its reference.
+``--keep DIR`` keeps every output (``DIR/<case>/<run>.npz``, compressed, a label map in the smallest integer type that
+holds it) and ``--reference-from DIR`` takes the reference's from there instead of running it again, so a port is
+iterated without rerunning its reference; ``--reference-only`` runs the reference alone and keeps it.
+
+``--instances`` reads label maps as instance maps (one id per cell, in no set order): each of the candidate's
+instances takes the id of the reference's instance it overlaps most before voxels are counted apart.
+
+Two label maps that are both empty compare nothing: n/a, and a run where every case is n/a is not OK.
 
 ``--edge RUNNER`` runs the candidate once more on KonfAI Edge: RUNNER is ``konfai-edge-apps`` (or its path), given
 ``--backend`` when asked, and a copy of the app that carries its portable program, compiled by
@@ -103,6 +109,8 @@ def difference(kind: str, reference: np.ndarray, candidate: np.ndarray) -> dict:
         return {"error": f"shapes differ: {reference.shape} and {candidate.shape}"}
     if kind == "segmentation":
         a, b = reference.astype(np.int64).ravel(), candidate.astype(np.int64).ravel()
+        if not a.any() and not b.any():
+            return {"empty": "both maps are empty: nothing to compare"}
         apart = a != b
         n = int(max(a.max(), b.max())) + 1
         both = np.bincount(a[~apart], minlength=n)
@@ -123,6 +131,64 @@ def difference(kind: str, reference: np.ndarray, candidate: np.ndarray) -> dict:
     return {"mean_mm": float(d.mean()), "p99_mm": float(np.percentile(d, 99)), "max_mm": float(d.max())}
 
 
+def smallest(values: np.ndarray) -> np.ndarray:
+    """An integer map in the smallest integer type that holds its values (a label map read as int32 or int64 is mostly
+    uint8); anything else as it is."""
+    if values.size == 0 or values.dtype.kind not in "iub":
+        return values
+    return values.astype(np.result_type(np.min_scalar_type(int(values.min())), np.min_scalar_type(int(values.max()))))
+
+
+def matched(reference: np.ndarray, candidate: np.ndarray) -> np.ndarray:
+    """The candidate's instance map with each instance renumbered as the reference's instance it overlaps most (the
+    largest overlaps first, each reference id taken once); an instance matching none takes an id past the reference's."""
+    a, b = reference.astype(np.int64).ravel(), candidate.astype(np.int64).ravel()
+    both = (a > 0) & (b > 0)
+    pairs, counts = np.unique(np.stack([b[both], a[both]]), axis=1, return_counts=True)
+    lookup, taken = {0: 0}, set()
+    for i in np.argsort(-counts, kind="stable"):
+        own, theirs = int(pairs[0, i]), int(pairs[1, i])
+        if own not in lookup and theirs not in taken:
+            lookup[own] = theirs
+            taken.add(theirs)
+    ids, inverse = np.unique(b, return_inverse=True)
+    spare = iter(range(int(a.max(initial=0)) + 1, int(a.max(initial=0)) + 2 + len(ids)))
+    return np.array([lookup[int(i)] if int(i) in lookup else next(spare) for i in ids])[inverse].reshape(candidate.shape)
+
+
+# Run in FIDOPT_PORTABLE_PYTHON, whose wrapper sets its own PYTHONPATH: the caller's is appended (after KonfAI's) so that
+# an app importing its own requirements shows the compiler's refusal, not an import error; a refusal lists the stages
+# the compiler has no op for.
+COMPILE = """
+import os, sys, traceback, yaml
+sys.path += [p for p in os.environ.get("FIDOPT_CALLER_PYTHONPATH", "").split(os.pathsep) if p]
+from konfai import portable
+try:
+    portable.compile_prediction("Prediction.yml", models=sys.argv[1:], output="prediction.json")
+except Exception:
+    traceback.print_exc()
+    try:
+        known = set(portable.OP_MAP) | set(portable.PROGRAM_TRANSFORMS)
+        def stages(node):
+            if isinstance(node, dict):
+                for key, value in node.items():
+                    if str(key).endswith("transforms") and value:
+                        yield from (n for n, _ in portable.chain_items(value) if portable.base_name(n) not in known
+                                    and not portable.records_only(n) and not portable.is_save(n))
+                    else:
+                        yield from stages(value)
+            elif isinstance(node, list):
+                for value in node:
+                    yield from stages(value)
+        outside = sorted(set(stages(yaml.safe_load(open("Prediction.yml")))))
+        if outside:
+            print("stages outside OP_MAP: " + ", ".join(outside), file=sys.stderr)
+    except Exception:
+        pass
+    sys.exit(1)
+"""
+
+
 def compile_app(source: Path, copy: Path, images: list[Path], settings: list[str] = ()) -> subprocess.CompletedProcess:
     """A copy of the app at ``source`` that carries its portable program, prediction.json and its onnx, compiled by
     ``konfai.portable.compile_prediction`` in FIDOPT_PORTABLE_PYTHON from its Prediction.yml and the weights app.json
@@ -134,10 +200,12 @@ def compile_app(source: Path, copy: Path, images: list[Path], settings: list[str
     python = os.environ.get("FIDOPT_PORTABLE_PYTHON")
     if not python:
         raise SystemExit("compiling an app needs FIDOPT_PORTABLE_PYTHON, a Python whose KonfAI has konfai.portable")
-    shutil.copytree(source, copy, ignore=shutil.ignore_patterns("__pycache__"))
+    manifest = json.loads((source / "app.json").read_text())
+    weights = {(source / m).resolve() for m in manifest.get("models", [])}  # linked, not copied: hundreds of MB each
+    shutil.copytree(source, copy, ignore=shutil.ignore_patterns("__pycache__"),
+                    copy_function=lambda s, d: os.symlink(Path(s).resolve(), d) if Path(s).resolve() in weights else shutil.copy2(s, d))
     staged = copy / "Dataset" / "P000"
     staged.mkdir(parents=True)
-    manifest = json.loads((copy / "app.json").read_text())
     first = sitk.ReadImage(str(images[0]))
     for i, entry in enumerate(list(manifest.get("inputs", {}).values()) or images):
         if i < len(images):
@@ -163,9 +231,8 @@ def compile_app(source: Path, copy: Path, images: list[Path], settings: list[str
             node[keys[-1]] = yaml.safe_load(value)
         (copy / "Prediction.yml").write_text(yaml.safe_dump(config, sort_keys=False))
     models = manifest.get("models", [])
-    compiled = subprocess.run([python, "-c", "import sys; from konfai.portable import compile_prediction; "
-                               "compile_prediction('Prediction.yml', models=sys.argv[1:], output='prediction.json')", *models],
-                              cwd=copy, capture_output=True, text=True)
+    compiled = subprocess.run([python, "-c", COMPILE, *models], cwd=copy, capture_output=True, text=True,
+                              env={**os.environ, "FIDOPT_CALLER_PYTHONPATH": os.environ.get("PYTHONPATH", "")})
     shutil.rmtree(copy / "Dataset")
     return compiled
 
@@ -176,7 +243,10 @@ def refusal(stderr: str) -> str:
     if not lines:
         return "compile failed"
     last = max((i for i, line in enumerate(lines) if "Error" in line.split(":")[0]), default=len(lines) - 1)
-    return " ".join([lines[last].split(":", 1)[-1].strip(), *lines[last + 1:]]).strip()[-400:] or "compile failed"
+    said = " ".join([lines[last].split(":", 1)[-1].strip(), *lines[last + 1:]]).strip()[-400:] or "compile failed"
+    if lines[last].startswith(("ModuleNotFoundError", "ImportError")):  # the app's own code, not KonfAI's verdict
+        return f"the compiler's Python (FIDOPT_PORTABLE_PYTHON, with the caller's PYTHONPATH after its own) cannot import the app's code: {said}"
+    return said
 
 
 def compile_edge(candidate: str, folder: Path, case: Case, settings: list[str]) -> str | None:
@@ -205,18 +275,22 @@ def settings_of(arguments: str) -> list[str]:
 
 def compare(reference: str, candidate: str, dataset: str, names: list[str] | None, gpu: str = "0", tolerance: float | None = None,
             repeat: bool = False, streaming: bool = False, edge: str = "", backend: str = "", timeout: float = 3600,
-            out: Path | None = None, candidate_args: str = "", keep: Path | None = None, reference_from: Path | None = None) -> bool:
+            out: Path | None = None, candidate_args: str = "", keep: Path | None = None, reference_from: Path | None = None,
+            instances: bool = False, reference_only: bool = False) -> bool:
+    if reference_only and not keep:
+        raise SystemExit("--reference-only keeps the reference's outputs: give --keep DIR")
     kind = method_info(candidate).get("task", "registration")
     if method_info(reference).get("task", "registration") != kind:
         raise SystemExit(f"{reference} and {candidate} are not of one task")
     tolerance, key = DEFAULT_TOLERANCE[kind] if tolerance is None else tolerance, LIMIT[kind]
     report, passed = {"reference": reference, "candidate": candidate, "dataset": dataset, "task": kind, "tolerance": tolerance,
                       "measure": key, "cases": {}}, True
+    compared = False  # whether any case held the candidate to the reference (two empty maps hold nothing)
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
         tmp = Path(tmp)
         selected = cases(dataset, names)
         edge_apps = tmp / "edge-apps"
-        edge_refused = compile_edge(candidate, edge_apps, selected[0], settings_of(candidate_args)) if edge else None
+        edge_refused = compile_edge(candidate, edge_apps, selected[0], settings_of(candidate_args)) if edge and not reference_only else None
         if edge_refused:
             report["edge"] = edge_refused
             print(f"Edge: {edge_refused}", flush=True)
@@ -226,16 +300,20 @@ def compare(reference: str, candidate: str, dataset: str, names: list[str] | Non
             stored = (reference_from / case.name.replace("/", "_")) if reference_from else None
             runs = {}
             for label in ("reference", "reference again") if repeat else ("reference",):
-                if stored and (stored / f"{label.replace(' ', '_')}.npy").exists():  # a reference kept by an earlier --keep
-                    outputs[label] = np.load(stored / f"{label.replace(' ', '_')}.npy")
+                kept = next((p for p in (stored / f"{label.replace(' ', '_')}{x}" for x in (".npz", ".npy")) if p.exists()), None) if stored else None
+                if kept:  # a reference kept by an earlier --keep
+                    outputs[label] = np.load(kept)["values"] if kept.suffix == ".npz" else np.load(kept)
                     row[label] = {"from": str(stored)}
                 else:
+                    if stored:  # said, or a spread would silently mix a kept run with a new one
+                        print(f"{case.name}: {stored} keeps no {label}: it runs now", flush=True)
                     runs[label] = (reference, {})
             given = {"FIDOPT_APP_RUNNER_ARGS": candidate_args}  # konfai-apps infer's own options (--tta 8, --ensemble 1)
-            runs["candidate"] = (candidate, {**given, "KONFAI_STREAM_WORTH_THRESHOLD": "0"} if streaming else given)
-            if streaming:
+            if not reference_only:
+                runs["candidate"] = (candidate, {**given, "KONFAI_STREAM_WORTH_THRESHOLD": "0"} if streaming else given)
+            if streaming and not reference_only:
                 runs["candidate whole"] = (candidate, {**given, "KONFAI_STREAM_WORTH_THRESHOLD": "1e30"})
-            if edge and not edge_refused:
+            if edge and not edge_refused and not reference_only:
                 runs["candidate on edge"] = (candidate, {"FIDOPT_APPS": str(edge_apps), "FIDOPT_APP_RUNNER": edge,
                                                          "FIDOPT_APP_RUNNER_ARGS": f"{candidate_args} --backend {backend}" if backend else candidate_args})
             for label, (method, more) in runs.items():
@@ -250,16 +328,16 @@ def compare(reference: str, candidate: str, dataset: str, names: list[str] | Non
                     outputs[label] = values
                     if keep:
                         (keep / case.name.replace("/", "_")).mkdir(parents=True, exist_ok=True)
-                        np.save(keep / case.name.replace("/", "_") / f"{label.replace(' ', '_')}.npy", values)
+                        np.savez_compressed(keep / case.name.replace("/", "_") / f"{label.replace(' ', '_')}.npz", values=smallest(values))
             limit, dice_floor = tolerance, 1.0
             if "reference again" in outputs and "reference" in outputs:
                 row["reference spread"] = difference(kind, outputs["reference"], outputs["reference again"])
                 limit = max(tolerance, 2 * row["reference spread"].get(key, 0.0))
                 dice_floor = row["reference spread"].get("dice_min_large", 1.0) - 0.01  # a tool that moves its own structures
-            checks = [("candidate", "reference", limit)]
-            if streaming:
+            checks = [] if reference_only else [("candidate", "reference", limit)]
+            if streaming and not reference_only:
                 checks.append(("candidate whole", "candidate", 0.0))
-            if edge and not edge_refused:
+            if edge and not edge_refused and not reference_only:
                 checks.append(("candidate on edge", "candidate", tolerance))
             for this, against, bound in checks:
                 if this not in outputs or against not in outputs:
@@ -267,7 +345,13 @@ def compare(reference: str, candidate: str, dataset: str, names: list[str] | Non
                     row[f"{this} vs {against}"] = {"error": f"no output from {this if this not in outputs else against}"}
                     passed &= whole_did_not_fit
                     continue
-                d = difference(kind, outputs[against], outputs[this])
+                given = matched(outputs[against], outputs[this]) if instances and kind == "segmentation" else outputs[this]
+                d = difference(kind, outputs[against], given)
+                if "empty" in d:  # n/a: neither passes nor fails
+                    d["matches"] = None
+                    row[f"{this} vs {against}"] = d
+                    continue
+                compared |= this == "candidate"
                 d["matches"] = "error" not in d and d[key] <= bound and d.get("dice_min_large", 1.0) >= min(DICE_LARGE, dice_floor)
                 d["limit"] = bound
                 row[f"{this} vs {against}"] = d
@@ -275,14 +359,17 @@ def compare(reference: str, candidate: str, dataset: str, names: list[str] | Non
             report["cases"][case.name] = row
             print(f"{case.name}: " + "; ".join(f"{k} {_short(v, key)}" for k, v in row.items()), flush=True)
     passed &= not edge_refused
-    report["matches"] = passed
+    verdict = "OK" if passed and (compared or reference_only) else "FAILED" if not passed else "n/a: every case's maps are empty, choose cases with structures"
+    report["matches"] = verdict == "OK"
     if out:
         out.write_text(json.dumps(report, indent=1))
-    print("OK" if passed else "FAILED")
-    return passed
+    print(f"reference kept in {keep}" if reference_only else verdict)
+    return verdict == "OK"
 
 
 def _short(value: dict, key: str) -> str:
+    if "empty" in value:
+        return f"n/a ({value['empty']})"
     if "error" in value:
         return f"error: {str(value['error'])[-160:]}"
     if "matches" in value:
