@@ -1,0 +1,56 @@
+# The benches
+
+Both take the app from `FIDOPT_APPS` (nothing published) and run on the remote in
+`<private>`, never its `/tmp` (a quota shared with the campaign, invisible to `df`), on the
+CPU while the campaign holds the GPU. Environment: `FIDOPT_KONFAI_PYTHON` (branch KonfAI first on PYTHONPATH when a
+port needs it), `FIDOPT_PORTABLE_PYTHON` (`tools/portable-python`), `konfai-edge-apps` (`tools/bin/`,
+`ORT_DYLIB_PATH`), `FIDOPT_EDGE_MEMORY_BUDGET=8G`.
+
+## References
+
+- Too big for the disk: layer the venv. `python -m venv --without-pip` at
+  `$HOME/.cache/baselines-konfai/<name>-<version>/venv`, a `.pth` to the konfai_app venv's site-packages, the
+  authors' package `pip install --no-deps --target`, then the dependencies their imports still miss (diff their
+  `environment.txt` against `pip freeze`; nnU-Net's trainer discovery imports matplotlib, seaborn, sklearn, pandas,
+  monai), `touch venv/.ready`. REPORT.md says which versions ran.
+- One reference at a time: `compare --reference-only --keep`, delete its environment, next.
+- MONAI on CPU: override `{"checkpointloader#map_location": "@device", "dataloader#num_workers": 0}`. Scripts calling
+  nnU-Net need an `if __name__ == "__main__"` guard.
+- Never put a port's extra site on PYTHONPATH for a reference run (it leaks into the pinned environment).
+- Memory: no 6G cap on references (TotalSegmentator 10-30 GB); large nnU-Nets: `check-app --no-fine-tune` on CPU.
+- Disk: `--tmp-dir` copies the app with weights; KonfAI decompresses into `$HOME/.cache/konfai/decompressed/`. The
+  campaign may rebuild a shared venv mid-run: copy what you need.
+- Recipe (c) for nnU-Net: the plans' `resampling_fn_data_kwargs.order` and a patched
+  `compute_steps_for_sliding_window` (`.konfai-app-pilot/nnsyn/work/refvar.sh`); TotalSegmentator without its crop
+  (`.konfai-app-pilot/nnunet/work/ts_variant.py`). Their outputs go to `--reference-from`.
+
+## `fidopt compare REFERENCE CANDIDATE --on DATASET [CASE ...]`
+
+| level | runs | held to | limit |
+|---|---|---|---|
+| port | candidate (`--candidate-args "--tta 3"`) | reference (`--repeat`: twice its spread if larger) | seg: 0.1 % voxels apart, structures > 1000 voxels at Dice 0.98; synthesis: relative L2 1e-3; registration: p99 0.1 mm |
+| `--streaming` | candidate streamed, then whole | each other | same |
+| `--edge RUNNER` | compiled program | candidate | same; a refusal names stages outside `OP_MAP` |
+
+Options: `--keep DIR`, `--reference-from DIR`, `--reference-only`, `--instances` (match instances by overlap). Two
+empty maps are n/a.
+
+## `fidopt check-app CANDIDATE --on DATASET CASE`
+
+Every feature once: app.json, configs, weights, infer, eval (one finite score), uncertainty, `--ensemble 1`, `--tta`,
+show, fine-tune one epoch, Edge compile and run. `--out` is written after every line; logs in `<out>-logs/`. A killed
+command says "killed (memory)".
+
+## Reading the results
+
+- Few voxels apart, on boundaries, large structures > 0.98: faithful.
+- Over the limit but on boundaries: usually a missing piece; attribute it with recipe (c). Thin structures move with
+  any input change: measure the reference's sensitivity.
+- Apart inside structures: a stage differs; find it (A.8).
+- Float 1e-4 apart, Edge closer than the port: `full_precision_outputs` missing.
+- Streamed vs whole apart: KonfAI bug, report it. Edge apart: `DIVERGENCES.md`, else an Edge bug.
+- An Edge refusal names the first blocker only: export the network alone to see the rest.
+- Timings on a contended CPU vary 2-3×: peak RAM is the reliable number.
+
+Not yet in the benches: `--reference-variant`, a sensitivity jitter, "one window, nothing to stream", "the network
+exports alone", per-run memory caps, a final verdict line after `--reference-only`, the head of a candidate's error.
