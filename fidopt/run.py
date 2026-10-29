@@ -226,7 +226,7 @@ def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> t
 def channels(path, have: list[str], want: list[str], folder: Path) -> Path:
     """What a method reads of a multi-channel image: the channels it names (``want``, of the image's ``have``), in its
     order, written as NIfTI in ``folder``, one channel as a scalar image; the image as it is when it reads them all."""
-    if not have or list(want) == list(have):
+    if not have or not want or list(want) == list(have):  # a method that names no channels reads the image as it is
         return store.nifti(path, folder)
     image, out = store.read(path), folder / f"{'_'.join(want)}.nii.gz"
     folder.mkdir(parents=True, exist_ok=True)
