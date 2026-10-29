@@ -6,7 +6,8 @@
   (SimpleITK), read it back with their reader from bytes (`nib.Nifti1Image.from_bytes`), call their functions. The
   way back too (FastSurfer: mgz → NIfTI → SimpleITK nearest; float32 headers can flip nearest ties).
 - **Orientation**: RAS/LPS/LIA, nibabel (i, j, k) vs ITK (z, y, x); resampled or permuted to the nearest axes.
-  LPS = `Canonical` + `Flip` 1, 2.
+  LPS = `Canonical` + `Flip` 1, 2. nnU-Net and TotalSegmentator permute (`as_closest_canonical`): use the
+  `NearestCanonical` stage of the TotalSegmentator ports; `Canonical` resamples a tilted CT (6.4 % apart).
 - **Grid rule** (voxel count and where voxel 0 lands):
   - MONAI: voxel 0's centre kept, `round((n-1) s/s' + 1)`.
   - scipy zoom (TotalSegmentator): corners aligned, `round(n s/s')`.
@@ -48,6 +49,9 @@
 - Custom `Resample`: subclass it, target grid a `_DerivedGrid`, `patch_locality` WHOLE_VOLUME with a reason;
   integer maps take the built-in's nearest. `transform_shape` gets spatial shapes only.
 - Every custom stage declares `patch_locality` (`konfai.data.transform.base`).
+- Two resamplings (TotalSegmentator's zoom, then nnU-Net's): the argmax happens in the inner inverse
+  (`NnunetResample(argmax: true)`), and nnU-Net sizes its grid from the header's exact spacing.
+- TotalSegmentator sub-tasks: generate the port from `.konfai-app-pilot/tssub/work/gen.py` (one spec per task).
 
 ## Windows, output, streaming
 

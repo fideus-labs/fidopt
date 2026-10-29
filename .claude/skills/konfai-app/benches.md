@@ -2,7 +2,7 @@
 
 Both take the app from `FIDOPT_APPS` (nothing published) and run on the remote in
 `/home/vorps/fidopt-agents/<slug>/`, never its `/tmp` (a quota shared with the campaign, invisible to `df`), on the
-CPU while the campaign holds the GPU. Environment: `FIDOPT_KONFAI_PYTHON` (branch KonfAI first on PYTHONPATH when a
+CPU while the campaign holds the GPU: `--gpu cpu` always (the default only when `CUDA_VISIBLE_DEVICES` is empty). Environment: `FIDOPT_KONFAI_PYTHON` (branch KonfAI first on PYTHONPATH when a
 port needs it), `FIDOPT_PORTABLE_PYTHON` (`tools/portable-python`), `konfai-edge-apps` (`tools/bin/`,
 `ORT_DYLIB_PATH`), `FIDOPT_EDGE_MEMORY_BUDGET=8G`.
 
@@ -17,7 +17,10 @@ port needs it), `FIDOPT_PORTABLE_PYTHON` (`tools/portable-python`), `konfai-edge
 - MONAI on CPU: override `{"checkpointloader#map_location": "@device", "dataloader#num_workers": 0}`. Scripts calling
   nnU-Net need an `if __name__ == "__main__"` guard.
 - Never put a port's extra site on PYTHONPATH for a reference run (it leaks into the pinned environment).
-- Memory: no 6G cap on references (TotalSegmentator 10-30 GB); large nnU-Nets: `check-app --no-fine-tune` on CPU.
+- Memory: no 6G cap on references (TotalSegmentator 10-30 GB). A port's cap needs `MemorySwapMax=0` too, or it
+  swaps. On the CPU: `--no-fine-tune` for any large network or volume, `--timeout` of 4 h for 0.5-0.75 mm volumes.
+- A monkeypatch never reaches nnU-Net's workers (Python 3.14 forkserver): patch through `sitecustomize.py`
+  (`.konfai-app-pilot/tssub/work/varsite/`).
 - Disk: `--tmp-dir` copies the app with weights; KonfAI decompresses into `$HOME/.cache/konfai/decompressed/`. The
   campaign may rebuild a shared venv mid-run: copy what you need.
 - Recipe (c) for nnU-Net: the plans' `resampling_fn_data_kwargs.order` and a patched

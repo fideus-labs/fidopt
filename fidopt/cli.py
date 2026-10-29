@@ -9,6 +9,9 @@ from pathlib import Path
 from . import __version__
 from .corpus import datasets, results
 
+# a shell that hid every GPU (CUDA_VISIBLE_DEVICES set and empty) keeps them hidden: --gpu then defaults to the CPU
+GPU = "cpu" if os.environ.get("CUDA_VISIBLE_DEVICES") == "" else "0"
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="fidopt", description=__doc__)
@@ -47,7 +50,7 @@ def main() -> None:
     p.add_argument("method", help="methods/<name>, <name>@<variant>, or identity")
     p.add_argument("dataset", choices=datasets())
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
-    p.add_argument("--gpu", default="0", help="the GPU the method may use, or 'cpu' (default: 0)")
+    p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--machine", default=machine, help=f"results/<machine>/ (default: $FIDOPT_MACHINE, else the folder whose machine.json lists this host, else {machine})")
     p.add_argument("--timeout", type=float, default=3600, help="seconds a case may take (default: 3600)")
     p.add_argument("--images", action="store_true",
@@ -86,7 +89,7 @@ def main() -> None:
     p.add_argument("reference", help="what the candidate must reproduce: the adapter of the authors' tool, or the app that wraps it")
     p.add_argument("candidate", help="the port, a KonfAI app (FIDOPT_APPS names a local folder of apps)")
     p.add_argument("--on", nargs="+", required=True, metavar=("DATASET", "CASE"), help="a dataset, and cases of it (default: its test cases)")
-    p.add_argument("--gpu", default="0", help="the GPU both may use, or 'cpu' (default: 0)")
+    p.add_argument("--gpu", default=GPU, help="the GPU both may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--tolerance", type=float, help="the share of voxels apart, the relative L2, or the 99th percentile in mm the candidate may reach")
     p.add_argument("--repeat", action="store_true", help="run the reference twice: a tool that does not repeat itself is held to its own spread")
     p.add_argument("--streaming", action="store_true", help="run the candidate streamed and whole: both must write the same values")
@@ -103,7 +106,7 @@ def main() -> None:
     p = commands.add_parser("check-app", help="Check that an app is a whole KonfAI app: every konfai-apps command on a case (appcheck.py).")
     p.add_argument("candidate", help="a method run as an app of FIDOPT_APPS (konfai_segmentation@<App>)")
     p.add_argument("--on", nargs=2, required=True, metavar=("DATASET", "CASE"))
-    p.add_argument("--gpu", default="0", help="the GPU it may use, or 'cpu' (default: 0)")
+    p.add_argument("--gpu", default=GPU, help="the GPU it may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--no-fine-tune", action="store_true", help="leave out the fine-tuning check")
     p.add_argument("--out", type=Path, help="write the report as JSON")
 
@@ -112,7 +115,7 @@ def main() -> None:
     p.add_argument("--family", required=True, help="a family of datasets/families.json")
     p.add_argument("--try", dest="tries", action="append", required=True, metavar="LABEL=SETTINGS",
                    help="a setting to compare, given to the adapter as FIDOPT_SETTINGS (repeatable)")
-    p.add_argument("--gpu", default="0", help="the GPU the method may use, or 'cpu' (default: 0)")
+    p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--timeout", type=float, default=1800, help="seconds a pair may take (default: 1800)")
 
     p = commands.add_parser("table", help="Print the boards of these datasets from the results.")
