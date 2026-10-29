@@ -19,8 +19,12 @@ and reads what it wrote. Each line says ok, FAILED or n/a with why:
 - **settings**: ``konfai-apps show``, what ``--set`` tunes;
 - **fine-tune**: ``konfai-apps fine-tune`` for one epoch on the case, staged as Config.yml's groups, then the new app's
   inference;
-- **Edge**: the portable program compiled (``konfai.portable.compile_prediction`` in FIDOPT_PORTABLE_PYTHON), or the
+- **Edge**: the portable program compiled (``konfai.portable.compile_prediction`` in FIDOPT_PORTABLE_PYTHON), and run
+  once on the case by FIDOPT_EDGE_RUNNER (konfai-edge-apps, given FIDOPT_EDGE_ARGS, ``--backend ort`` by default), or the
   stage that keeps it from compiling.
+
+The KonfAI that runs is FIDOPT_KONFAI_PYTHON's (the konfai_app venv's by default, with the caller's PYTHONPATH): its
+version is the first line. ``--out`` also keeps every command's log in ``<out>-logs/``.
 
 Its numbers are fidopt compare's business: this checks that every feature runs and writes something sound. The case
 is a working copy: nothing it trains is kept. The verdict ends with OK or FAILED.
@@ -28,6 +32,7 @@ is a working copy: nothing it trains is kept. The verdict ends with OK or FAILED
 import json
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -145,11 +150,18 @@ def check_app(candidate: str, dataset: str, name: str, gpu: str = "0", fine_tune
         problems.append("no terminology")
     report("app.json", not problems, "; ".join(problems))
 
+    python = os.environ.get("FIDOPT_KONFAI_PYTHON") or str(METHODS / "konfai_app" / "venv" / "bin" / "python")
+    probe = subprocess.run([python, "-c", "import konfai, konfai.main, konfai.utils.runtime as r; "
+                            "print(getattr(konfai, '__version__', '?'), konfai.__file__); "
+                            "print('--check' in open(konfai.main.__file__).read()); print(hasattr(r, 'save_weights'))"],
+                           capture_output=True, text=True)
+    lines = probe.stdout.split("\n")
+    version, can_check, safetensors = (lines[0], lines[1] == "True", lines[2] == "True") if len(lines) > 2 else (probe.stderr.strip()[-200:], False, False)
+    report("KonfAI", probe.returncode == 0 or None, f"{version} (FIDOPT_KONFAI_PYTHON={python})")
+
     stacks = len(models) > 1 or int(manifest.get("tta", 0)) > 0
     needed = {"Prediction.yml": True, "Evaluation.yml": True, "Uncertainty.yml": stacks, "Config.yml": bool(models)}
     workflow = {"Prediction.yml": "PREDICTION", "Evaluation.yml": "EVALUATION", "Uncertainty.yml": "EVALUATION", "Config.yml": "TRAIN"}
-    konfai = Path(os.environ.get("FIDOPT_KONFAI_APPS") or METHODS / "konfai_app" / "venv" / "bin" / "konfai-apps").with_name("konfai")
-    can_check = konfai.exists() and "--check" in subprocess.run([str(konfai), "PREDICTION", "--help"], capture_output=True, text=True).stdout
     for file, need in needed.items():
         if not (folder / file).exists():
             report(file, False if need else None, "missing" if need else "nothing to stack" if file == "Uncertainty.yml" else "no weights to fine-tune")
@@ -158,15 +170,18 @@ def check_app(candidate: str, dataset: str, name: str, gpu: str = "0", fine_tune
             report(file, True, "present; this KonfAI has no --check")
             continue
         with tempfile.TemporaryDirectory() as tmp:
-            checked = subprocess.run([str(konfai), workflow[file], "--check", "-c", str(folder / file)], cwd=tmp, capture_output=True, text=True)
+            checked = subprocess.run([python, "-c", "import sys; from konfai.main import main; sys.argv[0] = 'konfai'; main()",
+                                      workflow[file], "--check", "-c", str(folder / file)], cwd=tmp, capture_output=True, text=True)
         report(file, checked.returncode == 0, (checked.stdout + checked.stderr).strip().splitlines()[-1] if checked.returncode else "")
 
     if models:
         pickles = [m for m in models if not m.endswith(".safetensors")]
         convert = folder / "convert.py"
         hashed = convert.exists() and re.search(r"\b[0-9a-f]{64}\b", convert.read_text())
-        report("weights", not pickles and bool(hashed),
-               "; ".join([f"{pickles} not safetensors"] * bool(pickles) + ["no convert.py checking the published weights' SHA-256"] * (not hashed)))
+        # .pt is all a KonfAI without a safetensors writer (#282) can ship: said, not failed
+        ok = False if not hashed else True if not pickles else None if not safetensors else False
+        report("weights", ok, "; ".join(([f"{pickles} not safetensors" + ("" if safetensors else ": this KonfAI has no safetensors writer (#282)")] if pickles else [])
+                                       + ["no convert.py checking the published weights' SHA-256"] * (not hashed)))
     else:
         report("weights", None, "a model without weights")
 
@@ -188,7 +203,8 @@ def check_app(candidate: str, dataset: str, name: str, gpu: str = "0", fine_tune
             reference = reference_in_app_ids(case, manifest, tmp / "given")
             terminology = manifest.get("terminology", {})
             arguments = ["infer", str(folder), "-i", str(image), "-o", str(tmp / "infer"), "--tmp-dir", str(tmp / "work")]
-            code, tail = konfai_apps(arguments + ["-uncertainty"] * stacks, tmp / "infer.log", gpu)
+            copies = ["--tta", str(manifest["tta"])] if stacks and len(models) <= 1 else []  # a stack made of test-time copies alone
+            code, tail = konfai_apps(arguments + ["-uncertainty"] * stacks + copies, tmp / "infer.log", gpu)
             written = images(tmp / "infer")
             source = sitk.ReadImage(str(image))
             inferred = report("infer", code == 0 and len(written) == 1 and not (why := sound(kind, written[0], source, terminology)),
@@ -237,10 +253,27 @@ def check_app(candidate: str, dataset: str, name: str, gpu: str = "0", fine_tune
         if os.environ.get("FIDOPT_PORTABLE_PYTHON"):
             paths = [case.fixed, case.moving] if kind == "registration" else [case.image]
             compiled = compile_app(folder, tmp / "edge" / entry, [store.nifti(path, tmp / "given") for path in paths])
-            report("Edge", compiled.returncode == 0, "compiled: fidopt compare --edge holds it to KonfAI" if compiled.returncode == 0
-                   else refusal(compiled.stderr))
+            runner = os.environ.get("FIDOPT_EDGE_RUNNER")  # konfai-edge-apps: the program run once on the case
+            if compiled.returncode or not runner:
+                report("Edge", compiled.returncode == 0, refusal(compiled.stderr) if compiled.returncode
+                       else "compiled, not run: set FIDOPT_EDGE_RUNNER to konfai-edge-apps; fidopt compare --edge holds it to KonfAI")
+            else:
+                given = [str(store.nifti(path, tmp / "given")) for path in paths]
+                with open(tmp / "edge.log", "w") as stream:
+                    code = subprocess.run([runner, "infer", str(tmp / "edge" / entry), *[a for g in given for a in ("-i", g)], "-o", str(tmp / "edge-out"),
+                                           *os.environ.get("FIDOPT_EDGE_ARGS", "--backend ort").split()], stdout=stream, stderr=subprocess.STDOUT).returncode
+                written = images(tmp / "edge-out")
+                why = sound(kind, written[0], sitk.ReadImage(given[0]), manifest.get("terminology", {})) if code == 0 and len(written) == 1 else None
+                report("Edge", code == 0 and len(written) == 1 and not why,
+                       why or ("compiled and run by KonfAI Edge: fidopt compare --edge holds it to KonfAI" if code == 0 and len(written) == 1
+                               else " | ".join((tmp / "edge.log").read_text(errors="replace").strip().splitlines()[-2:])[-300:]))
         else:
             report("Edge", False, "not checked: set FIDOPT_PORTABLE_PYTHON to a Python whose KonfAI has konfai.portable")
+        if out:  # every command's log, for the lines that failed
+            logs = out.with_name(out.stem + "-logs")
+            logs.mkdir(parents=True, exist_ok=True)
+            for log in tmp.glob("*.log"):
+                shutil.copy(log, logs / log.name)
     if out:
         out.write_text(json.dumps({"candidate": candidate, "dataset": dataset, "case": name, "lines": report.lines, "whole": report.passed}, indent=1))
     print("OK" if report.passed else "FAILED")

@@ -7,7 +7,7 @@ import numpy as np
 import SimpleITK as sitk
 
 from fidopt.appcheck import _numbers, sound, stage_training
-from fidopt.compare import boundary, difference, refusal
+from fidopt.compare import boundary, difference, refusal, settings_of
 
 
 def test_a_label_map_apart_on_one_boundary_voxel():
@@ -100,6 +100,11 @@ konfai.utils.errors.ConfigError:
 """
     assert refusal(stderr).startswith("[Config] the model's module 'Segmentation' reads") and refusal(stderr).endswith("(konfai-apps infer).")
     assert refusal("") == "compile failed"
+
+
+def test_the_settings_of_konfai_apps_arguments():
+    assert settings_of("--tta 3 --set sigma=0.55 --set=a.b=1") == ["sigma=0.55", "a.b=1"]
+    assert settings_of("") == []
 
 
 if __name__ == "__main__":

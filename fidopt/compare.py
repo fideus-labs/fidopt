@@ -25,10 +25,14 @@ is for.
 setting: ``"--tta 8"`` against a reference whose authors mirror the case eight times (a variant of the method that
 does), ``"--ensemble 1"`` against one fold.
 
+``--keep DIR`` keeps every output (``DIR/<case>/<run>.npy``) and ``--reference-from DIR`` takes the reference's from
+there instead of running it again, so a port is iterated without rerunning its reference.
+
 ``--edge RUNNER`` runs the candidate once more on KonfAI Edge: RUNNER is ``konfai-edge-apps`` (or its path), given
 ``--backend`` when asked, and a copy of the app that carries its portable program, compiled by
 ``konfai.portable.compile_prediction`` in FIDOPT_PORTABLE_PYTHON (a Python whose KonfAI has it). Its output is held
-to the candidate's, under the same tolerance.
+to the candidate's, under the same tolerance. The program is compiled at the candidate's ``--set`` settings; a compile
+the compiler refuses is reported as the Edge level's failure, and the other levels still run.
 
 Every run's time and memory are reported. The verdict ends with OK or FAILED; ``--out`` writes every number as JSON.
 """
@@ -119,12 +123,14 @@ def difference(kind: str, reference: np.ndarray, candidate: np.ndarray) -> dict:
     return {"mean_mm": float(d.mean()), "p99_mm": float(np.percentile(d, 99)), "max_mm": float(d.max())}
 
 
-def compile_app(source: Path, copy: Path, images: list[Path]) -> subprocess.CompletedProcess:
+def compile_app(source: Path, copy: Path, images: list[Path], settings: list[str] = ()) -> subprocess.CompletedProcess:
     """A copy of the app at ``source`` that carries its portable program, prediction.json and its onnx, compiled by
     ``konfai.portable.compile_prediction`` in FIDOPT_PORTABLE_PYTHON from its Prediction.yml and the weights app.json
     names. The compiler builds the workflow, so the case's images are staged as the inputs konfai-apps stages
     (``Dataset/P000/Volume_0``...), then taken away; it writes the config's defaults back, hence the copy.
-    FIDOPT_EDGE_MEMORY_BUDGET gives the program the machine's memory budget (KonfAI Edge's default is 4 GiB)."""
+    FIDOPT_EDGE_MEMORY_BUDGET gives the program the machine's memory budget (KonfAI Edge's default is 4 GiB);
+    ``settings`` are konfai-apps' ``--set`` lines, written into the copy's Prediction.yml so that the program is the
+    setting the candidate runs at (a dotted path from ``Predictor``, or a bare key of the model)."""
     python = os.environ.get("FIDOPT_PORTABLE_PYTHON")
     if not python:
         raise SystemExit("compiling an app needs FIDOPT_PORTABLE_PYTHON, a Python whose KonfAI has konfai.portable")
@@ -140,9 +146,21 @@ def compile_app(source: Path, copy: Path, images: list[Path]) -> subprocess.Comp
             constant = sitk.Image(first.GetSize(), sitk.sitkUInt8) + int(entry.get("default", "ones") != "zeros")
             constant.CopyInformation(first)
             sitk.WriteImage(constant, str(staged / f"Volume_{i}.mha"))
-    if budget := os.environ.get("FIDOPT_EDGE_MEMORY_BUDGET"):  # the machine's budget ("12G"), not the method's: the copy's only
+    budget = os.environ.get("FIDOPT_EDGE_MEMORY_BUDGET")  # the machine's budget ("12G"), not the method's: the copy's only
+    if budget or settings:
         config = yaml.safe_load((copy / "Prediction.yml").read_text())
-        config["Predictor"]["Dataset"]["memory_budget"] = budget
+        if budget:
+            config["Predictor"]["Dataset"]["memory_budget"] = budget
+        for line in settings:
+            path, value = line.split("=", 1)
+            keys = path.split(".")
+            if len(keys) == 1:  # a bare key is the model's, as konfai-apps reads it
+                model = config["Predictor"]["Model"]
+                keys = ["Predictor", "Model", next(k for k in model if k != "classpath"), path]
+            node = config
+            for k in keys[:-1]:
+                node = node.setdefault(k, {})
+            node[keys[-1]] = yaml.safe_load(value)
         (copy / "Prediction.yml").write_text(yaml.safe_dump(config, sort_keys=False))
     models = manifest.get("models", [])
     compiled = subprocess.run([python, "-c", "import sys; from konfai.portable import compile_prediction; "
@@ -161,23 +179,33 @@ def refusal(stderr: str) -> str:
     return " ".join([lines[last].split(":", 1)[-1].strip(), *lines[last + 1:]]).strip()[-400:] or "compile failed"
 
 
-def compile_edge(candidate: str, folder: Path, case: Case) -> Path:
-    """``folder``, a folder of apps holding the candidate (from FIDOPT_APPS) compiled for KonfAI Edge on the case."""
+def compile_edge(candidate: str, folder: Path, case: Case, settings: list[str]) -> str | None:
+    """The candidate (from FIDOPT_APPS) compiled for KonfAI Edge on the case into ``folder``, a folder of apps; None,
+    or why the compiler refused it."""
     name = app(candidate)[0].split(":")[-1]
     source = Path(os.environ.get("FIDOPT_APPS", "")) / name
     if not (source / "app.json").exists():
         raise SystemExit(f"--edge compiles a local app: {source} holds no app.json (FIDOPT_APPS names the folder of apps)")
     paths = [case.fixed, case.moving] if method_info(candidate).get("task") == "registration" else [case.image]
     images = [store.nifti(path, folder / "given") for path in paths]
-    compiled = compile_app(source, folder / name, images)
-    if compiled.returncode:
-        raise SystemExit(f"{name} does not compile for KonfAI Edge: {refusal(compiled.stderr)}")
-    return folder
+    compiled = compile_app(source, folder / name, images, settings)
+    return f"does not compile for KonfAI Edge: {refusal(compiled.stderr)}" if compiled.returncode else None
+
+
+def settings_of(arguments: str) -> list[str]:
+    """The ``--set`` lines of konfai-apps arguments ("--set a=1 --set=b=2")."""
+    words, out = arguments.split(), []
+    for i, word in enumerate(words):
+        if word == "--set" and i + 1 < len(words):
+            out.append(words[i + 1])
+        elif word.startswith("--set="):
+            out.append(word[len("--set="):])
+    return out
 
 
 def compare(reference: str, candidate: str, dataset: str, names: list[str] | None, gpu: str = "0", tolerance: float | None = None,
             repeat: bool = False, streaming: bool = False, edge: str = "", backend: str = "", timeout: float = 3600,
-            out: Path | None = None, candidate_args: str = "") -> bool:
+            out: Path | None = None, candidate_args: str = "", keep: Path | None = None, reference_from: Path | None = None) -> bool:
     kind = method_info(candidate).get("task", "registration")
     if method_info(reference).get("task", "registration") != kind:
         raise SystemExit(f"{reference} and {candidate} are not of one task")
@@ -187,30 +215,42 @@ def compare(reference: str, candidate: str, dataset: str, names: list[str] | Non
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
         tmp = Path(tmp)
         selected = cases(dataset, names)
-        edge_apps = compile_edge(candidate, tmp / "edge-apps", selected[0]) if edge else None
+        edge_apps = tmp / "edge-apps"
+        edge_refused = compile_edge(candidate, edge_apps, selected[0], settings_of(candidate_args)) if edge else None
+        if edge_refused:
+            report["edge"] = edge_refused
+            print(f"Edge: {edge_refused}", flush=True)
         for case in selected:
             row, folder = {}, tmp / case.name.replace("/", "_")
-            runs = {"reference": (reference, {})}
-            if repeat:
-                runs["reference again"] = (reference, {})
+            outputs = {}
+            stored = (reference_from / case.name.replace("/", "_")) if reference_from else None
+            runs = {}
+            for label in ("reference", "reference again") if repeat else ("reference",):
+                if stored and (stored / f"{label.replace(' ', '_')}.npy").exists():  # a reference kept by an earlier --keep
+                    outputs[label] = np.load(stored / f"{label.replace(' ', '_')}.npy")
+                    row[label] = {"from": str(stored)}
+                else:
+                    runs[label] = (reference, {})
             given = {"FIDOPT_APP_RUNNER_ARGS": candidate_args}  # konfai-apps infer's own options (--tta 8, --ensemble 1)
             runs["candidate"] = (candidate, {**given, "KONFAI_STREAM_WORTH_THRESHOLD": "0"} if streaming else given)
             if streaming:
                 runs["candidate whole"] = (candidate, {**given, "KONFAI_STREAM_WORTH_THRESHOLD": "1e30"})
-            if edge:
+            if edge and not edge_refused:
                 runs["candidate on edge"] = (candidate, {"FIDOPT_APPS": str(edge_apps), "FIDOPT_APP_RUNNER": edge,
                                                          "FIDOPT_APP_RUNNER_ARGS": f"{candidate_args} --backend {backend}" if backend else candidate_args})
-            outputs = {}
             for label, (method, more) in runs.items():
                 cost, values, log = output(method, case, folder / label.replace(" ", "_"), gpu, timeout, more)
                 row[label] = {k: cost[k] for k in ("seconds", "ram_mb", "vram_mb", "error") if k in cost}
-                if label == "candidate" and streaming:  # KonfAI says once why a case is held whole
-                    held = re.search(r"takes the whole-volume path: (.+?)(?: Reported once|$)", log, re.M)
+                if label == "candidate" and streaming:  # KonfAI says once why a case is held whole, or a stage materialises it
+                    held = re.search(r"takes the whole-volume path: (.+?)(?: Reported once|$)|((?:\S+ )?(?:is materialized whole|cannot be read as a region).*)$", log, re.M)
                     row[label]["streamed"] = held is None
                     if held:
-                        row[label]["held whole because"] = held.group(1).strip()
+                        row[label]["held whole because"] = (held.group(1) or held.group(2)).strip()[:300]
                 if values is not None:
                     outputs[label] = values
+                    if keep:
+                        (keep / case.name.replace("/", "_")).mkdir(parents=True, exist_ok=True)
+                        np.save(keep / case.name.replace("/", "_") / f"{label.replace(' ', '_')}.npy", values)
             limit, dice_floor = tolerance, 1.0
             if "reference again" in outputs and "reference" in outputs:
                 row["reference spread"] = difference(kind, outputs["reference"], outputs["reference again"])
@@ -219,7 +259,7 @@ def compare(reference: str, candidate: str, dataset: str, names: list[str] | Non
             checks = [("candidate", "reference", limit)]
             if streaming:
                 checks.append(("candidate whole", "candidate", 0.0))
-            if edge:
+            if edge and not edge_refused:
                 checks.append(("candidate on edge", "candidate", tolerance))
             for this, against, bound in checks:
                 if this not in outputs or against not in outputs:
@@ -234,6 +274,7 @@ def compare(reference: str, candidate: str, dataset: str, names: list[str] | Non
                 passed &= d["matches"]
             report["cases"][case.name] = row
             print(f"{case.name}: " + "; ".join(f"{k} {_short(v, key)}" for k, v in row.items()), flush=True)
+    passed &= not edge_refused
     report["matches"] = passed
     if out:
         out.write_text(json.dumps(report, indent=1))
@@ -249,8 +290,10 @@ def _short(value: dict, key: str) -> str:
             def named(dice: float) -> str:
                 label, w = next(((l, w) for l, w in value["dice_worst"].items() if w["dice"] == dice), (0, {"reference_voxels": 0, "candidate_voxels": 0}))
                 return f"{dice:.4f} (label {label}: {w['reference_voxels']} and {w['candidate_voxels']} voxels)"
-            extra = (f", {value['on_boundary']:.0%} of it on boundaries; worst Dice {named(value['dice_min'])}, "
-                     f"of a structure over {LARGE} voxels {named(value['dice_min_large'])}, at least {DICE_LARGE}")
+            large = (f"of a structure over {LARGE} voxels {named(value['dice_min_large'])}, at least {DICE_LARGE}"
+                     if any(max(w["reference_voxels"], w["candidate_voxels"]) >= LARGE for w in value["dice_worst"].values())
+                     else f"no structure over {LARGE} voxels")
+            extra = f", {value['on_boundary']:.0%} of it on boundaries; worst Dice {named(value['dice_min'])}, {large}"
         else:
             extra = ""
         return f"{key} {value[key]:.3g} (limit {value['limit']:.3g}{extra}){'' if value['matches'] else '  <- differs'}"
