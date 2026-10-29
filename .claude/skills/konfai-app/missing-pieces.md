@@ -15,7 +15,7 @@ step out, says so, and measures the cost with recipe (c).
 | conform to 1 mm 256³ + histogram scaling (FreeSurfer) | FastSurfer | custom stage, no Edge |
 | a value read from the case passed to the network | FastSurfer (sub-mm scans) | fixed at 1 mm, unmeasured on 0.6 mm data |
 | `Mask` in `final_transforms` | nnsyn | blocks Edge |
-| `Canonical` to nearest axes without resampling, other targets | SynthSR, lungmask | custom stage |
+| `Canonical` to nearest axes without resampling, other targets | nnU-Net/TotalSegmentator, SynthSR, lungmask | custom stage; 6.4 % on a tilted CT |
 | `Standardize` over non-zero voxels; least-squares scaling | MONAI, SynthSR | custom stage |
 | Gaussian in mm with halo | Gaussian_Blur, ANTs denoise | custom stage |
 | whole-case or 2D free-axis window that compiles | SynthSR, SynthSeg, StarDist, NLMs | not compilable |
