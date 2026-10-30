@@ -8,8 +8,8 @@ description: Change how fidopt scores registration, segmentation or synthesis, o
 fidopt has three parts. **Corpus**: the datasets, their licences, truth and split (`add-dataset`, the corpus's).
 **Methods**: wrapping and admitting a method (`wrap-method`, `verify-method`). **Evaluation and boards**: this skill.
 It owns `fidopt/` (except what `add-dataset` names), `evaluation/`, `tests/`, `methods/konfai_*`, README, PROTOCOL,
-CONTRIBUTING, `docs/` and the site. It never edits `datasets/` (except `structures.json`) or `results/`: rescoring
-rows is a request to the corpus.
+CONTRIBUTING, `docs/` and the site. It never edits `datasets/` (except `structures.json`) or the published scores
+(`fidopt/published.py`, their one copy on Hugging Face): rescoring rows is a request to the corpus.
 
 PROTOCOL.md section 3 (scoring) and 5 (leaderboards) are the reference; this skill is the order of work.
 

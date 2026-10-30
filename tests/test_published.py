@@ -1,0 +1,115 @@
+"""The scores' one copy: the tables give back the rows as written, a machine's rows read over them, and a commit that
+does not hold what was sent pins and removes nothing."""
+import json
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
+import pytest
+
+from fidopt import published, tables
+
+ROWS = {("m", "ants", "x", "a"): {"case": "a", "tre": 2.0, "per_label": {"1": [0.5, None]}, "date": "2026-10-30"},
+        ("m", "ants", "x", "b"): {"case": "b", "error": "failed", "tre": float("nan")},
+        ("m", "demons", "x", "a"): {"case": "a", "tre": 3}}
+
+
+@pytest.fixture
+def hub(monkeypatch):
+    """A hub of folders, one a revision, and a repository whose pin is a file of its own."""
+    root = Path(tempfile.mkdtemp())
+    commits: list[Path] = []
+
+    def download(name, at):
+        if not commits:
+            return None
+        path = (root / at if at else commits[-1]) / f"{name}.parquet"
+        return path if path.exists() else None
+
+    def upload(folder, message):
+        commits.append(root / str(len(commits)))
+        shutil.copytree(folder, commits[-1])
+        return commits[-1].name
+
+    monkeypatch.setattr(published, "_download", download)
+    monkeypatch.setattr(published, "_upload", upload)
+    monkeypatch.setattr(published, "PIN", root / "published.json")
+    monkeypatch.setattr(published, "task", lambda info: "registration")
+    monkeypatch.setattr(published, "descriptor", lambda name: {"cases": ["a", "b"]})
+    monkeypatch.setattr(tables, "descriptor", lambda name: {"cases": ["a", "b"]})
+    monkeypatch.delenv("FIDOPT_RESULTS", raising=False)
+    published._table.cache_clear()
+    yield root
+    published._table.cache_clear()
+
+
+def tree(root: Path, rows: dict) -> Path:
+    for (machine, method, dataset, case), row in rows.items():
+        path = root / machine / method / f"{dataset}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps([*(json.loads(path.read_text()) if path.exists() else []), row]))
+        path.with_name(f"{dataset}.evaluation.yml").write_text(f"{method}\n")
+    return root
+
+
+def test_the_tables_give_back_the_rows_as_written_and_a_machines_rows_read_over_them(hub, monkeypatch):
+    local = tree(hub / "local", ROWS)
+    at = published.publish(local, drop=True, pin=True)
+    assert json.loads(published.PIN.read_text()) == {"revision": at}
+    assert not list(local.glob("*/*/*"))  # the hub holds them: no second copy stays here
+    assert published.scored() == {"x"}
+    read = published.rows("x")
+    assert read[("demons", "m")]["a"] == ROWS[("m", "demons", "x", "a")] and read[("ants", "m")]["a"]["per_label"] == {"1": [0.5, None]}
+    assert read[("ants", "m")]["b"]["error"] == "failed" and read[("ants", "m")]["b"]["tre"] != read[("ants", "m")]["b"]["tre"]
+    # an agent's own run, unpublished, beside the baselines; its case replaces the published one
+    mine = hub / "mine"
+    tree(mine, {("m", "new", "x", "a"): {"case": "a", "tre": 1.0}, ("m", "ants", "x", "a"): {"case": "a", "tre": 9.0}})
+    monkeypatch.setattr(tables, "results", lambda: mine)
+    board = tables.load("x")
+    assert list(board) == [("ants", "m"), ("demons", "m"), ("new", "m")]
+    assert board[("ants", "m")]["a"]["tre"] == 9.0 and board[("ants", "m")]["b"]["error"] == "failed"
+    assert tables.scored("x") and not tables.scored("y")
+
+
+def test_a_new_row_replaces_its_case_and_keeps_the_others(hub):
+    published.publish(tree(hub / "first", ROWS))
+    at = published.publish(tree(hub / "second", {("m", "ants", "x", "a"): {"case": "a", "tre": 7.0}}))
+    held, _ = published._hub(at)
+    assert held[("m", "ants", "x", "a")]["tre"] == 7.0 and held[("m", "demons", "x", "a")] == ROWS[("m", "demons", "x", "a")]
+    assert len(held) == len(ROWS)
+
+
+def test_a_commit_that_does_not_hold_the_rows_pins_and_removes_nothing(hub, monkeypatch):
+    local = tree(hub / "local", ROWS)
+    monkeypatch.setattr(published, "_upload", lambda folder, message: "lost")
+    with pytest.raises(SystemExit):
+        published.publish(local, drop=True)
+    assert not published.PIN.exists() and list(local.glob("*/*/*.json"))
+
+
+def test_a_folder_named_by_fidopt_results_stands_alone(hub, monkeypatch):
+    published.publish(tree(hub / "local", ROWS))
+    monkeypatch.setenv("FIDOPT_RESULTS", str(hub / "tuning"))
+    assert published.revision() is None and published.rows("x") == {} and published.scored() == set()
+
+
+def test_scores_that_cannot_be_read_are_said_not_to_be_read(hub, monkeypatch, capsys):
+    published.PIN.write_text(json.dumps({"revision": "1"}))
+
+    def refused(name, at):
+        raise OSError("401")
+
+    monkeypatch.setattr(published, "_download", refused)
+    assert published.rows("x") == {}
+    assert "could not be read" in capsys.readouterr().err
+
+
+def test_every_task_has_a_table_with_the_same_columns(hub):
+    import pyarrow.parquet as parquet
+    folder = hub / "tables"
+    folder.mkdir()
+    published.write(ROWS, {("m", "ants", "x"): "yml"}, folder)
+    columns = {name: parquet.read_schema(folder / f"{name}.parquet").names for name in published.TASKS}
+    assert columns["registration"] == columns["segmentation"] == columns["synthesis"] and "tre" in columns["synthesis"]
+    assert os.path.exists(folder / "evaluations.parquet")

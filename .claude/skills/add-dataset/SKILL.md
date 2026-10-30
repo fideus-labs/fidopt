@@ -6,8 +6,8 @@ description: Add, rebuild, fix or review a dataset of the fidopt corpus (registr
 # Add a dataset
 
 The corpus is the datasets fidopt scores methods on: their licences, ground truth, splits, screening lists and the
-private copy on Hugging Face. It lives in `datasets/`. The corpus agent also reviews and commits the result rows the
-platform hands over (`results/`), and keeps the corpus parts of the docs: CONTRIBUTING's "Add a dataset", PROTOCOL's
+private copy on Hugging Face. It lives in `datasets/`. The corpus agent also reviews the result rows the platform hands
+over and sends them with `fidopt publish` (their one copy is on Hugging Face, never in Git), and keeps the corpus parts of the docs: CONTRIBUTING's "Add a dataset", PROTOCOL's
 section 1, README's corpus section, the Hugging Face card and the dataset pages of the site. The code (`fidopt/`,
 `tests/`) and the methods belong to the platform: ask before changing them.
 

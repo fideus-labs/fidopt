@@ -37,7 +37,7 @@ import numpy as np
 import psutil
 import SimpleITK as sitk
 
-from . import __version__, evaluation, fields, large, previews, store
+from . import __version__, evaluation, fields, large, previews, published, store
 from .corpus import REPOSITORY, Case, cases, descriptor, results, task
 
 METHODS = REPOSITORY / "methods"
@@ -328,7 +328,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         raise SystemExit(f"{method} does not apply to {dataset} (its method.json names the modalities and anatomy it takes)")
     path = results() / machine / method / f"{dataset}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    rows = json.loads(path.read_text()) if path.exists() else []
+    # a method and machine's rows carry on from what they published: a published case is not run again
+    rows = json.loads(path.read_text()) if path.exists() else list(published.rows(dataset).get((method, machine), {}).values())
     from .tasks import TASKS, of  # here, not at the top: tasks binds this module's routes
     task, wanted = of(descriptor(dataset)), cases(dataset, names)
     now = {case.name: built(case) for case in wanted}

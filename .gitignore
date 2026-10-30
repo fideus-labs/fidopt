@@ -1,4 +1,7 @@
 __pycache__/
+# the scores' one copy is on Hugging Face (fidopt/published.py): results/ keeps the machines and the notes, and what
+# this machine ran and did not publish yet
+results/*/*/
 *.egg-info/
 .venv/
 # local only (2026-10-22), kept in ~/Documents/fidopt-local where the campaign runs: the campaign's scripts, each

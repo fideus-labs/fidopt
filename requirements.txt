@@ -16,6 +16,7 @@ konfai[imaging] @ git+https://github.com/fideus-labs/KonfAI@607003dbfeb351617b21
 requests
 requests-toolbelt
 huggingface_hub
+pyarrow==26.0.0
 segmentation_models_pytorch==0.5.0
 # the scoring server and its client (fidopt server, fidopt submit), and its tests
 fastapi==0.143.0

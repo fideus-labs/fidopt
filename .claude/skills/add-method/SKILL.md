@@ -9,8 +9,8 @@ fidopt has three parts. **Corpus**: the datasets (`add-dataset`). **Methods**: t
 method made a whole KonfAI app, the form every method takes in public), `wrap-method` (the per-task contract and
 templates, and the stopgap for a tool nothing else can carry) and `verify-method` (the review before admission).
 **Evaluation and boards**: `score-and-boards`. The methods part owns `methods/` (the reference adapters, the
-`konfai_*` runners of the apps) and runs the methods; the rows it produces go to the corpus part, which owns
-`results/` and commits them.
+`konfai_*` runners of the apps) and runs the methods; the rows it produces go to the corpus part, which reviews them and
+sends them with `fidopt publish` (their one copy is on Hugging Face, never in Git).
 
 **The app is public, the adapter is private.** People run a method through its KonfAI app, and the site and the
 public docs show only the app. The adapter in `methods/<name>/` (`setup.sh`, `run.sh`, `NOTES.md`) runs the authors'

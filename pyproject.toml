@@ -27,6 +27,8 @@ dependencies = [
     "requests",
     "requests-toolbelt",
     "huggingface_hub",
+    # the scores' one copy is read as Parquet from Hugging Face (published.py)
+    "pyarrow",
     # what the geometry's segmenter, TotalSegmentator's KonfAI port, needs
     "segmentation_models_pytorch",
     # a field sent to the scoring server: a Zarr store compressed by ZFP
