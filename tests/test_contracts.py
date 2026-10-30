@@ -554,11 +554,12 @@ def test_a_2d_colour_case_is_previewed_whole_in_grey():
     assert max(shown.GetSize()) <= 4 * previews.SIDE and sitk.GetArrayViewFromImage(points).sum() == 13  # one disc of radius 2
 
 
-def test_a_multi_channel_dataset_goes_to_the_methods_that_name_channels_it_holds(tmp_path):
+def test_a_multi_channel_dataset_goes_to_the_methods_that_name_channels_it_holds():
     """BraTS' four sequences in one image: a method naming channels it holds runs on it and is given those, in its
     order (one as a scalar image); a method naming one it lacks, or none, does not. A single image goes to a method that
     reads one channel at most."""
     from fidopt import run
+    tmp_path = Path(tempfile.mkdtemp())
     datasets = {"BraTS": {"task": "segmentation", "modalities": ["mr"], "anatomy": "brain", "channels": ["t1", "t1c", "t2", "flair"]},
                 "T1": {"task": "segmentation", "modalities": ["mr"], "anatomy": "brain"}}
     methods = {"four": {"task": "segmentation", "channels": ["t1", "t1c", "t2", "flair"]}, "other": {"task": "segmentation", "channels": ["flair", "t1"]},
