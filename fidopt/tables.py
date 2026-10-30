@@ -243,7 +243,7 @@ def show(dataset: str) -> None:
     columns = [m for m in METRICS if any(m in v for _, v in lines)]
     unit = info.get("unit", "mm")
     print(f"\n{dataset}: {info['title']} ({len(info['cases'])} test cases"
-          + ("" if info["aligned"] else "; aligned by the corpus") + ")")
+          + ("" if info.get("aligned", True) else "; aligned by the corpus") + ")")
     print(f"{'method':34s}{'machine':28s}{'cases':>7s}{'failed':>7s}{'rank':>6s}"
           + "".join(f"{METRICS[m][0].replace('mm', unit):>10s}" for m in columns) + f"{'folds %':>9s}{'seconds':>9s}{'RAM GB':>8s}{'GPU GB':>8s}")
     for (method, machine), v in lines:
