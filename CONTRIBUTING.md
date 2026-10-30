@@ -61,12 +61,14 @@ published yet:
 fidopt check my_method --gpu 0                        # the licence, then the field convention on a synthetic pair
 fidopt check my_method --on <dataset> <case> --gpu 0  # on a real case, for a network trained on anatomy
 fidopt run my_method <dataset>                        # rows in results/<machine>/my_method/<dataset>.json
+fidopt table <dataset>                                # your line beside the published ones (--json for an agent)
 ```
 
 Before it has a folder, an app of fidopt's repository of its task runs by its name: `fidopt check konfai_app@<App>`
 (registration), `konfai_segmentation@<App>`, `konfai_synthesis@<App>`.
 
-Beside the rows, `<dataset>.evaluation.yml` is how they were scored: the `Evaluation.yml` KonfAI ran, every default
+Your rows stay on your machine; Git ignores them. The published scores' one copy is on Hugging Face (PROTOCOL.md,
+"What is kept"), and `fidopt publish` is how the maintainers add to it. Beside the rows, `<dataset>.evaluation.yml` is how they were scored: the `Evaluation.yml` KonfAI ran, every default
 resolved, the scratch folder written `$WORK`. It is rewritten by every run that scores rows.
 
 ### The contract

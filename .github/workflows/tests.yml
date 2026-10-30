@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.14"
-      # the exact versions the rows of results/ were scored with, then the package itself
+      # the exact versions the published rows were scored with, then the package itself
       - run: pip install -r requirements.txt && pip install --no-deps -e .
       # KonfAI's apps package, for the inference stage of a synthesis's geometry, at the commit of konfai itself
       - run: pip install --no-deps "konfai-apps @ git+https://github.com/fideus-labs/KonfAI@607003dbfeb351617b21c83cd690496b1cbe636a#subdirectory=konfai-apps"

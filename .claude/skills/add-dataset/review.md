@@ -19,7 +19,7 @@ For each dataset check, in this order, and stop at the first thing that blocks:
 5. **Start of the task.** Registration: no registration clearly worse than a perfect result, the pair aligned as the
    protocol says. Synthesis: the pair aligned, a constant image scoring clearly badly. Segmentation: the truth on the
    anatomy.
-6. **Result rows** already in `results/` for the dataset: a baseline worse than identity, or rows with errors, is a
+6. **Result rows** of the dataset (`fidopt table <dataset>`): a baseline worse than identity, or rows with errors, is a
    fault to explain, not to hide. Run no new baseline.
 7. **`prepare.py`**: it reads as producing the built cases from the public source, pins its versions, and holds no
    path of the machine and no secret.

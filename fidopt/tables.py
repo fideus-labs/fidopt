@@ -1,6 +1,6 @@
 """From the result rows to the boards.
 
-A dataset's board: one line per method and machine, the mean of each metric over the dataset's test cases with its
+The rows are read through published.py. A dataset's board: one line per method and machine, the mean of each metric over the dataset's test cases with its
 95% interval. Two neighbours on a board are tied when a paired test on their cases does not tell them apart on the
 dataset's main measure (``separated``); a tied line could hold any of the places of the lines it is tied with. A case a
 method failed on is scored as the unregistered pair (the ``identity`` row of that case), as challenges do with a
@@ -18,6 +18,7 @@ import json
 import numpy as np
 from scipy import stats
 
+from . import published
 from .corpus import REPOSITORY, admitted, apart_reason, descriptor, results, task, tracks
 
 NOTES = REPOSITORY / "results" / "notes.json"
@@ -32,14 +33,19 @@ MAIN = ("dice", "tre", "hd95", "mae", "psnr", "ssim")
 
 
 def load(dataset: str, cases: list[str] | None = None) -> dict[tuple[str, str], dict[str, dict]]:
-    """{(method, machine): {case: row}} for the dataset's test cases, or for ``cases``."""
+    """{(method, machine): {case: row}} for the dataset's test cases, or for ``cases``: the published rows
+    (published.py), with this machine's own over them."""
     wanted = set(cases or descriptor(dataset)["cases"])
-    out = {}
+    out = {key: {case: row for case, row in rows.items() if case in wanted} for key, rows in published.rows(dataset).items()}
     for path in sorted(results().glob(f"*/*/{dataset}.json")):
-        rows = {row["case"]: row for row in json.loads(path.read_text()) if row["case"] in wanted}
-        if rows:
-            out[(path.parent.name, path.parent.parent.name)] = rows
-    return out
+        key = (path.parent.name, path.parent.parent.name)
+        out[key] = {**out.get(key, {}), **{row["case"]: row for row in json.loads(path.read_text()) if row["case"] in wanted}}
+    return {key: rows for key, rows in sorted(out.items(), key=lambda line: f"{line[0][1]}/{line[0][0]}") if rows}
+
+
+def scored(dataset: str) -> bool:
+    """Does the dataset have rows, published or this machine's?"""
+    return dataset in published.scored() or any(results().glob(f"*/*/{dataset}.json"))
 
 
 def reference(dataset: str, cases: list[str] | None = None) -> dict[str, dict]:
@@ -215,7 +221,7 @@ def board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
     variant's ``tier`` in method.json) is never compared with lines run on defaults: it follows them, unranked; so does a
     method whose licence, or the licence of the data its weights learnt from, is not an open one (corpus.apart_reason),
     ``apart`` with the reason. A
-    method whose method.json sets ``"board": false`` is kept in results/ and left off the boards, and so are the rows
+    method whose method.json sets ``"board": false`` keeps its rows and is left off the boards, and so are the rows
     of a dataset its method.json no longer applies to (run before its scope was narrowed)."""
     from .run import METHODS, applies, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     lines = {key: line(dataset, key[0], rows) for key, rows in load(dataset).items()}

@@ -144,7 +144,7 @@ A wrong sign or axis order gives a plausible wrong score, so the convention is c
 
 One evaluation for every method, run by KonfAI's evaluator. `evaluation/<task>.yml` holds it, one block per kind of
 truth; a dataset takes the blocks its truth has, filled with the values of its descriptor, and the file KonfAI
-resolves from them is kept beside the rows it scored (`results/<machine>/<method>/<dataset>.evaluation.yml`). Where
+resolves from them is kept with the rows it scored (`scores/evaluations.parquet`, below). Where
 Learn2Reg defines a metric, it is computed like the organisers' code
 ([MDL-UzL/L2R](https://github.com/MDL-UzL/L2R), `evaluation/`), except the TRE: KonfAI reads the field at a landmark
 linearly, as ITK does, where that code takes a cubic B-spline.
@@ -165,10 +165,14 @@ reduced level, the same for every method whatever its grid: the finest level of 
 recorded in the row (`labels_level`), the moving labels warped through the field read at each voxel of that level. The
 regularity is that of the field on its own grid, with the fixed image's body and mask brought onto it.
 
-**What is kept.** One row per test case in `results/<machine>/<method>/<dataset>.json`: the metrics, time and memory,
+**What is kept.** One row per test case: the metrics, time and memory,
 the method's version, fidopt's version, the date, and `built`, the digest of the case as it was built. A row whose
 `built` is missing or differs from the case's digest is stale: the case was rebuilt since, and the next `fidopt run`
-runs it again. The result itself is kept small, for the site's viewer (`docs/results-format.md`): a registration's
+runs it again. The rows' one copy is the Hugging Face dataset
+[fideus-labs/fidopt-results](https://huggingface.co/datasets/fideus-labs/fidopt-results), a Parquet table per task
+(`scores/<task>.parquet`), at the revision `results/published.json` pins: a commit of the repository always gives the
+same boards. A run's rows stay in `results/<machine>/<method>/<dataset>.json`, read over the published ones, until
+`fidopt publish` sends them. The result itself is kept small, for the site's viewer (`docs/results-format.md`): a registration's
 field sampled at most 128 points a side (512 in 2D) as float16, a label map or a synthetic image whole, as a
 multiscale store; nothing on a large dataset.
 
@@ -246,7 +250,7 @@ and Demons take the mean of its components), one whose tool reads several passes
 itself, NiftyReg registers them as the channels of one image), and its description says so.
 
 **One job at a time.** A GPU method runs alone on its GPU; CPU methods run on a stated number of threads
-(`results/<machine>/machine.json`). A machine's rows go to its folder of `results/`: the one whose `machine.json`
+(`results/<machine>/machine.json`). A machine's rows are written to its folder of `results/`: the one whose `machine.json`
 lists the host in `"hostnames"`, unless `$FIDOPT_MACHINE` or `--machine` names another. A method that runs out of
 GPU memory fails the case, never falls back to the CPU; the voxel budgets of corrField, ConvexAdam and anatomix
 (below) are sized for 24 GB GPUs.

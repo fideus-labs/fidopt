@@ -11,8 +11,9 @@ evaluation.
 
 - `datasets/` — every descriptor (`dataset.json`, including `truth.labels`, `spdx`, `use`, the draw, the layout),
   the screening lists, `tracks.json`, checksums, `truth_tools.json`; the built corpus under `$FIDOPT_DATA`.
-- `results/` — the rows of every campaign, `notes.json`, `machine.json`: it reviews and commits the rows the methods
-  part hands it.
+- The scores, whose one copy is `fideus-labs/fidopt-results` (dataset): it reviews the rows the methods part hands it
+  and sends them with `fidopt publish`, which pins the revision in `results/published.json`. In Git, `results/` holds
+  only that pin, `notes.json` and `machine.json`.
 - The corpus on Hugging Face, `fideus-labs/fidopt` (dataset). Skill: `add-dataset`.
 
 **The platform agent** owns the methods, the code and what it publishes:

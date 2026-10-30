@@ -125,6 +125,10 @@ def main() -> None:
                    help="with --track: the research board, every dataset whatever its licence (default: the official one)")
     p.add_argument("--parity", action="store_true",
                    help="Learn2Reg tasks: check the zero field against the organisers' zero-displacement submission")
+    p.add_argument("--json", action="store_true", help="the boards as JSON, for an agent to read")
+
+    p = commands.add_parser("publish", help="Send this machine's rows to the results' one copy on Hugging Face (published.py).")
+    p.add_argument("--drop", action="store_true", help="remove the local files of the rows once the hub holds them")
 
     p = commands.add_parser("site", help="Write the boards as a static site.")
     p.add_argument("out", type=Path, help="the folder to write index.html into")
@@ -190,14 +194,25 @@ def main() -> None:
         serve(a.host, a.port, a.gpu)
     elif a.command == "table":
         from . import tables
-        from .corpus import REPOSITORY, descriptor
-        names = a.dataset or [d for d in datasets() if any((REPOSITORY / "results").glob(f"*/*/{d}.json"))]
+        from .corpus import descriptor
+        names = a.dataset or [d for d in datasets() if tables.scored(d)]
         if a.parity:
             sys.exit(0 if all([tables.parity(d) for d in names if "official" in descriptor(d)]) else 1)
+        if a.json:
+            from .site import finite
+            boards = {name: [{"method": method, **line} for method, line in tables.track(name, a.research)]
+                      for name in [a.track] if a.track} or \
+                     {name: [{"method": method, "machine": machine, **line} for (method, machine), line in tables.board(name)]
+                      for name in names}
+            print(json.dumps(finite(boards)))
+            return
         if a.track:
             tables.show_track(a.track, a.research)
         for name in [] if a.track else names:
             tables.show(name)
+    elif a.command == "publish":
+        from .published import publish
+        print(publish(drop=a.drop), flush=True)
     elif a.command == "site":
         from .site import build
         print(build(a.out), flush=True)

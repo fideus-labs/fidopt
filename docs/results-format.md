@@ -16,7 +16,7 @@ Only runs scored after this format exists have a result image. A row without one
     image.ome.zarr     synthesis: the method's synthetic image
 ```
 
-`<machine>`, `<method>` and `<dataset>` are those of the row's file, `results/<machine>/<method>/<dataset>.json`
+`<machine>`, `<method>` and `<dataset>` are those of the row (the columns of `scores/<task>.parquet`, `PROTOCOL.md`)
 (`impact_reg@ConvexAdam_Composite` keeps its `@`). `<case>` is the row's case name with `/` written `__`. A case with
 an error in its row has no folder. A new run of the case replaces its folder.
 
