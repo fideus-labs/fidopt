@@ -51,8 +51,10 @@ with its own weights is its own app** (`"app"`, not `"set"`). A bool in `"set"` 
    expects; `structures` only says the names match), including the largest, and **one at another spacing than the network's** if the port resamples. Twice
    (`--repeat`): many tools do not repeat themselves.
 3. **The network**: KonfAI's catalog when it is weight-exact (nnU-Net: `konfai/models/python/segmentation/`),
-   otherwise `model.py`. Never a module that reads the case's attributes. Several networks with different weights,
-   classes or axes (FastSurfer's views) are one network with sub-modules, not `"models"`. A constant input that is not
+   otherwise `model.py`. Never a module that reads the case's attributes. Several networks whose outputs are summed or
+   averaged (FastSurfer's views) are one network with sub-modules, not `"models"`. Parts that each write their own
+   classes into one map (TotalSegmentator's `total`: five nnU-Nets) are `"models"` with `combine: Concat`, `Argmax`
+   per model and `MergeLabels`: KonfAI's own mechanism, no custom stage. A constant input that is not
    the image (a text prompt): compute it once in `convert.py`, as the authors' run does, and hold it as a buffer.
 4. **The weights**: `convert.py` fetches by URL + SHA-256, loads, and checks logits against the authors' network on
    an odd, non-square random input, or the window itself for a fixed-window network (0 to 2e-5 when faithful).

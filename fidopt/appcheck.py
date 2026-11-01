@@ -81,11 +81,19 @@ def killed(code: int) -> str:
     return "killed (memory)" if number == signal.SIGKILL else f"killed (signal {number})"
 
 
-def needed(manifest: dict) -> dict[str, str | None]:
+def stacks(manifest: dict, folder: Path) -> bool:
+    """Whether the app stacks copies of its output: several models or test-time copies. Models that Prediction.yml
+    combines by ``Concat`` are parts (each its own structures, merged), not copies: nothing to stack but their copies."""
+    models = manifest.get("models", [])
+    prediction = folder / "Prediction.yml"
+    parts = prediction.exists() and re.search(r"^\s*combine:\s*Concat\s*$", prediction.read_text(), re.M) is not None
+    return (len(models) > 1 and not parts) or int(manifest.get("tta", 0)) > 0
+
+
+def needed(manifest: dict, folder: Path) -> dict[str, str | None]:
     """Each config an app carries, and None when it must, or why it need not."""
     models = manifest.get("models", [])
-    stacks = len(models) > 1 or int(manifest.get("tta", 0)) > 0
-    return {"Prediction.yml": None, "Evaluation.yml": None, "Uncertainty.yml": None if stacks else "nothing to stack",
+    return {"Prediction.yml": None, "Evaluation.yml": None, "Uncertainty.yml": None if stacks(manifest, folder) else "nothing to stack",
             "Config.yml": None if models and not manifest.get("no_fine_tune") else manifest.get("no_fine_tune") or "no weights to fine-tune"}
 
 
@@ -195,8 +203,8 @@ def check_app(candidate: str, dataset: str, name: str, gpu: str = "0", fine_tune
     version, can_check, safetensors = (lines[0], lines[1] == "True", lines[2] == "True") if len(lines) > 2 else (probe.stderr.strip()[-200:], False, False)
     report("KonfAI", probe.returncode == 0 or None, f"{version} (FIDOPT_KONFAI_PYTHON={python})")
 
-    stacks = len(models) > 1 or int(manifest.get("tta", 0)) > 0
-    configs = needed(manifest)
+    stacked = stacks(manifest, folder)
+    configs = needed(manifest, folder)
     workflow = {"Prediction.yml": "PREDICTION", "Evaluation.yml": "EVALUATION", "Uncertainty.yml": "EVALUATION", "Config.yml": "TRAIN"}
     for file, why in configs.items():
         if not (folder / file).exists():
@@ -239,8 +247,8 @@ def check_app(candidate: str, dataset: str, name: str, gpu: str = "0", fine_tune
             reference = reference_in_app_ids(case, manifest, tmp / "given")
             terminology = manifest.get("terminology", {})
             arguments = ["infer", str(folder), "-i", str(image), "-o", str(tmp / "infer"), "--tmp-dir", str(tmp / "work")]
-            copies = ["--tta", str(manifest["tta"])] if stacks and len(models) <= 1 else []  # a stack made of test-time copies alone
-            code, tail = konfai_apps(arguments + ["-uncertainty"] * stacks + copies, tmp / "infer.log", gpu)
+            copies = ["--tta", str(manifest["tta"])] if stacked and len(models) <= 1 else []  # a stack made of test-time copies alone
+            code, tail = konfai_apps(arguments + ["-uncertainty"] * stacked + copies, tmp / "infer.log", gpu)
             written = images(tmp / "infer")
             source = sitk.ReadImage(str(image))
             inferred = report("infer", code == 0 and len(written) == 1 and not (why := sound(kind, written[0], source, terminology)),
@@ -255,8 +263,8 @@ def check_app(candidate: str, dataset: str, name: str, gpu: str = "0", fine_tune
                 report("eval", code == 0 and bool(finite), tail if code else f"{len(finite)} of {len(found)} scores finite"
                        + (f"; no value: {sorted(set(found) - set(finite))[:5]}" if len(finite) < len(found) else ""))
             stack = next((tmp / "infer").rglob("InferenceStack.mha"), None)
-            if not stacks or not inferred or not (folder / "Uncertainty.yml").exists():
-                report("uncertainty", None, "one model, no test-time copies" if not stacks else "no inference" if not inferred else "no Uncertainty.yml")
+            if not stacked or not inferred or not (folder / "Uncertainty.yml").exists():
+                report("uncertainty", None, "one model, no test-time copies" if not stacked else "no inference" if not inferred else "no Uncertainty.yml")
             elif stack is None:
                 report("uncertainty", False, "infer -uncertainty wrote no InferenceStack.mha")
             else:
