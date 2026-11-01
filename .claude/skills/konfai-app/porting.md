@@ -14,7 +14,8 @@
     array is float64.
   - nnU-Net: `round(n s/s')`, extents aligned, B-spline 3, order 0 along z if anisotropy > 3.
   - KonfAI `Resample`: extents aligned, `floor(n s/s')`.
-  - Nearest neighbour: half to even in torch `grid_sample`, up in ITK. Antialiasing: PIL/torchvision triangle,
+  - Nearest neighbour: half to even in torch `grid_sample`, up in ITK. Antialiasing (PIL's pass order changed: from Pillow 13 the vertical pass runs first when the height shrinks more than twice
+    what the width does; 12.2 ran the horizontal first on every shape tried, so check the authors' version): PIL/torchvision triangle,
     skimage Gaussian `(s-1)/2`.
 - **Precision**: autocast dtype and TF32 (SAM 3: bfloat16 for the whole process; KonfAI's `autocast: true` is fp16): put
   `torch.autocast(x.device.type, dtype=..., enabled=not torch.compiler.is_exporting())` in the network.
