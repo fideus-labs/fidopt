@@ -262,7 +262,7 @@ def check_app(candidate: str, dataset: str, name: str, gpu: str = "0", fine_tune
             else:
                 code, tail = konfai_apps(["uncertainty", str(folder), "-i", str(stack), "-o", str(tmp / "uncertainty")], tmp / "uncertainty.log", gpu)
                 maps = images(tmp / "uncertainty", ())
-                report("uncertainty", code == 0 and bool(maps) and all(np.isfinite(sitk.GetArrayViewFromImage(sitk.ReadImage(str(m)))).all() for m in maps),
+                report("uncertainty", code == 0 and bool(maps) and all(np.isfinite(sitk.GetArrayFromImage(sitk.ReadImage(str(m)))).all() for m in maps),
                        tail if code else f"{len(maps)} maps" if maps else "no map written")
             if len(models) > 1:
                 code, tail = konfai_apps(["infer", str(folder), "-i", str(image), "-o", str(tmp / "one"), "--ensemble", "1"], tmp / "one.log", gpu)
