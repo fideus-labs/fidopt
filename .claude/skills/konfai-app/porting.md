@@ -6,15 +6,18 @@
   (SimpleITK), read it back with their reader from bytes (`nib.Nifti1Image.from_bytes`), call their functions. The
   way back too (FastSurfer: mgz → NIfTI → SimpleITK nearest; float32 headers can flip nearest ties).
 - **Orientation**: RAS/LPS/LIA, nibabel (i, j, k) vs ITK (z, y, x); resampled or permuted to the nearest axes.
-  LPS = `Canonical` + `Flip` 1, 2. nnU-Net and TotalSegmentator permute (`as_closest_canonical`): use the
-  `NearestCanonical` stage of the TotalSegmentator ports; `Canonical` resamples a tilted CT (6.4 % apart).
+  LPS = `Canonical` + `Flip` 1, 2. nnU-Net and TotalSegmentator permute (`as_closest_canonical`): use
+  `Canonical(resample: false)`; plain `Canonical` resamples a tilted CT (6.4 % apart).
 - **Grid rule** (voxel count and where voxel 0 lands):
   - MONAI: voxel 0's centre kept, `round((n-1) s/s' + 1)`.
-  - scipy zoom (TotalSegmentator): corners aligned, `round(n s/s')`.
+  - scipy zoom (TotalSegmentator): corners aligned, `round(n s/s')`, and a float64 cast before it when the authors'
+    array is float64.
   - nnU-Net: `round(n s/s')`, extents aligned, B-spline 3, order 0 along z if anisotropy > 3.
   - KonfAI `Resample`: extents aligned, `floor(n s/s')`.
   - Nearest neighbour: half to even in torch `grid_sample`, up in ITK. Antialiasing: PIL/torchvision triangle,
     skimage Gaussian `(s-1)/2`.
+- **Precision**: autocast dtype and TF32 (SAM 3: bfloat16 for the whole process; KonfAI's `autocast: true` is fp16): put
+  `torch.autocast(x.device.type, dtype=..., enabled=not torch.compiler.is_exporting())` in the network.
 - **Intensities**: clip, statistics over what, ddof (nnU-Net 0, KonfAI 1), int casts, scaling.
 - **Crops**: crop to non-zero, body mask, cascade crop (TotalSegmentator 2.18: always 20 mm), per-slice box.
 - **Window**: size, overlap, placement (nnU-Net spreads steps evenly), padding, blending, precision. Forks change
@@ -43,9 +46,11 @@
 - A `Resample` inverted onto labels takes no `interpolation` (stated, it is used for the inverse too).
 - A stage used twice: `TensorCast#2`.
 - `UnNormalize` takes ints only. `Standardize` defaults to `inverse: true`: an input's ZScore needs `{inverse: false}`.
-- `Mask` names the source group on disk (`Volume_1`); in `final_transforms` it blocks Edge.
-- Every group read with the input's windows (a mask too) needs the input's shape-changing stages, or KonfAI stops
-  with "groups disagree on the patch grid".
+- `Mask` names the source group on disk (`Volume_1`); it compiles only as the last of `final_transforms`.
+- Every group read with the input's windows (a mask too) needs the input's shape-changing stages.
+- Built-ins on `feat/ports-integration` until their PRs land: `Resample grid: nnunet|zoom|monai`, `interpolation:
+  bspline|nearest_even`, `inverse_interpolation`, `antialias: triangle|gaussian`; `Canonical(resample: false)`;
+  `Crop source, labels, margin_mm, fill`; app.json `"needs"`. Prefer them to a custom stage: they compile.
 - Custom `Resample`: subclass it, target grid a `_DerivedGrid`, `patch_locality` WHOLE_VOLUME with a reason;
   integer maps take the built-in's nearest. `transform_shape` gets spatial shapes only.
 - Every custom stage declares `patch_locality` (`konfai.data.transform.base`).
@@ -55,8 +60,16 @@
 
 ## Windows, output, streaming
 
+- `placement` on the `Patch` (KonfAI #288): `pad` (default, KonfAI's own), `monai` (MONAI's sliding window: last window on
+  the last voxel, Gaussian floored at 1e-3), `spread` (nnU-Net and TotalSegmentator, `overlap: 0.5`).
+- An output smaller than the window (a 288 mask from a 1008 input): a second destination group of the same source,
+  `is_input: false`, `Resample shape: [288, 288], inverse: true`, and `same_as_group: SRC:THAT_GROUP`. It is the single
+  read, but Edge refuses it: to compile, upsample in the network and measure both.
 - `patch_combine`: `Mean`, `Gaussian`, `Cosinus`, `Trim`; `None` is not a mean.
-- `full_precision_outputs = True`, or KonfAI blends in fp16 (2e-4).
+- Blend precision: KonfAI rounds a float32 output to fp16 before blending. `full_precision_outputs = True` keeps float32
+  when the authors do (up to 2e-4 on a float output; many ports pass without it). nnU-Net sums in float16 itself:
+  `patch_combine: NnunetGaussian` with `full_precision_outputs = True` (0 voxels apart where a float32 sum left a
+  structure at Dice 0.978).
 - Labels: `reduction: Vote` after `Argmax`. Output chain: `after_reduction_transforms`, inverses, `final_transforms`.
 - Streaming: KonfAI sweeps the axis where the window covers the least, and streams only if that is axis 0. Permute
   inside the network, prove it on a case long along axis 0. A network needing every slice of another axis holds the

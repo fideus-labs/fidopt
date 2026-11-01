@@ -1,10 +1,14 @@
 # The benches
 
-Both take the app from `FIDOPT_APPS` (nothing published) and run on the remote in
-`/home/vorps/fidopt-agents/<slug>/`, never its `/tmp` (a quota shared with the campaign, invisible to `df`), on the
-CPU while the campaign holds the GPU: `--gpu cpu` always (the default only when `CUDA_VISIBLE_DEVICES` is empty). Environment: `FIDOPT_KONFAI_PYTHON` (branch KonfAI first on PYTHONPATH when a
-port needs it), `FIDOPT_PORTABLE_PYTHON` (`tools/portable-python`), `konfai-edge-apps` (`tools/bin/`,
-`ORT_DYLIB_PATH`), `FIDOPT_EDGE_MEMORY_BUDGET=8G`.
+Both take the app from `FIDOPT_APPS` (nothing published) and run on this machine, in a work folder of your own with
+`TMPDIR` and the caches in it: `--gpu cpu` unless the GPU is idle and the run would take hours (the default is the CPU
+only when `CUDA_VISIBLE_DEVICES` is empty). Environment: `FIDOPT_KONFAI_PYTHON` (branch KonfAI first on PYTHONPATH when a
+port needs it), `FIDOPT_PORTABLE_PYTHON` (the konfai_app venv's python), `FIDOPT_EDGE_RUNNER` (`konfai-rs-apps`, built in konfai-rs),
+`FIDOPT_EDGE_ARGS="--backend ort"`, `ORT_DYLIB_PATH`, `FIDOPT_KONFAI_APPS`, `KONFAI_APPS_INSTALL_REQUIREMENTS=0`,
+`FIDOPT_EDGE_MEMORY_BUDGET=8G`. On PYTHONPATH (`uv pip install --target`): `jsonschema` for check-app's config lines,
+`onnx onnxscript` for the compiler; the konfai_app venv has none of them. `konfai-rs-apps` builds with the `apps` feature. With `HF_HOME` moved, set `HF_TOKEN`: results
+and apps are private. An app is named `konfai_segmentation@<App>` or `konfai_synthesis@<App>`, a variant
+`<method>@<variant>`.
 
 ## References
 
@@ -14,6 +18,12 @@ port needs it), `FIDOPT_PORTABLE_PYTHON` (`tools/portable-python`), `konfai-edge
   `environment.txt` against `pip freeze`; nnU-Net's trainer discovery imports matplotlib, seaborn, sklearn, pandas,
   monai), `touch venv/.ready`. REPORT.md says which versions ran.
 - One reference at a time: `compare --reference-only --keep`, delete its environment, next.
+- A wrapped app imports `konfai.network.external` (#274), only on `~/Documents/KonfAI-external`: run `--reference-only
+  --keep` with that branch first on PYTHONPATH, then the port with its own and `--reference-from`.
+- A wrapped app may refuse the CPU (MedicalSAM3: `device < 0: raise`): its reference waits for an idle GPU, and a CPU
+  candidate is held to a GPU run.
+- A wrapped app with `pinned_environment` under `--tmp-dir` builds a new 7 GB venv per run (its hash holds the run's
+  path): run its `run.py` in an existing venv and write `DIR/<case>/reference.npz` (`values=`) for `--reference-from`.
 - MONAI on CPU: override `{"checkpointloader#map_location": "@device", "dataloader#num_workers": 0}`. Scripts calling
   nnU-Net need an `if __name__ == "__main__"` guard.
 - Never put a port's extra site on PYTHONPATH for a reference run (it leaks into the pinned environment).
@@ -35,7 +45,10 @@ port needs it), `FIDOPT_PORTABLE_PYTHON` (`tools/portable-python`), `konfai-edge
 | `--streaming` | candidate streamed, then whole | each other | same |
 | `--edge RUNNER` | compiled program | candidate | same; a refusal names stages outside `OP_MAP` |
 
-Options: `--keep DIR`, `--reference-from DIR`, `--reference-only`, `--instances` (match instances by overlap). Two
+`--edge` with `--candidate-args "--set ..."` fails, the runner refuses the setting: bench Edge from a copy of the app
+with the setting in its Prediction.yml. Edge is held to the port: against the authors, compute it from the kept maps.
+
+Options go after the cases (`--on DS CASE --streaming`). `--keep DIR`, `--reference-from DIR`, `--reference-only`, `--instances` (match instances by overlap). Two
 empty maps are n/a.
 
 ## `fidopt check-app CANDIDATE --on DATASET CASE`
@@ -56,4 +69,5 @@ command says "killed (memory)".
 - Timings on a contended CPU vary 2-3×: peak RAM is the reliable number.
 
 Not yet in the benches: `--reference-variant`, a sensitivity jitter, "one window, nothing to stream", "the network
-exports alone", per-run memory caps, a final verdict line after `--reference-only`, the head of a candidate's error.
+exports alone", per-run memory caps, a final verdict line after `--reference-only` (it says "kept" and exits 0 when every run failed: read `error` in the
+JSON), the head of a candidate's error.
