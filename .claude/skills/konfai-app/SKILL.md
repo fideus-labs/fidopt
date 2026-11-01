@@ -31,8 +31,8 @@ result. Ports so far: `<App>_Port` in `~/Documents/fidopt-segmentation` and `fid
 
 1. **A trained network, any framework** (PyTorch, Keras `.h5`, TorchScript/bioimage.io, nnU-Net folds): **port it**
    (A below). Non-tensor postprocessing (NMS, clustering, components) does not change that: a Python stage.
-2. **A cascade** (TotalSegmentator sub-tasks crop around another model's organs): port each model; until KonfAI can
-   crop to another group's box, port the second alone and measure what the crop costs (recipe c).
+2. **A cascade** (TotalSegmentator sub-tasks crop around another model's organs): port each model as its own app; the
+   second's `app.json` `"needs"` the first, and its `Crop` reads that group (`source`, `labels`, `margin_mm`, `fill`).
 3. **Registration by optimisation**: an IMPACT-Reg app (B).
 4. **No weights**: read the source at the pinned version. Reads geometry (mm, spacing) → a KonfAI stage; otherwise a
    parameter-free torch model (C).
@@ -47,24 +47,26 @@ with its own weights is its own app** (`"app"`, not `"set"`). A bool in `"set"` 
    code; for an archive, what the archive runs). Write in `model.py`'s docstring one line per stage: theirs → the
    KonfAI one. The checklist is in porting.md: reader, orientation, grid rule, intensities, crops, window
    placement and blending, test-time copies, output, training.
-2. **Run the reference first** on 2-3 cases where it finds something (row with structures > 0, data in the units it
-   expects), including the largest, and **one at another spacing than the network's** if the port resamples. Twice
+2. **Run the reference first** on 2-3 cases where it finds something (row with a finite `hd95`, data in the units it
+   expects; `structures` only says the names match), including the largest, and **one at another spacing than the network's** if the port resamples. Twice
    (`--repeat`): many tools do not repeat themselves.
 3. **The network**: KonfAI's catalog when it is weight-exact (nnU-Net: `konfai/models/python/segmentation/`),
    otherwise `model.py`. Never a module that reads the case's attributes. Several networks with different weights,
-   classes or axes (FastSurfer's views) are one network with sub-modules, not `"models"`.
+   classes or axes (FastSurfer's views) are one network with sub-modules, not `"models"`. A constant input that is not
+   the image (a text prompt): compute it once in `convert.py`, as the authors' run does, and hold it as a buffer.
 4. **The weights**: `convert.py` fetches by URL + SHA-256, loads, and checks logits against the authors' network on
-   an odd, non-square random input (0 to 1e-5 when faithful).
+   an odd, non-square random input, or the window itself for a fixed-window network (0 to 2e-5 when faithful).
 5. **Stages**: built-ins of `OP_MAP` wherever one is exact. Otherwise a custom stage in `model.py` that declares its
    `patch_locality`: it runs and streams, but blocks Edge until KonfAI has it (missing-pieces.md). When a built-in
    comes close, measure both.
-6. **Windows and output**: `patch_size`, `overlap`, `patch_combine` (`None` is not a mean), and
-   **`full_precision_outputs = True`** on every port. Streaming happens only when the windows sweep axis 0.
+6. **Windows and output**: `patch_size`, `overlap`, `placement` (the authors'), `patch_combine` (`None` is not a mean), and **the authors' blend precision** (porting.md, Windows). Streaming happens only when the windows sweep axis 0.
 7. **Configs**: `Evaluation.yml`, `Uncertainty.yml` (if copies), `Config.yml` (the authors' training), `app.json`
    (copy a port's; correct what the wrapped app's description gets wrong).
 8. **When a stage differs**, find it: (a) dump the network's input, (b) dump the map before the way back, (c) run
    the reference with the suspected stage switched to the port's and compare both ways.
-9. **Prove it**: both benches OK, or every failure named; then `REPORT.md` in the app folder.
+9. **Bundle it**: `konfai-apps bundle <App> --out DIR --app-json app.json --config Prediction.yml Evaluation.yml ...
+   --checkpoint <weights> --requirements requirements.txt --support-root . --support-file model.py=model.py`.
+10. **Prove it** on the bundle: both benches OK, or every failure named; then `REPORT.md` in the app folder.
 
 ## B. Registration through IMPACT-Reg
 

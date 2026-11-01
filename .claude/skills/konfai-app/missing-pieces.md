@@ -5,22 +5,19 @@ step out, says so, and measures the cost with recipe (c).
 
 | piece | for | cost today |
 |---|---|---|
-| crop to another group's box, margin in mm | TotalSegmentator sub-tasks | dominant gap (cyst Dice 0.79-0.92; all of lung_vessels' gap) |
-| `spread` window placement (nnU-Net) | nnU-Net ports | airway wall Dice 0.968; nnsyn 8e-3 |
-| grid rules: scipy zoom, nnU-Net (B-spline 3), MONAI | TotalSegmentator, nnU-Net, MONAI, SynthSR | no Edge; linear for B-spline: 0.02 Dice (liver), 1.5e-2 (nnsyn) |
-| nearest rounding half to even | MONAI bundles | 0.54 % |
-| antialiasing (torchvision, skimage) | LWNet, FCBFormer | 0.3-1.1 %, one Dice 0.79 |
 | centre crop then resize; per-slice body crop | TXV, lungmask | custom / Python stage |
 | connected components, label fusion, instance postprocessing | lungmask, SynthSeg, StarDist, InstanSeg, Cellpose | Python stage, no Edge |
 | conform to 1 mm 256³ + histogram scaling (FreeSurfer) | FastSurfer | custom stage, no Edge |
 | a value read from the case passed to the network | FastSurfer (sub-mm scans) | fixed at 1 mm, unmeasured on 0.6 mm data |
-| `Mask` in `final_transforms` | nnsyn | blocks Edge |
-| `Canonical` to nearest axes without resampling, other targets | nnU-Net/TotalSegmentator, SynthSR, lungmask | custom stage; 6.4 % on a tilted CT |
 | `Standardize` over non-zero voxels; least-squares scaling | MONAI, SynthSR | custom stage |
 | Gaussian in mm with halo | Gaussian_Blur, ANTs denoise | custom stage |
 | whole-case or 2D free-axis window that compiles | SynthSR, SynthSeg, StarDist, NLMs | not compilable |
-| `InferenceStack` on 2D | every 2D app with copies | uncertainty fails |
-| safetensors (#282), `--check` (#284) | every app | `.pt` |
-| Edge: weightless apps; `InferenceStack.mha` only under `-uncertainty` | Otsu etc. | refused; extra file |
-| Edge: emit `accumulation_dtype` | float outputs | 1.6e-3 |
 | Edge: CTFM liver on ULS23 001166_01_01_033_lesion_01 | CTFM | 288 of 1455 voxels, unexplained |
+| free channel axis at export | grey and RGB on one network | an `in_channels` key, one program per count |
+| an output mirroring another group than the first input (`_refuse_another_mirror`) | an output on its own grid | network upsamples to the window; SAM 3: 41 pixels against 31 |
+| weights over 2 GiB: `export_to_onnx` inlines them | SAM 3 (842 M values) | drop what does not run, or no Edge |
+| Edge: crop to another app's output, chained programs (`Crop source`, app.json `needs`) | 7 TotalSegmentator sub-tasks | parity in Python, no Edge: compiler, runtime crop, `konfai-rs-apps` and `compile_app` running `needs` |
+| Edge: `NnunetGaussian`'s float16 sum | nnU-Net ports | near ties: `total_6mm` Pat_3 at Dice 0.952 |
+| Edge: `grid: zoom` summing as scipy does | TotalSegmentator | Python only |
+| MONAI's inverse at exact ties (float32 coordinates, not proven) | MONAI lowres | 0.275 %; no single tie rule holds |
+| float16 sum when the network de-normalises inside it | nnsyn | 1-3e-4, within the limit |

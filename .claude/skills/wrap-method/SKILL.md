@@ -11,7 +11,7 @@ parameter-free model); wrap only what none of those can carry, and say which fea
 
 The app is the public form of a method: what the site's "Run it" shows and what people run. A reference adapter in
 `methods/<name>/`, when there is one, stays private: it runs the authors' code untouched and the app is held to it
-(step 8).
+(step 9).
 
 You produce one folder, the app, named like the method (`ANTs_SyN`, `TotalSegmentator`, `MyMethod`):
 
@@ -100,11 +100,20 @@ Python (its `run.sh` heredoc as `run.py`) gives the adapter's result by construc
    the mask input says whether the method uses it; `"license"` is the SPDX identifier of the authors' code; a
    segmentation lists every label it writes in `terminology`. `requirements.txt` lists the authors' packages at
    the versions the pin needs, plus `SimpleITK`.
-6. **Run it** on a real case:
+6. **Bundle it** with KonfAI's command, never by hand: it validates `app.json` and records the files.
+   ```
+   konfai-apps bundle <App> --out /path/to/apps --app-json app.json --config Prediction.yml \
+     --requirements requirements.txt --support-root . --support-file model.py=model.py \
+     --support-file baselines.py=baselines.py
+   ```
+   Keep the source files apart from `--out`. `--support-file model.py=model.py`, not `--model-py`, which renames it
+   `Model.py` while the config says `classpath: model:<Task>Net`. No `--checkpoint`: a wrapped app has no weights
+   (`"models": []`; needs KonfAI `feat/bundle-weightless`).
+7. **Run it** on a real case:
    `konfai-apps infer /path/to/apps/<App> -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0` (registration), or
    `konfai-apps infer /path/to/apps/<App> -i image.nii.gz -o out --gpu 0` (omit `--gpu` for a CPU tool); the result
    is `out/**/DisplacementField.mha`, `Segmentation.mha` or `Synthetic.mha`.
-7. **Check it.** With `FIDOPT_APPS=/path/to/apps`, an app runs by its name as `konfai_app@<App>`,
+8. **Check it.** With `FIDOPT_APPS=/path/to/apps`, an app runs by its name as `konfai_app@<App>`,
    `konfai_segmentation@<App>` or `konfai_synthesis@<App>`; once it has its method's folder (`methods/<name>/method.json`
    naming it, with title, summary, source, version, licence, paper), as that method:
    - registration: `fidopt check konfai_app@<App> --gpu 0`: the licence, and the field's convention on a
@@ -115,7 +124,7 @@ Python (its `run.sh` heredoc as `run.py`) gives the adapter's result by construc
    - synthesis: `fidopt check konfai_synthesis@<App> --on <dataset> <case>`: the licence, then the image against
      the real one, which must beat a constant image.
    The check must say OK.
-8. **Compare with the reference adapter** when `methods/<name>` exists, or with the authors' tool run by hand on
+9. **Compare with the reference adapter** when `methods/<name>` exists, or with the authors' tool run by hand on
    the same case: a field within the tool's run-to-run spread (run the authors' code twice to measure it), a label
    map identical to the tool's own (Dice 1 per structure, or within the tool's own nondeterminism), a synthetic
    image identical to the tool's own. Report the numbers.
