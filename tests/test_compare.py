@@ -107,12 +107,17 @@ def test_a_killed_command_says_so():
 
 
 def test_config_yml_and_fine_tune_need_the_same_thing():
-    assert needed({"models": ["a.pt"], "tta": 0}) == {"Prediction.yml": None, "Evaluation.yml": None,
-                                                      "Uncertainty.yml": "nothing to stack", "Config.yml": None}
+    folder = Path(tempfile.mkdtemp())
+    assert needed({"models": ["a.pt"], "tta": 0}, folder) == {"Prediction.yml": None, "Evaluation.yml": None,
+                                                              "Uncertainty.yml": "nothing to stack", "Config.yml": None}
     reason = "Cellpose trains on instance labels, the corpus has none"
-    assert needed({"models": ["a.pt"], "no_fine_tune": reason})["Config.yml"] == reason
-    assert needed({"models": []})["Config.yml"] == "no weights to fine-tune"
-    assert needed({"models": ["a.pt", "b.pt"]})["Uncertainty.yml"] is None
+    assert needed({"models": ["a.pt"], "no_fine_tune": reason}, folder)["Config.yml"] == reason
+    assert needed({"models": []}, folder)["Config.yml"] == "no weights to fine-tune"
+    assert needed({"models": ["a.pt", "b.pt"]}, folder)["Uncertainty.yml"] is None
+    # models that Prediction.yml concatenates are parts of one map, not copies to stack
+    (folder / "Prediction.yml").write_text("Predictor:\n  Model:\n    combine: Concat\n")
+    assert needed({"models": ["a.pt", "b.pt"]}, folder)["Uncertainty.yml"] == "nothing to stack"
+    assert needed({"models": ["a.pt", "b.pt"], "tta": 2}, folder)["Uncertainty.yml"] is None
 
 
 def test_two_empty_maps_compare_nothing():

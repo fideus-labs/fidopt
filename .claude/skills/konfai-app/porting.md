@@ -62,7 +62,9 @@
 ## Windows, output, streaming
 
 - `placement` on the `Patch` (KonfAI #288): `pad` (default, KonfAI's own), `monai` (MONAI's sliding window: last window on
-  the last voxel, Gaussian floored at 1e-3), `spread` (nnU-Net and TotalSegmentator, `overlap: 0.5`).
+  the last voxel, Gaussian floored at 1e-3), `spread` (nnU-Net and TotalSegmentator, `overlap: 0.5`; TotalSegmentator's
+  `total`, `total_mr` and `total_v3` tasks, their fast and fastest modes included, step by 0.8: `overlap: 0.2`, which
+  only shows on a case long enough for a second window count).
 - An output smaller than the window (a 288 mask from a 1008 input): a second destination group of the same source,
   `is_input: false`, `Resample shape: [288, 288], inverse: true`, and `same_as_group: SRC:THAT_GROUP`. It is the single
   read, but Edge refuses it: to compile, upsample in the network and measure both.
