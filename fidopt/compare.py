@@ -234,6 +234,16 @@ def compile_app(source: Path, copy: Path, images: list[Path], settings: list[str
     compiled = subprocess.run([python, "-c", COMPILE, *models], cwd=copy, capture_output=True, text=True,
                               env={**os.environ, "FIDOPT_CALLER_PYTHONPATH": os.environ.get("PYTHONPATH", "")})
     shutil.rmtree(copy / "Dataset")
+    # The apps this one needs (app.json "needs", konfai-apps' chaining): siblings of the source, compiled beside the copy,
+    # where KonfAI Edge runs them first on as many of the inputs as each declares; one already compiled there is kept.
+    for needed in manifest.get("needs", {}).values():
+        if compiled.returncode or (copy.parent / needed / "prediction.json").exists():
+            continue
+        shutil.rmtree(copy.parent / needed, ignore_errors=True)
+        declared = max(len(json.loads((source.parent / needed / "app.json").read_text()).get("inputs", {})), 1)
+        compiled = compile_app(source.parent / needed, copy.parent / needed, images[:declared])
+        if compiled.returncode:
+            compiled.stderr += f"\n(in '{needed}', which this app needs)"
     return compiled
 
 
