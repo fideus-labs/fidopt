@@ -1211,6 +1211,7 @@ def test_a_method_runs_its_app_unless_its_adapter_is_still_the_reference():
     assert run.app("unigradicon_lungmask") == ("fideus-labs/fidopt-registration:UniGradICON", ["masks=true"])
     runner = lambda name: str(run.METHODS / name / "run.sh")
     assert run.command("elastix_bspline") == ([runner("konfai_app")], {"FIDOPT_APP": "fideus-labs/fidopt-registration:Elastix_BSpline", "FIDOPT_APP_SET": ""})
+    assert run.command("lwnet")[1]["FIDOPT_APP_TTA"] == "3"  # the authors' flips, which konfai-apps runs only when told
     assert run.command("konfai_app@ANTs_SyN") == ([runner("konfai_app")], {  # an app of fidopt's repository, by its name
         "FIDOPT_VARIANT": "ANTs_SyN", "FIDOPT_APP": "fideus-labs/fidopt-registration:ANTs_SyN", "FIDOPT_APP_SET": ""})
     assert run.command("konfai_segmentation@ImpactSeg_Body")[1]["FIDOPT_APP"] == "VBoussot/ImpactSeg:body"
