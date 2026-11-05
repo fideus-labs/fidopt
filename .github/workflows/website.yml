@@ -38,7 +38,11 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
+      # the scores are the private Hugging Face dataset fideus-labs/fidopt-results (fidopt/published.py): HF_TOKEN is a
+      # fine-grained token that only reads it; a fork's pull request gets no secret, and its boards stay empty
       - run: fidopt site _build/site
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
       # the documentation, for its own host
       - run: pip install -r docs/requirements.txt && python -m sphinx -W -q -b html -d "$RUNNER_TEMP/doctrees" docs _build/docs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
