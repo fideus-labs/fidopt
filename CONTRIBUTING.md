@@ -45,8 +45,9 @@ The method is then a folder of its own, `methods/<name>/`, whose `method.json` n
 - **What it saw.** `"trained_on"` lists the datasets whose cases its weights saw: it is never run on them.
 - **Which app.** `"app"` is `<repository>:<app>` on Hugging Face (`"fideus-labs/fidopt-registration:ANTs_SyN"`,
   `"VBoussot/ImpactSynth:MR"`), `{variant}` standing for the variant's name where each variant is a preset
-  (`"VBoussot/ImpactReg:{variant}"`); `"set"` gives it settings, passed as `--set NAME=VALUE` (`["masks=true"]`). A
-  variant may name its own app and settings, or `"app": null` where no app runs it.
+  (`"VBoussot/ImpactReg:{variant}"`); `"set"` gives it settings, passed as `--set NAME=VALUE` (`["masks=true"]`), and
+  `"tta"` the test-time copies its authors run (`3`), which konfai-apps runs none of unless told. A variant may name
+  its own app and settings, or `"app": null` where no app runs it.
 - **Tuned settings.** `"tier": 2` marks settings chosen for a task (below). `"board": false` runs a method and keeps
   its rows without showing them.
 

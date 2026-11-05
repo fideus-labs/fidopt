@@ -135,7 +135,8 @@ def command(method: str) -> tuple[list[str], dict[str, str]]:
     app or whose method.json says ``"adapter": true`` (unless FIDOPT_RUN_APP is set: ``fidopt run --app``), its own
     run.sh where that is kept: the reference adapters are local to the machines that run the campaign, not in this
     repository. Either way FIDOPT_APP names the app and FIDOPT_APP_SET its settings, one a line: method.json's, then a
-    tuned run's (FIDOPT_SET), which a method without an app cannot take. FIDOPT_VARIANT names the variant."""
+    tuned run's (FIDOPT_SET), which a method without an app cannot take; FIDOPT_APP_TTA the test-time copies its
+    method.json states (``"tta"``). FIDOPT_VARIANT names the variant."""
     name, _, variant = method.partition("@")
     environment = {"FIDOPT_VARIANT": variant} if variant else {}
     info, found, tuned = method_info(method), app(method), configured().get("set", [])
@@ -143,13 +144,16 @@ def command(method: str) -> tuple[list[str], dict[str, str]]:
         raise SystemExit(f"{method} has no app to take these settings: {tuned}")
     if found:
         environment |= {"FIDOPT_APP": found[0], "FIDOPT_APP_SET": "\n".join([*found[1], *tuned])}
+        if info.get("tta"):  # the authors' test-time copies: konfai-apps runs none unless told (--tta)
+            environment["FIDOPT_APP_TTA"] = str(int(info["tta"]))
         if not info.get("adapter") or os.environ.get("FIDOPT_RUN_APP") or not (METHODS / name / "run.sh").exists():
             name = RUNNERS[info.get("task", "registration")]
     return [str(METHODS / name / "run.sh")], environment
 
 
-#: What a contained run is given of the environment: the app, its settings and the case's registration, nothing else
-PASSED = ("FIDOPT_APP", "FIDOPT_APP_SET", "FIDOPT_APPS", "FIDOPT_REGISTRATION")
+#: What a contained run is given of the environment: the app, its settings and test-time copies, and the case's
+#: registration, nothing else
+PASSED = ("FIDOPT_APP", "FIDOPT_APP_SET", "FIDOPT_APP_TTA", "FIDOPT_APPS", "FIDOPT_REGISTRATION")
 
 
 def container() -> str | None:

@@ -40,7 +40,9 @@ fi
 # --force-update: the app as published, not the copy the cache kept (konfai-apps reads a cached file as it is).
 # FIDOPT_APP_RUNNER may be another runner of konfai-apps' interface (konfai-edge-apps: KonfAI Edge), with FIDOPT_APP_RUNNER_ARGS
 read -ra MORE <<< "${FIDOPT_APP_RUNNER_ARGS:-}"
-"$RUNNER" infer "$APP" "${INPUTS[@]}" -o "$OUT/app" --tmp-dir "$OUT/tmp" --force-update "${GPU[@]}" "${SET[@]}" "${MORE[@]}"
+# FIDOPT_APP_TTA: the test-time copies the authors run (method.json "tta"), which konfai-apps runs only when told
+TTA=(); [ -n "${FIDOPT_APP_TTA:-}" ] && TTA=(--tta "$FIDOPT_APP_TTA")
+"$RUNNER" infer "$APP" "${INPUTS[@]}" -o "$OUT/app" --tmp-dir "$OUT/tmp" --force-update "${GPU[@]}" "${SET[@]}" "${TTA[@]}" "${MORE[@]}"
 # the app's output: one image. A label map comes with its terminology.
 "$PYTHON" - "$TASK" "$MANIFEST" "$OUT" <<'PY'
 import json, sys
