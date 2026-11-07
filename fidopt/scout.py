@@ -3,9 +3,10 @@
     fidopt run METHOD DATASET --scout anthropic:claude-opus-5-5 --scout-allow-cloud
     fidopt tune METHOD --family NAME --try ... --scout openai --scout-base-url http://localhost:11434/v1
 
-After the rows are scored, while the method's outputs are still on disk, each case is staged as Scout reads it (the
-images as MetaImage, the field, the truth the dataset gives: labels, landmarks, the real image of a synthesis) and
-inspected; the row's scores are handed to Scout as the prior evaluation. The reports land beside the rows under
+After the rows are scored, while the method's outputs are still on disk, each case is handed to Scout by roles (the
+images and the truth the dataset gives as the corpus stores them, OME-Zarr or NIfTI, which Scout reads through
+KonfAI's dataset backends; the field; the landmarks as a fiducial file) and inspected; the row's scores are handed
+to Scout as the prior evaluation. A segmentation's ignore region is not taken out: Scout sees the truth whole. The reports land beside the rows under
 ``results/<machine>/<method>/<dataset>.scout/<case>/`` (report.json, report.md, the evidence images) with a
 ``summary.json`` of every case. The rows and the published scores are untouched: a report is a complementary
 evaluation, and ``fidopt publish`` never sends one. Images of a case leave the machine only under
@@ -17,9 +18,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-import SimpleITK as sitk
 
-from . import store
 from .corpus import Case, descriptor, results, task
 from .evaluation import _landmarks
 
@@ -34,45 +33,40 @@ def options(provider: str | None, mode: str = "active", allow_cloud: bool = Fals
             "max_tool_calls": max_calls, "base_url": base_url}
 
 
-def _image(path, folder: Path, name: str, pixel: int | None = None) -> Path:
-    out = folder / f"{name}.mha"
-    sitk.WriteImage(store.read(path, pixel), str(out), False)
-    return out
-
-
 def _points(path, folder: Path, name: str) -> Path:
+    """The corpus's ``x,y,z`` CSV as the fiducial file KonfAI reads (one ``id,x,y,z`` row each, LPS)."""
     out = folder / f"{name}.fcsv"
     _landmarks(out, np.loadtxt(path, delimiter=",", ndmin=2))
     return out
 
 
 def inputs(kind: str, case: Case, output: Path, folder: Path) -> dict[str, Path]:
-    """The case and the method's output, by Scout's roles, staged under ``folder``."""
+    """The case and the method's output, by Scout's roles. Scout reads through KonfAI's dataset backends, so the
+    corpus's OME-Zarr stores and a NIfTI copy are handed over as they are; only the landmarks, a bare CSV, are written
+    as the fiducial file KonfAI reads, under ``folder``."""
     folder.mkdir(parents=True, exist_ok=True)
     if kind == "registration":
-        staged = {"fixed": _image(case.fixed, folder, "fixed"), "moving": _image(case.moving, folder, "moving"),
-                  "field": _image(output, folder, "field")}
+        staged = {"fixed": case.fixed, "moving": case.moving, "field": output}
         if case.fixed_mask:
-            staged["fixed_mask"] = _image(case.fixed_mask, folder, "fixed_mask", sitk.sitkUInt8)
+            staged["fixed_mask"] = case.fixed_mask
         if case.labels:
-            staged["fixed_labels"] = _image(case.labels[0], folder, "fixed_labels", sitk.sitkInt32)
-            staged["moving_labels"] = _image(case.labels[1], folder, "moving_labels", sitk.sitkInt32)
+            staged["fixed_labels"], staged["moving_labels"] = case.labels
         if case.landmarks:
             staged["fixed_landmarks"] = _points(case.landmarks[0], folder, "fixed_landmarks")
             staged["moving_landmarks"] = _points(case.landmarks[1], folder, "moving_landmarks")
         return staged
     if kind == "segmentation":
-        staged = {"image": _image(case.image, folder, "image"), "prediction": _image(output, folder, "prediction", sitk.sitkInt32)}
+        staged = {"image": case.image, "prediction": output}
         if case.truth_labels:
-            staged["truth"] = _image(case.truth_labels, folder, "truth", sitk.sitkInt32)
+            staged["truth"] = case.truth_labels
         if case.mask:
-            staged["mask"] = _image(case.mask, folder, "mask", sitk.sitkUInt8)
+            staged["mask"] = case.mask
         return staged
-    staged = {"source": _image(case.image, folder, "source"), "synthetic": _image(output, folder, "synthetic", sitk.sitkFloat32)}
+    staged = {"source": case.image, "synthetic": output}
     if case.target:
-        staged["target"] = _image(case.target, folder, "target", sitk.sitkFloat32)
+        staged["target"] = case.target
     if case.mask:
-        staged["mask"] = _image(case.mask, folder, "mask", sitk.sitkUInt8)
+        staged["mask"] = case.mask
     return staged
 
 
@@ -102,7 +96,7 @@ def inspect_outputs(dataset: str, outputs: dict[Case, Path], rows: dict[str, dic
             prior = {k: v for k, v in row.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
             notes = (f"FidOpt {kind} benchmark: dataset {dataset}, method {method}, case {case.name}. The prior evaluation "
                      "holds the row's scores as the benchmark computed them on the whole case.")
-            staged = inputs(kind, case, output, Path(scratch) / case.slug)
+            staged = inputs(kind, case, output, Path(scratch) / case.slug)  # only the landmarks are written there
             report = inspect(InspectionCase(kind, case.name, staged, labels=labels, evaluation=prior or None, notes=notes),
                              config, root / case.slug)
             summaries[case.name] = report.summary()

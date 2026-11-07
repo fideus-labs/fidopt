@@ -12,7 +12,7 @@ import pytest
 import SimpleITK as sitk
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-konfai_scout = pytest.importorskip("konfai_scout")
+konfai_scout = pytest.importorskip("konfai_scout")  # needs the KonfAI release that ships Scout: skipped on an older pin
 from konfai_scout.synthetic import registration_case, segmentation_case  # noqa: E402
 
 from fidopt import scout  # noqa: E402
@@ -85,6 +85,30 @@ def test_a_segmentation_output_and_the_cli_flags(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["fidopt", "run", "--help"])
     with pytest.raises(SystemExit):
         main()
+
+
+def test_the_corpus_stores_are_handed_to_scout_as_they_are(tmp_path, monkeypatch):
+    """The corpus keeps its images as OME-Zarr stores: Scout reads them through KonfAI's backends, no copy made."""
+    pytest.importorskip("ngff_zarr")
+    from konfai.utils.dataset import Dataset, image_to_data
+
+    monkeypatch.setenv("FIDOPT_RESULTS", str(tmp_path / "results"))
+    synthetic, _ = segmentation_case(tmp_path / "synthetic")
+    folder = tmp_path / "corpus" / "SEG" / "s01"
+    # the stores as the corpus keeps them (fidopt.store.write makes the same NGFF stores; written here by KonfAI,
+    # whose ngff-zarr this environment has)
+    for source, root, name in ((synthetic.inputs["image"], folder.parent, "image"), (synthetic.inputs["truth"], folder, "labels")):
+        data, attribute = image_to_data(sitk.ReadImage(str(source)))
+        Dataset(root, "omezarr").write(name, "s01" if root == folder.parent else "truth", data, attribute)
+    prediction = _nifti(synthetic.inputs["prediction"], tmp_path / "out" / "s01" / "SEG.nii.gz")
+    case = Case("SEG", "s01", folder, {"image": "image.nii.gz", "mask": "", "labels": "truth/labels.nii.gz", "ignore": "", "target": ""})
+    assert case.image.name == "image.ome.zarr" and case.truth_labels.name == "labels.ome.zarr"
+    staged = scout.inputs("segmentation", case, prediction, tmp_path / "scratch")
+    assert staged["image"] == case.image and staged["truth"] == case.truth_labels  # no conversion, no copy
+    root = scout.inspect_outputs("SEG", {case: prediction}, {}, "m", "x", scout.options("mock", max_calls=12),
+                                 kind="segmentation", labels={1: "sphere", 2: "cube"})
+    report = json.loads((root / "s01" / "report.json").read_text())
+    assert report["case"]["inputs"]["image"]["path"].endswith("image.ome.zarr") and report["observations"]
 
 
 def test_the_cloud_gate_holds_in_fidopt_too(tmp_path, monkeypatch):
