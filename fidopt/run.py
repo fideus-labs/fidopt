@@ -317,13 +317,14 @@ def built(case: Case) -> str | None:
 
 
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,
-        source: Path | None = None, voxels: bool = False, images: bool = False) -> Path:
+        source: Path | None = None, voxels: bool = False, images: bool = False, scout: dict | None = None) -> Path:
     """Append the missing cases to results/<machine>/<method>/<dataset>.json, and run again a case whose row comes
     from another build of it (``built``). The fields are computed (or, with
     ``source``, read from that folder) case by case and kept under $FIDOPT_WORK, then the dataset is evaluated in
     one run and the rows written; a run interrupted before that resumes from the fields it kept, and a failed case is
     a row too. With ``images``, a case whose preview image is missing is run again and its row replaced: the image
-    and the scores of a result then come from one run."""
+    and the scores of a result then come from one run. With ``scout`` (scout.options), each scored output is also
+    inspected by KonfAI Scout before it is discarded, its report beside the rows (scout.py)."""
     if not source and not applies(method, dataset):
         raise SystemExit(f"{method} does not apply to {dataset} (its method.json names the modalities and anatomy it takes)")
     path = results() / machine / method / f"{dataset}.json"
@@ -402,5 +403,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         path.write_text(json.dumps(rows, indent=1) + "\n")
     if record:  # how the rows were scored: KonfAI's resolved Evaluation.yml of the latest run, beside them
         path.with_name(f"{dataset}.evaluation.yml").write_text(record)
+    if scout and outputs:  # the visual inspection, while the outputs exist: beside the rows, never in them
+        from . import scout as scouting
+        scouting.inspect_outputs(dataset, outputs, {r["case"]: r for r in rows}, method, machine, scout)
     shutil.rmtree(kept, ignore_errors=True)
     return path
