@@ -9,7 +9,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 [ -n "${FIDOPT_APP:-}" ] || { echo "the app to run is FIDOPT_APP, which fidopt run sets from method.json" >&2; exit 2; }
 APP=$FIDOPT_APP  # <repository>:<app>; FIDOPT_APPS names a local folder of apps, used for an app it holds
-[ -n "${FIDOPT_APPS:-}" ] && [ -d "$FIDOPT_APPS/${APP#*:}" ] && APP="$FIDOPT_APPS/${APP#*:}"
+NAME=${APP#*:}; [ -n "${FIDOPT_APPS:-}" ] && [ -d "$FIDOPT_APPS/${NAME%%#*}" ] && APP="$FIDOPT_APPS/$NAME"  # an app's folder, its preset kept
 # a setting may take the pair's modalities, {fixed_modality} and {moving_modality}, and {registration}: rigid where fidopt
 # run says so (FIDOPT_REGISTRATION), deformable otherwise
 readarray -t SET < <(printf '%s\n' "${FIDOPT_APP_SET:-}" | sed "/^$/d; s/{fixed_modality}/$4/g; s/{moving_modality}/$5/g;

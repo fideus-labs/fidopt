@@ -146,14 +146,17 @@ def main() -> None:
         info = descriptor(a.dataset)
         layout = info.get("development_source", {}).get("layout") if a.dev else None
         names = a.case or (info["development"] if a.dev else None)
+        if a.count and not a.dev:
+            raise SystemExit("--count brings the development pairs up: it goes with --dev")
         if a.count:
-            if not a.dev:
-                raise SystemExit("--count brings the development pairs up: it goes with --dev")
             from .corpus import root
-            from .tune import grow
-            names = [n for n in grow(a.dataset, a.source, a.count, a.avoid.read_text().split() if a.avoid else [])
-                     if not (root() / a.dataset / n).exists()]  # the cases already built are kept
-        build(a.dataset, a.source, names, a.record, layout, a.dev, a.nifti)
+            from .tune import grow, keep, pairs_of
+            names, built = grow(a.dataset, a.source, a.count, a.avoid.read_text().split() if a.avoid else []), set(pairs_of(a.dataset))
+            # listed only once built, so a case an interrupted build left half made is built again
+            build(a.dataset, a.source, [n for n in names if n not in built or not (root() / a.dataset / n).exists()], a.record, layout, a.dev, a.nifti)
+            keep(a.dataset, names)
+        else:
+            build(a.dataset, a.source, names, a.record, layout, a.dev, a.nifti)
     elif a.command == "convert":
         from .build import convert, record_checksums
         if a.dev:

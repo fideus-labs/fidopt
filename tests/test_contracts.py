@@ -432,7 +432,8 @@ def test_tuning_leaves_out_what_cannot_run_and_says_so():
             os.environ.clear()
             os.environ.update(environment)
     assert ("m", "good", "a=1") in seen and not any(m == "m" and d != "good" for m, d, _ in seen)
-    assert [e["dataset"] for e in summary["skipped"]] == ["flat", "empty"] and "good" in summary["boards"]
+    assert [e["dataset"] for e in summary["skipped"]] == ["flat", "empty"] and list(summary["boards"]) == ["good"]
+    assert summary["order"] == ["try"]
 
 
 def test_development_pairs_grow_beside_the_cases_and_the_descriptor_stays():
@@ -449,7 +450,10 @@ def test_development_pairs_grow_beside_the_cases_and_the_descriptor_stays():
             (source / name).mkdir(parents=True)
         try:
             assert tune.pairs_of("x") == ["a"]
-            assert tune.grow("x", source, 2) == ["a", "b"] and tune.pairs_of("x") == ["a", "b"]
+            names = tune.grow("x", source, 2)
+            assert names == ["a", "b"] and tune.pairs_of("x") == ["a"]  # not listed until they are built
+            tune.keep("x", names)  # on a fresh root, nothing built yet
+            assert tune.pairs_of("x") == ["a", "b"]
         finally:
             tune.drawn, tune.descriptor = saved
             os.environ.clear()

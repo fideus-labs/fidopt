@@ -43,17 +43,20 @@ def pairs_of(dataset: str) -> list[str]:
 
 def grow(dataset: str, source: Path, count: int, avoid: list[str] = ()) -> list[str]:
     """The dataset's development cases brought up to ``count`` from the cases of ``source``, by the seeded order that
-    leaves the test cases as they are (corpus.development; a test patient's other scans go in ``avoid``). The descriptor
-    stays as it is: the list is written beside the cases, in $FIDOPT_DEV/<dataset>/development.json."""
+    leaves the test cases as they are (corpus.development; a test patient's other scans go in ``avoid``)."""
     if "from" in descriptor(dataset):
         raise SystemExit(f"{dataset} takes its cases from {descriptor(dataset)['from']['dataset']}: bring that dataset's up")
     names = drawn(dataset, [p.name for p in source.iterdir() if p.is_dir()], count, avoid)
     if len(names) < count:
         print(f"{dataset}: {len(names)} development cases, the most this dataset can give (asked for {count})")
-    folder = development() / dataset
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "development.json").write_text(json.dumps(names, indent=1) + "\n")
     return names
+
+
+def keep(dataset: str, names: list[str]) -> None:
+    """The cases of ``grow``, once they are built, beside them in $FIDOPT_DEV/<dataset>/development.json: the descriptor
+    stays as it is."""
+    (development() / dataset).mkdir(parents=True, exist_ok=True)
+    (development() / dataset / "development.json").write_text(json.dumps(names, indent=1) + "\n")
 
 
 def _apps_digest(folder: Path) -> str:
@@ -105,7 +108,8 @@ def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float) -> dict:
             run(configuration["method"], dataset, pairs, gpu, label, timeout)
             ran[label] = configuration
         _configure({})
-        boards[dataset] = board(dataset, ran, pairs)
+        if ran:
+            boards[dataset] = board(dataset, ran, pairs)
     ranks = {label: [boards[d].get(label, {}).get("rank") for d in boards] for label in tries}
     order = sorted(tries, key=lambda label: np.mean([np.inf if r is None else r for r in ranks[label]] or [np.inf]))
     summary = {"family": name, "tries": tries, "order": order, "skipped": skipped,

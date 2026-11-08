@@ -12,7 +12,7 @@ shift
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"  # methods/konfai_app: one venv for the three tasks
 [ -n "${FIDOPT_APP:-}" ] || { echo "the app to run is FIDOPT_APP, which fidopt run sets from method.json" >&2; exit 2; }
 APP=$FIDOPT_APP  # <repository>:<app>; FIDOPT_APPS names a local folder of apps, used for an app it holds
-[ -n "${FIDOPT_APPS:-}" ] && [ -d "$FIDOPT_APPS/${APP#*:}" ] && APP="$FIDOPT_APPS/${APP#*:}"
+NAME=${APP#*:}; [ -n "${FIDOPT_APPS:-}" ] && [ -d "$FIDOPT_APPS/${NAME%%#*}" ] && APP="$FIDOPT_APPS/$NAME"  # an app's folder, its preset kept
 readarray -t SET < <(printf '%s\n' "${FIDOPT_APP_SET:-}" | sed '/^$/d; s/^/--set=/')
 OUT=$(realpath "$2")
 MASK=""
