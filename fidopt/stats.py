@@ -147,7 +147,7 @@ def family_cases(name: str, method: str) -> dict:
         elif not applies(method, dataset):
             skipped.append({"dataset": dataset, "why": f"{method} does not apply"})
         else:
-            datasets[dataset] = {"pairs": pairs, "test": descriptor(dataset)["cases"]}
+            datasets[dataset] = {"pairs": pairs, "test": descriptor(dataset)["cases"], "identity": applies("identity", dataset)}
     return {"datasets": datasets, "skipped": skipped}
 
 
