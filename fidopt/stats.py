@@ -151,17 +151,18 @@ def family_cases(name: str, method: str) -> dict:
 
 
 def answer(request: dict) -> dict | list:
-    op, rng = request["op"], np.random.default_rng(0)
+    op = request["op"]
     if op == "family":
         return family_cases(request["family"], request["method"])
     if op == "means":
         return means(request["datasets"], request["labels"])
     found, _ = _loaded(request["datasets"], request["labels"])
     if op == "compare":
-        return [compared(found[a], found[b], request["main"], request["thresholds"], rng) for a, b in request["pairs"]]
+        # each pair on the same draws: what a comparison finds does not depend on what else was asked with it
+        return [compared(found[a], found[b], request["main"], request["thresholds"], np.random.default_rng(0)) for a, b in request["pairs"]]
     if op == "bbc":
         units = {d: request["thresholds"][d][request["main"][d]] for d in request["thresholds"]}
-        return optimism(found, request["baseline"], request["main"], units, rng)
+        return optimism(found, request["baseline"], request["main"], units, np.random.default_rng(0))
     raise SystemExit(f"no operation {op}: means, compare, bbc")
 
 

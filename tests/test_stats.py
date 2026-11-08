@@ -93,6 +93,20 @@ def test_too_few_cases_shared_by_all_labels_take_no_part_in_the_optimism():
     assert stats.optimism(by_label, "base", MAIN, {"d": 0.005}, rng()) == {"observed": 0.0, "corrected": 0.0, "optimism": 0.0, "bootstraps": 0}
 
 
+def test_a_comparison_finds_the_same_whatever_is_asked_with_it():
+    noise = np.random.default_rng(10)
+    base = noise.normal(0.75, 0.05, 12)
+    found = {"a": label(base + noise.normal(0.01, 0.01, 12)), "b": label(base), "c": label(base + noise.normal(0, 0.01, 12))}
+    request = {"op": "compare", "datasets": {}, "labels": {}, "main": MAIN, "thresholds": UNITS}
+    loaded, stats._loaded = stats._loaded, lambda *_: (found, None)
+    try:
+        alone = stats.answer(request | {"pairs": [["a", "b"]]})[0]
+        second = stats.answer(request | {"pairs": [["c", "b"], ["a", "b"]]})[1]
+    finally:
+        stats._loaded = loaded
+    assert alone == second
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):
