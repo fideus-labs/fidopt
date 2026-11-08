@@ -1,10 +1,10 @@
 """Configurations compared on development pairs, the pairs a dataset sets aside for tuning and never tests on.
 
     fidopt build NAME --from FOLDER --dev [--count N]   the dataset's development pairs, into $FIDOPT_DEV
-    fidopt tune TRIES.json --family NAME [--out FILE]
+    fidopt tune TRIES.json --family NAME
 
 TRIES.json maps a label to one configuration: {"label": {"method": "impact_reg@Elastix#rigid", "set": ["NAME=VALUE"],
-"seed": 1, "apps": "folder of a fine-tuned app"}}, only "method" being required. A family (datasets/families.json) names
+"apps": "folder of a fine-tuned app"}}, only "method" being required. A family (datasets/families.json) names
 datasets; a dataset with no development pair, and one a configuration does not apply to, are left out and listed under
 "skipped". A configuration's rows go to $FIDOPT_DEV/results/<label>/, never among the benchmark's, and are run again when
 its settings change. The configurations are then ranked as a leaderboard ranks methods: on each dataset by their mean rank
@@ -65,12 +65,12 @@ def _apps_digest(folder: Path) -> str:
 def _configure(configuration: dict) -> None:
     """The environment the next run reads its configuration from."""
     apps = configuration.get("apps")
-    for key, value in (("FIDOPT_SET", "\n".join(configuration.get("set", []))), ("FIDOPT_SEED", configuration.get("seed")),
-                       ("FIDOPT_APPS", apps), ("FIDOPT_APPS_DIGEST", _apps_digest(Path(apps)) if apps else None)):
-        if value in (None, ""):
-            os.environ.pop(key, None)
+    for key, value in (("FIDOPT_SET", "\n".join(configuration.get("set", []))), ("FIDOPT_APPS", apps),
+                       ("FIDOPT_APPS_DIGEST", _apps_digest(Path(apps)) if apps else None)):
+        if value:
+            os.environ[key] = value
         else:
-            os.environ[key] = str(value)
+            os.environ.pop(key, None)
 
 
 def board(dataset: str, tries: dict[str, dict], pairs: list[str]) -> dict[str, dict]:
@@ -82,7 +82,7 @@ def board(dataset: str, tries: dict[str, dict], pairs: list[str]) -> dict[str, d
     return {key[0]: line for key, line in tables.ranked(lines, descriptor(dataset).get("unranked", ()))}
 
 
-def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float, out: Path | None = None) -> dict:
+def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float) -> dict:
     from .run import applies, run  # the scorer's heavy imports, only when something runs
     os.environ["FIDOPT_DATA"] = str(development())
     os.environ["FIDOPT_RESULTS"] = str(development() / "results")
@@ -110,8 +110,7 @@ def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float, out: Path 
     order = sorted(tries, key=lambda label: np.mean([np.inf if r is None else r for r in ranks[label]] or [np.inf]))
     summary = {"family": name, "tries": tries, "order": order, "skipped": skipped,
                "boards": {d: {label: {k: v for k, v in line.items() if k != "notes"} for label, line in b.items()} for d, b in boards.items()}}
-    path = out or development() / "results" / f"tune_{name}.json"
-    path.write_text(json.dumps(summary, indent=1) + "\n")
+    (development() / "results" / f"tune_{name}.json").write_text(json.dumps(summary, indent=1) + "\n")
     show(summary)
     return summary
 

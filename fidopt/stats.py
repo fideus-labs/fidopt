@@ -71,7 +71,7 @@ def compared(a: dict[str, Values], b: dict[str, Values], main: dict[str, str], t
            "datasets": {d: {"measure": main[d], "delta": delta[d][main[d]], "p_better": float((draws[d][main[d]] > 1).mean()),
                             "p_worse": float((draws[d][main[d]] < -1).mean())} for d in draws},
            "secondary": {}, "skipped": skipped}
-    for measure in sorted({m for d in draws for m in draws[d]} - {main[d] for d in draws}):
+    for measure in sorted({m for d in draws for m in draws[d]}):  # the main measure of one dataset may be secondary on another
         here = {d: draws[d][measure] for d in draws if measure in draws[d] and measure != main[d]}
         if here:
             average = np.mean(list(here.values()), axis=0)
@@ -84,12 +84,11 @@ def optimism(by_label: dict[str, dict[str, Values]], baseline: str, main: dict[s
              rng: np.random.Generator) -> dict:
     """BBC over the labels' main measure on each dataset, in units of the main thresholds: ``observed`` is the best label's
     gain over the baseline on all the cases, ``corrected`` its bootstrap estimate out of the cases it was picked on."""
-    datasets = [d for d in units if all(len(set(v[d].get(main[d], {})) & set(by_label[baseline][d].get(main[d], {}))) >= MIN_CASES
-                                        for v in by_label.values())]
-    labels = [label for label in by_label if label != baseline]
+    shared = {d: sorted(set.intersection(*(set(v[d].get(main[d], {})) for v in by_label.values()))) for d in units}
+    cases = {d: found for d, found in shared.items() if len(found) >= MIN_CASES}
+    datasets, labels = list(cases), [label for label in by_label if label != baseline]
     if not datasets or not labels:
         return {"observed": 0.0, "corrected": 0.0, "optimism": 0.0, "bootstraps": 0}
-    cases = {d: sorted(set.intersection(*(set(v[d][main[d]]) for v in by_label.values()))) for d in datasets}
     table = {d: np.array([[SENSE[main[d]] * (by_label[label][d][main[d]][c] - by_label[baseline][d][main[d]][c]) for c in cases[d]]
                           for label in labels]) / units[d] for d in datasets}  # {dataset: labels x cases}
     observed = float(np.mean([table[d].mean(axis=1) for d in datasets], axis=0).max())

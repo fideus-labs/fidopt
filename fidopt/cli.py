@@ -115,9 +115,8 @@ def main() -> None:
     p.add_argument("--out", type=Path, help="write the report as JSON")
 
     p = commands.add_parser("tune", help="Compare configurations on a family's development pairs.")
-    p.add_argument("tries", type=Path, help='a JSON file: {"label": {"method": ..., "set": ["NAME=VALUE"], "seed": ..., "apps": ...}}')
+    p.add_argument("tries", type=Path, help='a JSON file: {"label": {"method": ..., "set": ["NAME=VALUE"], "apps": ...}}')
     p.add_argument("--family", required=True, help="a family of datasets/families.json")
-    p.add_argument("--out", type=Path, help="where the boards go (default: $FIDOPT_DEV/results/tune_<family>.json)")
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--timeout", type=float, default=1800, help="seconds a pair may take (default: 1800)")
 
@@ -174,7 +173,7 @@ def main() -> None:
         sys.exit(0 if check_app(a.candidate, *a.on, a.gpu, not a.no_fine_tune, a.out) else 1)
     elif a.command == "tune":
         from .tune import tune
-        tune(json.loads(a.tries.read_text()), a.family, a.gpu, a.timeout, a.out)
+        tune(json.loads(a.tries.read_text()), a.family, a.gpu, a.timeout)
     elif a.command == "draw":
         from .corpus import REPOSITORY, descriptor, development, draw
         info, pool = descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]

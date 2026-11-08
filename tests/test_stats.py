@@ -75,6 +75,24 @@ def test_the_best_of_many_noisy_labels_is_corrected_down():
     assert bbc["observed"] > 0 and bbc["corrected"] < bbc["observed"] and bbc["optimism"] > 0
 
 
+def test_the_main_measure_of_one_dataset_is_guarded_on_another():
+    noise = np.random.default_rng(8)
+    dice, tre = noise.normal(0.75, 0.05, 20), noise.normal(3.0, 0.2, 20)
+    both = {"d": {"dice": cases(dice), "tre": cases(tre)}, "e": {"dice": cases(dice), "tre": cases(tre)}}
+    worse = {"d": {"dice": cases(dice + 0.02), "tre": cases(tre + 1.0)}, "e": {"dice": cases(dice), "tre": cases(tre - 0.5)}}
+    units = {"d": {"dice": 0.005, "tre": 0.15}, "e": {"dice": 0.01, "tre": 0.06}}
+    out = stats.compared(worse, both, {"d": "dice", "e": "tre"}, units, rng())
+    assert out["secondary"]["tre"]["datasets"]["d"] >= 0.95 and "e" not in out["secondary"]["tre"]["datasets"]
+
+
+def test_too_few_cases_shared_by_all_labels_take_no_part_in_the_optimism():
+    noise = np.random.default_rng(9)
+    base = {f"c{i}": float(v) for i, v in enumerate(noise.normal(0.75, 0.05, 6))}
+    one, two = {k: base[k] for k in ("c0", "c1", "c2")}, {k: base[k] for k in ("c3", "c4", "c5")}  # 3 each, none in common
+    by_label = {"base": {"d": {"dice": base}}, "a": {"d": {"dice": one}}, "b": {"d": {"dice": two}}}
+    assert stats.optimism(by_label, "base", MAIN, {"d": 0.005}, rng()) == {"observed": 0.0, "corrected": 0.0, "optimism": 0.0, "bootstraps": 0}
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):

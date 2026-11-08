@@ -396,11 +396,18 @@ def test_a_tuned_run_hands_its_settings_to_the_app_and_a_method_without_one_refu
 
 def test_a_row_stands_for_its_own_configuration_only():
     from fidopt.run import reusable
-    row = {"case": "c", "built": "b", "set": ["a=1"], "seed": "3"}
-    assert reusable(row, "b", {"set": ["a=1"], "seed": "3"})
-    assert not reusable(row, "b", {"set": ["a=2"], "seed": "3"}) and not reusable(row, "b", {"set": ["a=1"]})
-    assert not reusable(row, "other build", {"set": ["a=1"], "seed": "3"})
+    row = {"case": "c", "built": "b", "set": ["a=1"], "apps": "digest"}
+    assert reusable(row, "b", {"set": ["a=1"], "apps": "digest"})
+    assert not reusable(row, "b", {"set": ["a=2"], "apps": "digest"}) and not reusable(row, "b", {"set": ["a=1"]})
+    assert not reusable(row, "other build", {"set": ["a=1"], "apps": "digest"})
     assert reusable({"case": "c", "built": "b"}, "b", {}) and not reusable({"case": "c", "built": "b"}, "b", {"set": ["a=1"]})
+
+
+def test_a_run_interrupted_under_other_settings_is_not_resumed():
+    from fidopt.run import work_folder
+    plain = work_folder("m", "impact_reg@A#b", "d", {})
+    assert plain == "m__impact_reg@A-b__d" and "#" not in work_folder("m", "impact_reg@A#b", "d", {"set": ["a=1"]})
+    assert work_folder("m", "x", "d", {"set": ["a=1"]}) != work_folder("m", "x", "d", {"set": ["a=2"]})
 
 
 def test_tuning_leaves_out_what_cannot_run_and_says_so():

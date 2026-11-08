@@ -115,17 +115,16 @@ def app(method: str) -> tuple[str, list[str]] | None:
 
 
 def configured() -> dict:
-    """What sets a tuned run apart, each only when it is given: its settings (FIDOPT_SET, one NAME=VALUE a line), its
-    seed (FIDOPT_SEED) and the digest of the folder its app comes from (FIDOPT_APPS_DIGEST). A row keeps them."""
+    """What sets a tuned run apart, each only when it is given: its settings (FIDOPT_SET, one NAME=VALUE a line) and the
+    digest of the folder its app comes from (FIDOPT_APPS_DIGEST). A row keeps them."""
     settings = [line for line in os.environ.get("FIDOPT_SET", "").splitlines() if line.strip()]
-    return {k: v for k, v in (("set", settings), ("seed", os.environ.get("FIDOPT_SEED")),
-                              ("apps", os.environ.get("FIDOPT_APPS_DIGEST"))) if v}
+    return {k: v for k, v in (("set", settings), ("apps", os.environ.get("FIDOPT_APPS_DIGEST"))) if v}
 
 
 def reusable(row: dict, build: str | None, configuration: dict) -> bool:
     """Whether a row stands for this run: of this build of its case (a row that does not say its build proves nothing:
     rows from before builds were recorded were checked against git and dropped on 2026-10-21), and of this configuration."""
-    return row.get("built") == build and all(row.get(k) == configuration.get(k) for k in ("set", "seed", "apps"))
+    return row.get("built") == build and all(row.get(k) == configuration.get(k) for k in ("set", "apps"))
 
 
 def command(method: str) -> tuple[list[str], dict[str, str]]:
@@ -334,6 +333,13 @@ def built(case: Case) -> str | None:
     return None
 
 
+def work_folder(machine: str, method: str, dataset: str, configuration: dict) -> str:
+    """Where a run keeps its work until it is scored. A run interrupted before that resumes from it, so another
+    configuration gets another folder. No # in it: a path with one reads as a URL fragment (zarr)."""
+    tag = f"__{hashlib.sha256(json.dumps(configuration, sort_keys=True).encode()).hexdigest()[:12]}" if configuration else ""
+    return f"{machine}__{method}__{dataset}{tag}".replace("#", "-")
+
+
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,
         source: Path | None = None, voxels: bool = False, images: bool = False) -> Path:
     """Append the missing cases to results/<machine>/<method>/<dataset>.json, and run again a case whose row comes
@@ -362,7 +368,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         whole = {case.name for case in wanted if not case.large}  # a large case keeps no result image
         done = {r["case"] for r in rows if r["case"] in done and ("error" in r or r["case"] not in whole or r["case"] in imaged)}
     scratch = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir()))
-    kept = scratch / "fidopt-runs" / f"{machine}__{method}__{dataset}".replace("#", "-")  # a # in a path reads as a URL fragment (zarr)
+    kept = scratch / "fidopt-runs" / work_folder(machine, method, dataset, configuration)
     pending = [case for case in wanted if case.name not in done]
     costs: dict[str, dict] = {}
     # an app's first run on a machine fetches its code, its weights and its environment: once, on a case, not timed
