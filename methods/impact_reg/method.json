@@ -1,7 +1,7 @@
 {
  "title": "IMPACT-Reg",
  "device": "gpu",
- "summary": "A preset of impact-reg-konfai, named by the variant (impact_reg@<preset>), with the preset's defaults and the masks the dataset allows.",
+ "summary": "A preset of impact-reg-konfai, named by the variant (impact_reg@<preset>; several joined by + are ensembled), with the preset's defaults and the masks the dataset allows.",
  "source": "https://github.com/fideus-labs/KonfAI/tree/main/apps/impact_reg",
  "app": "VBoussot/ImpactReg:{variant}",
  "adapter": true,
