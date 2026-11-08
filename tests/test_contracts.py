@@ -788,6 +788,72 @@ def test_a_method_that_needs_masks_runs_where_the_cases_have_them():
     assert run.applies("corrfield", "Lung250M") and not run.applies("corrfield", "LCTSC")  # LCTSC's pairs come without lung masks
 
 
+@contextlib.contextmanager
+def environ(**values):
+    saved = {k: os.environ.get(k) for k in values}
+    os.environ.update({k: v for k, v in values.items() if v is not None})
+    for k, v in values.items():
+        if v is None:
+            os.environ.pop(k, None)
+    try:
+        yield
+    finally:
+        for k, v in saved.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+
+
+def test_a_contained_run_sees_its_files_alone_and_writes_its_folder_alone():
+    with tempfile.TemporaryDirectory() as folder:
+        folder = Path(folder)
+        case, work, apps = folder / "case", folder / "work", folder / "apps"
+        for path in (case / "truth", work, apps):
+            path.mkdir(parents=True)
+        image = case / "image.nii.gz"
+        image.write_text("x")
+        runner = str(run.METHODS / "konfai_app" / "run.sh")
+        environment = {"FIDOPT_APPS": str(apps), "FIDOPT_APP": "me/Apps:X", "FIDOPT_APP_SET": "a=1\nb=2", "CUDA_VISIBLE_DEVICES": "1",
+                       "FIDOPT_TOKEN": "secret", "HOME": "/home/me"}
+        docker, given = run.contained("img", "box", [runner, str(image), str(case / "image2.nii.gz"), str(work), "ct", ""], environment, work)
+        mounts = [docker[i + 1] for i, a in enumerate(docker) if a == "-v"]
+        assert f"{image}:{image}:ro" in mounts and f"{work}:{work}" in mounts and f"{apps}:{apps}:ro" in mounts
+        assert not any(m.startswith(f"{case}:") or m.startswith(f"{case / 'truth'}") or m.startswith(":") for m in mounts)  # no folder of the case
+        assert all(m.endswith(":ro") for m in mounts if not m.startswith(f"{work}:"))
+        for flag in ("--network", "--read-only", "--cap-drop"):
+            assert flag in docker
+        assert docker[docker.index("--network") + 1] == "none" and docker[-6:] == [runner, str(image), str(case / "image2.nii.gz"), str(work), "ct", ""]
+        assert "FIDOPT_TOKEN" not in given and given["FIDOPT_APP_SET"] == "a=1\nb=2" and given["HF_HUB_OFFLINE"] == "1"
+        assert (given["CUDA_VISIBLE_DEVICES"], given["NVIDIA_VISIBLE_DEVICES"], given["HOME"]) == ("0", "1", "/tmp")
+        try:
+            run.contained("img", "box", [str(run.METHODS / "impact_reg" / "run.sh")], environment, work)
+            raise AssertionError("a host adapter ran in a container")
+        except SystemExit:
+            pass
+
+
+def test_a_link_a_contained_app_leaves_is_not_followed():
+    with tempfile.TemporaryDirectory() as folder:
+        folder = Path(folder)
+        work, apps, bin_ = folder / "work", folder / "apps", folder / "bin"
+        for path in (work, apps, bin_):
+            path.mkdir()
+        (bin_ / "docker").write_text("""#!/bin/sh
+[ "$1" = run ] || exit 1
+for a; do case "$a" in *:*:ro|-*) ;; */work:*/work) w=${a%%:*} ;; esac; done
+ln -s /etc/hostname "$w/SEG.nii.gz"
+""")
+        (bin_ / "docker").chmod(0o755)
+        with environ(PATH=f"{bin_}:{os.environ['PATH']}", FIDOPT_CONTAINER="img", FIDOPT_APPS=str(apps), FIDOPT_SET=None):
+            code, cost, _ = run._launch("konfai_app@X", [str(work)], work, "cpu", 30)
+        assert code == 0 and not (work / "SEG.nii.gz").exists() and not (work / "SEG.nii.gz").is_symlink()
+
+
+def test_a_run_is_contained_only_for_an_app_from_a_folder():
+    with environ(FIDOPT_CONTAINER="img", FIDOPT_APPS=None):
+        assert run.container() is None
+    with environ(FIDOPT_CONTAINER="img", FIDOPT_APPS="/apps"):
+        assert run.container() == "img"
+
+
 def test_an_ensemble_keeps_off_what_any_of_its_presets_was_trained_on():
     assert "TotalSegMRI" in run.method_info("impact_reg@ConvexAdam#composite+Elastix#impact_static")["trained_on"]
     assert "trained_on" not in run.method_info("impact_reg@ConvexAdam#composite")

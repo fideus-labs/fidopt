@@ -31,6 +31,7 @@ import subprocess
 import tempfile
 import threading
 import time
+import uuid
 from pathlib import Path
 
 import numpy as np
@@ -147,6 +148,37 @@ def command(method: str) -> tuple[list[str], dict[str, str]]:
     return [str(METHODS / name / "run.sh")], environment
 
 
+#: What a contained run is given of the environment: the app, its settings and the case's registration, nothing else
+PASSED = ("FIDOPT_VARIANT", "FIDOPT_APP", "FIDOPT_APP_SET", "FIDOPT_APPS", "FIDOPT_REGISTRATION")
+
+
+def container() -> str | None:
+    """The image a run is contained in: FIDOPT_CONTAINER, for an app from a folder (FIDOPT_APPS), whose code this host
+    does not run itself (an agent's, say)."""
+    return os.environ.get("FIDOPT_CONTAINER") if os.environ.get("FIDOPT_APPS") else None
+
+
+def contained(image: str, name: str, arguments: list[str], environment: dict[str, str], work: Path) -> tuple[list[str], dict[str, str]]:
+    """``arguments`` as a ``docker run`` in ``image`` (fidlab-gpu: tini its entry point, konfai-apps and its Python named
+    by FIDOPT_APP_RUNNER and FIDOPT_APP_PYTHON), and the environment of that command: no network, a read-only system, no
+    capability, the app runners, the app folder and each file among the arguments mounted read-only at their own paths
+    (a file, never its folder: the truth lies beside an image), ``work`` the one place it writes."""
+    runners = sorted({str(METHODS / runner) for runner in RUNNERS.values()})
+    if str(Path(arguments[0]).parent) not in runners:
+        raise SystemExit(f"a contained run goes through its task's app runner, not {arguments[0]}")
+    files = sorted({a for a in arguments[1:] if os.path.isabs(a) and os.path.isfile(a)})
+    apps, gpu = environment["FIDOPT_APPS"], environment["CUDA_VISIBLE_DEVICES"]
+    mounts = [*(f"{p}:{p}:ro" for p in [*runners, apps, *files]), f"{work}:{work}"]
+    given = {k: environment[k] for k in PASSED if k in environment} | {
+        "HOME": "/tmp", "USER": "fidopt", "HF_HUB_OFFLINE": "1", "KONFAI_APPS_INSTALL_REQUIREMENTS": "0", "PYTHONDONTWRITEBYTECODE": "1",
+        "CUDA_VISIBLE_DEVICES": "0" if gpu else "", "NVIDIA_VISIBLE_DEVICES": gpu or "void"}
+    docker = ["docker", "run", "--rm", "--name", name, "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,exec",
+              "--shm-size", "8g", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", f"{os.getuid()}:{os.getgid()}",
+              *(x for m in mounts for x in ("-v", m)), *(x for k in given for x in ("-e", k)), image, *arguments]
+    # each value by name from the client's own environment: a setting may hold a newline
+    return docker, {k: v for k, v in os.environ.items() if k in ("PATH", "DOCKER_HOST", "DOCKER_CONFIG")} | given
+
+
 def _gpu_apps() -> dict[int, float]:
     """The processes on the GPU and the MB each holds: a method's own, and whether anyone else's runs beside it."""
     try:
@@ -158,12 +190,13 @@ def _gpu_apps() -> dict[int, float]:
     return {int(r[0]): float(r[1]) for r in rows if len(r) == 2 and r[0].strip().isdigit()}
 
 
-def measure(arguments: list[str], environment: dict[str, str], log: Path, timeout: float) -> tuple[int, dict]:
+def measure(arguments: list[str], environment: dict[str, str], log: Path, timeout: float, box: str | None = None) -> tuple[int, dict]:
     """Run the command; its wall time and the peaks of RAM and GPU memory of its whole process tree, sampled twice a
     second: a peak does not outlive its process, and the peak is what says whether a case fits a machine. A run that
     had the GPU while another process used it says so (``gpu_shared``): its memory is still its own, its time is not
-    compared with others'."""
-    peaks, stop, shared = {"ram_mb": 0.0, "vram_mb": 0.0}, threading.Event(), [False]
+    compared with others'. A run in the container ``box`` is measured on the container's processes, and the container
+    is stopped however the wait ends: it outlives its client."""
+    peaks, stop, shared, inside = {"ram_mb": 0.0, "vram_mb": 0.0}, threading.Event(), [False], [0]
     start = time.time()
     with open(log, "w") as stream:
         process = subprocess.Popen(arguments, env=environment, stdout=stream, stderr=subprocess.STDOUT)
@@ -171,7 +204,11 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
         def sample() -> None:
             while not stop.wait(0.5):
                 try:
-                    tree = [psutil.Process(process.pid), *psutil.Process(process.pid).children(recursive=True)]
+                    if box and not inside[0]:
+                        found = subprocess.run(["docker", "inspect", "-f", "{{.State.Pid}}", box], capture_output=True, text=True).stdout.strip()
+                        inside[0] = int(found) if found.isdigit() else 0
+                    roots = [process.pid, *([inside[0]] if inside[0] else [])]
+                    tree = [member for root in roots for member in (psutil.Process(root), *psutil.Process(root).children(recursive=True))]
                     memory = 0
                     for member in tree:
                         try:
@@ -193,8 +230,11 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
             for member in [*psutil.Process(process.pid).children(recursive=True), psutil.Process(process.pid)]:
                 member.kill()
             code = -9
-        stop.set()
-        sampler.join(timeout=2)
+        finally:
+            if box:
+                subprocess.run(["docker", "kill", box], capture_output=True)
+            stop.set()
+            sampler.join(timeout=2)
     return code, {"seconds": round(time.time() - start, 2), **{k: round(v) for k, v in peaks.items()}, **({"gpu_shared": True} if shared[0] else {})}
 
 
@@ -204,7 +244,14 @@ def _launch(method: str, inputs: list[str], work: Path, gpu: str, timeout: float
     arguments, extra = command(method)
     environment = {**os.environ, **extra, **(more or {}), "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}
     log = work.parent / f"{work.name}.log"
-    return *measure(arguments + inputs, environment, log, timeout), log
+    if not (image := container()):
+        return *measure(arguments + inputs, environment, log, timeout), log
+    box = f"fidopt-{uuid.uuid4().hex[:12]}"
+    code, cost = measure(*contained(image, box, arguments + inputs, environment, work), log, timeout, box)
+    for path in [work, *work.rglob("*")]:  # a link the app left would make this host read what it points to: the truth, say
+        if path.is_symlink():
+            path.unlink()
+    return code, cost, log
 
 
 def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output: str) -> tuple[dict, None]:
@@ -374,7 +421,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     pending = [case for case in wanted if case.name not in done]
     costs: dict[str, dict] = {}
     # an app's first run on a machine fetches its code, its weights and its environment: once, on a case, not timed
-    app = None if source or not (METHODS / method.partition("@")[0] / "method.json").exists() else command(method)[1].get("FIDOPT_APP")
+    app = None if source or container() or not (METHODS / method.partition("@")[0] / "method.json").exists() else command(method)[1].get("FIDOPT_APP")
     warm = scratch / "fidopt-warm" / hashlib.sha1(app.encode()).hexdigest()[:16] if app else None
     for case in pending:
         work = kept / case.slug
