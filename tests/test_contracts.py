@@ -786,7 +786,7 @@ def test_a_method_runs_its_app_unless_its_adapter_is_still_the_reference():
     """A method runs as its KonfAI app, through its task's runner; one whose app is still held to the authors' code
     (``"adapter": true``), or without an app, runs its own run.sh where that is kept (the adapters are local to the
     machines that run the campaign): without it, its app."""
-    assert run.app("impact_reg@Generic_Rigid_BSpline") == ("VBoussot/ImpactReg:Generic_Rigid_BSpline", [])
+    assert run.app("impact_reg@Elastix#rigid_bspline") == ("VBoussot/ImpactReg:Elastix#rigid_bspline", [])
     assert run.app("impact_reg") is None  # a preset needs its name
     # a variant that is a setting of its method's app
     assert run.app("convexadam_mind@l2r2021-lungct") is None  # "app": null: the authors' 2021 script has no app

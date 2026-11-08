@@ -362,7 +362,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         whole = {case.name for case in wanted if not case.large}  # a large case keeps no result image
         done = {r["case"] for r in rows if r["case"] in done and ("error" in r or r["case"] not in whole or r["case"] in imaged)}
     scratch = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir()))
-    kept = scratch / "fidopt-runs" / f"{machine}__{method}__{dataset}"
+    kept = scratch / "fidopt-runs" / f"{machine}__{method}__{dataset}".replace("#", "-")  # a # in a path reads as a URL fragment (zarr)
     pending = [case for case in wanted if case.name not in done]
     costs: dict[str, dict] = {}
     # an app's first run on a machine fetches its code, its weights and its environment: once, on a case, not timed
