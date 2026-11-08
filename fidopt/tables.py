@@ -35,7 +35,7 @@ MAIN = ("dice", "tre", "hd95", "mae", "psnr", "ssim")
 def load(dataset: str, cases: list[str] | None = None) -> dict[tuple[str, str], dict[str, dict]]:
     """{(method, machine): {case: row}} for the dataset's test cases, or for ``cases``: the published rows
     (published.py), with this machine's own over them."""
-    wanted = set(cases or descriptor(dataset)["cases"])
+    wanted = set(descriptor(dataset)["cases"] if cases is None else cases)
     out = {key: {case: row for case, row in rows.items() if case in wanted} for key, rows in published.rows(dataset).items()}
     for path in sorted(results().glob(f"*/*/{dataset}.json")):
         key = (path.parent.name, path.parent.parent.name)
@@ -85,7 +85,7 @@ def _on_own(row: dict, own: set[str]) -> dict:
 def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | None = None) -> dict:
     """The board line of one method: means over the test cases (or ``cases``). A failed case counts as unregistered,
     or as an empty label map; no image stands in for a failed synthesis, which leaves the line incomplete."""
-    cases = cases or descriptor(dataset)["cases"]
+    cases = descriptor(dataset)["cases"] if cases is None else cases
     kind, zero = task(descriptor(dataset)), reference(dataset, cases)
     failed = [c for c in cases if c in rows and "error" in rows[c]]
     if kind == "segmentation":

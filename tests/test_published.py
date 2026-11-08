@@ -94,6 +94,12 @@ def test_a_folder_named_by_fidopt_results_stands_alone(hub, monkeypatch):
     assert published.revision() is None and published.rows("x") == {} and published.scored() == set()
 
 
+def test_rows_kept_apart_are_never_published(hub, monkeypatch):
+    monkeypatch.setenv("FIDOPT_RESULTS", str(hub / "tuning"))
+    with pytest.raises(SystemExit, match="never published"):
+        published.publish(tree(hub / "local", ROWS))
+
+
 def test_scores_that_cannot_be_read_are_said_not_to_be_read(hub, monkeypatch, capsys):
     published.PIN.write_text(json.dumps({"revision": "1"}))
 

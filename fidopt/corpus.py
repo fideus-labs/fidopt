@@ -267,10 +267,10 @@ def cases(dataset: str, names: list[str] | None = None) -> list[Case]:
     """The dataset's test cases, in the descriptor's order, or the ``names`` asked for."""
     info = descriptor(dataset)
     if "from" not in info:
-        return [Case(dataset, name, root() / dataset / name) for name in names or info["cases"]]
+        return [Case(dataset, name, root() / dataset / name) for name in (info["cases"] if names is None else names)]
     spec, folder = info["from"], root() / info["from"]["dataset"]
     out = []
-    for name in names or info["cases"]:  # a pair's image of one side, or a pair's source and target
+    for name in (info["cases"] if names is None else names):  # a pair's image of one side, or a pair's source and target
         pair, side = (name.rsplit("/", 1) if "images" in spec else (name, spec["source"]))
         labels = f"_{spec['labels']}" if "labels" in spec else ""  # one of the source's other label sets
         files = {"image": f"{side}.nii.gz", "mask": f"{side}_mask.nii.gz", "labels": f"truth/{side}_labels{labels}.nii.gz",
