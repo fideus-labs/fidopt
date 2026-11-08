@@ -5,7 +5,7 @@
  "source": "https://github.com/fideus-labs/KonfAI/tree/main/apps/impact_reg",
  "app": "VBoussot/ImpactReg:{variant}",
  "adapter": true,
- "version": "impact-reg-konfai git 6dc1bb8e6",
+ "version": "impact-reg-konfai git 0887571aa",
  "licence": "Apache-2.0",
  "paper": "Boussot et al., arXiv:2503.24121",
  "variant": "preset",
