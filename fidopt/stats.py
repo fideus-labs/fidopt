@@ -49,10 +49,11 @@ def posterior(z: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     return z.mean() + (scale * rng.standard_t(len(z) - 1, DRAWS) if scale > 0 else np.zeros(DRAWS))
 
 
-def compared(a: dict[str, Values], b: dict[str, Values], main: dict[str, str], thresholds: dict[str, dict[str, float]],
-             rng: np.random.Generator) -> dict:
+def compared(a: dict[str, Values], b: dict[str, Values], main: dict[str, str], thresholds: dict[str, dict[str, float]]) -> dict:
     """a against b on every dataset of ``thresholds``: the probabilities a rule reads, in units of its thresholds (a gain
-    of 1 is one threshold). ``secondary`` holds every measure but the main one, each against its own threshold."""
+    of 1 is one threshold). ``secondary`` holds every measure but the main one, each against its own threshold. Each pair
+    on the same draws: what a comparison finds does not depend on what else was asked with it."""
+    rng = np.random.default_rng(0)
     draws: dict[str, dict[str, np.ndarray]] = {}
     delta: dict[str, dict[str, float]] = {}
     skipped: list[str] = []
@@ -80,10 +81,10 @@ def compared(a: dict[str, Values], b: dict[str, Values], main: dict[str, str], t
     return out
 
 
-def optimism(by_label: dict[str, dict[str, Values]], baseline: str, main: dict[str, str], units: dict[str, float],
-             rng: np.random.Generator) -> dict:
+def optimism(by_label: dict[str, dict[str, Values]], baseline: str, main: dict[str, str], units: dict[str, float]) -> dict:
     """BBC over the labels' main measure on each dataset, in units of the main thresholds: ``observed`` is the best label's
     gain over the baseline on all the cases, ``corrected`` its bootstrap estimate out of the cases it was picked on."""
+    rng = np.random.default_rng(0)
     shared = {d: sorted(set.intersection(*(set(v[d].get(main[d], {})) for v in by_label.values()))) for d in units}
     cases = {d: found for d, found in shared.items() if len(found) >= MIN_CASES}
     datasets, labels = list(cases), [label for label in by_label if label != baseline]
@@ -158,11 +159,10 @@ def answer(request: dict) -> dict | list:
         return means(request["datasets"], request["labels"])
     found, _ = _loaded(request["datasets"], request["labels"])
     if op == "compare":
-        # each pair on the same draws: what a comparison finds does not depend on what else was asked with it
-        return [compared(found[a], found[b], request["main"], request["thresholds"], np.random.default_rng(0)) for a, b in request["pairs"]]
+        return [compared(found[a], found[b], request["main"], request["thresholds"]) for a, b in request["pairs"]]
     if op == "bbc":
         units = {d: request["thresholds"][d][request["main"][d]] for d in request["thresholds"]}
-        return optimism(found, request["baseline"], request["main"], units, np.random.default_rng(0))
+        return optimism(found, request["baseline"], request["main"], units)
     raise SystemExit(f"no operation {op}: means, compare, bbc")
 
 
