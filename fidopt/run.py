@@ -114,17 +114,35 @@ def app(method: str) -> tuple[str, list[str]] | None:
     return (found if ":" in found else f"fideus-labs/fidopt-{task}:{found}"), list(info.get("set", []))
 
 
+def configured() -> dict:
+    """What sets a tuned run apart, each only when it is given: its settings (FIDOPT_SET, one NAME=VALUE a line), its
+    seed (FIDOPT_SEED) and the digest of the folder its app comes from (FIDOPT_APPS_DIGEST). A row keeps them."""
+    settings = [line for line in os.environ.get("FIDOPT_SET", "").splitlines() if line.strip()]
+    return {k: v for k, v in (("set", settings), ("seed", os.environ.get("FIDOPT_SEED")),
+                              ("apps", os.environ.get("FIDOPT_APPS_DIGEST"))) if v}
+
+
+def reusable(row: dict, build: str | None, configuration: dict) -> bool:
+    """Whether a row stands for this run: of this build of its case (a row that does not say its build proves nothing:
+    rows from before builds were recorded were checked against git and dropped on 2026-10-21), and of this configuration."""
+    return row.get("built") == build and all(row.get(k) == configuration.get(k) for k in ("set", "seed", "apps"))
+
+
 def command(method: str) -> tuple[list[str], dict[str, str]]:
-    """What runs the method, and its environment: its app, through the runner of its task (FIDOPT_APP, and
-    FIDOPT_APP_SET one setting a line), or, for a method without an app or whose method.json says ``"adapter": true``
-    (unless FIDOPT_RUN_APP is set: ``fidopt run --app``), its own run.sh where that is kept: the reference adapters
-    are local to the machines that run the campaign, not in this repository. FIDOPT_VARIANT names the variant to either."""
+    """What runs the method, and its environment: its app, through the runner of its task, or, for a method without an
+    app or whose method.json says ``"adapter": true`` (unless FIDOPT_RUN_APP is set: ``fidopt run --app``), its own
+    run.sh where that is kept: the reference adapters are local to the machines that run the campaign, not in this
+    repository. Either way FIDOPT_APP names the app and FIDOPT_APP_SET its settings, one a line: method.json's, then a
+    tuned run's (FIDOPT_SET), which a method without an app cannot take. FIDOPT_VARIANT names the variant."""
     name, _, variant = method.partition("@")
     environment = {"FIDOPT_VARIANT": variant} if variant else {}
-    info, found = method_info(method), app(method)
-    if found and (not info.get("adapter") or os.environ.get("FIDOPT_RUN_APP") or not (METHODS / name / "run.sh").exists()):
-        name = RUNNERS[info.get("task", "registration")]
-        environment |= {"FIDOPT_APP": found[0], "FIDOPT_APP_SET": "\n".join(found[1])}
+    info, found, tuned = method_info(method), app(method), configured().get("set", [])
+    if tuned and not found:
+        raise SystemExit(f"{method} has no app to take these settings: {tuned}")
+    if found:
+        environment |= {"FIDOPT_APP": found[0], "FIDOPT_APP_SET": "\n".join([*found[1], *tuned])}
+        if not info.get("adapter") or os.environ.get("FIDOPT_RUN_APP") or not (METHODS / name / "run.sh").exists():
+            name = RUNNERS[info.get("task", "registration")]
     return [str(METHODS / name / "run.sh")], environment
 
 
@@ -319,7 +337,7 @@ def built(case: Case) -> str | None:
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,
         source: Path | None = None, voxels: bool = False, images: bool = False) -> Path:
     """Append the missing cases to results/<machine>/<method>/<dataset>.json, and run again a case whose row comes
-    from another build of it (``built``). The fields are computed (or, with
+    from another build of it (``built``) or another configuration (``configured``). The fields are computed (or, with
     ``source``, read from that folder) case by case and kept under $FIDOPT_WORK, then the dataset is evaluated in
     one run and the rows written; a run interrupted before that resumes from the fields it kept, and a failed case is
     a row too. With ``images``, a case whose preview image is missing is run again and its row replaced: the image
@@ -332,10 +350,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     rows = json.loads(path.read_text()) if path.exists() else list(published.rows(dataset).get((method, machine), {}).values())
     from .tasks import TASKS, of  # here, not at the top: tasks binds this module's routes
     task, wanted = of(descriptor(dataset)), cases(dataset, names)
-    now = {case.name: built(case) for case in wanted}
-    # a row of another build of its case is stale, and so is a row that does not say its build: nothing proves it
-    # is of this one (rows from before builds were recorded were checked against git and dropped on 2026-10-21)
-    done = {row["case"] for row in rows if row.get("built") == now.get(row["case"])}
+    now, configuration = {case.name: built(case) for case in wanted}, configured()
+    done = {row["case"] for row in rows if reusable(row, now.get(row["case"]), configuration)}
     if images:  # a preview is kept for a case that is not large and did not fail
         ordinary = {case.name for case in wanted if not case.large}
         done = {r["case"] for r in rows if r["case"] in done and ("error" in r or r["case"] not in ordinary
@@ -388,7 +404,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     version = method_info(method).get("version") if described else None
     through = command(method)[1].get("FIDOPT_APP") if described else None  # the app that produced the rows, if one did
     for case in pending:
-        row = {"case": case.name, **costs[case.name], **scored.get(case.name, {}), **({"built": now[case.name]} if now[case.name] else {})}
+        row = {"case": case.name, **costs[case.name], **scored.get(case.name, {}), **({"built": now[case.name]} if now[case.name] else {}), **configuration}
         row.update(**({"version": version} if version else {}), **({"app": through} if through else {}),
                    fidopt=__version__, date=datetime.date.today().isoformat())
         rows = [r for r in rows if r["case"] != case.name] + [row]

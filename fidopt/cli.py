@@ -27,6 +27,10 @@ def main() -> None:
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
     p.add_argument("--record", action="store_true", help="write the dataset's checksums into the repository")
     p.add_argument("--dev", action="store_true", help="the dataset's development pairs instead, into $FIDOPT_DEV")
+    p.add_argument("--count", type=int, metavar="N",
+                   help="with --dev: bring the development pairs up to N from the cases of --from, the test cases left as they are")
+    p.add_argument("--avoid", type=Path, metavar="FILE",
+                   help="with --count: cases that may not become development, one a line (a test patient's other scans)")
     p.add_argument("--nifti", action="store_true", help="leave the images as NIfTI instead of writing their OME-Zarr stores")
 
     p = commands.add_parser("convert", help="Rewrite a dataset built as NIfTI as OME-Zarr, in place, each image checked.")
@@ -110,11 +114,10 @@ def main() -> None:
     p.add_argument("--no-fine-tune", action="store_true", help="leave out the fine-tuning check")
     p.add_argument("--out", type=Path, help="write the report as JSON")
 
-    p = commands.add_parser("tune", help="Compare settings of a method on a family's development pairs.")
-    p.add_argument("method")
+    p = commands.add_parser("tune", help="Compare configurations on a family's development pairs.")
+    p.add_argument("tries", type=Path, help='a JSON file: {"label": {"method": ..., "set": ["NAME=VALUE"], "seed": ..., "apps": ...}}')
     p.add_argument("--family", required=True, help="a family of datasets/families.json")
-    p.add_argument("--try", dest="tries", action="append", required=True, metavar="LABEL=SETTINGS",
-                   help="a setting to compare, given to the adapter as FIDOPT_SETTINGS (repeatable)")
+    p.add_argument("--out", type=Path, help="where the boards go (default: $FIDOPT_DEV/results/tune_<family>.json)")
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--timeout", type=float, default=1800, help="seconds a pair may take (default: 1800)")
 
@@ -143,7 +146,15 @@ def main() -> None:
             os.environ["FIDOPT_DATA"] = str(development())
         info = descriptor(a.dataset)
         layout = info.get("development_source", {}).get("layout") if a.dev else None
-        build(a.dataset, a.source, a.case or (info["development"] if a.dev else None), a.record, layout, a.dev, a.nifti)
+        names = a.case or (info["development"] if a.dev else None)
+        if a.count:
+            if not a.dev:
+                raise SystemExit("--count brings the development pairs up: it goes with --dev")
+            from .corpus import root
+            from .tune import grow
+            names = [n for n in grow(a.dataset, a.source, a.count, a.avoid.read_text().split() if a.avoid else [])
+                     if not (root() / a.dataset / n).exists()]  # the cases already built are kept
+        build(a.dataset, a.source, names, a.record, layout, a.dev, a.nifti)
     elif a.command == "convert":
         from .build import convert, record_checksums
         if a.dev:
@@ -163,7 +174,7 @@ def main() -> None:
         sys.exit(0 if check_app(a.candidate, *a.on, a.gpu, not a.no_fine_tune, a.out) else 1)
     elif a.command == "tune":
         from .tune import tune
-        tune(a.method, a.family, dict(t.split("=", 1) for t in a.tries), a.gpu, a.timeout)
+        tune(json.loads(a.tries.read_text()), a.family, a.gpu, a.timeout, a.out)
     elif a.command == "draw":
         from .corpus import REPOSITORY, descriptor, development, draw
         info, pool = descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]

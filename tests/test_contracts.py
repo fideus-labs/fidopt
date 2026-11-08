@@ -350,11 +350,103 @@ def test_tuning_ranks_settings_on_development_pairs_only():
     tune.descriptor = tables.descriptor = lambda dataset: spec
     tune.tables.load = lambda dataset, cases=None: {k: {c: r for c, r in v.items() if c in (cases or spec["cases"])} for k, v in rows.items()}
     try:
-        board = tune.board("x", "m", ["good", "bad"])
+        board = tune.board("x", {"good": {"method": "m"}, "bad": {"method": "m"}}, list(pairs))
         assert set(board) == {"good", "bad"}                       # another method's rows under the same label stay out
         assert board["good"]["rank"] < board["bad"]["rank"] and abs(board["good"]["dice"] - 0.6) < 1e-9
     finally:
         tune.descriptor, tune.tables.load, tables.descriptor = saved
+
+
+def test_an_empty_list_of_cases_is_no_case_at_all():
+    # a dataset with no development pair, tuned on: its empty list must not fall back to the test cases
+    import tempfile
+    saved, results = corpus.descriptor, os.environ.get("FIDOPT_RESULTS")
+    corpus.descriptor = tables.descriptor = lambda dataset: {"cases": ["t1"], "development": []}
+    with tempfile.TemporaryDirectory() as folder:
+        rows = Path(folder) / "machine" / "method"
+        rows.mkdir(parents=True)
+        (rows / "x.json").write_text(json.dumps([{"case": "t1", "dice": 0.5}]))
+        os.environ["FIDOPT_RESULTS"] = folder
+        try:
+            assert corpus.cases("x", []) == [] and tables.load("x", []) == {} and tables.load("x")
+        finally:
+            corpus.descriptor = tables.descriptor = saved
+            os.environ.pop("FIDOPT_RESULTS") if results is None else os.environ.update(FIDOPT_RESULTS=results)
+
+
+def test_a_tuned_run_hands_its_settings_to_the_app_and_a_method_without_one_refuses_them():
+    from fidopt import run as runner
+    saved = runner.method_info, runner.app
+    runner.method_info, runner.app = (lambda method: {"adapter": True}), (lambda method: ("repo:A", ["base=1"]))
+    os.environ["FIDOPT_SET"] = "a=1\nb=2\n"
+    try:
+        environment = runner.command("impact_reg@A")[1]
+        assert environment["FIDOPT_APP"] == "repo:A" and environment["FIDOPT_APP_SET"] == "base=1\na=1\nb=2"
+        runner.app = lambda method: None
+        try:
+            runner.command("m")
+        except SystemExit as refused:
+            assert "no app" in str(refused)
+        else:
+            raise AssertionError("settings no app can take were dropped")
+    finally:
+        runner.method_info, runner.app = saved
+        del os.environ["FIDOPT_SET"]
+
+
+def test_a_row_stands_for_its_own_configuration_only():
+    from fidopt.run import reusable
+    row = {"case": "c", "built": "b", "set": ["a=1"], "seed": "3"}
+    assert reusable(row, "b", {"set": ["a=1"], "seed": "3"})
+    assert not reusable(row, "b", {"set": ["a=2"], "seed": "3"}) and not reusable(row, "b", {"set": ["a=1"]})
+    assert not reusable(row, "other build", {"set": ["a=1"], "seed": "3"})
+    assert reusable({"case": "c", "built": "b"}, "b", {}) and not reusable({"case": "c", "built": "b"}, "b", {"set": ["a=1"]})
+
+
+def test_tuning_leaves_out_what_cannot_run_and_says_so():
+    import tempfile
+    from fidopt import run as runner, tune
+    saved = tune.family, tune.pairs_of, tune.board, tune.descriptor, runner.applies, runner.run
+    seen = []
+    tune.family = lambda name: ["flat", "empty", "good"]
+    tune.pairs_of = {"flat": ["p"], "empty": [], "good": ["p"]}.__getitem__
+    tune.board = lambda dataset, tries, pairs: {label: {"rank": 1.0, "dice": 0.5} for label in tries}
+    tune.descriptor = lambda dataset: {}
+    runner.applies = lambda method, dataset: method == "identity" or dataset == "good"
+    runner.run = lambda method, dataset, *rest: seen.append((method, dataset, os.environ.get("FIDOPT_SET")))
+    environment = dict(os.environ)
+    with tempfile.TemporaryDirectory() as folder:
+        os.environ["FIDOPT_DEV"] = folder
+        (Path(folder) / "results").mkdir()
+        try:
+            summary = tune.tune({"try": {"method": "m", "set": ["a=1"]}}, "family", "cpu", 1.0)
+        finally:
+            tune.family, tune.pairs_of, tune.board, tune.descriptor, runner.applies, runner.run = saved
+            os.environ.clear()
+            os.environ.update(environment)
+    assert ("m", "good", "a=1") in seen and not any(m == "m" and d != "good" for m, d, _ in seen)
+    assert [e["dataset"] for e in summary["skipped"]] == ["flat", "empty"] and "good" in summary["boards"]
+
+
+def test_development_pairs_grow_beside_the_cases_and_the_descriptor_stays():
+    import tempfile
+    from fidopt import tune
+    saved = tune.drawn, tune.descriptor
+    tune.drawn = lambda dataset, pool, count, avoid: sorted(pool)[:count]
+    tune.descriptor = lambda dataset: {"development": ["a"]}
+    environment = dict(os.environ)
+    with tempfile.TemporaryDirectory() as folder:
+        os.environ["FIDOPT_DEV"] = folder
+        source = Path(folder) / "source"
+        for name in "abc":
+            (source / name).mkdir(parents=True)
+        try:
+            assert tune.pairs_of("x") == ["a"]
+            assert tune.grow("x", source, 2) == ["a", "b"] and tune.pairs_of("x") == ["a", "b"]
+        finally:
+            tune.drawn, tune.descriptor = saved
+            os.environ.clear()
+            os.environ.update(environment)
 
 
 def test_a_2d_field_is_scored_as_a_3d_one():
@@ -717,7 +809,7 @@ def test_a_method_runs_its_app_unless_its_adapter_is_still_the_reference():
         app = ([runner("konfai_app")], {"FIDOPT_APP": "me/Apps:Held", "FIDOPT_APP_SET": ""})
         assert run.command("held") == app  # its adapter is not on this machine
         (run.METHODS / "held" / "run.sh").write_text("")
-        assert run.command("held") == ([runner("held")], {})
+        assert run.command("held") == ([runner("held")], app[1])  # the adapter runs the app, and is told its settings
         os.environ["FIDOPT_RUN_APP"] = "1"  # fidopt run --app: the app, to hold it to the adapter's rows
         try:
             assert run.command("held") == app
