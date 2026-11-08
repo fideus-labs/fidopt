@@ -149,11 +149,10 @@ def main() -> None:
         if a.count and not a.dev:
             raise SystemExit("--count brings the development pairs up: it goes with --dev")
         if a.count:
-            from .corpus import root
-            from .tune import grow, keep, pairs_of
+            from .tune import development, grow, keep, pairs_of
             names, built = grow(a.dataset, a.source, a.count, a.avoid.read_text().split() if a.avoid else []), set(pairs_of(a.dataset))
             # listed only once built, so a case an interrupted build left half made is built again
-            build(a.dataset, a.source, [n for n in names if n not in built or not (root() / a.dataset / n).exists()], a.record, layout, a.dev, a.nifti)
+            build(a.dataset, a.source, [n for n in names if n not in built or not (development() / a.dataset / n).exists()], a.record, layout, a.dev, a.nifti)
             keep(a.dataset, names)
         else:
             build(a.dataset, a.source, names, a.record, layout, a.dev, a.nifti)
