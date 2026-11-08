@@ -50,7 +50,11 @@ def method_info(method: str) -> dict:
         return {"title": "No registration", "device": "cpu", "summary": "The zero field.", "dimensions": [2, 3], "rigid": True}
     name, _, variant = method.partition("@")
     info = json.loads((METHODS / name / "method.json").read_text())
-    return {**info, **info.get("variants", {}).get(variant, {})}
+    members = [info.get("variants", {}).get(member, {}) for member in variant.split("+")]  # A+B: an ensemble of presets
+    merged = {key: value for member in members for key, value in member.items()}
+    if seen := [dataset for member in members for dataset in member.get("trained_on", [])]:  # what any member's weights saw
+        merged["trained_on"] = seen
+    return {**info, **merged}
 
 
 def _has_masks(dataset: str) -> bool:

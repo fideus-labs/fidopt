@@ -788,6 +788,11 @@ def test_a_method_that_needs_masks_runs_where_the_cases_have_them():
     assert run.applies("corrfield", "Lung250M") and not run.applies("corrfield", "LCTSC")  # LCTSC's pairs come without lung masks
 
 
+def test_an_ensemble_keeps_off_what_any_of_its_presets_was_trained_on():
+    assert "TotalSegMRI" in run.method_info("impact_reg@ConvexAdam#composite+Elastix#impact_static")["trained_on"]
+    assert "trained_on" not in run.method_info("impact_reg@ConvexAdam#composite")
+
+
 def test_a_method_runs_bare_unless_it_runs_only_through_its_variants():
     assert run.applies("convexadam_mind", "L2R_LungCT")  # its "variant" only names what its variants are
     assert run.applies("vismatch@roma", "FIRE") and not run.applies("vismatch", "FIRE")  # a matcher is one of its variants
