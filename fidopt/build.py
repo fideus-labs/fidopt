@@ -161,10 +161,11 @@ def _centroids(path: Path) -> dict[int, np.ndarray]:
 
 def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform:
     """The case's transform, fixed point -> moving point; computed from the case as built on its own grids and
-    written when it is not there yet: in the repository for the corpus's test and development cases, beside the case for
-    any other (one to train on)."""
+    written when it is not there yet: in the repository for the corpus's test and development cases, beside the training
+    cases for one built to train on."""
     info = descriptor(dataset)
-    kept = REPOSITORY / "datasets" / dataset / "alignment" if name in info["cases"] or name in info.get("development", []) else root() / dataset / ".alignment"
+    training = os.environ.get("FIDOPT_TRAIN") and root() == Path(os.environ["FIDOPT_TRAIN"])
+    kept = root() / dataset / ".alignment" if training else REPOSITORY / "datasets" / dataset / "alignment"
     path = kept / f"{name}.tfm"
     if not path.exists():
         path.parent.mkdir(exist_ok=True)
@@ -188,7 +189,7 @@ def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform
             centre = lambda image: np.array(image.TransformContinuousIndexToPhysicalPoint([(k - 1) / 2 for k in image.GetSize()]))
             sitk.WriteTransform(sitk.TranslationTransform(images[0].GetDimension(), (centre(images[1]) - centre(images[0])).tolist()), str(path))
         elif how.startswith("elastix"):
-            sitk.WriteTransform(_elastix_alignment(folder / "fixed.nii.gz", folder / "moving.nii.gz", how, descriptor(dataset)["modalities"]), str(path))
+            sitk.WriteTransform(_elastix_alignment(folder / "fixed.nii.gz", folder / "moving.nii.gz", how, info["modalities"]), str(path))
         elif how.startswith("landmarks"):
             x, y = (np.loadtxt(folder / "truth" / f"{side}_landmarks.csv", delimiter=",", ndmin=2) for side in ("fixed", "moving"))
             sitk.WriteTransform(sitk.TranslationTransform(x.shape[1], (y.mean(0) - x.mean(0)).tolist()) if how == "landmarks-translation" else
