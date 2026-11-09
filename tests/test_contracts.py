@@ -421,7 +421,7 @@ def test_tuning_leaves_out_what_cannot_run_and_says_so():
     tune.board = lambda dataset, tries, pairs: {label: {"rank": 1.0, "dice": 0.5} for label in tries}
     tune.descriptor = lambda dataset: {}
     runner.applies = lambda method, dataset: method == "identity" or dataset == "good"
-    runner.run = lambda method, dataset, *rest: seen.append((method, dataset, os.environ.get("FIDOPT_SET")))
+    runner.run = lambda method, dataset, *rest, **given: seen.append((method, dataset, os.environ.get("FIDOPT_SET")))
     environment = dict(os.environ)
     with tempfile.TemporaryDirectory() as folder:
         os.environ["FIDOPT_DEV"] = folder
@@ -850,6 +850,68 @@ def test_training_takes_no_test_development_held_out_or_avoided_case():
             raise AssertionError("trained on a dataset that takes its cases from another")
         except SystemExit:
             pass
+
+
+def test_scout_sees_a_test_case_on_its_images_and_the_output_alone():
+    """No truth reaches KonfAI Scout for a test case, whatever the case holds on disk; a development case's goes with it
+    (one of its dataset's development pairs, or a case of $FIDOPT_DEV that is not a test case). Each report has its counts
+    beside it. A fake Scout records what it is handed; without Scout, --scout stops before anything runs."""
+    import types
+    from fidopt import scout
+    handed = {}
+
+    def inspect(case, chosen, out):
+        handed[case.name] = (set(case.inputs), case.evaluation)
+        out.mkdir(parents=True, exist_ok=True)
+        return case
+
+    fake = types.ModuleType("konfai_scout")
+    fake.InspectionCase = lambda kind, name, inputs, labels, evaluation: types.SimpleNamespace(name=name, inputs=inputs, evaluation=evaluation)
+    fake.inspect, fake.export = inspect, lambda report, level: {"level": level, "verdict": "acceptable", "counts": {}}
+    with tempfile.TemporaryDirectory() as folder, mock.patch.dict(sys.modules, konfai_scout=fake), \
+            mock.patch.object(corpus, "REPOSITORY", Path(folder)), mock.patch.dict(os.environ, FIDOPT_RESULTS=f"{folder}/results", FIDOPT_WORK=folder):
+        top = Path(folder)
+        for name, info in {"Pairs": {"cases": ["t1"], "development": ["d1"]},
+                           "Organs": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed", "moving"]}},
+                           "Synth": {"task": "synthesis", "from": {"dataset": "Pairs", "source": "moving", "target": "fixed"}}}.items():
+            (top / "datasets" / name).mkdir(parents=True)
+            (top / "datasets" / name / "dataset.json").write_text(json.dumps(info))
+        for case in ("test/Pairs/t1", "test/Pairs/d1", "dev/Pairs/d2", "dev/Pairs/t1"):  # the last a test case linked among the development ones
+            (top / case / "truth").mkdir(parents=True)
+            for name in ("fixed", "moving", "fixed_mask", "moving_mask", "truth/fixed_labels", "truth/moving_labels"):
+                (top / case / f"{name}.nii.gz").touch()
+            for name in ("fixed", "moving"):
+                (top / case / "truth" / f"{name}_landmarks.csv").write_text("1,2,3\n")
+        (top / "out.nii.gz").touch()
+        rows = {"t1": {"case": "t1", "tre": 1.0}, "d1": {"case": "d1", "tre": 2.0}, "d2": {"case": "d2", "tre": 3.0}}
+
+        def seen(data, dataset, names, dev=True):
+            handed.clear()
+            with mock.patch.dict(os.environ, FIDOPT_DATA=f"{folder}/{data}", FIDOPT_DEV=f"{folder}/dev"):
+                if not dev:
+                    del os.environ["FIDOPT_DEV"]
+                cases = corpus.cases(dataset, names)
+                done = scout.inspect_outputs(dataset, {case: top / "out.nii.gz" for case in cases}, rows, "m", "box", "a config")
+            assert all(json.loads((done / case.slug / "counts.json").read_text())["level"] == "counts" for case in cases)
+            return dict(handed)
+
+        images, truth = {"fixed", "moving", "field"}, {"fixed_mask", "fixed_labels", "moving_labels", "fixed_landmarks", "moving_landmarks"}
+        for dev in (True, False):  # the development pairs: $FIDOPT_DEV's, or the descriptor's without it
+            found = seen("test", "Pairs", ["t1", "d1"], dev)
+            assert found["t1"] == (images, None) and found["d1"] == (images | truth, {"tre": 2.0})
+        found = seen("dev", "Pairs", ["d2", "t1"])
+        assert found["d2"] == (images | truth, {"tre": 3.0}) and found["t1"] == (images, None)
+        found = seen("test", "Organs", ["t1/fixed", "d1/moving"])
+        assert found["t1/fixed"] == ({"image", "prediction"}, None) and found["d1/moving"][0] == {"image", "prediction", "mask", "truth"}
+        found = seen("test", "Synth", ["t1", "d1"])  # the target is the pair's other image, outside truth/: kept out by its role
+        assert found["t1"] == ({"source", "synthetic"}, None) and found["d1"][0] == {"source", "synthetic", "mask", "target"}
+        assert (top / "results/box/m/Organs.scout/t1__fixed/counts.json").exists()
+    with mock.patch.dict(sys.modules, konfai_scout=None):
+        try:
+            scout.config("mock", "active", False, 40, None)
+            raise AssertionError("--scout ran without Scout")
+        except SystemExit as stopped:
+            assert ".[scout]" in str(stopped)
 
 
 def test_a_run_is_contained_only_for_an_app_from_a_folder():

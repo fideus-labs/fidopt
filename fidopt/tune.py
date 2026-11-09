@@ -39,7 +39,7 @@ def family(name: str) -> list[str]:
 def pairs_of(dataset: str) -> list[str]:
     """The dataset's development pairs: what $FIDOPT_DEV was brought up to (``grow``), else the descriptor's."""
     grown = development() / dataset / "development.json"
-    return json.loads(grown.read_text()) if grown.exists() else descriptor(dataset)["development"]
+    return json.loads(grown.read_text()) if grown.exists() else descriptor(dataset).get("development", [])
 
 
 def grow(dataset: str, source: Path, count: int, avoid: list[str] = ()) -> list[str]:
@@ -102,7 +102,9 @@ def board(dataset: str, tries: dict[str, dict], pairs: list[str]) -> dict[str, d
     return {key[0]: line for key, line in tables.ranked(lines, descriptor(dataset).get("unranked", ()))}
 
 
-def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float) -> dict:
+def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float, scout=None) -> dict:
+    """The configurations on the family's development pairs, ranked; with ``scout`` (a ScoutConfig) each one's outputs
+    are also inspected by KonfAI Scout, the reports beside its rows (scout.py)."""
     from .run import applies, run  # the scorer's heavy imports, only when something runs
     os.environ["FIDOPT_DATA"] = str(development())
     os.environ["FIDOPT_RESULTS"] = str(development() / "results")
@@ -122,7 +124,7 @@ def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float) -> dict:
                 skipped.append({"dataset": dataset, "label": label, "why": f"{configuration['method']} does not apply"})
                 continue
             _configure(configuration)
-            run(configuration["method"], dataset, pairs, gpu, label, timeout)
+            run(configuration["method"], dataset, pairs, gpu, label, timeout, scout=scout)
             ran[label] = configuration
         _configure({})
         if ran:

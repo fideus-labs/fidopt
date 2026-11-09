@@ -55,7 +55,16 @@ def main() -> None:
     p.add_argument("dataset", nargs="*", help="default: every dataset")
     p.add_argument("--dev", action="store_true", help="the development pairs in $FIDOPT_DEV instead")
 
-    p = commands.add_parser("run", help="Run a method on a dataset's cases and score it.")
+    scouting = argparse.ArgumentParser(add_help=False)  # KonfAI Scout on the scored outputs (scout.py), for run and tune
+    scouting.add_argument("--scout", metavar="PROVIDER[:MODEL]",
+                          help="also inspect each scored output with KonfAI Scout (anthropic, openai, claude-code, codex or mock, "
+                               "the model after a colon); the reports go beside the rows, a test case's without its truth")
+    scouting.add_argument("--scout-mode", choices=("active", "fixed"), default="active", help="active exploration (default) or fixed views")
+    scouting.add_argument("--scout-allow-cloud", action="store_true", help="let Scout send images of the cases to a cloud API (refused otherwise)")
+    scouting.add_argument("--scout-max-calls", type=int, default=40, help="the calls an inspection may make to explore (default: 40)")
+    scouting.add_argument("--scout-base-url", help="an OpenAI-compatible server for --scout openai (a local vision model)")
+
+    p = commands.add_parser("run", help="Run a method on a dataset's cases and score it.", parents=[scouting])
     p.add_argument("method", help="methods/<name>, <name>@<variant>, or identity")
     p.add_argument("dataset", choices=datasets())
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
@@ -119,7 +128,7 @@ def main() -> None:
     p.add_argument("--no-fine-tune", action="store_true", help="leave out the fine-tuning check")
     p.add_argument("--out", type=Path, help="write the report as JSON")
 
-    p = commands.add_parser("tune", help="Compare configurations on a family's development pairs.")
+    p = commands.add_parser("tune", help="Compare configurations on a family's development pairs.", parents=[scouting])
     p.add_argument("tries", type=Path, help='a JSON file: {"label": {"method": ..., "set": ["NAME=VALUE"], "apps": ...}}')
     p.add_argument("--family", required=True, help="a family of datasets/families.json")
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
@@ -142,6 +151,10 @@ def main() -> None:
     p.add_argument("--serve", type=int, metavar="PORT", help="then serve it on http://127.0.0.1:PORT until interrupted")
 
     a = parser.parse_args()
+    scout = None
+    if getattr(a, "scout", None):
+        from .scout import config
+        scout = config(a.scout, a.scout_mode, a.scout_allow_cloud, a.scout_max_calls, a.scout_base_url)
     if a.command == "build":
         from .build import build
         from .corpus import descriptor
@@ -190,7 +203,7 @@ def main() -> None:
         sys.exit(0 if check_app(a.candidate, *a.on, a.gpu, not a.no_fine_tune, a.out) else 1)
     elif a.command == "tune":
         from .tune import tune
-        tune(json.loads(a.tries.read_text()), a.family, a.gpu, a.timeout)
+        tune(json.loads(a.tries.read_text()), a.family, a.gpu, a.timeout, scout)
     elif a.command == "draw":
         from .corpus import REPOSITORY, descriptor, development, draw
         info, pool = descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]
@@ -209,7 +222,8 @@ def main() -> None:
         from .run import run
         if a.app:
             os.environ["FIDOPT_RUN_APP"] = "1"
-        run(a.method, a.dataset, a.case, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout, images=a.images)
+        run(a.method, a.dataset, a.case, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout, images=a.images,
+            scout=scout)
     elif a.command == "score":
         from .run import run
         run(a.name, a.dataset, None, "cpu", "submitted", 0, a.fields, a.voxels)
