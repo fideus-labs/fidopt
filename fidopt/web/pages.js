@@ -96,8 +96,8 @@ const pages = {
     const ranked = MAIN.filter(t => rankedOn(t)).sort((a, b) => rankedOn(b) - rankedOn(a)), shown = ranked[0];
     return `<div class="band"><canvas id="grid" aria-hidden="true"></canvas><div class="wrap">
         <div class="eyebrow">${Object.values(TASKS).join(" · ")}</div>
-        <h1>One open benchmark for biomedical imaging</h1>
-        <p>Tune your method, or find the very best one for your datasets. The same images, the same scoring and the same rules for every method, classical or learned.</p>
+        <h1>A frictionless research exchange for biomedical imaging</h1>
+        <p>Shared data, code that re-runs and leaderboards that stay open, in one place. Tune your method, or find the very best one for your datasets: the same images, the same scoring and the same rules for every method, classical or learned.</p>
         <div class="actions"><a class="btn primary" href="#/registration">See the leaderboards</a><a class="btn" href="#/datasets">Explore the datasets</a></div>
         <p class="meta"><a href="${LINKS.code}" rel="noopener">Code</a> · <a href="${LINKS.data}" rel="noopener">Datasets on Hugging Face</a> · <a href="${LINKS.docs}">Documentation</a> · Paper, coming</p>
       </div></div>
@@ -248,16 +248,18 @@ const pages = {
   },
 
   about() {
-    return banner("", "About", "What this benchmark is for, who keeps it, and the rules it follows.")
+    return banner("", "About", "What this exchange is for, who keeps it, and the rules it follows.")
       + `<div class="wrap"><section class="two"><div><h2>Purpose</h2>
-          <p>To be the place where a registration, segmentation or synthesis method is compared with the others on equal terms: the same datasets, the same rules, baselines run as their authors run them, and every result open to inspection.</p>
-          <p>The aim is a reference that authors and reviewers can point to, instead of a new private comparison in every paper.</p></div>
+          <p>To make comparing a registration, segmentation or synthesis method with the others, and building on them, a matter of a command rather than a project: the data, the methods' code and the scores in one place, on equal terms, with baselines run as their authors run them and every result open to inspection.</p>
+          <p>The aim is a reference that authors and reviewers can point to, and the next method can start from, instead of a new private comparison in every paper.</p></div>
         <div><h2>Commitments</h2>${list(["The rules are public and versioned. A change of rule is a change of version.", "Every number names its method version, its machine and its date.",
           "Each dataset says who or what made the annotations its results are checked against.", "Failures, and results worse than doing nothing, are shown, not hidden."])}</div></section>
-      <section class="two"><div><h2>Why a standing benchmark</h2>
+      <section class="two"><div><h2>Why a frictionless research exchange</h2>
           <p>Papers compare a new method with baselines that the same authors configured, on cases they chose. Jena et al. showed how much the conclusion depends on that set-up: baselines under-run, rankings that reverse from one evaluation set to another.</p>
-          <p>A one-off evaluation cannot settle it for the next method. This benchmark is the standing answer: the same datasets and the same rules every time, and every number traceable to a method version, a machine and a date.</p>
-          <p class="small"><a href="https://arxiv.org/abs/2408.05839" rel="noopener">Jena, Sethi, Chaudhari, Gee. Deep Learning in Medical Image Registration: Magic or Mirage? NeurIPS 2024.</a></p></div>
+          <p>David Donoho credits the pace of empirical machine learning to three practices coming together as open services: shared data, shared code that re-executes, and challenges with a fixed metric and a public leaderboard. The human effort of reproducing a result falls towards zero, and a frictionless research exchange forms: people bring code, data and results, take code, data and ideas, and the leaderboard tells everyone what works.</p>
+          <p>A one-off evaluation cannot do this for the next method. fidopt is built to: the same datasets and the same rules every time, each method's code at a fixed version, and every number traceable to a method version, a machine and a date.</p>
+          <p class="small"><a href="https://arxiv.org/abs/2408.05839" rel="noopener">Jena, Sethi, Chaudhari, Gee. Deep Learning in Medical Image Registration: Magic or Mirage? NeurIPS 2024.</a><br>
+            <a href="https://doi.org/10.1162/99608f92.b91339ef" rel="noopener">Donoho. Data Science at the Singularity. Harvard Data Science Review 6(1), 2024.</a></p></div>
         <div><h2>The rules, in short</h2>${list(["Test cases follow each challenge's official list where there is one, and a published random draw elsewhere. No image is in two datasets.",
           "Each dataset says who or what made the annotations its results are checked against. Datasets a program annotated are ranked apart.",
           "A method states what it was trained and tuned on. One tuned on a dataset's test cases is not ranked there."])}
