@@ -161,8 +161,11 @@ def _centroids(path: Path) -> dict[int, np.ndarray]:
 
 def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform:
     """The case's transform, fixed point -> moving point; computed from the case as built on its own grids and
-    written when it is not in the repository."""
-    path = REPOSITORY / "datasets" / dataset / "alignment" / f"{name}.tfm"
+    written when it is not there yet: in the repository for the corpus's test and development cases, beside the case for
+    any other (one to train on)."""
+    info = descriptor(dataset)
+    kept = REPOSITORY / "datasets" / dataset / "alignment" if name in info["cases"] or name in info.get("development", []) else folder.parent / ".alignment"
+    path = kept / f"{name}.tfm"
     if not path.exists():
         path.parent.mkdir(exist_ok=True)
         if how.startswith("ants"):

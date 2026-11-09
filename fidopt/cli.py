@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import shutil
 import signal
 import socket
 import sys
@@ -159,6 +160,9 @@ def main() -> None:
             os.environ["FIDOPT_DATA"] = str(training())
             names = trainable(a.dataset, [p.name for p in a.source.iterdir() if p.is_dir()], a.avoid.read_text().split())
             build(a.dataset, a.source, names, False, info.get("development_source", {}).get("layout"), False, a.nifti)
+            for case in (training() / a.dataset).iterdir():  # a case built before that may no longer be trained on goes
+                if case.is_dir() and not case.name.startswith(".") and case.name not in names:
+                    shutil.rmtree(case)
         elif a.count:
             from .tune import development, grow, keep, pairs_of
             names, built = grow(a.dataset, a.source, a.count, a.avoid.read_text().split() if a.avoid else []), set(pairs_of(a.dataset))
