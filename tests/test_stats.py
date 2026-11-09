@@ -1,4 +1,6 @@
 """The statistics a decision rests on, on simulated cases: `python tests/test_stats.py` or pytest."""
+from unittest import mock
+
 import numpy as np
 
 from fidopt import stats
@@ -101,13 +103,9 @@ def test_a_comparison_finds_the_same_whatever_is_asked_with_it():
 
 def test_every_label_is_scored_on_the_scopes_structures():
     seen = []
-    load, line = stats.tables.load, stats.tables.line
-    stats.tables.load = lambda dataset, cases: {}
-    stats.tables.line = lambda dataset, method, rows, cases: seen.append(method) or {}
-    try:
+    with mock.patch.object(stats.tables, "load", lambda dataset, cases: {}), \
+            mock.patch.object(stats.tables, "line", lambda dataset, method, rows, cases: seen.append(method) or {}):
         stats._loaded({"d": ["c0"]}, {"a": "konfai_segmentation@Mine", "b": "konfai_segmentation@Reference"}, "konfai_segmentation@Reference")
-    finally:
-        stats.tables.load, stats.tables.line = load, line
     assert seen == ["konfai_segmentation@Reference"] * 2
 
 
