@@ -67,6 +67,16 @@ def label_names(dataset: str) -> dict[int, str]:
     return {int(k): str(v) for k, v in truth.get("labels", {}).items()}
 
 
+def _root(dataset: str, method: str, machine: str) -> Path:
+    return results() / machine / method / f"{dataset}.scout"
+
+
+def reported(dataset: str, method: str, machine: str) -> set[str]:
+    """The cases whose report is in ``summary.json``."""
+    summary = _root(dataset, method, machine) / "summary.json"
+    return set(json.loads(summary.read_text())) if summary.exists() else set()
+
+
 def inspect_outputs(dataset: str, outputs: dict[Case, Path], rows: dict[str, dict], method: str, machine: str,
                     chosen: dict, kind: str | None = None, labels: dict[int, str] | None = None) -> Path:
     """Every case of ``outputs`` inspected by Scout, its row's scores given as the prior evaluation; the reports
@@ -79,9 +89,13 @@ def inspect_outputs(dataset: str, outputs: dict[Case, Path], rows: dict[str, dic
     config = ScoutConfig(provider=chosen["provider"], model=chosen["model"], base_url=chosen["base_url"],
                          mode=chosen["mode"], allow_cloud_images=chosen["allow_cloud_images"],
                          budget=Budget(max_tool_calls=chosen["max_tool_calls"]))
-    root = results() / machine / method / f"{dataset}.scout"
+    root = _root(dataset, method, machine)
     root.mkdir(parents=True, exist_ok=True)
     summaries = json.loads((root / "summary.json").read_text()) if (root / "summary.json").exists() else {}
+
+    def save():
+        (root / "summary.json").write_text(json.dumps(summaries, indent=1) + "\n")
+
     with tempfile.TemporaryDirectory(prefix="fidopt_scout_", dir=os.environ.get("FIDOPT_WORK")) as scratch:
         for case, output in outputs.items():
             row = rows.get(case.name, {})
@@ -92,7 +106,8 @@ def inspect_outputs(dataset: str, outputs: dict[Case, Path], rows: dict[str, dic
             report = inspect(InspectionCase(kind, case.name, staged, labels=labels, evaluation=prior or None, notes=notes),
                              config, root / case.slug)
             summaries[case.name] = report.summary()
+            save()  # case by case: a later case that raises leaves the summary of those done
             print(json.dumps({"scout": case.name, "verdict": summaries[case.name]["verdict"],
                               "observations": len(report.observations)}), flush=True)
-    (root / "summary.json").write_text(json.dumps(summaries, indent=1) + "\n")
+    save()
     return root

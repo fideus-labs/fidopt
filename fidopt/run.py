@@ -325,6 +325,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     a row too. With ``images``, a case whose preview image is missing is run again and its row replaced: the image
     and the scores of a result then come from one run. With ``scout`` (scout.options), each scored output is also
     inspected by KonfAI Scout before it is discarded, its report beside the rows (scout.py)."""
+    if scout:
+        import konfai_scout  # noqa: F401  # a missing Scout fails here, before the cases run, not after
     if not source and not applies(method, dataset):
         raise SystemExit(f"{method} does not apply to {dataset} (its method.json names the modalities and anatomy it takes)")
     path = results() / machine / method / f"{dataset}.json"
@@ -403,8 +405,13 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         path.write_text(json.dumps(rows, indent=1) + "\n")
     if record:  # how the rows were scored: KonfAI's resolved Evaluation.yml of the latest run, beside them
         path.with_name(f"{dataset}.evaluation.yml").write_text(record)
-    if scout and outputs:  # the visual inspection, while the outputs exist: beside the rows, never in them
+    if scout:  # the visual inspection, while the outputs exist: beside the rows, never in them
         from . import scout as scouting
-        scouting.inspect_outputs(dataset, outputs, {r["case"]: r for r in rows}, method, machine, scout)
+        # an inspection that raised leaves the outputs kept: the next --scout run inspects those its rows skip
+        seen, ran = scouting.reported(dataset, method, machine), {case.name for case in pending}
+        todo = {case: out for case in wanted if (out := kept / case.slug / task.output).exists()
+                and (case.name in ran or case.name not in seen)}
+        if todo:
+            scouting.inspect_outputs(dataset, todo, {r["case"]: r for r in rows}, method, machine, scout)
     shutil.rmtree(kept, ignore_errors=True)
     return path
