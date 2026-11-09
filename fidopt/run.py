@@ -317,14 +317,16 @@ def built(case: Case) -> str | None:
 
 
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,
-        source: Path | None = None, voxels: bool = False, images: bool = False, scout: dict | None = None) -> Path:
+        source: Path | None = None, voxels: bool = False, images: bool = False, scout: dict | None = None,
+        again: bool = False) -> Path:
     """Append the missing cases to results/<machine>/<method>/<dataset>.json, and run again a case whose row comes
     from another build of it (``built``). The fields are computed (or, with
     ``source``, read from that folder) case by case and kept under $FIDOPT_WORK, then the dataset is evaluated in
     one run and the rows written; a run interrupted before that resumes from the fields it kept, and a failed case is
     a row too. With ``images``, a case whose preview image is missing is run again and its row replaced: the image
     and the scores of a result then come from one run. With ``scout`` (scout.options), each scored output is also
-    inspected by KonfAI Scout before it is discarded, its report beside the rows (scout.py)."""
+    inspected by KonfAI Scout before it is discarded, its report beside the rows (scout.py). With ``again``, every case
+    asked for runs again, its row and what an interrupted run kept of it dropped: the method may have changed since."""
     if scout:
         import konfai_scout  # noqa: F401  # a missing Scout fails here, before the cases run, not after
     if not source and not applies(method, dataset):
@@ -338,7 +340,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     now = {case.name: built(case) for case in wanted}
     # a row of another build of its case is stale, and so is a row that does not say its build: nothing proves it
     # is of this one (rows from before builds were recorded were checked against git and dropped on 2026-10-21)
-    done = {row["case"] for row in rows if row.get("built") == now.get(row["case"])}
+    done = set() if again else {row["case"] for row in rows if row.get("built") == now.get(row["case"])}
     if images:  # a preview is kept for a case that is not large and did not fail
         ordinary = {case.name for case in wanted if not case.large}
         done = {r["case"] for r in rows if r["case"] in done and ("error" in r or r["case"] not in ordinary
@@ -351,6 +353,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     scratch = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir()))
     kept = scratch / "fidopt-runs" / f"{machine}__{method}__{dataset}"
     pending = [case for case in wanted if case.name not in done]
+    for case in pending if again else []:
+        shutil.rmtree(kept / case.slug, ignore_errors=True)
     costs: dict[str, dict] = {}
     # an app's first run on a machine fetches its code, its weights and its environment: once, on a case, not timed
     app = None if source or not (METHODS / method.partition("@")[0] / "method.json").exists() else command(method)[1].get("FIDOPT_APP")

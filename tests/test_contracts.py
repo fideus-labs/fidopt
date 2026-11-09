@@ -357,6 +357,77 @@ def test_tuning_ranks_settings_on_development_pairs_only():
         tune.descriptor, tune.tables.load, tables.descriptor = saved
 
 
+def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
+    """fidopt run --dev runs the development cases of $FIDOPT_DEV and writes its rows under $FIDOPT_DEV/results, never
+    among the benchmark's, running them again each time, whatever an interrupted run kept; fidopt table --dev ranks
+    those rows alone. A dataset without development cases is refused, not run on its test cases."""
+    from fidopt import cli, site, tune  # noqa: F401  # imported before REPOSITORY is patched: each binds it on import
+    with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as out:
+        root = Path(folder)
+        repository, dev = root / "repository", root / "dev"
+        (repository / "datasets" / "Reg").mkdir(parents=True)
+        (repository / "methods" / "zero").mkdir(parents=True)  # a method that writes the zero field
+        (repository / "methods" / "zero" / "method.json").write_text(json.dumps({"title": "z", "summary": "z", "device": "cpu"}))
+        script = repository / "methods" / "zero" / "run.sh"
+        script.write_text(f"#!/bin/sh\nexec {sys.executable} -c 'import sys, SimpleITK as s, numpy as n; f = s.ReadImage(sys.argv[1]); "
+                          "d = s.GetImageFromArray(n.zeros((*f.GetSize()[::-1], 3), n.float32), isVector=True); "
+                          "d.CopyInformation(f); s.WriteImage(d, sys.argv[3] + \"/DVF.nii.gz\")' \"$@\"\n")
+        script.chmod(0o755)
+        shutil.copy(REPOSITORY / "datasets" / "structures.json", repository / "datasets" / "structures.json")
+        (repository / "datasets" / "Reg" / "dataset.json").write_text(json.dumps({
+            "title": "r", "anatomy": "abdomen", "setting": "x", "modalities": ["ct", "ct"], "aligned": True, "origin": [],
+            "cases": ["t1"], "development": ["d1", "d2"], "source": {"layout": {}},
+            "truth": {"labels": {"1": "liver"}, "quality": {"labels": "expert"}}}))
+        (repository / "datasets" / "Empty").mkdir()
+        shutil.copy(repository / "datasets" / "Reg" / "dataset.json", repository / "datasets" / "Empty" / "dataset.json")
+        empty = json.loads((repository / "datasets" / "Empty" / "dataset.json").read_text())
+        (repository / "datasets" / "Empty" / "dataset.json").write_text(json.dumps({**empty, "development": []}))
+        fixed = grid((16, 18, 20))
+        labels = sitk.Image(fixed.GetSize(), sitk.sitkUInt8)
+        labels.CopyInformation(fixed)
+        labels[4:10, 5:11, 6:12] = 1
+        for name in ("d1", "d2"):
+            case = dev / "Reg" / name
+            (case / "truth").mkdir(parents=True)
+            for image, path in ((fixed + 100, case / "fixed.nii.gz"), (fixed + 100, case / "moving.nii.gz"),
+                                (labels, case / "truth" / "fixed_labels.nii.gz"), (labels, case / "truth" / "moving_labels.nii.gz")):
+                sitk.WriteImage(image, str(path))
+        keys = ("FIDOPT_DATA", "FIDOPT_DEV", "FIDOPT_RESULTS", "FIDOPT_WORK")
+        saved = corpus.REPOSITORY, run.METHODS, tables.published.rows, sys.argv, {k: os.environ.get(k) for k in keys}
+        corpus.REPOSITORY, run.METHODS, tables.published.rows = repository, repository / "methods", lambda dataset: {}
+        os.environ.update(FIDOPT_DATA=str(root / "test"), FIDOPT_DEV=str(dev), FIDOPT_WORK=str(root / "work"))
+        os.environ.pop("FIDOPT_RESULTS", None)
+        try:
+            sys.argv = ["fidopt", "run", "zero", "Reg", "--dev", "--machine", "m", "--gpu", "cpu"]
+            cli.main()
+            own = dev / "results" / "m" / "zero" / "Reg.json"
+            rows = json.loads((dev / "results" / "none" / "identity" / "Reg.json").read_text())
+            assert [row["case"] for row in rows] == ["d1", "d2"] and not (repository / "results").exists()
+            own.write_text(json.dumps([{**row, "dice": -1.0} for row in json.loads(own.read_text())]))
+            stale = root / "work" / "fidopt-runs" / "m__zero__Reg" / "d1"  # what a run interrupted after d1 kept
+            stale.mkdir(parents=True)
+            (stale / "cost.json").write_text("{}")
+            sitk.WriteImage(constant(fixed, (9.0, 0.0, 0.0)), str(stale / "DVF.nii.gz"))
+            cli.main()  # the method may have changed: its development cases run again
+            zero = {row["case"]: row["dice"] for row in rows}
+            assert {row["case"]: row["dice"] for row in json.loads(own.read_text())} == zero
+            sys.argv = ["fidopt", "run", "zero", "Empty", "--dev"]
+            try:
+                cli.main()
+                refused = False
+            except SystemExit:
+                refused = True
+            assert refused and not (dev / "results" / "m" / "zero" / "Empty.json").exists()
+            sys.argv = ["fidopt", "table", "Reg", "--dev", "--json"]
+            cli.main()
+        finally:
+            corpus.REPOSITORY, run.METHODS, tables.published.rows, sys.argv, environment = saved
+            for key, value in environment.items():
+                os.environ.pop(key, None) if value is None else os.environ.update({key: value})
+    board = json.loads(out.getvalue().strip().splitlines()[-1])
+    assert sorted((line["method"], line["cases"], line["of"]) for line in board["Reg"]) == [("identity", 2, 2), ("zero", 2, 2)]
+
+
 def test_a_2d_field_is_scored_as_a_3d_one():
     fixed = sitk.Image((40, 30), sitk.sitkUInt8)
     fixed.SetSpacing((0.5, 0.8))

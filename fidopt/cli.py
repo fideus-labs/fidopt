@@ -1,5 +1,6 @@
 """fidopt: build and verify the corpus, run or score a method, check its convention, print or publish the boards."""
 import argparse
+import difflib
 import json
 import os
 import socket
@@ -11,6 +12,16 @@ from .corpus import datasets, results
 
 # a shell that hid every GPU (CUDA_VISIBLE_DEVICES set and empty) keeps them hidden: --gpu then defaults to the CPU
 GPU = "cpu" if os.environ.get("CUDA_VISIBLE_DEVICES") == "" else "0"
+
+
+def dataset_name(name: str) -> str:
+    """A dataset of the corpus. A name that is none is refused with the closest ones, not with the list of all."""
+    known = datasets()
+    if name in known:
+        return name
+    close = difflib.get_close_matches(name, known, n=3)
+    raise argparse.ArgumentTypeError(f"no dataset {name!r}: " + (f"did you mean {', '.join(close)}?" if close else
+                                                                 "fidopt datasets lists them"))
 
 
 def scout_flags(p: argparse.ArgumentParser) -> None:
@@ -34,8 +45,12 @@ def main() -> None:
     machine = os.environ.get("FIDOPT_MACHINE") or next((p.parent.name for p in sorted(results().glob("*/machine.json"))
                                                          if host in json.loads(p.read_text()).get("hostnames", [])), host)
 
+    p = commands.add_parser("datasets", help="List the datasets: task, test and development cases, licence, title.")
+    p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets of this task")
+    p.add_argument("--json", action="store_true", help="every field of the list as JSON, for an agent to read")
+
     p = commands.add_parser("build", help="Build a dataset's cases of the corpus from a prepared folder.")
-    p.add_argument("dataset", choices=datasets())
+    p.add_argument("dataset", type=dataset_name, metavar="DATASET")
     p.add_argument("--from", dest="source", type=Path, required=True, help="the folder that holds one folder per case")
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
     p.add_argument("--record", action="store_true", help="write the dataset's checksums into the repository")
@@ -43,12 +58,12 @@ def main() -> None:
     p.add_argument("--nifti", action="store_true", help="leave the images as NIfTI instead of writing their OME-Zarr stores")
 
     p = commands.add_parser("convert", help="Rewrite a dataset built as NIfTI as OME-Zarr, in place, each image checked.")
-    p.add_argument("dataset", nargs="+", choices=datasets())
+    p.add_argument("dataset", nargs="+", type=dataset_name, metavar="DATASET")
     p.add_argument("--record", action="store_true", help="write the dataset's checksums into the repository")
     p.add_argument("--dev", action="store_true", help="the dataset's development pairs instead, in $FIDOPT_DEV")
 
     p = commands.add_parser("draw", help="Draw a dataset's test cases with its descriptor's seed, and write them into it.")
-    p.add_argument("dataset", choices=datasets())
+    p.add_argument("dataset", type=dataset_name, metavar="DATASET")
     p.add_argument("--from", dest="source", type=Path, required=True, help="the folder that holds one folder per case")
     p.add_argument("--development", type=int, metavar="N",
                    help="bring the development cases up to N instead, leaving the test cases as they are")
@@ -56,12 +71,12 @@ def main() -> None:
                    help="with --development: cases that may not become development, one a line (a test patient's other scans)")
 
     p = commands.add_parser("verify", help="Check the corpus against the repository's checksums.")
-    p.add_argument("dataset", nargs="*", help="default: every dataset")
+    p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset")
     p.add_argument("--dev", action="store_true", help="the development pairs in $FIDOPT_DEV instead")
 
     p = commands.add_parser("run", help="Run a method on a dataset's cases and score it.")
     p.add_argument("method", help="methods/<name>, <name>@<variant>, or identity")
-    p.add_argument("dataset", choices=datasets())
+    p.add_argument("dataset", type=dataset_name, metavar="DATASET")
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--machine", default=machine, help=f"results/<machine>/ (default: $FIDOPT_MACHINE, else the folder whose machine.json lists this host, else {machine})")
@@ -71,11 +86,14 @@ def main() -> None:
     p.add_argument("--app", action="store_true",
                    help='run its KonfAI app even while its method.json says "adapter": true, to hold the app to the '
                         "adapter's rows (with a $FIDOPT_RESULTS of its own)")
+    p.add_argument("--dev", action="store_true",
+                   help="the development cases in $FIDOPT_DEV instead, as often as needed: the rows go to "
+                        "$FIDOPT_DEV/results/, never among the benchmark's, and the development board is printed")
     scout_flags(p)
 
     p = commands.add_parser("submit", help="Send fields to a scoring server for a test line (submit.py).")
     p.add_argument("method", help="the name of the method on the boards")
-    p.add_argument("dataset", choices=datasets())
+    p.add_argument("dataset", type=dataset_name, metavar="DATASET")
     p.add_argument("--fields", type=Path, required=True, help="the folder that holds one <case>.nii.gz per test case, in mm")
     p.add_argument("--server", default="http://127.0.0.1:8000", help="the scoring server (default: %(default)s)")
     p.add_argument("--resume", metavar="ID", help="send the files of this submission that the server does not hold yet")
@@ -87,7 +105,7 @@ def main() -> None:
 
     p = commands.add_parser("score", help="Score fields computed elsewhere: accuracy only, results/submitted/.")
     p.add_argument("name", help="the name of the method on the boards")
-    p.add_argument("dataset", choices=datasets())
+    p.add_argument("dataset", type=dataset_name, metavar="DATASET")
     p.add_argument("--fields", type=Path, required=True, help="the folder that holds one <case>.nii.gz per test case")
     p.add_argument("--voxels", action="store_true",
                    help="the files are Learn2Reg displacements, in voxels along the index axes")
@@ -134,13 +152,14 @@ def main() -> None:
     scout_flags(p)
 
     p = commands.add_parser("table", help="Print the boards of these datasets from the results.")
-    p.add_argument("dataset", nargs="*", help="default: every dataset that has results")
+    p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset that has results")
     p.add_argument("--track", help="the board of this track of datasets/tracks.json instead")
     p.add_argument("--research", action="store_true",
                    help="with --track: the research board, every dataset whatever its licence (default: the official one)")
     p.add_argument("--parity", action="store_true",
                    help="Learn2Reg tasks: check the zero field against the organisers' zero-displacement submission")
     p.add_argument("--json", action="store_true", help="the boards as JSON, for an agent to read")
+    p.add_argument("--dev", action="store_true", help="the boards of the development cases (fidopt run --dev) instead")
 
     p = commands.add_parser("publish", help="Send this machine's rows to the results' one copy on Hugging Face (published.py).")
     p.add_argument("--drop", action="store_true", help="remove the local files of the rows once the hub holds them")
@@ -150,7 +169,18 @@ def main() -> None:
     p.add_argument("--serve", type=int, metavar="PORT", help="then serve it on http://127.0.0.1:PORT until interrupted")
 
     a = parser.parse_args()
-    if a.command == "build":
+    if a.command == "datasets":
+        from .corpus import descriptor, task
+        listed = [{"name": name, "task": task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
+                   "modalities": info.get("modalities"), "dimension": info.get("dimension", 3),
+                   "cases": len(info.get("cases", [])), "development": len(info.get("development", [])),
+                   "spdx": info.get("spdx"), "use": info.get("use")}
+                  for name in datasets() if a.task in (None, task(info := descriptor(name)))]
+        if a.json:
+            print(json.dumps(listed))
+        for d in [] if a.json else listed:
+            print(f"{d['name']:34s}{d['task']:14s}{d['cases']:>5d} test{d['development']:>4d} dev  {d['spdx'] or '':20s}{d['title'] or ''}")
+    elif a.command == "build":
         from .build import build
         from .corpus import descriptor
         if a.dev:
@@ -200,8 +230,23 @@ def main() -> None:
         from .scout import options
         if a.app:
             os.environ["FIDOPT_RUN_APP"] = "1"
-        run(a.method, a.dataset, a.case, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout, images=a.images,
-            scout=options(a.scout, a.scout_mode, a.scout_allow_cloud, a.scout_max_calls, a.scout_base_url))
+        cases = a.case
+        if a.dev:  # scored apart from the benchmark's rows, as tune does; no result image goes to the site
+            from .corpus import descriptor, task
+            from .tune import development
+            os.environ["FIDOPT_DATA"], os.environ["FIDOPT_RESULTS"] = str(development()), str(development() / "results")
+            os.environ.pop("FIDOPT_RESULT_IMAGES", None)
+            cases = a.case or descriptor(a.dataset)["development"]
+            if not cases:  # an empty list would mean the test cases to run()
+                raise SystemExit(f"{a.dataset} has no development cases")
+            if task(descriptor(a.dataset)) == "registration" and a.method != "identity":
+                run("identity", a.dataset, cases, "cpu", "none", a.timeout)  # the zero field the lines are ranked against
+        run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout, images=a.images,
+            scout=options(a.scout, a.scout_mode, a.scout_allow_cloud, a.scout_max_calls, a.scout_base_url),
+            again=a.dev and a.method != "identity")  # a development run scores the method as it is now
+        if a.dev:
+            from . import tables
+            tables.show(a.dataset, dev=True)
     elif a.command == "score":
         from .run import run
         run(a.name, a.dataset, None, "cpu", "submitted", 0, a.fields, a.voxels)
@@ -214,6 +259,18 @@ def main() -> None:
     elif a.command == "table":
         from . import tables
         from .corpus import descriptor
+        if a.dev:
+            from .site import finite
+            from .tune import development
+            os.environ["FIDOPT_RESULTS"] = str(development() / "results")
+            names = a.dataset or [d for d in datasets() if any(results().glob(f"*/*/{d}.json"))]
+            if a.json:
+                print(json.dumps(finite({name: [{"method": method, "machine": machine, **line}
+                                                for (method, machine), line in tables.development_board(name)]
+                                         for name in names})))
+            for name in [] if a.json else names:
+                tables.show(name, dev=True)
+            return
         names = a.dataset or [d for d in datasets() if tables.scored(d)]
         if a.parity:
             sys.exit(0 if all([tables.parity(d) for d in names if "official" in descriptor(d)]) else 1)
