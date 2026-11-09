@@ -1,16 +1,8 @@
 """KonfAI Scout on a method's results: a visual inspection beside the rows, never in them.
 
-    fidopt run METHOD DATASET --scout anthropic:claude-opus-5-5 --scout-allow-cloud
-    fidopt tune METHOD --family NAME --try ... --scout openai --scout-base-url http://localhost:11434/v1
-
-After the rows are scored, while the method's outputs are still on disk, each case is handed to Scout by roles (the
-images and the truth the dataset gives as the corpus stores them, OME-Zarr or NIfTI, which Scout reads through
-KonfAI's dataset backends; the field; the landmarks as a fiducial file) and inspected; the row's scores are handed
-to Scout as the prior evaluation. A segmentation's ignore region is not taken out: Scout sees the truth whole. The reports land beside the rows under
-``results/<machine>/<method>/<dataset>.scout/<case>/`` (report.json, report.md, the evidence images) with a
-``summary.json`` of every case. The rows and the published scores are untouched: a report is a complementary
-evaluation, and ``fidopt publish`` never sends one. Images of a case leave the machine only under
-``--scout-allow-cloud``; a test case's evidence stays on this machine.
+``fidopt run`` and ``fidopt tune`` with ``--scout`` hand each scored output to Scout while it is still on disk; the
+reports land under ``results/<machine>/<method>/<dataset>.scout/<case>/`` with a ``summary.json`` of every case.
+The rows and the published scores are untouched. Images leave the machine only under ``--scout-allow-cloud``.
 """
 import json
 import os
@@ -84,9 +76,9 @@ def inspect_outputs(dataset: str, outputs: dict[Case, Path], rows: dict[str, dic
 
     kind = kind or task(descriptor(dataset))
     labels = label_names(dataset) if labels is None else labels
-    config = ScoutConfig(provider=chosen["provider"], model=chosen.get("model"), base_url=chosen.get("base_url"),
-                         mode=chosen.get("mode", "active"), allow_cloud_images=bool(chosen.get("allow_cloud_images")),
-                         budget=Budget(max_tool_calls=int(chosen.get("max_tool_calls", 40))))
+    config = ScoutConfig(provider=chosen["provider"], model=chosen["model"], base_url=chosen["base_url"],
+                         mode=chosen["mode"], allow_cloud_images=chosen["allow_cloud_images"],
+                         budget=Budget(max_tool_calls=chosen["max_tool_calls"]))
     root = results() / machine / method / f"{dataset}.scout"
     root.mkdir(parents=True, exist_ok=True)
     summaries = json.loads((root / "summary.json").read_text()) if (root / "summary.json").exists() else {}
