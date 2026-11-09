@@ -164,7 +164,7 @@ def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform
     written when it is not there yet: in the repository for the corpus's test and development cases, beside the case for
     any other (one to train on)."""
     info = descriptor(dataset)
-    kept = REPOSITORY / "datasets" / dataset / "alignment" if name in info["cases"] or name in info.get("development", []) else folder.parent / ".alignment"
+    kept = REPOSITORY / "datasets" / dataset / "alignment" if name in info["cases"] or name in info.get("development", []) else root() / dataset / ".alignment"
     path = kept / f"{name}.tfm"
     if not path.exists():
         path.parent.mkdir(exist_ok=True)
