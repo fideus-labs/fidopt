@@ -423,6 +423,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     scratch = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir()))
     kept = scratch / "fidopt-runs" / work_folder(machine, method, dataset, configuration)
     pending = [case for case in wanted if case.name not in done]
+    for case in pending:  # a report of an output about to be replaced is no longer this case's
+        shutil.rmtree(path.with_name(f"{dataset}.scout") / case.name.replace("/", "__"), ignore_errors=True)
     costs: dict[str, dict] = {}
     # an app's first run on a machine fetches its code, its weights and its environment: once, on a case, not timed
     app = None if source or container() or not (METHODS / method.partition("@")[0] / "method.json").exists() else command(method)[1].get("FIDOPT_APP")

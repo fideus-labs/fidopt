@@ -930,10 +930,13 @@ def test_a_case_scout_has_not_inspected_is_run_again():
         rows.parent.mkdir(parents=True)
         (rows.parent / "X.scout" / "seen").mkdir(parents=True)
         (rows.parent / "X.scout" / "seen" / "counts.json").write_text("{}")
+        (rows.parent / "X.scout" / "unseen").mkdir()
+        (rows.parent / "X.scout" / "unseen" / "report.md").write_text("of an output that is replaced")
         for scout in (None, "a config"):
             rows.write_text(json.dumps([{"case": "seen"}, {"case": "unseen"}, {"case": "failed", "error": "x"}]))
             run.run("m", "X", ["seen", "unseen", "failed"], "cpu", "box", 1.0, scout=scout)
         assert ran == ["unseen"]
+        assert not (rows.parent / "X.scout" / "unseen").exists()  # an output that runs again leaves no report of the one before
 
 
 def test_a_run_is_contained_only_for_an_app_from_a_folder():
