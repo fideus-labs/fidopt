@@ -84,8 +84,13 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          site=$(npx --yes "$WRANGLER" preview --name "$PREVIEW" --json | jq -er '.preview.urls[0]')
-          docs=$(npx --yes "$WRANGLER" preview -c docs/wrangler.jsonc --name "$PREVIEW" --json | jq -er '.preview.urls[0]')
+          # wrangler prints its progress on stdout even with --json: the address is read from its output file instead
+          preview() {
+            WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/$1.json" npx --yes "$WRANGLER" preview --name "$PREVIEW" "${@:2}" >&2 &&
+            jq -er 'select(.type == "preview") | .preview_urls[0]' "$RUNNER_TEMP/$1.json"
+          }
+          site=$(preview site)
+          docs=$(preview docs -c docs/wrangler.jsonc)
           gh pr comment "$PR" --edit-last --create-if-none --body "Preview of ${SHA::7}: [the boards]($site) · [the documentation]($docs)"
 
   cleanup:

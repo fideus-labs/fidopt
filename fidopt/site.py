@@ -47,7 +47,7 @@ PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of pro
          "datasets": ("The datasets", "Every dataset of the corpus by task, kind of image, region and licence, and the public datasets looked at."),
          "methods": ("Methods", "Every method with its version, its licence and the number of datasets it is ranked on."),
          "submit": ("Submit a method", "The three ways onto the leaderboards (results, a KonfAI app, a container) and what a result is."),
-         "about": ("About", "What the benchmark is for and who keeps it, the machines, and the protocol in full: the datasets, the scoring, how each method is run.")}
+         "about": ("About", "What the exchange is for and who keeps it, the machines, and the protocol in full: the datasets, the scoring, how each method is run.")}
 PARTS = ("protocol", "machines", "data", "pairs")  # the parts of a page an address can name: #/about/protocol
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
@@ -188,8 +188,8 @@ def listed(content: dict) -> list:
 
 
 def summary(content: dict) -> str:
-    """What the benchmark is, in a sentence."""
-    return (f"One open benchmark for biomedical image registration, segmentation and synthesis: {len(content['datasets'])} datasets, "
+    """What fidopt is, in a sentence."""
+    return (f"A frictionless research exchange for biomedical image registration, segmentation and synthesis: {len(content['datasets'])} datasets, "
             "with the same test cases, the same scoring and the same rules for every method, classical or learned.")
 
 
