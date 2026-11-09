@@ -184,8 +184,7 @@ generic 2D registration problems and ranked apart.
 Each baseline runs as a [KonfAI app](https://huggingface.co/fideus-labs/fidopt-registration): the authors' code at a
 pinned version (the network weights checked against their hash), the settings in its `Prediction.yml`, what runs and
 how to cite it in its `app.json`. Each app is checked against a private reference that runs the authors' code
-untouched at the same pin, outside KonfAI (ConvexAdam's app is itk-impact's C++ port at the authors' settings). The
-fidopt app repositories on Hugging Face are private for now.
+untouched at the same pin, outside KonfAI (ConvexAdam's app is itk-impact's C++ port at the authors' settings).
 
 Segmentation baselines are KonfAI apps too, run by `fidopt run konfai_segmentation@<App>`, their labels matched with
 each dataset's structures by name. TotalSegmentator runs twice: the authors' package wrapped
@@ -235,8 +234,8 @@ The rules behind every number are in [PROTOCOL.md](PROTOCOL.md).
   applies to. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Bring a dataset.** A public dataset with a ground truth people made is welcome, especially for anatomies and
   modalities the corpus lacks.
-- **Wrote one of these methods?** Check how we run it in its app's `app.json` and `model.py` on Hugging Face (private
-  for now: ask us for access). If it differs from how you would run it, tell us: we want every baseline at its best.
+- **Wrote one of these methods?** Check how we run it in its app's `app.json` and `model.py` on Hugging Face.
+  If it differs from how you would run it, tell us: we want every baseline at its best.
 - **Spotted a problem?** Open an issue. Every number can be traced back, so every number can be questioned.
 
 ## Acknowledgements
