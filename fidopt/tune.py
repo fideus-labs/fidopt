@@ -1,6 +1,7 @@
 """Configurations compared on development pairs, the pairs a dataset sets aside for tuning and never tests on.
 
     fidopt build NAME --from FOLDER --dev [--count N]   the dataset's development pairs, into $FIDOPT_DEV
+    fidopt build NAME --from FOLDER --train --avoid FILE   the cases a method may train on, into $FIDOPT_TRAIN
     fidopt tune TRIES.json --family NAME
 
 TRIES.json maps a label to one configuration: {"label": {"method": "impact_reg@Elastix#rigid", "set": ["NAME=VALUE"],
@@ -50,6 +51,22 @@ def grow(dataset: str, source: Path, count: int, avoid: list[str] = ()) -> list[
     if len(names) < count:
         print(f"{dataset}: {len(names)} development cases, the most this dataset can give (asked for {count})")
     return names
+
+
+def training() -> Path:
+    if "FIDOPT_TRAIN" not in os.environ:
+        raise SystemExit("FIDOPT_TRAIN is not set: the folder that holds the cases a method may train on, one folder per dataset.")
+    return Path(os.environ["FIDOPT_TRAIN"])
+
+
+def trainable(dataset: str, pool: list[str], avoid: list[str]) -> list[str]:
+    """The cases of ``pool`` a method may train on: neither test nor development (as brought up), nor held out by the
+    draw, nor in ``avoid``: the cases that share a subject with a test or development case, which only a person can name."""
+    info = descriptor(dataset)
+    if "from" in info:
+        raise SystemExit(f"{dataset} takes its cases from {info['from']['dataset']}: train on that dataset's")
+    barred = {*info["cases"], *info.get("development", []), *pairs_of(dataset), *(info.get("draw") or {}).get("held_out", []), *avoid}
+    return sorted(set(pool) - barred)
 
 
 def keep(dataset: str, names: list[str]) -> None:

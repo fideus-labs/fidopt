@@ -32,7 +32,9 @@ def main() -> None:
     p.add_argument("--count", type=int, metavar="N",
                    help="with --dev: bring the development pairs up to N from the cases of --from, the test cases left as they are")
     p.add_argument("--avoid", type=Path, metavar="FILE",
-                   help="with --count: cases that may not become development, one a line (a test patient's other scans)")
+                   help="with --count or --train: cases that may not become development or training, one a line (a test patient's other scans)")
+    p.add_argument("--train", action="store_true",
+                   help="the cases of --from a method may train on instead, into $FIDOPT_TRAIN: neither test, development, held out nor in --avoid")
     p.add_argument("--nifti", action="store_true", help="leave the images as NIfTI instead of writing their OME-Zarr stores")
 
     p = commands.add_parser("convert", help="Rewrite a dataset built as NIfTI as OME-Zarr, in place, each image checked.")
@@ -150,7 +152,14 @@ def main() -> None:
         names = a.case or (info["development"] if a.dev else None)
         if a.count and not a.dev:
             raise SystemExit("--count brings the development pairs up: it goes with --dev")
-        if a.count:
+        if a.train:
+            from .tune import trainable, training
+            if a.dev or a.case or a.record or a.avoid is None:
+                raise SystemExit("--train goes alone with --avoid FILE: the cases that share a subject with a test or development case, one a line (an empty file when none does)")
+            os.environ["FIDOPT_DATA"] = str(training())
+            names = trainable(a.dataset, [p.name for p in a.source.iterdir() if p.is_dir()], a.avoid.read_text().split())
+            build(a.dataset, a.source, names, False, info.get("development_source", {}).get("layout"), False, a.nifti)
+        elif a.count:
             from .tune import development, grow, keep, pairs_of
             names, built = grow(a.dataset, a.source, a.count, a.avoid.read_text().split() if a.avoid else []), set(pairs_of(a.dataset))
             # listed only once built, so a case an interrupted build left half made is built again

@@ -169,14 +169,14 @@ def contained(image: str, name: str, arguments: list[str], environment: dict[str
     files = sorted({a for a in arguments[1:] if os.path.isabs(a) and os.path.isfile(a)})
     apps, gpu = environment["FIDOPT_APPS"], environment["CUDA_VISIBLE_DEVICES"]
     mounts = [*(f"{p}:{p}:ro" for p in [*runners, apps, *files]), f"{work}:{work}"]
-    given = {k: environment[k] for k in PASSED if k in environment} | {
-        "HOME": "/tmp", "USER": "fidopt", "HF_HUB_OFFLINE": "1", "KONFAI_APPS_INSTALL_REQUIREMENTS": "0", "PYTHONDONTWRITEBYTECODE": "1",
-        "CUDA_VISIBLE_DEVICES": "0" if gpu else "", "NVIDIA_VISIBLE_DEVICES": gpu or "void"}
+    fixed = {"HOME": "/tmp", "USER": "fidopt", "HF_HUB_OFFLINE": "1", "KONFAI_APPS_INSTALL_REQUIREMENTS": "0", "PYTHONDONTWRITEBYTECODE": "1",
+             "CUDA_VISIBLE_DEVICES": "0" if gpu else "", "NVIDIA_VISIBLE_DEVICES": gpu or "void"}
+    given = [k for k in PASSED if k in environment]  # by name, from the client's environment: a setting may hold a newline
     docker = ["docker", "run", "--rm", "--name", name, "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,exec",
               "--shm-size", "8g", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", f"{os.getuid()}:{os.getgid()}",
-              *(x for m in mounts for x in ("-v", m)), *(x for k in given for x in ("-e", k)), image, *arguments]
-    # each value by name from the client's own environment: a setting may hold a newline
-    return docker, {k: v for k, v in os.environ.items() if k in ("PATH", "DOCKER_HOST", "DOCKER_CONFIG")} | given
+              *(["--gpus", f"device={gpu}"] if gpu else []), *(x for m in mounts for x in ("-v", m)),
+              *(x for k, v in fixed.items() for x in ("-e", f"{k}={v}")), *(x for k in given for x in ("-e", k)), image, *arguments]
+    return docker, {**os.environ, **{k: environment[k] for k in given}}
 
 
 def _gpu_apps() -> dict[int, float]:

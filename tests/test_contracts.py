@@ -821,8 +821,10 @@ def test_a_contained_run_sees_its_files_alone_and_writes_its_folder_alone():
         for flag in ("--network", "--read-only", "--cap-drop"):
             assert flag in docker
         assert docker[docker.index("--network") + 1] == "none" and docker[-6:] == [runner, str(image), str(case / "image2.nii.gz"), str(work), "ct", ""]
-        assert "FIDOPT_TOKEN" not in given and given["FIDOPT_APP_SET"] == "a=1\nb=2" and given["HF_HUB_OFFLINE"] == "1"
-        assert (given["CUDA_VISIBLE_DEVICES"], given["NVIDIA_VISIBLE_DEVICES"], given["HOME"]) == ("0", "1", "/tmp")
+        passed = [docker[i + 1] for i, a in enumerate(docker) if a == "-e"]
+        assert "FIDOPT_TOKEN" not in passed and "FIDOPT_APP_SET" in passed and given["FIDOPT_APP_SET"] == "a=1\nb=2"
+        assert {"HOME=/tmp", "HF_HUB_OFFLINE=1", "CUDA_VISIBLE_DEVICES=0", "NVIDIA_VISIBLE_DEVICES=1"} <= set(passed)
+        assert docker[docker.index("--gpus") + 1] == "device=1"
         try:
             run.contained("img", "box", [str(run.METHODS / "impact_reg" / "run.sh")], environment, work)
             raise AssertionError("a host adapter ran in a container")
@@ -845,6 +847,21 @@ ln -s /etc/hostname "$w/SEG.nii.gz"
         with environ(PATH=f"{bin_}:{os.environ['PATH']}", FIDOPT_CONTAINER="img", FIDOPT_APPS=str(apps), FIDOPT_SET=None):
             code, cost, _ = run._launch("konfai_app@X", [str(work)], work, "cpu", 30)
         assert code == 0 and not (work / "SEG.nii.gz").exists() and not (work / "SEG.nii.gz").is_symlink()
+
+
+def test_training_takes_no_test_development_held_out_or_avoided_case():
+    from fidopt import tune
+    dataset = "AMOS_CTCT"
+    info = descriptor(dataset)
+    pool = [*info["cases"], *info["development"], "pair_9001_9002", "pair_9003_9004", "pair_9005_9006"]
+    with tempfile.TemporaryDirectory() as folder, environ(FIDOPT_DEV=folder):
+        assert tune.trainable(dataset, pool, ["pair_9003_9004"]) == ["pair_9001_9002", "pair_9005_9006"]
+    for name in [name for name in datasets() if "from" in descriptor(name)][:1]:
+        try:
+            tune.trainable(name, [], [])
+            raise AssertionError("trained on a dataset that takes its cases from another")
+        except SystemExit:
+            pass
 
 
 def test_a_run_is_contained_only_for_an_app_from_a_folder():
