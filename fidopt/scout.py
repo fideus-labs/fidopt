@@ -92,10 +92,14 @@ def inspect_outputs(dataset: str, outputs: dict[Case, Path], rows: dict[str, dic
     root = _root(dataset, method, machine)
     root.mkdir(parents=True, exist_ok=True)
     summaries = json.loads((root / "summary.json").read_text()) if (root / "summary.json").exists() else {}
+    for case in outputs:  # an old report does not describe the output about to be inspected
+        summaries.pop(case.name, None)
 
     def save():
-        (root / "summary.json").write_text(json.dumps(summaries, indent=1) + "\n")
+        (root / "summary.json.tmp").write_text(json.dumps(summaries, indent=1) + "\n")
+        (root / "summary.json.tmp").replace(root / "summary.json")
 
+    save()
     with tempfile.TemporaryDirectory(prefix="fidopt_scout_", dir=os.environ.get("FIDOPT_WORK")) as scratch:
         for case, output in outputs.items():
             row = rows.get(case.name, {})
@@ -109,5 +113,4 @@ def inspect_outputs(dataset: str, outputs: dict[Case, Path], rows: dict[str, dic
             save()  # case by case: a later case that raises leaves the summary of those done
             print(json.dumps({"scout": case.name, "verdict": summaries[case.name]["verdict"],
                               "observations": len(report.observations)}), flush=True)
-    save()
     return root
