@@ -13,6 +13,19 @@ from .corpus import datasets, results
 GPU = "cpu" if os.environ.get("CUDA_VISIBLE_DEVICES") == "" else "0"
 
 
+def scout_flags(p: argparse.ArgumentParser) -> None:
+    """KonfAI Scout on the scored outputs (scout.py): off unless --scout names a provider."""
+    p.add_argument("--scout", metavar="PROVIDER[:MODEL]",
+                   help="also inspect each scored output with KonfAI Scout: anthropic, openai (or an OpenAI-compatible "
+                        "server with --scout-base-url) or mock, the model after a colon; the reports go beside the rows")
+    p.add_argument("--scout-mode", choices=("active", "fixed"), default="active",
+                   help="active exploration (default) or a fixed set of views")
+    p.add_argument("--scout-allow-cloud", action="store_true",
+                   help="authorise sending images of the cases to a cloud API (refused otherwise)")
+    p.add_argument("--scout-max-calls", type=int, default=40, help="tool calls an inspection may make (default: 40)")
+    p.add_argument("--scout-base-url", help="an OpenAI-compatible server for the openai provider (a local VLM)")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="fidopt", description=__doc__)
     parser.add_argument("--version", action="version", version=__version__)
@@ -58,6 +71,7 @@ def main() -> None:
     p.add_argument("--app", action="store_true",
                    help='run its KonfAI app even while its method.json says "adapter": true, to hold the app to the '
                         "adapter's rows (with a $FIDOPT_RESULTS of its own)")
+    scout_flags(p)
 
     p = commands.add_parser("submit", help="Send fields to a scoring server for a test line (submit.py).")
     p.add_argument("method", help="the name of the method on the boards")
@@ -117,6 +131,7 @@ def main() -> None:
                    help="a setting to compare, given to the adapter as FIDOPT_SETTINGS (repeatable)")
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--timeout", type=float, default=1800, help="seconds a pair may take (default: 1800)")
+    scout_flags(p)
 
     p = commands.add_parser("table", help="Print the boards of these datasets from the results.")
     p.add_argument("dataset", nargs="*", help="default: every dataset that has results")
@@ -162,8 +177,10 @@ def main() -> None:
         from .appcheck import check_app
         sys.exit(0 if check_app(a.candidate, *a.on, a.gpu, not a.no_fine_tune, a.out) else 1)
     elif a.command == "tune":
+        from .scout import options
         from .tune import tune
-        tune(a.method, a.family, dict(t.split("=", 1) for t in a.tries), a.gpu, a.timeout)
+        tune(a.method, a.family, dict(t.split("=", 1) for t in a.tries), a.gpu, a.timeout,
+             options(a.scout, a.scout_mode, a.scout_allow_cloud, a.scout_max_calls, a.scout_base_url))
     elif a.command == "draw":
         from .corpus import REPOSITORY, descriptor, development, draw
         info, pool = descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]
@@ -180,9 +197,11 @@ def main() -> None:
         sys.exit(0 if all([verify(d, a.dev) for d in a.dataset or datasets()]) else 1)
     elif a.command == "run":
         from .run import run
+        from .scout import options
         if a.app:
             os.environ["FIDOPT_RUN_APP"] = "1"
-        run(a.method, a.dataset, a.case, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout, images=a.images)
+        run(a.method, a.dataset, a.case, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout, images=a.images,
+            scout=options(a.scout, a.scout_mode, a.scout_allow_cloud, a.scout_max_calls, a.scout_base_url))
     elif a.command == "score":
         from .run import run
         run(a.name, a.dataset, None, "cpu", "submitted", 0, a.fields, a.voxels)

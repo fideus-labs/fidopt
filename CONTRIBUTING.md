@@ -139,6 +139,19 @@ datasets it was configured for (`"datasets"`). Variants are shown next to the le
 Tune your own settings on the development pairs, never on the test pairs: `fidopt build <dataset> --from
 /path/to/cases --dev` builds them into `$FIDOPT_DEV`.
 
+## Inspect results with KonfAI Scout
+
+`fidopt run METHOD DATASET --scout anthropic:claude-opus-5-5 --scout-allow-cloud`, and the same flags on `fidopt tune`,
+hand each scored output to [KonfAI Scout](https://github.com/fideus-labs/konfai-scout) while it is still on disk: a
+vision model looks at the case slice by slice, zooms on what looks off, measures regions with KonfAI Eval and writes
+down localised defects with their evidence. The reports land beside the rows under
+`results/<machine>/<method>/<dataset>.scout/<case>/` (report.json, report.md, the evidence images) with a
+`summary.json` of every case; the row's own scores are handed to Scout as the prior evaluation. The rows and the
+published scores do not change, and `fidopt publish` never sends a report: an inspection is a complementary
+evaluation, not a line on the board. Images of a case leave the machine only under `--scout-allow-cloud`;
+`--scout openai --scout-base-url http://localhost:11434/v1` uses a local model, `--scout mock` runs the loop with no
+model at all (the tests do). `pip install konfai-scout` in fidopt's environment; `tests/test_scout.py` skips without it.
+
 ## Score fields computed elsewhere
 
 For registration, put one field per test case in a folder, named `<case>.nii.gz`:
