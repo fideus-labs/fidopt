@@ -14,6 +14,25 @@ from .corpus import datasets, results
 GPU = "cpu" if os.environ.get("CUDA_VISIBLE_DEVICES") == "" else "0"
 
 
+def on_development(dataset: str, wanted: list[str] | None = None) -> list[str]:
+    """Point the corpus and the results at the dataset's development cases and return them, or those of them
+    ``wanted``: scored apart from the benchmark's rows, as tune does, no result image sent to the site, and a
+    registration's zero field scored again first, the reference its lines are ranked against."""
+    from .corpus import descriptor, task
+    from .run import run
+    from .tune import development
+    os.environ["FIDOPT_DATA"], os.environ["FIDOPT_RESULTS"] = str(development()), str(development() / "results")
+    os.environ.pop("FIDOPT_RESULT_IMAGES", None)
+    if not (cases := descriptor(dataset).get("development")):  # an empty list would mean the test cases to run()
+        raise SystemExit(f"{dataset} has no development cases")
+    if outside := sorted(set(wanted or []) - set(cases)):
+        raise SystemExit(f"not development cases of {dataset}: {', '.join(outside)}")
+    cases = wanted or cases
+    if task(descriptor(dataset)) == "registration":
+        run("identity", dataset, cases, "cpu", "none", 0, again=True)  # the zero field launches nothing: no timeout
+    return cases
+
+
 def dataset_name(name: str) -> str:
     """A dataset of the corpus. A name that is none is refused with the closest ones, not with the list of all."""
     known = datasets()
@@ -103,12 +122,16 @@ def main() -> None:
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--gpu", default="cpu", help="the GPU the evaluation may use, or 'cpu' (default)")
 
-    p = commands.add_parser("score", help="Score fields computed elsewhere: accuracy only, results/submitted/.")
+    p = commands.add_parser("score", help="Score results computed elsewhere, one file a case: accuracy only, results/submitted/.")
     p.add_argument("name", help="the name of the method on the boards")
     p.add_argument("dataset", type=dataset_name, metavar="DATASET")
-    p.add_argument("--fields", type=Path, required=True, help="the folder that holds one <case>.nii.gz per test case")
+    p.add_argument("--outputs", "--fields", dest="fields", type=Path, required=True,
+                   help="the folder that holds one <case>.nii.gz a case: a field in mm, a label map in the dataset's "
+                        "label ids, or a synthetic image; every case is scored again")
     p.add_argument("--voxels", action="store_true",
-                   help="the files are Learn2Reg displacements, in voxels along the index axes")
+                   help="registration: the files are Learn2Reg displacements, in voxels along the index axes")
+    p.add_argument("--dev", action="store_true",
+                   help="the development cases in $FIDOPT_DEV instead, scored apart from the benchmark's rows, then their board")
 
 
     p = commands.add_parser("check", help="Check a method: its licence, its field convention on a synthetic pair, or its result on a case.")
@@ -146,7 +169,8 @@ def main() -> None:
     p.add_argument("method")
     p.add_argument("--family", required=True, help="a family of datasets/families.json")
     p.add_argument("--try", dest="tries", action="append", required=True, metavar="LABEL=SETTINGS",
-                   help="a setting to compare, given to the adapter as FIDOPT_SETTINGS (repeatable)")
+                   help="a setting to compare (repeatable): an app takes NAME=VALUE pairs separated by spaces, as --set; "
+                        "an adapter reads FIDOPT_SETTINGS")
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--timeout", type=float, default=1800, help="seconds a pair may take (default: 1800)")
     scout_flags(p)
@@ -230,26 +254,23 @@ def main() -> None:
         from .scout import options
         if a.app:
             os.environ["FIDOPT_RUN_APP"] = "1"
-        cases = a.case
-        if a.dev:  # scored apart from the benchmark's rows, as tune does; no result image goes to the site
-            from .corpus import descriptor, task
-            from .tune import development
-            os.environ["FIDOPT_DATA"], os.environ["FIDOPT_RESULTS"] = str(development()), str(development() / "results")
-            os.environ.pop("FIDOPT_RESULT_IMAGES", None)
-            cases = a.case or descriptor(a.dataset)["development"]
-            if not cases:  # an empty list would mean the test cases to run()
-                raise SystemExit(f"{a.dataset} has no development cases")
-            if task(descriptor(a.dataset)) == "registration" and a.method != "identity":
-                run("identity", a.dataset, cases, "cpu", "none", a.timeout)  # the zero field the lines are ranked against
+        cases = on_development(a.dataset, a.case) if a.dev else a.case
         run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout, images=a.images,
             scout=options(a.scout, a.scout_mode, a.scout_allow_cloud, a.scout_max_calls, a.scout_base_url),
-            again=a.dev and a.method != "identity")  # a development run scores the method as it is now
+            again=a.dev)  # a development run scores the method as it is now
         if a.dev:
             from . import tables
             tables.show(a.dataset, dev=True)
     elif a.command == "score":
+        from .corpus import descriptor, task
         from .run import run
-        run(a.name, a.dataset, None, "cpu", "submitted", 0, a.fields, a.voxels)
+        if a.voxels and task(descriptor(a.dataset)) != "registration":
+            parser.error("--voxels reads displacements: a registration dataset's")
+        run(a.name, a.dataset, on_development(a.dataset) if a.dev else None, "cpu", "submitted", 0, a.fields, a.voxels,
+            again=True)  # the files may have changed since they were last scored
+        if a.dev:
+            from . import tables
+            tables.show(a.dataset, dev=True)
     elif a.command == "submit":
         from .submit import submit
         print(json.dumps(submit(a.method, a.dataset, a.fields, a.server, a.resume), indent=1))

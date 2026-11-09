@@ -226,7 +226,8 @@ fidopt table --track lung-ct            # prints a leaderboard
 fidopt site site/ --serve 8090          # the leaderboards as a website, with an image viewer
 ```
 
-Already have displacement fields? `fidopt score my_method Lung250M --fields /path/to/fields` scores them directly.
+Already have results? `fidopt score my_method Lung250M --outputs /path/to/fields` scores them directly: fields, label
+maps or synthetic images, one file a case (CONTRIBUTING.md).
 The rules behind every number are in [PROTOCOL.md](PROTOCOL.md).
 
 ## Get involved

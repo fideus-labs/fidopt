@@ -90,9 +90,13 @@ def test_a_learn2reg_file_is_read_as_the_same_field():
         stacked = sitk.JoinSeries([sitk.GetImageFromArray(np.ascontiguousarray(voxels[..., c].transpose(2, 1, 0)))
                                    for c in range(3)])  # the 4D file a Learn2Reg submission is
         sitk.WriteImage(stacked, f"{folder}/a.nii.gz")
-        row, read = run.submitted(Case("x", "a", Path(folder)), Path(folder), voxels=True)
-        assert not row and np.allclose(sitk.GetArrayFromImage(read), sitk.GetArrayFromImage(field), atol=1e-4)
-        assert "error" in run.submitted(Case("x", "missing", Path(folder)), Path(folder), voxels=True)[0]
+        saved, run.descriptor = run.descriptor, lambda dataset: {}  # a registration dataset
+        try:
+            row, read = run.submitted(Case("x", "a", Path(folder)), Path(folder), voxels=True)
+            assert not row and np.allclose(sitk.GetArrayFromImage(read), sitk.GetArrayFromImage(field), atol=1e-4)
+            assert "error" in run.submitted(Case("x", "missing", Path(folder)), Path(folder), voxels=True)[0]
+        finally:
+            run.descriptor = saved
 
 
 def test_the_corpus_rigid_moves_image_labels_and_landmarks_together():
@@ -360,7 +364,7 @@ def test_tuning_ranks_settings_on_development_pairs_only():
 def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
     """fidopt run --dev runs the development cases of $FIDOPT_DEV and writes its rows under $FIDOPT_DEV/results, never
     among the benchmark's, running them again each time, whatever an interrupted run kept; fidopt table --dev ranks
-    those rows alone. A dataset without development cases is refused, not run on its test cases."""
+    those rows alone. A dataset without development cases, or a test case asked for, is refused."""
     from fidopt import cli, site, tune  # noqa: F401  # imported before REPOSITORY is patched: each binds it on import
     with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as out:
         root = Path(folder)
@@ -411,13 +415,23 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
             cli.main()  # the method may have changed: its development cases run again
             zero = {row["case"]: row["dice"] for row in rows}
             assert {row["case"]: row["dice"] for row in json.loads(own.read_text())} == zero
-            sys.argv = ["fidopt", "run", "zero", "Empty", "--dev"]
-            try:
-                cli.main()
-                refused = False
-            except SystemExit:
-                refused = True
-            assert refused and not (dev / "results" / "m" / "zero" / "Empty.json").exists()
+            def refused(*argv):
+                sys.argv = ["fidopt", "run", "zero", *argv, "--dev", "--machine", "m"]
+                try:
+                    cli.main()
+                except SystemExit:
+                    return True
+                return False
+            assert refused("Empty") and not (dev / "results" / "m" / "zero" / "Empty.json").exists()
+            assert refused("Reg", "--case", "t1")  # a test case is not run as a development one
+            computed = root / "computed"  # fields computed elsewhere, scored on the development cases too
+            computed.mkdir()
+            for name in ("d1", "d2"):
+                sitk.WriteImage(fields.zero(fixed), str(computed / f"{name}.nii.gz"))
+            sys.argv = ["fidopt", "score", "elsewhere", "Reg", "--outputs", str(computed), "--dev"]
+            cli.main()
+            scored = json.loads((dev / "results" / "submitted" / "elsewhere" / "Reg.json").read_text())
+            assert [row["case"] for row in scored] == ["d1", "d2"]
             sys.argv = ["fidopt", "table", "Reg", "--dev", "--json"]
             cli.main()
         finally:
@@ -425,7 +439,39 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
             for key, value in environment.items():
                 os.environ.pop(key, None) if value is None else os.environ.update({key: value})
     board = json.loads(out.getvalue().strip().splitlines()[-1])
-    assert sorted((line["method"], line["cases"], line["of"]) for line in board["Reg"]) == [("identity", 2, 2), ("zero", 2, 2)]
+    assert sorted((line["method"], line["cases"], line["of"]) for line in board["Reg"]) == \
+        [("elsewhere", 2, 2), ("identity", 2, 2), ("zero", 2, 2)]
+
+
+def test_a_result_computed_elsewhere_is_read_whatever_the_task():
+    """fidopt score reads <case>.nii.gz for every task (a case <pair>/<side> as <pair>__<side>): a label map in the
+    dataset's ids, a synthetic image, each on the case image's grid. A missing or unreadable file, a map with
+    fractional values or a result off the grid is a failed case."""
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        image = grid((8, 9, 10)) + 1
+        sitk.WriteImage(image, str(root / "image.nii.gz"))
+        case, out, saved = Case("D", "pair/side", root), root / "out", run.descriptor
+        out.mkdir()
+        labels = sitk.Image(image.GetSize(), sitk.sitkFloat32)
+        labels.CopyInformation(image)
+        labels[2:5, 2:5, 2:5] = 2
+        try:
+            run.descriptor = lambda dataset: {"task": "segmentation"}
+            assert run.submitted(case, out, False)[0] == {"error": "no label map submitted"}
+            sitk.WriteImage(labels, str(out / "pair__side.nii.gz"))
+            cost, read = run.submitted(case, out, False)
+            assert cost == {} and read.GetPixelID() == sitk.sitkInt32 and sitk.GetArrayViewFromImage(read).max() == 2
+            sitk.WriteImage(labels * 0.3, str(out / "pair__side.nii.gz"))
+            assert "not a label map" in run.submitted(case, out, False)[0]["error"]
+            run.descriptor = lambda dataset: {"task": "synthesis"}
+            assert run.submitted(case, out, False)[0] == {}  # a synthetic image may hold any finite value
+            sitk.WriteImage(grid((8, 9, 11)), str(out / "pair__side.nii.gz"))
+            assert "error" in run.submitted(case, out, False)[0]
+            (out / "pair__side.nii.gz").write_bytes(b"not an image")  # a failed case, not a failed scoring run
+            assert "error" in run.submitted(case, out, False)[0]
+        finally:
+            run.descriptor = saved
 
 
 def test_a_2d_field_is_scored_as_a_3d_one():

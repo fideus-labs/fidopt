@@ -3,8 +3,9 @@
     fidopt build NAME --from FOLDER --dev           the dataset's development pairs, into $FIDOPT_DEV
     fidopt tune METHOD --family NAME --try LABEL=SETTINGS ...
 
-A family (datasets/families.json) names datasets. Each setting reaches the method's adapter as FIDOPT_SETTINGS (an
-adapter that takes settings says how it reads them); its rows go to $FIDOPT_DEV/results/<label>/, never among the
+A family (datasets/families.json) names datasets. Each setting reaches the method as FIDOPT_SETTINGS: an app takes
+it as NAME=VALUE pairs separated by spaces, each given to konfai-apps as --set after the method.json's own, and an
+adapter that takes settings says how it reads them; its rows go to $FIDOPT_DEV/results/<label>/, never among the
 benchmark's. The settings are then ranked as a leaderboard ranks methods: on each dataset by their mean rank over the
 measures, then by the mean of those ranks over the family's datasets.
 """

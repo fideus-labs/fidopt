@@ -152,18 +152,23 @@ evaluation, not a line on the board. Images of a case leave the machine only und
 `--scout openai --scout-base-url http://localhost:11434/v1` uses a local model, `--scout mock` runs the loop with no
 model at all (the tests do). `pip install konfai-scout` in fidopt's environment; `tests/test_scout.py` skips without it.
 
-## Score fields computed elsewhere
+## Score results computed elsewhere
 
-For registration, put one field per test case in a folder, named `<case>.nii.gz`:
+Put one result per case in a folder, named `<case>.nii.gz` (a case `<pair>/<side>` as `<pair>__<side>`): for
+registration a field, in the format above; for segmentation a label map in the dataset's label ids (`truth.labels`
+of its descriptor); for synthesis the synthetic image, in the target modality's units. A label map and a synthetic
+image are on the case image's grid.
 
 ```bash
-fidopt score my_method Lung250M --fields /path/to/fields            # the format above, in millimetres
-fidopt score my_method L2R_OASIS --fields /path/to/disp --voxels    # Learn2Reg displacements, in voxels
+fidopt score my_method Lung250M --outputs /path/to/fields           # fields, in millimetres
+fidopt score my_method L2R_OASIS --outputs /path/to/disp --voxels   # Learn2Reg displacements, in voxels
+fidopt score my_method ACDC_Seg --outputs /path/to/maps --dev       # the development cases, as often as needed
 ```
 
-`fidopt score` reads the truth of the cases from your copy of the corpus. The rows go to `results/submitted/`. They
-show accuracy only: time and memory are measured only when the benchmark runs the method itself. On a large dataset a
-field is in millimetres, on a grid that covers the fixed image.
+`fidopt score` reads the truth of the cases from your copy of the corpus and scores every case again each time. The
+rows go to `results/submitted/`, or to `$FIDOPT_DEV/results/submitted/` with `--dev`. They show accuracy only: time
+and memory are measured only when the benchmark runs the method itself. On a large dataset a field is in
+millimetres, on a grid that covers the fixed image.
 
 A scoring server that holds the truth of the test cases, and answers a submission with its line and never a case's
 score, is planned: no server is open yet.

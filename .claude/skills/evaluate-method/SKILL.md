@@ -57,12 +57,17 @@ fidopt check <method> --on <dataset> <case> --gpu 0  # on a real case: the check
 ```bash
 fidopt run <method> <dataset> --dev                  # runs and scores every development case, then prints their board
 fidopt run <method>@<variant> <dataset> --dev        # a variant: its own settings ("set") in method.json
+fidopt score <name> <dataset> --outputs DIR --dev   # results computed elsewhere, one <case>.nii.gz a case
 fidopt table <dataset> --dev --json                  # the development board: every method and variant run here
 ```
 
-Each `--dev` run runs its cases again, so a changed method is scored as it is now. Its rows go to
+Each `--dev` run runs its cases again, so a changed method is scored as it is now. A result computed elsewhere is a
+field, a label map in the dataset's label ids or a synthetic image, on the case's grid (CONTRIBUTING.md, "Score
+results computed elsewhere"). Its rows go to
 `$FIDOPT_DEV/results/<machine>/`, never among the benchmark's; `--machine <label>` keeps a version as a line of its
-own. To compare settings, give each one a variant in `method.json` and run them all on the same datasets.
+own. To compare settings on one dataset, give each one a variant in `method.json` and run them all; over a family of
+registration datasets (`datasets/families.json`), `fidopt tune <method> --family <family> --try default=
+--try fast="iterations=50"` runs each setting and ranks them, an app taking each pair as `--set`.
 `--scout PROVIDER[:MODEL]` adds KonfAI Scout's inspection of each output, the reports beside the rows
 (CONTRIBUTING.md, "Inspect results with KonfAI Scout").
 

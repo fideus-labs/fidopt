@@ -124,7 +124,8 @@ def command(method: str) -> tuple[list[str], dict[str, str]]:
     info, found = method_info(method), app(method)
     if found and (not info.get("adapter") or os.environ.get("FIDOPT_RUN_APP") or not (METHODS / name / "run.sh").exists()):
         name = RUNNERS[info.get("task", "registration")]
-        environment |= {"FIDOPT_APP": found[0], "FIDOPT_APP_SET": "\n".join(found[1])}
+        tried = os.environ.get("FIDOPT_SETTINGS", "").split()  # fidopt tune --try: NAME=VALUE pairs, after the method's own
+        environment |= {"FIDOPT_APP": found[0], "FIDOPT_APP_SET": "\n".join([*found[1], *tried])}
     return [str(METHODS / name / "run.sh")], environment
 
 
@@ -273,22 +274,40 @@ def synthesize(method: str, case: Case, work: Path, gpu: str, timeout: float) ->
     code, cost, log = _launch(method, inputs, work, gpu, timeout)
     if code == 0 and (work / "SYN.nii.gz").exists():
         synthetic = store.read(work / "SYN.nii.gz", sitk.sitkFloat32)
-        if error := _off_grid(synthetic, store.read(case.image), "SYN.nii.gz"):
+        if error := _unfit(synthetic, case, "SYN.nii.gz"):
             return {**cost, "error": error}, None
-        if not np.isfinite(sitk.GetArrayViewFromImage(synthetic)).all():
-            return {**cost, "error": "SYN.nii.gz holds non-finite values"}, None
         return cost, synthetic
     return _failed(cost, code, log, timeout, "synthetic image", "SYN.nii.gz")
 
 
+def _unfit(result: sitk.Image, case: Case, name: str) -> str | None:
+    """Why a label map or a synthetic image cannot be scored: off the case image's grid, or a value that is not finite."""
+    return _off_grid(result, store.read(case.image), name) or \
+        (None if np.isfinite(sitk.GetArrayViewFromImage(result)).all() else f"{name} holds non-finite values")
+
+
+#: What a method returns on a case of each task, as a refusal names it.
+RESULTS = {"registration": "field", "segmentation": "label map", "synthesis": "synthetic image"}
+
+
 def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image | None]:
-    """The field someone computed for the case, <folder>/<case>.nii.gz: the benchmark's field, or with ``voxels`` a
-    Learn2Reg displacement (voxels along the index axes, as [i, j, k, 3] or as a vector image)."""
-    path = folder / f"{case.name}.nii.gz"
+    """The result someone computed for the case, <folder>/<case>.nii.gz (a case <pair>/<side> as <pair>__<side>): a
+    registration's field, or with ``voxels`` a Learn2Reg displacement (voxels along the index axes, as [i, j, k, 3]
+    or as a vector image); a segmentation's label map in the dataset's label ids (``truth.labels``) or a synthesis's
+    image in the target modality, either on the case image's grid."""
+    path, kind = folder / f"{case.slug}.nii.gz", task(descriptor(case.dataset))
     if not path.exists():
-        return {"error": "no field submitted"}, None
-    fixed = large.grid(case.fixed) if case.large else store.read(case.fixed)
+        return {"error": f"no {RESULTS[kind]} submitted"}, None
     try:
+        if kind != "registration":
+            result = store.read(path, sitk.sitkFloat32)
+            if error := _unfit(result, case, path.name):
+                raise ValueError(error)
+            values = sitk.GetArrayViewFromImage(result)
+            if kind == "segmentation" and not np.array_equal(values, np.round(values)):
+                raise ValueError(f"{path.name} is not a label map: it holds values that are not whole")
+            return {}, sitk.Cast(result, sitk.sitkInt32) if kind == "segmentation" else result
+        fixed = large.grid(case.fixed) if case.large else store.read(case.fixed)
         if not voxels:
             return {}, fields.read(path, fixed, coarse=case.large)
         if case.large:  # on a grid of its own: in voxels of which grid?
