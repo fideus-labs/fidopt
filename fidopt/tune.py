@@ -41,7 +41,7 @@ def board(dataset: str, method: str, labels: list[str]) -> dict[str, dict]:
     return {key[0]: line for key, line in tables.ranked(lines, descriptor(dataset).get("unranked", ()))}
 
 
-def tune(method: str, name: str, tries: dict[str, str], gpu: str, timeout: float) -> dict:
+def tune(method: str, name: str, tries: dict[str, str], gpu: str, timeout: float, scout: dict | None = None) -> dict:
     from .run import run  # the scorer's heavy imports, only when something runs
     os.environ["FIDOPT_DATA"] = str(development())
     os.environ["FIDOPT_RESULTS"] = str(development() / "results")
@@ -51,7 +51,7 @@ def tune(method: str, name: str, tries: dict[str, str], gpu: str, timeout: float
         run("identity", dataset, pairs, "cpu", "none", timeout)
         for label, settings in tries.items():
             os.environ["FIDOPT_SETTINGS"] = settings
-            run(method, dataset, pairs, gpu, label, timeout)
+            run(method, dataset, pairs, gpu, label, timeout, scout=scout)
     boards = {d: board(d, method, list(tries)) for d in datasets}
     ranks = {label: [boards[d][label].get("rank") for d in datasets] for label in tries}
     order = sorted(tries, key=lambda label: np.mean([r if r is not None else np.inf for r in ranks[label]]))
