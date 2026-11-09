@@ -8,6 +8,7 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import SimpleITK as sitk
@@ -788,20 +789,6 @@ def test_a_method_that_needs_masks_runs_where_the_cases_have_them():
     assert run.applies("corrfield", "Lung250M") and not run.applies("corrfield", "LCTSC")  # LCTSC's pairs come without lung masks
 
 
-@contextlib.contextmanager
-def environ(**values):
-    saved = {k: os.environ.get(k) for k in values}
-    os.environ.update({k: v for k, v in values.items() if v is not None})
-    for k, v in values.items():
-        if v is None:
-            os.environ.pop(k, None)
-    try:
-        yield
-    finally:
-        for k, v in saved.items():
-            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
-
-
 def test_a_contained_run_sees_its_files_alone_and_writes_its_folder_alone():
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
@@ -844,7 +831,8 @@ for a; do case "$a" in *:*:ro|-*) ;; */work:*/work) w=${a%%:*} ;; esac; done
 ln -s /etc/hostname "$w/SEG.nii.gz"
 """)
         (bin_ / "docker").chmod(0o755)
-        with environ(PATH=f"{bin_}:{os.environ['PATH']}", FIDOPT_CONTAINER="img", FIDOPT_APPS=str(apps), FIDOPT_SET=None):
+        with mock.patch.dict(os.environ, PATH=f"{bin_}:{os.environ['PATH']}", FIDOPT_CONTAINER="img", FIDOPT_APPS=str(apps)):
+            os.environ.pop("FIDOPT_SET", None)
             code, cost, _ = run._launch("konfai_app@X", [str(work)], work, "cpu", 30)
         assert code == 0 and not (work / "SEG.nii.gz").exists() and not (work / "SEG.nii.gz").is_symlink()
 
@@ -854,7 +842,7 @@ def test_training_takes_no_test_development_held_out_or_avoided_case():
     dataset = "AMOS_CTCT"
     info = descriptor(dataset)
     pool = [*info["cases"], *info["development"], "pair_9001_9002", "pair_9003_9004", "pair_9005_9006"]
-    with tempfile.TemporaryDirectory() as folder, environ(FIDOPT_DEV=folder):
+    with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, FIDOPT_DEV=folder):
         assert tune.trainable(dataset, pool, ["pair_9003_9004"]) == ["pair_9001_9002", "pair_9005_9006"]
     for name in [name for name in datasets() if "from" in descriptor(name)][:1]:
         try:
@@ -865,9 +853,10 @@ def test_training_takes_no_test_development_held_out_or_avoided_case():
 
 
 def test_a_run_is_contained_only_for_an_app_from_a_folder():
-    with environ(FIDOPT_CONTAINER="img", FIDOPT_APPS=None):
+    with mock.patch.dict(os.environ, FIDOPT_CONTAINER="img"):
+        os.environ.pop("FIDOPT_APPS", None)
         assert run.container() is None
-    with environ(FIDOPT_CONTAINER="img", FIDOPT_APPS="/apps"):
+    with mock.patch.dict(os.environ, FIDOPT_CONTAINER="img", FIDOPT_APPS="/apps"):
         assert run.container() == "img"
 
 

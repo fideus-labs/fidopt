@@ -149,7 +149,7 @@ def command(method: str) -> tuple[list[str], dict[str, str]]:
 
 
 #: What a contained run is given of the environment: the app, its settings and the case's registration, nothing else
-PASSED = ("FIDOPT_VARIANT", "FIDOPT_APP", "FIDOPT_APP_SET", "FIDOPT_APPS", "FIDOPT_REGISTRATION")
+PASSED = ("FIDOPT_APP", "FIDOPT_APP_SET", "FIDOPT_APPS", "FIDOPT_REGISTRATION")
 
 
 def container() -> str | None:
