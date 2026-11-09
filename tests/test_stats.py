@@ -99,6 +99,18 @@ def test_a_comparison_finds_the_same_whatever_is_asked_with_it():
     assert alone == second
 
 
+def test_every_label_is_scored_on_the_scopes_structures():
+    seen = []
+    load, line = stats.tables.load, stats.tables.line
+    stats.tables.load = lambda dataset, cases: {}
+    stats.tables.line = lambda dataset, method, rows, cases: seen.append(method) or {}
+    try:
+        stats._loaded({"d": ["c0"]}, {"a": "konfai_segmentation@Mine", "b": "konfai_segmentation@Reference"}, "konfai_segmentation@Reference")
+    finally:
+        stats.tables.load, stats.tables.line = load, line
+    assert seen == ["konfai_segmentation@Reference"] * 2
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):

@@ -13,7 +13,9 @@ it). The rule that turns these numbers into a decision, and the thresholds, are 
   cases, pick the best in-bag, score it out-of-bag.
 - ``family``: the datasets of a family a method can run on, with their development and test cases.
 
-A dataset with fewer than MIN_CASES cases in common takes no part and is listed under "skipped".
+A dataset with fewer than MIN_CASES cases in common takes no part and is listed under "skipped". With ``scope``, a
+method, every label is scored on that method's structures (a segmentation compared with a reference that writes only
+some of the dataset's).
 """
 import json
 import sys
@@ -106,12 +108,12 @@ def optimism(by_label: dict[str, dict[str, Values]], baseline: str, main: dict[s
     return {"observed": observed, "corrected": corrected, "optimism": observed - corrected, "bootstraps": len(outside)}
 
 
-def _loaded(datasets: dict[str, list[str]], labels: dict[str, str]) -> tuple[dict[str, dict[str, Values]], dict[str, dict[str, dict]]]:
-    """{label: {dataset: values}} and the rows they come from, for ``labels`` ({label: method})."""
+def _loaded(datasets: dict[str, list[str]], labels: dict[str, str], scope: str | None = None) -> tuple[dict[str, dict[str, Values]], dict[str, dict[str, dict]]]:
+    """{label: {dataset: values}} and the rows they come from, for ``labels`` ({label: method}), on ``scope``'s structures."""
     rows = {d: tables.load(d, cases) for d, cases in datasets.items()}
     found: dict[str, dict[str, Values]] = {}
     for label, method in labels.items():
-        found[label] = {d: values(d, method, rows[d].get((method, label), {}), cases) for d, cases in datasets.items()}
+        found[label] = {d: values(d, scope or method, rows[d].get((method, label), {}), cases) for d, cases in datasets.items()}
     return found, {d: {label: rows[d].get((method, label), {}) for label, method in labels.items()} for d in datasets}
 
 
@@ -120,8 +122,8 @@ def _main(dataset: str, present: Values) -> str | None:
     return next((m for m in tables.MAIN if m not in unranked and present.get(m)), None)
 
 
-def means(datasets: dict[str, list[str]], labels: dict[str, str]) -> dict:
-    found, rows = _loaded(datasets, labels)
+def means(datasets: dict[str, list[str]], labels: dict[str, str], scope: str | None = None) -> dict:
+    found, rows = _loaded(datasets, labels, scope)
     out = {}
     for dataset in datasets:
         lines = {}
@@ -156,8 +158,8 @@ def answer(request: dict) -> dict | list:
     if op == "family":
         return family_cases(request["family"], request["method"])
     if op == "means":
-        return means(request["datasets"], request["labels"])
-    found, _ = _loaded(request["datasets"], request["labels"])
+        return means(request["datasets"], request["labels"], request.get("scope"))
+    found, _ = _loaded(request["datasets"], request["labels"], request.get("scope"))
     if op == "compare":
         return [compared(found[a], found[b], request["main"], request["thresholds"]) for a, b in request["pairs"]]
     if op == "bbc":
