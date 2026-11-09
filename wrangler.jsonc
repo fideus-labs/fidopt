@@ -6,5 +6,7 @@
   // index.html is that page in plain HTML (html_handling's default); the app's own addresses are fragments of /
   "assets": { "directory": "_build/site", "not_found_handling": "404-page" },
   "routes": [{ "pattern": "fidopt.io", "custom_domain": true }],
+  // a pull request's preview (wrangler preview) is served on workers.dev; without this it gets no address
+  "preview_urls": true,
   "previews": {}
 }
