@@ -59,7 +59,6 @@ def main() -> None:
     scouting.add_argument("--scout", metavar="PROVIDER[:MODEL]",
                           help="also inspect each scored output with KonfAI Scout (anthropic, openai, claude-code, codex or mock, "
                                "the model after a colon); the reports go beside the rows, a test case's without its truth")
-    scouting.add_argument("--scout-mode", choices=("active", "fixed"), default="active", help="active exploration (default) or fixed views")
     scouting.add_argument("--scout-allow-cloud", action="store_true", help="let Scout send images of the cases to a cloud API (refused otherwise)")
     scouting.add_argument("--scout-max-calls", type=int, default=40, help="the calls an inspection may make to explore (default: 40)")
     scouting.add_argument("--scout-base-url", help="an OpenAI-compatible server for --scout openai (a local vision model)")
@@ -154,7 +153,7 @@ def main() -> None:
     scout = None
     if getattr(a, "scout", None):
         from .scout import config
-        scout = config(a.scout, a.scout_mode, a.scout_allow_cloud, a.scout_max_calls, a.scout_base_url)
+        scout = config(a.scout, a.scout_allow_cloud, a.scout_max_calls, a.scout_base_url)
     if a.command == "build":
         from .build import build
         from .corpus import descriptor

@@ -24,7 +24,7 @@ from .evaluation import _landmarks
 from .tune import pairs_of
 
 
-def config(provider: str, mode: str, allow_cloud: bool, max_calls: int, base_url: str | None):
+def config(provider: str, allow_cloud: bool, max_calls: int, base_url: str | None):
     """The ScoutConfig of the CLI flags, ``provider`` being NAME or NAME:MODEL; made before anything runs, so that a
     missing Scout stops the run at once."""
     try:
@@ -32,7 +32,7 @@ def config(provider: str, mode: str, allow_cloud: bool, max_calls: int, base_url
     except ImportError as error:
         raise SystemExit(f"--scout needs KonfAI Scout, which is not on PyPI: pip install -e '.[scout]' ({error})") from error
     name, _, model = provider.partition(":")
-    return ScoutConfig(provider=name, model=model or None, base_url=base_url, mode=mode, allow_cloud_images=allow_cloud,
+    return ScoutConfig(provider=name, model=model or None, base_url=base_url, allow_cloud_images=allow_cloud,
                        budget=Budget(max_tool_calls=max_calls))
 
 
