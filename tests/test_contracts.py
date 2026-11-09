@@ -908,10 +908,32 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone():
         assert (top / "results/box/m/Organs.scout/t1__fixed/counts.json").exists()
     with mock.patch.dict(sys.modules, konfai_scout=None):
         try:
-            scout.config("mock", "active", False, 40, None)
+            scout.config("mock", False, 40, None)
             raise AssertionError("--scout ran without Scout")
         except SystemExit as stopped:
             assert ".[scout]" in str(stopped)
+
+
+def test_a_case_scout_has_not_inspected_is_run_again():
+    """A scored output is not kept: under --scout, a case without a report (Scout added since, or interrupted) runs again;
+    a failed case, which has no output, does not."""
+    import types
+    from fidopt import tasks
+    ran = []
+    fake = types.SimpleNamespace(output="DVF.nii.gz", produce=lambda method, case, *rest: ran.append(case.name) or ({"error": "x"}, None))
+    with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, FIDOPT_RESULTS=folder, FIDOPT_WORK=folder), \
+            mock.patch.object(run, "applies", lambda *a: True), mock.patch.object(run, "descriptor", lambda d: {}), \
+            mock.patch.object(tasks, "of", lambda info: fake), \
+            mock.patch.object(run, "cases", lambda d, names: [Case("X", name, Path(folder) / "X" / name) for name in names]):
+        os.environ.pop("FIDOPT_RESULT_IMAGES", None)
+        rows = Path(folder) / "box" / "m" / "X.json"
+        rows.parent.mkdir(parents=True)
+        (rows.parent / "X.scout" / "seen").mkdir(parents=True)
+        (rows.parent / "X.scout" / "seen" / "counts.json").write_text("{}")
+        for scout in (None, "a config"):
+            rows.write_text(json.dumps([{"case": "seen"}, {"case": "unseen"}, {"case": "failed", "error": "x"}]))
+            run.run("m", "X", ["seen", "unseen", "failed"], "cpu", "box", 1.0, scout=scout)
+        assert ran == ["unseen"]
 
 
 def test_a_run_is_contained_only_for_an_app_from_a_folder():

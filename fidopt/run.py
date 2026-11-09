@@ -397,7 +397,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     one run and the rows written; a run interrupted before that resumes from the fields it kept, and a failed case is
     a row too. With ``images``, a case whose preview image is missing is run again and its row replaced: the image
     and the scores of a result then come from one run. With ``scout`` (a ScoutConfig), each output is also inspected by
-    KonfAI Scout before it is discarded, its report beside the rows (scout.py)."""
+    KonfAI Scout before it is discarded, its report beside the rows (scout.py), and a case without one is run again."""
     if not source and not applies(method, dataset):
         raise SystemExit(f"{method} does not apply to {dataset} (its method.json names the modalities and anatomy it takes)")
     path = results() / machine / method / f"{dataset}.json"
@@ -412,6 +412,9 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         ordinary = {case.name for case in wanted if not case.large}
         done = {r["case"] for r in rows if r["case"] in done and ("error" in r or r["case"] not in ordinary
                 or previews.kept(Case(dataset, r["case"], Path()), method))}
+    if scout:  # a scored output is gone: a case Scout has not inspected (added since, or interrupted) is run again
+        inspected = path.with_name(f"{dataset}.scout")
+        done = {r["case"] for r in rows if r["case"] in done and ("error" in r or (inspected / r["case"].replace("/", "__") / "counts.json").exists())}
     # the site shows every segmentation and synthesis it scores: a row made before its result image was is run again
     if os.environ.get("FIDOPT_RESULT_IMAGES") and task is not TASKS["registration"] and \
             (imaged := previews.imaged(machine, method, dataset)) is not None:
