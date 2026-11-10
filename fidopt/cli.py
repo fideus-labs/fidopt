@@ -3,6 +3,7 @@ import argparse
 import difflib
 import json
 import os
+import re
 import socket
 import sys
 from pathlib import Path
@@ -42,10 +43,25 @@ def more_development(dataset: str, pool: list[str], count: int) -> None:
         return print(f"{dataset}: {len(development_cases(dataset))} development cases already")
     listed = development() / "development.json"
     added = json.loads(listed.read_text()) if listed.exists() else {}
-    added[dataset] = [c for c in drawn(dataset, pool, count) if c not in descriptor(dataset).get("development", [])]
+    kept = drawn(dataset, pool, count, have=development_cases(dataset))  # those already added stay, whatever the pool now holds
+    added[dataset] = [c for c in kept if c not in descriptor(dataset).get("development", [])]
     development().mkdir(parents=True, exist_ok=True)
     listed.write_text(json.dumps(added, indent=1) + "\n")
     print(f"{dataset}: {len(development_cases(dataset))} development cases, {len(added[dataset])} of them added on this machine")
+
+
+def build_whole(dataset: str, source: Path, names: list[str], layout: dict | None, dev: bool, nifti: bool) -> None:
+    """Build the cases one by one; a case whose build stops is removed, so that a case folder there is a whole case."""
+    import shutil
+
+    from .build import build
+    from .corpus import root
+    for name in names:
+        try:
+            build(dataset, source, [name], False, layout, dev, nifti)
+        except BaseException:
+            shutil.rmtree(root() / dataset / name, ignore_errors=True)
+            raise
 
 
 def get(dataset: str, dev: bool, count: int | None) -> None:
@@ -57,7 +73,6 @@ def get(dataset: str, dev: bool, count: int | None) -> None:
     import subprocess  # nosec B404
     import tempfile
 
-    from .build import build
     from .corpus import REPOSITORY, descriptor, development_cases, root
     info = descriptor(dataset)
     if "from" in info:  # its cases are another dataset's
@@ -80,12 +95,15 @@ def get(dataset: str, dev: bool, count: int | None) -> None:
         from .tune import development
         os.environ["FIDOPT_DATA"] = str(development())
         if count:
+            if not re.search(r"^\s+python prepare\.py --pool OUT\b", script.read_text(), re.M):
+                raise SystemExit(f"{dataset}: its prepare.py does not list the provider's cases yet (--pool OUT): no more "
+                                 "development cases by a command")
             prepare("--pool", str(work / "pool"))
             more_development(dataset, [p.name for p in (work / "pool").iterdir() if p.is_dir()], count)
     names = [c for c in (development_cases(dataset) if dev else info["cases"]) if not (root() / dataset / c).exists()]
     if names:
         prepare(*arguments, *names)
-        build(dataset, out, names, False, None, dev)
+        build_whole(dataset, out, names, None, dev, False)
     shutil.rmtree(work, ignore_errors=True)
     print(f"{dataset}: {len(names)} cases built in {root() / dataset}, the others already there")
 
@@ -293,6 +311,7 @@ def main() -> None:
             # a test patient's other scans are not known here: leave them out of the folder
             more_development(a.dataset, [p.name for p in a.source.iterdir() if p.is_dir()], a.development)
             names = [c for c in development_cases(a.dataset) if not (development() / a.dataset / c).exists()]  # a built case is kept
+            return build_whole(a.dataset, a.source, names, layout, True, a.nifti)
         build(a.dataset, a.source, names, a.record, layout, a.dev, a.nifti)
     elif a.command == "convert":
         from .build import convert, record_checksums

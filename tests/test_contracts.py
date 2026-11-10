@@ -455,7 +455,7 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
             printed = out.getvalue().strip().splitlines()[-1]
             # fidopt get does the same from the provider: the dataset's prepare.py lists the pool and fetches the cases
             (repository / "datasets" / "Reg" / "prepare.py").write_text(
-                "import shutil, sys\nfrom pathlib import Path\n"
+                '"""\n    python prepare.py --pool OUT\n"""\nimport shutil, sys\nfrom pathlib import Path\n'
                 f"source = Path({str(prepared)!r})\n"
                 "if sys.argv[1] == '--pool':\n    [(Path(sys.argv[2]) / c.name).mkdir(parents=True) for c in source.iterdir()]\n"
                 "else:\n    [shutil.copytree(source / c, Path(sys.argv[1]) / c) for c in sys.argv[2:]]\n")

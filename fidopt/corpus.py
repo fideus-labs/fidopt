@@ -155,7 +155,7 @@ def draw(dataset: str, pool: list[str], development: list[str] | None = None) ->
 
 
 
-def development(dataset: str, pool: list[str], count: int, avoid: list[str] = ()) -> list[str]:
+def development(dataset: str, pool: list[str], count: int, avoid: list[str] = (), have: list[str] | None = None) -> list[str]:
     """The dataset's development cases brought up to ``count`` out of the pool: those it has, then the last cases of
     the seeded order, each stratum in proportion to its share of what the test draw left, as that draw takes them
     (the stratum furthest below its share gives the next one), each kept only if the test cases drawn stay the same. The
@@ -164,7 +164,8 @@ def development(dataset: str, pool: list[str], count: int, avoid: list[str] = ()
     the test cases are the provider's or drawn from its test set): it owes the draw nothing and is taken in its
     seeded order."""
     info = descriptor(dataset)
-    spec, have, test = info.get("draw"), list(info.get("development", [])), sorted(info["cases"])
+    # ``have``: the cases to keep and add to, when they are not the descriptor's alone (a machine's own, development_cases)
+    spec, have, test = info.get("draw"), list(info.get("development", []) if have is None else have), sorted(info["cases"])
     drawn = bool(spec) and bool(set(test) & set(pool))  # the pool the test cases came out of
     if drawn and draw(dataset, pool) != test:
         raise SystemExit(f"{dataset}: this pool does not give the test cases the descriptor holds")
