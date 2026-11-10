@@ -110,6 +110,22 @@ def task(info: dict) -> str:
     return info.get("task", "registration")
 
 
+#: What a method returns on a case of each task, as a message names it.
+RESULTS = {"registration": "field", "segmentation": "label map", "synthesis": "synthetic image"}
+
+
+def label_map_flaw(values) -> str | None:
+    """Why an array is no label map, or None: a label map holds whole numbers within int32's range."""
+    import numpy as np
+
+    if np.issubdtype(values.dtype, np.floating) and not (np.isfinite(values).all() and np.array_equal(values, np.round(values))):
+        return "it holds values that are not whole numbers"
+    limits = np.iinfo(np.int32)
+    if values.size and (values.min() < limits.min or values.max() > limits.max):
+        return "it holds values out of int32's range"
+    return None
+
+
 def tracks() -> dict:
     return json.loads((REPOSITORY / "datasets" / "tracks.json").read_text())
 

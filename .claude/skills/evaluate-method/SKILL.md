@@ -75,10 +75,9 @@ registration datasets (`datasets/families.json`), `fidopt tune <method> --family
 
 - **The official board.** The maintainers run the app on the test cases, measure its time and memory, and publish
   its line: open a pull request that adds `methods/<method>/` (the `add-method` skill is the order of work).
-- **Fields computed elsewhere** (registration): `fidopt submit <method> <dataset> --fields DIR --server URL` sends
-  one field per test case to a scoring server, which answers with the means; an account scores a dataset three times
-  in 30 days.
-  No public server is open yet.
+- **Results computed elsewhere**: `fidopt submit <method> <dataset> --outputs DIR --server URL` sends one result per
+  test case, a field, a label map or a synthetic image, to a scoring server, which answers with the means; an account
+  scores a dataset three times in 30 days. No public server is open yet.
 
 ```bash
 fidopt table <dataset> --json                        # the published lines, with this machine's own rows among them

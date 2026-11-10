@@ -470,6 +470,10 @@ def test_a_result_computed_elsewhere_is_read_whatever_the_task():
             assert "error" in run.submitted(case, out, False)[0]
             (out / "pair__side.nii.gz").write_bytes(b"not an image")  # a failed case, not a failed scoring run
             assert "error" in run.submitted(case, out, False)[0]
+            # a label map holds whole numbers within int32's range, whatever its type
+            flaw = corpus.label_map_flaw
+            assert flaw(np.array([0, 2**31 - 1], np.uint64)) is None and flaw(np.array([2.0, 7.0])) is None
+            assert flaw(np.array([3, 2**31], np.uint64)) and flaw(np.array([np.inf], np.float32))
         finally:
             run.descriptor = saved
 

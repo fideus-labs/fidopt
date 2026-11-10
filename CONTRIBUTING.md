@@ -170,8 +170,9 @@ rows go to `results/submitted/`, or to `$FIDOPT_DEV/results/submitted/` with `--
 and memory are measured only when the benchmark runs the method itself. On a large dataset a field is in
 millimetres, on a grid that covers the fixed image.
 
-A scoring server that holds the truth of the test cases, and answers a submission with its line and never a case's
-score, is planned: no server is open yet.
+`fidopt submit my_method <dataset> --outputs DIR --server URL` sends the same files to a scoring server that holds
+the truth of the test cases and answers with the line, never a case's score: a field within 0.01 mm, a label map and
+a synthetic image without loss. An account scores a dataset three times in 30 days. No public server is open yet.
 
 ## Add a dataset
 

@@ -110,14 +110,16 @@ def main() -> None:
                         "$FIDOPT_DEV/results/, never among the benchmark's, and the development board is printed")
     scout_flags(p)
 
-    p = commands.add_parser("submit", help="Send fields to a scoring server for a test line (submit.py).")
+    p = commands.add_parser("submit", help="Send results to a scoring server for a test line (submit.py).")
     p.add_argument("method", help="the name of the method on the boards")
     p.add_argument("dataset", type=dataset_name, metavar="DATASET")
-    p.add_argument("--fields", type=Path, required=True, help="the folder that holds one <case>.nii.gz per test case, in mm")
+    p.add_argument("--outputs", "--fields", dest="fields", type=Path, required=True,
+                   help="the folder that holds one <case>.nii.gz a test case: a field in mm, a label map in the dataset's "
+                        "label ids, or a synthetic image")
     p.add_argument("--server", default="http://127.0.0.1:8000", help="the scoring server (default: %(default)s)")
     p.add_argument("--resume", metavar="ID", help="send the files of this submission that the server does not hold yet")
 
-    p = commands.add_parser("server", help="Serve test lines for fields computed elsewhere (server.py).")
+    p = commands.add_parser("server", help="Serve test lines for results computed elsewhere (server.py).")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--gpu", default="cpu", help="the GPU the evaluation may use, or 'cpu' (default)")

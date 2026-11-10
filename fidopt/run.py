@@ -38,7 +38,7 @@ import psutil
 import SimpleITK as sitk
 
 from . import __version__, evaluation, fields, large, previews, published, store
-from .corpus import REPOSITORY, Case, cases, descriptor, results, task
+from .corpus import REPOSITORY, RESULTS, Case, cases, descriptor, label_map_flaw, results, task
 
 METHODS = REPOSITORY / "methods"
 
@@ -286,10 +286,6 @@ def _unfit(result: sitk.Image, case: Case, name: str) -> str | None:
         (None if np.isfinite(sitk.GetArrayViewFromImage(result)).all() else f"{name} holds non-finite values")
 
 
-#: What a method returns on a case of each task, as a refusal names it.
-RESULTS = {"registration": "field", "segmentation": "label map", "synthesis": "synthetic image"}
-
-
 def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image | None]:
     """The result someone computed for the case, <folder>/<case>.nii.gz (a case <pair>/<side> as <pair>__<side>): a
     registration's field, or with ``voxels`` a Learn2Reg displacement (voxels along the index axes, as [i, j, k, 3]
@@ -300,12 +296,11 @@ def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image 
         return {"error": f"no {RESULTS[kind]} submitted"}, None
     try:
         if kind != "registration":
-            result = store.read(path, sitk.sitkFloat32)
+            result = store.read(path, None if kind == "segmentation" else sitk.sitkFloat32)  # a label map as it is stored
             if error := _unfit(result, case, path.name):
                 raise ValueError(error)
-            values = sitk.GetArrayViewFromImage(result)
-            if kind == "segmentation" and not np.array_equal(values, np.round(values)):
-                raise ValueError(f"{path.name} is not a label map: it holds values that are not whole")
+            if kind == "segmentation" and (flaw := label_map_flaw(sitk.GetArrayViewFromImage(result))):
+                raise ValueError(f"{path.name} is not a label map: {flaw}")
             return {}, sitk.Cast(result, sitk.sitkInt32) if kind == "segmentation" else result
         fixed = large.grid(case.fixed) if case.large else store.read(case.fixed)
         if not voxels:
