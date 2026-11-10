@@ -1,8 +1,8 @@
 """Hold a port to what it ports, case by case: ``fidopt compare REFERENCE CANDIDATE --on DATASET [CASE ...]``.
 
 REFERENCE is what the candidate must reproduce: the authors' tool through its private adapter (a method whose
-method.json says ``"adapter": true``), or the app that wraps it (``konfai_segmentation@MONAI_WholeBody``). CANDIDATE
-is the port (``konfai_segmentation@MONAI_WholeBody_Port``, run from FIDOPT_APPS while it is not published). Both run
+method.json says ``"adapter": true``), or an app that wraps it. CANDIDATE is the port
+(``konfai_segmentation@MONAI_WholeBody``, run from FIDOPT_APPS while it is not published). Both run
 each case through the method contract, and their outputs are compared as the methods wrote them, before the
 benchmark matches or scores anything:
 

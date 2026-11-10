@@ -16,8 +16,8 @@ step out, says so, and measures the cost with recipe (c).
 | free channel axis at export | grey and RGB on one network | an `in_channels` key, one program per count |
 | an output mirroring another group than the first input (`_refuse_another_mirror`) | an output on its own grid | network upsamples to the window; SAM 3: 41 pixels against 31 |
 | weights over 2 GiB: `export_to_onnx` inlines them | SAM 3 (842 M values) | drop what does not run, or no Edge |
-| Edge: crop to another app's output, chained programs (`Crop source`, app.json `needs`) | 7 TotalSegmentator sub-tasks | parity in Python, no Edge: compiler, runtime crop, `konfai-rs-apps` and `compile_app` running `needs` |
-| Edge: `NnunetGaussian`'s float16 sum | nnU-Net ports | near ties: `total_6mm` Pat_3 at Dice 0.952 |
+| Edge: crop to another app's output, chained programs (`Crop source`, app.json `needs`) | 7 TotalSegmentator sub-tasks | parity in Python; the compiler carries them, the runtime's crop and `needs` wait on KonfAI Edge's release |
+| Edge: `GaussianFloat16`'s float16 sum | nnU-Net ports | near ties: `total_6mm` Pat_3 at Dice 0.952 |
 | Edge: `grid: zoom` summing as scipy does | TotalSegmentator | Python only |
 | MONAI's inverse at exact ties (float32 coordinates, not proven) | MONAI lowres | 0.275 %; no single tie rule holds |
 | float16 sum when the network de-normalises inside it | nnsyn | 1-3e-4, within the limit |
