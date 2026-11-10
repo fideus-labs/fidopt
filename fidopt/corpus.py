@@ -139,16 +139,17 @@ def draw(dataset: str, pool: list[str], development: list[str] | None = None) ->
 
 
 
-def development(dataset: str, pool: list[str], count: int, avoid: list[str] = ()) -> list[str]:
+def development(dataset: str, pool: list[str], count: int, avoid: list[str] = (), have: list[str] | None = None) -> list[str]:
     """The dataset's development cases brought up to ``count`` out of the pool: those it has, then the last cases of
     the seeded order, each stratum in proportion to its share of what the test draw left, as that draw takes them
     (the stratum furthest below its share gives the next one), each kept only if the test cases drawn stay the same. The
     cases to ``avoid`` (a test patient's other scans, a test subject in another pair) stay in the pool for the draw
     and never become development. A pool that holds none of the test cases is another split (a training set, when
     the test cases are the provider's or drawn from its test set): it owes the draw nothing and is taken in its
-    seeded order."""
+    seeded order. ``have``: the cases to start from when they are not the descriptor's (a split brought up before)."""
     info = descriptor(dataset)
-    spec, have, test = info.get("draw"), list(info.get("development", [])), sorted(info["cases"])
+    spec, test = info.get("draw"), sorted(info["cases"])
+    have = list(info.get("development", []) if have is None else have)
     drawn = bool(spec) and bool(set(test) & set(pool))  # the pool the test cases came out of
     if drawn and draw(dataset, pool) != test:
         raise SystemExit(f"{dataset}: this pool does not give the test cases the descriptor holds")
@@ -267,10 +268,10 @@ def cases(dataset: str, names: list[str] | None = None) -> list[Case]:
     """The dataset's test cases, in the descriptor's order, or the ``names`` asked for."""
     info = descriptor(dataset)
     if "from" not in info:
-        return [Case(dataset, name, root() / dataset / name) for name in names or info["cases"]]
+        return [Case(dataset, name, root() / dataset / name) for name in (info["cases"] if names is None else names)]
     spec, folder = info["from"], root() / info["from"]["dataset"]
     out = []
-    for name in names or info["cases"]:  # a pair's image of one side, or a pair's source and target
+    for name in (info["cases"] if names is None else names):  # a pair's image of one side, or a pair's source and target
         pair, side = (name.rsplit("/", 1) if "images" in spec else (name, spec["source"]))
         labels = f"_{spec['labels']}" if "labels" in spec else ""  # one of the source's other label sets
         files = {"image": f"{side}.nii.gz", "mask": f"{side}_mask.nii.gz", "labels": f"truth/{side}_labels{labels}.nii.gz",
