@@ -414,8 +414,9 @@ def test_a_run_interrupted_under_other_settings_is_not_resumed():
 def test_tuning_leaves_out_what_cannot_run_and_says_so():
     import tempfile
     from fidopt import run as runner, tune
-    saved = tune.family, tune.pairs_of, tune.board, tune.descriptor, runner.applies, runner.run
+    saved = tune.family, tune.pairs_of, tune.board, tune.descriptor, runner.applies, runner.run, runner.app
     seen = []
+    runner.app = lambda method: ("org/apps:M", [])  # a configuration's settings go to an app
     tune.family = lambda name: ["flat", "empty", "good"]
     tune.pairs_of = {"flat": ["p"], "empty": [], "good": ["p"]}.__getitem__
     tune.board = lambda dataset, tries, pairs: {label: {"rank": 1.0, "dice": 0.5} for label in tries}
@@ -429,7 +430,7 @@ def test_tuning_leaves_out_what_cannot_run_and_says_so():
         try:
             summary = tune.tune({"try": {"method": "m", "set": ["a=1"]}}, "family", "cpu", 1.0)
         finally:
-            tune.family, tune.pairs_of, tune.board, tune.descriptor, runner.applies, runner.run = saved
+            tune.family, tune.pairs_of, tune.board, tune.descriptor, runner.applies, runner.run, runner.app = saved
             os.environ.clear()
             os.environ.update(environment)
     assert ("m", "good", "a=1") in seen and not any(m == "m" and d != "good" for m, d, _ in seen)
@@ -441,7 +442,7 @@ def test_development_pairs_grow_beside_the_cases_and_the_descriptor_stays():
     import tempfile
     from fidopt import tune
     saved = tune.drawn, tune.descriptor
-    tune.drawn = lambda dataset, pool, count, avoid: sorted(pool)[:count]
+    tune.drawn = lambda dataset, pool, count, avoid, have: [*have, *sorted(set(pool) - set(have))][:count]
     tune.descriptor = lambda dataset: {"development": ["a"]}
     environment = dict(os.environ)
     with tempfile.TemporaryDirectory() as folder:
@@ -455,6 +456,8 @@ def test_development_pairs_grow_beside_the_cases_and_the_descriptor_stays():
             assert names == ["a", "b"] and tune.pairs_of("x") == ["a"]  # not listed until they are built
             tune.keep("x", names)  # on a fresh root, nothing built yet
             assert tune.pairs_of("x") == ["a", "b"]
+            tune.keep("x", ["a", "c"])  # brought up before, the descriptor's order aside: kept, never redrawn nor cut
+            assert tune.grow("x", source, 1) == ["a", "c"] and tune.grow("x", source, 3) == ["a", "c", "b"]
         finally:
             tune.drawn, tune.descriptor = saved
             os.environ.clear()

@@ -169,4 +169,6 @@ def answer(request: dict) -> dict | list:
 
 
 if __name__ == "__main__":
-    json.dump(answer(json.load(sys.stdin)), sys.stdout)
+    from .site import finite
+
+    json.dump(finite(answer(json.load(sys.stdin))), sys.stdout, allow_nan=False)  # JSON has no NaN: null instead

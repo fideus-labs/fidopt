@@ -47,7 +47,11 @@ def grow(dataset: str, source: Path, count: int, avoid: list[str] = ()) -> list[
     leaves the test cases as they are (corpus.development; a test patient's other scans go in ``avoid``)."""
     if "from" in descriptor(dataset):
         raise SystemExit(f"{dataset} takes its cases from {descriptor(dataset)['from']['dataset']}: bring that dataset's up")
-    names = drawn(dataset, [p.name for p in source.iterdir() if p.is_dir()], count, avoid)
+    have = pairs_of(dataset)
+    if count <= len(have):  # brought up, never down: a case taken out of development could then be trained on
+        print(f"{dataset}: {len(have)} development cases already")
+        return have
+    names = drawn(dataset, [p.name for p in source.iterdir() if p.is_dir()], count, avoid, have=have)
     if len(names) < count:
         print(f"{dataset}: {len(names)} development cases, the most this dataset can give (asked for {count})")
     return names
@@ -105,7 +109,10 @@ def board(dataset: str, tries: dict[str, dict], pairs: list[str]) -> dict[str, d
 def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float, scout=None) -> dict:
     """The configurations on the family's development pairs, ranked; with ``scout`` (a ScoutConfig) each one's outputs
     are also inspected by KonfAI Scout, the reports beside its rows (scout.py)."""
-    from .run import applies, run  # the scorer's heavy imports, only when something runs
+    from .run import app, applies, run  # the scorer's heavy imports, only when something runs
+    for label, configuration in tries.items():  # refused before any run, not after the configurations before it ran
+        if configuration.get("set") and not app(configuration["method"]):
+            raise SystemExit(f"{label}: {configuration['method']} has no app to take these settings: {configuration['set']}")
     os.environ["FIDOPT_DATA"] = str(development())
     os.environ["FIDOPT_RESULTS"] = str(development() / "results")
     boards: dict[str, dict] = {}
@@ -133,6 +140,7 @@ def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float, scout=None
     order = sorted(tries, key=lambda label: np.mean([np.inf if r is None else r for r in ranks[label]] or [np.inf]))
     summary = {"family": name, "tries": tries, "order": order, "skipped": skipped,
                "boards": {d: {label: {k: v for k, v in line.items() if k != "notes"} for label, line in b.items()} for d, b in boards.items()}}
+    (development() / "results").mkdir(parents=True, exist_ok=True)  # nothing ran when every dataset was skipped
     (development() / "results" / f"tune_{name}.json").write_text(json.dumps(summary, indent=1) + "\n")
     show(summary)
     return summary
