@@ -1,8 +1,17 @@
-"""KonfAI Scout on a method's results: a visual inspection beside the rows, never in them.
+"""KonfAI Scout on a method's outputs: a visual inspection beside the rows, never in them.
 
-``fidopt run`` and ``fidopt tune`` with ``--scout`` hand each scored output to Scout while it is still on disk; the
-reports land under ``results/<machine>/<method>/<dataset>.scout/<case>/`` with a ``summary.json`` of every case.
-The rows and the published scores are untouched. Images leave the machine only under ``--scout-allow-cloud``.
+    fidopt run METHOD DATASET --scout anthropic:claude-opus-5-5 --scout-allow-cloud
+    fidopt tune TRIES.json --family NAME --scout openai --scout-base-url http://localhost:11434/v1
+
+After the rows are scored, while the outputs are still on disk, each case goes to Scout by its roles. Its truth goes
+with it only for a development case: one of its dataset's development pairs (``tune.pairs_of``), or any case read from
+$FIDOPT_DEV, never one of the dataset's test cases. A test case is inspected on its images and the method's output
+alone. A development case hands Scout its row's scores as the prior evaluation, a test case none; Scout judges blind
+(its default), the model told neither the case's name, nor the method, nor those scores. Each report lands under
+``results/<machine>/<method>/<dataset>.scout/<case>/`` (report.json, report.md, the evidence) with ``counts.json``,
+its export at the ``counts`` level (the verdict, and the observations counted by kind, defect and severity): of a test
+case's inspection, the only part that may leave this machine. The rows and the published scores are untouched, and
+``fidopt publish`` never sends a report.
 """
 import json
 import os
@@ -11,106 +20,74 @@ from pathlib import Path
 
 import numpy as np
 
-from .corpus import Case, descriptor, results, task
+from .corpus import Case, descriptor, results, root, task
 from .evaluation import _landmarks
+from .tune import pairs_of
 
 
-def options(provider: str | None, mode: str = "active", allow_cloud: bool = False, max_calls: int = 40,
-            base_url: str | None = None) -> dict | None:
-    """What the CLI flags ask for, or None when no inspection was asked: ``provider`` is ``NAME`` or ``NAME:MODEL``."""
-    if not provider:
-        return None
+def config(provider: str, allow_cloud: bool, max_calls: int, base_url: str | None):
+    """The ScoutConfig of the CLI flags, ``provider`` being NAME or NAME:MODEL; made before anything runs, so that a
+    missing Scout stops the run at once."""
+    try:
+        from konfai_scout import Budget, ScoutConfig, export  # noqa: F401 - a Scout without its exports is too old
+    except ImportError as error:
+        raise SystemExit(f"--scout needs KonfAI Scout, which is not on PyPI: pip install -e '.[scout]' ({error})") from error
     name, _, model = provider.partition(":")
-    return {"provider": name, "model": model or None, "mode": mode, "allow_cloud_images": allow_cloud,
-            "max_tool_calls": max_calls, "base_url": base_url}
+    return ScoutConfig(provider=name, model=model or None, base_url=base_url, allow_cloud_images=allow_cloud,
+                       budget=Budget(max_tool_calls=max_calls))
 
 
-def _points(path, folder: Path, name: str) -> Path:
-    """The corpus's ``x,y,z`` CSV as the fiducial file KonfAI reads (one ``id,x,y,z`` row each, LPS)."""
+def developing(case: Case) -> bool:
+    """Whether Scout may see the case's truth: a development case, never one of its dataset's test cases."""
+    info, dev = descriptor(case.dataset), os.environ.get("FIDOPT_DEV")
+    if case.name in info.get("cases", []):
+        return False
+    if dev and root().resolve() == Path(dev).resolve():
+        return True
+    return case.name in (pairs_of(case.dataset) if dev else info.get("development", []))
+
+
+def _points(path: Path, folder: Path, name: str) -> Path:
+    """The corpus's ``x,y,z`` CSV as the fiducial file KonfAI reads."""
+    folder.mkdir(parents=True, exist_ok=True)
     out = folder / f"{name}.fcsv"
     _landmarks(out, np.loadtxt(path, delimiter=",", ndmin=2))
     return out
 
 
-def inputs(kind: str, case: Case, output: Path, folder: Path) -> dict[str, Path]:
-    """The case and the method's output, by Scout's roles. Scout reads through KonfAI's dataset backends, so the
-    corpus's OME-Zarr stores and a NIfTI copy are handed over as they are; only the landmarks, a bare CSV, are written
-    as the fiducial file KonfAI reads, under ``folder``."""
-    folder.mkdir(parents=True, exist_ok=True)
+def inputs(kind: str, case: Case, output: Path, folder: Path, truth: bool) -> dict[str, Path]:
+    """The case and the method's output by Scout's roles, the stores as the corpus keeps them (Scout reads them through
+    KonfAI's backends): the images and the output, and with ``truth`` the masks and what the case is scored against."""
     if kind == "registration":
-        staged = {"fixed": case.fixed, "moving": case.moving, "field": output}
-        if case.fixed_mask:
-            staged["fixed_mask"] = case.fixed_mask
-        if case.labels:
-            staged["fixed_labels"], staged["moving_labels"] = case.labels
-        if case.landmarks:
-            staged["fixed_landmarks"] = _points(case.landmarks[0], folder, "fixed_landmarks")
-            staged["moving_landmarks"] = _points(case.landmarks[1], folder, "moving_landmarks")
-        return staged
-    if kind == "segmentation":
-        staged = {"image": case.image, "prediction": output}
-        if case.truth_labels:
-            staged["truth"] = case.truth_labels
-        if case.mask:
-            staged["mask"] = case.mask
-        return staged
-    staged = {"source": case.image, "synthetic": output}
-    if case.target:
-        staged["target"] = case.target
-    if case.mask:
-        staged["mask"] = case.mask
-    return staged
+        given = {"fixed": case.fixed, "moving": case.moving, "field": output}
+        if truth:
+            given |= {"fixed_mask": case.fixed_mask, **dict(zip(("fixed_labels", "moving_labels"), case.labels or ()))}
+            for role, path in zip(("fixed_landmarks", "moving_landmarks"), case.landmarks or ()):
+                given[role] = _points(path, folder, role)
+    elif kind == "segmentation":
+        given = {"image": case.image, "prediction": output} | ({"mask": case.mask, "truth": case.truth_labels} if truth else {})
+    else:
+        given = {"source": case.image, "synthetic": output} | ({"mask": case.mask, "target": case.target} if truth else {})
+    return {role: path for role, path in given.items() if path}
 
 
-def label_names(dataset: str) -> dict[int, str]:
-    truth = descriptor(dataset).get("truth", {})
-    return {int(k): str(v) for k, v in truth.get("labels", {}).items()}
+def inspect_outputs(dataset: str, outputs: dict[Case, Path], rows: dict[str, dict], method: str, machine: str, chosen) -> Path:
+    """Every case of ``outputs`` inspected by Scout (``chosen``: a ScoutConfig), a development case with its row's scores
+    as the prior evaluation; the reports and their counts under ``results/<machine>/<method>/<dataset>.scout/``."""
+    from konfai_scout import InspectionCase, export, inspect
 
-
-def _root(dataset: str, method: str, machine: str) -> Path:
-    return results() / machine / method / f"{dataset}.scout"
-
-
-def reported(dataset: str, method: str, machine: str) -> set[str]:
-    """The cases whose report is in ``summary.json``."""
-    summary = _root(dataset, method, machine) / "summary.json"
-    return set(json.loads(summary.read_text())) if summary.exists() else set()
-
-
-def inspect_outputs(dataset: str, outputs: dict[Case, Path], rows: dict[str, dict], method: str, machine: str,
-                    chosen: dict, kind: str | None = None, labels: dict[int, str] | None = None) -> Path:
-    """Every case of ``outputs`` inspected by Scout, its row's scores given as the prior evaluation; the reports
-    under ``results/<machine>/<method>/<dataset>.scout/``, and their summaries in one ``summary.json``."""
-    from konfai_scout import InspectionCase, ScoutConfig, inspect
-    from konfai_scout.config import Budget
-
-    kind = kind or task(descriptor(dataset))
-    labels = label_names(dataset) if labels is None else labels
-    config = ScoutConfig(provider=chosen["provider"], model=chosen["model"], base_url=chosen["base_url"],
-                         mode=chosen["mode"], allow_cloud_images=chosen["allow_cloud_images"],
-                         budget=Budget(max_tool_calls=chosen["max_tool_calls"]))
-    root = _root(dataset, method, machine)
-    root.mkdir(parents=True, exist_ok=True)
-    summaries = json.loads((root / "summary.json").read_text()) if (root / "summary.json").exists() else {}
-    for case in outputs:  # an old report does not describe the output about to be inspected
-        summaries.pop(case.name, None)
-
-    def save():
-        (root / "summary.json.tmp").write_text(json.dumps(summaries, indent=1) + "\n")
-        (root / "summary.json.tmp").replace(root / "summary.json")
-
-    save()
+    info = descriptor(dataset)
+    kind = task(info)
+    labels = {int(k): str(v) for k, v in info.get("truth", {}).get("labels", {}).items()}
+    folder = results() / machine / method / f"{dataset}.scout"
     with tempfile.TemporaryDirectory(prefix="fidopt_scout_", dir=os.environ.get("FIDOPT_WORK")) as scratch:
         for case, output in outputs.items():
-            row = rows.get(case.name, {})
-            prior = {k: v for k, v in row.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
-            notes = (f"FidOpt {kind} benchmark: dataset {dataset}, method {method}, case {case.name}. The prior evaluation "
-                     "holds the row's scores as the benchmark computed them on the whole case.")
-            staged = inputs(kind, case, output, Path(scratch) / case.slug)  # only the landmarks are written there
-            report = inspect(InspectionCase(kind, case.name, staged, labels=labels, evaluation=prior or None, notes=notes),
-                             config, root / case.slug)
-            summaries[case.name] = report.summary()
-            save()  # case by case: a later case that raises leaves the summary of those done
-            print(json.dumps({"scout": case.name, "verdict": summaries[case.name]["verdict"],
-                              "observations": len(report.observations)}), flush=True)
-    return root
+            truth = developing(case)
+            prior = {k: v for k, v in rows.get(case.name, {}).items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
+            given = inputs(kind, case, output, Path(scratch) / case.slug, truth)
+            report = inspect(InspectionCase(kind, case.name, given, labels=labels, evaluation=prior if truth and prior else None),
+                             chosen, folder / case.slug)
+            counts = export(report, "counts")
+            (folder / case.slug / "counts.json").write_text(json.dumps(counts, indent=1) + "\n")
+            print(json.dumps({"scout": case.name, "verdict": counts["verdict"], "truth": truth}), flush=True)
+    return folder

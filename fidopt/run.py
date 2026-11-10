@@ -31,6 +31,7 @@ import subprocess
 import tempfile
 import threading
 import time
+import uuid
 from pathlib import Path
 
 import numpy as np
@@ -50,7 +51,9 @@ def method_info(method: str) -> dict:
         return {"title": "No registration", "device": "cpu", "summary": "The zero field.", "dimensions": [2, 3], "rigid": True}
     name, _, variant = method.partition("@")
     info = json.loads((METHODS / name / "method.json").read_text())
-    return {**info, **info.get("variants", {}).get(variant, {})}
+    members = [info.get("variants", {}).get(member, {}) for member in variant.split("+")]  # A+B: an ensemble of presets
+    seen = [dataset for member in members for dataset in member.get("trained_on", [])]  # what any member's weights saw
+    return {**info, **members[0], **({"trained_on": seen} if seen else {})}
 
 
 def _has_masks(dataset: str) -> bool:
@@ -114,19 +117,66 @@ def app(method: str) -> tuple[str, list[str]] | None:
     return (found if ":" in found else f"fideus-labs/fidopt-{task}:{found}"), list(info.get("set", []))
 
 
+def configured() -> dict:
+    """What sets a tuned run apart, each only when it is given: its settings (FIDOPT_SET, one NAME=VALUE a line) and the
+    digest of the folder its app comes from (FIDOPT_APPS_DIGEST). A row keeps them."""
+    settings = [line for line in os.environ.get("FIDOPT_SET", "").splitlines() if line.strip()]
+    return {k: v for k, v in (("set", settings), ("apps", os.environ.get("FIDOPT_APPS_DIGEST"))) if v}
+
+
+def reusable(row: dict, build: str | None, configuration: dict) -> bool:
+    """Whether a row stands for this run: of this build of its case (a row that does not say its build proves nothing:
+    rows from before builds were recorded were checked against git and dropped on 2026-10-21), and of this configuration."""
+    return row.get("built") == build and all(row.get(k) == configuration.get(k) for k in ("set", "apps"))
+
+
 def command(method: str) -> tuple[list[str], dict[str, str]]:
-    """What runs the method, and its environment: its app, through the runner of its task (FIDOPT_APP, and
-    FIDOPT_APP_SET one setting a line), or, for a method without an app or whose method.json says ``"adapter": true``
-    (unless FIDOPT_RUN_APP is set: ``fidopt run --app``), its own run.sh where that is kept: the reference adapters
-    are local to the machines that run the campaign, not in this repository. FIDOPT_VARIANT names the variant to either."""
+    """What runs the method, and its environment: its app, through the runner of its task, or, for a method without an
+    app or whose method.json says ``"adapter": true`` (unless FIDOPT_RUN_APP is set: ``fidopt run --app``), its own
+    run.sh where that is kept: the reference adapters are local to the machines that run the campaign, not in this
+    repository. Either way FIDOPT_APP names the app and FIDOPT_APP_SET its settings, one a line: method.json's, then a
+    tuned run's (FIDOPT_SET), which a method without an app cannot take. FIDOPT_VARIANT names the variant."""
     name, _, variant = method.partition("@")
     environment = {"FIDOPT_VARIANT": variant} if variant else {}
-    info, found = method_info(method), app(method)
-    if found and (not info.get("adapter") or os.environ.get("FIDOPT_RUN_APP") or not (METHODS / name / "run.sh").exists()):
-        name = RUNNERS[info.get("task", "registration")]
-        tried = os.environ.get("FIDOPT_SETTINGS", "").split()  # fidopt tune --try: NAME=VALUE pairs, after the method's own
-        environment |= {"FIDOPT_APP": found[0], "FIDOPT_APP_SET": "\n".join([*found[1], *tried])}
+    info, found, tuned = method_info(method), app(method), configured().get("set", [])
+    if tuned and not found:
+        raise SystemExit(f"{method} has no app to take these settings: {tuned}")
+    if found:
+        environment |= {"FIDOPT_APP": found[0], "FIDOPT_APP_SET": "\n".join([*found[1], *tuned])}
+        if not info.get("adapter") or os.environ.get("FIDOPT_RUN_APP") or not (METHODS / name / "run.sh").exists():
+            name = RUNNERS[info.get("task", "registration")]
     return [str(METHODS / name / "run.sh")], environment
+
+
+#: What a contained run is given of the environment: the app, its settings and the case's registration, nothing else
+PASSED = ("FIDOPT_APP", "FIDOPT_APP_SET", "FIDOPT_APPS", "FIDOPT_REGISTRATION")
+
+
+def container() -> str | None:
+    """The image a run is contained in: FIDOPT_CONTAINER, for an app from a folder (FIDOPT_APPS), whose code this host
+    does not run itself (an agent's, say)."""
+    return os.environ.get("FIDOPT_CONTAINER") if os.environ.get("FIDOPT_APPS") else None
+
+
+def contained(image: str, name: str, arguments: list[str], environment: dict[str, str], work: Path) -> tuple[list[str], dict[str, str]]:
+    """``arguments`` as a ``docker run`` in ``image`` (fidlab-gpu: tini its entry point, konfai-apps and its Python named
+    by FIDOPT_APP_RUNNER and FIDOPT_APP_PYTHON), and the environment of that command: no network, a read-only system, no
+    capability, the app runners, the app folder and each file among the arguments mounted read-only at their own paths
+    (a file, never its folder: the truth lies beside an image), ``work`` the one place it writes."""
+    runners = sorted({str(METHODS / runner) for runner in RUNNERS.values()})
+    if str(Path(arguments[0]).parent) not in runners:
+        raise SystemExit(f"a contained run goes through its task's app runner, not {arguments[0]}")
+    files = sorted({a for a in arguments[1:] if os.path.isabs(a) and os.path.isfile(a)})
+    apps, gpu = environment["FIDOPT_APPS"], environment["CUDA_VISIBLE_DEVICES"]
+    mounts = [*(f"{p}:{p}:ro" for p in [*runners, apps, *files]), f"{work}:{work}"]
+    fixed = {"HOME": "/tmp", "USER": "fidopt", "HF_HUB_OFFLINE": "1", "KONFAI_APPS_INSTALL_REQUIREMENTS": "0", "PYTHONDONTWRITEBYTECODE": "1",
+             "CUDA_VISIBLE_DEVICES": "0" if gpu else "", "NVIDIA_VISIBLE_DEVICES": gpu or "void"}
+    given = [k for k in PASSED if k in environment]  # by name, from the client's environment: a setting may hold a newline
+    docker = ["docker", "run", "--rm", "--name", name, "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,exec",
+              "--shm-size", "8g", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", f"{os.getuid()}:{os.getgid()}",
+              *(["--gpus", f"device={gpu}"] if gpu else []), *(x for m in mounts for x in ("-v", m)),
+              *(x for k, v in fixed.items() for x in ("-e", f"{k}={v}")), *(x for k in given for x in ("-e", k)), image, *arguments]
+    return docker, {**os.environ, **{k: environment[k] for k in given}}
 
 
 def _gpu_apps() -> dict[int, float]:
@@ -140,12 +190,13 @@ def _gpu_apps() -> dict[int, float]:
     return {int(r[0]): float(r[1]) for r in rows if len(r) == 2 and r[0].strip().isdigit()}
 
 
-def measure(arguments: list[str], environment: dict[str, str], log: Path, timeout: float) -> tuple[int, dict]:
+def measure(arguments: list[str], environment: dict[str, str], log: Path, timeout: float, box: str | None = None) -> tuple[int, dict]:
     """Run the command; its wall time and the peaks of RAM and GPU memory of its whole process tree, sampled twice a
     second: a peak does not outlive its process, and the peak is what says whether a case fits a machine. A run that
     had the GPU while another process used it says so (``gpu_shared``): its memory is still its own, its time is not
-    compared with others'."""
-    peaks, stop, shared = {"ram_mb": 0.0, "vram_mb": 0.0}, threading.Event(), [False]
+    compared with others'. A run in the container ``box`` is measured on the container's processes, and the container
+    is stopped however the wait ends: it outlives its client."""
+    peaks, stop, shared, inside = {"ram_mb": 0.0, "vram_mb": 0.0}, threading.Event(), [False], [0]
     start = time.time()
     with open(log, "w") as stream:
         process = subprocess.Popen(arguments, env=environment, stdout=stream, stderr=subprocess.STDOUT)
@@ -153,7 +204,11 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
         def sample() -> None:
             while not stop.wait(0.5):
                 try:
-                    tree = [psutil.Process(process.pid), *psutil.Process(process.pid).children(recursive=True)]
+                    if box and not inside[0]:
+                        found = subprocess.run(["docker", "inspect", "-f", "{{.State.Pid}}", box], capture_output=True, text=True).stdout.strip()
+                        inside[0] = int(found) if found.isdigit() else 0
+                    roots = [process.pid, *([inside[0]] if inside[0] else [])]
+                    tree = [member for root in roots for member in (psutil.Process(root), *psutil.Process(root).children(recursive=True))]
                     memory = 0
                     for member in tree:
                         try:
@@ -175,8 +230,11 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
             for member in [*psutil.Process(process.pid).children(recursive=True), psutil.Process(process.pid)]:
                 member.kill()
             code = -9
-        stop.set()
-        sampler.join(timeout=2)
+        finally:
+            if box:
+                subprocess.run(["docker", "kill", box], capture_output=True)
+            stop.set()
+            sampler.join(timeout=2)
     return code, {"seconds": round(time.time() - start, 2), **{k: round(v) for k, v in peaks.items()}, **({"gpu_shared": True} if shared[0] else {})}
 
 
@@ -186,7 +244,14 @@ def _launch(method: str, inputs: list[str], work: Path, gpu: str, timeout: float
     arguments, extra = command(method)
     environment = {**os.environ, **extra, **(more or {}), "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}
     log = work.parent / f"{work.name}.log"
-    return *measure(arguments + inputs, environment, log, timeout), log
+    if not (image := container()):
+        return *measure(arguments + inputs, environment, log, timeout), log
+    box = f"fidopt-{uuid.uuid4().hex[:12]}"
+    code, cost = measure(*contained(image, box, arguments + inputs, environment, work), log, timeout, box)
+    for path in [work, *work.rglob("*")]:  # a link the app left would make this host read what it points to: the truth, say
+        if path.is_symlink():
+            path.unlink()
+    return code, cost, log
 
 
 def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output: str) -> tuple[dict, None]:
@@ -330,19 +395,24 @@ def built(case: Case) -> str | None:
     return None
 
 
+def work_folder(machine: str, method: str, dataset: str, configuration: dict) -> str:
+    """Where a run keeps its work until it is scored. A run interrupted before that resumes from it, so another
+    configuration gets another folder. No # in it: a path with one reads as a URL fragment (zarr)."""
+    tag = f"__{hashlib.sha256(json.dumps(configuration, sort_keys=True).encode()).hexdigest()[:12]}" if configuration else ""
+    return f"{machine}__{method}__{dataset}{tag}".replace("#", "-")
+
+
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,
-        source: Path | None = None, voxels: bool = False, images: bool = False, scout: dict | None = None,
-        again: bool = False) -> Path:
+        source: Path | None = None, voxels: bool = False, images: bool = False, scout=None, again: bool = False) -> Path:
     """Append the missing cases to results/<machine>/<method>/<dataset>.json, and run again a case whose row comes
-    from another build of it (``built``). The fields are computed (or, with
+    from another build of it (``built``) or another configuration (``configured``). The fields are computed (or, with
     ``source``, read from that folder) case by case and kept under $FIDOPT_WORK, then the dataset is evaluated in
     one run and the rows written; a run interrupted before that resumes from the fields it kept, and a failed case is
     a row too. With ``images``, a case whose preview image is missing is run again and its row replaced: the image
-    and the scores of a result then come from one run. With ``scout`` (scout.options), each scored output is also
-    inspected by KonfAI Scout before it is discarded, its report beside the rows (scout.py). With ``again``, every case
-    asked for runs again, its row and what an interrupted run kept of it dropped: the method may have changed since."""
-    if scout:
-        import konfai_scout  # noqa: F401  # a missing Scout fails here, before the cases run, not after
+    and the scores of a result then come from one run. With ``scout`` (a ScoutConfig), each output is also inspected by
+    KonfAI Scout before it is discarded, its report beside the rows (scout.py), and a case without one is run again.
+    With ``again``, every case asked for runs again, its row and what an interrupted run kept of it dropped: the method
+    may have changed since."""
     if not source and not applies(method, dataset):
         raise SystemExit(f"{method} does not apply to {dataset} (its method.json names the modalities and anatomy it takes)")
     path = results() / machine / method / f"{dataset}.json"
@@ -351,27 +421,30 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     rows = json.loads(path.read_text()) if path.exists() else list(published.rows(dataset).get((method, machine), {}).values())
     from .tasks import TASKS, of  # here, not at the top: tasks binds this module's routes
     task, wanted = of(descriptor(dataset)), cases(dataset, names)
-    now = {case.name: built(case) for case in wanted}
-    # a row of another build of its case is stale, and so is a row that does not say its build: nothing proves it
-    # is of this one (rows from before builds were recorded were checked against git and dropped on 2026-10-21)
-    done = set() if again else {row["case"] for row in rows if row.get("built") == now.get(row["case"])}
+    now, configuration = {case.name: built(case) for case in wanted}, configured()
+    done = set() if again else {row["case"] for row in rows if reusable(row, now.get(row["case"]), configuration)}
     if images:  # a preview is kept for a case that is not large and did not fail
         ordinary = {case.name for case in wanted if not case.large}
         done = {r["case"] for r in rows if r["case"] in done and ("error" in r or r["case"] not in ordinary
                 or previews.kept(Case(dataset, r["case"], Path()), method))}
+    if scout:  # a scored output is gone: a case Scout has not inspected (added since, or interrupted) is run again
+        inspected = path.with_name(f"{dataset}.scout")
+        done = {r["case"] for r in rows if r["case"] in done and ("error" in r or (inspected / r["case"].replace("/", "__") / "counts.json").exists())}
     # the site shows every segmentation and synthesis it scores: a row made before its result image was is run again
     if os.environ.get("FIDOPT_RESULT_IMAGES") and task is not TASKS["registration"] and \
             (imaged := previews.imaged(machine, method, dataset)) is not None:
         whole = {case.name for case in wanted if not case.large}  # a large case keeps no result image
         done = {r["case"] for r in rows if r["case"] in done and ("error" in r or r["case"] not in whole or r["case"] in imaged)}
     scratch = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir()))
-    kept = scratch / "fidopt-runs" / f"{machine}__{method}__{dataset}"
+    kept = scratch / "fidopt-runs" / work_folder(machine, method, dataset, configuration)
     pending = [case for case in wanted if case.name not in done]
-    for case in pending if again else []:
-        shutil.rmtree(kept / case.slug, ignore_errors=True)
+    for case in pending:  # a report of an output about to be replaced is no longer this case's
+        shutil.rmtree(path.with_name(f"{dataset}.scout") / case.name.replace("/", "__"), ignore_errors=True)
+        if again:  # nor what an interrupted run kept of it: the method may have changed since
+            shutil.rmtree(kept / case.slug, ignore_errors=True)
     costs: dict[str, dict] = {}
     # an app's first run on a machine fetches its code, its weights and its environment: once, on a case, not timed
-    app = None if source or not (METHODS / method.partition("@")[0] / "method.json").exists() else command(method)[1].get("FIDOPT_APP")
+    app = None if source or container() or not (METHODS / method.partition("@")[0] / "method.json").exists() else command(method)[1].get("FIDOPT_APP")
     warm = scratch / "fidopt-warm" / hashlib.sha1(app.encode()).hexdigest()[:16] if app else None
     for case in pending:
         work = kept / case.slug
@@ -409,7 +482,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     version = method_info(method).get("version") if described else None
     through = command(method)[1].get("FIDOPT_APP") if described else None  # the app that produced the rows, if one did
     for case in pending:
-        row = {"case": case.name, **costs[case.name], **scored.get(case.name, {}), **({"built": now[case.name]} if now[case.name] else {})}
+        row = {"case": case.name, **costs[case.name], **scored.get(case.name, {}), **({"built": now[case.name]} if now[case.name] else {}), **configuration}
         row.update(**({"version": version} if version else {}), **({"app": through} if through else {}),
                    fidopt=__version__, date=datetime.date.today().isoformat())
         rows = [r for r in rows if r["case"] != case.name] + [row]
@@ -423,13 +496,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         path.write_text(json.dumps(rows, indent=1) + "\n")
     if record:  # how the rows were scored: KonfAI's resolved Evaluation.yml of the latest run, beside them
         path.with_name(f"{dataset}.evaluation.yml").write_text(record)
-    if scout:  # the visual inspection, while the outputs exist: beside the rows, never in them
-        from . import scout as scouting
-        # an inspection that raised leaves the outputs kept: the next --scout run inspects those its rows skip
-        seen, ran = scouting.reported(dataset, method, machine), {case.name for case in pending}
-        todo = {case: out for case in wanted if (out := kept / case.slug / task.output).exists()
-                and (case.name in ran or case.name not in seen)}
-        if todo:
-            scouting.inspect_outputs(dataset, todo, {r["case"]: r for r in rows}, method, machine, scout)
+    if scout and outputs:  # while the outputs exist, once the rows are written
+        from .scout import inspect_outputs
+        inspect_outputs(dataset, outputs, {r["case"]: r for r in rows}, method, machine, scout)
     shutil.rmtree(kept, ignore_errors=True)
     return path

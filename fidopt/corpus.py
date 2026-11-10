@@ -162,10 +162,10 @@ def development(dataset: str, pool: list[str], count: int, avoid: list[str] = ()
     cases to ``avoid`` (a test patient's other scans, a test subject in another pair) stay in the pool for the draw
     and never become development. A pool that holds none of the test cases is another split (a training set, when
     the test cases are the provider's or drawn from its test set): it owes the draw nothing and is taken in its
-    seeded order."""
+    seeded order. ``have``: the cases to start from when they are not the descriptor's (a split brought up before)."""
     info = descriptor(dataset)
-    # ``have``: the cases to keep and add to, when they are not the descriptor's alone (a machine's own, development_cases)
-    spec, have, test = info.get("draw"), list(info.get("development", []) if have is None else have), sorted(info["cases"])
+    spec, test = info.get("draw"), sorted(info["cases"])
+    have = list(info.get("development", []) if have is None else have)
     drawn = bool(spec) and bool(set(test) & set(pool))  # the pool the test cases came out of
     if drawn and draw(dataset, pool) != test:
         raise SystemExit(f"{dataset}: this pool does not give the test cases the descriptor holds")
@@ -184,15 +184,6 @@ def development(dataset: str, pool: list[str], count: int, avoid: list[str] = ()
         else:
             break  # no stratum can give one more without changing the test cases
     return have
-
-def development_cases(dataset: str) -> list[str]:
-    """The dataset's development cases: the descriptor's, the same for everyone, then those this machine added to
-    them ($FIDOPT_DEV/development.json, written by fidopt build --dev --development N)."""
-    official = list(descriptor(dataset).get("development", []))
-    added = Path(os.environ.get("FIDOPT_DEV", "")) / "development.json"
-    local = json.loads(added.read_text()).get(dataset, []) if os.environ.get("FIDOPT_DEV") and added.exists() else []
-    return official + [case for case in local if case not in official]
-
 
 #: A case's files by role, in its own folder; a dataset derived from another names a pair's files instead.
 FILES = {"image": "image.nii.gz", "mask": "mask.nii.gz", "labels": "truth/labels.nii.gz", "ignore": "truth/ignore.nii.gz",
@@ -293,10 +284,10 @@ def cases(dataset: str, names: list[str] | None = None) -> list[Case]:
     """The dataset's test cases, in the descriptor's order, or the ``names`` asked for."""
     info = descriptor(dataset)
     if "from" not in info:
-        return [Case(dataset, name, root() / dataset / name) for name in names or info["cases"]]
+        return [Case(dataset, name, root() / dataset / name) for name in (info["cases"] if names is None else names)]
     spec, folder = info["from"], root() / info["from"]["dataset"]
     out = []
-    for name in names or info["cases"]:  # a pair's image of one side, or a pair's source and target
+    for name in (info["cases"] if names is None else names):  # a pair's image of one side, or a pair's source and target
         pair, side = (name.rsplit("/", 1) if "images" in spec else (name, spec["source"]))
         labels = f"_{spec['labels']}" if "labels" in spec else ""  # one of the source's other label sets
         files = {"image": f"{side}.nii.gz", "mask": f"{side}_mask.nii.gz", "labels": f"truth/{side}_labels{labels}.nii.gz",

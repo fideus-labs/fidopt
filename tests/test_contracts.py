@@ -8,6 +8,7 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import SimpleITK as sitk
@@ -354,7 +355,7 @@ def test_tuning_ranks_settings_on_development_pairs_only():
     tune.descriptor = tables.descriptor = lambda dataset: spec
     tune.tables.load = lambda dataset, cases=None: {k: {c: r for c, r in v.items() if c in (cases or spec["cases"])} for k, v in rows.items()}
     try:
-        board = tune.board("x", "m", ["good", "bad"])
+        board = tune.board("x", {"good": {"method": "m"}, "bad": {"method": "m"}}, list(pairs))
         assert set(board) == {"good", "bad"}                       # another method's rows under the same label stay out
         assert board["good"]["rank"] < board["bad"]["rank"] and abs(board["good"]["dice"] - 0.6) < 1e-9
     finally:
@@ -396,10 +397,11 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
             for image, path in ((fixed + 100, case / "fixed.nii.gz"), (fixed + 100, case / "moving.nii.gz"),
                                 (labels, case / "truth" / "fixed_labels.nii.gz"), (labels, case / "truth" / "moving_labels.nii.gz")):
                 sitk.WriteImage(image, str(path))
-        keys = ("FIDOPT_DATA", "FIDOPT_DEV", "FIDOPT_RESULTS", "FIDOPT_WORK")
+        keys = ("FIDOPT_DATA", "FIDOPT_DEV", "FIDOPT_RESULTS", "FIDOPT_WORK", "FIDOPT_TRAIN")
         saved = corpus.REPOSITORY, run.METHODS, tables.published.rows, sys.argv, {k: os.environ.get(k) for k in keys}
         corpus.REPOSITORY, run.METHODS, tables.published.rows = repository, repository / "methods", lambda dataset: {}
-        os.environ.update(FIDOPT_DATA=str(root / "test"), FIDOPT_DEV=str(dev), FIDOPT_WORK=str(root / "work"))
+        os.environ.update(FIDOPT_DATA=str(root / "test"), FIDOPT_DEV=str(dev), FIDOPT_WORK=str(root / "work"),
+                          FIDOPT_TRAIN=str(root / "train"))
         os.environ.pop("FIDOPT_RESULTS", None)
         try:
             sys.argv = ["fidopt", "run", "zero", "Reg", "--dev", "--machine", "m", "--gpu", "cpu"]
@@ -427,16 +429,16 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
             # more development cases, built on this machine from the prepared data: listed beside them, the repository's
             # descriptor untouched, never a test case, and the next development run takes them in
             prepared, described = root / "prepared", (repository / "datasets" / "Reg" / "dataset.json").read_text()
-            for name in ("t1", "d1", "d2", "e1", "e2", "e3"):
+            for name in ("t1", "d1", "d2", "e1", "e2", "e3", "f1", "f2"):
                 shutil.copytree(dev / "Reg" / "d1", prepared / name)
             layout = {"fixed": "fixed.nii.gz", "moving": "moving.nii.gz", "fixed_labels": "truth/fixed_labels.nii.gz",
                       "moving_labels": "truth/moving_labels.nii.gz"}
             (repository / "datasets" / "Reg" / "dataset.json").write_text(json.dumps({**json.loads(described), "source": {"layout": layout}}))
             described = (repository / "datasets" / "Reg" / "dataset.json").read_text()
-            sys.argv = ["fidopt", "build", "Reg", "--from", str(prepared), "--dev", "--development", "4", "--nifti"]
+            sys.argv = ["fidopt", "build", "Reg", "--from", str(prepared), "--dev", "--count", "4", "--nifti"]
             cli.main()
-            more = corpus.development_cases("Reg")
-            assert more[:2] == ["d1", "d2"] and len(more) == 4 and set(more[2:]) < {"e1", "e2", "e3"}
+            more = tune.pairs_of("Reg")
+            assert more[:2] == ["d1", "d2"] and len(more) == 4 and set(more[2:]) < {"e1", "e2", "e3", "f1", "f2"}
             assert all((dev / "Reg" / name / "fixed.nii.gz").exists() for name in more)
             assert (repository / "datasets" / "Reg" / "dataset.json").read_text() == described
             sys.argv = ["fidopt", "run", "zero", "Reg", "--dev", "--machine", "m", "--gpu", "cpu"]
@@ -461,13 +463,19 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
                 "else:\n    [shutil.copytree(source / c, Path(sys.argv[1]) / c) for c in sys.argv[2:]]\n")
             fetched = {**json.loads(described), "source": {"layout": layout, "fetch": "OUT"}}
             (repository / "datasets" / "Reg" / "dataset.json").write_text(json.dumps(fetched))
-            sys.argv = ["fidopt", "get", "Reg", "--development", "5"]
+            sys.argv = ["fidopt", "get", "Reg", "--count", "5"]
             cli.main()
-            assert corpus.development_cases("Reg")[:4] == more and len(corpus.development_cases("Reg")) == 5
-            assert all((dev / "Reg" / name / "fixed.ome.zarr").exists() for name in corpus.development_cases("Reg")[4:])
-            sys.argv = ["fidopt", "build", "Reg", "--from", str(prepared), "--dev", "--development", "3", "--nifti"]
+            grown = tune.pairs_of("Reg")
+            assert grown[:4] == more and len(grown) == 5 and (dev / "Reg" / grown[4] / "fixed.ome.zarr").exists()
+            sys.argv = ["fidopt", "build", "Reg", "--from", str(prepared), "--dev", "--count", "3", "--nifti"]
             cli.main()
-            assert len(corpus.development_cases("Reg")) == 5  # brought up to a number, never down
+            assert tune.pairs_of("Reg") == grown  # brought up, never down
+            # the cases a method may train on: neither test, development nor named to avoid, into $FIDOPT_TRAIN
+            left = sorted({"e1", "e2", "e3", "f1", "f2"} - set(grown))
+            (root / "avoid.txt").write_text(left[0] + "\n")
+            sys.argv = ["fidopt", "get", "Reg", "--train", "--avoid", str(root / "avoid.txt")]
+            cli.main()
+            assert sorted(p.name for p in (root / "train" / "Reg").iterdir() if p.is_dir()) == left[1:]
         finally:
             corpus.REPOSITORY, run.METHODS, tables.published.rows, sys.argv, environment = saved
             for key, value in environment.items():
@@ -537,6 +545,110 @@ def test_a_result_computed_elsewhere_is_read_whatever_the_task():
             assert flaw(np.array([3, 2**31], np.uint64)) and flaw(np.array([np.inf], np.float32))
         finally:
             run.descriptor = saved
+def test_an_empty_list_of_cases_is_no_case_at_all():
+    # a dataset with no development pair, tuned on: its empty list must not fall back to the test cases
+    import tempfile
+    saved, results = corpus.descriptor, os.environ.get("FIDOPT_RESULTS")
+    corpus.descriptor = tables.descriptor = lambda dataset: {"cases": ["t1"], "development": []}
+    with tempfile.TemporaryDirectory() as folder:
+        rows = Path(folder) / "machine" / "method"
+        rows.mkdir(parents=True)
+        (rows / "x.json").write_text(json.dumps([{"case": "t1", "dice": 0.5}]))
+        os.environ["FIDOPT_RESULTS"] = folder
+        try:
+            assert corpus.cases("x", []) == [] and tables.load("x", []) == {} and tables.load("x")
+        finally:
+            corpus.descriptor = tables.descriptor = saved
+            os.environ.pop("FIDOPT_RESULTS") if results is None else os.environ.update(FIDOPT_RESULTS=results)
+
+
+def test_a_tuned_run_hands_its_settings_to_the_app_and_a_method_without_one_refuses_them():
+    from fidopt import run as runner
+    saved = runner.method_info, runner.app
+    runner.method_info, runner.app = (lambda method: {"adapter": True}), (lambda method: ("repo:A", ["base=1"]))
+    os.environ["FIDOPT_SET"] = "a=1\nb=2\n"
+    try:
+        environment = runner.command("impact_reg@A")[1]
+        assert environment["FIDOPT_APP"] == "repo:A" and environment["FIDOPT_APP_SET"] == "base=1\na=1\nb=2"
+        runner.app = lambda method: None
+        try:
+            runner.command("m")
+        except SystemExit as refused:
+            assert "no app" in str(refused)
+        else:
+            raise AssertionError("settings no app can take were dropped")
+    finally:
+        runner.method_info, runner.app = saved
+        del os.environ["FIDOPT_SET"]
+
+
+def test_a_row_stands_for_its_own_configuration_only():
+    from fidopt.run import reusable
+    row = {"case": "c", "built": "b", "set": ["a=1"], "apps": "digest"}
+    assert reusable(row, "b", {"set": ["a=1"], "apps": "digest"})
+    assert not reusable(row, "b", {"set": ["a=2"], "apps": "digest"}) and not reusable(row, "b", {"set": ["a=1"]})
+    assert not reusable(row, "other build", {"set": ["a=1"], "apps": "digest"})
+    assert reusable({"case": "c", "built": "b"}, "b", {}) and not reusable({"case": "c", "built": "b"}, "b", {"set": ["a=1"]})
+
+
+def test_a_run_interrupted_under_other_settings_is_not_resumed():
+    from fidopt.run import work_folder
+    plain = work_folder("m", "impact_reg@A#b", "d", {})
+    assert plain == "m__impact_reg@A-b__d" and "#" not in work_folder("m", "impact_reg@A#b", "d", {"set": ["a=1"]})
+    assert work_folder("m", "x", "d", {"set": ["a=1"]}) != work_folder("m", "x", "d", {"set": ["a=2"]})
+
+
+def test_tuning_leaves_out_what_cannot_run_and_says_so():
+    import tempfile
+    from fidopt import run as runner, tune
+    saved = tune.family, tune.pairs_of, tune.board, tune.descriptor, runner.applies, runner.run, runner.app
+    seen = []
+    runner.app = lambda method: ("org/apps:M", [])  # a configuration's settings go to an app
+    tune.family = lambda name: ["flat", "empty", "good"]
+    tune.pairs_of = {"flat": ["p"], "empty": [], "good": ["p"]}.__getitem__
+    tune.board = lambda dataset, tries, pairs: {label: {"rank": 1.0, "dice": 0.5} for label in tries}
+    tune.descriptor = lambda dataset: {}
+    runner.applies = lambda method, dataset: method == "identity" or dataset == "good"
+    runner.run = lambda method, dataset, *rest, **given: seen.append((method, dataset, os.environ.get("FIDOPT_SET")))
+    environment = dict(os.environ)
+    with tempfile.TemporaryDirectory() as folder:
+        os.environ["FIDOPT_DEV"] = folder
+        (Path(folder) / "results").mkdir()
+        try:
+            summary = tune.tune({"try": {"method": "m", "set": ["a=1"]}}, "family", "cpu", 1.0)
+        finally:
+            tune.family, tune.pairs_of, tune.board, tune.descriptor, runner.applies, runner.run, runner.app = saved
+            os.environ.clear()
+            os.environ.update(environment)
+    assert ("m", "good", "a=1") in seen and not any(m == "m" and d != "good" for m, d, _ in seen)
+    assert [e["dataset"] for e in summary["skipped"]] == ["flat", "empty"] and list(summary["boards"]) == ["good"]
+    assert summary["order"] == ["try"]
+
+
+def test_development_pairs_grow_beside_the_cases_and_the_descriptor_stays():
+    import tempfile
+    from fidopt import tune
+    saved = tune.drawn, tune.descriptor
+    tune.drawn = lambda dataset, pool, count, avoid, have: [*have, *sorted(set(pool) - set(have))][:count]
+    tune.descriptor = lambda dataset: {"development": ["a"]}
+    environment = dict(os.environ)
+    with tempfile.TemporaryDirectory() as folder:
+        os.environ["FIDOPT_DEV"] = folder
+        source = Path(folder) / "source"
+        for name in "abc":
+            (source / name).mkdir(parents=True)
+        try:
+            assert tune.pairs_of("x") == ["a"]
+            names = tune.grow("x", source, 2)
+            assert names == ["a", "b"] and tune.pairs_of("x") == ["a"]  # not listed until they are built
+            tune.keep("x", names)  # on a fresh root, nothing built yet
+            assert tune.pairs_of("x") == ["a", "b"]
+            tune.keep("x", ["a", "c"])  # brought up before, the descriptor's order aside: kept, never redrawn nor cut
+            assert tune.grow("x", source, 1) == ["a", "c"] and tune.grow("x", source, 3) == ["a", "c", "b"]
+        finally:
+            tune.drawn, tune.descriptor = saved
+            os.environ.clear()
+            os.environ.update(environment)
 
 
 def test_a_2d_field_is_scored_as_a_3d_one():
@@ -867,6 +979,169 @@ def test_a_method_that_needs_masks_runs_where_the_cases_have_them():
     assert run.applies("corrfield", "Lung250M") and not run.applies("corrfield", "LCTSC")  # LCTSC's pairs come without lung masks
 
 
+def test_a_contained_run_sees_its_files_alone_and_writes_its_folder_alone():
+    with tempfile.TemporaryDirectory() as folder:
+        folder = Path(folder)
+        case, work, apps = folder / "case", folder / "work", folder / "apps"
+        for path in (case / "truth", work, apps):
+            path.mkdir(parents=True)
+        image = case / "image.nii.gz"
+        image.write_text("x")
+        runner = str(run.METHODS / "konfai_app" / "run.sh")
+        environment = {"FIDOPT_APPS": str(apps), "FIDOPT_APP": "me/Apps:X", "FIDOPT_APP_SET": "a=1\nb=2", "CUDA_VISIBLE_DEVICES": "1",
+                       "FIDOPT_TOKEN": "secret", "HOME": "/home/me"}
+        docker, given = run.contained("img", "box", [runner, str(image), str(case / "image2.nii.gz"), str(work), "ct", ""], environment, work)
+        mounts = [docker[i + 1] for i, a in enumerate(docker) if a == "-v"]
+        assert f"{image}:{image}:ro" in mounts and f"{work}:{work}" in mounts and f"{apps}:{apps}:ro" in mounts
+        assert not any(m.startswith(f"{case}:") or m.startswith(f"{case / 'truth'}") or m.startswith(":") for m in mounts)  # no folder of the case
+        assert all(m.endswith(":ro") for m in mounts if not m.startswith(f"{work}:"))
+        for flag in ("--network", "--read-only", "--cap-drop"):
+            assert flag in docker
+        assert docker[docker.index("--network") + 1] == "none" and docker[-6:] == [runner, str(image), str(case / "image2.nii.gz"), str(work), "ct", ""]
+        passed = [docker[i + 1] for i, a in enumerate(docker) if a == "-e"]
+        assert "FIDOPT_TOKEN" not in passed and "FIDOPT_APP_SET" in passed and given["FIDOPT_APP_SET"] == "a=1\nb=2"
+        assert {"HOME=/tmp", "HF_HUB_OFFLINE=1", "CUDA_VISIBLE_DEVICES=0", "NVIDIA_VISIBLE_DEVICES=1"} <= set(passed)
+        assert docker[docker.index("--gpus") + 1] == "device=1"
+        try:
+            run.contained("img", "box", [str(run.METHODS / "impact_reg" / "run.sh")], environment, work)
+            raise AssertionError("a host adapter ran in a container")
+        except SystemExit:
+            pass
+
+
+def test_a_link_a_contained_app_leaves_is_not_followed():
+    with tempfile.TemporaryDirectory() as folder:
+        folder = Path(folder)
+        work, apps, bin_ = folder / "work", folder / "apps", folder / "bin"
+        for path in (work, apps, bin_):
+            path.mkdir()
+        (bin_ / "docker").write_text("""#!/bin/sh
+[ "$1" = run ] || exit 1
+for a; do case "$a" in *:*:ro|-*) ;; */work:*/work) w=${a%%:*} ;; esac; done
+ln -s /etc/hostname "$w/SEG.nii.gz"
+""")
+        (bin_ / "docker").chmod(0o755)
+        with mock.patch.dict(os.environ, PATH=f"{bin_}:{os.environ['PATH']}", FIDOPT_CONTAINER="img", FIDOPT_APPS=str(apps)):
+            os.environ.pop("FIDOPT_SET", None)
+            code, cost, _ = run._launch("konfai_app@X", [str(work)], work, "cpu", 30)
+        assert code == 0 and not (work / "SEG.nii.gz").exists() and not (work / "SEG.nii.gz").is_symlink()
+
+
+def test_training_takes_no_test_development_held_out_or_avoided_case():
+    from fidopt import tune
+    dataset = "AMOS_CTCT"
+    info = descriptor(dataset)
+    pool = [*info["cases"], *info["development"], "pair_9001_9002", "pair_9003_9004", "pair_9005_9006"]
+    with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, FIDOPT_DEV=folder):
+        assert tune.trainable(dataset, pool, ["pair_9003_9004"]) == ["pair_9001_9002", "pair_9005_9006"]
+    for name in [name for name in datasets() if "from" in descriptor(name)][:1]:
+        try:
+            tune.trainable(name, [], [])
+            raise AssertionError("trained on a dataset that takes its cases from another")
+        except SystemExit:
+            pass
+
+
+def test_scout_sees_a_test_case_on_its_images_and_the_output_alone():
+    """No truth reaches KonfAI Scout for a test case, whatever the case holds on disk; a development case's goes with it
+    (one of its dataset's development pairs, or a case of $FIDOPT_DEV that is not a test case). Each report has its counts
+    beside it. A fake Scout records what it is handed; without Scout, --scout stops before anything runs."""
+    import types
+    from fidopt import scout
+    handed = {}
+
+    def inspect(case, chosen, out):
+        handed[case.name] = (set(case.inputs), case.evaluation)
+        out.mkdir(parents=True, exist_ok=True)
+        return case
+
+    fake = types.ModuleType("konfai_scout")
+    fake.InspectionCase = lambda kind, name, inputs, labels, evaluation: types.SimpleNamespace(name=name, inputs=inputs, evaluation=evaluation)
+    fake.inspect, fake.export = inspect, lambda report, level: {"level": level, "verdict": "acceptable", "counts": {}}
+    with tempfile.TemporaryDirectory() as folder, mock.patch.dict(sys.modules, konfai_scout=fake), \
+            mock.patch.object(corpus, "REPOSITORY", Path(folder)), mock.patch.dict(os.environ, FIDOPT_RESULTS=f"{folder}/results", FIDOPT_WORK=folder):
+        top = Path(folder)
+        for name, info in {"Pairs": {"cases": ["t1"], "development": ["d1"]},
+                           "Organs": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed", "moving"]}},
+                           "Synth": {"task": "synthesis", "from": {"dataset": "Pairs", "source": "moving", "target": "fixed"}}}.items():
+            (top / "datasets" / name).mkdir(parents=True)
+            (top / "datasets" / name / "dataset.json").write_text(json.dumps(info))
+        for case in ("test/Pairs/t1", "test/Pairs/d1", "dev/Pairs/d2", "dev/Pairs/t1"):  # the last a test case linked among the development ones
+            (top / case / "truth").mkdir(parents=True)
+            for name in ("fixed", "moving", "fixed_mask", "moving_mask", "truth/fixed_labels", "truth/moving_labels"):
+                (top / case / f"{name}.nii.gz").touch()
+            for name in ("fixed", "moving"):
+                (top / case / "truth" / f"{name}_landmarks.csv").write_text("1,2,3\n")
+        (top / "out.nii.gz").touch()
+        rows = {"t1": {"case": "t1", "tre": 1.0}, "d1": {"case": "d1", "tre": 2.0}, "d2": {"case": "d2", "tre": 3.0}}
+
+        def seen(data, dataset, names, dev=True):
+            handed.clear()
+            with mock.patch.dict(os.environ, FIDOPT_DATA=f"{folder}/{data}", FIDOPT_DEV=f"{folder}/dev"):
+                if not dev:
+                    del os.environ["FIDOPT_DEV"]
+                cases = corpus.cases(dataset, names)
+                done = scout.inspect_outputs(dataset, {case: top / "out.nii.gz" for case in cases}, rows, "m", "box", "a config")
+            assert all(json.loads((done / case.slug / "counts.json").read_text())["level"] == "counts" for case in cases)
+            return dict(handed)
+
+        images, truth = {"fixed", "moving", "field"}, {"fixed_mask", "fixed_labels", "moving_labels", "fixed_landmarks", "moving_landmarks"}
+        for dev in (True, False):  # the development pairs: $FIDOPT_DEV's, or the descriptor's without it
+            found = seen("test", "Pairs", ["t1", "d1"], dev)
+            assert found["t1"] == (images, None) and found["d1"] == (images | truth, {"tre": 2.0})
+        found = seen("dev", "Pairs", ["d2", "t1"])
+        assert found["d2"] == (images | truth, {"tre": 3.0}) and found["t1"] == (images, None)
+        found = seen("test", "Organs", ["t1/fixed", "d1/moving"])
+        assert found["t1/fixed"] == ({"image", "prediction"}, None) and found["d1/moving"][0] == {"image", "prediction", "mask", "truth"}
+        found = seen("test", "Synth", ["t1", "d1"])  # the target is the pair's other image, outside truth/: kept out by its role
+        assert found["t1"] == ({"source", "synthetic"}, None) and found["d1"][0] == {"source", "synthetic", "mask", "target"}
+        assert (top / "results/box/m/Organs.scout/t1__fixed/counts.json").exists()
+    with mock.patch.dict(sys.modules, konfai_scout=None):
+        try:
+            scout.config("mock", False, 40, None)
+            raise AssertionError("--scout ran without Scout")
+        except SystemExit as stopped:
+            assert ".[scout]" in str(stopped)
+
+
+def test_a_case_scout_has_not_inspected_is_run_again():
+    """A scored output is not kept: under --scout, a case without a report (Scout added since, or interrupted) runs again;
+    a failed case, which has no output, does not."""
+    import types
+    from fidopt import tasks
+    ran = []
+    fake = types.SimpleNamespace(output="DVF.nii.gz", produce=lambda method, case, *rest: ran.append(case.name) or ({"error": "x"}, None))
+    with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, FIDOPT_RESULTS=folder, FIDOPT_WORK=folder), \
+            mock.patch.object(run, "applies", lambda *a: True), mock.patch.object(run, "descriptor", lambda d: {}), \
+            mock.patch.object(tasks, "of", lambda info: fake), \
+            mock.patch.object(run, "cases", lambda d, names: [Case("X", name, Path(folder) / "X" / name) for name in names]):
+        os.environ.pop("FIDOPT_RESULT_IMAGES", None)
+        rows = Path(folder) / "box" / "m" / "X.json"
+        rows.parent.mkdir(parents=True)
+        (rows.parent / "X.scout" / "seen").mkdir(parents=True)
+        (rows.parent / "X.scout" / "seen" / "counts.json").write_text("{}")
+        (rows.parent / "X.scout" / "unseen").mkdir()
+        (rows.parent / "X.scout" / "unseen" / "report.md").write_text("of an output that is replaced")
+        for scout in (None, "a config"):
+            rows.write_text(json.dumps([{"case": "seen"}, {"case": "unseen"}, {"case": "failed", "error": "x"}]))
+            run.run("m", "X", ["seen", "unseen", "failed"], "cpu", "box", 1.0, scout=scout)
+        assert ran == ["unseen"]
+        assert not (rows.parent / "X.scout" / "unseen").exists()  # an output that runs again leaves no report of the one before
+
+
+def test_a_run_is_contained_only_for_an_app_from_a_folder():
+    with mock.patch.dict(os.environ, FIDOPT_CONTAINER="img"):
+        os.environ.pop("FIDOPT_APPS", None)
+        assert run.container() is None
+    with mock.patch.dict(os.environ, FIDOPT_CONTAINER="img", FIDOPT_APPS="/apps"):
+        assert run.container() == "img"
+
+
+def test_an_ensemble_keeps_off_what_any_of_its_presets_was_trained_on():
+    assert "TotalSegMRI" in run.method_info("impact_reg@ConvexAdam#composite+Elastix#impact_static")["trained_on"]
+    assert "trained_on" not in run.method_info("impact_reg@ConvexAdam#composite")
+
+
 def test_a_method_runs_bare_unless_it_runs_only_through_its_variants():
     assert run.applies("convexadam_mind", "L2R_LungCT")  # its "variant" only names what its variants are
     assert run.applies("vismatch@roma", "FIRE") and not run.applies("vismatch", "FIRE")  # a matcher is one of its variants
@@ -876,7 +1151,7 @@ def test_a_method_runs_its_app_unless_its_adapter_is_still_the_reference():
     """A method runs as its KonfAI app, through its task's runner; one whose app is still held to the authors' code
     (``"adapter": true``), or without an app, runs its own run.sh where that is kept (the adapters are local to the
     machines that run the campaign): without it, its app."""
-    assert run.app("impact_reg@Generic_Rigid_BSpline") == ("VBoussot/ImpactReg:Generic_Rigid_BSpline", [])
+    assert run.app("impact_reg@Elastix#rigid_bspline") == ("VBoussot/ImpactReg:Elastix#rigid_bspline", [])
     assert run.app("impact_reg") is None  # a preset needs its name
     # a variant that is a setting of its method's app
     assert run.app("convexadam_mind@l2r2021-lungct") is None  # "app": null: the authors' 2021 script has no app
@@ -899,7 +1174,7 @@ def test_a_method_runs_its_app_unless_its_adapter_is_still_the_reference():
         app = ([runner("konfai_app")], {"FIDOPT_APP": "me/Apps:Held", "FIDOPT_APP_SET": ""})
         assert run.command("held") == app  # its adapter is not on this machine
         (run.METHODS / "held" / "run.sh").write_text("")
-        assert run.command("held") == ([runner("held")], {})
+        assert run.command("held") == ([runner("held")], app[1])  # the adapter runs the app, and is told its settings
         os.environ["FIDOPT_RUN_APP"] = "1"  # fidopt run --app: the app, to hold it to the adapter's rows
         try:
             assert run.command("held") == app

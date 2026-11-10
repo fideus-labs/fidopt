@@ -27,32 +27,32 @@ fidopt table --track <track> --json                  # where the baselines stand
 `datasets/<name>/dataset.json` holds the rest: where the data comes from (`origin`, `access`), its truth, its
 licence. A method never runs on a dataset its weights saw (`trained_on` in its `method.json`).
 
-## 2. Build the development cases
+## 2. Build the development cases, and the cases to train on
 
 ```bash
-fidopt get <name>                                    # downloads, prepares and builds them, where the dataset allows it
-fidopt get <name> --development 50                   # and more of them, on your machine only (below)
+fidopt get <name>                                    # its development cases, where the dataset fetches its own data
+fidopt get <name> --count 50                         # more development cases, on your machine only
+fidopt get <name> --train --avoid avoid.txt          # the cases to train on, into $FIDOPT_TRAIN
 ```
 
 `fidopt get` works where the dataset's `prepare.py` fetches its own data (`source.fetch` in the descriptor); it prints
-the licence you download the data under. It never builds a test case: their truth stays hidden. Elsewhere it says where the data is, and the steps are by hand: the descriptor says where to download it, the docstring of `datasets/<name>/prepare.py`
-how to call it on the development cases the descriptor lists (`development`). Then:
+the licence you download the data under. It never builds a test case: their truth stays hidden. Elsewhere it says
+where the data is, and the steps are by hand: the descriptor says where to download it, the docstring of
+`datasets/<name>/prepare.py` how to call it. Then:
 
 ```bash
-fidopt build <name> --from /path/to/prepared --dev   # into $FIDOPT_DEV/<name>
-fidopt verify --dev <name>                           # every file against the recorded checksums
+fidopt build <name> --from /path/to/prepared --dev                        # into $FIDOPT_DEV/<name>
+fidopt build <name> --from /path/to/prepared --dev --count 50             # more development cases
+fidopt build <name> --from /path/to/prepared --train --avoid avoid.txt    # the cases to train on
+fidopt verify --dev <name>                                # the descriptor's development cases against their checksums
 ```
 
-A dataset lists few development cases, the same for everyone. For more, on your machine only, prepare more of the
-provider's cases into the same folder (never a test patient's other scans) and ask for a number, or let
-`fidopt get --development N` do both:
-
-```bash
-fidopt build <name> --from /path/to/prepared --dev --development 50   # drawn with the dataset's seed, never a test case
-```
-
-They are listed in `$FIDOPT_DEV/development.json`, and every `--dev` command takes them in; the board says how many
-were added, since lines on different cases do not compare.
+A dataset lists few development cases, the same for everyone. `--count N` brings them up to N on your machine, drawn
+with the dataset's seed and never a test case; they are listed in `$FIDOPT_DEV/<name>/development.json`, the
+descriptor untouched, and every `--dev` command takes them in. The board says how many were added, since lines on
+different cases do not compare. The cases to train on are the provider's other cases: neither test nor development,
+nor held out by the draw, nor in `--avoid`, the cases that share a subject with a test or development case, which
+only a person can name (an empty file when none does).
 
 Members of Fideus Labs download the built copy instead, then link `corpus/<name>/development` to `$FIDOPT_DEV/<name>`:
 `hf download fideus-labs/fidopt --repo-type dataset --include "<name>/development/*" --local-dir corpus`.
