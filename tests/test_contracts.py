@@ -91,9 +91,13 @@ def test_a_learn2reg_file_is_read_as_the_same_field():
         stacked = sitk.JoinSeries([sitk.GetImageFromArray(np.ascontiguousarray(voxels[..., c].transpose(2, 1, 0)))
                                    for c in range(3)])  # the 4D file a Learn2Reg submission is
         sitk.WriteImage(stacked, f"{folder}/a.nii.gz")
-        row, read = run.submitted(Case("x", "a", Path(folder)), Path(folder), voxels=True)
-        assert not row and np.allclose(sitk.GetArrayFromImage(read), sitk.GetArrayFromImage(field), atol=1e-4)
-        assert "error" in run.submitted(Case("x", "missing", Path(folder)), Path(folder), voxels=True)[0]
+        saved, run.descriptor = run.descriptor, lambda dataset: {}  # a registration dataset
+        try:
+            row, read = run.submitted(Case("x", "a", Path(folder)), Path(folder), voxels=True)
+            assert not row and np.allclose(sitk.GetArrayFromImage(read), sitk.GetArrayFromImage(field), atol=1e-4)
+            assert "error" in run.submitted(Case("x", "missing", Path(folder)), Path(folder), voxels=True)[0]
+        finally:
+            run.descriptor = saved
 
 
 def test_the_corpus_rigid_moves_image_labels_and_landmarks_together():
@@ -358,6 +362,184 @@ def test_tuning_ranks_settings_on_development_pairs_only():
         tune.descriptor, tune.tables.load, tables.descriptor = saved
 
 
+def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
+    """fidopt run --dev runs the development cases of $FIDOPT_DEV and writes its rows under $FIDOPT_DEV/results, never
+    among the benchmark's, running them again each time, whatever an interrupted run kept; fidopt table --dev ranks
+    those rows alone. A dataset without development cases, or a test case asked for, is refused."""
+    from fidopt import cli, site, tune  # noqa: F401  # imported before REPOSITORY is patched: each binds it on import
+    with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as out:
+        root = Path(folder)
+        repository, dev = root / "repository", root / "dev"
+        (repository / "datasets" / "Reg").mkdir(parents=True)
+        (repository / "methods" / "zero").mkdir(parents=True)  # a method that writes the zero field
+        (repository / "methods" / "zero" / "method.json").write_text(json.dumps({"title": "z", "summary": "z", "device": "cpu"}))
+        script = repository / "methods" / "zero" / "run.sh"
+        script.write_text(f"#!/bin/sh\nexec {sys.executable} -c 'import sys, SimpleITK as s, numpy as n; f = s.ReadImage(sys.argv[1]); "
+                          "d = s.GetImageFromArray(n.zeros((*f.GetSize()[::-1], 3), n.float32), isVector=True); "
+                          "d.CopyInformation(f); s.WriteImage(d, sys.argv[3] + \"/DVF.nii.gz\")' \"$@\"\n")
+        script.chmod(0o755)
+        shutil.copy(REPOSITORY / "datasets" / "structures.json", repository / "datasets" / "structures.json")
+        (repository / "datasets" / "Reg" / "dataset.json").write_text(json.dumps({
+            "title": "r", "anatomy": "abdomen", "setting": "x", "modalities": ["ct", "ct"], "aligned": True, "origin": [],
+            "cases": ["t1"], "development": ["d1", "d2"], "source": {"layout": {}},
+            "truth": {"labels": {"1": "liver"}, "quality": {"labels": "expert"}}}))
+        (repository / "datasets" / "Empty").mkdir()
+        shutil.copy(repository / "datasets" / "Reg" / "dataset.json", repository / "datasets" / "Empty" / "dataset.json")
+        empty = json.loads((repository / "datasets" / "Empty" / "dataset.json").read_text())
+        (repository / "datasets" / "Empty" / "dataset.json").write_text(json.dumps({**empty, "development": []}))
+        fixed = grid((16, 18, 20))
+        labels = sitk.Image(fixed.GetSize(), sitk.sitkUInt8)
+        labels.CopyInformation(fixed)
+        labels[4:10, 5:11, 6:12] = 1
+        for name in ("d1", "d2"):
+            case = dev / "Reg" / name
+            (case / "truth").mkdir(parents=True)
+            for image, path in ((fixed + 100, case / "fixed.nii.gz"), (fixed + 100, case / "moving.nii.gz"),
+                                (labels, case / "truth" / "fixed_labels.nii.gz"), (labels, case / "truth" / "moving_labels.nii.gz")):
+                sitk.WriteImage(image, str(path))
+        keys = ("FIDOPT_DATA", "FIDOPT_DEV", "FIDOPT_RESULTS", "FIDOPT_WORK", "FIDOPT_TRAIN")
+        saved = corpus.REPOSITORY, run.METHODS, tables.published.rows, sys.argv, {k: os.environ.get(k) for k in keys}
+        corpus.REPOSITORY, run.METHODS, tables.published.rows = repository, repository / "methods", lambda dataset: {}
+        os.environ.update(FIDOPT_DATA=str(root / "test"), FIDOPT_DEV=str(dev), FIDOPT_WORK=str(root / "work"),
+                          FIDOPT_TRAIN=str(root / "train"))
+        os.environ.pop("FIDOPT_RESULTS", None)
+        try:
+            sys.argv = ["fidopt", "run", "zero", "Reg", "--dev", "--machine", "m", "--gpu", "cpu"]
+            cli.main()
+            own = dev / "results" / "m" / "zero" / "Reg.json"
+            rows = json.loads((dev / "results" / "none" / "identity" / "Reg.json").read_text())
+            assert [row["case"] for row in rows] == ["d1", "d2"] and not (repository / "results").exists()
+            own.write_text(json.dumps([{**row, "dice": -1.0} for row in json.loads(own.read_text())]))
+            stale = root / "work" / "fidopt-runs" / "m__zero__Reg" / "d1"  # what a run interrupted after d1 kept
+            stale.mkdir(parents=True)
+            (stale / "cost.json").write_text("{}")
+            sitk.WriteImage(constant(fixed, (9.0, 0.0, 0.0)), str(stale / "DVF.nii.gz"))
+            cli.main()  # the method may have changed: its development cases run again
+            zero = {row["case"]: row["dice"] for row in rows}
+            assert {row["case"]: row["dice"] for row in json.loads(own.read_text())} == zero
+            def refused(*argv):
+                sys.argv = ["fidopt", "run", "zero", *argv, "--dev", "--machine", "m"]
+                try:
+                    cli.main()
+                except SystemExit:
+                    return True
+                return False
+            assert refused("Empty") and not (dev / "results" / "m" / "zero" / "Empty.json").exists()
+            assert refused("Reg", "--case", "t1")  # a test case is not run as a development one
+            # more development cases, built on this machine from the prepared data: listed beside them, the repository's
+            # descriptor untouched, never a test case, and the next development run takes them in
+            prepared, described = root / "prepared", (repository / "datasets" / "Reg" / "dataset.json").read_text()
+            for name in ("t1", "d1", "d2", "e1", "e2", "e3", "f1", "f2"):
+                shutil.copytree(dev / "Reg" / "d1", prepared / name)
+            layout = {"fixed": "fixed.nii.gz", "moving": "moving.nii.gz", "fixed_labels": "truth/fixed_labels.nii.gz",
+                      "moving_labels": "truth/moving_labels.nii.gz"}
+            (repository / "datasets" / "Reg" / "dataset.json").write_text(json.dumps({**json.loads(described), "source": {"layout": layout}}))
+            described = (repository / "datasets" / "Reg" / "dataset.json").read_text()
+            sys.argv = ["fidopt", "build", "Reg", "--from", str(prepared), "--dev", "--count", "4", "--nifti"]
+            cli.main()
+            more = tune.pairs_of("Reg")
+            assert more[:2] == ["d1", "d2"] and len(more) == 4 and set(more[2:]) < {"e1", "e2", "e3", "f1", "f2"}
+            assert all((dev / "Reg" / name / "fixed.nii.gz").exists() for name in more)
+            assert (repository / "datasets" / "Reg" / "dataset.json").read_text() == described
+            sys.argv = ["fidopt", "run", "zero", "Reg", "--dev", "--machine", "m", "--gpu", "cpu"]
+            cli.main()
+            assert [row["case"] for row in json.loads(own.read_text())] == more
+            computed = root / "computed"  # fields computed elsewhere, scored on the development cases too
+            computed.mkdir()
+            for name in ("d1", "d2"):
+                sitk.WriteImage(fields.zero(fixed), str(computed / f"{name}.nii.gz"))
+            sys.argv = ["fidopt", "score", "elsewhere", "Reg", "--outputs", str(computed), "--dev"]
+            cli.main()
+            scored = json.loads((dev / "results" / "submitted" / "elsewhere" / "Reg.json").read_text())
+            assert [row["case"] for row in scored] == more and sum("error" in row for row in scored) == 2  # no field for the added
+            sys.argv = ["fidopt", "table", "Reg", "--dev", "--json"]
+            cli.main()
+            printed = out.getvalue().strip().splitlines()[-1]
+            # fidopt get does the same from the provider: the dataset's prepare.py lists the pool and fetches the cases
+            (repository / "datasets" / "Reg" / "prepare.py").write_text(
+                '"""\n    python prepare.py --pool OUT\n    python prepare.py RAW OUT [CASE ...]\n"""\nimport shutil, sys\nfrom pathlib import Path\n'
+                f"source = Path({str(prepared)!r})\n"
+                "if sys.argv[1] == '--pool':\n    [(Path(sys.argv[2]) / c.name).mkdir(parents=True) for c in source.iterdir()]\n"
+                "else:\n    [shutil.copytree(source / c, Path(sys.argv[1]) / c) for c in sys.argv[2:]]\n")
+            fetched = {**json.loads(described), "source": {"layout": layout, "fetch": "OUT"}}
+            (repository / "datasets" / "Reg" / "dataset.json").write_text(json.dumps(fetched))
+            sys.argv = ["fidopt", "get", "Reg", "--count", "5"]
+            cli.main()
+            grown = tune.pairs_of("Reg")
+            assert grown[:4] == more and len(grown) == 5 and (dev / "Reg" / grown[4] / "fixed.ome.zarr").exists()
+            sys.argv = ["fidopt", "build", "Reg", "--from", str(prepared), "--dev", "--count", "3", "--nifti"]
+            cli.main()
+            assert tune.pairs_of("Reg") == grown  # brought up, never down
+            # the cases a method may train on: neither test, development nor named to avoid, into $FIDOPT_TRAIN
+            left = sorted({"e1", "e2", "e3", "f1", "f2"} - set(grown))
+            (root / "avoid.txt").write_text(left[0] + "\n")
+            sys.argv = ["fidopt", "get", "Reg", "--train", "--avoid", str(root / "avoid.txt")]
+            cli.main()
+            assert sorted(p.name for p in (root / "train" / "Reg").iterdir() if p.is_dir()) == left[1:]
+        finally:
+            corpus.REPOSITORY, run.METHODS, tables.published.rows, sys.argv, environment = saved
+            for key, value in environment.items():
+                os.environ.pop(key, None) if value is None else os.environ.update({key: value})
+    board = json.loads(printed)
+    assert sorted((line["method"], line["cases"], line["of"]) for line in board["Reg"]) == \
+        [("elsewhere", 4, 4), ("identity", 4, 4), ("zero", 4, 4)]
+
+
+def test_a_dataset_fetched_by_a_command_names_what_its_script_takes():
+    """``source.fetch`` holds the arguments prepare.py takes before the cases: OUT once, RAW or an archive's URL at
+    most, on a dataset that holds its own cases, open to anyone."""
+    for name in datasets():
+        info = descriptor(name)
+        if fetch := info.get("source", {}).get("fetch"):
+            words = fetch.split()
+            assert words.count("OUT") == 1 and all(w in ("OUT", "RAW") or w.startswith("https://") for w in words), (name, fetch)
+            assert "from" not in info and info.get("access", "open") == "open", name
+            assert (REPOSITORY / "datasets" / name / info["source"].get("prepare", "prepare.py")).exists(), name
+
+
+def test_a_prepare_script_has_the_one_interface():
+    """A prepare.py documents ``python prepare.py RAW OUT [CASE ...]`` and ``python prepare.py --pool OUT``
+    (CONTRIBUTING.md, "Build"). The scripts written before the rule are listed in datasets/prepare_pending.txt: the
+    list only shrinks, a script that conforms leaves it, and no new script enters it."""
+    pending = set((REPOSITORY / "datasets" / "prepare_pending.txt").read_text().split())
+    other = {script.parent.name for script in (REPOSITORY / "datasets").glob("*/prepare.py") if not corpus.standard_prepare(script)}
+    assert other <= pending, f"prepare.py with another interface: {sorted(other - pending)}"
+    assert pending <= other, f"conform now, to take off datasets/prepare_pending.txt: {sorted(pending - other)}"
+
+
+def test_a_result_computed_elsewhere_is_read_whatever_the_task():
+    """fidopt score reads <case>.nii.gz for every task (a case <pair>/<side> as <pair>__<side>): a label map in the
+    dataset's ids, a synthetic image, each on the case image's grid. A missing or unreadable file, a map with
+    fractional values or a result off the grid is a failed case."""
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        image = grid((8, 9, 10)) + 1
+        sitk.WriteImage(image, str(root / "image.nii.gz"))
+        case, out, saved = Case("D", "pair/side", root), root / "out", run.descriptor
+        out.mkdir()
+        labels = sitk.Image(image.GetSize(), sitk.sitkFloat32)
+        labels.CopyInformation(image)
+        labels[2:5, 2:5, 2:5] = 2
+        try:
+            run.descriptor = lambda dataset: {"task": "segmentation"}
+            assert run.submitted(case, out, False)[0] == {"error": "no label map submitted"}
+            sitk.WriteImage(labels, str(out / "pair__side.nii.gz"))
+            cost, read = run.submitted(case, out, False)
+            assert cost == {} and read.GetPixelID() == sitk.sitkInt32 and sitk.GetArrayViewFromImage(read).max() == 2
+            sitk.WriteImage(labels * 0.3, str(out / "pair__side.nii.gz"))
+            assert "not a label map" in run.submitted(case, out, False)[0]["error"]
+            run.descriptor = lambda dataset: {"task": "synthesis"}
+            assert run.submitted(case, out, False)[0] == {}  # a synthetic image may hold any finite value
+            sitk.WriteImage(grid((8, 9, 11)), str(out / "pair__side.nii.gz"))
+            assert "error" in run.submitted(case, out, False)[0]
+            (out / "pair__side.nii.gz").write_bytes(b"not an image")  # a failed case, not a failed scoring run
+            assert "error" in run.submitted(case, out, False)[0]
+            # a label map holds whole numbers within int32's range, whatever its type
+            flaw = corpus.label_map_flaw
+            assert flaw(np.array([0, 2**31 - 1], np.uint64)) is None and flaw(np.array([2.0, 7.0])) is None
+            assert flaw(np.array([3, 2**31], np.uint64)) and flaw(np.array([np.inf], np.float32))
+        finally:
+            run.descriptor = saved
 def test_an_empty_list_of_cases_is_no_case_at_all():
     # a dataset with no development pair, tuned on: its empty list must not fall back to the test cases
     import tempfile

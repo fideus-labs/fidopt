@@ -40,6 +40,7 @@ descriptor's ``draw`` states the seed, the count and, when the dataset mixes sou
 import hashlib
 import json
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -108,6 +109,34 @@ def admitted(dataset: str) -> bool:
 def task(info: dict) -> str:
     """The task a dataset's descriptor or a method's method.json names: ``registration`` unless it says otherwise."""
     return info.get("task", "registration")
+
+
+#: The two usage lines every prepare.py's docstring holds (CONTRIBUTING.md, "Build"), a description after them at most
+PREPARE_USAGE = (r"^ {4}python prepare\.py RAW OUT \[CASE \.\.\.\](?: +\S.*)?$",
+                 r"^ {4}python prepare\.py --pool OUT(?: {2,}\S.*)?$")
+
+
+def standard_prepare(script: Path) -> bool:
+    """Whether a prepare.py has the one interface: the two usage lines in its docstring, as they are."""
+    text = script.read_text()
+    usage = text.split('"""')[1] if '"""' in text else ""
+    return all(re.search(line, usage, re.M) for line in PREPARE_USAGE)
+
+
+#: What a method returns on a case of each task, as a message names it.
+RESULTS = {"registration": "field", "segmentation": "label map", "synthesis": "synthetic image"}
+
+
+def label_map_flaw(values) -> str | None:
+    """Why an array is no label map, or None: a label map holds whole numbers within int32's range."""
+    import numpy as np
+
+    if np.issubdtype(values.dtype, np.floating) and not (np.isfinite(values).all() and np.array_equal(values, np.round(values))):
+        return "it holds values that are not whole numbers"
+    limits = np.iinfo(np.int32)
+    if values.size and (values.min() < limits.min or values.max() > limits.max):
+        return "it holds values out of int32's range"
+    return None
 
 
 def tracks() -> dict:

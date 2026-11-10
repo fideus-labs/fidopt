@@ -156,21 +156,49 @@ do not change, and `fidopt publish` never sends a report. Images leave the machi
 `--scout openai --scout-base-url http://localhost:11434/v1` uses a local model, `--scout mock` runs the loop with no
 model at all. Scout is not on PyPI: `pip install -e '.[scout]'` installs it at the commit `pyproject.toml` pins.
 
-## Score fields computed elsewhere
+## Score results computed elsewhere
 
-For registration, put one field per test case in a folder, named `<case>.nii.gz`:
+Put one result per case in a folder, named `<case>.nii.gz` (a case `<pair>/<side>` as `<pair>__<side>`): for
+registration a field, in the format above; for segmentation a label map in the dataset's label ids (`truth.labels`
+of its descriptor); for synthesis the synthetic image, in the target modality's units. A label map and a synthetic
+image are on the case image's grid.
 
 ```bash
-fidopt score my_method Lung250M --fields /path/to/fields            # the format above, in millimetres
-fidopt score my_method L2R_OASIS --fields /path/to/disp --voxels    # Learn2Reg displacements, in voxels
+fidopt score my_method Lung250M --outputs /path/to/fields           # fields, in millimetres
+fidopt score my_method L2R_OASIS --outputs /path/to/disp --voxels   # Learn2Reg displacements, in voxels
+fidopt score my_method ACDC_Seg --outputs /path/to/maps --dev       # the development cases, as often as needed
 ```
 
-`fidopt score` reads the truth of the cases from your copy of the corpus. The rows go to `results/submitted/`. They
-show accuracy only: time and memory are measured only when the benchmark runs the method itself. On a large dataset a
-field is in millimetres, on a grid that covers the fixed image.
+`fidopt score` reads the truth of the cases from your copy of the corpus and scores every case again each time. The
+rows go to `results/submitted/`, or to `$FIDOPT_DEV/results/submitted/` with `--dev`. They show accuracy only: time
+and memory are measured only when the benchmark runs the method itself. On a large dataset a field is in
+millimetres, on a grid that covers the fixed image.
 
-A scoring server that holds the truth of the test cases, and answers a submission with its line and never a case's
-score, is planned: no server is open yet.
+A `prepare.py` has one interface, so that one command can run any of them:
+
+```bash
+python prepare.py RAW OUT [CASE ...]   # the cases named, by default the descriptor's test and development cases
+python prepare.py --pool OUT           # every case the provider holds, one empty folder each, for the draw
+```
+
+`RAW` is a folder the script keeps what it downloads in, and reads what a provider only gives by hand; `OUT` receives
+one folder a case. It fetches the cases it is given and no more. A script written before this takes other arguments
+before the cases: the descriptor's `"fetch"`, under `source`, names them, `OUT`, `RAW`, or an archive's URL as it is
+(`"fetch": "RAW OUT"`, `"OUT"`, `"https://zenodo.org/... OUT"`), and says by its presence that the script downloads
+its data without an account. `fidopt get <dataset>` then downloads, prepares and builds the dataset's development
+cases in one command, never a test case. Declare `"fetch"` once `fidopt get <dataset> && fidopt verify --dev
+<dataset>` passes on a clean machine.
+
+The development cases a descriptor lists are few, and the same for everyone. `--count N`, on `fidopt build --dev`
+and on `fidopt get`, brings them up to N on your machine, drawn from the provider's cases as `fidopt draw` draws them
+and never a test case. They are listed in `$FIDOPT_DEV/<dataset>/development.json`, not in the repository, and
+`run --dev`, `score --dev`, `table --dev` and `tune` take them in. `--train --avoid FILE`, on either command, builds
+the cases a method may train on into `$FIDOPT_TRAIN`: neither test nor development, nor held out by the draw, nor in
+FILE, the cases that share a subject with a test or development case, which only a person can name.
+
+`fidopt submit my_method <dataset> --outputs DIR --server URL` sends the same files to a scoring server that holds
+the truth of the test cases and answers with the line, never a case's score: a field within 0.01 mm, a label map and
+a synthetic image without loss. An account scores a dataset three times in 30 days. No public server is open yet.
 
 ## Add a dataset
 

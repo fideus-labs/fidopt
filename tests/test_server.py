@@ -1,4 +1,4 @@
-"""The scoring server and its client, end to end on a small registration dataset: `python -m pytest tests/test_server.py`."""
+"""The scoring server and its client, end to end on small datasets of each task: `python -m pytest tests/test_server.py`."""
 import contextlib
 import datetime
 import io
@@ -147,3 +147,88 @@ def test_a_field_is_sent_within_its_tolerance():
         import zarr
         sent = zarr.open_array(str(submit.store(Path(f"{scratch}/f.nii.gz"), Path(scratch) / "f.zarr")))[:]
     assert sent.shape == values.shape and np.abs(sent - values).max() <= submit.TOLERANCE
+
+
+def test_a_label_map_and_a_synthetic_image_through_the_server_score_as_they_do_locally(monkeypatch):
+    """A segmentation and a synthesis take their results through the server as a registration does: the line it answers
+    is the one fidopt score gives on this machine, the label map and the image sent without loss."""
+    with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+        root = Path(folder)
+        repository, image = root / "repository", grid((16, 18, 20)) - 1000  # air, and a body of soft tissue within
+        image[3:13, 3:15, 3:17] = 40
+        (repository / "methods").mkdir(parents=True)
+        shutil.copy(corpus.REPOSITORY / "datasets" / "structures.json", root / "structures.json")
+        labels = sitk.Image(image.GetSize(), sitk.sitkUInt8)
+        labels.CopyInformation(image)
+        labels[4:10, 5:11, 6:12] = 1
+        rng = np.random.default_rng(0)
+        specs = {"Seg": ({"task": "segmentation", "modalities": ["ct"], "truth": {"labels": {"1": "liver"}, "quality": {"labels": "expert"}}},
+                         "truth/labels.nii.gz", labels),
+                 "Syn": ({"task": "synthesis", "modalities": ["mr", "ct"], "truth": {"dynamic_range": 1000.0}}, "truth/target.nii.gz", image)}
+        for name, (spec, truth, value) in specs.items():
+            (repository / "datasets" / name).mkdir(parents=True)
+            shutil.copy(root / "structures.json", repository / "datasets" / "structures.json")
+            (repository / "datasets" / name / "dataset.json").write_text(json.dumps({
+                "title": name, "anatomy": "abdomen", "setting": "x", "aligned": True, "origin": [], "cases": ["c1", "c2"],
+                "source": {"layout": {}}, **spec}))
+            for index, case in enumerate(("c1", "c2")):
+                (root / "data" / name / case / "truth").mkdir(parents=True)
+                sitk.WriteImage(image, str(root / "data" / name / case / "image.nii.gz"))
+                sitk.WriteImage(value, str(root / "data" / name / case / truth))
+                result = sitk.Cast(value, sitk.sitkFloat32) + float(index)  # a second case off the truth
+                if name == "Syn":
+                    noise = sitk.GetImageFromArray(rng.normal(0, 7, image.GetSize()[::-1]).astype(np.float32))
+                    noise.CopyInformation(image)
+                    result = result + noise
+                (root / "outputs" / name).mkdir(parents=True, exist_ok=True)
+                sitk.WriteImage(result, str(root / "outputs" / name / f"{case}.nii.gz"))
+        keys = ("FIDOPT_DATA", "FIDOPT_SERVER", "FIDOPT_RESULTS")
+        saved = build.REPOSITORY, corpus.REPOSITORY, run.METHODS, server.REPOSITORY, {k: os.environ.get(k) for k in keys}
+        build.REPOSITORY = corpus.REPOSITORY = server.REPOSITORY = repository
+        run.METHODS = repository / "methods"
+        os.environ.update(FIDOPT_DATA=str(root / "data"), FIDOPT_SERVER=str(root / "server"), FIDOPT_RESULTS=str(root / "results"))
+        monkeypatch.setattr(server, "account", {"tok-a": "alice"}.__getitem__)
+        monkeypatch.setenv("HF_TOKEN", "tok-a")
+        try:
+            client = TestClient(server.app())
+            for name, measures in (("Seg", ("dice", "sdice")), ("Syn", ("mae", "psnr", "ssim"))):
+                rows = json.loads(run.run("elsewhere", name, None, "cpu", "local", 0, root / "outputs" / name).read_text())
+                local = tables.line(name, "elsewhere", {row["case"]: row for row in rows})
+                line = submit.submit("elsewhere", name, root / "outputs" / name, "http://testserver", session=client, wait=0.05)
+                assert line["cases"] == 2 and line["failed"] == 0 and all(local[k] is not None for k in measures), local
+                for key in measures:
+                    assert abs(line[key] - local[key]) < 1e-6, (name, key, line[key], local[key])
+            # a label map of the right size on another spacing is refused before its scoring, as fidopt score refuses it
+            (root / "stretched").mkdir()
+            for case in ("c1", "c2"):
+                stretched = sitk.ReadImage(str(root / "outputs" / "Seg" / f"{case}.nii.gz"))
+                stretched.SetSpacing([2 * s for s in stretched.GetSpacing()])
+                sitk.WriteImage(stretched, str(root / "stretched" / f"{case}.nii.gz"))
+            scored = len(server.log())
+            with pytest.raises(SystemExit, match="spacing"):
+                submit.submit("elsewhere", "Seg", root / "stretched", "http://testserver", session=client, wait=0.05)
+            assert len(server.log()) == scored  # not counted
+        finally:
+            build.REPOSITORY, corpus.REPOSITORY, run.METHODS, server.REPOSITORY, environment = saved
+            for key, value in environment.items():
+                os.environ.pop(key, None) if value is None else os.environ.update({key: value})
+
+
+def test_a_label_map_and_a_synthetic_image_are_sent_without_loss():
+    image = grid((20, 22, 24))
+    values = np.random.default_rng(0).normal(0, 15, image.GetSize()[::-1]).astype(np.float32)
+    with tempfile.TemporaryDirectory() as scratch:
+        import zarr
+        for kind, array in (("segmentation", np.round(np.abs(values)).astype(np.float32)), ("synthesis", values)):
+            written = sitk.GetImageFromArray(array)
+            written.CopyInformation(image)
+            sitk.WriteImage(written, f"{scratch}/{kind}.nii.gz")
+            sent = zarr.open_array(str(submit.store(Path(f"{scratch}/{kind}.nii.gz"), Path(scratch) / f"{kind}.zarr", kind)))[:]
+            assert np.array_equal(sent, array) and (sent.dtype == np.int32) == (kind == "segmentation")
+        whole = np.round(np.abs(values))  # whole numbers but where infinite: only the finiteness check refuses it
+        infinite = sitk.GetImageFromArray(np.where(whole > 3, np.inf, whole).astype(np.float32))
+        infinite.CopyInformation(image)
+        for refused, wrong in (("fractional.nii.gz", written * 0.5), ("infinite.mha", infinite)):  # nothing is sent
+            sitk.WriteImage(wrong, f"{scratch}/{refused}")  # a MetaImage keeps an infinity a NIfTI file may not
+            with pytest.raises(SystemExit):
+                submit.store(Path(f"{scratch}/{refused}"), Path(scratch) / "refused.zarr", "segmentation")

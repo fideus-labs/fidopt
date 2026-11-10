@@ -101,9 +101,10 @@ place where methods are found and used.
 
 ## For agents
 
-Everything an agent needs is a command: list the problems, fetch the development cases, get scored on them as often
-as needed, submit to the hidden test a limited number of times, read where the method stands next to the baselines.
-`fidopt table <dataset> --json` gives the board: the published scores, read from the
+Everything an agent needs is a command: list the problems (`fidopt datasets --json`), build the development cases,
+get scored on them as often as needed (`fidopt run <method> <dataset> --dev`, `fidopt table <dataset> --dev --json`),
+submit to the hidden test a limited number of times, read where the method stands next to the baselines; the
+`evaluate-method` skill walks that loop. `fidopt table <dataset> --json` gives the board: the published scores, read from the
 [results' one copy](https://huggingface.co/datasets/fideus-labs/fidopt-results) at the revision this repository pins,
 with the agent's own unpublished runs among them. Without fidopt, its Parquet tables read with pandas or DuckDB.
 Skills (`.claude/skills/`, for Claude Code and any agent that reads a `SKILL.md`) follow fidopt's three parts. The
@@ -225,7 +226,8 @@ fidopt table --track lung-ct            # prints a leaderboard
 fidopt site site/ --serve 8090          # the leaderboards as a website, with an image viewer
 ```
 
-Already have displacement fields? `fidopt score my_method Lung250M --fields /path/to/fields` scores them directly.
+Already have results? `fidopt score my_method Lung250M --outputs /path/to/fields` scores them directly: fields, label
+maps or synthetic images, one file a case (CONTRIBUTING.md).
 The rules behind every number are in [PROTOCOL.md](PROTOCOL.md).
 
 ## Get involved

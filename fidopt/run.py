@@ -39,7 +39,7 @@ import psutil
 import SimpleITK as sitk
 
 from . import __version__, evaluation, fields, large, previews, published, store
-from .corpus import REPOSITORY, Case, cases, descriptor, results, task
+from .corpus import REPOSITORY, RESULTS, Case, cases, descriptor, label_map_flaw, results, task
 
 METHODS = REPOSITORY / "methods"
 
@@ -339,22 +339,35 @@ def synthesize(method: str, case: Case, work: Path, gpu: str, timeout: float) ->
     code, cost, log = _launch(method, inputs, work, gpu, timeout)
     if code == 0 and (work / "SYN.nii.gz").exists():
         synthetic = store.read(work / "SYN.nii.gz", sitk.sitkFloat32)
-        if error := _off_grid(synthetic, store.read(case.image), "SYN.nii.gz"):
+        if error := _unfit(synthetic, case, "SYN.nii.gz"):
             return {**cost, "error": error}, None
-        if not np.isfinite(sitk.GetArrayViewFromImage(synthetic)).all():
-            return {**cost, "error": "SYN.nii.gz holds non-finite values"}, None
         return cost, synthetic
     return _failed(cost, code, log, timeout, "synthetic image", "SYN.nii.gz")
 
 
+def _unfit(result: sitk.Image, case: Case, name: str) -> str | None:
+    """Why a label map or a synthetic image cannot be scored: off the case image's grid, or a value that is not finite."""
+    return _off_grid(result, store.read(case.image), name) or \
+        (None if np.isfinite(sitk.GetArrayViewFromImage(result)).all() else f"{name} holds non-finite values")
+
+
 def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image | None]:
-    """The field someone computed for the case, <folder>/<case>.nii.gz: the benchmark's field, or with ``voxels`` a
-    Learn2Reg displacement (voxels along the index axes, as [i, j, k, 3] or as a vector image)."""
-    path = folder / f"{case.name}.nii.gz"
+    """The result someone computed for the case, <folder>/<case>.nii.gz (a case <pair>/<side> as <pair>__<side>): a
+    registration's field, or with ``voxels`` a Learn2Reg displacement (voxels along the index axes, as [i, j, k, 3]
+    or as a vector image); a segmentation's label map in the dataset's label ids (``truth.labels``) or a synthesis's
+    image in the target modality, either on the case image's grid."""
+    path, kind = folder / f"{case.slug}.nii.gz", task(descriptor(case.dataset))
     if not path.exists():
-        return {"error": "no field submitted"}, None
-    fixed = large.grid(case.fixed) if case.large else store.read(case.fixed)
+        return {"error": f"no {RESULTS[kind]} submitted"}, None
     try:
+        if kind != "registration":
+            result = store.read(path, None if kind == "segmentation" else sitk.sitkFloat32)  # a label map as it is stored
+            if error := _unfit(result, case, path.name):
+                raise ValueError(error)
+            if kind == "segmentation" and (flaw := label_map_flaw(sitk.GetArrayViewFromImage(result))):
+                raise ValueError(f"{path.name} is not a label map: {flaw}")
+            return {}, sitk.Cast(result, sitk.sitkInt32) if kind == "segmentation" else result
+        fixed = large.grid(case.fixed) if case.large else store.read(case.fixed)
         if not voxels:
             return {}, fields.read(path, fixed, coarse=case.large)
         if case.large:  # on a grid of its own: in voxels of which grid?
@@ -390,14 +403,16 @@ def work_folder(machine: str, method: str, dataset: str, configuration: dict) ->
 
 
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,
-        source: Path | None = None, voxels: bool = False, images: bool = False, scout=None) -> Path:
+        source: Path | None = None, voxels: bool = False, images: bool = False, scout=None, again: bool = False) -> Path:
     """Append the missing cases to results/<machine>/<method>/<dataset>.json, and run again a case whose row comes
     from another build of it (``built``) or another configuration (``configured``). The fields are computed (or, with
     ``source``, read from that folder) case by case and kept under $FIDOPT_WORK, then the dataset is evaluated in
     one run and the rows written; a run interrupted before that resumes from the fields it kept, and a failed case is
     a row too. With ``images``, a case whose preview image is missing is run again and its row replaced: the image
     and the scores of a result then come from one run. With ``scout`` (a ScoutConfig), each output is also inspected by
-    KonfAI Scout before it is discarded, its report beside the rows (scout.py), and a case without one is run again."""
+    KonfAI Scout before it is discarded, its report beside the rows (scout.py), and a case without one is run again.
+    With ``again``, every case asked for runs again, its row and what an interrupted run kept of it dropped: the method
+    may have changed since."""
     if not source and not applies(method, dataset):
         raise SystemExit(f"{method} does not apply to {dataset} (its method.json names the modalities and anatomy it takes)")
     path = results() / machine / method / f"{dataset}.json"
@@ -407,7 +422,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     from .tasks import TASKS, of  # here, not at the top: tasks binds this module's routes
     task, wanted = of(descriptor(dataset)), cases(dataset, names)
     now, configuration = {case.name: built(case) for case in wanted}, configured()
-    done = {row["case"] for row in rows if reusable(row, now.get(row["case"]), configuration)}
+    done = set() if again else {row["case"] for row in rows if reusable(row, now.get(row["case"]), configuration)}
     if images:  # a preview is kept for a case that is not large and did not fail
         ordinary = {case.name for case in wanted if not case.large}
         done = {r["case"] for r in rows if r["case"] in done and ("error" in r or r["case"] not in ordinary
@@ -425,6 +440,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     pending = [case for case in wanted if case.name not in done]
     for case in pending:  # a report of an output about to be replaced is no longer this case's
         shutil.rmtree(path.with_name(f"{dataset}.scout") / case.name.replace("/", "__"), ignore_errors=True)
+        if again:  # nor what an interrupted run kept of it: the method may have changed since
+            shutil.rmtree(kept / case.slug, ignore_errors=True)
     costs: dict[str, dict] = {}
     # an app's first run on a machine fetches its code, its weights and its environment: once, on a case, not timed
     app = None if source or container() or not (METHODS / method.partition("@")[0] / "method.json").exists() else command(method)[1].get("FIDOPT_APP")
