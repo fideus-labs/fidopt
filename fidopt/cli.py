@@ -3,7 +3,6 @@ import argparse
 import difflib
 import json
 import os
-import re
 import shutil
 import signal
 import socket
@@ -59,7 +58,7 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
     import subprocess  # nosec B404
     import tempfile
 
-    from .corpus import REPOSITORY, descriptor, root
+    from .corpus import REPOSITORY, descriptor, root, standard_prepare
     from .tune import development, grow, keep, pairs_of, trainable, training
     info = descriptor(dataset)
     if "from" in info:  # its cases are another dataset's
@@ -73,7 +72,8 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
         raise SystemExit("--train goes with --avoid FILE: the cases that share a subject with a test or development case, "
                          "one a line (an empty file when none does)")
     print(f"{dataset}: {info.get('licence', info.get('spdx'))}. You download it from its provider, under that licence.", flush=True)
-    work = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())) / "fidopt-prepared" / dataset
+    # absolute: prepare.py runs in its own folder, and reads OUT and RAW from there
+    work = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())).resolve() / "fidopt-prepared" / dataset
     out, raw, pool = work / "out", work / "raw", work / "pool"
     arguments = [str({"OUT": out, "RAW": raw}.get(word, word)) for word in info["source"]["fetch"].split()]
 
@@ -82,8 +82,9 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
         subprocess.run([sys.executable, str(script), *last], check=True, cwd=script.parent)  # nosec B603
 
     if count or train:
-        if not re.search(r"^\s+python prepare\.py --pool OUT\b", script.read_text(), re.M):
-            raise SystemExit(f"{dataset}: its prepare.py does not list the provider's cases yet (--pool OUT)")
+        if not standard_prepare(script):  # --pool OUT lists every case the provider holds only in the one interface
+            raise SystemExit(f"{dataset}: its prepare.py does not have the one interface yet (CONTRIBUTING.md, \"Build\"): "
+                             "it cannot list the provider's cases for --count or --train")
         prepare("--pool", str(pool))
     os.environ["FIDOPT_DATA"] = str(training() if train else development())
     if train:

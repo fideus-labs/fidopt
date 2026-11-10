@@ -457,7 +457,7 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
             printed = out.getvalue().strip().splitlines()[-1]
             # fidopt get does the same from the provider: the dataset's prepare.py lists the pool and fetches the cases
             (repository / "datasets" / "Reg" / "prepare.py").write_text(
-                '"""\n    python prepare.py --pool OUT\n"""\nimport shutil, sys\nfrom pathlib import Path\n'
+                '"""\n    python prepare.py --pool OUT\n    python prepare.py RAW OUT [CASE ...]\n"""\nimport shutil, sys\nfrom pathlib import Path\n'
                 f"source = Path({str(prepared)!r})\n"
                 "if sys.argv[1] == '--pool':\n    [(Path(sys.argv[2]) / c.name).mkdir(parents=True) for c in source.iterdir()]\n"
                 "else:\n    [shutil.copytree(source / c, Path(sys.argv[1]) / c) for c in sys.argv[2:]]\n")
@@ -501,13 +501,8 @@ def test_a_prepare_script_has_the_one_interface():
     """A prepare.py documents ``python prepare.py RAW OUT [CASE ...]`` and ``python prepare.py --pool OUT``
     (CONTRIBUTING.md, "Build"). The scripts written before the rule are listed in datasets/prepare_pending.txt: the
     list only shrinks, a script that conforms leaves it, and no new script enters it."""
-    def conforms(script: Path) -> bool:
-        text = script.read_text()
-        usage = text.split('"""')[1] if '"""' in text else ""
-        return bool(re.search(r"^\s+python prepare\.py RAW OUT \[CASE \.\.\.\]", usage, re.M)
-                    and re.search(r"^\s+python prepare\.py --pool OUT\b", usage, re.M))
     pending = set((REPOSITORY / "datasets" / "prepare_pending.txt").read_text().split())
-    other = {script.parent.name for script in (REPOSITORY / "datasets").glob("*/prepare.py") if not conforms(script)}
+    other = {script.parent.name for script in (REPOSITORY / "datasets").glob("*/prepare.py") if not corpus.standard_prepare(script)}
     assert other <= pending, f"prepare.py with another interface: {sorted(other - pending)}"
     assert pending <= other, f"conform now, to take off datasets/prepare_pending.txt: {sorted(pending - other)}"
 
