@@ -51,7 +51,8 @@ def more_development(dataset: str, pool: list[str], count: int) -> None:
 def get(dataset: str, dev: bool, count: int | None) -> None:
     """Download, prepare and build the dataset's test cases, or its development cases, by its own prepare.py, where
     the descriptor says the script fetches what it prepares (``source.fetch``, its arguments before the cases: OUT
-    the folder it writes one folder a case into, RAW one it keeps what it downloads in). A case already built is kept."""
+    the folder it writes one folder a case into, RAW one it keeps what it downloads in, an archive's URL as it is).
+    A case already built is kept."""
     import shutil
     import subprocess  # nosec B404
     import tempfile
@@ -69,7 +70,7 @@ def get(dataset: str, dev: bool, count: int | None) -> None:
     print(f"{dataset}: {info.get('licence', info.get('spdx'))}. You download it from its provider, under that licence.", flush=True)
     work = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())) / "fidopt-prepared" / dataset
     out, raw = work / "out", work / "raw"
-    arguments = [str({"OUT": out, "RAW": raw}[word]) for word in info["source"]["fetch"].split()]
+    arguments = [str({"OUT": out, "RAW": raw}.get(word, word)) for word in info["source"]["fetch"].split()]
 
     def prepare(*last: str) -> None:
         raw.mkdir(parents=True, exist_ok=True)

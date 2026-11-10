@@ -477,6 +477,18 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
         [("elsewhere", 4, 4), ("identity", 4, 4), ("zero", 4, 4)]
 
 
+def test_a_dataset_fetched_by_a_command_names_what_its_script_takes():
+    """``source.fetch`` holds the arguments prepare.py takes before the cases: OUT once, RAW or an archive's URL at
+    most, on a dataset that holds its own cases, open to anyone."""
+    for name in datasets():
+        info = descriptor(name)
+        if fetch := info.get("source", {}).get("fetch"):
+            words = fetch.split()
+            assert words.count("OUT") == 1 and all(w in ("OUT", "RAW") or w.startswith("https://") for w in words), (name, fetch)
+            assert "from" not in info and info.get("access", "open") == "open", name
+            assert (REPOSITORY / "datasets" / name / info["source"].get("prepare", "prepare.py")).exists(), name
+
+
 def test_a_result_computed_elsewhere_is_read_whatever_the_task():
     """fidopt score reads <case>.nii.gz for every task (a case <pair>/<side> as <pair>__<side>): a label map in the
     dataset's ids, a synthetic image, each on the case image's grid. A missing or unreadable file, a map with

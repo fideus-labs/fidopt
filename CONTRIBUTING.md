@@ -170,11 +170,20 @@ rows go to `results/submitted/`, or to `$FIDOPT_DEV/results/submitted/` with `--
 and memory are measured only when the benchmark runs the method itself. On a large dataset a field is in
 millimetres, on a grid that covers the fixed image.
 
-`fidopt get <dataset> [--dev]` downloads, prepares and builds a dataset's cases in one command where its descriptor
-declares `"fetch"` under `source`: the arguments its `prepare.py` takes before the case names, `OUT` the folder it
-writes one folder a case into and `RAW` a folder it keeps what it downloads in (`"fetch": "OUT"`, `"RAW OUT"`). Such a
-script fetches the cases it is given, lists every case as an empty folder with `--pool OUT`, and needs no account.
-Declare it once `fidopt get <dataset> --dev && fidopt verify --dev <dataset>` passes on a clean machine.
+A `prepare.py` has one interface, so that one command can run any of them:
+
+```bash
+python prepare.py RAW OUT [CASE ...]   # the cases named, by default the descriptor's test and development cases
+python prepare.py --pool OUT           # every case the provider holds, one empty folder each, for the draw
+```
+
+`RAW` is a folder the script keeps what it downloads in, and reads what a provider only gives by hand; `OUT` receives
+one folder a case. It fetches the cases it is given and no more. A script written before this takes other arguments
+before the cases: the descriptor's `"fetch"`, under `source`, names them, `OUT`, `RAW`, or an archive's URL as it is
+(`"fetch": "RAW OUT"`, `"OUT"`, `"https://zenodo.org/... OUT"`), and says by its presence that the script downloads
+its data without an account. `fidopt get <dataset> [--dev]` then downloads, prepares and builds the dataset's cases
+in one command. Declare `"fetch"` once `fidopt get <dataset> --dev && fidopt verify --dev <dataset>` passes on a
+clean machine.
 
 The development cases a descriptor lists are few, and the same for everyone. `fidopt build <dataset> --from
 /path/to/prepared --dev --development N` brings them up to N on your machine, drawn from the prepared folder as
