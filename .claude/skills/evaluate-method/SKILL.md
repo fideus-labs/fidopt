@@ -29,7 +29,13 @@ licence. A method never runs on a dataset its weights saw (`trained_on` in its `
 
 ## 2. Build the development cases
 
-From the original data: the descriptor says where to download it, the docstring of `datasets/<name>/prepare.py`
+```bash
+fidopt get <name> --dev                              # downloads, prepares and builds them, where the dataset allows it
+fidopt get <name> --dev --development 50             # and more of them, on your machine only (below)
+```
+
+`fidopt get` works where the dataset's `prepare.py` fetches its own data (`source.fetch` in the descriptor); it prints
+the licence you download the data under. Elsewhere it says where the data is, and the steps are by hand: the descriptor says where to download it, the docstring of `datasets/<name>/prepare.py`
 how to call it on the development cases the descriptor lists (`development`). Then:
 
 ```bash
@@ -38,7 +44,8 @@ fidopt verify --dev <name>                           # every file against the re
 ```
 
 A dataset lists few development cases, the same for everyone. For more, on your machine only, prepare more of the
-provider's cases into the same folder (never a test patient's other scans) and ask for a number:
+provider's cases into the same folder (never a test patient's other scans) and ask for a number, or let
+`fidopt get --dev --development N` do both:
 
 ```bash
 fidopt build <name> --from /path/to/prepared --dev --development 50   # drawn with the dataset's seed, never a test case

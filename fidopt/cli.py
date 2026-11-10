@@ -33,6 +33,62 @@ def on_development(dataset: str, wanted: list[str] | None = None) -> list[str]:
     return cases
 
 
+def more_development(dataset: str, pool: list[str], count: int) -> None:
+    """Bring the dataset's development cases up to ``count`` on this machine, drawn from ``pool`` as fidopt draw draws
+    them, never a test case: listed in $FIDOPT_DEV/development.json, the repository's descriptor untouched."""
+    from .corpus import descriptor, development as drawn, development_cases
+    from .tune import development
+    if count <= len(development_cases(dataset)):  # brought up to a number, never down
+        return print(f"{dataset}: {len(development_cases(dataset))} development cases already")
+    listed = development() / "development.json"
+    added = json.loads(listed.read_text()) if listed.exists() else {}
+    added[dataset] = [c for c in drawn(dataset, pool, count) if c not in descriptor(dataset).get("development", [])]
+    development().mkdir(parents=True, exist_ok=True)
+    listed.write_text(json.dumps(added, indent=1) + "\n")
+    print(f"{dataset}: {len(development_cases(dataset))} development cases, {len(added[dataset])} of them added on this machine")
+
+
+def get(dataset: str, dev: bool, count: int | None) -> None:
+    """Download, prepare and build the dataset's test cases, or its development cases, by its own prepare.py, where
+    the descriptor says the script fetches what it prepares (``source.fetch``, its arguments before the cases: OUT
+    the folder it writes one folder a case into, RAW one it keeps what it downloads in). A case already built is kept."""
+    import shutil
+    import subprocess  # nosec B404
+    import tempfile
+
+    from .build import build
+    from .corpus import REPOSITORY, descriptor, development_cases, root
+    info = descriptor(dataset)
+    if "from" in info:  # its cases are another dataset's
+        return get(info["from"]["dataset"], dev, count)
+    script = REPOSITORY / "datasets" / dataset / info["source"].get("prepare", "prepare.py")
+    if not info["source"].get("fetch") or info.get("access", "open") != "open" or (dev and "development_source" in info):
+        raise SystemExit(f"{dataset} is not fetched by a command yet. Its data: {', '.join(info.get('origin', [])[:2])} "
+                         f"(access: {info.get('access', 'open')}). {script} says how to prepare it; then fidopt build "
+                         f"{dataset} --from OUT{' --dev' if dev else ''}.")
+    print(f"{dataset}: {info.get('licence', info.get('spdx'))}. You download it from its provider, under that licence.", flush=True)
+    work = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())) / "fidopt-prepared" / dataset
+    out, raw = work / "out", work / "raw"
+    arguments = [str({"OUT": out, "RAW": raw}[word]) for word in info["source"]["fetch"].split()]
+
+    def prepare(*last: str) -> None:
+        raw.mkdir(parents=True, exist_ok=True)
+        subprocess.run([sys.executable, str(script), *last], check=True, cwd=script.parent)  # nosec B603
+
+    if dev:
+        from .tune import development
+        os.environ["FIDOPT_DATA"] = str(development())
+        if count:
+            prepare("--pool", str(work / "pool"))
+            more_development(dataset, [p.name for p in (work / "pool").iterdir() if p.is_dir()], count)
+    names = [c for c in (development_cases(dataset) if dev else info["cases"]) if not (root() / dataset / c).exists()]
+    if names:
+        prepare(*arguments, *names)
+        build(dataset, out, names, False, None, dev)
+    shutil.rmtree(work, ignore_errors=True)
+    print(f"{dataset}: {len(names)} cases built in {root() / dataset}, the others already there")
+
+
 def dataset_name(name: str) -> str:
     """A dataset of the corpus. A name that is none is refused with the closest ones, not with the list of all."""
     known = datasets()
@@ -67,6 +123,12 @@ def main() -> None:
     p = commands.add_parser("datasets", help="List the datasets: task, test and development cases, licence, title.")
     p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets of this task")
     p.add_argument("--json", action="store_true", help="every field of the list as JSON, for an agent to read")
+
+    p = commands.add_parser("get", help="Download, prepare and build a dataset's cases, where its prepare.py fetches them.")
+    p.add_argument("dataset", type=dataset_name, metavar="DATASET")
+    p.add_argument("--dev", action="store_true", help="its development cases, into $FIDOPT_DEV (default: its test cases, into $FIDOPT_DATA)")
+    p.add_argument("--development", type=int, metavar="N",
+                   help="with --dev: bring the development cases up to N on this machine first (fidopt build --development)")
 
     p = commands.add_parser("build", help="Build a dataset's cases of the corpus from a prepared folder.")
     p.add_argument("dataset", type=dataset_name, metavar="DATASET")
@@ -209,6 +271,10 @@ def main() -> None:
             print(json.dumps(listed))
         for d in [] if a.json else listed:
             print(f"{d['name']:34s}{d['task']:14s}{d['cases']:>5d} test{d['development']:>4d} dev  {d['spdx'] or '':20s}{d['title'] or ''}")
+    elif a.command == "get":
+        if a.development and not a.dev:
+            parser.error("--development goes with --dev")
+        get(a.dataset, a.dev, a.development)
     elif a.command == "build":
         from .build import build
         from .corpus import descriptor
@@ -219,18 +285,13 @@ def main() -> None:
         layout = info.get("development_source", {}).get("layout") if a.dev else None
         names = a.case or (info["development"] if a.dev else None)
         if a.development:
-            from .corpus import development as drawn, development_cases
+            from .corpus import development_cases
             from .tune import development
             if not a.dev or a.case or a.record or "from" in info:
                 parser.error("--development goes with --dev alone, on a dataset that holds its own cases")
-            pool = [p.name for p in a.source.iterdir() if p.is_dir()]
-            listed = development() / "development.json"
-            added = json.loads(listed.read_text()) if listed.exists() else {}
-            added[a.dataset] = [c for c in drawn(a.dataset, pool, a.development) if c not in info.get("development", [])]
-            listed.write_text(json.dumps(added, indent=1) + "\n")
-            # a case already built is kept; a test patient's other scans are not known here: leave them out of the folder
-            names = [c for c in development_cases(a.dataset) if not (development() / a.dataset / c).exists()]
-            print(f"{a.dataset}: {len(development_cases(a.dataset))} development cases, {len(added[a.dataset])} of them added on this machine")
+            # a test patient's other scans are not known here: leave them out of the folder
+            more_development(a.dataset, [p.name for p in a.source.iterdir() if p.is_dir()], a.development)
+            names = [c for c in development_cases(a.dataset) if not (development() / a.dataset / c).exists()]  # a built case is kept
         build(a.dataset, a.source, names, a.record, layout, a.dev, a.nifti)
     elif a.command == "convert":
         from .build import convert, record_checksums

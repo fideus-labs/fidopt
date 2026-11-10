@@ -170,6 +170,12 @@ rows go to `results/submitted/`, or to `$FIDOPT_DEV/results/submitted/` with `--
 and memory are measured only when the benchmark runs the method itself. On a large dataset a field is in
 millimetres, on a grid that covers the fixed image.
 
+`fidopt get <dataset> [--dev]` downloads, prepares and builds a dataset's cases in one command where its descriptor
+declares `"fetch"` under `source`: the arguments its `prepare.py` takes before the case names, `OUT` the folder it
+writes one folder a case into and `RAW` a folder it keeps what it downloads in (`"fetch": "OUT"`, `"RAW OUT"`). Such a
+script fetches the cases it is given, lists every case as an empty folder with `--pool OUT`, and needs no account.
+Declare it once `fidopt get <dataset> --dev && fidopt verify --dev <dataset>` passes on a clean machine.
+
 The development cases a descriptor lists are few, and the same for everyone. `fidopt build <dataset> --from
 /path/to/prepared --dev --development N` brings them up to N on your machine, drawn from the prepared folder as
 `fidopt draw` draws them and never a test case. They are listed in `$FIDOPT_DEV/development.json`, not in the

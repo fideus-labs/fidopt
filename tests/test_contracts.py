@@ -452,11 +452,27 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
             assert [row["case"] for row in scored] == more and sum("error" in row for row in scored) == 2  # no field for the added
             sys.argv = ["fidopt", "table", "Reg", "--dev", "--json"]
             cli.main()
+            printed = out.getvalue().strip().splitlines()[-1]
+            # fidopt get does the same from the provider: the dataset's prepare.py lists the pool and fetches the cases
+            (repository / "datasets" / "Reg" / "prepare.py").write_text(
+                "import shutil, sys\nfrom pathlib import Path\n"
+                f"source = Path({str(prepared)!r})\n"
+                "if sys.argv[1] == '--pool':\n    [(Path(sys.argv[2]) / c.name).mkdir(parents=True) for c in source.iterdir()]\n"
+                "else:\n    [shutil.copytree(source / c, Path(sys.argv[1]) / c) for c in sys.argv[2:]]\n")
+            fetched = {**json.loads(described), "source": {"layout": layout, "fetch": "OUT"}}
+            (repository / "datasets" / "Reg" / "dataset.json").write_text(json.dumps(fetched))
+            sys.argv = ["fidopt", "get", "Reg", "--dev", "--development", "5"]
+            cli.main()
+            assert corpus.development_cases("Reg")[:4] == more and len(corpus.development_cases("Reg")) == 5
+            assert all((dev / "Reg" / name / "fixed.ome.zarr").exists() for name in corpus.development_cases("Reg")[4:])
+            sys.argv = ["fidopt", "build", "Reg", "--from", str(prepared), "--dev", "--development", "3", "--nifti"]
+            cli.main()
+            assert len(corpus.development_cases("Reg")) == 5  # brought up to a number, never down
         finally:
             corpus.REPOSITORY, run.METHODS, tables.published.rows, sys.argv, environment = saved
             for key, value in environment.items():
                 os.environ.pop(key, None) if value is None else os.environ.update({key: value})
-    board = json.loads(out.getvalue().strip().splitlines()[-1])
+    board = json.loads(printed)
     assert sorted((line["method"], line["cases"], line["of"]) for line in board["Reg"]) == \
         [("elsewhere", 4, 4), ("identity", 4, 4), ("zero", 4, 4)]
 
