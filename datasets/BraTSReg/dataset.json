@@ -60,6 +60,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "OUT",
   "layout": {
    "fixed": "fixed_t1ce.nii.gz",
    "moving": "moving_t1ce.nii.gz",

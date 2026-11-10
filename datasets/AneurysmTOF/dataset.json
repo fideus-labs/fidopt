@@ -87,6 +87,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "OUT",
   "layout": {
    "image": "angio.nii.gz",
    "labels": "aneurysms.nii.gz"
