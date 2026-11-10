@@ -38,6 +38,9 @@ dependencies = [
 [project.optional-dependencies]
 # the scoring server (fidopt server)
 server = ["fastapi", "uvicorn"]
+# KonfAI Scout (fidopt run and tune --scout, scout.py), not on PyPI: the commit of its blind judge and its exports, with
+# the SDKs of its API providers. It installs with a KonfAI at least as recent as itself (the evaluator's pin above is older).
+scout = ["konfai-scout[anthropic,openai] @ git+https://github.com/fideus-labs/KonfAI@dadb377b2c4038e54a1cf45fc52d6605af698881#subdirectory=konfai-scout"]
 
 [project.scripts]
 fidopt = "fidopt.cli:main"
