@@ -153,6 +153,8 @@ def _same(a: object, b: object) -> bool:
 def publish(folder: Path | None = None, drop: bool = False, pin: bool = True) -> str:
     """Send the rows of ``folder`` (this machine's) to the hub, over what it holds, a row replacing that of its case.
     The tables are read back from the commit and compared before anything is pinned or removed. Returns the revision."""
+    if "FIDOPT_RESULTS" in os.environ:  # rows kept apart (a tuning's, a study's) are not the benchmark's
+        raise SystemExit("FIDOPT_RESULTS is set: these rows are kept apart from the benchmark's and are never published")
     folder = folder or results()
     found, records, files = _local(folder)
     if not found:

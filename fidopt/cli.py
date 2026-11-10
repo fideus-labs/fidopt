@@ -2,6 +2,8 @@
 import argparse
 import json
 import os
+import shutil
+import signal
 import socket
 import sys
 from pathlib import Path
@@ -14,6 +16,7 @@ GPU = "cpu" if os.environ.get("CUDA_VISIBLE_DEVICES") == "" else "0"
 
 
 def main() -> None:
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # a stop runs the finally blocks: a container is not left running
     parser = argparse.ArgumentParser(prog="fidopt", description=__doc__)
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -27,6 +30,12 @@ def main() -> None:
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
     p.add_argument("--record", action="store_true", help="write the dataset's checksums into the repository")
     p.add_argument("--dev", action="store_true", help="the dataset's development pairs instead, into $FIDOPT_DEV")
+    p.add_argument("--count", type=int, metavar="N",
+                   help="with --dev: bring the development pairs up to N from the cases of --from, the test cases left as they are")
+    p.add_argument("--avoid", type=Path, metavar="FILE",
+                   help="with --count or --train: cases that may not become development or training, one a line (a test patient's other scans)")
+    p.add_argument("--train", action="store_true",
+                   help="the cases of --from a method may train on instead, into $FIDOPT_TRAIN: neither test, development, held out nor in --avoid")
     p.add_argument("--nifti", action="store_true", help="leave the images as NIfTI instead of writing their OME-Zarr stores")
 
     p = commands.add_parser("convert", help="Rewrite a dataset built as NIfTI as OME-Zarr, in place, each image checked.")
@@ -46,7 +55,15 @@ def main() -> None:
     p.add_argument("dataset", nargs="*", help="default: every dataset")
     p.add_argument("--dev", action="store_true", help="the development pairs in $FIDOPT_DEV instead")
 
-    p = commands.add_parser("run", help="Run a method on a dataset's cases and score it.")
+    scouting = argparse.ArgumentParser(add_help=False)  # KonfAI Scout on the scored outputs (scout.py), for run and tune
+    scouting.add_argument("--scout", metavar="PROVIDER[:MODEL]",
+                          help="also inspect each scored output with KonfAI Scout (anthropic, openai, claude-code, codex or mock, "
+                               "the model after a colon); the reports go beside the rows, a test case's without its truth")
+    scouting.add_argument("--scout-allow-cloud", action="store_true", help="let Scout send images of the cases to a cloud API (refused otherwise)")
+    scouting.add_argument("--scout-max-calls", type=int, default=40, help="the calls an inspection may make to explore (default: 40)")
+    scouting.add_argument("--scout-base-url", help="an OpenAI-compatible server for --scout openai (a local vision model)")
+
+    p = commands.add_parser("run", help="Run a method on a dataset's cases and score it.", parents=[scouting])
     p.add_argument("method", help="methods/<name>, <name>@<variant>, or identity")
     p.add_argument("dataset", choices=datasets())
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
@@ -110,11 +127,9 @@ def main() -> None:
     p.add_argument("--no-fine-tune", action="store_true", help="leave out the fine-tuning check")
     p.add_argument("--out", type=Path, help="write the report as JSON")
 
-    p = commands.add_parser("tune", help="Compare settings of a method on a family's development pairs.")
-    p.add_argument("method")
+    p = commands.add_parser("tune", help="Compare configurations on a family's development pairs.", parents=[scouting])
+    p.add_argument("tries", type=Path, help='a JSON file: {"label": {"method": ..., "set": ["NAME=VALUE"], "apps": ...}}')
     p.add_argument("--family", required=True, help="a family of datasets/families.json")
-    p.add_argument("--try", dest="tries", action="append", required=True, metavar="LABEL=SETTINGS",
-                   help="a setting to compare, given to the adapter as FIDOPT_SETTINGS (repeatable)")
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--timeout", type=float, default=1800, help="seconds a pair may take (default: 1800)")
 
@@ -135,6 +150,10 @@ def main() -> None:
     p.add_argument("--serve", type=int, metavar="PORT", help="then serve it on http://127.0.0.1:PORT until interrupted")
 
     a = parser.parse_args()
+    scout = None
+    if getattr(a, "scout", None):
+        from .scout import config
+        scout = config(a.scout, a.scout_allow_cloud, a.scout_max_calls, a.scout_base_url)
     if a.command == "build":
         from .build import build
         from .corpus import descriptor
@@ -143,7 +162,27 @@ def main() -> None:
             os.environ["FIDOPT_DATA"] = str(development())
         info = descriptor(a.dataset)
         layout = info.get("development_source", {}).get("layout") if a.dev else None
-        build(a.dataset, a.source, a.case or (info["development"] if a.dev else None), a.record, layout, a.dev, a.nifti)
+        names = a.case or (info["development"] if a.dev else None)
+        if a.count and not a.dev:
+            raise SystemExit("--count brings the development pairs up: it goes with --dev")
+        if a.train:
+            from .tune import trainable, training
+            if a.dev or a.case or a.record or a.avoid is None:
+                raise SystemExit("--train goes alone with --avoid FILE: the cases that share a subject with a test or development case, one a line (an empty file when none does)")
+            os.environ["FIDOPT_DATA"] = str(training())
+            names = trainable(a.dataset, [p.name for p in a.source.iterdir() if p.is_dir()], a.avoid.read_text().split())
+            build(a.dataset, a.source, names, False, info.get("development_source", {}).get("layout"), False, a.nifti)
+            for case in (training() / a.dataset).glob("*"):  # a case built before that may no longer be trained on goes
+                if case.is_dir() and not case.name.startswith(".") and case.name not in names:
+                    shutil.rmtree(case)
+        elif a.count:
+            from .tune import development, grow, keep, pairs_of
+            names, built = grow(a.dataset, a.source, a.count, a.avoid.read_text().split() if a.avoid else []), set(pairs_of(a.dataset))
+            # listed only once built, so a case an interrupted build left half made is built again
+            build(a.dataset, a.source, [n for n in names if n not in built or not (development() / a.dataset / n).exists()], a.record, layout, a.dev, a.nifti)
+            keep(a.dataset, names)
+        else:
+            build(a.dataset, a.source, names, a.record, layout, a.dev, a.nifti)
     elif a.command == "convert":
         from .build import convert, record_checksums
         if a.dev:
@@ -163,7 +202,7 @@ def main() -> None:
         sys.exit(0 if check_app(a.candidate, *a.on, a.gpu, not a.no_fine_tune, a.out) else 1)
     elif a.command == "tune":
         from .tune import tune
-        tune(a.method, a.family, dict(t.split("=", 1) for t in a.tries), a.gpu, a.timeout)
+        tune(json.loads(a.tries.read_text()), a.family, a.gpu, a.timeout, scout)
     elif a.command == "draw":
         from .corpus import REPOSITORY, descriptor, development, draw
         info, pool = descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]
@@ -182,7 +221,8 @@ def main() -> None:
         from .run import run
         if a.app:
             os.environ["FIDOPT_RUN_APP"] = "1"
-        run(a.method, a.dataset, a.case, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout, images=a.images)
+        run(a.method, a.dataset, a.case, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout, images=a.images,
+            scout=scout)
     elif a.command == "score":
         from .run import run
         run(a.name, a.dataset, None, "cpu", "submitted", 0, a.fields, a.voxels)

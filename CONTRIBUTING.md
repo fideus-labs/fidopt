@@ -139,6 +139,23 @@ datasets it was configured for (`"datasets"`). Variants are shown next to the le
 Tune your own settings on the development pairs, never on the test pairs: `fidopt build <dataset> --from
 /path/to/cases --dev` builds them into `$FIDOPT_DEV`.
 
+## Inspect results with KonfAI Scout
+
+`fidopt run METHOD DATASET --scout PROVIDER[:MODEL]`, and the same flags on `fidopt tune`, hand each scored output to
+KonfAI Scout (KonfAI's `konfai-scout`) while it is still on disk: a vision model looks at the case slice by slice, zooms
+on what looks off, measures regions with KonfAI Eval and writes down localised defects with their evidence. A
+development case hands Scout its row's scores as the prior evaluation, a test case none; Scout judges blind (its
+default), the model told neither the case's name, nor the method, nor those scores. A case's truth goes to Scout only
+when it is a
+development case, one of its dataset's development pairs or a case read from `$FIDOPT_DEV`, and never when it is one of
+the dataset's test cases: a test case is inspected on its images and the method's output alone. The reports land beside
+the rows under `results/<machine>/<method>/<dataset>.scout/<case>/` (`report.json`, `report.md`, the evidence images)
+with `counts.json`, the report exported at the `counts` level: the verdict and the observations counted by kind, defect
+and severity, the only part of a test case's inspection that may leave the machine. The rows and the published scores
+do not change, and `fidopt publish` never sends a report. Images leave the machine only under `--scout-allow-cloud`;
+`--scout openai --scout-base-url http://localhost:11434/v1` uses a local model, `--scout mock` runs the loop with no
+model at all. Scout is not on PyPI: `pip install -e '.[scout]'` installs it at the commit `pyproject.toml` pins.
+
 ## Score fields computed elsewhere
 
 For registration, put one field per test case in a folder, named `<case>.nii.gz`:
