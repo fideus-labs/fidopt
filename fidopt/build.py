@@ -33,6 +33,11 @@ information), "landmarks" and "landmarks-translation" (least squares on the land
 the centroids of the labels both images hold), "centre" (the centres of label 1 together); their affine forms are
 refused. A transform is computed once and is then part of the repository: building again gives the same files.
 
+The start is then held against the truth once (check), on the case as kept: where it leaves the points the truth pairs
+far apart from where their own translation leaves them (FAR), it is redone, elastix rigid from that translation, in
+the headers. datasets/<name>/alignment/checked.json records every pair's verdict and correction, which every later
+build reads instead of checking again.
+
 A pair aligned by construction (two contrasts of one session, restained sections) can be given a known deformation
 (``"warp"`` in the descriptor): the moving side goes through a smooth, invertible B-spline transform drawn once from the
 case's seed and kept in datasets/<name>/warp/<case>.tfm, and the truth follows it exactly. Its grade is "synthetic":
@@ -152,20 +157,35 @@ def least_squares(x: np.ndarray, y: np.ndarray, affine: bool = False) -> sitk.Tr
     return transform
 
 
-def _centroids(path: Path) -> dict[int, np.ndarray]:
-    """The centroid, in mm, of every label of at least 200 voxels: a few stray voxels are no organ."""
+def _centroids(path: Path, whole: bool = False) -> dict[int, np.ndarray]:
+    """The centroid, in mm, of every label of at least 200 voxels (a few stray voxels are no organ); with ``whole``,
+    only of those that touch no face of the image, since the centroid of a label the field of view cuts is that of its
+    visible part. A store is read at its finest level within large.MAX_VOXELS."""
+    if store.stored(path):
+        from . import large
+        image = large.read(path, large.level(path, large.MAX_VOXELS))
+    else:
+        image = sitk.ReadImage(str(path))
     shapes = sitk.LabelShapeStatisticsImageFilter()
-    shapes.Execute(sitk.ReadImage(str(path)))
-    return {k: np.array(shapes.GetCentroid(k)) for k in shapes.GetLabels() if shapes.GetNumberOfPixels(k) >= 200}
+    shapes.Execute(sitk.Cast(image, sitk.sitkUInt32))
+    size, n = image.GetSize(), image.GetDimension()
+    inside = lambda box: all(0 < box[i] and box[i] + box[n + i] < size[i] for i in range(n))
+    return {k: np.array(shapes.GetCentroid(k)) for k in shapes.GetLabels()
+            if shapes.GetNumberOfPixels(k) >= 200 and (not whole or inside(shapes.GetBoundingBox(k)))}
+
+
+def _kept(dataset: str) -> Path:
+    """Where a dataset's starts are kept: in the repository for the corpus's test and development cases, beside the
+    training cases for one built to train on."""
+    training = os.environ.get("FIDOPT_TRAIN") and root() == Path(os.environ["FIDOPT_TRAIN"])
+    return root() / dataset / ".alignment" if training else REPOSITORY / "datasets" / dataset / "alignment"
 
 
 def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform:
     """The case's transform, fixed point -> moving point; computed from the case as built on its own grids and
-    written when it is not there yet: in the repository for the corpus's test and development cases, beside the training
-    cases for one built to train on."""
+    written when it is not there yet (_kept)."""
     info = descriptor(dataset)
-    training = os.environ.get("FIDOPT_TRAIN") and root() == Path(os.environ["FIDOPT_TRAIN"])
-    kept = root() / dataset / ".alignment" if training else REPOSITORY / "datasets" / dataset / "alignment"
+    kept = _kept(dataset)
     path = kept / f"{name}.tfm"
     if not path.exists():
         path.parent.mkdir(exist_ok=True)
@@ -316,7 +336,7 @@ ROTATIONS = [r for r in (np.array(p) * s for p in itertools.permutations(np.eye(
              if np.linalg.det(r) > 0]
 
 
-def _elastix_alignment(fixed: Path, moving: Path, how: str, modalities: list[str]) -> sitk.Transform:
+def _elastix_alignment(fixed: Path, moving: Path, how: str, modalities: list[str], given: np.ndarray | None = None) -> sitk.Transform:
     """The starting alignment from the intensities alone: elastix, Mattes mutual information inside each image's body
     (``body``), a translation ("elastix-translation") or a rigid transform ("elastix-rigid") over four resolutions,
     run from each of the ``starts``; the run kept has the highest product of its bodies' overlap and the excess over 1
@@ -328,6 +348,7 @@ def _elastix_alignment(fixed: Path, moving: Path, how: str, modalities: list[str
     body's centre, the bodies' centres together (two specimens in holders, turned by 90 or 180 degrees, which mutual
     information alone turns 15 to 20 degrees at most), and keeps the run whose densest parts overlap most (``_dense``):
     when a block of resin fills both fields of view, the bodies' overlap tells no orientation from another.
+    ``given`` (moving point - fixed point) is then the only start (check: the truth's translation).
     A colour image is registered as the mean of its components."""
     home, rigid, oriented = _elastix(), how.startswith("elastix-rigid"), how.endswith("-oriented")
     images = [sitk.Cast(fields.grey(sitk.ReadImage(str(path))), sitk.sitkFloat32) for path in (fixed, moving)]
@@ -359,7 +380,7 @@ def _elastix_alignment(fixed: Path, moving: Path, how: str, modalities: list[str
     turns = [sitk.Euler3DTransform(centre_m.tolist()) for _ in ROTATIONS] if oriented else []
     for turn, r in zip(turns, ROTATIONS):
         turn.SetMatrix(r.ravel().tolist())  # x -> c + R (x - c), about the moving body's centre
-    plans = ([(turn, centre_m - centre_f) for turn in turns] if oriented
+    plans = ([(turn, centre_m - centre_f) for turn in turns] if oriented else [(None, given)] if given is not None
              else [(None, start) for start in starts(images[0], images[1], masks, not how.endswith("-centred"))])
     runs = []
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
@@ -496,11 +517,22 @@ def _move(folder: Path, fixed: sitk.Image, transform: sitk.Transform) -> None:
 
 
 def align(dataset: str, name: str, folder: Path, how: str) -> None:
-    """Align the moving side of a built case through its transform T in the headers alone: the moving image, its mask,
-    label maps and ignore region keep their voxels and their own grid, their origin and direction moved so that what
-    sat at y sits at T^-1(y); a landmark y of the old one sits at T^-1(y). Nothing is resampled."""
-    transform = alignment(dataset, name, folder, how)
-    for path in [folder / "moving.nii.gz", *_moving_maps(folder)]:
+    """Align the moving side of a built case through its transform (place)."""
+    place(folder, alignment(dataset, name, folder, how))
+
+
+def place(folder: Path, transform: sitk.Transform) -> None:
+    """The moving side of a case moved by a rigid transform T (fixed point -> moving point) in the headers alone: the
+    moving image, its mask, label maps and ignore region keep their voxels and their own grid, their origin and
+    direction moved so that what sat at y sits at T^-1(y); a landmark y of the old one sits at T^-1(y). Nothing is
+    resampled: a store has only its stated geometry rewritten (large.place)."""
+    stored = (folder / f"moving{store.SUFFIX}").exists()
+    for path in [folder / f"moving{store.SUFFIX if stored else '.nii.gz'}", *_moving_maps(folder, store.SUFFIX if stored else ".nii.gz")]:
+        if stored:
+            from . import large
+            geometry = large.grid(path)
+            large.place(path, *placed(geometry.origin, geometry.GetDirection(), transform, _rotation(transform, len(geometry.size))))
+            continue
         image = sitk.ReadImage(str(path))
         origin, direction = placed(image.GetOrigin(), image.GetDirection(), transform, _rotation(transform, image.GetDimension()))
         image.SetOrigin(origin), image.SetDirection(direction)
@@ -509,6 +541,103 @@ def align(dataset: str, name: str, folder: Path, how: str) -> None:
     if points.exists():
         inverse = transform.GetInverse()
         np.savetxt(points, [inverse.TransformPoint(p) for p in np.loadtxt(points, delimiter=",", ndmin=2).tolist()], fmt="%.17g", delimiter=",")
+
+
+#: A start gives way to the truth's when it leaves the truth's points farther apart than the truth's by more than this
+#: (in the dataset's unit) and by more than this factor
+FAR = (10.0, 1.5)
+
+
+def _points(folder: Path) -> tuple[str, np.ndarray, np.ndarray] | None:
+    """Points the truth puts together, fixed and moving, in the case as it stands: its landmarks when it has ten or
+    more, else the centroids of the labels both images hold whole (_centroids) when there are three or more; None
+    otherwise, since a translation brings one or two points together whatever the start: nothing to judge it by."""
+    truth = folder / "truth"
+    if (truth / "fixed_landmarks.csv").exists() and (truth / "fixed_landmarks.csv").stat().st_size:
+        x, y = (np.loadtxt(truth / f"{side}_landmarks.csv", delimiter=",", ndmin=2) for side in ("fixed", "moving"))
+        known = ~(np.isnan(x).any(1) | np.isnan(y).any(1))
+        if known.sum() >= 10:
+            return "landmarks", x[known], y[known]
+    labels = [next(truth.glob(f"{side}_labels.*"), None) for side in ("fixed", "moving")]
+    if all(labels):
+        x, y = (_centroids(path, whole=True) for path in labels)
+        if len(both := sorted(x.keys() & y.keys())) >= 3:
+            return "labels", np.array([x[k] for k in both]), np.array([y[k] for k in both])
+    return None
+
+
+def _apart(x: np.ndarray, y: np.ndarray, transform: sitk.Transform | None = None) -> float:
+    """How far apart, on average, a transform (fixed point -> moving point; none: the case as it stands) leaves the
+    points x and y."""
+    moved = x if transform is None else np.array([transform.TransformPoint(p) for p in x.tolist()])
+    return float(np.linalg.norm(moved - y, axis=1).mean())
+
+
+def _rigid(folder: Path, modalities: list[str], given: np.ndarray) -> sitk.Transform:
+    """elastix's rigid transform (_elastix_alignment) on the case as it stands, from the translation ``given`` alone,
+    as an affine transform (its matrix then its translation); a store is read at its finest level within
+    large.MAX_VOXELS."""
+    with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
+        paths = []
+        for side in ("fixed", "moving"):
+            path = folder / f"{side}{store.SUFFIX}"
+            if path.exists():
+                from . import large
+                sitk.WriteImage(large.read(path, large.level(path, large.MAX_VOXELS)), f"{tmp}/{side}.nii.gz")
+                path = Path(f"{tmp}/{side}.nii.gz")
+            paths.append(path if path.exists() else folder / f"{side}.nii.gz")
+        found = _as_rigid(_elastix_alignment(*paths, "elastix-rigid", modalities, given), len(given))
+    rigid = sitk.AffineTransform(len(given))
+    rigid.SetMatrix(found.GetMatrix()), rigid.SetTranslation(found.GetTranslation())
+    return rigid
+
+
+def checked(folder: Path, modalities: list[str]) -> dict:
+    """The case's start, as it stands, held against the one its truth gives: how far apart it leaves the truth's points
+    on average ("start"), and how far once their least-squares translation brings them together ("truth"). Far from it
+    (FAR), the start is redone: elastix's rigid transform from that translation alone (_rigid), the rotation from the
+    intensities, since a rotation fitted to the points takes in their deformation (breathing) or the differences
+    between two bodies; that translation where elastix drifts far from it again. The record holds the one kept as the
+    "correction" (fixed point -> moving point, after the start), and how far it leaves the points ("corrected")."""
+    found = _points(folder)
+    if found is None:
+        return {"points": None}
+    points, x, y = found
+    shift = sitk.TranslationTransform(x.shape[1], (y - x).mean(0).tolist())
+    start, best = _apart(x, y), _apart(x, y, shift)
+    record = {"points": points, "count": len(x), "start": round(start, 3), "truth": round(best, 3)}
+    far = max(best + FAR[0], FAR[1] * best)
+    if start > far:
+        rigid = _rigid(folder, modalities, (y - x).mean(0))
+        kept = rigid if _apart(x, y, rigid) <= far else shift
+        record |= {"correction": list(kept.GetParameters()), "corrected": round(_apart(x, y, kept), 3),
+                   "by": "elastix-rigid" if kept is rigid else "translation"}
+    return record
+
+
+def check(dataset: str, name: str, folder: Path, fresh: bool = True) -> dict:
+    """The case's start held against its truth (checked) once, the record kept beside the starts in
+    alignment/checked.json, and its correction placed as the start was (place). A case built before its check
+    (``fresh`` false) is corrected only while its points still sit where the recorded start left them: never twice,
+    and also on a copy built before a record made elsewhere."""
+    path = _kept(dataset) / "checked.json"
+    records = json.loads(path.read_text()) if path.exists() else {}
+    if new := name not in records:
+        records[name] = checked(folder, descriptor(dataset)["modalities"])
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
+    record = records[name]
+    if not (correction := record.get("correction")):
+        return record
+    if not (fresh or new):
+        _, x, y = _points(folder)
+        if abs(_apart(x, y) - record["start"]) > abs(_apart(x, y) - record["corrected"]):
+            return record  # already corrected
+    n = {2: 2, 3: 3, 6: 2, 12: 3}[len(correction)]  # a translation, or a rigid transform's matrix then translation
+    transform = sitk.TranslationTransform(n) if len(correction) == n else sitk.AffineTransform(n)
+    transform.SetParameters(correction)
+    place(folder, transform)
+    return record
 
 
 def _seed(*parts) -> np.random.Generator:
@@ -669,6 +798,8 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
             warp_one(dataset, name, root() / dataset / name, info["warp"])
         if not nifti:  # the corpus keeps OME-Zarr: each image written as its store, once it reads back the same
             store.convert(root() / dataset / name)
+        if task(info) == "registration" and not info["aligned"]:  # on the case as kept, as on one built before the check
+            check(dataset, name, root() / dataset / name)
         print(f"{dataset}/{name}", flush=True)
     if record:
         record_checksums(dataset, dev)

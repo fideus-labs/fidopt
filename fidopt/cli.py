@@ -156,6 +156,12 @@ def main() -> None:
     p.add_argument("--record", action="store_true", help="write the dataset's checksums into the repository")
     p.add_argument("--dev", action="store_true", help="the dataset's development pairs instead, in $FIDOPT_DEV")
 
+    p = commands.add_parser("check-start", help="Hold the start of a dataset's built pairs against their truth, in place: each "
+                                                 "pair checked once, its start redone from the truth's translation where it is far from it.")
+    p.add_argument("dataset", nargs="+", type=dataset_name, metavar="DATASET")
+    p.add_argument("--record", action="store_true", help="write the dataset's checksums into the repository")
+    p.add_argument("--dev", action="store_true", help="the dataset's development pairs instead, in $FIDOPT_DEV")
+
     p = commands.add_parser("draw", help="Draw a dataset's test cases with its descriptor's seed, and write them into it.")
     p.add_argument("dataset", type=dataset_name, metavar="DATASET")
     p.add_argument("--from", dest="source", type=Path, required=True, help="the folder that holds one folder per case")
@@ -326,6 +332,24 @@ def main() -> None:
             os.environ["FIDOPT_DATA"] = str(development())
         for dataset in a.dataset:
             convert(dataset, a.dev)
+            if a.record:
+                record_checksums(dataset, a.dev)
+    elif a.command == "check-start":
+        from .build import check, record_checksums
+        from .corpus import descriptor, root, task
+        from .tune import development, pairs_of
+        if a.dev:
+            os.environ["FIDOPT_DATA"] = str(development())
+        for dataset in a.dataset:
+            info = descriptor(dataset)
+            if task(info) != "registration" or info.get("aligned", True) or "from" in info:
+                print(f"{dataset}: no start of the corpus to check")
+                continue
+            for name in pairs_of(dataset) if a.dev else info["cases"]:
+                if not (root() / dataset / name / "truth").exists():  # not built here: nothing to check, nothing recorded
+                    print(f"{dataset}/{name}: not built", flush=True)
+                    continue
+                print(f"{dataset}/{name}: {json.dumps(check(dataset, name, root() / dataset / name, fresh=False))}", flush=True)
             if a.record:
                 record_checksums(dataset, a.dev)
     elif a.command == "compare":

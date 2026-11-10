@@ -253,7 +253,9 @@ Optional keys:
   when one image is cut out of the other. `"elastix-rigid-oriented"` is for 3D images in arbitrary orientation, such
   as two specimens: elastix rigid from each of the 24 axis-aligned rotations of the moving image, the run kept whose
   densest tenth of each body overlaps most. The build writes the start into the moving image's header; nothing is
-  resampled.
+  resampled. It then holds the start against the truth and redoes it from the truth's translation where it is far
+  (PROTOCOL.md, "Alignment"); `datasets/<Name>/alignment/checked.json` keeps each pair's verdict. `fidopt check-start`
+  does the same for pairs built before the check.
 - **Derived datasets.** `"from": {"dataset": "AMOS_CTCT", "images": ["fixed", "moving"]}` makes each image of a
   registration pair a segmentation case, named `<pair>/<side>`, with no file copied; `"labels": "<set>"` takes the
   source's other label set. `"from": {"dataset": ..., "source": "moving", "target": "fixed"}` makes each pair a
