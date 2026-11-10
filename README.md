@@ -5,7 +5,8 @@
 <h1 align="center">fidopt</h1>
 
 <p align="center">
-  <b>Tune your biomedical image registration, segmentation and synthesis method, or find the very best analysis method for your datasets.</b><br>
+  <b>A frictionless research exchange for biomedical imaging.</b><br>
+  Tune your registration, segmentation or synthesis method, or find the very best analysis method for your datasets.<br>
   Run it yourself, or let your agent query it.
 </p>
 
@@ -31,12 +32,26 @@ registered reference reward the registration convention, and registration alone 
 winning challenge entry ([Boussot et al., 2026](https://arxiv.org/abs/2609.29387)). Challenges fix this for one task
 and one round, on one dataset, then close, and what wins them is tuned to that dataset.
 
-This matters more now that experiments are run by agents. An agent that develops a method should be able to ask a
-trusted service how good it is, and iterate, the way a person submits to a challenge, but in a loop.
+David Donoho calls this in-principle reproducibility: after careful reading, and past the steps a paper leaves out,
+someone can eventually get roughly the same result, so results are doubted more often than they are built on
+([Donoho, Harvard Data Science Review 2024](https://doi.org/10.1162/99608f92.b91339ef)). He credits the pace of
+empirical machine learning to something stronger, frictionless reproducibility: three practices that come together as
+open services, each artifact a line of code away. Data is shared. Code is shared, and the whole workflow re-executes.
+Challenges fix a task and a metric, with a public leaderboard. Take one away and the effect is blocked: no common data,
+no code to build on, or no defined task to improve on. Where a community adopts all three, a frictionless research
+exchange forms: people bring code, data and results, take code, data and ideas, and the leaderboard tells everyone what
+works. Biomedical imaging has all three practices, but rarely together, and rarely without friction.
+
+This matters more now that experiments are run by agents. When reproducing a result takes no human effort, a script
+can do all of it. An agent that develops a method should be able to ask a trusted service how good it is, and iterate,
+the way a person submits to a challenge, but in a loop.
 
 ## What fidopt does
 
-It takes the whole evaluation off your hands and keeps it the same for everyone.
+fidopt is built to be that exchange for biomedical image registration, segmentation and synthesis. It puts the three
+practices in one place: a corpus built once, every method's code at a pinned version in an app that re-runs it, and
+challenges that do not close, with one scorer and public leaderboards. It takes the whole evaluation off your hands and
+keeps it the same for everyone.
 
 - **One corpus, built once.** 311 datasets, 3,353 test cases and 2,960 development cases, with official splits where they exist and a seeded draw
   elsewhere, a checksum for every file, no image in two datasets, and every pair aligned the same way for every
@@ -61,6 +76,10 @@ It takes the whole evaluation off your hands and keeps it the same for everyone.
   next to the board and never ranked with it. Across 311 datasets, how much a method owes to one dataset shows.
 - **Methods you can reuse.** A method on the official board is a KonfAI app, published with its line: see below.
 
+Not all the friction is gone. Each dataset keeps its provider's licence and access terms; the test truth stays hidden,
+so that the test remains a test; and the package, the corpus's Hugging Face copy and the app repositories are private
+for now, so there is no public way to submit yet.
+
 ## Three tasks, one set of contracts
 
 | Task | A method receives | It returns | Scored against |
@@ -77,7 +96,7 @@ boards.
 A method that enters the official board comes as a [KonfAI](https://github.com/fideus-labs/KonfAI) app: a
 `Prediction.yml`, the weights, an `app.json`. We run it, score it, and, if its licence and its authors allow,
 publish it next to its line. From there it runs wherever KonfAI runs, with the same command: the command line,
-3D Slicer through SlicerKonfAI, and the browser on WebGPU through KonfAI's Rust engine. The benchmark is also the
+3D Slicer through SlicerKonfAI, and the browser on WebGPU through KonfAI's Rust engine. The exchange is also the
 place where methods are found and used.
 
 ## For agents
@@ -165,8 +184,7 @@ generic 2D registration problems and ranked apart.
 Each baseline runs as a [KonfAI app](https://huggingface.co/fideus-labs/fidopt-registration): the authors' code at a
 pinned version (the network weights checked against their hash), the settings in its `Prediction.yml`, what runs and
 how to cite it in its `app.json`. Each app is checked against a private reference that runs the authors' code
-untouched at the same pin, outside KonfAI (ConvexAdam's app is itk-impact's C++ port at the authors' settings). The
-fidopt app repositories on Hugging Face are private for now.
+untouched at the same pin, outside KonfAI (ConvexAdam's app is itk-impact's C++ port at the authors' settings).
 
 Segmentation baselines are KonfAI apps too, run by `fidopt run konfai_segmentation@<App>`, their labels matched with
 each dataset's structures by name. TotalSegmentator runs twice: the authors' package wrapped
@@ -216,8 +234,8 @@ The rules behind every number are in [PROTOCOL.md](PROTOCOL.md).
   applies to. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Bring a dataset.** A public dataset with a ground truth people made is welcome, especially for anatomies and
   modalities the corpus lacks.
-- **Wrote one of these methods?** Check how we run it in its app's `app.json` and `model.py` on Hugging Face (private
-  for now: ask us for access). If it differs from how you would run it, tell us: we want every baseline at its best.
+- **Wrote one of these methods?** Check how we run it in its app's `app.json` and `model.py` on Hugging Face.
+  If it differs from how you would run it, tell us: we want every baseline at its best.
 - **Spotted a problem?** Open an issue. Every number can be traced back, so every number can be questioned.
 
 ## Acknowledgements
