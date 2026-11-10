@@ -75,6 +75,8 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
     # absolute: prepare.py runs in its own folder, and reads OUT and RAW from there
     work = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())).resolve() / "fidopt-prepared" / dataset
     out, raw, pool = work / "out", work / "raw", work / "pool"
+    for folder in (out, pool):  # what a stopped run prepared goes; what it downloaded (RAW) stays, to be read again
+        shutil.rmtree(folder, ignore_errors=True)
     arguments = [str({"OUT": out, "RAW": raw}.get(word, word)) for word in info["source"]["fetch"].split()]
 
     def prepare(*last: str) -> None:
