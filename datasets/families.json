@@ -138,5 +138,17 @@
  ],
  "hippocampus-inter-subject": [
   "L2R_HippocampusMR"
+ ],
+ "liver-ct-segmentation": [
+  "CHAOS_CT_Seg",
+  "IRCADb01",
+  "MSD_Liver"
+ ],
+ "cbct-ct-synthesis": [
+  "COBRA2026_CBCTCT_Syn",
+  "PsCBCTThorax_Syn"
+ ],
+ "head-mr-ct-synthesis": [
+  "PairedHeadMRCT_Syn"
  ]
 }

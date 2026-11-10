@@ -10,9 +10,12 @@ set -euo pipefail
 TASK=$1
 shift
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"  # methods/konfai_app: one venv for the three tasks
+# FIDOPT_APP_RUNNER and FIDOPT_APP_PYTHON: konfai-apps and the Python beside it, when not the venv here (an image's)
+RUNNER=${FIDOPT_APP_RUNNER:-$HERE/venv/bin/konfai-apps}
+PYTHON=${FIDOPT_APP_PYTHON:-$HERE/venv/bin/python}
 [ -n "${FIDOPT_APP:-}" ] || { echo "the app to run is FIDOPT_APP, which fidopt run sets from method.json" >&2; exit 2; }
 APP=$FIDOPT_APP  # <repository>:<app>; FIDOPT_APPS names a local folder of apps, used for an app it holds
-[ -n "${FIDOPT_APPS:-}" ] && [ -d "$FIDOPT_APPS/${APP#*:}" ] && APP="$FIDOPT_APPS/${APP#*:}"
+NAME=${APP#*:}; [ -n "${FIDOPT_APPS:-}" ] && [ -d "$FIDOPT_APPS/${NAME%%#*}" ] && APP="$FIDOPT_APPS/$NAME"  # an app's folder, its preset kept
 readarray -t SET < <(printf '%s\n' "${FIDOPT_APP_SET:-}" | sed '/^$/d; s/^/--set=/')
 OUT=$(realpath "$2")
 MASK=""
@@ -20,10 +23,10 @@ case "$TASK" in segmentation) MASK="${4:-}" ;; synthesis) MASK="${5:-}" ;; esac
 GPU=()
 [ -n "${CUDA_VISIBLE_DEVICES:-}" ] && GPU=(--gpu 0)
 # the app's manifest, next to the app or from the Hugging Face cache: its inputs, and a segmentation's terminology
-MANIFEST=$("$HERE/venv/bin/python" -c '
+MANIFEST=$("$PYTHON" -c '
 import sys
 from pathlib import Path
-app = sys.argv[1]
+app = sys.argv[1].split("#")[0]  # Name#preset: the manifest is the app's, under Name
 if ":" in app:
     from huggingface_hub import hf_hub_download
     repo, entry = app.rsplit(":", 1)
@@ -31,16 +34,15 @@ if ":" in app:
 else:
     print(Path(app) / "app.json")' "$APP")
 INPUTS=(-i "$(realpath "$1")")
-if [ -n "$MASK" ] && [ "$("$HERE/venv/bin/python" -c 'import json, sys; print(len(json.load(open(sys.argv[1]))["inputs"]))' "$MANIFEST")" -ge 2 ]; then
+if [ -n "$MASK" ] && [ "$("$PYTHON" -c 'import json, sys; print(len(json.load(open(sys.argv[1]))["inputs"]))' "$MANIFEST")" -ge 2 ]; then
     INPUTS+=(-i "$(realpath "$MASK")")
 fi
 # --force-update: the app as published, not the copy the cache kept (konfai-apps reads a cached file as it is).
-# FIDOPT_APP_RUNNER, another runner of konfai-apps' interface (konfai-edge-apps: KonfAI Edge), with FIDOPT_APP_RUNNER_ARGS
-RUNNER=${FIDOPT_APP_RUNNER:-$HERE/venv/bin/konfai-apps}
+# FIDOPT_APP_RUNNER may be another runner of konfai-apps' interface (konfai-edge-apps: KonfAI Edge), with FIDOPT_APP_RUNNER_ARGS
 read -ra MORE <<< "${FIDOPT_APP_RUNNER_ARGS:-}"
 "$RUNNER" infer "$APP" "${INPUTS[@]}" -o "$OUT/app" --tmp-dir "$OUT/tmp" --force-update "${GPU[@]}" "${SET[@]}" "${MORE[@]}"
 # the app's output: one image. A label map comes with its terminology.
-"$HERE/venv/bin/python" - "$TASK" "$MANIFEST" "$OUT" <<'PY'
+"$PYTHON" - "$TASK" "$MANIFEST" "$OUT" <<'PY'
 import json, sys
 from pathlib import Path
 import SimpleITK as sitk
