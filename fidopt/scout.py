@@ -6,8 +6,8 @@
 After the rows are scored, while the outputs are still on disk, each case goes to Scout by its roles. Its truth goes
 with it only for a development case: one of its dataset's development pairs (``tune.pairs_of``), or any case read from
 $FIDOPT_DEV, never one of the dataset's test cases. A test case is inspected on its images and the method's output
-alone. The model is not told the case or the method; a development case also gives it its row's scores as the prior
-evaluation, a test case gives it none. Each report lands under
+alone. A development case hands Scout its row's scores as the prior evaluation, a test case none; Scout judges blind
+(its default), the model told neither the case's name, nor the method, nor those scores. Each report lands under
 ``results/<machine>/<method>/<dataset>.scout/<case>/`` (report.json, report.md, the evidence) with ``counts.json``,
 its export at the ``counts`` level (the verdict, and the observations counted by kind, defect and severity): of a test
 case's inspection, the only part that may leave this machine. The rows and the published scores are untouched, and

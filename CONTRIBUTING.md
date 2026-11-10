@@ -143,9 +143,10 @@ Tune your own settings on the development pairs, never on the test pairs: `fidop
 
 `fidopt run METHOD DATASET --scout PROVIDER[:MODEL]`, and the same flags on `fidopt tune`, hand each scored output to
 KonfAI Scout (KonfAI's `konfai-scout`) while it is still on disk: a vision model looks at the case slice by slice, zooms
-on what looks off, measures regions with KonfAI Eval and writes down localised defects with their evidence. It is told
-neither the case nor the method; a development case also gives it its row's scores as the prior evaluation, a test
-case none. A case's truth goes to Scout only when it is a
+on what looks off, measures regions with KonfAI Eval and writes down localised defects with their evidence. A
+development case hands Scout its row's scores as the prior evaluation, a test case none; Scout judges blind (its
+default), the model told neither the case's name, nor the method, nor those scores. A case's truth goes to Scout only
+when it is a
 development case, one of its dataset's development pairs or a case read from `$FIDOPT_DEV`, and never when it is one of
 the dataset's test cases: a test case is inspected on its images and the method's output alone. The reports land beside
 the rows under `results/<machine>/<method>/<dataset>.scout/<case>/` (`report.json`, `report.md`, the evidence images)
