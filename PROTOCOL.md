@@ -207,9 +207,10 @@ failed case is an empty map.
 where the dataset's mask (or the real image's body) is: the mean absolute error in the target's units, the PSNR and
 the SSIM at the descriptor's dynamic range, with KonfAI's criteria. How the real image was brought onto the source
 image's grid is the dataset's own business, and is not described here (a method could learn it). No image stands in
-for a failed case: the line is incomplete, shown and not ranked, until the case is produced. Where the source and the
-target are one modality (a denoising, a change of contrast), `identity`, the source as given, is the reference line, as
-the zero field is in registration: a method has to beat it. A dataset whose target is a CT may ask
+for a failed case: the line is incomplete, shown and not ranked, until the case is produced. On every synthesis,
+`identity`, the source as given in its own units (of a source of several sequences, the first), is the floor a method
+has to beat, across modalities too: a CBCT as it is against its CT, an MR against a CT. Unlike the zero field, it is
+ranked. A dataset whose target is a CT may ask
 for the anatomy kept (`truth.geometry`): TotalSegmentator's KonfAI port segments the synthetic and the real image,
 and the Dice and HD95 of its structures are shown beside the line, never ranked, the reference being a program's
 reading of the real image.
@@ -300,7 +301,7 @@ cropped and resized images. The organisers' NiftyReg and deeds settings would ha
 | `unigradicon_lungmask`, `multigradicon_lungmask` | same | GPU | same | the authors' lung protocol: images multiplied by their lung masks; lung CT only |
 | `corrfield` | Lung250M-4B `53598ca` | GPU | MIND-SSC, SSD | command-line defaults; lung datasets only |
 | `impact_reg@<preset>` | impact-reg-konfai 1.8.7 | GPU | the preset's | the preset's defaults |
-| `identity` | | | | the zero field: the "no registration" line; in a synthesis within one modality, the source as given |
+| `identity` | | | | the zero field: the "no registration" line; in a synthesis, the source as given |
 
 `fireants` (the FireANTs library with its tutorial settings) is there for cost comparisons, not as a baseline.
 DINO-Reg is not run: its repository has no licence.
@@ -354,8 +355,8 @@ DINO-Reg is not run: its repository has no licence.
   Dice and lower everything else is better), except those the dataset lists as `unranked`. Its rank is the mean of
   those ranks. A line that misses cases is shown but not ranked. The zero field is the reference and is not ranked,
   since its perfect smoothness would put it above methods that actually register; nor is a line that failed on every
-  case, which amounts to the zero field. A method measured on several machines is ranked once, on its latest
-  complete line.
+  case, which amounts to the zero field. A synthesis's source as given is ranked. A method measured on several
+  machines is ranked once, on its latest complete line.
 - **Uncertainty.** A dataset has ten test cases, so many ranks are noise, and the boards say so instead of hiding it.
   Each mean carries its 95% t interval over the cases. Two neighbouring lines are tied when a paired Wilcoxon
   signed-rank test on their cases (two-sided, 5%) does not find the upper one better on the dataset's main measure

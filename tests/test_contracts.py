@@ -588,11 +588,18 @@ def test_a_3d_only_method_stays_off_a_2d_dataset():
     assert run.applies("ants", "FIRE") and not run.applies("deeds", "FIRE") and not run.applies("convexadam_mind", "FIRE")
 
 
-def test_the_source_as_given_is_the_reference_within_one_modality():
-    """``identity`` is a synthesis's reference where the source and the target are one modality (a denoising), and
-    stands nowhere for a failed case: no image does."""
-    assert run.applies("identity", "M4Raw_T2_Syn") and not run.applies("identity", "SynthRAD_BrainMRCT_Syn")
-    assert not run.applies("identity", "BraTS2021_Syn")  # three sequences in, one out: no source to give as it is
+def test_the_source_as_given_is_the_floor_of_every_synthesis():
+    """``identity``, the source as given, is the floor of every synthesis, across modalities too, the first sequence
+    of a source of several; it is ranked, unlike the zero field, and stands nowhere for a failed case: no image does."""
+    import types
+    assert all(run.applies("identity", d) for d in ("M4Raw_T2_Syn", "SynthRAD_BrainMRCT_Syn", "BraTS2021_Syn"))
+    with tempfile.TemporaryDirectory() as tmp:
+        sequences = sitk.Compose([sitk.Image(4, 4, 4, sitk.sitkFloat32) + v for v in (1.0, 2.0, 3.0)])
+        sitk.WriteImage(sequences, str(Path(tmp, "image.nii.gz")))
+        _, out = run.synthesize("identity", types.SimpleNamespace(image=Path(tmp, "image.nii.gz")), Path(tmp), "cpu", 1)
+        assert out.GetNumberOfComponentsPerPixel() == 1 and sitk.GetArrayFromImage(out).max() == 1.0
+    lines = {("identity", "none"): {"cases": 2, "of": 2, "mae": 3.0}, ("m", "x"): {"cases": 2, "of": 2, "mae": 2.0}}
+    assert dict(tables.ranked(lines, zero_ranked=True))[("identity", "none")]["rank"] == 2
     cases = descriptor("M4Raw_T2_Syn")["cases"][:2]
     saved = tables.reference
     try:
