@@ -89,7 +89,7 @@ function datasetCard(dataset) {
   return `<article class="card"><header><h3>${setLink(dataset)}</h3><span>${noun(dataset, set.cases.length)} · ordered on ${keys.map(k => METRIC[k].name).join(" and ")} ${apart(dataset)}</span></header>`
     + (lines.length ? `<table class="mini"><thead><tr><th class="c">#</th><th>Method</th><th class="n">${esc(label(key, dataset))}</th>${reference ? `<th class="n">Change</th>` : ""}`
       + (keys[1] ? `<th class="n">SDlogJ</th>` : "") + `</tr></thead><tbody>`
-      + lines.map(l => `<tr><td class="c">${pos(place(lines, l))}</td><td class="name">${methodLink(l.method)}</td>${cell(l, key)}`
+      + lines.map(l => `<tr><td class="c">${pos(place(lines, l))}</td><td class="name">${methodLink(l.method, dataset)}</td>${cell(l, key)}`
         + `${reference ? `<td class="n">${l === reference ? "" : change(dataset, key, l[key])}</td>` : ""}${keys[1] ? cell(l, "sdlogj") : ""}</tr>`).join("")
       + (reference && reference.rank == null ? `<tr class="ref"><td></td><td>${esc(title("identity", dataset))}</td><td class="n">${shown(key, reference[key])}</td><td></td>`
         + (keys[1] ? `<td class="n">${shown("sdlogj", reference.sdlogj)}</td>` : "") + `</tr>` : "") + `</tbody></table>`
