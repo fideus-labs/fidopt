@@ -489,6 +489,21 @@ def test_a_dataset_fetched_by_a_command_names_what_its_script_takes():
             assert (REPOSITORY / "datasets" / name / info["source"].get("prepare", "prepare.py")).exists(), name
 
 
+def test_a_prepare_script_has_the_one_interface():
+    """A prepare.py documents ``python prepare.py RAW OUT [CASE ...]`` and ``python prepare.py --pool OUT``
+    (CONTRIBUTING.md, "Build"). The scripts written before the rule are listed in datasets/prepare_pending.txt: the
+    list only shrinks, a script that conforms leaves it, and no new script enters it."""
+    def conforms(script: Path) -> bool:
+        text = script.read_text()
+        usage = text.split('"""')[1] if '"""' in text else ""
+        return bool(re.search(r"^\s+python prepare\.py RAW OUT \[CASE \.\.\.\]", usage, re.M)
+                    and re.search(r"^\s+python prepare\.py --pool OUT\b", usage, re.M))
+    pending = set((REPOSITORY / "datasets" / "prepare_pending.txt").read_text().split())
+    other = {script.parent.name for script in (REPOSITORY / "datasets").glob("*/prepare.py") if not conforms(script)}
+    assert other <= pending, f"prepare.py with another interface: {sorted(other - pending)}"
+    assert pending <= other, f"conform now, to take off datasets/prepare_pending.txt: {sorted(pending - other)}"
+
+
 def test_a_result_computed_elsewhere_is_read_whatever_the_task():
     """fidopt score reads <case>.nii.gz for every task (a case <pair>/<side> as <pair>__<side>): a label map in the
     dataset's ids, a synthetic image, each on the case image's grid. A missing or unreadable file, a map with
