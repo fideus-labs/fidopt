@@ -77,6 +77,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "OUT",
   "layout": {
    "image": "flair.nii.gz",
    "labels": "roi.nii.gz"
