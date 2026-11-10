@@ -1,19 +1,19 @@
-"""The scoring server: a test line for fields computed elsewhere, scored against a truth the caller never sees.
+"""The scoring server: a test line for results computed elsewhere, scored against a truth the caller never sees.
 
     fidopt server [--host 127.0.0.1] [--port 8000]   # FIDOPT_DATA: the corpus, with its truth;
                                                       # FIDOPT_SERVER: the server's own folder
 
 An account is a Hugging Face account: the caller's token (``Authorization: Bearer``), resolved by ``whoami``; the
-server keeps nothing of it. A submission names a method and a dataset, then receives one field a test case as a Zarr
-store, ``<case>.zarr``, file by file: a file sent again replaces itself, so an interrupted upload resumes where it
+server keeps nothing of it. A submission names a method and a dataset, then receives one result a test case (a field,
+a label map or a synthetic image, submit.py) as a Zarr store, ``<case>.zarr``, file by file: a file sent again replaces itself, so an interrupted upload resumes where it
 stopped. Once every case is in, it is scored by the benchmark's own evaluation and answered with its line, the means
 over the cases, never a case's score. An account scores a dataset three times in thirty days; a submission refused
-before its scoring (a case missing, a store unreadable, a field off the case's grid) does not count.
+before its scoring (a case missing, a store unreadable, a result off the case's grid) does not count.
 
 The log, one JSON line a scored submission (who, what, when, the hash of every file received, the line, the server's
 commit, KonfAI's version, the corpus' checksums), is the server's record; with FIDOPT_SERVER_LOG_REPO it is copied
 after each submission to that private Hugging Face dataset repository (FIDOPT_SERVER_TOKEN may write there), so
-that losing the machine loses nothing. The fields are deleted once scored. A submission caught scoring by a restart
+that losing the machine loses nothing. The results are deleted once scored. A submission caught scoring by a restart
 opens again, its files kept.
 """
 import datetime
@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
 
-from .corpus import REPOSITORY, cases, datasets, descriptor, task
+from .corpus import REPOSITORY, RESULTS, cases, datasets, descriptor, label_map_flaw, task
 
 CAP, WINDOW = 3, datetime.timedelta(days=30)
 _STORE_FILE = re.compile(r"^(?P<case>[^/]+)\.zarr/(?P<rest>[A-Za-z0-9_./-]+)$")
@@ -93,23 +93,36 @@ def reopen_interrupted() -> None:
             Submission(record["id"]).save({**record, "status": "open"})
 
 
-def field_of(case, store: Path) -> sitk.Image:
-    """The field a store holds, on the case's fixed grid: the array must be the grid's, components last."""
+def result_of(case, path: Path) -> sitk.Image:
+    """The result a store holds, on its case's grid: a field on the fixed grid, components last; a label map of whole
+    numbers or a synthetic image on the case image's grid."""
     import zarr
 
-    array = np.asarray(zarr.open_array(str(store), mode="r")[:], dtype=np.float32)
     from . import store
-    reader = store.geometry(case.fixed)
-    expected = (*reader.GetSize()[::-1], reader.GetDimension())
+
+    kind = task(descriptor(case.dataset))
+    stored = zarr.open_array(str(path), mode="r")
+    array = np.asarray(stored[:])
+    reader = store.geometry(case.fixed if kind == "registration" else case.image)
+    expected = (*reader.GetSize()[::-1], *([reader.GetDimension()] if kind == "registration" else []))
     if array.shape != expected:
-        raise ValueError(f"{case.name}: a field of shape {expected} (the fixed grid, components last) is expected, got {array.shape}")
+        raise ValueError(f"{case.name}: a {RESULTS[kind]} of shape {expected} (the case's grid"
+                         f"{', components last' if kind == 'registration' else ''}) is expected, got {array.shape}")
+    spacing = stored.attrs.get("spacing")
+    if kind != "registration" and (spacing is None or not np.allclose(spacing, reader.GetSpacing(), rtol=1e-4)):
+        raise ValueError(f"{case.name}: a {RESULTS[kind]} on the image's grid is expected, spacing {tuple(reader.GetSpacing())}, "
+                         f"got {spacing}")
+    if kind == "segmentation" and (flaw := label_map_flaw(array) if np.issubdtype(array.dtype, np.integer) else
+                                   f"it holds {array.dtype}, not whole numbers"):
+        raise ValueError(f"{case.name}: not a label map, {flaw}")
+    array = array.astype(np.int32 if kind == "segmentation" else np.float32)
     if not np.isfinite(array).all():
-        raise ValueError(f"{case.name}: the field holds non-finite values")
-    field = sitk.GetImageFromArray(array, isVector=True)
-    field.SetOrigin(reader.GetOrigin())
-    field.SetSpacing(reader.GetSpacing())
-    field.SetDirection(reader.GetDirection())
-    return field
+        raise ValueError(f"{case.name}: the {RESULTS[kind]} holds non-finite values")
+    result = sitk.GetImageFromArray(array, isVector=kind == "registration")
+    result.SetOrigin(reader.GetOrigin())
+    result.SetSpacing(reader.GetSpacing())
+    result.SetDirection(reader.GetDirection())
+    return result
 
 
 def _record_of_the_run() -> dict:
@@ -143,7 +156,7 @@ def copy_log() -> None:
 
 
 def score(identifier: str, gpu: str = "cpu") -> None:
-    """Score a submission whose every case is in: its line, its log entry; the fields deleted. A refusal leaves it
+    """Score a submission whose every case is in: its line, its log entry; the results deleted. A refusal leaves it
     open and uncounted."""
     from . import tables
     from .run import run
@@ -153,17 +166,18 @@ def score(identifier: str, gpu: str = "cpu") -> None:
     with _scoring:
         work = submission.folder / "work"
         try:
-            fields = work / "fields"
-            fields.mkdir(parents=True, exist_ok=True)
+            results = work / "outputs"
+            results.mkdir(parents=True, exist_ok=True)
             for case in cases(record["dataset"]):
-                sitk.WriteImage(field_of(case, submission.stores / f"{case.slug}.zarr"), str(fields / f"{case.name}.nii.gz"))
+                sitk.WriteImage(result_of(case, submission.stores / f"{case.slug}.zarr"), str(results / f"{case.slug}.nii.gz"))
             previous = os.environ.get("FIDOPT_RESULTS")
             os.environ["FIDOPT_RESULTS"] = str(work / "results")  # the server's rows, never the repository's
             try:
-                rows = json.loads(run(record["method"], record["dataset"], None, gpu, "server", 0, fields).read_text())
+                rows = json.loads(run(record["method"], record["dataset"], None, gpu, "server", 0, results, again=True).read_text())
             finally:
                 os.environ.pop("FIDOPT_RESULTS") if previous is None else os.environ.update(FIDOPT_RESULTS=previous)
-            # the line as the boards make it, a failed case counted as unregistered against the repository's zero field
+            # the line as the boards make it: a failed registration counted as unregistered against the repository's zero
+            # field, a failed segmentation as an empty map
             line = tables.line(record["dataset"], record["method"], {row["case"]: row for row in rows})
         except (ValueError, RuntimeError, OSError) as error:
             submission.save({**record, "status": "open", "error": str(error)[-500:]})
@@ -210,7 +224,7 @@ def app(gpu: str = "cpu"):
     def listed() -> dict:
         """The datasets the server scores, and their test cases: what a submission holds."""
         return {name: {"task": task(descriptor(name)), "cases": [case.replace("/", "__") for case in descriptor(name)["cases"]]}
-                for name in datasets() if task(descriptor(name)) == "registration" and descriptor(name).get("cases")}
+                for name in datasets() if descriptor(name).get("cases")}
 
     @server.post("/submissions")
     def create(body: dict, authorization: str | None = Header(None)) -> dict:
@@ -218,8 +232,8 @@ def app(gpu: str = "cpu"):
         method, dataset = str(body.get("method", "")), str(body.get("dataset", ""))
         if not re.fullmatch(r"[A-Za-z0-9_.@-]{1,80}", method):
             raise HTTPException(422, "A method is named with letters, digits and _ . @ -, at most 80.")
-        if dataset not in datasets() or task(descriptor(dataset)) != "registration":
-            raise HTTPException(404, f"No registration dataset '{dataset}' here.")
+        if dataset not in datasets() or not descriptor(dataset).get("cases"):
+            raise HTTPException(404, f"No dataset '{dataset}' here.")
         identifier = uuid.uuid4().hex[:16]
         submission = Submission(identifier)
         submission.stores.mkdir(parents=True)
