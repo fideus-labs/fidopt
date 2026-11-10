@@ -52,7 +52,7 @@ Before writing a dataset, read two committed ones of the same task: `WAWTACE` (s
    the provider holds. It fetches through `datasets/fetch.py`, reads archives by HTTP ranges, pins a version, commit,
    ETag or checksum for every file, and holds no local path and no secret. What a provider only gives by hand is read
    from `RAW`, the script saying which file to put there. Declare `"fetch": "RAW OUT"` under `source` once
-   `fidopt get <Name> --dev && fidopt verify --dev <Name>` passes on a clean machine. `tests/test_contracts.py` refuses
+   `fidopt get <Name> && fidopt verify --dev <Name>` passes on a clean machine. `tests/test_contracts.py` refuses
    a new script with another interface.
 8. **Descriptor.** Every fact from the dataset's own pages, cited in `origin`. Plain, short English: the description
    in one sentence, the split in two or three, each note a few lines on one point (where the truth falls short, how

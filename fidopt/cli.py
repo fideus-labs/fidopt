@@ -64,11 +64,12 @@ def build_whole(dataset: str, source: Path, names: list[str], layout: dict | Non
             raise
 
 
-def get(dataset: str, dev: bool, count: int | None) -> None:
-    """Download, prepare and build the dataset's test cases, or its development cases, by its own prepare.py, where
-    the descriptor says the script fetches what it prepares (``source.fetch``, its arguments before the cases: OUT
-    the folder it writes one folder a case into, RAW one it keeps what it downloads in, an archive's URL as it is).
-    A case already built is kept."""
+def get(dataset: str, count: int | None) -> None:
+    """Download, prepare and build the dataset's development cases into $FIDOPT_DEV, by its own prepare.py, where the
+    descriptor says the script fetches what it prepares (``source.fetch``, its arguments before the cases: OUT the
+    folder it writes one folder a case into, RAW one it keeps what it downloads in, an archive's URL as it is). Never
+    a test case: their truth stays hidden. With ``count``, more development cases first, drawn on this machine. A
+    case already built is kept."""
     import shutil
     import subprocess  # nosec B404
     import tempfile
@@ -76,12 +77,12 @@ def get(dataset: str, dev: bool, count: int | None) -> None:
     from .corpus import REPOSITORY, descriptor, development_cases, root
     info = descriptor(dataset)
     if "from" in info:  # its cases are another dataset's
-        return get(info["from"]["dataset"], dev, count)
+        return get(info["from"]["dataset"], count)
     script = REPOSITORY / "datasets" / dataset / info["source"].get("prepare", "prepare.py")
-    if not info["source"].get("fetch") or info.get("access", "open") != "open" or (dev and "development_source" in info):
+    if not info["source"].get("fetch") or info.get("access", "open") != "open" or "development_source" in info:
         raise SystemExit(f"{dataset} is not fetched by a command yet. Its data: {', '.join(info.get('origin', [])[:2])} "
                          f"(access: {info.get('access', 'open')}). {script} says how to prepare it; then fidopt build "
-                         f"{dataset} --from OUT{' --dev' if dev else ''}.")
+                         f"{dataset} --from OUT --dev.")
     print(f"{dataset}: {info.get('licence', info.get('spdx'))}. You download it from its provider, under that licence.", flush=True)
     work = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())) / "fidopt-prepared" / dataset
     out, raw = work / "out", work / "raw"
@@ -91,19 +92,18 @@ def get(dataset: str, dev: bool, count: int | None) -> None:
         raw.mkdir(parents=True, exist_ok=True)
         subprocess.run([sys.executable, str(script), *last], check=True, cwd=script.parent)  # nosec B603
 
-    if dev:
-        from .tune import development
-        os.environ["FIDOPT_DATA"] = str(development())
-        if count:
-            if not re.search(r"^\s+python prepare\.py --pool OUT\b", script.read_text(), re.M):
-                raise SystemExit(f"{dataset}: its prepare.py does not list the provider's cases yet (--pool OUT): no more "
-                                 "development cases by a command")
-            prepare("--pool", str(work / "pool"))
-            more_development(dataset, [p.name for p in (work / "pool").iterdir() if p.is_dir()], count)
-    names = [c for c in (development_cases(dataset) if dev else info["cases"]) if not (root() / dataset / c).exists()]
+    from .tune import development
+    os.environ["FIDOPT_DATA"] = str(development())
+    if count:
+        if not re.search(r"^\s+python prepare\.py --pool OUT\b", script.read_text(), re.M):
+            raise SystemExit(f"{dataset}: its prepare.py does not list the provider's cases yet (--pool OUT): no more "
+                             "development cases by a command")
+        prepare("--pool", str(work / "pool"))
+        more_development(dataset, [p.name for p in (work / "pool").iterdir() if p.is_dir()], count)
+    names = [c for c in development_cases(dataset) if not (root() / dataset / c).exists()]
     if names:
         prepare(*arguments, *names)
-        build_whole(dataset, out, names, None, dev, False)
+        build_whole(dataset, out, names, None, True, False)
     shutil.rmtree(work, ignore_errors=True)
     print(f"{dataset}: {len(names)} cases built in {root() / dataset}, the others already there")
 
@@ -143,11 +143,11 @@ def main() -> None:
     p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets of this task")
     p.add_argument("--json", action="store_true", help="every field of the list as JSON, for an agent to read")
 
-    p = commands.add_parser("get", help="Download, prepare and build a dataset's cases, where its prepare.py fetches them.")
+    p = commands.add_parser("get", help="Download, prepare and build a dataset's development cases into $FIDOPT_DEV, "
+                                        "where its prepare.py fetches them; never a test case.")
     p.add_argument("dataset", type=dataset_name, metavar="DATASET")
-    p.add_argument("--dev", action="store_true", help="its development cases, into $FIDOPT_DEV (default: its test cases, into $FIDOPT_DATA)")
     p.add_argument("--development", type=int, metavar="N",
-                   help="with --dev: bring the development cases up to N on this machine first (fidopt build --development)")
+                   help="bring the development cases up to N on this machine first, never a test case (fidopt build --development)")
 
     p = commands.add_parser("build", help="Build a dataset's cases of the corpus from a prepared folder.")
     p.add_argument("dataset", type=dataset_name, metavar="DATASET")
@@ -291,9 +291,7 @@ def main() -> None:
         for d in [] if a.json else listed:
             print(f"{d['name']:34s}{d['task']:14s}{d['cases']:>5d} test{d['development']:>4d} dev  {d['spdx'] or '':20s}{d['title'] or ''}")
     elif a.command == "get":
-        if a.development and not a.dev:
-            parser.error("--development goes with --dev")
-        get(a.dataset, a.dev, a.development)
+        get(a.dataset, a.development)
     elif a.command == "build":
         from .build import build
         from .corpus import descriptor

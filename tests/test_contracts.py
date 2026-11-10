@@ -461,7 +461,7 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
                 "else:\n    [shutil.copytree(source / c, Path(sys.argv[1]) / c) for c in sys.argv[2:]]\n")
             fetched = {**json.loads(described), "source": {"layout": layout, "fetch": "OUT"}}
             (repository / "datasets" / "Reg" / "dataset.json").write_text(json.dumps(fetched))
-            sys.argv = ["fidopt", "get", "Reg", "--dev", "--development", "5"]
+            sys.argv = ["fidopt", "get", "Reg", "--development", "5"]
             cli.main()
             assert corpus.development_cases("Reg")[:4] == more and len(corpus.development_cases("Reg")) == 5
             assert all((dev / "Reg" / name / "fixed.ome.zarr").exists() for name in corpus.development_cases("Reg")[4:])

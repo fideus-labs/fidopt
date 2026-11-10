@@ -181,9 +181,9 @@ python prepare.py --pool OUT           # every case the provider holds, one empt
 one folder a case. It fetches the cases it is given and no more. A script written before this takes other arguments
 before the cases: the descriptor's `"fetch"`, under `source`, names them, `OUT`, `RAW`, or an archive's URL as it is
 (`"fetch": "RAW OUT"`, `"OUT"`, `"https://zenodo.org/... OUT"`), and says by its presence that the script downloads
-its data without an account. `fidopt get <dataset> [--dev]` then downloads, prepares and builds the dataset's cases
-in one command. Declare `"fetch"` once `fidopt get <dataset> --dev && fidopt verify --dev <dataset>` passes on a
-clean machine.
+its data without an account. `fidopt get <dataset>` then downloads, prepares and builds the dataset's development
+cases in one command, never a test case. Declare `"fetch"` once `fidopt get <dataset> && fidopt verify --dev
+<dataset>` passes on a clean machine.
 
 The development cases a descriptor lists are few, and the same for everyone. `fidopt build <dataset> --from
 /path/to/prepared --dev --development N` brings them up to N on your machine, drawn from the prepared folder as
