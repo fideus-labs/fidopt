@@ -116,15 +116,16 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
     return out
 
 
-def ranked(lines: dict[tuple[str, str], dict], unranked=()) -> list[tuple[tuple[str, str], dict]]:
+def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = False) -> list[tuple[tuple[str, str], dict]]:
     """The lines ordered by their mean rank over the metrics every ranked line has, ``unranked`` metrics left out.
     One line a method is ranked: its latest complete one, when it was measured on several machines. The zero field is
-    the reference, not a competitor: its perfect regularity would place it above methods that register. A line that
+    the reference, not a competitor: its perfect regularity would place it above methods that register. The source as
+    given (``zero_ranked``, a synthesis) has no such edge: it is ranked, the floor a method has to beat. A line that
     failed on every case is that same zero field under a method's name, and is not ranked either, nor a line without
     the dataset's main measure (the first of ``MAIN`` some line has)."""
     complete = {}
     for key, value in sorted(lines.items(), key=lambda item: item[1].get("date", "")):
-        if value["cases"] == value["of"] and key[0] != "identity" and value.get("failed", 0) < value["of"]:
+        if value["cases"] == value["of"] and (zero_ranked or key[0] != "identity") and value.get("failed", 0) < value["of"]:
             complete = {k: v for k, v in complete.items() if k[0] != key[0]} | {key: value}
     # a line without the dataset's main measure (a row of an older build, scored before its labels) is not ranked
     measure = next((m for m in MAIN if m not in unranked and any(m in v for v in lines.values())), None)
@@ -235,7 +236,8 @@ def board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
     for value in [*tuned.values(), *apart.values()]:
         value.pop("_cases", None)
     rest = {k: v for k, v in lines.items() if k not in tuned and k not in apart}
-    return ranked(rest, descriptor(dataset).get("unranked", ())) + sorted(tuned.items()) + sorted(apart.items())
+    return (ranked(rest, descriptor(dataset).get("unranked", ()), task(descriptor(dataset)) == "synthesis")
+            + sorted(tuned.items()) + sorted(apart.items()))
 
 
 def show(dataset: str) -> None:

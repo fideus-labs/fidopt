@@ -66,8 +66,8 @@ def _segments_any(names: list[str], data: dict) -> bool:
 
 def applies(method: str, dataset: str) -> bool:
     info, data = method_info(method), descriptor(dataset)
-    if method == "identity" and task(data) == "synthesis":  # the source as given: the reference within one modality
-        return len(set(data["modalities"])) == 1 and not data.get("channels")  # one image, not BraTS' three
+    if method == "identity" and task(data) == "synthesis":  # the source as given: the floor of every synthesis
+        return True
     # a synthesis goes from a source to a target, in that order: a model of MR to CT makes no MR of an MR
     fits = (list(data["modalities"]) == list(info["modalities"]) if task(data) == "synthesis"
             else set(data["modalities"]) <= set(info["modalities"])) if "modalities" in info else True
@@ -264,9 +264,11 @@ def segment(method: str, case: Case, work: Path, gpu: str, timeout: float, own: 
 def synthesize(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:
     """The method's synthetic image on the case: the contract gives the image, the folder, the source and the target
     modalities and the mask, and takes back SYN.nii.gz on the image's grid, in the target modality's units. ``identity``
-    is the source as given, where both modalities are one."""
+    is the source as given, in its own units; of a source of several sequences, the first the descriptor names."""
     if method == "identity":
-        return {}, store.read(case.image, sitk.sitkFloat32)
+        image = store.read(case.image)
+        first = sitk.VectorIndexSelectionCast(image, 0) if image.GetNumberOfComponentsPerPixel() > 1 else image
+        return {}, sitk.Cast(first, sitk.sitkFloat32)
     given = work.parent / f"{work.name}_inputs"
     image = channels(case.image, descriptor(case.dataset).get("channels", []), method_info(method).get("channels", []), given)
     inputs = [str(image), str(work), *descriptor(case.dataset)["modalities"], str(store.nifti(case.mask, given) or "")]

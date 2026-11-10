@@ -38,7 +38,7 @@ function placesTable(datasets, lines) {
     + (provisional ? `<th class="n" title="The datasets this method has a complete result on">Datasets</th>` : "")
     + datasets.map(d => `<th class="wrap">${setLink(d)}${SETS[d].admitted ? "" : `<br>${tag(SETS[d].use ?? "restricted", "warn", SETS[d].licence)}`}</th>`).join("") + `</tr></thead>`;
   const row = (line, i) => `<tr><td class="c">${provisional ? `<span class="pos">${i + 1}</span>` : pos(place(lines, line))}</td>`
-    + `<td class="name">${methodLink(line.method)}${device(line.method)}${getApp(line.method)}</td><td class="n${provisional ? " soft" : ""}">${num(meanPlace(line), 2)}${provisional ? "" : range(datasets, line)}</td>`
+    + `<td class="name">${methodLink(line.method, datasets[0])}${device(line.method)}${getApp(line.method)}</td><td class="n${provisional ? " soft" : ""}">${num(meanPlace(line), 2)}${provisional ? "" : range(datasets, line)}</td>`
     + (provisional ? `<td class="n soft">${covered(line)} of ${datasets.length}</td>` : "")
     + datasets.map(d => cellFor(d, line.method, "pl")).join("") + `</tr>`;
   const table = rows => scroll(head + `<tbody>${rows.map(row).join("")}</tbody>`, "places");
@@ -76,7 +76,7 @@ function problemCard(name, datasets, board = leaderboard(datasets)) {
   const track = TRACKS[name], lines = board.filter(l => l.rank != null), rest = board.length - lines.length;
   const n = datasets.length, all = track.datasets.filter(d => SETS[d]?.cases.length).length;
   return `<article class="card"><header><h3><a href="${esc(trackLink(name))}">${esc(track.title)}</a></h3><span>${n} dataset${n === 1 ? "" : "s"}${RESEARCH ? ", research" : n < all ? ` (${all} in research)` : ""} · mean rank</span></header><ol>`
-    + (lines.length ? lines.slice(0, 5).map(l => `<li>${pos(place(lines, l))}${methodLink(l.method)}<b>${num(l.rank, 2)}</b><span></span></li>`).join("")
+    + (lines.length ? lines.slice(0, 5).map(l => `<li>${pos(place(lines, l))}${methodLink(l.method, datasets[0])}<b>${num(l.rank, 2)}</b><span></span></li>`).join("")
       : `<li class="none">No method has results on every dataset here yet.</li>`)
     + `</ol><footer><span>${[lines.length > 5 && `${lines.length - 5} more ranked`, rest && `${rest} incomplete`].filter(Boolean).join(", ")}</span>`
     + `<a href="${esc(trackLink(name))}">Full leaderboard</a></footer></article>`;
@@ -90,8 +90,8 @@ function datasetCard(dataset) {
     + (lines.length ? `<table class="mini"><thead><tr><th class="c">#</th><th>Method</th><th class="n">${esc(label(key, dataset))}</th>${reference ? `<th class="n">Change</th>` : ""}`
       + (keys[1] ? `<th class="n">SDlogJ</th>` : "") + `</tr></thead><tbody>`
       + lines.map(l => `<tr><td class="c">${pos(place(lines, l))}</td><td class="name">${methodLink(l.method)}</td>${cell(l, key)}`
-        + `${reference ? `<td class="n">${change(dataset, key, l[key])}</td>` : ""}${keys[1] ? cell(l, "sdlogj") : ""}</tr>`).join("")
-      + (reference ? `<tr class="ref"><td></td><td>${esc(title("identity", dataset))}</td><td class="n">${shown(key, reference[key])}</td><td></td>`
+        + `${reference ? `<td class="n">${l === reference ? "" : change(dataset, key, l[key])}</td>` : ""}${keys[1] ? cell(l, "sdlogj") : ""}</tr>`).join("")
+      + (reference && reference.rank == null ? `<tr class="ref"><td></td><td>${esc(title("identity", dataset))}</td><td class="n">${shown(key, reference[key])}</td><td></td>`
         + (keys[1] ? `<td class="n">${shown("sdlogj", reference.sdlogj)}</td>` : "") + `</tr>` : "") + `</tbody></table>`
       : `<p class="none">No method has a result on every ${NOUN[set.task]} here yet.</p>`)
     + `<footer><span>${more ? more + " more, not ranked" : ""}</span>${setLink(dataset, "Full table")}</footer></article>`;
@@ -181,7 +181,7 @@ function resultsTable(name) {
   };
   const table = (rows, byMachine) => scroll(head(byMachine) + `<tbody>${rows.map(row(byMachine)).join("")}</tbody>`, "sortable").replace("<table", `<table data-set="${esc(name)}"`);
   const several = machines.length > 1, rankedOnto = Object.keys(METRIC).filter(k => !SHOWN.has(k) && !skipped.includes(k) && top.some(l => l[k] != null));
-  return (top.length ? table([...top, ...(reference ? [reference] : [])], several)
+  return (top.length ? table([...top, ...(reference && reference.rank == null ? [reference] : [])], several)
       : `<p class="small">No method has a result on every ${word} of this dataset yet.</p>` + (reference ? table([reference], false) : ""))
     + (top.length ? `<p class="small">The order averages each method's ranks on ${rankedOnto.map(k => label(k, name)).join(", ")}, so the first one is not always the best in every column. `
       + `± is the 95% interval of the mean over the ${noun(name, set.cases.length)}. Two neighbours are tied when a paired Wilcoxon test on the shared ${word}s `
