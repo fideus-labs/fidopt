@@ -11,8 +11,8 @@
  "variants_only": true,
  "variants": {
   "TotalSegmentator": {
-   "title": "TotalSegmentator (total), the authors' package",
-   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its total task: 117 structures of CT, the nnU-Net ensemble at its own resolution, in an environment of its own.",
+   "title": "TotalSegmentator (total), KonfAI port of the authors' package",
+   "summary": "TotalSegmentator 2.18.0's total task ported to KonfAI, its weights converted: 117 structures of CT, the nnU-Net ensemble at its own resolution.",
    "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator",
    "version": "TotalSegmentator 2.18.0",
    "licence": "Apache-2.0",
@@ -36,8 +36,8 @@
    "structures": ["spleen", "kidney_right", "kidney_left", "gallbladder", "liver", "stomach", "pancreas", "adrenal_gland_right", "adrenal_gland_left", "lung_upper_lobe_left", "lung_lower_lobe_left", "lung_upper_lobe_right", "lung_middle_lobe_right", "lung_lower_lobe_right", "esophagus", "trachea", "thyroid_gland", "small_bowel", "duodenum", "colon", "urinary_bladder", "prostate", "kidney_cyst_left", "kidney_cyst_right", "sacrum", "vertebrae_S1", "vertebrae_L5", "vertebrae_L4", "vertebrae_L3", "vertebrae_L2", "vertebrae_L1", "vertebrae_T12", "vertebrae_T11", "vertebrae_T10", "vertebrae_T9", "vertebrae_T8", "vertebrae_T7", "vertebrae_T6", "vertebrae_T5", "vertebrae_T4", "vertebrae_T3", "vertebrae_T2", "vertebrae_T1", "vertebrae_C7", "vertebrae_C6", "vertebrae_C5", "vertebrae_C4", "vertebrae_C3", "vertebrae_C2", "vertebrae_C1", "heart", "aorta", "pulmonary_vein", "brachiocephalic_trunk", "subclavian_artery_right", "subclavian_artery_left", "common_carotid_artery_right", "common_carotid_artery_left", "brachiocephalic_vein_left", "brachiocephalic_vein_right", "atrial_appendage_left", "superior_vena_cava", "inferior_vena_cava", "portal_vein_and_splenic_vein", "iliac_artery_left", "iliac_artery_right", "iliac_vena_left", "iliac_vena_right", "humerus_left", "humerus_right", "scapula_left", "scapula_right", "clavicula_left", "clavicula_right", "femur_left", "femur_right", "hip_left", "hip_right", "spinal_cord", "gluteus_maximus_left", "gluteus_maximus_right", "gluteus_medius_left", "gluteus_medius_right", "gluteus_minimus_left", "gluteus_minimus_right", "autochthon_left", "autochthon_right", "iliopsoas_left", "iliopsoas_right", "brain", "skull", "rib_left_1", "rib_left_2", "rib_left_3", "rib_left_4", "rib_left_5", "rib_left_6", "rib_left_7", "rib_left_8", "rib_left_9", "rib_left_10", "rib_left_11", "rib_left_12", "rib_right_1", "rib_right_2", "rib_right_3", "rib_right_4", "rib_right_5", "rib_right_6", "rib_right_7", "rib_right_8", "rib_right_9", "rib_right_10", "rib_right_11", "rib_right_12", "sternum", "costal_cartilages"]
   },
   "TotalSegmentator_MR": {
-   "title": "TotalSegmentator (total_mr), the authors' package",
-   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its total_mr task: 50 structures of MR, the nnU-Net ensemble at its own resolution, in an environment of its own.",
+   "title": "TotalSegmentator (total_mr), KonfAI port of the authors' package",
+   "summary": "TotalSegmentator 2.18.0's total_mr task ported to KonfAI, its weights converted: 50 structures of MR, the nnU-Net ensemble at its own resolution.",
    "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_MR",
    "version": "TotalSegmentator 2.18.0",
    "licence": "Apache-2.0",
@@ -116,8 +116,8 @@
    "structures": ["Maxilla & Upper Skull", "Mandible", "Upper Teeth", "Lower Teeth", "Mandibular canal"]
   },
   "TotalSegmentator_lung_vessels": {
-   "title": "TotalSegmentator (lung_vessels), the authors' package",
-   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its lung_vessels task: the airways, their walls and the pulmonary arteries and veins of a chest CT, one nnU-Net at 0.70 x 0.70 x 1.0 mm inside the lungs, in an environment of its own.",
+   "title": "TotalSegmentator (lung_vessels), KonfAI port of the authors' package",
+   "summary": "TotalSegmentator 2.18.0's lung_vessels task ported to KonfAI, its weights converted: the airways, their walls and the pulmonary arteries and veins of a chest CT, one nnU-Net at 0.70 x 0.70 x 1.0 mm inside the lungs.",
    "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_lung_vessels",
    "version": "TotalSegmentator 2.18.0, lung_vessels (Dataset117, v2.5.0-weights)",
    "licence": "Apache-2.0",
@@ -131,8 +131,8 @@
    ]
   },
   "TotalSegmentator_lung_nodules": {
-   "title": "TotalSegmentator (lung_nodules), the authors' package",
-   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its lung_nodules task: the lungs and the lung nodules of a chest CT (BLUEMIND AI's model), one nnU-Net at 1.5 mm inside the lungs, in an environment of its own.",
+   "title": "TotalSegmentator (lung_nodules), KonfAI port of the authors' package",
+   "summary": "TotalSegmentator 2.18.0's lung_nodules task ported to KonfAI, its weights converted: the lungs and the lung nodules of a chest CT (BLUEMIND AI's model), one nnU-Net at 1.5 mm inside the lungs.",
    "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_lung_nodules",
    "version": "TotalSegmentator 2.18.0, lung_nodules (Dataset913, v2.5.0-weights)",
    "licence": "Apache-2.0",
@@ -147,8 +147,8 @@
    ]
   },
   "TotalSegmentator_liver_vessels": {
-   "title": "TotalSegmentator (liver_vessels), the authors' package",
-   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its liver_vessels task: the liver vessels and liver tumours of an abdominal CT, one nnU-Net trained on the Medical Segmentation Decathlon's hepatic vessel task, inside the liver, in an environment of its own.",
+   "title": "TotalSegmentator (liver_vessels), KonfAI port of the authors' package",
+   "summary": "TotalSegmentator 2.18.0's liver_vessels task ported to KonfAI, its weights converted: the liver vessels and liver tumours of an abdominal CT, one nnU-Net trained on the Medical Segmentation Decathlon's hepatic vessel task, inside the liver.",
    "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_liver_vessels",
    "version": "TotalSegmentator 2.18.0, liver_vessels (Dataset008, v2.4.0-weights)",
    "licence": "Apache-2.0",
@@ -163,8 +163,8 @@
    ]
   },
   "TotalSegmentator_kidney_cysts": {
-   "title": "TotalSegmentator (kidney_cysts), the authors' package",
-   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its kidney_cysts task: the cysts of the left and right kidneys of an abdominal CT, one nnU-Net at 1.5 mm around the kidneys, in an environment of its own.",
+   "title": "TotalSegmentator (kidney_cysts), KonfAI port of the authors' package",
+   "summary": "TotalSegmentator 2.18.0's kidney_cysts task ported to KonfAI, its weights converted: the cysts of the left and right kidneys of an abdominal CT, one nnU-Net at 1.5 mm around the kidneys.",
    "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_kidney_cysts",
    "version": "TotalSegmentator 2.18.0, kidney_cysts (Dataset789, v2.5.0-weights)",
    "licence": "Apache-2.0",
@@ -175,8 +175,8 @@
    "structures": ["kidney_cyst_left", "kidney_cyst_right"]
   },
   "TotalSegmentator_pleural_pericard_effusion": {
-   "title": "TotalSegmentator (pleural_pericard_effusion), the authors' package",
-   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its pleural_pericard_effusion task: the lungs with the pleural space, the pleural and the pericardial effusion of a chest CT, one nnU-Net at 1.5 mm around the lungs, in an environment of its own.",
+   "title": "TotalSegmentator (pleural_pericard_effusion), KonfAI port of the authors' package",
+   "summary": "TotalSegmentator 2.18.0's pleural_pericard_effusion task ported to KonfAI, its weights converted: the lungs with the pleural space, the pleural and the pericardial effusion of a chest CT, one nnU-Net at 1.5 mm around the lungs.",
    "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_pleural_pericard_effusion",
    "version": "TotalSegmentator 2.18.0, pleural_pericard_effusion (Dataset315, v2.0.0-weights)",
    "licence": "Apache-2.0",
@@ -190,8 +190,8 @@
    ]
   },
   "TotalSegmentator_trunk_cavities": {
-   "title": "TotalSegmentator (trunk_cavities), the authors' package",
-   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its trunk_cavities task: the abdominal and thoracic cavities, the pericardium and the mediastinum of a CT, one nnU-Net at 1.5 mm, in an environment of its own.",
+   "title": "TotalSegmentator (trunk_cavities), KonfAI port of the authors' package",
+   "summary": "TotalSegmentator 2.18.0's trunk_cavities task ported to KonfAI, its weights converted: the abdominal and thoracic cavities, the pericardium and the mediastinum of a CT, one nnU-Net at 1.5 mm.",
    "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_trunk_cavities",
    "version": "TotalSegmentator 2.18.0, trunk_cavities (Dataset343, v2.5.0-weights)",
    "licence": "Apache-2.0",
@@ -202,8 +202,8 @@
    "structures": ["abdominal_cavity", "thoracic_cavity", "pericardium", "mediastinum"]
   },
   "TotalSegmentator_head_glands_cavities": {
-   "title": "TotalSegmentator (head_glands_cavities), the authors' package",
-   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its head_glands_cavities task: 19 structures of the head, the eyes, optic nerves, salivary glands, pharynx, nasal cavities, auditory canals and palate, one nnU-Net at 0.75 x 0.75 x 1.0 mm inside the skull, in an environment of its own.",
+   "title": "TotalSegmentator (head_glands_cavities), KonfAI port of the authors' package",
+   "summary": "TotalSegmentator 2.18.0's head_glands_cavities task ported to KonfAI, its weights converted: 19 structures of the head, the eyes, optic nerves, salivary glands, pharynx, nasal cavities, auditory canals and palate, one nnU-Net at 0.75 x 0.75 x 1.0 mm inside the skull.",
    "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_head_glands_cavities",
    "version": "TotalSegmentator 2.18.0, head_glands_cavities (Dataset775, v2.3.0-weights)",
    "licence": "Apache-2.0",
@@ -214,8 +214,8 @@
    "structures": ["eye_left", "eye_right", "eye_lens_left", "eye_lens_right", "optic_nerve_left", "optic_nerve_right", "parotid_gland_left", "parotid_gland_right", "submandibular_gland_right", "submandibular_gland_left", "nasopharynx", "oropharynx", "hypopharynx", "nasal_cavity_right", "nasal_cavity_left", "auditory_canal_right", "auditory_canal_left", "soft_palate", "hard_palate"]
   },
   "TotalSegmentator_craniofacial_structures": {
-   "title": "TotalSegmentator (craniofacial_structures), the authors' package",
-   "summary": "TotalSegmentator 2.18.0 as its authors ship it, its craniofacial_structures task: the mandible, teeth, skull, head and the maxillary and frontal sinuses of a head CT, one nnU-Net at 0.5 mm inside the skull, in an environment of its own.",
+   "title": "TotalSegmentator (craniofacial_structures), KonfAI port of the authors' package",
+   "summary": "TotalSegmentator 2.18.0's craniofacial_structures task ported to KonfAI, its weights converted: the mandible, teeth, skull, head and the maxillary and frontal sinuses of a head CT, one nnU-Net at 0.5 mm inside the skull.",
    "source": "https://huggingface.co/fideus-labs/fidopt-segmentation/tree/main/TotalSegmentator_craniofacial_structures",
    "version": "TotalSegmentator 2.18.0, craniofacial_structures (Dataset115, v2.5.0-weights)",
    "licence": "Apache-2.0",

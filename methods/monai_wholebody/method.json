@@ -21,9 +21,7 @@
   "lowres": {
    "title": "3 mm",
    "summary": "The bundle's lower resolution model, trained at 3 mm, for a GPU too small for the 1.5 mm one.",
-   "set": [
-    "highres=false"
-   ]
+   "app": "fideus-labs/fidopt-segmentation:MONAI_WholeBody_Lowres"
   }
  },
  "structures": [
