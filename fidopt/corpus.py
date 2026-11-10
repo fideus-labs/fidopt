@@ -184,6 +184,15 @@ def development(dataset: str, pool: list[str], count: int, avoid: list[str] = ()
             break  # no stratum can give one more without changing the test cases
     return have
 
+def development_cases(dataset: str) -> list[str]:
+    """The dataset's development cases: the descriptor's, the same for everyone, then those this machine added to
+    them ($FIDOPT_DEV/development.json, written by fidopt build --dev --development N)."""
+    official = list(descriptor(dataset).get("development", []))
+    added = Path(os.environ.get("FIDOPT_DEV", "")) / "development.json"
+    local = json.loads(added.read_text()).get(dataset, []) if os.environ.get("FIDOPT_DEV") and added.exists() else []
+    return official + [case for case in local if case not in official]
+
+
 #: A case's files by role, in its own folder; a dataset derived from another names a pair's files instead.
 FILES = {"image": "image.nii.gz", "mask": "mask.nii.gz", "labels": "truth/labels.nii.gz", "ignore": "truth/ignore.nii.gz",
          "target": "truth/target.nii.gz"}

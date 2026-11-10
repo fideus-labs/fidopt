@@ -37,6 +37,16 @@ fidopt build <name> --from /path/to/prepared --dev   # into $FIDOPT_DEV/<name>
 fidopt verify --dev <name>                           # every file against the recorded checksums
 ```
 
+A dataset lists few development cases, the same for everyone. For more, on your machine only, prepare more of the
+provider's cases into the same folder (never a test patient's other scans) and ask for a number:
+
+```bash
+fidopt build <name> --from /path/to/prepared --dev --development 50   # drawn with the dataset's seed, never a test case
+```
+
+They are listed in `$FIDOPT_DEV/development.json`, and every `--dev` command takes them in; the board says how many
+were added, since lines on different cases do not compare.
+
 Members of Fideus Labs download the built copy instead, then link `corpus/<name>/development` to `$FIDOPT_DEV/<name>`:
 `hf download fideus-labs/fidopt --repo-type dataset --include "<name>/development/*" --local-dir corpus`. The test
 cases are built the same way without `--dev`, into `$FIDOPT_DATA`.

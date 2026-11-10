@@ -18,12 +18,12 @@ def on_development(dataset: str, wanted: list[str] | None = None) -> list[str]:
     """Point the corpus and the results at the dataset's development cases and return them, or those of them
     ``wanted``: scored apart from the benchmark's rows, as tune does, no result image sent to the site, and a
     registration's zero field scored again first, the reference its lines are ranked against."""
-    from .corpus import descriptor, task
+    from .corpus import descriptor, development_cases, task
     from .run import run
     from .tune import development
     os.environ["FIDOPT_DATA"], os.environ["FIDOPT_RESULTS"] = str(development()), str(development() / "results")
     os.environ.pop("FIDOPT_RESULT_IMAGES", None)
-    if not (cases := descriptor(dataset).get("development")):  # an empty list would mean the test cases to run()
+    if not (cases := development_cases(dataset)):  # an empty list would mean the test cases to run()
         raise SystemExit(f"{dataset} has no development cases")
     if outside := sorted(set(wanted or []) - set(cases)):
         raise SystemExit(f"not development cases of {dataset}: {', '.join(outside)}")
@@ -74,6 +74,9 @@ def main() -> None:
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
     p.add_argument("--record", action="store_true", help="write the dataset's checksums into the repository")
     p.add_argument("--dev", action="store_true", help="the dataset's development pairs instead, into $FIDOPT_DEV")
+    p.add_argument("--development", type=int, metavar="N",
+                   help="with --dev: bring the development cases up to N on this machine, drawn from the folder's cases as "
+                        "fidopt draw draws them, never a test case; listed in $FIDOPT_DEV/development.json, not in the repository")
     p.add_argument("--nifti", action="store_true", help="leave the images as NIfTI instead of writing their OME-Zarr stores")
 
     p = commands.add_parser("convert", help="Rewrite a dataset built as NIfTI as OME-Zarr, in place, each image checked.")
@@ -214,7 +217,21 @@ def main() -> None:
             os.environ["FIDOPT_DATA"] = str(development())
         info = descriptor(a.dataset)
         layout = info.get("development_source", {}).get("layout") if a.dev else None
-        build(a.dataset, a.source, a.case or (info["development"] if a.dev else None), a.record, layout, a.dev, a.nifti)
+        names = a.case or (info["development"] if a.dev else None)
+        if a.development:
+            from .corpus import development as drawn, development_cases
+            from .tune import development
+            if not a.dev or a.case or a.record or "from" in info:
+                parser.error("--development goes with --dev alone, on a dataset that holds its own cases")
+            pool = [p.name for p in a.source.iterdir() if p.is_dir()]
+            listed = development() / "development.json"
+            added = json.loads(listed.read_text()) if listed.exists() else {}
+            added[a.dataset] = [c for c in drawn(a.dataset, pool, a.development) if c not in info.get("development", [])]
+            listed.write_text(json.dumps(added, indent=1) + "\n")
+            # a case already built is kept; a test patient's other scans are not known here: leave them out of the folder
+            names = [c for c in development_cases(a.dataset) if not (development() / a.dataset / c).exists()]
+            print(f"{a.dataset}: {len(development_cases(a.dataset))} development cases, {len(added[a.dataset])} of them added on this machine")
+        build(a.dataset, a.source, names, a.record, layout, a.dev, a.nifti)
     elif a.command == "convert":
         from .build import convert, record_checksums
         if a.dev:

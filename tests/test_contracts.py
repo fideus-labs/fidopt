@@ -424,6 +424,24 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
                 return False
             assert refused("Empty") and not (dev / "results" / "m" / "zero" / "Empty.json").exists()
             assert refused("Reg", "--case", "t1")  # a test case is not run as a development one
+            # more development cases, built on this machine from the prepared data: listed beside them, the repository's
+            # descriptor untouched, never a test case, and the next development run takes them in
+            prepared, described = root / "prepared", (repository / "datasets" / "Reg" / "dataset.json").read_text()
+            for name in ("t1", "d1", "d2", "e1", "e2", "e3"):
+                shutil.copytree(dev / "Reg" / "d1", prepared / name)
+            layout = {"fixed": "fixed.nii.gz", "moving": "moving.nii.gz", "fixed_labels": "truth/fixed_labels.nii.gz",
+                      "moving_labels": "truth/moving_labels.nii.gz"}
+            (repository / "datasets" / "Reg" / "dataset.json").write_text(json.dumps({**json.loads(described), "source": {"layout": layout}}))
+            described = (repository / "datasets" / "Reg" / "dataset.json").read_text()
+            sys.argv = ["fidopt", "build", "Reg", "--from", str(prepared), "--dev", "--development", "4", "--nifti"]
+            cli.main()
+            more = corpus.development_cases("Reg")
+            assert more[:2] == ["d1", "d2"] and len(more) == 4 and set(more[2:]) < {"e1", "e2", "e3"}
+            assert all((dev / "Reg" / name / "fixed.nii.gz").exists() for name in more)
+            assert (repository / "datasets" / "Reg" / "dataset.json").read_text() == described
+            sys.argv = ["fidopt", "run", "zero", "Reg", "--dev", "--machine", "m", "--gpu", "cpu"]
+            cli.main()
+            assert [row["case"] for row in json.loads(own.read_text())] == more
             computed = root / "computed"  # fields computed elsewhere, scored on the development cases too
             computed.mkdir()
             for name in ("d1", "d2"):
@@ -431,7 +449,7 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
             sys.argv = ["fidopt", "score", "elsewhere", "Reg", "--outputs", str(computed), "--dev"]
             cli.main()
             scored = json.loads((dev / "results" / "submitted" / "elsewhere" / "Reg.json").read_text())
-            assert [row["case"] for row in scored] == ["d1", "d2"]
+            assert [row["case"] for row in scored] == more and sum("error" in row for row in scored) == 2  # no field for the added
             sys.argv = ["fidopt", "table", "Reg", "--dev", "--json"]
             cli.main()
         finally:
@@ -440,7 +458,7 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
                 os.environ.pop(key, None) if value is None else os.environ.update({key: value})
     board = json.loads(out.getvalue().strip().splitlines()[-1])
     assert sorted((line["method"], line["cases"], line["of"]) for line in board["Reg"]) == \
-        [("elsewhere", 2, 2), ("identity", 2, 2), ("zero", 2, 2)]
+        [("elsewhere", 4, 4), ("identity", 4, 4), ("zero", 4, 4)]
 
 
 def test_a_result_computed_elsewhere_is_read_whatever_the_task():
