@@ -240,11 +240,24 @@ def board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
             + sorted(tuned.items()) + sorted(apart.items()))
 
 
-def show(dataset: str) -> None:
-    info, lines = descriptor(dataset), board(dataset)
+def development_board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
+    """The dataset's lines on its development cases, ranked: the rows fidopt run --dev and fidopt tune wrote under
+    $FIDOPT_DEV/results, which $FIDOPT_RESULTS names then. No published row is on it: those are the test cases'."""
+    from .tune import pairs_of  # not at the top: tune reads the tables
+    cases = pairs_of(dataset)
+    if not cases:  # an empty list would mean the test cases to load() and line()
+        return []
+    lines = {key: line(dataset, key[0], rows, cases) for key, rows in load(dataset, cases).items()}
+    return ranked(lines, descriptor(dataset).get("unranked", ()))
+
+
+def show(dataset: str, dev: bool = False) -> None:
+    info, lines = descriptor(dataset), development_board(dataset) if dev else board(dataset)
     columns = [m for m in METRICS if any(m in v for _, v in lines)]
     unit = info.get("unit", "mm")
-    print(f"\n{dataset}: {info['title']} ({len(info['cases'])} test cases"
+    from .tune import pairs_of  # not at the top: tune reads the tables
+    print(f"\n{dataset}: {info['title']} ({len(pairs_of(dataset) if dev else info['cases'])} {'development' if dev else 'test'} cases"
+          + (f", {extra} of them added on this machine" if dev and (extra := len(pairs_of(dataset)) - len(info.get("development", []))) else "")
           + ("" if info.get("aligned", True) else "; aligned by the corpus") + ")")
     print(f"{'method':34s}{'machine':28s}{'cases':>7s}{'failed':>7s}{'rank':>6s}"
           + "".join(f"{METRICS[m][0].replace('mm', unit):>10s}" for m in columns) + f"{'folds %':>9s}{'seconds':>9s}{'RAM GB':>8s}{'GPU GB':>8s}")
