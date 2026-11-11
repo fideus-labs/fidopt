@@ -90,7 +90,7 @@ provider does not deliver aligned gets a start, computed once and written into t
 origin and direction moved; its mask, labels and landmarks follow). A header holds a translation or a rotation, never
 an affine: every deformation, breathing included, is left to the methods.
 
-**The least start that works, from the intensities, never the truth** (`"alignment"` in the descriptor):
+**The least start that works, from the intensities** (`"alignment"` in the descriptor):
 
 - as delivered (`"aligned": true`), when the images already sit together: 62 of the 127 registration datasets, the
   Learn2Reg tasks and the SynthRAD sets among them;
@@ -104,8 +104,21 @@ an affine: every deformation, breathing included, is left to the methods.
 elastix runs on Mattes mutual information inside each image's body (above -500 HU for a CT, above half of Otsu's
 threshold otherwise), from a few starts (the bodies' centres of mass, the images' centres, the ends of the bodies, the
 peak of the cross-correlation), on images reduced to at most 512 voxels an axis, and keeps the run with the best
-overlap of the bodies weighted by their normalised mutual information. A start computed from annotations would leak
-the truth into the pair.
+overlap of the bodies weighted by their normalised mutual information.
+
+**Checked against the truth, redone where it fails.** A start from the intensities can fail: elastix slides a spine
+by a few vertebrae, or matches the wrong ends of two fields of view of different lengths, and a method then measures how
+it survives a bad start rather than how it deforms. Each start is held once against the truth when the pair is built:
+the mean distance it leaves between the points the truth pairs (the landmarks when a pair has ten or more, else the
+centroids of the labels both images hold whole when there are three or more) against the distance left by the
+least-squares translation of those points. When the start leaves them more than 10 farther apart, in the dataset's
+unit (mm on most), and more than 1.5 times as far, it is redone: elastix rigid, from that translation alone, so that the truth only
+takes elastix out of the wrong basin and the rotation comes from the intensities (a rotation fitted to the points
+would take in their deformation, breathing for one, or the differences between two bodies). Where elastix drifts as
+far again, the translation is kept. A start helped by the annotations leaks some of the truth into the pair, so it is
+used only there, and the pair says so: `datasets/<name>/alignment/checked.json` gives each pair's points, the
+distances, which start was kept and its transform, and `fidopt table` counts the starts redone from the truth. A pair
+with fewer points is not checked: one or two points cannot tell a failed start from the deformation itself.
 
 Two datasets differ, and say why in their descriptor: `PelvisLandmarksMRCT` keeps the provider's ANTs rigid
 start, and `SpineUSCT` is a rigid task (`"registration": "rigid"`):
