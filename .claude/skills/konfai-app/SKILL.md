@@ -8,7 +8,7 @@ description: Turn any method that is not KonfAI into a whole KonfAI app - infere
 A wrapped app (`ExternalNet`, `wrap-method`) hands the case to the authors' code: it runs, but does not stream,
 compile, fine-tune or take `--set`. A **port** rewrites the method in KonfAI's terms (network in `model.py`, every
 stage before and after it a KonfAI transform, the authors' defaults as the config's) and proves it gives the authors'
-result. Ports so far: `<App>_Port` in `~/Documents/fidopt-segmentation` and `fidopt-synthesis`, each with a
+result. Ports so far: the apps of `~/Documents/fidopt-segmentation` and `fidopt-synthesis`, each with a
 `REPORT.md`; read the closest one first. Details live beside this file:
 
 - [porting.md](porting.md): what to read in the authors' code, weights, stages, windows, postprocessing, configs.
