@@ -555,7 +555,7 @@ def _points(folder: Path) -> tuple[str, np.ndarray, np.ndarray] | None:
     truth = folder / "truth"
     if all((truth / f"{side}_landmarks.csv").exists() and (truth / f"{side}_landmarks.csv").stat().st_size for side in ("fixed", "moving")):
         x, y = (np.loadtxt(truth / f"{side}_landmarks.csv", delimiter=",", ndmin=2) for side in ("fixed", "moving"))
-        known = ~(np.isnan(x).any(1) | np.isnan(y).any(1)) if x.shape == y.shape else np.zeros(0, bool)
+        known = np.isfinite(x).all(1) & np.isfinite(y).all(1) if x.shape == y.shape else np.zeros(0, bool)
         if known.sum() >= 10:
             return "landmarks", x[known], y[known]
     labels = [next(truth.glob(f"{side}_labels.*"), None) for side in ("fixed", "moving")]
@@ -633,7 +633,10 @@ def check(dataset: str, name: str, folder: Path, fresh: bool = True) -> dict:
         found = _points(folder)
         if found is None or found[0] != record["points"] or len(found[1]) != record["count"]:
             raise SystemExit(f"{dataset}/{name}: its truth no longer gives the points its record was made from")
-        if abs(_apart(*found[1:]) - record["start"]) > abs(_apart(*found[1:]) - record["corrected"]):
+        now = _apart(*found[1:])
+        if min(abs(now - record["start"]), abs(now - record["corrected"])) > 0.1:
+            raise SystemExit(f"{dataset}/{name}: its points sit neither at its recorded start nor at its correction")
+        if abs(now - record["start"]) > abs(now - record["corrected"]):
             return record  # already corrected
     n = {2: 2, 3: 3, 6: 2, 12: 3}[len(correction)]  # a translation, or a rigid transform's matrix then translation
     transform = sitk.TranslationTransform(n) if len(correction) == n else sitk.AffineTransform(n)
