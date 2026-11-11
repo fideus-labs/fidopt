@@ -1,0 +1,154 @@
+{
+ "Pelvic-Ref-001": {
+  "by": "elastix-rigid",
+  "corrected": 1.905,
+  "correction": [
+   0.9996146476061458,
+   0.026826128632538197,
+   -0.007135482732873988,
+   -0.026631439169713646,
+   0.9993043388600428,
+   0.02610756180194662,
+   0.007830883666002854,
+   -0.025907473016161475,
+   0.9996336729537106,
+   6.0381941649948025,
+   90.20406791031724,
+   -143.19888584213896
+  ],
+  "count": 107,
+  "points": "landmarks",
+  "start": 169.223,
+  "truth": 2.796
+ },
+ "Pelvic-Ref-003": {
+  "count": 174,
+  "points": "landmarks",
+  "start": 2.625,
+  "truth": 2.333
+ },
+ "Pelvic-Ref-004": {
+  "count": 139,
+  "points": "landmarks",
+  "start": 2.552,
+  "truth": 1.923
+ },
+ "Pelvic-Ref-005": {
+  "count": 133,
+  "points": "landmarks",
+  "start": 3.24,
+  "truth": 2.612
+ },
+ "Pelvic-Ref-006": {
+  "count": 109,
+  "points": "landmarks",
+  "start": 2.022,
+  "truth": 1.423
+ },
+ "Pelvic-Ref-009": {
+  "count": 166,
+  "points": "landmarks",
+  "start": 4.168,
+  "truth": 3.337
+ },
+ "Pelvic-Ref-011": {
+  "count": 100,
+  "points": "landmarks",
+  "start": 3.297,
+  "truth": 2.625
+ },
+ "Pelvic-Ref-013": {
+  "count": 131,
+  "points": "landmarks",
+  "start": 2.774,
+  "truth": 2.505
+ },
+ "Pelvic-Ref-014": {
+  "count": 178,
+  "points": "landmarks",
+  "start": 1.298,
+  "truth": 1.116
+ },
+ "Pelvic-Ref-015": {
+  "count": 111,
+  "points": "landmarks",
+  "start": 3.715,
+  "truth": 3.421
+ },
+ "Pelvic-Ref-024": {
+  "count": 111,
+  "points": "landmarks",
+  "start": 1.951,
+  "truth": 1.562
+ },
+ "Pelvic-Ref-029": {
+  "count": 113,
+  "points": "landmarks",
+  "start": 2.12,
+  "truth": 1.867
+ },
+ "Pelvic-Ref-033": {
+  "by": "elastix-rigid",
+  "corrected": 1.943,
+  "correction": [
+   0.9991074520127752,
+   -0.039807665769743934,
+   0.014129723228164488,
+   0.03976726438959173,
+   0.9992040703648636,
+   0.0031289693601856063,
+   -0.014243033929204953,
+   -0.0025642761655149116,
+   0.9998952747524305,
+   -1.8452022556534853,
+   -4.042939438692679,
+   -251.909151912293
+  ],
+  "count": 117,
+  "points": "landmarks",
+  "start": 251.884,
+  "truth": 4.064
+ },
+ "Pelvic-Ref-034": {
+  "count": 112,
+  "points": "landmarks",
+  "start": 1.687,
+  "truth": 1.137
+ },
+ "Pelvic-Ref-035": {
+  "count": 153,
+  "points": "landmarks",
+  "start": 2.284,
+  "truth": 2.049
+ },
+ "Pelvic-Ref-037": {
+  "count": 99,
+  "points": "landmarks",
+  "start": 3.482,
+  "truth": 2.715
+ },
+ "Pelvic-Ref-038": {
+  "count": 96,
+  "points": "landmarks",
+  "start": 2.726,
+  "truth": 2.403
+ },
+ "Pelvic-Ref-049": {
+  "count": 205,
+  "points": "landmarks",
+  "start": 1.68,
+  "truth": 1.451
+ },
+ "Pelvic-Ref-054": {
+  "count": 211,
+  "points": "landmarks",
+  "start": 2.43,
+  "truth": 1.776
+ },
+ "Pelvic-Ref-057": {
+  "count": 176,
+  "points": "landmarks",
+  "start": 2.685,
+  "truth": 2.278
+ }
+}

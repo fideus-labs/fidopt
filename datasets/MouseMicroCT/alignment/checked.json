@@ -1,0 +1,122 @@
+{
+ "contrast_M02": {
+  "count": 8,
+  "points": "labels",
+  "start": 9.67,
+  "truth": 6.46
+ },
+ "contrast_M03": {
+  "count": 8,
+  "points": "labels",
+  "start": 2.773,
+  "truth": 2.659
+ },
+ "contrast_M04": {
+  "count": 8,
+  "points": "labels",
+  "start": 5.31,
+  "truth": 4.268
+ },
+ "contrast_M05": {
+  "count": 8,
+  "points": "labels",
+  "start": 2.086,
+  "truth": 1.63
+ },
+ "contrast_M06": {
+  "count": 8,
+  "points": "labels",
+  "start": 4.199,
+  "truth": 4.345
+ },
+ "contrast_M08": {
+  "count": 8,
+  "points": "labels",
+  "start": 2.32,
+  "truth": 1.854
+ },
+ "native_M01": {
+  "count": 8,
+  "points": "labels",
+  "start": 1.727,
+  "truth": 1.526
+ },
+ "native_M03": {
+  "count": 8,
+  "points": "labels",
+  "start": 1.93,
+  "truth": 1.587
+ },
+ "native_M04": {
+  "count": 8,
+  "points": "labels",
+  "start": 2.852,
+  "truth": 1.489
+ },
+ "native_M05": {
+  "count": 8,
+  "points": "labels",
+  "start": 2.195,
+  "truth": 1.659
+ },
+ "native_M07": {
+  "count": 7,
+  "points": "labels",
+  "start": 1.607,
+  "truth": 1.552
+ },
+ "native_M10": {
+  "count": 7,
+  "points": "labels",
+  "start": 3.187,
+  "truth": 2.324
+ },
+ "native_M11": {
+  "count": 7,
+  "points": "labels",
+  "start": 2.263,
+  "truth": 1.931
+ },
+ "native_M12": {
+  "count": 7,
+  "points": "labels",
+  "start": 2.145,
+  "truth": 1.403
+ },
+ "native_M13": {
+  "count": 7,
+  "points": "labels",
+  "start": 1.563,
+  "truth": 1.321
+ },
+ "native_M14": {
+  "count": 7,
+  "points": "labels",
+  "start": 1.642,
+  "truth": 1.289
+ },
+ "native_M15": {
+  "count": 7,
+  "points": "labels",
+  "start": 2.952,
+  "truth": 2.103
+ },
+ "native_M16": {
+  "count": 7,
+  "points": "labels",
+  "start": 4.309,
+  "truth": 4.132
+ },
+ "native_M19": {
+  "count": 7,
+  "points": "labels",
+  "start": 5.193,
+  "truth": 3.916
+ },
+ "native_M20": {
+  "count": 7,
+  "points": "labels",
+  "start": 1.834,
+  "truth": 1.582
+ }
+}

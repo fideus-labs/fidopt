@@ -1,0 +1,172 @@
+{
+ "cks2ip8fq2a040yufdl20fomx_cks2ip8g12auj0yuf0ivx85x6": {
+  "count": 29,
+  "points": "landmarks",
+  "start": 12.742,
+  "truth": 7.984
+ },
+ "cks2ip8fr2a2r0yuf718nerfe_cks7u9tyf5z5g0yto3kvl0waz": {
+  "count": 29,
+  "points": "landmarks",
+  "start": 17.337,
+  "truth": 7.903
+ },
+ "cks2ip8fr2a4p0yuffc5t82n9_cks2ip8fz2anl0yufe59x6gbe": {
+  "count": 29,
+  "points": "landmarks",
+  "start": 18.697,
+  "truth": 9.917
+ },
+ "cks2ip8fs2a5o0yuf57hj23ih_cks2ip8g32avx0yuf1buw82up": {
+  "count": 29,
+  "points": "landmarks",
+  "start": 9.728,
+  "truth": 5.533
+ },
+ "cks2ip8ft2a9z0yuff4zy2rlu_cks2ip8fz2aq80yuf2pz61jh3": {
+  "by": "elastix-rigid",
+  "corrected": 13.032,
+  "correction": [
+   0.9971400961225925,
+   0.07557531809145601,
+   -0.07557531809145757,
+   0.9971400961225934,
+   -21.49333029402892,
+   1.5405528253360927
+  ],
+  "count": 29,
+  "points": "landmarks",
+  "start": 26.389,
+  "truth": 9.074
+ },
+ "cks2ip8ft2aa90yuf097z2qmt_cks2ip8g62b7b0yuffrlb7xa1": {
+  "by": "elastix-rigid",
+  "corrected": 3.658,
+  "correction": [
+   0.9999545661835754,
+   0.009532343291002832,
+   -0.009532343291003942,
+   0.9999545661835754,
+   19.47424139389372,
+   1.0523078248862703
+  ],
+  "count": 29,
+  "points": "landmarks",
+  "start": 20.163,
+  "truth": 3.673
+ },
+ "cks2ip8fx2ahw0yufhn9xb0jn_cks2ip8fz2anv0yufdoup0vpn": {
+  "count": 29,
+  "points": "landmarks",
+  "start": 10.214,
+  "truth": 6.281
+ },
+ "cks2ip8fy2al80yuf9w4x9x27_cks2ip8g52b3u0yuf558g4ihc": {
+  "count": 29,
+  "points": "landmarks",
+  "start": 6.644,
+  "truth": 4.783
+ },
+ "cks2ip8fz2ao00yuf0p085exq_cks2ip8g42b030yufalnk3n9m": {
+  "count": 29,
+  "points": "landmarks",
+  "start": 11.117,
+  "truth": 7.506
+ },
+ "cks2ip8g12auy0yufg7dscg3r_cks2ip8fy2ald0yufglun6tq4": {
+  "count": 29,
+  "points": "landmarks",
+  "start": 6.22,
+  "truth": 3.671
+ },
+ "cks2ip8g32aw20yufcvum9zg4_cks2ip8fw2aek0yufd5l89lt6": {
+  "by": "elastix-rigid",
+  "corrected": 6.584,
+  "correction": [
+   0.9993341537519349,
+   0.036486287080256474,
+   -0.036486287080256474,
+   0.9993341537519356,
+   -14.945494761478841,
+   -2.2096645195785385
+  ],
+  "count": 29,
+  "points": "landmarks",
+  "start": 17.304,
+  "truth": 4.049
+ },
+ "cks2ip8g42aze0yuffg2368n3_cks2ip8fy2ak90yuf23jt2wlv": {
+  "count": 29,
+  "points": "landmarks",
+  "start": 13.469,
+  "truth": 6.632
+ },
+ "cks7u9tyg5z7j0ytobkyxce57_cks2ip8fr2a3g0yufgxtf43y5": {
+  "by": "elastix-rigid",
+  "corrected": 4.177,
+  "correction": [
+   0.9999373929496489,
+   0.011189735522384225,
+   -0.011189735522384225,
+   0.9999373929496489,
+   -12.772951204046105,
+   13.246602149107929
+  ],
+  "count": 29,
+  "points": "landmarks",
+  "start": 17.035,
+  "truth": 4.071
+ },
+ "cks7w6yay4sp00yrp1ebg8fol_cks2ip8g72bas0yuf5i1scd3h": {
+  "count": 29,
+  "points": "landmarks",
+  "start": 8.186,
+  "truth": 6.116
+ },
+ "cl5lc0isd128w072u4hvg4n8y_cl5lc0ise12bs072u9zb31kau": {
+  "count": 29,
+  "points": "landmarks",
+  "start": 9.946,
+  "truth": 4.812
+ },
+ "cl5lg05uc0162074kcqzl2n56_cl5lg05ue0182074k2efjh49e": {
+  "count": 29,
+  "points": "landmarks",
+  "start": 13.871,
+  "truth": 7.393
+ },
+ "cl5lg05uc016m074k8tltapbp_cl5lg05uf019m074k8q27h7oy": {
+  "count": 29,
+  "points": "landmarks",
+  "start": 11.19,
+  "truth": 4.958
+ },
+ "cl5lg05ud017a074k37pdhlni_cl5lg05ur01lm074kaznu2ncg": {
+  "count": 29,
+  "points": "landmarks",
+  "start": 9.635,
+  "truth": 5.411
+ },
+ "cl5lg05ul01gq074kb4xm8mml_cl5lg05un01hm074k3dwy9l5q": {
+  "by": "elastix-rigid",
+  "corrected": 9.642,
+  "correction": [
+   0.999999947982392,
+   0.00032254489920546803,
+   -0.00032254489920687315,
+   0.9999999479823927,
+   -22.597606189129642,
+   -0.02459284170134879
+  ],
+  "count": 29,
+  "points": "landmarks",
+  "start": 23.333,
+  "truth": 9.602
+ },
+ "cl5lg05up01jy074kdce33nfb_cl5lg05uh01c6074k074j7dur": {
+  "count": 29,
+  "points": "landmarks",
+  "start": 7.685,
+  "truth": 7.334
+ }
+}

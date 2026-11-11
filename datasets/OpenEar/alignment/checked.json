@@ -1,0 +1,20 @@
+{
+ "ALPHA__THETA": {
+  "count": 4,
+  "points": "labels",
+  "start": 1.719,
+  "truth": 0.892
+ },
+ "DELTA__ZETA": {
+  "count": 4,
+  "points": "labels",
+  "start": 2.184,
+  "truth": 0.953
+ },
+ "EPSILON__ETA": {
+  "count": 4,
+  "points": "labels",
+  "start": 2.296,
+  "truth": 1.071
+ }
+}

@@ -1,0 +1,129 @@
+{
+ "case01": {
+  "count": 891,
+  "points": "landmarks",
+  "start": 2.784,
+  "truth": 2.526
+ },
+ "case02": {
+  "count": 884,
+  "points": "landmarks",
+  "start": 9.678,
+  "truth": 9.61
+ },
+ "case03": {
+  "count": 1284,
+  "points": "landmarks",
+  "start": 7.08,
+  "truth": 7.019
+ },
+ "case04": {
+  "count": 1319,
+  "points": "landmarks",
+  "start": 11.075,
+  "truth": 10.636
+ },
+ "case05": {
+  "count": 1337,
+  "points": "landmarks",
+  "start": 11.882,
+  "truth": 8.274
+ },
+ "case06": {
+  "count": 1546,
+  "points": "landmarks",
+  "start": 8.366,
+  "truth": 7.906
+ },
+ "case08": {
+  "count": 896,
+  "points": "landmarks",
+  "start": 14.088,
+  "truth": 13.374
+ },
+ "case09": {
+  "count": 1098,
+  "points": "landmarks",
+  "start": 24.17,
+  "truth": 16.897
+ },
+ "case10": {
+  "count": 1219,
+  "points": "landmarks",
+  "start": 13.175,
+  "truth": 11.965
+ },
+ "case12": {
+  "by": "translation",
+  "corrected": 26.516,
+  "correction": [
+   1.0702865186936599,
+   7.207056802406651,
+   -39.94631323597545
+  ],
+  "count": 907,
+  "points": "landmarks",
+  "start": 42.922,
+  "truth": 26.516
+ },
+ "case13": {
+  "count": 1210,
+  "points": "landmarks",
+  "start": 8.921,
+  "truth": 8.159
+ },
+ "case17": {
+  "count": 1658,
+  "points": "landmarks",
+  "start": 17.655,
+  "truth": 11.168
+ },
+ "case19": {
+  "count": 1244,
+  "points": "landmarks",
+  "start": 12.635,
+  "truth": 7.053
+ },
+ "case22": {
+  "count": 1380,
+  "points": "landmarks",
+  "start": 3.421,
+  "truth": 3.474
+ },
+ "case23": {
+  "count": 878,
+  "points": "landmarks",
+  "start": 18.226,
+  "truth": 11.315
+ },
+ "case24": {
+  "count": 1419,
+  "points": "landmarks",
+  "start": 8.915,
+  "truth": 6.572
+ },
+ "case25": {
+  "count": 592,
+  "points": "landmarks",
+  "start": 12.001,
+  "truth": 11.746
+ },
+ "case26": {
+  "count": 1185,
+  "points": "landmarks",
+  "start": 13.557,
+  "truth": 12.058
+ },
+ "case27": {
+  "count": 1095,
+  "points": "landmarks",
+  "start": 10.914,
+  "truth": 8.945
+ },
+ "case30": {
+  "count": 1397,
+  "points": "landmarks",
+  "start": 15.093,
+  "truth": 14.716
+ }
+}

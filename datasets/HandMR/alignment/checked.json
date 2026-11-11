@@ -1,0 +1,74 @@
+{
+ "03_04": {
+  "count": 25,
+  "points": "landmarks",
+  "start": 52.681,
+  "truth": 46.282
+ },
+ "08_07": {
+  "count": 25,
+  "points": "landmarks",
+  "start": 35.731,
+  "truth": 36.484
+ },
+ "14_15": {
+  "count": 25,
+  "points": "landmarks",
+  "start": 33.118,
+  "truth": 33.827
+ },
+ "16_25": {
+  "count": 25,
+  "points": "landmarks",
+  "start": 16.162,
+  "truth": 12.954
+ },
+ "17_18": {
+  "count": 25,
+  "points": "landmarks",
+  "start": 45.233,
+  "truth": 42.662
+ },
+ "22_20": {
+  "count": 25,
+  "points": "landmarks",
+  "start": 35.964,
+  "truth": 38.095
+ },
+ "32_29": {
+  "count": 25,
+  "points": "landmarks",
+  "start": 44.84,
+  "truth": 45.425
+ },
+ "34_33": {
+  "count": 25,
+  "points": "landmarks",
+  "start": 33.218,
+  "truth": 35.845
+ },
+ "37_39": {
+  "count": 25,
+  "points": "landmarks",
+  "start": 29.917,
+  "truth": 29.758
+ },
+ "42_41": {
+  "count": 25,
+  "points": "landmarks",
+  "start": 33.465,
+  "truth": 35.345
+ },
+ "44_43": {
+  "count": 25,
+  "points": "landmarks",
+  "start": 24.641,
+  "truth": 23.488
+ },
+ "48_49": {
+  "count": 25,
+  "points": "landmarks",
+  "start": 23.538,
+  "truth": 25.397
+ }
+}

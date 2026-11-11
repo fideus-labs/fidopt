@@ -256,9 +256,11 @@ def show(dataset: str, dev: bool = False) -> None:
     columns = [m for m in METRICS if any(m in v for _, v in lines)]
     unit = info.get("unit", "mm")
     from .tune import pairs_of  # not at the top: tune reads the tables
-    print(f"\n{dataset}: {info['title']} ({len(pairs_of(dataset) if dev else info['cases'])} {'development' if dev else 'test'} cases"
+    cases, checked = pairs_of(dataset) if dev else info["cases"], REPOSITORY / "datasets" / dataset / "alignment" / "checked.json"
+    truth = sum("correction" in r for case, r in (json.loads(checked.read_text()) if checked.exists() else {}).items() if case in cases)
+    print(f"\n{dataset}: {info['title']} ({len(cases)} {'development' if dev else 'test'} cases"
           + (f", {extra} of them added on this machine" if dev and (extra := len(pairs_of(dataset)) - len(info.get("development", []))) else "")
-          + ("" if info.get("aligned", True) else "; aligned by the corpus") + ")")
+          + ("" if info.get("aligned", True) else "; aligned by the corpus" + (f", {truth} from the truth" if truth else "")) + ")")
     print(f"{'method':34s}{'machine':28s}{'cases':>7s}{'failed':>7s}{'rank':>6s}"
           + "".join(f"{METRICS[m][0].replace('mm', unit):>10s}" for m in columns) + f"{'folds %':>9s}{'seconds':>9s}{'RAM GB':>8s}{'GPU GB':>8s}")
     for (method, machine), v in lines:

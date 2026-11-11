@@ -12,9 +12,9 @@
  "pt_39_pt_1/truth/fixed_labels.ome.zarr": "856f8a89647a8e3237ff54d9cca88057983557e7558967688a9639267a00195f",
  "pt_39_pt_1/truth/moving_labels.ome.zarr": "9afee39e6187b39dd0d391d31bb0a7fc46a18db89bdf132c0796a5f8a564ca24",
  "pt_3_pt_62/fixed.ome.zarr": "16ad65974562248b1dd6d66dc43d3a47edad32410be13c6367a46555cb54eb6d",
- "pt_3_pt_62/moving.ome.zarr": "0b36a5fa899a6a3036f12e71a49b51e3243073044381895d325f44dad7a27460",
+ "pt_3_pt_62/moving.ome.zarr": "13190557221e63fe484ad94305e5d77dfaadff579766f5561984a67520ecdb53",
  "pt_3_pt_62/truth/fixed_labels.ome.zarr": "63cfe123c3ecafd5982ce6d6dbb8f89d74d81e5c6d315c61a92acae03b5855d9",
- "pt_3_pt_62/truth/moving_labels.ome.zarr": "e73167aa9bdc25ea4dd4b768756736067bb6dd394bff46de2dc5b3ee40125a3d",
+ "pt_3_pt_62/truth/moving_labels.ome.zarr": "158883dbc1e35e94efc8210c7aa39943c24da70c75e05e85964ce144ebcfdfdc",
  "pt_47_pt_197/fixed.ome.zarr": "61b39589a11d4ed7591d530bf03233ffdc0ea514c17cec8c1139e1a331adcc10",
  "pt_47_pt_197/moving.ome.zarr": "3d7b8668beccf1512d5ddd2237b5ca98080c28a4a7dff123daf95789a72f63bc",
  "pt_47_pt_197/truth/fixed_labels.ome.zarr": "189b8215fb5091f3229ef1a3ebd6645b5e2ee44e74ffee3d8c20612811e70f06",
@@ -36,7 +36,7 @@
  "pt_84_pt_37/truth/fixed_labels.ome.zarr": "7797c229805ef8f4075609a36d677064157392d932148dca231004a4bb757873",
  "pt_84_pt_37/truth/moving_labels.ome.zarr": "11e017670372393661e3eb1627719f038cc8b4ed9710f71799fb6d832786aff9",
  "pt_98_pt_172/fixed.ome.zarr": "f87ffdd347820ee328535b0523b3b926c3f6c918a99b0aab5329212ffa83af9e",
- "pt_98_pt_172/moving.ome.zarr": "d9276734747156cbe96a66eb8e850037656a11a28520f52fd068867282fa4e73",
+ "pt_98_pt_172/moving.ome.zarr": "dce58390dd136c128d7376ad3b76fc2508b7d2add656f2e6a6aaa1194ac45f88",
  "pt_98_pt_172/truth/fixed_labels.ome.zarr": "cf56e5401bc6333f8389dd97a409b56a2627ab1b9ae57dd160d8cdbb3b092f8a",
- "pt_98_pt_172/truth/moving_labels.ome.zarr": "d7d33d38424a0d0919a9598f51a89cc74d0762e16b9ad4e563b722bab9e93513"
+ "pt_98_pt_172/truth/moving_labels.ome.zarr": "0466088c28a944a3a00a59f5ec62c8fbdfbe2b348db8148075d94cf8183def24"
 }
