@@ -1,0 +1,122 @@
+{
+ "P1": {
+  "count": 88,
+  "points": "labels",
+  "start": 1.16,
+  "truth": 1.149
+ },
+ "P10": {
+  "count": 86,
+  "points": "labels",
+  "start": 0.754,
+  "truth": 0.708
+ },
+ "P11": {
+  "count": 89,
+  "points": "labels",
+  "start": 0.863,
+  "truth": 0.834
+ },
+ "P12": {
+  "count": 82,
+  "points": "labels",
+  "start": 0.771,
+  "truth": 0.77
+ },
+ "P14": {
+  "count": 83,
+  "points": "labels",
+  "start": 1.084,
+  "truth": 1.061
+ },
+ "P19": {
+  "count": 86,
+  "points": "labels",
+  "start": 0.557,
+  "truth": 0.545
+ },
+ "P2": {
+  "count": 78,
+  "points": "labels",
+  "start": 0.984,
+  "truth": 0.932
+ },
+ "P20": {
+  "count": 77,
+  "points": "labels",
+  "start": 0.762,
+  "truth": 0.735
+ },
+ "P22": {
+  "count": 86,
+  "points": "labels",
+  "start": 0.976,
+  "truth": 0.957
+ },
+ "P28": {
+  "count": 87,
+  "points": "labels",
+  "start": 1.515,
+  "truth": 1.463
+ },
+ "P3": {
+  "count": 91,
+  "points": "labels",
+  "start": 1.065,
+  "truth": 1.051
+ },
+ "P31": {
+  "count": 93,
+  "points": "labels",
+  "start": 0.959,
+  "truth": 0.958
+ },
+ "P4": {
+  "count": 79,
+  "points": "labels",
+  "start": 0.655,
+  "truth": 0.653
+ },
+ "P49": {
+  "count": 86,
+  "points": "labels",
+  "start": 1.3,
+  "truth": 1.271
+ },
+ "P5": {
+  "count": 95,
+  "points": "labels",
+  "start": 0.929,
+  "truth": 0.925
+ },
+ "P50": {
+  "count": 98,
+  "points": "labels",
+  "start": 0.732,
+  "truth": 0.724
+ },
+ "P51": {
+  "count": 86,
+  "points": "labels",
+  "start": 1.168,
+  "truth": 1.16
+ },
+ "P6": {
+  "count": 92,
+  "points": "labels",
+  "start": 0.674,
+  "truth": 0.664
+ },
+ "P7": {
+  "count": 94,
+  "points": "labels",
+  "start": 0.649,
+  "truth": 0.648
+ },
+ "P8": {
+  "count": 95,
+  "points": "labels",
+  "start": 0.492,
+  "truth": 0.474
+ }
+}

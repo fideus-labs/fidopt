@@ -1,0 +1,44 @@
+{
+ "mouse_10_mouse_1": {
+  "count": 6,
+  "points": "labels",
+  "start": 2.899,
+  "truth": 2.49
+ },
+ "mouse_14_mouse_11": {
+  "count": 6,
+  "points": "labels",
+  "start": 2.889,
+  "truth": 2.841
+ },
+ "mouse_15_mouse_13": {
+  "count": 5,
+  "points": "labels",
+  "start": 3.299,
+  "truth": 2.886
+ },
+ "mouse_3_mouse_6": {
+  "count": 6,
+  "points": "labels",
+  "start": 3.389,
+  "truth": 3.237
+ },
+ "mouse_4_mouse_12": {
+  "count": 6,
+  "points": "labels",
+  "start": 6.478,
+  "truth": 2.34
+ },
+ "mouse_5_mouse_8": {
+  "count": 6,
+  "points": "labels",
+  "start": 2.554,
+  "truth": 2.072
+ },
+ "mouse_7_mouse_2": {
+  "count": 6,
+  "points": "labels",
+  "start": 2.701,
+  "truth": 1.85
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "P01_P09": {
+  "count": 93,
+  "points": "labels",
+  "start": 3.507,
+  "truth": 3.482
+ },
+ "P02_P04": {
+  "count": 94,
+  "points": "labels",
+  "start": 4.0,
+  "truth": 3.932
+ },
+ "P05_P07": {
+  "count": 93,
+  "points": "labels",
+  "start": 3.881,
+  "truth": 3.864
+ },
+ "P06_P03": {
+  "count": 94,
+  "points": "labels",
+  "start": 5.905,
+  "truth": 5.466
+ },
+ "P10_P08": {
+  "count": 93,
+  "points": "labels",
+  "start": 5.849,
+  "truth": 5.912
+ }
+}

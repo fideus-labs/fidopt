@@ -146,6 +146,56 @@ def test_the_corpus_rigid_moves_image_labels_and_landmarks_together():
         build.alignment = saved
 
 
+def test_a_start_far_from_the_truth_gives_way_to_the_truth_once():
+    """A start that leaves the landmarks 40 mm apart where the truth's translation puts them together is redone, elastix
+    rigid from that translation, through the headers, and recorded; a start 2 mm off is kept; a copy built before the
+    record is corrected once. Building again reads the record: the same files.
+    The centroids that check a start from the labels are those of whole labels only."""
+    fixed = sitk.GetImageFromArray(smooth((34, 32, 30)))
+    fixed.SetSpacing((1.0, 1.1, 1.2)), fixed.SetOrigin((-10.0, 4.0, 2.0))
+    moving, shift = sitk.Image(fixed), np.array([5.0, -3.0, 7.0])
+    moving.SetOrigin((np.array(fixed.GetOrigin()) + shift).tolist())  # what the fixed image shows at x, the moving one shows at x + shift
+    points = np.random.default_rng(0).uniform(2, 26, (12, 3))  # in voxels, the same in both
+    layout = {"fixed": "fixed.mha", "moving": "moving.mha", "fixed_landmarks": "fixed.csv", "moving_landmarks": "moving.csv",
+              "landmarks": {"unit": "voxel", "first_index": 0}}
+    off = {"far": np.array([0.0, 0.0, 40.0]), "near": np.array([0.0, 2.0, 0.0])}
+    saved = build.alignment
+    build.alignment = lambda dataset, name, folder, how: sitk.TranslationTransform(3, (shift + off[name]).tolist())
+    try:
+        with tempfile.TemporaryDirectory() as folder, large_corpus(Path(folder)):
+            for name in off:
+                (Path(folder) / "source" / name).mkdir(parents=True)
+                for file, content in (("fixed.mha", fixed), ("moving.mha", moving)):
+                    sitk.WriteImage(content, f"{folder}/source/{name}/{file}")
+                for file in ("fixed.csv", "moving.csv"):
+                    np.savetxt(f"{folder}/source/{name}/{file}", points, delimiter=",")
+            (build.REPOSITORY / "datasets" / "Start3D").mkdir(parents=True)
+            (build.REPOSITORY / "datasets" / "Start3D" / "dataset.json").write_text(json.dumps(
+                {"cases": list(off), "anatomy": "synthetic", "aligned": False, "alignment": "elastix-translation",
+                 "modalities": ["mr", "mr"], "source": {"layout": layout}}))
+            build.build("Start3D", Path(folder) / "source", None, record=True)
+            records = json.loads((build.REPOSITORY / "datasets" / "Start3D" / "alignment" / "checked.json").read_text())
+            assert records["far"]["points"] == "landmarks" and records["far"]["start"] == 40 and records["far"]["truth"] == 0
+            assert records["far"]["by"] == "elastix-rigid" and np.allclose(records["far"]["correction"], [1, 0, 0, 0, 1, 0, 0, 0, 1, *-off["far"]], atol=0.3)
+            assert "correction" not in records["near"]
+            case = Path(folder) / "data" / "Start3D" / "far"
+            assert np.allclose(*(np.loadtxt(case / "truth" / f"{side}_landmarks.csv", delimiter=",") for side in ("fixed", "moving")), atol=0.5)
+            assert np.allclose(large.read(case / "moving.ome.zarr").GetOrigin(), fixed.GetOrigin(), atol=0.5)
+            assert build.check("Start3D", "far", case, fresh=False) == records["far"] and build.verify("Start3D")  # never twice
+            build.build("Start3D", Path(folder) / "source", None, record=False)
+            assert build.verify("Start3D")  # the record read, not computed again: the same files
+            build.place(case, sitk.TranslationTransform(3, off["far"].tolist()))  # a copy built before the record
+            build.check("Start3D", "far", case, fresh=False)
+            assert np.allclose(*(np.loadtxt(case / "truth" / f"{side}_landmarks.csv", delimiter=",") for side in ("fixed", "moving")), atol=0.5)
+            labels = np.zeros((20, 20, 20), np.uint8)
+            labels[5:15, 5:15, 5:15], labels[0:8, 10:18, 10:18] = 1, 2  # 2 touches a face
+            sitk.WriteImage(sitk.GetImageFromArray(labels), f"{folder}/labels.nii.gz")
+            assert list(build._centroids(Path(folder) / "labels.nii.gz", whole=True)) == [1]
+            assert sorted(build._centroids(Path(folder) / "labels.nii.gz")) == [1, 2]
+    finally:
+        build.alignment = saved
+
+
 def test_an_mr_head_open_at_the_neck_is_a_whole_body():
     """A head whose bright scalp is a shell open at the neck, darker inside, with a tiny bright spot elsewhere: the
     body is the whole head, filled, not the shell nor the spot."""

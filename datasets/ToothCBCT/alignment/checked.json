@@ -1,0 +1,53 @@
+{
+ "001_018": {
+  "points": null
+ },
+ "002_012": {
+  "count": 11,
+  "points": "landmarks",
+  "start": 4.748,
+  "truth": 4.083
+ },
+ "003_015": {
+  "points": null
+ },
+ "004_022": {
+  "count": 10,
+  "points": "landmarks",
+  "start": 3.941,
+  "truth": 3.003
+ },
+ "008_017": {
+  "count": 15,
+  "points": "landmarks",
+  "start": 3.084,
+  "truth": 2.589
+ },
+ "010_020": {
+  "count": 13,
+  "points": "landmarks",
+  "start": 7.691,
+  "truth": 4.936
+ },
+ "011_016": {
+  "count": 10,
+  "points": "landmarks",
+  "start": 4.48,
+  "truth": 2.977
+ },
+ "013_009": {
+  "points": null
+ },
+ "014_005": {
+  "points": null
+ },
+ "019_006": {
+  "count": 15,
+  "points": "landmarks",
+  "start": 8.17,
+  "truth": 3.68
+ },
+ "021_007": {
+  "points": null
+ }
+}

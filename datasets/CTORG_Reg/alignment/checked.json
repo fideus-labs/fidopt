@@ -1,0 +1,156 @@
+{
+ "case_101_case_54": {
+  "count": 3,
+  "points": "labels",
+  "start": 18.817,
+  "truth": 12.338
+ },
+ "case_127_case_131": {
+  "points": null
+ },
+ "case_128_case_134": {
+  "count": 3,
+  "points": "labels",
+  "start": 21.966,
+  "truth": 20.085
+ },
+ "case_135_case_78": {
+  "points": null
+ },
+ "case_14_case_3": {
+  "count": 3,
+  "points": "labels",
+  "start": 27.497,
+  "truth": 17.649
+ },
+ "case_17_case_20": {
+  "points": null
+ },
+ "case_19_case_1": {
+  "count": 4,
+  "points": "labels",
+  "start": 31.933,
+  "truth": 25.568
+ },
+ "case_19_case_5": {
+  "by": "translation",
+  "corrected": 30.247,
+  "correction": [
+   0.2921745047322209,
+   -59.76991826221462,
+   -28.699847181791636
+  ],
+  "count": 3,
+  "points": "labels",
+  "start": 68.133,
+  "truth": 30.247
+ },
+ "case_1_case_14": {
+  "count": 4,
+  "points": "labels",
+  "start": 37.224,
+  "truth": 27.922
+ },
+ "case_20_case_1": {
+  "count": 3,
+  "points": "labels",
+  "start": 27.303,
+  "truth": 23.208
+ },
+ "case_3_case_9": {
+  "count": 3,
+  "points": "labels",
+  "start": 32.416,
+  "truth": 30.553
+ },
+ "case_49_case_111": {
+  "by": "elastix-rigid",
+  "corrected": 44.29,
+  "correction": [
+   0.9965949466562426,
+   0.03744729884732579,
+   -0.07345891442350796,
+   -0.04792856974639374,
+   0.9880404182710267,
+   -0.14655710172106903,
+   0.06709220894639156,
+   0.14957884767524376,
+   0.9864708834156435,
+   -44.899294991788516,
+   -75.66097945681776,
+   -57.38726924731549
+  ],
+  "count": 3,
+  "points": "labels",
+  "start": 69.838,
+  "truth": 36.768
+ },
+ "case_5_case_14": {
+  "count": 3,
+  "points": "labels",
+  "start": 26.966,
+  "truth": 23.525
+ },
+ "case_5_case_17": {
+  "count": 3,
+  "points": "labels",
+  "start": 18.916,
+  "truth": 16.119
+ },
+ "case_65_case_51": {
+  "points": null
+ },
+ "case_67_case_120": {
+  "count": 3,
+  "points": "labels",
+  "start": 19.494,
+  "truth": 19.817
+ },
+ "case_89_case_56": {
+  "count": 3,
+  "points": "labels",
+  "start": 19.337,
+  "truth": 18.27
+ },
+ "case_91_case_113": {
+  "by": "elastix-rigid",
+  "corrected": 32.549,
+  "correction": [
+   0.9999248471655549,
+   0.007309518273714847,
+   0.009842304788414753,
+   -0.007421368045885036,
+   0.99990775038582,
+   0.011376028072049266,
+   -0.009758243554520443,
+   -0.011448216497549527,
+   0.9998868511095422,
+   -18.89653058909451,
+   -23.276346260556444,
+   -0.05444003183947643
+  ],
+  "count": 3,
+  "points": "labels",
+  "start": 34.164,
+  "truth": 21.942
+ },
+ "case_96_case_95": {
+  "count": 3,
+  "points": "labels",
+  "start": 29.42,
+  "truth": 26.248
+ },
+ "case_9_case_19": {
+  "by": "translation",
+  "corrected": 22.767,
+  "correction": [
+   12.63475531200782,
+   13.142473691005847,
+   -38.1071217201963
+  ],
+  "count": 3,
+  "points": "labels",
+  "start": 47.411,
+  "truth": 22.767
+ }
+}

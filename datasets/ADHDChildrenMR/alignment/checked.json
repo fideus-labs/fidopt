@@ -1,0 +1,122 @@
+{
+ "sub-02__sub-08": {
+  "count": 93,
+  "points": "labels",
+  "start": 7.219,
+  "truth": 6.939
+ },
+ "sub-05__sub-01": {
+  "count": 95,
+  "points": "labels",
+  "start": 3.872,
+  "truth": 3.844
+ },
+ "sub-10__sub-44": {
+  "count": 94,
+  "points": "labels",
+  "start": 5.745,
+  "truth": 4.078
+ },
+ "sub-13__sub-29": {
+  "count": 93,
+  "points": "labels",
+  "start": 7.406,
+  "truth": 5.693
+ },
+ "sub-24__sub-75": {
+  "count": 93,
+  "points": "labels",
+  "start": 5.136,
+  "truth": 4.955
+ },
+ "sub-25__sub-04": {
+  "count": 95,
+  "points": "labels",
+  "start": 5.818,
+  "truth": 5.149
+ },
+ "sub-27__sub-41": {
+  "count": 93,
+  "points": "labels",
+  "start": 4.345,
+  "truth": 3.838
+ },
+ "sub-30__sub-77": {
+  "count": 93,
+  "points": "labels",
+  "start": 3.38,
+  "truth": 3.328
+ },
+ "sub-32__sub-09": {
+  "count": 93,
+  "points": "labels",
+  "start": 4.627,
+  "truth": 4.296
+ },
+ "sub-33__sub-74": {
+  "count": 93,
+  "points": "labels",
+  "start": 4.805,
+  "truth": 4.775
+ },
+ "sub-54__sub-11": {
+  "count": 93,
+  "points": "labels",
+  "start": 6.424,
+  "truth": 5.02
+ },
+ "sub-55__sub-14": {
+  "count": 94,
+  "points": "labels",
+  "start": 4.963,
+  "truth": 4.185
+ },
+ "sub-57__sub-06": {
+  "count": 93,
+  "points": "labels",
+  "start": 4.22,
+  "truth": 4.223
+ },
+ "sub-65__sub-52": {
+  "count": 94,
+  "points": "labels",
+  "start": 3.697,
+  "truth": 3.227
+ },
+ "sub-68__sub-23": {
+  "count": 94,
+  "points": "labels",
+  "start": 4.923,
+  "truth": 3.914
+ },
+ "sub-70__sub-50": {
+  "count": 93,
+  "points": "labels",
+  "start": 4.13,
+  "truth": 4.093
+ },
+ "sub-71__sub-67": {
+  "count": 94,
+  "points": "labels",
+  "start": 4.202,
+  "truth": 4.155
+ },
+ "sub-73__sub-66": {
+  "count": 94,
+  "points": "labels",
+  "start": 4.937,
+  "truth": 4.821
+ },
+ "sub-76__sub-78": {
+  "count": 95,
+  "points": "labels",
+  "start": 4.514,
+  "truth": 4.275
+ },
+ "sub-79__sub-12": {
+  "count": 93,
+  "points": "labels",
+  "start": 4.378,
+  "truth": 4.305
+ }
+}

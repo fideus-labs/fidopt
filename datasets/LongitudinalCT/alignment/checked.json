@@ -1,0 +1,252 @@
+{
+ "03b90eb112": {
+  "count": 11,
+  "points": "landmarks",
+  "start": 7.879,
+  "truth": 6.995
+ },
+ "045117b0e0": {
+  "count": 101,
+  "points": "labels",
+  "start": 10.249,
+  "truth": 10.27
+ },
+ "06138bc5af": {
+  "count": 35,
+  "points": "labels",
+  "start": 7.628,
+  "truth": 7.319
+ },
+ "069059b7ef": {
+  "count": 39,
+  "points": "labels",
+  "start": 16.125,
+  "truth": 15.609
+ },
+ "0e65972dce": {
+  "count": 97,
+  "points": "labels",
+  "start": 11.926,
+  "truth": 11.046
+ },
+ "158f3069a4": {
+  "count": 22,
+  "points": "landmarks",
+  "start": 10.276,
+  "truth": 8.674
+ },
+ "1d7f7abc18": {
+  "count": 52,
+  "points": "labels",
+  "start": 16.794,
+  "truth": 17.039
+ },
+ "21addf5898": {
+  "count": 43,
+  "points": "labels",
+  "start": 15.724,
+  "truth": 13.768
+ },
+ "307fd7f231": {
+  "count": 105,
+  "points": "labels",
+  "start": 21.073,
+  "truth": 17.692
+ },
+ "31fefc0e57": {
+  "count": 11,
+  "points": "landmarks",
+  "start": 22.81,
+  "truth": 12.907
+ },
+ "34ed066df3": {
+  "count": 14,
+  "points": "landmarks",
+  "start": 17.106,
+  "truth": 13.188
+ },
+ "3def184ad8": {
+  "count": 83,
+  "points": "labels",
+  "start": 10.146,
+  "truth": 9.519
+ },
+ "496e05e1ae": {
+  "count": 40,
+  "points": "landmarks",
+  "start": 12.676,
+  "truth": 11.323
+ },
+ "4c56ff4ce4": {
+  "count": 27,
+  "points": "landmarks",
+  "start": 18.117,
+  "truth": 17.538
+ },
+ "53c3bce66e": {
+  "count": 96,
+  "points": "labels",
+  "start": 12.636,
+  "truth": 11.951
+ },
+ "5f93f98352": {
+  "count": 102,
+  "points": "labels",
+  "start": 12.027,
+  "truth": 11.355
+ },
+ "7e7757b1e1": {
+  "count": 96,
+  "points": "labels",
+  "start": 17.29,
+  "truth": 17.115
+ },
+ "8f03ad02c6": {
+  "count": 19,
+  "points": "landmarks",
+  "start": 21.116,
+  "truth": 14.116
+ },
+ "8f121ce07d": {
+  "count": 22,
+  "points": "landmarks",
+  "start": 23.039,
+  "truth": 17.304
+ },
+ "914b62192c": {
+  "count": 102,
+  "points": "labels",
+  "start": 3.699,
+  "truth": 3.63
+ },
+ "94f6d7e04a": {
+  "count": 13,
+  "points": "landmarks",
+  "start": 8.93,
+  "truth": 5.701
+ },
+ "9766527f2b": {
+  "count": 106,
+  "points": "labels",
+  "start": 18.005,
+  "truth": 17.657
+ },
+ "9f9cee5b98": {
+  "count": 98,
+  "points": "labels",
+  "start": 11.254,
+  "truth": 10.726
+ },
+ "a13ee062ef": {
+  "count": 97,
+  "points": "labels",
+  "start": 5.517,
+  "truth": 5.493
+ },
+ "a3458cbbcc": {
+  "count": 89,
+  "points": "labels",
+  "start": 9.129,
+  "truth": 9.088
+ },
+ "a597e50502": {
+  "count": 48,
+  "points": "labels",
+  "start": 13.996,
+  "truth": 13.539
+ },
+ "a666587afd": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 17.907,
+  "truth": 17.434
+ },
+ "a8f15eda80": {
+  "by": "elastix-rigid",
+  "corrected": 14.055,
+  "correction": [
+   0.9693389889723715,
+   -0.22865978977670678,
+   -0.08998124803142613,
+   0.22951189127802576,
+   0.9733054410443891,
+   -0.0009001085329273378,
+   0.08778505692886715,
+   -0.01977925611997655,
+   0.9959430529941639,
+   29.1468534152199,
+   -16.20940789517244,
+   12.67679736713933
+  ],
+  "count": 18,
+  "points": "landmarks",
+  "start": 30.81,
+  "truth": 18.119
+ },
+ "af032fbcb0": {
+  "count": 10,
+  "points": "landmarks",
+  "start": 10.394,
+  "truth": 10.446
+ },
+ "b1e0a5a7b0": {
+  "count": 102,
+  "points": "labels",
+  "start": 8.869,
+  "truth": 8.342
+ },
+ "b3e3e393c7": {
+  "count": 41,
+  "points": "labels",
+  "start": 17.599,
+  "truth": 17.015
+ },
+ "bbf14f4f9b": {
+  "count": 108,
+  "points": "labels",
+  "start": 7.368,
+  "truth": 7.224
+ },
+ "bf97f24695": {
+  "count": 12,
+  "points": "landmarks",
+  "start": 10.907,
+  "truth": 10.551
+ },
+ "bff82d1886": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 11.316,
+  "truth": 11.059
+ },
+ "c4de9fe968": {
+  "count": 106,
+  "points": "labels",
+  "start": 13.369,
+  "truth": 13.35
+ },
+ "d2490f048d": {
+  "count": 60,
+  "points": "labels",
+  "start": 14.709,
+  "truth": 13.579
+ },
+ "f899139df5": {
+  "count": 41,
+  "points": "labels",
+  "start": 20.029,
+  "truth": 19.549
+ },
+ "fa7cdfad1a": {
+  "count": 106,
+  "points": "labels",
+  "start": 2.708,
+  "truth": 2.605
+ },
+ "fb9ce87f03": {
+  "count": 94,
+  "points": "labels",
+  "start": 6.711,
+  "truth": 6.72
+ }
+}

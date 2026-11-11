@@ -1,0 +1,129 @@
+{
+ "BMC_001_139": {
+  "count": 4,
+  "points": "labels",
+  "start": 3.121,
+  "truth": 2.117
+ },
+ "BMC_035_081": {
+  "count": 4,
+  "points": "labels",
+  "start": 3.51,
+  "truth": 2.752
+ },
+ "BMC_037_082": {
+  "count": 4,
+  "points": "labels",
+  "start": 10.695,
+  "truth": 4.224
+ },
+ "BMC_078_015": {
+  "count": 4,
+  "points": "labels",
+  "start": 6.754,
+  "truth": 2.969
+ },
+ "BMC_085_096": {
+  "count": 4,
+  "points": "labels",
+  "start": 5.517,
+  "truth": 2.167
+ },
+ "BMC_087_084": {
+  "count": 4,
+  "points": "labels",
+  "start": 5.367,
+  "truth": 3.19
+ },
+ "BMC_095_013": {
+  "count": 4,
+  "points": "labels",
+  "start": 7.086,
+  "truth": 3.098
+ },
+ "BMC_098_099": {
+  "count": 4,
+  "points": "labels",
+  "start": 2.678,
+  "truth": 1.824
+ },
+ "BMC_107_090": {
+  "count": 4,
+  "points": "labels",
+  "start": 7.326,
+  "truth": 3.922
+ },
+ "BMC_108_089": {
+  "count": 4,
+  "points": "labels",
+  "start": 4.404,
+  "truth": 1.473
+ },
+ "BMC_140_000": {
+  "by": "translation",
+  "corrected": 2.717,
+  "correction": [
+   3.229063133082569,
+   -4.554526146764225,
+   -54.525764934396
+  ],
+  "count": 4,
+  "points": "labels",
+  "start": 54.863,
+  "truth": 2.717
+ },
+ "BeLong_007_009": {
+  "count": 4,
+  "points": "labels",
+  "start": 8.073,
+  "truth": 3.94
+ },
+ "EATT4MND_001_064": {
+  "count": 3,
+  "points": "labels",
+  "start": 10.612,
+  "truth": 1.769
+ },
+ "EATT4MND_005_009": {
+  "count": 4,
+  "points": "labels",
+  "start": 6.398,
+  "truth": 2.074
+ },
+ "EATT4MND_025_049": {
+  "count": 4,
+  "points": "labels",
+  "start": 2.364,
+  "truth": 1.751
+ },
+ "EATT4MND_026_062": {
+  "count": 4,
+  "points": "labels",
+  "start": 5.742,
+  "truth": 1.616
+ },
+ "EATT4MND_032_031": {
+  "count": 4,
+  "points": "labels",
+  "start": 3.209,
+  "truth": 2.424
+ },
+ "EATT4MND_048_059": {
+  "count": 4,
+  "points": "labels",
+  "start": 5.778,
+  "truth": 4.658
+ },
+ "EATT4MND_061_008": {
+  "count": 4,
+  "points": "labels",
+  "start": 8.046,
+  "truth": 6.465
+ },
+ "EATT4MND_063_039": {
+  "count": 4,
+  "points": "labels",
+  "start": 6.102,
+  "truth": 4.957
+ }
+}

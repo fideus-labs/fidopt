@@ -1,0 +1,150 @@
+{
+ "sub-amu02_sub-amu03": {
+  "count": 11,
+  "points": "landmarks",
+  "start": 14.783,
+  "truth": 9.833
+ },
+ "sub-beijingGE04_sub-beijingGE03": {
+  "count": 10,
+  "points": "landmarks",
+  "start": 7.48,
+  "truth": 2.747
+ },
+ "sub-brnoUhb06_sub-brnoUhb02": {
+  "count": 10,
+  "points": "landmarks",
+  "start": 10.116,
+  "truth": 6.523
+ },
+ "sub-cardiff01_sub-cardiff06": {
+  "count": 10,
+  "points": "landmarks",
+  "start": 10.614,
+  "truth": 5.14
+ },
+ "sub-cmrra04_sub-cmrra01": {
+  "count": 10,
+  "points": "landmarks",
+  "start": 8.443,
+  "truth": 5.566
+ },
+ "sub-cmrra06_sub-cmrra05": {
+  "by": "elastix-rigid",
+  "corrected": 9.689,
+  "correction": [
+   0.9932855616957622,
+   0.02478650852720876,
+   0.11300186689504202,
+   -0.016798989246047842,
+   0.9973279414146249,
+   -0.07109691437733193,
+   -0.11446216356091368,
+   0.06872122138537051,
+   0.9910478327730995,
+   -1.5631917655503802,
+   5.072659601677815,
+   -15.695122087603416
+  ],
+  "count": 10,
+  "points": "landmarks",
+  "start": 22.547,
+  "truth": 11.146
+ },
+ "sub-cmrrb01_sub-cmrrb02": {
+  "count": 10,
+  "points": "landmarks",
+  "start": 13.473,
+  "truth": 7.329
+ },
+ "sub-fslAchieva05_sub-fslAchieva06": {
+  "count": 11,
+  "points": "landmarks",
+  "start": 6.227,
+  "truth": 5.313
+ },
+ "sub-geneva01_sub-geneva04": {
+  "count": 10,
+  "points": "landmarks",
+  "start": 14.443,
+  "truth": 12.799
+ },
+ "sub-hamburg06_sub-hamburg04": {
+  "count": 10,
+  "points": "landmarks",
+  "start": 11.912,
+  "truth": 4.869
+ },
+ "sub-milan02_sub-milan03": {
+  "count": 12,
+  "points": "landmarks",
+  "start": 11.055,
+  "truth": 8.438
+ },
+ "sub-nottwil05_sub-nottwil04": {
+  "points": null
+ },
+ "sub-nwu03_sub-nwu06": {
+  "count": 12,
+  "points": "landmarks",
+  "start": 13.252,
+  "truth": 8.237
+ },
+ "sub-oxfordFmrib09_sub-oxfordFmrib04": {
+  "count": 11,
+  "points": "landmarks",
+  "start": 17.352,
+  "truth": 12.791
+ },
+ "sub-perform04_sub-perform06": {
+  "points": null
+ },
+ "sub-sherbrooke01_sub-sherbrooke02": {
+  "count": 10,
+  "points": "landmarks",
+  "start": 14.949,
+  "truth": 11.286
+ },
+ "sub-sherbrooke04_sub-sherbrooke06": {
+  "count": 11,
+  "points": "landmarks",
+  "start": 9.787,
+  "truth": 4.949
+ },
+ "sub-strasbourg03_sub-strasbourg02": {
+  "count": 11,
+  "points": "landmarks",
+  "start": 11.179,
+  "truth": 6.174
+ },
+ "sub-tehranS05_sub-tehranS01": {
+  "count": 10,
+  "points": "landmarks",
+  "start": 8.853,
+  "truth": 6.383
+ },
+ "sub-tokyo750w06_sub-tokyo750w04": {
+  "count": 11,
+  "points": "landmarks",
+  "start": 7.66,
+  "truth": 5.845
+ },
+ "sub-tokyoSkyra02_sub-tokyoSkyra01": {
+  "count": 10,
+  "points": "landmarks",
+  "start": 5.759,
+  "truth": 4.107
+ },
+ "sub-tokyoSkyra06_sub-tokyoSkyra04": {
+  "count": 11,
+  "points": "landmarks",
+  "start": 9.394,
+  "truth": 6.046
+ },
+ "sub-ucdavis04_sub-ucdavis01": {
+  "count": 10,
+  "points": "landmarks",
+  "start": 9.001,
+  "truth": 5.753
+ }
+}

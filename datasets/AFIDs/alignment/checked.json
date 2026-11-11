@@ -1,0 +1,129 @@
+{
+ "sub-107_sub-157": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 5.889,
+  "truth": 3.848
+ },
+ "sub-113_sub-106": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 3.527,
+  "truth": 3.095
+ },
+ "sub-116_sub-127": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 6.023,
+  "truth": 2.995
+ },
+ "sub-133_sub-131": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 11.969,
+  "truth": 5.424
+ },
+ "sub-136_sub-152": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 11.657,
+  "truth": 7.209
+ },
+ "sub-138_sub-118": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 4.094,
+  "truth": 3.511
+ },
+ "sub-145_sub-087": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 5.033,
+  "truth": 3.282
+ },
+ "sub-146_sub-149": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 6.493,
+  "truth": 4.776
+ },
+ "sub-158_sub-148": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 6.366,
+  "truth": 5.387
+ },
+ "sub-163_sub-156": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 3.91,
+  "truth": 2.569
+ },
+ "sub-168_sub-115": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 4.212,
+  "truth": 3.595
+ },
+ "sub-C003_sub-C034": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 4.514,
+  "truth": 4.241
+ },
+ "sub-C008_sub-C020": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 4.993,
+  "truth": 4.764
+ },
+ "sub-C009_sub-C026": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 4.084,
+  "truth": 3.667
+ },
+ "sub-C013_sub-C002": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 4.79,
+  "truth": 3.106
+ },
+ "sub-C015_sub-C029": {
+  "by": "translation",
+  "corrected": 6.278,
+  "correction": [
+   1.1405015949017259,
+   11.92720569573259,
+   -12.140767205470727
+  ],
+  "count": 32,
+  "points": "landmarks",
+  "start": 17.497,
+  "truth": 6.278
+ },
+ "sub-C022_sub-C010": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 3.966,
+  "truth": 2.915
+ },
+ "sub-C027_sub-C033": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 4.063,
+  "truth": 3.725
+ },
+ "sub-C030_sub-C005": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 3.975,
+  "truth": 3.344
+ },
+ "sub-C031_sub-C028": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 4.636,
+  "truth": 4.247
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "sub-20_sub-70": {
+  "count": 4,
+  "points": "labels",
+  "start": 8.92,
+  "truth": 4.245
+ },
+ "sub-29_sub-44": {
+  "count": 4,
+  "points": "labels",
+  "start": 8.71,
+  "truth": 3.84
+ },
+ "sub-3_sub-57": {
+  "count": 4,
+  "points": "labels",
+  "start": 1.36,
+  "truth": 0.805
+ },
+ "sub-45_sub-73": {
+  "by": "translation",
+  "corrected": 1.521,
+  "correction": [
+   -1.00475291983172,
+   -0.8396722878475806,
+   15.422663001101434
+  ],
+  "count": 4,
+  "points": "labels",
+  "start": 15.548,
+  "truth": 1.521
+ },
+ "sub-69_sub-37": {
+  "count": 4,
+  "points": "labels",
+  "start": 5.945,
+  "truth": 3.806
+ },
+ "sub-9_sub-46": {
+  "count": 4,
+  "points": "labels",
+  "start": 2.987,
+  "truth": 2.54
+ }
+}

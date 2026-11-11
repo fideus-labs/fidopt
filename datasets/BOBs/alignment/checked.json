@@ -1,0 +1,104 @@
+{
+ "sub-116845_ses-3mo_ses-6mo": {
+  "count": 31,
+  "points": "labels",
+  "start": 2.584,
+  "truth": 2.334
+ },
+ "sub-198202_ses-5mo_ses-8mo": {
+  "count": 30,
+  "points": "labels",
+  "start": 1.243,
+  "truth": 1.234
+ },
+ "sub-198549_ses-1mo_ses-7mo": {
+  "count": 28,
+  "points": "labels",
+  "start": 13.928,
+  "truth": 5.139
+ },
+ "sub-272097_ses-5mo_ses-8mo": {
+  "count": 28,
+  "points": "labels",
+  "start": 1.391,
+  "truth": 1.415
+ },
+ "sub-372377_ses-2mo_ses-8mo": {
+  "count": 26,
+  "points": "labels",
+  "start": 5.166,
+  "truth": 4.272
+ },
+ "sub-381606_ses-2mo_ses-8mo": {
+  "count": 30,
+  "points": "labels",
+  "start": 4.534,
+  "truth": 3.089
+ },
+ "sub-402408_ses-4mo_ses-7mo": {
+  "count": 31,
+  "points": "labels",
+  "start": 1.625,
+  "truth": 1.517
+ },
+ "sub-439083_ses-1mo_ses-7mo": {
+  "count": 28,
+  "points": "labels",
+  "start": 4.31,
+  "truth": 3.568
+ },
+ "sub-470437_ses-1mo_ses-7mo": {
+  "count": 25,
+  "points": "labels",
+  "start": 4.937,
+  "truth": 3.886
+ },
+ "sub-552990_ses-5mo_ses-8mo": {
+  "count": 27,
+  "points": "labels",
+  "start": 1.303,
+  "truth": 1.182
+ },
+ "sub-584381_ses-1mo_ses-4mo": {
+  "count": 28,
+  "points": "labels",
+  "start": 3.803,
+  "truth": 2.856
+ },
+ "sub-657158_ses-4mo_ses-7mo": {
+  "count": 31,
+  "points": "labels",
+  "start": 1.843,
+  "truth": 1.702
+ },
+ "sub-710922_ses-4mo_ses-7mo": {
+  "count": 28,
+  "points": "labels",
+  "start": 2.552,
+  "truth": 2.049
+ },
+ "sub-726893_ses-5mo_ses-8mo": {
+  "count": 29,
+  "points": "labels",
+  "start": 1.388,
+  "truth": 1.317
+ },
+ "sub-938316_ses-2mo_ses-5mo": {
+  "count": 30,
+  "points": "labels",
+  "start": 2.913,
+  "truth": 2.65
+ },
+ "sub-981664_ses-2mo_ses-5mo": {
+  "count": 31,
+  "points": "labels",
+  "start": 3.638,
+  "truth": 2.884
+ },
+ "sub-993015_ses-2mo_ses-5mo": {
+  "count": 30,
+  "points": "labels",
+  "start": 2.67,
+  "truth": 2.243
+ }
+}

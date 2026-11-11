@@ -1,0 +1,62 @@
+{
+ "09": {
+  "count": 12,
+  "points": "landmarks",
+  "start": 483.085,
+  "truth": 479.369
+ },
+ "10": {
+  "count": 12,
+  "points": "landmarks",
+  "start": 499.376,
+  "truth": 492.424
+ },
+ "16": {
+  "count": 12,
+  "points": "landmarks",
+  "start": 533.154,
+  "truth": 527.094
+ },
+ "17": {
+  "count": 12,
+  "points": "landmarks",
+  "start": 499.057,
+  "truth": 497.432
+ },
+ "31": {
+  "count": 12,
+  "points": "landmarks",
+  "start": 432.856,
+  "truth": 399.792
+ },
+ "32": {
+  "count": 12,
+  "points": "landmarks",
+  "start": 548.795,
+  "truth": 482.729
+ },
+ "39": {
+  "count": 12,
+  "points": "landmarks",
+  "start": 496.311,
+  "truth": 496.649
+ },
+ "40": {
+  "count": 12,
+  "points": "landmarks",
+  "start": 471.939,
+  "truth": 466.734
+ },
+ "61": {
+  "count": 12,
+  "points": "landmarks",
+  "start": 553.473,
+  "truth": 534.296
+ },
+ "62": {
+  "count": 12,
+  "points": "landmarks",
+  "start": 544.749,
+  "truth": 544.356
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "case01": {
+  "count": 52,
+  "points": "landmarks",
+  "start": 8.848,
+  "truth": 8.02
+ },
+ "case02": {
+  "count": 58,
+  "points": "landmarks",
+  "start": 14.967,
+  "truth": 13.734
+ },
+ "case03": {
+  "count": 52,
+  "points": "landmarks",
+  "start": 9.132,
+  "truth": 8.688
+ },
+ "case06": {
+  "count": 47,
+  "points": "landmarks",
+  "start": 5.345,
+  "truth": 4.889
+ },
+ "case08": {
+  "count": 64,
+  "points": "landmarks",
+  "start": 14.456,
+  "truth": 9.765
+ },
+ "case09": {
+  "count": 114,
+  "points": "landmarks",
+  "start": 21.844,
+  "truth": 15.247
+ },
+ "case11": {
+  "count": 60,
+  "points": "landmarks",
+  "start": 11.392,
+  "truth": 11.233
+ },
+ "case12": {
+  "count": 82,
+  "points": "landmarks",
+  "start": 6.373,
+  "truth": 5.953
+ },
+ "case14": {
+  "count": 53,
+  "points": "landmarks",
+  "start": 9.094,
+  "truth": 8.89
+ },
+ "case16": {
+  "count": 44,
+  "points": "landmarks",
+  "start": 13.291,
+  "truth": 11.063
+ },
+ "case17": {
+  "count": 72,
+  "points": "landmarks",
+  "start": 18.662,
+  "truth": 13.672
+ },
+ "case18": {
+  "count": 86,
+  "points": "landmarks",
+  "start": 13.323,
+  "truth": 11.774
+ },
+ "case19": {
+  "count": 77,
+  "points": "landmarks",
+  "start": 10.269,
+  "truth": 10.07
+ },
+ "case20": {
+  "count": 62,
+  "points": "landmarks",
+  "start": 10.123,
+  "truth": 10.132
+ },
+ "case21": {
+  "count": 65,
+  "points": "landmarks",
+  "start": 14.624,
+  "truth": 8.382
+ },
+ "case25": {
+  "count": 43,
+  "points": "landmarks",
+  "start": 12.164,
+  "truth": 10.125
+ },
+ "case26": {
+  "count": 56,
+  "points": "landmarks",
+  "start": 9.904,
+  "truth": 8.987
+ },
+ "case27": {
+  "count": 60,
+  "points": "landmarks",
+  "start": 16.167,
+  "truth": 15.771
+ },
+ "case28": {
+  "count": 74,
+  "points": "landmarks",
+  "start": 10.906,
+  "truth": 8.481
+ },
+ "case29": {
+  "count": 71,
+  "points": "landmarks",
+  "start": 15.952,
+  "truth": 13.504
+ }
+}

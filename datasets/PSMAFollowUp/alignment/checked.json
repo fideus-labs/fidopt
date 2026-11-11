@@ -1,0 +1,122 @@
+{
+ "PSMA_0198cdca94fbb95f": {
+  "count": 14,
+  "points": "landmarks",
+  "start": 7.542,
+  "truth": 6.795
+ },
+ "PSMA_2fe466a567a7eab3": {
+  "count": 29,
+  "points": "landmarks",
+  "start": 7.382,
+  "truth": 7.204
+ },
+ "PSMA_348a4dbda705c573": {
+  "count": 32,
+  "points": "landmarks",
+  "start": 5.857,
+  "truth": 5.413
+ },
+ "PSMA_56a3a3e55545e167": {
+  "count": 43,
+  "points": "landmarks",
+  "start": 7.33,
+  "truth": 6.636
+ },
+ "PSMA_64a9ae45dc1a48f1": {
+  "count": 100,
+  "points": "labels",
+  "start": 9.415,
+  "truth": 9.506
+ },
+ "PSMA_6f538887f996bfaf": {
+  "count": 10,
+  "points": "landmarks",
+  "start": 8.24,
+  "truth": 7.02
+ },
+ "PSMA_751d8b9d08e7859c": {
+  "count": 19,
+  "points": "landmarks",
+  "start": 7.032,
+  "truth": 7.068
+ },
+ "PSMA_7731a871ce8b4642": {
+  "count": 82,
+  "points": "landmarks",
+  "start": 6.119,
+  "truth": 6.071
+ },
+ "PSMA_7e25beff54698eb8": {
+  "count": 11,
+  "points": "landmarks",
+  "start": 4.617,
+  "truth": 4.622
+ },
+ "PSMA_80d66794f885f503": {
+  "count": 17,
+  "points": "landmarks",
+  "start": 8.246,
+  "truth": 7.982
+ },
+ "PSMA_83df8050261c44fd": {
+  "count": 18,
+  "points": "landmarks",
+  "start": 6.61,
+  "truth": 6.724
+ },
+ "PSMA_9a8d486e8ddd0427": {
+  "count": 94,
+  "points": "labels",
+  "start": 11.363,
+  "truth": 12.101
+ },
+ "PSMA_b487a97686e64dbf": {
+  "count": 12,
+  "points": "landmarks",
+  "start": 8.267,
+  "truth": 7.52
+ },
+ "PSMA_bc63defabeea583e": {
+  "count": 99,
+  "points": "labels",
+  "start": 8.532,
+  "truth": 8.666
+ },
+ "PSMA_bc70d4dbddba497e": {
+  "count": 12,
+  "points": "landmarks",
+  "start": 8.431,
+  "truth": 8.224
+ },
+ "PSMA_d221fa198555e92e": {
+  "count": 69,
+  "points": "landmarks",
+  "start": 5.21,
+  "truth": 5.197
+ },
+ "PSMA_e3c355d21f90cfe7": {
+  "count": 15,
+  "points": "landmarks",
+  "start": 6.053,
+  "truth": 5.874
+ },
+ "PSMA_f954cb7aa70b9dc2": {
+  "count": 30,
+  "points": "landmarks",
+  "start": 6.058,
+  "truth": 6.086
+ },
+ "PSMA_fd142797eb926383": {
+  "count": 96,
+  "points": "labels",
+  "start": 18.868,
+  "truth": 20.388
+ },
+ "PSMA_ffa9445e55e2b071": {
+  "count": 45,
+  "points": "landmarks",
+  "start": 12.311,
+  "truth": 11.474
+ }
+}
