@@ -24,7 +24,7 @@ result. Ports so far: the apps of `~/Documents/fidopt-segmentation` and `fidopt-
 | ensemble, test-time copies | `app.json` `"models"`, `"tta"`; the authors' copies in method.json `"tta"` | `check-app` |
 | evaluation, uncertainty | `Evaluation.yml`, `Uncertainty.yml` | `check-app` |
 | fine-tuning | `Config.yml`, or `app.json` `"no_fine_tune": "<why>"` | `check-app` (one epoch) |
-| settings, Slicer | hyperparameters as `Annotated` keys; `app.json` terminology, volume types, licence, `icon.png` | `check-app` |
+| settings, Slicer | hyperparameters as `Annotated` keys; `app.json` terminology, volume types, licence, `icon.png` drawn by [icon.py](icon.py) | `check-app` |
 | KonfAI Edge | every stage in the compiler's `OP_MAP` or inside the network's graph, a fixed window | `check-app`, `compare --edge` |
 
 ## Choose the form (first yes decides)

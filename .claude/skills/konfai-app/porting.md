@@ -107,8 +107,10 @@ shapes cost Edge only. numba promotes to float64; `fastremap.renumber` numbers b
 - `Config.yml`: groups `Volume_0`, `Reference_0`. nnU-Net: CE + Dice, SGD Nesterov 0.99, wd 3e-5, Poly 1e-2 / 0.9.
   Training-only aux heads dropped. Constant LR is `ConstantLR`. Instance methods: `"no_fine_tune"`. Say whether the
   batch fits 10 GB.
-- `app.json`: terminology, volume types, `"models"`, `"tta"`, SPDX licence, `icon.png`, a description saying what
-  runs and what is left out.
+- `app.json`: terminology, volume types, `"models"`, `"tta"`, SPDX licence, a description saying what runs and what
+  is left out.
+- `icon.png`: `python icon.py <dir> <App>` draws it, one row of its `APPS` table per app (task and dimension, motif,
+  labels); its docstring holds the rules, and it refuses an icon whose pictogram nears the tile's edge. Never by hand.
 - Test-time copies: konfai-apps runs none by default; when the authors' default has copies, fidopt's method.json
   states `"tta"` and `fidopt run` passes it.
 
