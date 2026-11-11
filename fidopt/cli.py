@@ -345,12 +345,16 @@ def main() -> None:
             if task(info) != "registration" or info.get("aligned", True) or "from" in info:
                 print(f"{dataset}: no start of the corpus to check")
                 continue
+            absent = []
             for name in pairs_of(dataset) if a.dev else info["cases"]:
                 if not (root() / dataset / name / "truth").exists():  # not built here: nothing to check, nothing recorded
                     print(f"{dataset}/{name}: not built", flush=True)
+                    absent.append(name)
                     continue
                 print(f"{dataset}/{name}: {json.dumps(check(dataset, name, root() / dataset / name, fresh=False))}", flush=True)
-            if a.record:
+            if a.record and (missing := [n for n in absent if n in info["development" if a.dev else "cases"]]):
+                print(f"{dataset}: checksums not recorded, {len(missing)} of its cases are not built here")
+            elif a.record:
                 record_checksums(dataset, a.dev)
     elif a.command == "compare":
         from .compare import compare

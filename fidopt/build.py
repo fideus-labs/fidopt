@@ -551,11 +551,11 @@ FAR = (10.0, 1.5)
 def _points(folder: Path) -> tuple[str, np.ndarray, np.ndarray] | None:
     """Points the truth puts together, fixed and moving, in the case as it stands: its landmarks when it has ten or
     more, else the centroids of the labels both images hold whole (_centroids) when there are three or more; None
-    otherwise, since a translation brings one or two points together whatever the start: nothing to judge it by."""
+    otherwise: one or two points cannot tell a failed start from the deformation itself."""
     truth = folder / "truth"
-    if (truth / "fixed_landmarks.csv").exists() and (truth / "fixed_landmarks.csv").stat().st_size:
+    if all((truth / f"{side}_landmarks.csv").exists() and (truth / f"{side}_landmarks.csv").stat().st_size for side in ("fixed", "moving")):
         x, y = (np.loadtxt(truth / f"{side}_landmarks.csv", delimiter=",", ndmin=2) for side in ("fixed", "moving"))
-        known = ~(np.isnan(x).any(1) | np.isnan(y).any(1))
+        known = ~(np.isnan(x).any(1) | np.isnan(y).any(1)) if x.shape == y.shape else np.zeros(0, bool)
         if known.sum() >= 10:
             return "landmarks", x[known], y[known]
     labels = [next(truth.glob(f"{side}_labels.*"), None) for side in ("fixed", "moving")]
@@ -630,8 +630,10 @@ def check(dataset: str, name: str, folder: Path, fresh: bool = True) -> dict:
     if not (correction := record.get("correction")):
         return record
     if not (fresh or new):
-        _, x, y = _points(folder)
-        if abs(_apart(x, y) - record["start"]) > abs(_apart(x, y) - record["corrected"]):
+        found = _points(folder)
+        if found is None or found[0] != record["points"] or len(found[1]) != record["count"]:
+            raise SystemExit(f"{dataset}/{name}: its truth no longer gives the points its record was made from")
+        if abs(_apart(*found[1:]) - record["start"]) > abs(_apart(*found[1:]) - record["corrected"]):
             return record  # already corrected
     n = {2: 2, 3: 3, 6: 2, 12: 3}[len(correction)]  # a translation, or a rigid transform's matrix then translation
     transform = sitk.TranslationTransform(n) if len(correction) == n else sitk.AffineTransform(n)

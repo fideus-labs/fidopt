@@ -111,14 +111,14 @@ by a few vertebrae, or matches the wrong ends of two fields of view of different
 it survives a bad start rather than how it deforms. Each start is held once against the truth when the pair is built:
 the mean distance it leaves between the points the truth pairs (the landmarks when a pair has ten or more, else the
 centroids of the labels both images hold whole when there are three or more) against the distance left by the
-least-squares translation of those points. When the start leaves them more than 10 mm farther apart (in the dataset's
-unit) and more than 1.5 times as far, it is redone: elastix rigid, from that translation alone, so that the truth only
+least-squares translation of those points. When the start leaves them more than 10 farther apart, in the dataset's
+unit (mm on most), and more than 1.5 times as far, it is redone: elastix rigid, from that translation alone, so that the truth only
 takes elastix out of the wrong basin and the rotation comes from the intensities (a rotation fitted to the points
 would take in their deformation, breathing for one, or the differences between two bodies). Where elastix drifts as
 far again, the translation is kept. A start helped by the annotations leaks some of the truth into the pair, so it is
 used only there, and the pair says so: `datasets/<name>/alignment/checked.json` gives each pair's points, the
 distances, which start was kept and its transform, and `fidopt table` counts the starts redone from the truth. A pair
-with fewer points is not checked, since a translation brings one or two points together whatever the start.
+with fewer points is not checked: one or two points cannot tell a failed start from the deformation itself.
 
 Two datasets differ, and say why in their descriptor: `PelvisLandmarksMRCT` keeps the provider's ANTs rigid
 start, and `SpineUSCT` is a rigid task (`"registration": "rigid"`):

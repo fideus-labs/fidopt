@@ -255,7 +255,9 @@ Optional keys:
   densest tenth of each body overlaps most. The build writes the start into the moving image's header; nothing is
   resampled. It then holds the start against the truth and redoes it from the truth's translation where it is far
   (PROTOCOL.md, "Alignment"); `datasets/<Name>/alignment/checked.json` keeps each pair's verdict. `fidopt check-start`
-  does the same for pairs built before the check.
+  does the same for pairs built before the check, with `--record` for their new checksums. A row keeps the build of its
+  case, so the rows of a redone pair no longer stand: until every method, `identity` included, is run on it again and
+  the results published, a board shows them beside rows from the new start.
 - **Derived datasets.** `"from": {"dataset": "AMOS_CTCT", "images": ["fixed", "moving"]}` makes each image of a
   registration pair a segmentation case, named `<pair>/<side>`, with no file copied; `"labels": "<set>"` takes the
   source's other label set. `"from": {"dataset": ..., "source": "moving", "target": "fixed"}` makes each pair a
