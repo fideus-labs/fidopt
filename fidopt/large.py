@@ -283,10 +283,9 @@ def place(path: Path, origin, direction) -> None:
 
 
 def align(dataset: str, name: str, folder: Path, how: str) -> None:
-    """build.align for a large case: the moving image, its mask, labels and ignore region placed by their headers
-    alone (place), never resampled; the landmarks moved as build.align moves them. Where the transform needs images
-    (elastix or ANTs on the pair, the centroids of the labels), build.alignment computes it on their levels within
-    MAX_VOXELS, written as NIfTI."""
+    """build.align for a large case: its stores placed by their headers alone (build.place), never resampled. Where
+    the transform needs images (elastix or ANTs on the pair, the centroids of the labels), build.alignment computes it
+    on their levels within MAX_VOXELS, written as NIfTI."""
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
         if not how.startswith("landmarks"):
             (Path(tmp) / "truth").mkdir()
@@ -297,13 +296,7 @@ def align(dataset: str, name: str, folder: Path, how: str) -> None:
                 if labels.exists():
                     sitk.WriteImage(read(labels, level(labels, MAX_VOXELS)), f"{tmp}/truth/{side}_labels.nii.gz")
         transform = build.alignment(dataset, name, folder if how.startswith("landmarks") else Path(tmp), how)
-    for path in [folder / "moving.ome.zarr", *build._moving_maps(folder, ".ome.zarr")]:
-        geometry = grid(path)
-        place(path, *build.placed(geometry.origin, geometry.GetDirection(), transform, build._rotation(transform, len(geometry.size))))
-    points = folder / "truth" / "moving_landmarks.csv"
-    if points.exists():
-        inverse = transform.GetInverse()
-        np.savetxt(points, [inverse.TransformPoint(p) for p in np.loadtxt(points, delimiter=",", ndmin=2).tolist()], fmt="%.17g", delimiter=",")
+    build.place(folder, transform)
 
 
 def warp(dataset: str, name: str, folder: Path, spec: dict) -> None:
