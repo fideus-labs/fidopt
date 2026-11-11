@@ -46,9 +46,10 @@ def match(labels: dict, terminology: dict) -> dict[int, list[int]]:
         produced.setdefault(canonical(name, table), []).append(int(method_id))
     matches = {}
     for dataset_id, name in labels.items():
-        target = canonical(name, table)
-        parts = [target, *table["merges"].get(target, [])]  # the structure itself, or what it is made of
-        matches[int(dataset_id)] = sorted(i for part in parts for i in produced.get(canonical(part, table), []))
+        parts = [canonical(name, table)]  # the structure itself, or what it is made of, a merge's merges too
+        for part in parts:  # the list grows as it is read: a merge's parts may be merges
+            parts += [p for p in (canonical(p, table) for p in table["merges"].get(part, [])) if p not in parts]
+        matches[int(dataset_id)] = sorted(i for part in parts for i in produced.get(part, []))
     return matches
 
 
