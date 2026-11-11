@@ -1,0 +1,122 @@
+{
+ "R01_0026__R01_0115": {
+  "count": 30,
+  "points": "labels",
+  "start": 0.971,
+  "truth": 0.519
+ },
+ "R01_0030__R01_0060": {
+  "count": 30,
+  "points": "labels",
+  "start": 0.768,
+  "truth": 0.441
+ },
+ "R01_0033__R01_0110": {
+  "count": 30,
+  "points": "labels",
+  "start": 1.554,
+  "truth": 0.762
+ },
+ "R01_0034__R01_0114": {
+  "count": 31,
+  "points": "labels",
+  "start": 1.645,
+  "truth": 0.584
+ },
+ "R01_0053__R01_0092": {
+  "count": 30,
+  "points": "labels",
+  "start": 1.297,
+  "truth": 0.573
+ },
+ "R01_0054__R01_0061": {
+  "count": 30,
+  "points": "labels",
+  "start": 0.603,
+  "truth": 0.45
+ },
+ "R01_0064__R01_0056": {
+  "count": 30,
+  "points": "labels",
+  "start": 0.603,
+  "truth": 0.505
+ },
+ "R01_0069__R01_0029": {
+  "count": 34,
+  "points": "labels",
+  "start": 1.892,
+  "truth": 0.614
+ },
+ "R01_0071__R01_0103": {
+  "count": 30,
+  "points": "labels",
+  "start": 1.468,
+  "truth": 0.457
+ },
+ "R01_0078__R01_0063": {
+  "count": 30,
+  "points": "labels",
+  "start": 0.408,
+  "truth": 0.363
+ },
+ "R01_0090__R04_0080": {
+  "count": 30,
+  "points": "labels",
+  "start": 0.394,
+  "truth": 0.278
+ },
+ "R01_0095__R01_0057": {
+  "count": 30,
+  "points": "labels",
+  "start": 1.675,
+  "truth": 0.559
+ },
+ "R01_0101__R01_0059": {
+  "count": 30,
+  "points": "labels",
+  "start": 0.631,
+  "truth": 0.327
+ },
+ "R01_0104__R01_0091": {
+  "count": 30,
+  "points": "labels",
+  "start": 1.223,
+  "truth": 0.596
+ },
+ "R01_0107__R01_0072": {
+  "count": 30,
+  "points": "labels",
+  "start": 0.419,
+  "truth": 0.381
+ },
+ "R01_0112__R01_0062": {
+  "count": 30,
+  "points": "labels",
+  "start": 1.533,
+  "truth": 0.751
+ },
+ "R04_0023__R01_0094": {
+  "count": 31,
+  "points": "labels",
+  "start": 0.558,
+  "truth": 0.419
+ },
+ "R04_0058__R01_0048": {
+  "count": 30,
+  "points": "labels",
+  "start": 0.466,
+  "truth": 0.444
+ },
+ "R04_0079__R01_0040": {
+  "count": 30,
+  "points": "labels",
+  "start": 1.968,
+  "truth": 0.622
+ },
+ "R04_0095__R01_0052": {
+  "count": 30,
+  "points": "labels",
+  "start": 0.976,
+  "truth": 0.425
+ }
+}

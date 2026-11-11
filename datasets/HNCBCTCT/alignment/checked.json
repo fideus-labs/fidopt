@@ -1,0 +1,194 @@
+{
+ "case000": {
+  "count": 5,
+  "points": "labels",
+  "start": 3.709,
+  "truth": 1.086
+ },
+ "case001": {
+  "count": 6,
+  "points": "labels",
+  "start": 3.313,
+  "truth": 1.684
+ },
+ "case002": {
+  "count": 5,
+  "points": "labels",
+  "start": 2.894,
+  "truth": 1.103
+ },
+ "case003": {
+  "count": 5,
+  "points": "labels",
+  "start": 3.198,
+  "truth": 1.603
+ },
+ "case007": {
+  "count": 4,
+  "points": "labels",
+  "start": 2.515,
+  "truth": 1.014
+ },
+ "case010": {
+  "count": 4,
+  "points": "labels",
+  "start": 1.77,
+  "truth": 1.077
+ },
+ "case022": {
+  "count": 4,
+  "points": "labels",
+  "start": 1.547,
+  "truth": 0.56
+ },
+ "case025": {
+  "count": 5,
+  "points": "labels",
+  "start": 1.015,
+  "truth": 0.789
+ },
+ "case038": {
+  "count": 5,
+  "points": "labels",
+  "start": 1.492,
+  "truth": 0.948
+ },
+ "case039": {
+  "count": 6,
+  "points": "labels",
+  "start": 3.107,
+  "truth": 1.273
+ },
+ "case046": {
+  "count": 6,
+  "points": "labels",
+  "start": 1.172,
+  "truth": 0.655
+ },
+ "case063": {
+  "count": 5,
+  "points": "labels",
+  "start": 3.293,
+  "truth": 1.025
+ },
+ "case065": {
+  "count": 5,
+  "points": "labels",
+  "start": 1.661,
+  "truth": 0.516
+ },
+ "case072": {
+  "count": 7,
+  "points": "labels",
+  "start": 2.102,
+  "truth": 1.143
+ },
+ "case080": {
+  "count": 5,
+  "points": "labels",
+  "start": 2.29,
+  "truth": 1.274
+ },
+ "case088": {
+  "count": 6,
+  "points": "labels",
+  "start": 0.465,
+  "truth": 0.429
+ },
+ "case089": {
+  "count": 4,
+  "points": "labels",
+  "start": 2.11,
+  "truth": 0.934
+ },
+ "case091": {
+  "count": 5,
+  "points": "labels",
+  "start": 1.756,
+  "truth": 0.774
+ },
+ "case092": {
+  "count": 4,
+  "points": "labels",
+  "start": 1.978,
+  "truth": 0.827
+ },
+ "case106": {
+  "count": 5,
+  "points": "labels",
+  "start": 1.362,
+  "truth": 1.255
+ },
+ "case108": {
+  "count": 5,
+  "points": "labels",
+  "start": 2.141,
+  "truth": 1.27
+ },
+ "case112": {
+  "count": 4,
+  "points": "labels",
+  "start": 5.557,
+  "truth": 1.887
+ },
+ "case116": {
+  "count": 6,
+  "points": "labels",
+  "start": 1.962,
+  "truth": 0.589
+ },
+ "case125": {
+  "count": 5,
+  "points": "labels",
+  "start": 2.314,
+  "truth": 1.207
+ },
+ "case127": {
+  "count": 5,
+  "points": "labels",
+  "start": 0.872,
+  "truth": 0.363
+ },
+ "case140": {
+  "count": 5,
+  "points": "labels",
+  "start": 1.181,
+  "truth": 0.64
+ },
+ "case150": {
+  "count": 4,
+  "points": "labels",
+  "start": 4.004,
+  "truth": 0.654
+ },
+ "case159": {
+  "count": 4,
+  "points": "labels",
+  "start": 1.633,
+  "truth": 0.96
+ },
+ "case160": {
+  "count": 4,
+  "points": "labels",
+  "start": 0.837,
+  "truth": 0.726
+ },
+ "case169": {
+  "count": 4,
+  "points": "labels",
+  "start": 2.255,
+  "truth": 1.333
+ },
+ "case187": {
+  "count": 4,
+  "points": "labels",
+  "start": 1.96,
+  "truth": 0.842
+ },
+ "case189": {
+  "count": 5,
+  "points": "labels",
+  "start": 2.772,
+  "truth": 1.234
+ }
+}

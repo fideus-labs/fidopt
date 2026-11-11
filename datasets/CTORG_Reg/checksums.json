@@ -12,9 +12,9 @@
  "case_19_case_1/truth/fixed_labels.ome.zarr": "fd59fdf7335b1ceba31fcef4e9d3670ea3b38b285becdaa60479a5ee912dee3c",
  "case_19_case_1/truth/moving_labels.ome.zarr": "67ac9971af55a91c1d146886a7e2a157cda9d4a393836b9372776a45463376b2",
  "case_19_case_5/fixed.ome.zarr": "572c0893de7478ab0cdb5216f8b020cd6fee6da22b3fe05ece52bbc9078c9b65",
- "case_19_case_5/moving.ome.zarr": "e5cabaa74beb1ed7ed7ed69ba234453c30303fb344d2f6df09ac1bb9ae5812f0",
+ "case_19_case_5/moving.ome.zarr": "2bbe1143ef56cda11a753379ceb29426304d21dcc8fafa5bde684db497b7b65e",
  "case_19_case_5/truth/fixed_labels.ome.zarr": "fd59fdf7335b1ceba31fcef4e9d3670ea3b38b285becdaa60479a5ee912dee3c",
- "case_19_case_5/truth/moving_labels.ome.zarr": "14dbfbee4be9a439dc318ab145f2b9afff10c5fb83646bc8a3d3022d8930d584",
+ "case_19_case_5/truth/moving_labels.ome.zarr": "fad04bdaabd114258769d104f3ef9765279bf821455ac46ea475409c6c2a87fe",
  "case_1_case_14/fixed.ome.zarr": "1d4b8d5eb5fdf3ad9a1e19c69cc551942bf58cf2b0bbb869b6ede54a4e6342f1",
  "case_1_case_14/moving.ome.zarr": "e581571b572b5858af71ecbc3a546de22ae03596ce8df1153d7ed356da914b45",
  "case_1_case_14/truth/fixed_labels.ome.zarr": "803733894e7ea98a72c545690d920a3c2277b2ddb440fdabaaf0b8787956fe80",
@@ -36,7 +36,7 @@
  "case_5_case_17/truth/fixed_labels.ome.zarr": "976ebc19baec80cab2ca6a7eacf2e3e2c88a4e51d144d10aec1b3aa010d18a80",
  "case_5_case_17/truth/moving_labels.ome.zarr": "50f6d74e30f7931855d9e5d5dc986e1239c26c68d40e5a627bcbf2335477f026",
  "case_9_case_19/fixed.ome.zarr": "dd6545a4f8b2621c9f2435b047612446c93c487b23e0d1d3243e85a55b3a21cb",
- "case_9_case_19/moving.ome.zarr": "5a353294d8c05d4ee2f8702591fbd2a0a48356774a5416f2afdcb46cccbe9b8f",
+ "case_9_case_19/moving.ome.zarr": "c9c4b346e88d5ea51a9021862296b7d3b07f10c238c30b53778caa4d1efa4ebc",
  "case_9_case_19/truth/fixed_labels.ome.zarr": "3fa12439d6051e98da95142be81cef907f2d76c75b4e5d0375e5389ec4517984",
- "case_9_case_19/truth/moving_labels.ome.zarr": "69e7f90ce0b9111a7fadd3220b3a8067a267e007472e70c5c5970cdaeb1ca06d"
+ "case_9_case_19/truth/moving_labels.ome.zarr": "31df1cfb87eb3f149e7cbd40e9397b9402784a6a3991c26791ade573169f6d64"
 }
