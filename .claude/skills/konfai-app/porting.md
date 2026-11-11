@@ -61,7 +61,7 @@
 
 ## Windows, output, streaming
 
-- `placement` on the `Patch` (KonfAI #288): `pad` (default, KonfAI's own), `monai` (MONAI's sliding window: last window on
+- `placement` on the `Patch` (KonfAI #288): `pad` (default, KonfAI's own), `end` (MONAI's sliding window: last window on
   the last voxel, Gaussian floored at 1e-3), `spread` (nnU-Net and TotalSegmentator, `overlap: 0.5`; TotalSegmentator's
   `total`, `total_mr` and `total_v3` tasks, their fast and fastest modes included, step by 0.8: `overlap: 0.2`, which
   only shows on a case long enough for a second window count).
@@ -77,6 +77,21 @@
 - Streaming: KonfAI sweeps the axis where the window covers the least, and streams only if that is axis 0. Permute
   inside the network, prove it on a case long along axis 0. A network needing every slice of another axis holds the
   whole volume: say it does not stream.
+
+## The method's own code on Edge
+
+Where a step's code runs decides whether it streams and compiles, not its format:
+
+| the step | where it goes | streams | Edge |
+|---|---|---|---|
+| pointwise (threshold, cast, intensity map, a label head) | the network's forward, or after the blend as a pointwise stage | yes | yes |
+| local with a small neighbourhood (blur, morphology) | the network's forward, per window | yes, in the window | yes |
+| over the whole case (percentile, histogram, components, a bounding box) | the forward with `patch_size: [0, 0, 0]` (one window, the case) | no: held whole | yes |
+| a grid change (resample, crop, pad) | KonfAI's built-ins, which invert it | yes | yes |
+| data-dependent shapes (NMS, clustering), non-tensor libraries (scipy) | a Python stage | as declared | no |
+
+A step inside the forward runs per copy, before the reduction, and is never inverted; it must keep the window's
+extents and read no case attribute (spacing, origin).
 
 ## Postprocessing that is not tensors
 
@@ -94,7 +109,8 @@ shapes cost Edge only. numba promotes to float64; `fastremap.renumber` numbers b
   batch fits 10 GB.
 - `app.json`: terminology, volume types, `"models"`, `"tta"`, SPDX licence, `icon.png`, a description saying what
   runs and what is left out.
-- Test-time copies: konfai-apps runs none by default; when the authors' default has copies, say the app differs.
+- Test-time copies: konfai-apps runs none by default; when the authors' default has copies, fidopt's method.json
+  states `"tta"` and `fidopt run` passes it.
 
 ## Parameter-free export (C)
 
