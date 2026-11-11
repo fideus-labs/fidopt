@@ -1,0 +1,122 @@
+{
+ "QUADRA_HC_008": {
+  "count": 109,
+  "points": "labels",
+  "start": 6.8,
+  "truth": 7.34
+ },
+ "QUADRA_HC_010": {
+  "count": 101,
+  "points": "labels",
+  "start": 13.852,
+  "truth": 8.443
+ },
+ "QUADRA_HC_011": {
+  "count": 99,
+  "points": "labels",
+  "start": 10.114,
+  "truth": 6.796
+ },
+ "QUADRA_HC_012": {
+  "count": 104,
+  "points": "labels",
+  "start": 10.138,
+  "truth": 10.006
+ },
+ "QUADRA_HC_013": {
+  "count": 101,
+  "points": "labels",
+  "start": 6.31,
+  "truth": 6.713
+ },
+ "QUADRA_HC_014": {
+  "count": 106,
+  "points": "labels",
+  "start": 8.303,
+  "truth": 8.588
+ },
+ "QUADRA_HC_015": {
+  "count": 107,
+  "points": "labels",
+  "start": 12.955,
+  "truth": 12.117
+ },
+ "QUADRA_HC_016": {
+  "count": 104,
+  "points": "labels",
+  "start": 8.392,
+  "truth": 8.0
+ },
+ "QUADRA_HC_019": {
+  "count": 104,
+  "points": "labels",
+  "start": 7.768,
+  "truth": 8.083
+ },
+ "QUADRA_HC_020": {
+  "count": 106,
+  "points": "labels",
+  "start": 6.895,
+  "truth": 7.073
+ },
+ "QUADRA_HC_021": {
+  "count": 104,
+  "points": "labels",
+  "start": 11.075,
+  "truth": 11.48
+ },
+ "QUADRA_HC_024": {
+  "count": 104,
+  "points": "labels",
+  "start": 11.131,
+  "truth": 11.447
+ },
+ "QUADRA_HC_028": {
+  "count": 100,
+  "points": "labels",
+  "start": 10.449,
+  "truth": 10.109
+ },
+ "QUADRA_HC_030": {
+  "count": 103,
+  "points": "labels",
+  "start": 8.108,
+  "truth": 8.143
+ },
+ "QUADRA_HC_034": {
+  "count": 109,
+  "points": "labels",
+  "start": 10.568,
+  "truth": 10.899
+ },
+ "QUADRA_HC_036": {
+  "count": 104,
+  "points": "labels",
+  "start": 9.177,
+  "truth": 8.304
+ },
+ "QUADRA_HC_040": {
+  "count": 103,
+  "points": "labels",
+  "start": 9.482,
+  "truth": 9.576
+ },
+ "QUADRA_HC_043": {
+  "count": 106,
+  "points": "labels",
+  "start": 6.709,
+  "truth": 6.698
+ },
+ "QUADRA_HC_045": {
+  "count": 104,
+  "points": "labels",
+  "start": 7.778,
+  "truth": 7.717
+ },
+ "QUADRA_HC_048": {
+  "count": 101,
+  "points": "labels",
+  "start": 6.274,
+  "truth": 5.294
+ }
+}

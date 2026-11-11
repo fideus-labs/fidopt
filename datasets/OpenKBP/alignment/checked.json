@@ -1,0 +1,308 @@
+{
+ "pt_136_pt_19": {
+  "count": 5,
+  "points": "labels",
+  "start": 27.236,
+  "truth": 23.123
+ },
+ "pt_15_pt_51": {
+  "points": null
+ },
+ "pt_242_pt_253": {
+  "points": null
+ },
+ "pt_243_pt_278": {
+  "points": null
+ },
+ "pt_246_pt_299": {
+  "points": null
+ },
+ "pt_247_pt_261": {
+  "points": null
+ },
+ "pt_249_pt_241": {
+  "points": null
+ },
+ "pt_254_pt_339": {
+  "points": null
+ },
+ "pt_255_pt_330": {
+  "count": 3,
+  "points": "labels",
+  "start": 8.839,
+  "truth": 6.585
+ },
+ "pt_256_pt_297": {
+  "count": 4,
+  "points": "labels",
+  "start": 9.006,
+  "truth": 7.79
+ },
+ "pt_257_pt_244": {
+  "points": null
+ },
+ "pt_259_pt_310": {
+  "points": null
+ },
+ "pt_262_pt_248": {
+  "by": "elastix-rigid",
+  "corrected": 11.606,
+  "correction": [
+   0.9999188961301801,
+   0.012565886983086237,
+   0.0020735588080192965,
+   -0.012735816185471512,
+   0.9867319207622414,
+   0.1618577015002615,
+   -1.2161081055950246e-05,
+   -0.16187098267813838,
+   0.9868119298118168,
+   -1.8173787858570543,
+   14.421108649900102,
+   23.8964835871001
+  ],
+  "count": 3,
+  "points": "labels",
+  "start": 43.023,
+  "truth": 7.858
+ },
+ "pt_264_pt_327": {
+  "points": null
+ },
+ "pt_266_pt_263": {
+  "count": 3,
+  "points": "labels",
+  "start": 14.503,
+  "truth": 11.515
+ },
+ "pt_269_pt_265": {
+  "count": 7,
+  "points": "labels",
+  "start": 15.169,
+  "truth": 15.052
+ },
+ "pt_270_pt_298": {
+  "points": null
+ },
+ "pt_271_pt_252": {
+  "points": null
+ },
+ "pt_275_pt_328": {
+  "points": null
+ },
+ "pt_276_pt_283": {
+  "count": 4,
+  "points": "labels",
+  "start": 10.083,
+  "truth": 7.66
+ },
+ "pt_279_pt_268": {
+  "points": null
+ },
+ "pt_281_pt_309": {
+  "count": 6,
+  "points": "labels",
+  "start": 19.649,
+  "truth": 12.682
+ },
+ "pt_286_pt_285": {
+  "count": 6,
+  "points": "labels",
+  "start": 13.214,
+  "truth": 12.095
+ },
+ "pt_287_pt_305": {
+  "points": null
+ },
+ "pt_289_pt_291": {
+  "points": null
+ },
+ "pt_294_pt_272": {
+  "points": null
+ },
+ "pt_295_pt_331": {
+  "points": null
+ },
+ "pt_300_pt_288": {
+  "points": null
+ },
+ "pt_301_pt_274": {
+  "points": null
+ },
+ "pt_306_pt_245": {
+  "count": 4,
+  "points": "labels",
+  "start": 12.625,
+  "truth": 10.399
+ },
+ "pt_308_pt_260": {
+  "count": 3,
+  "points": "labels",
+  "start": 8.013,
+  "truth": 3.991
+ },
+ "pt_312_pt_277": {
+  "count": 6,
+  "points": "labels",
+  "start": 10.087,
+  "truth": 8.619
+ },
+ "pt_313_pt_304": {
+  "count": 5,
+  "points": "labels",
+  "start": 12.966,
+  "truth": 7.1
+ },
+ "pt_316_pt_303": {
+  "points": null
+ },
+ "pt_317_pt_319": {
+  "count": 3,
+  "points": "labels",
+  "start": 5.511,
+  "truth": 5.254
+ },
+ "pt_320_pt_325": {
+  "count": 4,
+  "points": "labels",
+  "start": 23.005,
+  "truth": 16.781
+ },
+ "pt_321_pt_335": {
+  "points": null
+ },
+ "pt_322_pt_307": {
+  "by": "translation",
+  "corrected": 13.264,
+  "correction": [
+   0.4233260922380282,
+   -6.006585893001007,
+   24.791456058595617
+  ],
+  "count": 3,
+  "points": "labels",
+  "start": 28.213,
+  "truth": 13.264
+ },
+ "pt_323_pt_292": {
+  "points": null
+ },
+ "pt_326_pt_280": {
+  "count": 3,
+  "points": "labels",
+  "start": 20.487,
+  "truth": 15.776
+ },
+ "pt_332_pt_282": {
+  "by": "elastix-rigid",
+  "corrected": 16.4,
+  "correction": [
+   0.9976649390282585,
+   -0.06565596952725274,
+   -0.018813907068381597,
+   0.06393123481190337,
+   0.9946630078287013,
+   -0.08098331971823576,
+   0.024030535765282357,
+   0.0795914224184816,
+   0.9965378762637355,
+   -2.1687540793887337,
+   -8.641670600610672,
+   -0.7555050476979446
+  ],
+  "count": 5,
+  "points": "labels",
+  "start": 24.63,
+  "truth": 10.807
+ },
+ "pt_334_pt_302": {
+  "by": "elastix-rigid",
+  "corrected": 21.163,
+  "correction": [
+   0.996615520327872,
+   -0.06902994999918817,
+   0.04463597926241038,
+   0.05977115367467232,
+   0.9812895513582582,
+   0.18302520477657458,
+   -0.056435040799165316,
+   -0.1797378157156082,
+   0.9820943965687711,
+   -4.1407784686296045,
+   -10.39270529081071,
+   16.711668085252853
+  ],
+  "count": 4,
+  "points": "labels",
+  "start": 30.477,
+  "truth": 18.876
+ },
+ "pt_336_pt_324": {
+  "points": null
+ },
+ "pt_338_pt_251": {
+  "points": null
+ },
+ "pt_340_pt_290": {
+  "points": null
+ },
+ "pt_39_pt_1": {
+  "points": null
+ },
+ "pt_3_pt_62": {
+  "by": "translation",
+  "corrected": 6.207,
+  "correction": [
+   10.521628695366061,
+   -6.81071275394045,
+   -14.807857565817379
+  ],
+  "count": 4,
+  "points": "labels",
+  "start": 20.047,
+  "truth": 6.207
+ },
+ "pt_47_pt_197": {
+  "count": 4,
+  "points": "labels",
+  "start": 23.983,
+  "truth": 14.363
+ },
+ "pt_5_pt_175": {
+  "points": null
+ },
+ "pt_65_pt_133": {
+  "points": null
+ },
+ "pt_83_pt_99": {
+  "count": 5,
+  "points": "labels",
+  "start": 7.917,
+  "truth": 5.967
+ },
+ "pt_84_pt_37": {
+  "points": null
+ },
+ "pt_98_pt_172": {
+  "by": "elastix-rigid",
+  "corrected": 7.852,
+  "correction": [
+   0.9977338263528931,
+   -0.0001376414873428544,
+   -0.06728441726013541,
+   0.0029920945853872736,
+   0.9990994257422842,
+   0.042324754593853285,
+   0.06721799700383181,
+   -0.04243016069093741,
+   0.9968357047891764,
+   -6.057915615366953,
+   5.482463772233331,
+   -3.8477581053793166
+  ],
+  "count": 3,
+  "points": "labels",
+  "start": 21.016,
+  "truth": 1.103
+ }
+}

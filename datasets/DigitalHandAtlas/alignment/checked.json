@@ -1,0 +1,424 @@
+{
+ "3148_7251": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 115.116,
+  "truth": 106.92
+ },
+ "3157_7118": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 214.04,
+  "truth": 178.032
+ },
+ "3164_7056": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 54.986,
+  "truth": 52.353
+ },
+ "3186_5183": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 212.663,
+  "truth": 174.679
+ },
+ "3187_5250": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 104.473,
+  "truth": 95.287
+ },
+ "3240_5533": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 91.575,
+  "truth": 89.663
+ },
+ "3280_7101": {
+  "by": "elastix-rigid",
+  "corrected": 61.926,
+  "correction": [
+   0.9947126711574015,
+   0.1026971364688194,
+   -0.10269713646880518,
+   0.9947126711574015,
+   -83.75719589065736,
+   185.28082333495217
+  ],
+  "count": 37,
+  "points": "landmarks",
+  "start": 190.862,
+  "truth": 91.257
+ },
+ "3281_3196": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 185.702,
+  "truth": 178.515
+ },
+ "3769_3236": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 84.706,
+  "truth": 83.221
+ },
+ "3771_5513": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 96.026,
+  "truth": 95.792
+ },
+ "3775_7110": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 233.339,
+  "truth": 202.375
+ },
+ "3819_5769": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 57.553,
+  "truth": 55.452
+ },
+ "4052_5244": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 160.698,
+  "truth": 128.98
+ },
+ "4053_7145": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 107.75,
+  "truth": 95.432
+ },
+ "4101_4504": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 86.12,
+  "truth": 68.737
+ },
+ "4172_4114": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 48.85,
+  "truth": 48.679
+ },
+ "4383_3188": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 114.132,
+  "truth": 94.823
+ },
+ "4479_7155": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 139.105,
+  "truth": 125.361
+ },
+ "4488_4360": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 130.423,
+  "truth": 127.425
+ },
+ "4494_7076": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 263.066,
+  "truth": 209.773
+ },
+ "4503_7009": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 100.304,
+  "truth": 92.503
+ },
+ "5003_6008": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 152.267,
+  "truth": 150.639
+ },
+ "5032_7105": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 104.487,
+  "truth": 90.476
+ },
+ "5094_5910": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 106.234,
+  "truth": 84.329
+ },
+ "5099_5359": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 154.753,
+  "truth": 141.142
+ },
+ "5159_4721": {
+  "by": "elastix-rigid",
+  "corrected": 124.267,
+  "correction": [
+   0.9966058896569479,
+   -0.08232071854079948,
+   0.08232071854079948,
+   0.996605889656955,
+   69.32952608102289,
+   -56.91004201736655
+  ],
+  "count": 37,
+  "points": "landmarks",
+  "start": 134.778,
+  "truth": 85.382
+ },
+ "5161_5526": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 110.077,
+  "truth": 106.409
+ },
+ "5167_6132": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 174.67,
+  "truth": 135.915
+ },
+ "5174_6115": {
+  "by": "elastix-rigid",
+  "corrected": 85.69,
+  "correction": [
+   0.9960670171108177,
+   0.08860303281468873,
+   -0.08860303281468873,
+   0.9960670171108177,
+   -66.06045567462701,
+   86.1264608120382
+  ],
+  "count": 37,
+  "points": "landmarks",
+  "start": 116.479,
+  "truth": 63.625
+ },
+ "5181_3174": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 138.731,
+  "truth": 113.772
+ },
+ "5204_5123": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 129.777,
+  "truth": 130.31
+ },
+ "5218_5338": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 91.03,
+  "truth": 67.108
+ },
+ "5277_7018": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 59.719,
+  "truth": 59.161
+ },
+ "5284_5354": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 103.979,
+  "truth": 76.414
+ },
+ "5341_5603": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 100.688,
+  "truth": 96.816
+ },
+ "5344_5561": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 70.512,
+  "truth": 71.2
+ },
+ "5351_5043": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 238.927,
+  "truth": 197.382
+ },
+ "5361_5084": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 48.711,
+  "truth": 46.721
+ },
+ "5364_5256": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 64.6,
+  "truth": 51.765
+ },
+ "5383_3161": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 98.949,
+  "truth": 85.478
+ },
+ "5389_5706": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 123.344,
+  "truth": 104.187
+ },
+ "5514_3301": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 105.004,
+  "truth": 79.224
+ },
+ "5529_3189": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 81.634,
+  "truth": 79.862
+ },
+ "5560_5714": {
+  "by": "translation",
+  "corrected": 84.101,
+  "correction": [
+   -4.4686910832769655,
+   182.302619919702
+  ],
+  "count": 37,
+  "points": "landmarks",
+  "start": 197.566,
+  "truth": 84.101
+ },
+ "6006_5391": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 164.435,
+  "truth": 172.2
+ },
+ "6042_7260": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 136.07,
+  "truth": 128.282
+ },
+ "6045_5151": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 244.12,
+  "truth": 235.942
+ },
+ "6116_7067": {
+  "by": "elastix-rigid",
+  "corrected": 90.269,
+  "correction": [
+   0.9992392774194201,
+   0.03899828794074267,
+   -0.03899828794073912,
+   0.9992392774194236,
+   -34.295419838094325,
+   17.868373277065302
+  ],
+  "count": 37,
+  "points": "landmarks",
+  "start": 107.312,
+  "truth": 68.641
+ },
+ "6154_5267": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 89.609,
+  "truth": 68.045
+ },
+ "7005_3151": {
+  "by": "elastix-rigid",
+  "corrected": 76.142,
+  "correction": [
+   0.9964587941747567,
+   -0.08408252798174942,
+   0.08408252798176363,
+   0.9964587941747425,
+   68.4169718804055,
+   -138.0108994395648
+  ],
+  "count": 37,
+  "points": "landmarks",
+  "start": 148.506,
+  "truth": 80.66
+ },
+ "7021_4121": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 125.95,
+  "truth": 94.379
+ },
+ "7022_4206": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 106.3,
+  "truth": 89.333
+ },
+ "7023_5707": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 88.881,
+  "truth": 85.801
+ },
+ "7102_5347": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 69.966,
+  "truth": 59.176
+ },
+ "7116_6108": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 64.525,
+  "truth": 60.056
+ },
+ "7165_4533": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 104.524,
+  "truth": 87.578
+ },
+ "7229_7212": {
+  "by": "translation",
+  "corrected": 89.866,
+  "correction": [
+   -0.17994021979274757,
+   -227.91128265280113
+  ],
+  "count": 37,
+  "points": "landmarks",
+  "start": 233.004,
+  "truth": 89.866
+ },
+ "7237_5202": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 84.647,
+  "truth": 58.653
+ },
+ "7266_5058": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 145.273,
+  "truth": 134.433
+ },
+ "7273_5725": {
+  "count": 37,
+  "points": "landmarks",
+  "start": 90.189,
+  "truth": 83.474
+ }
+}

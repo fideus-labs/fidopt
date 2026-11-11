@@ -49,7 +49,7 @@
 - `UnNormalize` takes ints only. `Standardize` defaults to `inverse: true`: an input's ZScore needs `{inverse: false}`.
 - `Mask` names the source group on disk (`Volume_1`); it compiles only as the last of `final_transforms`.
 - Every group read with the input's windows (a mask too) needs the input's shape-changing stages.
-- Built-ins on `feat/ports-integration` until their PRs land: `Resample grid: nnunet|zoom|monai`, `interpolation:
+- Built-ins of KonfAI after 1.8.8: `Resample grid: faces|zoom|centers`, `interpolation:
   bspline|nearest_even`, `inverse_interpolation`, `antialias: triangle|gaussian`; `Canonical(resample: false)`;
   `Crop source, labels, margin_mm, fill`; app.json `"needs"`. Prefer them to a custom stage: they compile.
 - Custom `Resample`: subclass it, target grid a `_DerivedGrid`, `patch_locality` WHOLE_VOLUME with a reason;
@@ -71,7 +71,7 @@
 - `patch_combine`: `Mean`, `Gaussian`, `Cosinus`, `Trim`; `None` is not a mean.
 - Blend precision: KonfAI rounds a float32 output to fp16 before blending. `full_precision_outputs = True` keeps float32
   when the authors do (up to 2e-4 on a float output; many ports pass without it). nnU-Net sums in float16 itself:
-  `patch_combine: NnunetGaussian` with `full_precision_outputs = True` (0 voxels apart where a float32 sum left a
+  `patch_combine: GaussianFloat16` with `full_precision_outputs = True` (0 voxels apart where a float32 sum left a
   structure at Dice 0.978).
 - Labels: `reduction: Vote` after `Argmax`. Output chain: `after_reduction_transforms`, inverses, `final_transforms`.
 - Streaming: KonfAI sweeps the axis where the window covers the least, and streams only if that is axis 0. Permute

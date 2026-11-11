@@ -1,8 +1,8 @@
 {
  "sub-45_sub-73/fixed.ome.zarr": "1928086aead8d565f60cb3b41395ac27fafa15a13646bdbd0a80c3032505b5a4",
- "sub-45_sub-73/moving.ome.zarr": "f15123fbaf5faafc25f4b472925c5f3f1a3306a90cc165f87ad0131f437191ae",
+ "sub-45_sub-73/moving.ome.zarr": "068c664324267e410e3fc5101cddcf29e072bc0479d5d5a8a83b60f5cca2cde2",
  "sub-45_sub-73/truth/fixed_labels.ome.zarr": "0e72b3c654123516b7d6cfd0260c7e9cafacfe71b522d0f5664aba8e7a5e69c0",
- "sub-45_sub-73/truth/moving_labels.ome.zarr": "5a99d1261e6d9d9944ef0e1e3c9baef7db3deb51d72b5b391facf5a88ad978c1",
+ "sub-45_sub-73/truth/moving_labels.ome.zarr": "3b315322af303ce99fdcfd090b4aa16f2880df477e13bdf60d79add47ecca4ab",
  "sub-69_sub-37/fixed.ome.zarr": "44a1c4e3840f8054c71d199b110a6aa1e838d8a3c14066293a217ea148ccca80",
  "sub-69_sub-37/moving.ome.zarr": "92868e94cd92dfe8b9a0c88d00bd44dcbc33eb75de85c105a9525d24f004e113",
  "sub-69_sub-37/truth/fixed_labels.ome.zarr": "65376a6d1f9221b9ca583813ae638c25fc7db2c748fc2f4212df3b4b2cf55a76",

@@ -2,7 +2,7 @@
 
 A method joins fidopt as a KonfAI app, and an app is more than its inference: whatever a user, Slicer, a server or a
 browser asks of it must work. CANDIDATE is a method that runs as an app of the local folder FIDOPT_APPS
-(``konfai_segmentation@MONAI_WholeBody_Port``); every check runs it on the case through konfai-apps, as a user would,
+(``konfai_segmentation@MONAI_WholeBody``); every check runs it on the case through konfai-apps, as a user would,
 and reads what it wrote. Each line says ok, FAILED or n/a with why:
 
 - **app.json**: the keys konfai-apps requires, the task, the licence, every input and output with a volume type it

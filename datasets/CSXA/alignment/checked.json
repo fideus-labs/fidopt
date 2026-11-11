@@ -1,0 +1,494 @@
+{
+ "0380132_2115124": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 4.525,
+  "truth": 3.31
+ },
+ "0473138_2809133": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 4.312,
+  "truth": 3.542
+ },
+ "0598144_4354173": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 11.751,
+  "truth": 4.351
+ },
+ "0601144_1861062": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 9.052,
+  "truth": 5.464
+ },
+ "0611145_2330127": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 5.465,
+  "truth": 4.295
+ },
+ "0675150_2354127": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 5.954,
+  "truth": 4.214
+ },
+ "0804158_2419128": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 10.553,
+  "truth": 4.536
+ },
+ "0861165_3843150": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 5.692,
+  "truth": 4.357
+ },
+ "0919022_1602044": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 4.701,
+  "truth": 4.739
+ },
+ "1040027_3226138": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 7.137,
+  "truth": 5.776
+ },
+ "1152030_0983025": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 3.192,
+  "truth": 2.802
+ },
+ "1249033_2949135": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 15.49,
+  "truth": 7.327
+ },
+ "1356036_0329133": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 13.424,
+  "truth": 9.782
+ },
+ "1424038_0366132": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 16.02,
+  "truth": 10.694
+ },
+ "1577043_0972025": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 16.518,
+  "truth": 9.56
+ },
+ "1632046_0459137": {
+  "by": "translation",
+  "corrected": 4.46,
+  "correction": [
+   1.6232421464250162,
+   -15.70397099859588
+  ],
+  "count": 23,
+  "points": "landmarks",
+  "start": 16.028,
+  "truth": 4.46
+ },
+ "1681048_1178032": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 7.801,
+  "truth": 6.601
+ },
+ "1838060_2599131": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 5.561,
+  "truth": 5.198
+ },
+ "1867063_0497136": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 4.647,
+  "truth": 3.528
+ },
+ "1895064_1177032": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 14.028,
+  "truth": 12.967
+ },
+ "1935069_4489026": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 13.617,
+  "truth": 6.559
+ },
+ "2146124_0826167": {
+  "by": "elastix-rigid",
+  "corrected": 17.865,
+  "correction": [
+   0.9790077037493603,
+   0.20382324695531295,
+   -0.20382324695531295,
+   0.9790077037493585,
+   -26.76413666775394,
+   8.934456020821841
+  ],
+  "count": 23,
+  "points": "landmarks",
+  "start": 28.503,
+  "truth": 11.649
+ },
+ "2176125_0206127": {
+  "by": "elastix-rigid",
+  "corrected": 3.886,
+  "correction": [
+   0.9999999824217438,
+   -0.00018750070009243558,
+   0.00018750070009332376,
+   0.9999999824217429,
+   4.817985536471746,
+   11.493883791527253
+  ],
+  "count": 23,
+  "points": "landmarks",
+  "start": 13.754,
+  "truth": 3.002
+ },
+ "2196125_3574143": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 7.976,
+  "truth": 4.207
+ },
+ "2243126_4933036": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 8.076,
+  "truth": 3.925
+ },
+ "2321127_2732132": {
+  "by": "elastix-rigid",
+  "corrected": 14.168,
+  "correction": [
+   0.9939082510636119,
+   0.1102106549643409,
+   -0.11021065496434268,
+   0.9939082510636137,
+   -20.81848749882096,
+   11.17064637809682
+  ],
+  "count": 23,
+  "points": "landmarks",
+  "start": 16.22,
+  "truth": 6.009
+ },
+ "2582130_3487141": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 6.069,
+  "truth": 5.446
+ },
+ "2590130_3790148": {
+  "by": "elastix-rigid",
+  "corrected": 12.214,
+  "correction": [
+   0.9994341577067152,
+   0.033635760866505215,
+   -0.033635760866505215,
+   0.9994341577067152,
+   -8.008540424481883,
+   4.508770655230194
+  ],
+  "count": 23,
+  "points": "landmarks",
+  "start": 15.861,
+  "truth": 5.563
+ },
+ "2700132_4081158": {
+  "by": "translation",
+  "corrected": 3.553,
+  "correction": [
+   -3.0690774166897286,
+   -14.732378596351415
+  ],
+  "count": 23,
+  "points": "landmarks",
+  "start": 15.327,
+  "truth": 3.553
+ },
+ "2865134_1593044": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 16.731,
+  "truth": 7.524
+ },
+ "2926134_4196162": {
+  "by": "elastix-rigid",
+  "corrected": 15.573,
+  "correction": [
+   0.9980121620957423,
+   -0.06302161779089133,
+   0.06302161779089133,
+   0.9980121620957423,
+   8.409187975444203,
+   -9.817988498573285
+  ],
+  "count": 23,
+  "points": "landmarks",
+  "start": 21.313,
+  "truth": 5.946
+ },
+ "2940135_1389037": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 11.396,
+  "truth": 7.823
+ },
+ "2954135_2607131": {
+  "by": "elastix-rigid",
+  "corrected": 3.651,
+  "correction": [
+   0.9969821990823107,
+   -0.0776305011770484,
+   0.0776305011770475,
+   0.9969821990823107,
+   7.553779324055887,
+   -27.900134616616526
+  ],
+  "count": 23,
+  "points": "landmarks",
+  "start": 21.483,
+  "truth": 5.274
+ },
+ "3069136_3904152": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 10.635,
+  "truth": 7.112
+ },
+ "3436140_2137124": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 11.447,
+  "truth": 5.858
+ },
+ "3515142_2094124": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 9.678,
+  "truth": 9.537
+ },
+ "3547142_1225033": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 9.39,
+  "truth": 6.202
+ },
+ "3575143_4441024": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 7.524,
+  "truth": 5.419
+ },
+ "3702146_0679150": {
+  "by": "elastix-rigid",
+  "corrected": 9.617,
+  "correction": [
+   0.9981215876498837,
+   -0.06126415156742482,
+   0.06126415156742304,
+   0.9981215876498837,
+   29.280650623274937,
+   -7.240869935076816
+  ],
+  "count": 23,
+  "points": "landmarks",
+  "start": 24.681,
+  "truth": 5.243
+ },
+ "3762148_2625131": {
+  "by": "translation",
+  "corrected": 1.921,
+  "correction": [
+   1.9493140784279233,
+   17.468031344307782
+  ],
+  "count": 23,
+  "points": "landmarks",
+  "start": 17.672,
+  "truth": 1.921
+ },
+ "3848150_0977025": {
+  "by": "translation",
+  "corrected": 9.995,
+  "correction": [
+   4.49149430585333,
+   22.50190541904735
+  ],
+  "count": 23,
+  "points": "landmarks",
+  "start": 24.032,
+  "truth": 9.995
+ },
+ "3849150_3294139": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 10.118,
+  "truth": 3.987
+ },
+ "4101159_3789148": {
+  "by": "translation",
+  "corrected": 4.895,
+  "correction": [
+   -3.7248935562740355,
+   -17.132085753959792
+  ],
+  "count": 23,
+  "points": "landmarks",
+  "start": 18.276,
+  "truth": 4.895
+ },
+ "4107159_3076136": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 15.631,
+  "truth": 6.466
+ },
+ "4112159_3505142": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 9.225,
+  "truth": 4.903
+ },
+ "4232164_4819033": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 12.93,
+  "truth": 8.52
+ },
+ "4237164_2762133": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 5.134,
+  "truth": 2.266
+ },
+ "4251165_2541130": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 7.635,
+  "truth": 4.352
+ },
+ "4292168_4378179": {
+  "by": "elastix-rigid",
+  "corrected": 14.528,
+  "correction": [
+   0.980546971073359,
+   0.19628458298824114,
+   -0.19628458298824114,
+   0.9805469710733554,
+   -62.622978639066886,
+   30.186877358465978
+  ],
+  "count": 23,
+  "points": "landmarks",
+  "start": 47.452,
+  "truth": 8.005
+ },
+ "4328170_1914066": {
+  "by": "translation",
+  "corrected": 7.437,
+  "correction": [
+   5.653064493673402,
+   26.49835910873958
+  ],
+  "count": 23,
+  "points": "landmarks",
+  "start": 28.177,
+  "truth": 7.437
+ },
+ "4329170_0583140": {
+  "by": "translation",
+  "corrected": 3.249,
+  "correction": [
+   0.2498118719302637,
+   -20.86925212180252
+  ],
+  "count": 23,
+  "points": "landmarks",
+  "start": 21.079,
+  "truth": 3.249
+ },
+ "4376179_1338035": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 21.29,
+  "truth": 19.591
+ },
+ "4393020_3081136": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 7.197,
+  "truth": 6.439
+ },
+ "4435024_3119137": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 16.578,
+  "truth": 7.773
+ },
+ "4695030_3755147": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 10.475,
+  "truth": 7.489
+ },
+ "4871034_3981154": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 5.909,
+  "truth": 5.874
+ },
+ "4893035_2660131": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 13.404,
+  "truth": 11.114
+ },
+ "4931036_4849034": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 17.56,
+  "truth": 12.082
+ },
+ "4951037_1925068": {
+  "by": "elastix-rigid",
+  "corrected": 9.082,
+  "correction": [
+   0.9999991856741985,
+   0.001276186091100584,
+   -0.001276186091100584,
+   0.9999991856741985,
+   -8.373569689342503,
+   14.684272385236
+  ],
+  "count": 23,
+  "points": "landmarks",
+  "start": 24.22,
+  "truth": 6.201
+ },
+ "4985038_1592044": {
+  "count": 23,
+  "points": "landmarks",
+  "start": 3.289,
+  "truth": 3.051
+ }
+}

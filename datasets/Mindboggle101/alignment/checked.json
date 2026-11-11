@@ -1,0 +1,122 @@
+{
+ "HLN-12-10_NKI-TRT-20-12": {
+  "count": 62,
+  "points": "labels",
+  "start": 5.696,
+  "truth": 5.535
+ },
+ "HLN-12-3_NKI-RS-22-17": {
+  "count": 62,
+  "points": "labels",
+  "start": 5.056,
+  "truth": 4.295
+ },
+ "MMRR-21-13_NKI-TRT-20-18": {
+  "count": 62,
+  "points": "labels",
+  "start": 5.204,
+  "truth": 4.8
+ },
+ "MMRR-21-14_HLN-12-1": {
+  "count": 62,
+  "points": "labels",
+  "start": 5.252,
+  "truth": 5.213
+ },
+ "MMRR-21-15_HLN-12-5": {
+  "count": 62,
+  "points": "labels",
+  "start": 7.834,
+  "truth": 7.691
+ },
+ "MMRR-21-5_NKI-TRT-20-13": {
+  "count": 62,
+  "points": "labels",
+  "start": 6.197,
+  "truth": 6.187
+ },
+ "MMRR-21-6_MMRR-21-1": {
+  "count": 62,
+  "points": "labels",
+  "start": 5.105,
+  "truth": 5.137
+ },
+ "NKI-RS-22-12_NKI-TRT-20-1": {
+  "count": 62,
+  "points": "labels",
+  "start": 5.36,
+  "truth": 5.173
+ },
+ "NKI-RS-22-13_NKI-RS-22-8": {
+  "count": 62,
+  "points": "labels",
+  "start": 7.569,
+  "truth": 7.42
+ },
+ "NKI-RS-22-15_HLN-12-11": {
+  "count": 62,
+  "points": "labels",
+  "start": 9.167,
+  "truth": 6.762
+ },
+ "NKI-RS-22-18_NKI-TRT-20-17": {
+  "count": 62,
+  "points": "labels",
+  "start": 6.497,
+  "truth": 5.031
+ },
+ "NKI-RS-22-20_HLN-12-4": {
+  "count": 62,
+  "points": "labels",
+  "start": 7.907,
+  "truth": 5.536
+ },
+ "NKI-RS-22-21_MMRR-21-16": {
+  "count": 62,
+  "points": "labels",
+  "start": 6.26,
+  "truth": 5.67
+ },
+ "NKI-RS-22-2_MMRR-21-19": {
+  "count": 62,
+  "points": "labels",
+  "start": 6.474,
+  "truth": 6.293
+ },
+ "NKI-RS-22-4_MMRR-21-17": {
+  "count": 62,
+  "points": "labels",
+  "start": 9.094,
+  "truth": 7.264
+ },
+ "NKI-RS-22-6_NKI-RS-22-5": {
+  "count": 62,
+  "points": "labels",
+  "start": 7.452,
+  "truth": 7.377
+ },
+ "NKI-TRT-20-10_NKI-TRT-20-7": {
+  "count": 62,
+  "points": "labels",
+  "start": 6.134,
+  "truth": 5.882
+ },
+ "NKI-TRT-20-19_NKI-RS-22-7": {
+  "count": 62,
+  "points": "labels",
+  "start": 5.304,
+  "truth": 5.097
+ },
+ "NKI-TRT-20-20_MMRR-21-11": {
+  "count": 62,
+  "points": "labels",
+  "start": 5.895,
+  "truth": 5.485
+ },
+ "NKI-TRT-20-2_HLN-12-8": {
+  "count": 62,
+  "points": "labels",
+  "start": 5.015,
+  "truth": 4.653
+ }
+}

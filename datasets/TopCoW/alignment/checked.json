@@ -1,0 +1,71 @@
+{
+ "topcow_001": {
+  "points": null
+ },
+ "topcow_002": {
+  "points": null
+ },
+ "topcow_003": {
+  "count": 7,
+  "points": "labels",
+  "start": 15.813,
+  "truth": 6.256
+ },
+ "topcow_008": {
+  "points": null
+ },
+ "topcow_009": {
+  "points": null
+ },
+ "topcow_014": {
+  "points": null
+ },
+ "topcow_031": {
+  "points": null
+ },
+ "topcow_043": {
+  "points": null
+ },
+ "topcow_050": {
+  "points": null
+ },
+ "topcow_051": {
+  "points": null
+ },
+ "topcow_053": {
+  "points": null
+ },
+ "topcow_069": {
+  "points": null
+ },
+ "topcow_070": {
+  "points": null
+ },
+ "topcow_131": {
+  "points": null
+ },
+ "topcow_137": {
+  "points": null
+ },
+ "topcow_138": {
+  "count": 3,
+  "points": "labels",
+  "start": 1.037,
+  "truth": 0.482
+ },
+ "topcow_139": {
+  "points": null
+ },
+ "topcow_140": {
+  "points": null
+ },
+ "topcow_150": {
+  "points": null
+ },
+ "topcow_163": {
+  "count": 7,
+  "points": "labels",
+  "start": 1.722,
+  "truth": 1.725
+ }
+}

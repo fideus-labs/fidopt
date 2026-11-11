@@ -1,0 +1,122 @@
+{
+ "100069_2000_2001": {
+  "count": 4,
+  "points": "labels",
+  "start": 7.571,
+  "truth": 3.883
+ },
+ "100095_1999_2000": {
+  "count": 5,
+  "points": "labels",
+  "start": 5.075,
+  "truth": 4.903
+ },
+ "100438_2000_2001": {
+  "count": 5,
+  "points": "labels",
+  "start": 7.91,
+  "truth": 7.32
+ },
+ "102609_2000_2001": {
+  "count": 5,
+  "points": "labels",
+  "start": 4.085,
+  "truth": 3.853
+ },
+ "107933_2000_2001": {
+  "count": 6,
+  "points": "labels",
+  "start": 4.482,
+  "truth": 3.918
+ },
+ "111668_2000_2001": {
+  "count": 3,
+  "points": "labels",
+  "start": 5.02,
+  "truth": 4.385
+ },
+ "117947_2000_2001": {
+  "count": 5,
+  "points": "labels",
+  "start": 3.744,
+  "truth": 3.026
+ },
+ "121380_1999_2000": {
+  "count": 5,
+  "points": "labels",
+  "start": 4.387,
+  "truth": 4.061
+ },
+ "122721_2000_2001": {
+  "count": 5,
+  "points": "labels",
+  "start": 2.718,
+  "truth": 2.665
+ },
+ "124014_1999_2000": {
+  "count": 5,
+  "points": "labels",
+  "start": 2.679,
+  "truth": 2.673
+ },
+ "124829_1999_2000": {
+  "count": 5,
+  "points": "labels",
+  "start": 7.447,
+  "truth": 7.472
+ },
+ "124836_1999_2000": {
+  "count": 5,
+  "points": "labels",
+  "start": 7.956,
+  "truth": 7.509
+ },
+ "129831_2000_2001": {
+  "count": 5,
+  "points": "labels",
+  "start": 3.296,
+  "truth": 3.137
+ },
+ "131666_2000_2001": {
+  "count": 5,
+  "points": "labels",
+  "start": 3.757,
+  "truth": 3.317
+ },
+ "203358_1999_2000": {
+  "count": 5,
+  "points": "labels",
+  "start": 6.186,
+  "truth": 5.568
+ },
+ "205113_1999_2000": {
+  "count": 5,
+  "points": "labels",
+  "start": 8.213,
+  "truth": 6.201
+ },
+ "211700_2000_2001": {
+  "count": 4,
+  "points": "labels",
+  "start": 4.041,
+  "truth": 4.045
+ },
+ "214175_1999_2000": {
+  "count": 5,
+  "points": "labels",
+  "start": 9.965,
+  "truth": 9.597
+ },
+ "215785_2000_2001": {
+  "count": 5,
+  "points": "labels",
+  "start": 4.349,
+  "truth": 4.439
+ },
+ "217292_1999_2000": {
+  "count": 5,
+  "points": "labels",
+  "start": 2.751,
+  "truth": 2.492
+ }
+}

@@ -1,0 +1,252 @@
+{
+ "14403912_CF79E74B": {
+  "count": 14,
+  "points": "labels",
+  "start": 22.998,
+  "truth": 18.899
+ },
+ "211F45E2_29ECC095": {
+  "count": 11,
+  "points": "labels",
+  "start": 15.656,
+  "truth": 14.3
+ },
+ "2744A45D_DE6ADE22": {
+  "count": 10,
+  "points": "labels",
+  "start": 28.078,
+  "truth": 22.016
+ },
+ "2AA52776_382": {
+  "by": "elastix-rigid",
+  "corrected": 17.04,
+  "correction": [
+   0.9975765937910439,
+   0.02371888691824609,
+   0.06540912721950959,
+   -0.026597270339785536,
+   0.9986996728183027,
+   0.04349193859886285,
+   -0.06429249357997324,
+   -0.04512624420416955,
+   0.996910275477836,
+   12.453576903172928,
+   2.35334314457484,
+   18.469037683381373
+  ],
+  "count": 12,
+  "points": "labels",
+  "start": 31.096,
+  "truth": 18.853
+ },
+ "2B699758_377": {
+  "count": 16,
+  "points": "labels",
+  "start": 15.132,
+  "truth": 13.577
+ },
+ "34ECBB32_8877A5A3": {
+  "count": 15,
+  "points": "labels",
+  "start": 13.842,
+  "truth": 13.935
+ },
+ "379_385": {
+  "count": 16,
+  "points": "labels",
+  "start": 18.144,
+  "truth": 17.086
+ },
+ "381_8538895B": {
+  "count": 11,
+  "points": "labels",
+  "start": 13.841,
+  "truth": 11.979
+ },
+ "387_375": {
+  "count": 15,
+  "points": "labels",
+  "start": 18.244,
+  "truth": 15.005
+ },
+ "388_389": {
+  "count": 13,
+  "points": "labels",
+  "start": 25.809,
+  "truth": 20.234
+ },
+ "3A4DE292_4934405E": {
+  "count": 14,
+  "points": "labels",
+  "start": 32.923,
+  "truth": 32.492
+ },
+ "3B5CED31_397": {
+  "count": 17,
+  "points": "labels",
+  "start": 38.952,
+  "truth": 30.81
+ },
+ "402_08305CA0": {
+  "points": null
+ },
+ "47CA11F8_491B83F3": {
+  "count": 18,
+  "points": "labels",
+  "start": 21.002,
+  "truth": 19.355
+ },
+ "4EF8F066_8975C78C": {
+  "count": 15,
+  "points": "labels",
+  "start": 28.083,
+  "truth": 25.447
+ },
+ "56A68720_05F65878": {
+  "count": 15,
+  "points": "labels",
+  "start": 27.845,
+  "truth": 23.69
+ },
+ "627003CD_5AEBE68F": {
+  "count": 17,
+  "points": "labels",
+  "start": 19.991,
+  "truth": 19.774
+ },
+ "642CA0DF_691FB79F": {
+  "count": 14,
+  "points": "labels",
+  "start": 19.085,
+  "truth": 16.845
+ },
+ "72C58EB3_769F1A5A": {
+  "count": 18,
+  "points": "labels",
+  "start": 23.215,
+  "truth": 17.024
+ },
+ "7C205617_272B6C5D": {
+  "count": 15,
+  "points": "labels",
+  "start": 16.785,
+  "truth": 12.837
+ },
+ "7C7F4414_51733317": {
+  "count": 11,
+  "points": "labels",
+  "start": 28.269,
+  "truth": 22.294
+ },
+ "885F9D36_65C8CFBB": {
+  "count": 16,
+  "points": "labels",
+  "start": 38.935,
+  "truth": 34.681
+ },
+ "AA032583_6A2228AD": {
+  "count": 21,
+  "points": "labels",
+  "start": 28.43,
+  "truth": 21.076
+ },
+ "B1B6F67A_03A54FD1": {
+  "count": 15,
+  "points": "labels",
+  "start": 18.632,
+  "truth": 17.592
+ },
+ "B42CD321_F369B022": {
+  "by": "elastix-rigid",
+  "corrected": 24.86,
+  "correction": [
+   0.9987299347698245,
+   0.00793254426176304,
+   0.0497553226921224,
+   -0.012073858623559933,
+   0.9964351544422846,
+   0.08349374185841048,
+   -0.048915634848178624,
+   -0.08398843809189316,
+   0.9952653932164445,
+   17.836268515429005,
+   19.347236706023047,
+   57.59127511205082
+  ],
+  "count": 14,
+  "points": "labels",
+  "start": 44.841,
+  "truth": 25.569
+ },
+ "B722C905_B9DA30EF": {
+  "count": 18,
+  "points": "labels",
+  "start": 20.924,
+  "truth": 20.36
+ },
+ "C7D4AEFA_792705D7": {
+  "count": 17,
+  "points": "labels",
+  "start": 30.996,
+  "truth": 28.768
+ },
+ "C9616E71_52AA7DB5": {
+  "count": 15,
+  "points": "labels",
+  "start": 21.492,
+  "truth": 21.125
+ },
+ "CE81FF83_4CC9C8B4": {
+  "count": 14,
+  "points": "labels",
+  "start": 17.855,
+  "truth": 15.815
+ },
+ "DB982328_CAB73EEC": {
+  "count": 17,
+  "points": "labels",
+  "start": 9.816,
+  "truth": 9.824
+ },
+ "E69AC901_B0308EC6": {
+  "count": 17,
+  "points": "labels",
+  "start": 22.209,
+  "truth": 20.031
+ },
+ "F4E60C6E_CB9BF05E": {
+  "by": "translation",
+  "corrected": 22.064,
+  "correction": [
+   -1.1220452598773494,
+   -13.788149872898567,
+   -25.044303317931483
+  ],
+  "count": 18,
+  "points": "labels",
+  "start": 34.73,
+  "truth": 22.064
+ },
+ "FA258908_322E479E": {
+  "by": "elastix-rigid",
+  "corrected": 35.259,
+  "correction": [
+   0.9999617686395269,
+   -0.0074192552545939705,
+   -0.004627732790080112,
+   0.007343548997187409,
+   0.9998423353223339,
+   -0.016167151428354735,
+   0.004746951383268077,
+   0.01613254935367081,
+   0.9998585936540808,
+   -2.9861129880756785,
+   -1.4472145352797097,
+   -76.72044749950938
+  ],
+  "count": 14,
+  "points": "labels",
+  "start": 58.587,
+  "truth": 28.972
+ }
+}
