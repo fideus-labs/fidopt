@@ -527,6 +527,8 @@ def place(folder: Path, transform: sitk.Transform) -> None:
     direction moved so that what sat at y sits at T^-1(y); a landmark y of the old one sits at T^-1(y). Nothing is
     resampled: a store has only its stated geometry rewritten (large.place)."""
     stored = (folder / f"moving{store.SUFFIX}").exists()
+    # ponytail: headers then landmarks, not one atomic step; an interruption between them leaves the case half placed
+    # (check-start would then place its images again): rebuild the case if a placement ever stops midway
     for path in [folder / f"moving{store.SUFFIX if stored else '.nii.gz'}", *_moving_maps(folder, store.SUFFIX if stored else ".nii.gz")]:
         if stored:
             from . import large
