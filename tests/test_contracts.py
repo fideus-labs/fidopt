@@ -1726,6 +1726,9 @@ def test_structures_meet_by_name_through_aliases_and_merges():
     assert all(structures.normalise(structures.normalise(n)) == structures.normalise(n) for n in names)  # stable
     assert all(structures.canonical(p) == structures.normalise(p) for parts in table["merges"].values() for p in parts)
     assert structures.match({"1": "vertebrae_C1", "2": "rib_left_1"}, {"7": "vertebrae_C1", "8": "rib_left_1"}) == {1: [7], 2: [8]}
+    # a merge of merges: the cortex is both sides', each side its Desikan-Killiany regions (SynthSeg's parcellation)
+    assert structures.match({"1": "cerebral cortex", "2": "Left Cerebral Cortex"},
+                            {"3": "ctx-lh-insula", "4": "ctx-rh-insula", "5": "ctx-lh-cuneus"}) == {1: [3, 4, 5], 2: [3, 5]}
 
 
 def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_zero():
