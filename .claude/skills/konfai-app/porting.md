@@ -41,13 +41,16 @@
   conv kernel `permute(4, 3, 0, 1, 2)`; BN eps 1e-3.
 - Mamba's selective scan exports as an associative scan; checkpoint it for fine-tuning.
 - Docstring: weights' URL, hash, licence, training data and its licence.
+- Authors' NumPy copied into a stage runs on today's NumPy: from 2.4, `a[i] = b[np.where(...)]` (an array of one
+  into an element) raises; index by `int(np.where(...)[0][0])`.
 
 ## Stages
 
 - A `Resample` inverted onto labels takes no `interpolation` (stated, it is used for the inverse too).
 - A stage used twice: `TensorCast#2`.
 - `UnNormalize` takes ints only. `Standardize` defaults to `inverse: true`: an input's ZScore needs `{inverse: false}`.
-- `Mask` names the source group on disk (`Volume_1`); it compiles only as the last of `final_transforms`.
+- `Mask` names the source group on disk (`Volume_1`). It compiles over a nested model's group in
+  `before_reduction_transforms` only; over a group of the case (nnsyn's body mask) the compiler refuses it.
 - Every group read with the input's windows (a mask too) needs the input's shape-changing stages.
 - Built-ins of KonfAI after 1.8.8: `Resample grid: faces|zoom|centers`, `interpolation:
   bspline|nearest_even`, `inverse_interpolation`, `antialias: triangle|gaussian`; `Canonical(resample: false)`;
@@ -55,8 +58,9 @@
 - Custom `Resample`: subclass it, target grid a `_DerivedGrid`, `patch_locality` WHOLE_VOLUME with a reason;
   integer maps take the built-in's nearest. `transform_shape` gets spatial shapes only.
 - Every custom stage declares `patch_locality` (`konfai.data.transform.base`).
-- Two resamplings (TotalSegmentator's zoom, then nnU-Net's): the argmax happens in the inner inverse
-  (`NnunetResample(argmax: true)`), and nnU-Net sizes its grid from the header's exact spacing.
+- Two resamplings (TotalSegmentator's zoom, then nnU-Net's), nnU-Net's argmax between their inverses: the zoom's
+  inverse at `inverse_interpolation: nearest` commutes with it, so `Argmax` goes in `final_transforms` (lung_nodules:
+  0 voxels apart, and it compiles). nnU-Net sizes its grid from the header's exact spacing.
 - TotalSegmentator sub-tasks: generate the port from `.konfai-app-pilot/tssub/work/gen.py` (one spec per task).
 
 ## Windows, output, streaming
@@ -68,6 +72,8 @@
 - An output smaller than the window (a 288 mask from a 1008 input): a second destination group of the same source,
   `is_input: false`, `Resample shape: [288, 288], inverse: true`, and `same_as_group: SRC:THAT_GROUP`. It is the single
   read, but Edge refuses it: to compile, upsample in the network and measure both.
+- A network that takes the whole case: `patch_size: [0, 0, 0]` (one window per case), never `Patch: None`. On a GPU
+  too small, KonfAI re-tiles the first and exits 75 on the second (SynthSR, SynthSeg 1.0 on a 10 GB card).
 - `patch_combine`: `Mean`, `Gaussian`, `Cosinus`, `Trim`; `None` is not a mean.
 - Blend precision: KonfAI rounds a float32 output to fp16 before blending. `full_precision_outputs = True` keeps float32
   when the authors do (up to 2e-4 on a float output; many ports pass without it). nnU-Net sums in float16 itself:
