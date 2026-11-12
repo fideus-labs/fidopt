@@ -38,6 +38,10 @@ dependencies = [
 [project.optional-dependencies]
 # the scoring server (fidopt server)
 server = ["fastapi", "uvicorn"]
+# what some datasets' prepare.py read their provider's files with (fidopt get): NIfTI, spreadsheets, 7z (py7zr's read(),
+# gone in 1.0), RAR and other archives, VTK meshes, GFF, TIFF and CZI microscopy, GeoTIFF
+prepare = ["nibabel", "openpyxl", "py7zr<1", "libarchive-c", "unrar-cffi", "vtk", "pygff", "tifffile", "imagecodecs",
+           "czifile", "rasterio", "pyproj"]
 # KonfAI Scout (fidopt run and tune --scout, scout.py), not on PyPI: the commit of its blind judge and its exports, with
 # the SDKs of its API providers. It installs with a KonfAI at least as recent as itself (the evaluator's pin above is older).
 scout = ["konfai-scout[anthropic,openai] @ git+https://github.com/fideus-labs/KonfAI@dadb377b2c4038e54a1cf45fc52d6605af698881#subdirectory=konfai-scout"]
