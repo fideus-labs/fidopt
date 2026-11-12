@@ -59,7 +59,7 @@
    "app": "fideus-labs/fidopt-segmentation:SynthSeg",
    "version": "FreeSurfer 7.4.1's mri_synthseg --robust --parc: synthseg_robust_2.0.h5 (sha256 7bc30bf5) and synthseg_parc_2.0.h5 (sha256 83bb1de7)",
    "licence": "FreeSurfer Software License Agreement (weights); Apache-2.0 (code)",
-   "paper": "Billot et al., Medical Image Analysis 2023; Billot et al., PNAS 2023",
+   "paper": "Billot et al., PNAS 2023; Billot et al., Medical Image Analysis 2023",
    "structures": [
     "left cerebral white matter",
     "left lateral ventricle",
