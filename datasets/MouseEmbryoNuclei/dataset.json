@@ -92,6 +92,44 @@
   "train_Emb11_t301",
   "train_Emb05_t151"
  ],
+ "shared_subjects": {
+  "cases": {
+   "test_Emb1_t001": "MouseEmbryoNuclei/test_Emb1_t051",
+   "test_Emb1_t151": "MouseEmbryoNuclei/test_Emb1_t101",
+   "test_Emb1_t201": "MouseEmbryoNuclei/test_Emb1_t101",
+   "test_Emb1_t251": "MouseEmbryoNuclei/test_Emb1_t351",
+   "test_Emb1_t301": "MouseEmbryoNuclei/test_Emb1_t351",
+   "test_Emb1_t401": "MouseEmbryoNuclei/test_Emb1_t351",
+   "test_Emb1_t451": "MouseEmbryoNuclei/test_Emb1_t351",
+   "test_Emb1_t501": "MouseEmbryoNuclei/test_Emb1_t351",
+   "test_Emb2_t001": "MouseEmbryoNuclei/test_Emb2_t101",
+   "test_Emb2_t051": "MouseEmbryoNuclei/test_Emb2_t101",
+   "test_Emb2_t151": "MouseEmbryoNuclei/test_Emb2_t101",
+   "test_Emb2_t201": "MouseEmbryoNuclei/test_Emb2_t301",
+   "test_Emb2_t251": "MouseEmbryoNuclei/test_Emb2_t301",
+   "test_Emb2_t351": "MouseEmbryoNuclei/test_Emb2_t301",
+   "test_Emb2_t401": "MouseEmbryoNuclei/test_Emb2_t301",
+   "test_Emb2_t451": "MouseEmbryoNuclei/test_Emb2_t501",
+   "test_Emb3_t001": "MouseEmbryoNuclei/test_Emb3_t101",
+   "test_Emb3_t051": "MouseEmbryoNuclei/test_Emb3_t101",
+   "test_Emb3_t151": "MouseEmbryoNuclei/test_Emb3_t101",
+   "test_Emb3_t201": "MouseEmbryoNuclei/test_Emb3_t301",
+   "test_Emb3_t251": "MouseEmbryoNuclei/test_Emb3_t301",
+   "test_Emb3_t351": "MouseEmbryoNuclei/test_Emb3_t301",
+   "test_Emb3_t401": "MouseEmbryoNuclei/test_Emb3_t301",
+   "test_Emb3_t451": "MouseEmbryoNuclei/test_Emb3_t301",
+   "test_Emb3_t501": "MouseEmbryoNuclei/test_Emb3_t301",
+   "test_Emb4_t001": "MouseEmbryoNuclei/test_Emb4_t201",
+   "test_Emb4_t051": "MouseEmbryoNuclei/test_Emb4_t201",
+   "test_Emb4_t101": "MouseEmbryoNuclei/test_Emb4_t201",
+   "test_Emb4_t151": "MouseEmbryoNuclei/test_Emb4_t201",
+   "test_Emb4_t251": "MouseEmbryoNuclei/test_Emb4_t201",
+   "test_Emb4_t301": "MouseEmbryoNuclei/test_Emb4_t201",
+   "test_Emb4_t351": "MouseEmbryoNuclei/test_Emb4_t401",
+   "test_Emb4_t451": "MouseEmbryoNuclei/test_Emb4_t401",
+   "test_Emb4_t501": "MouseEmbryoNuclei/test_Emb4_t401"
+  }
+ },
  "truth": {
   "labels": {
    "1": "nucleus"
@@ -117,6 +155,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "image.nii.gz",
    "labels": "labels.nii.gz"

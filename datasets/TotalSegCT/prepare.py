@@ -1,13 +1,15 @@
 """TotalSegmentator CT 2.0.1: one folder a CT, from the dataset's archive (Totalsegmentator_dataset_v201.zip of
 zenodo.org/records/10047292).
 
-    python prepare.py SOURCE OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is the archive (23.6 GB) or its URL (https://zenodo.org/api/records/10047292/files/Totalsegmentator_dataset_v201.zip/content),
-from which only the CTs named are read, by default the descriptor's test and development cases: one HTTP range request
-a CT, 20 MB as a rule and up to 70 MB. Uses SimpleITK, and requests for the URL.
+The archive (23,581,218,285 bytes, md5 fe250e5718e0a3b5df4c4ea9d58a62fe) is read by HTTP ranges: its member list,
+then the CTs named, one range request a CT, 20 MB as a rule and up to 70 MB, each member checked by the archive's
+CRC-32; nothing is written to RAW. Uses SimpleITK and requests.
 
-A case is a CT of meta.csv, named by its image_id (s0038). Its folder holds the archive's ct.nii.gz, copied byte for
+A case is a CT of meta.csv, named by its image_id (s0038); the pool is every CT folder of the archive but the broken
+ones below (BROKEN), from its member list. Its folder holds the archive's ct.nii.gz, copied byte for
 byte unless its header needs the change below, and the 117 masks of its segmentations/ in one label map on the image's
 grid (labels.nii.gz), numbered as TotalSegmentator's task total numbers its classes, 1 spleen to 117 costal_cartilages
 (CLASSES, class_map["total"] of TotalSegmentator 2.x, whose names are the names of the mask files). Where masks
@@ -81,19 +83,21 @@ BROKEN = {"s1121": "its heart mask lies in the liver (see above)",
           "s1426": "a 2.7 mL piece of its stomach's mask lies in the colon (see above)",
           "s0735": "its kidney_cyst_left mask is not on its image's grid"}
 
-source, out = sys.argv[1], Path(sys.argv[2])
-archive = open_zip(source)
-remote = Remote(source) if source.startswith("http") else None  # files() reads a folder in one range request
+URL = "https://zenodo.org/api/records/10047292/files/Totalsegmentator_dataset_v201.zip/content"
+SIZE = 23581218285
+
+archive = open_zip(URL)
+if archive.fp.raw.size != SIZE:
+    raise SystemExit("Totalsegmentator_dataset_v201.zip is not the archive pinned")
+remote = Remote(URL)  # files() reads a folder in one range request
 offsets = sorted(i.header_offset for i in archive.infolist()) + [archive.start_dir]
 
 
 def files(case: str) -> dict[str, bytes]:
-    """{member name: content} of a CT's folder; from the URL in one range request (a folder's members lie one after
-    the other in the archive), each member checked by its CRC."""
+    """{member name: content} of a CT's folder, in one range request (a folder's members lie one after the other in
+    the archive), each member checked by its CRC."""
     infos = sorted((i for i in archive.infolist() if i.filename.startswith(f"{case}/") and not i.is_dir()),
                    key=lambda i: i.header_offset)
-    if not remote:
-        return {i.filename: archive.read(i) for i in infos}
     start, end = infos[0].header_offset, offsets[offsets.index(infos[-1].header_offset) + 1]
     remote.seek(start)
     block, content = remote.read(end - start), {}
@@ -166,6 +170,11 @@ def write(case: str, folder: Path) -> None:
           json.dumps(dict(sorted(((f"{a}/{b}", n) for (a, b), n in overlaps.items()), key=lambda kv: -kv[1]))), flush=True)
 
 
+if sys.argv[1] == "--pool":
+    for case in {i.filename.split("/")[0] for i in archive.infolist() if i.filename.endswith("/ct.nii.gz")} - set(BROKEN):
+        (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+out = Path(sys.argv[2])
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
 for case in sys.argv[3:] or info["cases"] + info["development"]:
     write(case, out / case)

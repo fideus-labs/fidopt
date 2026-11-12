@@ -88,6 +88,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "CT.nii.gz",
    "target": "SUV.nii.gz",
@@ -158,5 +159,10 @@
   "1133",
   "1144"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "EnhancePETBodyCT"
+  ]
+ },
  "licence_note": "The AWS registry entry and the data card give the licence a site: CC BY 4.0 for University Hospital Leipzig and Azienda Ospedaliero Universitaria Careggi (LuCaPET consortium), CC BY-NC 4.0 for the autoPET studies; only Leipzig's CC BY studies are used."
 }

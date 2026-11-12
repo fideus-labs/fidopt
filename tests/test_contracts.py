@@ -368,6 +368,10 @@ def test_more_development_cases_leave_the_test_cases_as_drawn():
         assert other not in corpus.development("x", pool, 99, avoid=[other])  # a test patient's other scan never enters
         training = [f"t{i}" for i in range(6)]                           # another split: the draw has no say over it
         assert corpus.development("x", training, 99) == spec["development"] + corpus.shuffled(training, "1:x")[::-1]
+        mixed = pool + training                                          # prepare.py --pool lists every split it holds
+        assert corpus.test_split("x", mixed) == pool and corpus.draw("x", corpus.test_split("x", mixed)) == spec["cases"]
+        grown = corpus.development("x", mixed, 99)                      # the other split gives too, never a test case
+        assert set(training) <= set(grown) and not set(grown) & set(spec["cases"])
         under_y = corpus.draw("y", pool), corpus.shuffled(training, "1:y")[::-1]
         spec["draw"]["name"] = "y"                                       # a draw made under another name keeps its order
         assert corpus.draw("x", pool) == under_y[0] != spec["cases"]
@@ -376,6 +380,10 @@ def test_more_development_cases_leave_the_test_cases_as_drawn():
         spec["draw"]["held_out"] = [other]
         spec["cases"] = corpus.draw("x", pool)
         assert other not in corpus.development("x", pool, 99)           # nor a case the draw holds out
+        whole = {"draw": {"seed": 1, "count": 3}, "cases": ["s1", "s2", "s3"], "development": []}
+        corpus.descriptor = lambda dataset: whole                       # a provider's test split taken whole, no strata
+        assert corpus.test_split("w", ["s1", "t1", "s2", "s3", "t2"]) == ["s1", "s2", "s3"]
+        assert set(corpus.development("w", ["s1", "s2", "s3", "t1", "t2"], 2)) == {"t1", "t2"}
     finally:
         corpus.descriptor = saved
 
@@ -511,8 +519,8 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
                 '"""\n    python prepare.py --pool OUT\n    python prepare.py RAW OUT [CASE ...]\n"""\nimport shutil, sys\nfrom pathlib import Path\n'
                 f"source = Path({str(prepared)!r})\n"
                 "if sys.argv[1] == '--pool':\n    [(Path(sys.argv[2]) / c.name).mkdir(parents=True) for c in source.iterdir()]\n"
-                "else:\n    [shutil.copytree(source / c, Path(sys.argv[1]) / c) for c in sys.argv[2:]]\n")
-            fetched = {**json.loads(described), "source": {"layout": layout, "fetch": "OUT"}}
+                "else:\n    [shutil.copytree(source / c, Path(sys.argv[2]) / c) for c in sys.argv[3:]]\n")
+            fetched = {**json.loads(described), "source": {"layout": layout, "fetch": "RAW OUT"}}
             (repository / "datasets" / "Reg" / "dataset.json").write_text(json.dumps(fetched))
             sys.argv = ["fidopt", "get", "Reg", "--count", "5"]
             cli.main()
@@ -536,26 +544,46 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own():
         [("elsewhere", 4, 4), ("identity", 4, 4), ("zero", 4, 4)]
 
 
-def test_a_dataset_fetched_by_a_command_names_what_its_script_takes():
-    """``source.fetch`` holds the arguments prepare.py takes before the cases: OUT once, RAW or an archive's URL at
-    most, on a dataset that holds its own cases, open to anyone."""
+def test_a_dataset_fetched_by_a_command_downloads_its_own_data():
+    """``source.fetch`` is "RAW OUT", the arguments every prepare.py takes before the cases, on a dataset that holds
+    its own cases, open to anyone."""
     for name in datasets():
         info = descriptor(name)
         if fetch := info.get("source", {}).get("fetch"):
-            words = fetch.split()
-            assert words.count("OUT") == 1 and all(w in ("OUT", "RAW") or w.startswith("https://") for w in words), (name, fetch)
+            assert fetch == "RAW OUT", (name, fetch)
             assert "from" not in info and info.get("access", "open") == "open", name
             assert (REPOSITORY / "datasets" / name / info["source"].get("prepare", "prepare.py")).exists(), name
 
 
-def test_a_prepare_script_has_the_one_interface():
-    """A prepare.py documents ``python prepare.py RAW OUT [CASE ...]`` and ``python prepare.py --pool OUT``
-    (CONTRIBUTING.md, "Build"). The scripts written before the rule are listed in datasets/prepare_pending.txt: the
-    list only shrinks, a script that conforms leaves it, and no new script enters it."""
-    pending = set((REPOSITORY / "datasets" / "prepare_pending.txt").read_text().split())
-    other = {script.parent.name for script in (REPOSITORY / "datasets").glob("*/prepare.py") if not corpus.standard_prepare(script)}
-    assert other <= pending, f"prepare.py with another interface: {sorted(other - pending)}"
-    assert pending <= other, f"conform now, to take off datasets/prepare_pending.txt: {sorted(pending - other)}"
+def test_every_dataset_has_its_own_prepare_script():
+    """A dataset not taken from another (``from``) has its own prepare.py, which documents ``python prepare.py RAW OUT
+    [CASE ...]`` and ``python prepare.py --pool OUT`` (CONTRIBUTING.md, "Build"); one that shares another dataset's code
+    runs it from there."""
+    other = []
+    for name in datasets():
+        folder = REPOSITORY / "datasets" / name
+        info = json.loads((folder / "dataset.json").read_text())
+        if "from" in info:
+            continue
+        script = folder / info.get("source", {}).get("prepare", "prepare.py")
+        if script != folder / "prepare.py" or not script.exists() or not corpus.standard_prepare(script):
+            other.append(name)
+    assert not other, f"not on the one interface: {other}"
+
+
+def test_shared_subjects_name_the_test_cases_they_share():
+    """A descriptor's shared_subjects names datasets that name it back, and maps cases to test cases that exist:
+    fidopt get gives them with a warning, and run, score and submit warn when they are on the machine."""
+    for name in datasets():
+        spec = descriptor(name).get("shared_subjects", {})
+        for other in spec.get("datasets", []):
+            assert name in descriptor(other).get("shared_subjects", {}).get("datasets", []), (name, other)
+        for case, test in spec.get("cases", {}).items():
+            other, test_case = test.split("/", 1)
+            assert test_case in descriptor(other)["cases"], (name, case, test)
+    specs = {"A": {"cases": ["a1"], "shared_subjects": {"datasets": ["B"], "cases": {"x9": "A/a1"}}}, "B": {"cases": ["b1"]}}
+    with mock.patch.object(corpus, "descriptor", specs.get):
+        assert corpus.shared("A", ["a2", "b1", "x9", "z"]) == {"b1": "B/b1", "x9": "A/a1"}
 
 
 def test_a_result_computed_elsewhere_is_read_whatever_the_task():
@@ -995,6 +1023,49 @@ def test_a_row_knows_the_build_it_was_scored_on():
         assert run.built(pair) != before
         assert run.built(Case("Pairs", "p2", Path(folder) / "data" / "Pairs" / "p2")) is None  # nothing recorded
     run.REPOSITORY = saved
+
+
+def test_automatic_labels_verify_within_a_tolerance_and_everything_else_exactly():
+    """A development case's automatic labels and the landmarks made from them pass verify when another machine's
+    network moved a few voxels (their fingerprint holds), not when it moved many; an image is still exact."""
+    from fidopt import store
+    info = {"development": ["p"], "truth": {"quality": {"labels": "automatic", "landmarks": "automatic"}}, "source": {"layout": {}}}
+    labels = np.zeros((40, 50, 60), np.uint8)
+    labels[5:35, 10:40, 10:50], labels[20:30, 20:30, 20:30] = 1, 2
+    points = np.array([[1.5, 2.25, 3.0], [10.0, -4.5, 7.75]])
+    with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, FIDOPT_DATA=f"{folder}/data"), \
+            mock.patch.object(build, "REPOSITORY", Path(folder)), mock.patch.object(build, "descriptor", lambda dataset: info):
+        case = Path(folder) / "data" / "D" / "p"
+        (case / "truth").mkdir(parents=True)
+        (Path(folder) / "datasets" / "D").mkdir(parents=True)
+
+        def made(image=labels, landmarks=points, values=labels):
+            store.write(sitk.GetImageFromArray(image), case / "truth" / "fixed_labels.ome.zarr")
+            np.savetxt(case / "truth" / "fixed_landmarks.csv", landmarks, fmt="%.17g", delimiter=",")
+            store.write(sitk.GetImageFromArray(values.astype(np.int16)), case / "fixed.ome.zarr")
+
+        def verified() -> tuple[bool, str]:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                return build.verify("D", dev=True), out.getvalue()
+
+        made()
+        build.record_checksums("D", dev=True)
+        marks = json.loads((Path(folder) / "datasets" / "D" / "fingerprints_development.json").read_text())
+        assert sorted(marks) == ["p/truth/fixed_labels.ome.zarr", "p/truth/fixed_landmarks.csv"]  # the image has none
+        few, many, image = labels.copy(), labels.copy(), labels.copy()
+        few[20, 20, 20:30], few[0, 0, :3] = 1, 3  # ten voxels of label 2 to 1, and three of a label of its own
+        many[5:15] = 0  # a third of label 1
+        image[0, 0, 0] = 9
+        made(few, points + 0.01)
+        assert verified() == (True, "D/p/truth/fixed_labels.ome.zarr: within tolerance (automatic labels)\n"
+                                    "D/p/truth/fixed_landmarks.csv: within tolerance (automatic labels)\n")
+        made(many)
+        assert verified() == (False, "D/p/truth/fixed_labels.ome.zarr: differs\n")
+        made(landmarks=points + [0, 0, 2])
+        assert not verified()[0]
+        made(values=image)
+        assert verified() == (False, "D/p/fixed.ome.zarr: differs\n")
 
 
 def test_a_rigid_registration_goes_to_methods_that_run_their_rigid_stage_alone():

@@ -1,7 +1,8 @@
 """QUADRA_HC test-retest whole-body CT: one folder a subject, from the Zenodo archive (QUADRA_HC.zip of
-zenodo.org/records/16686025, 20.2 GB, CC BY 4.0).
+zenodo.org/records/16686025, 20,184,928,484 bytes, CC BY 4.0).
 
-    python prepare.py RAW OUT [SUBJECT ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Sixteen files a subject are read from the archive by HTTP ranges into RAW, under the archive's own names (a file
 already in RAW is not downloaded again), about 255 MB a subject, the two CTs nearly all of it; no PET file ever is:
@@ -10,8 +11,9 @@ already in RAW is not downloaded again), about 255 MB a subject, the two CTs nea
     QUADRA_HC/Imaging Data/<s>/<session>/Segmentations/<s>_<session>_<group>.nii.gz    MOOSE's label files
 
 <session> is Test and Retest, <group> one of GROUPS. The subjects are the descriptor's test and development
-subjects, or the ones named (QUADRA_HC_008). Each is one healthy volunteer scanned twice on a Siemens Biograph Vision
-Quadra, weeks apart. The Test CT is the fixed image, the Retest CT the moving one. In each case folder of OUT:
+subjects, or the ones named (QUADRA_HC_008); the pool is every subject of the archive with a Test and a Retest CT,
+listed from its members. Each is one healthy volunteer scanned twice on a Siemens Biograph Vision Quadra, weeks
+apart. The Test CT is the fixed image, the Retest CT the moving one. In each case folder of OUT:
 
 - fixed_CT.nii.gz, moving_CT.nii.gz: the CT in Hounsfield units as 16-bit integers (the files store whole numbers
   from -1024 to 3071 as 32-bit floats: checked here), cut to the box of what is denser than -500 HU (the body, the
@@ -39,6 +41,7 @@ from fetch import open_zip
 
 HERE = Path(__file__).resolve().parent
 URL = "https://zenodo.org/api/records/16686025/files/QUADRA_HC.zip/content"
+SIZE = 20184928484
 MARGIN = 10
 # MOOSE's file -> (the id here of its structure 1, how many structures it names)
 GROUPS = {"Organs": (1, 19), "Cardiac": (20, 13), "Digestive": (33, 4), "Muscles": (37, 10), "Peripheral-Bones": (47, 31),
@@ -50,10 +53,17 @@ def member(subject: str, session: str, kind: str) -> str:
     return folder + (f"{subject}_{session}_CT-AC.nii.gz" if kind == "CT" else f"Segmentations/{subject}_{session}_{kind}.nii.gz")
 
 
+def pinned():
+    archive = open_zip(URL)
+    if archive.fp.raw.size != SIZE:
+        raise SystemExit("QUADRA_HC.zip is not the archive pinned")
+    return archive
+
+
 def fetch(raw: Path, names: list[str]) -> None:
     missing = [n for n in names if not (raw / n).exists()]
     if missing:
-        archive = open_zip(URL)
+        archive = pinned()
         for name in missing:
             (raw / name).parent.mkdir(parents=True, exist_ok=True)
             part = raw / (name + ".part")
@@ -95,4 +105,10 @@ def prepare(raw: Path, out: Path, subjects: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])
+    if sys.argv[1] == "--pool":
+        names = set(pinned().namelist())
+        for subject in {n.split("/")[2] for n in names if n.startswith("QUADRA_HC/Imaging Data/")}:
+            if all(member(subject, session, "CT") in names for session in ("Test", "Retest")):
+                (Path(sys.argv[2]) / subject).mkdir(parents=True, exist_ok=True)
+    else:
+        prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])

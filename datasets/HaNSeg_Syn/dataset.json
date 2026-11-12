@@ -59,6 +59,11 @@
   "case_02",
   "case_31"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "HaNSeg"
+  ]
+ },
  "truth": {
   "target": "the patient's planning CT in Hounsfield units, cut to the box of its grid the MR reaches; the MR registered onto it by the corpus with IMPACT-Reg 1.8.7 (ConvexAdam_Composite, regularisation 10), three patients rigidly",
   "quality": {

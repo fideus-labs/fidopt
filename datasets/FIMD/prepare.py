@@ -1,12 +1,13 @@
-"""FIMD: one folder an eye, the pair of its first and last sessions, from the dataset's archive (FIMD.zip, 147 MB, sha256
-ab6b0c24ec60e8def75004027314c54bb1f6023281b7fdd0952a2290862eead6, the same file in versions 1 and 2 of Mendeley Data
-10.17632/jkzsh6pcv4: https://data.mendeley.com/public-files/datasets/jkzsh6pcv4/files/f4f301c5-9cca-4130-9229-133ce5cda5bd/file_downloaded).
+"""FIMD: one folder an eye, the pair of its first and last sessions, from the dataset's archive (FIMD.zip, 146,873,281
+bytes, sha256 ab6b0c24ec60e8def75004027314c54bb1f6023281b7fdd0952a2290862eead6, the same file in versions 1 and 2 of
+Mendeley Data 10.17632/jkzsh6pcv4, at the URL below).
 
-    python prepare.py FIMD OUT [PAIR ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-FIMD is the zip or its URL, from which only the pairs asked for are read, by HTTP range requests: by default the ten
-cases. Uses SimpleITK, numpy and openpyxl, and requests for the URL (Mendeley redirects it to Amazon S3, which serves
-ranges).
+Only the pairs asked for are read from the zip, by HTTP range requests (Mendeley redirects to Amazon S3, which serves
+ranges), nothing to RAW; the zip's size is checked against the one pinned and zipfile checks each member's CRC. The
+pool is the ten cases, one an eye (below). Uses SimpleITK, numpy, openpyxl and requests.
 
 Pair NN of the archive (folder NN_r_t) is NN_r.jpg, the reference image (fixed), NN_t.jpg, the test image (moving),
 taken at a later visit, and control_points_NN_r_t.txt, its twelve point pairs: x, y in the reference image, then x, y
@@ -22,6 +23,7 @@ is the pair of an eye that spans the most years, its first visit against its las
 two cases share an image or an eye.
 """
 import io
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -33,7 +35,12 @@ import SimpleITK as sitk
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
 
-fimd, out = open_zip(sys.argv[1]), Path(sys.argv[2])
+URL = "https://data.mendeley.com/public-files/datasets/jkzsh6pcv4/files/f4f301c5-9cca-4130-9229-133ce5cda5bd/file_downloaded"
+SIZE = 146873281
+
+fimd = open_zip(URL)
+if fimd.fp.raw.size != SIZE:
+    raise SystemExit("FIMD.zip is not the archive pinned")
 member = {Path(i.filename).name: i for i in fimd.infolist() if not i.is_dir()}
 same = {name: (i.CRC, i.file_size) for name, i in member.items() if name.endswith(".jpg")}  # an image's identity
 sheet = openpyxl.load_workbook(io.BytesIO(fimd.read(member["vision-screening-data.xlsx"]))).active
@@ -49,7 +56,13 @@ for pair in pairs:
         group[q] = merged
 years = lambda pair: age[f"{pair}_t.jpg"] - age[f"{pair}_r.jpg"]
 eyes = {frozenset(g) for g in group.values()}
-for pair in sys.argv[3:] or sorted(max(sorted(eye), key=years) for eye in eyes):
+if sys.argv[1] == "--pool":
+    for pair in sorted(max(sorted(eye), key=years) for eye in eyes):
+        (Path(sys.argv[2]) / pair).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+out = Path(sys.argv[2])
+info = json.loads((Path(__file__).resolve().parent / "dataset.json").read_text())
+for pair in sys.argv[3:] or info["cases"] + info["development"]:
     folder = out / pair
     folder.mkdir(parents=True, exist_ok=True)
     for side, letter in (("fixed", "r"), ("moving", "t")):

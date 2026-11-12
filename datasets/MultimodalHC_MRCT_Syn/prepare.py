@@ -2,7 +2,8 @@
 from the open release on Hugging Face (DEPICT-RH/Multimodal-HC, its train split in BIDS NIfTI, not gated, CC BY 4.0),
 at revision 6b90ade.
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Three files a subject are downloaded into RAW with huggingface_hub, under the repository's own names (a file already
 in RAW is not downloaded again), about 90 MB a subject:
@@ -12,7 +13,8 @@ in RAW is not downloaded again), about 90 MB a subject:
     train/derivatives/totalsegmentator/<s>/ses-quadra/ct/<s>_ses-quadra_acq-LOWDOSE_ce-none_rec-ac_seg-body_dseg.nii.gz
                                                             the provider's TotalSegmentator body (trunk and extremities) of the CT
 
-The cases are the subjects with a transform in transforms/, or the ones named (sub-014). Each transform was made once
+A case is a subject (sub-014); the pool is the 20 subjects with a transform in transforms/, the descriptor's test and
+development subjects: the release's other subjects have no registration made by the corpus. Each transform was made once
 by the corpus, the CT fixed and the MR moving, and is applied here, never computed again: transforms/<case>.npz holds
 the box of the CT's grid the registration covered (index and size, in voxels) and the transform from a CT point x
 (LPS, mm) to its MR point, translation(affine(field(x))):
@@ -35,6 +37,7 @@ Each case folder gets:
 
 Needs SimpleITK, numpy, scipy and huggingface_hub.
 """
+import json
 import sys
 from pathlib import Path
 
@@ -125,8 +128,13 @@ def case(ct: sitk.Image, body: sitk.Image, mr: sitk.Image, saved, out: Path) -> 
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--pool":
+        for path in (HERE / "transforms").glob("*.npz"):
+            (Path(sys.argv[2]) / path.stem).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     raw, out = Path(sys.argv[1]), Path(sys.argv[2])
-    for name in sys.argv[3:] or sorted(p.stem for p in (HERE / "transforms").glob("*.npz")):
+    info = json.loads((HERE / "dataset.json").read_text())
+    for name in sys.argv[3:] or info["cases"] + info["development"]:
         paths = {k: fetch(raw, v) for k, v in files(name).items()}
         body = sitk.ReadImage(str(paths["body"]))
         case(ct_hu(paths["ct"]), body, sitk.ReadImage(str(paths["mr"]), sitk.sitkFloat32), np.load(HERE / "transforms" / f"{name}.npz"), out / name)

@@ -1,9 +1,11 @@
 """MCT-LTDiag (Harvard Dataverse, doi.org/10.7910/DVN/S3RW15, version 3.1, CC0 1.0), the CT before contrast to the
 portal venous phase: one folder a patient, two phases of one examination on the portal venous phase's grid.
 
-    python prepare.py RAW OUT [CASE ...]      the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-The patient's tar is fetched and read as ../MCTLTDiag/prepare.py does (version 3.1, MD5 checked). A case reads:
+The pool is the deposit's 517 patients, one tar each, as the Dataverse API lists version 3.1. The patient's tar is
+fetched and read as ../MCTLTDiag/prepare.py does (MD5 checked). A case reads:
 
 - nc.nii.gz, the source: NIFTI/nc.nii.gz as delivered, the non-contrast phase the provider registered onto the portal
   venous phase (ITKElastix, B-spline interpolation), 32-bit floats in Hounsfield units;
@@ -44,6 +46,11 @@ def scored(nc: sitk.Image, pvp: sitk.Image, myeloma) -> sitk.Image:
 def main() -> None:
     seg, myeloma = sibling("MCTLTDiag"), sibling("MyelomaSpineDECT_Syn")
     files = seg.version()
+    if sys.argv[1] == "--pool":
+        for name in files:
+            if name.endswith(".tar"):
+                (Path(sys.argv[2]) / name[:-4]).mkdir(parents=True, exist_ok=True)
+        return
     info = json.loads((HERE / "dataset.json").read_text())
     raw, out = Path(sys.argv[1]), Path(sys.argv[2])
     for case in sys.argv[3:] or info["cases"] + info["development"]:

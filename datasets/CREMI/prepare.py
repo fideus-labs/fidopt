@@ -1,10 +1,12 @@
 """CREMI test volumes A+, B+ and C+: one folder a section, fixed and moving the same section; the build adds the known
 warp.
 
-    python prepare.py SOURCE OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is a folder for the cropped HDF5 volumes of https://cremi.org/data/; a volume not there is downloaded and
-checked against its MD5. A case is <volume>_z<k>, volume Aplus, Bplus or Cplus (A+, B+, C+), k the section from 000.
+RAW is a folder for the cropped HDF5 volumes of https://cremi.org/data/; a volume not there is downloaded and checked
+against its MD5. A case is <volume>_z<k>, volume Aplus, Bplus or Cplus (A+, B+, C+), k the section from 000; the pool
+is the 125 sections of each volume.
 volumes/raw gives 4 nm a pixel in the plane (attribute resolution, 40 x 4 x 4 nm): image.nii.gz keeps the 8-bit
 section as stored, its spacing 4 nm. landmarks.csv holds 100 points, in pixels from index 0, at least 20 pixels inside
 every border, drawn from the case's seed; the build moves the moving side's points through the warp.
@@ -38,11 +40,16 @@ def section(source: Path, volume: str, index: int) -> np.ndarray:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--pool":
+        for volume in FILES:
+            for index in range(125):
+                (Path(sys.argv[2]) / f"{volume}_z{index:03d}").mkdir(parents=True, exist_ok=True)
+        sys.exit()
     info = json.loads(Path(__file__).with_name("dataset.json").read_text())
-    source, out = Path(sys.argv[1]), Path(sys.argv[2])
+    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
     for name in sys.argv[3:] or info["cases"] + info["development"]:
         volume, index = name.split("_z")
-        image = sitk.GetImageFromArray(section(source, volume, int(index)))
+        image = sitk.GetImageFromArray(section(raw, volume, int(index)))
         image.SetSpacing((4.0, 4.0))
         folder = out / name
         folder.mkdir(parents=True, exist_ok=True)

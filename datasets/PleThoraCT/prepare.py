@@ -1,18 +1,19 @@
 """PleThora CT: one folder a patient, the CT of TCIA's NSCLC-Radiomics with PleThora's masks of the two thoracic
 cavities and of the pleural effusion (doi.org/10.7937/tcia.2020.6c7y-gq39, version 3).
 
-    python prepare.py RAW OUT [LUNG1-<id> ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The masks are read in place from the two archives on PleThora's TCIA page, PleThora-Thoracic_Cavities-June-2020.zip and
 PleThora-Effusions-June-2020.zip, by HTTP range requests: only the patients asked for are downloaded. The CT series come
-from TCIA's NBIA API, which needs no account, one folder a series in RAW. The cases are the descriptor's test and
-development cases, or the ones named.
+from TCIA's NBIA API, which needs no account, one folder a series in RAW.
 
 The pool, out of which the descriptor's cases are drawn, is the 78 patients whose pleural effusion PleThora segmented
-(Effusions/<id>/<id>_effusion_first_reviewer), on whom every structure of the map is drawn and checked by physicians.
-On the 324 others the provider's table records no effusion, as the medical student judged, which no physician is said
-to have checked: they are not used. LUNG1-108 (both thoracic cavities under one label) and LUNG1-246 (TCIA added a
-slice to its CT after the masks were drawn: 116 slices for their 115) have no effusion map either.
+(Effusions/<id>/<id>_effusion_first_reviewer, listed from the archive's members), on whom every structure of the map is
+drawn and checked by physicians. On the 324 others the provider's table records no effusion, as the medical student
+judged, which no physician is said to have checked: they are not used. LUNG1-108 (both thoracic cavities under one
+label) and LUNG1-246 (TCIA added a slice to its CT after the masks were drawn: 116 slices for their 115) have no
+effusion map either.
 
 For each patient (LUNG1-<id>, one CT a patient):
 
@@ -27,6 +28,7 @@ For each patient (LUNG1-<id>, one CT a patient):
 Needs SimpleITK, numpy and requests.
 """
 import json
+import re
 import sys
 import tempfile
 import urllib.request
@@ -40,10 +42,15 @@ from fetch import open_zip, tcia_series
 
 API = "https://services.cancerimagingarchive.net/nbia-api/services/v1/"
 PAGE = "https://www.cancerimagingarchive.net/wp-content/uploads/"
+effusions = open_zip(PAGE + "PleThora-Effusions-June-2020.zip")
+if sys.argv[1] == "--pool":
+    for item in effusions.namelist():
+        if match := re.fullmatch(r"Effusions/(LUNG1-\d+)/\1_effusion_first_reviewer\.nii\.gz", item):
+            (Path(sys.argv[2]) / match[1]).mkdir(parents=True, exist_ok=True)
+    sys.exit()
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
 cavities = open_zip(PAGE + "PleThora-Thoracic_Cavities-June-2020.zip")
-effusions = open_zip(PAGE + "PleThora-Effusions-June-2020.zip")
 with urllib.request.urlopen(f"{API}getSeries?Collection=NSCLC-Radiomics&Modality=CT&format=json", timeout=600) as response:
     series = {item["PatientID"]: item["SeriesInstanceUID"] for item in json.load(response)}
 

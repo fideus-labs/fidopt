@@ -9,10 +9,13 @@ reconstruction carries from one to the other, from the Image Matching Challenge 
     imc-2021-validation-phototourism.tar.gz   the 3 validation scenes, 223,714,540 bytes,
         md5 3602292142140a6d0d78e58bae1f9c82 (as the data page gives it), ETag "d559cec-5c1fec721c021"
 
-    python prepare.py RAW OUT [SCENE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-RAW is a folder: each archive is downloaded into it if missing and checked against its MD5. Uses numpy, h5py and
-SimpleITK, and requests for the download.
+A case is a scene; the pool is the 12 scenes of the two archives (ARCHIVES below). The challenge's training scenes come
+only as archives of 3 to 13 GB each and are not used. RAW is a folder: an archive that holds a scene asked for is
+downloaded into it if missing and checked against its MD5. Uses numpy, h5py and SimpleITK, and requests for the
+download.
 
 The pair: among the challenge's stereo pairs of the scene (set_100/new-vis-pairs/keys-th-0.1.npy, the pairs of its 100
 images that share at least 10% of what they see), the first in the order of sha256("2026:IMCPhotoTourism:<scene>:<key>"),
@@ -29,6 +32,7 @@ first pixel's centre, one file per image.
 """
 import hashlib
 import io
+import json
 import sys
 import tarfile
 from pathlib import Path
@@ -41,8 +45,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import download_file
 
 URL = "https://www.cs.ubc.ca/research/kmyi_data/imc2021-public/"
-ARCHIVES = {"imc-2021-test-gt-phototourism.tar.gz": "9a783bc3b8783df7c2b8c2f99a14cc0a",
-            "imc-2021-validation-phototourism.tar.gz": "3602292142140a6d0d78e58bae1f9c82"}
+ARCHIVES = {  # md5, scenes
+    "imc-2021-test-gt-phototourism.tar.gz": ("9a783bc3b8783df7c2b8c2f99a14cc0a", [
+        "british_museum", "florence_cathedral_side", "lincoln_memorial_statue", "london_bridge", "milan_cathedral",
+        "mount_rushmore", "piazza_san_marco", "sagrada_familia", "st_pauls_cathedral"]),
+    "imc-2021-validation-phototourism.tar.gz": ("3602292142140a6d0d78e58bae1f9c82", [
+        "reichstag", "sacre_coeur", "st_peters_square"]),
+}
 GRID = 16
 
 
@@ -57,13 +66,23 @@ def members(path: Path, wanted) -> dict:
     return found
 
 
+if sys.argv[1] == "--pool":
+    for _, scenes in ARCHIVES.values():
+        for scene in scenes:
+            (Path(sys.argv[2]) / scene).mkdir(parents=True, exist_ok=True)
+    sys.exit()
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
-for archive in (download_file(raw / name, URL + name, md5) for name, md5 in ARCHIVES.items()):
+info = json.loads((Path(__file__).resolve().parent / "dataset.json").read_text())
+wanted = sys.argv[3:] or info["cases"] + info["development"]
+for file, (md5, scenes) in ARCHIVES.items():
+    if not set(scenes) & set(wanted):
+        continue
+    archive = download_file(raw / file, URL + file, md5)
     keys = members(archive, lambda n: n.endswith("set_100/new-vis-pairs/keys-th-0.1.npy"))
     pairs = {}
     for name, data in keys.items():
         scene = name.split("/")[1]
-        if sys.argv[3:] and scene not in sys.argv[3:]:
+        if scene not in wanted:
             continue
         key = min(np.load(io.BytesIO(data)), key=lambda k: hashlib.sha256(f"2026:IMCPhotoTourism:{scene}:{k}".encode()).hexdigest())
         pairs[scene] = key.split("-")

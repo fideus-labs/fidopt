@@ -24,6 +24,11 @@
   "Myel_006",
   "Myel_077"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "MyelomaSpineDECT_Syn"
+  ]
+ },
  "truth": {
   "labels": {
    "1": "vertebrae_C1",

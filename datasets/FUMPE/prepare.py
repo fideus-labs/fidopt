@@ -1,13 +1,14 @@
 """FUMPE (figshare collection 4107803, CC BY 4.0): one folder a patient, the CT pulmonary angiogram and its pulmonary
 emboli.
 
-    python prepare.py --pool OUT          one empty folder a case, for fidopt draw
-    python prepare.py OUT [CASE ...]      the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The collection holds 35 patients, each an article with one RAR (v4) archive of the DICOM series, PAT<nnn>/D<nnnn>.dcm,
 and one article "Ground Truth" whose RAR holds a MATLAB file a patient, label-edited/PAT<nnn>.mat, a variable Mask of
-rows x columns x slices, 1 on the emboli. Each archive is downloaded whole and checked against the MD5 figshare
-publishes. A case is named after its patient (PAT001).
+rows x columns x slices, 1 on the emboli. Each archive is downloaded whole, without an account, to RAW (PAT<nnn>.rar,
+Ground Truth.rar) and checked against the MD5 figshare publishes. A case is named after its patient (PAT001); the pool
+is the 35.
 
 - image.nii.gz: the series read by SimpleITK, in Hounsfield units.
 - labels.nii.gz: Mask's slices, which follow the files (instance numbers), put in the order of the slices' positions
@@ -15,18 +16,18 @@ publishes. A case is named after its patient (PAT001).
 
 Needs SimpleITK, numpy, scipy, requests and libarchive-c (with the system's libarchive) to read RAR.
 """
-import hashlib
 import io
 import json
 import sys
 import tempfile
 from pathlib import Path
 
-import libarchive
 import numpy as np
-import requests
 import scipy.io
 import SimpleITK as sitk
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import download_file
 
 FILES = "https://ndownloader.figshare.com/files/{}"
 TRUTH = (11450048, "88f5abe2513145a76d513e8fc1c923aa")  # Ground Truth.rar
@@ -52,11 +53,11 @@ SERIES = {  # patient: figshare file id and MD5 of PAT<nnn>.rar
 }
 
 
-def fetch(file_id: int, md5: str) -> dict:
-    """{member: bytes} of the RAR archive figshare holds under that id, checked against its MD5."""
-    content = requests.get(FILES.format(file_id), timeout=600).content
-    assert hashlib.md5(content).hexdigest() == md5, f"file {file_id}: not the archive pinned"
-    with libarchive.memory_reader(content) as archive:
+def fetch(name: str, file_id: int, md5: str) -> dict:
+    """{member: bytes} of the RAR archive figshare holds under that id, RAW/<name> checked against its MD5."""
+    import libarchive  # the cases only: the pool needs no archive
+
+    with libarchive.file_reader(str(download_file(raw / name, FILES.format(file_id), md5))) as archive:
         return {entry.pathname: b"".join(entry.get_blocks()) for entry in archive if entry.isfile}
 
 
@@ -65,14 +66,15 @@ if sys.argv[1] == "--pool":
         (Path(sys.argv[2]) / f"PAT{patient:03d}").mkdir(parents=True, exist_ok=True)
     sys.exit()
 
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-truth = fetch(*TRUTH)
-for case in sys.argv[2:] or info["cases"] + info["development"]:
-    folder = Path(sys.argv[1]) / case
+truth = fetch("Ground Truth.rar", *TRUTH)
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    folder = out / case
     folder.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(dir=raw) as tmp:
         files = []
-        for name, content in sorted(fetch(*SERIES[int(case[3:])]).items()):
+        for name, content in sorted(fetch(f"{case}.rar", *SERIES[int(case[3:])]).items()):
             files.append(Path(tmp) / Path(name).name)
             files[-1].write_bytes(content)
         slices = [sitk.ReadImage(str(f)) for f in files]

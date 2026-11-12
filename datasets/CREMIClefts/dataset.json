@@ -84,6 +84,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "image.nii.gz",
    "labels": "labels.nii.gz"

@@ -1,14 +1,15 @@
 """BONBID-HIE (zenodo.org/records/10602767, version 3 of the record, CC BY-NC-ND 2.5): one folder a patient, the
 skull-stripped ADC map and its lesion mask.
 
-    python prepare.py --pool OUT          one empty folder a patient, for fidopt draw
-    python prepare.py OUT [CASE ...]      the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The record holds BONBID2023_Train.zip (85 patients), BONBID2023_Val.zip (4) and BONBID2023_Test.zip (44). The test
-archive is encrypted with a password the organisers have not published, so it is not read. A patient, MGHNICU_<n>,
-has one visit: 1ADC_ss/<patient>-VISIT_01-ADC_ss.mha, 2Z_ADC/Zmap_<patient>-VISIT_01-ADC_smooth2mm_clipped10.mha and
-3LABEL/<patient>-VISIT_01_lesion.mha. Only the members asked for are read, by HTTP range requests, after the record
-is checked to list the archives pinned below.
+archive is encrypted with a password the organisers have not published, so it is not read: the pool is the 89 patients
+of the other two. A patient, MGHNICU_<n>, has one visit: 1ADC_ss/<patient>-VISIT_01-ADC_ss.mha,
+2Z_ADC/Zmap_<patient>-VISIT_01-ADC_smooth2mm_clipped10.mha and 3LABEL/<patient>-VISIT_01_lesion.mha. Only the members
+asked for are read, by HTTP range requests, after the record is checked to list the archives pinned below; nothing is
+written to RAW.
 
 - image.mha: the ADC map as delivered, 32-bit floats in the scanner's unit (10^-6 mm^2/s), zero outside the brain.
 - labels.nii.gz: 1 where the lesion mask is not 0, as 8-bit integers under the ADC's header; five masks
@@ -49,8 +50,8 @@ if sys.argv[1] == "--pool":
     sys.exit()
 
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-for case in sys.argv[2:] or info["cases"] + info["development"]:
-    folder = Path(sys.argv[1]) / case
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    folder = Path(sys.argv[2]) / case
     folder.mkdir(parents=True, exist_ok=True)
     archive, member = members[case]["1ADC_ss"]
     (folder / "image.mha").write_bytes(archive.read(member))

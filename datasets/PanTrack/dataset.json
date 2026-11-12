@@ -49,6 +49,11 @@
   "PanTrack_033",
   "PanTrack_021"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "PanTrackCT"
+  ]
+ },
  "truth": {
   "labels": {
    "1": "spleen",

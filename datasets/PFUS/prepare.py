@@ -2,14 +2,15 @@
 folder a patient, the first frame of the patient's video, from the deposit on Zenodo (record 10800787,
 doi:10.5281/zenodo.10800787, pfus1.zip, 5.8 GB).
 
-    python prepare.py --pool OUT            one empty folder a patient folder of the archive (P000 to P109), for fidopt draw
-    python prepare.py OUT [CASE ...]        the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-data/<patient>/frame_<k>.png is frame k of the patient's video and frame_<k>.json its eight polygons, a list of
-{"label": ..., "pol": [[x, y], ...]} in pixels. Only frame_000 is used: the sonographers drew the frames they chose and
-the frames between were interpolated, so any later frame may be interpolated, while the first, where the tracks start,
-was drawn. Only these two members are read, by range requests; the archive's listing (each member's name, CRC-32 and
-size) is pinned by its SHA-256, and zipfile checks every member read against its CRC-32.
+The pool is the archive's 110 patient folders, P000 to P109. data/<patient>/frame_<k>.png is frame k of the patient's
+video and frame_<k>.json its eight polygons, a list of {"label": ..., "pol": [[x, y], ...]} in pixels. Only frame_000 is
+used: the sonographers drew the frames they chose and the frames between were interpolated, so any later frame may be
+interpolated, while the first, where the tracks start, was drawn. Only these two members are read, by range requests,
+nothing written to RAW; the archive's listing (each member's name, CRC-32 and size) is pinned by its SHA-256, and
+zipfile checks every member read against its CRC-32.
 
 image.nii.gz is the frame as stored, in colour, one vector of red, green and blue a pixel (the scanner's tinted grey);
 the files give no pixel size, so its spacing is 1. labels.nii.gz paints each polygon with Pillow under its value in
@@ -50,10 +51,10 @@ def main() -> None:
             if match := re.fullmatch(r"data/(P\d{3})/frame_000\.png", name):
                 (Path(sys.argv[2]) / match[1]).mkdir(parents=True, exist_ok=True)
         return
-    out = Path(sys.argv[1])
+    out = Path(sys.argv[2])
     info = json.loads((HERE / "dataset.json").read_text())
     z = archive()
-    for case in sys.argv[2:] or info["cases"] + info["development"]:
+    for case in sys.argv[3:] or info["cases"] + info["development"]:
         frame = Image.open(io.BytesIO(z.read(f"data/{case}/frame_000.png")))
         polygons = {p["label"]: p["pol"] for p in json.loads(z.read(f"data/{case}/frame_000.json"))}
         assert frame.mode == "RGB" and polygons.keys() == LABELS.keys(), case

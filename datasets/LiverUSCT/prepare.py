@@ -1,12 +1,12 @@
 """Liver 3D US-CT: one folder a patient, from the training data of 3D SA-LoIFM (3DSA-LoIFM-TrainingData.zip of
-huggingface.co/datasets/hbcfx/Liver-3DUS-CT-registration, not gated, no account).
+huggingface.co/datasets/hbcfx/Liver-3DUS-CT-registration at the revision pinned, 6,843,843,690 bytes, not gated, no
+account), read by HTTP ranges.
 
-    python prepare.py ARCHIVE OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-ARCHIVE is the zip (6.8 GB) or its URL
-(https://huggingface.co/datasets/hbcfx/Liver-3DUS-CT-registration/resolve/main/3DSA-LoIFM-TrainingData.zip), from
-which only the cases asked for are read: by default the 24 of the pool, one a patient. Uses SimpleITK and numpy, and
-requests for the URL.
+Only the members of the cases asked for are downloaded, nothing to RAW, and zipfile checks each one's CRC. The pool is
+the 24 of POOL, one a patient (below). Uses SimpleITK, numpy and requests.
 
 A case is one 3D ultrasound sweep of the liver (fixed) and the patient's CT (moving), with the archive's masks (1 the
 liver, 2 the gallbladder, 3 the liver vessels) and landmarks (MITK point sets, paired in order, x,y,z in mm in each
@@ -42,6 +42,10 @@ import SimpleITK as sitk
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
 
+URL = ("https://huggingface.co/datasets/hbcfx/Liver-3DUS-CT-registration/resolve/6c56dfe1a5cc130e39dc640e0e567222fd972e03/"
+       "3DSA-LoIFM-TrainingData.zip")
+SIZE = 6843843690
+
 POOL = ["case02", "case03", "case07", "case09", "case11", "case14", "case15", "case19", "case21", "case23", "case24",
         "case25", "case28", "case29", "case31", "case32", "case34", "case35", "case37", "case38", "case39", "case40",
         "case41", "case42"]
@@ -76,12 +80,20 @@ def place(image: sitk.Image, matrix: np.ndarray, translation: np.ndarray) -> sit
     return image
 
 
-source, out = sys.argv[1], Path(sys.argv[2])
-archive = open_zip(source)
+if sys.argv[1] == "--pool":
+    for case in POOL:
+        (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
+out = Path(sys.argv[2])
+archive = open_zip(URL, expires=600)  # the Hub answers with a signed link that expires
+if archive.fp.raw.size != SIZE:
+    raise SystemExit("3DSA-LoIFM-TrainingData.zip is not the archive pinned")
 info = json.loads(archive.read(ROOT + "train_input_info.json"))
 assert len(info["pos"]) == len(info["h2s"]) == len(CASES)
 turns = {c: rigid(f"H2S{h}.tfm")[0] @ rigid(f"Pose{k}.tfm")[0] for c, k, h in zip(CASES, info["pos"], info["h2s"])}
-for case in sys.argv[3:] or POOL:
+descriptor = json.loads((Path(__file__).parent / "dataset.json").read_text())
+for case in sys.argv[3:] or descriptor["cases"] + descriptor["development"]:
     folder = out / case
     folder.mkdir(parents=True, exist_ok=True)
     for member, name in (("US", "fixed_US"), ("US_mask_ap", "US_mask_ap"), ("CT", "moving_CT"), ("CT_mask", "moving_labels")):

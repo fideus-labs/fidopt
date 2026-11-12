@@ -538,6 +538,12 @@
   "PETCT_1b1bdfc35b_2000-10-29",
   "PETCT_11afab3485_2003-05-25"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "AutoPETCT",
+   "AutoPET_CTPET_Syn"
+  ]
+ },
  "truth": {
   "labels": {
    "1": "fdg_avid_lesion"
@@ -605,6 +611,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "SUV.nii.gz",
    "labels": "lesions.nii.gz",

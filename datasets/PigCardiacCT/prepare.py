@@ -1,11 +1,13 @@
 """Growing pigs, contrast cardiac CT: one folder a pair, from the six archives of the dataset (AHFP-Round-1.tar to
-AHFP-Round-6.tar of https://doi.org/10.25452/figshare.plus.30398977).
+AHFP-Round-6.tar of https://doi.org/10.25452/figshare.plus.30398977, version 2).
 
-    python prepare.py SOURCE OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is the folder that holds the six archives (154 GB in all), or https://ndownloader.figshare.com/files, from which
-only the files of the cases asked for are read, by HTTP ranges (all 36 pairs by default). Uses SimpleITK, and requests
-for the URL.
+The archives (154 GB in all) are read from figshare (https://ndownloader.figshare.com/files/<file>) by HTTP ranges,
+without an account, only the files of the cases asked for, nothing to RAW: their sizes are checked against the ones
+pinned (figshare's MD5s cover whole archives, not checked). The pool is the 36 pairs the archives hold (POOL). Uses
+SimpleITK and requests.
 
 A case is one animal at two consecutive scanning rounds, <animal>_rounds_<a>_<b>: the first phase (IM00001, typically
 diastole) of the contrast-enhanced 4D scan of the later round b is the fixed image, that of the earlier round a the
@@ -22,6 +24,7 @@ back position, rounds 4-5 and 5-6 with the stomach scans of rounds 5 and 6. Roun
 scans of rounds 5 and 6 are not used. The non-contrast scans, whose masks are the contrast masks carried by the
 provider's transform, and the other phases are not used either.
 """
+import json
 import re
 import shutil
 import sys
@@ -34,9 +37,15 @@ import SimpleITK as sitk
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_tar
 
-FILES = {1: 66226196, 2: 59113601, 3: 59117399, 4: 66229397, 5: 59124065, 6: 59132822}  # figshare file of each round
+FILES = {1: (66226196, 23938317312), 2: (59113601, 25037257728), 3: (59117399, 24020015616),  # figshare file, size
+         4: (66229397, 22449233408), 5: (59124065, 23558244352), 6: (59132822, 35084442112)}
 POSITION = {1: "back", 2: "back", 3: "back", 5: "stomach", 6: "stomach"}  # round 4: the animal's one contrast scan
 INTERVALS = ((1, 2), (2, 3), (4, 5), (5, 6))
+ANIMALS = ("Control_1_7569", "Control_2_7556", "Control_3_7602", "Control_4_7570", "Control_5_7541", "Stent_1_7547",
+           "Stent_2_7596", "Stent_3_7550", "Stent_4_7533", "Stent_5_7607")
+# the pairs the archives hold, both of whose scans scan() finds: every animal at every interval but four
+POOL = sorted({f"{x}_rounds_{a}_{b}" for a, b in INTERVALS for x in ANIMALS} - {
+    "Control_4_7570_rounds_4_5", "Control_3_7602_rounds_5_6", "Control_4_7570_rounds_5_6", "Stent_1_7547_rounds_5_6"})
 
 
 def labels(path: Path, image: Path) -> None:
@@ -52,13 +61,20 @@ def labels(path: Path, image: Path) -> None:
     sitk.WriteImage(sitk.Cast(mask, sitk.sitkUInt8), str(path), True)
 
 
-source, out, archives = sys.argv[1], Path(sys.argv[2]), {}
+if sys.argv[1] == "--pool":
+    for name in POOL:
+        (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+out, archives = Path(sys.argv[2]), {}
 
 
 def archive(r: int) -> tuple[tarfile.TarFile, dict]:
     """Round r's archive and its members by name (one pass over the headers)."""
     if r not in archives:
-        tar = open_tar(f"{source}/{FILES[r]}" if source.startswith("http") else Path(source) / f"AHFP-Round-{r}.tar")
+        file, size = FILES[r]
+        tar = open_tar(f"https://ndownloader.figshare.com/files/{file}")
+        if tar.fileobj.raw.size != size:
+            raise SystemExit(f"figshare file {file} is not the archive pinned")
         archives[r] = tar, {m.name: m for m in tar}
     return archives[r]
 
@@ -71,8 +87,8 @@ def scan(animal: str, r: int) -> str | None:
     return f"AHFP-Round-{r}/{animal}/{folders[0]}" if len(folders) == 1 else None
 
 
-animals = sorted({n.split("/")[1] for n in archive(1)[1] if n.count("/") >= 2}) if len(sys.argv) == 3 else []
-for case in sys.argv[3:] or [f"{x}_rounds_{a}_{b}" for a, b in INTERVALS for x in animals if scan(x, a) and scan(x, b)]:
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+for case in sys.argv[3:] or info["cases"] + info["development"]:
     animal, a, b = re.fullmatch(r"(\w+?_\d_\d+)_rounds_(\d)_(\d)", case).groups()
     folder = out / case
     folder.mkdir(parents=True, exist_ok=True)

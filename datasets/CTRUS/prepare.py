@@ -1,18 +1,18 @@
 """C-TRUS, the colon wall outlined on transabdominal ultrasound of patients with ulcerative colitis: one folder a patient,
 from the authors' GitHub repository (github.com/wwu-mmll/c-trus at commit ad3ce4d), file by file.
 
-    python prepare.py --pool OUT              one empty folder a patient, for fidopt draw
-    python prepare.py SOURCE OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is "github", each file then read at the pinned commit, or a local clone (original/<image>.jpg,
-labels/<image>.jpg). Every file read is checked against the git blob hash source.json pins.
+Each file (original/<image>.jpg, labels/<image>.jpg) is read from GitHub at the pinned commit, nothing written to RAW,
+and checked against the git blob hash source.json pins. The pool is the 13 patients.
 
 A case is a patient, patient_<nn> (1 to 13, the patient column of c-trus.csv), and its one image is source.json's: of
 the patient's images in SonoCorpus's test list (splits/C-TRUS_test.txt, doi:10.5281/zenodo.22770825), those whose mask is
 not empty and whose bytes no other image repeats, the first in the order of sha256("2026:CTRUS:<image>"). image.nii.gz is
 the JPEG's grey pixels as stored; the files give no pixel size, so its spacing is 1. labels.nii.gz is the provider's mask,
 a JPEG too, so a pixel is colon_wall (1) where it is above 127. Nothing else is changed.
-Needs SimpleITK, numpy and Pillow, and requests for GitHub.
+Needs SimpleITK, numpy, Pillow and requests.
 """
 import hashlib
 import io
@@ -37,18 +37,15 @@ def main() -> None:
         for case in pins:
             (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
         return
-    source, out = sys.argv[1], Path(sys.argv[2])
+    out = Path(sys.argv[2])
     info = json.loads((HERE / "dataset.json").read_text())
     session = _session()
 
     def read(case: str, role: str) -> bytes:
         path = f"{'original' if role == 'image' else 'labels'}/{pins[case]['file']}.jpg"
-        if source == "github":
-            reply = session.get(RAW + path, timeout=300)
-            reply.raise_for_status()
-            data = reply.content
-        else:
-            data = Path(source, path).read_bytes()
+        reply = session.get(RAW + path, timeout=300)
+        reply.raise_for_status()
+        data = reply.content
         if hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() != pins[case][role]:
             raise SystemExit(f"{case} {path}: not the file pinned in source.json")
         return data

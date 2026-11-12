@@ -1272,6 +1272,11 @@
   "BraTS2021_01077",
   "BraTS2021_01278"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "BraTS2021"
+  ]
+ },
  "truth": {
   "target": "the examination's post-contrast T1 (T1Gd) as delivered, on its source's grid through the provider's own rigid co-registration of the four sequences to the SRI24 atlas",
   "quality": {

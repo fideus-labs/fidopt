@@ -760,5 +760,10 @@
   "1171",
   "1215"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "ENHANCEPET_CTPET_Syn"
+  ]
+ },
  "licence_note": "The AWS registry entry and the data card give the licence a site: CC BY 4.0 for University Hospital Leipzig and Azienda Ospedaliero Universitaria Careggi (LuCaPET consortium), CC BY-NC 4.0 for the autoPET studies; only the two CC BY sites are used."
 }

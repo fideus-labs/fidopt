@@ -1,13 +1,13 @@
 """SynthStrip dataset (v1.5, CC BY 4.0, IXI images CC BY-SA 4.0): one folder a subject, one of its head MR images and
 the brain mask drawn on it, from synthstrip_data_v1.5.tar (surfer.nmr.mgh.harvard.edu/docs/synthstrip/data/).
 
-    python prepare.py --pool OUT          one empty folder a subject, for fidopt draw
-    python prepare.py OUT [CASE ...]      the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The tar (7,349,022,720 bytes, ETag "1b6093000-63b4e9addf974", SHA-256 c9f070c4...0aba in the deposit's SHA256 file)
 is uncompressed: only the members asked for are read from it, by HTTP ranges (0.2 to 30 MB a case). It holds one
 folder a scan, <subset>_<contrast>_<subject>, with image.nii.gz (the source dataset's image, unmodified) and
-mask.nii.gz (the brain mask), for 622 scans of 221 subjects.
+mask.nii.gz (the brain mask), for 622 scans of 221 subjects. Nothing is written to RAW.
 
 A case is a subject of the FSM, ASL, QIN and Infant subsets, 151 subjects, and one of its scans: the first of its
 scans in the order of sha256("2026:SynthStripMR:<subset>_<subject>:<contrast>"), so each subject is one case and the
@@ -52,8 +52,8 @@ if sys.argv[1] == "--pool":
     sys.exit()
 
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-out = Path(sys.argv[1])
-for case in sys.argv[2:] or info["cases"] + info["development"]:
+out = Path(sys.argv[2])
+for case in sys.argv[3:] or info["cases"] + info["development"]:
     folder = out / case
     folder.mkdir(parents=True, exist_ok=True)
     for source, target in (("image.nii.gz", "image.nii.gz"), ("mask.nii.gz", "labels.nii.gz")):

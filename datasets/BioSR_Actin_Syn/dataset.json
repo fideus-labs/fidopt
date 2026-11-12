@@ -51,6 +51,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "widefield.nii.gz",
    "target": "sim.nii.gz",

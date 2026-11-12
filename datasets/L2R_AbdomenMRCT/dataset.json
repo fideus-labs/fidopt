@@ -16,6 +16,11 @@
   "case_0005",
   "case_0004"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "L2R_AbdomenMRCT_Syn"
+  ]
+ },
  "development_source": {
   "what": "the task's training subjects 0001 to 0005, MR fixed and CT moving, with the four organs the challenge contoured",
   "layout": {
@@ -67,6 +72,8 @@
   "0008_0000_0008_0001"
  ],
  "source": {
+  "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed.nii.gz",
    "moving": "moving.nii.gz",

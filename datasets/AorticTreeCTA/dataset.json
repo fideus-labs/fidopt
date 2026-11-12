@@ -136,6 +136,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "image.nrrd",
    "labels": "labels.seg.nrrd"

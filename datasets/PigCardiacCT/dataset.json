@@ -9,56 +9,10 @@
  ],
  "aligned": false,
  "alignment": "elastix-translation",
- "split": "10 test pairs drawn with seed 2026 among the 29 outside development, from each round interval in proportion, and 7 development pairs. Three pairs of rounds 1 and 2 (Control_3_7602, Control_4_7570, Stent_5_7607) were replaced by the next pairs of the seeded order not of rounds 1 and 2 nor of a development animal, since no start from the intensities places their hearts.",
+ "split": "10 test pairs drawn with seed 2026 among the 29 outside development, from each round interval in proportion, and 7 development pairs. Three pairs of rounds 1 and 2 (Control_3_7602, Control_4_7570, Stent_5_7607) were replaced by the next pairs of the seeded order not of rounds 1 and 2 nor of a development animal, since no start from the intensities places their hearts. The test pairs are a fixed list, as recorded, since the hand replacement cannot be redrawn; further development pairs come from the rest of the pool.",
  "draw": {
   "seed": 2026,
-  "count": 10,
-  "strata": {
-   "rounds 1 and 2": [
-    "Control_1_7569_rounds_1_2",
-    "Control_2_7556_rounds_1_2",
-    "Control_3_7602_rounds_1_2",
-    "Control_4_7570_rounds_1_2",
-    "Control_5_7541_rounds_1_2",
-    "Stent_1_7547_rounds_1_2",
-    "Stent_2_7596_rounds_1_2",
-    "Stent_3_7550_rounds_1_2",
-    "Stent_4_7533_rounds_1_2",
-    "Stent_5_7607_rounds_1_2"
-   ],
-   "rounds 2 and 3": [
-    "Control_1_7569_rounds_2_3",
-    "Control_2_7556_rounds_2_3",
-    "Control_3_7602_rounds_2_3",
-    "Control_4_7570_rounds_2_3",
-    "Control_5_7541_rounds_2_3",
-    "Stent_1_7547_rounds_2_3",
-    "Stent_2_7596_rounds_2_3",
-    "Stent_3_7550_rounds_2_3",
-    "Stent_4_7533_rounds_2_3",
-    "Stent_5_7607_rounds_2_3"
-   ],
-   "rounds 4 and 5": [
-    "Control_1_7569_rounds_4_5",
-    "Control_2_7556_rounds_4_5",
-    "Control_3_7602_rounds_4_5",
-    "Control_5_7541_rounds_4_5",
-    "Stent_1_7547_rounds_4_5",
-    "Stent_2_7596_rounds_4_5",
-    "Stent_3_7550_rounds_4_5",
-    "Stent_4_7533_rounds_4_5",
-    "Stent_5_7607_rounds_4_5"
-   ],
-   "rounds 5 and 6": [
-    "Control_1_7569_rounds_5_6",
-    "Control_2_7556_rounds_5_6",
-    "Control_5_7541_rounds_5_6",
-    "Stent_2_7596_rounds_5_6",
-    "Stent_3_7550_rounds_5_6",
-    "Stent_4_7533_rounds_5_6",
-    "Stent_5_7607_rounds_5_6"
-   ]
-  }
+  "count": 10
  },
  "development": [
   "Control_1_7569_rounds_1_2",
@@ -69,6 +23,29 @@
   "Stent_1_7547_rounds_4_5",
   "Control_1_7569_rounds_5_6"
  ],
+ "shared_subjects": {
+  "cases": {
+   "Control_2_7556_rounds_1_2": "PigCardiacCT/Control_2_7556_rounds_4_5",
+   "Control_2_7556_rounds_2_3": "PigCardiacCT/Control_2_7556_rounds_4_5",
+   "Control_2_7556_rounds_5_6": "PigCardiacCT/Control_2_7556_rounds_4_5",
+   "Control_3_7602_rounds_1_2": "PigCardiacCT/Control_3_7602_rounds_4_5",
+   "Control_3_7602_rounds_2_3": "PigCardiacCT/Control_3_7602_rounds_4_5",
+   "Control_4_7570_rounds_1_2": "PigCardiacCT/Control_4_7570_rounds_2_3",
+   "Control_5_7541_rounds_1_2": "PigCardiacCT/Control_5_7541_rounds_2_3",
+   "Control_5_7541_rounds_5_6": "PigCardiacCT/Control_5_7541_rounds_4_5",
+   "Stent_2_7596_rounds_1_2": "PigCardiacCT/Stent_2_7596_rounds_5_6",
+   "Stent_2_7596_rounds_2_3": "PigCardiacCT/Stent_2_7596_rounds_5_6",
+   "Stent_2_7596_rounds_4_5": "PigCardiacCT/Stent_2_7596_rounds_5_6",
+   "Stent_3_7550_rounds_1_2": "PigCardiacCT/Stent_3_7550_rounds_2_3",
+   "Stent_3_7550_rounds_5_6": "PigCardiacCT/Stent_3_7550_rounds_4_5",
+   "Stent_4_7533_rounds_1_2": "PigCardiacCT/Stent_4_7533_rounds_5_6",
+   "Stent_4_7533_rounds_2_3": "PigCardiacCT/Stent_4_7533_rounds_5_6",
+   "Stent_4_7533_rounds_4_5": "PigCardiacCT/Stent_4_7533_rounds_5_6",
+   "Stent_5_7607_rounds_1_2": "PigCardiacCT/Stent_5_7607_rounds_4_5",
+   "Stent_5_7607_rounds_2_3": "PigCardiacCT/Stent_5_7607_rounds_4_5",
+   "Stent_5_7607_rounds_5_6": "PigCardiacCT/Stent_5_7607_rounds_4_5"
+  }
+ },
  "truth": {
   "labels": {
    "1": "heart_outside_ventricle_left",
@@ -112,6 +89,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed_CT.nii.gz",
    "moving": "moving_CT.nii.gz",

@@ -156,5 +156,10 @@
   "LUNG1-141",
   "LUNG1-028",
   "LUNG1-399"
- ]
+ ],
+ "shared_subjects": {
+  "datasets": [
+   "PleThoraCT"
+  ]
+ }
 }

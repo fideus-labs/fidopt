@@ -83,6 +83,15 @@
   "CLINIC_0091",
   "CLINIC_0046"
  ],
+ "shared_subjects": {
+  "cases": {
+   "CLINIC_0012": "PENGWIN/094",
+   "CLINIC_0015": "PENGWIN/011",
+   "CLINIC_0020": "PENGWIN/064",
+   "CLINIC_0054": "PENGWIN/065",
+   "CLINIC_0079": "PENGWIN/041"
+  }
+ },
  "truth": {
   "labels": {
    "1": "sacrum",

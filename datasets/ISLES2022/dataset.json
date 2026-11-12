@@ -289,6 +289,14 @@
   "strokecase0075",
   "strokecase0222"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "ISLES2022_Syn"
+  ],
+  "cases": {
+   "strokecase0076": "ISLES2024/stroke0036"
+  }
+ },
  "truth": {
   "labels": {
    "1": "stroke_lesion"
@@ -349,6 +357,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "dwi.nii.gz",
    "labels": "msk.nii.gz"

@@ -1,7 +1,8 @@
 """I-SPY2: one folder a patient, the pre-contrast and early post-contrast phases of its pre-treatment DCE, from TCIA
 (doi.org/10.7937/TCIA.D8Z0-9T85).
 
-    python prepare.py RAW OUT [ISPY2-<id> ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Each patient had a breast DCE MR before treatment (T0), axial and bilateral, a pre-contrast phase then post-contrast
 phases of 80 to 100 s each. The provider's laboratory (UCSF's Breast Imaging Research Program) stored every phase of
@@ -25,8 +26,8 @@ series' (0117,1030) counts, each phase on the same slice positions. Each phase i
 sorted along the slice normal, values unchanged: the series must carry one rescale slope and intercept, or none.
 
 RAW receives the two series of each patient from the NBIA API, which needs no account (version 1, CC BY 4.0), one
-folder a series. The patients are the 717 of the 719 with a T0 study holding a VOLSER original DCE (ISPY2-733962 and
-ISPY2-835137 have none), or the ones named. Needs pydicom, SimpleITK, numpy and requests.
+folder a series. The pool is the 717 patients of the 719 with a T0 study holding a VOLSER original DCE (ISPY2-733962
+and ISPY2-835137 have none), as the API lists them. Needs pydicom, SimpleITK, numpy and requests.
 """
 import json
 import sys
@@ -64,7 +65,8 @@ def body(image: sitk.Image) -> sitk.Image:
     return sitk.Cast(filled, sitk.sitkUInt8)
 
 
-def main(raw: Path, out: Path, names: list[str]) -> None:
+def volser() -> dict:
+    """patient -> {"dce": uid, "ser": uid}: the VOLSER series of the T0 studies, as the NBIA API lists them."""
     with urllib.request.urlopen(f"{TCIA}getSeries?Collection=ISPY2&format=json", timeout=600) as response:
         listing = [s for s in json.load(response) if s.get("StudyDesc", "").endswith("T0") and s.get("SeriesDescription", "").startswith("ISPY2: VOLSER:")]
     series = {}  # patient -> {"dce": uid, "ser": uid}
@@ -73,7 +75,12 @@ def main(raw: Path, out: Path, names: list[str]) -> None:
         if kind:
             assert kind not in series.get(s["PatientID"], {}), (s["PatientID"], kind)
             series.setdefault(s["PatientID"], {})[kind] = s["SeriesInstanceUID"]
-    for patient in names or sorted(p for p, kinds in series.items() if "dce" in kinds):
+    return series
+
+
+def main(raw: Path, out: Path, names: list[str]) -> None:
+    series = volser()
+    for patient in names:
         ser = pydicom.dcmread(next(tcia_series(raw, series[patient]["ser"]).glob("*.dcm")), stop_before_pixels=True)
         pre, early, late = (int(v) for v in ser[0x0117, 0x1035].value)
         heads = {f: pydicom.dcmread(f, stop_before_pixels=True) for f in tcia_series(raw, series[patient]["dce"]).glob("*.dcm")}
@@ -101,4 +108,10 @@ def main(raw: Path, out: Path, names: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])
+    if sys.argv[1] == "--pool":
+        for patient, kinds in volser().items():
+            if "dce" in kinds:
+                (Path(sys.argv[2]) / patient).mkdir(parents=True, exist_ok=True)
+        sys.exit()
+    info = json.loads((Path(__file__).parent / "dataset.json").read_text())
+    main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] or info["cases"] + info["development"])

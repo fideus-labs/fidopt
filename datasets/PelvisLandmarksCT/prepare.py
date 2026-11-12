@@ -1,33 +1,35 @@
 """Pelvic CT/MRI corresponding landmarks (LUMC): one folder a pair for PelvisLandmarksCT and PelvisLandmarksMRCT, from
 the study's archive on 4TU.ResearchData (doi.org/10.4121/b49aadc1-e435-4d67-a7d2-460d9ed02558.v1,
-data-archive-interobserver-variability-of-landmarks.zip, 1.3 GB, md5 d8c37dff88e136bea98aa9ee1772f665, no account).
+data-archive-interobserver-variability-of-landmarks.zip, 1,293,951,063 bytes, no account).
 
-    unzip data-archive-interobserver-variability-of-landmarks.zip -x '__MACOSX/*' -d ARCHIVE
-    python prepare.py ARCHIVE OUT        (pydicom, SimpleITK)
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --labels OUT [CASE ...]   then their labels, by ../segment.py, the prostate taken out
 
-It writes OUT/<dataset>/<case>/: the two images as their DICOM series read (CT in Hounsfield units, MR as delivered),
-and the landmark pairs, one row a landmark: its name, then x, y, z in mm in its image's own DICOM (LPS) frame.
+The archive is read by HTTP ranges: the tables and a case's two image folders are unpacked into RAW under their names in
+it (a member already there is not read again), and zipfile checks each one's CRC. It writes OUT/<case>/: the two images
+as their DICOM series read (CT in Hounsfield units, MR as delivered), and the landmark pairs, one row a landmark: its
+name, then x, y, z in mm in its image's own DICOM (LPS) frame. Needs pydicom, SimpleITK and requests.
 
 A case is a patient, named as in the study's tables (P01 to P09; keys/<group>/patient_key.csv gives each one's folder,
-where data/patient_data.csv numbers folders 17 and 18 the other way round). The fixed image is the study's reference
-scan, the full-bladder CT of the CT group or the first MRI of the MRI group: its landmarks are the reference points,
-the POINT structures of its annotations.dcm. The moving image is the scan the observers annotated, the empty-bladder CT
-or the CT: its landmark is the geometric median of the observers' placements, the points named <landmark>_<observer>
-in its annotations.dcm, the study's own consensus (process_data.py). The study's exclusions are applied
-(EXCLUDED_LANDMARKS of its read_data.py, copied below): single placements it left out, and landmarks it left out on a
-patient. A landmark enters a pair when the reference scan has it and at least one placement is left.
+where data/patient_data.csv numbers folders 17 and 18 the other way round): P01 to P05, the CT group, are this dataset's
+and its pool; P06 to P09, of the MRI group, are PelvisLandmarksMRCT's, whose prepare.py runs standard() on it, and a
+case of either builds when named. The fixed image is the study's
+reference scan, the full-bladder CT of the CT group or the first MRI of the MRI group: its landmarks are the reference
+points, the POINT structures of its annotations.dcm. The moving image is the scan the observers annotated, the
+empty-bladder CT or the CT: its landmark is the geometric median of the observers' placements, the points named
+<landmark>_<observer> in its annotations.dcm, the study's own consensus (process_data.py). The study's exclusions are
+applied (EXCLUDED_LANDMARKS of its read_data.py, copied below): single placements it left out, and landmarks it left out
+on a patient. A landmark enters a pair when the reference scan has it and at least one placement is left.
 
 Left out, so that no image is in two cases: the MRI group's MRI-MRI pairs, whose fixed image is the MRI of its MRI-CT
 pair (and where no registration leaves 3.9 to 4.3 mm, only 2.4 to 2.7 times the truth's own error), and P05's MRI-CT
 pair, whose CT is the full-bladder CT of P05's CT-CT pair (the same series, stored twice): there 13 observers placed its
 points, 6 here.
 
-The labels, a secondary truth graded automatic, are then made on both images of each case by TotalSegmentator
-(../segment_setup.sh), and the network's prostate, which these women do not have, is taken out:
-
-    TOTALSEG/venv/bin/python ../segment.py total OUT/PelvisLandmarksCT fixed_CT.nii.gz moving_CT.nii.gz P01 ... P05
-    TOTALSEG/venv/bin/python ../segment.py total_mr,total OUT/PelvisLandmarksMRCT fixed_MR.nii.gz moving_CT.nii.gz P06 ... P09
-    python prepare.py --labels OUT
+The labels, a secondary truth graded automatic, are then made on both images of each case by the third line, through
+../segment.py, TotalSegmentator's KonfAI app (task total on a CT pair; total_mr on the MR and total on the CT of an
+MR-CT pair, reduced to total_mr's ids), and the network's prostate, which these women do not have, is taken out.
 
 The starting alignments (elastix translation for the CT pairs, ANTs rigid for the MR-CT pairs, computed by fidopt build
 from the intensities) are transforms of CC BY-NC-ND images: they are kept on the reference machine, not in the
@@ -35,7 +37,9 @@ repository. With PELVIS_CT_ALIGNMENT or PELVIS_MRCT_ALIGNMENT naming that datase
 checked against its sha256 in ALIGNMENT and copied into ../<dataset>/alignment/ (ignored by git), where the build reads it.
 """
 import hashlib
+import json
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -43,6 +47,11 @@ import numpy as np
 import pydicom
 import SimpleITK as sitk
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import open_zip
+
+ARCHIVE = "https://data.4tu.nl/file/b49aadc1-e435-4d67-a7d2-460d9ed02558/6674f142-623a-4658-aabf-a267507c1d0a"
+SIZE = 1293951063
 SETTINGS = {  # dataset: group, fixed folder, moving folder, the study's mode, file names, patients left out
     "PelvisLandmarksCT": ("ct", "full", "empty", "ct-ct", "fixed_CT.nii.gz", "moving_CT.nii.gz", ()),
     "PelvisLandmarksMRCT": ("mri", "mri1", "ct", "mri-ct", "fixed_MR.nii.gz", "moving_CT.nii.gz", (5,)),
@@ -99,42 +108,84 @@ def geometric_median(x: np.ndarray) -> np.ndarray:
     return new
 
 
+def unpack(archive, raw: Path, prefixes: tuple[str, ...]) -> None:
+    """The archive's members under these prefixes, into RAW under their names."""
+    for item in archive.infolist():
+        path = raw / item.filename
+        if item.filename.startswith(prefixes) and not item.is_dir() and not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            part = path.with_name(path.name + ".part")
+            with archive.open(item) as source, open(part, "wb") as target:
+                shutil.copyfileobj(source, target, 1 << 24)
+            part.replace(path)
+
+
 def excluded(mode: str, landmark: str, observer: int, patient: int) -> bool:
     return any(m == mode and k == landmark and o in (None, observer) and p in (None, patient) for m, k, o, p in EXCLUDED)
 
 
-PROSTATE = {"PelvisLandmarksCT": 22, "PelvisLandmarksMRCT": 17}  # task total's id; total_mr's, which both maps of a pair take
-if sys.argv[1] == "--labels":
-    for dataset, prostate in PROSTATE.items():
-        for path in sorted((Path(sys.argv[2]) / dataset).glob("*/*_labels.nii.gz")):
-            sitk.WriteImage(sitk.ChangeLabel(sitk.ReadImage(str(path)), {prostate: 0}), str(path), True)
-    sys.exit()
-archive, out = Path(sys.argv[1]), Path(sys.argv[2])
-for dataset, (group, fixed_folder, moving_folder, mode, fixed_name, moving_name, left_out) in SETTINGS.items():
-    legend = [row[1] for row in table(archive / "data" / group / "landmark_legend.csv")]
-    observers = {abbreviation: int(number) for number, abbreviation in table(archive / "keys" / group / "participant_key.csv")}
-    for patient, folder in sorted((int(p), f) for p, f in table(archive / "keys" / group / "patient_key.csv")):
-        if patient in left_out:
-            continue
-        source, case = archive / "images" / group / folder, out / dataset / f"P{patient:02d}"
-        reference = {name: x for name, x in points(source / fixed_folder / "annotations.dcm") if name in legend}
-        placements = {}
-        for name, x in points(source / moving_folder / "annotations.dcm"):
-            landmark, _, observer = name.rpartition("_")  # names without an observer's suffix are not placements
-            if landmark in legend and observer in observers and not excluded(mode, landmark, observers[observer], patient):
-                placements.setdefault(landmark, []).append(x)
-        kept = [k for k in legend if k in reference and k in placements]
-        case.mkdir(parents=True, exist_ok=True)
-        for folder_name, file_name in ((fixed_folder, fixed_name), (moving_folder, moving_name)):
-            series = sitk.ImageSeriesReader.GetGDCMSeriesFileNames(str(source / folder_name))
-            sitk.WriteImage(sitk.ReadImage(series), str(case / file_name), True)
-        for side, rows in (("fixed", [reference[k] for k in kept]), ("moving", [geometric_median(np.array(placements[k])) for k in kept])):
-            (case / f"{side}_landmarks.csv").write_text("".join(f"{k},{x:.6f},{y:.6f},{z:.6f}\n" for k, (x, y, z) in zip(kept, rows)))
-        variable, pinned = ALIGNMENT[dataset]
-        if os.environ.get(variable):
-            data = (Path(os.environ[variable]) / f"{case.name}.tfm").read_bytes()
-            if hashlib.sha256(data).hexdigest() != pinned[case.name]:
-                raise SystemExit(f"{dataset}/{case.name}: not the alignment pinned")
-            (DATASETS / dataset / "alignment").mkdir(exist_ok=True)
-            (DATASETS / dataset / "alignment" / f"{case.name}.tfm").write_bytes(data)
-        print(dataset, case.name, len(kept), "landmarks", flush=True)
+# dataset: the tasks (fixed,moving), the prostate's id in the maps (total's; total_mr's, which both maps of a pair take)
+LABELS = {"PelvisLandmarksCT": ("total", 22), "PelvisLandmarksMRCT": ("total_mr,total", 17)}
+
+
+def standard(dataset: str) -> None:
+    """The docstring's two lines on PelvisLandmarksCT or PelvisLandmarksMRCT, sys.argv after the script: the pool is the
+    dataset's group less its patients left out, the cases by default its descriptor's; a case of either builds when named."""
+    if sys.argv[1] == "--labels":
+        from segment import labels
+        tasks, prostate = LABELS[dataset]
+        out, cases = labels(DATASETS / dataset, tasks, {"fixed": SETTINGS[dataset][4], "moving": SETTINGS[dataset][5]})
+        for case in cases:
+            for side in ("fixed", "moving"):
+                path = str(out / case / f"{side}_labels.nii.gz")
+                sitk.WriteImage(sitk.ChangeLabel(sitk.ReadImage(path), {prostate: 0}), path, True)
+        return
+    zipped = open_zip(ARCHIVE)
+    if zipped.fp.raw.size != SIZE:
+        raise SystemExit("data-archive-interobserver-variability-of-landmarks.zip is not the archive pinned")
+    if sys.argv[1] == "--pool":
+        group, left_out = SETTINGS[dataset][0], SETTINGS[dataset][6]
+        for row in zipped.read(f"keys/{group}/patient_key.csv").decode().split()[1:]:
+            if int(row.split(",")[0]) not in left_out:
+                (Path(sys.argv[2]) / f"P{int(row.split(',')[0]):02d}").mkdir(parents=True, exist_ok=True)
+        return
+    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+    info = json.loads((DATASETS / dataset / "dataset.json").read_text())
+    names = set(sys.argv[3:] or info["cases"] + info["development"])
+    for built, (group, fixed_folder, moving_folder, mode, fixed_name, moving_name, left_out) in SETTINGS.items():
+        unpack(zipped, raw, (f"data/{group}/landmark_legend.csv", f"keys/{group}/"))
+        legend = [row[1] for row in table(raw / "data" / group / "landmark_legend.csv")]
+        observers = {abbreviation: int(number) for number, abbreviation in table(raw / "keys" / group / "participant_key.csv")}
+        for patient, folder in sorted((int(p), f) for p, f in table(raw / "keys" / group / "patient_key.csv")):
+            if patient in left_out or f"P{patient:02d}" not in names:
+                continue
+            names.remove(f"P{patient:02d}")
+            unpack(zipped, raw, (f"images/{group}/{folder}/{fixed_folder}/", f"images/{group}/{folder}/{moving_folder}/"))
+            source, case = raw / "images" / group / folder, out / f"P{patient:02d}"
+            reference = {name: x for name, x in points(source / fixed_folder / "annotations.dcm") if name in legend}
+            placements = {}
+            for name, x in points(source / moving_folder / "annotations.dcm"):
+                landmark, _, observer = name.rpartition("_")  # names without an observer's suffix are not placements
+                if landmark in legend and observer in observers and not excluded(mode, landmark, observers[observer], patient):
+                    placements.setdefault(landmark, []).append(x)
+            kept = [k for k in legend if k in reference and k in placements]
+            case.mkdir(parents=True, exist_ok=True)
+            for folder_name, file_name in ((fixed_folder, fixed_name), (moving_folder, moving_name)):
+                series = sitk.ImageSeriesReader.GetGDCMSeriesFileNames(str(source / folder_name))
+                sitk.WriteImage(sitk.ReadImage(series), str(case / file_name), True)
+            for side, rows in (("fixed", [reference[k] for k in kept]), ("moving", [geometric_median(np.array(placements[k])) for k in kept])):
+                (case / f"{side}_landmarks.csv").write_text("".join(f"{k},{x:.6f},{y:.6f},{z:.6f}\n" for k, (x, y, z) in zip(kept, rows)))
+            variable, pinned = ALIGNMENT[built]
+            if os.environ.get(variable):
+                data = (Path(os.environ[variable]) / f"{case.name}.tfm").read_bytes()
+                if hashlib.sha256(data).hexdigest() != pinned[case.name]:
+                    raise SystemExit(f"{built}/{case.name}: not the alignment pinned")
+                (DATASETS / built / "alignment").mkdir(exist_ok=True)
+                (DATASETS / built / "alignment" / f"{case.name}.tfm").write_bytes(data)
+            print(built, case.name, len(kept), "landmarks", flush=True)
+    if names:
+        raise SystemExit(f"not a case of the study: {sorted(names)}")
+
+
+if __name__ == "__main__":
+    standard("PelvisLandmarksCT")

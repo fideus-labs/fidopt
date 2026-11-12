@@ -3,12 +3,12 @@ provider's depth and camera poses carry from one to the other, read file by file
 (sun3d.cs.princeton.edu/data/, no account; the list of sequences SUN3Dv1.txt, sha256
 8a3c96241885c3e84ee4e7fb411b8ff4cd766b5148c4a0c12962a02fe08e355d, ETag "304e-4ec41bbcfa6fd").
 
-    python prepare.py OUT [PLACE ...]       the descriptor's cases and development cases by default
-    python prepare.py --pool                the places that can be cases, one a line
-    python prepare.py OUT PLACE ... --record   write the files' sha256 into source_checksums.json instead of checking
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-source_checksums.json pins every file read for a case (its sequence, the five files and their sha256); prepare.py stops
-if one differs. Uses numpy, Pillow, SimpleITK and requests.
+The pool is the 201 places of SUN3Dv1.txt but NO_POSES. Nothing is written to RAW. source_checksums.json pins every
+file read for the descriptor's cases (its sequence, the files and their sha256), and prepare.py stops if one differs;
+another place is read as the server gives it, which publishes no checksum. Uses numpy, Pillow, SimpleITK and requests.
 
 A place is the first folder level of SUN3D (a room, a corridor, a flat), the case its name. Its sequence is the first
 of the place in SUN3Dv1.txt that has camera poses and intrinsics (an extrinsics folder and intrinsics.txt): the nine
@@ -62,13 +62,12 @@ assert hashlib.sha256(text).hexdigest() == LIST[1], "SUN3Dv1.txt changed"
 sequences = text.decode().split()
 places = sorted({s.split("/")[0] for s in sequences} - NO_POSES)
 if sys.argv[1] == "--pool":
-    print("\n".join(places))
+    for place in places:
+        (Path(sys.argv[2]) / place).mkdir(parents=True, exist_ok=True)
     sys.exit()
-record = "--record" in sys.argv
-args = [a for a in sys.argv[1:] if a != "--record"]
-out, info = Path(args[0]), json.loads((HERE / "dataset.json").read_text())
-pins = json.loads((HERE / "source_checksums.json").read_text()) if (HERE / "source_checksums.json").exists() else {}
-for place in args[1:] or info["cases"] + info["development"]:
+out, info = Path(sys.argv[2]), json.loads((HERE / "dataset.json").read_text())
+pins = json.loads((HERE / "source_checksums.json").read_text())
+for place in sys.argv[3:] or info["cases"] + info["development"]:
     if place in pins:
         sequence = pins[place]["sequence"]
     else:
@@ -86,9 +85,8 @@ for place in args[1:] or info["cases"] + info["development"]:
     for name in files:
         files[name] = get(base + name)
     sums = {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
-    if not record and pins.get(place) != {"sequence": sequence, "frames": [m, m + GAP], "files": sums}:
+    if place in pins and pins[place] != {"sequence": sequence, "frames": [m, m + GAP], "files": sums}:
         raise SystemExit(f"{place}: the files differ from source_checksums.json")
-    pins[place] = {"sequence": sequence, "frames": [m, m + GAP], "files": sums}
     K = np.loadtxt(io.BytesIO(files["intrinsics.txt"])).reshape(3, 3)
     poses = np.loadtxt(io.BytesIO(files[f"extrinsics/{extrinsics}"])).reshape(-1, 3, 4)
     assert len(poses) == len(images), place
@@ -120,5 +118,3 @@ for place in args[1:] or info["cases"] + info["development"]:
     np.savetxt(folder / "fixed_points.txt", points[keep], fmt="%.17g")
     np.savetxt(folder / "moving_points.txt", moved[keep], fmt="%.17g")
     print(place, sequence, m, keep.sum(), "points", flush=True)
-if record:
-    (HERE / "source_checksums.json").write_text(json.dumps(dict(sorted(pins.items())), indent=1) + "\n")

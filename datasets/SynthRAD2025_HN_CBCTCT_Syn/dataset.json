@@ -328,6 +328,11 @@
   "HN_2HNE108",
   "HN_2HNA090"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "SynthRAD2025_HN_CBCTCT"
+  ]
+ },
  "truth": {
   "target": "the patient's CT as the challenge delivers it, registered to the CBCT by the organisers, in Hounsfield units",
   "quality": {
@@ -338,7 +343,7 @@
  "origin": [
   "https://synthrad2025.grand-challenge.org/"
  ],
- "access": "registration",
+ "access": "open",
  "licence": "CC BY-NC 4.0 (centres A, B, C, E)",
  "licence_note": "Centre D's data may only be used during the challenge: none of this dataset's cases comes from centre D.",
  "spdx": "CC-BY-NC-4.0",
@@ -348,7 +353,7 @@
   "Alignment. What the organisers' registration left misaligned counts as error for every method: it decides how far a perfect synthesis can match the target.",
   "Baseline. Inside the mask on the 24 test cases, at CT's range of 4095, a constant at the target's median scores an MAE of 291 HU (206 to 369), a PSNR of 18.5 dB (17.4 to 20.8) and an SSIM of 0.23 (0.10 to 0.34). The CBCT itself scores 201 HU (115 to 252), 23.6 dB (20.7 to 26.9) and 0.41 (0.27 to 0.63), better than the constant on all 24.",
   "Overlap. Only SynthRAD2025's four registration sets and DoseRAD2026_MRCT_Syn also draw on SynthRAD2025. As the two tasks may hold one patient under two numbers, each case's CT was registered rigidly to SynthRAD2025_HN_MRCT's 20 CTs: they correlate at most 0.53 inside the bodies, where one CT cropped and moved reads 0.95 or more. A Task 1 and a Task 2 patient of one number differ, at most 0.32 over 21 pairs.",
-  "Licence. CC BY-NC 4.0, non-commercial. The archive is given after registration on the challenge's site, so prepare.py reads a local copy."
+  "Licence. CC BY-NC 4.0, non-commercial. The archive is open on Zenodo (zenodo.org/records/15373853), and prepare.py reads it there by HTTP ranges."
  ],
  "cases": [
   "HN_2HNA038",
@@ -378,6 +383,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "cbct.mha",
    "target": "ct.mha",

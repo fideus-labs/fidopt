@@ -63,6 +63,11 @@
   "case004",
   "case094"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "HNCBCTCT"
+  ]
+ },
  "truth": {
   "target": "the patient's planning CT as delivered, on the provider's 0 to 255 scale (not Hounsfield units), the CBCT registered onto it by the corpus with IMPACT-Reg (preset Elastix_IMPACT_Jacobian)",
   "quality": {

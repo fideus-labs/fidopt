@@ -2,12 +2,13 @@
 (doi.org/10.7937/TCIA.2019.IX49E8NX): the 210 training cases of the KiTS19 challenge, KiTS-00nnn being KiTS19's
 case_00nnn.
 
-    python prepare.py --list                      the cases: the collection's patients but those left out below
-    python prepare.py RAW OUT CASE ...
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-Each patient has one DICOM SEG, the KiTS19 labels, drawn on one CT series of the preoperative study, the late arterial
-one; the collection also holds the study's other phases (noncontrast, late), which are not used. The series come from
-the NBIA API, which needs no account, one folder a series in RAW. For each case:
+The pool is the collection's 210 patients but those left out below: 178. Each patient has one DICOM SEG, the KiTS19
+labels, drawn on one CT series of the preoperative study, the late arterial one; the collection also holds the study's
+other phases (noncontrast, late), which are not used. The series come from the NBIA API, which needs no account, one
+folder a series in RAW. For each case:
 
 - the CT, the series the SEG refers to, is written as NIfTI as read, in Hounsfield units and 16 bits (image.nii.gz);
 - the SEG's two segments are painted on the CT's grid into one map (labels.nii.gz): 1 the kidney ("Kidney"), 2 the
@@ -44,21 +45,22 @@ IN_SAROS = {35, 76, 77, 108, 172, 177, 187, 195}  # SAROSBodyCT's test and devel
 CASES = [f"KiTS-{n:05d}" for n in range(210) if n not in IN_AORTIC_TREE | CORRECTED_LATER | IN_SAROS]
 SEGMENTS = {"Kidney": 1, "Mass": 2}
 
-if sys.argv[1:] == ["--list"]:
-    print(*CASES, sep="\n")
+if sys.argv[1] == "--pool":
+    for case in CASES:
+        (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
     sys.exit()
 
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
-
+dataset = json.loads((Path(__file__).parent / "dataset.json").read_text())
 
 with urllib.request.urlopen(f"{API}getSeries?Collection=C4KC-KiTS&format=json", timeout=600) as response:
     listing = json.load(response)
 segs = {item["PatientID"]: item["SeriesInstanceUID"] for item in listing if item["Modality"] == "SEG"}
 cts = {item["SeriesInstanceUID"]: item["PatientID"] for item in listing if item["Modality"] == "CT"}
 
-for case in sys.argv[3:]:
+for case in sys.argv[3:] or dataset["cases"] + dataset["development"]:
     if case not in CASES:
-        raise SystemExit(f"{case}: not a case of this dataset (--list)")
+        raise SystemExit(f"{case}: not a case of this dataset (--pool)")
     seg = pydicom.dcmread(next(tcia_series(raw, segs[case]).glob("*.dcm")))
     uid = seg.ReferencedSeriesSequence[0].SeriesInstanceUID
     assert cts.get(uid) == case, (case, "the SEG refers to no CT of the patient")

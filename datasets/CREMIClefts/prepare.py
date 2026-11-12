@@ -1,12 +1,14 @@
 """CREMI training volumes A, B and C: one folder a block, the synaptic clefts its labels.
 
-    python prepare.py SOURCE OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is a folder for the cropped HDF5 volumes of https://cremi.org/data/; a volume not there is downloaded and
-checked against its MD5. Each volume (125 x 1250 x 1250 voxels of 40 x 4 x 4 nm) is cut into eight blocks, halves
-along each axis; a case is <volume>_z<k>_y<j>_x<i>, the block's first voxel. image.nii.gz is volumes/raw as stored,
-8-bit, spacing 4 x 4 x 40 nm, origin the block's offset in nm. labels.nii.gz is volumes/labels/clefts made semantic:
-every cleft id becomes 1, the background (the largest uint64) 0. Nothing is resampled.
+RAW is a folder for the cropped HDF5 volumes of https://cremi.org/data/; a volume not there is downloaded and checked
+against its MD5. Each volume (125 x 1250 x 1250 voxels of 40 x 4 x 4 nm) is cut into eight blocks, halves along each
+axis; a case is <volume>_z<k>_y<j>_x<i>, the block's first voxel, and the pool is the 24 blocks. image.nii.gz is
+volumes/raw as stored, 8-bit, spacing 4 x 4 x 40 nm, origin the block's offset in nm. labels.nii.gz is
+volumes/labels/clefts made semantic: every cleft id becomes 1, the background (the largest uint64) 0. Nothing is
+resampled.
 Needs SimpleITK, numpy, h5py, and requests for a download.
 """
 import json
@@ -39,6 +41,10 @@ def image(array: np.ndarray, offset: list[int]) -> sitk.Image:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--pool":
+        for name in blocks():
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     info = json.loads(Path(__file__).with_name("dataset.json").read_text())
     source, out = Path(sys.argv[1]), Path(sys.argv[2])
     for name in sys.argv[3:] or info["cases"] + info["development"]:

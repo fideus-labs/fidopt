@@ -750,23 +750,83 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def checksums(dataset: str, names: list[str]) -> dict[str, str]:
-    """{<case>/<file>: sha256} of the corpus files of these cases, an OME-Zarr store counted as one file."""
-    out = {}
+def _files(dataset: str, names: list[str]):
+    """<case>/<file> of the corpus files of these cases, an OME-Zarr store counted as one file."""
     for name in names:
         folder = root() / dataset / name
         for path in sorted(folder.rglob("*")):
             if (path.is_file() or path.name.endswith(".ome.zarr")) and ".ome.zarr" not in str(path.parent.relative_to(folder)):
-                out[str(path.relative_to(root() / dataset))] = digest(path)
-    return out
+                yield str(path.relative_to(root() / dataset))
+
+
+def checksums(dataset: str, names: list[str]) -> dict[str, str]:
+    """{<case>/<file>: sha256} of the corpus files of these cases, an OME-Zarr store counted as one file."""
+    return {key: digest(root() / dataset / key) for key in _files(dataset, names)}
+
+
+# A network's labels differ by a few voxels from one machine to another. TotalSegmentator's KonfAI app, CPU against
+# GPU (an RTX 3080), on five images (POPI bh, a PROMISE12 pair, a SynthRAD2023 brain CT and MR): 0.001% to 0.005% of
+# the voxels differ; a label's count by at most 0.11% of it from 5000 voxels up, by at most 6 voxels below; no label on
+# one side only; a label's centre moves at most 0.06 mm. Its task total_mr on a PROMISE12 MR moved one label by 1.05%
+# (66 of 6303 voxels). So a count may differ from the recorded one by RELATIVE of it or FLOOR voxels, whichever is larger
+# (a label of at most FLOOR voxels may be on one side only), and a landmark coordinate by LANDMARK_MM.
+RELATIVE, FLOOR, LANDMARK_MM = 0.02, 50, 0.5
+
+
+def automatic(info: dict, key: str) -> bool:
+    """Whether a development case file (<case>/<file>) holds truth its descriptor grades "automatic" (``truth.quality``,
+    or ``development_source.quality`` where the development cases' truth is graded apart), or is made from it: a label
+    map of that set, the landmarks, a mask graded so or made of the labels (``lobes_of``)."""
+    quality = {**info.get("truth", {}).get("quality", {}), **info.get("development_source", {}).get("quality", {})}
+    graded = {k for k, v in quality.items() if v == "automatic"}
+    name = Path(key).name.split(".")[0]
+    what = name.removeprefix("fixed_").removeprefix("moving_")
+    if what == "mask":  # laid out as the development cases are
+        layout = info.get("development_source", {}).get("layout") or info.get("source", {}).get("layout", {})
+        return "mask" in graded or "labels" in graded and isinstance(layout.get(name), dict)
+    if what == "landmarks":
+        return "landmarks" in graded
+    return what.startswith("labels") and (what.partition("_")[2] or "labels") in graded
+
+
+def fingerprint(path: Path) -> dict:
+    """What verify compares of an automatic file whose bytes differ: a label map's voxel count of each label, or a
+    landmark file's rows."""
+    if path.suffix == ".csv":
+        return {"rows": np.loadtxt(path, delimiter=",", ndmin=2).tolist()}
+    # ponytail: level 0 read whole, as store.read reads it; count shard by shard if a large dataset's labels need it
+    ids, counts = np.unique(sitk.GetArrayFromImage(store.read(path)), return_counts=True)
+    return {"labels": {str(i): int(n) for i, n in zip(ids, counts)}}
+
+
+def within(recorded: dict, found: dict) -> bool:
+    """Whether a file's fingerprint is the recorded one within the tolerance above."""
+    if "rows" in recorded:
+        a, b = np.array(recorded["rows"]), np.array(found["rows"])
+        return a.shape == b.shape and np.allclose(a, b, rtol=0, atol=LANDMARK_MM)
+    a, b = recorded["labels"], found["labels"]
+    return all(abs(a.get(k, 0) - b.get(k, 0)) <= max(RELATIVE * max(a.get(k, 0), b.get(k, 0)), FLOOR) for k in a.keys() | b.keys())
+
+
+def record_fingerprints(dataset: str) -> None:
+    """The fingerprints of the development cases' automatic files as they are in the corpus, written into the
+    repository beside their checksums: fingerprints_development.json, none for a dataset without automatic truth."""
+    info, path = descriptor(dataset), REPOSITORY / "datasets" / dataset / "fingerprints_development.json"
+    found = {key: fingerprint(root() / dataset / key) for key in _files(dataset, info["development"]) if automatic(info, key)}
+    if found:
+        path.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n")
+    else:
+        path.unlink(missing_ok=True)
 
 
 def record_checksums(dataset: str, dev: bool = False) -> None:
     """The checksums of the dataset's cases as they are in the corpus, written into the repository: checksums.json, or
-    checksums_development.json for ``dev``."""
+    checksums_development.json and the fingerprints for ``dev``."""
     key, file = ("development", "checksums_development.json") if dev else ("cases", "checksums.json")
     path = REPOSITORY / "datasets" / dataset / file
     path.write_text(json.dumps(checksums(dataset, descriptor(dataset)[key]), indent=1, sort_keys=True) + "\n")
+    if dev:
+        record_fingerprints(dataset)
 
 
 def convert(dataset: str, dev: bool = False) -> None:
@@ -813,14 +873,18 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
 
 
 def verify(dataset: str, dev: bool = False) -> bool:
-    """The corpus files of the dataset's test cases, or of its development cases, against the repository's checksums."""
+    """The corpus files of the dataset's test cases, or of its development cases, against the repository's checksums;
+    a development file of automatic truth whose bytes differ, against its fingerprint."""
     if "from" in descriptor(dataset):
         return verify(descriptor(dataset)["from"]["dataset"], dev)
     key, file = ("development", "checksums_development.json") if dev else ("cases", "checksums.json")
     expected = json.loads((REPOSITORY / "datasets" / dataset / file).read_text())
+    recorded = REPOSITORY / "datasets" / dataset / "fingerprints_development.json"
+    marks = json.loads(recorded.read_text()) if dev and recorded.exists() else {}
     found = checksums(dataset, descriptor(dataset)[key])
     wrong = sorted(k for k in expected.keys() | found.keys() if expected.get(k) != found.get(k))
+    close = {k for k in wrong if k in expected and k in found and k in marks and within(marks[k], fingerprint(root() / dataset / k))}
     for key in wrong:
         print(f"{dataset}/{key}: " + ("missing" if key not in found else "not in the checksums" if key not in expected
-                                      else "differs"))
-    return not wrong
+                                      else "within tolerance (automatic labels)" if key in close else "differs"))
+    return not set(wrong) - close

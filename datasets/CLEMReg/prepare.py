@@ -1,16 +1,36 @@
-"""python prepare.py RAW OUT [CASE ...]. Requires czifile>=2026.8.16, tifffile, imagecodecs, NumPy and SimpleITK. RAW holds pinned CZI/TIFF images and the original BigWarp CSVs. Every active landmark pair is written; the starting transform is computed by fidopt build from the intensities (dataset.json, "alignment"), not from the points."""
+"""CLEM-Reg: one folder a specimen, its Airyscan volume from BioStudies and its electron microscopy volume from EMPIAR.
+
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+The pool is the two specimens. Requires czifile>=2026.8.16, tifffile, imagecodecs, NumPy, SimpleITK and requests. RAW
+holds pinned CZI/TIFF images and the original BigWarp CSVs (source_checksums.json), each downloaded whole when it is not
+there (3.8 GB in all) and checked against its SHA-256. Every active landmark pair is written; the starting transform is
+computed by fidopt build from the intensities (dataset.json, "alignment"), not from the points."""
 import csv,hashlib,json,sys
 from pathlib import Path
 import numpy as np
-import czifile,tifffile
 import SimpleITK as sitk
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from fetch import _session
 
 CASES={'S-BSST707':'10819','S-BSST1075':'11537'}
+BIOSTUDIES='https://www.ebi.ac.uk/biostudies/files/'
+LANDMARKS={'S-BSST707':'EM04468_2_8T_landmarks_4%20local.csv','S-BSST1075':'landmarks.csv'}  # the CSVs on BioStudies
+
+def download(path,url):
+ part=path.with_name(path.name+'.part');path.parent.mkdir(parents=True,exist_ok=True)
+ with _session().get(url,stream=True,timeout=600) as reply,part.open('wb') as out:
+  reply.raise_for_status()
+  for chunk in reply.iter_content(1<<24):out.write(chunk)
+ part.replace(path)
 
 def prepare(raw,out,name,here):
+ import czifile,tifffile
  checks={x['file']:x for x in json.loads((here/'source_checksums.json').read_text())};files=[name+'.czi','EMPIAR-'+CASES[name]+'.tif',name+'-landmarks.csv']
  for file in files:
   path=raw/file
+  if not path.exists():download(path,checks[file].get('url') or BIOSTUDIES+name+'/'+LANDMARKS[name])
   if hashlib.file_digest(path.open('rb'),'sha256').hexdigest()!=checks[file]['sha256']:raise ValueError('Source checksum mismatch: '+file)
  rows=list(csv.reader((raw/files[2]).open()));active=[row for row in rows if row[1].lower()=='true'];coords=np.array([[float(v) for v in row[2:8]] for row in active]);assert np.isfinite(coords).all();moving,fixed=coords[:,:3],coords[:,3:]
  # BigWarp serializes moving xyz followed by target xyz in calibrated image coordinates.
@@ -45,7 +65,10 @@ def prepare(raw,out,name,here):
 
 if __name__=='__main__':
  here=Path(__file__).parent
- if sys.argv[2]=='--pool':print('\n'.join(CASES));raise SystemExit
- for name in sys.argv[3:] or CASES:
+ if sys.argv[1]=='--pool':
+  for name in CASES:(Path(sys.argv[2])/name).mkdir(parents=True,exist_ok=True)
+  raise SystemExit
+ info=json.loads((here/'dataset.json').read_text())
+ for name in sys.argv[3:] or info['cases']+info['development']:
   if name not in CASES:raise ValueError('Unknown microscopy pair')
   prepare(Path(sys.argv[1]),Path(sys.argv[2]),name,here)

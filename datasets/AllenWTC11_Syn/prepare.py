@@ -12,7 +12,8 @@ line. The pool is one field a plate, the plate's lowest FOVId, leaving out the 2
 (../AllenLabelFree_Syn), whose 80 lamin B1 fields this dataset holds 71 of, and the 62 plates of 2018-10 onwards whose files
 are "alignV2" (<hash>_<name>.tiff): there the bright field and the DNA come from two cameras, the DNA camera's image
 brought onto the other by the provider's alignment, so the pair is registered, not taken on one grid. A case is named after its file
-(fov_path/<hash>_<name>.ome.tiff), fetched whole into RAW with If-Match on the pinned ETag. The OME-TIFF holds about 43
+(fov_path/<hash>_<name>.ome.tiff), fetched whole into RAW with If-Match on the ETag source.json pins for the
+descriptor's cases, or on the one the bucket lists for any other. The OME-TIFF holds about 43
 to 75 planes of 4 or 7 channels, all taken by one camera; the channels are taken by their OME names:
 
 - brightfield.nii.gz, the source: "Bright_100" (or "Bright_100X" in early files, "TL 100x" in some of 2018), the transmitted-light bright field, uint16 as delivered;
@@ -76,6 +77,22 @@ def pool(found: dict) -> dict[str, dict]:
     return {name(r["fov_path"]): r for r in first.values()}
 
 
+def listing(wanted: set[str]) -> dict[str, dict]:
+    """The bucket's file of each case wanted: name -> {key, etag}."""
+    out, token = {}, None
+    while True:
+        query = {"list-type": "2", "prefix": PREFIX + "fov_path/", **({"continuation-token": token} if token else {})}
+        text = _session().get(BUCKET, params=query, timeout=300).text
+        for key, etag in re.findall(r"<Key>([^<]*)</Key>.*?<ETag>&quot;([^&]*)&quot;</ETag>", text, re.S):
+            if name(key) in wanted:
+                out[name(key)] = {"key": key, "etag": etag}
+        token = (re.findall(r"<NextContinuationToken>([^<]*)</NextContinuationToken>", text) or [None])[0]
+        if not token:
+            break
+    assert set(out) == wanted, wanted - set(out)
+    return out
+
+
 def main() -> None:
     if sys.argv[1] == "--pool":
         for case in pool(fields()):
@@ -83,23 +100,15 @@ def main() -> None:
         return
     info = json.loads((HERE / "dataset.json").read_text())
     if sys.argv[1] == "--pin":
-        wanted, out = set(info["cases"] + info["development"]), {}
-        token = None
-        while True:
-            query = {"list-type": "2", "prefix": PREFIX + "fov_path/", **({"continuation-token": token} if token else {})}
-            text = _session().get(BUCKET, params=query, timeout=300).text
-            for key, etag in re.findall(r"<Key>([^<]*)</Key>.*?<ETag>&quot;([^&]*)&quot;</ETag>", text, re.S):
-                if name(key) in wanted:
-                    out[name(key)] = {"key": key, "etag": etag}
-            token = (re.findall(r"<NextContinuationToken>([^<]*)</NextContinuationToken>", text) or [None])[0]
-            if not token:
-                break
-        assert set(out) == wanted, wanted - set(out)
-        (HERE / "source.json").write_text(json.dumps(dict(sorted(out.items())), indent=1) + "\n")
+        files = listing(set(info["cases"] + info["development"]))
+        (HERE / "source.json").write_text(json.dumps(dict(sorted(files.items())), indent=1) + "\n")
         return
     source = json.loads((HERE / "source.json").read_text())
     raw, out = Path(sys.argv[1]), Path(sys.argv[2])
-    for case in sys.argv[3:] or info["cases"] + info["development"]:
+    cases = sys.argv[3:] or info["cases"] + info["development"]
+    if other := set(cases) - source.keys():  # not pinned: the file and ETag the bucket lists
+        source |= listing(other)
+    for case in cases:
         path = raw / f"{case}.ome.tiff"
         if not path.exists():
             raw.mkdir(parents=True, exist_ok=True)

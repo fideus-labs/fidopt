@@ -199,7 +199,11 @@
     "F8B985D0_394",
     "FD1B2AC2_B1CBA303"
    ]
-  }
+  },
+  "held_out": [
+   "0D53FEEE_D1572D48",
+   "0C49C1B7_392"
+  ]
  },
  "development": [
   "34ECBB32_8877A5A3",
@@ -295,6 +299,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed_CT.nii.gz",
    "moving": "moving_CT.nii.gz",
