@@ -26,7 +26,7 @@ GPU=()
 MANIFEST=$("$PYTHON" -c '
 import sys
 from pathlib import Path
-app = sys.argv[1].split("#")[0]  # Name#preset: the manifest is the app's, under Name
+app = sys.argv[1].split("#")[0]  # Name#preset: the manifest is the one of Name
 if ":" in app:
     from huggingface_hub import hf_hub_download
     repo, entry = app.rsplit(":", 1)
