@@ -18,7 +18,10 @@
     what the width does; 12.2 ran the horizontal first on every shape tried, so check the authors' version): PIL/torchvision triangle,
     skimage Gaussian `(s-1)/2`.
 - **Precision**: autocast dtype and TF32 (SAM 3: bfloat16 for the whole process; KonfAI's `autocast: true` is fp16): put
-  `torch.autocast(x.device.type, dtype=..., enabled=not torch.compiler.is_exporting())` in the network.
+  `torch.autocast(x.device.type, dtype=..., enabled=not torch.compiler.is_exporting())` in the network. PyTorch's cuDNN
+  convolutions run TF32 by default from Ampere on: a port of a float32 reference sets
+  `torch.backends.cudnn.allow_tf32 = False` in its network (DFCAN F-actin: 2.9e-3 on the GPU, 1.5e-4 without). Bench
+  on the GPU too: a port benched on the CPU only can fail there (an index built on the CPU).
 - **Intensities**: clip, statistics over what, ddof (nnU-Net 0, KonfAI 1), int casts, scaling.
 - **Crops**: crop to non-zero, body mask, cascade crop (TotalSegmentator 2.18: always 20 mm), per-slice box.
 - **Window**: size, overlap, placement (nnU-Net spreads steps evenly), padding, blending, precision. Forks change
