@@ -65,10 +65,10 @@ command says "killed (memory)".
 ## Memory that does not grow with the case
 
 Peak RAM and VRAM on the largest case, then on it grown twice: the same peak (within 10 % or 0.5 GiB) on both, under
-10 GB. Scripts: `M=<private>`.
+10 GB. Scripts beside this file, from the repository's root: `M=.claude/skills/konfai-app/memcheck`.
 
-1. **Grow it**: `python $M/grow.py CASE grown.nii.gz 0` writes the case and its mirror end to end along the axis KonfAI sweeps
-   (after `Canonical`, the body's long axis), same spacing, origin and direction; `pad0` adds air instead, for an app
+1. **Grow it**: `python $M/grow.py CASE grown.nii.gz s` writes the case and its mirror end to end along the axis KonfAI
+   sweeps (after `Canonical`, the body's long axis), same spacing, origin and direction; `pads` adds air instead, for an app
    that crops to an organ (a mirror doubles the organ). Grow a mask with its image.
 2. **Run both on a 10 GB card**: `python $M/measure.py RUN.json -- konfai-apps infer APP -i CASE -o out --tmp-dir tmp --gpu 0`,
    in a scope (`systemd-run --user --scope -p MemoryMax=48G -p MemorySwapMax=0`). On a larger card, as KonfAI sizes
