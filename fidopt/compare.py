@@ -164,7 +164,9 @@ import os, sys, traceback, yaml
 sys.path += [p for p in os.environ.get("FIDOPT_CALLER_PYTHONPATH", "").split(os.pathsep) if p]
 from konfai import portable
 try:
-    portable.compile_prediction("Prediction.yml", models=sys.argv[1:], output="prediction.json")
+    extension = os.environ.get("FIDOPT_EXTENSION")  # only then: a KonfAI without extensions takes no such key
+    portable.compile_prediction("Prediction.yml", models=sys.argv[1:], output="prediction.json",
+                                **({"extension": extension} if extension else {}))
 except Exception:
     traceback.print_exc()
     try:
@@ -196,7 +198,9 @@ def compile_app(source: Path, copy: Path, images: list[Path], settings: list[str
     (``Dataset/P000/Volume_0``...), then taken away; it writes the config's defaults back, hence the copy.
     FIDOPT_EDGE_MEMORY_BUDGET gives the program the machine's memory budget (KonfAI Edge's default is 4 GiB);
     ``settings`` are konfai-apps' ``--set`` lines, written into the copy's Prediction.yml so that the program is the
-    setting the candidate runs at (a dotted path from ``Predictor``, or a bare key of the model)."""
+    setting the candidate runs at (a dotted path from ``Predictor``, or a bare key of the model). A WebAssembly module at
+    the app's root is its extension of KonfAI Edge (``konfai-apps bundle --extension`` puts it there): the classes of the
+    app's own compile to the steps it runs."""
     python = os.environ.get("FIDOPT_PORTABLE_PYTHON")
     if not python:
         raise SystemExit("compiling an app needs FIDOPT_PORTABLE_PYTHON, a Python whose KonfAI has konfai.portable")
@@ -231,8 +235,10 @@ def compile_app(source: Path, copy: Path, images: list[Path], settings: list[str
             node[keys[-1]] = yaml.safe_load(value)
         (copy / "Prediction.yml").write_text(yaml.safe_dump(config, sort_keys=False))
     models = manifest.get("models", [])
+    extension = next(iter(sorted(copy.resolve().glob("*.wasm"))), None)  # the compiler runs in the copy
     compiled = subprocess.run([python, "-c", COMPILE, *models], cwd=copy, capture_output=True, text=True,
-                              env={**os.environ, "FIDOPT_CALLER_PYTHONPATH": os.environ.get("PYTHONPATH", "")})
+                              env={**os.environ, "FIDOPT_CALLER_PYTHONPATH": os.environ.get("PYTHONPATH", ""),
+                                   "FIDOPT_EXTENSION": str(extension or "")})
     shutil.rmtree(copy / "Dataset")
     # The apps this one needs (app.json "needs", konfai-apps' chaining): siblings of the source, compiled beside the copy,
     # where KonfAI Edge runs them first on as many of the inputs as each declares; one already compiled there is kept.
