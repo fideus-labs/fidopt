@@ -190,6 +190,33 @@ def test_a_compiled_copy_links_its_weights():
         assert compiled.returncode != 0 and refusal(compiled.stderr) != "compile failed"
 
 
+def test_a_compiled_app_hands_the_compiler_its_extension():
+    # A stand-in compiler that writes down what it was given.
+    with tempfile.TemporaryDirectory() as tmp:
+        fake = Path(tmp) / "site" / "konfai"
+        fake.mkdir(parents=True)
+        (fake / "__init__.py").write_text("")
+        (fake / "portable.py").write_text(
+            "import json\n"
+            "def compile_prediction(prediction, models, output, **given):\n"
+            "    open(output, 'w').write(json.dumps(given))\n"
+        )
+        sitk.WriteImage(sitk.Image((4, 4, 4), sitk.sitkFloat32), f"{tmp}/image.mha")
+        environ = {"FIDOPT_PORTABLE_PYTHON": sys.executable, "PYTHONPATH": str(fake.parent)}
+        for wasm in (None, "app_extension.wasm"):
+            source = Path(tmp) / f"App{bool(wasm)}"
+            source.mkdir()
+            (source / "app.json").write_text(json.dumps({"models": [], "inputs": {}}))
+            (source / "Prediction.yml").write_text("Predictor: {}\n")
+            if wasm:
+                (source / wasm).write_bytes(b"\0asm")
+            copy = Path(tmp) / "copy" / source.name
+            with mock.patch.dict(os.environ, environ):
+                assert compile_app(source, copy, [Path(f"{tmp}/image.mha")]).returncode == 0
+            given = json.loads((copy / "prediction.json").read_text())
+            assert given == ({"extension": str(copy.resolve() / wasm)} if wasm else {})
+
+
 def test_a_refused_compile_says_why_and_what_to_do():
     stderr = """Traceback (most recent call last):
   File "portable.py", line 2369, in _refuse_python_on_the_case
