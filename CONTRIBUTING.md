@@ -168,6 +168,20 @@ corpus's. With `--assist METHOD`, a prompted method ("Segmentation from prompts"
 workbench from a reader's clicks or from the box of Scout's remark, in the session it is scored in. A build without
 `--inspections`, the one that is published, holds none of this.
 
+A reader plays for points: one a remark settled, five a correction proposed, twenty more once it is accepted, and the
+"Contributors" page ranks the readers. A local `--serve` keeps the name a reader types. On fidopt.io a reader signs in
+with Hugging Face or GitHub: `fidopt/web/worker.mjs` is the site's Worker, which answers `/api/…` and leaves every other
+address to the static site. It keeps each account's answers in a D1 database (`fidopt/web/accounts.sql`) and no
+provider's token: the browser holds a session the Worker signed. It is off until `wrangler.jsonc` names the database
+and the secrets, as the comment there says. The same page ranks who runs the benchmark, for the accounts that ask:
+`fidopt login KEY` (the key fidopt.io shows a signed-in account) makes each `fidopt run`, `score`, `tune` and `submit`
+report its command, its dataset and the number of cases named, and nothing else; `fidopt logout` stops it.
+
+On the judging card, "Open the whole case in 3D" opens a remark's whole case in the site's viewer, without saying
+whose result it is. The local `--serve` hands the viewer the case's own files, the NIfTI ones the report names; a
+host without them says so. An account that `ADMINS` names accepts or rejects what was brought, on the "Contribute"
+page.
+
 ## Score results computed elsewhere
 
 Put one result per case in a folder, named `<case>.nii.gz` (a case `<pair>/<side>` as `<pair>__<side>`): for

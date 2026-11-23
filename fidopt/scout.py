@@ -156,7 +156,7 @@ def _region(case, report: dict, remark: dict) -> bytes | None:
 def readers(case, report: dict, folder: Path, credible: float = 0.5) -> int:
     """What a person needs to say whether Scout is right, for each error it stands behind (a confidence of ``credible``
     or more, and a box), under ``<folder>/judge/``: the remark's place drawn three ways with its box
-    (``<id>-<mode>.png``) and the region around it, gzipped (``<id>.region``, see ``_region``). For people: Scout reads
+    (``<id>-<mode>.png``), the whole slice it lies in (``<id>-whole.png``) and the region around it, gzipped (``<id>.region``, see ``_region``). For people: Scout reads
     none of it, and like the report it stays on this machine unless a site is built with ``--inspections``."""
     from konfai_scout import ScoutConfig
     from konfai_scout.planes import box_around
@@ -177,14 +177,15 @@ def readers(case, report: dict, folder: Path, credible: float = 0.5) -> int:
             low, high = np.array(o["box_mm"]["min"]), np.array(o["box_mm"]["max"])
             centre = (low + high) / 2
             zoom = box_around(centre, float(max(160.0 if synthesis else 120.0, 1.3 * (high - low).max())))
-            for mode in modes:
-                png, view = renderer.render(o.get("plane") or "axial", mode=mode, position_mm=centre.tolist(), zoom=zoom,
+            # the place three ways, then the whole slice it lies in, for a reader who wants to know where they are
+            for mode, name, around in [*((mode, mode, zoom) for mode in modes), *([(modes[0], "whole", None)] if modes else [])]:
+                png, view = renderer.render(o.get("plane") or "axial", mode=mode, position_mm=centre.tolist(), zoom=around,
                                             window="ct_soft" if ct and mode != "source" else None, sent=False)
                 image = Image.open(io.BytesIO(png)).convert("RGB")
                 origin, basis = np.asarray(view.px_to_mm["origin"]), np.stack([view.px_to_mm["u"], view.px_to_mm["v"]], axis=1)
                 (x0, y0), (x1, y1) = (np.linalg.lstsq(basis, corner - origin, rcond=None)[0] for corner in (low, high))
                 ImageDraw.Draw(image).rectangle((min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)), outline=(255, 235, 60), width=2)
-                image.save(folder / "judge" / f"{o['id']}-{mode}.png")
+                image.save(folder / "judge" / f"{o['id']}-{name}.png")
             region = _region(case, report, o)
             if region:
                 (folder / "judge" / f"{o['id']}.region").write_bytes(gzip.compress(region, 6))

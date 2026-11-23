@@ -53,7 +53,7 @@ pages.retouch = (key, oid) => {
             <label>${syn ? "Where the target is off, and how" : "What was wrong"} <textarea name="note" required rows="3" placeholder="${syn
               ? "For example: the target's bowel gas is 2 cm from the source's; the bladder is fuller."
               : "For example: the reference stopped halfway through the mass; I took the whole mass out of the label."}"></textarea></label>
-            <label>Your name or Hugging Face account <input type="text" name="by" autocomplete="name"></label>
+            <label>Your name or Hugging Face account <input type="text" name="by" autocomplete="name" value="${esc(reader())}"></label>
             <div class="actions"><button class="btn primary" type="submit" id="bench-submit">${syn ? "Propose to leave the marked part out of the score" : "Propose this retouch"}</button></div>
             <p class="small" id="bench-state" role="status">${syn ? "With nothing marked, your words alone are sent." : "Draw first: the button wakes when something has changed."}</p></form>
           <details class="keys"><summary>Mouse and keys</summary><dl>${KEYS.filter(([k]) => syn ? !["O", "W", "M", "A"].includes(k) : k === "A" ? D.assist : !["C", "T", "F, held"].includes(k))
@@ -394,7 +394,7 @@ function benchAnswer(control) {
   const host = pick("bench"), id = `${host.dataset.key}/${host.dataset.remark}#${control.dataset.ask}`, said = votes();
   said[id] = control.dataset.answer;
   keepVotes();
-  fetch("vote", {method: "POST", body: JSON.stringify({remark: id, vote: control.dataset.answer, at: new Date().toISOString()})}).catch(() => {});
+  fetch("vote", {method: "POST", body: JSON.stringify({remark: id, vote: control.dataset.answer, by: reader(), at: new Date().toISOString()})}).catch(() => {});
   control.parentElement.querySelectorAll("[data-ask]").forEach(b => b.classList.toggle("on", b === control));
 }
 

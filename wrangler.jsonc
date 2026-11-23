@@ -5,6 +5,13 @@
   // an address that is no file gets 404.html with the status 404; /dataset/NAME redirects to /dataset/NAME/, whose
   // index.html is that page in plain HTML (html_handling's default); the app's own addresses are fragments of /
   "assets": { "directory": "_build/site", "not_found_handling": "404-page" },
+  // The accounts (fidopt/web/worker.mjs: who reviews, who runs the benchmark). To switch them on: create the database
+  // (npx wrangler d1 create fidopt, then npx wrangler d1 execute fidopt --remote --file=fidopt/web/accounts.sql), put
+  // its id below, set the secrets (npx wrangler secret put SESSION_SECRET, HF_CLIENT_ID, HF_CLIENT_SECRET,
+  // GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, and ADMINS, the maintainers' accounts as "hf:name,github:name"), add
+  // "binding": "ASSETS" to "assets" above, and uncomment:
+  // "main": "fidopt/web/worker.mjs",
+  // "d1_databases": [{ "binding": "DB", "database_name": "fidopt", "database_id": "<the id wrangler printed>" }],
   "routes": [{ "pattern": "fidopt.io", "custom_domain": true }],
   // a pull request's preview (wrangler preview) is served on workers.dev; without this it gets no address
   "preview_urls": true,

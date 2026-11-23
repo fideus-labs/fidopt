@@ -2,6 +2,7 @@
 import json
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -29,6 +30,13 @@ console.log(calls.length);
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_the_accounts_worker_keeps_votes_and_uses_under_a_signed_in_account():
+    """fidopt.io's Worker (web/worker.mjs), without Cloudflare and without a provider: a sign-in with Hugging Face and
+    with GitHub, a forged session refused, a reader's last answer kept, the boards of readers and of users."""
+    done = subprocess.run(["node", "--no-warnings", str(Path(__file__).with_name("worker_check.mjs"))], capture_output=True, text=True)
+    assert done.returncode == 0 and "accounts: ok" in done.stdout, done.stderr[-2000:]
+
+
 def test_every_page_draws_for_every_task(tmp_path):
     content = site.data()
     # a result of each kind, so that the segmentation and synthesis columns are drawn before the first campaign lands

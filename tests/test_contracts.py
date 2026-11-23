@@ -1196,7 +1196,7 @@ def test_what_a_reader_needs_is_kept_beside_a_report_and_a_retouch_goes_back_in_
         kept.mkdir(parents=True)
         (kept / "report.json").write_text(json.dumps(report))
         assert scout.readers(case, report, kept) == 1  # the doubt at 0.2 is not asked of a reader
-        assert sorted(p.name for p in (kept / "judge").iterdir()) == ["o001-contours.png", "o001-image.png", "o001-prediction.png", "o001.region"]
+        assert sorted(p.name for p in (kept / "judge").iterdir()) == ["o001-contours.png", "o001-image.png", "o001-prediction.png", "o001-whole.png", "o001.region"]
         region = gzip.decompress((kept / "judge" / "o001.region").read_bytes())
         size = int.from_bytes(region[:4], "little")
         head, n = json.loads(region[4:4 + size]), None

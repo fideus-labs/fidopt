@@ -1,6 +1,9 @@
 // The router: the address after "#/" names a page and what it shows; a page is drawn again only when that changes.
 //   #/TASK[/TRACK|/filter/CHOICE]   #/dataset/NAME[/pairs|/data]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about[/protocol]   ...
 let drawn = "";
+// Back from a sign-in (worker.mjs): the session it signed comes in the address, is kept here, and leaves the address.
+{ const got = new URLSearchParams(location.search).get("session");
+  if (got) { try { localStorage.setItem("fidopt-session", got); } catch {} history.replaceState(null, "", location.pathname + location.hash); } }
 async function route() {
   const [path, board] = decodeURIComponent(location.hash).split("?");
   if (board === "research" || board === "official") RESEARCH = board === "research";  // otherwise the board stays
@@ -29,6 +32,11 @@ async function afterDraw(page, name, part) {
   sortable();
   if (page === "home") drawGrid();
   if (page === "reference") drawProposed();
+  if (page === "scout") drawStanding();
+  if (page === "contribute") { drawStanding(); drawReaders(); drawUsers(); drawEntries(); }
+  if (page === "submit") drawEntry();
+  if (page === "me") drawMe();
+  drawAccount();
   bench = null;
   if (page === "retouch") benchLoad(name, part);
   const find = pick("find");  // the datasets page's search: the cards whose words hold every word typed
@@ -37,6 +45,11 @@ async function afterDraw(page, name, part) {
     let n = 0;
     for (const card of pick("sets")?.children ?? []) n += !(card.hidden = !words.every(w => card.dataset.find.includes(w)));
     pick("found").textContent = n;
+  };
+  const problem = pick("find-problem");  // a task's search: the problems whose name or datasets hold every word typed
+  if (problem) problem.oninput = () => {
+    const words = problem.value.toLowerCase().split(/\s+/).filter(Boolean);
+    for (const id of ["problems", "waiting"]) for (const item of pick(id)?.children ?? []) item.hidden = !words.every(w => item.dataset.find.includes(w));
   };
   const measure = pick("pair-metric");
   if (measure) measure.onchange = () => { pick("pairs").innerHTML = pairTable(name, measure.value); };
@@ -176,6 +189,17 @@ route();
 // The inspector's pages (scout.js): an answer by its button or its key, the next remark, a view enlarged in place;
 // a reference's case chosen, a correction sent.
 document.addEventListener("click", event => {
+  if (event.target.closest?.("#theme")) {  // the other theme than the one on screen, kept for the next visit
+    const root = document.documentElement, now = root.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    root.dataset.theme = now === "dark" ? "light" : "dark";
+    try { localStorage.setItem("fidopt-theme", root.dataset.theme); } catch {}
+    if (bench) benchDraw();
+    return;
+  }
+  if (event.target.closest?.("[data-whole]")) return openWhole();
+  if (event.target.id === "sign-out") return signOut();
+  if (event.target.dataset?.settle) return settleEntry(event.target);
+  if (event.target.id === "show-key") return showKey();
   const b = event.target.closest?.("#judge [data-vote], #judge [data-skip], #judge [data-zoom], #next-remark");
   if (!b) return;
   if (b.dataset.vote) vote(b.dataset.vote);
@@ -198,6 +222,8 @@ document.addEventListener("change", event => {
 });
 document.addEventListener("submit", event => {
   if (event.target.id === "proposal") { event.preventDefault(); propose(event.target); }
+  if (event.target.id === "reader-form") { event.preventDefault(); keepReader(event.target); }
+  if (event.target.id === "entry-form") { event.preventDefault(); sendEntry(event.target); }
   if (event.target.id === "bench-send") { event.preventDefault(); benchSend(event.target); }
 });
 // The workbench (bench.js): its bar, its questions, its keys.

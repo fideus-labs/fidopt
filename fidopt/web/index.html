@@ -10,6 +10,7 @@
 <meta property="og:description" content="Tune your biomedical image registration, segmentation and synthesis method, or find the very best analysis method for your datasets.">
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<script>try { const theme = localStorage.getItem("fidopt-theme"); if (theme) document.documentElement.dataset.theme = theme; } catch {}</script>
 <link rel="canonical" href="https://fidopt.io/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "fidopt", "url": "https://fidopt.io/",
   "description": "A frictionless research exchange for biomedical image registration, segmentation and synthesis.",
@@ -27,14 +28,16 @@
   <form class="search" role="search" onsubmit="return false"><input id="search" type="search" placeholder="Search" aria-label="Search a method, a dataset or a leaderboard" autocomplete="off"><div id="search-list" class="search-list" hidden></div></form>
   <span class="state" title="The datasets and the results are being consolidated">preview</span>
   <a class="btn primary submit" href="#/submit">Submit</a>
+  <a class="account" id="account" href="#/me">Sign in</a>
+  <button class="theme" id="theme" type="button" aria-label="Switch between the light and the dark theme" title="Light or dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
 </div></header>
 <main id="page">__INDEX__</main>
 <footer class="end"><div class="wrap">
   <div class="about-us"><a class="brand" href="#/"><img src="logo.svg" alt="">fidopt</a>
     <p>A frictionless research exchange for biomedical image registration, segmentation and synthesis.</p><span id="foot"></span></div>
   <nav aria-label="Leaderboards"><h2>Leaderboards</h2><a href="#/registration">Registration</a><a href="#/segmentation">Segmentation</a><a href="#/synthesis">Synthesis</a></nav>
-  <nav aria-label="Corpus"><h2>Corpus</h2><a href="#/datasets">Datasets</a><a href="#/submit/dataset">Propose a dataset</a><a href="https://huggingface.co/datasets/fideus-labs/fidopt" rel="noopener">Hugging Face</a></nav>
-  <nav aria-label="Methods"><h2>Methods</h2><a href="#/methods">All methods</a><a href="#/submit">Submit a method</a><a href="https://docs.fidopt.io/" rel="noopener">Docs</a></nav>
+  <nav aria-label="Corpus"><h2>Corpus</h2><a href="#/datasets">Datasets</a><a href="https://huggingface.co/datasets/fideus-labs/fidopt" rel="noopener">Hugging Face</a></nav>
+  <nav aria-label="Methods"><h2>Methods</h2><a href="#/methods">All methods</a><a href="#/submit">Submit</a><a href="https://docs.fidopt.io/" rel="noopener">Docs</a></nav>
   <nav aria-label="About"><h2>About</h2><a href="#/about">About</a><a href="#/about/protocol">Protocol</a><a href="https://github.com/fideus-labs/fidopt" rel="noopener">GitHub</a><a href="llms.txt">llms.txt</a></nav>
 </div></footer>
 <dialog id="look" aria-labelledby="look-title">
@@ -51,6 +54,7 @@
     <label><input id="look-truth" type="checkbox" checked> annotations</label>
     <label id="look-pick" hidden>structure <select id="look-structure"><option value="all">all</option></select></label>
   </div>
+  <div class="controls" id="look-whole" hidden></div>
   <p id="look-note" hidden></p>
   <div class="viewer"><canvas id="look-canvas"></canvas></div>
   <div class="key" id="look-key"></div>
