@@ -1166,8 +1166,10 @@ def test_what_a_reader_needs_is_kept_beside_a_report_and_a_retouch_goes_back_in_
     of that region, kept as the workbench sends it, is put back in the reference by proposals.write, voxel for voxel."""
     import gzip
 
-    import pytest
-    pytest.importorskip("konfai_scout.planes", reason="the delivered KonfAI Scout (pyproject's scout extra)")
+    try:
+        import konfai_scout.planes  # noqa: F401 - the delivered KonfAI Scout (pyproject's scout extra)
+    except ImportError:
+        return  # not installed here: the file is run as a script too, where a pytest skip would be an error
     import SimpleITK as sitk
     from konfai_scout import InspectionCase
 
@@ -1175,8 +1177,8 @@ def test_what_a_reader_needs_is_kept_beside_a_report_and_a_retouch_goes_back_in_
 
     with tempfile.TemporaryDirectory() as folder:
         top = Path(folder)
-        truth = np.zeros((30, 40, 50), np.uint8)
-        truth[10:20, 10:30, 10:40] = 3
+        truth = np.zeros((30, 40, 50), np.uint16)
+        truth[10:20, 10:30, 10:40] = 1024  # an id past a byte, as a brain atlas has: it must come back whole
         paths = {}
         for role, array in (("image", np.random.default_rng(0).normal(0, 50, truth.shape).astype(np.float32)), ("truth", truth),
                             ("prediction", np.roll(truth, 2, axis=2))):
@@ -1185,7 +1187,7 @@ def test_what_a_reader_needs_is_kept_beside_a_report_and_a_retouch_goes_back_in_
             image.SetOrigin((-10.0, 5.0, 100.0))
             sitk.WriteImage(image, str(top / f"{role}.nii.gz"))
             paths[role] = str(top / f"{role}.nii.gz")
-        case = InspectionCase.from_dict({"task": "segmentation", "name": "c1", "inputs": paths, "labels": {"3": "liver"}})
+        case = InspectionCase.from_dict({"task": "segmentation", "name": "c1", "inputs": paths, "labels": {"1024": "liver"}})
         report = {"case": {"task": "segmentation", "inputs": {role: {"path": path} for role, path in paths.items()}},
                   "observations": [{"id": "o001", "kind": "suspected_error", "confidence": 0.7, "plane": "axial",
                                     "box_mm": {"min": [0.0, 20.0, 120.0], "max": [30.0, 50.0, 140.0]}},
@@ -1199,13 +1201,13 @@ def test_what_a_reader_needs_is_kept_beside_a_report_and_a_retouch_goes_back_in_
         size = int.from_bytes(region[:4], "little")
         head, n = json.loads(region[4:4 + size]), None
         n = int(np.prod(head["shape"]))
-        assert head["labels"] == {"3": "liver"} and head["result"] and [layer["name"] for layer in head["layers"]] == ["image"]
-        assert len(region) == 4 + size + 2 * n + n + n
+        assert head["labels"] == {"1024": "liver"} and head["result"] and [layer["name"] for layer in head["layers"]] == ["image"]
+        assert len(region) == 4 + size + 2 * n + 2 * n + 2 * n  # the image, then the reference's labels and the result's, 16 bits each
         place = tuple(slice(start, start + side) for start, side in zip(head["start"], head["shape"]))
-        drawn = np.frombuffer(region, np.uint8, n, 4 + size + 2 * n).reshape(head["shape"])
+        drawn = np.frombuffer(region, "<u2", n, 4 + size + 2 * n).reshape(head["shape"])
         assert (drawn == truth[place]).all()
         retouched = drawn.copy()
-        retouched[0, 0, :5] = 3
+        retouched[0, 0, :5] = 1024
         changed = int((retouched != drawn).sum())
         sent = json.dumps({"shape": head["shape"], "start": head["start"], "key": site.keyed(kept), "remark": "o001"}).encode()
         out = top / "site"
@@ -1236,7 +1238,7 @@ def test_what_a_reader_needs_is_kept_beside_a_report_and_a_retouch_goes_back_in_
         with mock.patch.dict(sys.modules, {"fidopt.prompted": prompted}):
             from fidopt.assist import Assistant
             clicks = [{"at": [1, 2, 3], "positive": True}, {"at": [4, 5, 6], "positive": False}]
-            mask = Assistant("m").step(kept / "judge" / "o001.region", {"clicks": clicks}, retouched.tobytes())
+            mask = Assistant("m").step(kept / "judge" / "o001.region", {"clicks": clicks}, (retouched > 0).astype(np.uint8).tobytes())
         target = asked[0]["targets"][0]  # (z, y, x) on the workbench, (i, j, k) in the contract; the first click is its point
         assert target["point"] == [3, 2, 1] and target["clicks"] == [{"at": [6, 5, 4], "positive": False}]
         assert asked[0]["protocol"] == "click" and asked[0]["previous"] and len(mask) == n and set(mask) == {1}
