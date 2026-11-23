@@ -24,7 +24,11 @@ STATUS = ("proposed", "accepted", "rejected")
 def listed(out: Path) -> list[dict]:
     """The proposals the site kept under ``out``, the first one first."""
     record = out / "proposals" / "index.jsonl"
-    return [json.loads(line) for line in record.read_text().splitlines() if line.strip()] if record.exists() else []
+    if not record.exists():
+        return []
+    with record.open() as kept:
+        fcntl.flock(kept, fcntl.LOCK_SH)  # never half of it, while ``settle`` rewrites it
+        return [json.loads(line) for line in kept.read().splitlines() if line.strip()]
 
 
 def _named(out: Path, name: str) -> dict:
