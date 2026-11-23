@@ -151,22 +151,22 @@ shows it a contour off its place or a leak. Scout judges blind (its default), th
 nor the method, nor those scores. The reports land beside
 the rows under `results/<machine>/<method>/<dataset>.scout/<case>/` (`report.json`, `report.md`, the evidence images)
 with `counts.json`, the report exported at the `counts` level: the verdict and the observations counted by kind, defect
-and severity, the only part of a test case's inspection that may leave the machine. The rows and the published scores
-do not change, and `fidopt publish` never sends a report. Images leave the machine only under `--scout-allow-cloud`;
+and severity. The rows and the published scores do not change. `fidopt publish` sends the reports with the rows, to
+`scout/` of the results' dataset, laid out the same; the paths of this machine a report names are cut to file names.
+A published report shows the slices Scout looked at, a test case's with its reference drawn on them. Images leave the machine only under `--scout-allow-cloud`;
 `--scout openai --scout-base-url http://localhost:11434/v1` uses a local model, `--scout mock` runs the loop with no
 model at all. Scout is not on PyPI: `pip install -e '.[scout]'` installs it at the commit `pyproject.toml` pins.
 
 Beside each report, `judge/` holds what a person needs to say whether Scout is right, for every error it stands behind:
-its place drawn three ways with its box, and the region around it at the image's own resolution. `fidopt site OUT
---inspections --serve PORT` shows them: a page where a reader judges one remark at a time without being told whose
+its place drawn three ways with its box, and the region around it at the image's own resolution. The site shows
+them, the published ones and this machine's, and `fidopt site OUT --serve PORT` takes what readers send: a page where a reader judges one remark at a time without being told whose
 result it is, the reports on each method's and each dataset's page, and a workbench where the region is looked at
 and a reference retouched (a segmentation) or a target marked where it is off its source (a synthesis). What readers
 send is kept under `OUT/`: `votes.jsonl`, and `proposals/` for the corrections. `fidopt proposals OUT` lists them,
 `--settle ID accepted` records a decision and `--write ID FILE` puts a retouch back in its reference as an image on
 the case's grid. That file is a proposal still: the reference, its version and the scores that follow are the
 corpus's. With `--assist METHOD`, a prompted method ("Segmentation from prompts" in `PROTOCOL.md`) draws on the
-workbench from a reader's clicks or from the box of Scout's remark, in the session it is scored in. A build without
-`--inspections`, the one that is published, holds none of this.
+workbench from a reader's clicks or from the box of Scout's remark, in the session it is scored in.
 
 A reader plays for points: one a remark settled, five a correction proposed, twenty more once it is accepted, and the
 "Contributors" page ranks the readers. A local `--serve` keeps the name a reader types. On fidopt.io a reader signs in

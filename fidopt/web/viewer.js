@@ -390,7 +390,7 @@ function scores(dataset, pair, method) {
 }
 
 // What KonfAI Scout wrote on the result on screen, under its scores: its verdict, its conclusion and each error it
-// stands behind, the place of each one click away (a build with --inspections).
+// stands behind, the place of each one click away.
 function wrote(dataset, pair, method) {
   return readBy(dataset, method, pair).map(r => { const errors = r.remarks.filter(o => o.confidence >= 0.5);
     return `<div class="wrote"><p><b>KonfAI Scout${r.structure ? ` on the ${esc(r.structure.replaceAll("_", " "))}` : ""}</b>${tag((r.verdict ?? "no verdict").replaceAll("_", " "), r.verdict === "defective" ? "bad" : "")} ${esc(r.summary)}</p>`

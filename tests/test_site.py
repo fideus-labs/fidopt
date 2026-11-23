@@ -50,3 +50,25 @@ def test_every_page_draws_for_every_task(tmp_path):
     drawn = subprocess.run(["node", "-e", DRAW, "--", str(tmp_path / "data.json"), *scripts], capture_output=True, text=True)
     assert drawn.returncode == 0, drawn.stderr
     assert int(drawn.stdout) > len(content["datasets"]) + len(content["tracks"])
+
+
+def test_scouts_published_reports_are_shown_and_this_machines_are_read_over_them(tmp_path, monkeypatch):
+    from fidopt import published
+
+    def report(root, case, summary):
+        folder = root / "box" / "m" / "Set.scout" / case
+        (folder / "evidence").mkdir(parents=True)
+        (folder / "evidence" / "v1.png").write_bytes(b"png")
+        (folder / "report.json").write_text(json.dumps({
+            "case": {"task": "segmentation", "inputs": {"image": {"path": "image.nii.gz"}}}, "provider": {"model": "a model"},
+            "conclusion": {"verdict": "defective", "summary": summary},
+            "observations": [{"id": "o001", "kind": "suspected_error", "description": "a leak", "defect": "leak", "severity": "major",
+                              "confidence": 0.8, "views": ["v1"]}]}))
+
+    report(tmp_path / "hub", "a", "published"), report(tmp_path / "hub", "b", "published"), report(tmp_path / "local", "a", "mine")
+    monkeypatch.setattr(site, "results", lambda: tmp_path / "local")
+    monkeypatch.setattr(published, "reports", lambda: tmp_path / "hub")
+    (tmp_path / "out").mkdir()
+    found = {r["case"]: r for r in site.inspections(tmp_path / "out")}
+    assert {case: r["summary"] for case, r in found.items()} == {"a": "mine", "b": "published"}
+    assert found["b"]["volumes"] == [] and (tmp_path / "out" / "scout" / found["b"]["remarks"][0]["views"][0]).read_bytes() == b"png"

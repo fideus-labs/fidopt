@@ -277,9 +277,7 @@ def main() -> None:
     p = commands.add_parser("site", help="Write the boards as a static site.")
     p.add_argument("out", type=Path, help="the folder to write index.html into")
     p.add_argument("--serve", type=int, metavar="PORT", help="then serve it on http://127.0.0.1:PORT until interrupted")
-    p.add_argument("--assist", metavar="METHOD", help="with --serve and --inspections: a prompted method that draws from a reader's clicks on the workbench (assist.py)")
-    p.add_argument("--inspections", action="store_true",
-                   help="with KonfAI Scout's reports kept beside the rows and the pages that judge them: a local reading, not a site to publish")
+    p.add_argument("--assist", metavar="METHOD", help="with --serve: a prompted method that draws from a reader's clicks on the workbench (assist.py)")
 
     p = commands.add_parser("login", help="Keep the key of your fidopt.io account: your runs are then counted on its users' board (account.py).")
     p.add_argument("key", help="the key fidopt.io shows once you are signed in there")
@@ -464,7 +462,7 @@ def main() -> None:
         print(publish(drop=a.drop), flush=True)
     elif a.command == "site":
         from .site import build
-        print(build(a.out, a.inspections, a.assist if a.serve else None), flush=True)
+        print(build(a.out, a.assist if a.serve else None), flush=True)
         if a.serve:
             import functools
             import http.server
