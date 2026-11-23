@@ -89,8 +89,8 @@ async function benchLoad(key, oid) {
   if (!here()) return;  // the reader has moved on: not this page's region
   const n = head.shape[0] * head.shape[1] * head.shape[2], layers = {}, windows = {};
   head.layers.forEach((layer, i) => { layers[layer.name] = new Int16Array(bytes.slice(head.offset + 2 * n * i, head.offset + 2 * n * (i + 1))); windows[layer.name] = [...layer.window]; });
-  const maps = head.offset + 2 * n * head.layers.length, labels = new Uint8Array(bytes.slice(maps, maps + n));
-  const result = head.result ? new Uint8Array(bytes.slice(maps + n, maps + 2 * n)) : null;
+  const maps = head.offset + 2 * n * head.layers.length, labels = new Uint16Array(bytes.slice(maps, maps + 2 * n));  // a label's id may pass 255
+  const result = head.result ? new Uint16Array(bytes.slice(maps + 2 * n, maps + 4 * n)) : null;
   const syn = head.task === "synthesis", held = new Map(Object.keys(head.labels ?? {}).map(id => [+id, 0]));
   // the label in hand on arrival: the one the reference and the result hold most of here
   for (const map of [labels, result ?? []]) for (const v of map) if (v) held.set(v, (held.get(v) ?? 0) + 1);
@@ -231,7 +231,8 @@ async function benchAssist({click, box}) {
     b.clicks.push({at: p, positive});
   }
   const head = new TextEncoder().encode(JSON.stringify(box ? {box: b.box} : {clicks: b.clicks}));
-  const previous = box ? new Uint8Array(0) : b.labels.map(v => +(v === b.value)), body = new Uint8Array(4 + head.length + previous.length);
+  const previous = box ? new Uint8Array(0) : Uint8Array.from(b.labels, v => +(v === b.value)), body = new Uint8Array(4 + head.length + previous.length);
+  const asked = {value: b.value, strokes: b.strokes.length};  // the draft as it is asked about: another structure or another stroke since, and the answer is not for it
   new DataView(body.buffer).setUint32(0, head.length, true); body.set(head, 4); body.set(previous, 4 + head.length);
   b.asking = true; said("Drawing…"); benchDraw();
   try {
@@ -239,6 +240,7 @@ async function benchAssist({click, box}) {
     if (!reply.ok) throw new Error(await reply.text());
     const mask = new Uint8Array(await reply.arrayBuffer()), stroke = new Map();
     if (bench !== b || mask.length !== b.labels.length) return;
+    if (b.value !== asked.value || b.strokes.length !== asked.strokes) { if (click) b.clicks.pop(); return said("The draft changed while the model drew: ask again"); }
     for (let i = 0; i < mask.length; i++) {
       const to = mask[i] ? b.value : !box && b.labels[i] === b.value ? 0 : b.labels[i];
       if (to !== b.labels[i]) { stroke.set(i, b.labels[i]); b.labels[i] = to; }
@@ -342,7 +344,7 @@ function benchDraw() {
     pick("bench-slice-at").textContent = `${b.at[g.s] + 1} / ${b.shape[g.s]}`;
     pick("bench-where").textContent = `${Math.round(100 * b.zoom)}% · window ${Math.round(wl)} to ${Math.round(wh)}${b.tool === "look" ? " · drag to move" : ""}`;
     pick("bench-changed").textContent = changed ? `${changed.toLocaleString("en")} voxels ${b.syn ? "marked" : "changed"}` : b.syn ? "Nothing marked" : "Nothing changed yet";
-    pick("bench-submit").disabled = !b.syn && !changed;
+    pick("bench-submit").disabled = b.sending || (!b.syn && !changed);
   });
 }
 
@@ -400,14 +402,14 @@ function benchAnswer(control) {
 // is on the stage is the new starting point: nothing is left to lose.
 async function benchSend(form) {
   const state = pick("bench-state"), host = pick("bench"), button = pick("bench-submit");
-  if (!bench || (!bench.changed && !bench.syn)) return;
+  if (!bench || bench.sending || (!bench.changed && !bench.syn)) return;
   const head = new TextEncoder().encode(JSON.stringify({shape: bench.shape, start: bench.start, spacing: bench.spacing, key: bench.key, remark: bench.remark}));
-  const body = new Uint8Array(bench.changed ? 4 + head.length + bench.labels.length : 0);
-  if (bench.changed) { new DataView(body.buffer).setUint32(0, head.length, true); body.set(head, 4); body.set(bench.labels, 4 + head.length); }
+  const body = new Uint8Array(bench.changed ? 4 + head.length + bench.labels.byteLength : 0);
+  if (bench.changed) { new DataView(body.buffer).setUint32(0, head.length, true); body.set(head, 4); body.set(new Uint8Array(bench.labels.buffer), 4 + head.length); }
   const said = new URLSearchParams({dataset: host.dataset.dataset, case: host.dataset.case, kind: bench.syn ? "mask" : "retouch", note: form.elements.note.value,
                                     by: form.elements.by.value, file: bench.changed ? (bench.syn ? "mask.bin" : "retouch.bin") : ""});
   const mine = bench, sent = bench.labels.slice();  // what this request carries: a stroke added while it travels is not in it
-  state.textContent = "Sending…"; button.disabled = true;
+  state.textContent = "Sending…"; button.disabled = mine.sending = true;
   try {
     if (!(await fetch(`proposal?${said}`, {method: "POST", body})).ok) throw new Error();
     mine.first = sent; form.elements.note.value = "";
@@ -415,5 +417,6 @@ async function benchSend(form) {
     state.innerHTML = `<b>Kept.</b> It waits for a review; no score changes before it is accepted. <a href="#/scout">Judge another remark</a> or `
       + `<a href="#/reference/${esc(host.dataset.dataset)}/${esc(slug(host.dataset.case))}">see what is proposed for this case</a>.`;
   } catch { state.textContent = "Not kept: the host did not answer. What you drew is still on the stage; try again in a moment."; }
+  mine.sending = false;
   benchDraw();
 }

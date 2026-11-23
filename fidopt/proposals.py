@@ -10,6 +10,7 @@ reader marked a synthesis's target off its source. ``--write`` puts the region b
 the retouch in it, or the mask on the source's grid. That file is a proposal still. Whether it becomes the reference,
 under which version, and the scores that follow are the corpus's to decide.
 """
+import fcntl
 import json
 from pathlib import Path
 
@@ -33,11 +34,22 @@ def _named(out: Path, name: str) -> dict:
     return found[0]
 
 
+def record(out: Path, line: dict) -> None:
+    """One more proposal in the record, written whole while nothing else writes it (the host appends, ``settle`` rewrites)."""
+    with (out / "proposals" / "index.jsonl").open("a") as kept:
+        fcntl.flock(kept, fcntl.LOCK_EX)
+        kept.write(json.dumps(line) + "\n")
+
+
 def settle(out: Path, name: str, status: str) -> dict:
     """A proposal's status, written in the record the site reads."""
     _named(out, name)
-    lines = [{**p, "status": status} if p["id"] == name else p for p in listed(out)]
-    (out / "proposals" / "index.jsonl").write_text("".join(json.dumps(p) + "\n" for p in lines))
+    with (out / "proposals" / "index.jsonl").open("r+") as kept:
+        fcntl.flock(kept, fcntl.LOCK_EX)  # a proposal that arrives meanwhile waits, and is not written over
+        lines = [json.loads(line) for line in kept.read().splitlines() if line.strip()]
+        kept.seek(0)
+        kept.truncate()
+        kept.write("".join(json.dumps({**p, "status": status} if p["id"] == name else p) + "\n" for p in lines))
     return _named(out, name)
 
 
@@ -55,7 +67,7 @@ def write(out: Path, name: str, to: Path, truth: Path | None = None) -> Path:
     kept = (out / "proposals" / proposal["dataset"] / proposal["case"] / name / "file.bin").read_bytes()
     size = int.from_bytes(kept[:4], "little")
     head = json.loads(kept[4:4 + size])
-    drawn = np.frombuffer(kept, np.uint8, offset=4 + size).reshape(head["shape"])
+    drawn = np.frombuffer(kept, "<u2", offset=4 + size).reshape(head["shape"])  # 16 bits a voxel, as the workbench holds them
     folder = next((f.parent for f in results().glob("*/*/*.scout/*/report.json") if keyed(f.parent) == head["key"]), None)
     if not folder:
         raise SystemExit(f"{name} was drawn on a result whose report is no longer in {results()}")
@@ -67,11 +79,11 @@ def write(out: Path, name: str, to: Path, truth: Path | None = None) -> Path:
     role = "truth" if retouch else "source"
     case = InspectionCase.from_dict({"task": described["task"], "name": proposal["case"], "inputs": {**paths, **({"truth": str(truth)} if truth else {})}})
     grid = case.volume(role).grid
-    whole = case.volume(role).region((0, 0, 0), grid.size_zyx)[0].astype(np.uint8) if retouch else np.zeros(grid.size_zyx, np.uint8)
+    whole = case.volume(role).region((0, 0, 0), grid.size_zyx)[0].copy() if retouch else np.zeros(grid.size_zyx, np.uint8)  # the reference keeps its own type
     place = tuple(slice(start, start + side) for start, side in zip(head["start"], head["shape"]))
     if whole[place].shape != drawn.shape:
         raise SystemExit(f"{name} does not fit its case: a region of {head['shape']} at {head['start']} in an image of {list(grid.size_zyx)}")
-    whole[place] = drawn
+    whole[place] = drawn.astype(whole.dtype)
     image = sitk.GetImageFromArray(whole)
     image.SetSpacing([float(v) for v in grid.spacing_xyz])
     image.SetOrigin([float(v) for v in grid.origin_xyz])

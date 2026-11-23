@@ -93,8 +93,8 @@ LAYERS = {"segmentation": ("image",), "synthesis": ("source", "target", "synthet
 
 def _region(case, report: dict, remark: dict) -> bytes | None:
     """The region around a remark's box at the image's own resolution, for the site's workbench (web/bench.js): a JSON
-    header (its length first, four bytes), each layer as 16-bit integers, then the reference's labels as bytes and,
-    for a segmentation, the result's. A synthesis has no label: what a reader marks there is theirs. None for a task
+    header (its length first, four bytes), each layer as 16-bit integers, then the reference's labels, 16 bits a
+    voxel (a label's id may pass 255), and, for a segmentation, the result's. A synthesis has no label: what a reader marks there is theirs. None for a task
     the workbench does not take, or a case whose files are not on one grid."""
     from konfai_scout.planes import box, box_from_dict, same_grid
 
@@ -126,8 +126,11 @@ def _region(case, report: dict, remark: dict) -> bytes | None:
             pixels = (pixels - lo) / max(hi - lo, 1e-6) * 4000.0
         described.append({"name": name, "ct": ct, "window": [-160, 240] if ct else [0, 4000]})
         body += np.clip(pixels, -32000, 32000).astype("<i2").tobytes()
-    drawn = {role: case.volume(role).region(low, high)[0].astype(np.uint8) for role in maps}
-    body += drawn["truth"].tobytes() if "truth" in drawn else bytes(int(np.prod(shape)))
+    drawn = {role: case.volume(role).region(low, high)[0] for role in maps}
+    if any(labels.min() < 0 or labels.max() > 65535 for labels in drawn.values()):
+        return None  # ids the workbench's 16 bits cannot hold: no region rather than other labels
+    drawn = {role: labels.astype("<u2") for role, labels in drawn.items()}
+    body += drawn["truth"].tobytes() if "truth" in drawn else bytes(2 * int(np.prod(shape)))
     body += drawn["prediction"].tobytes() if "prediction" in drawn else b""
     held = sorted({int(v) for labels in drawn.values() for v in np.unique(labels)} - {0})
     # what Scout's survey measured of a synthesis's target here: the cells where its edges lie off the source's, for

@@ -465,6 +465,8 @@ def main() -> None:
                 from .assist import Assistant
                 assistant = Assistant(a.assist, GPU)
 
+            from . import proposals
+
             class Local(http.server.SimpleHTTPRequestHandler):
                 """The site, and what a reader sends it (web/scout.js): a vote on a remark of Scout, one line of
                 OUT/votes.jsonl; a correction proposed to a case's reference, its file under OUT/proposals/ and one
@@ -517,8 +519,7 @@ def main() -> None:
                         line = {"id": folder.name, "dataset": said.get("dataset"), "case": said.get("case"), "kind": said.get("kind"),
                                 "note": (said.get("note") or "")[:2000], "by": (said.get("by") or "")[:120],
                                 "file": name, "bytes": size if name else 0, "at": stamp, "status": "proposed"}
-                        with (a.out / "proposals" / "index.jsonl").open("a") as record:
-                            record.write(json.dumps(line) + "\n")
+                        proposals.record(a.out, line)
                     else:
                         self.send_response(400)
                         return self.end_headers()
