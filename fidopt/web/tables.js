@@ -30,7 +30,7 @@ function range(datasets, line) {
   return held.length === datasets.length && mean(0) !== mean(1) ? `<small class="ci">${num(mean(0), 1)}–${num(mean(1), 1)}</small>` : "";
 }
 
-function placesTable(datasets, lines) {
+function placesTable(datasets, lines, scope = datasets.join("+")) {
   const top = lines.filter(l => l.rank != null);
   const provisional = !top.length, shownLines = provisional
     ? lines.filter(covered).sort((a, b) => covered(b) - covered(a) || meanPlace(a) - meanPlace(b)) : top;
@@ -38,7 +38,7 @@ function placesTable(datasets, lines) {
     + (provisional ? `<th class="n" title="The datasets this method has a complete result on">Datasets</th>` : "")
     + datasets.map(d => `<th class="wrap">${setLink(d)}${SETS[d].admitted ? "" : `<br>${tag(SETS[d].use ?? "restricted", "warn", SETS[d].licence)}`}</th>`).join("") + `</tr></thead>`;
   const row = (line, i) => `<tr><td class="c">${provisional ? `<span class="pos">${i + 1}</span>` : pos(place(lines, line))}</td>`
-    + `<td class="name">${methodLink(line.method, datasets[0])}${device(line.method)}${getApp(line.method)}</td><td class="n${provisional ? " soft" : ""}">${num(meanPlace(line), 2)}${provisional ? "" : range(datasets, line)}</td>`
+    + `<td class="name">${methodLink(line.method, datasets[0])}${device(line.method)}${getApp(line.method)}${inspected(scope, line.method)}</td><td class="n${provisional ? " soft" : ""}">${num(meanPlace(line), 2)}${provisional ? "" : range(datasets, line)}</td>`
     + (provisional ? `<td class="n soft">${covered(line)} of ${datasets.length}</td>` : "")
     + datasets.map(d => cellFor(d, line.method, "pl")).join("") + `</tr>`;
   const table = rows => scroll(head + `<tbody>${rows.map(row).join("")}</tbody>`, "places");
@@ -51,8 +51,9 @@ function placesTable(datasets, lines) {
     + `a dataset or some ${nounOf(datasets)} are missing</summary>${table(rest)}</details>` : "");
 }
 // A ranking over datasets of one kind of problem, and how to read it.
-const ranking = (datasets, lines) => placesTable(datasets, lines) + PLACES_LEGEND
-  + `<p class="small">Under each dataset, the method's place in that dataset's table: 1 is best, the darker the better. The mean rank averages its places over the datasets.</p>`;
+const ranking = (datasets, lines, scope = datasets.join("+")) => placesTable(datasets, lines, scope) + fold("How to read this table", PLACES_LEGEND
+  + `<p class="small">Under each dataset, the method's place in that dataset's table: 1 is best, the darker the better. The mean rank averages its places over the datasets.</p>`
+  + (readOn(scope).length ? INSPECTED : ""));
 // Official or research: the same page under the other board.
 const boardSwitch = path => `<span class="switch">${[["official", "Official"], ["research", "Research"]].map(([k, text]) =>
   `<a class="chip${(k === "research") === RESEARCH ? " on" : ""}" href="${path}?${k}" title="${k === "research"
@@ -68,6 +69,11 @@ function facetRows(choice, facets, link, count) {
     }).join("") + `</div></div>`;
   }).join("") + `</div>`;
 }
+
+// The filters of a section, folded until one is in use: the task's tabs and the list come first.
+const filters = (choice, facets, link, count) => { const on = Object.keys(facets).filter(f => choice[f] !== "all").length;
+  return `<details class="more filters"${on ? " open" : ""}><summary>Filter by ${Object.values(facets).map(f => f.title.toLowerCase()).join(", ")}`
+    + `${on ? ` <span class="count">${on}</span>` : ""}</summary>${facetRows(choice, facets, link, count)}</details>`; };
 
 // A leaderboard or a dataset at a glance, as a card.
 const trackCard = name => problemCard(name, entered(TRACKS[name].datasets), trackBoard(name));
@@ -100,8 +106,7 @@ function datasetCard(dataset) {
 // The datasets' own tables, as cards: those with a ranked method; the others named on one line, not as empty cards.
 function scoresByDataset(datasets, intro = "") {
   const done = datasets.filter(d => ranked(d).length), waiting = datasets.filter(d => !ranked(d).length);
-  return `<section><h2>The scores, dataset by dataset</h2>${intro}`
-    + (done.length ? `<div class="cards">${done.map(datasetCard).join("")}</div>` : "")
+  return `<section>` + (done.length ? fold(`The scores, dataset by dataset (${done.length})`, `${intro}<div class="cards">${done.map(datasetCard).join("")}</div>`) : "")
     + (waiting.length ? `<details class="more"><summary>${waiting.length} dataset${waiting.length > 1 ? "s" : ""} without a ranked method yet</summary>`
       + `<p class="small">${waiting.map(d => setLink(d)).join(", ")}.</p></details>` : "") + `</section>`;
 }
@@ -137,12 +142,26 @@ const PLACES_LEGEND = `<div class="legend"><span><i style="background:var(--acce
   + `<span><i><b style="display:block;width:5px;height:5px;border-radius:50%;background:var(--bad)"></b></i> some cases failed</span></div>`;
 
 // A dataset's results: grouped by what the numbers say, no registration under them; apart, the results run with a
-// challenge's settings, and folded, those that are not ranked (an older run, pairs still missing, a failure everywhere).
+// challenge's settings, and folded, those that are not ranked (pairs still missing, a failure everywhere). An older
+// run of a method, once a later one is ranked, is not shown: a board says where a method stands, not where it stood.
+// KonfAI Scout's reports on a method's results of a dataset, or on one of its cases (a build with --inspections): a
+// result is read once a structure, so a case may have several.
+const readBy = (dataset, method, name) => (D.scout ?? []).filter(r => r.dataset === dataset && r.method === method && (name == null || r.case === name));
+// The same reports over several datasets: a leaderboard's (`scope`: its name, a dataset's, or datasets joined by +).
+const scopeOf = scope => !scope || scope === "all" ? null : TRACKS[scope] ? TRACKS[scope].datasets : scope.split("+").filter(d => SETS[d]);
+const readOn = (scope, method) => { const sets = scopeOf(scope); return (D.scout ?? []).filter(r => (!sets || sets.includes(r.dataset)) && (!method || r.method === method)); };
+// What Scout made of a method's results there, under the method's name wherever it is ranked: it opens the reports.
+const inspected = (scope, method) => { const read = readOn(scope, method), bad = read.filter(r => r.verdict === "defective").length;
+  return !read.length ? "" : `<a class="tag read${bad ? " bad" : ""}" href="#/reports/${esc(scope)}/${esc(method)}" title="KonfAI Scout, a vision model, read ${read.length} of its results here and calls ${bad} defective: read its reports">`
+    + `Scout: ${bad ? `${bad} of ${read.length} defective` : `${read.length} read, none defective`}</a>`; };
+const INSPECTED = `<p class="small"><b>Scout</b>, under a method's name: what KonfAI Scout, a vision model, wrote on its results here. It opens the reports, result by result.</p>`;
+
 function resultsTable(name) {
   const set = SETS[name], lines = set.board, main = mainMetric(name), skipped = set.unranked || [], reg = set.task === "registration", word = NOUN[set.task];
   const others = Object.keys(METRIC).filter(k => k !== main && k !== "sdlogj" && lines.some(l => l[k] != null));
   const top = lines.filter(l => l.rank != null), tuned = lines.filter(l => l.tier === 2), apart = lines.filter(l => l.apart && l.tier !== 2);
-  const rest = lines.filter(l => l.rank == null && l.tier !== 2 && !l.apart && l.method !== "identity"), reference = zero(name);
+  const older = l => l.cases === l.of && l.failed < l.of;  // whole and unranked: a later run of the method holds its place
+  const rest = lines.filter(l => l.rank == null && l.tier !== 2 && !l.apart && l.method !== "identity" && !older(l)), reference = zero(name);
   const machines = [...new Set(top.map(l => l.machine))], short = m => (D.machines[m]?.title ?? m).split(/[ ,]/)[0];
   const firstImage = method => set.cases.find(pair => seen(name, pair, method));
   const smooth = reg ? ["sdlogj", "folds"] : [];  // a registration's regularity; a label map or an image has none
@@ -164,14 +183,13 @@ function resultsTable(name) {
     l.coverage && l.coverage[0] < l.coverage[1] && tag(`${l.coverage[0]} of ${l.coverage[1]} structures`, "", "Scored on the structures it writes; the dataset's others are left out of its score, not counted at 0."),
     l.failed === l.of && tag(`failed on every ${word}`, "bad", reg ? "No result on any pair: it carries the values of no registration and is not ranked." : "No result on any case: not ranked."),
     l.failed && l.failed < l.of && tag(`${l.failed} failed`, "bad", failTip),
-    l.cases === l.of && l.rank == null && l.tier !== 2 && l.failed < l.of && l.method !== "identity" && tag("older run", "", "A later run of this method is the ranked one."),
     l.notes.length && tag("note", "warn", l.notes.map(n => n.note).join(" ")),
   ].filter(Boolean).join("");
   const row = byMachine => l => {
     const identity = l.method === "identity", image = firstImage(l.method);
     return `<tr class="${identity ? "ref" : l.rank == null && l.tier !== 2 ? "off" : ""}"${image ? ` data-view="${esc([name, image, l.method].join("|"))}"` : ""}>`
       + `<td class="c">${pos(place(lines, l))}${spread(l)}</td>`
-      + `<td class="name">${methodLink(l.method, name)}${device(l.method)}${getApp(l.method)}${tags(l)}</td>`
+      + `<td class="name">${methodLink(l.method, name)}${device(l.method)}${getApp(l.method)}${tags(l)}${inspected(name, l.method)}</td>`
       + `<td class="n${mark(l, main)}">${shown(main, l[main])}${ci(l, main)}</td>${reference ? `<td class="n">${identity ? "" : change(name, main, l[main])}</td>` : ""}`
       + others.map(k => `<td class="n${mark(l, k)}">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
       + (reg ? `<td class="n${mark(l, "sdlogj")}">${num(l.sdlogj, 3)}</td><td class="n${mark(l, "folds")}">${l.folds == null ? "" : num(100 * l.folds, 2)}</td>` : "")
@@ -183,16 +201,18 @@ function resultsTable(name) {
   const several = machines.length > 1, rankedOnto = Object.keys(METRIC).filter(k => !SHOWN.has(k) && !skipped.includes(k) && top.some(l => l[k] != null));
   return (top.length ? table([...top, ...(reference && reference.rank == null ? [reference] : [])], several)
       : `<p class="small">No method has a result on every ${word} of this dataset yet.</p>` + (reference ? table([reference], false) : ""))
-    + (top.length ? `<p class="small">The order averages each method's ranks on ${rankedOnto.map(k => label(k, name)).join(", ")}, so the first one is not always the best in every column. `
+    + (top.length ? fold("How to read this table", `<p class="small">The order averages each method's ranks on ${rankedOnto.map(k => label(k, name)).join(", ")}, so the first one is not always the best in every column. `
       + `± is the 95% interval of the mean over the ${noun(name, set.cases.length)}. Two neighbours are tied when a paired Wilcoxon test on the shared ${word}s `
       + `does not find the upper one better on ${esc(label(main, name))} (5%): the places a method could hold are then shown under its own. `
-      + `The best value of each column is in colour. Click a row to see its images, a column title to sort by it.${several ? "" : ` Time and memory measured on <a href="#/about/machines">${esc(short(machines[0] ?? ""))}</a>.`}</p>` : "")
-    + (skipped.length ? `<p class="small">* shown, not ranked: on this dataset it is checked against the output of a program.</p>` : "")
+      + `The best value of each column is in colour. Click a row to see its images, a column title to sort by it.${several ? "" : ` Time and memory measured on <span title="${esc(D.machines[machines[0]]?.title ?? "")}">${esc(short(machines[0] ?? ""))}</span>.`}</p>`
+      + (skipped.length ? `<p class="small">* shown, not ranked: on this dataset it is checked against the output of a program.</p>` : "")
+      + set.board.flatMap(l => l.notes.map(n => `<p class="small"><b>${esc(title(l.method))}.</b> ${esc(n.note)}</p>`)).join("")
+      + `<p class="small">${legend(set.board)}</p>` + (readOn(name).length ? INSPECTED : "")) : "")
     + (tuned.length ? `<h3 style="margin-top:8px">With the settings of the challenge</h3><p class="small">Run with the settings that the challenge's organisers or the method's authors chose for this task. `
       + `Shown beside the table and not ranked with it: the results above use default settings.</p>${table(tuned, false)}` : "")
     + (apart.length ? `<h3 style="margin-top:8px">Under a licence that is not open</h3><p class="small">Methods whose code or weights are released `
       + `for non-commercial use, or under share-alike or custom terms: shown for reference, ranked nowhere.</p>${table(apart, true)}` : "")
-    + (rest.length ? `<details class="more"><summary>${rest.length} result${rest.length > 1 ? "s" : ""} not ranked: an older run, ${word}s still missing, or a failure on every ${word}</summary>${table(rest, true)}</details>` : "");
+    + (rest.length ? `<details class="more"><summary>${rest.length} result${rest.length > 1 ? "s" : ""} not ranked: ${word}s still missing, or a failure on every ${word}</summary>${table(rest, true)}</details>` : "");
 }
 
 // A Learn2Reg task: the same results with the challenge's own measures, and what the challenge published.
@@ -224,8 +244,10 @@ function pairTable(name, key) {
     const open = viewAttrs(name, pair, line.method), image = seen(name, pair, line.method) ? " kept" : "";
     if (result.error) return `<td class="n"><a${open} title="${esc(pair)}: ${esc(result.error)}"><span class="tag bad" style="margin:0">failed</span></a></td>`;
     const g = key === "sdlogj" || line.method === "identity" ? 0 : better * diff(line, pair);
-    return `<td class="n h${image}" style="--tone:var(--${g >= 0 ? "good" : "bad"});--a:${(55 * Math.abs(g) / top).toFixed(0)}%">`
-      + `<a${open} title="${esc(pair)}${open ? ": look at this result" : ""}">${num(result[key], digits)}</a></td>`;
+    const reports = readBy(name, line.method, pair), bad = reports.filter(r => r.verdict === "defective").length;
+    const said = !reports.length ? "" : bad ? ". KonfAI Scout calls it defective" : ". KonfAI Scout read it and calls it acceptable";
+    return `<td class="n h${image}${bad ? " flag" : ""}" style="--tone:var(--${g >= 0 ? "good" : "bad"});--a:${(55 * Math.abs(g) / top).toFixed(0)}%">`
+      + `<a${open} title="${esc(pair)}${open ? ": look at this result" : ""}${said}">${num(result[key], digits)}</a></td>`;
   };
   const rows = set.board.filter(l => l.rank != null || l.cases < l.of || l.tier === 2 || l.method === "identity");
   return scroll(`<thead><tr><th>${esc(label(key, name))}</th>${set.cases.map((pair, i) => `<th class="n" title="${esc(pair)}">${i + 1}</th>`).join("")}</tr></thead><tbody>`

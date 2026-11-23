@@ -144,18 +144,29 @@ Tune your own settings on the development pairs, never on the test pairs: `fidop
 
 `fidopt run METHOD DATASET --scout PROVIDER[:MODEL]`, and the same flags on `fidopt tune`, hand each scored output to
 KonfAI Scout (KonfAI's `konfai-scout`) while it is still on disk: a vision model looks at the case slice by slice, zooms
-on what looks off, measures regions with KonfAI Eval and writes down localised defects with their evidence. A
-development case hands Scout its row's scores as the prior evaluation, a test case none; Scout judges blind (its
-default), the model told neither the case's name, nor the method, nor those scores. A case's truth goes to Scout only
-when it is a
-development case, one of its dataset's development pairs or a case read from `$FIDOPT_DEV`, and never when it is one of
-the dataset's test cases: a test case is inspected on its images and the method's output alone. The reports land beside
+on what looks off, measures regions with KonfAI Eval and writes down localised defects with their evidence. Every
+case goes to Scout with its truth (the masks and what the case is scored against) and its row's scores as the prior
+evaluation, a test case like a development one: Scout comments the scores and makes none, and a reference is what
+shows it a contour off its place or a leak. Scout judges blind (its default), the model told neither the case's name,
+nor the method, nor those scores. The reports land beside
 the rows under `results/<machine>/<method>/<dataset>.scout/<case>/` (`report.json`, `report.md`, the evidence images)
 with `counts.json`, the report exported at the `counts` level: the verdict and the observations counted by kind, defect
 and severity, the only part of a test case's inspection that may leave the machine. The rows and the published scores
 do not change, and `fidopt publish` never sends a report. Images leave the machine only under `--scout-allow-cloud`;
 `--scout openai --scout-base-url http://localhost:11434/v1` uses a local model, `--scout mock` runs the loop with no
 model at all. Scout is not on PyPI: `pip install -e '.[scout]'` installs it at the commit `pyproject.toml` pins.
+
+Beside each report, `judge/` holds what a person needs to say whether Scout is right, for every error it stands behind:
+its place drawn three ways with its box, and the region around it at the image's own resolution. `fidopt site OUT
+--inspections --serve PORT` shows them: a page where a reader judges one remark at a time without being told whose
+result it is, the reports on each method's and each dataset's page, and a workbench where the region is looked at
+and a reference retouched (a segmentation) or a target marked where it is off its source (a synthesis). What readers
+send is kept under `OUT/`: `votes.jsonl`, and `proposals/` for the corrections. `fidopt proposals OUT` lists them,
+`--settle ID accepted` records a decision and `--write ID FILE` puts a retouch back in its reference as an image on
+the case's grid. That file is a proposal still: the reference, its version and the scores that follow are the
+corpus's. With `--assist METHOD`, a prompted method ("Segmentation from prompts" in `PROTOCOL.md`) draws on the
+workbench from a reader's clicks or from the box of Scout's remark, in the session it is scored in. A build without
+`--inspections`, the one that is published, holds none of this.
 
 ## Score results computed elsewhere
 
