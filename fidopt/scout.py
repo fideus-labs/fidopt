@@ -9,10 +9,9 @@ development one: Scout comments the scores, it makes none, and a reference is wh
 or a leak, which a result alone does not. Scout judges blind (its default), the model told neither the case's name,
 nor the method, nor those scores. Each report lands under
 ``results/<machine>/<method>/<dataset>.scout/<case>/`` (report.json, report.md, the evidence) with ``counts.json``,
-its export at the ``counts`` level (the verdict, and the observations counted by kind, defect and severity): of a test
-case's inspection, the only part that may leave this machine. Beside them, ``judge/`` holds what a person needs to
-say whether Scout is right (``readers``): the site shows it, in a build made with ``--inspections``. The rows and the published scores are untouched, and
-``fidopt publish`` never sends a report.
+its export at the ``counts`` level (the verdict, and the observations counted by kind, defect and severity). Beside
+them, ``judge/`` holds what a person needs to say whether Scout is right (``readers``): the site shows it. The rows
+and the published scores are untouched; ``fidopt publish`` sends the reports with the rows (published.py).
 """
 import gzip
 import io
@@ -157,7 +156,7 @@ def readers(case, report: dict, folder: Path, credible: float = 0.5) -> int:
     """What a person needs to say whether Scout is right, for each error it stands behind (a confidence of ``credible``
     or more, and a box), under ``<folder>/judge/``: the remark's place drawn three ways with its box
     (``<id>-<mode>.png``), the whole slice it lies in (``<id>-whole.png``) and the region around it, gzipped (``<id>.region``, see ``_region``). For people: Scout reads
-    none of it, and like the report it stays on this machine unless a site is built with ``--inspections``."""
+    none of it."""
     from konfai_scout import ScoutConfig
     from konfai_scout.planes import box_around
     from konfai_scout.views import Renderer

@@ -31,7 +31,7 @@ import subprocess
 from pathlib import Path
 from string import Template
 
-from . import __version__, tables
+from . import __version__, published, tables
 from .corpus import REPOSITORY, admitted, apart_reason, datasets, descriptor, results, task, tracks
 from .run import applies
 
@@ -92,17 +92,21 @@ def keyed(folder: Path) -> str:
 
 
 def inspections(out: Path) -> list:
-    """KonfAI Scout's reports kept beside the rows (scout.py), as the site shows them: a result's verdict, and each
-    error it wrote with the views it cites, copied to OUT/scout/. A report's folder is a case, or a case and one of its
-    structures (``<case>--<structure>``); a key names the result without saying whose it is, for a reader who judges
-    a remark blind."""
-    found = []
+    """KonfAI Scout's reports as the site shows them: a result's verdict, and each error it wrote with the views it
+    cites, copied to OUT/scout/. The published ones (published.reports), and this machine's beside its rows (scout.py),
+    read over them as its rows are. A report's folder is a case, or a case and one of its structures
+    (``<case>--<structure>``); a key names the result without saying whose it is, for a reader who judges a remark
+    blind."""
+    found, seen = [], set()
     shutil.rmtree(out / "scout", ignore_errors=True)
-    for path in sorted(results().glob("*/*/*.scout/*/report.json")):
+    for path in [p for root in (results(), published.reports()) if root for p in sorted(root.glob("*/*/*.scout/*/report.json"))]:
         report, folder = json.loads(path.read_text()), path.parent
         method, dataset = folder.parent.parent.name, folder.parent.name[:-6]
         case, _, structure = folder.name.partition("--")
         key = keyed(folder)
+        if key in seen:
+            continue
+        seen.add(key)
         remarks = []
         for o in report["observations"]:
             if o["kind"] == "measured_property":
@@ -129,7 +133,8 @@ def inspections(out: Path) -> list:
                       "model": report["provider"].get("model"), "scout": report.get("scout_version"),
                       "prompt": (report.get("versions") or {}).get("prompt"), "remarks": remarks,
                       # the files a host that holds them can hand the viewer whole (volume): NIfTI only
-                      "volumes": [role for role, held in report["case"]["inputs"].items() if str(held.get("path", "")).endswith((".nii", ".nii.gz"))]})
+                      "volumes": [role for role, held in report["case"]["inputs"].items()
+                                  if str(held.get("path", "")).endswith((".nii", ".nii.gz")) and Path(held["path"]).is_file()]})
     return found
 
 
@@ -275,9 +280,7 @@ def llms(content: dict, sections: list) -> str:
                       for h, rows in sections))
 
 
-def build(out: Path, scout: bool = False, assist: str | None = None) -> Path:
-    """``scout``: with KonfAI Scout's reports and their views (``inspections``). Off for a site that is published: of a
-    test case's inspection only its counts may leave the machine (CONTRIBUTING.md), and a report holds more."""
+def build(out: Path, assist: str | None = None) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     content = data()
     folders = [REPOSITORY / "docs" / "thumbs"] + ([Path(os.environ["FIDOPT_WORK"]) / "thumbs"] if os.environ.get("FIDOPT_WORK") else [])
@@ -288,10 +291,7 @@ def build(out: Path, scout: bool = False, assist: str | None = None) -> Path:
             shutil.copy(found, out / "thumbs" / f"{name}.webp")
             content["thumbs"].append(name)
     content["assist"] = assist  # the prompted method the host draws with on the workbench (assist.py), when it has one
-    if scout:
-        content["scout"] = inspections(out)
-    else:
-        shutil.rmtree(out / "scout", ignore_errors=True)  # a folder built with them before holds them no longer
+    content["scout"] = inspections(out)
     text, sections = json.dumps(content, separators=(",", ":")), listed(content)
     page = (WEB / "index.html").read_text().replace("/*STYLE*/", (WEB / "style.css").read_text())
     page = page.replace("/*SCRIPT*/", "\n".join((WEB / name).read_text() for name in SCRIPTS)).replace("__INDEX__", index(content, sections))

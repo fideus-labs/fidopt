@@ -9,6 +9,9 @@ What this machine ran and did not publish yet stays in ``results/<machine>/<meth
 published rows: an agent sees its method beside the baselines without publishing anything. ``fidopt publish`` sends those
 files, and ``--drop`` removes them once the hub holds them. A folder named by $FIDOPT_RESULTS stands alone: tuning's and
 the tests' rows are never mixed with the benchmark's.
+
+KonfAI Scout's reports (scout.py) are published beside the scores, under ``scout/``, laid out as they are beside the
+rows: ``scout/<machine>/<method>/<dataset>.scout/<case>/``. The site reads them at the pinned revision too.
 """
 import functools
 import json
@@ -49,11 +52,50 @@ def _download(name: str, at: str | None) -> Path | None:
         return None
 
 
-def _upload(folder: Path, message: str) -> str:
-    """Send the tables of ``folder`` in one commit, and return its revision."""
+def _upload(folder: Path, message: str, where: str = "scores") -> str:
+    """Send ``folder`` (the tables, or reports for ``scout``) in one commit, and return its revision."""
     from huggingface_hub import HfApi
-    return HfApi().upload_folder(repo_id=REPO, repo_type="dataset", folder_path=folder, path_in_repo="scores",
+    return HfApi().upload_folder(repo_id=REPO, repo_type="dataset", folder_path=folder, path_in_repo=where,
                                  commit_message=message).oid
+
+
+def reports() -> Path | None:
+    """The folder of KonfAI Scout's published reports at the pinned revision, from the local cache once fetched; None
+    when nothing is pinned or the hub cannot be read, which is said."""
+    if not (at := revision()):
+        return None
+    from huggingface_hub import HfApi, snapshot_download
+    from huggingface_hub.errors import EntryNotFoundError
+    try:  # ponytail: every report is fetched; name the files a page shows once the reports weigh on a build
+        next(iter(HfApi().list_repo_tree(REPO, path_in_repo="scout", repo_type="dataset", revision=at)), None)
+        return Path(snapshot_download(REPO, repo_type="dataset", revision=at, allow_patterns="scout/**")) / "scout"
+    except EntryNotFoundError:  # no report published at that revision: nothing to fetch, and nothing to list
+        return None
+    except Exception as error:  # the network, a missing token, a repository private for now
+        print(f"fidopt: KonfAI Scout's published reports could not be read ({type(error).__name__}): "
+              "only this machine's are shown. Is HF_TOKEN set?", file=sys.stderr)
+        return None
+
+
+def _send_reports(folder: Path) -> list[Path]:
+    """Send KonfAI Scout's reports of ``folder`` to the hub, each report replacing that of its case, and return their
+    folders. A report names the files it read by their paths on this machine: their file names are sent instead."""
+    found = [path.parent for path in sorted(folder.glob("*/*/*.scout/*/report.json"))]
+    if not found:
+        return []
+    with tempfile.TemporaryDirectory() as scratch:
+        for case in found:
+            copy = shutil.copytree(case, Path(scratch) / case.relative_to(folder))
+            report = json.loads((case / "report.json").read_text())
+            local = [held.get("path") for held in report["case"]["inputs"].values()] + [report.get("transcript_path")]
+            for name in ("report.json", "report.md"):
+                if (copy / name).exists():
+                    text = (copy / name).read_text()
+                    for path in sorted(filter(None, local), key=len, reverse=True):
+                        text = text.replace(path, Path(path).name)
+                    (copy / name).write_text(text)
+        _upload(Path(scratch), f"{len(found)} reports of KonfAI Scout", "scout")
+    return found
 
 
 def _read(path: Path, columns: list[str]) -> list[dict]:
@@ -151,8 +193,9 @@ def _same(a: object, b: object) -> bool:
 
 
 def publish(folder: Path | None = None, drop: bool = False, pin: bool = True) -> str:
-    """Send the rows of ``folder`` (this machine's) to the hub, over what it holds, a row replacing that of its case.
-    The tables are read back from the commit and compared before anything is pinned or removed. Returns the revision."""
+    """Send the rows of ``folder`` (this machine's) to the hub, over what it holds, a row replacing that of its case,
+    and KonfAI Scout's reports of those results before them, so that the revision pinned holds both. The tables are
+    read back from the commit and compared before anything is pinned or removed. Returns the revision."""
     if "FIDOPT_RESULTS" in os.environ:  # rows kept apart (a tuning's, a study's) are not the benchmark's
         raise SystemExit("FIDOPT_RESULTS is set: these rows are kept apart from the benchmark's and are never published")
     folder = folder or results()
@@ -161,6 +204,7 @@ def publish(folder: Path | None = None, drop: bool = False, pin: bool = True) ->
         raise SystemExit(f"no rows to publish under {folder}")
     held, recorded = _hub(None)
     merged, scored_as = {**held, **found}, {**recorded, **records}
+    sent = _send_reports(folder)
     with tempfile.TemporaryDirectory() as scratch:
         write(merged, scored_as, Path(scratch))
         at = _upload(Path(scratch), f"{len(found)} rows of {len(files)} files")
@@ -174,6 +218,11 @@ def publish(folder: Path | None = None, drop: bool = False, pin: bool = True) ->
     if drop:
         for path in files:
             path.unlink()
+        for case in sent:
+            shutil.rmtree(case)
+        for kept in {case.parent for case in sent}:
+            if not any(kept.iterdir()):
+                kept.rmdir()
         for method in {path.parent for path in files}:
             if not any(method.iterdir()):
                 shutil.rmtree(method)

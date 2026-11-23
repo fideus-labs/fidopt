@@ -143,7 +143,7 @@ const PLACES_LEGEND = `<div class="legend"><span><i style="background:var(--acce
 // A dataset's results: grouped by what the numbers say, no registration under them; apart, the results run with a
 // challenge's settings, and folded, those that are not ranked (pairs still missing, a failure everywhere). An older
 // run of a method, once a later one is ranked, is not shown: a board says where a method stands, not where it stood.
-// KonfAI Scout's reports on a method's results of a dataset, or on one of its cases (a build with --inspections): a
+// KonfAI Scout's reports on a method's results of a dataset, or on one of its cases: a
 // result is read once a structure, so a case may have several.
 const readBy = (dataset, method, name) => (D.scout ?? []).filter(r => r.dataset === dataset && r.method === method && (name == null || r.case === name));
 // The same reports over several datasets: a leaderboard's (`scope`: its name, a dataset's, or datasets joined by +).

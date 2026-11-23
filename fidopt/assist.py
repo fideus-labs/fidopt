@@ -1,6 +1,6 @@
 """A prompted method as the workbench's assistant: a reader clicks, the method draws.
 
-    fidopt site OUT --inspections --serve PORT --assist METHOD
+    fidopt site OUT --serve PORT --assist METHOD
 
 The site's workbench (web/bench.js, the Assist tool) sends the reader's prompts on a region: clicks, each positive or
 negative, or the box of Scout's remark, with the structure as it is drawn now. They go to the method as a step of the
