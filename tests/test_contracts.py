@@ -1095,10 +1095,10 @@ def test_training_takes_no_test_development_held_out_or_avoided_case():
             pass
 
 
-def test_scout_sees_a_test_case_on_its_images_and_the_output_alone():
-    """No truth reaches KonfAI Scout for a test case, whatever the case holds on disk; a development case's goes with it
-    (one of its dataset's development pairs, or a case of $FIDOPT_DEV that is not a test case). Each report has its counts
-    beside it. A fake Scout records what it is handed; without Scout, --scout stops before anything runs."""
+def test_scout_sees_every_case_with_its_truth_and_its_scores():
+    """KonfAI Scout is handed every case with its truth and its row's scores, a test case like a development one. Each
+    report has its counts beside it. A fake Scout records what it is handed; without Scout, --scout stops before
+    anything runs."""
     import types
     from fidopt import scout
     handed = {}
@@ -1106,12 +1106,14 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone():
     def inspect(case, chosen, out):
         handed[case.name] = (set(case.inputs), case.evaluation)
         out.mkdir(parents=True, exist_ok=True)
-        return case
+        return types.SimpleNamespace(to_dict=dict)
 
     fake = types.ModuleType("konfai_scout")
     fake.InspectionCase = lambda kind, name, inputs, labels, evaluation: types.SimpleNamespace(name=name, inputs=inputs, evaluation=evaluation)
     fake.inspect, fake.export = inspect, lambda report, level: {"level": level, "verdict": "acceptable", "counts": {}}
+    drawn = []  # the cases whose remarks were drawn for a reader, after their inspection
     with tempfile.TemporaryDirectory() as folder, mock.patch.dict(sys.modules, konfai_scout=fake), \
+            mock.patch.object(scout, "readers", lambda case, report, out: drawn.append(case.name)), \
             mock.patch.object(corpus, "REPOSITORY", Path(folder)), mock.patch.dict(os.environ, FIDOPT_RESULTS=f"{folder}/results", FIDOPT_WORK=folder):
         top = Path(folder)
         for name, info in {"Pairs": {"cases": ["t1"], "development": ["d1"]},
@@ -1136,18 +1138,19 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone():
                 cases = corpus.cases(dataset, names)
                 done = scout.inspect_outputs(dataset, {case: top / "out.nii.gz" for case in cases}, rows, "m", "box", "a config")
             assert all(json.loads((done / case.slug / "counts.json").read_text())["level"] == "counts" for case in cases)
+            assert drawn[-len(cases):] == [case.name for case in cases]
             return dict(handed)
 
         images, truth = {"fixed", "moving", "field"}, {"fixed_mask", "fixed_labels", "moving_labels", "fixed_landmarks", "moving_landmarks"}
-        for dev in (True, False):  # the development pairs: $FIDOPT_DEV's, or the descriptor's without it
+        for dev in (True, False):  # a test case like a development one: its truth, and its row's scores
             found = seen("test", "Pairs", ["t1", "d1"], dev)
-            assert found["t1"] == (images, None) and found["d1"] == (images | truth, {"tre": 2.0})
+            assert found["t1"] == (images | truth, {"tre": 1.0}) and found["d1"] == (images | truth, {"tre": 2.0})
         found = seen("dev", "Pairs", ["d2", "t1"])
-        assert found["d2"] == (images | truth, {"tre": 3.0}) and found["t1"] == (images, None)
+        assert found["d2"] == (images | truth, {"tre": 3.0}) and found["t1"] == (images | truth, {"tre": 1.0})
         found = seen("test", "Organs", ["t1/fixed", "d1/moving"])
-        assert found["t1/fixed"] == ({"image", "prediction"}, None) and found["d1/moving"][0] == {"image", "prediction", "mask", "truth"}
-        found = seen("test", "Synth", ["t1", "d1"])  # the target is the pair's other image, outside truth/: kept out by its role
-        assert found["t1"] == ({"source", "synthetic"}, None) and found["d1"][0] == {"source", "synthetic", "mask", "target"}
+        assert found["t1/fixed"][0] == found["d1/moving"][0] == {"image", "prediction", "mask", "truth"}
+        found = seen("test", "Synth", ["t1", "d1"])
+        assert found["t1"][0] == found["d1"][0] == {"source", "synthetic", "mask", "target"}
         assert (top / "results/box/m/Organs.scout/t1__fixed/counts.json").exists()
     with mock.patch.dict(sys.modules, konfai_scout=None):
         try:
@@ -1155,6 +1158,89 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone():
             raise AssertionError("--scout ran without Scout")
         except SystemExit as stopped:
             assert ".[scout]" in str(stopped)
+
+
+def test_what_a_reader_needs_is_kept_beside_a_report_and_a_retouch_goes_back_in_its_place():
+    """For each error Scout stands behind, scout.readers keeps its place drawn three ways and the region around it, as
+    the site's workbench reads it (web/bench.js): a header, the image, the reference's labels, the result's. A retouch
+    of that region, kept as the workbench sends it, is put back in the reference by proposals.write, voxel for voxel."""
+    import gzip
+
+    import pytest
+    pytest.importorskip("konfai_scout.planes", reason="the delivered KonfAI Scout (pyproject's scout extra)")
+    import SimpleITK as sitk
+    from konfai_scout import InspectionCase
+
+    from fidopt import proposals, scout, site
+
+    with tempfile.TemporaryDirectory() as folder:
+        top = Path(folder)
+        truth = np.zeros((30, 40, 50), np.uint8)
+        truth[10:20, 10:30, 10:40] = 3
+        paths = {}
+        for role, array in (("image", np.random.default_rng(0).normal(0, 50, truth.shape).astype(np.float32)), ("truth", truth),
+                            ("prediction", np.roll(truth, 2, axis=2))):
+            image = sitk.GetImageFromArray(array)
+            image.SetSpacing((1.0, 1.5, 2.0))
+            image.SetOrigin((-10.0, 5.0, 100.0))
+            sitk.WriteImage(image, str(top / f"{role}.nii.gz"))
+            paths[role] = str(top / f"{role}.nii.gz")
+        case = InspectionCase.from_dict({"task": "segmentation", "name": "c1", "inputs": paths, "labels": {"3": "liver"}})
+        report = {"case": {"task": "segmentation", "inputs": {role: {"path": path} for role, path in paths.items()}},
+                  "observations": [{"id": "o001", "kind": "suspected_error", "confidence": 0.7, "plane": "axial",
+                                    "box_mm": {"min": [0.0, 20.0, 120.0], "max": [30.0, 50.0, 140.0]}},
+                                   {"id": "o002", "kind": "suspected_error", "confidence": 0.2, "box_mm": {"min": [0, 20, 120], "max": [30, 50, 140]}}]}
+        kept = top / "results" / "box" / "m" / "Set.scout" / "c1"
+        kept.mkdir(parents=True)
+        (kept / "report.json").write_text(json.dumps(report))
+        assert scout.readers(case, report, kept) == 1  # the doubt at 0.2 is not asked of a reader
+        assert sorted(p.name for p in (kept / "judge").iterdir()) == ["o001-contours.png", "o001-image.png", "o001-prediction.png", "o001.region"]
+        region = gzip.decompress((kept / "judge" / "o001.region").read_bytes())
+        size = int.from_bytes(region[:4], "little")
+        head, n = json.loads(region[4:4 + size]), None
+        n = int(np.prod(head["shape"]))
+        assert head["labels"] == {"3": "liver"} and head["result"] and [layer["name"] for layer in head["layers"]] == ["image"]
+        assert len(region) == 4 + size + 2 * n + n + n
+        place = tuple(slice(start, start + side) for start, side in zip(head["start"], head["shape"]))
+        drawn = np.frombuffer(region, np.uint8, n, 4 + size + 2 * n).reshape(head["shape"])
+        assert (drawn == truth[place]).all()
+        retouched = drawn.copy()
+        retouched[0, 0, :5] = 3
+        changed = int((retouched != drawn).sum())
+        sent = json.dumps({"shape": head["shape"], "start": head["start"], "key": site.keyed(kept), "remark": "o001"}).encode()
+        out = top / "site"
+        (out / "proposals" / "Set" / "c1" / "p1").mkdir(parents=True)
+        (out / "proposals" / "Set" / "c1" / "p1" / "file.bin").write_bytes(len(sent).to_bytes(4, "little") + sent + retouched.tobytes())
+        (out / "proposals" / "index.jsonl").write_text(json.dumps({"id": "p1", "dataset": "Set", "case": "c1", "kind": "retouch", "file": "retouch.bin", "status": "proposed"}) + "\n")
+        with mock.patch.dict(os.environ, {"FIDOPT_RESULTS": str(top / "results")}):
+            written = sitk.ReadImage(str(proposals.write(out, "p1", top / "new.nii.gz")))
+        assert changed and int((sitk.GetArrayFromImage(written) != truth).sum()) == changed
+        assert written.GetSpacing() == (1.0, 1.5, 2.0) and written.GetOrigin() == (-10.0, 5.0, 100.0)
+        assert proposals.settle(out, "p1", "accepted")["status"] == "accepted"
+
+        # the workbench's assistant: a reader's clicks on that region become a step of the prompted contract
+        import types
+        asked = []
+
+        class Session:
+            def __init__(self, *given):
+                pass
+
+            def step(self, message, timeout):
+                asked.append(message)
+                sitk.WriteImage(sitk.Cast(sitk.ReadImage(message["image"]) * 0 + 1, sitk.sitkUInt8), message["out"])
+                return None, 0.0
+
+        prompted = types.ModuleType("fidopt.prompted")
+        prompted.Session = Session
+        with mock.patch.dict(sys.modules, {"fidopt.prompted": prompted}):
+            from fidopt.assist import Assistant
+            clicks = [{"at": [1, 2, 3], "positive": True}, {"at": [4, 5, 6], "positive": False}]
+            mask = Assistant("m").step(kept / "judge" / "o001.region", {"clicks": clicks}, retouched.tobytes())
+        target = asked[0]["targets"][0]  # (z, y, x) on the workbench, (i, j, k) in the contract; the first click is its point
+        assert target["point"] == [3, 2, 1] and target["clicks"] == [{"at": [6, 5, 4], "positive": False}]
+        assert asked[0]["protocol"] == "click" and asked[0]["previous"] and len(mask) == n and set(mask) == {1}
+        assert sitk.ReadImage(asked[0]["image"]).GetSize() == tuple(head["shape"][::-1])
 
 
 def test_a_case_scout_has_not_inspected_is_run_again():
