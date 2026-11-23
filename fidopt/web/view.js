@@ -66,14 +66,15 @@ const SECTIONS = [{to: () => inTask ?? "registration", text: "Leaderboards", her
   {to: () => inTask ? `datasets/${inTask}` : "datasets", text: "Datasets", here: ["datasets"]},
   {to: () => inTask ? `methods/${inTask}` : "methods", text: "Methods", here: ["methods", "method"]},
   {to: () => inTask ? `scout/${inTask}` : "scout", text: "Inspection", here: ["scout", "reports", "reference", "retouch"]},
+  {to: () => "contribute", text: "Contribute", here: ["contribute", "me", "submit"]},
   {to: () => "about", text: "About", here: ["about"]}];
 const topnav = page => SECTIONS.map(s => `<a href="#/${s.to()}"${s.here.includes(page) ? ` aria-current="page"` : ""}>${s.text}</a>`).join("")
   + `<a href="${LINKS.docs}" rel="noopener">Docs</a>`;
 // The tabs of the three tasks, under a section's title: the same on every section, each with what it holds there.
 // `every` names the tab of all the tasks together, where a section has one (no ranking mixes two tasks).
-const taskTabs = (task, link = t => `#/${t}`, count = null, every = "") => `<nav class="switch tabs" aria-label="Task">${
+const taskTabs = (task, link = t => `#/${t}`, count = null, every = "") => `<nav class="tabs" aria-label="Task">${
   [...(every ? [["all", every]] : []), ...Object.entries(TASKS)].map(([t, text]) =>
-    `<a class="chip${t === task ? " on" : ""}" href="${esc(link(t))}"${t === task ? ` aria-current="page"` : ""}>${text}${count ? `<small>${count(t)}</small>` : ""}</a>`).join("")}</nav>`;
+    `<a href="${esc(link(t))}"${t === task ? ` aria-current="page"` : ""}>${text}${count ? `<small>${count(t)}</small>` : ""}</a>`).join("")}</nav>`;
 
 // The corpus by one of its facets: a bar a value, or one stacked bar; every part opens the datasets it counts.
 const TONES = 8;
@@ -95,22 +96,8 @@ const banner = (eyebrow, heading, lede, extra = "") => `<div class="sub"><div cl
   + (eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : "") + `<h1>${heading}</h1>`
   + (lede ? `<p class="lede">${lede}</p>` : "") + extra + `</div></div>`;
 
-// A task's leaderboards, one per kind of problem: the choice on the left of its pages. The open one lists its datasets;
-// the current page, a leaderboard or a dataset, is marked.
-function subnav(task, open, dataset) {
-  const at = (href, current, text) => `<a href="${esc(href)}"${current ? ` aria-current="page"` : ""}>${text}</a>`;
-  const datasets = list => `<ul>${list.map(d => `<li>${at(`#/dataset/${d}`, d === dataset, esc(SETS[d].title))}</li>`).join("")}</ul>`;
-  const item = t => `<li>${at(trackLink(t), t === open && !dataset, `${esc(TRACKS[t].title)}<span>${TRACKS[t].datasets.length}</span>`)}`
-    + (t === open ? datasets(TRACKS[t].datasets) : "") + `</li>`;
-  const group = (heading, items, tip) => items.length ? `<div><h2${attrs({title: tip})}>${heading}</h2><ul>${items.join("")}</ul></div>` : "";
-  const others = loose.filter(d => SETS[d].task === task);
-  return `<nav class="subnav" aria-label="${TASKS[task]} leaderboards">`
-    + group(TASKS[task], [`<li>${at(`#/${task}`, !open && !dataset, "Every problem")}</li>`, ...MAIN.filter(t => taskOf(t) === task).map(item)])
-    + group("Ranked apart", APART.filter(t => taskOf(t) === task).map(item), "A truth a program made, a known deformation, or one too thin to rank on: each leaderboard says why")
-    + group("Other datasets", others.length ? [datasets(others)] : [])
-    + `</nav>`;
-}
-const split = (nav, content) => `<div class="wrap"><div class="split">${nav}<div>${content}</div></div></div>`;
+// A page's sections, one under the other.
+const sections = content => `<div class="wrap"><div class="rows">${content}</div></div>`;
 
 // A note box, folded when it would push the results down.
 // What a page says only when asked: a quiet line that opens. The first sight of a page is what answers its question;

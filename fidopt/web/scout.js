@@ -19,6 +19,223 @@ let voted = null;  // read once; a browser that keeps nothing still counts the v
 const votes = () => { if (!voted) { try { voted = JSON.parse(localStorage.getItem(VOTES)) ?? {}; } catch { voted = {}; } } return voted; };
 const keepVotes = () => { try { localStorage.setItem(VOTES, JSON.stringify(voted)); } catch {} };
 let judging = null;  // the remark on the page
+// A reader plays under a name, asked once and kept in this browser: the host's record counts their points.
+// A point a remark settled (right, nothing wrong, the other side: "cannot tell" is an honest answer and earns none),
+// five a correction proposed, twenty more once it is accepted. A level is a count of points, named as readers are in
+// a reading study; the last one is the contributors' threshold.
+// The host says who a reader is. fidopt.io keeps accounts (worker.mjs, api/…): a reader signs in with Hugging Face or
+// GitHub, and their answers are kept under that account. A local `fidopt site --serve` has none and keeps the name a
+// reader types. `account`: not asked yet; null, a host without accounts; {} signed out; or the account signed in.
+const READER = "fidopt-reader", SESSION = "fidopt-session";
+let account;
+const stored = name => { try { return localStorage.getItem(name) ?? ""; } catch { return ""; } };
+const signed = (path, body) => fetch(path, {method: body === undefined ? "GET" : "POST", headers: {Authorization: `Bearer ${stored(SESSION)}`},
+                                             body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store"});
+async function whoami() {
+  if (account === undefined) try { const reply = await signed("api/me"); account = reply.status === 401 ? {} : reply.ok ? await reply.json() : null; } catch { account = null; }
+  return account;
+}
+const reader = () => account ? account.name ?? "" : stored(READER);
+const POINTS = {judged: 1, proposed: 5, accepted: 20, brought: 10, entered: 50};  // entered: a method or a dataset brought, once the benchmark holds it
+const LEVELS = [[0, "New reader"], [10, "Reader"], [100, "Second reader"], [500, "Adjudicator"], [2000, "Reference reader"]];
+const levelOf = points => LEVELS.findLast(([from]) => points >= from);
+const settles = answer => !!answer && answer !== "unsure";
+// A record the host keeps, one JSON line an entry: its lines, none when there is no record yet, null without a host.
+async function record(path) {
+  let reply;
+  try { reply = await fetch(path, {cache: "no-store"}); } catch { return null; }
+  if (reply.status === 404) return [];
+  if (!reply.ok) return null;
+  return (await reply.text()).split("\n").flatMap(line => { try { return line.trim() ? [JSON.parse(line)] : []; } catch { return []; } });
+}
+// The readers' board, from the host's records: each reader's remarks settled (their last answer to each), their
+// corrections proposed and accepted, their points; the most points first.
+async function readers() {
+  if (await whoami()) {  // an account's answers, and what it brought: one line a contributor
+    try {
+      const [judged, brought] = await Promise.all(["api/readers", "api/entries"].map(async path => (await fetch(path, {cache: "no-store"})).json()));
+      const board = new Map(judged.map(r => [r.account, {...r, methods: 0, datasets: 0}]));
+      for (const e of brought) { const line = board.get(e.account) ?? board.set(e.account, {account: e.account, provider: e.provider, name: e.by, judged: 0, proposed: 0, accepted: 0, points: 0, methods: 0, datasets: 0}).get(e.account);
+        line[`${e.kind}s`]++; line.points += POINTS.brought + (e.status === "accepted" ? POINTS.entered : 0); }
+      return [...board.values()].sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
+    } catch { return null; }
+  }
+  const [cast, sent] = await Promise.all([record("votes.jsonl"), record("proposals/index.jsonl")]);
+  if (!cast) return null;
+  const board = new Map(), of = name => board.get(name) ?? board.set(name, {name, answers: new Map(), proposed: 0, accepted: 0}).get(name);
+  for (const v of cast) if (v.by && SAID[v.vote] && !String(v.remark).includes("#")) of(v.by).answers.set(v.remark, v.vote);
+  for (const p of sent ?? []) if (p.by) { of(p.by).proposed++; if (p.status === "accepted") of(p.by).accepted++; }
+  return [...board.values()].map(({name, answers, proposed, accepted}) => { const judged = [...answers.values()].filter(settles).length;
+    return {name, judged, proposed, accepted, methods: 0, datasets: 0, points: POINTS.judged * judged + POINTS.proposed * proposed + POINTS.accepted * accepted}; })
+    .filter(r => r.points).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
+}
+// Where the reader stands, under the remark: their level, the way to the next, their place; or the name to play under.
+async function drawStanding() {
+  const host = pick("standing");
+  if (!host) return;
+  const who = await whoami(), name = reader(), here = encodeURIComponent(location.hash);
+  const board = name ? await readers() : null, at = board?.findIndex(r => r.name === name) ?? -1;
+  const points = at >= 0 ? board[at].points : Object.values(votes()).filter(settles).length, [, level] = levelOf(points), next = LEVELS.find(([from]) => points < from);
+  const from = levelOf(points)[0], ordinal = n => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10 < 4 ? n % 10 : 0]}`;
+  if (!pick("standing")) return;
+  host.innerHTML = `<div class="level"><b>${level}</b><span>${points} point${points === 1 ? "" : "s"}${at >= 0 ? ` · ${ordinal(at + 1)} of ${board.length} reader${board.length > 1 ? "s" : ""}` : ""}</span>`
+      + (next ? `<div class="to-next" role="progressbar" aria-valuemin="${from}" aria-valuemax="${next[0]}" aria-valuenow="${points}" aria-label="Points towards ${next[1]}"><i style="width:${(100 * (points - from) / (next[0] - from)).toFixed(1)}%"></i></div>`
+        + `<small>${next[0] - points} more to ${next[1]}</small>` : `<small>The last level: named among the benchmark's contributors.</small>`) + `</div>`
+    + (who ? `<div id="reader-form">${who.name ? `<span>You play as <b>${esc(who.name)}</b></span><button class="btn" type="button" id="sign-out">Sign out</button>`
+          : `<span>Sign in to keep your points on the readers' board</span><a class="btn" href="api/login/hf?back=${here}">Hugging Face</a><a class="btn" href="api/login/github?back=${here}">GitHub</a>`}`
+        + `<a class="quiet" href="#/contribute">The contributors' board</a></div>`
+      : `<form id="reader-form"><label>${name ? "You play as" : "Play under a name: your points count on the readers' board"} <input type="text" name="by" value="${esc(name)}" placeholder="Your name or Hugging Face account" autocomplete="name" required></label>`
+        + `<button class="btn" type="submit">${name ? "Change" : "Play"}</button><a class="quiet" href="#/contribute">The contributors' board</a></form>`)
+    + (name && board === null ? `<p class="small">This copy of the site keeps no record: the points shown are this browser's.</p>` : "");
+}
+function keepReader(form) {
+  try { localStorage.setItem(READER, form.elements.by.value.trim().slice(0, 120)); } catch {}
+  drawStanding(); drawReaders(); drawAccount(); drawMe();
+}
+function signOut() {
+  try { localStorage.removeItem(SESSION); } catch {}
+  account = {};
+  drawStanding(); drawReaders(); drawUsers(); drawEntry(); drawAccount(); drawMe();
+}
+// Who runs the benchmark: the accounts whose command line reports its uses (fidopt login), the most calls first.
+async function drawUsers() {
+  const host = pick("users");
+  if (!host) return;
+  const who = await whoami();
+  if (!who) { host.closest("section").hidden = true; return; }  // a host without accounts counts no use
+  let board = null;
+  try { const reply = await fetch("api/users", {cache: "no-store"}); board = reply.ok ? await reply.json() : null; } catch {}
+  if (!pick("users")) return;
+  host.innerHTML = (!board ? `<p class="small">The users' board cannot be read just now.</p>` : !board.length ? `<div class="teach"><p>No use counted yet. The command line reports its runs once it holds your key.</p></div>`
+    : scroll(`<thead><tr><th class="c">#</th><th>Account</th><th class="n">Calls</th><th class="n">Datasets</th><th class="n">Cases</th><th>Last use</th></tr></thead><tbody>${board.map((u, i) =>
+      `<tr${u.account === who.account ? ` class="me"` : ""}><td class="c">${pos(i + 1)}</td><td class="name">${esc(u.name)}${tag(u.provider === "hf" ? "Hugging Face" : "GitHub")}${u.account === who.account ? tag("you") : ""}</td>`
+      + `<td class="n"><b>${u.calls}</b></td><td class="n">${u.datasets}</td><td class="n">${u.cases}</td><td class="small">${esc((u.last ?? "").slice(0, 10))}</td></tr>`).join("")}</tbody>`))
+    + (who.name ? `<p class="small">To have your own runs counted: <button class="chip" type="button" id="show-key">Show my key</button> <code id="my-key"></code></p>`
+      : `<p class="small">Sign in, above, to get the key that counts your own runs.</p>`);
+}
+// The account, in the bar's corner on every page: "Sign in", or the reader's picture and name; it opens their page.
+const face = (who, size = 26) => who.avatar ? `<img src="${esc(who.avatar)}" alt="" width="${size}" height="${size}">` : `<i aria-hidden="true">${esc((who.name || "?")[0].toUpperCase())}</i>`;
+async function drawAccount() {
+  const host = pick("account");
+  if (!host) return;
+  const who = await whoami(), name = reader();
+  host.innerHTML = name ? `${face(who ?? {name})}<span>${esc(name)}</span>` : "Sign in";
+  host.classList.toggle("in", !!name);
+}
+// What a reader has done, as marks to earn: each says what earns it, and is lit once earned.
+const MARKS = [["First remark", "Settle a remark of Scout", m => m.judged >= 1],
+  ...LEVELS.slice(1).map(([from, name], i, all) => [name, `${from.toLocaleString("en")} points${i === all.length - 1 ? ": named among the benchmark's contributors" : ""}`, m => m.points >= from]),
+  ["A reference questioned", "Propose a correction to a reference", m => m.proposed >= 1], ["A reference corrected", "Have a correction accepted", m => m.accepted >= 1],
+  ["First run", "Have a run of the benchmark counted (fidopt login)", m => m.calls >= 1], ["A hundred runs", "100 runs counted", m => m.calls >= 100],
+  ["A method brought", "Bring a method to the boards", m => m.methods >= 1], ["A dataset brought", "Bring a dataset to the corpus", m => m.datasets >= 1]];
+// A reader's own page (#/me): who they are here, their level and the way to the next, their marks, what they brought.
+async function drawMe() {
+  const host = pick("me");
+  if (!host) return;
+  const who = await whoami(), name = reader(), here = encodeURIComponent("#/me");
+  if (!name) {
+    host.innerHTML = who ? `<div class="teach"><p>Sign in to keep your points, your marks and what you bring under one account.</p>`
+        + `<p class="actions"><a class="btn primary" href="api/login/hf?back=${here}">Sign in with Hugging Face</a><a class="btn" href="api/login/github?back=${here}">Sign in with GitHub</a></p></div>`
+      : `<div class="teach"><p>This copy of the site has no accounts: it keeps the name you type, in this browser.</p></div>`
+        + `<form id="reader-form"><label>Your name <input type="text" name="by" placeholder="Your name or Hugging Face account" autocomplete="name" required></label><button class="btn primary" type="submit">Play</button></form>`;
+    return;
+  }
+  const get = async path => { try { const reply = await fetch(path, {cache: "no-store"}); return reply.ok ? await reply.json() : []; } catch { return []; } };
+  const [board, users, brought] = await Promise.all([readers(), who ? get("api/users") : [], who ? get("api/entries") : []]);
+  if (!pick("me")) return;
+  const mine = (board ?? []).find(r => r.name === name) ?? {judged: 0, proposed: 0, accepted: 0, points: 0}, own = brought.filter(e => e.account === who?.account);
+  const m = {...mine, calls: users.find(u => u.account === who?.account)?.calls ?? 0, methods: own.filter(e => e.kind === "method").length, datasets: own.filter(e => e.kind === "dataset").length};
+  const [from, level] = levelOf(m.points), next = LEVELS.find(([at]) => m.points < at), place = (board ?? []).findIndex(r => r.name === name);
+  host.innerHTML = `<div class="me-head">${face(who ?? {name}, 72)}<div><h2>${esc(name)}</h2><p class="small">${who ? `${who.provider === "hf" ? "Hugging Face" : "GitHub"} account` : "A name kept in this browser"}`
+      + `${place >= 0 ? ` · ${place + 1}${["th", "st", "nd", "rd"][(place + 1) % 100 > 10 && (place + 1) % 100 < 14 ? 0 : (place + 1) % 10 < 4 ? (place + 1) % 10 : 0]} of ${board.length} readers` : ""}</p></div>`
+      + `<div class="level"><b>${level}</b><span>${m.points} point${m.points === 1 ? "" : "s"}</span>${next ? `<div class="to-next"><i style="width:${(100 * (m.points - from) / (next[0] - from)).toFixed(1)}%"></i></div><small>${next[0] - m.points} more to ${next[1]}</small>` : ""}</div></div>`
+    + `<ul class="figures"><li><b>${m.judged}</b><span>remarks settled</span></li><li><b>${m.proposed}</b><span>corrections proposed</span></li><li><b>${m.accepted}</b><span>accepted</span></li>`
+      + (who ? `<li><b>${m.calls}</b><span>runs counted</span></li><li><b>${own.length}</b><span>methods and datasets brought</span></li>` : "") + `</ul>`
+    + `<h3>Marks</h3><ul class="marks">${MARKS.filter(([, , , ]) => true).filter(([title]) => who || !/run|brought/i.test(title)).map(([title, how, earned]) =>
+        `<li class="${earned(m) ? "on" : ""}"><b>${title}</b><span>${how}</span></li>`).join("")}</ul>`
+    + `<p class="actions"><a class="btn primary" href="#/scout">Judge a remark</a><a class="btn" href="#/contribute">The contributors' boards</a>`
+      + (who ? `<button class="btn" type="button" id="show-key">Show my key</button><button class="btn" type="button" id="sign-out">Sign out</button>` : "") + `</p><p class="small"><code id="my-key"></code></p>`;
+  host.querySelectorAll(".figures li").forEach(li => li.classList.add("in"));
+}
+pages.me = () => banner("", "Your account", "Your points, your marks, and what you brought to the benchmark.") + `<div class="wrap scout"><section><div id="me"><p class="small">Reading…</p></div></section></div>`;
+
+// A method or a dataset is brought under an account (worker.mjs, api/entry): the Submit pages ask for the sign-in,
+// then for its name and where it is. A host without accounts has no such form: there, the pages only say how.
+async function drawEntry() {
+  const host = pick("entry");
+  if (!host) return;
+  const who = await whoami(), kind = host.dataset.kind, here = encodeURIComponent(location.hash);
+  if (!pick("entry")) return;
+  if (!who) { host.closest("section").hidden = true; return; }
+  host.innerHTML = !who.name ? `<div id="reader-form"><span>Sign in to bring a ${kind}: it stands on the site under the account that brought it</span>`
+      + `<a class="btn" href="api/login/hf?back=${here}">Hugging Face</a><a class="btn" href="api/login/github?back=${here}">GitHub</a></div>`
+    : `<form class="proposal" id="entry-form" data-kind="${kind}"><label>Its name <input type="text" name="name" required maxlength="80" placeholder="${kind === "method" ? "As it should read on the boards" : "The dataset's title"}"></label>`
+      + `<label>${kind === "method" ? "Where its code or its app is, and how it runs" : "Where it is published, its licence, who made the annotations"} <textarea name="about" required rows="4" minlength="10" maxlength="2000"></textarea></label>`
+      + `<div class="actions"><button class="btn primary" type="submit">Bring this ${kind} as ${esc(who.name)}</button></div><p class="small" id="entry-state" role="status"></p></form>`;
+}
+async function sendEntry(form) {
+  const state = pick("entry-state");
+  state.textContent = "Sending…";
+  try {
+    const reply = await signed("api/entry", {kind: form.dataset.kind, name: form.elements.name.value, about: form.elements.about.value});
+    state.innerHTML = reply.ok ? `<b>Kept</b>, under your account. It waits for the maintainers; <a href="#/contribute">what was brought so far</a>.` : esc((await reply.json()).error ?? "Not kept.");
+    if (reply.ok) form.reset();
+  } catch { state.textContent = "Not kept: the host did not answer."; }
+}
+async function drawEntries() {
+  const host = pick("entries");
+  if (!host) return;
+  const who = await whoami();
+  if (!who) { host.closest("section").hidden = true; return; }
+  let list = null;
+  try { const reply = await fetch("api/entries", {cache: "no-store"}); list = reply.ok ? await reply.json() : null; } catch {}
+  if (!pick("entries")) return;
+  host.innerHTML = !list ? `<p class="small">What was brought cannot be read just now.</p>` : !list.length ? `<div class="teach"><p>Nothing brought yet. <a href="#/submit">Submit</a> a method or a dataset: it is listed here under your account.</p></div>`
+    : scroll(`<thead><tr><th>Account</th><th>What</th><th>Name</th><th>About</th><th>Status</th><th>Since</th></tr></thead><tbody>${list.map(e =>
+      `<tr><td class="name">${esc(e.by)}${tag(e.provider === "hf" ? "Hugging Face" : "GitHub")}</td><td>${esc(e.kind)}</td><td class="name">${esc(e.name)}</td><td class="small wide">${esc(e.about)}</td>`
+      + `<td>${tag(e.status, {accepted: "", rejected: "bad"}[e.status] ?? "warn")}${who.admin ? ["accepted", "rejected", "proposed"].filter(to => to !== e.status).map(to =>  // a maintainer decides here
+          ` <button class="chip" type="button" data-settle="${to}" data-kind="${esc(e.kind)}" data-name="${esc(e.name)}">${{accepted: "Accept", rejected: "Reject", proposed: "Reopen"}[to]}</button>`).join("") : ""}</td>`
+      + `<td class="small">${esc(e.at.slice(0, 10))}</td></tr>`).join("")}</tbody>`);
+}
+async function settleEntry(button) {
+  await signed("api/settle", {kind: button.dataset.kind, name: button.dataset.name, status: button.dataset.settle}).catch(() => {});
+  drawEntries(); drawReaders(); drawStanding();
+}
+async function showKey() {
+  try { const {key} = await (await signed("api/key", {})).json(); pick("my-key").textContent = `fidopt login ${key}`; } catch { pick("my-key").textContent = "The key could not be made just now."; }
+}
+// The contributors' board (#/contribute).
+async function drawReaders() {
+  const host = pick("readers");
+  if (!host) return;
+  const board = await readers(), me = reader();
+  if (!pick("readers")) return;
+  host.innerHTML = !board ? `<p class="small">This copy of the site keeps no record of its readers: the board needs a host that does.</p>`
+    : !board.length ? `<div class="teach"><p>Nobody has a point yet. <a href="#/scout">Judge a remark</a> under your name and you open the board.</p></div>`
+    : scroll(`<thead><tr><th class="c">#</th><th>Contributor</th><th>Level</th><th class="n">Points</th><th class="n">Remarks judged</th><th class="n">Corrections</th><th class="n">Accepted</th>`
+        + `<th class="n">Methods</th><th class="n">Datasets</th></tr></thead><tbody>${board.map((r, i) =>
+      `<tr${r.name === me ? ` class="me"` : ""}><td class="c">${pos(i + 1)}</td><td class="name">${esc(r.name)}${r.provider ? tag(r.provider === "hf" ? "Hugging Face" : "GitHub") : ""}${r.name === me ? tag("you") : ""}</td><td>${levelOf(r.points)[1]}</td>`
+      + `<td class="n"><b>${r.points}</b></td><td class="n">${r.judged}</td><td class="n">${r.proposed}</td><td class="n">${r.accepted}</td><td class="n">${r.methods}</td><td class="n">${r.datasets}</td></tr>`).join("")}</tbody>`);
+}
+// The ways to contribute, each with what it earns, and those who do (#/contribute).
+const WAYS = [["Judge KonfAI Scout", "Scout writes where a result is wrong. Say whether it is right, one remark at a time.", `${POINTS.judged} point a remark settled`],
+  ["Correct a reference", "A method is scored against a reference, and some are wrong. Say where, or draw it again.", `${POINTS.proposed} points, ${POINTS.accepted} more once accepted`],
+  ["Bring a method", "Results, a KonfAI app or a container: scored by the same code, on the same cases.", `${POINTS.brought} points, ${POINTS.entered} more once on the boards`],
+  ["Bring a dataset", "Images anyone can get, with what checks a result and a licence that lets others use it.", `${POINTS.brought} points, ${POINTS.entered} more once in the corpus`]];
+pages.contribute = () => banner("", "Contribute", "Four ways to make the benchmark better, and those who do.")
+  + `<div class="wrap scout"><section><div class="ways">${WAYS.map(([title, what, earns]) =>
+      `<div><h3>${title}</h3><p>${what}</p><span class="earns">${earns}</span></div>`).join("")}</div>
+      <div class="actions"><a class="btn primary" href="#/scout">Judge a remark</a><a class="btn" href="#/submit">Submit a correction, a method or a dataset</a></div></section>
+    <section><h2>Contributors <span class="dim">The most points first.</span></h2>
+      <div class="standing" id="standing"></div><div id="readers"><p class="small">Reading…</p></div>
+      ${fold("How points are counted", `<p class="small">${POINTS.judged} point for a remark you settle: Scout is right, nothing is wrong, or the other side is wrong. “Cannot tell” is an honest answer and earns none, and changing an answer earns nothing twice. `
+        + `${POINTS.proposed} points for a correction you propose to a reference, and ${POINTS.accepted} more once it is accepted. ${POINTS.brought} points for a method or a dataset you bring, and ${POINTS.entered} more once the benchmark holds it.</p>`
+        + `<p class="small">${LEVELS.slice(1).map(([from, name]) => `<b>${name}</b> from ${from} points`).join(", ")}. A reference reader is named among the benchmark's contributors.</p>`)}</section>
+    <section><h2>Methods and datasets <span class="dim">What each account brought, the latest first.</span></h2><div id="entries"><p class="small">Reading…</p></div></section>
+    <section><h2>Users <span class="dim">The accounts whose command line reports its runs: the most calls first.</span></h2><div id="users"><p class="small">Reading…</p></div>
+      ${fold("What a counted run sends", `<p class="small">After <code>fidopt login KEY</code>, each <code>fidopt run</code>, <code>score</code>, <code>tune</code> and <code>submit</code> tells fidopt.io that it ran: the command, the dataset and the number of cases named. No method, no path, no result. <code>fidopt logout</code> stops it; without a key nothing is sent.</p>`)}</section></div>`;
+// Who wrote these reports: the model, the version of KonfAI Scout and of its prompt, as each report records them.
+const writers = list => [...new Set(list.map(r => [r.model, r.scout && `KonfAI Scout ${r.scout}`, r.prompt && `prompt ${r.prompt}`].filter(Boolean).join(", ")).filter(Boolean))].join("; ") || "a vision model";
 // What a reader reviews: the task they are in (view.js, the tabs every section has), or the three together.
 let reviewing = null;
 const ofTask = task => REMARKS.filter(r => r.result.task === task);
@@ -78,6 +295,9 @@ function judgeCard() {
         <p class="tags">${tag(remark.defect.replaceAll("_", " "))}${tag(remark.severity)}${tag(`confidence ${remark.confidence}`, "", "How sure Scout says it is, from 0 to 1")}</p></header>
       <p class="claim">${esc(remark.text)}</p>
       ${drawn.length ? `<div class="shots three">${drawn.map(mode => shot(remark.judge[mode], PLACE[mode])).join("")}</div>` : ""}
+      ${result.volumes?.length || remark.judge?.whole ? `<div class="context">`
+        + (result.volumes?.length ? `<button class="btn" type="button" data-whole>Open the whole case in 3D</button>` : "")
+        + (remark.judge?.whole ? `<details class="shots-more"><summary>The whole slice</summary><div class="shots whole">${shot(remark.judge.whole, "The whole slice the yellow box lies in")}</div></details>` : "") + `</div>` : ""}
       ${seen.length ? `<div class="looked"><h3>What Scout looked at</h3><div class="shots strip">${seen.slice(0, 3).join("")}</div>`
         + (seen.length > 3 ? `<details class="shots-more"><summary>${seen.length - 3} more of its views</summary><div class="shots strip">${seen.slice(3).join("")}</div></details>` : "") + `</div>`
         : drawn.length ? "" : `<p class="small">No view of this remark was kept.</p>`}
@@ -126,7 +346,7 @@ pages.reports = (scope, method) => {
   const groups = Object.entries(Object.groupBy(list, r => r.dataset)).sort((a, b) => defective(b[1]) - defective(a[1]));  // where Scout found the most first
   return banner(back, method ? `What Scout wrote on ${esc(title(method, list[0].dataset))}` : "What Scout wrote",
       `KonfAI Scout, a vision model, read ${list.length} result${list.length > 1 ? "s" : ""}${method ? " of this method" : ""} on ${esc(where)}: it calls <b>${bad}</b> defective and wrote ${errors} error${errors === 1 ? "" : "s"}. `
-      + `<a href="#/scout">Say whether it is right.</a>`)
+      + `<a href="#/scout">Say whether it is right.</a> <span class="dim">Written by ${esc(writers(list))}.</span>`)
     + `<div class="wrap scout">${groups.map(([dataset, results]) => `<section><h2>${SETS[dataset] ? setLink(dataset) : esc(dataset)} `
       + `<span class="dim">${defective(results)} of ${results.length} called defective.</span></h2>`
       + `<div class="inspections">${results.filter(told).toSorted((x, y) => (y.verdict === "defective") - (x.verdict === "defective")).map(line).join("")}`
@@ -138,29 +358,61 @@ pages.scout = name => {
   enter(name);
   reviewing = inTask;
   if (judging && reviewing && judging.result.task !== reviewing) judging = null;
-  const of = reviewing ? ` on ${TASKS[reviewing].toLowerCase()}` : "", wrote = [...new Set(readOf().map(r => r.model).filter(Boolean))].join(", ") || "a vision model";
+  const of = reviewing ? ` on ${TASKS[reviewing].toLowerCase()}` : "", wrote = writers(readOf());
   return banner("", "Is the inspector right?", "KonfAI Scout, a vision model, reads each result and writes where it is wrong. Say whether it is right, one remark at a time.",
-      `<span id="review-tabs">${reviewTabs()}</span>`)
+      `<div id="review-tabs">${reviewTabs()}</div>`)
     + `<div class="wrap scout"><section aria-label="A remark to judge"><div id="judging">${judgeCard()}</div></section>
-      <section><h2>So far <span class="dim">Your judgements${of}, kept in this browser.</span></h2><div id="scout-figures">${scoutFigures()}</div></section>
+      <section><h2>So far <span class="dim">Your judgements${of}, kept in this browser.</span></h2><div class="standing" id="standing"></div><div id="scout-figures">${scoutFigures()}</div></section>
       <section>${fold(`By method: what Scout wrote${of}, and what you made of it`, `<div id="scout-table">${scoutTable()}</div>`
         + `<p class="small">A method's name opens its reports. A remark counts when Scout gives it a confidence of ${CREDIBLE} or more; a result is called defective when one of its errors is major. The reports were written by ${esc(wrote)}.</p>`)}
-        <p class="small">A reference can be wrong too: <a href="#/reference">propose a correction</a>.</p></section></div>`;
+</section></div>`;
 };
+
+// The whole case of the remark on the card, in the site's viewer (viewer.js: NiiVue), three planes to walk through,
+// opened on the remark's place. Blind: the dialog shows the images and nothing of whose they are. The files come from
+// a host that holds them (`volume`); elsewhere the dialog says so.
+const GREYS = {image: "Image", fixed: "Fixed image", moving: "Moving image", source: "Source", synthetic: "Synthetic image", target: "Target"};
+const MAPS = {prediction: ["The result", "red"], truth: ["The reference", "green"]};
+async function openWhole() {
+  if (!judging) return;
+  const {result, remark} = judging, dialog = pick("look"), bar = pick("look-whole"), url = role => `volume?${new URLSearchParams({key: result.key, role})}`;
+  const greys = Object.keys(GREYS).filter(role => result.volumes.includes(role)), maps = Object.keys(MAPS).filter(role => result.volumes.includes(role));
+  dialog.classList.add("blind"); look.left = true;  // closed, it leaves the address alone and gives the dialog back as it was
+  pick("look-set").textContent = TASKS[result.task]; pick("look-title").textContent = "The whole case";
+  bar.hidden = false;
+  bar.innerHTML = (greys.length > 1 ? `<div class="seg" role="group" aria-label="Image">${greys.map((role, i) => `<button type="button" data-shows="${i}"${i ? "" : ` class="on"`}>${GREYS[role]}</button>`).join("")}</div>` : "")
+    + maps.map(role => `<label><input type="checkbox" data-draws="${role}" checked> ${MAPS[role][0]} <i style="background:${MAPS[role][1] === "red" ? "#e5533d" : "#3ec46d"}"></i></label>`).join("")
+    + `<button class="chip" type="button" data-place>Back to the yellow box</button><span class="small" id="whole-state">Reading the images…</span>`;
+  if (!dialog.open) dialog.showModal();
+  try {
+    const nv = await engine();
+    await nv.loadVolumes([...greys.map((role, i) => ({url: url(role), name: `${role}.nii.gz`, opacity: i ? 0 : 1})),
+                          ...maps.map(role => ({url: url(role), name: `${role}.nii.gz`, colormap: MAPS[role][1], cal_min: 0.5, cal_max: 1, opacity: 0.45}))]);
+    const place = () => { if (remark.box) {  // the box's centre: Scout speaks in LPS millimetres, NiiVue in RAS
+      const c = [0, 1, 2].map(i => (remark.box.min[i] + remark.box.max[i]) / 2); nv.scene.crosshairPos = nv.mm2frac([-c[0], -c[1], c[2]]); nv.drawScene(); } };
+    place();
+    pick("whole-state").textContent = "Scroll through the slices; right drag changes the window.";
+    bar.onclick = event => { const b = event.target;
+      if (b.dataset.shows != null) { greys.forEach((_, i) => nv.setOpacity(i, +(i === +b.dataset.shows))); bar.querySelectorAll("[data-shows]").forEach(x => x.classList.toggle("on", x === b)); }
+      if (b.dataset.draws) nv.setOpacity(greys.length + maps.indexOf(b.dataset.draws), b.checked ? 0.45 : 0);
+      if ("place" in b.dataset) place(); };
+  } catch (error) { pick("whole-state").textContent = "The whole case cannot be read here: this copy of the site does not hold its images."; }
+}
 
 // A vote: kept here, sent to the host. The result's name is said at last, the answer can still be changed, and
 // Enter moves on.
 function vote(answer) {
   if (!judging || !SAID[answer]) return;
-  const {result, id} = judging, said = votes();
+  const {result, id} = judging, said = votes(), gained = settles(answer) && !settles(said[id]) ? POINTS.judged : 0;
   said[id] = answer;
   keepVotes();
-  fetch("vote", {method: "POST", body: JSON.stringify({remark: id, vote: answer, at: new Date().toISOString()})}).catch(() => {});
+  (account ? signed("api/vote", {remark: id, vote: answer}) : fetch("vote", {method: "POST", body: JSON.stringify({remark: id, vote: answer, by: reader(), at: new Date().toISOString()})}))
+    .then(drawStanding, drawStanding);
   document.querySelectorAll("#judge [data-vote]").forEach(b => { b.classList.toggle("on", b.dataset.vote === answer); b.setAttribute("aria-pressed", b.dataset.vote === answer); });
   document.querySelector("#judge [data-skip]").hidden = true;
   const told = pick("told"), stage = `#/retouch/${esc(result.key)}/${esc(judging.remark.id)}`;
   told.hidden = false;
-  told.innerHTML = `<p>This was <b>${spaced(result.method)}</b> on ${SETS[result.dataset] ? setLink(result.dataset) : esc(result.dataset)}, case ${esc(result.case)}.</p>`
+  told.innerHTML = `<p>${gained ? `<span class="gain">+${gained} point</span>` : ""}This was <b>${spaced(result.method)}</b> on ${SETS[result.dataset] ? setLink(result.dataset) : esc(result.dataset)}, case ${esc(result.case)}.</p>`
     + `<div class="actions"><button class="btn primary" type="button" id="next-remark">Next remark ${KEYCAP("Enter")}</button>`
     + (judging.remark.region ? `<a class="btn" href="${stage}">${result.task === "synthesis" ? "Check the target against the source" : faultsReference(judging.remark, answer) ? "Retouch the reference" : "Open on the workbench"}</a>` : "")
     + `<a class="quiet" href="#/reference/${esc(result.dataset)}/${esc(slug(result.case))}">or send a corrected file</a></div>`;
@@ -194,12 +446,7 @@ const CORRECTS = {
 
 // The corrections already proposed here, read from the host's record when it keeps one.
 async function proposed(dataset, name) {
-  let reply;
-  try { reply = await fetch("proposals/index.jsonl", {cache: "no-store"}); } catch { return null; }
-  if (reply.status === 404) return [];  // no record yet: nothing was proposed
-  if (!reply.ok) return null;
-  const lines = (await reply.text()).split("\n").flatMap(line => { try { return line.trim() ? [JSON.parse(line)] : []; } catch { return []; } });
-  return lines.filter(p => (!dataset || p.dataset === dataset) && (!name || slug(p.case ?? "") === slug(name))).reverse();
+  return (await record("proposals/index.jsonl"))?.filter(p => (!dataset || p.dataset === dataset) && (!name || slug(p.case ?? "") === slug(name))).reverse() ?? null;
 }
 const proposedTable = list => !list ? `<p class="small">The proposals cannot be read here: this copy of the site has no host that records them.</p>` : !list.length ? `<p class="small">Nothing proposed here yet. A few words on what is wrong already flag a reference; a corrected file lets it be fixed.</p>`
   : scroll(`<thead><tr><th>Dataset</th><th>Case</th><th>What</th><th>Why</th><th>File</th><th>Status</th></tr></thead><tbody>${list.map(p =>
@@ -219,7 +466,7 @@ pages.reference = (dataset, part) => {
         `<label class="choice"><input type="radio" name="kind" value="${kind}"${i ? "" : " checked"}> <span>${esc(text)}</span></label>`).join("")}</fieldset>
       <label>What is wrong, and where <textarea name="note" required rows="4" placeholder="For example: the label stops halfway through the mass beside the right kidney, between z -290 and -420 mm."></textarea></label>
       <label>The corrected file <input type="file" name="file"> <span class="small">Made in the tool you like (3D Slicer, ITK-SNAP). Optional: a description alone already flags the reference.</span></label>
-      <label>Your name or Hugging Face account <input type="text" name="by" autocomplete="name"></label>
+      <label>Your name or Hugging Face account <input type="text" name="by" autocomplete="name" value="${esc(reader())}"></label>
       <div class="actions"><button class="btn primary" type="submit">Propose the correction</button>
         <a class="btn" ${viewAttrs(dataset, name)}>Look at the case</a></div>
       <p class="small" id="proposal-state" role="status"></p></form>`;

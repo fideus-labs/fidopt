@@ -1,13 +1,16 @@
 // The tables: a leaderboard, a dataset's results, its results case by case, what has been run.
 
 // A cell coloured by a method's place in a dataset's table: the darker, the better.
+// The case of a dataset to open a method's result on: the first whose image is kept, else the first.
+const firstSeen = (dataset, method) => SETS[dataset].cases.find(pair => seen(dataset, pair, method)) ?? SETS[dataset].cases[0];
 function placeCell(dataset, line, cls) {
   const set = SETS[dataset], lines = ranked(dataset), p = place(lines, line), key = mainMetric(dataset);
   const tip = `${title(line.method)} on ${set.title}: ${label(key, dataset)} ${shown(key, line[key])}`;
-  if (p == null) return `<td class="${cls} part" title="${esc(tip)}, ${line.cases} of ${noun(dataset, line.of)}"><a href="#/dataset/${esc(dataset)}">${line.cases}/${line.of}</a></td>`;
+  const look = viewAttrs(dataset, firstSeen(dataset, line.method), line.method);  // a place opens that result's images
+  if (p == null) return `<td class="${cls} part" title="${esc(tip)}, ${line.cases} of ${noun(dataset, line.of)}: look at it"><a${look}>${line.cases}/${line.of}</a></td>`;
   const strength = lines.length > 1 ? 1 - (p - 1) / (lines.length - 1) : 1;
   return `<td class="${cls}${strength > 0.62 ? " hi" : ""}" style="--s:${(8 + 74 * strength).toFixed(0)}%" title="${esc(tip)}, place ${p} of ${lines.length}`
-    + `${line.failed ? `, ${line.failed} failed` : ""}"><a href="#/dataset/${esc(dataset)}">${p}</a>${line.failed ? `<i class="fail"></i>` : ""}</td>`;
+    + `${line.failed ? `, ${line.failed} failed` : ""}: look at it"><a${look}>${p}</a>${line.failed ? `<i class="fail"></i>` : ""}</td>`;
 }
 const emptyCell = (dataset, method, cls) => SETS[dataset].not_applicable.includes(base(method))
   ? `<td class="${cls} na" title="${esc(title(method))} does not apply to ${esc(SETS[dataset].title)}">n/a</td>`
@@ -51,7 +54,8 @@ function placesTable(datasets, lines, scope = datasets.join("+")) {
     + `a dataset or some ${nounOf(datasets)} are missing</summary>${table(rest)}</details>` : "");
 }
 // A ranking over datasets of one kind of problem, and how to read it.
-const ranking = (datasets, lines, scope = datasets.join("+")) => placesTable(datasets, lines, scope) + fold("How to read this table", PLACES_LEGEND
+const ranking = (datasets, lines, scope = datasets.join("+")) => placesTable(datasets, lines, scope)
+  + `<p class="small"><b>Click a place to look at that result</b>: its images, case after case, with the other methods one choice away.</p>` + fold("How to read this table", PLACES_LEGEND
   + `<p class="small">Under each dataset, the method's place in that dataset's table: 1 is best, the darker the better. The mean rank averages its places over the datasets.</p>`
   + (readOn(scope).length ? INSPECTED : ""));
 // Official or research: the same page under the other board.
@@ -70,22 +74,17 @@ function facetRows(choice, facets, link, count) {
   }).join("") + `</div>`;
 }
 
-// The filters of a section, folded until one is in use: the task's tabs and the list come first.
-const filters = (choice, facets, link, count) => { const on = Object.keys(facets).filter(f => choice[f] !== "all").length;
-  return `<details class="more filters"${on ? " open" : ""}><summary>Filter by ${Object.values(facets).map(f => f.title.toLowerCase()).join(", ")}`
-    + `${on ? ` <span class="count">${on}</span>` : ""}</summary>${facetRows(choice, facets, link, count)}</details>`; };
-
 // A leaderboard or a dataset at a glance, as a card.
 const trackCard = name => problemCard(name, entered(TRACKS[name].datasets), trackBoard(name));
 // One problem at a glance: its leaders over these datasets of its track (all of them, or those a choice keeps).
 function problemCard(name, datasets, board = leaderboard(datasets)) {
   const track = TRACKS[name], lines = board.filter(l => l.rank != null), rest = board.length - lines.length;
   const n = datasets.length, all = track.datasets.filter(d => SETS[d]?.cases.length).length;
-  return `<article class="card"><header><h3><a href="${esc(trackLink(name))}">${esc(track.title)}</a></h3><span>${n} dataset${n === 1 ? "" : "s"}${RESEARCH ? ", research" : n < all ? ` (${all} in research)` : ""} · mean rank</span></header><ol>`
-    + (lines.length ? lines.slice(0, 5).map(l => `<li>${pos(place(lines, l))}${methodLink(l.method, datasets[0])}<b>${num(l.rank, 2)}</b><span></span></li>`).join("")
+  return `<article class="card linked"><header><h3><a href="${esc(trackLink(name))}">${esc(track.title)}</a></h3><span>${n} dataset${n === 1 ? "" : "s"}${RESEARCH ? ", research" : n < all ? ` (${all} in research)` : ""} · mean rank</span></header><ol>`
+    + (lines.length ? lines.slice(0, 5).map(l => `<li>${pos(place(lines, l))}<span class="who">${esc(title(l.method, datasets[0]))}</span><b>${num(l.rank, 2)}</b><span></span></li>`).join("")
       : `<li class="none">No method has results on every dataset here yet.</li>`)
     + `</ol><footer><span>${[lines.length > 5 && `${lines.length - 5} more ranked`, rest && `${rest} incomplete`].filter(Boolean).join(", ")}</span>`
-    + `<a href="${esc(trackLink(name))}">Full leaderboard</a></footer></article>`;
+    + `<span class="go">Full leaderboard</span></footer></article>`;
 }
 function datasetCard(dataset) {
   const set = SETS[dataset], key = mainMetric(dataset), lines = ranked(dataset), reference = zero(dataset);
@@ -152,8 +151,8 @@ const scopeOf = scope => !scope || scope === "all" ? null : TRACKS[scope] ? TRAC
 const readOn = (scope, method) => { const sets = scopeOf(scope); return (D.scout ?? []).filter(r => (!sets || sets.includes(r.dataset)) && (!method || r.method === method)); };
 // What Scout made of a method's results there, under the method's name wherever it is ranked: it opens the reports.
 const inspected = (scope, method) => { const read = readOn(scope, method), bad = read.filter(r => r.verdict === "defective").length;
-  return !read.length ? "" : `<a class="tag read${bad ? " bad" : ""}" href="#/reports/${esc(scope)}/${esc(method)}" title="KonfAI Scout, a vision model, read ${read.length} of its results here and calls ${bad} defective: read its reports">`
-    + `Scout: ${bad ? `${bad} of ${read.length} defective` : `${read.length} read, none defective`}</a>`; };
+  return !read.length ? "" : `<a class="read${bad ? " found" : ""}" href="#/reports/${esc(scope)}/${esc(method)}" title="KonfAI Scout, a vision model, read ${read.length} of its results here and calls ${bad} defective: read its reports">`
+    + `Scout ${bad ? `<b>${bad}</b> of ${read.length} defective` : `${read.length} read, none defective`}</a>`; };
 const INSPECTED = `<p class="small"><b>Scout</b>, under a method's name: what KonfAI Scout, a vision model, wrote on its results here. It opens the reports, result by result.</p>`;
 
 function resultsTable(name) {
@@ -170,12 +169,12 @@ function resultsTable(name) {
   const failTip = {registration: "A failed pair counts as not registered.", segmentation: "A failed case counts as an empty label map.",
                    synthesis: "No image stands in for a failed case: the line is incomplete and not ranked."}[set.task];
 
-  const head = byMachine => `<thead><tr class="grp"><th colspan="2"></th><th colspan="${1 + (reference ? 1 : 0) + others.length}">Accuracy</th>${reg ? `<th colspan="2">Smoothness</th>` : ""}`
-    + `<th colspan="3">Cost</th><th colspan="${byMachine ? 2 : 1}"></th></tr><tr><th class="c" title="Place by the mean of the method's ranks">#</th>`
+  const head = byMachine => `<thead><tr class="grp"><th colspan="3"></th><th colspan="${1 + (reference ? 1 : 0) + others.length}">Accuracy</th>${reg ? `<th colspan="2">Smoothness</th>` : ""}`
+    + `<th colspan="3">Cost</th>${byMachine ? `<th></th>` : ""}</tr><tr><th class="c" title="Place by the mean of the method's ranks">#</th><th>Images</th>`
     + `<th data-key="method">Method</th><th data-key="${main}" class="n">${esc(label(main, name))}</th>${reference ? `<th class="n" title="Against ${esc(title("identity", name).toLowerCase())}">Change</th>` : ""}`
     + others.map(k => `<th data-key="${k}" class="n">${esc(label(k, name))}${skipped.includes(k) ? " *" : ""}</th>`).join("")
     + (reg ? `<th data-key="sdlogj" class="n">SDlogJ</th><th data-key="folds" class="n">Folds %</th>` : "") + `<th data-key="seconds" class="n">Time s</th>`
-    + `<th data-key="ram_mb" class="n" title="Peak RAM of the method's processes, mean over the cases">RAM GB</th><th data-key="vram_mb" class="n" title="Peak GPU memory of the method's processes, mean over the cases">GPU GB</th>${byMachine ? `<th data-key="machine">Machine</th>` : ""}<th>Images</th></tr></thead>`;
+    + `<th data-key="ram_mb" class="n" title="Peak RAM of the method's processes, mean over the cases">RAM GB</th><th data-key="vram_mb" class="n" title="Peak GPU memory of the method's processes, mean over the cases">GPU GB</th>${byMachine ? `<th data-key="machine">Machine</th>` : ""}</tr></thead>`;
   const tags = l => [
     l.cases < l.of && tag(`${l.cases}/${noun(name, l.of)}`, "warn"),
     l.tier === 2 && tag("challenge settings", "", variantOf(l.method)?.summary),
@@ -186,16 +185,15 @@ function resultsTable(name) {
     l.notes.length && tag("note", "warn", l.notes.map(n => n.note).join(" ")),
   ].filter(Boolean).join("");
   const row = byMachine => l => {
-    const identity = l.method === "identity", image = firstImage(l.method);
-    return `<tr class="${identity ? "ref" : l.rank == null && l.tier !== 2 ? "off" : ""}"${image ? ` data-view="${esc([name, image, l.method].join("|"))}"` : ""}>`
-      + `<td class="c">${pos(place(lines, l))}${spread(l)}</td>`
+    const identity = l.method === "identity", image = firstImage(l.method) ?? set.cases[0];  // a result whose image is not kept still opens its case
+    return `<tr class="${identity ? "ref" : l.rank == null && l.tier !== 2 ? "off" : ""}">`
+      + `<td class="c">${pos(place(lines, l))}${spread(l)}</td><td>${image ? `<a class="see"${viewAttrs(name, image, l.method)}>View</a>` : ""}</td>`
       + `<td class="name">${methodLink(l.method, name)}${device(l.method)}${getApp(l.method)}${tags(l)}${inspected(name, l.method)}</td>`
       + `<td class="n${mark(l, main)}">${shown(main, l[main])}${ci(l, main)}</td>${reference ? `<td class="n">${identity ? "" : change(name, main, l[main])}</td>` : ""}`
       + others.map(k => `<td class="n${mark(l, k)}">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
       + (reg ? `<td class="n${mark(l, "sdlogj")}">${num(l.sdlogj, 3)}</td><td class="n${mark(l, "folds")}">${l.folds == null ? "" : num(100 * l.folds, 2)}</td>` : "")
       + `<td class="n${mark(l, "seconds")}">${num(l.seconds, 0)}</td><td class="n${mark(l, "ram_mb")}">${l.ram_mb ? num(l.ram_mb / 1024, 1) : ""}</td><td class="n${mark(l, "vram_mb")}">${l.vram_mb ? num(l.vram_mb / 1024, 1) : ""}</td>`
-      + (byMachine ? `<td class="small" title="${esc(D.machines[l.machine]?.title ?? "")}">${identity ? "" : esc(short(l.machine))}</td>` : "")
-      + `<td>${image ? `<a class="see"${viewAttrs(name, image, l.method)}>View</a>` : ""}</td></tr>`;
+      + (byMachine ? `<td class="small" title="${esc(D.machines[l.machine]?.title ?? "")}">${identity ? "" : esc(short(l.machine))}</td>` : "") + `</tr>`;
   };
   const table = (rows, byMachine) => scroll(head(byMachine) + `<tbody>${rows.map(row(byMachine)).join("")}</tbody>`, "sortable").replace("<table", `<table data-set="${esc(name)}"`);
   const several = machines.length > 1, rankedOnto = Object.keys(METRIC).filter(k => !SHOWN.has(k) && !skipped.includes(k) && top.some(l => l[k] != null));

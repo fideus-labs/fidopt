@@ -38,7 +38,7 @@ const taskCard = task => { const sets = Object.keys(SETS).filter(d => SETS[d].ta
     + (named.length ? `<p class="small">For example: ${named.map(t => `<a href="${esc(trackLink(t))}">${esc(TRACKS[t].title)}</a>`).join(", ")}.</p>` : "")
     + `<a class="btn" href="#/${task}">${TASKS[task]} leaderboards</a></article>`; };
 
-// A task's page: its leaderboards, one per kind of problem, chosen on the left or found with the filters on top
+// A task's page: its leaderboards, one per kind of problem, found with the filters or the search
 // (#/registration/filter/SETTING+MODALITIES+REGION+ANNOTATIONS). Without a filter, each one ranked at a glance, then
 // what has been run; with filters, the problems they leave: one gives its ranking, several a card each.
 function taskPage(task, name, encoded) {
@@ -48,15 +48,20 @@ function taskPage(task, name, encoded) {
   const choice = Object.fromEntries(Object.keys(FACETS).map((f, i) => [f, facets[f]?.options[values[i]] ? values[i] : "all"]));
   const link = next => Object.values(next).every(v => v === "all") ? `#/${task}` : `#/${task}/filter/${Object.values(next).join("+")}`;
   return banner("", `${TASKS[task]} leaderboards`, `${esc(ASKS[task])} Choose a kind of problem: each has its own leaderboard.`, taskTabs(task, undefined, t => tracksOf(t).length))
-    + split(subnav(task), filters(choice, facets, link, next => matching(task, next).length)
+    + sections(facetRows(choice, facets, link, next => matching(task, next).length)
       + (Object.values(choice).some(v => v !== "all") ? problems(choice, matching(task, choice), link(choice)) : everyProblem(task)) + how(task));
 }
 
 // Every problem of a task at a glance: each one ranked, as a card, then what has been run.
 function everyProblem(task) {
-  const tracks = tracksOf(task), ranked = tracks.filter(rankedOn).sort((a, b) => isApart(a) - isApart(b) || rankedOn(b) - rankedOn(a)), waiting = tracks.length - ranked.length;
-  return `<section><h2>Every problem ${boardSwitch(`#/${task}`)}</h2>${ranked.length ? `<div class="cards">${ranked.map(trackCard).join("")}</div>` : ""}
-        ${waiting ? `<p class="small">${waiting} more wait${waiting > 1 ? "" : "s"} for a method with a result on every dataset: on the left.</p>` : ""}</section>
+  const tracks = tracksOf(task), ranked = tracks.filter(rankedOn).sort((a, b) => isApart(a) - isApart(b) || rankedOn(b) - rankedOn(a)), waiting = tracks.filter(t => !rankedOn(t));
+  // what the search reads of a problem: its name and its datasets'
+  const words = t => esc(`${TRACKS[t].title} ${TRACKS[t].datasets.map(d => SETS[d].title).join(" ")}`.toLowerCase());
+  return `<section><div class="head"><h2>Every problem ${boardSwitch(`#/${task}`)}</h2>
+          <div class="controls"><label>Search <input id="find-problem" type="search" placeholder="a problem, an organ, a dataset" autocomplete="off"></label></div></div>
+        ${ranked.length ? `<div class="cards" id="problems">${ranked.map(t => trackCard(t).replace("<article", `<article data-find="${words(t)}"`)).join("")}</div>` : ""}
+        ${waiting.length ? `<div class="waiting"><h3>Waiting for a method</h3><p class="small">A leaderboard ranks once a method has a result on every one of its datasets.</p></div>
+          <ul class="problems" id="waiting">${waiting.map(t => `<li data-find="${words(t)}"><a href="${esc(trackLink(t))}">${esc(TRACKS[t].title)}<span title="Its datasets">${TRACKS[t].datasets.length}</span></a></li>`).join("")}</ul>` : ""}</section>
       <section><details class="more"><summary>What has been run</summary><p class="small">Every method on every dataset of the task, with its place in that dataset's table. A cell opens the dataset.</p>${coverageTable(task)}</details></section>`;
 }
 
@@ -87,7 +92,7 @@ function trackPage(name) {
     ...(task === "registration" ? flat(track.datasets) : []).map(d => `On ${SETS[d].title}, no method does better than no registration: as far as the annotations can tell, the pairs already match.`),
   ].filter(Boolean);
   return banner(`<a href="#/${task}">${TASKS[task]} leaderboards</a>`, esc(track.title), `${on.length} datasets, ${casesOf(on)} test ${word}. A method is ranked here when it has a result on every ${word.slice(0, -1)} of every one of them.`)
-    + split(subnav(task, name), `${notesBox(notes, true)}${track.note ? `<p class="small">${esc(track.note)}</p>` : ""}
+    + sections(`${notesBox(notes, true)}${track.note ? `<p class="small">${esc(track.note)}</p>` : ""}
       <section><h2>Ranking ${boardSwitch(esc(trackLink(name)))}</h2>${ranking(on, trackBoard(name), name)}</section>
       ${scoresByDataset(track.datasets, task === "registration" ? `<p class="small">Each score is followed by its change against no registration: green when the method did better, red when it did worse.</p>` : "")}`);
 }
@@ -133,7 +138,7 @@ const pages = {
       <section><div class="head"><h2>Some of the datasets <span class="dim">The first test case of each, its annotations in colour.</span></h2><a href="#/datasets">All ${sets.length} datasets</a></div>
         <div class="gallery">${(tiles.length ? tiles : ORDER).slice(0, 4).map(setCard).join("")}</div></section>
       <section class="closing"><h2>Put your method on the board <span class="dim">Results, a KonfAI app or a container: all scored by the same code, on the same cases.</span></h2>
-        <div class="actions"><a class="btn primary" href="#/submit">Submit a method</a><a class="btn" href="#/submit/dataset">Propose a dataset</a><a class="btn" href="${LINKS.docs}">Read the documentation</a></div></section></div>`;
+        <div class="actions"><a class="btn primary" href="#/submit">Submit</a><a class="btn" href="${LINKS.docs}">Read the documentation</a></div></section></div>`;
   },
 
   datasets(encoded) {
@@ -149,9 +154,9 @@ const pages = {
       + `<td class="small">${esc(x.pairs ?? "")}</td><td class="small wide">${esc(x.truth ?? "")}${x.both === true ? tag("both images") : x.both === false ? tag("one image", "warn") : ""}</td>`
       + `<td>${esc(x.access ?? "")}</td><td class="small wide">${esc(x.licence ?? "")}${x.use ? tag(x.use, use[x.use]) : ""}</td><td class="small">${tag(x.status, status[x.status] ?? "")}${x.priority ? tag(`priority ${x.priority}`) : ""}${x.reason ? `<div>${esc(x.reason)}</div>` : ""}</td><td class="small wide">${esc(x.note ?? "")}</td><td class="small wide">${esc(x.make ?? "")}</td></tr>`;
     return banner("", "The datasets", "Every dataset of the corpus, by what it is. Choose a task, a kind of image, a region: a card opens the dataset, its results, its source, its licence and its images.",
-        taskTabs(choice.task, t => browseLink({...choice, task: t}), t => found({...choice, task: t}).length, "All tasks")
-        + (ORDER.length ? `<div class="actions"><a class="btn"${viewAttrs(ORDER[0])}>Walk through the images</a></div>` : ""))
-      + `<div class="wrap">${filters(choice, facets, browseLink, next => found(next).length)}
+        (ORDER.length ? `<div class="actions"><a class="btn"${viewAttrs(ORDER[0])}>Walk through the images</a></div>` : "")
+        + taskTabs(choice.task, t => browseLink({...choice, task: t}), t => found({...choice, task: t}).length, "All tasks"))
+      + `<div class="wrap">${facetRows(choice, facets, browseLink, next => found(next).length)}
         <section><div class="head"><h2>${esc(named.join(" · ") || "Every dataset")} <span class="count" id="found">${list.length}</span></h2>
             <div class="controls"><label>Search <input id="find" type="search" placeholder="a name, an organ, a modality" autocomplete="off"></label>
               ${named.length ? `<a href="#/datasets">Clear the filters</a>` : ""}</div></div>
@@ -183,10 +188,10 @@ const pages = {
         ${facts([[`Test ${NOUN[set.task]}s`, esc(set.split)], ["Truth", `${grades(name)} ${esc([truth, set.truth.landmarks, set.truth.target].filter(Boolean).join(" "))}`],
           ["Source", links(set.origin)], ["Licence", esc(set.licence ?? set.access ?? "")]])}</div>${dev}</section>`;
     };
-    return head + split(subnav(set.task, track, name), `${notesBox(notesOf(name), true)}<section><div id="results" style="display:flex;flex-direction:column;gap:12px">${resultsTable(name)}</div></section>${challengeTables(name)}
+    return head + sections(`${notesBox(notesOf(name), true)}<section><div id="results" style="display:flex;flex-direction:column;gap:12px">${resultsTable(name)}</div></section>${challengeTables(name)}
         <section id="cases"><div class="head"><h2>${reg ? "Pair by pair" : "Case by case"}</h2><div class="controls"><label>Measure <select id="pair-metric">${measures.map(k => `<option value="${k}">${esc(label(k, name))}</option>`).join("")}</select></label></div></div>
           <div id="pairs">${measures.length ? pairTable(name, measures[0]) : ""}</div>
-          <p class="small"><b>Click a score to look at that result.</b>${readOn(name).length ? ` A red corner: KonfAI Scout calls it defective. <a href="#/reports/${esc(name)}">Every report on this dataset</a>.` : ""}</p></section>
+          <p class="small"><b>Click a score to look at that result.</b>${readOn(name).length ? " A red corner: KonfAI Scout calls it defective, and its report opens with the result." : ""}</p></section>
         ${about()}`);
   },
 
@@ -204,7 +209,7 @@ const pages = {
       + `<div class="actions">${getApps(k)}<a class="btn" href="#/method/${esc(k)}">Run it</a></div></article>`; };
     return banner("", "Methods", "Each one runs its authors' code at a fixed version, from the same starting point as the others. Get its app, or run it on your own machine.",
         taskTabs(choice.task, t => link({...choice, task: t}), t => methodsMatching({...choice, task: t}).length, "All tasks"))
-      + `<div class="wrap">${filters(choice, facets, link, next => methodsMatching(next).length)}
+      + `<div class="wrap">${facetRows(choice, facets, link, next => methodsMatching(next).length)}
       <p class="small sortby">${found.length} method${found.length === 1 ? "" : "s"} · sorted by ${Object.entries(SORTS).map(([k, text]) => `<a class="chip${choice.sort === k ? " on" : ""}" href="${link({...choice, sort: k})}">${text}</a>`).join(" ")}</p>
       <div class="methods">${found.map(card).join("")}</div>
       <p class="small">A method of yours can stand here too: <a href="#/submit">how to submit</a>.</p></div>`;
@@ -248,8 +253,15 @@ const pages = {
   },
 
   submit(what) {
-    const tabs = `<nav class="switch tabs" aria-label="What to submit">${[["", "A method"], ["dataset", "A dataset"]].map(([to, text]) =>
-      `<a class="chip${(what ?? "") === to ? " on" : ""}" href="#/submit${to && `/${to}`}"${(what ?? "") === to ? ` aria-current="page"` : ""}>${text}</a>`).join("")}</nav>`;
+    // #/submit asks what is brought; #/submit/method and #/submit/dataset say how, each one press from the other
+    if (what !== "method" && what !== "dataset") return banner("", "Submit", "What do you bring to the benchmark?")
+      + `<div class="wrap scout"><section><div class="ways three">
+          <div><h3>A method</h3><p>Results you computed, a KonfAI app, or a container: scored by the same code, on the same cases as every other method.</p><a class="btn primary" href="#/submit/method">Submit a method</a></div>
+          <div><h3>A dataset</h3><p>Images anyone can get, with what checks a result and a licence that lets others use it: methods are then ranked on it.</p><a class="btn primary" href="#/submit/dataset">Propose a dataset</a></div>
+          <div><h3>A correction</h3><p>A reference a method is scored against, where it is wrong: said in a few words, sent as a file, or drawn again on the site.</p><a class="btn" href="#/reference">Correct a reference</a></div>
+        </div></section><section><p class="small">Every one of them stands on the site under the account that brought it. <a href="#/contribute">What each earns, and the contributors' board</a>.</p></section></div>`;
+    const tabs = `<nav class="tabs" aria-label="What to submit">${[["method", "A method"], ["dataset", "A dataset"]].map(([to, text]) =>
+      `<a href="#/submit/${to}"${what === to ? ` aria-current="page"` : ""}>${text}</a>`).join("")}</nav>`;
     if (what === "dataset") return banner("", "Propose a dataset", "A dataset is what methods are ranked on: its images, what results are checked against, and a licence that lets others use it.", tabs)
       + `<div class="wrap"><div class="steps">
         <div><b>1 · What it is</b><h3>Images anyone can get</h3><p>A public dataset of a registration, a segmentation or a synthesis problem, downloadable without a private agreement, with a licence that says what may be done with it. An open licence puts it on the official leaderboards; a restricted one, on the research board only.</p></div>
@@ -259,7 +271,8 @@ const pages = {
         <pre>{"title": "…", "description": "one sentence on what a case is",\n "task": "segmentation",                      // or registration, synthesis\n "modalities": ["ct"], "anatomy": "liver",\n "origin": ["the dataset's page", "its paper"],\n "licence": "CC BY 4.0", "use": "open",       // or non-commercial, ask\n "truth": {"labels": "drawn by two radiologists", "quality": {"labels": "expert"}}}</pre>
         <p class="small">The repository opens with the paper that describes the benchmark; until then, a dataset is proposed to the maintainers directly. <a href="#/datasets">The datasets already in the corpus</a>, each with its descriptor's facts.</p></section>
       <section><h2>What keeps a dataset out</h2>${list(["A licence that forbids redistribution or a public comparison, or none at all.", "Images another dataset of the corpus already holds.",
-        "No way to check a result: no annotation, and no program that can make one."])}</section></div>`;
+        "No way to check a result: no annotation, and no program that can make one."])}</section>
+      <section><h2>Bring it <span class="dim">A dataset stands on the site under the account that brought it.</span></h2><div id="entry" data-kind="dataset"></div></section></div>`;
     return banner("", "Submit a method", "Three ways to put a method on the leaderboards. All are scored by the same code, on the same cases.", tabs)
       + `<div class="wrap"><div class="steps">
         <div><b>Route 1 · Results</b><h3>Send what you computed</h3><p>Run your method on the test cases at home and hand over one result per case: a displacement field, a label map or a synthetic image. Accuracy only: time and memory cannot be compared from another machine.</p></div>
@@ -271,7 +284,8 @@ const pages = {
         <p>The method is given the images and the masks the dataset allows, never the annotations. A registration writes its displacement field, from a pair already roughly aligned: run the deformable part. A segmentation writes its label map, its labels named in <code>app.json</code> and matched with the dataset's by name. A synthesis writes the image of the target modality on the input's grid.</p></section>
       <section><h2>What a result must have</h2>${list(["A method is ranked on a dataset when it has a result on every test case. A missing case counts against it.",
         "Settings tuned for a task are stated, with the cases they were tuned on. A method tuned on a dataset's test cases is not ranked there.",
-        "The version of the method is fixed and named, so that the result can be reproduced."])}</section></div>`;
+        "The version of the method is fixed and named, so that the result can be reproduced."])}</section>
+      <section><h2>Bring it <span class="dim">A method stands on the boards under the account that brought it.</span></h2><div id="entry" data-kind="method"></div></section></div>`;
   },
 
   about() {

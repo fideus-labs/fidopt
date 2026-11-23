@@ -281,6 +281,10 @@ def main() -> None:
     p.add_argument("--inspections", action="store_true",
                    help="with KonfAI Scout's reports kept beside the rows and the pages that judge them: a local reading, not a site to publish")
 
+    p = commands.add_parser("login", help="Keep the key of your fidopt.io account: your runs are then counted on its users' board (account.py).")
+    p.add_argument("key", help="the key fidopt.io shows once you are signed in there")
+    commands.add_parser("logout", help="Forget that key: nothing is sent to fidopt.io any more.")
+
     p = commands.add_parser("proposals", help="What readers proposed for a reference on a served site (proposals.py).")
     p.add_argument("out", type=Path, help="the folder the site was written into and served from")
     p.add_argument("--settle", nargs=2, metavar=("ID", "STATUS"), help="a proposal's status: proposed, accepted or rejected")
@@ -292,6 +296,15 @@ def main() -> None:
     if getattr(a, "scout", None):
         from .scout import config
         scout = config(a.scout, a.scout_allow_cloud, a.scout_max_calls, a.scout_base_url)
+    if a.command in ("login", "logout", "run", "score", "tune", "submit"):
+        from . import account
+        if a.command == "login":
+            print(f"Kept in {account.login(a.key)}. From now on fidopt.io is told of each run, score, tune and submit: "
+                  "the command, the dataset and the number of cases named, nothing else. fidopt logout forgets the key.")
+        elif a.command == "logout":
+            account.logout()
+        else:
+            account.used(a.command, getattr(a, "dataset", None), len(getattr(a, "case", None) or []) or None)
     if a.command == "datasets":
         from .corpus import descriptor, task
         listed = [{"name": name, "task": task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
@@ -471,6 +484,22 @@ def main() -> None:
                 """The site, and what a reader sends it (web/scout.js): a vote on a remark of Scout, one line of
                 OUT/votes.jsonl; a correction proposed to a case's reference, its file under OUT/proposals/ and one
                 line of OUT/proposals/index.jsonl. A record: proposals.py reads it, settles a proposal and puts a retouch in place."""
+
+                def do_GET(self):  # a case's own file, whole, for the viewer of a remark (site.volume)
+                    address = urllib.parse.urlparse(self.path)
+                    if not address.path.endswith("/volume"):
+                        return super().do_GET()
+                    from .site import volume
+                    said = {k: v[0] for k, v in urllib.parse.parse_qs(address.query).items()}
+                    path = volume(said.get("key", ""), said.get("role", ""))
+                    if not path:
+                        return self.send_error(404)
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/octet-stream")
+                    self.send_header("Content-Length", str(path.stat().st_size))
+                    self.end_headers()
+                    with path.open("rb") as held:
+                        shutil.copyfileobj(held, self.wfile)
 
                 def do_POST(self):
                     address = urllib.parse.urlparse(self.path)
