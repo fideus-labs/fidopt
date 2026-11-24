@@ -1,0 +1,48 @@
+name: Bring a method
+description: A method to run and rank on the benchmark, as a KonfAI app at a fixed version.
+title: "A method brought: "
+labels: [brought, method]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        The maintainers read what is brought, check that it runs and label the issue `unofficial` (its results are on
+        the site, ranked nowhere official), then `accepted` (ranked as every other). CONTRIBUTING.md, "Add a method",
+        says what a method needs.
+  - type: input
+    id: name
+    attributes:
+      label: Its name
+      description: As it should read on the boards.
+    validations:
+      required: true
+  - type: dropdown
+    id: task
+    attributes:
+      label: Task
+      options: [registration, segmentation, synthesis]
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where its code or its app is, and how it runs
+      description: The repository or the KonfAI app on Hugging Face, the version, the command, CPU or GPU.
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: Licence of the code and of the weights
+      description: SPDX identifiers. A method under a licence that is not open is shown, ranked nowhere.
+    validations:
+      required: true
+  - type: textarea
+    id: trained
+    attributes:
+      label: What it was trained and tuned on
+      description: The datasets whose cases its weights saw; it is never run on them.
+  - type: input
+    id: paper
+    attributes:
+      label: Its paper

@@ -138,8 +138,8 @@ const pages = {
         <div class="tasks">${Object.keys(TASKS).map(taskCard).join("")}</div></section>
       <section><div class="head"><h2>Some of the datasets <span class="dim">The first test case of each, its annotations in colour.</span></h2><a href="#/datasets">All ${sets.length} datasets</a></div>
         <div class="gallery">${(tiles.length ? tiles : ORDER).slice(0, 4).map(setCard).join("")}</div></section>
-      <section class="closing"><h2>Put your method on the board <span class="dim">Results, a KonfAI app or a container: all scored by the same code, on the same cases.</span></h2>
-        <div class="actions"><a class="btn primary" href="#/submit">Submit</a><a class="btn" href="${LINKS.docs}">Read the documentation</a></div></section></div>`;
+      <section class="closing"><h2>Put your method on the board <span class="dim">Bring it through an issue: scored by the same code, on the same cases as every other.</span></h2>
+        <div class="actions"><a class="btn primary" href="#/contribute">Contribute</a><a class="btn" href="${LINKS.docs}">Read the documentation</a></div></section></div>`;
   },
 
   datasets(encoded) {
@@ -213,7 +213,7 @@ const pages = {
       + `<div class="wrap">${facetRows(choice, facets, link, next => methodsMatching(next).length)}
       <p class="small sortby">${found.length} method${found.length === 1 ? "" : "s"} · sorted by ${Object.entries(SORTS).map(([k, text]) => `<a class="chip${choice.sort === k ? " on" : ""}" href="${link({...choice, sort: k})}">${text}</a>`).join(" ")}</p>
       <div class="methods">${found.map(card).join("")}</div>
-      <p class="small">A method of yours can stand here too: <a href="#/submit">how to submit</a>.</p></div>`;
+      <p class="small">A method of yours can stand here too: <a href="#/contribute">how to bring it</a>.</p></div>`;
   },
 
   method(name) {
@@ -303,7 +303,7 @@ const pages = {
         <div><h2>The rules, in short</h2>${list(["Test cases follow each challenge's official list where there is one, and a published random draw elsewhere. No image is in two datasets.",
           "Each dataset says who or what made the annotations its results are checked against. Datasets a program annotated are ranked apart.",
           "A method states what it was trained and tuned on. One tuned on a dataset's test cases is not ranked there."])}
-          <p><a href="#/about/protocol">The rules in full</a> · <a href="#/submit">submit a method</a></p></div></section>
+          <p><a href="#/about/protocol">The rules in full</a> · <a href="#/contribute">bring a method</a></p></div></section>
       <section class="two"><div><h2>Who keeps it</h2>
           <p>The benchmark is developed by Valentin Boussot at Fideus Labs.</p>
           <p><b>A stated interest.</b> The maintainers also develop IMPACT-Reg, one of the methods on the leaderboards. This is why the datasets, the scoring, the apps and every result are meant to be public and reproducible by anyone, and why outside submissions are scored by the same code.</p></div>

@@ -184,10 +184,11 @@ host without them says so.
 
 ### What is brought on the site
 
-A signed-in account brings a method or a dataset on the "Submit" pages: a name and where it is. The site opens an
-issue on this repository for it, labelled `brought` and `method` or `dataset`, and from there everything is decided
-on GitHub, by who maintains the repository: the site holds no maintainer's list and no decision of its own. It reads
-the issue back and shows where each entry stands on the "Contribute" page.
+A method or a dataset is brought as an issue on this repository, labelled `brought` and `method` or `dataset`: opened
+with the repository's templates ("Bring a method", "Bring a dataset", which the site's "Contribute" page links), or by
+the site itself for a signed-in account on its "Submit" pages, from a name and where it is. From there everything is
+decided on GitHub, by who maintains the repository: the site holds no maintainer's list and no decision of its own.
+It reads back the issues it opened and shows where each stands on the "Contribute" page.
 
 1. **Brought.** The issue is open. Nothing runs yet.
 2. **Unofficial**, the label `unofficial`. A maintainer has read what was brought and checked that it runs: for a

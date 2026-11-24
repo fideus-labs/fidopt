@@ -76,13 +76,8 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .top nav a:hover { color: var(--band-ink); background: var(--band-hover); text-decoration: none; }
 .top nav a[aria-current] { color: var(--band-ink); background: var(--band-press); font-weight: 500; }
 .top .submit { padding: 7px 14px; font-size: 13.5px; border-radius: 10px; }
-/* the account, in the bar's corner: "Sign in", or the reader's picture and name */
-.top .account { display: inline-flex; align-items: center; gap: 8px; font: 500 13.5px var(--sans); color: var(--band-ink); padding: 5px 12px; border: 1px solid var(--band-line); border-radius: 999px; }
-.top .account:hover { background: var(--band-hover); text-decoration: none; }
-.top .account.in { padding: 3px 12px 3px 4px; }
-:is(.account, .me-head) :is(img, i) { flex: none; border-radius: 50%; object-fit: cover; }
-:is(.account, .me-head) i { display: grid; place-items: center; width: 26px; height: 26px; font: 600 13px var(--sans); font-style: normal; color: var(--accent-ink); background: linear-gradient(135deg, var(--blue), var(--violet)); }
-.account span { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-head :is(img, i) { flex: none; border-radius: 50%; object-fit: cover; }
+.me-head i { display: grid; place-items: center; width: 26px; height: 26px; font: 600 13px var(--sans); font-style: normal; color: var(--accent-ink); background: linear-gradient(135deg, var(--blue), var(--violet)); }
 .top .state { font: 11.5px var(--mono); color: var(--band-muted); border: 1px solid var(--band-line); border-radius: 999px; padding: 3px 10px; }
 .top button { display: none; }
 .top button.theme { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; margin: 0; color: var(--band-muted); background: none; border: 1px solid var(--band-line); border-radius: 50%; cursor: pointer; }
@@ -168,7 +163,7 @@ footer.end nav a:hover { color: var(--band-ink); text-decoration: none; }
   .top .wrap { width: calc(100% - 16px); padding-inline: 12px 8px; }
   .top button { display: inline-block; margin-left: auto; font: 500 13px var(--sans); color: var(--band-ink); background: var(--band-hover); border: 1px solid var(--band-line); border-radius: 9px; padding: 6px 12px; cursor: pointer; }
   .top .state { display: none; }
-  .top nav { display: none; flex-basis: 100%; justify-content: flex-start; padding-bottom: 10px; }
+  .top nav { display: none; flex-basis: 100%; flex-wrap: wrap; justify-content: flex-start; padding-bottom: 10px; }
   .top nav.open { display: flex; }
   .top button { order: 1; } .top .submit { order: 2; } .top nav { order: 3; }
   .band .wrap { padding-block: 96px 200px; }
@@ -793,6 +788,5 @@ details.inspected .tags { display: flex; flex-wrap: wrap; gap: 6px; }
   .judge .answer { gap: 10px; } .judge .answer h3 { font-size: 14.5px; }
   .verdict { min-height: 40px; gap: 6px; padding-inline: 8px; font-size: 13px; white-space: nowrap; } .verdict svg { width: 16px; height: 16px; }
   .verdict kbd, .btn kbd { display: none; }
-  .top .account span { display: none; } .top .account.in { padding: 3px; }
   .stage .slices { order: 3; flex-basis: 100%; }
 }
