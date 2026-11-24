@@ -596,6 +596,7 @@ section[id] { scroll-margin-top: calc(var(--bar) + 16px); }  /* a part an addres
 .shots .view img { display: block; width: 100%; height: auto; }
 .shots .view:hover { outline: 1px solid var(--faint); }
 .shots figcaption { color: var(--muted); font-size: 12.5px; line-height: 1.4; margin-top: 8px; }
+details.more:not(.inspected) > summary .dim { color: var(--muted); font-weight: 400; margin-right: auto; }
 details.more > .read { display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 16px; }
 details.more > .read > :is(p, ul) { margin: 0; max-width: 100ch; }
 .shots-more summary { cursor: pointer; color: var(--muted); font-size: 13px; width: fit-content; }
