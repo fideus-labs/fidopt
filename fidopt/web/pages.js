@@ -91,7 +91,7 @@ function trackPage(name) {
     RESEARCH && "The research board: every dataset of this kind is ranked, whatever its licence, each showing it. The official board ranks only those whose licence allows a public leaderboard.",
     ...(task === "registration" ? flat(track.datasets) : []).map(d => `On ${SETS[d].title}, no method does better than no registration: as far as the annotations can tell, the pairs already match.`),
   ].filter(Boolean);
-  return banner(`<a href="#/${task}">${TASKS[task]} leaderboards</a>`, esc(track.title), `${on.length} datasets, ${casesOf(on)} test ${word}. A method is ranked here when it has a result on every ${word.slice(0, -1)} of every one of them.`)
+  return banner(`<a href="#/${task}">${TASKS[task]} leaderboards</a>`, esc(track.title), `${on.length} dataset${on.length === 1 ? "" : "s"}, ${casesOf(on)} test ${word}. A method is ranked here when it has a result on every ${word.slice(0, -1)}${on.length === 1 ? "" : " of every one of them"}.`)
     + sections(`${notesBox(notes, true)}${track.note ? `<p class="small">${esc(track.note)}</p>` : ""}
       <section><h2>Ranking ${boardSwitch(esc(trackLink(name)))}</h2>${ranking(on, trackBoard(name), name)}</section>
       ${scoresByDataset(track.datasets, task === "registration" ? `<p class="small">Each score is followed by its change against no registration: green when the method did better, red when it did worse.</p>` : "")}`);
@@ -100,7 +100,8 @@ function trackPage(name) {
 const pages = {
   home() {
     const sets = Object.values(SETS), names = Object.keys(SETS);
-    const methods = new Set(sets.flatMap(s => s.board.map(l => l.method)).filter(m => m !== "identity"));
+    // the methods as the Methods page lists them, and those of them with a result; a method runs in one or more configurations
+    const methods = Object.keys(METHODS).filter(k => k !== "identity"), run = new Set(sets.flatMap(s => s.board.map(l => base(l.method))));
     const results = sets.reduce((n, s) => n + s.board.filter(l => l.method !== "identity").reduce((m, l) => m + l.cases, 0), 0);
     const count = n => n.toLocaleString("en");
     // a dozen first cases across the corpus: a chosen few, then one of each kind of image and task in turn
@@ -124,7 +125,7 @@ const pages = {
         <li><b>${count(casesOf(names))}</b><span>test cases</span><small>the same for every method</small></li>
         <li><b>${Object.keys(TASKS).length}</b><span>tasks</span><small>${Object.values(TASKS).join(", ").toLowerCase()}</small></li>
         <li><b>${tally("modality").length}</b><span>kinds of image</span><small>from CT and MR to microscopy</small></li>
-        <li><b>${count(methods.size)}</b><span>methods</span><small>run as their authors run them</small></li>
+        <li><b>${count(methods.length)}</b><span>methods</span><small>${methods.filter(m => run.has(m)).length} with results, run as their authors run them</small></li>
         <li><b>${count(results)}</b><span>results scored</span><small>every one open to inspection</small></li></ul>
       <section><h2>How it works <span class="dim">The cases, the method, the score.</span></h2><div class="steps">
         <div><b>1 · The cases</b><h3>The same test cases for everyone</h3><p>Each challenge's official test list where there is one, a published random draw elsewhere. A method never reads what it is scored against.</p></div>
