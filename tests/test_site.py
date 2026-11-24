@@ -20,7 +20,7 @@ const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people
   ["submit", "method"], ["submit", "dataset"], ["contribute"], ["me"], ["scout"], ["reference"], ["about"],
   ...Object.keys(TASKS).flatMap(t => [[t], ["scout", t]]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+CT-CT+thorax+people"], ["registration", "filter", "all+CBCT-CT+thorax+all"],
   ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+MR+head+program"], [t, "filter", "all+nothing+all+all"],
-    [t, "favorites"]]),
+    [t, "favorites"], [t, "together", [...Object.keys(SETS).filter(d => SETS[d].task === t).slice(0, 3), "Nope", Object.keys(SETS)[0]].join("+")], [t, "together"]]),
   ...Object.keys(SETS).flatMap(d => [["dataset", d], ["scout", "dataset", d], ["reference", d]]), ...Object.keys(METHODS).flatMap(m => [["method", m], ["scout", "method", m]]),
   ["contribute", "fidlab"], ...D.fidlab.map(e => ["contribute", "fidlab", e.experiment])];
 const drawAll = board => { for (const [page, ...args] of calls) {
@@ -333,6 +333,36 @@ def test_a_reader_keeps_favorites_in_their_browser(drawn_data, monkeypatch):
     assert 'Favorites (<span id="favorites-n" data-task="registration">2</span>)' in favorites
     pressed = '<button class="star" type="button" data-star="registration0" aria-pressed="true" aria-label="Remove from favorites"'
     assert pressed in favorites and pressed in kept["dataset/registration0"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_a_few_datasets_of_one_task_are_ranked_together(drawn_data, monkeypatch):
+    """Where the favorites or a filter leave a few datasets, a link ranks them together. That page holds the choice in
+    its address and ranks it as a problem's page ranks its own, saying who leads; a name the corpus does not hold and a
+    dataset of another task are said and left out, as two tasks are never ranked together."""
+    text = three_a_task(json.loads(drawn_data))
+    filters = ["registration/filter/all+CBCT-CT+thorax+all", "registration/filter/intra+CT-CT+thorax+people"]
+    every = site.drawn(text, ["registration", *filters])
+    assert "Rank these" not in every["registration"]
+    for route in filters:  # a filter: the link while it leaves 2 to 40 datasets
+        shown = every[route].count('<article class="shot challenge">')
+        assert (f"Rank these {shown} datasets together</a>" in every[route]) == (2 <= shown <= 40), route
+    monkeypatch.setattr(site, "DRAW", KEEPS + site.DRAW)
+    monkeypatch.setenv("FIDOPT_FAVORITES", json.dumps(["registration0", "registration1", "segmentation0"]))
+    favorites = site.drawn(text, ["registration/favorites"])["registration/favorites"]
+    assert '<a class="btn primary" href="#/registration/together/registration0+registration1">Rank these 2 datasets together</a>' in favorites
+    # ranked together, two and three datasets of each task
+    routes = {task: [f"{task}/together/{task}0+{task}1", f"{task}/together/{task}0+{task}1+{task}2+Nope+{TASKS[TASKS.index(task) - 1]}0"] for task in TASKS}
+    together = site.drawn(text, [r for pair in routes.values() for r in pair])
+    for task, (two, three) in routes.items():
+        two, three, other, word = together[two], together[three], TASKS[TASKS.index(task) - 1], "pair" if task == "registration" else "case"
+        assert "<h1>2 datasets ranked together</h1>" in two and "<b>alpha</b> leads, with the best mean rank over the 2 datasets." in two
+        assert "<b>alpha</b> leads, with the best mean rank over the 3 datasets." in three and "Ordered by the mean rank over the 3 datasets" in three
+        assert f"a method is ranked here once it has a result on every {word} of every one of them" in three and f'href="#/{task}/together/{task}0+{task}1?research"' in two
+        assert "No dataset is called “Nope”: left out." in three and f'<a href="#/dataset/{other}0">{other}0</a> is a {other} dataset: left out' in three
+        table = three.split('class="places"')[1].split("</table>")[0]
+        assert all(f'href="#/dataset/{task}{i}"' in table for i in range(3)) and f"{other}0" not in table and "Nope" not in table
+    assert '<div class="faces"><a href="#/dataset/registration0" title="registration0"><img class="face" src="thumbs/registration0.webp"' in together[routes["registration"][0]]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")

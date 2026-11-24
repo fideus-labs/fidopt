@@ -33,9 +33,12 @@ const taskCard = task => { const sets = Object.keys(SETS).filter(d => SETS[d].ta
 // A task's page: its challenges, one dataset each, as a gallery under the kinds of problem they belong to (a heading
 // opens the problem's page, where its datasets are ranked together); the filters
 // (#/registration/filter/SETTING+MODALITIES+REGION+ANNOTATIONS) folded on top, or the reader's favorites alone
-// (#/registration/favorites); what has been run folded under.
+// (#/registration/favorites); what has been run folded under. Where a filter leaves a few datasets, a link ranks them
+// together.
 const favoritesOf = task => matching(task, {}).filter(d => FAVORITES.has(d));
+const TOGETHER = 40;  // the most datasets ranked together from a gallery: a ranking a column a dataset, wider is unread
 function taskPage(task, name, encoded) {
+  if (name === "together") return togetherPage(task, encoded);
   const favorites = name === "favorites";
   if (name && name !== "filter" && !favorites) return TRACKS[name] && taskOf(name) === task ? trackPage(name) : pages.missing();
   enter(task);
@@ -47,13 +50,34 @@ function taskPage(task, name, encoded) {
   const every = !favorites && !filtered;  // every dataset of the task: neither the favorites nor a filter
   const shows = `<nav class="choices" aria-label="Datasets shown"><a class="chip${every ? " on" : ""}" href="#/${task}"${every ? ` aria-current="true"` : ""}><span>All (${matching(task, {}).length})</span></a>`
     + `<a class="chip${favorites ? " on" : ""}" href="#/${task}/favorites"${favorites ? ` aria-current="true"` : ""}><span>Favorites (<span id="favorites-n" data-task="${task}">${favoritesOf(task).length}</span>)</span></a></nav>`;
+  const together = (filtered || favorites) && list.length >= 2 && list.length <= TOGETHER
+    ? `<div class="actions"><a class="btn primary" href="#/${task}/together/${esc(list.join("+"))}">Rank these ${list.length} datasets together</a></div>` : "";
   return banner("", `${TASKS[task]} leaderboards`, `${esc(ASKS[task])} Each dataset is a challenge with its own leaderboard; the datasets of one kind of problem are also ranked together.`,
       taskTabs(task, undefined, t => matching(t, {}).length))
     + sections(`<section>${shows}${fold(`Filter <span class="dim">setting, modalities, region, annotations</span>`, facetRows(choice, facets, link, next => matching(task, next).length), filtered)}`
-      + `${boardLink(here)}</section>`
+      + `${together}${boardLink(here)}</section>`
       + (favorites && !list.length ? `<section><p class="small">No favorite among these datasets yet. The star on a dataset's card, or beside its title on its page, adds it; `
         + `the favorites are kept in this browser only.</p></section>` : gallery(task, list))
       + `<section>${fold("What has been run", `<p class="small">Every method on every dataset of the task, with its place in that dataset's table. A cell opens that result's images.</p>${coverageTable(task)}`)}</section>`);
+}
+
+// The datasets of one task a reader chose, ranked together as a problem's page ranks its own: #/TASK/together/D1+D2+…,
+// an address to keep or share. A name the corpus does not hold, a dataset of another task (two tasks are never ranked
+// together) and one the board in force does not rank are said and left out.
+function togetherPage(task, encoded) {
+  enter(task);
+  const asked = [...new Set((encoded || "").split("+").filter(Boolean))], ours = asked.filter(d => SETS[d]?.task === task), on = entered(ours);
+  const here = `#/${task}/together/${asked.join("+")}`, word = nounOf(on), one = word.slice(0, -1);
+  const left = [...asked.filter(d => !SETS[d]).map(d => `No dataset is called “${esc(d)}”: left out.`),
+    ...asked.filter(d => SETS[d] && SETS[d].task !== task).map(d => `${setLink(d)} is a ${esc(SETS[d].task)} dataset: left out, as datasets of two tasks are never ranked together.`),
+    ...ours.filter(d => !on.includes(d)).map(d => `${setLink(d)} ${SETS[d].cases.length ? "is ranked on the research board only" : "has no test case yet"}: left out here.`)];
+  const faces = on.filter(d => D.thumbs.includes(d)).map(d => `<a href="#/dataset/${esc(d)}" title="${esc(SETS[d].title)}">${thumb(d)}</a>`).join("");
+  return banner(`<a href="#/${task}">${TASKS[task]} leaderboards</a>`, on.length > 1 ? `${on.length} datasets ranked together` : "Datasets ranked together",
+      `Your choice of ${TASKS[task].toLowerCase()} datasets, ranked as a kind of problem is: ${casesOf(on)} test ${word}, and a method is ranked here once it has a result on every ${one} `
+      + `of every one of them. A choice of yours, not one of the benchmark's leaderboards; the address keeps it, to come back to or to share.`,
+      faces ? `<div class="faces">${faces}</div>` : "")
+    + sections((left.length ? `<div class="note small">${left.map(x => `<p>${x}</p>`).join("")}</div>` : "")
+      + `<section><h2>Ranking</h2>${on.length ? ranking(on, leaderboard(on), here) : `<p class="answer">Nothing to rank: none of these is a ${TASKS[task].toLowerCase()} dataset this board ranks.</p>${boardLink(here)}`}</section>`);
 }
 
 // The challenges a task's page shows: a card a dataset, under the kind of problem it belongs to, those ranked apart
