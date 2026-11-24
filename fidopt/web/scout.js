@@ -411,13 +411,13 @@ function scoutOnDataset(name) {
     + `<h3>Moved to the reference by a reader <span class="dim">Remarks whose answer puts the fault in the reference, whoever Scout blamed.</span></h3><div id="faulted" data-dataset="${esc(name)}"><p class="small">The interactive view reads them from the site's host.</p></div>`
     + `<h3>Corrections proposed</h3><div id="proposed" data-dataset="${esc(name)}" data-case=""><p class="small">The interactive view reads them from the site's host.</p></div></section>`;
 }
-// The remarks of a dataset a reader's last answer finds the reference at fault for: the host's record (every reader)
-// and this browser's answers.
+// The remarks of a dataset a reader's last answer finds the reference at fault for: the host's record (every reader),
+// and this browser's answers where the host holds none. An answer is sent when it is given, so the host's is the newer.
 async function drawFaulted() {
   const host = pick("faulted");
   if (!host) return;
   const answers = new Map();
-  for (const v of [...(await record("votes.jsonl") ?? []), ...Object.entries(votes()).map(([remark, vote]) => ({remark, vote, by: reader()}))])
+  for (const v of [...Object.entries(votes()).map(([remark, vote]) => ({remark, vote, by: reader()})), ...(await record("votes.jsonl") ?? [])])
     if (SAID[v.vote] && !String(v.remark).includes("#")) answers.set(`${v.by}|${v.remark}`, v);
   const moved = Object.groupBy([...answers.values()].filter(v => { const r = REMARKS.find(x => x.id === v.remark);
     return r?.result.dataset === host.dataset.dataset && faultsReference(r.remark, v.vote); }), v => v.remark);
