@@ -19,7 +19,7 @@ const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people
   ["submit", "method"], ["submit", "dataset"], ["contribute"], ["me"], ["scout"], ["reference"], ["about"],
   ...Object.keys(TASKS).flatMap(t => [[t], ["scout", t]]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+CT-CT+thorax+people"], ["registration", "filter", "all+CBCT-CT+thorax+all"],
   ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+MR+head+program"], [t, "filter", "all+nothing+all+all"]]),
-  ...Object.keys(SETS).map(d => ["dataset", d]), ...Object.keys(METHODS).map(m => ["method", m])];
+  ...Object.keys(SETS).flatMap(d => [["dataset", d], ["scout", "dataset", d], ["reference", d]]), ...Object.keys(METHODS).flatMap(m => [["method", m], ["scout", "method", m]])];
 const drawAll = board => { for (const [page, ...args] of calls) {
   const html = pages[page](...args);
   if (typeof html !== "string" || html.length < 200) throw new Error(`${board}: ${page} ${args.join(" ")} drew ${JSON.stringify(html).slice(0, 80)}`);
@@ -27,6 +27,13 @@ const drawAll = board => { for (const [page, ...args] of calls) {
 drawAll("official"); vm.runInThisContext("RESEARCH = true"); drawAll("research");  // every page under both boards
 for (const task of Object.keys(TASKS))  // no ranking mixes two kinds of problem: a whole task shows a card for each
   if (pages[task]().includes('class="places"')) throw new Error(`${task}: a ranking across its problems`);
+// Scout's remarks go where they improve something: one that blames the result to the method's page, one that blames
+// the reference to the dataset's
+for (const r of D.scout) {
+  const method = pages.method(base(r.method)), dataset = pages.dataset(r.dataset);
+  if (!method.includes("a leak") || method.includes("the reference is off") || !dataset.includes("the reference is off") || dataset.includes("a leak"))
+    throw new Error(`${r.method} on ${r.dataset}: a remark on the wrong page`);
+}
 console.log(calls.length);
 """
 
@@ -63,10 +70,17 @@ def test_every_page_draws_for_every_task(tmp_path):
     content = site.data()
     # a result of each kind, so that the segmentation and synthesis columns are drawn before the first campaign lands
     for task, scores in (("segmentation", {"dice": 0.9, "sdice": 0.8, "hd95": 3.0}), ("synthesis", {"mae": 40.0, "psnr": 30.0, "ssim": 0.9})):
-        dataset = next(s for s in content["datasets"].values() if s["task"] == task and s["cases"])
+        name, dataset = next((k, s) for k, s in content["datasets"].items() if s["task"] == task and s["cases"])
         method = next(m for m, info in content["methods"].items() if info.get("task") == task)
         dataset["board"].append({"method": method, "machine": "m", "cases": len(dataset["cases"]), "of": len(dataset["cases"]), "failed": 0,
                                  "rank": 1.0, "seconds": 1.0, "notes": [], "rows": {c: scores for c in dataset["cases"]}, **scores})
+        if task == "segmentation":  # a report of KonfAI Scout on it: one remark on the result, one on the reference
+            remark = {"severity": "major", "confidence": 0.8, "views": [], "judge": {}, "region": False, "box": None}
+            content["scout"] = [{"key": "k1", "method": method, "dataset": name,
+                                 "case": dataset["cases"][0], "task": task, "structure": "liver", "verdict": "defective", "summary": "s",
+                                 "model": "m", "scout": "1", "prompt": "1", "volumes": [],
+                                 "remarks": [{**remark, "id": "o001", "text": "a leak", "defect": "leak"},
+                                             {**remark, "id": "o002", "text": "the reference is off", "defect": "reference_error"}]}]
     (tmp_path / "data.json").write_text(json.dumps(content))
     scripts = [str(WEB / name) for name in SCRIPTS if name != "app.js"]  # app.js wires the document: it needs a browser
     drawn = subprocess.run(["node", "-e", DRAW, "--", str(tmp_path / "data.json"), *scripts], capture_output=True, text=True)

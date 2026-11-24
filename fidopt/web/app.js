@@ -27,11 +27,12 @@ async function route() {
 
 // What a page needs once it is in the document; an address that names a part of it scrolls to that part.
 async function afterDraw(page, name, part) {
-  const at = page === "about" ? name : page === "dataset" ? {pairs: "cases"}[part] ?? part : null;
+  const at = page === "about" ? name : page === "dataset" ? {pairs: "cases"}[part] ?? part : page === "method" ? part : null;
   if (at) pick(at)?.scrollIntoView();
   sortable();
   if (page === "home") drawGrid();
-  if (page === "reference") drawProposed();
+  if (page === "reference" || page === "dataset") drawProposed();
+  if (page === "dataset") drawFaulted();
   if (page === "scout") drawStanding();
   if (page === "contribute") { drawStanding(); drawReaders(); drawUsers(); drawEntries(); }
   if (page === "submit") drawEntry();

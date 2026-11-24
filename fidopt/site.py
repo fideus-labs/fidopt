@@ -49,7 +49,7 @@ PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of pro
          "methods": ("Methods", "Every method with its version, its licence and the number of datasets it is ranked on."),
          "submit": ("Submit", "A method: the three ways onto the leaderboards (results, a KonfAI app, a container) and what a result is. A dataset: what it needs to rank methods on."),
          "about": ("About", "What the exchange is for and who keeps it, and the protocol in full: the datasets, the scoring, how each method is run.")}
-PARTS = ("protocol", "data", "pairs")  # the parts of a page an address can name: #/about/protocol
+PARTS = ("protocol", "data", "pairs", "scout")  # the parts of a page an address can name: #/about/protocol
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
 const fs = require("fs"), vm = require("vm"), {data, routes} = JSON.parse(fs.readFileSync(0, "utf8"));

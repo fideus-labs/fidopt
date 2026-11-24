@@ -193,7 +193,7 @@ const pages = {
         <section id="cases"><div class="head"><h2>${reg ? "Pair by pair" : "Case by case"}</h2><div class="controls"><label>Measure <select id="pair-metric">${measures.map(k => `<option value="${k}">${esc(label(k, name))}</option>`).join("")}</select></label></div></div>
           <div id="pairs">${measures.length ? pairTable(name, measures[0]) : ""}</div>
           <p class="small"><b>Click a score to look at that result.</b>${readOn(name).length ? " A red corner: KonfAI Scout calls it defective, and its report opens with the result." : ""}</p></section>
-        ${about()}`);
+        ${scoutOnDataset(name)}${about()}`);
   },
 
   methods(encoded) {
@@ -250,7 +250,7 @@ const pages = {
             + `<td class="n">${Object.keys(l.ranks ?? {}).length} of ${n}</td></tr>`).join("") + `</tbody>`) + `</section>` : ""}
       <section><h2>Results</h2>${lines.length ? scroll(`<thead><tr><th>Dataset</th>${m.variant ? `<th>${esc(m.variant)}</th>` : ""}<th class="c">#</th><th>Read by</th>`
         + `<th class="n">Score</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}<th class="n">Failed</th><th class="n">Time s</th></tr></thead><tbody>${lines.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>
-      ${facts([["Source", links([m.source])], ["Reference", esc(m.paper)]])}</div>`;
+      ${scoutOnMethod(name)}${facts([["Source", links([m.source])], ["Reference", esc(m.paper)]])}</div>`;
   },
 
   submit(what) {

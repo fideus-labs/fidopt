@@ -1,5 +1,8 @@
-// KonfAI Scout's inspections: what it wrote on each result, and a reader's judgement of it.
-//   #/scout                      a remark to judge, blind (neither the method nor the dataset is said before the vote)
+// KonfAI Scout's inspections: what it wrote on each result, and a reader's judgement of it. A method's page shows the
+// remarks that blame its results, a dataset's those that blame its reference.
+//   #/scout[/TASK]               a remark to judge, blind (neither the method nor the dataset is said before the vote)
+//   #/scout/method/NAME          the same, among the remarks that blame that method's results
+//   #/scout/dataset/NAME         the same, among the remarks that blame that dataset's references
 //   #/reference[/DATASET/CASE]   a correction proposed to a case's reference: what is wrong, and the corrected file
 const SCOUT = D.scout ?? [];
 const CREDIBLE = 0.5;  // a remark Scout itself stands behind: the ones a reader is asked about
@@ -252,10 +255,14 @@ pages.contribute = () => banner("", "Contribute", "Bring a method or a dataset, 
       `<a href="${DOCS("protocol")}" rel="noopener">The protocol</a> and <a href="${DOCS("results-format")}" rel="noopener">the results' format</a>.`])}</section></div>`;
 // Who wrote these reports: the model, the version of KonfAI Scout and of its prompt, as each report records them.
 const writers = list => [...new Set(list.map(r => [r.model, r.scout && `KonfAI Scout ${r.scout}`, r.prompt && `prompt ${r.prompt}`].filter(Boolean).join(", ")).filter(Boolean))].join("; ") || "a vision model";
-// What a reader reviews: the task they are in (view.js, the tabs every section has), or the three together.
-let reviewing = null;
+// What a reader reviews: the task they are in (view.js, the tabs every section has), or the three together; or, come
+// from a method's or a dataset's page, the remarks that would improve it: those that blame the method's results, or
+// those that blame the dataset's references.
+let reviewing = null, scoped = null;  // scoped: [kind, name]
+const SIDES = {method: (r, name) => base(r.result.method) === name && !blamesReference(r.remark),
+               dataset: (r, name) => r.result.dataset === name && blamesReference(r.remark)};
 const ofTask = task => REMARKS.filter(r => r.result.task === task);
-const pool = () => reviewing ? ofTask(reviewing) : REMARKS;
+const pool = () => scoped ? REMARKS.filter(r => SIDES[scoped[0]](r, scoped[1])) : reviewing ? ofTask(reviewing) : REMARKS;
 const waiting = list => { const said = votes(); return list.filter(r => !said[r.id]).length; };
 const others = () => Object.keys(TASKS).filter(task => task !== reviewing && waiting(ofTask(task)))
   .map(task => `<a href="#/scout/${task}">${TASKS[task].toLowerCase()}</a>`).join(" or ");
@@ -289,9 +296,10 @@ const skipped = new Set();  // the remarks passed over for now: they come back o
 // The remark to judge: what Scout wrote, its place as a reader needs it, the question and its four answers. Read
 // from the top down, answered at the bottom; a key answers too.
 function judgeCard() {
-  const said = votes(), all = pool(), left = all.filter(r => !said[r.id]), kind = reviewing ? TASKS[reviewing].toLowerCase() : "";
+  const said = votes(), all = pool(), left = all.filter(r => !said[r.id]), kind = reviewing && !scoped ? TASKS[reviewing].toLowerCase() : "";
   if (!REMARKS.length) return `<div class="callout"><h2>No inspection yet</h2><p>No result of this build has been read by KonfAI Scout. Its remarks appear here once `
     + `<code>fidopt run METHOD DATASET --scout</code> has written them beside the scores.</p></div>`;
+  if (scoped && !all.length) return `<div class="callout"><h2>No remark here</h2><p>KonfAI Scout wrote no remark of this side here. <a href="#/scout">Every other remark</a> waits for a judgement.</p></div>`;
   if (!all.length) return `<div class="callout"><h2>No ${kind} result read yet</h2><p>KonfAI Scout has read no ${kind} result in this build. Its remarks appear here once `
     + `<code>fidopt run METHOD DATASET --scout</code> has run on a ${kind} dataset.${others() ? ` Meanwhile, there is ${others()} to review.` : ""}</p></div>`;
   if (!left.length) return `<div class="callout"><h2>Every ${kind} remark is judged</h2><p>Thank you: ${all.length} remarks, all judged in this browser. The count below is yours; `
@@ -325,7 +333,7 @@ function judgeCard() {
         <div class="told" id="told" hidden></div></footer></article>`;
 }
 
-const readOf = () => SCOUT.filter(r => !reviewing || r.task === reviewing);
+const readOf = () => SCOUT.filter(r => scoped ? (scoped[0] === "method" ? base(r.method) : r.dataset) === scoped[1] : !reviewing || r.task === reviewing);
 const scoutFigures = () => { const remarks = pool(), t = tallyVotes(remarks);
   return `<ul class="figures">
     <li><b>${t.judged}</b><span>judged by you</span><small>${remarks.length - t.judged} left</small></li>
@@ -346,17 +354,21 @@ function scoutTable() {
 // dataset, or everywhere (SCOPE: a leaderboard's name, a dataset's, datasets joined by +, or all). A line a result,
 // its verdict, what Scout concluded and each error it wrote; the result itself and each error's place a click away.
 // The tags under a method's name, on every ranking, lead here.
+// A report as a line that opens: the result (its method when `named`), its verdict, then what Scout concluded and the
+// errors it wrote among `written`, each one's place a click away.
+const reportLine = (r, written = credible(r), named = true) => { const viewable = SETS[r.dataset]?.cases.includes(r.case);
+  return `<details class="more inspected"><summary><span>${named ? `${esc(title(r.method, r.dataset))} · ` : ""}case ${esc(r.case)}${r.structure ? ` · ${spaced(r.structure)}` : ""}</span>`
+    + `${tag((r.verdict ?? "no verdict").replaceAll("_", " "), r.verdict === "defective" ? "bad" : "")}<span class="dim">${written.length ? `${written.length} error${written.length > 1 ? "s" : ""} written` : "no error written"}</span></summary>`
+    + `<div><p>${esc(r.summary)}${viewable ? ` <a${viewAttrs(r.dataset, r.case, r.method)}>Look at the result</a>` : ""}</p>${written.length ? `<ul>${written.map(o => `<li><p class="tags">${tag(o.defect.replaceAll("_", " "))}${tag(o.severity)}${tag(`confidence ${o.confidence}`)}</p>`
+      + `<p>${esc(o.text)}${o.region ? ` <a href="#/retouch/${esc(r.key)}/${esc(o.id)}">Look at the place</a>` : ""}</p></li>`).join("")}</ul>` : ""}</div></details>`; };
+
 pages.reports = (scope, method) => {
   const list = readOn(scope, method), sets = scopeOf(scope), where = TRACKS[scope] ? TRACKS[scope].title : sets?.length === 1 ? SETS[sets[0]].title : sets ? `${sets.length} datasets` : "every dataset";
   if (!list.length) return banner("", "No report here", `KonfAI Scout has read no result ${method ? `of ${esc(title(method))} ` : ""}on ${esc(where)}. <a href="#/scout">Its remarks</a> say what it has read.`);
   enter(list[0].task);
   const back = TRACKS[scope] ? `<a href="${esc(trackLink(scope))}">${esc(where)}</a>` : sets?.length === 1 ? setLink(sets[0]) : method ? `<a href="#/method/${esc(base(method))}">${esc(title(base(method)))}</a>` : `<a href="#/contribute">Contribute</a>`;
   const bad = list.filter(r => r.verdict === "defective").length, errors = list.reduce((n, r) => n + credible(r).length, 0);
-  const line = r => { const written = credible(r), viewable = SETS[r.dataset]?.cases.includes(r.case);
-    return `<details class="more inspected"><summary><span>${method ? "" : `${esc(title(r.method, r.dataset))} · `}case ${esc(r.case)}${r.structure ? ` · ${spaced(r.structure)}` : ""}</span>`
-      + `${tag((r.verdict ?? "no verdict").replaceAll("_", " "), r.verdict === "defective" ? "bad" : "")}<span class="dim">${written.length ? `${written.length} error${written.length > 1 ? "s" : ""} written` : "no error written"}</span></summary>`
-      + `<div><p>${esc(r.summary)}${viewable ? ` <a${viewAttrs(r.dataset, r.case, r.method)}>Look at the result</a>` : ""}</p>${written.length ? `<ul>${written.map(o => `<li><p class="tags">${tag(o.defect.replaceAll("_", " "))}${tag(o.severity)}${tag(`confidence ${o.confidence}`)}</p>`
-        + `<p>${esc(o.text)}${o.region ? ` <a href="#/retouch/${esc(r.key)}/${esc(o.id)}">Look at the place</a>` : ""}</p></li>`).join("")}</ul>` : ""}</div></details>`; };
+  const line = r => reportLine(r, credible(r), !method);
   const defective = results => results.filter(r => r.verdict === "defective").length;
   const told = r => r.verdict === "defective" || credible(r).length;  // a result Scout had something to say about
   const groups = Object.entries(Object.groupBy(list, r => r.dataset)).sort((a, b) => defective(b[1]) - defective(a[1]));  // where Scout found the most first
@@ -370,13 +382,62 @@ pages.reports = (scope, method) => {
           `<div class="inspections">${results.filter(r => !told(r)).map(line).join("")}</div>`) : "") + `</div></section>`).join("")}</div>`;
 };
 
-pages.scout = name => {
-  enter(name);
+// What Scout wrote that would improve a method: the remarks that blame its results, dataset by dataset, those with the
+// most results called defective first, and the way to judge them. Nothing when Scout has read none of its results.
+function scoutOnMethod(name) {
+  const read = SCOUT.filter(r => base(r.method) === name), side = r => credible(r).filter(o => !blamesReference(o));
+  if (!read.length) return "";
+  const defective = list => list.filter(r => r.verdict === "defective").length, several = new Set(read.map(r => r.method)).size > 1;
+  const groups = Object.entries(Object.groupBy(read, r => r.dataset)).sort((a, b) => defective(b[1]) - defective(a[1]));
+  const n = REMARKS.filter(r => SIDES.method(r, name)).length;
+  return `<section id="scout"><div class="head"><h2>Scout on this method <span class="dim">What KonfAI Scout, a vision model, found wrong in its results.</span></h2>`
+    + (n ? `<a class="btn" href="#/scout/method/${esc(name)}">Judge these remarks</a>` : "") + `</div>`
+    + `<p class="small">It read ${read.length} result${read.length > 1 ? "s" : ""} on ${groups.length} dataset${groups.length > 1 ? "s" : ""}, calls <b>${defective(read)}</b> defective and wrote ${n} remark${n === 1 ? "" : "s"} on the results. `
+    + `A remark that blames a reference is on its dataset's page. Written by ${esc(writers(read))}.</p>`
+    + `<div class="inspections">${groups.map(([d, list]) => fold(`${SETS[d] ? esc(SETS[d].title) : esc(d)} <span class="dim">${defective(list)} of ${list.length} called defective</span>`,
+        `<div class="inspections">${list.toSorted((x, y) => (y.verdict === "defective") - (x.verdict === "defective")).map(r => reportLine(r, side(r), several)).join("")}</div>`)).join("")}</div></section>`;
+}
+// What Scout wrote that would improve a dataset: the remarks that blame its references, the answers that moved a
+// remark's fault to the reference (drawFaulted), the corrections proposed (drawProposed), and the ways to add to them.
+function scoutOnDataset(name) {
+  const read = SCOUT.filter(r => r.dataset === name), blamed = read.filter(r => credible(r).some(blamesReference));
+  const n = REMARKS.filter(r => SIDES.dataset(r, name)).length;
+  return `<section id="scout"><div class="head"><h2>Scout on this dataset <span class="dim">Where a reference may be wrong, and its corrections.</span></h2>`
+    + `<div class="actions">${n ? `<a class="btn" href="#/scout/dataset/${esc(name)}">Judge these remarks</a>` : ""}<a class="btn" href="#/reference/${esc(name)}">Correct a reference</a></div></div>`
+    + `<p class="small">${!read.length ? "KonfAI Scout, a vision model, has read no result of this dataset yet."
+      : `KonfAI Scout, a vision model, read ${read.length} result${read.length > 1 ? "s" : ""} here and wrote ${n} remark${n === 1 ? "" : "s"} that blame${n === 1 ? "s" : ""} the reference rather than the method.`
+        + ` What it wrote on the methods is on their pages.`}</p>`
+    + (blamed.length ? `<div class="inspections">${blamed.map(r => reportLine(r, credible(r).filter(blamesReference))).join("")}</div>` : "")
+    + `<h3>Moved to the reference by a reader <span class="dim">Remarks whose answer puts the fault in the reference, whoever Scout blamed.</span></h3><div id="faulted" data-dataset="${esc(name)}"><p class="small">The interactive view reads them from the site's host.</p></div>`
+    + `<h3>Corrections proposed</h3><div id="proposed" data-dataset="${esc(name)}" data-case=""><p class="small">The interactive view reads them from the site's host.</p></div></section>`;
+}
+// The remarks of a dataset a reader's last answer finds the reference at fault for: the host's record (every reader)
+// and this browser's answers.
+async function drawFaulted() {
+  const host = pick("faulted");
+  if (!host) return;
+  const answers = new Map();
+  for (const v of [...(await record("votes.jsonl") ?? []), ...Object.entries(votes()).map(([remark, vote]) => ({remark, vote, by: reader()}))])
+    if (SAID[v.vote] && !String(v.remark).includes("#")) answers.set(`${v.by}|${v.remark}`, v);
+  const moved = Object.groupBy([...answers.values()].filter(v => { const r = REMARKS.find(x => x.id === v.remark);
+    return r?.result.dataset === host.dataset.dataset && faultsReference(r.remark, v.vote); }), v => v.remark);
+  if (!pick("faulted")) return;
+  host.innerHTML = !Object.keys(moved).length ? `<p class="small">No reader has put a fault in the reference here yet.</p>`
+    : `<ul class="plain">${Object.entries(moved).map(([id, said]) => { const {result, remark} = REMARKS.find(x => x.id === id);
+      return `<li>${esc(remark.text)} <span class="small">${esc(title(result.method, result.dataset))}, case ${esc(result.case)}: ${said.length} answer${said.length > 1 ? "s" : ""}.`
+        + `${remark.region ? ` <a href="#/retouch/${esc(result.key)}/${esc(remark.id)}">Retouch it</a>` : ""}</span></li>`; }).join("")}</ul>`;
+}
+
+pages.scout = (name, part) => {
+  scoped = SIDES[name] && (name === "method" ? METHODS[part] : SETS[part]) ? [name, part] : null;
+  enter(scoped ? name === "method" ? METHODS[part].task ?? "registration" : SETS[part].task : name);
   reviewing = inTask;
-  if (judging && reviewing && judging.result.task !== reviewing) judging = null;
-  const of = reviewing ? ` on ${TASKS[reviewing].toLowerCase()}` : "", wrote = writers(readOf());
-  return banner("", "Is the inspector right?", "KonfAI Scout, a vision model, reads each result and writes where it is wrong. Say whether it is right, one remark at a time.",
-      `<div id="review-tabs">${reviewTabs()}</div>`)
+  if (judging && !pool().includes(judging)) judging = null;
+  const of = scoped ? ` on ${esc(name === "method" ? METHODS[part].title : SETS[part].title)}` : reviewing ? ` on ${TASKS[reviewing].toLowerCase()}` : "", wrote = writers(readOf());
+  return (scoped ? banner(name === "method" ? `<a href="#/method/${esc(part)}">${esc(METHODS[part].title)}</a>` : setLink(part), "Is the inspector right?",
+        `The remarks KonfAI Scout, a vision model, wrote ${name === "method" ? "on this method's results" : "on this dataset's references"}. Say whether it is right, one remark at a time. <a href="#/scout">Every remark</a>.`)
+      : banner("", "Is the inspector right?", "KonfAI Scout, a vision model, reads each result and writes where it is wrong. Say whether it is right, one remark at a time.",
+        `<div id="review-tabs">${reviewTabs()}</div>`))
     + `<div class="wrap scout"><section aria-label="A remark to judge"><div id="judging">${judgeCard()}</div></section>
       <section><h2>So far <span class="dim">Your judgements${of}, kept in this browser.</span></h2><div class="standing" id="standing"></div><div id="scout-figures">${scoutFigures()}</div></section>
       <section>${fold(`By method: what Scout wrote${of}, and what you made of it`, `<div id="scout-table">${scoutTable()}</div>`
@@ -436,7 +497,7 @@ function vote(answer) {
   pick("scout-figures").innerHTML = scoutFigures();
   pick("scout-figures").querySelectorAll("li").forEach(li => li.classList.add("in"));  // drawn again in place: nothing to rise in
   pick("scout-table").innerHTML = scoutTable();
-  pick("review-tabs").innerHTML = reviewTabs();
+  if (pick("review-tabs")) pick("review-tabs").innerHTML = reviewTabs();
   sortable();
 }
 function nextRemark(skip) {
