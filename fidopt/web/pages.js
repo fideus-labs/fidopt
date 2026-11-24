@@ -263,7 +263,7 @@ const pages = {
     const tabs = `<nav class="tabs" aria-label="What to submit">${[["method", "A method"], ["dataset", "A dataset"]].map(([to, text]) =>
       `<a href="#/submit/${to}"${what === to ? ` aria-current="page"` : ""}>${text}</a>`).join("")}</nav>`;
     if (what === "dataset") return banner("", "Propose a dataset", "A dataset is what methods are ranked on: its images, what results are checked against, and a licence that lets others use it.", tabs)
-      + `<div class="wrap"><div class="steps">
+      + `<div class="wrap"><section><h2>Bring it <span class="dim">A dataset stands on the site under the account that brought it.</span></h2><div id="entry" data-kind="dataset"></div></section><div class="steps">
         <div><b>1 · What it is</b><h3>Images anyone can get</h3><p>A public dataset of a registration, a segmentation or a synthesis problem, downloadable without a private agreement, with a licence that says what may be done with it. An open licence puts it on the official leaderboards; a restricted one, on the research board only.</p></div>
         <div><b>2 · What checks a result</b><h3>Annotations, and who made them</h3><p>Contours, landmarks or a real target image, and whether people drew or verified them or a program made them. Datasets a program annotated are ranked apart: they favour a method that relies on the same program.</p></div>
         <div><b>3 · Its test cases</b><h3>The official list, or a published draw</h3><p>A challenge's own test list where there is one; a random draw with a published seed elsewhere, the rest kept for development. No image is in two datasets.</p></div></div>
@@ -271,10 +271,9 @@ const pages = {
         <pre>{"title": "…", "description": "one sentence on what a case is",\n "task": "segmentation",                      // or registration, synthesis\n "modalities": ["ct"], "anatomy": "liver",\n "origin": ["the dataset's page", "its paper"],\n "licence": "CC BY 4.0", "use": "open",       // or non-commercial, ask\n "truth": {"labels": "drawn by two radiologists", "quality": {"labels": "expert"}}}</pre>
         <p class="small">The repository opens with the paper that describes the benchmark; until then, a dataset is proposed to the maintainers directly. <a href="#/datasets">The datasets already in the corpus</a>, each with its descriptor's facts.</p></section>
       <section><h2>What keeps a dataset out</h2>${list(["A licence that forbids redistribution or a public comparison, or none at all.", "Images another dataset of the corpus already holds.",
-        "No way to check a result: no annotation, and no program that can make one."])}</section>
-      <section><h2>Bring it <span class="dim">A dataset stands on the site under the account that brought it.</span></h2><div id="entry" data-kind="dataset"></div></section></div>`;
+        "No way to check a result: no annotation, and no program that can make one."])}</section></div>`;
     return banner("", "Submit a method", "Three ways to put a method on the leaderboards. All are scored by the same code, on the same cases.", tabs)
-      + `<div class="wrap"><div class="steps">
+      + `<div class="wrap"><section><h2>Bring it <span class="dim">A method stands on the boards under the account that brought it.</span></h2><div id="entry" data-kind="method"></div></section><div class="steps">
         <div><b>Route 1 · Results</b><h3>Send what you computed</h3><p>Run your method on the test cases at home and hand over one result per case: a displacement field, a label map or a synthetic image. Accuracy only: time and memory cannot be compared from another machine.</p></div>
         <div><b>Route 2 · KonfAI app</b><h3>Package your method as an app</h3><p>A folder that runs your code at a fixed version: a wrapper, its settings and a short description. The benchmark runs it: accuracy, time and memory, and anyone can run it again with one command.</p></div>
         <div><b>Route 3 · Container</b><h3>Send an image we run</h3><p>For a method whose code is not public. Run by the maintainers on a reference machine, without network and without the annotations. Planned, not open yet.</p></div></div>
@@ -284,8 +283,7 @@ const pages = {
         <p>The method is given the images and the masks the dataset allows, never the annotations. A registration writes its displacement field, from a pair already roughly aligned: run the deformable part. A segmentation writes its label map, its labels named in <code>app.json</code> and matched with the dataset's by name. A synthesis writes the image of the target modality on the input's grid.</p></section>
       <section><h2>What a result must have</h2>${list(["A method is ranked on a dataset when it has a result on every test case. A missing case counts against it.",
         "Settings tuned for a task are stated, with the cases they were tuned on. A method tuned on a dataset's test cases is not ranked there.",
-        "The version of the method is fixed and named, so that the result can be reproduced."])}</section>
-      <section><h2>Bring it <span class="dim">A method stands on the boards under the account that brought it.</span></h2><div id="entry" data-kind="method"></div></section></div>`;
+        "The version of the method is fixed and named, so that the result can be reproduced."])}</section></div>`;
   },
 
   about() {

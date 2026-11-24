@@ -80,7 +80,7 @@ async function drawStanding() {
   if (!pick("standing")) return;
   host.innerHTML = `<div class="level"><b>${level}</b><span>${points} point${points === 1 ? "" : "s"}${at >= 0 ? ` · ${ordinal(at + 1)} of ${board.length} reader${board.length > 1 ? "s" : ""}` : ""}</span>`
       + (next ? `<div class="to-next" role="progressbar" aria-valuemin="${from}" aria-valuemax="${next[0]}" aria-valuenow="${points}" aria-label="Points towards ${next[1]}"><i style="width:${(100 * (points - from) / (next[0] - from)).toFixed(1)}%"></i></div>`
-        + `<small>${next[0] - points} more to ${next[1]}</small>` : `<small>The last level: named among the benchmark's contributors.</small>`) + `</div>`
+        + `<small>${next[0] - points} more to ${next[1]}</small>` : `<small>The last level: offered co-authorship of the benchmark's next paper.</small>`) + `</div>`
     + (who ? `<div id="reader-form">${who.name ? `<span>You play as <b>${esc(who.name)}</b></span><button class="btn" type="button" id="sign-out">Sign out</button>`
           : `<span>Sign in to keep your points on the readers' board</span><a class="btn" href="api/login/hf?back=${here}">Hugging Face</a><a class="btn" href="api/login/github?back=${here}">GitHub</a>`}`
         + `<a class="quiet" href="#/contribute">The contributors' board</a></div>`
@@ -102,7 +102,7 @@ async function drawUsers() {
   const host = pick("users");
   if (!host) return;
   const who = await whoami();
-  if (!who) { host.closest("section").hidden = true; return; }  // a host without accounts counts no use
+  if (!who) { host.innerHTML = `<p class="small">This copy of the site has no accounts: a ${kind} is brought on <a href="https://fidopt.io/#/submit/${kind}">fidopt.io</a>, signed in.</p>`; return; }  // a host without accounts counts no use
   let board = null;
   try { const reply = await fetch("api/users", {cache: "no-store"}); board = reply.ok ? await reply.json() : null; } catch {}
   if (!pick("users")) return;
@@ -124,7 +124,7 @@ async function drawAccount() {
 }
 // What a reader has done, as marks to earn: each says what earns it, and is lit once earned.
 const MARKS = [["First remark", "Settle a remark of Scout", m => m.judged >= 1],
-  ...LEVELS.slice(1).map(([from, name], i, all) => [name, `${from.toLocaleString("en")} points${i === all.length - 1 ? ": named among the benchmark's contributors" : ""}`, m => m.points >= from]),
+  ...LEVELS.slice(1).map(([from, name], i, all) => [name, `${from.toLocaleString("en")} points${i === all.length - 1 ? ": offered co-authorship of the benchmark's next paper" : ""}`, m => m.points >= from]),
   ["A reference questioned", "Propose a correction to a reference", m => m.proposed >= 1], ["A reference corrected", "Have a correction accepted", m => m.accepted >= 1],
   ["First run", "Have a run of the benchmark counted (fidopt login)", m => m.calls >= 1], ["A hundred runs", "100 runs counted", m => m.calls >= 100],
   ["A method brought", "Bring a method to the boards", m => m.methods >= 1], ["A dataset brought", "Bring a dataset to the corpus", m => m.datasets >= 1]];
@@ -160,13 +160,13 @@ async function drawMe() {
 pages.me = () => banner("", "Your account", "Your points, your marks, and what you brought to the benchmark.") + `<div class="wrap scout"><section><div id="me"><p class="small">Reading…</p></div></section></div>`;
 
 // A method or a dataset is brought under an account (worker.mjs, api/entry): the Submit pages ask for the sign-in,
-// then for its name and where it is. A host without accounts has no such form: there, the pages only say how.
+// then for its name and where it is, first on the page. A host without accounts says so in its place.
 async function drawEntry() {
   const host = pick("entry");
   if (!host) return;
   const who = await whoami(), kind = host.dataset.kind, here = encodeURIComponent(location.hash);
   if (!pick("entry")) return;
-  if (!who) { host.closest("section").hidden = true; return; }
+  if (!who) { host.innerHTML = `<p class="small">This copy of the site has no accounts: a ${kind} is brought on <a href="https://fidopt.io/#/submit/${kind}">fidopt.io</a>, signed in.</p>`; return; }
   host.innerHTML = !who.name ? `<div id="reader-form"><span>Sign in to bring a ${kind}: it stands on the site under the account that brought it</span>`
       + `<a class="btn" href="api/login/hf?back=${here}">Hugging Face</a><a class="btn" href="api/login/github?back=${here}">GitHub</a></div>`
     : `<form class="proposal" id="entry-form" data-kind="${kind}"><label>Its name <input type="text" name="name" required maxlength="80" placeholder="${kind === "method" ? "As it should read on the boards" : "The dataset's title"}"></label>`
@@ -186,7 +186,7 @@ async function drawEntries() {
   const host = pick("entries");
   if (!host) return;
   const who = await whoami();
-  if (!who) { host.closest("section").hidden = true; return; }
+  if (!who) { host.innerHTML = `<p class="small">This copy of the site has no accounts: a ${kind} is brought on <a href="https://fidopt.io/#/submit/${kind}">fidopt.io</a>, signed in.</p>`; return; }
   let list = null;
   try { const reply = await fetch("api/entries", {cache: "no-store"}); list = reply.ok ? await reply.json() : null; } catch {}
   if (!pick("entries")) return;
@@ -230,7 +230,7 @@ pages.contribute = () => banner("", "Contribute", "Four ways to make the benchma
       <div class="standing" id="standing"></div><div id="readers"><p class="small">Reading…</p></div>
       ${fold("How points are counted", `<p class="small">${POINTS.judged} point for a remark you settle: Scout is right, nothing is wrong, or the other side is wrong. “Cannot tell” is an honest answer and earns none, and changing an answer earns nothing twice. `
         + `${POINTS.proposed} points for a correction you propose to a reference, and ${POINTS.accepted} more once it is accepted. ${POINTS.brought} points for a method or a dataset you bring, and ${POINTS.entered} more once the benchmark holds it.</p>`
-        + `<p class="small">${LEVELS.slice(1).map(([from, name]) => `<b>${name}</b> from ${from} points`).join(", ")}. A reference reader is named among the benchmark's contributors.</p>`)}</section>
+        + `<p class="small">${LEVELS.slice(1).map(([from, name]) => `<b>${name}</b> from ${from} points`).join(", ")}. A reference reader is offered co-authorship of the benchmark's next paper.</p>`)}</section>
     <section><h2>Methods and datasets <span class="dim">What each account brought, the latest first.</span></h2><div id="entries"><p class="small">Reading…</p></div></section>
     <section><h2>Users <span class="dim">The accounts whose command line reports its runs: the most calls first.</span></h2><div id="users"><p class="small">Reading…</p></div>
       ${fold("What a counted run sends", `<p class="small">After <code>fidopt login KEY</code>, each <code>fidopt run</code>, <code>score</code>, <code>tune</code> and <code>submit</code> tells fidopt.io that it ran: the command, the dataset and the number of cases named. No method, no path, no result. <code>fidopt logout</code> stops it; without a key nothing is sent.</p>`)}</section></div>`;
