@@ -66,11 +66,12 @@ const MEANS = {
 const legend = lines => Object.keys(MEANS).filter(k => lines.some(l => l[k] != null)).map(k => MEANS[k]).join(" ");
 
 const num = (value, digits) => value == null ? "" : Number(value).toFixed(digits);
-const unitOf = (key, dataset) => METRIC[key].unit && (SETS[dataset]?.unit ?? METRIC[key].unit);
+// A distance is in the dataset's unit (mm unless its descriptor names another, px for a photograph); other units are the measure's.
+const unitOf = (key, dataset) => METRIC[key].unit === "mm" ? SETS[dataset]?.unit ?? "mm" : METRIC[key].unit;
 const label = (key, dataset) => METRIC[key].name + (unitOf(key, dataset) ? " " + unitOf(key, dataset) : "");
 const shown = (key, value) => num(value, METRIC[key].digits);
 // A value with its measure and unit: "TRE 5.58 px".
-const measured = (key, dataset, value) => `${METRIC[key].name} ${shown(key, value)}${unitOf(key, dataset) ? " " + unitOf(key, dataset) : ""}`;
+const measured = (key, dataset, value) => esc(`${METRIC[key].name} ${shown(key, value)}${unitOf(key, dataset) ? " " + unitOf(key, dataset) : ""}`);
 
 // Leaderboards: those whose datasets people annotated, then those checked against a program's output or a known
 // synthetic deformation, ranked apart.
