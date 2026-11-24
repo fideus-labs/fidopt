@@ -27,8 +27,10 @@ def hub(monkeypatch):
         path = (root / at if at else commits[-1]) / f"{name}.parquet"
         return path if path.exists() else None
 
-    def upload(folder, message, where="scores"):
-        if where != "scores":  # KonfAI Scout's reports, beside the tables
+    def upload(folder, message, where="scores", replaced=None):
+        if where != "scores":  # KonfAI Scout's reports, beside the tables: a case's folder is replaced whole
+            for case in replaced or []:
+                shutil.rmtree(root / where / case.removesuffix("/**"), ignore_errors=True)
             return shutil.copytree(folder, root / where, dirs_exist_ok=True).name
         commits.append(root / str(len(commits)))
         shutil.copytree(folder, commits[-1])
@@ -138,3 +140,8 @@ def test_scouts_reports_are_published_with_the_rows_and_name_no_path_of_this_mac
     assert json.loads((sent / "report.json").read_text())["case"]["inputs"]["image"]["path"] == "image.nii.gz"
     assert str(Path.home()) not in (sent / "report.json").read_text()
     assert not list(local.glob("*/*/*"))  # the hub holds the reports too
+    again = tree(hub / "again", {("m", "ants", "x", "a"): ROWS[("m", "ants", "x", "a")]})
+    (again / "m" / "ants" / "x.scout" / "a").mkdir(parents=True)
+    (again / "m" / "ants" / "x.scout" / "a" / "report.json").write_text(json.dumps({"case": {"inputs": {}}}))
+    published.publish(again)
+    assert not (sent / "evidence").exists()  # the case's new report replaces the former whole

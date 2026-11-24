@@ -52,11 +52,12 @@ def _download(name: str, at: str | None) -> Path | None:
         return None
 
 
-def _upload(folder: Path, message: str, where: str = "scores") -> str:
-    """Send ``folder`` (the tables, or reports for ``scout``) in one commit, and return its revision."""
+def _upload(folder: Path, message: str, where: str = "scores", replaced: list[str] | None = None) -> str:
+    """Send ``folder`` (the tables, or reports for ``scout``) in one commit, and return its revision. What the hub
+    holds under ``replaced`` (patterns under ``where``) and ``folder`` does not is removed in that commit."""
     from huggingface_hub import HfApi
     return HfApi().upload_folder(repo_id=REPO, repo_type="dataset", folder_path=folder, path_in_repo=where,
-                                 commit_message=message).oid
+                                 commit_message=message, delete_patterns=replaced).oid
 
 
 def reports() -> Path | None:
@@ -95,7 +96,9 @@ def _send_reports(folder: Path) -> list[Path]:
                     for path in sorted(filter(None, local), key=len, reverse=True):
                         text = text.replace(path, Path(path).name)
                     (copy / name).write_text(text.replace(str(Path.home()), "~"))
-        _upload(Path(scratch), f"{len(found)} reports of KonfAI Scout", "scout")
+        # a report replaces its case's whole: a view the former one cited and this one does not goes with it
+        _upload(Path(scratch), f"{len(found)} reports of KonfAI Scout", "scout",
+                [f"{case.relative_to(folder).as_posix()}/**" for case in found])
     return found
 
 
