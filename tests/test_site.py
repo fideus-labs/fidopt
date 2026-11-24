@@ -366,6 +366,36 @@ def test_a_few_datasets_of_one_task_are_ranked_together(drawn_data, monkeypatch)
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_a_reference_known_to_be_wrong_is_offered_first(drawn_data):
+    """Correct a reference opens on the cases where Scout blames the reference, the gravest first, each with the way to
+    send a corrected file and, where the remark has a place on the workbench, to refine it there; a remark that blames
+    the result is not listed. A dataset's list holds its own cases; with nothing known, the page says so."""
+    content = json.loads(drawn_data)
+    (d1, s1), (d2, s2) = [(k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and len(s["cases"]) > 1][:2]
+    method = next(m for m, info in content["methods"].items() if info.get("task") == "segmentation")
+    remark = {"severity": "major", "confidence": 0.8, "views": [], "judge": {}, "region": False, "box": None, "id": "o001"}
+    report = lambda key, dataset, case, said: {"key": key, "method": method, "dataset": dataset, "case": case, "task": "segmentation", "structure": "liver",
+                                               "verdict": "defective", "summary": "s", "model": "m", "scout": "1", "prompt": "1", "volumes": [], "remarks": [{**remark, **said}]}
+    content["scout"] = [report("k1", d1, s1["cases"][0], {"text": "the reference misses the tumour", "defect": "reference_error", "region": True}),
+                        report("k2", d1, s1["cases"][1], {"text": "a leak", "defect": "leak", "region": True}),
+                        report("k3", d2, s2["cases"][0], {"text": "the reference stops short", "defect": "reference_error", "severity": "critical", "confidence": 0.6})]
+    pages = site.drawn(json.dumps(content), ["reference", f"reference/{d1}", f"reference/{d1}/{s1['cases'][0].replace('/', '__')}", "contribute", f"dataset/{d1}"])
+    listed = pages["reference"].split('id="to-fix"')[1].split("Or pick any case")[0]
+    assert "References to fix first" in pages["reference"] and "a leak" not in listed
+    assert listed.index("the reference stops short") < listed.index("the reference misses the tumour")  # critical before major
+    assert listed.count("Refine it here") == 1 and '<a class="chip" href="#/retouch/k1/o001">Refine it here</a>' in listed
+    assert f'href="#/reference/{d1}/{s1["cases"][0].replace("/", "__")}">Send a corrected file</a>' in listed and f'href="#/dataset/{d2}"' in listed
+    own = pages[f"reference/{d1}"].split('id="to-fix"')[1].split("Or pick any case")[0]
+    assert "the reference misses the tumour" in own and "the reference stops short" not in own and 'id="ref-case"' in pages[f"reference/{d1}"]
+    case = pages[f"reference/{d1}/{s1['cases'][0].replace('/', '__')}"]
+    assert 'id="to-fix"' not in case and 'id="proposal"' in case
+    assert "Start with the references KonfAI Scout or readers found wrong" in pages["contribute"] and f'href="#/reference/{d1}">References to fix</a>' in pages[f"dataset/{d1}"]
+    content["scout"] = []
+    empty = site.drawn(json.dumps(content), ["reference"])["reference"]
+    assert "No reference is known to be wrong yet" in empty and 'id="ref-dataset"' in empty
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_the_accounts_worker_keeps_votes_and_uses_under_a_signed_in_account():
     """fidopt.io's Worker (web/worker.mjs), without Cloudflare and without a provider: a sign-in with Hugging Face and
     with GitHub, a forged session refused, a reader's last answer kept, the boards of readers and of users."""

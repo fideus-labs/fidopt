@@ -224,7 +224,7 @@ const WAYS = [["Bring a method", "A KonfAI app that runs its authors' code at a 
     `${POINTS.brought} points, ${POINTS.entered} more once in the corpus`, `<a class="btn primary" href="${ISSUE("dataset")}" rel="noopener">Open an issue</a>`],
   ["Judge KonfAI Scout", "Scout, a vision model, writes where a result looks wrong. Say whether it is right, one remark at a time.",
     `${POINTS.judged} point a remark settled`, `<a class="btn" href="#/scout">Judge a remark</a>`],
-  ["Correct a reference", "A method is scored against a reference, and some are wrong. Say where, send the corrected file, or draw it again.",
+  ["Correct a reference", "Start with the references KonfAI Scout or readers found wrong: say where, send the corrected file, or draw it again.",
     `${POINTS.proposed} points, ${POINTS.accepted} more once accepted`, `<a class="btn" href="#/reference">Correct a reference</a>`]];
 const WALLS = ["a protocol frozen before any result", "a noise floor its gains must clear", "independent reviews", "a sandbox without the truth",
   "a person at the gates", "the hidden test cases, read once"];
@@ -483,7 +483,7 @@ function scoutOnDataset(name) {
   const read = SCOUT.filter(r => r.dataset === name), blamed = read.filter(r => credible(r).some(blamesReference));
   const n = REMARKS.filter(r => SIDES.dataset(r, name)).length;
   return `<section id="scout"><div class="head"><h2>Scout on this dataset <span class="dim">Where a reference may be wrong, and its corrections.</span></h2>`
-    + `<div class="actions">${n ? `<a class="btn" href="#/scout/dataset/${esc(name)}">Judge these remarks</a>` : ""}<a class="btn" href="#/reference/${esc(name)}">Correct a reference</a></div></div>`
+    + `<div class="actions">${n ? `<a class="btn" href="#/scout/dataset/${esc(name)}">Judge these remarks</a>` : ""}<a class="btn" href="#/reference/${esc(name)}">References to fix</a></div></div>`
     + `<p class="small">${!read.length ? "KonfAI Scout, a vision model, has read no result of this dataset yet."
       : `KonfAI Scout, a vision model, read ${read.length} result${read.length > 1 ? "s" : ""} here and wrote ${n} remark${n === 1 ? "" : "s"} that blame${n === 1 ? "s" : ""} the reference rather than the method.`
         + ` What it wrote on the methods is on their pages.`}</p>`
@@ -491,16 +491,21 @@ function scoutOnDataset(name) {
     + `<h3>Moved to the reference by a reader <span class="dim">Remarks whose answer puts the fault in the reference, whoever Scout blamed.</span></h3><div id="faulted" data-dataset="${esc(name)}"><p class="small">The interactive view reads them from the site's host.</p></div>`
     + `<h3>Corrections proposed</h3><div id="proposed" data-dataset="${esc(name)}" data-case=""><p class="small">The interactive view reads them from the site's host.</p></div></section>`;
 }
-// The remarks of a dataset a reader's last answer finds the reference at fault for: the host's record (every reader),
-// and this browser's answers where the host holds none. An answer is sent when it is given, so the host's is the newer.
-async function drawFaulted() {
-  const host = pick("faulted");
-  if (!host) return;
+// The remarks a reader's last answer finds the reference at fault for, each with those answers: the host's record
+// (every reader), and this browser's answers where the host holds none. An answer is sent when it is given, so the
+// host's is the newer.
+async function faulted() {
   const answers = new Map();
   for (const v of [...Object.entries(votes()).map(([remark, vote]) => ({remark, vote, by: reader()})), ...(await record("votes.jsonl") ?? [])])
     if (SAID[v.vote] && !String(v.remark).includes("#")) answers.set(`${v.by}|${v.remark}`, v);
-  const moved = Object.groupBy([...answers.values()].filter(v => { const r = REMARKS.find(x => x.id === v.remark);
-    return r?.result.dataset === host.dataset.dataset && faultsReference(r.remark, v.vote); }), v => v.remark);
+  return new Map(Object.entries(Object.groupBy([...answers.values()].filter(v => { const r = REMARKS.find(x => x.id === v.remark);
+    return r && faultsReference(r.remark, v.vote); }), v => v.remark)));
+}
+// Those of a dataset, on its page.
+async function drawFaulted() {
+  const host = pick("faulted");
+  if (!host) return;
+  const moved = Object.fromEntries([...await faulted()].filter(([id]) => REMARKS.find(x => x.id === id).result.dataset === host.dataset.dataset));
   if (!pick("faulted")) return;
   host.innerHTML = !Object.keys(moved).length ? `<p class="small">No reader has put a fault in the reference here yet.</p>`
     : `<ul class="plain">${Object.entries(moved).map(([id, said]) => { const {result, remark} = REMARKS.find(x => x.id === id);
@@ -610,6 +615,32 @@ const proposedTable = list => !list ? `<p class="small">The proposals cannot be 
       `<tr><td class="name">${SETS[p.dataset] ? setLink(p.dataset) : esc(p.dataset)}</td><td>${esc(p.case)}</td><td>${esc(p.kind ?? "")}</td>`
       + `<td class="small wide">${esc(p.note)}</td><td class="small">${p.file ? `${esc(p.file)} (${(p.bytes / 1e6).toFixed(1)} MB)` : "none"}</td><td>${tag(p.status, {accepted: "", rejected: "bad"}[p.status] ?? "warn")}</td></tr>`).join("")}</tbody>`);
 
+// The references known to be wrong, to correct first (#/reference, #/reference/DATASET): the cases where a remark of
+// Scout's blames the reference, and those where a reader's answer put the fault there (drawFixFirst adds them once the
+// host has answered). A row a case, by its gravest remark: KonfAI Scout's own order of severity, then its confidence.
+const SEVERITIES = ["minor", "moderate", "major", "critical"];  // konfai_scout/report.py
+const graver = (a, b) => SEVERITIES.indexOf(b.remark.severity) - SEVERITIES.indexOf(a.remark.severity) || (b.remark.confidence ?? 0) - (a.remark.confidence ?? 0);
+const SEVERE = {critical: "bad", major: "bad", moderate: "warn"};
+function toFix(dataset, moved = new Map()) {
+  const at = REMARKS.filter(r => (!dataset || r.result.dataset === dataset) && (blamesReference(r.remark) || moved.has(r.id)));
+  const cases = Object.values(Object.groupBy(at, r => `${r.result.dataset}/${r.result.case}`)).map(list => list.toSorted(graver)).sort((a, b) => graver(a[0], b[0]));
+  if (!cases.length) return `<p class="small">No reference is known to be wrong ${dataset ? "here " : ""}yet: KonfAI Scout has blamed none, and no reader has put a fault on one. Pick any case below.</p>`;
+  const row = list => { const {result, remark} = list[0], region = list.find(r => r.remark.region), readers = new Set(list.flatMap(r => (moved.get(r.id) ?? []).map(v => v.by))).size;
+    return `<li><div class="what"><p>${SETS[result.dataset] ? setLink(result.dataset) : esc(result.dataset)} <span class="dim">· ${NOUN[result.task] ?? "case"} ${esc(result.case)}`
+      + `${result.structure ? ` · ${spaced(result.structure)}` : ""}</span></p><p class="said" title="${esc(remark.text)}">${esc(remark.text)}</p>`
+      + `<p class="small">${remark.severity ? tag(remark.severity, SEVERE[remark.severity] ?? "") : ""}${remark.confidence != null ? `confidence ${remark.confidence}` : ""}`
+      + `${blamesReference(remark) ? "" : " · Scout blamed the result"}${readers ? ` · ${readers} reader${readers > 1 ? "s" : ""} put the fault on the reference` : ""}</p></div>`
+      + `<div class="acts">${region ? `<a class="chip" href="#/retouch/${esc(region.result.key)}/${esc(region.remark.id)}">Refine it here</a>` : ""}`
+      + `<a class="chip" href="#/reference/${esc(result.dataset)}/${esc(slug(result.case))}">Send a corrected file</a></div></li>`; };
+  return `<ol class="fix">${cases.map(row).join("")}</ol>`;
+}
+async function drawFixFirst() {
+  const host = pick("to-fix");
+  if (!host || !REMARKS.length) return;
+  const moved = await faulted();
+  if (moved.size && pick("to-fix") === host) host.innerHTML = toFix(host.dataset.dataset, moved);
+}
+
 pages.reference = (dataset, part) => {
   const set = SETS[dataset], name = set?.cases.find(c => slug(c) === part), corrects = set && CORRECTS[set.task];
   const sets = Object.keys(SETS).sort((a, b) => SETS[a].title.localeCompare(SETS[b].title));
@@ -630,7 +661,9 @@ pages.reference = (dataset, part) => {
   return banner("References", "Correct a reference",
       "A method is scored against a reference: contours, landmarks, or a real image. People made them, or a program did, and some are wrong. "
       + "Say where, send the corrected file, and it is reviewed before anything changes: an accepted correction makes a new version of the reference, and every method is scored again on it.")
-    + `<div class="wrap scout"><section><h2>Which reference <span class="dim">Any case of the three tasks.</span></h2>${choose}${form || `<div class="teach"><p>${set
+    + `<div class="wrap scout">${name ? "" : `<section><h2>References to fix first <span class="dim">Where KonfAI Scout or a reader found the reference wrong${set ? ` on ${esc(set.title)}` : ""}, the gravest first.</span></h2>`
+        + `<div id="to-fix" data-dataset="${esc(set ? dataset : "")}">${toFix(set ? dataset : "")}</div></section>`}
+      <section><h2>${name ? "Which reference" : "Or pick any case"} <span class="dim">Any case of the three tasks.</span></h2>${choose}${form || `<div class="teach"><p>${set
           ? `Now choose a ${NOUN[set.task]} of ${esc(set.title)}: the form opens here, with what a correction is in ${TASKS[set.task].toLowerCase()}.`
           : "Choose a dataset, then one of its cases. A segmentation's reference is a label map, a registration's its contours and landmarks, a synthesis's a real image registered to the source: the form says what to send for each."}</p></div>`}</section>
         <section><h2>Proposed ${name ? "for this case" : dataset && set ? "for this dataset" : "so far"} <span class="dim">Each one waits for a review.</span></h2>

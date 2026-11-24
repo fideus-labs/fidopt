@@ -33,6 +33,7 @@ async function afterDraw(page, name, part) {
   sortable();
   if (page === "home") drawGrid();
   if (page === "reference" || page === "dataset") drawProposed();
+  if (page === "reference") drawFixFirst();
   if (page === "dataset") drawFaulted();
   if (page === "scout") drawStanding();
   if (page === "contribute") { drawStanding(); drawReaders(); drawUsers(); drawEntries(); }

@@ -716,6 +716,17 @@ tr.me td { background: var(--raised); }
 .quiet { color: var(--muted); font-size: 13.5px; }
 /* a correction proposed to a reference: the case chosen, then what is wrong and the corrected file */
 .pickers { display: flex; flex-wrap: wrap; gap: 14px 24px; }
+/* the references to fix first: a case a row, what Scout wrote on one line, the two ways to correct it */
+ol.fix { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--lift); }
+ol.fix li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 14px 18px; }
+ol.fix li + li { border-top: 1px solid var(--line); }
+ol.fix .what { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+ol.fix .what a { color: var(--ink); font-weight: 600; }
+ol.fix .dim { color: var(--muted); }
+ol.fix .said { max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+ol.fix .tag { margin: 0 8px 0 0; }
+ol.fix .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 600px) { ol.fix li { padding: 14px; } ol.fix .said { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
 .pickers label, .proposal > label { display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 13.5px; }
 .pickers label { min-width: 0; max-width: 100%; }
 :is(.pickers, .proposal) :is(select, textarea, input[type="text"]) { font: 14.5px var(--sans); color: var(--ink); background: var(--surface);
