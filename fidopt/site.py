@@ -114,15 +114,15 @@ def inspections(out: Path) -> list:
             views = [v for v in o["views"] if (folder / "evidence" / f"{v}.png").exists()][:6]  # what Scout itself looked at
             for view in views:
                 (out / "scout").mkdir(exist_ok=True)
-                shutil.copy(folder / "evidence" / f"{view}.png", out / "scout" / f"{key}-{view}.png")
+                shutil.copyfile(folder / "evidence" / f"{view}.png", out / "scout" / f"{key}-{view}.png")
             # the remark's place as a reader needs it (scout.readers: judge/, when kept)
             shown = [p.stem.split("-", 1)[1] for p in (folder / "judge").glob(f"{o['id']}-*.png")]
             for mode in shown:
                 (out / "scout").mkdir(exist_ok=True)
-                shutil.copy(folder / "judge" / f"{o['id']}-{mode}.png", out / "scout" / f"{key}-{o['id']}-{mode}.png")
+                shutil.copyfile(folder / "judge" / f"{o['id']}-{mode}.png", out / "scout" / f"{key}-{o['id']}-{mode}.png")
             region = folder / "judge" / f"{o['id']}.region"  # the place itself, for the workbench
             if region.exists():
-                shutil.copy(region, out / "scout" / f"{key}-{o['id']}.region")
+                shutil.copyfile(region, out / "scout" / f"{key}-{o['id']}.region")
             remarks.append({"id": o["id"], "text": o["description"], "defect": o["defect"], "severity": o["severity"],
                             "confidence": o["confidence"], "views": [f"{key}-{v}.png" for v in views],
                             "judge": {m: f"{key}-{o['id']}-{m}.png" for m in shown}, "region": region.exists(), "box": o.get("box_mm")})

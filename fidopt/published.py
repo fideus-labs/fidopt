@@ -79,7 +79,8 @@ def reports() -> Path | None:
 
 def _send_reports(folder: Path) -> list[Path]:
     """Send KonfAI Scout's reports of ``folder`` to the hub, each report replacing that of its case, and return their
-    folders. A report names the files it read by their paths on this machine: their file names are sent instead."""
+    folders. A report names the files it read by their paths on this machine: their file names are sent instead, and
+    what else lies under this machine's home (a measurement's work folder) is written from ``~``."""
     found = [path.parent for path in sorted(folder.glob("*/*/*.scout/*/report.json"))]
     if not found:
         return []
@@ -93,7 +94,7 @@ def _send_reports(folder: Path) -> list[Path]:
                     text = (copy / name).read_text()
                     for path in sorted(filter(None, local), key=len, reverse=True):
                         text = text.replace(path, Path(path).name)
-                    (copy / name).write_text(text)
+                    (copy / name).write_text(text.replace(str(Path.home()), "~"))
         _upload(Path(scratch), f"{len(found)} reports of KonfAI Scout", "scout")
     return found
 

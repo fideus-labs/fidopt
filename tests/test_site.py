@@ -59,11 +59,12 @@ def test_scouts_published_reports_are_shown_and_this_machines_are_read_over_them
         folder = root / "box" / "m" / "Set.scout" / case
         (folder / "evidence").mkdir(parents=True)
         (folder / "evidence" / "v1.png").write_bytes(b"png")
+        (folder / "evidence" / "v1.png").chmod(0o444)  # as the hub's cache holds it
         (folder / "report.json").write_text(json.dumps({
             "case": {"task": "segmentation", "inputs": {"image": {"path": "image.nii.gz"}}}, "provider": {"model": "a model"},
             "conclusion": {"verdict": "defective", "summary": summary},
             "observations": [{"id": "o001", "kind": "suspected_error", "description": "a leak", "defect": "leak", "severity": "major",
-                              "confidence": 0.8, "views": ["v1"]}]}))
+                              "confidence": 0.8, "views": ["v1"]}] * 2}))  # two remarks cite one view
 
     report(tmp_path / "hub", "a", "published"), report(tmp_path / "hub", "b", "published"), report(tmp_path / "local", "a", "mine")
     monkeypatch.setattr(site, "results", lambda: tmp_path / "local")

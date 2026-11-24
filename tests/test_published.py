@@ -130,9 +130,11 @@ def test_scouts_reports_are_published_with_the_rows_and_name_no_path_of_this_mac
     (case / "evidence" / "v1.png").write_bytes(b"png")
     held = str(hub / "corpus" / "x" / "a" / "image.nii.gz")
     (case / "report.json").write_text(json.dumps({"case": {"inputs": {"image": {"path": held}}}, "transcript_path": None,
-                                                  "tool_calls": [{"read": held}]}))
+                                                  "tool_calls": [{"read": held}],
+                                                  "measurements": [{"request": {"dataset": str(Path.home() / "work" / "m001")}}]}))
     published.publish(local, drop=True)
     sent = hub / "scout" / "m" / "ants" / "x.scout" / "a"
     assert (sent / "evidence" / "v1.png").read_bytes() == b"png" and str(hub) not in (sent / "report.json").read_text()
     assert json.loads((sent / "report.json").read_text())["case"]["inputs"]["image"]["path"] == "image.nii.gz"
+    assert str(Path.home()) not in (sent / "report.json").read_text()
     assert not list(local.glob("*/*/*"))  # the hub holds the reports too
