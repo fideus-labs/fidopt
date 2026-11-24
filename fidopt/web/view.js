@@ -26,7 +26,8 @@ const links = urls => (urls || []).map(url => /^https?:\/\//i.test(url)
 const facts = pairs => `<dl class="facts">${pairs.filter(([, value]) => value)
   .map(([key, value]) => `<div><dt>${esc(key)}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
 const tag = (text, tone = "", tip) => `<span class="tag ${tone}"${attrs({title: tip})}>${esc(text)}</span>`;
-const pos = p => p == null ? "" : `<span class="pos p${Math.min(p, 4)}">${p}</span>`;
+// A place, or the places a tied line could hold ("1–3"), coloured by the place it holds.
+const pos = (p, text = p) => p == null ? "" : `<span class="pos p${Math.min(p, 4)}">${text}</span>`;
 // A dataset its licence keeps out of the leaderboards: shown with its results, ranked nowhere.
 const apart = dataset => SETS[dataset].admitted ? ""
   : tag(RESEARCH ? SETS[dataset].use ?? "restricted" : "research only", "warn", `${SETS[dataset].licence ?? "Its licence"}: ranked on the research board, not the official one.`);
@@ -38,6 +39,8 @@ const getApps = method => {  // an app method's repository; an adapter's app, or
 };
 const copyable = text => `<div class="copyable"><pre>${esc(text)}</pre><button class="chip copy" type="button">Copy</button></div>`;
 const scroll = (table, cls = "") => `<div class="scroll"><table${attrs({class: cls || null})}>${table}</table></div>`;
+// Names in a sentence: "A", "A and B", "A, B and C".
+const series = items => items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 const list = items => `<ul class="plain">${items.map(item => `<li>${item}</li>`).join("")}</ul>`;
 
 // The change against the reference (no registration, the source as given): green when the method did better, red when it did worse, "=" when it is the same.
@@ -91,8 +94,15 @@ const stack = facet => { const rows = tally(facet), sum = rows.reduce((n, o) => 
 const picture = dataset => D.thumbs.includes(dataset)
   ? `<img src="thumbs/${esc(dataset)}.webp" alt="${esc(SETS[dataset].title)}, first test case" loading="lazy">`
   : `<span class="blank" aria-hidden="true">${esc(SETS[dataset].modalities.map(m => MODALITY[m] ?? m).join(" · "))}</span>`;
+// A dataset's thumbnail, said in words; none without one. A problem's: that of its first dataset that has one.
+const thumb = (d, lazy = false) => { const task = SETS[d]?.task;
+  return !D.thumbs.includes(d) ? "" : `<img class="face" src="thumbs/${esc(d)}.webp" width="512" height="512"${lazy ? ` loading="lazy"` : ""} alt="${esc(SETS[d].title)}: the `
+    + `${task === "segmentation" ? "" : `${IMAGES[task][0]} `}image of its first test ${NOUN[task]}">`; };
+const likeness = (track, lazy) => thumb(TRACKS[track].datasets.find(x => D.thumbs.includes(x)), lazy);
+// What a dataset is, in a line: its cases, its modalities, its region.
+const kind = d => `${noun(d, SETS[d].cases.length)} · ${esc(SETS[d].modalities.map(m => MODALITY[m] ?? m).join(" – "))} · ${esc(SETS[d].anatomy)}`;
 const setCard = dataset => { const set = SETS[dataset]; return `<a class="shot" href="#/dataset/${esc(dataset)}" data-find="${esc(`${dataset} ${set.title} ${set.anatomy} ${set.modalities.join(" ")}`.toLowerCase())}">`
-  + picture(dataset) + `<div><b>${esc(set.title)}</b><span>${noun(dataset, set.cases.length)} · ${esc(set.modalities.map(m => MODALITY[m] ?? m).join(" – "))} · ${esc(set.anatomy)}</span>`
+  + picture(dataset) + `<div><b>${esc(set.title)}</b><span>${kind(dataset)}</span>`
   + `<span class="tags">${tag(TASKS[set.task])}${set.admitted ? "" : tag("restricted licence", "warn", set.licence)}</span><span>${grades(dataset)}</span></div></a>`; };
 
 const banner = (eyebrow, heading, lede, extra = "") => `<div class="sub"><div class="wrap">`

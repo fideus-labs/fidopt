@@ -230,6 +230,67 @@ def test_fidlab_s_experiments_are_drawn_under_contribute(fidlab, drawn_data):
     assert '<a href="#/contribute/fidlab/2026-11-22-ultrasound-convexadam">FidLab</a>' in pages["method/fidlab_hippoconvex"]
 
 
+def line(method: str, tre: float, rank: float | None = None, places: list | None = None) -> dict:
+    """A line of a dataset's board on two pairs: ranked (its rank, the places it could hold) or not."""
+    return {"method": method, "machine": "m", "cases": 2, "of": 2, "failed": 0, "seconds": 1.0, "notes": [], "rows": {},
+            "tre": tre, "sdlogj": 0.1, **({"rank": rank, "places": places} if rank else {})}
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_a_challenge_answers_before_its_numbers(drawn_data):
+    """A task's page is a gallery of its challenges, a dataset each, under their kind of problem: a card says what the
+    dataset is, who leads it with what score, how many the test cannot tell from the leader and how many are ranked, or
+    that it waits for a method. The dataset's page opens on its leaderboard: who leads in a sentence, a tie as the places
+    a line could hold ("1–2"), each measure's better way, an Images link a row, the reference marked, the other board one
+    link under the table. A problem's page ranks its datasets together, each score leading to its dataset, the mean rank
+    beside its range; a method's page gives its place on each dataset. No row opens images on a click."""
+    content = json.loads(drawn_data)
+    base = {k: v for k, v in next(s for s in content["datasets"].values() if s["task"] == "registration" and len(s["cases"]) > 1).items()
+            if k not in ("official", "published", "unit", "unranked")}
+    boards = {"SetA": [line("alpha", 2.0, 1.5, [1, 2]), line("beta", 2.1, 2.0, [1, 2]), line("gamma", 3.0, 2.5, [3, 3]), line("identity", 9.0)],
+              "SetB": [line("pi", 2.0, 1.5, [1, 2]), line("rho", 2.1, 2.0, [1, 2]), line("sigma", 3.0, 2.5, [3, 3])],
+              "SetC": [line("pi", 1.0, 1.0, [1, 1]), line("rho", 2.1, 2.25, [2, 3]), line("sigma", 2.0, 2.5, [2, 3])],
+              "SetD": [line("identity", 9.0)]}
+    for name, board in boards.items():
+        content["datasets"][name] = {**base, "title": name, "admitted": True, "cases": base["cases"][:2], "previews": {}, "board": board}
+
+    def mean(method, sets):  # a track's line: the method's rank on each dataset, and their mean
+        ranks = {s: next(x["rank"] for x in boards[s] if x["method"] == method) for s in sets}
+        return {"method": method, "rank": sum(ranks.values()) / len(sets), "ranks": ranks}
+    content["tracks"] = {"one": {"title": "One", "datasets": ["SetA", "SetD"], "board": [mean(m, ["SetA"]) for m in ("alpha", "beta", "gamma")]},
+                         "two": {"title": "Two", "datasets": ["SetB", "SetC"], "board": [mean(m, ["SetB", "SetC"]) for m in ("pi", "rho", "sigma")]}}
+    content["methods"]["alpha"] = {**METHOD, "title": "alpha", "by": None, "open": True}
+    content["thumbs"] = ["SetA", "SetC"]
+    pages = site.drawn(json.dumps(content), ["registration", "registration/two", "dataset/SetA", "method/alpha"])
+    task, two, one, method = pages["registration"], pages["registration/two"], pages["dataset/SetA"], pages["method/alpha"]
+    for page in pages.values():
+        assert not re.search(r"<tr[^>]*data-view", page) and 'class="switch"' not in page
+    lower = '<span role="img" aria-label="lower is better" title="Lower is better">↓</span>'
+    # the gallery: a card a dataset, its picture where it has one, under its problem; no ranking of its own
+    card = lambda d: re.search(rf'<a class="shot challenge" href="#/dataset/{d}">(.*?)</a>', task, re.S)[1]
+    assert '<img class="face" src="thumbs/SetA.webp" width="512" height="512" loading="lazy" alt="SetA: the fixed image of its first test pair">' in card("SetA")
+    assert "<b>alpha</b> leads · TRE 2.00 mm" in card("SetA") and "3 ranked · 1 tied with the leader" in card("SetA")
+    assert "<b>pi</b> leads · TRE 2.00 mm" in card("SetB") and "<img" not in card("SetB") and "Waiting for a method" in card("SetD")
+    assert '<a href="#/registration/two">Its 2 datasets ranked together</a>' in task and "<table" not in task.split("What has been run")[0]
+    assert 'href="#/registration?research">Research board</a>' in task
+    # a problem's page: its datasets ranked together
+    assert "<b>pi</b> leads, with the best mean rank over the 2 datasets." in two and f"Mean rank {lower}" in two and f"TRE mm {lower}" in two
+    assert '1.25 <small class="range">1.0–1.5</small>' in two and '<a href="#/dataset/SetB">2.00</a>' in two and '<a href="#/dataset/SetC">1.00</a>' in two
+    assert 'href="#/registration/two?research"' in two and '<img class="face" src="thumbs/SetC.webp"' in two
+    # a dataset's page: its leaderboard first, the line the test cannot tell from the leader shown as the places both could hold
+    assert one.index("<h2>Leaderboard</h2>") < one.index("The whole table") and '<img class="face" src="thumbs/SetA.webp"' in one
+    assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test cannot tell them apart." in one
+    assert '<span class="pos p1">1–2</span>' in one and '<span class="pos p2">1–2</span>' in one and '<span class="pos p3">3</span>' in one
+    assert "1–2: tied, the test cannot tell these apart; each could hold any of these places." in one
+    assert f"TRE mm {lower}" in one and f"SDlogJ {lower}" in one and "Ordered by the mean of each method's ranks on TRE and SDlogJ: accuracy, and a smooth deformation." in one
+    assert one.count(">Images</a>") == 4 and "reference</span>" in one and 'href="#/dataset/SetA?research"' in one
+    # a method's page: its place on each dataset, a tie as the places it could hold
+    row = re.search(r'<tr class=""><td class="name"><a href="#/dataset/SetA">SetA</a>(.*?)</tr>', method, re.S)[1]
+    assert '<span class="pos p1">1–2</span>' in row and ">of 3<" in row and ">2.00<" in row and f"TRE mm {lower}" in row
+    content["thumbs"] = []  # no thumbnail: no picture, and nothing in its place
+    assert 'class="face"' not in site.drawn(json.dumps(content), ["registration"])["registration"]
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_the_accounts_worker_keeps_votes_and_uses_under_a_signed_in_account():
     """fidopt.io's Worker (web/worker.mjs), without Cloudflare and without a provider: a sign-in with Hugging Face and
