@@ -198,7 +198,6 @@ document.addEventListener("click", event => {
   }
   if (event.target.closest?.("[data-whole]")) return openWhole();
   if (event.target.id === "sign-out") return signOut();
-  if (event.target.dataset?.settle) return settleEntry(event.target);
   if (event.target.id === "show-key") return showKey();
   const b = event.target.closest?.("#judge [data-vote], #judge [data-skip], #judge [data-zoom], #next-remark");
   if (!b) return;

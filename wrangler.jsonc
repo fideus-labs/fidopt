@@ -8,8 +8,8 @@
   // The accounts (fidopt/web/worker.mjs: who reviews, who runs the benchmark). To switch them on: create the database
   // (npx wrangler d1 create fidopt, then npx wrangler d1 execute fidopt --remote --file=fidopt/web/accounts.sql), put
   // its id below, set the secrets (npx wrangler secret put SESSION_SECRET, HF_CLIENT_ID, HF_CLIENT_SECRET,
-  // GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, ADMINS, the maintainers' accounts as "hf:name,github:name", and
-  // ISSUES_TOKEN, a token that may open issues on this repository: the maintainers are told of what is brought), add
+  // GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, and ISSUES_TOKEN, a token that may read and write this repository's
+  // issues: what is brought on the site is an issue here, and decided here), add
   // "binding": "ASSETS" to "assets" above, and uncomment:
   // "main": "fidopt/web/worker.mjs",
   // "d1_databases": [{ "binding": "DB", "database_name": "fidopt", "database_id": "<the id wrangler printed>" }],
