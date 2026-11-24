@@ -55,7 +55,9 @@ PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of pro
          "submit": ("Submit", "A method: the three ways onto the leaderboards (results, a KonfAI app, a container) and what a result is. A dataset: what it needs to rank methods on."),
          "about": ("About", "What the exchange is for and who keeps it, and the protocol in full: the datasets, the scoring, how each method is run.")}
 FIDLAB = REPOSITORY / "results" / "fidlab.json"  # {repository: revision} of FidLab's published experiments
-NEEDS = ("experiment", "published", "lever", "question", "datasets", "decision", "test", "walls")  # what a page of one reads
+# what a page of one reads, and the type it reads it as (None: may be null)
+NEEDS = {"experiment": str, "published": (str, type(None)), "lever": str, "question": (str, type(None)), "datasets": list,
+         "decision": dict, "test": dict, "walls": (dict, type(None))}
 PARTS = ("protocol", "data", "pairs", "scout")  # the parts of a page an address can name: #/about/protocol
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
@@ -177,15 +179,17 @@ def fidlab() -> list:
                 report = json.loads(path.read_text())
                 grid = path.with_name(f"{path.stem}.fidelity.json")
                 grid = json.loads(grid.read_text()) if grid.is_file() else None
-            except (OSError, ValueError) as error:
+                markdown = path.with_suffix(".md")
+                markdown = markdown.read_text() if markdown.is_file() else None
+            except (OSError, ValueError) as error:  # UnicodeDecodeError is a ValueError
                 print(f"fidopt: {repository} {path.name} could not be read ({type(error).__name__}): it is not shown.", file=sys.stderr)
                 continue
-            if report.get("schema") != 1 or report.get("experiment") != path.stem or any(k not in report for k in NEEDS):
+            if not (isinstance(report, dict) and report.get("schema") == 1 and report.get("experiment") == path.stem
+                    and all(k in report and isinstance(report[k], kind) for k, kind in NEEDS.items())):
                 print(f"fidopt: {repository} {path.name} is not a report of schema 1: it is not shown.", file=sys.stderr)
                 continue
-            markdown = path.with_suffix(".md")
-            found.append({**report, "repo": repository, "revision": at, "markdown": markdown.read_text() if markdown.is_file() else None,
-                          "fidelity": grid if grid and grid.get("schema") == 1 else None})
+            found.append({**report, "repo": repository, "revision": at, "markdown": markdown,
+                          "fidelity": grid if isinstance(grid, dict) and grid.get("schema") == 1 else None})
     return sorted(found, key=lambda e: e["published"] or "", reverse=True)  # null in a report built locally
 
 

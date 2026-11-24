@@ -3,6 +3,7 @@ import json
 import re
 import shutil
 import subprocess
+import unittest.mock
 from pathlib import Path
 
 import pytest
@@ -122,8 +123,10 @@ def fidlab(tmp_path, monkeypatch):
 
 @pytest.fixture(scope="module")
 def drawn_data() -> str:
-    """The site's data, drawn once for the module: it reads every dataset's rows."""
-    return json.dumps(site.data())
+    """The site's data, drawn once for the module: it reads every dataset's rows, and none of FidLab's (the tests that
+    need them bring their own), whatever results/fidlab.json pins."""
+    with unittest.mock.patch.object(site, "fidlab", return_value=[]):
+        return json.dumps(site.data())
 
 
 def test_fidlab_s_experiments_are_read_at_their_pinned_revisions(fidlab, capsys):
@@ -140,11 +143,19 @@ def test_fidlab_s_experiments_are_read_at_their_pinned_revisions(fidlab, capsys)
     (fidlab["fideus-labs/fidlab-registration"] / "experiments" / "2026-11-25-next.json").write_text(json.dumps({**tune, "schema": 2, "experiment": "2026-11-25-next"}))
     (fidlab["fideus-labs/fidlab-segmentation"] / "experiments" / "2026-11-25-local.json").write_text(
         json.dumps({**tune, "schema": 1, "experiment": "2026-11-25-local", "published": None, "task": None}))
+    folder = fidlab["fideus-labs/fidlab-registration"] / "experiments"  # malformed reports are said and left out, the build goes on
+    (folder / "2026-11-26-list.json").write_text("[]")
+    (folder / "2026-11-26-nulltest.json").write_text(json.dumps({**tune, "experiment": "2026-11-26-nulltest", "test": None}))
+    (folder / "2026-11-26-badmd.json").write_text(json.dumps({**tune, "experiment": "2026-11-26-badmd"}))
+    (folder / "2026-11-26-nowalls.json").write_text(json.dumps({k: v for k, v in {**tune, "experiment": "2026-11-26-nowalls"}.items() if k != "walls"}))
+    (folder / "2026-11-26-badmd.md").write_bytes(b"\xff\xfe not UTF-8")
     site.FIDLAB.write_text(json.dumps({**PIN, "fideus-labs/fidlab-synthesis": "d" * 40}))  # a revision the cache does not hold
     found = site.fidlab()
     said = capsys.readouterr().err
     assert [e["experiment"] for e in found] == ["2026-11-22-ultrasound-convexadam", "2026-11-09-hippo-develop2", "2026-11-18-dinoreg-rebuild", "2026-11-25-local"]
     assert "fideus-labs/fidlab-synthesis could not be read" in said and "2026-11-25-next.json is not a report of schema 1" in said
+    assert all(f"2026-11-26-{name}.json {what}" in said for name, what in
+               (("list", "is not a report"), ("nulltest", "is not a report"), ("nowalls", "is not a report"), ("badmd", "could not be read")))
 
 
 def test_nothing_of_fidlab_is_read_while_nothing_is_pinned(tmp_path, monkeypatch):
@@ -188,9 +199,12 @@ def test_fidlab_s_experiments_are_drawn_under_contribute(fidlab, drawn_data):
     assert "Nothing is published yet" in empty["contribute"] and '<span class="tag " title="Made by FidLab' in empty["dataset/ProstateMRUS"]
     content["fidlab"] = site.fidlab()
     content["fidlab"].append({**content["fidlab"][0], "experiment": "local", "published": None, "task": None})  # a report built locally
+    rebuilt = next(e for e in content["fidlab"] if e["reproduction"])  # a report's paper that is not a web address is no link
+    content["fidlab"].append({**rebuilt, "experiment": "evil", "reproduction": {**rebuilt["reproduction"], "paper": "javascript:alert(document.domain)"}})
     names = [e["experiment"] for e in content["fidlab"]]
     pages = site.drawn(json.dumps(content), ["contribute", *(f"contribute/fidlab/{n}" for n in names), "contribute/fidlab/nothing",
                                              "dataset/ProstateMRUS", "method/fidlab_hippoconvex", "methods"])
+    assert 'href="javascript:' not in pages["contribute/fidlab/evil"] and "javascript:alert(document.domain)" in pages["contribute/fidlab/evil"]
     listed = pages["contribute"].split('id="fidlab"')[1]
     assert "Nothing is published yet" not in listed and all(f'href="#/contribute/fidlab/{n}"' in listed for n in names)
     for word in (">better<", ">not better<", ">none<", ">confirmed<", ">not confirmed<", ">not read<", ">matches the code<", ">does not hold<"):
