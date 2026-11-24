@@ -1374,6 +1374,11 @@ def test_konfai_and_its_apps_are_pinned_at_one_commit():
     assert konfai.endswith(f"{apps['git']}@{apps['rev']}"), (konfai, apps)
 
 
+def test_the_geometry_segmenter_imports():
+    """segmentation_models_pytorch imports torchvision, whose operators load only on the torch they were built for."""
+    import segmentation_models_pytorch  # noqa: F401
+
+
 def test_the_evaluation_takes_the_blocks_a_truth_allows_and_names_the_rows():
     from fidopt import evaluation
     folder = Path(tempfile.mkdtemp())
