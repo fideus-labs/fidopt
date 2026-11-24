@@ -274,6 +274,7 @@ def plain(template: Template, content: dict, route: str, page: str, root: str, w
                 else f'href="{root}#/{route}"')
     page = re.sub(r'href="#/([^"]*)"', address, page)
     page = page.replace('src="thumbs/', f'src="{root}thumbs/')
+    page = re.sub(r'<button class="star".*?</button>', "", page)  # a favorite is kept by the app's script, which a plain page has not
     ld, (title, what) = described(content, route), PLAIN.get(route, ("", ""))
     head = (f'<link rel="canonical" href="{SITE}{route}/">\n' if route in written else "") + (
         f'<script type="application/ld+json">{json.dumps(ld).replace("</", "<\\/")}</script>\n' if ld else "")

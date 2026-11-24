@@ -1,5 +1,5 @@
 // The router: the address after "#/" names a page and what it shows; a page is drawn again only when that changes.
-//   #/TASK[/TRACK|/filter/CHOICE]   #/dataset/NAME[/pairs|/data]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about[/protocol]   ...
+//   #/TASK[/TRACK|/filter/CHOICE|/favorites]   #/dataset/NAME[/pairs|/data]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about[/protocol]   ...
 let drawn = "";
 // Back from a sign-in (worker.mjs): the session it signed comes in the address, is kept here, and leaves the address.
 { const got = new URLSearchParams(location.search).get("session");
@@ -160,6 +160,20 @@ document.addEventListener("click", event => {
   if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
   openViewer(...link.dataset.view.split("|"));
+});
+// A dataset's star: kept or forgotten in this browser, every star of that dataset on the page, and the count of the
+// task's favorites. The page is not drawn again: a card unstarred among the favorites stays until the next visit.
+document.addEventListener("click", event => {
+  const button = event.target.closest("button.star");
+  if (!button) return;
+  const dataset = button.dataset.star;
+  favor(dataset);
+  for (const b of document.querySelectorAll("button.star")) if (b.dataset.star === dataset) {
+    b.setAttribute("aria-pressed", FAVORITES.has(dataset));
+    b.setAttribute("aria-label", b.title = starred(FAVORITES.has(dataset)));
+  }
+  const count = pick("favorites-n");
+  if (count) count.textContent = favoritesOf(count.dataset.task).length;
 });
 document.addEventListener("click", async event => {  // a command's Copy button
   const button = event.target.closest("button.copy");

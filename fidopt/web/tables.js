@@ -168,14 +168,15 @@ function problemCard(name, datasets, board = leaderboard(datasets)) {
     + `<span class="go">Full leaderboard</span></footer></article>`;
 }
 // A challenge, as a card on its task's page: its picture, what it is, who leads it and with what score on its main
-// measure, how many lines the test cannot tell from the leader, how many are ranked; it opens the dataset's page.
+// measure, how many lines the test cannot tell from the leader, how many are ranked. Its title opens the dataset's page
+// from anywhere on the card; its star stays a button of its own.
 function challengeCard(d) {
   const lines = ranked(d), key = mainMetric(d), first = lines.filter(l => place(lines, l) === 1), name = l => `<b>${esc(named(l.method, d)[0])}</b>`;
   const close = lines.filter(l => !first.includes(l) && l.places?.[0] === 1).length;
-  return `<a class="shot challenge" href="#/dataset/${esc(d)}">${thumb(d, true)}<div><b>${esc(SETS[d].title)}</b><span>${kind(d)}${apart(d)}</span>`
+  return `<article class="shot challenge">${thumb(d, true)}<div><b><a class="card-link" href="#/dataset/${esc(d)}">${esc(SETS[d].title)}</a></b><span>${kind(d)}${apart(d)}</span>`
     + (!first.length ? `<span class="wait">Waiting for a method</span>` : `<span class="lead">${first.length > 1 ? `${series(first.map(name))} share first place`
       : `${name(first[0])} leads · ${measured(key, d, first[0][key])}`}</span><span>${lines.length} ranked${close ? ` · ${close} tied with the leader${first.length > 1 ? "s" : ""}` : ""}</span>`)
-    + `</div></a>`;
+    + `</div>${star(d)}</article>`;
 }
 function datasetCard(dataset) {
   const set = SETS[dataset], key = mainMetric(dataset), lines = ranked(dataset), reference = zero(dataset);

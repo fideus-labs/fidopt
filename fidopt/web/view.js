@@ -67,6 +67,17 @@ function enter(task) {
   inTask = TASKS[task] ? task : null;
   try { inTask ? localStorage.setItem("fidopt-task", inTask) : localStorage.removeItem("fidopt-task"); } catch {}
 }
+// The datasets a reader keeps as favorites: their names, in this browser only; none where it keeps nothing.
+const FAVORITES = new Set();
+try { for (const d of JSON.parse(localStorage.getItem("fidopt-favorites")) ?? []) FAVORITES.add(d); } catch {}
+function favor(dataset) {
+  FAVORITES.has(dataset) ? FAVORITES.delete(dataset) : FAVORITES.add(dataset);
+  try { localStorage.setItem("fidopt-favorites", JSON.stringify([...FAVORITES])); } catch {}
+}
+// A dataset's star, on its card and beside its title: a toggle (app.js), pressed while it is a favorite.
+const starred = on => on ? "Remove from favorites" : "Add to favorites";
+const star = d => `<button class="star" type="button" data-star="${esc(d)}" aria-pressed="${FAVORITES.has(d)}" aria-label="${starred(FAVORITES.has(d))}" title="${starred(FAVORITES.has(d))}">`
+  + `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>`;
 // The bar of sections: each task's leaderboards (a dataset's page is its task's), the datasets, the methods, the
 // ways to contribute (Scout's remarks, a reference corrected, an account, what is brought), the rules. A section opens
 // on the task the reader is in.
@@ -105,8 +116,9 @@ const setCard = dataset => { const set = SETS[dataset]; return `<a class="shot" 
   + picture(dataset) + `<div><b>${esc(set.title)}</b><span>${kind(dataset)}</span>`
   + `<span class="tags">${tag(TASKS[set.task])}${set.admitted ? "" : tag("restricted licence", "warn", set.licence)}</span><span>${grades(dataset)}</span></div></a>`; };
 
-const banner = (eyebrow, heading, lede, extra = "") => `<div class="sub"><div class="wrap">`
-  + (eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : "") + `<h1>${heading}</h1>`
+// `beside`: what stands beside the title (a dataset's star).
+const banner = (eyebrow, heading, lede, extra = "", beside = "") => `<div class="sub"><div class="wrap">`
+  + (eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : "") + (beside ? `<div class="titled"><h1>${heading}</h1>${beside}</div>` : `<h1>${heading}</h1>`)
   + (lede ? `<p class="lede">${lede}</p>` : "") + extra + `</div></div>`;
 
 // A page's sections, one under the other.
