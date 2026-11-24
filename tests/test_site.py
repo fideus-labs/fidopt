@@ -19,7 +19,8 @@ const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people
   ["submit", "method"], ["submit", "dataset"], ["contribute"], ["me"], ["scout"], ["reference"], ["about"],
   ...Object.keys(TASKS).flatMap(t => [[t], ["scout", t]]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+CT-CT+thorax+people"], ["registration", "filter", "all+CBCT-CT+thorax+all"],
   ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+MR+head+program"], [t, "filter", "all+nothing+all+all"]]),
-  ...Object.keys(SETS).flatMap(d => [["dataset", d], ["scout", "dataset", d], ["reference", d]]), ...Object.keys(METHODS).flatMap(m => [["method", m], ["scout", "method", m]])];
+  ...Object.keys(SETS).flatMap(d => [["dataset", d], ["scout", "dataset", d], ["reference", d]]), ...Object.keys(METHODS).flatMap(m => [["method", m], ["scout", "method", m]]),
+  ["contribute", "fidlab"], ...D.fidlab.map(e => ["contribute", "fidlab", e.experiment])];
 const drawAll = board => { for (const [page, ...args] of calls) {
   const html = pages[page](...args);
   if (typeof html !== "string" || html.length < 200) throw new Error(`${board}: ${page} ${args.join(" ")} drew ${JSON.stringify(html).slice(0, 80)}`);
@@ -89,6 +90,9 @@ GRID = {"schema": 1, "points": [{"id": f"R{i}", "stage": stage, "verdict": verdi
                                 for i, (stage, verdict) in enumerate([("input", "faithful"), ("features", "faithful"), ("optimiser", "faithful"),
                                                                      ("output", "declared"), ("input", "missing")], 1)],
         "counts": {"faithful": 3, "declared": 1, "missing": 1}}
+METHOD = {"title": "HippoConvex", "summary": "ConvexAdam at the settings FidLab chose for MR to ultrasound.", "app": "fideus-labs/fidlab-registration:HippoConvex",
+          "by": "FidLab", "device": "gpu", "version": "fideus-labs/fidlab-registration HippoConvex", "licence": "Apache-2.0", "paper": "",
+          "source": "https://huggingface.co/fideus-labs/fidlab-registration"}
 
 
 def fidlab_repositories(root: Path) -> dict[str, Path]:
@@ -114,6 +118,12 @@ def fidlab(tmp_path, monkeypatch):
     monkeypatch.setattr(site, "_snapshot", lambda repository, at: folders[repository] if at == PIN[repository] else 1 / 0)
     site.FIDLAB.write_text(json.dumps(PIN))
     return folders
+
+
+@pytest.fixture(scope="module")
+def drawn_data() -> str:
+    """The site's data, drawn once for the module: it reads every dataset's rows."""
+    return json.dumps(site.data())
 
 
 def test_fidlab_s_experiments_are_read_at_their_pinned_revisions(fidlab, capsys):
@@ -145,6 +155,67 @@ def test_nothing_of_fidlab_is_read_while_nothing_is_pinned(tmp_path, monkeypatch
     assert site.fidlab() == []
 
 
+def test_a_fidlab_app_reaches_the_boards_as_a_method_of_its_own(tmp_path, monkeypatch):
+    """The runner of the registration apps keeps its own rows off the boards ("board": false): a method whose
+    method.json names a FidLab app runs through that runner, and its rows are on the boards under its own name."""
+    from fidopt import run, tables
+    methods = tmp_path / "methods"
+    shutil.copytree(run.METHODS / "konfai_app", methods / "konfai_app", ignore=shutil.ignore_patterns("venv"))
+    (methods / "fidlab_hippoconvex").mkdir()
+    (methods / "fidlab_hippoconvex" / "method.json").write_text(json.dumps(METHOD))
+    monkeypatch.setattr(run, "METHODS", methods)
+    rows = {"a": {"case": "a", "tre": 4.0}, "b": {"case": "b", "tre": 4.2}}
+    monkeypatch.setattr(tables, "load", lambda dataset, cases=None: {("fidlab_hippoconvex", "m"): rows, ("konfai_app@HippoConvex", "m"): rows})
+    monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"], "task": "registration"})
+    monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
+    monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
+    assert [key for key, _ in tables.board("ProstateMRUS")] == [("fidlab_hippoconvex", "m")]
+    assert run.command("fidlab_hippoconvex") == ([str(methods / "konfai_app" / "run.sh")], {
+        "FIDOPT_APP": "fideus-labs/fidlab-registration:HippoConvex", "FIDOPT_APP_SET": ""})
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_fidlab_s_experiments_are_drawn_under_contribute(fidlab, drawn_data):
+    """Contribute lists FidLab's experiments, each answer in a word, and each has its page: the question, the answer
+    and its numbers, how it was held, the app, the report and, for a reproduction, its outcome and its fidelity grid.
+    The method FidLab's app is is tagged FidLab wherever it is named, the tag leading to the experiment that made it."""
+    content = json.loads(drawn_data)
+    content["methods"]["fidlab_hippoconvex"] = {**METHOD, "open": True}
+    cases = content["datasets"]["ProstateMRUS"]["cases"]
+    content["datasets"]["ProstateMRUS"]["board"].append({"method": "fidlab_hippoconvex", "machine": "m", "cases": len(cases), "of": len(cases), "failed": 0,
+                                                         "rank": 1.0, "seconds": 1.0, "notes": [], "rows": {c: {"tre": 4.0} for c in cases}, "tre": 4.0})
+    empty = site.drawn(json.dumps(content), ["contribute", "dataset/ProstateMRUS"])  # nothing published: the tag leads nowhere
+    assert "Nothing is published yet" in empty["contribute"] and '<span class="tag " title="Made by FidLab' in empty["dataset/ProstateMRUS"]
+    content["fidlab"] = site.fidlab()
+    content["fidlab"].append({**content["fidlab"][0], "experiment": "local", "published": None, "task": None})  # a report built locally
+    names = [e["experiment"] for e in content["fidlab"]]
+    pages = site.drawn(json.dumps(content), ["contribute", *(f"contribute/fidlab/{n}" for n in names), "contribute/fidlab/nothing",
+                                             "dataset/ProstateMRUS", "method/fidlab_hippoconvex", "methods"])
+    listed = pages["contribute"].split('id="fidlab"')[1]
+    assert "Nothing is published yet" not in listed and all(f'href="#/contribute/fidlab/{n}"' in listed for n in names)
+    for word in (">better<", ">not better<", ">none<", ">confirmed<", ">not confirmed<", ">not read<", ">matches the code<", ">does not hold<"):
+        assert word in listed, word
+    tune, rebuild, develop, again = (pages[f"contribute/fidlab/{n}"] for n in ("2026-11-22-ultrasound-convexadam", "2026-11-18-dinoreg-rebuild",
+                                                                               "2026-11-09-hippo-develop2", "2026-11-23-brats-t1gd-reproduce"))
+    assert "<h1>Which ConvexAdam settings register prostate MR to ultrasound best?</h1>" in tune and 'href="#/dataset/ProstateMRUS"' in tune
+    assert "0.97" in tune and "nolinear-rw2.5" in tune and "4be1c0ffee5e" in tune and "Not checked: these runs predate the check" in tune
+    assert ">43.37 <" in tune and "noise floor" in tune and "Prostate-MRI-US-Biopsy: TRE mm<br>" in tune  # the gain in noise units; a measure a dataset
+    assert 'href="#/method/fidlab_hippoconvex"' in tune and ">4.10<" in tune and ">4.40<" in tune  # the app admitted; the means, development and test
+    assert "Down: coderabbit, independent review." in rebuild and "codex: DeepSeek" in rebuild and ">none<" in rebuild and "Pick" not in rebuild
+    assert "https://huggingface.co/fideus-labs/fidlab-registration/tree/" + "a" * 40 + "/DINOReg" in rebuild and ">not read<" in develop
+    assert "a null result" in develop and "Every wall was up" in develop and "codex: failed" in develop and "date unknown" in develop
+    assert "Best candidate" in develop and "HippoConvex: made, and not published" in develop and "This experiment made no app" in again
+    assert ">does not hold<" in again and "not reproducible" in again and "the decision rule refuses the claimed gain" in again and "fidelity grid" not in again
+    assert "published <b>" not in pages["contribute/fidlab/local"]
+    assert ">matches the code<" in rebuild and rebuild.count("<tr><td class=\"name\">R") == 5 and "3 faithful, 1 declared, 1 missing" in rebuild
+    assert "R5: the foreground threshold is not given" in rebuild and "The largest gaps" in rebuild
+    assert 'id="report"><pre>What was asked' in rebuild and "&lt;b&gt;2&lt;/b&gt;" in rebuild  # its title is the page's; set in HTML in a browser, sanitized
+    assert pages["contribute/fidlab/nothing"] == site.drawn(json.dumps(content), ["missing"])["missing"]
+    linked = '<a class="tag" href="#/contribute/fidlab/2026-11-22-ultrasound-convexadam"'
+    assert linked in pages["dataset/ProstateMRUS"] and linked in pages["methods"]
+    assert '<a href="#/contribute/fidlab/2026-11-22-ultrasound-convexadam">FidLab</a>' in pages["method/fidlab_hippoconvex"]
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_the_accounts_worker_keeps_votes_and_uses_under_a_signed_in_account():
     """fidopt.io's Worker (web/worker.mjs), without Cloudflare and without a provider: a sign-in with Hugging Face and
@@ -173,8 +244,9 @@ def test_the_top_bar_names_five_sections():
     assert "#/submit" not in header and "Sign in" not in header and "docs.fidopt.io" not in header
 
 
-def test_every_page_draws_for_every_task(tmp_path):
-    content = site.data()
+def test_every_page_draws_for_every_task(tmp_path, fidlab, drawn_data):
+    content = json.loads(drawn_data)
+    content["fidlab"] = site.fidlab()
     # a result of each kind, so that the segmentation and synthesis columns are drawn before the first campaign lands
     for task, scores in (("segmentation", {"dice": 0.9, "sdice": 0.8, "hd95": 3.0}), ("synthesis", {"mae": 40.0, "psnr": 30.0, "ssim": 0.9})):
         name, dataset = next((k, s) for k, s in content["datasets"].items() if s["task"] == task and s["cases"])

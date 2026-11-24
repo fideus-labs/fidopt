@@ -27,7 +27,8 @@ async function route() {
 
 // What a page needs once it is in the document; an address that names a part of it scrolls to that part.
 async function afterDraw(page, name, part) {
-  const at = page === "about" ? name : page === "dataset" ? {pairs: "cases"}[part] ?? part : page === "method" ? part : null;
+  const at = page === "about" ? name : page === "dataset" ? {pairs: "cases"}[part] ?? part : page === "method" ? part
+    : page === "contribute" && !part ? name : null;  // #/contribute/fidlab: the experiments FidLab published
   if (at) pick(at)?.scrollIntoView();
   sortable();
   if (page === "home") drawGrid();
@@ -48,13 +49,29 @@ async function afterDraw(page, name, part) {
   };
   const measure = pick("pair-metric");
   if (measure) measure.onchange = () => { pick("pairs").innerHTML = pairTable(name, measure.value); };
-  if (page === "about") {  // the rules, as written until marked.js sets them in HTML
-    const host = pick("rules");
-    try {
-      if (!window.marked) await script("https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js");
-      host.innerHTML = marked.parse(RULES).replace(/<table>/g, '<div class="scroll"><table>').replace(/<\/table>/g, "</table></div>");
-    } catch {}
-  }
+  if (page === "about") prose(pick("rules"), true);
+  if (page === "contribute") prose(pick("report"));
+}
+
+// Markdown, as written until marked.js sets it in HTML, its tables in the page's scroller. A text from elsewhere (a
+// FidLab report) is sanitized first: by the browser's Sanitizer where it has one, else by DOMPurify.
+async function prose(host, trusted = false) {
+  if (!host) return;
+  try {
+    if (!window.marked) await script("https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js");
+    const html = marked.parse(host.textContent);
+    if (trusted) host.innerHTML = html;
+    else if ("setHTML" in Element.prototype) host.setHTML(html);
+    else {
+      if (!window.DOMPurify) await script("https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js");
+      host.innerHTML = DOMPurify.sanitize(html);
+    }
+    for (const table of host.querySelectorAll("table")) {
+      const box = Object.assign(document.createElement("div"), {className: "scroll"});
+      table.replaceWith(box);
+      box.append(table);
+    }
+  } catch {}
 }
 
 // Motion, where it is welcome: cards and pictures rise in as they scroll in (nothing is hidden without the class this
