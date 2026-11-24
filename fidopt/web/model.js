@@ -1,6 +1,10 @@
 // What the page knows: the data the generator wrote into it, and the few values every part derives from it.
 const D = JSON.parse(document.getElementById("data").textContent);
 const SETS = D.datasets, TRACKS = D.tracks, METHODS = D.methods;
+// FidLab's published experiments, the latest first (site.py), and the one that made a method's app: a FidLab app enters
+// the boards as a method of its own, whose method.json names it and says "by": "FidLab".
+const FIDLAB = D.fidlab ?? [];
+const madeIn = name => METHODS[name]?.app ? FIDLAB.find(e => e.app_repo === METHODS[name].app) : undefined;
 // Where the rest of the project is: the code, the corpus, the documentation on its own host.
 const LINKS = {code: "https://github.com/fideus-labs/fidopt", data: "https://huggingface.co/datasets/fideus-labs/fidopt", docs: "https://docs.fidopt.io/"};
 

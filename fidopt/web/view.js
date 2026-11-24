@@ -10,7 +10,11 @@ const named = (method, dataset) => { const full = title(method, dataset), cut = 
 const methodLink = (method, dataset, runner = true) => { if (method === "identity") return esc(title(method, dataset));
   const [name, how] = named(method);
   return `<a href="#/method/${esc(base(method))}" title="${esc(METHODS[base(method)]?.title ?? "")}: ${esc(title(method))}">${esc(name)}</a>`
-    + (how && runner ? tag(how) : ""); };
+    + (how && runner ? tag(how) : "") + byFidLab(base(method)); };
+// A method FidLab made, tagged so wherever it is named, the tag leading to the experiment that made its app.
+const byFidLab = name => { if (METHODS[name]?.by !== "FidLab") return "";
+  const e = madeIn(name), tip = "Made by FidLab, an agentic research lab, and judged here like any other method";
+  return e ? `<a class="tag" href="#/contribute/fidlab/${esc(e.experiment)}" title="${tip}: the experiment that made it">FidLab</a>` : tag("FidLab", "", tip); };
 const setLink = (dataset, text) => `<a href="#/dataset/${esc(dataset)}">${esc(text ?? SETS[dataset].title)}</a>`;
 // A link that opens the viewer where it is; the address it carries reopens it from anywhere.
 const viewLink = (dataset, pair = SETS[dataset].cases[0], method = "identity") => `#/dataset/${dataset}/view/${pair}/${method}`;

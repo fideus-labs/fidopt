@@ -209,6 +209,8 @@ p { margin: 0; max-width: 70ch; }
 .tag { display: inline-block; font: 11px var(--mono); padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted);
   margin-left: 8px; vertical-align: 1px; }
 .tag.bad { color: var(--bad); border-color: color-mix(in srgb, currentColor 55%, transparent); } .tag.warn { color: var(--warn); border-color: color-mix(in srgb, currentColor 55%, transparent); }
+.tag.good { color: var(--good); border-color: color-mix(in srgb, currentColor 55%, transparent); }
+a.tag { color: var(--accent); } a.tag:hover { text-decoration: none; border-color: currentColor; }  /* a tag that leads somewhere: FidLab's */
 .callout { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--lift); }
 .callout h2 { font: 500 11px var(--mono); color: var(--warn); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 10px; }
 .callout.how h2 { color: var(--faint); }
@@ -335,7 +337,8 @@ table.matrix tbody tr:hover td.na { background: var(--raised); }
   border-radius: var(--radius); overflow: hidden; margin: 0; box-shadow: var(--lift); }
 .facts div { padding: 13px 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; }
 .facts dt { font: 10.5px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: 0.08em; }
-.facts dd { margin: 4px 0 0; }
+.facts dd { margin: 4px 0 0; } .facts code, code.digest { overflow-wrap: anywhere; }
+.tag.lead { margin-left: 0; }  /* a word that opens its line or its cell: FidLab's answers */
 table.heat td.n { min-width: 58px; padding: 7px 8px; }
 table.heat td.h { background: color-mix(in srgb, var(--tone, transparent) var(--a, 0%), var(--surface)); }
 table.heat tbody tr:hover td.h { background: color-mix(in srgb, var(--tone, transparent) var(--a, 0%), var(--surface)); }

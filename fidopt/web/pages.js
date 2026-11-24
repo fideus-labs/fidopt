@@ -207,7 +207,7 @@ const pages = {
     enter(choice.task);
     const {task: _, ...facets} = METHOD_FACETS;  // the task is chosen with the tabs, as on every section
     const found = methodsMatching(choice).sort((a, b) => (choice.sort === "ranked" ? rankedSets(b) - rankedSets(a) : 0) || METHODS[a].title.localeCompare(METHODS[b].title));
-    const card = k => { const m = METHODS[k], n = rankedSets(k); return `<article class="method"><div class="tags">${tag(TASKS[m.task ?? "registration"])}${tag(m.device.toUpperCase())}${hasApp(k) ? tag("KonfAI app") : ""}</div>`
+    const card = k => { const m = METHODS[k], n = rankedSets(k); return `<article class="method"><div class="tags">${tag(TASKS[m.task ?? "registration"])}${tag(m.device.toUpperCase())}${hasApp(k) ? tag("KonfAI app") : ""}${byFidLab(k)}</div>`
       + `<h3><a href="#/method/${esc(k)}">${esc(m.title)}</a></h3><p>${esc(m.summary)}</p>`
       + `<dl><div><dt>Version</dt><dd>${esc(m.version)}</dd></div><div><dt>Ranked on</dt><dd>${n ? `${n} dataset${n > 1 ? "s" : ""}` : "none yet"}</dd></div><div><dt>Licence</dt><dd>${esc(m.licence)}</dd></div></dl>`
       + `<div class="actions">${getApps(k)}<a class="btn" href="#/method/${esc(k)}">Run it</a></div></article>`; };
@@ -236,7 +236,7 @@ const pages = {
       + (reg ? `<td class="n">${change(d, key, l[key])}</td><td class="n">${num(l.sdlogj, 3)}</td>` : "")
       + `<td class="n">${l.failed ? tag(l.failed, "bad") : "0"}</td><td class="n">${num(l.seconds, 0)}</td></tr>`; };
     return banner(`<a href="#/methods">Methods</a>`, esc(m.title), esc(m.summary),
-        `<div class="chips"><span>${esc(TASKS[task])}</span><span>${esc(m.device.toUpperCase())}</span><span>version <b>${esc(m.version)}</b></span>`
+        `<div class="chips">${m.by === "FidLab" ? `<span>by <b>${madeIn(name) ? `<a href="#/contribute/fidlab/${esc(madeIn(name).experiment)}">FidLab</a>` : "FidLab"}</b></span>` : ""}<span>${esc(TASKS[task])}</span><span>${esc(m.device.toUpperCase())}</span><span>version <b>${esc(m.version)}</b></span>`
         + `<span>${esc([m.anatomy?.join(", "), m.modalities?.join(", ").toUpperCase()].filter(Boolean).join(" · ") || "every dataset")}</span><span>${esc(m.licence)}</span></div>`
         + `<div class="actions">${getApps(name)}${m.source ? `<a class="btn" href="${esc(m.source)}" rel="noopener">Source</a>` : ""}</div>`)
       + `<div class="wrap">
