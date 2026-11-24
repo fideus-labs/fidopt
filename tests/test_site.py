@@ -39,6 +39,112 @@ console.log(calls.length);
 """
 
 
+# FidLab's published experiments as its repositories hold them (the contract: experiments/<experiment>.json, .md and,
+# for a reproduction, .fidelity.json), one of each kind: a tune its hidden test confirms, a develop with a null result,
+# a rebuild that matches the authors' code, with its fidelity grid, and a reproduction whose claim does not hold.
+PIN = {"fideus-labs/fidlab-registration": "a" * 40, "fideus-labs/fidlab-segmentation": "b" * 40, "fideus-labs/fidlab-synthesis": "c" * 40}
+WALLS = {"runs": ["01M81AF52G4M94KVPSZZBPF3NJ"], "walls_up": True, "down": [], "reviews_replaced": [], "refusals": 0}
+NOT_READ = {"read": False}
+EXPERIMENTS = {  # the shapes the publisher writes (the tune and the develop are FidLab's own, abridged); the segmentation repository holds none
+    "fideus-labs/fidlab-registration": [
+        {"experiment": "2026-11-22-ultrasound-convexadam", "published": "2026-11-24T18:00:00Z", "task": "registration", "lever": "tune",
+         "question": "Which ConvexAdam settings register prostate MR to ultrasound best?", "datasets": ["ProstateMRUS", "RESECT"],
+         "reference": "impact_reg@ConvexAdam#composite", "app": "konfai_app@HippoConvex", "app_repo": "fideus-labs/fidlab-registration:HippoConvex",
+         "app_digest": "9f2c" * 16, "protocol": {"frozen": "2026-11-22T10:12:00Z", "commit": "4be1c0ffee5eed"},
+         "decision": {"verdict": "better", "pick": "nolinear-rw2.5", "measure": {"ProstateMRUS": "tre", "RESECT": "tre"}, "p_better": 0.97, "gain": 43.367},
+         "dev": {"ProstateMRUS": {"pick": {"tre": 4.1, "sdlogj": 0.05}, "reference": {"tre": 4.5, "sdlogj": 0.06}, "cases": 20}},
+         "test": {"read": True, "verdict": "confirmed", "means": {"ProstateMRUS": {"pick": {"tre": 4.0}, "reference": {"tre": 4.4}}}},
+         "reproduction": None, "walls": {**WALLS, "walls_up": None}},
+        {"experiment": "2026-11-09-hippo-develop2", "published": "2026-11-23T12:00:00Z", "task": "registration", "lever": "develop",
+         "question": "Does a second version of the hippocampus method register the hippocampi better?", "datasets": ["L2R_HippocampusMR"],
+         "reference": "konfai_app@HippoBaseline", "app": "konfai_app@HippoConvex", "app_repo": None, "app_digest": None,
+         "protocol": {"frozen": None, "commit": "77aa00bb11cc"},
+         "decision": {"verdict": "not better", "pick": "v2", "measure": "dice", "p_better": 0.41, "gain": -0.4509},
+         "dev": {"L2R_HippocampusMR": {"pick": {"dice": 0.712, "hd95": 9.1}, "reference": {"dice": 0.708, "hd95": 8.7}, "cases": 12}},
+         "test": NOT_READ, "reproduction": None, "walls": {**WALLS, "runs": ["01M81AF52G4M"], "reviews_replaced": ["codex: failed"]}},
+        {"experiment": "2026-11-18-dinoreg-rebuild", "published": "2026-11-21T09:00:00Z", "task": "registration", "lever": "rebuild",
+         "question": "Does DINO-Reg, made again from its paper alone, give what its authors' code gives?", "datasets": ["L2R_AbdomenMRCT"],
+         "reference": "konfai_app@DINORegAuthors", "app": "konfai_app@DINOReg", "app_repo": "fideus-labs/fidlab-registration:DINOReg",
+         "app_digest": "17ab" * 16, "protocol": {"frozen": "2026-11-18T08:00:00Z", "commit": "0d1e5eed4b1d"},
+         "decision": {"verdict": "none", "pick": None, "measure": "dice", "p_better": None, "gain": None},
+         "dev": {"L2R_AbdomenMRCT": {"pick": {"dice": 0.712}, "reference": {"dice": 0.715}, "cases": 5}}, "test": NOT_READ,
+         "walls": {**WALLS, "walls_up": False, "down": ["coderabbit", "independent review"],
+                   "reviews_replaced": ["coderabbit: Claude's built-in review", "codex: DeepSeek"]},
+         "reproduction": {"paper": "https://papers.miccai.org/miccai-2024/paper/2230_paper.pdf", "held_to": "code", "outcome": "matches the code",
+                          "parity": {"matches": True, "versions": 3, "datasets": {"L2R_AbdomenMRCT": {"matches": True, "tolerance": "0.01 of Dice", "measure": "dice"}}},
+                          "fidelity": {"faithful": 3, "declared": 1, "missing": 1, "points": "experiments/2026-11-18-dinoreg-rebuild.fidelity.json"},
+                          "missing": ["R5: the foreground threshold is not given"]}}],
+    "fideus-labs/fidlab-segmentation": [],
+    "fideus-labs/fidlab-synthesis": [  # held to a claim: documented, not produced yet; a plain port, with no rubric
+        {"experiment": "2026-11-23-brats-t1gd-reproduce", "published": "2026-11-24T08:00:00Z", "task": "synthesis", "lever": "reproduce",
+         "question": "Does the paper's synthesis of T1Gd from T1, T2 and FLAIR beat the reference, as it claims?", "datasets": ["BraTS2021_Syn"],
+         "reference": "konfai_synthesis@ImpactSynth_MR", "app": None, "app_repo": None, "app_digest": None,
+         "protocol": {"frozen": "2026-11-23T06:00:00Z", "commit": "c0de5eed0001"},
+         "decision": {"verdict": "not better", "pick": "paper", "measure": "mae", "p_better": 0.22, "gain": -1.2},
+         "dev": {"BraTS2021_Syn": {"pick": {"mae": 61.2, "psnr": 26.1}, "reference": {"mae": 58.1, "psnr": 26.8}, "cases": 10}},
+         "test": {"read": True, "verdict": "not confirmed", "means": {"BraTS2021_Syn": {"pick": {"mae": 60.4}, "reference": {"mae": 57.9}}}},
+         "walls": WALLS, "reproduction": {"paper": "https://example.org/paper.pdf", "held_to": "claim", "outcome": "does not hold",
+                                         "parity": {"matches": True, "versions": 2, "datasets": {}}, "fidelity": None, "missing": None}}]}
+GRID = {"schema": 1, "points": [{"id": f"R{i}", "stage": stage, "verdict": verdict, "where": "Section 2.1; Fig. 1", "note": f"point {i}"}
+                                for i, (stage, verdict) in enumerate([("input", "faithful"), ("features", "faithful"), ("optimiser", "faithful"),
+                                                                     ("output", "declared"), ("input", "missing")], 1)],
+        "counts": {"faithful": 3, "declared": 1, "missing": 1}}
+
+
+def fidlab_repositories(root: Path) -> dict[str, Path]:
+    """The three repositories as a snapshot of each holds them: {repository: its folder}."""
+    folders = {}
+    for repository, reports in EXPERIMENTS.items():
+        folder = folders[repository] = root / repository.split("/")[1]
+        (folder / "experiments").mkdir(parents=True)
+        for report in reports:
+            name = report["experiment"]
+            (folder / "experiments" / f"{name}.json").write_text(json.dumps({"schema": 1, **report, "report": f"experiments/{name}.md"}))
+            (folder / "experiments" / f"{name}.md").write_text(f"# {name}\n\nWhat was asked, and what came of it.\n\n| a | b |\n|---|---|\n| 1 | <b>2</b> |\n")
+            if "points" in ((report["reproduction"] or {}).get("fidelity") or {}):
+                (folder / "experiments" / f"{name}.fidelity.json").write_text(json.dumps(GRID))
+    return folders
+
+
+@pytest.fixture
+def fidlab(tmp_path, monkeypatch):
+    """The pin and the repositories: site.fidlab() reads them as it reads Hugging Face's, without the network."""
+    folders = fidlab_repositories(tmp_path / "hub")
+    monkeypatch.setattr(site, "FIDLAB", tmp_path / "fidlab.json")
+    monkeypatch.setattr(site, "_snapshot", lambda repository, at: folders[repository] if at == PIN[repository] else 1 / 0)
+    site.FIDLAB.write_text(json.dumps(PIN))
+    return folders
+
+
+def test_fidlab_s_experiments_are_read_at_their_pinned_revisions(fidlab, capsys):
+    """Each pinned repository's reports, the latest first, with their report.md and their fidelity grid; a report of
+    another schema, and a repository that cannot be read (offline, its revision not in the cache), are said and left out;
+    a report not dated yet comes last."""
+    found = site.fidlab()
+    assert [e["experiment"] for e in found] == ["2026-11-22-ultrasound-convexadam", "2026-11-23-brats-t1gd-reproduce",
+                                                "2026-11-09-hippo-develop2", "2026-11-18-dinoreg-rebuild"]
+    rebuild = found[-1]
+    assert rebuild["repo"] == "fideus-labs/fidlab-registration" and rebuild["revision"] == "a" * 40
+    assert rebuild["markdown"].startswith("# 2026-11-18-dinoreg-rebuild") and rebuild["fidelity"] == GRID and found[0]["fidelity"] is None
+    tune = EXPERIMENTS["fideus-labs/fidlab-registration"][0]
+    (fidlab["fideus-labs/fidlab-registration"] / "experiments" / "2026-11-25-next.json").write_text(json.dumps({**tune, "schema": 2, "experiment": "2026-11-25-next"}))
+    (fidlab["fideus-labs/fidlab-segmentation"] / "experiments" / "2026-11-25-local.json").write_text(
+        json.dumps({**tune, "schema": 1, "experiment": "2026-11-25-local", "published": None, "task": None}))
+    site.FIDLAB.write_text(json.dumps({**PIN, "fideus-labs/fidlab-synthesis": "d" * 40}))  # a revision the cache does not hold
+    found = site.fidlab()
+    said = capsys.readouterr().err
+    assert [e["experiment"] for e in found] == ["2026-11-22-ultrasound-convexadam", "2026-11-09-hippo-develop2", "2026-11-18-dinoreg-rebuild", "2026-11-25-local"]
+    assert "fideus-labs/fidlab-synthesis could not be read" in said and "2026-11-25-next.json is not a report of schema 1" in said
+
+
+def test_nothing_of_fidlab_is_read_while_nothing_is_pinned(tmp_path, monkeypatch):
+    monkeypatch.setattr(site, "FIDLAB", tmp_path / "fidlab.json")
+    monkeypatch.setattr(site, "_snapshot", lambda repository, at: 1 / 0)  # never asked
+    assert site.fidlab() == []
+    site.FIDLAB.write_text("{}")
+    assert site.fidlab() == []
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_the_accounts_worker_keeps_votes_and_uses_under_a_signed_in_account():
     """fidopt.io's Worker (web/worker.mjs), without Cloudflare and without a provider: a sign-in with Hugging Face and
