@@ -52,6 +52,7 @@
   --band-main: #0d1017; --band-main-over: #232838; --band-main-ink: #ffffff; --band-main-lift: 0 6px 18px -8px rgb(13 16 23 / 0.45);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.55 var(--sans); min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
@@ -348,7 +349,6 @@ dialog .controls { padding: 0 20px 12px; }
 /* a remark's whole case, blind: the images and their own controls, nothing of whose result it is */
 dialog.blind > .controls:not(#look-whole), dialog.blind :is(#look-row, #look-scout, #look-key, #look-note, #look-forget) { display: none; }
 #look-whole { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-#look-whole[hidden] { display: none; }
 #look-whole label { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; }
 #look-whole label i { width: 10px; height: 10px; border-radius: 3px; }
 .context { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 20px; }
@@ -424,7 +424,6 @@ table.mini tr.ref td { border-top: 1px dashed var(--line); background: transpare
 .card p.none { padding: 14px 16px; color: var(--muted); font-size: 13.5px; margin: 0; flex: 1; }
 .card table.mini { flex: none; }
 table.places td.name { width: 100%; }
-#look-pick[hidden], #look-blending[hidden] { display: none; }
 
 /* the choice of a problem */
 .facets { display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 24px; box-shadow: var(--lift); }
@@ -493,7 +492,6 @@ h2 .switch { margin-left: 12px; }
 .shot .blank { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 2 / 1; background: var(--scope) repeating-linear-gradient(135deg, transparent 0 14px, rgb(255 255 255 / 0.035) 14px 15px); color: #8ea0c4; font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
 .shot .tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .shot .tags .tag:first-child { margin-left: 0; }
-.shot[hidden] { display: none; }
 .count { font: 500 13px var(--mono); color: var(--muted); background: var(--soft); border-radius: 999px; padding: 2px 10px; vertical-align: 3px; margin-left: 6px; }
 .controls input[type="search"] { font: 14px var(--sans); padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); min-width: 230px; }
 .head > a, .controls > a { font-size: 14px; }
@@ -582,7 +580,6 @@ a.app:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); te
 .prose > pre { white-space: pre-wrap; } .prose code { overflow-wrap: anywhere; }  /* a long path wraps at phone width */
 section[id] { scroll-margin-top: calc(var(--bar) + 16px); }  /* a part an address names, under the bar: #/about/protocol */
 
-:is(.judge, .bench) [hidden] { display: none !important; }
 #bench-measured:empty { display: none; }
 /* the inspector's pages. A remark to judge, read from the top down: what Scout wrote, its place, the question */
 .scout { display: flex; flex-direction: column; gap: 48px; padding-block: 36px 64px; }
@@ -686,6 +683,7 @@ tr.me td { background: var(--raised); }
 /* a correction proposed to a reference: the case chosen, then what is wrong and the corrected file */
 .pickers { display: flex; flex-wrap: wrap; gap: 14px 24px; }
 .pickers label, .proposal > label { display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 13.5px; }
+.pickers label { min-width: 0; max-width: 100%; }
 :is(.pickers, .proposal) :is(select, textarea, input[type="text"]) { font: 14.5px var(--sans); color: var(--ink); background: var(--surface);
   border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; min-width: min(320px, 100%); transition: border-color 0.15s; }
 :is(.pickers, .proposal) :is(select, textarea, input[type="text"]):hover { border-color: var(--faint); }
@@ -749,7 +747,6 @@ details.inspected .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .stage canvas { display: block; width: 100%; height: 520px; touch-action: none; outline-offset: -2px; }
 .stage-note { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 24px; text-align: center; color: #9aa0ae;
   background: repeating-linear-gradient(100deg, transparent 0 40%, rgb(255 255 255 / 0.025) 50%, transparent 60% 100%) 0 0 / 220% 100% var(--scope); animation: reading 1.6s linear infinite; }
-.stage-note[hidden] { display: none; }
 .stage-note p { margin: 0; max-width: 46ch; }
 .stage-note b { color: #eceef4; }
 .stage-note a { color: #93a5ff; }
