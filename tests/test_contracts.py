@@ -1365,6 +1365,15 @@ def test_the_repository_is_consistent():
         assert not machine.is_dir() or machine.name in ("none", "submitted") or (machine / "machine.json").exists(), machine
 
 
+def test_konfai_and_its_apps_are_pinned_at_one_commit():
+    """The evaluator (konfai, in [project]) and its apps package (konfai-apps, in [tool.pixi]) move together."""
+    import tomllib
+    manifest = tomllib.loads((REPOSITORY / "pyproject.toml").read_text())
+    konfai = next(d for d in manifest["project"]["dependencies"] if d.startswith("konfai["))
+    apps = manifest["tool"]["pixi"]["pypi-dependencies"]["konfai-apps"]
+    assert konfai.endswith(f"{apps['git']}@{apps['rev']}"), (konfai, apps)
+
+
 def test_the_evaluation_takes_the_blocks_a_truth_allows_and_names_the_rows():
     from fidopt import evaluation
     folder = Path(tempfile.mkdtemp())
