@@ -46,11 +46,6 @@ async function afterDraw(page, name, part) {
     for (const card of pick("sets")?.children ?? []) n += !(card.hidden = !words.every(w => card.dataset.find.includes(w)));
     pick("found").textContent = n;
   };
-  const problem = pick("find-problem");  // a task's search: the problems whose name or datasets hold every word typed
-  if (problem) problem.oninput = () => {
-    const words = problem.value.toLowerCase().split(/\s+/).filter(Boolean);
-    for (const id of ["problems", "waiting"]) for (const item of pick(id)?.children ?? []) item.hidden = !words.every(w => item.dataset.find.includes(w));
-  };
   const measure = pick("pair-metric");
   if (measure) measure.onchange = () => { pick("pairs").innerHTML = pairTable(name, measure.value); };
   if (page === "about") {  // the rules, as written until marked.js sets them in HTML

@@ -1,12 +1,4 @@
 // One function a page: it returns the page's HTML from the data, nothing else. A task has one page, its leaderboards.
-// How to read a task's tables.
-const how = task => fold("How to read a table", `${list([
-  ...{registration: [`Each score is followed by its change against <b>no registration</b>, the two images as they come: <span class="d up" style="min-width:0">+0.120</span> in green when the method did better, <span class="d dn" style="min-width:0">−0.080</span> in red when it did worse than doing nothing.`],
-      synthesis: ["Where the source and the target are of one modality, each score is followed by its change against <b>the source as given</b>: in green when the method did better, in red when it did worse."]}[task] ?? [],
-  `A method's place averages its ranks on accuracy${task === "registration" ? " and on smoothness" : ""}. A ${NOUN[task]} it fails on counts against it.`,
-  ...(task === "registration" ? ["All methods start from the same roughly aligned pair and only have to find the deformation. Where the two images already match well, doing nothing is hard to beat."] : []),
-])}<p class="small">${legend(Object.values(SETS).filter(s => s.task === task).flatMap(s => s.board))}</p>`);
-
 const casesOf = list => list.reduce((n, d) => n + SETS[d].cases.length, 0);
 const modalities = set => {  // a pair's fixed and moving images, a segmentation's image, a synthesis's source and target
   const m = set.modalities.map(x => esc(x.toUpperCase())), c = (set.contrasts || []).map(esc), [a, b] = IMAGES[set.task];
@@ -28,6 +20,9 @@ function notesOf(name) {
 // ahead; then by the methods ranked.
 const wide = track => entered(TRACKS[track].datasets).length;
 const foremost = (a, b) => (rankedOn(b) >= 3) - (rankedOn(a) >= 3) || wide(b) - wide(a) || rankedOn(b) - rankedOn(a);
+// The problem a task's page opens on, chosen by no one: of the problems not ranked apart, the one the board in force
+// ranks the most methods on, then the one over the most datasets.
+const featured = task => tracksOf(task).filter(t => !isApart(t) && rankedOn(t)).sort((a, b) => rankedOn(b) - rankedOn(a) || wide(b) - wide(a))[0];
 
 // A task, for the home page: what it asks, what the corpus holds of it in a sentence, three of its problems by name,
 // and the way to its leaderboards.
@@ -38,31 +33,39 @@ const taskCard = task => { const sets = Object.keys(SETS).filter(d => SETS[d].ta
     + (named.length ? `<p class="small">For example: ${named.map(t => `<a href="${esc(trackLink(t))}">${esc(TRACKS[t].title)}</a>`).join(", ")}.</p>` : "")
     + `<a class="btn" href="#/${task}">${TASKS[task]} leaderboards</a></article>`; };
 
-// A task's page: its leaderboards, one per kind of problem, found with the filters or the search
-// (#/registration/filter/SETTING+MODALITIES+REGION+ANNOTATIONS). Without a filter, each one ranked at a glance, then
-// what has been run; with filters, the problems they leave: one gives its ranking, several a card each.
+// A task's page: its leaderboards, one per kind of problem. It opens on the ranking of its featured problem, then the
+// others by name; the filters (#/registration/filter/SETTING+MODALITIES+REGION+ANNOTATIONS), the problems no method
+// is ranked on yet and what has been run wait folded. With filters, the problems they leave: one gives its ranking,
+// several a card each.
 function taskPage(task, name, encoded) {
   if (name && name !== "filter") return TRACKS[name] && taskOf(name) === task ? trackPage(name) : pages.missing();
   enter(task);
   const facets = Object.fromEntries(Object.entries(FACETS).filter(([, f]) => (f.for ?? task) === task)), values = (encoded || "").split("+");
   const choice = Object.fromEntries(Object.keys(FACETS).map((f, i) => [f, facets[f]?.options[values[i]] ? values[i] : "all"]));
   const link = next => Object.values(next).every(v => v === "all") ? `#/${task}` : `#/${task}/filter/${Object.values(next).join("+")}`;
-  return banner("", `${TASKS[task]} leaderboards`, `${esc(ASKS[task])} Choose a kind of problem: each has its own leaderboard.`, taskTabs(task, undefined, t => tracksOf(t).length))
-    + sections(facetRows(choice, facets, link, next => matching(task, next).length)
-      + (Object.values(choice).some(v => v !== "all") ? problems(choice, matching(task, choice), link(choice)) : everyProblem(task)) + how(task));
+  const filtered = Object.values(choice).some(v => v !== "all");
+  const filters = `<section>${fold("Filter the problems: setting, modalities, region, annotations", facetRows(choice, facets, link, next => matching(task, next).length), filtered)}</section>`;
+  return banner("", `${TASKS[task]} leaderboards`, `${esc(ASKS[task])} Each kind of problem has its own leaderboard.`, taskTabs(task, undefined, t => tracksOf(t).length))
+    + sections(filtered ? filters + problems(choice, matching(task, choice), link(choice)) : everyProblem(task, filters));
 }
 
-// Every problem of a task at a glance: each one ranked, as a card, then what has been run.
-function everyProblem(task) {
-  const tracks = tracksOf(task), ranked = tracks.filter(rankedOn).sort((a, b) => isApart(a) - isApart(b) || rankedOn(b) - rankedOn(a)), waiting = tracks.filter(t => !rankedOn(t));
-  // what the search reads of a problem: its name and its datasets'
-  const words = t => esc(`${TRACKS[t].title} ${TRACKS[t].datasets.map(d => SETS[d].title).join(" ")}`.toLowerCase());
-  return `<section><div class="head"><h2>Every problem ${boardSwitch(`#/${task}`)}</h2>
-          <div class="controls"><label>Search <input id="find-problem" type="search" placeholder="a problem, an organ, a dataset" autocomplete="off"></label></div></div>
-        ${ranked.length ? `<div class="cards" id="problems">${ranked.map(t => trackCard(t).replace("<article", `<article data-find="${words(t)}"`)).join("")}</div>` : ""}
-        ${waiting.length ? `<div class="waiting"><h3>Waiting for a method</h3><p class="small">A leaderboard ranks once a method has a result on every one of its datasets.</p></div>
-          <ul class="problems" id="waiting">${waiting.map(t => `<li data-find="${words(t)}"><a href="${esc(trackLink(t))}">${esc(TRACKS[t].title)}<span title="Its datasets">${TRACKS[t].datasets.length}</span></a></li>`).join("")}</ul>` : ""}</section>
-      <section><details class="more"><summary>What has been run</summary><p class="small">Every method on every dataset of the task, with its place in that dataset's table. A cell opens the dataset.</p>${coverageTable(task)}</details></section>`;
+// Every problem of a task: the featured one ranked, the others by name with who leads them, those ranked apart under
+// their own heading; folded, the filters, the problems that wait for a method and what has been run.
+function everyProblem(task, filters) {
+  const tracks = tracksOf(task), lead = featured(task), others = tracks.filter(t => t !== lead && rankedOn(t)), waiting = tracks.filter(t => !rankedOn(t));
+  const item = t => { const first = trackBoard(t).find(l => l.rank != null), n = rankedOn(t);
+    return `<li><a href="${esc(trackLink(t))}"><b>${esc(TRACKS[t].title)}</b><span>${esc(named(first.method, TRACKS[t].datasets[0])[0])} leads · ${n} ranked</span></a></li>`; };
+  const group = (heading, list) => list.length ? `${heading}<ul class="problems led">${list.map(item).join("")}</ul>` : "";
+  return (lead ? `<section><div class="head"><h2><a href="${esc(trackLink(lead))}">${esc(TRACKS[lead].title)}</a> ${boardSwitch(`#/${task}`)}</h2>`
+        + `<a href="${esc(trackLink(lead))}">Its leaderboard</a></div><p class="small">The problem with the most methods ranked. Every other one is below.</p>`
+        + `${ranking(entered(TRACKS[lead].datasets), trackBoard(lead))}</section>`
+      : `<section><h2>No problem ranked yet ${boardSwitch(`#/${task}`)}</h2><p class="small">A leaderboard ranks once a method has a result on every one of its datasets.</p></section>`)
+    + (others.length ? `<section><h2>Other problems</h2>${group("", others.filter(t => !isApart(t)))}`
+      + group(`<h3>Ranked apart <span class="dim">Annotations a program made, a known deformation, or a reason of their own: ranked, never mixed with the others.</span></h3>`, others.filter(isApart)) + `</section>` : "")
+    + filters
+    + (waiting.length ? `<section>${fold(`Waiting for a method (${waiting.length})`, `<p class="small">A leaderboard ranks once a method has a result on every one of its datasets.</p>`
+      + `<ul class="problems">${waiting.map(t => `<li><a href="${esc(trackLink(t))}">${esc(TRACKS[t].title)}<span title="Its datasets">${TRACKS[t].datasets.length}</span></a></li>`).join("")}</ul>`)}</section>` : "")
+    + `<section>${fold("What has been run", `<p class="small">Every method on every dataset of the task, with its place in that dataset's table. A cell opens the dataset.</p>${coverageTable(task)}`)}</section>`;
 }
 
 // The problems the datasets a filter keeps belong to: one gives its ranking over them, several a card each, ranked
@@ -93,8 +96,8 @@ function trackPage(name) {
   ].filter(Boolean);
   return banner(`<a href="#/${task}">${TASKS[task]} leaderboards</a>`, esc(track.title), `${on.length} dataset${on.length === 1 ? "" : "s"}, ${casesOf(on)} test ${word}. A method is ranked here when it has a result on every ${word.slice(0, -1)}${on.length === 1 ? "" : " of every one of them"}.`)
     + sections(`${notesBox(notes, true)}${track.note ? `<p class="small">${esc(track.note)}</p>` : ""}
-      <section><h2>Ranking ${boardSwitch(esc(trackLink(name)))}</h2>${ranking(on, trackBoard(name), name)}</section>
-      ${scoresByDataset(track.datasets, task === "registration" ? `<p class="small">Each score is followed by its change against no registration: green when the method did better, red when it did worse.</p>` : "")}`);
+      <section><h2>Ranking ${boardSwitch(esc(trackLink(name)))}</h2>${ranking(on, trackBoard(name))}</section>
+      ${track.datasets.length > 1 ? scoresByDataset(track.datasets, task === "registration" ? `<p class="small">Each score is followed by its change against no registration: green when the method did better, red when it did worse.</p>` : "") : ""}`);
 }
 
 const pages = {
