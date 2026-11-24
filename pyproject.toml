@@ -22,8 +22,8 @@ dependencies = [
     "zarr>=3",
     # the evaluator: KonfAI with its surface and field criteria (fideus-labs/KonfAI#263: its criteria and evaluation stages), pinned until a release
     "konfai[imaging] @ git+https://github.com/fideus-labs/KonfAI@607003dbfeb351617b21c83cd690496b1cbe636a",
-    # the inference stage of a synthesis's geometry (KonfAIInference), at the same commit; its own pin on konfai is
-    # konfai's, so it is installed without its dependencies, which are these
+    # the inference stage of a synthesis's geometry (KonfAIInference): konfai-apps, at konfai's commit, pinned in
+    # [tool.pixi.pypi-dependencies]; these are its dependencies
     "requests",
     "requests-toolbelt",
     "huggingface_hub",
@@ -50,3 +50,54 @@ packages = ["fidopt"]
 
 [tool.setuptools.package-data]
 fidopt = ["web/*"]
+
+# The development environment, locked in pixi.lock: `pixi run test`, `pixi run serve`, `pixi run docs`. Its pins are
+# the versions the published rows were scored with; [project] keeps ranges, for `pip install`.
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+# torch's macOS wheels are built for macOS 14
+platforms = ["linux-64", { platform = "osx-arm64", macos = "14.0" }, "win-64"]
+
+# conda-forge gives Python and node only: every Python package is the PyPI wheel the rows were scored with
+[tool.pixi.dependencies]
+python = "3.14.*"
+# node draws the pages that need no script in plain HTML, with the page's own scripts (Object.groupBy: node 21+)
+nodejs = "22.*"
+
+[tool.pixi.pypi-dependencies]
+fidopt = { path = ".", editable = true }
+absl-py = "==2.5.0"
+dask = "==2026.8.0"
+numpy = "==2.5.3"
+psutil = "==7.2.2"
+pyyaml = "==6.0.3"
+scipy = "==1.18.1"
+simpleitk = "==2.5.6"
+surface-distance = { git = "https://github.com/google-deepmind/surface-distance", rev = "1f805cea446805e559badc80dd27f34175e4173d" }
+ngff-zarr = "==0.49.0"
+torch = { version = "==2.14.1", index = "https://download.pytorch.org/whl/cpu" }
+zarr = "==3.4.1"
+# KonfAI's apps package, for the inference stage of a synthesis's geometry, at the commit of konfai itself
+konfai-apps = { git = "https://github.com/fideus-labs/KonfAI", rev = "607003dbfeb351617b21c83cd690496b1cbe636a", subdirectory = "konfai-apps" }
+pyarrow = "==26.0.0"
+segmentation-models-pytorch = "==0.5.0"
+zfpy = "==1.0.1"
+# the scoring server and its client (fidopt server, fidopt submit), and its tests
+fastapi = "==0.143.0"
+uvicorn = "==0.54.0"
+httpx = "==0.28.1"
+pytest = "==9.1.1"
+# the documentation (docs.fidopt.io)
+sphinx = "==9.1.0"
+myst-parser = "==5.1.0"
+shibuya = "==2026.7.12"
+
+[tool.pixi.tasks]
+# the contracts that need neither the corpus nor a GPU, then the scoring server and its client end to end
+test = "python tests/test_contracts.py && python -m pytest -q tests/test_server.py"
+# the boards (fidopt.io); their scores are read with HF_TOKEN (fidopt/published.py), without it they are empty
+site = "fidopt site _build/site"
+serve = "fidopt site _build/site --serve 8090"
+# the documentation (docs.fidopt.io); its doctrees beside the pages, not among them
+docs = "python -m sphinx -W -q -b html -d _build/doctrees docs _build/docs"
+docs-serve = { cmd = "python -m http.server 8091 -b 127.0.0.1 -d _build/docs", depends-on = ["docs"] }
