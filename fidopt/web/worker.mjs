@@ -8,17 +8,16 @@
 //   POST /api/use                   {command, dataset, cases}: one use of the benchmark, sent by a signed-in command line
 //   GET  /api/users                 the users' board: calls, datasets and cases, the most calls first
 //   POST /api/entry                 {kind, name, about}: a method or a dataset brought to the benchmark, under the
-//                                   account that brings it; nobody brings one unsigned, and a name has one account
-//                                   (with ISSUES_TOKEN set, a new one opens an issue on the repository: the
-//                                   maintainers are told)
-//   GET  /api/entries               what was brought, the latest first
-//   POST /api/settle                {kind, name, status}: a maintainer's decision on what was brought: proposed,
-//                                   unofficial (checked to run: its results are shown, ranked nowhere official),
-//                                   accepted or rejected; the maintainers are the accounts ADMINS names
+//                                   account that brings it; nobody brings one unsigned, and a name has one account.
+//                                   It opens an issue on the benchmark's repository: the maintainers decide there
+//   GET  /api/entries               what was brought, the latest first, each with its issue's status
+// What is brought is decided on GitHub, by who maintains the repository, and nowhere here: the issue's label
+// "unofficial" (checked to run: its results are shown, ranked nowhere official) or "accepted", or the issue closed
+// without either (rejected). ISSUES_TOKEN is a token that may read and write the repository's issues.
 // An account is its provider and its name there ("hf:name", "github:name"). The provider's token is used once, to
 // read that name, and kept nowhere: what the browser holds is a session this Worker signed (SESSION_SECRET).
 // Bindings: DB (D1, accounts.sql), ASSETS, and the secrets SESSION_SECRET, HF_CLIENT_ID, HF_CLIENT_SECRET,
-// GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, and ADMINS, the maintainers' accounts ("hf:name,github:name").
+// GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET and ISSUES_TOKEN.
 const PROVIDERS = {
   hf: {authorize: "https://huggingface.co/oauth/authorize", token: "https://huggingface.co/oauth/token",
        user: "https://huggingface.co/api/whoami-v2", scope: "openid profile", name: user => user.name},
@@ -28,6 +27,11 @@ const PROVIDERS = {
 const VOTES = new Set(["right", "wrong", "side", "unsure"]), COMMANDS = new Set(["run", "score", "tune", "submit"]), KINDS = new Set(["method", "dataset"]);
 const POINTS = 1;  // a remark settled, as web/scout.js counts it ("unsure" settles nothing)
 const DAY = 86400;
+const ISSUES = "https://api.github.com/repos/fideus-labs/fidopt/issues";
+const github = (env, address, options = {}) => fetch(address, {...options,
+  headers: {Authorization: `Bearer ${env.ISSUES_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "fidopt.io"}});
+const statusOf = issue => { const labels = (issue?.labels ?? []).map(l => l.name);
+  return labels.includes("accepted") ? "accepted" : labels.includes("unofficial") ? "unofficial" : issue?.state === "closed" ? "rejected" : "proposed"; };
 
 const text = new TextEncoder();
 const base64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
@@ -80,12 +84,20 @@ async function api(request, env, url) {
     return json(results.map(r => ({...shown(r.account), calls: r.calls, datasets: r.datasets, cases: r.cases, last: r.last})));
   }
   if (what === "entries") {
-    const {results} = await env.DB.prepare("SELECT kind, name, account, about, status, at FROM entries ORDER BY at DESC LIMIT 500").all();
-    return json(results.map(e => ({...e, provider: shown(e.account).provider, by: shown(e.account).name})));  // an entry's name is its own
+    const {results} = await env.DB.prepare("SELECT kind, name, account, about, issue, at FROM entries ORDER BY at DESC LIMIT 500").all();
+    const issues = new Map();
+    // ponytail: the issues are read at each call, five pages of them at most; a cache once the page is read often
+    for (let page = 1; results.length && page <= 5; page++) {
+      const reply = await github(env, `${ISSUES}?labels=brought&state=all&per_page=100&page=${page}`);
+      if (!reply.ok) return json({error: "the benchmark's repository cannot be read just now"}, 502);  // never a status made up
+      const list = await reply.json();
+      for (const issue of list) issues.set(issue.number, issue);
+      if (list.length < 100) break;
+    }
+    return json(results.map(e => ({...e, status: statusOf(issues.get(e.issue)), provider: shown(e.account).provider, by: shown(e.account).name})));  // an entry's name is its own
   }
   if (!account) return json({error: "sign in first"}, 401);
-  const admin = String(env.ADMINS ?? "").split(",").map(a => a.trim()).includes(account);
-  if (what === "me") return json({...shown(account), avatar: session.avatar ?? "", admin});
+  if (what === "me") return json({...shown(account), avatar: session.avatar ?? ""});
   if (request.method !== "POST") return json({error: "no such address"}, 404);
   if (what === "key") return json({key: await seal(env, {account}, 365 * DAY)});
   const sent = JSON.parse((await request.text()).slice(0, 2000) || "{}"), at = new Date().toISOString();
@@ -101,27 +113,24 @@ async function api(request, env, url) {
     await env.DB.prepare("INSERT INTO uses (account, command, dataset, cases, at) VALUES (?, ?, ?, ?, ?)").bind(account, sent.command, sent.dataset || null, cases, at).run();
     return json({kept: true});
   }
-  if (what === "settle") {
-    if (!admin) return json({error: "a maintainer's decision"}, 403);
-    if (!KINDS.has(sent.kind) || !["proposed", "unofficial", "accepted", "rejected"].includes(sent.status)) return json({error: "not a decision"}, 400);
-    await env.DB.prepare("UPDATE entries SET status = ? WHERE kind = ? AND name = ?").bind(sent.status, sent.kind, String(sent.name ?? "")).run();
-    return json({kept: true});
-  }
   if (what === "entry") {
     const name = String(sent.name ?? "").trim(), about = String(sent.about ?? "").trim();
     if (!KINDS.has(sent.kind) || !/^\w[\w .()+@-]{1,79}$/.test(name) || about.length < 10 || about.length > 2000) return json({error: "a kind, a name, and a few words on where it is"}, 400);
-    const {results: [known]} = await env.DB.prepare("SELECT 1 FROM entries WHERE kind = ? AND name = ?").bind(sent.kind, name).all();
-    await env.DB.prepare("INSERT INTO entries (kind, name, account, about, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (kind, name) DO UPDATE SET about = excluded.about, at = excluded.at WHERE entries.account = excluded.account")
-      .bind(sent.kind, name, account, about, at).run();
+    const {results: [held]} = await env.DB.prepare("SELECT account, issue FROM entries WHERE kind = ? AND name = ?").bind(sent.kind, name).all();
+    if (held && held.account !== account) return json({error: "another account already brought this name"}, 409);
+    const {results: [today]} = await env.DB.prepare("SELECT COUNT(*) AS n FROM entries WHERE account = ? AND at > ?").bind(account, new Date(Date.now() - 1000 * DAY).toISOString()).all();
+    if (!held && today.n >= 5) return json({error: "five a day at most: bring the next one tomorrow"}, 429);  // each one opens an issue
+    // its issue, opened or rewritten; "@" is broken so that what a stranger wrote notifies nobody
+    const quiet = said => said.replaceAll("@", "@\u200b"), from = shown(account);
+    const reply = await github(env, held ? `${ISSUES}/${held.issue}` : ISSUES, {method: held ? "PATCH" : "POST", body: JSON.stringify({
+      title: quiet(`A ${sent.kind} brought: ${name}`), ...(held ? {} : {labels: ["brought", sent.kind]}),
+      body: quiet(`${about}\n\nBrought on fidopt.io by ${from.name} (${from.provider === "hf" ? "Hugging Face" : "GitHub"}).`)})});
+    if (!reply.ok) return json({error: "the benchmark's repository did not take it: try again later"}, 502);
+    const issue = held?.issue ?? (await reply.json()).number;
+    await env.DB.prepare("INSERT INTO entries (kind, name, account, about, issue, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (kind, name) DO UPDATE SET about = excluded.about WHERE entries.account = excluded.account")
+      .bind(sent.kind, name, account, about, issue, at).run();
     const {results: [kept]} = await env.DB.prepare("SELECT account FROM entries WHERE kind = ? AND name = ?").bind(sent.kind, name).all();
-    if (kept.account !== account) return json({error: "another account already brought this name"}, 409);
-    // the maintainers are told once, by an issue on the repository (ISSUES_TOKEN: a token that may open issues there);
-    // "@" is broken so that what a stranger wrote notifies nobody
-    if (env.ISSUES_TOKEN && !known) await fetch("https://api.github.com/repos/fideus-labs/fidopt/issues", {method: "POST",
-      headers: {Authorization: `Bearer ${env.ISSUES_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "fidopt.io"},
-      body: JSON.stringify({title: `A ${sent.kind} brought: ${name}`.replaceAll("@", "@\u200b"), labels: [sent.kind],
-        body: `${about}\n\nBrought on fidopt.io by ${shown(account).name} (${shown(account).provider === "hf" ? "Hugging Face" : "GitHub"}). Its status is set on https://fidopt.io/#/contribute.`.replaceAll("@", "@\u200b")})}).catch(() => {});
-    return json({kept: true});
+    return kept.account === account ? json({kept: true, issue}) : json({error: "another account already brought this name"}, 409);
   }
   return json({error: "no such address"}, 404);
 }

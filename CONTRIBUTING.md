@@ -184,64 +184,20 @@ host without them says so.
 
 ### What is brought on the site
 
-A signed-in account brings a method or a dataset on the "Submit" pages: a name and where it is. It then goes through
-three steps, and an account that `ADMINS` names moves it from one to the next on the "Contribute" page (with the
-secret `ISSUES_TOKEN`, a token that may open issues on this repository, each new one opens an issue: the maintainers
-are told).
+A signed-in account brings a method or a dataset on the "Submit" pages: a name and where it is. The site opens an
+issue on this repository for it, labelled `brought` and `method` or `dataset`, and from there everything is decided
+on GitHub, by who maintains the repository: the site holds no maintainer's list and no decision of its own. It reads
+the issue back and shows where each entry stands on the "Contribute" page.
 
-1. **Brought.** Listed under the account that brought it. Nothing runs yet.
-2. **Unofficial.** A maintainer has read what was brought and checked that it runs: for a method, its `method.json`
-   with `"unofficial": true`, `fidopt check METHOD`, then `fidopt run` on the datasets it applies to and `fidopt
-   publish`; for a dataset, its descriptor with `"unofficial": true` and `fidopt build`. Its results are on the site,
-   tagged unofficial: a method's lines follow the ranked ones and are ranked nowhere, a dataset is ranked on the
-   research board only. A method is somebody else's code: it is read before it is run, and run as every method is,
-   without network and without the annotations.
-3. **Accepted.** `"unofficial"` leaves the file: the method is ranked, the dataset joins the official board when its
-   licence admits it. Or **rejected**, with the reason on the issue.
-
-## Score results computed elsewhere
-
-Put one result per case in a folder, named `<case>.nii.gz` (a case `<pair>/<side>` as `<pair>__<side>`): for
-registration a field, in the format above; for segmentation a label map in the dataset's label ids (`truth.labels`
-of its descriptor); for synthesis the synthetic image, in the target modality's units. A label map and a synthetic
-image are on the case image's grid.
-
-```bash
-fidopt score my_method Lung250M --outputs /path/to/fields           # fields, in millimetres
-fidopt score my_method L2R_OASIS --outputs /path/to/disp --voxels   # Learn2Reg displacements, in voxels
-fidopt score my_method ACDC_Seg --outputs /path/to/maps --dev       # the development cases, as often as needed
-```
-
-`fidopt score` reads the truth of the cases from your copy of the corpus and scores every case again each time. The
-rows go to `results/submitted/`, or to `$FIDOPT_DEV/results/submitted/` with `--dev`. They show accuracy only: time
-and memory are measured only when the benchmark runs the method itself. On a large dataset a field is in
-millimetres, on a grid that covers the fixed image.
-
-A `prepare.py` has one interface, so that one command can run any of them:
-
-```bash
-python prepare.py RAW OUT [CASE ...]   # the cases named, by default the descriptor's test and development cases
-python prepare.py --pool OUT           # every case the provider holds, one empty folder each, for the draw
-```
-
-`RAW` is a folder the script keeps what it downloads in, and reads what a provider only gives by hand; `OUT` receives
-one folder a case. It fetches the cases it is given and no more. A script written before this takes other arguments
-before the cases: the descriptor's `"fetch"`, under `source`, names them, `OUT`, `RAW`, or an archive's URL as it is
-(`"fetch": "RAW OUT"`, `"OUT"`, `"https://zenodo.org/... OUT"`), and says by its presence that the script downloads
-its data without an account. `fidopt get <dataset>` then downloads, prepares and builds the dataset's development
-cases in one command, never a test case. Declare `"fetch"` once `fidopt get <dataset> && fidopt verify --dev
-<dataset>` passes on a clean machine.
-
-The development cases a descriptor lists are few, and the same for everyone. `--count N`, on `fidopt build --dev`
-and on `fidopt get`, brings them up to N on your machine, drawn from the provider's cases as `fidopt draw` draws them
-and never a test case. They are listed in `$FIDOPT_DEV/<dataset>/development.json`, not in the repository, and
-`run --dev`, `score --dev`, `table --dev` and `tune` take them in. `--train --avoid FILE`, on either command, builds
-the cases a method may train on into `$FIDOPT_TRAIN`: neither test nor development, nor held out by the draw, nor in
-FILE, the cases that share a subject with a test or development case, which only a person can name.
-
-`fidopt submit my_method <dataset> --outputs DIR --server URL` sends the same files to a scoring server that holds
-the truth of the test cases and answers with the line, never a case's score: a field within 0.01 mm, a label map and
-a synthetic image without loss. An account scores a dataset three times in 30 days. No public server is open yet.
+1. **Brought.** The issue is open. Nothing runs yet.
+2. **Unofficial**, the label `unofficial`. A maintainer has read what was brought and checked that it runs: for a
+   method, its `method.json` with `"unofficial": true`, `fidopt check METHOD`, then `fidopt run` on the datasets it
+   applies to and `fidopt publish`; for a dataset, its descriptor with `"unofficial": true` and `fidopt build`. Its
+   results are on the site, tagged unofficial: a method's lines follow the ranked ones and are ranked nowhere, a
+   dataset is ranked on the research board only. A method is somebody else's code: it is read before it is run, and
+   run as every method is, without network and without the annotations.
+3. **Accepted**, the label `accepted`. `"unofficial"` leaves the file: the method is ranked, the dataset joins the
+   official board when its licence admits it. An issue closed without that label is **rejected**, and says why.
 
 ## Add a dataset
 

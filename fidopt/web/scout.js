@@ -102,7 +102,7 @@ async function drawUsers() {
   const host = pick("users");
   if (!host) return;
   const who = await whoami();
-  if (!who) { host.innerHTML = `<p class="small">This copy of the site has no accounts: a ${kind} is brought on <a href="https://fidopt.io/#/submit/${kind}">fidopt.io</a>, signed in.</p>`; return; }  // a host without accounts counts no use
+  if (!who) { host.closest("section").hidden = true; return; }  // a host without accounts counts no use
   let board = null;
   try { const reply = await fetch("api/users", {cache: "no-store"}); board = reply.ok ? await reply.json() : null; } catch {}
   if (!pick("users")) return;
@@ -178,15 +178,15 @@ async function sendEntry(form) {
   state.textContent = "Sending…";
   try {
     const reply = await signed("api/entry", {kind: form.dataset.kind, name: form.elements.name.value, about: form.elements.about.value});
-    state.innerHTML = reply.ok ? `<b>Kept</b>, under your account. The maintainers check that it runs; <a href="#/contribute">what was brought, and where each stands</a>.` : esc((await reply.json()).error ?? "Not kept.");
+    state.innerHTML = reply.ok ? `<b>Kept</b>, under your account, as issue ${(await reply.clone().json()).issue} of the benchmark's repository. <a href="#/contribute">What was brought, and where each stands</a>.` : esc((await reply.json()).error ?? "Not kept.");
     if (reply.ok) form.reset();
   } catch { state.textContent = "Not kept: the host did not answer."; }
 }
-// What becomes of a method or a dataset once brought: the maintainers check that it runs, its results then stand on
-// the site as unofficial, and it is ranked once they accept it.
-const STEPS = {proposed: "Brought: the maintainers have not looked at it yet.", unofficial: "Checked to run; its results are shown, tagged unofficial and ranked nowhere official.",
-               accepted: "Accepted: ranked as every other.", rejected: "Not taken."};
-const NEXT = `<p class="small">What happens next: the maintainers check that it runs as the benchmark runs every other, its results then show on the site tagged <b>unofficial</b>, and it is ranked once they accept it.</p>`;
+// What becomes of a method or a dataset once brought: it is an issue on the benchmark's repository, where the
+// maintainers check that it runs; its results then stand on the site as unofficial, and it is ranked once accepted.
+const STEPS = {proposed: "Brought: the maintainers have not decided yet.", unofficial: "Checked to run; its results are shown, tagged unofficial and ranked nowhere official.",
+               accepted: "Accepted: ranked as every other.", rejected: "Not taken: its issue says why."};
+const NEXT = `<p class="small">What happens next: it opens an issue on the benchmark's repository, where the maintainers check that it runs as every other. Its results then show on the site tagged <b>unofficial</b>, and it is ranked once they accept it.</p>`;
 async function drawEntries() {
   const host = pick("entries");
   if (!host) return;
@@ -198,13 +198,8 @@ async function drawEntries() {
   host.innerHTML = !list ? `<p class="small">What was brought cannot be read just now.</p>` : !list.length ? `<div class="teach"><p>Nothing brought yet. <a href="#/submit">Submit</a> a method or a dataset: it is listed here under your account.</p></div>`
     : scroll(`<thead><tr><th>Account</th><th>What</th><th>Name</th><th>About</th><th>Status</th><th>Since</th></tr></thead><tbody>${list.map(e =>
       `<tr><td class="name">${esc(e.by)}${tag(e.provider === "hf" ? "Hugging Face" : "GitHub")}</td><td>${esc(e.kind)}</td><td class="name">${esc(e.name)}</td><td class="small wide">${esc(e.about)}</td>`
-      + `<td>${tag(e.status, {accepted: "", rejected: "bad"}[e.status] ?? "warn", STEPS[e.status])}${who.admin ? Object.keys(STEPS).filter(to => to !== e.status).map(to =>  // a maintainer decides here
-          ` <button class="chip" type="button" data-settle="${to}" data-kind="${esc(e.kind)}" data-name="${esc(e.name)}">${{unofficial: "Checked: unofficial", accepted: "Accept", rejected: "Reject", proposed: "Reopen"}[to]}</button>`).join("") : ""}</td>`
+      + `<td>${tag(e.status, {accepted: "", rejected: "bad"}[e.status] ?? "warn", STEPS[e.status])} <a class="quiet" href="https://github.com/fideus-labs/fidopt/issues/${e.issue}" rel="noopener">issue ${e.issue}</a></td>`
       + `<td class="small">${esc(e.at.slice(0, 10))}</td></tr>`).join("")}</tbody>`);
-}
-async function settleEntry(button) {
-  await signed("api/settle", {kind: button.dataset.kind, name: button.dataset.name, status: button.dataset.settle}).catch(() => {});
-  drawEntries(); drawReaders(); drawStanding();
 }
 async function showKey() {
   try { const {key} = await (await signed("api/key", {})).json(); pick("my-key").textContent = `fidopt login ${key}`; } catch { pick("my-key").textContent = "The key could not be made just now."; }
