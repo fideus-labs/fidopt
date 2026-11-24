@@ -25,8 +25,9 @@ const drawAll = board => { for (const [page, ...args] of calls) {
   if (typeof html !== "string" || html.length < 200) throw new Error(`${board}: ${page} ${args.join(" ")} drew ${JSON.stringify(html).slice(0, 80)}`);
 } };
 drawAll("official"); vm.runInThisContext("RESEARCH = true"); drawAll("research");  // every page under both boards
-for (const task of Object.keys(TASKS))  // no ranking mixes two kinds of problem: a whole task shows a card for each
-  if (pages[task]().includes('class="places"')) throw new Error(`${task}: a ranking across its problems`);
+for (const task of Object.keys(TASKS))  // no ranking mixes two kinds of problem: a task shows its featured problem's alone
+  for (const table of pages[task]().split('class="places"').slice(1).map(t => t.split("</table>")[0]))
+    if (new Set([...table.matchAll(/#\/dataset\/([^"]+)"/g)].map(m => trackOf(m[1]))).size > 1) throw new Error(`${task}: a ranking across its problems`);
 // Scout's remarks go where they improve something: one that blames the result to the method's page, one that blames
 // the reference to the dataset's
 for (const r of D.scout) {
