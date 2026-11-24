@@ -16,6 +16,10 @@ each other or into the app. index.html lists them where no script runs, robots.t
 at SITE, and an address that is no file gets 404.html with the status 404 (wrangler.jsonc). A dataset's or a method's
 page carries its facts as JSON-LD, each one also in the page's words.
 
+FidLab's published experiments come from its Hugging Face repositories, each read at the revision results/fidlab.json
+pins (``{"fideus-labs/fidlab-registration": "<commit>", ...}``; absent or empty: nothing published yet), so that what
+the site shows of FidLab is reviewed and dated like the scores. Contribute lists them, #/contribute/fidlab/NAME shows one.
+
 The thumbnails are made by datasets/thumbs.py: those of the openly licensed datasets are kept in docs/thumbs, the
 others in $FIDOPT_WORK/thumbs, for local builds only. Without a thumbnail a dataset's card shows its modalities.
 """
@@ -28,6 +32,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from string import Template
 
@@ -49,6 +54,8 @@ PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of pro
          "methods": ("Methods", "Every method with its version, its licence and the number of datasets it is ranked on."),
          "submit": ("Submit", "A method: the three ways onto the leaderboards (results, a KonfAI app, a container) and what a result is. A dataset: what it needs to rank methods on."),
          "about": ("About", "What the exchange is for and who keeps it, and the protocol in full: the datasets, the scoring, how each method is run.")}
+FIDLAB = REPOSITORY / "results" / "fidlab.json"  # {repository: revision} of FidLab's published experiments
+NEEDS = ("experiment", "published", "lever", "question", "datasets", "decision", "test", "walls")  # what a page of one reads
 PARTS = ("protocol", "data", "pairs", "scout")  # the parts of a page an address can name: #/about/protocol
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
@@ -147,6 +154,41 @@ def volume(key: str, role: str) -> Path | None:
     return path if path and path.name.endswith((".nii", ".nii.gz")) and path.is_file() else None
 
 
+def _snapshot(repository: str, at: str) -> Path:
+    """The experiments of a FidLab repository at the revision ``at``, from the local cache once fetched."""
+    from huggingface_hub import snapshot_download
+    return Path(snapshot_download(repository, revision=at, allow_patterns=["experiments/*.json", "experiments/*.md"]))
+
+
+def fidlab() -> list:
+    """FidLab's published experiments, the latest first: each report (schema 1) of the repositories results/fidlab.json
+    pins, with its repository, its revision, its report.md and its fidelity grid. A repository that cannot be read, or
+    a report this fidopt cannot read, is said and left out. The report's files are those of the contract's layout,
+    ``experiments/<experiment>.md`` and ``.fidelity.json``, whatever paths it names."""
+    found = []
+    for repository, at in (json.loads(FIDLAB.read_text()) if FIDLAB.exists() else {}).items():
+        try:
+            folder = _snapshot(repository, at) / "experiments"
+        except Exception as error:  # the network, offline without that revision in the cache, a repository gone
+            print(f"fidopt: FidLab's experiments of {repository} could not be read ({type(error).__name__}): they are not shown.", file=sys.stderr)
+            continue
+        for path in sorted(p for p in folder.glob("*.json") if not p.name.endswith(".fidelity.json")):
+            try:
+                report = json.loads(path.read_text())
+                grid = path.with_name(f"{path.stem}.fidelity.json")
+                grid = json.loads(grid.read_text()) if grid.is_file() else None
+            except (OSError, ValueError) as error:
+                print(f"fidopt: {repository} {path.name} could not be read ({type(error).__name__}): it is not shown.", file=sys.stderr)
+                continue
+            if report.get("schema") != 1 or report.get("experiment") != path.stem or any(k not in report for k in NEEDS):
+                print(f"fidopt: {repository} {path.name} is not a report of schema 1: it is not shown.", file=sys.stderr)
+                continue
+            markdown = path.with_suffix(".md")
+            found.append({**report, "repo": repository, "revision": at, "markdown": markdown.read_text() if markdown.is_file() else None,
+                          "fidelity": grid if grid and grid.get("schema") == 1 else None})
+    return sorted(found, key=lambda e: e["published"] or "", reverse=True)  # null in a report built locally
+
+
 def data() -> dict:
     sets = {}
     methods = sorted(p.parent.name for p in (REPOSITORY / "methods").glob("*/method.json")
@@ -176,7 +218,7 @@ def data() -> dict:
         "machines": {p.parent.name: json.loads(p.read_text()) for p in sorted((REPOSITORY / "results").glob("*/machine.json"))},
         "screening": json.loads((REPOSITORY / "datasets" / "screening.json").read_text()),
         "tools": json.loads((REPOSITORY / "datasets" / "truth_tools.json").read_text()), "thumbs": [], "scout": [],
-        "protocol": (REPOSITORY / "PROTOCOL.md").read_text()})
+        "fidlab": fidlab(), "protocol": (REPOSITORY / "PROTOCOL.md").read_text()})
 
 
 def drawn(text: str, routes: list) -> dict:
