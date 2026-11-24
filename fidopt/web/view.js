@@ -51,8 +51,8 @@ const KIND = {labels: "contours", landmarks: "landmarks", target: "target image"
 const grades = dataset => Object.entries(SETS[dataset].truth.quality || {}).map(([kind, grade]) =>
   `<span class="gt ${esc(grade)}" title="${esc(SETS[dataset].truth[kind + "_about"] ?? SETS[dataset].truth[kind])}">${KIND[kind] ?? esc(kind)} ${GRADE[grade] ?? esc(grade)}</span>`).join(" ");
 
-// The task a reader is in: chosen with the same tabs on the leaderboards, the datasets, the methods and the
-// inspection, and kept from one of these sections to the next, and from one visit to the next. None: every task.
+// The task a reader is in: chosen with the same tabs on the leaderboards, the datasets, the methods and Scout's
+// remarks, and kept from one of these sections to the next, and from one visit to the next. None: every task.
 let inTask = null;
 try { inTask = localStorage.getItem("fidopt-task"); } catch {}
 if (!TASKS[inTask]) inTask = null;
@@ -61,15 +61,14 @@ function enter(task) {
   try { inTask ? localStorage.setItem("fidopt-task", inTask) : localStorage.removeItem("fidopt-task"); } catch {}
 }
 // The bar of sections: each task's leaderboards (a dataset's page is its task's), the datasets, the methods, the
-// inspection, the rules. A section opens on the task the reader is in.
+// ways to contribute (Scout's remarks, a reference corrected, an account, what is brought), the rules. A section opens
+// on the task the reader is in.
 const SECTIONS = [{to: () => inTask ?? "registration", text: "Leaderboards", here: [...Object.keys(TASKS), "dataset"]},
   {to: () => inTask ? `datasets/${inTask}` : "datasets", text: "Datasets", here: ["datasets"]},
   {to: () => inTask ? `methods/${inTask}` : "methods", text: "Methods", here: ["methods", "method"]},
-  {to: () => inTask ? `scout/${inTask}` : "scout", text: "Inspection", here: ["scout", "reports", "reference", "retouch"]},
-  {to: () => "contribute", text: "Contribute", here: ["contribute", "me", "submit"]},
+  {to: () => "contribute", text: "Contribute", here: ["contribute", "me", "submit", "scout", "reports", "reference", "retouch"]},
   {to: () => "about", text: "About", here: ["about"]}];
-const topnav = page => SECTIONS.map(s => `<a href="#/${s.to()}"${s.here.includes(page) ? ` aria-current="page"` : ""}>${s.text}</a>`).join("")
-  + `<a href="${LINKS.docs}" rel="noopener">Docs</a>`;
+const topnav = page => SECTIONS.map(s => `<a href="#/${s.to()}"${s.here.includes(page) ? ` aria-current="page"` : ""}>${s.text}</a>`).join("");
 // The tabs of the three tasks, under a section's title: the same on every section, each with what it holds there.
 // `every` names the tab of all the tasks together, where a section has one (no ranking mixes two tasks).
 const taskTabs = (task, link = t => `#/${t}`, count = null, every = "") => `<nav class="tabs" aria-label="Task">${

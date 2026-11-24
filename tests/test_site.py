@@ -1,5 +1,6 @@
 """The site's pages, drawn under node from the repository's data: a page that throws is a page nobody can open."""
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -14,8 +15,9 @@ const fs = require("fs"), vm = require("vm");
 const [data, ...scripts] = process.argv.slice(1);
 globalThis.document = {getElementById: () => ({textContent: fs.readFileSync(data, "utf8")})};
 for (const file of scripts) vm.runInThisContext(fs.readFileSync(file, "utf8"), {filename: file});
-const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+app+3+ct+lung+open+name"], ["submit"], ["about"],
-  ...Object.keys(TASKS).map(t => [t]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+CT-CT+thorax+people"], ["registration", "filter", "all+CBCT-CT+thorax+all"],
+const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+app+3+ct+lung+open+name"], ["submit"],
+  ["submit", "method"], ["submit", "dataset"], ["contribute"], ["me"], ["scout"], ["reference"], ["about"],
+  ...Object.keys(TASKS).flatMap(t => [[t], ["scout", t]]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+CT-CT+thorax+people"], ["registration", "filter", "all+CBCT-CT+thorax+all"],
   ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+MR+head+program"], [t, "filter", "all+nothing+all+all"]]),
   ...Object.keys(SETS).map(d => ["dataset", d]), ...Object.keys(METHODS).map(m => ["method", m])];
 const drawAll = board => { for (const [page, ...args] of calls) {
@@ -35,6 +37,26 @@ def test_the_accounts_worker_keeps_votes_and_uses_under_a_signed_in_account():
     with GitHub, a forged session refused, a reader's last answer kept, the boards of readers and of users."""
     done = subprocess.run(["node", "--no-warnings", str(Path(__file__).with_name("worker_check.mjs"))], capture_output=True, text=True)
     assert done.returncode == 0 and "accounts: ok" in done.stdout, done.stderr[-2000:]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the bar")
+def test_the_top_bar_names_five_sections():
+    """The bar is the simplest way in: Leaderboards, Datasets, Methods, Contribute, About. Scout's remarks and the
+    documentation are reached from the method, dataset and Contribute pages, not from the bar; the plain pages' bar
+    names the same five."""
+    five = ["Leaderboards", "Datasets", "Methods", "Contribute", "About"]
+    data = json.dumps({"datasets": {}, "tracks": {}, "methods": {}})
+    script = 'globalThis.document = {getElementById: () => ({textContent: process.argv[1]})};\n' + "".join(
+        (WEB / name).read_text() for name in ("model.js", "view.js")) + '\nconsole.log(JSON.stringify(["home", "scout", "reports", "me"].map(topnav)));'
+    drawn = subprocess.run(["node", "-e", script, "--", data], capture_output=True, text=True)
+    assert drawn.returncode == 0, drawn.stderr
+    for bar in json.loads(drawn.stdout):
+        assert re.findall(r">([^<]+)</a>", bar) == five, bar
+    assert 'aria-current="page">Contribute<' in json.loads(drawn.stdout)[1]  # a remark to judge is a way to contribute
+    plain = re.search(r'<nav aria-label="Sections">(.*?)</nav>', (WEB / "page.html").read_text())[1]
+    assert re.findall(r">([^<]+)</a>", plain) == five
+    header = re.search(r'<header class="top">(.*?)</header>', (WEB / "index.html").read_text(), re.S)[1]
+    assert "#/submit" not in header and "Sign in" not in header and "docs.fidopt.io" not in header
 
 
 def test_every_page_draws_for_every_task(tmp_path):

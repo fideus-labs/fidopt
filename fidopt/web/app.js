@@ -36,7 +36,6 @@ async function afterDraw(page, name, part) {
   if (page === "contribute") { drawStanding(); drawReaders(); drawUsers(); drawEntries(); }
   if (page === "submit") drawEntry();
   if (page === "me") drawMe();
-  drawAccount();
   bench = null;
   if (page === "retouch") benchLoad(name, part);
   const find = pick("find");  // the datasets page's search: the cards whose words hold every word typed

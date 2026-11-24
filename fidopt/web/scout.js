@@ -90,12 +90,12 @@ async function drawStanding() {
 }
 function keepReader(form) {
   try { localStorage.setItem(READER, form.elements.by.value.trim().slice(0, 120)); } catch {}
-  drawStanding(); drawReaders(); drawAccount(); drawMe();
+  drawStanding(); drawReaders(); drawMe();
 }
 function signOut() {
   try { localStorage.removeItem(SESSION); } catch {}
   account = {};
-  drawStanding(); drawReaders(); drawUsers(); drawEntry(); drawAccount(); drawMe();
+  drawStanding(); drawReaders(); drawUsers(); drawEntry(); drawMe();
 }
 // Who runs the benchmark: the accounts whose command line reports its uses (fidopt login), the most calls first.
 async function drawUsers() {
@@ -113,15 +113,8 @@ async function drawUsers() {
     + (who.name ? `<p class="small">To have your own runs counted: <button class="chip" type="button" id="show-key">Show my key</button> <code id="my-key"></code></p>`
       : `<p class="small">Sign in, above, to get the key that counts your own runs.</p>`);
 }
-// The account, in the bar's corner on every page: "Sign in", or the reader's picture and name; it opens their page.
+// A reader's picture, or the first letter of their name.
 const face = (who, size = 26) => who.avatar ? `<img src="${esc(who.avatar)}" alt="" width="${size}" height="${size}">` : `<i aria-hidden="true">${esc((who.name || "?")[0].toUpperCase())}</i>`;
-async function drawAccount() {
-  const host = pick("account");
-  if (!host) return;
-  const who = await whoami(), name = reader();
-  host.innerHTML = name ? `${face(who ?? {name})}<span>${esc(name)}</span>` : "Sign in";
-  host.classList.toggle("in", !!name);
-}
 // What a reader has done, as marks to earn: each says what earns it, and is lit once earned.
 const MARKS = [["First remark", "Settle a remark of Scout", m => m.judged >= 1],
   ...LEVELS.slice(1).map(([from, name], i, all) => [name, `${from.toLocaleString("en")} points${i === all.length - 1 ? ": offered co-authorship of the benchmark's next paper" : ""}`, m => m.points >= from]),
@@ -191,7 +184,7 @@ async function drawEntries() {
   const host = pick("entries");
   if (!host) return;
   const who = await whoami();
-  if (!who) { host.closest("section").hidden = true; return; }
+  if (!who) { host.hidden = true; return; }  // a host without accounts keeps no entry
   let list = null;
   try { const reply = await fetch("api/entries", {cache: "no-store"}); list = reply.ok ? await reply.json() : null; } catch {}
   if (!pick("entries")) return;
@@ -217,23 +210,46 @@ async function drawReaders() {
       `<tr${r.name === me ? ` class="me"` : ""}><td class="c">${pos(i + 1)}</td><td class="name">${esc(r.name)}${r.provider ? tag(r.provider === "hf" ? "Hugging Face" : "GitHub") : ""}${r.name === me ? tag("you") : ""}</td><td>${levelOf(r.points)[1]}</td>`
       + `<td class="n"><b>${r.points}</b></td><td class="n">${r.judged}</td><td class="n">${r.proposed}</td><td class="n">${r.accepted}</td><td class="n">${r.methods}</td><td class="n">${r.datasets}</td></tr>`).join("")}</tbody>`);
 }
-// The ways to contribute, each with what it earns, and those who do (#/contribute).
-const WAYS = [["Judge KonfAI Scout", "Scout writes where a result is wrong. Say whether it is right, one remark at a time.", `${POINTS.judged} point a remark settled`],
-  ["Correct a reference", "A method is scored against a reference, and some are wrong. Say where, or draw it again.", `${POINTS.proposed} points, ${POINTS.accepted} more once accepted`],
-  ["Bring a method", "Results, a KonfAI app or a container: scored by the same code, on the same cases.", `${POINTS.brought} points, ${POINTS.entered} more once on the boards`],
-  ["Bring a dataset", "Images anyone can get, with what checks a result and a licence that lets others use it.", `${POINTS.brought} points, ${POINTS.entered} more once in the corpus`]];
-pages.contribute = () => banner("", "Contribute", "Four ways to make the benchmark better, and those who do.")
-  + `<div class="wrap scout"><section><div class="ways">${WAYS.map(([title, what, earns]) =>
-      `<div><h3>${title}</h3><p>${what}</p><span class="earns">${earns}</span></div>`).join("")}</div>
-      <div class="actions"><a class="btn primary" href="#/scout">Judge a remark</a><a class="btn" href="#/submit">Submit a correction, a method or a dataset</a></div></section>
-    <section><h2>Contributors <span class="dim">The most points first.</span></h2>
+// The one page for contributing (#/contribute): the ways in, each with what it earns; how what is brought becomes
+// ranked; FidLab; those who contribute, and the accounts, signed in here; where the details are. A method or a dataset
+// comes through an issue on the repository (.github/ISSUE_TEMPLATE), or from the Submit pages, which open one.
+const ISSUE = kind => `${LINKS.code}/issues/new?template=${kind}.yml`;
+const DOCS = (page, part = "") => `${LINKS.docs}${page}.html${part && `#${part}`}`;
+const WAYS = [["Bring a method", "A KonfAI app that runs its authors' code at a fixed version: name it in an issue, with its code, its licence and its paper.",
+    `${POINTS.brought} points, ${POINTS.entered} more once on the boards`, `<a class="btn primary" href="${ISSUE("method")}" rel="noopener">Open an issue</a>`],
+  ["Bring a dataset", "Images anyone can get, with what checks a result and a licence that lets others use it: name it in an issue.",
+    `${POINTS.brought} points, ${POINTS.entered} more once in the corpus`, `<a class="btn primary" href="${ISSUE("dataset")}" rel="noopener">Open an issue</a>`],
+  ["Judge KonfAI Scout", "Scout, a vision model, writes where a result looks wrong. Say whether it is right, one remark at a time.",
+    `${POINTS.judged} point a remark settled`, `<a class="btn" href="#/scout">Judge a remark</a>`],
+  ["Correct a reference", "A method is scored against a reference, and some are wrong. Say where, send the corrected file, or draw it again.",
+    `${POINTS.proposed} points, ${POINTS.accepted} more once accepted`, `<a class="btn" href="#/reference">Correct a reference</a>`]];
+const WALLS = ["a protocol frozen before any result", "a noise floor its gains must clear", "independent reviews", "a sandbox without the truth",
+  "a person at the gates", "the hidden test cases, read once"];
+pages.contribute = () => banner("", "Contribute", "Bring a method or a dataset, judge what KonfAI Scout wrote, correct a reference: each counts, under the same rules for everyone.")
+  + `<div class="wrap scout"><section><div class="ways">${WAYS.map(([title, what, earns, go]) =>
+      `<div><h3>${title}</h3><p>${what}</p><span class="earns">${earns}</span>${go}</div>`).join("")}</div>
+      <p class="small">Signed in, a method or a dataset can also be <a href="#/submit">brought from the site</a>, which opens its issue for you.</p></section>
+    <section><h2>From an issue to the leaderboards <span class="dim">Everything is decided on GitHub, by who maintains the repository.</span></h2><div class="steps">
+        <div><b>1 · Brought</b><h3>The issue is open</h3><p>Nothing runs yet. The maintainers read what was brought: the licence of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
+        <div><b>2 · Unofficial</b><h3>Checked to run</h3><p>A method is run as every method is, without network and without the annotations. Its results show on the site tagged unofficial, ranked nowhere official.</p></div>
+        <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its licence admits it. An issue closed without that says why.</p></div></div>
+      <div id="entries"><p class="small">Reading…</p></div></section>
+    <section class="two"><div><h2>FidLab <span class="dim">FidLab closes the loop.</span></h2>
+        <p>FidLab is an agentic research lab: an agent develops, tunes and reproduces methods under walls it cannot cross. fidopt judges its methods like any other: they come through an issue, run on the same cases and are ranked by the same rules.</p></div>
+      <div><h3>The walls</h3>${list(WALLS.map(w => w[0].toUpperCase() + w.slice(1) + "."))}</div></section>
+    <section><h2>Contributors <span class="dim">The most points first. Sign in to keep yours.</span></h2>
       <div class="standing" id="standing"></div><div id="readers"><p class="small">Reading…</p></div>
+      <p class="small"><a href="#/me">Your account</a>: your points, your marks and what you brought.</p>
       ${fold("How points are counted", `<p class="small">${POINTS.judged} point for a remark you settle: Scout is right, nothing is wrong, or the other side is wrong. “Cannot tell” is an honest answer and earns none, and changing an answer earns nothing twice. `
         + `${POINTS.proposed} points for a correction you propose to a reference, and ${POINTS.accepted} more once it is accepted. ${POINTS.brought} points for a method or a dataset you bring, and ${POINTS.entered} more once the benchmark holds it.</p>`
         + `<p class="small">${LEVELS.slice(1).map(([from, name]) => `<b>${name}</b> from ${from} points`).join(", ")}. A reference reader is offered co-authorship of the benchmark's next paper.</p>`)}</section>
-    <section><h2>Methods and datasets <span class="dim">What each account brought, the latest first.</span></h2><div id="entries"><p class="small">Reading…</p></div></section>
     <section><h2>Users <span class="dim">The accounts whose command line reports its runs: the most calls first.</span></h2><div id="users"><p class="small">Reading…</p></div>
-      ${fold("What a counted run sends", `<p class="small">After <code>fidopt login KEY</code>, each <code>fidopt run</code>, <code>score</code>, <code>tune</code> and <code>submit</code> tells fidopt.io that it ran: the command, the dataset and the number of cases named. No method, no path, no result. <code>fidopt logout</code> stops it; without a key nothing is sent.</p>`)}</section></div>`;
+      ${fold("What a counted run sends", `<p class="small">After <code>fidopt login KEY</code>, each <code>fidopt run</code>, <code>score</code>, <code>tune</code> and <code>submit</code> tells fidopt.io that it ran: the command, the dataset and the number of cases named. No method, no path, no result. <code>fidopt logout</code> stops it; without a key nothing is sent.</p>`)}</section>
+    <section><h2>The details <span class="dim">In the documentation.</span></h2>${list([
+      `<a href="${DOCS("contributing", "add-a-method")}" rel="noopener">Add a method</a>: the KonfAI app, its <code>method.json</code>, the checks before a run.`,
+      `<a href="${DOCS("contributing", "add-a-dataset")}" rel="noopener">Add a dataset</a>: the descriptor, the licence, the test cases.`,
+      `<a href="${DOCS("contributing", "inspect-results-with-konfai-scout")}" rel="noopener">KonfAI Scout</a>: how results are read, and what a reader's answer does.`,
+      `<a href="${DOCS("protocol")}" rel="noopener">The protocol</a> and <a href="${DOCS("results-format")}" rel="noopener">the results' format</a>.`])}</section></div>`;
 // Who wrote these reports: the model, the version of KonfAI Scout and of its prompt, as each report records them.
 const writers = list => [...new Set(list.map(r => [r.model, r.scout && `KonfAI Scout ${r.scout}`, r.prompt && `prompt ${r.prompt}`].filter(Boolean).join(", ")).filter(Boolean))].join("; ") || "a vision model";
 // What a reader reviews: the task they are in (view.js, the tabs every section has), or the three together.
@@ -332,9 +348,9 @@ function scoutTable() {
 // The tags under a method's name, on every ranking, lead here.
 pages.reports = (scope, method) => {
   const list = readOn(scope, method), sets = scopeOf(scope), where = TRACKS[scope] ? TRACKS[scope].title : sets?.length === 1 ? SETS[sets[0]].title : sets ? `${sets.length} datasets` : "every dataset";
-  if (!list.length) return banner("", "No report here", `KonfAI Scout has read no result ${method ? `of ${esc(title(method))} ` : ""}on ${esc(where)}. <a href="#/scout">The inspection</a> says what it has read.`);
+  if (!list.length) return banner("", "No report here", `KonfAI Scout has read no result ${method ? `of ${esc(title(method))} ` : ""}on ${esc(where)}. <a href="#/scout">Its remarks</a> say what it has read.`);
   enter(list[0].task);
-  const back = TRACKS[scope] ? `<a href="${esc(trackLink(scope))}">${esc(where)}</a>` : sets?.length === 1 ? setLink(sets[0]) : `<a href="#/scout">Inspection</a>`;
+  const back = TRACKS[scope] ? `<a href="${esc(trackLink(scope))}">${esc(where)}</a>` : sets?.length === 1 ? setLink(sets[0]) : method ? `<a href="#/method/${esc(base(method))}">${esc(title(base(method)))}</a>` : `<a href="#/contribute">Contribute</a>`;
   const bad = list.filter(r => r.verdict === "defective").length, errors = list.reduce((n, r) => n + credible(r).length, 0);
   const line = r => { const written = credible(r), viewable = SETS[r.dataset]?.cases.includes(r.case);
     return `<details class="more inspected"><summary><span>${method ? "" : `${esc(title(r.method, r.dataset))} · `}case ${esc(r.case)}${r.structure ? ` · ${spaced(r.structure)}` : ""}</span>`
