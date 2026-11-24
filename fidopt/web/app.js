@@ -156,7 +156,7 @@ function drawGrid() {
 wireViewer();
 // a link to a result opens the viewer over the page, without leaving it
 document.addEventListener("click", event => {
-  const link = event.target.closest("a[data-view]") || (!event.target.closest("a, button") && event.target.closest("tr[data-view]"));
+  const link = event.target.closest("a[data-view]");
   if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
   openViewer(...link.dataset.view.split("|"));

@@ -66,8 +66,11 @@ const MEANS = {
 const legend = lines => Object.keys(MEANS).filter(k => lines.some(l => l[k] != null)).map(k => MEANS[k]).join(" ");
 
 const num = (value, digits) => value == null ? "" : Number(value).toFixed(digits);
-const label = (key, dataset) => METRIC[key].name + (METRIC[key].unit ? " " + (SETS[dataset]?.unit ?? METRIC[key].unit) : "");
+const unitOf = (key, dataset) => METRIC[key].unit && (SETS[dataset]?.unit ?? METRIC[key].unit);
+const label = (key, dataset) => METRIC[key].name + (unitOf(key, dataset) ? " " + unitOf(key, dataset) : "");
 const shown = (key, value) => num(value, METRIC[key].digits);
+// A value with its measure and unit: "TRE 5.58 px".
+const measured = (key, dataset, value) => `${METRIC[key].name} ${shown(key, value)}${unitOf(key, dataset) ? " " + unitOf(key, dataset) : ""}`;
 
 // Leaderboards: those whose datasets people annotated, then those checked against a program's output or a known
 // synthetic deformation, ranked apart.
@@ -144,9 +147,6 @@ const FACETS = {
 const COPIES = ["L2R_NLST"];
 const matching = (task, choice) => entered(Object.keys(SETS)).filter(d => SETS[d].task === task && !COPIES.includes(d)
   && Object.entries(choice).every(([f, v]) => v === "all" || FACETS[f].of(d).includes(v)));
-// Datasets problem by problem: a track is one kind of problem, and no ranking mixes two, since a method that leads one
-// can trail another. {track: datasets}, "" for the datasets no track holds.
-const byProblem = datasets => Object.groupBy(datasets, d => trackOf(d) ?? "");
 
 // A leaderboard of any datasets: each method's rank on each, and its mean rank when it has them all (tables.track,
 // which makes the official board's).
