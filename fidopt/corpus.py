@@ -101,9 +101,12 @@ def descriptor(dataset: str) -> dict:
 
 
 def admitted(dataset: str) -> bool:
-    """Does the dataset's licence admit it to the official leaderboards? ``spdx`` in its descriptor is an SPDX
-    expression, its parts joined by AND when images and annotations differ: every part must be an admitted licence."""
-    return all(part.strip() in LICENCES for part in descriptor(dataset).get("spdx", "NOASSERTION").split(" AND "))
+    """Is the dataset on the official leaderboards? Its licence must admit it: ``spdx`` in its descriptor is an SPDX
+    expression, its parts joined by AND when images and annotations differ, and every part must be an admitted licence.
+    And the maintainers must have accepted it: a dataset brought to the benchmark carries ``"unofficial": true``
+    until then, and is ranked on the research board only."""
+    info = descriptor(dataset)
+    return not info.get("unofficial") and all(part.strip() in LICENCES for part in info.get("spdx", "NOASSERTION").split(" AND "))
 
 
 def task(info: dict) -> str:

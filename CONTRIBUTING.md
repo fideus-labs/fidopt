@@ -49,7 +49,8 @@ The method is then a folder of its own, `methods/<name>/`, whose `method.json` n
   `"tta"` the test-time copies its authors run (`3`), which konfai-apps runs none of unless told. A variant may name
   its own app and settings, or `"app": null` where no app runs it.
 - **Tuned settings.** `"tier": 2` marks settings chosen for a task (below). `"board": false` runs a method and keeps
-  its rows without showing them.
+  its rows without showing them. `"unofficial": true` shows a method that was brought and is not accepted yet, after
+  the ranked lines ("What is brought on the site").
 
 An agent can do this for you: the `wrap-method` skill (`.claude/skills/`) writes the app from a template per task and
 checks it, `add-method` is the order of work, from the licence of the code and the weights and the training data
@@ -179,8 +180,24 @@ report its command, its dataset and the number of cases named, and nothing else;
 
 On the judging card, "Open the whole case in 3D" opens a remark's whole case in the site's viewer, without saying
 whose result it is. The local `--serve` hands the viewer the case's own files, the NIfTI ones the report names; a
-host without them says so. An account that `ADMINS` names accepts or rejects what was brought, on the "Contribute"
-page.
+host without them says so.
+
+### What is brought on the site
+
+A signed-in account brings a method or a dataset on the "Submit" pages: a name and where it is. It then goes through
+three steps, and an account that `ADMINS` names moves it from one to the next on the "Contribute" page (with the
+secret `ISSUES_TOKEN`, a token that may open issues on this repository, each new one opens an issue: the maintainers
+are told).
+
+1. **Brought.** Listed under the account that brought it. Nothing runs yet.
+2. **Unofficial.** A maintainer has read what was brought and checked that it runs: for a method, its `method.json`
+   with `"unofficial": true`, `fidopt check METHOD`, then `fidopt run` on the datasets it applies to and `fidopt
+   publish`; for a dataset, its descriptor with `"unofficial": true` and `fidopt build`. Its results are on the site,
+   tagged unofficial: a method's lines follow the ranked ones and are ranked nowhere, a dataset is ranked on the
+   research board only. A method is somebody else's code: it is read before it is run, and run as every method is,
+   without network and without the annotations.
+3. **Accepted.** `"unofficial"` leaves the file: the method is ranked, the dataset joins the official board when its
+   licence admits it. Or **rejected**, with the reason on the issue.
 
 ## Score results computed elsewhere
 

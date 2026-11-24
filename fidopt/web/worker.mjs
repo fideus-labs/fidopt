@@ -9,9 +9,12 @@
 //   GET  /api/users                 the users' board: calls, datasets and cases, the most calls first
 //   POST /api/entry                 {kind, name, about}: a method or a dataset brought to the benchmark, under the
 //                                   account that brings it; nobody brings one unsigned, and a name has one account
+//                                   (with ISSUES_TOKEN set, a new one opens an issue on the repository: the
+//                                   maintainers are told)
 //   GET  /api/entries               what was brought, the latest first
-//   POST /api/settle                {kind, name, status}: a maintainer's decision on what was brought (proposed,
-//                                   accepted or rejected); the maintainers are the accounts ADMINS names
+//   POST /api/settle                {kind, name, status}: a maintainer's decision on what was brought: proposed,
+//                                   unofficial (checked to run: its results are shown, ranked nowhere official),
+//                                   accepted or rejected; the maintainers are the accounts ADMINS names
 // An account is its provider and its name there ("hf:name", "github:name"). The provider's token is used once, to
 // read that name, and kept nowhere: what the browser holds is a session this Worker signed (SESSION_SECRET).
 // Bindings: DB (D1, accounts.sql), ASSETS, and the secrets SESSION_SECRET, HF_CLIENT_ID, HF_CLIENT_SECRET,
@@ -100,17 +103,25 @@ async function api(request, env, url) {
   }
   if (what === "settle") {
     if (!admin) return json({error: "a maintainer's decision"}, 403);
-    if (!KINDS.has(sent.kind) || !["proposed", "accepted", "rejected"].includes(sent.status)) return json({error: "not a decision"}, 400);
+    if (!KINDS.has(sent.kind) || !["proposed", "unofficial", "accepted", "rejected"].includes(sent.status)) return json({error: "not a decision"}, 400);
     await env.DB.prepare("UPDATE entries SET status = ? WHERE kind = ? AND name = ?").bind(sent.status, sent.kind, String(sent.name ?? "")).run();
     return json({kept: true});
   }
   if (what === "entry") {
     const name = String(sent.name ?? "").trim(), about = String(sent.about ?? "").trim();
     if (!KINDS.has(sent.kind) || !/^\w[\w .()+@-]{1,79}$/.test(name) || about.length < 10 || about.length > 2000) return json({error: "a kind, a name, and a few words on where it is"}, 400);
+    const {results: [known]} = await env.DB.prepare("SELECT 1 FROM entries WHERE kind = ? AND name = ?").bind(sent.kind, name).all();
     await env.DB.prepare("INSERT INTO entries (kind, name, account, about, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (kind, name) DO UPDATE SET about = excluded.about, at = excluded.at WHERE entries.account = excluded.account")
       .bind(sent.kind, name, account, about, at).run();
     const {results: [kept]} = await env.DB.prepare("SELECT account FROM entries WHERE kind = ? AND name = ?").bind(sent.kind, name).all();
-    return kept.account === account ? json({kept: true}) : json({error: "another account already brought this name"}, 409);
+    if (kept.account !== account) return json({error: "another account already brought this name"}, 409);
+    // the maintainers are told once, by an issue on the repository (ISSUES_TOKEN: a token that may open issues there);
+    // "@" is broken so that what a stranger wrote notifies nobody
+    if (env.ISSUES_TOKEN && !known) await fetch("https://api.github.com/repos/fideus-labs/fidopt/issues", {method: "POST",
+      headers: {Authorization: `Bearer ${env.ISSUES_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "fidopt.io"},
+      body: JSON.stringify({title: `A ${sent.kind} brought: ${name}`.replaceAll("@", "@\u200b"), labels: [sent.kind],
+        body: `${about}\n\nBrought on fidopt.io by ${shown(account).name} (${shown(account).provider === "hf" ? "Hugging Face" : "GitHub"}). Its status is set on https://fidopt.io/#/contribute.`.replaceAll("@", "@\u200b")})}).catch(() => {});
+    return json({kept: true});
   }
   return json({error: "no such address"}, 404);
 }

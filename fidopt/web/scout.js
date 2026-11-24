@@ -168,33 +168,38 @@ async function drawEntry() {
   if (!pick("entry")) return;
   if (!who) { host.innerHTML = `<p class="small">This copy of the site has no accounts: a ${kind} is brought on <a href="https://fidopt.io/#/submit/${kind}">fidopt.io</a>, signed in.</p>`; return; }
   host.innerHTML = !who.name ? `<div id="reader-form"><span>Sign in to bring a ${kind}: it stands on the site under the account that brought it</span>`
-      + `<a class="btn" href="api/login/hf?back=${here}">Hugging Face</a><a class="btn" href="api/login/github?back=${here}">GitHub</a></div>`
+      + `<a class="btn" href="api/login/hf?back=${here}">Hugging Face</a><a class="btn" href="api/login/github?back=${here}">GitHub</a></div>${NEXT}`
     : `<form class="proposal" id="entry-form" data-kind="${kind}"><label>Its name <input type="text" name="name" required maxlength="80" placeholder="${kind === "method" ? "As it should read on the boards" : "The dataset's title"}"></label>`
       + `<label>${kind === "method" ? "Where its code or its app is, and how it runs" : "Where it is published, its licence, who made the annotations"} <textarea name="about" required rows="4" minlength="10" maxlength="2000"></textarea></label>`
-      + `<div class="actions"><button class="btn primary" type="submit">Bring this ${kind} as ${esc(who.name)}</button></div><p class="small" id="entry-state" role="status"></p></form>`;
+      + `<div class="actions"><button class="btn primary" type="submit">Bring this ${kind} as ${esc(who.name)}</button></div><p class="small" id="entry-state" role="status"></p>${NEXT}</form>`;
 }
 async function sendEntry(form) {
   const state = pick("entry-state");
   state.textContent = "Sending…";
   try {
     const reply = await signed("api/entry", {kind: form.dataset.kind, name: form.elements.name.value, about: form.elements.about.value});
-    state.innerHTML = reply.ok ? `<b>Kept</b>, under your account. It waits for the maintainers; <a href="#/contribute">what was brought so far</a>.` : esc((await reply.json()).error ?? "Not kept.");
+    state.innerHTML = reply.ok ? `<b>Kept</b>, under your account. The maintainers check that it runs; <a href="#/contribute">what was brought, and where each stands</a>.` : esc((await reply.json()).error ?? "Not kept.");
     if (reply.ok) form.reset();
   } catch { state.textContent = "Not kept: the host did not answer."; }
 }
+// What becomes of a method or a dataset once brought: the maintainers check that it runs, its results then stand on
+// the site as unofficial, and it is ranked once they accept it.
+const STEPS = {proposed: "Brought: the maintainers have not looked at it yet.", unofficial: "Checked to run; its results are shown, tagged unofficial and ranked nowhere official.",
+               accepted: "Accepted: ranked as every other.", rejected: "Not taken."};
+const NEXT = `<p class="small">What happens next: the maintainers check that it runs as the benchmark runs every other, its results then show on the site tagged <b>unofficial</b>, and it is ranked once they accept it.</p>`;
 async function drawEntries() {
   const host = pick("entries");
   if (!host) return;
   const who = await whoami();
-  if (!who) { host.innerHTML = `<p class="small">This copy of the site has no accounts: a ${kind} is brought on <a href="https://fidopt.io/#/submit/${kind}">fidopt.io</a>, signed in.</p>`; return; }
+  if (!who) { host.closest("section").hidden = true; return; }
   let list = null;
   try { const reply = await fetch("api/entries", {cache: "no-store"}); list = reply.ok ? await reply.json() : null; } catch {}
   if (!pick("entries")) return;
   host.innerHTML = !list ? `<p class="small">What was brought cannot be read just now.</p>` : !list.length ? `<div class="teach"><p>Nothing brought yet. <a href="#/submit">Submit</a> a method or a dataset: it is listed here under your account.</p></div>`
     : scroll(`<thead><tr><th>Account</th><th>What</th><th>Name</th><th>About</th><th>Status</th><th>Since</th></tr></thead><tbody>${list.map(e =>
       `<tr><td class="name">${esc(e.by)}${tag(e.provider === "hf" ? "Hugging Face" : "GitHub")}</td><td>${esc(e.kind)}</td><td class="name">${esc(e.name)}</td><td class="small wide">${esc(e.about)}</td>`
-      + `<td>${tag(e.status, {accepted: "", rejected: "bad"}[e.status] ?? "warn")}${who.admin ? ["accepted", "rejected", "proposed"].filter(to => to !== e.status).map(to =>  // a maintainer decides here
-          ` <button class="chip" type="button" data-settle="${to}" data-kind="${esc(e.kind)}" data-name="${esc(e.name)}">${{accepted: "Accept", rejected: "Reject", proposed: "Reopen"}[to]}</button>`).join("") : ""}</td>`
+      + `<td>${tag(e.status, {accepted: "", rejected: "bad"}[e.status] ?? "warn", STEPS[e.status])}${who.admin ? Object.keys(STEPS).filter(to => to !== e.status).map(to =>  // a maintainer decides here
+          ` <button class="chip" type="button" data-settle="${to}" data-kind="${esc(e.kind)}" data-name="${esc(e.name)}">${{unofficial: "Checked: unofficial", accepted: "Accept", rejected: "Reject", proposed: "Reopen"}[to]}</button>`).join("") : ""}</td>`
       + `<td class="small">${esc(e.at.slice(0, 10))}</td></tr>`).join("")}</tbody>`);
 }
 async function settleEntry(button) {
