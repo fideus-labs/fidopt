@@ -13,7 +13,8 @@ evaluation.
   the screening lists, `tracks.json`, checksums, `truth_tools.json`; the built corpus under `$FIDOPT_DATA`.
 - The scores, whose one copy is `fideus-labs/fidopt-results` (dataset): it reviews the rows the methods part hands it
   and sends them with `fidopt publish`, which pins the revision in `results/published.json`. In Git, `results/` holds
-  only that pin, `notes.json` and `machine.json`.
+  only that pin, `notes.json`, `machine.json`, and `fidlab.json`, the revisions of FidLab's repositories the site shows
+  (`fideus-labs/fidlab-<task>`, moved by a pull request).
 - The corpus on Hugging Face, `fideus-labs/fidopt` (dataset). Skill: `add-dataset`.
 
 **The platform agent** owns the methods, the code and what it publishes:
