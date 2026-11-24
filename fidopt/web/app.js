@@ -1,5 +1,5 @@
 // The router: the address after "#/" names a page and what it shows; a page is drawn again only when that changes.
-//   #/TASK[/TRACK|/filter/CHOICE|/favorites]   #/dataset/NAME[/pairs|/data]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about[/protocol]   ...
+//   #/TASK[/TRACK|/filter/CHOICE|/favorites|/together/D1+D2+…]   #/dataset/NAME[/pairs|/data]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about[/protocol]   ...
 let drawn = "";
 // Back from a sign-in (worker.mjs): the session it signed comes in the address, is kept here, and leaves the address.
 { const got = new URLSearchParams(location.search).get("session");
