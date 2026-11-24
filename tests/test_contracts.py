@@ -1336,17 +1336,19 @@ def test_weights_learnt_from_data_that_is_not_open_are_shown_apart_and_never_sco
     assert run.applies("konfai_synthesis@ImpactSynth_CBCT", "HNCBCTCT_Syn") and not run.applies("unigradicon", "L2R_AbdomenCTCT")
 
 def test_a_method_under_a_licence_that_is_not_open_is_shown_apart():
-    """A method whose licence is not among the open ones is on the board, after the ranked lines, never ranked."""
+    """A method whose licence is not among the open ones is on the board, after the ranked lines, never ranked; so is
+    one brought to the benchmark that the maintainers have not accepted yet, as unofficial."""
     from fidopt import run
     rows = {"a": {"case": "a", "dice": 0.9}, "b": {"case": "b", "dice": 0.8}}
     saved = tables.load, tables.descriptor, tables.reference, tables.notes, run.method_info, run.applies
-    tables.load = lambda dataset, cases=None: {("open", "m"): rows, ("closed", "m"): rows, ("other", "m"): {"a": {"case": "a", "dice": 0.5}, "b": {"case": "b", "dice": 0.4}}}
+    tables.load = lambda dataset, cases=None: {("open", "m"): rows, ("closed", "m"): rows, ("brought", "m"): rows,
+                                               ("other", "m"): {"a": {"case": "a", "dice": 0.5}, "b": {"case": "b", "dice": 0.4}}}
     tables.descriptor = lambda dataset: {"cases": ["a", "b"], "task": "registration"}
     tables.reference, tables.notes = (lambda dataset, cases=None: {}), (lambda method, dataset: [])
-    run.method_info = lambda method: {"licence": "CC-BY-NC-4.0" if method == "closed" else "MIT"}
+    run.method_info = lambda method: {"licence": "CC-BY-NC-4.0" if method == "closed" else "MIT", "unofficial": method == "brought"}
     run.applies = lambda method, dataset: True
     saved_methods, run.METHODS = run.METHODS, Path(tempfile.mkdtemp())
-    for name in ("open", "closed", "other"):
+    for name in ("open", "closed", "other", "brought"):
         (run.METHODS / name).mkdir()
         (run.METHODS / name / "method.json").write_text("{}")
     try:
@@ -1354,8 +1356,9 @@ def test_a_method_under_a_licence_that_is_not_open_is_shown_apart():
     finally:
         tables.load, tables.descriptor, tables.reference, tables.notes, run.method_info, run.applies = saved
         shutil.rmtree(run.METHODS), setattr(run, "METHODS", saved_methods)
-    assert [k[0] for k, _ in board] == ["open", "other", "closed"]
-    assert board[2][1]["apart"] == "CC-BY-NC-4.0" and "rank" not in board[2][1] and board[0][1]["rank"] == 1
+    assert [k[0] for k, _ in board] == ["open", "other", "brought", "closed"]
+    assert board[3][1]["apart"] == "CC-BY-NC-4.0" and "rank" not in board[3][1] and board[0][1]["rank"] == 1
+    assert board[2][1]["apart"] == "unofficial" and "rank" not in board[2][1]
 
 
 def test_a_failed_case_counts_as_no_registration(monkeypatch=None):
@@ -1427,7 +1430,7 @@ def test_the_repository_is_consistent():
         info = descriptor(name)
         required = {"title", "anatomy", "modalities", "truth", "cases", "origin"} | ({"setting", "aligned"} if info.get("task", "registration") == "registration" else set())
         assert required <= info.keys(), name
-        assert info.get("spdx") and corpus.admitted(name) == (info.get("use") == "open"), name  # the licence and its word agree
+        assert info.get("spdx") and corpus.admitted(name) == (info.get("use") == "open" and not info.get("unofficial")), name  # the licence and its word agree
         if "from" in info:  # its cases are another dataset's images: no files, no checksums of its own
             source = descriptor(info["from"]["dataset"])
             assert "from" not in source, name
@@ -1969,7 +1972,7 @@ def test_a_dataset_derived_from_another_takes_its_images_and_keeps_the_partition
             "Pairs": {"cases": ["p1", "p2"], "development": ["d1"], "spdx": "CC-BY-4.0", "truth": {"labels": {"1": "liver"}}},
             "Organs": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed", "moving"]}},
             "Tumour": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed"], "labels": "tumour"},
-                       "truth": {"labels": {"1": "tumour"}}},
+                       "truth": {"labels": {"1": "tumour"}}, "unofficial": True},  # brought, not accepted yet
             "Synth": {"task": "synthesis", "from": {"dataset": "Pairs", "source": "moving", "target": "fixed"}, "spdx": "CC-BY-NC-4.0"},
         }.items():
             (repository / "datasets" / name).mkdir(parents=True)
@@ -1981,7 +1984,7 @@ def test_a_dataset_derived_from_another_takes_its_images_and_keeps_the_partition
             assert organs["cases"] == ["p1/fixed", "p1/moving", "p2/fixed", "p2/moving"] and organs["development"] == ["d1/fixed", "d1/moving"]
             assert synth["cases"] == ["p1", "p2"] and synth["development"] == ["d1"]
             assert organs["truth"]["labels"] == {"1": "liver"} and organs["spdx"] == "CC-BY-4.0" and synth["spdx"] == "CC-BY-NC-4.0"
-            assert corpus.admitted("Organs") and not corpus.admitted("Synth")
+            assert corpus.admitted("Organs") and not corpus.admitted("Synth") and not corpus.admitted("Tumour")
             case = corpus.cases("Organs", ["p2/moving"])[0]
             assert case.folder.name == "p2" and case.image.name == "moving.nii.gz" and case.files["labels"] == "truth/moving_labels.nii.gz"
             assert corpus.descriptor("Tumour")["truth"]["labels"] == {"1": "tumour"}  # its own names, not the source's

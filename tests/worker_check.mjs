@@ -60,9 +60,24 @@ assert.equal((await call("/api/entry", {session: grace, body: {kind: "method", n
 assert.deepEqual((await (await call("/api/entries")).json()).map(e => [e.kind, e.name, e.account, e.by, e.status, e.about.endsWith("40 cases.")]),
                  [["dataset", "Liver MR 2026", "hf:ada", "ada", "proposed", true]]);
 
-// a maintainer's decision: theirs alone
+// a maintainer's decision: theirs alone; checked to run, what was brought is unofficial until accepted
 assert.equal((await call("/api/settle", {session: ada, body: {kind: "dataset", name: "Liver MR 2026", status: "accepted"}})).status, 403);
+assert.equal((await call("/api/settle", {session: grace, body: {kind: "dataset", name: "Liver MR 2026", status: "unofficial"}})).status, 200);
+assert.equal((await (await call("/api/entries")).json())[0].status, "unofficial");
+assert.equal((await call("/api/settle", {session: grace, body: {kind: "dataset", name: "Liver MR 2026", status: "official"}})).status, 400);
 assert.equal((await call("/api/settle", {session: grace, body: {kind: "dataset", name: "Liver MR 2026", status: "accepted"}})).status, 200);
 assert.equal((await (await call("/api/entries")).json())[0].status, "accepted");
 assert.equal((await (await call("/api/me", {session: grace})).json()).admin, true);
+
+// the maintainers are told of what is brought, once, by an issue that notifies nobody a stranger names
+const issues = () => asked.filter(([address]) => address === "https://api.github.com/repos/fideus-labs/fidopt/issues");
+assert.equal(issues().length, 0);  // no token: no issue
+env.ISSUES_TOKEN = "issues-token";
+const mine = {kind: "method", name: "My method", about: "An app at someone/my-app:v1, ask @octocat how it runs."};
+assert.equal((await call("/api/entry", {session: ada, body: mine})).status, 200);
+assert.equal((await call("/api/entry", {session: ada, body: {...mine, about: `${mine.about} Updated.`}})).status, 200);
+const [[, sent], ...more] = issues();
+assert.equal(more.length, 0);
+assert.equal(sent.headers.Authorization, "Bearer issues-token");
+assert.ok(JSON.parse(sent.body).title === "A method brought: My method" && !JSON.parse(sent.body).body.includes("@octocat") && JSON.parse(sent.body).body.includes("by ada (Hugging Face)"));
 console.log("accounts: ok");

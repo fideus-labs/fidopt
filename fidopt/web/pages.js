@@ -87,7 +87,7 @@ function trackPage(name) {
     track.truth === "unverified" && "Nobody says who made these annotations or how they were checked: the datasets' own records do not tell. These leaderboards are ranked apart until they do.",
     track.truth === "provider" && "These correspondences come from a transform the dataset's authors estimated, partly by hand and partly by an automatic fit, and nobody checked them afterwards. These leaderboards are ranked apart until people do.",
     track.apart && `Ranked apart: ${track.apart}.`,
-    kept && `${kept} dataset${kept > 1 ? "s" : ""} of this kind ${kept > 1 ? "are" : "is"} shown below and not ranked on the official board: ${kept > 1 ? "their" : "its"} licence does not allow a public leaderboard. The research board (Research, above the ranking) ranks ${kept > 1 ? "them" : "it"} too.`,
+    kept && `${kept} dataset${kept > 1 ? "s" : ""} of this kind ${kept > 1 ? "are" : "is"} shown below and not ranked on the official board: a licence that does not allow a public leaderboard, or a dataset the maintainers have not accepted yet. The research board (Research, above the ranking) ranks ${kept > 1 ? "them" : "it"} too.`,
     RESEARCH && "The research board: every dataset of this kind is ranked, whatever its licence, each showing it. The official board ranks only those whose licence allows a public leaderboard.",
     ...(task === "registration" ? flat(track.datasets) : []).map(d => `On ${SETS[d].title}, no method does better than no registration: as far as the annotations can tell, the pairs already match.`),
   ].filter(Boolean);

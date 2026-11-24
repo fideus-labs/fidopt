@@ -39,7 +39,7 @@ function placesTable(datasets, lines, scope = datasets.join("+")) {
     ? lines.filter(covered).sort((a, b) => covered(b) - covered(a) || meanPlace(a) - meanPlace(b)) : top;
   const head = `<thead><tr><th class="c">#</th><th>Method</th><th class="n" title="The mean of the method's places on the datasets; below it, the mean of the places it could hold where it is tied with a neighbour">Mean rank</th>`
     + (provisional ? `<th class="n" title="The datasets this method has a complete result on">Datasets</th>` : "")
-    + datasets.map(d => `<th class="wrap">${setLink(d)}${SETS[d].admitted ? "" : `<br>${tag(SETS[d].use ?? "restricted", "warn", SETS[d].licence)}`}</th>`).join("") + `</tr></thead>`;
+    + datasets.map(d => `<th class="wrap">${setLink(d)}${SETS[d].admitted ? "" : `<br>${SETS[d].unofficial ? tag("unofficial", "warn", "Brought to the benchmark; the maintainers have not accepted it yet.") : tag(SETS[d].use ?? "restricted", "warn", SETS[d].licence)}`}</th>`).join("") + `</tr></thead>`;
   const row = (line, i) => `<tr><td class="c">${provisional ? `<span class="pos">${i + 1}</span>` : pos(place(lines, line))}</td>`
     + `<td class="name">${methodLink(line.method, datasets[0])}${device(line.method)}${getApp(line.method)}${inspected(scope, line.method)}</td><td class="n${provisional ? " soft" : ""}">${num(meanPlace(line), 2)}${provisional ? "" : range(datasets, line)}</td>`
     + (provisional ? `<td class="n soft">${covered(line)} of ${datasets.length}</td>` : "")
@@ -178,7 +178,8 @@ function resultsTable(name) {
   const tags = l => [
     l.cases < l.of && tag(`${l.cases}/${noun(name, l.of)}`, "warn"),
     l.tier === 2 && tag("challenge settings", "", variantOf(l.method)?.summary),
-    l.apart && tag(l.apart, "warn", "Its licence, or the licence of the data it learnt from, is not among the open ones: shown, ranked nowhere."),
+    l.apart && tag(l.apart, "warn", l.apart === "unofficial" ? "Brought to the benchmark and checked to run; the maintainers have not accepted it yet: shown, ranked nowhere."
+      : "Its licence, or the licence of the data it learnt from, is not among the open ones: shown, ranked nowhere."),
     l.coverage && l.coverage[0] < l.coverage[1] && tag(`${l.coverage[0]} of ${l.coverage[1]} structures`, "", "Scored on the structures it writes; the dataset's others are left out of its score, not counted at 0."),
     l.failed === l.of && tag(`failed on every ${word}`, "bad", reg ? "No result on any pair: it carries the values of no registration and is not ranked." : "No result on any case: not ranked."),
     l.failed && l.failed < l.of && tag(`${l.failed} failed`, "bad", failTip),
