@@ -32,18 +32,27 @@ const taskCard = task => { const sets = Object.keys(SETS).filter(d => SETS[d].ta
 
 // A task's page: its challenges, one dataset each, as a gallery under the kinds of problem they belong to (a heading
 // opens the problem's page, where its datasets are ranked together); the filters
-// (#/registration/filter/SETTING+MODALITIES+REGION+ANNOTATIONS) folded on top, what has been run folded under.
+// (#/registration/filter/SETTING+MODALITIES+REGION+ANNOTATIONS) folded on top, or the reader's favorites alone
+// (#/registration/favorites); what has been run folded under.
+const favoritesOf = task => matching(task, {}).filter(d => FAVORITES.has(d));
 function taskPage(task, name, encoded) {
-  if (name && name !== "filter") return TRACKS[name] && taskOf(name) === task ? trackPage(name) : pages.missing();
+  const favorites = name === "favorites";
+  if (name && name !== "filter" && !favorites) return TRACKS[name] && taskOf(name) === task ? trackPage(name) : pages.missing();
   enter(task);
   const facets = Object.fromEntries(Object.entries(FACETS).filter(([, f]) => (f.for ?? task) === task)), values = (encoded || "").split("+");
   const choice = Object.fromEntries(Object.keys(FACETS).map((f, i) => [f, facets[f]?.options[values[i]] ? values[i] : "all"]));
   const link = next => Object.values(next).every(v => v === "all") ? `#/${task}` : `#/${task}/filter/${Object.values(next).join("+")}`;
-  const filtered = Object.values(choice).some(v => v !== "all");
+  const filtered = Object.values(choice).some(v => v !== "all"), list = favorites ? favoritesOf(task) : matching(task, choice);
+  const here = favorites ? `#/${task}/favorites` : link(choice);
+  const every = !favorites && !filtered;  // every dataset of the task: neither the favorites nor a filter
+  const shows = `<nav class="choices" aria-label="Datasets shown"><a class="chip${every ? " on" : ""}" href="#/${task}"${every ? ` aria-current="true"` : ""}><span>All (${matching(task, {}).length})</span></a>`
+    + `<a class="chip${favorites ? " on" : ""}" href="#/${task}/favorites"${favorites ? ` aria-current="true"` : ""}><span>Favorites (<span id="favorites-n" data-task="${task}">${favoritesOf(task).length}</span>)</span></a></nav>`;
   return banner("", `${TASKS[task]} leaderboards`, `${esc(ASKS[task])} Each dataset is a challenge with its own leaderboard; the datasets of one kind of problem are also ranked together.`,
       taskTabs(task, undefined, t => matching(t, {}).length))
-    + sections(`<section>${fold(`Filter <span class="dim">setting, modalities, region, annotations</span>`, facetRows(choice, facets, link, next => matching(task, next).length), filtered)}`
-      + `${boardLink(link(choice))}</section>${gallery(task, matching(task, choice))}`
+    + sections(`<section>${shows}${fold(`Filter <span class="dim">setting, modalities, region, annotations</span>`, facetRows(choice, facets, link, next => matching(task, next).length), filtered)}`
+      + `${boardLink(here)}</section>`
+      + (favorites && !list.length ? `<section><p class="small">No favorite among these datasets yet. The star on a dataset's card, or beside its title on its page, adds it; `
+        + `the favorites are kept in this browser only.</p></section>` : gallery(task, list))
       + `<section>${fold("What has been run", `<p class="small">Every method on every dataset of the task, with its place in that dataset's table. A cell opens that result's images.</p>${coverageTable(task)}`)}</section>`);
 }
 
@@ -161,7 +170,7 @@ const pages = {
       `<div class="chips"><span><b>${set.cases.length}</b> test ${NOUN[set.task]}s</span><span>${esc(set.anatomy)}</span>${set.setting ? `<span>${esc(set.setting)}</span>` : ""}<span>${modalities(set)}</span>`
       + (set.dimension === 2 ? `<span>2D, distances in ${esc(set.unit ?? "mm")}</span>` : "")
       + (reg ? `<span>${set.registration === "rigid" ? "rigid registration, from the provider's poses" : set.aligned ? "delivered aligned" : "aligned once by the benchmark"}</span>` : "") + (apart(name) ? `<span>${apart(name)}</span>` : "") + `</div>`
-      + `<div class="actions"><a class="btn"${viewAttrs(name)}>Look at the images</a></div>${thumb(name)}`);
+      + `<div class="actions"><a class="btn"${viewAttrs(name)}>Look at the images</a></div>${thumb(name)}`, star(name));
     // its leaderboard, every number of its results, then case by case (a click opens the viewer on that result), then what the data is
     const about = () => {
       const truth = set.truth.labels_about ?? (typeof set.truth.labels === "string" ? set.truth.labels : "") ?? "";

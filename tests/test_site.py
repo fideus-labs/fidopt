@@ -19,7 +19,8 @@ for (const file of scripts) vm.runInThisContext(fs.readFileSync(file, "utf8"), {
 const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+app+3+ct+lung+open+name"], ["submit"],
   ["submit", "method"], ["submit", "dataset"], ["contribute"], ["me"], ["scout"], ["reference"], ["about"],
   ...Object.keys(TASKS).flatMap(t => [[t], ["scout", t]]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+CT-CT+thorax+people"], ["registration", "filter", "all+CBCT-CT+thorax+all"],
-  ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+MR+head+program"], [t, "filter", "all+nothing+all+all"]]),
+  ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+MR+head+program"], [t, "filter", "all+nothing+all+all"],
+    [t, "favorites"]]),
   ...Object.keys(SETS).flatMap(d => [["dataset", d], ["scout", "dataset", d], ["reference", d]]), ...Object.keys(METHODS).flatMap(m => [["method", m], ["scout", "method", m]]),
   ["contribute", "fidlab"], ...D.fidlab.map(e => ["contribute", "fidlab", e.experiment])];
 const drawAll = board => { for (const [page, ...args] of calls) {
@@ -267,8 +268,12 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
         assert not re.search(r"<tr[^>]*data-view", page) and 'class="switch"' not in page
     lower = '<span role="img" aria-label="lower is better" title="Lower is better">↓</span>'
     # the gallery: a card a dataset, its picture where it has one, under its problem; no ranking of its own
-    card = lambda d: re.search(rf'<a class="shot challenge" href="#/dataset/{d}">(.*?)</a>', task, re.S)[1]
-    assert '<img class="face" src="thumbs/SetA.webp" width="512" height="512" loading="lazy" alt="SetA: the fixed image of its first test pair">' in card("SetA")
+    card = lambda d: next(c.split("</article>")[0] for c in task.split('<article class="shot challenge">')[1:] if f'href="#/dataset/{d}"' in c)
+    # its picture on top, its title the link that covers the card, its star a button of its own
+    assert card("SetA").startswith('<img class="face" src="thumbs/SetA.webp" width="512" height="512" loading="lazy" alt="SetA: the fixed image of its first test pair">')
+    assert '<a class="card-link" href="#/dataset/SetA">SetA</a>' in card("SetA")
+    unstarred = '<button class="star" type="button" data-star="{}" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites">'
+    assert card("SetA").endswith(unstarred.format("SetA") + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>')
     assert "<b>alpha</b> leads · TRE 2.00 mm" in card("SetA") and "3 ranked · 1 tied with the leader" in card("SetA")
     assert "<b>pi</b> leads · TRE 2.00 mm" in card("SetB") and "<img" not in card("SetB") and "Waiting for a method" in card("SetD")
     assert '<a href="#/registration/two">Its 2 datasets ranked together</a>' in task and "<table" not in task.split("What has been run")[0]
@@ -279,6 +284,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     assert 'href="#/registration/two?research"' in two and '<img class="face" src="thumbs/SetC.webp"' in two
     # a dataset's page: its leaderboard first, the line the test cannot tell from the leader shown as the places both could hold
     assert one.index("<h2>Leaderboard</h2>") < one.index("The whole table") and '<img class="face" src="thumbs/SetA.webp"' in one
+    assert f'<div class="titled"><h1>SetA</h1>{unstarred.format("SetA")}' in one  # its star beside its title
     assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test cannot tell them apart." in one
     assert '<span class="pos p1">1–2</span>' in one and '<span class="pos p2">1–2</span>' in one and '<span class="pos p3">3</span>' in one
     assert "1–2: tied, the test cannot tell these apart; each could hold any of these places." in one
@@ -289,6 +295,44 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     assert '<span class="pos p1">1–2</span>' in row and ">of 3<" in row and ">2.00<" in row and f"TRE mm {lower}" in row
     content["thumbs"] = []  # no thumbnail: no picture, and nothing in its place
     assert 'class="face"' not in site.drawn(json.dumps(content), ["registration"])["registration"]
+
+
+TASKS = ("registration", "segmentation", "synthesis")
+# a browser that keeps the favorites FIDOPT_FAVORITES names, for site.drawn
+KEEPS = "globalThis.localStorage = {getItem: k => k === 'fidopt-favorites' ? process.env.FIDOPT_FAVORITES : null, setItem() {}};\n"
+
+
+def three_a_task(content: dict) -> str:
+    """The site's data with three datasets of each task on two cases (registration0, ...), alpha leading the first two
+    and beta the third: alpha has the best mean rank over the first two and over the three."""
+    for task in TASKS:
+        base = {k: v for k, v in next(s for s in content["datasets"].values() if s["task"] == task and len(s["cases"]) > 1).items()
+                if k not in ("official", "published", "unit", "unranked")}
+        for i in range(3):
+            first, second = ("alpha", "beta") if i < 2 else ("beta", "alpha")
+            content["datasets"][f"{task}{i}"] = {**base, "title": f"{task}{i}", "admitted": True, "cases": base["cases"][:2], "previews": {},
+                                                 "board": [line(first, 2.0, 1.0, [1, 1]), line(second, 3.0, 2.0, [2, 2])]}
+    content["thumbs"] = ["registration0"]
+    return json.dumps(content)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_a_reader_keeps_favorites_in_their_browser(drawn_data, monkeypatch):
+    """A star on each card and beside a dataset's title keeps it as a favorite, in the reader's browser only: the
+    gallery shows the favorites of its task alone, or says how to add some; a favorite of another task, or a name the
+    corpus does not hold, is not among them."""
+    text = three_a_task(json.loads(drawn_data))
+    none = site.drawn(text, ["registration", "registration/favorites"])
+    assert 'Favorites (<span id="favorites-n" data-task="registration">0</span>)' in none["registration"]
+    assert "No favorite among these datasets yet. The star on a dataset's card" in none["registration/favorites"]
+    monkeypatch.setattr(site, "DRAW", KEEPS + site.DRAW)
+    monkeypatch.setenv("FIDOPT_FAVORITES", json.dumps(["registration0", "registration1", "segmentation0", "Nope"]))
+    kept = site.drawn(text, ["registration/favorites", "dataset/registration0"])
+    favorites = kept["registration/favorites"]
+    assert re.findall(r'<a class="card-link" href="#/dataset/([^"]+)"', favorites) == ["registration0", "registration1"]
+    assert 'Favorites (<span id="favorites-n" data-task="registration">2</span>)' in favorites
+    pressed = '<button class="star" type="button" data-star="registration0" aria-pressed="true" aria-label="Remove from favorites"'
+    assert pressed in favorites and pressed in kept["dataset/registration0"]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
