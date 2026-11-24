@@ -87,7 +87,8 @@ const groupsByTrack = task => [...tracksOf(task).map(t => [TRACKS[t].title, TRAC
 let RESEARCH = false;
 const entered = datasets => datasets.filter(d => SETS[d]?.cases.length && (RESEARCH || SETS[d].admitted));
 const trackBoard = track => RESEARCH ? leaderboard(entered(TRACKS[track].datasets)) : TRACKS[track].board;
-const rankedOn = track => trackBoard(track).filter(line => line.rank != null).length;
+// The methods a board ranks: a synthesis's source as given is ranked, as the floor to beat, and is no method.
+const rankedOn = track => trackBoard(track).filter(line => line.rank != null && line.method !== "identity").length;
 
 // What a dataset is, read from its descriptor: its modalities, its region, and who made its annotations (the datasets
 // checked against a program's output are ranked apart, never mixed in).
@@ -143,13 +144,11 @@ const matching = (task, choice) => entered(Object.keys(SETS)).filter(d => SETS[d
 // can trail another. {track: datasets}, "" for the datasets no track holds.
 const byProblem = datasets => Object.groupBy(datasets, d => trackOf(d) ?? "");
 
-// A leaderboard of any datasets: each method's place on each, and its mean place when it has them all.
+// A leaderboard of any datasets: each method's rank on each, and its mean rank when it has them all (tables.track,
+// which makes the official board's).
 function leaderboard(datasets) {
   const ranks = {};
-  for (const d of datasets) {
-    const lines = ranked(d);
-    for (const line of lines) (ranks[line.method] ??= {})[d] = place(lines, line);
-  }
+  for (const d of datasets) for (const line of ranked(d)) (ranks[line.method] ??= {})[d] = line.rank;
   return Object.entries(ranks).map(([method, r]) => {
     const values = Object.values(r);
     return {method, ranks: r, ...(values.length === datasets.length ? {rank: values.reduce((a, b) => a + b, 0) / values.length} : {})};

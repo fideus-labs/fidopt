@@ -4,11 +4,13 @@ const attrs = object => Object.entries(object).filter(([, v]) => v != null && v 
   .map(([k, v]) => v === true ? ` ${k}` : ` ${k}="${esc(v)}"`).join("");
 
 // A method by its name, linked to its page. A model run two ways ("…, the authors' package", "…, KonfAI app") keeps
-// the model as its name and says how it is run in a tag.
-const methodLink = (method, dataset) => { if (method === "identity") return esc(title(method, dataset));
-  const full = title(method), cut = RUNNERS.has(METHODS[base(method)]?.variant) ? full.lastIndexOf(", ") : -1;
-  return `<a href="#/method/${esc(base(method))}" title="${esc(METHODS[base(method)]?.title ?? "")}: ${esc(full)}">${esc(cut < 0 ? full : full.slice(0, cut))}</a>`
-    + (cut < 0 ? "" : tag(full.slice(cut + 2))); };
+// the model as its name and says how it is run in a tag, but in a ranking (`runner` false: the method's page says it).
+const named = (method, dataset) => { const full = title(method, dataset), cut = RUNNERS.has(METHODS[base(method)]?.variant) ? full.lastIndexOf(", ") : -1;
+  return cut < 0 ? [full, ""] : [full.slice(0, cut), full.slice(cut + 2)]; };
+const methodLink = (method, dataset, runner = true) => { if (method === "identity") return esc(title(method, dataset));
+  const [name, how] = named(method);
+  return `<a href="#/method/${esc(base(method))}" title="${esc(METHODS[base(method)]?.title ?? "")}: ${esc(title(method))}">${esc(name)}</a>`
+    + (how && runner ? tag(how) : ""); };
 const setLink = (dataset, text) => `<a href="#/dataset/${esc(dataset)}">${esc(text ?? SETS[dataset].title)}</a>`;
 // A link that opens the viewer where it is; the address it carries reopens it from anywhere.
 const viewLink = (dataset, pair = SETS[dataset].cases[0], method = "identity") => `#/dataset/${dataset}/view/${pair}/${method}`;
@@ -23,8 +25,6 @@ const pos = p => p == null ? "" : `<span class="pos p${Math.min(p, 4)}">${p}</sp
 // A dataset its licence keeps out of the leaderboards: shown with its results, ranked nowhere.
 const apart = dataset => SETS[dataset].admitted ? ""
   : tag(RESEARCH ? SETS[dataset].use ?? "restricted" : "research only", "warn", `${SETS[dataset].licence ?? "Its licence"}: ranked on the research board, not the official one.`);
-const getApp = method => { const a = appOf(method); return a ? `<a class="app" href="${esc(a.url)}" rel="noopener" title="Get the KonfAI app`
-  + `${a.private ? " (private for now: a Hugging Face token with access opens it)" : ""}">app</a>` : ""; };
 // A method's apps on Hugging Face, as a button.
 const getApps = method => {  // an app method's repository; an adapter's app, or its first configuration's
   const repo = APP_REPOS[method], own = configurations(method).map(([, m]) => appOf(m)).find(Boolean);
@@ -32,7 +32,6 @@ const getApps = method => {  // an app method's repository; an adapter's app, or
   return url ? `<a class="btn primary" href="${esc(url)}" rel="noopener"${closed ? ` title="Private for now: a Hugging Face token with access opens it"` : ""}>Get the app${repo ? "s" : ""}</a>` : "";
 };
 const copyable = text => `<div class="copyable"><pre>${esc(text)}</pre><button class="chip copy" type="button">Copy</button></div>`;
-const device = method => method === "identity" ? "" : `<span class="dev">${esc(METHODS[base(method)]?.device.toUpperCase() ?? "")}</span>`;
 const scroll = (table, cls = "") => `<div class="scroll"><table${attrs({class: cls || null})}>${table}</table></div>`;
 const list = items => `<ul class="plain">${items.map(item => `<li>${item}</li>`).join("")}</ul>`;
 
