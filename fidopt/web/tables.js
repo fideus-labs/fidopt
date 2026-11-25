@@ -150,15 +150,16 @@ const boardLink = path => !path ? "" : `<p class="small">${RESEARCH
   ? `The research board: it also ranks the datasets whose licence does not allow a public leaderboard. <a href="${esc(path)}?official">Official board</a>`
   : `<a href="${esc(path)}?research">Research board</a>: also ranks the datasets whose licence does not allow a public leaderboard.`}</p>`;
 
-// A choice among datasets or methods: one row a facet, each option with the number it would leave.
-function facetRows(choice, facets, link, count) {
+// A choice among datasets or methods: one row a facet, each option with the number it would leave; `extra`, a row of
+// another kind after them.
+function facetRows(choice, facets, link, count, extra = "") {
   return `<div class="facets">` + Object.entries(facets).map(([f, facet]) => {
     const options = [["all", "All"], ...Object.entries(facet.options)];
     return `<div class="facet"><span>${facet.title}</span><div>` + options.map(([value, text]) => {
       const next = {...choice, [f]: value}, n = count(next), here = choice[f] === value;
       return n || here ? `<a class="chip${here ? " on" : ""}" href="${link(next)}"${here ? ` aria-current="true"` : ""}>${esc(text)}<small>${n}</small></a>` : "";
     }).join("") + `</div></div>`;
-  }).join("") + `</div>`;
+  }).join("") + extra + `</div>`;
 }
 
 // A leaderboard or a dataset at a glance, as a card.
@@ -175,14 +176,14 @@ function problemCard(name, datasets, board = leaderboard(datasets)) {
 }
 // A challenge, as a card on its task's page: its picture, what it is, who leads it and with what score on its main
 // measure, how many lines the test cannot tell from the leader, how many are ranked. Its title opens the dataset's page
-// from anywhere on the card; its star stays a button of its own.
-function challengeCard(d) {
+// from anywhere on the card; its star and its Compare box (ticked to rank it with others, app.js) stay controls of their own.
+function challengeCard(d, hidden = false) {
   const lines = ranked(d), key = mainMetric(d), first = lines.filter(l => place(lines, l) === 1), name = l => `<b>${esc(named(l.method, d)[0])}</b>`;
   const close = lines.filter(l => !first.includes(l) && l.places?.[0] === 1).length;
-  return `<article class="shot challenge">${thumb(d, true)}<div><b><a class="card-link" href="#/dataset/${esc(d)}">${esc(SETS[d].title)}</a></b><span>${kind(d)}${apart(d)}</span>`
+  return `<article class="shot challenge" data-dataset="${esc(d)}"${hidden ? " hidden" : ""}>${thumb(d, true)}<div><b><a class="card-link" href="#/dataset/${esc(d)}">${esc(SETS[d].title)}</a></b><span>${kind(d)}${apart(d)}</span>`
     + (!first.length ? `<span class="wait">Waiting for a method</span>` : `<span class="lead">${first.length > 1 ? `${series(first.map(name))} share first place`
       : `${name(first[0])} leads · ${measured(key, d, first[0][key])}`}</span><span>${lines.length} ranked${close ? ` · ${close} tied with the leader${first.length > 1 ? "s" : ""}` : ""}</span>`)
-    + `</div>${star(d)}</article>`;
+    + `<label class="compare" data-script><input type="checkbox" name="compare" value="${esc(d)}"${PICKED.has(d) ? " checked" : ""}>Compare</label></div>${star(d)}</article>`;
 }
 function datasetCard(dataset) {
   const set = SETS[dataset], key = mainMetric(dataset), lines = ranked(dataset), reference = zero(dataset);
