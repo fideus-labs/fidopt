@@ -20,7 +20,7 @@ const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people
   ["submit", "method"], ["submit", "dataset"], ["contribute"], ["me"], ["scout"], ["reference"], ["about"],
   ...Object.keys(TASKS).flatMap(t => [[t], ["scout", t]]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+CT-CT+thorax+people"], ["registration", "filter", "all+CBCT-CT+thorax+all"],
   ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+MR+head+program"], [t, "filter", "all+nothing+all+all"],
-    [t, "favorites"], [t, "together", [...Object.keys(SETS).filter(d => SETS[d].task === t).slice(0, 3), "Nope", Object.keys(SETS)[0]].join("+")], [t, "together"]]),
+    [t, "together", [...Object.keys(SETS).filter(d => SETS[d].task === t).slice(0, 3), "Nope", Object.keys(SETS)[0]].join("+")], [t, "together"]]),
   ...Object.keys(SETS).flatMap(d => [["dataset", d], ["scout", "dataset", d], ["reference", d]]), ...Object.keys(METHODS).flatMap(m => [["method", m], ["scout", "method", m]]),
   ["contribute", "fidlab"], ...D.fidlab.map(e => ["contribute", "fidlab", e.experiment])];
 const drawAll = board => { for (const [page, ...args] of calls) {
@@ -322,26 +322,27 @@ def three_a_task(content: dict) -> str:
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_reader_keeps_favorites_in_their_browser(drawn_data, monkeypatch):
-    """A star on each card and beside a dataset's title keeps it as a favorite, in the reader's browser only: the
-    gallery shows the favorites of its task alone, or says how to add some; a favorite of another task, or a name the
-    corpus does not hold, is not among them."""
+    """A star on each card and beside a dataset's title keeps it as a favorite, in the reader's browser only, to find it
+    again: the gallery opens on a row of the task's favorites, then every challenge as without them; a favorite of
+    another task, or a name the corpus does not hold, is not among them. Favorites rank nothing together."""
     text = three_a_task(json.loads(drawn_data))
-    none = site.drawn(text, ["registration", "registration/favorites"])
-    assert 'Favorites (<span id="favorites-n" data-task="registration">0</span>)' in none["registration"]
-    assert "No favorite among these datasets yet. The star on a dataset's card" in none["registration/favorites"]
+    cards = lambda page: re.findall(r'<a class="card-link" href="#/dataset/([^"]+)"', page)
+    none = site.drawn(text, ["registration", "registration/favorites", "missing"])
+    assert "Your favorites" not in none["registration"] and none["registration/favorites"] == none["missing"]  # no view of their own
     monkeypatch.setattr(site, "DRAW", KEEPS + site.DRAW)
-    monkeypatch.setenv("FIDOPT_FAVORITES", json.dumps(["registration0", "registration1", "segmentation0", "Nope"]))
-    kept = site.drawn(text, ["registration/favorites", "dataset/registration0"])
-    favorites = kept["registration/favorites"]
-    assert re.findall(r'<a class="card-link" href="#/dataset/([^"]+)"', favorites) == ["registration0", "registration1"]
-    assert 'Favorites (<span id="favorites-n" data-task="registration">2</span>)' in favorites
+    monkeypatch.setenv("FIDOPT_FAVORITES", json.dumps(["registration1", "registration0", "segmentation0", "Nope"]))
+    kept = site.drawn(text, ["registration", "dataset/registration0"])
+    gallery = kept["registration"].split('<div class="rows">')[1]
+    first = gallery.split("<section>")[2]  # the filter's section, then the favorites' row
+    assert first.startswith("<h2>Your favorites</h2>") and cards(first) == ["registration0", "registration1"]
+    assert sorted(cards(gallery.split(first)[1])) == sorted(cards(none["registration"])) and "Rank these" not in gallery
     pressed = '<button class="star" type="button" data-star="registration0" aria-pressed="true" aria-label="Favorite"'  # its name stays, its state is pressed
-    assert pressed in favorites and pressed in kept["dataset/registration0"]
+    assert pressed in first and pressed in kept["dataset/registration0"]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_few_datasets_of_one_task_are_ranked_together(drawn_data, monkeypatch):
-    """Where the favorites or a filter leave a few datasets, a link ranks them together. That page holds the choice in
+    """Where a filter leaves a few datasets, a link ranks them together. That page holds the choice in
     its address and ranks it as a problem's page ranks its own, saying who leads; a name the corpus does not hold and a
     dataset of another task are said and left out, as two tasks are never ranked together."""
     text = three_a_task(json.loads(drawn_data))
@@ -351,10 +352,6 @@ def test_a_few_datasets_of_one_task_are_ranked_together(drawn_data, monkeypatch)
     for route in filters:  # a filter: the link while it leaves 2 to 40 datasets
         shown = every[route].count('<article class="shot challenge">')
         assert (f"Rank these {shown} datasets together</a>" in every[route]) == (2 <= shown <= 40), route
-    monkeypatch.setattr(site, "DRAW", KEEPS + site.DRAW)
-    monkeypatch.setenv("FIDOPT_FAVORITES", json.dumps(["registration0", "registration1", "segmentation0"]))
-    favorites = site.drawn(text, ["registration/favorites"])["registration/favorites"]
-    assert '<a class="btn primary" href="#/registration/together/registration0+registration1">Rank these 2 datasets together</a>' in favorites
     # ranked together, two and three datasets of each task
     routes = {task: [f"{task}/together/{task}0+{task}1", f"{task}/together/{task}0+{task}1+{task}2+Nope+{TASKS[TASKS.index(task) - 1]}0"] for task in TASKS}
     together = site.drawn(text, [r for pair in routes.values() for r in pair])
