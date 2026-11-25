@@ -283,11 +283,9 @@ def main() -> None:
     p.add_argument("key", help="the key fidopt.io shows once you are signed in there")
     commands.add_parser("logout", help="Forget that key: nothing is sent to fidopt.io any more.")
 
-    p = commands.add_parser("proposals", help="What readers proposed for a reference on a served site (proposals.py).")
-    p.add_argument("out", type=Path, help="the folder the site was written into and served from")
-    p.add_argument("--settle", nargs=2, metavar=("ID", "STATUS"), help="a proposal's status: proposed, accepted or rejected")
-    p.add_argument("--write", nargs=2, metavar=("ID", "FILE"), help="a retouch or a mask as an image on its case's grid")
-    p.add_argument("--truth", type=Path, help="with --write: the reference a retouch goes into, when its report names none")
+    p = commands.add_parser("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus's dataset (corrections.py).")
+    p.add_argument("--apply", nargs=2, metavar=("PR", "FILE"), help="a pull request's retouch or mask as an image on its case's grid")
+    p.add_argument("--truth", type=Path, help="with --apply: the reference a retouch goes into, when its report names none")
 
     a = parser.parse_args()
     scout = None
@@ -466,9 +464,7 @@ def main() -> None:
         if a.serve:
             import functools
             import http.server
-            import datetime
             import re
-            import tempfile
             import urllib.parse
 
             assistant = None
@@ -476,12 +472,10 @@ def main() -> None:
                 from .assist import Assistant
                 assistant = Assistant(a.assist, GPU)
 
-            from . import proposals
-
             class Local(http.server.SimpleHTTPRequestHandler):
                 """The site, and what a reader sends it (web/scout.js): a vote on a remark of Scout, one line of
-                OUT/votes.jsonl; a correction proposed to a case's reference, its file under OUT/proposals/ and one
-                line of OUT/proposals/index.jsonl. A record: proposals.py reads it, settles a proposal and puts a retouch in place."""
+                OUT/votes.jsonl; a reader's prompts on a region, for the prompted method's answer (--assist). A
+                correction is a pull request on Hugging Face (corrections.py): nothing here keeps one."""
 
                 def do_GET(self):  # a case's own file, whole, for the viewer of a remark (site.volume)
                     address = urllib.parse.urlparse(self.path)
@@ -522,31 +516,6 @@ def main() -> None:
                         self.send_header("Content-Length", str(len(answer)))
                         self.end_headers()
                         return self.wfile.write(answer)
-                    elif address.path.endswith("/proposal") and size > 2 ** 30:
-                        self.send_response(413)  # too large: said as such, so that the page can say it
-                        return self.end_headers()
-                    elif address.path.endswith("/proposal"):
-                        said = {k: v[0] for k, v in urllib.parse.parse_qs(address.query).items()}
-                        safe = lambda text: re.sub(r"[^\w.-]+", "_", text or "").strip(".")[:120] or "_"  # never ".."
-                        stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S")
-                        name = safe(said.get("file")) if said.get("file") and size else None
-                        folder = a.out / "proposals" / safe(said.get("dataset")) / safe(said.get("case"))
-                        folder.mkdir(parents=True, exist_ok=True)
-                        folder = Path(tempfile.mkdtemp(prefix=f"{stamp}-", dir=folder))  # its own, whatever else arrives this second
-                        if name:  # kept as file.bin whatever it was called: this folder is served, and no upload is a page
-                            left = size
-                            with (folder / "file.bin").open("wb") as kept:
-                                while left > 0 and (part := self.rfile.read(min(left, 1 << 20))):
-                                    kept.write(part)
-                                    left -= len(part)
-                            if left:  # the upload stopped short: nothing of it is kept, nothing is recorded
-                                shutil.rmtree(folder)
-                                self.send_response(400)
-                                return self.end_headers()
-                        line = {"id": folder.name, "dataset": said.get("dataset"), "case": said.get("case"), "kind": said.get("kind"),
-                                "note": (said.get("note") or "")[:2000], "by": (said.get("by") or "")[:120],
-                                "file": name, "bytes": size if name else 0, "at": stamp, "status": "proposed"}
-                        proposals.record(a.out, line)
                     else:
                         self.send_response(400)
                         return self.end_headers()
@@ -557,15 +526,13 @@ def main() -> None:
             with http.server.ThreadingHTTPServer(("127.0.0.1", a.serve), handler) as server:
                 print(f"http://127.0.0.1:{a.serve}", flush=True)
                 server.serve_forever()
-    elif a.command == "proposals":
-        from . import proposals
-        if a.settle and a.settle[1] not in proposals.STATUS:
-            sys.exit(f"a proposal is {', '.join(proposals.STATUS)}: not {a.settle[1]}")
-        if a.settle:
-            print(json.dumps(proposals.settle(a.out, *a.settle)))
-        if a.write:
-            print(proposals.write(a.out, a.write[0], Path(a.write[1]), a.truth))
-        for line in [] if a.settle or a.write else proposals.listed(a.out):
+    elif a.command == "corrections":
+        from . import corrections
+        if a.apply and not a.apply[0].isdigit():
+            sys.exit(f"a pull request is its number: not {a.apply[0]}")
+        if a.apply:
+            print(corrections.apply(int(a.apply[0]), Path(a.apply[1]), a.truth))
+        for line in [] if a.apply else corrections.listed():
             print(json.dumps(line))
     elif a.command == "check":
         from .check import check, check_on

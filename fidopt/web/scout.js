@@ -3,7 +3,8 @@
 //   #/scout[/TASK]               a remark to judge, blind (neither the method nor the dataset is said before the vote)
 //   #/scout/method/NAME          the same, among the remarks that blame that method's results
 //   #/scout/dataset/NAME         the same, among the remarks that blame that dataset's references
-//   #/reference[/DATASET/CASE]   a correction proposed to a case's reference: what is wrong, and the corrected file
+//   #/reference[/DATASET/CASE]   a correction of a case's reference: what is wrong, and the corrected file, as a pull
+//                                request on the corpus on Hugging Face
 const SCOUT = D.scout ?? [];
 const CREDIBLE = 0.5;  // a remark Scout itself stands behind: the ones a reader is asked about
 const credible = result => result.remarks.filter(o => o.confidence >= CREDIBLE);
@@ -24,8 +25,8 @@ const keepVotes = () => { try { localStorage.setItem(VOTES, JSON.stringify(voted
 let judging = null;  // the remark on the page
 // A reader plays under a name, asked once and kept in this browser: the host's record counts their points.
 // A point a remark settled (right, nothing wrong, the other side: "cannot tell" is an honest answer and earns none),
-// five a correction proposed, twenty more once it is accepted. A level is a count of points, named as readers are in
-// a reading study; the last one is the contributors' threshold.
+// five a correction proposed, twenty more once it is accepted (its pull request merged). A level is a count of points,
+// named as readers are in a reading study; the last one is the contributors' threshold.
 // The host says who a reader is. fidopt.io keeps accounts (worker.mjs, api/…): a reader signs in with Hugging Face or
 // GitHub, and their answers are kept under that account. A local `fidopt site --serve` has none and keeps the name a
 // reader types. `account`: not asked yet; null, a host without accounts; {} signed out; or the account signed in.
@@ -52,22 +53,27 @@ async function record(path) {
   return (await reply.text()).split("\n").flatMap(line => { try { return line.trim() ? [JSON.parse(line)] : []; } catch { return []; } });
 }
 // The readers' board, from the host's records: each reader's remarks settled (their last answer to each), their
-// corrections proposed and accepted, their points; the most points first.
+// corrections proposed and accepted (pull requests on Hugging Face, under their name there: corrections), their
+// points; the most points first.
 async function readers() {
+  const made = await corrections();
   if (await whoami()) {  // an account's answers, and what it brought: one line a contributor
     try {
       const [judged, brought] = await Promise.all(["api/readers", "api/entries"].map(async path => (await fetch(path, {cache: "no-store"})).json()));
       const board = new Map(judged.map(r => [r.account, {...r, methods: 0, datasets: 0}]));
-      for (const e of brought) { const line = board.get(e.account) ?? board.set(e.account, {account: e.account, provider: e.provider, name: e.by, judged: 0, proposed: 0, accepted: 0, points: 0, methods: 0, datasets: 0}).get(e.account);
+      const of = (account, provider, name) => board.get(account) ?? board.set(account, {account, provider, name, judged: 0, proposed: 0, accepted: 0, points: 0, methods: 0, datasets: 0}).get(account);
+      for (const e of brought) { const line = of(e.account, e.provider, e.by);
         line[`${e.kind}s`]++; line.points += POINTS.brought + (e.status === "accepted" ? POINTS.entered : 0); }
+      for (const c of made ?? []) { const line = of(`hf:${c.by}`, "hf", c.by), merged = c.status === "merged";
+        line.proposed++; line.accepted += merged; line.points += POINTS.proposed + (merged ? POINTS.accepted : 0); }
       return [...board.values()].sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
     } catch { return null; }
   }
-  const [cast, sent] = await Promise.all([record("votes.jsonl"), record("proposals/index.jsonl")]);
+  const cast = await record("votes.jsonl");
   if (!cast) return null;
   const board = new Map(), of = name => board.get(name) ?? board.set(name, {name, answers: new Map(), proposed: 0, accepted: 0}).get(name);
   for (const v of cast) if (v.by && SAID[v.vote] && !String(v.remark).includes("#")) of(v.by).answers.set(v.remark, v.vote);
-  for (const p of sent ?? []) if (p.by) { of(p.by).proposed++; if (p.status === "accepted") of(p.by).accepted++; }
+  for (const c of made ?? []) if (c.by) { of(c.by).proposed++; if (c.status === "merged") of(c.by).accepted++; }
   return [...board.values()].map(({name, answers, proposed, accepted}) => { const judged = [...answers.values()].filter(settles).length;
     return {name, judged, proposed, accepted, methods: 0, datasets: 0, points: POINTS.judged * judged + POINTS.proposed * proposed + POINTS.accepted * accepted}; })
     .filter(r => r.points).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
@@ -165,7 +171,7 @@ async function drawEntry() {
   if (!who) { host.innerHTML = `<p class="small">This copy of the site has no accounts: a ${kind} is brought on <a href="https://fidopt.io/#/submit/${kind}">fidopt.io</a>, signed in.</p>`; return; }
   host.innerHTML = !who.name ? `<div id="reader-form"><span>Sign in to bring a ${kind}: it stands on the site under the account that brought it</span>`
       + `<a class="btn" href="api/login/hf?back=${here}">Hugging Face</a><a class="btn" href="api/login/github?back=${here}">GitHub</a></div>${NEXT}`
-    : `<form class="proposal" id="entry-form" data-kind="${kind}"><label>Its name <input type="text" name="name" required maxlength="80" placeholder="${kind === "method" ? "As it should read on the boards" : "The dataset's title"}"></label>`
+    : `<form class="form-card" id="entry-form" data-kind="${kind}"><label>Its name <input type="text" name="name" required maxlength="80" placeholder="${kind === "method" ? "As it should read on the boards" : "The dataset's title"}"></label>`
       + `<label>${kind === "method" ? "Where its code or its app is, and how it runs" : "Where it is published, its licence, who made the annotations"} <textarea name="about" required rows="4" minlength="10" maxlength="2000"></textarea></label>`
       + `<div class="actions"><button class="btn primary" type="submit">Bring this ${kind} as ${esc(who.name)}</button></div><p class="small" id="entry-state" role="status"></p>${NEXT}</form>`;
 }
@@ -224,7 +230,7 @@ const WAYS = [["Bring a method", "A KonfAI app that runs its authors' code at a 
     `${POINTS.brought} points, ${POINTS.entered} more once in the corpus`, `<a class="btn primary" href="${ISSUE("dataset")}" rel="noopener">Open an issue</a>`],
   ["Judge KonfAI Scout", "Scout, a vision model, writes where a result looks wrong. Say whether it is right, one remark at a time.",
     `${POINTS.judged} point a remark settled`, `<a class="btn" href="#/scout">Judge a remark</a>`],
-  ["Correct a reference", "Start with the references KonfAI Scout or readers found wrong: say where, send the corrected file, or draw it again.",
+  ["Correct a reference", "Start with the references KonfAI Scout or readers found wrong: say where, send the corrected file, or draw it again, as a pull request on the corpus.",
     `${POINTS.proposed} points, ${POINTS.accepted} more once accepted`, `<a class="btn" href="#/reference">Correct a reference</a>`]];
 const WALLS = ["a protocol frozen before any result", "a noise floor its gains must clear", "independent reviews", "a sandbox without the truth",
   "a person at the gates", "the hidden test cases, read once"];
@@ -245,7 +251,7 @@ pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(pa
       <div class="standing" id="standing"></div><div id="readers"><p class="small">Reading…</p></div>
       <p class="small"><a href="#/me">Your account</a>: your points, your marks and what you brought.</p>
       ${fold("How points are counted", `<p class="small">${POINTS.judged} point for a remark you settle: Scout is right, nothing is wrong, or the other side is wrong. “Cannot tell” is an honest answer and earns none, and changing an answer earns nothing twice. `
-        + `${POINTS.proposed} points for a correction you propose to a reference, and ${POINTS.accepted} more once it is accepted. ${POINTS.brought} points for a method or a dataset you bring, and ${POINTS.entered} more once the benchmark holds it.</p>`
+        + `${POINTS.proposed} points for a correction you propose to a reference, and ${POINTS.accepted} more once it is accepted, its pull request merged on Hugging Face. ${POINTS.brought} points for a method or a dataset you bring, and ${POINTS.entered} more once the benchmark holds it.</p>`
         + `<p class="small">${LEVELS.slice(1).map(([from, name]) => `<b>${name}</b> from ${from} points`).join(", ")}. A reference reader is offered co-authorship of the benchmark's next paper.</p>`)}</section>
     <section><h2>Users <span class="dim">The accounts whose command line reports its runs: the most calls first.</span></h2><div id="users"><p class="small">Reading…</p></div>
       ${fold("What a counted run sends", `<p class="small">After <code>fidopt login KEY</code>, each <code>fidopt run</code>, <code>score</code>, <code>tune</code> and <code>submit</code> tells fidopt.io that it ran: the command, the dataset and the number of cases named. No method, no path, no result. <code>fidopt logout</code> stops it; without a key nothing is sent.</p>`)}</section>
@@ -478,7 +484,7 @@ function scoutOnMethod(name) {
         `<div class="inspections">${list.toSorted((x, y) => (y.verdict === "defective") - (x.verdict === "defective")).map(r => reportLine(r, side(r), several)).join("")}</div>`)).join("")}</div></section>`;
 }
 // What Scout wrote that would improve a dataset: the remarks that blame its references, the answers that moved a
-// remark's fault to the reference (drawFaulted), the corrections proposed (drawProposed), and the ways to add to them.
+// remark's fault to the reference (drawFaulted), the corrections proposed (drawCorrections), and the ways to add to them.
 function scoutOnDataset(name) {
   const read = SCOUT.filter(r => r.dataset === name), blamed = read.filter(r => credible(r).some(blamesReference));
   const n = REMARKS.filter(r => SIDES.dataset(r, name)).length;
@@ -489,7 +495,7 @@ function scoutOnDataset(name) {
         + ` What it wrote on the methods is on their pages.`}</p>`
     + (blamed.length ? `<div class="inspections">${blamed.map(r => reportLine(r, credible(r).filter(blamesReference))).join("")}</div>` : "")
     + `<h3>Moved to the reference by a reader <span class="dim">Remarks whose answer puts the fault in the reference, whoever Scout blamed.</span></h3><div id="faulted" data-dataset="${esc(name)}"><p class="small">The interactive view reads them from the site's host.</p></div>`
-    + `<h3>Corrections proposed</h3><div id="proposed" data-dataset="${esc(name)}" data-case=""><p class="small">The interactive view reads them from the site's host.</p></div></section>`;
+    + `<h3>Corrections proposed <span class="dim">Pull requests on the corpus on Hugging Face.</span></h3><div id="corrections" data-dataset="${esc(name)}" data-case=""><p class="small">The interactive view reads them from Hugging Face.</p></div></section>`;
 }
 // The remarks a reader's last answer finds the reference at fault for, each with those answers: the host's record
 // (every reader), and this browser's answers where the host holds none. An answer is sent when it is given, so the
@@ -606,14 +612,135 @@ const CORRECTS = {
             target: "The target registered again to the source, on the source's grid"}},
 };
 
-// The corrections already proposed here, read from the host's record when it keeps one.
-async function proposed(dataset, name) {
-  return (await record("proposals/index.jsonl"))?.filter(p => (!dataset || p.dataset === dataset) && (!name || slug(p.case ?? "") === slug(name))).reverse() ?? null;
+// A correction is a pull request on the corpus's dataset on Hugging Face, opened by the reader under their own account:
+// one commit that adds corrections/<dataset>/<case>/<id>/, the correction and its correction.json (corrections.py reads
+// them). The maintainers review it there; merged, it is accepted and the corpus versions the new reference.
+const HUB = "https://huggingface.co", CORPUS = "fideus-labs/fidopt";
+// @huggingface/hub, its browser build at a fixed version: the sign-in (OAuth with PKCE) and the commit. A test hands
+// its own in its place.
+let loadHub = () => import("https://cdn.jsdelivr.net/npm/@huggingface/hub@2.17.10/+esm");
+// Hugging Face's OAuth scopes (huggingface.co/docs/hub/oauth): write-discussions opens a pull request, read-repos lets it
+// open one on the corpus while the corpus is private and read its pull requests, profile names the reader.
+const SCOPES = "openid profile read-repos write-discussions";
+// The reader signed in with Hugging Face, for the app whose client id the build names (site.py): the token, held in
+// this tab only and sent to huggingface.co alone.
+const HF_SIGNED = "fidopt-hf-signed";
+let hfHeld = null, hfSaid = "";  // hfSaid: why the last sign-in did not complete
+const hfSigned = () => { if (!hfHeld) try { hfHeld = JSON.parse(sessionStorage.getItem(HF_SIGNED)); } catch {} return hfHeld?.until > Date.now() ? hfHeld : null; };
+const failed = error => String(error?.message ?? error).slice(0, 200);
+async function hfSignIn() {  // to Hugging Face and back to this page; the address after "#" comes back in the state
+  try { location.href = await (await loadHub()).oauthLoginUrl({clientId: D.hf_client, scopes: SCOPES, redirectUrl: location.origin + location.pathname, state: location.hash}); }
+  catch (error) { hfSaid = `The sign-in with Hugging Face could not start (${failed(error)}).`; drawSend(); }
 }
-const proposedTable = list => !list ? `<p class="small">The proposals cannot be read here: this copy of the site has no host that records them.</p>` : !list.length ? `<p class="small">Nothing proposed here yet. A few words on what is wrong already flag a reference; a corrected file lets it be fixed.</p>`
-  : scroll(`<thead><tr><th>Dataset</th><th>Case</th><th>What</th><th>Why</th><th>File</th><th>Status</th></tr></thead><tbody>${list.map(p =>
-      `<tr><td class="name">${SETS[p.dataset] ? setLink(p.dataset) : esc(p.dataset)}</td><td>${esc(p.case)}</td><td>${esc(p.kind ?? "")}</td>`
-      + `<td class="small wide">${esc(p.note)}</td><td class="small">${p.file ? `${esc(p.file)} (${(p.bytes / 1e6).toFixed(1)} MB)` : "none"}</td><td>${tag(p.status, {accepted: "", rejected: "bad"}[p.status] ?? "warn")}</td></tr>`).join("")}</tbody>`);
+// Back from Hugging Face's sign-in, before the first page is drawn (app.js): the token held, the page the reader left.
+async function hfBack() {
+  const query = new URLSearchParams(location.search);
+  if (!query.has("code") && !query.has("error")) return;
+  let back = "";
+  try { back = JSON.parse(query.get("state")).state ?? ""; } catch {}
+  try {
+    const done = await (await loadHub()).oauthHandleRedirect();
+    hfHeld = {token: done.accessToken, name: done.userInfo.preferred_username, until: +done.accessTokenExpiresAt};
+    try { sessionStorage.setItem(HF_SIGNED, JSON.stringify(hfHeld)); } catch {}  // without it, for this visit only
+  } catch (error) { hfSaid = `The sign-in with Hugging Face did not complete (${failed(error)}).`; }
+  history.replaceState(null, "", location.pathname + (/^#\/[^\s"<>]*$/.test(back) ? back : ""));
+}
+function hfSignOut() {
+  hfHeld = null;
+  try { sessionStorage.removeItem(HF_SIGNED); } catch {}
+  drawSend();
+}
+// Where a correction goes, under its form: its button (`button`, its id; `words`) once the reader is signed in with
+// Hugging Face, or the sign-in; without the app's client id, `alone`, or the way to open the pull request by hand.
+function sendArea(button, words, alone = "") {
+  const who = hfSigned();
+  return `<div id="hf-send" data-button="${esc(button)}" data-words="${esc(words)}"><div class="actions">`
+    + (!D.hf_client ? alone || `<button class="btn primary" type="submit" id="${esc(button)}">Show how to open it on Hugging Face</button>`
+      : who ? `<button class="btn primary" type="submit" id="${esc(button)}">${esc(words)} as ${esc(who.name)}</button><button class="chip" type="button" id="hf-sign-out">Sign out of Hugging Face</button>`
+      : `<button class="btn primary" type="button" id="hf-sign-in">Sign in with Hugging Face</button>`)
+    + `</div><p class="small">${hfSaid ? `${esc(hfSaid)} ` : ""}It goes to the corpus on Hugging Face, <a href="${HUB}/datasets/${CORPUS}" rel="noopener">${CORPUS}</a>, as a pull request under your account. `
+    + `The maintainers review it there; no score changes before they accept it.</p></div>`;
+}
+function drawSend() {
+  const host = pick("hf-send");
+  if (host) host.outerHTML = sendArea(host.dataset.button, host.dataset.words);
+  if (bench) benchDraw();
+}
+
+// A correction as its pull request: the folder it adds, its correction.json, its title and its description. `said`:
+// the dataset, the case, the structure, the kind (retouch, mask or file), the remark it answers, the reader's note;
+// `files`: {name: bytes} beside correction.json; `by`: the reader's name on Hugging Face.
+const KINDS = {retouch: "a retouch of the reference, drawn on fidopt's workbench", mask: "a mask of where the target is off the source, drawn on fidopt's workbench",
+               file: "a corrected file"};
+const plainName = text => String(text ?? "").replace(/[^\w.-]+/g, "_").replace(/^[._]+/, "").slice(0, 100);  // no path, no hidden file
+function correction(said, files, by, at = new Date()) {
+  const folder = `corrections/${said.dataset}/${slug(said.case)}/${at.toISOString().replace(/\D/g, "").slice(0, 14)}-${plainName(by) || "reader"}`;
+  const facts = {...said, by, files: Object.keys(files)}, json = JSON.stringify(facts, null, 1) + "\n";
+  const quiet = text => String(text ?? "").replaceAll("@", "@​");  // what a reader wrote notifies nobody
+  const title = `Correct the reference of ${said.dataset}, case ${said.case}${said.structure ? ` (${String(said.structure).replaceAll("_", " ")})` : ""}`;
+  const description = ["A correction of a reference, proposed on fidopt.io. The corpus's maintainers review it here; no score changes before they merge it.", "",
+    `- Dataset: ${said.dataset}`, `- Case: [${said.case}](https://fidopt.io/#/reference/${said.dataset}/${slug(said.case)})`,
+    ...(said.structure ? [`- Structure: ${said.structure}`] : []), `- What: ${KINDS[said.kind]}${said.what ? ` (${said.what})` : ""}`,
+    ...(said.remark ? [`- It answers KonfAI Scout's remark ${said.remark.id}: ${quiet(said.remark.text)}`] : []),
+    `- By: ${quiet(by)}, on Hugging Face`, `- Files: ${["correction.json", ...facts.files].map(name => `\`${folder}/${name}\``).join(", ")}`, "",
+    ...quiet(said.note).split("\n").map(line => `> ${line}`)].join("\n");
+  return {folder, title, description, json, files: [{path: `${folder}/correction.json`, content: new Blob([json])},
+    ...Object.entries(files).map(([name, bytes]) => ({path: `${folder}/${name}`, content: new Blob([bytes])}))]};
+}
+// The pull request opened under the reader's account: one commit, as a pull request, never on main. Its files go by
+// Git LFS rather than Xet, so that the token is sent to huggingface.co alone. Its address on Hugging Face.
+async function openCorrection(said, files) {
+  const who = hfSigned(), pr = correction(said, files, who.name);
+  const done = await (await loadHub()).uploadFiles({repo: {type: "dataset", name: CORPUS}, accessToken: who.token, files: pr.files,
+    commitTitle: pr.title, commitDescription: pr.description, isPullRequest: true, useXet: false});
+  made = null;  // read again
+  return done?.pullRequestUrl ?? "";
+}
+const opened = url => `<b>Opened</b>: ${String(url).startsWith(`${HUB}/`) ? `<a href="${esc(url)}" rel="noopener">its pull request on Hugging Face</a>` : "its pull request on Hugging Face"}. `
+  + "The maintainers review it there; no score changes before they accept it.";
+// Without the app's client id (a local build), the reader opens the pull request on Hugging Face: what to upload, where.
+const byHand = (said, files) => { const pr = correction(said, files, reader());
+  return `<p>This copy of the site cannot open it for you: open it on Hugging Face. On <a href="${HUB}/datasets/${CORPUS}/upload/main/${esc(pr.folder)}" rel="noopener">the corpus's upload page</a>, `
+    + `upload into <code>${esc(pr.folder)}/</code> your file and a <code>correction.json</code> holding this, your name on Hugging Face in <code>by</code>, as a pull request titled “${esc(pr.title)}”:</p>${copyable(pr.json)}`; };
+
+// The corrections on the corpus: its pull requests that add a correction.json under corrections/, each with what that
+// file says and who opened it, read from Hugging Face (anonymously once the corpus is public; while it is private, with
+// the signed-in reader's token), the latest first. Null when they cannot be read.
+const STATES = {open: ["open", "warn", "Its pull request waits for the maintainers' review"], draft: ["open", "warn", "Its pull request waits for the maintainers' review"],
+                merged: ["accepted", "good", "Its pull request is merged: the corpus versions the new reference"], closed: ["not accepted", "bad", "Its pull request was closed without merging, and says why"]};
+// The files a diff adds, each with its added lines: {path: text}.
+const added = diff => Object.fromEntries(String(diff).split(/^diff --git /m).slice(1).flatMap(part => { const path = part.match(/^\+\+\+ b\/(.+)$/m)?.[1];
+  return path ? [[path, part.split("\n").filter(line => line.startsWith("+") && !line.startsWith("+++ ")).map(line => line.slice(1)).join("\n")]] : []; }));
+let made = null;  // read once a visit, and again once a correction is opened
+function corrections() {
+  return made ??= (async () => {
+    const api = `${HUB}/api/datasets/${CORPUS}/discussions`, who = hfSigned();
+    const read = async address => { const reply = await fetch(address, {headers: who ? {Authorization: `Bearer ${who.token}`} : {}}); if (!reply.ok) throw new Error(reply.status); return reply.json(); };
+    try {
+      // ponytail: the latest page of pull requests (fifty), each read again for its diff; an index of the corrections once they are more
+      const {discussions} = await read(`${api}?type=pull_request`);
+      return (await Promise.all(discussions.map(async pull => Object.entries(added((await read(`${api}/${pull.num}?diff=1`)).diff ?? ""))
+        .filter(([path]) => /^corrections\/[^/]+\/[^/]+\/[^/]+\/correction\.json$/.test(path)).map(([path, text]) => {
+          let said = {};
+          try { said = JSON.parse(text); } catch {}
+          const [, dataset, cased] = path.split("/");  // where it is, whatever it says
+          return {...said, dataset, slug: cased, pr: pull.num, status: pull.status, by: pull.author?.name ?? "", at: pull.createdAt, url: `${HUB}/datasets/${CORPUS}/discussions/${pull.num}`};
+        })))).flat();
+    } catch { return null; }
+  })();
+}
+const correctionsTable = (list, all = true) => !list ? `<p class="small">The corrections cannot be read just now: they are pull requests on the corpus on Hugging Face${D.hf_client && !hfSigned() ? ", which a reader signed in with Hugging Face reads while the corpus is private" : ""}.</p>`
+  : !list.length ? `<p class="small">No correction proposed here yet.</p>`
+  : scroll(`<thead><tr>${all ? "<th>Dataset</th>" : ""}<th>Case</th><th>Status</th><th>What</th><th>Why</th><th>By</th></tr></thead><tbody>${list.map(c => { const [word, tone, means] = STATES[c.status] ?? [c.status, "", ""];
+      return `<tr>${all ? `<td class="name">${SETS[c.dataset] ? setLink(c.dataset) : esc(c.dataset)}</td>` : ""}<td>${esc(c.case ?? c.slug)}${c.structure ? ` <span class="dim">${spaced(String(c.structure))}</span>` : ""}</td>`
+        + `<td>${tag(word, tone, means)} <a class="quiet" href="${esc(c.url)}" rel="noopener" aria-label="Pull request #${esc(c.pr)} on Hugging Face">#${esc(c.pr)}</a></td>`
+        + `<td>${esc(c.kind ?? "")}</td><td class="small wide">${esc(c.note)}</td><td>${esc(c.by)}</td></tr>`; }).join("")}</tbody>`);
+async function drawCorrections() {
+  const host = pick("corrections");
+  if (!host) return;
+  const {dataset, case: name} = host.dataset, list = await corrections();
+  if (pick("corrections") === host) host.innerHTML = correctionsTable(list?.filter(c => (!dataset || c.dataset === dataset) && (!name || c.slug === slug(name))) ?? null, !dataset);
+}
 
 // The references known to be wrong, to correct first (#/reference, #/reference/DATASET): the cases where a remark of
 // Scout's blames the reference, and those where a reader's answer put the fault there (drawFixFirst adds them once the
@@ -648,44 +775,38 @@ pages.reference = (dataset, part) => {
       `<option value="${esc(d)}"${d === dataset ? " selected" : ""}>${esc(SETS[d].title)} · ${TASKS[SETS[d].task].toLowerCase()}</option>`).join("")}</select></label>`
     + (set ? `<label>${NOUN[set.task] === "pair" ? "Pair" : "Case"} <select id="ref-case"><option value="">Choose one</option>${set.cases.map(c =>
       `<option value="${esc(slug(c))}"${c === name ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>` : "") + `</div>`;
-  const form = !name ? "" : `<form class="proposal" id="proposal" data-dataset="${esc(dataset)}" data-case="${esc(name)}">
+  const form = !name ? "" : `<form class="form-card" id="correction" data-dataset="${esc(dataset)}" data-case="${esc(name)}">
       <p>In ${TASKS[set.task].toLowerCase()}, the reference is ${corrects.is}.</p>
       <fieldset><legend>What you send</legend>${Object.entries(corrects.kinds).map(([kind, text], i) =>
         `<label class="choice"><input type="radio" name="kind" value="${kind}"${i ? "" : " checked"}> <span>${esc(text)}</span></label>`).join("")}</fieldset>
       <label>What is wrong, and where <textarea name="note" required rows="4" placeholder="For example: the label stops halfway through the mass beside the right kidney, between z -290 and -420 mm."></textarea></label>
-      <label>The corrected file <input type="file" name="file"> <span class="small">Made in the tool you like (3D Slicer, ITK-SNAP). Optional: a description alone already flags the reference.</span></label>
-      <label>Your name or Hugging Face account <input type="text" name="by" autocomplete="name" value="${esc(reader())}"></label>
-      <div class="actions"><button class="btn primary" type="submit">Propose the correction</button>
-        <a class="btn" ${viewAttrs(dataset, name)}>Look at the case</a></div>
-      <p class="small" id="proposal-state" role="status"></p></form>`;
+      <label>The corrected file <input type="file" name="file" required> <span class="small">Made in the tool you like (3D Slicer, ITK-SNAP).</span></label>
+      <p class="small"><a ${viewAttrs(dataset, name)}>Look at the case</a></p>
+      ${sendArea("correction-send", "Propose the correction")}
+      <div class="small" id="correction-state" role="status"></div></form>`;
   return banner("References", "Correct a reference",
       "A method is scored against a reference: contours, landmarks, or a real image. People made them, or a program did, and some are wrong. "
-      + "Say where, send the corrected file, and it is reviewed before anything changes: an accepted correction makes a new version of the reference, and every method is scored again on it.")
+      + "Say where and send the corrected file: it becomes a pull request on the corpus on Hugging Face, reviewed there before anything changes. An accepted correction makes a new version of the reference, and every method is scored again on it.")
     + `<div class="wrap scout">${name ? "" : `<section><h2>References to fix first <span class="dim">Where KonfAI Scout or a reader found the reference wrong${set ? ` on ${esc(set.title)}` : ""}, the gravest first.</span></h2>`
         + `<div id="to-fix" data-dataset="${esc(set ? dataset : "")}">${toFix(set ? dataset : "")}</div></section>`}
       <section><h2>${name ? "Which reference" : "Or pick any case"} <span class="dim">Any case of the three tasks.</span></h2>${choose}${form || `<div class="teach"><p>${set
           ? `Now choose a ${NOUN[set.task]} of ${esc(set.title)}: the form opens here, with what a correction is in ${TASKS[set.task].toLowerCase()}.`
           : "Choose a dataset, then one of its cases. A segmentation's reference is a label map, a registration's its contours and landmarks, a synthesis's a real image registered to the source: the form says what to send for each."}</p></div>`}</section>
-        <section><h2>Proposed ${name ? "for this case" : dataset && set ? "for this dataset" : "so far"} <span class="dim">Each one waits for a review.</span></h2>
-          <div id="proposed" data-dataset="${esc(set ? dataset : "")}" data-case="${esc(name ?? "")}"><p class="small">Reading…</p></div></section></div>`;
+        <section><h2>Corrections proposed ${name ? "for this case" : dataset && set ? "for this dataset" : "so far"} <span class="dim">Pull requests on the corpus on Hugging Face: open, accepted, or not accepted.</span></h2>
+          <div id="corrections" data-dataset="${esc(set ? dataset : "")}" data-case="${esc(name ?? "")}"><p class="small">Reading…</p></div></section></div>`;
 };
 
-// A proposal sent: its words in the address, its file as the body; the host answers when it has kept both.
-async function propose(form) {
-  const state = pick("proposal-state"), file = form.elements.file.files[0];
-  const said = new URLSearchParams({dataset: form.dataset.dataset, case: form.dataset.case, kind: form.elements.kind.value,
-                                    note: form.elements.note.value, by: form.elements.by.value, file: file?.name ?? ""});
-  state.textContent = "Sending…";
+// A corrected file sent: its pull request opened, or, without the app's client id, the way to open it by hand.
+async function sendCorrection(form) {
+  const state = pick("correction-state"), file = form.elements.file.files[0];
+  const said = {dataset: form.dataset.dataset, case: form.dataset.case, structure: null, kind: "file", what: form.elements.kind.value, note: form.elements.note.value};
+  const files = {[plainName(file.name) === "correction.json" ? "corrected.json" : plainName(file.name) || "corrected"]: file};
+  if (!D.hf_client) { state.innerHTML = byHand(said, files); return; }
+  if (!hfSigned()) { hfSaid = "Your sign-in with Hugging Face has expired: sign in again."; return drawSend(); }
+  state.textContent = "Opening the pull request…";
   try {
-    const reply = await fetch(`proposal?${said}`, {method: "POST", body: file ?? ""});
-    if (reply.status === 413) { state.textContent = "Not kept: the file is too large. A gigabyte at most; send the region that changed, or a compressed file."; return; }
-    if (!reply.ok) throw new Error(reply.status);
-    state.textContent = "Kept. It now waits for a review; nothing changes in the scores until it is accepted.";
+    state.innerHTML = opened(await openCorrection(said, files));
     form.reset();
-    drawProposed();
-  } catch { state.textContent = "Not kept: this copy of the site has no host that records proposals."; }
-}
-async function drawProposed() {
-  const host = pick("proposed");
-  if (host) host.innerHTML = proposedTable(await proposed(host.dataset.dataset, host.dataset.case));
+    drawCorrections();
+  } catch (error) { state.textContent = `Not opened: ${failed(error)}.`; }
 }

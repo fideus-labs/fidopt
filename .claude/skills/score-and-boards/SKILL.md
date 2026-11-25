@@ -69,6 +69,8 @@ same scripts under node and set in `fidopt/web/page.html`), for agents and crawl
 llms.txt. CI builds it as an artifact (`.github/workflows/website.yml`). Thumbnails come from `$FIDOPT_PREVIEWS`, else `docs/thumbs`, which holds
 those of open-licence datasets only. After a change to the page, open it and look (the `agent-browser` skill) at a
 dataset's page, a task's page and one of its leaderboards, in both themes and at phone width.
+A correction of a reference is a pull request on the corpus, opened from the page under the reader's Hugging Face
+account (`FIDOPT_HF_CLIENT_ID`; CONTRIBUTING.md, "Corrections of a reference"; `fidopt corrections`).
 
 ## Finish
 

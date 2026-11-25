@@ -49,13 +49,14 @@ pages.retouch = (key, oid) => {
           <div><h3>What Scout wrote${syn ? "" : ` about the ${spaced(hit.result.structure)}`}</h3><p class="quoted">${esc(hit.remark.text)}</p></div>
           ${syn ? ask("aligned") + ask("follows") : ""}
           <div id="bench-measured"></div>
-          <form class="proposal" id="bench-send">
+          <form class="form-card" id="bench-send">
             <label>${syn ? "Where the target is off, and how" : "What was wrong"} <textarea name="note" required rows="3" placeholder="${syn
               ? "For example: the target's bowel gas is 2 cm from the source's; the bladder is fuller."
               : "For example: the reference stopped halfway through the mass; I took the whole mass out of the label."}"></textarea></label>
-            <label>Your name or Hugging Face account <input type="text" name="by" autocomplete="name" value="${esc(reader())}"></label>
-            <div class="actions"><button class="btn primary" type="submit" id="bench-submit">${syn ? "Propose to leave the marked part out of the score" : "Propose this retouch"}</button></div>
-            <p class="small" id="bench-state" role="status">${syn ? "With nothing marked, your words alone are sent." : "Draw first: the button wakes when something has changed."}</p></form>
+            ${sendArea("bench-submit", syn ? "Propose to leave the marked part out of the score" : "Propose this retouch",
+              `<p class="small">This copy of the site cannot open a pull request: what you draw stays on this page. A corrected file made in your own tool can be sent from <a href="#/reference/${esc(hit.result.dataset)}/${esc(slug(hit.result.case))}">the case's page</a>.</p>`)}
+            <p class="small" id="bench-state" role="status">${!D.hf_client ? "" : !hfSigned() ? "Sign in before you draw: signing in leaves this page, and what is drawn on it."
+              : syn ? "With nothing marked, your words alone are sent." : "Draw first: the button wakes when something has changed."}</p></form>
           <details class="keys"><summary>Mouse and keys</summary><dl>${KEYS.filter(([k]) => syn ? !["O", "W", "M", "A"].includes(k) : k === "A" ? D.assist : !["C", "T", "F, held"].includes(k))
             .map(([k, text]) => `<div><dt>${k}</dt><dd>${text}</dd></div>`).join("")}</dl></details>
           <p class="small"><a href="#/scout">Back to the remarks</a></p></aside></div></div>`;
@@ -78,7 +79,7 @@ async function benchLoad(key, oid) {
     head.offset = 4 + size;
   } catch {
     if (!here()) return;
-    pick("bench-submit").disabled = true;  // nothing to send from here without the region: the other form takes words alone
+    if (pick("bench-submit")) pick("bench-submit").disabled = true;  // nothing to send from here without the region
     pick("bench-state").textContent = "Without the region nothing can be sent from this page.";
     benchNote(`<p><b>The region cannot be read here.</b></p><p>This copy of the site holds no region for this remark. `
       + `You can still <a href="#/reference/${esc(pick("bench").dataset.dataset)}/${esc(slug(pick("bench").dataset.case))}">send a corrected file</a>.</p>`
@@ -344,7 +345,7 @@ function benchDraw() {
     pick("bench-slice-at").textContent = `${b.at[g.s] + 1} / ${b.shape[g.s]}`;
     pick("bench-where").textContent = `${Math.round(100 * b.zoom)}% · window ${Math.round(wl)} to ${Math.round(wh)}${b.tool === "look" ? " · drag to move" : ""}`;
     pick("bench-changed").textContent = changed ? `${changed.toLocaleString("en")} voxels ${b.syn ? "marked" : "changed"}` : b.syn ? "Nothing marked" : "Nothing changed yet";
-    pick("bench-submit").disabled = b.sending || (!b.syn && !changed);
+    if (pick("bench-submit")) pick("bench-submit").disabled = b.sending || (!b.syn && !changed);
   });
 }
 
@@ -398,25 +399,25 @@ function benchAnswer(control) {
   control.parentElement.querySelectorAll("[data-ask]").forEach(b => b.classList.toggle("on", b === control));
 }
 
-// What was drawn, sent: where the region sits and its labels as the body, the words in the address. Once kept, what
-// is on the stage is the new starting point: nothing is left to lose.
+// What was drawn, sent as a pull request on the corpus (scout.js, openCorrection): where the region sits as <kind>.json
+// and its labels as <kind>.bin, the bytes the workbench holds, beside the words. Once opened, what is on the stage is
+// the new starting point: nothing is left to lose.
 async function benchSend(form) {
-  const state = pick("bench-state"), host = pick("bench"), button = pick("bench-submit");
-  if (!bench || bench.sending || (!bench.changed && !bench.syn)) return;
-  const head = new TextEncoder().encode(JSON.stringify({shape: bench.shape, start: bench.start, spacing: bench.spacing, key: bench.key, remark: bench.remark}));
-  const body = new Uint8Array(bench.changed ? 4 + head.length + bench.labels.byteLength : 0);
-  if (bench.changed) { new DataView(body.buffer).setUint32(0, head.length, true); body.set(head, 4); body.set(new Uint8Array(bench.labels.buffer), 4 + head.length); }
-  const said = new URLSearchParams({dataset: host.dataset.dataset, case: host.dataset.case, kind: bench.syn ? "mask" : "retouch", note: form.elements.note.value,
-                                    by: form.elements.by.value, file: bench.changed ? (bench.syn ? "mask.bin" : "retouch.bin") : ""});
+  const state = pick("bench-state"), button = pick("bench-submit");
+  if (!bench || !button || bench.sending || (!bench.changed && !bench.syn)) return;
+  if (!hfSigned()) { hfSaid = "Your sign-in with Hugging Face has expired: sign in again."; return drawSend(); }
+  const {result, remark} = REMARKS.find(r => r.result.key === bench.key && r.remark.id === bench.remark), kind = bench.syn ? "mask" : "retouch";
   const mine = bench, sent = bench.labels.slice();  // what this request carries: a stroke added while it travels is not in it
-  state.textContent = "Sending…"; button.disabled = mine.sending = true;
+  const files = !bench.changed ? {} : {[`${kind}.json`]: JSON.stringify({shape: bench.shape, start: bench.start, spacing: bench.spacing, key: bench.key, remark: bench.remark}),
+                                       [`${kind}.bin`]: sent};
+  state.textContent = "Opening the pull request…"; button.disabled = mine.sending = true;
   try {
-    if (!(await fetch(`proposal?${said}`, {method: "POST", body})).ok) throw new Error();
+    const url = await openCorrection({dataset: result.dataset, case: result.case, structure: result.structure || null, kind,
+                                      remark: {id: `${result.key}/${remark.id}`, text: remark.text}, note: form.elements.note.value}, files);
     mine.first = sent; form.elements.note.value = "";
     if (mine.labels.every((v, i) => v === sent[i])) mine.strokes = [];
-    state.innerHTML = `<b>Kept.</b> It waits for a review; no score changes before it is accepted. <a href="#/scout">Judge another remark</a> or `
-      + `<a href="#/reference/${esc(host.dataset.dataset)}/${esc(slug(host.dataset.case))}">see what is proposed for this case</a>.`;
-  } catch { state.textContent = "Not kept: the host did not answer. What you drew is still on the stage; try again in a moment."; }
+    state.innerHTML = `${opened(url)} <a href="#/scout">Judge another remark</a> or <a href="#/reference/${esc(result.dataset)}/${esc(slug(result.case))}">see the corrections of this case</a>.`;
+  } catch (error) { state.textContent = `Not opened: ${failed(error)}. What you drew is still on the stage; try again in a moment.`; }
   mine.sending = false;
   benchDraw();
 }

@@ -32,7 +32,7 @@ async function afterDraw(page, name, part) {
   if (at) pick(at)?.scrollIntoView();
   sortable();
   if (page === "home") drawGrid();
-  if (page === "reference" || page === "dataset") drawProposed();
+  if (page === "reference" || page === "dataset") drawCorrections();
   if (page === "reference") drawFixFirst();
   if (page === "dataset") drawFaulted();
   if (page === "scout") drawStanding();
@@ -210,7 +210,7 @@ pick("foot").textContent = `fidopt ${D.version}. Generated on ${D.generated} fro
 window.addEventListener("hashchange", route);
 window.addEventListener("resize", drawGrid);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) drawGrid(); });
-route();
+hfBack().then(route);  // back from a sign-in with Hugging Face, the page the reader left
 
 // The inspector's pages (scout.js): an answer by its button or its key, the next remark, a view enlarged in place;
 // a reference's case chosen, a correction sent.
@@ -225,6 +225,8 @@ document.addEventListener("click", event => {
   if (event.target.closest?.("[data-whole]")) return openWhole();
   if (event.target.id === "sign-out") return signOut();
   if (event.target.id === "show-key") return showKey();
+  if (event.target.id === "hf-sign-in") return hfSignIn();
+  if (event.target.id === "hf-sign-out") return hfSignOut();
   const b = event.target.closest?.("#judge [data-vote], #judge [data-skip], #judge [data-zoom], #next-remark");
   if (!b) return;
   if (b.dataset.vote) vote(b.dataset.vote);
@@ -246,7 +248,7 @@ document.addEventListener("change", event => {
   if (event.target.id === "ref-case") location.hash = `#/reference/${pick("ref-dataset").value}/${event.target.value}`;
 });
 document.addEventListener("submit", event => {
-  if (event.target.id === "proposal") { event.preventDefault(); propose(event.target); }
+  if (event.target.id === "correction") { event.preventDefault(); sendCorrection(event.target); }
   if (event.target.id === "reader-form") { event.preventDefault(); keepReader(event.target); }
   if (event.target.id === "entry-form") { event.preventDefault(); sendEntry(event.target); }
   if (event.target.id === "bench-send") { event.preventDefault(); benchSend(event.target); }

@@ -338,6 +338,9 @@ def build(out: Path, assist: str | None = None) -> Path:
             shutil.copy(found, out / "thumbs" / f"{name}.webp")
             content["thumbs"].append(name)
     content["assist"] = assist  # the prompted method the host draws with on the workbench (assist.py), when it has one
+    # the Hugging Face OAuth app a reader signs in with to open a correction as a pull request (web/scout.js): a client
+    # id is public; without one, the page says how to open it on Hugging Face by hand
+    content["hf_client"] = os.environ.get("FIDOPT_HF_CLIENT_ID", "")
     content["scout"] = inspections(out)
     text, sections = json.dumps(content, separators=(",", ":")), listed(content)
     page = (WEB / "index.html").read_text().replace("/*STYLE*/", (WEB / "style.css").read_text())

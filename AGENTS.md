@@ -15,7 +15,8 @@ evaluation.
   and sends them with `fidopt publish`, which pins the revision in `results/published.json`. In Git, `results/` holds
   only that pin, `notes.json`, `machine.json`, and `fidlab.json`, the revisions of FidLab's repositories the site shows
   (`fideus-labs/fidlab-<task>`, moved by a pull request).
-- The corpus on Hugging Face, `fideus-labs/fidopt` (dataset). Skill: `add-dataset`.
+- The corpus on Hugging Face, `fideus-labs/fidopt` (dataset), and the corrections readers open on it as pull requests:
+  it merges one it accepts and versions the new reference (`fidopt corrections`). Skill: `add-dataset`.
 
 **The platform agent** owns the methods, the code and what it publishes:
 
