@@ -729,14 +729,15 @@ function corrections() {
         for (const pull of discussions) pulls.set(pull.num, pull);
         if (pulls.size === before || pulls.size >= count) break;
       }
-      return (await Promise.all([...pulls.values()].map(async pull => Object.entries(added((await read(`${api}/${pull.num}?diff=1`)).diff ?? ""))
+      // one pull request whose diff cannot be read is left out; it hides none of the others
+      return (await Promise.allSettled([...pulls.values()].map(async pull => Object.entries(added((await read(`${api}/${pull.num}?diff=1`)).diff ?? ""))
         .filter(([path]) => /^corrections\/[^/]+\/[^/]+\/[^/]+\/correction\.json$/.test(path)).map(([path, text]) => {
           let said = {};
           try { said = JSON.parse(text); } catch {}
           const [, dataset, cased] = path.split("/");  // where it is, whatever it says
           return {...said, dataset, slug: cased, pr: pull.num, status: pull.status, by: pull.author?.name ?? "", at: pull.createdAt, url: `${HUB}/datasets/${CORPUS}/discussions/${pull.num}`};
-        })))).flat();
-    } catch { return null; }
+        })))).flatMap(read => read.status === "fulfilled" ? read.value : []);
+    } catch { made = null; return null; }  // the list itself unread: said, and read again at the next call
   })();
 }
 const correctionsTable = (list, all = true) => !list ? `<p class="small">The corrections cannot be read just now: they are pull requests on the corpus on Hugging Face${D.hf_client && !hfSigned() ? ", which a reader signed in with Hugging Face reads while the corpus is private" : ""}.</p>`

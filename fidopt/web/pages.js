@@ -40,7 +40,9 @@ const TOGETHER = 40;  // the most datasets ranked together from a gallery: a ran
 const galleryLink = (task, values, words = []) => { const v = Object.keys(FACETS).map((_, i) => values[i] || "all");
   return v.every(x => x === "all") && !words.length ? `#/${task}` : `#/${task}/filter/${v.join("+")}${words.length ? `/${words.join("+")}` : ""}`; };
 // The words of a search by name, as an address keeps them; the datasets whose name holds every one.
-const typed = text => String(text ?? "").toLowerCase().split(/[\s+/?#%]+/).filter(Boolean);
+// The words searched, from the address: letters, digits, "_", "." and "-" only, so that nothing typed there reaches a link
+// or the page as markup.
+const typed = text => String(text ?? "").toLowerCase().split(/[^\p{L}\p{N}_.-]+/u).filter(Boolean);
 const narrowed = (datasets, words) => datasets.filter(d => words.every(w => `${d} ${SETS[d].title}`.toLowerCase().includes(w)));
 // The challenges a gallery shows: those its filter keeps (held by the search's box) whose name holds every word typed.
 const shownBy = input => narrowed(input.dataset.list.split("+").filter(Boolean), typed(input.value));

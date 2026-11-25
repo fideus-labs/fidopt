@@ -157,7 +157,7 @@ function facetRows(choice, facets, link, count, extra = "") {
     const options = [["all", "All"], ...Object.entries(facet.options)];
     return `<div class="facet"><span>${facet.title}</span><div>` + options.map(([value, text]) => {
       const next = {...choice, [f]: value}, n = count(next), here = choice[f] === value;
-      return n || here ? `<a class="chip${here ? " on" : ""}" href="${link(next)}"${here ? ` aria-current="true"` : ""}>${esc(text)}<small>${n}</small></a>` : "";
+      return n || here ? `<a class="chip${here ? " on" : ""}" href="${esc(link(next))}"${here ? ` aria-current="true"` : ""}>${esc(text)}<small>${n}</small></a>` : "";
     }).join("") + `</div></div>`;
   }).join("") + extra + `</div>`;
 }
