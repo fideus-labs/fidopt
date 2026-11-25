@@ -640,6 +640,8 @@ def test_scouts_published_reports_are_shown_and_this_machines_are_read_over_them
     monkeypatch.setattr(site, "results", lambda: tmp_path / "local")
     monkeypatch.setattr(published, "reports", lambda: tmp_path / "hub")
     (tmp_path / "out").mkdir()
+    monkeypatch.setattr(published, "revision", lambda: "f" * 40)
     found = {r["case"]: r for r in site.inspections(tmp_path / "out")}
     assert {case: r["summary"] for case, r in found.items()} == {"a": "mine", "b": "published"}
+    assert found["b"]["revision"] == "f" * 40 and found["a"]["revision"] is None  # the published results' revision a report was read at
     assert found["b"]["volumes"] == [] and (tmp_path / "out" / "scout" / found["b"]["remarks"][0]["views"][0]).read_bytes() == b"png"
