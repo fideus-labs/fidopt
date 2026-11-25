@@ -40,13 +40,13 @@
 }
 /* light: the bar and a page's banner are light too. Only the start page's band and the footer stay dark, as a frame. */
 @media not (prefers-color-scheme: dark) {
-  :root:not([data-theme="dark"]) :is(.top, .sub) {
+  :root:not([data-theme="dark"]) :is(.top, .sub, .tray) {
     --band: #fbfbfd; --band-ink: #0d1017; --band-muted: #535b6a; --band-line: #dfe2ea; --band-glass: rgb(255 255 255 / 0.84); --spark: #b8452f;
     --band-hover: rgb(13 16 23 / 0.05); --band-press: rgb(13 16 23 / 0.08); --band-edge: rgb(13 16 23 / 0.14); --band-grid: rgb(13 16 23 / 0.035);
     --band-main: #0d1017; --band-main-over: #232838; --band-main-ink: #ffffff; --band-main-lift: 0 6px 18px -8px rgb(13 16 23 / 0.45);
   }
 }
-:root[data-theme="light"] :is(.top, .sub) {
+:root[data-theme="light"] :is(.top, .sub, .tray) {
   --band: #fbfbfd; --band-ink: #0d1017; --band-muted: #535b6a; --band-line: #dfe2ea; --band-glass: rgb(255 255 255 / 0.84); --spark: #b8452f;
   --band-hover: rgb(13 16 23 / 0.05); --band-press: rgb(13 16 23 / 0.08); --band-edge: rgb(13 16 23 / 0.14); --band-grid: rgb(13 16 23 / 0.035);
   --band-main: #0d1017; --band-main-over: #232838; --band-main-ink: #ffffff; --band-main-lift: 0 6px 18px -8px rgb(13 16 23 / 0.45);
@@ -109,11 +109,11 @@ main > .band:first-child, main > .sub:first-child { margin-top: calc(-1 * var(--
 .btn:active { transform: translateY(1px); }
 .btn.primary { background: var(--ink); border-color: transparent; color: var(--ground); }
 .btn.primary:hover { background: color-mix(in srgb, var(--ink) 86%, var(--accent)); }
-:is(.band, .sub, .top, .closing) .btn { color: var(--band-ink); border-color: var(--band-edge); background: var(--band-hover);
+:is(.band, .sub, .top, .closing, .tray) .btn { color: var(--band-ink); border-color: var(--band-edge); background: var(--band-hover);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-:is(.band, .sub, .top, .closing) .btn:hover { border-color: var(--band-muted); background: var(--band-press); }
-:is(.band, .sub, .top, .closing) .btn.primary { background: var(--band-main); border-color: transparent; color: var(--band-main-ink); box-shadow: var(--band-main-lift); }
-:is(.band, .sub, .top, .closing) .btn.primary:hover { background: var(--band-main-over); }
+:is(.band, .sub, .top, .closing, .tray) .btn:hover { border-color: var(--band-muted); background: var(--band-press); }
+:is(.band, .sub, .top, .closing, .tray) .btn.primary { background: var(--band-main); border-color: transparent; color: var(--band-main-ink); box-shadow: var(--band-main-lift); }
+:is(.band, .sub, .top, .closing, .tray) .btn.primary:hover { background: var(--band-main-over); }
 /* the other pages' band: quieter, a glow of the same colours over a fine grid */
 .sub { background: var(--band); color: var(--band-ink); position: relative; overflow: hidden; isolation: isolate; }
 .sub::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -459,12 +459,49 @@ small.range { color: var(--muted); font-size: 11px; margin-left: 4px; }
 .sub .star { --off: var(--band-muted); background: var(--band-hover); border-color: var(--band-edge); }
 .sub .star:hover { --off: var(--band-ink); }
 @media (prefers-reduced-motion: reduce) { .star { transition: none; } .star:active { transform: none; } }
+/* a task's gallery: a card ticked to compare (a box of its own over the card's link), how many cards the filter
+   shows, and the bar of those ticked, fixed at the bottom of the screen clear of a phone's home indicator; a row the
+   search by name leaves without a card is hidden */
+.compare { position: relative; z-index: 1; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin-top: 6px;
+  min-block-size: 30px; padding: 3px 12px 3px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--ink); cursor: pointer; }
+.compare input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.compare:hover, .compare:has(:checked) { border-color: var(--accent); }
+.compare:has(:checked) { color: var(--accent); font-weight: 500; }
+.compare:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.compare input:focus-visible { outline: none; }
+.shot.challenge:has(.compare :checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+section:has(.challenge):not(:has(.challenge:not([hidden]))) { display: none; }
+section.part { gap: 36px; }
+search .facets { margin: 0; }
+/* on a phone a facet's chips stay one row, scrolled sideways, so that the filter leaves the gallery in sight */
+@media (max-width: 600px) {
+  search .facet > div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -18px; padding: 2px 18px; }
+  search .facet > div::-webkit-scrollbar { display: none; }
+  search .chip { flex: none; }
+}
+.facet input[type="search"] { width: min(100%, 340px); font: 14px var(--sans); padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.shown { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: 14px; color: var(--muted); }
+.shown b { color: var(--ink); font-weight: 600; }
+.shown .btn { margin-left: auto; }
+button.link { min-block-size: 24px; padding: 0; border: 0; background: none; font: inherit; color: var(--accent); cursor: pointer; }
+button.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (pointer: coarse) { .compare, button.link { min-block-size: 44px; } .facet input[type="search"] { font-size: 16px; } }
+.tray { position: fixed; inset: auto 0 0; z-index: 6; pointer-events: none;
+  padding: 0 max(8px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+.tray .wrap { pointer-events: auto; max-width: 620px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 10px 10px 18px;
+  border: 1px solid var(--band-line); border-radius: 16px; background: var(--band-glass); color: var(--band-ink);
+  -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); box-shadow: 0 14px 40px -12px rgb(0 0 0 / 0.5); }
+.tray p { margin-right: auto; color: var(--band-muted); }
+.tray p b { color: var(--band-ink); font-weight: 600; }
+.tray .btn { padding: 8px 14px; }
+.tray .btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+:root:has(.tray:not([hidden])) { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+:root:has(.tray:not([hidden])) footer.end { padding-bottom: 84px; }
 /* a few datasets ranked together show their pictures in a row */
 .sub .faces { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .sub .faces .face { width: 56px; border-radius: 10px; border-color: var(--band-line); }
 
 /* the choice of a problem */
-details.more .facets { margin: 0; padding: 4px 0 0; border: 0; box-shadow: none; }
 .facets { display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 24px; box-shadow: var(--lift); }
 .facet { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: center; }
 .facet > span { font: 500 10.5px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: 0.08em; }

@@ -2050,7 +2050,8 @@ def test_every_address_the_sitemap_names_is_a_page_the_site_writes_and_links():
         for url in sitemap[1:]:
             path = url[len(site.SITE):]
             assert (out / path / "index.html").is_file() and f'href="{path}"' in home, url
-            assert '<button class="star"' not in (out / path / "index.html").read_text(), url  # no script there to keep a favorite
+            plain = (out / path / "index.html").read_text()  # no script there to keep a favorite, a tick to compare, a search by name
+            assert '<button class="star"' not in plain and "data-script" not in plain, url
 
 
 def test_a_synthesis_method_applies_from_its_source_to_its_target_only():

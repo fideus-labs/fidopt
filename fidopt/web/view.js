@@ -74,6 +74,9 @@ function favor(dataset) {
   FAVORITES.has(dataset) ? FAVORITES.delete(dataset) : FAVORITES.add(dataset);
   try { localStorage.setItem("fidopt-favorites", JSON.stringify([...FAVORITES])); } catch {}
 }
+// The challenges a reader ticks on a task's gallery to rank together: in the page only, kept from one address to the
+// next and gone with a reload; the together page's address keeps them once opened.
+const PICKED = new Set();
 // A dataset's star, on its card and beside its title: a toggle (app.js), named once, pressed while it is a favorite.
 const star = d => `<button class="star" type="button" data-star="${esc(d)}" aria-pressed="${FAVORITES.has(d)}" aria-label="Favorite" title="Favorite">`
   + `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>`;

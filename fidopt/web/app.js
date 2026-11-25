@@ -1,5 +1,5 @@
 // The router: the address after "#/" names a page and what it shows; a page is drawn again only when that changes.
-//   #/TASK[/TRACK|/filter/CHOICE|/together/D1+D2+…]   #/dataset/NAME[/pairs|/data]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about[/protocol]   ...
+//   #/TASK[/TRACK|/filter/CHOICE[/WORDS]|/together/D1+D2+…]   #/dataset/NAME[/pairs|/data]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about[/protocol]   ...
 let drawn = "";
 // Back from a sign-in (worker.mjs): the session it signed comes in the address, is kept here, and leaves the address.
 { const got = new URLSearchParams(location.search).get("session");
@@ -9,13 +9,13 @@ async function route() {
   if (board === "research" || board === "official") RESEARCH = board === "research";  // otherwise the board stays
   const [kind = "", name, part, pair, method] = path.replace(/^#\/?/, "").split("/");
   const page = !kind ? "home" : pages[kind] ? kind : "missing", viewing = part === "view";
-  const key = [page, name, viewing ? "" : part, RESEARCH].join("/");
+  const key = [page, name, viewing ? "" : part, viewing ? "" : pair, RESEARCH].join("/");
   if (key !== drawn && bench?.changed && !confirm("Leave the workbench? What you drew has not been sent, and it will be lost.")) {
     return history.replaceState(null, "", bench.address);  // stay: the address goes back to the workbench's
   }
   if (key !== drawn) {
     drawn = key;
-    pick("page").innerHTML = pages[page](name, viewing ? undefined : part);
+    pick("page").innerHTML = viewing ? pages[page](name) : pages[page](name, part, pair);
     pick("nav").innerHTML = topnav(page);  // after the page: its links open on the task the page has just entered
     pick("nav").classList.remove("open");
     pick("menu").setAttribute("aria-expanded", "false");
@@ -172,6 +172,37 @@ document.addEventListener("click", event => {
   for (const b of document.querySelectorAll("button.star")) if (b.dataset.star === dataset) {
     b.setAttribute("aria-pressed", FAVORITES.has(dataset));
   }
+});
+// A task's gallery narrowed to the challenges whose name holds every word typed: the cards, the count, the filter's
+// links and the address follow, without drawing the page again.
+document.addEventListener("input", event => {
+  const input = event.target;
+  if (input.id !== "named") return;
+  const {task, values} = input.dataset, words = typed(input.value), list = shownBy(input);
+  for (const card of document.querySelectorAll("#page .challenge")) card.hidden = !list.includes(card.dataset.dataset);
+  const at = (path, board) => galleryLink(task, path.split("/")[3]?.split("+") ?? [], words) + (board ? `?${board}` : "");
+  for (const a of pick("filters").querySelectorAll("search a, p.small a")) a.setAttribute("href", at(...a.getAttribute("href").split("?")));
+  pick("shown").outerHTML = shownLine(task, list, words.length > 0 || values.split("+").some(v => v !== "all"));
+  history.replaceState(null, "", at(`#/${task}/filter/${values}`, location.hash.split("?")[1]));
+  drawn = "";  // the address moved without the router: the next one draws its page
+});
+// The challenges ticked to rank together: every box of a dataset follows the one ticked, "Select all shown" ticks each
+// card a filter leaves, Clear unticks the task's; the bar at the bottom is drawn again.
+function ticked(task) {
+  for (const box of document.querySelectorAll('#page input[name="compare"]')) box.checked = PICKED.has(box.value);
+  pick("tray").outerHTML = tray(task);
+}
+document.addEventListener("change", event => {
+  const box = event.target;
+  if (box.name !== "compare" || !pick("tray")) return;
+  box.checked ? PICKED.add(box.value) : PICKED.delete(box.value);
+  ticked(inTask);
+});
+document.addEventListener("click", event => {
+  if (event.target.id === "select-shown") for (const d of shownBy(pick("named"))) PICKED.add(d);
+  else if (event.target.id === "tray-clear") for (const d of PICKED) { if (SETS[d]?.task === inTask) PICKED.delete(d); }
+  else return;
+  ticked(inTask);
 });
 document.addEventListener("click", async event => {  // a command's Copy button
   const button = event.target.closest("button.copy");

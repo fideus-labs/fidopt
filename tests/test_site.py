@@ -268,7 +268,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
         assert not re.search(r"<tr[^>]*data-view", page) and 'class="switch"' not in page
     lower = '<span role="img" aria-label="lower is better" title="Lower is better">↓</span>'
     # the gallery: a card a dataset, its picture where it has one, under its problem; no ranking of its own
-    card = lambda d: next(c.split("</article>")[0] for c in task.split('<article class="shot challenge">')[1:] if f'href="#/dataset/{d}"' in c)
+    card = lambda d: task.split(f'<article class="shot challenge" data-dataset="{d}">')[1].split("</article>")[0]
     # its picture on top, its title the link that covers the card, its star a button of its own
     assert card("SetA").startswith('<img class="face" src="thumbs/SetA.webp" width="512" height="512" loading="lazy" alt="SetA: the fixed image of its first test pair">')
     assert '<a class="card-link" href="#/dataset/SetA">SetA</a>' in card("SetA")
@@ -333,7 +333,7 @@ def test_a_reader_keeps_favorites_in_their_browser(drawn_data, monkeypatch):
     monkeypatch.setenv("FIDOPT_FAVORITES", json.dumps(["registration1", "registration0", "segmentation0", "Nope"]))
     kept = site.drawn(text, ["registration", "dataset/registration0"])
     gallery = kept["registration"].split('<div class="rows">')[1]
-    first = gallery.split("<section>")[2]  # the filter's section, then the favorites' row
+    first = gallery.split("</section>", 1)[1].split("</section>")[0].removeprefix("<section>")  # the filter's section, then the favorites' row
     assert first.startswith("<h2>Your favorites</h2>") and cards(first) == ["registration0", "registration1"]
     assert sorted(cards(gallery.split(first)[1])) == sorted(cards(none["registration"])) and "Rank these" not in gallery
     pressed = '<button class="star" type="button" data-star="registration0" aria-pressed="true" aria-label="Favorite"'  # its name stays, its state is pressed
@@ -350,7 +350,7 @@ def test_a_few_datasets_of_one_task_are_ranked_together(drawn_data, monkeypatch)
     every = site.drawn(text, ["registration", *filters])
     assert "Rank these" not in every["registration"]
     for route in filters:  # a filter: the link while it leaves 2 to 40 datasets
-        shown = every[route].count('<article class="shot challenge">')
+        shown = len(re.findall(r'<article class="shot challenge" data-dataset="[^"]+">', every[route]))
         assert (f"Rank these {shown} datasets together</a>" in every[route]) == (2 <= shown <= 40), route
     # ranked together, two and three datasets of each task
     routes = {task: [f"{task}/together/{task}0+{task}1", f"{task}/together/{task}0+{task}1+{task}2+Nope+{TASKS[TASKS.index(task) - 1]}0"] for task in TASKS}
@@ -364,6 +364,55 @@ def test_a_few_datasets_of_one_task_are_ranked_together(drawn_data, monkeypatch)
         table = three.split('class="places"')[1].split("</table>")[0]
         assert all(f'href="#/dataset/{task}{i}"' in table for i in range(3)) and f"{other}0" not in table and "Nope" not in table
     assert '<div class="faces"><a href="#/dataset/registration0" title="registration0"><img class="face" src="thumbs/registration0.webp"' in together[routes["registration"][0]]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data, monkeypatch):
+    """The filter stands above the gallery, in sight: a row of chips a facet and a search by name, the address keeping
+    both. A card the name leaves out is hidden (to come back as the search changes), and the count and the filter's own
+    link follow. Each card has a Compare box beside its star; "Select all shown" ticks the cards shown, and a bar at the
+    bottom of the screen says how many are ticked and, from two of them, ranks them together on the together page."""
+    text = three_a_task(json.loads(drawn_data))
+    pages = site.drawn(text, ["registration", "registration/filter/all+all+all+all/registration1", "registration/filter/intra+all+all+all/registration",
+                              "registration/together/registration0+registration2"])
+    every, one, some = pages["registration"], pages["registration/filter/all+all+all+all/registration1"], pages["registration/filter/intra+all+all+all/registration"]
+    shown = lambda page: re.findall(r'<article class="shot challenge" data-dataset="([^"]+)">', page)
+    hidden = lambda page: re.findall(r'<article class="shot challenge" data-dataset="([^"]+)" hidden>', page)
+    # the bar: under the line that says how to compare, before the gallery; a facet a row, the name last
+    bar = every.split('<search aria-label="Filter the challenges">')[1].split("</search>")[0]
+    assert every.index("Tick two or more challenges to rank the methods over them together.") < every.index("<search") < every.index('class="shot challenge"')
+    assert re.findall(r'<div class="facet"><span>([^<]+)</span>', bar) == ["Setting", "Modalities", "Region", "Annotations"] and "<details" not in bar
+    assert '<label class="facet" data-script><span>Name</span><input id="named" type="search" value=""' in bar
+    assert '<a class="chip" href="#/registration/filter/intra+all+all+all">' in bar and hidden(every) == []
+    assert f"<b>{len(shown(every))}</b> challenges shown" in every and "Rank these" not in every
+    # a name: the cards it leaves shown, the others hidden; the chips and the other board keep the name
+    assert shown(one) == ["registration1"] and sorted(hidden(one)) == sorted(set(shown(every)) - {"registration1"})
+    assert 'value="registration1"' in one and "<b>1</b> challenge shown" in one and "Rank these" not in one
+    assert '<a class="chip" href="#/registration/filter/intra+all+all+all/registration1">' in one and 'href="#/registration/filter/all+all+all+all/registration1?research"' in one
+    n = len(shown(some))
+    assert n == len(set(shown(some))) and {"registration0", "registration1", "registration2"} <= set(shown(some))
+    assert f'<b>{n}</b> challenges shown</p>' in some and '<a class="btn" href="#/registration/together/' in some and f"Rank these {n} datasets together</a>" in some
+    # a Compare box a card, distinct from its star; Select all shown; the bar at the bottom hidden while nothing is ticked
+    card = every.split('data-dataset="registration0">')[1].split("</article>")[0]
+    assert '<label class="compare" data-script><input type="checkbox" name="compare" value="registration0">Compare</label>' in card and '<button class="star"' in card
+    assert '<button class="link" type="button" id="select-shown" data-script>Select all shown</button>' in every
+    assert '<aside class="tray" id="tray" aria-label="Challenges ticked" data-script hidden>' in every
+    # ticked, by their boxes or by Select all shown over a name: the bar says how many and ranks them together from two
+    scripts = site.DRAW.split("process.stdout.write(")[0]
+    then = lambda code: scripts + code  # the page's scripts, then code that writes what it drew
+    monkeypatch.setattr(site, "DRAW", then('PICKED.add("registration0"); PICKED.add("segmentation0"); const one = tray("registration"); '
+                                           'PICKED.add("registration2"); process.stdout.write(JSON.stringify({one, ticked: pages.registration()}));'))
+    drawn = site.drawn(text, [])
+    assert '<p><b>1</b> selected</p><a class="btn primary" role="link" aria-disabled="true">Rank them together</a>' in drawn["one"]
+    ticked = drawn["ticked"]
+    assert '<aside class="tray" id="tray" aria-label="Challenges ticked" data-script><div class="wrap"><p><b>2</b> selected</p>' in ticked
+    assert '<a class="btn primary" href="#/registration/together/registration0+registration2">Rank them together</a>' in ticked
+    assert ticked.count('value="registration0" checked>') == 1 and ticked.count('value="registration1">') == 1
+    monkeypatch.setattr(site, "DRAW", then('for (const d of shownBy({value: "Registration  1", dataset: {list: matching("registration", {}).join("+")}})) PICKED.add(d); '
+                                           'PICKED.add("registration0"); process.stdout.write(JSON.stringify(tray("registration")));'))
+    assert '<b>2</b> selected</p><a class="btn primary" href="#/registration/together/registration1+registration0">' in site.drawn(text, [])
+    together = pages["registration/together/registration0+registration2"]  # where the bar leads
+    assert "<h1>2 datasets ranked together</h1>" in together and "<b>alpha</b> and <b>beta</b> share the best mean rank over the 2 datasets." in together
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
