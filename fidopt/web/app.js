@@ -171,7 +171,6 @@ document.addEventListener("click", event => {
   favor(dataset);
   for (const b of document.querySelectorAll("button.star")) if (b.dataset.star === dataset) {
     b.setAttribute("aria-pressed", FAVORITES.has(dataset));
-    b.setAttribute("aria-label", b.title = starred(FAVORITES.has(dataset)));
   }
   const count = pick("favorites-n");
   if (count) count.textContent = favoritesOf(count.dataset.task).length;

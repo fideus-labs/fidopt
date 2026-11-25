@@ -74,9 +74,8 @@ function favor(dataset) {
   FAVORITES.has(dataset) ? FAVORITES.delete(dataset) : FAVORITES.add(dataset);
   try { localStorage.setItem("fidopt-favorites", JSON.stringify([...FAVORITES])); } catch {}
 }
-// A dataset's star, on its card and beside its title: a toggle (app.js), pressed while it is a favorite.
-const starred = on => on ? "Remove from favorites" : "Add to favorites";
-const star = d => `<button class="star" type="button" data-star="${esc(d)}" aria-pressed="${FAVORITES.has(d)}" aria-label="${starred(FAVORITES.has(d))}" title="${starred(FAVORITES.has(d))}">`
+// A dataset's star, on its card and beside its title: a toggle (app.js), named once, pressed while it is a favorite.
+const star = d => `<button class="star" type="button" data-star="${esc(d)}" aria-pressed="${FAVORITES.has(d)}" aria-label="Favorite" title="Favorite">`
   + `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>`;
 // The bar of sections: each task's leaderboards (a dataset's page is its task's), the datasets, the methods, the
 // ways to contribute (Scout's remarks, a reference corrected, an account, what is brought), the rules. A section opens
