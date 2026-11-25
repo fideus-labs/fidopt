@@ -387,7 +387,9 @@ DINO-Reg is not run: its repository has no licence.
   apart; so is a track marked `"apart"` with its reason (`"four point pairs a pair, from two blocks"`), its truth
   keeping its grade. On the official board a track ranks on the datasets whose licence admits them (`spdx`: every part an
   open licence that allows commercial use), the others shown after them, "research only"; on the research board it
-  ranks on all its datasets, each one not admitted showing its `use`.
+  ranks on all its datasets, each one not admitted showing its `use`. The site also lets a reader rank a choice of
+  datasets of one task together, their favorites or what a filter leaves: that ranking is the reader's choice, by the
+  same rule, and not one of the benchmark's leaderboards.
 - **Worse than no registration.** Each score is shown with its change from the unregistered pair, and a baseline is
   expected to improve on it. A baseline below that pair is looked into before its line is trusted: a wrong reading of
   the field, a wrong input or a missing step of the authors' preprocessing is fixed and the cases run again (the
