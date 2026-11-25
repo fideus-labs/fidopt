@@ -272,7 +272,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     # its picture on top, its title the link that covers the card, its star a button of its own
     assert card("SetA").startswith('<img class="face" src="thumbs/SetA.webp" width="512" height="512" loading="lazy" alt="SetA: the fixed image of its first test pair">')
     assert '<a class="card-link" href="#/dataset/SetA">SetA</a>' in card("SetA")
-    unstarred = '<button class="star" type="button" data-star="{}" aria-pressed="false" aria-label="Add to favorites" title="Add to favorites">'
+    unstarred = '<button class="star" type="button" data-star="{}" aria-pressed="false" aria-label="Favorite" title="Favorite">'
     assert card("SetA").endswith(unstarred.format("SetA") + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>')
     assert "<b>alpha</b> leads · TRE 2.00 mm" in card("SetA") and "3 ranked · 1 tied with the leader" in card("SetA")
     assert "<b>pi</b> leads · TRE 2.00 mm" in card("SetB") and "<img" not in card("SetB") and "Waiting for a method" in card("SetD")
@@ -331,7 +331,7 @@ def test_a_reader_keeps_favorites_in_their_browser(drawn_data, monkeypatch):
     favorites = kept["registration/favorites"]
     assert re.findall(r'<a class="card-link" href="#/dataset/([^"]+)"', favorites) == ["registration0", "registration1"]
     assert 'Favorites (<span id="favorites-n" data-task="registration">2</span>)' in favorites
-    pressed = '<button class="star" type="button" data-star="registration0" aria-pressed="true" aria-label="Remove from favorites"'
+    pressed = '<button class="star" type="button" data-star="registration0" aria-pressed="true" aria-label="Favorite"'  # its name stays, its state is pressed
     assert pressed in favorites and pressed in kept["dataset/registration0"]
 
 
