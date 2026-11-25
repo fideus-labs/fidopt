@@ -405,12 +405,15 @@ function benchAnswer(control) {
 // before): the remark and the region drawn on, each voxel changed against it and its label, the note. benchLoad puts it
 // back once that region is on the stage again; a draft of another region waits.
 const DRAFT = "fidopt-bench-draft";
+// Whether what is drawn is kept (or there is nothing to keep): app.js asks the reader before leaving when it is not.
 function benchKeep() {
   const b = bench, note = pick("bench-send")?.elements?.note?.value ?? "", changes = [];
-  if (!b) return;
+  if (!b) return true;
   for (let i = 0; i < b.labels.length; i++) if (b.labels[i] !== b.first[i]) changes.push(i, b.labels[i]);
+  if (!changes.length && !note) return true;
   // ponytail: a draft past the tab's storage (some megabytes of changes) is not kept; a compressed one if readers hit it
-  if (changes.length || note) try { sessionStorage.setItem(DRAFT, JSON.stringify({key: b.key, remark: b.remark, start: b.start, shape: b.shape, changes, note})); } catch {}
+  try { sessionStorage.setItem(DRAFT, JSON.stringify({key: b.key, remark: b.remark, start: b.start, shape: b.shape, changes, note})); return true; }
+  catch { return false; }
 }
 function benchRestore() {
   let draft = null;
@@ -430,6 +433,8 @@ async function benchSend(form) {
   if (!bench || !button || bench.sending || (!bench.changed && !bench.syn)) return;
   if (!hfSigned()) { hfSaid = "Your sign-in with Hugging Face has expired: sign in again."; return drawSend(); }
   const {result, remark} = REMARKS.find(r => r.result.key === bench.key && r.remark.id === bench.remark), kind = bench.syn ? "mask" : "retouch";
+  // a retouch is put in place against the published region it was drawn on: one from this machine's results has none
+  if (kind === "retouch" && !result.revision) return void (state.textContent = "This region comes from this machine's results, not the published ones: a retouch of it could not be put in place. Draw it on fidopt.io.");
   const mine = bench, sent = bench.labels.slice();  // what this request carries: a stroke added while it travels is not in it
   const files = !bench.changed ? {} : {[`${kind}.json`]: JSON.stringify({shape: bench.shape, start: bench.start, spacing: bench.spacing, key: bench.key, remark: bench.remark}),
                                        [`${kind}.bin`]: sent};

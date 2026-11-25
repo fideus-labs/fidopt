@@ -392,6 +392,10 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data, monkeypatch
     n = len(shown(some))
     assert n == len(set(shown(some))) and {"registration0", "registration1", "registration2"} <= set(shown(some))
     assert f'<b>{n}</b> challenges shown</p>' in some and '<a class="btn" href="#/registration/together/' in some and f"Rank these {n} datasets together</a>" in some
+    # a name typed in the address reaches no markup: what is not a letter, a digit, "_", "." or "-" is dropped
+    evil = site.drawn(text, ['registration/filter/all+all+all+all/x"style="position:fixed"onmouseover="alert(1)'])
+    evil = next(iter(evil.values()))
+    assert 'onmouseover="' not in evil and 'style="position' not in evil and '"style=' not in evil
     # a Compare box a card, distinct from its star; Select all shown; the bar at the bottom hidden while nothing is ticked
     card = every.split('data-dataset="registration0">')[1].split("</article>")[0]
     assert '<label class="compare" data-script><input type="checkbox" name="compare" value="registration0">Compare</label>' in card and '<button class="star"' in card

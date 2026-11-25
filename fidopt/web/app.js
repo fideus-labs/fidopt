@@ -254,7 +254,10 @@ document.addEventListener("click", event => {
   if (event.target.closest?.("[data-whole]")) return openWhole();
   if (event.target.id === "sign-out") return signOut();
   if (event.target.id === "show-key") return showKey();
-  if (event.target.id === "hf-sign-in") { benchKeep(); return hfSignIn(); }  // what is drawn waits in the tab
+  if (event.target.id === "hf-sign-in") {  // what is drawn waits in the tab, unless it is too large for it
+    if (!benchKeep() && !confirm("What you drew is too large to keep while you sign in with Hugging Face. Leave the page and lose it?")) return;
+    return hfSignIn();
+  }
   if (event.target.id === "hf-sign-out") return hfSignOut();
   const b = event.target.closest?.("#judge [data-vote], #judge [data-skip], #judge [data-zoom], #next-remark");
   if (!b) return;
