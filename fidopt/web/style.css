@@ -459,8 +459,7 @@ small.range { color: var(--muted); font-size: 11px; margin-left: 4px; }
 .sub .star { --off: var(--band-muted); background: var(--band-hover); border-color: var(--band-edge); }
 .sub .star:hover { --off: var(--band-ink); }
 @media (prefers-reduced-motion: reduce) { .star { transition: none; } .star:active { transform: none; } }
-/* the gallery shows every dataset or the favorites; a few ranked together show their pictures in a row */
-.choices { display: flex; flex-wrap: wrap; gap: 6px; }
+/* a few datasets ranked together show their pictures in a row */
 .sub .faces { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .sub .faces .face { width: 56px; border-radius: 10px; border-color: var(--band-line); }
 
