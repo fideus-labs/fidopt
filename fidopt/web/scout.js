@@ -699,9 +699,13 @@ async function openCorrection(said, files) {
 const opened = url => `<b>Opened</b>: ${String(url).startsWith(`${HUB}/`) ? `<a href="${esc(url)}" rel="noopener">its pull request on Hugging Face</a>` : "its pull request on Hugging Face"}. `
   + "The maintainers review it there; no score changes before they accept it.";
 // Without the app's client id (a local build), the reader opens the pull request on Hugging Face: what to upload, where.
+// `files`: the reader's file under the name it is sent by (packaged), the one correction.json lists.
 const byHand = (said, files) => { const pr = correction(said, files, reader());
   return `<p>This copy of the site cannot open it for you: open it on Hugging Face. On <a href="${HUB}/datasets/${CORPUS}/upload/main/${esc(pr.folder)}" rel="noopener">the corpus's upload page</a>, `
-    + `upload into <code>${esc(pr.folder)}/</code> your file and a <code>correction.json</code> holding this, your name on Hugging Face in <code>by</code>, as a pull request titled “${esc(pr.title)}”:</p>${copyable(pr.json)}`; };
+    + `upload into <code>${esc(pr.folder)}/</code> your file renamed <code>${Object.keys(files).map(esc).join("</code>, <code>")}</code>, and a <code>correction.json</code> holding this, `
+    + `your name on Hugging Face in <code>by</code>, as a pull request titled “${esc(pr.title)}”:</p>${copyable(pr.json)}`; };
+// The name a reader's file is sent by: its own, without a path or a hidden file's dot, never correction.json's.
+const packaged = name => plainName(name) === "correction.json" ? "corrected.json" : plainName(name) || "corrected";
 
 // The corrections on the corpus: its pull requests that add a correction.json under corrections/, each with what that
 // file says and who opened it, read from Hugging Face (anonymously once the corpus is public; while it is private, with
@@ -717,9 +721,15 @@ function corrections() {
     const api = `${HUB}/api/datasets/${CORPUS}/discussions`, who = hfSigned();
     const read = async address => { const reply = await fetch(address, {headers: who ? {Authorization: `Bearer ${who.token}`} : {}}); if (!reply.ok) throw new Error(reply.status); return reply.json(); };
     try {
-      // ponytail: the latest page of pull requests (fifty), each read again for its diff; an index of the corrections once they are more
-      const {discussions} = await read(`${api}?type=pull_request`);
-      return (await Promise.all(discussions.map(async pull => Object.entries(added((await read(`${api}/${pull.num}?diff=1`)).diff ?? ""))
+      // every page of pull requests (fifty a page), so that a reader's credit counts them all; a page that brings none
+      // new ends the reading. ponytail: each read again for its diff; an index of the corrections once they are many
+      const pulls = new Map();
+      for (let p = 0; ; p++) {
+        const {discussions = [], count = 0} = await read(`${api}?type=pull_request&p=${p}`), before = pulls.size;
+        for (const pull of discussions) pulls.set(pull.num, pull);
+        if (pulls.size === before || pulls.size >= count) break;
+      }
+      return (await Promise.all([...pulls.values()].map(async pull => Object.entries(added((await read(`${api}/${pull.num}?diff=1`)).diff ?? ""))
         .filter(([path]) => /^corrections\/[^/]+\/[^/]+\/[^/]+\/correction\.json$/.test(path)).map(([path, text]) => {
           let said = {};
           try { said = JSON.parse(text); } catch {}
@@ -800,7 +810,7 @@ pages.reference = (dataset, part) => {
 async function sendCorrection(form) {
   const state = pick("correction-state"), file = form.elements.file.files[0];
   const said = {dataset: form.dataset.dataset, case: form.dataset.case, structure: null, kind: "file", what: form.elements.kind.value, note: form.elements.note.value};
-  const files = {[plainName(file.name) === "correction.json" ? "corrected.json" : plainName(file.name) || "corrected"]: file};
+  const files = {[packaged(file.name)]: file};
   if (!D.hf_client) { state.innerHTML = byHand(said, files); return; }
   if (!hfSigned()) { hfSaid = "Your sign-in with Hugging Face has expired: sign in again."; return drawSend(); }
   state.textContent = "Opening the pull request…";

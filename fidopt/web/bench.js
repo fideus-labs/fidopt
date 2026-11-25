@@ -55,7 +55,7 @@ pages.retouch = (key, oid) => {
               : "For example: the reference stopped halfway through the mass; I took the whole mass out of the label."}"></textarea></label>
             ${sendArea("bench-submit", syn ? "Propose to leave the marked part out of the score" : "Propose this retouch",
               `<p class="small">This copy of the site cannot open a pull request: what you draw stays on this page. A corrected file made in your own tool can be sent from <a href="#/reference/${esc(hit.result.dataset)}/${esc(slug(hit.result.case))}">the case's page</a>.</p>`)}
-            <p class="small" id="bench-state" role="status">${!D.hf_client ? "" : !hfSigned() ? "Sign in before you draw: signing in leaves this page, and what is drawn on it."
+            <p class="small" id="bench-state" role="status">${!D.hf_client ? "" : !hfSigned() ? "Signing in leaves this page for a moment: what you drew and wrote here comes back with you."
               : syn ? "With nothing marked, your words alone are sent." : "Draw first: the button wakes when something has changed."}</p></form>
           <details class="keys"><summary>Mouse and keys</summary><dl>${KEYS.filter(([k]) => syn ? !["O", "W", "M", "A"].includes(k) : k === "A" ? D.assist : !["C", "T", "F, held"].includes(k))
             .map(([k, text]) => `<div><dt>${k}</dt><dd>${text}</dd></div>`).join("")}</dl></details>
@@ -112,6 +112,8 @@ async function benchLoad(key, oid) {
     pick("bench-measured").innerHTML = `<div class="ask"><h3>What Scout's survey measured here</h3><ul class="small">${bench.survey.map(m => `<li>${esc(m.reason)}</li>`).join("")}</ul>`
       + `<p class="small">The dashed boxes on the stage. A measure of edges, not a verdict: look before you mark.</p></div>`;
   }
+  const note = benchRestore();  // back from a sign-in: what was drawn and written before it
+  if (note != null) pick("bench-send").elements.note.value = note;
   benchNote(null);
   benchOption();
   const spot = event => { const box = canvas.getBoundingClientRect(); return [event.clientX - box.left, event.clientY - box.top]; };
@@ -397,6 +399,26 @@ function benchAnswer(control) {
   keepVotes();
   fetch("vote", {method: "POST", body: JSON.stringify({remark: id, vote: control.dataset.answer, by: reader(), at: new Date().toISOString()})}).catch(() => {});
   control.parentElement.querySelectorAll("[data-ask]").forEach(b => b.classList.toggle("on", b === control));
+}
+
+// What is drawn and not sent, kept in the tab across a sign-in with Hugging Face, which leaves the page (app.js keeps it
+// before): the remark and the region drawn on, each voxel changed against it and its label, the note. benchLoad puts it
+// back once that region is on the stage again; a draft of another region waits.
+const DRAFT = "fidopt-bench-draft";
+function benchKeep() {
+  const b = bench, note = pick("bench-send")?.elements?.note?.value ?? "", changes = [];
+  if (!b) return;
+  for (let i = 0; i < b.labels.length; i++) if (b.labels[i] !== b.first[i]) changes.push(i, b.labels[i]);
+  // ponytail: a draft past the tab's storage (some megabytes of changes) is not kept; a compressed one if readers hit it
+  if (changes.length || note) try { sessionStorage.setItem(DRAFT, JSON.stringify({key: b.key, remark: b.remark, start: b.start, shape: b.shape, changes, note})); } catch {}
+}
+function benchRestore() {
+  let draft = null;
+  try { draft = JSON.parse(sessionStorage.getItem(DRAFT)); } catch {}
+  if (!draft || draft.key !== bench.key || draft.remark !== bench.remark || String(draft.start) !== String(bench.start) || String(draft.shape) !== String(bench.shape)) return null;
+  try { sessionStorage.removeItem(DRAFT); } catch {}
+  for (let i = 0; i + 1 < draft.changes.length; i += 2) if (draft.changes[i] < bench.labels.length) bench.labels[draft.changes[i]] = draft.changes[i + 1];
+  return String(draft.note ?? "");
 }
 
 // What was drawn, sent as a pull request on the corpus (scout.js, openCorrection): where the region sits as <kind>.json

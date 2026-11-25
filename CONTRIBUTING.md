@@ -192,8 +192,8 @@ huggingface.co alone) and opens one commit as a pull request, never on `main`, t
 `mask` or `file`, the remark of Scout it answers, the reader's note and Hugging Face name, the files beside it; for a
 retouch, `base`, the revision of the published results whose region the reader drew on), and the correction:
 `<kind>.json` and `<kind>.bin` for the workbench's region (where it sits, and its labels, 16 bits a voxel), or the file
-as sent. A build without a client id says what to upload and where, for the reader to open the pull request on
-Hugging Face. The dataset's page and the case's list the corpus's correction pull requests: open, accepted
+as sent. What is drawn waits in the tab while the reader signs in. A build without a client id says what to upload,
+under which name, and where, for the reader to open the pull request on Hugging Face. The dataset's page and the case's list the corpus's correction pull requests: open, accepted
 (merged) or not accepted (closed).
 
 `fidopt corrections` lists the open ones with your own Hugging Face login, and `fidopt corrections --apply PR FILE`
