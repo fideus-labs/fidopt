@@ -195,7 +195,9 @@ const pages = {
       + (set.dimension === 2 ? `<span>2D, distances in ${esc(set.unit ?? "mm")}</span>` : "")
       + (reg ? `<span>${set.registration === "rigid" ? "rigid registration, from the provider's poses" : set.aligned ? "delivered aligned" : "aligned once by the benchmark"}</span>` : "") + (apart(name) ? `<span>${apart(name)}</span>` : "") + `</div>`
       + `<div class="actions"><a class="btn"${viewAttrs(name)}>Look at the images</a></div>${thumb(name)}`, star(name));
-    // its leaderboard, every number of its results, then case by case (a click opens the viewer on that result), then what the data is
+    // its leaderboard, how it is ordered and who leads above every number of its results; then case by case (a click
+    // opens the viewer on that result), then what the data is
+    const lines = ranked(name);
     const about = () => {
       const truth = set.truth.labels_about ?? (typeof set.truth.labels === "string" ? set.truth.labels : "") ?? "";
       const dev = set.development?.length ? `<details class="notes"><summary>${noun(name, set.development.length)} for tuning, never tested</summary><p class="small">${esc(set.development.join(", "))}</p></details>` : "";
@@ -203,8 +205,7 @@ const pages = {
         ${facts([[`Test ${NOUN[set.task]}s`, esc(set.split)], ["Truth", `${grades(name)} ${esc([truth, set.truth.landmarks, set.truth.target].filter(Boolean).join(" "))}`],
           ["Source", links(set.origin)], ["Licence", esc(set.licence ?? set.access ?? "")]])}</div>${dev}</section>`;
     };
-    return head + sections(`${notesBox(notesOf(name), true)}<section><h2>Leaderboard</h2>${oneDataset(name, name, `#/dataset/${name}`, true)}</section>
-        <section><h2>The whole table <span class="dim">Every measure with its 95% interval, the time, the memory, and what is not ranked; a column title sorts by it.</span></h2>
+    return head + sections(`${notesBox(notesOf(name), true)}<section><h2>Leaderboard</h2>${lines.length ? orderedBy(name) + answer(lines, name) : ""}
           <div id="results" style="display:flex;flex-direction:column;gap:12px">${resultsTable(name)}</div></section>${challengeTables(name)}
         <section id="cases"><div class="head"><h2>${reg ? "Pair by pair" : "Case by case"}</h2><div class="controls"><label>Measure <select id="pair-metric">${measures.map(k => `<option value="${k}">${esc(label(k, name))}</option>`).join("")}</select></label></div></div>
           <div id="pairs">${measures.length ? pairTable(name, measures[0]) : ""}</div>

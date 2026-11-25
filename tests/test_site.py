@@ -282,14 +282,18 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     assert "<b>pi</b> leads, with the best mean rank over the 2 datasets." in two and f"Mean rank {lower}" in two and f"TRE mm {lower}" in two
     assert '1.25 <small class="range">1.0–1.5</small>' in two and '<a href="#/dataset/SetB">2.00</a>' in two and '<a href="#/dataset/SetC">1.00</a>' in two
     assert 'href="#/registration/two?research"' in two and '<img class="face" src="thumbs/SetC.webp"' in two
-    # a dataset's page: its leaderboard first, the line the test cannot tell from the leader shown as the places both could hold
-    assert one.index("<h2>Leaderboard</h2>") < one.index("The whole table") and '<img class="face" src="thumbs/SetA.webp"' in one
-    assert f'<div class="titled"><h1>SetA</h1>{unstarred.format("SetA")}' in one  # its star beside its title
-    assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test cannot tell them apart." in one
-    assert '<span class="pos p1">1–2</span>' in one and '<span class="pos p2">1–2</span>' in one and '<span class="pos p3">3</span>' in one
-    assert "1–2: tied, the test cannot tell these apart; each could hold any of these places." in one
-    assert f"TRE mm {lower}" in one and f"SDlogJ {lower}" in one and "Ordered by the mean of each method's ranks on TRE and SDlogJ: accuracy, and a smooth deformation." in one
-    assert one.count(">Images</a>") == 4 and "reference</span>" in one and 'href="#/dataset/SetA?research"' in one
+    # a dataset's page: one table, its leaderboard, under how it is ordered and who leads; under it the places a tie
+    # leaves, the other board and one fold on how it is ranked
+    board = one.split("<h2>Leaderboard</h2>")[1].split('<section id="cases">')[0]
+    ordered, said, table = (board.index(s) for s in ("Ordered by the mean of each method's ranks on TRE and SDlogJ: accuracy, and a smooth deformation.",
+                                                       "<b>alpha</b> leads; <b>beta</b> is tied with it: the test cannot tell them apart.", "<table"))
+    tie, other = board.index("1–2: tied, the test cannot tell these apart; each could hold any of these places."), board.index('href="#/dataset/SetA?research"')
+    assert ordered < said < table < tie < other and board.count("<table") == 1 and 'class="sortable"' in board and "The whole table" not in one
+    assert board.count("<summary>How it is ranked</summary>") == 1 and "How to read this table" not in one and 'class="ranking"' not in one
+    assert '<img class="face" src="thumbs/SetA.webp"' in one and f'<div class="titled"><h1>SetA</h1>{unstarred.format("SetA")}' in one  # its star beside its title
+    held = '<span class="pos p{}">{}</span><small class="ci" title="Tied with its neighbours: it could hold any of these places">{}</small>'
+    assert held.format(1, 1, "1–2") in board and held.format(2, 2, "1–2") in board and '<span class="pos p3">3</span></td>' in board
+    assert f"TRE mm {lower}" in board and f"SDlogJ {lower}" in board and board.count(">View</a>") == 4 and '<tr class="ref">' in board
     # a method's page: its place on each dataset, a tie as the places it could hold
     row = re.search(r'<tr class=""><td class="name"><a href="#/dataset/SetA">SetA</a>(.*?)</tr>', method, re.S)[1]
     assert '<span class="pos p1">1–2</span>' in row and ">of 3<" in row and ">2.00<" in row and f"TRE mm {lower}" in row

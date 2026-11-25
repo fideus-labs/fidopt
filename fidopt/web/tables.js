@@ -75,31 +75,37 @@ function answer(lines, dataset, over) {
     + `${close.length > 1 ? "are" : "is"} tied with ${one ? "it" : "them"}: the test cannot tell them apart` : ""}.</p>`;
 }
 
-// A challenge, one dataset: its methods in their order, with the measures that order averages the ranks of. `own`: drawn
-// on the dataset's page, above its whole table, which lists what is not ranked.
-function oneDataset(d, scope, here, own = false) {
+// How a dataset's table is ordered, in a sentence: the measures whose ranks it averages, and what they check.
+const orderedBy = d => { const keys = orderedOn(d), names = series(keys.map(k => METRIC[k].name));
+  return `<p class="small">Ordered by ${keys.length > 1 ? `the mean of each method's ranks on ${names}` : names}: `
+    + `${AIM[SETS[d].task]}${keys.includes("sdlogj") ? ", and a smooth deformation" : ""}.</p>`; };
+// Under a table whose lines can be tied: what the places of a tied line say.
+const tieLine = lines => { const first = lines.find(tied);
+  return first ? `<p class="small">${first.places[0]}–${first.places[1]}: tied, the test cannot tell these apart; each could hold any of these places.</p>` : ""; };
+
+// A challenge, one dataset, in a problem's ranking: its methods in their order, with the measures that order averages
+// the ranks of. The dataset's own page has the whole table.
+function oneDataset(d, scope, here) {
   const set = SETS[d], lines = ranked(d).toSorted((a, b) => a.rank - b.rank), keys = orderedOn(d), top = bestOf(lines, keys), reference = zero(d);
-  const names = series(keys.map(k => METRIC[k].name)), first = lines.find(tied), word = NOUN[set.task];
+  const word = NOUN[set.task];
   const row = l => `<tr${attrs({class: l.rank == null ? "ref" : null})}>`
     + `<td class="c">${heldPlace(lines, l)}</td>`
     + `<td class="name">${methodLink(l.method, d, false)}${l.rank == null ? tag("reference", "", "Not ranked: what a method is measured against") : ""}${scoutMark(scope, l.method)}</td>`
     + keys.map(k => `<td class="n${l.rank != null && isBest(top, k, l) ? " best" : ""}">${shown(k, l[k])}</td>`).join("")
     + `<td><a class="see"${viewAttrs(d, firstSeen(d, l.method), l.method)} aria-label="Images: ${esc(title(l.method, d))}">Images</a></td></tr>`;
-  const listed = new Set(lines.map(l => l.method)), rest = own ? [] : set.board.filter(l => l.rank == null && l.method !== "identity" && !listed.has(l.method));
+  const listed = new Set(lines.map(l => l.method)), rest = set.board.filter(l => l.rank == null && l.method !== "identity" && !listed.has(l.method));
   const waiting = notRanked([...new Map(rest.map(l => [l.method, `${methodLink(l.method, d, false)} <span class="small">${esc(why(d, l))}</span>`])).values()]);
   if (!lines.length) return `<p class="answer">Waiting for a method: none has a result on every ${word} here yet.</p>${boardLink(here)}${waiting}`;
-  return `<p class="small">Ordered by ${keys.length > 1 ? `the mean of each method's ranks on ${names}` : names}: `
-      + `${AIM[set.task]}${keys.includes("sdlogj") ? ", and a smooth deformation" : ""}.</p>${answer(lines, d)}`
+  return orderedBy(d) + answer(lines, d)
     + scroll(`<thead><tr><th class="c">Place</th><th>Method</th>${keys.map(k => `<th class="n">${esc(label(k, d))} ${arrow(METRIC[k].better)}</th>`).join("")}<th></th></tr></thead>`
       + `<tbody>${[...lines, ...(reference && reference.rank == null ? [reference] : [])].map(row).join("")}</tbody>`, "ranking")
-    + (first ? `<p class="small">${first.places[0]}–${first.places[1]}: tied, the test cannot tell these apart; each could hold any of these places.</p>` : "")
-    + boardLink(here) + waiting
+    + tieLine(lines) + boardLink(here) + waiting
     + fold("How it is ranked", `<p class="small">A method's rank on a measure is its place among the methods here on that measure; the order is the mean `
       + `of those ranks, so the first is not always the best in every column. The best value of each column is in bold. Two neighbours are tied when a paired `
       + `Wilcoxon test on the ${word}s does not find the upper one better on ${esc(label(mainMetric(d), d))} (5%). `
       + `A method is ranked once it has a result on every ${word}. ${FAILS[set.task]}</p>`
-      + `<p class="small">${own ? "The whole table below has" : `${setLink(d, "The dataset's page")} has the whole table:`} the 95% intervals, `
-      + `${reference && reference.rank == null ? `the change against ${esc(title("identity", d).toLowerCase())}, ` : ""}the time and the memory${own ? ", and what is not ranked" : ""}.</p>`
+      + `<p class="small">${setLink(d, "The dataset's page")} has the whole table: the 95% intervals, `
+      + `${reference && reference.rank == null ? `the change against ${esc(title("identity", d).toLowerCase())}, ` : ""}the time and the memory.</p>`
       + `<p class="small">${legend(lines)}</p>` + (readOn(scope).length ? INSPECTED : ""));
 }
 
@@ -264,9 +270,9 @@ function resultsTable(name) {
 
   const head = byMachine => `<thead><tr class="grp"><th colspan="3"></th><th colspan="${1 + (reference ? 1 : 0) + others.length}">Accuracy</th>${reg ? `<th colspan="2">Smoothness</th>` : ""}`
     + `<th colspan="3">Cost</th>${byMachine ? `<th></th>` : ""}</tr><tr><th class="c" title="Place by the mean of the method's ranks">#</th><th>Images</th>`
-    + `<th data-key="method">Method</th><th data-key="${main}" class="n">${esc(label(main, name))}</th>${reference ? `<th class="n" title="Against ${esc(title("identity", name).toLowerCase())}">Change</th>` : ""}`
-    + others.map(k => `<th data-key="${k}" class="n">${esc(label(k, name))}${skipped.includes(k) ? " *" : ""}</th>`).join("")
-    + (reg ? `<th data-key="sdlogj" class="n">SDlogJ</th><th data-key="folds" class="n">Folds %</th>` : "") + `<th data-key="seconds" class="n">Time s</th>`
+    + `<th data-key="method">Method</th><th data-key="${main}" class="n">${esc(label(main, name))} ${arrow(METRIC[main].better)}</th>${reference ? `<th class="n" title="Against ${esc(title("identity", name).toLowerCase())}">Change</th>` : ""}`
+    + others.map(k => `<th data-key="${k}" class="n">${esc(label(k, name))} ${arrow(METRIC[k].better)}${skipped.includes(k) ? " *" : ""}</th>`).join("")
+    + (reg ? `<th data-key="sdlogj" class="n">SDlogJ ${arrow(-1)}</th><th data-key="folds" class="n">Folds %</th>` : "") + `<th data-key="seconds" class="n">Time s</th>`
     + `<th data-key="ram_mb" class="n" title="Peak RAM of the method's processes, mean over the cases">RAM GB</th><th data-key="vram_mb" class="n" title="Peak GPU memory of the method's processes, mean over the cases">GPU GB</th>${byMachine ? `<th data-key="machine">Machine</th>` : ""}</tr></thead>`;
   const tags = l => [
     l.cases < l.of && tag(`${l.cases}/${noun(name, l.of)}`, "warn"),
@@ -291,12 +297,15 @@ function resultsTable(name) {
   };
   const table = (rows, byMachine) => scroll(head(byMachine) + `<tbody>${rows.map(row(byMachine)).join("")}</tbody>`, "sortable").replace("<table", `<table data-set="${esc(name)}"`);
   const several = machines.length > 1, rankedOnto = Object.keys(METRIC).filter(k => !SHOWN.has(k) && !skipped.includes(k) && top.some(l => l[k] != null));
-  return (top.length ? table([...top, ...(reference && reference.rank == null ? [reference] : [])], several)
+  return (top.length ? table([...top, ...(reference && reference.rank == null ? [reference] : [])], several) + tieLine(top)
       : `<p class="small">No method has a result on every ${word} of this dataset yet.</p>` + (reference ? table([reference], false) : ""))
-    + (top.length ? fold("How to read this table", `<p class="small">The order averages each method's ranks on ${rankedOnto.map(k => label(k, name)).join(", ")}, so the first one is not always the best in every column. `
-      + `± is the 95% interval of the mean over the ${noun(name, set.cases.length)}. Two neighbours are tied when a paired Wilcoxon test on the shared ${word}s `
-      + `does not find the upper one better on ${esc(label(main, name))} (5%): the places a method could hold are then shown under its own. `
-      + `The best value of each column is in colour. View opens a result's images; a column title sorts by it.${several ? "" : ` Time and memory measured on <span title="${esc(D.machines[machines[0]]?.title ?? "")}">${esc(short(machines[0] ?? ""))}</span>.`}</p>`
+    + boardLink(`#/dataset/${name}`)
+    + (top.length ? fold("How it is ranked", `<p class="small">A method's rank on a measure is its place among the methods here on that measure; the order is `
+      + `the mean of its ranks on ${rankedOnto.map(k => label(k, name)).join(", ")}, so the first one is not always the best in every column. The best value of `
+      + `each column is in colour. ± is the 95% interval of the mean over the ${noun(name, set.cases.length)}. Two neighbours are tied when a paired Wilcoxon `
+      + `test on the shared ${word}s does not find the upper one better on ${esc(label(main, name))} (5%): the places a method could hold are then shown under `
+      + `its own. A method is ranked once it has a result on every ${word}. ${FAILS[set.task]}</p>`
+      + `<p class="small">View opens a result's images; a column title sorts by it.${several ? "" : ` Time and memory measured on <span title="${esc(D.machines[machines[0]]?.title ?? "")}">${esc(short(machines[0] ?? ""))}</span>.`}</p>`
       + (skipped.length ? `<p class="small">* shown, not ranked: on this dataset it is checked against the output of a program.</p>` : "")
       + set.board.flatMap(l => l.notes.map(n => `<p class="small"><b>${esc(title(l.method))}.</b> ${esc(n.note)}</p>`)).join("")
       + `<p class="small">${legend(set.board)}</p>` + (readOn(name).length ? INSPECTED : "")) : "")
