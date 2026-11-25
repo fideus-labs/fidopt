@@ -388,11 +388,137 @@ def test_a_reference_known_to_be_wrong_is_offered_first(drawn_data):
     own = pages[f"reference/{d1}"].split('id="to-fix"')[1].split("Or pick any case")[0]
     assert "the reference misses the tumour" in own and "the reference stops short" not in own and 'id="ref-case"' in pages[f"reference/{d1}"]
     case = pages[f"reference/{d1}/{s1['cases'][0].replace('/', '__')}"]
-    assert 'id="to-fix"' not in case and 'id="proposal"' in case
+    assert 'id="to-fix"' not in case and 'id="correction"' in case
     assert "Start with the references KonfAI Scout or readers found wrong" in pages["contribute"] and f'href="#/reference/{d1}">References to fix</a>' in pages[f"dataset/{d1}"]
     content["scout"] = []
     empty = site.drawn(json.dumps(content), ["reference"])["reference"]
     assert "No reference is known to be wrong yet" in empty and 'id="ref-dataset"' in empty
+
+
+# A reader's browser under node, signed in with Hugging Face (its token held for the tab), @huggingface/hub and Hugging
+# Face's API mocked: what a correction's pull request holds, and what the corpus's pull requests list.
+BROWSER = r"""
+const fs = require("fs"), vm = require("vm");
+const [data, ...scripts] = process.argv.slice(1);
+globalThis.document = {getElementById: () => ({textContent: fs.readFileSync(data, "utf8")})};
+globalThis.sessionStorage = {getItem: key => key === "fidopt-hf-signed" ? JSON.stringify({token: "hf_oauth_reader", name: "jdoe", until: Date.now() + 3600e3}) : null};
+for (const file of scripts) vm.runInThisContext(fs.readFileSync(file, "utf8"), {filename: file});
+{  // a block: the page's scripts hold names of their own
+const opened = [], asked = [];
+globalThis.HUB_MOCK = {uploadFiles: async commit => { opened.push(commit); return {pullRequestUrl: `https://huggingface.co/datasets/fideus-labs/fidopt/discussions/${opened.length}`}; }};
+vm.runInThisContext("loadHub = async () => globalThis.HUB_MOCK");
+const json = text => ({ok: true, status: 200, json: async () => JSON.parse(text)});
+const added = (path, text) => `diff --git a/${path} b/${path}\nnew file mode 100644\n--- /dev/null\n+++ b/${path}\n@@ -0,0 +1 @@\n${text.split("\n").map(l => `+${l}`).join("\n")}\n`;
+const hub = JSON.parse(process.env.FIDOPT_HUB);  // {pulls, diffs}
+globalThis.fetch = async (address, options = {}) => {
+  asked.push([String(address), options.headers?.Authorization ?? ""]);
+  const url = new URL(address, "https://fidopt.io/"), num = url.pathname.match(/discussions\/(\d+)$/)?.[1];
+  if (url.host !== "huggingface.co") return {ok: false, status: 404};  // a static host: no votes kept, no accounts
+  if (!url.pathname.endsWith("/discussions") && !num) return {ok: false, status: 404};
+  return num ? json(JSON.stringify({diff: hub.diffs[num].map(([path, text]) => added(path, text)).join("")})) : json(JSON.stringify({discussions: hub.pulls, count: hub.pulls.length, start: 0}));
+};
+const bytes = async commit => ({...commit, files: await Promise.all(commit.files.map(async f => ({path: f.path, bytes: [...new Uint8Array(await f.content.arrayBuffer())]})))});
+(async () => {
+  const urls = [await openCorrection({dataset: "Set", case: "pair/fixed", structure: "liver_tumour", kind: "retouch", remark: {id: "k1/o001", text: "ask @someone"}, note: "the mass\nis out"},
+                                     {"retouch.json": JSON.stringify({shape: [1, 2, 2], start: [3, 4, 5], spacing: [1, 1, 2], key: "k1", remark: "o001"}), "retouch.bin": Uint16Array.from([0, 1024, 1024, 0])}),
+                await openCorrection({dataset: "Set", case: "c2", structure: null, kind: "file", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nifti"])})];
+  const list = await corrections(), board = await readers(), table = correctionsTable(list.filter(c => c.dataset === "Set"));
+  const hand = byHand({dataset: "Set", case: "c2", structure: null, kind: "file", what: "labels", note: "wrong"}, {"labels.nii.gz": new Blob(["x"])});
+  vm.runInThisContext("made = null"); globalThis.fetch = async () => ({ok: false, status: 401});
+  console.log(JSON.stringify({opened: await Promise.all(opened.map(bytes)), urls, list, board, table, hand, asked, unread: correctionsTable(await corrections())}));
+})();
+}
+"""
+
+
+def correction_pr(num: int, status: str, by: str, dataset: str, case: str, note: str) -> tuple[dict, list]:
+    """A pull request as Hugging Face lists it, and its diff's files: a correction.json under corrections/."""
+    folder = f"corrections/{dataset}/{case}/20261120T100000-{by}"
+    return ({"num": num, "status": status, "author": {"name": by}, "createdAt": "2026-11-20T10:00:00.000Z", "title": f"Correct the reference of {dataset}, case {case}", "isPullRequest": True},
+            [[f"{folder}/correction.json", json.dumps({"dataset": dataset, "case": case, "kind": "file", "note": note, "by": "someone else", "files": ["labels.nii.gz"]}, indent=1)],
+             [f"{folder}/labels.nii.gz", "version https://git-lfs.github.com/spec/v1"]])
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node runs the page's scripts")
+def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(tmp_path, monkeypatch, drawn_data):
+    """A retouch and an uploaded file each open one commit as a pull request on fideus-labs/fidopt, under the reader's
+    token: corrections/<dataset>/<case>/<timestamp>-<reader>/ holds correction.json and the correction, the workbench's
+    region as the bytes it holds. The corpus's pull requests that add a correction are listed with their status
+    (open, accepted once merged, not accepted once closed) and credit their Hugging Face authors on the readers' board;
+    one that corrects nothing is not listed, and pull requests that cannot be read are said to be so."""
+    pulls, diffs = zip(*[correction_pr(9, "merged", "jdoe", "Set", "c1", "the <b>liver</b>"), correction_pr(8, "open", "ann", "Set", "c2", "too short"),
+                         correction_pr(7, "closed", "jdoe", "Other", "c9", "off")])
+    hub = {"pulls": [*pulls, {"num": 6, "status": "open", "author": {"name": "corpus"}, "createdAt": "2026-11-19T00:00:00Z", "title": "Add a dataset", "isPullRequest": True}],
+           "diffs": {**{str(p["num"]): d for p, d in zip(pulls, diffs)}, "6": [["Set/test/c1/image.ome.zarr/zarr.json", "{}"]]}}
+    (tmp_path / "data.json").write_text(drawn_data)
+    monkeypatch.setenv("FIDOPT_HUB", json.dumps(hub))
+    done = subprocess.run(["node", "-e", BROWSER, "--", str(tmp_path / "data.json"), *(str(WEB / n) for n in SCRIPTS if n != "app.js")], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    seen = json.loads(done.stdout)
+    retouch, upload = seen["opened"]
+    for commit in (retouch, upload):  # one commit, as a pull request, under the reader's token
+        assert commit["repo"] == {"type": "dataset", "name": "fideus-labs/fidopt"} and commit["isPullRequest"] is True
+        assert commit["accessToken"] == "hf_oauth_reader" and commit["useXet"] is False
+    folder = retouch["files"][0]["path"].rsplit("/", 1)[0]
+    assert re.fullmatch(r"corrections/Set/pair__fixed/\d{14}-jdoe", folder)
+    files = {f["path"].removeprefix(folder + "/"): bytes(f["bytes"]) for f in retouch["files"]}
+    assert list(files) == ["correction.json", "retouch.json", "retouch.bin"]
+    assert json.loads(files["correction.json"]) == {"dataset": "Set", "case": "pair/fixed", "structure": "liver_tumour", "kind": "retouch",
+                                                    "remark": {"id": "k1/o001", "text": "ask @someone"}, "note": "the mass\nis out", "by": "jdoe",
+                                                    "files": ["retouch.json", "retouch.bin"]}
+    assert json.loads(files["retouch.json"]) == {"shape": [1, 2, 2], "start": [3, 4, 5], "spacing": [1, 1, 2], "key": "k1", "remark": "o001"}
+    assert files["retouch.bin"] == bytes([0, 0, 0, 4, 0, 4, 0, 0])  # 16 bits a voxel, little-endian, as corrections.apply reads them
+    assert retouch["commitTitle"] == "Correct the reference of Set, case pair/fixed (liver tumour)"
+    description = retouch["commitDescription"]
+    assert "[pair/fixed](https://fidopt.io/#/reference/Set/pair__fixed)" in description and "> the mass\n> is out" in description
+    assert "ask @\u200bsomeone" in description and "- By: jdoe, on Hugging Face" in description and f"`{folder}/retouch.bin`" in description
+    assert upload["commitTitle"] == "Correct the reference of Set, case c2"
+    paths = [f["path"] for f in upload["files"]]
+    assert [p.rsplit("/", 1)[1] for p in paths] == ["correction.json", "labels.nii.gz"] and paths[0].startswith("corrections/Set/c2/")
+    assert json.loads(bytes(upload["files"][0]["bytes"]))["kind"] == "file" and bytes(upload["files"][1]["bytes"]) == b"nifti"
+    assert seen["urls"] == ["https://huggingface.co/datasets/fideus-labs/fidopt/discussions/1", "https://huggingface.co/datasets/fideus-labs/fidopt/discussions/2"]
+    # the corpus's correction pull requests, each where its path puts it and under its Hugging Face author
+    assert [(c["pr"], c["dataset"], c["slug"], c["status"], c["by"]) for c in seen["list"]] == [
+        (9, "Set", "c1", "merged", "jdoe"), (8, "Set", "c2", "open", "ann"), (7, "Other", "c9", "closed", "jdoe")]
+    table = seen["table"]
+    assert ">accepted<" in table and ">open<" in table and ">not accepted<" not in table and "Other" not in table
+    assert 'href="https://huggingface.co/datasets/fideus-labs/fidopt/discussions/9"' in table and "the &lt;b&gt;liver&lt;/b&gt;" in table
+    assert {r["name"]: (r["proposed"], r["accepted"], r["points"]) for r in seen["board"]} == {"jdoe": (2, 1, 30), "ann": (1, 0, 5)}
+    to_hub = [a for a in seen["asked"] if a[0].startswith("https://huggingface.co/")]
+    assert to_hub and all(token == "Bearer hf_oauth_reader" for _, token in to_hub)
+    assert all("hf_oauth_reader" not in token for address, token in seen["asked"] if not address.startswith("https://huggingface.co/"))
+    assert seen["unread"].startswith('<p class="small">The corrections cannot be read just now')
+    # without the app's client id: where to upload, and what
+    hand = seen["hand"]
+    assert re.search(r'href="https://huggingface.co/datasets/fideus-labs/fidopt/upload/main/corrections/Set/c2/\d{14}-reader"', hand)
+    assert "&quot;kind&quot;: &quot;file&quot;" in hand and "&quot;labels.nii.gz&quot;" in hand and "Correct the reference of Set, case c2" in hand
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_client_id(drawn_data):
+    """Without the OAuth app's client id the case's form shows how to open the pull request on Hugging Face, and the
+    workbench says that what is drawn stays on the page; with one, both ask for the sign-in first. Each says where the
+    correction goes and that the maintainers review it there. Nothing keeps a correction on the site's host any more."""
+    content = json.loads(drawn_data)
+    dataset, info = next((k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and s["cases"])
+    method = next(m for m, i in content["methods"].items() if i.get("task") == "segmentation")
+    content["scout"] = [{"key": "k1", "method": method, "dataset": dataset, "case": info["cases"][0], "task": "segmentation", "structure": "liver", "verdict": "defective",
+                         "summary": "s", "model": "m", "scout": "1", "prompt": "1", "volumes": [], "remarks": [
+                             {"id": "o001", "text": "the reference is off", "defect": "reference_error", "severity": "major", "confidence": 0.8, "views": [], "judge": {}, "region": True, "box": None}]}]
+    routes = [f"reference/{dataset}/{info['cases'][0].replace('/', '__')}", "retouch/k1/o001", f"dataset/{dataset}"]
+    alone, signing = site.drawn(json.dumps(content), routes), site.drawn(json.dumps({**content, "hf_client": "a-client-id"}), routes)
+    case, bench, page = (alone[r] for r in routes)
+    goes = "It goes to the corpus on Hugging Face, <a href=\"https://huggingface.co/datasets/fideus-labs/fidopt\" rel=\"noopener\">fideus-labs/fidopt</a>, as a pull request under your account."
+    assert goes in case and goes in bench and "The maintainers review it there; no score changes before they accept it." in case
+    assert 'id="correction-send">Show how to open it on Hugging Face</button>' in case and 'id="hf-sign-in"' not in case
+    assert "This copy of the site cannot open a pull request: what you draw stays on this page." in bench and 'id="bench-submit"' not in bench
+    assert 'id="corrections" data-dataset="' + dataset + '"' in page and "Pull requests on the corpus on Hugging Face." in page
+    for drawn in (signing[routes[0]], signing[routes[1]]):
+        assert 'id="hf-sign-in">Sign in with Hugging Face</button>' in drawn and goes in drawn and "Show how to open it" not in drawn
+    assert "Sign in before you draw" in signing[routes[1]]
+    for name in [*SCRIPTS, "../cli.py", "../site.py"]:  # the site's host keeps no correction: no record, no address for one
+        assert "proposal" not in (WEB / name).read_text().lower(), name
+    assert not (WEB.parent / "proposals.py").exists()
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")

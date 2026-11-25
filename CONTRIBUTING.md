@@ -160,20 +160,19 @@ model at all. Scout is not on PyPI: `pip install -e '.[scout]'` installs it at t
 
 Beside each report, `judge/` holds what a person needs to say whether Scout is right, for every error it stands behind:
 its place drawn three ways with its box, and the region around it at the image's own resolution. The site shows
-them, the published ones and this machine's, and `fidopt site OUT --serve PORT` takes what readers send: a page where a reader judges one remark at a time without being told whose
+them, the published ones and this machine's: a page where a reader judges one remark at a time without being told whose
 result it is, the reports on each method's and each dataset's page, and a workbench where the region is looked at
-and a reference retouched (a segmentation) or a target marked where it is off its source (a synthesis). What readers
-send is kept under `OUT/`: `votes.jsonl`, and `proposals/` for the corrections. `fidopt proposals OUT` lists them,
-`--settle ID accepted` records a decision and `--write ID FILE` puts a retouch back in its reference as an image on
-the case's grid. That file is a proposal still: the reference, its version and the scores that follow are the
-corpus's. With `--assist METHOD`, a prompted method ("Segmentation from prompts" in `PROTOCOL.md`) draws on the
-workbench from a reader's clicks or from the box of Scout's remark, in the session it is scored in.
+and a reference retouched (a segmentation) or a target marked where it is off its source (a synthesis).
+`fidopt site OUT --serve PORT` keeps the readers' votes in `OUT/votes.jsonl`. With `--assist METHOD`, a prompted
+method ("Segmentation from prompts" in `PROTOCOL.md`) draws on the workbench from a reader's clicks or from the box of
+Scout's remark, in the session it is scored in.
 
-A reader plays for points: one a remark settled, five a correction proposed, twenty more once it is accepted, and the
-"Contributors" page ranks the readers. A local `--serve` keeps the name a reader types. On fidopt.io a reader signs in
-with Hugging Face or GitHub: `fidopt/web/worker.mjs` is the site's Worker, which answers `/api/…` and leaves every other
-address to the static site. It keeps each account's answers in a D1 database (`fidopt/web/accounts.sql`) and no
-provider's token: the browser holds a session the Worker signed. It is off until `wrangler.jsonc` names the database
+A reader plays for points: one a remark settled, five a correction proposed, twenty more once it is accepted (a
+correction counts under its pull request's Hugging Face account), and the "Contributors" page ranks the readers. A
+local `--serve` keeps the name a reader types. On fidopt.io a reader signs in with Hugging Face or GitHub:
+`fidopt/web/worker.mjs` is the site's Worker, which answers `/api/…` and leaves every other address to the static site.
+It keeps each account's answers in a D1 database (`fidopt/web/accounts.sql`) and no provider's token: the browser
+holds a session the Worker signed. It is off until `wrangler.jsonc` names the database
 and the secrets, as the comment there says. The same page ranks who runs the benchmark, for the accounts that ask:
 `fidopt login KEY` (the key fidopt.io shows a signed-in account) makes each `fidopt run`, `score`, `tune` and `submit`
 report its command, its dataset and the number of cases named, and nothing else; `fidopt logout` stops it.
@@ -181,6 +180,26 @@ report its command, its dataset and the number of cases named, and nothing else;
 On the judging card, "Open the whole case in 3D" opens a remark's whole case in the site's viewer, without saying
 whose result it is. The local `--serve` hands the viewer the case's own files, the NIfTI ones the report names; a
 host without them says so.
+
+### Corrections of a reference
+
+A correction is a pull request on the corpus's dataset on Hugging Face, `fideus-labs/fidopt`, opened by the reader under
+their own Hugging Face account: the workbench's retouch or mask, or a file the reader made in their own tool, sent from
+a case's "Correct a reference" page. The page signs the reader in with Hugging Face in the browser (OAuth with PKCE,
+the app whose client id `FIDOPT_HF_CLIENT_ID` gives the site's build; its token stays in the tab and goes to
+huggingface.co alone) and opens one commit as a pull request, never on `main`, that adds
+`corrections/<dataset>/<case>/<id>/`: `correction.json` (the dataset, the case, the structure, the kind: `retouch`,
+`mask` or `file`, the remark of Scout it answers, the reader's note and Hugging Face name, the files beside it), and the
+correction: `<kind>.json` and `<kind>.bin` for the workbench's region (where it sits, and its labels, 16 bits a voxel),
+or the file as sent. A build without a client id says what to upload and where, for the reader to open the pull
+request on Hugging Face. The dataset's page and the case's list the corpus's correction pull requests: open, accepted
+(merged) or not accepted (closed).
+
+`fidopt corrections` lists the open ones with your own Hugging Face login, and `fidopt corrections --apply PR FILE`
+puts a pull request's retouch back in its reference (a mask on the source's grid) as an image on the case's grid, from
+the report of the result it was drawn on (`--truth` when that report names no reference). Accepting a correction is
+merging its pull request on Hugging Face and versioning the new reference in the corpus; the scores that follow are the
+corpus's to rescore. Nothing changes before.
 
 ### What is brought on the site
 

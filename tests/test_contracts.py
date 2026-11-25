@@ -1163,7 +1163,8 @@ def test_scout_sees_every_case_with_its_truth_and_its_scores():
 def test_what_a_reader_needs_is_kept_beside_a_report_and_a_retouch_goes_back_in_its_place():
     """For each error Scout stands behind, scout.readers keeps its place drawn three ways and the region around it, as
     the site's workbench reads it (web/bench.js): a header, the image, the reference's labels, the result's. A retouch
-    of that region, kept as the workbench sends it, is put back in the reference by proposals.write, voxel for voxel."""
+    of that region, in a pull request on the corpus as the workbench opens it, is put back in the reference by
+    corrections.apply, voxel for voxel."""
     import gzip
 
     try:
@@ -1173,7 +1174,7 @@ def test_what_a_reader_needs_is_kept_beside_a_report_and_a_retouch_goes_back_in_
     import SimpleITK as sitk
     from konfai_scout import InspectionCase
 
-    from fidopt import proposals, scout, site
+    from fidopt import corrections, scout, site
 
     with tempfile.TemporaryDirectory() as folder:
         top = Path(folder)
@@ -1210,15 +1211,18 @@ def test_what_a_reader_needs_is_kept_beside_a_report_and_a_retouch_goes_back_in_
         retouched[0, 0, :5] = 1024
         changed = int((retouched != drawn).sum())
         sent = json.dumps({"shape": head["shape"], "start": head["start"], "key": site.keyed(kept), "remark": "o001"}).encode()
-        out = top / "site"
-        (out / "proposals" / "Set" / "c1" / "p1").mkdir(parents=True)
-        (out / "proposals" / "Set" / "c1" / "p1" / "file.bin").write_bytes(len(sent).to_bytes(4, "little") + sent + retouched.tobytes())
-        (out / "proposals" / "index.jsonl").write_text(json.dumps({"id": "p1", "dataset": "Set", "case": "c1", "kind": "retouch", "file": "retouch.bin", "status": "proposed"}) + "\n")
-        with mock.patch.dict(os.environ, {"FIDOPT_RESULTS": str(top / "results")}):
-            written = sitk.ReadImage(str(proposals.write(out, "p1", top / "new.nii.gz")))
+        folder = "corrections/Set/c1/20261125T120000-reader"  # pull request 7, on a hub of folders
+        (top / "hub" / folder).mkdir(parents=True)
+        (top / "hub" / folder / "correction.json").write_text(json.dumps({"dataset": "Set", "case": "c1", "kind": "retouch", "files": ["retouch.json", "retouch.bin"]}))
+        (top / "hub" / folder / "retouch.json").write_bytes(sent)
+        (top / "hub" / folder / "retouch.bin").write_bytes(retouched.tobytes())
+        diff = "".join(f"diff --git a/{folder}/{name} b/{folder}/{name}\nnew file mode 100644\n--- /dev/null\n+++ b/{folder}/{name}\n@@ -0,0 +1 @@\n+...\n"
+                       for name in ("correction.json", "retouch.bin", "retouch.json"))
+        with mock.patch.dict(os.environ, {"FIDOPT_RESULTS": str(top / "results")}), mock.patch.object(corrections, "_diff", lambda pr: diff if pr == 7 else ""), \
+                mock.patch.object(corrections, "_download", lambda pr, path: top / "hub" / path if pr == 7 else 1 / 0):
+            written = sitk.ReadImage(str(corrections.apply(7, top / "new.nii.gz")))
         assert changed and int((sitk.GetArrayFromImage(written) != truth).sum()) == changed
         assert written.GetSpacing() == (1.0, 1.5, 2.0) and written.GetOrigin() == (-10.0, 5.0, 100.0)
-        assert proposals.settle(out, "p1", "accepted")["status"] == "accepted"
 
         # the workbench's assistant: a reader's clicks on that region become a step of the prompted contract
         import types
