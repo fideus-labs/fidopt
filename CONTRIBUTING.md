@@ -189,15 +189,20 @@ a case's "Correct a reference" page. The page signs the reader in with Hugging F
 the app whose client id `FIDOPT_HF_CLIENT_ID` gives the site's build; its token stays in the tab and goes to
 huggingface.co alone) and opens one commit as a pull request, never on `main`, that adds
 `corrections/<dataset>/<case>/<id>/`: `correction.json` (the dataset, the case, the structure, the kind: `retouch`,
-`mask` or `file`, the remark of Scout it answers, the reader's note and Hugging Face name, the files beside it), and the
-correction: `<kind>.json` and `<kind>.bin` for the workbench's region (where it sits, and its labels, 16 bits a voxel),
-or the file as sent. A build without a client id says what to upload and where, for the reader to open the pull
-request on Hugging Face. The dataset's page and the case's list the corpus's correction pull requests: open, accepted
+`mask` or `file`, the remark of Scout it answers, the reader's note and Hugging Face name, the files beside it; for a
+retouch, `base`, the revision of the published results whose region the reader drew on), and the correction:
+`<kind>.json` and `<kind>.bin` for the workbench's region (where it sits, and its labels, 16 bits a voxel), or the file
+as sent. A build without a client id says what to upload and where, for the reader to open the pull request on
+Hugging Face. The dataset's page and the case's list the corpus's correction pull requests: open, accepted
 (merged) or not accepted (closed).
 
 `fidopt corrections` lists the open ones with your own Hugging Face login, and `fidopt corrections --apply PR FILE`
 puts a pull request's retouch back in its reference (a mask on the source's grid) as an image on the case's grid, from
-the report of the result it was drawn on (`--truth` when that report names no reference). Accepting a correction is
+the report of the result it was drawn on, this machine's or a published one (`--truth` when that report names no
+reference). A pull request is a reader's data: every file of it is read at the one commit its branch points at, and its
+region is checked to lie in its image. A retouch writes only the voxels its reader changed against the region at its
+`base`, so that a correction accepted since keeps its own; one without a `base`, or whose region cannot be read there,
+is refused. Accepting a correction is
 merging its pull request on Hugging Face and versioning the new reference in the corpus; the scores that follow are the
 corpus's to rescore. Nothing changes before.
 

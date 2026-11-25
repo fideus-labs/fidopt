@@ -103,12 +103,14 @@ def keyed(folder: Path) -> str:
 def inspections(out: Path) -> list:
     """KonfAI Scout's reports as the site shows them: a result's verdict, and each error it wrote with the views it
     cites, copied to OUT/scout/. The published ones (published.reports), and this machine's beside its rows (scout.py),
-    read over them as its rows are. A report's folder is a case, or a case and one of its structures
-    (``<case>--<structure>``); a key names the result without saying whose it is, for a reader who judges a remark
-    blind."""
+    read over them as its rows are; ``revision``, the published results' revision a report was read at (None: this
+    machine's), which a retouch drawn on its region records as its base (corrections.apply). A report's folder is a
+    case, or a case and one of its structures (``<case>--<structure>``); a key names the result without saying whose it
+    is, for a reader who judges a remark blind."""
     found, seen = [], set()
     shutil.rmtree(out / "scout", ignore_errors=True)
-    for path in [p for root in (results(), published.reports()) if root for p in sorted(root.glob("*/*/*.scout/*/report.json"))]:
+    roots = [(results(), None), (published.reports(), published.revision())]  # the revision a published report is read at
+    for path, at in [(p, at) for root, at in roots if root for p in sorted(root.glob("*/*/*.scout/*/report.json"))]:
         report, folder = json.loads(path.read_text()), path.parent
         method, dataset = folder.parent.parent.name, folder.parent.name[:-6]
         case, _, structure = folder.name.partition("--")
@@ -136,7 +138,7 @@ def inspections(out: Path) -> list:
                             "confidence": o["confidence"], "views": [f"{key}-{v}.png" for v in views],
                             "judge": {m: f"{key}-{o['id']}-{m}.png" for m in shown}, "region": region.exists(), "box": o.get("box_mm")})
         conclusion = report.get("conclusion") or {}
-        found.append({"key": key, "method": method, "dataset": dataset, "case": case, "task": report["case"]["task"],
+        found.append({"key": key, "revision": at, "method": method, "dataset": dataset, "case": case, "task": report["case"]["task"],
                       "structure": structure or ", ".join((report["case"].get("labels") or {}).values()),
                       "verdict": conclusion.get("verdict"), "summary": conclusion.get("summary", ""),
                       "model": report["provider"].get("model"), "scout": report.get("scout_version"),

@@ -401,7 +401,8 @@ function benchAnswer(control) {
 
 // What was drawn, sent as a pull request on the corpus (scout.js, openCorrection): where the region sits as <kind>.json
 // and its labels as <kind>.bin, the bytes the workbench holds, beside the words. Once opened, what is on the stage is
-// the new starting point: nothing is left to lose.
+// the new starting point: nothing is left to lose. A retouch says the region it was drawn on, by the revision of the
+// published results that held it (`base`): corrections.apply writes only what changed against it.
 async function benchSend(form) {
   const state = pick("bench-state"), button = pick("bench-submit");
   if (!bench || !button || bench.sending || (!bench.changed && !bench.syn)) return;
@@ -413,7 +414,8 @@ async function benchSend(form) {
   state.textContent = "Opening the pull request…"; button.disabled = mine.sending = true;
   try {
     const url = await openCorrection({dataset: result.dataset, case: result.case, structure: result.structure || null, kind,
-                                      remark: {id: `${result.key}/${remark.id}`, text: remark.text}, note: form.elements.note.value}, files);
+                                      remark: {id: `${result.key}/${remark.id}`, text: remark.text}, note: form.elements.note.value,
+                                      ...(kind === "retouch" ? {base: result.revision ?? null} : {})}, files);  // the region drawn on: corrections.apply
     mine.first = sent; form.elements.note.value = "";
     if (mine.labels.every((v, i) => v === sent[i])) mine.strokes = [];
     state.innerHTML = `${opened(url)} <a href="#/scout">Judge another remark</a> or <a href="#/reference/${esc(result.dataset)}/${esc(slug(result.case))}">see the corrections of this case</a>.`;
