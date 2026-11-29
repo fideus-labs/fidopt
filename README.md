@@ -216,7 +216,7 @@ A registration app runs like the IMPACT-Reg presets:
 ```bash
 git clone https://github.com/fideus-labs/fidopt && cd fidopt
 python3 -m venv .venv && .venv/bin/pip install -e .
-# or the versions the tests run on, CPU PyTorch: pip install -r requirements.txt && pip install --no-deps -e .
+# or the versions the tests run on, CPU PyTorch: .venv/bin/pip install -r requirements.txt && .venv/bin/pip install --no-deps -e .
 export FIDOPT_DATA=/path/to/corpus      # built from the original datasets, see CONTRIBUTING.md
 fidopt verify                           # checks the corpus against the repository's checksums
 
