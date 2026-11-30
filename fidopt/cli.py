@@ -176,10 +176,12 @@ def main() -> None:
 
     scouting = argparse.ArgumentParser(add_help=False)  # KonfAI Scout on the scored outputs (scout.py), for run and tune
     scouting.add_argument("--scout", metavar="PROVIDER[:MODEL]",
-                          help="also inspect each scored output with KonfAI Scout (anthropic, openai, claude-code, codex or mock, "
-                               "the model after a colon); the reports go beside the rows, a test case's without its truth")
+                          help="also inspect each scored output with KonfAI Scout, through the method's KonfAI app when it has one "
+                               "(scout: its own model on this machine; anthropic, openai, claude-code, codex or mock, the model "
+                               "after a colon); the reports go beside the rows, a test case's without its truth")
     scouting.add_argument("--scout-allow-cloud", action="store_true", help="let Scout send images of the cases to a cloud API (refused otherwise)")
-    scouting.add_argument("--scout-max-calls", type=int, default=40, help="the calls an inspection may make to explore (default: 40)")
+    scouting.add_argument("--scout-depth", choices=["quick", "standard", "deep"], default="standard",
+                          help="how far an inspection looks: 10, 25 or 40 calls, deep reading each error again (default: standard)")
     scouting.add_argument("--scout-base-url", help="an OpenAI-compatible server for --scout openai (a local vision model)")
 
     p = commands.add_parser("run", help="Run a method on a dataset's cases and score it.", parents=[scouting])
@@ -282,7 +284,7 @@ def main() -> None:
     scout = None
     if getattr(a, "scout", None):
         from .scout import config
-        scout = config(a.scout, a.scout_allow_cloud, a.scout_max_calls, a.scout_base_url)
+        scout = config(a.scout, a.scout_allow_cloud, a.scout_depth, a.scout_base_url)
     if a.command == "datasets":
         from .corpus import descriptor, task
         listed = [{"name": name, "task": task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),

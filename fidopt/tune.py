@@ -107,8 +107,8 @@ def board(dataset: str, tries: dict[str, dict], pairs: list[str]) -> dict[str, d
 
 
 def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float, scout=None) -> dict:
-    """The configurations on the family's development pairs, ranked; with ``scout`` (a ScoutConfig) each one's outputs
-    are also inspected by KonfAI Scout, the reports beside its rows (scout.py)."""
+    """The configurations on the family's development pairs, ranked; with ``scout`` (the options scout.config made) each
+    one's outputs are also inspected by KonfAI Scout, the reports beside its rows (scout.py)."""
     from .run import app, applies, run  # the scorer's heavy imports, only when something runs
     for label, configuration in tries.items():  # refused before any run, not after the configurations before it ran
         if configuration.get("set") and not app(configuration["method"]):

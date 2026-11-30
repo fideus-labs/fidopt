@@ -415,12 +415,16 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     ``source``, read from that folder) case by case and kept under $FIDOPT_WORK, then the dataset is evaluated in
     one run and the rows written; a run interrupted before that resumes from the fields it kept, and a failed case is
     a row too. With ``images``, a case whose preview image is missing is run again and its row replaced: the image
-    and the scores of a result then come from one run. With ``scout`` (a ScoutConfig), each output is also inspected by
-    KonfAI Scout before it is discarded, its report beside the rows (scout.py), and a case without one is run again.
+    and the scores of a result then come from one run. With ``scout`` (the options scout.config made), each output is
+    also inspected by KonfAI Scout before it is discarded, through the method's app when it has one, its report
+    beside the rows (scout.py), and a case without one is run again.
     With ``again``, every case asked for runs again, its row and what an interrupted run kept of it dropped: the method
     may have changed since."""
     if not source and not applies(method, dataset):
         raise SystemExit(f"{method} does not apply to {dataset} (its method.json names the modalities and anatomy it takes)")
+    if scout:  # an inspection its runner cannot make is refused before the method runs
+        from .scout import ready
+        ready(method)
     path = results() / machine / method / f"{dataset}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     # a method and machine's rows carry on from what they published: a published case is not run again
@@ -504,6 +508,6 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         path.with_name(f"{dataset}.evaluation.yml").write_text(record)
     if scout and outputs:  # while the outputs exist, once the rows are written
         from .scout import inspect_outputs
-        inspect_outputs(dataset, outputs, {r["case"]: r for r in rows}, method, machine, scout)
+        inspect_outputs(dataset, outputs, method, machine, scout, gpu)
     shutil.rmtree(kept, ignore_errors=True)
     return path

@@ -1097,25 +1097,42 @@ def test_training_takes_no_test_development_held_out_or_avoided_case():
 
 def test_scout_sees_a_test_case_on_its_images_and_the_output_alone():
     """No truth reaches KonfAI Scout for a test case, whatever the case holds on disk; a development case's goes with it
-    (one of its dataset's development pairs, or a case of $FIDOPT_DEV that is not a test case). Each report has its counts
-    beside it. A fake Scout records what it is handed; without Scout, --scout stops before anything runs."""
+    (one of its dataset's development pairs, or a case of $FIDOPT_DEV that is not a test case). The inspection is the
+    method's app's (``konfai-apps inspect``): a fake runner records the files each flag hands it, a case by the folder
+    and the name of its first file; a method without an app goes to Scout's own command line, by its roles. Each report
+    has its counts beside it; an environment without Scout, or a runner that cannot inspect an app, stops --scout before
+    anything runs."""
+    import argparse
     import types
     from fidopt import scout
-    handed = {}
+    handed, able = {}, [True]
 
-    def inspect(case, chosen, out):
-        handed[case.name] = (set(case.inputs), case.evaluation)
-        out.mkdir(parents=True, exist_ok=True)
-        return case
+    def runner(arguments, **_):
+        if "export" in arguments:  # python -m konfai_scout.cli export REPORT --level counts --out FILE
+            Path(arguments[-1]).write_text(json.dumps({"level": arguments[arguments.index("--level") + 1], "verdict": "acceptable"}))
+        elif arguments[1:4] == ["-m", "konfai_scout.cli", "inspect"]:  # ... --task T --out OUT --input ROLE=FILE ...
+            roles = dict(arguments[at + 1].split("=", 1) for at, argument in enumerate(arguments) if argument == "--input")
+            Path(arguments[arguments.index("--out") + 1]).mkdir(parents=True)
+            first = Path(next(iter(roles.values())))
+            handed[f"{first.parent.name}/{first.name}"] = set(roles)
+        elif arguments[1] == "inspect" and "--help" not in arguments:  # konfai-apps inspect APP -o OUT ... FLAG FILES...
+            assert arguments[2] == "repository:App" and arguments[arguments.index("--gpu") + 1] == "0"  # the run's GPU
+            parser = argparse.ArgumentParser()
+            for flag in scout.FLAGS:
+                parser.add_argument(flag, dest=flag, action="append", nargs="+")  # a flag as often as it is given
+            given = {flag: groups for flag, groups in vars(parser.parse_known_args(arguments[3:])[0]).items() if groups}
+            for position, first in enumerate(map(Path, given["-i"][0])):  # the cases pair by position
+                (Path(arguments[arguments.index("-o") + 1]) / f"P{position:03d}").mkdir(parents=True)
+                files = {flag: [Path(group[position]).name for group in groups] for flag, groups in given.items()}
+                handed[f"{first.parent.name}/{first.name}"] = files | ({"labels": arguments[arguments.index("--labels") + 1]} if "--labels" in arguments else {})
+        return types.SimpleNamespace(returncode=0 if able[0] else 1)
 
-    fake = types.ModuleType("konfai_scout")
-    fake.InspectionCase = lambda kind, name, inputs, labels, evaluation: types.SimpleNamespace(name=name, inputs=inputs, evaluation=evaluation)
-    fake.inspect, fake.export = inspect, lambda report, level: {"level": level, "verdict": "acceptable", "counts": {}}
-    with tempfile.TemporaryDirectory() as folder, mock.patch.dict(sys.modules, konfai_scout=fake), \
+    with tempfile.TemporaryDirectory() as folder, mock.patch.object(scout.subprocess, "run", runner), \
+            mock.patch.object(scout, "app_of", lambda method: "repository:App"), \
             mock.patch.object(corpus, "REPOSITORY", Path(folder)), mock.patch.dict(os.environ, FIDOPT_RESULTS=f"{folder}/results", FIDOPT_WORK=folder):
         top = Path(folder)
         for name, info in {"Pairs": {"cases": ["t1"], "development": ["d1"]},
-                           "Organs": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed", "moving"]}},
+                           "Organs": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed", "moving"]}, "truth": {"labels": {"1": "liver"}}},
                            "Synth": {"task": "synthesis", "from": {"dataset": "Pairs", "source": "moving", "target": "fixed"}}}.items():
             (top / "datasets" / name).mkdir(parents=True)
             (top / "datasets" / name / "dataset.json").write_text(json.dumps(info))
@@ -1126,7 +1143,8 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone():
             for name in ("fixed", "moving"):
                 (top / case / "truth" / f"{name}_landmarks.csv").write_text("1,2,3\n")
         (top / "out.nii.gz").touch()
-        rows = {"t1": {"case": "t1", "tre": 1.0}, "d1": {"case": "d1", "tre": 2.0}, "d2": {"case": "d2", "tre": 3.0}}
+        options = scout.config("anthropic:claude-opus-5-5", True, "deep", None)
+        assert options == ["--provider", "anthropic", "--depth", "deep", "--model", "claude-opus-5-5", "--allow-cloud-images"]
 
         def seen(data, dataset, names, dev=True):
             handed.clear()
@@ -1134,27 +1152,39 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone():
                 if not dev:
                     del os.environ["FIDOPT_DEV"]
                 cases = corpus.cases(dataset, names)
-                done = scout.inspect_outputs(dataset, {case: top / "out.nii.gz" for case in cases}, rows, "m", "box", "a config")
+                done = scout.inspect_outputs(dataset, {case: top / "out.nii.gz" for case in cases}, "m", "box", options, "0")
             assert all(json.loads((done / case.slug / "counts.json").read_text())["level"] == "counts" for case in cases)
             return dict(handed)
 
-        images, truth = {"fixed", "moving", "field"}, {"fixed_mask", "fixed_labels", "moving_labels", "fixed_landmarks", "moving_landmarks"}
+        images = {"-i": ["fixed.nii.gz", "moving.nii.gz", "out.nii.gz"]}
+        truth = {"--gt": ["fixed_labels.nii.gz", "moving_labels.nii.gz", "fixed_landmarks.fcsv", "moving_landmarks.fcsv"], "--mask": ["fixed_mask.nii.gz"]}
         for dev in (True, False):  # the development pairs: $FIDOPT_DEV's, or the descriptor's without it
             found = seen("test", "Pairs", ["t1", "d1"], dev)
-            assert found["t1"] == (images, None) and found["d1"] == (images | truth, {"tre": 2.0})
+            assert found == {"t1/fixed.nii.gz": images, "d1/fixed.nii.gz": images | truth}
         found = seen("dev", "Pairs", ["d2", "t1"])
-        assert found["d2"] == (images | truth, {"tre": 3.0}) and found["t1"] == (images, None)
-        found = seen("test", "Organs", ["t1/fixed", "d1/moving"])
-        assert found["t1/fixed"] == ({"image", "prediction"}, None) and found["d1/moving"][0] == {"image", "prediction", "mask", "truth"}
+        assert found == {"d2/fixed.nii.gz": images | truth, "t1/fixed.nii.gz": images}
+        found = seen("test", "Organs", ["t1/fixed", "d1/moving"])  # the output is in the dataset's label ids: its names go with it
+        assert found["t1/fixed.nii.gz"] == {"-i": ["fixed.nii.gz", "out.nii.gz"], "labels": "1=liver"}
+        assert set(found["d1/moving.nii.gz"]) == {"-i", "--gt", "--mask", "labels"}
         found = seen("test", "Synth", ["t1", "d1"])  # the target is the pair's other image, outside truth/: kept out by its role
-        assert found["t1"] == ({"source", "synthetic"}, None) and found["d1"][0] == {"source", "synthetic", "mask", "target"}
+        assert found["t1/moving.nii.gz"] == {"-i": ["moving.nii.gz", "out.nii.gz"]}
+        assert found["d1/moving.nii.gz"] == {"-i": ["moving.nii.gz", "out.nii.gz"], "--gt": ["fixed.nii.gz"], "--mask": ["moving_mask.nii.gz"]}
         assert (top / "results/box/m/Organs.scout/t1__fixed/counts.json").exists()
-    with mock.patch.dict(sys.modules, konfai_scout=None):
-        try:
-            scout.config("mock", False, 40, None)
-            raise AssertionError("--scout ran without Scout")
-        except SystemExit as stopped:
-            assert ".[scout]" in str(stopped)
+        with mock.patch.object(scout, "app_of", lambda method: None):  # no app: Scout is told the roles itself
+            found = seen("test", "Pairs", ["t1", "d1"])
+        roles = {"fixed", "moving", "field"}
+        assert found == {"t1/fixed.nii.gz": roles, "d1/fixed.nii.gz": roles | {"fixed_mask", "fixed_labels", "moving_labels", "fixed_landmarks", "moving_landmarks"}}
+        scout.ready("m")  # its runner inspects
+        able[0] = False
+        for refused, said in ((lambda: scout.config("mock", False, "standard", None), "konfai-scout"), (lambda: scout.ready("m"), "konfai-apps inspect")):
+            try:
+                refused()
+                raise AssertionError("--scout ran where nothing can inspect")
+            except SystemExit as stopped:
+                assert said in str(stopped)
+        with mock.patch.object(scout, "app_of", lambda method: None):
+            scout.ready("m")  # without an app it goes to Scout's own command line: konfai-apps is not asked
+    assert scout.app_of("a_method_that_is_not_one") is None
 
 
 def test_a_case_scout_has_not_inspected_is_run_again():
