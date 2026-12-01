@@ -10,7 +10,8 @@ for Cell Science terms of use, no account).
 The fields of view are the 80 of the authors' file list for this structure (data/csvs/lamin_b1.csv of
 github.com/AllenCellModeling/pytorch_fnet, branch release_1, at the commit pinned), named after their CZI file. The
 archive is gzip, so it is read as one stream, checked against the ETag and size pinned; each case's CZI is kept in
-RAW and checked against its SHA-256 next time.
+RAW and checked against the SHA-256 source.json pins for the descriptor's cases (another case's is checked only as
+part of that archive).
 
 Each CZI (Zeiss spinning disk, 100x objective) holds one z-stack of several channels; the file list names, for each
 file, the bright-field channel and the target channel, and prepare.py checks them against the file's own metadata
@@ -104,13 +105,13 @@ elif sys.argv[1] == "--pin":
 else:
     import czifile
     raw, out, pins, table = Path(sys.argv[1]), Path(sys.argv[2]), json.loads(SOURCE.read_text()), fields()
-    missing = {pins[case]["member"]: case for case in names(sys.argv[3:]) if not (raw / f"{case}.czi").exists()}
+    missing = {table[case][0]: case for case in names(sys.argv[3:]) if not (raw / f"{case}.czi").exists()}
     if missing:
         stream(raw, missing)
     for case in names(sys.argv[3:]):
         path = raw / f"{case}.czi"
         with path.open("rb") as f:
-            if hashlib.file_digest(f, "sha256").hexdigest() != pins[case]["sha256"]:
+            if case in pins and hashlib.file_digest(f, "sha256").hexdigest() != pins[case]["sha256"]:
                 raise SystemExit(f"{case}: not the file pinned")
         with czifile.CziFile(path) as czi:
             root = ET.fromstring(czi.metadata())

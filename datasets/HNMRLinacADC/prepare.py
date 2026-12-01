@@ -1,10 +1,14 @@
 """Weekly ADC maps on the MR-Linac, head and neck: one folder a patient, from the figshare archive
-(DWI_Kinetics_anonymized_redo_output_RTSrenamed.zip of doi.org/10.6084/m9.figshare.22766783, 239 MB, CC BY 4.0).
+(DWI_Kinetics_anonymized_redo_output_RTSrenamed.zip of doi.org/10.6084/m9.figshare.22766783, 238,797,076 bytes, md5
+136c1cc07c589c7ef39f47111b7a170b, CC BY 4.0).
 
-    python prepare.py ARCHIVE OUT [PATIENT ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-ARCHIVE is the zip or its URL (https://ndownloader.figshare.com/files/42320160), from which only the patients asked
-for are read (all 30 by default). Needs pydicom, SimpleITK and numpy, and requests for the URL.
+The zip is read from its URL (https://ndownloader.figshare.com/files/42320160), without an account, by HTTP range
+requests: only the patients asked for, nothing kept in RAW. Its size is checked against the one pinned (the MD5 is
+figshare's, not checked) and zipfile checks each member's CRC. The pool is the archive's 30 patients but 2241361130
+(below). Needs pydicom, SimpleITK, numpy and requests.
 
 The archive holds, for each patient, one folder a session named by its (shifted) date: the ADC map as DICOM slices
 (ADCmap/) and one RT structure set whose file name starts with the session (BL, W1 to W6, PostRT). The baseline
@@ -27,6 +31,7 @@ patient with no structure on both sessions is skipped with a message (2241361130
 the third week on and no node).
 """
 import io
+import json
 import re
 import sys
 from pathlib import Path
@@ -38,6 +43,8 @@ import SimpleITK as sitk
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
 
+URL, SIZE = "https://ndownloader.figshare.com/files/42320160", 238797076
+SKIPPED = {"2241361130"}  # no structure on both sessions: no case
 WEEKS = ("W3", "W2", "W4")  # the moving session, in order of preference
 PRIMARY = {"fixed": "GTV_P_BL", "moving": "GTV_P_RD"}
 
@@ -97,16 +104,24 @@ def centre(array: np.ndarray, image: sitk.Image) -> list[float]:
     return list(image.TransformContinuousIndexToPhysicalPoint(np.argwhere(array).mean(0)[::-1].tolist()))
 
 
-def prepare(source: str, out: Path, patients: list[str]) -> None:
-    archive = open_zip(source)
-    sessions = {}  # patient -> session name -> (slice members, structure set member)
+def listing():
+    """The archive, and patient -> session name -> (slice members, structure set member)."""
+    archive = open_zip(URL, expires=5)  # figshare's signed links last 10 s
+    if archive.fp.raw.size != SIZE:
+        raise SystemExit(f"{URL} is not the archive pinned")
+    sessions = {}
     for member in archive.namelist():
         parts = member.split("/")
         if len(parts) == 5 and parts[3] == "ADCmap" and parts[4].endswith(".dcm"):
             sessions.setdefault(parts[1], {}).setdefault(parts[2], ([], []))[0].append(member)
         elif len(parts) == 4 and parts[3].endswith(".dcm"):
             sessions.setdefault(parts[1], {}).setdefault(parts[2], ([], []))[1].append(member)
-    for patient in patients or sorted(sessions):
+    return archive, sessions
+
+
+def prepare(out: Path, patients: list[str]) -> None:
+    archive, sessions = listing()
+    for patient in patients:
         named = {re.match(r"[A-Za-z]+\d?", s[1][0].split("/")[-1])[0]: s for s in sessions[patient].values()}
         week = next(w for w in WEEKS if w in named)
         found, images = {}, {}
@@ -139,4 +154,9 @@ def prepare(source: str, out: Path, patients: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    prepare(sys.argv[1], Path(sys.argv[2]), sys.argv[3:])
+    if sys.argv[1] == "--pool":
+        for patient in listing()[1].keys() - SKIPPED:
+            (Path(sys.argv[2]) / patient).mkdir(parents=True, exist_ok=True)
+    else:
+        info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+        prepare(Path(sys.argv[2]), sys.argv[3:] or info["cases"] + info["development"])

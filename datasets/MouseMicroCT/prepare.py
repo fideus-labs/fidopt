@@ -1,12 +1,14 @@
 """Rosenhain mouse micro-CT: one folder a mouse, from the two archives of figshare collection 4224377
 (1_nativeCTdata.zip of article 7058615, 2_contrast-enhancedCTdata_modified.zip of article 7058618).
 
-    python prepare.py NATIVE CONTRAST OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-NATIVE and CONTRAST are the two archives (4.5 and 4.4 GB) or their URLs (https://ndownloader.figshare.com/files/12981293
-and https://ndownloader.figshare.com/files/13329248), from which only the scans asked for are read, by HTTP range
-requests. A case is native_M01 to native_M20 or contrast_M01 to contrast_M08, all 28 by default. Uses SimpleITK and
-numpy, and requests for the URLs.
+The two archives (4,495,345,483 and 4,363,017,681 bytes, https://ndownloader.figshare.com/files/12981293 and
+https://ndownloader.figshare.com/files/13329248) are read from figshare by HTTP range requests, without an account, only
+the scans asked for, nothing to RAW: their sizes are checked against the ones pinned and zipfile checks each member's
+CRC. A case is native_M01 to native_M20 or contrast_M01 to contrast_M08; the pool is the 28. Uses SimpleITK, numpy and
+requests.
 
 A case is one mouse: its first scan is the fixed image and its last the moving one, in the order of the time each folder
 is named after (<mouse>_<time>, -001h to 240h). Of a scan it keeps the 0.28 mm image, the grid the organs were drawn on
@@ -20,6 +22,7 @@ the cassette and its fiducials, checked to hold the organs; three native Bed map
 0.07 mm grid over the same field and are brought onto the image's by nearest neighbour. Contrast-enhanced M09 and M10,
 scanned once, have no pair.
 """
+import json
 import shutil
 import sys
 import tempfile
@@ -35,6 +38,8 @@ LABELS = {"Liver": 1, "Heart": 2, "Lung": 3, "Trachea": 4, "Spleen": 5, "Kidneys
           "Bladder": 9, "Bone": 10}  # the liver first: the corpus aligns a pair on the centres of label 1
 APART = {"Tumor": "tumour", "Muscle": "thigh"}  # a set of their own, label 1
 ROOTS = {"native": "1_nativeCTdata", "contrast": "2_contrast-enhancedCTdata"}
+ARCHIVES = {"native": ("https://ndownloader.figshare.com/files/12981293", 4495345483),
+            "contrast": ("https://ndownloader.figshare.com/files/13329248", 4363017681)}  # figshare file, size
 sitk.ProcessObject_SetGlobalWarningDisplay(False)  # ITK warns that Analyze is deprecated on every file it reads
 
 
@@ -82,10 +87,20 @@ def scan(zip_, folder: str, side: str, out: Path, names: set[str]) -> str:
     return f"{Path(folder).name} ({Path(organ).name}: {', '.join(sorted(n for n in found.values() if n != 'unclassified'))})"
 
 
-sources, out = dict(zip(ROOTS, sys.argv[1:3])), Path(sys.argv[3])
-zips = {kind: open_zip(source) for kind, source in sources.items()}
-cases = sys.argv[4:] or [f"native_M{i:02d}" for i in range(1, 21)] + [f"contrast_M{i:02d}" for i in range(1, 9)]
-for case in cases:
+POOL = [f"native_M{i:02d}" for i in range(1, 21)] + [f"contrast_M{i:02d}" for i in range(1, 9)]
+if sys.argv[1] == "--pool":
+    for name in POOL:
+        (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
+out = Path(sys.argv[2])
+zips = {}
+for kind, (url, size) in ARCHIVES.items():
+    zips[kind] = open_zip(url, expires=5)  # figshare's signed links last 10 s
+    if zips[kind].fp.raw.size != size:
+        raise SystemExit(f"{url} is not the archive pinned")
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+for case in sys.argv[3:] or info["cases"] + info["development"]:
     kind, mouse = case.split("_")
     zip_, names = zips[kind], set(zips[kind].namelist())
     folders = {n.split("/")[1] for n in names if n.startswith(f"{ROOTS[kind]}/{mouse}_")}

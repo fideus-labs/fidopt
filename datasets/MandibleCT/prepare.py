@@ -1,13 +1,15 @@
 """Mandibular CT Dataset Collection (figshare 6167726, CC BY 4.0): one folder a patient, the CT and the mandible as
 outlined by clinical expert a.
 
-    python prepare.py --pool OUT          one empty folder a case, for fidopt draw
-    python prepare.py OUT [CASE ...]      the cases named, by default the descriptor's test cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The deposit (version 6) holds ten head and neck CTs as NRRD, Mandibular Datasets.zip/Mandibular Datasets/Pat <n>
 Block.nrrd, and each mandible as drawn slice by slice in MeVisLab by two experts, a and b, as contours (CSOs.zip) and
-as their surfaces, STLs.zip/STLs/Pat <n><a|b>.stl. Only the members of a case are read, by HTTP range requests. A case
-is named after its patient (Pat_9n).
+as their surfaces, STLs.zip/STLs/Pat <n><a|b>.stl. Only the members of a case are read, by HTTP range requests,
+without an account: each zip's size is checked against the one pinned (Mandibular Datasets.zip 604,725,075 bytes,
+STLs.zip 24,281,610 bytes; the MD5s are figshare's, not checked) and zipfile checks each member's CRC. A case is named
+after its patient (Pat_9n); the pool is the ten. A CT is kept in RAW while it is read.
 
 - image.nii.gz: the NRRD's voxels and header as delivered, in Hounsfield units.
 - labels.nii.gz: 1 the mandible, expert a's surface turned back into the voxels it encloses. MeVisLab takes a NRRD's
@@ -31,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
 
 FILES = "https://ndownloader.figshare.com/files/{}"
-IMAGES, STLS = "11155796", "13051178"  # Mandibular Datasets.zip, STLs.zip of version 6
+IMAGES, STLS = ("11155796", 604725075), ("13051178", 24281610)  # Mandibular Datasets.zip, STLs.zip of version 6: size
 
 
 def voxels(stl: str, image: sitk.Image) -> np.ndarray:
@@ -53,7 +55,14 @@ def voxels(stl: str, image: sitk.Image) -> np.ndarray:
     return mask
 
 
-images, stls = open_zip(FILES.format(IMAGES)), open_zip(FILES.format(STLS))
+def archive(file: str, size: int):
+    zip = open_zip(FILES.format(file), expires=5)  # figshare's signed links last 10 s
+    if zip.fp.raw.size != size:
+        raise SystemExit(f"figshare file {file} is not the archive pinned")
+    return zip
+
+
+images, stls = archive(*IMAGES), archive(*STLS)
 patients = sorted(re.fullmatch(r"Mandibular Datasets/Pat (\w+) Block\.nrrd", m)[1] for m in images.namelist() if m.endswith(".nrrd"))
 assert len(patients) == 10, "the deposit changed"
 
@@ -62,12 +71,14 @@ if sys.argv[1] == "--pool":
         (Path(sys.argv[2]) / f"Pat_{patient}").mkdir(parents=True, exist_ok=True)
     sys.exit()
 
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+raw.mkdir(parents=True, exist_ok=True)
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-for case in sys.argv[2:] or info["cases"] + info.get("development", []):
+for case in sys.argv[3:] or info["cases"] + info.get("development", []):
     patient = case.removeprefix("Pat_")
-    folder = Path(sys.argv[1]) / case
+    folder = out / case
     folder.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(suffix=".nrrd") as file:
+    with tempfile.NamedTemporaryFile(suffix=".nrrd", dir=raw) as file:
         file.write(images.read(f"Mandibular Datasets/Pat {patient} Block.nrrd")), file.flush()
         image = sitk.ReadImage(file.name)
     sitk.WriteImage(image, str(folder / "image.nii.gz"), True)

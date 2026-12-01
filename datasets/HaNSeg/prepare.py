@@ -1,15 +1,13 @@
 """HaN-Seg (zenodo.org/records/7442914, version 1.0, CC BY-NC-ND 4.0): one folder a patient, its planning CT and its
 organs at risk as one label map.
 
-    python prepare.py --pool OUT                  one empty folder a case, for fidopt draw
-    python prepare.py OUT [CASE ...]              the cases named, by default the descriptor's test and development cases
-    HANSEG_ZIP=HaN-Seg.zip python prepare.py ...  the same from a local copy of the zip, whole or holding at least
-                                                  the members read (Zenodo serves each connection at about 80 KB/s)
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The deposit is one zip of 4.9 GB (MD5 c3d3070de3034933a63031b73b9cf0fc): HaN-Seg/set_1/case_NN/ holds the CT
 (case_NN_IMG_CT.nrrd), the T1 MR (case_NN_IMG_MR_T1.nrrd, on its own grid, not registered to the CT) and one binary
 mask an organ at risk on the CT's grid (case_NN_OAR_<name>.seg.nrrd). Only a case's CT and masks are read from the
-zip, by HTTP range requests of 8 MB (about 120 MB a case); the MR is not used.
+zip, by HTTP range requests of 8 MB (about 120 MB a case), nothing to RAW; the MR is not used.
 
 - ct.nrrd: the deposit's file byte for byte, in Hounsfield units (clipped at 3000 by the provider).
 - labels.nii.gz: the 30 masks as one label map, the values of LABELS (the masks do not overlap; the script checks).
@@ -21,7 +19,6 @@ Needs SimpleITK, numpy and requests.
 """
 import io
 import json
-import os
 import sys
 import tempfile
 import zipfile
@@ -42,12 +39,8 @@ LABELS = ["A_Carotid_L", "A_Carotid_R", "Arytenoid", "Bone_Mandible", "Brainstem
 LEFT_OUT = {"case_19"}
 
 SIZE = 4938848306  # the record's file, MD5 c3d3070de3034933a63031b73b9cf0fc; zipfile checks each member's CRC
-if local := os.environ.get("HANSEG_ZIP"):
-    assert os.path.getsize(local) == SIZE, "not the deposit's zip"
-    deposit = zipfile.ZipFile(local)
-else:
-    assert Remote(DEPOSIT).size == SIZE, "the deposit changed"
-    deposit = zipfile.ZipFile(io.BufferedReader(Remote(DEPOSIT), 1 << 23))  # 8 MB a request: a CT in a few
+assert Remote(DEPOSIT).size == SIZE, "the deposit changed"
+deposit = zipfile.ZipFile(io.BufferedReader(Remote(DEPOSIT), 1 << 23))  # 8 MB a request: a CT in a few
 cases = sorted({m.split("/")[2] for m in deposit.namelist() if m.startswith("HaN-Seg/set_1/case_")})
 assert len(cases) == 42, "the deposit changed"
 
@@ -57,8 +50,8 @@ if sys.argv[1] == "--pool":
     sys.exit()
 
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-for case in sys.argv[2:] or info["cases"] + info["development"]:
-    folder, member = Path(sys.argv[1]) / case, f"HaN-Seg/set_1/{case}/{case}"
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    folder, member = Path(sys.argv[2]) / case, f"HaN-Seg/set_1/{case}/{case}"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "ct.nrrd").write_bytes(deposit.read(f"{member}_IMG_CT.nrrd"))
     ct = sitk.ReadImage(str(folder / "ct.nrrd"))

@@ -1,14 +1,13 @@
 """Longitudinal-CT: one folder a patient, from the dataset's archive (Longitudinal_CT_v3.zip, version 3 of the FDAT
-record, https://doi.org/10.57754/FDAT.qe950-g4h94).
+record, https://doi.org/10.57754/FDAT.qe950-g4h94, 51,047,900,775 bytes), read by HTTP ranges.
 
-    python prepare.py ARCHIVE OUT [PATIENT ...]
-    TOTALSEG/venv/bin/python prepare.py --labels OUT PATIENT ...      then the organs on both images
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --labels OUT [CASE ...]   then their labels, by ../segment.py
 
-ARCHIVE is the downloaded zip (51 GB) or its address on the record,
-https://fdat.uni-tuebingen.de/api/records/qe950-g4h94/files/Longitudinal_CT_v3.zip/content: the zip stores the images
-uncompressed, so it is then read by ranges and only the patients asked are downloaded (about 130 MB each). The
-patients are by default the 30 of the provider's test split (data_split.json) and the ten development patients,
-drawn from its training split.
+The zip stores the images uncompressed, so only the patients asked are downloaded (about 130 MB each), nothing to RAW.
+The pool is the archive's 300 patients, the provider's train, val and test splits (data_split.json). The test cases are
+29 of the 30 of its test split, the development patients drawn from its training split.
 
 The baseline is the fixed image, the follow-up the moving one: the first acquisition volume of each (_img_00). A
 second or third volume (another body region, such as a dedicated head and neck scan, in about one study in ten) is left
@@ -25,17 +24,16 @@ descriptor). The CSV's other centres (cog_propagated, cog_backpropagated) were c
 registration and are not used; nor are the follow-up JSON files, which hold the propagated centre wherever there is
 one. A patient with no lesion matched at both times gets no landmark file and keeps its labels.
 
-The labels are TotalSegmentator's (task total, as datasets/segment.py runs it) on each image, in overlapping parts along
-the body: a whole-body scan holds up to 116 million voxels at TotalSegmentator's 1.5 mm (31fefc0e57), and a part of 20
-million is what 10 GB of memory holds. The parts overlap by 30 mm, the margin of TotalSegmentator's own split
-(force_split, in three parts), and each slice takes its labels from the part it is central in.
+The labels are TotalSegmentator's (task total) on each image, made by the third line through ../segment.py, its KonfAI
+app, which reads a whole-body scan by patches. The test cases' recorded labels were made by TotalSegmentator itself in
+overlapping parts along the body, 20 million voxels at its 1.5 mm (a whole-body scan holds up to 116 million,
+31fefc0e57), overlapping by 30 mm, each slice taking its labels from the part it is central in.
 
-It uses requests to read the record, and SimpleITK and TotalSegmentator (datasets/segment_setup.sh) for the labels.
+It uses requests to read the record, and SimpleITK and konfai-apps for the labels.
 """
 import csv
 import io
 import json
-import math
 import shutil
 import sys
 from pathlib import Path
@@ -43,9 +41,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
 
-DEVELOPMENT = [  # drawn from the provider's training split (fidopt draw --development 10)
-    "a666587afd", "f899139df5", "158f3069a4", "a3458cbbcc", "069059b7ef", "7e7757b1e1", "34ed066df3", "3def184ad8", "d2490f048d", "914b62192c"]
-PART = 20e6  # voxels at 1.5 mm in a part of an image, margins included
+URL = "https://fdat.uni-tuebingen.de/api/records/qe950-g4h94/files/Longitudinal_CT_v3.zip/content"
+SIZE = 51047900775
 
 
 def landmarks(rows: list[dict]) -> tuple[str, str]:
@@ -54,10 +51,17 @@ def landmarks(rows: list[dict]) -> tuple[str, str]:
     return tuple("".join(f"{r['lesion_id']} {r[column].strip()}\n" for r in matched) for column in ("cog_bl", "cog_fu"))
 
 
-def main(source: str, out: Path, patients: list[str]) -> None:
-    archive = open_zip(source, expires=45)  # the record's storage link lasts 60 s, and it allows 500 requests a while
-    patients = patients or json.loads(archive.read("data_split.json"))["test"] + DEVELOPMENT
-    for patient in patients:
+def main(pool: bool, out: Path, patients: list[str]) -> None:
+    archive = open_zip(URL, expires=45)  # the record's storage link lasts 60 s, and it allows 500 requests a while
+    if archive.fp.raw.size != SIZE:
+        raise SystemExit("Longitudinal_CT_v3.zip is not the archive pinned")
+    if pool:  # a patient's CSV, in each of the three splits
+        for item in archive.namelist():
+            if item.startswith("inputsTr/") and item.endswith(".csv"):
+                (out / Path(item).stem).mkdir(parents=True, exist_ok=True)
+        return
+    info = json.loads((Path(__file__).resolve().parent / "dataset.json").read_text())
+    for patient in patients or info["cases"] + info["development"]:
         folder = out / patient
         folder.mkdir(parents=True, exist_ok=True)
         rows = list(csv.DictReader(io.TextIOWrapper(archive.open(f"inputsTr/{patient}.csv"), encoding="utf-8")))
@@ -72,39 +76,9 @@ def main(source: str, out: Path, patients: list[str]) -> None:
         print(patient, landmarks(rows)[0].count("\n"), "lesions", flush=True)
 
 
-def labels(out: Path, patients: list[str]) -> None:
-    import tempfile
-    import numpy as np
-    import SimpleITK as sitk
-    from totalsegmentator.python_api import totalsegmentator
-    for patient in patients:
-        for side in ("fixed", "moving"):
-            target = out / patient / f"{side}_labels.nii.gz"
-            if target.exists():
-                continue
-            image = sitk.ReadImage(str(out / patient / f"{side}_CT.nii.gz"))
-            (nx, ny, nz), (sx, sy, sz) = image.GetSize(), image.GetSpacing()
-            margin = math.ceil(30 / sz)
-            core = max(1, int(PART * 1.5 ** 3 / (nx * sx * ny * sy * sz)) - 2 * margin)
-            step = math.ceil(nz / math.ceil(nz / core))  # parts of one size
-            found = np.zeros((nz, ny, nx), np.uint16)
-            for start in range(0, nz, step):
-                low, end, high = max(0, start - margin), min(nz, start + step), min(nz, start + step + margin)
-                with tempfile.TemporaryDirectory() as work:
-                    sitk.WriteImage(image[:, :, low:high], f"{work}/part.nii.gz")
-                    totalsegmentator(f"{work}/part.nii.gz", f"{work}/labels.nii.gz", ml=True, task="total", quiet=True,
-                                     nr_thr_saving=1)
-                    part = sitk.GetArrayFromImage(sitk.ReadImage(f"{work}/labels.nii.gz"))
-                assert part.shape == (high - low, ny, nx), patient
-                found[start:end] = part[start - low:end - low]
-            result = sitk.GetImageFromArray(found)
-            result.CopyInformation(image)
-            sitk.WriteImage(result, str(target), True)
-            print(patient, side, math.ceil(nz / step), "parts", len(np.unique(found)) - 1, "labels", flush=True)
-
-
-if __name__ == "__main__":  # TotalSegmentator starts worker processes, which import this file again
+if __name__ == "__main__":
     if sys.argv[1] == "--labels":
-        labels(Path(sys.argv[2]), sys.argv[3:])
+        from segment import labels
+        labels(Path(__file__).resolve().parent, "total", {"fixed": "fixed_CT.nii.gz", "moving": "moving_CT.nii.gz"})
     else:
-        main(sys.argv[1], Path(sys.argv[2]), sys.argv[3:])
+        main(sys.argv[1] == "--pool", Path(sys.argv[2]), sys.argv[3:])

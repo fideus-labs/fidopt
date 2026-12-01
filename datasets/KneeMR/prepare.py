@@ -1,13 +1,13 @@
 """OAIZIB-CM: one folder a pair of subjects, from the dataset's four archives (imagesTr, imagesTs, labelsTr,
-labelsTs .zip; huggingface.co/datasets/YongchengYAO/OAIZIB-CM, the same files as zenodo.org/records/14934086):
+labelsTs .zip of huggingface.co/datasets/YongchengYAO/OAIZIB-CM at the revision pinned, no account, the same files as
+zenodo.org/records/14934086), read by HTTP ranges.
 
-    python prepare.py hf OUT [PAIR ...]        the archives read from Hugging Face at revision d2af7ab, no account
-    python prepare.py FOLDER OUT [PAIR ...]    FOLDER holds the four archives
-    python prepare.py hf OUT --list            the pairs, none written
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-Every pair is printed, and the PAIRs named are written, by default the descriptor's test and development cases. From
-Hugging Face only the files of those subjects are read out of the archives (HTTP range requests, about 25 MB a
-subject), not the 12.6 GB of the dataset.
+The pool is the 253 pairs below. Only the files of the subjects asked for are read out of the archives (about 25 MB a
+subject), not the 12.6 GB of the dataset, nothing to RAW: the archives' sizes are checked against the ones pinned and
+zipfile checks each member's CRC.
 
 The pair is the sagittal 3D DESS MR of the right knee of two subjects of the Osteoarthritis Initiative at baseline,
 each on its own grid, with the dataset's labels: 1 femur, 2 femoral cartilage, 3 tibia, 4 medial and 5 lateral tibial
@@ -19,29 +19,26 @@ fixed first (oaizib_017 and oaizib_358 make 017_358).
 The files are copied byte for byte, renamed fixed.nii.gz, fixed_labels.nii.gz, moving.nii.gz and
 moving_labels.nii.gz. A pair stops with an error when a label map is not on its image's grid, lacks one of the five
 labels, or does not sit where a right knee puts it (the femur above the tibia, the medial tibial cartilage on the
-patient's left of the lateral one). Uses SimpleITK and huggingface_hub.
+patient's left of the lateral one). Uses SimpleITK and requests.
 """
 import hashlib
 import json
 import shutil
 import sys
-import zipfile
 from pathlib import Path
 
 import numpy as np
 import SimpleITK as sitk
 
-source, out = sys.argv[1], Path(sys.argv[2])
-only = [a for a in sys.argv[3:] if a != "--list"]
-REVISION = "d2af7abff1e9bb85212bdd70e11d60bbb21939fa"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import open_zip
 
-if source == "hf":
-    from huggingface_hub import HfFileSystem
-    hub = HfFileSystem()
-    archive = lambda name: zipfile.ZipFile(hub.open(f"datasets/YongchengYAO/OAIZIB-CM@{REVISION}/{name}.zip", "rb", block_size=1 << 22))
-else:
-    archive = lambda name: zipfile.ZipFile(Path(source) / f"{name}.zip")
-archives = {name: archive(name) for name in ("imagesTr", "imagesTs", "labelsTr", "labelsTs")}
+URL = "https://huggingface.co/datasets/YongchengYAO/OAIZIB-CM/resolve/d2af7abff1e9bb85212bdd70e11d60bbb21939fa/{}.zip"
+SIZES = {"imagesTr": 10032464145, "imagesTs": 2544663978, "labelsTr": 57538129, "labelsTs": 14122969}
+
+archives = {name: open_zip(URL.format(name), expires=600) for name in SIZES}  # the Hub answers with a signed link that expires
+if any(archives[name].fp.raw.size != size for name, size in SIZES.items()):
+    raise SystemExit("the archives are not the ones pinned")
 members = {}  # subject -> (image member, labels member)
 for split in ("Tr", "Ts"):
     for member in archives[f"labels{split}"].namelist():
@@ -70,11 +67,14 @@ def sound(path: Path) -> bool:
 
 subjects = sorted(members, key=lambda s: hashlib.sha256(f"2026:KneeMR:{s}".encode()).hexdigest())
 pairs = {f"{f[-3:]}_{m[-3:]}": (f, m) for f, m in zip(subjects[::2], subjects[1::2])}
-print(*pairs, sep="\n")
-if "--list" in sys.argv:
+if sys.argv[1] == "--pool":
+    for name in pairs:
+        (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     sys.exit()
+
+out = Path(sys.argv[2])
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-for name in only or info["cases"] + info["development"]:
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     (out / name).mkdir(parents=True, exist_ok=True)
     for side, subject in zip(("fixed", "moving"), pairs[name]):
         (images, image), (labels, label) = members[subject]

@@ -1,7 +1,7 @@
 """SAROS: one folder a CT, the image as the provider's script makes it and its body regions, from TCIA.
 
-    python prepare.py --list                 the cases: name, pool (test or development), region, collection, patient
-    python prepare.py RAW OUT CASE ...       RAW keeps the downloads, OUT gets one folder a case
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 SAROS (doi.org/10.25737/SZ96-ZG60) is an analysis result: label maps for 900 CT series that 28 TCIA collections
 already held. Its page gives the label maps as one zip (91,193,563 bytes, md5 fe60a8c0f7616785111db3d93cf7b4e1; read
@@ -34,13 +34,14 @@ The pool, so that every image is under an open licence and none is held twice:
   KiTSCT's 13 new cases);
 - one series a patient, the first by case name (18 series are a patient's second or third);
 - no case whose label map is off its image's grid (BROKEN).
-The test pool is what is left of the provider's test split, the development pool what is left of its five folds;
-the provider put a patient's series in one split.
+The pool holds the provider's test split and its five folds: the test cases are what is left of its test split, the
+development cases come from its folds; the provider put a patient's series in one split. RAW keeps the downloads.
 
 Needs SimpleITK, numpy and requests.
 """
 import csv
 import io
+import json
 import sys
 import urllib.request
 from pathlib import Path
@@ -104,16 +105,16 @@ def resampled(image: sitk.Image, thickness: float = 5.0) -> sitk.Image:
 
 def main() -> None:
     cases = pool()
-    if sys.argv[1:] == ["--list"]:
-        for name, row in cases.items():
-            print(name, "test" if row["split"] == "test" else "development", row["anatomic_region"], row["tcia_collection"],
-                  row["tcia_case_id"], sep="\t")
+    if sys.argv[1] == "--pool":
+        for name in cases:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
         return
     raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+    info = json.loads((Path(__file__).parent / "dataset.json").read_text())
     archive = open_zip(raw / "labels.zip" if (raw / "labels.zip").exists() else f"{SITE}{LABELS}.zip")
-    for name in sys.argv[3:]:
+    for name in sys.argv[3:] or info["cases"] + info["development"]:
         if name not in cases:
-            raise SystemExit(f"{name}: not a case of this dataset (--list)")
+            raise SystemExit(f"{name}: not a case of this dataset (--pool)")
         uid = cases[name]["tcia_series_instance_uid"]
         reader = sitk.ImageSeriesReader()
         reader.SetFileNames(reader.GetGDCMSeriesFileNames(str(tcia_series(raw, uid)), uid))

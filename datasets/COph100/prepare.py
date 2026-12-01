@@ -1,12 +1,15 @@
-"""COph100: one folder an eye, its first and last sessions, from the dataset's archive (COph100.zip, 128 MB, md5
-9b31a61ccc6b5093a5d1d6b3eb7c0f2d, https://ndownloader.figshare.com/files/51235925) and the images of RIDIRP, the
-collection COph100 was picked from (images.zip, 2.7 GB, md5 6aed2fa62d7dec513d931b34520c678d,
+"""COph100: one folder an eye, its first and last sessions, from the dataset's archive (COph100.zip, 128,066,919 bytes,
+md5 9b31a61ccc6b5093a5d1d6b3eb7c0f2d, https://ndownloader.figshare.com/files/51235925) and the images of RIDIRP, the
+collection COph100 was picked from (images.zip, 2,692,475,985 bytes, md5 6aed2fa62d7dec513d931b34520c678d,
 https://ndownloader.figshare.com/files/43152595).
 
-    python prepare.py COPH100 IMAGES OUT [EYE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-COPH100 and IMAGES are the two zips or their URLs, from which only the eyes asked for are read, by HTTP range requests:
-by default the 56 of the pool. Uses SimpleITK and numpy, and requests for the URLs.
+Both zips are read from figshare by HTTP range requests, without an account, only the members of the eyes asked for:
+their sizes are checked against the ones pinned (the MD5s are figshare's, not checked) and zipfile checks each member's
+CRC. Nothing is kept in RAW but a photograph while it is decoded. The pool is the 56 cases below, one eye an infant,
+from COph100.zip's member list. Uses SimpleITK, numpy and requests.
 
 COph100 holds 100 eyes of 56 infants (folders 003 and 003-1: the two eyes of infant 003), each image a LabelMe file
 of its ten points, numbered alike in every session of the eye. The image a LabelMe file embeds is LabelMe's own
@@ -38,11 +41,20 @@ import SimpleITK as sitk
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
 
+COPH100 = "https://ndownloader.figshare.com/files/51235925", 128066919
+IMAGES = "https://ndownloader.figshare.com/files/43152595", 2692475985
 NUMBER = {"050_M_GA32_BW1790_PA41_DG0_PF0_D1_S03_3": {2: "3"}}  # a file's point numbered as another: its number
 WRONG = {"051-1": 10}  # a point placed elsewhere in one of the case's two images: left out
 
 
-points, images, out = open_zip(sys.argv[1]), open_zip(sys.argv[2]), Path(sys.argv[3])
+def archive(url: str, size: int):
+    zip = open_zip(url, expires=5)  # figshare's signed links last 10 s
+    if zip.fp.raw.size != size:
+        raise SystemExit(f"{url} is not the archive pinned")
+    return zip
+
+
+points = archive(*COPH100)
 files = defaultdict(list)  # eye -> its LabelMe files
 for name in points.namelist():
     if name.endswith(".json"):
@@ -52,7 +64,15 @@ order = lambda eye: hashlib.sha256(f"2026:COph100:{eye}".encode()).hexdigest()
 infants = defaultdict(list)
 for eye in files:
     infants[eye.split("-")[0]].append(eye)
-for eye in sys.argv[4:] or sorted(min(eyes, key=order) for eyes in infants.values()):
+pool = sorted(min(eyes, key=order) for eyes in infants.values())
+if sys.argv[1] == "--pool":
+    for eye in pool:
+        (Path(sys.argv[2]) / eye).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+raw, out, images = Path(sys.argv[1]), Path(sys.argv[2]), archive(*IMAGES)
+raw.mkdir(parents=True, exist_ok=True)
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+for eye in sys.argv[3:] or info["cases"] + info["development"]:
     folder = out / eye
     folder.mkdir(parents=True, exist_ok=True)
     first, *_, last = sorted(files[eye], key=series)
@@ -64,7 +84,7 @@ for eye in sys.argv[4:] or sorted(min(eyes, key=order) for eyes in infants.value
         assert sorted(numbers, key=int) == [str(k) for k in range(1, 11)], name
         rows = [labelme["shapes"][numbers.index(str(k))]["points"][0] for k in range(1, 11) if k != WRONG.get(eye)]
         np.savetxt(folder / f"{side}_points.txt", rows, fmt="%.17g")
-        with tempfile.NamedTemporaryFile(suffix=".jpg") as jpeg:
+        with tempfile.NamedTemporaryFile(suffix=".jpg", dir=raw) as jpeg:
             jpeg.write(images.read(f"images/{stem[:3]}/{series(name):02d}/{stem}.jpg"))
             jpeg.flush()
             photo = sitk.ReadImage(jpeg.name)

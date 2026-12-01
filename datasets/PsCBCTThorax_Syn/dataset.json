@@ -50,6 +50,12 @@
   "Train-S3-001",
   "Train-S3-012"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "PsCBCTThorax",
+   "PsCBCTThorax_Seg"
+  ]
+ },
  "origin": [
   "https://zenodo.org/records/5035494",
   "https://doi.org/10.5281/zenodo.5035494",
@@ -71,7 +77,8 @@
  ],
  "task": "synthesis",
  "source": {
-  "prepare": "../PsCBCTThorax/prepare.py",
+  "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "pcbct.nii.gz",
    "target": "ct.nii.gz",

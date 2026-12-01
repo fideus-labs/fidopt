@@ -49,6 +49,8 @@
   "0110_0000_0110_0001"
  ],
  "source": {
+  "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed.nii.gz",
    "moving": "moving.nii.gz",

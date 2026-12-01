@@ -1,11 +1,12 @@
 """Pancreatic-CT-CBCT-SEG: one folder a patient, from the collection's DICOM files (doi.org/10.7937/TCIA.ESHQ-4D90).
 
-    python prepare.py DICOM OUT
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-DICOM holds the collection's files in any layout: TCIA's Data Retriever, or each series fetched through the NBIA API
-without an account (services.cancerimagingarchive.net/nbia-api/services/v1/getImage?SeriesInstanceUID=...). The
-planning CT, the "Aligned" CBCTs and the structure sets are needed; the RT doses and the original CBCTs are not. It
-needs pydicom and SimpleITK.
+RAW receives the series from TCIA's NBIA API, which needs no account, one folder a series: a patient's structure sets,
+the planning CT and the first "Aligned" CBCT by series date (the API's metadata of the series); the RT doses, the
+original CBCTs and the other aligned CBCT are not fetched. The pool is the collection's 40 patients, as the API lists
+them. It needs pydicom, SimpleITK and requests.
 
 The pair is the planning CT (fixed) and the first of the patient's two CBCTs by date (moving), as the provider
 delivers it: aligned rigidly on an implanted fiducial marker or a stent, then resampled onto the CT's grid. The images
@@ -18,13 +19,18 @@ dataset says only inside the volume of interest, the low-dose PTV plus 1 cm; on 
 and the dataset's authors compute the overlap inside that volume. Both maps are cut to it (the planning CT's
 structure "ROI") and to the slices the CBCT covers, which that volume overruns on some patients.
 """
+import json
 import sys
-from collections import defaultdict
+import urllib.request
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
 import pydicom
 import SimpleITK as sitk
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import TCIA, tcia_series  # noqa: E402
 
 LABELS = {"Stomach_duo": 1, "Bowel_sm": 2}
 
@@ -71,29 +77,38 @@ def labels(found: dict[str, np.ndarray], suffix: str, inside: np.ndarray, image:
     return out
 
 
-source, out = Path(sys.argv[1]), Path(sys.argv[2])
-series, info, structures = defaultdict(list), {}, defaultdict(list)
-for path in sorted(source.rglob("*.dcm")):
-    header = pydicom.dcmread(path, stop_before_pixels=True)
-    if header.Modality == "CT":
-        series[header.SeriesInstanceUID].append(path)
-        info[header.SeriesInstanceUID] = header.PatientID, header.get("SeriesDescription", ""), header.SeriesDate
-    elif header.Modality == "RTSTRUCT":
-        structures[header.PatientID].append(pydicom.dcmread(path))
+with urllib.request.urlopen(f"{TCIA}getSeries?Collection=Pancreatic-CT-CBCT-SEG&format=json", timeout=600) as response:
+    listing = json.load(response)
+if sys.argv[1] == "--pool":
+    for patient in {item["PatientID"] for item in listing}:
+        (Path(sys.argv[2]) / patient).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads((Path(__file__).parent / "dataset.json").read_text())
 
 
 def read(uid: str) -> sitk.Image:
-    return sitk.ReadImage(sitk.ImageSeriesReader.GetGDCMSeriesFileNames(str(series[uid][0].parent), uid))
+    return sitk.ReadImage(sitk.ImageSeriesReader.GetGDCMSeriesFileNames(str(tcia_series(raw, uid)), uid))
+
+
+def dated(uid: str) -> datetime:
+    """The series' date, its headers' SeriesDate, as the API's metadata gives it ("Sat Jul 28 00:00:00 UTC 2012")."""
+    with urllib.request.urlopen(f"{TCIA}getSeriesMetaData?SeriesInstanceUID={uid}", timeout=600) as response:
+        return datetime.strptime(json.load(response)[0]["Series Date"], "%a %b %d %H:%M:%S %Z %Y")
 
 
 def referenced(structure_set: pydicom.Dataset) -> str:
     return structure_set.ReferencedFrameOfReferenceSequence[0].RTReferencedStudySequence[0].RTReferencedSeriesSequence[0].SeriesInstanceUID
 
 
-for patient, sets in sorted(structures.items()):
+for patient in sys.argv[3:] or info["cases"] + info["development"]:
+    items = [item for item in listing if item["PatientID"] == patient]
+    sets = [pydicom.dcmread(next(tcia_series(raw, item["SeriesInstanceUID"]).glob("*.dcm")))
+            for item in items if item["Modality"] == "RTSTRUCT"]
     planned = next(s for s in sets if any(r.ROIName == "Stomach_duo_planCT" for r in s.StructureSetROISequence))
-    first = min((uid for uid, (p, description, _) in info.items() if p == patient and description.startswith("Aligned")),
-                key=lambda uid: info[uid][2])
+    dates = {item["SeriesInstanceUID"]: dated(item["SeriesInstanceUID"]) for item in items
+             if item["Modality"] == "CT" and (item.get("SeriesDescription") or "").startswith("Aligned")}
+    first = min(dates, key=dates.get)
     ct, cbct = read(referenced(planned)), read(first)
     if ct.GetSize() != cbct.GetSize() or not np.allclose(ct.GetOrigin() + ct.GetSpacing() + ct.GetDirection(),
                                                          cbct.GetOrigin() + cbct.GetSpacing() + cbct.GetDirection(), atol=1e-3):
@@ -109,4 +124,4 @@ for patient, sets in sorted(structures.items()):
     sitk.WriteImage(sitk.Cast(cbct, sitk.sitkInt16), str(folder / "cbct.nii.gz"), True)
     sitk.WriteImage(labels(on_ct, "planCT", inside, ct), str(folder / "ct_labels.nii.gz"), True)
     sitk.WriteImage(labels(on_cbct, "CBCT", inside, cbct), str(folder / "cbct_labels.nii.gz"), True)
-    print(patient, info[first][1], info[first][2], flush=True)
+    print(patient, dates[first].date(), flush=True)

@@ -2,9 +2,9 @@
  "003_015/fixed.ome.zarr": "963e97d4ed4b7ed63ef6c4e5227cb1712df5b793d8840244a812117433835808",
  "003_015/moving.ome.zarr": "8a158a93ff972f911246603bf679dc3533db69da9bc929d927a8f1a48dd72192",
  "003_015/truth/fixed_labels.ome.zarr": "a49cae6ab22e630d4b21850dfe48b19454a2a10fbfacbecef74794e446dcd908",
- "003_015/truth/fixed_labels_fdi.ome.zarr": "4c5c9ac7687f769ab8e385ceb557ed059bee26cb770de78ba2eef393dc5fd910",
- "003_015/truth/fixed_landmarks.csv": "8954157811a1ac39068255a05fa088b545b1e7e90adeee79f9a552b14ff121cf",
+ "003_015/truth/fixed_labels_fdi.ome.zarr": "0f0486759c66a64fdb3476416fe33b052fdb7ea948bc7a120d5664f8b85c647e",
+ "003_015/truth/fixed_landmarks.csv": "65a2605e6547458aa6c11434300f3a4bca9590cfc1615ff781b4f354efc4eb1d",
  "003_015/truth/moving_labels.ome.zarr": "5e0a1e6b47601f9ef67a2c12a1cf3cd6582126524ddf31ec4093e607c4ba9c19",
- "003_015/truth/moving_labels_fdi.ome.zarr": "328e1e2030226e90c34dbd33cf16442e62bbe87d1fbbebfa498d1d35c6d5c6cb",
- "003_015/truth/moving_landmarks.csv": "a5aeb9d5d3d6ca418224bdda3d0722e28b3da1195a94c23e5cc1e90bcca4ee8b"
+ "003_015/truth/moving_labels_fdi.ome.zarr": "5b1babc8ee4979d10195b997f202813dd3a56033372f2c346bb0487fc5aeb41c",
+ "003_015/truth/moving_landmarks.csv": "3a728c5ec2e21933dd80b353f47960ccec4ed2286eda65bde9b368b9a59f8335"
 }

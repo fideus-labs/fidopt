@@ -27,6 +27,23 @@
   "brain_2BB198",
   "brain_2BC089"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "SynthRAD_BrainCBCTCT_Syn"
+  ],
+  "cases": {
+   "brain_2BB050": "SynthRAD_BrainMRCT_Syn/brain_1BB050",
+   "brain_2BB066": "SynthRAD_BrainMRCT/brain_1BB066",
+   "brain_2BB071": "SynthRAD_BrainMRCT/brain_1BB071",
+   "brain_2BB072": "SynthRAD_BrainMRCT/brain_1BB072",
+   "brain_2BB073": "SynthRAD_BrainMRCT/brain_1BB073",
+   "brain_2BB075": "SynthRAD_BrainMRCT/brain_1BB075",
+   "brain_2BB079": "SynthRAD_BrainMRCT/brain_1BB079",
+   "brain_2BB085": "SynthRAD_BrainMRCT_Syn/brain_1BB085",
+   "brain_2BB102": "SynthRAD_BrainMRCT_Syn/brain_1BB102",
+   "brain_2BB151": "SynthRAD_BrainMRCT_Syn/brain_1BB151"
+  }
+ },
  "truth": {
   "labels": {
    "1": "spleen",
@@ -144,6 +161,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "ct.nii.gz",
    "moving": "cbct.nii.gz",

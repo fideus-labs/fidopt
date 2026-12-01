@@ -1,11 +1,11 @@
 """PSMA-PET-CT-Lesions (autoPET III and IV), lesions on the PET: one folder a study, from TCIA (doi.org/10.7937/r7ep-3x37).
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 RAW receives the PET and the SEG of each study from TCIA's NBIA API, which needs no account (the defaced images, CC BY
-4.0), one folder a series; the cases are the descriptor's test and development studies, or the ones named. The CT is
-not downloaded: a case is the PET alone. In each case folder of OUT, both on the PET's own grid, as
-../AutoPET_Seg/prepare.py makes them for the FDG studies:
+4.0), one folder a series. The CT is not downloaded: a case is the PET alone. In each case folder of OUT, both on the
+PET's own grid, as ../AutoPET_Seg/prepare.py makes them for the FDG studies:
 
 - SUV.nii.gz: the attenuation-corrected PET (Bq/mL, each slice's rescale slope applied by the reader) in body-weight
   SUV, with ../AutoPET_CTPET_Syn/prepare.py's suv_factor (the weight over the dose decayed from the injection to the
@@ -15,9 +15,11 @@ not downloaded: a case is the PET alone. In each case folder of OUT, both on the
 - ignore.nii.gz: 1 where the PET reads exactly 0, which holds no data: the box the defacing blanked over the skull
   base and the neck, and the air around the body, which these PETs store as exact zeros.
 
-Every study of the pool is positive by its SEG's description ("Tumor lesions detected"). PSMA_e3c4639102fe5c51 is
-out of the pool: its header gives no SUV (../AutoPSMA_CTPET_Syn/prepare.py). Needs pydicom, SimpleITK, numpy and
-requests.
+The pool is the 270 studies the descriptor's strata list by scanner: each patient's first study with lesions, less the
+patients of AutoPSMA, PSMAFollowUp and AutoPSMA_CTPET_Syn. Every study of the pool is positive by its SEG's description
+("Tumor lesions detected"). PSMA_e3c4639102fe5c51 is out of the pool: its header gives no SUV
+(../AutoPSMA_CTPET_Syn/prepare.py). The list reads those datasets and a header, so it is the descriptor's rather than
+redrawn from the API. Needs pydicom, SimpleITK, numpy and requests.
 """
 import importlib.util
 import json
@@ -64,4 +66,9 @@ def prepare(raw: Path, out: Path, names: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])
+    if sys.argv[1] == "--pool":
+        strata = json.loads((HERE / "dataset.json").read_text())["draw"]["strata"]
+        for name in set().union(*strata.values()):
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+    else:
+        prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])

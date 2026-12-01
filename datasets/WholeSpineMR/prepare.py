@@ -2,9 +2,11 @@
 OpenNeuro ds005616 at snapshot 1.1.6 (CC0, no account) and the labels TotalSpineSeg's authors release on GitHub,
 labels_iso_bids_0924.zip (137,298,074 bytes) of github.com/neuropoly/totalspineseg/releases/tag/labels.
 
-    python prepare.py OUT [CASE ...]        the volunteers named, by default the descriptor's test and development cases
-    python prepare.py --pool OUT            one empty folder a volunteer with a T2w image and its labels, for fidopt draw
-                                            (56: the archive labels the T2w of 60, the snapshot holds 56 of them)
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+A case is a volunteer, sub-<id>. The pool is the 56 volunteers with a T2w image and its labels: the archive labels
+the T2w of 60, the snapshot holds 56 of them. Nothing is written to RAW.
 
 The label archive is read by HTTP ranges, only the members asked for; its size is checked against the one pinned and
 zipfile checks each member's CRC. A case gets:
@@ -47,10 +49,10 @@ if sys.argv[1] == "--pool":
         (Path(sys.argv[2]) / subject).mkdir(parents=True, exist_ok=True)
     sys.exit()
 
-out = Path(sys.argv[1])
+out = Path(sys.argv[2])
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
 session = _session()
-for name in sys.argv[2:] or info["cases"] + info["development"]:
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     folder = out / name
     folder.mkdir(parents=True, exist_ok=True)
     reply = session.get(SNAPSHOT + f"{name}:anat:{name}_T2w.nii.gz", timeout=600)

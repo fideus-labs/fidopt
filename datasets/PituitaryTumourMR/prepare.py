@@ -1,11 +1,13 @@
 """Pituitary neuroendocrine tumours on contrast-enhanced T1-weighted MR: one folder a patient, from
 Pituitary_MRI_tumor_carotids.zip of figshare (doi.org/10.6084/m9.figshare.27894084.v1).
 
-    python prepare.py SOURCE OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is Pituitary_MRI_tumor_carotids.zip (47 GB) or its URL (https://ndownloader.figshare.com/files/50793273), from
-which only the cases asked for are read (by default the 130 below). A case is named by the patient's anonymised
-identifier, the prefix of its files.
+Pituitary_MRI_tumor_carotids.zip (47,245,902,155 bytes, https://ndownloader.figshare.com/files/50793273) is read from
+figshare by HTTP range requests, without an account, only the cases asked for, nothing to RAW: its size is checked
+against the one pinned and zipfile checks each member's CRC. A case is named by the patient's anonymised identifier,
+the prefix of its files; the pool is the 130 patients below, listed from the archive's members.
 
 The archive holds, for each of 136 patients, <id>_T1.nii.gz, the contrast-enhanced T1-weighted image the provider
 resampled to 0.5 mm (80's is on its acquisition grid), <id>_tumor_f.nii.gz, the mask of the tumour (of the tumour and
@@ -32,8 +34,9 @@ In each patient folder of OUT:
   sform, the T1's; 167 masks also carry a qform 6 to 55 mm away, which a reader that prefers it gets wrong.
 
 The T2 is not used: a segmentation method receives one image, and a quarter of the patients have none.
-Needs SimpleITK and numpy, and requests for the URL.
+Needs SimpleITK, numpy and requests.
 """
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -44,7 +47,7 @@ import SimpleITK as sitk
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
 
-URL = "https://ndownloader.figshare.com/files/50793273"
+URL, SIZE = "https://ndownloader.figshare.com/files/50793273", 47245902155
 LEFT_OUT = {"73", "75", "132", "87", "125", "2"}
 
 
@@ -66,8 +69,10 @@ def mask(path: Path, image: sitk.Image, header_of_image: bool = False) -> np.nda
     return values[:size[0], :size[1], :size[2]] == 1
 
 
-def main(source: str, out: Path, names: list[str]) -> None:
-    archive = open_zip(source)
+def main(out: Path, names: list[str], pool: bool = False) -> None:
+    archive = open_zip(URL, expires=5)  # figshare's signed links last 10 s
+    if archive.fp.raw.size != SIZE:
+        raise SystemExit("Pituitary_MRI_tumor_carotids.zip is not the archive pinned")
     files = {}  # id -> {"T1" | "tumor" | "carotids" | "T2": member}
     for name in archive.namelist():
         if not name.startswith("__MACOSX/") and name.endswith(".nii.gz"):
@@ -75,8 +80,12 @@ def main(source: str, out: Path, names: list[str]) -> None:
             files.setdefault(pid, {})[kind.removesuffix("_f")] = name
     cases = sorted(set(files) - LEFT_OUT, key=int)
     assert len(files) == 136 and all({"T1", "tumor", "carotids"} <= files[c].keys() for c in cases)
+    if pool:
+        for case in cases:
+            (out / case).mkdir(parents=True, exist_ok=True)
+        return
     with tempfile.TemporaryDirectory() as work:
-        for case in names or cases:
+        for case in names:
             assert case in cases, f"{case}: left out"
             folder = out / case
             folder.mkdir(parents=True, exist_ok=True)
@@ -102,4 +111,8 @@ def main(source: str, out: Path, names: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], Path(sys.argv[2]), sys.argv[3:])
+    if sys.argv[1] == "--pool":
+        main(Path(sys.argv[2]), [], pool=True)
+    else:
+        info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+        main(Path(sys.argv[2]), sys.argv[3:] or info["cases"] + info["development"])

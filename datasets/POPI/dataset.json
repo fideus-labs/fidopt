@@ -136,6 +136,8 @@
   "ng"
  ],
  "source": {
+  "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed_CT.mhd",
    "moving": "moving_CT.mhd",

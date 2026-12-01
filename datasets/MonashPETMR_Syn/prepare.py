@@ -1,7 +1,8 @@
 """Monash vis-fPET-fMRI (OpenNeuro ds003382), T1w to FDG-PET: one folder a subject, from the dataset's snapshot 1.5.0
 on OpenNeuro (CC0), read file by file without an account.
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Three files a subject are downloaded into RAW, under the snapshot's own names (a file already in RAW is not downloaded
 again; the dynamic PET, 0.7 GB a subject, and the list-mode data never are):
@@ -10,11 +11,11 @@ again; the dynamic PET, 0.7 GB a subject, and the list-mode data never are):
     sub-XX/pet/sub-XX_task-checkerboard_trc-18FFDG_rec-acstat_run-001_pet.nii.gz and .json
                                                      the attenuation-corrected static PET of the whole acquisition, Bq/mL
 
-The cases are the descriptor's subjects, or the ones named (sub-02). Each is one session on one Siemens Biograph mMR, a
-PET/MR scanner that acquires both at once: both NIfTI headers place the images in the scanner's frame. The head moves
-between the T1w, a snapshot in the first 20 minutes, and the static PET, a mean over 90 to 95 minutes:
-transforms/<case>.tfm holds the rigid correction the corpus computed once for that. In each case folder of OUT, all
-three on the T1w's grid:
+A case is a subject (sub-02); the pool is the snapshot's ten subjects (participants.tsv), listed from transforms/,
+which holds one for each. Each is one session on one Siemens Biograph mMR, a PET/MR scanner that acquires both at
+once: both NIfTI headers place the images in the scanner's frame. The head moves between the T1w, a snapshot in the
+first 20 minutes, and the static PET, a mean over 90 to 95 minutes: transforms/<case>.tfm holds the rigid correction
+the corpus computed once for that. In each case folder of OUT, all three on the T1w's grid:
 
 - T1w.nii.gz: the T1w as delivered, byte for byte.
 - PET.nii.gz: the static PET brought onto the T1w's grid through transforms/<case>.tfm, in one resampling by linear
@@ -93,4 +94,8 @@ def prepare(raw: Path, out: Path, names: list[str]) -> None:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--pool":
+        for transform in (HERE / "transforms").glob("*.tfm"):
+            (Path(sys.argv[2]) / transform.stem).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])

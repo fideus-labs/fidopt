@@ -23,23 +23,9 @@
  ],
  "development_source": {
   "what": "the task's training patients 0000 to 0010, CBCT fixed and planning CT moving: their labels come from a segmentation network, and their points are automatic keypoints",
-  "layout": {
-   "fixed": "fixed.nii.gz",
-   "moving": "moving.nii.gz",
-   "fixed_mask": {
-    "lobes_of": "fixed_labels.nii.gz"
-   },
-   "fixed_labels": "fixed_labels.nii.gz",
-   "moving_mask": {
-    "lobes_of": "moving_labels.nii.gz"
-   },
-   "moving_labels": "moving_labels.nii.gz",
-   "fixed_landmarks": "fixed_landmarks.csv",
-   "moving_landmarks": "moving_landmarks.csv",
-   "landmarks": {
-    "unit": "voxel",
-    "first_index": 0
-   }
+  "quality": {
+   "labels": "automatic",
+   "mask": "automatic"
   }
  },
  "truth": {
@@ -73,7 +59,7 @@
  "notes": [
   "Labels. The board scores 15 labels on its own grid; the released validation labels hold 13 of them, since no released map has the inferior vena cava or the carina. Each map renumbers its labels from 1: the original ids were recovered against the board's per-label Dice at zero displacement.",
   "Scores. The labels were put back on the board's 1 mm grid: Dice and HD95 here are within 0.008 and 0.8 mm of the board's per-label values at zero displacement, and are not the board's numbers. The board's keypoints are not public, so the landmark error here is on the released manual landmarks, 8 to 19 a pair.",
-  "Development. The training pairs' label maps are TotalSegmentator's (task total). renumber_development.py puts them into the challenge's numbering (totalsegmentator_ids.json): the lobes as the lungs (3), the vertebrae and ribs as one label (4), the other scored structures under their own ids, the rest dropped. TotalSegmentator makes no pulmonary artery or tumour, so these pairs hold 9 to 11 of the 13 named labels."
+  "Development. The training pairs' label maps are TotalSegmentator's (task total). prepare.py puts them into the challenge's numbering (totalsegmentator_ids.json): the lobes as the lungs (3), the vertebrae and ribs as one label (4), the other scored structures under their own ids, the rest dropped. TotalSegmentator makes no pulmonary artery or tumour, so these pairs hold 9 to 11 of the 13 named labels."
  ],
  "official": {
   "board": "ThoraxCBCT (Learn2Reg 2023)",
@@ -107,6 +93,7 @@
   "0013_0002_0013_0000"
  ],
  "source": {
+  "prepare": "prepare.py",
   "layout": {
    "fixed": "fixed.nii.gz",
    "moving": "moving.nii.gz",

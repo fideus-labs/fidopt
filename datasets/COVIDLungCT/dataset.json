@@ -99,6 +99,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "CT.nii.gz",
    "labels": "labels.nii.gz"

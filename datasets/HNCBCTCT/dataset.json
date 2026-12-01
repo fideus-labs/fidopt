@@ -53,6 +53,11 @@
   "case039",
   "case003"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "HNCBCTCT_Syn"
+  ]
+ },
  "truth": {
   "labels": {
    "10": "lung_upper_lobe_left",
@@ -124,6 +129,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "ct.nii.gz",
    "moving": "cbct.nii.gz",

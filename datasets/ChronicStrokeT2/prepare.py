@@ -1,11 +1,12 @@
 """Aphasia Recovery Cohort (OpenNeuro ds004884, version 1.0.2): one folder a subject, read file by file from
 OpenNeuro's public S3 bucket (https://s3.amazonaws.com/openneuro.org/ds004884/), without an account.
 
-    python prepare.py OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-A case is a subject, named as the dataset names it (sub-M2001). By default, the 228 subjects that have a lesion map
-(derivatives/lesion_masks/; sub-M2003 and sub-M2039, the two others with images, have none). Uses the standard library,
-numpy and SimpleITK.
+A case is a subject, named as the dataset names it (sub-M2001). The pool is the 228 subjects that have a lesion map
+(derivatives/lesion_masks/, listed from the bucket; sub-M2003 and sub-M2039, the two others with images, have none).
+The files are downloaded straight to OUT, nothing to RAW. Uses the standard library, numpy and SimpleITK.
 
 t2w.nii.gz is the T2-weighted image the lesion map was drawn on, the one its sidecar names (SpatialReference: the
 subject's first session with a T2w on 227 subjects, the second on sub-M2281), copied byte for byte. lesion.nii.gz is the
@@ -15,6 +16,7 @@ under its T2w's header: every map lies on its T2w's grid, but its header differs
 the value 1 scaled by its header's slope, 0.0172, as its T2w does: it is written 1. The T1, FLAIR, diffusion and
 functional images are left out: a case holds one image. No case is dropped.
 """
+import json
 import re
 import sys
 import urllib.request
@@ -33,8 +35,14 @@ def keys(prefix: str) -> list[str]:
         return re.findall(r"<Key>([^<]+)</Key>", answer.read().decode())
 
 
-out = Path(sys.argv[1])
-for case in sys.argv[2:] or sorted({key.split("/")[3] for key in keys(MASKS)}):
+if sys.argv[1] == "--pool":
+    for case in {key.split("/")[3] for key in keys(MASKS)}:
+        (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
+out = Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+for case in sys.argv[3:] or info["cases"] + info["development"]:
     mask = next(k for k in keys(f"{MASKS}{case}/") if k.endswith("_desc-lesion_mask.nii.gz"))
     image = mask.replace("derivatives/lesion_masks/", "").replace("_desc-lesion_mask", "")
     folder = out / case

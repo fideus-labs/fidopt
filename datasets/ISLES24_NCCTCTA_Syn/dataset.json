@@ -216,6 +216,11 @@
   "stroke0115",
   "stroke0188"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "ISLES2024"
+  ]
+ },
  "truth": {
   "target": "the CT angiography of the same admission in Hounsfield units, registered rigidly onto the non-contrast CT and resampled onto its grid by linear interpolation by the provider (elastix or NiftyReg)",
   "quality": {

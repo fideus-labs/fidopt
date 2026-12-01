@@ -3,15 +3,18 @@ and the linear SIM image of the same field (the target), 2D, from the TIRF or gr
 DFCAN paper (Qiao et al., Nature Methods 2021). One script for the four datasets, one a structure: BioSR_CCP_Syn,
 BioSR_ER_Syn, BioSR_MT_Syn and BioSR_Actin_Syn.
 
-    python prepare.py --pool OUT STRUCTURE [--development]    one empty folder a test cell (or development cell) of
-                                                              ccp, er, mt or actin, for fidopt draw
-    python prepare.py RAW OUT [CASE ...]                      the cases named, by default the four descriptors' test
-                                                              and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+standard(dataset) runs it on one of the four, as BioSR_CCP_Syn/prepare.py, BioSR_ER_Syn/prepare.py and
+BioSR_MT_Syn/prepare.py do: the pool is the cells 1 to 50 of the dataset's structure (actin_001 to actin_050 here;
+the zips hold a few cells past Cell_050, which it leaves out), and the cases by default are the dataset's descriptor's.
 
 A case is <structure>_<n>: ccp_036 is Cell_036 of CCPs.zip, er_, mt_ and actin_ the same for ER.zip,
 Microtubules.zip and F-actin.zip (linear SIM; F-actin_Nonlinear.zip is not used). Two members of a cell are read from
 the zip by range requests (figshare's signed links last 10 seconds, asked again every 5), kept in RAW under their path in
-the zip and read from there next time, and checked against the SHA-256 pinned in source.json: RawSIMData_level_01.mrc, the nine raw SIM images
+the zip and read from there next time, checked by the zip's CRC-32 as they are read from it and against the SHA-256
+pinned in source.json for the cells the four descriptors name: RawSIMData_level_01.mrc, the nine raw SIM images
 (3 angles x 3 phases, 502 x 502 pixels of 62.6 nm, uint16 camera counts) at the lowest of the signal levels, and
 SIM_gt.mrc, the SIM image reconstructed from the cell's high-signal raw images (RawSIMData_gt.mrc, not read), 1004 x 1004
 pixels of 31.3 nm, uint16 (the voxel sizes of the MRC headers). ER's cells are time series with a SIM image a level:
@@ -49,8 +52,8 @@ import fetch
 
 #: structure -> (figshare file of version 9, folder in the zip)
 ARCHIVES = {"ccp": (25714583, "CCPs"), "er": (25714658, "ER"), "mt": (25714514, "Microtubules"), "actin": (25944599, "F-actin")}
-TEST, DEVELOPMENT = range(36, 51), range(1, 36)
-#: case -> SHA-256 of its two members (raw images, SIM image), read on 2026-10-14; another case needs its line first
+CELLS = range(1, 51)  # the provider's training and validation cells, 1 to 35, and its test cells, 36 to 50
+#: case -> SHA-256 of its two members (raw images, SIM image), read on 2026-10-14; another cell has its CRC-32 only
 SHA256 = json.loads((Path(__file__).parent / "source.json").read_text())
 
 
@@ -82,13 +85,16 @@ def shift(sim: np.ndarray, wide: np.ndarray) -> tuple[float, float, float]:
     return found[0], found[1], float(correlation.max() / np.sqrt((a * a).sum() * (b * b).sum()))
 
 
-def main() -> None:
+def standard(dataset: str) -> None:
+    """The docstring's two lines on one of the four datasets, sys.argv after the script."""
+    structure = dataset.split("_")[1].lower()  # BioSR_CCP_Syn: ccp
+    assert structure in ARCHIVES, dataset
     if sys.argv[1] == "--pool":
-        for n in DEVELOPMENT if "--development" in sys.argv else TEST:
-            (Path(sys.argv[2]) / f"{sys.argv[3]}_{n:03d}").mkdir(parents=True, exist_ok=True)
+        for n in CELLS:
+            (Path(sys.argv[2]) / f"{structure}_{n:03d}").mkdir(parents=True, exist_ok=True)
         return
     raw, out = Path(sys.argv[1]), Path(sys.argv[2])
-    infos = [json.loads(p.read_text()) for p in sorted(Path(__file__).parents[1].glob("BioSR_*_Syn/dataset.json"))]
+    info = json.loads((Path(__file__).resolve().parents[1] / dataset / "dataset.json").read_text())
     archives = {}
 
     def read(structure: str, name: str) -> bytes:
@@ -100,9 +106,9 @@ def main() -> None:
             path.write_bytes(archives[structure].read(name))
         return path.read_bytes()
 
-    for case in sys.argv[3:] or [c for info in infos for c in info["cases"] + info["development"]]:
+    for case in sys.argv[3:] or info["cases"] + info["development"]:
         files = [read(case.split("_")[0], name) for name in members(case)]
-        if [hashlib.sha256(f).hexdigest() for f in files] != SHA256.get(case):
+        if case in SHA256 and [hashlib.sha256(f).hexdigest() for f in files] != SHA256[case]:
             raise SystemExit(f"{case}: not the files pinned in source.json")
         (frames, coarse), (sim, fine) = (mrc(f) for f in files)
         assert frames.shape == (9, 502, 502) and sim.shape == (1, 1004, 1004) and np.allclose(coarse, 2 * np.array(fine), rtol=1e-4), case
@@ -124,4 +130,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    standard("BioSR_Actin_Syn")

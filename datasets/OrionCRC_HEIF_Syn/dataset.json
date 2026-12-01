@@ -66,6 +66,11 @@
   "CRC25",
   "CRC17"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "OrionCRC"
+  ]
+ },
  "truth": {
   "target": "the Hoechst channel of the specimen's immunofluorescence image as stored (16-bit counts), on the H&E's grid through the authors' own registration of the H&E onto it (palom), off by 0.2 to 0.6 µm a case (median over tiles of 256 pixels) on 19 cases and 1.2 µm on CRC05",
   "quality": {
@@ -94,6 +99,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "image.mha",
    "target": "target.mha",

@@ -2,9 +2,9 @@
 a pair, the volumes read by HTTP ranges out of the deposit's Original.zip on the CONP server (no account), checked
 against the ETag and size pinned.
 
-    python prepare.py --pool OUT              one empty folder a pair, for fidopt draw
-    python prepare.py RAW OUT [PAIR ...]      the pairs (by default the descriptor's test and development pairs)
-    FASTSURFER/venv/bin/python ../ADHDChildrenMR/labels.py FASTSURFER OUT PAIR ...    the labels, then
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    FASTSURFER/venv/bin/python ../ADHDChildrenMR/labels.py FASTSURFER OUT CASE ...    the labels, then
 
 Pairs: the subjects without a manual brain mask (those 12 are CalgaryCampinas_Seg's), within each of the six scanners
 (vendor and field strength, from the file names), in the order of sha256("2026:CalgaryCampinas:subjects:<subject>"),

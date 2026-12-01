@@ -27,6 +27,23 @@
   "brain_1BB200",
   "brain_1BC090"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "SynthRAD_BrainMRCT_Syn"
+  ],
+  "cases": {
+   "brain_1BB008": "SynthRAD_BrainCBCTCT_Syn/brain_2BB008",
+   "brain_1BB030": "SynthRAD_BrainCBCTCT_Syn/brain_2BB030",
+   "brain_1BB049": "SynthRAD_BrainCBCTCT_Syn/brain_2BB049",
+   "brain_1BB091": "SynthRAD_BrainCBCTCT/brain_2BB091",
+   "brain_1BB096": "SynthRAD_BrainCBCTCT/brain_2BB096",
+   "brain_1BB098": "SynthRAD_BrainCBCTCT/brain_2BB098",
+   "brain_1BB099": "SynthRAD_BrainCBCTCT/brain_2BB099",
+   "brain_1BB100": "SynthRAD_BrainCBCTCT/brain_2BB100",
+   "brain_1BB109": "SynthRAD_BrainCBCTCT/brain_2BB109",
+   "brain_1BB173": "SynthRAD_BrainCBCTCT_Syn/brain_2BB173"
+  }
+ },
  "truth": {
   "labels": {
    "21": "spinal_cord",
@@ -76,6 +93,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "ct.nii.gz",
    "moving": "mr.nii.gz",

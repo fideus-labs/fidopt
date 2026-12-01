@@ -1039,6 +1039,25 @@
   "PETCT_44d6ba6772_2003-07-13",
   "PETCT_bd52fdf529_2000-12-03"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "AutoPETCT",
+   "AutoPET_Seg"
+  ],
+  "cases": {
+   "PETCT_389c968170_2006-02-17": "AutoPET_CTPET_Syn/PETCT_389c968170_2005-08-19",
+   "PETCT_3d6f425a76_2002-07-22": "AutoPET_Seg/PETCT_3d6f425a76_2002-01-28",
+   "PETCT_48c70dc4a3_2007-04-13": "AutoPET_CTPET_Syn/PETCT_48c70dc4a3_2006-10-20",
+   "PETCT_48d5467561_2006-01-27": "AutoPET_CTPET_Syn/PETCT_48d5467561_2005-10-28",
+   "PETCT_562294be56_2003-04-28": "AutoPETCT/PETCT_562294be56_2002-10-21",
+   "PETCT_562294be56_2003-11-15": "AutoPETCT/PETCT_562294be56_2002-10-21",
+   "PETCT_8f2878df50_2003-02-21": "AutoPETCT/PETCT_8f2878df50_2002-08-22",
+   "PETCT_a4cd2b10de_2005-10-15": "AutoPET_CTPET_Syn/PETCT_a4cd2b10de_2001-12-29",
+   "PETCT_a4cd2b10de_2006-10-15": "AutoPET_CTPET_Syn/PETCT_a4cd2b10de_2001-12-29",
+   "PETCT_d325897ff4_2005-11-12": "AutoPET_CTPET_Syn/PETCT_d325897ff4_2005-07-15",
+   "PETCT_d325897ff4_2007-05-10": "AutoPET_CTPET_Syn/PETCT_d325897ff4_2005-07-15"
+  }
+ },
  "truth": {
   "target": "the FDG-PET of the same session, attenuation-corrected, in body-weight SUV, on its own grid, which the CT is brought onto through the scanner's frame of reference",
   "quality": {

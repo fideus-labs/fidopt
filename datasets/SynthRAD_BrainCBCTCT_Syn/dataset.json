@@ -261,6 +261,11 @@
   "brain_2BB007",
   "brain_2BA051"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "SynthRAD_BrainCBCTCT"
+  ]
+ },
  "truth": {
   "target": "the patient's CT as the challenge delivers it, registered to the CBCT by the organisers, in Hounsfield units",
   "quality": {
@@ -300,6 +305,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "cbct.nii.gz",
    "target": "ct.nii.gz",

@@ -1,12 +1,13 @@
 """MR enterography bowel segments (Zhong et al., Sci Data 2025): one folder a patient, from the dataset's archive
-("A comprehensive dataset.zip", 0.44 GB, of zenodo.org/records/13839321).
+("A comprehensive dataset.zip", 441,465,943 bytes, of zenodo.org/records/13839321).
 
-    python prepare.py SOURCE OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is the archive or its URL (https://zenodo.org/api/records/13839321/files/A%20comprehensive%20dataset.zip/content),
-from which only the cases asked for are read, by HTTP range requests (about 4 MB a case): by default the descriptor's
-test and development cases. The pool of the draw is the 114 cases, 1 to 114: none is left out. Uses SimpleITK and
-numpy, and requests for the URL.
+The archive is read at its URL (https://zenodo.org/api/records/13839321/files/A%20comprehensive%20dataset.zip/content),
+only the cases asked for, by HTTP range requests (about 4 MB a case), nothing to RAW, and zipfile checks each member's
+CRC. The pool of the draw is the 114 cases, 1 to 114, listed from the archive's members: none is left out. Uses
+SimpleITK, numpy and requests.
 
 The archive holds <n>_data.nii.gz, the patient's coronal T2-weighted HASTE image, and <n>_label.nii.gz, its label map
 on the same grid, for n = 1 to 114: 1 stomach, 2 duodenum, 3 small intestine, 4 appendix, 5 cecum, 6 ascending colon,
@@ -41,9 +42,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
 
 DIRECTION = (1, 0, 0, 0, 0, 1, 0, -1, 0)  # columns -> left, rows -> inferior (head to feet), slices -> posterior (LPS)
+URL = "https://zenodo.org/api/records/13839321/files/A%20comprehensive%20dataset.zip/content"
+SIZE = 441465943
 
-source, out = sys.argv[1], Path(sys.argv[2])
-archive = open_zip(source)
+archive = open_zip(URL)
+if archive.fp.raw.size != SIZE:
+    raise SystemExit("A comprehensive dataset.zip is not the archive pinned")
+if sys.argv[1] == "--pool":
+    for member in archive.namelist():
+        if member.endswith("_label.nii.gz"):
+            (Path(sys.argv[2]) / member.removesuffix("_label.nii.gz")).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+out = Path(sys.argv[2])
 descriptor = json.loads((Path(__file__).parent / "dataset.json").read_text())
 with tempfile.TemporaryDirectory() as work:
     for case in sys.argv[3:] or descriptor["cases"] + descriptor["development"]:

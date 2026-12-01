@@ -2,14 +2,14 @@
 an image, from the authors' public Google Drive folder (github.com/cv516Buaa/MMOTU_DS2Net, "MMOTU: google drive"),
 file by file.
 
-    python prepare.py --pool OUT              one empty folder an image, all 170, for fidopt draw (the descriptor's
-                                              draw.held_out leaves one image a lesion group)
-    python prepare.py SOURCE OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is "drive", each file then read from Google Drive by the id source.json gives it, or a local copy of the OTU_3d
-folder (images/<n>.JPG, annotations/<n>_binary.PNG). The folder carries no version: every file read is checked against
-the MD5 pinned in source.json (SonoCorpus's manifest, doi:10.5281/zenodo.22770825, gives the same MD5s, and all 340 files
-read from Drive matched them). Drive now and then hands back a truncated file: it is asked again, up to four times.
+The pool is the folder's 170 images (the descriptor's draw.held_out leaves one image a lesion group). Each file is read
+from Google Drive, which needs no account, by the id source.json gives it (the OTU_3d folder's images/<n>.JPG and
+annotations/<n>_binary.PNG), nothing to RAW. The folder carries no version: every file read is checked against the MD5
+pinned in source.json (SonoCorpus's manifest, doi:10.5281/zenodo.22770825, gives the same MD5s, and all 340 files read
+from Drive matched them). Drive now and then hands back a truncated file: it is asked again, up to four times.
 
 A case is named by its file number, ceus_<nnn>. source.json's group is the lesion group an image belongs to, named by its
 lowest-numbered image: runs of one tumour type in file-number order (val_cls.txt, train_cls.txt), checked by eye and by
@@ -18,7 +18,7 @@ image correlation (see the descriptor's split).
 image.nii.gz is the JPEG as stored, in colour, one vector of red, green and blue a pixel; the files give no pixel size, so
 its spacing is 1. labels.nii.gz is the provider's binary mask (<n>_binary.PNG, 0 and 1), 1 kept, ovarian_tumour; the
 class map <n>.PNG is not read. Nothing else is changed.
-Needs SimpleITK, numpy and Pillow, and requests for Drive.
+Needs SimpleITK, numpy, Pillow and requests.
 """
 import hashlib
 import io
@@ -43,22 +43,17 @@ def main() -> None:
         for case in pins:
             (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
         return
-    source, out = sys.argv[1], Path(sys.argv[2])
+    out = Path(sys.argv[2])
     info = json.loads((HERE / "dataset.json").read_text())
     session = _session()
 
     def read(case: str, role: str) -> bytes:
         file_id, md5 = pins[case][role]
-        number = int(case.removeprefix("ceus_"))
-        for _ in range(4 if source == "drive" else 1):
-            if source == "drive":
-                reply = session.get(DRIVE + file_id, timeout=300)
-                reply.raise_for_status()
-                data = reply.content
-            else:
-                data = Path(source, *(("images", f"{number}.JPG") if role == "image" else ("annotations", f"{number}_binary.PNG"))).read_bytes()
-            if hashlib.md5(data).hexdigest() == md5:
-                return data
+        for _ in range(4):
+            reply = session.get(DRIVE + file_id, timeout=300)
+            reply.raise_for_status()
+            if hashlib.md5(reply.content).hexdigest() == md5:
+                return reply.content
         raise SystemExit(f"{case} {role}: not the file pinned in source.json")
 
     for case in sys.argv[3:] or info["cases"] + info["development"]:

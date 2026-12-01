@@ -2,10 +2,13 @@
 doi:10.5061/dryad.vmcvdnczf; the same file, byte for byte, is Thorax_dMRI_DICOM.zip of the authors' page
 http://www.mipg.upenn.edu/Vnews/mipg_data_share/Thorax_dMRI.html, which downloads without a browser).
 
-    python prepare.py RAW OUT CASE...
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-RAW holds the archive unpacked (RAW/dicom_dMRI/VGC264/EE/...), CASE is a child as the archive names it (VGC264).
-Needs pydicom and SimpleITK.
+A case is a child as the archive names it (VGC264); the pool is the archive's 141 children. The authors' copy of the
+archive (641,464,955 bytes) is read by HTTP ranges: a case's members are unpacked into RAW under their names in it
+(RAW/dicom_dMRI/VGC264/EE/...), a member already there not read again, and zipfile checks each one's CRC. Needs pydicom,
+SimpleITK and requests.
 
 Each child has two volumes of one 4D image, end expiration (EE, the fixed image) and end inspiration (EI, the moving
 image), and ten masks on each, every one a tar.gz of DICOM files, one a sagittal slice. The files hold the pixels,
@@ -21,6 +24,8 @@ own: 1 left (LDphm), 2 right (RDphm); the diaphragm mask (Dphm) is their union a
 boundary (TA-Skn), the whole body, is a third map (1).
 """
 import io
+import json
+import shutil
 import sys
 import tarfile
 from pathlib import Path
@@ -29,6 +34,11 @@ import numpy as np
 import pydicom
 import SimpleITK as sitk
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import open_zip
+
+ARCHIVE = "https://www.mipg.upenn.edu/Vnews/mipg_data_share/Thorax_dMRI_DICOM.zip"
+SIZE = 641464955
 MAPS = {"labels": ["LLg", "RLg", "Lvr", "Spl", "LKd", "RKd"], "diaphragm": ["LDphm", "RDphm"], "body": ["TA-Skn"]}
 DIRECTION = (0, 0, 1, 1, 0, 0, 0, -1, 0)  # columns -> posterior, rows -> inferior, slices -> left (LPS)
 
@@ -48,8 +58,29 @@ def write(array: np.ndarray, spacing: tuple, path: Path) -> None:
     sitk.WriteImage(image, str(path), True)
 
 
-raw, out, wanted = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
-for case in wanted:
+archive = open_zip(ARCHIVE)
+if archive.fp.raw.size != SIZE:
+    raise SystemExit("Thorax_dMRI_DICOM.zip is not the archive pinned")
+members = {}  # child: its files in the archive
+for item in archive.infolist():
+    if not item.is_dir():
+        members.setdefault(item.filename.split("/")[1], []).append(item)
+if sys.argv[1] == "--pool":
+    for case in members:
+        (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    for item in members[case]:
+        path = raw / item.filename
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            part = path.with_name(path.name + ".part")
+            with archive.open(item) as source, open(part, "wb") as target:
+                shutil.copyfileobj(source, target, 1 << 24)
+            part.replace(path)
     (out / case).mkdir(parents=True, exist_ok=True)
     for side, phase in (("fixed", "EE"), ("moving", "EI")):
         folder = raw / "dicom_dMRI" / case / phase

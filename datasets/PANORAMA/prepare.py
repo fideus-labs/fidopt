@@ -1,15 +1,15 @@
 """PANORAMA, public training and development set (four Zenodo records and github.com/DIAGNijmegen/panorama_labels,
 CC BY-NC 4.0): one folder a study, the contrast CT and its manual PDAC mask.
 
-    python prepare.py --pool OUT          one empty folder a case, for fidopt draw
-    python prepare.py OUT [CASE ...]      the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-The CTs are <patient>_<study>_0000.nii.gz in four zips of 46 to 49 GB (batch_1.zip to batch_4.zip, 2,238 studies),
-read by HTTP ranges, member by member. The labels repository, pinned to a commit, gives one map a study, in
-manual_labels/ (482) or automatic_labels/ (1,756): 1 the PDAC lesion, 2 veins, 3 arteries, 4 pancreas parenchyma,
-5 pancreatic duct, 6 common bile duct. In manual_labels/ only label 1 was drawn by people; 2 to 6 are the provider's
-network's in every file. clinical_information.xlsx names each study's patient, diagnosis (PDAC or non-PDAC) and the
-reference standard ("level": MSD_dataset and NIH_dataset for the 194 decathlon and 80 NIH Pancreas-CT patients).
+The CTs are <patient>_<study>_0000.nii.gz in four zips of 46 to 49 GB (batch_1.zip to batch_4.zip, 2,238 studies), read
+by HTTP ranges, member by member, nothing written to RAW. The labels repository, pinned to a commit, gives one map a
+study, in manual_labels/ (482) or automatic_labels/ (1,756): 1 the PDAC lesion, 2 veins, 3 arteries, 4 pancreas
+parenchyma, 5 pancreatic duct, 6 common bile duct. In manual_labels/ only label 1 was drawn by people; 2 to 6 are the
+provider's network's in every file. clinical_information.xlsx names each study's patient, diagnosis (PDAC or non-PDAC)
+and the reference standard ("level": MSD_dataset and NIH_dataset for the 194 decathlon and 80 NIH Pancreas-CT patients).
 
 The pool: the PDAC studies whose lesion is manual, of the provider's own patients (Radboud and Groningen), the
 decathlon's and NIH's left out so that no scan is in two datasets of the corpus (MSD_Pancreas, PancreasCT8 and
@@ -92,8 +92,8 @@ for k, record in BATCHES.items():
     archive = open_zip(f"https://zenodo.org/api/records/{record}/files/batch_{k}.zip/content")
     members.update({Path(m).name.removesuffix("_0000.nii.gz"): (archive, m) for m in archive.namelist() if m.endswith("_0000.nii.gz")})
 assert len(members) == 2238, "the deposit changed"
-for case in sys.argv[2:] or info["cases"] + info["development"]:
-    folder = Path(sys.argv[1]) / case
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    folder = Path(sys.argv[2]) / case
     folder.mkdir(parents=True, exist_ok=True)
     archive, member = members[case]
     (folder / "image.nii.gz").write_bytes(archive.read(member))

@@ -1,17 +1,19 @@
 """HQColon: one folder a patient, the supine CT (fixed) and the prone CT (moving) from TCIA's CT COLONOGRAPHY
 collection, each with the dataset's mask of the whole colon.
 
-    python prepare.py MASKS.zip META RAW OUT CASE ...
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --labels OUT [CASE ...]   then their organ labels, by ../segment.py, the colon taken out
 
-MASKS.zip is gas-and-fluid-filled-colon-segmentation.zip and META is meta-data.json, both from the OSF project
-(doi.org/10.17605/OSF.IO/8TKPM; https://osf.io/download/d4sc3/ and https://osf.io/download/8w6q7/). META holds one
-JSON object a line, one a mask: the SeriesInstanceUID of the CT it was drawn on ("InstanceUID"), the position
-("supine" or "prone") and the mask's file (colon_XXX.mha). CASE is a TCIA patient ID (1.3.6.1.4.1.9328.50.4.0081 or
-CTC-5401799343). Its CT series come from the NBIA API, which needs no account, one folder a series in RAW; the masks'
-series are those of the patient whose SeriesInstanceUID META names. Where a position holds two masks, the series with
-the lower number is taken, the lower UID on a tie: 1.3.6.1.4.1.9328.50.4.0102 has two prone series segmented (5 and
-its second reconstruction 6), and 1.3.6.1.4.1.9328.50.4.0746 is on TCIA twice, as two identical studies, both
-segmented.
+The masks come from the OSF project (doi.org/10.17605/OSF.IO/8TKPM), version 1 of each file, each checked against the
+MD5 OSF gives (MASKS and META below): gas-and-fluid-filled-colon-segmentation.zip, downloaded whole into RAW, and
+meta-data.json, read as it is. META holds one JSON object a line, one a mask: the SeriesInstanceUID of the CT it was
+drawn on ("InstanceUID"), the position ("supine" or "prone") and the mask's file (colon_XXX.mha). CASE is a TCIA
+patient ID (1.3.6.1.4.1.9328.50.4.0081 or CTC-5401799343). Its CT series come from the NBIA API, which needs no
+account, one folder a series in RAW; the masks' series are those of the patient whose SeriesInstanceUID META names.
+Where a position holds two masks, the series with the lower number is taken, the lower UID on a tie:
+1.3.6.1.4.1.9328.50.4.0102 has two prone series segmented (5 and its second reconstruction 6), and
+1.3.6.1.4.1.9328.50.4.0746 is on TCIA twice, as two identical studies, both segmented.
 
 The CT is written as NIfTI on its own grid, in 16 bits, the Hounsfield units as read, as CTColonography/prepare.py
 does: the corners outside the reconstructed circle, which some scans fill with -2048 or -3024, become air (-1024),
@@ -21,18 +23,15 @@ NIfTI: fixed_colon.nii.gz and moving_colon.nii.gz.
 
 The pool of the draw is the 113 patients whose masks hold both positions, less the three that CTColonography uses
 (1.3.6.1.4.1.9328.50.4.0080, 1.3.6.1.4.1.9328.50.4.0490 and CTC-3174825007, development cases there), so that no
-image is in both datasets: 110 patients.
+image is in both datasets: 110 patients, which --pool lists from META and the collection's series.
 
-The other label set "organs" is TotalSegmentator's (task total) on each image, written next to these files
-afterwards by datasets/segment.py:
-
-    TOTALSEG/venv/bin/python ../segment.py total OUT fixed_CT.nii.gz moving_CT.nii.gz CASE ...
-    python prepare.py --labels OUT CASE ...
-
---labels takes the network's colon out of both maps, since the dataset's own mask is the truth.
+The other label set "organs" is TotalSegmentator's (task total) on each image, written next to these files by --labels
+through ../segment.py, its KonfAI app. --labels then takes the network's colon out of both maps, since the dataset's own
+mask is the truth.
 
 Needs pydicom, SimpleITK and requests.
 """
+import hashlib
 import json
 import sys
 import tempfile
@@ -45,10 +44,22 @@ import pydicom
 import SimpleITK as sitk
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fetch import tcia_series
+from fetch import _session, download_file, tcia_series
 
 API = "https://services.cancerimagingarchive.net/nbia-api/services/v1/"
 COLON = 20  # TotalSegmentator's colon (task total)
+MASKS = ("https://osf.io/download/d4sc3/", "5b3f62882caffc78672bf0f4ed8ff7c5")  # 214,537,517 bytes
+META = ("https://osf.io/download/8w6q7/", "0756c880e84798cf3b183a8c89616938")
+SHARED = {"1.3.6.1.4.1.9328.50.4.0080", "1.3.6.1.4.1.9328.50.4.0490", "CTC-3174825007"}  # CTColonography's
+
+
+def masks_of() -> dict:
+    """META: the SeriesInstanceUID of a mask's CT -> (position, mask file)."""
+    reply = _session().get(META[0], timeout=600)
+    reply.raise_for_status()
+    assert hashlib.md5(reply.content).hexdigest() == META[1], "meta-data.json is not the file pinned"
+    rows = [json.loads(line) for line in reply.content.decode().splitlines() if line.strip()]
+    return {row["InstanceUID"]: (row["Position"], row["nnunet_label_file"]) for row in rows}
 
 
 def get(query: str, **parameters):
@@ -96,11 +107,22 @@ def labels(out: Path, patient: str) -> None:
 
 if __name__ == "__main__":
     if sys.argv[1] == "--labels":
-        for case in sys.argv[3:]:
-            labels(Path(sys.argv[2]), case)
+        from segment import labels as organs
+        out, cases = organs(Path(__file__).resolve().parent, "total",
+                            {"fixed": "fixed_CT.nii.gz", "moving": "moving_CT.nii.gz"})
+        for case in cases:
+            labels(out, case)
+    elif sys.argv[1] == "--pool":
+        meta, positions = masks_of(), {}
+        for item in json.loads(get("getSeries", Collection="CT COLONOGRAPHY", Modality="CT", format="json")):
+            if item["SeriesInstanceUID"] in meta:
+                positions.setdefault(item["PatientID"], set()).add(meta[item["SeriesInstanceUID"]][0])
+        for patient, held in positions.items():
+            if held == {"supine", "prone"} and patient not in SHARED:
+                (Path(sys.argv[2]) / patient).mkdir(parents=True, exist_ok=True)
     else:
-        rows = [json.loads(line) for line in Path(sys.argv[2]).read_text().splitlines() if line.strip()]
-        meta = {row["InstanceUID"]: (row["Position"], row["nnunet_label_file"]) for row in rows}
-        with zipfile.ZipFile(sys.argv[1]) as masks:
-            for case in sys.argv[5:]:
-                prepare(masks, meta, Path(sys.argv[3]), Path(sys.argv[4]), case)
+        raw, out, meta = Path(sys.argv[1]), Path(sys.argv[2]), masks_of()
+        info = json.loads((Path(__file__).resolve().parent / "dataset.json").read_text())
+        with zipfile.ZipFile(download_file(raw / "gas-and-fluid-filled-colon-segmentation.zip", *MASKS)) as masks:
+            for case in sys.argv[3:] or info["cases"] + info["development"]:
+                prepare(masks, meta, raw, out, case)

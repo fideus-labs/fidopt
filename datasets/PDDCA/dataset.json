@@ -75,6 +75,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed_img.nrrd",
    "moving": "moving_img.nrrd",

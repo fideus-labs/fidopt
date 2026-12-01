@@ -1,11 +1,12 @@
 """MMB-MRI: one folder a pair of mice, from Science Data Bank (doi:10.57760/sciencedb.nb.00057, version V1, CC BY 4.0),
 read file by file without an account.
 
-    python prepare.py OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-Without CASE every pair is written. The files and their ids come from the record's file tree (Science Data Bank's
-getAllUrl, version V1), and each file is read from china.scidb.cn/download?fileId=<id>. Uses SimpleITK, numpy and
-requests.
+The files and their ids come from the record's file tree (Science Data Bank's getAllUrl, version V1), and each file is
+read from china.scidb.cn/download?fileId=<id> straight into OUT, nothing to RAW. The pool is the 23 pairs, listed from
+the file tree alone. Uses SimpleITK, numpy and requests.
 
 Only cohort_47mouse is used: the 47 mice whose 50-region labels were corrected by hand (the 28 of cohort_28mouse carry
 atlas-mapped labels only). A pair is the T2-weighted image of two mice (images/T2.nii, copied as it is) with the label
@@ -20,6 +21,7 @@ its counterpart named right (the larger LPS x), where the image's header and the
 Dorr atlas both put it.
 """
 import hashlib
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -38,7 +40,6 @@ COHORT = "/V1/dataset_by_case/cohort_47mouse"
 SIDES = {1: 30, 2: 31, 4: 33, 9: 37, 10: 38, 11: 39, 16: 41, 17: 42, 19: 44, 21: 45, 23: 47,  # left label: right label
          32: 3, 34: 5, 35: 6, 36: 7, 40: 15, 43: 18, 46: 22, 48: 25, 49: 27, 50: 29}
 
-out = Path(sys.argv[1])
 files = {}  # path in the record: file id
 for url in requests.get(TREE, timeout=300).text.split():
     query = parse_qs(urlsplit(url).query)
@@ -46,6 +47,12 @@ for url in requests.get(TREE, timeout=300).text.split():
 mice = sorted({path.split("/")[4] for path in files if path.startswith(COHORT + "/")},
               key=lambda mouse: hashlib.sha256(f"2026:MouseBrainMR:{mouse}".encode()).hexdigest())
 pairs = {f"{a}_{b}": (a, b) for a, b in zip(mice[::2], mice[1::2])}
+if sys.argv[1] == "--pool":
+    for name in pairs:
+        (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+out = Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
 
 
 def fetch(path: str, target: Path) -> Path:
@@ -54,7 +61,7 @@ def fetch(path: str, target: Path) -> Path:
     return target
 
 
-for name in sys.argv[2:] or pairs:
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     if name not in pairs:
         raise SystemExit(f"{name}: not a pair")
     folder = out / name

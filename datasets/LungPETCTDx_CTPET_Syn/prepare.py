@@ -1,14 +1,15 @@
 """Lung-PET-CT-Dx, CT to PET: one folder a patient, from TCIA (doi.org/10.7937/TCIA.2020.NNC2-0461).
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-RAW receives the CT and PET series from the NBIA API, which needs no account (CC BY 4.0), one folder a series; the
-cases are the descriptor's test and development patients, or the ones named. SERIES names each case's two series, of
-the patient's one PET/CT study that holds a whole-body CT: the attenuation-corrected FDG PET ('PET WB Corrected') and
-that CT ('CT WB 1.0 B30f', or 'CT WB 3.0 B30f' where it is the only one), which share a frame of reference. The study's
-other CTs (the chest series, 'Thorax ... B31f/B70f') and the fused 'Range' reformats are not used. In each case folder
-of OUT, all three on the PET's grid, as ../ACRIN6668_CTPET_Syn/prepare.py makes them (its prepare, with
-../AutoPET_CTPET_Syn/prepare.py's suv_factor and body):
+RAW receives the CT and PET series from the NBIA API, which needs no account (CC BY 4.0), one folder a series. A case's
+two series are those of the patient's one PET/CT study that holds a whole-body CT: the attenuation-corrected FDG PET
+('PET WB Corrected') and that CT ('CT WB 1.0 B30f', or 'CT WB 3.0 B30f' where it is the only one), which share a frame
+of reference. The pool is the 48 patients whose study holds both, as the API lists them (listed); SERIES pins the two
+series of the test and development cases. The study's other CTs (the chest series, 'Thorax ... B31f/B70f') and the
+fused 'Range' reformats are not used. In each case folder of OUT, all three on the PET's grid, as
+../ACRIN6668_CTPET_Syn/prepare.py makes them (its prepare, with ../AutoPET_CTPET_Syn/prepare.py's suv_factor and body):
 
 - CT.nii.gz: the CT brought onto the PET's grid by a cubic B-spline, -1024 outside the CT, rounded to whole Hounsfield
   units. The collection keeps only part of each CT, mostly the chest: the PET's field runs past it.
@@ -22,9 +23,12 @@ Needs pydicom, SimpleITK, numpy and requests.
 import importlib.util
 import json
 import sys
+import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from fetch import TCIA  # noqa: E402
 
 SERIES = {  # case: (PET series, CT series)
     "Lung_Dx-A0164": ("1.3.6.1.4.1.14519.5.2.1.6655.2359.788162910000882035217022916485",
@@ -69,9 +73,30 @@ SERIES = {  # case: (PET series, CT series)
                       "1.3.6.1.4.1.14519.5.2.1.6655.2359.235759890570338997641366790533"),
 }
 
+
+def listed() -> dict:
+    """case: (PET series, CT series), for every patient whose PET/CT study holds the two, as the NBIA API lists them."""
+    studies = {}  # study: {series description: series}, and its patient
+    with urllib.request.urlopen(f"{TCIA}getSeries?Collection=Lung-PET-CT-Dx&format=json", timeout=600) as response:
+        for s in json.load(response):
+            study = studies.setdefault(s["StudyInstanceUID"], {"patient": s["PatientID"]})
+            study[" ".join(s.get("SeriesDescription", "").split())] = s["SeriesInstanceUID"]
+    found = {}
+    for study in studies.values():
+        ct = study.get("CT WB 1.0 B30f") or study.get("CT WB 3.0 B30f")
+        if ct and "PET WB Corrected" in study:
+            found[study["patient"]] = (study["PET WB Corrected"], ct)
+    return found
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--pool":
+        for case in listed():
+            (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     spec = importlib.util.spec_from_file_location("acrin_prepare", HERE.parent / "ACRIN6668_CTPET_Syn" / "prepare.py")
     acrin = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(acrin)
     info = json.loads((HERE / "dataset.json").read_text())
-    acrin.prepare(SERIES, Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] or info["cases"] + info["development"])
+    names = sys.argv[3:] or info["cases"] + info["development"]
+    acrin.prepare({**listed(), **SERIES}, Path(sys.argv[1]), Path(sys.argv[2]), names)

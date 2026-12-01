@@ -2,18 +2,19 @@
 one folder a specimen, a square of its H&E (the source) and the same square of the Hoechst channel of its
 immunofluorescence image (the target).
 
-    python prepare.py --pool OUT          one empty folder a specimen, for fidopt draw
-    python prepare.py OUT [CASE ...]      the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-The specimens are the 20 of the bucket's 40 (CRC01 to CRC40) that OrionCRC leaves: OrionCRC's moving image is its
-specimens' Hoechst under a known warp, so none of its specimens, nor another square of one, is a case here. Their
-files are pinned in source.json by their ETag (a file that changed refuses to read). The square of a specimen is drawn
-as OrionCRC draws its own (datasets/OrionCRC/prepare.py), the generator seeded by "2026:OrionCRC_HEIF_Syn:<case>": on
-the H&E's sixth pyramid level, every square of 2048 pixels on a grid of 1024 whose tissue covers 80% of it is a
-candidate, drawn among until the nuclei of the two stains agree (a correlation of 0.3 or more); source.json holds the
-squares, checked here. The H&E was stained after the fluorescence scan, on the same section, and registered onto it
-by the authors (palom; "-registered.ome.tif"): the two share one pixel grid, 0.325 µm a pixel, and the square is read
-at the same pixels on both, by HTTP range requests. Nothing is resampled.
+The pool is the bucket's 40 specimens (CRC01 to CRC40; CRC33 is its first piece, CRC33_01). The descriptor's are the 20
+that OrionCRC leaves, its draw holding OrionCRC's out: OrionCRC's moving image is its specimens' Hoechst under a known
+warp, so none of its specimens, nor another square of one, is a case here. The files are pinned by their ETag (a file
+that changed refuses to read): in source.json for the descriptor's specimens, from the bucket's listing for another;
+nothing is written to RAW. The square of a specimen is drawn as OrionCRC draws its own (datasets/OrionCRC/prepare.py),
+the generator seeded by "2026:OrionCRC_HEIF_Syn:<case>": on the H&E's sixth pyramid level, every square of 2048 pixels
+on a grid of 1024 whose tissue covers 80% of it is a candidate, drawn among until the nuclei of the two stains agree (a
+correlation of 0.3 or more); source.json holds the squares, checked here. The H&E was stained after the fluorescence
+scan, on the same section, and registered onto it by the authors (palom; "-registered.ome.tif"): the two share one pixel
+grid, 0.325 µm a pixel, and the square is read at the same pixels on both, by HTTP range requests. Nothing is resampled.
 
 - image.mha: the H&E, three 8-bit components a pixel, as stored.
 - target.mha: Hoechst (channel 0 of 19), 16-bit, as stored.
@@ -25,25 +26,39 @@ Needs SimpleITK, numpy, requests, tifffile, zarr and imagecodecs.
 import hashlib
 import io
 import json
+import re
 import sys
 from pathlib import Path
 
 import numpy as np
 import SimpleITK as sitk
-import tifffile
-import zarr
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fetch import Remote
+from fetch import Remote, _session
 
 BUCKET, SIZE = "https://lin-2023-orion-crc.s3.amazonaws.com/", 2048
 here = Path(__file__).parent
 info, source = json.loads((here / "dataset.json").read_text()), json.loads((here / "source.json").read_text())
 
 if sys.argv[1] == "--pool":
-    for case in source:
-        (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+    for k in range(1, 41):
+        (Path(sys.argv[2]) / f"CRC{k:02d}").mkdir(parents=True, exist_ok=True)
     sys.exit()
+
+import tifffile  # the cases need tifffile and zarr, the pool does not
+import zarr
+
+
+def pinned(case: str) -> dict:
+    """The specimen's two files and their ETag: source.json's, or the bucket's for a specimen it does not hold."""
+    if case in source:
+        return source[case]
+    prefix = "data/CRC33_01/" if case == "CRC33" else f"data/{case}/"  # CRC33's first piece
+    reply = _session().get(BUCKET, params={"list-type": 2, "prefix": prefix}, timeout=300)
+    reply.raise_for_status()
+    etags = dict(re.findall(r"<Key>([^<]*)</Key>.*?<ETag>&quot;([^&]*)&quot;</ETag>", reply.text))
+    (he,), (fluorescence,) = [k for k in etags if k.endswith("-registered.ome.tif")], [k for k in etags if k.endswith(".ome.tiff")]
+    return {"he": he, "he_etag": etags[he], "if": fluorescence, "if_etag": etags[fluorescence]}
 
 
 def slide(key: str, etag: str) -> tifffile.TiffFile:
@@ -67,8 +82,8 @@ def same_tissue(rgb: np.ndarray, hoechst: np.ndarray) -> float:
     return float((band(-np.log((rgb[:, :, 0] + 1.0) / 256)) * band(np.log1p(hoechst))).mean())
 
 
-for case in sys.argv[2:] or info["cases"] + info["development"]:
-    pin = source[case]
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    pin = pinned(case)
     with slide(pin["he"], pin["he_etag"]) as he, slide(pin["if"], pin["if_etag"]) as fluorescence:
         levels = he.series[0].levels
         assert fluorescence.series[0].levels[0].shape == (19, *levels[0].shape[:2]), case
@@ -91,7 +106,7 @@ for case in sys.argv[2:] or info["cases"] + info["development"]:
     assert [x, y] == pin.get("roi", [x, y]), f"{case}: the draw gives {[x, y]}, source.json {pin['roi']}"
     assert rgb.shape == (SIZE, SIZE, 3) and rgb.dtype == np.uint8 and hoechst.shape == (SIZE, SIZE) and hoechst.dtype == np.uint16, case
     inside = tissue(rgb)
-    folder = Path(sys.argv[1]) / case
+    folder = Path(sys.argv[2]) / case
     folder.mkdir(parents=True, exist_ok=True)
     for name, array in (("image", rgb), ("target", hoechst), ("mask", inside.astype(np.uint8))):
         image = sitk.GetImageFromArray(array, isVector=array.ndim == 3)

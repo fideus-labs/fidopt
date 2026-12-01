@@ -39,6 +39,11 @@
   "CRC34",
   "CRC38"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "OrionCRC_HEIF_Syn"
+  ]
+ },
  "truth": {
   "landmarks": "100 points a case, drawn in the tissue where Hoechst is bright, 150 pixels or more from the border, and carried exactly through the known warp. They measure how well a method undoes that warp, on top of the authors' own registration of the two images, which they do not measure: by the nuclei of the two stains it is off by 0.2 to 0.5 µm (median over tiles of 256 pixels, a case) and 2.3 µm at worst on 19 cases, by 0.8 µm and 4.1 µm at worst on CRC21, whose fluorescence image is partly out of focus.",
   "quality": {
@@ -67,6 +72,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed.mha",
    "moving": "moving.mha",

@@ -252,6 +252,11 @@
   "pelvis_2PC020",
   "pelvis_2PA043"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "SynthRAD_CBCTCT"
+  ]
+ },
  "truth": {
   "target": "the patient's CT as the challenge delivers it, registered to the CBCT by the organisers, in Hounsfield units",
   "quality": {
@@ -291,6 +296,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "cbct.nii.gz",
    "target": "ct.nii.gz",

@@ -1,9 +1,8 @@
 """MR-ART (OpenNeuro ds004173), motion-corrupted T1w to still T1w: one folder a subject, from the dataset's snapshot
 1.0.2 in OpenNeuro's open bucket (CC0), read file by file without an account.
 
-    python prepare.py RAW OUT [CASE ...]           the cases, through the transforms kept in transforms/
-    python prepare.py --pool                       the subjects a case can be made of, from the release's derivatives/scores.tsv
-    python prepare.py --register RAW CASE ...      how transforms/<case>.tfm was made (not to run again, see below)
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Two files a subject are downloaded into RAW, under the snapshot's own names (a file already there is not downloaded
 again):
@@ -11,12 +10,12 @@ again):
     sub-XXXXXX/anat/sub-XXXXXX_acq-headmotion2_T1w.nii.gz     the MPRAGE during which the subject nodded ten times
     sub-XXXXXX/anat/sub-XXXXXX_acq-standard_T1w.nii.gz        the MPRAGE of the same session, the subject still
 
-The cases are the descriptor's subjects, or the ones named (sub-000103). A subject can be a case when a
-neuroradiologist rated its still scan good (score 1 in derivatives/scores.tsv, which repeats each subject's scans.tsv) and its headmotion2 scan medium or bad (2 or 3):
-115 of the 148 (--pool lists them). The two scans are two acquisitions of one session with one prescription, so their
-grids are the same, but the head does not come back to the same place after nodding, and the provider registers
-nothing: transforms/<case>.tfm holds the rigid transform the corpus computed once for each case. In each case folder
-of OUT, all three on the motion scan's grid:
+A case is a subject (sub-000103). A subject can be a case when a neuroradiologist rated its still scan good (score 1 in
+derivatives/scores.tsv, which repeats each subject's scans.tsv) and its headmotion2 scan medium or bad (2 or 3): 115 of
+the 148, the pool, read from the release's derivatives/scores.tsv. The two scans are two acquisitions of one session
+with one prescription, so their grids are the same, but the head does not come back to the same place after nodding,
+and the provider registers nothing: transforms/<case>.tfm holds the rigid transform the corpus computed once for each
+case of the descriptor. In each case folder of OUT, all three on the motion scan's grid:
 
 - motion.nii.gz: the headmotion2 scan as delivered, byte for byte.
 - still.nii.gz: the still scan brought onto the motion scan's grid through transforms/<case>.tfm, in one resampling by
@@ -27,12 +26,16 @@ of OUT, all three on the motion scan's grid:
   removed to 0, in each scan separately).
 
 A transform maps a point of the motion scan to the point of the still scan that shows it (ITK's convention): a rigid
-(Euler) transform about the centre of the registration's mask. --register found it by registering the still scan to
-the motion scan, started from the scanner's frame (the identity), on Mattes mutual information (64 bins, a quarter of
-the mask's voxels drawn with seed 2026) inside the motion scan's own head mask (made as above, from the motion scan,
-where it is not 0), over three levels (the images shrunk 4, 2 and 1 times and smoothed by 2, 1 and 0 mm), by
-regular-step gradient descent (SimpleITK 2.5). The registration is not run again by a build: a second run need not
-give the same digits.
+(Euler) transform about the centre of the registration's mask. A second step wrote transforms/<case>.tfm,
+
+    python prepare.py --register RAW CASE ...
+
+by registering the still scan to the motion scan, started from the scanner's frame (the identity), on Mattes mutual
+information (64 bins, a quarter of the mask's voxels drawn with seed 2026) inside the motion scan's own head mask (made
+as above, from the motion scan, where it is not 0), over three levels (the images shrunk 4, 2 and 1 times and smoothed
+by 2, 1 and 0 mm), by regular-step gradient descent (SimpleITK 2.5). The registration is not run again for a case whose
+transform is kept: a second run need not give the same digits. A case of the pool with no transform kept is registered
+the same way when it is prepared, its transform not kept.
 
 No subject of the pool is dropped. Needs SimpleITK and numpy, and requests to read the files.
 """
@@ -118,7 +121,11 @@ def prepare(raw: Path, out: Path, names: list[str]) -> None:
         folder = out / name
         folder.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, folder / "motion.nii.gz")
-        transform = sitk.ReadTransform(str(HERE / "transforms" / f"{name}.tfm"))
+        kept = HERE / "transforms" / f"{name}.tfm"
+        if kept.exists():
+            transform = sitk.ReadTransform(str(kept))
+        else:  # a case outside the descriptor's
+            transform = register(motion, still, sitk.Cast(head(motion) & (motion != 0), sitk.sitkUInt8))
         moved = sitk.Maximum(sitk.Resample(still, motion, transform, sitk.sitkBSpline, 0.0, sitk.sitkFloat32), 0.0)
         held = sitk.Resample(sitk.Cast(still != 0, sitk.sitkUInt8), motion, transform, sitk.sitkNearestNeighbor, 0)
         mask = sitk.Cast(head(moved) & (motion != 0) & held, sitk.sitkUInt8)
@@ -131,7 +138,8 @@ def prepare(raw: Path, out: Path, names: list[str]) -> None:
 
 if __name__ == "__main__":
     if sys.argv[1] == "--pool":
-        print(*pool(), sep="\n")
+        for name in pool():
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     elif sys.argv[1] == "--register":
         (HERE / "transforms").mkdir(exist_ok=True)
         for name in sys.argv[3:]:

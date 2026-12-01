@@ -1,23 +1,24 @@
 """BigBrain's manual annotations of the six cortical layers: one folder a coronal section, cropped about its annotated
 strips of cortex.
 
-    python prepare.py SOURCE OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is the folder Layer_Segmentation/Manual_Annotations of the BigBrain 2015 release, local or at
-https://ftp.bigbrainproject.org/bigbrain-ftp/BigBrainRelease.2015/Layer_Segmentation/Manual_Annotations; every file
-read is checked against its sha256 in source_checksums.json. A case is s<k>, the section's folder: raw_<k>.mnc, the
+The files come from the folder Layer_Segmentation/Manual_Annotations of the BigBrain 2015 release, at
+https://ftp.bigbrainproject.org/bigbrain-ftp/BigBrainRelease.2015/Layer_Segmentation/Manual_Annotations (no account),
+each downloaded whole once to RAW under its path there; every file read is checked against its sha256 in
+source_checksums.json, whose 13 sections are the pool. A case is s<k>, the section's folder: raw_<k>.mnc, the
 section at 20 µm, and pm<k>_nl_classifiedsixlayers_aligned.mnc, its layers I to VI drawn by hand as values 1 to 6 on
 a few strips of cortex. The section (one voxel thick in y) becomes a 2D image in x and z, cut to the box of its
 annotated pixels grown by 128 pixels (2.56 mm) and kept inside the section; spacing 0.02 mm, origin the box's corner.
 image.nii.gz keeps the section's values as read (32-bit float). labels.nii.gz
 holds the layers; ignore.nii.gz is every pixel outside the annotated strips, where the cortex was not drawn.
 geo_<k>.mnc is not read. Nothing is resampled.
-Needs SimpleITK and numpy, and requests for the URL.
+Needs SimpleITK, numpy and requests.
 """
 import hashlib
 import json
 import sys
-import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -27,23 +28,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import Remote
 
 HERE = Path(__file__).resolve().parent
+URL = "https://ftp.bigbrainproject.org/bigbrain-ftp/BigBrainRelease.2015/Layer_Segmentation/Manual_Annotations"
 SHA256 = json.loads((HERE / "source_checksums.json").read_text())
 MARGIN = 128
 
 
-def section(source: str, path: str) -> tuple[np.ndarray, sitk.Image]:
-    if source.startswith(("http://", "https://")):
-        remote = Remote(f"{source}/{path}")
+def section(raw: Path, path: str) -> tuple[np.ndarray, sitk.Image]:
+    file = raw / path  # ITK reads a MINC from a file
+    if not file.exists():
+        remote = Remote(f"{URL}/{path}")
         data = bytearray(remote.size)
         remote.readinto(data)  # the whole file in one request
-    else:
-        data = Path(source, path).read_bytes()
-    if hashlib.sha256(data).hexdigest() != SHA256[path]:
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.with_name(file.name + ".part").write_bytes(data)
+        file.with_name(file.name + ".part").replace(file)
+    if hashlib.sha256(file.read_bytes()).hexdigest() != SHA256[path]:
         raise ValueError(f"{path}: not the file pinned")
-    with tempfile.NamedTemporaryFile(suffix=".mnc") as file:  # ITK reads a MINC from a file
-        file.write(data)
-        file.flush()
-        image = sitk.ReadImage(file.name)
+    image = sitk.ReadImage(str(file))
     if image.GetSize()[1] != 1 or image.GetDirection() != (1, 0, 0, 0, 1, 0, 0, 0, 1):
         raise ValueError(f"{path}: not one coronal section")
     return sitk.GetArrayFromImage(image)[:, 0, :], image  # rows z, columns x
@@ -58,12 +59,16 @@ def flat(array: np.ndarray, image: sitk.Image, top: int, left: int) -> sitk.Imag
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--pool":
+        for name in {path.split("/")[0] for path in SHA256}:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     info = json.loads((HERE / "dataset.json").read_text())
-    source, out = sys.argv[1].rstrip("/"), Path(sys.argv[2])
+    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
     for name in sys.argv[3:] or info["cases"] + info["development"]:
         k = name.removeprefix("s")
-        grey, image = section(source, f"{name}/raw_{k}.mnc")
-        layers, other = section(source, f"{name}/pm{k}_nl_classifiedsixlayers_aligned.mnc")
+        grey, image = section(raw, f"{name}/raw_{k}.mnc")
+        layers, other = section(raw, f"{name}/pm{k}_nl_classifiedsixlayers_aligned.mnc")
         if other.GetSize() != image.GetSize() or not np.allclose(other.GetOrigin(), image.GetOrigin()):
             raise ValueError(f"{name}: the layers are not on the section's grid")
         layers = np.rint(layers).astype(np.uint8)

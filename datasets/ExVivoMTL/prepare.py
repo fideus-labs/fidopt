@@ -1,14 +1,15 @@
 """Ex vivo medial temporal lobe MRI (Penn, OpenNeuro ds004767): one folder a pair of specimens, from the dataset's
 public S3 bucket (s3://openneuro.org/ds004767, read over HTTPS without an account).
 
-    python prepare.py RAW OUT [<case> ...]     the cases named, or all 26
-    python prepare.py --list                   the case names
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The release holds 55 temporal lobe specimens of 55 donors, 34 from the University of Pennsylvania's brain bank (CNDR)
 and 21 from the University of Castilla-La Mancha's (HNL). CNDR08 and CNDR31 stay out: the release gives their label
 map and not their image in the space of that map. A case is two specimens of one brain bank: the specimens of a bank
 are put in the order of sha256("2026:ExVivoMTL:<specimen>") and paired two by two in that order, so that a specimen
-enters one pair only (the last HNL specimen of that order stays out). A case is named <fixed>_<moving>.
+enters one pair only (the last HNL specimen of that order stays out). A case is named <fixed>_<moving>; the pool is
+the 26 pairs.
 
 The image is the specimen's 9.4 T T2w in the space its segmentation was made in
 (derivatives/manual_segmentation/sub-00x<specimen>/..._manseg_space_T2w.nii.gz), copied as it is: 0.2 mm, the
@@ -23,6 +24,7 @@ tissue. A few stray voxels of other values (7, 10) go to 0 too. The maps are wri
 RAW receives the files as the bucket names them, OUT one folder a case. Needs SimpleITK and numpy.
 """
 import hashlib
+import json
 import shutil
 import sys
 import urllib.request
@@ -37,8 +39,9 @@ for bank, count in BANKS.items():
     specimens = sorted((f"{bank}{i:02d}" for i in range(1, count + 1) if f"{bank}{i:02d}" not in NO_IMAGE), key=lambda s: hashlib.sha256(f"2026:ExVivoMTL:{s}".encode()).hexdigest())
     pairs.update({f"{fixed}_{moving}": (fixed, moving) for fixed, moving in zip(specimens[::2], specimens[1::2])})
 
-if sys.argv[1] == "--list":
-    print(*pairs, sep="\n")
+if sys.argv[1] == "--pool":
+    for name in pairs:
+        (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     sys.exit()
 
 import numpy as np
@@ -57,7 +60,8 @@ def fetch(specimen: str, what: str) -> Path:
     return path
 
 
-for name in sys.argv[3:] or pairs:
+info = json.loads((Path(__file__).resolve().parent / "dataset.json").read_text())
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     folder = out / name
     folder.mkdir(parents=True, exist_ok=True)
     for side, specimen in zip(("fixed", "moving"), pairs[name]):

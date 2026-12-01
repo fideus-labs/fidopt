@@ -1,13 +1,14 @@
 """CirrMRI600+ (osf.io/cuk24, CC BY-NC 4.0): one folder a patient with liver cirrhosis, a T2-weighted abdominal MR and
 its liver mask.
 
-    python prepare.py --pool OUT [--train]   one empty folder a case of the provider's test (or training) split, for fidopt draw
-    python prepare.py OUT [CASE ...]         the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The deposit's Cirrhosis_T2_3D.zip (version 1, 1,896,990,525 bytes) holds 318 T2-weighted scans, one a patient, in the
-provider's split: Cirrhosis_T2_3D/{train,valid,test}_{images,masks}/<patient>.nii.gz (256, 31 and 31 scans). Only
-the members of a case are read, by HTTP range requests. A case is named after its patient (58). The T1-weighted
-scans (Cirrhosis_T1_3D.zip), of the same patients, and the healthy subjects are not used.
+provider's split: Cirrhosis_T2_3D/{train,valid,test}_{images,masks}/<patient>.nii.gz (256, 31 and 31 scans). The pool
+is the 318, every split. Only the members of a case are read, by HTTP range requests, nothing is written to RAW. A
+case is named after its patient (58). The T1-weighted scans (Cirrhosis_T1_3D.zip), of the same patients, and the
+healthy subjects are not used.
 
 - image.nii.gz: the deposit's image byte for byte.
 - labels.nii.gz: the deposit's mask, 1 the liver, byte for byte.
@@ -36,13 +37,13 @@ for member in deposit.namelist():
 assert len(split) == 318, "the deposit changed"
 
 if sys.argv[1] == "--pool":
-    for case in [p for p, s in split.items() if s == ("train" if "--train" in sys.argv else "test")]:
+    for case in split:
         (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
     sys.exit()
 
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-for case in sys.argv[2:] or info["cases"] + info["development"]:
-    folder = Path(sys.argv[1]) / case
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    folder = Path(sys.argv[2]) / case
     folder.mkdir(parents=True, exist_ok=True)
     for kind, name in (("images", "image.nii.gz"), ("masks", "labels.nii.gz")):
         (folder / name).write_bytes(deposit.read(f"Cirrhosis_T2_3D/{split[case]}_{kind}/{case}.nii.gz"))

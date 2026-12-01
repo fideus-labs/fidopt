@@ -3,12 +3,14 @@
 source) and the same stack at high power and exposure (the target), from Denoising_Planaria.tar.gz of the authors'
 Edmond deposit (doi.org/10.17617/3.FDFZOF, CC0 1.0, no account).
 
-    python prepare.py --pin RAW               the cases' test stacks streamed into RAW and pinned in source.json
-    python prepare.py RAW OUT [CASE ...]      the cases named, by default the descriptor's test cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-The archive is gzip, so it is read as one stream, end to end, and checked against the size and SHA-1 Edmond records
-for it; the files of its test_data folder in the two conditions used are kept in RAW and pinned by SHA-256. The
-training data are patches (train_data/*.npz), not stacks, and are not read. A case is one of the 20 test stacks, named after its file without .tif:
+When a stack asked for is not in RAW, the archive (14 GB) is downloaded: it is gzip, so it is read as one stream, end to
+end, and checked against the size and SHA-1 Edmond records for it; the files of its test_data folder in the two
+conditions used are kept in RAW, and each is checked against the SHA-256 source.json pins. The training data are patches
+(train_data/*.npz), not stacks, and are not read. The pool is the 20 test stacks, listed from source.json. A case is one
+of them, named after its file without .tif:
 
 - low.nii.gz, the source: the stack in condition_2, the paper's C2 (0.12 mW, 10 ms: 58 times less light than GT's
   2.31 mW, 30 ms), uint16 as delivered;
@@ -88,12 +90,19 @@ def read(raw: Path, name: str, pins: dict) -> np.ndarray:
     return tifffile.imread(path)
 
 
-if sys.argv[1] == "--pin":
-    SOURCE.write_text(json.dumps(dict(sorted(stream(Path(sys.argv[2])).items())), indent=1) + "\n")
+pins = json.loads(SOURCE.read_text())
+if sys.argv[1] == "--pool":
+    for name in pins:
+        condition, _, file = name.partition("/")
+        if condition == TARGET_CONDITION:
+            (Path(sys.argv[2]) / file.removesuffix(".tif")).mkdir(parents=True, exist_ok=True)
 else:
-    raw, out, pins = Path(sys.argv[1]), Path(sys.argv[2]), json.loads(SOURCE.read_text())
+    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
     info = json.loads((here / "dataset.json").read_text())
-    for case in sys.argv[3:] or info["cases"] + info["development"]:
+    cases = sys.argv[3:] or info["cases"] + info["development"]
+    if not all((raw / c / f"{case}.tif").exists() for case in cases for c in (SOURCE_CONDITION, TARGET_CONDITION)):
+        stream(raw)
+    for case in cases:
         low, high = (read(raw, f"{c}/{case}.tif", pins) for c in (SOURCE_CONDITION, TARGET_CONDITION))
         assert low.shape == high.shape and low.dtype == high.dtype == np.uint16, case
         folder = out / case

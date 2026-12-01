@@ -2,14 +2,15 @@
 Ljubljana): one folder a patient, its four co-registered MR sequences as one image, its brain mask and the consensus
 of its white matter lesions.
 
-    python prepare.py --pool OUT          one empty folder a patient, for fidopt draw
-    python prepare.py OUT [CASE ...]      the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The page links six zips of five patients each, 3D-MR-MS_patient01-05.zip to 3D-MR-MS_patient26-30.zip, pinned below
-by their ETags. A patient's folder, patientNN/, holds patientNN_T1W, _T1WKS (contrast-enhanced), _T2W and _FLAIR,
-co-registered to the FLAIR and bias corrected by the provider, patientNN_brainmask and patientNN_consensus_gt (all
-.nii.gz), the affine transforms and raw/ (the sequences in their own space). A case is patient NN, named patientNN.
-Only its six co-registered files are read, by HTTP range requests.
+by their ETags; the pool is their 30 patients. A patient's folder, patientNN/, holds patientNN_T1W, _T1WKS
+(contrast-enhanced), _T2W and _FLAIR, co-registered to the FLAIR and bias corrected by the provider,
+patientNN_brainmask and patientNN_consensus_gt (all .nii.gz), the affine transforms and raw/ (the sequences in their
+own space). A case is patient NN, named patientNN. Only its six co-registered files are read, by HTTP range requests,
+nothing to RAW.
 
 - image.nii: the four sequences as one vector image on the FLAIR's grid, channels t1, t1c, t2, flair, their 16-bit
   values as 32-bit floats.
@@ -64,8 +65,8 @@ def binary(image: sitk.Image, grid: sitk.Image) -> sitk.Image:
 
 
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-for case in sys.argv[2:] or info["cases"] + info["development"]:
-    patient, folder = int(case[7:]), Path(sys.argv[1]) / case
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    patient, folder = int(case[7:]), Path(sys.argv[2]) / case
     folder.mkdir(parents=True, exist_ok=True)
     images = [read(patient, s) for s in SEQUENCES]
     flair = images[-1]

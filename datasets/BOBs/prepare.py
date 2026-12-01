@@ -1,12 +1,13 @@
 """Baby Open Brains (BOBs): one folder an infant scanned at two visits or more, from the dataset's public S3 bucket
 (s3://bobsrepository, us-east-2, read over HTTPS without an account; the same release as OpenNeuro ds005450).
 
-    python prepare.py RAW OUT [<case> ...]     the cases named, or all 17
-    python prepare.py --list                   the case names
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 A case is one infant: its first visit is the fixed image, its last visit the moving one. Of the 51 infants, 17 have
 two visits or more; the three with three visits also have a middle one, left out so that each infant gives one pair.
-A case is named <participant>_<first session>_<last session>, as the bucket names them.
+A case is named <participant>_<first session>_<last session>, as the bucket names them; the pool is the 17, listed from
+the bucket's phenotype/sessions.tsv.
 
 The image is the visit's T2w; the labels are its desc-aseg_dseg, one map a visit, drawn with the T1w and the T2w side
 by side. All three files of a visit are on one grid, in the dataset's INFANTMNIacpc space.
@@ -23,6 +24,7 @@ RAW receives the files as the bucket names them, OUT one folder a case. Needs Si
 """
 import csv
 import io
+import json
 import shutil
 import sys
 import urllib.request
@@ -44,11 +46,13 @@ for subject, sessions in sorted(visits.items()):
         (_, first), *_, (_, last) = sorted(sessions)  # by age in months
         pairs[f"{subject}_{first}_{last}"] = subject, first, last
 
-if sys.argv[1] == "--list":
-    print(*pairs, sep="\n")
+if sys.argv[1] == "--pool":
+    for case in pairs:
+        (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
     sys.exit()
 
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
 
 
 def fetch(key: str) -> Path:
@@ -60,7 +64,7 @@ def fetch(key: str) -> Path:
     return path
 
 
-for case in sys.argv[3:] or pairs:
+for case in sys.argv[3:] or info["cases"] + info["development"]:
     subject, *sessions = pairs[case]
     (out / case).mkdir(parents=True, exist_ok=True)
     for side, session in zip(("fixed", "moving"), sessions):

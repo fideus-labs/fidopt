@@ -97,6 +97,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "CT_RAW.nii",
    "moving": "uCT_RAW.nii",

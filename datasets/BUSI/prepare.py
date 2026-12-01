@@ -1,15 +1,15 @@
 """BUSI, breast ultrasound images with each lesion outlined by hand: one folder an image, from the provider's one archive
 (Dataset_BUSI.zip, Cairo University, scholar.cu.edu.eg/Dataset_BUSI.zip, 205,873,341 bytes, Last-Modified 2019-09-05).
 
-    python prepare.py --pool OUT              one empty folder an image of the pool, for fidopt draw
-    python prepare.py SOURCE OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is the archive, local or at a URL. Cairo University's site now puts a reCAPTCHA before every page and file, so
-the URL is the Wayback Machine's copy of 31 May 2023 (WAYBACK, its ETag "c4560bd-591caeb05cb00"), from which only the
-members asked for are read (HTTP range requests); the Wayback Machine answers a range with a 404 now and then, so a
-member is asked again. The archive carries no version: its central directory, every member's name and CRC-32, read on
-2026-10-21, is pinned by its SHA-256 (DIRECTORY), and zipfile checks each member read against its CRC-32. Its members are
-byte for byte those whose MD5 SonoCorpus records (Zenodo 22770825).
+Cairo University's site now puts a reCAPTCHA before every page and file, so the archive is read from the Wayback
+Machine's copy of 31 May 2023 (WAYBACK, its ETag "c4560bd-591caeb05cb00"), only the members asked for (HTTP range
+requests), nothing written to RAW; the Wayback Machine answers a range with a 404 now and then, so a member is asked
+again. The archive carries no version: its central directory, every member's name and CRC-32, read on 2026-10-21, is
+pinned by its SHA-256 (DIRECTORY), and zipfile checks each member read against its CRC-32. Its members are byte for
+byte those whose MD5 SonoCorpus records (Zenodo 22770825).
 
 The pool comes from the list of Pawłowska, Karwat and Żołek (Letter to the editor, Data in Brief 2023; Mendeley Data
 k8t3gnx9h6, dataset_comment_list.csv, pinned by its SHA-256): one row a group of images showing one view, all 780 in
@@ -19,7 +19,7 @@ filed as both benign and malignant) and groups of normal images, which have no l
 A case is named by its class and number, benign_<n> or malignant_<n>, for <class> (<n>).png. image.nii.gz is the image as
 stored, in colour, one vector of three components a pixel (an opaque alpha is dropped); the files give no pixel size, so
 its spacing is 1. labels.nii.gz is the union of the image's masks (<class> (<n>)_mask.png, and _mask_1, _mask_2 where it
-has several), label 1, breast_tumour. Nothing else is changed. Needs SimpleITK, numpy and Pillow, and requests for a URL.
+has several), label 1, breast_tumour. Nothing else is changed. Needs SimpleITK, numpy, Pillow and requests.
 """
 import csv
 import hashlib
@@ -101,10 +101,10 @@ def main() -> None:
         for case in pool():
             (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
         return
-    source, out = sys.argv[1], Path(sys.argv[2])
-    z = open_zip(source)
+    out = Path(sys.argv[2])
+    z = open_zip(WAYBACK)
     if hashlib.sha256(json.dumps(sorted((i.filename, i.CRC) for i in z.infolist())).encode()).hexdigest() != DIRECTORY:
-        raise SystemExit(f"{source}: not the archive pinned here")
+        raise SystemExit(f"{WAYBACK}: not the archive pinned here")
     info = json.loads((HERE / "dataset.json").read_text())
     eligible = set(pool())
     for case in sys.argv[3:] or info["cases"] + info["development"]:

@@ -70,7 +70,8 @@
   "ABD_LYMPH_082"
  ],
  "source": {
-  "prepare": "../CTLymphNodes_Mediastinum/prepare.py",
+  "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "image.nii.gz",
    "labels": "labels.nii.gz"

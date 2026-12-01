@@ -1,9 +1,13 @@
 """TartanAir: one folder an environment, two consecutive frames of the left camera and the flow between them, from the
 dataset's Hugging Face mirror (huggingface.co/datasets/theairlabcmu/tartanair, revision
 65e00180ea952475878a748543e11e9ec20beaac, the training data of TartanAir v1 that tartanair_tools downloads), read by
-HTTP ranges: only the members used are fetched, a few MB a case, and zipfile checks each against its CRC-32.
+HTTP ranges: only the members used are fetched, a few MB a case, nothing to RAW, and zipfile checks each against its
+CRC-32.
 
-    python prepare.py OUT [ENVIRONMENT ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+A case is an environment (oldtown); the pool is the 15 environments kept (below).
 
 Uses numpy and SimpleITK, and requests.
 
@@ -24,6 +28,7 @@ eye): one of each is kept, the first in the order of sha256("2026:TartanAir:<nam
 """
 import hashlib
 import io
+import json
 import re
 import sys
 from pathlib import Path
@@ -56,8 +61,14 @@ def png(data: bytes, folder: Path, name: str) -> sitk.Image:
     return image
 
 
-out = Path(sys.argv[1])
-for env in sys.argv[2:] or ENVIRONMENTS:
+if sys.argv[1] == "--pool":
+    for env in ENVIRONMENTS:
+        (Path(sys.argv[2]) / env).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+out = Path(sys.argv[2])
+for env in sys.argv[3:] or info["cases"] + info["development"]:
     zips = {kind: open_zip(f"{URL}{env}/Hard/{kind}.zip", expires=600) for kind in ("image_left", "flow_flow", "flow_mask")}
     flows = sorted(n for n in zips["flow_flow"].namelist() if n.endswith("_flow.npy"))
     trajectory = min(re.match(rf"{env}/Hard/(P\d+)/", n)[1] for n in flows)
