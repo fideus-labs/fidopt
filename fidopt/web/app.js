@@ -1,6 +1,6 @@
 // The router: the address after "#/" names a page and what it shows; a page is drawn again only when that changes.
 //   #/TASK[/TRACK|/filter/CHOICE[/WORDS]|/together/D1+D2+…]   #/dataset/NAME[/pairs|/data]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about[/protocol]   ...
-let drawn = "";
+let drawn = "", from = null;  // `from`: the last page drawn that was not a dataset's, the section a dataset's page lights
 // Back from a sign-in (worker.mjs): the session it signed comes in the address, is kept here, and leaves the address.
 { const got = new URLSearchParams(location.search).get("session");
   if (got) { try { localStorage.setItem("fidopt-session", got); } catch {} history.replaceState(null, "", location.pathname + location.hash); } }
@@ -16,7 +16,10 @@ async function route() {
   if (key !== drawn) {
     drawn = key;
     pick("page").innerHTML = viewing ? pages[page](name) : pages[page](name, part, pair);
-    pick("nav").innerHTML = topnav(page);  // after the page: its links open on the task the page has just entered
+    // after the page: its links open on the task the page has just entered. A dataset's page is its challenge's
+    // leaderboard, opened from the leaderboards or from the datasets: the bar lights the section it was opened from.
+    if (page !== "dataset") from = page;
+    pick("nav").innerHTML = topnav(page === "dataset" && from === "datasets" ? "datasets" : page);
     pick("nav").classList.remove("open");
     pick("menu").setAttribute("aria-expanded", "false");
     window.scrollTo(0, 0);

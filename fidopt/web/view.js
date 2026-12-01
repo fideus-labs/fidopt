@@ -80,9 +80,9 @@ const PICKED = new Set();
 // A dataset's star, on its card and beside its title: a toggle (app.js), named once, pressed while it is a favorite.
 const star = d => `<button class="star" type="button" data-star="${esc(d)}" aria-pressed="${FAVORITES.has(d)}" aria-label="Favorite" title="Favorite">`
   + `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>`;
-// The bar of sections: each task's leaderboards (a dataset's page is its task's), the datasets, the methods, the
-// ways to contribute (Scout's remarks, a reference corrected, an account, what is brought), the rules. A section opens
-// on the task the reader is in.
+// The bar of sections: each task's leaderboards, the datasets, the methods, the ways to contribute (Scout's remarks, a
+// reference corrected, an account, what is brought), the rules (a dataset's page lights the leaderboards or the
+// datasets, whichever it was opened from: app.js). A section opens on the task the reader is in.
 const SECTIONS = [{to: () => inTask ?? "registration", text: "Leaderboards", here: [...Object.keys(TASKS), "dataset"]},
   {to: () => inTask ? `datasets/${inTask}` : "datasets", text: "Datasets", here: ["datasets"]},
   {to: () => inTask ? `methods/${inTask}` : "methods", text: "Methods", here: ["methods", "method"]},
