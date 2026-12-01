@@ -11,7 +11,7 @@ choose settings there. The test cases give one line at the end; never choose any
 
 ```bash
 git clone https://github.com/fideus-labs/fidopt && cd fidopt
-python3 -m venv .venv && .venv/bin/pip install -e .
+pixi install                                         # https://pixi.sh; then `pixi shell`, or `pixi run` before each command
 methods/konfai_app/setup.sh                          # KonfAI and konfai-apps, which run every app
 export FIDOPT_DATA=/path/to/test FIDOPT_DEV=/path/to/development
 ```
