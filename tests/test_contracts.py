@@ -1275,10 +1275,12 @@ def test_what_a_reader_needs_is_kept_beside_a_report_and_a_retouch_goes_back_in_
     of that region, kept as the workbench sends it, is put back in the reference by proposals.write, voxel for voxel."""
     import gzip
 
-    try:
-        import konfai_scout.planes  # noqa: F401 - the delivered KonfAI Scout (pyproject's scout extra)
-    except ImportError:
+    import importlib.util
+    if importlib.util.find_spec("konfai_scout") is None:
         return  # not installed here: the file is run as a script too, where a pytest skip would be an error
+    import konfai_scout  # noqa: F401 - installed: a Scout that cannot be imported (a KonfAI too old for it) fails here
+    if importlib.util.find_spec("konfai_scout.planes") is None:
+        return  # a Scout from before KonfAI held it (its first repository): not the one pyproject's scout extra delivers
     import SimpleITK as sitk
     from konfai_scout import InspectionCase
 
@@ -1352,6 +1354,15 @@ def test_what_a_reader_needs_is_kept_beside_a_report_and_a_retouch_goes_back_in_
         assert target["point"] == [3, 2, 1] and target["clicks"] == [{"at": [6, 5, 4], "positive": False}]
         assert asked[0]["protocol"] == "click" and asked[0]["previous"] and len(mask) == n and set(mask) == {1}
         assert sitk.ReadImage(asked[0]["image"]).GetSize() == tuple(head["shape"][::-1])
+
+
+def test_the_region_kept_for_the_workbench_holds_its_remark():
+    """A remark's window, widened by its margin, is cut to the workbench's side around the remark itself: at an edge
+    of the image, where the margin is cut short on one side, the remark stays whole."""
+    from fidopt.scout import _kept
+    assert _kept(slice(10, 120), slice(35, 95), 176) == (10, 120)  # narrow enough: kept whole
+    assert _kept(slice(0, 201), slice(0, 176), 176) == (0, 176) and _kept(slice(199, 400), slice(224, 400), 176) == (224, 400)
+    assert _kept(slice(100, 400), slice(125, 375), 176) == (162, 338)  # a remark wider than the side: its middle
 
 
 def test_a_case_scout_has_not_inspected_is_run_again():
