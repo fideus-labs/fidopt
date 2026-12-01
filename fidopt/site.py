@@ -207,6 +207,8 @@ def data() -> dict:
         board = []
         for (method, machine), line in tables.board(name):
             rows = loaded[(method, machine)]
+            if all("error" in row for row in rows.values()):  # failed on every case it ran: it says nothing, and is not shown
+                continue
             entry = {"method": method, "machine": machine, **line, "notes": tables.notes(method, name),
                      "rows": {case: {k: row[k] for k in ROW if k in row} for case, row in rows.items()}}
             if "official" in info:

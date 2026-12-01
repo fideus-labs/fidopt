@@ -390,7 +390,7 @@ DINO-Reg is not run: its repository has no licence.
   Dice and lower everything else is better), except those the dataset lists as `unranked`. Its rank is the mean of
   those ranks. A line that misses cases is shown but not ranked. The zero field is the reference and is not ranked,
   since its perfect smoothness would put it above methods that actually register; nor is a line that failed on every
-  case, which amounts to the zero field. A synthesis's source as given is ranked. A method measured on several
+  case, which amounts to the zero field: the site does not show it. A synthesis's source as given is ranked. A method measured on several
   machines is ranked once, on its latest complete line.
 - **Uncertainty.** A dataset has ten test cases, so many ranks are noise, and the boards say so instead of hiding it.
   Each mean carries its 95% t interval over the cases. Two neighbouring lines are tied when a paired Wilcoxon
