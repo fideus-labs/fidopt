@@ -183,19 +183,24 @@ python prepare.py --pool OUT           # every case the provider holds, one empt
 ```
 
 `RAW` is a folder the script keeps what it downloads in, and reads what a provider only gives by hand; `OUT` receives
-one folder a case. It fetches the cases it is given and no more. A script written before this takes other arguments
-before the cases: the descriptor's `"fetch"`, under `source`, names them, `OUT`, `RAW`, or an archive's URL as it is
-(`"fetch": "RAW OUT"`, `"OUT"`, `"https://zenodo.org/... OUT"`), and says by its presence that the script downloads
-its data without an account. `fidopt get <dataset>` then downloads, prepares and builds the dataset's development
-cases in one command, never a test case. Declare `"fetch"` once `fidopt get <dataset> && fidopt verify --dev
-<dataset>` passes on a clean machine.
+one folder a case. It fetches the cases it is given and no more, and builds any case its pool lists, not only the
+descriptor's: `--count` and `--train` ask for others. A dataset that shares another's code has its own `prepare.py`,
+which runs that code on itself. `"fetch": "RAW OUT"`, under the descriptor's `source`, says that the script
+downloads its data itself, without an account.
+`fidopt get <dataset>` then downloads, prepares and builds the dataset's development cases in one command, never a test
+case. Declare `"fetch"` once `fidopt get <dataset> && fidopt verify --dev <dataset>` passes on a clean machine.
+A module a script needs beyond fidopt's own dependencies goes into the `prepare` extra (`pip install
+'fidopt[prepare]'`), and the script imports it only to prepare cases, so that `--pool` runs without it.
 
 The development cases a descriptor lists are few, and the same for everyone. `--count N`, on `fidopt build --dev`
 and on `fidopt get`, brings them up to N on your machine, drawn from the provider's cases as `fidopt draw` draws them
 and never a test case. They are listed in `$FIDOPT_DEV/<dataset>/development.json`, not in the repository, and
 `run --dev`, `score --dev`, `table --dev` and `tune` take them in. `--train --avoid FILE`, on either command, builds
 the cases a method may train on into `$FIDOPT_TRAIN`: neither test nor development, nor held out by the draw, nor in
-FILE, the cases that share a subject with a test or development case, which only a person can name.
+FILE, the cases that share a subject with a test or development case, which only a person can name. A case that
+shares a subject with a test case, of this dataset or of another holding the same subjects (the descriptor's
+`shared_subjects`), is given with a loud warning, and `--skip-shared` leaves it out; `run`, `score` and `submit`
+warn too when such cases are on the machine.
 
 `fidopt submit my_method <dataset> --outputs DIR --server URL` sends the same files to a scoring server that holds
 the truth of the test cases and answers with the line, never a case's score: a field within 0.01 mm, a label map and
@@ -280,7 +285,9 @@ Images and annotations under different licences join with `AND`: `"CC-BY-3.0 AND
 
 ### Build
 
-A `prepare.py` turns the provider's files into one folder a case. Then:
+A `prepare.py` turns the provider's files into one folder a case. Where its labels are a further step, a third line,
+`python prepare.py --labels OUT [CASE ...]`, makes them on the cases already in `OUT`, and `fidopt get` runs it.
+Then:
 
 ```bash
 fidopt draw <name> --from /path/to/cases                      # the test cases, with the descriptor's seed
@@ -291,6 +298,14 @@ fidopt build <name> --from /path/to/cases --dev --record      # the development 
 fidopt verify <name> && fidopt verify --dev <name>            # every file against the recorded checksums
 fidopt run identity <name>                                    # the "no registration" line
 ```
+
+A network's labels differ by a few voxels from one machine to another. So for a dataset whose `truth.quality` grades
+some truth `"automatic"`, `--dev --record` also writes `fingerprints_development.json`: each label count of those label
+maps and of the masks made from them, and the rows of its automatic landmarks. `verify --dev` then accepts such a file
+whose checksum differs when its fingerprint holds within the tolerance stated in `fidopt/build.py`; every other file
+stays exact. Development cases taken from elsewhere grade their truth apart in `development_source.quality`, which
+overrides `truth.quality` for them (`{"labels": "automatic", "mask": "automatic"}`: a network's labels and the masks a
+script makes from them, where the test cases carry the provider's).
 
 Then add the dataset to a track in `datasets/tracks.json` and regenerate `datasets/partitions.json`
 (`python datasets/partitions.py`).

@@ -1331,6 +1331,18 @@ packages:
   - zfpy==1.0.1
   - fastapi ; extra == 'server'
   - uvicorn ; extra == 'server'
+  - nibabel ; extra == 'prepare'
+  - openpyxl ; extra == 'prepare'
+  - py7zr<1 ; extra == 'prepare'
+  - libarchive-c ; extra == 'prepare'
+  - unrar-cffi ; extra == 'prepare'
+  - vtk ; extra == 'prepare'
+  - pygff ; extra == 'prepare'
+  - tifffile ; extra == 'prepare'
+  - imagecodecs ; extra == 'prepare'
+  - czifile ; extra == 'prepare'
+  - rasterio ; extra == 'prepare'
+  - pyproj ; extra == 'prepare'
   - konfai-scout[anthropic,openai] @ git+https://github.com/fideus-labs/KonfAI@dadb377b2c4038e54a1cf45fc52d6605af698881#subdirectory=konfai-scout ; extra == 'scout'
   requires_python: '>=3.11'
 - pypi: git+https://github.com/fideus-labs/KonfAI?rev=607003dbfeb351617b21c83cd690496b1cbe636a#607003dbfeb351617b21c83cd690496b1cbe636a
