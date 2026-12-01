@@ -1780,9 +1780,14 @@ def test_structures_meet_by_name_through_aliases_and_merges():
     # a merge of merges: the cortex is both sides', each side its Desikan-Killiany regions (SynthSeg's parcellation)
     assert structures.match({"1": "cerebral cortex", "2": "Left Cerebral Cortex"},
                             {"3": "ctx-lh-insula", "4": "ctx-rh-insula", "5": "ctx-lh-cuneus"}) == {1: [3, 4, 5], 2: [3, 5]}
-    # a structure listed with one of its parts: the part keeps its voxels, in either order of the dataset's labels
-    for matches in ({1: [3, 4, 5], 2: [3, 5]}, {2: [3, 5], 1: [3, 4, 5]}):
-        assert structures.remap(np.array([0, 3, 4, 5]), matches).tolist() == [0, 2, 1, 2], matches
+    # a structure listed with one of its parts: the part keeps its voxels, in either order of the dataset's labels,
+    # and when the method writes the part alone (the two then match the same ids)
+    cortex, left = ("1", "cerebral cortex"), ("2", "Left Cerebral Cortex")
+    for listed in (dict([cortex, left]), dict([left, cortex])):
+        for method, remapped in (({"3": "ctx-lh-insula", "4": "ctx-rh-insula", "5": "ctx-lh-cuneus"}, [0, 2, 1, 2]),
+                                 ({"3": "ctx-lh-insula", "5": "ctx-lh-cuneus"}, [0, 2, 0, 2])):
+            found = structures.remap(np.array([0, 3, 4, 5]), structures.match(listed, method))
+            assert found.tolist() == remapped, (listed, method)
 
 
 def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_zero():
