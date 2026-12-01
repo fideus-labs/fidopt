@@ -98,7 +98,7 @@ echo "SimpleITK" | tee "$WORK/apps/Otsu_Body/requirements.txt" > "$WORK/apps/Hal
 export KONFAI_APPS_INSTALL_REQUIREMENTS=0 FIDOPT_APPS="$WORK/apps" CUDA_VISIBLE_DEVICES=
 FIDOPT_VARIANT=Otsu_Body "$HERE/methods/konfai_segmentation/run.sh" "$IMAGE" "$WORK/seg" ct > "$WORK/seg.log" 2>&1
 FIDOPT_VARIANT=Half_Image "$HERE/methods/konfai_synthesis/run.sh" "$IMAGE" "$WORK/syn" ct ct > "$WORK/syn.log" 2>&1
-"$HERE/.venv/bin/python" - "$IMAGE" "$WORK" <<'EOF'
+"$HERE/.pixi/envs/default/bin/python" - "$IMAGE" "$WORK" <<'EOF'
 import json, sys
 import numpy as np
 import SimpleITK as sitk
