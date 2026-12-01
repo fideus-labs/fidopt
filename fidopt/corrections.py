@@ -114,7 +114,6 @@ def apply(number: int, to: Path, truth: Path | None = None) -> Path:
     against the region they drew on, at the revision correction.json gives as its ``base``; the others stay as the
     reference holds them now."""
     import SimpleITK as sitk
-    from konfai_scout import InspectionCase
 
     added = folders(_diff(number))
     if len(added) != 1:
@@ -151,6 +150,8 @@ def apply(number: int, to: Path, truth: Path | None = None) -> Path:
     if retouch and not (truth or paths.get("truth")):
         raise SystemExit(f"the report of pull request {number}'s result names no reference: give it with --truth")
     role = "truth" if retouch else "source"
+    from konfai_scout import InspectionCase  # here, once the pull request is one to put in place: it reads the case's grid
+
     case = InspectionCase.from_dict({"task": described["task"], "name": said["case"], "inputs": {**paths, **({"truth": str(truth)} if truth else {})}})
     grid = case.volume(role).grid
     size = [int(n) for n in grid.size_zyx]
