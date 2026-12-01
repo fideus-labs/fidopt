@@ -146,6 +146,14 @@ def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float, scout=None
     return summary
 
 
+def _cell(line: dict, key: str) -> str:
+    """A configuration's cell on one dataset: its mean and its rank, or "failed" when it failed on every case. Its mean
+    is then the unregistered pair's (tables.line scores a failed case so), not a score of its own, and it has no rank."""
+    if line.get("failed") and line["failed"] == line["of"]:
+        return f" | {'failed':>8s} #{'-':<4s}"
+    return f" | {line.get(key, float('nan')):8.3f} #{line.get('rank', float('nan')):<4.1f}"
+
+
 def show(summary: dict) -> None:
     datasets = list(summary["boards"])
     keys = {d: next((k for k in ("dice", "tre", "hd95") if k not in descriptor(d).get("unranked", [])
@@ -156,7 +164,8 @@ def show(summary: dict) -> None:
         ranks = [c.get("rank") for c in cells]
         mean = np.mean(ranks) if ranks and all(r is not None for r in ranks) else None
         print(f"{label:28s} {'' if mean is None else f'{mean:5.2f}':>6s}"
-              + "".join(f" | {c.get(keys[d], float('nan')):8.3f} #{c.get('rank', float('nan')):<4.1f}" for c, d in zip(cells, datasets))
-              + f"   {summary['tries'][label]['method']} {' '.join(summary['tries'][label].get('set', []))}")
+              + "".join(_cell(c, keys[d]) for c, d in zip(cells, datasets))
+              + f"   {summary['tries'][label]['method']} {' '.join(summary['tries'][label].get('set', []))}"
+              + "".join(f"   failed {c['failed']}/{c['of']} on {d}" for c, d in zip(cells, datasets) if c.get("failed")))
     for entry in summary["skipped"]:
         print(f"skipped {entry['dataset']}{' for ' + entry['label'] if 'label' in entry else ''}: {entry['why']}")

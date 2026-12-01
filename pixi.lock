@@ -1328,7 +1328,7 @@ packages:
   - huggingface-hub
   - pyarrow
   - segmentation-models-pytorch
-  - zfpy
+  - zfpy==1.0.1
   - fastapi ; extra == 'server'
   - uvicorn ; extra == 'server'
   - konfai-scout[anthropic,openai] @ git+https://github.com/fideus-labs/KonfAI@dadb377b2c4038e54a1cf45fc52d6605af698881#subdirectory=konfai-scout ; extra == 'scout'
