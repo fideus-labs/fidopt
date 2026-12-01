@@ -499,7 +499,11 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
             previews.result(row, case, method, dataset, machine, kept / case.slug / task.output)
         except Exception as error:  # an image for the site never costs the row
             print(f"no result image for {case.name}: {error}", flush=True)
-    if pending:
+    # a row of a case not rebuilt since holds for the current truth too (a new version rebuilds the cases it changes)
+    carried = [r for r in rows if truth_version and r.get("truth") != truth_version and r.get("built") and r["built"] == now.get(r["case"])]
+    for row in carried:
+        row["truth"] = truth_version
+    if pending or carried:
         path.write_text(json.dumps(rows, indent=1) + "\n")
     if record:  # how the rows were scored: KonfAI's resolved Evaluation.yml of the latest run, beside them
         path.with_name(f"{dataset}.evaluation.yml").write_text(record)

@@ -1394,6 +1394,27 @@ def test_a_case_scout_has_not_inspected_is_run_again():
         assert not (rows.parent / "X.scout" / "unseen").exists()  # an output that runs again leaves no report of the one before
 
 
+def test_a_new_truth_runs_the_cases_it_changed_and_carries_the_others():
+    """A new version of a truth rebuilds the cases it corrects: those run again and are scored against it; a row of a
+    case left as it was holds for it too, and says so."""
+    import types
+    from fidopt import tasks
+    ran = []
+    fake = types.SimpleNamespace(output="DVF.nii.gz", produce=lambda method, case, *rest: ran.append(case.name) or ({"error": "x"}, None))
+    info = {"truth": {"versions": [{"id": "A"}, {"id": "B"}]}}
+    with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, FIDOPT_RESULTS=folder, FIDOPT_WORK=folder), \
+            mock.patch.object(run, "applies", lambda *a: True), mock.patch.object(run, "descriptor", lambda d: info), \
+            mock.patch.object(tasks, "of", lambda info: fake), mock.patch.object(run, "built", lambda case: f"{case.name}-now"), \
+            mock.patch.object(run, "cases", lambda d, names: [Case("X", name, Path(folder) / "X" / name) for name in names]):
+        os.environ.pop("FIDOPT_RESULT_IMAGES", None)
+        rows = Path(folder) / "box" / "m" / "X.json"
+        rows.parent.mkdir(parents=True)
+        rows.write_text(json.dumps([{"case": "kept", "built": "kept-now", "truth": "A"}, {"case": "corrected", "built": "corrected-before", "truth": "A"}]))
+        run.run("m", "X", ["kept", "corrected"], "cpu", "box", 1.0)
+        assert ran == ["corrected"]
+        assert {r["case"]: r["truth"] for r in json.loads(rows.read_text())} == {"kept": "B", "corrected": "B"}
+
+
 def test_a_run_is_contained_only_for_an_app_from_a_folder():
     with mock.patch.dict(os.environ, FIDOPT_CONTAINER="img"):
         os.environ.pop("FIDOPT_APPS", None)

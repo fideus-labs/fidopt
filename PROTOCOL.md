@@ -15,7 +15,9 @@ millimetres in the world (ITK, LPS) frame.
 or with annotations that readers audit. Each published state of a dataset's truth is a version, named by a UUIDv7
 (RFC 9562: unique, and in the order it was made), listed in `dataset.json` under `truth.versions`, oldest first, each
 with its date, what changed and the correction pull requests it takes; the last is the current one (`fidopt truth
-DATASET --what ...` adds one). A truth listed with no version has one, its first state: the provider's release.
+DATASET --what ...` adds one, in the commit that records the new truth's checksums). A truth listed with no version has
+one, its first state: the provider's release. A new version changes the build of the cases it corrects, which are run
+again; a row of a case it left as it was holds for it too, and the next run says so.
 
 **What a method reads and what scores it are kept apart.** A method gets the images, the modalities and the masks,
 never `truth/`. A label map that is scored is never handed over as a mask.
