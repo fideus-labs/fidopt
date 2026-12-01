@@ -94,6 +94,16 @@ PLACES = {"segmentation": ("image", "prediction", "contours"), "registration": (
 LAYERS = {"segmentation": ("image",), "synthesis": ("source", "target", "synthetic")}  # the images of a region
 
 
+def _kept(around: slice, own: slice, side: int) -> tuple[int, int]:
+    """The voxels kept along an axis of the window ``around`` a remark (``own``): the window, or, when it is wider than
+    ``side``, that many voxels centred on the remark and inside the window, so that a window the image's edge cut
+    short on one side does not push the remark out."""
+    if around.stop - around.start <= side:
+        return around.start, around.stop
+    start = min(max((own.start + own.stop - side) // 2, around.start), around.stop - side)
+    return start, start + side
+
+
 def _region(case, report: dict, remark: dict) -> bytes | None:
     """The region around a remark's box at the image's own resolution, for the site's workbench (web/bench.js): a JSON
     header (its length first, four bytes), each layer as 16-bit integers, then the reference's labels, 16 bits a
@@ -109,14 +119,9 @@ def _region(case, report: dict, remark: dict) -> bytes | None:
     if not all(same_grid(case.volume(role).grid, grid) for role in (*layers, *maps)):
         return None
     margin = 40.0 if case.task == "synthesis" else 25.0  # more room to judge an alignment
-    low, high = [], []
-    for part in grid.index_window(box(np.array(remark["box_mm"]["min"]) - margin, np.array(remark["box_mm"]["max"]) + margin), 0):
-        a, b = part.start, part.stop
-        if b - a > SIDE[case.task]:
-            a = (a + b - SIDE[case.task]) // 2
-            b = a + SIDE[case.task]
-        low.append(a)
-        high.append(b)
+    said = grid.index_window(box_from_dict(remark["box_mm"]), 0)  # the remark's own box, in the grid's voxels
+    around = grid.index_window(box(np.array(remark["box_mm"]["min"]) - margin, np.array(remark["box_mm"]["max"]) + margin), 0)
+    low, high = (list(ends) for ends in zip(*(_kept(part, own, SIDE[case.task]) for part, own in zip(around, said))))
     shape = [b - a for a, b in zip(low, high)]
     described, body = [], b""
     for name in layers:
@@ -145,7 +150,6 @@ def _region(case, report: dict, remark: dict) -> bytes | None:
             lo, hi = [max(0, c.start - a) for c, a in zip(cell, low)], [min(n, c.stop - a) for c, a, n in zip(cell, low, shape)]
             if all(h > l for l, h in zip(lo, hi)):
                 survey.append({"lo": lo, "hi": hi, "reason": lead["reason"]})
-    said = grid.index_window(box_from_dict(remark["box_mm"]), 0)  # the remark's own box, in the region's voxels
     direction = np.asarray(grid.direction_xyz, dtype=float).reshape(3, 3)
     header = json.dumps({
         "task": case.task, "shape": shape, "start": low, "spacing": [float(v) for v in grid.spacing_xyz][::-1],
@@ -160,7 +164,8 @@ def readers(case, report: dict, folder: Path, credible: float = 0.5) -> int:
     """What a person needs to say whether Scout is right, for each error it stands behind (a confidence of ``credible``
     or more, and a box), under ``<folder>/judge/``: the remark's place drawn three ways with its box
     (``<id>-<mode>.png``) and the region around it, gzipped (``<id>.region``, see ``_region``). For people: Scout reads
-    none of it, and like the report it stays on this machine unless a site is built with ``--inspections``."""
+    none of it, and like the report it stays on this machine unless a site is built with ``--inspections``. Returns how
+    many remarks were drawn: one that cannot be (a box outside the image) is said and left out."""
     from konfai_scout import ScoutConfig
     from konfai_scout.planes import box_around
     from konfai_scout.views import Renderer
@@ -176,19 +181,24 @@ def readers(case, report: dict, folder: Path, credible: float = 0.5) -> int:
         renderer = Renderer(case, Path(work) / "work", ScoutConfig(max_px=512), Path(work) / "evidence")
         modes = [mode for mode in PLACES[case.task] if mode in renderer.modes()]
         ct = case.task != "registration" and renderer.window("target" if synthesis else "image")[0] < -500
+        drawn = 0
         for o in todo:
-            low, high = np.array(o["box_mm"]["min"]), np.array(o["box_mm"]["max"])
-            centre = (low + high) / 2
-            zoom = box_around(centre, float(max(160.0 if synthesis else 120.0, 1.3 * (high - low).max())))
-            for mode in modes:
-                png, view = renderer.render(o.get("plane") or "axial", mode=mode, position_mm=centre.tolist(), zoom=zoom,
-                                            window="ct_soft" if ct and mode != "source" else None, sent=False)
-                image = Image.open(io.BytesIO(png)).convert("RGB")
-                origin, basis = np.asarray(view.px_to_mm["origin"]), np.stack([view.px_to_mm["u"], view.px_to_mm["v"]], axis=1)
-                (x0, y0), (x1, y1) = (np.linalg.lstsq(basis, corner - origin, rcond=None)[0] for corner in (low, high))
-                ImageDraw.Draw(image).rectangle((min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)), outline=(255, 235, 60), width=2)
-                image.save(folder / "judge" / f"{o['id']}-{mode}.png")
-            region = _region(case, report, o)
-            if region:
-                (folder / "judge" / f"{o['id']}.region").write_bytes(gzip.compress(region, 6))
-    return len(todo)
+            try:
+                low, high = np.array(o["box_mm"]["min"]), np.array(o["box_mm"]["max"])
+                centre = (low + high) / 2
+                zoom = box_around(centre, float(max(160.0 if synthesis else 120.0, 1.3 * (high - low).max())))
+                for mode in modes:
+                    png, view = renderer.render(o.get("plane") or "axial", mode=mode, position_mm=centre.tolist(), zoom=zoom,
+                                                window="ct_soft" if ct and mode != "source" else None, sent=False)
+                    image = Image.open(io.BytesIO(png)).convert("RGB")
+                    origin, basis = np.asarray(view.px_to_mm["origin"]), np.stack([view.px_to_mm["u"], view.px_to_mm["v"]], axis=1)
+                    (x0, y0), (x1, y1) = (np.linalg.lstsq(basis, corner - origin, rcond=None)[0] for corner in (low, high))
+                    ImageDraw.Draw(image).rectangle((min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)), outline=(255, 235, 60), width=2)
+                    image.save(folder / "judge" / f"{o['id']}-{mode}.png")
+                region = _region(case, report, o)
+                if region:
+                    (folder / "judge" / f"{o['id']}.region").write_bytes(gzip.compress(region, 6))
+                drawn += 1
+            except Exception as error:  # one remark's views never cost the others'
+                print(f"no reader's view for remark {o['id']} of {case.name}: {error}", flush=True)
+    return drawn
