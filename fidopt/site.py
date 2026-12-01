@@ -36,7 +36,7 @@ import sys
 from pathlib import Path
 from string import Template
 
-from . import __version__, published, tables
+from . import __version__, published, tables, truth
 from .corpus import REPOSITORY, admitted, apart_reason, datasets, descriptor, results, task, tracks
 from .run import applies
 
@@ -58,7 +58,7 @@ FIDLAB = REPOSITORY / "results" / "fidlab.json"  # {repository: revision} of Fid
 # what a page of one reads, and the type it reads it as (None: may be null)
 NEEDS = {"experiment": str, "published": (str, type(None)), "lever": str, "question": (str, type(None)), "datasets": list,
          "decision": dict, "test": dict, "walls": (dict, type(None))}
-PARTS = ("protocol", "data", "pairs", "scout")  # the parts of a page an address can name: #/about/protocol
+PARTS = ("protocol", "data", "pairs", "scout", "truth")  # the parts of a page an address can name: #/about/protocol
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
 const fs = require("fs"), vm = require("vm"), {data, routes} = JSON.parse(fs.readFileSync(0, "utf8"));
@@ -214,6 +214,8 @@ def data() -> dict:
             board.append(entry)
         sets[name] = {**{k: v for k, v in info.items() if k != "source"}, "task": task(info), "admitted": admitted(name),
                       "board": board, "previews": previews(name), "not_applicable": [m for m in methods if not applies(m, name)]}
+        if truth.versions(info):  # the version of the truth its leaderboard ranks
+            sets[name]["truth"] = {**info["truth"], "ranked": truth.ranked(info, [row for rows in loaded.values() for row in rows.values()])}
         published = REPOSITORY / "datasets" / name / "published.json"  # what the challenge's organisers published
         if published.exists():
             sets[name]["published"] = json.loads(published.read_text())

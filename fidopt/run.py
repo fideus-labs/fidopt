@@ -38,7 +38,7 @@ import numpy as np
 import psutil
 import SimpleITK as sitk
 
-from . import __version__, evaluation, fields, large, previews, published, store
+from . import __version__, evaluation, fields, large, previews, published, store, truth
 from .corpus import REPOSITORY, RESULTS, Case, cases, descriptor, label_map_flaw, results, task
 
 METHODS = REPOSITORY / "methods"
@@ -484,13 +484,14 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         costs[case.name] = cost
     outputs = {case: kept / case.slug / task.output for case in pending if (kept / case.slug / task.output).exists()}
     scored, record = task.evaluate(dataset, outputs, gpu) if outputs else ({}, "")
+    truth_version = truth.current(descriptor(dataset))  # the truth these rows are scored against (truth.py)
     described = (METHODS / method.partition("@")[0] / "method.json").exists()
     version = method_info(method).get("version") if described else None
     through = command(method)[1].get("FIDOPT_APP") if described else None  # the app that produced the rows, if one did
     for case in pending:
         row = {"case": case.name, **costs[case.name], **scored.get(case.name, {}), **({"built": now[case.name]} if now[case.name] else {}), **configuration}
         row.update(**({"version": version} if version else {}), **({"app": through} if through else {}),
-                   fidopt=__version__, date=datetime.date.today().isoformat())
+                   **({"truth": truth_version} if truth_version else {}), fidopt=__version__, date=datetime.date.today().isoformat())
         rows = [r for r in rows if r["case"] != case.name] + [row]
         shown = {k: v for k, v in row.items() if k not in ("per_label", "labels", "spacing")}
         print(json.dumps({"method": method, "dataset": dataset, **shown}), flush=True)

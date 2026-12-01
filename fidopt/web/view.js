@@ -84,9 +84,9 @@ const star = d => `<button class="star" type="button" data-star="${esc(d)}" aria
 // reference corrected, an account, what is brought), the rules (a dataset's page lights the leaderboards or the
 // datasets, whichever it was opened from: app.js). A section opens on the task the reader is in.
 const SECTIONS = [{to: () => inTask ?? "registration", text: "Leaderboards", here: [...Object.keys(TASKS), "dataset"]},
-  {to: () => inTask ? `datasets/${inTask}` : "datasets", text: "Datasets", here: ["datasets"]},
+  {to: () => inTask ? `datasets/${inTask}` : "datasets", text: "Datasets", here: ["datasets", "retouch"]},
   {to: () => inTask ? `methods/${inTask}` : "methods", text: "Methods", here: ["methods", "method"]},
-  {to: () => "contribute", text: "Contribute", here: ["contribute", "me", "submit", "scout", "reports", "reference", "retouch"]},
+  {to: () => "contribute", text: "Contribute", here: ["contribute", "me", "submit"]},
   {to: () => "about", text: "About", here: ["about"]}];
 const topnav = page => SECTIONS.map(s => `<a href="#/${s.to()}"${s.here.includes(page) ? ` aria-current="page"` : ""}>${s.text}</a>`).join("");
 // The tabs of the three tasks, under a section's title: the same on every section, each with what it holds there.

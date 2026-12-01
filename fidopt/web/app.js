@@ -1,5 +1,5 @@
 // The router: the address after "#/" names a page and what it shows; a page is drawn again only when that changes.
-//   #/TASK[/TRACK|/filter/CHOICE[/WORDS]|/together/D1+D2+…]   #/dataset/NAME[/pairs|/data]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about[/protocol]   ...
+//   #/TASK[/TRACK|/filter/CHOICE[/WORDS]|/together/D1+D2+…]   #/dataset/NAME[/pairs|/data|/truth[/CASE]]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME[/scout]   #/about[/protocol]   ...
 let drawn = "", from = null;  // `from`: the last page drawn that was not a dataset's, the section a dataset's page lights
 // Back from a sign-in (worker.mjs): the session it signed comes in the address, is kept here, and leaves the address.
 { const got = new URLSearchParams(location.search).get("session");
@@ -23,22 +23,20 @@ async function route() {
     pick("nav").classList.remove("open");
     pick("menu").setAttribute("aria-expanded", "false");
     window.scrollTo(0, 0);
-    afterDraw(page, name, part);
+    afterDraw(page, name, part, pair);
   }
   if (viewing && SETS[name]) openViewer(name, pair, method);  // an address can name a result to look at
 }
 
 // What a page needs once it is in the document; an address that names a part of it scrolls to that part.
-async function afterDraw(page, name, part) {
-  const at = page === "about" ? name : page === "dataset" ? {pairs: "cases"}[part] ?? part : page === "method" ? part
+async function afterDraw(page, name, part, pair) {
+  const at = page === "about" ? name : page === "dataset" ? (part === "truth" && pair ? "correcting" : {pairs: "cases"}[part] ?? part) : page === "method" ? part
     : page === "contribute" && !part ? name : null;  // #/contribute/fidlab: the experiments FidLab published
   if (at) pick(at)?.scrollIntoView();
   sortable();
   if (page === "home") drawGrid();
-  if (page === "reference" || page === "dataset") drawCorrections();
-  if (page === "reference") drawFixFirst();
-  if (page === "dataset") drawFaulted();
-  if (page === "scout") drawStanding();
+  if (page === "dataset") { drawCorrections(); drawFixFirst(); }
+  if (page === "dataset" || page === "method") drawStanding();
   if (page === "contribute") { drawStanding(); drawReaders(); drawUsers(); drawEntries(); }
   if (page === "submit") drawEntry();
   if (page === "me") drawMe();
@@ -244,8 +242,8 @@ window.addEventListener("resize", drawGrid);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) drawGrid(); });
 hfBack().then(route);  // back from a sign-in with Hugging Face, the page the reader left
 
-// The inspector's pages (scout.js): an answer by its button or its key, the next remark, a view enlarged in place;
-// a reference's case chosen, a correction sent.
+// KonfAI Scout's remarks on a method's or a dataset's page (scout.js): an answer by its button or, the card in focus,
+// its key, the next remark, a view enlarged in place; a case of the truth chosen, a correction sent.
 document.addEventListener("click", event => {
   if (event.target.closest?.("#theme")) {  // the other theme than the one on screen, kept for the next visit
     const root = document.documentElement, now = root.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -270,7 +268,7 @@ document.addEventListener("click", event => {
   else nextRemark("skip" in b.dataset);
 });
 document.addEventListener("keydown", event => {
-  if (!pick("judge") || event.ctrlKey || event.metaKey || event.altKey || event.target.closest("input, textarea, select")) return;
+  if (!event.target.closest?.("#judge") || event.ctrlKey || event.metaKey || event.altKey) return;  // keys answer once the card has the focus
   const answer = Object.keys(SAID)[+event.key - 1], judged = !pick("told").hidden;
   if (answer) vote(answer);
   else if (judged && (event.key === "Enter" || event.key === "ArrowRight") && !event.target.closest("a")) nextRemark();
@@ -279,8 +277,11 @@ document.addEventListener("keydown", event => {
   event.preventDefault();
 });
 document.addEventListener("change", event => {
-  if (event.target.id === "ref-dataset") location.hash = `#/reference/${event.target.value}`;
-  if (event.target.id === "ref-case") location.hash = `#/reference/${pick("ref-dataset").value}/${event.target.value}`;
+  if (event.target.id !== "truth-case") return;  // the form follows in place, and the address with it
+  const {dataset} = event.target.dataset, part = event.target.value;
+  pick("correcting").innerHTML = correcting(dataset, part);
+  history.replaceState(null, "", `#/dataset/${dataset}/truth${part ? `/${part}` : ""}`);
+  drawn = "";  // the address moved without the router: the next one draws its page
 });
 document.addEventListener("submit", event => {
   if (event.target.id === "correction") { event.preventDefault(); sendCorrection(event.target); }

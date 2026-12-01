@@ -17,11 +17,11 @@ const [data, ...scripts] = process.argv.slice(1);
 globalThis.document = {getElementById: () => ({textContent: fs.readFileSync(data, "utf8")})};
 for (const file of scripts) vm.runInThisContext(fs.readFileSync(file, "utf8"), {filename: file});
 const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+app+3+ct+lung+open+name"], ["submit"],
-  ["submit", "method"], ["submit", "dataset"], ["contribute"], ["me"], ["scout"], ["reference"], ["about"],
-  ...Object.keys(TASKS).flatMap(t => [[t], ["scout", t]]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+CT-CT+thorax+people"], ["registration", "filter", "all+CBCT-CT+thorax+all"],
+  ["submit", "method"], ["submit", "dataset"], ["contribute"], ["contribute", "audit"], ["me"], ["about"],
+  ...Object.keys(TASKS).map(t => [t]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+CT-CT+thorax+people"], ["registration", "filter", "all+CBCT-CT+thorax+all"],
   ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+MR+head+program"], [t, "filter", "all+nothing+all+all"],
     [t, "together", [...Object.keys(SETS).filter(d => SETS[d].task === t).slice(0, 3), "Nope", Object.keys(SETS)[0]].join("+")], [t, "together"]]),
-  ...Object.keys(SETS).flatMap(d => [["dataset", d], ["scout", "dataset", d], ["reference", d]]), ...Object.keys(METHODS).flatMap(m => [["method", m], ["scout", "method", m]]),
+  ...Object.keys(SETS).flatMap(d => [["dataset", d], ["dataset", d, "truth"], ["dataset", d, "truth", SETS[d].cases[0]?.replaceAll("/", "__")]]), ...Object.keys(METHODS).map(m => ["method", m]),
   ["contribute", "fidlab"], ...D.fidlab.map(e => ["contribute", "fidlab", e.experiment])];
 const drawAll = board => { for (const [page, ...args] of calls) {
   const html = pages[page](...args);
@@ -420,10 +420,12 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data, monkeypatch
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
-def test_a_reference_known_to_be_wrong_is_offered_first(drawn_data):
-    """Correct a reference opens on the cases where Scout blames the reference, the gravest first, each with the way to
-    send a corrected file and, where the remark has a place on the workbench, to refine it there; a remark that blames
-    the result is not listed. A dataset's list holds its own cases; with nothing known, the page says so."""
+def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
+    """No page of its own: a dataset's page ends with its truth. The cases where Scout blames the reference come first,
+    the gravest first, each with the way to send a corrected file and, where the remark has a place on the workbench, to
+    refine it there; a remark that blames the result is on the method's page, not here. The card judges the remarks of
+    this truth alone; a case named in the address opens its correction form. Contribute lists the truths to audit, the
+    most flagged first, then the challenges' datasets."""
     content = json.loads(drawn_data)
     (d1, s1), (d2, s2) = [(k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and len(s["cases"]) > 1][:2]
     method = next(m for m, info in content["methods"].items() if info.get("task") == "segmentation")
@@ -432,21 +434,41 @@ def test_a_reference_known_to_be_wrong_is_offered_first(drawn_data):
                                                "verdict": "defective", "summary": "s", "model": "m", "scout": "1", "prompt": "1", "volumes": [], "remarks": [{**remark, **said}]}
     content["scout"] = [report("k1", d1, s1["cases"][0], {"text": "the reference misses the tumour", "defect": "reference_error", "region": True}),
                         report("k2", d1, s1["cases"][1], {"text": "a leak", "defect": "leak", "region": True}),
-                        report("k3", d2, s2["cases"][0], {"text": "the reference stops short", "defect": "reference_error", "severity": "critical", "confidence": 0.6})]
-    pages = site.drawn(json.dumps(content), ["reference", f"reference/{d1}", f"reference/{d1}/{s1['cases'][0].replace('/', '__')}", "contribute", f"dataset/{d1}"])
-    listed = pages["reference"].split('id="to-fix"')[1].split("Or pick any case")[0]
-    assert "References to fix first" in pages["reference"] and "a leak" not in listed
+                        report("k3", d1, s1["cases"][1], {"text": "the reference stops short", "defect": "reference_error", "severity": "critical", "confidence": 0.6}),
+                        report("k4", d2, s2["cases"][0], {"text": "the other dataset's reference", "defect": "reference_error"})]
+    case = s1["cases"][0].replace("/", "__")
+    pages = site.drawn(json.dumps(content), [f"dataset/{d1}", f"dataset/{d1}/truth/{case}", "contribute", f"method/{method}"])
+    truth = pages[f"dataset/{d1}"].split('<section id="truth">')[1]
+    listed = truth.split('id="to-fix"')[1].split('id="correcting"')[0]
+    assert "a leak" not in truth and "the other dataset's reference" not in truth
     assert listed.index("the reference stops short") < listed.index("the reference misses the tumour")  # critical before major
     assert listed.count("Refine it here") == 1 and '<a class="chip" href="#/retouch/k1/o001">Refine it here</a>' in listed
-    assert f'href="#/reference/{d1}/{s1["cases"][0].replace("/", "__")}">Send a corrected file</a>' in listed and f'href="#/dataset/{d2}"' in listed
-    own = pages[f"reference/{d1}"].split('id="to-fix"')[1].split("Or pick any case")[0]
-    assert "the reference misses the tumour" in own and "the reference stops short" not in own and 'id="ref-case"' in pages[f"reference/{d1}"]
-    case = pages[f"reference/{d1}/{s1['cases'][0].replace('/', '__')}"]
-    assert 'id="to-fix"' not in case and 'id="correction"' in case
-    assert "Start with the references KonfAI Scout or readers found wrong" in pages["contribute"] and f'href="#/reference/{d1}">References to fix</a>' in pages[f"dataset/{d1}"]
+    assert f'href="#/dataset/{d1}/truth/{case}">Send a corrected file</a>' in listed
+    assert 'id="judge"' in truth and "Remark 1 of 2" in truth and 'id="truth-case"' in truth and 'id="correction"' not in truth
+    assert "One version so far: the truth as its provider released it." in truth
+    assert 'id="correction"' in pages[f"dataset/{d1}/truth/{case}"] and f'value="{case}" selected' in pages[f"dataset/{d1}/truth/{case}"]
+    audit = pages["contribute"].split('id="audit"')[1].split("</section>")[0]
+    assert audit.index(f'href="#/dataset/{d1}/truth"') < audit.index(f'href="#/dataset/{d2}/truth"')  # two remarks before one
+    on_method = pages[f"method/{method}"].split('<section id="scout">')[1]
+    assert "a leak" in on_method and "the reference stops short" not in on_method and "Remark 1 of 1" in on_method
     content["scout"] = []
-    empty = site.drawn(json.dumps(content), ["reference"])["reference"]
-    assert "No reference is known to be wrong yet" in empty and 'id="ref-dataset"' in empty
+    empty = site.drawn(json.dumps(content), [f"dataset/{d1}"])[f"dataset/{d1}"]
+    assert "No case is known to be wrong here yet" in empty and 'id="judge"' not in empty
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_a_truth_s_versions_are_shown_and_the_one_ranked_is_said(drawn_data):
+    """A versioned truth lists its versions, the newest first, with what changed and its corrections; when no method
+    has been scored on the newest, the page says the leaderboard ranks an older one."""
+    content = json.loads(drawn_data)
+    name = next(k for k, s in content["datasets"].items() if s["cases"])
+    first, second = "0190d3a2-0000-7000-8000-000000000001", "0190d3a2-0001-7000-8000-000000000002"
+    content["datasets"][name]["truth"] = {**content["datasets"][name]["truth"], "ranked": first, "versions": [
+        {"id": first, "date": "2026-01-01", "what": "as released"},
+        {"id": second, "date": "2026-02-01", "what": "the liver of case 3", "corrections": ["https://huggingface.co/datasets/fideus-labs/fidopt/discussions/7"]}]}
+    truth = site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"].split('<section id="truth">')[1]
+    assert truth.index(second) < truth.index(first) and '>#7</a>' in truth
+    assert "The leaderboard ranks an older version" in truth
 
 
 # A reader's browser under node, signed in with Hugging Face (its token held for the tab), @huggingface/hub and Hugging
@@ -529,7 +551,7 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     assert files["retouch.bin"] == bytes([0, 0, 0, 4, 0, 4, 0, 0])  # 16 bits a voxel, little-endian, as corrections.apply reads them
     assert retouch["commitTitle"] == "Correct the reference of Set, case pair/fixed (liver tumour)"
     description = retouch["commitDescription"]
-    assert "[pair/fixed](https://fidopt.io/#/reference/Set/pair__fixed)" in description and "> the mass\n> is out" in description
+    assert "[pair/fixed](https://fidopt.io/#/dataset/Set/truth/pair__fixed)" in description and "> the mass\n> is out" in description
     assert "ask @\u200bsomeone" in description and "- By: jdoe, on Hugging Face" in description and f"`{folder}/retouch.bin`" in description
     assert upload["commitTitle"] == "Correct the reference of Set, case c2"
     paths = [f["path"] for f in upload["files"]]
@@ -568,14 +590,14 @@ def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_c
     content["scout"] = [{"key": "k1", "method": method, "dataset": dataset, "case": info["cases"][0], "task": "segmentation", "structure": "liver", "verdict": "defective",
                          "summary": "s", "model": "m", "scout": "1", "prompt": "1", "volumes": [], "remarks": [
                              {"id": "o001", "text": "the reference is off", "defect": "reference_error", "severity": "major", "confidence": 0.8, "views": [], "judge": {}, "region": True, "box": None}]}]
-    routes = [f"reference/{dataset}/{info['cases'][0].replace('/', '__')}", "retouch/k1/o001", f"dataset/{dataset}"]
+    routes = [f"dataset/{dataset}/truth/{info['cases'][0].replace('/', '__')}", "retouch/k1/o001", f"dataset/{dataset}"]
     alone, signing = site.drawn(json.dumps(content), routes), site.drawn(json.dumps({**content, "hf_client": "a-client-id"}), routes)
     case, bench, page = (alone[r] for r in routes)
     goes = "It goes to the corpus on Hugging Face, <a href=\"https://huggingface.co/datasets/fideus-labs/fidopt\" rel=\"noopener\">fideus-labs/fidopt</a>, as a pull request under your account."
     assert goes in case and goes in bench and "The maintainers review it there; no score changes before they accept it." in case
     assert 'id="correction-send">Show how to open it on Hugging Face</button>' in case and 'id="hf-sign-in"' not in case
     assert "This copy of the site cannot open a pull request: what you draw stays on this page." in bench and 'id="bench-submit"' not in bench
-    assert 'id="corrections" data-dataset="' + dataset + '"' in page and "Pull requests on the corpus on Hugging Face." in page
+    assert 'id="corrections" data-dataset="' + dataset + '"' in page and "Pull requests on the corpus on Hugging Face: open, accepted, or not accepted." in page
     for drawn in (signing[routes[0]], signing[routes[1]]):
         assert 'id="hf-sign-in">Sign in with Hugging Face</button>' in drawn and goes in drawn and "Show how to open it" not in drawn
     assert "Signing in leaves this page for a moment: what you drew and wrote here comes back with you." in signing[routes[1]]
@@ -642,16 +664,16 @@ def test_the_accounts_worker_keeps_votes_and_uses_under_a_signed_in_account():
 def test_the_top_bar_names_five_sections():
     """The bar is the simplest way in: Leaderboards, Datasets, Methods, Contribute, About. Scout's remarks and the
     documentation are reached from the method, dataset and Contribute pages, not from the bar; the plain pages' bar
-    names the same five."""
+    names the same five. The workbench, opened from a dataset's truth, lights Datasets."""
     five = ["Leaderboards", "Datasets", "Methods", "Contribute", "About"]
     data = json.dumps({"datasets": {}, "tracks": {}, "methods": {}})
     script = 'globalThis.document = {getElementById: () => ({textContent: process.argv[1]})};\n' + "".join(
-        (WEB / name).read_text() for name in ("model.js", "view.js")) + '\nconsole.log(JSON.stringify(["home", "scout", "reports", "me"].map(topnav)));'
+        (WEB / name).read_text() for name in ("model.js", "view.js")) + '\nconsole.log(JSON.stringify(["home", "me", "retouch"].map(topnav)));'
     drawn = subprocess.run(["node", "-e", script, "--", data], capture_output=True, text=True)
     assert drawn.returncode == 0, drawn.stderr
     for bar in json.loads(drawn.stdout):
         assert re.findall(r">([^<]+)</a>", bar) == five, bar
-    assert 'aria-current="page">Contribute<' in json.loads(drawn.stdout)[1]  # a remark to judge is a way to contribute
+    assert 'aria-current="page">Contribute<' in json.loads(drawn.stdout)[1] and 'aria-current="page">Datasets<' in json.loads(drawn.stdout)[2]
     plain = re.search(r'<nav aria-label="Sections">(.*?)</nav>', (WEB / "page.html").read_text())[1]
     assert re.findall(r">([^<]+)</a>", plain) == five
     header = re.search(r'<header class="top">(.*?)</header>', (WEB / "index.html").read_text(), re.S)[1]

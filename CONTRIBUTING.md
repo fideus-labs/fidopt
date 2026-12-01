@@ -162,9 +162,11 @@ model at all. Scout is not on PyPI: `pip install -e '.[scout]'` installs it at t
 
 Beside each report, `judge/` holds what a person needs to say whether Scout is right, for every error it stands behind:
 its place drawn three ways with its box, and the region around it at the image's own resolution. The site shows
-them, the published ones and this machine's: a page where a reader judges one remark at a time without being told whose
-result it is, the reports on each method's and each dataset's page, and a workbench where the region is looked at
-and a reference retouched (a segmentation) or a target marked where it is off its source (a synthesis).
+them, the published ones and this machine's, where they improve something: a method's page shows the remarks that
+blame its results, and a dataset's page ends with its truth, its versions and the remarks that blame it (no page of
+its own: "Contribute" lists those Scout flags, then the challenges'). On either, a reader judges one remark at a time, without
+being told the method or the dataset it is not on, and a workbench opens where the region is looked at and a
+reference retouched (a segmentation) or a target marked where it is off its source (a synthesis).
 `fidopt site OUT --serve PORT` keeps the readers' votes in `OUT/votes.jsonl`. With `--assist METHOD`, a prompted
 method ("Segmentation from prompts" in `PROTOCOL.md`) draws on the workbench from a reader's clicks or from the box of
 Scout's remark, in the session it is scored in.
@@ -187,7 +189,7 @@ host without them says so.
 
 A correction is a pull request on the corpus's dataset on Hugging Face, `fideus-labs/fidopt`, opened by the reader under
 their own Hugging Face account: the workbench's retouch or mask, or a file the reader made in their own tool, sent from
-a case's "Correct a reference" page. The page signs the reader in with Hugging Face in the browser (OAuth with PKCE,
+the truth at the bottom of the dataset's page, the case chosen there. The page signs the reader in with Hugging Face in the browser (OAuth with PKCE,
 the app whose client id `FIDOPT_HF_CLIENT_ID` gives the site's build; its token stays in the tab and goes to
 huggingface.co alone) and opens one commit as a pull request, never on `main`, that adds
 `corrections/<dataset>/<case>/<id>/`: `correction.json` (the dataset, the case, the structure, the kind: `retouch`,
@@ -205,8 +207,10 @@ reference). A pull request is a reader's data: every file of it is read at the o
 region is checked to lie in its image. A retouch writes only the voxels its reader changed against the region at its
 `base`, so that a correction accepted since keeps its own; one without a `base`, or whose region cannot be read there,
 is refused. Accepting a correction is
-merging its pull request on Hugging Face and versioning the new reference in the corpus; the scores that follow are the
-corpus's to rescore. Nothing changes before.
+merging its pull request on Hugging Face and versioning the new reference in the corpus: `fidopt truth DATASET --what
+"..." --correction URL` adds a version to the dataset's truth, a UUIDv7 (PROTOCOL.md, "The truth's versions"). The
+scores that follow are the corpus's to rescore, each row recording the version it was scored against; the leaderboard
+moves to the new version once rows are scored against it. Nothing changes before.
 
 ### What is brought on the site
 

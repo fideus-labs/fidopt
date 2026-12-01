@@ -1,0 +1,47 @@
+"""A dataset's truth versions (truth.py): their UUIDv7, the version a row was scored against, the one a leaderboard ranks."""
+
+import time
+import uuid
+
+import pytest
+
+from fidopt import truth
+
+
+@pytest.mark.parametrize("own", [True, False])
+def test_a_version_is_a_uuid7_in_the_order_it_was_made(monkeypatch, own):
+    if not own:  # Python before 3.14
+        monkeypatch.delattr(uuid, "uuid7", raising=False)
+    first = truth.uuid7()
+    time.sleep(0.002)
+    second = truth.uuid7()
+    for made in (first, second):
+        parsed = uuid.UUID(made)
+        assert parsed.version == 7 and parsed.variant == uuid.RFC_4122
+    assert first < second and abs((uuid.UUID(second).int >> 80) - time.time_ns() // 1_000_000) < 5_000
+
+
+INFO = {"truth": {"labels": {"1": "liver"}, "versions": [{"id": "A"}, {"id": "B"}, {"id": "C"}]}}
+
+
+def test_a_row_is_scored_against_its_own_version_or_the_first():
+    assert truth.current(INFO) == "C"
+    assert truth.of({"truth": "B"}, INFO) == "B"
+    assert truth.of({}, INFO) == "A"
+    assert truth.current({"truth": {}}) is None and truth.of({}, {"truth": {}}) is None
+
+
+def test_a_leaderboard_ranks_the_newest_version_scored():
+    assert truth.ranked(INFO, [{}, {"truth": "B"}]) == "B"
+    assert truth.ranked(INFO, [{}]) == "A"
+    assert truth.ranked(INFO, []) == "C"  # nothing scored: the current one
+
+
+def test_a_leaderboard_reads_the_rows_of_one_version(monkeypatch, tmp_path):
+    from fidopt import tables
+    info = {"cases": ["a", "b"], "truth": {"versions": [{"id": "A"}, {"id": "B"}]}}
+    monkeypatch.setattr(tables, "descriptor", lambda dataset: info)
+    monkeypatch.setattr(tables.published, "rows", lambda dataset: {("m", "x"): {"a": {"case": "a"}, "b": {"case": "b", "truth": "B"}},
+                                                                    ("n", "x"): {"a": {"case": "a"}}})
+    monkeypatch.setattr(tables, "results", lambda: tmp_path)
+    assert tables.load("D") == {("m", "x"): {"b": {"case": "b", "truth": "B"}}}  # B, the newest scored; n has no row of it

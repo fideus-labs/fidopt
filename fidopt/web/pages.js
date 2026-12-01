@@ -205,7 +205,7 @@ const pages = {
         ${scroll(`<thead><tr><th>Program</th><th>What it can make</th><th>Licence</th><th>Notes</th></tr></thead><tbody>${D.tools.map(t => `<tr><td class="name"><a href="${esc(t.url)}" rel="noopener">${esc(t.name)}</a></td><td class="small wide">${esc(t.what)}</td><td class="small wide">${esc(t.licence)}${tag(t.use, use[t.use])}</td><td class="small wide">${esc(t.note ?? "")}</td></tr>`).join("")}</tbody>`)}</details></section></div>`;
   },
 
-  dataset(name) {
+  dataset(name, part, pair) {
     const set = SETS[name];
     if (!set) return pages.missing();
     enter(set.task);
@@ -231,7 +231,7 @@ const pages = {
         <section id="cases"><div class="head"><h2>${reg ? "Pair by pair" : "Case by case"}</h2><div class="controls"><label>Measure <select id="pair-metric">${measures.map(k => `<option value="${k}">${esc(label(k, name))}</option>`).join("")}</select></label></div></div>
           <div id="pairs">${measures.length ? pairTable(name, measures[0]) : ""}</div>
           <p class="small"><b>Click a score to look at that result.</b>${readOn(name).length ? " A red corner: KonfAI Scout calls it defective, and its report opens with the result." : ""}</p></section>
-        ${scoutOnDataset(name)}${about()}`);
+        ${about()}${truthSection(name, part === "truth" ? pair : null)}`);
   },
 
   methods(encoded) {
@@ -301,7 +301,7 @@ const pages = {
       + `<div class="wrap scout"><section><div class="ways three">
           <div><h3>A method</h3><p>Results you computed, a KonfAI app, or a container: scored by the same code, on the same cases as every other method.</p><a class="btn primary" href="#/submit/method">Submit a method</a></div>
           <div><h3>A dataset</h3><p>Images anyone can get, with what checks a result and a licence that lets others use it: methods are then ranked on it.</p><a class="btn primary" href="#/submit/dataset">Propose a dataset</a></div>
-          <div><h3>A correction</h3><p>A reference a method is scored against, where it is wrong: said in a few words, sent as a file, or drawn again on the site.</p><a class="btn" href="#/reference">Correct a reference</a></div>
+          <div><h3>A correction</h3><p>A truth a method is scored against, where it is wrong: said in a few words, sent as a file, or drawn again, at the bottom of its dataset's page.</p><a class="btn" href="#/contribute/audit">Truths to audit</a></div>
         </div></section><section><p class="small">Every one of them stands on the site under the account that brought it. <a href="#/contribute">What each earns, and the contributors' board</a>.</p></section></div>`;
     const tabs = `<nav class="tabs" aria-label="What to submit">${[["method", "A method"], ["dataset", "A dataset"]].map(([to, text]) =>
       `<a href="#/submit/${to}"${what === to ? ` aria-current="page"` : ""}>${text}</a>`).join("")}</nav>`;

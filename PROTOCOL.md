@@ -11,6 +11,12 @@ has a ground truth. A dataset also names development cases for tuning, never sco
 benchmark. CT is in Hounsfield units, masks are binary on their image's grid, and landmarks are `x,y,z` in
 millimetres in the world (ITK, LPS) frame.
 
+**The truth's versions.** A truth changes: a correction the corpus accepts, a dataset seeded with its leaders' results
+or with annotations that readers audit. Each published state of a dataset's truth is a version, named by a UUIDv7
+(RFC 9562: unique, and in the order it was made), listed in `dataset.json` under `truth.versions`, oldest first, each
+with its date, what changed and the correction pull requests it takes; the last is the current one (`fidopt truth
+DATASET --what ...` adds one). A truth listed with no version has one, its first state: the provider's release.
+
 **What a method reads and what scores it are kept apart.** A method gets the images, the modalities and the masks,
 never `truth/`. A label map that is scored is never handed over as a mask.
 
@@ -186,7 +192,8 @@ recorded in the row (`labels_level`), the moving labels warped through the field
 regularity is that of the field on its own grid, with the fixed image's body and mask brought onto it.
 
 **What is kept.** One row per test case: the metrics, time and memory,
-the method's version, fidopt's version, the date, and `built`, the digest of the case as it was built. A row whose
+the method's version, fidopt's version, the date, `truth`, the version of the truth it was scored against (none: the
+first), and `built`, the digest of the case as it was built. A row whose
 `built` is missing or differs from the case's digest is stale: the case was rebuilt since, and the next `fidopt run`
 runs it again. The rows' one copy is the Hugging Face dataset
 [fideus-labs/fidopt-results](https://huggingface.co/datasets/fideus-labs/fidopt-results), a Parquet table per task
@@ -376,7 +383,9 @@ DINO-Reg is not run: its repository has no licence.
 ## 5. Leaderboards
 
 - **A dataset's leaderboard** has one line per method and machine: the mean of each metric over the test cases, with
-  failures counted as unregistered, the number of failures, the mean time and the peak GPU memory.
+  failures counted as unregistered, the number of failures, the mean time and the peak GPU memory. It compares rows
+  scored against one version of the truth: the newest some row was scored against. A version no row has been scored
+  against yet waits for the corpus to rescore; the dataset's page says which version its leaderboard ranks.
 - **Rank.** A complete line is ranked on every metric all complete lines share (Dice and HD95, TRE, SDlogJ; higher
   Dice and lower everything else is better), except those the dataset lists as `unranked`. Its rank is the mean of
   those ranks. A line that misses cases is shown but not ranked. The zero field is the reference and is not ranked,

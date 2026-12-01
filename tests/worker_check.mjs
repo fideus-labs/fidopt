@@ -27,11 +27,11 @@ globalThis.fetch = async (address, options = {}) => { asked.push([String(address
 const call = (path, {session, body, method = body ? "POST" : "GET"} = {}) => worker.fetch(new Request(`https://fidopt.io${path}`,
   {method, headers: session ? {Authorization: `Bearer ${session}`} : {}, body: body && JSON.stringify(body)}), env);
 const signIn = async provider => {  // the two steps of a sign-in, the provider's page skipped
-  const away = await call(`/api/login/${provider}?back=${encodeURIComponent("#/scout/segmentation")}`), there = new URL(away.headers.get("Location"));
+  const away = await call(`/api/login/${provider}?back=${encodeURIComponent("#/contribute/audit")}`), there = new URL(away.headers.get("Location"));
   assert.equal(away.status, 302);
   assert.equal(there.searchParams.get("redirect_uri"), `https://fidopt.io/api/callback/${provider}`);
   const back = await call(`/api/callback/${provider}?code=c&state=${there.searchParams.get("state")}`), home = new URL(back.headers.get("Location"));
-  assert.equal(home.hash, "#/scout/segmentation");
+  assert.equal(home.hash, "#/contribute/audit");
   return home.searchParams.get("session");
 };
 

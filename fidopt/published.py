@@ -30,7 +30,7 @@ EVALUATIONS = "evaluations"
 #: The row's values kept as columns of a line, beside the row itself: its measures and costs, then what dates it.
 NUMBERS = ("dice", "sdice", "hd95", "tre", "sdlogj", "mae", "psnr", "ssim", "rtre", "seg_dice", "seg_hd95", "folds",
            "seconds", "ram_mb", "vram_mb")
-TEXTS = ("error", "date", "built")
+TEXTS = ("error", "date", "built", "truth")
 #: {(machine, method, dataset, case): row}
 Rows = dict[tuple[str, str, str, str], dict]
 

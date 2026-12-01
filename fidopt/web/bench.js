@@ -54,12 +54,12 @@ pages.retouch = (key, oid) => {
               ? "For example: the target's bowel gas is 2 cm from the source's; the bladder is fuller."
               : "For example: the reference stopped halfway through the mass; I took the whole mass out of the label."}"></textarea></label>
             ${sendArea("bench-submit", syn ? "Propose to leave the marked part out of the score" : "Propose this retouch",
-              `<p class="small">This copy of the site cannot open a pull request: what you draw stays on this page. A corrected file made in your own tool can be sent from <a href="#/reference/${esc(hit.result.dataset)}/${esc(slug(hit.result.case))}">the case's page</a>.</p>`)}
+              `<p class="small">This copy of the site cannot open a pull request: what you draw stays on this page. A corrected file made in your own tool can be sent from <a href="#/dataset/${esc(hit.result.dataset)}/truth/${esc(slug(hit.result.case))}">the dataset's truth</a>.</p>`)}
             <p class="small" id="bench-state" role="status">${!D.hf_client ? "" : !hfSigned() ? "Signing in leaves this page for a moment: what you drew and wrote here comes back with you."
               : syn ? "With nothing marked, your words alone are sent." : "Draw first: the button wakes when something has changed."}</p></form>
           <details class="keys"><summary>Mouse and keys</summary><dl>${KEYS.filter(([k]) => syn ? !["O", "W", "M", "A"].includes(k) : k === "A" ? D.assist : !["C", "T", "F, held"].includes(k))
             .map(([k, text]) => `<div><dt>${k}</dt><dd>${text}</dd></div>`).join("")}</dl></details>
-          <p class="small"><a href="#/scout">Back to the remarks</a></p></aside></div></div>`;
+          <p class="small"><a href="#/dataset/${esc(hit.result.dataset)}/truth">Back to the dataset's truth</a></p></aside></div></div>`;
 };
 
 // What stands over the stage while there is no region on it: that it is being read, or why it cannot be.
@@ -82,7 +82,7 @@ async function benchLoad(key, oid) {
     if (pick("bench-submit")) pick("bench-submit").disabled = true;  // nothing to send from here without the region
     pick("bench-state").textContent = "Without the region nothing can be sent from this page.";
     benchNote(`<p><b>The region cannot be read here.</b></p><p>This copy of the site holds no region for this remark. `
-      + `You can still <a href="#/reference/${esc(pick("bench").dataset.dataset)}/${esc(slug(pick("bench").dataset.case))}">send a corrected file</a>.</p>`
+      + `You can still <a href="#/dataset/${esc(pick("bench").dataset.dataset)}/truth/${esc(slug(pick("bench").dataset.case))}">send a corrected file</a>.</p>`
       + `<p><button class="chip" type="button" id="bench-again">Try again</button></p>`);
     pick("bench-again").onclick = () => { benchNote(`<p>Reading the region…</p>`); benchLoad(key, oid); };
     return;
@@ -445,7 +445,7 @@ async function benchSend(form) {
                                       ...(kind === "retouch" ? {base: result.revision ?? null} : {})}, files);  // the region drawn on: corrections.apply
     mine.first = sent; form.elements.note.value = "";
     if (mine.labels.every((v, i) => v === sent[i])) mine.strokes = [];
-    state.innerHTML = `${opened(url)} <a href="#/scout">Judge another remark</a> or <a href="#/reference/${esc(result.dataset)}/${esc(slug(result.case))}">see the corrections of this case</a>.`;
+    state.innerHTML = `${opened(url)} <a href="#/dataset/${esc(result.dataset)}/truth">Back to the dataset's truth</a>: its other remarks, and the corrections proposed.`;
   } catch (error) { state.textContent = `Not opened: ${failed(error)}. What you drew is still on the stage; try again in a moment.`; }
   mine.sending = false;
   benchDraw();
