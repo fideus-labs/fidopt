@@ -1343,7 +1343,7 @@ packages:
   - czifile ; extra == 'prepare'
   - rasterio ; extra == 'prepare'
   - pyproj ; extra == 'prepare'
-  - konfai-scout[anthropic,openai] @ git+https://github.com/fideus-labs/KonfAI@dadb377b2c4038e54a1cf45fc52d6605af698881#subdirectory=konfai-scout ; extra == 'scout'
+  - konfai-scout[anthropic,openai] @ git+https://github.com/fideus-labs/KonfAI@883ca5d1f09ff30e3e90c97de77f2d6fb81256bb#subdirectory=konfai-scout ; extra == 'scout'
   requires_python: '>=3.11'
 - pypi: git+https://github.com/fideus-labs/KonfAI?rev=607003dbfeb351617b21c83cd690496b1cbe636a#607003dbfeb351617b21c83cd690496b1cbe636a
   name: konfai
