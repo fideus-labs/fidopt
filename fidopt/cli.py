@@ -528,10 +528,24 @@ def main() -> None:
 
                 def do_POST(self):
                     address = urllib.parse.urlparse(self.path)
-                    size = int(self.headers.get("Content-Length") or 0)
+
+                    def refused(status: int) -> None:  # said to the page, nothing read further and nothing kept
+                        self.send_response(status)
+                        self.end_headers()
+
+                    length = self.headers.get("Content-Length") or "0"
+                    if not length.isdecimal():  # no length to read by (a negative one would read to the end)
+                        return refused(400)
+                    size = int(length)
                     if address.path.endswith("/vote"):
-                        with (a.out / "votes.jsonl").open("ab") as record:
-                            record.write(self.rfile.read(min(size, 2000)).replace(b"\n", b" ") + b"\n")
+                        if size > 2000:
+                            return refused(413)
+                        try:  # a vote is one JSON object, kept whole on one line or not at all
+                            vote = json.loads(self.rfile.read(size))
+                        except ValueError:
+                            return refused(400)
+                        with (a.out / "votes.jsonl").open("a") as record:
+                            record.write(json.dumps(vote) + "\n")
                     elif address.path.endswith("/assist"):  # a reader's prompts on a region: the method's mask back
                         said = {k: v[0] for k, v in urllib.parse.parse_qs(address.query).items()}
                         name = lambda text: re.sub(r"[^\w]+", "_", text or "")  # a key and a remark's id, no path
