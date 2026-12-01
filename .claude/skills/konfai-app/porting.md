@@ -18,7 +18,10 @@
     what the width does; 12.2 ran the horizontal first on every shape tried, so check the authors' version): PIL/torchvision triangle,
     skimage Gaussian `(s-1)/2`.
 - **Precision**: autocast dtype and TF32 (SAM 3: bfloat16 for the whole process; KonfAI's `autocast: true` is fp16): put
-  `torch.autocast(x.device.type, dtype=..., enabled=not torch.compiler.is_exporting())` in the network.
+  `torch.autocast(x.device.type, dtype=..., enabled=not torch.compiler.is_exporting())` in the network. PyTorch's cuDNN
+  convolutions run TF32 by default from Ampere on: a port of a float32 reference sets
+  `torch.backends.cudnn.allow_tf32 = False` in its network (DFCAN F-actin: 2.9e-3 on the GPU, 1.5e-4 without). Bench
+  on the GPU too: a port benched on the CPU only can fail there (an index built on the CPU).
 - **Intensities**: clip, statistics over what, ddof (nnU-Net 0, KonfAI 1), int casts, scaling.
 - **Crops**: crop to non-zero, body mask, cascade crop (TotalSegmentator 2.18: always 20 mm), per-slice box.
 - **Window**: size, overlap, placement (nnU-Net spreads steps evenly), padding, blending, precision. Forks change
@@ -41,13 +44,16 @@
   conv kernel `permute(4, 3, 0, 1, 2)`; BN eps 1e-3.
 - Mamba's selective scan exports as an associative scan; checkpoint it for fine-tuning.
 - Docstring: weights' URL, hash, licence, training data and its licence.
+- Authors' NumPy copied into a stage runs on today's NumPy: from 2.4, `a[i] = b[np.where(...)]` (an array of one
+  into an element) raises; index by `int(np.where(...)[0][0])`.
 
 ## Stages
 
 - A `Resample` inverted onto labels takes no `interpolation` (stated, it is used for the inverse too).
 - A stage used twice: `TensorCast#2`.
 - `UnNormalize` takes ints only. `Standardize` defaults to `inverse: true`: an input's ZScore needs `{inverse: false}`.
-- `Mask` names the source group on disk (`Volume_1`); it compiles only as the last of `final_transforms`.
+- `Mask` names the source group on disk (`Volume_1`). It compiles over a nested model's group in
+  `before_reduction_transforms` only; over a group of the case (nnsyn's body mask) the compiler refuses it.
 - Every group read with the input's windows (a mask too) needs the input's shape-changing stages.
 - Built-ins of KonfAI after 1.8.8: `Resample grid: faces|zoom|centers`, `interpolation:
   bspline|nearest_even`, `inverse_interpolation`, `antialias: triangle|gaussian`; `Canonical(resample: false)`;
@@ -55,19 +61,22 @@
 - Custom `Resample`: subclass it, target grid a `_DerivedGrid`, `patch_locality` WHOLE_VOLUME with a reason;
   integer maps take the built-in's nearest. `transform_shape` gets spatial shapes only.
 - Every custom stage declares `patch_locality` (`konfai.data.transform.base`).
-- Two resamplings (TotalSegmentator's zoom, then nnU-Net's): the argmax happens in the inner inverse
-  (`NnunetResample(argmax: true)`), and nnU-Net sizes its grid from the header's exact spacing.
+- Two resamplings (TotalSegmentator's zoom, then nnU-Net's), nnU-Net's argmax between their inverses: the zoom's
+  inverse at `inverse_interpolation: nearest` commutes with it, so `Argmax` goes in `final_transforms` (lung_nodules:
+  0 voxels apart, and it compiles). nnU-Net sizes its grid from the header's exact spacing.
 - TotalSegmentator sub-tasks: generate the port from `.konfai-app-pilot/tssub/work/gen.py` (one spec per task).
 
 ## Windows, output, streaming
 
-- `placement` on the `Patch` (KonfAI #288): `pad` (default, KonfAI's own), `monai` (MONAI's sliding window: last window on
+- `placement` on the `Patch` (KonfAI #288): `pad` (default, KonfAI's own), `end` (MONAI's sliding window: last window on
   the last voxel, Gaussian floored at 1e-3), `spread` (nnU-Net and TotalSegmentator, `overlap: 0.5`; TotalSegmentator's
   `total`, `total_mr` and `total_v3` tasks, their fast and fastest modes included, step by 0.8: `overlap: 0.2`, which
   only shows on a case long enough for a second window count).
 - An output smaller than the window (a 288 mask from a 1008 input): a second destination group of the same source,
   `is_input: false`, `Resample shape: [288, 288], inverse: true`, and `same_as_group: SRC:THAT_GROUP`. It is the single
   read, but Edge refuses it: to compile, upsample in the network and measure both.
+- A network that takes the whole case: `patch_size: [0, 0, 0]` (one window per case), never `Patch: None`. On a GPU
+  too small, KonfAI re-tiles the first and exits 75 on the second (SynthSR, SynthSeg 1.0 on a 10 GB card).
 - `patch_combine`: `Mean`, `Gaussian`, `Cosinus`, `Trim`; `None` is not a mean.
 - Blend precision: KonfAI rounds a float32 output to fp16 before blending. `full_precision_outputs = True` keeps float32
   when the authors do (up to 2e-4 on a float output; many ports pass without it). nnU-Net sums in float16 itself:
@@ -77,6 +86,21 @@
 - Streaming: KonfAI sweeps the axis where the window covers the least, and streams only if that is axis 0. Permute
   inside the network, prove it on a case long along axis 0. A network needing every slice of another axis holds the
   whole volume: say it does not stream.
+
+## The method's own code on Edge
+
+Where a step's code runs decides whether it streams and compiles, not its format:
+
+| the step | where it goes | streams | Edge |
+|---|---|---|---|
+| pointwise (threshold, cast, intensity map, a label head) | the network's forward, or after the blend as a pointwise stage | yes | yes |
+| local with a small neighbourhood (blur, morphology) | the network's forward, per window | yes, in the window | yes |
+| over the whole case (percentile, histogram, components, a bounding box) | the forward with `patch_size: [0, 0, 0]` (one window, the case) | no: held whole | yes |
+| a grid change (resample, crop, pad) | KonfAI's built-ins, which invert it | yes | yes |
+| data-dependent shapes (NMS, clustering), non-tensor libraries (scipy) | a Python stage | as declared | no |
+
+A step inside the forward runs per copy, before the reduction, and is never inverted; it must keep the window's
+extents and read no case attribute (spacing, origin).
 
 ## Postprocessing that is not tensors
 
@@ -92,9 +116,12 @@ shapes cost Edge only. numba promotes to float64; `fastremap.renumber` numbers b
 - `Config.yml`: groups `Volume_0`, `Reference_0`. nnU-Net: CE + Dice, SGD Nesterov 0.99, wd 3e-5, Poly 1e-2 / 0.9.
   Training-only aux heads dropped. Constant LR is `ConstantLR`. Instance methods: `"no_fine_tune"`. Say whether the
   batch fits 10 GB.
-- `app.json`: terminology, volume types, `"models"`, `"tta"`, SPDX licence, `icon.png`, a description saying what
-  runs and what is left out.
-- Test-time copies: konfai-apps runs none by default; when the authors' default has copies, say the app differs.
+- `app.json`: terminology, volume types, `"models"`, `"tta"`, SPDX licence, a description saying what runs and what
+  is left out.
+- `icon.png`: `python icon.py <dir> <App>` draws it, one row of its `APPS` table per app (task and dimension, motif,
+  labels); its docstring holds the rules, and it refuses an icon whose pictogram nears the tile's edge. Never by hand.
+- Test-time copies: konfai-apps runs none by default; when the authors' default has copies, fidopt's method.json
+  states `"tta"` and `fidopt run` passes it.
 
 ## Parameter-free export (C)
 

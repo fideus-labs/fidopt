@@ -28,7 +28,9 @@ and apps are private. An app is named `konfai_segmentation@<App>` or `konfai_syn
   nnU-Net need an `if __name__ == "__main__"` guard.
 - Never put a port's extra site on PYTHONPATH for a reference run (it leaks into the pinned environment).
 - Memory: no 6G cap on references (TotalSegmentator 10-30 GB). A port's cap needs `MemorySwapMax=0` too, or it
-  swaps. On the CPU: `--no-fine-tune` for any large network or volume, `--timeout` of 4 h for 0.5-0.75 mm volumes.
+  swaps. On the CPU: `--no-fine-tune` for any large network or volume, `--timeout` of 4 h for 0.5-0.75 mm volumes;
+  the fine-tune line is then still to prove, on a GPU. "Under 10 GB" is measured on a 10 GB GPU (`ssh gpu`, an RTX
+  3080) on the corpus's largest case, at the batch KonfAI picks.
 - A monkeypatch never reaches nnU-Net's workers (Python 3.14 forkserver): patch through `sitecustomize.py`
   (`.konfai-app-pilot/tssub/work/varsite/`).
 - Disk: `--tmp-dir` copies the app with weights; KonfAI decompresses into `$HOME/.cache/konfai/decompressed/`. The
