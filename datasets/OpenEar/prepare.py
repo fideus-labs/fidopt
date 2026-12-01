@@ -1,15 +1,17 @@
 """OpenEar (zenodo.org/records/1473724, CC BY 4.0): one folder a pair of temporal-bone specimens, the registered CBCT
 of each and, on it, the structures both specimens hold whole, as one label map.
 
-    python prepare.py --pool OUT          one empty folder a pair, for fidopt draw
-    python prepare.py OUT [PAIR ...]      the pairs named, by default the descriptor's test and development pairs
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-The deposit holds one zip a specimen (ALPHA.zip ... THETA.zip, 4 to 14 GB). Two members of each are read, by HTTP range
-requests: the CBCT of the full, unembedded specimen in 05_Registred_Slicer_Volumes (ALPHA has none: its only CBCT, of
-the specimen cut for embedding) and the Slicer segmentation 06_Segmentation/Segmentation.seg.nrrd, one binary component
-a structure, named, on its own box and grid (DELTA's at half the CBCT's spacing). The CBCT is kept as delivered; each
-kept component is sampled onto it by nearest neighbour through the two files' physical headers, the provider's
-registration.
+A case is a pair FIXED__MOVING of specimens. The pool is the descriptor's three pairs: a specimen is in one pair only,
+within OpenEar_Seg's test and development specimens, so GAMMA, its third development specimen, is in none, and BETA has
+no registered CBCT. The deposit holds one zip a specimen (ALPHA.zip ... THETA.zip, 4 to 14 GB). Two members of each are
+read, by HTTP range requests, into a temporary folder in RAW: the CBCT of the full, unembedded specimen in
+05_Registred_Slicer_Volumes (ALPHA has none: its only CBCT, of the specimen cut for embedding) and the Slicer
+segmentation 06_Segmentation/Segmentation.seg.nrrd, one binary component a structure, named, on its own box and grid
+(DELTA's at half the CBCT's spacing). The CBCT is kept as delivered; each kept component is sampled onto it by nearest
+neighbour through the two files' physical headers, the provider's registration.
 
 - fixed.nii.gz, moving.nii.gz: the two CBCTs.
 - fixed_labels.nii.gz, moving_labels.nii.gz: the structures dataset.json lists, numbered as it numbers them. The temporal
@@ -105,9 +107,10 @@ def specimen(name: str) -> tuple[sitk.Image, dict[str, np.ndarray], set[str]]:
 
 
 sitk.ProcessObject.SetGlobalDefaultNumberOfThreads(4)
-for pair in sys.argv[2:] or pairs:
+Path(sys.argv[1]).mkdir(parents=True, exist_ok=True)
+for pair in sys.argv[3:] or pairs:
     assert pair in pairs, f"unknown pair {pair}"
-    folder = Path(sys.argv[1]) / pair
+    folder = Path(sys.argv[2]) / pair
     folder.mkdir(parents=True, exist_ok=True)
     sides = [specimen(name) for name in pair.split("__")]
     whole = set(kept) - sides[0][2] - sides[1][2]

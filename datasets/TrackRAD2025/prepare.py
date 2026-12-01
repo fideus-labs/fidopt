@@ -1,9 +1,8 @@
 """TrackRAD2025 (huggingface.co/datasets/LMUK-RADONC-PHYS-RES/TrackRAD2025 at the revision below, CC BY-NC 4.0): one
 folder a patient, two frames of the sagittal cine MR sequence with the tracking target drawn on each.
 
-    python prepare.py --pool OUT [training]   one empty folder a patient of the final-testing set (or of the labelled
-                                              training set) whose target moves, for fidopt draw
-    python prepare.py RAW OUT [CASE ...]      the patients named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 RAW keeps the provider's files under their own paths; a file already there is not fetched again. Needs SimpleITK, numpy
 and requests.
@@ -17,10 +16,12 @@ frames carry no mask and are not used.
   centre of mass (the earliest when several do). The choice reads the masks only, never a method's result: it is the
   widest motion of the target the sequence holds, most often the other end of the breathing cycle.
 
-The pool holds the patients whose target moves by MOTION mm or more between those two frames: 19 of the 30 of the
-final-testing set, 36 of the 50 of the labelled training set. In the others the target stays where it is (breath
-held, or a site that does not breathe): their two frames overlap at 0.8 or more before any registration, at 1.00 for
-one, and a registration has nothing to recover. This too reads the masks only.
+The pool holds the patients of the provider's three labelled sets whose target moves by MOTION mm or more between those
+two frames: 19 of the 30 of the final-testing set, 36 of the 50 of the training set, 4 of the 8 of the pre-testing
+set. In the others the target stays where it is (breath held, or a site that does not breathe): their two frames
+overlap at 0.8 or more before any registration, at 1.00 for one, and a registration has nothing to recover. This too
+reads the masks only: each patient's <patient>_labels.mha (under 100 kB), kept in a scratch folder in OUT until the
+pool is listed.
 
 Orientation. The provider's header gives it: an identity direction in ITK's frame, so the two axes of a frame run to
 the patient's back and to the head, and the anatomy agrees on the twenty patients built (spine on the side of the
@@ -44,7 +45,8 @@ from fetch import Remote
 REVISION = "7ba07235c3d0ed3f0c37045aaa94cff019ef83cc"
 REPOSITORY = "https://huggingface.co/{}datasets/LMUK-RADONC-PHYS-RES/TrackRAD2025/{}/" + REVISION + "/{}"
 MOTION = 5  # mm the target must move for its patient to enter the pool
-SETS = {"testing": "trackrad2025_labeled_testing_data", "training": "trackrad2025_labeled_training_data"}
+SETS = {"testing": "trackrad2025_labeled_testing_data", "training": "trackrad2025_labeled_training_data",
+        "pre-testing": "trackrad2025_labeled_pre-testing_data"}
 
 
 def patients(part: str) -> list[str]:
@@ -83,11 +85,13 @@ def pair(labels: sitk.Image) -> tuple[dict[str, int], float, int]:
 
 
 if sys.argv[1] == "--pool":
-    part = sys.argv[3] if len(sys.argv) > 3 else "testing"
-    with tempfile.TemporaryDirectory() as scratch:
-        for patient in patients(part):
-            if pair(fetch(Path(scratch), f"{SETS[part]}/{patient}/targets/{patient}_labels.mha"))[1] >= MOTION:
-                (Path(sys.argv[2]) / patient).mkdir(parents=True, exist_ok=True)
+    out = Path(sys.argv[2])
+    out.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=out, prefix=".labels") as scratch:
+        for part, folder in SETS.items():
+            for patient in patients(part):
+                if pair(fetch(Path(scratch), f"{folder}/{patient}/targets/{patient}_labels.mha"))[1] >= MOTION:
+                    (out / patient).mkdir(exist_ok=True)
     sys.exit()
 
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])

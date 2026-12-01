@@ -111,6 +111,22 @@
   "PSMA_d221fa198555e92e",
   "PSMA_bc63defabeea583e"
  ],
+ "shared_subjects": {
+  "cases": {
+   "PSMA_120974a1c4058f4a": "PSMALesionsPET/PSMA_120974a1c4058f4a_2000-11-21",
+   "PSMA_14c16d0ce2b3229d": "PSMALesionsPET/PSMA_14c16d0ce2b3229d_2002-09-11",
+   "PSMA_1983760ba540893d": "AutoPSMA/PSMA_1983760ba540893d_1997-08-14",
+   "PSMA_24f62f21c04402ec": "AutoPSMA_CTPET_Syn/PSMA_24f62f21c04402ec_1997-10-16",
+   "PSMA_55a7e47e7d24b12c": "PSMALesionsPET/PSMA_55a7e47e7d24b12c_1997-07-17",
+   "PSMA_561766bb23d62cf8": "PSMALesionsPET/PSMA_561766bb23d62cf8_2002-01-11",
+   "PSMA_8b9bd3dbbb1553f1": "AutoPSMA_CTPET_Syn/PSMA_8b9bd3dbbb1553f1_2001-12-26",
+   "PSMA_b5a4134e681683c0": "AutoPSMA/PSMA_b5a4134e681683c0_2001-08-28",
+   "PSMA_d67e027e14323000": "PSMALesionsPET/PSMA_d67e027e14323000_2002-03-12",
+   "PSMA_dc798b834a9962b6": "AutoPSMA/PSMA_dc798b834a9962b6_2001-09-21",
+   "PSMA_ee0aaecb8ed1c922": "AutoPSMA_CTPET_Syn/PSMA_ee0aaecb8ed1c922_2004-07-07",
+   "PSMA_ef01d295b3511b54": "AutoPSMA_CTPET_Syn/PSMA_ef01d295b3511b54_2000-03-22"
+  }
+ },
  "truth": {
   "landmarks": "the centres of the lesions drawn on the PET of each study, for the lesions linked one to one between the two studies by the bone they lie in (prepare.py), all in bone but one: 6 to 82 a pair, 233 in the ten test pairs",
   "labels": {

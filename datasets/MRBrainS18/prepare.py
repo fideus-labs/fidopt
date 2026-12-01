@@ -1,14 +1,15 @@
 """MRBrainS18 (doi:10.34894/E0U32Q, DataverseNL version 1.0, UMC Utrecht Data Access License): one folder a subject,
 its three aligned MR sequences as one image, the manual labels and the region the challenge leaves unscored.
 
-    python prepare.py --pool OUT          OUT/test/<case> and OUT/training/<case>, empty, for fidopt draw
-    python prepare.py OUT [CASE ...]      the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The record holds training.zip (7 subjects) and test.zip (23), each training/<n>/ or test/<n>/ with orig/ (as
 acquired), pre/ (bias corrected with N4ITK) and segm.nii.gz, the reference on the FLAIR's grid. A case is subject n,
-named subject_<n>. The record is checked to list the archives pinned below (SHA-1), then only pre/reg_T1, pre/reg_IR,
-pre/FLAIR and segm of a case are read, by HTTP range requests on DataverseNL's access API, which needs no account
-(downloading the files implies acceptance of the UMC Utrecht terms, which the owner of the benchmark has accepted).
+named subject_<n>; the pool is the 30, of both archives. The record is checked to list the archives pinned below
+(SHA-1), then only pre/reg_T1, pre/reg_IR, pre/FLAIR and segm of a case are read, by HTTP range requests on
+DataverseNL's access API, which needs no account, nothing to RAW (downloading the files implies acceptance of the UMC
+Utrecht terms, which the owner of the benchmark has accepted).
 
 - image.nii: the T1 and the T1 inversion recovery registered to the FLAIR by the provider, and the FLAIR, as one
   vector image on the FLAIR's grid, channels t1, t1ir, flair, as delivered (32-bit floats).
@@ -50,8 +51,8 @@ for name, (i, _) in ARCHIVES.items():
 assert len(subjects) == 30, "the archives changed"
 
 if sys.argv[1] == "--pool":
-    for case, (_, folder) in subjects.items():
-        (Path(sys.argv[2]) / folder.split("/")[0] / case).mkdir(parents=True, exist_ok=True)
+    for case in subjects:
+        (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
     sys.exit()
 
 
@@ -62,9 +63,9 @@ def read(archive, member: str) -> sitk.Image:
 
 
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-for case in sys.argv[2:] or info["cases"] + info["development"]:
+for case in sys.argv[3:] or info["cases"] + info["development"]:
     archive, source = subjects[case]
-    folder = Path(sys.argv[1]) / case
+    folder = Path(sys.argv[2]) / case
     folder.mkdir(parents=True, exist_ok=True)
     images = [read(archive, f"{source}/{s}.nii.gz") for s in SEQUENCES]
     segm = read(archive, f"{source}/segm.nii.gz")

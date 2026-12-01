@@ -21,6 +21,11 @@
   "HN_1HNC045",
   "HN_1HNC050"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "SynthRAD2025_HN_MRCT_Syn"
+  ]
+ },
  "truth": {
   "labels": {
    "3": "kidney_left",
@@ -98,7 +103,7 @@
  "origin": [
   "https://synthrad2025.grand-challenge.org/"
  ],
- "access": "registration",
+ "access": "open",
  "notes": [
   "Labels. TotalSegmentator, run by us on each image, the MR through a CT synthesised from it: a method that registers on that network's features is scored against its own view of the anatomy.",
   "Specks. The network also marks specks of the abdomen and pelvis in these head and neck scans, 2 to 1,103 voxels, kept as segmented. A speck on one image only is never scored, since a structure is scored only where both images hold it, but 6 of the 10 test pairs hold some on both images, 21 structures in all (stomach, liver, colon, gallbladder, pancreas, bladder and others), scored like the rest of the case.",
@@ -117,6 +122,7 @@
   "HN_1HNC005"
  ],
  "source": {
+  "prepare": "prepare.py",
   "layout": {
    "fixed": "ct.mha",
    "moving": "mr.mha",

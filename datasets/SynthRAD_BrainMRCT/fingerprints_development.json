@@ -1,0 +1,228 @@
+{
+ "brain_1BA001/truth/fixed_labels.ome.zarr": {
+  "labels": {
+   "0": 10169925,
+   "21": 7485,
+   "50": 1320846
+  }
+ },
+ "brain_1BA001/truth/moving_labels.ome.zarr": {
+  "labels": {
+   "0": 9945101,
+   "21": 1202,
+   "50": 1551953
+  }
+ },
+ "brain_1BA005/truth/fixed_labels.ome.zarr": {
+  "labels": {
+   "0": 11508562,
+   "21": 6733,
+   "50": 1436337
+  }
+ },
+ "brain_1BA005/truth/moving_labels.ome.zarr": {
+  "labels": {
+   "0": 11267067,
+   "21": 736,
+   "50": 1683829
+  }
+ },
+ "brain_1BA012/truth/fixed_labels.ome.zarr": {
+  "labels": {
+   "0": 10226481,
+   "21": 8097,
+   "50": 1346264
+  }
+ },
+ "brain_1BA012/truth/moving_labels.ome.zarr": {
+  "labels": {
+   "0": 10012619,
+   "21": 865,
+   "50": 1567358
+  }
+ },
+ "brain_1BA103/truth/fixed_labels.ome.zarr": {
+  "labels": {
+   "0": 10956316,
+   "21": 8511,
+   "50": 1272923
+  }
+ },
+ "brain_1BA103/truth/moving_labels.ome.zarr": {
+  "labels": {
+   "0": 10713904,
+   "21": 889,
+   "50": 1522957
+  }
+ },
+ "brain_1BA368/truth/fixed_labels.ome.zarr": {
+  "labels": {
+   "0": 7619059,
+   "21": 4326,
+   "50": 1315415
+  }
+ },
+ "brain_1BA368/truth/moving_labels.ome.zarr": {
+  "labels": {
+   "0": 7407609,
+   "21": 1227,
+   "50": 1529964
+  }
+ },
+ "brain_1BA379/truth/fixed_labels.ome.zarr": {
+  "labels": {
+   "0": 9175063,
+   "21": 9348,
+   "50": 1142373
+  }
+ },
+ "brain_1BA379/truth/moving_labels.ome.zarr": {
+  "labels": {
+   "0": 8953758,
+   "21": 3514,
+   "50": 1369512
+  }
+ },
+ "brain_1BB033/truth/fixed_labels.ome.zarr": {
+  "labels": {
+   "0": 8187947,
+   "21": 8599,
+   "50": 1242966
+  }
+ },
+ "brain_1BB033/truth/moving_labels.ome.zarr": {
+  "labels": {
+   "0": 7907145,
+   "21": 1461,
+   "50": 1530906
+  }
+ },
+ "brain_1BB076/truth/fixed_labels.ome.zarr": {
+  "labels": {
+   "0": 8581049,
+   "21": 9194,
+   "50": 1269941
+  }
+ },
+ "brain_1BB076/truth/moving_labels.ome.zarr": {
+  "labels": {
+   "0": 8287991,
+   "21": 2866,
+   "50": 1569327
+  }
+ },
+ "brain_1BB090/truth/fixed_labels.ome.zarr": {
+  "labels": {
+   "0": 7504693,
+   "21": 4224,
+   "50": 1643435
+  }
+ },
+ "brain_1BB090/truth/moving_labels.ome.zarr": {
+  "labels": {
+   "0": 7273826,
+   "21": 360,
+   "50": 1878166
+  }
+ },
+ "brain_1BB200/truth/fixed_labels.ome.zarr": {
+  "labels": {
+   "0": 8910062,
+   "21": 9227,
+   "50": 1176071
+  }
+ },
+ "brain_1BB200/truth/moving_labels.ome.zarr": {
+  "labels": {
+   "0": 8608544,
+   "21": 1915,
+   "50": 1484901
+  }
+ },
+ "brain_1BB205/truth/fixed_labels.ome.zarr": {
+  "labels": {
+   "0": 10224779,
+   "21": 13488,
+   "50": 1441093
+  }
+ },
+ "brain_1BB205/truth/moving_labels.ome.zarr": {
+  "labels": {
+   "0": 9896703,
+   "21": 3570,
+   "50": 1779087
+  }
+ },
+ "brain_1BC008/truth/fixed_labels.ome.zarr": {
+  "labels": {
+   "0": 9298328,
+   "21": 4711,
+   "50": 1351329
+  }
+ },
+ "brain_1BC008/truth/moving_labels.ome.zarr": {
+  "labels": {
+   "0": 9088927,
+   "21": 894,
+   "33": 95,
+   "50": 1564452
+  }
+ },
+ "brain_1BC039/truth/fixed_labels.ome.zarr": {
+  "labels": {
+   "0": 9095534,
+   "21": 5603,
+   "50": 1326110
+  }
+ },
+ "brain_1BC039/truth/moving_labels.ome.zarr": {
+  "labels": {
+   "0": 8897062,
+   "21": 1679,
+   "50": 1528506
+  }
+ },
+ "brain_1BC046/truth/fixed_labels.ome.zarr": {
+  "labels": {
+   "0": 13120937,
+   "21": 17782,
+   "50": 1204417
+  }
+ },
+ "brain_1BC046/truth/moving_labels.ome.zarr": {
+  "labels": {
+   "0": 12924000,
+   "21": 6489,
+   "50": 1412647
+  }
+ },
+ "brain_1BC090/truth/fixed_labels.ome.zarr": {
+  "labels": {
+   "0": 10488357,
+   "21": 5912,
+   "50": 1217431
+  }
+ },
+ "brain_1BC090/truth/moving_labels.ome.zarr": {
+  "labels": {
+   "0": 10241550,
+   "21": 1571,
+   "33": 6,
+   "50": 1468573
+  }
+ },
+ "brain_1BC094/truth/fixed_labels.ome.zarr": {
+  "labels": {
+   "0": 13603121,
+   "21": 7350,
+   "50": 1434145
+  }
+ },
+ "brain_1BC094/truth/moving_labels.ome.zarr": {
+  "labels": {
+   "0": 13399834,
+   "21": 2428,
+   "50": 1642354
+  }
+ }
+}

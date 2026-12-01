@@ -1,17 +1,17 @@
 """RHPE (Radiological Hand Pose Estimation): one folder a pair of hand radiographs of two children, from the files the
 Universidad de los Andes links at bcv-uniandes.github.io/baar-wp on Google Drive, no account: RHPE_test.zip
-(182,193,394 bytes), RHPE_val.zip (1,639,597,850 bytes) and RHPE_Annotations.zip (2,349,624 bytes, pinned by SHA-256).
+(182,193,394 bytes), RHPE_val.zip (1,639,597,850 bytes), RHPE_train.zip (12,611,576,866 bytes) and
+RHPE_Annotations.zip (2,349,624 bytes, pinned by SHA-256).
 
-    python prepare.py OUT [PAIR ...]          the pairs named, by default the descriptor's test and development cases
-    python prepare.py --pool test OUT         one empty folder a pair of the provider's test split, for fidopt draw
-    python prepare.py --pool val OUT          the same for its validation split, the development cases' pool
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-The image archives are read by HTTP ranges, only the members asked for; their sizes are checked against the ones
-pinned and zipfile checks each member's CRC. A split's images (RHPE_<split>/<id>.png, 79 test and 713 validation,
-those the provider's Readme.txt deleted already gone), each with its 17 keypoints in
+The image archives are read by HTTP ranges, only the members asked for, nothing to RAW; their sizes are checked against
+the ones pinned and zipfile checks each member's CRC. A split's images (RHPE_<split>/<id>.png, 79 test, 713 validation
+and 5,491 training, those the provider's Readme.txt deleted already gone), each with its 17 keypoints in
 RHPE_anatomical_ROIs_<split>.json, are put in the order of sha256("2026:RHPE:<id>") and paired two by two in that order,
-the first fixed: 39 test pairs (one image left over) and 356 validation pairs (one left over). A pair is named
-<fixed id>_<moving id>.
+the first fixed: 39 test pairs (one image left over), 356 validation pairs and 2,745 training pairs (one left over
+each). A pair is named <fixed id>_<moving id>. The pool is the pairs of the three splits.
 
 An image is the provider's 8-bit grey PNG, both hands of the child side by side, written as delivered with spacing 1
 and the unit the pixel: no pixel size is given. The 17 keypoints mark the hand on the image's left (the provider's
@@ -37,7 +37,8 @@ from fetch import open_zip
 
 DRIVE = "https://drive.usercontent.google.com/download?export=download&confirm=t&id="
 ARCHIVES = {"test": ("1BIP9XFe80TkgUyhGnHh4SXRJmJ0Zfry1", 182193394),
-            "val": ("1zVy4-dYNbCT5MoJXIiJdpe8HnM654mRZ", 1639597850)}
+            "val": ("1zVy4-dYNbCT5MoJXIiJdpe8HnM654mRZ", 1639597850),
+            "train": ("1_xMnPjqae3lplKtDjjE1YW301TDzV93F", 12611576866)}
 ANNOTATIONS = ("1x4E_xbcqm1UYUFQBBzUfHkVMkr-A72WO", "4b35c08b0406fc2c4b6c913d427a2f3ef40e05685938ada76936ab91ec8107de")
 
 data = urllib.request.urlopen(DRIVE + ANNOTATIONS[0], timeout=300).read()
@@ -61,14 +62,15 @@ def split(name: str) -> tuple[dict, dict]:
 
 splits = {name: split(name) for name in ARCHIVES}
 if sys.argv[1] == "--pool":
-    for name in splits[sys.argv[2]][1]:
-        (Path(sys.argv[3]) / name).mkdir(parents=True, exist_ok=True)
+    for _, pairs in splits.values():
+        for name in pairs:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     sys.exit()
 
-out = Path(sys.argv[1])
+out = Path(sys.argv[2])
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
 archives = {}
-for name in sys.argv[2:] or info["cases"] + info["development"]:
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     (part,) = [s for s in splits if name in splits[s][1]]
     if part not in archives:
         archives[part] = open_zip(DRIVE + ARCHIVES[part][0])

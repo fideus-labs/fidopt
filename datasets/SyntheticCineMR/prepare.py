@@ -1,4 +1,14 @@
-"""python prepare.py RAW OUT [VOLUNTEER ...]. Preserve downloaded healthy-simulation VTK files under RAW/vN/."""
+"""Synthetic cardiac cine MRI (Inria Epione): one folder a volunteer, frames 0 and 10 of its healthy simulation and the
+model's mesh nodes inside both images.
+
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+The pool is the provider's 15 volunteers, v1 to v16 without v3, as source_checksums.json lists them. A volunteer's four
+VTK files (two images, two meshes) are downloaded from
+www-sop.inria.fr/asclepios/data/STRAUS/SyntheticMRI/vN/SyntheticData/Healthy/ to RAW/vN/ when they are not there, and
+checked against the SHA-256 source_checksums.json pins. Needs requests.
+"""
 import hashlib
 import json
 import re
@@ -6,6 +16,9 @@ import sys
 from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import _session
 
 
 def mesh(path):
@@ -23,7 +36,13 @@ def mesh(path):
 def prepare(raw, out, name, sources):
     rows = [x for x in sources if x['file'].startswith(name + '/')]
     for row in rows:
-        with (raw / row['file']).open('rb') as stream:
+        path = raw / row['file']
+        if not path.exists():
+            reply = _session().get(row['url'], timeout=600)
+            reply.raise_for_status()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(reply.content)
+        with path.open('rb') as stream:
             if hashlib.file_digest(stream, 'sha256').hexdigest() != row['sha256']:
                 raise ValueError('Source checksum mismatch: ' + row['file'])
     paths = {Path(x['file']).name: raw / x['file'] for x in rows}
@@ -56,11 +75,13 @@ def prepare(raw, out, name, sources):
 if __name__ == '__main__':
     here = Path(__file__).parent
     info = json.loads((here / 'dataset.json').read_text())
-    if sys.argv[2] == '--pool':
-        print('\n'.join(info['cases'] + info['development']))
+    sources = json.loads((here / 'source_checksums.json').read_text())
+    volunteers = {x['file'].split('/')[0] for x in sources}
+    if sys.argv[1] == '--pool':
+        for name in volunteers:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     else:
-        sources = json.loads((here / 'source_checksums.json').read_text())
         for name in sys.argv[3:] or info['cases'] + info['development']:
-            if name not in info['cases'] + info['development']:
+            if name not in volunteers:
                 raise ValueError('Unknown volunteer')
             prepare(Path(sys.argv[1]), Path(sys.argv[2]), name, sources)

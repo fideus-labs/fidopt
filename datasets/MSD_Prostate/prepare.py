@@ -1,13 +1,14 @@
 """Medical Segmentation Decathlon, Task05 Prostate (medicaldecathlon.com, CC BY-SA 4.0): one folder a case, from
 Task05_Prostate.tar on the decathlon's AWS mirror, which needs no account
-(https://msd-for-monai.s3-us-west-2.amazonaws.com/Task05_Prostate.tar, 229 MB), or from a local copy of it.
+(https://msd-for-monai.s3-us-west-2.amazonaws.com/Task05_Prostate.tar, 239,839,232 bytes).
 
-    python prepare.py --list                             the cases: the training cases but those left out below
-    python prepare.py OUT CASE ... [--archive TAR]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 It is ../MSD_Spleen/prepare.py, the decathlon's reader, run on this task: only the 32 training cases have labels, a
-case is a training case as the task names it (prostate_00, prostate_47), and from the mirror only the tar's headers
-and the members asked for are read, by HTTP ranges. Needs requests and SimpleITK.
+case is a training case as the task names it (prostate_00, prostate_47), the pool is the training cases but those left
+out below, and from the mirror only the tar's headers and the members asked for are read, by HTTP ranges, nothing to
+RAW. Needs requests and SimpleITK.
 
 The task's image is one 4D NIfTI of two volumes on one grid, the T2 then the ADC map (the archive's dataset.json:
 "modality": {"0": "T2", "1": "ADC"}), the ADC already resampled by the provider onto the T2's grid. OUT/<case>/image.nii
@@ -37,7 +38,7 @@ PROMISE12 = {"prostate_20", "prostate_21", "prostate_24", "prostate_25", "prosta
 spec = importlib.util.spec_from_file_location("msd", Path(__file__).resolve().parents[1] / "MSD_Spleen" / "prepare.py")
 msd = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(msd)
-msd.TASKS["MSD_Prostate"] = "Task05_Prostate"
+msd.TASKS["MSD_Prostate"] = ("Task05_Prostate", 239839232)
 msd.LEFT_OUT["MSD_Prostate"] = PROMISE12 | {"prostate_18"}  # its whole gland labelled peripheral zone
 
 
@@ -57,12 +58,6 @@ def channels(folder: Path) -> None:
 
 
 if __name__ == "__main__":
-    sys.argv.insert(1, "MSD_Prostate")
-    msd.main()
-    if "--list" not in sys.argv:
-        out, cases = Path(sys.argv[2]), [a for a in sys.argv[3:] if not a.startswith("--")]
-        if "--archive" in sys.argv:
-            cases.remove(sys.argv[sys.argv.index("--archive") + 1])
-        for case in cases:
-            channels(out / case)
-            print(case, "image.nii", flush=True)
+    for case in msd.standard("MSD_Prostate"):
+        channels(Path(sys.argv[2]) / case)
+        print(case, "image.nii", flush=True)

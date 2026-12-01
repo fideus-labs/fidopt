@@ -1,6 +1,7 @@
 """4D-Lung, CBCT to CT: one folder a case, from the TCIA collection (doi.org/10.7937/K9/TCIA.2016.ELN8YGLE).
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 cases.json names each case's two series, the 50% phase of a 4D cone-beam CT and the 50% phase of a 4D fan-beam CT of
 the same patient. They come from the NBIA API, which needs no account, one folder a series in RAW. The ten patients
@@ -8,7 +9,7 @@ are those L2R_ThoraxCBCT does not hold (it holds 100, 101, 102, 105, 108, 109, 1
 image); put in the order of sha256("2026:4D-Lung:<patient>"), the first five (106, 112, 113, 116, 119) give the test
 cases and the last five (103, 104, 107, 115, 118) the development cases. A patient gives two cases: its first 4D CT
 with the cone-beam session nearest in days, and its last 4D CT with the nearest other session (the patient's last
-session when it has one 4D CT with named phases: 103, 104, 106).
+session when it has one 4D CT with named phases: 103, 104, 106). The pool is the 20 cases cases.json names.
 
 Each transform was made once by the corpus, the CT fixed and the CBCT moving, and is applied here, never computed
 again: transforms/<case>.npz holds the box of the CT's grid the CBCT's field of view reaches (start and size, in
@@ -76,10 +77,15 @@ def read(folder: Path) -> sitk.Image:
 
 
 if __name__ == "__main__":
-    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
     here = Path(__file__).resolve().parent
     cases = json.loads((here / "cases.json").read_text())
-    for name in sys.argv[3:] or sorted(p.stem for p in (here / "transforms").glob("*.npz")):
+    if sys.argv[1] == "--pool":
+        for name in cases:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        sys.exit()
+    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+    info = json.loads((here / "dataset.json").read_text())
+    for name in sys.argv[3:] or info["cases"] + info["development"]:
         ct, cbct = read(tcia_series(raw, cases[name]["ct"])), read(tcia_series(raw, cases[name]["cbct"]))
         keep = np.load(here / "transforms" / f"{name}.npz")
         box = keep["box"].tolist()

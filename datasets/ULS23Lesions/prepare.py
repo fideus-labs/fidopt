@@ -3,20 +3,22 @@ ULS23 challenge's public training set: the images from Part 1 on Zenodo (record 
 in four, ULS23_Part1.z01 to .z03 and .zip, 15,878,129,407 bytes), the masks from the challenge's repository
 (github.com/DIAGNijmegen/ULS23 at commit 06a2bffc433418f72d04f7ecbb23b28694c81e6b).
 
-    python prepare.py OUT [CASE ...]     the cases named, by default the descriptor's test and development cases
-    python prepare.py --pool OUT         one empty folder a case the draw may take, a subfolder a part
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Part 1 stores, uncompressed, one inner zip of images a part: ULS23_DeepLesion3D (750 volumes of DeepLesion lesions,
 segmented by trained students in triplicate, the majority kept) and ULS23_Radboudumc_Bone (744 bone lesions,
 segmented by an experienced radiologist). Each inner zip is read in place by HTTP ranges across the four pieces (its local
 header at the byte of the pieces put end to end that INNER gives), so only the
-volumes asked for are fetched; zipfile checks each against its CRC-32, pinned with its size in source.json, and each
-mask's zip is checked against the SHA-256 there. ULS23_Radboudumc_Pancreas is not read: its patients may be
+volumes asked for are fetched, nothing to RAW; zipfile checks each against its CRC-32, pinned with its size in
+source.json for the descriptor's cases, and each of their masks' zip is checked against the SHA-256 there (another
+case's mask is read at the pinned commit). ULS23_Radboudumc_Pancreas is not read: its patients may be
 PANORAMA's.
 
 A case is a volume of interest, named as the release names it: <patient>_<study>_<series>_<slice>_lesion_<k> for
 DeepLesion, bone_<id>_lesion_<k> for the bone lesions. The pool is one volume a patient, the first by name among
-those that have a mask (the release's DeepLesion numbers patients first; the bone id is the only one it gives).
+those that have a mask (the release's DeepLesion numbers patients first; the bone id is the only one it gives), of
+both parts, listed from the inner zips' member lists and the repository's tree.
 
 - image.nii.gz: the volume of interest as delivered, 256 x 256 x 128 voxels on the scan's own spacing, centred on a
   voxel of the lesion drawn at random by the provider, padded where the scan ended with its minimum less one. A
@@ -105,7 +107,7 @@ if sys.argv[1] == "--pool":
         for case in sorted(images & masks):
             first.setdefault(subject(case), case)
         for case in first.values():
-            (Path(sys.argv[2]) / name / case).mkdir(parents=True, exist_ok=True)
+            (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
         print(name, len(images), "volumes,", len(images & masks), "with a mask,", len(first), "patients", flush=True)
     sys.exit()
 
@@ -113,16 +115,16 @@ import requests
 import SimpleITK as sitk
 
 info, pins = json.loads((HERE / "dataset.json").read_text()), json.loads((HERE / "source.json").read_text())
-out, archives = Path(sys.argv[1]), {}
-for case in sys.argv[2:] or info["cases"] + info["development"]:
+out, archives = Path(sys.argv[2]), {}
+for case in sys.argv[3:] or info["cases"] + info["development"]:
     name = part(case)
     archive = archives.setdefault(name, inner(name))
     member = archive.getinfo(f"images/{case}.nii.gz")
-    if [member.file_size, member.CRC] != pins[case]["image"]:
+    if case in pins and [member.file_size, member.CRC] != pins[case]["image"]:
         raise OSError(f"{case}: the volume differs from source.json")
     reply = requests.get(f"{LABELS}annotations/ULS23/novel_data/{name}/labels/{case}.nii.gz.zip", timeout=300)
     reply.raise_for_status()
-    if hashlib.sha256(reply.content).hexdigest() != pins[case]["labels"]:
+    if case in pins and hashlib.sha256(reply.content).hexdigest() != pins[case]["labels"]:
         raise OSError(f"{case}: the mask differs from source.json")
     folder = out / case
     folder.mkdir(parents=True, exist_ok=True)

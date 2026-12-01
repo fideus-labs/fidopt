@@ -1,16 +1,20 @@
-"""Optical to SAR (SpaceNet 9 and BRIGHT): one folder a pair, read from the providers' archives without unpacking them.
+"""Optical to SAR (SpaceNet 9 and BRIGHT): one folder a pair, read from the providers' archives by HTTP ranges, without
+unpacking them.
 
-    python prepare.py RAW OUT      RAW holds train.zip, umim_noto_earthquake.zip, umim_bata_explosion.zip and
-                                   umim_spain_volcano.zip
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SpaceNet 9: train.zip (401 MB, sha256 edd48f914ddf0527ab6cf0d41520dd867cbea93ac6ce28ac60610b5981417550), anonymous at
+The pool is the six pairs of CASES. Only the members of the pairs asked for are read, nothing to RAW: each archive's
+size is checked against the one pinned (ARCHIVES), and zipfile checks each member's CRC.
+SpaceNet 9: train.zip (400,854,749 bytes), anonymous at
 https://spacenet-dataset.s3.amazonaws.com/spacenet/SN9_cross-modal/train.zip. Its three training pairs are the only
 ones whose tie points are public (the two public test pairs come without them, the private test pair is not
 released): gaziantep01 is 02_*_train_01 (section 1 of AOI 2 in the paper's table II), gaziantep02 is 02_*_train_02
 (section 3), adiyaman01 is 03_*_train_01 (section 1 of AOI 3).
-BRIGHT: the UMIM archives of https://huggingface.co/datasets/Kullervo/BRIGHT (ungated; 1.9 GB; sha256 the repository's
-LFS ids: cbf31af3424c4f793eefde5fe197f1d21bde3bb482f0e5eddac5a1a6ffb490d0, 2a51329186519ade9d38d9db24e8b1ce948da162a86
-687a1c6769127e0886cfe, de11ca96901558b37eb0757ade511e7662fd5b2b67a4ca24ce1270d5f60b81f0): noto, bata and lapalma.
+BRIGHT: the UMIM archives of https://huggingface.co/datasets/Kullervo/BRIGHT (ungated; 1.9 GB) at commit 46f202d, whose
+LFS ids are their sha256 (cbf31af3424c4f793eefde5fe197f1d21bde3bb482f0e5eddac5a1a6ffb490d0,
+2a51329186519ade9d38d9db24e8b1ce948da162a86687a1c6769127e0886cfe,
+de11ca96901558b37eb0757ade511e7662fd5b2b67a4ca24ce1270d5f60b81f0): noto, bata and lapalma.
 
 The optical image is the fixed image and the SAR image the moving one, as both providers register the SAR image to the
 optical one. Each is written as delivered, its 8-bit pixels (red, green and blue, or the one SAR band) decoded once by
@@ -29,16 +33,26 @@ point is enabled.
 """
 import csv
 import io
+import json
 import os
 import struct
 import sys
 import tempfile
-import zipfile
 from pathlib import Path
 
 import numpy as np
 import SimpleITK as sitk
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import open_zip
+
+HF = "https://huggingface.co/datasets/Kullervo/BRIGHT/resolve/46f202d9520cb0844a6ca4679d016d0d27a6d58c/"
+ARCHIVES = {  # archive: URL, bytes
+    "train.zip": ("https://spacenet-dataset.s3.amazonaws.com/spacenet/SN9_cross-modal/train.zip", 400854749),
+    "umim_noto_earthquake.zip": (HF + "umim_noto_earthquake.zip", 410707348),
+    "umim_bata_explosion.zip": (HF + "umim_bata_explosion.zip", 652147860),
+    "umim_spain_volcano.zip": (HF + "umim_spain_volcano.zip", 803951748),
+}
 BRIGHT = {"noto": "noto_earthquake/Noto_Earthquake_20240101_AOI01A_", "bata": "bata_explosion/Bata_Explosion_20210307_AOI01A_",
           "lapalma": "spain_volcano/Spain_Volcano_20210915_AOI01A_"}
 CASES = {  # case: archive, optical image, SAR image, points
@@ -73,12 +87,21 @@ def georeference(path: str) -> tuple[np.ndarray, np.ndarray, int]:
     return np.array(tags[33550][:2]), np.array(tags[33922][3:5]), keys[3072]
 
 
-raw, out = Path(sys.argv[1]), Path(sys.argv[2])
-for case, (archive, optical, sar, points) in CASES.items():
+if sys.argv[1] == "--pool":
+    for case in CASES:
+        (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+out = Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    archive, optical, sar, points = CASES[case]
     folder = out / case
     folder.mkdir(parents=True, exist_ok=True)
     geo = {}
-    with zipfile.ZipFile(raw / archive) as members, tempfile.TemporaryDirectory(dir=out) as tmp:
+    # expires: the Hub answers with a signed link that expires (S3 answers itself)
+    with open_zip(ARCHIVES[archive][0], expires=600) as members, tempfile.TemporaryDirectory(dir=out) as tmp:
+        if members.fp.raw.size != ARCHIVES[archive][1]:
+            raise SystemExit(f"{archive} is not the archive pinned")
         for side, member in (("fixed", optical), ("moving", sar)):
             path = members.extract(member, tmp)
             geo[side] = size, corner, epsg = georeference(path)

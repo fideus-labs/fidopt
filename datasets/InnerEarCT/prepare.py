@@ -1,10 +1,12 @@
-"""Human Inner Ear Anatomy: one folder a pair of specimens, from the record's files (zenodo.org/records/8277158,
-<n>.hdf5, one a specimen).
+"""Human Inner Ear Anatomy: one folder a pair of specimens, from the record's files (zenodo.org/records/8277159,
+version 1.0, <n>.hdf5, one a specimen).
 
-    python prepare.py FOLDER OUT [PAIR ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-FOLDER holds the specimens' files: all of them, or those of the pairs named (PAIR as the descriptor names a case,
-<fixed>_<moving>). Uses h5py, numpy and SimpleITK.
+A case is a pair, <fixed>_<moving>; the pool is the 21 pairs below. The file of each specimen of the pairs named
+(531 MB) is downloaded whole to RAW/<n>.hdf5 when it is not there, and checked against the MD5 the record gives. Uses
+h5py, numpy, SimpleITK and requests.
 
 Each file holds the volume CT of one temporal bone (raw/raw-0: 512 x 512 x 405 voxels of 0.0986 mm, Hounsfield
 units, with its NRRD header as the dataset's attributes), the manual label of the inner ear's fluid space on the same
@@ -31,6 +33,7 @@ give a distance of 1.3 to 2.1 mm, never near zero: negative for 39 (right ears),
 ears; how the scanner frame confirms it is in the descriptor's notes).
 """
 import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -38,6 +41,32 @@ import h5py
 import numpy as np
 import SimpleITK as sitk
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import download_file
+
+URL = "https://zenodo.org/api/records/8277159/files/{}.hdf5/content"
+MD5 = {1: "3c5fa93c3ddd037adf48b6f10d631ea6", 2: "cf7efa47cae021d24ee941ed1bd2bf33",
+       3: "2a2c8b1fb3db2e78534907991c10d424", 4: "5dadbebf3c66f67d12d5b549c08d8edf",
+       5: "129600fde174fb5828cb068467374c36", 6: "32fc95df7c1ecc31e32ac2548120d541",
+       7: "bcda04c0b287acc2694334d30e0e6bc8", 8: "82e3eb7e6730356964320cca59caaba0",
+       9: "cc1106022c72c5070732a9fd48f0fca9", 10: "eace13aabed7359baf0cefa24aa21d62",
+       11: "3fa9b9973096a98b2132af225a31e85e", 12: "ead1d73648e2961d71805ba7d5d6d094",
+       13: "dcc79a51c234134b9f55f911729378de", 14: "dad5a5cb51c0addbf31a6a45880f5e6c",
+       15: "df5cdfa46fbe0a22aeec93a9294aaad7", 16: "3d5faf889a955d4219f3497d6185620e",
+       17: "5968094eddd0ec6f8f1bee162a75af8f", 18: "f731af4bfa230a38b1b91c2268eb9c3a",
+       19: "61b006d2289e6345279b66dd4c62d065", 20: "5cf4910a5fdada81c6ff32189b871df4",
+       21: "d53904d1acdbdba259a946276f47107a", 22: "54f8960a9835864c3f51c2f7f40f4777",
+       23: "85ab1e0dc053278a198a23cbe824e32f", 24: "2329f724befbac34f67acbc7cf40c82c",
+       25: "4560a4067c821840382f28d114ff8853", 26: "5913378131fd5cf2a7253b1c15e5c5e0",
+       27: "56046fb0aa2a8ad8fae86201771dd77c", 28: "0ab142e537b4b572ed46bbb45c0415ce",
+       29: "e0fcc85dbf0a0eb209d3a3ebba7ae349", 30: "0caf0cfa11fdf9693af6e6e20abfee57",
+       31: "2cd5cd2bae7fb69c45e29fadadb0e4c8", 32: "be8dd12f084448bd0c5261da8edc50c1",
+       34: "abc09fc1d7f60c1e810f82ba558ba12c", 35: "652476011033ccfe181291e338fbf998",
+       36: "616e21189052b5f8c2c299927e079915", 37: "2a22ff74511752bcbfb9325baac95a04",
+       38: "dacc0e606d64ad87483a84d922e5a6f5", 39: "bb8ca0d258f5cf3f7b375061207ff084",
+       40: "4f986da8561a1a1c25f710ebdc72c0cd", 41: "09c84961ec6c0744da9c187f11179b04",
+       42: "228bad3d7ffa34d3183501d466dc97c0", 43: "909613fddcd6d47d1f2b3f24c4043ef4",
+       44: "3707bcc9c326de090a4d7cc855d971d5"}  # each file's, as the record gives it
 SPECIMENS = [f"{n:02d}" for n in range(1, 45) if n != 33]
 ORDER = sorted(SPECIMENS, key=lambda s: hashlib.sha256(f"2026:InnerEarCT:{s}".encode()).hexdigest())
 PAIRS = {f"{a}_{b}": (a, b) for a, b in zip(ORDER[::2], ORDER[1::2])}
@@ -90,9 +119,15 @@ def mirror(ct: sitk.Image, labels: sitk.Image, points: np.ndarray):
     return flip(ct), flip(labels), np.array([reflect(p) for p in points])
 
 
-folder, out = Path(sys.argv[1]), Path(sys.argv[2])
-for pair in sys.argv[3:] or PAIRS:
-    fixed, moving = (read(folder / f"{int(s)}.hdf5") for s in PAIRS[pair])
+if sys.argv[1] == "--pool":
+    for pair in PAIRS:
+        (Path(sys.argv[2]) / pair).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+for pair in sys.argv[3:] or info["cases"] + info["development"]:
+    fixed, moving = (read(download_file(raw / f"{int(s)}.hdf5", URL.format(int(s)), MD5[int(s)])) for s in PAIRS[pair])
     f_side, m_side = side(*fixed[1:]), side(*moving[1:])
     if np.sign(f_side) != np.sign(m_side):
         moving = mirror(*moving)

@@ -1,14 +1,14 @@
 """HC18, 2D ultrasound of the fetal head with the ellipse a sonographer drew to measure its circumference: one folder an
 examination, from the training set of the deposit on Zenodo (record 1327317, doi:10.5281/zenodo.1327317).
 
-    python prepare.py --pool OUT            one empty folder an examination of the training set, for fidopt draw
-    python prepare.py OUT [CASE ...]        the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The training set names its images <n>_HC.png, then <n>_2HC.png, <n>_3HC.png... for the other images of examination n
-(000 to 805, numbered in the order of the head circumference). A case is examination n's first image, <n>_HC. Only its
-two members are read from training_set.zip, by range requests; the archive's listing (each member's name, CRC-32 and
-size) is pinned by its SHA-256, and zipfile checks every member read against its CRC-32. The test set's ellipses are
-not published.
+(000 to 805, numbered in the order of the head circumference). A case is examination n's first image, <n>_HC; the pool
+is the 806 examinations. Only a case's two members are read from training_set.zip, by range requests, nothing to RAW;
+the archive's listing (each member's name, CRC-32 and size) is pinned by its SHA-256, and zipfile checks every member
+read against its CRC-32. The test set's ellipses are not published, and its images are no case.
 
 image.nii.gz is the image as stored (a grey PNG, mostly 800 x 540), its spacing the pixel size in mm that
 training_set_pixel_size_and_HC.csv gives it (MD5 pinned). labels.nii.gz is 1, fetal_head, inside the ellipse:
@@ -51,7 +51,7 @@ def main() -> None:
             if match := re.fullmatch(r"training_set/(\d{3}_HC)\.png", name):
                 (Path(sys.argv[2]) / match[1]).mkdir(parents=True, exist_ok=True)
         return
-    out = Path(sys.argv[1])
+    out = Path(sys.argv[2])
     info = json.loads((HERE / "dataset.json").read_text())
     reply = _session().get(RECORD + "training_set_pixel_size_and_HC.csv/content", timeout=300)
     reply.raise_for_status()
@@ -59,7 +59,7 @@ def main() -> None:
         raise SystemExit("training_set_pixel_size_and_HC.csv: not the file pinned")
     size = {row["filename"].removesuffix(".png"): float(row["pixel size(mm)"]) for row in csv.DictReader(io.StringIO(reply.text))}
     z = archive()
-    for case in sys.argv[2:] or info["cases"] + info["development"]:
+    for case in sys.argv[3:] or info["cases"] + info["development"]:
         grey = np.array(Image.open(io.BytesIO(z.read(f"training_set/{case}.png"))))
         line = np.array(Image.open(io.BytesIO(z.read(f"training_set/{case}_Annotation.png")))) > 0
         head = ndimage.binary_fill_holes(line)

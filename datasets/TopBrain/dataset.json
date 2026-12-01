@@ -26,6 +26,12 @@
   "topcow_007",
   "topcow_020"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "TopCoW",
+   "TopCoW_MRCT_Syn"
+  ]
+ },
  "truth": {
   "labels": {
    "1": "ba",
@@ -108,6 +114,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed_MRA.nii.gz",
    "moving": "moving_CTA.nii.gz",

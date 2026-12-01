@@ -473,6 +473,12 @@
   "PSMA_46fcda50b67c2523_2003-10-15",
   "PSMA_8e7619b9167225fb_1999-05-11"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "AutoPSMA",
+   "PSMALesionsPET"
+  ]
+ },
  "truth": {
   "target": "the PSMA-PET of the same session, attenuation-corrected, in body-weight SUV, on its own grid, which the CT is brought onto through the scanner's frame of reference",
   "quality": {

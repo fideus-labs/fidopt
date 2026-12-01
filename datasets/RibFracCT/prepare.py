@@ -2,12 +2,13 @@
 tuning sets of the RibFrac challenge on Zenodo (records 3893508 and 3893498, the two parts of the training set, and
 3893496, the tuning set, version v1.0).
 
-    python prepare.py --pool OUT          one empty folder a patient with a fracture, for fidopt draw
-    python prepare.py OUT [CASE ...]      the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Each record holds a zip of CTs (<patient>-image.nii.gz), a zip of label maps (<patient>-label.nii.gz, one value a
 fracture) and a CSV giving each value's type (1 displaced, 2 non-displaced, 3 buckle, 4 segmental, -1 a fracture of
-unknown type, 0 background). Only the members asked for are read from the zips, by HTTP ranges (about 110 MB a CT).
+unknown type, 0 background). Only the members asked for are read from the zips, by HTTP ranges (about 110 MB a CT),
+nothing to RAW.
 
 - image.nii.gz: the deposit's CT byte for byte, in Hounsfield units;
 - labels.nii.gz: 1 where the label map holds a fracture, whatever its type, on the CT's grid.
@@ -51,8 +52,8 @@ if sys.argv[1] == "--pool":
 
 archives = {}
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-out = Path(sys.argv[1])
-for case in sys.argv[2:] or info["cases"] + info["development"]:
+out = Path(sys.argv[2])
+for case in sys.argv[3:] or info["cases"] + info["development"]:
     record, images, labels, _, prefix = where[case]
     for name in (images, labels):
         if name not in archives:

@@ -56,6 +56,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed_TagRFP-T.nii.gz",
    "moving": "moving_TagRFP-T.nii.gz",

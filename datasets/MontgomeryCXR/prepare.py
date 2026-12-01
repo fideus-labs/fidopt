@@ -1,19 +1,19 @@
 """The Montgomery County chest X-ray set, 138 frontal radiographs with their lungs drawn by hand, and the hearts drawn on
 the same radiographs by another group: one folder a radiograph.
 
-    python prepare.py NLM PHYSIONET OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-NLM is the set's folder at the National Library of Medicine, local or at its URL
-(https://data.lhncbc.nlm.nih.gov/public/Tuberculosis-Chest-X-ray-Datasets/Montgomery-County-CXR-Set/MontgomerySet),
-which carries no version: each file read is pinned in source.json by its S3 ETag (the MD5 of the file), asked with
-If-Match from the URL and checked against the MD5 of a local file, so a file that changed refuses to read. PHYSIONET is version 1.0.0 of 'Heart and lung segmentations for MIMIC-CXR/MIMIC-CXR-JPG and
-Montgomery County TB databases' on PhysioNet (doi.org/10.13026/0k35-mb65), local or at its URL
-(https://physionet.org/files/heart-lung-segmentations-data/1.0.0), whose SHA256SUMS.txt each heart mask is
-checked against. Only the cases asked for are read, by default the twenty-five of source.json (the thirteen test and twelve
-development cases); another case needs its line in source.json first. A case is named by its radiograph,
-MCUCXR_<number>_<0 normal, 1 tuberculosis>, the name of its files: CXR_png/<case>.png, the radiograph,
-ManualMask/leftMask/<case>.png and ManualMask/rightMask/<case>.png, the two lungs, and, on PhysioNet,
-mgmy_masks/<case>.png, the heart.
+The radiographs and lungs come from the set's folder at the National Library of Medicine (NLM below), which carries no
+version: each file of the twenty-five cases of source.json (the thirteen test and twelve development cases) is pinned
+there by its S3 ETag (the MD5 of the file), asked with If-Match and checked against the MD5 of what comes, so a file
+that changed refuses to read; another case's files are held to the ETag the server gives. The hearts come from version
+1.0.0 of 'Heart and lung segmentations for MIMIC-CXR/MIMIC-CXR-JPG and Montgomery County TB databases' on PhysioNet
+(doi.org/10.13026/0k35-mb65, PHYSIONET below), whose SHA256SUMS.txt each heart mask is checked against. Neither needs
+an account; only the cases asked for are read, nothing to RAW. The pool is the 138 radiographs, listed from PhysioNet's
+SHA256SUMS.txt. A case is named by its radiograph, MCUCXR_<number>_<0 normal, 1 tuberculosis>, the name of its files:
+CXR_png/<case>.png, the radiograph, ManualMask/leftMask/<case>.png and ManualMask/rightMask/<case>.png, the two lungs,
+and, on PhysioNet, mgmy_masks/<case>.png, the heart.
 
 image.nii.gz is the radiograph as stored, a 2D grey image, with the pixel size the set's ReadMe gives (0.0875 mm).
 labels.nii.gz holds lung_left (1), lung_right (2) and heart (3), left and right the patient's. The set names its lung
@@ -21,10 +21,11 @@ masks by the side of the image, not of the patient: the radiographs are seen fro
 right, so leftMask is the patient's right lung and rightMask the patient's left lung (checked on every case: the heart
 lies nearer rightMask). Where the heart mask covers a lung pixel, the pixel stays lung: the lungs are the set's own
 truth. Nothing else is changed.
-Needs SimpleITK and numpy, and requests for the URLs.
+Needs SimpleITK, numpy and requests.
 """
 import hashlib
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -33,30 +34,34 @@ import numpy as np
 import SimpleITK as sitk
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fetch import Remote
+from fetch import Remote, _session
 
+NLM = "https://data.lhncbc.nlm.nih.gov/public/Tuberculosis-Chest-X-ray-Datasets/Montgomery-County-CXR-Set/MontgomerySet"
+PHYSIONET = "https://physionet.org/files/heart-lung-segmentations-data/1.0.0"
+FOLDERS = {"radiograph": "CXR_png", "leftMask": "ManualMask/leftMask", "rightMask": "ManualMask/rightMask"}
 SPACING = 0.0875  # mm, NLM-MontgomeryCXRSet-ReadMe.pdf
-nlm, physionet, out = sys.argv[1].rstrip("/"), sys.argv[2].rstrip("/"), Path(sys.argv[3])
 pins = json.loads((Path(__file__).parent / "source.json").read_text())
 
 
 def content(source: str, path: str, etag: str | None = None) -> bytes:
-    """A file, local or at a URL; with etag, the version pinned (If-Match from the URL, its MD5 when local)."""
-    if not source.startswith(("http://", "https://")):
-        data = Path(source, path).read_bytes()
-    else:
-        file = Remote(f"{source}/{path}")
-        if etag:
-            file.session.headers["If-Match"] = f'"{etag}"'  # the file pinned, or no file (412)
-        data = bytearray(file.size)
-        file.readinto(data)
-        data = bytes(data)
-    assert not etag or hashlib.md5(data).hexdigest() == etag, f"{path}: not the file pinned in source.json"
-    return data
+    """A file at a URL; with etag, that version (If-Match, then its MD5)."""
+    file = Remote(f"{source}/{path}")
+    if etag:
+        file.session.headers["If-Match"] = f'"{etag}"'  # the file pinned, or no file (412)
+    data = bytearray(file.size)
+    file.readinto(data)
+    assert not etag or hashlib.md5(data).hexdigest() == etag, f"{path}: not the file pinned"
+    return bytes(data)
 
 
 def nlm_file(case: str, role: str) -> bytes:
-    return content(nlm, pins[case][role]["path"], pins[case][role]["etag"])
+    """The case's file at NLM, held to its ETag in source.json, or for another case to the one the server gives."""
+    path = f"{FOLDERS[role]}/{case}.png"
+    if case in pins:
+        etag = pins[case][role]["etag"]
+    else:
+        etag = _session().head(f"{NLM}/{path}", timeout=300).headers["ETag"].strip('"')
+    return content(NLM, path, etag)
 
 
 def png(data: bytes) -> sitk.Image:
@@ -75,12 +80,19 @@ def mask(data: bytes, size: tuple) -> np.ndarray:
     return (array[..., 0] if array.ndim == 3 else array) > 0
 
 
-sums = dict(line.split()[::-1] for line in content(physionet, "SHA256SUMS.txt").decode().splitlines() if line.strip())
-for case in sys.argv[4:] or sorted(pins):
+sums = dict(line.split()[::-1] for line in content(PHYSIONET, "SHA256SUMS.txt").decode().splitlines() if line.strip())
+if sys.argv[1] == "--pool":
+    for file in sums:
+        if match := re.fullmatch(r"mgmy_masks/(MCUCXR_\d{4}_[01])\.png", file):
+            (Path(sys.argv[2]) / match[1]).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+out = Path(sys.argv[2])
+info = json.loads((Path(__file__).parent / "dataset.json").read_text())
+for case in sys.argv[3:] or info["cases"] + info["development"]:
     radiograph = png(nlm_file(case, "radiograph"))
     assert radiograph.GetNumberOfComponentsPerPixel() == 1, case
     radiograph.SetSpacing((SPACING, SPACING))
-    heart_png = content(physionet, f"mgmy_masks/{case}.png")
+    heart_png = content(PHYSIONET, f"mgmy_masks/{case}.png")
     assert hashlib.sha256(heart_png).hexdigest() == sums[f"mgmy_masks/{case}.png"], f"{case}: not PhysioNet's heart"
     size = radiograph.GetSize()
     right = mask(nlm_file(case, "leftMask"), size)  # the image's left: the patient's right

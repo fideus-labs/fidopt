@@ -1,18 +1,18 @@
 """HaN-Seg, T1 MR to CT (zenodo.org/records/7442914, version 1.0, CC BY-NC-ND 4.0): one folder a patient, its T1 MR
 registered onto its planning CT by the corpus.
 
-    HANSEG_TRANSFORMS=transforms python prepare.py OUT [CASE ...]   the cases named, by default every case of TRANSFORMS
-    HANSEG_ZIP=HaN-Seg.zip ...    the same from a local copy of the deposit's zip
-    HANSEG_DIR=HaN-Seg ...        or from the zip unpacked (the folder that holds set_1)
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The deposit is one zip of 4.9 GB (MD5 c3d3070de3034933a63031b73b9cf0fc): HaN-Seg/set_1/case_NN/ holds the planning CT
 (case_NN_IMG_CT.nrrd) and the T1 MR (case_NN_IMG_MR_T1.nrrd), each on its own grid and in its own frame: the release
-does not register them. Only those two files of a case are read, from the zip by HTTP range requests of 8 MB.
+does not register them. The pool is its 42 patients. Only those two files of a case are read, from the zip by HTTP
+range requests of 8 MB.
 
 Each transform was made once by the corpus, the CT fixed and the MR moving, and is applied here, never computed again.
 The transforms are fields computed from CC BY-NC-ND images: they are kept on the reference machine and not distributed,
-so the set builds there only. HANSEG_TRANSFORMS names their folder; TRANSFORMS pins each file's sha256, which the script
-checks. <case>.npz holds the box of the CT's grid that was registered (index and size, in voxels)
+so the set builds there only. Put each case's <case>.npz from there in RAW; TRANSFORMS pins each file's sha256, which
+the script checks. <case>.npz holds the box of the CT's grid that was registered (index and size, in voxels)
 and the transform from a CT point x to its MR point, translation(field(x)) or translation(matrix(x)):
 
 - translation: minus the start, a shift once added to the MR's origin (mm);
@@ -36,7 +36,7 @@ Needs SimpleITK, numpy and requests.
 """
 import hashlib
 import io
-import os
+import json
 import sys
 import tempfile
 import zipfile
@@ -72,17 +72,6 @@ TRANSFORMS = {  # <case>.npz: its sha256
     "case_37": "06c985f516c7a08d42c707e2a03dad03bed2a400594561460e0f34f49ff20a35",
     "case_41": "95f1215536f9f583de43e6896a8229f9ebcc761b729660f8acb9abb802131670",
 }
-
-
-def reader():
-    """read(member) -> bytes, from HANSEG_DIR, HANSEG_ZIP or the deposit."""
-    if folder := os.environ.get("HANSEG_DIR"):
-        return lambda member: (Path(folder) / member.removeprefix("HaN-Seg/")).read_bytes()
-    if local := os.environ.get("HANSEG_ZIP"):
-        assert os.path.getsize(local) == SIZE, "not the deposit's zip"
-        return zipfile.ZipFile(local).read
-    assert Remote(DEPOSIT).size == SIZE, "the deposit changed"
-    return zipfile.ZipFile(io.BufferedReader(Remote(DEPOSIT), 1 << 23)).read
 
 
 def image(data: bytes, pixel) -> sitk.Image:
@@ -136,12 +125,19 @@ def case(ct: sitk.Image, mr: sitk.Image, saved, out: Path) -> None:
 
 
 if __name__ == "__main__":
-    out, read, folder = Path(sys.argv[1]), reader(), Path(os.environ["HANSEG_TRANSFORMS"])
-    for name in sys.argv[2:] or sorted(TRANSFORMS):
-        stored = (folder / f"{name}.npz").read_bytes()
+    assert Remote(DEPOSIT).size == SIZE, "the deposit changed"
+    deposit = zipfile.ZipFile(io.BufferedReader(Remote(DEPOSIT), 1 << 23))
+    if sys.argv[1] == "--pool":
+        for name in {m.split("/")[2] for m in deposit.namelist() if m.startswith("HaN-Seg/set_1/case_")}:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        sys.exit()
+    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+    info = json.loads((Path(__file__).parent / "dataset.json").read_text())
+    for name in sys.argv[3:] or info["cases"] + info["development"]:
+        stored = (raw / f"{name}.npz").read_bytes()
         assert hashlib.sha256(stored).hexdigest() == TRANSFORMS[name], f"{name}: not the corpus's transform"
         member = f"HaN-Seg/set_1/{name}/{name}"
-        ct = image(read(f"{member}_IMG_CT.nrrd"), sitk.sitkInt16)  # -1000 to 3000: 16 bits hold every value
-        mr = image(read(f"{member}_IMG_MR_T1.nrrd"), sitk.sitkFloat32)
+        ct = image(deposit.read(f"{member}_IMG_CT.nrrd"), sitk.sitkInt16)  # -1000 to 3000: 16 bits hold every value
+        mr = image(deposit.read(f"{member}_IMG_MR_T1.nrrd"), sitk.sitkFloat32)
         case(ct, mr, np.load(io.BytesIO(stored)), out / name)
         print(name, flush=True)

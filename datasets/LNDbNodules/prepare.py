@@ -1,17 +1,19 @@
 """LNDb, the Lung Nodule Database (zenodo.org/records/8348419, version 4): one folder a CT of its training set, the CT
 and one radiologist's segmentation of its lung nodules.
 
-    python prepare.py --list SOURCE              the cases: the training CTs in which a radiologist segmented a nodule
-    python prepare.py SOURCE OUT [CASE ...]      those CTs (LNDb-0001 ...), by default the descriptor's test and
-                                                 development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is https://zenodo.org/api/records/8348419/files, the record's files read in place by HTTP range requests so
-that only the CTs asked for are downloaded (66 to 209 MB a CT of the 24 GB), or a folder holding those files. Three
-kinds are read: trainset_csv.zip (trainNodules.csv: each radiologist's findings, nodule or not), masks.rar (each
-radiologist's findings on the CT's grid, masks/LNDb-XXXX_radR.mhd and .raw, a voxel holding the ID of the finding it
-belongs to) and data0.rar to data5.rar (the 236 training CTs, LNDb-XXXX.mhd and .raw). The archives are RAR 4, read
-with libarchive-c on libarchive 3, which checks each file's CRC. The 58 test CTs (testdata0.rar, testdata1.rar) come
-without masks and are not read.
+A case is a training CT (LNDb-0001 ...). The record's files are read in place by HTTP range requests, so that only the
+CTs asked for are downloaded (66 to 209 MB a CT of the 24 GB), nothing to RAW. Three kinds are read: trainset_csv.zip
+(trainNodules.csv: each radiologist's findings, nodule or not), masks.rar (each radiologist's findings on the CT's
+grid, masks/LNDb-XXXX_radR.mhd and .raw, a voxel holding the ID of the finding it belongs to) and data0.rar to
+data5.rar (the 236 training CTs, LNDb-XXXX.mhd and .raw). The archives are RAR 4, read with libarchive-c on
+libarchive 3, which checks each file's CRC. The 58 test CTs (testdata0.rar, testdata1.rar) come without masks and are
+not read.
+
+The pool is the 209 training CTs in which a radiologist painted a nodule: those that trainNodules.csv gives a nodule,
+less the three whose nodules are all one-voxel centres in masks.rar (CENTRES).
 
 The radiologists, numbered 1 to 3 within each CT, painted each nodule of 3 mm or more with a brush, and marked a
 nodule under 3 mm or a non-nodule by one voxel at its centre. For each case:
@@ -20,8 +22,7 @@ nodule under 3 mm or a non-nodule by one voxel at its centre. For each case:
   who painted any: the findings trainNodules.csv calls nodules that hold more than one voxel;
 - rad<R>.nii.gz is the same map for each other radiologist R of the CT, empty if R painted none. They are not part of
   the cases: they measure the truth's own spread (the descriptor's notes).
-The masks share the CT's grid (checked); nothing else is changed. Needs libarchive-c, SimpleITK and numpy, and
-requests for the link.
+The masks share the CT's grid (checked); nothing else is changed. Needs libarchive-c, SimpleITK, numpy and requests.
 """
 import csv
 import io
@@ -31,50 +32,51 @@ import sys
 import tempfile
 from pathlib import Path
 
-import libarchive
 import numpy as np
 import SimpleITK as sitk
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import Remote, open_zip
 
+RECORD = "https://zenodo.org/api/records/8348419/files"
 GRID = ("DimSize", "ElementSpacing", "Offset", "TransformMatrix")
+CENTRES = {"LNDb-0138", "LNDb-0234", "LNDb-0235"}  # a nodule in trainNodules.csv, but one voxel in masks.rar
 
 
 def where(name: str) -> str:
-    return f"{source}/{name}/content" if source.startswith("https://") else f"{source}/{name}"
+    return f"{RECORD}/{name}/content"
 
 
 def members(name: str):
-    """The entries of one of the record's RAR archives; read in place from a link, libarchive seeking over the
-    entries that are skipped."""
-    if source.startswith("https://"):
-        return libarchive.stream_reader(Remote(where(name)), block_size=1 << 20)
-    return libarchive.file_reader(where(name))
+    """The entries of one of the record's RAR archives, read in place, libarchive seeking over the entries that are
+    skipped."""
+    return libarchive.stream_reader(Remote(where(name)), block_size=1 << 20)
 
 
 def header(text: bytes) -> dict:
     return dict(line.split(" = ", 1) for line in text.decode().splitlines() if " = " in line)
 
 
-listing = sys.argv[1] == "--list"
-source = sys.argv[2] if listing else sys.argv[1]
 with open_zip(where("trainset_csv.zip")) as archive:
     rows = list(csv.DictReader(io.TextIOWrapper(archive.open("trainNodules.csv"))))
 nodules = {(f"LNDb-{int(r['LNDbID']):04d}", int(r["RadID"]), int(r["FindingID"])) for r in rows if r["Nodule"] == "1"}
-if listing:
-    wanted = None
-else:
-    out = Path(sys.argv[2])
-    info = json.loads(Path(__file__).with_name("dataset.json").read_text())
-    wanted = set(sys.argv[3:] or info["cases"] + info["development"])
+if sys.argv[1] == "--pool":
+    for case in {case for case, _, _ in nodules} - CENTRES:
+        (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
+import libarchive
+
+out = Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+wanted = set(sys.argv[3:] or info["cases"] + info["development"])
 
 # Each radiologist's painted nodules: the flat indices of their voxels, and the grid of the mask's header.
 painted, grids, headers = {}, {}, {}
 with members("masks.rar") as entries:
     for entry in entries:
         match = re.fullmatch(r"masks/(LNDb-\d{4})_rad(\d)\.(mhd|raw)", entry.pathname)
-        if not match or (wanted is not None and match[1] not in wanted):
+        if not match or match[1] not in wanted:
             continue
         case, rad, data = match[1], int(match[2]), b"".join(entry.get_blocks())
         if match[3] == "mhd":
@@ -89,9 +91,6 @@ with members("masks.rar") as entries:
         grids[case, rad] = [fields[k] for k in GRID]
 
 cases = sorted({case for case, rad in painted if len(painted[case, rad])})
-if listing:
-    print(*cases, sep="\n")
-    sys.exit()
 assert wanted <= set(cases), sorted(wanted - set(cases))
 
 out.mkdir(parents=True, exist_ok=True)

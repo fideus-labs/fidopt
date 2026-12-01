@@ -1346,6 +1346,11 @@
   "BraTS2021_00297",
   "BraTS2021_01591"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "BraTS2021_Syn"
+  ]
+ },
  "truth": {
   "labels": {
    "1": "non_enhancing_tumour_core",

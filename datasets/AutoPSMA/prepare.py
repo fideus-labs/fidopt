@@ -1,7 +1,8 @@
 """PSMA-PET-CT-Lesions (autoPET III and IV): one folder a study, from TCIA (doi.org/10.7937/r7ep-3x37).
 
-    python prepare.py RAW OUT [CASE ...]                         the images and the lesions
-    TOTALSEG/venv/bin/python prepare.py --labels OUT CASE ...    then the organs on the CT, and the two label maps
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --labels OUT [CASE ...]   then the organs on the CT, and the two label maps
 
 Each study is one whole-body PSMA-PET/CT session on one of three scanners (Siemens Biograph mCT Flow 20, Siemens
 Biograph 64-4R TruePoint, GE Discovery 690): a CT, the attenuation-corrected PET and the lesions drawn on the PET (a
@@ -10,7 +11,7 @@ A case is named after the patient and the study date, since some patients have s
 collection holds the three series, so none is left out.
 
 RAW receives the series from the NBIA API, which needs no account (the collection's version 2, CC BY 4.0), one folder a
-series; the cases are all the studies, or the ones named. In each case folder of OUT:
+series. The pool is the collection's 597 studies, as the API lists them. In each case folder of OUT:
 
 - fixed_CT.nii.gz: the CT as read, in Hounsfield units, with one change: the GE scanner's files fill the voxels around
   the reconstructed circle with -3024, which become air (-1024), as on the Siemens files. Left as they were, the
@@ -21,16 +22,15 @@ series; the cases are all the studies, or the ones named. In each case folder of
 - lesions.nii.gz: the SEG's one segment, 1 inside, on the PET's grid; each frame goes to the PET slice at its position.
   A study without a lesion gives an empty map.
 
-The second step runs TotalSegmentator (task total, through ../segment.py, on the GPU) on each CT, written as
+The second step runs TotalSegmentator (task total, through ../segment.py, its KonfAI app) on each CT, written as
 organs_labels.nii.gz, and writes on the CT's grid:
 
 - labels.nii.gz: TotalSegmentator's 24 organ classes (its "organs" part, numbered as TotalSegmentator numbers them,
   1 to 24), the other classes set to 0.
 - lesions_CT.nii.gz: lesions.nii.gz carried onto the CT's grid by nearest neighbour through the scanner's frame.
 
-The corpus gives each map to both images, and the known deformation carries the moving ones. TotalSegmentator took up to
-15 GB of memory on the 13 CTs built (a 10 GB cap stopped it on the first). Needs pydicom, SimpleITK, numpy and
-requests (the TotalSegmentator environment has them).
+The corpus gives each map to both images, and the known deformation carries the moving ones. Needs pydicom, SimpleITK,
+numpy and requests, and konfai-apps for the second step.
 """
 import json
 import sys
@@ -78,14 +78,20 @@ def lesions(seg_folder: Path, pet: sitk.Image, pet_uid: str) -> sitk.Image:
     return image
 
 
-def prepare(raw: Path, out: Path, names: list[str]) -> None:
+def studies() -> dict[str, dict[str, str]]:
+    """Each study of the collection, {modality: series UID}, as the NBIA API lists them."""
     with urllib.request.urlopen(f"{API}getSeries?Collection=PSMA-PET-CT-Lesions&format=json", timeout=600) as response:
         listing = json.load(response)
-    studies = {}
+    found = {}
     for item in listing:
-        studies.setdefault(f"{item['PatientID']}_{item['StudyDate'][:10]}", {})[item["Modality"]] = item["SeriesInstanceUID"]
-    for name in names or sorted(studies):
-        uids, folder = studies[name], out / name
+        found.setdefault(f"{item['PatientID']}_{item['StudyDate'][:10]}", {})[item["Modality"]] = item["SeriesInstanceUID"]
+    return found
+
+
+def prepare(raw: Path, out: Path, names: list[str]) -> None:
+    listed = studies()
+    for name in names:
+        uids, folder = listed[name], out / name
         folder.mkdir(parents=True, exist_ok=True)
         ct = read(tcia_series(raw, uids["CT"]), uids["CT"])
         ct = sitk.Mask(ct, ct != PADDING, -1024)  # outside the GE scanner's reconstructed circle: air
@@ -98,8 +104,7 @@ def prepare(raw: Path, out: Path, names: list[str]) -> None:
 
 
 def labels(out: Path, names: list[str]) -> None:
-    from segment import main as segment
-    segment("total", out, {"organs": "fixed_CT.nii.gz"}, names)
+    """The label maps of the cases from TotalSegmentator's organs on their CT, organs_labels.nii.gz."""
     for name in names:
         organs = sitk.ReadImage(str(out / name / "organs_labels.nii.gz"))
         array = sitk.GetArrayFromImage(organs)
@@ -112,8 +117,13 @@ def labels(out: Path, names: list[str]) -> None:
         print(name, sorted(np.unique(array).tolist()), int(sitk.GetArrayViewFromImage(lesion).sum()), "lesion voxels on the CT", flush=True)
 
 
-if __name__ == "__main__":  # TotalSegmentator starts worker processes, which import this file again
+if __name__ == "__main__":
     if sys.argv[1] == "--labels":
-        labels(Path(sys.argv[2]), sys.argv[3:])
+        from segment import labels as organs
+        labels(*organs(Path(__file__).resolve().parent, "total", {"organs": "fixed_CT.nii.gz"}))
+    elif sys.argv[1] == "--pool":
+        for name in studies():
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     else:
-        prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])
+        info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+        prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] or info["cases"] + info["development"])

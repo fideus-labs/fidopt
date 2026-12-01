@@ -1,15 +1,15 @@
 """Adrenal-ACC-Ki67-Seg: one folder a patient, from TCIA (doi.org/10.7937/1FPG-VM46, CC BY 4.0).
 
-    python prepare.py --list                      the pool: the 53 patients
-    python prepare.py RAW OUT [PATIENT ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-Each of the 53 patients has one DICOM SEG (dcmqi) with one segment, "Mass", the adrenocortical carcinoma, on one of
-the CT series of the examination before the resection: the contrast-enhanced one the tumour was outlined on. The other
-series of the patient (the phases without contrast and the delayed ones, 124 CT series in all) carry no outline and
-are not read.
+The pool is the collection's 53 patients, listed by the NBIA API. Each of them has one DICOM SEG (dcmqi) with one
+segment, "Mass", the adrenocortical carcinoma, on one of the CT series of the examination before the resection: the
+contrast-enhanced one the tumour was outlined on. The other series of the patient (the phases without contrast and the
+delayed ones, 124 CT series in all) carry no outline and are not read.
 
 The series come from the NBIA API, which needs no account, one folder a series in RAW: the SEG, then the CT it
-refers to; all 53 patients, or the ones named. In each patient folder of OUT:
+refers to. In each patient folder of OUT:
 
 - image.nii.gz: the CT as read, in Hounsfield units, 16 bits. A series that is not axial or whose slices are unevenly
   spaced stops the script, but for one known series (UNEVEN).
@@ -38,10 +38,12 @@ with urllib.request.urlopen(f"{TCIA}getSeries?Collection=Adrenal-ACC-Ki67-Seg&fo
 segs = {item["PatientID"]: uid for uid, item in series.items() if item["Modality"] == "SEG"}
 pool = sorted(segs)
 assert len(pool) == 53 == sum(item["Modality"] == "SEG" for item in series.values()), "not one SEG a patient: the collection changed"
-if sys.argv[1:] == ["--list"]:
-    print(*pool, sep="\n")
+if sys.argv[1] == "--pool":
+    for name in pool:
+        (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     sys.exit()
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads((Path(__file__).parent / "dataset.json").read_text())
 
 
 def ct(uid: str) -> sitk.Image:
@@ -80,9 +82,9 @@ def labels(seg: pydicom.Dataset, image: sitk.Image) -> tuple[sitk.Image, int]:
     return out, len(frames)
 
 
-for name in sys.argv[3:] or pool:
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     if name not in pool:
-        raise SystemExit(f"{name}: not a patient of the collection (--list)")
+        raise SystemExit(f"{name}: not a patient of the collection (--pool)")
     seg = pydicom.dcmread(next(tcia_series(raw, segs[name]).glob("*.dcm")))
     (reference,) = seg.ReferencedSeriesSequence
     about = series[reference.SeriesInstanceUID]

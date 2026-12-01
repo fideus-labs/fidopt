@@ -1,16 +1,17 @@
 """Vestibular-Schwannoma-MC-RC: one folder a patient, from TCIA (doi.org/10.7937/hrzh-2n82).
 
-    python prepare.py RAW OUT [VS-MC-RC-<nnn> ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The collection holds up to three MR examinations of each of 160 patients with a vestibular schwannoma (the first, the
 central and the last of their follow-up), each with a contrast-enhanced T1, a T2 or both, and one mask of the tumour an
 examination, drawn on the T2 wherever the examination has one. A case is a patient: the T2 of the first examination
 whose T2 mask the archive holds, and that mask.
 
-RAW holds the collection's segmentation archive, VS-MC-RC-Segmentations_with_pathname_spreadsheet-Release2023.zip
-(3.4 MB, read from its URL when it is not there), whose spreadsheet names the series each mask was drawn on, and
-receives the series from the NBIA API, which needs no account (version 2, CC BY 4.0), one folder a series. The patients
-are the 71 whose ID begins with VS-MC-RC- and who have a T2 mask in the archive, or the ones named. Left out:
+The collection's segmentation archive, VS-MC-RC-Segmentations_with_pathname_spreadsheet-Release2023.zip (3.4 MB, read
+from RAW when it is there, else from its URL by HTTP ranges), has a spreadsheet that names the series each mask was
+drawn on; RAW receives the series from the NBIA API, which needs no account (version 2, CC BY 4.0), one folder a series.
+The pool is the 71 patients whose ID begins with VS-MC-RC- and who have a T2 mask in the archive. Left out:
 
 - the 58 patients whose ID begins with VS-SEG-: they are patients of Vestibular-Schwannoma-SEG (the corpus's
   VestibularSchwannoma), and 8 of their series are in both collections;
@@ -32,6 +33,7 @@ Needs pydicom, SimpleITK, numpy and requests.
 """
 import csv
 import io
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -74,8 +76,8 @@ def mask(path: Path, image: sitk.Image) -> sitk.Image:
     return out
 
 
-def main(raw: Path, out: Path, names: list[str]) -> None:
-    local = raw / f"{ARCHIVE}.zip"
+def main() -> None:
+    local = Path(sys.argv[1]) / f"{ARCHIVE}.zip"
     archive = open_zip(local if local.exists() else URL)
     held = {n[len(MASKS):] for n in archive.namelist() if n.startswith(MASKS) and n.endswith(".nii.gz")}
     sheet = csv.DictReader(io.StringIO(archive.read(f"{ARCHIVE}/Vestibular-Schwannoma-MC-RC_NIfTI-segmentation-info3.csv").decode("utf-8-sig")))
@@ -85,8 +87,16 @@ def main(raw: Path, out: Path, names: list[str]) -> None:
         if row["patient_id"].startswith("VS-MC-RC-") and path in held and path.endswith("/seg_T2.nii.gz"):
             if row["patient_id"] not in first or path < first[row["patient_id"]]["SegmentationPath"]:
                 first[row["patient_id"]] = row
+    if sys.argv[1] == "--pool":
+        for name in first:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        return
+    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+    info = json.loads((Path(__file__).parent / "dataset.json").read_text())
     with tempfile.TemporaryDirectory() as work:
-        for name in names or sorted(first):
+        for name in sys.argv[3:] or info["cases"] + info["development"]:
+            if name not in first:
+                raise SystemExit(f"{name}: not a case of this dataset (--pool)")
             row, folder = first[name], out / name
             image = t2(tcia_series(raw, row["series_instance_uid"]), row["series_instance_uid"])
             path = Path(work) / "mask.nii.gz"
@@ -101,4 +111,4 @@ def main(raw: Path, out: Path, names: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])
+    main()

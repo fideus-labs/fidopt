@@ -1,14 +1,14 @@
 """Multiple sclerosis lesions, Baghdad Teaching Hospital: one folder a patient, from Mendeley Data
 (doi.org/10.17632/8bctsm8jz7.1).
 
-    python prepare.py SOURCE OUT [Patient-16 ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is the record's one archive, "Brain MRI Dataset of Multiple Sclerosis with Consensus Manual Lesion Segmentation
-and Patient Meta Information.zip" (745 MB, sha256 c90f0f47...31a7b3): its URL
-(https://data.mendeley.com/public-files/datasets/8bctsm8jz7/files/9356efeb-dcd8-4213-a2d4-8febe9f1a5db/file_downloaded),
-from which only the patients asked for are read (HTTP range requests, about 2 MB a patient), or the file downloaded.
-A patient keeps the archive's folder name, Patient-1 to Patient-60; by default the descriptor's test and development
-patients. Needs requests for the URL, nothing else.
+The source is the record's one archive, "Brain MRI Dataset of Multiple Sclerosis with Consensus Manual Lesion
+Segmentation and Patient Meta Information.zip" (745,030,828 bytes, sha256 c90f0f47...31a7b3), read by HTTP range
+requests at the URL pinned below: only the patients asked for are downloaded, about 2 MB a patient, nothing to RAW,
+and zipfile checks each member's CRC. A patient keeps the archive's folder name, Patient-1 to Patient-60; the pool is the
+60, listed from the archive's members. Needs requests.
 
 A patient's FLAIR (<n>-Flair.nii) becomes FLAIR.nii and its lesion mask (<n>-LesionSeg-Flair.nii, 1 inside) MASK.nii.
 The voxels are the provider's, byte for byte (64-bit floats); one number of each header is changed, the spacing along
@@ -33,6 +33,8 @@ from xml.etree import ElementTree
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
 
+URL = "https://data.mendeley.com/public-files/datasets/8bctsm8jz7/files/9356efeb-dcd8-4213-a2d4-8febe9f1a5db/file_downloaded"
+SIZE = 745030828
 SHEET = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 
 
@@ -58,9 +60,16 @@ def with_spacing(nifti: bytes, spacing: float) -> bytes:
     return nifti[:88] + struct.pack("<f", spacing) + nifti[92:]
 
 
-source, out = sys.argv[1], Path(sys.argv[2])
+archive = open_zip(URL)
+if archive.fp.raw.size != SIZE:
+    raise SystemExit("the archive is not the one pinned")
+if sys.argv[1] == "--pool":
+    for item in archive.namelist():
+        if re.fullmatch(r"Patient-(\d+)/\1-LesionSeg-Flair\.nii", item):
+            (Path(sys.argv[2]) / item.split("/")[0]).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+out = Path(sys.argv[2])
 info = json.loads(Path(__file__).with_name("dataset.json").read_text())
-archive = open_zip(source)
 spacing = slice_spacing(archive)
 for patient in sys.argv[3:] or info["cases"] + info["development"]:
     number = patient.removeprefix("Patient-")

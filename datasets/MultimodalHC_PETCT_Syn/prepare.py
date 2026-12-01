@@ -1,7 +1,8 @@
 """Multimodal-HC whole-body NAC PET to CT: one folder a subject, from the open release on Hugging Face
 (DEPICT-RH/Multimodal-HC, its train split in BIDS NIfTI, not gated, CC BY 4.0), at revision 6b90ade.
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Five files a subject are downloaded into RAW with huggingface_hub, under the repository's own names (a file already in
 RAW is not downloaded again; the dynamic PET, 2.8 GB a subject, never is):
@@ -11,11 +12,11 @@ RAW is not downloaded again; the dynamic PET, 2.8 GB a subject, never is):
     train/derivatives/totalsegmentator/<s>/ses-quadra/ct/<s>_ses-quadra_acq-LOWDOSE_ce-none_rec-ac_seg-body_dseg.nii.gz
                                                                                                the provider's body mask on that CT
 
-The cases are the descriptor's test and development subjects, or the ones named (sub-006). Each is one PET/CT session
-on one Siemens Biograph Vision Quadra: the two images are in the scanner's frame, as both NIfTI headers place them (the
-same 531 slices of 2 mm, the same axes, the grids' centres within half a millimetre; checked here). In each case
-folder of OUT, all three on the CT's grid cut to the mask's bounding box and 10 voxels around it (the air above the
-head and beside the body; the CT's voxels and their positions untouched):
+A case is a subject (sub-006); the pool is the train split's 80 subjects, listed by the Hugging Face API. Each is one
+PET/CT session on one Siemens Biograph Vision Quadra: the two images are in the scanner's frame, as both NIfTI headers
+place them (the same 531 slices of 2 mm, the same axes, the grids' centres within half a millimetre; checked here). In
+each case folder of OUT, all three on the CT's grid cut to the mask's bounding box and 10 voxels around it (the air
+above the head and beside the body; the CT's voxels and their positions untouched):
 
 - CT.nii.gz: the CT reconstructed for the attenuation correction, the target, never resampled, its values as
   delivered: Hounsfield units, its 16-bit integers through the header's scaling, which spans each image's range
@@ -86,4 +87,10 @@ def prepare(raw: Path, out: Path, names: list[str]) -> None:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--pool":
+        from huggingface_hub import HfApi
+        for item in HfApi().list_repo_tree(REPOSITORY, "train", repo_type="dataset", revision=REVISION):
+            if item.path.startswith("train/sub-"):
+                (Path(sys.argv[2]) / item.path.split("/")[1]).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])

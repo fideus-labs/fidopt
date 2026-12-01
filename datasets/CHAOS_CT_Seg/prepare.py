@@ -1,14 +1,15 @@
 """CHAOS CT (zenodo.org/records/3431873, version 1.03, CC BY-NC-SA 4.0): one folder a patient, its portal venous CT
 and the liver drawn on it, from the training archive.
 
-    python prepare.py --pool RAW OUT          one empty folder a patient, for fidopt draw
-    python prepare.py RAW OUT [CASE ...]      the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 RAW/CHAOS_Train_Sets.zip (891 MB) is downloaded from the record when it is not there, and checked against its MD5
-either way; it holds the MR part too, which CHAOS_MR reads. Its CT part holds
-the 20 training patients, Train_Sets/CT/<n>/DICOM_anon/ (one DICOM file a slice, i<k>,0000b.dcm or
-IMG-<series>-<k+1>.dcm) and Ground/liver_GT_<k>.png, the liver on the k-th DICOM file in name order (any value above 0). A case is patient n, named case<nn>. The 20 test patients' labels are
-withheld and their archive is not read.
+either way; --pool reads only its member list, by HTTP range requests. It holds the MR part too, which CHAOS_MR reads.
+Its CT part holds the 20 training patients, Train_Sets/CT/<n>/DICOM_anon/ (one DICOM file a slice, i<k>,0000b.dcm or
+IMG-<series>-<k+1>.dcm) and Ground/liver_GT_<k>.png, the liver on the k-th DICOM file in name order (any value above
+0). A case is patient n, named case<nn>; the pool is the 20. The 20 test patients' labels are withheld and their
+archive is not read.
 
 - image.nii.gz: the series as read (slices in the order of ImagePositionPatient), Hounsfield units as stored.
 - labels.nii.gz: 1 where the PNG of each slice is above 0, the PNGs stacked in the order of their DICOM slices.
@@ -31,8 +32,8 @@ URL = "https://zenodo.org/api/records/3431873/files/CHAOS_Train_Sets.zip/content
 MD5 = "df21053002a1cc86df918a87da3b2c19"
 
 pool = sys.argv[1] == "--pool"
-raw, out = Path(sys.argv[1 + pool]), Path(sys.argv[2 + pool])
-archive = open_zip(download_file(raw / "CHAOS_Train_Sets.zip", URL, MD5))
+out = Path(sys.argv[2])
+archive = open_zip(URL if pool else download_file(Path(sys.argv[1]) / "CHAOS_Train_Sets.zip", URL, MD5))
 patients = sorted({int(m[1]) for m in (re.match(r"Train_Sets/CT/(\d+)/", n) for n in archive.namelist()) if m})
 assert len(patients) == 20, "the archive changed"
 if pool:

@@ -1,13 +1,14 @@
 """ISLES'24: one folder a patient, from the challenge's training archive (train.7z, 99 GB, of zenodo.org/records/17652035,
 MD5 4959a5dd2438d53e3c86d6858484e781).
 
-    python prepare.py https://zenodo.org/api/records/17652035/files/train.7z/content OUT [CASE ...]
-    python prepare.py train.7z OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-The archive is one solid 7z, so it is fetched whole (into OUT/../raw/ when given its URL); a local archive is checked
-against the record's MD5. Only the members of the cases written are unpacked, into a temporary folder in OUT. A case
-is a patient, named as the archive names it without "sub-" (stroke0001). By default, the descriptor's test and
-development cases. Needs py7zr (pip install py7zr), SimpleITK and numpy.
+The archive is one solid 7z, so it is downloaded whole to RAW/train.7z when it is not there, and checked against the
+record's MD5. Only the members of the cases written are unpacked, into a temporary folder in OUT. A case is a patient,
+named as the archive names it without "sub-" (stroke0001). The pool is the archive's 149 patients, stroke0001 to
+stroke0189 less the numbers of ABSENT, as its member list gives them. Needs py7zr (pip install py7zr), SimpleITK and
+numpy.
 
 image.nii.gz holds the follow-up diffusion images of the patient, 2 to 9 days after the admission CT, as one image of
 two components a voxel, in the order of "channels": the DWI trace image, then the ADC map
@@ -26,7 +27,6 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-import py7zr
 import SimpleITK as sitk
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -37,13 +37,21 @@ MD5 = "4959a5dd2438d53e3c86d6858484e781"
 FILES = {"dwi": "train/derivatives/sub-{0}/ses-02/sub-{0}_ses-02_space-ncct_dwi.nii.gz",
          "adc": "train/derivatives/sub-{0}/ses-02/sub-{0}_ses-02_space-ncct_adc.nii.gz",
          "mask": "train/derivatives/sub-{0}/ses-02/sub-{0}_ses-02_space-ncct_lesion-msk.nii.gz"}
+ABSENT = {18, 23, 24, 29, 31, 32, 34, 35, 39, 41, 42, 44, 46, 50, 51, 56, 58, 59, 60, 61, 63, 64, 65, 67, 69, 72,
+          *range(120, 133), 160}  # numbers up to 189 that no patient of the archive has
 
+if sys.argv[1] == "--pool":
+    for n in set(range(1, 190)) - ABSENT:
+        (Path(sys.argv[2]) / f"stroke{n:04d}").mkdir(parents=True, exist_ok=True)
+    sys.exit()
 
-source, out = sys.argv[1], Path(sys.argv[2])
+import py7zr
+
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
 info = json.loads(Path(__file__).with_name("dataset.json").read_text())
 cases = sys.argv[3:] or info["cases"] + info["development"]
-archive = download_file(out.parent / "raw" / "train.7z" if source.startswith("https://") else Path(source), URL, MD5)
+archive = download_file(raw / "train.7z", URL, MD5)
 unpacked = Path(tempfile.mkdtemp(dir=out))
 with py7zr.SevenZipFile(archive) as z:
     z.extract(unpacked, targets=[member.format(case) for case in cases for member in FILES.values()])

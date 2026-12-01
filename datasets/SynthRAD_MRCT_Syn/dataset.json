@@ -250,6 +250,14 @@
   "pelvis_1PC042",
   "pelvis_1PA035"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "SynthRAD_MRCT"
+  ],
+  "cases": {
+   "pelvis_1PA157": "SynthRAD_CBCTCT/pelvis_2PA004"
+  }
+ },
  "truth": {
   "target": "the patient's CT as the challenge delivers it, registered to the MR by the organisers, in Hounsfield units",
   "quality": {
@@ -290,6 +298,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "mr.nii.gz",
    "target": "ct.nii.gz",

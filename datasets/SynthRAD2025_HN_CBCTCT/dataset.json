@@ -21,6 +21,11 @@
   "HN_2HNE004",
   "HN_2HNE066"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "SynthRAD2025_HN_CBCTCT_Syn"
+  ]
+ },
  "truth": {
   "labels": {
    "5": "liver",
@@ -106,7 +111,7 @@
  "origin": [
   "https://synthrad2025.grand-challenge.org/"
  ],
- "access": "registration",
+ "access": "open",
  "notes": [
   "Labels. They come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy.",
   "Specks. The network also marks a few specks of the abdomen and the legs, 2 to 520 voxels, kept as segmented. A speck on one image only is never scored, since a structure is scored only where both images hold it; two test pairs hold one on both images, scored like the rest of the case: a femur in HN_2HNA014, colon and liver in HN_2HNE003.",
@@ -125,6 +130,8 @@
   "HN_2HNB109"
  ],
  "source": {
+  "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "ct.mha",
    "moving": "cbct.mha",

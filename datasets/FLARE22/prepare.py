@@ -1,14 +1,14 @@
 """FLARE22's labelled training set (zenodo.org/records/7860267, version 1.0, CC BY 4.0, its AbdomenCT-1K labels for
 research only): one folder a case, its CT and its 13 organ labels.
 
-    python prepare.py --pool OUT          one empty folder a case, for fidopt draw
-    python prepare.py OUT [CASE ...]      the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The record holds one zip, FLARE22Train.zip (1,480,326,483 bytes, md5 f6b1a257deb8ad98eb901328b0762cc4): 50 CTs,
 FLARE22Train/images/FLARE22_Tr_<nnnn>_0000.nii.gz (22 to 36 MB), and their label maps, labels/FLARE22_Tr_<nnnn>.nii.gz
 (0.3 to 0.6 MB). A case is named as the deposit names it (FLARE22_Tr_0001). Only its two members are read from the zip,
-by HTTP range requests. The zip's directory (each file's name, CRC-32 and size) is pinned by its SHA-256, and zipfile
-checks each member against its CRC-32 as it reads it.
+by HTTP range requests, and nothing is written to RAW. The zip's directory (each file's name, CRC-32 and size) is pinned
+by its SHA-256, and zipfile checks each member against its CRC-32 as it reads it.
 
 - image.nii.gz: the deposit's CT as delivered, the decathlon's Task07 file (FLARE22_Tr_0001 is pancreas_001), in
   Hounsfield units.
@@ -42,10 +42,10 @@ if sys.argv[1] == "--pool":
     sys.exit()
 
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-for case in sys.argv[2:] or info["cases"] + info["development"]:
+for case in sys.argv[3:] or info["cases"] + info["development"]:
     if case not in cases:
         raise SystemExit(f"{case}: not a case of the deposit")
-    folder = Path(sys.argv[1]) / case
+    folder = Path(sys.argv[2]) / case
     folder.mkdir(parents=True, exist_ok=True)
     for member, name in ((f"FLARE22Train/images/{case}_0000.nii.gz", "image.nii.gz"), (f"FLARE22Train/labels/{case}.nii.gz", "labels.nii.gz")):
         with archive.open(member) as data, open(folder / name, "wb") as copy:

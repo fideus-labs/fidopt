@@ -27,6 +27,14 @@
   "pelvis_1PA185",
   "pelvis_1PC096"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "SynthRAD_MRCT_Syn"
+  ],
+  "cases": {
+   "pelvis_1PA157": "SynthRAD_CBCTCT/pelvis_2PA004"
+  }
+ },
  "truth": {
   "labels": {
    "2": "kidney_right",
@@ -107,6 +115,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "ct.nii.gz",
    "moving": "mr.nii.gz",

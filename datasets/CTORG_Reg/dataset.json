@@ -26,6 +26,20 @@
   "case_89_case_56",
   "case_128_case_134"
  ],
+ "shared_subjects": {
+  "cases": {
+   "case_107_case_110": "CTSpine1K/liver_110",
+   "case_108_case_115": "CTSpine1K/liver_115",
+   "case_116_case_83": "CTSpine1K/liver_116",
+   "case_118_case_23": "CTSpine1K/liver_118",
+   "case_126_case_70": "CTSpine1K/liver_126",
+   "case_129_case_79": "CTSpine1K/liver_129",
+   "case_132_case_112": "CTSpine1K/liver_112",
+   "case_52_case_124": "CTSpine1K/liver_124",
+   "case_85_case_123": "CTSpine1K/liver_123",
+   "case_93_case_125": "CTSpine1K/liver_125"
+  }
+ },
  "truth": {
   "labels": {
    "1": "liver",

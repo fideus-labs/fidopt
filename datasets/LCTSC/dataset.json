@@ -46,6 +46,18 @@
   "Train-S3-006_Train-S3-004",
   "Train-S3-011_Train-S3-009"
  ],
+ "shared_subjects": {
+  "cases": {
+   "Train-S1-011_Train-S1-004": "PsCBCTThorax_Seg/Train-S1-011",
+   "Train-S1-012_Train-S1-005": "PsCBCTThorax_Seg/Train-S1-005",
+   "Train-S2-003_Train-S2-005": "PsCBCTThorax_Seg/Train-S2-003",
+   "Train-S2-006_Train-S2-009": "PsCBCTThorax_Seg/Train-S2-009",
+   "Train-S2-007_Train-S2-008": "PsCBCTThorax_Seg/Train-S2-008",
+   "Train-S3-001_Train-S3-005": "PsCBCTThorax_Seg/Train-S3-005",
+   "Train-S3-007_Train-S3-002": "PsCBCTThorax_Seg/Train-S3-007",
+   "Train-S3-012_Train-S3-010": "PsCBCTThorax_Seg/Train-S3-010"
+  }
+ },
  "truth": {
   "labels": {
    "1": "heart",
@@ -91,6 +103,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed_CT.nii.gz",
    "moving": "moving_CT.nii.gz",

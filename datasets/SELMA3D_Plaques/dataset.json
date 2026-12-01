@@ -69,6 +69,18 @@
   "patch_024",
   "patch_030"
  ],
+ "shared_subjects": {
+  "cases": {
+   "patch_000": "SELMA3D_Plaques/patch_003",
+   "patch_001": "SELMA3D_Plaques/patch_003",
+   "patch_002": "SELMA3D_Plaques/patch_003",
+   "patch_004": "SELMA3D_Plaques/patch_003",
+   "patch_006": "SELMA3D_Plaques/patch_003",
+   "patch_008": "SELMA3D_Plaques/patch_003",
+   "patch_009": "SELMA3D_Plaques/patch_003",
+   "patch_013": "SELMA3D_Plaques/patch_003"
+  }
+ },
  "truth": {
   "labels": {
    "1": "amyloid_plaque"
@@ -97,7 +109,8 @@
   "Public. These are SELMA3D's public annotated training patches: a network trained on them has seen the test cases."
  ],
  "source": {
-  "prepare": "../SELMA3D_Vessels/prepare.py",
+  "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "image.nii.gz",
    "labels": "labels.nii.gz"

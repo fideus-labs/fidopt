@@ -1,14 +1,25 @@
-"""MiniVess: python prepare.py RAW OUT [mvNN ...].
-RAW contains raw/mvNN.nii.gz, seg/mvNN_y.nii.gz and json/mvNN.json from the
-EBRAINS bucket in dataset.json. Values and orientation are preserved; the sidecar
-spacing is in micrometres. Any foreground value in the binary segmentation is label 1.
+"""MiniVess: one folder a volume, from the dataset's EBRAINS bucket (doi.org/10.25493/HPBE-YHK, BUCKET below).
+
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+A case is a volume, mvNN; the pool is every volume of the bucket's listing, mv01 to mv70. A volume's raw/mvNN.nii.gz,
+seg/mvNN_y.nii.gz and json/mvNN.json are downloaded into RAW under those names when missing, each checked against the
+MD5 the listing gives. Values and orientation are preserved; the sidecar spacing is in micrometres. Any foreground
+value in the binary segmentation is label 1. Needs requests.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
 import numpy as np
 import SimpleITK as sitk
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import _session, download_file
+
+BUCKET = "https://data-proxy.ebrains.eu/api/v1/buckets/d-bf268b89-1420-476b-b428-b85a913eb523"
 
 
 def prepare(raw, out, names):
@@ -45,5 +56,17 @@ def prepare(raw, out, names):
 
 
 if __name__ == "__main__":
-    info = json.loads(Path(__file__).with_name("dataset.json").read_text())
-    prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] or info["cases"] + info["development"])
+    reply = _session().get(BUCKET, params={"limit": 1000}, timeout=300)
+    reply.raise_for_status()
+    md5 = {item["name"]: item["hash"] for item in reply.json()["objects"]}
+    if sys.argv[1] == "--pool":
+        for key in md5:
+            if match := re.fullmatch(r"seg/(mv\d+)_y\.nii\.gz", key):
+                (Path(sys.argv[2]) / match[1]).mkdir(parents=True, exist_ok=True)
+        sys.exit()
+    raw, info = Path(sys.argv[1]), json.loads(Path(__file__).with_name("dataset.json").read_text())
+    names = sys.argv[3:] or info["cases"] + info["development"]
+    for name in names:
+        for key in (f"raw/{name}.nii.gz", f"seg/{name}_y.nii.gz", f"json/{name}.json"):
+            download_file(raw / key, f"{BUCKET}/{key}", md5[key])
+    prepare(raw, Path(sys.argv[2]), names)

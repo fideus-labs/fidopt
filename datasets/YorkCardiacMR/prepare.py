@@ -2,11 +2,13 @@
 (http://jtl.lassonde.yorku.ca/software/datasets/, "Cardiac MRI Dataset": mrimages.tar.gz, manual_seg.zip and
 metadata.txt at https://data.nvision.eecs.yorku.ca/datasets/MRI/, direct links, no account).
 
-    python prepare.py RAW OUT CASE...
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-RAW holds manual_seg.zip, metadata.txt and the subjects' sol_yxzt_pat<N>.mat, which can be streamed out of the 438 MB
-archive without storing it (curl -sL .../mrimages.tar.gz | tar xzf - sol_yxzt_pat1.mat ...). CASE is a subject as the
-files name it (pat1). Needs numpy, scipy and SimpleITK.
+metadata.txt, manual_seg.zip (4.9 MB) and mrimages.tar.gz (438 MB, gzip, so read whole) are downloaded to RAW when
+they are not there, each pinned by the ETag the server gives it (a file changed since is refused with 412); each
+subject's sol_yxzt_pat<N>.mat is read from the archive. A case is a subject as the files name it (pat1); the pool is
+the 33 subjects metadata.txt lists. Needs numpy, scipy, SimpleITK and requests.
 
 sol_yxzt(y, x, z, t) is the pixel at row y, column x of slice z at frame t (the README of show_segs.zip): 256 x 256
 pixels, 8 to 15 short-axis slices, 20 frames, values as stored (whole numbers, kept as uint16). manual_seg_32points{z, t}
@@ -24,7 +26,9 @@ spline through its 32 points that the dataset's show_segs.m draws, and a pixel i
 No subject is dropped: all 33 are contoured on every frame.
 """
 import io
+import json
 import sys
+import tarfile
 import zipfile
 from pathlib import Path
 
@@ -33,9 +37,41 @@ import SimpleITK as sitk
 from scipy.interpolate import CubicSpline
 from scipy.io import loadmat
 
-raw, out, wanted = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
-spacing = {f"pat{p[0]}": (float(p[1]), float(p[2])) for p in map(str.split, (raw / "metadata.txt").read_text().splitlines()[1:]) if p}
-contours = zipfile.ZipFile(raw / "manual_seg.zip")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import _session
+
+URL = "https://data.nvision.eecs.yorku.ca/datasets/MRI/"
+ETAG = {"metadata.txt": '"6116d8b7-c4c"', "manual_seg.zip": '"6116d8b6-4a89dc"',
+        "mrimages.tar.gz": '"6116d956-1a170ea3"'}
+
+
+def download(raw: Path, name: str) -> Path:
+    """RAW/<name>, downloaded whole when it is not there: the server answers 412 to a file not the one pinned."""
+    path = raw / name
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        part = path.with_name(name + ".part")
+        with _session().get(URL + name, headers={"If-Match": ETAG[name]}, stream=True, timeout=600) as reply:
+            reply.raise_for_status()
+            with part.open("wb") as target:
+                for chunk in reply.iter_content(1 << 24):
+                    target.write(chunk)
+        part.replace(path)
+    return path
+
+
+if sys.argv[1] == "--pool":
+    with _session().get(URL + "metadata.txt", headers={"If-Match": ETAG["metadata.txt"]}, timeout=60) as reply:
+        reply.raise_for_status()
+        for row in reply.text.splitlines()[1:]:
+            if row.split():
+                (Path(sys.argv[2]) / f"pat{row.split()[0]}").mkdir(parents=True, exist_ok=True)
+    sys.exit()
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+rows = download(raw, "metadata.txt").read_text().splitlines()[1:]
+spacing = {f"pat{p[0]}": (float(p[1]), float(p[2])) for p in map(str.split, rows) if p}
+contours = zipfile.ZipFile(download(raw, "manual_seg.zip"))
+archive = tarfile.open(download(raw, "mrimages.tar.gz"))
 
 
 def curve(points: np.ndarray) -> np.ndarray:
@@ -72,8 +108,9 @@ def labels(cell: np.ndarray, shape) -> np.ndarray:
     return mask
 
 
-for case in wanted:
-    images = loadmat(raw / f"sol_yxzt_{case}.mat")["sol_yxzt"]  # y, x, z, t
+info = json.loads((Path(__file__).parent / "dataset.json").read_text())
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    images = loadmat(io.BytesIO(archive.extractfile(f"sol_yxzt_{case}.mat").read()))["sol_yxzt"]  # y, x, z, t
     drawn = loadmat(io.BytesIO(contours.read(f"manual_seg/manual_seg_32points_{case}.mat")))["manual_seg_32points"]  # z, t
     assert drawn.shape == images.shape[2:], f"{case}: {drawn.shape} contours for {images.shape} images"
     cavity = [sum(area(curve(c[:32])) for c in drawn[:, t] if c.size > 1) for t in range(drawn.shape[1])]

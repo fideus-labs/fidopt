@@ -25,6 +25,11 @@
   "104_1",
   "115_1"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "Lung4DCT_Seg"
+  ]
+ },
  "truth": {
   "target": "the 50% phase of a 4D fan-beam CT of the patient in Hounsfield units, cut to the box of its grid the CBCT's field of view reaches; the CBCT's 50% phase registered onto it by the corpus with IMPACT-Reg 1.8.7 (Elastix_IMPACT_Jacobian, from a rigid start on mutual information)",
   "quality": {
@@ -64,6 +69,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "CBCT.nii.gz",
    "target": "CT.nii.gz",

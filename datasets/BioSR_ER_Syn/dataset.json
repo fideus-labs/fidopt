@@ -49,7 +49,8 @@
   "Outside models. All of BioSR is public with its targets: a model trained on all of it has seen the test cases."
  ],
  "source": {
-  "prepare": "../BioSR_Actin_Syn/prepare.py",
+  "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "widefield.nii.gz",
    "target": "sim.nii.gz",

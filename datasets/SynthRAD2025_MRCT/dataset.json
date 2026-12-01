@@ -21,6 +21,23 @@
   "TH_1THB060",
   "TH_1THB053"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "SynthRAD2025_MRCT_Syn"
+  ],
+  "cases": {
+   "AB_1ABB042": "DoseRAD2026_MRCT_Syn/1ABB042",
+   "AB_1ABB045": "DoseRAD2026_MRCT_Syn/1ABB045",
+   "AB_1ABB124": "DoseRAD2026_MRCT_Syn/1ABB124",
+   "AB_1ABB128": "DoseRAD2026_MRCT_Syn/1ABB128",
+   "AB_1ABB169": "DoseRAD2026_MRCT_Syn/1ABB169",
+   "TH_1THB037": "DoseRAD2026_MRCT_Syn/1THB037",
+   "TH_1THB045": "DoseRAD2026_MRCT_Syn/1THB045",
+   "TH_1THB058": "DoseRAD2026_MRCT_Syn/1THB058",
+   "TH_1THB095": "DoseRAD2026_MRCT_Syn/1THB095",
+   "TH_1THB202": "DoseRAD2026_MRCT_Syn/1THB202"
+  }
+ },
  "truth": {
   "labels": {
    "1": "spleen",
@@ -72,7 +89,7 @@
  "origin": [
   "https://synthrad2025.grand-challenge.org/"
  ],
- "access": "registration",
+ "access": "open",
  "notes": [
   "Labels. MRSegmentator's, run on each image: a method that registers on that network's features is scored against its own view of the anatomy.",
   "Mask. The challenge's body mask, the same for both images."
@@ -90,6 +107,8 @@
   "TH_1THB003"
  ],
  "source": {
+  "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "ct.mha",
    "moving": "mr.mha",

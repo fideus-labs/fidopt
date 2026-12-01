@@ -1,21 +1,27 @@
 """Prostate-MRI-US-Biopsy: one folder a patient, from TCIA (doi.org/10.7937/TCIA.2020.A61IOC1A).
 
-    python prepare.py STLs.zip TCIA-Biopsy-Data_2020-07-14.xlsx RAW OUT [Prostate-MRI-US-Biopsy-<nnnn> ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 A patient's pair is its first biopsy: its first ultrasound in the biopsy spreadsheet (the earliest one), and the T2 MR
-the Artemis system fused with it (the spreadsheet's MRI series of that ultrasound). Both images have a prostate surface
-in TCIA's STL package (STLs.zip, "STL Files" on the collection page: an IBM Aspera public link, no account, which
-Aspera Connect or IBM's free ascp fetches). Each surface becomes a label map on its own image's grid, 1 inside. The
-lesion surfaces and the biopsy coordinates are left out: on the ultrasound they come from the vendor's MR-to-US fusion.
+the Artemis system fused with it (the spreadsheet's MRI series of that ultrasound). The spreadsheet is read from its
+URL on the collection page (SHEET), its MD5 pinned; the pool is the 842 patients it gives a pair. Both images have a
+prostate surface in TCIA's STL package, read from RAW/STLs.zip: put it there from "STL Files" on the collection page,
+an IBM Aspera public link, no account, which Aspera Connect or IBM's free ascp fetches. Each surface becomes a label
+map on its own image's grid, 1 inside. The lesion surfaces and the biopsy coordinates are left out: on the ultrasound
+they come from the vendor's MR-to-US fusion.
 
-The series come from the NBIA API, which needs no account, one folder a series in RAW; all 842 patients that have a
-pair, or the ones named. The MR is written as it is read. The ultrasound's DICOM (Ultrasound Multi-frame) holds no
-geometry: it is given Eigen's convention as SlicerHeart reads it (isotropic voxels of PixelAspectRatio / 1000 mm, the
-volume centred on 0) turned by the axis permutation TCIA applied to the ultrasound surfaces, so that the surface lies
-on the gland. Nothing else is changed. Needs pydicom, SimpleITK, numpy, openpyxl, vtk (to fill the surfaces) and
-requests.
+The series come from the NBIA API, which needs no account, one folder a series in RAW. The MR is written as it is read.
+The ultrasound's DICOM (Ultrasound Multi-frame) holds no geometry: it is given Eigen's convention as SlicerHeart reads
+it (isotropic voxels of PixelAspectRatio / 1000 mm, the volume centred on 0) turned by the axis permutation TCIA
+applied to the ultrasound surfaces, so that the surface lies on the gland. Nothing else is changed. Needs pydicom,
+SimpleITK, numpy, openpyxl, vtk (to fill the surfaces) and requests.
 """
+import hashlib
+import io
+import json
 import sys
+import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -30,7 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import tcia_series
 
 API = "https://services.cancerimagingarchive.net/nbia-api/services/v1/"
-surfaces, sheet, raw, out = zipfile.ZipFile(sys.argv[1]), sys.argv[2], Path(sys.argv[3]), Path(sys.argv[4])
+SHEET = "https://www.cancerimagingarchive.net/wp-content/uploads/TCIA-Biopsy-Data_2020-07-14.xlsx"  # 4,455,656 bytes
 
 
 def ultrasound(uid: str) -> sitk.Image:
@@ -74,16 +80,26 @@ def label(patient: str, uid: str, image: sitk.Image) -> sitk.Image:
     return mask
 
 
+with urllib.request.urlopen(SHEET, timeout=600) as response:
+    sheet = response.read()
+assert hashlib.md5(sheet).hexdigest() == "04bbe683940f17f40158d897c3050d69", "not the spreadsheet pinned"
 pairs = {}  # patient -> (ultrasound, MR) of its first row with both
-rows = openpyxl.load_workbook(sheet, read_only=True).active.iter_rows(values_only=True)
+rows = openpyxl.load_workbook(io.BytesIO(sheet), read_only=True).active.iter_rows(values_only=True)
 header = next(rows)
 column = {name: header.index(name) for name in ("Patient Number", "Series Instance UID (US)", "Series Instance UID (MRI)")}
 for row in rows:
     patient, us, mr = (row[column[name]] for name in column)
     if us and mr:
         pairs.setdefault(patient, (us, mr))
+if sys.argv[1] == "--pool":
+    for patient in pairs:
+        (Path(sys.argv[2]) / patient).mkdir(parents=True, exist_ok=True)
+    sys.exit()
 
-for patient in sys.argv[5:] or sorted(pairs):
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+surfaces = zipfile.ZipFile(raw / "STLs.zip")
+info = json.loads((Path(__file__).parent / "dataset.json").read_text())
+for patient in sys.argv[3:] or info["cases"] + info["development"]:
     us_uid, mr_uid = pairs[patient]
     folder = out / patient
     folder.mkdir(parents=True, exist_ok=True)

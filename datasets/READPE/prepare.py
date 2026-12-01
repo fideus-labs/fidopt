@@ -2,11 +2,12 @@
 angiography, from the authors' figshare item 22345240 (version 1, CC0), one zip of 5,123,532,863 bytes (figshare's MD5
 9fa6755a0c5f832ef8817bcd4ea949f6, not checked: the zip is read by ranges, its size and each member's CRC are), no account.
 
-    python prepare.py OUT [CASE ...]        the exams named, by default the descriptor's test and development cases
-    python prepare.py --pool OUT            one empty folder an exam, for fidopt draw
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-The zip is read by HTTP ranges, only the members asked for; its size is checked against the one pinned and zipfile
-checks each member's CRC. An exam <nn>GE (GE Revolution) or <nn>TS (Toshiba Aquilion) gets:
+The zip is read by HTTP ranges, only the members asked for, nothing to RAW; the pool is its 40 exams. Its size is
+checked against the one pinned and zipfile checks each member's CRC. An exam <nn>GE (GE Revolution) or <nn>TS (Toshiba
+Aquilion) gets:
 
 - image.nii.gz: its DICOM slices (CT scans (DICOM files)/<GE|TOSHIBA> (DICOM files)/<exam>/), read as
   ../ACRIN6668_CTPET_Syn/prepare.py reads a series (the grid from the slices' own positions, each slice within 0.1 mm
@@ -47,9 +48,9 @@ archive = open_zip(ARCHIVE[0], expires=5)  # figshare answers with a signed link
 if archive.fp.raw.size != ARCHIVE[1]:
     raise SystemExit("the archive is not the one pinned")
 members = archive.namelist()
-out = Path(sys.argv[1])
+out = Path(sys.argv[2])
 info = json.loads((HERE / "dataset.json").read_text())
-for name in sys.argv[2:] or info["cases"] + info["development"]:
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     vendor = VENDOR[name[2:]]
     folder = out / name
     folder.mkdir(parents=True, exist_ok=True)

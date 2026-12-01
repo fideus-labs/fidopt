@@ -1,6 +1,6 @@
 """Duke intermediate AMD SD-OCT (Farsiu et al. 2014): one folder a subject, the B-scan through the fovea of its
-macular volume, from the authors' public Duke Box folders (no account), each file checked against the size and
-SHA-256 in source.json.
+macular volume, from the authors' public Duke Box folders (no account), each file checked against the size source.json
+records as the folders list it and, for the descriptor's cases, the SHA-256 it pins (Box gives no checksum).
 
     python prepare.py --pool OUT              one empty folder a subject (AMD_1001 ..., Control_1001 ...)
     python prepare.py RAW OUT [CASE ...]      the cases (by default the descriptor's test and development cases)
@@ -30,7 +30,7 @@ from fetch import _session
 
 FOLDERS = {"AMD": "cm7esb9y5oat8an1n7hpusrq05bqygza", "Control": "8jmt4wburj56s8y3ipt5urx65u8jhlqn"}
 HERE = Path(__file__).resolve().parent
-SOURCE = json.loads((HERE / "source.json").read_text())  # case: [file id, size, sha256]
+SOURCE = json.loads((HERE / "source.json").read_text())  # case: [file id, size, sha256 or null]
 
 
 def fetch(raw: Path, case: str) -> Path:
@@ -46,7 +46,7 @@ def fetch(raw: Path, case: str) -> Path:
                 out.write(chunk)
         path.with_suffix(".part").rename(path)
     data = path.read_bytes()
-    if len(data) != size or hashlib.sha256(data).hexdigest() != sha256:
+    if len(data) != size or (sha256 and hashlib.sha256(data).hexdigest() != sha256):
         raise SystemExit(f"{path.name}: not the file pinned")
     return path
 

@@ -1,9 +1,11 @@
 """Multimodal-HC whole-body MR/CT: one folder a subject, from the open release on Hugging Face
 (DEPICT-RH/Multimodal-HC, its train split in BIDS NIfTI, not gated, CC BY 4.0), at revision 6b90ade.
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-Sixteen files a subject, and train/participants.tsv once, are downloaded into RAW with huggingface_hub, under the
+The pool is the 60 subjects of train/participants.tsv that MultimodalHC_PETCT_Syn does not hold (its test and
+development subjects, read from its descriptor), so that no subject is in both datasets. Sixteen files a subject, and train/participants.tsv once, are downloaded into RAW with huggingface_hub, under the
 repository's own names (a file already in RAW is not downloaded again), about 155 MB a subject; no PET file ever is:
 
     train/<s>/ses-quadra/ct/<s>_ses-quadra_acq-LOWDOSE_ce-none_rec-ac_ct.nii.gz and .json      the CT for attenuation correction
@@ -40,6 +42,7 @@ SimpleITK, numpy and huggingface_hub.
 import json
 import shutil
 import sys
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -123,4 +126,11 @@ def prepare(raw: Path, out: Path, names: list[str]) -> None:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--pool":
+        url = f"https://huggingface.co/datasets/{REPOSITORY}/resolve/{REVISION}/train/participants.tsv"
+        subjects = {line.split("\t")[0] for line in urllib.request.urlopen(url, timeout=300).read().decode().splitlines()[1:] if line.strip()}
+        other = json.loads((HERE.parent / "MultimodalHC_PETCT_Syn" / "dataset.json").read_text())
+        for name in sorted(subjects - set(other["cases"] + other["development"])):
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])

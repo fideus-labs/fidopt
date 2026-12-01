@@ -454,6 +454,11 @@
   "TH_1THB029",
   "TH_1THB019"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "SynthRAD2025_MRCT"
+  ]
+ },
  "truth": {
   "target": "the patient's CT as the challenge delivers it, registered to the MR by the organisers, in Hounsfield units",
   "quality": {
@@ -464,13 +469,13 @@
  "origin": [
   "https://synthrad2025.grand-challenge.org/"
  ],
- "access": "registration",
+ "access": "open",
  "licence": "CC BY-NC 4.0 (centres A, B, C, E)",
  "licence_note": "Centre D's data may only be used during the challenge: none of this dataset's cases comes from centre D.",
  "spdx": "CC-BY-NC-4.0",
  "use": "non-commercial",
  "notes": [
-  "Case. The challenge's pair as delivered, copied byte for byte from the organisers' training archive synthRAD2025_Task1_Train.zip, its size and MD5 pinned: the MR, the CT the organisers registered onto its grid, and their body mask. The synthetic image is scored inside the mask, as the challenge scores it. The archive is given after registration on the challenge's site.",
+  "Case. The challenge's pair as delivered, copied byte for byte from the organisers' training archive synthRAD2025_Task1_Train.zip, its size pinned: the MR, the CT the organisers registered onto its grid, and their body mask. The synthetic image is scored inside the mask, as the challenge scores it. The archive is open on Zenodo (zenodo.org/records/15373853).",
   "Alignment. How the organisers registered the CT to the input decides how far a perfect synthesis can match it: what the registration left misaligned counts as error for every method.",
   "Baseline. Inside the mask on the 30 test cases, with KonfAI's criteria at CT's range of 4095, a constant at the target's median scores an MAE of 294 (157 to 445) HU, a PSNR of 19.2 (17.1 to 22.8) dB and an SSIM of 0.16 (-0.04 to 0.40). On the 28 development cases its MAE is 290.",
   "Source. The MR taken as the CT scores an MAE of 505 (306 to 1142) HU, a PSNR of 16.2 (10.5 to 19.4) dB and an SSIM of -0.05 (-0.14 to 0.15), better than the constant on 0 of the 30; 577 on the development cases.",
@@ -510,6 +515,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "mr.mha",
    "target": "ct.mha",

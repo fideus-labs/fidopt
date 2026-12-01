@@ -1,11 +1,12 @@
 """Lausanne TOF-MRA Aneurysm Cohort (OpenNeuro ds003949): one folder a case, read file by file from OpenNeuro's public
 S3 bucket (https://s3.amazonaws.com/openneuro.org/ds003949/), without an account.
 
-    python prepare.py OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-A case is a patient, named as the dataset names it (sub-451), with its one session. By default, the patients sub-451 to
-sub-492 that have an aneurysm mask: the 36 whose masks were drawn voxel by voxel. Uses the standard library, numpy and
-SimpleITK.
+A case is a patient, named as the dataset names it (sub-451), with its one session. The pool is the patients sub-451 to
+sub-492 that have an aneurysm mask, listed from the bucket: the 36 whose masks were drawn voxel by voxel. The files are
+downloaded straight to OUT, nothing to RAW. Uses the standard library, numpy and SimpleITK.
 
 angio.nii.gz is the TOF-MRA as delivered (sub-<id>/ses-<date>/anat/sub-<id>_ses-<date>_angio.nii.gz), copied byte for
 byte. aneurysms.nii.gz is the union of the patient's aneurysm masks (derivatives/manual_masks/sub-<id>/ses-<date>/anat/
@@ -20,6 +21,7 @@ Left out of the cases:
 - sub-450, a patient with a voxel-wise mask whose TOF file is broken: it holds signal in 18 of its 200 slices only, none
   where the mask lies.
 """
+import json
 import re
 import shutil
 import sys
@@ -42,9 +44,20 @@ def fetch(key: str, path: Path) -> None:
         shutil.copyfileobj(answer, target, 1 << 24)
 
 
-out = Path(sys.argv[1])
-for case in sys.argv[2:] or [f"sub-{i}" for i in range(451, 493)]:
-    masks = sorted(k for k in keys(f"ds003949/derivatives/manual_masks/{case}/") if re.search(r"_desc-Lesion_\d+_mask\.nii\.gz$", k))
+def lesions(case: str) -> list[str]:
+    return sorted(k for k in keys(f"ds003949/derivatives/manual_masks/{case}/") if re.search(r"_desc-Lesion_\d+_mask\.nii\.gz$", k))
+
+
+if sys.argv[1] == "--pool":
+    for case in (f"sub-{i}" for i in range(451, 493)):
+        if lesions(case):
+            (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
+out = Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    masks = lesions(case)
     if not masks:
         continue  # no such subject, or no aneurysm mask (sub-482)
     session = masks[0].split("/")[4]

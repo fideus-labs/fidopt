@@ -1,18 +1,18 @@
 """OpenKBP: one folder a pair of patients, from the OpenKBP challenge's repository (github.com/ababier/open-kbp, MIT).
 
-    python prepare.py OUT [CASE ...]           every case of the descriptor, or the ones named
-    python prepare.py --list                   every pair: name, pool (test, or training for development)
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The data is the repository's provided-data/ at commit ce625e6 (read from raw.githubusercontent.com, so the commit
 pins every file): one folder a patient, train-pats/ (pt_1 to pt_200), validation-pats/ (pt_201 to pt_240) and
 test-pats/ (pt_241 to pt_340), each a set of sparse CSV files on one 128 x 128 x 128 grid (data-description.pdf):
 ct.csv, voxel_dimensions.csv and one mask a contoured organ at risk. A file lists the raveled index (numpy's C order)
-and value of each nonzero voxel; a mask lists indices only.
+and value of each nonzero voxel; a mask lists indices only. The files are read in memory, nothing to RAW.
 
 A case pairs two patients of one split, each in one pair only: the patients are put in the order of
 sha256("2026:OpenKBP:<patient>") and paired two by two, the first fixed. The test pairs are the whole test split, less
 the patients HELD_OUT names; the development pairs are drawn among the training pairs (fidopt draw --development).
-The validation split is not used.
+The validation split is not used. The pool is every pair, test and training.
 
 In each case folder:
 
@@ -137,11 +137,11 @@ def patient(folder: str, name: str) -> tuple[sitk.Image, sitk.Image]:
 
 if __name__ == "__main__":
     cases = pairs()
-    if sys.argv[1:] == ["--list"]:
-        for case, (pool, *_) in cases.items():
-            print(case, pool, sep="\t")
+    if sys.argv[1] == "--pool":
+        for case in cases:
+            (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
         sys.exit()
-    out, names = Path(sys.argv[1]), sys.argv[2:]
+    out, names = Path(sys.argv[2]), sys.argv[3:]
     if not names:
         import json
         info = json.loads((Path(__file__).parent / "dataset.json").read_text())

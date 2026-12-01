@@ -1,12 +1,12 @@
 """Tongue musculature MRI (Ribeiro et al., Sci Data 2025): one folder a pair of participants of one study, from the
-dataset's OSF project (osf.io/wt9fc, CC0 1.0):
+dataset's OSF project (osf.io/wt9fc, CC0 1.0), read through OSF's public API, no account.
 
-    python prepare.py osf OUT [PAIR ...]        the files read from OSF, no account
-    python prepare.py FOLDER OUT [PAIR ...]     FOLDER holds the project's BeLong/, BMC/ and EATT4MND/ folders
-    python prepare.py osf OUT --list            the pairs, none written
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-Every pair is printed, and the PAIRs named are written, by default the descriptor's test and development cases. Only
-the images and labels of those participants are read (1 to 5 MB each), not the study templates.
+The pool is the 23 pairs, listed from the project's files. Only the images and labels of the participants asked for
+are downloaded (1 to 5 MB each), not the study templates, to RAW/<study>/images/ and RAW/<study>/labels/ when they are
+not there, and checked against the MD5 OSF gives for each file.
 
 The project holds 47 participants of three studies, one image each: BeLong (4, T2-weighted), BMC (24, T1-weighted)
 and EATT4MND (19, T2-weighted), each image with its label map: 1 the transverse and vertical muscles (one label),
@@ -24,7 +24,7 @@ The files are copied byte for byte, renamed fixed.nii.gz, fixed_labels.nii.gz, m
 moving_labels.nii.gz, but for one label map stored as 64-bit floats (EATT4MND's sub-005_segID-055), all whole numbers,
 which is written as 16-bit integers, the type of the others, with its values and header unchanged. A pair stops with
 an error when a label map is not on its image's grid, lacks one of the four labels, or puts the superior longitudinal
-muscle below the genioglossus. Uses SimpleITK.
+muscle below the genioglossus. Uses SimpleITK and requests.
 """
 import hashlib
 import json
@@ -36,13 +36,14 @@ from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import download_file
+
 STUDIES = ("BeLong", "BMC", "EATT4MND")
-source, out = sys.argv[1], Path(sys.argv[2])
-only = [a for a in sys.argv[3:] if a != "--list"]
 
 
-def osf_files(url: str = "https://api.osf.io/v2/nodes/wt9fc/files/osfstorage/") -> dict[str, str]:
-    """{path in the project: download link} of every file, through OSF's public API."""
+def osf_files(url: str = "https://api.osf.io/v2/nodes/wt9fc/files/osfstorage/") -> dict[str, tuple[str, str]]:
+    """{path in the project: (download link, MD5)} of every file, through OSF's public API."""
     files = {}
     while url:
         with urllib.request.urlopen(url, timeout=60) as response:
@@ -51,17 +52,14 @@ def osf_files(url: str = "https://api.osf.io/v2/nodes/wt9fc/files/osfstorage/") 
             if item["attributes"]["kind"] == "folder":
                 files |= osf_files(item["relationships"]["files"]["links"]["related"]["href"])
             else:
-                files[item["attributes"]["materialized_path"].lstrip("/")] = item["links"]["download"]
+                path, md5 = item["attributes"]["materialized_path"], item["attributes"]["extra"]["hashes"]["md5"]
+                files[path.lstrip("/")] = item["links"]["download"], md5
         url = page["links"]["next"]
     return files
 
 
-if source == "osf":
-    links = osf_files()
-    fetch = lambda path, target: urllib.request.urlretrieve(links[path], target)
-else:
-    links = {str(p.relative_to(source)): p for p in Path(source).rglob("*.nii.gz")}
-    fetch = lambda path, target: shutil.copyfile(links[path], target)
+links = osf_files()
+fetch = lambda path, target: shutil.copyfile(download_file(Path(sys.argv[1]) / path, *links[path]), target)
 
 
 def grid(path: Path) -> np.ndarray:
@@ -84,11 +82,13 @@ for study in STUDIES:
                    key=lambda s: hashlib.sha256(f"2026:TongueMR:{s}".encode()).hexdigest())
     for fixed, moving in zip(names[::2], names[1::2]):
         pairs[f"{study}_{fixed[4:7]}_{moving[4:7]}"] = study, fixed, moving
-print(*pairs, sep="\n")
-if "--list" in sys.argv:
+if sys.argv[1] == "--pool":
+    for name in pairs:
+        (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     sys.exit()
+out = Path(sys.argv[2])
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-for name in only or info["cases"] + info["development"]:
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     study, *participants = pairs[name]
     (out / name).mkdir(parents=True, exist_ok=True)
     for side, participant in zip(("fixed", "moving"), participants):

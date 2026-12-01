@@ -1,13 +1,14 @@
 """NuInsSeg, H&E patches of 31 human and mouse organs with every nucleus outlined by hand: one folder a whole slide,
 one patch of it, from Zenodo record 10518968 (doi.org/10.5281/zenodo.10518968).
 
-    python prepare.py --pin                   writes source.json from the record's zip
-    python prepare.py --pool OUT              one empty folder a case, for fidopt draw
-    python prepare.py SOURCE OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --pin                writes source.json from the record's zip
 
-SOURCE is NuInsSeg.zip, local or at its URL (https://zenodo.org/records/10518968/files/NuInsSeg.zip), from which only
-the members of the cases asked for are read (by range requests from the URL). The record's MD5 covers the whole zip,
-so the SHA-256 of every member read is pinned in source.json and a member that changed stops the script.
+The record's NuInsSeg.zip (1,627,427,342 bytes, md5 08f9a33e23e983d82ee93aa58e69d095) is read at its URL, without an
+account: only the members of the cases asked for, by range requests, and nothing is written to RAW. The record's MD5
+covers the whole zip, so the SHA-256 of every member read is pinned in source.json and a member that changed stops the
+script. The pool is the 24 cases of source.json.
 
 The deposit has one folder an organ, each organ one whole slide (the authors' README: 31 slides for 31 organs). A case
 is a human slide, named after its folder (human_liver), or "mouse" for the eight mouse slides together: they come from
@@ -20,7 +21,7 @@ patches in the order of sha256("2026:NuInsSeg:<case>:<folder>/<file>"). For each
 - ignore.nii.gz: the provider's ambiguous areas (vague areas/mask binary/*.png), 1 where no deterministic outline
   could be drawn; taken out of truth and prediction before scoring, never given to methods.
 
-Needs SimpleITK, numpy and Pillow, and requests for the URL.
+Needs SimpleITK, numpy, Pillow and requests.
 """
 import hashlib
 import io
@@ -70,7 +71,7 @@ def main() -> None:
         for case in pins:
             (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
         return
-    files, out = open_zip(sys.argv[1]), Path(sys.argv[2])
+    files, out = open_zip(URL), Path(sys.argv[2])
     info = json.loads((HERE / "dataset.json").read_text())
     for case in sys.argv[3:] or info["cases"] + info["development"]:
         pin_ = pins[case]
