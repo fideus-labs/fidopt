@@ -60,8 +60,8 @@ function enter(task) {
   inTask = TASKS[task] ? task : null;
   try { inTask ? localStorage.setItem("fidopt-task", inTask) : localStorage.removeItem("fidopt-task"); } catch {}
 }
-// The bar of sections: each task's leaderboards (a dataset's page is its task's), the datasets, the methods, the
-// inspection, the rules. A section opens on the task the reader is in.
+// The bar of sections: each task's leaderboards, the datasets, the methods, the inspection, the rules (a dataset's page
+// lights the leaderboards or the datasets, whichever it was opened from: app.js). A section opens on the task the reader is in.
 const SECTIONS = [{to: () => inTask ?? "registration", text: "Leaderboards", here: [...Object.keys(TASKS), "dataset"]},
   {to: () => inTask ? `datasets/${inTask}` : "datasets", text: "Datasets", here: ["datasets"]},
   {to: () => inTask ? `methods/${inTask}` : "methods", text: "Methods", here: ["methods", "method"]},

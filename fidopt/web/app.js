@@ -1,6 +1,6 @@
 // The router: the address after "#/" names a page and what it shows; a page is drawn again only when that changes.
 //   #/TASK[/TRACK|/filter/CHOICE]   #/dataset/NAME[/pairs|/data]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about[/protocol]   ...
-let drawn = "";
+let drawn = "", from = null;  // `from`: the last page drawn that was not a dataset's, the section a dataset's page lights
 async function route() {
   const [path, board] = decodeURIComponent(location.hash).split("?");
   if (board === "research" || board === "official") RESEARCH = board === "research";  // otherwise the board stays
@@ -13,7 +13,10 @@ async function route() {
   if (key !== drawn) {
     drawn = key;
     pick("page").innerHTML = pages[page](name, viewing ? undefined : part);
-    pick("nav").innerHTML = topnav(page);  // after the page: its links open on the task the page has just entered
+    // after the page: its links open on the task the page has just entered. A dataset's page is its challenge's
+    // leaderboard, opened from the leaderboards or from the datasets: the bar lights the section it was opened from.
+    if (page !== "dataset") from = page;
+    pick("nav").innerHTML = topnav(page === "dataset" && from === "datasets" ? "datasets" : page);
     pick("nav").classList.remove("open");
     pick("menu").setAttribute("aria-expanded", "false");
     window.scrollTo(0, 0);
