@@ -1770,7 +1770,8 @@ def test_structures_meet_by_name_through_aliases_and_merges():
     assert structures.match(dataset, method) == {1: [1], 2: [2], 3: [2, 3], 4: [4], 5: [5, 6], 6: []}
     prediction = np.array([[0, 1, 2], [3, 4, 5], [6, 0, 1]])
     remapped = structures.remap(prediction, structures.match(dataset, method))
-    assert remapped.tolist() == [[0, 1, 3], [3, 4, 5], [5, 0, 1]]  # the kidneys both to 3, the left lobes to 5
+    # the right kidney keeps the label that names it alone, the left one goes to the kidneys', the left lobes to 5
+    assert remapped.tolist() == [[0, 1, 2], [3, 4, 5], [5, 0, 1]]
     table = json.loads((REPOSITORY / "datasets" / "structures.json").read_text())
     names = list(table["aliases"]) + list(table["merges"]) + [p for parts in table["merges"].values() for p in parts]
     assert all(structures.normalise(structures.normalise(n)) == structures.normalise(n) for n in names)  # stable
@@ -1779,6 +1780,9 @@ def test_structures_meet_by_name_through_aliases_and_merges():
     # a merge of merges: the cortex is both sides', each side its Desikan-Killiany regions (SynthSeg's parcellation)
     assert structures.match({"1": "cerebral cortex", "2": "Left Cerebral Cortex"},
                             {"3": "ctx-lh-insula", "4": "ctx-rh-insula", "5": "ctx-lh-cuneus"}) == {1: [3, 4, 5], 2: [3, 5]}
+    # a structure listed with one of its parts: the part keeps its voxels, in either order of the dataset's labels
+    for matches in ({1: [3, 4, 5], 2: [3, 5]}, {2: [3, 5], 1: [3, 4, 5]}):
+        assert structures.remap(np.array([0, 3, 4, 5]), matches).tolist() == [0, 2, 1, 2], matches
 
 
 def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_zero():
