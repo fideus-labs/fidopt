@@ -20,5 +20,6 @@ jobs:
           locked: true
           cache-write: ${{ github.event_name == 'push' && github.ref_name == 'main' }}
       # the contracts that need neither the corpus nor a GPU (conventions, scoring rules, boards, repository
-      # consistency), then the scoring server and its client, end to end on a small dataset
+      # consistency), then every other test: the scoring server and its client end to end on a small dataset, the
+      # site's pages and its accounts' Worker, the corrections, the published rows
       - run: pixi run test
