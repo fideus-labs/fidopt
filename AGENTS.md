@@ -37,8 +37,9 @@ case — is written in `CONTRIBUTING.md` or `PROTOCOL.md` by the platform agent 
   moved. Never rebase or rewrite `main`.
 - Add files by path, never `git add -A` at the root: the other agent's uncommitted work sits in the same tree.
   Never commit, revert or stash files outside your part.
-- Commits: Conventional Commits, signed (`-S`) as Valentin Boussot <valentin@fideus.io> or Matt McCormick <matt@fideus.io>, no attribution line of any
-  kind. Push `main` when Valentin or Matt says so.
+- Commits: Conventional Commits, signed (`-S`) as Valentin Boussot <valentin@fideus.io> or Matt McCormick <matt@fideus.io>. A commit an agent writes
+  ends with its co-author trailer (`Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` for Claude), and the description of a pull request it
+  opens ends with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`, or its own. Push `main` when Valentin or Matt says so.
 - Tools' own folders (`.serena/`, `.venv`) stay out of the repository.
 
 ## Writing
