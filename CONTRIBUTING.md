@@ -154,7 +154,9 @@ the rows under `results/<machine>/<method>/<dataset>.scout/<case>/` (`report.jso
 with `counts.json`, the report exported at the `counts` level: the verdict and the observations counted by kind, defect
 and severity. The rows and the published scores do not change. `fidopt publish` sends the reports with the rows, to
 `scout/` of the results' dataset, laid out the same; the paths of this machine a report names are cut to file names, or written from `~`.
-A published report shows the slices Scout looked at, a test case's with its reference drawn on them. Images leave the machine only under `--scout-allow-cloud`;
+A published report shows the slices Scout looked at, a test case's with its reference drawn on them; the site shows
+the reports of the openly licensed datasets, and those of another dataset in a local build only (one given
+`$FIDOPT_WORK`), as its thumbnails. Images leave the machine only under `--scout-allow-cloud`;
 `--scout openai --scout-base-url http://localhost:11434/v1` uses a local model, `--scout mock` runs the loop with no
 model at all. Scout is not on PyPI: `pip install -e '.[scout]'` installs it at the commit `pyproject.toml` pins.
 
