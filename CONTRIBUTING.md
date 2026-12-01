@@ -224,6 +224,56 @@ It reads back the issues it opened and shows where each stands on the "Contribut
 3. **Accepted**, the label `accepted`. `"unofficial"` leaves the file: the method is ranked, the dataset joins the
    official board when its licence admits it. An issue closed without that label is **rejected**, and says why.
 
+## Score results computed elsewhere
+
+Put one result per case in a folder, named `<case>.nii.gz` (a case `<pair>/<side>` as `<pair>__<side>`): for
+registration a field, in the format above; for segmentation a label map in the dataset's label ids (`truth.labels`
+of its descriptor); for synthesis the synthetic image, in the target modality's units. A label map and a synthetic
+image are on the case image's grid.
+
+```bash
+fidopt score my_method Lung250M --outputs /path/to/fields           # fields, in millimetres
+fidopt score my_method L2R_OASIS --outputs /path/to/disp --voxels   # Learn2Reg displacements, in voxels
+fidopt score my_method ACDC_Seg --outputs /path/to/maps --dev       # the development cases, as often as needed
+```
+
+`fidopt score` reads the truth of the cases from your copy of the corpus and scores every case again each time. The
+rows go to `results/submitted/`, or to `$FIDOPT_DEV/results/submitted/` with `--dev`. They show accuracy only: time
+and memory are measured only when the benchmark runs the method itself. On a large dataset a field is in
+millimetres, on a grid that covers the fixed image.
+
+A `prepare.py` has one interface, so that one command can run any of them:
+
+```bash
+python prepare.py RAW OUT [CASE ...]   # the cases named, by default the descriptor's test and development cases
+python prepare.py --pool OUT           # every case the provider holds, one empty folder each, for the draw
+```
+
+`RAW` is a folder the script keeps what it downloads in, and reads what a provider only gives by hand; `OUT` receives
+one folder a case. It fetches the cases it is given and no more, and builds any case its pool lists, not only the
+descriptor's: `--count` and `--train` ask for others. A dataset that shares another's code has its own `prepare.py`,
+which runs that code on itself. `"fetch": "RAW OUT"`, under the descriptor's `source`, says that the script
+downloads its data itself, without an account.
+`fidopt get <dataset>` then downloads, prepares and builds the dataset's development cases in one command, never a test
+case. Declare `"fetch"` once `fidopt get <dataset> && fidopt verify --dev <dataset>` passes on a clean machine.
+A module a script needs beyond fidopt's own dependencies goes into the `prepare` extra (`pip install
+'fidopt[prepare]'`), and the script imports it only to prepare cases, so that `--pool` runs without it.
+
+The development cases a descriptor lists are few, and the same for everyone. `--count N`, on `fidopt build --dev`
+and on `fidopt get`, brings them up to N on your machine, drawn from the provider's cases as `fidopt draw` draws them
+and never a test case. They are listed in `$FIDOPT_DEV/<dataset>/development.json`, not in the repository, and
+`run --dev`, `score --dev`, `table --dev` and `tune` take them in. `--train --avoid FILE`, on either command, builds
+the cases a method may train on into `$FIDOPT_TRAIN`: neither test nor development, nor held out by the draw, nor in
+FILE, the cases that share a subject with a test or development case, which only a person can name. A case that
+shares a subject with a test case, of this dataset or of another holding the same subjects (the descriptor's
+`shared_subjects`), is given with a loud warning, and `--skip-shared` leaves it out; `run`, `score` and `submit`
+warn too when such cases are on the machine.
+
+`fidopt submit my_method <dataset> --outputs DIR --server URL` sends the same files to a scoring server that holds
+the truth of the test cases and answers with the line, never a case's score: a field within 0.01 mm, a label map and
+a synthetic image without loss. An account scores a dataset three times in 30 days. No public server is open yet.
+
+
 ## Add a dataset
 
 The corpus's rules (licence, ground truth, no image twice, the split, the review) are in the `add-dataset` skill,
@@ -303,7 +353,9 @@ Images and annotations under different licences join with `AND`: `"CC-BY-3.0 AND
 
 ### Build
 
-A `prepare.py` turns the provider's files into one folder a case. Then:
+A `prepare.py` turns the provider's files into one folder a case. Where its labels are a further step, a third line,
+`python prepare.py --labels OUT [CASE ...]`, makes them on the cases already in `OUT`, and `fidopt get` runs it.
+Then:
 
 ```bash
 fidopt draw <name> --from /path/to/cases                      # the test cases, with the descriptor's seed
@@ -314,6 +366,14 @@ fidopt build <name> --from /path/to/cases --dev --record      # the development 
 fidopt verify <name> && fidopt verify --dev <name>            # every file against the recorded checksums
 fidopt run identity <name>                                    # the "no registration" line
 ```
+
+A network's labels differ by a few voxels from one machine to another. So for a dataset whose `truth.quality` grades
+some truth `"automatic"`, `--dev --record` also writes `fingerprints_development.json`: each label count of those label
+maps and of the masks made from them, and the rows of its automatic landmarks. `verify --dev` then accepts such a file
+whose checksum differs when its fingerprint holds within the tolerance stated in `fidopt/build.py`; every other file
+stays exact. Development cases taken from elsewhere grade their truth apart in `development_source.quality`, which
+overrides `truth.quality` for them (`{"labels": "automatic", "mask": "automatic"}`: a network's labels and the masks a
+script makes from them, where the test cases carry the provider's).
 
 Then add the dataset to a track in `datasets/tracks.json` and regenerate `datasets/partitions.json`
 (`python datasets/partitions.py`).

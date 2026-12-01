@@ -76,10 +76,13 @@ def inspect_outputs(dataset: str, outputs: dict[Case, Path], rows: dict[str, dic
             given = inputs(kind, case, output, Path(scratch) / case.slug)
             subject = InspectionCase(kind, case.name, given, labels=labels, evaluation=prior or None)
             report = inspect(subject, chosen, folder / case.slug)
-            readers(subject, report.to_dict(), folder / case.slug)
             counts = export(report, "counts")
             (folder / case.slug / "counts.json").write_text(json.dumps(counts, indent=1) + "\n")
             print(json.dumps({"scout": case.name, "verdict": counts["verdict"]}), flush=True)
+            try:  # what a person judges the report with, once the report and its counts are kept
+                readers(subject, report.to_dict(), folder / case.slug)
+            except Exception as error:  # a view for the site never costs the inspection
+                print(f"no reader's view for {case.name}: {error}", flush=True)
     return folder
 
 

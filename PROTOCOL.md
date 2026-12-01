@@ -45,10 +45,13 @@ sorting the eligible cases on `sha256("<seed>:<dataset>:<case>")` and taking the
 proportion (`"draw"` in the descriptor; `fidopt draw` reproduces it). When the provider releases a test split with its
 truth, that split is taken whole, even past 30 (each `L2R_*` dataset holds all of its task's validation pairs). The
 development cases are 10% of what is left, 10 to 30: the last ones of the same seeded order, or the provider's
-training split. Cases left out of a pool are named in the draw's `held_out`, so the draw stays reproducible. A
-dataset whose split grew kept the cases drawn first. Where subjects must be paired (Mindboggle-101, AFIDs), they are
-sorted the same way and paired two by two. Development checksums are recorded too (`checksums_development.json`), and
-`fidopt tune` compares settings on them across a family of datasets (`datasets/families.json`).
+training split. Cases left out of a pool are named in the draw's `held_out`, so the draw stays reproducible. A dataset
+whose split grew kept the cases drawn first. Six datasets hold the cases drawn as a fixed list, their strata,
+replayed, no longer giving them back (AutoPETCT, AutoPSMA, MultimodalHC_MRCT, MultimodalHC_PETCT_Syn, PigCardiacCT,
+VerSe): their descriptors keep the draw's seed and count without its strata. Where subjects must be paired
+(Mindboggle-101, AFIDs), they are sorted the same way and paired two by two. Development checksums are recorded too
+(`checksums_development.json`), and `fidopt tune` compares settings on them across a family of datasets
+(`datasets/families.json`).
 
 **No image twice.** No subject is in two datasets, across all three tasks, nor in both the test and development cases
 of one. When another task needs the same images, the dataset is derived (`"from"`) instead of copied: it takes its
@@ -72,7 +75,11 @@ publishes what would let a method learn it (the generator of a synthetic deforma
 anatomy), and leaves room (no registration under a Dice of 0.8, or a landmark error several times the truth's own).
 A dataset that misses a check is ranked apart, never dropped: the corpus makes it a truth instead and grades it.
 
-- Labels from a public segmentation network run on the images: graded `automatic`.
+- Labels from a public segmentation network run on the images: graded `automatic`. Those the corpus makes itself
+  (`datasets/segment.py`) are, for the development cases, the maps of the network's KonfAI port, checked by the voxel
+  count of each label within 2% and not by their bytes, since the port does not give the same bytes on every
+  machine. The test cases' maps were made earlier by the authors' own tools (by the port already for the SynthRAD
+  sets) and are kept as recorded until they are made again with the port, the rows on them scored again.
 - A known deformation (`"warp"`) for two images aligned by construction, such as two contrasts of one session: the
   moving side goes through a smooth, one-to-one deformation drawn once per case; labels follow it and landmark pairs
   are drawn inside the body. The truth is exact but the deformation is ours: graded `synthetic`. How it is drawn is
