@@ -220,11 +220,9 @@ const pages = {
     // opens the viewer on that result), then what the data is
     const lines = ranked(name);
     const about = () => {
-      const truth = set.truth.labels_about ?? (typeof set.truth.labels === "string" ? set.truth.labels : "") ?? "";
       const dev = set.development?.length ? `<details class="notes"><summary>${noun(name, set.development.length)} for tuning, never tested</summary><p class="small">${esc(set.development.join(", "))}</p></details>` : "";
       return `<section id="data"><h2>About the data</h2><div class="about">${D.thumbs.includes(name) ? `<a class="shot"${viewAttrs(name)}><img src="thumbs/${esc(name)}.webp" alt="The first test case of ${esc(set.title)}"><div><b>The first test case</b><span>Click to look at every case.</span></div></a>` : ""}
-        ${facts([[`Test ${NOUN[set.task]}s`, esc(set.split)], ["Truth", `${grades(name)} ${esc([truth, set.truth.landmarks, set.truth.target].filter(Boolean).join(" "))}`],
-          ["Source", links(set.origin)], ["Licence", esc(set.licence ?? set.access ?? "")]])}</div>${dev}</section>`;
+        ${facts([[`Test ${NOUN[set.task]}s`, esc(set.split)], ["Source", links(set.origin)], ["Licence", esc(set.licence ?? set.access ?? "")]])}</div>${dev}</section>`;
     };
     return head + sections(`${notesBox(notesOf(name), true)}<section><h2>Leaderboard</h2>${lines.length ? orderedBy(name) + answer(lines, name) : ""}
           <div id="results" style="display:flex;flex-direction:column;gap:12px">${resultsTable(name)}</div></section>${challengeTables(name)}

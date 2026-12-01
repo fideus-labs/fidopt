@@ -243,9 +243,8 @@ const PLACES_LEGEND = `<div class="legend"><span><i style="background:var(--acce
 // KonfAI Scout's reports on a method's results of a dataset, or on one of its cases: a
 // result is read once a structure, so a case may have several.
 const readBy = (dataset, method, name) => (D.scout ?? []).filter(r => r.dataset === dataset && r.method === method && (name == null || r.case === name));
-// The same reports over several datasets: a leaderboard's (`scope`: its name, a dataset's, or datasets joined by +).
-const scopeOf = scope => !scope || scope === "all" ? null : TRACKS[scope] ? TRACKS[scope].datasets : scope.split("+").filter(d => SETS[d]);
-const readOn = (scope, method) => { const sets = scopeOf(scope); return (D.scout ?? []).filter(r => (!sets || sets.includes(r.dataset)) && (!method || r.method === method)); };
+// The same reports over a ranking's datasets (`scope`: a dataset, or datasets joined by +).
+const readOn = (scope, method) => (D.scout ?? []).filter(r => scope.split("+").includes(r.dataset) && (!method || r.method === method));
 // What Scout made of a method's results there, under the method's name in a dataset's table: it opens the reports.
 const inspected = (scope, method) => { const read = readOn(scope, method), bad = read.filter(r => r.verdict === "defective").length;
   return !read.length ? "" : `<a class="read${bad ? " found" : ""}" href="#/method/${esc(base(method))}/scout" title="KonfAI Scout, a vision model, read ${read.length} of its results here and calls ${bad} defective: read what it wrote">`

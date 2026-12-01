@@ -440,8 +440,10 @@ function scoutOnMethod(name) {
 // ranks; then its audit, guided by what KonfAI Scout flags: the remarks that blame it to judge, the cases to correct
 // first (drawFixFirst adds those a reader's answer moved to it), a correction to send, and the corrections proposed.
 function truthSection(name, part) {
-  const read = SCOUT.filter(r => r.dataset === name), n = REMARKS.filter(r => SIDES.dataset(r, name)).length;
-  return `<section id="truth"><h2>The truth <span class="dim">What results are checked against, its versions, and where it may be wrong.</span></h2>${versionsOf(name)}`
+  const read = SCOUT.filter(r => r.dataset === name), n = REMARKS.filter(r => SIDES.dataset(r, name)).length, {truth} = SETS[name];
+  const what = [truth.labels_about ?? (typeof truth.labels === "string" ? truth.labels : ""), truth.landmarks, truth.target].filter(Boolean).join(" ");
+  return `<section id="truth"><h2>The truth <span class="dim">What results are checked against, its versions, and where it may be wrong.</span></h2>`
+    + `<p>${grades(name)} ${esc(what)}</p>${versionsOf(name)}`
     + `<h3>Is it right? <span class="dim">Guided by KonfAI Scout, a vision model that reads every result.</span></h3>`
     + `<p class="small">${!read.length ? "KonfAI Scout has read no result of this dataset yet."
       : `KonfAI Scout read ${read.length} result${read.length > 1 ? "s" : ""} here and wrote ${n} remark${n === 1 ? "" : "s"} that blame${n === 1 ? "s" : ""} the truth rather than the method.`
