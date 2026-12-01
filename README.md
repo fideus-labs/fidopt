@@ -215,16 +215,15 @@ A registration app runs like the IMPACT-Reg presets:
 
 ```bash
 git clone https://github.com/fideus-labs/fidopt && cd fidopt
-python3 -m venv .venv && .venv/bin/pip install -e .
-# or the versions the tests run on, CPU PyTorch: .venv/bin/pip install -r requirements.txt && .venv/bin/pip install --no-deps -e .
+pixi install                            # the environment pixi.lock holds (https://pixi.sh); then `pixi shell`
 export FIDOPT_DATA=/path/to/corpus      # built from the original datasets, see CONTRIBUTING.md
 fidopt verify                           # checks the corpus against the repository's checksums
 
-methods/konfai_app/setup.sh             # KonfAI and konfai-apps, which run every app
-konfai-apps infer fideus-labs/fidopt-registration:ConvexAdam_MIND -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0
+methods/konfai_app/setup.sh             # KonfAI and konfai-apps, which run every app (outside `pixi shell`)
+methods/konfai_app/venv/bin/konfai-apps infer fideus-labs/fidopt-registration:ConvexAdam_MIND -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0
 fidopt run konfai_app@ConvexAdam_MIND L2R_OASIS   # the same app on every test pair, scored
 fidopt table --track lung-ct            # prints a leaderboard
-fidopt site site/ --serve 8090          # the leaderboards as a website, with an image viewer
+pixi run serve                          # the leaderboards as a website on :8090, with an image viewer
 ```
 
 Already have results? `fidopt score my_method Lung250M --outputs /path/to/fields` scores them directly: fields, label
