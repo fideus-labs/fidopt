@@ -59,8 +59,7 @@ const AIM = {registration: "accuracy", segmentation: "how well the outlines matc
 const FAILS = {registration: "A failed pair counts as not registered.", segmentation: "A failed case counts as an empty label map.",
                synthesis: "No image stands in for a failed case: the line is incomplete and not ranked."};
 // What keeps a line off a ranking, in a few words.
-const why = (d, l) => l.tier === 2 ? "challenge settings" : l.apart ? l.apart : l.failed === l.of ? `failed on every ${NOUN[SETS[d].task]}`
-  : l.cases < l.of ? `${l.cases} of ${noun(d, l.of)}` : "";
+const why = (d, l) => l.tier === 2 ? "challenge settings" : l.apart ? l.apart : l.cases < l.of ? `${l.cases} of ${noun(d, l.of)}` : "";
 const notRanked = items => !items.length ? "" : `<details class="more"><summary>${items.length} method${items.length > 1 ? "s" : ""} not ranked here yet</summary>`
   + `<div class="read">${list(items)}</div></details>`;
 
@@ -239,7 +238,7 @@ const PLACES_LEGEND = `<div class="legend"><span><i style="background:var(--acce
   + `<span><i><b style="display:block;width:5px;height:5px;border-radius:50%;background:var(--bad)"></b></i> some cases failed</span></div>`;
 
 // A dataset's results: grouped by what the numbers say, no registration under them; apart, the results run with a
-// challenge's settings, and folded, those that are not ranked (pairs still missing, a failure everywhere). An older
+// challenge's settings, and folded, those that are not ranked (pairs still missing). A line that failed everywhere is not on the site (site.py). An older
 // run of a method, once a later one is ranked, is not shown: a board says where a method stands, not where it stood.
 // KonfAI Scout's reports on a method's results of a dataset, or on one of its cases: a
 // result is read once a structure, so a case may have several.
@@ -260,7 +259,7 @@ function resultsTable(name) {
   const set = SETS[name], lines = set.board, main = mainMetric(name), skipped = set.unranked || [], reg = set.task === "registration", word = NOUN[set.task];
   const others = Object.keys(METRIC).filter(k => k !== main && k !== "sdlogj" && lines.some(l => l[k] != null));
   const top = lines.filter(l => l.rank != null), tuned = lines.filter(l => l.tier === 2), apart = lines.filter(l => l.apart && l.tier !== 2);
-  const older = l => l.cases === l.of && l.failed < l.of;  // whole and unranked: a later run of the method holds its place
+  const older = l => l.cases === l.of;  // whole and unranked: a later run of the method holds its place
   const rest = lines.filter(l => l.rank == null && l.tier !== 2 && !l.apart && l.method !== "identity" && !older(l)), reference = zero(name);
   const machines = [...new Set(top.map(l => l.machine))], short = m => (D.machines[m]?.title ?? m).split(/[ ,]/)[0];
   const firstImage = method => set.cases.find(pair => seen(name, pair, method));
@@ -281,8 +280,7 @@ function resultsTable(name) {
     l.apart && tag(l.apart, "warn", l.apart === "unofficial" ? "Brought to the benchmark and checked to run; the maintainers have not accepted it yet: shown, ranked nowhere."
       : "Its licence, or the licence of the data it learnt from, is not among the open ones: shown, ranked nowhere."),
     l.coverage && l.coverage[0] < l.coverage[1] && tag(`${l.coverage[0]} of ${l.coverage[1]} structures`, "", "Scored on the structures it writes; the dataset's others are left out of its score, not counted at 0."),
-    l.failed === l.of && tag(`failed on every ${word}`, "bad", reg ? "No result on any pair: it carries the values of no registration and is not ranked." : "No result on any case: not ranked."),
-    l.failed && l.failed < l.of && tag(`${l.failed} failed`, "bad", failTip),
+    l.failed && tag(`${l.failed} failed`, "bad", failTip),
     l.notes.length && tag("note", "warn", l.notes.map(n => n.note).join(" ")),
   ].filter(Boolean).join("");
   const row = byMachine => l => {
@@ -319,7 +317,7 @@ function resultsTable(name) {
 
 // A Learn2Reg task: the same results with the challenge's own measures, and what the challenge published.
 function challengeTables(name) {
-  const set = SETS[name], lines = set.board.filter(l => l.official && l.cases === l.of && l.failed < l.of), out = set.published;
+  const set = SETS[name], lines = set.board.filter(l => l.official && l.cases === l.of), out = set.published;
   if (!set.official) return "";
   const keys = ["DSC", "HD95", "TRE", "SDlogJ"].filter(k => lines.some(l => l.official[k]) || out?.rows.some(r => r[k] != null));
   const head = `<thead><tr><th>Method</th>${keys.map(k => `<th class="n">${k}</th>`).join("")}</tr></thead>`;
