@@ -672,6 +672,38 @@ def test_a_run_interrupted_under_other_settings_is_not_resumed():
     assert work_folder("m", "x", "d", {"set": ["a=1"]}) != work_folder("m", "x", "d", {"set": ["a=2"]})
 
 
+def test_a_configuration_that_failed_on_every_case_is_shown_failed_and_placed_last():
+    """Its line's mean is the unregistered pair's (tables.line), not a score of its own: a tuning's board says "failed"
+    in its place, no rank places it above a configuration that ran, and one that failed on some cases says how many."""
+    import contextlib, io, tempfile
+    from fidopt import run as runner, tune
+    saved = tune.family, tune.pairs_of, tune.descriptor, tune.tables.load, tables.descriptor, runner.applies, runner.run, runner.app
+    pairs = ["d1", "d2"]
+    rows = {("identity", "none"): {c: {"case": c, "dice": 0.6} for c in pairs},
+            ("m", "broken"): {c: {"case": c, "error": "no such preset"} for c in pairs},
+            ("m", "half"): {"d1": {"case": "d1", "dice": 0.9}, "d2": {"case": "d2", "error": "out of memory"}},
+            ("m", "good"): {c: {"case": c, "dice": 0.7} for c in pairs}}
+    spec = {"development": pairs, "cases": ["t1"]}
+    tune.family, tune.pairs_of = lambda name: ["x"], lambda dataset: pairs
+    tune.descriptor = tables.descriptor = lambda dataset: spec
+    tune.tables.load = lambda dataset, cases=None: {k: {c: r for c, r in v.items() if c in cases} for k, v in rows.items()}
+    runner.applies, runner.run, runner.app = (lambda method, dataset: True), (lambda *given, **named: None), (lambda method: None)
+    environment, printed = dict(os.environ), io.StringIO()
+    with tempfile.TemporaryDirectory() as folder:
+        os.environ["FIDOPT_DEV"] = folder
+        try:
+            with contextlib.redirect_stdout(printed):
+                summary = tune.tune({label: {"method": "m"} for label in ("broken", "half", "good")}, "family", "cpu", 1.0)
+        finally:
+            tune.family, tune.pairs_of, tune.descriptor, tune.tables.load, tables.descriptor, runner.applies, runner.run, runner.app = saved
+            os.environ.clear()
+            os.environ.update(environment)
+    assert summary["order"][-1] == "broken" and "rank" not in summary["boards"]["x"]["broken"], summary["order"]
+    shown = {line.split()[0]: line for line in printed.getvalue().splitlines() if line.strip()}
+    assert "failed" in shown["broken"] and "0.600" not in shown["broken"], shown["broken"]  # not the unregistered 0.6 as its own
+    assert "failed 1/2 on x" in shown["half"] and "failed" not in shown["good"], shown
+
+
 def test_tuning_leaves_out_what_cannot_run_and_says_so():
     import tempfile
     from fidopt import run as runner, tune
@@ -1434,6 +1466,20 @@ def test_the_repository_is_consistent():
         assert note["method"].partition("@")[0] in methods and note["dataset"] in datasets() and note["note"], note
     for machine in (REPOSITORY / "results").iterdir():
         assert not machine.is_dir() or machine.name in ("none", "submitted") or (machine / "machine.json").exists(), machine
+
+
+def test_konfai_and_its_apps_are_pinned_at_one_commit():
+    """The evaluator (konfai, in [project]) and its apps package (konfai-apps, in [tool.pixi]) move together."""
+    import tomllib
+    manifest = tomllib.loads((REPOSITORY / "pyproject.toml").read_text())
+    konfai = next(d for d in manifest["project"]["dependencies"] if d.startswith("konfai["))
+    apps = manifest["tool"]["pixi"]["pypi-dependencies"]["konfai-apps"]
+    assert konfai.endswith(f"{apps['git']}@{apps['rev']}"), (konfai, apps)
+
+
+def test_the_geometry_segmenter_imports():
+    """segmentation_models_pytorch imports torchvision, whose operators load only on the torch they were built for."""
+    import segmentation_models_pytorch  # noqa: F401
 
 
 def test_the_evaluation_takes_the_blocks_a_truth_allows_and_names_the_rows():
