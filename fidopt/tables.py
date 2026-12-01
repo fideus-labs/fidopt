@@ -18,7 +18,7 @@ import json
 import numpy as np
 from scipy import stats
 
-from . import published
+from . import published, truth
 from .corpus import REPOSITORY, admitted, apart_reason, descriptor, results, task, tracks
 
 NOTES = REPOSITORY / "results" / "notes.json"
@@ -34,12 +34,17 @@ MAIN = ("dice", "tre", "hd95", "mae", "psnr", "ssim")
 
 def load(dataset: str, cases: list[str] | None = None) -> dict[tuple[str, str], dict[str, dict]]:
     """{(method, machine): {case: row}} for the dataset's test cases, or for ``cases``: the published rows
-    (published.py), with this machine's own over them."""
-    wanted = set(descriptor(dataset)["cases"] if cases is None else cases)
+    (published.py), with this machine's own over them, those scored against the truth's ranked version (truth.py)."""
+    info = descriptor(dataset)
+    wanted = set(info["cases"] if cases is None else cases)
     out = {key: {case: row for case, row in rows.items() if case in wanted} for key, rows in published.rows(dataset).items()}
     for path in sorted(results().glob(f"*/*/{dataset}.json")):
         key = (path.parent.name, path.parent.parent.name)
         out[key] = {**out.get(key, {}), **{row["case"]: row for row in json.loads(path.read_text()) if row["case"] in wanted}}
+    # the rows of one version of the truth: a leaderboard compares results scored against the same truth
+    if truth.versions(info):
+        version = truth.ranked(info, [row for rows in out.values() for row in rows.values()])
+        out = {key: {case: row for case, row in rows.items() if truth.of(row, info) == version} for key, rows in out.items()}
     return {key: rows for key, rows in sorted(out.items(), key=lambda line: f"{line[0][1]}/{line[0][0]}") if rows}
 
 

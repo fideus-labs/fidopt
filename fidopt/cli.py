@@ -188,6 +188,11 @@ def main() -> None:
     p.add_argument("--avoid", type=Path, metavar="FILE",
                    help="with --development: cases that may not become development, one a line (a test patient's other scans)")
 
+    p = commands.add_parser("truth", help="Add a version to a dataset's truth, as the corpus publishes a new state of it (a UUIDv7).")
+    p.add_argument("dataset", type=dataset_name, metavar="DATASET")
+    p.add_argument("--what", required=True, help="what changed: the provider's release, a seed, the corrections it takes")
+    p.add_argument("--correction", action="append", default=[], metavar="URL", help="a correction pull request it takes (repeatable)")
+
     p = commands.add_parser("verify", help="Check the corpus against the repository's checksums.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset")
     p.add_argument("--dev", action="store_true", help="the development pairs in $FIDOPT_DEV instead")
@@ -418,6 +423,9 @@ def main() -> None:
         info[key] = development(a.dataset, pool, a.development, avoid) if a.development else draw(a.dataset, pool)
         (REPOSITORY / "datasets" / a.dataset / "dataset.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
         print(*info[key], sep="\n")
+    elif a.command == "truth":
+        from .truth import add
+        print(json.dumps(add(a.dataset, a.what, a.correction)))
     elif a.command == "verify":
         from .build import verify
         if a.dev:
