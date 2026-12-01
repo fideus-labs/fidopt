@@ -1255,6 +1255,12 @@ def test_scout_sees_every_case_with_its_truth_and_its_scores():
         found = seen("test", "Synth", ["t1", "d1"])
         assert found["t1"][0] == found["d1"][0] == {"source", "synthetic", "mask", "target"}
         assert (top / "results/box/m/Organs.scout/t1__fixed/counts.json").exists()
+        # a reader's view that cannot be drawn never costs the inspection: its counts are kept, the case is not run again
+        with mock.patch.dict(os.environ, FIDOPT_DATA=f"{folder}/test", FIDOPT_DEV=f"{folder}/dev"), \
+                mock.patch.object(scout, "readers", mock.Mock(side_effect=ValueError("a box outside the image"))):
+            cases = corpus.cases("Synth", ["t1"])
+            done = scout.inspect_outputs("Synth", {case: top / "out.nii.gz" for case in cases}, rows, "undrawn", "box", "a config")
+            assert (done / cases[0].slug / "counts.json").exists()
     with mock.patch.dict(sys.modules, konfai_scout=None):
         try:
             scout.config("mock", False, 40, None)
