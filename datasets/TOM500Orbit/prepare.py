@@ -1,10 +1,12 @@
 """TOM500, orbital MRI of patients with thyroid eye disease: one folder a patient, from TOM500.zip of figshare
 (doi.org/10.6084/m9.figshare.27133389.v1).
 
-    python prepare.py SOURCE OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is TOM500.zip (2.5 GB) or its URL (https://ndownloader.figshare.com/files/49499655), from which only the cases
-asked for are read (by default all 500). A case is named by its patient's id, the archive's file name.
+TOM500.zip (2,475,817,763 bytes, https://ndownloader.figshare.com/files/49499655) is read from figshare by HTTP range
+requests, without an account, only the cases asked for, nothing to RAW: its size is checked against the one pinned and
+zipfile checks each member's CRC. A case is named by its patient's id, the archive's file name; the pool is the 500.
 
 The archive holds TOM500/train (400 patients) and TOM500/val (100), each with image/<id>.nii.gz, the coronal
 T2-weighted image, and label/<id>.nii.gz, its label map: 1 superior rectus and levator palpebrae superioris complex,
@@ -18,8 +20,9 @@ label. ignore.nii.gz takes those slices out of the scoring, orbit by orbit, sinc
 slice or two before the other: the image is cut at the middle column of the labels' extent, between the two orbits
 (the columns run from the patient's right to the left), and in each half the slices before its first labelled slice
 and after its last are ignored. No labelled voxel lies in it.
-Needs SimpleITK and numpy, and requests for the URL.
+Needs SimpleITK, numpy and requests.
 """
+import json
 import sys
 from pathlib import Path
 
@@ -29,14 +32,24 @@ import SimpleITK as sitk
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
 
-source, out = sys.argv[1], Path(sys.argv[2])
-archive = open_zip(source)
+URL, SIZE = "https://ndownloader.figshare.com/files/49499655", 2475817763
+
+archive = open_zip(URL, expires=5)  # figshare's signed links last 10 s
+if archive.fp.raw.size != SIZE:
+    raise SystemExit("TOM500.zip is not the archive pinned")
 files = {}  # id -> {"image": member, "label": member}
 for name in archive.namelist():
     parts = name.split("/")  # TOM500/<split>/<image|label>/<id>.nii.gz
     if len(parts) == 4 and parts[3].endswith(".nii.gz"):
         files.setdefault(parts[3][:-len(".nii.gz")], {})[parts[2]] = name
-for case in sys.argv[3:] or sorted(files):
+if sys.argv[1] == "--pool":
+    for case in files:
+        (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
+out = Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+for case in sys.argv[3:] or info["cases"] + info["development"]:
     folder = out / case
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "image.nii.gz").write_bytes(archive.read(files[case]["image"]))

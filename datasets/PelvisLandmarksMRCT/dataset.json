@@ -94,7 +94,7 @@
   "P09"
  ],
  "source": {
-  "prepare": "../PelvisLandmarksCT/prepare.py",
+  "prepare": "prepare.py",
   "layout": {
    "fixed": "fixed_MR.nii.gz",
    "moving": "moving_CT.nii.gz",

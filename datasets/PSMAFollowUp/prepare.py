@@ -1,35 +1,39 @@
 """PSMA-PET-CT-Lesions, follow-up: one folder a patient, his first two studies, from TCIA (doi.org/10.7937/r7ep-3x37).
 
-    python prepare.py RAW OUT [PATIENT ...]                         the two CTs and the lesions
-    TOTALSEG/venv/bin/python prepare.py --labels OUT PATIENT ...    then the organs on both CTs, and the lesions linked
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --labels OUT [CASE ...]   then the organs on both CTs, and the lesions linked
 
 RAW receives the series from the NBIA API, which needs no account (the collection's version 2, CC BY 4.0), one folder a
-series, as ../AutoPSMA/prepare.py fetches and reads them; the patients are the descriptor's test and development cases,
-or the ones named. The first study is the fixed side, the second the moving one. In each patient folder of OUT:
+series, as ../AutoPSMA/prepare.py fetches and reads them: the two CTs and the lesions. The first study is the fixed
+side, the second the moving one. The pool is the 77 patients the descriptor's strata list by the first study's scanner,
+those outside AutoPSMA whose first two studies both hold at least ten lesions, less three whose lesions the rule below
+could not link: counting and linking the lesions reads the SEGs, so the list is the descriptor's rather than redrawn
+from the API. In each patient folder of OUT:
 
 - fixed_CT.nii.gz, moving_CT.nii.gz: each study's CT in Hounsfield units, the GE scanner's -3024 around the
   reconstructed circle set to air (-1024), as in AutoPSMA.
 - fixed_lesions_PET.nii.gz, moving_lesions_PET.nii.gz: each study's SEG, 1 inside, on its PET's grid.
 
-The second step runs TotalSegmentator (task total) on each CT in overlapping parts along the body, as
-../LongitudinalCT/prepare.py does (fixed_labels.nii.gz, moving_labels.nii.gz), then links the lesions, which the SEGs
-do not identify. A lesion is a 26-connected component of a SEG. Its structure is the TotalSegmentator label holding
-the largest share of its PET voxels, if that share is a quarter or more (a vertebra, a rib, a hip bone, the
-sternum...), none otherwise; its position is its offset from the centre of that structure on the same study's CT. Two
-lesions, one a study, are linked when they share a structure whose volume differs by no more than 10% between the two
-CTs (more means one field of view or defaced box cuts it, or the network read it otherwise: its centre is no common
-reference), their offsets are mutual nearest neighbours within 10 mm, and no other lesion of that structure, on either
-study, comes within twice their distance. A bone does not deform: a lesion that stays in place keeps its offset in it.
-The link compares no image and uses no registration. Lesions in no structure (lymph nodes), lesions a neighbour of the
-same bone makes ambiguous, and lesions that appeared, disappeared, merged or split stay unlinked. Written for the
-linked lesions, in the same order on both sides:
+The second step runs TotalSegmentator (task total) on each CT through ../segment.py, its KonfAI app
+(fixed_labels.nii.gz, moving_labels.nii.gz; the test cases' recorded ones in overlapping parts along the body, as
+../LongitudinalCT/prepare.py says), then links the lesions, which the SEGs do not identify. A lesion is a 26-connected
+component of a SEG. Its structure is the TotalSegmentator label holding the largest share of its PET voxels, if that
+share is a quarter or more (a vertebra, a rib, a hip bone, the sternum...), none otherwise; its position is its offset
+from the centre of that structure on the same study's CT. Two lesions, one a study, are linked when they share a
+structure whose volume differs by no more than 10% between the two CTs (more means one field of view or defaced box cuts
+it, or the network read it otherwise: its centre is no common reference), their offsets are mutual nearest neighbours
+within 10 mm, and no other lesion of that structure, on either study, comes within twice their distance. A bone does not
+deform: a lesion that stays in place keeps its offset in it. The link compares no image and uses no registration.
+Lesions in no structure (lymph nodes), lesions a neighbour of the same bone makes ambiguous, and lesions that appeared,
+disappeared, merged or split stay unlinked. Written for the linked lesions, in the same order on both sides:
 
 - fixed_landmarks.csv, moving_landmarks.csv: the centre of each linked lesion, the mean of its PET voxels' centres,
   in mm (LPS); not written when nothing links.
 - fixed_lesion.nii.gz, moving_lesion.nii.gz: the linked lesions on their own CT's grid (nearest neighbour through
   the scanner's frame), lesion k holding label k on both sides; the unlinked ones are left out.
 
-Needs pydicom, SimpleITK and numpy (the TotalSegmentator environment, ../segment_setup.sh, has them).
+Needs pydicom, SimpleITK and numpy, and konfai-apps for the second step.
 """
 import importlib.util
 import json
@@ -123,12 +127,15 @@ def link(out: Path, patient: str) -> None:
     print(patient, len(xf), "and", len(xm), "lesions,", len(pairs), "linked", flush=True)
 
 
-if __name__ == "__main__":  # TotalSegmentator starts worker processes, which import this file again
+if __name__ == "__main__":
+    info = json.loads((HERE / "dataset.json").read_text())
     if sys.argv[1] == "--labels":
-        out, patients = Path(sys.argv[2]), sys.argv[3:]
-        sibling("LongitudinalCT").labels(out, patients)
+        from segment import labels
+        out, patients = labels(HERE, "total", {"fixed": "fixed_CT.nii.gz", "moving": "moving_CT.nii.gz"})
         for patient in patients:
             link(out, patient)
+    elif sys.argv[1] == "--pool":
+        for patient in set().union(*info["draw"]["strata"].values()):
+            (Path(sys.argv[2]) / patient).mkdir(parents=True, exist_ok=True)
     else:
-        info = json.loads((HERE / "dataset.json").read_text())
         prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] or info["cases"] + info["development"])

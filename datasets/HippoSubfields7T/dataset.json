@@ -59,6 +59,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "t2w.nii.gz",
    "labels": "subfields.nii.gz"

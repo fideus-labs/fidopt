@@ -9,8 +9,8 @@ z-stack (the source) and its nucleus fluorescence (the target), from the paper's
 The data come as the provider's train and test sets of single-channel PNGs (train_single_channel_images,
 test_single_channel_images), one file a channel and plane of a well: <lab>/<condition>/lab-...,well-<well>,....png. A
 case is a well, named <condition>_<well>: the test cases are the provider's 17 test wells, the development cases come
-from its 119 training wells. Each file is read at the object generation source.json pins and checked against its MD5,
-and kept in RAW under its name in the bucket.
+from its 119 training wells. Each file is read at the object generation source.json pins (for another well, the one
+the bucket lists) and checked against its MD5, and kept in RAW under its name in the bucket.
 
 - transmitted.nii.gz, the source: z_depth-6, the middle of the well's 13 transmitted-light planes (bright field,
   phase contrast or DIC by condition), 16-bit grey, as delivered;
@@ -101,8 +101,11 @@ elif sys.argv[1] == "--pool":
     for case in wells("train"):
         (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
 else:
-    raw, out, pins = Path(sys.argv[1]), Path(sys.argv[2]), json.loads(SOURCE.read_text())
+    raw, out, pins, listed = Path(sys.argv[1]), Path(sys.argv[2]), json.loads(SOURCE.read_text()), {}
     for case in names(sys.argv[3:]):
+        if case not in pins:  # not pinned: its objects as the bucket lists them, generation and MD5
+            listed = listed or wells("train")
+            pins[case] = listed[case]
         images = {r: sitk.ReadImage(str(fetch(raw, item))) for r, item in pins[case].items()}
         source, target = images["transmitted"], images["nucleus"]
         assert source.GetSize() == target.GetSize() and source.GetNumberOfComponentsPerPixel() == target.GetNumberOfComponentsPerPixel() == 1, case

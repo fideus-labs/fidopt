@@ -1,13 +1,15 @@
 """Stroke Outcome Optimization Project (OpenNeuro ds004889, version 1.1.2): one folder a patient, read file by file
 from OpenNeuro's public S3 bucket (https://s3.amazonaws.com/openneuro.org/ds004889/), without an account.
 
-    python prepare.py OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-A case is a patient, named as the dataset names it (sub-110). By default, the 1,449 patients of the pool: the 1,451
-with a mask of the acute lesion (derivatives/lesion_masks/sub-<n>/dwi/sub-<n>_space-TRACE_desc-lesionAcute_mask.nii.gz)
-less two whose ADC map is not on its trace image's grid (sub-235 and sub-1233) and, since 2026-10-19, twelve who
-may be a subject of the corpus's ChronicStrokeT2 (MAYBE_IN_ARC). Uses the standard library, numpy and
-SimpleITK.
+A case is a patient, named as the dataset names it (sub-110). The pool, listed from the bucket, is 1,437 patients:
+the 1,451 with a mask of the acute lesion
+(derivatives/lesion_masks/sub-<n>/dwi/sub-<n>_space-TRACE_desc-lesionAcute_mask.nii.gz) less two whose ADC map is not
+on its trace image's grid (sub-235 and sub-1233) and, since 2026-10-19, twelve who may be a subject of the corpus's
+ChronicStrokeT2 (MAYBE_IN_ARC). A case's three files are downloaded to RAW/<case>/ (trace.nii.gz, adc.nii.gz,
+mask.nii.gz). Uses the standard library, numpy and SimpleITK.
 
 image.nii holds the two diffusion images of the patient as one image of two components a voxel, in the order of
 "channels": the trace-weighted image at b=1000 (dwi/sub-<n>_rec-TRACE_dwi.nii.gz), then the ADC map
@@ -22,6 +24,7 @@ Left out: the T1 and the FLAIR, which lie on other grids; the masks of the chron
 patients) and the combined masks (desc-lesion); the five patients who have a chronic mask only (sub-11, sub-251,
 sub-1311, sub-1613, sub-1724).
 """
+import json
 import re
 import sys
 import urllib.parse
@@ -59,18 +62,24 @@ def volume(path: Path) -> sitk.Image:
     return image[:, :, :, 0] if image.GetDimension() == 4 else image
 
 
-out = Path(sys.argv[1])
-cases = sys.argv[2:] or pool()
+if sys.argv[1] == "--pool":
+    for name in pool():
+        (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+cases = sys.argv[3:] or info["cases"] + info["development"]
 if set(cases) & LEFT_OUT:
     raise SystemExit(f"left out (see the docstring): {sorted(set(cases) & LEFT_OUT)}")
 for case in cases:
     folder = out / case
-    (folder / "raw").mkdir(parents=True, exist_ok=True)
+    folder.mkdir(parents=True, exist_ok=True)
+    (raw / case).mkdir(parents=True, exist_ok=True)
     files = {"trace": f"ds004889/{case}/dwi/{case}_rec-TRACE_dwi.nii.gz", "adc": f"ds004889/{case}/dwi/{case}_rec-ADC_dwi.nii.gz",
              "mask": f"{MASKS}{case}/dwi/{case}_space-TRACE_desc-lesionAcute_mask.nii.gz"}
     for name, key in files.items():
-        urllib.request.urlretrieve(BUCKET + key, folder / "raw" / f"{name}.nii.gz")
-    trace, adc, mask = (volume(folder / "raw" / f"{name}.nii.gz") for name in files)
+        urllib.request.urlretrieve(BUCKET + key, raw / case / f"{name}.nii.gz")
+    trace, adc, mask = (volume(raw / case / f"{name}.nii.gz") for name in files)
     for name, other in (("ADC map", adc), ("mask", mask)):
         assert other.GetSize() == trace.GetSize() and np.allclose(other.GetOrigin(), trace.GetOrigin(), atol=0.01) and \
             np.allclose(other.GetSpacing(), trace.GetSpacing(), atol=1e-3) and \
@@ -82,7 +91,4 @@ for case in cases:
     assert sitk.GetArrayViewFromImage(lesion).any(), f"{case}: an empty mask"
     lesion.CopyInformation(trace)
     sitk.WriteImage(lesion, str(folder / "lesion.nii.gz"), True)
-    for name in files:
-        (folder / "raw" / f"{name}.nii.gz").unlink()
-    (folder / "raw").rmdir()
     print(case, flush=True)

@@ -1,16 +1,19 @@
 """Vestibular-Schwannoma-SEG, contrast-enhanced T1 to T2: one folder a patient, from TCIA (doi.org/10.7937/TCIA.9YTJ-5Q73).
 
-    python prepare.py RAW OUT [VS-SEG-<nnn> ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Each patient had a contrast-enhanced T1 (ceT1) and a high-resolution T2 (hrT2) in one Gamma Knife session, the head
 fixed in a Leksell frame. The collection gives, for each patient, the transform between the two images that the
 planning software (Leksell GammaPlan) computed from the frame's fiducials (registration_matrices/vs_gk_<n>_t1/
 inv_T1_LPS_to_T2_LPS.tfm: an ITK affine transform that sends a point of the T2, in mm, LPS, to its point in the T1).
 
-RAW holds, or receives from TCIA's site, the collection's archives of contours (16 MB, read only for the UIDs of each
-patient's two series) and of transforms (0.3 MB), and receives the series from the NBIA API, which needs no account
-(CC BY 4.0), one folder a series. The patients are the ones named, or the 234 whose two series are on NBIA; the
-descriptor leaves out the 20 the corpus's VestibularSchwannoma holds. In each patient folder of OUT:
+A case is a patient, VS-SEG-<nnn>. The collection's archives of contours (16 MB, read only for the UIDs of each
+patient's two series) and of transforms (0.3 MB) are read from RAW when they are there, otherwise from TCIA's site by
+HTTP ranges, each member checked against its CRC-32; RAW receives the series from the NBIA API, which needs no account
+(CC BY 4.0), one folder a series. The pool is the 234 patients whose two series are on NBIA (the contours, read whole
+for it, give the UIDs); the descriptor's draw holds out the 23 the corpus's VestibularSchwannoma holds. In each patient
+folder of OUT:
 
 - T2.nii.gz: the hrT2 as read by SimpleITK (GDCM), its values and its grid unchanged: the target.
 - T1.nii.gz: the ceT1 read the same way and brought onto the T2's grid through the provider's transform, by linear
@@ -21,10 +24,12 @@ descriptor leaves out the 20 the corpus's VestibularSchwannoma holds. In each pa
 
 Slices of two orientations or unevenly spaced stop the script. Needs pydicom, SimpleITK, numpy and requests.
 """
+import io
 import json
 import re
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -65,18 +70,29 @@ def head(source: sitk.Image, field: sitk.Image) -> sitk.Image:
     return sitk.Cast(filled & field, sitk.sitkUInt8)
 
 
-def main(raw: Path, out: Path, names: list[str]) -> None:
-    contours, matrices = (open_zip(raw / name if (raw / name).exists() else SITE + name) for name in (CONTOURS, MATRICES))
-    uids = {}  # patient -> {"t1": uid, "t2": uid}
+def series_uids(contours, names: list[str] | None = None) -> dict[str, dict[str, str]]:
+    """patient -> {"t1": uid, "t2": uid}, of the patients named or of every one."""
+    uids = {}
     for item in contours.namelist():
         match = re.fullmatch(r"contours/vs_gk_(\d+)_(t[12])/contours.json", item)
         if match and (not names or f"VS-SEG-{int(match[1]):03d}" in names):
             uids.setdefault(f"VS-SEG-{int(match[1]):03d}", {})[match[2]] = json.loads(contours.read(item))[0]["MR_SeriesInstanceUID"]
-    if not names:
-        import requests
-        on_nbia = {s["SeriesInstanceUID"] for s in requests.get("https://services.cancerimagingarchive.net/nbia-api/services/v1/"
-                                                             "getSeries?Collection=Vestibular-Schwannoma-SEG&format=json", timeout=600).json()}
-        names = sorted(p for p, s in uids.items() if set(s.values()) <= on_nbia)
+    return uids
+
+
+def pool() -> list[str]:
+    """The patients whose two series are on NBIA. Every member of the contours is read: the archive comes whole."""
+    import requests
+    on_nbia = {s["SeriesInstanceUID"] for s in requests.get("https://services.cancerimagingarchive.net/nbia-api/services/v1/"
+                                                         "getSeries?Collection=Vestibular-Schwannoma-SEG&format=json", timeout=600).json()}
+    reply = requests.get(SITE + CONTOURS, timeout=600)
+    reply.raise_for_status()
+    return sorted(p for p, s in series_uids(zipfile.ZipFile(io.BytesIO(reply.content))).items() if set(s.values()) <= on_nbia)
+
+
+def main(raw: Path, out: Path, names: list[str]) -> None:
+    contours, matrices = (open_zip(raw / name if (raw / name).exists() else SITE + name) for name in (CONTOURS, MATRICES))
+    uids = series_uids(contours, names)
     with tempfile.TemporaryDirectory() as work:
         for name in names:
             t1, t2 = (series(tcia_series(raw, uids[name][side]), uids[name][side]) for side in ("t1", "t2"))
@@ -98,4 +114,9 @@ def main(raw: Path, out: Path, names: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])
+    if sys.argv[1] == "--pool":
+        for name in pool():
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+    else:
+        info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+        main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] or info["cases"] + info["development"])

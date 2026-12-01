@@ -1,10 +1,12 @@
 """PSMA-PET-CT-Lesions (autoPET III and IV), CT to PET: one folder a study, from TCIA (doi.org/10.7937/r7ep-3x37).
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 RAW receives the CT and PET series from the NBIA API, which needs no account (the defaced images, CC BY 4.0), one
-folder a series, as ../AutoPSMA/prepare.py fetches and reads them; the cases are the descriptor's test and development
-studies, or the ones named. Each study is one PET/CT session on one of three scanners (Siemens Biograph mCT Flow 20,
+folder a series, as ../AutoPSMA/prepare.py fetches and reads them. The pool is the 337 studies of the descriptor's
+strata, each a patient's first study (the descriptor says which patients it leaves out): a patient's later study is no
+case here. Each study is one PET/CT session on one of three scanners (Siemens Biograph mCT Flow 20,
 Siemens Biograph 64-4R TruePoint, GE Discovery 690): the CT and the PET share one frame of reference. In each case
 folder of OUT, all three on the PET's grid, as ../AutoPET_CTPET_Syn/prepare.py makes them for the FDG studies:
 
@@ -98,4 +100,8 @@ def prepare(raw: Path, out: Path, names: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])
+    if sys.argv[1] == "--pool":
+        for name in set().union(*json.loads((HERE / "dataset.json").read_text())["draw"]["strata"].values()):
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+    else:
+        prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])

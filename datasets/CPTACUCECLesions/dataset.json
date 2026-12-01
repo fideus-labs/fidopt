@@ -66,6 +66,12 @@
   "C3N-01764",
   "C3L-00963"
  ],
+ "shared_subjects": {
+  "cases": {
+   "C3N-01341": "SAROSBodyCT/case_013",
+   "C3N-01876": "SAROSBodyCT/case_105"
+  }
+ },
  "truth": {
   "labels": {
    "1": "uterus"
@@ -113,6 +119,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "image.nii.gz",
    "labels": "labels.nii.gz"

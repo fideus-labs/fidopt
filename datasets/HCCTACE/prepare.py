@@ -1,10 +1,11 @@
 """HCC-TACE-Seg: one folder a patient, from TCIA (doi.org/10.7937/TCIA.5FNA-0924, CC BY 4.0).
 
-    python prepare.py --list                      the case names
-    python prepare.py RAW OUT [<case> ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Each of the 105 patients has one DICOM SEG, drawn on a CT of the examination before the first TACE. A case is the
-patient (HCC_019): OUT/<case>/image.nii.gz, the CT the masks were drawn on, and labels.nii.gz, the masks.
+patient (HCC_019): OUT/<case>/image.nii.gz, the CT the masks were drawn on, and labels.nii.gz, the masks. The pool is
+the 105 patients.
 
 The series come from the NBIA API, which needs no account, one folder a series in RAW: for each case the SEG, then
 the CT series it refers to (and, on HCC_043, the examination's other CT series). For each patient:
@@ -46,8 +47,9 @@ API = "https://services.cancerimagingarchive.net/nbia-api/services/v1/"
 PATIENTS = [f"HCC_{n:03d}" for n in range(1, 106)]
 LABELS = {"Liver": 1, "Mass": 2, "Portal vein": 3}  # "Abdominal aorta" left out (docstring)
 
-if sys.argv[1:] == ["--list"]:
-    print(*PATIENTS, sep="\n")
+if sys.argv[1] == "--pool":
+    for name in PATIENTS:
+        (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     sys.exit()
 
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
@@ -66,9 +68,10 @@ with urllib.request.urlopen(f"{API}getSeries?Collection=HCC-TACE-Seg&format=json
 found = {item["PatientID"]: item for item in listing if item["Modality"] == "SEG"}
 assert sorted(found) == PATIENTS, "the collection changed"
 
-for name in sys.argv[3:] or PATIENTS:
+dataset = json.loads((Path(__file__).parent / "dataset.json").read_text())
+for name in sys.argv[3:] or dataset["cases"] + dataset["development"]:
     if name not in PATIENTS:
-        raise SystemExit(f"{name}: not a case of this dataset (--list)")
+        raise SystemExit(f"{name}: not a case of this dataset (--pool)")
     seg = pydicom.dcmread(next(tcia_series(raw, found[name]["SeriesInstanceUID"]).glob("*.dcm")))
     shared = seg.SharedFunctionalGroupsSequence[0]
     orientation = np.array(shared.PlaneOrientationSequence[0].ImageOrientationPatient, float)

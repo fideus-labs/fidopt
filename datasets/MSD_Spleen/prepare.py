@@ -1,15 +1,18 @@
 """Medical Segmentation Decathlon (medicaldecathlon.com, CC BY-SA 4.0): one folder a case for MSD_Spleen (Task09),
-MSD_Colon (Task10), MSD_Lung (Task06), MSD_HepaticVessel (Task08) and MSD_Pancreas (Task07), from the task's tar on the
-decathlon's AWS mirror, which needs no account (https://msd-for-monai.s3-us-west-2.amazonaws.com/<task>.tar, 1.6 to
-12.3 GB), or from a local copy of it.
+from the task's tar on the decathlon's AWS mirror, which needs no account
+(https://msd-for-monai.s3-us-west-2.amazonaws.com/<task>.tar, 0.2 to 28.9 GB, its size pinned in TASKS).
 
-    python prepare.py DATASET --list                     the cases: the task's training cases but those left out below
-    python prepare.py DATASET OUT CASE ... [--archive TAR]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+The other tasks' prepare.py (MSD_Colon, MSD_HepaticVessel, MSD_Liver, MSD_Lung, MSD_Pancreas, MSD_Prostate) run
+standard() on their own task.
 
 Only the training cases have labels: the test cases' were never released. A case is a training case as the task names
 it (spleen_2, colon_001, ...), and OUT/<case>/image.nii.gz and labels.nii.gz are its files of imagesTr/ and labelsTr/,
-copied byte for byte. From the mirror only the tar's headers and the members asked for are read, by HTTP ranges: the
-archive is never stored. Needs requests.
+copied byte for byte. The pool is the task's training cases but those left out below. From the mirror only the tar's
+headers and the members asked for are read, by HTTP ranges: the archive is never stored, nothing goes to RAW. Needs
+requests.
 
 Left out, so that no scan is in two datasets of the corpus. The hepatic vessel and spleen tasks hold scans of TCIA's
 Colorectal-Liver-Metastases, Memorial Sloan Kettering's too, from which CRLMCT draws its pairs, and the tasks share
@@ -28,7 +31,7 @@ And one case whose label is wrong: lung_022's mask is the tumour segmentation of
 patient (R01-023) mirrored head to feet and moved 8 slices (5 mm), a Dice of 0.52 with that segmentation on the slices
 it was drawn on, where the labels of the 19 other cases drawn first are that segmentation voxel for voxel.
 """
-import argparse
+import json
 import re
 import shutil
 import sys
@@ -38,8 +41,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_tar
 
 MIRROR = "https://msd-for-monai.s3-us-west-2.amazonaws.com"
-TASKS = {"MSD_Spleen": "Task09_Spleen", "MSD_Colon": "Task10_Colon", "MSD_Lung": "Task06_Lung",
-         "MSD_HepaticVessel": "Task08_HepaticVessel", "MSD_Pancreas": "Task07_Pancreas"}
+TASKS = {  # dataset: its task, and the size of the task's tar on the mirror
+    "MSD_Spleen": ("Task09_Spleen", 1610352640), "MSD_Colon": ("Task10_Colon", 6242760704),
+    "MSD_Lung": ("Task06_Lung", 9163696640), "MSD_HepaticVessel": ("Task08_HepaticVessel", 9347254784),
+    "MSD_Pancreas": ("Task07_Pancreas", 12289971712)}
 LEFT_OUT = {
     "MSD_Spleen": {"spleen_12", "spleen_14", "spleen_18", "spleen_19"},
     "MSD_Colon": {"colon_041"},
@@ -49,39 +54,47 @@ LEFT_OUT = {
 }
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="One folder a case of an MSD task (see the docstring).")
-    parser.add_argument("dataset", choices=TASKS)
-    parser.add_argument("out", nargs="?", type=Path)
-    parser.add_argument("cases", nargs="*")
-    parser.add_argument("--list", action="store_true", help="print the dataset's cases")
-    parser.add_argument("--archive", help="a local copy of the task's tar (default: the mirror)")
-    a = parser.parse_args()
-    task, wanted, found = TASKS[a.dataset], set(a.cases), set()
-    if not a.list and (not a.out or not wanted or wanted & LEFT_OUT[a.dataset]):
-        raise SystemExit("OUT and cases are needed, none of them left out (--list gives the cases)")
-    with open_tar(a.archive or f"{MIRROR}/{task}.tar") as tar:
+def read(dataset: str, out: Path | None, wanted: set) -> set:
+    """One pass over the task's tar: with out, the wanted cases' files copied into it, and the (case, file) pairs
+    copied; without, the task's training cases but those left out."""
+    (task, size), found = TASKS[dataset], set()
+    with open_tar(f"{MIRROR}/{task}.tar") as tar:
+        if tar.fileobj.raw.size != size:
+            raise SystemExit(f"{task}.tar is not the archive pinned")
         for member in tar:
             match = re.fullmatch(rf"{task}/(imagesTr|labelsTr)/([a-z]+_\d+)\.nii\.gz", member.name)
             if not match:
                 continue  # the test images, dataset.json, macOS's ._ files
             folder, case = match.groups()
-            if a.list:
-                found |= {case} if folder == "labelsTr" and case not in LEFT_OUT[a.dataset] else set()
+            if out is None:
+                found |= {case} if folder == "labelsTr" and case not in LEFT_OUT[dataset] else set()
             elif case in wanted:
-                (a.out / case).mkdir(parents=True, exist_ok=True)
+                (out / case).mkdir(parents=True, exist_ok=True)
                 name = "image.nii.gz" if folder == "imagesTr" else "labels.nii.gz"
-                with tar.extractfile(member) as data, open(a.out / case / name, "wb") as copy:
+                with tar.extractfile(member) as data, open(out / case / name, "wb") as copy:
                     shutil.copyfileobj(data, copy, 1 << 24)
                 found.add((case, name))
                 print(case, name, member.size, flush=True)
                 if len(found) == 2 * len(wanted):
                     break
-    if a.list:
-        print(*sorted(found), sep="\n")
-    elif len(found) < 2 * len(wanted):
+    if out is not None and len(found) < 2 * len(wanted):
         raise SystemExit(f"not in the archive: {sorted({(c, n) for c in wanted for n in ('image.nii.gz', 'labels.nii.gz')} - found)}")
+    return found
+
+
+def standard(dataset: str) -> list[str]:
+    """The docstring's two lines on the dataset's task, sys.argv after the script: the cases prepared, none for --pool."""
+    if sys.argv[1] == "--pool":
+        for case in read(dataset, None, set()):
+            (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+        return []
+    info = json.loads((Path(__file__).resolve().parents[1] / dataset / "dataset.json").read_text())
+    cases = sys.argv[3:] or info["cases"] + info["development"]
+    if set(cases) & LEFT_OUT[dataset]:
+        raise SystemExit(f"left out (see the docstring): {sorted(set(cases) & LEFT_OUT[dataset])}")
+    read(dataset, Path(sys.argv[2]), set(cases))
+    return cases
 
 
 if __name__ == "__main__":
-    main()
+    standard("MSD_Spleen")

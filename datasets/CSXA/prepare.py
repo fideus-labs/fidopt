@@ -2,12 +2,13 @@
 Cervical Spine X-ray Atlas on Science Data Bank (doi:10.57760/sciencedb.15391, CC BY 4.0): datasets-PNG.zip (1.39 GB,
 the 4963 images), datasets-JSON.zip (1.47 GB, their keypoints) and datasets.xlsx (8.6 MB, a row an image).
 
-    python prepare.py FOLDER OUT [CASE ...]     FOLDER holds the three files
-    python prepare.py scidb OUT [CASE ...]      the three files read from Science Data Bank, no account
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-Without CASE every pair is written. From Science Data Bank, only the cases' members of the two archives are read, by
-HTTP ranges, and the spreadsheet is fetched whole. Uses SimpleITK, numpy and openpyxl, and requests for Science Data
-Bank.
+The three files are read from Science Data Bank, which needs no account: the cases' members of the two archives by
+HTTP ranges, the archives' sizes checked and zipfile checking each member's CRC, and the spreadsheet whole, kept in RAW
+and checked against its MD5. The pool is every pair, listed from the PNG archive's member list. Uses SimpleITK, numpy,
+openpyxl and requests.
 
 The 4963 images are of 4963 people, named by the provider NNNNSAA (a number, the sex, the age). They are put in the
 order of sha256("2026:CSXA:<image>") and paired two by two in that order, the first of two fixed: 2481 pairs, each
@@ -25,38 +26,48 @@ top right, bottom left and bottom right corners of C3 to C7. A pair stops with a
 23 keypoints once each or names another image size, or an image is not in colour.
 """
 import hashlib
-import io
 import json
 import sys
-import urllib.request
 from pathlib import Path
 
 import numpy as np
-import openpyxl
 import SimpleITK as sitk
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fetch import open_zip
+from fetch import download_file, open_zip
 
 SCIDB = "https://china.scidb.cn/download?fileId="
 FILES = {"datasets-PNG.zip": "801011b2c734ad280b9326a29358730f", "datasets-JSON.zip": "5dada884dd8d622531e826f2452e35d7",
-         "datasets.xlsx": "4deb4690ce87b3f491be184fb8d3b41f"}
+         "datasets.xlsx": "4deb4690ce87b3f491be184fb8d3b41f"}  # file ids on Science Data Bank
+SIZES = {"datasets-PNG.zip": 1394632623, "datasets-JSON.zip": 1466370159}
+SHEET_MD5 = "9c6d27010efc62554ffb1f16dc0a8cb3"
 POINTS = ["C2 centroid", "C2 bottom left", "C2 bottom right"] + \
     [f"C{v} {corner}" for v in range(3, 8) for corner in ("top left", "top right", "bottom left", "bottom right")]
-source, out, remote = sys.argv[1], Path(sys.argv[2]), sys.argv[1] == "scidb"
 
 
 def archive(name: str):
-    return open_zip(SCIDB + FILES[name] if remote else Path(source) / name)
+    remote = open_zip(SCIDB + FILES[name])
+    if remote.fp.raw.size != SIZES[name]:
+        raise SystemExit(f"{name} is not the archive pinned")
+    return remote
 
 
-sheet = io.BytesIO(urllib.request.urlopen(SCIDB + FILES["datasets.xlsx"], timeout=600).read()) if remote else Path(source) / "datasets.xlsx"
-rows = openpyxl.load_workbook(sheet, read_only=True, data_only=True).worksheets[0].iter_rows(min_row=3, values_only=True)
-pixels_a_cm = {int(row[0]): float(row[6]) for row in rows if row[0] is not None}  # the image's number: its pixel equivalent
-images, keypoints = archive("datasets-PNG.zip"), archive("datasets-JSON.zip")
+images = archive("datasets-PNG.zip")
 order = sorted((Path(n).stem for n in images.namelist() if n.endswith(".png")), key=lambda i: hashlib.sha256(f"2026:CSXA:{i}".encode()).hexdigest())
 pairs = [f"{a}_{b}" for a, b in zip(order[::2], order[1::2])]
-for pair in sys.argv[3:] or pairs:
+if sys.argv[1] == "--pool":
+    for pair in pairs:
+        (Path(sys.argv[2]) / pair).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+import openpyxl  # the cases only: the pool needs none
+
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads((Path(__file__).resolve().parent / "dataset.json").read_text())
+sheet = download_file(raw / "datasets.xlsx", SCIDB + FILES["datasets.xlsx"], SHEET_MD5)
+rows = openpyxl.load_workbook(sheet, read_only=True, data_only=True).worksheets[0].iter_rows(min_row=3, values_only=True)
+pixels_a_cm = {int(row[0]): float(row[6]) for row in rows if row[0] is not None}  # the image's number: its pixel equivalent
+keypoints = archive("datasets-JSON.zip")
+for pair in sys.argv[3:] or info["cases"] + info["development"]:
     if pair not in pairs:
         raise SystemExit(f"{pair}: not a pair")
     folder = out / pair

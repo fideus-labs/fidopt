@@ -2,16 +2,18 @@
 challenge's public training and development set (images zenodo.org/records/14223624, annotations
 zenodo.org/records/14673658).
 
-    python prepare.py LUNA25_Public_Training_Development_Data.csv OUT --pool        one empty folder a pair, for fidopt draw
-    python prepare.py LUNA25_Public_Training_Development_Data.csv OUT [CASE ...]    the pairs named, or the descriptor's
-    TOTALSEG/venv/bin/python prepare.py --labels OUT CASE ...                       then the labels and the lung masks
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --labels OUT [CASE ...]   then the labels and the lung masks
 
-The annotation file has one row a nodule and a scan: the participant (PatientID), the scan (SeriesInstanceUID, the file
-luna25_images/<uid>.mha of the image archive), its study date, the nodule's position in mm in the scan's
-world frame (CoordX, CoordY, CoordZ) and a LesionID, the same for one nodule on every scan of the participant. A case is
-one participant: of their scans, the two that share the most annotated nodules (the earlier two on a tie), named
-<PatientID>_<year>_<year>; the earlier scan is the fixed image. Its landmarks are the positions of the nodules
-annotated on both scans, one row a nodule, its LesionID first.
+The annotation file, LUNA25_Public_Training_Development_Data.csv of the annotations record (version 1.0.0, 860,931
+bytes), is downloaded to RAW (for --pool, to a temporary folder) and checked against its MD5. It has one row a nodule
+and a scan: the participant (PatientID), the scan (SeriesInstanceUID, the file luna25_images/<uid>.mha of the image
+archive), its study date, the nodule's position in mm in the scan's world frame (CoordX, CoordY, CoordZ) and a
+LesionID, the same for one nodule on every scan of the participant. A case is one participant: of their scans, the two
+that share the most annotated nodules (the earlier two on a tie), named <PatientID>_<year>_<year>; the earlier scan is
+the fixed image. Its landmarks are the positions of the nodules annotated on both scans, one row a nodule, its LesionID
+first.
 
 The pool is the pairs that share at least MIN_SHARED nodules (dataset.json says why), minus the participants whose
 scans the corpus already holds: the ten NLST participants of Lung250M's pairs 114 to 123, which are also L2R_NLST's
@@ -19,17 +21,16 @@ validation pairs (their NLST patient IDs are in Lung250M-4B's data_curation/nlst
 are in LUNA25 (212587, 216160, 216422); none shares three nodules, so the pool loses none to them.
 
 The image archive is one zip cut into 46 parts of 4.7 GB (luna25_images.zip.001 to .046). Only the members needed are
-read, over HTTP range requests to Zenodo, or from a folder that holds the parts (--parts DIR). The .mha files are
-written as they are; nothing is changed. This step needs the Python standard library only.
+read, over HTTP range requests to Zenodo; nothing of it is written to RAW. The .mha files are written as they are;
+nothing is changed. This step needs requests.
 
-The second step runs TotalSegmentator (datasets/segment_setup.sh, on the GPU) on both scans of each case: the five lung
-lobes (task total, its labels 10 to 14) and the airways (task lung_vessels, its airway lumen and wall), written over
-the lobes as 16, total's trachea label, into fixed_labels.nii.gz and moving_labels.nii.gz; the five lobes are also each
-scan's lung mask (fixed_lungmask.nii.gz, moving_lungmask.nii.gz). Both tasks are open, their weights Apache-2.0. The
-files are on each scan's own grid; TotalSegmentator reads NIfTI, so the .mha goes through a temporary copy. Needs
-SimpleITK and numpy (the TotalSegmentator environment has them).
+The third line runs TotalSegmentator's KonfAI app (../segment.py, at its CHAINED_REVISION) on both scans of each case:
+the five lung lobes (task total, its labels 10 to 14) and the airways (task lung_vessels, its airway lumen and wall),
+written over the lobes as 16, total's trachea label, into fixed_labels.nii.gz and moving_labels.nii.gz; the five lobes
+are also each scan's lung mask (fixed_lungmask.nii.gz, moving_lungmask.nii.gz). Both tasks are open, their weights
+Apache-2.0. The files are on each scan's own grid. Task lung_vessels crops the scan to the lobes another task finds, so
+this step needs the KonfAI release after 1.8.8. Needs SimpleITK, numpy and konfai-apps.
 """
-import argparse
 import bisect
 import csv
 import io
@@ -37,15 +38,21 @@ import itertools
 import json
 import shutil
 import sys
+import tempfile
 import time
 import urllib.request
 import zipfile
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import download_file
+
 RECORD = "https://zenodo.org/api/records/14223624"
+TABLE = "LUNA25_Public_Training_Development_Data.csv"
+TABLE_URL = f"https://zenodo.org/api/records/14673658/files/{TABLE}/content"
+TABLE_MD5 = "1349fcd9fdd120a990f43a2301f1609b"
 MIN_SHARED = 3
-LOBES = ["lung_upper_lobe_left", "lung_lower_lobe_left", "lung_upper_lobe_right", "lung_middle_lobe_right", "lung_lower_lobe_right"]
 IN_CORPUS = {100108, 100124, 212202, 212587, 213510, 214907, 216160, 216422, 216978, 218307}
 
 
@@ -70,15 +77,12 @@ def pairs(table: Path) -> dict:
 
 
 class Parts(io.RawIOBase):
-    """The parts of the image archive read end to end as one file."""
+    """The parts of the image archive on Zenodo read end to end as one file."""
 
-    def __init__(self, folder: Path | None):
-        if folder:
-            self.parts = [(p, p.stat().st_size) for p in sorted(folder.glob("luna25_images.zip.*"))]
-        else:
-            with urllib.request.urlopen(RECORD, timeout=120) as response:
-                files = json.load(response)["files"]
-            self.parts = sorted((f["links"]["self"], f["size"]) for f in files if f["key"].startswith("luna25_images.zip."))
+    def __init__(self):
+        with urllib.request.urlopen(RECORD, timeout=120) as response:
+            files = json.load(response)["files"]
+        self.parts = sorted((f["links"]["self"], f["size"]) for f in files if f["key"].startswith("luna25_images.zip."))
         self.starts = list(itertools.accumulate((size for _, size in self.parts), initial=0))
         self.size, self.pos = self.starts.pop(), 0
 
@@ -96,10 +100,6 @@ class Parts(io.RawIOBase):
         return self.pos
 
     def _chunk(self, source, offset: int, n: int) -> bytes:
-        if isinstance(source, Path):
-            with open(source, "rb") as stream:
-                stream.seek(offset)
-                return stream.read(n)
         for attempt in range(6):
             try:
                 request = urllib.request.Request(source, headers={"Range": f"bytes={offset}-{offset + n - 1}"})
@@ -125,19 +125,9 @@ class Parts(io.RawIOBase):
 
 
 def labels(out: Path, names: list[str]) -> None:
-    import tempfile
-
     import numpy as np
     import SimpleITK as sitk
-    from totalsegmentator.python_api import totalsegmentator
-
-    def on_grid(path: str, image: sitk.Image) -> np.ndarray:
-        labels = sitk.ReadImage(path)
-        if labels.GetSize() == image.GetSize():  # the same grid, its header written with fewer digits
-            labels.CopyInformation(image)
-        else:
-            labels = sitk.Resample(labels, image, sitk.Transform(), sitk.sitkNearestNeighbor, 0)
-        return sitk.GetArrayFromImage(labels)
+    from segment import CHAINED_REVISION, segment
 
     def write(array: np.ndarray, image: sitk.Image, path: Path) -> None:
         written = sitk.GetImageFromArray(array)
@@ -148,40 +138,33 @@ def labels(out: Path, names: list[str]) -> None:
         folder = out / name
         if (folder / f"{side}_labels.nii.gz").exists():
             continue
-        image = sitk.ReadImage(str(folder / f"{side}_CT.mha"))
-        with tempfile.TemporaryDirectory() as work:
-            sitk.WriteImage(image, f"{work}/ct.nii.gz")
-            totalsegmentator(f"{work}/ct.nii.gz", f"{work}/lobes.nii.gz", ml=True, task="total", roi_subset=LOBES, quiet=True)
-            totalsegmentator(f"{work}/ct.nii.gz", f"{work}/airways.nii.gz", ml=True, task="lung_vessels", quiet=True)
-            lobes, airways = on_grid(f"{work}/lobes.nii.gz", image), on_grid(f"{work}/airways.nii.gz", image)
+        total, vessels = (segment(folder / f"{side}_CT.mha", task, revision=CHAINED_REVISION)
+                          for task in ("total", "lung_vessels"))  # each on the scan's grid
+        lobes, airways = sitk.GetArrayFromImage(total), sitk.GetArrayFromImage(vessels)
         lungs = (lobes >= 10) & (lobes <= 14)
         labelled = np.where(lungs, lobes, 0).astype(np.uint16)
         labelled[(airways == 1) | (airways == 2)] = 16
-        write(labelled, image, folder / f"{side}_labels.nii.gz")
-        write(lungs.astype(np.uint8), image, folder / f"{side}_lungmask.nii.gz")
+        write(labelled, total, folder / f"{side}_labels.nii.gz")
+        write(lungs.astype(np.uint8), total, folder / f"{side}_lungmask.nii.gz")
         print(name, side, {int(k): int(n) for k, n in zip(*np.unique(labelled, return_counts=True)) if k}, flush=True)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("table", type=Path)
-    parser.add_argument("out", type=Path)
-    parser.add_argument("cases", nargs="*")
-    parser.add_argument("--pool", action="store_true")
-    parser.add_argument("--parts", type=Path)
-    args = parser.parse_args()
-    cases = pairs(args.table)
-    if args.pool:
+    if sys.argv[1] == "--pool":
+        with tempfile.TemporaryDirectory() as raw:
+            cases = pairs(download_file(Path(raw) / TABLE, TABLE_URL, TABLE_MD5))
         pool = [c for c, v in cases.items() if v[0] >= MIN_SHARED and int(c.split("_")[0]) not in IN_CORPUS]
         for name in pool:
-            (args.out / name).mkdir(parents=True, exist_ok=True)
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
         print(len(pool), "pairs share at least", MIN_SHARED, "nodules")
         return
+    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+    cases = pairs(download_file(raw / TABLE, TABLE_URL, TABLE_MD5))
     info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-    archive = zipfile.ZipFile(Parts(args.parts))
-    for name in args.cases or info["development"] + info["cases"]:
+    archive = zipfile.ZipFile(Parts())
+    for name in sys.argv[3:] or info["cases"] + info["development"]:
         _, fixed, moving, fixed_rows, moving_rows = cases[name]
-        folder = args.out / name
+        folder = out / name
         folder.mkdir(parents=True, exist_ok=True)
         for side, uid, rows in (("fixed", fixed, fixed_rows), ("moving", moving, moving_rows)):
             target = folder / f"{side}_CT.mha"
@@ -193,8 +176,9 @@ def main() -> None:
         print(name, len(fixed_rows), "nodules", flush=True)
 
 
-if __name__ == "__main__":  # TotalSegmentator starts worker processes, which import this file again
+if __name__ == "__main__":
     if sys.argv[1] == "--labels":
-        labels(Path(sys.argv[2]), sys.argv[3:])
+        info = json.loads((Path(__file__).parent / "dataset.json").read_text())
+        labels(Path(sys.argv[2]), sys.argv[3:] or info["cases"] + info["development"])
     else:
         main()

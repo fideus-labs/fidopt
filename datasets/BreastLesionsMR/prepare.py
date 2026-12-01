@@ -1,16 +1,16 @@
 """Advanced-MRI-Breast-Lesions: one folder a session, from TCIA (doi.org/10.7937/C7X1-YN57, CC BY 4.0).
 
-    python prepare.py --list                      the pool: the 99 sessions that carry a SEG
-    python prepare.py RAW OUT [PATIENT ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The collection holds 632 breast MR sessions, one a patient, and 99 of them carry a DICOM SEG (dcmqi), "ROI", with one
 segment a lesion, each described as "Tumor" or "Benign". The SEG lies on the grid of the session's "Registered AX Sen
 Vibrant MultiPhase" series: the dynamic contrast-enhanced acquisition, five phases in one series (one before the
-contrast agent, four after), as the provider registered them. Only those 99 sessions are cases here.
+contrast agent, four after), as the provider registered them. Only those 99 sessions are cases here: the pool, as the
+NBIA API lists them.
 
 The series come from the NBIA API, which needs no account, one folder a series in RAW: the SEG, then the dynamic
-series it refers to (about 300 MB, the API serves a series whole); all 99 sessions, or the ones named. In each folder
-of OUT:
+series it refers to (about 300 MB, the API serves a series whole). In each folder of OUT:
 
 - image.nii.gz: one phase of the dynamic series as read, the second one after the contrast agent (PHASE: the phase
   whose subtraction fits the outlines of the cases built best, see the notes), its values the scanner's. A series that is
@@ -41,10 +41,12 @@ with urllib.request.urlopen(f"{TCIA}getSeries?Collection=Advanced-MRI-Breast-Les
 segs = {item["PatientID"]: uid for uid, item in series.items() if item["Modality"] == "SEG"}
 pool = sorted(segs)
 assert len(pool) == 99 == sum(item["Modality"] == "SEG" for item in series.values()), "not 99 sessions with one SEG: the collection changed"
-if sys.argv[1:] == ["--list"]:
-    print(*pool, sep="\n")
+if sys.argv[1] == "--pool":
+    for name in pool:
+        (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     sys.exit()
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads((Path(__file__).parent / "dataset.json").read_text())
 
 
 def phase(uid: str) -> sitk.Image:
@@ -79,9 +81,9 @@ def labels(seg: pydicom.Dataset, image: sitk.Image) -> tuple[sitk.Image, list[st
     return out, list(kinds.values())
 
 
-for name in sys.argv[3:] or pool:
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     if name not in pool:
-        raise SystemExit(f"{name}: not a case, the session carries no SEG (--list)")
+        raise SystemExit(f"{name}: not a case, the session carries no SEG (--pool)")
     seg = pydicom.dcmread(next(tcia_series(raw, segs[name]).glob("*.dcm")))
     (reference,) = seg.ReferencedSeriesSequence
     about = series[reference.SeriesInstanceUID]

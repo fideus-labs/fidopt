@@ -423,6 +423,13 @@
   "1.3.6.1.4.1.9328.50.4.0200",
   "1.3.6.1.4.1.9328.50.4.0352"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "CTColonography",
+   "HQColon",
+   "MSD_Liver"
+  ]
+ },
  "truth": {
   "labels": {
    "1": "vertebrae_C1",
@@ -853,7 +860,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
-  "fetch": "OUT",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "image.nii.gz",
    "labels": "labels.nii.gz"

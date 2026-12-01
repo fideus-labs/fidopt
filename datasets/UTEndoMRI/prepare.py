@@ -1,10 +1,17 @@
-"""python prepare.py RAW OUT [CASE ...].
-Fetch only the selected D2 T2FS, ut and ov files from Zenodo record 15750762 into RAW.
-source.json pins every file by SHA-256; cached files are checked too.
-The source agreement permits non-commercial research only.
+"""UT-EndoMRI, D2 subset: one folder a subject, its T2FS image, uterus and ovaries, from the record's archive
+(UT-EndoMRI.zip of zenodo.org/records/15750762), read by HTTP ranges.
+
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+Only the T2FS, ut and ov files of the subjects named are fetched into RAW, each checked against the archive's CRC-32,
+and, for the descriptor's cases, against the size, CRC-32 and SHA-256 source.json pins (a file already in RAW too).
+The pool is every D2 subject the archive holds with all three files, from its member list, but D2-009, whose T2FS is
+D2-007's byte for byte. The source agreement permits non-commercial research only.
 """
 import hashlib
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -44,8 +51,18 @@ def prepare(raw, out, name):
 if __name__ == '__main__':
     info = json.loads(Path(__file__).with_name('dataset.json').read_text())
     source = json.loads(Path(__file__).with_name('source.json').read_text())
+    if sys.argv[1] == '--pool':
+        kinds = {}
+        with open_zip(source['url']) as archive:
+            for item in archive.namelist():
+                if found := re.fullmatch(r'UT-EndoMRI/D2_TCPW/(D2-\d+)/\1_(T2FS|ut|ov)\.nii\.gz', item):
+                    kinds.setdefault(found[1], set()).add(found[2])
+        for name, found in kinds.items():
+            if len(found) == 3 and name != 'D2-009':  # D2-009: D2-007's image again
+                (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     names = sys.argv[3:] or info['cases'] + info['development']
-    files = {f'{name}_{suffix}.nii.gz': source['files'][f'{name}_{suffix}.nii.gz']
+    files = {f'{name}_{suffix}.nii.gz': source['files'].get(f'{name}_{suffix}.nii.gz', {'member': f'UT-EndoMRI/D2_TCPW/{name}/{name}_{suffix}.nii.gz'})
              for name in names for suffix in ('T2FS', 'ut', 'ov')}
     raw = Path(sys.argv[1])
     raw.mkdir(parents=True, exist_ok=True)
@@ -55,13 +72,15 @@ if __name__ == '__main__':
             for name in missing:
                 expected = files[name]
                 member = archive.getinfo(expected['member'])
-                if (member.file_size, member.CRC) != (expected['size'], expected['crc']):
+                if 'crc' in expected and (member.file_size, member.CRC) != (expected['size'], expected['crc']):
                     raise ValueError(f'Source archive member changed: {name}')
                 temporary = raw / (name + '.part')
                 with archive.open(member) as src, temporary.open('wb') as dst:
                     shutil.copyfileobj(src, dst, 1 << 20)
                 temporary.replace(raw / name)
     for name, expected in files.items():
+        if 'sha256' not in expected:  # another case: zipfile checked the archive's CRC-32 as it read it
+            continue
         with (raw / name).open('rb') as stream:
             if hashlib.file_digest(stream, 'sha256').hexdigest() != expected['sha256']:
                 raise ValueError(f'Source checksum mismatch: {name}')

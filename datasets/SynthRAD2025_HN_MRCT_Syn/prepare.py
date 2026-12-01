@@ -1,13 +1,38 @@
-"""SynthRAD2025_HN_MRCT_Syn: one folder a patient, from a copy of SynthRAD2025's Task 1 training archive, synthRAD2025_Task1_Train.zip,
-which the organisers give after registration on synthrad2025.grand-challenge.org; see ../synthrad.py.
+"""SynthRAD2025_HN_MRCT_Syn: one folder a patient, from SynthRAD2025's Task 1 training archive,
+synthRAD2025_Task1_Train.zip (zenodo.org/records/15373853, 14,846,718,591 bytes, CC BY-NC 4.0), read by HTTP ranges.
 
-    python prepare.py ARCHIVE OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+The pool is the archive's 156 head and neck patients, listed from its members. A case <region>_<id> is one patient: its
+CT, its MR and the challenge's body mask, copied byte for byte from the archive (ct.mha, mr.mha, mask.mha); zipfile
+checks each member's CRC. Nothing is written to RAW. Needs requests.
 """
+import json
+import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from synthrad import main_2025
+from fetch import open_zip
 
-if __name__ == "__main__":
-    main_2025(Path(__file__).parent, "Task1", "mr")
+URL = "https://zenodo.org/api/records/15373853/files/synthRAD2025_Task1_Train.zip/content"
+SIZE = 14846718591
+FOLDER = "synthRAD2025_Task1_Train/Task1/"
+
+archive = open_zip(URL)
+if archive.fp.raw.size != SIZE:
+    raise SystemExit("synthRAD2025_Task1_Train.zip is not the archive pinned")
+if sys.argv[1] == "--pool":
+    for item in archive.namelist():
+        if match := re.fullmatch(rf"{FOLDER}(HN)/(\w+)/ct\.mha", item):
+            (Path(sys.argv[2]) / f"{match[1]}_{match[2]}").mkdir(parents=True, exist_ok=True)
+    sys.exit()
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+out = Path(sys.argv[2])
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    region, patient = case.split("_")
+    (out / case).mkdir(parents=True, exist_ok=True)
+    for file in ("ct", "mr", "mask"):
+        (out / case / f"{file}.mha").write_bytes(archive.read(f"{FOLDER}{region}/{patient}/{file}.mha"))
+    print(case, flush=True)

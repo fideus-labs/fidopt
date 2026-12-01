@@ -1,9 +1,12 @@
 """LCTSC: native CT and RTSTRUCT of disjoint patients, from TCIA.
 
-    python prepare.py RAW OUT [<pair> ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The provider's entire 24-patient Test split makes 12 same-site pairs; 20 other Train patients make ten development
-pairs. The exact CT/RTSTRUCT series UIDs and every consumed DICOM byte are pinned in source.json. NBIA needs no account.
+pairs. The pool is the 30 pairs of its 60 patients: within each split and site, the patients in the order of
+SHA256(2026:LCTSC:<patient>), two by two. The exact CT/RTSTRUCT series UIDs and every consumed DICOM byte are pinned
+in source.json. NBIA needs no account.
 For each selected patient:
 
 - the CT is written as NIfTI as read, in 16-bit integers (Hounsfield units);
@@ -61,8 +64,19 @@ def labels(rtstruct: pydicom.Dataset, image: sitk.Image) -> sitk.Image:
 
 sources = json.loads(Path(__file__).with_name("source.json").read_text())
 info = json.loads(Path(__file__).with_name("dataset.json").read_text())
-pairs = {name: tuple(f"LCTSC-{part}" for part in name.split("_")) for name in info["cases"] + info["development"]}
-assert all(len(subjects) == 2 and all(subject in sources for subject in subjects) for subjects in pairs.values())
+groups = {}  # the patients of each split and site
+for patient in sources:
+    groups.setdefault(patient.rsplit("-", 1)[0], []).append(patient)
+pairs = {}
+for patients in groups.values():
+    patients.sort(key=lambda patient: hashlib.sha256(f"2026:LCTSC:{patient}".encode()).hexdigest())
+    for fixed, moving in zip(patients[::2], patients[1::2]):
+        pairs[f"{fixed.removeprefix('LCTSC-')}_{moving.removeprefix('LCTSC-')}"] = (fixed, moving)
+assert set(info["cases"] + info["development"]) <= pairs.keys()
+if sys.argv[1] == "--pool":
+    for name in pairs:
+        (out / name).mkdir(parents=True, exist_ok=True)
+    sys.exit()
 
 
 def verified_series(patient: str, modality: str) -> Path:
@@ -81,9 +95,9 @@ def verified_series(patient: str, modality: str) -> Path:
     return directory
 
 
-for name in sys.argv[3:] or sorted(pairs):
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     if name not in pairs:
-        raise ValueError(f"Not a selected LCTSC pair: {name}")
+        raise ValueError(f"Not an LCTSC pair (--pool): {name}")
     folder = out / name
     folder.mkdir(parents=True, exist_ok=True)
     for side, patient in zip(("fixed", "moving"), pairs[name]):

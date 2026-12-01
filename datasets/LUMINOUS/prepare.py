@@ -1,19 +1,19 @@
 """LUMINOUS, lumbar multifidus muscles outlined on B-mode ultrasound: one folder a subject, from the IMPACT Laboratory's
 one archive (Concordia University, users.encs.concordia.ca/~impact/luminous-database/, which links it on Dropbox).
 
-    python prepare.py --pool OUT              one empty folder a subject, for fidopt draw
-    python prepare.py SOURCE OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is LUMINOUS_Database.zip, or "dropbox" to fetch it (60.6 MB, once, into OUT/raw). The archive carries no version:
+RAW/LUMINOUS_Database.zip (60.6 MB) is downloaded from Dropbox when it is not there. The archive carries no version:
 its MD5 is pinned below (the one SonoCorpus's manifest gives, doi:10.5281/zenodo.22770825; Dropbox answers it with the
 ETag 1595868510292772d and 60,553,822 bytes), and an archive that differs stops the script.
 
-A case is a subject, subject_<id> (1 to 109). Its image is the subject's B-mode image of lowest frame number,
-B-mode/<id>_<frame>_Bmode.tif: prone but for three subjects imaged standing only. labels.nii.gz joins the image's masks,
-Masks/<id>_<frame>_Mask.tif (one side) or _Mask1.tif and _Mask2.tif (right and left), 255 made label 1, multifidus.
-The B-mode files carry no pixel size; every mask carries Fiji's calibration, 57 pixels a centimetre, so the spacing is
-10/57 mm. image.nii.gz is the TIFF's grey pixels as stored. Nothing else is changed.
-Needs SimpleITK, numpy and Pillow, and requests for Dropbox.
+A case is a subject, subject_<id> (1 to 109); the pool is the 109. Its image is the subject's B-mode image of lowest
+frame number, B-mode/<id>_<frame>_Bmode.tif: prone but for three subjects imaged standing only. labels.nii.gz joins the
+image's masks, Masks/<id>_<frame>_Mask.tif (one side) or _Mask1.tif and _Mask2.tif (right and left), 255 made label 1,
+multifidus. The B-mode files carry no pixel size; every mask carries Fiji's calibration, 57 pixels a centimetre, so the
+spacing is 10/57 mm. image.nii.gz is the TIFF's grey pixels as stored. Nothing else is changed.
+Needs SimpleITK, numpy, Pillow and requests.
 """
 import io
 import json
@@ -39,13 +39,9 @@ def main() -> None:
         for subject in range(1, 110):
             (Path(sys.argv[2]) / f"subject_{subject:03d}").mkdir(parents=True, exist_ok=True)
         return
-    source, out = sys.argv[1], Path(sys.argv[2])
-    if source == "dropbox":
-        source = download_file(out / "raw" / "LUMINOUS_Database.zip", URL, MD5)
-    else:
-        download_file(Path(source), URL, MD5)  # a local archive is only checked
+    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
     info = json.loads((HERE / "dataset.json").read_text())
-    archive = zipfile.ZipFile(source)
+    archive = zipfile.ZipFile(download_file(raw / "LUMINOUS_Database.zip", URL, MD5))
     names = archive.namelist()
     for case in sys.argv[3:] or info["cases"] + info["development"]:
         subject = int(case.removeprefix("subject_"))

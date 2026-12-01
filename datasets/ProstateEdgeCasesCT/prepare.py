@@ -1,13 +1,13 @@
 """Prostate-Anatomical-Edge-Cases: one folder a patient, from TCIA (doi.org/10.7937/QSTF-ST65, CC BY 4.0).
 
-    python prepare.py --list                      the pool: the patients left once BROKEN is out
-    python prepare.py RAW OUT [PATIENT ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Each of the 131 patients has one radiotherapy simulation CT of the pelvis and one RT structure set on it, exported
 from ARIA, with five contours drawn by hand (ROIGenerationAlgorithm MANUAL): Prostate, Bladder, Rectum,
-Femur_Head_L and Femur_Head_R (AEC-101's also holds a BODY, left out). The series come from the NBIA API, which
-needs no account, one folder a series in RAW: the structure set, then the CT it refers to; all the pool, or the
-patients named. In each patient folder of OUT:
+Femur_Head_L and Femur_Head_R (AEC-101's also holds a BODY, left out). The pool is the 123 patients the NBIA API lists
+once BROKEN is out. The series come from the NBIA API, which needs no account, one folder a series in RAW: the
+structure set, then the CT it refers to. In each patient folder of OUT:
 
 - image.nii.gz: the CT as read, in Hounsfield units, 16 bits. A series that is not axial or whose slices are unevenly
   spaced stops the script.
@@ -51,10 +51,13 @@ with urllib.request.urlopen(f"{API}getSeries?Collection=Prostate-Anatomical-Edge
     series = {(item["PatientID"], item["Modality"]): item for item in json.load(response)}
 patients = sorted({p for p, _ in series})
 assert len(patients) == 131, f"{len(patients)} patients, not 131: the collection changed"
-if sys.argv[1:] == ["--list"]:
-    print(*(p for p in patients if p not in BROKEN), sep="\n")
+if sys.argv[1] == "--pool":
+    for name in patients:
+        if name not in BROKEN:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     sys.exit()
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads((Path(__file__).parent / "dataset.json").read_text())
 
 
 def ct(uid: str) -> sitk.Image:
@@ -123,7 +126,7 @@ def ignore(label: sitk.Image) -> sitk.Image:
     return result
 
 
-for name in sys.argv[3:] or [p for p in patients if p not in BROKEN]:
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     if name in BROKEN:
         raise SystemExit(f"{name}: left out, {BROKEN[name]}")
     rtstruct = pydicom.dcmread(next(tcia_series(raw, series[name, "RTSTRUCT"]["SeriesInstanceUID"]).glob("*.dcm")))

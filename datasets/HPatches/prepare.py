@@ -1,12 +1,12 @@
 """HPatches: one folder a viewpoint sequence, image 1 against image 6, from the dataset's full sequences
-(hpatches-sequences-release.zip, 1.28 GB, at huggingface.co/datasets/vbalnt/hpatches, linked from the dataset's page
-github.com/hpatches/hpatches-dataset).
+(hpatches-sequences-release.zip of huggingface.co/datasets/vbalnt/hpatches at the revision pinned, 1,279,545,572
+bytes, linked from the dataset's page github.com/hpatches/hpatches-dataset), read by HTTP ranges.
 
-    python prepare.py ZIP OUT [SEQUENCE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-ZIP is the archive or its URL (https://huggingface.co/datasets/vbalnt/hpatches/resolve/main/hpatches-sequences-release.zip),
-from which only the sequences asked for are read (the 46 of SEQUENCES by default). Uses numpy and SimpleITK, and
-requests for the URL.
+The pool is the 46 sequences of SEQUENCES. Only the members of the sequences asked for are downloaded, nothing to
+RAW, and zipfile checks each one's CRC. Uses numpy, SimpleITK and requests.
 
 The sequences are the viewpoint sequences (v_*) that HPatches introduced: the 12 that the dataset's references.txt
 credits to earlier datasets (Oxford, Cordes et al., ASIFT) are left out, and so is v_sunseason, which references.txt
@@ -22,6 +22,7 @@ shows the plane, outlined by eye (a floor, a road, another panel, a fence in fro
 image 6 does not follow the plane's homography); each point and its image under H, in pixels, one file per image.
 PLANE covers the 20 sequences of the corpus: look at any other sequence before building it.
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -31,6 +32,10 @@ import SimpleITK as sitk
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
+
+URL = ("https://huggingface.co/datasets/vbalnt/hpatches/resolve/594f211e80b75081ad84a396c93960c8653235f8/"
+       "hpatches-sequences-release.zip")
+SIZE = 1279545572
 
 BORROWED = {"v_adam", "v_bark", "v_bip", "v_boat", "v_bricks", "v_colors", "v_grace", "v_graffiti", "v_laptop",
             "v_posters", "v_there", "v_underground"}  # references.txt: [ASIFT], [OXF], [HAN]
@@ -53,11 +58,19 @@ def ppm(data: bytes) -> np.ndarray:
     return np.frombuffer(data, np.uint8, width * height * 3, header.end()).reshape(height, width, 3)
 
 
-source, out = sys.argv[1], Path(sys.argv[2])
-archive = open_zip(source)
+archive = open_zip(URL, expires=600)  # the Hub answers with a signed link that expires
+if archive.fp.raw.size != SIZE:
+    raise SystemExit("hpatches-sequences-release.zip is not the archive pinned")
 SEQUENCES = sorted({m[1] for m in (re.match(r"hpatches-sequences-release/(v_\w+)/", n) for n in archive.namelist()) if m}
                    - BORROWED - DOUBTFUL)
-for sequence in sys.argv[3:] or SEQUENCES:
+if sys.argv[1] == "--pool":
+    for sequence in SEQUENCES:
+        (Path(sys.argv[2]) / sequence).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
+out = Path(sys.argv[2])
+info = json.loads((Path(__file__).parent / "dataset.json").read_text())
+for sequence in sys.argv[3:] or info["cases"] + info["development"]:
     folder, member = out / sequence, f"hpatches-sequences-release/{sequence}/"
     folder.mkdir(parents=True, exist_ok=True)
     images = [ppm(archive.read(member + f"{i}.ppm")) for i in (1, 6)]

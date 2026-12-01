@@ -1,11 +1,12 @@
 """Spine-Mets-CT-SEG: one folder a patient, from TCIA (doi.org/10.7937/kh36-ds04).
 
-    python prepare.py RAW OUT [PATIENT ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Each of the 55 patients has one CT, the simulation scan of a radiotherapy for spinal metastases, and one DICOM SEG on
 that CT, one segment a vertebra (dcmqi's conversion of the provider's 3D Slicer label maps). RAW receives the series
-from the NBIA API, which needs no account (version 1, CC BY 4.0), one folder a series; the patients are all 55 but the
-five left out below, or the ones named. In each patient folder of OUT:
+from the NBIA API, which needs no account (version 1, CC BY 4.0), one folder a series. The pool is all 55 patients but
+the five left out below, listed by that API. In each patient folder of OUT:
 
 - ct.nii.gz: the CT as read, in Hounsfield units, 16 bits. 13653's series holds each of its 708 slices three times,
   pixel for pixel, under three runs of instance numbers: each slice is kept once. Slices unevenly spaced, or two
@@ -134,15 +135,23 @@ def ignore(labels: sitk.Image) -> sitk.Image:
     return image
 
 
-def main(raw: Path, out: Path, names: list[str]) -> None:
+def main() -> None:
     with urllib.request.urlopen(f"{API}getSeries?Collection=Spine-Mets-CT-SEG&format=json", timeout=600) as response:
         listing = json.load(response)
     patients = {}
     for item in listing:
         patients.setdefault(item["PatientID"], {})[item["Modality"]] = item["SeriesInstanceUID"]
-    for name in names or sorted(patients.keys() - BROKEN.keys()):
+    if sys.argv[1] == "--pool":
+        for name in patients.keys() - BROKEN.keys():
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        return
+    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+    info = json.loads((Path(__file__).parent / "dataset.json").read_text())
+    for name in sys.argv[3:] or info["cases"] + info["development"]:
         if name in BROKEN:
             raise SystemExit(f"{name}: left out, {BROKEN[name]}")
+        if name not in patients:
+            raise SystemExit(f"{name}: not a patient of the collection (--pool)")
         uids, folder = patients[name], out / name
         image = ct(series(raw, uids["CT"]), uids["CT"])
         vertebrae, overlap = labels(next(series(raw, uids["SEG"]).glob("*.dcm")), image, uids["CT"])
@@ -156,4 +165,4 @@ def main(raw: Path, out: Path, names: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])
+    main()

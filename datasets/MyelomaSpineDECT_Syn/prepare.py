@@ -2,13 +2,14 @@
 monoenergetic image at 40 keV: one folder a patient, two reconstructions of one dual-layer low-dose scan cropped to
 the spine.
 
-    python prepare.py RAW OUT [CASE ...]      the cases named (TCIA patient IDs), by default the descriptor's test and
-                                              development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-The series come from TCIA's NBIA API, without an account, one folder a series in RAW, as ../MyelomaSpineCT/prepare.py
-fetches and reads them (the same RAW serves both: the conventional CT is fetched once). A study holds eight image
-series reconstructed from one acquisition; this reads two of them, 270 to 580 MB each, from the patient's first study.
-For each case:
+A case is a patient, named by its TCIA patient ID; the pool is the collection's 67 patients, as TCIA's listing gives
+them (the draw holds out MyelomaSpineCT's test and development patients). The series come from TCIA's NBIA API, without
+an account, one folder a series in RAW, as ../MyelomaSpineCT/prepare.py lists, fetches and reads them (the same RAW
+serves both: the conventional CT is fetched once). A study holds eight image series reconstructed from one acquisition;
+this reads two of them, 270 to 580 MB each, from the patient's first study. For each case:
 
 - conv.nii.gz, the source, and vmi40.nii.gz, the target: the series "<patient>_konv" and "MonoE 40keV[HU]" as read, in
   Hounsfield units, 16 bits (rescale slope 1; both stored on 12 bits, -1024 to 3071). Before anything is written they
@@ -54,6 +55,10 @@ def body(ct: sitk.Image) -> sitk.Image:
 def main() -> None:
     spine = sibling("MyelomaSpineCT")
     found = spine.studies()
+    if sys.argv[1] == "--pool":
+        for patient in found:
+            (Path(sys.argv[2]) / patient).mkdir(parents=True, exist_ok=True)
+        return
     raw, out = Path(sys.argv[1]), Path(sys.argv[2])
     info = json.loads((HERE / "dataset.json").read_text())
     for patient in sys.argv[3:] or info["cases"] + info["development"]:

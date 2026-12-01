@@ -7,10 +7,23 @@
   "ct"
  ],
  "aligned": true,
- "split": "10 test cases drawn with seed 2026 among the provider's 21 test scans (case_0 to case_20), whose labels were all drawn or corrected by hand; 10 development cases among its training scans (case_21 to case_139). Training scans 28 to 47, 3D-IRCADb-01's 20, are left out: their headers lost the pixel size and slice spacing, and IRCAD's page puts them under CC BY-NC-ND 4.0.",
+ "split": "10 test cases drawn with seed 2026 among the provider's 21 test scans (case_0 to case_20), whose labels were all drawn or corrected by hand; 10 development cases among its training scans (case_21 to case_139), the 11 test scans the draw left held out. Training scans 28 to 47, 3D-IRCADb-01's 20, are left out: their headers lost the pixel size and slice spacing, and IRCAD's page puts them under CC BY-NC-ND 4.0.",
  "draw": {
   "seed": 2026,
-  "count": 10
+  "count": 10,
+  "held_out": [
+   "case_1",
+   "case_3",
+   "case_4",
+   "case_5",
+   "case_9",
+   "case_11",
+   "case_14",
+   "case_16",
+   "case_17",
+   "case_19",
+   "case_20"
+  ]
  },
  "development": [
   "case_48",
@@ -24,6 +37,38 @@
   "case_69",
   "case_25"
  ],
+ "shared_subjects": {
+  "cases": {
+   "case_1": "CTORG_Reg/case_19_case_1",
+   "case_100": "MSD_Liver/liver_100",
+   "case_110": "CTSpine1K/liver_110",
+   "case_112": "CTSpine1K/liver_112",
+   "case_115": "CTSpine1K/liver_115",
+   "case_116": "CTSpine1K/liver_116",
+   "case_118": "CTSpine1K/liver_118",
+   "case_121": "MSD_Liver/liver_121",
+   "case_123": "CTSpine1K/liver_123",
+   "case_124": "CTSpine1K/liver_124",
+   "case_125": "CTSpine1K/liver_125",
+   "case_126": "CTSpine1K/liver_126",
+   "case_129": "CTSpine1K/liver_129",
+   "case_130": "MSD_Liver/liver_130",
+   "case_14": "CTORG_Reg/case_14_case_3",
+   "case_16": "MSD_Liver/liver_16",
+   "case_17": "CTORG_Reg/case_17_case_20",
+   "case_19": "CTORG_Reg/case_19_case_1",
+   "case_20": "CTORG_Reg/case_17_case_20",
+   "case_3": "CTORG_Reg/case_14_case_3",
+   "case_5": "CTORG_Reg/case_19_case_5",
+   "case_62": "MSD_Liver/liver_62",
+   "case_71": "MSD_Liver/liver_71",
+   "case_73": "MSD_Liver/liver_73",
+   "case_81": "MSD_Liver/liver_81",
+   "case_87": "MSD_Liver/liver_87",
+   "case_9": "CTORG_Reg/case_3_case_9",
+   "case_90": "MSD_Liver/liver_90"
+  }
+ },
  "truth": {
   "labels": {
    "1": "liver",

@@ -367,6 +367,11 @@
   "strokecase0074",
   "strokecase0216"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "ISLES2022"
+  ]
+ },
  "split": "The challenge's 150 test cases are hidden. 20 test cases drawn with seed 2026 among the 203 training cases left (16 Munich, 4 Bern, the centres in proportion) and 18 development cases; held out are ISLES2022's 46 test and development cases, whose DWI its methods are given, and strokecase0076, a patient of ISLES2024.",
  "truth": {
   "target": "the same session's FLAIR after the corpus's rigid registration and cubic B-spline resampling onto the DWI's grid, in the scanner's units",

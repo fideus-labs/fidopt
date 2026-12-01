@@ -39,6 +39,20 @@
   "pancreas_147",
   "pancreas_376"
  ],
+ "shared_subjects": {
+  "cases": {
+   "pancreas_001": "FLARE22/FLARE22_Tr_0001",
+   "pancreas_015": "FLARE22/FLARE22_Tr_0004",
+   "pancreas_049": "FLARE22/FLARE22_Tr_0009",
+   "pancreas_091": "FLARE22/FLARE22_Tr_0014",
+   "pancreas_104": "FLARE22/FLARE22_Tr_0021",
+   "pancreas_119": "FLARE22/FLARE22_Tr_0025",
+   "pancreas_120": "FLARE22/FLARE22_Tr_0026",
+   "pancreas_231": "FLARE22/FLARE22_Tr_0029",
+   "pancreas_246": "FLARE22/FLARE22_Tr_0033",
+   "pancreas_258": "FLARE22/FLARE22_Tr_0037"
+  }
+ },
  "truth": {
   "labels": {
    "1": "pancreas",
@@ -102,7 +116,7 @@
   "pancreas_414"
  ],
  "source": {
-  "prepare": "../MSD_Spleen/prepare.py",
+  "prepare": "prepare.py",
   "layout": {
    "image": "image.nii.gz",
    "labels": "labels.nii.gz"

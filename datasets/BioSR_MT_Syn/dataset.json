@@ -48,7 +48,8 @@
   "Outside numbers. The test cells are the provider's own (its code trains on cells 6 to 35 and validates on 1 to 5), but all of BioSR is public with its targets: a model trained on all of it has seen the test cases."
  ],
  "source": {
-  "prepare": "../BioSR_Actin_Syn/prepare.py",
+  "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "widefield.nii.gz",
    "target": "sim.nii.gz",

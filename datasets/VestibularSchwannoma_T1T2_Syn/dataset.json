@@ -283,6 +283,11 @@
   "VS-SEG-142",
   "VS-SEG-169"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "VestibularSchwannoma"
+  ]
+ },
  "truth": {
   "target": "the patient's high-resolution T2 of the same session, as delivered, on its own grid: the source is brought onto it through the provider's frame transform",
   "quality": {
@@ -315,6 +320,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "T1.nii.gz",
    "target": "T2.nii.gz",

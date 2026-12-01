@@ -86,6 +86,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "MRA.nii.gz",
    "target": "CTA.nii.gz",
@@ -115,5 +116,11 @@
   "topcow_056",
   "topcow_160",
   "topcow_076"
- ]
+ ],
+ "shared_subjects": {
+  "datasets": [
+   "TopBrain",
+   "TopCoW"
+  ]
+ }
 }

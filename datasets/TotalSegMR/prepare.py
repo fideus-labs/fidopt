@@ -1,25 +1,21 @@
 """TotalSegmentator MRI 3.0.0, MR of any region and sequence: one folder an image, from the dataset's archive
 (TotalsegmentatorMRI_dataset_v300.zip of zenodo.org/records/22688334).
 
-    python prepare.py SOURCE OUT [CASE ...]
-    python prepare.py SOURCE OUT --pool        the two pools as empty folders, OUT/test/<id> and OUT/training/<id>
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is the archive (15.2 GB) or its URL (https://zenodo.org/api/records/22688334/files/TotalsegmentatorMRI_dataset_v300.zip/content),
-from which only meta.csv and the images named are read, by default the descriptor's test and development cases: one
-HTTP range request a case, its 50 masks and its image, 1 to 75 MB (with --pool, the masks alone of every image left
-by the lists below, 0.3 GB in about 1060 requests, some ten minutes at Zenodo's 133 requests a minute). Uses SimpleITK
-and numpy, and requests and remotezip for the URL.
+The archive (15,201,570,846 bytes, md5 33622489fbea62de33410031fd7cbf61) is read by HTTP ranges: its member list,
+meta.csv, and the images named, one range request a case, its 50 masks and its image, 1 to 75 MB, each member checked
+by the archive's CRC-32; nothing is written to RAW. Uses SimpleITK, numpy and requests.
 
 A case is an image of meta.csv, named by its image_id (s0002). The test cases are drawn from the pool of meta.csv's
-test split, the development cases from the pool of its training split:
-
-    python prepare.py SOURCE POOLS --pool
-    fidopt draw TotalSegMR --from POOLS/test
-    fidopt draw TotalSegMR --from POOLS/training --development 10
+test split, the development cases from the pool of its training split; --pool lists both pools, from meta.csv and the
+lists below alone, and the draw's strata tell the test pool apart.
 
 A pool is its split less five kinds of images:
-- Images with no truth: all 50 masks empty (64 of the images the other rules leave, 6 of them in the test split:
-  the leg, the wrist, the ankle, the hand, the forearm, the breast, the jaw).
+- NO_TRUTH: images with no truth, all 50 masks empty (64 of the images the other rules leave, 6 of them in the test
+  split: the leg, the wrist, the ankle, the hand, the forearm, the breast, the jaw), found from the masks of every
+  image on 2026-11-10.
 - BROKEN: images whose truth is wrong on a structure whatever the merge below. The masks of 91 test images, those of the
   pool among them, and of the ten development images were screened on 2026-10-13 for pairs of masks sharing 1 mL
   and a tenth of either, and for pieces of 1 mL or more lying nine tenths inside another mask; the flagged images the
@@ -85,6 +81,9 @@ from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import Remote, open_zip
+
 ROOT = "Totalsegmentator_dataset_v300"
 CLASSES = ["spleen", "kidney_right", "kidney_left", "gallbladder", "liver", "stomach", "pancreas", "adrenal_gland_right",
            "adrenal_gland_left", "lung_left", "lung_right", "esophagus", "small_bowel", "duodenum", "colon",
@@ -120,16 +119,18 @@ ACQUISITIONS = ["s0001 s1225", "s0005 s0306", "s0008 s0623", "s0011 s0642", "s00
                 "s0236 s1215", "s0335 s0338 s0352", "s0613 s0895", "s0646 s1085 s1227", "s1089 s1200", "s1182 s1261",
                 "s1192 s1204 s1210 s1262", "s1234 s1254", "s1237 s1251"]  # images that share a grid (see above)
 
-source, out = sys.argv[1], Path(sys.argv[2])
-if source.startswith("http"):
-    import requests
-    from remotezip import RemoteZip
-    from urllib3.util import Retry
-    session = requests.Session()  # Zenodo times out now and then, and answers 429 past 133 requests a minute
-    session.mount("https://", requests.adapters.HTTPAdapter(max_retries=Retry(10, backoff_factor=5, status_forcelist=[429, 500, 502, 503, 504])))
-    archive = RemoteZip(source, session=session, timeout=120)
-else:
-    archive = zipfile.ZipFile(source)
+NO_TRUTH = set((  # images whose 50 masks are all empty (see above)
+    "s0026 s0048 s0057 s0069 s0078 s0084 s0086 s0091 s0094 s0097 s0098 s0101 s0102 s0109 s0111 s0116 s0122 s0134 "
+    "s0136 s0140 s0141 s0150 s0152 s0165 s0196 s0330 s0374 s0376 s0405 s0431 s0438 s0454 s0458 s0461 s0480 s0482 "
+    "s0486 s0507 s0510 s0513 s0522 s0523 s0524 s0548 s0553 s0580 s0604 s0605 s0645 s0650 s0652 s0661 s0676 s0709 "
+    "s0774 s0783 s0822 s0873 s0923 s0965 s1008 s1034 s1243 s1281").split())
+URL = "https://zenodo.org/api/records/22688334/files/TotalsegmentatorMRI_dataset_v300.zip/content"
+SIZE = 15201570846
+
+archive = open_zip(URL)
+if archive.fp.raw.size != SIZE:
+    raise SystemExit("TotalsegmentatorMRI_dataset_v300.zip is not the archive pinned")
+remote = Remote(URL)  # files() reads a folder in one range request
 offsets = sorted(i.header_offset for i in archive.infolist()) + [archive.start_dir]
 members = {}  # image: its folder's files
 for info in archive.infolist():
@@ -139,14 +140,8 @@ for info in archive.infolist():
 
 def pools(meta: list[dict]) -> dict[str, list[str]]:
     """The images the test cases and the development cases may be drawn from (see above)."""
-    from concurrent.futures import ThreadPoolExecutor
-
     left = set(HELD) | set(BROKEN) | {scan for group in ACQUISITIONS for scan in group.split()}
-    candidates = [row["image_id"] for row in meta if row["image_id"] not in left]
-    with ThreadPoolExecutor(4) as threads:  # an image whose masks are all empty holds no truth
-        truth = dict(zip(candidates, threads.map(lambda case: any(
-            np.frombuffer(nii, np.uint8, offset=int(struct.unpack("<f", nii[108:112])[0])).any()
-            for nii in map(gzip.decompress, files(case, masks=True).values())), candidates)))
+    truth = {row["image_id"]: row["image_id"] not in NO_TRUTH for row in meta if row["image_id"] not in left}
 
     def patient(row: dict) -> tuple | None:  # what may tell one patient, meta.csv naming none
         return (row["age"], row["gender"], row["institute"], " ".join(row["study_type"].split())) if row["age"] and row["gender"] else None
@@ -161,20 +156,16 @@ def pools(meta: list[dict]) -> dict[str, list[str]]:
                 continue
             seen |= {who} - {None}
             out[name].append(row["image_id"])
-    print("images with no truth:", " ".join(sorted(case for case, held in truth.items() if not held)))
     return out
 
 
-def files(case: str, masks: bool = False) -> dict[str, bytes]:
-    """{member name: content} of an image's folder, or of its masks alone; from the URL in one range request (a
-    folder's members lie one after the other in the archive, the masks first), each member checked by its CRC."""
-    infos = sorted((i for i in members[case] if not (masks and i.filename.endswith("/mri.nii.gz"))), key=lambda i: i.header_offset)
-    if not source.startswith("http"):
-        return {i.filename: archive.read(i) for i in infos}
+def files(case: str) -> dict[str, bytes]:
+    """{member name: content} of an image's folder, in one range request (a folder's members lie one after the other
+    in the archive), each member checked by its CRC."""
+    infos = sorted(members[case], key=lambda i: i.header_offset)
     start, end = infos[0].header_offset, offsets[offsets.index(infos[-1].header_offset) + 1]
-    response = session.get(source, headers={"Range": f"bytes={start}-{end - 1}"}, timeout=600)
-    response.raise_for_status()
-    block, content = response.content, {}
+    remote.seek(start)
+    block, content = remote.read(end - start), {}
     for i in infos:
         at = i.header_offset - start
         name, extra = struct.unpack("<HH", block[at + 26:at + 30])  # the local header's own lengths
@@ -253,12 +244,13 @@ def write(case: str, folder: Path) -> None:
 
 
 meta = list(csv.DictReader(io.StringIO(archive.read(f"{ROOT}/meta.csv").decode("utf-8-sig")), delimiter=";"))
-if "--pool" in sys.argv:
+if sys.argv[1] == "--pool":
     for name, scans in pools(meta).items():
         for scan in scans:
-            (out / name / scan).mkdir(parents=True, exist_ok=True)
+            (Path(sys.argv[2]) / scan).mkdir(parents=True, exist_ok=True)
         print(name, len(scans), "images")
     sys.exit()
+out = Path(sys.argv[2])
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
 for case in sys.argv[3:] or info["cases"] + info["development"]:
     write(case, out / case)

@@ -2,9 +2,12 @@
 challenge imposed, from the 2D DIC Challenge 1.0 (public Google Drive folder 1tNUKPJ7UJOm23JhERtkrIy5gSBiwV3Dj, linked
 from idics.org/challenge; each file read by its Drive id and checked against its MD5):
 
-    python prepare.py RAW OUT
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-RAW is a folder: each zip is downloaded into it if missing. Uses numpy, scipy and SimpleITK, and requests.
+A case is a sample, named as the challenge names it (Sample14); the pool is the nine below. The zip of each case asked
+for, and the challenge's MATLAB analysis (2.8 MB), are downloaded into RAW if missing. Uses numpy, scipy and
+SimpleITK, and requests.
 
 Nine of the challenge's samples, one a speckle pattern (patterns compared by the peak of their cross-correlation: 3 and
 3b share one, 5, 9 and 11b another, every other pair stays under 0.25), each with the displacement its images were made
@@ -31,6 +34,7 @@ centres on the reference, the pixel nearest the centre of each of 16 equal strip
 p + d(p), kept inside the moving image; in pixels from 0 at the first pixel's centre, one file per image.
 """
 import io
+import json
 import sys
 import zipfile
 from pathlib import Path
@@ -70,8 +74,16 @@ CASES = {  # case: (reference, moved image, displacement d(x, y) -> (dx, dy)), f
 }
 GRID = 16
 
+if sys.argv[1] == "--pool":
+    for case in CASES:
+        (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
-zips = {name: zipfile.ZipFile(download_file(raw / name, DRIVE + drive, md5)) for name, (drive, md5) in FILES.items()}
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+names = sys.argv[3:] or info["cases"] + info["development"]
+zips = {name: zipfile.ZipFile(download_file(raw / name, DRIVE + drive, md5)) for name, (drive, md5) in FILES.items()
+        if name.removesuffix(".zip") in names or name == "2D-DIC-Challenge-Matlab-Analysis.zip"}
 analysis = zips["2D-DIC-Challenge-Matlab-Analysis.zip"]
 xE, uE = scipy.io.loadmat(io.BytesIO(analysis.read("Sample14/Sample14Commanded.mat")))["Sample14Commanded"][:, :2].T
 u = CubicSpline(xE - uE, uE)  # Sample14_Euler2Lagrangian.m: uL = spline(xE - uE, uE, x)
@@ -79,7 +91,8 @@ CASES["Sample14"] = CASES["Sample14"][:2] + (lambda x, y: (u(x), np.zeros_like(y
 yE, vE = scipy.io.loadmat(io.BytesIO(analysis.read("Sample15/Sample15Commanded.mat")))["Sample15Commanded"].T
 v = PchipInterpolator(yE - vE, vE)  # Sample15_Euler2Lagrangian.m: vL = pchip(yE - vE, vE, y)
 CASES["Sample15"] = CASES["Sample15"][:2] + (lambda x, y: (np.zeros_like(x), v(y)),)
-for case, (reference, moved, displacement) in CASES.items():
+for case in names:
+    reference, moved, displacement = CASES[case]
     archive = zips[f"{case}.zip"]
     member = lambda name: next(n for n in archive.namelist() if n.split("/")[-1] == name)
     folder = out / case

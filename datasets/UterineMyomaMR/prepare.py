@@ -1,10 +1,12 @@
 """UMD, the Uterine Myoma MRI Dataset: one folder a patient, from UMD.zip of figshare (doi.org/10.6084/m9.figshare.23541312.v3).
 
-    python prepare.py SOURCE OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is UMD.zip (4.76 GB) or its URL (https://ndownloader.figshare.com/files/44111183), from which only the cases
-asked for are read (by default the 267 the corpus draws from, see below). A case is named as the archive names
-its folder, UMD_221129_<nnn>.
+UMD.zip (4,759,295,077 bytes, https://ndownloader.figshare.com/files/44111183) is read from figshare by HTTP range
+requests, without an account, only the cases asked for, nothing to RAW: its size is checked against the one pinned and
+zipfile checks each member's CRC. A case is named as the archive names its folder, UMD_221129_<nnn>; the pool is the
+267 the corpus draws from (see below).
 
 Each folder holds the patient's sagittal T2-weighted image as NIfTI (UMD_221129_<nnn>_t2.nii.gz), its DICOM slices
 (not used) and its label map, drawn in ITK-SNAP: 1 uterine wall, 2 uterine cavity, 3 myoma, 4 nabothian cyst. The
@@ -20,8 +22,9 @@ away, and 25 have empty slices inside the labelled range. Of the 267 other maps 
 few stray voxels (0.03 ml at most, 0.5 ml in 037). Asked for by name, a _seq case is written with its image's
 geometry: its array lies on the image voxel for voxel (on 045, 061 and 085 the outline of the labels follows the
 image's edges better as stored than in any of the 15 other flips and transposes of the array).
-Needs SimpleITK, and requests for the URL.
+Needs SimpleITK and requests.
 """
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -31,6 +34,8 @@ import SimpleITK as sitk
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
 
+URL, SIZE = "https://ndownloader.figshare.com/files/44111183", 4759295077
+
 
 def geometry(path: Path) -> tuple:
     reader = sitk.ImageFileReader()
@@ -39,12 +44,20 @@ def geometry(path: Path) -> tuple:
     return reader.GetSize(), reader.GetOrigin(), reader.GetSpacing(), reader.GetDirection()
 
 
-source, out = sys.argv[1], Path(sys.argv[2])
-archive = open_zip(source)
+archive = open_zip(URL, expires=5)  # figshare's signed links last 10 s
+if archive.fp.raw.size != SIZE:
+    raise SystemExit("UMD.zip is not the archive pinned")
 names = [n for n in archive.namelist() if n.startswith("UMD/UMD_221129_") and n.endswith(".nii.gz")]
 left_out = {n.split("/")[1] for n in names if n.endswith("_seq.nii.gz")}
+if sys.argv[1] == "--pool":
+    for case in {n.split("/")[1] for n in names} - left_out:
+        (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
+out = Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
 with tempfile.TemporaryDirectory() as work:
-    for case in sys.argv[3:] or sorted({n.split("/")[1] for n in names} - left_out):
+    for case in sys.argv[3:] or info["cases"] + info["development"]:
         folder = out / case
         folder.mkdir(parents=True, exist_ok=True)
         image = f"UMD/{case}/{case}_t2.nii.gz"

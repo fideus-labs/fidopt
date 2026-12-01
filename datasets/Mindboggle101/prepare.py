@@ -1,6 +1,14 @@
 """Mindboggle-101: one folder a pair of subjects, from the dataset's volume archives (osf.io/9ahyp, release 3).
 
-    python prepare.py FOLDER OUT      FOLDER holds NKI-RS-22_volumes/, NKI-TRT-20_volumes/, MMRR-21_volumes/, Extra-18_volumes/
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+The subjects come from four of the release's archives on OSF (osf.io/9ahyp, Mindboggle101_volumes/, ARCHIVES below):
+NKI-RS-22_volumes.tar.gz (924,552,504 bytes), NKI-TRT-20_volumes.tar.gz (435,004,031), MMRR-21_volumes.tar.gz
+(843,015,120) and Extra-18_volumes.tar.gz (732,010,650). A gzipped tar is not read by ranges: the archive holding a
+subject asked for is downloaded whole into RAW, checked against the MD5 OSF gives, unpacked into RAW/<group>_volumes/
+and deleted; a folder already there is taken as it is. The pool is the pairs of the 73 subjects, named
+<fixed>_<moving>, listed from the subjects' names alone (SUBJECTS).
 
 The pair is the skull-stripped brains of two subjects, each in its own space, with the manual cortical labels (DKT31
 protocol, 62 regions). A subject enters one pair only. 73 of the 101 subjects are used:
@@ -16,14 +24,28 @@ volume there does not sit on its image (the left superior frontal gyrus lies at 
 in each subject's own space are sound, which is checked here for every subject before it is written.
 """
 import hashlib
+import json
 import shutil
 import sys
+import tarfile
 from pathlib import Path
 
 import numpy as np
 import SimpleITK as sitk
 
-source, out = Path(sys.argv[1]), Path(sys.argv[2])
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import download_file
+
+URL = "https://osf.io/download/{}/"
+# group: the OSF file id and MD5 of <group>_volumes.tar.gz
+ARCHIVES = {"NKI-RS-22": ("vxhmw", "5109223835d5769154414d0e6aa73c84"),
+            "NKI-TRT-20": ("q32ye", "ccee1a0c21e96059b6bebe71c3dbb533"),
+            "MMRR-21": ("6c4th", "77390151d5ee29962750bba37a4feeeb"),
+            "Extra-18": ("xn8se", "dbd50cc3545bc68515c5fb46418c0316")}
+SUBJECTS = {"NKI-RS-22": [f"NKI-RS-22-{n}" for n in range(1, 23)],
+            "NKI-TRT-20": [f"NKI-TRT-20-{n}" for n in range(1, 21) if n not in (5, 14)],
+            "MMRR-21": [f"MMRR-21-{n}" for n in range(1, 22)],
+            "Extra-18": [f"HLN-12-{n}" for n in range(1, 13)]}
 
 
 def sound(labels: sitk.Image) -> bool:
@@ -34,13 +56,36 @@ def sound(labels: sitk.Image) -> bool:
             and centre((1029, 2029))[2] > centre((1009, 2009))[2])
 
 
-subjects = [p for group in ("NKI-RS-22", "NKI-TRT-20", "MMRR-21", "Extra-18") for p in (source / f"{group}_volumes").iterdir()
-            if p.name.startswith(("NKI-RS-22-", "NKI-TRT-20-", "MMRR-21-", "HLN-12-")) and p.name not in ("NKI-TRT-20-5", "NKI-TRT-20-14")]
-subjects.sort(key=lambda p: hashlib.sha256(f"2026:Mindboggle101:{p.name}".encode()).hexdigest())
-for fixed, moving in zip(subjects[::2], subjects[1::2]):
-    folder = out / f"{fixed.name}_{moving.name}"
+def volume(raw: Path, name: str) -> Path:
+    """RAW/<group>_volumes/<name>, the group's archive downloaded and unpacked there when the folder is missing."""
+    group = next(group for group, names in SUBJECTS.items() if name in names)
+    folder, part = raw / f"{group}_volumes", raw / f"{group}.part"
+    if not folder.exists():
+        file, md5 = ARCHIVES[group]
+        archive = download_file(raw / f"{group}_volumes.tar.gz", URL.format(file), md5)
+        shutil.rmtree(part, ignore_errors=True)
+        with tarfile.open(archive) as members:
+            members.extractall(part, filter="data")
+        (part / folder.name).rename(folder)
+        shutil.rmtree(part)
+        archive.unlink()
+    return folder / name
+
+
+subjects = sorted((name for names in SUBJECTS.values() for name in names),
+                  key=lambda name: hashlib.sha256(f"2026:Mindboggle101:{name}".encode()).hexdigest())
+pairs = {f"{fixed}_{moving}": (fixed, moving) for fixed, moving in zip(subjects[::2], subjects[1::2])}
+if sys.argv[1] == "--pool":
+    for name in pairs:
+        (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+for name in sys.argv[3:] or info["cases"] + info["development"]:
+    folder = out / name
     folder.mkdir(parents=True, exist_ok=True)
-    for side, subject in (("fixed", fixed), ("moving", moving)):
+    for side, subject in zip(("fixed", "moving"), (volume(raw, s) for s in pairs[name])):
         labels = sitk.Cast(sitk.ReadImage(str(subject / "labels.DKT31.manual.nii.gz")), sitk.sitkUInt16)  # stored as floats
         if not sound(labels):
             raise SystemExit(f"{subject.name}: the labels are not where the anatomy puts them")

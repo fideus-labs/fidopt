@@ -1,10 +1,12 @@
 """PanTrack (Hugging Face mrokuss/PanTrack, revision 5ce8a56, CC BY-NC 4.0): one folder a patient, two consecutive CTs
 of the patient's follow-up, the earlier fixed, with the lesions a radiologist linked between them.
 
-    python prepare.py RAW OUT [CASE ...]      the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-The files come as ../PanTrackCT/prepare.py fetches them (that revision, each checked against its SHA-256). The pair is
-the patient's first consecutive pair in tracking.json with a lesion linked one to one (a follow-up centre, and no
+The files come as ../PanTrackCT/prepare.py fetches them (that revision, each checked against its SHA-256). The pool is
+the 45 patients of the repository's tree, from the names of its images (images/<patient>_<date>_0000.nii.gz). The pair
+is the patient's first consecutive pair in tracking.json with a lesion linked one to one (a follow-up centre, and no
 other lesion merged into it). A case reads:
 
 - fixed_CT.nii.gz, moving_CT.nii.gz: images/<scan>_0000.nii.gz of the two scans as delivered (hard links);
@@ -21,6 +23,7 @@ import importlib.util
 import json
 import math
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -46,6 +49,11 @@ def linked(entry: dict, lesion: str) -> bool:
 def main() -> None:
     seg = sibling("PanTrackCT")
     files = seg.tree()
+    if sys.argv[1] == "--pool":
+        for path in files:
+            if match := re.fullmatch(r"images/(PanTrack_\d{3})_\d{8}_0000\.nii\.gz", path):
+                (Path(sys.argv[2]) / match[1]).mkdir(parents=True, exist_ok=True)
+        return
     raw, out = Path(sys.argv[1]), Path(sys.argv[2])
     tracking = seg.json_file(raw, "tracking.json", files)
     info = json.loads((HERE / "dataset.json").read_text())

@@ -2,8 +2,8 @@
 download CGI (no account; the name and e-mail fields of its form are optional and left empty), each file checked
 against the SHA-256 pinned.
 
-    python prepare.py --pool OUT              one empty folder a pair, for fidopt draw
-    python prepare.py RAW OUT [PAIR ...]      the pairs (by default the descriptor's test and development pairs)
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Pairs: the 20 subjects in the order of sha256("2026:BrainWeb20:subjects:<subject>"), taken two by two, the first fixed:
 <fixed>__<moving> (subject04__subject18). For each subject two files are fetched into RAW, raw and gzip-compressed:

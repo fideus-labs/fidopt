@@ -1,14 +1,15 @@
 """Pelvic-Reference-Data, CBCT to CT: one folder a patient, from the TCIA collection (doi.org/10.7937/TCIA.2019.WOSKQ5OO).
 
-    python prepare.py DICOM OUT      (SimpleITK, numpy)
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-DICOM holds the patients' series, each in its own folder at any depth: the TCIA Data Retriever's tree, or the zips of
-services.cancerimagingarchive.net/nbia-api/services/v1/getImage?SeriesInstanceUID=... unpacked one a folder (no
-account). A patient has two series, both of modality CT: the planning CT (Philips) and the treatment CBCT (Elekta),
-told apart by the manufacturer (patient 016's CT is named "New_CBCT").
+The pool is the collection's 58 patients, listed by the NBIA API, but those LEFT_OUT: the 20 PelvicReference holds,
+and 036 and 048, drawn and left out, their registrations having failed (the descriptor's notes give the numbers). A
+patient has two series, both of modality CT: the planning CT (Philips) and the treatment CBCT (Elekta), told apart by
+the manufacturer (patient 016's CT is named "New_CBCT"). They come from the NBIA API, which needs no account, one
+folder a series in RAW.
 
-The cases are the patients with a transform in transforms/ (the test and development cases); 036 and 048 were drawn
-and left out, their registrations having failed (the descriptor's notes give the numbers). Each transform was made
+A case needs its transform in transforms/, which the test and development cases have. Each transform was made
 once by the corpus, the CT fixed and the CBCT moving, and is applied here, never computed again: transforms/<case>.npz
 holds the box of the CT's grid the CBCT's field of view reaches (start and size, in voxels) and the transform as the
 registration composed it, a CT point x going to the CBCT point outer(bspline(inner(x))): inner, the registration's
@@ -21,28 +22,33 @@ between them (its grid, and its coefficients in mm, kept as float32). Each case 
   component, each slice's holes filled) inside the CBCT's field of view carried by the same transform (nearest
   neighbour). The field of view is read from the CBCT itself: on each slice, the disc about the image centre that
   reaches its farthest voxel not at -1024, a cylinder 41 cm across whose end slices narrow to a few centimetres.
+
+Needs SimpleITK, numpy and requests.
 """
-import os
+import json
 import sys
+import urllib.request
 from pathlib import Path
 
 import numpy as np
 import SimpleITK as sitk
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import TCIA, tcia_series
+
 PAD = -1024  # the CBCT's value outside its reconstruction (air inside it can read the same)
+LEFT_OUT = {f"Pelvic-Ref-{n:03d}" for n in (1, 3, 4, 5, 6, 9, 11, 13, 14, 15, 24, 29, 33, 34, 35, 37, 38, 49, 54, 57,  # PelvicReference's
+                                           36, 48)}  # registrations failed
 
 
-def series(folder: Path) -> dict[str, dict[str, list[str]]]:
-    """{patient: {"CT": files, "CBCT": files}} of every series under the folder."""
+def series() -> dict[str, dict[str, str]]:
+    """{patient: {"CT": series UID, "CBCT": series UID}} of the collection."""
     found = {}
-    for directory, _, files in os.walk(folder):
-        if any(f.endswith(".dcm") for f in files):
-            names = sitk.ImageSeriesReader.GetGDCMSeriesFileNames(directory)
-            header = sitk.ImageFileReader()
-            header.SetFileName(names[0])
-            header.ReadImageInformation()
-            kind = "CBCT" if header.GetMetaData("0008|0070").upper().startswith("ELEKTA") else "CT"
-            found.setdefault(header.GetMetaData("0010|0020").strip(), {})[kind] = names
+    with urllib.request.urlopen(f"{TCIA}getSeries?Collection=Pelvic-Reference-Data&format=json", timeout=600) as response:
+        for item in json.load(response):
+            kind = "CBCT" if item["Manufacturer"].upper().startswith("ELEKTA") else "CT"
+            found.setdefault(item["PatientID"], {})[kind] = item["SeriesInstanceUID"]
+    assert len(found) == 58 and all(len(kinds) == 2 for kinds in found.values()), "not a CT and a CBCT a patient: the collection changed"
     return found
 
 
@@ -84,8 +90,9 @@ def transform(saved: dict) -> sitk.Transform:
     return sitk.CompositeTransform([affine(saved["outer"]), bspline, affine(saved["inner"])])  # the last one first
 
 
-def case(files: dict[str, list[str]], saved: Path, out: Path) -> None:
-    ct, cbct = (sitk.ReadImage(files[kind], sitk.sitkInt16) for kind in ("CT", "CBCT"))
+def case(raw: Path, uids: dict[str, str], saved: Path, out: Path) -> None:
+    ct, cbct = (sitk.ReadImage(sitk.ImageSeriesReader.GetGDCMSeriesFileNames(str(tcia_series(raw, uids[kind]))), sitk.sitkInt16)
+                for kind in ("CT", "CBCT"))
     keep = np.load(saved)
     box = keep["box"].tolist()
     target = sitk.RegionOfInterest(ct, box[3:], box[:3])
@@ -98,11 +105,16 @@ def case(files: dict[str, list[str]], saved: Path, out: Path) -> None:
 
 
 if __name__ == "__main__":
-    dicom, out = Path(sys.argv[1]), Path(sys.argv[2])
-    found = series(dicom)
-    for saved in sorted((Path(__file__).resolve().parent / "transforms").glob("*.npz")):
-        if saved.stem in found:
-            case(found[saved.stem], saved, out / saved.stem)
-            print(saved.stem, flush=True)
-        else:
-            print(f"{saved.stem}: not in {dicom}", flush=True)
+    found = series()
+    if sys.argv[1] == "--pool":
+        for name in found.keys() - LEFT_OUT:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        sys.exit()
+    raw, out, here = Path(sys.argv[1]), Path(sys.argv[2]), Path(__file__).resolve().parent
+    info = json.loads((here / "dataset.json").read_text())
+    for name in sys.argv[3:] or info["cases"] + info["development"]:
+        saved = here / "transforms" / f"{name}.npz"
+        if name not in found or not saved.exists():
+            raise SystemExit(f"{name}: not a patient of the collection with a transform in transforms/")
+        case(raw, found[name], saved, out / name)
+        print(name, flush=True)

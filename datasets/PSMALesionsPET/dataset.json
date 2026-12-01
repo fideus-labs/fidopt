@@ -316,6 +316,12 @@
   "PSMA_ede705184679888a_2000-01-20",
   "PSMA_90092e3de48644f1_2001-08-03"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "AutoPSMA",
+   "AutoPSMA_CTPET_Syn"
+  ]
+ },
  "truth": {
   "labels": {
    "1": "psma_avid_lesion"
@@ -381,6 +387,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "SUV.nii.gz",
    "labels": "lesions.nii.gz",

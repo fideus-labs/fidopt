@@ -1,20 +1,35 @@
-"""python prepare.py RAW ANNOTATIONS OUT [CASE ...]. Requires rasterio, pyproj, numpy.
-RAW and ANNOTATIONS retain the pinned Hugging Face repository relative paths.
+"""CRASAR-U-DROIDs: one folder a drone (UAS) orthomosaic and the crewed aircraft image of the same area, from the
+provider's Hugging Face repository CRASAR/CRASAR-U-DROIDs at the revision pinned.
+
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+A case is a UAS orthomosaic of the provider's test or training split, named as its file without .geo.tif; the pool
+is the 38 that have a crewed image of the same area (CREWED), listed by the Hub's API. A case of selection.json takes
+the crewed image and the buildings listed there; another takes the crewed image nearest in date to the flight (the
+month and day that open the area's name, after the year when it opens with one) and the buildings both annotations
+share. Its two images, their building_damage_assessment and building_alignment_adjustments annotations are
+downloaded whole into RAW at their repository paths, then checked: against the size and SHA-256 that
+source_checksums.json and annotation_checksums.json pin for the repository's cases, against the SHA-256 (LFS) or
+git blob id the Hub publishes for another case. Requires rasterio, pyproj, numpy and requests.
+
 UAS RGB pixels remain native; geographic-degree crewed RGB is reprojected once to
 its UAS UTM zone at GDAL's suggested output resolution. Provider alpha/nodata metadata determines a separate validity mask.
 """
 import contextlib
+import datetime
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
-import numpy as np
-import rasterio
-from rasterio.enums import Resampling
-from rasterio.vrt import WarpedVRT
-from rasterio.warp import calculate_default_transform
-from rasterio.windows import Window
-from pyproj import Transformer
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import _session
+
+REVISION = 'c3f5421e1167bb7e88a765e3afa38bebd9898479'
+LISTING = f'https://huggingface.co/api/datasets/CRASAR/CRASAR-U-DROIDs/revision/{REVISION}?blobs=true'
+URL = f'https://huggingface.co/datasets/CRASAR/CRASAR-U-DROIDs/resolve/{REVISION}/'
 
 
 def centroid(p):
@@ -120,20 +135,79 @@ def prepare(raw, annotations, out, pair):
     print(pair['case'], len(chosen), 'points', provenance['initial_tre_m'], 'metres', flush=True)
 
 
+def fetch(raw, name, files, pinned):
+    """raw/<name>, the repository's file at the revision pinned, downloaded once and checked."""
+    path = raw / name
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        part = path.with_name(path.name + '.part')
+        with _session().get(URL + name, stream=True, timeout=600) as reply, part.open('wb') as target:
+            reply.raise_for_status()
+            for chunk in reply.iter_content(1 << 24):
+                target.write(chunk)
+        part.replace(path)
+    size, entry = path.stat().st_size, files[name]
+    with path.open('rb') as stream:
+        if name in pinned:
+            same = size == pinned[name]['bytes'] and hashlib.file_digest(stream, 'sha256').hexdigest() == pinned[name]['sha256']
+        elif 'lfs' in entry:
+            same = size == entry['size'] and hashlib.file_digest(stream, 'sha256').hexdigest() == entry['lfs']['sha256']
+        else:
+            same = hashlib.sha1(b'blob %d\0' % size + stream.read()).hexdigest() == entry['blobId']
+    if not same:
+        raise ValueError('Pinned source checksum mismatch: ' + name)
+    return path
+
+
+def nearest(area, others):
+    """The crewed image nearest in date to the drone flight of the area."""
+    def apart(other):
+        taken = re.search(r'\.geo\.tif_(\d{8})', other)[1]
+        digits = re.match(r'\d+', area)[0]
+        flight = taken[:4] + (digits[4:8] if digits.startswith(taken[:4]) else digits[:4])
+        return abs((datetime.datetime.strptime(flight, '%Y%m%d') - datetime.datetime.strptime(taken, '%Y%m%d')).days), other
+    return min(others, key=apart)
+
+
 if __name__ == '__main__':
-    selection = json.loads(Path(__file__).with_name('selection.json').read_text())
-    wanted = sys.argv[4:]
-    if any(c not in {p['case'] for p in selection} for c in wanted):
-        raise ValueError('Unknown case')
-    for pair in selection:
-        if not wanted or pair['case'] in wanted:
-            image_names = {pair['uas'], pair['other']}
-            annotation_names = {pair['uas_annotations'], pair['other_annotations']}
-            annotation_names |= {n.replace('building_damage_assessment', 'building_alignment_adjustments') for n in list(annotation_names)}
-            for manifest, base, names in [('source_checksums.json', Path(sys.argv[1]), image_names), ('annotation_checksums.json', Path(sys.argv[2]), annotation_names)]:
-                rows = {row['file']: row for row in json.loads(Path(__file__).with_name(manifest).read_text())}
-                for name in sorted(names):
-                    path = base / name
-                    if path.stat().st_size != rows[name]['bytes'] or hashlib.file_digest(path.open('rb'), 'sha256').hexdigest() != rows[name]['sha256']:
-                        raise ValueError('Pinned source checksum mismatch: ' + name)
-            prepare(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), pair)
+    files = {row['rfilename']: row for row in _session().get(LISTING, timeout=300).json()['siblings']}
+    areas = {}  # area: its UAS orthomosaic and crewed images
+    for name in sorted(files):
+        match = re.fullmatch(r'(test|train)/imagery/CREWED/(.+?)\.geo\.tif_\d{8}[a-z]?_RGB\.geo\.tif', name)
+        if match and f'{match[1]}/imagery/UAS/{match[2]}.geo.tif' in files:
+            areas.setdefault(match[2], (f'{match[1]}/imagery/UAS/{match[2]}.geo.tif', []))[1].append(name)
+    if sys.argv[1] == '--pool':
+        for area in areas:
+            (Path(sys.argv[2]) / area).mkdir(parents=True, exist_ok=True)
+        sys.exit()
+
+    import numpy as np  # the pool needs none of these
+    import rasterio
+    from rasterio.enums import Resampling
+    from rasterio.vrt import WarpedVRT
+    from rasterio.warp import calculate_default_transform
+    from rasterio.windows import Window
+    from pyproj import Transformer
+
+    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+    here = Path(__file__).resolve().parent
+    selection = {pair['case']: pair for pair in json.loads((here / 'selection.json').read_text())}
+    pinned = {row['file']: row for manifest in ('source_checksums.json', 'annotation_checksums.json')
+              for row in json.loads((here / manifest).read_text())}
+    info = json.loads((here / 'dataset.json').read_text())
+    annotations = lambda image: re.sub(r'/imagery/(\w+)/(.+)', r'/annotations/\1/building_damage_assessment/\2.json', image)
+    for case in sys.argv[3:] or info['cases'] + info['development']:
+        if case not in areas:
+            raise SystemExit(f'{case}: not an area of the pool (--pool)')
+        uas, others = areas[case]
+        other = nearest(case, others)
+        pair = selection.get(case) or {'case': case, 'uas': uas, 'other': other, 'uas_annotations': annotations(uas),
+                                       'other_annotations': annotations(other)}
+        for key in ('uas', 'other', 'uas_annotations', 'other_annotations'):
+            fetch(raw, pair[key], files, pinned)
+            if key.endswith('annotations'):
+                fetch(raw, pair[key].replace('building_damage_assessment', 'building_alignment_adjustments'), files, pinned)
+        if 'buildings' not in pair:
+            shared = [{row['building_id'] for row in json.loads((raw / pair[key]).read_text())} for key in ('uas_annotations', 'other_annotations')]
+            pair['buildings'] = sorted(shared[0] & shared[1])
+        prepare(raw, raw, out, pair)

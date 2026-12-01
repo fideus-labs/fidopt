@@ -1,15 +1,16 @@
 """The 2018 Data Science Bowl's nuclei (BBBC038v1): one folder an experiment, one image of it with every nucleus drawn
 by hand, from the Broad Bioimage Benchmark Collection (https://bbbc.broadinstitute.org/BBBC038).
 
-    python prepare.py --pin                   writes source.json from the collection's zips and solution files
-    python prepare.py --pool OUT [--training] one empty folder a test case (or a development one), for fidopt draw
-    python prepare.py SOURCE OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --pin                writes source.json from the collection's zips and solution files
 
-SOURCE is the folder that holds the collection's files, local or at its URL (https://data.broadinstitute.org/bbbc/BBBC038):
+The collection's files are read at its URL (https://data.broadinstitute.org/bbbc/BBBC038), without an account:
 stage2_test_final.zip and stage2_solution_final.csv for a test case, stage1_test.zip and stage1_solution.csv or
-stage1_train.zip and stage1_train_labels.csv for a development case. Only the images asked for are read from a zip (by
-range requests from the URL); the CSVs are read whole. The files carry no version: the SHA-256 of each CSV and of each
-image read is pinned in source.json, and a file that changed stops the script.
+stage1_train.zip and stage1_train_labels.csv for a development case. Only the images asked for are read from a zip, by
+range requests; a CSV (1 to 8 MB) is downloaded whole into RAW when it is not there. The files carry no version: the
+SHA-256 of each CSV and of each image read is pinned in source.json, and a file that changed stops the script. The pool
+is the 16 groups of GROUPS below, of every split.
 
 The images are crops of fields, several from one experiment, and the collection does not say which image comes from
 which experiment. Its metadata.xlsx (Supplementary Table S1 of Caicedo et al. 2019) gives each experiment's split, image
@@ -24,7 +25,7 @@ case:
 - labels.nii.gz: the nuclei of the solution file (run-length encoded, pixels numbered from 1 down each column), every
   nucleus 1.
 
-Needs SimpleITK, numpy and Pillow, and requests for the URL.
+Needs SimpleITK, numpy, Pillow and requests.
 """
 import csv
 import hashlib
@@ -69,12 +70,10 @@ GROUPS = {
 }
 
 
-def read(where: str, name: str) -> bytes:
-    if where.startswith(("http://", "https://")):
-        reply = fetch._session().get(f"{where}/{name}", timeout=600)
-        reply.raise_for_status()
-        return reply.content
-    return Path(where, name).read_bytes()
+def read(name: str) -> bytes:
+    reply = fetch._session().get(f"{URL}/{name}", timeout=600)
+    reply.raise_for_status()
+    return reply.content
 
 
 def runs(text: bytes, usage: str | None) -> dict[str, list[str]]:
@@ -107,7 +106,7 @@ def picture(data: bytes) -> np.ndarray:
 def pin() -> None:
     pinned, archives = {"files": {}}, {}
     for split, (archive, solution, usage) in SPLITS.items():
-        text = read(URL, solution)
+        text = read(solution)
         pinned["files"][solution] = hashlib.sha256(text).hexdigest()
         encoded, files = runs(text, usage), fetch.open_zip(f"{URL}/{archive}")
         seen = {}  # image -> (width, height), grey, sha256
@@ -134,22 +133,24 @@ def main() -> None:
         return pin()
     pins = json.loads(SOURCE.read_text())
     if sys.argv[1] == "--pool":
-        for case, (split, *_) in GROUPS.items():
-            if (split == "stage2") != ("--training" in sys.argv):
-                (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+        for case in GROUPS:
+            (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
         return
-    source, out = sys.argv[1].rstrip("/"), Path(sys.argv[2])
+    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
     info = json.loads((HERE / "dataset.json").read_text())
     solutions = {}
     for case in sys.argv[3:] or info["cases"] + info["development"]:
         pin_ = pins[case]
         archive, solution, usage = SPLITS[pin_["split"]]
         if solution not in solutions:
-            text = read(source, solution)
+            if not (raw / solution).exists():
+                raw.mkdir(parents=True, exist_ok=True)
+                (raw / solution).write_bytes(read(solution))
+            text = (raw / solution).read_bytes()
             if hashlib.sha256(text).hexdigest() != pins["files"][solution]:
                 raise SystemExit(f"{solution}: not the file pinned in source.json")
             solutions[solution] = runs(text, usage)
-        data = fetch.open_zip(f"{source}/{archive}").read(f"{pin_['image']}/images/{pin_['image']}.png")
+        data = fetch.open_zip(f"{URL}/{archive}").read(f"{pin_['image']}/images/{pin_['image']}.png")
         if hashlib.sha256(data).hexdigest() != pin_["sha256"]:
             raise SystemExit(f"{case}: not the image pinned in source.json")
         rgb = picture(data)

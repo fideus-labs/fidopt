@@ -1,14 +1,17 @@
 """RIDER Lung PET-CT, CT to PET: one folder a patient, from TCIA (doi.org/10.7937/k9/tcia.2015.ofip7tvm).
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-RAW receives the CT and PET series from the NBIA API, which needs no account (CC BY 3.0), one folder a series; the
-cases are the descriptor's test and development patients, or the ones named. SERIES names each case's two series, of
-the patient's first study holding a 'PET FDG SUV' series (the scanner's attenuation-corrected FDG PET, in Bq/mL with the
-dose, injection time and weight that SUV needs): that PET and the CT of its frame of reference reconstructed on an even
-2.5 mm grid over the whole PET field ('CT 2.5MM STD', or 'Recon 2: CTAC 2.5 THICK' on the 2005 studies). In each case
-folder of OUT, all three on the PET's grid, as ../ACRIN6668_CTPET_Syn/prepare.py makes them (its prepare, with
-../AutoPET_CTPET_Syn/prepare.py's suv_factor and body):
+RAW receives the CT and PET series from the NBIA API, which needs no account (CC BY 3.0), one folder a series. A case's
+two series come from the patient's first study holding a 'PET FDG SUV' series (the scanner's attenuation-corrected FDG
+PET, in Bq/mL with the dose, injection time and weight that SUV needs) and, in its frame of reference, a CT
+reconstructed on an even 2.5 mm grid over the whole PET field ('CT 2.5MM STD', or 'Recon 2: CTAC 2.5 THICK' on the 2005
+studies): that PET and that CT. SERIES pins those of the test and development cases; first_study finds any patient's
+through the API, the frames from one header a series. The pool is the 38 patients with such a study as the NBIA API
+lists them, but OUTSIDE: AorticTreeCTA's patients, and RIDER-2779755504, whose PET header gives neither the dose nor the
+injection time. In each case folder of OUT, all three on the PET's grid, as ../ACRIN6668_CTPET_Syn/prepare.py makes them
+(its prepare, with ../AutoPET_CTPET_Syn/prepare.py's suv_factor and body):
 
 - CT.nii.gz: the CT brought onto the PET's grid by a cubic B-spline, -1024 outside the CT, rounded to whole Hounsfield
   units; the padding around the reconstructed circle (-3024) is air first.
@@ -22,9 +25,18 @@ Needs pydicom, SimpleITK, numpy and requests.
 import importlib.util
 import json
 import sys
+import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from fetch import TCIA  # noqa: E402
+
+CT = {"CT 2.5MM STD", "Recon 2: CTAC 2.5 THICK"}
+OUTSIDE = {f"RIDER-{n}" for n in (  # AorticTreeCTA's 19 names, then a PET without its dose
+    "2222309794", "6511693593", "3125203907", "1711411287", "2227749440", "2514734092", "4801820256", "3259879473",
+    "1739689988", "1006487867", "1127493146", "1165756761", "7394169074", "4878739335", "1940675042", "1284094278",
+    "7363452790", "2112049538", "2766484014", "2779755504")}
 
 SERIES = {  # case: (PET series, CT series)
     "RIDER-1172912404": ("1.3.6.1.4.1.9328.50.17.10308613002188064065304746188291350954",
@@ -69,9 +81,32 @@ SERIES = {  # case: (PET series, CT series)
                          "1.3.6.1.4.1.9328.50.17.11527879251296425726955307637684034643"),
 }
 
+
+def first_study(patient: str) -> tuple[str, str]:
+    """The patient's (PET, CT) series by the rule SERIES follows (see above), through the NBIA API."""
+    with urllib.request.urlopen(f"{TCIA}getSeries?Collection=RIDER%20Lung%20PET-CT&PatientID={patient}&format=json", timeout=600) as response:
+        listing = sorted(json.load(response), key=lambda item: item.get("StudyDate", ""))
+    for pet in listing:
+        cts = [ct for ct in listing if ct["StudyInstanceUID"] == pet["StudyInstanceUID"] and ct.get("SeriesDescription") in CT]
+        if pet.get("SeriesDescription") == "PET FDG SUV" and cts:
+            frame = acrin.header(pet["SeriesInstanceUID"]).FrameOfReferenceUID
+            for ct in cts:
+                if acrin.header(ct["SeriesInstanceUID"]).FrameOfReferenceUID == frame:
+                    return pet["SeriesInstanceUID"], ct["SeriesInstanceUID"]
+    raise SystemExit(f"{patient}: no 'PET FDG SUV' series with a CT of its frame")
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--pool":
+        studies = {}  # (patient, study): its series descriptions
+        with urllib.request.urlopen(f"{TCIA}getSeries?Collection=RIDER%20Lung%20PET-CT&format=json", timeout=600) as response:
+            for item in json.load(response):
+                studies.setdefault((item["PatientID"], item["StudyInstanceUID"]), set()).add(item.get("SeriesDescription"))
+        for name in {p for (p, _), held in studies.items() if "PET FDG SUV" in held and held & CT} - OUTSIDE:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     spec = importlib.util.spec_from_file_location("acrin_prepare", HERE.parent / "ACRIN6668_CTPET_Syn" / "prepare.py")
     acrin = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(acrin)
     info = json.loads((HERE / "dataset.json").read_text())
-    acrin.prepare(SERIES, Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] or info["cases"] + info["development"])
+    acrin.prepare(SERIES, Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] or info["cases"] + info["development"], first_study)

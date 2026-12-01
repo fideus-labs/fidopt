@@ -1,18 +1,17 @@
 """The training set of TotalSegmentator's task liver_segments_mr, version 2.0.0: one folder a case, from the dataset's
-archive (Dataset576_liver_segments_mr.zip of zenodo.org/records/20746820).
+archive (Dataset576_liver_segments_mr.zip of zenodo.org/records/20746820, 1,109,462,143 bytes).
 
-    python prepare.py SOURCE OUT [CASE ...]
-    python prepare.py SOURCE --list            the pool: the cases that hold segments, less TotalSegMRI's; none written
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is the archive (1.1 GB) or its URL (https://zenodo.org/api/records/20746820/files/Dataset576_liver_segments_mr.zip/content),
-from which only what is needed is read, by HTTP range requests: with --list the 115 label maps (3 MB), otherwise
-the image and the label map of each CASE named, by default the descriptor's test and development cases. Uses SimpleITK
-and numpy, and requests for the URL.
+Only what is needed is read from the archive (URL below), by HTTP range requests, and nothing is written to RAW: with
+--pool the 115 label maps (3 MB), otherwise the image and the label map of each CASE named. Uses SimpleITK, numpy and
+requests.
 
 The archive is in nnU-Net v2's layout, 115 cases under random ids: imagesTr/<id>_0000.nii.gz the MR image and
 labelsTr/<id>.nii.gz its label map, numbered as TotalSegmentator's task liver_segments_mr numbers the Couinaud segments,
 1 liver_segment_1 to 8 liver_segment_8. 56 maps are empty, the paper's negative cohort of scans without the liver; 59
-hold segments. Eight of the empty maps carry direction cosines that ITK refuses as not orthonormal: --list names them
+hold segments. Eight of the empty maps carry direction cosines that ITK refuses as not orthonormal: --pool names them
 and leaves them out with the other empty ones.
 
 SHARED: 21 images are scans of TotalSegmentator MRI 3.0.0 (zenodo.org/records/22688334) that datasets/TotalSegMRI
@@ -40,6 +39,8 @@ import SimpleITK as sitk
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
 
+URL = "https://zenodo.org/api/records/20746820/files/Dataset576_liver_segments_mr.zip/content"
+SIZE = 1109462143
 ROOT = "Dataset576_liver_segments_mr"
 SHARED = {  # case: (the TotalSegmentator MRI scan it is, its pair in TotalSegMRI)
     "AgZ8ljfI39gVofxC": ("s0168", "test s0238_s0168"), "1TXdtAw1x4e9dHvl": ("s0182", "test s0260_s0182"),
@@ -57,8 +58,9 @@ SHARED = {  # case: (the TotalSegmentator MRI scan it is, its pair in TotalSegMR
 ELSEWHERE = {"1oqsYgz8VneMqTBF": "TCGA-B8-5158, whose MR and CT L2R_AbdomenMRCT holds"}  # case: the patient another dataset holds
 CORPUS = {case for case, (_, pair) in SHARED.items() if pair} | set(ELSEWHERE)
 
-source = sys.argv[1]
-archive = open_zip(source)
+archive = open_zip(URL)
+if archive.fp.raw.size != SIZE:
+    raise SystemExit("Dataset576_liver_segments_mr.zip is not the archive pinned")
 
 
 def read(member: str, path: Path) -> sitk.Image:
@@ -72,7 +74,7 @@ def same_grid(a: sitk.Image, b: sitk.Image) -> bool:
         np.allclose(a.GetSpacing(), b.GetSpacing(), atol=1e-4) and np.allclose(a.GetDirection(), b.GetDirection(), atol=1e-4)
 
 
-if sys.argv[2] == "--list":
+if sys.argv[1] == "--pool":
     with tempfile.TemporaryDirectory() as work:
         for info in archive.infolist():
             name = info.filename.removeprefix(f"{ROOT}/labelsTr/")
@@ -84,7 +86,7 @@ if sys.argv[2] == "--list":
                 print(f"{name[:-7]}: left out, {str(error).strip().splitlines()[-1]}", file=sys.stderr)
                 continue
             if labels.any():
-                print(name[:-7])
+                (Path(sys.argv[2]) / name[:-7]).mkdir(parents=True, exist_ok=True)
     sys.exit()
 out, descriptor = Path(sys.argv[2]), json.loads((Path(__file__).parent / "dataset.json").read_text())
 for case in sys.argv[3:] or descriptor["cases"] + descriptor["development"]:

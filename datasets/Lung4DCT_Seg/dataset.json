@@ -24,6 +24,11 @@
   "103_1",
   "115_1"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "Lung4D_CBCTCT_Syn"
+  ]
+ },
  "truth": {
   "labels": {
    "1": "lung_tumour",
@@ -67,6 +72,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "CT.nii.gz",
    "labels": "labels.nii.gz"

@@ -1,14 +1,17 @@
 """Paired 3T and 7T T1w MRI (UNC, Chen et al. 2023), 3T T1w to 7T T1w: one folder a subject, from the figshare record
 of the dataset (item 23706033, version 2, in collection 6485272: doi.org/10.6084/m9.figshare.c.6485272, CC0).
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The record's dataset.zip (4,532,847,420 bytes, md5 dc0dc715a87f5227b3364ef577bf6c1a,
-https://ndownloader.figshare.com/files/41605158) holds, for each of the ten subjects, sub-01 to sub-10, the defaced
-images of the 3T session (ses-1) and of the 7T session (ses-2) as dcm2niix converted them (Nifti/), and the provider's
-alignment (Aligned/): the FSL FLIRT matrix of each image to the 7T T1w, and the images resampled onto the 7T T1w's grid.
+https://ndownloader.figshare.com/files/41605158, no account) holds, for each of the ten subjects, sub-01 to sub-10, the
+pool, the defaced images of the 3T session (ses-1) and of the 7T session (ses-2) as dcm2niix converted them (Nifti/),
+and the provider's alignment (Aligned/): the FSL FLIRT matrix of each image to the 7T T1w, and the images resampled
+onto the 7T T1w's grid.
 Three members a subject are read by HTTP ranges into RAW, under the archive's own names (a member already in RAW is
-not read again, so RAW may also be the unpacked archive):
+not read again, so RAW may also be the unpacked archive); the archive's size is checked against the one pinned (the MD5
+is figshare's, not checked) and zipfile checks each member's CRC:
 
     dataset/Nifti/sub-XX/ses-1/anat/sub-XX_ses-1_T1w_defaced.nii.gz    the 3T T1w (MPRAGE, 0.8 mm)
     dataset/Nifti/sub-XX/ses-2/anat/sub-XX_ses-2_T1w_defaced.nii.gz    the 7T T1w (MP2RAGE, its denoised UNI image, 0.65 mm)
@@ -33,6 +36,7 @@ The cases are the descriptor's, or the ones named. In each case folder of OUT, a
 No subject is dropped. Needs SimpleITK and numpy, and requests to read the archive.
 """
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -44,7 +48,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
 
 HERE = Path(__file__).resolve().parent
-ARCHIVE = "https://ndownloader.figshare.com/files/41605158"
+ARCHIVE, SIZE = "https://ndownloader.figshare.com/files/41605158", 4532847420
 
 
 def members(subject: str) -> dict[str, str]:
@@ -53,10 +57,17 @@ def members(subject: str) -> dict[str, str]:
             "flirt": f"dataset/Aligned/invol2refvol_{subject}_3Tt1w_7Tt1w.txt"}
 
 
+def dataset():
+    archive = open_zip(ARCHIVE, expires=5)  # figshare's signed links last 10 s
+    if archive.fp.raw.size != SIZE:
+        raise SystemExit(f"{ARCHIVE} is not the archive pinned")
+    return archive
+
+
 def fetch(raw: Path, names: list[str]) -> None:
     missing = [m for name in names for m in members(name).values() if not (raw / m).exists()]
     if missing:
-        archive = open_zip(ARCHIVE)
+        archive = dataset()
         for member in missing:
             part = raw / f"{member}.part"
             part.parent.mkdir(parents=True, exist_ok=True)
@@ -122,4 +133,9 @@ def prepare(raw: Path, out: Path, names: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])
+    if sys.argv[1] == "--pool":
+        for member in dataset().namelist():
+            if match := re.fullmatch(r"dataset/Nifti/(sub-\d+)/ses-1/anat/sub-\d+_ses-1_T1w_defaced\.nii\.gz", member):
+                (Path(sys.argv[2]) / match[1]).mkdir(parents=True, exist_ok=True)
+    else:
+        prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])

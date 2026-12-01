@@ -1,8 +1,8 @@
 """CPTAC-CCRCC-Tumor-Annotations: one folder a patient, from TCIA (doi.org/10.7937/SKQ4-QX48 on the images of
 doi.org/10.7937/K9/TCIA.2018.OBLAMN27, both CC BY 4.0).
 
-    python prepare.py --pool OUT              one empty folder a case, for fidopt draw; prints each patient and its scanner's maker
-    python prepare.py RAW OUT [PATIENT ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The annotations are RT structure sets, one a lesion and a series, named after the organ the lesion lies in ("RIGHT
 KIDNEY - 1", "LIVER - 2"), listed with the series each was drawn on in TCIA's metadata report (REPORT).

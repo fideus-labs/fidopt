@@ -12,7 +12,7 @@
   "T1 with contrast"
  ],
  "aligned": true,
- "split": "12 test pairs drawn with seed 2026 from a pool of 124 patients, then 11 development pairs. Of the 242 patients, the pool keeps the 140 with both series on NBIA and a contour named cochlea, so every case is scored at two places, less the 15 of VestibularSchwannoma_T1T2_Syn, so no image is in two datasets, and VS-SEG-026, once one of its development patients.",
+ "split": "12 test pairs drawn with seed 2026 from a pool of 124 patients, then 11 development pairs. Of the 242 patients, the pool keeps the 140 with both series on NBIA and a contour named cochlea, so every case is scored at two places, less the 15 of VestibularSchwannoma_T1T2_Syn, so no image is in two datasets, and VS-SEG-026, once one of its development patients. VestibularSchwannoma_T1T2_Syn has since grown to 25 patients: prepare.py --pool leaves them all out (115 patients), and the 12 test pairs, the draw's whole test split, stay the same.",
  "draw": {
   "seed": 2026,
   "count": 12
@@ -30,6 +30,11 @@
   "VS-SEG-093",
   "VS-SEG-071"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "VestibularSchwannoma_T1T2_Syn"
+  ]
+ },
  "truth": {
   "labels": {
    "1": "vestibular_schwannoma",
@@ -76,6 +81,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed_T2.nii.gz",
    "moving": "moving_T1.nii.gz",
