@@ -28,3 +28,5 @@ _build/
 .serena/
 .venv
 methods/*/models
+# the environment pixi installs (pixi.lock holds what it is made of)
+.pixi/
