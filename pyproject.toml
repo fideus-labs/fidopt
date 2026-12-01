@@ -100,8 +100,9 @@ myst-parser = "==5.1.0"
 shibuya = "==2026.7.12"
 
 [tool.pixi.tasks]
-# the contracts that need neither the corpus nor a GPU, then the scoring server and its client end to end
-test = "python tests/test_contracts.py && python -m pytest -q tests/test_server.py"
+# the contracts that need neither the corpus nor a GPU, then every other test: the scoring server and its client end to
+# end, the site's pages and its accounts' Worker (run by node), the corrections, the published rows
+test = "python tests/test_contracts.py && python -m pytest -q tests --ignore=tests/test_contracts.py"
 # the boards (fidopt.io); their scores are read with HF_TOKEN (fidopt/published.py), without it they are empty
 site = "fidopt site _build/site"
 serve = "fidopt site _build/site --serve 8090"
