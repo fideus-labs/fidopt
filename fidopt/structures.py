@@ -54,8 +54,10 @@ def match(labels: dict, terminology: dict) -> dict[int, list[int]]:
 
 
 def remap(prediction: np.ndarray, matches: dict[int, list[int]]) -> np.ndarray:
-    """The method's label map written in the dataset's ids: what ``match`` found, everything else background."""
+    """The method's label map written in the dataset's ids: what ``match`` found, everything else background. Where
+    the dataset names a structure and one of its parts (sacrum and vertebrae_S1), the part keeps its own voxels, as in
+    the dataset's map, whatever the order its labels are listed in."""
     lookup = np.zeros(int(max(prediction.max(), max((i for ids in matches.values() for i in ids), default=0))) + 1, dtype=np.int32)
-    for dataset_id, method_ids in matches.items():
+    for dataset_id, method_ids in sorted(matches.items(), key=lambda item: -len(item[1])):  # the wholes, then their parts
         lookup[method_ids] = dataset_id
     return lookup[prediction]
