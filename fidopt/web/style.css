@@ -324,7 +324,7 @@ table.matrix tbody tr:hover td.na { background: var(--raised); }
   border-radius: var(--radius); overflow: hidden; margin: 0; box-shadow: var(--lift); }
 .facts div { padding: 13px 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; }
 .facts dt { font: 10.5px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: 0.08em; }
-.facts dd { margin: 4px 0 0; } .facts code, code.digest { overflow-wrap: anywhere; }
+.facts dd { margin: 4px 0 0; } .facts :is(code, a), code.digest { overflow-wrap: anywhere; }
 .tag.lead { margin-left: 0; }  /* a word that opens its line or its cell: FidLab's answers */
 table.heat td.n { min-width: 58px; padding: 7px 8px; }
 table.heat td.h { background: color-mix(in srgb, var(--tone, transparent) var(--a, 0%), var(--surface)); }
@@ -758,7 +758,6 @@ ol.fix { list-style: none; margin: 0; padding: 0; background: var(--surface); bo
 ol.fix li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 14px 18px; }
 ol.fix li + li { border-top: 1px solid var(--line); }
 ol.fix .what { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-ol.fix .what a { color: var(--ink); font-weight: 600; }
 ol.fix .dim { color: var(--muted); }
 ol.fix .said { max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 ol.fix .tag { margin: 0 8px 0 0; }
