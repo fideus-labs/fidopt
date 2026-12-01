@@ -15,7 +15,7 @@
   "sigma055": {
    "title": "sigma 0.55 mm",
    "summary": "The standard deviation that gave the lowest MAE on M4Raw_T2_Syn's 16 development cases among 0.3 to 0.8 mm (0.55 mm, 0.59 pixel in the plane), never the test cases.",
-   "set": ["sigma=0.55"],
+   "set": ["Predictor.Dataset.groups_src.Volume_0.groups_dest.Volume.transforms.model:SmoothingRecursiveGaussian.sigma=0.55"],
    "tier": 2,
    "datasets": ["M4Raw_T2_Syn"]
   }

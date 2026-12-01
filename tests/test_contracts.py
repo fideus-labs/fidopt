@@ -1841,12 +1841,24 @@ def test_structures_meet_by_name_through_aliases_and_merges():
     assert structures.match(dataset, method) == {1: [1], 2: [2], 3: [2, 3], 4: [4], 5: [5, 6], 6: []}
     prediction = np.array([[0, 1, 2], [3, 4, 5], [6, 0, 1]])
     remapped = structures.remap(prediction, structures.match(dataset, method))
-    assert remapped.tolist() == [[0, 1, 3], [3, 4, 5], [5, 0, 1]]  # the kidneys both to 3, the left lobes to 5
+    # the right kidney keeps the label that names it alone, the left one goes to the kidneys', the left lobes to 5
+    assert remapped.tolist() == [[0, 1, 2], [3, 4, 5], [5, 0, 1]]
     table = json.loads((REPOSITORY / "datasets" / "structures.json").read_text())
     names = list(table["aliases"]) + list(table["merges"]) + [p for parts in table["merges"].values() for p in parts]
     assert all(structures.normalise(structures.normalise(n)) == structures.normalise(n) for n in names)  # stable
     assert all(structures.canonical(p) == structures.normalise(p) for parts in table["merges"].values() for p in parts)
     assert structures.match({"1": "vertebrae_C1", "2": "rib_left_1"}, {"7": "vertebrae_C1", "8": "rib_left_1"}) == {1: [7], 2: [8]}
+    # a merge of merges: the cortex is both sides', each side its Desikan-Killiany regions (SynthSeg's parcellation)
+    assert structures.match({"1": "cerebral cortex", "2": "Left Cerebral Cortex"},
+                            {"3": "ctx-lh-insula", "4": "ctx-rh-insula", "5": "ctx-lh-cuneus"}) == {1: [3, 4, 5], 2: [3, 5]}
+    # a structure listed with one of its parts: the part keeps its voxels, in either order of the dataset's labels,
+    # and when the method writes the part alone (the two then match the same ids)
+    cortex, left = ("1", "cerebral cortex"), ("2", "Left Cerebral Cortex")
+    for listed in (dict([cortex, left]), dict([left, cortex])):
+        for method, remapped in (({"3": "ctx-lh-insula", "4": "ctx-rh-insula", "5": "ctx-lh-cuneus"}, [0, 2, 1, 2]),
+                                 ({"3": "ctx-lh-insula", "5": "ctx-lh-cuneus"}, [0, 2, 0, 2])):
+            found = structures.remap(np.array([0, 3, 4, 5]), structures.match(listed, method))
+            assert found.tolist() == remapped, (listed, method)
 
 
 def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_zero():
