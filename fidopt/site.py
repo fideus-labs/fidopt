@@ -106,8 +106,11 @@ def inspections(out: Path) -> list:
     read over them as its rows are; ``revision``, the published results' revision a report was read at (None: this
     machine's), which a retouch drawn on its region records as its base (corrections.apply). A report's folder is a
     case, or a case and one of its structures (``<case>--<structure>``); a key names the result without saying whose it
-    is, for a reader who judges a remark blind."""
+    is, for a reader who judges a remark blind. A report shows slices of its case, which are a part of the data: as for
+    the thumbnails, the reports of a dataset that is not openly licensed are shown by a local build only (one given
+    $FIDOPT_WORK), never by the published site."""
     found, seen = [], set()
+    local = bool(os.environ.get("FIDOPT_WORK"))
     shutil.rmtree(out / "scout", ignore_errors=True)
     roots = [(results(), None), (published.reports(), published.revision())]  # the revision a published report is read at
     for path, at in [(p, at) for root, at in roots if root for p in sorted(root.glob("*/*/*.scout/*/report.json"))]:
@@ -115,7 +118,7 @@ def inspections(out: Path) -> list:
         method, dataset = folder.parent.parent.name, folder.parent.name[:-6]
         case, _, structure = folder.name.partition("--")
         key = keyed(folder)
-        if key in seen:
+        if key in seen or not (local or (REPOSITORY / "datasets" / dataset / "dataset.json").exists() and admitted(dataset)):
             continue
         seen.add(key)
         remarks = []

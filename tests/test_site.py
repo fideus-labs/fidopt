@@ -684,8 +684,8 @@ def test_every_page_draws_for_every_task(tmp_path, fidlab, drawn_data):
 def test_scouts_published_reports_are_shown_and_this_machines_are_read_over_them(tmp_path, monkeypatch):
     from fidopt import published
 
-    def report(root, case, summary):
-        folder = root / "box" / "m" / "Set.scout" / case
+    def report(root, case, summary, dataset="Set"):
+        folder = root / "box" / "m" / f"{dataset}.scout" / case
         (folder / "evidence").mkdir(parents=True)
         (folder / "evidence" / "v1.png").write_bytes(b"png")
         (folder / "evidence" / "v1.png").chmod(0o444)  # as the hub's cache holds it
@@ -700,7 +700,15 @@ def test_scouts_published_reports_are_shown_and_this_machines_are_read_over_them
     monkeypatch.setattr(published, "reports", lambda: tmp_path / "hub")
     (tmp_path / "out").mkdir()
     monkeypatch.setattr(published, "revision", lambda: "f" * 40)
+    monkeypatch.setenv("FIDOPT_WORK", str(tmp_path))  # a local build: every report this machine can read
     found = {r["case"]: r for r in site.inspections(tmp_path / "out")}
     assert {case: r["summary"] for case, r in found.items()} == {"a": "mine", "b": "published"}
     assert found["b"]["revision"] == "f" * 40 and found["a"]["revision"] is None  # the published results' revision a report was read at
     assert found["b"]["volumes"] == [] and (tmp_path / "out" / "scout" / found["b"]["remarks"][0]["views"][0]).read_bytes() == b"png"
+    # the published site shows the reports of the openly licensed datasets alone: a slice is a part of the data
+    report(tmp_path / "hub", "c", "open", "MSD_Spleen"), report(tmp_path / "hub", "d", "closed", "COVIDLungCT")
+    monkeypatch.setattr(site, "admitted", lambda dataset: dataset == "MSD_Spleen")
+    assert {r["dataset"] for r in site.inspections(tmp_path / "out")} == {"Set", "MSD_Spleen", "COVIDLungCT"}
+    monkeypatch.delenv("FIDOPT_WORK")
+    assert [(r["dataset"], r["summary"]) for r in site.inspections(tmp_path / "out")] == [("MSD_Spleen", "open")]
+    assert not list((tmp_path / "out" / "scout").glob(f"{site.keyed(tmp_path / 'hub/box/m/COVIDLungCT.scout/d')}-*"))

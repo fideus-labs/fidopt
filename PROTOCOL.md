@@ -196,6 +196,12 @@ same boards. A run's rows stay in `results/<machine>/<method>/<dataset>.json`, r
 field sampled at most 128 points a side (512 in 2D) as float16, a label map or a synthetic image whole, as a
 multiscale store; nothing on a large dataset.
 
+**An inspection beside the scores.** A result may be read by KonfAI Scout (`fidopt run --scout`): a vision model
+looks at the case with its truth, a test case like a development one, and writes down the defects it sees, each with
+the slices it looked at. Its report changes no score. It is published with the rows (`scout/` of the same dataset) and
+shows slices of the case, a test case's with its reference drawn on them. The site shows the reports of the openly
+licensed datasets alone: a slice is a part of the data.
+
 **A failure is a row.** A case with no field, an invalid field, or a timeout is recorded with its error and counts as
 the unregistered pair, as a challenge scores a missing submission.
 
