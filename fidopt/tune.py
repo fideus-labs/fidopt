@@ -14,12 +14,13 @@ over the measures, then by the mean of those ranks over the family's datasets.
 import hashlib
 import json
 import os
+import sys
 from pathlib import Path
 
 import numpy as np
 
 from . import tables
-from .corpus import REPOSITORY, descriptor
+from .corpus import REPOSITORY, descriptor, shared
 from .corpus import development as drawn
 
 
@@ -71,6 +72,30 @@ def trainable(dataset: str, pool: list[str], avoid: list[str]) -> list[str]:
         raise SystemExit(f"{dataset} takes its cases from {info['from']['dataset']}: train on that dataset's")
     barred = {*info["cases"], *info.get("development", []), *pairs_of(dataset), *(info.get("draw") or {}).get("held_out", []), *avoid}
     return sorted(set(pool) - barred)
+
+
+def warn_shared(dataset: str, names: list[str]) -> None:
+    """A loud warning for the cases of ``names`` that share a subject with a test case (corpus.shared)."""
+    if found := shared(dataset, names):
+        lines = "".join(f"    {case}  shares a subject with  {test}\n" for case, test in sorted(found.items()))
+        print(f"\n!!! {dataset}: {len(found)} of these cases share a subject with a test case:\n{lines}!!! A method tuned "
+              "or trained on them is not to be scored on those test cases. --skip-shared leaves them out.\n",
+              file=sys.stderr, flush=True)
+
+
+def warn_exposed(dataset: str) -> None:
+    """A loud warning when this machine's development or training cases share a subject with a test case of ``dataset``."""
+    found = []
+    for variable in ("FIDOPT_DEV", "FIDOPT_TRAIN"):
+        folder = Path(os.environ.get(variable, "/nonexistent"))
+        for held in sorted(folder.iterdir()) if folder.is_dir() else ():
+            if (REPOSITORY / "datasets" / held.name / "dataset.json").exists():
+                cases = [case.name for case in held.iterdir() if case.is_dir()]
+                found += [f"{held.name}/{case}" for case, test in shared(held.name, cases).items() if test.startswith(f"{dataset}/")]
+    if found:
+        print(f"\n!!! {len(found)} cases on this machine share a subject with a test case of {dataset}: "
+              f"{', '.join(found[:8])}{' ...' if len(found) > 8 else ''}\n!!! A method tuned or trained on them may score "
+              f"better on {dataset}'s test cases than it otherwise would.\n", file=sys.stderr, flush=True)
 
 
 def keep(dataset: str, names: list[str]) -> None:
@@ -146,6 +171,14 @@ def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float, scout=None
     return summary
 
 
+def _cell(line: dict, key: str) -> str:
+    """A configuration's cell on one dataset: its mean and its rank, or "failed" when it failed on every case. Its mean
+    is then the unregistered pair's (tables.line scores a failed case so), not a score of its own, and it has no rank."""
+    if line.get("failed") and line["failed"] == line["of"]:
+        return f" | {'failed':>8s} #{'-':<4s}"
+    return f" | {line.get(key, float('nan')):8.3f} #{line.get('rank', float('nan')):<4.1f}"
+
+
 def show(summary: dict) -> None:
     datasets = list(summary["boards"])
     keys = {d: next((k for k in ("dice", "tre", "hd95") if k not in descriptor(d).get("unranked", [])
@@ -156,7 +189,8 @@ def show(summary: dict) -> None:
         ranks = [c.get("rank") for c in cells]
         mean = np.mean(ranks) if ranks and all(r is not None for r in ranks) else None
         print(f"{label:28s} {'' if mean is None else f'{mean:5.2f}':>6s}"
-              + "".join(f" | {c.get(keys[d], float('nan')):8.3f} #{c.get('rank', float('nan')):<4.1f}" for c, d in zip(cells, datasets))
-              + f"   {summary['tries'][label]['method']} {' '.join(summary['tries'][label].get('set', []))}")
+              + "".join(_cell(c, keys[d]) for c, d in zip(cells, datasets))
+              + f"   {summary['tries'][label]['method']} {' '.join(summary['tries'][label].get('set', []))}"
+              + "".join(f"   failed {c['failed']}/{c['of']} on {d}" for c, d in zip(cells, datasets) if c.get("failed")))
     for entry in summary["skipped"]:
         print(f"skipped {entry['dataset']}{' for ' + entry['label'] if 'label' in entry else ''}: {entry['why']}")

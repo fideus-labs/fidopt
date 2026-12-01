@@ -5,8 +5,9 @@
     python prepare.py --pin               source.json: the ETag of each file of the descriptor's cases
     python prepare.py RAW OUT [CASE ...]  the cases named, by default the descriptor's test and development cases
 
-The bucket needs no account. Every file is fetched once into RAW/<key> with If-Match on the ETag source.json pins, so
-that a file changed since is refused; PT-details.xlsx is checked against its MD5. A case reads:
+The bucket needs no account. Every file is fetched once into RAW/<key> with If-Match on the ETag source.json pins for
+the descriptor's cases, so that a file changed since is refused, or on the one the bucket lists for any other;
+PT-details.xlsx is checked against its MD5. A case reads:
 
 - image.nii.gz: imaging-data/images/CT/<study>.nii.gz as delivered (a hard link), Hounsfield units in 32-bit floats;
 - labels.nii.gz: the provider's maps of six groups (ground-truth/Organs, Cardiac, Muscles, Peripheral-Bones, Ribs,
@@ -173,11 +174,12 @@ def main() -> None:
     raw, out = Path(sys.argv[1]), Path(sys.argv[2])
     for case in sys.argv[3:] or info["cases"] + info["development"]:
         keys = case_keys(case)
-        ct_path = fetch(raw, keys[0], source[case][keys[0]])
+        etags = source.get(case) or listing(keys)
+        ct_path = fetch(raw, keys[0], etags[keys[0]])
         ct = sitk.ReadImage(str(ct_path))
         labels, offset, ignore = np.zeros(ct.GetSize()[::-1], np.uint8), 0, np.zeros(ct.GetSize()[::-1], bool)
         for group, key in zip(GROUPS, keys[1:]):
-            part = sitk.ReadImage(str(fetch(raw, key, source[case][key])))
+            part = sitk.ReadImage(str(fetch(raw, key, etags[key])))
             assert part.GetSize() == ct.GetSize() and np.allclose(part.GetOrigin(), ct.GetOrigin(), atol=0.01) \
                 and np.allclose(part.GetSpacing(), ct.GetSpacing(), atol=1e-4), f"{case} {group}: off the CT's grid"
             values = sitk.GetArrayFromImage(part)

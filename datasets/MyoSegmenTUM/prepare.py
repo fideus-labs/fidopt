@@ -1,11 +1,12 @@
 """MyoSegmenTUM_thigh: one folder a subject's water image of the thigh stack nearest the hip, from the authors' OSF
 project (osf.io/svwa7, through its view-only link, no account), one zip a session.
 
-    python prepare.py OUT [CASE ...]        the subjects named, by default the descriptor's test and development cases
-    python prepare.py --pool OUT            one empty folder a subject, for fidopt draw
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-A zip is read by HTTP ranges, only the members asked for; its size is checked against the one pinned and zipfile checks
-each member's CRC. Only each subject's first session (<id>_1) is used. A case gets:
+A case is a subject, HV001 to HV015 and P001 to P004; the pool is the 19 (ZIPS). A zip is read by HTTP ranges, only the
+members asked for, nothing to RAW; its size is checked against the one pinned and zipfile checks each member's CRC.
+Only each subject's first session (<id>_1) is used. A case gets:
 
 - image.nii.gz: <id>_1/ImageData/<id>_1_WATER/<id>_1_WATER_stack1.nii, the water image of the chemical shift encoding
   (Philips Ingenia, 3 T), its voxels as delivered (64-bit floats). Its header gives 1 mm pixels where the stack's own
@@ -61,9 +62,9 @@ def spacing(dicom: pydicom.Dataset) -> tuple[float, float, float]:
     return y, x, z  # DICOM's PixelSpacing is row, then column
 
 
-out = Path(sys.argv[1])
+out = Path(sys.argv[2])
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-for name in sys.argv[2:] or info["cases"] + info["development"]:
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     archive = open_zip(f"https://osf.io/download/{ZIPS[name][0]}/?view_only={VIEW}")
     if archive.fp.raw.size != ZIPS[name][1]:
         raise SystemExit(f"{name}_1.zip is not the archive pinned")

@@ -1,11 +1,14 @@
 """Paired 3T and 7T MRI with manual hippocampal subfields on the 7T T2w (Li, Chu et al., figshare+ 26075713, version 1):
-one folder a subject, from the record's hippo_subfield.zip.
+one folder a subject, from the record's hippo_subfield.zip (11,940,792,933 bytes, md5 6fd94aa3e19f7ef2f4206d4ee6976888).
 
-    python prepare.py SOURCE OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is the archive (11.9 GB) or its URL (https://ndownloader.figshare.com/files/50052801, no account), from which
-only the subjects asked for are read, by HTTP range requests: 0.6 GB a subject. By default the 20 subjects, sub-01 to
-sub-20. Uses SimpleITK and numpy, and requests for the URL; the temporary files (0.8 GB) go to $TMPDIR.
+The archive is read from its URL (https://ndownloader.figshare.com/files/50052801, no account), only the subjects
+asked for, by HTTP range requests: 0.6 GB a subject. Its size is checked against the one pinned (the MD5 is
+figshare's, not checked) and zipfile checks each member's CRC. The pool is the 20 subjects of its member list, sub-01
+to sub-20. Uses SimpleITK, numpy and requests; a subject's files (0.8 GB) are written to RAW while it is read, then
+deleted.
 
 The archive holds, for each subject, the 7T T2w the subfields were drawn on
 (7T_T2w_0.7_for_subfield_delineation/t2_s<NN>_0.7.nii: the whole head, 480 x 513 x 320 voxels of 0.4 x 0.4 x 0.7 mm,
@@ -24,6 +27,8 @@ box are kept as delivered, those outside it are cut off with the rest of the hea
 two label maps overlap, miss one of the seven labels or are not on the image's grid.
 """
 import io
+import json
+import re
 import shutil
 import sys
 import tempfile
@@ -34,13 +39,23 @@ import numpy as np
 import SimpleITK as sitk
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fetch import Remote, open_zip
+from fetch import Remote
 
+URL, SIZE = "https://ndownloader.figshare.com/files/50052801", 11940792933
 ROOT, MARGIN_MM = "hippo_subfield", 16.0
 
-source, out = sys.argv[1], Path(sys.argv[2])
-# 16 MB a request rather than open_zip's 64 kB: an image is one 0.6 GB member
-archive = zipfile.ZipFile(io.BufferedReader(Remote(source), 1 << 24)) if source.startswith("http") else open_zip(source)
+# 16 MB a request rather than open_zip's 64 kB: an image is one 0.6 GB member; figshare's signed links last 10 s
+archive = zipfile.ZipFile(io.BufferedReader(Remote(URL, expires=5), 1 << 24))
+if archive.fp.raw.size != SIZE:
+    raise SystemExit(f"{URL} is not the archive pinned")
+if sys.argv[1] == "--pool":
+    for item in archive.namelist():
+        if match := re.fullmatch(rf"{ROOT}/hippo_label/(sub-\d+)-L\.nii\.gz", item):
+            (Path(sys.argv[2]) / match[1]).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+raw.mkdir(parents=True, exist_ok=True)
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
 
 
 def read(member: str, path: Path) -> sitk.Image:
@@ -56,9 +71,9 @@ def main_piece(side: sitk.Image) -> tuple:
     return shapes.GetBoundingBox(1)
 
 
-for case in sys.argv[3:] or [f"sub-{i:02d}" for i in range(1, 21)]:
+for case in sys.argv[3:] or info["cases"] + info["development"]:
     number = case.removeprefix("sub-")
-    with tempfile.TemporaryDirectory() as work:
+    with tempfile.TemporaryDirectory(dir=raw) as work:
         left, right = (read(f"hippo_label/{case}-{side}.nii.gz", Path(work) / f"{side}.nii.gz") for side in "LR")
         image = read(f"7T_T2w_0.7_for_subfield_delineation/t2_s{number}_0.7.nii", Path(work) / "t2.nii")
     a, b = sitk.GetArrayFromImage(left), sitk.GetArrayFromImage(right)

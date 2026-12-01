@@ -1,20 +1,21 @@
 """BUS-BRA, breast ultrasound images with each tumour outlined by hand: one folder a patient, from the Zenodo record's
 one archive (BUSBRA.zip of record 8231412, doi:10.5281/zenodo.8231412, 133,917,740 bytes, no account).
 
-    python prepare.py --pool OUT              one empty folder a patient, named by its first image, for fidopt draw
-    python prepare.py SOURCE OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is BUSBRA.zip, local or at its URL (https://zenodo.org/api/records/8231412/files/BUSBRA.zip/content), from which
-only the members asked for are read (HTTP range requests). A Zenodo record is a fixed version: the archive's central
-directory, every member's name and CRC-32, read on 2026-10-21, is pinned by its SHA-256 (DIRECTORY), and zipfile checks
-each member read against its CRC-32.
+The archive is read at its URL (https://zenodo.org/api/records/8231412/files/BUSBRA.zip/content), only the members
+asked for (HTTP range requests), nothing to RAW. A Zenodo record is a fixed version: the archive's central directory,
+every member's name and CRC-32, read on 2026-10-21, is pinned by its SHA-256 (DIRECTORY), and zipfile checks each
+member read against its CRC-32.
 
 A patient (bus_data.csv's Case) has one tumour, seen in one image (bus_<n>-s) or in two (bus_<n>-l and bus_<n>-r, the
-provider's left and right views). The case is the patient's first image in that order, -l or -s, and is named by it.
+provider's left and right views). The case is the patient's first image in that order, -l or -s, and is named by it;
+the pool is the 1,064 patients.
 
 image.nii.gz is the image as stored (Images/bus_<n>-<x>.png, grey, 8 bits); the PNGs give no pixel size (their pHYs
 chunk has no unit), so its spacing is 1. labels.nii.gz is the provider's mask (Masks/mask_<n>-<x>.png), the tumour made
-label 1, breast_tumour. Nothing else is changed. Needs SimpleITK, numpy and Pillow, and requests for the URL.
+label 1, breast_tumour. Nothing else is changed. Needs SimpleITK, numpy, Pillow and requests.
 """
 import csv
 import hashlib
@@ -68,11 +69,12 @@ def write(z, case: str, out: Path) -> None:
 
 
 def main() -> None:
+    z = archive(URL)
     if sys.argv[1] == "--pool":
-        for case in first_images(archive(URL)):
+        for case in first_images(z):
             (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
         return
-    z, out = archive(sys.argv[1]), Path(sys.argv[2])
+    out = Path(sys.argv[2])
     info = json.loads((HERE / "dataset.json").read_text())
     pool = set(first_images(z))
     for case in sys.argv[3:] or info["cases"] + info["development"]:

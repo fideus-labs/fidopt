@@ -39,6 +39,30 @@
   "train_z015",
   "train_z000"
  ],
+ "shared_subjects": {
+  "cases": {
+   "test_z001": "ISBI2012EM/test_z000",
+   "test_z002": "ISBI2012EM/test_z000",
+   "test_z003": "ISBI2012EM/test_z004",
+   "test_z005": "ISBI2012EM/test_z004",
+   "test_z006": "ISBI2012EM/test_z004",
+   "test_z007": "ISBI2012EM/test_z008",
+   "test_z009": "ISBI2012EM/test_z008",
+   "test_z010": "ISBI2012EM/test_z011",
+   "test_z012": "ISBI2012EM/test_z011",
+   "test_z014": "ISBI2012EM/test_z013",
+   "test_z015": "ISBI2012EM/test_z016",
+   "test_z019": "ISBI2012EM/test_z018",
+   "test_z020": "ISBI2012EM/test_z018",
+   "test_z021": "ISBI2012EM/test_z018",
+   "test_z022": "ISBI2012EM/test_z024",
+   "test_z023": "ISBI2012EM/test_z024",
+   "test_z025": "ISBI2012EM/test_z024",
+   "test_z026": "ISBI2012EM/test_z024",
+   "test_z027": "ISBI2012EM/test_z028",
+   "test_z029": "ISBI2012EM/test_z028"
+  }
+ },
  "truth": {
   "landmarks": "One hundred interior image points paired through the inverse of the corpus-added B-spline deformation of that same section.",
   "quality": {
@@ -69,6 +93,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed.nii.gz",
    "moving": "moving.nii.gz",

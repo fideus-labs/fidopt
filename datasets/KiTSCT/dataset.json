@@ -30,6 +30,29 @@
   "KiTS-00016",
   "KiTS-00131"
  ],
+ "shared_subjects": {
+  "cases": {
+   "KiTS-00006": "SAROSBodyCT/case_205",
+   "KiTS-00007": "SAROSBodyCT/case_200",
+   "KiTS-00011": "SAROSBodyCT/case_014",
+   "KiTS-00022": "SAROSBodyCT/case_121",
+   "KiTS-00031": "SAROSBodyCT/case_021",
+   "KiTS-00040": "SAROSBodyCT/case_040",
+   "KiTS-00052": "SAROSBodyCT/case_032",
+   "KiTS-00060": "SAROSBodyCT/case_052",
+   "KiTS-00104": "SAROSBodyCT/case_243",
+   "KiTS-00133": "SAROSBodyCT/case_087",
+   "KiTS-00144": "SAROSBodyCT/case_080",
+   "KiTS-00147": "SAROSBodyCT/case_241",
+   "KiTS-00149": "SAROSBodyCT/case_156",
+   "KiTS-00159": "SAROSBodyCT/case_134",
+   "KiTS-00166": "SAROSBodyCT/case_138",
+   "KiTS-00168": "SAROSBodyCT/case_027",
+   "KiTS-00175": "SAROSBodyCT/case_206",
+   "KiTS-00192": "SAROSBodyCT/case_160",
+   "KiTS-00204": "SAROSBodyCT/case_273"
+  }
+ },
  "truth": {
   "labels": {
    "1": "kidneys",
@@ -88,6 +111,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "image.nii.gz",
    "labels": "labels.nii.gz"

@@ -331,6 +331,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "image.nii.gz",
    "labels": "labels.nii.gz"
@@ -392,5 +393,31 @@
   "case_00570",
   "case_00238",
   "case_00426"
- ]
+ ],
+ "shared_subjects": {
+  "cases": {
+   "case_00218": "KiTS23_CTCT/00218_00293",
+   "case_00239": "KiTS23_CTCT/00239_00287",
+   "case_00245": "KiTS23_CTCT/00405_00245",
+   "case_00255": "KiTS23_CTCT/00255_00268",
+   "case_00258": "KiTS23_CTCT/00580_00258",
+   "case_00268": "KiTS23_CTCT/00255_00268",
+   "case_00285": "KiTS23_CTCT/00410_00285",
+   "case_00287": "KiTS23_CTCT/00239_00287",
+   "case_00293": "KiTS23_CTCT/00218_00293",
+   "case_00405": "KiTS23_CTCT/00405_00245",
+   "case_00410": "KiTS23_CTCT/00410_00285",
+   "case_00412": "KiTS23_CTCT/00586_00412",
+   "case_00417": "KiTS23_CTCT/00419_00417",
+   "case_00419": "KiTS23_CTCT/00419_00417",
+   "case_00507": "KiTS23_CTCT/00507_00530",
+   "case_00509": "KiTS23_CTCT/00550_00509",
+   "case_00530": "KiTS23_CTCT/00507_00530",
+   "case_00550": "KiTS23_CTCT/00550_00509",
+   "case_00555": "KiTS23_CTCT/00555_00563",
+   "case_00563": "KiTS23_CTCT/00555_00563",
+   "case_00580": "KiTS23_CTCT/00580_00258",
+   "case_00586": "KiTS23_CTCT/00586_00412"
+  }
+ }
 }

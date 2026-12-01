@@ -16,6 +16,11 @@
   "case_0004",
   "case_0005"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "L2R_AbdomenMRCT"
+  ]
+ },
  "truth": {
   "target": "the patient's CT as the challenge delivers it on its 2 mm grid, cut to the box the MR reaches, in Hounsfield units; the MR registered onto it by the corpus with IMPACT-Reg 1.8.7 (Elastix_IMPACT_Static, final B-spline grid 10 mm), the transform kept in transforms/",
   "quality": {
@@ -35,7 +40,7 @@
  "use": "non-commercial",
  "licence_note": "The licence of L2R_AbdomenMRCT, whose pairs this dataset is made from, as that descriptor reads the challenge's readme files (TCIA, BCV, CHAOS): CHAOS forbids commercial use and its derivatives share alike. Cite Hering et al., Learn2Reg, IEEE TMI 2023.",
  "notes": [
-  "A case is one of the eight patients of the task with both an MR and a CT (TCGA patients of TCIA, listed on the challenge's datasets page): the challenge's T1 MR and CT, both resampled by the organisers onto one grid of 192 x 160 x 192 voxels of 2 mm and roughly aligned, not voxel for voxel. They are read from L2R_AbdomenMRCT as the corpus built it: the challenge's archive is behind a password on the organisers' cloud, so prepare.py takes the built pairs (FIDOPT_DATA, FIDOPT_DEV), checked by fidopt verify. The MR is 0 past its own field of view, which covers 117 to 189 of the grid's 192 axial slices.",
+  "A case is one of the eight patients of the task with both an MR and a CT (TCGA patients of TCIA, listed on the challenge's datasets page): the challenge's T1 MR and CT, both resampled by the organisers onto one grid of 192 x 160 x 192 voxels of 2 mm and roughly aligned, not voxel for voxel. prepare.py reads them from the challenge's archive (AbdomenMRCT.zip), shared without an account on the organisers' cloud. The MR is 0 past its own field of view, which covers 117 to 189 of the grid's 192 axial slices.",
   "Overlap. The images are L2R_AbdomenMRCT's (and those of its two derived segmentation sets, L2R_AbdomenMRCT_SegCT and _SegMR): the 3 test CTs, the targets here, and the 5 development CTs are the moving images every method receives in L2R_AbdomenMRCT and the inputs of L2R_AbdomenMRCT_SegCT, kept on purpose with the same split so that a patient is test or development everywhere; only 3 test cases follow from this. This dataset cannot be derived from it with \"from\" (a synthesis case taken from a pair needs the pair aligned voxel for voxel, and the challenge's are not): it is built from the same eight patients. As L2R_AbdomenMRCT says, TotalSegMR's training split holds other MR series of three of these patients.",
   "The CT is the reference and is never resampled: the corpus registered the MR onto it once and keeps the transform. Registration recipe, as in Valentin Boussot's published MR to CT registrations of SynthRAD 2023 and 2025 (huggingface.co/datasets/VBoussot/synthrad2023-impact-registration): IMPACT-Reg 1.8.7's preset Elastix_IMPACT_Static (presets VBoussot/ImpactReg at 09d2a191), elastix-IMPACT 1.1.0 (cu130): a rigid stage on mutual information, then a cubic B-spline over four resolutions driven by IMPACT on TotalSegmentator M730 (its last decoder layer at the two coarse levels, its segmentation head at the two fine ones) and MIND, Static mode, with mutual information and a bending-energy penalty. One option differs from the preset's defaults: final_grid_spacing=10 (mm; the preset's default is 20). The start is the organisers' alignment (the identity). The registration reads the CT with its voxels outside the body set to -1024 (the couch out of the networks' view), the MR as delivered; its fixed mask is the MR's field of view 10 mm inside its edge as the start carries it, less 15 mm at each end of the CT's grid; its moving mask the MR's field of view 10 mm inside its edge.",
   "transforms/<case>.npz holds each case's box and its transform as the registration composed it (the start, the B-spline, the registration's rigid stage; the B-spline's coefficients in hundredths of a mm, as 16-bit integers), 2.4 MB for the eight cases, and prepare.py applies it: building again gives the same files without registering.",
@@ -51,6 +56,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "MR.nii.gz",
    "target": "CT.nii.gz",

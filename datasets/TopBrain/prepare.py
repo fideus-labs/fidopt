@@ -1,17 +1,17 @@
 """TopBrain 2025/2026: one folder a patient, from the data release (TopBrain_Data_Release_Batches1n2nTA36_081726.zip of
 zenodo.org/records/21972006).
 
-    python prepare.py TopBrain_Data_Release_Batches1n2nTA36_081726.zip OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-The archive (2.0 GB), or its URL
-(https://zenodo.org/api/records/21972006/files/TopBrain_Data_Release_Batches1n2nTA36_081726.zip/content), from which
-only the cases asked for are read (the 20 below by default). A case is named topcow_<patient id>, as the release
-names its files: its images are the TopCoW 2024 images of the same patients, byte for byte (same names, sizes and
-CRC-32 in the two archives). Uses nibabel and numpy, and requests for the URL.
+The archive (2.0 GB) is read by HTTP ranges at the URL source.json pins with its size and the members of each case:
+only the members of the cases asked for are downloaded, nothing to RAW. A case is named topcow_<patient id>, as the
+release names its files: its images are the TopCoW 2024 images of the same patients, byte for byte (same names, sizes
+and CRC-32 in the two archives). Uses nibabel and numpy, and requests.
 
 The release holds 25 patients (001 to 027, without 009 and 019). Five of them are in datasets/TopCoW: 001, 002, 003
 and 014 among its development cases, 008 among its test cases. They stay there, so that no image is in two datasets,
-and this dataset holds the 20 others.
+and this dataset holds the 20 others: the pool, source.json's cases.
 
 The MRA is the fixed image, the CTA the moving one, copied as they are, and so is each image's 2025 label map
 (labelsTr_topbrain_v1_mr and _ct: fixed_topbrain.nii.gz, moving_topbrain.nii.gz). Classes 1 to 34 name the same
@@ -47,16 +47,18 @@ MEMBER = (r"TopBrain_Data_Release_\w+/(imagesTr_topbrain|labelsTr_topbrain_v1_mr
           r"topcow_(mr|ct)_(\d+)(_0000)?\.nii\.gz")
 
 if __name__ == "__main__":
-    source, out = sys.argv[1], Path(sys.argv[2])
     pin = json.loads((Path(__file__).parent / "source.json").read_text())
-    wanted = set(sys.argv[3:] or pin["cases"])
+    if sys.argv[1] == "--pool":
+        for name in pin["cases"]:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        sys.exit()
+    out = Path(sys.argv[2])
+    info = json.loads((Path(__file__).parent / "dataset.json").read_text())
+    wanted = set(sys.argv[3:] or info["cases"] + info["development"])
     if not wanted <= set(pin["cases"]):
         raise SystemExit(f"Unpinned cases: {sorted(wanted - set(pin['cases']))}")
-    if source.startswith(("http://", "https://")) and source != pin["archive"]["url"]:
-        raise SystemExit("The source URL is not the pinned Zenodo release")
-    archive = open_zip(source)
-    archive_size = archive.fp.raw.size if source.startswith(("http://", "https://")) else Path(source).stat().st_size
-    if archive_size != pin["archive"]["size"]:
+    archive = open_zip(pin["archive"]["url"])
+    if archive.fp.raw.size != pin["archive"]["size"]:
         raise OSError("The source archive size differs from the pinned release")
     seen = set()
     for item in archive.namelist():

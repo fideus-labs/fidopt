@@ -21,6 +21,11 @@
   "TH_2THC099",
   "TH_2THE028"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "SynthRAD2025_CBCTCT_Syn"
+  ]
+ },
  "truth": {
   "labels": {
    "1": "spleen",
@@ -142,7 +147,7 @@
  "origin": [
   "https://synthrad2025.grand-challenge.org/"
  ],
- "access": "registration",
+ "access": "open",
  "notes": [
   "Labels. They come from a segmentation network: a method that registers on that network's features is scored against its own view of the anatomy.",
   "Mask. The challenge's body mask, the same for both images."
@@ -160,6 +165,8 @@
   "AB_2ABB004"
  ],
  "source": {
+  "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "ct.mha",
    "moving": "cbct.mha",

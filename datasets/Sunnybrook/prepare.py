@@ -2,9 +2,14 @@
 (https://www.cardiacatlas.org/sunnybrook-cardiac-data/: SCD_IMAGES_01.zip to SCD_IMAGES_05.zip, scd_manualcontours.zip
 and scd_patientdata.csv, direct links, no account).
 
-    python prepare.py RAW OUT CASE...
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-RAW holds those files, CASE is a patient as the contours name it (SC-HF-I-01). Needs pydicom, numpy and SimpleITK.
+A case is a patient as the contours name it (SC-HF-I-01); the pool is the 45 patients of scd_patientdata.csv. The files
+are downloaded whole to RAW, once, from the page's links (its file server answers no range request), and checked
+against the MD5 pinned in FILES: the spreadsheet, the contours and the image archive that holds the patient
+(SCD_IMAGES_01.zip holds SCD0000101 to SCD0000901, each next archive the next ten patients). Needs pydicom, numpy,
+SimpleITK and requests.
 
 The contours number the images of the short-axis cine series of the 2009 challenge (IM-0001-<n>-icontour-manual.txt).
 The archives hold each patient's whole study under its CAP name (the spreadsheet maps SC-HF-I-1 to SCD0000101), that
@@ -22,6 +27,7 @@ patients), so the myocardium is not a label; the papillary contours are not used
 """
 import csv
 import io
+import json
 import re
 import sys
 import zipfile
@@ -30,14 +36,41 @@ from pathlib import Path
 
 import numpy as np
 import pydicom
+import requests
 import SimpleITK as sitk
 
-SERIES = {"SC-N-05": "unnamed_4"}
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import download_file
 
-raw, out, wanted = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
-cap = {row["OriginalID"]: row["PatientID"] for row in csv.DictReader(open(raw / "scd_patientdata.csv", encoding="utf-8-sig"))}
-contours = zipfile.ZipFile(raw / "scd_manualcontours.zip")
-archives = [zipfile.ZipFile(p) for p in sorted(raw.glob("SCD_IMAGES_*.zip"))]
+SERIES = {"SC-N-05": "unnamed_4"}
+URL = "https://www.cardiacatlas.org/share/download.php?id={}&token={}&download"
+#: file -> the page's link to it (file id, public token) and its MD5, read on 2026-11-10
+FILES = {"scd_patientdata.csv": (66, "Y1D66ieUdbXFlqmZ4icHJheJy44MXUPY", "afa77378f4e4244d66f749cf45ebf7b7"),
+         "scd_manualcontours.zip": (61, "gFjv8psvCQu2vDYldUW9TYUIDic11fDt", "4851fa5af2e6e0154155f6bda97f7453"),
+         "SCD_IMAGES_01.zip": (98, "kUVtCTMzfjlHwunzFYST7yNGFnlUtV7W", "b39defc0e9485af1247ec728518fd9b4"),
+         "SCD_IMAGES_02.zip": (99, "2euh4WH03DynHi9Y5elb2HSWJaJIeWER", "4462c68201dcbd339d99e2a98732c643"),
+         "SCD_IMAGES_03.zip": (100, "eT37AbXslu1JQp1GSZy2BmmWzWmXDdfx", "8e67bd28df77dec365a804cbe6fd2193"),
+         "SCD_IMAGES_04.zip": (101, "Qn0dY2lHTyTIBF5qNHRkbHdUSnWnS4Yy", "f70f38c7e1b0426bfe7db1320deaa7db"),
+         "SCD_IMAGES_05.zip": (102, "nYALJl6kS6cj5jgK9R8CKDpgQwZn1pm3", "e67d046d62311a98bbf6e1857e72021c")}
+
+if sys.argv[1] == "--pool":
+    reply = requests.get(URL.format(*FILES["scd_patientdata.csv"][:2]), timeout=300)
+    reply.raise_for_status()
+    for row in csv.DictReader(io.StringIO(reply.content.decode("utf-8-sig"))):
+        (Path(sys.argv[2]) / re.sub(r"-(\d)$", r"-0\1", row["OriginalID"])).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+wanted = sys.argv[3:] or info["cases"] + info["development"]
+
+
+def source(name: str) -> Path:
+    file, token, md5 = FILES[name]
+    return download_file(raw / name, URL.format(file, token), md5)
+
+
+cap = {row["OriginalID"]: row["PatientID"] for row in csv.DictReader(open(source("scd_patientdata.csv"), encoding="utf-8-sig"))}
+contours = zipfile.ZipFile(source("scd_manualcontours.zip"))
 
 
 def inside(points: np.ndarray, shape) -> np.ndarray:
@@ -57,7 +90,7 @@ for case in wanted:
         if match:
             drawn[int(match[1])][match[2]] = np.loadtxt(io.BytesIO(contours.read(name)), ndmin=2)
     folders = defaultdict(list)  # (archive, series folder) -> files
-    for archive in archives:
+    for archive in [zipfile.ZipFile(source(f"SCD_IMAGES_{int(patient[3:8]) // 10 + 1:02d}.zip"))]:
         for name in archive.namelist():
             if name.startswith(f"{patient}/") and name.endswith(".dcm"):
                 folders[archive, name.split("/")[1]].append(name)

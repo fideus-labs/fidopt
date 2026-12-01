@@ -51,11 +51,16 @@ Before writing a dataset, read two committed ones of the same task: `WAWTACE` (s
    dataset has (CONTRIBUTING.md, "Build"), written as the two usage lines of its docstring:
    `python prepare.py RAW OUT [CASE ...]` prepares the cases named, by default the descriptor's test and development
    cases, fetching those and no more into `RAW`; `python prepare.py --pool OUT` makes one empty folder for every case
-   the provider holds. It fetches through `datasets/fetch.py`, reads archives by HTTP ranges, pins a version, commit,
-   ETag or checksum for every file, and holds no local path and no secret. What a provider only gives by hand is read
-   from `RAW`, the script saying which file to put there. Declare `"fetch": "RAW OUT"` under `source` once
-   `fidopt get <Name> && fidopt verify --dev <Name>` passes on a clean machine. `tests/test_contracts.py` refuses
-   a new script with another interface.
+   the provider holds. It builds any case `--pool` lists, not only the reserved ones, and a dataset that shares
+   another's code has its own `prepare.py` that runs it. It fetches through `datasets/fetch.py`, reads archives by HTTP
+   ranges, pins a version, commit, ETag or checksum for every file, and holds no local path and no secret. What a
+   provider only gives by hand is read from `RAW`, the script saying which file to put there. Declare
+   `"fetch": "RAW OUT"` under `source` once `fidopt get <Name> && fidopt verify --dev <Name>` passes on a clean machine.
+   `tests/test_contracts.py` refuses a new script with another interface. A module beyond fidopt's dependencies goes
+   into the `prepare` extra of pyproject.toml, imported only on the path that prepares cases.
+   When the dataset holds subjects that another dataset tests, or several cases a subject, declare them under
+   `shared_subjects` in the descriptor: `datasets`, those holding the same subjects under the same case names (each
+   names the other back), and `cases`, a case mapped to the test case it shares a subject with (`"<dataset>/<case>"`).
 8. **Descriptor.** Every fact from the dataset's own pages, cited in `origin`. Plain, short English: the description
    in one sentence, the split in two or three, each note a few lines on one point (where the truth falls short, how
    aligned the pairs start, what a reviewer found). No dates of decisions, no history of the build.

@@ -2,7 +2,11 @@
 66da037e7d20487e86db147307615870 as the dataset's loader in wxbs-benchmark gives it, sha256
 16520e5da541f3eeea2ef6ed44f208e2df7fe17ad3c2e5630ceb345baf0f098e, from cmp.felk.cvut.cz/wbs/datasets/WxBS_v1.1.zip).
 
-    python prepare.py WxBS_v1.1.zip OUT
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+The archive is downloaded whole to RAW/WxBS_v1.1.zip when it is not there and checked against that MD5; --pool reads
+only its list of members, by HTTP ranges, and checks its size. The pool is the 25 cases below. Needs requests.
 
 Image 01 of a pair is the fixed image, image 02 the moving one, as the dataset orders them. Each is written as
 delivered, its colour pixels decoded once from the PNG or JPEG (ITK's own libpng and libjpeg, SimpleITK 2.5.6), with a
@@ -18,6 +22,7 @@ pairs without a shared file (the same views, seen by eye). One pair is kept from
 sha256("2026:WxBS:<case>"), so that no two cases show one scene: 25 cases, named <category>_<pair>.
 """
 import hashlib
+import json
 import sys
 import tempfile
 import zipfile
@@ -26,10 +31,23 @@ from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import download_file, open_zip
+
+URL = "https://cmp.felk.cvut.cz/wbs/datasets/WxBS_v1.1.zip"
+SIZE = 41817638
+MD5 = "66da037e7d20487e86db147307615870"
+
 SAME_SCENE = [{"WGALBS_kyiv_dolltheater", "WGALBS_kyiv_dolltheater2"},  # 01.jpg of the first is 02.jpg of the second
               {"WGABS_kyiv", "WLABS_kyiv"}, {"WGLBS_ministry", "WLABS_ministry"}, {"WGALBS_submarine", "WGALBS_submarine2"}]
 
-archive, out = zipfile.ZipFile(sys.argv[1]), Path(sys.argv[2])
+if sys.argv[1] == "--pool":
+    archive = open_zip(URL)
+    if archive.fp.raw.size != SIZE:
+        raise SystemExit("WxBS_v1.1.zip is not the archive pinned")
+else:
+    archive = zipfile.ZipFile(download_file(Path(sys.argv[1]) / "WxBS_v1.1.zip", URL, MD5))
+out = Path(sys.argv[2])
 names = archive.namelist()
 cases = {n[:-len("/corrs.txt")].replace("/", "_"): n[:-len("/corrs.txt")] for n in names
          if n.endswith("/corrs.txt") and not n.startswith("WGSBS/")}
@@ -37,8 +55,14 @@ order = lambda case: hashlib.sha256(f"2026:WxBS:{case}".encode()).hexdigest()
 for scene in SAME_SCENE:
     for case in sorted(scene, key=order)[1:]:
         del cases[case]
-with tempfile.TemporaryDirectory() as tmp:
-    for case, pair in sorted(cases.items()):
+if sys.argv[1] == "--pool":
+    for case in cases:
+        (out / case).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+info = json.loads((Path(__file__).parent / "dataset.json").read_text())
+with tempfile.TemporaryDirectory(dir=sys.argv[1]) as tmp:
+    for case in sys.argv[3:] or info["cases"] + info["development"]:
+        pair = cases[case]
         folder = out / case
         folder.mkdir(parents=True, exist_ok=True)
         for side, index in (("fixed", "01"), ("moving", "02")):

@@ -1,10 +1,12 @@
 """FDG-PET-CT-Lesions (autoPET), lesions on the PET: one folder a study, from TCIA (doi.org/10.7937/gkr0-xv29).
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 RAW receives the PET and the SEG of each study from TCIA's NBIA API, which needs no account (the defaced images, CC BY
-4.0), one folder a series; the cases are the descriptor's test and development studies, or the ones named. The CT is
-not downloaded: a case is the PET alone. In each case folder of OUT, both on the PET's own grid:
+4.0), one folder a series. The CT is not downloaded: a case is the PET alone. The pool is the 470 studies of the
+descriptor's strata, each a patient's first study with lesions (the collection's clinical file gives the diagnosis): a
+negative study, or a patient's later one, is no case here. In each case folder of OUT, both on the PET's own grid:
 
 - SUV.nii.gz: the attenuation-corrected PET (Bq/mL, each slice's rescale slope applied by the reader) in body-weight
   SUV, as ../AutoPET_CTPET_Syn/prepare.py computes it (its suv_factor: the weight over the dose decayed from the
@@ -67,4 +69,8 @@ def prepare(raw: Path, out: Path, names: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])
+    if sys.argv[1] == "--pool":
+        for name in set().union(*json.loads((HERE / "dataset.json").read_text())["draw"]["strata"].values()):
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+    else:
+        prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])

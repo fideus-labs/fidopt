@@ -1,11 +1,12 @@
 """Spine CT and ultrasound, two ex-vivo phantoms (zenodo.org/records/4813508, version 3, CC BY 4.0): one folder a
 phantom, the CT and the acquired 3D ultrasound as delivered, and the landmark pairs that are scored.
 
-    python prepare.py OUT [CaninePhantom Lamb]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The deposit is one Data.zip that holds a zip a dataset; only CaninePhantom.zip and Lamb.zip are read from it, by HTTP
-range requests (45 and 93 MB). HumanSubjects.zip (CT with simulated ultrasound) is another task and is not read. In
-each case folder of OUT:
+range requests (45 and 93 MB), nothing to RAW. HumanSubjects.zip (CT with simulated ultrasound) is another task and is
+not read: the pool is the two phantoms, CaninePhantom and Lamb. In each case folder of OUT:
 
 - fixed.nii, moving.nii: the deposit's CT.nii (Hounsfield units) and US.nii, byte for byte, each on its own grid and in
   its own frame: the pose the provider delivers, nothing resampled. The two frames do not overlap; the task is the rigid
@@ -68,6 +69,11 @@ def prepare(deposit: zipfile.ZipFile, out: Path, name: str) -> None:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--pool":
+        for name in SIZES:
+            (Path(sys.argv[2]) / name.removesuffix(".zip")).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     deposit = open_zip(DEPOSIT)
-    for name in sys.argv[2:] or json.loads(Path(__file__).with_name("dataset.json").read_text())["cases"]:
-        prepare(deposit, Path(sys.argv[1]), name)
+    info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+    for name in sys.argv[3:] or info["cases"] + info["development"]:
+        prepare(deposit, Path(sys.argv[2]), name)

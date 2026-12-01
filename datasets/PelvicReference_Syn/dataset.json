@@ -25,6 +25,11 @@
   "Pelvic-Ref-041",
   "Pelvic-Ref-042"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "PelvicReference"
+  ]
+ },
  "truth": {
   "target": "the patient's planning CT in Hounsfield units, cut to the box of its grid the CBCT's field of view reaches; the CBCT registered onto it by the corpus with IMPACT-Reg 1.8.7 (Elastix_IMPACT_Jacobian, from the rigid fit on the dataset's landmark pairs)",
   "quality": {
@@ -65,6 +70,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "CBCT.nii.gz",
    "target": "CT.nii.gz",

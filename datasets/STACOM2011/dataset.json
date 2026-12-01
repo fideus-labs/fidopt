@@ -58,6 +58,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed_MR.nii",
    "moving": "moving_MR.nii",

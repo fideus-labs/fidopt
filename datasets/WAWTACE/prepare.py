@@ -1,14 +1,15 @@
 """WAW-TACE (zenodo.org/records/12741586, CC BY 4.0): one folder a patient, the CT its tumour masks were drawn on and
 the masks as one label map.
 
-    python prepare.py --pool OUT          one empty folder a case, for fidopt draw
-    python prepare.py OUT [CASE ...]      the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The deposit holds 854 CTs of 233 patients, one a phase (<patient>_<phase>_scan.nii.gz in four zips of 10 to 13 GB:
 0 before contrast, 1 late arterial, 2 portal venous, 3 delayed), and 377 tumour masks, one a tumour
 (<patient>_<phase>_<n>_tumor_seg.nrrd in a zip of 2 MB), all of a patient on one phase. A case is that CT, named as
 the deposit names it (527_1): only its member is read from the zips, by HTTP range requests (14 to 214 MB, 51 MB as
-a rule), and its masks from the mask zip the same way.
+a rule), and its masks from the mask zip the same way; nothing is written to RAW, and zipfile checks each member's
+CRC-32. The pool is the 233 patients' CTs that hold their masks, from the mask zip's member list.
 
 - image.nii.gz: the deposit's file as delivered, in Hounsfield units.
 - labels.nii.gz: 1 where any of the patient's masks is not 0, on the CT's grid. Most masks are on that grid voxel for
@@ -64,8 +65,8 @@ scans = {}  # member: the zip that holds it
 for name in SCANS:
     archive = open_zip(DEPOSIT.format(name))
     scans.update({member: archive for member in archive.namelist()})
-for case in sys.argv[2:] or info["cases"] + info["development"]:
-    folder = Path(sys.argv[1]) / case
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    folder = Path(sys.argv[2]) / case
     folder.mkdir(parents=True, exist_ok=True)
     member = f"{case.split('_')[0]}/{case}_scan.nii.gz"
     (folder / "image.nii.gz").write_bytes(scans[member].read(member))

@@ -5,10 +5,11 @@ other-gt-flow.zip (13.5 MB, md5 c7679d1da733523b76b944a5d3176677, sha256
 e967b729cc47a493b3226515e0172224e503f7b14a54f97660f8d5f745632ab9, ETag "ce236f-454869c4597c0"), both unchanged since
 August 2008.
 
-    python prepare.py RAW OUT
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-RAW is a folder: each archive is downloaded into it if missing and checked against its MD5. Uses numpy and SimpleITK,
-and requests for the download.
+Each archive is downloaded whole into RAW if missing and checked against its MD5. A case is a scene; the pool is the
+eight scenes with ground-truth flow (SCENES). Uses numpy and SimpleITK, and requests for the download.
 
 Frame 10 is the fixed image and frame 11 the moving one, the pair whose flow the dataset gives (flow10.flo, from frame
 10 to frame 11), each as delivered: 8-bit RGB from its PNG, spacing 1 (the dataset gives no pixel size). The flow file
@@ -19,6 +20,7 @@ centre of each of 16 equal strips along each side, kept where the flow is known 
 each point and its image p + flow(p), in pixels from 0 at the first pixel's centre, one file per image. The four
 "other" sequences without ground truth (Beanbags, DogDance, MiniCooper, Walking) are not used.
 """
+import json
 import sys
 from pathlib import Path
 
@@ -33,9 +35,15 @@ ARCHIVES = {"other-color-twoframes.zip": "8a4eaede11b94f821dcb5e3fdaa416bf", "ot
 SCENES = ["Dimetrodon", "Grove2", "Grove3", "Hydrangea", "RubberWhale", "Urban2", "Urban3", "Venus"]
 GRID = 16
 
+if sys.argv[1] == "--pool":
+    for scene in SCENES:
+        (Path(sys.argv[2]) / scene).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
 frames, flows = (open_zip(download_file(raw / name, URL + name, md5)) for name, md5 in ARCHIVES.items())
-for scene in SCENES:
+for scene in sys.argv[3:] or info["cases"] + info["development"]:
     folder = out / scene
     folder.mkdir(parents=True, exist_ok=True)
     images = []

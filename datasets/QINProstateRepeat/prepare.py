@@ -1,6 +1,7 @@
 """QIN-PROSTATE-Repeatability: one folder a patient, from TCIA (doi.org/10.7937/K9/TCIA.2018.MR1CKGND).
 
-    python prepare.py RAW OUT [PCAMPMRI-<id> ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Each of the 15 patients had two prostate MR exams on one scanner within two weeks: the T2 axial series of the first
 exam is the fixed image, the second exam's the moving one. Each T2 series has one DICOM SEG, drawn by a radiologist
@@ -11,8 +12,8 @@ without one), so that its voxels stay gland or peripheral zone in the label map.
 sample of tissue placed by the reader, not a structure of both exams. A slice of the label map that lies apart from
 the gland, past empty slices, is a stray stroke and is cleared: the first exam of PCAMPMRI-00005 paints the gland
 once more seven empty slices above its top, nearly the contour of the slice ten below (no other exam has a gap).
-The series come from the NBIA API, which needs no account, one folder a series in RAW; all 15 patients, or the ones
-named. source.json freezes their series and the SHA-256 of each DICOM file, checked even in an existing cache.
+The series come from the NBIA API, which needs no account, one folder a series in RAW; the pool is the 15 patients.
+source.json freezes their series and the SHA-256 of each DICOM file, checked even in an existing cache.
 The T2, the labels and the lesion are written as NIfTI on the T2's grid, nothing else changed. Needs pydicom,
 SimpleITK, numpy and requests.
 """
@@ -29,8 +30,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import tcia_series
 
 LABELS = {"Prostate": 1, "Peripheral zone of the prostate": 2, "Lesion": 3}  # 1 and 2 painted in this order, 3 apart
-raw, out = Path(sys.argv[1]), Path(sys.argv[2])
 source = json.loads(Path(__file__).with_name("source.json").read_text())
+if sys.argv[1] == "--pool":
+    for patient in source["pairs"]:
+        (Path(sys.argv[2]) / patient).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
 
 
 def checked_series(uid: str) -> Path:
@@ -48,7 +54,7 @@ def checked_series(uid: str) -> Path:
 
 segs = source["pairs"]  # frozen patient -> [(study date, SEG series)]
 
-for patient in sys.argv[3:] or sorted(segs):
+for patient in sys.argv[3:] or info["cases"] + info["development"]:
     assert len(segs[patient]) == 2, (patient, segs[patient])
     folder = out / patient
     folder.mkdir(parents=True, exist_ok=True)

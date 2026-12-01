@@ -1,6 +1,17 @@
-"""python prepare.py RAW OUT [SCENARIO ...].
-RAW/<scenario>/{bmode,meshes}/ retain members of that scenario's two source ZIPs.
-Different source ZIPs reuse the internal mhd/ path: never extract them together.
+"""STRAUS synthetic 3D echocardiography (www-sop.inria.fr/asclepios/data/STRAUS/): one folder a simulated scenario, its
+B-mode frames 0 and 10 and the myocardial mesh's vertices at those frames.
+
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+The pool is the release's eight scenarios, as source_checksums.json lists them. A scenario's six files (frame0 and
+frame10, .mhd and .raw, of Bmode/<scenario>.zip; simu___0.vtk and simu___10.vtk of meshes/<scenario>.zip) are read from
+the two zips by range requests into RAW/<scenario>/{bmode,meshes}/, and each is checked against its sha256 in
+source_checksums.json. The two zips reuse one internal path: never extract them together.
+
+fixed.nii.gz and moving.nii.gz are frames 0 and 10 as read. fixed_points.txt and moving_points.txt are the mesh's
+vertices (mm) inside both images' grids with a nonzero B-mode value in their 3x3x3 neighbourhood in both frames, the
+same vertices on both sides; provenance.json says which. Needs SimpleITK, numpy, scipy and requests.
 """
 import hashlib
 import json
@@ -10,6 +21,9 @@ from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
 from scipy.ndimage import maximum_filter
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import open_zip
 
 
 def mesh(path):
@@ -26,7 +40,12 @@ def mesh(path):
 
 def prepare(raw, out, name, sources):
     rows = [x for x in sources if x['file'].startswith(name + '/')]
+    if not rows:
+        raise ValueError('Unknown simulation scenario')
     for row in rows:
+        if not (raw / row['file']).exists():
+            (raw / row['file']).parent.mkdir(parents=True, exist_ok=True)
+            (raw / row['file']).write_bytes(open_zip(row['archive']).read(row['member']))
         with (raw / row['file']).open('rb') as stream:
             if hashlib.file_digest(stream, 'sha256').hexdigest() != row['sha256']:
                 raise ValueError('Source checksum mismatch: ' + row['file'])
@@ -63,11 +82,10 @@ def prepare(raw, out, name, sources):
 if __name__ == '__main__':
     here = Path(__file__).parent
     info = json.loads((here / 'dataset.json').read_text())
-    if sys.argv[2] == '--pool':
-        print('\n'.join(info['cases']))
+    sources = json.loads((here / 'source_checksums.json').read_text())
+    if sys.argv[1] == '--pool':
+        for name in {x['file'].split('/')[0] for x in sources}:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     else:
-        sources = json.loads((here / 'source_checksums.json').read_text())
-        for name in sys.argv[3:] or info['cases']:
-            if name not in info['cases']:
-                raise ValueError('Unknown simulation scenario')
+        for name in sys.argv[3:] or info['cases'] + info['development']:
             prepare(Path(sys.argv[1]), Path(sys.argv[2]), name, sources)

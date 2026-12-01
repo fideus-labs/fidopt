@@ -109,6 +109,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed.nii.gz",
    "moving": "moving.nii.gz",

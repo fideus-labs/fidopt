@@ -1,6 +1,7 @@
 """Brain-Mets-Lung-MRI-Path-Segs: one folder a resection, from TCIA (doi.org/10.7937/k0sm-y874).
 
-    python prepare.py RAW OUT [YG_... ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 RAW holds the package's files <resection>_t1ce_img.nii.gz and <resection>_core_seg.nii.gz, at any depth: "Download" on
 the collection page (row "Rad Images and Segmentations", 622 MB, CC BY 4.0) is an IBM Aspera faspex public link, no
@@ -10,7 +11,7 @@ Brain-Mets-Lung-MRI-Path-Segs/<patient>/). The package carries no checksum file:
 resection read, as they were on 2026-10-22. TCIA's NBIA API does not hold this collection. A resection is named by its
 accession, the first column of the clinical spreadsheet.
 
-Without names, the resections of MD5 are prepared, the pool the descriptor explains: those of the clinical spreadsheet
+--pool lists the resections of MD5, the pool the descriptor explains: those of the clinical spreadsheet
 (Clinical_Data, version 2 of 2025-11-13) with one brain metastasis at diagnosis, resected at the age of diagnosis or a
 year later, of a patient with one resection and with a post-contrast T1; less YG_JCGGWVPZ3S0Z, whose brain extraction
 blanked a quarter of its mask, and the seven whose patient may be a BrainMetsMR case (dataset.json, draw.held_out).
@@ -24,6 +25,7 @@ drawn, so the scorer looks no further. The FLAIR and its whole-tumour mask are o
 Needs SimpleITK and numpy.
 """
 import hashlib
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -58,10 +60,21 @@ MD5 = {  # resection: (t1ce_img, core_seg)
     "YG_XY6SP25JK2UJ": ("71048a28fde7465f1eb5fed77022eeca", "8a889b3550fab4ed575d48eee3c650fa"),
 }
 
+if sys.argv[1] == "--pool":
+    for case in MD5:
+        (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
 files = {p.name: p for p in raw.rglob("YG_*.nii.gz")}
-for case in sys.argv[3:] or MD5:
-    source, seg = (files[f"{case}_{kind}.nii.gz"] for kind in ("t1ce_img", "core_seg"))
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    if case not in MD5:
+        raise SystemExit(f"{case}: not a resection of the pool (--pool, see the docstring)")
+    names = [f"{case}_{kind}.nii.gz" for kind in ("t1ce_img", "core_seg")]
+    if missing := [n for n in names if n not in files]:
+        raise SystemExit(f"{case}: put {', '.join(missing)}, from the Aspera package (see the docstring), in RAW")
+    source, seg = (files[n] for n in names)
     for path, md5 in zip((source, seg), MD5[case]):
         assert hashlib.md5(path.read_bytes()).hexdigest() == md5, f"{path.name}: not the file of 2026-10-22"
     image, mask = sitk.ReadImage(str(source)), sitk.ReadImage(str(seg))

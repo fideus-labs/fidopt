@@ -211,6 +211,11 @@
   "HN_1HNC037",
   "HN_1HNC067"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "SynthRAD2025_HN_MRCT"
+  ]
+ },
  "truth": {
   "target": "the patient's CT as the challenge delivers it, registered to the MR by the organisers, in Hounsfield units",
   "quality": {
@@ -221,14 +226,14 @@
  "origin": [
   "https://synthrad2025.grand-challenge.org/"
  ],
- "access": "registration",
+ "access": "open",
  "licence": "CC BY-NC 4.0 (centres A, B, C, E)",
  "licence_note": "Centre D's data may only be used during the challenge: none of this dataset's cases comes from centre D.",
  "spdx": "CC-BY-NC-4.0",
  "use": "non-commercial",
  "notes": [
   "Case. The challenge's pair as delivered, copied byte for byte from the organisers' training archive synthRAD2025_Task1_Train.zip: the MR, the CT the organisers registered onto its grid and their body mask.",
-  "Access. The archive is given only after registration on the challenge's site, so prepare.py reads a copy kept on the reference machine.",
+  "Access. The archive is open on Zenodo (zenodo.org/records/15373853), and prepare.py reads it there by HTTP ranges.",
   "Mask. The challenge's body mask: the synthetic image is scored inside it, as the challenge scores it.",
   "Alignment. How the organisers registered the CT to the MR bounds how far a perfect synthesis can match it: what that registration left misaligned counts as error for every method.",
   "Baseline. Inside the mask on the 13 test cases, with KonfAI's criteria at CT's range of 4095, a constant at the target's median scores an MAE of 314 (251 to 411) HU, a PSNR of 18.2 (16.8 to 20.1) dB and an SSIM of 0.24 (0.07 to 0.35). The MR itself taken as the CT scores 456 (325 to 955) HU, 16.9 (12.0 to 19.3) dB and 0.03 (-0.10 to 0.29), better than the constant on none of the 13.",
@@ -251,6 +256,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "mr.mha",
    "target": "ct.mha",

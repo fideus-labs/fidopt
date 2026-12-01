@@ -1,16 +1,16 @@
 """Pediatric-CT-SEG: one folder a pair of children, from the collection's DICOM files (doi.org/10.7937/TCIA.X0H0-1706).
 
-    python prepare.py DICOM OUT
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-DICOM holds the collection's files in any layout, one folder a series: TCIA's Data Retriever, or each series fetched
-through the NBIA API without an account (services.cancerimagingarchive.net/nbia-api/services/v1/getImage?SeriesInstanceUID=...).
-Each child has one CT series and one structure set. It needs pydicom and SimpleITK.
+RAW receives the series of the two children of each pair prepared from TCIA's NBIA API, which needs no account, one
+folder a series. Each child has one CT series and one structure set. It needs pydicom, SimpleITK and requests.
 
 The pair is the CT of two children of one sex, each in its own frame, with the dataset's contours. In each sex the
-children are put in order of age (the CT header's, in whole years), then of sha256("2026:PediatricCT:<patient>"), and
-paired two by two in that order: 90 pairs of boys, 89 of girls, and the last girl is left out. The pairing reads every
-child's age and sex, so the folder needs at least one CT image of each of the 359 children; a pair is written when
-its two children's structure sets and full CT series are there (fetch only those to build a few pairs).
+children are put in order of age (in whole years), then of sha256("2026:PediatricCT:<patient>"), and paired two by two
+in that order: 90 pairs of boys, 89 of girls, and the last girl is left out. The pairing reads every child's age and
+sex from the API's listing of the collection's 359 studies, the age and sex of the CT headers; the pool is these 179
+pairs, each named after its two children.
 
 The images are written as they are read, in Hounsfield units and 16 bits, on a regular grid: a series that misses
 slices (Pediatric-CT-SEG-377 misses two, in the image and in the contours, as the collection holds it) gets each
@@ -23,16 +23,21 @@ nine tenths of each femoral head).
 
 One structure set is wrong: Pediatric-CT-SEG-D1572D48's draws the large intestine around both shoulders, a femoral head
 in the right shoulder and the small intestine in the air outside the body, which turns the alignment on the centres of
-the structures upside down; its pair 0D53FEEE_D1572D48 stays in the pool of the draw and is never a development case
-(fidopt draw --development 10 --avoid).
+the structures upside down; its pair 0D53FEEE_D1572D48 is held out of the draw (draw.held_out) and is never a
+development case.
 """
 import hashlib
+import json
 import sys
+import urllib.request
 from pathlib import Path
 
 import numpy as np
 import pydicom
 import SimpleITK as sitk
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import TCIA, tcia_series  # noqa: E402
 
 STRUCTURES = ["Bladder", "Rectum", "Gonads", "Prostate", "UteroCervix", "Femoral Head Lef", "Femoral Head Rig",
               "Small Intestine", "Large Intestine", "Spinal Canal", "Gall Bladder", "Kidney Left", "Kidney Right", "Spleen",
@@ -77,37 +82,44 @@ def labels(structures: pydicom.Dataset, image: sitk.Image, z: np.ndarray) -> np.
     return array
 
 
-source, out = Path(sys.argv[1]), Path(sys.argv[2])
-children, structures = {}, {}
-for path in sorted(source.rglob("*.dcm")):
-    header = pydicom.dcmread(path, stop_before_pixels=True)
-    if header.Modality == "CT":
-        children[header.PatientID] = header.PatientSex, int(header.PatientAge.rstrip("Y")), path.parent, header.SeriesInstanceUID
-    elif header.Modality == "RTSTRUCT":
-        structures[header.PatientID] = path
+with urllib.request.urlopen(f"{TCIA}getPatientStudy?Collection=Pediatric-CT-SEG&format=json", timeout=600) as response:
+    studies = json.load(response)
+children = {item["PatientID"]: (item["PatientSex"], int(item["PatientAge"].rstrip("Y"))) for item in studies}
 if len(children) != 359:
-    raise SystemExit(f"the pairing needs a CT image of each of the 359 children, {len(children)} found")
-
+    raise SystemExit(f"the pairing needs the age and sex of each of the 359 children, {len(children)} listed")
+pairs = {}  # case: (fixed, moving)
 for sex in ("M", "F"):
     group = sorted((p for p in children if children[p][0] == sex),
                    key=lambda p: (children[p][1], hashlib.sha256(f"2026:PediatricCT:{p}".encode()).hexdigest()))
     for fixed, moving in zip(group[::2], group[1::2]):
-        if fixed not in structures or moving not in structures:
-            continue
-        folder = out / "_".join(p.removeprefix("Pediatric-CT-SEG-") for p in (fixed, moving))
-        folder.mkdir(parents=True, exist_ok=True)
-        for side, patient in (("fixed", fixed), ("moving", moving)):
-            _, _, directory, uid = children[patient]
-            files = sitk.ImageSeriesReader.GetGDCMSeriesFileNames(str(directory), uid)
-            image = sitk.ReadImage(files)
-            z = np.array([float(pydicom.dcmread(f, stop_before_pixels=True).ImagePositionPatient[2]) for f in files])
-            assert image.GetDirection() == (1, 0, 0, 0, 1, 0, 0, 0, 1) and (np.diff(z) > 0).all()
-            step = np.median(np.diff(z))  # a missing slice takes its nearest neighbour's image and labels
-            nearest = np.abs(z[0] + step * np.arange(round((z[-1] - z[0]) / step) + 1)[:, None] - z).argmin(1)
-            values = sitk.GetArrayFromImage(image)
-            assert -32768 <= values.min() and values.max() <= 32767
-            for array, name in ((values.astype(np.int16), "CT"), (labels(pydicom.dcmread(structures[patient]), image, z), "labels")):
-                regular = sitk.GetImageFromArray(array[nearest])
-                regular.SetOrigin(image.GetOrigin()), regular.SetSpacing(image.GetSpacing()[:2] + (step,))
-                sitk.WriteImage(regular, str(folder / f"{side}_{name}.nii.gz"), True)
-        print(folder.name, *(children[p][1] for p in (fixed, moving)), flush=True)
+        pairs["_".join(p.removeprefix("Pediatric-CT-SEG-") for p in (fixed, moving))] = fixed, moving
+if sys.argv[1] == "--pool":
+    for case in pairs:
+        (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads((Path(__file__).parent / "dataset.json").read_text())
+with urllib.request.urlopen(f"{TCIA}getSeries?Collection=Pediatric-CT-SEG&format=json", timeout=600) as response:
+    series = {(item["PatientID"], item["Modality"]): item["SeriesInstanceUID"] for item in json.load(response)}
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    if case not in pairs:
+        raise SystemExit(f"{case}: not a pair of this dataset (--pool)")
+    (fixed, moving), folder = pairs[case], out / case
+    folder.mkdir(parents=True, exist_ok=True)
+    for side, patient in (("fixed", fixed), ("moving", moving)):
+        uid = series[patient, "CT"]
+        files = sitk.ImageSeriesReader.GetGDCMSeriesFileNames(str(tcia_series(raw, uid)), uid)
+        image = sitk.ReadImage(files)
+        z = np.array([float(pydicom.dcmread(f, stop_before_pixels=True).ImagePositionPatient[2]) for f in files])
+        assert image.GetDirection() == (1, 0, 0, 0, 1, 0, 0, 0, 1) and (np.diff(z) > 0).all()
+        step = np.median(np.diff(z))  # a missing slice takes its nearest neighbour's image and labels
+        nearest = np.abs(z[0] + step * np.arange(round((z[-1] - z[0]) / step) + 1)[:, None] - z).argmin(1)
+        values = sitk.GetArrayFromImage(image)
+        assert -32768 <= values.min() and values.max() <= 32767
+        structures = pydicom.dcmread(next(tcia_series(raw, series[patient, "RTSTRUCT"]).glob("*.dcm")))
+        for array, name in ((values.astype(np.int16), "CT"), (labels(structures, image, z), "labels")):
+            regular = sitk.GetImageFromArray(array[nearest])
+            regular.SetOrigin(image.GetOrigin()), regular.SetSpacing(image.GetSpacing()[:2] + (step,))
+            sitk.WriteImage(regular, str(folder / f"{side}_{name}.nii.gz"), True)
+    print(case, *(children[p][1] for p in (fixed, moving)), flush=True)

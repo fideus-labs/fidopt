@@ -75,6 +75,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed_T1_InPhase.nii.gz",
    "moving": "moving_T2SPIR.nii.gz",

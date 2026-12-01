@@ -26,6 +26,11 @@
   "Pelvic-Ref-054",
   "Pelvic-Ref-013"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "PelvicReference_Syn"
+  ]
+ },
  "truth": {
   "labels": {
    "2": "kidney_right",
@@ -120,6 +125,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed_CBCT.nii.gz",
    "moving": "moving_CT.nii.gz",

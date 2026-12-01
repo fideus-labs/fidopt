@@ -2,8 +2,11 @@
 Skeleton Database's, CC BY-NC-SA 3.0 CH): one folder a subject, a post-mortem CT from the pelvis to the feet and its
 21 bones.
 
-    python prepare.py RAW OUT [CASE ...]      the cases named (the record's subject ids), by default the descriptor's
-                                              test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+A case is a subject's id in the record. The pool is its 15 complete subjects whose two blocks were cut from one CT, of
+the 31 zips the record lists (LEFT_OUT below says why the others stay out).
 
 Each subject's zip (0.5 to 2.2 GB) is read by HTTP range requests, each member checked against the CRC the zip holds:
 the CT the blocks were cut from (<name>.nii, 32-bit floats, or <name>.nrrd, 16-bit; written to RAW once) and the author's two Reconstruction segmentations,
@@ -24,6 +27,7 @@ import json
 import re
 import shutil
 import sys
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -34,6 +38,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
 
 RECORD = "https://zenodo.org/records/8302449/files/"
+API = "https://zenodo.org/api/records/8302449"
+LEFT_OUT = {"Phantom001",  # no subject
+            "010", "015", "016", "017",  # the pelvis and the legs are two CTs in two frames
+            "019",  # the zip holds no whole CT
+            "z013", "z036", "z049", "z050", "z055", "z057", "z061", "z063", "z064", "z066"}  # incomplete or inconsistent, by the author
 BLOCKS = ("Pelvis-Thighs", "Shanks-Feet")
 BONES = ["femur", "hip", "sacrum", "patella", "tibia", "fibula", "talus", "calcaneus", "tarsal_other", "metatarsal", "phalanges_feet"]
 NAMES = [f"{b}_{s}" if b != "sacrum" else b for b in BONES for s in (("left", "right") if b != "sacrum" else ("",))]
@@ -55,6 +64,12 @@ def segments(header: str) -> dict[int, str]:
 
 
 def main() -> None:
+    if sys.argv[1] == "--pool":
+        with urllib.request.urlopen(API, timeout=120) as response:
+            zips = [f["key"].removesuffix(".zip") for f in json.load(response)["files"]]
+        for case in set(zips) - LEFT_OUT:
+            (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+        return
     info = json.loads((Path(__file__).parent / "dataset.json").read_text())
     raw, out = Path(sys.argv[1]), Path(sys.argv[2])
     for case in sys.argv[3:] or info["cases"] + info["development"]:

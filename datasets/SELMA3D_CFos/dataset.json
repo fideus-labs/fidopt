@@ -61,7 +61,8 @@
   "Public. These are SELMA3D's public annotated training patches: a network trained on them has seen the test cases."
  ],
  "source": {
-  "prepare": "../SELMA3D_Vessels/prepare.py",
+  "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "image.nii.gz",
    "labels": "labels.nii.gz"

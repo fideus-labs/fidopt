@@ -1,12 +1,13 @@
 """LV infarct scar on LGE MR (figshare 10.6084/m9.figshare.4214622.v1, CC BY 4.0): one folder a training scan of the
 MICCAI 2012 LV infarct challenge, its LGE image, the myocardium mask and the scar consensus.
 
-    python prepare.py --pool RAW OUT          one empty folder a scan with a scar reference, for fidopt draw
-    python prepare.py RAW OUT [CASE ...]      the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-RAW/human_dataset.zip (69 MB) and RAW/pig_dataset.zip (11 MB) are downloaded from the record when they are not there,
-and checked against their MD5 either way. A scan is <id>_de.nrrd with <id>_myo.nrrd; only the ten under training/
-(five patients p<n>, five pigs a<n>) carry <id>_de_infarct.nrrd, the scar reference: the other twenty are left out.
+RAW/human_dataset.zip (69 MB) and RAW/pig_dataset.zip (11 MB) are downloaded from the record, without an account, when
+they are not there, and checked against their MD5 either way; --pool reads their member lists by HTTP ranges. A scan
+is <id>_de.nrrd with <id>_myo.nrrd; only the ten under training/ (five patients p<n>, five pigs a<n>) carry
+<id>_de_infarct.nrrd, the scar reference: they are the pool, the other twenty are left out.
 
 - image.nii.gz: the LGE stack as delivered.
 - mask.nii.gz: the myocardium mask (any value above 0), given to methods as the challenge gave it.
@@ -29,8 +30,9 @@ ZIPS = {"human_dataset": ("https://ndownloader.figshare.com/files/6875637", "e9a
         "pig_dataset": ("https://ndownloader.figshare.com/files/6875634", "816efe146807460c8ff56b7b34a780dc")}
 
 pool = sys.argv[1] == "--pool"
-raw, out = Path(sys.argv[1 + pool]), Path(sys.argv[2 + pool])
-archives = {name: open_zip(download_file(raw / f"{name}.zip", url, md5)) for name, (url, md5) in ZIPS.items()}
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+archives = {name: open_zip(url, expires=5) if pool else open_zip(download_file(raw / f"{name}.zip", url, md5))
+            for name, (url, md5) in ZIPS.items()}  # figshare's signed links last 10 s
 members = {n.rsplit("/", 1)[1][:-len("_de_infarct.nrrd")]: (name, n.rsplit("/", 1)[0])
            for name, archive in archives.items() for n in archive.namelist() if n.endswith("_de_infarct.nrrd")}
 assert len(members) == 10, "the archives changed"
@@ -42,7 +44,7 @@ if pool:
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
 for case in sys.argv[3:] or info["cases"] + info["development"]:
     name, folder = members[case]
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(dir=raw) as tmp:
         files = [f"{folder}/{case}{end}.nrrd" for end in ("_de", "_myo", "_de_infarct")]
         archives[name].extractall(tmp, files)
         image, myo, scar = (sitk.ReadImage(f"{tmp}/{f}") for f in files)

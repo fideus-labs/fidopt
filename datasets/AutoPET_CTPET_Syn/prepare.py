@@ -1,11 +1,12 @@
 """FDG-PET-CT-Lesions (autoPET), CT to PET: one folder a study, from TCIA (doi.org/10.7937/gkr0-xv29).
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 RAW receives the CT and PET series from the NBIA API, which needs no account (the defaced images, CC BY 4.0), one
-folder a series, as ../AutoPETCT/prepare.py fetches and reads them; the cases are the descriptor's test and
-development studies, or the ones named. Each study is one PET/CT session on one Siemens Biograph mCT: the CT and the
-PET share one frame of reference. In each case folder of OUT, all three on the PET's grid:
+folder a series, as ../AutoPETCT/prepare.py fetches and reads them. The pool is the collection's 1,014 studies, as the
+API lists them. Each study is one PET/CT session on one Siemens Biograph mCT: the CT and the PET share one frame of
+reference. In each case folder of OUT, all three on the PET's grid:
 
 - CT.nii.gz: the CT brought onto the PET's grid as the challenge's conversion script brings it (lab-midas/
   TCIA_processing, tcia_dicom_to_nifti.py: nilearn's resample_to_img, a cubic spline, -1024 outside the CT), here with
@@ -32,7 +33,7 @@ import pydicom
 import SimpleITK as sitk
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fetch import tcia_series  # noqa: E402
+from fetch import TCIA, tcia_series  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 
@@ -81,16 +82,21 @@ def body(ct: sitk.Image, pet: sitk.Image) -> sitk.Image:
     return sitk.Cast(solid(dense | air) & (pet != 0), sitk.sitkUInt8)
 
 
-def prepare(raw: Path, out: Path, names: list[str]) -> None:
-    auto = sibling("AutoPETCT")
-    with urllib.request.urlopen(f"{auto.API}getSeries?Collection=FDG-PET-CT-Lesions&format=json", timeout=600) as response:
+def studies() -> dict[str, dict[str, str]]:
+    """Each study of the collection, {modality: series UID}, as the NBIA API lists them."""
+    with urllib.request.urlopen(f"{TCIA}getSeries?Collection=FDG-PET-CT-Lesions&format=json", timeout=600) as response:
         listing = json.load(response)
-    studies = {}
+    found = {}
     for item in listing:
-        studies.setdefault(f"{item['PatientID']}_{item['StudyDate'][:10]}", {})[item["Modality"]] = item["SeriesInstanceUID"]
+        found.setdefault(f"{item['PatientID']}_{item['StudyDate'][:10]}", {})[item["Modality"]] = item["SeriesInstanceUID"]
+    return found
+
+
+def prepare(raw: Path, out: Path, names: list[str]) -> None:
+    auto, listed = sibling("AutoPETCT"), studies()
     info = json.loads((HERE / "dataset.json").read_text())
     for name in names or info["cases"] + info["development"]:
-        uids, folder = studies[name], out / name
+        uids, folder = listed[name], out / name
         folder.mkdir(parents=True, exist_ok=True)
         series = tcia_series(raw, uids["PT"])
         pet = sitk.Cast(auto.read(series, uids["PT"]), sitk.sitkFloat32) * suv_factor(series)
@@ -104,4 +110,8 @@ def prepare(raw: Path, out: Path, names: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])
+    if sys.argv[1] == "--pool":
+        for name in studies():
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+    else:
+        prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])

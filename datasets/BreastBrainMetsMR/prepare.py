@@ -1,7 +1,11 @@
 """BCBM-RadioGenomics: one folder a patient, the post-contrast T1 of the first radiosurgery and its metastases, from
 TCIA (doi.org/10.7937/rrse-w278).
 
-    python prepare.py RAW OUT [BCBM-RadioGenomics-<n> ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+The pool is the collection's 165 patients, BCBM-RadioGenomics-0 to BCBM-RadioGenomics-188 with gaps, as its clinical
+table lists them (BCBM-RadioGenomics-Clinical-data_v01_20250321v2.xlsx, on the collection's page).
 
 RAW holds study folders of the collection's NIfTI package, version 1 (Images and Segmentations, CC BY 4.0): an IBM
 Aspera faspex public link, no account, to one package of 5.36 GB, BCBM-RadioGenomics_Images_Masks_Dec2024/
@@ -42,6 +46,13 @@ DIGESTS = {
     127: "fd0b69d02f2fa743", 130: "fbc1a6860ab8fb24", 145: "c91f993405694291", 147: "c5b2a69c23fc1f91", 155: "b1bfe28d32cf62f6",
     157: "71bddfcf8867b78c", 158: "7234eba2a5cc91ca", 173: "ff4be183c21e6801", 175: "06ce67e7281102a5", 188: "76c2481b59aefb3b",
 }
+# the numbers below 189 no patient of the collection has
+MISSING = {2, 6, 23, 36, 50, 53, 56, 75, 78, 100, 111, 123, 137, 138, 141, 146, 148, 150, 153, 162, 168, 170, 180, 187}
+
+if sys.argv[1] == "--pool":
+    for n in sorted(set(range(189)) - MISSING):
+        (Path(sys.argv[2]) / f"BCBM-RadioGenomics-{n}").mkdir(parents=True, exist_ok=True)
+    sys.exit()
 
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())

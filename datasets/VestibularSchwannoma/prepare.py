@@ -1,6 +1,7 @@
 """Vestibular-Schwannoma-SEG: one folder a patient, from TCIA (doi.org/10.7937/TCIA.9YTJ-5Q73).
 
-    python prepare.py RAW OUT [VS-SEG-<id> ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Each patient had a contrast-enhanced T1 (ceT1) and a high-resolution T2 (hrT2) in one Gamma Knife session, the head
 fixed in a Leksell frame. The hrT2, whose field of view lies inside the ceT1's but for a few millimetres at its edges, is
@@ -12,11 +13,14 @@ GammaPlan) exported them into both through the transform it computed from the fr
 - Landmarks: the points of the same two contours in the collection's contours.json, given in the frame of each image.
   Point n of one file is point n of the other carried by the frame transform, so the two files are pairs.
 
-RAW holds the collection's contour archive (Vestibular-Schwannoma-SEG-contours-Mar-2021.zip) and receives the series
-from the NBIA API, which needs no account, one folder a series. The patients are those whose two series are on NBIA
-and whose cochlea was drawn (140 of the 242), or the ones named. The images are written as NIfTI as read, nothing else
-changed. Needs pydicom, SimpleITK, numpy and requests.
+The collection's contour archive (Vestibular-Schwannoma-SEG-contours-Mar-2021.zip on its page, 16.7 MB) is read whole
+into memory and checked against its MD5; RAW receives the series from the NBIA API, which needs no account, one folder
+a series. The pool is the patients whose two series are on NBIA and whose cochlea was drawn (140 of the 242), less the
+test and development patients of VestibularSchwannoma_T1T2_Syn, so that no image is in two datasets. The images are
+written as NIfTI as read, nothing else changed. Needs pydicom, SimpleITK, numpy and requests.
 """
+import hashlib
+import io
 import json
 import re
 import sys
@@ -29,10 +33,12 @@ import pydicom
 import SimpleITK as sitk
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fetch import tcia_series
+from fetch import _session, tcia_series
 
 API = "https://services.cancerimagingarchive.net/nbia-api/services/v1/"
-raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+CONTOURS = "https://www.cancerimagingarchive.net/wp-content/uploads/Vestibular-Schwannoma-SEG-contours-Mar-2021.zip"
+MD5 = "aec58df4bff7d70a2307a26ca8d8ae10"
+HERE = Path(__file__).resolve().parent
 
 
 def fill(polygon: np.ndarray, mask: np.ndarray) -> None:
@@ -66,7 +72,11 @@ def labels(rtstruct: pydicom.Dataset, image: sitk.Image, names: list[str]) -> si
     return result
 
 
-archive = zipfile.ZipFile(raw / "Vestibular-Schwannoma-SEG-contours-Mar-2021.zip")
+reply = _session().get(CONTOURS, timeout=600)
+reply.raise_for_status()
+if hashlib.md5(reply.content).hexdigest() != MD5:
+    raise SystemExit("Vestibular-Schwannoma-SEG-contours-Mar-2021.zip is not the archive pinned")
+archive = zipfile.ZipFile(io.BytesIO(reply.content))
 structures = {}  # patient -> {"t1": [...], "t2": [...]}, each structure with its contours in that image's frame
 for item in archive.namelist():
     match = re.fullmatch(r"contours/vs_gk_(\d+)_(t[12])/contours.json", item)
@@ -79,10 +89,20 @@ rtstructs = {}
 for item in listing:
     if item["Modality"] == "RTSTRUCT":
         rtstructs.setdefault(item["PatientID"], []).append(item["SeriesInstanceUID"])
+synthesis = json.loads((HERE.parent / "VestibularSchwannoma_T1T2_Syn" / "dataset.json").read_text())
 usable = [p for p, s in structures.items() if all(s[side][0]["MR_SeriesInstanceUID"] in on_nbia for side in s)
-          and any(c["structure_name"].lower() == "cochlea" for c in s["t1"])]
+          and any(c["structure_name"].lower() == "cochlea" for c in s["t1"])
+          and p not in synthesis["cases"] + synthesis["development"]]
+if sys.argv[1] == "--pool":
+    for patient in usable:
+        (Path(sys.argv[2]) / patient).mkdir(parents=True, exist_ok=True)
+    sys.exit()
 
-for patient in sys.argv[3:] or sorted(usable):
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads((HERE / "dataset.json").read_text())
+for patient in sys.argv[3:] or info["cases"] + info["development"]:
+    if patient not in usable:
+        raise SystemExit(f"{patient}: not a case of this dataset (--pool)")
     t1, t2 = structures[patient]["t1"], structures[patient]["t2"]
     names = [t1[0]["structure_name"]] + [s["structure_name"] for s in t1 if s["structure_name"].lower() == "cochlea"]
     folder = out / patient

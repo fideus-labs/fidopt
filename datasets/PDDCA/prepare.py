@@ -1,13 +1,15 @@
 """PDDCA: one folder a pair of patients, from the three archives of version 1.4.1 (imagenglab.com/newsite/pddca/).
 
-    python prepare.py --fetch OUT [CASE ...]  read only the drawn patients from the public version 1.4.1 archives
-    python prepare.py FOLDER OUT [CASE ...]   use extracted files, checked against source.json
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The pair is the CT of two patients, each on its own grid, with the manual contours of nine organs at risk and
 the five manual bony landmarks. Only the 33 patients with landmarks are used, each in one pair only. They are put in
 the order of sha256("2026:PDDCA:<patient>") and paired two by two in that order; the last one is left over. The
-33 landmark filenames in source.json define the pool. The pinned archive member sizes and CRCs are checked before
-reading remote members and against every local file used. The versioned ZIPs are read through HTTP ranges.
+33 landmark filenames in source.json define the pool, the 16 pairs. The members of the asked patients are read from the
+three versioned ZIPs by HTTP ranges into RAW, under their names in the archives (a member already in RAW is not read
+again); the pinned member sizes and CRCs of source.json are checked before reading remote members and against every
+file of RAW used.
 
 - img.nrrd is copied as it is (CT in Hounsfield units, stored as floats).
 - The nine contours, one 0/1 file each on the image's grid, are merged into one label map numbered in the order of
@@ -73,15 +75,17 @@ def checked(path, member):
 
 
 def main():
-    out = Path(sys.argv[2])
-    remote = sys.argv[1] == "--fetch"
-    source = out / "raw" if remote else Path(sys.argv[1])
     manifest = json.loads(Path(__file__).with_name("source.json").read_text())
     members = [m for archive in manifest["archives"] for m in archive["members"]]
     patients = sorted({m["name"].split("/")[0] for m in members if "/Landmarks_" in m["name"]},
                       key=lambda p: hashlib.sha256(f"2026:PDDCA:{p}".encode()).hexdigest())
     assert len(patients) == 33
     pairs = {f"{a}_{b}": (a, b) for a, b in zip(patients[::2], patients[1::2])}
+    if sys.argv[1] == "--pool":
+        for case in pairs:
+            (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+        return
+    source, out = Path(sys.argv[1]), Path(sys.argv[2])
     info = json.loads(Path(__file__).with_name("dataset.json").read_text())
     wanted = sys.argv[3:] or info["cases"] + info["development"]
     if not set(wanted) <= pairs.keys():
@@ -91,7 +95,7 @@ def main():
         needed = [m for m in archive["members"] if m["name"].split("/")[0] in selected and
                   (m["name"].endswith("/img.nrrd") or "/structures/" in m["name"] or "/Landmarks_" in m["name"])]
         missing = [m for m in needed if not (source / m["name"]).is_file()]
-        if remote and missing:
+        if missing:
             with open_zip(archive["url"]) as files:
                 for member in needed:
                     actual = files.getinfo(member["name"])

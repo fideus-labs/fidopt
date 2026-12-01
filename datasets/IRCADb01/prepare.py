@@ -1,14 +1,14 @@
 """3D-IRCADb-01 (IRCAD, www.ircad.fr/research/data-sets/liver-segmentation-3d-ircadb-01/, CC BY-NC-ND 4.0): one folder
 a patient, the CT and its liver and liver tumour masks as one label map.
 
-    python prepare.py --pool OUT          one empty folder a patient, for fidopt draw
-    python prepare.py OUT [CASE ...]      the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 IRCAD's public share (cloud.ircad.fr, share JN3z7EynBiwYyjy, the page's "Download" links) holds a folder a patient,
 3Dircadb1.<n> for n = 1 to 20, each with PATIENT_DICOM.zip (the CT, one DICOM file a slice), MASKS_DICOM.zip (one
 folder of DICOM slices a structure, 0 or 255 on the CT's grid), LABELLED_DICOM.zip, MESHES_VTK.zip and the licence.
-A case is patient n, named patient_<nn>. Only its two zips are read, through the share's WebDAV address, each checked
-against the ETag pinned below.
+A case is patient n, named patient_<nn>; the pool is the 20 patients. Only its two zips are read, through the share's
+WebDAV address, each checked against the ETag pinned below, and unpacked into RAW for the time the case takes.
 
 - image.nii.gz: the CT series as read (slices in the order of ImagePositionPatient), 16-bit Hounsfield units as
   stored. The DICOM headers are anonymised: the patient's sex and dates in them are not IRCAD's table's.
@@ -73,11 +73,13 @@ if sys.argv[1] == "--pool":
         (Path(sys.argv[2]) / f"patient_{patient:02d}").mkdir(parents=True, exist_ok=True)
     sys.exit()
 
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+raw.mkdir(parents=True, exist_ok=True)
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-for case in sys.argv[2:] or info["cases"] + info["development"]:
-    patient, folder = int(case.split("_")[1]), Path(sys.argv[1]) / case
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    patient, folder = int(case.split("_")[1]), out / case
     folder.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(dir=raw) as tmp:
         for name, etag in zip(("PATIENT_DICOM.zip", "MASKS_DICOM.zip"), ETAGS[patient]):
             archive(patient, name, etag).extractall(tmp)
         ct = series(Path(tmp) / "PATIENT_DICOM")

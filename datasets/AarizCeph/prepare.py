@@ -1,12 +1,12 @@
 """Aariz: one folder a pair of lateral cephalograms of two patients, from the dataset's archive (Aariz.zip, 2.1 GB,
 md5 e0bd645bca6759abdae4f199d841bda6, figshare doi.org/10.6084/m9.figshare.27986417, no account).
 
-    python prepare.py ARCHIVE OUT [PAIR ...]      ARCHIVE is Aariz.zip, or its URL
-    python prepare.py ARCHIVE OUT --list          the pairs and their device, none written
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-From the URL (https://ndownloader.figshare.com/files/51041642) only the members asked for are read (HTTP range
-requests), not the whole archive. The PAIRs named are written, by default the descriptor's test and development
-cases. Uses SimpleITK and numpy, and requests for the URL.
+The archive is read from its URL (https://ndownloader.figshare.com/files/51041642), only the members asked for (HTTP
+range requests), not the whole archive: RAW stays empty. The pool is every pair made below. Uses SimpleITK, numpy and
+requests.
 
 The pairs are made of the provider's test split (Aariz/test, "Test" in cephalogram_machine_mappings.csv), whose
 landmarks no detector trained on the provider's training split has seen, and of three of its seven devices: ART Plus,
@@ -38,9 +38,9 @@ import SimpleITK as sitk
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
 
+ARCHIVE = "https://ndownloader.figshare.com/files/51041642"  # Aariz.zip
 DEVICES = ("ART Plus", "ProMax 2D", "ProMax with ProTouch")
-source, out = sys.argv[1], Path(sys.argv[2])
-archive = open_zip(source)
+archive = open_zip(ARCHIVE)
 members = {Path(n).stem: n for n in archive.namelist() if n.startswith("Aariz/test/Cephalograms/") and not n.endswith("/")}
 rows = list(csv.DictReader(io.TextIOWrapper(archive.open("Aariz/cephalogram_machine_mappings.csv"), "utf-8")))
 pixel = {r["cephalogram_id"]: float(r["pixel_size"]) for r in rows}
@@ -50,10 +50,12 @@ for device in DEVICES:
                     key=lambda i: hashlib.sha256(f"2026:AarizCeph:{i}".encode()).hexdigest())
     pairs.update({f"{f}_{m}": (f, m, device) for f, m in zip(images[::2], images[1::2])})
 assert all(f in members and m in members for f, m, _ in pairs.values()), "an image of the CSV is not in the archive"
-if "--list" in sys.argv:
-    print(*(f"{name}\t{device}" for name, (_, _, device) in pairs.items()), sep="\n")
+if sys.argv[1] == "--pool":
+    for name in pairs:
+        (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     sys.exit()
 
+out = Path(sys.argv[2])
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
 for name in sys.argv[3:] or info["cases"] + info["development"]:
     folder = out / name

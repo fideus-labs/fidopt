@@ -33,6 +33,36 @@
  "development": [
   "A26"
  ],
+ "shared_subjects": {
+  "cases": {
+   "A05": "PigCardiacMR/A09",
+   "A06": "PigCardiacMR/A10",
+   "A07": "PigCardiacMR/A12",
+   "A11": "PigCardiacMR/A12",
+   "A13": "PigCardiacMR/A09",
+   "A15": "PigCardiacMR/A12",
+   "A16": "PigCardiacMR/A20",
+   "A17": "PigCardiacMR/A22",
+   "A18": "PigCardiacMR/A20",
+   "A19": "PigCardiacMR/A22",
+   "A23": "PigCardiacMR/A27",
+   "A25": "PigCardiacMR/A27",
+   "A28": "PigCardiacMR/A20",
+   "A29": "PigCardiacMR/A22",
+   "A32": "PigCardiacMR/A35",
+   "A33": "PigCardiacMR/A35",
+   "A34": "PigCardiacMR/A38",
+   "A36": "PigCardiacMR/A38",
+   "A37": "PigCardiacMR/A41",
+   "A39": "PigCardiacMR/A41",
+   "A40": "PigCardiacMR/A43",
+   "A42": "PigCardiacMR/A43",
+   "A44": "PigCardiacMR/A35",
+   "A45": "PigCardiacMR/A38",
+   "A46": "PigCardiacMR/A41",
+   "A47": "PigCardiacMR/A43"
+  }
+ },
  "truth": {
   "labels": {
    "1": "left_ventricle_cavity",
@@ -77,6 +107,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed_MR.nii.gz",
    "moving": "moving_MR.nii.gz",

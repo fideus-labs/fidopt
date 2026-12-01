@@ -1,7 +1,13 @@
 """BITE: one folder a patient, from group 2 of the MNI BITE database
-(nist.mni.mcgill.ca/bite-brain-images-of-tumors-for-evaluation-database, group2.tar.gz).
+(nist.mni.mcgill.ca/bite-brain-images-of-tumors-for-evaluation-database), its archive group2.tar.gz
+(2,153,957,827 bytes, md5 6897543888679dd30837b1c96f9a8238), served without an account.
 
-    python prepare.py FOLDER OUT      FOLDER is group2 of the archive, one folder a patient (01 to 14)
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+The archive is downloaded whole to RAW/group2.tar.gz when it is not there and checked against its MD5; of each patient
+asked for, the three files read are unpacked beside it (RAW/group2/01/...). A case is a patient, case01 to case14, the
+archive's folders 01 to 14; the pool is the 14.
 
 The pair is the intra-operative 3D ultrasound before resection (fixed) and the pre-operative T1-weighted MR with
 gadolinium (moving), both in the MNI Talairach-like brain frame the provider moved them into, with the experts'
@@ -13,13 +19,19 @@ files give, for each pair, the point in the MR then the point in the ultrasound,
 right, y to the front): the first two coordinates are negated to give them in LPS. The ultrasound's mask is where the
 sweep recorded something.
 """
+import json
 import re
 import sys
+import tarfile
 from pathlib import Path
 
-import nibabel as nib
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import download_file
+
+URL = "https://www.bic.mni.mcgill.ca/uploads/Services/group2.tar.gz"
+MD5 = "6897543888679dd30837b1c96f9a8238"
 ROW = re.compile(r"^\s*" + r"\s+".join([r"(-?[\d.]+)"] * 6), re.M)
 
 
@@ -31,9 +43,24 @@ def nifti(source: Path, destination: Path) -> np.ndarray:
     return np.asanyarray(image.dataobj)
 
 
-source, out = Path(sys.argv[1]), Path(sys.argv[2])
-for case in sorted(p for p in source.iterdir() if p.is_dir()):
-    folder = out / f"case{case.name}"
+if sys.argv[1] == "--pool":
+    for n in range(1, 15):
+        (Path(sys.argv[2]) / f"case{n:02d}").mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
+import nibabel as nib  # the cases only: the pool needs none
+
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+names = sys.argv[3:] or info["cases"] + info["development"]
+with tarfile.open(download_file(raw / "group2.tar.gz", URL, MD5)) as archive:
+    for member in archive:
+        match = re.fullmatch(r"group2/(\d\d)/\1(?:._us_tal\.mnc|_mr_tal\.mnc|_all\.tag)", member.name)
+        if match and f"case{match[1]}" in names:
+            archive.extract(member, raw, filter="data")
+for name in names:
+    case = raw / "group2" / name.removeprefix("case")
+    folder = out / name
     folder.mkdir(parents=True, exist_ok=True)
     us = nifti(next(case.glob(f"{case.name}?_us_tal.mnc")), folder / "fixed_US.nii.gz")
     nifti(case / f"{case.name}_mr_tal.mnc", folder / "moving_T1.nii.gz")

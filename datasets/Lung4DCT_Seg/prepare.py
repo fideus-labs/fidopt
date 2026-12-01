@@ -1,7 +1,8 @@
 """4D-Lung, the tumour and the involved lymph nodes on the fan-beam CT: one folder a case, from TCIA
 (doi.org/10.7937/K9/TCIA.2016.ELN8YGLE).
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 cases.json names each case's two series: one respiratory phase of a 4D fan-beam CT and the structure set the
 radiation oncologist drew on that phase. They come from the NBIA API, which needs no account, one folder a series in
@@ -9,7 +10,7 @@ RAW. The ten patients are those L2R_ThoraxCBCT does not hold (it holds 100, 101,
 117, matched by image); put in the order of sha256("2026:4D-Lung:<patient>"), the first five (106, 112, 113, 116, 119)
 give the test cases and the last five (103, 104, 107, 115, 118) the development cases. A patient gives two cases: the
 50% phase of the first and of the last 4D-CT that has structure sets, or, when one 4D-CT only has them (103, 104,
-106), its 0% and 50% phases. Each folder gets:
+106), its 0% and 50% phases. The pool is the 20 cases cases.json names. Each folder gets:
 
 - CT.nii.gz, the phase as read, in 16-bit integers (Hounsfield units);
 - labels.nii.gz, the contours filled slice by slice on the CT's grid, a contour inside another being a hole:
@@ -67,9 +68,14 @@ def labels(rtstruct: pydicom.Dataset, image: sitk.Image) -> sitk.Image:
 
 
 if __name__ == "__main__":
-    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
     cases = json.loads(Path(__file__).with_name("cases.json").read_text())
-    for name in sys.argv[3:] or sorted(cases):
+    if sys.argv[1] == "--pool":
+        for name in cases:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        sys.exit()
+    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+    info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+    for name in sys.argv[3:] or info["cases"] + info["development"]:
         folder = out / name
         folder.mkdir(parents=True, exist_ok=True)
         image = sitk.ReadImage(sitk.ImageSeriesReader.GetGDCMSeriesFileNames(str(tcia_series(raw, cases[name]["ct"]))), sitk.sitkInt16)

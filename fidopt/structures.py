@@ -39,21 +39,31 @@ def canonical(name: str, table: dict | None = None) -> str:
 
 def match(labels: dict, terminology: dict) -> dict[int, list[int]]:
     """For each label of the dataset (``labels``, id to name), the ids of the method (``terminology``, id to name)
-    that make up that structure: one, several through a merge, or none when the method does not produce it."""
+    that make up that structure: one, several through a merge, or none when the method does not produce it. Where the
+    dataset names a structure and one of its parts (sacrum and vertebrae_S1), the whole comes first."""
     table = _table()
     produced: dict[str, list[int]] = {}
     for method_id, name in terminology.items():
         produced.setdefault(canonical(name, table), []).append(int(method_id))
-    matches = {}
+    made_of = {}
     for dataset_id, name in labels.items():
-        target = canonical(name, table)
-        parts = [target, *table["merges"].get(target, [])]  # the structure itself, or what it is made of
-        matches[int(dataset_id)] = sorted(i for part in parts for i in produced.get(canonical(part, table), []))
-    return matches
+        parts = [canonical(name, table)]  # the structure itself, or what it is made of, a merge's merges too
+        for part in parts:  # the list grows as it is read: a merge's parts may be merges
+            parts += [p for p in (canonical(p, table) for p in table["merges"].get(part, [])) if p not in parts]
+        made_of[int(dataset_id)] = parts
+
+    def wholes(dataset_id: int) -> int:
+        """How many of the dataset's other structures this one is a part of."""
+        return sum(made_of[dataset_id][0] in parts[1:] for parts in made_of.values())
+
+    # a whole before its parts, the order remap writes in
+    return {i: sorted(m for part in made_of[i] for m in produced.get(part, [])) for i in sorted(made_of, key=wholes)}
 
 
 def remap(prediction: np.ndarray, matches: dict[int, list[int]]) -> np.ndarray:
-    """The method's label map written in the dataset's ids: what ``match`` found, everything else background."""
+    """The method's label map written in the dataset's ids: what ``match`` found, everything else background. The
+    matches are written in their order, a later one over an earlier one: as ``match`` lists a whole before its parts,
+    a part the dataset names keeps its own voxels, as in the dataset's map, whatever the order of the dataset's labels."""
     lookup = np.zeros(int(max(prediction.max(), max((i for ids in matches.values() for i in ids), default=0))) + 1, dtype=np.int32)
     for dataset_id, method_ids in matches.items():
         lookup[method_ids] = dataset_id

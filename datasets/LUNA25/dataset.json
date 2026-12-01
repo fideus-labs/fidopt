@@ -26,6 +26,11 @@
   "124014_1999_2000",
   "131666_2000_2001"
  ],
+ "shared_subjects": {
+  "cases": {
+   "133481_2000_2001": "NLSTKernel_Syn/133481"
+  }
+ },
  "truth": {
   "landmarks": "the dataset's nodule positions, one point a nodule on each scan, linked by the nodule's lesion ID: 3 to 6 a pair",
   "labels": {
@@ -39,7 +44,8 @@
   "labels_about": "the five lung lobes and the airways, TotalSegmentator (tasks total and lung_vessels) run by us on each scan",
   "quality": {
    "landmarks": "expert",
-   "labels": "automatic"
+   "labels": "automatic",
+   "mask": "automatic"
   }
  },
  "unranked": [

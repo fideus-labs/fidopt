@@ -1,11 +1,13 @@
 """MSU-PID: one folder an Arabidopsis plant, from the database's archive (MVA15-MSU-PID.zip, 318 MB, linked from
 cvlab.cse.msu.edu/multi-modality-imagery-database-msu-pid.html).
 
-    python prepare.py ARCHIVE OUT [PLANT ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-ARCHIVE is the zip or its URL (https://www.cse.msu.edu/computervision/MVA15-MSU-PID.zip), from which only the six
-files a plant needs are read; PLANT is a plant's number, 1 to 16 (all by default). Uses numpy and Pillow, and requests
-for the URL.
+Put the archive in RAW as RAW/MVA15-MSU-PID.zip, downloaded by hand from the page above
+(https://www.cse.msu.edu/computervision/MVA15-MSU-PID.zip): the server sends the wrong intermediate certificate, which
+a browser works around and a script's verified download does not. Only the six files a plant needs are read from it,
+and zipfile checks each one's CRC. The pool is the 16 Arabidopsis plants, plant_1 to plant_16. Uses numpy and Pillow.
 
 A case is one plant, named plant_<n> as the database names its folders. Its chlorophyll fluorescence image (_fmp) at
 9 am on day 7 is the fixed image, the one at 9 am on day 9, the last day, the moving one: both copied as they are (8-bit
@@ -17,6 +19,7 @@ give a landmark pair for each tip of each leaf both files hold, matched by the l
 order of the numbers, the outer tip first (fixed_tips.txt, moving_tips.txt: x y a row). Nothing else is changed and
 no plant is dropped. The five bean plants of the database are not used.
 """
+import json
 import sys
 from io import BytesIO
 from pathlib import Path
@@ -36,9 +39,15 @@ def tips(text: str) -> dict[int, list[float]]:
     return {int(float(r[0])): [float(v) for v in r[1:]] for r in rows if len(r) == 5 and "nan" not in " ".join(r).lower()}
 
 
-source, out = sys.argv[1], Path(sys.argv[2])
-archive = open_zip(source)
-for plant in sys.argv[3:] or [str(n) for n in range(1, 17)]:
+if sys.argv[1] == "--pool":
+    for plant in range(1, 17):
+        (Path(sys.argv[2]) / f"plant_{plant}").mkdir(parents=True, exist_ok=True)
+    sys.exit()
+
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+archive = open_zip(raw / "MVA15-MSU-PID.zip")
+for plant in (case.removeprefix("plant_") for case in sys.argv[3:] or info["cases"] + info["development"]):
     folder, files = out / f"plant_{plant}", f"Release/Dataset/{{}}/Arabidopsis/plant_{plant}/plant_{plant}"
     folder.mkdir(parents=True, exist_ok=True)
     points = {}

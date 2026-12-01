@@ -1,12 +1,12 @@
 """PanSegData (osf.io/kysnj, CC BY-NC 4.0): one folder a T2-weighted abdominal MR, the image and its pancreas mask.
 
-    python prepare.py --pool OUT          one empty folder a case, for fidopt draw
-    python prepare.py OUT [CASE ...]      the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The deposit's t2.zip (version 1, 1,551,270,735 bytes) holds 382 T2-weighted scans in nnU-Net's layout,
 t2/imagesTr/<centre>_<nnnn>_0000.nii.gz and t2/labelsTr/<centre>_<nnnn>.nii.gz (centres AHN, MCA, MCF, NWU, NYU), one
-a participant: only the members of a case are read, by HTTP range requests. A case is named as the deposit names it
-(NYU_0001). The T1-weighted scans (t1.zip), of the same participants, are not used.
+a participant, the pool: only the members of a case are read, by HTTP range requests, nothing to RAW. A case is named
+as the deposit names it (NYU_0001). The T1-weighted scans (t1.zip), of the same participants, are not used.
 
 - image.nii.gz: the deposit's image byte for byte.
 - labels.nii.gz: the deposit's mask, 1 the pancreas, byte for byte; it lies on the image's grid.
@@ -38,8 +38,8 @@ if sys.argv[1] == "--pool":
     sys.exit()
 
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-for case in sys.argv[2:] or info["cases"] + info["development"]:
-    folder = Path(sys.argv[1]) / case
+for case in sys.argv[3:] or info["cases"] + info["development"]:
+    folder = Path(sys.argv[2]) / case
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "image.nii.gz").write_bytes(deposit.read(f"t2/imagesTr/{case}_0000.nii.gz"))
     (folder / "labels.nii.gz").write_bytes(deposit.read(f"t2/labelsTr/{case}.nii.gz"))

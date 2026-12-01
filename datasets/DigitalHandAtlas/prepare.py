@@ -3,12 +3,13 @@ Informatics Lab's atlas ("Digital Hand Atlas.zip", 7,270,275,966 bytes, on Googl
 ipilab.usc.edu, no account) and the 37 landmarks Payer et al. placed on 895 of its images
 (github.com/christianpayer/MedicalDataAugmentationTool-HeatmapRegression, hand_xray/hand_xray_dataset/setup, GPL-3.0).
 
-    python prepare.py OUT [PAIR ...]        the pairs named, by default the descriptor's test and development cases
-    python prepare.py --pool OUT            one empty folder a pair, for fidopt draw
-    python prepare.py --subjects            LEFT_OUT recomputed from the atlas's DICOM headers, and checked
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --subjects           LEFT_OUT recomputed from the atlas's DICOM headers, and checked
 
-The archive is read by HTTP ranges, only the members asked for; zipfile checks each member's CRC and the archive's size
-is checked against the one pinned. The landmark files are read at the commit pinned and checked by SHA-256.
+The archive is read by HTTP ranges, only the members asked for, nothing to RAW; zipfile checks each member's CRC and the
+archive's size is checked against the one pinned. The landmark files are read at the commit pinned and checked by
+SHA-256; the pool, the 362 pairs below, comes from them alone.
 
 The images are the 895 of the three cross-validation folds of Payer's setup (cv/set1-3/test.txt); all.csv names 15
 more, outside the folds, which are left out. The atlas followed some children over several years: images whose DICOM
@@ -103,9 +104,9 @@ if sys.argv[1] == "--subjects":
     print(f"{len(seen)} children, {len(later)} later images", "as LEFT_OUT" if later == LEFT_OUT else "NOT as LEFT_OUT")
     sys.exit(later != LEFT_OUT)
 
-out = Path(sys.argv[1])
+out = Path(sys.argv[2])
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-for name in sys.argv[2:] or info["cases"] + info["development"]:
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     folder = out / name
     folder.mkdir(parents=True, exist_ok=True)
     for side, image_id in zip(("fixed", "moving"), pairs[name]):

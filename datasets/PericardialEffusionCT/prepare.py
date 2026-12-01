@@ -1,12 +1,12 @@
 """TotalSegmentator's training set for its task pleural_pericard_effusion (Dataset315_pleural_pericard_effusion.zip of
-zenodo.org/records/20272295): the CTs of the pericardial effusion study (Wilder-Smith et al., Diagnostics 2022) that
-hold an effusion, one folder a CT, the pericardial effusion its truth.
+zenodo.org/records/20272295, 8,993,659,396 bytes): the CTs of the pericardial effusion study (Wilder-Smith et al.,
+Diagnostics 2022) that hold an effusion, one folder a CT, the pericardial effusion its truth.
 
-    python prepare.py --pool OUT                  one empty folder a case of the pool, for fidopt draw
-    python prepare.py SOURCE OUT [CASE ...]       the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is the archive (9.0 GB) or its URL (DEPOSIT below), from which only the members of the cases named are read:
-a CT (14 to 24 MB) and its label map (under 1 MB), one HTTP range request each. Uses SimpleITK, and requests for a URL.
+Only the members of the cases named are read from the archive (DEPOSIT below), by HTTP range requests, nothing to RAW:
+a CT (14 to 24 MB) and its label map (under 1 MB). Uses SimpleITK and requests.
 
 The deposit holds 600 CTs from the University Hospital Basel, each with one label map: 1 lung, 2 pleural effusion,
 3 pericardial effusion (its dataset.json). It merges the CTs of two studies whose readers drew one effusion each, and
@@ -40,6 +40,7 @@ from fetch import Remote, open_zip
 
 DEPOSIT = "https://zenodo.org/api/records/20272295/files/Dataset315_pleural_pericard_effusion.zip/content"
 STUDY = "https://zenodo.org/api/records/6384747/files/PericardialEffusion_USB.zip/content"
+SIZES = {DEPOSIT: 8993659396, STUDY: 3168095999}
 PERICARDIAL = 3  # the deposit's label for the pericardial effusion
 MATCH_MM = 3.0
 
@@ -60,13 +61,18 @@ def span(remote: Remote, start: int, size: int) -> bytes:
     return bytes(out)
 
 
+def pinned(url: str):
+    archive = open_zip(url)
+    if archive.fp.raw.size != SIZES[url]:
+        raise SystemExit(f"{url}: not the archive pinned")
+    return archive
+
+
 def run(source: str, prefix: str) -> dict[str, bytes]:
     """{member name: content} of the archive's members under prefix, which lie one after the other: read as one
-    span from a URL, each checked by its CRC."""
-    archive = open_zip(source)
+    span, each checked by its CRC."""
+    archive = pinned(source)
     infos = sorted((i for i in archive.infolist() if i.filename.startswith(prefix) and not i.is_dir()), key=lambda i: i.header_offset)
-    if not source.startswith("http"):
-        return {i.filename: archive.read(i) for i in infos}
     offsets = sorted(i.header_offset for i in archive.infolist()) + [archive.start_dir]
     start, end = infos[0].header_offset, offsets[offsets.index(infos[-1].header_offset) + 1]
     block, out = span(Remote(source), start, end - start), {}
@@ -142,6 +148,6 @@ if __name__ == "__main__":
             (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
     else:
         info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-        archive = open_zip(sys.argv[1])
+        archive = pinned(DEPOSIT)
         for case in sys.argv[3:] or info["cases"] + info["development"]:
             write(archive, case, Path(sys.argv[2]) / case)

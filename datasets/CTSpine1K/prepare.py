@@ -1,12 +1,14 @@
 """CTSpine1K (github.com/MIRACLE-Center/CTSpine1K, CC BY-NC-SA 4.0): one folder a CT, the CT and its vertebrae.
 
-    python prepare.py --pool OUT test|train   one empty folder a case of the provider's test or training split
-    python prepare.py OUT [CASE ...]          the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The files are read from the Hugging Face copy the provider's README points to (alexanderdann/CTSpine1K, pinned to a
 commit): raw_data/volumes/<source>/<case>.nii.gz and raw_data/labels/<source>/<case>_seg.nii.gz, 1,005 CTs from four
 public collections (COLONOG 784, MSD-T10 150, COVID-19 40, HNSCC-3DCT-RT 31), and metadata/data_split.txt, the
-provider's split (trainset 610, test_public 197, test_private 198). A case is named as the split names it.
+provider's split (trainset 610, test_public 197, test_private 198). A case is named as the split names it; the pool
+is the three parts, the training set the development cases' pool. Its two files are downloaded into its folder of
+OUT, nothing to RAW.
 
 - image.nii.gz: the copy's file as delivered.
 - labels.nii.gz: the copy's mask (1 to 25, C1 to L6) on the CT's header: the two grids are checked to be the same
@@ -65,22 +67,17 @@ def source(case: str) -> str:
 
 session = _session()
 if sys.argv[1] == "--pool":
-    split, part = {}, None
-    for word in session.get(COPY + "metadata/data_split.txt", timeout=300).text.split():
-        if word.endswith(":"):
-            part = word[:-1]
-        else:
-            split[word.removesuffix(".nii.gz")] = part
+    words = session.get(COPY + "metadata/data_split.txt", timeout=300).text.split()
+    split = {word.removesuffix(".nii.gz") for word in words if not word.endswith(":")}  # a part's name ends with a colon
     assert len(split) == 1005, "the split changed"
-    wanted = {"test": ("test_public", "test_private"), "train": ("trainset",)}[sys.argv[3]]
-    for case in sorted(set(c for c, p in split.items() if p in wanted) - held()):
+    for case in sorted(split - held()):
         (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
     sys.exit()
 
 info = json.loads((HERE / "dataset.json").read_text())
-for case in sys.argv[2:] or info["cases"] + info["development"]:
+for case in sys.argv[3:] or info["cases"] + info["development"]:
     assert case not in held(), f"{case} is in another dataset of the corpus"
-    folder = Path(sys.argv[1]) / case
+    folder = Path(sys.argv[2]) / case
     folder.mkdir(parents=True, exist_ok=True)
     for name, path in (("image", f"volumes/{source(case)}/{case}.nii.gz"), ("raw_labels", f"labels/{source(case)}/{case}_seg.nii.gz")):
         reply = session.get(COPY + "raw_data/" + path, timeout=600)

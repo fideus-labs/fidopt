@@ -2,11 +2,11 @@
 (record 6592345, 202,851,041 bytes, MD5 403b3736cb12013ed7585e07cbda6978) and prostate158_train.zip (record 6481141,
 2,779,077,552 bytes, MD5 a0d5361b7c4cbf3f17f7ccb9a2e1739c), no account.
 
-    python prepare.py OUT [CASE ...]        the studies named, by default the descriptor's test and development cases
-    python prepare.py --pool test OUT       one empty folder a study of the provider's test split, for fidopt draw
-    python prepare.py --pool train OUT      the same for its training split, the development cases' pool
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-The zips are read by HTTP ranges, only the members asked for; their sizes are checked against the ones pinned and
+The pool is the 158 studies, 001 to 019 of the test split and 020 to 158 of the training split. The zips are read by
+HTTP ranges, only the members asked for, nothing to RAW; their sizes are checked against the ones pinned and
 zipfile checks each member's CRC. A study <split>/<nnn>/ holds t2, adc and dwi, which the provider resampled onto one
 grid, the T2's, and the T2 zone map of its first reader. A case, named by the study's number, gets:
 
@@ -34,14 +34,14 @@ ZIPS = {"test": ("https://zenodo.org/api/records/6592345/files/prostate158_test.
 STUDIES = {"test": [f"{n:03d}" for n in range(1, 20)], "train": [f"{n:03d}" for n in range(20, 159)]}
 
 if sys.argv[1] == "--pool":
-    for study in STUDIES[sys.argv[2]]:
-        (Path(sys.argv[3]) / study).mkdir(parents=True, exist_ok=True)
+    for study in STUDIES["test"] + STUDIES["train"]:
+        (Path(sys.argv[2]) / study).mkdir(parents=True, exist_ok=True)
     sys.exit()
 
-out = Path(sys.argv[1])
+out = Path(sys.argv[2])
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
 archives = {}
-for name in sys.argv[2:] or info["cases"] + info["development"]:
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     split = "test" if name in STUDIES["test"] else "train"
     if split not in archives:
         archives[split] = open_zip(ZIPS[split][0])

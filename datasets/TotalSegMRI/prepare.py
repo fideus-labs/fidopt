@@ -1,12 +1,12 @@
 """TotalSegmentator MRI 3.0.0: one folder a pair of patients, from the dataset's archive
 (TotalsegmentatorMRI_dataset_v300.zip of zenodo.org/records/22688334).
 
-    python prepare.py SOURCE OUT [PAIR ...]
-    python prepare.py SOURCE OUT --list        the pairs, none written
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is the archive (15.2 GB) or its URL (https://zenodo.org/api/records/22688334/files/TotalsegmentatorMRI_dataset_v300.zip/content),
-from which only meta.csv and the scans of the PAIRs named are read, by default the descriptor's test and development
-cases: one HTTP range request a scan, about 5 MB. Uses SimpleITK, and requests for the URL.
+The archive (15,201,570,846 bytes, md5 33622489fbea62de33410031fd7cbf61) is read by HTTP ranges: its member list,
+meta.csv, and the scans of the pairs named, one range request a scan, about 5 MB, each member checked by the archive's
+CRC-32; nothing is written to RAW. The pool is every pair made below, from meta.csv alone. Uses SimpleITK and requests.
 
 The scans: those of meta.csv that version 2.0.0 already held (s0001 to s0616, the examinations the paper describes),
 from the University Hospital Basel (source usb), from an examination of the abdomen (study_type "mri abdomen"), of an
@@ -64,19 +64,20 @@ KINDS = {  # the image each slab is, read off the images (see above)
 KIND = {scan: kind for kind, scans in KINDS.items() for scan in scans.split()}
 PELVIS = {"s0163"}  # its slab holds the pelvis and no liver
 
-source, out = sys.argv[1], Path(sys.argv[2])
-only = [a for a in sys.argv[3:] if a != "--list"]
-archive = open_zip(source)
-remote = Remote(source) if source.startswith("http") else None  # files() reads a folder in one range request
+URL = "https://zenodo.org/api/records/22688334/files/TotalsegmentatorMRI_dataset_v300.zip/content"
+SIZE = 15201570846
+
+archive = open_zip(URL)
+if archive.fp.raw.size != SIZE:
+    raise SystemExit("TotalsegmentatorMRI_dataset_v300.zip is not the archive pinned")
+remote = Remote(URL)  # files() reads a folder in one range request
 offsets = sorted(i.header_offset for i in archive.infolist()) + [archive.start_dir]
 
 
 def files(scan: str) -> dict[str, bytes]:
-    """{member name: content} of a scan's folder; from the URL in one range request, each member checked by its CRC."""
+    """{member name: content} of a scan's folder, in one range request, each member checked by its CRC."""
     infos = sorted((i for i in archive.infolist() if i.filename.startswith(f"{ROOT}/{scan}/") and not i.is_dir()),
                    key=lambda i: i.header_offset)
-    if not remote:
-        return {i.filename: archive.read(i) for i in infos}
     start, end = infos[0].header_offset, offsets[offsets.index(infos[-1].header_offset) + 1]
     remote.seek(start)
     block, content = remote.read(end - start), {}
@@ -136,12 +137,13 @@ for kind, scans in groups.items():
     pairs.update({f"{f}_{m}": (f, m, kind) for f, m in zip(order[::2], order[1::2])})
 for name, (_, _, kind) in pairs.items():
     print(name, kind)
-if "--list" in sys.argv:
+if sys.argv[1] == "--pool":
+    for name in pairs:
+        (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     sys.exit()
-if not only:
-    info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-    only = info["cases"] + info["development"]
-for name in only:
+out = Path(sys.argv[2])
+info = json.loads((Path(__file__).parent / "dataset.json").read_text())
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     (out / name).mkdir(parents=True, exist_ok=True)
     for side, scan in zip(("fixed", "moving"), pairs[name][:2]):
         write(scan, out / name, side)

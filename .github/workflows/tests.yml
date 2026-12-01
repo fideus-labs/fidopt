@@ -13,14 +13,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      # the environment pixi.lock holds: the versions the published rows were scored with, the package itself, node
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
         with:
-          python-version: "3.14"
-      # the exact versions the published rows were scored with, then the package itself
-      - run: pip install -r requirements.txt && pip install --no-deps -e .
-      # KonfAI's apps package, for the inference stage of a synthesis's geometry, at the commit of konfai itself
-      - run: pip install --no-deps "konfai-apps @ git+https://github.com/fideus-labs/KonfAI@607003dbfeb351617b21c83cd690496b1cbe636a#subdirectory=konfai-apps"
-      # the contracts that need neither the corpus nor a GPU: conventions, scoring rules, boards, repository consistency
-      - run: python tests/test_contracts.py
-      # the scoring server and its client, end to end on a small dataset
-      - run: python -m pytest -q tests/test_server.py
+          pixi-version: v0.84.2
+          locked: true
+          cache-write: ${{ github.event_name == 'push' && github.ref_name == 'main' }}
+      # the contracts that need neither the corpus nor a GPU (conventions, scoring rules, boards, repository
+      # consistency), then the scoring server and its client, end to end on a small dataset
+      - run: pixi run test

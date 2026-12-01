@@ -1,13 +1,19 @@
 """NSCLC Radiogenomics, CT to PET: one folder a patient, from TCIA (doi.org/10.7937/K9/TCIA.2017.7hs46erv).
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-RAW receives the CT and PET series from the NBIA API, which needs no account (CC BY 3.0), one folder a series; the
-cases are the descriptor's test and development patients, or the ones named. SERIES names each case's two series: the
-attenuation-corrected FDG PET of the patient's PET/CT study and the CT of that session, in the PET's frame of reference
-(the descriptor says how the two were chosen). In each case folder of OUT, all three on the PET's grid, as
-../ACRIN6668_CTPET_Syn/prepare.py makes them (its prepare, with ../AutoPET_CTPET_Syn/prepare.py's suv_factor and
-body):
+RAW receives the CT and PET series from the NBIA API, which needs no account (CC BY 3.0), one folder a series. The pool
+is the 108 patients with a PET/CT session that the descriptor's strata list by cohort, R01 from R01-082 (after
+MSD_Lung's patients) and AMC: choosing a session's two series reads their DICOM headers, so the list is the descriptor's
+rather than redrawn from the API. A case's two series come from the patient's first study by date holding a PET: the
+original PET whose header gives the SUV (../ACRIN6668_CTPET_Syn/prepare.py's gives_suv: attenuation-corrected, in Bq/mL
+decay-corrected to the start of the series, with a weight and a dose injected 30 minutes to 3 hours before), of several
+the lowest series number (the 3D before the TOF reconstruction), and the original CT of its frame of reference, not a
+localizer, with the most images, then the lowest series number (the CTAC before the CT FUSION of the same acquisition).
+SERIES pins those of the test and development cases; first_session finds any patient's through the API, from one header
+a series. In each case folder of OUT, all three on the PET's grid, as ../ACRIN6668_CTPET_Syn/prepare.py makes them (its
+prepare, with ../AutoPET_CTPET_Syn/prepare.py's suv_factor and body):
 
 - CT.nii.gz: the CT brought onto the PET's grid by a cubic B-spline, -1024 outside the CT, rounded to whole Hounsfield
   units; the GE scanners' padding around the reconstructed circle (-3024) is air first.
@@ -68,9 +74,29 @@ SERIES = {  # case: (PET series, CT series)
                 "1.3.6.1.4.1.14519.5.2.1.4334.1501.517339003271383715954790193394"),
 }
 
+
+def first_session(patient: str) -> tuple[str, str]:
+    """The patient's (PET, CT) series by the rule SERIES follows (see above), through the NBIA API."""
+    listing = acrin._session().get(f"{acrin.TCIA}getSeries", params={"Collection": "NSCLC Radiogenomics", "PatientID": patient, "format": "json"}, timeout=600).json()
+    number = lambda item: int(item.get("SeriesNumber") or 0)
+    for item in sorted((i for i in listing if i["Modality"] == "PT"), key=lambda i: (i.get("StudyDate", ""), number(i))):
+        pet = acrin.header(item["SeriesInstanceUID"])
+        if pet.ImageType[0] == "ORIGINAL" and acrin.gives_suv(pet):
+            cts = [i for i in listing if i["Modality"] == "CT" and i["StudyInstanceUID"] == item["StudyInstanceUID"]]
+            for ct in sorted(cts, key=lambda i: (-i["ImageCount"], number(i))):
+                head = acrin.header(ct["SeriesInstanceUID"])
+                if head.get("FrameOfReferenceUID") == pet.FrameOfReferenceUID and head.ImageType[0] == "ORIGINAL" and "LOCALIZER" not in head.ImageType:
+                    return item["SeriesInstanceUID"], ct["SeriesInstanceUID"]
+    raise SystemExit(f"{patient}: no PET giving the SUV with a CT of its frame")
+
+
 if __name__ == "__main__":
+    info = json.loads((HERE / "dataset.json").read_text())
+    if sys.argv[1] == "--pool":
+        for case in set().union(*info["draw"]["strata"].values()):
+            (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     spec = importlib.util.spec_from_file_location("acrin_prepare", HERE.parent / "ACRIN6668_CTPET_Syn" / "prepare.py")
     acrin = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(acrin)
-    info = json.loads((HERE / "dataset.json").read_text())
-    acrin.prepare(SERIES, Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] or info["cases"] + info["development"])
+    acrin.prepare(SERIES, Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] or info["cases"] + info["development"], first_session)

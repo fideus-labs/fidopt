@@ -24,6 +24,11 @@
   "case_05",
   "case_15"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "HaNSeg_Syn"
+  ]
+ },
  "truth": {
   "labels": {
    "1": "carotid_artery_left",
