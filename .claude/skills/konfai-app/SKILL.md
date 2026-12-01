@@ -21,11 +21,11 @@ result. Ports so far: the apps of `~/Documents/fidopt-segmentation` and `fidopt-
 |---|---|---|
 | the authors' result | network + converted weights + built-in stages | `compare` (port level) |
 | any case on any GPU | no stage holds the whole case | `compare --streaming`; < 10 GB on the largest case |
-| ensemble, test-time copies | `app.json` `"models"`, `"tta"` | `check-app` |
+| ensemble, test-time copies | `app.json` `"models"`, `"tta"`; the authors' copies in method.json `"tta"` | `check-app` |
 | evaluation, uncertainty | `Evaluation.yml`, `Uncertainty.yml` | `check-app` |
 | fine-tuning | `Config.yml`, or `app.json` `"no_fine_tune": "<why>"` | `check-app` (one epoch) |
-| settings, Slicer | hyperparameters as `Annotated` keys; `app.json` terminology, volume types, licence, `icon.png` | `check-app` |
-| KonfAI Edge | every stage in the compiler's `OP_MAP`, a fixed window | `check-app`, `compare --edge` |
+| settings, Slicer | hyperparameters as `Annotated` keys; `app.json` terminology, volume types, licence, `icon.png` drawn by [icon.py](icon.py) | `check-app` |
+| KonfAI Edge | every stage in the compiler's `OP_MAP` or inside the network's graph, a fixed window | `check-app`, `compare --edge` |
 
 ## Choose the form (first yes decides)
 
@@ -38,8 +38,18 @@ result. Ports so far: the apps of `~/Documents/fidopt-segmentation` and `fidopt-
    parameter-free torch model (C).
 5. **No source at all**: `wrap-method` as a stopgap, saying which features are missing.
 
-A method.json variant's setting stays reachable under its name (a stage setting needs its dotted path). **A variant
-with its own weights is its own app** (`"app"`, not `"set"`). A bool in `"set"` is `True`/`False`.
+A bare `--set` name reaches the model's parameters only; a stage's key takes its full path from the config root
+(`Predictor.Dataset.groups_src.Volume_0.groups_dest.Volume.transforms.model:SmoothingRecursiveGaussian.sigma=0.55`).
+Apply every method.json `"set"` to the app's config with `konfai_apps.app_repository.apply_overrides` before trusting
+it. **A variant with its own weights is its own app** (`"app"`, not `"set"`). A bool in `"set"` is `True`/`False`.
+
+## Minimal code in KonfAI and KonfAI Edge
+
+What a method needs is mostly its own; KonfAI and Edge already carry a lot. For each step, in order: (1) KonfAI's
+built-ins, the gap measured by `compare`; (2) the method's own code in the app, in torch inside the network's
+forward where it keeps the window's extents and needs no inverse (it exports with the network, see porting.md);
+(3) a custom stage in `model.py`, and the app says "no KonfAI Edge" with the reason. KonfAI or Edge take only a
+generic primitive several apps need, agreed with Valentin first.
 
 ## A. Port a network
 
@@ -58,12 +68,15 @@ with its own weights is its own app** (`"app"`, not `"set"`). A bool in `"set"` 
    the image (a text prompt): compute it once in `convert.py`, as the authors' run does, and hold it as a buffer.
 4. **The weights**: `convert.py` fetches by URL + SHA-256, loads, and checks logits against the authors' network on
    an odd, non-square random input, or the window itself for a fixed-window network (0 to 2e-5 when faithful).
-5. **Stages**: built-ins of `OP_MAP` wherever one is exact. Otherwise a custom stage in `model.py` that declares its
-   `patch_locality`: it runs and streams, but blocks Edge until KonfAI has it (missing-pieces.md). When a built-in
-   comes close, measure both.
+   A newer model may carry another licence (SynthSeg-robust 2.0: FreeSurfer's): outside fidopt's `METHOD_LICENCES`
+   the method is shown apart, so the ranked one keeps its own app (`SynthSeg_v1`) and the new one is a variant.
+5. **Stages**: built-ins of `OP_MAP` wherever one is exact; otherwise the method's own code in the app, as the
+   section above orders it. A custom stage in `model.py` declares its `patch_locality`: it runs and streams, but
+   the app has no Edge (missing-pieces.md). When a built-in comes close, measure both.
 6. **Windows and output**: `patch_size`, `overlap`, `placement` (the authors'), `patch_combine` (`None` is not a mean), and **the authors' blend precision** (porting.md, Windows). Streaming happens only when the windows sweep axis 0.
 7. **Configs**: `Evaluation.yml`, `Uncertainty.yml` (if copies), `Config.yml` (the authors' training), `app.json`
-   (copy a port's; correct what the wrapped app's description gets wrong).
+   (copy a port's; correct what the wrapped app's description gets wrong). Labels finer than the datasets' (a
+   cortical parcellation) need `merges` in fidopt's `datasets/structures.json`; a merge may name merges.
 8. **When a stage differs**, find it: (a) dump the network's input, (b) dump the map before the way back, (c) run
    the reference with the suspected stage switched to the port's and compare both ways.
 9. **Bundle it**: `konfai-apps bundle <App> --out DIR --app-json app.json --config Prediction.yml Evaluation.yml ...
@@ -88,7 +101,8 @@ tips in porting.md. No `Config.yml` or `Uncertainty.yml`.
 
 `REPORT.md` in the app folder: form and why, cases, every bench line with its numbers, the reference's spread,
 environment and peak RAM, what the port leaves out and what recipe (c) says it costs, the missing pieces it waits
-on, licences of weights and training data.
+on, licences of weights and training data. REPORT.md and app.json are published: no local paths, machine or
+branch names, or working notes (laptop, pilot, pre-release).
 
 Never change the contract, the limits, the compiler or the reference to make a port pass. Never commit, publish or
 push without Valentin's word. Open decisions go to Valentin, not into the skill.

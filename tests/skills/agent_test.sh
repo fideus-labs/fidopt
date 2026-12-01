@@ -13,7 +13,9 @@ HERE="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="${1:-${FIDOPT_WORK:-/tmp}/skills-test}"
 rm -rf "$WORK" && mkdir -p "$WORK/apps"
 cd "$HERE"
-export PATH="$HERE/.venv/bin:$HERE/methods/konfai_app/venv/bin:$PATH"  # fidopt, konfai-apps
+# konfai-apps from the konfai_app venv (CUDA), not the CPU copy the pixi environment holds; fidopt from pixi
+[ -x methods/konfai_app/venv/bin/konfai-apps ] || { echo "no konfai_app venv: run methods/konfai_app/setup.sh" >&2; exit 1; }
+export PATH="$HERE/methods/konfai_app/venv/bin:$HERE/.pixi/envs/default/bin:$PATH"
 AGENT=(claude -p --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep" --max-turns 120)
 
 "${AGENT[@]}" "Use the wrap-method skill to wrap ANTs SyN as the app $WORK/apps/ANTs_SyN: antsRegistration from the ANTs 2.6.5 release binaries, the exact call of methods/ants/run.sh. The variant ANTs_SyN already exists in methods/konfai_app/method.json. Write only under $WORK; do not change the repository. End with the output of fidopt check." | tee "$WORK/wrap.log"
