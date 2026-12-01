@@ -1,0 +1,2 @@
+# pixi lock writes it: a conflict is solved by running it again, never by merging the text
+pixi.lock merge=binary linguist-language=YAML linguist-generated=true
