@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.svg" width="180" alt="fidopt logo: lungs carried by a breathing deformation, in a graduated dial">
+  <img src="docs/logo.svg" width="180" alt="fidopt logo">
 </p>
 
 <h1 align="center">fidopt</h1>
@@ -243,8 +243,7 @@ The rules behind every number are in [PROTOCOL.md](PROTOCOL.md).
 ## Acknowledgements
 
 This benchmark stands on the work of the teams who released the datasets and the methods it uses, credited in each
-`datasets/<name>/dataset.json` and `methods/<name>/method.json`, and on the Learn2Reg organisers' evaluation code. The
-logo draws the lungs of a Lung-DIR-QA scan (CC BY 4.0).
+`datasets/<name>/dataset.json` and `methods/<name>/method.json`, and on the Learn2Reg organisers' evaluation code.
 
 ## Status and licence
 

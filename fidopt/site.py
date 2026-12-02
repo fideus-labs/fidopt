@@ -1,7 +1,7 @@
 """The benchmark as a static site: one page that holds everything it shows, and its pages in plain HTML.
 
     fidopt site OUT      writes OUT/index.html, OUT/<route>/index.html, OUT/404.html, OUT/style.css, OUT/logo.svg,
-                         OUT/robots.txt, OUT/sitemap.xml, OUT/llms.txt, OUT/thumbs/<dataset>.webp, and
+                         OUT/logo-dark.svg, OUT/robots.txt, OUT/sitemap.xml, OUT/llms.txt, OUT/thumbs/<dataset>.webp, and
                          OUT/previews -> $FIDOPT_PREVIEWS
 
 The page is the results, the dataset and method descriptors, the machines and the protocol, read from the repository
@@ -247,7 +247,8 @@ def build(out: Path) -> Path:
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
     (out / "llms.txt").write_text(llms(content, sections))
     shutil.copy(WEB / "style.css", out / "style.css")
-    shutil.copy(REPOSITORY / "docs" / "logo.svg", out / "logo.svg")
+    for logo in ("logo.svg", "logo-dark.svg"):
+        shutil.copy(REPOSITORY / "docs" / logo, out / logo)
     link = out / "previews"
     if os.environ.get("FIDOPT_PREVIEWS") and (link.is_symlink() or not link.exists()):  # a link to a moved folder too
         link.unlink(missing_ok=True)
