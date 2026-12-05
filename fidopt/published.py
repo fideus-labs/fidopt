@@ -18,7 +18,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .corpus import REPOSITORY, descriptor, results, task
+from .corpus import REPOSITORY, builds, descriptor, results, task
 
 REPO = "fideus-labs/fidopt-results"
 PIN = REPOSITORY / "results" / "published.json"
@@ -150,15 +150,23 @@ def _same(a: object, b: object) -> bool:
     return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
 
 
-def publish(folder: Path | None = None, drop: bool = False, pin: bool = True) -> str:
-    """Send the rows of ``folder`` (this machine's) to the hub, over what it holds, a row replacing that of its case.
-    The tables are read back from the commit and compared before anything is pinned or removed. Returns the revision."""
+def publish(folder: Path | None = None, drop: bool = False) -> str:
+    """Send the rows of ``folder`` (this machine's) to the hub, over what it holds, a row replacing that of its case;
+    a row of another build of its case than the one the repository records is refused (stale: run it again). The
+    tables are read back from the commit and compared before anything is pinned or removed. Returns the revision."""
     if "FIDOPT_RESULTS" in os.environ:  # rows kept apart (a tuning's, a study's) are not the benchmark's
         raise SystemExit("FIDOPT_RESULTS is set: these rows are kept apart from the benchmark's and are never published")
     folder = folder or results()
     found, records, files = _local(folder)
     if not found:
         raise SystemExit(f"no rows to publish under {folder}")
+    asked: dict[str, set[str]] = {}
+    for (_, _, dataset, case) in found:
+        asked.setdefault(dataset, set()).add(case)
+    now = {dataset: builds(dataset, cases) for dataset, cases in asked.items()}
+    if stale := sorted(key for key, row in found.items() if now[key[2]][key[3]] not in (None, row.get("built"))):
+        raise SystemExit(f"{len(stale)} rows of another build than the repository records, {'/'.join(stale[0])} the first: "
+                         "run them again (fidopt run)")
     held, recorded = _hub(None)
     merged, scored_as = {**held, **found}, {**recorded, **records}
     with tempfile.TemporaryDirectory() as scratch:
@@ -168,9 +176,8 @@ def publish(folder: Path | None = None, drop: bool = False, pin: bool = True) ->
     if not _same(sorted(map(list, back)), sorted(map(list, merged))) or recorded_back != scored_as \
             or any(not _same(back[key], row) for key, row in merged.items()):
         raise SystemExit(f"revision {at} does not hold the rows sent: nothing pinned, nothing removed")
-    if pin:
-        PIN.parent.mkdir(exist_ok=True)
-        PIN.write_text(json.dumps({"revision": at}) + "\n")
+    PIN.parent.mkdir(exist_ok=True)
+    PIN.write_text(json.dumps({"revision": at}) + "\n")
     if drop:
         for path in files:
             path.unlink()

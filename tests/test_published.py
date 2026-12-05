@@ -39,6 +39,7 @@ def hub(monkeypatch):
     monkeypatch.setattr(published, "descriptor", lambda name: {"cases": ["a", "b"]})
     monkeypatch.setattr(tables, "descriptor", lambda name: {"cases": ["a", "b"]})
     monkeypatch.setattr(tables, "builds", lambda name, cases: dict.fromkeys(cases))  # no build recorded
+    monkeypatch.setattr(published, "builds", lambda name, cases: dict.fromkeys(cases))
     monkeypatch.delenv("FIDOPT_RESULTS", raising=False)
     published._table.cache_clear()
     yield root
@@ -56,7 +57,7 @@ def tree(root: Path, rows: dict) -> Path:
 
 def test_the_tables_give_back_the_rows_as_written_and_a_machines_rows_read_over_them(hub, monkeypatch):
     local = tree(hub / "local", ROWS)
-    at = published.publish(local, drop=True, pin=True)
+    at = published.publish(local, drop=True)
     assert json.loads(published.PIN.read_text()) == {"revision": at}
     assert not list(local.glob("*/*/*"))  # the hub holds them: no second copy stays here
     assert published.scored() == {"x"}
@@ -120,3 +121,11 @@ def test_every_task_has_a_table_with_the_same_columns(hub):
     columns = {name: parquet.read_schema(folder / f"{name}.parquet").names for name in published.TASKS}
     assert columns["registration"] == columns["segmentation"] == columns["synthesis"] and "tre" in columns["synthesis"]
     assert os.path.exists(folder / "evaluations.parquet")
+
+
+def test_a_row_of_another_build_is_not_published(hub, monkeypatch):
+    local = tree(hub / "local", {("m", "ants", "x", "a"): {"case": "a", "tre": 1.0, "built": "old"}})
+    monkeypatch.setattr(published, "builds", lambda name, cases: {case: "new" for case in cases})
+    with pytest.raises(SystemExit, match="another build"):
+        published.publish(local)
+    assert list(local.glob("*/*/*.json"))  # nothing removed
