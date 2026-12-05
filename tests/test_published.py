@@ -129,3 +129,13 @@ def test_a_row_of_another_build_is_not_published(hub, monkeypatch):
     with pytest.raises(SystemExit, match="another build"):
         published.publish(local)
     assert list(local.glob("*/*/*.json"))  # nothing removed
+
+
+def test_a_table_that_cannot_be_read_is_said_so(hub, monkeypatch):
+    """No token, no network: the boards hold this machine's rows alone, and fidopt table exits 1 so an agent knows."""
+    def refused(name, at):
+        raise OSError("401 Unauthorized")
+    monkeypatch.setattr(published, "_download", refused)
+    monkeypatch.setattr(published, "UNREAD", set())
+    (hub / "published.json").write_text(json.dumps({"revision": "r"}))
+    assert published.rows("x") == {} and published.UNREAD == {"registration"}

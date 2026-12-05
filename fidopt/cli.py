@@ -427,11 +427,12 @@ def main() -> None:
                      {name: [{"method": method, "machine": machine, **line} for (method, machine), line in tables.board(name)]
                       for name in names}
             print(json.dumps(finite(boards)))
-            return
-        if a.track:
+        elif a.track:
             tables.show_track(a.track, a.research)
-        for name in [] if a.track else names:
+        for name in [] if a.track or a.json else names:
             tables.show(name)
+        from .published import UNREAD
+        sys.exit(1 if UNREAD else 0)  # a board without its published lines must not pass for whole
     elif a.command == "publish":
         from .published import publish
         print(publish(drop=a.drop), flush=True)

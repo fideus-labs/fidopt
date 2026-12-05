@@ -22,6 +22,8 @@ from .corpus import REPOSITORY, builds, descriptor, results, task
 
 REPO = "fideus-labs/fidopt-results"
 PIN = REPOSITORY / "results" / "published.json"
+#: The tables that could not be read: the boards then hold this machine's rows alone, and fidopt table exits 1
+UNREAD: set[str] = set()
 TASKS = ("registration", "segmentation", "synthesis")
 EVALUATIONS = "evaluations"
 #: The row's values kept as columns of a line, beside the row itself: its measures and costs, then what dates it.
@@ -70,6 +72,7 @@ def _table(name: str, at: str) -> dict[str, dict[tuple[str, str], dict[str, str]
     except Exception as error:  # the network, a missing token, a repository private for now
         print(f"fidopt: the published scores of {name} could not be read ({type(error).__name__}): "
               "only this machine's rows are shown. Is HF_TOKEN set?", file=sys.stderr)
+        UNREAD.add(name)
         return {}
     out: dict = {}
     for line in _read(path, ["machine", "method", "dataset", "case", "row"]) if path else []:
