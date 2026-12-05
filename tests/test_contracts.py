@@ -2039,14 +2039,17 @@ def test_a_synthesis_asks_for_its_geometry_and_shows_it_unranked():
 def test_a_synthesis_is_scored_inside_the_body():
     """A synthesis case holds the source image and, as truth, the real image of the target modality; a method writes
     the synthetic one on the image's grid; the row holds the mean absolute error, the PSNR and the SSIM inside the
-    body mask, as SynthRAD scores them."""
+    dataset's mask, else the real image's body, as SynthRAD scores them: an error outside them counts for nothing."""
     from fidopt import build, run
     with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
         root = Path(folder)
         repository = root / "repository"
         (repository / "datasets" / "SynTest").mkdir(parents=True)
-        source = gaussian_filter(np.random.default_rng(1).standard_normal((20, 24, 28)), 2).astype(np.float32) * 100
-        target = (2 * source - 300).astype(np.float32)  # the "CT": a function of the source, in HU
+        body, inner = (slice(4, 16), slice(4, 20), slice(4, 24)), (slice(8, 12), slice(8, 16), slice(8, 20))
+        source = np.zeros((20, 24, 28), np.float32)  # air around a body
+        texture = gaussian_filter(np.random.default_rng(1).standard_normal((20, 24, 28)), 2)[body]
+        source[body] = 1000 + 200 * texture / texture.std()  # far from any constant, far above the air
+        target = (2 * source - 1000).astype(np.float32)  # the "CT": a function of the source, in HU
         case = root / "data" / "SynTest" / "c1"
         (case / "truth").mkdir(parents=True)
         for array, path in ((source, case / "image.nii.gz"), (target, case / "truth" / "target.nii.gz")):
@@ -2055,14 +2058,16 @@ def test_a_synthesis_is_scored_inside_the_body():
             "title": "t", "task": "synthesis", "anatomy": "pelvis", "setting": "x", "modalities": ["mr", "ct"], "aligned": True, "origin": [],
             "cases": ["c1"], "truth": {"target": "the real CT"}, "source": {"layout": {"image": "i.nii.gz", "target": "t.nii.gz"}}}))
         methods = repository / "methods"
-        (methods / "plus5").mkdir(parents=True)  # a method that knows the answer, five units off
+        (methods / "plus5").mkdir(parents=True)  # a method that knows the answer: 5 off in the mask, 50 around it, 1000 in the air
         (methods / "plus5" / "method.json").write_text(json.dumps({"title": "plus5", "task": "synthesis", "device": "cpu",
                                                                    "summary": "", "source": "", "version": "0", "licence": "MIT", "paper": ""}))
         script = methods / "plus5" / "run.sh"
         script.write_text(f"#!/bin/bash\nexec {sys.executable} - \"$@\" <<'PY'\n"
                           "import sys\nimport SimpleITK as sitk\n"
                           "image = sitk.ReadImage(sys.argv[1], sitk.sitkFloat32)\n"
-                          "sitk.WriteImage(2 * image - 300 + 5, sys.argv[2] + '/SYN.nii.gz')\nPY\n")
+                          "a = sitk.GetArrayFromImage(image)\nout = 2 * a - 1000 + 50\nout[8:12, 8:16, 8:20] -= 45\nout[a == 0] += 950\n"
+                          "synthetic = sitk.GetImageFromArray(out)\nsynthetic.CopyInformation(image)\n"
+                          "sitk.WriteImage(synthetic, sys.argv[2] + '/SYN.nii.gz')\nPY\n")
         script.chmod(0o755)
         saved = build.REPOSITORY, corpus.REPOSITORY, run.METHODS, os.environ.get("FIDOPT_DATA"), os.environ.get("FIDOPT_RESULTS")
         build.REPOSITORY = corpus.REPOSITORY = repository
@@ -2073,12 +2078,20 @@ def test_a_synthesis_is_scored_inside_the_body():
             from fidopt import check
             # the check on the case: its image beats a constant at the median where it is scored, both cases of one run
             assert check.check_on("plus5", "SynTest", row["case"])
+            mask = np.zeros(source.shape, np.uint8)
+            mask[inner] = 1
+            sitk.WriteImage(sitk.GetImageFromArray(mask), str(case / "mask.nii.gz"))
+            masked = json.loads(run.run("plus5", "SynTest", None, "cpu", "test", 120, again=True).read_text())[0]
         finally:
             build.REPOSITORY, corpus.REPOSITORY, run.METHODS, data, results_dir = saved
             os.environ.pop("FIDOPT_DATA") if data is None else os.environ.update(FIDOPT_DATA=data)
             os.environ.pop("FIDOPT_RESULTS") if results_dir is None else os.environ.update(FIDOPT_RESULTS=results_dir)
-        assert "error" not in row, row
-        assert abs(row["mae"] - 5.0) < 1e-3 and row["psnr"] > 40 and row["ssim"] > 0.99, row
+        assert "error" not in row and "error" not in masked, (row, masked)
+        inside, around = mask.sum(), np.zeros(source.shape, bool)
+        around[body] = True
+        expected = (5 * inside + 50 * (around.sum() - inside)) / around.sum()  # the body: the mask's 5, the 50 around it
+        assert abs(row["mae"] - expected) < 0.1, (row["mae"], expected)  # Otsu's body, within a voxel of the box: not the air's 1000
+        assert abs(masked["mae"] - 5.0) < 1e-3 and masked["psnr"] > 40 and masked["ssim"] > 0.9, masked
 
 
 def test_a_dataset_derived_from_another_takes_its_images_and_keeps_the_partition():
