@@ -407,6 +407,27 @@ def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image 
         return {"error": str(error)[-300:]}, None
 
 
+def provenance(runs: str, app: str) -> dict:
+    """What a row keeps of the code an app ran as, where it can be read: the commit of the app's Hugging Face repository
+    (``app_revision``: the runner fetches the app as published) and the version of KonfAI. Nothing for the authors' own
+    adapter, nor for apps from a folder (FIDOPT_APPS), whose digest the row keeps (``apps``)."""
+    if Path(runs).parent.name not in RUNNERS.values() or os.environ.get("FIDOPT_APPS"):
+        return {}
+    from huggingface_hub import HfApi
+    found = {}
+    try:
+        found["app_revision"] = HfApi().model_info(app.partition(":")[0]).sha
+    except Exception:  # offline, or no access: the row says nothing rather than something wrong
+        pass
+    python = os.environ.get("FIDOPT_APP_PYTHON", str(METHODS / "konfai_app" / "venv" / "bin" / "python"))
+    try:
+        found["konfai"] = subprocess.run([python, "-c", "import konfai; print(konfai.__version__)"], capture_output=True,
+                                         text=True, timeout=120, check=True).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return found
+
+
 def built(case: Case) -> str | None:
     """What the case was built as (corpus.digests): its pair's, in the dataset it takes its cases from; for a case the
     repository records nothing of (a development pair added on this machine), a digest of its files' sizes and times."""
@@ -445,7 +466,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     now, configuration = {case.name: built(case) for case in wanted}, configured()
     described = (METHODS / method.partition("@")[0] / "method.json").exists()
     version = method_info(method).get("version") if described else None
-    through = command(method)[1].get("FIDOPT_APP") if described else None  # the app that produces the rows, if one does
+    runs, given = command(method) if described else ([""], {})
+    through = given.get("FIDOPT_APP")  # the app that produces the rows, if one does
     defined = {k: v for k, v in (("version", version), ("app", through)) if v}
     done = set() if again else {row["case"] for row in rows if reusable(row, now.get(row["case"]), configuration, defined)}
     if scout:  # a scored output is gone: a case Scout has not inspected (added since, or interrupted) is run again
@@ -499,9 +521,10 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         costs[case.name] = cost
     outputs = {case: kept / case.slug / task.output for case in pending if (kept / case.slug / task.output).exists()}
     scored, record = task.evaluate(dataset, outputs, gpu) if outputs else ({}, "")
+    stamp = provenance(runs[0], through) if through and pending else {}
     for case in pending:
         row = {"case": case.name, **costs[case.name], **scored.get(case.name, {}), **({"built": now[case.name]} if now[case.name] else {}), **configuration}
-        row.update(**({"version": version} if version else {}), **({"app": through} if through else {}),
+        row.update(**({"version": version} if version else {}), **({"app": through} if through else {}), **stamp,
                    fidopt=__version__, date=datetime.date.today().isoformat())
         rows = [r for r in rows if r["case"] != case.name] + [row]
         shown = {k: v for k, v in row.items() if k not in ("per_label", "labels", "spacing")}
