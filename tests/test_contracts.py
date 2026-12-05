@@ -1673,6 +1673,20 @@ def test_a_large_image_is_stored_as_levels_that_cover_it():
         assert all(set(np.unique(sitk.GetArrayFromImage(large.read(path, k)))) == {0, 3, 7} for k in range(3))
 
 
+def test_an_oblique_store_is_refused_as_a_large_source():
+    """The corpus's store keeps no direction: a provider's OME-Zarr image on oblique axes is refused, as a file is."""
+    import dask.array as da
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "oblique.ome.zarr"
+        turn = Rotation.from_rotvec([0.0, 0.0, 0.3]).as_matrix().ravel().tolist()
+        large.write(da.zeros((8, 9, 10), np.uint8, chunks=8), path, (1.0, 1.0, 1.0), (0.0, 0.0, 0.0), direction=turn)
+        try:
+            large.source(path)
+            raise AssertionError("an oblique store was read as if on the world axes")
+        except SystemExit as refused:
+            assert "world axes" in str(refused)
+
+
 def test_a_large_pair_is_aligned_block_by_block_as_in_memory():
     """The out-of-core alignment places the moving store by its header, as build.align places an image: its voxels
     kept, what it showed at T(x) now at x, in 3D and on an RGB slide; the corpus keeps one checksum a store."""
@@ -1703,7 +1717,7 @@ def test_a_large_pair_is_aligned_block_by_block_as_in_memory():
         large.write(da.zeros((800, 1000), np.uint8, chunks=256), Path(folder) / "fixed.ome.zarr", grid.GetSpacing(), grid.GetOrigin())
         build.alignment = lambda *arguments: turn
         try:
-            large.align("x", "a", Path(folder), "landmarks")
+            large.align("x", "a", Path(folder), "landmarks")  # the transform stood in for: no image to read
         finally:
             build.alignment = saved
         placed = large.read(Path(folder) / "moving.ome.zarr")
@@ -1908,6 +1922,10 @@ def test_structures_meet_by_name_through_aliases_and_merges():
     assert all(structures.normalise(structures.normalise(n)) == structures.normalise(n) for n in names)  # stable
     assert all(structures.canonical(p) == structures.normalise(p) for parts in table["merges"].values() for p in parts)
     assert structures.match({"1": "vertebrae_C1", "2": "rib_left_1"}, {"7": "vertebrae_C1", "8": "rib_left_1"}) == {1: [7], 2: [8]}
+    lungs = {"1": "lungs"}  # both lungs, from a method's two lungs or from its five lobes
+    assert structures.match(lungs, {"3": "lung_left", "4": "lung_right"}) == {1: [3, 4]}
+    assert structures.match(lungs, {str(i): n for i, n in enumerate(("lung_upper_lobe_left", "lung_lower_lobe_left", "lung_upper_lobe_right",
+                                                                        "lung_middle_lobe_right", "lung_lower_lobe_right"), 1)}) == {1: [1, 2, 3, 4, 5]}
     # a merge of merges: the cortex is both sides', each side its Desikan-Killiany regions (SynthSeg's parcellation)
     assert structures.match({"1": "cerebral cortex", "2": "Left Cerebral Cortex"},
                             {"3": "ctx-lh-insula", "4": "ctx-rh-insula", "5": "ctx-lh-cuneus"}) == {1: [3, 4, 5], 2: [3, 5]}
