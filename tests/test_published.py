@@ -38,6 +38,7 @@ def hub(monkeypatch):
     monkeypatch.setattr(published, "task", lambda info: "registration")
     monkeypatch.setattr(published, "descriptor", lambda name: {"cases": ["a", "b"]})
     monkeypatch.setattr(tables, "descriptor", lambda name: {"cases": ["a", "b"]})
+    monkeypatch.setattr(tables, "builds", lambda name, cases: dict.fromkeys(cases))  # no build recorded
     monkeypatch.delenv("FIDOPT_RESULTS", raising=False)
     published._table.cache_clear()
     yield root

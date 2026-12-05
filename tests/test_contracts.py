@@ -611,6 +611,10 @@ def test_a_result_computed_elsewhere_is_read_whatever_the_task():
             assert run.submitted(case, out, False)[0] == {}  # a synthetic image may hold any finite value
             sitk.WriteImage(grid((8, 9, 11)), str(out / "pair__side.nii.gz"))
             assert "error" in run.submitted(case, out, False)[0]
+            moved = image + 0
+            moved.SetOrigin([o + 100 for o in image.GetOrigin()])  # the right size and spacing, 100 mm away
+            sitk.WriteImage(moved, str(out / "pair__side.nii.gz"))
+            assert "origin" in run.submitted(case, out, False)[0]["error"]
             (out / "pair__side.nii.gz").write_bytes(b"not an image")  # a failed case, not a failed scoring run
             assert "error" in run.submitted(case, out, False)[0]
             # a label map holds whole numbers within int32's range, whatever its type
@@ -663,6 +667,9 @@ def test_a_row_stands_for_its_own_configuration_only():
     assert not reusable(row, "b", {"set": ["a=2"], "apps": "digest"}) and not reusable(row, "b", {"set": ["a=1"]})
     assert not reusable(row, "other build", {"set": ["a=1"], "apps": "digest"})
     assert reusable({"case": "c", "built": "b"}, "b", {}) and not reusable({"case": "c", "built": "b"}, "b", {"set": ["a=1"]})
+    assert not reusable({"case": "c"}, None, {})  # no build known: nothing proves the row is this case's
+    assert not reusable({"case": "c", "built": "b", "app": "r:A"}, "b", {}, {"app": "r:B"})  # the method now runs another app
+    assert reusable({"case": "c", "built": "b"}, "b", {}, {"app": "r:B"})  # a row that does not say: as before
 
 
 def test_a_run_interrupted_under_other_settings_is_not_resumed():
@@ -1040,9 +1047,9 @@ def test_a_result_image_is_found_where_it_waits_or_on_the_hub():
 def test_a_row_knows_the_build_it_was_scored_on():
     """A case's build is the digest of its recorded checksums, the source dataset's for a derived case: it changes
     when the case is rebuilt, not when another case is, so that a stale row is run again."""
-    saved = run.REPOSITORY
+    saved = corpus.REPOSITORY
     with tempfile.TemporaryDirectory() as folder:
-        run.REPOSITORY = Path(folder)
+        corpus.REPOSITORY = Path(folder)
         (Path(folder) / "datasets" / "Pairs").mkdir(parents=True)
         sums = Path(folder) / "datasets" / "Pairs" / "checksums.json"
         sums.write_text(json.dumps({"p1/fixed.ome.zarr": "a", "p1/moving.ome.zarr": "b", "p10/fixed.ome.zarr": "c"}))
@@ -1054,7 +1061,7 @@ def test_a_row_knows_the_build_it_was_scored_on():
         sums.write_text(json.dumps({"p1/fixed.ome.zarr": "a", "p1/moving.ome.zarr": "rebuilt", "p10/fixed.ome.zarr": "c"}))
         assert run.built(pair) != before
         assert run.built(Case("Pairs", "p2", Path(folder) / "data" / "Pairs" / "p2")) is None  # nothing recorded
-    run.REPOSITORY = saved
+    corpus.REPOSITORY = saved
 
 
 def test_automatic_labels_verify_within_a_tolerance_and_everything_else_exactly():
@@ -1269,7 +1276,7 @@ def test_a_case_scout_has_not_inspected_is_run_again():
     fake = types.SimpleNamespace(output="DVF.nii.gz", produce=lambda method, case, *rest: ran.append(case.name) or ({"error": "x"}, None))
     with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, FIDOPT_RESULTS=folder, FIDOPT_WORK=folder), \
             mock.patch.object(run, "applies", lambda *a: True), mock.patch.object(run, "descriptor", lambda d: {}), \
-            mock.patch.object(tasks, "of", lambda info: fake), \
+            mock.patch.object(tasks, "of", lambda info: fake), mock.patch.object(run, "built", lambda case: "b"), \
             mock.patch.object(run, "cases", lambda d, names: [Case("X", name, Path(folder) / "X" / name) for name in names]):
         os.environ.pop("FIDOPT_RESULT_IMAGES", None)
         rows = Path(folder) / "box" / "m" / "X.json"
@@ -1279,7 +1286,7 @@ def test_a_case_scout_has_not_inspected_is_run_again():
         (rows.parent / "X.scout" / "unseen").mkdir()
         (rows.parent / "X.scout" / "unseen" / "report.md").write_text("of an output that is replaced")
         for scout in (None, "a config"):
-            rows.write_text(json.dumps([{"case": "seen"}, {"case": "unseen"}, {"case": "failed", "error": "x"}]))
+            rows.write_text(json.dumps([{"case": "seen", "built": "b"}, {"case": "unseen", "built": "b"}, {"case": "failed", "error": "x", "built": "b"}]))
             run.run("m", "X", ["seen", "unseen", "failed"], "cpu", "box", 1.0, scout=scout)
         assert ran == ["unseen"]
         assert not (rows.parent / "X.scout" / "unseen").exists()  # an output that runs again leaves no report of the one before
@@ -1395,7 +1402,7 @@ def test_a_time_taken_while_another_job_had_the_gpu_is_not_averaged():
                                      "b": {"case": "b", "dice": 0.8, "seconds": 30, "vram_mb": 1100, "gpu_shared": True}})
     finally:
         tables.descriptor, tables.reference, tables.notes = saved
-    assert out["seconds"] == 10 and out["vram_mb"] == 1000  # its memory is still its own
+    assert out["seconds"] == 10 and out["vram_mb"] == 1100  # its memory is still its own; the dataset needs its peak
 
 def test_a_method_writing_part_of_the_structures_is_scored_on_those_its_coverage_shown():
     """A sub-task that writes the glands of a head and neck set is not scored 0 on the 24 structures it never writes;
@@ -1435,6 +1442,90 @@ def test_the_ranking_is_the_mean_rank_over_the_shared_metrics():
     assert "rank" not in nothing[("a", "m")] and nothing[("b", "m")]["rank"] == 1  # a line that failed everywhere is not ranked
     stale = dict(tables.ranked({("a", "m"): {"cases": 2, "of": 2, "sdlogj": 0.01}, ("b", "m"): {"cases": 2, "of": 2, "dice": 0.3, "sdlogj": 0.2}}))
     assert "rank" not in stale[("a", "m")] and stale[("b", "m")]["rank"] == 1  # a line without the main measure is not ranked
+
+
+def test_a_board_ranks_on_what_the_methods_did():
+    """Equal values share their rank, a missing one ranks last; a method's ranked line is the one that failed least; a
+    zero field under a method's name and a segmentation line writing fewer structures than another are shown, not ranked."""
+    def board(lines):
+        return dict(tables.ranked({k: {"cases": 2, "of": 2, **v} for k, v in lines.items()}))
+    tie = board({("a", "m"): {"dice": 0.8, "sdlogj": 0.0}, ("b", "m"): {"dice": 0.9, "sdlogj": 0.0}})
+    assert tie[("b", "m")]["rank"] == 1.25 and tie[("a", "m")]["rank"] == 1.75  # the same SDlogJ: 1.5 each
+    missing = board({("a", "m"): {"dice": 0.5, "hd95": float("nan")}, ("b", "m"): {"dice": 0.4, "hd95": 3.0}, ("c", "m"): {"dice": 0.3, "hd95": 5.0}})
+    assert [missing[(m, "m")]["rank"] for m in "abc"] == [2.0, 1.5, 2.5]
+    pick = board({("a", "good"): {"failed": 0, "dice": 0.8, "date": "2026-01-01"}, ("a", "rerun"): {"failed": 1, "dice": 0.5, "date": "2026-02-01"}})
+    assert pick[("a", "good")]["rank"] == 1 and "rank" not in pick[("a", "rerun")]  # a later rerun that failed does not replace it
+    zero = {"x": 0.3, "y": 0.4}
+    copy = board({("identity", "none"): {"dice": 0.35, "_cases": {"dice": zero}}, ("copy", "m"): {"dice": 0.35, "_cases": {"dice": dict(zero)}},
+                  ("b", "m"): {"dice": 0.5, "_cases": {"dice": {"x": 0.5, "y": 0.5}}}})
+    assert "rank" not in copy[("copy", "m")] and copy[("b", "m")]["rank"] == 1
+    part = board({("a", "m"): {"dice": 0.9, "coverage": [2, 3]}, ("b", "m"): {"dice": 0.7}})
+    assert "rank" not in part[("a", "m")] and part[("b", "m")]["rank"] == 1
+
+
+def test_a_failed_registration_never_helps_its_line():
+    """A failed case is the unregistered pair, its SDlogJ the line's worst (the zero field's 0 would reward the
+    failure); without an unregistered row to stand in, the line is incomplete."""
+    saved = tables.descriptor, tables.reference, tables.notes
+    tables.descriptor, tables.notes = (lambda dataset: {"cases": ["a", "b", "c"]}), (lambda method, dataset: [])
+    rows = {"a": {"case": "a", "dice": 0.9, "sdlogj": 0.2}, "b": {"case": "b", "dice": 0.8, "sdlogj": 0.4}, "c": {"case": "c", "error": "out of memory"}}
+    try:
+        tables.reference = lambda dataset, cases=None: {c: {"case": c, "dice": 0.5, "sdlogj": 0.0} for c in "abc"}
+        out = tables.line("x", "m", rows)
+        tables.reference = lambda dataset, cases=None: {c: {"case": c, "dice": 0.5, "sdlogj": 0.0} for c in "ab"}
+        alone = tables.line("x", "m", rows)
+    finally:
+        tables.descriptor, tables.reference, tables.notes = saved
+    assert out["cases"] == 3 and abs(out["dice"] - 2.2 / 3) < 1e-12 and abs(out["sdlogj"] - 1.0 / 3) < 1e-12
+    assert alone["cases"] == 2 and alone["of"] == 3
+
+
+def test_a_row_of_another_build_is_left_off_the_board():
+    saved = tables.builds, tables.published.rows, tables.results
+    tables.builds = lambda dataset, names: {"a": "new", "b": None}  # b: no build recorded, nothing to tell
+    tables.published.rows = lambda dataset: {("m", "box"): {"a": {"case": "a", "built": "old", "dice": 0.9}, "b": {"case": "b", "dice": 0.5}},
+                                             ("n", "box"): {"a": {"case": "a", "built": "new", "dice": 0.7}}}
+    with tempfile.TemporaryDirectory() as folder:
+        tables.results = lambda: Path(folder)
+        try:
+            loaded = tables.load("x", ["a", "b"])
+        finally:
+            tables.builds, tables.published.rows, tables.results = saved
+    assert set(loaded[("m", "box")]) == {"b"} and set(loaded[("n", "box")]) == {"a"}
+
+
+def test_a_registration_is_scored_on_the_declared_labels_its_maps_hold():
+    """A label the maps hold but truth.labels does not declare is not scored; one declared but in no map is not either."""
+    with tempfile.TemporaryDirectory() as folder:
+        case = Case("D", "c", Path(folder))
+        (case.folder / "truth").mkdir()
+        labels = sitk.Image((6, 6, 6), sitk.sitkUInt8)
+        labels[1:3, 1:3, 1:3], labels[3:5, 3:5, 3:5] = 1, 2
+        for side in ("fixed", "moving"):
+            sitk.WriteImage(labels, f"{folder}/truth/{side}_labels.nii.gz")
+        with mock.patch.object(evaluation, "descriptor", lambda dataset: {"truth": {"labels": {"1": "liver", "3": "spleen"}}}):
+            assert evaluation.labels("D", [case]) == [1]
+        with mock.patch.object(evaluation, "descriptor", lambda dataset: {}):
+            assert evaluation.labels("E", [case]) == [1, 2]  # nothing declared: what the maps hold
+
+
+def test_an_emptied_label_is_an_infinite_distance_the_organisers_way():
+    info = {"official": {"sdlogj_in_mask": False, "labels": [1, 2]}}
+    row = {"spacing": [2.0, 2.0, 2.0], "labels": [1, 2], "per_label": {"1": [0.8, 4.0], "2": [0.0, None]}}
+    out = tables.official_case(info, row)
+    assert out["DSC"] == 0.4 and out["HD95"] == np.inf
+
+
+def test_a_track_ranks_by_the_mean_place_as_the_site_does():
+    saved = tables.board, tables.entered
+    boards = {"d1": [(("A", "x"), {"rank": 1.0}), (("B", "x"), {"rank": 2.0}), (("C", "x"), {"rank": 3.0})],
+              "d2": [(("A", "x"), {"rank": 7 / 3}), (("B", "x"), {"rank": 5 / 3}), (("C", "x"), {"rank": 2.0})]}
+    tables.board, tables.entered = (lambda dataset: boards[dataset]), (lambda name, research=False: ["d1", "d2"])
+    try:
+        order = tables.track("t")
+    finally:
+        tables.board, tables.entered = saved
+    assert [(m, v["rank"]) for m, v in order] == [("B", 1.5), ("A", 2.0), ("C", 2.5)]
 
 
 def test_the_repository_is_consistent():
