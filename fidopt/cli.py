@@ -35,6 +35,13 @@ def on_development(dataset: str, wanted: list[str] | None = None) -> list[str]:
     return cases
 
 
+def failed_everywhere(path: Path, names: list[str] | None) -> None:
+    """Exit 1 when the method has no result on any case asked for (``names``, or every case of its rows)."""
+    rows = [r for r in json.loads(path.read_text()) if names is None or r["case"] in names]
+    if rows and all("error" in r for r in rows):
+        raise SystemExit(f"failed on every case: {rows[0]['error']}")
+
+
 def build_whole(dataset: str, source: Path, names: list[str], layout: dict | None, dev: bool, nifti: bool) -> None:
     """Build the cases one by one; a case whose build stops is removed, so that a case folder there is a whole case."""
     from .build import build
@@ -414,8 +421,8 @@ def main() -> None:
         if not a.dev:
             from .tune import warn_exposed
             warn_exposed(a.dataset)
-        run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout, images=a.images,
-            scout=scout, again=a.dev)  # a development run scores the method as it is now
+        failed_everywhere(run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
+                              images=a.images, scout=scout, again=a.dev), cases)  # a development run scores the method as it is now
         if a.dev:
             from . import tables
             tables.show(a.dataset, dev=True)
@@ -427,8 +434,9 @@ def main() -> None:
         if not a.dev:
             from .tune import warn_exposed
             warn_exposed(a.dataset)
-        run(a.name, a.dataset, on_development(a.dataset) if a.dev else None, "cpu", "submitted", 0, a.fields, a.voxels,
-            again=True)  # the files may have changed since they were last scored
+        cases = on_development(a.dataset) if a.dev else None
+        failed_everywhere(run(a.name, a.dataset, cases, "cpu", "submitted", 0, a.fields, a.voxels,
+                              again=True), cases)  # the files may have changed since they were last scored
         if a.dev:
             from . import tables
             tables.show(a.dataset, dev=True)
