@@ -1292,6 +1292,7 @@ def test_a_method_runs_its_app_unless_its_adapter_is_still_the_reference():
     runner = lambda name: str(run.METHODS / name / "run.sh")
     assert run.command("elastix_bspline") == ([runner("konfai_app")], {"FIDOPT_APP": "fideus-labs/fidopt-registration:Elastix_BSpline", "FIDOPT_APP_SET": ""})
     assert run.command("lwnet")[1]["FIDOPT_APP_TTA"] == "3"  # the authors' flips, which konfai-apps runs only when told
+    assert run.provenance(runner("demons"), "x:y") == {}  # the authors' adapter ran, not an app: no app revision
     for script in run.METHODS.glob("*/*.sh"):  # an apostrophe in an inline program once closed its quote
         assert subprocess.run(["bash", "-n", str(script)], capture_output=True).returncode == 0, script
     assert run.command("konfai_app@ANTs_SyN") == ([runner("konfai_app")], {  # an app of fidopt's repository, by its name
