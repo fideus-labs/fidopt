@@ -14,7 +14,6 @@ it itself, and one whose method.json does not name 2D in ``"dimensions"`` is not
 zero field, the "no registration" row.
 On a large dataset (large.py) run.sh is given the levels of the pair it can hold, or the OME-Zarr stores, and its field
 may be on a coarser grid that covers the fixed image.
-With FIDOPT_PREVIEWS set to a folder, each result also leaves a small image there for the site's viewer (previews.py).
 
 Every pair of the corpus is rigidly aligned, by its provider or by the corpus itself (build.py): a method runs its
 deformable stage from there, and no linear stage is put in front of it. A dataset scored as a rigid registration
@@ -38,7 +37,7 @@ import numpy as np
 import psutil
 import SimpleITK as sitk
 
-from . import __version__, evaluation, fields, large, previews, published, store
+from . import __version__, fields, large, previews, published, store
 from .corpus import REPOSITORY, RESULTS, Case, cases, descriptor, digests, label_map_flaw, results, task
 
 METHODS = REPOSITORY / "methods"
@@ -100,6 +99,8 @@ def applies(method: str, dataset: str) -> bool:
 #: The runner of each task's KonfAI apps (methods/<runner>/run.sh); its variants (konfai_app@<App>) are the apps of
 #: fidopt's repository of that task, fideus-labs/fidopt-<task>.
 RUNNERS = {"registration": "konfai_app", "segmentation": "konfai_segmentation", "synthesis": "konfai_synthesis"}
+#: The Hugging Face repository of each runner's apps
+APPS = {runner: f"fideus-labs/fidopt-{task}" for task, runner in RUNNERS.items()}
 
 
 def app(method: str) -> tuple[str, list[str]] | None:
@@ -312,6 +313,14 @@ def channels(path, have: list[str], want: list[str], folder: Path) -> Path:
     return out
 
 
+def _on_image(method: str, case: Case, work: Path, gpu: str, timeout: float, modalities: list[str]) -> tuple[int, dict, Path]:
+    """run.sh on a segmentation or synthesis case: its image (the channels the method reads), the folder, the
+    modalities, the mask."""
+    given = work.parent / f"{work.name}_inputs"
+    image = channels(case.image, descriptor(case.dataset).get("channels", []), method_info(method).get("channels", []), given)
+    return _launch(method, [str(image), str(work), *modalities, str(store.nifti(case.mask, given) or "")], work, gpu, timeout)
+
+
 def segment(method: str, case: Case, work: Path, gpu: str, timeout: float, own: bool = False) -> tuple[dict, sitk.Image | None]:
     """The method's label map on the case, written in the dataset's label ids: the contract gives the image, the
     folder, the modality and the mask, and takes back SEG.nii.gz with terminology.json (the method's own ids and
@@ -319,10 +328,7 @@ def segment(method: str, case: Case, work: Path, gpu: str, timeout: float, own: 
     method does not produce is background, and scores 0. With ``own`` the map as the method wrote it is kept beside,
     SEG_own.nii.gz (fidopt compare holds a port to it)."""
     from . import structures
-    given = work.parent / f"{work.name}_inputs"
-    image = channels(case.image, descriptor(case.dataset).get("channels", []), method_info(method).get("channels", []), given)
-    inputs = [str(image), str(work), descriptor(case.dataset)["modalities"][0], str(store.nifti(case.mask, given) or "")]
-    code, cost, log = _launch(method, inputs, work, gpu, timeout)
+    code, cost, log = _on_image(method, case, work, gpu, timeout, descriptor(case.dataset)["modalities"][:1])
     if code == 0 and (work / "SEG.nii.gz").exists() and (work / "terminology.json").exists():
         try:  # RuntimeError: a file SimpleITK cannot read
             prediction = store.read(work / "SEG.nii.gz")
@@ -352,10 +358,7 @@ def synthesize(method: str, case: Case, work: Path, gpu: str, timeout: float) ->
         image = store.read(case.image)
         first = sitk.VectorIndexSelectionCast(image, 0) if image.GetNumberOfComponentsPerPixel() > 1 else image
         return {}, sitk.Cast(first, sitk.sitkFloat32)
-    given = work.parent / f"{work.name}_inputs"
-    image = channels(case.image, descriptor(case.dataset).get("channels", []), method_info(method).get("channels", []), given)
-    inputs = [str(image), str(work), *descriptor(case.dataset)["modalities"], str(store.nifti(case.mask, given) or "")]
-    code, cost, log = _launch(method, inputs, work, gpu, timeout)
+    code, cost, log = _on_image(method, case, work, gpu, timeout, descriptor(case.dataset)["modalities"])
     if code == 0 and (work / "SYN.nii.gz").exists():
         try:
             synthetic = store.read(work / "SYN.nii.gz", sitk.sitkFloat32)
@@ -421,7 +424,7 @@ def work_folder(machine: str, method: str, dataset: str, configuration: dict) ->
 
 
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,
-        source: Path | None = None, voxels: bool = False, images: bool = False, scout=None, again: bool = False) -> Path:
+        source: Path | None = None, voxels: bool = False, scout=None, again: bool = False) -> Path:
     """Append the missing cases to results/<machine>/<method>/<dataset>.json, and run again a case whose row comes
     from another build of it (``built``) or another configuration (``configured``). The fields are computed (or, with
     ``source``, read from that folder) case by case and kept under $FIDOPT_WORK, then the dataset is evaluated in
@@ -445,10 +448,6 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     through = command(method)[1].get("FIDOPT_APP") if described else None  # the app that produces the rows, if one does
     defined = {k: v for k, v in (("version", version), ("app", through)) if v}
     done = set() if again else {row["case"] for row in rows if reusable(row, now.get(row["case"]), configuration, defined)}
-    if images:  # a preview is kept for a case that is not large and did not fail
-        ordinary = {case.name for case in wanted if not case.large}
-        done = {r["case"] for r in rows if r["case"] in done and ("error" in r or r["case"] not in ordinary
-                or previews.kept(Case(dataset, r["case"], Path()), method))}
     if scout:  # a scored output is gone: a case Scout has not inspected (added since, or interrupted) is run again
         inspected = path.with_name(f"{dataset}.scout")
         done = {r["case"] for r in rows if r["case"] in done and ("error" in r or (inspected / r["case"].replace("/", "__") / "counts.json").exists())}
@@ -490,8 +489,6 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
             if not (work / task.output).exists():  # the zero field, or a field read from elsewhere
                 sitk.WriteImage(field, str(work / task.output))
             cost["spacing"] = [round(s, 6) for s in field.GetSpacing()]
-            if not case.large:  # previews of a large case: not yet
-                task.preview(case, method, field)  # only where FIDOPT_PREVIEWS names a folder
         else:
             (work / task.output).unlink(missing_ok=True)
         log = kept / f"{case.slug}.log"

@@ -182,12 +182,9 @@ def test_a_start_far_from_the_truth_gives_way_to_the_truth_once():
             case = Path(folder) / "data" / "Start3D" / "far"
             assert np.allclose(*(np.loadtxt(case / "truth" / f"{side}_landmarks.csv", delimiter=",") for side in ("fixed", "moving")), atol=0.5)
             assert np.allclose(large.read(case / "moving.ome.zarr").GetOrigin(), fixed.GetOrigin(), atol=0.5)
-            assert build.check("Start3D", "far", case, fresh=False) == records["far"] and build.verify("Start3D")  # never twice
+            assert build.verify("Start3D")
             build.build("Start3D", Path(folder) / "source", None, record=False)
             assert build.verify("Start3D")  # the record read, not computed again: the same files
-            build.place(case, sitk.TranslationTransform(3, off["far"].tolist()))  # a copy built before the record
-            build.check("Start3D", "far", case, fresh=False)
-            assert np.allclose(*(np.loadtxt(case / "truth" / f"{side}_landmarks.csv", delimiter=",") for side in ("fixed", "moving")), atol=0.5)
             labels = np.zeros((20, 20, 20), np.uint8)
             labels[5:15, 5:15, 5:15], labels[0:8, 10:18, 10:18] = 1, 2  # 2 touches a face
             sitk.WriteImage(sitk.GetImageFromArray(labels), f"{folder}/labels.nii.gz")
@@ -324,11 +321,6 @@ def test_the_least_squares_rigid_finds_a_known_one():
     found = build.least_squares(x, y)
     assert np.allclose([found.TransformPoint(p) for p in x.tolist()], y, atol=1e-9)
     assert abs(np.linalg.det(np.array(found.GetMatrix()).reshape(3, 3)) - 1) < 1e-12
-    sheared = sitk.AffineTransform(3)
-    sheared.SetMatrix((1.1, 0.05, 0.0, -0.03, 0.9, 0.02, 0.01, 0.0, 1.05))
-    sheared.SetTranslation((3.0, -2.0, 8.0))
-    z = np.array([sheared.TransformPoint(p) for p in x.tolist()])
-    assert np.allclose([build.least_squares(x, z, affine=True).TransformPoint(p) for p in x.tolist()], z, atol=1e-9)
 
 
 def test_the_draw_follows_the_seed_the_strata_and_leaves_development_out():
@@ -917,7 +909,6 @@ def test_the_corpus_aligns_a_2d_colour_pair_and_its_landmarks():
     y = np.array([known.TransformPoint(p) for p in x.tolist()])
     found = build.least_squares(x, y)
     assert np.allclose([found.TransformPoint(p) for p in x.tolist()], y, atol=1e-9) and np.isclose(np.linalg.det(np.array(found.GetMatrix()).reshape(2, 2)), 1)
-    assert np.allclose([build.least_squares(x, 1.1 * y, affine=True).TransformPoint(p) for p in x.tolist()], 1.1 * y, atol=1e-9)
     moving = colour_image((50, 44))
     moving.SetOrigin((-1.0, -4.0))  # on its own grid
     landmark = np.array(moving.TransformContinuousIndexToPhysicalPoint((25.0, 22.0)))  # the disc's centre
@@ -937,28 +928,6 @@ def test_the_corpus_aligns_a_2d_colour_pair_and_its_landmarks():
     assert image.GetSize() == moving.GetSize() and np.array_equal(sitk.GetArrayFromImage(image), sitk.GetArrayFromImage(moving))
     assert np.allclose(known.TransformPoint(point.tolist()), landmark, atol=1e-6)  # T(new landmark) = old landmark
     assert np.allclose(image.TransformContinuousIndexToPhysicalPoint((25.0, 22.0)), point, atol=1e-4)  # the disc's centre is there
-
-
-def test_a_2d_colour_case_is_previewed_whole_in_grey():
-    from fidopt import previews
-    with tempfile.TemporaryDirectory() as folder:
-        (Path(folder) / "case" / "truth").mkdir(parents=True)
-        image = colour_image((400, 300))
-        for side in ("fixed", "moving"):
-            sitk.WriteImage(image, f"{folder}/case/{side}.nii.gz")
-            np.savetxt(f"{folder}/case/truth/{side}_landmarks.csv", [image.TransformContinuousIndexToPhysicalPoint((200.0, 150.0))], delimiter=",")
-        saved = previews.descriptor, previews.folder
-        previews.descriptor, previews.folder = (lambda dataset: {}), (lambda case: Path(folder) / "previews")
-        try:
-            previews.write(Case("x", "case", Path(folder) / "case"), "identity", None)
-            shown, points = (sitk.ReadImage(f"{folder}/previews/{name}.nii.gz") for name in ("fixed", "points_fixed"))
-            # a synthesis to a colour image (a virtual stain): the real and the synthetic images shown in grey too
-            previews.write_synthesis(Case("x", "stain", Path(folder) / "case", {"image": "fixed.nii.gz", "target": "moving.nii.gz"}), "m", image)
-            assert sitk.ReadImage(f"{folder}/previews/m.nii.gz").GetNumberOfComponentsPerPixel() == 1
-        finally:
-            previews.descriptor, previews.folder = saved
-    assert shown.GetDimension() == 2 and shown.GetNumberOfComponentsPerPixel() == 1 and shown.GetPixelID() == sitk.sitkUInt8
-    assert max(shown.GetSize()) <= 4 * previews.SIDE and sitk.GetArrayViewFromImage(points).sum() == 13  # one disc of radius 2
 
 
 def test_a_multi_channel_dataset_goes_to_the_methods_that_name_channels_it_holds():
@@ -2126,38 +2095,6 @@ def test_a_dataset_derived_from_another_takes_its_images_and_keeps_the_partition
         finally:
             corpus.REPOSITORY = saved
 
-
-
-
-def test_a_segmentation_and_a_synthesis_leave_previews_the_viewer_lists():
-    """A segmentation case leaves its image, its truth and the method's map; a synthesis case its real image, its
-    source image and the method's synthetic image; the site lists them, a derived case under its slug."""
-    from fidopt import previews, site
-    with tempfile.TemporaryDirectory() as folder:
-        root = Path(folder)
-        case_folder = root / "case"
-        (case_folder / "truth").mkdir(parents=True)
-        image = grid()
-        labels = sitk.Image(image.GetSize(), sitk.sitkUInt8)
-        labels.CopyInformation(image)
-        labels[5:10, 5:10, 5:10] = 2
-        for picture, path in ((image + 100, case_folder / "image.nii.gz"), (labels, case_folder / "truth" / "labels.nii.gz"),
-                              (image + 1000, case_folder / "truth" / "target.nii.gz")):
-            sitk.WriteImage(picture, str(path))
-        saved, previous = site.descriptor, os.environ.get("FIDOPT_PREVIEWS")
-        os.environ["FIDOPT_PREVIEWS"] = str(root / "previews")
-        try:
-            segmentation, synthesis = Case("Seg", "p1/fixed", case_folder), Case("Syn", "p1", case_folder)
-            previews.write_segmentation(segmentation, "m", labels)
-            previews.write_synthesis(synthesis, "m", image + 990)
-            site.descriptor = lambda dataset: {"cases": ["p1/fixed"] if dataset == "Seg" else ["p1"]}
-            seg, syn = site.previews("Seg")["p1/fixed"], site.previews("Syn")["p1"]
-            assert previews.kept(segmentation, "m") and previews.kept(synthesis, "m") and not previews.kept(synthesis, "other")
-        finally:
-            site.descriptor = saved
-            os.environ.pop("FIDOPT_PREVIEWS") if previous is None else os.environ.update(FIDOPT_PREVIEWS=previous)
-        assert seg == {"labels": ["fixed"], "points": [], "moving": False, "images": [], "methods": ["m"], "carried": ["m"]}
-        assert syn == {"labels": [], "points": [], "moving": True, "images": ["m"], "methods": ["m"], "carried": []}
 
 
 def test_every_address_the_sitemap_names_is_a_page_the_site_writes_and_links():

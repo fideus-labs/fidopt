@@ -144,7 +144,6 @@ function resultsTable(name) {
   const top = lines.filter(l => l.rank != null), tuned = lines.filter(l => l.tier === 2), apart = lines.filter(l => l.apart && l.tier !== 2);
   const rest = lines.filter(l => l.rank == null && l.tier !== 2 && !l.apart && l.method !== "identity"), reference = zero(name);
   const machines = [...new Set(top.map(l => l.machine))], short = m => (D.machines[m]?.title ?? m).split(/[ ,]/)[0];
-  const firstImage = method => set.cases.find(pair => seen(name, pair, method));
   const smooth = reg ? ["sdlogj", "folds"] : [];  // a registration's regularity; a label map or an image has none
   const top3 = bestOf(top, [main, ...others, ...smooth, "seconds", "ram_mb", "vram_mb"]);
   const mark = (l, k) => top.includes(l) && isBest(top3, k, l) ? " best" : "";
@@ -168,7 +167,7 @@ function resultsTable(name) {
     l.notes.length && tag("note", "warn", l.notes.map(n => n.note).join(" ")),
   ].filter(Boolean).join("");
   const row = byMachine => l => {
-    const identity = l.method === "identity", image = firstImage(l.method);
+    const identity = l.method === "identity", image = set.cases.find(pair => l.rows?.[pair] && !l.rows[pair].error);
     return `<tr class="${identity ? "ref" : l.rank == null && l.tier !== 2 ? "off" : ""}"${image ? ` data-view="${esc([name, image, l.method].join("|"))}"` : ""}>`
       + `<td class="c">${pos(place(lines, l))}${spread(l)}</td>`
       + `<td class="name">${methodLink(l.method, name)}${device(l.method)}${getApp(l.method)}${tags(l)}</td>`
@@ -221,10 +220,10 @@ function pairTable(name, key) {
   const cell = (line, pair) => {
     const result = line.rows[pair];
     if (!result) return `<td class="n"></td>`;
-    const open = viewAttrs(name, pair, line.method), image = seen(name, pair, line.method) ? " kept" : "";
+    const open = viewAttrs(name, pair, line.method);
     if (result.error) return `<td class="n"><a${open} title="${esc(pair)}: ${esc(result.error)}"><span class="tag bad" style="margin:0">failed</span></a></td>`;
     const g = key === "sdlogj" || line.method === "identity" ? 0 : better * diff(line, pair);
-    return `<td class="n h${image}" style="--tone:var(--${g >= 0 ? "good" : "bad"});--a:${(55 * Math.abs(g) / top).toFixed(0)}%">`
+    return `<td class="n h" style="--tone:var(--${g >= 0 ? "good" : "bad"});--a:${(55 * Math.abs(g) / top).toFixed(0)}%">`
       + `<a${open} title="${esc(pair)}${open ? ": look at this result" : ""}">${num(result[key], digits)}</a></td>`;
   };
   const rows = set.board.filter(l => l.rank != null || l.cases < l.of || l.tier === 2 || l.method === "identity");

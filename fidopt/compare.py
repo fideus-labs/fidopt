@@ -42,10 +42,12 @@ the compiler refuses is reported as the Edge level's failure, and the other leve
 
 Every run's time and memory are reported. The verdict ends with OK or FAILED; ``--out`` writes every number as JSON.
 """
+import argparse
 import contextlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -274,13 +276,9 @@ def compile_edge(candidate: str, folder: Path, case: Case, settings: list[str]) 
 
 def settings_of(arguments: str) -> list[str]:
     """The ``--set`` lines of konfai-apps arguments ("--set a=1 --set=b=2")."""
-    words, out = arguments.split(), []
-    for i, word in enumerate(words):
-        if word == "--set" and i + 1 < len(words):
-            out.append(words[i + 1])
-        elif word.startswith("--set="):
-            out.append(word[len("--set="):])
-    return out
+    parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    parser.add_argument("--set", action="append", default=[])
+    return parser.parse_known_args(shlex.split(arguments))[0].set
 
 
 def compare(reference: str, candidate: str, dataset: str, names: list[str] | None, gpu: str = "0", tolerance: float | None = None,

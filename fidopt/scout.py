@@ -25,7 +25,7 @@ from .evaluation import _landmarks
 from .tune import pairs_of
 
 
-def config(provider: str, allow_cloud: bool, max_calls: int, base_url: str | None):
+def config(provider: str, allow_cloud: bool, max_calls: int = 40, base_url: str | None = None):
     """The ScoutConfig of the CLI flags, ``provider`` being NAME or NAME:MODEL; made before anything runs, so that a
     missing Scout stops the run at once."""
     try:

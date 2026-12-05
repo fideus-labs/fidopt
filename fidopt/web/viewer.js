@@ -236,12 +236,12 @@ function sample(image, index, nearest) {
 
 // A method's field from fidopt-results (one level, at most 128 samples a side) as {u, size, step, low}; null when that
 // row has no field, or one of another build.
-function readField(path, built) {
+function readField(path, row) {
   if (!live.fields.has(path)) live.fields.set(path, (async () => {
     const root = await hfRoot(HF.results), z = live.zarr;
     let group;
     try { group = await z.open(root.resolve(path), {kind: "group"}); } catch { return null; }
-    if (group.attrs.fidopt?.built !== built) return null;
+    if (group.attrs.fidopt?.built !== row.built || group.attrs.fidopt?.date !== row.date) return null;
     const sequence = group.attrs.ome.multiscales[0].datasets[0].coordinateTransformations[0].transformations;
     const scale = sequence.find(t => t.type === "scale").scale, start = sequence.find(t => t.type === "translation").translation;
     const field = await z.get(await z.open(root.resolve(`${path}/0`), {kind: "array"}));
@@ -273,6 +273,11 @@ function fieldSampler({u, size, step, low}) {
 // An image brought onto another's grid through world coordinates, moved by a displacement (a function of the world
 // point) when one is given: what the viewer compares voxel by voxel.
 function resample(grid, image, nearest, displacement = null) {
+  if (image.rgb) {  // a photograph is resampled in grey, the mean of its colours
+    const grey = new Float32Array(image.data.length / 3);
+    for (let i = 0; i < grey.length; i++) grey[i] = (image.data[3 * i] + image.data[3 * i + 1] + image.data[3 * i + 2]) / 3;
+    image = {...image, data: grey, rgb: false};
+  }
   const n = grid.dims.length, [nx, ny, nz = 1] = grid.dims;
   const out = nearest ? new image.data.constructor(nx * ny * nz) : new Float32Array(nx * ny * nz);
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
@@ -326,7 +331,7 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
   const [base, moving, fixedLabels, movingLabels, result, field, ...csvs] = await Promise.all([
     read(HF.corpus, files.base, channels), read(HF.corpus, files.moving, channels),
     on ? read(HF.corpus, files.labels_fixed) : null, on ? read(HF.corpus, files.labels_moving) : null,
-    stored ? read(HF.results, stored, channels) : null, fieldPath ? readField(fieldPath, row.built) : null,
+    stored ? read(HF.results, stored, channels) : null, fieldPath ? readField(fieldPath, row) : null,
     ...sides.map(side => files[`points_${side}`] ? readText(files[`points_${side}`]) : null)]);
   if (!base) return null;
   const levels = [base, moving, fixedLabels, movingLabels, result].map(image => image?.level ?? "").join();
@@ -338,7 +343,7 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
     if (moving) out.over = niftiUrl(moving, "moving.nii");
     if (movingLabels) out.labels.push(["moving", niftiUrl(await onGrid(base, movingLabels, true), "labels_moving.nii")]);  // compared voxel by voxel with the fixed one's
   } else if (set.task !== "registration") {  // a segmentation's map or a synthetic image, stored as the row left it
-    out.result = !!result && result.row?.built === row.built;
+    out.result = !!result && result.row?.built === row.built && result.row?.date === row.date;
     if (out.result && set.task === "segmentation" && on) { out.labels.push(["moving", niftiUrl(await onGrid(base, result, true), "labels_result.nii")]); out.carried = true; }
     if (out.result && set.task === "synthesis") out.over = niftiUrl(result, "result.nii");
   } else if (moving) {  // the moving image and its labels through the method's field, on the fixed image's grid
@@ -400,7 +405,7 @@ const WORDS = {
 
 async function show() {
   const turn = ++look.shown;  // a slower former call that ends later must not draw over this one
-  const {dataset} = look, set = SETS[dataset], pair = set.cases[look.index], images = kept(dataset, pair), words = WORDS[set.task];
+  const {dataset} = look, set = SETS[dataset], pair = set.cases[look.index], words = WORDS[set.task];
   const wanted = pick("look-method").value, at = ORDER.indexOf(dataset);
   pick("look-set").textContent = set.title;
   pick("look-title").textContent = `${set.task === "registration" ? "Pair" : "Case"} ${look.index + 1} of ${set.cases.length} · ${pair}`;
@@ -411,25 +416,7 @@ async function show() {
   pick("look-forget").hidden = !hfToken();
   history.replaceState(null, "", viewLink(dataset, pair, wanted));
   if (hfToken()) return showLive(dataset, pair, wanted, words, turn);
-  if (!images) return askToken("No image of this case is kept on this site.");
-  const method = seen(dataset, pair, wanted) ? wanted : "identity", before = method === "identity", on = pick("look-truth").checked;
-  // the image over the base one: before any method, the moving (or source) image; after, the method's result when it is an image
-  const over = before ? (images.moving ? "moving" : null) : images.images.includes(method) ? method : null;
-  pick("look-blending").hidden = over === null;
-  pick("look-shown").textContent = over === null ? "" : before ? words.before : words.after(method);
-  pick("look-note").hidden = wanted === method;
-  pick("look-note").textContent = wanted !== method ? `${title(wanted)}'s result on this case was not kept: this picture is the case without it. The scores below are the method's.` : "";
-  // the annotations: the base image's in green; in red the moving image's before registration, and after a method the
-  // labels it gives: carried by its field, or its segmentation (landmarks: the base image's only after a method)
-  const carried = !before && images.carried.includes(method);
-  const labels = on ? [["fixed", "labels_fixed"], ...(before ? [["moving", "labels_moving"]] : carried ? [["moving", `labels_${method}`]] : [])]
-    .filter(([side, file]) => file === `labels_${method}` || images.labels.includes(side)) : [];
-  const points = on ? images.points.filter(side => before || side === "fixed") : [];
-  const root = `previews/${dataset}/${pair.replaceAll("/", "__")}/`;
-  await draw(set, {base: {url: root + "fixed.nii.gz"}, over: over ? {url: root + over + ".nii.gz"} : null,
-    labels: labels.map(([side, file]) => [side, {url: root + file + ".nii.gz"}]), points: points.map(side => [side, {url: `${root}points_${side}.nii.gz`}])},
-    words, method, before, carried, images.labels.length + images.points.length > 0,
-    set.task === "registration" && !before && !carried && images.labels.includes("moving"), turn);
+  askToken("The images of a case are not on this site.");
 }
 
 // The case read live from Hugging Face, and a method's field from fidopt-results when that row has one.
@@ -452,13 +439,6 @@ async function showLive(dataset, pair, wanted, words, turn) {
       throw error;
     }
     if (!volumes) { clearView(); pick("look-note").textContent = "This case is not in the private copy on Hugging Face: a dataset under unclear or no-derivatives terms, or with a test set over 20 GB, stays on the reference machine."; return; }
-    const images = kept(dataset, pair);  // a local build's preview of the method, when Hugging Face has no field for it
-    if (!before && !volumes.over && images?.images.includes(wanted)) {
-      const root = `previews/${dataset}/${pair.replaceAll("/", "__")}/`;
-      volumes.over = {url: root + wanted + ".nii.gz"};
-      if (on && images.carried.includes(wanted)) { volumes.labels.push(["moving", {url: `${root}labels_${wanted}.nii.gz`}]); volumes.carried = true; }
-      volumes.result = true;
-    }
     const shownBefore = before && !!volumes.over, refining = volumes.refine;
     pick("look-blending").hidden = !volumes.over;
     pick("look-shown").textContent = !volumes.over ? "" : shownBefore ? words.before : words.after(wanted);

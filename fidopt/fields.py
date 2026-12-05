@@ -41,8 +41,6 @@ def read(path, fixed, coarse: bool = False) -> sitk.Image:
     return sitk.Cast(field, sitk.sitkVectorFloat32)
 
 
-
-
 def zero(fixed: sitk.Image) -> sitk.Image:
     field = sitk.Image(fixed.GetSize(), sitk.sitkVectorFloat32, fixed.GetDimension())
     field.CopyInformation(fixed)
@@ -58,10 +56,6 @@ def from_voxels(displacement: np.ndarray, fixed: sitk.Image) -> sitk.Image:
     field = sitk.GetImageFromArray(array, isVector=True)
     field.CopyInformation(fixed)
     return field
-
-
-
-
 
 
 def grey(image: sitk.Image) -> sitk.Image:
