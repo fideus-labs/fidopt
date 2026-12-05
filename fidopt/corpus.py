@@ -102,6 +102,8 @@ def descriptor(dataset: str) -> dict:
         info.setdefault("spdx", source.get("spdx", "NOASSERTION"))
         if "images" in spec and "labels" not in spec:  # its main labels; a synthesis segments both images itself
             info.setdefault("truth", {}).setdefault("labels", source.get("truth", {}).get("labels", {}))
+    if task(info) == "segmentation":  # a structure not produced has no distance: ranked, HD95 would reward leaving it out
+        info["unranked"] = sorted({*info.get("unranked", ()), "hd95"})
     return info
 
 
