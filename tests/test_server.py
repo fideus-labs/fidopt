@@ -83,7 +83,7 @@ def test_a_zero_field_through_the_server_is_the_repositorys_line(monkeypatch):
         line = submit.submit("zero", "Reg", root / "fields", "http://testserver", session=client, wait=0.05)
         for key in ("dice", "hd95", "tre", "sdlogj", "folds"):
             assert abs(line[key] - local[key]) < 1e-6, (key, line[key], local[key])
-        assert line["cases"] == 2 and line["failed"] == 0 and "rows" not in line  # a line, never a case's score
+        assert line["cases"] == 2 and line["failed"] == 0 and "rows" not in line and not any(k.startswith("_") for k in line)  # never a case's score
         entry = server.log()[-1]
         assert entry["account"] == "alice" and entry["method"] == "zero" and len(entry["files"]) == client.puts
         assert not any((root / "server" / "submissions" / entry["id"] / "stores").glob("*"))  # the fields deleted once scored
@@ -135,6 +135,29 @@ def test_the_fourth_submission_in_thirty_days_is_refused_and_a_restart_reopens(m
         restarted = TestClient(server.app())
         status = restarted.get(f"/submissions/{opened['id']}", headers=headers).json()
         assert status["status"] == "open" and status["received"] and len(server.log()) == 4
+
+        # a submission being scored holds its place: two scored and one scoring leave none
+        (root / "server" / "log.jsonl").write_text("".join(json.dumps({"account": "alice", "dataset": "Reg", "time": now.isoformat()}) + "\n" for _ in range(2)))
+        record.save({**record.record, "status": "scoring"})
+        assert server.scored_lately("alice", "Reg", now) == 3
+
+
+def test_a_store_is_read_only_as_submit_writes_it_and_on_its_cases_grid():
+    """A codec submit does not use is refused before a byte is decoded (one could unpickle the sender's code); a
+    result off the case's grid is refused, as fidopt score refuses it."""
+    with corpus_of_two_pairs() as (root, _), tempfile.TemporaryDirectory() as scratch:
+        case = corpus.cases("Reg")[0]
+        local = submit.store(root / "fields" / "c1.nii.gz", Path(scratch) / "c1.zarr")
+        assert server.result_of(case, local).GetSize() == sitk.ReadImage(str(root / "fields" / "c1.nii.gz")).GetSize()
+        meta = json.loads((local / "zarr.json").read_text())
+        (local / "zarr.json").write_text(json.dumps({**meta, "codecs": [{"name": "numcodecs.pickle"}]}))
+        with pytest.raises(ValueError, match="Zarr v3"):
+            server.result_of(case, local)
+        moved = sitk.ReadImage(str(root / "fields" / "c1.nii.gz"))
+        moved.SetOrigin([o + 100 for o in moved.GetOrigin()])
+        sitk.WriteImage(moved, f"{scratch}/moved.nii.gz")
+        with pytest.raises(ValueError, match="origin"):
+            server.result_of(case, submit.store(Path(f"{scratch}/moved.nii.gz"), Path(scratch) / "moved.zarr"))
 
 
 def test_a_field_is_sent_within_its_tolerance():
@@ -232,3 +255,9 @@ def test_a_label_map_and_a_synthetic_image_are_sent_without_loss():
             sitk.WriteImage(wrong, f"{scratch}/{refused}")  # a MetaImage keeps an infinity a NIfTI file may not
             with pytest.raises(SystemExit):
                 submit.store(Path(f"{scratch}/{refused}"), Path(scratch) / "refused.zarr", "segmentation")
+
+
+def test_a_server_that_does_not_answer_is_said_so():
+    import requests
+    with pytest.raises(SystemExit, match="does not answer"):
+        submit._call(requests.Session(), "get", "http://127.0.0.1:9/datasets")  # nothing listens there

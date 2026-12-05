@@ -35,6 +35,11 @@ from .corpus import REPOSITORY, RESULTS, cases, datasets, descriptor, label_map_
 CAP, WINDOW = 3, datetime.timedelta(days=30)
 _STORE_FILE = re.compile(r"^(?P<case>[^/]+)\.zarr/(?P<rest>[A-Za-z0-9_./-]+)$")
 _scoring = threading.Lock()  # one evaluation at a time: it holds the machine
+_accepting = threading.Lock()  # a quota read and its reservation, one request at a time
+#: What a store may be, as submit.py writes it: a Zarr v3 array of numbers, through these codecs only (a codec that
+#: unpickles would run the sender's code here)
+DTYPES = {"int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64", "float32", "float64"}
+CODECS = {"bytes", "zstd", "numcodecs.zfpy"}
 
 
 def root() -> Path:
@@ -56,9 +61,11 @@ def log() -> list[dict]:
 
 
 def scored_lately(who: str, dataset: str, now: datetime.datetime) -> int:
-    """How many of the account's submissions on the dataset were scored in the window."""
+    """How many of the account's submissions on the dataset were scored in the window, or are being scored."""
+    scoring = [json.loads(p.read_text()) for p in (root() / "submissions").glob("*/submission.json")]
     return sum(1 for entry in log() if entry["account"] == who and entry["dataset"] == dataset
-               and now - datetime.datetime.fromisoformat(entry["time"]) < WINDOW)
+               and now - datetime.datetime.fromisoformat(entry["time"]) < WINDOW) + \
+        sum(1 for r in scoring if r["status"] == "scoring" and r["account"] == who and r["dataset"] == dataset)
 
 
 class Submission:
@@ -95,23 +102,32 @@ def reopen_interrupted() -> None:
 
 def result_of(case, path: Path) -> sitk.Image:
     """The result a store holds, on its case's grid: a field on the fixed grid, components last; a label map of whole
-    numbers or a synthetic image on the case image's grid."""
+    numbers or a synthetic image on the case image's grid. The store's attributes say its grid (spacing, origin,
+    direction), held to the case's as fidopt score holds a file."""
     import zarr
 
     from . import store
+    from .run import _off_grid
 
     kind = task(descriptor(case.dataset))
-    stored = zarr.open_array(str(path), mode="r")
+    meta = json.loads((path / "zarr.json").read_text())
+    if (meta.get("zarr_format") != 3 or meta.get("node_type") != "array" or meta.get("data_type") not in DTYPES
+            or not {c.get("name") for c in meta.get("codecs", [])} <= CODECS):
+        raise ValueError(f"{case.name}: a Zarr v3 array of numbers, as fidopt submit writes it, is expected")
+    stored = zarr.open_array(str(path), mode="r", zarr_format=3)
     array = np.asarray(stored[:])
     reader = store.geometry(case.fixed if kind == "registration" else case.image)
     expected = (*reader.GetSize()[::-1], *([reader.GetDimension()] if kind == "registration" else []))
     if array.shape != expected:
         raise ValueError(f"{case.name}: a {RESULTS[kind]} of shape {expected} (the case's grid"
                          f"{', components last' if kind == 'registration' else ''}) is expected, got {array.shape}")
-    spacing = stored.attrs.get("spacing")
-    if kind != "registration" and (spacing is None or not np.allclose(spacing, reader.GetSpacing(), rtol=1e-4)):
-        raise ValueError(f"{case.name}: a {RESULTS[kind]} on the image's grid is expected, spacing {tuple(reader.GetSpacing())}, "
-                         f"got {spacing}")
+    grid = [stored.attrs.get(k) for k in ("spacing", "origin", "direction")]
+    if None in grid:
+        raise ValueError(f"{case.name}: the store's attributes say its grid: spacing, origin, direction (fidopt submit)")
+    sent = sitk.Image(reader.GetSize(), sitk.sitkUInt8)
+    sent.SetSpacing(grid[0]), sent.SetOrigin(grid[1]), sent.SetDirection(grid[2])
+    if off := _off_grid(sent, reader, f"the {RESULTS[kind]}"):
+        raise ValueError(f"{case.name}: {off}")
     if kind == "segmentation" and (flaw := label_map_flaw(array) if np.issubdtype(array.dtype, np.integer) else
                                    f"it holds {array.dtype}, not whole numbers"):
         raise ValueError(f"{case.name}: not a label map, {flaw}")
@@ -178,7 +194,7 @@ def score(identifier: str, gpu: str = "cpu") -> None:
                 os.environ.pop("FIDOPT_RESULTS") if previous is None else os.environ.update(FIDOPT_RESULTS=previous)
             # the line as the boards make it: a failed registration counted as unregistered against the repository's zero
             # field, a failed segmentation as an empty map
-            line = tables.line(record["dataset"], record["method"], {row["case"]: row for row in rows})
+            line = tables.public(tables.line(record["dataset"], record["method"], {row["case"]: row for row in rows}))
         except (ValueError, RuntimeError, OSError) as error:
             submission.save({**record, "status": "open", "error": str(error)[-500:]})
             return
@@ -273,10 +289,11 @@ def app(gpu: str = "cpu"):
         missing = [c.slug for c in cases(record["dataset"]) if not (submission.stores / f"{c.slug}.zarr" / "zarr.json").exists()]
         if missing:
             raise HTTPException(422, f"Cases not received yet: {', '.join(missing)}.")
-        if scored_lately(who, record["dataset"], datetime.datetime.now(datetime.UTC)) >= CAP:
-            raise HTTPException(429, f"{CAP} submissions on {record['dataset']} in {WINDOW.days} days already: the next one opens"
-                                " when the oldest leaves the window.")
-        submission.save({**record, "status": "scoring", "error": None})
+        with _accepting:  # the place is taken before another request counts them
+            if scored_lately(who, record["dataset"], datetime.datetime.now(datetime.UTC)) >= CAP:
+                raise HTTPException(429, f"{CAP} submissions on {record['dataset']} in {WINDOW.days} days already: the next"
+                                    " one opens when the oldest leaves the window.")
+            submission.save({**record, "status": "scoring", "error": None})
         threading.Thread(target=score, args=(identifier, gpu), daemon=True).start()
         return {"status": "scoring"}
 
