@@ -1431,6 +1431,8 @@ def test_a_board_ranks_on_what_the_methods_did():
     assert "rank" not in copy[("copy", "m")] and copy[("b", "m")]["rank"] == 1
     part = board({("a", "m"): {"dice": 0.9, "coverage": [2, 3]}, ("b", "m"): {"dice": 0.7}})
     assert "rank" not in part[("a", "m")] and part[("b", "m")]["rank"] == 1
+    # a structure a method leaves out has no distance: a segmentation's HD95 is shown, never ranked
+    assert "hd95" in corpus.descriptor("CTORG")["unranked"] and "hd95" not in corpus.descriptor("L2R_AbdomenCTCT").get("unranked", [])
 
 
 def test_a_failed_registration_never_helps_its_line():
