@@ -29,9 +29,7 @@ rotation and a translation, so the transform is a translation or a rigid one, ne
                            correlation say nothing of where it sits
 
 The modes some builds still hold until their datasets move to elastix: "ants" (ANTs' rigid stage on mutual
-information), "landmarks" and "landmarks-translation" (least squares on the landmark pairs), "labels" (least squares on
-the centroids of the labels both images hold), "centre" (the centres of label 1 together); their affine forms are
-refused. A transform is computed once and is then part of the repository: building again gives the same files.
+information), and "landmarks" (least squares on the landmark pairs), which the tests use; an affine form is refused. A transform is computed once and is then part of the repository: building again gives the same files.
 
 The start is then held against the truth once (check), on the case as kept: where it leaves the points the truth pairs
 far apart from where their own translation leaves them (FAR), it is redone, elastix rigid from that translation, in
@@ -81,9 +79,7 @@ def _mask(mask: sitk.Image, image_path: Path, destination: Path) -> None:
     """A 0/1 mask on its image's grid: the image's geometry when the two arrays have one size (some masks carry a
     header a fraction of a millimetre off their image's, which tools that multiply the two refuse), nearest neighbour
     otherwise."""
-    reader = sitk.ImageFileReader()
-    reader.SetFileName(str(image_path))
-    reader.ReadImageInformation()
+    reader = store.geometry(image_path)
     if mask.GetSize() == reader.GetSize():
         mask.SetOrigin(reader.GetOrigin()), mask.SetSpacing(reader.GetSpacing()), mask.SetDirection(reader.GetDirection())
     else:
@@ -95,9 +91,7 @@ def _landmarks(source: Path, image_path: Path, destination: Path, spec: dict) ->
     """One x,y,z row a point (x,y on a 2D image), in mm along the world (LPS) axes. Voxel coordinates go through their
     own image's geometry; ``skip_columns`` drops leading columns (a rank), since a rank read as a coordinate raises
     nothing."""
-    reader = sitk.ImageFileReader()
-    reader.SetFileName(str(image_path))
-    reader.ReadImageInformation()
+    reader = store.geometry(image_path)
     n, points = reader.GetDimension(), []
     for line in source.read_text().splitlines():
         parts = line.strip().replace(",", " ").replace(";", " ").split()[spec.get("skip_columns", 0):]
@@ -143,14 +137,11 @@ def build_case(layout: dict, source: Path, destination: Path) -> None:
             print(f"{destination.name}: no {side} landmarks in the source")
 
 
-def least_squares(x: np.ndarray, y: np.ndarray, affine: bool = False) -> sitk.Transform:
-    """The rigid transform T that brings the points x closest to the points y (Kabsch), or the affine one: y ~ T(x)."""
+def least_squares(x: np.ndarray, y: np.ndarray) -> sitk.Transform:
+    """The rigid transform T that brings the points x closest to the points y (Kabsch): y ~ T(x)."""
     centre_x, centre_y, n = x.mean(0), y.mean(0), x.shape[1]
-    if affine:
-        matrix = np.linalg.lstsq(x - centre_x, y - centre_y, rcond=None)[0].T
-    else:
-        u, _, vt = np.linalg.svd((x - centre_x).T @ (y - centre_y))
-        matrix = vt.T @ np.diag([1] * (n - 1) + [np.sign(np.linalg.det(vt.T @ u.T))]) @ u.T  # a rotation, never a reflection
+    u, _, vt = np.linalg.svd((x - centre_x).T @ (y - centre_y))
+    matrix = vt.T @ np.diag([1] * (n - 1) + [np.sign(np.linalg.det(vt.T @ u.T))]) @ u.T  # a rotation, never a reflection
     transform = sitk.AffineTransform(n)
     transform.SetMatrix(matrix.ravel().tolist())
     transform.SetTranslation((centre_y - matrix @ centre_x).tolist())
@@ -210,15 +201,11 @@ def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform
             sitk.WriteTransform(sitk.TranslationTransform(images[0].GetDimension(), (centre(images[1]) - centre(images[0])).tolist()), str(path))
         elif how.startswith("elastix"):
             sitk.WriteTransform(_elastix_alignment(folder / "fixed.nii.gz", folder / "moving.nii.gz", how, info["modalities"]), str(path))
-        elif how.startswith("landmarks"):
+        elif how == "landmarks":
             x, y = (np.loadtxt(folder / "truth" / f"{side}_landmarks.csv", delimiter=",", ndmin=2) for side in ("fixed", "moving"))
-            sitk.WriteTransform(sitk.TranslationTransform(x.shape[1], (y.mean(0) - x.mean(0)).tolist()) if how == "landmarks-translation" else
-                                least_squares(x, y, how.endswith("-affine")), str(path))
-        else:  # "labels", "centre"
-            x, y = (_centroids(folder / "truth" / f"{side}_labels.nii.gz") for side in ("fixed", "moving"))
-            both = sorted(x.keys() & y.keys())
-            sitk.WriteTransform(sitk.TranslationTransform(len(x[1]), (y[1] - x[1]).tolist()) if how == "centre" else
-                                least_squares(np.array([x[k] for k in both]), np.array([y[k] for k in both]), how.endswith("-affine")), str(path))
+            sitk.WriteTransform(least_squares(x, y), str(path))
+        else:
+            raise SystemExit(f"{dataset}: no alignment '{how}' (build.py's docstring lists them)")
     return sitk.ReadTransform(str(path))  # always the file's own digits, also right after computing it
 
 
@@ -527,8 +514,8 @@ def place(folder: Path, transform: sitk.Transform) -> None:
     direction moved so that what sat at y sits at T^-1(y); a landmark y of the old one sits at T^-1(y). Nothing is
     resampled: a store has only its stated geometry rewritten (large.place)."""
     stored = (folder / f"moving{store.SUFFIX}").exists()
-    # ponytail: headers then landmarks, not one atomic step; an interruption between them leaves the case half placed
-    # (check-start would then place its images again): rebuild the case if a placement ever stops midway
+    # ponytail: headers then landmarks, not one atomic step; an interruption between them leaves the case half placed:
+    # rebuild the case if a placement ever stops midway
     for path in [folder / f"moving{store.SUFFIX if stored else '.nii.gz'}", *_moving_maps(folder, store.SUFFIX if stored else ".nii.gz")]:
         if stored:
             from . import large
@@ -617,29 +604,18 @@ def checked(folder: Path, modalities: list[str]) -> dict:
     return record
 
 
-def check(dataset: str, name: str, folder: Path, fresh: bool = True) -> dict:
-    """The case's start held against its truth (checked) once, the record kept beside the starts in
-    alignment/checked.json, and its correction placed as the start was (place). A case built before its check
-    (``fresh`` false) is corrected only while its points still sit where the recorded start left them: never twice,
-    and also on a copy built before a record made elsewhere."""
+def check(dataset: str, name: str, folder: Path) -> dict:
+    """The case's start, as just built, held against its truth (checked) once, the record kept beside the starts in
+    alignment/checked.json, and its correction placed as the start was (place)."""
     path = _kept(dataset) / "checked.json"
     records = json.loads(path.read_text()) if path.exists() else {}
-    if new := name not in records:
+    if name not in records:
         records[name] = checked(folder, descriptor(dataset)["modalities"])
         path.parent.mkdir(exist_ok=True)
         path.write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
     record = records[name]
     if not (correction := record.get("correction")):
         return record
-    if not (fresh or new):
-        found = _points(folder)
-        if found is None or found[0] != record["points"] or len(found[1]) != record["count"]:
-            raise SystemExit(f"{dataset}/{name}: its truth no longer gives the points its record was made from")
-        now = _apart(*found[1:])
-        if min(abs(now - record["start"]), abs(now - record["corrected"])) > 0.1:
-            raise SystemExit(f"{dataset}/{name}: its points sit neither at its recorded start nor at its correction")
-        if abs(now - record["start"]) > abs(now - record["corrected"]):
-            return record  # already corrected
     n = {2: 2, 3: 3, 6: 2, 12: 3}[len(correction)]  # a translation, or a rigid transform's matrix then translation
     transform = sitk.TranslationTransform(n) if len(correction) == n else sitk.AffineTransform(n)
     transform.SetParameters(correction)
@@ -827,19 +803,6 @@ def record_checksums(dataset: str, dev: bool = False) -> None:
     path.write_text(json.dumps(checksums(dataset, descriptor(dataset)[key]), indent=1, sort_keys=True) + "\n")
     if dev:
         record_fingerprints(dataset)
-
-
-def convert(dataset: str, dev: bool = False) -> None:
-    """The dataset's cases (the test cases, or the development cases) of a corpus built as NIfTI rewritten as
-    OME-Zarr in place: each image as its store, removed once the store reads back as the same image, voxel for
-    voxel. The results scored on the NIfTI copy stand: nothing a method reads or is scored against has changed."""
-    info = descriptor(dataset)
-    if "from" in info:
-        print(f"{dataset} takes its cases from {info['from']['dataset']}: nothing to convert")
-        return
-    for name in info["development" if dev else "cases"]:
-        written = store.convert(root() / dataset / name)
-        print(f"{dataset}/{name}: {len(written)} image{'s' if len(written) != 1 else ''} converted", flush=True)
 
 
 def build(dataset: str, source: Path, names: list[str] | None, record: bool, layout: dict | None = None,

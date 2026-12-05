@@ -260,10 +260,9 @@ Optional keys:
   as two specimens: elastix rigid from each of the 24 axis-aligned rotations of the moving image, the run kept whose
   densest tenth of each body overlaps most. The build writes the start into the moving image's header; nothing is
   resampled. It then holds the start against the truth and redoes it from the truth's translation where it is far
-  (PROTOCOL.md, "Alignment"); `datasets/<Name>/alignment/checked.json` keeps each pair's verdict. `fidopt check-start`
-  does the same for pairs built before the check, with `--record` for their new checksums. A row keeps the build of its
-  case, so the rows of a redone pair no longer stand: until every method, `identity` included, is run on it again and
-  the results published, a board shows them beside rows from the new start.
+  (PROTOCOL.md, "Alignment"); `datasets/<Name>/alignment/checked.json` keeps each pair's verdict. A row keeps the build of its
+  case, so the rows of a redone pair no longer stand: a board leaves them out, its lines shown incomplete, and
+  `fidopt publish` refuses them, until every method, `identity` included, is run on it again.
 - **Derived datasets.** `"from": {"dataset": "AMOS_CTCT", "images": ["fixed", "moving"]}` makes each image of a
   registration pair a segmentation case, named `<pair>/<side>`, with no file copied; `"labels": "<set>"` takes the
   source's other label set. `"from": {"dataset": ..., "source": "moving", "target": "fixed"}` makes each pair a
@@ -324,8 +323,7 @@ $FIDOPT_DATA/<dataset>/<case>/
     truth/                                       labels, landmarks (CSV), the synthesis target: read by the scorer only
 ```
 
-A copy built as NIfTI before the move to OME-Zarr converts in place with `fidopt convert <name> --record` (and
-`--dev`); `fidopt build --nifti` still writes NIfTI.
+`fidopt build --nifti` writes NIfTI instead of OME-Zarr.
 
 ### The private copy
 

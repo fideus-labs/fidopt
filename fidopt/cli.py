@@ -176,17 +176,6 @@ def main() -> None:
                         "otherwise given with a warning (the descriptor's shared_subjects)")
     p.add_argument("--nifti", action="store_true", help="leave the images as NIfTI instead of writing their OME-Zarr stores")
 
-    p = commands.add_parser("convert", help="Rewrite a dataset built as NIfTI as OME-Zarr, in place, each image checked.")
-    p.add_argument("dataset", nargs="+", type=dataset_name, metavar="DATASET")
-    p.add_argument("--record", action="store_true", help="write the dataset's checksums into the repository")
-    p.add_argument("--dev", action="store_true", help="the dataset's development pairs instead, in $FIDOPT_DEV")
-
-    p = commands.add_parser("check-start", help="Hold the start of a dataset's built pairs against their truth, in place: each "
-                                                 "pair checked once, its start redone from the truth's translation where it is far from it.")
-    p.add_argument("dataset", nargs="+", type=dataset_name, metavar="DATASET")
-    p.add_argument("--record", action="store_true", help="write the dataset's checksums into the repository")
-    p.add_argument("--dev", action="store_true", help="the dataset's development pairs instead, in $FIDOPT_DEV")
-
     p = commands.add_parser("draw", help="Draw a dataset's test cases with its descriptor's seed, and write them into it.")
     p.add_argument("dataset", type=dataset_name, metavar="DATASET")
     p.add_argument("--from", dest="source", type=Path, required=True, help="the folder that holds one folder per case")
@@ -204,7 +193,6 @@ def main() -> None:
                           help="also inspect each scored output with KonfAI Scout (anthropic, openai, claude-code, codex or mock, "
                                "the model after a colon); the reports go beside the rows, a test case's without its truth")
     scouting.add_argument("--scout-allow-cloud", action="store_true", help="let Scout send images of the cases to a cloud API (refused otherwise)")
-    scouting.add_argument("--scout-max-calls", type=int, default=40, help="the calls an inspection may make to explore (default: 40)")
     scouting.add_argument("--scout-base-url", help="an OpenAI-compatible server for --scout openai (a local vision model)")
 
     p = commands.add_parser("run", help="Run a method on a dataset's cases and score it.", parents=[scouting])
@@ -214,8 +202,6 @@ def main() -> None:
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--machine", default=machine, help=f"results/<machine>/ (default: $FIDOPT_MACHINE, else the folder whose machine.json lists this host, else {machine})")
     p.add_argument("--timeout", type=float, default=3600, help="seconds a case may take (default: 3600)")
-    p.add_argument("--images", action="store_true",
-                   help="also run again the cases whose preview image is missing in $FIDOPT_PREVIEWS, and replace their row")
     p.add_argument("--app", action="store_true",
                    help='run its KonfAI app even while its method.json says "adapter": true, to hold the app to the '
                         "adapter's rows (with a $FIDOPT_RESULTS of its own)")
@@ -226,7 +212,7 @@ def main() -> None:
     p = commands.add_parser("submit", help="Send results to a scoring server for a test line (submit.py).")
     p.add_argument("method", help="the name of the method on the boards")
     p.add_argument("dataset", type=dataset_name, metavar="DATASET")
-    p.add_argument("--outputs", "--fields", dest="fields", type=Path, required=True,
+    p.add_argument("--outputs", dest="fields", type=Path, required=True,
                    help="the folder that holds one <case>.nii.gz a test case: a field in mm, a label map in the dataset's "
                         "label ids, or a synthetic image")
     p.add_argument("--server", default="http://127.0.0.1:8000", help="the scoring server (default: %(default)s)")
@@ -240,7 +226,7 @@ def main() -> None:
     p = commands.add_parser("score", help="Score results computed elsewhere, one file a case: accuracy only, results/submitted/.")
     p.add_argument("name", help="the name of the method on the boards")
     p.add_argument("dataset", type=dataset_name, metavar="DATASET")
-    p.add_argument("--outputs", "--fields", dest="fields", type=Path, required=True,
+    p.add_argument("--outputs", dest="fields", type=Path, required=True,
                    help="the folder that holds one <case>.nii.gz a case: a field in mm, a label map in the dataset's "
                         "label ids, or a synthetic image; every case is scored again")
     p.add_argument("--voxels", action="store_true",
@@ -301,13 +287,12 @@ def main() -> None:
 
     p = commands.add_parser("site", help="Write the boards as a static site.")
     p.add_argument("out", type=Path, help="the folder to write index.html into")
-    p.add_argument("--serve", type=int, metavar="PORT", help="then serve it on http://127.0.0.1:PORT until interrupted")
 
     a = parser.parse_args()
     scout = None
     if getattr(a, "scout", None):
         from .scout import config
-        scout = config(a.scout, a.scout_allow_cloud, a.scout_max_calls, a.scout_base_url)
+        scout = config(a.scout, a.scout_allow_cloud, base_url=a.scout_base_url)
     if a.command == "datasets":
         from .corpus import descriptor, task
         listed = [{"name": name, "task": task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
@@ -357,37 +342,6 @@ def main() -> None:
             keep(a.dataset, names)
         else:
             build(a.dataset, a.source, names, a.record, layout, a.dev, a.nifti)
-    elif a.command == "convert":
-        from .build import convert, record_checksums
-        if a.dev:
-            from .tune import development
-            os.environ["FIDOPT_DATA"] = str(development())
-        for dataset in a.dataset:
-            convert(dataset, a.dev)
-            if a.record:
-                record_checksums(dataset, a.dev)
-    elif a.command == "check-start":
-        from .build import check, record_checksums
-        from .corpus import descriptor, root, task
-        from .tune import development, pairs_of
-        if a.dev:
-            os.environ["FIDOPT_DATA"] = str(development())
-        for dataset in a.dataset:
-            info = descriptor(dataset)
-            if task(info) != "registration" or info.get("aligned", True) or "from" in info:
-                print(f"{dataset}: no start of the corpus to check")
-                continue
-            absent = []
-            for name in pairs_of(dataset) if a.dev else info["cases"]:
-                if not (root() / dataset / name / "truth").exists():  # not built here: nothing to check, nothing recorded
-                    print(f"{dataset}/{name}: not built", flush=True)
-                    absent.append(name)
-                    continue
-                print(f"{dataset}/{name}: {json.dumps(check(dataset, name, root() / dataset / name, fresh=False))}", flush=True)
-            if a.record and (missing := [n for n in absent if n in info["development" if a.dev else "cases"]]):
-                print(f"{dataset}: checksums not recorded, {len(missing)} of its cases are not built here")
-            elif a.record:
-                record_checksums(dataset, a.dev)
     elif a.command == "compare":
         from .compare import compare
         sys.exit(0 if compare(a.reference, a.candidate, a.on[0], a.on[1:] or None, a.gpu, a.tolerance, a.repeat, a.streaming,
@@ -422,7 +376,7 @@ def main() -> None:
             from .tune import warn_exposed
             warn_exposed(a.dataset)
         failed_everywhere(run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
-                              images=a.images, scout=scout, again=a.dev), cases)  # a development run scores the method as it is now
+                              scout=scout, again=a.dev), cases)  # a development run scores the method as it is now
         if a.dev:
             from . import tables
             tables.show(a.dataset, dev=True)
@@ -484,13 +438,6 @@ def main() -> None:
     elif a.command == "site":
         from .site import build
         print(build(a.out), flush=True)
-        if a.serve:
-            import functools
-            import http.server
-            handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(a.out))
-            with http.server.ThreadingHTTPServer(("127.0.0.1", a.serve), handler) as server:
-                print(f"http://127.0.0.1:{a.serve}", flush=True)
-                server.serve_forever()
     elif a.command == "check":
         from .check import check, check_on
         sys.exit(0 if (check_on(a.method, *a.on, a.gpu) if a.on else check(a.method, a.gpu)) else 1)

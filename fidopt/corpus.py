@@ -57,6 +57,11 @@ LICENCES = {"CC0-1.0", "PDDL-1.0", "CC-BY-2.0", "CC-BY-2.5", "CC-BY-3.0", "CC-BY
 METHOD_LICENCES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "CC0-1.0", "Unlicense"}
 
 
+def open_terms(spdx: str) -> bool:
+    """Is every part of an SPDX expression (its parts joined by AND) a licence of LICENCES?"""
+    return all(part.strip() in LICENCES for part in spdx.split(" AND "))
+
+
 def apart_reason(info: dict) -> str | None:
     """Why a method (its method.json) is shown apart, ranked nowhere, or None when it is ranked: its code and weights
     (``licence``) under a licence outside METHOD_LICENCES, or weights learnt from data (``training_licence``, an SPDX
@@ -64,7 +69,7 @@ def apart_reason(info: dict) -> str | None:
     if info.get("licence") not in METHOD_LICENCES:
         return info.get("licence", "")
     data = info.get("training_licence")
-    if data and not all(part.strip() in LICENCES for part in data.split(" AND ")):
+    if data and not open_terms(data):
         return f"trained on {data} data"
     return None
 
@@ -103,7 +108,7 @@ def descriptor(dataset: str) -> dict:
 def admitted(dataset: str) -> bool:
     """Does the dataset's licence admit it to the official leaderboards? ``spdx`` in its descriptor is an SPDX
     expression, its parts joined by AND when images and annotations differ: every part must be an admitted licence."""
-    return all(part.strip() in LICENCES for part in descriptor(dataset).get("spdx", "NOASSERTION").split(" AND "))
+    return open_terms(descriptor(dataset).get("spdx", "NOASSERTION"))
 
 
 def task(info: dict) -> str:
