@@ -165,13 +165,15 @@ of its descriptor); for synthesis the synthetic image, in the target modality's 
 image are on the case image's grid.
 
 ```bash
-fidopt score my_method Lung250M --outputs /path/to/fields           # fields, in millimetres
-fidopt score my_method L2R_OASIS --outputs /path/to/disp --voxels   # Learn2Reg displacements, in voxels
-fidopt score my_method ACDC_Seg --outputs /path/to/maps --dev       # the development cases, as often as needed
+fidopt score my_method L2R_ThoraxCBCT --outputs /path/to/fields --dev          # fields, in millimetres
+fidopt score my_method L2R_ThoraxCBCT --outputs /path/to/disp --voxels --dev   # Learn2Reg displacements, in voxels
+fidopt score my_method ACDC_Seg --outputs /path/to/maps --dev                  # label maps
 ```
 
-`fidopt score` reads the truth of the cases from your copy of the corpus and scores every case again each time. The
-rows go to `results/submitted/`, or to `$FIDOPT_DEV/results/submitted/` with `--dev`. They show accuracy only: time
+`fidopt score` reads the truth of the cases from your copy of the corpus and scores every case again each time, as
+often as needed. The rows go to `$FIDOPT_DEV/results/submitted/` with `--dev`; without it, to `results/submitted/`,
+the test cases scored against a truth you built yourself, a line for your own eyes: a test line is the server's
+(below). They show accuracy only: time
 and memory are measured only when the benchmark runs the method itself. On a large dataset a field is in
 millimetres, on a grid that covers the fixed image.
 
@@ -323,7 +325,9 @@ $FIDOPT_DATA/<dataset>/<case>/
     truth/                                       labels, landmarks (CSV), the synthesis target: read by the scorer only
 ```
 
-`fidopt build --nifti` writes NIfTI instead of OME-Zarr.
+To read a case outside fidopt, `fidopt.store.read(path)` gives it as a SimpleITK image, its geometry whole. An
+OME-Zarr reader alone gets the voxels and the spacing but not the rotation, which the `konfai` attribute holds: a
+result on that grid is off the case's, and refused. `fidopt build --nifti` writes NIfTI instead of OME-Zarr.
 
 ### The private copy
 
@@ -332,6 +336,21 @@ instead: `hf download fideus-labs/fidopt --repo-type dataset --local-dir corpus`
 `<dataset>/test/<case>/` and `<dataset>/development/<case>/`; a derived dataset's `SOURCE.md` points to its source,
 and a `PENDING.md` marks a split not uploaded. Link a split into `$FIDOPT_DATA/<dataset>` or `$FIDOPT_DEV/<dataset>`
 to use it. After building and verifying a dataset, `python datasets/upload_hf.py <name>` uploads both splits.
+
+## Where fidopt reads and writes
+
+| Variable | What it names |
+|---|---|
+| `FIDOPT_DATA` | the built corpus: the test cases, with their truth |
+| `FIDOPT_DEV` | the development cases (`fidopt get`, `--dev`), and their rows under `results/` |
+| `FIDOPT_TRAIN` | the cases a method may train on (`--train`) |
+| `FIDOPT_WORK` | scratch: downloads being prepared, a run's outputs and logs, the evaluation's workspace; the system's temporary folder unless set, often too small for 3D datasets |
+| `FIDOPT_RESULTS` | the rows `fidopt run` writes, `results/` of the repository unless set |
+| `FIDOPT_MACHINE` | the machine a run's rows are filed under, `results/<machine>/` |
+| `FIDOPT_APPS` | a folder of apps, run instead of the published app of the same name |
+| `FIDOPT_RESULT_IMAGES` | a folder `fidopt run` writes each result's image into, for the site's viewer |
+| `FIDOPT_SERVER` | the scoring server's own folder (`fidopt server`) |
+| `HF_TOKEN` | a Hugging Face token of a Fideus Labs member: the published scores (`fideus-labs/fidopt-results`), the apps of `fideus-labs/fidopt-*` and the corpus's copy are private; without it, the boards hold your own rows alone |
 
 ## Before a pull request
 
