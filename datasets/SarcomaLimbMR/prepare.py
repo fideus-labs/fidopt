@@ -1,6 +1,7 @@
 """Soft-tissue-Sarcoma: one folder a patient, from TCIA (doi.org/10.7937/K9/TCIA.2015.7GO2GSKS).
 
-    python prepare.py RAW OUT [STS_nnn ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Each of the 51 patients has one RT structure set drawn on its T2-weighted fat-saturated MR (RTstruct_T2FS, 26
 patients) or its STIR MR (RTstruct_STIR, 25), the contours of an expert radiation oncologist; the structure sets on
@@ -13,8 +14,8 @@ labels.nii.gz, on that grid: 1 GTV_Mass, the tumour without the oedema around it
 that oedema (drawn for 32 patients), adds to it. Each contour is filled on its slice at the voxel centres, the
 contours of one slice of a structure by the even-odd rule. No patient is dropped.
 
-The series come from TCIA's NBIA API, which needs no account, one folder a series in RAW; all 51 patients, or the ones
-named. Needs pydicom, SimpleITK, numpy and requests.
+The pool is the 51 patients, listed by TCIA's NBIA API. The series come from that API, which needs no account, one
+folder a series in RAW. Needs pydicom, SimpleITK, numpy and requests.
 """
 import json
 import sys
@@ -27,8 +28,6 @@ import SimpleITK as sitk
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import TCIA, tcia_series
-
-raw, out = Path(sys.argv[1]), Path(sys.argv[2])
 
 
 def fill(polygon: np.ndarray, mask: np.ndarray) -> None:
@@ -57,7 +56,15 @@ def mask(roi: pydicom.Dataset, image: sitk.Image) -> np.ndarray:
 with urllib.request.urlopen(f"{TCIA}getSeries?Collection=Soft-tissue-Sarcoma&Modality=RTSTRUCT&format=json", timeout=600) as response:
     drawn = {s["PatientID"]: s["SeriesInstanceUID"] for s in json.load(response) if s["SeriesDescription"] in ("RTstruct_T2FS", "RTstruct_STIR")}
 
-for patient in sys.argv[3:] or sorted(drawn):
+if sys.argv[1] == "--pool":
+    for patient in drawn:
+        (Path(sys.argv[2]) / patient).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads((Path(__file__).parent / "dataset.json").read_text())
+for patient in sys.argv[3:] or info["cases"] + info["development"]:
+    if patient not in drawn:
+        raise SystemExit(f"{patient}: not a patient of the collection (--pool)")
     rtstruct = pydicom.dcmread(next(tcia_series(raw, drawn[patient]).glob("*.dcm")))
     (uid,) = [s.SeriesInstanceUID for f in rtstruct.ReferencedFrameOfReferenceSequence
               for st in f.RTReferencedStudySequence for s in st.RTReferencedSeriesSequence]

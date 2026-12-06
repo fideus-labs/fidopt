@@ -1,12 +1,14 @@
 """Head Neck CBCT CT (HUST), CBCT to CT: one folder a patient, from the dataset's archive (Head-Neck-CBCT-CT.rar,
 406 MB, of zenodo.org/records/13231287).
 
-    python prepare.py https://zenodo.org/api/records/13231287/files/Head-Neck-CBCT-CT.rar/content OUT [CASE ...]
-    python prepare.py Head-Neck-CBCT-CT.rar OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The archive holds ct/<n>.nii.gz and cbct/<n>.nii.gz for 190 patients, n from 0 to 195 (52, 60, 76, 99, 120 and 149 are
-missing from both). Patient n is the case case<nnn>. The cases written are those with a transform in transforms/ (the
-descriptor's test and development cases), or the CASE arguments. Each folder holds:
+missing from both). Patient n is the case case<nnn>; the pool is the 190, as ../HNCBCTCT/source.json lists them. A case
+needs its transform in transforms/, which the descriptor's test and development cases have. A RAR cannot be read by
+ranges: the archive is downloaded whole to RAW/Head-Neck-CBCT-CT.rar when it is not there and checked against its MD5
+either way, and each member read against its size and sha256 (../HNCBCTCT/source.json). Each folder holds:
 
 - ct.nii.gz, the planning CT, copied byte for byte: the target, never resampled.
 - cbct.nii.gz, the first-day CBCT resampled onto the CT's grid through transforms/<case>.tfm.gz, by linear
@@ -60,22 +62,19 @@ def case(ct_bytes: bytes, cbct_bytes: bytes, transform_file: Path, folder: Path)
 
 
 if __name__ == "__main__":
-    from unrar.cffi import rarfile
-    out = Path(sys.argv[2])
     source = json.loads((HERE.parent / "HNCBCTCT" / "source.json").read_text())
-    if sys.argv[1].startswith("https://"):
-        if sys.argv[1] != source["archive"]["url"]:
-            raise ValueError("Only the pinned Zenodo source URL is accepted")
-        sys.path.insert(0, str(HERE.parent))
-        from fetch import download_file
-        path = download_file(out.parent / "raw" / "Head-Neck-CBCT-CT.rar", sys.argv[1], source["archive"]["md5"])
-    else:
-        path = Path(sys.argv[1])
-    with path.open("rb") as stream:
-        if path.stat().st_size != source["archive"]["size"] or hashlib.file_digest(stream, "md5").hexdigest() != source["archive"]["md5"]:
-            raise ValueError("HNCBCTCT source archive differs from pinned Zenodo record")
+    if sys.argv[1] == "--pool":
+        for name in source["files"]:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        sys.exit()
+    from unrar.cffi import rarfile
+    sys.path.insert(0, str(HERE.parent))
+    from fetch import download_file
+    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+    path = download_file(raw / "Head-Neck-CBCT-CT.rar", source["archive"]["url"], source["archive"]["md5"])
     archive = rarfile.RarFile(str(path))
-    wanted = set(sys.argv[3:]) or {p.name[:-len(".tfm.gz")] for p in (HERE / "transforms").glob("*.tfm.gz")}
+    info = json.loads((HERE / "dataset.json").read_text())
+    wanted = set(sys.argv[3:] or info["cases"] + info["development"])
     files = {}
     for item in archive.namelist():
         match = re.fullmatch(r"Head-Neck-CBCT-CT/(ct|cbct)/(\d+)\.nii\.gz", item)

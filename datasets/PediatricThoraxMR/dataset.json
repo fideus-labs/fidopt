@@ -11,7 +11,11 @@
  "split": "14 test children (10% of the 141) drawn with seed 2026, then 12 development children (10% of the 127 left): VGC264, VGC265 and VGC266 and the last nine of the seeded order. VGC548 and VGC352, whose labels hold stray slices, are kept out of development. One case a child.",
  "draw": {
   "seed": 2026,
-  "count": 14
+  "count": 14,
+  "held_out": [
+   "VGC352",
+   "VGC548"
+  ]
  },
  "development": [
   "VGC264",
@@ -84,6 +88,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed_MR.nii.gz",
    "moving": "moving_MR.nii.gz",

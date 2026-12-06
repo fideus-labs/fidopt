@@ -1,16 +1,16 @@
 """FIVES, colour photographs of the retina with their vessels drawn by hand: one folder an image, from the deposit's one
 archive on figshare (doi:10.6084/m9.figshare.19688169.v1, file 34969398).
 
-    python prepare.py --pool OUT [--training]      one empty folder an image of the provider's test split (or with
-                                                   --training its training split), for fidopt draw
-    python prepare.py SOURCE OUT [CASE ...]        the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is the archive, local or at its URL (https://ndownloader.figshare.com/files/34969398, which answers with a signed
-link valid ten seconds, asked again as it ages). From the URL only the members of the cases asked for are read, by range
-requests: the 200 test images fill the archive's first 431 MB. The archive is RAR 5, read with libarchive-c on
-libarchive 3, which checks each member against the CRC-32 of its header. The deposit carries no version but its file
-id: the CRC-32 of every member, read from the archive's headers on 2026-10-21, is pinned in source.json, and a member
-that differs stops the script.
+The archive is read from its URL (https://ndownloader.figshare.com/files/34969398, which answers with a signed link
+valid ten seconds, asked again as it ages), without an account, and nothing is kept in RAW: only the members of the
+cases asked for are read, by range requests; the 200 test images fill the archive's first 431 MB. The archive is RAR 5,
+read with libarchive-c on libarchive 3, which checks each member against the CRC-32 of its header. The deposit carries
+no version but its file id: the CRC-32 of every member, read from the archive's headers on 2026-10-21, is pinned in
+source.json, and a member that differs stops the script. The pool is the 800 images of both splits, listed in
+source.json.
 
 A case is named by its split and its file, test_<n>_<X> or train_<n>_<X>, X the diagnosis (A AMD, D diabetic
 retinopathy, G glaucoma, N normal); the numbers restart in each split, so test_1_A and train_1_A are two images.
@@ -19,7 +19,7 @@ image.nii.gz is the photograph as stored (Original/<n>_<X>.png, 2048 x 2048), in
 blue a pixel; the files give no pixel size, so its spacing is 1. labels.nii.gz is the provider's ground truth (Ground
 truth/<n>_<X>.png, three equal channels), 255 made label 1, retinal_vessel. A PNG stored as RGBA (test_28_A's ground
 truth) has an opaque alpha, dropped. Nothing else is changed.
-Needs libarchive-c, SimpleITK, numpy and Pillow, and requests for the URL.
+Needs libarchive-c, SimpleITK, numpy, Pillow and requests.
 """
 import io
 import json
@@ -28,7 +28,6 @@ import sys
 import zlib
 from pathlib import Path
 
-import libarchive
 import numpy as np
 import SimpleITK as sitk
 from PIL import Image
@@ -37,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import Remote
 
 HERE = Path(__file__).parent
+URL = "https://ndownloader.figshare.com/files/34969398"
 MEMBER = re.compile(r"FIVES A Fundus Image Dataset for AI-based Vessel Segmentation/(test|train)/(Original|Ground truth)/"
                     r"(\d+_[ADGN])\.png")
 
@@ -69,18 +69,18 @@ def write(case: str, photo: bytes, truth: bytes, out: Path) -> None:
 def main() -> None:
     pins = json.loads((HERE / "source.json").read_text())
     if sys.argv[1] == "--pool":
-        split = "train_" if "--training" in sys.argv else "test_"
         for case in pins:
-            if case.startswith(split):
-                (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+            (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
         return
-    source, out = sys.argv[1], Path(sys.argv[2])
+    import libarchive  # the cases only: the pool needs no archive
+
+    out = Path(sys.argv[2])
     info = json.loads((HERE / "dataset.json").read_text())
     wanted = set(sys.argv[3:] or info["cases"] + info["development"])
     if unknown := wanted - set(pins):
         raise SystemExit(f"not in source.json: {sorted(unknown)}")
-    archive = (libarchive.stream_reader(Remote(source, expires=7), block_size=1 << 16) if source.startswith("https://")
-               else libarchive.file_reader(source))  # 64 KB blocks: a member skipped costs one block, its header's
+    # 64 KB blocks: a member skipped costs one block, its header's
+    archive = libarchive.stream_reader(Remote(URL, expires=7), block_size=1 << 16)
     found = {}  # case -> {role: PNG}; the masks come before the photographs in the archive
     with archive as entries:
         for entry in entries:

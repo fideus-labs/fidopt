@@ -26,6 +26,12 @@
   "Nguyen_t1298_t0816",
   "Nguyen_t1368_t0742"
  ],
+ "shared_subjects": {
+  "cases": {
+   "ZM9624_t0656_t0806": "ZephIRWorm/ZM9624_t0095_t0000",
+   "ZM9624_t0800_t0098": "ZephIRWorm/ZM9624_t0095_t0000"
+  }
+ },
  "truth": {
   "landmarks": "the centres of the 178 neurons the recording tracks, each marked in both volumes of a pair: points a person placed in ZephIR's annotation interface, or results of the tracker that a person checked or corrected and took as their own",
   "quality": {

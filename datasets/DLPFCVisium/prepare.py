@@ -3,8 +3,8 @@ prefrontal cortex, the full-resolution H&E images from the authors' public S3 bu
 the ETag and size pinned, and the spots' positions and layers from the authors' HumanPilot repository at the commit
 pinned.
 
-    python prepare.py --pool OUT              one empty folder a pair
-    python prepare.py RAW OUT [PAIR ...]      the pairs (by default the descriptor's test and development pairs)
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The twelve sections are four of each of three donors: two pairs of adjacent sections 10 µm apart, the pairs 300 µm
 apart. A case is one adjacent pair, <fixed>_<moving> (151507_151508), the first section fixed. In each folder:

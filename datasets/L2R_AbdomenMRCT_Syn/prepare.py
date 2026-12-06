@@ -1,17 +1,19 @@
 """Learn2Reg 2021 AbdomenMRCT, MR to CT: one folder a patient, its MR registered onto its CT by the corpus, from the
-pairs of L2R_AbdomenMRCT as the corpus built them.
+challenge's archive, read by HTTP ranges.
 
-    PYTHONPATH=<repository> python prepare.py OUT [CASE ...]     (FIDOPT_DATA and FIDOPT_DEV: the built corpus)
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-The challenge's archive (AbdomenMRCT.zip, on the organisers' cloud) sits behind a password: the source is
-L2R_AbdomenMRCT built from it, its eight paired patients (three test pairs, five development pairs), read from
-$FIDOPT_DATA/L2R_AbdomenMRCT/<case> and $FIDOPT_DEV/L2R_AbdomenMRCT/<case> (fidopt verify checks them against
-their recorded checksums). Each pair is the challenge's MR (fixed.ome.zarr) and CT (moving.ome.zarr) of one patient,
-both resampled by the organisers onto one grid of 192 x 160 x 192 voxels of 2 mm and roughly aligned, not voxel for
-voxel; the MR is 0 past its own field of view.
+The archive is AbdomenMRCT.zip (release 1.1, 1,916,666,413 bytes), shared without an account on the organisers' cloud
+(cloud.imi.uni-luebeck.de/s/yiQZfo43YBBg7zL, linked from learn2reg.grand-challenge.org/Datasets/). A case is one of its
+eight paired patients of imagesTr, named as L2R_AbdomenMRCT names the pair: its three test pairs 0006_0000_0006_0001
+to 0008_0000_0008_0001, its five development pairs case_0001 to case_0005. The patient's MR (AbdomenMRCT_<id>_0000)
+and CT (AbdomenMRCT_<id>_0001) are copied to RAW as they are in the archive, both resampled by the organisers onto one
+grid of 192 x 160 x 192 voxels of 2 mm and roughly aligned, not voxel for voxel; the MR is 0 past its own field of view.
 
-The cases are the pairs with a transform in transforms/. Each transform was made once by the corpus, the CT fixed and
-the MR moving, and is applied here, never computed again: transforms/<case>.npz holds the box of the CT's grid kept
+The pool is the eight pairs with a transform in transforms/ (the eight pairs of imagesTs, the challenge's test set,
+have none). Each transform was made once by the corpus, the CT fixed and the MR moving, and is applied here, never
+computed again: transforms/<case>.npz holds the box of the CT's grid kept
 (start and size, in voxels) and the transform as the registration composed it, a CT point x going to the MR point
 outer(bspline(inner(x))): outer, the start (the identity: the organisers' alignment), inner, the registration's rigid
 stage (each a matrix and a translation), and the cubic B-spline between them (its grid, and its coefficients in hundredths of a mm, as
@@ -26,18 +28,23 @@ stage (each a matrix and a translation), and the cubic B-spline between them (it
   part alone (nearest neighbour; past the MR's field of view the B-spline is extrapolated, not registered). The field
   of view is read from the MR: on each axial slice, its voxels above 0 with their holes filled.
 
-Needs SimpleITK, numpy and fidopt (for the OME-Zarr stores).
+Needs SimpleITK, numpy and requests.
 """
-import os
+import json
+import re
+import shutil
 import sys
 from pathlib import Path
 
 import numpy as np
 import SimpleITK as sitk
-from fidopt import store
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import open_zip
 
 HERE = Path(__file__).resolve().parent
-TEST = ["0006_0000_0006_0001", "0007_0000_0007_0001", "0008_0000_0008_0001"]
+URL = "https://cloud.imi.uni-luebeck.de/public.php/dav/files/yiQZfo43YBBg7zL"  # AbdomenMRCT.zip
+SIZE = 1916666413
 
 
 def slices(mask: sitk.Image, each) -> sitk.Image:
@@ -89,10 +96,27 @@ def case(ct: sitk.Image, mr: sitk.Image, saved, out: Path) -> None:
     sitk.WriteImage(body(target) & reach, str(out / "mask.nii.gz"), True)
 
 
+def read(archive, raw: Path, scan: str) -> sitk.Image:
+    """A scan of imagesTr, copied to RAW, as float32."""
+    path = raw / f"AbdomenMRCT_{scan}.nii.gz"
+    with archive.open(f"AbdomenMRCT/imagesTr/{path.name}") as source, open(path, "wb") as target:
+        shutil.copyfileobj(source, target, 1 << 24)
+    return sitk.ReadImage(str(path), sitk.sitkFloat32)
+
+
 if __name__ == "__main__":
-    out = Path(sys.argv[1])
-    for name in sys.argv[2:] or sorted(p.stem for p in (HERE / "transforms").glob("*.npz")):
-        pair = Path(os.environ["FIDOPT_DATA" if name in TEST else "FIDOPT_DEV"]) / "L2R_AbdomenMRCT" / name
-        ct, mr = (store.read(pair / f"{side}.ome.zarr", sitk.sitkFloat32) for side in ("moving", "fixed"))
+    if sys.argv[1] == "--pool":
+        for path in (HERE / "transforms").glob("*.npz"):
+            (Path(sys.argv[2]) / path.stem).mkdir(parents=True, exist_ok=True)
+        sys.exit()
+    raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+    raw.mkdir(parents=True, exist_ok=True)
+    info = json.loads((HERE / "dataset.json").read_text())
+    archive = open_zip(URL)
+    if archive.fp.raw.size != SIZE:
+        raise SystemExit("AbdomenMRCT.zip is not the archive pinned")
+    for name in sys.argv[3:] or info["cases"] + info["development"]:
+        patient = re.search(r"\d{4}", name)[0]  # case_0001, 0006_0000_0006_0001
+        ct, mr = read(archive, raw, f"{patient}_0001"), read(archive, raw, f"{patient}_0000")
         case(ct, mr, np.load(HERE / "transforms" / f"{name}.npz"), out / name)
         print(name, flush=True)

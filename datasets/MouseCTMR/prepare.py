@@ -2,14 +2,15 @@
 the MRI (moving) of its session 4.5 hours after the injection, from the dataset's Coscine resource "Liver Imaging V8
 S3" (doi.org/10.5281/zenodo.17130082 is the static site that lists it; open, no account).
 
-    python prepare.py SOURCE OUT [M24 ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is a folder holding the provider's four files of each mouse (CT140_<M>_4-5h.nii, MRI140_<M>_4-5h.nii,
-Organs_CT_<M>_4-5h.segff, Organs_MRI_<M>_4-5h.segff), or the site's file index
-(https://catgonzftw1.github.io/preclinical_imaging/Liver_Imaging_V8_S3/files.html), rebuilt every day with download
-links that last 24 hours: the files are then read from those links right after the index, the MRI's mixed channel
-through an HTTP range (185 of its 555 MB). A mouse is M24 to M35, all 12 by default. Uses SimpleITK, numpy and pygff
-(which reads Imalytics' .segff files).
+A case is a mouse; the pool is the mice the resource holds the four files of at 4.5 hours, M24 to M35, as the site's
+file index (INDEX) lists them. The index is rebuilt every day with download links that last 24 hours. The four files of
+a mouse (CT140_<M>_4-5h.nii, MRI140_<M>_4-5h.nii, Organs_CT_<M>_4-5h.segff, Organs_MRI_<M>_4-5h.segff) are read from
+RAW when they are there, else from those links right after the index: the images by HTTP ranges (the MRI's mixed
+channel, 185 of its 555 MB), the organ maps downloaded whole to RAW. The provider gives no checksum. Uses SimpleITK,
+numpy and pygff (which reads Imalytics' .segff files).
 
 The CT is the provider's 0.14 mm image (CT140), in Hounsfield units plus 1000 (air at 0, soft tissue at 1050 to
 1100): 1000 is subtracted and the values rounded to integers. The MRI is the Dixon T2-weighted turbo RARE on the
@@ -25,17 +26,18 @@ frame by its header, which therefore holds the provider's rigid transform from t
 resampled), and its organ map lands on the CT's grid exactly. No mouse is dropped.
 """
 import html
+import json
 import re
 import struct
 import sys
-import tempfile
 import urllib.request
 from pathlib import Path
 
 import numpy as np
-import pygff
 import SimpleITK as sitk
 
+INDEX = "https://catgonzftw1.github.io/preclinical_imaging/Liver_Imaging_V8_S3/files.html"
+FILES = ("CT140_{}_4-5h.nii", "MRI140_{}_4-5h.nii", "Organs_CT_{}_4-5h.segff", "Organs_MRI_{}_4-5h.segff")
 LABELS = {"Liver": 1, "HeartLung": 2, "Kidney": 3, "Stomach": 4, "Intestine": 5, "Caecum": 6, "Colon": 7, "Bladder": 8,
           "Bone": 9, "Brain": 10, "Spine": 11, "Gall bladder": 12, "Thyroid": 13}  # 1 to 8 on both images, 9 on the CT only, 10 to 13 on the MRI only
 APART = "Spleen"
@@ -43,8 +45,8 @@ FLIP = np.diag([-1.0, -1.0, 1.0])  # Imalytics and NIfTI give RAS coordinates, I
 
 
 def read(name: str, start: int = 0, size: int | None = None) -> bytes:
-    if links is None:
-        with open(Path(SOURCE) / name, "rb") as stream:
+    if (raw / name).exists():
+        with open(raw / name, "rb") as stream:
             stream.seek(start)
             return stream.read(-1 if size is None else size)
     end = "" if size is None else start + size - 1
@@ -77,11 +79,13 @@ def nifti(name: str, channel: int = 0) -> sitk.Image:
 
 def organs(name: str) -> tuple[sitk.Image, sitk.Image, str]:
     """The organ map renumbered by LABELS, the spleen apart, and the names found."""
-    with tempfile.NamedTemporaryFile(suffix=".segff") as copy:  # pygff maps a file
-        copy.write(read(name))
-        copy.flush()
-        segmentation = pygff.load(copy.name)
-        array = np.array(np.asarray(segmentation)[0, 0])
+    path = raw / name  # pygff maps a file
+    if not path.exists():
+        part = raw / f"{name}.part"
+        part.write_bytes(read(name))
+        part.replace(path)
+    segmentation = pygff.load(str(path))
+    array = np.array(np.asarray(segmentation)[0, 0])
     labels, spleen = np.zeros_like(array), np.zeros_like(array)
     found = []
     for organ, info in segmentation.info.get_class_dict().items():
@@ -106,12 +110,19 @@ def matrix(image: sitk.Image) -> np.ndarray:
     return out
 
 
-SOURCE, out = sys.argv[1], Path(sys.argv[2])
-links = None
-if SOURCE.startswith("http"):
-    page = urllib.request.urlopen(SOURCE, timeout=120).read().decode()
-    links = {html.unescape(n).strip(): html.unescape(u) for n, u in re.findall(r'<tr>\s*<td>([^<]*)</td>.*?<a href="([^"]*)"', page, re.S)}
-for mouse in sys.argv[3:] or [f"M{i}" for i in range(24, 36)]:
+page = urllib.request.urlopen(INDEX, timeout=120).read().decode()
+links = {html.unescape(n).strip(): html.unescape(u) for n, u in re.findall(r'<tr>\s*<td>([^<]*)</td>.*?<a href="([^"]*)"', page, re.S)}
+if sys.argv[1] == "--pool":
+    for mouse in {name.split("_")[1] for name in links if name.startswith("CT140_")}:
+        if all(file.format(mouse) in links for file in FILES):
+            (Path(sys.argv[2]) / mouse).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+import pygff  # the cases need it, the pool does not
+
+raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+raw.mkdir(parents=True, exist_ok=True)
+info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+for mouse in sys.argv[3:] or info["cases"] + info["development"]:
     ct = nifti(f"CT140_{mouse}_4-5h.nii")
     mr = nifti(f"MRI140_{mouse}_4-5h.nii", 2)  # fat, water, mixed
     ct_labels, ct_spleen, ct_found = organs(f"Organs_CT_{mouse}_4-5h.segff")

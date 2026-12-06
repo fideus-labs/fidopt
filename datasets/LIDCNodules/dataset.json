@@ -44,6 +44,19 @@
   "LIDC-IDRI-0529",
   "LIDC-IDRI-0969"
  ],
+ "shared_subjects": {
+  "cases": {
+   "LIDC-IDRI-0812": "ICASSPCBCT_Syn/0811",
+   "LIDC-IDRI-0820": "ICASSPCBCT_Syn/0819",
+   "LIDC-IDRI-0845": "ICASSPCBCT_Syn/0844",
+   "LIDC-IDRI-0855": "ICASSPCBCT_Syn/0854",
+   "LIDC-IDRI-0857": "ICASSPCBCT_Syn/0856",
+   "LIDC-IDRI-0859": "ICASSPCBCT_Syn/0858",
+   "LIDC-IDRI-0875": "ICASSPCBCT_Syn/0874",
+   "LIDC-IDRI-0890": "ICASSPCBCT_Syn/0889",
+   "LIDC-IDRI-0898": "ICASSPCBCT_Syn/0897"
+  }
+ },
  "truth": {
   "labels": {
    "1": "lung_nodule"

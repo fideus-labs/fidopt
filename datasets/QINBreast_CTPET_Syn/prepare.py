@@ -1,11 +1,13 @@
 """QIN-BREAST, CT to PET: one folder a patient, from TCIA (doi.org/10.7937/K9/TCIA.2016.21JUEBH0).
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-RAW receives the CT and PET series from the NBIA API, which needs no account (CC BY 3.0), one folder a series; the
-cases are the descriptor's test and development patients, or the ones named. SERIES names each case's two series: the
-'PET AC 3DWB' and the 'CTAC' of the patient's first prone PET/CT study, one bed position over the breasts on a GE
-Discovery STE, which share one frame of reference. In each case folder of OUT, all three on the PET's grid, as
+RAW receives the CT and PET series from the NBIA API, which needs no account (CC BY 3.0), one folder a series. The pool
+is the 43 patients the NBIA API lists with a PET series, each in a prone PET/CT study. A case's two series are the
+'PET AC 3DWB' and the 'CTAC' of the patient's first PET/CT study by date, prone for all 43, one bed position over the
+breasts on a GE Discovery STE, which share one frame of reference: SERIES pins those of the test and development
+cases, first_study finds any patient's in the API's listing. In each case folder of OUT, all three on the PET's grid, as
 ../ACRIN6668_CTPET_Syn/prepare.py makes them (its prepare, with ../AutoPET_CTPET_Syn/prepare.py's suv_factor and
 body):
 
@@ -21,9 +23,12 @@ Needs pydicom, SimpleITK, numpy and requests.
 import importlib.util
 import json
 import sys
+import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from fetch import TCIA  # noqa: E402
 
 SERIES = {  # case: (PET series, CT series)
     "QIN-BREAST-01-0001": ("1.3.6.1.4.1.14519.5.2.1.8162.7003.187762170363678903164381532672",
@@ -68,9 +73,24 @@ SERIES = {  # case: (PET series, CT series)
                            "1.3.6.1.4.1.14519.5.2.1.8162.7003.714799611344861867831130031334"),
 }
 
+
+def first_study(patient: str) -> tuple[str, str]:
+    """The patient's (PET, CT) series: the 'PET AC 3DWB' and the 'CTAC' of its first study by date that holds both."""
+    studies = {}  # (date, study): {series description: series}
+    with urllib.request.urlopen(f"{TCIA}getSeries?Collection=QIN-BREAST&PatientID={patient}&format=json", timeout=600) as response:
+        for item in json.load(response):
+            studies.setdefault((item["StudyDate"], item["StudyInstanceUID"]), {})[item.get("SeriesDescription")] = item["SeriesInstanceUID"]
+    return next((s["PET AC 3DWB"], s["CTAC"]) for _, s in sorted(studies.items()) if "PET AC 3DWB" in s and "CTAC" in s)
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--pool":
+        with urllib.request.urlopen(f"{TCIA}getSeries?Collection=QIN-BREAST&Modality=PT&format=json", timeout=600) as response:
+            for item in json.load(response):
+                (Path(sys.argv[2]) / item["PatientID"]).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     spec = importlib.util.spec_from_file_location("acrin_prepare", HERE.parent / "ACRIN6668_CTPET_Syn" / "prepare.py")
     acrin = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(acrin)
     info = json.loads((HERE / "dataset.json").read_text())
-    acrin.prepare(SERIES, Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] or info["cases"] + info["development"])
+    acrin.prepare(SERIES, Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] or info["cases"] + info["development"], first_study)

@@ -32,6 +32,11 @@
   "118560",
   "104765"
  ],
+ "shared_subjects": {
+  "cases": {
+   "120289": "NLSTSeg/120289"
+  }
+ },
  "truth": {
   "labels": {
    "1": "lung_nodule"

@@ -1,5 +1,5 @@
 """fidopt compare's measures and fidopt check-app's readings, without the corpus and without a GPU:
-`python tests/test_compare.py` or pytest."""
+`python -m pytest tests/test_compare.py`."""
 import contextlib
 import io
 import json
@@ -238,10 +238,3 @@ stages outside OP_MAP: model:LungPostprocess
 def test_the_settings_of_konfai_apps_arguments():
     assert settings_of("--tta 3 --set sigma=0.55 --set=a.b=1") == ["sigma=0.55", "a.b=1"]
     assert settings_of("") == []
-
-
-if __name__ == "__main__":
-    for name, test in list(globals().items()):
-        if name.startswith("test_"):
-            test()
-    print("OK")

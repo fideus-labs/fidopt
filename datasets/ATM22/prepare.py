@@ -1,27 +1,26 @@
-"""ATM22: one folder a CT, from the first training archive of the ATM'22 challenge (TrainBatch1.rar, 32.3 GB,
-md5 6bf7d81c4622413dcb19098dd5f2dd50, on zenodo.org/records/7949582):
+"""ATM22: one folder a CT, from the first training archive of the ATM'22 challenge (TrainBatch1.rar, 32,280,842,728
+bytes, md5 6bf7d81c4622413dcb19098dd5f2dd50, on zenodo.org/records/7949582).
 
-    python prepare.py https://zenodo.org/api/records/7949582/files/TrainBatch1.rar/content OUT [CASE ...]
-    python prepare.py TrainBatch1.rar OUT [CASE ...]
-    python prepare.py FOLDER OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-A CASE is the challenge's name without its _0000, ATM_001 to ATM_171; by default the descriptor's test and development
-cases. FOLDER is the archive unpacked (its TrainBatch1 folder, holding imagesTr and labelsTr).
+A CASE is the challenge's name without its _0000, ATM_001 to ATM_172. The pool is the archive's 150 cases less ATM_164,
+whose label the provider says is misaligned, and ATM_172, from LIDC-IDRI.
 
-From the archive, local or at the URL, only the files of the cases asked are read (HTTP range requests, 150 to 310 MB
-a case, not the 32 GB): the archive is RAR 5, its index (the quick-open record) at its end says where each file lies.
+From the archive at its URL only the files of the cases asked are read (HTTP range requests, 150 to 310 MB a case, not
+the 32 GB), and nothing is written to RAW: the archive is RAR 5, its index (the quick-open record) at its end says where
+each file lies.
 The CTs are stored in it uncompressed and are copied out byte for byte; the airway masks are compressed, each on its
 own, so each is cut out with its header into a RAR of one file that libarchive unpacks (the system's library, through
 ctypes: the standard library reads no RAR). Both are checked against the CRC-32 the archive gives.
 
 imagesTr/<case>_0000.nii.gz becomes image.nii.gz (Hounsfield units) and labelsTr/<case>_0000.nii.gz, the airway tree
-(0 and 1), labels.nii.gz. Nothing is changed. Standard library only, requests for the URL and libarchive for the masks
-out of the archive.
+(0 and 1), labels.nii.gz. Nothing is changed. Standard library only, requests and libarchive for the masks out of the
+archive.
 """
 import ctypes
 import ctypes.util
 import json
-import shutil
 import struct
 import sys
 import zlib
@@ -29,6 +28,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import Remote
+
+URL = "https://zenodo.org/api/records/7949582/files/TrainBatch1.rar/content"
+SIZE = 32280842728
+LEFT_OUT = {"ATM_164", "ATM_172"}  # a misaligned label; a CT of LIDC-IDRI
 
 
 def vint(b: bytes, i: int) -> tuple[int, int]:
@@ -145,17 +148,20 @@ def extract(archive, entry: dict, target: Path) -> None:
 
 
 if __name__ == "__main__":
-    source, out = sys.argv[1], Path(sys.argv[2])
+    archive = Remote(URL)
+    if archive.size != SIZE:
+        raise SystemExit("TrainBatch1.rar is not the archive pinned")
+    files = index(archive)
+    if sys.argv[1] == "--pool":
+        for name in files:
+            case = Path(name).name.removesuffix("_0000.nii.gz")
+            if name.startswith("TrainBatch1/imagesTr/") and case not in LEFT_OUT:
+                (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+        sys.exit()
+    out = Path(sys.argv[2])
     info = json.loads(Path(__file__).with_name("dataset.json").read_text())
-    folder = Path(source).is_dir()
-    if not folder:
-        archive = Remote(source) if source.startswith("http") else open(source, "rb")
-        files = index(archive)
     for case in sys.argv[3:] or info["cases"] + info["development"]:
         (out / case).mkdir(parents=True, exist_ok=True)
         for part, target in (("imagesTr", "image.nii.gz"), ("labelsTr", "labels.nii.gz")):
-            if folder:
-                shutil.copyfile(Path(source) / part / f"{case}_0000.nii.gz", out / case / target)
-            else:
-                extract(archive, files[f"TrainBatch1/{part}/{case}_0000.nii.gz"], out / case / target)
+            extract(archive, files[f"TrainBatch1/{part}/{case}_0000.nii.gz"], out / case / target)
         print(case, flush=True)

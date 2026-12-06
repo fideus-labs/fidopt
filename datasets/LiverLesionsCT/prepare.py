@@ -1,11 +1,11 @@
-"""TotalSegmentator's training set for its task liver_lesions (Dataset591_liver_lesions.zip of zenodo.org/records/20272572):
-one folder a CT, its liver lesions the truth.
+"""TotalSegmentator's training set for its task liver_lesions (Dataset591_liver_lesions.zip of zenodo.org/records/20272572,
+38,869,495,182 bytes): one folder a CT, its liver lesions the truth.
 
-    python prepare.py --pool OUT                  one empty folder a case of the pool, for fidopt draw
-    python prepare.py SOURCE OUT [CASE ...]       the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is the archive (38.9 GB) or its URL (DEPOSIT below), from which only the members of the cases named are read:
-a CT (7 to 163 MB, 44 MB as a rule) and its label map, one HTTP range request each. Uses SimpleITK, and requests for a URL.
+Only the members of the cases named are read from the archive (DEPOSIT below), nothing written to RAW: a CT (7 to 163
+MB, 44 MB as a rule) and its label map, one HTTP range request each. Uses SimpleITK and requests.
 
 The deposit holds 842 abdominal CTs, each with one label map, 1 liver lesion (its dataset.json). The pool is the CTs
 whose lesions hold 0.06 mL or more, the smallest lesion the paper (Nicoli et al. 2025) counts: 796 of the 842: 27 label maps are
@@ -36,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import Remote, open_zip
 
 DEPOSIT = "https://zenodo.org/api/records/20272572/files/Dataset591_liver_lesions.zip/content"
+SIZE = 38869495182
 SMALLEST_ML = 0.06
 
 
@@ -55,16 +56,21 @@ def span(remote: Remote, start: int, size: int) -> bytes:
     return bytes(out)
 
 
-def run(source: str, prefix: str) -> dict[str, bytes]:
+def deposit():
+    archive = open_zip(DEPOSIT)
+    if archive.fp.raw.size != SIZE:
+        raise SystemExit("Dataset591_liver_lesions.zip is not the archive pinned")
+    return archive
+
+
+def run(prefix: str) -> dict[str, bytes]:
     """{member name: content} of the archive's members under prefix, which lie one after the other: read as one
-    span from a URL, each checked by its CRC."""
-    archive = open_zip(source)
+    span, each checked by its CRC."""
+    archive = deposit()
     infos = sorted((i for i in archive.infolist() if i.filename.startswith(prefix) and not i.is_dir()), key=lambda i: i.header_offset)
-    if not source.startswith("http"):
-        return {i.filename: archive.read(i) for i in infos}
     offsets = sorted(i.header_offset for i in archive.infolist()) + [archive.start_dir]
     start, end = infos[0].header_offset, offsets[offsets.index(infos[-1].header_offset) + 1]
-    block, out = span(Remote(source), start, end - start), {}
+    block, out = span(Remote(DEPOSIT), start, end - start), {}
     for i in infos:
         at = i.header_offset - start
         name, extra = struct.unpack("<HH", block[at + 26:at + 30])  # the local header's own lengths
@@ -102,7 +108,7 @@ def image(content: bytes) -> sitk.Image:
 
 def pool() -> list[str]:
     out, empty = [], 0
-    for name, content in sorted(run(DEPOSIT, "labelsTr/").items()):
+    for name, content in sorted(run("labelsTr/").items()):
         labels = image(content)
         ml = np.count_nonzero(sitk.GetArrayViewFromImage(labels)) * np.prod(labels.GetSpacing()) / 1000
         empty += ml == 0
@@ -137,6 +143,6 @@ if __name__ == "__main__":
             (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
     else:
         info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-        archive = open_zip(sys.argv[1])
+        archive = deposit()
         for case in sys.argv[3:] or info["cases"] + info["development"]:
             write(archive, case, Path(sys.argv[2]) / case)

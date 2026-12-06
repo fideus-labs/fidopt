@@ -22,8 +22,8 @@ dependencies = [
     "zarr>=3",
     # the evaluator: KonfAI with its surface and field criteria (fideus-labs/KonfAI#263: its criteria and evaluation stages), pinned until a release
     "konfai[imaging] @ git+https://github.com/fideus-labs/KonfAI@607003dbfeb351617b21c83cd690496b1cbe636a",
-    # the inference stage of a synthesis's geometry (KonfAIInference), at the same commit; its own pin on konfai is
-    # konfai's, so it is installed without its dependencies, which are these
+    # the inference stage of a synthesis's geometry (KonfAIInference): konfai-apps, at konfai's commit, pinned in
+    # [tool.pixi.pypi-dependencies]; these are its dependencies
     "requests",
     "requests-toolbelt",
     "huggingface_hub",
@@ -31,13 +31,18 @@ dependencies = [
     "pyarrow",
     # what the geometry's segmenter, TotalSegmentator's KonfAI port, needs
     "segmentation_models_pytorch",
-    # a field sent to the scoring server: a Zarr store compressed by ZFP
-    "zfpy",
+    # a field sent to the scoring server: a Zarr store compressed by ZFP. Held at the release requirements.txt tests:
+    # numcodecs reads zfpy's version as integers and fails to import on 1.0.1.post0, and every Zarr store with it
+    "zfpy==1.0.1",
 ]
 
 [project.optional-dependencies]
 # the scoring server (fidopt server)
 server = ["fastapi", "uvicorn"]
+# what some datasets' prepare.py read their provider's files with (fidopt get): NIfTI, spreadsheets, 7z (py7zr's read(),
+# gone in 1.0), RAR and other archives, VTK meshes, GFF, TIFF and CZI microscopy, GeoTIFF
+prepare = ["nibabel", "openpyxl", "py7zr<1", "libarchive-c", "unrar-cffi", "vtk", "pygff", "tifffile", "imagecodecs",
+           "czifile", "rasterio", "pyproj"]
 # KonfAI Scout (fidopt run and tune --scout, scout.py), not on PyPI: the commit of its blind judge and its exports, with
 # the SDKs of its API providers. It installs with a KonfAI at least as recent as itself (the evaluator's pin above is older).
 scout = ["konfai-scout[anthropic,openai] @ git+https://github.com/fideus-labs/KonfAI@dadb377b2c4038e54a1cf45fc52d6605af698881#subdirectory=konfai-scout"]
@@ -50,3 +55,56 @@ packages = ["fidopt"]
 
 [tool.setuptools.package-data]
 fidopt = ["web/*"]
+
+# The development environment, locked in pixi.lock: `pixi run test`, `pixi run serve`, `pixi run docs`. Its pins are
+# the versions the published rows were scored with; [project] keeps ranges, for `pip install`.
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+# torch's macOS wheels are built for macOS 14
+platforms = ["linux-64", { platform = "osx-arm64", macos = "14.0" }, "win-64"]
+
+# conda-forge gives Python and node only: every Python package is the PyPI wheel the rows were scored with
+[tool.pixi.dependencies]
+python = "3.14.*"
+# node draws the pages that need no script in plain HTML, with the page's own scripts (Object.groupBy: node 21+)
+nodejs = "22.*"
+
+[tool.pixi.pypi-dependencies]
+fidopt = { path = ".", editable = true }
+absl-py = "==2.5.0"
+dask = "==2026.8.0"
+numpy = "==2.5.3"
+psutil = "==7.2.2"
+pyyaml = "==6.0.3"
+scipy = "==1.18.1"
+simpleitk = "==2.5.6"
+surface-distance = { git = "https://github.com/google-deepmind/surface-distance", rev = "1f805cea446805e559badc80dd27f34175e4173d" }
+ngff-zarr = "==0.49.0"
+torch = { version = "==2.14.1", index = "https://download.pytorch.org/whl/cpu" }
+# from the same index: PyPI's torchvision is built for CUDA torch, and its operators do not load on this one
+torchvision = { version = "==0.29.2", index = "https://download.pytorch.org/whl/cpu" }
+zarr = "==3.4.1"
+# KonfAI's apps package, for the inference stage of a synthesis's geometry, at the commit of konfai itself
+konfai-apps = { git = "https://github.com/fideus-labs/KonfAI", rev = "607003dbfeb351617b21c83cd690496b1cbe636a", subdirectory = "konfai-apps" }
+pyarrow = "==26.0.0"
+segmentation-models-pytorch = "==0.5.0"
+zfpy = "==1.0.1"
+# the scoring server and its client (fidopt server, fidopt submit), and its tests
+fastapi = "==0.143.0"
+uvicorn = "==0.54.0"
+httpx = "==0.28.1"
+pytest = "==9.1.1"
+# the documentation (docs.fidopt.io)
+sphinx = "==9.1.0"
+myst-parser = "==5.1.0"
+shibuya = "==2026.7.12"
+
+[tool.pixi.tasks]
+# every test: none needs the corpus or a GPU (the site's pages are drawn when node is there)
+test = "python -m pytest -q tests"
+# the boards (fidopt.io); their scores are read with HF_TOKEN (fidopt/published.py), without it they are empty
+site = "fidopt site _build/site"
+serve = { cmd = "python -m http.server 8090 -b 127.0.0.1 -d _build/site", depends-on = ["site"] }
+# the documentation (docs.fidopt.io); its doctrees beside the pages, not among them
+docs = "python -m sphinx -W -q -b html -d _build/doctrees docs _build/docs"
+docs-serve = { cmd = "python -m http.server 8091 -b 127.0.0.1 -d _build/docs", depends-on = ["docs"] }

@@ -105,6 +105,14 @@
   "1ABB078",
   "1THB008"
  ],
+ "shared_subjects": {
+  "cases": {
+   "1ABB035": "SynthRAD2025_MRCT_Syn/AB_1ABB035",
+   "1THB016": "SynthRAD2025_MRCT_Syn/TH_1THB016",
+   "1THB119": "SynthRAD2025_MRCT_Syn/TH_1THB119",
+   "1THB120": "SynthRAD2025_MRCT_Syn/TH_1THB120"
+  }
+ },
  "truth": {
   "target": "the patient's planning CT registered deformably to the MR by the provider (ConvexAdam, checked by hand in three planes, misregistered cases left out), air cavities of the abdomen corrected from the MR, in Hounsfield units",
   "quality": {

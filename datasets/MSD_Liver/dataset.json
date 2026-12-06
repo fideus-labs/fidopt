@@ -24,6 +24,20 @@
   "liver_58",
   "liver_11"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "CTSpine1K"
+  ],
+  "cases": {
+   "liver_1": "CTORG_Reg/case_19_case_1",
+   "liver_14": "CTORG_Reg/case_14_case_3",
+   "liver_20": "CTORG_Reg/case_17_case_20",
+   "liver_22": "CTORG_Reg/case_19_case_1",
+   "liver_3": "CTORG_Reg/case_14_case_3",
+   "liver_5": "CTORG_Reg/case_19_case_5",
+   "liver_9": "CTORG_Reg/case_3_case_9"
+  }
+ },
  "truth": {
   "labels": {
    "1": "liver",

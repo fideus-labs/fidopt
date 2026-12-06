@@ -99,6 +99,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed_T2w.nii.gz",
    "moving": "moving_T2w.nii.gz",

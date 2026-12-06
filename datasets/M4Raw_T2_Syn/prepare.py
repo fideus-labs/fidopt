@@ -1,15 +1,16 @@
 """M4Raw, 0.3 T brain MR of healthy adults with repeated acquisitions (Zenodo record 8056074, version 1.6): one folder a
 subject, its axial T2-weighted turbo spin echo, one repetition (the source) and the mean of the others (the target).
 
-    python prepare.py --pin                         writes source.json from the record's zips (their listings only)
-    python prepare.py --pool OUT [--training]       one empty folder a test subject (or a training or validation one)
-    python prepare.py SOURCE OUT [CASE ...]         the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --pin                writes source.json from the record's zips (their listings only)
 
-SOURCE is the folder that holds the record's zips, local or at its URL (https://zenodo.org/records/8056074/files):
+The record's zips are read at their URL (RECORD below), by HTTP range requests, and nothing is written to RAW:
 M4Raw_multicoil_test.zip for a test subject, M4RawV1.5_multicoil_train.zip or M4RawV1.5_multicoil_val.zip for a
-development one. Only the subject's T2 files are read (by range requests from the URL). A Zenodo record's files do not
-change; source.json pins each zip's MD5 as the record gives it and each file's CRC-32 and size as the zip lists them,
-and zipfile checks the CRC-32 of every file it reads.
+development one. Only the subject's T2 files are read. The pool is every subject source.json lists: the test zip's 25
+and the 158 of the training and validation zips. A Zenodo record's files do not change; source.json pins each zip's MD5
+as the record gives it and each file's CRC-32 and size as the zip lists them, and zipfile checks the CRC-32 of every
+file it reads.
 
 A case is a subject, named by its session (the ISMRMRD studyUID, 2022101101); each session's patient_id differs from
 every other's across the record. Its T2 files are <session>_T201.h5 to _T206.h5 in the test zip, _T201 to _T203 in the
@@ -25,7 +26,7 @@ root sum of squares of its four coils' images (18 x 256 x 256, float32). For eac
   sinuses open onto the background).
 
 The grid is the header's: 240 mm over 256 pixels in plane (0.9375 mm), slices 6 mm apart (5 mm thick); the files give
-no orientation, so the direction is the identity. Needs SimpleITK, numpy, h5py, and requests for the URL.
+no orientation, so the direction is the identity. Needs SimpleITK, numpy, h5py and requests.
 """
 import io
 import json
@@ -87,18 +88,16 @@ def main() -> None:
         return pin()
     pins = json.loads(SOURCE.read_text())
     if sys.argv[1] == "--pool":
-        splits = ("train", "val") if "--training" in sys.argv else ("test",)
-        for name, subject in pins["subjects"].items():
-            if subject["split"] in splits:
-                (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        for name in pins["subjects"]:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
         return
-    source, out = sys.argv[1].rstrip("/"), Path(sys.argv[2])
+    out = Path(sys.argv[2])
     info = json.loads((HERE / "dataset.json").read_text())
     archives = {}
     for case in sys.argv[3:] or info["cases"] + info["development"]:
         subject = pins["subjects"][case]
         if subject["split"] not in archives:
-            archives[subject["split"]] = fetch.open_zip(f"{source}/{ZIPS[subject['split']]}")
+            archives[subject["split"]] = fetch.open_zip(f"{RECORD}/{ZIPS[subject['split']]}")
         files = archives[subject["split"]]
         repetitions, spacing = [], None
         for name in sorted(subject["files"]):

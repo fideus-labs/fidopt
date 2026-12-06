@@ -1,10 +1,11 @@
 """CT-ORG (TCIA, doi.org/10.7937/tcia.2019.tt7f4v7o, CC BY 3.0): one folder a pair of patients.
 
-    python prepare.py --list            the pairs: the ten test pairs, then the training pairs in their order
-    python prepare.py RAW OUT           the pairs whose four files RAW holds
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-RAW holds the collection's files volume-N.nii.gz and labels-N.nii.gz at any depth, fetched as ../CTORG/prepare.py
-says (an IBM Aspera public link on the collection page, no account, one file a session). A pair <fixed>_<moving> is
+The pool is the 46 pairs below, the ten test pairs and the 36 training pairs. RAW holds the collection's files
+volume-N.nii.gz and labels-N.nii.gz of the pairs' scans at any depth, fetched by hand as ../CTORG/prepare.py says (an
+IBM Aspera public link on the collection page, no account, one file a session). A pair <fixed>_<moving> is
 two scans of two patients, each on its own grid: the scans are copied byte for byte; the label maps, which the
 collection stores as 16-bit integers under a header scaling or as floats, are written as 8-bit integers on the same
 grid, their values 0 to 6 unchanged (checked). Needs SimpleITK and numpy.
@@ -25,6 +26,7 @@ Training pairs, for development: the 72 training scans left, in the same seeded 
 one pair only.
 """
 import hashlib
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -51,19 +53,23 @@ def pairs() -> tuple[list, list]:
 
 if __name__ == "__main__":
     test, train = pairs()
-    if sys.argv[1] == "--list":
-        for kind, some in (("test", test), ("training", train)):
-            for fixed, moving in some:
-                print(f"case_{fixed}_case_{moving}", kind)
+    pool = {f"case_{fixed}_case_{moving}": (fixed, moving) for fixed, moving in test + train}
+    if sys.argv[1] == "--pool":
+        for name in pool:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
         raise SystemExit
     raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+    info = json.loads((Path(__file__).parent / "dataset.json").read_text())
     files = {p.name: p for p in raw.rglob("*.nii.gz")}
-    for fixed, moving in test + train:
+    for case in sys.argv[3:] or info["cases"] + info["development"]:
+        if case not in pool:
+            raise SystemExit(f"{case}: not a pair of the pool (--pool)")
+        fixed, moving = pool[case]
         wanted = {f"{side}_{role}.nii.gz": f"{kind}-{n}.nii.gz" for side, n in (("fixed", fixed), ("moving", moving))
                   for role, kind in (("img", "volume"), ("labels", "labels"))}
-        if not set(wanted.values()) <= files.keys():
-            continue  # a pair whose files were not fetched
-        folder = out / f"case_{fixed}_case_{moving}"
+        if missing := sorted(set(wanted.values()) - files.keys()):
+            raise SystemExit(f"{case}: RAW holds no {', '.join(missing)} (see the docstring)")
+        folder = out / case
         folder.mkdir(parents=True, exist_ok=True)
         for name, source in wanted.items():
             if "labels" in name:

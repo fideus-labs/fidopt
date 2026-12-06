@@ -1,8 +1,8 @@
 """CC-Tumor-Heterogeneity: one folder a patient, from TCIA (doi.org/10.7937/ERZ5-QZ59).
 
-    python prepare.py RAW OUT [PATIENT ...]                     the images and the contours
-    TOTALSEG/venv/bin/python ../segment.py total_mr OUT fixed_T2.nii.gz moving_T2.nii.gz PATIENT ...
-    python prepare.py --labels OUT PATIENT ...                  then the network's prostate taken out
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --labels OUT [CASE ...]   then their labels, by ../segment.py, its prostate taken out
 
 Each of the 23 patients had pelvic MR before radiotherapy, 2 to 2.5 weeks into it and 4 to 5 weeks into it (two
 times for CCTH-A06), and each MR time has one RT structure set drawn on its sagittal T2 series (on the axial one for
@@ -19,12 +19,12 @@ centroid of its voxels in mm (LPS), is written as one landmark pair when both ma
 moving_landmarks.csv, empty if a tumour were gone at the second time (each structure set holds a tumour contour).
 No patient is dropped.
 
-The series come from the NBIA API, which needs no account, one folder a series in RAW; all 23 patients, or the ones
-named. Needs pydicom, SimpleITK, numpy and requests.
+The series come from the NBIA API, which needs no account, one folder a series in RAW. The pool is the 23 patients,
+those of the collection's structure sets as the API lists them. Needs pydicom, SimpleITK, numpy and requests.
 
-The labels are TotalSegmentator's (task total_mr) on each image, written next to these files afterwards by
-datasets/segment.py. --labels then takes out its prostate (label 17), which these women do not have: the network puts
-it on 19 of the 26 images built, on the tumour on some.
+The labels are TotalSegmentator's (task total_mr) on each image, written next to these files by --labels through
+../segment.py, its KonfAI app. --labels then takes out its prostate (label 17), which these women do not have: the
+network puts it on 19 of the 26 images built, on the tumour on some.
 """
 import json
 import sys
@@ -43,7 +43,10 @@ SETS = {"2": "tumour", "1": "uterus"}  # ROI number -> the label set it fills
 PROSTATE = 17  # in TotalSegmentator's total_mr
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
 if sys.argv[1] == "--labels":
-    for patient in sys.argv[3:]:
+    from segment import labels
+    out, patients = labels(Path(__file__).resolve().parent, "total_mr",
+                           {"fixed": "fixed_T2.nii.gz", "moving": "moving_T2.nii.gz"})
+    for patient in patients:
         for side in ("fixed", "moving"):
             path = out / patient / f"{side}_labels.nii.gz"
             sitk.WriteImage(sitk.ChangeLabel(sitk.ReadImage(str(path)), {PROSTATE: 0}), str(path), True)
@@ -85,8 +88,13 @@ structures = {}  # patient -> [(study date, RTSTRUCT series)]
 with urllib.request.urlopen(f"{API}getSeries?Collection=CC-Tumor-Heterogeneity&Modality=RTSTRUCT&format=json", timeout=600) as response:
     for item in json.load(response):
         structures.setdefault(item["PatientID"], []).append((item["StudyDate"], item["SeriesInstanceUID"]))
+if sys.argv[1] == "--pool":
+    for patient in structures:
+        (out / patient).mkdir(parents=True, exist_ok=True)
+    sys.exit()
 
-for patient in sys.argv[3:] or sorted(structures):
+info = json.loads((Path(__file__).parent / "dataset.json").read_text())
+for patient in sys.argv[3:] or info["cases"] + info["development"]:
     folder = out / patient
     folder.mkdir(parents=True, exist_ok=True)
     for side, (date, uid) in zip(("fixed", "moving"), sorted(structures[patient])):

@@ -70,7 +70,7 @@
   "lung_080"
  ],
  "source": {
-  "prepare": "../MSD_Spleen/prepare.py",
+  "prepare": "prepare.py",
   "layout": {
    "image": "image.nii.gz",
    "labels": "labels.nii.gz"

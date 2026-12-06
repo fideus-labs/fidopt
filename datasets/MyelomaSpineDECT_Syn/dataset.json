@@ -47,6 +47,11 @@
   "Myel_021",
   "Myel_062"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "MyelomaSpineCT"
+  ]
+ },
  "truth": {
   "target": "the virtual monoenergetic image at 40 keV the provider made from the scan's spectral data (Philips IntelliSpace Portal), in Hounsfield units as delivered, on the slices and pixels of the conventional CT of the same acquisition: nothing is registered or resampled",
   "quality": {

@@ -122,6 +122,8 @@
   "0025_0000_0028_0000"
  ],
  "source": {
+  "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed.nii.gz",
    "moving": "moving.nii.gz",

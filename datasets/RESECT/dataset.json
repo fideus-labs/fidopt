@@ -57,6 +57,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "fixed_US.nii.gz",
    "moving": "moving_FLAIR.nii.gz",

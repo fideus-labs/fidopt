@@ -2,15 +2,15 @@
 Faculty of Informatics' 2,000-patient release ("dataset2024.zip", 4,023,726,207 bytes, on Google Drive, linked from
 services.informatics.buu.ac.th/spine under its end-user licence agreement, no account).
 
-    python prepare.py OUT [PAIR ...]        the pairs named, by default the descriptor's test and development cases
-    python prepare.py --pool OUT            one empty folder a pair, for fidopt draw
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-The archive is read by HTTP ranges, only the members asked for; its size is checked against the one pinned and
-zipfile checks each member's CRC. It holds an AP and a lateral (LA) radiograph of each of 2,000 patients, named
-<number>-<sex>-<age>Y<view>, view 0 for AP and 1 for LA, with a CSV of the same name. Only the LA views are used: their
-CSV gives 11 vertebral edge lines (the upper and lower endplates of L1 to L5, then the upper endplate of S1), each as
-the x and y of its anterior and posterior corners in pixels, and a class (spondylolisthesis, LSTV), not used. The
-provider flipped every right-facing LA view to face left.
+OUT receives one folder a pair. RAW stays empty: the archive is read by HTTP ranges, only the members asked for; its
+size is checked against the one pinned and zipfile checks each member's CRC. It holds an AP and a lateral (LA)
+radiograph of each of 2,000 patients, named <number>-<sex>-<age>Y<view>, view 0 for AP and 1 for LA, with a CSV of the
+same name. Only the LA views are used: their CSV gives 11 vertebral edge lines (the upper and lower endplates of L1 to
+L5, then the upper endplate of S1), each as the x and y of its anterior and posterior corners in pixels, and a class
+(spondylolisthesis, LSTV), not used. The provider flipped every right-facing LA view to face left.
 
 The 2,000 LA images, one a patient, are put in the order of sha256("2026:BUULSpine:<number>") and paired two by two in
 that order, the first fixed: 1,000 pairs, named <fixed number>_<moving number>.
@@ -51,9 +51,9 @@ if sys.argv[1] == "--pool":
         (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     sys.exit()
 
-out = Path(sys.argv[1])
+out = Path(sys.argv[2])
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-for name in sys.argv[2:] or info["cases"] + info["development"]:
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     folder = out / name
     folder.mkdir(parents=True, exist_ok=True)
     for side, number in zip(("fixed", "moving"), pairs[name]):

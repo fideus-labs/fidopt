@@ -44,6 +44,12 @@
   "Train-S3-006",
   "Train-S3-009"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "PsCBCTThorax_Seg",
+   "PsCBCTThorax_Syn"
+  ]
+ },
  "origin": [
   "https://zenodo.org/records/5035494",
   "https://doi.org/10.5281/zenodo.5035494",
@@ -66,6 +72,7 @@
  "task": "registration",
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "fixed": "ct.nii.gz",
    "moving": "pcbct.nii.gz",

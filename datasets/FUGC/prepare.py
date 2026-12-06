@@ -1,14 +1,13 @@
 """FUGC, transvaginal ultrasound of the uterine cervix with its anterior and posterior lips outlined: one folder an image,
 from the challenge's dataset on Zenodo (record 16893174, doi:10.5281/zenodo.16893174, "FUGC (Dataset).zip").
 
-    python prepare.py --pool OUT [--training]   one empty folder an image of the test split (with --training, of the
-                                                labelled training and validation images), for fidopt draw
-    python prepare.py OUT [CASE ...]            the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 A case is named by its split and file: test_0001 (dataset/test), val_0001 (dataset/val) or train_0001
-(dataset/train/labeled_data); the 450 unlabelled training images are not used. Only a case's two members are read, by
-range requests; the archive's listing (each member's name, CRC-32 and size) is pinned by its SHA-256, and zipfile checks
-every member read against its CRC-32.
+(dataset/train/labeled_data); the pool is the 440 labelled images of the three, and the 450 unlabelled training images
+are not used. Only a case's two members are read, by range requests, nothing to RAW; the archive's listing (each
+member's name, CRC-32 and size) is pinned by its SHA-256, and zipfile checks every member read against its CRC-32.
 
 image.nii.gz is the image as stored (544 x 336, cropped by the provider), in colour, one vector of red, green and blue a
 pixel (the scanner's tinted grey); the files give no pixel size, so its spacing is 1. labels.nii.gz is the provider's
@@ -45,16 +44,15 @@ def archive():
 
 def main() -> None:
     if sys.argv[1] == "--pool":
-        splits = ("train", "val") if "--training" in sys.argv else ("test",)
         for name in archive().namelist():
-            for split in splits:
+            for split in FOLDERS:
                 if match := re.fullmatch(rf"FUGC \(Dataset\)/dataset/{FOLDERS[split]}/labels/(\d{{4}})\.png", name):
                     (Path(sys.argv[2]) / f"{split}_{match[1]}").mkdir(parents=True, exist_ok=True)
         return
-    out = Path(sys.argv[1])
+    out = Path(sys.argv[2])
     info = json.loads((HERE / "dataset.json").read_text())
     z = archive()
-    for case in sys.argv[2:] or info["cases"] + info["development"]:
+    for case in sys.argv[3:] or info["cases"] + info["development"]:
         split, number = case.split("_")
         folder = f"FUGC (Dataset)/dataset/{FOLDERS[split]}"
         photo = Image.open(io.BytesIO(z.read(f"{folder}/images/{number}.png")))

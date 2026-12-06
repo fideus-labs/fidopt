@@ -1,5 +1,5 @@
 {
- "_note": "The datasets whose development pairs a family is tuned on. A dataset enters when its development pairs carry a ground truth that people made or verified: Lung250M's are training pairs with automatic correspondences, so it stays out, and the SynthRAD sets (a program's labels) only tell multimodal settings apart.",
+ "_note": "The datasets whose development pairs a family is tuned on. A dataset enters when its development pairs carry a ground truth that people made or verified: Lung250M's are training pairs with automatic correspondences, so it stays out, and the SynthRAD sets (a program's labels) only tell multimodal settings apart; their synthesis sets, scored on the acquired CT, enter the synthesis families.",
  "lung-ct": [
   "POPI",
   "LungDIRQA",
@@ -146,9 +146,18 @@
  ],
  "cbct-ct-synthesis": [
   "COBRA2026_CBCTCT_Syn",
-  "PsCBCTThorax_Syn"
+  "PsCBCTThorax_Syn",
+  "SynthRAD2025_CBCTCT_Syn",
+  "SynthRAD2025_HN_CBCTCT_Syn",
+  "SynthRAD_BrainCBCTCT_Syn",
+  "SynthRAD_CBCTCT_Syn"
  ],
- "head-mr-ct-synthesis": [
-  "PairedHeadMRCT_Syn"
+ "mr-ct-synthesis": [
+  "PairedHeadMRCT_Syn",
+  "SynthRAD2025_MRCT_Syn",
+  "SynthRAD2025_HN_MRCT_Syn",
+  "SynthRAD_BrainMRCT_Syn",
+  "SynthRAD_MRCT_Syn",
+  "DoseRAD2026_MRCT_Syn"
  ]
 }

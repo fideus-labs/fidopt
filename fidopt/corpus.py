@@ -57,14 +57,19 @@ LICENCES = {"CC0-1.0", "PDDL-1.0", "CC-BY-2.0", "CC-BY-2.5", "CC-BY-3.0", "CC-BY
 METHOD_LICENCES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "CC0-1.0", "Unlicense"}
 
 
+def open_terms(spdx: str) -> bool:
+    """Is every part of an SPDX expression (its parts joined by AND) a licence of LICENCES?"""
+    return all(part.strip() in LICENCES for part in spdx.split(" AND "))
+
+
 def apart_reason(info: dict) -> str | None:
     """Why a method (its method.json) is shown apart, ranked nowhere, or None when it is ranked: its code and weights
     (``licence``) under a licence outside METHOD_LICENCES, or weights learnt from data (``training_licence``, an SPDX
     expression, its parts joined by AND) that could not join the official board as a dataset (LICENCES)."""
     if info.get("licence") not in METHOD_LICENCES:
-        return info.get("licence", "")
+        return info.get("licence") or "no licence declared"
     data = info.get("training_licence")
-    if data and not all(part.strip() in LICENCES for part in data.split(" AND ")):
+    if data and not open_terms(data):
         return f"trained on {data} data"
     return None
 
@@ -97,13 +102,15 @@ def descriptor(dataset: str) -> dict:
         info.setdefault("spdx", source.get("spdx", "NOASSERTION"))
         if "images" in spec and "labels" not in spec:  # its main labels; a synthesis segments both images itself
             info.setdefault("truth", {}).setdefault("labels", source.get("truth", {}).get("labels", {}))
+    if task(info) == "segmentation":  # a structure not produced has no distance: ranked, HD95 would reward leaving it out
+        info["unranked"] = sorted({*info.get("unranked", ()), "hd95"})
     return info
 
 
 def admitted(dataset: str) -> bool:
     """Does the dataset's licence admit it to the official leaderboards? ``spdx`` in its descriptor is an SPDX
     expression, its parts joined by AND when images and annotations differ: every part must be an admitted licence."""
-    return all(part.strip() in LICENCES for part in descriptor(dataset).get("spdx", "NOASSERTION").split(" AND "))
+    return open_terms(descriptor(dataset).get("spdx", "NOASSERTION"))
 
 
 def task(info: dict) -> str:
@@ -114,13 +121,23 @@ def task(info: dict) -> str:
 #: The two usage lines every prepare.py's docstring holds (CONTRIBUTING.md, "Build"), a description after them at most
 PREPARE_USAGE = (r"^ {4}python prepare\.py RAW OUT \[CASE \.\.\.\](?: +\S.*)?$",
                  r"^ {4}python prepare\.py --pool OUT(?: {2,}\S.*)?$")
+#: The third, where a prepare.py makes its labels in a further step, on the cases already prepared in OUT
+LABELS_USAGE = r"^ {4}python prepare\.py --labels OUT \[CASE \.\.\.\](?: +\S.*)?$"
+
+
+def _usage(script: Path) -> str:
+    text = script.read_text()
+    return text.split('"""')[1] if '"""' in text else ""
 
 
 def standard_prepare(script: Path) -> bool:
     """Whether a prepare.py has the one interface: the two usage lines in its docstring, as they are."""
-    text = script.read_text()
-    usage = text.split('"""')[1] if '"""' in text else ""
-    return all(re.search(line, usage, re.M) for line in PREPARE_USAGE)
+    return all(re.search(line, _usage(script), re.M) for line in PREPARE_USAGE)
+
+
+def labels_step(script: Path) -> bool:
+    """Whether a prepare.py makes its labels in a further step, ``python prepare.py --labels OUT [CASE ...]``."""
+    return re.search(LABELS_USAGE, _usage(script), re.M) is not None
 
 
 #: What a method returns on a case of each task, as a message names it.
@@ -168,6 +185,32 @@ def draw(dataset: str, pool: list[str], development: list[str] | None = None) ->
 
 
 
+def test_split(dataset: str, pool: list[str]) -> list[str]:
+    """The cases of ``pool`` the test cases were drawn from: those of the draw's strata, or, for a draw that takes every
+    case it is given (a provider's test split taken whole), the test and held-out cases. The rest of a pool, which
+    prepare.py --pool lists whole, is another split of the provider (its training set, say): the draw owes it nothing."""
+    info = descriptor(dataset)
+    spec = info.get("draw") or {}
+    if "strata" in spec:
+        inside = set().union(*map(set, spec["strata"].values()))
+    elif spec.get("count") == len(info["cases"]):
+        inside = {*info["cases"], *spec.get("held_out", [])}
+    else:
+        return list(pool)
+    return [name for name in pool if name in inside]
+
+
+def shared(dataset: str, names) -> dict[str, str]:
+    """The cases of ``names`` that share a subject with a test case, each with that test case, <dataset>/<case>: a test
+    case of a dataset that holds the same subjects under the same names (the descriptor's ``shared_subjects.datasets``),
+    or a case the descriptor names (``shared_subjects.cases``: another scan of a test subject, a subject named otherwise)."""
+    spec, names = descriptor(dataset).get("shared_subjects", {}), set(names)
+    found = {case: test for case, test in spec.get("cases", {}).items() if case in names}
+    for other in spec.get("datasets", []):
+        found.update({case: f"{other}/{case}" for case in names & set(descriptor(other)["cases"]) if case not in found})
+    return found
+
+
 def development(dataset: str, pool: list[str], count: int, avoid: list[str] = (), have: list[str] | None = None) -> list[str]:
     """The dataset's development cases brought up to ``count`` out of the pool: those it has, then the last cases of
     the seeded order, each stratum in proportion to its share of what the test draw left, as that draw takes them
@@ -175,22 +218,26 @@ def development(dataset: str, pool: list[str], count: int, avoid: list[str] = ()
     cases to ``avoid`` (a test patient's other scans, a test subject in another pair) stay in the pool for the draw
     and never become development. A pool that holds none of the test cases is another split (a training set, when
     the test cases are the provider's or drawn from its test set): it owes the draw nothing and is taken in its
-    seeded order. ``have``: the cases to start from when they are not the descriptor's (a split brought up before)."""
+    seeded order, and the part of a pool outside the test split (test_split) is one more stratum. ``have``: the cases to
+    start from when they are not the descriptor's (a split brought up before)."""
     info = descriptor(dataset)
     spec, test = info.get("draw"), sorted(info["cases"])
     have = list(info.get("development", []) if have is None else have)
     drawn = bool(spec) and bool(set(test) & set(pool))  # the pool the test cases came out of
-    if drawn and draw(dataset, pool) != test:
+    split = test_split(dataset, pool) if drawn else pool
+    if drawn and draw(dataset, split) != test:
         raise SystemExit(f"{dataset}: this pool does not give the test cases the descriptor holds")
     # the draw's held_out (another dataset's patients, say) never becomes development either
     left = set(pool) - set(test) - set(have) - set(avoid) - set((spec or {}).get("held_out", []))
-    strata = [set(s) for s in spec["strata"].values()] if drawn and "strata" in spec else [set(pool)]
+    strata = [set(s) for s in spec["strata"].values()] if drawn and "strata" in spec else [set(split)]
+    if drawn and (other := set(pool) - set(split)):  # another split of the provider: the draw never sees it
+        strata.append(other)
     queues = [shuffled(left & s, f"{spec['seed'] if spec else 2026}:{(spec or {}).get('name', dataset)}")[::-1] for s in strata]
     taken = [len(set(have) & s) for s in strata]
     share = [len(q) + t for q, t in zip(queues, taken)]  # a stratum's development cases and what is left of it
     while len(have) < count:
         for i in sorted((i for i, q in enumerate(queues) if q), key=lambda i: (taken[i] + 0.5) / share[i]):
-            if not drawn or draw(dataset, pool, have + queues[i][:1]) == test:
+            if not drawn or draw(dataset, split, have + queues[i][:1]) == test:
                 have.append(queues[i].pop(0))
                 taken[i] += 1
                 break
@@ -291,6 +338,26 @@ class Case:
     def landmarks(self) -> tuple[Path, Path] | None:
         pair = self._optional("truth/fixed_landmarks.csv"), self._optional("truth/moving_landmarks.csv")
         return pair if all(pair) else None
+
+
+def digests(source: str, pairs) -> dict[str, str | None]:
+    """What each pair of a dataset was built as: a digest of the checksums the repository records for its files, None
+    when none are recorded. A row keeps it (``built``); a row of another build is stale: run again, and not ranked."""
+    folder = REPOSITORY / "datasets" / source
+    sums = [json.loads((folder / f).read_text()) for f in ("checksums.json", "checksums_development.json") if (folder / f).exists()]
+    out = {}
+    for pair in pairs:
+        mine = next((m for s in sums if (m := sorted((k, v) for k, v in s.items() if k.startswith(f"{pair}/")))), None)
+        out[pair] = hashlib.sha256(json.dumps(mine).encode()).hexdigest()[:16] if mine else None
+    return out
+
+
+def builds(dataset: str, names) -> dict[str, str | None]:
+    """``digests`` by case name: a derived case is its source pair's build."""
+    spec = descriptor(dataset).get("from")
+    pairs = {n: n.rsplit("/", 1)[0] if spec and "images" in spec else n for n in names}
+    found = digests(spec["dataset"] if spec else dataset, set(pairs.values()))
+    return {n: found[p] for n, p in pairs.items()}
 
 
 def cases(dataset: str, names: list[str] | None = None) -> list[Case]:

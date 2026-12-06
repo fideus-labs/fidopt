@@ -1,8 +1,14 @@
-"""python prepare.py RAW/UVDoc_benchmark OUT [CASE ...].
-RAW/UVDoc_benchmark is https://igl.ethz.ch/projects/uvdoc/UVDoc_benchmark.zip unzipped (linked from
-https://github.com/tanguymagne/UVDoc-Dataset); source_checksums.json pins every file used.
-Requires h5py, numpy and SimpleITK. UV coordinates follow the provider's
-create_final.py: torch grid_sample(..., align_corners=False).
+"""UVDoc benchmark: one folder a sample, a flat document texture and its rendering on a measured sheet of paper, from
+https://igl.ethz.ch/projects/uvdoc/UVDoc_benchmark.zip (775,129,594 bytes, linked from
+https://github.com/tanguymagne/UVDoc-Dataset), read by HTTP ranges.
+
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+A case is a sample of the benchmark, 00000 to 00049, the pool. Its four files (img/<case>.png, and the texture, uvmap
+and seg its metadata_sample/<case>.json names) are extracted to RAW/UVDoc_benchmark/; source_checksums.json pins the
+SHA-256 of those of the descriptor's cases, and zipfile checks every member's CRC. Requires h5py, numpy, SimpleITK and
+requests. UV coordinates follow the provider's create_final.py: torch grid_sample(..., align_corners=False).
 """
 import hashlib
 import json
@@ -12,11 +18,20 @@ import h5py
 import numpy as np
 import SimpleITK as sitk
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import open_zip
+
+URL = "https://igl.ethz.ch/projects/uvdoc/UVDoc_benchmark.zip"
+SIZE = 775129594
+
 
 def prepare(raw, out, case, metadata, checks):
     rels = {'fixed': 'textures/' + metadata['texture_name'], 'moving': 'img/' + case + '.png',
             'uv': 'uvmap/' + metadata['geom_name'] + '.mat', 'seg': 'seg/' + metadata['geom_name'] + '.mat'}
     for rel in rels.values():
+        archive.extract('UVDoc_benchmark/' + rel, raw.parent)
+        if 'UVDoc_benchmark/' + rel not in checks:
+            continue
         with (raw / rel).open('rb') as stream:
             if hashlib.file_digest(stream, 'sha256').hexdigest() != checks['UVDoc_benchmark/' + rel]:
                 raise ValueError('Source checksum mismatch: ' + rel)
@@ -61,12 +76,17 @@ def prepare(raw, out, case, metadata, checks):
     print(case, len(moving_points), 'known UV correspondences', flush=True)
 
 
-if __name__ == '__main__':
-    here = Path(__file__).parent
-    part = json.loads((here / 'selection.json').read_text())
-    if sys.argv[2] == '--pool':
-        print('\n'.join(part['pool']))
-    else:
-        checks = {x['file']: x['sha256'] for x in json.loads((here / 'source_checksums.json').read_text())}
-        for case in sys.argv[3:] or part['cases'] + part['development']:
-            prepare(Path(sys.argv[1]), Path(sys.argv[2]), case, part['selected'][case], checks)
+archive = open_zip(URL)
+if archive.fp.raw.size != SIZE:
+    raise SystemExit('UVDoc_benchmark.zip is not the archive pinned')
+if sys.argv[1] == '--pool':
+    for name in archive.namelist():
+        if name.startswith('UVDoc_benchmark/img/') and name.endswith('.png'):
+            (Path(sys.argv[2]) / name[len('UVDoc_benchmark/img/'):-len('.png')]).mkdir(parents=True, exist_ok=True)
+    sys.exit()
+here = Path(__file__).parent
+checks = {x['file']: x['sha256'] for x in json.loads((here / 'source_checksums.json').read_text())}
+info = json.loads((here / 'dataset.json').read_text())
+for case in sys.argv[3:] or info['cases'] + info['development']:
+    metadata = json.loads(archive.read(f'UVDoc_benchmark/metadata_sample/{case}.json'))
+    prepare(Path(sys.argv[1]) / 'UVDoc_benchmark', Path(sys.argv[2]), case, metadata, checks)

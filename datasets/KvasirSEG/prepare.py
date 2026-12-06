@@ -1,26 +1,24 @@
 """Kvasir-SEG, colonoscopy photographs of polyps with each polyp's outline: one folder an image, from the copy that
 HyperKvasir's OSF deposit holds (osf.io/mh9sj, segmented-images), file by file.
 
-    python prepare.py --pool test OUT         one empty folder an eligible image of FCBFormer's test split, for fidopt draw
-    python prepare.py --pool development OUT  the same out of the other images, for fidopt draw --development
-    python prepare.py SOURCE OUT [CASE ...]   the cases named, by default the 48 of source.json
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is "osf", each file then read from OSF by its download link in source.json, or a local folder holding
-images/<case>.jpg and masks/<case>.jpg: the Kvasir-SEG folder of Simula's kvasir-seg.zip
-(datasets.simula.no/downloads/kvasir-seg.zip) or HyperKvasir's segmented-images folder, which hold the same files byte for
-byte. Every file read is checked against the SHA-256 OSF gives it, pinned in source.json; another case needs its line
-there first. A case is named by its file, a Labelbox identifier (cju..., ck...).
+Each file is read from OSF by its download link, nothing to RAW (Simula's kvasir-seg.zip,
+datasets.simula.no/downloads/kvasir-seg.zip, holds the same files byte for byte), and checked against the SHA-256 OSF
+gives it: link and SHA-256 as source.json pins them for the descriptor's cases, as OSF's API lists them for any other. A
+case is named by its file, a Labelbox identifier (cju..., ck...).
 
---pool writes the images whose mask the OSF deposit holds (OSF's segmented-images/masks holds 348 of the 1000; its
-images folder all 1000), listed by OSF's API, less EXCLUDED: "test" those among FCBFormer's 100 test images (Sanderson and
-Matuszewski 2022, ESandML/FCBFormer at c353199, Data/dataloaders.py split_ids: the 1000 names sorted, then scikit-learn's
-train_test_split(range(1000), test_size=100, random_state=42), whose test part is the first 100 of
-numpy.random.RandomState(42).permutation(1000)), "development" the others.
+The pool is the images whose mask the OSF deposit holds (OSF's segmented-images/masks holds 348 of the 1000; its images
+folder all 1000), listed by OSF's API, less EXCLUDED: 326. The test cases are the pool's images among FCBFormer's 100
+test images (Sanderson and Matuszewski 2022, ESandML/FCBFormer at c353199, Data/dataloaders.py split_ids: the 1000
+names sorted, then scikit-learn's train_test_split(range(1000), test_size=100, random_state=42), whose test part is the
+first 100 of numpy.random.RandomState(42).permutation(1000)), taken whole; the development cases come from the others.
 
 image.nii.gz is the photograph as stored (a JPEG), in colour, one vector of red, green and blue a pixel; the files give no
 pixel size, so its spacing is 1. labels.nii.gz is the provider's mask, polyp: the mask is a JPEG too (black and white on
 the cases checked, no grey value between 20 and 235), so a pixel is polyp where it is above 127. Nothing else is changed.
-Needs SimpleITK, numpy and Pillow, and requests for OSF.
+Needs SimpleITK, numpy, Pillow and requests.
 """
 import hashlib
 import io
@@ -80,12 +78,15 @@ EXCLUDED = {
 }
 
 
-def names(session, folder: str) -> list[str]:
-    """The files of an OSF folder, by name without .jpg."""
-    url, found = f"{folder}?page[size]=100", []
+def files(session, folder: str, name: str = "") -> dict[str, dict]:
+    """The files of an OSF folder, or those whose name holds ``name``, by name without .jpg: the download link and the
+    SHA-256 OSF lists for each."""
+    url, found = f"{folder}?page[size]=100" + (f"&filter[name]={name}" if name else ""), {}
     while url:
         page = session.get(url, timeout=300).json()
-        found += [f["attributes"]["name"].removesuffix(".jpg") for f in page["data"]]
+        for f in page["data"]:
+            sha256 = f["attributes"]["extra"]["hashes"]["sha256"]
+            found[f["attributes"]["name"].removesuffix(".jpg")] = {"url": f["links"]["download"], "sha256": sha256}
         url = page["links"].get("next")
     return found
 
@@ -93,29 +94,22 @@ def names(session, folder: str) -> list[str]:
 def main() -> None:
     session = _session()
     if sys.argv[1] == "--pool":
-        images = sorted(names(session, IMAGES))
-        assert len(images) == 1000
-        test = {images[i] for i in np.random.RandomState(42).permutation(1000)[:100]}  # FCBFormer's test images
-        pool = set(names(session, MASKS)) - set(EXCLUDED)
-        for name in sorted(pool & test if sys.argv[2] == "test" else pool - test):
-            (Path(sys.argv[3]) / name).mkdir(parents=True, exist_ok=True)
+        for name in set(files(session, MASKS)) - set(EXCLUDED):
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
         return
-    source, out = sys.argv[1], Path(sys.argv[2])
+    out = Path(sys.argv[2])
     pins = json.loads((HERE / "source.json").read_text())
+    info = json.loads((HERE / "dataset.json").read_text())
 
     def read(case: str, role: str) -> bytes:
-        pin = pins[case][role]
-        if source == "osf":
-            reply = session.get(pin["url"], timeout=300)
-            reply.raise_for_status()
-            data = reply.content
-        else:
-            data = Path(source, f"{role}s", f"{case}.jpg").read_bytes()
-        if hashlib.sha256(data).hexdigest() != pin["sha256"]:
-            raise SystemExit(f"{case} {role}: not the file pinned in source.json")
-        return data
+        pin = pins[case][role] if case in pins else files(session, {"image": IMAGES, "mask": MASKS}[role], case)[case]
+        reply = session.get(pin["url"], timeout=300)
+        reply.raise_for_status()
+        if hashlib.sha256(reply.content).hexdigest() != pin["sha256"]:
+            raise SystemExit(f"{case} {role}: not the file {'pinned in source.json' if case in pins else 'OSF lists'}")
+        return reply.content
 
-    for case in sys.argv[3:] or sorted(pins):
+    for case in sys.argv[3:] or info["cases"] + info["development"]:
         photo = np.array(Image.open(io.BytesIO(read(case, "image"))).convert("RGB"))
         polyp = np.array(Image.open(io.BytesIO(read(case, "mask"))).convert("L")) > 127
         assert polyp.shape == photo.shape[:2] and polyp.any(), case

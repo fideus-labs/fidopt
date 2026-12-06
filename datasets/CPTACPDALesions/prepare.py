@@ -1,22 +1,23 @@
 """CPTAC-PDA-Tumor-Annotations: one folder a patient, from TCIA (doi.org/10.7937/BW9V-BX61 on the images of
 doi.org/10.7937/K9/TCIA.2018.SC20FO18, both CC BY 4.0).
 
-    python prepare.py --pool OUT              one empty folder a case, for fidopt draw; prints each patient and its scanner's maker
-    python prepare.py RAW OUT [PATIENT ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The annotations are RT structure sets, one a lesion and a series: the contours of the lesion, drawn in the axial
 plane, with the organ it lies in as its name ("PANCREAS - 1", "LIVER - 2"); a twin set holds its seed point and is not
 read. TCIA's metadata report (REPORT, a CSV) lists them with the series each was drawn on.
 
-A case is a patient: the CT series that holds a contour of the primary tumour (a lesion named after the pancreas or
-the pancreatic duct), at the time point before treatment, in the earliest such examination, the series with the most
-images, then the highest series number. Each contour names the image it was drawn on. A series that holds several
-acquisitions one after the other (each pass with its own contours) gives the stack of evenly spaced slices that
-holds the most of the tumour's contours whole, then the longest; a series without
-such a stack of 20 slices (a few key images), or not axial, is passed over for the next in that order. The pool is every patient with one, but those the corpus holds elsewhere
-(LEFT_OUT) and those whose series cannot be read as a volume (UNUSABLE, found on the cases drawn: the others are
-read when they are drawn). The annotators drew at most five target lesions a scan and two an organ: the primary tumour is always one
-of them, the metastases and nodes are not all drawn, so only the primary tumour is written.
+A case is a patient: the CT series that holds a contour of the primary tumour (a lesion named after the pancreas or the
+pancreatic duct), at the time point before treatment, in the earliest such examination, the series with the most images,
+then the highest series number. Each contour names the image it was drawn on. A series that holds several acquisitions
+one after the other (each pass with its own contours) gives the stack of evenly spaced slices that holds the most of the
+tumour's contours whole, then the longest; a series without such a stack of 20 slices (a few key images), or not axial,
+is passed over for the next in that order. The pool is every patient with one, but those the corpus holds elsewhere
+(LEFT_OUT) and those whose series cannot be read as a volume (UNUSABLE, found on the cases drawn: the others are read
+when they are drawn); --pool also prints each patient and its scanner's maker, the draw's strata. The annotators drew at
+most five target lesions a scan and two an organ: the primary tumour is always one of them, the metastases and nodes are
+not all drawn, so only the primary tumour is written.
 
 The series come from the NBIA API, which needs no account, one folder a series in RAW. In each patient folder of OUT:
 
@@ -161,7 +162,8 @@ def main(collection: str, report: str, primary: tuple[str, ...], modality: str, 
             print(patient, found[patient][0]["about"].get("Manufacturer"), sep="\t")
         return
     raw, out = Path(argv[0]), Path(argv[1])
-    for patient in argv[2:] or sorted(found):
+    info = json.loads(Path(sys.argv[0]).resolve().with_name("dataset.json").read_text())  # the script run's descriptor
+    for patient in argv[2:] or info["cases"] + info["development"]:
         for case in found[patient]:
             drawn = [contours(raw, row) for row in case["tumour"]]
             try:

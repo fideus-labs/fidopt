@@ -1,13 +1,13 @@
 """CT-vs-PET-Ventilation-Imaging, attenuation CT to Galligas ventilation PET: one folder a patient, from TCIA
 (doi.org/10.7937/3ppx-7s22).
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 RAW receives two series a patient from the NBIA API, which needs no account (CC BY 4.0), one folder a series: the
 low-dose CT of the PET's attenuation correction ('CT Lung  3.0  B31f') and the PET ('Galligas Lung'), the two UIDs SERIES
-pins for each patient. The cases are the descriptor's test and development patients, or the ones named: the 19 patients
-who have that CT (CT-PET-VI-07 does not). The breath-hold CTs and the 4DCT of the
-collection are never read: nothing aligns them with the PET. Each case is one session on one Siemens Biograph mCT,
+pins for each patient. The pool is the 19 patients who have that CT (CT-PET-VI-07 does not). The breath-hold CTs and
+the 4DCT of the collection are never read: nothing aligns them with the PET. Each case is one session on one Siemens Biograph mCT,
 both series in free breathing, the PET corrected with that CT: the two share the scanner's frame. In each case folder
 of OUT, all three on the PET's grid:
 
@@ -103,6 +103,8 @@ def read(folder: Path, uid: str) -> tuple[sitk.Image, pydicom.Dataset]:
 
 def prepare(raw: Path, out: Path, names: list[str]) -> None:
     for name in names:
+        if name not in SERIES:
+            raise SystemExit(f"{name}: not a case of this dataset (--pool)")
         (pet_uid, ct_uid), folder = SERIES[name], out / name
         folder.mkdir(parents=True, exist_ok=True)
         pet, header = read(tcia_series(raw, pet_uid), pet_uid)
@@ -121,5 +123,9 @@ def prepare(raw: Path, out: Path, names: list[str]) -> None:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--pool":
+        for name in SERIES:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     info = json.loads((HERE / "dataset.json").read_text())
     prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] or info["cases"] + info["development"])

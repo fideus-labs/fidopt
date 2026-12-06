@@ -10,26 +10,21 @@ from pathlib import Path
 
 import SimpleITK as sitk
 
-from . import evaluation, previews, run
+from . import evaluation, run
 from .corpus import Case, task
-
-Produce = Callable[[str, Case, Path, str, float], tuple[dict, sitk.Image | None]]
-Evaluate = Callable[[str, dict[Case, Path], str], tuple[dict[str, dict], str]]
-Preview = Callable[[Case, str, sitk.Image], None]
 
 
 @dataclass(frozen=True)
 class Task:
     output: str  #: the file a method's result is kept under, on the case's grid
-    produce: Produce  #: the method's result on a case, with what it cost
-    evaluate: Evaluate  #: the rows of a dataset's results
-    preview: Preview  #: the small images the website shows a result with, written where FIDOPT_PREVIEWS names a folder
+    produce: Callable[[str, Case, Path, str, float], tuple[dict, sitk.Image | None]]  #: the result on a case, its cost
+    evaluate: Callable[[str, dict[Case, Path], str], tuple[dict[str, dict], str]]  #: the rows of a dataset's results
 
 
 TASKS = {
-    "registration": Task("DVF.nii.gz", run.register, evaluation.evaluate_registration, previews.write),
-    "segmentation": Task("SEG.nii.gz", run.segment, evaluation.evaluate_segmentation, previews.write_segmentation),
-    "synthesis": Task("SYN.nii.gz", run.synthesize, evaluation.evaluate_synthesis, previews.write_synthesis),
+    "registration": Task("DVF.nii.gz", run.register, evaluation.evaluate_registration),
+    "segmentation": Task("SEG.nii.gz", run.segment, evaluation.evaluate_segmentation),
+    "synthesis": Task("SYN.nii.gz", run.synthesize, evaluation.evaluate_synthesis),
 }
 
 

@@ -33,7 +33,7 @@ from .corpus import REPOSITORY, Case, descriptor
 #: The evaluation of each task, as KonfAI's evaluator runs it: ``evaluation/<task>.yml``.
 EVALUATIONS = REPOSITORY / "evaluation"
 #: The labels scored on a dataset, per label set: the descriptor's, or every label its fixed maps hold.
-_LABELS: dict[tuple[str, str], list[int]] = {}
+_LABELS: dict[tuple, list[int]] = {}
 
 
 def _fill(node, values: dict):
@@ -75,20 +75,18 @@ def configuration(task: str, blocks: list[tuple[str, dict]]) -> dict[str, tuple[
 
 
 def labels(dataset: str, cases: list[Case], suffix: str = "") -> list[int]:
-    """The dataset's label list for a set (``""`` the labels, ``"_<set>"`` another set): ``"labels"`` in the
-    descriptor for the main set, otherwise the labels the fixed maps of the set hold, read once."""
-    if (dataset, suffix) not in _LABELS:
-        info = descriptor(dataset)
+    """The labels a set is scored on (``""`` the labels, ``"_<set>"`` another set): those the fixed maps of the cases
+    hold, of the main set only those its descriptor declares (``truth.labels``), read once for these cases."""
+    key = (dataset, suffix, tuple(case.name for case in cases))
+    if key not in _LABELS:
         held: set[int] = set()
-        if not suffix and "labels" in info:
-            held = {int(k) for k in info["labels"]}
-        else:
-            for case in cases:
-                pair = case.labels if not suffix else case.other_labels.get(suffix[1:])
-                if pair:
-                    held |= {int(v) for v in np.unique(sitk.GetArrayFromImage(store.read(pair[0])))}
-        _LABELS[(dataset, suffix)] = sorted(held - {0})
-    return _LABELS[(dataset, suffix)]
+        for case in cases:
+            pair = case.labels if not suffix else case.other_labels.get(suffix[1:])
+            if pair:
+                held |= {int(v) for v in np.unique(sitk.GetArrayFromImage(store.read(pair[0])))}
+        declared = descriptor(dataset).get("truth", {}).get("labels") if not suffix else None
+        _LABELS[key] = sorted((held & {int(k) for k in declared} if declared else held) - {0})
+    return _LABELS[key]
 
 
 def _stage(source: Path, destination: Path) -> None:

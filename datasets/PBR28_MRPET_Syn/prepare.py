@@ -1,18 +1,18 @@
 """TSPO PET/MR in chronic pain (MGH, OpenNeuro ds007907), T1w to [11C]PBR28 PET: one folder a subject, from the
 dataset's snapshot 1.0.2 on OpenNeuro (CC0), read file by file without an account.
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-Three files a subject are downloaded into RAW, under the snapshot's own names (a file already in RAW is not downloaded
-again):
+The pool is the snapshot's 147 subjects, as its participants.tsv lists them. Three files a subject are downloaded into
+RAW, under the snapshot's own names (a file already in RAW is not downloaded again):
 
     sub-<id>/anat/sub-<id>_T1w.nii.gz    the T1w, which the provider coregistered to the PET and resampled onto its grid
     sub-<id>/pet/sub-<id>_pet.nii.gz     the static [11C]PBR28 PET of minutes 60 to 90 after the injection, in SUV
     sub-<id>/pet/sub-<id>_pet.json       its sidecar (units g/mL, one frame from 3600 s for 1800 s: checked here)
 
-The cases are the descriptor's test and development subjects, or the ones named (sub-CBD007). The two images share
-one grid, 344 x 344 x 127 voxels of 2.09 x 2.09 x 2.03 mm with the same header geometry (checked here), so nothing is
-resampled. In each case folder of OUT:
+A case is a subject (sub-CBD007). The two images share one grid, 344 x 344 x 127 voxels of 2.09 x 2.09 x 2.03 mm with
+the same header geometry (checked here), so nothing is resampled. In each case folder of OUT:
 
 - T1w.nii.gz: the T1w as delivered, byte for byte.
 - PET.nii.gz: the PET as delivered, byte for byte (SUV, float32).
@@ -81,4 +81,9 @@ def prepare(raw: Path, out: Path, names: list[str]) -> None:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--pool":
+        remote = Remote(SNAPSHOT + "participants.tsv")
+        for row in remote.read(remote.size).decode().splitlines()[1:]:
+            (Path(sys.argv[2]) / row.split("\t")[0]).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:])

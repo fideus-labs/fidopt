@@ -1,16 +1,11 @@
 // The router: the address after "#/" names a page and what it shows; a page is drawn again only when that changes.
 //   #/TASK[/TRACK|/filter/CHOICE]   #/dataset/NAME[/pairs|/data]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about[/machines]   ...
 let drawn = "";
-// The addresses of the pages that are gone, to the page that holds what they showed.
-const MOVED = {track: name => TRACKS[name] ? trackLink(name).slice(2) : "",
-               explore: choice => { const [task, ...rest] = choice?.split("+") ?? []; return !TASKS[task] ? "registration" : rest.length ? `${task}/filter/${rest.join("+")}` : task; },
-               coverage: () => "registration", corpus: () => "datasets", images: () => "datasets", protocol: () => "about/protocol", machines: () => "about/machines"};
 
 async function route() {
   const [path, board] = decodeURIComponent(location.hash).split("?");
   if (board === "research" || board === "official") RESEARCH = board === "research";  // otherwise the board stays
   const [kind = "", name, part, pair, method] = path.replace(/^#\/?/, "").split("/");
-  if (MOVED[kind]) return location.replace(`#/${MOVED[kind](name)}${board ? `?${board}` : ""}`);
   const page = !kind ? "home" : pages[kind] ? kind : "missing", viewing = part === "view";
   const key = [page, name, viewing ? "" : part, RESEARCH].join("/");
   if (key !== drawn) {

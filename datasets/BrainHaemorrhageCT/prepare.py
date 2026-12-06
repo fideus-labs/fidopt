@@ -2,11 +2,11 @@
 (once WuBiao/BHSD), label_192.zip at the revision pinned (1,446,135,083 bytes), and their split, dataset.json in
 github.com/White65534/BHSD at the commit pinned (checked by SHA-256).
 
-    python prepare.py OUT [CASE ...]        the cases named, by default the descriptor's test and development cases
-    python prepare.py --pool test OUT       one empty folder a case of the provider's test split, for fidopt draw
-    python prepare.py --pool train OUT      the same for its training split, the development cases' pool
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-The archive is read by HTTP ranges, only the members asked for; its size is checked against the one pinned and
+The pool is the provider's split, its test cases then its training cases (the development cases' pool). The archive
+is read by HTTP ranges, only the members asked for, nothing to RAW; its size is checked against the one pinned and
 zipfile checks each member's CRC. A case, named as the provider names it (ID_<patient>_ID_<study> of the RSNA
 Intracranial Hemorrhage Detection data), gets image.nii.gz (label_192/images/<case>.nii.gz) and labels.nii.gz
 (label_192/ground truths/<case>.nii.gz), both byte for byte: the CT in Hounsfield units in 32-bit floats, with the
@@ -38,16 +38,16 @@ split = json.loads(data)
 splits = {"test": [Path(p).name.removesuffix(".nii.gz") for p in split["test"]],
           "train": [Path(p["image"]).name.removesuffix(".nii.gz") for p in split["training"]]}
 if sys.argv[1] == "--pool":
-    for name in splits[sys.argv[2]]:
-        (Path(sys.argv[3]) / name).mkdir(parents=True, exist_ok=True)
+    for name in splits["test"] + splits["train"]:
+        (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     sys.exit()
 
 archive = open_zip(ARCHIVE[0], expires=600)  # the Hub answers with a signed link that expires
 if archive.fp.raw.size != ARCHIVE[1]:
     raise SystemExit("label_192.zip is not the archive pinned")
-out = Path(sys.argv[1])
+out = Path(sys.argv[2])
 info = json.loads((Path(__file__).parent / "dataset.json").read_text())
-for name in sys.argv[2:] or info["cases"] + info["development"]:
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     folder = out / name
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "image.nii.gz").write_bytes(archive.read(f"label_192/images/{name}.nii.gz"))

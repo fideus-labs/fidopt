@@ -2,8 +2,8 @@
 the Imaging Data Commons (the annotations converted to DICOM by IDC, doi.org/10.5281/zenodo.22284133, CC BY 4.0) and
 TCIA (the CTs of TCGA-KIRC, TCGA-KIRP and TCGA-KICH, CC BY 3.0).
 
-    python prepare.py --pool OUT              one empty folder a case, for fidopt draw; prints each patient and its collection
-    python prepare.py RAW OUT [PATIENT ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 The annotations are 129 DICOM label map segmentations (IDC release 25), one a CT series: 0 background, 1 kidney, 2 mass,
 3 cyst (91 of them hold no cyst). SEGMENTATIONS lists them as IDC's index gives them (idc-index 0.13.0, idc-index-data
@@ -11,7 +11,8 @@ The annotations are 129 DICOM label map segmentations (IDC release 25), one a CT
 (its series' crdc UUID, a new one at any revision) and its MD5, the bucket's ETag.
 
 A case is a patient: the earliest study, then the venous, arterial and delayed phase in that order, then the file's
-name. The pool is every patient but those the corpus may hold elsewhere (LEFT_OUT).
+name. The pool is every patient but those the corpus may hold elsewhere (LEFT_OUT); --pool prints each with its
+collection.
 
 For each case, the segmentation is read from IDC's bucket and its CT series from TCIA's NBIA API, both without an
 account, into RAW:
@@ -25,6 +26,7 @@ account, into RAW:
 Needs pydicom, SimpleITK, numpy and requests.
 """
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -217,7 +219,8 @@ def main(argv: list[str]) -> None:
             print(patient, row[1], sep="\t")
         return
     raw, out = Path(argv[0]), Path(argv[1])
-    for patient in argv[2:] or sorted(found):
+    info = json.loads(Path(__file__).with_name("dataset.json").read_text())
+    for patient in argv[2:] or info["cases"] + info["development"]:
         _, collection, date, phase, key, md5 = found[patient]
         segmentation = pydicom.dcmread(idc_file(raw, key, md5))
         assert segmentation.PatientID == patient and segmentation.SegmentationType == "LABELMAP", patient

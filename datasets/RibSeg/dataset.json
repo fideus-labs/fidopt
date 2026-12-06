@@ -45,6 +45,37 @@
   "75_381",
   "514_339"
  ],
+ "shared_subjects": {
+  "cases": {
+   "123_29": "RibFracCT/RibFrac29",
+   "144_226": "RibFracCT/RibFrac226",
+   "157_158": "RibFracCT/RibFrac158",
+   "15_355": "RibFracCT/RibFrac355",
+   "221_395": "RibFracCT/RibFrac395",
+   "240_9": "RibFracCT/RibFrac240",
+   "242_131": "RibFracCT/RibFrac242",
+   "243_220": "RibFracCT/RibFrac243",
+   "244_336": "RibFracCT/RibFrac336",
+   "250_94": "RibFracCT/RibFrac250",
+   "272_127": "RibFracCT/RibFrac272",
+   "300_35": "RibFracCT/RibFrac35",
+   "324_350": "RibFracCT/RibFrac324",
+   "352_202": "RibFracCT/RibFrac202",
+   "377_205": "RibFracCT/RibFrac377",
+   "379_183": "RibFracCT/RibFrac379",
+   "410_394": "RibFracCT/RibFrac394",
+   "413_313": "RibFracCT/RibFrac413",
+   "420_483": "RibFracCT/RibFrac420",
+   "437_360": "RibFracCT/RibFrac360",
+   "465_421": "RibFracCT/RibFrac465",
+   "505_104": "RibFracCT/RibFrac104",
+   "515_30": "RibFracCT/RibFrac30",
+   "5_412": "RibFracCT/RibFrac5",
+   "76_82": "RibFracCT/RibFrac82",
+   "86_111": "RibFracCT/RibFrac86",
+   "95_354": "RibFracCT/RibFrac95"
+  }
+ },
  "truth": {
   "labels": {
    "1": "rib_left_1",

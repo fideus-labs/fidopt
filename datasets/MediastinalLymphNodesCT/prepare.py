@@ -1,16 +1,17 @@
 """Mediastinal-Lymph-Node-SEG: one folder a patient, from TCIA (doi.org/10.7937/QVAZ-JA09, CC BY 4.0).
 
-    python prepare.py --list                      the pool: the patients whose SEG is "Fully Annotated"
-    python prepare.py RAW OUT [PATIENT ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Each of the 513 patients has one contrast-enhanced chest CT, from the baseline of an oncology clinical trial, and one
 DICOM SEG on it (dcmqi's conversion of the 3D Slicer segmentation) with one segment, "Mediastinal lymph node". The
 SEG's series description says how far the annotation goes: "Fully Annotated" on 120 patients, the validation and test
 cases of the LNQ2023 challenge, where every abnormal mediastinal node was drawn, and "Partially Annotated" on 393, its
-training cases, where only the nodes a trial followed were. Only the 120 are cases here.
+training cases, where only the nodes a trial followed were. Only the 120 are cases here: --pool lists them from the
+NBIA API.
 
 The series come from the NBIA API, which needs no account, one folder a series in RAW: the SEG, then the CT it
-refers to; all 120 patients, or the ones named. In each patient folder of OUT:
+refers to. In each patient folder of OUT:
 
 - image.nii.gz: the CT as read, in Hounsfield units, 16 bits. A series that is not axial or whose slices are unevenly
   spaced stops the script.
@@ -38,10 +39,12 @@ with urllib.request.urlopen(f"{API}getSeries?Collection=Mediastinal-Lymph-Node-S
     series = {(item["PatientID"], item["Modality"]): item for item in json.load(response)}
 pool = sorted(p for (p, modality), item in series.items() if modality == "SEG" and item.get("SeriesDescription") == "Fully Annotated")
 assert len(pool) == 120, f"{len(pool)} fully annotated SEGs, not 120: the collection changed"
-if sys.argv[1:] == ["--list"]:
-    print(*pool, sep="\n")
+if sys.argv[1] == "--pool":
+    for name in pool:
+        (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     sys.exit()
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads((Path(__file__).parent / "dataset.json").read_text())
 
 
 def ct(uid: str) -> sitk.Image:
@@ -76,9 +79,9 @@ def labels(seg: pydicom.Dataset, image: sitk.Image) -> tuple[sitk.Image, int]:
     return out, len(frames)
 
 
-for name in sys.argv[3:] or pool:
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     if name not in pool:
-        raise SystemExit(f"{name}: not a case, its SEG is not fully annotated (--list)")
+        raise SystemExit(f"{name}: not a case, its SEG is not fully annotated (--pool)")
     seg = pydicom.dcmread(next(tcia_series(raw, series[name, "SEG"]["SeriesInstanceUID"]).glob("*.dcm")))
     (reference,) = seg.ReferencedSeriesSequence
     assert reference.SeriesInstanceUID == series[name, "CT"]["SeriesInstanceUID"], name

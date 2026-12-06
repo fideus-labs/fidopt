@@ -599,6 +599,11 @@
   "TH_2THA047",
   "TH_2THB068"
  ],
+ "shared_subjects": {
+  "datasets": [
+   "SynthRAD2025_CBCTCT"
+  ]
+ },
  "truth": {
   "target": "the patient's CT as the challenge delivers it, registered to the CBCT by the organisers, in Hounsfield units",
   "quality": {
@@ -609,13 +614,13 @@
  "origin": [
   "https://synthrad2025.grand-challenge.org/"
  ],
- "access": "registration",
+ "access": "open",
  "licence": "CC BY-NC 4.0 (centres A, B, C, E)",
  "licence_note": "Centre D's data may only be used during the challenge: none of this dataset's cases comes from centre D.",
  "spdx": "CC-BY-NC-4.0",
  "use": "non-commercial",
  "notes": [
-  "Case. The challenge's pair as delivered, copied byte for byte from its training archive synthRAD2025_Task2_Train.zip: the CBCT, the CT the organisers registered rigidly onto its grid, and their body mask. The archive is given after registration on the challenge's site.",
+  "Case. The challenge's pair as delivered, copied byte for byte from its training archive synthRAD2025_Task2_Train.zip: the CBCT, the CT the organisers registered rigidly onto its grid, and their body mask. The archive is open on Zenodo (zenodo.org/records/15373853).",
   "Mask. The challenge's body mask: the synthetic image is scored inside it, as the challenge scores it.",
   "Alignment. What the organisers' registration left misaligned counts as error for every method: it decides how far a perfect synthesis can match the CT.",
   "Baseline. Inside the mask on the 30 test cases, at CT's range of 4095, a constant at the target's median scores an MAE of 230 (133 to 415) HU, a PSNR of 20.9 (17.7 to 23.8) dB and an SSIM of 0.24 (0.01 to 0.52). The CBCT scores 183 (92 to 335) HU, 23.9 (20.6 to 28.0) dB and 0.33 (-0.03 to 0.69), better than the constant on 21 of the 30.",
@@ -656,6 +661,7 @@
  ],
  "source": {
   "prepare": "prepare.py",
+  "fetch": "RAW OUT",
   "layout": {
    "image": "cbct.mha",
    "target": "ct.mha",

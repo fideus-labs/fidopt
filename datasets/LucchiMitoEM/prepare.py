@@ -1,11 +1,12 @@
 """Lucchi++, the EPFL hippocampus FIB-SEM sub-volumes with their mitochondria re-annotated: one folder a block.
 
-    python prepare.py SOURCE OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is a folder for the four HDF5 files of Lucchi++ in Hugging Face pytc/tutorial (folder lucchi++, revision
+RAW is a folder for the four HDF5 files of Lucchi++ in Hugging Face pytc/tutorial (folder lucchi++, revision
 3798f68d1688f44008a792e32b98f3d649385b81); a file not there is downloaded and checked against its MD5. Each sub-volume
 (165 x 768 x 1024 voxels of 5 nm) is cut into eight blocks, halves along each axis; a case is
-<test|train>_z<k>_y<j>_x<i>, the block's first voxel. image.nii.gz is the 8-bit image as stored, spacing 5 nm,
+<test|train>_z<k>_y<j>_x<i>, the block's first voxel, and the pool is the 16 blocks of the test and training volumes. image.nii.gz is the 8-bit image as stored, spacing 5 nm,
 origin the block's offset in nm; labels.nii.gz the mitochondria mask (0 or 1) as stored. Nothing is resampled.
 Needs SimpleITK, numpy, h5py, and requests for a download.
 """
@@ -45,6 +46,10 @@ def image(array: np.ndarray, start: list[int]) -> sitk.Image:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--pool":
+        for name in blocks("test") + blocks("train"):
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     info = json.loads(Path(__file__).with_name("dataset.json").read_text())
     source, out = Path(sys.argv[1]), Path(sys.argv[2])
     for name in sys.argv[3:] or info["cases"] + info["development"]:

@@ -4,10 +4,11 @@ camera poses carry from one to the other, from the high-res multi-view training 
 depth map an image, rendered by the provider from its laser scans), each checked against the size and ETag pinned in
 ARCHIVES.
 
-    python prepare.py RAW OUT [SCENE ...]     the descriptor's cases and development cases by default
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-RAW is a folder: each archive is downloaded into it if missing. Uses numpy, SimpleITK, requests and py7zr (the archives
-are 7z).
+A case is a scene; the pool is the 13 scenes of ARCHIVES. RAW is a folder: each archive is downloaded into it if
+missing. Uses numpy, SimpleITK, requests and py7zr (the archives are 7z).
 
 The pair: the scene's middle image by name (number of images // 2, counting from 0) is the fixed image, and the moving
 image is the one that shares the most of its keypoints with it, by the triangulated keypoint observations of the
@@ -33,7 +34,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import py7zr
 import requests
 import SimpleITK as sitk
 
@@ -169,6 +169,11 @@ def scene(raw: Path, out: Path, name: str) -> None:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--pool":
+        for name in {archive.split("_dslr_")[0] for archive in ARCHIVES}:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        sys.exit()
+    import py7zr  # read() needs it, the pool does not
     info = json.loads((Path(__file__).parent / "dataset.json").read_text())
     for name in sys.argv[3:] or info["cases"] + info["development"]:
         scene(Path(sys.argv[1]), Path(sys.argv[2]), name)

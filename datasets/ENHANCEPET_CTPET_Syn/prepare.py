@@ -1,12 +1,15 @@
 """ENHANCE.PET 1.6k (AWS Open Data, s3://enhance-pet-1-6k, release of 2025-08-13), its Leipzig studies (CC BY 4.0), CT
 to PET: one folder a patient, the CT and the FDG-PET of one PET/CT session, on the PET's grid.
 
-    python prepare.py --pin               source.json: the ETag of each file of the descriptor's cases
-    python prepare.py RAW OUT [CASE ...]  the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+    python prepare.py --pin                source.json: the ETag of each file of the descriptor's cases
 
-The files are fetched as ../EnhancePETBodyCT/prepare.py fetches them (If-Match on the pinned ETags), whose one-study-a-
-patient rule makes the pool. Leipzig's PETs are in Bq/mL (PT-details.xlsx's Units, BQML); 180 of Careggi's 199 are
-scanner counts (CNTS) that the files give no factor to convert, so Careggi is left out as a whole. A case reads, all three on the PET's grid:
+The files are fetched into RAW as ../EnhancePETBodyCT/prepare.py fetches them (If-Match on the ETags source.json pins
+for the descriptor's cases, on those the bucket lists for any other), whose one-study-a-patient rule makes the pool:
+Leipzig's 373 patients, listed from PT-details.xlsx. Leipzig's PETs are in Bq/mL (PT-details.xlsx's Units, BQML); 180
+of Careggi's 199 are scanner counts (CNTS) that the files give no factor to convert, so Careggi is left out as a
+whole. A case reads, all three on the PET's grid:
 
 - CT.nii.gz: imaging-data/images/CT/<study>.nii.gz brought onto the PET's grid through the scanner's frame (one session,
   one frame), as ../AutoPET_CTPET_Syn/prepare.py brings it: a cubic B-spline, -1024 outside the CT, rounded to whole
@@ -43,7 +46,12 @@ def keys(study: str) -> list[str]:
 
 
 def main() -> None:
-    seg, auto = sibling("EnhancePETBodyCT"), sibling("AutoPET_CTPET_Syn")
+    seg = sibling("EnhancePETBodyCT")
+    if sys.argv[1] == "--pool":
+        for study in seg.patients([r for r in seg.studies() if seg.SITES.get(r["Data-Source"]) == "Leipzig"]):
+            (Path(sys.argv[2]) / study).mkdir(parents=True, exist_ok=True)
+        return
+    auto = sibling("AutoPET_CTPET_Syn")
     info = json.loads((HERE / "dataset.json").read_text())
     if sys.argv[1] == "--pin":
         seg.pin(HERE, {case: keys(case) for case in info["cases"] + info["development"]})
@@ -54,8 +62,9 @@ def main() -> None:
         row = rows[case]
         assert seg.SITES.get(row["Data-Source"]) == "Leipzig" and row["Units"] == "BQML", (case, row["Data-Source"], row["Units"])
         ct_key, pt_key = keys(case)
-        pet = sitk.Cast(sitk.ReadImage(str(seg.fetch(raw, pt_key, source[case][pt_key]))), sitk.sitkFloat32)
-        ct = sitk.ReadImage(str(seg.fetch(raw, ct_key, source[case][ct_key])))
+        etags = source.get(case) or seg.listing(keys(case))
+        pet = sitk.Cast(sitk.ReadImage(str(seg.fetch(raw, pt_key, etags[pt_key]))), sitk.sitkFloat32)
+        ct = sitk.ReadImage(str(seg.fetch(raw, ct_key, etags[ct_key])))
         elapsed = (float(row["Series Time"]) - float(row["Radiopharmaceutical Start Time"])) * 86400
         assert 1800 < elapsed < 4 * 3600, (case, elapsed)
         suv = pet * (float(row["Weight [kg]"]) * 1000 / (float(row["Dose [MBq]"]) * 1e6 * 0.5 ** (elapsed / HALF_LIFE)))

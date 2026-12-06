@@ -1,15 +1,14 @@
 """Colorectal-Liver-Metastases: one folder a pair of patients, from TCIA (doi.org/10.7937/QXK2-QG03).
 
-    python prepare.py --list                      the case names
-    python prepare.py RAW OUT [<case> ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
 Each of the 197 patients has one preoperative portal-venous CT and one DICOM SEG drawn on it. The patients are put in
 the order of sha256("2026:CRLMCT:<patient>") and paired two by two in that order; the last one of the order,
 CRLM-CT-1158, is left out. A case is named <fixed>_<moving> after the two patients' numbers, without the CRLM-CT-
-prefix.
+prefix; the pool is the 98 pairs.
 
-The series come from the NBIA API, which needs no account, one folder a series in RAW; the pairs are all 98, or the
-ones named. For each patient:
+The series come from the NBIA API, which needs no account, one folder a series in RAW. For each patient:
 
 - the CT, the series the SEG refers to, is written as NIfTI as read, in Hounsfield units and 16 bits;
 - the SEG's segments, found by their labels, are painted on the CT's grid into one map: 1 the liver ("Liver", which
@@ -37,20 +36,22 @@ PATIENTS = [f"CRLM-CT-{n}" for n in range(1001, 1199) if n != 1024]  # the colle
 order = sorted(PATIENTS, key=lambda p: hashlib.sha256(f"2026:CRLMCT:{p}".encode()).hexdigest())
 PAIRS = {f"{a[-4:]}_{b[-4:]}": (a, b) for a, b in zip(order[::2], order[1::2])}
 
-if sys.argv[1:] == ["--list"]:
-    print(*sorted(PAIRS), sep="\n")
+if sys.argv[1] == "--pool":
+    for name in PAIRS:
+        (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
     sys.exit()
 
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+info = json.loads((Path(__file__).parent / "dataset.json").read_text())
 
 
 with urllib.request.urlopen(f"{API}getSeries?Collection=Colorectal-Liver-Metastases&format=json", timeout=600) as response:
     found = {(item["PatientID"], item["Modality"]): item["SeriesInstanceUID"] for item in json.load(response)}
 assert sorted({patient for patient, _ in found}) == sorted(PATIENTS), "the collection changed: the pairs depend on all of it"
 
-for name in sys.argv[3:] or sorted(PAIRS):
+for name in sys.argv[3:] or info["cases"] + info["development"]:
     if name not in PAIRS:
-        raise SystemExit(f"{name}: not a case of this dataset (--list)")
+        raise SystemExit(f"{name}: not a case of this dataset (--pool)")
     folder = out / name
     folder.mkdir(parents=True, exist_ok=True)
     for side, patient in zip(("fixed", "moving"), PAIRS[name]):

@@ -1,9 +1,10 @@
 """NaF PROSTATE, CT to sodium fluoride PET: one folder a patient, from TCIA (doi.org/10.7937/K9/TCIA.2015.ISOQTHKO).
 
-    python prepare.py RAW OUT [CASE ...]
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-RAW receives the CT and PET series from the NBIA API, which needs no account (CC BY 3.0), one folder a series; the
-cases are the descriptor's test patients, or the ones named. SERIES names each case's two series, of the patient's first
+RAW receives the CT and PET series from the NBIA API, which needs no account (CC BY 3.0), one folder a series. The pool
+is the collection's nine patients, all of them test cases. SERIES names each case's two series, of the patient's first
 study date: the attenuation-corrected whole-body PET ('[WB_CTAC] Total Body', the longest) and the low-dose CT of its
 study and frame of reference reconstructed over the 600 mm field ('LD CT 600FOV'). NaF-PROSTATE-01-0001 has no
 whole-body pass, only three passes over the trunk starting 9, 34 and 57 minutes after the injection: the last is taken.
@@ -51,6 +52,10 @@ SERIES = {  # case: (PET series, CT series)
 }
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--pool":
+        for case in SERIES:
+            (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     spec = importlib.util.spec_from_file_location("acrin_prepare", HERE.parent / "ACRIN6668_CTPET_Syn" / "prepare.py")
     acrin = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(acrin)

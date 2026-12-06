@@ -1,21 +1,23 @@
 """DeepLIIF (Ghahremani et al., Nature Machine Intelligence 2022; Zenodo record 4751737, version 1): one folder a tile,
 its Ki67 IHC (fixed, colour) and its DAPI (moving, grey), the two registered by the authors.
 
-    python prepare.py SOURCE OUT [CASE ...]
-    python prepare.py SOURCE --pool              the descriptor's cases, one a line
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
 
-SOURCE is https://zenodo.org/api/records/4751737/files, from whose two archives (DeepLIIF_Testing_Set.zip and
-DeepLIIF_Training_Set.zip) only the PNG of each case is read, by HTTP range requests; or a folder holding those PNGs.
-Each PNG is checked against its size and sha256 in source_checksums.json. A CASE is a tile's name (Lung_26000_28000_1_0);
-by default the descriptor's test and development cases (selection.json: one tile a parent region, the test tiles from
-the provider's testing set, the development tiles from its training set).
+The tiles are read from the record's three archives of DeepLIIF, DeepLIIF_Testing_Set.zip, DeepLIIF_Training_Set.zip
+and DeepLIIF_Validation_Set.zip (https://zenodo.org/api/records/4751737/files/<archive>/content, each pinned by its
+size), only the PNG of each case, by HTTP range requests, nothing to RAW. zipfile checks each PNG against its CRC-32,
+and a PNG of the descriptor's cases is checked against its size and sha256 in source_checksums.json too. A CASE is a
+tile's name (Lung_26000_28000_1_0); the pool is the 1,264 tiles of the three archives. By default the descriptor's
+test and development cases (selection.json: one tile a parent region, the test tiles from the provider's testing set,
+the development tiles from its training set).
 
 A provider PNG is six panels of 512 x 512 side by side: IHC, hematoxylin, DAPI, LAP2beta, marker, segmentation. Panel 0
 is written as fixed.png (RGB) and panel 2, whose three planes are equal, as moving.png (one plane). landmarks.csv: 100
 pixels (x,y, from 0) drawn among those where DAPI is above its 60th percentile, 64 pixels or more from the border (the
 known warp moves a point by at most 64 pixels along each axis, dataset.json "warp"), the same points on both images.
 
-Needs numpy, Pillow, and requests for the URL.
+Needs numpy, Pillow and requests.
 """
 import hashlib
 import io
@@ -29,26 +31,29 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fetch import open_zip
 
+URL = "https://zenodo.org/api/records/4751737/files/{}.zip/content"
+SIZE = {"DeepLIIF_Testing_Set": 1011233522, "DeepLIIF_Training_Set": 1013956248, "DeepLIIF_Validation_Set": 161416136}
 MARGIN, POINTS = 64, 100
 here = Path(__file__).parent
 info = json.loads((here / "dataset.json").read_text())
 pins = {Path(row["file"]).stem: row for row in json.loads((here / "source_checksums.json").read_text())}
-source = sys.argv[1]
-if sys.argv[2] == "--pool":
-    print("\n".join(info["cases"] + info["development"]))
+members = {}  # tile: (its archive, its member)
+for name, size in SIZE.items():
+    archive = open_zip(URL.format(name))
+    if archive.fp.raw.size != size:
+        raise SystemExit(f"{name}.zip is not the archive pinned")
+    members.update((Path(m).stem, (archive, m)) for m in archive.namelist() if m.endswith(".png"))
+if sys.argv[1] == "--pool":
+    for case in members:
+        (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
     sys.exit()
-archives = {}
 
 
 def read(case: str) -> bytes:
-    pin = pins[case]
-    if Path(source).is_dir():
-        data = (Path(source) / pin["file"]).read_bytes()
-    else:
-        name = pin["member"].split("/")[0] + ".zip"
-        archives.setdefault(name, open_zip(f"{source}/{name}/content"))
-        data = archives[name].read(pin["member"])
-    assert len(data) == pin["bytes"] and hashlib.sha256(data).hexdigest() == pin["sha256"], f"{case}: not the pinned file"
+    archive, member = members[case]
+    data, pin = archive.read(member), pins.get(case)
+    assert not pin or (pin["member"] == member and len(data) == pin["bytes"] and hashlib.sha256(data).hexdigest() == pin["sha256"]), \
+        f"{case}: not the pinned file"
     return data
 
 

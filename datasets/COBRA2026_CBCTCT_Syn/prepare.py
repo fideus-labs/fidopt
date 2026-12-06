@@ -8,7 +8,8 @@ CREATIS's Girder warehouse, no account.
 
 A case is one of the 692 training patients (A, B, C, D, F, G: six centres, the first letter of its name). Its files
 are read from the warehouse's folder COBRA2026_Train (Girder id below) by item id, each checked against the size and
-SHA-256 that source.json pins, and kept in RAW/<case>/ for the next run:
+SHA-256 that source.json pins for the descriptor's cases, or against the size the warehouse lists for any other (it
+gives no checksum), and kept in RAW/<case>/ for the next run:
 
 - cbct.mha, the source: cbct_rtk.mha copied byte for byte, the CBCT the provider reconstructed from the measured
   projections with RTK's FDK, on the clinical reconstruction's grid, converted to CT numbers by its fixed formula
@@ -98,8 +99,12 @@ elif sys.argv[1] == "--pin":
         print(case, "pinned", flush=True)
     SOURCE.write_text(json.dumps(dict(sorted(pins.items())), indent=1) + "\n")
 else:
-    raw, out, pins = Path(sys.argv[1]), Path(sys.argv[2]), json.loads(SOURCE.read_text())
+    raw, out, pins, folders = Path(sys.argv[1]), Path(sys.argv[2]), json.loads(SOURCE.read_text()), {}
     for case in names(sys.argv[3:]):
+        if case not in pins:  # not pinned: the item and size the warehouse lists
+            folders = folders or training()
+            items = {item["name"]: item for item in listing("item", folders[case])}
+            pins[case] = {name: {"item": items[name]["_id"], "size": items[name]["size"], "sha256": None} for name in FILES}
         paths = {name: fetch(raw, case, name, **pin) for name, pin in pins[case].items()}
         cbct, ct, fov = (sitk.ReadImage(str(paths[name])) for name in FILES)
         for other in (ct, fov):

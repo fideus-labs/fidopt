@@ -1,16 +1,31 @@
-"""OpenEar segmentation: python prepare.py RAW OUT [ALPHA ...].
-For each specimen RAW/NAME holds the registered full-specimen CBCT NRRD (ALPHA uses its only CBCT) from
-05_Registred_Slicer_Volumes and 06_Segmentation/Segmentation.seg.nrrd.
-Read them from Zenodo record 1473724. BETA has no registered CBCT in that release.
-The Slicer segmentation's component names, not their order, identify structures.
+"""OpenEar segmentation (zenodo.org/records/1473724, CC BY 4.0): one folder a specimen, ALPHA to THETA.
+
+    python prepare.py --pool OUT           one empty folder for every case the provider holds
+    python prepare.py RAW OUT [CASE ...]   the cases named, by default the descriptor's test and development cases
+
+The deposit holds one zip a specimen (ALPHA.zip ... THETA.zip, 4 to 14 GB). Two members of each are read out of it by
+HTTP range requests into RAW/NAME, when not there, and checked against source_checksums.json: the registered
+full-specimen CBCT NRRD of 05_Registred_Slicer_Volumes (ALPHA uses its only CBCT) and
+06_Segmentation/Segmentation.seg.nrrd. The pool is the seven specimens of source_checksums.json: BETA has no registered
+CBCT in that release. The Slicer segmentation's component names, not their order, identify structures. Needs
+SimpleITK, numpy and requests.
 """
 import gzip
+import hashlib
 import json
 import re
 import sys
 from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fetch import open_zip
+
+DEPOSIT = 'https://zenodo.org/api/records/1473724/files/{}.zip/content'
+MEMBERS = (r'05_Registred_Slicer_Volumes/CBCT_(Unembedded|UNEMBEDDED|UNEMBEDDED_Delta|Alpha)\.nrrd'
+           r'|06_Segmentation/Segmentation\.seg\.nrrd')
+PINNED = {f['file']: f['sha256'] for f in json.loads(Path(__file__).with_name('source_checksums.json').read_text())}
 
 NAMES = {
     1: ('scalatympani',), 2: ('scalavestibuli',), 3: ('malleus',),
@@ -23,6 +38,22 @@ NAMES = {
     13: ('carotis', 'carotisinterna', 'carotide'),
 }
 SINUS = 12  # read to be ignored, never scored
+
+
+def fetch(raw, name):
+    """RAW/NAME: the specimen's registered CBCT and segmentation, read out of its zip 16 MB a range request."""
+    archive = open_zip(DEPOSIT.format(name))
+    for member in archive.namelist():
+        path = raw / name / member.rpartition('/')[2]
+        if re.fullmatch(MEMBERS, member) and not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            part, digest = path.with_name(path.name + '.part'), hashlib.sha256()
+            with archive.open(member) as source, open(part, 'wb') as file:
+                while chunk := source.read(1 << 24):
+                    digest.update(chunk), file.write(chunk)
+            if digest.hexdigest() != PINNED[f'{name}/{path.name}']:
+                raise ValueError(f'{name} {member}: the deposit changed')
+            part.replace(path)
 
 
 def image_path(raw, name):
@@ -64,6 +95,7 @@ def components(path):
 def prepare(raw, out, names):
     sitk.ProcessObject.SetGlobalDefaultNumberOfThreads(4)
     for name in names:
+        fetch(raw, name)
         image = sitk.ReadImage(str(image_path(raw, name)))
         segments, source_names = components(raw / name / 'Segmentation.seg.nrrd')
         # ALPHA is on a slightly different lattice; DELTA labels have twice the CBCT resolution.
@@ -114,5 +146,9 @@ def prepare(raw, out, names):
 
 
 if __name__ == '__main__':
+    if sys.argv[1] == '--pool':
+        for name in {file.split('/')[0] for file in PINNED}:
+            (Path(sys.argv[2]) / name).mkdir(parents=True, exist_ok=True)
+        sys.exit()
     info = json.loads(Path(__file__).with_name('dataset.json').read_text())
     prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] or info['cases'] + info['development'])
