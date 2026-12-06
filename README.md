@@ -211,7 +211,8 @@ A registration app runs like the IMPACT-Reg presets:
 `impact-reg-konfai register ANTs_SyN -f fixed.nii.gz -m moving.nii.gz -o out`, or with konfai-apps alone,
 `konfai-apps infer fideus-labs/fidopt-registration:ANTs_SyN -i fixed.nii.gz -i moving.nii.gz -o out`;
 `fidopt run ants <dataset>` runs it through the benchmark with the settings of its `method.json`, as the boards'
-line `ants`; `fidopt run konfai_app@ANTs_SyN <dataset>` runs the bare app, a line of its own.
+line `ants`; `fidopt run konfai_app@ANTs_SyN <dataset>` runs the bare app, a line of its own, shown apart: the runner does not
+vouch for an app's licence.
 
 ## Quick start
 
