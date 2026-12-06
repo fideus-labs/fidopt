@@ -860,4 +860,6 @@ def verify(dataset: str, dev: bool = False) -> bool:
     for key in wrong:
         print(f"{dataset}/{key}: " + ("missing" if key not in found else "not in the checksums" if key not in expected
                                       else "within tolerance (automatic labels)" if key in close else "differs"))
+    if not set(wrong) - close:
+        print(f"{dataset}: {len(expected)} files as recorded", flush=True)
     return not set(wrong) - close

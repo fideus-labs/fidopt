@@ -302,8 +302,9 @@ def main() -> None:
                   for name in datasets() if a.task in (None, task(info := descriptor(name)))]
         if a.json:
             print(json.dumps(listed))
+        w, ws = (max([0, *(len(d[k] or "") for d in listed)]) + 2 for k in ("name", "spdx"))
         for d in [] if a.json else listed:
-            print(f"{d['name']:34s}{d['task']:14s}{d['cases']:>5d} test{d['development']:>4d} dev  {d['spdx'] or '':20s}{d['title'] or ''}")
+            print(f"{d['name']:{w}s}{d['task']:14s}{d['cases']:>5d} test{d['development']:>4d} dev  {d['spdx'] or '':{ws}s}{d['title'] or ''}")
     elif a.command == "get":
         get(a.dataset, a.count, a.train, a.avoid, a.skip_shared)
     elif a.command == "build":
