@@ -355,5 +355,5 @@ to use it. After building and verifying a dataset, `python datasets/upload_hf.py
 ## Before a pull request
 
 ```bash
-python tests/test_contracts.py
+pixi run test
 ```
