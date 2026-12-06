@@ -3,7 +3,6 @@ import contextlib
 import datetime
 import io
 import json
-import os
 import shutil
 import sys
 import tempfile
@@ -22,7 +21,7 @@ TestClient = pytest.importorskip("fastapi.testclient").TestClient
 
 
 @contextlib.contextmanager
-def corpus_of_two_pairs():
+def corpus_of_two_pairs(monkeypatch):
     """A repository with one registration dataset of two pairs (labels, landmarks), its corpus, its zero-field rows."""
     with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
         root = Path(folder)
@@ -48,17 +47,14 @@ def corpus_of_two_pairs():
             np.savetxt(case / "truth" / "moving_landmarks.csv", points + 1.5, delimiter=",")
             (root / "fields").mkdir(exist_ok=True)
             sitk.WriteImage(fields.zero(fixed), str(root / "fields" / f"{name}.nii.gz"))
-        saved = build.REPOSITORY, corpus.REPOSITORY, run.METHODS, server.REPOSITORY, {k: os.environ.get(k) for k in ("FIDOPT_DATA", "FIDOPT_SERVER", "HF_TOKEN")}
-        build.REPOSITORY = corpus.REPOSITORY = server.REPOSITORY = repository
-        run.METHODS = repository / "methods"
-        os.environ.update(FIDOPT_DATA=str(root / "data"), FIDOPT_SERVER=str(root / "server"))
-        try:
-            rows = json.loads(run.run("identity", "Reg", None, "cpu", "none", 60).read_text())  # the repository's zero field
-            yield root, tables.line("Reg", "identity", {row["case"]: row for row in rows})
-        finally:
-            build.REPOSITORY, corpus.REPOSITORY, run.METHODS, server.REPOSITORY, environment = saved
-            for key, value in environment.items():
-                os.environ.pop(key, None) if value is None else os.environ.update({key: value})
+        monkeypatch.setattr(build, "REPOSITORY", repository)
+        monkeypatch.setattr(corpus, "REPOSITORY", repository)
+        monkeypatch.setattr(server, "REPOSITORY", repository)
+        monkeypatch.setattr(run, "METHODS", repository / "methods")
+        monkeypatch.setenv("FIDOPT_DATA", str(root / "data"))
+        monkeypatch.setenv("FIDOPT_SERVER", str(root / "server"))
+        rows = json.loads(run.run("identity", "Reg", None, "cpu", "none", 60).read_text())  # the repository's zero field
+        yield root, tables.line("Reg", "identity", {row["case"]: row for row in rows})
 
 
 class Counting:
@@ -76,7 +72,7 @@ class Counting:
 
 
 def test_a_zero_field_through_the_server_is_the_repositorys_line(monkeypatch):
-    with corpus_of_two_pairs() as (root, local):
+    with corpus_of_two_pairs(monkeypatch) as (root, local):
         monkeypatch.setattr(server, "account", {"tok-a": "alice", "tok-b": "bob"}.__getitem__)
         client = Counting(TestClient(server.app()))
         monkeypatch.setenv("HF_TOKEN", "tok-a")
@@ -111,7 +107,7 @@ def test_a_zero_field_through_the_server_is_the_repositorys_line(monkeypatch):
 
 
 def test_the_fourth_submission_in_thirty_days_is_refused_and_a_restart_reopens(monkeypatch):
-    with corpus_of_two_pairs() as (root, _):
+    with corpus_of_two_pairs(monkeypatch) as (root, _):
         monkeypatch.setattr(server, "account", {"tok-a": "alice"}.__getitem__)
         client = TestClient(server.app())
         headers = {"Authorization": "Bearer tok-a"}
@@ -142,10 +138,10 @@ def test_the_fourth_submission_in_thirty_days_is_refused_and_a_restart_reopens(m
         assert server.scored_lately("alice", "Reg", now) == 3
 
 
-def test_a_store_is_read_only_as_submit_writes_it_and_on_its_cases_grid():
+def test_a_store_is_read_only_as_submit_writes_it_and_on_its_cases_grid(monkeypatch):
     """A codec submit does not use is refused before a byte is decoded (one could unpickle the sender's code); a
     result off the case's grid is refused, as fidopt score refuses it."""
-    with corpus_of_two_pairs() as (root, _), tempfile.TemporaryDirectory() as scratch:
+    with corpus_of_two_pairs(monkeypatch) as (root, _), tempfile.TemporaryDirectory() as scratch:
         case = corpus.cases("Reg")[0]
         local = submit.store(root / "fields" / "c1.nii.gz", Path(scratch) / "c1.zarr")
         assert server.result_of(case, local).GetSize() == sitk.ReadImage(str(root / "fields" / "c1.nii.gz")).GetSize()
@@ -172,11 +168,11 @@ def test_a_field_is_sent_within_its_tolerance():
     assert sent.shape == values.shape and np.abs(sent - values).max() <= submit.TOLERANCE
 
 
-def test_a_label_map_and_a_synthetic_image_through_the_server_score_as_they_do_locally(monkeypatch):
+def test_a_label_map_and_a_synthetic_image_through_the_server_score_as_they_do_locally(monkeypatch, tmp_path):
     """A segmentation and a synthesis take their results through the server as a registration does: the line it answers
     is the one fidopt score gives on this machine, the label map and the image sent without loss."""
-    with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
-        root = Path(folder)
+    with contextlib.redirect_stdout(io.StringIO()):
+        root = tmp_path
         repository, image = root / "repository", grid((16, 18, 20)) - 1000  # air, and a body of soft tissue within
         image[3:13, 3:15, 3:17] = 40
         (repository / "methods").mkdir(parents=True)
@@ -205,36 +201,33 @@ def test_a_label_map_and_a_synthetic_image_through_the_server_score_as_they_do_l
                     result = result + noise
                 (root / "outputs" / name).mkdir(parents=True, exist_ok=True)
                 sitk.WriteImage(result, str(root / "outputs" / name / f"{case}.nii.gz"))
-        keys = ("FIDOPT_DATA", "FIDOPT_SERVER", "FIDOPT_RESULTS")
-        saved = build.REPOSITORY, corpus.REPOSITORY, run.METHODS, server.REPOSITORY, {k: os.environ.get(k) for k in keys}
-        build.REPOSITORY = corpus.REPOSITORY = server.REPOSITORY = repository
-        run.METHODS = repository / "methods"
-        os.environ.update(FIDOPT_DATA=str(root / "data"), FIDOPT_SERVER=str(root / "server"), FIDOPT_RESULTS=str(root / "results"))
+        monkeypatch.setattr(build, "REPOSITORY", repository)
+        monkeypatch.setattr(corpus, "REPOSITORY", repository)
+        monkeypatch.setattr(server, "REPOSITORY", repository)
+        monkeypatch.setattr(run, "METHODS", repository / "methods")
+        monkeypatch.setenv("FIDOPT_DATA", str(root / "data"))
+        monkeypatch.setenv("FIDOPT_SERVER", str(root / "server"))
+        monkeypatch.setenv("FIDOPT_RESULTS", str(root / "results"))
         monkeypatch.setattr(server, "account", {"tok-a": "alice"}.__getitem__)
         monkeypatch.setenv("HF_TOKEN", "tok-a")
-        try:
-            client = TestClient(server.app())
-            for name, measures in (("Seg", ("dice", "sdice")), ("Syn", ("mae", "psnr", "ssim"))):
-                rows = json.loads(run.run("elsewhere", name, None, "cpu", "local", 0, root / "outputs" / name).read_text())
-                local = tables.line(name, "elsewhere", {row["case"]: row for row in rows})
-                line = submit.submit("elsewhere", name, root / "outputs" / name, "http://testserver", session=client, wait=0.05)
-                assert line["cases"] == 2 and line["failed"] == 0 and all(local[k] is not None for k in measures), local
-                for key in measures:
-                    assert abs(line[key] - local[key]) < 1e-6, (name, key, line[key], local[key])
-            # a label map of the right size on another spacing is refused before its scoring, as fidopt score refuses it
-            (root / "stretched").mkdir()
-            for case in ("c1", "c2"):
-                stretched = sitk.ReadImage(str(root / "outputs" / "Seg" / f"{case}.nii.gz"))
-                stretched.SetSpacing([2 * s for s in stretched.GetSpacing()])
-                sitk.WriteImage(stretched, str(root / "stretched" / f"{case}.nii.gz"))
-            scored = len(server.log())
-            with pytest.raises(SystemExit, match="spacing"):
-                submit.submit("elsewhere", "Seg", root / "stretched", "http://testserver", session=client, wait=0.05)
-            assert len(server.log()) == scored  # not counted
-        finally:
-            build.REPOSITORY, corpus.REPOSITORY, run.METHODS, server.REPOSITORY, environment = saved
-            for key, value in environment.items():
-                os.environ.pop(key, None) if value is None else os.environ.update({key: value})
+        client = TestClient(server.app())
+        for name, measures in (("Seg", ("dice", "sdice")), ("Syn", ("mae", "psnr", "ssim"))):
+            rows = json.loads(run.run("elsewhere", name, None, "cpu", "local", 0, root / "outputs" / name).read_text())
+            local = tables.line(name, "elsewhere", {row["case"]: row for row in rows})
+            line = submit.submit("elsewhere", name, root / "outputs" / name, "http://testserver", session=client, wait=0.05)
+            assert line["cases"] == 2 and line["failed"] == 0 and all(local[k] is not None for k in measures), local
+            for key in measures:
+                assert abs(line[key] - local[key]) < 1e-6, (name, key, line[key], local[key])
+        # a label map of the right size on another spacing is refused before its scoring, as fidopt score refuses it
+        (root / "stretched").mkdir()
+        for case in ("c1", "c2"):
+            stretched = sitk.ReadImage(str(root / "outputs" / "Seg" / f"{case}.nii.gz"))
+            stretched.SetSpacing([2 * s for s in stretched.GetSpacing()])
+            sitk.WriteImage(stretched, str(root / "stretched" / f"{case}.nii.gz"))
+        scored = len(server.log())
+        with pytest.raises(SystemExit, match="spacing"):
+            submit.submit("elsewhere", "Seg", root / "stretched", "http://testserver", session=client, wait=0.05)
+        assert len(server.log()) == scored  # not counted
 
 
 def test_a_label_map_and_a_synthetic_image_are_sent_without_loss():
