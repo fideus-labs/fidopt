@@ -280,7 +280,8 @@ def show(dataset: str, dev: bool = False) -> None:
     print(f"\n{dataset}: {info['title']} ({len(cases)} {'development' if dev else 'test'} cases"
           + (f", {extra} of them added on this machine" if dev and (extra := len(pairs_of(dataset)) - len(info.get("development", []))) else "")
           + ("" if info.get("aligned", True) else "; aligned by the corpus" + (f", {truth} from the truth" if truth else "")) + ")")
-    print(f"{'method':34s}{'machine':28s}{'cases':>7s}{'failed':>7s}{'rank':>6s}"
+    w, wm = (max([len(header), *(len(key[i]) for key, _ in lines)]) + 2 for i, header in enumerate(("method", "machine")))
+    print(f"{'method':{w}s}{'machine':{wm}s}{'cases':>7s}{'failed':>7s}{'rank':>6s}"
           + "".join(f"{METRICS[m][0].replace('mm', unit):>10s}" for m in columns) + f"{'folds %':>9s}{'seconds':>9s}{'RAM GB':>8s}{'GPU GB':>8s}")
     for (method, machine), v in lines:
         cells = "".join(f"{v[m]:10.4f}" if m in v else f"{'':>10s}" for m in columns)
@@ -289,7 +290,7 @@ def show(dataset: str, dev: bool = False) -> None:
         folds = f"{100 * v['folds']:9.3f}" if "folds" in v else f"{'':>9s}"
         seconds = f"{v['seconds']:9.0f}" if "seconds" in v else f"{'':>9s}"
         memory = "".join(f"{v[k] / 1024:8.1f}" if v.get(k) else f"{'':>8s}" for k in ("ram_mb", "vram_mb"))
-        print(f"{method:34s}{machine:28s}{v['cases']:>4d}/{v['of']:<2d}{v['failed']:>7d}{rank}{cells}{folds}{seconds}{memory}")
+        print(f"{method:{w}s}{machine:{wm}s}{v['cases']:>4d}/{v['of']:<2d}{v['failed']:>7d}{rank}{cells}{folds}{seconds}{memory}")
     for method in sorted({m for (m, _), _ in lines}):
         for note in notes(method, dataset):
             print(f"  note, {method}" + (f", {note['case']}" if "case" in note else "") + f": {note['note']}")
@@ -317,10 +318,12 @@ def track(name: str, research: bool = False) -> list[tuple[str, dict]]:
 
 def show_track(name: str, research: bool = False) -> None:
     info, datasets = tracks()[name], entered(name, research)
-    print(f"\n{name}: {info['title']}, {'research' if research else 'official'} board (rank on each dataset, mean rank over the {len(datasets)})")
-    print(f"{'method':34s}{'rank':>6s}" + "".join(f"{d[:14]:>16s}" for d in datasets))
-    for method, v in track(name, research):
-        print(f"{method:34s}" + (f"{v['rank']:6.2f}" if "rank" in v else f"{'':>6s}")
+    print(f"\n{name}: {info['title']}, {'research' if research else 'official'} board (place on each dataset, mean place over the {len(datasets)})")
+    lines = track(name, research)
+    w = max([len("method"), *(len(method) for method, _ in lines)]) + 2
+    print(f"{'method':{w}s}{'rank':>6s}" + "".join(f"{d[:14]:>16s}" for d in datasets))
+    for method, v in lines:
+        print(f"{method:{w}s}" + (f"{v['rank']:6.2f}" if "rank" in v else f"{'':>6s}")
               + "".join(f"{v['ranks'][d]:16.1f}" if d in v["ranks"] else f"{'-':>16s}" for d in datasets))
     if apart := [d for d in info["datasets"] if d not in datasets]:
         print(f"  shown, ranked on the research board only (licence): {', '.join(apart)}")
