@@ -241,7 +241,8 @@ def board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
     method whose licence, or the licence of the data its weights learnt from, is not an open one (corpus.apart_reason),
     ``apart`` with the reason. A
     method whose method.json sets ``"board": false`` keeps its rows and is left off the boards, and so are the rows
-    of a dataset its method.json no longer applies to (run before its scope was narrowed)."""
+    of a dataset its method.json no longer applies to (run before its scope was narrowed). A synthesis board without
+    the source as given ranks nothing: a method far below that floor would look like the best of the rest."""
     from .run import METHODS, applies, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     lines = {key: line(dataset, key[0], rows) for key, rows in load(dataset).items()}
     def described(method):  # not a field scored from elsewhere
@@ -252,8 +253,10 @@ def board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
     apart = {key: {**value, "apart": why} for key, value in lines.items()
              if key not in tuned and key[0] != "identity" and described(key[0]) and (why := apart_reason(method_info(key[0])))}
     rest = {k: v for k, v in lines.items() if k not in tuned and k not in apart}
-    return (ranked(rest, descriptor(dataset).get("unranked", ()), task(descriptor(dataset)) == "synthesis")
-            + [(k, public(v)) for group in (tuned, apart) for k, v in sorted(group.items())])
+    synthesis = task(descriptor(dataset)) == "synthesis"
+    floorless = synthesis and not any(k[0] == "identity" for k in rest)
+    return (([] if floorless else ranked(rest, descriptor(dataset).get("unranked", ()), synthesis))
+            + [(k, public(v)) for group in ((rest,) if floorless else ()) + (tuned, apart) for k, v in sorted(group.items())])
 
 
 def development_board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
