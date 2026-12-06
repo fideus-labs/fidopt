@@ -67,7 +67,7 @@ def apart_reason(info: dict) -> str | None:
     (``licence``) under a licence outside METHOD_LICENCES, or weights learnt from data (``training_licence``, an SPDX
     expression, its parts joined by AND) that could not join the official board as a dataset (LICENCES)."""
     if info.get("licence") not in METHOD_LICENCES:
-        return info.get("licence", "")
+        return info.get("licence") or "no licence declared"
     data = info.get("training_licence")
     if data and not open_terms(data):
         return f"trained on {data} data"

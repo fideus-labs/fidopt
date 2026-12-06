@@ -405,7 +405,8 @@ DINO-Reg is not run: its repository has no licence.
   its bootstrap.
 - **Methods under a licence that is not open.** A method is ranked when its code and its weights are under MIT,
   Apache-2.0, BSD, ISC, Zlib, CC0 or Unlicense. A method under another licence (non-commercial, share-alike,
-  copyleft, custom) is run and shown after the ranked lines, under its licence, ranked nowhere.
+  copyleft, custom), or none declared (an app run bare, `konfai_app@<App>`, whose licence its runner does not vouch
+  for), is run and shown after the ranked lines, under its licence, ranked nowhere.
 - **A track's leaderboard** (`datasets/tracks.json`) ranks the methods ranked on every dataset of the track by their
   mean place, a method's place on a dataset being one more than the number of lines ranked above it. There is no ranking across tracks, and a track names its task (`"task"`, registration unless it says
   otherwise). Tracks marked `"truth": "automatic"` hold datasets whose labels come from a network, and are shown
