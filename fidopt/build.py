@@ -29,9 +29,7 @@ rotation and a translation, so the transform is a translation or a rigid one, ne
                            correlation say nothing of where it sits
 
 The modes some builds still hold until their datasets move to elastix: "ants" (ANTs' rigid stage on mutual
-information), "landmarks" and "landmarks-translation" (least squares on the landmark pairs), "labels" (least squares on
-the centroids of the labels both images hold), "centre" (the centres of label 1 together); their affine forms are
-refused. A transform is computed once and is then part of the repository: building again gives the same files.
+information), and "landmarks" (least squares on the landmark pairs), which the tests use; an affine form is refused. A transform is computed once and is then part of the repository: building again gives the same files.
 
 The start is then held against the truth once (check), on the case as kept: where it leaves the points the truth pairs
 far apart from where their own translation leaves them (FAR), it is redone, elastix rigid from that translation, in
@@ -81,9 +79,7 @@ def _mask(mask: sitk.Image, image_path: Path, destination: Path) -> None:
     """A 0/1 mask on its image's grid: the image's geometry when the two arrays have one size (some masks carry a
     header a fraction of a millimetre off their image's, which tools that multiply the two refuse), nearest neighbour
     otherwise."""
-    reader = sitk.ImageFileReader()
-    reader.SetFileName(str(image_path))
-    reader.ReadImageInformation()
+    reader = store.geometry(image_path)
     if mask.GetSize() == reader.GetSize():
         mask.SetOrigin(reader.GetOrigin()), mask.SetSpacing(reader.GetSpacing()), mask.SetDirection(reader.GetDirection())
     else:
@@ -95,9 +91,7 @@ def _landmarks(source: Path, image_path: Path, destination: Path, spec: dict) ->
     """One x,y,z row a point (x,y on a 2D image), in mm along the world (LPS) axes. Voxel coordinates go through their
     own image's geometry; ``skip_columns`` drops leading columns (a rank), since a rank read as a coordinate raises
     nothing."""
-    reader = sitk.ImageFileReader()
-    reader.SetFileName(str(image_path))
-    reader.ReadImageInformation()
+    reader = store.geometry(image_path)
     n, points = reader.GetDimension(), []
     for line in source.read_text().splitlines():
         parts = line.strip().replace(",", " ").replace(";", " ").split()[spec.get("skip_columns", 0):]
@@ -143,14 +137,11 @@ def build_case(layout: dict, source: Path, destination: Path) -> None:
             print(f"{destination.name}: no {side} landmarks in the source")
 
 
-def least_squares(x: np.ndarray, y: np.ndarray, affine: bool = False) -> sitk.Transform:
-    """The rigid transform T that brings the points x closest to the points y (Kabsch), or the affine one: y ~ T(x)."""
+def least_squares(x: np.ndarray, y: np.ndarray) -> sitk.Transform:
+    """The rigid transform T that brings the points x closest to the points y (Kabsch): y ~ T(x)."""
     centre_x, centre_y, n = x.mean(0), y.mean(0), x.shape[1]
-    if affine:
-        matrix = np.linalg.lstsq(x - centre_x, y - centre_y, rcond=None)[0].T
-    else:
-        u, _, vt = np.linalg.svd((x - centre_x).T @ (y - centre_y))
-        matrix = vt.T @ np.diag([1] * (n - 1) + [np.sign(np.linalg.det(vt.T @ u.T))]) @ u.T  # a rotation, never a reflection
+    u, _, vt = np.linalg.svd((x - centre_x).T @ (y - centre_y))
+    matrix = vt.T @ np.diag([1] * (n - 1) + [np.sign(np.linalg.det(vt.T @ u.T))]) @ u.T  # a rotation, never a reflection
     transform = sitk.AffineTransform(n)
     transform.SetMatrix(matrix.ravel().tolist())
     transform.SetTranslation((centre_y - matrix @ centre_x).tolist())
@@ -206,19 +197,14 @@ def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform
                 sitk.WriteTransform(sitk.ReadTransform(f"{tmp}/rigid0GenericAffine.mat"), str(path))
         elif how == "image-centres":  # the two images' geometric centres together, nothing optimised
             images = [sitk.ReadImage(str(folder / f"{side}.nii.gz")) for side in ("fixed", "moving")]
-            centre = lambda image: np.array(image.TransformContinuousIndexToPhysicalPoint([(k - 1) / 2 for k in image.GetSize()]))
-            sitk.WriteTransform(sitk.TranslationTransform(images[0].GetDimension(), (centre(images[1]) - centre(images[0])).tolist()), str(path))
+            sitk.WriteTransform(sitk.TranslationTransform(images[0].GetDimension(), (_centre(images[1]) - _centre(images[0])).tolist()), str(path))
         elif how.startswith("elastix"):
             sitk.WriteTransform(_elastix_alignment(folder / "fixed.nii.gz", folder / "moving.nii.gz", how, info["modalities"]), str(path))
-        elif how.startswith("landmarks"):
+        elif how == "landmarks":
             x, y = (np.loadtxt(folder / "truth" / f"{side}_landmarks.csv", delimiter=",", ndmin=2) for side in ("fixed", "moving"))
-            sitk.WriteTransform(sitk.TranslationTransform(x.shape[1], (y.mean(0) - x.mean(0)).tolist()) if how == "landmarks-translation" else
-                                least_squares(x, y, how.endswith("-affine")), str(path))
-        else:  # "labels", "centre"
-            x, y = (_centroids(folder / "truth" / f"{side}_labels.nii.gz") for side in ("fixed", "moving"))
-            both = sorted(x.keys() & y.keys())
-            sitk.WriteTransform(sitk.TranslationTransform(len(x[1]), (y[1] - x[1]).tolist()) if how == "centre" else
-                                least_squares(np.array([x[k] for k in both]), np.array([y[k] for k in both]), how.endswith("-affine")), str(path))
+            sitk.WriteTransform(least_squares(x, y), str(path))
+        else:
+            raise SystemExit(f"{dataset}: no alignment '{how}' (build.py's docstring lists them)")
     return sitk.ReadTransform(str(path))  # always the file's own digits, also right after computing it
 
 
@@ -295,8 +281,7 @@ def starts(fixed: sitk.Image, moving: sitk.Image, masks: list[sitk.Image], ends:
     cross-correlation (``_correlated``) and, along the axis where the two bodies' extents differ most (fields of view
     of different coverage), their low ends together and their high ends together."""
     (cf, lf, hf), (cm, lm, hm) = (_extent(mask) for mask in masks)
-    centre = lambda image: np.array(image.TransformContinuousIndexToPhysicalPoint([(n - 1) / 2 for n in image.GetSize()]))
-    out = [cm - cf, centre(moving) - centre(fixed)] + ([_correlated([fixed, moving], masks)] if ends else [])
+    out = [cm - cf, _centre(moving) - _centre(fixed)] + ([_correlated([fixed, moving], masks)] if ends else [])
     axis = int(np.argmax(np.abs((hm - lm) - (hf - lf))))
     for end_m, end_f in ((lm, lf), (hm, hf)) if ends else ():
         shifted = cm - cf
@@ -419,24 +404,40 @@ def _elastix_alignment(fixed: Path, moving: Path, how: str, modalities: list[str
     return max(runs, key=lambda r: r[0] * (r[1] - 1))[3]
 
 
+def _centre(image: sitk.Image) -> np.ndarray:
+    """The image's geometric centre, in world coordinates."""
+    return np.array(image.TransformContinuousIndexToPhysicalPoint([(k - 1) / 2 for k in image.GetSize()]))
+
+
+def _axes(transform: sitk.Transform, n: int) -> tuple[np.ndarray, np.ndarray]:
+    """What a transform does to the axes: where it takes the origin, and the matrix whose columns are where it takes
+    each axis, less that."""
+    origin = np.array(transform.TransformPoint([0.0] * n))
+    return origin, np.column_stack([np.array(transform.TransformPoint(e.tolist())) - origin for e in np.eye(n)])
+
+
 def _as_rigid(transform: sitk.Transform, n: int) -> sitk.Transform:
     """A transform that is a rotation and a translation, as one Euler transform: read off what it does to the axes."""
-    origin = np.array(transform.TransformPoint([0.0] * n))
+    origin, matrix = _axes(transform, n)
     rigid = sitk.Euler3DTransform() if n == 3 else sitk.Euler2DTransform()
-    rigid.SetMatrix(np.column_stack([np.array(transform.TransformPoint(e.tolist())) - origin for e in np.eye(n)]).ravel().tolist())
+    rigid.SetMatrix(matrix.ravel().tolist())
     rigid.SetTranslation(origin.tolist())
     return rigid
+
+
+def _on_grid(fixed: sitk.Image, side: float):
+    """How to read an image onto a grid of ``side`` over the fixed image (its origin and direction), through a transform."""
+    grid = sitk.Image([max(1, int(k * s / side)) for k, s in zip(fixed.GetSize(), fixed.GetSpacing())], sitk.sitkFloat32)
+    grid.SetSpacing([side] * fixed.GetDimension()), grid.SetOrigin(fixed.GetOrigin()), grid.SetDirection(fixed.GetDirection())
+    return lambda image, t, how: sitk.GetArrayFromImage(sitk.Resample(image, grid, t, how, 0.0))
 
 
 def _dense(images: list[sitk.Image], masks: list[sitk.Image], transform: sitk.Transform, points: int = 96) -> float:
     """How well the two bodies' densest parts (their brightest tenth: bone in a CT) overlap under a transform, as a
     Dice on a grid of about ``points`` along the fixed image's longest side; each body's threshold from its own image."""
     fixed, moving = images
-    side = max(k * s for k, s in zip(fixed.GetSize(), fixed.GetSpacing())) / points
-    grid = sitk.Image([max(1, int(k * s / side)) for k, s in zip(fixed.GetSize(), fixed.GetSpacing())], sitk.sitkFloat32)
-    grid.SetSpacing([side] * fixed.GetDimension()), grid.SetOrigin(fixed.GetOrigin()), grid.SetDirection(fixed.GetDirection())
+    read = _on_grid(fixed, max(k * s for k, s in zip(fixed.GetSize(), fixed.GetSpacing())) / points)
     identity = sitk.Transform(fixed.GetDimension(), sitk.sitkIdentity)
-    read = lambda image, t, how: sitk.GetArrayFromImage(sitk.Resample(image, grid, t, how, 0.0))
     dense = []
     for image, mask, t in ((fixed, masks[0], identity), (moving, masks[1], transform)):
         values, inside = sitk.GetArrayFromImage(image), sitk.GetArrayFromImage(mask) > 0
@@ -466,10 +467,7 @@ def agreement(images: list[sitk.Image], masks: list[sitk.Image], transform: sitk
     other), and the normalised mutual information (H(F) + H(M)) / H(F, M) over the voxels inside both. Over the
     bodies' common part only, a background matched to a background (a skull-stripped brain's zeros) earns nothing."""
     fixed, moving = images
-    side = max(side, max(k * s for k, s in zip(fixed.GetSize(), fixed.GetSpacing())) / 512)  # at most 512 an axis (micrometres)
-    grid = sitk.Image([max(1, int(n * s / side)) for n, s in zip(fixed.GetSize(), fixed.GetSpacing())], sitk.sitkFloat32)
-    grid.SetSpacing([side] * fixed.GetDimension()), grid.SetOrigin(fixed.GetOrigin()), grid.SetDirection(fixed.GetDirection())
-    read = lambda image, t, how: sitk.GetArrayFromImage(sitk.Resample(image, grid, t, how, 0.0))
+    read = _on_grid(fixed, max(side, max(k * s for k, s in zip(fixed.GetSize(), fixed.GetSpacing())) / 512))  # at most 512 an axis
     identity = sitk.Transform(fixed.GetDimension(), sitk.sitkIdentity)
     inside_f, inside_m = read(masks[0], identity, sitk.sitkNearestNeighbor) > 0, read(masks[1], transform, sitk.sitkNearestNeighbor) > 0
     both = inside_f & inside_m
@@ -485,8 +483,7 @@ def agreement(images: list[sitk.Image], masks: list[sitk.Image], transform: sitk
 def _rotation(transform: sitk.Transform, n: int) -> np.ndarray:
     """The rotation of a rigid transform (fixed point -> moving point), read off what it does to the axes; a
     transform that is not a rotation and a translation is refused: a header holds no more."""
-    origin = np.array(transform.TransformPoint([0.0] * n))
-    rotation = np.column_stack([np.array(transform.TransformPoint(e.tolist())) - origin for e in np.eye(n)])
+    rotation = _axes(transform, n)[1]
     if not np.allclose(rotation.T @ rotation, np.eye(n), atol=1e-6) or np.linalg.det(rotation) < 0:
         raise SystemExit("the starting alignment must be a translation or a rigid transform: a header holds no more")
     return rotation
@@ -527,8 +524,8 @@ def place(folder: Path, transform: sitk.Transform) -> None:
     direction moved so that what sat at y sits at T^-1(y); a landmark y of the old one sits at T^-1(y). Nothing is
     resampled: a store has only its stated geometry rewritten (large.place)."""
     stored = (folder / f"moving{store.SUFFIX}").exists()
-    # ponytail: headers then landmarks, not one atomic step; an interruption between them leaves the case half placed
-    # (check-start would then place its images again): rebuild the case if a placement ever stops midway
+    # ponytail: headers then landmarks, not one atomic step; an interruption between them leaves the case half placed:
+    # rebuild the case if a placement ever stops midway
     for path in [folder / f"moving{store.SUFFIX if stored else '.nii.gz'}", *_moving_maps(folder, store.SUFFIX if stored else ".nii.gz")]:
         if stored:
             from . import large
@@ -617,29 +614,18 @@ def checked(folder: Path, modalities: list[str]) -> dict:
     return record
 
 
-def check(dataset: str, name: str, folder: Path, fresh: bool = True) -> dict:
-    """The case's start held against its truth (checked) once, the record kept beside the starts in
-    alignment/checked.json, and its correction placed as the start was (place). A case built before its check
-    (``fresh`` false) is corrected only while its points still sit where the recorded start left them: never twice,
-    and also on a copy built before a record made elsewhere."""
+def check(dataset: str, name: str, folder: Path) -> dict:
+    """The case's start, as just built, held against its truth (checked) once, the record kept beside the starts in
+    alignment/checked.json, and its correction placed as the start was (place)."""
     path = _kept(dataset) / "checked.json"
     records = json.loads(path.read_text()) if path.exists() else {}
-    if new := name not in records:
+    if name not in records:
         records[name] = checked(folder, descriptor(dataset)["modalities"])
         path.parent.mkdir(exist_ok=True)
         path.write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
     record = records[name]
     if not (correction := record.get("correction")):
         return record
-    if not (fresh or new):
-        found = _points(folder)
-        if found is None or found[0] != record["points"] or len(found[1]) != record["count"]:
-            raise SystemExit(f"{dataset}/{name}: its truth no longer gives the points its record was made from")
-        now = _apart(*found[1:])
-        if min(abs(now - record["start"]), abs(now - record["corrected"])) > 0.1:
-            raise SystemExit(f"{dataset}/{name}: its points sit neither at its recorded start nor at its correction")
-        if abs(now - record["start"]) > abs(now - record["corrected"]):
-            return record  # already corrected
     n = {2: 2, 3: 3, 6: 2, 12: 3}[len(correction)]  # a translation, or a rigid transform's matrix then translation
     transform = sitk.TranslationTransform(n) if len(correction) == n else sitk.AffineTransform(n)
     transform.SetParameters(correction)
@@ -750,36 +736,83 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def checksums(dataset: str, names: list[str]) -> dict[str, str]:
-    """{<case>/<file>: sha256} of the corpus files of these cases, an OME-Zarr store counted as one file."""
-    out = {}
+def _files(dataset: str, names: list[str]):
+    """<case>/<file> of the corpus files of these cases, an OME-Zarr store counted as one file."""
     for name in names:
         folder = root() / dataset / name
         for path in sorted(folder.rglob("*")):
             if (path.is_file() or path.name.endswith(".ome.zarr")) and ".ome.zarr" not in str(path.parent.relative_to(folder)):
-                out[str(path.relative_to(root() / dataset))] = digest(path)
-    return out
+                yield str(path.relative_to(root() / dataset))
+
+
+def checksums(dataset: str, names: list[str]) -> dict[str, str]:
+    """{<case>/<file>: sha256} of the corpus files of these cases, an OME-Zarr store counted as one file."""
+    return {key: digest(root() / dataset / key) for key in _files(dataset, names)}
+
+
+# A network's labels differ by a few voxels from one machine to another. TotalSegmentator's KonfAI app, CPU against
+# GPU (an RTX 3080), on five images (POPI bh, a PROMISE12 pair, a SynthRAD2023 brain CT and MR): 0.001% to 0.005% of
+# the voxels differ; a label's count by at most 0.11% of it from 5000 voxels up, by at most 6 voxels below; no label on
+# one side only; a label's centre moves at most 0.06 mm. Its task total_mr on a PROMISE12 MR moved one label by 1.05%
+# (66 of 6303 voxels). So a count may differ from the recorded one by RELATIVE of it or FLOOR voxels, whichever is larger
+# (a label of at most FLOOR voxels may be on one side only), and a landmark coordinate by LANDMARK_MM.
+RELATIVE, FLOOR, LANDMARK_MM = 0.02, 50, 0.5
+
+
+def automatic(info: dict, key: str) -> bool:
+    """Whether a development case file (<case>/<file>) holds truth its descriptor grades "automatic" (``truth.quality``,
+    or ``development_source.quality`` where the development cases' truth is graded apart), or is made from it: a label
+    map of that set, the landmarks, a mask graded so or made of the labels (``lobes_of``)."""
+    quality = {**info.get("truth", {}).get("quality", {}), **info.get("development_source", {}).get("quality", {})}
+    graded = {k for k, v in quality.items() if v == "automatic"}
+    name = Path(key).name.split(".")[0]
+    what = name.removeprefix("fixed_").removeprefix("moving_")
+    if what == "mask":  # laid out as the development cases are
+        layout = info.get("development_source", {}).get("layout") or info.get("source", {}).get("layout", {})
+        return "mask" in graded or "labels" in graded and isinstance(layout.get(name), dict)
+    if what == "landmarks":
+        return "landmarks" in graded
+    return what.startswith("labels") and (what.partition("_")[2] or "labels") in graded
+
+
+def fingerprint(path: Path) -> dict:
+    """What verify compares of an automatic file whose bytes differ: a label map's voxel count of each label, or a
+    landmark file's rows."""
+    if path.suffix == ".csv":
+        return {"rows": np.loadtxt(path, delimiter=",", ndmin=2).tolist()}
+    # ponytail: level 0 read whole, as store.read reads it; count shard by shard if a large dataset's labels need it
+    ids, counts = np.unique(sitk.GetArrayFromImage(store.read(path)), return_counts=True)
+    return {"labels": {str(i): int(n) for i, n in zip(ids, counts)}}
+
+
+def within(recorded: dict, found: dict) -> bool:
+    """Whether a file's fingerprint is the recorded one within the tolerance above."""
+    if "rows" in recorded:
+        a, b = np.array(recorded["rows"]), np.array(found["rows"])
+        return a.shape == b.shape and np.allclose(a, b, rtol=0, atol=LANDMARK_MM)
+    a, b = recorded["labels"], found["labels"]
+    return all(abs(a.get(k, 0) - b.get(k, 0)) <= max(RELATIVE * max(a.get(k, 0), b.get(k, 0)), FLOOR) for k in a.keys() | b.keys())
+
+
+def record_fingerprints(dataset: str) -> None:
+    """The fingerprints of the development cases' automatic files as they are in the corpus, written into the
+    repository beside their checksums: fingerprints_development.json, none for a dataset without automatic truth."""
+    info, path = descriptor(dataset), REPOSITORY / "datasets" / dataset / "fingerprints_development.json"
+    found = {key: fingerprint(root() / dataset / key) for key in _files(dataset, info["development"]) if automatic(info, key)}
+    if found:
+        path.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n")
+    else:
+        path.unlink(missing_ok=True)
 
 
 def record_checksums(dataset: str, dev: bool = False) -> None:
     """The checksums of the dataset's cases as they are in the corpus, written into the repository: checksums.json, or
-    checksums_development.json for ``dev``."""
+    checksums_development.json and the fingerprints for ``dev``."""
     key, file = ("development", "checksums_development.json") if dev else ("cases", "checksums.json")
     path = REPOSITORY / "datasets" / dataset / file
     path.write_text(json.dumps(checksums(dataset, descriptor(dataset)[key]), indent=1, sort_keys=True) + "\n")
-
-
-def convert(dataset: str, dev: bool = False) -> None:
-    """The dataset's cases (the test cases, or the development cases) of a corpus built as NIfTI rewritten as
-    OME-Zarr in place: each image as its store, removed once the store reads back as the same image, voxel for
-    voxel. The results scored on the NIfTI copy stand: nothing a method reads or is scored against has changed."""
-    info = descriptor(dataset)
-    if "from" in info:
-        print(f"{dataset} takes its cases from {info['from']['dataset']}: nothing to convert")
-        return
-    for name in info["development" if dev else "cases"]:
-        written = store.convert(root() / dataset / name)
-        print(f"{dataset}/{name}: {len(written)} image{'s' if len(written) != 1 else ''} converted", flush=True)
+    if dev:
+        record_fingerprints(dataset)
 
 
 def build(dataset: str, source: Path, names: list[str] | None, record: bool, layout: dict | None = None,
@@ -813,14 +846,20 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
 
 
 def verify(dataset: str, dev: bool = False) -> bool:
-    """The corpus files of the dataset's test cases, or of its development cases, against the repository's checksums."""
+    """The corpus files of the dataset's test cases, or of its development cases, against the repository's checksums;
+    a development file of automatic truth whose bytes differ, against its fingerprint."""
     if "from" in descriptor(dataset):
         return verify(descriptor(dataset)["from"]["dataset"], dev)
     key, file = ("development", "checksums_development.json") if dev else ("cases", "checksums.json")
     expected = json.loads((REPOSITORY / "datasets" / dataset / file).read_text())
+    recorded = REPOSITORY / "datasets" / dataset / "fingerprints_development.json"
+    marks = json.loads(recorded.read_text()) if dev and recorded.exists() else {}
     found = checksums(dataset, descriptor(dataset)[key])
     wrong = sorted(k for k in expected.keys() | found.keys() if expected.get(k) != found.get(k))
+    close = {k for k in wrong if k in expected and k in found and k in marks and within(marks[k], fingerprint(root() / dataset / k))}
     for key in wrong:
         print(f"{dataset}/{key}: " + ("missing" if key not in found else "not in the checksums" if key not in expected
-                                      else "differs"))
-    return not wrong
+                                      else "within tolerance (automatic labels)" if key in close else "differs"))
+    if not set(wrong) - close:
+        print(f"{dataset}: {len(expected)} files as recorded", flush=True)
+    return not set(wrong) - close

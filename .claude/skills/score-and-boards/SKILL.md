@@ -28,7 +28,7 @@ PROTOCOL.md section 3 (scoring) and 5 (leaderboards) are the reference; this ski
 
 **Every value is KonfAI's.** A new measure, a percentile, a count, a mean that skips something: write it as a KonfAI
 criterion (`konfai/metric/measure/`), in a pull request to KonfAI, never as arithmetic in `fidopt/`. Then pin the
-merged commit in `pyproject.toml`, `requirements.txt` and `.github/workflows/tests.yml` together.
+merged commit in `pyproject.toml` for `konfai` and `konfai-apps` together, and run `pixi lock`.
 
 ## Add or change a metric
 
@@ -63,14 +63,12 @@ zero-field values.
 
 ## The site
 
-`fidopt site OUT --serve 8092` writes one page (the scripts of `fidopt/web/` inlined) and serves it on
-127.0.0.1. It also writes the pages that need no script in plain HTML at their routes (`OUT/dataset/<name>/index.html`, drawn by the
+`pixi run serve` writes `_build/site`, one page (the scripts of `fidopt/web/` inlined), and serves it on 127.0.0.1:8090. It also writes the pages that need no script in plain HTML at their routes (`OUT/dataset/<name>/index.html`, drawn by the
 same scripts under node and set in `fidopt/web/page.html`), for agents and crawlers, with robots.txt, sitemap.xml and
-llms.txt. CI builds it as an artifact (`.github/workflows/website.yml`). Thumbnails come from `$FIDOPT_PREVIEWS`, else `docs/thumbs`, which holds
-those of open-licence datasets only. After a change to the page, open it and look (the `agent-browser` skill) at a
+llms.txt. CI builds it as an artifact (`.github/workflows/website.yml`). Thumbnails come from `docs/thumbs`, which holds
+those of open-licence datasets only, and `$FIDOPT_WORK/thumbs` for a local build. After a change to the page, open it and look (the `agent-browser` skill) at a
 dataset's page, a task's page and one of its leaderboards, in both themes and at phone width.
 
 ## Finish
 
-`PYTHONPATH=$PWD .venv/bin/python -m pytest -q tests` (the shared venv imports another checkout's fidopt without
-`PYTHONPATH`). Commits are Conventional and signed, without any AI attribution.
+`pixi run python -m pytest -q tests` (each checkout has its own environment, `.pixi/`, with its own fidopt). Commits are Conventional and signed, without any AI attribution.

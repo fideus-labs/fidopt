@@ -40,16 +40,22 @@ def store(result: Path, out: Path, kind: str = "registration") -> Path:
         target = zarr.create_array(str(out), shape=array.shape, chunks=tuple(min(64, n) for n in array.shape),
                                    dtype=array.dtype, overwrite=True)
         target[:] = array
-        target.attrs["spacing"] = list(image.GetSpacing())  # the server holds it to the case's grid, as fidopt score does
-        return out
+        return _grid(target, image, out)
     import zfpy
     from zarr.codecs.numcodecs import ZFPY
 
-    array = sitk.GetArrayFromImage(sitk.ReadImage(str(result), sitk.sitkVectorFloat32)).astype(np.float32)
+    image = sitk.ReadImage(str(result), sitk.sitkVectorFloat32)
+    array = sitk.GetArrayFromImage(image).astype(np.float32)
     chunks = (*[min(64, n) for n in array.shape[:-1]], array.shape[-1])
     target = zarr.create_array(str(out), shape=array.shape, chunks=chunks, dtype="float32", overwrite=True,
                                serializer=ZFPY(mode=zfpy.mode_fixed_accuracy, tolerance=TOLERANCE), compressors=None)
     target[:] = array
+    return _grid(target, image, out)
+
+
+def _grid(target, image: sitk.Image, out: Path) -> Path:
+    """The result's grid in the store's attributes: the server holds it to the case's, as fidopt score does."""
+    target.attrs.update(spacing=list(image.GetSpacing()), origin=list(image.GetOrigin()), direction=list(image.GetDirection()))
     return out
 
 
@@ -64,31 +70,34 @@ def _token() -> str:
     return token
 
 
-def _call(session, method: str, url: str, attempts: int = 5, **kwargs):
-    """A request, tried again after a network failure or a server error."""
-    for attempt in range(attempts):
-        try:
-            response = getattr(session, method)(url, **kwargs)
-        except OSError:
-            if attempt == attempts - 1:
-                raise
-        else:
-            if response.status_code < 500 or attempt == attempts - 1:
-                if response.status_code >= 400:
-                    raise SystemExit(f"{method.upper()} {url}: {response.status_code} {response.text}")
-                return response.json()
-        time.sleep(2 ** attempt)
-    raise AssertionError("unreachable")
+def _session():
+    """A session that tries a request again after a network failure or a server error, waiting longer each time."""
+    import requests
+    from urllib3.util import Retry
+
+    session, retry = requests.Session(), Retry(5, backoff_factor=1, status_forcelist=[500, 502, 503, 504], allowed_methods=None,
+                                               raise_on_status=False)
+    for scheme in ("http://", "https://"):
+        session.mount(scheme, requests.adapters.HTTPAdapter(max_retries=retry))
+    return session
+
+
+def _call(session, method: str, url: str, **kwargs):
+    try:
+        response = getattr(session, method)(url, **kwargs)
+    except OSError as error:  # requests' ConnectionError is one: the server is down, or the address wrong
+        raise SystemExit(f"{method.upper()} {url}: the server does not answer ({error.__class__.__name__})") from error
+    if response.status_code >= 400:
+        raise SystemExit(f"{method.upper()} {url}: {response.status_code} {response.text}")
+    return response.json()
 
 
 def submit(method: str, dataset: str, outputs: Path, server: str = "http://127.0.0.1:8000", resume: str | None = None,
            session=None, wait: float = 5.0) -> dict:
     """The line the server scores ``outputs`` to; the submission opened (or resumed), filled, then scored."""
-    import requests
-
     from .corpus import RESULTS, descriptor, task
 
-    session = session or requests.Session()
+    session = session or _session()
     headers = {"Authorization": f"Bearer {_token()}"}
     base = server.rstrip("/")
     if resume:

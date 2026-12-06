@@ -34,7 +34,7 @@ import numpy as np
 import SimpleITK as sitk
 import zarr
 
-from . import build
+from . import build, store
 from .corpus import Case
 
 CHUNKS = {2: (512, 4096), 3: (64, 256)}  # the side of a chunk and of a shard: few files, each shard written once
@@ -158,16 +158,17 @@ def write(array: da.Array, path: Path, spacing, origin, labels: bool = False, di
 def source(path: Path) -> tuple[da.Array, tuple, tuple]:
     """A provider's image as a lazy array, channels first, with its spacing and origin along x, y(, z): an OME-Zarr
     store, or a file SimpleITK reads, by blocks where its format allows (MetaImage, uncompressed NIfTI), whole
-    otherwise. An image whose axes are not the world axes is refused: OME-Zarr would lose its direction."""
+    otherwise. An image whose axes are not the world axes is refused, whatever its format: the corpus's store keeps
+    none."""
     if path.name.endswith(".zarr"):
         image = _levels(path)[0]
         if set(image.dims) - set("czyx"):
             raise SystemExit(f"{path}: axes {image.dims}, of which only c, z, y, x are read")
         geometry = grid(path)
+        if geometry.direction and not np.allclose(geometry.direction, np.eye(len(geometry.size)).ravel(), atol=1e-6):
+            raise SystemExit(f"{path}: its axes are not the world axes (direction {geometry.direction})")
         return image.data.transpose(*sorted(range(len(image.dims)), key=lambda a: "czyx".index(image.dims[a]))), geometry.spacing, geometry.origin
-    reader = sitk.ImageFileReader()
-    reader.SetFileName(str(path))
-    reader.ReadImageInformation()
+    reader = store.geometry(path)
     n, size = reader.GetDimension(), reader.GetSize()
     if not np.allclose(reader.GetDirection(), np.eye(n).ravel(), atol=1e-6):
         raise SystemExit(f"{path}: its axes are not the world axes (direction {reader.GetDirection()})")
@@ -284,10 +285,10 @@ def place(path: Path, origin, direction) -> None:
 
 def align(dataset: str, name: str, folder: Path, how: str) -> None:
     """build.align for a large case: its stores placed by their headers alone (build.place), never resampled. Where
-    the transform needs images (elastix or ANTs on the pair, the centroids of the labels), build.alignment computes it
+    the transform needs images (elastix or ANTs on the pair), build.alignment computes it
     on their levels within MAX_VOXELS, written as NIfTI."""
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
-        if not how.startswith("landmarks"):
+        if how != "landmarks":
             (Path(tmp) / "truth").mkdir()
             for side in ("fixed", "moving"):
                 image = folder / f"{side}.ome.zarr"
@@ -295,7 +296,7 @@ def align(dataset: str, name: str, folder: Path, how: str) -> None:
                 labels = folder / "truth" / f"{side}_labels.ome.zarr"
                 if labels.exists():
                     sitk.WriteImage(read(labels, level(labels, MAX_VOXELS)), f"{tmp}/truth/{side}_labels.nii.gz")
-        transform = build.alignment(dataset, name, folder if how.startswith("landmarks") else Path(tmp), how)
+        transform = build.alignment(dataset, name, folder if how == "landmarks" else Path(tmp), how)
     build.place(folder, transform)
 
 
@@ -346,9 +347,7 @@ def scored(case: Case, field: Path, folder: Path) -> Case:
     mask), the label maps at the case's label level, the landmarks as they are, at full resolution."""
     out = folder / case.slug
     (out / "truth").mkdir(parents=True)
-    reader = sitk.ImageFileReader()
-    reader.SetFileName(str(field))
-    reader.ReadImageInformation()
+    reader = store.geometry(field)
     grid = sitk.Image(reader.GetSize(), sitk.sitkUInt8)
     grid.SetSpacing(reader.GetSpacing()), grid.SetOrigin(reader.GetOrigin()), grid.SetDirection(reader.GetDirection())
     near = level(case.fixed, np.prod(reader.GetSize()))

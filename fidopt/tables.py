@@ -4,7 +4,9 @@ The rows are read through published.py. A dataset's board: one line per method a
 95% interval. Two neighbours on a board are tied when a paired test on their cases does not tell them apart on the
 dataset's main measure (``separated``); a tied line could hold any of the places of the lines it is tied with. A case a
 method failed on is scored as the unregistered pair (the ``identity`` row of that case), as challenges do with a
-missing submission: dropping it would reward the failure. A track's board (datasets/tracks.json: a chosen set of datasets) ranks
+missing submission: dropping it would reward the failure; its SDlogJ is the line's worst, the zero field's being
+perfect. A row of another build of its case than the one the repository records (``built``) is stale: it is left out,
+and its line shown incomplete until the case is run again. A track's board (datasets/tracks.json: a chosen set of datasets) ranks
 the methods that cover all its datasets by their mean rank over them.
 
 results/notes.json flags a result or takes a metric out of it (a ground truth that is the method's own output).
@@ -19,7 +21,7 @@ import numpy as np
 from scipy import stats
 
 from . import published
-from .corpus import REPOSITORY, admitted, apart_reason, descriptor, results, task, tracks
+from .corpus import REPOSITORY, admitted, apart_reason, builds, descriptor, results, task, tracks
 
 NOTES = REPOSITORY / "results" / "notes.json"
 #: metric: (column title, +1 when higher is better else -1)
@@ -34,12 +36,14 @@ MAIN = ("dice", "tre", "hd95", "mae", "psnr", "ssim")
 
 def load(dataset: str, cases: list[str] | None = None) -> dict[tuple[str, str], dict[str, dict]]:
     """{(method, machine): {case: row}} for the dataset's test cases, or for ``cases``: the published rows
-    (published.py), with this machine's own over them."""
-    wanted = set(descriptor(dataset)["cases"] if cases is None else cases)
-    out = {key: {case: row for case, row in rows.items() if case in wanted} for key, rows in published.rows(dataset).items()}
+    (published.py), with this machine's own over them; a stale row (of another build than the recorded one) left out."""
+    now = builds(dataset, descriptor(dataset)["cases"] if cases is None else cases)
+    def fresh(row):
+        return row["case"] in now and now[row["case"]] in (None, row.get("built"))
+    out = {key: {case: row for case, row in rows.items() if fresh(row)} for key, rows in published.rows(dataset).items()}
     for path in sorted(results().glob(f"*/*/{dataset}.json")):
         key = (path.parent.name, path.parent.parent.name)
-        out[key] = {**out.get(key, {}), **{row["case"]: row for row in json.loads(path.read_text()) if row["case"] in wanted}}
+        out[key] = {**out.get(key, {}), **{row["case"]: row for row in json.loads(path.read_text()) if fresh(row)}}
     return {key: rows for key, rows in sorted(out.items(), key=lambda line: f"{line[0][1]}/{line[0][0]}") if rows}
 
 
@@ -84,7 +88,8 @@ def _on_own(row: dict, own: set[str]) -> dict:
 
 def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | None = None) -> dict:
     """The board line of one method: means over the test cases (or ``cases``). A failed case counts as unregistered,
-    or as an empty label map; no image stands in for a failed synthesis, which leaves the line incomplete."""
+    or as an empty label map; no image stands in for a failed synthesis, nor for a failed registration whose
+    unregistered pair has no row, which leaves the line incomplete."""
     cases = descriptor(dataset)["cases"] if cases is None else cases
     kind, zero = task(descriptor(dataset)), reference(dataset, cases)
     failed = [c for c in cases if c in rows and "error" in rows[c]]
@@ -92,7 +97,7 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
         zero = {c: {"dice": 0.0, "sdice": 0.0} for c in cases}
     elif kind == "synthesis":  # the source as given is a reference, not what a failed synthesis scores
         zero = {}
-    out = {"cases": sum(c in rows for c in cases) - (len(failed) if kind == "synthesis" else 0), "of": len(cases), "failed": len(failed)}
+    out = {"cases": sum(c in rows for c in cases) - sum(c not in zero for c in failed), "of": len(cases), "failed": len(failed)}
     own = covered(method, dataset) if kind == "segmentation" else None
     if own is not None:  # a method that writes part of the dataset's structures is scored on those, its coverage shown
         rows = {c: _on_own(r, own) for c, r in rows.items()}
@@ -101,39 +106,53 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
     left_out = {m for n in notes(method, dataset) for m in n.get("exclude", [])}
     left_out |= {"rtre"} if "tre" in left_out else set()
     for metric in (METRICS.keys() | SHOWN) - left_out:
-        values = [(zero.get(c, {}) if c in failed else rows[c]).get(metric) for c in cases if c in rows]
-        values = [v for v in values if v is not None]
+        by_case = {c: (zero.get(c, {}) if c in failed else rows[c]).get(metric) for c in cases if c in rows}
+        if metric == "sdlogj" and failed:  # the zero field's is perfect: a failure must not improve it
+            worst = max((v for c, v in by_case.items() if c not in failed and v is not None), default=None)
+            by_case = {c: worst if c in failed else v for c, v in by_case.items()}
+        values = [v for v in by_case.values() if v is not None]
         if values and (metric != "rtre" or len(values) == out["cases"]):  # rows scored before rTRE existed have none
             out[metric] = float(np.mean(values))
             if len(values) > 1:  # the 95% t interval of the mean over the cases: its half-width
                 out.setdefault("ci", {})[metric] = float(stats.t.ppf(0.975, len(values) - 1) * np.std(values, ddof=1) / np.sqrt(len(values)))
             if metric in METRICS:  # each case's value, for the paired test between two lines (ranked); not published
-                out.setdefault("_cases", {})[metric] = {c: (zero.get(c, {}) if c in failed else rows[c]).get(metric) for c in cases if c in rows}
+                out.setdefault("_cases", {})[metric] = by_case
     for key in ("folds", "seconds", "ram_mb", "vram_mb"):  # a time taken while another job had the GPU is not its own
         values = [rows[c][key] for c in cases if c in rows and key in rows[c] and c not in failed and not (key == "seconds" and rows[c].get("gpu_shared"))]
-        if values:
-            out[key] = float(np.mean(values))
+        if values:  # the memory a dataset needs is its largest case's
+            out[key] = float(np.max(values) if key.endswith("_mb") else np.mean(values))
     return out
 
 
+def public(value: dict) -> dict:
+    """A line without what is not published: its per-case values."""
+    return {k: v for k, v in value.items() if not k.startswith("_")}
+
+
 def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = False) -> list[tuple[tuple[str, str], dict]]:
-    """The lines ordered by their mean rank over the metrics every ranked line has, ``unranked`` metrics left out.
-    One line a method is ranked: its latest complete one, when it was measured on several machines. The zero field is
-    the reference, not a competitor: its perfect regularity would place it above methods that register. The source as
-    given (``zero_ranked``, a synthesis) has no such edge: it is ranked, the floor a method has to beat. A line that
-    failed on every case is that same zero field under a method's name, and is not ranked either, nor a line without
-    the dataset's main measure (the first of ``MAIN`` some line has)."""
+    """The lines ordered by their mean rank over the metrics every ranked line has, ``unranked`` metrics left out;
+    equal values share their mean rank, a missing one ranks last. One line a method is ranked: of its complete ones,
+    the one that failed on the fewest cases, then the latest, when it was measured on several machines. The zero field
+    is the reference, not a competitor: its perfect regularity would place it above methods that register. The source
+    as given (``zero_ranked``, a synthesis) has no such edge: it is ranked, the floor a method has to beat. Not ranked
+    either: a line that failed on every case, or that scores the zero field's main measure on every case (that same
+    zero field under a method's name); a line without the dataset's main measure (the first of ``MAIN`` some line
+    has); a segmentation line that writes fewer of the dataset's structures than another (``coverage``)."""
     complete = {}
-    for key, value in sorted(lines.items(), key=lambda item: item[1].get("date", "")):
+    for key, value in sorted(lines.items(), key=lambda item: (-item[1].get("failed", 0), item[1].get("date", ""))):
         if value["cases"] == value["of"] and (zero_ranked or key[0] != "identity") and value.get("failed", 0) < value["of"]:
             complete = {k: v for k, v in complete.items() if k[0] != key[0]} | {key: value}
     # a line without the dataset's main measure (a row of an older build, scored before its labels) is not ranked
     measure = next((m for m in MAIN if m not in unranked and any(m in v for v in lines.values())), None)
-    complete = {k: v for k, v in complete.items() if measure is None or measure in v}
+    zero = next((v.get("_cases", {}).get(measure) for k, v in lines.items() if k[0] == "identity"), None)
+    complete = {k: v for k, v in complete.items() if (measure is None or measure in v)
+                and (k[0] == "identity" or zero is None or v.get("_cases", {}).get(measure) != zero)}
+    coverage = {k: v["coverage"][0] / v["coverage"][1] if "coverage" in v else 1.0 for k, v in complete.items()}
+    complete = {k: v for k, v in complete.items() if coverage[k] == max(coverage.values(), default=1.0)}
     shared = [m for m in METRICS if m not in unranked and complete and all(m in v for v in complete.values())]
     for metric in shared:
-        order = sorted(complete, key=lambda k: -METRICS[metric][1] * complete[k][metric])
-        for position, key in enumerate(order, 1):
+        worse = np.array([-METRICS[metric][1] * complete[k][metric] for k in complete], dtype=float)
+        for key, position in zip(complete, stats.rankdata(np.nan_to_num(worse, nan=np.inf))):
             complete[key].setdefault("ranks", []).append(position)
     for value in complete.values():
         if "ranks" in value:
@@ -152,9 +171,7 @@ def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = 
     for above, below in reversed(list(zip(places, places[1:]))):
         if below["tied"]:
             above["places"][1] = below["places"][1]
-    for _, value in order:
-        value.pop("_cases", None)
-    return order
+    return [(key, public(value)) for key, value in order]
 
 
 def separated(better: dict, worse: dict, metric: str | None, alpha: float = 0.05) -> bool:
@@ -181,7 +198,8 @@ def official_case(info: dict, row: dict) -> dict:
         assert max(spacing) - min(spacing) < 1e-4, "HD95 in voxels is undefined on an anisotropic grid"
         present = [k for k in rule["labels"] if k in row["labels"]]
         out["DSC"] = float(np.mean([row["per_label"].get(str(k), [0.0])[0] for k in present]))
-        out["HD95"] = float(np.mean([row["per_label"].get(str(k), [0, np.inf])[1] / spacing[0] for k in present]))
+        distances = [row["per_label"].get(str(k), [0, None])[1] for k in present]  # None: the warp emptied the label
+        out["HD95"] = float(np.mean([np.inf if d is None else d / spacing[0] for d in distances]))
     return out
 
 
@@ -223,7 +241,8 @@ def board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
     method whose licence, or the licence of the data its weights learnt from, is not an open one (corpus.apart_reason),
     ``apart`` with the reason. A
     method whose method.json sets ``"board": false`` keeps its rows and is left off the boards, and so are the rows
-    of a dataset its method.json no longer applies to (run before its scope was narrowed)."""
+    of a dataset its method.json no longer applies to (run before its scope was narrowed). A synthesis board without
+    the source as given ranks nothing: a method far below that floor would look like the best of the rest."""
     from .run import METHODS, applies, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     lines = {key: line(dataset, key[0], rows) for key, rows in load(dataset).items()}
     def described(method):  # not a field scored from elsewhere
@@ -233,11 +252,11 @@ def board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
     tuned = {key: {**value, "tier": 2} for key, value in lines.items() if described(key[0]) and method_info(key[0]).get("tier", 1) > 1}
     apart = {key: {**value, "apart": why} for key, value in lines.items()
              if key not in tuned and key[0] != "identity" and described(key[0]) and (why := apart_reason(method_info(key[0])))}
-    for value in [*tuned.values(), *apart.values()]:
-        value.pop("_cases", None)
     rest = {k: v for k, v in lines.items() if k not in tuned and k not in apart}
-    return (ranked(rest, descriptor(dataset).get("unranked", ()), task(descriptor(dataset)) == "synthesis")
-            + sorted(tuned.items()) + sorted(apart.items()))
+    synthesis = task(descriptor(dataset)) == "synthesis"
+    floorless = synthesis and not any(k[0] == "identity" for k in rest)
+    return (([] if floorless else ranked(rest, descriptor(dataset).get("unranked", ()), synthesis))
+            + [(k, public(v)) for group in ((rest,) if floorless else ()) + (tuned, apart) for k, v in sorted(group.items())])
 
 
 def development_board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
@@ -248,7 +267,7 @@ def development_board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
     if not cases:  # an empty list would mean the test cases to load() and line()
         return []
     lines = {key: line(dataset, key[0], rows, cases) for key, rows in load(dataset, cases).items()}
-    return ranked(lines, descriptor(dataset).get("unranked", ()))
+    return ranked(lines, descriptor(dataset).get("unranked", ()), task(descriptor(dataset)) == "synthesis")
 
 
 def show(dataset: str, dev: bool = False) -> None:
@@ -261,7 +280,8 @@ def show(dataset: str, dev: bool = False) -> None:
     print(f"\n{dataset}: {info['title']} ({len(cases)} {'development' if dev else 'test'} cases"
           + (f", {extra} of them added on this machine" if dev and (extra := len(pairs_of(dataset)) - len(info.get("development", []))) else "")
           + ("" if info.get("aligned", True) else "; aligned by the corpus" + (f", {truth} from the truth" if truth else "")) + ")")
-    print(f"{'method':34s}{'machine':28s}{'cases':>7s}{'failed':>7s}{'rank':>6s}"
+    w, wm = (max([len(header), *(len(key[i]) for key, _ in lines)]) + 2 for i, header in enumerate(("method", "machine")))
+    print(f"{'method':{w}s}{'machine':{wm}s}{'cases':>7s}{'failed':>7s}{'rank':>6s}"
           + "".join(f"{METRICS[m][0].replace('mm', unit):>10s}" for m in columns) + f"{'folds %':>9s}{'seconds':>9s}{'RAM GB':>8s}{'GPU GB':>8s}")
     for (method, machine), v in lines:
         cells = "".join(f"{v[m]:10.4f}" if m in v else f"{'':>10s}" for m in columns)
@@ -270,7 +290,7 @@ def show(dataset: str, dev: bool = False) -> None:
         folds = f"{100 * v['folds']:9.3f}" if "folds" in v else f"{'':>9s}"
         seconds = f"{v['seconds']:9.0f}" if "seconds" in v else f"{'':>9s}"
         memory = "".join(f"{v[k] / 1024:8.1f}" if v.get(k) else f"{'':>8s}" for k in ("ram_mb", "vram_mb"))
-        print(f"{method:34s}{machine:28s}{v['cases']:>4d}/{v['of']:<2d}{v['failed']:>7d}{rank}{cells}{folds}{seconds}{memory}")
+        print(f"{method:{w}s}{machine:{wm}s}{v['cases']:>4d}/{v['of']:<2d}{v['failed']:>7d}{rank}{cells}{folds}{seconds}{memory}")
     for method in sorted({m for (m, _), _ in lines}):
         for note in notes(method, dataset):
             print(f"  note, {method}" + (f", {note['case']}" if "case" in note else "") + f": {note['note']}")
@@ -283,14 +303,14 @@ def entered(name: str, research: bool = False) -> list[str]:
 
 
 def track(name: str, research: bool = False) -> list[tuple[str, dict]]:
-    """[(method, {rank, ranks: {dataset: rank}})]: the methods ranked on every entered dataset of the track first, by
-    their mean rank over them; then the others."""
+    """[(method, {rank, ranks: {dataset: place}})]: the methods ranked on every entered dataset of the track first, by
+    their mean place over them (equal lines share the higher place), as the site computes it; then the others."""
     datasets = entered(name, research)
     ranks: dict[str, dict[str, float]] = {}
     for dataset in datasets:
-        for (method, _), v in board(dataset):
-            if "rank" in v:
-                ranks.setdefault(method, {})[dataset] = v["rank"]
+        places = [(method, v["rank"]) for (method, _), v in board(dataset) if "rank" in v]
+        for method, rank in places:
+            ranks.setdefault(method, {})[dataset] = 1 + sum(other < rank - 1e-9 for _, other in places)
     lines = [(m, {"ranks": r, **({"rank": float(np.mean(list(r.values())))} if len(r) == len(datasets) else {})})
              for m, r in ranks.items()]
     return sorted(lines, key=lambda item: (item[1].get("rank", float("inf")), -len(item[1]["ranks"]), item[0]))
@@ -298,10 +318,12 @@ def track(name: str, research: bool = False) -> list[tuple[str, dict]]:
 
 def show_track(name: str, research: bool = False) -> None:
     info, datasets = tracks()[name], entered(name, research)
-    print(f"\n{name}: {info['title']}, {'research' if research else 'official'} board (rank on each dataset, mean rank over the {len(datasets)})")
-    print(f"{'method':34s}{'rank':>6s}" + "".join(f"{d[:14]:>16s}" for d in datasets))
-    for method, v in track(name, research):
-        print(f"{method:34s}" + (f"{v['rank']:6.2f}" if "rank" in v else f"{'':>6s}")
+    print(f"\n{name}: {info['title']}, {'research' if research else 'official'} board (place on each dataset, mean place over the {len(datasets)})")
+    lines = track(name, research)
+    w = max([len("method"), *(len(method) for method, _ in lines)]) + 2
+    print(f"{'method':{w}s}{'rank':>6s}" + "".join(f"{d[:14]:>16s}" for d in datasets))
+    for method, v in lines:
+        print(f"{method:{w}s}" + (f"{v['rank']:6.2f}" if "rank" in v else f"{'':>6s}")
               + "".join(f"{v['ranks'][d]:16.1f}" if d in v["ranks"] else f"{'-':>16s}" for d in datasets))
     if apart := [d for d in info["datasets"] if d not in datasets]:
         print(f"  shown, ranked on the research board only (licence): {', '.join(apart)}")

@@ -45,10 +45,19 @@ sorting the eligible cases on `sha256("<seed>:<dataset>:<case>")` and taking the
 proportion (`"draw"` in the descriptor; `fidopt draw` reproduces it). When the provider releases a test split with its
 truth, that split is taken whole, even past 30 (each `L2R_*` dataset holds all of its task's validation pairs). The
 development cases are 10% of what is left, 10 to 30: the last ones of the same seeded order, or the provider's
-training split. Cases left out of a pool are named in the draw's `held_out`, so the draw stays reproducible. A
-dataset whose split grew kept the cases drawn first. Where subjects must be paired (Mindboggle-101, AFIDs), they are
-sorted the same way and paired two by two. Development checksums are recorded too (`checksums_development.json`), and
-`fidopt tune` compares settings on them across a family of datasets (`datasets/families.json`).
+training split. Cases left out of a pool are named in the draw's `held_out`, so the draw stays reproducible. A dataset
+whose split grew kept the cases drawn first. Six datasets hold the cases drawn as a fixed list, their strata,
+replayed, no longer giving them back (AutoPETCT, AutoPSMA, MultimodalHC_MRCT, MultimodalHC_PETCT_Syn, PigCardiacCT,
+VerSe): their descriptors keep the draw's seed and count without its strata. Where subjects must be paired
+(Mindboggle-101, AFIDs), they are sorted the same way and paired two by two. Development checksums are recorded too
+(`checksums_development.json`), and `fidopt tune` compares settings on them across a family of datasets
+(`datasets/families.json`).
+
+**The test truth.** fidopt does not hand out a test case's truth: `fidopt get` builds development cases only, and a
+test line comes from the scoring server, which answers with the line, never a case's score, three scored submissions an
+account and dataset in thirty days, each one logged. Most providers publish their truth with their images, though, and
+`fidopt build` rebuilds the test cases from those downloads, truth included: that a method never saw a test case's
+truth rests on its authors, as on any public dataset.
 
 **No image twice.** No subject is in two datasets, across all three tasks, nor in both the test and development cases
 of one. When another task needs the same images, the dataset is derived (`"from"`) instead of copied: it takes its
@@ -72,7 +81,11 @@ publishes what would let a method learn it (the generator of a synthetic deforma
 anatomy), and leaves room (no registration under a Dice of 0.8, or a landmark error several times the truth's own).
 A dataset that misses a check is ranked apart, never dropped: the corpus makes it a truth instead and grades it.
 
-- Labels from a public segmentation network run on the images: graded `automatic`.
+- Labels from a public segmentation network run on the images: graded `automatic`. Those the corpus makes itself
+  (`datasets/segment.py`) are, for the development cases, the maps of the network's KonfAI port, checked by the voxel
+  count of each label within 2% and not by their bytes, since the port does not give the same bytes on every
+  machine. The test cases' maps were made earlier by the authors' own tools (by the port already for the SynthRAD
+  sets) and are kept as recorded until they are made again with the port, the rows on them scored again.
 - A known deformation (`"warp"`) for two images aligned by construction, such as two contrasts of one session: the
   moving side goes through a smooth, one-to-one deformation drawn once per case; labels follow it and landmark pairs
   are drawn inside the body. The truth is exact but the deformation is ours: graded `synthetic`. How it is drawn is
@@ -92,14 +105,15 @@ an affine: every deformation, breathing included, is left to the methods.
 
 **The least start that works, from the intensities** (`"alignment"` in the descriptor):
 
-- as delivered (`"aligned": true`), when the images already sit together: 62 of the 127 registration datasets, the
+- as delivered (`"aligned": true`), when the images already sit together: 71 of the 144 registration datasets, the
   Learn2Reg tasks and the SynthRAD sets among them;
-- `"image-centres"`, the two images' centres put together, nothing optimised: 3 datasets, ultrasound or images
+- `"image-centres"`, the two images' centres put together, nothing optimised: 5 datasets, ultrasound or images
   centred on their organ by their acquisition;
-- `"elastix-translation"`: 45 datasets;
-- `"elastix-rigid"`, only when a rotation is needed: 16 datasets, one of them `-centred` (one image is a part cut out
+- `"elastix-translation"`: 49 datasets;
+- `"elastix-rigid"`, only when a rotation is needed: 18 datasets, one of them `-centred` (one image is a part cut out
   of the other) and one `-oriented` (`OpenEar`, two specimens in arbitrary orientation: run from each of the 24
-  axis-aligned rotations, the run kept whose densest tenth of each body overlaps most).
+  axis-aligned rotations, the run kept whose densest tenth of each body overlaps most);
+- `"ants"`, ANTs' rigid stage on mutual information: 1 dataset (`PelvisLandmarksMRCT`).
 
 elastix runs on Mattes mutual information inside each image's body (above -500 HU for a CT, above half of Otsu's
 threshold otherwise), from a few starts (the bodies' centres of mass, the images' centres, the ends of the bodies, the
@@ -159,12 +173,13 @@ One evaluation for every method, run by KonfAI's evaluator. `evaluation/<task>.y
 truth; a dataset takes the blocks its truth has, filled with the values of its descriptor, and the file KonfAI
 resolves from them is kept with the rows it scored (`scores/evaluations.parquet`, below). Where
 Learn2Reg defines a metric, it is computed like the organisers' code
-([MDL-UzL/L2R](https://github.com/MDL-UzL/L2R), `evaluation/`), except the TRE: KonfAI reads the field at a landmark
-linearly, as ITK does, where that code takes a cubic B-spline.
+([MDL-UzL/L2R](https://github.com/MDL-UzL/L2R), `evaluation/`), except in two places: KonfAI reads the field at a
+landmark linearly, as ITK does, where that code takes a cubic B-spline; and a point mapped up to half a voxel past the
+moving image's last voxel centre takes that voxel's label, as ITK resamples, where that code makes it background.
 
 | metric | definition |
 |---|---|
-| Dice | Moving labels warped by nearest neighbour, as ITK resamples: a point mapped more than half a voxel outside the moving image is background. Mean over the labels present in both the fixed and the moving map, as the organisers' code scores. **A label the warp erased counts 0**, otherwise a field that loses structures would be rewarded (`labels_lost` counts them). |
+| Dice | Moving labels warped by nearest neighbour, as ITK resamples: a point mapped more than half a voxel outside the moving image is background. Mean over the labels the descriptor names (`truth.labels`) present in both the fixed and the moving map, as the organisers' code scores. **A label the warp erased counts 0**, otherwise a field that loses structures would be rewarded (`labels_lost` counts them). |
 | HD95 | 95th percentile of the surface distances (DeepMind `surface-distance`), in mm (the dataset's unit on a 2D dataset), mean over the labels the warp kept. |
 | TRE | `‖x + u(x) − y‖` in mm (the dataset's unit on a 2D dataset) over the landmark pairs `(x, y)`, with `u` read at `x` as ITK's `DisplacementFieldTransform` reads it (linear, from the voxels around `x`). Mean and 95th percentile. |
 | rTRE | The TRE over the length of the fixed image's diagonal, as ANHIR relates its landmark errors, without a unit: it compares datasets of other units and sizes. Shown, never ranked: it is the TRE again. |
@@ -179,9 +194,10 @@ recorded in the row (`labels_level`), the moving labels warped through the field
 regularity is that of the field on its own grid, with the fixed image's body and mask brought onto it.
 
 **What is kept.** One row per test case: the metrics, time and memory,
-the method's version, fidopt's version, the date, and `built`, the digest of the case as it was built. A row whose
-`built` is missing or differs from the case's digest is stale: the case was rebuilt since, and the next `fidopt run`
-runs it again. The rows' one copy is the Hugging Face dataset
+the method's version, fidopt's version, the date, and `built`, the digest of the case as it was built; when an app ran,
+the commit of its Hugging Face repository (`app_revision`) and KonfAI's version. A row whose `built` is missing or
+differs from the case's digest is stale: the case was rebuilt since, the row is on no board, `fidopt publish` refuses
+it, and the next `fidopt run` runs the case again. The rows' one copy is the Hugging Face dataset
 [fideus-labs/fidopt-results](https://huggingface.co/datasets/fideus-labs/fidopt-results), a Parquet table per task
 (`scores/<task>.parquet`), at the revision `results/published.json` pins: a commit of the repository always gives the
 same boards. A run's rows stay in `results/<machine>/<method>/<dataset>.json`, read over the published ones, until
@@ -190,7 +206,9 @@ field sampled at most 128 points a side (512 in 2D) as float16, a label map or a
 multiscale store; nothing on a large dataset.
 
 **A failure is a row.** A case with no field, an invalid field, or a timeout is recorded with its error and counts as
-the unregistered pair, as a challenge scores a missing submission.
+the unregistered pair, as a challenge scores a missing submission, except for its regularity: the zero field's would
+reward the failure, so the case takes the worst SDlogJ of the line's own cases, and its folds are left out. A failed
+case whose unregistered pair has no row leaves the line incomplete.
 
 **Two boards.** Every dataset is built and scored the same way; the licence decides which board ranks it. The
 official board, a public release of the corpus and a paid service hold only the datasets whose licence is open and
@@ -205,7 +223,7 @@ development pair a development case, never the reverse.
 
 **A segmentation is scored by structure, by name.** The dataset names its labels; the method writes its own
 labels and their names; the two meet through `datasets/structures.json` (one name for `oesophagus` and
-`esophagus`; `kidneys` made of `kidney_left` and `kidney_right`). Dice, HD95 and the surface Dice (at the descriptor's
+`esophagus`; `kidneys` made of `kidney_left` and `kidney_right`, `lungs` of `lung_left` and `lung_right`). Dice, HD95 and the surface Dice (at the descriptor's
 `truth.tolerance_mm`, one for all or one a structure, 1 mm unless it says otherwise) are computed for every structure the dataset names, with
 KonfAI's criteria as for registration. A structure the case's truth holds and the method
 does not produce scores a Dice of 0 and no distance; one the truth lacks is left out of the case's mean, unless the
@@ -213,8 +231,9 @@ method writes it there, a false positive that scores 0 (Metrics Reloaded's rule)
 structures it writes, as its method.json names them (`structures`): the dataset's structures it never writes (a
 sub-task that writes the glands of a head and neck set, not its 24 other structures) are left out of its score, not
 counted at 0, and its line says its coverage, how many of the dataset's structures it writes. The line's Dice is the
-mean over the structures so scored, and the line says how many of the truth's structures the method produced. A
-failed case is an empty map.
+mean over the structures so scored, and the line says how many of the truth's structures the method produced. Its
+HD95 is the mean over the structures it produced: shown, never ranked, since a structure left out has no distance and
+would otherwise help the line. A failed case is an empty map.
 
 **A synthesis is scored inside the body.** The synthetic image against the real image of the target modality,
 where the dataset's mask (or the real image's body) is: the mean absolute error in the target's units, the PSNR and
@@ -364,25 +383,32 @@ DINO-Reg is not run: its repository has no licence.
 
 - **A dataset's leaderboard** has one line per method and machine: the mean of each metric over the test cases, with
   failures counted as unregistered, the number of failures, the mean time and the peak GPU memory.
-- **Rank.** A complete line is ranked on every metric all complete lines share (Dice and HD95, TRE, SDlogJ; higher
-  Dice and lower everything else is better), except those the dataset lists as `unranked`. Its rank is the mean of
-  those ranks. A line that misses cases is shown but not ranked. The zero field is the reference and is not ranked,
-  since its perfect smoothness would put it above methods that actually register; nor is a line that failed on every
-  case, which amounts to the zero field. A synthesis's source as given is ranked. A method measured on several
-  machines is ranked once, on its latest complete line.
+- **Rank.** A complete line is ranked on every metric all complete lines share (Dice, surface Dice, HD95, TRE,
+  SDlogJ, MAE, PSNR, SSIM; higher overlaps, PSNR and SSIM, lower distances, errors and SDlogJ), except those the
+  dataset lists as `unranked` and a segmentation's HD95. Its rank is the mean of those ranks; equal values share
+  their mean rank, and a missing value ranks last. A line that misses cases is shown but not ranked; so is a line with
+  a failed case whose unregistered pair has no row. The zero field is the reference and is not ranked, since its
+  perfect smoothness would put it above methods that actually register; nor is a line that failed on every case,
+  which amounts to the zero field, nor one whose main measure is the zero field's on every case (the zero field under
+  another name). A synthesis's source as given is ranked, on the test and the development boards, and a
+  synthesis's test board without it ranks no line: a method far below that floor would pass for the best of the rest. A segmentation line
+  is ranked only when it writes as many of the dataset's structures as the line that writes the most. A method
+  measured on several machines is ranked once, on its complete line with the fewest failures, the latest among
+  equals.
 - **Uncertainty.** A dataset has ten test cases, so many ranks are noise, and the boards say so instead of hiding it.
   Each mean carries its 95% t interval over the cases. Two neighbouring lines are tied when a paired Wilcoxon
   signed-rank test on their cases (two-sided, 5%) does not find the upper one better on the dataset's main measure
   (the first of Dice, TRE, HD95, MAE, PSNR and SSIM it ranks); a tied line is shown with the places it could hold,
   those of the lines it is tied with. On the results of October 2026, two thirds of neighbouring lines are tied, and
-  so are the first two lines of most datasets. A leaderboard of several datasets shows beside each mean rank the
-  mean of those places, low and high, in the spirit of challengeR's rank ranges (Wiesenfarth et al., 2021) without
+  so are the first two lines of most datasets. Under six cases the test cannot reach 5%: every line is tied with its
+  neighbours. A leaderboard of several datasets shows beside each mean place the mean of those places, low and high, in the spirit of challengeR's rank ranges (Wiesenfarth et al., 2021) without
   its bootstrap.
 - **Methods under a licence that is not open.** A method is ranked when its code and its weights are under MIT,
   Apache-2.0, BSD, ISC, Zlib, CC0 or Unlicense. A method under another licence (non-commercial, share-alike,
-  copyleft, custom) is run and shown after the ranked lines, under its licence, ranked nowhere.
+  copyleft, custom), or none declared (an app run bare, `konfai_app@<App>`, whose licence its runner does not vouch
+  for), is run and shown after the ranked lines, under its licence, ranked nowhere.
 - **A track's leaderboard** (`datasets/tracks.json`) ranks the methods ranked on every dataset of the track by their
-  mean rank. There is no ranking across tracks, and a track names its task (`"task"`, registration unless it says
+  mean place, a method's place on a dataset being one more than the number of lines ranked above it. There is no ranking across tracks, and a track names its task (`"task"`, registration unless it says
   otherwise). Tracks marked `"truth": "automatic"` hold datasets whose labels come from a network, and are shown
   apart; so is a track marked `"apart"` with its reason (`"four point pairs a pair, from two blocks"`), its truth
   keeping its grade. On the official board a track ranks on the datasets whose licence admits them (`spdx`: every part an
