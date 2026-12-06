@@ -197,8 +197,7 @@ def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform
                 sitk.WriteTransform(sitk.ReadTransform(f"{tmp}/rigid0GenericAffine.mat"), str(path))
         elif how == "image-centres":  # the two images' geometric centres together, nothing optimised
             images = [sitk.ReadImage(str(folder / f"{side}.nii.gz")) for side in ("fixed", "moving")]
-            centre = lambda image: np.array(image.TransformContinuousIndexToPhysicalPoint([(k - 1) / 2 for k in image.GetSize()]))
-            sitk.WriteTransform(sitk.TranslationTransform(images[0].GetDimension(), (centre(images[1]) - centre(images[0])).tolist()), str(path))
+            sitk.WriteTransform(sitk.TranslationTransform(images[0].GetDimension(), (_centre(images[1]) - _centre(images[0])).tolist()), str(path))
         elif how.startswith("elastix"):
             sitk.WriteTransform(_elastix_alignment(folder / "fixed.nii.gz", folder / "moving.nii.gz", how, info["modalities"]), str(path))
         elif how == "landmarks":
@@ -282,8 +281,7 @@ def starts(fixed: sitk.Image, moving: sitk.Image, masks: list[sitk.Image], ends:
     cross-correlation (``_correlated``) and, along the axis where the two bodies' extents differ most (fields of view
     of different coverage), their low ends together and their high ends together."""
     (cf, lf, hf), (cm, lm, hm) = (_extent(mask) for mask in masks)
-    centre = lambda image: np.array(image.TransformContinuousIndexToPhysicalPoint([(n - 1) / 2 for n in image.GetSize()]))
-    out = [cm - cf, centre(moving) - centre(fixed)] + ([_correlated([fixed, moving], masks)] if ends else [])
+    out = [cm - cf, _centre(moving) - _centre(fixed)] + ([_correlated([fixed, moving], masks)] if ends else [])
     axis = int(np.argmax(np.abs((hm - lm) - (hf - lf))))
     for end_m, end_f in ((lm, lf), (hm, hf)) if ends else ():
         shifted = cm - cf
@@ -406,24 +404,40 @@ def _elastix_alignment(fixed: Path, moving: Path, how: str, modalities: list[str
     return max(runs, key=lambda r: r[0] * (r[1] - 1))[3]
 
 
+def _centre(image: sitk.Image) -> np.ndarray:
+    """The image's geometric centre, in world coordinates."""
+    return np.array(image.TransformContinuousIndexToPhysicalPoint([(k - 1) / 2 for k in image.GetSize()]))
+
+
+def _axes(transform: sitk.Transform, n: int) -> tuple[np.ndarray, np.ndarray]:
+    """What a transform does to the axes: where it takes the origin, and the matrix whose columns are where it takes
+    each axis, less that."""
+    origin = np.array(transform.TransformPoint([0.0] * n))
+    return origin, np.column_stack([np.array(transform.TransformPoint(e.tolist())) - origin for e in np.eye(n)])
+
+
 def _as_rigid(transform: sitk.Transform, n: int) -> sitk.Transform:
     """A transform that is a rotation and a translation, as one Euler transform: read off what it does to the axes."""
-    origin = np.array(transform.TransformPoint([0.0] * n))
+    origin, matrix = _axes(transform, n)
     rigid = sitk.Euler3DTransform() if n == 3 else sitk.Euler2DTransform()
-    rigid.SetMatrix(np.column_stack([np.array(transform.TransformPoint(e.tolist())) - origin for e in np.eye(n)]).ravel().tolist())
+    rigid.SetMatrix(matrix.ravel().tolist())
     rigid.SetTranslation(origin.tolist())
     return rigid
+
+
+def _on_grid(fixed: sitk.Image, side: float):
+    """How to read an image onto a grid of ``side`` over the fixed image (its origin and direction), through a transform."""
+    grid = sitk.Image([max(1, int(k * s / side)) for k, s in zip(fixed.GetSize(), fixed.GetSpacing())], sitk.sitkFloat32)
+    grid.SetSpacing([side] * fixed.GetDimension()), grid.SetOrigin(fixed.GetOrigin()), grid.SetDirection(fixed.GetDirection())
+    return lambda image, t, how: sitk.GetArrayFromImage(sitk.Resample(image, grid, t, how, 0.0))
 
 
 def _dense(images: list[sitk.Image], masks: list[sitk.Image], transform: sitk.Transform, points: int = 96) -> float:
     """How well the two bodies' densest parts (their brightest tenth: bone in a CT) overlap under a transform, as a
     Dice on a grid of about ``points`` along the fixed image's longest side; each body's threshold from its own image."""
     fixed, moving = images
-    side = max(k * s for k, s in zip(fixed.GetSize(), fixed.GetSpacing())) / points
-    grid = sitk.Image([max(1, int(k * s / side)) for k, s in zip(fixed.GetSize(), fixed.GetSpacing())], sitk.sitkFloat32)
-    grid.SetSpacing([side] * fixed.GetDimension()), grid.SetOrigin(fixed.GetOrigin()), grid.SetDirection(fixed.GetDirection())
+    read = _on_grid(fixed, max(k * s for k, s in zip(fixed.GetSize(), fixed.GetSpacing())) / points)
     identity = sitk.Transform(fixed.GetDimension(), sitk.sitkIdentity)
-    read = lambda image, t, how: sitk.GetArrayFromImage(sitk.Resample(image, grid, t, how, 0.0))
     dense = []
     for image, mask, t in ((fixed, masks[0], identity), (moving, masks[1], transform)):
         values, inside = sitk.GetArrayFromImage(image), sitk.GetArrayFromImage(mask) > 0
@@ -453,10 +467,7 @@ def agreement(images: list[sitk.Image], masks: list[sitk.Image], transform: sitk
     other), and the normalised mutual information (H(F) + H(M)) / H(F, M) over the voxels inside both. Over the
     bodies' common part only, a background matched to a background (a skull-stripped brain's zeros) earns nothing."""
     fixed, moving = images
-    side = max(side, max(k * s for k, s in zip(fixed.GetSize(), fixed.GetSpacing())) / 512)  # at most 512 an axis (micrometres)
-    grid = sitk.Image([max(1, int(n * s / side)) for n, s in zip(fixed.GetSize(), fixed.GetSpacing())], sitk.sitkFloat32)
-    grid.SetSpacing([side] * fixed.GetDimension()), grid.SetOrigin(fixed.GetOrigin()), grid.SetDirection(fixed.GetDirection())
-    read = lambda image, t, how: sitk.GetArrayFromImage(sitk.Resample(image, grid, t, how, 0.0))
+    read = _on_grid(fixed, max(side, max(k * s for k, s in zip(fixed.GetSize(), fixed.GetSpacing())) / 512))  # at most 512 an axis
     identity = sitk.Transform(fixed.GetDimension(), sitk.sitkIdentity)
     inside_f, inside_m = read(masks[0], identity, sitk.sitkNearestNeighbor) > 0, read(masks[1], transform, sitk.sitkNearestNeighbor) > 0
     both = inside_f & inside_m
@@ -472,8 +483,7 @@ def agreement(images: list[sitk.Image], masks: list[sitk.Image], transform: sitk
 def _rotation(transform: sitk.Transform, n: int) -> np.ndarray:
     """The rotation of a rigid transform (fixed point -> moving point), read off what it does to the axes; a
     transform that is not a rotation and a translation is refused: a header holds no more."""
-    origin = np.array(transform.TransformPoint([0.0] * n))
-    rotation = np.column_stack([np.array(transform.TransformPoint(e.tolist())) - origin for e in np.eye(n)])
+    rotation = _axes(transform, n)[1]
     if not np.allclose(rotation.T @ rotation, np.eye(n), atol=1e-6) or np.linalg.det(rotation) < 0:
         raise SystemExit("the starting alignment must be a translation or a rigid transform: a header holds no more")
     return rotation
