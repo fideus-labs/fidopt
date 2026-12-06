@@ -86,10 +86,17 @@ class Submission:
 
     def received(self) -> dict[str, str]:
         """{path: sha256} of the files in, under their store's name."""
-        if not self.stores.exists():
-            return {}
-        return {str(p.relative_to(self.stores)): hashlib.sha256(p.read_bytes()).hexdigest()
-                for p in sorted(self.stores.rglob("*")) if p.is_file()}
+        held = {}
+        try:
+            files = sorted(p for p in self.stores.rglob("*") if p.is_file())
+        except FileNotFoundError:  # the scoring deleted the stores, or never had any
+            return held
+        for p in files:
+            try:
+                held[str(p.relative_to(self.stores))] = hashlib.sha256(p.read_bytes()).hexdigest()
+            except FileNotFoundError:  # deleted once scored while it was listed: a status asked during the scoring
+                pass
+        return held
 
 
 def reopen_interrupted() -> None:
