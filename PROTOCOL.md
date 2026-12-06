@@ -390,7 +390,8 @@ DINO-Reg is not run: its repository has no licence.
   a failed case whose unregistered pair has no row. The zero field is the reference and is not ranked, since its
   perfect smoothness would put it above methods that actually register; nor is a line that failed on every case,
   which amounts to the zero field, nor one whose main measure is the zero field's on every case (the zero field under
-  another name). A synthesis's source as given is ranked, on the test and the development boards. A segmentation line
+  another name). A synthesis's source as given is ranked, on the test and the development boards, and a
+  synthesis's test board without it ranks no line: a method far below that floor would pass for the best of the rest. A segmentation line
   is ranked only when it writes as many of the dataset's structures as the line that writes the most. A method
   measured on several machines is ranked once, on its complete line with the fewest failures, the latest among
   equals.
