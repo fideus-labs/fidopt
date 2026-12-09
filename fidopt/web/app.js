@@ -66,10 +66,10 @@ if (FINE) document.addEventListener("pointermove", event => {
 }, {passive: true});
 
 // The band's drawing: a regular grid, bent by a smooth field as a registration bends one image onto another, lit by
-// diagonal beams in the logo's blue, violet and coral. The grid drifts, the beams sweep slowly and the grid swells a
+// diagonal beams in the logo's gray and blue and an orange. The grid drifts, the beams sweep slowly and the grid swells a
 // little under the pointer; all of it stands still when motion is reduced.
 const BEAMS = [[-0.33, 0.022, 0.5], [-0.2, 0.028, 0.8], [-0.07, 0.025, 1], [0.06, 0.03, 0.95], [0.19, 0.024, 0.75], [0.32, 0.026, 0.45]];
-const TINTS = [[74, 108, 255], [139, 108, 240], [255, 107, 87]];
+const TINTS = [[128, 128, 128], [61, 130, 239], [245, 146, 31]];  // --gray, --blue, --orange: the faint grid gray, the glow blue, the cores orange
 let drawing = 0;  // the frame asked for: one loop at a time
 function drawGrid() {
   cancelAnimationFrame(drawing);
