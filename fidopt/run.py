@@ -131,8 +131,8 @@ def configured() -> dict:
 def reusable(row: dict, build: str | None, configuration: dict, method: dict | None = None) -> bool:
     """Whether a row stands for this run: of this build of its case (a row that does not say its build proves nothing:
     rows from before builds were recorded were checked against git and dropped on 2026-10-21), of this configuration,
-    and of the method as it is defined now (``method``: its ``version`` and ``app``; a row that does not record them
-    proves nothing either)."""
+    and of the method as it is now (``method``: its ``version``, its ``app``, and where an app runs, the app's revision
+    and KonfAI's version as far as they can be read now; a row that does not record them proves nothing either)."""
     return (build is not None and row.get("built") == build and all(row.get(k) == configuration.get(k) for k in ("set", "apps"))
             and all(row.get(k) == v for k, v in (method or {}).items()))
 
@@ -456,7 +456,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     version = method_info(method).get("version") if described else None
     runs, given = command(method) if described else ([""], {})
     through = given.get("FIDOPT_APP")  # the app that produces the rows, if one does
-    defined = {k: v for k, v in (("version", version), ("app", through)) if v}
+    defined = {k: v for k, v in (("version", version), ("app", through)) if v} | (provenance(runs[0], through) if through else {})
     done = set() if again else {row["case"] for row in rows if reusable(row, now.get(row["case"]), configuration, defined)}
     if scout:  # a scored output is gone: a case Scout has not inspected (added since, or interrupted) is run again
         inspected = path.with_name(f"{dataset}.scout")
@@ -479,9 +479,9 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     warm = scratch / "fidopt-warm" / hashlib.sha1(app.encode()).hexdigest()[:16] if app else None
     for case in pending:
         work = kept / case.slug
-        if (work / "cost.json").exists():  # computed by a run interrupted before its evaluation, on this build
+        if (work / "cost.json").exists():  # computed by a run interrupted before its evaluation: of this build and method?
             cost = json.loads((work / "cost.json").read_text())
-            if cost.pop("_built", None) == now[case.name]:
+            if (cost.pop("_built", None), cost.pop("_defined", None)) == (now[case.name], defined):
                 costs[case.name] = cost
                 continue
         shutil.rmtree(work, ignore_errors=True)
@@ -505,14 +505,13 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         if "error" in cost and log.exists():  # a failure is what has to be read
             (scratch / "fidopt-logs").mkdir(exist_ok=True)
             log.replace(scratch / "fidopt-logs" / f"{method}__{dataset}__{case.slug}.log")
-        (work / "cost.json").write_text(json.dumps({**cost, "_built": now[case.name]}))
+        (work / "cost.json").write_text(json.dumps({**cost, "_built": now[case.name], "_defined": defined}))
         costs[case.name] = cost
     outputs = {case: kept / case.slug / task.output for case in pending if (kept / case.slug / task.output).exists()}
     scored, record = task.evaluate(dataset, outputs, gpu) if outputs else ({}, "")
-    stamp = provenance(runs[0], through) if through and pending else {}
     for case in pending:
         row = {"case": case.name, **costs[case.name], **scored.get(case.name, {}), **({"built": now[case.name]} if now[case.name] else {}), **configuration}
-        row.update(**defined, **stamp,
+        row.update(**defined,
                    fidopt=__version__, date=datetime.date.today().isoformat())
         rows = [r for r in rows if r["case"] != case.name] + [row]
         shown = {k: v for k, v in row.items() if k not in ("per_label", "labels", "spacing")}

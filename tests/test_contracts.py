@@ -633,6 +633,10 @@ def test_a_row_stands_for_its_own_configuration_only():
     assert not reusable({"case": "c"}, None, {})  # no build known: nothing proves the row is this case's
     assert not reusable({"case": "c", "built": "b", "app": "r:A"}, "b", {}, {"app": "r:B"})  # the method now runs another app
     assert not reusable({"case": "c", "built": "b"}, "b", {}, {"app": "r:B"})  # a row that does not say proves nothing
+    made = {"case": "c", "built": "b", "app": "r:A", "app_revision": "1", "konfai": "1.9.0"}
+    assert reusable(made, "b", {}, {"app": "r:A", "app_revision": "1", "konfai": "1.9.0"})
+    assert not reusable(made, "b", {}, {"app": "r:A", "app_revision": "2", "konfai": "1.9.0"})  # the app republished since
+    assert not reusable(made, "b", {}, {"app": "r:A", "app_revision": "1", "konfai": "1.9.1"})
 
 
 def test_a_run_interrupted_under_other_settings_is_not_resumed():
@@ -1171,6 +1175,24 @@ def test_a_case_scout_has_not_inspected_is_run_again(tmp_path):
             run.run("m", "X", ["seen", "unseen", "failed"], "cpu", "box", 1.0, scout=scout)
         assert ran == ["unseen"]
         assert not (rows.parent / "X.scout" / "unseen").exists()  # an output that runs again leaves no report of the one before
+
+
+def test_a_run_interrupted_resumes_only_what_this_method_computed(tmp_path):
+    """A case an interrupted run computed is taken up again only for the build and the method it was computed for."""
+    import types
+    from fidopt import tasks
+    ran = []
+    fake = types.SimpleNamespace(output="DVF.nii.gz", produce=lambda method, case, *rest: ran.append(case.name) or ({"error": "x"}, None))
+    with mock.patch.dict(os.environ, FIDOPT_RESULTS=str(tmp_path), FIDOPT_WORK=str(tmp_path)), \
+            mock.patch.object(run, "applies", lambda *a: True), mock.patch.object(run, "descriptor", lambda d: {}), \
+            mock.patch.object(tasks, "of", lambda info: fake), mock.patch.object(run, "built", lambda case: "b"), \
+            mock.patch.object(run, "cases", lambda d, names: [Case("X", name, tmp_path / "X" / name) for name in names]):
+        kept = tmp_path / "fidopt-runs" / run.work_folder("box", "m", "X", {})
+        for name, defined in (("same", {}), ("other", {"version": "1"})):  # "other": of the method as it was before
+            (kept / name).mkdir(parents=True)
+            (kept / name / "cost.json").write_text(json.dumps({"seconds": 1, "_built": "b", "_defined": defined}))
+        run.run("m", "X", ["same", "other"], "cpu", "box", 1.0)
+    assert ran == ["other"]
 
 
 def test_a_run_is_contained_only_for_an_app_from_a_folder():
