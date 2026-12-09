@@ -166,9 +166,8 @@ import os, sys, traceback, yaml
 sys.path += [p for p in os.environ.get("FIDOPT_CALLER_PYTHONPATH", "").split(os.pathsep) if p]
 from konfai import portable
 try:
-    extension = os.environ.get("FIDOPT_EXTENSION")  # only then: a KonfAI without extensions takes no such key
     portable.compile_prediction("Prediction.yml", models=sys.argv[1:], output="prediction.json",
-                                **({"extension": extension} if extension else {}))
+                                extension=os.environ.get("FIDOPT_EXTENSION") or None)
 except Exception:
     traceback.print_exc()
     try:

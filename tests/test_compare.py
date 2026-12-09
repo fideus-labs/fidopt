@@ -214,7 +214,7 @@ def test_a_compiled_app_hands_the_compiler_its_extension():
             with mock.patch.dict(os.environ, environ):
                 assert compile_app(source, copy, [Path(f"{tmp}/image.mha")]).returncode == 0
             given = json.loads((copy / "prediction.json").read_text())
-            assert given == ({"extension": str(copy.resolve() / wasm)} if wasm else {})
+            assert given == {"extension": str(copy.resolve() / wasm) if wasm else None}
 
 
 def test_a_refused_compile_says_why_and_what_to_do():

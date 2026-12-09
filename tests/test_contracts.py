@@ -622,7 +622,7 @@ def test_a_row_stands_for_its_own_configuration_only():
     assert reusable({"case": "c", "built": "b"}, "b", {}) and not reusable({"case": "c", "built": "b"}, "b", {"set": ["a=1"]})
     assert not reusable({"case": "c"}, None, {})  # no build known: nothing proves the row is this case's
     assert not reusable({"case": "c", "built": "b", "app": "r:A"}, "b", {}, {"app": "r:B"})  # the method now runs another app
-    assert reusable({"case": "c", "built": "b"}, "b", {}, {"app": "r:B"})  # a row that does not say: as before
+    assert not reusable({"case": "c", "built": "b"}, "b", {}, {"app": "r:B"})  # a row that does not say proves nothing
 
 
 def test_a_run_interrupted_under_other_settings_is_not_resumed():

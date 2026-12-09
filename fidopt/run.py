@@ -131,9 +131,10 @@ def configured() -> dict:
 def reusable(row: dict, build: str | None, configuration: dict, method: dict | None = None) -> bool:
     """Whether a row stands for this run: of this build of its case (a row that does not say its build proves nothing:
     rows from before builds were recorded were checked against git and dropped on 2026-10-21), of this configuration,
-    and of the method as it is defined now (``method``: its ``version`` and ``app``, where the row records them)."""
+    and of the method as it is defined now (``method``: its ``version`` and ``app``; a row that does not record them
+    proves nothing either)."""
     return (build is not None and row.get("built") == build and all(row.get(k) == configuration.get(k) for k in ("set", "apps"))
-            and all(row.get(k, v) == v for k, v in (method or {}).items()))
+            and all(row.get(k) == v for k, v in (method or {}).items()))
 
 
 def command(method: str) -> tuple[list[str], dict[str, str]]:
