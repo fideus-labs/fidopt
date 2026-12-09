@@ -256,9 +256,14 @@ def board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
              if key not in tuned and key[0] != "identity" and described(key[0]) and (why := apart_reason(method_info(key[0])))}
     rest = {k: v for k, v in lines.items() if k not in tuned and k not in apart}
     synthesis = task(descriptor(dataset)) == "synthesis"
-    floorless = synthesis and not any(k[0] == "identity" and v["cases"] == v["of"] for k, v in rest.items())
+    floorless = synthesis and not floored(rest)
     return (([] if floorless else ranked(rest, descriptor(dataset).get("unranked", ()), synthesis))
             + [(k, public(v)) for group in ((rest,) if floorless else ()) + (tuned, apart) for k, v in sorted(group.items())])
+
+
+def floored(lines: dict) -> bool:
+    """Is the source as given, a synthesis's floor, among the lines on every case?"""
+    return any(k[0] == "identity" and v["cases"] == v["of"] for k, v in lines.items())
 
 
 def development_board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
@@ -269,7 +274,10 @@ def development_board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
     if not cases:  # an empty list would mean the test cases to load() and line()
         return []
     lines = {key: line(dataset, key[0], rows, cases) for key, rows in load(dataset, cases).items()}
-    return ranked(lines, descriptor(dataset).get("unranked", ()), task(descriptor(dataset)) == "synthesis")
+    synthesis = task(descriptor(dataset)) == "synthesis"
+    if synthesis and not floored(lines):  # as on the board: no floor, no ranking
+        return [(k, public(v)) for k, v in sorted(lines.items())]
+    return ranked(lines, descriptor(dataset).get("unranked", ()), synthesis)
 
 
 def show(dataset: str, dev: bool = False) -> None:

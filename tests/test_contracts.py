@@ -1342,6 +1342,11 @@ def test_a_synthesis_board_without_its_floor_ranks_nothing(monkeypatch):
     assert not any("rank" in v for _, v in tables.board("S"))  # a floor on one case of two is none
     monkeypatch.setattr(tables, "line", lambda dataset, method, rows, cases=None: {"cases": 2, "of": 2, "mae": rows})
     assert {k[0]: v.get("rank") for k, v in tables.board("S")} == {"identity": 1, "m": 2, "n": 3}
+    from fidopt import tune  # the development board, the same way
+    monkeypatch.setattr(tune, "pairs_of", lambda dataset: ["a", "b"])
+    assert {k[0]: v.get("rank") for k, v in tables.development_board("S")} == {"identity": 1, "m": 2, "n": 3}
+    del lines[("identity", "none")]
+    assert not any("rank" in v for _, v in tables.development_board("S"))
 
 
 def test_a_board_ranks_on_what_the_methods_did():
@@ -1987,7 +1992,9 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
         around[body] = True
         expected = (5 * inside + 50 * (around.sum() - inside)) / around.sum()  # the body: the mask's 5, the 50 around it
         assert abs(row["mae"] - expected) < 0.1, (row["mae"], expected)  # Otsu's body, within a voxel of the box: not the air's 1000
-        assert abs(masked["mae"] - 5.0) < 1e-3 and masked["psnr"] > 40 and masked["ssim"] > 0.9, masked
+        assert abs(masked["mae"] - 5.0) < 1e-3, masked
+        assert abs(masked["psnr"] - 20 * np.log10(4095 / 5)) < 1e-3, masked  # an error of 5 everywhere, KonfAI's CT range
+        assert row["psnr"] < masked["psnr"] and row["ssim"] < masked["ssim"] < 1, (row, masked)  # the 50 around it count
 
 
 def test_a_dataset_derived_from_another_takes_its_images_and_keeps_the_partition(monkeypatch):
@@ -2006,7 +2013,7 @@ def test_a_dataset_derived_from_another_takes_its_images_and_keeps_the_partition
             (repository / "datasets" / name).mkdir(parents=True)
             (repository / "datasets" / name / "dataset.json").write_text(json.dumps(info))
         monkeypatch.setattr(corpus, "REPOSITORY", repository)
-        os.environ.setdefault("FIDOPT_DATA", folder)
+        monkeypatch.setenv("FIDOPT_DATA", folder)
         organs, synth = corpus.descriptor("Organs"), corpus.descriptor("Synth")
         assert organs["cases"] == ["p1/fixed", "p1/moving", "p2/fixed", "p2/moving"] and organs["development"] == ["d1/fixed", "d1/moving"]
         assert synth["cases"] == ["p1", "p2"] and synth["development"] == ["d1"]
