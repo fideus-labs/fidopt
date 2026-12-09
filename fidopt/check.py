@@ -26,15 +26,9 @@ from scipy.spatial.transform import Rotation
 
 from . import evaluation, fields, store
 from .corpus import METHOD_LICENCES, Case, apart_reason, cases, task
-from .run import command, method_info, register
+from .run import APPS, command, method_info, register
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
-# The licences a method may carry (SPDX identifiers): OSI-approved and liberal, no copyleft, no patent clause of its own.
-
-
-#: The Hugging Face repository of each task's apps.
-APPS = {"konfai_app": "fideus-labs/fidopt-registration", "konfai_segmentation": "fideus-labs/fidopt-segmentation",
-        "konfai_synthesis": "fideus-labs/fidopt-synthesis"}
 
 
 def declared(method: str) -> str:

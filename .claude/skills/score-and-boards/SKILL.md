@@ -63,11 +63,10 @@ zero-field values.
 
 ## The site
 
-`pixi run fidopt site OUT --serve 8092` (`pixi run serve` is `_build/site` on 8090) writes one page (the scripts of `fidopt/web/` inlined) and serves it on
-127.0.0.1. It also writes the pages that need no script in plain HTML at their routes (`OUT/dataset/<name>/index.html`, drawn by the
+`pixi run serve` writes `_build/site`, one page (the scripts of `fidopt/web/` inlined), and serves it on 127.0.0.1:8090. It also writes the pages that need no script in plain HTML at their routes (`OUT/dataset/<name>/index.html`, drawn by the
 same scripts under node and set in `fidopt/web/page.html`), for agents and crawlers, with robots.txt, sitemap.xml and
-llms.txt. CI builds it as an artifact (`.github/workflows/website.yml`). Thumbnails come from `$FIDOPT_PREVIEWS`, else `docs/thumbs`, which holds
-those of open-licence datasets only. After a change to the page, open it and look (the `agent-browser` skill) at a
+llms.txt. CI builds it as an artifact (`.github/workflows/website.yml`). Thumbnails come from `docs/thumbs`, which holds
+those of open-licence datasets only, and `$FIDOPT_WORK/thumbs` for a local build. After a change to the page, open it and look (the `agent-browser` skill) at a
 dataset's page, a task's page and one of its leaderboards, in both themes and at phone width.
 
 ## Finish

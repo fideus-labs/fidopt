@@ -42,10 +42,12 @@ the compiler refuses is reported as the Edge level's failure, and the other leve
 
 Every run's time and memory are reported. The verdict ends with OK or FAILED; ``--out`` writes every number as JSON.
 """
+import argparse
 import contextlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -164,7 +166,8 @@ import os, sys, traceback, yaml
 sys.path += [p for p in os.environ.get("FIDOPT_CALLER_PYTHONPATH", "").split(os.pathsep) if p]
 from konfai import portable
 try:
-    portable.compile_prediction("Prediction.yml", models=sys.argv[1:], output="prediction.json")
+    portable.compile_prediction("Prediction.yml", models=sys.argv[1:], output="prediction.json",
+                                extension=os.environ.get("FIDOPT_EXTENSION") or None)
 except Exception:
     traceback.print_exc()
     try:
@@ -196,7 +199,9 @@ def compile_app(source: Path, copy: Path, images: list[Path], settings: list[str
     (``Dataset/P000/Volume_0``...), then taken away; it writes the config's defaults back, hence the copy.
     FIDOPT_EDGE_MEMORY_BUDGET gives the program the machine's memory budget (KonfAI Edge's default is 4 GiB);
     ``settings`` are konfai-apps' ``--set`` lines, written into the copy's Prediction.yml so that the program is the
-    setting the candidate runs at (a dotted path from ``Predictor``, or a bare key of the model)."""
+    setting the candidate runs at (a dotted path from ``Predictor``, or a bare key of the model). A WebAssembly module at
+    the app's root is its extension of KonfAI Edge (``konfai-apps bundle --extension`` puts it there): the classes of the
+    app's own compile to the steps it runs."""
     python = os.environ.get("FIDOPT_PORTABLE_PYTHON")
     if not python:
         raise SystemExit("compiling an app needs FIDOPT_PORTABLE_PYTHON, a Python whose KonfAI has konfai.portable")
@@ -231,8 +236,10 @@ def compile_app(source: Path, copy: Path, images: list[Path], settings: list[str
             node[keys[-1]] = yaml.safe_load(value)
         (copy / "Prediction.yml").write_text(yaml.safe_dump(config, sort_keys=False))
     models = manifest.get("models", [])
+    extension = next(iter(sorted(copy.resolve().glob("*.wasm"))), None)  # the compiler runs in the copy
     compiled = subprocess.run([python, "-c", COMPILE, *models], cwd=copy, capture_output=True, text=True,
-                              env={**os.environ, "FIDOPT_CALLER_PYTHONPATH": os.environ.get("PYTHONPATH", "")})
+                              env={**os.environ, "FIDOPT_CALLER_PYTHONPATH": os.environ.get("PYTHONPATH", ""),
+                                   "FIDOPT_EXTENSION": str(extension or "")})
     shutil.rmtree(copy / "Dataset")
     # The apps this one needs (app.json "needs", konfai-apps' chaining): siblings of the source, compiled beside the copy,
     # where KonfAI Edge runs them first on as many of the inputs as each declares; one already compiled there is kept.
@@ -274,13 +281,9 @@ def compile_edge(candidate: str, folder: Path, case: Case, settings: list[str]) 
 
 def settings_of(arguments: str) -> list[str]:
     """The ``--set`` lines of konfai-apps arguments ("--set a=1 --set=b=2")."""
-    words, out = arguments.split(), []
-    for i, word in enumerate(words):
-        if word == "--set" and i + 1 < len(words):
-            out.append(words[i + 1])
-        elif word.startswith("--set="):
-            out.append(word[len("--set="):])
-    return out
+    parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    parser.add_argument("--set", action="append", default=[])
+    return parser.parse_known_args(shlex.split(arguments))[0].set
 
 
 def compare(reference: str, candidate: str, dataset: str, names: list[str] | None, gpu: str = "0", tolerance: float | None = None,

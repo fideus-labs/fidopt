@@ -1,4 +1,4 @@
-"""The statistics a decision rests on, on simulated cases: `python tests/test_stats.py` or pytest."""
+"""The statistics a decision rests on, on simulated cases: `python -m pytest tests/test_stats.py`."""
 from unittest import mock
 
 import numpy as np
@@ -107,10 +107,3 @@ def test_every_label_is_scored_on_the_scopes_structures():
             mock.patch.object(stats.tables, "line", lambda dataset, method, rows, cases: seen.append(method) or {}):
         stats._loaded({"d": ["c0"]}, {"a": "konfai_segmentation@Mine", "b": "konfai_segmentation@Reference"}, "konfai_segmentation@Reference")
     assert seen == ["konfai_segmentation@Reference"] * 2
-
-
-if __name__ == "__main__":
-    for name, test in list(globals().items()):
-        if name.startswith("test_"):
-            test()
-            print("ok", name, flush=True)
