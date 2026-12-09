@@ -65,7 +65,7 @@ local folder that holds it.
 
 ```bash
 fidopt check <method> --gpu 0                        # its licence, then its convention on a synthetic pair
-fidopt check <method> --on <dataset> <case> --gpu 0  # on a real case: the check of a segmentation or a synthesis
+FIDOPT_DATA=$FIDOPT_DEV fidopt check <method> --on <dataset> <case> --gpu 0  # on a development case: a segmentation's or a synthesis's check
 ```
 
 ## 4. Iterate on the development cases

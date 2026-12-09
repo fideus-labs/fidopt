@@ -66,11 +66,12 @@ def _token() -> str:
 
 
 def _session():
-    """A session that tries a request again after a network failure or a server error, waiting longer each time."""
+    """A session that tries a request again after a network failure or a server error, waiting longer each time; a
+    POST only when it never reached the server (opening and scoring are not repeatable: --resume goes on)."""
     import requests
     from urllib3.util import Retry
 
-    session, retry = requests.Session(), Retry(5, backoff_factor=1, status_forcelist=[500, 502, 503, 504], allowed_methods=None,
+    session, retry = requests.Session(), Retry(5, backoff_factor=1, status_forcelist=[500, 502, 503, 504],
                                                raise_on_status=False)
     for scheme in ("http://", "https://"):
         session.mount(scheme, requests.adapters.HTTPAdapter(max_retries=retry))

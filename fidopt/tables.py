@@ -38,13 +38,14 @@ def load(dataset: str, cases: list[str] | None = None) -> dict[tuple[str, str], 
     """{(method, machine): {case: row}} for the dataset's test cases, or for ``cases``: the published rows
     (published.py), with this machine's own over them; a stale row (of another build than the recorded one) left out."""
     now = builds(dataset, descriptor(dataset)["cases"] if cases is None else cases)
-    def fresh(row):
-        return row["case"] in now and now[row["case"]] in (None, row.get("built"))
-    out = {key: {case: row for case, row in rows.items() if fresh(row)} for key, rows in published.rows(dataset).items()}
+    def fresh(rows):  # a line with rows on these cases is kept, all of them stale too: shown incomplete
+        return {c: row for c, row in rows.items() if c in now and now[c] in (None, row.get("built"))}
+    out = {key: fresh(rows) for key, rows in published.rows(dataset).items() if now.keys() & rows.keys()}
     for path in sorted(results().glob(f"*/*/{dataset}.json")):
-        key = (path.parent.name, path.parent.parent.name)
-        out[key] = {**out.get(key, {}), **{row["case"]: row for row in json.loads(path.read_text()) if fresh(row)}}
-    return {key: rows for key, rows in sorted(out.items(), key=lambda line: f"{line[0][1]}/{line[0][0]}") if rows}
+        if now.keys() & (mine := {row["case"]: row for row in json.loads(path.read_text())}).keys():
+            key = (path.parent.name, path.parent.parent.name)
+            out[key] = {**out.get(key, {}), **fresh(mine)}
+    return dict(sorted(out.items(), key=lambda line: f"{line[0][1]}/{line[0][0]}"))
 
 
 def scored(dataset: str) -> bool:
@@ -242,7 +243,7 @@ def board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
     ``apart`` with the reason. A
     method whose method.json sets ``"board": false`` keeps its rows and is left off the boards, and so are the rows
     of a dataset its method.json no longer applies to (run before its scope was narrowed). A synthesis board without
-    the source as given ranks nothing: a method far below that floor would look like the best of the rest."""
+    the source as given on every case ranks nothing: a method far below that floor would look like the best of the rest."""
     from .run import METHODS, applies, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     lines = {key: line(dataset, key[0], rows) for key, rows in load(dataset).items()}
     def described(method):  # not a field scored from elsewhere
@@ -254,7 +255,7 @@ def board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
              if key not in tuned and key[0] != "identity" and described(key[0]) and (why := apart_reason(method_info(key[0])))}
     rest = {k: v for k, v in lines.items() if k not in tuned and k not in apart}
     synthesis = task(descriptor(dataset)) == "synthesis"
-    floorless = synthesis and not any(k[0] == "identity" for k in rest)
+    floorless = synthesis and not any(k[0] == "identity" and v["cases"] == v["of"] for k, v in rest.items())
     return (([] if floorless else ranked(rest, descriptor(dataset).get("unranked", ()), synthesis))
             + [(k, public(v)) for group in ((rest,) if floorless else ()) + (tuned, apart) for k, v in sorted(group.items())])
 

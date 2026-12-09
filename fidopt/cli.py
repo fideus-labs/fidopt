@@ -66,8 +66,9 @@ def chosen(dataset: str, pool: Path, count: int | None, train: bool, avoid: Path
     listed = [p.name for p in pool.iterdir() if p.is_dir()] if count or train else []
     avoided = (avoid.read_text().split() if avoid else []) + (list(shared(dataset, listed)) if skip_shared else [])
     names = trainable(dataset, listed, avoided) if train else grow(dataset, pool, count, avoided) if count else pairs_of(dataset)
-    if not skip_shared:
-        warn_shared(dataset, names)
+    if skip_shared:  # the descriptor's own development cases too
+        return [n for n in names if n not in shared(dataset, names)]
+    warn_shared(dataset, names)
     return names
 
 

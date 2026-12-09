@@ -6,6 +6,7 @@ import json
 import shutil
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import numpy as np
@@ -114,7 +115,7 @@ def test_the_fourth_submission_in_thirty_days_is_refused_and_a_restart_reopens(m
         now = datetime.datetime.now(datetime.UTC)
         with (root / "server" / "log.jsonl").open("w") as log:  # three in the window, one out of it
             for days in (1, 10, 29, 31):
-                log.write(json.dumps({"account": "alice", "dataset": "Reg", "time": (now - datetime.timedelta(days=days)).isoformat()}) + "\n")
+                log.write(json.dumps({"id": f"d{days}", "account": "alice", "dataset": "Reg", "time": (now - datetime.timedelta(days=days)).isoformat()}) + "\n")
         opened = client.post("/submissions", json={"method": "m", "dataset": "Reg"}, headers=headers).json()
         assert opened["left"] == 0
         with tempfile.TemporaryDirectory() as scratch:
@@ -133,9 +134,33 @@ def test_the_fourth_submission_in_thirty_days_is_refused_and_a_restart_reopens(m
         assert status["status"] == "open" and status["received"] and len(server.log()) == 4
 
         # a submission being scored holds its place: two scored and one scoring leave none
-        (root / "server" / "log.jsonl").write_text("".join(json.dumps({"account": "alice", "dataset": "Reg", "time": now.isoformat()}) + "\n" for _ in range(2)))
+        (root / "server" / "log.jsonl").write_text("".join(json.dumps({"id": f"l{i}", "account": "alice", "dataset": "Reg", "time": now.isoformat()}) + "\n" for i in range(2)))
         record.save({**record.record, "status": "scoring"})
         assert server.scored_lately("alice", "Reg", now) == 3
+        with (root / "server" / "log.jsonl").open("a") as log:  # logged, the log being copied before it is marked scored: once
+            log.write(json.dumps({"id": opened["id"], "account": "alice", "dataset": "Reg", "time": now.isoformat()}) + "\n")
+        assert server.scored_lately("alice", "Reg", now) == 3
+
+
+def test_a_submission_whose_store_is_malformed_opens_again(monkeypatch):
+    """Whatever the sender's files make fail, the submission opens again with the reason: none stays scoring."""
+    with corpus_of_two_pairs(monkeypatch) as (root, _):
+        monkeypatch.setattr(server, "account", {"tok-a": "alice"}.__getitem__)
+        client, headers = TestClient(server.app()), {"Authorization": "Bearer tok-a"}
+        opened = client.post("/submissions", json={"method": "m", "dataset": "Reg"}, headers=headers).json()
+        with tempfile.TemporaryDirectory() as scratch:
+            for case in ("c1", "c2"):
+                local = submit.store(root / "fields" / f"{case}.nii.gz", Path(scratch) / f"{case}.zarr")
+                (local / "zarr.json").write_text("[]")  # JSON, but no array's metadata
+                for file in (p for p in local.rglob("*") if p.is_file()):
+                    client.put(f"/submissions/{opened['id']}/{case}.zarr/{file.relative_to(local)}", data=file.read_bytes(), headers=headers)
+        client.post(f"/submissions/{opened['id']}/score", headers=headers)
+        for _ in range(100):
+            status = client.get(f"/submissions/{opened['id']}", headers=headers).json()
+            if status["status"] != "scoring":
+                break
+            time.sleep(0.05)
+        assert status["status"] == "open" and status.get("error")
 
 
 def test_a_store_is_read_only_as_submit_writes_it_and_on_its_cases_grid(monkeypatch):

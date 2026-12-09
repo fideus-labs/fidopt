@@ -539,6 +539,16 @@ def test_shared_subjects_name_the_test_cases_they_share():
         assert corpus.shared("A", ["a2", "b1", "x9", "z"]) == {"b1": "B/b1", "x9": "A/a1"}
 
 
+def test_skip_shared_leaves_out_a_shared_case_of_the_descriptors_development_cases(monkeypatch, tmp_path):
+    from fidopt import cli, tune
+    monkeypatch.setattr(tune, "pairs_of", lambda dataset: ["a", "b"])
+    monkeypatch.setattr(corpus, "shared", lambda dataset, names: {n: "T/t" for n in names if n == "b"})
+    warned = []
+    monkeypatch.setattr(tune, "warn_shared", lambda dataset, names: warned.append(names))
+    assert cli.chosen("x", tmp_path, None, False, None, True) == ["a"] and not warned
+    assert cli.chosen("x", tmp_path, None, False, None, False) == ["a", "b"] and warned  # warned of, kept
+
+
 def test_a_result_computed_elsewhere_is_read_whatever_the_task(monkeypatch, tmp_path):
     """fidopt score reads <case>.nii.gz for every task (a case <pair>/<side> as <pair>__<side>): a label map in the
     dataset's ids, a synthetic image, each on the case image's grid. A missing or unreadable file, a map with
@@ -1305,7 +1315,10 @@ def test_a_synthesis_board_without_its_floor_ranks_nothing(monkeypatch):
     monkeypatch.setattr(tables, "load", lambda dataset, cases=None: dict(lines))
     monkeypatch.setattr(run, "applies", lambda method, dataset: True)
     assert [k[0] for k, v in tables.board("S") if "rank" not in v] == ["m", "n"]
+    monkeypatch.setattr(tables, "line", lambda dataset, method, rows, cases=None: {"cases": 1 if method == "identity" else 2, "of": 2, "mae": rows})
     lines[("identity", "none")] = 300.0
+    assert not any("rank" in v for _, v in tables.board("S"))  # a floor on one case of two is none
+    monkeypatch.setattr(tables, "line", lambda dataset, method, rows, cases=None: {"cases": 2, "of": 2, "mae": rows})
     assert {k[0]: v.get("rank") for k, v in tables.board("S")} == {"identity": 1, "m": 2, "n": 3}
 
 
@@ -1347,10 +1360,13 @@ def test_a_failed_registration_never_helps_its_line(monkeypatch):
 def test_a_row_of_another_build_is_left_off_the_board(monkeypatch, tmp_path):
     monkeypatch.setattr(tables, "builds", lambda dataset, names: {"a": "new", "b": None})  # b: no build recorded, nothing to tell
     monkeypatch.setattr(tables.published, "rows", lambda dataset: {("m", "box"): {"a": {"case": "a", "built": "old", "dice": 0.9}, "b": {"case": "b", "dice": 0.5}},
-                                                                   ("n", "box"): {"a": {"case": "a", "built": "new", "dice": 0.7}}})
+                                                                   ("n", "box"): {"a": {"case": "a", "built": "new", "dice": 0.7}},
+                                                                   ("o", "box"): {"a": {"case": "a", "built": "old", "dice": 0.6}},
+                                                                   ("p", "box"): {"z": {"case": "z", "dice": 0.6}}})
     monkeypatch.setattr(tables, "results", lambda: tmp_path)
     loaded = tables.load("x", ["a", "b"])
     assert set(loaded[("m", "box")]) == {"b"} and set(loaded[("n", "box")]) == {"a"}
+    assert loaded[("o", "box")] == {} and ("p", "box") not in loaded  # every row stale: shown incomplete; none here: no line
 
 
 def test_a_registration_is_scored_on_the_declared_labels_its_maps_hold(tmp_path):

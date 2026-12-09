@@ -64,9 +64,11 @@ def log() -> list[dict]:
 def scored_lately(who: str, dataset: str, now: datetime.datetime) -> int:
     """How many of the account's submissions on the dataset were scored in the window, or are being scored."""
     scoring = [json.loads(p.read_text()) for p in (root() / "submissions").glob("*/submission.json")]
-    return sum(1 for entry in log() if entry["account"] == who and entry["dataset"] == dataset
-               and now - datetime.datetime.fromisoformat(entry["time"]) < WINDOW) + \
-        sum(1 for r in scoring if r["status"] == "scoring" and r["account"] == who and r["dataset"] == dataset)
+    logged = {entry["id"] for entry in log() if entry["account"] == who and entry["dataset"] == dataset
+              and now - datetime.datetime.fromisoformat(entry["time"]) < WINDOW}
+    # one logged and not yet marked scored (the log is being copied) counts once
+    return len(logged) + sum(1 for r in scoring if r["status"] == "scoring" and r["account"] == who and r["dataset"] == dataset
+                             and r["id"] not in logged)
 
 
 class Submission:
@@ -201,7 +203,7 @@ def score(identifier: str, gpu: str = "cpu") -> None:
             # the line as the boards make it: a failed registration counted as unregistered against the repository's zero
             # field, a failed segmentation as an empty map
             line = tables.public(tables.line(record["dataset"], record["method"], {row["case"]: row for row in rows}))
-        except (ValueError, RuntimeError, OSError) as error:
+        except Exception as error:  # noqa: BLE001 - the sender's files are anything: a refusal, never a submission stuck scoring
             submission.save({**record, "status": "open", "error": str(error)[-500:]})
             return
         finally:
