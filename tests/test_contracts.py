@@ -1359,6 +1359,9 @@ def test_a_board_ranks_on_what_the_methods_did():
     copy = board({("identity", "none"): {"dice": 0.35, "_cases": {"dice": zero}}, ("copy", "m"): {"dice": 0.35, "_cases": {"dice": dict(zero)}},
                   ("b", "m"): {"dice": 0.5, "_cases": {"dice": {"x": 0.5, "y": 0.5}}}})
     assert "rank" not in copy[("copy", "m")] and copy[("b", "m")]["rank"] == 1
+    stale = board({("identity", "a-old"): {}, ("identity", "none"): {"dice": 0.35, "_cases": {"dice": zero}},
+                   ("copy", "m"): {"dice": 0.35, "_cases": {"dice": dict(zero)}}, ("b", "m"): {"dice": 0.5, "_cases": {"dice": {"x": 0.5, "y": 0.5}}}})
+    assert "rank" not in stale[("copy", "m")]  # an identity line whose rows are all stale does not hide the copy
     part = board({("a", "m"): {"dice": 0.9, "coverage": [2, 3]}, ("b", "m"): {"dice": 0.7}})
     assert "rank" not in part[("a", "m")] and part[("b", "m")]["rank"] == 1
     # a structure a method leaves out has no distance: a segmentation's HD95 is shown, never ranked

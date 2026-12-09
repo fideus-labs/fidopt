@@ -145,7 +145,8 @@ def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = 
             complete = {k: v for k, v in complete.items() if k[0] != key[0]} | {key: value}
     # a line without the dataset's main measure (a row of an older build, scored before its labels) is not ranked
     measure = next((m for m in MAIN if m not in unranked and any(m in v for v in lines.values())), None)
-    zero = next((v.get("_cases", {}).get(measure) for k, v in lines.items() if k[0] == "identity"), None)
+    # the zero field's values on a machine that has them: another's line may be all stale, shown empty
+    zero = next((z for k, v in lines.items() if k[0] == "identity" and (z := v.get("_cases", {}).get(measure))), None)
     complete = {k: v for k, v in complete.items() if (measure is None or measure in v)
                 and (k[0] == "identity" or zero is None or v.get("_cases", {}).get(measure) != zero)}
     coverage = {k: v["coverage"][0] / v["coverage"][1] if "coverage" in v else 1.0 for k, v in complete.items()}
