@@ -39,22 +39,17 @@ def store(result: Path, out: Path, kind: str = "registration") -> Path:
         array = array.astype(np.int32 if kind == "segmentation" else np.float32)
         target = zarr.create_array(str(out), shape=array.shape, chunks=tuple(min(64, n) for n in array.shape),
                                    dtype=array.dtype, overwrite=True)
-        target[:] = array
-        return _grid(target, image, out)
-    import zfpy
-    from zarr.codecs.numcodecs import ZFPY
+    else:
+        import zfpy
+        from zarr.codecs.numcodecs import ZFPY
 
-    image = sitk.ReadImage(str(result), sitk.sitkVectorFloat32)
-    array = sitk.GetArrayFromImage(image).astype(np.float32)
-    chunks = (*[min(64, n) for n in array.shape[:-1]], array.shape[-1])
-    target = zarr.create_array(str(out), shape=array.shape, chunks=chunks, dtype="float32", overwrite=True,
-                               serializer=ZFPY(mode=zfpy.mode_fixed_accuracy, tolerance=TOLERANCE), compressors=None)
+        image = sitk.ReadImage(str(result), sitk.sitkVectorFloat32)
+        array = sitk.GetArrayFromImage(image).astype(np.float32)
+        chunks = (*[min(64, n) for n in array.shape[:-1]], array.shape[-1])
+        target = zarr.create_array(str(out), shape=array.shape, chunks=chunks, dtype="float32", overwrite=True,
+                                   serializer=ZFPY(mode=zfpy.mode_fixed_accuracy, tolerance=TOLERANCE), compressors=None)
     target[:] = array
-    return _grid(target, image, out)
-
-
-def _grid(target, image: sitk.Image, out: Path) -> Path:
-    """The result's grid in the store's attributes: the server holds it to the case's, as fidopt score does."""
+    # the result's grid: the server holds it to the case's, as fidopt score does
     target.attrs.update(spacing=list(image.GetSpacing()), origin=list(image.GetOrigin()), direction=list(image.GetDirection()))
     return out
 

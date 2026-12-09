@@ -21,6 +21,7 @@ deformable stage from there, and no linear stage is put in front of it. A datase
 run.sh is given FIDOPT_REGISTRATION=rigid and runs its rigid stage alone, and only a method whose method.json says
 ``"rigid": true`` is run on it.
 """
+import contextlib
 import datetime
 import hashlib
 import json
@@ -38,7 +39,7 @@ import psutil
 import SimpleITK as sitk
 
 from . import __version__, fields, large, previews, published, store
-from .corpus import REPOSITORY, RESULTS, Case, cases, descriptor, digests, label_map_flaw, results, task
+from .corpus import REPOSITORY, RESULTS, Case, builds, cases, descriptor, label_map_flaw, results, task
 
 METHODS = REPOSITORY / "methods"
 
@@ -270,18 +271,6 @@ def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output:
     return {**cost, "error": reason}, None
 
 
-def _off_grid(output: sitk.Image, image: sitk.Image, name: str) -> str | None:
-    """Why ``output`` is not on the case image's grid, or None: its size, spacing, origin and direction, held as a
-    field is (fields.read)."""
-    if output.GetSize() != image.GetSize() or not np.allclose(output.GetSpacing(), image.GetSpacing(), rtol=1e-4):
-        return (f"{name} is not on the image's grid: size {output.GetSize()}, spacing {tuple(output.GetSpacing())} for "
-                f"{image.GetSize()}, {tuple(image.GetSpacing())}")
-    if not np.allclose(output.GetOrigin(), image.GetOrigin(), atol=1e-2) or \
-            not np.allclose(output.GetDirection(), image.GetDirection(), atol=1e-4):
-        return f"{name} is not on the image's grid: origin {output.GetOrigin()}, direction {output.GetDirection()}"
-    return None
-
-
 def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:
     """The method's field on the case, with what it cost; the cost and an error when it returns none. On a large case
     the method is given the stores or the levels it can hold (large.inputs) and returns a field that covers the fixed
@@ -340,7 +329,7 @@ def segment(method: str, case: Case, work: Path, gpu: str, timeout: float, own: 
         if own:
             shutil.copy(work / "SEG.nii.gz", work / "SEG_own.nii.gz")
         array = sitk.GetArrayFromImage(prediction)
-        if error := _off_grid(prediction, store.read(case.image), "SEG.nii.gz") or \
+        if error := fields.off_grid(prediction, store.read(case.image), "SEG.nii.gz") or \
                 (f"SEG.nii.gz is not a label map: {flaw}" if (flaw := label_map_flaw(array)) else None):
             return {**cost, "error": error}, None
         matches = structures.match(descriptor(case.dataset)["truth"]["labels"], terminology)
@@ -374,7 +363,7 @@ def synthesize(method: str, case: Case, work: Path, gpu: str, timeout: float) ->
 
 def _unfit(result: sitk.Image, case: Case, name: str) -> str | None:
     """Why a label map or a synthetic image cannot be scored: off the case image's grid, or a value that is not finite."""
-    return _off_grid(result, store.read(case.image), name) or \
+    return fields.off_grid(result, store.read(case.image), name) or \
         (None if np.isfinite(sitk.GetArrayViewFromImage(result)).all() else f"{name} holds non-finite values")
 
 
@@ -417,23 +406,19 @@ def provenance(runs: str, app: str) -> dict:
         return {}
     from huggingface_hub import HfApi
     found = {}
-    try:
+    with contextlib.suppress(Exception):  # offline, or no access: the row says nothing rather than something wrong
         found["app_revision"] = HfApi().model_info(app.partition(":")[0]).sha
-    except Exception:  # offline, or no access: the row says nothing rather than something wrong
-        pass
     python = os.environ.get("FIDOPT_APP_PYTHON", str(METHODS / "konfai_app" / "venv" / "bin" / "python"))
-    try:
+    with contextlib.suppress(OSError, subprocess.SubprocessError):
         found["konfai"] = subprocess.run([python, "-c", "import konfai; print(konfai.__version__)"], capture_output=True,
                                          text=True, timeout=120, check=True).stdout.strip()
-    except (OSError, subprocess.SubprocessError):
-        pass
     return found
 
 
 def built(case: Case) -> str | None:
-    """What the case was built as (corpus.digests): its pair's, in the dataset it takes its cases from; for a case the
-    repository records nothing of (a development pair added on this machine), a digest of its files' sizes and times."""
-    if recorded := digests(case.folder.parent.name, [case.folder.name])[case.folder.name]:
+    """What the case was built as (corpus.builds); for a case the repository records nothing of (a development pair
+    added on this machine), a digest of its files' sizes and times."""
+    if recorded := builds(case.dataset, [case.name])[case.name]:
         return recorded
     files = sorted((str(p.relative_to(case.folder)), p.stat().st_size, p.stat().st_mtime_ns) for p in case.folder.rglob("*") if p.is_file())
     return f"local-{hashlib.sha256(json.dumps(files).encode()).hexdigest()[:16]}" if files else None
@@ -526,7 +511,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     stamp = provenance(runs[0], through) if through and pending else {}
     for case in pending:
         row = {"case": case.name, **costs[case.name], **scored.get(case.name, {}), **({"built": now[case.name]} if now[case.name] else {}), **configuration}
-        row.update(**({"version": version} if version else {}), **({"app": through} if through else {}), **stamp,
+        row.update(**defined, **stamp,
                    fidopt=__version__, date=datetime.date.today().isoformat())
         rows = [r for r in rows if r["case"] != case.name] + [row]
         shown = {k: v for k, v in row.items() if k not in ("per_label", "labels", "spacing")}

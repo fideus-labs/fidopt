@@ -16,6 +16,7 @@ after each submission to that private Hugging Face dataset repository (FIDOPT_SE
 that losing the machine loses nothing. The results are deleted once scored. A submission caught scoring by a restart
 opens again, its files kept.
 """
+import contextlib
 import datetime
 import hashlib
 import json
@@ -92,10 +93,8 @@ class Submission:
         except FileNotFoundError:  # the scoring deleted the stores, or never had any
             return held
         for p in files:
-            try:
+            with contextlib.suppress(FileNotFoundError):  # deleted once scored while it was listed: a status asked during the scoring
                 held[str(p.relative_to(self.stores))] = hashlib.sha256(p.read_bytes()).hexdigest()
-            except FileNotFoundError:  # deleted once scored while it was listed: a status asked during the scoring
-                pass
         return held
 
 
@@ -114,7 +113,7 @@ def result_of(case, path: Path) -> sitk.Image:
     import zarr
 
     from . import store
-    from .run import _off_grid
+    from .fields import off_grid
 
     kind = task(descriptor(case.dataset))
     meta = json.loads((path / "zarr.json").read_text())
@@ -133,7 +132,7 @@ def result_of(case, path: Path) -> sitk.Image:
         raise ValueError(f"{case.name}: the store's attributes say its grid: spacing, origin, direction (fidopt submit)")
     sent = sitk.Image(reader.GetSize(), sitk.sitkUInt8)
     sent.SetSpacing(grid[0]), sent.SetOrigin(grid[1]), sent.SetDirection(grid[2])
-    if off := _off_grid(sent, reader, f"the {RESULTS[kind]}"):
+    if off := off_grid(sent, reader, f"the {RESULTS[kind]}"):
         raise ValueError(f"{case.name}: {off}")
     if kind == "segmentation" and (flaw := label_map_flaw(array) if np.issubdtype(array.dtype, np.integer) else
                                    f"it holds {array.dtype}, not whole numbers"):

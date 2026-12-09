@@ -160,18 +160,16 @@ def source(path: Path) -> tuple[da.Array, tuple, tuple]:
     store, or a file SimpleITK reads, by blocks where its format allows (MetaImage, uncompressed NIfTI), whole
     otherwise. An image whose axes are not the world axes is refused, whatever its format: the corpus's store keeps
     none."""
-    if path.name.endswith(".zarr"):
-        image = _levels(path)[0]
-        if set(image.dims) - set("czyx"):
-            raise SystemExit(f"{path}: axes {image.dims}, of which only c, z, y, x are read")
-        geometry = grid(path)
-        if geometry.direction and not np.allclose(geometry.direction, np.eye(len(geometry.size)).ravel(), atol=1e-6):
-            raise SystemExit(f"{path}: its axes are not the world axes (direction {geometry.direction})")
-        return image.data.transpose(*sorted(range(len(image.dims)), key=lambda a: "czyx".index(image.dims[a]))), geometry.spacing, geometry.origin
-    reader = store.geometry(path)
+    zarr = path.name.endswith(".zarr")
+    image = _levels(path)[0] if zarr else None
+    if zarr and set(image.dims) - set("czyx"):
+        raise SystemExit(f"{path}: axes {image.dims}, of which only c, z, y, x are read")
+    reader = grid(path) if zarr else store.geometry(path)  # both read as ITK's
     n, size = reader.GetDimension(), reader.GetSize()
     if not np.allclose(reader.GetDirection(), np.eye(n).ravel(), atol=1e-6):
         raise SystemExit(f"{path}: its axes are not the world axes (direction {reader.GetDirection()})")
+    if zarr:
+        return image.data.transpose(*sorted(range(len(image.dims)), key=lambda a: "czyx".index(image.dims[a]))), reader.spacing, reader.origin
     channels = reader.GetNumberOfComponents() > 1
     with open(path, "rb") as stream:  # a compressed MetaImage is read whole by ITK whatever the region asked for
         streams = path.suffix == ".nii" or path.suffix in (".mha", ".mhd") and b"CompressedData = True" not in stream.read(4096)

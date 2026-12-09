@@ -175,8 +175,7 @@ def test_a_start_far_from_the_truth_gives_way_to_the_truth_once(monkeypatch, tmp
         labels = np.zeros((20, 20, 20), np.uint8)
         labels[5:15, 5:15, 5:15], labels[0:8, 10:18, 10:18] = 1, 2  # 2 touches a face
         sitk.WriteImage(sitk.GetImageFromArray(labels), f"{folder}/labels.nii.gz")
-        assert list(build._centroids(Path(folder) / "labels.nii.gz", whole=True)) == [1]
-        assert sorted(build._centroids(Path(folder) / "labels.nii.gz")) == [1, 2]
+        assert list(build._centroids(Path(folder) / "labels.nii.gz")) == [1]
 
 
 def test_an_mr_head_open_at_the_neck_is_a_whole_body():
@@ -584,6 +583,20 @@ def test_an_empty_list_of_cases_is_no_case_at_all(monkeypatch, tmp_path):
     assert corpus.cases("x", []) == [] and tables.load("x", []) == {} and tables.load("x")
 
 
+def test_a_run_fails_only_where_every_case_asked_for_failed(tmp_path):
+    from fidopt.cli import failed_everywhere
+    failed_everywhere(tmp_path / "none.json", None)  # every case reused from the published rows: nothing ran here
+    rows = tmp_path / "rows.json"
+    rows.write_text(json.dumps([{"case": "a", "error": "no field"}, {"case": "b", "tre": 1.0}]))
+    failed_everywhere(rows, None)
+    try:  # the failed case alone, asked for, fails
+        failed_everywhere(rows, ["a"])
+    except SystemExit as stop:
+        assert "no field" in str(stop)
+    else:
+        raise AssertionError("a run that failed on every case asked for exits 1")
+
+
 def test_a_tuned_run_hands_its_settings_to_the_app_and_a_method_without_one_refuses_them(monkeypatch):
     from fidopt import run as runner
     monkeypatch.setattr(runner, "method_info", lambda method: {"adapter": True})
@@ -913,7 +926,9 @@ def test_a_row_knows_the_build_it_was_scored_on(monkeypatch, tmp_path):
     """A case's build is the digest of its recorded checksums, the source dataset's for a derived case: it changes
     when the case is rebuilt, not when another case is, so that a stale row is run again."""
     monkeypatch.setattr(corpus, "REPOSITORY", tmp_path)
-    (tmp_path / "datasets" / "Pairs").mkdir(parents=True)
+    for name, info in (("Pairs", {}), ("PairsSeg", {"from": {"dataset": "Pairs", "images": ["fixed", "moving"]}})):
+        (tmp_path / "datasets" / name).mkdir(parents=True)
+        (tmp_path / "datasets" / name / "dataset.json").write_text(json.dumps(info))
     sums = tmp_path / "datasets" / "Pairs" / "checksums.json"
     sums.write_text(json.dumps({"p1/fixed.ome.zarr": "a", "p1/moving.ome.zarr": "b", "p10/fixed.ome.zarr": "c"}))
     pair, side = Case("Pairs", "p1", tmp_path / "data" / "Pairs" / "p1"), Case("PairsSeg", "p1/fixed", tmp_path / "data" / "Pairs" / "p1")
@@ -1117,7 +1132,7 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone(tmp_path):
         assert (top / "results/box/m/Organs.scout/t1__fixed/counts.json").exists()
     with mock.patch.dict(sys.modules, konfai_scout=None):
         try:
-            scout.config("mock", False, 40, None)
+            scout.config("mock", False)
             raise AssertionError("--scout ran without Scout")
         except SystemExit as stopped:
             assert ".[scout]" in str(stopped)

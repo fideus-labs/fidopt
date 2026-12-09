@@ -20,6 +20,18 @@ def covers(field: sitk.Image, fixed) -> bool:
     return bool(np.all((index >= -0.5) & (index < np.array(field.GetSize()) - 0.5)))
 
 
+def off_grid(output, image, name: str) -> str | None:
+    """Why ``output`` is not on ``image``'s grid, or None: its size, spacing, origin and direction, within what a
+    file's header rounds."""
+    if output.GetSize() != image.GetSize() or not np.allclose(output.GetSpacing(), image.GetSpacing(), rtol=1e-4):
+        return (f"{name} is not on the image's grid: size {output.GetSize()}, spacing {tuple(output.GetSpacing())} for "
+                f"{image.GetSize()}, {tuple(image.GetSpacing())}")
+    if not np.allclose(output.GetOrigin(), image.GetOrigin(), atol=1e-2) or \
+            not np.allclose(output.GetDirection(), image.GetDirection(), atol=1e-4):
+        return f"{name} is not on the image's grid: origin {output.GetOrigin()}, direction {output.GetDirection()}"
+    return None
+
+
 def read(path, fixed, coarse: bool = False) -> sitk.Image:
     """The field at ``path``, checked against the fixed image it must be defined on: its grid, or with ``coarse`` (an
     image too large for memory, large.py) a grid of the method's choice, coarser, along its axes, that covers it.
@@ -32,10 +44,8 @@ def read(path, fixed, coarse: bool = False) -> sitk.Image:
         if not (np.allclose(field.GetDirection(), fixed.GetDirection(), atol=1e-4) and covers(field, fixed)):
             raise ValueError(f"{path}: the field is not along the fixed image's axes or does not cover it (a fixed voxel "
                              f"centre without a nearest voxel in the field).")
-    elif not (np.allclose(field.GetSpacing(), fixed.GetSpacing(), rtol=1e-4)
-              and np.allclose(field.GetDirection(), fixed.GetDirection(), atol=1e-4)
-              and np.allclose(field.GetOrigin(), fixed.GetOrigin(), atol=1e-2)):
-        raise ValueError(f"{path}: the field is not on the fixed image's grid (spacing, direction or origin differ).")
+    elif off := off_grid(field, fixed, str(path)):
+        raise ValueError(off)
     if not np.isfinite(sitk.GetArrayViewFromImage(field)).all():
         raise ValueError(f"{path}: the field holds non-finite values.")
     return sitk.Cast(field, sitk.sitkVectorFloat32)

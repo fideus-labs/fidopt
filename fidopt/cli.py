@@ -36,7 +36,10 @@ def on_development(dataset: str, wanted: list[str] | None = None) -> list[str]:
 
 
 def failed_everywhere(path: Path, names: list[str] | None) -> None:
-    """Exit 1 when the method has no result on any case asked for (``names``, or every case of its rows)."""
+    """Exit 1 when the method has no result on any case asked for (``names``, or every case of its rows). No file: every
+    case was reused from the published rows, nothing ran."""
+    if not path.is_file():
+        return
     rows = [r for r in json.loads(path.read_text()) if names is None or r["case"] in names]
     if rows and all("error" in r for r in rows):
         raise SystemExit(f"failed on every case: {rows[0]['error']}")
@@ -54,13 +57,13 @@ def build_whole(dataset: str, source: Path, names: list[str], layout: dict | Non
             raise
 
 
-def chosen(dataset: str, listed: list[str], pool: Path, count: int | None, train: bool, avoid: Path | None,
-           skip_shared: bool) -> list[str]:
-    """The cases to build, of the provider's ``listed`` (folders of ``pool``): those a method may train on, else the
+def chosen(dataset: str, pool: Path, count: int | None, train: bool, avoid: Path | None, skip_shared: bool) -> list[str]:
+    """The cases to build, of the provider's (folders of ``pool``): those a method may train on, else the
     development cases brought up to ``count``, else the descriptor's; a case that shares a subject with a test case is
     left out (``skip_shared``) or warned of."""
     from .corpus import shared
     from .tune import grow, pairs_of, trainable, warn_shared
+    listed = [p.name for p in pool.iterdir() if p.is_dir()] if count or train else []
     avoided = (avoid.read_text().split() if avoid else []) + (list(shared(dataset, listed)) if skip_shared else [])
     names = trainable(dataset, listed, avoided) if train else grow(dataset, pool, count, avoided) if count else pairs_of(dataset)
     if not skip_shared:
@@ -115,8 +118,7 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
                              "it cannot list the provider's cases for --count or --train")
         prepare("--pool", str(pool))
     os.environ["FIDOPT_DATA"] = str(training() if train else development())
-    names = chosen(dataset, [p.name for p in pool.iterdir() if p.is_dir()] if count or train else [], pool, count, train,
-                   avoid, skip_shared)
+    names = chosen(dataset, pool, count, train, avoid, skip_shared)
     todo = [c for c in names if not (root() / dataset / c).exists()]
     if todo:
         prepare(str(raw), str(out), *todo)
@@ -323,7 +325,7 @@ def main() -> None:
             if a.dev or a.case or a.record or a.avoid is None:
                 raise SystemExit("--train goes alone with --avoid FILE: the cases that share a subject with a test or development case, one a line (an empty file when none does)")
             os.environ["FIDOPT_DATA"] = str(training())
-            names = chosen(a.dataset, [p.name for p in a.source.iterdir() if p.is_dir()], a.source, None, True, a.avoid, a.skip_shared)
+            names = chosen(a.dataset, a.source, None, True, a.avoid, a.skip_shared)
             build(a.dataset, a.source, names, False, info.get("development_source", {}).get("layout"), False, a.nifti)
             for case in (training() / a.dataset).glob("*"):  # a case built before that may no longer be trained on goes
                 if case.is_dir() and not case.name.startswith(".") and case.name not in names:
@@ -331,7 +333,7 @@ def main() -> None:
         elif a.count:
             from .tune import development, keep, pairs_of
             built = set(pairs_of(a.dataset))
-            names = chosen(a.dataset, [p.name for p in a.source.iterdir() if p.is_dir()], a.source, a.count, False, a.avoid, a.skip_shared)
+            names = chosen(a.dataset, a.source, a.count, False, a.avoid, a.skip_shared)
             # listed only once built, so a case an interrupted build left half made is built again
             build(a.dataset, a.source, [n for n in names if n not in built or not (development() / a.dataset / n).exists()], a.record, layout, a.dev, a.nifti)
             keep(a.dataset, names)

@@ -148,10 +148,9 @@ def least_squares(x: np.ndarray, y: np.ndarray) -> sitk.Transform:
     return transform
 
 
-def _centroids(path: Path, whole: bool = False) -> dict[int, np.ndarray]:
-    """The centroid, in mm, of every label of at least 200 voxels (a few stray voxels are no organ); with ``whole``,
-    only of those that touch no face of the image, since the centroid of a label the field of view cuts is that of its
-    visible part. A store is read at its finest level within large.MAX_VOXELS."""
+def _centroids(path: Path) -> dict[int, np.ndarray]:
+    """The centroid, in mm, of every label of at least 200 voxels (a few stray voxels are no organ) that touches no face
+    of the image, since the centroid of a label the field of view cuts is that of its visible part. A store is read at its finest level within large.MAX_VOXELS."""
     if store.stored(path):
         from . import large
         image = large.read(path, large.level(path, large.MAX_VOXELS))
@@ -162,7 +161,7 @@ def _centroids(path: Path, whole: bool = False) -> dict[int, np.ndarray]:
     size, n = image.GetSize(), image.GetDimension()
     inside = lambda box: all(0 < box[i] and box[i] + box[n + i] < size[i] for i in range(n))
     return {k: np.array(shapes.GetCentroid(k)) for k in shapes.GetLabels()
-            if shapes.GetNumberOfPixels(k) >= 200 and (not whole or inside(shapes.GetBoundingBox(k)))}
+            if shapes.GetNumberOfPixels(k) >= 200 and inside(shapes.GetBoundingBox(k))}
 
 
 def _kept(dataset: str) -> Path:
@@ -559,7 +558,7 @@ def _points(folder: Path) -> tuple[str, np.ndarray, np.ndarray] | None:
             return "landmarks", x[known], y[known]
     labels = [next(truth.glob(f"{side}_labels.*"), None) for side in ("fixed", "moving")]
     if all(labels):
-        x, y = (_centroids(path, whole=True) for path in labels)
+        x, y = (_centroids(path) for path in labels)
         if len(both := sorted(x.keys() & y.keys())) >= 3:
             return "labels", np.array([x[k] for k in both]), np.array([y[k] for k in both])
     return None

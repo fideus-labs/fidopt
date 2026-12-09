@@ -340,24 +340,19 @@ class Case:
         return pair if all(pair) else None
 
 
-def digests(source: str, pairs) -> dict[str, str | None]:
-    """What each pair of a dataset was built as: a digest of the checksums the repository records for its files, None
-    when none are recorded. A row keeps it (``built``); a row of another build is stale: run again, and not ranked."""
-    folder = REPOSITORY / "datasets" / source
+def builds(dataset: str, names) -> dict[str, str | None]:
+    """What each case was built as: a digest of the checksums the repository records for its pair's files (a derived
+    case's pair is in its source dataset), None when none are recorded. A row keeps it (``built``); a row of another
+    build is stale: run again, and not ranked."""
+    spec = descriptor(dataset).get("from")
+    folder = REPOSITORY / "datasets" / (spec["dataset"] if spec else dataset)
     sums = [json.loads((folder / f).read_text()) for f in ("checksums.json", "checksums_development.json") if (folder / f).exists()]
     out = {}
-    for pair in pairs:
+    for name in names:
+        pair = name.rsplit("/", 1)[0] if spec and "images" in spec else name
         mine = next((m for s in sums if (m := sorted((k, v) for k, v in s.items() if k.startswith(f"{pair}/")))), None)
-        out[pair] = hashlib.sha256(json.dumps(mine).encode()).hexdigest()[:16] if mine else None
+        out[name] = hashlib.sha256(json.dumps(mine).encode()).hexdigest()[:16] if mine else None
     return out
-
-
-def builds(dataset: str, names) -> dict[str, str | None]:
-    """``digests`` by case name: a derived case is its source pair's build."""
-    spec = descriptor(dataset).get("from")
-    pairs = {n: n.rsplit("/", 1)[0] if spec and "images" in spec else n for n in names}
-    found = digests(spec["dataset"] if spec else dataset, set(pairs.values()))
-    return {n: found[p] for n, p in pairs.items()}
 
 
 def cases(dataset: str, names: list[str] | None = None) -> list[Case]:

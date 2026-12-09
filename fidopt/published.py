@@ -163,10 +163,7 @@ def publish(folder: Path | None = None, drop: bool = False) -> str:
     found, records, files = _local(folder)
     if not found:
         raise SystemExit(f"no rows to publish under {folder}")
-    asked: dict[str, set[str]] = {}
-    for (_, _, dataset, case) in found:
-        asked.setdefault(dataset, set()).add(case)
-    now = {dataset: builds(dataset, cases) for dataset, cases in asked.items()}
+    now = {d: builds(d, {key[3] for key in found if key[2] == d}) for d in {key[2] for key in found}}
     if stale := sorted(key for key, row in found.items() if now[key[2]][key[3]] not in (None, row.get("built"))):
         raise SystemExit(f"{len(stale)} rows of another build than the repository records, {'/'.join(stale[0])} the first: "
                          "run them again (fidopt run)")

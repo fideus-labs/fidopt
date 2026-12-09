@@ -160,14 +160,13 @@ function leaderboard(datasets) {
 // settings: method.json's "app" ("{variant}" for a preset; "app": null where no app runs that configuration) and "set",
 // the --set it needs, a variant's own first; a runner's variant (konfai_app@<App>) names an app of fidopt's repository.
 // The fidopt app repositories are private until they open: a Hugging Face token with access reads them.
-const APP_REPOS = D.apps;
 function appOf(method) {
   const name = base(method), info = METHODS[name], variant = method.split("@")[1], v = variantOf(method) ?? {};
   if (!info) return null;
-  let app = "app" in v ? v.app : APP_REPOS[name] ? variant : info.app;
+  let app = "app" in v ? v.app : D.apps[name] ? variant : info.app;
   if (!app || (app.includes("{variant}") && !variant)) return null;
   app = app.replace("{variant}", variant);
-  const ref = app.includes(":") ? app : `${APP_REPOS[name]}:${app}`, [repo, folder] = ref.split(":");
+  const ref = app.includes(":") ? app : `${D.apps[name]}:${app}`, [repo, folder] = ref.split(":");
   // a setting the benchmark fills per pair ({fixed_modality}, {registration}) is left to the app's default
   const set = (v.set ?? info.set ?? []).filter(x => !x.includes("{")),
         masks = set.includes("masks=true") ? " -i fixed_mask.nii.gz -i moving_mask.nii.gz" : "";

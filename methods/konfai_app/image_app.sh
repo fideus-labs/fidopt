@@ -56,10 +56,9 @@ if len(images) != 1:
 image = sitk.ReadImage(str(images[0]))  # a label map as the app wrote it: fidopt refuses one that is not whole numbers
 if task == "segmentation":
     sitk.WriteImage(image, str(out / "SEG.nii.gz"))
-else:
-    sitk.WriteImage(sitk.Cast(image, sitk.sitkFloat32), str(out / "SYN.nii.gz"))
-if task == "segmentation":
     terminology = {k: v["name"] for k, v in json.loads(manifest.read_text())["terminology"].items()}
     (out / "terminology.json").write_text(json.dumps(terminology))
+else:
+    sitk.WriteImage(sitk.Cast(image, sitk.sitkFloat32), str(out / "SYN.nii.gz"))
 PY
 rm -rf "$OUT/app" "$OUT/tmp"
