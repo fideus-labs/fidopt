@@ -23,7 +23,7 @@ const getApp = method => { const a = appOf(method); return a ? `<a class="app" h
   + `${a.private ? " (private for now: a Hugging Face token with access opens it)" : ""}">app</a>` : ""; };
 // A method's apps on Hugging Face, as a button.
 const getApps = method => {  // an app method's repository; an adapter's app, or its first configuration's
-  const repo = APP_REPOS[method], own = configurations(method).map(([, m]) => appOf(m)).find(Boolean);
+  const repo = D.apps[method], own = configurations(method).map(([, m]) => appOf(m)).find(Boolean);
   const url = repo ? `https://huggingface.co/${repo}` : own?.url, closed = repo ? repo.startsWith("fideus-labs/fidopt-") : own?.private;
   return url ? `<a class="btn primary" href="${esc(url)}" rel="noopener"${closed ? ` title="Private for now: a Hugging Face token with access opens it"` : ""}>Get the app${repo ? "s" : ""}</a>` : "";
 };

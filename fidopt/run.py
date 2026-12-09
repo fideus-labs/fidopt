@@ -14,7 +14,6 @@ it itself, and one whose method.json does not name 2D in ``"dimensions"`` is not
 zero field, the "no registration" row.
 On a large dataset (large.py) run.sh is given the levels of the pair it can hold, or the OME-Zarr stores, and its field
 may be on a coarser grid that covers the fixed image.
-With FIDOPT_PREVIEWS set to a folder, each result also leaves a small image there for the site's viewer (previews.py).
 
 Every pair of the corpus is rigidly aligned, by its provider or by the corpus itself (build.py): a method runs its
 deformable stage from there, and no linear stage is put in front of it. A dataset scored as a rigid registration
@@ -22,6 +21,7 @@ deformable stage from there, and no linear stage is put in front of it. A datase
 run.sh is given FIDOPT_REGISTRATION=rigid and runs its rigid stage alone, and only a method whose method.json says
 ``"rigid": true`` is run on it.
 """
+import contextlib
 import datetime
 import hashlib
 import json
@@ -38,8 +38,8 @@ import numpy as np
 import psutil
 import SimpleITK as sitk
 
-from . import __version__, evaluation, fields, large, previews, published, store
-from .corpus import REPOSITORY, RESULTS, Case, cases, descriptor, label_map_flaw, results, task
+from . import __version__, fields, large, previews, published, store
+from .corpus import REPOSITORY, RESULTS, Case, builds, cases, descriptor, label_map_flaw, results, task
 
 METHODS = REPOSITORY / "methods"
 
@@ -52,6 +52,8 @@ def method_info(method: str) -> dict:
     name, _, variant = method.partition("@")
     info = json.loads((METHODS / name / "method.json").read_text())
     members = [info.get("variants", {}).get(member, {}) for member in variant.split("+")]  # A+B: an ensemble of presets
+    if name in RUNNERS.values() and variant and not all(members):  # a bare app: the runner's licence is not the app's
+        info.pop("licence", None)
     seen = [dataset for member in members for dataset in member.get("trained_on", [])]  # what any member's weights saw
     return {**info, **members[0], **({"trained_on": seen} if seen else {})}
 
@@ -100,6 +102,8 @@ def applies(method: str, dataset: str) -> bool:
 #: The runner of each task's KonfAI apps (methods/<runner>/run.sh); its variants (konfai_app@<App>) are the apps of
 #: fidopt's repository of that task, fideus-labs/fidopt-<task>.
 RUNNERS = {"registration": "konfai_app", "segmentation": "konfai_segmentation", "synthesis": "konfai_synthesis"}
+#: The Hugging Face repository of each runner's apps
+APPS = {runner: f"fideus-labs/fidopt-{task}" for task, runner in RUNNERS.items()}
 
 
 def app(method: str) -> tuple[str, list[str]] | None:
@@ -124,10 +128,13 @@ def configured() -> dict:
     return {k: v for k, v in (("set", settings), ("apps", os.environ.get("FIDOPT_APPS_DIGEST"))) if v}
 
 
-def reusable(row: dict, build: str | None, configuration: dict) -> bool:
+def reusable(row: dict, build: str | None, configuration: dict, method: dict | None = None) -> bool:
     """Whether a row stands for this run: of this build of its case (a row that does not say its build proves nothing:
-    rows from before builds were recorded were checked against git and dropped on 2026-10-21), and of this configuration."""
-    return row.get("built") == build and all(row.get(k) == configuration.get(k) for k in ("set", "apps"))
+    rows from before builds were recorded were checked against git and dropped on 2026-10-21), of this configuration,
+    and of the method as it is now (``method``: its ``version``, its ``app``, and where an app runs, the app's revision
+    and KonfAI's version as far as they can be read now; a row that does not record them proves nothing either)."""
+    return (build is not None and row.get("built") == build and all(row.get(k) == configuration.get(k) for k in ("set", "apps"))
+            and all(row.get(k) == v for k, v in (method or {}).items()))
 
 
 def command(method: str) -> tuple[list[str], dict[str, str]]:
@@ -265,13 +272,6 @@ def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output:
     return {**cost, "error": reason}, None
 
 
-def _off_grid(output: sitk.Image, image: sitk.Image, name: str) -> str | None:
-    """Why ``output`` is not on the case image's grid, or None."""
-    if output.GetSize() != image.GetSize() or not np.allclose(output.GetSpacing(), image.GetSpacing(), rtol=1e-4):
-        return f"{name} is not on the image's grid: {output.GetSize()} for {image.GetSize()}"
-    return None
-
-
 def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:
     """The method's field on the case, with what it cost; the cost and an error when it returns none. On a large case
     the method is given the stores or the levels it can hold (large.inputs) and returns a field that covers the fixed
@@ -288,8 +288,8 @@ def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> t
     if code == 0 and (work / "DVF.nii.gz").exists():
         try:
             return cost, fields.read(work / "DVF.nii.gz", fixed, coarse=case.large)
-        except ValueError as error:
-            return {**cost, "error": str(error)}, None
+        except (ValueError, RuntimeError) as error:  # RuntimeError: a file SimpleITK cannot read
+            return {**cost, "error": str(error)[-300:]}, None
     return _failed(cost, code, log, timeout, "field", "DVF.nii.gz")
 
 
@@ -305,6 +305,14 @@ def channels(path, have: list[str], want: list[str], folder: Path) -> Path:
     return out
 
 
+def _on_image(method: str, case: Case, work: Path, gpu: str, timeout: float, modalities: list[str]) -> tuple[int, dict, Path]:
+    """run.sh on a segmentation or synthesis case: its image (the channels the method reads), the folder, the
+    modalities, the mask."""
+    given = work.parent / f"{work.name}_inputs"
+    image = channels(case.image, descriptor(case.dataset).get("channels", []), method_info(method).get("channels", []), given)
+    return _launch(method, [str(image), str(work), *modalities, str(store.nifti(case.mask, given) or "")], work, gpu, timeout)
+
+
 def segment(method: str, case: Case, work: Path, gpu: str, timeout: float, own: bool = False) -> tuple[dict, sitk.Image | None]:
     """The method's label map on the case, written in the dataset's label ids: the contract gives the image, the
     folder, the modality and the mask, and takes back SEG.nii.gz with terminology.json (the method's own ids and
@@ -312,19 +320,22 @@ def segment(method: str, case: Case, work: Path, gpu: str, timeout: float, own: 
     method does not produce is background, and scores 0. With ``own`` the map as the method wrote it is kept beside,
     SEG_own.nii.gz (fidopt compare holds a port to it)."""
     from . import structures
-    given = work.parent / f"{work.name}_inputs"
-    image = channels(case.image, descriptor(case.dataset).get("channels", []), method_info(method).get("channels", []), given)
-    inputs = [str(image), str(work), descriptor(case.dataset)["modalities"][0], str(store.nifti(case.mask, given) or "")]
-    code, cost, log = _launch(method, inputs, work, gpu, timeout)
+    code, cost, log = _on_image(method, case, work, gpu, timeout, descriptor(case.dataset)["modalities"][:1])
     if code == 0 and (work / "SEG.nii.gz").exists() and (work / "terminology.json").exists():
-        prediction = store.read(work / "SEG.nii.gz")
+        try:  # RuntimeError: a file SimpleITK cannot read
+            prediction = store.read(work / "SEG.nii.gz")
+            terminology = json.loads((work / "terminology.json").read_text())
+        except (ValueError, RuntimeError) as error:
+            return {**cost, "error": str(error)[-300:]}, None
         if own:
             shutil.copy(work / "SEG.nii.gz", work / "SEG_own.nii.gz")
-        if error := _off_grid(prediction, store.read(case.image), "SEG.nii.gz"):
+        array = sitk.GetArrayFromImage(prediction)
+        if error := fields.off_grid(prediction, store.read(case.image), "SEG.nii.gz") or \
+                (f"SEG.nii.gz is not a label map: {flaw}" if (flaw := label_map_flaw(array)) else None):
             return {**cost, "error": error}, None
-        matches = structures.match(descriptor(case.dataset)["truth"]["labels"], json.loads((work / "terminology.json").read_text()))
+        matches = structures.match(descriptor(case.dataset)["truth"]["labels"], terminology)
         cost["structures"] = sum(bool(ids) for ids in matches.values())
-        remapped = sitk.GetImageFromArray(structures.remap(sitk.GetArrayFromImage(prediction).astype(np.int64), matches).astype(np.int32))
+        remapped = sitk.GetImageFromArray(structures.remap(array.astype(np.int64), matches).astype(np.int32))
         remapped.CopyInformation(prediction)
         sitk.WriteImage(remapped, str(work / "SEG.nii.gz"))  # kept in the dataset's ids
         return cost, remapped
@@ -339,12 +350,12 @@ def synthesize(method: str, case: Case, work: Path, gpu: str, timeout: float) ->
         image = store.read(case.image)
         first = sitk.VectorIndexSelectionCast(image, 0) if image.GetNumberOfComponentsPerPixel() > 1 else image
         return {}, sitk.Cast(first, sitk.sitkFloat32)
-    given = work.parent / f"{work.name}_inputs"
-    image = channels(case.image, descriptor(case.dataset).get("channels", []), method_info(method).get("channels", []), given)
-    inputs = [str(image), str(work), *descriptor(case.dataset)["modalities"], str(store.nifti(case.mask, given) or "")]
-    code, cost, log = _launch(method, inputs, work, gpu, timeout)
+    code, cost, log = _on_image(method, case, work, gpu, timeout, descriptor(case.dataset)["modalities"])
     if code == 0 and (work / "SYN.nii.gz").exists():
-        synthetic = store.read(work / "SYN.nii.gz", sitk.sitkFloat32)
+        try:
+            synthetic = store.read(work / "SYN.nii.gz", sitk.sitkFloat32)
+        except RuntimeError as error:  # a file SimpleITK cannot read
+            return {**cost, "error": str(error)[-300:]}, None
         if error := _unfit(synthetic, case, "SYN.nii.gz"):
             return {**cost, "error": error}, None
         return cost, synthetic
@@ -353,7 +364,7 @@ def synthesize(method: str, case: Case, work: Path, gpu: str, timeout: float) ->
 
 def _unfit(result: sitk.Image, case: Case, name: str) -> str | None:
     """Why a label map or a synthetic image cannot be scored: off the case image's grid, or a value that is not finite."""
-    return _off_grid(result, store.read(case.image), name) or \
+    return fields.off_grid(result, store.read(case.image), name) or \
         (None if np.isfinite(sitk.GetArrayViewFromImage(result)).all() else f"{name} holds non-finite values")
 
 
@@ -388,17 +399,30 @@ def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image 
         return {"error": str(error)[-300:]}, None
 
 
+def provenance(runs: str, app: str) -> dict:
+    """What a row keeps of the code an app ran as, where it can be read: the commit of the app's Hugging Face repository
+    (``app_revision``: the runner fetches the app as published) and the version of KonfAI. Nothing for the authors' own
+    adapter, nor for apps from a folder (FIDOPT_APPS), whose digest the row keeps (``apps``)."""
+    if Path(runs).parent.name not in RUNNERS.values() or os.environ.get("FIDOPT_APPS"):
+        return {}
+    from huggingface_hub import HfApi
+    found = {}
+    with contextlib.suppress(Exception):  # offline, or no access: the row says nothing rather than something wrong
+        found["app_revision"] = HfApi().model_info(app.partition(":")[0]).sha
+    python = os.environ.get("FIDOPT_APP_PYTHON", str(METHODS / "konfai_app" / "venv" / "bin" / "python"))
+    with contextlib.suppress(OSError, subprocess.SubprocessError):
+        found["konfai"] = subprocess.run([python, "-c", "import konfai; print(konfai.__version__)"], capture_output=True,
+                                         text=True, timeout=120, check=True).stdout.strip()
+    return found
+
+
 def built(case: Case) -> str | None:
-    """What the case was built as: a digest of the checksums the repository records for its files (those of the
-    dataset it takes its cases from), or None when none are recorded. A row keeps it; a row of another build is
-    stale and its case is run again."""
-    folder = REPOSITORY / "datasets" / case.folder.parent.name
-    for file in ("checksums.json", "checksums_development.json"):
-        sums = json.loads((folder / file).read_text()) if (folder / file).exists() else {}
-        mine = sorted((k, v) for k, v in sums.items() if k.startswith(f"{case.folder.name}/"))
-        if mine:
-            return hashlib.sha256(json.dumps(mine).encode()).hexdigest()[:16]
-    return None
+    """What the case was built as (corpus.builds); for a case the repository records nothing of (a development pair
+    added on this machine), a digest of its files' sizes and times."""
+    if recorded := builds(case.dataset, [case.name])[case.name]:
+        return recorded
+    files = sorted((str(p.relative_to(case.folder)), p.stat().st_size, p.stat().st_mtime_ns) for p in case.folder.rglob("*") if p.is_file())
+    return f"local-{hashlib.sha256(json.dumps(files).encode()).hexdigest()[:16]}" if files else None
 
 
 def work_folder(machine: str, method: str, dataset: str, configuration: dict) -> str:
@@ -409,7 +433,7 @@ def work_folder(machine: str, method: str, dataset: str, configuration: dict) ->
 
 
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,
-        source: Path | None = None, voxels: bool = False, images: bool = False, scout=None, again: bool = False) -> Path:
+        source: Path | None = None, voxels: bool = False, scout=None, again: bool = False) -> Path:
     """Append the missing cases to results/<machine>/<method>/<dataset>.json, and run again a case whose row comes
     from another build of it (``built``) or another configuration (``configured``). The fields are computed (or, with
     ``source``, read from that folder) case by case and kept under $FIDOPT_WORK, then the dataset is evaluated in
@@ -428,11 +452,12 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     from .tasks import TASKS, of  # here, not at the top: tasks binds this module's routes
     task, wanted = of(descriptor(dataset)), cases(dataset, names)
     now, configuration = {case.name: built(case) for case in wanted}, configured()
-    done = set() if again else {row["case"] for row in rows if reusable(row, now.get(row["case"]), configuration)}
-    if images:  # a preview is kept for a case that is not large and did not fail
-        ordinary = {case.name for case in wanted if not case.large}
-        done = {r["case"] for r in rows if r["case"] in done and ("error" in r or r["case"] not in ordinary
-                or previews.kept(Case(dataset, r["case"], Path()), method))}
+    described = (METHODS / method.partition("@")[0] / "method.json").exists()
+    version = method_info(method).get("version") if described else None
+    runs, given = command(method) if described else ([""], {})
+    through = given.get("FIDOPT_APP")  # the app that produces the rows, if one does
+    defined = {k: v for k, v in (("version", version), ("app", through)) if v} | (provenance(runs[0], through) if through else {})
+    done = set() if again else {row["case"] for row in rows if reusable(row, now.get(row["case"]), configuration, defined)}
     if scout:  # a scored output is gone: a case Scout has not inspected (added since, or interrupted) is run again
         inspected = path.with_name(f"{dataset}.scout")
         done = {r["case"] for r in rows if r["case"] in done and ("error" in r or (inspected / r["case"].replace("/", "__") / "counts.json").exists())}
@@ -454,9 +479,11 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     warm = scratch / "fidopt-warm" / hashlib.sha1(app.encode()).hexdigest()[:16] if app else None
     for case in pending:
         work = kept / case.slug
-        if (work / "cost.json").exists():  # computed by a run interrupted before its evaluation
-            costs[case.name] = json.loads((work / "cost.json").read_text())
-            continue
+        if (work / "cost.json").exists():  # computed by a run interrupted before its evaluation: of this build and method?
+            cost = json.loads((work / "cost.json").read_text())
+            if (cost.pop("_built", None), cost.pop("_defined", None)) == (now[case.name], defined):
+                costs[case.name] = cost
+                continue
         shutil.rmtree(work, ignore_errors=True)
         work.mkdir(parents=True)
         if warm and not warm.exists():
@@ -472,24 +499,19 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
             if not (work / task.output).exists():  # the zero field, or a field read from elsewhere
                 sitk.WriteImage(field, str(work / task.output))
             cost["spacing"] = [round(s, 6) for s in field.GetSpacing()]
-            if not case.large:  # previews of a large case: not yet
-                task.preview(case, method, field)  # only where FIDOPT_PREVIEWS names a folder
         else:
             (work / task.output).unlink(missing_ok=True)
         log = kept / f"{case.slug}.log"
         if "error" in cost and log.exists():  # a failure is what has to be read
             (scratch / "fidopt-logs").mkdir(exist_ok=True)
             log.replace(scratch / "fidopt-logs" / f"{method}__{dataset}__{case.slug}.log")
-        (work / "cost.json").write_text(json.dumps(cost))
+        (work / "cost.json").write_text(json.dumps({**cost, "_built": now[case.name], "_defined": defined}))
         costs[case.name] = cost
     outputs = {case: kept / case.slug / task.output for case in pending if (kept / case.slug / task.output).exists()}
     scored, record = task.evaluate(dataset, outputs, gpu) if outputs else ({}, "")
-    described = (METHODS / method.partition("@")[0] / "method.json").exists()
-    version = method_info(method).get("version") if described else None
-    through = command(method)[1].get("FIDOPT_APP") if described else None  # the app that produced the rows, if one did
     for case in pending:
         row = {"case": case.name, **costs[case.name], **scored.get(case.name, {}), **({"built": now[case.name]} if now[case.name] else {}), **configuration}
-        row.update(**({"version": version} if version else {}), **({"app": through} if through else {}),
+        row.update(**defined,
                    fidopt=__version__, date=datetime.date.today().isoformat())
         rows = [r for r in rows if r["case"] != case.name] + [row]
         shown = {k: v for k, v in row.items() if k not in ("per_label", "labels", "spacing")}

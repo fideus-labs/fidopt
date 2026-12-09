@@ -11,6 +11,9 @@ import dask.array as da
 import numpy as np
 import SimpleITK as sitk
 
+# ITK's warnings (a NIfTI's header items a MetaImage cannot keep, on every case) say nothing a user can act on
+sitk.ProcessObject_SetGlobalWarningDisplay(False)
+
 SUFFIX = ".ome.zarr"
 #: What a mask or a label map is named by: its coarser levels take the most frequent label, an image's the mean.
 LABELS = ("labels", "mask", "ignore")
