@@ -9,7 +9,7 @@ labels:  # Dice in patches, the 95th percentile Hausdorff distance on whole maps
   whole:
     PRED:
       TRUTH:
-        HausdorffDistance: {percentile: 95.0, labels: "${labels}"}
+        HD95: {labels: "${labels}"}
 
 surface:  # the surface Dice at the dataset's tolerance (truth.tolerance_mm, 1 mm unless given), once per tolerance its structures take
   whole:
