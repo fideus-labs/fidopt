@@ -1484,7 +1484,8 @@ def test_the_evaluation_takes_the_blocks_a_truth_allows_and_names_the_rows(tmp_p
     runs = evaluation.blocks("L2R_OASIS", [case], folder / "Warped")  # evaluation/registration.yml, filled
     (metrics, groups), (small, _) = runs["streamed"], runs["whole"]
     assert set(metrics) == {"DVF", "MOVING_LABELS", "UNWARPED_LABELS", "MOVING_LABELS_tumour", "UNWARPED_LABELS_tumour"}
-    assert metrics["DVF"] == {"BODY": {"Jacobian": {"whole": "", "names": ["_body"]}}}  # the body: Otsu's, of the fixed image
+    regularity = {"JacobianLogStd": {"offset": 3, "margin": 2}, "JacobianFolding": {}}  # Learn2Reg's SDlogJ, the folds
+    assert metrics["DVF"] == {"None": regularity, "BODY": regularity}  # the whole field; the body: Otsu's, of the fixed image
     assert groups["FIXED"] == {"BODY": {"Otsu": {}}}
     # a stored map gives the warped one and the "before"; the fixed one keeps the labels both maps hold (Learn2Reg)
     assert set(groups["MOVING_LABELS_tumour"]) == {"MOVING_LABELS_tumour", "UNWARPED_LABELS_tumour"}
@@ -1495,10 +1496,11 @@ def test_the_evaluation_takes_the_blocks_a_truth_allows_and_names_the_rows(tmp_p
     # a dataset without landmarks or masks asks for none: a group no case holds is refused by the evaluator
     assert "MOVED_LANDMARKS" not in small
     report = {"case": {
-        "DVF:ONES;BODY:Jacobian:sdlogj": {"x": 0.1}, "DVF:ONES;BODY:Jacobian:folds_body": {"x": 0.0},
+        "DVF:None:JacobianLogStd": {"x": 0.1}, "DVF:BODY:JacobianFolding": {"x": 0.0},
         "MOVING_LABELS:FIXED_LABELS:Dice": {"x": 0.5}, "MOVING_LABELS:FIXED_LABELS:Dice:1": {"x": 0.5},
-        "WARPED_LABELS:FIXED_LABELS:HausdorffDistance:1": {"x": 2.0}, "WARPED_LABELS:FIXED_LABELS:HausdorffDistance:2": {"x": None},
-        "WARPED_LABELS:FIXED_LABELS:HausdorffDistance": {"x": 2.0}, "WARPED_LABELS:FIXED_LABELS:MissingLabels": {"x": 1.0},
+        # label 2 erased by the warp: KonfAI scores it the grid's diagonal, and its mean takes it in
+        "WARPED_LABELS:FIXED_LABELS:HD95:1": {"x": 2.0}, "WARPED_LABELS:FIXED_LABELS:HD95:2": {"x": 6.93},
+        "WARPED_LABELS:FIXED_LABELS:HD95": {"x": 4.465}, "WARPED_LABELS:FIXED_LABELS:MissingLabels": {"x": 1.0},
         "MOVED_LANDMARKS:MOVING_LANDMARKS:TRE#2": {"x": 1.95},
         "MOVING_LABELS:FIXED_LABELS:Dice:2": {"x": 0.0},
         "UNWARPED_LABELS:FIXED_LABELS:Dice": {"x": 0.4},
@@ -1510,7 +1512,7 @@ def test_the_evaluation_takes_the_blocks_a_truth_allows_and_names_the_rows(tmp_p
     row = evaluation.rows(report)["x"]
     assert row["sdlogj"] == 0.1 and row["folds_body"] == 0.0
     assert row["dice"] == 0.5 and row["dice_before"] == 0.4 and row["dice_tumour"] == 0.9
-    assert row["hd95"] == 2.0 and row["labels_lost"] == 1 and row["labels"] == [1, 2]  # label 2 erased: infinite, left out
+    assert row["hd95"] == 2.0 and row["labels_lost"] == 1 and row["labels"] == [1, 2]  # label 2 erased: no distance, left out
     assert row["per_label"] == {"1": [0.5, 2.0], "2": [0.0, None]}
     assert row["tre"] == 1.5 and row["tre_before"] == 3.0 and row["landmarks"] == 2 and row["tre_p95"] == 1.95
     assert np.isnan(row["dice_empty"]) and row["labels_empty"] == [] and np.isnan(row["hd95_empty"]) and row["labels_lost_empty"] == 0
@@ -1768,7 +1770,7 @@ def test_a_large_case_is_scored_like_score_py_at_its_levels(monkeypatch):
         with contextlib.redirect_stdout(io.StringIO()):  # the row it prints
             row = json.loads(run.run("identity", "Large3D", None, "cpu", "none", 60).read_text())[0]
         assert row["labels_level"] == 1 and row["spacing"] == list(large.grid(case.fixed, -1).spacing)
-        assert row["dice"] == row["dice_before"] and abs(row["tre"] - row["tre_before"]) < 1e-9 and row["sdlogj"] == 0
+        assert row["dice"] == row["dice_before"] and abs(row["tre"] - row["tre_before"]) < 1e-9 and row["sdlogj"] < 1e-7  # KonfAI's rounding of a constant
     with tempfile.TemporaryDirectory() as folder, large_corpus(monkeypatch, Path(folder), label_voxels=2**18):
         labels = np.zeros((1800, 2400), np.uint8)
         labels[300:1200, 400:1500], labels[900:1600, 1300:2200] = 1, 2
@@ -1923,7 +1925,7 @@ def test_a_tolerance_a_structure_is_one_surface_dice_each(monkeypatch):
     monkeypatch.setattr(evaluation, "descriptor", lambda dataset: {"truth": {"labels": {"1": "lung_left", "2": "lung_right", "3": "lung_covid_infiltrate"},
                                                                              "tolerance_mm": {"lung_covid_infiltrate": 3.0}}})
     whole = evaluation.blocks_segmentation("x")["whole"][0]["PRED"]["TRUTH"]
-    assert whole == {"HausdorffDistance": {"percentile": 95.0, "labels": [1, 2, 3]},
+    assert whole == {"HD95": {"labels": [1, 2, 3]},
                      "SurfaceDice": {"tolerance": 1.0, "labels": [1, 2]}, "SurfaceDice#2": {"tolerance": 3.0, "labels": [3]}}
 
 
@@ -1934,9 +1936,12 @@ def test_a_synthesis_asks_for_its_geometry_and_shows_it_unranked(monkeypatch):
     monkeypatch.setattr(evaluation, "descriptor", lambda dataset: {"truth": {"geometry": True}})
     (_, groups), (whole, _) = evaluation.blocks_synthesis("x", [Case("x", "a", Path("."))]).values()
     assert set(groups) == {"TARGET", "SYN"} and "konfai_apps.transforms:KonfAIInference" in groups["SYN"]["SYN_STRUCTURES"]
-    assert set(whole) == {"SYN", "SYN_STRUCTURES"} and set(whole["SYN_STRUCTURES"]["TARGET_STRUCTURES"]) == {"Dice", "HausdorffDistance"}
+    assert set(whole) == {"SYN", "SYN_STRUCTURES"} and set(whole["SYN_STRUCTURES"]["TARGET_STRUCTURES"]) == {"Dice", "HD95", "MissingLabels"}
     report = {"case": {"SYN:TARGET;BODY:MAE": {"a": 40.0}, "SYN_STRUCTURES:TARGET_STRUCTURES:Dice": {"a": 0.9},
-                       "SYN_STRUCTURES:TARGET_STRUCTURES:Dice:5": {"a": 0.95}, "SYN_STRUCTURES:TARGET_STRUCTURES:HausdorffDistance": {"a": 2.5}}}
+                       "SYN_STRUCTURES:TARGET_STRUCTURES:Dice:5": {"a": 0.95}, "SYN_STRUCTURES:TARGET_STRUCTURES:HD95:5": {"a": 2.5},
+                       # structure 7 not found on the synthetic image: the grid's diagonal for KonfAI, no distance here
+                       "SYN_STRUCTURES:TARGET_STRUCTURES:HD95:7": {"a": 300.0}, "SYN_STRUCTURES:TARGET_STRUCTURES:HD95": {"a": 151.25},
+                       "SYN_STRUCTURES:TARGET_STRUCTURES:MissingLabels": {"a": 1.0}}}
     assert evaluation.rows_synthesis("x", report, {}) == {"a": {"mae": 40.0, "seg_dice": 0.9, "seg_hd95": 2.5}}
     assert "seg_dice" in tables.SHOWN and "seg_dice" not in tables.METRICS  # shown, never ranked
 
