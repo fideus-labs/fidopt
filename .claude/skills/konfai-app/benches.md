@@ -77,7 +77,7 @@ mapped input apart. VRAM is `vram_gib`, polled too. Scripts beside this file, fr
 2. **Run both on a 10 GB card**: `python $M/measure.py RUN.json -- konfai-apps infer APP -i CASE -o out --tmp-dir tmp --gpu 0`,
    in a scope (`systemd-run --user --scope -p MemoryMax=48G -p MemorySwapMax=0`). On a larger card, as KonfAI sizes
    its batch and patches from the free memory: `PYTHONPATH=$M/sim10g:$PYTHONPATH` (NVML and torch report a 10240 MiB
-   card) and
+   card), `CUDA_DEVICE_ORDER=PCI_BUS_ID` (so that `--gpu 0` and NVML's index name the same card on a host with several) and
    `PYTORCH_CUDA_ALLOC_CONF=per_process_memory_fraction:<9.69 GiB over the card>`.
 3. **Read it**: the RAM each added voxel costs. A stage that holds the case names itself in the log ("materialized
    whole", "read whole once", "takes the whole-volume path"). When the pair grows, run it again with
