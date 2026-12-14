@@ -50,8 +50,6 @@ def rss(pid: int) -> tuple[int, int, int]:
         return 0, 0, 0
 
 
-start = time.time()
-child = subprocess.Popen(command, start_new_session=True)
 peak = {"vram_mib": 0, "others_vram_mib": 0, "gpu_unread": 0, "rss_sum": 0, "anon_sum": 0, "file_sum": 0, "processes": 0}
 done = threading.Event()
 timeline = []  # (seconds, VRAM MiB, RSS bytes, anonymous RSS bytes), one per poll
@@ -85,10 +83,12 @@ def poll_ram() -> None:
 
 
 threads = [threading.Thread(target=f, daemon=True) for f in (poll_gpu, poll_ram)]
-for thread in threads:
-    thread.start()
 signal.signal(signal.SIGTERM, signal.default_int_handler)  # a kill stops the command as Ctrl+C does
-try:
+start = time.time()
+child = subprocess.Popen(command, start_new_session=True)
+try:  # from the launch on, a Ctrl+C or a kill stops the command too
+    for thread in threads:
+        thread.start()
     _, status, usage = os.wait4(child.pid, 0)
     seconds = round(time.time() - start, 1)  # the command's, not the samplers' shutdown
 except KeyboardInterrupt:  # stop the command too: it runs in its own session
