@@ -33,4 +33,5 @@ geometry:  # the anatomy kept: TotalSegmentator's KonfAI port (its total task at
     SYN_STRUCTURES:
       TARGET_STRUCTURES:
         Dice: {labels: "None"}
-        HausdorffDistance: {percentile: 95.0, labels: "None"}
+        HD95: {labels: "None"}
+        MissingLabels: {labels: "None"}  # the structures the synthetic image lost: they have no distance

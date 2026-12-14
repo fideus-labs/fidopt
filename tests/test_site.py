@@ -703,6 +703,11 @@ def test_every_page_draws_for_every_task(tmp_path, fidlab, drawn_data):
     assert int(drawn.stdout) > len(content["datasets"]) + len(content["tracks"])
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_the_logos_and_style_a_page_names_are_written(tmp_path):
+    for page in (site.build(tmp_path), tmp_path / "404.html"):  # the one page, and a plain one
+        for name in re.findall(r'(?:src|href)="/?([\w.-]+\.(?:svg|css))"', page.read_text()):
+            assert (tmp_path / name).is_file(), f"{page.name} names {name}, which the build did not write"
 def test_scouts_published_reports_are_shown_and_this_machines_are_read_over_them(tmp_path, monkeypatch):
     from fidopt import published
 

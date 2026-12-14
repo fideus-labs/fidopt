@@ -29,7 +29,7 @@ class Assistant:
         self.turn, self.steps = threading.Lock(), 0  # one step at a time: the session is one model
 
     def step(self, region: Path, asked: dict, previous: bytes) -> bytes:
-        """The method's mask of one object on a region kept by scout.readers, as bytes of the region's shape.
+        """The method's mask of one object on a region kept by scout_readers.py, as bytes of the region's shape.
         ``asked``: ``clicks``, each ``{"at": [z, y, x], "positive": bool}`` in the order given, or ``box``, its
         ``lo`` and ``hi`` (z, y, x); ``previous``: the object as it is drawn now, or nothing."""
         import SimpleITK as sitk

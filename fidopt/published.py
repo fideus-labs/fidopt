@@ -21,10 +21,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .corpus import REPOSITORY, descriptor, results, task
+from .corpus import REPOSITORY, builds, descriptor, results, task
 
 REPO = "fideus-labs/fidopt-results"
 PIN = REPOSITORY / "results" / "published.json"
+#: The tables that could not be read: the boards then hold this machine's rows alone, and fidopt table exits 1
+UNREAD: set[str] = set()
 TASKS = ("registration", "segmentation", "synthesis")
 EVALUATIONS = "evaluations"
 #: The row's values kept as columns of a line, beside the row itself: its measures and costs, then what dates it.
@@ -116,6 +118,7 @@ def _table(name: str, at: str) -> dict[str, dict[tuple[str, str], dict[str, str]
     except Exception as error:  # the network, a missing token, a repository private for now
         print(f"fidopt: the published scores of {name} could not be read ({type(error).__name__}): "
               "only this machine's rows are shown. Is HF_TOKEN set?", file=sys.stderr)
+        UNREAD.add(name)
         return {}
     out: dict = {}
     for line in _read(path, ["machine", "method", "dataset", "case", "row"]) if path else []:
@@ -206,6 +209,14 @@ def publish(folder: Path | None = None, drop: bool = False, pin: bool = True) ->
     found, records, files = _local(folder)
     if not found:
         raise SystemExit(f"no rows to publish under {folder}")
+    now = {d: builds(d, {key[3] for key in found if key[2] == d}) for d in {key[2] for key in found}}
+    if stale := sorted(key for key, row in found.items() if now[key[2]][key[3]] not in (None, row.get("built"))):
+        raise SystemExit(f"{len(stale)} rows of another build than the repository records, {'/'.join(stale[0])} the first: "
+                         "run them again (fidopt run)")
+    now = {d: builds(d, {key[3] for key in found if key[2] == d}) for d in {key[2] for key in found}}
+    if stale := sorted(key for key, row in found.items() if now[key[2]][key[3]] not in (None, row.get("built"))):
+        raise SystemExit(f"{len(stale)} rows of another build than the repository records, {'/'.join(stale[0])} the first: "
+                         "run them again (fidopt run)")
     held, recorded = _hub(None)
     merged, scored_as = {**held, **found}, {**recorded, **records}
     sent = _send_reports(folder)
@@ -216,9 +227,8 @@ def publish(folder: Path | None = None, drop: bool = False, pin: bool = True) ->
     if not _same(sorted(map(list, back)), sorted(map(list, merged))) or recorded_back != scored_as \
             or any(not _same(back[key], row) for key, row in merged.items()):
         raise SystemExit(f"revision {at} does not hold the rows sent: nothing pinned, nothing removed")
-    if pin:
-        PIN.parent.mkdir(exist_ok=True)
-        PIN.write_text(json.dumps({"revision": at}) + "\n")
+    PIN.parent.mkdir(exist_ok=True)
+    PIN.write_text(json.dumps({"revision": at}) + "\n")
     if drop:
         for path in files:
             path.unlink()

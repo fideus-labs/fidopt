@@ -16,6 +16,17 @@ it). The rule that turns these numbers into a decision, and the thresholds, are 
 A dataset with fewer than MIN_CASES cases in common takes no part and is listed under "skipped". With ``scope``, a
 method, every label is scored on that method's structures (a segmentation compared with a reference that writes only
 some of the dataset's).
+
+A request, one JSON object (a label is the folder of $FIDOPT_RESULTS its rows are filed under,
+``<label>/<method>/<dataset>.json``, as fidopt tune and fidopt run --machine write them):
+
+    {"op": "family", "family": FAMILY, "method": METHOD}
+    {"op": "means", "datasets": {DATASET: [CASE, ...]}, "labels": {LABEL: METHOD}, "scope": METHOD}
+    {"op": "compare", "datasets": ..., "labels": ..., "pairs": [[LABEL, LABEL], ...],
+     "main": {DATASET: MEASURE}, "thresholds": {DATASET: {MEASURE: UNIT}}}
+    {"op": "bbc", "datasets": ..., "labels": ..., "baseline": LABEL, "main": ..., "thresholds": ...}
+
+``scope`` is optional everywhere it is taken.
 """
 import json
 import sys
@@ -165,7 +176,7 @@ def answer(request: dict) -> dict | list:
     if op == "bbc":
         units = {d: request["thresholds"][d][request["main"][d]] for d in request["thresholds"]}
         return optimism(found, request["baseline"], request["main"], units)
-    raise SystemExit(f"no operation {op}: means, compare, bbc")
+    raise SystemExit(f"no operation {op}: family, means, compare, bbc")
 
 
 if __name__ == "__main__":

@@ -4,7 +4,6 @@ commit, checked as a reader's data, and put in place over the reference as it is
 import gzip
 import json
 import re
-import sys
 import types
 from datetime import datetime, timezone
 from pathlib import Path
@@ -50,20 +49,6 @@ def written(path: Path, array: np.ndarray) -> str:
     return str(path)
 
 
-class Volume:
-    """An image as konfai_scout (the version pyproject.toml pins) reads it: its grid, and a region as [C, Z, Y, X]."""
-    def __init__(self, path: str):
-        self.array = sitk.GetArrayFromImage(sitk.ReadImage(path))
-        self.grid = types.SimpleNamespace(size_zyx=self.array.shape, spacing_xyz=(1.0, 1.0, 1.0), origin_xyz=(0.0, 0.0, 0.0), direction_xyz=np.eye(3))
-
-    def region(self, lo, hi):
-        return self.array[None, lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]]
-
-
-SCOUT = types.SimpleNamespace(InspectionCase=types.SimpleNamespace(  # konfai_scout's case, of the files a report names
-    from_dict=lambda said: types.SimpleNamespace(volume=lambda role: Volume(said["inputs"][role]))))
-
-
 @pytest.fixture
 def case(hub, tmp_path, monkeypatch):
     """A segmentation's case of 4x4x4 voxels whose reference a first correction, accepted, set to 1 at [0, 0, 0:2]; the
@@ -76,7 +61,6 @@ def case(hub, tmp_path, monkeypatch):
     (folder / "report.json").write_text(json.dumps({"case": {"task": "segmentation", "inputs": {
         "image": {"path": written(tmp_path / "image.nii.gz", np.zeros((4, 4, 4), np.float32))}, "truth": {"path": written(tmp_path / "truth.nii.gz", reference)}}}}))
     monkeypatch.setattr(corrections, "results", lambda: tmp_path / "results")
-    monkeypatch.setitem(sys.modules, "konfai_scout", SCOUT)
     seen = np.zeros((2, 2, 2), "<u2")  # what the workbench showed: the reference before the first correction
     head = json.dumps({"task": "segmentation", "shape": [2, 2, 2], "start": [0, 0, 0], "layers": []}).encode()
     region = gzip.compress(len(head).to_bytes(4, "little") + head + seen.tobytes())
