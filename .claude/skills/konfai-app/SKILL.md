@@ -1,6 +1,6 @@
 ---
 name: konfai-app
-description: Turn any method that is not KonfAI into a whole KonfAI app - inference that streams, ensembles, test-time copies, evaluation, uncertainty, fine-tuning, --set, Slicer, a KonfAI Edge program - by porting it into KonfAI's own terms, and prove it with fidopt compare (outputs against the authors' tool) and fidopt check-app (every feature on a real case). Use when adding, porting or re-porting a method, replacing a wrapped app (ExternalNet), or making an app stream or run in the browser.
+description: Turn any method that is not KonfAI into a whole KonfAI app - inference in bounded memory, ensembles, test-time copies, evaluation, uncertainty, fine-tuning, --set, Slicer, a KonfAI Edge program for native and web - by porting it into KonfAI's own terms, and prove it with fidopt compare (outputs against the authors' tool) and fidopt check-app (every feature on a real case). Use when adding, porting or re-porting a method, replacing a wrapped app (ExternalNet), or making an app stream or run in the browser.
 ---
 
 # Make a method a whole KonfAI app
@@ -20,12 +20,12 @@ result. Ports so far: the apps of `~/Documents/fidopt-segmentation` and `fidopt-
 | feature | made by | proved by |
 |---|---|---|
 | the authors' result | network + converted weights + built-in stages | `compare` (port level) |
-| any case on any GPU | no stage holds the whole case | `compare --streaming`; < 10 GB on the largest case |
+| any case in 10 GB | no stage holds the whole case, or the case is first resampled to a fixed grid | `compare --streaming`; peak RAM and VRAM under 10 GB on the largest case, and the same peak on it grown twice: memory that grows with the case names the stage that holds it (benches.md) |
 | ensemble, test-time copies | `app.json` `"models"`, `"tta"`; the authors' copies in method.json `"tta"` | `check-app` |
 | evaluation, uncertainty | `Evaluation.yml`, `Uncertainty.yml` | `check-app` |
 | fine-tuning | `Config.yml`, or `app.json` `"no_fine_tune": "<why>"` | `check-app` (one epoch) |
 | settings, Slicer | hyperparameters as `Annotated` keys; `app.json` terminology, volume types, licence, `icon.png` drawn by [icon.py](icon.py) | `check-app` |
-| KonfAI Edge | every stage in the compiler's `OP_MAP` or inside the network's graph, a fixed window | `check-app`, `compare --edge` |
+| KonfAI Edge, native and web | every stage in the compiler's `OP_MAP` or inside the network's graph, a fixed window, every graph op one Burn imports, no int64 or float64 tensor (WGSL has neither) | `check-app`; `compare --edge` on ONNX Runtime (native) and on Burn (`--backend burn-wgpu`: the browser's graphs and kernels, on the native GPU); the app run in a browser, under a page's memory (benches.md) |
 
 ## Choose the form (first yes decides)
 
@@ -66,8 +66,9 @@ generic primitive several apps need, agreed with Valentin first.
    classes into one map (TotalSegmentator's `total`: five nnU-Nets) are `"models"` with `combine: Concat`, `Argmax`
    per model and `MergeLabels`: KonfAI's own mechanism, no custom stage. A constant input that is not
    the image (a text prompt): compute it once in `convert.py`, as the authors' run does, and hold it as a buffer.
-4. **The weights**: `convert.py` fetches by URL + SHA-256, loads, and checks logits against the authors' network on
-   an odd, non-square random input, or the window itself for a fixed-window network (0 to 2e-5 when faithful).
+4. **The weights**: `convert.py` fetches by URL + SHA-256, loads, checks logits against the authors' network on
+   an odd, non-square random input, or the window itself for a fixed-window network (0 to 2e-5 when faithful), and
+   writes `.safetensors` with KonfAI's `save_weights` (check-app's weights line reads no other format).
    A newer model may carry another licence (SynthSeg-robust 2.0: FreeSurfer's): outside fidopt's `METHOD_LICENCES`
    the method is shown apart, so the ranked one keeps its own app (`SynthSeg_v1`) and the new one is a variant.
 5. **Stages**: built-ins of `OP_MAP` wherever one is exact; otherwise the method's own code in the app, as the
@@ -81,7 +82,9 @@ generic primitive several apps need, agreed with Valentin first.
    the reference with the suspected stage switched to the port's and compare both ways.
 9. **Bundle it**: `konfai-apps bundle <App> --out DIR --app-json app.json --config Prediction.yml Evaluation.yml ...
    --checkpoint <weights> --requirements requirements.txt --support-root . --support-file model.py=model.py`.
-10. **Prove it** on the bundle: both benches OK, or every failure named; then `REPORT.md` in the app folder.
+10. **Prove it** on the bundle, every line of the table: `compare` against the authors, `--streaming`, the memory at
+    two sizes, `check-app`, `compare --edge` on ONNX Runtime and on Burn, the run in a browser. A line that fails is
+    FAILED in `REPORT.md` with its cause and what fixing it takes; the app is whole when no line is.
 
 ## B. Registration through IMPACT-Reg
 
@@ -100,9 +103,9 @@ tips in porting.md. No `Config.yml` or `Uncertainty.yml`.
 ## Report
 
 `REPORT.md` in the app folder: form and why, cases, every bench line with its numbers, the reference's spread,
-environment and peak RAM, what the port leaves out and what recipe (c) says it costs, the missing pieces it waits
-on, licences of weights and training data. REPORT.md and app.json are published: no local paths, machine or
-branch names, or working notes (laptop, pilot, pre-release).
+environment, peak RAM and VRAM at both sizes, Edge native and web, what the port leaves out and what recipe (c) says
+it costs, the missing pieces it waits on, licences of weights and training data. REPORT.md and app.json are
+published: no local paths, machine or branch names, or working notes (laptop, pilot, pre-release).
 
 Never change the contract, the limits, the compiler or the reference to make a port pass. Never commit, publish or
 push without Valentin's word. Open decisions go to Valentin, not into the skill.

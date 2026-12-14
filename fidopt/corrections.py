@@ -25,7 +25,7 @@ from pathlib import Path, PurePosixPath
 
 import numpy as np
 
-from . import published
+from . import published, store
 from .corpus import results
 
 REPO = "fideus-labs/fidopt"  # the corpus's dataset on Hugging Face
@@ -62,7 +62,7 @@ def _download(at: str, path: str) -> Path:
 
 def _region_at(at: str, key: str, remark: str) -> bytes | None:
     """The region the workbench showed for a remark on the result ``key``, as the published results held it at the
-    revision ``at`` (scout.readers wrote it, judge/<remark>.region beside the result's report); None where none is."""
+    revision ``at`` (scout_readers.py wrote it, judge/<remark>.region beside the result's report); None where none is."""
     from huggingface_hub import HfApi, hf_hub_download
 
     from .site import keyed
@@ -74,7 +74,7 @@ def _region_at(at: str, key: str, remark: str) -> bytes | None:
 
 
 def _shown(region: bytes) -> tuple[dict, np.ndarray]:
-    """A region as scout.readers keeps it: its header, and the reference's labels the workbench showed in it."""
+    """A region as scout_readers.py keeps it: its header, and the reference's labels the workbench showed in it."""
     raw = gzip.decompress(region)
     size = int.from_bytes(raw[:4], "little")
     head = json.loads(raw[4:4 + size])
@@ -150,14 +150,11 @@ def apply(number: int, to: Path, truth: Path | None = None) -> Path:
     if retouch and not (truth or paths.get("truth")):
         raise SystemExit(f"the report of pull request {number}'s result names no reference: give it with --truth")
     role = "truth" if retouch else "source"
-    from konfai_scout import InspectionCase  # here, once the pull request is one to put in place: it reads the case's grid
-
-    case = InspectionCase.from_dict({"task": described["task"], "name": said["case"], "inputs": {**paths, **({"truth": str(truth)} if truth else {})}})
-    grid = case.volume(role).grid
-    size = [int(n) for n in grid.size_zyx]
+    held = store.read(str(truth) if truth and retouch else paths[role])  # the case's own grid
+    whole = sitk.GetArrayFromImage(held) if retouch else np.zeros(sitk.GetArrayFromImage(held).shape, np.uint8)  # the reference keeps its own type
+    size = list(whole.shape)
     if any(a + s > n for a, s, n in zip(start, shape, size)):
         raise SystemExit(f"pull request {number} does not fit its case: a region of {shape} at {start} in an image of {size}")
-    whole = case.volume(role).region((0, 0, 0), size)[0].copy() if retouch else np.zeros(size, np.uint8)  # the reference keeps its own type
     place = whole[tuple(slice(a, a + s) for a, s in zip(start, shape))]  # a view: what is written in it is written in whole
     if retouch:
         changed = drawn != was
@@ -165,8 +162,6 @@ def apply(number: int, to: Path, truth: Path | None = None) -> Path:
     else:
         place[...] = drawn.astype(whole.dtype)
     image = sitk.GetImageFromArray(whole)
-    image.SetSpacing([float(v) for v in grid.spacing_xyz])
-    image.SetOrigin([float(v) for v in grid.origin_xyz])
-    image.SetDirection([float(v) for v in np.asarray(grid.direction_xyz).ravel()])
+    image.CopyInformation(held)
     sitk.WriteImage(image, str(to), useCompression=True)
     return to

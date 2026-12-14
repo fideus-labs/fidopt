@@ -57,14 +57,19 @@ LICENCES = {"CC0-1.0", "PDDL-1.0", "CC-BY-2.0", "CC-BY-2.5", "CC-BY-3.0", "CC-BY
 METHOD_LICENCES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "CC0-1.0", "Unlicense"}
 
 
+def open_terms(spdx: str) -> bool:
+    """Is every part of an SPDX expression (its parts joined by AND) a licence of LICENCES?"""
+    return all(part.strip() in LICENCES for part in spdx.split(" AND "))
+
+
 def apart_reason(info: dict) -> str | None:
     """Why a method (its method.json) is shown apart, ranked nowhere, or None when it is ranked: its code and weights
     (``licence``) under a licence outside METHOD_LICENCES, or weights learnt from data (``training_licence``, an SPDX
     expression, its parts joined by AND) that could not join the official board as a dataset (LICENCES)."""
     if info.get("licence") not in METHOD_LICENCES:
-        return info.get("licence", "")
+        return info.get("licence") or "no licence declared"
     data = info.get("training_licence")
-    if data and not all(part.strip() in LICENCES for part in data.split(" AND ")):
+    if data and not open_terms(data):
         return f"trained on {data} data"
     return None
 
@@ -97,6 +102,8 @@ def descriptor(dataset: str) -> dict:
         info.setdefault("spdx", source.get("spdx", "NOASSERTION"))
         if "images" in spec and "labels" not in spec:  # its main labels; a synthesis segments both images itself
             info.setdefault("truth", {}).setdefault("labels", source.get("truth", {}).get("labels", {}))
+    if task(info) == "segmentation":  # a structure not produced has no distance: ranked, HD95 would reward leaving it out
+        info["unranked"] = sorted({*info.get("unranked", ()), "hd95"})
     return info
 
 
@@ -106,7 +113,7 @@ def admitted(dataset: str) -> bool:
     And the maintainers must have accepted it: a dataset brought to the benchmark carries ``"unofficial": true``
     until then, and is ranked on the research board only."""
     info = descriptor(dataset)
-    return not info.get("unofficial") and all(part.strip() in LICENCES for part in info.get("spdx", "NOASSERTION").split(" AND "))
+    return not info.get("unofficial") and open_terms(info.get("spdx", "NOASSERTION"))
 
 
 def task(info: dict) -> str:
@@ -334,6 +341,21 @@ class Case:
     def landmarks(self) -> tuple[Path, Path] | None:
         pair = self._optional("truth/fixed_landmarks.csv"), self._optional("truth/moving_landmarks.csv")
         return pair if all(pair) else None
+
+
+def builds(dataset: str, names) -> dict[str, str | None]:
+    """What each case was built as: a digest of the checksums the repository records for its pair's files (a derived
+    case's pair is in its source dataset), None when none are recorded. A row keeps it (``built``); a row of another
+    build is stale: run again, and not ranked."""
+    spec = descriptor(dataset).get("from")
+    folder = REPOSITORY / "datasets" / (spec["dataset"] if spec else dataset)
+    sums = [json.loads((folder / f).read_text()) for f in ("checksums.json", "checksums_development.json") if (folder / f).exists()]
+    out = {}
+    for name in names:
+        pair = name.rsplit("/", 1)[0] if spec and "images" in spec else name
+        mine = next((m for s in sums if (m := sorted((k, v) for k, v in s.items() if k.startswith(f"{pair}/")))), None)
+        out[name] = hashlib.sha256(json.dumps(mine).encode()).hexdigest()[:16] if mine else None
+    return out
 
 
 def cases(dataset: str, names: list[str] | None = None) -> list[Case]:
