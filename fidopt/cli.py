@@ -297,7 +297,7 @@ def main() -> None:
     a = parser.parse_args()
     scout = None
     if getattr(a, "scout", None):
-        if a.scout == "scout" and a.scout_depth != "standard":  # refused here, before any row is written
+        if a.scout.partition(":")[0] == "scout" and a.scout_depth != "standard":  # refused here, before any row is written
             parser.error("--scout scout reads at --scout-depth standard only: Scout's own model was measured there")
         from .scout import config
         scout = config(a.scout, a.scout_allow_cloud, a.scout_depth, a.scout_base_url)
