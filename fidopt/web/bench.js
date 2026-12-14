@@ -397,7 +397,7 @@ function benchAnswer(control) {
   const host = pick("bench"), id = `${host.dataset.key}/${host.dataset.remark}#${control.dataset.ask}`, said = votes();
   said[id] = control.dataset.answer;
   keepVotes();
-  fetch("vote", {method: "POST", body: JSON.stringify({remark: id, vote: control.dataset.answer, by: reader(), at: new Date().toISOString()})}).catch(() => {});
+  sendVote(id, control.dataset.answer).catch(() => {});
   control.parentElement.querySelectorAll("[data-ask]").forEach(b => b.classList.toggle("on", b === control));
 }
 

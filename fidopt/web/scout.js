@@ -39,6 +39,9 @@ async function whoami() {
   return account;
 }
 const reader = () => account ? account.name ?? "" : stored(READER);
+// An answer sent to the host: under the account signed in, else to a local `fidopt site --serve` with the name typed.
+const sendVote = (remark, vote) => account ? signed("api/vote", {remark, vote})
+  : fetch("vote", {method: "POST", body: JSON.stringify({remark, vote, by: reader(), at: new Date().toISOString()})});
 const POINTS = {judged: 1, proposed: 5, accepted: 20, brought: 10, entered: 50};  // entered: a method or a dataset brought, once the benchmark holds it
 const LEVELS = [[0, "New reader"], [10, "Reader"], [100, "Second reader"], [500, "Adjudicator"], [2000, "Reference reader"]];
 const levelOf = points => LEVELS.findLast(([from]) => points >= from);
@@ -511,8 +514,7 @@ function vote(answer) {
   const {result, id} = judging, said = votes(), gained = settles(answer) && !settles(said[id]) ? POINTS.judged : 0;
   said[id] = answer;
   keepVotes();
-  (account ? signed("api/vote", {remark: id, vote: answer}) : fetch("vote", {method: "POST", body: JSON.stringify({remark: id, vote: answer, by: reader(), at: new Date().toISOString()})}))
-    .then(drawStanding, drawStanding);
+  sendVote(id, answer).then(drawStanding, drawStanding);
   document.querySelectorAll("#judge [data-vote]").forEach(b => { b.classList.toggle("on", b.dataset.vote === answer); b.setAttribute("aria-pressed", b.dataset.vote === answer); });
   document.querySelector("#judge [data-skip]").hidden = true;
   const told = pick("told"), stage = `#/retouch/${esc(result.key)}/${esc(judging.remark.id)}`;

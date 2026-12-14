@@ -46,10 +46,11 @@ assert.ok(asked.some(([address, options]) => address === "https://huggingface.co
 // a reader's answers: the last one to a remark is kept, "unsure" settles nothing, and nobody votes unsigned
 assert.equal((await call("/api/vote", {body: {remark: "0123456789/o001", vote: "right"}})).status, 401);
 for (const [session, remark, vote] of [[ada, "0123456789/o001", "wrong"], [ada, "0123456789/o001", "right"], [ada, "0123456789/o002", "side"],
-                                       [ada, "0123456789/o003", "unsure"], [grace, "0123456789/o001", "right"]])
+                                       [ada, "0123456789/o003", "unsure"], [ada, "0123456789/o004#aligned", "no"], [grace, "0123456789/o001", "right"]])
   assert.equal((await call("/api/vote", {session, body: {remark, vote}})).status, 200);
 assert.equal((await call("/api/vote", {session: ada, body: {remark: "../etc", vote: "right"}})).status, 400);
-assert.deepEqual((await (await call("/api/readers")).json()).map(r => [r.name, r.provider, r.judged, r.points]), [["ada", "hf", 2, 2], ["grace", "github", 1, 1]]);
+assert.equal((await call("/api/vote", {session: ada, body: {remark: "0123456789/o004#aligned", vote: "right"}})).status, 400);
+assert.deepEqual((await (await call("/api/readers")).json()).map(r => [r.name, r.provider, r.judged, r.points]), [["ada", "hf", 3, 3], ["grace", "github", 1, 1]]);
 
 // the command line's key, and the uses it reports
 const {key} = await (await call("/api/key", {session: grace, method: "POST"})).json();
