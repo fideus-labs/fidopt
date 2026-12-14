@@ -64,8 +64,12 @@ command says "killed (memory)".
 
 ## Memory that does not grow with the case
 
-Peak RAM and VRAM on the largest case, then on it grown twice: the same peak (within 10 % or 0.5 GiB) on both, under
-10 GB. Scripts beside this file, from the repository's root: `M=.claude/skills/konfai-app/memcheck`.
+Peak RAM and VRAM on the largest case, then on it grown twice: under 10 GB, and the same peak (within 10 % or
+0.5 GiB) on both, or on it grown twice and four times when the plan names no stage that holds the case (step 4). RAM
+is measure.py's `cgroup_peak_gib`, the scope's exact peak, page cache included (`null` outside a cgroup v2 scope of its
+own); its sums (`rss_sum_gib`, `anon_sum_gib`, `file_sum_gib`) are polled every 0.25 s, lower bounds that tell a
+mapped input apart. VRAM is `vram_gib`, polled too. Scripts beside this file, from the repository's root:
+`M=.claude/skills/konfai-app/memcheck`.
 
 1. **Grow it**: `python $M/grow.py CASE grown.nii.gz s` writes the case and its mirror end to end along the axis KonfAI
    sweeps (after `Canonical`, the body's long axis), same spacing, origin and direction; `pads` adds air instead, for an app
