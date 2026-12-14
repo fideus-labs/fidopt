@@ -50,7 +50,7 @@ The method is then a folder of its own, `methods/<name>/`, whose `method.json` n
   its own app and settings, or `"app": null` where no app runs it.
 - **Tuned settings.** `"tier": 2` marks settings chosen for a task (below). `"board": false` runs a method and keeps
   its rows without showing them. `"unofficial": true` shows a method that was brought and is not accepted yet, after
-  the ranked lines ("What is brought on the site").
+  the ranked lines ("What is brought").
 
 An agent can do this for you: the `wrap-method` skill (`.claude/skills/`) writes the app from a template per task and
 checks it, `add-method` is the order of work, from the licence of the code and the weights and the training data
@@ -174,19 +174,9 @@ its own: "Contribute" lists those Scout flags, then the challenges'). On either,
 being told the method or the dataset it is not on, and a workbench opens where the region is looked at and a
 reference retouched (a segmentation) or a target marked where it is off its source (a synthesis).
 `fidopt site OUT --serve PORT`, the local host #25 had removed and that the judging and the retouching need, keeps
-the readers' votes in `OUT/votes.jsonl`. With `--assist METHOD`, a prompted
-method ("Segmentation from prompts" in `PROTOCOL.md`) draws on the workbench from a reader's clicks or from the box of
-Scout's remark, in the session it is scored in.
-
-A reader plays for points: one a remark settled, five a correction proposed, twenty more once it is accepted (a
-correction counts under its pull request's Hugging Face account), and the "Contributors" page ranks the readers. A
-local `--serve` keeps the name a reader types. On fidopt.io a reader signs in with Hugging Face or GitHub:
-`fidopt/web/worker.mjs` is the site's Worker, which answers `/api/…` and leaves every other address to the static site.
-It keeps each account's answers in a D1 database (`fidopt/web/accounts.sql`) and no provider's token: the browser
-holds a session the Worker signed. It is off until `wrangler.jsonc` names the database
-and the secrets, as the comment there says. The same page ranks who runs the benchmark, for the accounts that ask:
-`fidopt login KEY` (the key fidopt.io shows a signed-in account) makes each `fidopt run`, `score`, `tune` and `submit`
-report its command, its dataset and the number of cases named, and nothing else; `fidopt logout` stops it.
+the readers' votes in `OUT/votes.jsonl`; on fidopt.io, a static host, a reader's answers stay in their browser. With
+`--assist METHOD`, a prompted method ("Segmentation from prompts" in `PROTOCOL.md`) draws on the workbench from a
+reader's clicks or from the box of Scout's remark, in the session it is scored in.
 
 On the judging card, "Open the whole case in 3D" opens a remark's whole case in the site's viewer, without saying
 whose result it is. The local `--serve` hands the viewer the case's own files, the NIfTI ones the report names; a
@@ -219,13 +209,12 @@ merging its pull request on Hugging Face and versioning the new reference in the
 scores that follow are the corpus's to rescore, each row recording the version it was scored against; the leaderboard
 moves to the new version once rows are scored against it. Nothing changes before.
 
-### What is brought on the site
+### What is brought
 
 A method or a dataset is brought as an issue on this repository, labelled `brought` and `method` or `dataset`: opened
-with the repository's templates ("Bring a method", "Bring a dataset", which the site's "Contribute" page links), or by
-the site itself for a signed-in account on its "Submit" pages, from a name and where it is. From there everything is
-decided on GitHub, by who maintains the repository: the site holds no maintainer's list and no decision of its own.
-It reads back the issues it opened and shows where each stands on the "Contribute" page.
+with the repository's templates ("Bring a method", "Bring a dataset", which the site's "Contribute" and "Submit" pages
+link). From there everything is decided on GitHub, by who maintains the repository: the site holds no maintainer's
+list and no decision of its own.
 
 1. **Brought.** The issue is open. Nothing runs yet.
 2. **Unofficial**, the label `unofficial`. A maintainer has read what was brought and checked that it runs: for a

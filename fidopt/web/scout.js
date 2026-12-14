@@ -22,30 +22,8 @@ let voted = null;  // read once; a browser that keeps nothing still counts the v
 const votes = () => { if (!voted) { try { voted = JSON.parse(localStorage.getItem(VOTES)) ?? {}; } catch { voted = {}; } } return voted; };
 const keepVotes = () => { try { localStorage.setItem(VOTES, JSON.stringify(voted)); } catch {} };
 let judging = null;  // the remark on the page
-// A reader plays under a name, asked once and kept in this browser: the host's record counts their points.
-// A point a remark settled (right, nothing wrong, the other side: "cannot tell" is an honest answer and earns none),
-// five a correction proposed, twenty more once it is accepted (its pull request merged). A level is a count of points,
-// named as readers are in a reading study; the last one is the contributors' threshold.
-// The host says who a reader is. fidopt.io keeps accounts (worker.mjs, api/…): a reader signs in with Hugging Face or
-// GitHub, and their answers are kept under that account. A local `fidopt site --serve` has none and keeps the name a
-// reader types. `account`: not asked yet; null, a host without accounts; {} signed out; or the account signed in.
-const READER = "fidopt-reader", SESSION = "fidopt-session";
-let account;
-const stored = name => { try { return localStorage.getItem(name) ?? ""; } catch { return ""; } };
-const signed = (path, body) => fetch(path, {method: body === undefined ? "GET" : "POST", headers: {Authorization: `Bearer ${stored(SESSION)}`},
-                                             body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store"});
-async function whoami() {
-  if (account === undefined) try { const reply = await signed("api/me"); account = reply.status === 401 ? {} : reply.ok ? await reply.json() : null; } catch { account = null; }
-  return account;
-}
-const reader = () => account ? account.name ?? "" : stored(READER);
-// An answer sent to the host: under the account signed in, else to a local `fidopt site --serve` with the name typed.
-const sendVote = (remark, vote) => account ? signed("api/vote", {remark, vote})
-  : fetch("vote", {method: "POST", body: JSON.stringify({remark, vote, by: reader(), at: new Date().toISOString()})});
-const POINTS = {judged: 1, proposed: 5, accepted: 20, brought: 10, entered: 50};  // entered: a method or a dataset brought, once the benchmark holds it
-const LEVELS = [[0, "New reader"], [10, "Reader"], [100, "Second reader"], [500, "Adjudicator"], [2000, "Reference reader"]];
-const levelOf = points => LEVELS.findLast(([from]) => points >= from);
-const settles = answer => !!answer && answer !== "unsure";
+// An answer sent to the host, which keeps it where it can: a local `fidopt site --serve`, in votes.jsonl.
+const sendVote = (remark, vote) => fetch("vote", {method: "POST", body: JSON.stringify({remark, vote, at: new Date().toISOString()})});
 // A record the host keeps, one JSON line an entry: its lines, none when there is no record yet, null without a host.
 async function record(path) {
   let reply;
@@ -54,184 +32,16 @@ async function record(path) {
   if (!reply.ok) return null;
   return (await reply.text()).split("\n").flatMap(line => { try { return line.trim() ? [JSON.parse(line)] : []; } catch { return []; } });
 }
-// The readers' board, from the host's records: each reader's remarks settled (their last answer to each), their
-// corrections proposed and accepted (pull requests on Hugging Face, under their name there: corrections), their
-// points; the most points first.
-async function readers() {
-  const made = await corrections();
-  if (await whoami()) {  // an account's answers, and what it brought: one line a contributor
-    try {
-      const [judged, brought] = await Promise.all(["api/readers", "api/entries"].map(async path => (await fetch(path, {cache: "no-store"})).json()));
-      const board = new Map(judged.map(r => [r.account, {...r, methods: 0, datasets: 0}]));
-      const of = (account, provider, name) => board.get(account) ?? board.set(account, {account, provider, name, judged: 0, proposed: 0, accepted: 0, points: 0, methods: 0, datasets: 0}).get(account);
-      for (const e of brought) { const line = of(e.account, e.provider, e.by);
-        line[`${e.kind}s`]++; line.points += POINTS.brought + (e.status === "accepted" ? POINTS.entered : 0); }
-      for (const c of made ?? []) { const line = of(`hf:${c.by}`, "hf", c.by), merged = c.status === "merged";
-        line.proposed++; line.accepted += merged; line.points += POINTS.proposed + (merged ? POINTS.accepted : 0); }
-      return [...board.values()].sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
-    } catch { return null; }
-  }
-  const cast = await record("votes.jsonl");
-  if (!cast) return null;
-  const board = new Map(), of = name => board.get(name) ?? board.set(name, {name, answers: new Map(), proposed: 0, accepted: 0}).get(name);
-  for (const v of cast) if (v.by && SAID[v.vote] && !String(v.remark).includes("#")) of(v.by).answers.set(v.remark, v.vote);
-  for (const c of made ?? []) if (c.by) { of(c.by).proposed++; if (c.status === "merged") of(c.by).accepted++; }
-  return [...board.values()].map(({name, answers, proposed, accepted}) => { const judged = [...answers.values()].filter(settles).length;
-    return {name, judged, proposed, accepted, methods: 0, datasets: 0, points: POINTS.judged * judged + POINTS.proposed * proposed + POINTS.accepted * accepted}; })
-    .filter(r => r.points).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
-}
-// Where the reader stands, under the remark: their level, the way to the next, their place; or the name to play under.
-async function drawStanding() {
-  const host = pick("standing");
-  if (!host) return;
-  const who = await whoami(), name = reader(), here = encodeURIComponent(location.hash);
-  const board = name ? await readers() : null, at = board?.findIndex(r => r.name === name) ?? -1;
-  const points = at >= 0 ? board[at].points : Object.values(votes()).filter(settles).length, [, level] = levelOf(points), next = LEVELS.find(([from]) => points < from);
-  const from = levelOf(points)[0], ordinal = n => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10 < 4 ? n % 10 : 0]}`;
-  if (!pick("standing")) return;
-  host.innerHTML = `<div class="level"><b>${level}</b><span>${points} point${points === 1 ? "" : "s"}${at >= 0 ? ` · ${ordinal(at + 1)} of ${board.length} reader${board.length > 1 ? "s" : ""}` : ""}</span>`
-      + (next ? `<div class="to-next" role="progressbar" aria-valuemin="${from}" aria-valuemax="${next[0]}" aria-valuenow="${points}" aria-label="Points towards ${next[1]}"><i style="width:${(100 * (points - from) / (next[0] - from)).toFixed(1)}%"></i></div>`
-        + `<small>${next[0] - points} more to ${next[1]}</small>` : `<small>The last level: offered co-authorship of the benchmark's next paper.</small>`) + `</div>`
-    + (who ? `<div id="reader-form">${who.name ? `<span>You play as <b>${esc(who.name)}</b></span><button class="btn" type="button" id="sign-out">Sign out</button>`
-          : `<span>Sign in to keep your points on the readers' board</span><a class="btn" href="api/login/hf?back=${here}">Hugging Face</a><a class="btn" href="api/login/github?back=${here}">GitHub</a>`}`
-        + `<a class="quiet" href="#/contribute">The contributors' board</a></div>`
-      : `<form id="reader-form"><label>${name ? "You play as" : "Play under a name: your points count on the readers' board"} <input type="text" name="by" value="${esc(name)}" placeholder="Your name or Hugging Face account" autocomplete="name" required></label>`
-        + `<button class="btn" type="submit">${name ? "Change" : "Play"}</button><a class="quiet" href="#/contribute">The contributors' board</a></form>`)
-    + (name && board === null ? `<p class="small">This copy of the site keeps no record: the points shown are this browser's.</p>` : "");
-}
-function keepReader(form) {
-  try { localStorage.setItem(READER, form.elements.by.value.trim().slice(0, 120)); } catch {}
-  drawStanding(); drawReaders(); drawMe();
-}
-function signOut() {
-  try { localStorage.removeItem(SESSION); } catch {}
-  account = {};
-  drawStanding(); drawReaders(); drawUsers(); drawEntry(); drawMe();
-}
-// Who runs the benchmark: the accounts whose command line reports its uses (fidopt login), the most calls first.
-async function drawUsers() {
-  const host = pick("users");
-  if (!host) return;
-  const who = await whoami();
-  if (!who) { host.closest("section").hidden = true; return; }  // a host without accounts counts no use
-  let board = null;
-  try { const reply = await fetch("api/users", {cache: "no-store"}); board = reply.ok ? await reply.json() : null; } catch {}
-  if (!pick("users")) return;
-  host.innerHTML = (!board ? `<p class="small">The users' board cannot be read just now.</p>` : !board.length ? `<div class="teach"><p>No use counted yet. The command line reports its runs once it holds your key.</p></div>`
-    : scroll(`<thead><tr><th class="c">#</th><th>Account</th><th class="n">Calls</th><th class="n">Datasets</th><th class="n">Cases</th><th>Last use</th></tr></thead><tbody>${board.map((u, i) =>
-      `<tr${u.account === who.account ? ` class="me"` : ""}><td class="c">${pos(i + 1)}</td><td class="name">${esc(u.name)}${tag(u.provider === "hf" ? "Hugging Face" : "GitHub")}${u.account === who.account ? tag("you") : ""}</td>`
-      + `<td class="n"><b>${u.calls}</b></td><td class="n">${u.datasets}</td><td class="n">${u.cases}</td><td class="small">${esc((u.last ?? "").slice(0, 10))}</td></tr>`).join("")}</tbody>`))
-    + (who.name ? `<p class="small">To have your own runs counted: <button class="chip" type="button" id="show-key">Show my key</button> <code id="my-key"></code></p>`
-      : `<p class="small">Sign in, above, to get the key that counts your own runs.</p>`);
-}
-// A reader's picture, or the first letter of their name.
-const face = (who, size = 26) => who.avatar ? `<img src="${esc(who.avatar)}" alt="" width="${size}" height="${size}">` : `<i aria-hidden="true">${esc((who.name || "?")[0].toUpperCase())}</i>`;
-// What a reader has done, as marks to earn: each says what earns it, and is lit once earned.
-const MARKS = [["First remark", "Settle a remark of Scout", m => m.judged >= 1],
-  ...LEVELS.slice(1).map(([from, name], i, all) => [name, `${from.toLocaleString("en")} points${i === all.length - 1 ? ": offered co-authorship of the benchmark's next paper" : ""}`, m => m.points >= from]),
-  ["A reference questioned", "Propose a correction to a reference", m => m.proposed >= 1], ["A reference corrected", "Have a correction accepted", m => m.accepted >= 1],
-  ["First run", "Have a run of the benchmark counted (fidopt login)", m => m.calls >= 1], ["A hundred runs", "100 runs counted", m => m.calls >= 100],
-  ["A method brought", "Bring a method to the boards", m => m.methods >= 1], ["A dataset brought", "Bring a dataset to the corpus", m => m.datasets >= 1]];
-// A reader's own page (#/me): who they are here, their level and the way to the next, their marks, what they brought.
-async function drawMe() {
-  const host = pick("me");
-  if (!host) return;
-  const who = await whoami(), name = reader(), here = encodeURIComponent("#/me");
-  if (!name) {
-    host.innerHTML = who ? `<div class="teach"><p>Sign in to keep your points, your marks and what you bring under one account.</p>`
-        + `<p class="actions"><a class="btn primary" href="api/login/hf?back=${here}">Sign in with Hugging Face</a><a class="btn" href="api/login/github?back=${here}">Sign in with GitHub</a></p></div>`
-      : `<div class="teach"><p>This copy of the site has no accounts: it keeps the name you type, in this browser.</p></div>`
-        + `<form id="reader-form"><label>Your name <input type="text" name="by" placeholder="Your name or Hugging Face account" autocomplete="name" required></label><button class="btn primary" type="submit">Play</button></form>`;
-    return;
-  }
-  const get = async path => { try { const reply = await fetch(path, {cache: "no-store"}); return reply.ok ? await reply.json() : []; } catch { return []; } };
-  const [board, users, brought] = await Promise.all([readers(), who ? get("api/users") : [], who ? get("api/entries") : []]);
-  if (!pick("me")) return;
-  const mine = (board ?? []).find(r => r.name === name) ?? {judged: 0, proposed: 0, accepted: 0, points: 0}, own = brought.filter(e => e.account === who?.account);
-  const m = {...mine, calls: users.find(u => u.account === who?.account)?.calls ?? 0, methods: own.filter(e => e.kind === "method").length, datasets: own.filter(e => e.kind === "dataset").length};
-  const [from, level] = levelOf(m.points), next = LEVELS.find(([at]) => m.points < at), place = (board ?? []).findIndex(r => r.name === name);
-  host.innerHTML = `<div class="me-head">${face(who ?? {name}, 72)}<div><h2>${esc(name)}</h2><p class="small">${who ? `${who.provider === "hf" ? "Hugging Face" : "GitHub"} account` : "A name kept in this browser"}`
-      + `${place >= 0 ? ` · ${place + 1}${["th", "st", "nd", "rd"][(place + 1) % 100 > 10 && (place + 1) % 100 < 14 ? 0 : (place + 1) % 10 < 4 ? (place + 1) % 10 : 0]} of ${board.length} readers` : ""}</p></div>`
-      + `<div class="level"><b>${level}</b><span>${m.points} point${m.points === 1 ? "" : "s"}</span>${next ? `<div class="to-next"><i style="width:${(100 * (m.points - from) / (next[0] - from)).toFixed(1)}%"></i></div><small>${next[0] - m.points} more to ${next[1]}</small>` : ""}</div></div>`
-    + `<ul class="figures"><li><b>${m.judged}</b><span>remarks settled</span></li><li><b>${m.proposed}</b><span>corrections proposed</span></li><li><b>${m.accepted}</b><span>accepted</span></li>`
-      + (who ? `<li><b>${m.calls}</b><span>runs counted</span></li><li><b>${own.length}</b><span>methods and datasets brought</span></li>` : "") + `</ul>`
-    + `<h3>Marks</h3><ul class="marks">${MARKS.filter(([, , , ]) => true).filter(([title]) => who || !/run|brought/i.test(title)).map(([title, how, earned]) =>
-        `<li class="${earned(m) ? "on" : ""}"><b>${title}</b><span>${how}</span></li>`).join("")}</ul>`
-    + `<p class="actions"><a class="btn primary" href="#/contribute/audit">Audit a truth</a><a class="btn" href="#/contribute">The contributors' boards</a>`
-      + (who ? `<button class="btn" type="button" id="show-key">Show my key</button><button class="btn" type="button" id="sign-out">Sign out</button>` : "") + `</p><p class="small"><code id="my-key"></code></p>`;
-  host.querySelectorAll(".figures li").forEach(li => li.classList.add("in"));
-}
-pages.me = () => banner("", "Your account", "Your points, your marks, and what you brought to the benchmark.") + `<div class="wrap scout"><section><div id="me"><p class="small">Reading…</p></div></section></div>`;
-
-// A method or a dataset is brought under an account (worker.mjs, api/entry): the Submit pages ask for the sign-in,
-// then for its name and where it is, first on the page. A host without accounts says so in its place.
-async function drawEntry() {
-  const host = pick("entry");
-  if (!host) return;
-  const who = await whoami(), kind = host.dataset.kind, here = encodeURIComponent(location.hash);
-  if (!pick("entry")) return;
-  if (!who) { host.innerHTML = `<p class="small">This copy of the site has no accounts: a ${kind} is brought on <a href="https://fidopt.io/#/submit/${kind}">fidopt.io</a>, signed in.</p>`; return; }
-  host.innerHTML = !who.name ? `<div id="reader-form"><span>Sign in to bring a ${kind}: it stands on the site under the account that brought it</span>`
-      + `<a class="btn" href="api/login/hf?back=${here}">Hugging Face</a><a class="btn" href="api/login/github?back=${here}">GitHub</a></div>${NEXT}`
-    : `<form class="form-card" id="entry-form" data-kind="${kind}"><label>Its name <input type="text" name="name" required maxlength="80" placeholder="${kind === "method" ? "As it should read on the boards" : "The dataset's title"}"></label>`
-      + `<label>${kind === "method" ? "Where its code or its app is, and how it runs" : "Where it is published, its licence, who made the annotations"} <textarea name="about" required rows="4" minlength="10" maxlength="2000"></textarea></label>`
-      + `<div class="actions"><button class="btn primary" type="submit">Bring this ${kind} as ${esc(who.name)}</button></div><p class="small" id="entry-state" role="status"></p>${NEXT}</form>`;
-}
-async function sendEntry(form) {
-  const state = pick("entry-state");
-  state.textContent = "Sending…";
-  try {
-    const reply = await signed("api/entry", {kind: form.dataset.kind, name: form.elements.name.value, about: form.elements.about.value});
-    state.innerHTML = reply.ok ? `<b>Kept</b>, under your account, as issue ${(await reply.clone().json()).issue} of the benchmark's repository. <a href="#/contribute">What was brought, and where each stands</a>.` : esc((await reply.json()).error ?? "Not kept.");
-    if (reply.ok) form.reset();
-  } catch { state.textContent = "Not kept: the host did not answer."; }
-}
-// What becomes of a method or a dataset once brought: it is an issue on the benchmark's repository, where the
-// maintainers check that it runs; its results then stand on the site as unofficial, and it is ranked once accepted.
-const STEPS = {proposed: "Brought: the maintainers have not decided yet.", unofficial: "Checked to run; its results are shown, tagged unofficial and ranked nowhere official.",
-               accepted: "Accepted: ranked as every other.", rejected: "Not taken: its issue says why."};
-const NEXT = `<p class="small">What happens next: it opens an issue on the benchmark's repository, where the maintainers check that it runs as every other. Its results then show on the site tagged <b>unofficial</b>, and it is ranked once they accept it.</p>`;
-async function drawEntries() {
-  const host = pick("entries");
-  if (!host) return;
-  const who = await whoami();
-  if (!who) { host.hidden = true; return; }  // a host without accounts keeps no entry
-  let list = null;
-  try { const reply = await fetch("api/entries", {cache: "no-store"}); list = reply.ok ? await reply.json() : null; } catch {}
-  if (!pick("entries")) return;
-  host.innerHTML = !list ? `<p class="small">What was brought cannot be read just now.</p>` : !list.length ? `<div class="teach"><p>Nothing brought yet. <a href="#/submit">Submit</a> a method or a dataset: it is listed here under your account.</p></div>`
-    : scroll(`<thead><tr><th>Account</th><th>What</th><th>Name</th><th>About</th><th>Status</th><th>Since</th></tr></thead><tbody>${list.map(e =>
-      `<tr><td class="name">${esc(e.by)}${tag(e.provider === "hf" ? "Hugging Face" : "GitHub")}</td><td>${esc(e.kind)}</td><td class="name">${esc(e.name)}</td><td class="small wide">${esc(e.about)}</td>`
-      + `<td>${tag(e.status, {accepted: "", rejected: "bad"}[e.status] ?? "warn", STEPS[e.status])} <a class="quiet" href="https://github.com/fideus-labs/fidopt/issues/${e.issue}" rel="noopener">issue ${e.issue}</a></td>`
-      + `<td class="small">${esc(e.at.slice(0, 10))}</td></tr>`).join("")}</tbody>`);
-}
-async function showKey() {
-  try { const {key} = await (await signed("api/key", {})).json(); pick("my-key").textContent = `fidopt login ${key}`; } catch { pick("my-key").textContent = "The key could not be made just now."; }
-}
-// The contributors' board (#/contribute).
-async function drawReaders() {
-  const host = pick("readers");
-  if (!host) return;
-  const board = await readers(), me = reader();
-  if (!pick("readers")) return;
-  host.innerHTML = !board ? `<p class="small">This copy of the site keeps no record of its readers: the board needs a host that does.</p>`
-    : !board.length ? `<div class="teach"><p>Nobody has a point yet. <a href="#/contribute/audit">Audit a truth</a> under your name and you open the board.</p></div>`
-    : scroll(`<thead><tr><th class="c">#</th><th>Contributor</th><th>Level</th><th class="n">Points</th><th class="n">Remarks judged</th><th class="n">Corrections</th><th class="n">Accepted</th>`
-        + `<th class="n">Methods</th><th class="n">Datasets</th></tr></thead><tbody>${board.map((r, i) =>
-      `<tr${r.name === me ? ` class="me"` : ""}><td class="c">${pos(i + 1)}</td><td class="name">${esc(r.name)}${r.provider ? tag(r.provider === "hf" ? "Hugging Face" : "GitHub") : ""}${r.name === me ? tag("you") : ""}</td><td>${levelOf(r.points)[1]}</td>`
-      + `<td class="n"><b>${r.points}</b></td><td class="n">${r.judged}</td><td class="n">${r.proposed}</td><td class="n">${r.accepted}</td><td class="n">${r.methods}</td><td class="n">${r.datasets}</td></tr>`).join("")}</tbody>`);
-}
-// The one page for contributing (#/contribute): the ways in, each with what it earns; how what is brought becomes
-// ranked; FidLab; those who contribute, and the accounts, signed in here; where the details are. A method or a dataset
-// comes through an issue on the repository (.github/ISSUE_TEMPLATE), or from the Submit pages, which open one.
+// The one page for contributing (#/contribute): the ways in; how what is brought becomes ranked; FidLab; where the
+// details are. A method or a dataset comes through an issue on the repository (.github/ISSUE_TEMPLATE).
 const ISSUE = kind => `${LINKS.code}/issues/new?template=${kind}.yml`;
 const DOCS = (page, part = "") => `${LINKS.docs}${page}.html${part && `#${part}`}`;
 const WAYS = [["Bring a method", "A KonfAI app that runs its authors' code at a fixed version: name it in an issue, with its code, its licence and its paper.",
-    `${POINTS.brought} points, ${POINTS.entered} more once on the boards`, `<a class="btn primary" href="${ISSUE("method")}" rel="noopener">Open an issue</a>`],
+    `<a class="btn primary" href="${ISSUE("method")}" rel="noopener">Open an issue</a>`],
   ["Bring a dataset", "Images anyone can get, with what checks a result and a licence that lets others use it: name it in an issue.",
-    `${POINTS.brought} points, ${POINTS.entered} more once in the corpus`, `<a class="btn primary" href="${ISSUE("dataset")}" rel="noopener">Open an issue</a>`],
+    `<a class="btn primary" href="${ISSUE("dataset")}" rel="noopener">Open an issue</a>`],
   ["Audit a truth", "KonfAI Scout, a vision model, flags where a dataset's truth looks wrong. Say whether it is right, then correct the truth: at the bottom of the dataset's page.",
-    `${POINTS.judged} point a remark settled, ${POINTS.proposed} a correction, ${POINTS.accepted} more once accepted`, `<a class="btn" href="#/contribute/audit">Truths to audit</a>`]];
+    `<a class="btn" href="#/contribute/audit">Truths to audit</a>`]];
 // The truths to audit, on #/contribute: the datasets where Scout blames the truth, the most flagged first, then those
 // of a challenge (its organisers' results published beside it). Every other dataset's page ends with its truth too.
 function audits() {
@@ -245,29 +55,20 @@ function audits() {
 }
 const WALLS = ["a protocol frozen before any result", "a noise floor its gains must clear", "independent reviews", "a sandbox without the truth",
   "a person at the gates", "the hidden test cases, read once"];
-pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(part) : banner("", "Contribute", "Bring a method or a dataset, audit the truth results are checked against: each counts, under the same rules for everyone.")
-  + `<div class="wrap scout"><section><div class="ways three">${WAYS.map(([title, what, earns, go]) =>
-      `<div><h3>${title}</h3><p>${what}</p><span class="earns">${earns}</span>${go}</div>`).join("")}</div>
-      <p class="small">Signed in, a method or a dataset can also be <a href="#/submit">brought from the site</a>, which opens its issue for you.</p></section>
+pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(part) : banner("", "Contribute", "Bring a method or a dataset, or audit the truth results are checked against: under the same rules for everyone.")
+  + `<div class="wrap scout"><section><div class="ways three">${WAYS.map(([title, what, go]) =>
+      `<div><h3>${title}</h3><p>${what}</p>${go}</div>`).join("")}</div>
+      <p class="small"><a href="#/submit">What to send</a> with a method or a dataset, and how it is scored.</p></section>
     <section id="audit"><h2>Truths to audit <span class="dim">Where KonfAI Scout flags the truth, the most flagged first, then the challenges' datasets.</span></h2>${audits()}
       <p class="small">Every dataset's page ends with its truth, these and the others: its versions, Scout's remarks to judge, the cases to correct first and the corrections proposed. An accepted correction makes a new version of the truth, and the leaderboard moves to it once the methods are scored on it.</p></section>
     <section><h2>From an issue to the leaderboards <span class="dim">Everything is decided on GitHub, by who maintains the repository.</span></h2><div class="steps">
         <div><b>1 · Brought</b><h3>The issue is open</h3><p>Nothing runs yet. The maintainers read what was brought: the licence of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
         <div><b>2 · Unofficial</b><h3>Checked to run</h3><p>A method is run as every method is, without network and without the annotations. Its results show on the site tagged unofficial, ranked nowhere official.</p></div>
-        <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its licence admits it. An issue closed without that says why.</p></div></div>
-      <div id="entries"><p class="small">Reading…</p></div></section>
+        <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its licence admits it. An issue closed without that says why.</p></div></div></section>
     <section id="fidlab"><div class="two"><div><h2>FidLab <span class="dim">FidLab closes the loop.</span></h2>
         <p>FidLab is an agentic research lab: an agent develops, tunes and reproduces methods under walls it cannot cross. fidopt judges its methods like any other: a pull request adds one, and fidopt runs it on the same test cases and ranks it by the same rules.</p></div>
       <div><h3>The walls</h3>${list(WALLS.map(w => w[0].toUpperCase() + w.slice(1) + "."))}</div></div>
       <h3>What it published</h3>${experimentsTable()}</section>
-    <section><h2>Contributors <span class="dim">The most points first. Sign in to keep yours.</span></h2>
-      <div class="standing" id="standing"></div><div id="readers"><p class="small">Reading…</p></div>
-      <p class="small"><a href="#/me">Your account</a>: your points, your marks and what you brought.</p>
-      ${fold("How points are counted", `<p class="small">${POINTS.judged} point for a remark you settle: Scout is right, nothing is wrong, or the other side is wrong. “Cannot tell” is an honest answer and earns none, and changing an answer earns nothing twice. `
-        + `${POINTS.proposed} points for a correction you propose to a truth, and ${POINTS.accepted} more once it is accepted, its pull request merged on Hugging Face. ${POINTS.brought} points for a method or a dataset you bring, and ${POINTS.entered} more once the benchmark holds it.</p>`
-        + `<p class="small">${LEVELS.slice(1).map(([from, name]) => `<b>${name}</b> from ${from} points`).join(", ")}. A reference reader is offered co-authorship of the benchmark's next paper.</p>`)}</section>
-    <section><h2>Users <span class="dim">The accounts whose command line reports its runs: the most calls first.</span></h2><div id="users"><p class="small">Reading…</p></div>
-      ${fold("What a counted run sends", `<p class="small">After <code>fidopt login KEY</code>, each <code>fidopt run</code>, <code>score</code>, <code>tune</code> and <code>submit</code> tells fidopt.io that it ran: the command, the dataset and the number of cases named. No method, no path, no result. <code>fidopt logout</code> stops it; without a key nothing is sent.</p>`)}</section>
     <section><h2>The details <span class="dim">In the documentation.</span></h2>${list([
       `<a href="${DOCS("contributing", "add-a-method")}" rel="noopener">Add a method</a>: the KonfAI app, its <code>method.json</code>, the checks before a run.`,
       `<a href="${DOCS("contributing", "add-a-dataset")}" rel="noopener">Add a dataset</a>: the descriptor, the licence, the test cases.`,
@@ -359,11 +160,11 @@ let scoped = null;  // [kind, name]
 const SIDES = {method: (r, name) => base(r.result.method) === name && !blamesReference(r.remark),
                dataset: (r, name) => r.result.dataset === name && blamesReference(r.remark)};
 const pool = () => scoped ? REMARKS.filter(r => SIDES[scoped[0]](r, scoped[1])) : [];
-// The card to judge them, and where the reader stands; nothing where Scout wrote none.
+// The card to judge them; nothing where Scout wrote none.
 function judgeHere(kind, name) {
   scoped = [kind, name];
   if (judging && !pool().includes(judging)) judging = null;
-  return pool().length ? `<div id="judging">${judgeCard()}</div><div class="standing" id="standing"></div>` : "";
+  return pool().length ? `<div id="judging">${judgeCard()}</div>` : "";
 }
 
 const THUMB = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`
@@ -466,15 +267,13 @@ function versionsOf(name) {
       + `<td>${v.id === current ? tag("current") : ""}${v.id === ranked ? tag("ranked", "good", "The version the leaderboard ranks") : ""}</td></tr>`).join("")}</tbody>`)
     + (ranked && ranked !== current ? `<p class="small">The leaderboard ranks an older version: no method has been scored on the current one yet. It moves once they are.</p>` : "");
 }
-// The remarks a reader's last answer finds the reference at fault for, each with those answers: the host's record
-// (every reader), and this browser's answers where the host holds none. An answer is sent when it is given, so the
-// host's is the newer.
+// The remarks whose last answer finds the reference at fault: this browser's answers, then the host's record, where
+// it keeps one (a local `fidopt site --serve`). An answer is sent when it is given, so the host's is the newer.
 async function faulted() {
   const answers = new Map();
-  for (const v of [...Object.entries(votes()).map(([remark, vote]) => ({remark, vote, by: reader()})), ...(await record("votes.jsonl") ?? [])])
-    if (SAID[v.vote] && !String(v.remark).includes("#")) answers.set(`${v.by}|${v.remark}`, v);
-  return new Map(Object.entries(Object.groupBy([...answers.values()].filter(v => { const r = REMARKS.find(x => x.id === v.remark);
-    return r && faultsReference(r.remark, v.vote); }), v => v.remark)));
+  for (const v of [...Object.entries(votes()).map(([remark, vote]) => ({remark, vote})), ...(await record("votes.jsonl") ?? [])])
+    if (SAID[v.vote] && !String(v.remark).includes("#")) answers.set(v.remark, v.vote);
+  return new Set([...answers].filter(([id, vote]) => { const r = REMARKS.find(x => x.id === id); return r && faultsReference(r.remark, vote); }).map(([id]) => id));
 }
 // The whole case of the remark on the card, in the site's viewer (viewer.js: NiiVue), three planes to walk through,
 // opened on the remark's place. Blind: the dialog shows the images and nothing of whose they are. The files come from
@@ -511,15 +310,15 @@ async function openWhole() {
 // Enter moves on.
 function vote(answer) {
   if (!judging || !SAID[answer]) return;
-  const {result, id} = judging, said = votes(), gained = settles(answer) && !settles(said[id]) ? POINTS.judged : 0;
+  const {result, id} = judging, said = votes();
   said[id] = answer;
   keepVotes();
-  sendVote(id, answer).then(drawStanding, drawStanding);
+  sendVote(id, answer).catch(() => {});
   document.querySelectorAll("#judge [data-vote]").forEach(b => { b.classList.toggle("on", b.dataset.vote === answer); b.setAttribute("aria-pressed", b.dataset.vote === answer); });
   document.querySelector("#judge [data-skip]").hidden = true;
   const told = pick("told"), stage = `#/retouch/${esc(result.key)}/${esc(judging.remark.id)}`;
   told.hidden = false;
-  told.innerHTML = `<p>${gained ? `<span class="gain">+${gained} point</span>` : ""}This was <b>${spaced(result.method)}</b> on ${SETS[result.dataset] ? setLink(result.dataset) : esc(result.dataset)}, case ${esc(result.case)}.</p>`
+  told.innerHTML = `<p>This was <b>${spaced(result.method)}</b> on ${SETS[result.dataset] ? setLink(result.dataset) : esc(result.dataset)}, case ${esc(result.case)}.</p>`
     + `<div class="actions"><button class="btn primary" type="button" id="next-remark">Next remark ${KEYCAP("Enter")}</button>`
     + (judging.remark.region ? `<a class="btn" href="${stage}">${result.task === "synthesis" ? "Check the target against the source" : faultsReference(judging.remark, answer) ? "Retouch the reference" : "Open on the workbench"}</a>` : "")
     + `<a class="quiet" href="#/dataset/${esc(result.dataset)}/truth/${esc(slug(result.case))}">or send a corrected file</a></div>`;
@@ -634,7 +433,7 @@ const opened = url => `<b>Opened</b>: ${String(url).startsWith(`${HUB}/`) ? `<a 
   + "The maintainers review it there; no score changes before they accept it.";
 // Without the app's client id (a local build), the reader opens the pull request on Hugging Face: what to upload, where.
 // `files`: the reader's file under the name it is sent by (packaged), the one correction.json lists.
-const byHand = (said, files) => { const pr = correction(said, files, reader());
+const byHand = (said, files) => { const pr = correction(said, files, "");
   return `<p>This copy of the site cannot open it for you: open it on Hugging Face. On <a href="${HUB}/datasets/${CORPUS}/upload/main/${esc(pr.folder)}" rel="noopener">the corpus's upload page</a>, `
     + `upload into <code>${esc(pr.folder)}/</code> your file renamed <code>${Object.keys(files).map(esc).join("</code>, <code>")}</code>, and a <code>correction.json</code> holding this, `
     + `your name on Hugging Face in <code>by</code>, as a pull request titled “${esc(pr.title)}”:</p>${copyable(pr.json)}`; };
@@ -655,7 +454,7 @@ function corrections() {
     const api = `${HUB}/api/datasets/${CORPUS}/discussions`, who = hfSigned();
     const read = async address => { const reply = await fetch(address, {headers: who ? {Authorization: `Bearer ${who.token}`} : {}}); if (!reply.ok) throw new Error(reply.status); return reply.json(); };
     try {
-      // every page of pull requests (fifty a page), so that a reader's credit counts them all; a page that brings none
+      // every page of pull requests (fifty a page), so that none is left out; a page that brings none
       // new ends the reading. ponytail: each read again for its diff; an index of the corrections once they are many
       const pulls = new Map();
       for (let p = 0; ; p++) {
@@ -693,14 +492,14 @@ async function drawCorrections() {
 const SEVERITIES = ["minor", "moderate", "major", "critical"];  // konfai_scout/report.py
 const graver = (a, b) => SEVERITIES.indexOf(b.remark.severity) - SEVERITIES.indexOf(a.remark.severity) || (b.remark.confidence ?? 0) - (a.remark.confidence ?? 0);
 const SEVERE = {critical: "bad", major: "bad", moderate: "warn"};
-function toFix(dataset, moved = new Map()) {
+function toFix(dataset, moved = new Set()) {
   const at = REMARKS.filter(r => r.result.dataset === dataset && (blamesReference(r.remark) || moved.has(r.id)));
   const cases = Object.values(Object.groupBy(at, r => `${r.result.dataset}/${r.result.case}`)).map(list => list.toSorted(graver)).sort((a, b) => graver(a[0], b[0]));
   if (!cases.length) return `<p class="small">No case is known to be wrong here yet: KonfAI Scout has blamed none, and no reader has put a fault on one. Any case can be corrected below.</p>`;
-  const row = list => { const {result, remark} = list[0], region = list.find(r => r.remark.region), readers = new Set(list.flatMap(r => (moved.get(r.id) ?? []).map(v => v.by))).size;
+  const row = list => { const {result, remark} = list[0], region = list.find(r => r.remark.region);
     return `<li><div class="what"><p>${NOUN[result.task] ?? "case"} ${esc(result.case)}<span class="dim">${result.structure ? ` · ${spaced(result.structure)}` : ""}</span></p><p class="said" title="${esc(remark.text)}">${esc(remark.text)}</p>`
       + `<p class="small">${remark.severity ? tag(remark.severity, SEVERE[remark.severity] ?? "") : ""}${remark.confidence != null ? `confidence ${remark.confidence}` : ""}`
-      + `${blamesReference(remark) ? "" : " · Scout blamed the result"}${readers ? ` · ${readers} reader${readers > 1 ? "s" : ""} put the fault on the reference` : ""}</p></div>`
+      + `${blamesReference(remark) ? "" : " · Scout blamed the result"}${list.some(r => moved.has(r.id)) ? " · a reader's answer puts the fault on the reference" : ""}</p></div>`
       + `<div class="acts">${region ? `<a class="chip" href="#/retouch/${esc(region.result.key)}/${esc(region.remark.id)}">Refine it here</a>` : ""}`
       + `<a class="chip" href="#/dataset/${esc(result.dataset)}/truth/${esc(slug(result.case))}">Send a corrected file</a></div></li>`; };
   return `<ol class="fix">${cases.map(row).join("")}</ol>`;

@@ -300,11 +300,14 @@ const pages = {
           <div><h3>A method</h3><p>Results you computed, a KonfAI app, or a container: scored by the same code, on the same cases as every other method.</p><a class="btn primary" href="#/submit/method">Submit a method</a></div>
           <div><h3>A dataset</h3><p>Images anyone can get, with what checks a result and a licence that lets others use it: methods are then ranked on it.</p><a class="btn primary" href="#/submit/dataset">Propose a dataset</a></div>
           <div><h3>A correction</h3><p>A truth a method is scored against, where it is wrong: said in a few words, sent as a file, or drawn again, at the bottom of its dataset's page.</p><a class="btn" href="#/contribute/audit">Truths to audit</a></div>
-        </div></section><section><p class="small">Every one of them stands on the site under the account that brought it. <a href="#/contribute">What each earns, and the contributors' board</a>.</p></section></div>`;
+        </div></section><section><p class="small">A method or a dataset is brought as an issue on the benchmark's repository, and decided there: <a href="#/contribute">from an issue to the leaderboards</a>.</p></section></div>`;
+    // brought as an issue on the repository, from its template (scout.js, ISSUE)
+    const bring = kind => `<section><h2>Bring it <span class="dim">Name it in an issue on the benchmark's repository: the maintainers decide there.</span></h2>`
+      + `<div class="actions"><a class="btn primary" href="${ISSUE(kind)}" rel="noopener">Open an issue</a></div></section>`;
     const tabs = `<nav class="tabs" aria-label="What to submit">${[["method", "A method"], ["dataset", "A dataset"]].map(([to, text]) =>
       `<a href="#/submit/${to}"${what === to ? ` aria-current="page"` : ""}>${text}</a>`).join("")}</nav>`;
     if (what === "dataset") return banner("", "Propose a dataset", "A dataset is what methods are ranked on: its images, what results are checked against, and a licence that lets others use it.", tabs)
-      + `<div class="wrap"><section><h2>Bring it <span class="dim">A dataset stands on the site under the account that brought it.</span></h2><div id="entry" data-kind="dataset"></div></section><div class="steps">
+      + `<div class="wrap">${bring("dataset")}<div class="steps">
         <div><b>1 · What it is</b><h3>Images anyone can get</h3><p>A public dataset of a registration, a segmentation or a synthesis problem, downloadable without a private agreement, with a licence that says what may be done with it. An open licence puts it on the official leaderboards; a restricted one, on the research board only.</p></div>
         <div><b>2 · What checks a result</b><h3>Annotations, and who made them</h3><p>Contours, landmarks or a real target image, and whether people drew or verified them or a program made them. Datasets a program annotated are ranked apart: they favour a method that relies on the same program.</p></div>
         <div><b>3 · Its test cases</b><h3>The official list, or a published draw</h3><p>A challenge's own test list where there is one; a random draw with a published seed elsewhere, the rest kept for development. No image is in two datasets.</p></div></div>
@@ -314,7 +317,7 @@ const pages = {
       <section><h2>What keeps a dataset out</h2>${list(["A licence that forbids redistribution or a public comparison, or none at all.", "Images another dataset of the corpus already holds.",
         "No way to check a result: no annotation, and no program that can make one."])}</section></div>`;
     return banner("", "Submit a method", "Three ways to put a method on the leaderboards. All are scored by the same code, on the same cases.", tabs)
-      + `<div class="wrap"><section><h2>Bring it <span class="dim">A method stands on the boards under the account that brought it.</span></h2><div id="entry" data-kind="method"></div></section><div class="steps">
+      + `<div class="wrap">${bring("method")}<div class="steps">
         <div><b>Route 1 · Results</b><h3>Send what you computed</h3><p>Run your method on the test cases at home and hand over one result per case: a displacement field, a label map or a synthetic image. Accuracy only: time and memory cannot be compared from another machine.</p></div>
         <div><b>Route 2 · KonfAI app</b><h3>Package your method as an app</h3><p>A folder that runs your code at a fixed version: a wrapper, its settings and a short description. The benchmark runs it: accuracy, time and memory, and anyone can run it again with one command.</p></div>
         <div><b>Route 3 · Container</b><h3>Send an image we run</h3><p>For a method whose code is not public. Run by the maintainers on a reference machine, without network and without the annotations. Planned, not open yet.</p></div></div>

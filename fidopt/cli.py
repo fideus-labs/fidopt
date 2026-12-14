@@ -301,10 +301,6 @@ def main() -> None:
     p.add_argument("--serve", type=int, metavar="PORT", help="then serve it on http://127.0.0.1:PORT until interrupted")
     p.add_argument("--assist", metavar="METHOD", help="with --serve: a prompted method that draws from a reader's clicks on the workbench (assist.py)")
 
-    p = commands.add_parser("login", help="Keep the key of your fidopt.io account: your runs are then counted on its users' board (account.py).")
-    p.add_argument("key", help="the key fidopt.io shows once you are signed in there")
-    commands.add_parser("logout", help="Forget that key: nothing is sent to fidopt.io any more.")
-
     p = commands.add_parser("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus's dataset (corrections.py).")
     p.add_argument("--apply", nargs=2, metavar=("PR", "FILE"), help="a pull request's retouch or mask as an image on its case's grid")
     p.add_argument("--truth", type=Path, help="with --apply: the reference a retouch goes into, when its report names none")
@@ -316,15 +312,6 @@ def main() -> None:
             parser.error("--scout scout reads at --scout-depth standard only: Scout's own model was measured there")
         from .scout import config
         scout = config(a.scout, a.scout_allow_cloud, a.scout_depth, a.scout_base_url)
-    if a.command in ("login", "logout", "run", "score", "tune", "submit"):
-        from . import account
-        if a.command == "login":
-            print(f"Kept in {account.login(a.key)}. From now on fidopt.io is told of each run, score, tune and submit: "
-                  "the command, the dataset and the number of cases named, nothing else. fidopt logout forgets the key.")
-        elif a.command == "logout":
-            account.logout()
-        else:
-            account.used(a.command, getattr(a, "dataset", None), len(getattr(a, "case", None) or []) or None)
     if a.command == "datasets":
         from .corpus import descriptor, task
         listed = [{"name": name, "task": task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),

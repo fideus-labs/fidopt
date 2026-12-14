@@ -1,9 +1,6 @@
 // The router: the address after "#/" names a page and what it shows; a page is drawn again only when that changes.
 //   #/TASK[/TRACK|/filter/CHOICE[/WORDS]|/together/D1+D2+…]   #/dataset/NAME[/pairs|/data|/truth[/CASE]]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME[/scout]   #/about[/protocol]   ...
 let drawn = "", from = null;  // `from`: the last page drawn that was not a dataset's, the section a dataset's page lights
-// Back from a sign-in (worker.mjs): the session it signed comes in the address, is kept here, and leaves the address.
-{ const got = new URLSearchParams(location.search).get("session");
-  if (got) { try { localStorage.setItem("fidopt-session", got); } catch {} history.replaceState(null, "", location.pathname + location.hash); } }
 async function route() {
   const [path, board] = decodeURIComponent(location.hash).split("?");
   if (board === "research" || board === "official") RESEARCH = board === "research";  // otherwise the board stays
@@ -36,10 +33,6 @@ async function afterDraw(page, name, part, pair) {
   sortable();
   if (page === "home") drawGrid();
   if (page === "dataset") { drawCorrections(); drawFixFirst(); }
-  if (page === "dataset" || page === "method") drawStanding();
-  if (page === "contribute") { drawStanding(); drawReaders(); drawUsers(); drawEntries(); }
-  if (page === "submit") drawEntry();
-  if (page === "me") drawMe();
   bench = null;
   if (page === "retouch") benchLoad(name, part);
   const find = pick("find");  // the datasets page's search: the cards whose words hold every word typed
@@ -253,8 +246,6 @@ document.addEventListener("click", event => {
     return;
   }
   if (event.target.closest?.("[data-whole]")) return openWhole();
-  if (event.target.id === "sign-out") return signOut();
-  if (event.target.id === "show-key") return showKey();
   if (event.target.id === "hf-sign-in") {  // what is drawn waits in the tab, unless it is too large for it
     if (!benchKeep() && !confirm("What you drew is too large to keep while you sign in with Hugging Face. Leave the page and lose it?")) return;
     return hfSignIn();
@@ -285,8 +276,6 @@ document.addEventListener("change", event => {
 });
 document.addEventListener("submit", event => {
   if (event.target.id === "correction") { event.preventDefault(); sendCorrection(event.target); }
-  if (event.target.id === "reader-form") { event.preventDefault(); keepReader(event.target); }
-  if (event.target.id === "entry-form") { event.preventDefault(); sendEntry(event.target); }
   if (event.target.id === "bench-send") { event.preventDefault(); benchSend(event.target); }
 });
 // The workbench (bench.js): its bar, its questions, its keys.

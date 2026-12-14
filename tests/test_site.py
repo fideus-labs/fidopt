@@ -17,7 +17,7 @@ const [data, ...scripts] = process.argv.slice(1);
 globalThis.document = {getElementById: () => ({textContent: fs.readFileSync(data, "utf8")})};
 for (const file of scripts) vm.runInThisContext(fs.readFileSync(file, "utf8"), {filename: file});
 const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+app+3+ct+lung+open+name"], ["submit"],
-  ["submit", "method"], ["submit", "dataset"], ["contribute"], ["contribute", "audit"], ["me"], ["about"],
+  ["submit", "method"], ["submit", "dataset"], ["contribute"], ["contribute", "audit"], ["about"],
   ...Object.keys(TASKS).map(t => [t]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+CT-CT+thorax+people"], ["registration", "filter", "all+CBCT-CT+thorax+all"],
   ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+MR+head+program"], [t, "filter", "all+nothing+all+all"],
     [t, "together", [...Object.keys(SETS).filter(d => SETS[d].task === t).slice(0, 3), "Nope", Object.keys(SETS)[0]].join("+")], [t, "together"]]),
@@ -489,7 +489,7 @@ const hub = JSON.parse(process.env.FIDOPT_HUB);  // {pulls, diffs}
 globalThis.fetch = async (address, options = {}) => {
   asked.push([String(address), options.headers?.Authorization ?? ""]);
   const url = new URL(address, "https://fidopt.io/"), num = url.pathname.match(/discussions\/(\d+)$/)?.[1];
-  if (url.host !== "huggingface.co") return {ok: false, status: 404};  // a static host: no votes kept, no accounts
+  if (url.host !== "huggingface.co") return {ok: false, status: 404};  // a static host: no votes kept
   if (!url.pathname.endsWith("/discussions") && !num) return {ok: false, status: 404};
   const per = hub.per ?? 50, at = per * (+url.searchParams.get("p") || 0);  // Hugging Face's pages of pull requests
   return num ? json(JSON.stringify({diff: hub.diffs[num].map(([path, text]) => added(path, text)).join("")}))
@@ -500,11 +500,11 @@ const bytes = async commit => ({...commit, files: await Promise.all(commit.files
   const urls = [await openCorrection({dataset: "Set", case: "pair/fixed", structure: "liver_tumour", kind: "retouch", remark: {id: "k1/o001", text: "ask @someone"}, note: "the mass\nis out"},
                                      {"retouch.json": JSON.stringify({shape: [1, 2, 2], start: [3, 4, 5], spacing: [1, 1, 2], key: "k1", remark: "o001"}), "retouch.bin": Uint16Array.from([0, 1024, 1024, 0])}),
                 await openCorrection({dataset: "Set", case: "c2", structure: null, kind: "file", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nifti"])})];
-  const list = await corrections(), board = await readers(), table = correctionsTable(list.filter(c => c.dataset === "Set"));
+  const list = await corrections(), table = correctionsTable(list.filter(c => c.dataset === "Set"));
   const hand = byHand({dataset: "Set", case: "c2", structure: null, kind: "file", what: "labels", note: "wrong"}, {"labels.nii.gz": new Blob(["x"])});
   const named = ["correction.json", "../my labels.nii.gz", ".hidden"].map(packaged);
   vm.runInThisContext("made = null"); globalThis.fetch = async () => ({ok: false, status: 401});
-  console.log(JSON.stringify({opened: await Promise.all(opened.map(bytes)), urls, list, board, table, hand, named, asked, unread: correctionsTable(await corrections())}));
+  console.log(JSON.stringify({opened: await Promise.all(opened.map(bytes)), urls, list, table, hand, named, asked, unread: correctionsTable(await corrections())}));
 })();
 }
 """
@@ -523,8 +523,8 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     """A retouch and an uploaded file each open one commit as a pull request on fideus-labs/fidopt, under the reader's
     token: corrections/<dataset>/<case>/<timestamp>-<reader>/ holds correction.json and the correction, the workbench's
     region as the bytes it holds. The corpus's pull requests that add a correction are listed with their status
-    (open, accepted once merged, not accepted once closed), every page of them, and credit their Hugging Face authors on
-    the readers' board; one that corrects nothing is not listed, and pull requests that cannot be read are said to be so.
+    (open, accepted once merged, not accepted once closed), every page of them, under their Hugging Face authors; one
+    that corrects nothing is not listed, and pull requests that cannot be read are said to be so.
     By hand, the reader is told the exact name to give their file, the one correction.json lists."""
     pulls, diffs = zip(*[correction_pr(9, "merged", "jdoe", "Set", "c1", "the <b>liver</b>"), correction_pr(8, "open", "ann", "Set", "c2", "too short"),
                          correction_pr(7, "closed", "jdoe", "Other", "c9", "off")])
@@ -564,7 +564,6 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     table = seen["table"]
     assert ">accepted<" in table and ">open<" in table and ">not accepted<" not in table and "Other" not in table
     assert 'href="https://huggingface.co/datasets/fideus-labs/fidopt/discussions/9"' in table and "the &lt;b&gt;liver&lt;/b&gt;" in table
-    assert {r["name"]: (r["proposed"], r["accepted"], r["points"]) for r in seen["board"]} == {"jdoe": (2, 1, 30), "ann": (1, 0, 5)}
     pages = [a for a, _ in seen["asked"] if "/discussions?" in a]
     assert pages == [f"https://huggingface.co/api/datasets/fideus-labs/fidopt/discussions?type=pull_request&p={p}" for p in (0, 1)]
     to_hub = [a for a in seen["asked"] if a[0].startswith("https://huggingface.co/")]
@@ -652,14 +651,6 @@ def test_a_retouch_says_the_region_it_was_drawn_on_and_a_sign_in_keeps_it(tmp_pa
     assert seen["said"]["note"] == "the mass is out" and seen["bin"] == [0, 1, 2, 2]  # what was drawn before the sign-in is what is sent
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
-def test_the_accounts_worker_keeps_votes_and_uses_under_a_signed_in_account():
-    """fidopt.io's Worker (web/worker.mjs), without Cloudflare and without a provider: a sign-in with Hugging Face and
-    with GitHub, a forged session refused, a reader's last answer kept, the boards of readers and of users."""
-    done = subprocess.run(["node", "--no-warnings", str(Path(__file__).with_name("worker_check.mjs"))], capture_output=True, text=True)
-    assert done.returncode == 0 and "accounts: ok" in done.stdout, done.stderr[-2000:]
-
-
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the bar")
 def test_the_top_bar_names_five_sections():
     """The bar is the simplest way in: Leaderboards, Datasets, Methods, Contribute, About. Scout's remarks and the
@@ -668,7 +659,7 @@ def test_the_top_bar_names_five_sections():
     five = ["Leaderboards", "Datasets", "Methods", "Contribute", "About"]
     data = json.dumps({"datasets": {}, "tracks": {}, "methods": {}})
     script = 'globalThis.document = {getElementById: () => ({textContent: process.argv[1]})};\n' + "".join(
-        (WEB / name).read_text() for name in ("model.js", "view.js")) + '\nconsole.log(JSON.stringify(["home", "me", "retouch"].map(topnav)));'
+        (WEB / name).read_text() for name in ("model.js", "view.js")) + '\nconsole.log(JSON.stringify(["home", "submit", "retouch"].map(topnav)));'
     drawn = subprocess.run(["node", "-e", script, "--", data], capture_output=True, text=True)
     assert drawn.returncode == 0, drawn.stderr
     for bar in json.loads(drawn.stdout):
