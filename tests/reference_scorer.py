@@ -1,8 +1,8 @@
 """What a displacement field is worth on a case: the same scorer for every method.
 
 Where Learn2Reg defines a label or field metric, it is computed the way the organisers' code does (MDL-UzL/L2R,
-evaluation/): labels warped by nearest neighbour with background outside the moving image, the DeepMind surface
-distances for HD95, and their SDlogJ. A landmark is carried as ITK's DisplacementFieldTransform carries it (linear, from
+evaluation/): labels warped by nearest neighbour with background outside the moving image, and their SDlogJ. HD95 is
+KonfAI's, computed here apart: between the two maps' contours. A landmark is carried as ITK's DisplacementFieldTransform carries it (linear, from
 the voxels around it), where their code reads the field by a cubic B-spline.
 """
 import os
@@ -10,8 +10,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import SimpleITK as sitk
+from scipy import ndimage
 from scipy.ndimage import find_objects
-from surface_distance import metrics as surface
 
 from fidopt import fields, store
 from fidopt.corpus import Case
@@ -76,6 +76,19 @@ def present(labels: np.ndarray) -> set[int]:
     return set(np.flatnonzero(np.bincount(labels.ravel())).tolist()) - {0}
 
 
+def hd95(a: np.ndarray, b: np.ndarray, spacing_zyx) -> float:
+    """KonfAI's HD95 of two masks: each one's contour (its voxels with a face neighbour outside it, the mask padded by
+    one), the distance from every contour voxel of one to the nearest of the other's, both ways; the larger 95th
+    percentile."""
+    def contour(mask: np.ndarray) -> np.ndarray:
+        mask = np.pad(mask, 1)
+        return mask & ~ndimage.binary_erosion(mask, ndimage.generate_binary_structure(mask.ndim, 1))
+
+    ca, cb = contour(a), contour(b)
+    return float(max(np.percentile(ndimage.distance_transform_edt(~cb, sampling=spacing_zyx)[ca], 95),
+                     np.percentile(ndimage.distance_transform_edt(~ca, sampling=spacing_zyx)[cb], 95)))
+
+
 def per_label(fixed: np.ndarray, warped: np.ndarray, spacing_zyx) -> dict[str, list[float]]:
     """{label: [Dice, HD95 in mm]} for every label present in both maps."""
     boxes = [{k + 1: box for k, box in enumerate(find_objects(m)) if box is not None} for m in (fixed, warped)]
@@ -84,7 +97,7 @@ def per_label(fixed: np.ndarray, warped: np.ndarray, spacing_zyx) -> dict[str, l
         # inside the box that holds the label in both maps: the same values as on the whole volume, much sooner
         box = tuple(slice(min(p.start, q.start), max(p.stop, q.stop)) for p, q in zip(boxes[0][label], boxes[1][label]))
         a, b = fixed[box] == label, warped[box] == label
-        distance = surface.compute_robust_hausdorff(surface.compute_surface_distances(a, b, spacing_zyx), 95)
+        distance = hd95(a, b, spacing_zyx)
         return [round(float(2.0 * (a & b).sum() / (a.sum() + b.sum())), 5), round(float(distance), 4)]
 
     labels = sorted(boxes[0].keys() & boxes[1].keys())

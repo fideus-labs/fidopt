@@ -1,13 +1,12 @@
 """The benchmark as a static site: one page that holds everything it shows, and its pages in plain HTML.
 
     fidopt site OUT      writes OUT/index.html, OUT/<route>/index.html, OUT/404.html, OUT/style.css, OUT/logo.svg,
-                         OUT/robots.txt, OUT/sitemap.xml, OUT/llms.txt, OUT/thumbs/<dataset>.webp, and
-                         OUT/previews -> $FIDOPT_PREVIEWS
+                         OUT/logo-dark.svg, OUT/robots.txt, OUT/sitemap.xml, OUT/llms.txt, and OUT/thumbs/<dataset>.webp
 
 The page is the results, the dataset and method descriptors, the machines and the protocol, read from the repository
 at generation time: it is regenerated, never edited. Its sources are in web/: index.html, style.css, and the scripts in
 the order SCRIPTS gives, inlined into the one page. OUT is a whole website for any static host (the routes are in the
-fragment of the address, so it works under any path); `fidopt site OUT --serve 8090` also serves it locally.
+fragment of the address, so it works under any path); `pixi run serve` also serves it locally.
 
 A reader that runs no script (an agent, a crawler) gets the same pages from the server: each page of the app that needs
 no script (PLAIN's, and each leaderboard, dataset and method) is also written at its route, #/dataset/NAME at
@@ -32,13 +31,12 @@ from string import Template
 
 from . import __version__, tables
 from .corpus import REPOSITORY, admitted, apart_reason, datasets, descriptor, task, tracks
-from .run import applies
+from .run import APPS, applies
 
 ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr", "ssim", "seg_dice", "seg_hd95", "seconds", "labels_lost", "error",
-       "built")  # the case's build digest: the viewer draws a stored result of this build only
+       "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
 WEB = Path(__file__).with_name("web")
 SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "app.js")
-OWN = {"fixed", "moving", "labels_fixed", "labels_moving", "points_fixed", "points_moving"}  # a pair's own previews
 SITE = "https://fidopt.io/"  # where wrangler.jsonc serves it: the addresses of the sitemap, robots.txt and llms.txt
 # The app's pages also written plain besides each leaderboard, dataset and method, as (title, what it is).
 PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of problem: align a moving image onto a fixed one."),
@@ -67,24 +65,6 @@ def finite(value):
     return [finite(v) for v in value] if isinstance(value, (list, tuple)) else value
 
 
-def previews(dataset: str) -> dict:
-    """{case: {labels, points, moving, images, methods, carried}} of the preview images kept for the dataset: which
-    images' label maps and landmarks can be drawn, whether there is a "before" image, which methods have an image
-    (a warped or a synthetic one), which a label map (carried by a field, or a segmentation), and all of them."""
-    if not os.environ.get("FIDOPT_PREVIEWS"):
-        return {}
-    root, out = Path(os.environ["FIDOPT_PREVIEWS"]) / dataset, {}
-    for name in descriptor(dataset)["cases"]:
-        files = {p.name[:-7] for p in (root / name.replace("/", "__")).glob("*.nii.gz")}  # a case's folder: its slug
-        if "fixed" in files:
-            carried = {f[7:] for f in files if f.startswith("labels_")} - {"fixed", "moving"}
-            images = sorted(files - OWN - {f"labels_{m}" for m in carried})
-            out[name] = {"labels": [s for s in ("fixed", "moving") if f"labels_{s}" in files],
-                         "points": [s for s in ("fixed", "moving") if f"points_{s}" in files], "moving": "moving" in files,
-                         "images": images, "methods": sorted(set(images) | carried), "carried": sorted(carried)}
-    return out
-
-
 def data() -> dict:
     sets = {}
     methods = sorted(p.parent.name for p in (REPOSITORY / "methods").glob("*/method.json")
@@ -100,7 +80,7 @@ def data() -> dict:
                 entry["official"] = tables.official(name, rows)
             board.append(entry)
         sets[name] = {**{k: v for k, v in info.items() if k != "source"}, "task": task(info), "admitted": admitted(name),
-                      "board": board, "previews": previews(name), "not_applicable": [m for m in methods if not applies(m, name)]}
+                      "board": board, "not_applicable": [m for m in methods if not applies(m, name)]}
         published = REPOSITORY / "datasets" / name / "published.json"  # what the challenge's organisers published
         if published.exists():
             sets[name]["published"] = json.loads(published.read_text())
@@ -113,7 +93,7 @@ def data() -> dict:
                     for m in methods for info in [json.loads((REPOSITORY / "methods" / m / "method.json").read_text())]},
         "machines": {p.parent.name: json.loads(p.read_text()) for p in sorted((REPOSITORY / "results").glob("*/machine.json"))},
         "screening": json.loads((REPOSITORY / "datasets" / "screening.json").read_text()),
-        "tools": json.loads((REPOSITORY / "datasets" / "truth_tools.json").read_text()), "thumbs": [],
+        "tools": json.loads((REPOSITORY / "datasets" / "truth_tools.json").read_text()), "thumbs": [], "apps": APPS,
         "protocol": (REPOSITORY / "PROTOCOL.md").read_text()})
 
 
@@ -247,9 +227,6 @@ def build(out: Path) -> Path:
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
     (out / "llms.txt").write_text(llms(content, sections))
     shutil.copy(WEB / "style.css", out / "style.css")
-    shutil.copy(REPOSITORY / "docs" / "logo.svg", out / "logo.svg")
-    link = out / "previews"
-    if os.environ.get("FIDOPT_PREVIEWS") and (link.is_symlink() or not link.exists()):  # a link to a moved folder too
-        link.unlink(missing_ok=True)
-        link.symlink_to(Path(os.environ["FIDOPT_PREVIEWS"]).resolve(), target_is_directory=True)
+    for logo in ("logo.svg", "logo-dark.svg"):
+        shutil.copy(REPOSITORY / "docs" / logo, out / logo)
     return out / "index.html"

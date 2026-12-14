@@ -1,5 +1,5 @@
 """fidopt compare's measures and fidopt check-app's readings, without the corpus and without a GPU:
-`python tests/test_compare.py` or pytest."""
+`python -m pytest tests/test_compare.py`."""
 import contextlib
 import io
 import json
@@ -214,7 +214,7 @@ def test_a_compiled_app_hands_the_compiler_its_extension():
             with mock.patch.dict(os.environ, environ):
                 assert compile_app(source, copy, [Path(f"{tmp}/image.mha")]).returncode == 0
             given = json.loads((copy / "prediction.json").read_text())
-            assert given == ({"extension": str(copy.resolve() / wasm)} if wasm else {})
+            assert given == {"extension": str(copy.resolve() / wasm) if wasm else None}
 
 
 def test_a_refused_compile_says_why_and_what_to_do():
@@ -238,10 +238,3 @@ stages outside OP_MAP: model:LungPostprocess
 def test_the_settings_of_konfai_apps_arguments():
     assert settings_of("--tta 3 --set sigma=0.55 --set=a.b=1") == ["sigma=0.55", "a.b=1"]
     assert settings_of("") == []
-
-
-if __name__ == "__main__":
-    for name, test in list(globals().items()):
-        if name.startswith("test_"):
-            test()
-    print("OK")

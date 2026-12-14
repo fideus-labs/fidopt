@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.svg" width="180" alt="fidopt logo: lungs carried by a breathing deformation, in a graduated dial">
+  <img src="docs/logo.svg" width="180" alt="fidopt logo">
 </p>
 
 <h1 align="center">fidopt</h1>
@@ -7,13 +7,14 @@
 <p align="center">
   <b>A frictionless research exchange for biomedical imaging.</b><br>
   Tune your registration, segmentation or synthesis method, or find the very best analysis method for your datasets.<br>
-  Run it yourself, or let your agent query it.
+  Run it yourself, or let your agent query it.<br>
+  The boards: <a href="https://fidopt.io">fidopt.io</a> · the documentation: <a href="https://docs.fidopt.io">docs.fidopt.io</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/fideus-labs/fidopt/actions/workflows/tests.yml"><img src="https://github.com/fideus-labs/fidopt/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
-  <img src="https://img.shields.io/badge/datasets-311-3d6bff" alt="311 datasets">
-  <img src="https://img.shields.io/badge/test%20cases-3353-3d6bff" alt="3353 test cases">
+  <img src="https://img.shields.io/badge/datasets-415-3d6bff" alt="415 datasets">
+  <img src="https://img.shields.io/badge/test%20cases-7725-3d6bff" alt="7725 test cases">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-0e1a42" alt="Apache 2.0"></a>
 </p>
 
@@ -53,32 +54,35 @@ practices in one place: a corpus built once, every method's code at a pinned ver
 challenges that do not close, with one scorer and public leaderboards. It takes the whole evaluation off your hands and
 keeps it the same for everyone.
 
-- **One corpus, built once.** 311 datasets, 3,353 test cases and 2,960 development cases, with official splits where they exist and a seeded draw
+- **One corpus, built once.** 415 datasets (144 registration, 211 segmentation, 60 synthesis), 7,725 test cases and 5,324 development cases, with official splits where they exist and a seeded draw
   elsewhere, a checksum for every file, no image in two datasets, and every pair aligned the same way for every
   method. You fetch cases; you do not prepare data.
 - **Ground truth made by people.** Every main track is scored on labels or landmarks that experts drew, placed or
   checked. Labels produced by a network, and deformations we made ourselves, are ranked apart and say so.
-- **One evaluation.** The same scorer for every method, computing the Learn2Reg metrics exactly like the organisers'
-  code and checked against their own submissions. You never reimplement a metric.
+- **One evaluation.** The same scorer for every method, computing the Learn2Reg metrics like the organisers' code
+  (PROTOCOL.md says where it differs) and checked against their zero-displacement submission. You never reimplement a
+  metric.
 - **Baselines at their best.** Each baseline runs its authors' code at a pinned version, compared line by line with
   its official configuration, and we tell you where a published setting could not be reproduced. Authors are
   invited to check how their method runs.
-- **A hidden test, an open development set.** Development cases come with their truth, to iterate on as often as you
-  like. Test truth stays on our server; test submissions are scored there, capped and logged.
+- **A test apart, an open development set.** Development cases come with their truth, to iterate on as often as you
+  like. fidopt does not hand out the test truth: a test line comes from our server, which scores an account's
+  submissions on a dataset three times in 30 days at most and logs each one. Most providers publish their truth with their images, so keeping a method
+  off the test cases is, as on any public dataset, its authors' part.
 - **Every number traceable, everything in the open.** A result records the method version, the corpus checksums,
-  the machine and the date; the corpus, the protocol, the evaluation code and the submission log are public.
-  Anything on a leaderboard can be questioned, and reproduced. What stays on our server is the test truth, and
-  whatever would let a method learn a truth rather than the anatomy: how a synthetic deformation is drawn, how a
-  synthesis reference was registered.
+  the machine and the date; the corpus's recipe, the protocol and the evaluation code are in this repository, and
+  every test submission is logged. Anything on a leaderboard can be questioned, and reproduced. What stays on our
+  server is whatever would let a method learn a truth rather than the anatomy: how a synthetic deformation is drawn,
+  how a synthesis reference was registered.
 - **More methods, more datasets.** Since the pipeline is ours, you compare with every baseline on every dataset of
   the corpus in the time it used to take to set up one.
 - **Tuning in plain sight.** Defaults compete with defaults; settings chosen for a task are a separate line, shown
-  next to the board and never ranked with it. Across 311 datasets, how much a method owes to one dataset shows.
+  next to the board and never ranked with it. Across 415 datasets, how much a method owes to one dataset shows.
 - **Methods you can reuse.** A method on the official board is a KonfAI app, published with its line: see below.
 
 Not all the friction is gone. Each dataset keeps its provider's licence and access terms; the test truth stays hidden,
 so that the test remains a test; and the package, the corpus's Hugging Face copy and the app repositories are private
-for now, so there is no public way to submit yet.
+for now, so there is no public way to submit yet. The published boards are at [fidopt.io](https://fidopt.io).
 
 ## Three tasks, one set of contracts
 
@@ -167,20 +171,17 @@ generic 2D registration problems and ranked apart.
 
 ## The baselines
 
-| Method | Kind | Runs on | KonfAI app |
+| Method | Kind | Runs on | Line on the boards (KonfAI app) |
 |---|---|---|---|
-| [ANTs](https://github.com/ANTsX/ANTs) SyN | classical | CPU | `ANTs_SyN` |
-| [NiftyReg](https://github.com/KCL-BMEIS/niftyreg) | classical | CPU | `NiftyReg` |
-| [elastix](https://github.com/SuperElastix/elastix) B-spline | classical | CPU | `Elastix_BSpline` |
-| [FireANTs](https://github.com/rohitrango/FireANTs) greedy, the tutorial's settings | classical, GPU-native | GPU | `FireANTs_Greedy` |
-| [deeds](https://github.com/mattiaspaul/deedsBCV) | classical | CPU | `Deeds` |
-| [greedy](https://github.com/pyushkevich/greedy) | classical, one modality | CPU | `Greedy` |
-| [Demons](https://github.com/InsightSoftwareConsortium/SimpleITK-Notebooks) | classical, one modality | CPU | `Demons` |
-| [corrField](https://github.com/multimodallearning/Lung250M-4B) | classical, lungs | GPU | `CorrField` |
-| [ConvexAdam](https://github.com/multimodallearning/convexAdam) | classical | GPU | `ConvexAdam_MIND` |
-| [uniGradICON and multiGradICON](https://github.com/uncbiag/uniGradICON) | learned | GPU | `UniGradICON`, `MultiGradICON` (`--set masks=true` for the lung protocol) |
-| [anatomix](https://github.com/neel-dey/anatomix) + ConvexAdam | learned features | GPU | `Anatomix_ConvexAdam` |
-| [BrainMorph](https://github.com/alanqrwang/brainmorph) | learned, brain MR | GPU | `BrainMorph` |
+| [ANTs](https://github.com/ANTsX/ANTs) SyN | classical | CPU | `ants` (`ANTs_SyN`) |
+| [NiftyReg](https://github.com/KCL-BMEIS/niftyreg) | classical | CPU | `niftyreg` (`NiftyReg`) |
+| [deeds](https://github.com/mattiaspaul/deedsBCV) | classical | CPU | `deeds` (`Deeds`) |
+| [greedy](https://github.com/pyushkevich/greedy) | classical, one modality | CPU | `greedy` (`Greedy`) |
+| [Demons](https://github.com/InsightSoftwareConsortium/SimpleITK-Notebooks) | classical, one modality | CPU | `demons` (`Demons`) |
+| [corrField](https://github.com/multimodallearning/Lung250M-4B) | classical, lungs | GPU | `corrfield` (`CorrField`) |
+| [ConvexAdam](https://github.com/multimodallearning/convexAdam) | classical | GPU | `convexadam_mind` (`ConvexAdam_MIND`) |
+| [uniGradICON and multiGradICON](https://github.com/uncbiag/uniGradICON) | learned | GPU | `unigradicon`, `multigradicon` (`UniGradICON`, `MultiGradICON`); `*_lungmask` with the lung masks |
+| [anatomix](https://github.com/neel-dey/anatomix) + ConvexAdam | learned features | GPU | `anatomix_convexadam` (`Anatomix_ConvexAdam`) |
 
 Each baseline runs as a [KonfAI app](https://huggingface.co/fideus-labs/fidopt-registration): the authors' code at a
 pinned version (the network weights checked against their hash), the settings in its `Prediction.yml`, what runs and
@@ -209,7 +210,9 @@ Synthesis baselines are KonfAI apps as well, run by `fidopt run konfai_synthesis
 A registration app runs like the IMPACT-Reg presets:
 `impact-reg-konfai register ANTs_SyN -f fixed.nii.gz -m moving.nii.gz -o out`, or with konfai-apps alone,
 `konfai-apps infer fideus-labs/fidopt-registration:ANTs_SyN -i fixed.nii.gz -i moving.nii.gz -o out`;
-`fidopt run konfai_app@ANTs_SyN <dataset>` runs one through the benchmark.
+`fidopt run ants <dataset>` runs it through the benchmark with the settings of its `method.json`, as the boards'
+line `ants`; `fidopt run konfai_app@ANTs_SyN <dataset>` runs the bare app, a line of its own, shown apart: the runner does not
+vouch for an app's licence.
 
 ## Quick start
 
@@ -221,13 +224,13 @@ fidopt verify                           # checks the corpus against the reposito
 
 methods/konfai_app/setup.sh             # KonfAI and konfai-apps, which run every app (outside `pixi shell`)
 methods/konfai_app/venv/bin/konfai-apps infer fideus-labs/fidopt-registration:ConvexAdam_MIND -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0
-fidopt run konfai_app@ConvexAdam_MIND L2R_OASIS   # the same app on every test pair, scored
-fidopt table --track lung-ct            # prints a leaderboard
-pixi run serve                          # the leaderboards as a website on :8090, with an image viewer
+fidopt run convexadam_mind L2R_ThoraxCBCT   # the same app on every test pair, scored as the boards' line
+fidopt table L2R_ThoraxCBCT             # its leaderboard, your rows among the published ones (HF_TOKEN)
+pixi run serve                          # the leaderboards as a website on :8090, its viewer given a Hugging Face token
 ```
 
-Already have results? `fidopt score my_method Lung250M --outputs /path/to/fields` scores them directly: fields, label
-maps or synthetic images, one file a case (CONTRIBUTING.md).
+Already have results? `fidopt score my_method L2R_ThoraxCBCT --dev --outputs /path/to/fields` scores them on the
+development cases: fields, label maps or synthetic images, one file a case (CONTRIBUTING.md).
 The rules behind every number are in [PROTOCOL.md](PROTOCOL.md).
 
 ## Get involved
@@ -243,8 +246,7 @@ The rules behind every number are in [PROTOCOL.md](PROTOCOL.md).
 ## Acknowledgements
 
 This benchmark stands on the work of the teams who released the datasets and the methods it uses, credited in each
-`datasets/<name>/dataset.json` and `methods/<name>/method.json`, and on the Learn2Reg organisers' evaluation code. The
-logo draws the lungs of a Lung-DIR-QA scan (CC BY 4.0).
+`datasets/<name>/dataset.json` and `methods/<name>/method.json`, and on the Learn2Reg organisers' evaluation code.
 
 ## Status and licence
 
