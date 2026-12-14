@@ -157,7 +157,7 @@ with `counts.json`, the report exported at the `counts` level: the verdict and t
 and severity, the only part of a test case's inspection that may leave the machine. The rows and the published scores
 do not change, and `fidopt publish` never sends a report. `--scout scout` reads with Scout's own model on this machine,
 on the GPU of the run, which needs 24 GB, served by vLLM, which must be on the `PATH` (`uv tool install vllm==0.33.0`,
-in an environment of its own); images leave the machine only under `--scout-allow-cloud`;
+in an environment of its own), and reads at the `standard` depth only; images leave the machine only under `--scout-allow-cloud`;
 `--scout openai --scout-base-url http://localhost:11434/v1` uses a local model of yours, `--scout mock` runs the loop
 with no model at all. `--scout-depth quick`, `standard` or `deep` sets how far an inspection looks.
 
