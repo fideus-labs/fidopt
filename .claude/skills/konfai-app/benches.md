@@ -92,18 +92,17 @@ over 10 GB of RAM at a 512 x 512 plane); grow the plane once too.
 
 A browser runs the Burn backend: each model's ONNX is imported by burn-onnx when the runtime is built, then cubecl's
 kernels run it on WebGPU in wasm32. `--backend burn-wgpu` runs the same import and kernels on the native GPU: the
-bench of every app; one browser run proves the wasm path. Scripts and the page's capabilities (`page.json`):
-`<private>`.
+bench of every app; one browser run proves the wasm path.
 
 1. **Build a runner** with the app's models baked, in a worktree and a target directory of your own: compile the
    programs (`fidopt.compare.compile_edge`, byte for byte what `compare --edge` compiles), stage them
    (`konfai-edge/scripts/engine_dir.py stage <prediction.json> <App> --models konfai-edge/models --out staged`: each
    model as `<App>_<stem>.onnx`, so several apps share a build), `cargo build --config forks.toml --release --features
    apps,burn-wgpu,<the readers' feature> --bin konfai-edge-apps --bin konfai-edge-program` (8 min the first time, 2-3
-   after; `cargo check` triages in a minute), then the `.bpk` weights of `target/release/build/konfai-edge-*/out/models`
-   beside the binaries.
+   after; `cargo check` triages in a minute). The weights are safetensors and travel in the compiled program: nothing
+   goes beside the binaries.
 2. **Bench it**: `compare --edge edge-burn.sh --backend burn-wgpu` (the wrapper stages the compiled program as the
-   build named its models and adds `--weights`); again with `--backend "burn-wgpu --precision float32"` when the
+   build named its models); again with `--backend "burn-wgpu --precision float32"` when the
    runner says its models run in F16 (Chrome grants no `shader-f16` here: a browser runs float32).
 3. **No 64-bit tensor**: `grep -c 'DType::I64\|DType::F64' target/release/build/konfai-edge-*/out/models/<App>_*.rs`
    is 0. WGSL has neither, and Vulkan passes them: MONAI_BraTS's channel index and ANTs_Denoise's float64 run natively

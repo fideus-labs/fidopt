@@ -13,7 +13,7 @@ choose settings there. The test cases give one line at the end; never choose any
 git clone https://github.com/fideus-labs/fidopt && cd fidopt
 pixi install                                         # https://pixi.sh; then `pixi shell`, or `pixi run` before each command
 methods/konfai_app/setup.sh                          # KonfAI and konfai-apps, which run every app
-export FIDOPT_DATA=/path/to/test FIDOPT_DEV=/path/to/development
+export FIDOPT_DEV=/path/to/development FIDOPT_WORK=/path/to/scratch   # FIDOPT_WORK: a disk with room, not /tmp
 ```
 
 ## 1. Choose the datasets
@@ -65,7 +65,7 @@ local folder that holds it.
 
 ```bash
 fidopt check <method> --gpu 0                        # its licence, then its convention on a synthetic pair
-fidopt check <method> --on <dataset> <case> --gpu 0  # on a real case: the check of a segmentation or a synthesis
+FIDOPT_DATA=$FIDOPT_DEV fidopt check <method> --on <dataset> <case> --gpu 0  # on a development case: a segmentation's or a synthesis's check
 ```
 
 ## 4. Iterate on the development cases
@@ -82,8 +82,9 @@ field, a label map in the dataset's label ids or a synthetic image, on the case'
 results computed elsewhere"). Its rows go to
 `$FIDOPT_DEV/results/<machine>/`, never among the benchmark's; `--machine <label>` keeps a version as a line of its
 own. To compare settings on one dataset, give each one a variant in `method.json` and run them all; over a family of
-registration datasets (`datasets/families.json`), `fidopt tune <method> --family <family> --try default=
---try fast="iterations=50"` runs each setting and ranks them, an app taking each pair as `--set`.
+registration datasets (`datasets/families.json`), `fidopt tune tries.json --family <family>` runs each setting and
+ranks them, an app taking each pair as `--set`; `tries.json` names them, `{"default": {"method": "<method>"}, "fast":
+{"method": "<method>", "set": ["iterations=50"]}}`.
 `--scout PROVIDER[:MODEL]` adds KonfAI Scout's inspection of each output, the reports beside the rows
 (CONTRIBUTING.md, "Inspect results with KonfAI Scout").
 
@@ -98,6 +99,9 @@ registration datasets (`datasets/families.json`), `fidopt tune <method> --family
 ```bash
 fidopt table <dataset> --json                        # the published lines, with this machine's own rows among them
 ```
+
+The published lines need a Hugging Face token of a Fideus Labs member (`HF_TOKEN`): without it the board holds this
+machine's rows alone, and `fidopt table` exits 1.
 
 The published scores are read from `fideus-labs/fidopt-results`, private for now: without access, the board shows
 only this machine's rows and says so.
