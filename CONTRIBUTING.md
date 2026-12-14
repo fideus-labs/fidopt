@@ -161,6 +161,21 @@ in an environment of its own), and reads at the `standard` depth only; images le
 `--scout openai --scout-base-url http://localhost:11434/v1` uses a local model of yours, `--scout mock` runs the loop
 with no model at all. `--scout-depth quick`, `standard` or `deep` sets how far an inspection looks.
 
+Beside each report, `judge/` holds what a person needs to say whether Scout is right, for every error it stands behind:
+its place drawn three ways with its box, and the region around it at the image's own resolution, drawn by
+`fidopt/scout_readers.py` in the environment that holds Scout, from the files Scout was handed: a test case's without
+its truth, so that none of it shows a test case's reference. `fidopt site OUT
+--inspections --serve PORT` shows them (the local host `--serve` is back for this: the judging and the
+retouching send what a reader does to it): a page where a reader judges one remark at a time without being told whose
+result it is, the reports on each method's and each dataset's page, and a workbench where the region is looked at
+and a reference retouched (a segmentation) or a target marked where it is off its source (a synthesis). What readers
+send is kept under `OUT/`: `votes.jsonl`, and `proposals/` for the corrections. `fidopt proposals OUT` lists them,
+`--settle ID accepted` records a decision and `--write ID FILE` puts a retouch back in its reference as an image on
+the case's grid. That file is a proposal still: the reference, its version and the scores that follow are the
+corpus's. With `--assist METHOD`, a prompted method ("Segmentation from prompts" in `PROTOCOL.md`) draws on the
+workbench from a reader's clicks or from the box of Scout's remark, in the session it is scored in. A build without
+`--inspections`, the one that is published, holds none of this.
+
 ## Score results computed elsewhere
 
 Put one result per case in a folder, named `<case>.nii.gz` (a case `<pair>/<side>` as `<pair>__<side>`): for

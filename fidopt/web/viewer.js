@@ -394,6 +394,14 @@ function scores(dataset, pair, method) {
   }).join("&emsp;");
 }
 
+// What KonfAI Scout wrote on the result on screen, under its scores: its verdict, its conclusion and each error it
+// stands behind, the place of each one click away (a build with --inspections).
+function wrote(dataset, pair, method) {
+  return readBy(dataset, method, pair).map(r => { const errors = r.remarks.filter(o => o.confidence >= 0.5);
+    return `<div class="wrote"><p><b>KonfAI Scout${r.structure ? ` on the ${esc(r.structure.replaceAll("_", " "))}` : ""}</b>${tag((r.verdict ?? "no verdict").replaceAll("_", " "), r.verdict === "defective" ? "bad" : "")} ${esc(r.summary)}</p>`
+      + (errors.length ? `<ul>${errors.map(o => `<li>${tag(o.defect.replaceAll("_", " "))}${tag(o.severity)} ${esc(o.text)}${o.region ? ` <a href="#/retouch/${esc(r.key)}/${esc(o.id)}">Look at the place</a>` : ""}</li>`).join("")}</ul>` : "") + `</div>`; }).join("");
+}
+
 // What the viewer calls the images of each task: the image under everything, the one shown over it before any method,
 // a method's result, and the two label maps it draws.
 const WORDS = {
@@ -413,6 +421,7 @@ async function show() {
   pick("look-next").disabled = look.index === set.cases.length - 1 && at === ORDER.length - 1;
   pick("look-base").textContent = words.base;
   pick("look-row").innerHTML = scores(dataset, pair, wanted);
+  pick("look-scout").innerHTML = wrote(dataset, pair, wanted);
   pick("look-forget").hidden = !hfToken();
   history.replaceState(null, "", viewLink(dataset, pair, wanted));
   if (hfToken()) return showLive(dataset, pair, wanted, words, turn);
@@ -549,5 +558,7 @@ function wireViewer() {
   pick("look-dataset").onchange = event => openViewer(event.target.value, SETS[event.target.value].cases[0]);
   pick("look-close").onclick = () => pick("look").close();
   pick("look-forget").onclick = () => { setToken(""); show(); };
-  pick("look").onclose = () => history.replaceState(null, "", look.origin || "#/");
+  pick("look").onclose = () => { if (!look.left) history.replaceState(null, "", look.origin || "#/"); look.left = false; };
+  // a link of the report under the scores leads to another page: the dialog closes on it, and that address stays
+  pick("look-scout").onclick = event => { if (event.target.closest("a[href^='#/']")) { look.left = true; pick("look").close(); } };
 }

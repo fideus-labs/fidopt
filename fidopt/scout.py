@@ -16,8 +16,10 @@ cases. A test case is inspected on its images and the method's output alone. Sco
 model told neither the case's name nor the method. Each report lands under
 ``results/<machine>/<method>/<dataset>.scout/<case>/`` (report.json, report.md, the evidence) with ``counts.json``,
 its export at the ``counts`` level (the verdict, and the observations counted by kind, defect and severity): of a test
-case's inspection, the only part that may leave this machine. The rows and the published scores are untouched, and
-``fidopt publish`` never sends a report.
+case's inspection, the only part that may leave this machine. Beside them, ``judge/`` holds what a person needs to
+say whether Scout is right (scout_readers.py, run in the same environment as Scout): of a test case, drawn without its
+truth, as Scout saw it. The site shows it in a build made with ``--inspections``. The rows and the published scores are
+untouched, and ``fidopt publish`` never sends a report.
 """
 import json
 import os
@@ -37,6 +39,7 @@ from .tune import pairs_of
 FLAGS = {"-i": ("fixed", "moving", "field", "image", "prediction", "source", "synthetic"),
          "--gt": ("fixed_labels", "moving_labels", "fixed_landmarks", "moving_landmarks", "truth", "target"),
          "--mask": ("fixed_mask", "mask")}
+READERS = Path(__file__).with_name("scout_readers.py")  # a script for Scout's environment, not a module of fidopt's
 
 
 def _tool(variable: str, name: str) -> str:
@@ -138,10 +141,16 @@ def inspect_outputs(dataset: str, outputs: dict[Case, Path], method: str, machin
     def inspected(arguments: list[str]) -> bool:
         return subprocess.run(arguments + named, env=environment).returncode == 0
 
-    def counted(case: Case, truth: bool) -> None:
+    def counted(case: Case, truth: bool, given: dict[str, Path]) -> None:
         counts = folder / case.slug / "counts.json"
         subprocess.run([*scout, "export", str(counts.parent), "--level", "counts", "--out", str(counts)], check=True, stdout=subprocess.DEVNULL)
         print(json.dumps({"scout": case.name, "verdict": json.loads(counts.read_text())["verdict"], "truth": truth}), flush=True)
+        # what a person judges the report with, from the files Scout was handed: a test case's without its truth
+        described = Path(scratch) / f"{case.slug}.case.json"
+        described.write_text(json.dumps({"task": kind, "name": case.name, "inputs": {role: str(path) for role, path in given.items()},
+                                         "labels": info.get("truth", {}).get("labels", {})}))
+        if subprocess.run([scout[0], str(READERS), str(described), str(folder / case.slug)], stdout=subprocess.DEVNULL).returncode:
+            print(f"no reader's view for {case.name} (above): its report and counts are kept", flush=True)  # never costs the inspection
 
     with tempfile.TemporaryDirectory(prefix="fidopt_scout_", dir=os.environ.get("FIDOPT_WORK")) as scratch:
         cases = [(case, truth := developing(case), inputs(kind, case, output, Path(scratch) / case.slug, truth))
@@ -154,7 +163,7 @@ def inspect_outputs(dataset: str, outputs: dict[Case, Path], method: str, machin
                                   *(argument for role, path in given.items() for argument in ("--input", f"{role}={path}"))]):
                     raise SystemExit(failure)
                 shutil.rmtree(folder / case.slug / "work", ignore_errors=True)  # Scout's links to the case's files
-                counted(case, truth)
+                counted(case, truth, given)
             return folder
         groups: dict[tuple[str, ...], list[tuple[Case, bool, dict[str, Path]]]] = {}
         for member in cases:  # the cases given the same files, in one run of the app's inspection
@@ -167,14 +176,14 @@ def inspect_outputs(dataset: str, outputs: dict[Case, Path], method: str, machin
                 for role in (role for role in taken if role in roles):
                     arguments += [flag, *(str(given[role]) for _, _, given in members)]
             done = inspected(arguments)
-            for index, (case, truth, _) in enumerate(members):  # konfai-apps names the cases by their position
+            for index, (case, truth, given) in enumerate(members):  # konfai-apps names the cases by their position
                 report = out / f"P{index:03d}" / "report.json"
                 if not done and not (report.exists() and json.loads(report.read_text()).get("conclusion")):
                     raise SystemExit(failure)  # the cases inspected before the one that failed keep their reports
                 shutil.rmtree(folder / case.slug, ignore_errors=True)
                 folder.mkdir(parents=True, exist_ok=True)
                 shutil.move(out / f"P{index:03d}", folder / case.slug)
-                counted(case, truth)
+                counted(case, truth, given)
             if not done:
                 raise SystemExit(failure)
     return folder

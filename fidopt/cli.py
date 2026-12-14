@@ -293,6 +293,16 @@ def main() -> None:
 
     p = commands.add_parser("site", help="Write the boards as a static site.")
     p.add_argument("out", type=Path, help="the folder to write index.html into")
+    p.add_argument("--serve", type=int, metavar="PORT", help="then serve it on http://127.0.0.1:PORT until interrupted")
+    p.add_argument("--assist", metavar="METHOD", help="with --serve and --inspections: a prompted method that draws from a reader's clicks on the workbench (assist.py)")
+    p.add_argument("--inspections", action="store_true",
+                   help="with KonfAI Scout's reports kept beside the rows and the pages that judge them: a local reading, not a site to publish")
+
+    p = commands.add_parser("proposals", help="What readers proposed for a reference on a served site (proposals.py).")
+    p.add_argument("out", type=Path, help="the folder the site was written into and served from")
+    p.add_argument("--settle", nargs=2, metavar=("ID", "STATUS"), help="a proposal's status: proposed, accepted or rejected")
+    p.add_argument("--write", nargs=2, metavar=("ID", "FILE"), help="a retouch or a mask as an image on its case's grid")
+    p.add_argument("--truth", type=Path, help="with --write: the reference a retouch goes into, when its report names none")
 
     a = parser.parse_args()
     scout = None
@@ -441,7 +451,109 @@ def main() -> None:
         print(publish(drop=a.drop), flush=True)
     elif a.command == "site":
         from .site import build
-        print(build(a.out), flush=True)
+        print(build(a.out, a.inspections, a.assist if a.serve else None), flush=True)
+        if a.serve:
+            import functools
+            import http.server
+            import datetime
+            import re
+            import tempfile
+            import urllib.parse
+
+            assistant = None
+            if a.assist:
+                from .assist import Assistant
+                assistant = Assistant(a.assist, GPU)
+
+            from . import proposals
+
+            class Local(http.server.SimpleHTTPRequestHandler):
+                """The site, and what a reader sends it (web/scout.js): a vote on a remark of Scout, one line of
+                OUT/votes.jsonl; a correction proposed to a case's reference, its file under OUT/proposals/ and one
+                line of OUT/proposals/index.jsonl. A record: proposals.py reads it, settles a proposal and puts a retouch in place."""
+
+                def do_POST(self):
+                    address = urllib.parse.urlparse(self.path)
+
+                    def refused(status: int) -> None:  # said to the page, nothing read further and nothing kept
+                        self.send_response(status)
+                        self.end_headers()
+
+                    length = self.headers.get("Content-Length") or "0"
+                    if not length.isdecimal():  # no length to read by (a negative one would read to the end)
+                        return refused(400)
+                    size = int(length)
+                    if address.path.endswith("/vote"):
+                        if size > 2000:
+                            return refused(413)
+                        try:  # a vote is one JSON object, kept whole on one line or not at all
+                            vote = json.loads(self.rfile.read(size))
+                        except ValueError:
+                            return refused(400)
+                        with (a.out / "votes.jsonl").open("a") as record:
+                            record.write(json.dumps(vote) + "\n")
+                    elif address.path.endswith("/assist"):  # a reader's prompts on a region: the method's mask back
+                        said = {k: v[0] for k, v in urllib.parse.parse_qs(address.query).items()}
+                        name = lambda text: re.sub(r"[^\w]+", "_", text or "")  # a key and a remark's id, no path
+                        region = a.out / "scout" / f"{name(said.get('key'))}-{name(said.get('remark'))}.region"
+                        body = self.rfile.read(min(size, 2 ** 26))
+                        head = int.from_bytes(body[:4], "little")
+                        try:
+                            if not assistant or not region.exists():
+                                raise FileNotFoundError("no assistant on this host" if not assistant else "no such region")
+                            answer, status = assistant.step(region, json.loads(body[4:4 + head]), body[4 + head:]), 200
+                        except Exception as error:  # said to the reader, who goes on by hand
+                            answer, status = str(error)[:300].encode(), 404 if isinstance(error, FileNotFoundError) else 500
+                        self.send_response(status)
+                        self.send_header("Content-Type", "application/octet-stream")
+                        self.send_header("Content-Length", str(len(answer)))
+                        self.end_headers()
+                        return self.wfile.write(answer)
+                    elif address.path.endswith("/proposal") and size > 2 ** 30:
+                        self.send_response(413)  # too large: said as such, so that the page can say it
+                        return self.end_headers()
+                    elif address.path.endswith("/proposal"):
+                        said = {k: v[0] for k, v in urllib.parse.parse_qs(address.query).items()}
+                        safe = lambda text: re.sub(r"[^\w.-]+", "_", text or "").strip(".")[:120] or "_"  # never ".."
+                        stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S")
+                        name = safe(said.get("file")) if said.get("file") and size else None
+                        folder = a.out / "proposals" / safe(said.get("dataset")) / safe(said.get("case"))
+                        folder.mkdir(parents=True, exist_ok=True)
+                        folder = Path(tempfile.mkdtemp(prefix=f"{stamp}-", dir=folder))  # its own, whatever else arrives this second
+                        if name:  # kept as file.bin whatever it was called: this folder is served, and no upload is a page
+                            left = size
+                            with (folder / "file.bin").open("wb") as kept:
+                                while left > 0 and (part := self.rfile.read(min(left, 1 << 20))):
+                                    kept.write(part)
+                                    left -= len(part)
+                            if left:  # the upload stopped short: nothing of it is kept, nothing is recorded
+                                shutil.rmtree(folder)
+                                self.send_response(400)
+                                return self.end_headers()
+                        line = {"id": folder.name, "dataset": said.get("dataset"), "case": said.get("case"), "kind": said.get("kind"),
+                                "note": (said.get("note") or "")[:2000], "by": (said.get("by") or "")[:120],
+                                "file": name, "bytes": size if name else 0, "at": stamp, "status": "proposed"}
+                        proposals.record(a.out, line)
+                    else:
+                        self.send_response(400)
+                        return self.end_headers()
+                    self.send_response(204)
+                    self.end_headers()
+
+            handler = functools.partial(Local, directory=str(a.out))
+            with http.server.ThreadingHTTPServer(("127.0.0.1", a.serve), handler) as server:
+                print(f"http://127.0.0.1:{a.serve}", flush=True)
+                server.serve_forever()
+    elif a.command == "proposals":
+        from . import proposals
+        if a.settle and a.settle[1] not in proposals.STATUS:
+            sys.exit(f"a proposal is {', '.join(proposals.STATUS)}: not {a.settle[1]}")
+        if a.settle:
+            print(json.dumps(proposals.settle(a.out, *a.settle)))
+        if a.write:
+            print(proposals.write(a.out, a.write[0], Path(a.write[1]), a.truth))
+        for line in [] if a.settle or a.write else proposals.listed(a.out):
+            print(json.dumps(line))
     elif a.command == "check":
         from .check import check, check_on
         sys.exit(0 if (check_on(a.method, *a.on, a.gpu) if a.on else check(a.method, a.gpu)) else 1)

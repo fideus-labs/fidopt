@@ -19,6 +19,7 @@ The thumbnails are made by datasets/thumbs.py: those of the openly licensed data
 others in $FIDOPT_WORK/thumbs, for local builds only. Without a thumbnail a dataset's card shows its modalities.
 """
 import datetime
+import hashlib
 import html
 import json
 import math
@@ -30,13 +31,13 @@ from pathlib import Path
 from string import Template
 
 from . import __version__, tables
-from .corpus import REPOSITORY, admitted, apart_reason, datasets, descriptor, task, tracks
+from .corpus import REPOSITORY, admitted, apart_reason, datasets, descriptor, results, task, tracks
 from .run import APPS, applies
 
 ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr", "ssim", "seg_dice", "seg_hd95", "seconds", "labels_lost", "error",
        "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
 WEB = Path(__file__).with_name("web")
-SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "app.js")
+SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "scout.js", "bench.js", "app.js")
 SITE = "https://fidopt.io/"  # where wrangler.jsonc serves it: the addresses of the sitemap, robots.txt and llms.txt
 # The app's pages also written plain besides each leaderboard, dataset and method, as (title, what it is).
 PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of problem: align a moving image onto a fixed one."),
@@ -44,9 +45,9 @@ PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of pro
          "synthesis": ("Synthesis", "Its leaderboards, one per kind of problem: make the image of another modality from a source image."),
          "datasets": ("The datasets", "Every dataset of the corpus by task, kind of image, region and licence, and the public datasets looked at."),
          "methods": ("Methods", "Every method with its version, its licence and the number of datasets it is ranked on."),
-         "submit": ("Submit a method", "The three ways onto the leaderboards (results, a KonfAI app, a container) and what a result is."),
-         "about": ("About", "What the exchange is for and who keeps it, the machines, and the protocol in full: the datasets, the scoring, how each method is run.")}
-PARTS = ("protocol", "machines", "data", "pairs")  # the parts of a page an address can name: #/about/protocol
+         "submit": ("Submit", "A method: the three ways onto the leaderboards (results, a KonfAI app, a container) and what a result is. A dataset: what it needs to rank methods on."),
+         "about": ("About", "What the exchange is for and who keeps it, and the protocol in full: the datasets, the scoring, how each method is run.")}
+PARTS = ("protocol", "data", "pairs")  # the parts of a page an address can name: #/about/protocol
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
 const fs = require("fs"), vm = require("vm"), {data, routes} = JSON.parse(fs.readFileSync(0, "utf8"));
@@ -63,6 +64,50 @@ def finite(value):
     if isinstance(value, dict):
         return {k: finite(v) for k, v in value.items()}
     return [finite(v) for v in value] if isinstance(value, (list, tuple)) else value
+
+
+def keyed(folder: Path) -> str:
+    """A report's key, of its machine, method, dataset and case: two machines' reports of one result stay two."""
+    return hashlib.sha1("/".join(folder.parts[-4:]).encode()).hexdigest()[:10]
+
+
+def inspections(out: Path) -> list:
+    """KonfAI Scout's reports kept beside the rows (scout.py), as the site shows them: a result's verdict, and each
+    error it wrote with the views it cites, copied to OUT/scout/. A report's folder is a case, or a case and one of its
+    structures (``<case>--<structure>``); a key names the result without saying whose it is, for a reader who judges
+    a remark blind."""
+    found = []
+    shutil.rmtree(out / "scout", ignore_errors=True)
+    for path in sorted(results().glob("*/*/*.scout/*/report.json")):
+        report, folder = json.loads(path.read_text()), path.parent
+        method, dataset = folder.parent.parent.name, folder.parent.name[:-6]
+        case, _, structure = folder.name.partition("--")
+        key = keyed(folder)
+        remarks = []
+        for o in report["observations"]:
+            if o["kind"] == "measured_property":
+                continue
+            views = [v for v in o["views"] if (folder / "evidence" / f"{v}.png").exists()][:6]  # what Scout itself looked at
+            for view in views:
+                (out / "scout").mkdir(exist_ok=True)
+                shutil.copy(folder / "evidence" / f"{view}.png", out / "scout" / f"{key}-{view}.png")
+            # the remark's place as a reader needs it (scout_readers.py: judge/, when kept)
+            shown = [p.stem.split("-", 1)[1] for p in (folder / "judge").glob(f"{o['id']}-*.png")]
+            for mode in shown:
+                (out / "scout").mkdir(exist_ok=True)
+                shutil.copy(folder / "judge" / f"{o['id']}-{mode}.png", out / "scout" / f"{key}-{o['id']}-{mode}.png")
+            region = folder / "judge" / f"{o['id']}.region"  # the place itself, for the workbench
+            if region.exists():
+                shutil.copy(region, out / "scout" / f"{key}-{o['id']}.region")
+            remarks.append({"id": o["id"], "text": o["description"], "defect": o["defect"], "severity": o["severity"],
+                            "confidence": o["confidence"], "views": [f"{key}-{v}.png" for v in views],
+                            "judge": {m: f"{key}-{o['id']}-{m}.png" for m in shown}, "region": region.exists()})
+        conclusion = report.get("conclusion") or {}
+        found.append({"key": key, "method": method, "dataset": dataset, "case": case, "task": report["case"]["task"],
+                      "structure": structure or ", ".join((report["case"].get("labels") or {}).values()),
+                      "verdict": conclusion.get("verdict"), "summary": conclusion.get("summary", ""),
+                      "model": report["provider"].get("model"), "remarks": remarks})
+    return found
 
 
 def data() -> dict:
@@ -93,7 +138,7 @@ def data() -> dict:
                     for m in methods for info in [json.loads((REPOSITORY / "methods" / m / "method.json").read_text())]},
         "machines": {p.parent.name: json.loads(p.read_text()) for p in sorted((REPOSITORY / "results").glob("*/machine.json"))},
         "screening": json.loads((REPOSITORY / "datasets" / "screening.json").read_text()),
-        "tools": json.loads((REPOSITORY / "datasets" / "truth_tools.json").read_text()), "thumbs": [], "apps": APPS,
+        "tools": json.loads((REPOSITORY / "datasets" / "truth_tools.json").read_text()), "thumbs": [], "apps": APPS, "scout": [],
         "protocol": (REPOSITORY / "PROTOCOL.md").read_text()})
 
 
@@ -198,7 +243,9 @@ def llms(content: dict, sections: list) -> str:
                       for h, rows in sections))
 
 
-def build(out: Path) -> Path:
+def build(out: Path, scout: bool = False, assist: str | None = None) -> Path:
+    """``scout``: with KonfAI Scout's reports and their views (``inspections``). Off for a site that is published: of a
+    test case's inspection only its counts may leave the machine (CONTRIBUTING.md), and a report holds more."""
     out.mkdir(parents=True, exist_ok=True)
     content = data()
     folders = [REPOSITORY / "docs" / "thumbs"] + ([Path(os.environ["FIDOPT_WORK"]) / "thumbs"] if os.environ.get("FIDOPT_WORK") else [])
@@ -208,6 +255,11 @@ def build(out: Path) -> Path:
         if found:
             shutil.copy(found, out / "thumbs" / f"{name}.webp")
             content["thumbs"].append(name)
+    content["assist"] = assist  # the prompted method the host draws with on the workbench (assist.py), when it has one
+    if scout:
+        content["scout"] = inspections(out)
+    else:
+        shutil.rmtree(out / "scout", ignore_errors=True)  # a folder built with them before holds them no longer
     text, sections = json.dumps(content, separators=(",", ":")), listed(content)
     page = (WEB / "index.html").read_text().replace("/*STYLE*/", (WEB / "style.css").read_text())
     page = page.replace("/*SCRIPT*/", "\n".join((WEB / name).read_text() for name in SCRIPTS)).replace("__INDEX__", index(content, sections))

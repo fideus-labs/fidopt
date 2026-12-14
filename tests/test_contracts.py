@@ -1102,8 +1102,13 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone(tmp_path):
     from fidopt import scout
     handed, able, stop = {}, [True], [None]
 
+    drawn = []  # the cases drawn for a reader after their inspection, with the roles they were drawn from
+
     def runner(arguments, **_):
-        if "export" in arguments:  # python -m konfai_scout.cli export REPORT --level counts --out FILE
+        if arguments[1:2] == [str(scout.READERS)]:  # python scout_readers.py CASE.json REPORT
+            described = json.loads(Path(arguments[2]).read_text())
+            drawn.append((described["name"], set(described["inputs"])))
+        elif "export" in arguments:  # python -m konfai_scout.cli export REPORT --level counts --out FILE
             Path(arguments[-1]).write_text(json.dumps({"level": arguments[arguments.index("--level") + 1], "verdict": "acceptable"}))
         elif arguments[1:4] == ["-m", "konfai_scout.cli", "inspect"]:  # ... --task T --out OUT --input ROLE=FILE ...
             roles = dict(arguments[at + 1].split("=", 1) for at, argument in enumerate(arguments) if argument == "--input")
@@ -1152,6 +1157,8 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone(tmp_path):
                 cases = corpus.cases(dataset, names)
                 done = scout.inspect_outputs(dataset, {case: top / "out.nii.gz" for case in cases}, "m", "box", options, "0")
             assert all(json.loads((done / case.slug / "counts.json").read_text())["level"] == "counts" for case in cases)
+            assert [name for name, _ in drawn[-len(cases):]] == [case.name for case in cases]
+            assert all(not ({"truth", "target", "fixed_labels"} & roles) for name, roles in drawn[-len(cases):] if name.startswith("t1"))  # a test case: no truth
             return dict(handed)
 
         images = {"-i": ["fixed.nii.gz", "moving.nii.gz", "out.nii.gz"]}
@@ -1193,6 +1200,100 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone(tmp_path):
         with mock.patch.object(scout, "app_of", lambda method: None):
             scout.ready("m")  # without an app it goes to Scout's own command line: konfai-apps is not asked
     assert scout.app_of("a_method_that_is_not_one") is None
+
+
+def test_what_a_reader_needs_is_kept_beside_a_report_and_a_retouch_goes_back_in_its_place(tmp_path):
+    """For each error Scout stands behind, scout_readers.py, run where Scout is (the apps' Python), keeps its place
+    drawn three ways and the region around it, as the site's workbench reads it (web/bench.js): a header, the image,
+    the reference's labels, the result's. A retouch of that region, kept as the workbench sends it, is put back in the
+    reference by proposals.write, voxel for voxel."""
+    import gzip
+
+    import pytest
+    import SimpleITK as sitk
+
+    from fidopt import proposals, scout, site
+
+    python = scout._tool("FIDOPT_APP_PYTHON", "python")
+    if not scout._runs((python, "-c", "import konfai_scout.views")):
+        pytest.skip("no KonfAI Scout where the apps run (methods/konfai_app/venv, or FIDOPT_APP_PYTHON)")
+    top = tmp_path
+    truth = np.zeros((30, 40, 50), np.uint16)
+    truth[10:20, 10:30, 10:40] = 1024  # an id past a byte, as a brain atlas has: it must come back whole
+    paths = {}
+    for role, array in (("image", np.random.default_rng(0).normal(0, 50, truth.shape).astype(np.float32)), ("truth", truth),
+                        ("prediction", np.roll(truth, 2, axis=2))):
+        image = sitk.GetImageFromArray(array)
+        image.SetSpacing((1.0, 1.5, 2.0))
+        image.SetOrigin((-10.0, 5.0, 100.0))
+        sitk.WriteImage(image, str(top / f"{role}.nii.gz"))
+        paths[role] = str(top / f"{role}.nii.gz")
+    (top / "case.json").write_text(json.dumps({"task": "segmentation", "name": "c1", "inputs": paths, "labels": {"1024": "liver"}}))
+    report = {"case": {"task": "segmentation", "inputs": {role: {"path": path} for role, path in paths.items()}},
+              "observations": [{"id": "o001", "kind": "suspected_error", "confidence": 0.7, "plane": "axial",
+                                "box_mm": {"min": [0.0, 20.0, 120.0], "max": [30.0, 50.0, 140.0]}},
+                               {"id": "o002", "kind": "suspected_error", "confidence": 0.2, "box_mm": {"min": [0, 20, 120], "max": [30, 50, 140]}}]}
+    kept = top / "results" / "box" / "m" / "Set.scout" / "c1"
+    kept.mkdir(parents=True)
+    (kept / "report.json").write_text(json.dumps(report))
+    drawn = subprocess.run([python, str(scout.READERS), str(top / "case.json"), str(kept)], capture_output=True, text=True, check=True)
+    assert drawn.stdout.split()[-1] == "1"  # the doubt at 0.2 is not asked of a reader
+    assert sorted(p.name for p in (kept / "judge").iterdir()) == ["o001-contours.png", "o001-image.png", "o001-prediction.png", "o001.region"]
+    region = gzip.decompress((kept / "judge" / "o001.region").read_bytes())
+    size = int.from_bytes(region[:4], "little")
+    head, n = json.loads(region[4:4 + size]), None
+    n = int(np.prod(head["shape"]))
+    assert head["labels"] == {"1024": "liver"} and head["result"] and [layer["name"] for layer in head["layers"]] == ["image"]
+    assert len(region) == 4 + size + 2 * n + 2 * n + 2 * n  # the image, then the reference's labels and the result's, 16 bits each
+    place = tuple(slice(start, start + side) for start, side in zip(head["start"], head["shape"]))
+    drawn = np.frombuffer(region, "<u2", n, 4 + size + 2 * n).reshape(head["shape"])
+    assert (drawn == truth[place]).all()
+    retouched = drawn.copy()
+    retouched[0, 0, :5] = 1024
+    changed = int((retouched != drawn).sum())
+    sent = json.dumps({"shape": head["shape"], "start": head["start"], "key": site.keyed(kept), "remark": "o001"}).encode()
+    out = top / "site"
+    (out / "proposals" / "Set" / "c1" / "p1").mkdir(parents=True)
+    (out / "proposals" / "Set" / "c1" / "p1" / "file.bin").write_bytes(len(sent).to_bytes(4, "little") + sent + retouched.tobytes())
+    (out / "proposals" / "index.jsonl").write_text(json.dumps({"id": "p1", "dataset": "Set", "case": "c1", "kind": "retouch", "file": "retouch.bin", "status": "proposed"}) + "\n")
+    with mock.patch.dict(os.environ, {"FIDOPT_RESULTS": str(top / "results")}):
+        written = sitk.ReadImage(str(proposals.write(out, "p1", top / "new.nii.gz")))
+    assert changed and int((sitk.GetArrayFromImage(written) != truth).sum()) == changed
+    assert written.GetSpacing() == (1.0, 1.5, 2.0) and written.GetOrigin() == (-10.0, 5.0, 100.0)
+    assert proposals.settle(out, "p1", "accepted")["status"] == "accepted"
+
+    # the workbench's assistant: a reader's clicks on that region become a step of the prompted contract
+    import types
+    asked = []
+
+    class Session:
+        def __init__(self, *given):
+            pass
+
+        def step(self, message, timeout):
+            asked.append(message)
+            sitk.WriteImage(sitk.Cast(sitk.ReadImage(message["image"]) * 0 + 1, sitk.sitkUInt8), message["out"])
+            return None, 0.0
+
+    prompted = types.ModuleType("fidopt.prompted")
+    prompted.Session = Session
+    with mock.patch.dict(sys.modules, {"fidopt.prompted": prompted}):
+        from fidopt.assist import Assistant
+        clicks = [{"at": [1, 2, 3], "positive": True}, {"at": [4, 5, 6], "positive": False}]
+        mask = Assistant("m").step(kept / "judge" / "o001.region", {"clicks": clicks}, (retouched > 0).astype(np.uint8).tobytes())
+    target = asked[0]["targets"][0]  # (z, y, x) on the workbench, (i, j, k) in the contract; the first click is its point
+    assert target["point"] == [3, 2, 1] and target["clicks"] == [{"at": [6, 5, 4], "positive": False}]
+    assert asked[0]["protocol"] == "click" and asked[0]["previous"] and len(mask) == n and set(mask) == {1}
+    assert sitk.ReadImage(asked[0]["image"]).GetSize() == tuple(head["shape"][::-1])
+
+
+def test_the_region_kept_for_the_workbench_holds_its_remark():
+    """A remark's window, widened by its margin, is cut to the workbench's side around the remark itself: at an edge
+    of the image, where the margin is cut short on one side, the remark stays whole."""
+    from fidopt.scout_readers import _kept
+    assert _kept(slice(10, 120), slice(35, 95), 176) == (10, 120)  # narrow enough: kept whole
+    assert _kept(slice(0, 201), slice(0, 176), 176) == (0, 176) and _kept(slice(199, 400), slice(224, 400), 176) == (224, 400)
+    assert _kept(slice(100, 400), slice(125, 375), 176) == (162, 338)  # a remark wider than the side: its middle
 
 
 def test_a_case_scout_has_not_inspected_is_run_again(tmp_path):

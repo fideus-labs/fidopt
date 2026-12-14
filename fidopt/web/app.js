@@ -1,19 +1,24 @@
 // The router: the address after "#/" names a page and what it shows; a page is drawn again only when that changes.
-//   #/TASK[/TRACK|/filter/CHOICE]   #/dataset/NAME[/pairs|/data]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about[/machines]   ...
-let drawn = "";
-
+//   #/TASK[/TRACK|/filter/CHOICE]   #/dataset/NAME[/pairs|/data]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about[/protocol]   ...
+let drawn = "", from = null;  // `from`: the last page drawn that was not a dataset's, the section a dataset's page lights
 async function route() {
   const [path, board] = decodeURIComponent(location.hash).split("?");
   if (board === "research" || board === "official") RESEARCH = board === "research";  // otherwise the board stays
   const [kind = "", name, part, pair, method] = path.replace(/^#\/?/, "").split("/");
   const page = !kind ? "home" : pages[kind] ? kind : "missing", viewing = part === "view";
   const key = [page, name, viewing ? "" : part, RESEARCH].join("/");
+  if (key !== drawn && bench?.changed && !confirm("Leave the workbench? What you drew has not been sent, and it will be lost.")) {
+    return history.replaceState(null, "", bench.address);  // stay: the address goes back to the workbench's
+  }
   if (key !== drawn) {
     drawn = key;
-    pick("nav").innerHTML = topnav(page);
+    pick("page").innerHTML = pages[page](name, viewing ? undefined : part);
+    // after the page: its links open on the task the page has just entered. A dataset's page is its challenge's
+    // leaderboard, opened from the leaderboards or from the datasets: the bar lights the section it was opened from.
+    if (page !== "dataset") from = page;
+    pick("nav").innerHTML = topnav(page === "dataset" && from === "datasets" ? "datasets" : page);
     pick("nav").classList.remove("open");
     pick("menu").setAttribute("aria-expanded", "false");
-    pick("page").innerHTML = pages[page](name, viewing ? undefined : part);
     window.scrollTo(0, 0);
     afterDraw(page, name, part);
   }
@@ -26,6 +31,9 @@ async function afterDraw(page, name, part) {
   if (at) pick(at)?.scrollIntoView();
   sortable();
   if (page === "home") drawGrid();
+  if (page === "reference") drawProposed();
+  bench = null;
+  if (page === "retouch") benchLoad(name, part);
   const find = pick("find");  // the datasets page's search: the cards whose words hold every word typed
   if (find) find.oninput = () => {
     const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -167,3 +175,42 @@ window.addEventListener("hashchange", route);
 window.addEventListener("resize", drawGrid);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) drawGrid(); });
 route();
+
+// The inspector's pages (scout.js): an answer by its button or its key, the next remark, a view enlarged in place;
+// a reference's case chosen, a correction sent.
+document.addEventListener("click", event => {
+  const b = event.target.closest?.("#judge [data-vote], #judge [data-skip], #judge [data-zoom], #next-remark");
+  if (!b) return;
+  if (b.dataset.vote) vote(b.dataset.vote);
+  else if (b.dataset.zoom != null) { const on = !b.closest("figure").classList.contains("wide");
+    b.closest(".shots").querySelectorAll("figure").forEach(f => f.classList.toggle("wide", on && f === b.closest("figure"))); }
+  else nextRemark("skip" in b.dataset);
+});
+document.addEventListener("keydown", event => {
+  if (!pick("judge") || event.ctrlKey || event.metaKey || event.altKey || event.target.closest("input, textarea, select")) return;
+  const answer = Object.keys(SAID)[+event.key - 1], judged = !pick("told").hidden;
+  if (answer) vote(answer);
+  else if (judged && (event.key === "Enter" || event.key === "ArrowRight") && !event.target.closest("a")) nextRemark();
+  else if (!judged && event.key.toLowerCase() === "s") nextRemark(true);
+  else return;
+  event.preventDefault();
+});
+document.addEventListener("change", event => {
+  if (event.target.id === "ref-dataset") location.hash = `#/reference/${event.target.value}`;
+  if (event.target.id === "ref-case") location.hash = `#/reference/${pick("ref-dataset").value}/${event.target.value}`;
+});
+document.addEventListener("submit", event => {
+  if (event.target.id === "proposal") { event.preventDefault(); propose(event.target); }
+  if (event.target.id === "bench-send") { event.preventDefault(); benchSend(event.target); }
+});
+// The workbench (bench.js): its bar, its questions, its keys.
+document.addEventListener("click", event => { const c = event.target.closest?.("#bench [data-set], #bench [data-ask]"); if (c) (c.dataset.ask ? benchAnswer : benchSet)(c); });
+document.addEventListener("input", event => { if (event.target.dataset?.set && event.target.closest("#bench")) benchSet(event.target); });
+// what was drawn and not sent would be lost with the page: the browser asks first
+window.addEventListener("beforeunload", event => { if (bench?.changed) event.preventDefault(); });
+document.addEventListener("keydown", benchKey);
+document.addEventListener("keyup", event => {
+  if (bench && event.key === " ") bench.space = false;
+  if (bench && event.key.toLowerCase() === "f") { bench.flick = false; benchDraw(); }
+});
+window.addEventListener("resize", () => bench && benchDraw());

@@ -3,8 +3,12 @@ const esc = text => String(text ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "
 const attrs = object => Object.entries(object).filter(([, v]) => v != null && v !== false)
   .map(([k, v]) => v === true ? ` ${k}` : ` ${k}="${esc(v)}"`).join("");
 
-const methodLink = (method, dataset) => method === "identity" ? esc(title(method, dataset))
-  : `<a href="#/method/${esc(base(method))}" title="${esc(title(method))}">${esc(title(method))}</a>`;
+// A method by its name, linked to its page. A model run two ways ("…, the authors' package", "…, KonfAI app") keeps
+// the model as its name and says how it is run in a tag.
+const methodLink = (method, dataset) => { if (method === "identity") return esc(title(method, dataset));
+  const full = title(method), cut = RUNNERS.has(METHODS[base(method)]?.variant) ? full.lastIndexOf(", ") : -1;
+  return `<a href="#/method/${esc(base(method))}" title="${esc(METHODS[base(method)]?.title ?? "")}: ${esc(full)}">${esc(cut < 0 ? full : full.slice(0, cut))}</a>`
+    + (cut < 0 ? "" : tag(full.slice(cut + 2))); };
 const setLink = (dataset, text) => `<a href="#/dataset/${esc(dataset)}">${esc(text ?? SETS[dataset].title)}</a>`;
 // A link that opens the viewer where it is; the address it carries reopens it from anywhere.
 const viewLink = (dataset, pair = SETS[dataset].cases[0], method = "identity") => `#/dataset/${dataset}/view/${pair}/${method}`;
@@ -47,15 +51,29 @@ const KIND = {labels: "contours", landmarks: "landmarks", target: "target image"
 const grades = dataset => Object.entries(SETS[dataset].truth.quality || {}).map(([kind, grade]) =>
   `<span class="gt ${esc(grade)}" title="${esc(SETS[dataset].truth[kind + "_about"] ?? SETS[dataset].truth[kind])}">${KIND[kind] ?? esc(kind)} ${GRADE[grade] ?? esc(grade)}</span>`).join(" ");
 
-// The bar of sections: each task's leaderboards (a dataset's page is its task's), the datasets, the methods, the rules.
-const SECTIONS = [{to: "registration", text: "Leaderboards", here: [...Object.keys(TASKS), "dataset"]},
-  {to: "datasets", text: "Datasets", here: ["datasets"]}, {to: "methods", text: "Methods", here: ["methods", "method"]},
-  {to: "about", text: "About", here: ["about"]}];
-const topnav = page => SECTIONS.map(s => `<a href="#/${s.to}"${s.here.includes(page) ? ` aria-current="page"` : ""}>${s.text}</a>`).join("")
+// The task a reader is in: chosen with the same tabs on the leaderboards, the datasets, the methods and the
+// inspection, and kept from one of these sections to the next, and from one visit to the next. None: every task.
+let inTask = null;
+try { inTask = localStorage.getItem("fidopt-task"); } catch {}
+if (!TASKS[inTask]) inTask = null;
+function enter(task) {
+  inTask = TASKS[task] ? task : null;
+  try { inTask ? localStorage.setItem("fidopt-task", inTask) : localStorage.removeItem("fidopt-task"); } catch {}
+}
+// The bar of sections: each task's leaderboards, the datasets, the methods, the inspection, the rules (a dataset's page
+// lights the leaderboards or the datasets, whichever it was opened from: app.js). A section opens on the task the reader is in.
+const SECTIONS = [{to: () => inTask ?? "registration", text: "Leaderboards", here: [...Object.keys(TASKS), "dataset"]},
+  {to: () => inTask ? `datasets/${inTask}` : "datasets", text: "Datasets", here: ["datasets"]},
+  {to: () => inTask ? `methods/${inTask}` : "methods", text: "Methods", here: ["methods", "method"]},
+  {to: () => inTask ? `scout/${inTask}` : "scout", text: "Inspection", here: ["scout", "reports", "reference", "retouch"]},
+  {to: () => "about", text: "About", here: ["about"]}];
+const topnav = page => SECTIONS.map(s => `<a href="#/${s.to()}"${s.here.includes(page) ? ` aria-current="page"` : ""}>${s.text}</a>`).join("")
   + `<a href="${LINKS.docs}" rel="noopener">Docs</a>`;
-// The three tasks' leaderboards, one tab each, on top of a task's page.
-const taskTabs = task => `<div class="switch tabs">${Object.entries(TASKS).map(([t, text]) =>
-  `<a class="chip${t === task ? " on" : ""}" href="#/${t}"${t === task ? ` aria-current="page"` : ""}>${text}</a>`).join("")}</div>`;
+// The tabs of the three tasks, under a section's title: the same on every section, each with what it holds there.
+// `every` names the tab of all the tasks together, where a section has one (no ranking mixes two tasks).
+const taskTabs = (task, link = t => `#/${t}`, count = null, every = "") => `<nav class="switch tabs" aria-label="Task">${
+  [...(every ? [["all", every]] : []), ...Object.entries(TASKS)].map(([t, text]) =>
+    `<a class="chip${t === task ? " on" : ""}" href="${esc(link(t))}"${t === task ? ` aria-current="page"` : ""}>${text}${count ? `<small>${count(t)}</small>` : ""}</a>`).join("")}</nav>`;
 
 // The corpus by one of its facets: a bar a value, or one stacked bar; every part opens the datasets it counts.
 const TONES = 8;
@@ -95,6 +113,9 @@ function subnav(task, open, dataset) {
 const split = (nav, content) => `<div class="wrap"><div class="split">${nav}<div>${content}</div></div></div>`;
 
 // A note box, folded when it would push the results down.
+// What a page says only when asked: a quiet line that opens. The first sight of a page is what answers its question;
+// how to read it, what its measures are, its finer choices wait here.
+const fold = (summary, body, open = false) => `<details class="more"${open ? " open" : ""}><summary>${summary}</summary><div class="read">${body}</div></details>`;
 const notesBox = (notes, folded) => !notes.length ? "" : folded
   ? `<details class="notes"><summary>Read before comparing (${notes.length})</summary><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>`
   : `<div class="callout"><h2>Read before comparing</h2><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`;

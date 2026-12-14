@@ -201,11 +201,16 @@ const methodsMatching = choice => Object.keys(METHODS).filter(k => k !== "identi
 // Methods: "name" or "name@configuration".
 const base = method => method.split("@")[0];
 const variantOf = method => METHODS[base(method)]?.variants?.[method.split("@")[1]];
+// What a method's variants are (method.json's "variant") where the method is only what runs them: a runner of apps,
+// a library of matchers. There the app, the matcher is the method a reader knows, and gives the name.
+const RUNNERS = new Set(["app", "matcher"]);
 function title(method, dataset) {
   // The reference: the zero field, within one modality the source as given; a segmentation has none, only its truth.
   if (method === "identity") return {synthesis: "Source as given", segmentation: "No method"}[SETS[dataset]?.task] ?? "No registration";
   const name = METHODS[base(method)]?.title ?? base(method);
-  return method.includes("@") ? `${name} · ${variantOf(method)?.title ?? method.split("@")[1]}` : name;
+  if (!method.includes("@")) return name;
+  const variant = variantOf(method)?.title ?? method.split("@")[1];
+  return RUNNERS.has(METHODS[base(method)]?.variant) ? variant : `${name} · ${variant}`;
 }
 
 // A dataset's results.
