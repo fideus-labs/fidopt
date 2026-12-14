@@ -20,7 +20,7 @@ result. Ports so far: the apps of `~/Documents/fidopt-segmentation` and `fidopt-
 | feature | made by | proved by |
 |---|---|---|
 | the authors' result | network + converted weights + built-in stages | `compare` (port level) |
-| any case in 10 GB | no stage holds the whole case, or the case is first resampled to a fixed grid | `compare --streaming`; peak RAM and VRAM under 10 GB on the largest case, and the same peak on it grown twice: memory that grows with the case names the stage that holds it (benches.md) |
+| any case in 10 GB | no stage holds the whole case, or the case is first resampled to a fixed grid | `compare --streaming`; peak RAM and VRAM under 10 GB on the largest case, and the same peak on it grown twice, or grown twice and four times when the plan names no stage that holds the case: memory that grows with the case names the stage that holds it (benches.md) |
 | ensemble, test-time copies | `app.json` `"models"`, `"tta"`; the authors' copies in method.json `"tta"` | `check-app` |
 | evaluation, uncertainty | `Evaluation.yml`, `Uncertainty.yml` | `check-app` |
 | fine-tuning | `Config.yml`, or `app.json` `"no_fine_tune": "<why>"` | `check-app` (one epoch) |

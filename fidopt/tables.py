@@ -225,7 +225,7 @@ def parity(dataset: str, tolerance: float = 1e-4) -> bool:
     info, zero = descriptor(dataset), reference(dataset)
     theirs = json.loads((REPOSITORY / "datasets" / dataset / "official_zero.json").read_text())["cases"]
     passed = len(zero) == len(info["cases"])
-    for metric in ("DSC", "HD95", "TRE", "SDlogJ"):  # the file holds the metrics that are the board's own measurement
+    for metric in ("DSC", "TRE", "SDlogJ"):  # the file's metrics computed as theirs (KonfAI's HD95 is not: PROTOCOL.md)
         pairs = [(official_case(info, zero[c]).get(metric), theirs[c][metric]) for c in info["cases"]
                  if c in zero and metric in theirs.get(c, {})]
         if not pairs:
