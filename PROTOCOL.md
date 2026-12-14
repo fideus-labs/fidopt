@@ -173,14 +173,16 @@ One evaluation for every method, run by KonfAI's evaluator. `evaluation/<task>.y
 truth; a dataset takes the blocks its truth has, filled with the values of its descriptor, and the file KonfAI
 resolves from them is kept with the rows it scored (`scores/evaluations.parquet`, below). Where
 Learn2Reg defines a metric, it is computed like the organisers' code
-([MDL-UzL/L2R](https://github.com/MDL-UzL/L2R), `evaluation/`), except in two places: KonfAI reads the field at a
-landmark linearly, as ITK does, where that code takes a cubic B-spline; and a point mapped up to half a voxel past the
-moving image's last voxel centre takes that voxel's label, as ITK resamples, where that code makes it background.
+([MDL-UzL/L2R](https://github.com/MDL-UzL/L2R), `evaluation/`), except in three places: KonfAI reads the field at a
+landmark linearly, as ITK does, where that code takes a cubic B-spline; a point mapped up to half a voxel past the
+moving image's last voxel centre takes that voxel's label, as ITK resamples, where that code makes it background; and
+HD95 is KonfAI's, the percentiles of the distances between contour voxels, where that code takes `surface-distance`'s,
+weighted by the area of each surface element.
 
 | metric | definition |
 |---|---|
 | Dice | Moving labels warped by nearest neighbour, as ITK resamples: a point mapped more than half a voxel outside the moving image is background. Mean over the labels the descriptor names (`truth.labels`) present in both the fixed and the moving map, as the organisers' code scores. **A label the warp erased counts 0**, otherwise a field that loses structures would be rewarded (`labels_lost` counts them). |
-| HD95 | 95th percentile of the surface distances (DeepMind `surface-distance`), in mm (the dataset's unit on a 2D dataset), mean over the labels the warp kept. |
+| HD95 | KonfAI's `HD95`: the larger of the two 95th percentiles of the distances between the two maps' contours (a label's voxels with a face neighbour outside it), in mm (the dataset's unit on a 2D dataset), mean over the labels the warp kept. |
 | TRE | `‖x + u(x) − y‖` in mm (the dataset's unit on a 2D dataset) over the landmark pairs `(x, y)`, with `u` read at `x` as ITK's `DisplacementFieldTransform` reads it (linear, from the voxels around `x`). Mean and 95th percentile. |
 | rTRE | The TRE over the length of the fixed image's diagonal, as ANHIR relates its landmark errors, without a unit: it compares datasets of other units and sizes. Shown, never ranked: it is the TRE again. |
 | SDlogJ | Standard deviation of `log(clip(det J + 3, 1e-9, 1e9))`, `J` the Jacobian of `x + u(x)`, 2 voxels cropped on each side (the `+ 3` is Learn2Reg's). Also inside the body and inside the fixed mask when there is one. |
@@ -249,9 +251,9 @@ reading of the real image.
 
 **Parity with Learn2Reg.** `fidopt table --parity` compares the zero field on each `L2R_*` dataset with the
 organisers' own zero-displacement submission (`datasets/<name>/official_zero.json`). Every listed metric matches
-within 1e-4. Two leaderboards cannot be fully reproduced from public data, as their descriptors state: ThoraxCBCT
-scores 15 labels, of which 13 are public, and NLST scores landmarks that were not released (the public keypoint TRE
-is reproduced).
+within 1e-4 but HD95, which KonfAI computes its own way (above) and the check leaves out. Two leaderboards cannot be
+fully reproduced from public data, as their descriptors state: ThoraxCBCT scores 15 labels, of which 13 are public,
+and NLST scores landmarks that were not released (the public keypoint TRE is reproduced).
 
 **Next to the challenge's table.** `datasets/<name>/published.json` holds the rows the organisers published, with
 their source. They come from the hidden test set, not the validation pairs scored here, and from entries tuned on the

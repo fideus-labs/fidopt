@@ -18,8 +18,9 @@ field:  # the field's own regularity, whatever the truth: SDlogJ and folds over 
         Otsu: {}
   streamed:
     DVF:
-      ${field_masks}:
-        Jacobian: {whole: "", names: "${field_mask_names}"}
+      ${mask}:  # None: the whole field
+        JacobianLogStd: {offset: 3, margin: 2}  # Learn2Reg's SDlogJ
+        JacobianFolding: {}
 
 labels:  # once per label set: "" the main one, "_<set>" another, shown and never ranked
   groups:
@@ -42,7 +43,7 @@ labels:  # once per label set: "" the main one, "_<set>" another, shown and neve
   whole:
     WARPED_LABELS${set}:
       FIXED_LABELS${set}:
-        HausdorffDistance: {percentile: 95.0, labels: "${labels}"}  # its mean is over the labels the warp kept
+        HD95: {labels: "${labels}"}  # each label's; the row's mean is over the labels the warp kept
         MissingLabels: {labels: "${labels}"}  # those it lost
 
 landmarks:

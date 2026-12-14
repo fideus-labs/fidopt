@@ -20,8 +20,9 @@ dependencies = [
     "dask[array]",
     "ngff-zarr",
     "zarr>=3",
-    # the evaluator: KonfAI with its surface and field criteria (fideus-labs/KonfAI#263: its criteria and evaluation stages), pinned until a release
-    "konfai[imaging] @ git+https://github.com/fideus-labs/KonfAI@607003dbfeb351617b21c83cd690496b1cbe636a",
+    # the evaluator: KonfAI with the criteria of evaluation/*.yml (HD95, JacobianLogStd and JacobianFolding within a mask), at
+    # the commit of main that 1.9.1 will release
+    "konfai[imaging] @ git+https://github.com/fideus-labs/KonfAI@7beb92ef9aec067a72e601d650db3d88256b3575",
     # the inference stage of a synthesis's geometry (KonfAIInference): konfai-apps, at konfai's commit, pinned in
     # [tool.pixi.pypi-dependencies]; these are its dependencies
     "requests",
@@ -43,9 +44,6 @@ server = ["fastapi", "uvicorn"]
 # gone in 1.0), RAR and other archives, VTK meshes, GFF, TIFF and CZI microscopy, GeoTIFF
 prepare = ["nibabel", "openpyxl", "py7zr<1", "libarchive-c", "unrar-cffi", "vtk", "pygff", "tifffile", "imagecodecs",
            "czifile", "rasterio", "pyproj"]
-# KonfAI Scout (fidopt run and tune --scout, scout.py), not on PyPI: the commit of its blind judge and its exports, with
-# the SDKs of its API providers. It installs with a KonfAI at least as recent as itself (the evaluator's pin above is older).
-scout = ["konfai-scout[anthropic,openai] @ git+https://github.com/fideus-labs/KonfAI@dadb377b2c4038e54a1cf45fc52d6605af698881#subdirectory=konfai-scout"]
 
 [project.scripts]
 fidopt = "fidopt.cli:main"
@@ -71,21 +69,19 @@ nodejs = "22.*"
 
 [tool.pixi.pypi-dependencies]
 fidopt = { path = ".", editable = true }
-absl-py = "==2.5.0"
 dask = "==2026.8.0"
 numpy = "==2.5.3"
 psutil = "==7.2.2"
 pyyaml = "==6.0.3"
 scipy = "==1.18.1"
 simpleitk = "==2.5.6"
-surface-distance = { git = "https://github.com/google-deepmind/surface-distance", rev = "1f805cea446805e559badc80dd27f34175e4173d" }
 ngff-zarr = "==0.49.0"
 torch = { version = "==2.14.1", index = "https://download.pytorch.org/whl/cpu" }
 # from the same index: PyPI's torchvision is built for CUDA torch, and its operators do not load on this one
 torchvision = { version = "==0.29.2", index = "https://download.pytorch.org/whl/cpu" }
 zarr = "==3.4.1"
 # KonfAI's apps package, for the inference stage of a synthesis's geometry, at the commit of konfai itself
-konfai-apps = { git = "https://github.com/fideus-labs/KonfAI", rev = "607003dbfeb351617b21c83cd690496b1cbe636a", subdirectory = "konfai-apps" }
+konfai-apps = { git = "https://github.com/fideus-labs/KonfAI", rev = "7beb92ef9aec067a72e601d650db3d88256b3575", subdirectory = "konfai-apps" }
 pyarrow = "==26.0.0"
 segmentation-models-pytorch = "==0.5.0"
 zfpy = "==1.0.1"
