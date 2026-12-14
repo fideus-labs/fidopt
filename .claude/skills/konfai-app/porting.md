@@ -6,8 +6,9 @@
   (SimpleITK), read it back with their reader from bytes (`nib.Nifti1Image.from_bytes`), call their functions. The
   way back too (FastSurfer: mgz → NIfTI → SimpleITK nearest; float32 headers can flip nearest ties).
 - **Orientation**: RAS/LPS/LIA, nibabel (i, j, k) vs ITK (z, y, x); resampled or permuted to the nearest axes.
-  LPS = `Canonical` + `Flip` 1, 2. nnU-Net and TotalSegmentator permute (`as_closest_canonical`): use
-  `Canonical(resample: false)`; plain `Canonical` resamples a tilted CT (6.4 % apart).
+  LPS = `Canonical` + `Flip` 1, 2. nnU-Net, TotalSegmentator (`as_closest_canonical`) and MONAI's `Orientation`
+  permute and flip, never resample: use `Canonical(resample: false)`; plain `Canonical` resamples a tilted CT (6.4 %
+  apart). Bench one tilted case (a straight one with a rotated header will do).
 - **Grid rule** (voxel count and where voxel 0 lands):
   - MONAI: voxel 0's centre kept, `round((n-1) s/s' + 1)`.
   - scipy zoom (TotalSegmentator): corners aligned, `round(n s/s')`, and a float64 cast before it when the authors'
@@ -44,6 +45,7 @@
   conv kernel `permute(4, 3, 0, 1, 2)`; BN eps 1e-3.
 - Mamba's selective scan exports as an associative scan; checkpoint it for fine-tuning.
 - Docstring: weights' URL, hash, licence, training data and its licence.
+- `_load_weights(path)["Model"]` reads a `.safetensors` back, for `convert.py`'s equality check.
 - Authors' NumPy copied into a stage runs on today's NumPy: from 2.4, `a[i] = b[np.where(...)]` (an array of one
   into an element) raises; index by `int(np.where(...)[0][0])`.
 
@@ -64,6 +66,11 @@
 - Two resamplings (TotalSegmentator's zoom, then nnU-Net's), nnU-Net's argmax between their inverses: the zoom's
   inverse at `inverse_interpolation: nearest` commutes with it, so `Argmax` goes in `final_transforms` (lung_nodules:
   0 voxels apart, and it compiles). nnU-Net sizes its grid from the header's exact spacing.
+- MONAI's `KeepLargestConnectedComponent()`: `KeepLargestComponent {per_label: true, connectivity: 26}`. In
+  `final_transforms`, after the inverses, when they only flip, permute or put back what a crop took away (which keep
+  every label's components); an inverse that resamples or cuts a padding away can split or merge them: put it where
+  the authors do, and compare. Of two components of one size KonfAI keeps the first in scan order, MONAI the one its
+  sort puts last.
 - TotalSegmentator sub-tasks: generate the port from `.konfai-app-pilot/tssub/work/gen.py` (one spec per task).
 
 ## Windows, output, streaming
@@ -83,6 +90,13 @@
   `patch_combine: GaussianFloat16` with `full_precision_outputs = True` (0 voxels apart where a float32 sum left a
   structure at Dice 0.978).
 - Labels: `reduction: Vote` after `Argmax`. Output chain: `after_reduction_transforms`, inverses, `final_transforms`.
+- A local filter (non-local means, a blur) streams exactly in windows: `overlap` in voxels (an int; a float is a
+  fraction of the window) at least twice its halo, `patch_combine: Trim`, and a sentinel `pad_value` (-1e38) the
+  network reads as "past the image" to keep the authors' edge rule.
+- A number of the whole case (a maximum, a noise level) reaches the network as a second destination group of the same
+  source, one constant channel: `Clip {min_value: "percentile:100", max_value: max}` for the maximum, `CaseStatistic`
+  for a statistic of a local quantity (its graphs run in float64, on ONNX Runtime only: no web). Never scale the image
+  by it instead when the authors' thresholds are absolute.
 - Streaming: KonfAI sweeps the axis where the window covers the least, and streams only if that is axis 0. Permute
   inside the network, prove it on a case long along axis 0. A network needing every slice of another axis holds the
   whole volume: say it does not stream.
@@ -126,4 +140,6 @@ shapes cost Edge only. numba promotes to float64; `fastremap.renumber` numbers b
 ## Parameter-free export (C)
 
 `t.max()` not `t.amax()`; no boolean `torch.where`; Python loops unroll, keep the graph to hundreds of nodes; export
-and run in ONNX Runtime once before the benches.
+and run in ONNX Runtime once before the benches. Vectorise loops over offsets by chunks, summed in the loop's order
+(`cumsum` on the CPU kept the non-local means ports to the bit; prove it with `compare`). A float64 graph takes its constants as float64 tensors (`torch.full`'s fill rounds to
+float32). ONNX Runtime constant-folds large index tensors of a fixed window (15 GB): build them from small gathers.

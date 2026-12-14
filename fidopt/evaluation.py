@@ -129,10 +129,7 @@ def blocks(dataset: str, cases: list[Case], warped: Path, coarse: bool = False) 
     no case holds would be refused by the evaluator. With ``coarse`` fields (a large dataset: large.py, whose case
     has its fixed image on the field's grid) the labels are warped onto the fixed labels' grid, their level, the field
     read on its own."""
-    masks = {"BODY": "_body"}
-    if any(case.fixed_mask for case in cases):
-        masks["FIXED_MASK"] = "_mask"
-    chosen = [("field", {"field_masks": ";".join(masks), "field_mask_names": list(masks.values())})]
+    chosen = [("field", {"mask": mask}) for mask in ("None", "BODY", *(["FIXED_MASK"] if any(c.fixed_mask for c in cases) else []))]
     sets = ([""] if any(case.labels for case in cases) else []) + [f"_{name}" for case in cases for name in case.other_labels]
     for suffix in dict.fromkeys(sets):
         # onto the field's grid, the fixed image's: a moving map on its own grid is scored there, as the protocol says
@@ -146,6 +143,16 @@ def blocks(dataset: str, cases: list[Case], warped: Path, coarse: bool = False) 
 #: KonfAI's metric key -> the row's key, for the keys that are one number.
 _KEYS = {"MOVED_LANDMARKS:MOVING_LANDMARKS:TRE": "tre", "MOVED_LANDMARKS:MOVING_LANDMARKS:TRE#2": "tre_p95",
          "FIXED_LANDMARKS:MOVING_LANDMARKS:TRE": "tre_before"}
+_FIELD = {"JacobianLogStd": "sdlogj", "JacobianFolding": "folds"}
+_MASKS = {"None": "", "BODY": "_body", "FIXED_MASK": "_mask"}
+
+
+def _kept(distances: dict, lost: int) -> dict:
+    """KonfAI's HD95 of each label, less the ``lost`` labels the output lacks (MissingLabels): KonfAI scores such a
+    label the grid's diagonal, longer than any distance within the grid, so they are the ``lost`` largest. A label
+    lost has no distance and stays out of the mean, as one not produced."""
+    gone = set(sorted(distances, key=distances.get, reverse=True)[:lost])
+    return {label: value for label, value in distances.items() if label not in gone}
 
 
 def rows(report: dict) -> dict[str, dict]:
@@ -163,17 +170,15 @@ def rows(report: dict) -> dict[str, dict]:
             row = out.setdefault(case, {})
             if key in _KEYS:
                 row[_KEYS[key]] = value
-            elif len(parts) == 4 and metric == "Jacobian":
-                row[parts[3]] = value  # sdlogj, folds, sdlogj_body, folds_body, sdlogj_mask, folds_mask
+            elif len(parts) == 3 and metric in _FIELD:
+                row[_FIELD[metric] + _MASKS[parts[1]]] = value  # sdlogj, folds, sdlogj_body, folds_body, sdlogj_mask, folds_mask
             elif len(parts) == 3 and metric == "MissingLabels":
                 row["labels_lost" + suffix] = int(value)
-            elif len(parts) == 3 and metric == "HausdorffDistance":
-                row["hd95" + suffix] = float("nan") if value is None else value
             elif len(parts) == 3 and metric == "Dice":
                 # a null is the evaluator's NaN: a set whose labels the two maps do not share scores nothing
                 row["dice_before" + suffix if output.startswith("UNWARPED") else "dice" + suffix] = float("nan") if value is None else value
                 row.setdefault("per_label" + suffix, {})
-            elif len(parts) == 4 and metric in ("Dice", "HausdorffDistance") and not output.startswith("UNWARPED"):
+            elif len(parts) == 4 and metric in ("Dice", "HD95") and not output.startswith("UNWARPED"):
                 label = parts[3]
                 if value is not None and not np.isnan(value):
                     entry = row.setdefault("per_label" + suffix, {}).setdefault(label, [None, None])
@@ -184,8 +189,11 @@ def rows(report: dict) -> dict[str, dict]:
         for suffix in {k[len("per_label"):] for k in row if k.startswith("per_label")}:
             per_label = row["per_label" + suffix]
             row["labels" + suffix] = sorted(int(k) for k in per_label)
-            row.setdefault("hd95" + suffix, float("nan"))  # a set whose labels the two maps do not share: nothing kept,
-            row.setdefault("labels_lost" + suffix, 0)      # nothing lost
+            row.setdefault("labels_lost" + suffix, 0)  # a set whose labels the two maps do not share: nothing lost
+            kept = _kept({k: v[1] for k, v in per_label.items() if v[1] is not None}, row["labels_lost" + suffix])
+            for label, entry in per_label.items():
+                entry[1] = kept.get(label)
+            row["hd95" + suffix] = float(np.mean(list(kept.values()))) if kept else float("nan")
             row["per_label" + suffix] = {k: [round(v[0], 5) if v[0] is not None else None, round(v[1], 4) if v[1] is not None and np.isfinite(v[1]) else None]
                                          for k, v in sorted(per_label.items(), key=lambda item: int(item[0]))}
     return out
@@ -234,12 +242,12 @@ def rows_segmentation(dataset: str, report: dict, staged: dict[str, dict]) -> di
     for key, values in report["case"].items():
         parts = key.split(":")
         metric = parts[2].partition("#")[0] if len(parts) == 4 else ""  # SurfaceDice#2: the surface Dice at another tolerance
-        if metric not in ("Dice", "HausdorffDistance", "SurfaceDice") or parts[3] not in names:
+        if metric not in ("Dice", "HD95", "SurfaceDice") or parts[3] not in names:
             continue
         for case, value in values.items():
             entry = out.setdefault(case, {"per_structure": {}})["per_structure"].setdefault(names[parts[3]], [None, None, None])
-            if value is not None or entry[("Dice", "HausdorffDistance", "SurfaceDice").index(metric)] is None:
-                entry[("Dice", "HausdorffDistance", "SurfaceDice").index(metric)] = value
+            if value is not None or entry[("Dice", "HD95", "SurfaceDice").index(metric)] is None:
+                entry[("Dice", "HD95", "SurfaceDice").index(metric)] = value
     for case, row in out.items():
         per = row["per_structure"]
         held = {names[str(label)] for label in staged[case]["present"] if str(label) in names}
@@ -249,7 +257,7 @@ def rows_segmentation(dataset: str, report: dict, staged: dict[str, dict]) -> di
             dice, distance, surface = per.get(name, [None, None, None])
             if name in held or name in wrote:  # the evaluator's NaN where the truth has nothing: a false positive at 0
                 scored[name] = [round(dice, 5) if dice is not None and not np.isnan(dice) else 0.0,
-                                round(distance, 4) if distance is not None and np.isfinite(distance) else None,
+                                round(distance, 4) if name in wrote and distance is not None and np.isfinite(distance) else None,
                                 round(surface, 5) if surface is not None and not np.isnan(surface) else 0.0]
         row["per_structure"] = scored
         produced = [n for n in held if scored[n][1] is not None]
@@ -295,7 +303,7 @@ def _konfai(runs, outputs: dict[Case, Path], gpu: str, work: Path) -> tuple[dict
         # each group the criteria read, from the stored group the evaluation makes it from, through its chain; a
         # group without a chain says None: left out, KonfAI would give it its default normalisation
         sources: dict[str, dict] = {}
-        for group in sorted({*metrics, *(part for targets in metrics.values() for target in targets for part in target.split(";"))}):
+        for group in sorted({*metrics, *(part for targets in metrics.values() for target in targets for part in target.split(";"))} - {"None"}):
             stored, chain = next(((s, made[group]) for s, made in groups.items() if group in made), (group, "None"))
             sources.setdefault(stored, {"groups_dest": {}})["groups_dest"][group] = {"transforms": chain}
         config = work / f"{name}.yml"
@@ -357,13 +365,22 @@ def rows_synthesis(dataset: str, report: dict, staged: dict[str, dict]) -> dict[
     """One row per case: ``mae`` in the target's units, ``psnr`` in dB, ``ssim``; with the geometry, ``seg_dice`` and
     ``seg_hd95``, the anatomy segmented on the synthetic image against the real one's, means over its structures."""
     keys = {("SYN", "MAE"): "mae", ("SYN", "PSNR"): "psnr", ("SYN", "SSIM"): "ssim",
-            ("SYN_STRUCTURES", "Dice"): "seg_dice", ("SYN_STRUCTURES", "HausdorffDistance"): "seg_hd95"}
+            ("SYN_STRUCTURES", "Dice"): "seg_dice", ("SYN_STRUCTURES", "MissingLabels"): "lost"}
     out: dict[str, dict] = {}
+    distances: dict[str, dict] = {}
     for key, values in report["case"].items():
         parts = key.split(":")
         if len(parts) == 3 and (parts[0], parts[2]) in keys:
             for case, value in values.items():
                 out.setdefault(case, {})[keys[parts[0], parts[2]]] = value
+        elif len(parts) == 4 and parts[0] == "SYN_STRUCTURES" and parts[2] == "HD95":
+            for case, value in values.items():
+                if value is not None:
+                    distances.setdefault(case, {})[parts[3]] = value
+    for case, row in out.items():
+        if "lost" in row:
+            kept = _kept(distances.get(case, {}), int(row.pop("lost")))
+            row["seg_hd95"] = float(np.mean(list(kept.values()))) if kept else float("nan")
     return out
 
 

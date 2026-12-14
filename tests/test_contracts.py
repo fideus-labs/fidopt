@@ -1092,25 +1092,45 @@ def test_training_takes_no_test_development_held_out_or_avoided_case(tmp_path):
 
 def test_scout_sees_a_test_case_on_its_images_and_the_output_alone(tmp_path):
     """No truth reaches KonfAI Scout for a test case, whatever the case holds on disk; a development case's goes with it
-    (one of its dataset's development pairs, or a case of $FIDOPT_DEV that is not a test case). Each report has its counts
-    beside it. A fake Scout records what it is handed; without Scout, --scout stops before anything runs."""
+    (one of its dataset's development pairs, or a case of $FIDOPT_DEV that is not a test case). The inspection is the
+    method's app's (``konfai-apps inspect``): a fake runner records the files each flag hands it, a case by the folder
+    and the name of its first file; a method without an app goes to Scout's own command line, by its roles. Each report
+    has its counts beside it; an environment without Scout, or a runner that cannot inspect an app, stops --scout before
+    anything runs."""
+    import argparse
     import types
     from fidopt import scout
-    handed = {}
+    handed, able, stop = {}, [True], [None]
 
-    def inspect(case, chosen, out):
-        handed[case.name] = (set(case.inputs), case.evaluation)
-        out.mkdir(parents=True, exist_ok=True)
-        return case
+    def runner(arguments, **_):
+        if "export" in arguments:  # python -m konfai_scout.cli export REPORT --level counts --out FILE
+            Path(arguments[-1]).write_text(json.dumps({"level": arguments[arguments.index("--level") + 1], "verdict": "acceptable"}))
+        elif arguments[1:4] == ["-m", "konfai_scout.cli", "inspect"]:  # ... --task T --out OUT --input ROLE=FILE ...
+            roles = dict(arguments[at + 1].split("=", 1) for at, argument in enumerate(arguments) if argument == "--input")
+            Path(arguments[arguments.index("--out") + 1]).mkdir(parents=True)
+            first = Path(next(iter(roles.values())))
+            handed[f"{first.parent.name}/{first.name}"] = set(roles)
+        elif arguments[1] == "inspect" and "--help" not in arguments:  # konfai-apps inspect APP -o OUT ... FLAG FILES...
+            assert arguments[2] == "repository:App" and arguments[arguments.index("--gpu") + 1] == "0"  # the run's GPU
+            parser = argparse.ArgumentParser()
+            for flag in scout.FLAGS:
+                parser.add_argument(flag, dest=flag, action="append", nargs="+")  # a flag as often as it is given
+            given = {flag: groups for flag, groups in vars(parser.parse_known_args(arguments[3:])[0]).items() if groups}
+            for position, first in enumerate(map(Path, given["-i"][0])):  # the cases pair by position
+                (Path(arguments[arguments.index("-o") + 1]) / f"P{position:03d}").mkdir(parents=True)
+                if stop[0] is not None and position < stop[0]:  # concluded before the case the run fails on
+                    (Path(arguments[arguments.index("-o") + 1]) / f"P{position:03d}" / "report.json").write_text('{"conclusion": {"verdict": "acceptable"}}')
+                files = {flag: [Path(group[position]).name for group in groups] for flag, groups in given.items()}
+                handed[f"{first.parent.name}/{first.name}"] = files | ({"labels": arguments[arguments.index("--labels") + 1]} if "--labels" in arguments else {})
+            if stop[0] is not None:
+                return types.SimpleNamespace(returncode=1)
+        return types.SimpleNamespace(returncode=0 if able[0] else 1)
 
-    fake = types.ModuleType("konfai_scout")
-    fake.InspectionCase = lambda kind, name, inputs, labels, evaluation: types.SimpleNamespace(name=name, inputs=inputs, evaluation=evaluation)
-    fake.inspect, fake.export = inspect, lambda report, level: {"level": level, "verdict": "acceptable", "counts": {}}
-    with mock.patch.dict(sys.modules, konfai_scout=fake), \
+    with mock.patch.object(scout.subprocess, "run", runner), mock.patch.object(scout, "app_of", lambda method: "repository:App"), \
             mock.patch.object(corpus, "REPOSITORY", tmp_path), mock.patch.dict(os.environ, FIDOPT_RESULTS=f"{tmp_path}/results", FIDOPT_WORK=str(tmp_path)):
         top = tmp_path
         for name, info in {"Pairs": {"cases": ["t1"], "development": ["d1"]},
-                           "Organs": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed", "moving"]}},
+                           "Organs": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed", "moving"]}, "truth": {"labels": {"1": "liver"}}},
                            "Synth": {"task": "synthesis", "from": {"dataset": "Pairs", "source": "moving", "target": "fixed"}}}.items():
             (top / "datasets" / name).mkdir(parents=True)
             (top / "datasets" / name / "dataset.json").write_text(json.dumps(info))
@@ -1121,7 +1141,8 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone(tmp_path):
             for name in ("fixed", "moving"):
                 (top / case / "truth" / f"{name}_landmarks.csv").write_text("1,2,3\n")
         (top / "out.nii.gz").touch()
-        rows = {"t1": {"case": "t1", "tre": 1.0}, "d1": {"case": "d1", "tre": 2.0}, "d2": {"case": "d2", "tre": 3.0}}
+        options = scout.config("anthropic:claude-opus-5-5", True, "deep", None)
+        assert options == ["--provider", "anthropic", "--depth", "deep", "--model", "claude-opus-5-5", "--allow-cloud-images"]
 
         def seen(data, dataset, names, dev=True):
             handed.clear()
@@ -1129,27 +1150,49 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone(tmp_path):
                 if not dev:
                     del os.environ["FIDOPT_DEV"]
                 cases = corpus.cases(dataset, names)
-                done = scout.inspect_outputs(dataset, {case: top / "out.nii.gz" for case in cases}, rows, "m", "box", "a config")
+                done = scout.inspect_outputs(dataset, {case: top / "out.nii.gz" for case in cases}, "m", "box", options, "0")
             assert all(json.loads((done / case.slug / "counts.json").read_text())["level"] == "counts" for case in cases)
             return dict(handed)
 
-        images, truth = {"fixed", "moving", "field"}, {"fixed_mask", "fixed_labels", "moving_labels", "fixed_landmarks", "moving_landmarks"}
+        images = {"-i": ["fixed.nii.gz", "moving.nii.gz", "out.nii.gz"]}
+        truth = {"--gt": ["fixed_labels.nii.gz", "moving_labels.nii.gz", "fixed_landmarks.fcsv", "moving_landmarks.fcsv"], "--mask": ["fixed_mask.nii.gz"]}
         for dev in (True, False):  # the development pairs: $FIDOPT_DEV's, or the descriptor's without it
             found = seen("test", "Pairs", ["t1", "d1"], dev)
-            assert found["t1"] == (images, None) and found["d1"] == (images | truth, {"tre": 2.0})
+            assert found == {"t1/fixed.nii.gz": images, "d1/fixed.nii.gz": images | truth}
         found = seen("dev", "Pairs", ["d2", "t1"])
-        assert found["d2"] == (images | truth, {"tre": 3.0}) and found["t1"] == (images, None)
-        found = seen("test", "Organs", ["t1/fixed", "d1/moving"])
-        assert found["t1/fixed"] == ({"image", "prediction"}, None) and found["d1/moving"][0] == {"image", "prediction", "mask", "truth"}
+        assert found == {"d2/fixed.nii.gz": images | truth, "t1/fixed.nii.gz": images}
+        found = seen("test", "Organs", ["t1/fixed", "d1/moving"])  # the output is in the dataset's label ids: its names go with it
+        assert found["t1/fixed.nii.gz"] == {"-i": ["fixed.nii.gz", "out.nii.gz"], "labels": "1=liver"}
+        assert set(found["d1/moving.nii.gz"]) == {"-i", "--gt", "--mask", "labels"}
         found = seen("test", "Synth", ["t1", "d1"])  # the target is the pair's other image, outside truth/: kept out by its role
-        assert found["t1"] == ({"source", "synthetic"}, None) and found["d1"][0] == {"source", "synthetic", "mask", "target"}
+        assert found["t1/moving.nii.gz"] == {"-i": ["moving.nii.gz", "out.nii.gz"]}
+        assert found["d1/moving.nii.gz"] == {"-i": ["moving.nii.gz", "out.nii.gz"], "--gt": ["fixed.nii.gz"], "--mask": ["moving_mask.nii.gz"]}
         assert (top / "results/box/m/Organs.scout/t1__fixed/counts.json").exists()
-    with mock.patch.dict(sys.modules, konfai_scout=None):
+        shutil.rmtree(top / "results/box/m/Organs.scout")
+        stop[0] = 1  # one run for both, failed on the second: the first keeps its report and counts, the second has none
         try:
-            scout.config("mock", False)
-            raise AssertionError("--scout ran without Scout")
-        except SystemExit as stopped:
-            assert ".[scout]" in str(stopped)
+            seen("test", "Organs", ["t1/fixed", "t1/moving"])
+            raise AssertionError("a failed inspection went on")
+        except SystemExit:
+            pass
+        assert (top / "results/box/m/Organs.scout/t1__fixed/counts.json").exists()
+        assert not (top / "results/box/m/Organs.scout/t1__moving").exists()
+        stop[0] = None
+        with mock.patch.object(scout, "app_of", lambda method: None):  # no app: Scout is told the roles itself
+            found = seen("test", "Pairs", ["t1", "d1"])
+        roles = {"fixed", "moving", "field"}
+        assert found == {"t1/fixed.nii.gz": roles, "d1/fixed.nii.gz": roles | {"fixed_mask", "fixed_labels", "moving_labels", "fixed_landmarks", "moving_landmarks"}}
+        scout.ready("m")  # its runner inspects
+        able[0] = False
+        for refused, said in ((lambda: scout.config("mock", False, "standard", None), "konfai-scout"), (lambda: scout.ready("m"), "konfai-apps inspect")):
+            try:
+                refused()
+                raise AssertionError("--scout ran where nothing can inspect")
+            except SystemExit as stopped:
+                assert said in str(stopped)
+        with mock.patch.object(scout, "app_of", lambda method: None):
+            scout.ready("m")  # without an app it goes to Scout's own command line: konfai-apps is not asked
+    assert scout.app_of("a_method_that_is_not_one") is None
 
 
 def test_a_case_scout_has_not_inspected_is_run_again(tmp_path):
@@ -1484,7 +1527,8 @@ def test_the_evaluation_takes_the_blocks_a_truth_allows_and_names_the_rows(tmp_p
     runs = evaluation.blocks("L2R_OASIS", [case], folder / "Warped")  # evaluation/registration.yml, filled
     (metrics, groups), (small, _) = runs["streamed"], runs["whole"]
     assert set(metrics) == {"DVF", "MOVING_LABELS", "UNWARPED_LABELS", "MOVING_LABELS_tumour", "UNWARPED_LABELS_tumour"}
-    assert metrics["DVF"] == {"BODY": {"Jacobian": {"whole": "", "names": ["_body"]}}}  # the body: Otsu's, of the fixed image
+    regularity = {"JacobianLogStd": {"offset": 3, "margin": 2}, "JacobianFolding": {}}  # Learn2Reg's SDlogJ, the folds
+    assert metrics["DVF"] == {"None": regularity, "BODY": regularity}  # the whole field; the body: Otsu's, of the fixed image
     assert groups["FIXED"] == {"BODY": {"Otsu": {}}}
     # a stored map gives the warped one and the "before"; the fixed one keeps the labels both maps hold (Learn2Reg)
     assert set(groups["MOVING_LABELS_tumour"]) == {"MOVING_LABELS_tumour", "UNWARPED_LABELS_tumour"}
@@ -1495,10 +1539,11 @@ def test_the_evaluation_takes_the_blocks_a_truth_allows_and_names_the_rows(tmp_p
     # a dataset without landmarks or masks asks for none: a group no case holds is refused by the evaluator
     assert "MOVED_LANDMARKS" not in small
     report = {"case": {
-        "DVF:ONES;BODY:Jacobian:sdlogj": {"x": 0.1}, "DVF:ONES;BODY:Jacobian:folds_body": {"x": 0.0},
+        "DVF:None:JacobianLogStd": {"x": 0.1}, "DVF:BODY:JacobianFolding": {"x": 0.0},
         "MOVING_LABELS:FIXED_LABELS:Dice": {"x": 0.5}, "MOVING_LABELS:FIXED_LABELS:Dice:1": {"x": 0.5},
-        "WARPED_LABELS:FIXED_LABELS:HausdorffDistance:1": {"x": 2.0}, "WARPED_LABELS:FIXED_LABELS:HausdorffDistance:2": {"x": None},
-        "WARPED_LABELS:FIXED_LABELS:HausdorffDistance": {"x": 2.0}, "WARPED_LABELS:FIXED_LABELS:MissingLabels": {"x": 1.0},
+        # label 2 erased by the warp: KonfAI scores it the grid's diagonal, and its mean takes it in
+        "WARPED_LABELS:FIXED_LABELS:HD95:1": {"x": 2.0}, "WARPED_LABELS:FIXED_LABELS:HD95:2": {"x": 6.93},
+        "WARPED_LABELS:FIXED_LABELS:HD95": {"x": 4.465}, "WARPED_LABELS:FIXED_LABELS:MissingLabels": {"x": 1.0},
         "MOVED_LANDMARKS:MOVING_LANDMARKS:TRE#2": {"x": 1.95},
         "MOVING_LABELS:FIXED_LABELS:Dice:2": {"x": 0.0},
         "UNWARPED_LABELS:FIXED_LABELS:Dice": {"x": 0.4},
@@ -1510,7 +1555,7 @@ def test_the_evaluation_takes_the_blocks_a_truth_allows_and_names_the_rows(tmp_p
     row = evaluation.rows(report)["x"]
     assert row["sdlogj"] == 0.1 and row["folds_body"] == 0.0
     assert row["dice"] == 0.5 and row["dice_before"] == 0.4 and row["dice_tumour"] == 0.9
-    assert row["hd95"] == 2.0 and row["labels_lost"] == 1 and row["labels"] == [1, 2]  # label 2 erased: infinite, left out
+    assert row["hd95"] == 2.0 and row["labels_lost"] == 1 and row["labels"] == [1, 2]  # label 2 erased: no distance, left out
     assert row["per_label"] == {"1": [0.5, 2.0], "2": [0.0, None]}
     assert row["tre"] == 1.5 and row["tre_before"] == 3.0 and row["landmarks"] == 2 and row["tre_p95"] == 1.95
     assert np.isnan(row["dice_empty"]) and row["labels_empty"] == [] and np.isnan(row["hd95_empty"]) and row["labels_lost_empty"] == 0
@@ -1768,7 +1813,7 @@ def test_a_large_case_is_scored_like_score_py_at_its_levels(monkeypatch):
         with contextlib.redirect_stdout(io.StringIO()):  # the row it prints
             row = json.loads(run.run("identity", "Large3D", None, "cpu", "none", 60).read_text())[0]
         assert row["labels_level"] == 1 and row["spacing"] == list(large.grid(case.fixed, -1).spacing)
-        assert row["dice"] == row["dice_before"] and abs(row["tre"] - row["tre_before"]) < 1e-9 and row["sdlogj"] == 0
+        assert row["dice"] == row["dice_before"] and abs(row["tre"] - row["tre_before"]) < 1e-9 and row["sdlogj"] < 1e-7  # KonfAI's rounding of a constant
     with tempfile.TemporaryDirectory() as folder, large_corpus(monkeypatch, Path(folder), label_voxels=2**18):
         labels = np.zeros((1800, 2400), np.uint8)
         labels[300:1200, 400:1500], labels[900:1600, 1300:2200] = 1, 2
@@ -1923,7 +1968,7 @@ def test_a_tolerance_a_structure_is_one_surface_dice_each(monkeypatch):
     monkeypatch.setattr(evaluation, "descriptor", lambda dataset: {"truth": {"labels": {"1": "lung_left", "2": "lung_right", "3": "lung_covid_infiltrate"},
                                                                              "tolerance_mm": {"lung_covid_infiltrate": 3.0}}})
     whole = evaluation.blocks_segmentation("x")["whole"][0]["PRED"]["TRUTH"]
-    assert whole == {"HausdorffDistance": {"percentile": 95.0, "labels": [1, 2, 3]},
+    assert whole == {"HD95": {"labels": [1, 2, 3]},
                      "SurfaceDice": {"tolerance": 1.0, "labels": [1, 2]}, "SurfaceDice#2": {"tolerance": 3.0, "labels": [3]}}
 
 
@@ -1934,9 +1979,12 @@ def test_a_synthesis_asks_for_its_geometry_and_shows_it_unranked(monkeypatch):
     monkeypatch.setattr(evaluation, "descriptor", lambda dataset: {"truth": {"geometry": True}})
     (_, groups), (whole, _) = evaluation.blocks_synthesis("x", [Case("x", "a", Path("."))]).values()
     assert set(groups) == {"TARGET", "SYN"} and "konfai_apps.transforms:KonfAIInference" in groups["SYN"]["SYN_STRUCTURES"]
-    assert set(whole) == {"SYN", "SYN_STRUCTURES"} and set(whole["SYN_STRUCTURES"]["TARGET_STRUCTURES"]) == {"Dice", "HausdorffDistance"}
+    assert set(whole) == {"SYN", "SYN_STRUCTURES"} and set(whole["SYN_STRUCTURES"]["TARGET_STRUCTURES"]) == {"Dice", "HD95", "MissingLabels"}
     report = {"case": {"SYN:TARGET;BODY:MAE": {"a": 40.0}, "SYN_STRUCTURES:TARGET_STRUCTURES:Dice": {"a": 0.9},
-                       "SYN_STRUCTURES:TARGET_STRUCTURES:Dice:5": {"a": 0.95}, "SYN_STRUCTURES:TARGET_STRUCTURES:HausdorffDistance": {"a": 2.5}}}
+                       "SYN_STRUCTURES:TARGET_STRUCTURES:Dice:5": {"a": 0.95}, "SYN_STRUCTURES:TARGET_STRUCTURES:HD95:5": {"a": 2.5},
+                       # structure 7 not found on the synthetic image: the grid's diagonal for KonfAI, no distance here
+                       "SYN_STRUCTURES:TARGET_STRUCTURES:HD95:7": {"a": 300.0}, "SYN_STRUCTURES:TARGET_STRUCTURES:HD95": {"a": 151.25},
+                       "SYN_STRUCTURES:TARGET_STRUCTURES:MissingLabels": {"a": 1.0}}}
     assert evaluation.rows_synthesis("x", report, {}) == {"a": {"mae": 40.0, "seg_dice": 0.9, "seg_hd95": 2.5}}
     assert "seg_dice" in tables.SHOWN and "seg_dice" not in tables.METRICS  # shown, never ranked
 
