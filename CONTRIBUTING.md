@@ -161,7 +161,7 @@ A published report shows the slices Scout looked at, and no test case's referenc
 site shows the reports of the openly licensed datasets, and those of another dataset in a local build only (one given
 `$FIDOPT_WORK`), as its thumbnails. `--scout scout` reads with Scout's own model on this machine, on the GPU of the
 run, which needs 24 GB, served by vLLM, which must be on the `PATH` (`uv tool install vllm==0.33.0`, in an environment
-of its own); images leave the machine only under `--scout-allow-cloud`; `--scout openai --scout-base-url
+of its own), and reads at the `standard` depth only; images leave the machine only under `--scout-allow-cloud`; `--scout openai --scout-base-url
 http://localhost:11434/v1` uses a local model of yours, `--scout mock` runs the loop with no model at all.
 `--scout-depth quick`, `standard` or `deep` sets how far an inspection looks.
 
