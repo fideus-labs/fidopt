@@ -133,9 +133,10 @@ def inspect_outputs(dataset: str, outputs: dict[Case, Path], method: str, machin
     environment = {**os.environ, "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}
     scout = [_tool("FIDOPT_APP_PYTHON", "python"), "-m", "konfai_scout.cli"]
 
-    def inspected(arguments: list[str]) -> None:
-        if subprocess.run(arguments + named, env=environment).returncode:
-            raise SystemExit(f"KonfAI Scout did not inspect {method} on {dataset}: its inspection failed (above)")
+    failure = f"KonfAI Scout did not inspect {method} on {dataset}: its inspection failed (above)"
+
+    def inspected(arguments: list[str]) -> bool:
+        return subprocess.run(arguments + named, env=environment).returncode == 0
 
     def counted(case: Case, truth: bool) -> None:
         counts = folder / case.slug / "counts.json"
@@ -149,8 +150,9 @@ def inspect_outputs(dataset: str, outputs: dict[Case, Path], method: str, machin
             for case, truth, given in cases:
                 shutil.rmtree(folder / case.slug, ignore_errors=True)
                 # ponytail: a case a run, so a model served on this machine starts again for each; an app starts it once
-                inspected([*scout, "inspect", "--task", kind, "--name", case.name, "--out", str(folder / case.slug), *chosen,
-                           *(argument for role, path in given.items() for argument in ("--input", f"{role}={path}"))])
+                if not inspected([*scout, "inspect", "--task", kind, "--name", case.name, "--out", str(folder / case.slug), *chosen,
+                                  *(argument for role, path in given.items() for argument in ("--input", f"{role}={path}"))]):
+                    raise SystemExit(failure)
                 shutil.rmtree(folder / case.slug / "work", ignore_errors=True)  # Scout's links to the case's files
                 counted(case, truth)
             return folder
@@ -164,10 +166,15 @@ def inspect_outputs(dataset: str, outputs: dict[Case, Path], method: str, machin
             for flag, taken in FLAGS.items():
                 for role in (role for role in taken if role in roles):
                     arguments += [flag, *(str(given[role]) for _, _, given in members)]
-            inspected(arguments)
+            done = inspected(arguments)
             for index, (case, truth, _) in enumerate(members):  # konfai-apps names the cases by their position
+                report = out / f"P{index:03d}" / "report.json"
+                if not done and not (report.exists() and json.loads(report.read_text()).get("conclusion")):
+                    raise SystemExit(failure)  # the cases inspected before the one that failed keep their reports
                 shutil.rmtree(folder / case.slug, ignore_errors=True)
                 folder.mkdir(parents=True, exist_ok=True)
                 shutil.move(out / f"P{index:03d}", folder / case.slug)
                 counted(case, truth)
+            if not done:
+                raise SystemExit(failure)
     return folder
