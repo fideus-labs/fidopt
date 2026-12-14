@@ -24,7 +24,7 @@ const PROVIDERS = {
   github: {authorize: "https://github.com/login/oauth/authorize", token: "https://github.com/login/oauth/access_token",
            user: "https://api.github.com/user", scope: "read:user", name: user => user.login},
 };
-const VOTES = new Set(["right", "wrong", "side", "unsure"]), COMMANDS = new Set(["run", "score", "tune", "submit"]), KINDS = new Set(["method", "dataset"]);
+const VOTES = new Set(["right", "wrong", "side", "unsure"]), ASKED = new Set(["yes", "no", "unsure"]), COMMANDS = new Set(["run", "score", "tune", "submit"]), KINDS = new Set(["method", "dataset"]);
 const POINTS = 1;  // a remark settled, as web/scout.js counts it ("unsure" settles nothing)
 const DAY = 86400;
 const ISSUES = "https://api.github.com/repos/fideus-labs/fidopt/issues";
@@ -102,7 +102,9 @@ async function api(request, env, url) {
   if (what === "key") return json({key: await seal(env, {account}, 365 * DAY)});
   const sent = JSON.parse((await request.text()).slice(0, 2000) || "{}"), at = new Date().toISOString();
   if (what === "vote") {
-    if (!VOTES.has(sent.vote) || !/^[0-9a-f]{10}\/o\d{1,4}$/.test(sent.remark ?? "")) return json({error: "not a vote"}, 400);
+    // a remark of Scout, or one of a synthesis's two questions on it (web/bench.js), each with its own answers
+    const remark = /^[0-9a-f]{10}\/o\d{1,4}(#(?:aligned|follows))?$/.exec(sent.remark ?? "");
+    if (!remark || !(remark[1] ? ASKED : VOTES).has(sent.vote)) return json({error: "not a vote"}, 400);
     await env.DB.prepare("INSERT INTO votes (account, remark, vote, at) VALUES (?, ?, ?, ?) ON CONFLICT (account, remark) DO UPDATE SET vote = excluded.vote, at = excluded.at")
       .bind(account, sent.remark, sent.vote, at).run();
     return json({kept: true});
