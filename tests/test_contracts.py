@@ -1100,7 +1100,7 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone(tmp_path):
     import argparse
     import types
     from fidopt import scout
-    handed, able = {}, [True]
+    handed, able, stop = {}, [True], [None]
 
     def runner(arguments, **_):
         if "export" in arguments:  # python -m konfai_scout.cli export REPORT --level counts --out FILE
@@ -1118,8 +1118,12 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone(tmp_path):
             given = {flag: groups for flag, groups in vars(parser.parse_known_args(arguments[3:])[0]).items() if groups}
             for position, first in enumerate(map(Path, given["-i"][0])):  # the cases pair by position
                 (Path(arguments[arguments.index("-o") + 1]) / f"P{position:03d}").mkdir(parents=True)
+                if stop[0] is not None and position < stop[0]:  # concluded before the case the run fails on
+                    (Path(arguments[arguments.index("-o") + 1]) / f"P{position:03d}" / "report.json").write_text('{"conclusion": {"verdict": "acceptable"}}')
                 files = {flag: [Path(group[position]).name for group in groups] for flag, groups in given.items()}
                 handed[f"{first.parent.name}/{first.name}"] = files | ({"labels": arguments[arguments.index("--labels") + 1]} if "--labels" in arguments else {})
+            if stop[0] is not None:
+                return types.SimpleNamespace(returncode=1)
         return types.SimpleNamespace(returncode=0 if able[0] else 1)
 
     with mock.patch.object(scout.subprocess, "run", runner), mock.patch.object(scout, "app_of", lambda method: "repository:App"), \
@@ -1164,6 +1168,16 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone(tmp_path):
         assert found["t1/moving.nii.gz"] == {"-i": ["moving.nii.gz", "out.nii.gz"]}
         assert found["d1/moving.nii.gz"] == {"-i": ["moving.nii.gz", "out.nii.gz"], "--gt": ["fixed.nii.gz"], "--mask": ["moving_mask.nii.gz"]}
         assert (top / "results/box/m/Organs.scout/t1__fixed/counts.json").exists()
+        shutil.rmtree(top / "results/box/m/Organs.scout")
+        stop[0] = 1  # one run for both, failed on the second: the first keeps its report and counts, the second has none
+        try:
+            seen("test", "Organs", ["t1/fixed", "t1/moving"])
+            raise AssertionError("a failed inspection went on")
+        except SystemExit:
+            pass
+        assert (top / "results/box/m/Organs.scout/t1__fixed/counts.json").exists()
+        assert not (top / "results/box/m/Organs.scout/t1__moving").exists()
+        stop[0] = None
         with mock.patch.object(scout, "app_of", lambda method: None):  # no app: Scout is told the roles itself
             found = seen("test", "Pairs", ["t1", "d1"])
         roles = {"fixed", "moving", "field"}
