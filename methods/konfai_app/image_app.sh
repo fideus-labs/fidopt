@@ -53,10 +53,12 @@ task, manifest, out = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
 images = sorted(p for p in (out / "app").rglob("*.mha") if "Evaluations" not in p.parts and p.name != "InferenceStack.mha")
 if len(images) != 1:
     sys.exit(f"the app wrote {len(images)} .mha files under {out / 'app'}, one image is expected")
-name, pixel = ("SEG.nii.gz", sitk.sitkInt32) if task == "segmentation" else ("SYN.nii.gz", sitk.sitkFloat32)
-sitk.WriteImage(sitk.Cast(sitk.ReadImage(str(images[0])), pixel), str(out / name))
+image = sitk.ReadImage(str(images[0]))  # a label map as the app wrote it: fidopt refuses one that is not whole numbers
 if task == "segmentation":
+    sitk.WriteImage(image, str(out / "SEG.nii.gz"))
     terminology = {k: v["name"] for k, v in json.loads(manifest.read_text())["terminology"].items()}
     (out / "terminology.json").write_text(json.dumps(terminology))
+else:
+    sitk.WriteImage(sitk.Cast(image, sitk.sitkFloat32), str(out / "SYN.nii.gz"))
 PY
 rm -rf "$OUT/app" "$OUT/tmp"

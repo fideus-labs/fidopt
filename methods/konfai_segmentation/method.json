@@ -69,10 +69,11 @@
   "ImpactSeg_Body": {
    "title": "IMPACTSeg body, KonfAI app",
    "app": "VBoussot/ImpactSeg:body",
-   "summary": "IMPACTSeg's body model, 11 labels of soft tissues, cavities, bones and central structures on CT, MR and CBCT, trained on 232 CBCT, 282 MR and 955 CT scans; of SAROS, only its training split (its maintainer, 2026-10-21).",
+   "summary": "IMPACTSeg's body model, 11 labels of soft tissues, cavities, bones and central structures on CT, MR and CBCT, trained on 232 CBCT, 282 MR and 955 CT scans; of SAROS, only its training split (its maintainer, 2026-10-21). The other sources are not named, nor their terms: shown apart, ranked nowhere.",
    "source": "https://huggingface.co/VBoussot/ImpactSeg",
    "version": "ImpactSeg, body",
    "licence": "Apache-2.0",
+   "training_licence": "NOASSERTION",
    "paper": "",
    "modalities": [
     "ct",
