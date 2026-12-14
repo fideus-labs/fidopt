@@ -144,21 +144,28 @@ Tune your own settings on the development pairs, never on the test pairs: `fidop
 
 `fidopt run METHOD DATASET --scout PROVIDER[:MODEL]`, and the same flags on `fidopt tune`, hand each scored output to
 KonfAI Scout (KonfAI's `konfai-scout`) while it is still on disk: a vision model looks at the case slice by slice, zooms
-on what looks off, measures regions with KonfAI Eval and writes down localised defects with their evidence. Every
-case goes to Scout with its truth (the masks and what the case is scored against) and its row's scores as the prior
-evaluation, a test case like a development one: Scout comments the scores and makes none, and a reference is what
-shows it a contour off its place or a leak. Scout judges blind (its default), the model told neither the case's name,
-nor the method, nor those scores. The reports land beside
+on what looks off, measures regions with KonfAI Eval and writes down localised defects with their evidence. The
+inspection goes the way the method ran, through its KonfAI app: `konfai-apps inspect`, by the runner the apps are run
+with (the venv of `methods/konfai_app`, or `FIDOPT_APP_RUNNER`), which holds `konfai-scout`. A method without an app (an
+adapter, a method still in development, results computed elsewhere) goes to Scout's own command line, `konfai-scout
+inspect`, in the same environment; fidopt installs nothing for either. Scout judges blind (its default), the model told neither the case's
+name nor the method. A case's truth goes to Scout only when it is a
+development case, one of its dataset's development pairs or a case read from `$FIDOPT_DEV`, and never when it is one of
+the dataset's test cases: a test case is inspected on its images and the method's output alone. The reports land beside
 the rows under `results/<machine>/<method>/<dataset>.scout/<case>/` (`report.json`, `report.md`, the evidence images)
 with `counts.json`, the report exported at the `counts` level: the verdict and the observations counted by kind, defect
 and severity, the only part of a test case's inspection that may leave the machine. The rows and the published scores
-do not change, and `fidopt publish` never sends a report. Images leave the machine only under `--scout-allow-cloud`;
-`--scout openai --scout-base-url http://localhost:11434/v1` uses a local model, `--scout mock` runs the loop with no
-model at all. Scout is not on PyPI: `pip install -e '.[scout]'` installs it at the commit `pyproject.toml` pins.
+do not change, and `fidopt publish` never sends a report. `--scout scout` reads with Scout's own model on this machine,
+on the GPU of the run; images leave the machine only under `--scout-allow-cloud`;
+`--scout openai --scout-base-url http://localhost:11434/v1` uses a local model of yours, `--scout mock` runs the loop
+with no model at all. `--scout-depth quick`, `standard` or `deep` sets how far an inspection looks.
 
 Beside each report, `judge/` holds what a person needs to say whether Scout is right, for every error it stands behind:
-its place drawn three ways with its box, and the region around it at the image's own resolution. `fidopt site OUT
---inspections --serve PORT` shows them: a page where a reader judges one remark at a time without being told whose
+its place drawn three ways with its box, and the region around it at the image's own resolution, drawn by
+`fidopt/scout_readers.py` in the environment that holds Scout, from the files Scout was handed: a test case's without
+its truth, so that none of it shows a test case's reference. `fidopt site OUT
+--inspections --serve PORT` shows them (the local host `--serve` is back for this: the judging and the
+retouching send what a reader does to it): a page where a reader judges one remark at a time without being told whose
 result it is, the reports on each method's and each dataset's page, and a workbench where the region is looked at
 and a reference retouched (a segmentation) or a target marked where it is off its source (a synthesis). What readers
 send is kept under `OUT/`: `votes.jsonl`, and `proposals/` for the corrections. `fidopt proposals OUT` lists them,
@@ -176,13 +183,15 @@ of its descriptor); for synthesis the synthetic image, in the target modality's 
 image are on the case image's grid.
 
 ```bash
-fidopt score my_method Lung250M --outputs /path/to/fields           # fields, in millimetres
-fidopt score my_method L2R_OASIS --outputs /path/to/disp --voxels   # Learn2Reg displacements, in voxels
-fidopt score my_method ACDC_Seg --outputs /path/to/maps --dev       # the development cases, as often as needed
+fidopt score my_method L2R_ThoraxCBCT --outputs /path/to/fields --dev          # fields, in millimetres
+fidopt score my_method L2R_ThoraxCBCT --outputs /path/to/disp --voxels --dev   # Learn2Reg displacements, in voxels
+fidopt score my_method ACDC_Seg --outputs /path/to/maps --dev                  # label maps
 ```
 
-`fidopt score` reads the truth of the cases from your copy of the corpus and scores every case again each time. The
-rows go to `results/submitted/`, or to `$FIDOPT_DEV/results/submitted/` with `--dev`. They show accuracy only: time
+`fidopt score` reads the truth of the cases from your copy of the corpus and scores every case again each time, as
+often as needed. The rows go to `$FIDOPT_DEV/results/submitted/` with `--dev`; without it, to `results/submitted/`,
+the test cases scored against a truth you built yourself, a line for your own eyes: a test line is the server's
+(below). They show accuracy only: time
 and memory are measured only when the benchmark runs the method itself. On a large dataset a field is in
 millimetres, on a grid that covers the fixed image.
 
@@ -271,10 +280,9 @@ Optional keys:
   as two specimens: elastix rigid from each of the 24 axis-aligned rotations of the moving image, the run kept whose
   densest tenth of each body overlaps most. The build writes the start into the moving image's header; nothing is
   resampled. It then holds the start against the truth and redoes it from the truth's translation where it is far
-  (PROTOCOL.md, "Alignment"); `datasets/<Name>/alignment/checked.json` keeps each pair's verdict. `fidopt check-start`
-  does the same for pairs built before the check, with `--record` for their new checksums. A row keeps the build of its
-  case, so the rows of a redone pair no longer stand: until every method, `identity` included, is run on it again and
-  the results published, a board shows them beside rows from the new start.
+  (PROTOCOL.md, "Alignment"); `datasets/<Name>/alignment/checked.json` keeps each pair's verdict. A row keeps the build of its
+  case, so the rows of a redone pair no longer stand: a board leaves them out, its lines shown incomplete, and
+  `fidopt publish` refuses them, until every method, `identity` included, is run on it again.
 - **Derived datasets.** `"from": {"dataset": "AMOS_CTCT", "images": ["fixed", "moving"]}` makes each image of a
   registration pair a segmentation case, named `<pair>/<side>`, with no file copied; `"labels": "<set>"` takes the
   source's other label set. `"from": {"dataset": ..., "source": "moving", "target": "fixed"}` makes each pair a
@@ -335,8 +343,9 @@ $FIDOPT_DATA/<dataset>/<case>/
     truth/                                       labels, landmarks (CSV), the synthesis target: read by the scorer only
 ```
 
-A copy built as NIfTI before the move to OME-Zarr converts in place with `fidopt convert <name> --record` (and
-`--dev`); `fidopt build --nifti` still writes NIfTI.
+To read a case outside fidopt, `fidopt.store.read(path)` gives it as a SimpleITK image, its geometry whole. An
+OME-Zarr reader alone gets the voxels and the spacing but not the rotation, which the `konfai` attribute holds: a
+result on that grid is off the case's, and refused. `fidopt build --nifti` writes NIfTI instead of OME-Zarr.
 
 ### The private copy
 
@@ -346,8 +355,23 @@ instead: `hf download fideus-labs/fidopt --repo-type dataset --local-dir corpus`
 and a `PENDING.md` marks a split not uploaded. Link a split into `$FIDOPT_DATA/<dataset>` or `$FIDOPT_DEV/<dataset>`
 to use it. After building and verifying a dataset, `python datasets/upload_hf.py <name>` uploads both splits.
 
+## Where fidopt reads and writes
+
+| Variable | What it names |
+|---|---|
+| `FIDOPT_DATA` | the built corpus: the test cases, with their truth |
+| `FIDOPT_DEV` | the development cases (`fidopt get`, `--dev`), and their rows under `results/` |
+| `FIDOPT_TRAIN` | the cases a method may train on (`--train`) |
+| `FIDOPT_WORK` | scratch: downloads being prepared, a run's outputs and logs, the evaluation's workspace; the system's temporary folder unless set, often too small for 3D datasets |
+| `FIDOPT_RESULTS` | the rows `fidopt run` writes, `results/` of the repository unless set |
+| `FIDOPT_MACHINE` | the machine a run's rows are filed under, `results/<machine>/` |
+| `FIDOPT_APPS` | a folder of apps, run instead of the published app of the same name |
+| `FIDOPT_RESULT_IMAGES` | a folder `fidopt run` writes each result's image into, for the site's viewer |
+| `FIDOPT_SERVER` | the scoring server's own folder (`fidopt server`) |
+| `HF_TOKEN` | a Hugging Face token of a Fideus Labs member: the published scores (`fideus-labs/fidopt-results`), the apps of `fideus-labs/fidopt-*` and the corpus's copy are private; without it, the boards hold your own rows alone |
+
 ## Before a pull request
 
 ```bash
-python tests/test_contracts.py
+pixi run test
 ```

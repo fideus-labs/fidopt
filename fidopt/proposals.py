@@ -61,8 +61,8 @@ def write(out: Path, name: str, to: Path, truth: Path | None = None) -> Path:
     """A retouch or a mask as an image on its case's grid, at ``to``. A retouch is put in the reference the report
     names (``truth``: another file, for a report made without its reference)."""
     import SimpleITK as sitk
-    from konfai_scout import InspectionCase
 
+    from . import store
     from .site import keyed
 
     proposal = _named(out, name)
@@ -81,16 +81,13 @@ def write(out: Path, name: str, to: Path, truth: Path | None = None) -> Path:
     if retouch and not (truth or paths.get("truth")):
         raise SystemExit(f"the report of {name}'s result names no reference: give it with --truth")
     role = "truth" if retouch else "source"
-    case = InspectionCase.from_dict({"task": described["task"], "name": proposal["case"], "inputs": {**paths, **({"truth": str(truth)} if truth else {})}})
-    grid = case.volume(role).grid
-    whole = case.volume(role).region((0, 0, 0), grid.size_zyx)[0].copy() if retouch else np.zeros(grid.size_zyx, np.uint8)  # the reference keeps its own type
+    held = store.read(str(truth) if truth and retouch else paths[role])  # the case's own grid
+    whole = sitk.GetArrayFromImage(held) if retouch else np.zeros(sitk.GetArrayFromImage(held).shape, np.uint8)  # the reference keeps its own type
     place = tuple(slice(start, start + side) for start, side in zip(head["start"], head["shape"]))
     if whole[place].shape != drawn.shape:
-        raise SystemExit(f"{name} does not fit its case: a region of {head['shape']} at {head['start']} in an image of {list(grid.size_zyx)}")
+        raise SystemExit(f"{name} does not fit its case: a region of {head['shape']} at {head['start']} in an image of {list(whole.shape)}")
     whole[place] = drawn.astype(whole.dtype)
     image = sitk.GetImageFromArray(whole)
-    image.SetSpacing([float(v) for v in grid.spacing_xyz])
-    image.SetOrigin([float(v) for v in grid.origin_xyz])
-    image.SetDirection([float(v) for v in np.asarray(grid.direction_xyz).ravel()])
+    image.CopyInformation(held)
     sitk.WriteImage(image, str(to), useCompression=True)
     return to

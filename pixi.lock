@@ -51,9 +51,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/python_abi-3.14-9_cp314.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
       - pypi: ./
-      - pypi: git+https://github.com/fideus-labs/KonfAI?rev=607003dbfeb351617b21c83cd690496b1cbe636a#607003dbfeb351617b21c83cd690496b1cbe636a
-      - pypi: git+https://github.com/fideus-labs/KonfAI?subdirectory=konfai-apps&rev=607003dbfeb351617b21c83cd690496b1cbe636a#607003dbfeb351617b21c83cd690496b1cbe636a
-      - pypi: git+https://github.com/google-deepmind/surface-distance?rev=1f805cea446805e559badc80dd27f34175e4173d#1f805cea446805e559badc80dd27f34175e4173d
+      - pypi: git+https://github.com/fideus-labs/KonfAI?rev=7beb92ef9aec067a72e601d650db3d88256b3575#7beb92ef9aec067a72e601d650db3d88256b3575
+      - pypi: git+https://github.com/fideus-labs/KonfAI?subdirectory=konfai-apps&rev=7beb92ef9aec067a72e601d650db3d88256b3575#7beb92ef9aec067a72e601d650db3d88256b3575
       - pypi: https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp314-cp314-manylinux_2_28_x86_64.whl
       - pypi: https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.2%2Bcpu-py3-none-manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/01/f9/575c8d760eae1fc99651b7cc5efd96ad5379ca4d6b53750b0fb4fe983f34/imagesize-2.0.1-py3-none-any.whl
@@ -88,7 +87,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/53/7b/678c8fbd372ff96375ac0bbdd20b78f20ef8ba6ca5966c49548fa5886557/filelock-4.3.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/53/a1/1681dfa1c904d4e3e72e51b55a0ff012d50b766843ef832d584abe2113c6/nvidia_ml_py-13.615.71-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/58/0a/a10b45aab35b175aded078a462dc8d0c698f5b13946e7cb0869097b78bb6/absl_py-2.5.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/5b/be/373cc7341f53bfd3acba3e5db62433fd960a45fcf73ad64a5f4d27e74910/platformdirs-4.14.8-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/5d/85/9ebeae2f76e9e77b952f4b274c27238156eae7979c5421fba91a28f4970d/sphinxcontrib_applehelp-2.0.0-py3-none-any.whl
@@ -175,9 +173,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/tk-8.6.13-hbeba79b_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.5.7-hf451053_7.conda
       - pypi: ./
-      - pypi: git+https://github.com/fideus-labs/KonfAI?rev=607003dbfeb351617b21c83cd690496b1cbe636a#607003dbfeb351617b21c83cd690496b1cbe636a
-      - pypi: git+https://github.com/fideus-labs/KonfAI?subdirectory=konfai-apps&rev=607003dbfeb351617b21c83cd690496b1cbe636a#607003dbfeb351617b21c83cd690496b1cbe636a
-      - pypi: git+https://github.com/google-deepmind/surface-distance?rev=1f805cea446805e559badc80dd27f34175e4173d#1f805cea446805e559badc80dd27f34175e4173d
+      - pypi: git+https://github.com/fideus-labs/KonfAI?rev=7beb92ef9aec067a72e601d650db3d88256b3575#7beb92ef9aec067a72e601d650db3d88256b3575
+      - pypi: git+https://github.com/fideus-labs/KonfAI?subdirectory=konfai-apps&rev=7beb92ef9aec067a72e601d650db3d88256b3575#7beb92ef9aec067a72e601d650db3d88256b3575
       - pypi: https://download-r2.pytorch.org/whl/cpu/torch-2.14.1-cp314-cp314-macosx_14_0_arm64.whl
       - pypi: https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.2-py3-none-macosx_14_0_arm64.whl
       - pypi: https://files.pythonhosted.org/packages/01/f9/575c8d760eae1fc99651b7cc5efd96ad5379ca4d6b53750b0fb4fe983f34/imagesize-2.0.1-py3-none-any.whl
@@ -210,7 +207,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/53/7b/678c8fbd372ff96375ac0bbdd20b78f20ef8ba6ca5966c49548fa5886557/filelock-4.3.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/53/a1/1681dfa1c904d4e3e72e51b55a0ff012d50b766843ef832d584abe2113c6/nvidia_ml_py-13.615.71-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/58/0a/a10b45aab35b175aded078a462dc8d0c698f5b13946e7cb0869097b78bb6/absl_py-2.5.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/5b/a6/5bc38ad74a5705bcfdf1fd4e2009a62638a45dc246e3b0fc8a86e8c9ff4b/pydantic_core-2.50.5-cp314-cp314-macosx_11_0_arm64.whl
       - pypi: https://files.pythonhosted.org/packages/5b/be/373cc7341f53bfd3acba3e5db62433fd960a45fcf73ad64a5f4d27e74910/platformdirs-4.14.8-py3-none-any.whl
@@ -298,9 +294,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/win-64/vcomp14-14.51.36247-h1c3f1cb_44.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstd-1.5.7-h534d264_7.conda
       - pypi: ./
-      - pypi: git+https://github.com/fideus-labs/KonfAI?rev=607003dbfeb351617b21c83cd690496b1cbe636a#607003dbfeb351617b21c83cd690496b1cbe636a
-      - pypi: git+https://github.com/fideus-labs/KonfAI?subdirectory=konfai-apps&rev=607003dbfeb351617b21c83cd690496b1cbe636a#607003dbfeb351617b21c83cd690496b1cbe636a
-      - pypi: git+https://github.com/google-deepmind/surface-distance?rev=1f805cea446805e559badc80dd27f34175e4173d#1f805cea446805e559badc80dd27f34175e4173d
+      - pypi: git+https://github.com/fideus-labs/KonfAI?rev=7beb92ef9aec067a72e601d650db3d88256b3575#7beb92ef9aec067a72e601d650db3d88256b3575
+      - pypi: git+https://github.com/fideus-labs/KonfAI?subdirectory=konfai-apps&rev=7beb92ef9aec067a72e601d650db3d88256b3575#7beb92ef9aec067a72e601d650db3d88256b3575
       - pypi: https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp314-cp314-win_amd64.whl
       - pypi: https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.2%2Bcpu-py3-none-win_amd64.whl
       - pypi: https://files.pythonhosted.org/packages/01/f9/575c8d760eae1fc99651b7cc5efd96ad5379ca4d6b53750b0fb4fe983f34/imagesize-2.0.1-py3-none-any.whl
@@ -338,7 +333,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/53/7b/678c8fbd372ff96375ac0bbdd20b78f20ef8ba6ca5966c49548fa5886557/filelock-4.3.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/53/a1/1681dfa1c904d4e3e72e51b55a0ff012d50b766843ef832d584abe2113c6/nvidia_ml_py-13.615.71-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/58/0a/a10b45aab35b175aded078a462dc8d0c698f5b13946e7cb0869097b78bb6/absl_py-2.5.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/5b/be/373cc7341f53bfd3acba3e5db62433fd960a45fcf73ad64a5f4d27e74910/platformdirs-4.14.8-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/5d/85/9ebeae2f76e9e77b952f4b274c27238156eae7979c5421fba91a28f4970d/sphinxcontrib_applehelp-2.0.0-py3-none-any.whl
@@ -1322,7 +1316,7 @@ packages:
   - dask[array]
   - ngff-zarr
   - zarr>=3
-  - konfai[imaging] @ git+https://github.com/fideus-labs/KonfAI@607003dbfeb351617b21c83cd690496b1cbe636a
+  - konfai[imaging] @ git+https://github.com/fideus-labs/KonfAI@7beb92ef9aec067a72e601d650db3d88256b3575
   - requests
   - requests-toolbelt
   - huggingface-hub
@@ -1343,18 +1337,17 @@ packages:
   - czifile ; extra == 'prepare'
   - rasterio ; extra == 'prepare'
   - pyproj ; extra == 'prepare'
-  - konfai-scout[anthropic,openai] @ git+https://github.com/fideus-labs/KonfAI@883ca5d1f09ff30e3e90c97de77f2d6fb81256bb#subdirectory=konfai-scout ; extra == 'scout'
   requires_python: '>=3.11'
-- pypi: git+https://github.com/fideus-labs/KonfAI?rev=607003dbfeb351617b21c83cd690496b1cbe636a#607003dbfeb351617b21c83cd690496b1cbe636a
+- pypi: git+https://github.com/fideus-labs/KonfAI?rev=7beb92ef9aec067a72e601d650db3d88256b3575#7beb92ef9aec067a72e601d650db3d88256b3575
   name: konfai
-  version: 1.8.8.dev7
+  version: 1.9.1.dev23
   requires_dist:
-  - torch>=2.3
+  - torch>=2.5
   - tqdm
-  - numpy
-  - scipy
+  - numpy>=2
   - ruamel-yaml
   - psutil
+  - safetensors
   - simpleitk>=2.0 ; extra == 'itk'
   - h5py ; extra == 'hdf5'
   - nvidia-ml-py ; extra == 'monitoring'
@@ -1363,7 +1356,7 @@ packages:
   - h5py ; extra == 'imaging'
   - pydicom ; extra == 'imaging'
   - zarr>=3 ; extra == 'imaging'
-  - ngff-zarr>=0.45 ; extra == 'imaging'
+  - ngff-zarr>=0.49 ; extra == 'imaging'
   - dask ; extra == 'imaging'
   - vtk ; extra == 'vtk'
   - lpips ; extra == 'lpips'
@@ -1371,13 +1364,16 @@ packages:
   - submitit ; extra == 'cluster'
   - pydicom ; extra == 'dicom'
   - zarr>=3 ; extra == 'omezarr'
-  - ngff-zarr>=0.45 ; extra == 'omezarr'
+  - ngff-zarr>=0.49 ; extra == 'omezarr'
   - dask ; extra == 'omezarr'
   - s3fs ; extra == 's3'
   - aiohttp ; extra == 's3'
   - onnx ; extra == 'export'
   - onnxruntime ; extra == 'export'
-  - onnxscript ; extra == 'export'
+  - onnxscript>=0.6.1 ; extra == 'export'
+  - onnx-ir>=0.1.15 ; extra == 'export'
+  - torch>=2.7,!=2.9.* ; extra == 'export'
+  - jsonschema ; extra == 'check'
   - monai ; extra == 'monai'
   - konfai[itk] ; extra == 'all'
   - konfai[hdf5] ; extra == 'all'
@@ -1390,23 +1386,28 @@ packages:
   - konfai[omezarr] ; extra == 'all'
   - konfai[s3] ; extra == 'all'
   - konfai[export] ; extra == 'all'
+  - konfai[check] ; extra == 'all'
   - konfai[smp] ; extra == 'all'
   - huggingface-hub ; extra == 'all'
   - simpleitk>=2.0 ; extra == 'dev'
   - h5py ; extra == 'dev'
   - pydicom ; extra == 'dev'
   - zarr>=3 ; extra == 'dev'
-  - ngff-zarr>=0.45 ; extra == 'dev'
+  - ngff-zarr[validate]>=0.49 ; extra == 'dev'
   - dask ; extra == 'dev'
   - scikit-image ; extra == 'dev'
   - onnx ; extra == 'dev'
   - onnxruntime ; extra == 'dev'
-  - onnxscript ; extra == 'dev'
+  - onnxscript>=0.6.1 ; extra == 'dev'
+  - onnx-ir>=0.1.15 ; extra == 'dev'
+  - torch>=2.7,!=2.9.* ; extra == 'dev'
+  - jsonschema ; extra == 'dev'
   - nvidia-ml-py ; extra == 'dev'
   - tensorboard ; extra == 'dev'
   - pytest ; extra == 'dev'
   - pytest-cov ; extra == 'dev'
   - pytest-xdist ; extra == 'dev'
+  - jsonschema ; extra == 'dev'
   - pre-commit ; extra == 'dev'
   - ruff==0.15.2 ; extra == 'dev'
   - mypy ; extra == 'dev'
@@ -1421,11 +1422,11 @@ packages:
   - sphinx-tabs ; extra == 'dev'
   - sphinxcontrib-mermaid ; extra == 'dev'
   requires_python: '>=3.11'
-- pypi: git+https://github.com/fideus-labs/KonfAI?subdirectory=konfai-apps&rev=607003dbfeb351617b21c83cd690496b1cbe636a#607003dbfeb351617b21c83cd690496b1cbe636a
+- pypi: git+https://github.com/fideus-labs/KonfAI?subdirectory=konfai-apps&rev=7beb92ef9aec067a72e601d650db3d88256b3575#7beb92ef9aec067a72e601d650db3d88256b3575
   name: konfai-apps
-  version: 1.8.8.dev7
+  version: 1.9.1.dev23
   requires_dist:
-  - konfai[monitoring]>=1.8.7
+  - konfai[monitoring]>=1.9.0
   - simpleitk
   - requests
   - requests-toolbelt
@@ -1433,14 +1434,8 @@ packages:
   - fastapi ; extra == 'server'
   - uvicorn ; extra == 'server'
   - python-multipart ; extra == 'server'
+  - wasmtime ; extra == 'extension'
   requires_python: '>=3.11'
-- pypi: git+https://github.com/google-deepmind/surface-distance?rev=1f805cea446805e559badc80dd27f34175e4173d#1f805cea446805e559badc80dd27f34175e4173d
-  name: surface-distance
-  version: '0.1'
-  requires_dist:
-  - numpy
-  - scipy
-  - absl-py
 - pypi: https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp314-cp314-manylinux_2_28_x86_64.whl
   name: torch
   version: 2.14.1+cpu
@@ -2096,11 +2091,6 @@ packages:
   name: iniconfig
   version: 2.3.1
   sha256: 9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7
-  requires_python: '>=3.10'
-- pypi: https://files.pythonhosted.org/packages/58/0a/a10b45aab35b175aded078a462dc8d0c698f5b13946e7cb0869097b78bb6/absl_py-2.5.0-py3-none-any.whl
-  name: absl-py
-  version: 2.5.0
-  sha256: 0f17b89f2a4eaaedc4f28c622998aa690564b3012a396a4ffad0821007fe03ba
   requires_python: '>=3.10'
 - pypi: https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl
   name: idna
