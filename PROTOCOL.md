@@ -181,9 +181,11 @@ One evaluation for every method, run by KonfAI's evaluator. `evaluation/<task>.y
 truth; a dataset takes the blocks its truth has, filled with the values of its descriptor, and the file KonfAI
 resolves from them is kept with the rows it scored (`scores/evaluations.parquet`, below). Where
 Learn2Reg defines a metric, it is computed like the organisers' code
-([MDL-UzL/L2R](https://github.com/MDL-UzL/L2R), `evaluation/`), except in two places: KonfAI reads the field at a
-landmark linearly, as ITK does, where that code takes a cubic B-spline; and a point mapped up to half a voxel past the
-moving image's last voxel centre takes that voxel's label, as ITK resamples, where that code makes it background.
+([MDL-UzL/L2R](https://github.com/MDL-UzL/L2R), `evaluation/`), except in three places: KonfAI reads the field at a
+landmark linearly, as ITK does, where that code takes a cubic B-spline; a point mapped up to half a voxel past the
+moving image's last voxel centre takes that voxel's label, as ITK resamples, where that code makes it background; and
+HD95 is KonfAI's, the percentiles of the distances between contour voxels, where that code takes `surface-distance`'s,
+weighted by the area of each surface element.
 
 | metric | definition |
 |---|---|
@@ -264,9 +266,9 @@ reading of the real image.
 
 **Parity with Learn2Reg.** `fidopt table --parity` compares the zero field on each `L2R_*` dataset with the
 organisers' own zero-displacement submission (`datasets/<name>/official_zero.json`). Every listed metric matches
-within 1e-4. Two leaderboards cannot be fully reproduced from public data, as their descriptors state: ThoraxCBCT
-scores 15 labels, of which 13 are public, and NLST scores landmarks that were not released (the public keypoint TRE
-is reproduced).
+within 1e-4 but HD95, which KonfAI computes its own way (above) and the check leaves out. Two leaderboards cannot be
+fully reproduced from public data, as their descriptors state: ThoraxCBCT scores 15 labels, of which 13 are public,
+and NLST scores landmarks that were not released (the public keypoint TRE is reproduced).
 
 **Next to the challenge's table.** `datasets/<name>/published.json` holds the rows the organisers published, with
 their source. They come from the hidden test set, not the validation pairs scored here, and from entries tuned on the

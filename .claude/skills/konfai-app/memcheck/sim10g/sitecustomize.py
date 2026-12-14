@@ -65,5 +65,13 @@ try:
             return spec
 
     sys.meta_path.insert(0, _Hook())
-except ImportError:
-    pass
+except ImportError as error:  # no NVML: a process that sizes its work on the card stops rather than see the real one
+    reason = str(error)
+
+    class _Refuse(importlib.abc.MetaPathFinder):
+        def find_spec(self, name, path, target=None):
+            if name == "torch.cuda.memory":
+                raise ImportError(f"sim10g cannot simulate a 10 GB card: {reason}")
+            return None
+
+    sys.meta_path.insert(0, _Refuse())
