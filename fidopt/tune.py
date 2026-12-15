@@ -5,7 +5,7 @@
     fidopt tune TRIES.json --family NAME
 
 TRIES.json maps a label to one configuration: {"label": {"method": "impact_reg@Elastix#rigid", "set": ["NAME=VALUE"],
-"apps": "folder of a fine-tuned app"}}, only "method" being required. A family (datasets/families.json) names
+"apps": "folder of a fine-tuned app"}}, only "method" being required. A family (``family`` in a descriptor) names
 datasets; a dataset with no development pair, and one a configuration does not apply to, are left out and listed under
 "skipped". A configuration's rows go to $FIDOPT_DEV/results/<label>/, never among the benchmark's, and are run again when
 its settings change. The configurations are then ranked as a leaderboard ranks methods: on each dataset by their mean rank
@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 
 from . import tables
-from .corpus import REPOSITORY, descriptor, shared
+from .corpus import datasets, descriptor, shared
 from .corpus import development as drawn
 
 
@@ -31,10 +31,12 @@ def development() -> Path:
 
 
 def family(name: str) -> list[str]:
-    families = json.loads((REPOSITORY / "datasets" / "families.json").read_text())
-    if name not in families or name.startswith("_"):
-        raise SystemExit(f"no family {name}: {', '.join(k for k in families if not k.startswith('_'))}")
-    return families[name]
+    """The datasets whose descriptor names this family (``family``): those whose development pairs carry a truth that
+    people made or verified, a family's configurations being tuned on them."""
+    families = {d: descriptor(d).get("family") for d in datasets()}
+    if name not in families.values():
+        raise SystemExit(f"no family {name}: {', '.join(sorted({f for f in families.values() if f}))}")
+    return [d for d, f in families.items() if f == name]
 
 
 def pairs_of(dataset: str) -> list[str]:
@@ -89,7 +91,7 @@ def warn_exposed(dataset: str) -> None:
     for variable in ("FIDOPT_DEV", "FIDOPT_TRAIN"):
         folder = Path(os.environ.get(variable, "/nonexistent"))
         for held in sorted(folder.iterdir()) if folder.is_dir() else ():
-            if (REPOSITORY / "datasets" / held.name / "dataset.json").exists():
+            if held.name in datasets():
                 cases = [case.name for case in held.iterdir() if case.is_dir()]
                 found += [f"{held.name}/{case}" for case, test in shared(held.name, cases).items() if test.startswith(f"{dataset}/")]
     if found:

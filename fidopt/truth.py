@@ -15,7 +15,7 @@ import os
 import time
 import uuid
 
-from .corpus import REPOSITORY
+from .corpus import folder
 
 
 def uuid7() -> str:
@@ -55,7 +55,7 @@ def add(dataset: str, what: str, corrections: list[str] = ()) -> dict:
     """Add a version to the dataset's truth, as the corpus publishes a new state of it: a UUIDv7, the day, what changed
     and the correction pull requests it takes. The first version of a truth never versioned is its first state: the
     provider's release, or the seed the dataset was made from. Returns the version."""
-    path = REPOSITORY / "datasets" / dataset / "dataset.json"
+    path = folder(dataset) / "dataset.json"
     info = json.loads(path.read_text())
     version = {"id": uuid7(), "date": datetime.date.today().isoformat(), "what": what,
                **({"corrections": list(corrections)} if corrections else {})}

@@ -1,6 +1,7 @@
-"""The benchmark's scores. Their one copy is the Hugging Face dataset fideus-labs/fidopt-results: one Parquet table per
-task under ``scores/``, one line per case. ``results/published.json`` pins the revision the boards read, so that a
-commit of this repository always gives the same boards.
+"""The benchmark's scores. Their one copy is on Hugging Face, one repository a licence as the corpus (REPOS): one
+Parquet table per task under ``scores/``, one line per case; a dataset's rows are in the repository of its ``use``.
+The boards read their latest revision. Beside the tables, ``notes.json`` (the notes on results, tables.notes) and
+``<machine>/machine.json`` (each reference machine's card) are in the first.
 
 A line holds the row as ``fidopt run`` wrote it (``row``, JSON) and, for readers that want no JSON, the row's main
 values as columns. ``scores/evaluations.parquet`` holds how each file of rows was scored (its ``.evaluation.yml``).
@@ -11,7 +12,7 @@ files, and ``--drop`` removes them once the hub holds them. A folder named by $F
 the tests' rows are never mixed with the benchmark's.
 
 KonfAI Scout's reports (scout.py) are published beside the scores, under ``scout/``, laid out as they are beside the
-rows: ``scout/<machine>/<method>/<dataset>.scout/<case>/``. The site reads them at the pinned revision too.
+rows: ``scout/<machine>/<method>/<dataset>.scout/<case>/``. The site reads those of the open datasets at the latest revision of their repository.
 """
 import functools
 import json
@@ -21,10 +22,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .corpus import REPOSITORY, builds, descriptor, results, task
+from .corpus import builds, descriptor, results, task
 
-REPO = "fideus-labs/fidopt-results"
-PIN = REPOSITORY / "results" / "published.json"
+#: The scores of the datasets of each ``use``, as the corpus splits them (corpus.CORPORA)
+REPOS = {"open": "fideus-labs/fidopt-results", "non-commercial": "fideus-labs/fidopt-results-restrictive"}
 #: The tables that could not be read: the boards then hold this machine's rows alone, and fidopt table exits 1
 UNREAD: set[str] = set()
 TASKS = ("registration", "segmentation", "synthesis")
@@ -37,56 +38,71 @@ TEXTS = ("error", "date", "built", "truth")
 Rows = dict[tuple[str, str, str, str], dict]
 
 
-def revision() -> str | None:
-    """The pinned revision, or None: nothing published yet, or a folder of rows that stands alone."""
-    if "FIDOPT_RESULTS" in os.environ or not PIN.exists():
-        return None
-    return json.loads(PIN.read_text())["revision"]
+def repo(dataset: str) -> str:
+    """The repository of the dataset's scores and result images."""
+    return REPOS[descriptor(dataset).get("use", "open")]
 
 
-def _download(name: str, at: str | None) -> Path | None:
-    """The table ``name`` at the revision ``at``, from the local cache once fetched; None when that revision has none."""
+def kept_apart() -> bool:
+    """Rows of a folder that stands alone (FIDOPT_RESULTS): no published row is read beside them."""
+    return "FIDOPT_RESULTS" in os.environ
+
+
+def _download(repository: str, path: str, at: str | None = None) -> Path | None:
+    """The file ``path`` of ``repository`` at the revision ``at`` (None: the latest), from the local cache once
+    fetched; None when that revision has none."""
     from huggingface_hub import hf_hub_download
     from huggingface_hub.errors import RemoteEntryNotFoundError  # the hub said so: an unreachable hub is an error
     try:
-        return Path(hf_hub_download(REPO, f"scores/{name}.parquet", repo_type="dataset", revision=at))
+        return Path(hf_hub_download(repository, path, repo_type="dataset", revision=at))
     except RemoteEntryNotFoundError:
         return None
 
 
-def _upload(folder: Path, message: str, where: str = "scores", replaced: list[str] | None = None) -> str:
-    """Send ``folder`` (the tables, or reports for ``scout``) in one commit, and return its revision. What the hub
-    holds under ``replaced`` (patterns under ``where``) and ``folder`` does not is removed in that commit."""
+def _upload(repository: str, folder: Path, message: str, where: str = "scores", replaced: list[str] | None = None) -> str:
+    """Send ``folder`` (the tables, or reports for ``scout``) to ``repository`` in one commit, and return its revision.
+    What the hub holds under ``replaced`` (patterns under ``where``) and ``folder`` does not is removed in that commit."""
     from huggingface_hub import HfApi
-    return HfApi().upload_folder(repo_id=REPO, repo_type="dataset", folder_path=folder, path_in_repo=where,
+    return HfApi().upload_folder(repo_id=repository, repo_type="dataset", folder_path=folder, path_in_repo=where,
                                  commit_message=message, delete_patterns=replaced).oid
 
 
+@functools.cache
+def revision() -> str | None:
+    """The latest revision of the open datasets' scores: the one the site reads KonfAI Scout's reports at, and a
+    correction is drawn on. None for rows kept apart, or a hub that cannot be read, which is said."""
+    if kept_apart():
+        return None
+    from huggingface_hub import HfApi
+    try:
+        return HfApi().dataset_info(REPOS["open"]).sha
+    except Exception as error:  # the network, a missing token
+        print(f"fidopt: {REPOS['open']} could not be read ({type(error).__name__}): no published report is shown", file=sys.stderr)
+        return None
+
+
 def reports() -> Path | None:
-    """The folder of KonfAI Scout's published reports at the pinned revision, from the local cache once fetched; None
-    when nothing is pinned or the hub cannot be read, which is said."""
+    """The folder of KonfAI Scout's published reports on the open datasets at ``revision()``, from the local cache once
+    fetched; None when there is none or the hub cannot be read, which is said."""
     if not (at := revision()):
         return None
     from huggingface_hub import HfApi, snapshot_download
     from huggingface_hub.errors import EntryNotFoundError
     try:  # ponytail: every report is fetched; name the files a page shows once the reports weigh on a build
-        next(iter(HfApi().list_repo_tree(REPO, path_in_repo="scout", repo_type="dataset", revision=at)), None)
-        return Path(snapshot_download(REPO, repo_type="dataset", revision=at, allow_patterns="scout/**")) / "scout"
+        next(iter(HfApi().list_repo_tree(REPOS["open"], path_in_repo="scout", repo_type="dataset", revision=at)), None)
+        return Path(snapshot_download(REPOS["open"], repo_type="dataset", revision=at, allow_patterns="scout/**")) / "scout"
     except EntryNotFoundError:  # no report published at that revision: nothing to fetch, and nothing to list
         return None
-    except Exception as error:  # the network, a missing token, a repository private for now
+    except Exception as error:  # the network, a missing token
         print(f"fidopt: KonfAI Scout's published reports could not be read ({type(error).__name__}): "
               "only this machine's are shown. Is HF_TOKEN set?", file=sys.stderr)
         return None
 
 
-def _send_reports(folder: Path) -> list[Path]:
-    """Send KonfAI Scout's reports of ``folder`` to the hub, each report replacing that of its case, and return their
-    folders. A report names the files it read by their paths on this machine: their file names are sent instead, and
-    what else lies under this machine's home (a measurement's work folder) is written from ``~``."""
-    found = [path.parent for path in sorted(folder.glob("*/*/*.scout/*/report.json"))]
-    if not found:
-        return []
+def _send_reports(repository: str, folder: Path, found: list[Path]) -> None:
+    """Send KonfAI Scout's reports ``found`` (case folders under ``folder``) to ``repository``, each report replacing
+    that of its case. A report names the files it read by their paths on this machine: their file names are sent
+    instead, and what else lies under this machine's home (a measurement's work folder) is written from ``~``."""
     with tempfile.TemporaryDirectory() as scratch:
         for case in found:
             copy = shutil.copytree(case, Path(scratch) / case.relative_to(folder))
@@ -99,9 +115,32 @@ def _send_reports(folder: Path) -> list[Path]:
                         text = text.replace(path, Path(path).name)
                     (copy / name).write_text(text.replace(str(Path.home()), "~"))
         # a report replaces its case's whole: a view the former one cited and this one does not goes with it
-        _upload(Path(scratch), f"{len(found)} reports of KonfAI Scout", "scout",
+        _upload(repository, Path(scratch), f"{len(found)} reports of KonfAI Scout", "scout",
                 [f"{case.relative_to(folder).as_posix()}/**" for case in found])
-    return found
+
+
+@functools.cache
+def notes() -> list[dict]:
+    """notes.json of the scores: the notes on results (tables.notes). Not read, the boards say so as for a table."""
+    try:
+        path = _download(REPOS["open"], "notes.json")
+    except Exception as error:  # the network, a missing token
+        print(f"fidopt: the notes on results could not be read ({type(error).__name__})", file=sys.stderr)
+        UNREAD.add("notes")
+        return []
+    return json.loads(path.read_text()) if path else []
+
+
+def machines() -> dict[str, dict]:
+    """Each reference machine's card, <machine>/machine.json of the scores; none when they cannot be read."""
+    from huggingface_hub import HfApi
+    try:
+        names = [e.path for e in HfApi().list_repo_tree(REPOS["open"], repo_type="dataset") if "/" not in e.path]
+    except Exception as error:  # the network, a missing token
+        print(f"fidopt: the machines' cards could not be read ({type(error).__name__})", file=sys.stderr)
+        return {}
+    cards = {name: _download(REPOS["open"], f"{name}/machine.json") for name in sorted(names)}
+    return {name: json.loads(path.read_text()) for name, path in cards.items() if path}
 
 
 def _read(path: Path, columns: list[str]) -> list[dict]:
@@ -109,34 +148,35 @@ def _read(path: Path, columns: list[str]) -> list[dict]:
     return parquet.read_table(path, columns=columns).to_pylist()
 
 
-@functools.lru_cache(maxsize=None)
-def _table(name: str, at: str) -> dict[str, dict[tuple[str, str], dict[str, str]]]:
-    """{dataset: {(method, machine): {case: the row, still JSON}}}. A table that cannot be read leaves the boards to this
-    machine's rows, and says so: a board with a line missing must never look complete."""
-    try:
-        path = _download(name, at)
-    except Exception as error:  # the network, a missing token, a repository private for now
-        print(f"fidopt: the published scores of {name} could not be read ({type(error).__name__}): "
-              "only this machine's rows are shown. Is HF_TOKEN set?", file=sys.stderr)
-        UNREAD.add(name)
-        return {}
+@functools.cache
+def _table(name: str) -> dict[str, dict[tuple[str, str], dict[str, str]]]:
+    """{dataset: {(method, machine): {case: the row, still JSON}}} of the task's tables. A table that cannot be read
+    leaves the boards to this machine's rows, and says so: a board with a line missing must never look complete."""
     out: dict = {}
-    for line in _read(path, ["machine", "method", "dataset", "case", "row"]) if path else []:
-        out.setdefault(line["dataset"], {}).setdefault((line["method"], line["machine"]), {})[line["case"]] = line["row"]
+    for repository in REPOS.values():
+        try:
+            path = _download(repository, f"scores/{name}.parquet")
+        except Exception as error:  # the network, a missing token, a repository this account cannot read
+            print(f"fidopt: the published scores of {name} in {repository} could not be read ({type(error).__name__}): "
+                  "only this machine's rows are shown. Is HF_TOKEN set?", file=sys.stderr)
+            UNREAD.add(name)
+            continue
+        for line in _read(path, ["machine", "method", "dataset", "case", "row"]) if path else []:
+            out.setdefault(line["dataset"], {}).setdefault((line["method"], line["machine"]), {})[line["case"]] = line["row"]
     return out
 
 
 def rows(dataset: str) -> dict[tuple[str, str], dict[str, dict]]:
-    """{(method, machine): {case: row}} of the dataset at the pinned revision."""
-    if not (at := revision()):
+    """{(method, machine): {case: row}} of the dataset, as published."""
+    if kept_apart():
         return {}
-    lines = _table(task(descriptor(dataset)), at).get(dataset, {})
+    lines = _table(task(descriptor(dataset))).get(dataset, {})
     return {key: {case: json.loads(row) for case, row in cases.items()} for key, cases in lines.items()}
 
 
 def scored() -> set[str]:
-    """The datasets with rows at the pinned revision."""
-    return {dataset for name in TASKS for dataset in _table(name, at)} if (at := revision()) else set()
+    """The datasets with published rows."""
+    return set() if kept_apart() else {dataset for name in TASKS for dataset in _table(name)}
 
 
 def _lines(found: Rows) -> dict[str, list[dict]]:
@@ -181,14 +221,14 @@ def _local(folder: Path) -> tuple[Rows, dict[tuple[str, str, str], str], list[Pa
     return found, records, files
 
 
-def _hub(at: str | None) -> tuple[Rows, dict[tuple[str, str, str], str]]:
-    """Every row and scoring record the hub holds at the revision ``at`` (None: its latest)."""
+def _hub(repository: str, at: str | None) -> tuple[Rows, dict[tuple[str, str, str], str]]:
+    """Every row and scoring record ``repository`` holds at the revision ``at`` (None: its latest)."""
     found: Rows = {}
     for name in TASKS:
-        path = _download(name, at)
+        path = _download(repository, f"scores/{name}.parquet", at)
         for line in _read(path, ["machine", "method", "dataset", "case", "row"]) if path else []:
             found[(line["machine"], line["method"], line["dataset"], line["case"])] = json.loads(line["row"])
-    path = _download(EVALUATIONS, at)
+    path = _download(repository, f"scores/{EVALUATIONS}.parquet", at)
     columns = ["machine", "method", "dataset", "evaluation"]
     records = {(x["machine"], x["method"], x["dataset"]): x["evaluation"] for x in (_read(path, columns) if path else [])}
     return found, records
@@ -199,10 +239,11 @@ def _same(a: object, b: object) -> bool:
     return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
 
 
-def publish(folder: Path | None = None, drop: bool = False, pin: bool = True) -> str:
-    """Send the rows of ``folder`` (this machine's) to the hub, over what it holds, a row replacing that of its case,
-    and KonfAI Scout's reports of those results before them, so that the revision pinned holds both. The tables are
-    read back from the commit and compared before anything is pinned or removed. Returns the revision."""
+def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
+    """Send the rows of ``folder`` (this machine's) to the hub, each to the repository of its dataset, over what it
+    holds, a row replacing that of its case, and KonfAI Scout's reports of those results before them; a row of another
+    build of its case than the one its dataset records is refused (stale: run it again). The tables are read back from
+    each commit and compared before anything is removed. Returns the revision of each repository sent to."""
     if "FIDOPT_RESULTS" in os.environ:  # rows kept apart (a tuning's, a study's) are not the benchmark's
         raise SystemExit("FIDOPT_RESULTS is set: these rows are kept apart from the benchmark's and are never published")
     folder = folder or results()
@@ -211,33 +252,34 @@ def publish(folder: Path | None = None, drop: bool = False, pin: bool = True) ->
         raise SystemExit(f"no rows to publish under {folder}")
     now = {d: builds(d, {key[3] for key in found if key[2] == d}) for d in {key[2] for key in found}}
     if stale := sorted(key for key, row in found.items() if now[key[2]][key[3]] not in (None, row.get("built"))):
-        raise SystemExit(f"{len(stale)} rows of another build than the repository records, {'/'.join(stale[0])} the first: "
+        raise SystemExit(f"{len(stale)} rows of another build than their dataset records, {'/'.join(stale[0])} the first: "
                          "run them again (fidopt run)")
-    now = {d: builds(d, {key[3] for key in found if key[2] == d}) for d in {key[2] for key in found}}
-    if stale := sorted(key for key, row in found.items() if now[key[2]][key[3]] not in (None, row.get("built"))):
-        raise SystemExit(f"{len(stale)} rows of another build than the repository records, {'/'.join(stale[0])} the first: "
-                         "run them again (fidopt run)")
-    held, recorded = _hub(None)
-    merged, scored_as = {**held, **found}, {**recorded, **records}
-    sent = _send_reports(folder)
-    with tempfile.TemporaryDirectory() as scratch:
-        write(merged, scored_as, Path(scratch))
-        at = _upload(Path(scratch), f"{len(found)} rows of {len(files)} files")
-    back, recorded_back = _hub(at)
-    if not _same(sorted(map(list, back)), sorted(map(list, merged))) or recorded_back != scored_as \
-            or any(not _same(back[key], row) for key, row in merged.items()):
-        raise SystemExit(f"revision {at} does not hold the rows sent: nothing pinned, nothing removed")
-    PIN.parent.mkdir(exist_ok=True)
-    PIN.write_text(json.dumps({"revision": at}) + "\n")
+    sent, reported, shipped = {}, [path.parent for path in sorted(folder.glob("*/*/*.scout/*/report.json"))], []
+    for repository in sorted({repo(key[2]) for key in found}):
+        mine = {key: row for key, row in found.items() if repo(key[2]) == repository}
+        held, recorded = _hub(repository, None)
+        merged = {**held, **mine}
+        scored_as = {**recorded, **{key: text for key, text in records.items() if repo(key[2]) == repository}}
+        if theirs := [case for case in reported if repo(case.parent.name.removesuffix(".scout")) == repository]:
+            _send_reports(repository, folder, theirs)
+            shipped += theirs
+        with tempfile.TemporaryDirectory() as scratch:
+            write(merged, scored_as, Path(scratch))
+            at = _upload(repository, Path(scratch), f"{len(mine)} rows")
+        back, recorded_back = _hub(repository, at)
+        if not _same(sorted(map(list, back)), sorted(map(list, merged))) or recorded_back != scored_as \
+                or any(not _same(back[key], row) for key, row in merged.items()):
+            raise SystemExit(f"{repository} at {at} does not hold the rows sent: nothing removed")
+        sent[repository] = at
     if drop:
         for path in files:
             path.unlink()
-        for case in sent:
+        for case in shipped:
             shutil.rmtree(case)
-        for kept in {case.parent for case in sent}:
+        for kept in {case.parent for case in shipped}:
             if not any(kept.iterdir()):
                 kept.rmdir()
         for method in {path.parent for path in files}:
             if not any(method.iterdir()):
                 shutil.rmtree(method)
-    return at
+    return sent

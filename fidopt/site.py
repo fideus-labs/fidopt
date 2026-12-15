@@ -3,8 +3,8 @@
     fidopt site OUT      writes OUT/index.html, OUT/<route>/index.html, OUT/404.html, OUT/style.css, OUT/logo.svg,
                          OUT/logo-dark.svg, OUT/robots.txt, OUT/sitemap.xml, OUT/llms.txt, and OUT/thumbs/<dataset>.webp
 
-The page is the results, the dataset and method descriptors, the machines and the protocol, read from the repository
-at generation time: it is regenerated, never edited. Its sources are in web/: index.html, style.css, and the scripts in
+The page is the results, the dataset and method descriptors, the machines and the protocol, read from Hugging Face
+(the corpus, the apps and the scores repositories) at generation time: it is regenerated, never edited. Its sources are in web/: index.html, style.css, and the scripts in
 the order SCRIPTS gives, inlined into the one page. OUT is a whole website for any static host (the routes are in the
 fragment of the address, so it works under any path); `pixi run serve` also serves it locally.
 
@@ -15,12 +15,11 @@ each other or into the app. index.html lists them where no script runs, robots.t
 at SITE, and an address that is no file gets 404.html with the status 404 (wrangler.jsonc). A dataset's or a method's
 page carries its facts as JSON-LD, each one also in the page's words.
 
-FidLab's published experiments come from its Hugging Face repositories, each read at the revision results/fidlab.json
-pins (``{"fideus-labs/fidlab-registration": "<commit>", ...}``; absent or empty: nothing published yet), so that what
-the site shows of FidLab is reviewed and dated like the scores. Contribute lists them, #/contribute/fidlab/NAME shows one.
+FidLab's published experiments come from its Hugging Face repositories, ``fideus-labs/fidlab-<task>``, each read at
+its latest revision (a repository not made yet: nothing published). Contribute lists them, #/contribute/fidlab/NAME
+shows one.
 
-The thumbnails are made by datasets/thumbs.py: those of the openly licensed datasets are kept in docs/thumbs, the
-others in $FIDOPT_WORK/thumbs, for local builds only. Without a thumbnail a dataset's card shows its modalities.
+A dataset's thumbnail is <name>/thumb.webp beside its descriptor. Without one its card shows its modalities.
 """
 import datetime
 import hashlib
@@ -36,8 +35,8 @@ from pathlib import Path
 from string import Template
 
 from . import __version__, published, tables, truth
-from .corpus import REPOSITORY, admitted, apart_reason, datasets, descriptor, results, task, tracks
-from .run import APPS, applies
+from .corpus import REPOSITORY, admitted, apart_reason, common, datasets, descriptor, folder, results, task, tracks
+from .run import APPS, applies, method_info, methods
 
 ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr", "ssim", "seg_dice", "seg_hd95", "seconds", "labels_lost", "error",
        "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
@@ -52,7 +51,7 @@ PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of pro
          "methods": ("Methods", "Every method with its version, its licence and the number of datasets it is ranked on."),
          "submit": ("Submit", "A method: the three ways onto the leaderboards (results, a KonfAI app, a container) and what a result is. A dataset: what it needs to rank methods on."),
          "about": ("About", "What the exchange is for and who keeps it, and the protocol in full: the datasets, the scoring, how each method is run.")}
-FIDLAB = REPOSITORY / "results" / "fidlab.json"  # {repository: revision} of FidLab's published experiments
+FIDLAB = [f"fideus-labs/fidlab-{t}" for t in published.TASKS]  # the repositories of FidLab's published experiments
 # what a page of one reads, and the type it reads it as (None: may be null)
 NEEDS = {"experiment": str, "published": (str, type(None)), "lever": str, "question": (str, type(None)), "datasets": list,
          "decision": dict, "test": dict, "walls": (dict, type(None))}
@@ -98,7 +97,7 @@ def inspections(out: Path) -> list:
         method, dataset = folder.parent.parent.name, folder.parent.name[:-6]
         case, _, structure = folder.name.partition("--")
         key = keyed(folder)
-        if key in seen or not (local or (REPOSITORY / "datasets" / dataset / "dataset.json").exists() and admitted(dataset)):
+        if key in seen or not (local or dataset in datasets() and admitted(dataset)):
             continue
         seen.add(key)
         remarks = []
@@ -141,24 +140,28 @@ def volume(key: str, role: str) -> Path | None:
     return path if path and path.name.endswith((".nii", ".nii.gz")) and path.is_file() else None
 
 
-def _snapshot(repository: str, at: str) -> Path:
-    """The experiments of a FidLab repository at the revision ``at``, from the local cache once fetched."""
+def _snapshot(repository: str) -> Path:
+    """The experiments of a FidLab repository at its latest revision, from the local cache once fetched."""
     from huggingface_hub import snapshot_download
-    return Path(snapshot_download(repository, revision=at, allow_patterns=["experiments/*.json", "experiments/*.md"]))
+    return Path(snapshot_download(repository, allow_patterns=["experiments/*.json", "experiments/*.md"]))
 
 
 def fidlab() -> list:
-    """FidLab's published experiments, the latest first: each report (schema 1) of the repositories results/fidlab.json
-    pins, with its repository, its revision, its report.md and its fidelity grid. A repository that cannot be read, or
-    a report this fidopt cannot read, is said and left out. The report's files are those of the contract's layout,
-    ``experiments/<experiment>.md`` and ``.fidelity.json``, whatever paths it names."""
+    """FidLab's published experiments, the latest first: each report (schema 1) of the repositories of FIDLAB, with its
+    repository, its revision, its report.md and its fidelity grid. A repository not made yet publishes nothing; one
+    that cannot be read, or a report this fidopt cannot read, is said and left out. The report's files are those of the
+    contract's layout, ``experiments/<experiment>.md`` and ``.fidelity.json``, whatever paths it names."""
+    from huggingface_hub.errors import RepositoryNotFoundError
     found = []
-    for repository, at in (json.loads(FIDLAB.read_text()) if FIDLAB.exists() else {}).items():
+    for repository in FIDLAB:
         try:
-            folder = _snapshot(repository, at) / "experiments"
-        except Exception as error:  # the network, offline without that revision in the cache, a repository gone
+            root = _snapshot(repository)
+        except RepositoryNotFoundError:  # not made yet: nothing published
+            continue
+        except Exception as error:  # the network, offline without it in the cache
             print(f"fidopt: FidLab's experiments of {repository} could not be read ({type(error).__name__}): they are not shown.", file=sys.stderr)
             continue
+        folder, at = root / "experiments", root.name  # the snapshot's folder is named by its revision
         for path in sorted(p for p in folder.glob("*.json") if not p.name.endswith(".fidelity.json")):
             try:
                 report = json.loads(path.read_text())
@@ -180,8 +183,7 @@ def fidlab() -> list:
 
 def data() -> dict:
     sets = {}
-    methods = sorted(p.parent.name for p in (REPOSITORY / "methods").glob("*/method.json")
-                     if json.loads(p.read_text()).get("board", True))
+    shown = [m for m in methods() if method_info(m).get("board", True)]
     for name in datasets():
         info, loaded = descriptor(name), tables.load(name)
         board = []
@@ -195,22 +197,21 @@ def data() -> dict:
                 entry["official"] = tables.official(name, rows)
             board.append(entry)
         sets[name] = {**{k: v for k, v in info.items() if k != "source"}, "task": task(info), "admitted": admitted(name),
-                      "board": board, "not_applicable": [m for m in methods if not applies(m, name)]}
+                      "board": board, "not_applicable": [m for m in shown if not applies(m, name)]}
         if truth.versions(info):  # the version of the truth its leaderboard ranks
             sets[name]["truth"] = {**info["truth"], "ranked": truth.ranked(info, [row for rows in loaded.values() for row in rows.values()])}
-        published = REPOSITORY / "datasets" / name / "published.json"  # what the challenge's organisers published
-        if published.exists():
-            sets[name]["published"] = json.loads(published.read_text())
-    boards = tracks()
+        theirs = folder(name) / "published.json"  # what the challenge's organisers published
+        if theirs.exists():
+            sets[name]["published"] = json.loads(theirs.read_text())
+    boards = {name: dict(track) for name, track in tracks().items()}
     for name, track in boards.items():
         track["board"] = [{"method": method, **line} for method, line in tables.track(name)]
     return finite({
         "version": __version__, "generated": datetime.date.today().isoformat(), "datasets": sets, "tracks": boards,
-        "methods": {m: {**info, "open": apart_reason(info) is None}
-                    for m in methods for info in [json.loads((REPOSITORY / "methods" / m / "method.json").read_text())]},
-        "machines": {p.parent.name: json.loads(p.read_text()) for p in sorted((REPOSITORY / "results").glob("*/machine.json"))},
-        "screening": json.loads((REPOSITORY / "datasets" / "screening.json").read_text()),
-        "tools": json.loads((REPOSITORY / "datasets" / "truth_tools.json").read_text()), "thumbs": [], "apps": APPS, "scout": [],
+        "methods": {m: {**info, "open": apart_reason(info) is None} for m in shown for info in [method_info(m)]},
+        "machines": published.machines(),
+        "screening": json.loads(common("screening.json").read_text()),
+        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "apps": APPS, "scout": [],
         "fidlab": fidlab(), "protocol": (REPOSITORY / "PROTOCOL.md").read_text()})
 
 
@@ -320,11 +321,9 @@ def llms(content: dict, sections: list) -> str:
 def build(out: Path, assist: str | None = None) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     content = data()
-    folders = [REPOSITORY / "docs" / "thumbs"] + ([Path(os.environ["FIDOPT_WORK"]) / "thumbs"] if os.environ.get("FIDOPT_WORK") else [])
     (out / "thumbs").mkdir(exist_ok=True)
     for name in content["datasets"]:
-        found = next((f / f"{name}.webp" for f in folders if (f / f"{name}.webp").exists()), None)
-        if found:
+        if (found := folder(name) / "thumb.webp").exists():
             shutil.copy(found, out / "thumbs" / f"{name}.webp")
             content["thumbs"].append(name)
     content["assist"] = assist  # the prompted method the host draws with on the workbench (assist.py), when it has one

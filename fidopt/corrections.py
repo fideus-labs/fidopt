@@ -66,10 +66,10 @@ def _region_at(at: str, key: str, remark: str) -> bytes | None:
     from huggingface_hub import HfApi, hf_hub_download
 
     from .site import keyed
-    for name in HfApi().list_repo_files(published.REPO, repo_type="dataset", revision=at):
+    for name in HfApi().list_repo_files(published.REPOS["open"], repo_type="dataset", revision=at):
         path = PurePosixPath(name)
         if path.parts[0] == "scout" and path.parent.name == "judge" and path.name == f"{remark}.region" and keyed(Path(*path.parent.parent.parts)) == key:
-            return Path(hf_hub_download(published.REPO, name, repo_type="dataset", revision=at)).read_bytes()
+            return Path(hf_hub_download(published.REPOS["open"], name, repo_type="dataset", revision=at)).read_bytes()
     return None
 
 
@@ -88,7 +88,7 @@ def _report(key: str) -> Path:
     roots = [root for root in (results(), published.reports()) if root]
     folder = next((f.parent for root in roots for f in sorted(root.glob("*/*/*.scout/*/report.json")) if keyed(f.parent) == key), None)
     if not folder:
-        raise SystemExit(f"no report on the result it was drawn on, neither in {results()} nor among the published reports of {published.REPO}")
+        raise SystemExit(f"no report on the result it was drawn on, neither in {results()} nor among the published reports of {published.REPOS['open']}")
     return folder
 
 
@@ -140,7 +140,7 @@ def apply(number: int, to: Path, truth: Path | None = None) -> Path:
     if retouch:  # the region the reader drew on, as the workbench showed it
         region = _region_at(said["base"], head["key"], head["remark"])
         if region is None:
-            raise SystemExit(f"pull request {number} was drawn on a region the published results ({published.REPO}) do not hold at {said['base']}: "
+            raise SystemExit(f"pull request {number} was drawn on a region the published results ({published.REPOS['open']}) do not hold at {said['base']}: "
                              "what the reader changed cannot be told, and nothing is put in place")
         was_at, was = _shown(region)
         if [was_at["start"], was_at["shape"]] != [start, shape]:

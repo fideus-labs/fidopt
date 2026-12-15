@@ -31,7 +31,7 @@ from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
 
-from .corpus import REPOSITORY, RESULTS, cases, datasets, descriptor, label_map_flaw, task
+from .corpus import REPOSITORY, RESULTS, cases, datasets, descriptor, folder, label_map_flaw, task
 
 CAP, WINDOW = 3, datetime.timedelta(days=30)
 _STORE_FILE = re.compile(r"^(?P<case>[^/]+)\.zarr/(?P<rest>[A-Za-z0-9_./-]+)$")
@@ -208,7 +208,7 @@ def score(identifier: str, gpu: str = "cpu") -> None:
             return
         finally:
             shutil.rmtree(work, ignore_errors=True)
-        checksums = REPOSITORY / "datasets" / record["dataset"] / "checksums.json"
+        checksums = folder(record["dataset"]) / "checksums.json"
         entry = {"id": identifier, "account": record["account"], "method": record["method"], "dataset": record["dataset"],
                  "time": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"), "files": submission.received(),
                  "line": line, **_record_of_the_run(),

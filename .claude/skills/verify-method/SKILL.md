@@ -5,11 +5,13 @@ description: Verify a method or app before it joins fidopt, for registration, se
 
 # Verify a method before it joins fidopt
 
-A method joins as an app: a folder `methods/<name>/` whose `method.json` names it (`"app": "<repository>:<app>"`),
-or before that an app of the task's repository under https://huggingface.co/fideus-labs run by its name
-(`konfai_app@<App>`, `konfai_segmentation@<App>`, `konfai_synthesis@<App>`), from a local folder of apps named by
-`FIDOPT_APPS` while it is not published (the contract of its task in CONTRIBUTING.md). The `run.sh` of a method's folder is its private reference adapter, the authors' code untouched that an app is
-held to; it is verified the same way. The verdict rests on four checks, in this order; a failed check ends the review
+A method joins as an app: a folder `methods/<name>/` of the apps repository of its task on Hugging Face whose
+`method.json` names it (`"app": "<repository>:<app>"`), or before that an app of the task's repository under
+https://huggingface.co/fideus-labs run by its name (`konfai_app@<App>`, `konfai_segmentation@<App>`,
+`konfai_synthesis@<App>`). It comes as a pull request on that repository; until it is merged, `FIDOPT_APPS` names a
+local folder of apps and `FIDOPT_METHODS` one of methods' folders (the contract of its task in CONTRIBUTING.md). The
+`run.sh` of a method's private folder is its reference adapter, the authors' code untouched that an app is held to; it
+is verified the same way. The verdict rests on four checks, in this order; a failed check ends the review
 as "not admitted" with the reason.
 
 1. **Licence.** `fidopt check <method>` first prints the declared licence (`method.json` `licence`, or `app.json`

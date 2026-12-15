@@ -7,9 +7,9 @@ description: Change how fidopt scores registration, segmentation or synthesis, o
 
 fidopt has three parts. **Corpus**: the datasets, their licences, truth and split (`add-dataset`, the corpus's).
 **Methods**: wrapping and admitting a method (`wrap-method`, `verify-method`). **Evaluation and boards**: this skill.
-It owns `fidopt/` (except what `add-dataset` names), `evaluation/`, `tests/`, `methods/konfai_*`, README, PROTOCOL,
-CONTRIBUTING, `docs/` and the site. It never edits `datasets/` (except `structures.json`) or the published scores
-(`fidopt/published.py`, their one copy on Hugging Face): rescoring rows is a request to the corpus.
+It owns `fidopt/` (except what `add-dataset` names), `evaluation/` (with the tracks' definitions), `tests/`, `fidopt/runners/`, README, PROTOCOL,
+CONTRIBUTING, `docs/` and the site. It never edits the corpus repositories or the published
+scores (`fidopt/published.py`, their one copy on Hugging Face): rescoring rows is a request to the corpus.
 
 PROTOCOL.md section 3 (scoring) and 5 (leaderboards) are the reference; this skill is the order of work.
 
@@ -58,15 +58,16 @@ zero-field values.
 - **Uncertainty**: each mean has its 95% t interval (`line["ci"]`); two neighbours are tied when a paired Wilcoxon test
   on the main measure does not separate them (`tables.separated`), and a tied line shows the places it could hold
   (`line["places"]`). Never remove this to make a board look decided.
-- **Tracks** (`datasets/tracks.json`) rank on admitted datasets only (open licence); the others are shown after them.
-- `results/notes.json` flags a line or takes a metric out of it.
+- **Tracks** (defined in the descriptors of the datasets they rank, `"tracks"`) rank on admitted datasets only (open licence); the others are shown after
+  them.
+- `notes.json`, at the root of `fideus-labs/fidopt-results`, flags a line or takes a metric out of it.
 
 ## The site
 
 `pixi run serve` writes `_build/site`, one page (the scripts of `fidopt/web/` inlined), and serves it on 127.0.0.1:8090. It also writes the pages that need no script in plain HTML at their routes (`OUT/dataset/<name>/index.html`, drawn by the
 same scripts under node and set in `fidopt/web/page.html`), for agents and crawlers, with robots.txt, sitemap.xml and
-llms.txt. CI builds it as an artifact (`.github/workflows/website.yml`). Thumbnails come from `docs/thumbs`, which holds
-those of open-licence datasets only, and `$FIDOPT_WORK/thumbs` for a local build. After a change to the page, open it and look (the `agent-browser` skill) at a
+llms.txt. CI builds it as an artifact (`.github/workflows/website.yml`). A dataset's thumbnail is `<name>/thumb.webp` beside
+its descriptor; a dataset without one shows its modalities. After a change to the page, open it and look (the `agent-browser` skill) at a
 dataset's page, a task's page and one of its leaderboards, in both themes and at phone width.
 A correction of a reference is a pull request on the corpus, opened from the page under the reader's Hugging Face
 account (`FIDOPT_HF_CLIENT_ID`; CONTRIBUTING.md, "Corrections of a reference"; `fidopt corrections`).

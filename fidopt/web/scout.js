@@ -74,7 +74,7 @@ pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(pa
       `<a href="${DOCS("contributing", "add-a-dataset")}" rel="noopener">Add a dataset</a>: the descriptor, the licence, the test cases.`,
       `<a href="${DOCS("contributing", "inspect-results-with-konfai-scout")}" rel="noopener">KonfAI Scout</a>: how results are read, and what a reader's answer does.`,
       `<a href="${DOCS("protocol")}" rel="noopener">The protocol</a> and <a href="${DOCS("results-format")}" rel="noopener">the results' format</a>.`])}</section></div>`;
-// FidLab's published experiments (site.py reads them at the revisions results/fidlab.json pins): a table on
+// FidLab's published experiments (site.py reads them at the latest revision of FidLab's repositories): a table on
 // #/contribute, and a page for each, #/contribute/fidlab/NAME. Each answer in a word, with what the word means.
 const LEVERS = {tune: "the settings of an existing method, chosen on the development cases", develop: "a method made on the development cases",
   reproduce: "a paper's method, made again from its text and held to its claim", rebuild: "a paper's method, made again from its text and held to its authors' code"};

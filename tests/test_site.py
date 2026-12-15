@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from conftest import described, hub, sample_hub
 from fidopt import site
 from fidopt.site import SCRIPTS, WEB
 
@@ -101,7 +102,7 @@ def fidlab_repositories(root: Path) -> dict[str, Path]:
     """The three repositories as a snapshot of each holds them: {repository: its folder}."""
     folders = {}
     for repository, reports in EXPERIMENTS.items():
-        folder = folders[repository] = root / repository.split("/")[1]
+        folder = folders[repository] = root / PIN[repository]  # a snapshot's folder is named by its revision
         (folder / "experiments").mkdir(parents=True)
         for report in reports:
             name = report["experiment"]
@@ -114,24 +115,29 @@ def fidlab_repositories(root: Path) -> dict[str, Path]:
 
 @pytest.fixture
 def fidlab(tmp_path, monkeypatch):
-    """The pin and the repositories: site.fidlab() reads them as it reads Hugging Face's, without the network."""
+    """The repositories at their latest revision: site.fidlab() reads them as it reads Hugging Face's, without the network."""
     folders = fidlab_repositories(tmp_path / "hub")
-    monkeypatch.setattr(site, "FIDLAB", tmp_path / "fidlab.json")
-    monkeypatch.setattr(site, "_snapshot", lambda repository, at: folders[repository] if at == PIN[repository] else 1 / 0)
-    site.FIDLAB.write_text(json.dumps(PIN))
+    monkeypatch.setattr(site, "FIDLAB", list(PIN))
+    monkeypatch.setattr(site, "_snapshot", lambda repository: folders[repository])
     return folders
 
 
 @pytest.fixture(scope="module")
-def drawn_data() -> str:
-    """The site's data, drawn once for the module: it reads every dataset's rows, and none of FidLab's (the tests that
-    need them bring their own), whatever results/fidlab.json pins."""
-    with unittest.mock.patch.object(site, "fidlab", return_value=[]):
+def drawn_data(tmp_path_factory) -> str:
+    """The site's data of the sample hub, drawn once for the module, with none of FidLab's (the tests that need them
+    bring their own)."""
+    with pytest.MonkeyPatch.context() as patch, unittest.mock.patch.object(site, "fidlab", return_value=[]):
+        root = tmp_path_factory.mktemp("hub")
+        sample_hub(patch, root)
+        hub(patch, root, {  # a second segmentation, and the datasets FidLab's experiments name
+            "Seg2": described("Spleen CT", task="segmentation", modalities=["ct"], truth={"labels": {"1": "spleen"}, "quality": {"labels": "expert"}}),
+            "ProstateMRUS": described("Prostate-MRI-US-Biopsy", setting="same patient", modalities=["mr", "us"], truth={"landmarks": "placed by people"}),
+            "RESECT": described("RESECT", setting="same patient", modalities=["mr", "us"], truth={"landmarks": "placed by people"})})
         return json.dumps(site.data())
 
 
-def test_fidlab_s_experiments_are_read_at_their_pinned_revisions(fidlab, capsys):
-    """Each pinned repository's reports, the latest first, with their report.md and their fidelity grid; a report of
+def test_fidlab_s_experiments_are_read_at_their_latest_revisions(fidlab, capsys, monkeypatch):
+    """Each repository's reports, the latest first, with their report.md and their fidelity grid; a report of
     another schema, and a repository that cannot be read (offline, its revision not in the cache), are said and left out;
     a report not dated yet comes last."""
     found = site.fidlab()
@@ -150,7 +156,7 @@ def test_fidlab_s_experiments_are_read_at_their_pinned_revisions(fidlab, capsys)
     (folder / "2026-11-26-badmd.json").write_text(json.dumps({**tune, "experiment": "2026-11-26-badmd"}))
     (folder / "2026-11-26-nowalls.json").write_text(json.dumps({k: v for k, v in {**tune, "experiment": "2026-11-26-nowalls"}.items() if k != "walls"}))
     (folder / "2026-11-26-badmd.md").write_bytes(b"\xff\xfe not UTF-8")
-    site.FIDLAB.write_text(json.dumps({**PIN, "fideus-labs/fidlab-synthesis": "d" * 40}))  # a revision the cache does not hold
+    monkeypatch.setattr(site, "_snapshot", lambda repository: 1 / 0 if repository.endswith("synthesis") else fidlab[repository])  # offline
     found = site.fidlab()
     said = capsys.readouterr().err
     assert [e["experiment"] for e in found] == ["2026-11-22-ultrasound-convexadam", "2026-11-09-hippo-develop2", "2026-11-18-dinoreg-rebuild", "2026-11-25-local"]
@@ -159,30 +165,28 @@ def test_fidlab_s_experiments_are_read_at_their_pinned_revisions(fidlab, capsys)
                (("list", "is not a report"), ("nulltest", "is not a report"), ("nowalls", "is not a report"), ("badmd", "could not be read")))
 
 
-def test_nothing_of_fidlab_is_read_while_nothing_is_pinned(tmp_path, monkeypatch):
-    monkeypatch.setattr(site, "FIDLAB", tmp_path / "fidlab.json")
-    monkeypatch.setattr(site, "_snapshot", lambda repository, at: 1 / 0)  # never asked
-    assert site.fidlab() == []
-    site.FIDLAB.write_text("{}")
-    assert site.fidlab() == []
+def test_a_fidlab_repository_not_made_yet_publishes_nothing(monkeypatch, capsys):
+    from huggingface_hub.errors import RepositoryNotFoundError
+
+    def absent(repository):
+        raise RepositoryNotFoundError(repository, response=unittest.mock.Mock())
+    monkeypatch.setattr(site, "_snapshot", absent)
+    assert site.fidlab() == [] and capsys.readouterr().err == ""
 
 
 def test_a_fidlab_app_reaches_the_boards_as_a_method_of_its_own(tmp_path, monkeypatch):
     """The runner of the registration apps keeps its own rows off the boards ("board": false): a method whose
     method.json names a FidLab app runs through that runner, and its rows are on the boards under its own name."""
     from fidopt import run, tables
-    methods = tmp_path / "methods"
-    shutil.copytree(run.METHODS / "konfai_app", methods / "konfai_app", ignore=shutil.ignore_patterns("venv"))
-    (methods / "fidlab_hippoconvex").mkdir()
-    (methods / "fidlab_hippoconvex" / "method.json").write_text(json.dumps(METHOD))
-    monkeypatch.setattr(run, "METHODS", methods)
+    hub(monkeypatch, tmp_path, {"ProstateMRUS": described("P", setting="same patient", modalities=["mr", "us"])}, methods={"konfai_app": {"licence": "Apache-2.0", "variant": "app", "variants_only": True, "board": False},
+                                        "fidlab_hippoconvex": METHOD})
     rows = {"a": {"case": "a", "tre": 4.0}, "b": {"case": "b", "tre": 4.2}}
     monkeypatch.setattr(tables, "load", lambda dataset, cases=None: {("fidlab_hippoconvex", "m"): rows, ("konfai_app@HippoConvex", "m"): rows})
     monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"], "task": "registration"})
     monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
     monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
     assert [key for key, _ in tables.board("ProstateMRUS")] == [("fidlab_hippoconvex", "m")]
-    assert run.command("fidlab_hippoconvex") == ([str(methods / "konfai_app" / "run.sh")], {
+    assert run.command("fidlab_hippoconvex") == ([str(run.RUNNER / "konfai_app" / "run.sh")], {
         "FIDOPT_APP": "fideus-labs/fidlab-registration:HippoConvex", "FIDOPT_APP_SET": ""})
 
 
@@ -193,18 +197,18 @@ def test_fidlab_s_experiments_are_drawn_under_contribute(fidlab, drawn_data):
     The method FidLab's app is is tagged FidLab wherever it is named, the tag leading to the experiment that made it."""
     content = json.loads(drawn_data)
     content["methods"]["fidlab_hippoconvex"] = {**METHOD, "open": True}
-    cases = content["datasets"]["ProstateMRUS"]["cases"]
-    content["datasets"]["ProstateMRUS"]["board"].append({"method": "fidlab_hippoconvex", "machine": "m", "cases": len(cases), "of": len(cases), "failed": 0,
+    cases = content["datasets"]["RegOpen"]["cases"]
+    content["datasets"]["RegOpen"]["board"].append({"method": "fidlab_hippoconvex", "machine": "m", "cases": len(cases), "of": len(cases), "failed": 0,
                                                          "rank": 1.0, "seconds": 1.0, "notes": [], "rows": {c: {"tre": 4.0} for c in cases}, "tre": 4.0})
-    empty = site.drawn(json.dumps(content), ["contribute", "dataset/ProstateMRUS"])  # nothing published: the tag leads nowhere
-    assert "Nothing is published yet" in empty["contribute"] and '<span class="tag " title="Made by FidLab' in empty["dataset/ProstateMRUS"]
+    empty = site.drawn(json.dumps(content), ["contribute", "dataset/RegOpen"])  # nothing published: the tag leads nowhere
+    assert "Nothing is published yet" in empty["contribute"] and '<span class="tag " title="Made by FidLab' in empty["dataset/RegOpen"]
     content["fidlab"] = site.fidlab()
     content["fidlab"].append({**content["fidlab"][0], "experiment": "local", "published": None, "task": None})  # a report built locally
     rebuilt = next(e for e in content["fidlab"] if e["reproduction"])  # a report's paper that is not a web address is no link
     content["fidlab"].append({**rebuilt, "experiment": "evil", "reproduction": {**rebuilt["reproduction"], "paper": "javascript:alert(document.domain)"}})
     names = [e["experiment"] for e in content["fidlab"]]
     pages = site.drawn(json.dumps(content), ["contribute", *(f"contribute/fidlab/{n}" for n in names), "contribute/fidlab/nothing",
-                                             "dataset/ProstateMRUS", "method/fidlab_hippoconvex", "methods"])
+                                             "dataset/RegOpen", "method/fidlab_hippoconvex", "methods"])
     assert 'href="javascript:' not in pages["contribute/fidlab/evil"] and "javascript:alert(document.domain)" in pages["contribute/fidlab/evil"]
     listed = pages["contribute"].split('id="fidlab"')[1]
     assert "Nothing is published yet" not in listed and all(f'href="#/contribute/fidlab/{n}"' in listed for n in names)
@@ -227,7 +231,7 @@ def test_fidlab_s_experiments_are_drawn_under_contribute(fidlab, drawn_data):
     assert 'id="report"><pre>What was asked' in rebuild and "&lt;b&gt;2&lt;/b&gt;" in rebuild  # its title is the page's; set in HTML in a browser, sanitized
     assert pages["contribute/fidlab/nothing"] == site.drawn(json.dumps(content), ["missing"])["missing"]
     linked = '<a class="tag" href="#/contribute/fidlab/2026-11-22-ultrasound-convexadam"'
-    assert linked in pages["dataset/ProstateMRUS"] and linked in pages["methods"]
+    assert linked in pages["dataset/RegOpen"] and linked in pages["methods"]
     assert '<a href="#/contribute/fidlab/2026-11-22-ultrasound-convexadam">FidLab</a>' in pages["method/fidlab_hippoconvex"]
 
 
@@ -695,10 +699,14 @@ def test_every_page_draws_for_every_task(tmp_path, fidlab, drawn_data):
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
-def test_the_logos_and_style_a_page_names_are_written(tmp_path):
-    for page in (site.build(tmp_path), tmp_path / "404.html"):  # the one page, and a plain one
+def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
+    sample_hub(monkeypatch, tmp_path / "hub")
+    out = tmp_path / "site"
+    for page in (site.build(out), out / "404.html"):  # the one page, and a plain one
         for name in re.findall(r'(?:src|href)="/?([\w.-]+\.(?:svg|css))"', page.read_text()):
-            assert (tmp_path / name).is_file(), f"{page.name} names {name}, which the build did not write"
+            assert (out / name).is_file(), f"{page.name} names {name}, which the build did not write"
+
+
 def test_scouts_published_reports_are_shown_and_this_machines_are_read_over_them(tmp_path, monkeypatch):
     from fidopt import published
 
@@ -726,6 +734,7 @@ def test_scouts_published_reports_are_shown_and_this_machines_are_read_over_them
     # the published site shows the reports of the openly licensed datasets alone: a slice is a part of the data
     report(tmp_path / "hub", "c", "open", "MSD_Spleen"), report(tmp_path / "hub", "d", "closed", "COVIDLungCT")
     monkeypatch.setattr(site, "admitted", lambda dataset: dataset == "MSD_Spleen")
+    monkeypatch.setattr(site, "datasets", lambda: ["Set", "MSD_Spleen", "COVIDLungCT"])
     assert {r["dataset"] for r in site.inspections(tmp_path / "out")} == {"Set", "MSD_Spleen", "COVIDLungCT"}
     monkeypatch.delenv("FIDOPT_WORK")
     assert [(r["dataset"], r["summary"]) for r in site.inspections(tmp_path / "out")] == [("MSD_Spleen", "open")]

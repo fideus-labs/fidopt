@@ -1,32 +1,14 @@
 __pycache__/
-# the scores' one copy is on Hugging Face (fidopt/published.py): results/ keeps the machines and the notes, and what
-# this machine ran and did not publish yet
-results/*/*/
 *.egg-info/
 .venv/
-# local only (2026-10-22), kept in <private> where the campaign runs: the campaign's scripts, each
-# method's reference adapter (its app is the public form) and the roadmap. The task runners of the apps stay.
+# what this machine ran and did not publish yet (fidopt/published.py: the scores' one copy is on Hugging Face)
+/results/
+# local only, kept on the machines where the campaign runs: the campaign's scripts and the roadmap
 /campaign/
 /ROADMAP.md
-/methods/grey.py
-/methods/*/*
-!/methods/*/method.json
-!/methods/*/tuning.json
-!/methods/konfai_*/*
-# what a method's setup.sh installs next to its run.sh
-methods/*/venv
-methods/*/src
-methods/*/install
-methods/*/build
-methods/*/ants-*
-methods/*/network_weights
-methods/*/hf_home
-methods/*/torch
-methods/*/*.log
-methods/*/src_*
+# the environment runners/konfai_app/setup.sh makes for the apps
+fidopt/runners/konfai_app/venv
 _build/
 .serena/
-.venv
-methods/*/models
 # the environment pixi installs (pixi.lock holds what it is made of)
 .pixi/

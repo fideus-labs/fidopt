@@ -8,19 +8,22 @@ description: Add a published method to fidopt for registration, segmentation or 
 fidopt has three parts. **Corpus**: the datasets (`add-dataset`). **Methods**: this skill, with `konfai-app` (the
 method made a whole KonfAI app, the form every method takes in public), `wrap-method` (the per-task contract and
 templates, and the stopgap for a tool nothing else can carry) and `verify-method` (the review before admission).
-**Evaluation and boards**: `score-and-boards`. The methods part owns `methods/` (the reference adapters, the
-`konfai_*` runners of the apps) and runs the methods; the rows it produces go to the corpus part, which reviews them and
-sends them with `fidopt publish` (their one copy is on Hugging Face, never in Git).
+**Evaluation and boards**: `score-and-boards`. The methods part owns `fidopt/runners/` (the runners of the apps),
+the apps repositories on Hugging Face (`fideus-labs/fidopt-registration`, `-segmentation`, `-synthesis`), where each
+method is `methods/<name>/method.json` beside the apps, and the private reference adapters; it runs the methods, and
+the rows it produces go to the corpus part, which reviews them and sends them with `fidopt publish` (their one copy is
+on Hugging Face, never in Git).
 
 **The app is public, the adapter is private.** People run a method through its KonfAI app, and the site and the
-public docs show only the app. The adapter in `methods/<name>/` (`setup.sh`, `run.sh`, `NOTES.md`) runs the authors'
-code untouched, outside KonfAI: it is the reference the app is held to, never linked from the site or the docs.
+public docs show only the app. The adapter, a folder `<name>/` of `FIDOPT_METHODS` (`setup.sh`, `run.sh`,
+`method.json`, `NOTES.md`), runs the authors' code untouched, outside KonfAI: it is the reference the app is held to,
+never published, never linked from the site or the docs.
 
 CONTRIBUTING.md, "Add a method", is the reference for the app contract per task and the keys of `method.json`; an
 adapter's `run.sh` arguments are in `fidopt/run.py`'s docstring. This skill is the order of work and the rules. Read
 the published app closest to your method first (`wrap-method` lists them), and for a reference adapter two of your
-task: `methods/ants` and `methods/unigradicon` (registration), `methods/txv_pspnet` and `methods/fcbformer` (2D
-segmentation), `methods/dfcan` (synthesis, variants per dataset).
+task among the campaign's: `ants` and `unigradicon` (registration), `txv_pspnet` and `fcbformer` (2D segmentation),
+`dfcan` (synthesis, variants per dataset).
 
 fidopt scores methods **as published**: the authors' code and weights, their settings, their preprocessing. It never
 trains a method, tunes it on test cases, or gives it any ground truth (no box, click or first-frame mask taken from
@@ -28,8 +31,9 @@ the truth: such a method is "prompted" and does not enter the boards).
 
 ## The order of work
 
-0. **Screen first.** Candidates come from `methods/screening.json`, the screening of published methods by task: each
-   row with its code and weights licences, training data and verdict. A method not in it is added there first.
+0. **Screen first.** Candidates come from `methods/screening.json` of the apps repository of their task, the
+   screening of that task's published methods: each row with its code and weights licences, training data and
+   verdict. A method not in it is added there first.
 1. **Licence, code and weights.** Read both on their own pages: the repository's LICENSE and the weights' host (model
    card, release, Zenodo, figshare). Under MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, CC0-1.0 or
    Unlicense (open, commercial use allowed), the method is ranked. Under another licence (CC BY-NC, CC BY-SA, CC BY,
@@ -50,16 +54,17 @@ the truth: such a method is "prompted" and does not enter the boards).
 4. **The KonfAI app.** Every method takes this form, a whole KonfAI app made by `konfai-app` (a port of the network,
    an IMPACT-Reg app, a parameter-free model; `wrap-method` only as a stopgap, from its templates `model.py`,
    `Prediction.yml`, `app.json`, `requirements.txt`), proved by `fidopt compare` and `fidopt check-app`, named by its method's
-   `methods/<name>/method.json` (`"app": "<repository>:<app>"`, CONTRIBUTING.md), and published in
-   `fideus-labs/fidopt-registration`, `-segmentation` or `-synthesis` once Valentin agrees. It does what the authors'
+   `methods/<name>/method.json` (`"app": "<repository>:<app>"`, CONTRIBUTING.md; `FIDOPT_METHODS` names its folder
+   until it is merged), and published in `fideus-labs/fidopt-registration`, `-segmentation` or `-synthesis` once
+   Valentin agrees. It does what the authors'
    own script does (their resize, normalisation, threshold, test-time augmentation), calling their functions where it
    can; anything beyond it (bringing a map back to the image's grid, a label map from overlapping outputs, a field of
-   view) is said in `app.json`. Labels are named with `datasets/structures.json` (ask for a name it lacks); a model
+   view) is said in `app.json`. Labels are named with `fidopt/structures.json` (ask for a name it lacks); a model
    per dataset is a variant restricted by `"datasets"`. Its check must say OK: `fidopt check <name>`
    (registration: the convention on a synthetic pair, the moving image on its own grid) or `fidopt check <method>
    --on <dataset> <case>` (a network on anatomy, segmentation, synthesis).
-5. **The reference adapter, private.** `methods/<name>/`: `setup.sh`, `run.sh`, `method.json`, `NOTES.md`, the
-   authors' code untouched. Write one when the app must be checked against the authors' code: a network ported to
+5. **The reference adapter, private.** A folder `<name>/` of `FIDOPT_METHODS`: `setup.sh`, `run.sh`, `method.json`,
+   `NOTES.md`, the authors' code untouched. Write one when the app must be checked against the authors' code: a network ported to
    KonfAI, or a wrapper that does not run the authors' own call by construction. Compare it with the authors' tool
    run by hand on one case (identical or within their own run-to-run spread), then the app with it on the same cases:
    the same field, the same label map, the same synthetic image, or within the tool's own nondeterminism. The numbers
@@ -75,9 +80,10 @@ the truth: such a method is "prompted" and does not enter the boards).
 
 A row records the build of its case (`built`): after a dataset is rebuilt, `fidopt run` runs its cases again by
 itself, and so it does for a row without the key. A campaign of every method on every dataset, on a machine of its
-own, is `campaign/` (its README): local to the machines that run it, with the adapters, in <private>
+own, is `campaign/` (its README): local to the machines that run it, with the adapters, outside the repository.
 
 ## Finish
 
-Commit `methods/<name>/` (never `venv`, `src`, weights: `.gitignore` holds them) with the app's comparison numbers in
-the message. Conventional Commits, signed, no AI attribution.
+Open a pull request on the apps repository of the method's task on Hugging Face (`hf upload ... --create-pr`): its
+app folder `<App>/` and `methods/<name>/method.json`, the app's comparison numbers in its description, no AI
+attribution. The reference adapter stays in its private folder (never its `venv`, `src` or weights).

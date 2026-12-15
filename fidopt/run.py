@@ -1,8 +1,9 @@
 """Run a method on the cases of a dataset and score what it returns.
 
-A method is a folder methods/<name>/ whose method.json names its KonfAI app (``"app"``), run by the runner of its task
-(``command``); a method without an app, or whose app is still being held to the authors' code (``"adapter": true``),
-runs its own run.sh, the private reference adapter. Both follow one contract:
+A method is a folder methods/<name>/ of the apps repository of its task on Hugging Face (APPS), whose method.json
+names its KonfAI app (``"app"``), run by the runner of its task (``command``, runners/); a method without an app, or
+whose app is still being held to the authors' code (``"adapter": true``), runs its own run.sh, the private reference
+adapter, from a folder of FIDOPT_METHODS. Both follow one contract:
 
     run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_MASK]
 
@@ -23,11 +24,13 @@ run.sh is given FIDOPT_REGISTRATION=rigid and runs its rigid stage alone, and on
 """
 import contextlib
 import datetime
+import functools
 import hashlib
 import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -38,19 +41,52 @@ import numpy as np
 import psutil
 import SimpleITK as sitk
 
-from . import __version__, evaluation, fields, large, previews, published, store, truth
-from .corpus import REPOSITORY, RESULTS, Case, builds, cases, descriptor, label_map_flaw, results, task
+from . import __version__, fields, large, previews, published, store, truth
+from .corpus import RESULTS, Case, builds, cases, descriptor, folder, label_map_flaw, results, task
 
-METHODS = REPOSITORY / "methods"
+#: The runner of each task's KonfAI apps (runners/<runner>/run.sh); its variants (konfai_app@<App>) are the apps of
+#: fidopt's repository of that task, fideus-labs/fidopt-<task>.
+RUNNERS = {"registration": "konfai_app", "segmentation": "konfai_segmentation", "synthesis": "konfai_synthesis"}
+#: The Hugging Face repository of each runner's apps, which holds its task's methods too (methods/<name>/method.json)
+APPS = {runner: f"fideus-labs/fidopt-{task}" for task, runner in RUNNERS.items()}
+#: The runners' scripts, and the environment they run the apps in (konfai_app/venv, made by konfai_app/setup.sh)
+RUNNER = Path(__file__).resolve().parent / "runners"
+
+
+@functools.cache
+def _methods() -> dict[str, Path]:
+    """Each method's folder, the first that holds it winning: those of FIDOPT_METHODS (a method being added, before its
+    pull request; a campaign's reference adapters), then methods/ of each task's apps repository. A repository this
+    account cannot read, or not fetched before and offline, is left out, and said so."""
+    from huggingface_hub import snapshot_download
+    from huggingface_hub.errors import GatedRepoError, LocalEntryNotFoundError, RepositoryNotFoundError
+    roots = [Path(p) for p in os.environ.get("FIDOPT_METHODS", "").split(os.pathsep) if p]
+    for repository in APPS.values():
+        try:
+            roots.append(Path(snapshot_download(repository, allow_patterns="methods/**")) / "methods")
+        except (GatedRepoError, LocalEntryNotFoundError, RepositoryNotFoundError) as error:
+            print(f"fidopt: {repository} could not be read ({type(error).__name__}): its methods are left out", file=sys.stderr)
+    return {p.parent.name: p.parent for root in reversed(roots) for p in root.glob("*/method.json")}
+
+
+def methods() -> list[str]:
+    return sorted(_methods())
+
+
+def described(method: str) -> bool:
+    """Is the method (``<name>[@<variant>]``) described by a method.json? Not a field scored from elsewhere."""
+    return method.partition("@")[0] in _methods()
 
 
 def method_info(method: str) -> dict:
-    """methods/<name>/method.json: what the method is, the device it needs, what it applies to. A variant that the
+    """The method's method.json: what the method is, the device it needs, what it applies to. A variant that the
     file describes (``variants``) adds its own keys: the datasets it was configured for, its tier, its source."""
     if method == "identity":
         return {"title": "No registration", "device": "cpu", "summary": "The zero field.", "dimensions": [2, 3], "rigid": True}
     name, _, variant = method.partition("@")
-    info = json.loads((METHODS / name / "method.json").read_text())
+    if name not in _methods():
+        raise SystemExit(f"no method {name}: {', '.join(methods())}")
+    info = json.loads((_methods()[name] / "method.json").read_text())
     members = [info.get("variants", {}).get(member, {}) for member in variant.split("+")]  # A+B: an ensemble of presets
     if name in RUNNERS.values() and variant and not all(members):  # a bare app: the runner's licence is not the app's
         info.pop("licence", None)
@@ -59,8 +95,8 @@ def method_info(method: str) -> dict:
 
 
 def _has_masks(dataset: str) -> bool:
-    """Do the dataset's cases come with a fixed image mask? Read from the repository's checksums, so without the corpus."""
-    sums = REPOSITORY / "datasets" / dataset / "checksums.json"
+    """Do the dataset's cases come with a fixed image mask? Read from its checksums, so without the corpus."""
+    sums = folder(dataset) / "checksums.json"
     return sums.exists() and any(key.endswith(("/fixed_mask.ome.zarr", "/fixed_mask.nii.gz")) for key in json.loads(sums.read_text()))
 
 
@@ -97,13 +133,6 @@ def applies(method: str, dataset: str) -> bool:
             # scale. Its deformable stage: "rigid": true says its rigid stage takes the dataset's modalities
             and not (info.get("monomodal") and data.get("registration") != "rigid" and (len({m.replace("cbct", "ct") for m in data["modalities"]}) > 1
                                                  or len(set(data.get("contrasts", ()))) > 1)))
-
-
-#: The runner of each task's KonfAI apps (methods/<runner>/run.sh); its variants (konfai_app@<App>) are the apps of
-#: fidopt's repository of that task, fideus-labs/fidopt-<task>.
-RUNNERS = {"registration": "konfai_app", "segmentation": "konfai_segmentation", "synthesis": "konfai_synthesis"}
-#: The Hugging Face repository of each runner's apps
-APPS = {runner: f"fideus-labs/fidopt-{task}" for task, runner in RUNNERS.items()}
 
 
 def app(method: str) -> tuple[str, list[str]] | None:
@@ -153,9 +182,9 @@ def command(method: str) -> tuple[list[str], dict[str, str]]:
         environment |= {"FIDOPT_APP": found[0], "FIDOPT_APP_SET": "\n".join([*found[1], *tuned])}
         if info.get("tta"):  # the authors' test-time copies: konfai-apps runs none unless told (--tta)
             environment["FIDOPT_APP_TTA"] = str(int(info["tta"]))
-        if not info.get("adapter") or os.environ.get("FIDOPT_RUN_APP") or not (METHODS / name / "run.sh").exists():
-            name = RUNNERS[info.get("task", "registration")]
-    return [str(METHODS / name / "run.sh")], environment
+        if not info.get("adapter") or os.environ.get("FIDOPT_RUN_APP") or not (_methods()[name] / "run.sh").exists():
+            return [str(RUNNER / RUNNERS[info.get("task", "registration")] / "run.sh")], environment
+    return [str(_methods()[name] / "run.sh")], environment
 
 
 #: What a contained run is given of the environment: the app, its settings and test-time copies, and the case's
@@ -174,7 +203,7 @@ def contained(image: str, name: str, arguments: list[str], environment: dict[str
     by FIDOPT_APP_RUNNER and FIDOPT_APP_PYTHON), and the environment of that command: no network, a read-only system, no
     capability, the app runners, the app folder and each file among the arguments mounted read-only at their own paths
     (a file, never its folder: the truth lies beside an image), ``work`` the one place it writes."""
-    runners = sorted({str(METHODS / runner) for runner in RUNNERS.values()})
+    runners = sorted({str(RUNNER / runner) for runner in RUNNERS.values()})
     if str(Path(arguments[0]).parent) not in runners:
         raise SystemExit(f"a contained run goes through its task's app runner, not {arguments[0]}")
     files = sorted({a for a in arguments[1:] if os.path.isabs(a) and os.path.isfile(a)})
@@ -409,7 +438,7 @@ def provenance(runs: str, app: str) -> dict:
     found = {}
     with contextlib.suppress(Exception):  # offline, or no access: the row says nothing rather than something wrong
         found["app_revision"] = HfApi().model_info(app.partition(":")[0]).sha
-    python = os.environ.get("FIDOPT_APP_PYTHON", str(METHODS / "konfai_app" / "venv" / "bin" / "python"))
+    python = os.environ.get("FIDOPT_APP_PYTHON", str(RUNNER / "konfai_app" / "venv" / "bin" / "python"))
     with contextlib.suppress(OSError, subprocess.SubprocessError):
         found["konfai"] = subprocess.run([python, "-c", "import konfai; print(konfai.__version__)"], capture_output=True,
                                          text=True, timeout=120, check=True).stdout.strip()
@@ -456,9 +485,9 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     from .tasks import TASKS, of  # here, not at the top: tasks binds this module's routes
     task, wanted = of(descriptor(dataset)), cases(dataset, names)
     now, configuration = {case.name: built(case) for case in wanted}, configured()
-    described = (METHODS / method.partition("@")[0] / "method.json").exists()
-    version = method_info(method).get("version") if described else None
-    runs, given = command(method) if described else ([""], {})
+    known = described(method)
+    version = method_info(method).get("version") if known else None
+    runs, given = command(method) if known else ([""], {})
     through = given.get("FIDOPT_APP")  # the app that produces the rows, if one does
     defined = {k: v for k, v in (("version", version), ("app", through)) if v} | (provenance(runs[0], through) if through else {})
     done = set() if again else {row["case"] for row in rows if reusable(row, now.get(row["case"]), configuration, defined)}
@@ -479,7 +508,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
             shutil.rmtree(kept / case.slug, ignore_errors=True)
     costs: dict[str, dict] = {}
     # an app's first run on a machine fetches its code, its weights and its environment: once, on a case, not timed
-    app = None if source or container() or not (METHODS / method.partition("@")[0] / "method.json").exists() else command(method)[1].get("FIDOPT_APP")
+    app = None if source or container() or not known else through
     warm = scratch / "fidopt-warm" / hashlib.sha1(app.encode()).hexdigest()[:16] if app else None
     for case in pending:
         work = kept / case.slug

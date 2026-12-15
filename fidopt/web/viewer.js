@@ -24,12 +24,14 @@ async function engine() {  // not named niivue: that is the library's global
 }
 
 // Images read live from the private Hugging Face copies, with the visitor's own read-only token, kept in this browser
-// only (the page holds none): the case's images from the corpus, a method's field from fidopt-results
-// (docs/results-format.md). A case is drawn as its levels arrive (STAGES): every store at its coarsest pyramid level
+// only (the page holds none): the case's images from the corpus, a method's field from the scores, each in the
+// repository of the dataset's use, never mixed (docs/results-format.md). A case is drawn as its levels arrive (STAGES): every store at its coarsest pyramid level
 // first (one chunk), then within a quarter of a million voxels, then at its finest level within VOXELS voxels and SIDE
 // a side; each handed to NiiVue as a NIfTI built in memory, so that images on different grids overlay by their headers.
-const HF = {corpus: "https://huggingface.co/datasets/fideus-labs/fidopt/resolve/main/",
-            results: "https://huggingface.co/datasets/fideus-labs/fidopt-results/resolve/main/"};
+const HF_DATASETS = "https://huggingface.co/datasets/fideus-labs/";
+const HF = dataset => SETS[dataset]?.use === "non-commercial"
+  ? {corpus: `${HF_DATASETS}fidopt-restrictive/resolve/main/`, results: `${HF_DATASETS}fidopt-results-restrictive/resolve/main/`}
+  : {corpus: `${HF_DATASETS}fidopt/resolve/main/`, results: `${HF_DATASETS}fidopt-results/resolve/main/`};
 const ZARRITA = "https://cdn.jsdelivr.net/npm/zarrita@0.7.5/+esm";
 const VOXELS = 2 ** 24, SIDE = 512, STAGES = [[0, 0], [2 ** 21, 256], [VOXELS, SIDE]];  // voxels and side of each stage
 const live = {zarr: null, hf: new Map(), pyramids: new Map(), stores: new Map(), fields: new Map()};
@@ -157,8 +159,8 @@ async function readStore(base, path, channels = [], stage = STAGES.length - 1) {
   return live.stores.get(key);
 }
 
-async function readText(path) {
-  const reply = await fetch(HF.corpus + path, {headers: {Authorization: `Bearer ${hfToken()}`}});
+async function readText(base, path) {
+  const reply = await fetch(base + path, {headers: {Authorization: `Bearer ${hfToken()}`}});
   return reply.ok ? reply.text() : null;
 }
 
@@ -236,9 +238,9 @@ function sample(image, index, nearest) {
 
 // A method's field from fidopt-results (one level, at most 128 samples a side) as {u, size, step, low}; null when that
 // row has no field, or one of another build.
-function readField(path, row) {
+function readField(base, path, row) {
   if (!live.fields.has(path)) live.fields.set(path, (async () => {
-    const root = await hfRoot(HF.results), z = live.zarr;
+    const root = await hfRoot(base), z = live.zarr;
     let group;
     try { group = await z.open(root.resolve(path), {kind: "group"}); } catch { return null; }
     if (group.attrs.fidopt?.built !== row.built || group.attrs.fidopt?.date !== row.date) return null;
@@ -320,19 +322,19 @@ const onGrid = (grid, image, nearest) => sameGrid(grid, image) ? image : inWorke
 // once, while the coarser ones are read and drawn: the bandwidth, not the stages one after the other, sets when the
 // full resolution is on screen.
 async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "") {
-  const set = SETS[dataset], files = caseFiles(dataset, pair), channels = set.channels || [];
+  const set = SETS[dataset], files = caseFiles(dataset, pair), channels = set.channels || [], hf = HF(dataset);
   const read = (base, path, ch) => path ? readStore(base, path, ch, stage) : null;
   const line = lineOf(dataset, method), row = line?.rows[pair], stem = row?.built && `${line.machine}/${method}/${dataset}/${pair.replaceAll("/", "__")}/`;
   const stored = !before && stem && set.task !== "registration" ? `${stem}${set.task === "segmentation" ? "labels" : "image"}.ome.zarr` : null;
   const fieldPath = !before && stem && set.task === "registration" && files.moving ? `${stem}field.ome.zarr` : null;
   const sides = on ? (before ? ["fixed", "moving"] : ["fixed"]) : [];
-  if (!stage) [[HF.corpus, files.base, channels], [HF.corpus, files.moving, channels], [HF.corpus, on && files.labels_fixed],
-    [HF.corpus, on && files.labels_moving], [HF.results, stored, channels]].forEach(([from, path, ch]) => path && readStore(from, path, ch).catch(() => {}));  // a failure shows when its stage reads it
+  if (!stage) [[hf.corpus, files.base, channels], [hf.corpus, files.moving, channels], [hf.corpus, on && files.labels_fixed],
+    [hf.corpus, on && files.labels_moving], [hf.results, stored, channels]].forEach(([from, path, ch]) => path && readStore(from, path, ch).catch(() => {}));  // a failure shows when its stage reads it
   const [base, moving, fixedLabels, movingLabels, result, field, ...csvs] = await Promise.all([
-    read(HF.corpus, files.base, channels), read(HF.corpus, files.moving, channels),
-    on ? read(HF.corpus, files.labels_fixed) : null, on ? read(HF.corpus, files.labels_moving) : null,
-    stored ? read(HF.results, stored, channels) : null, fieldPath ? readField(fieldPath, row) : null,
-    ...sides.map(side => files[`points_${side}`] ? readText(files[`points_${side}`]) : null)]);
+    read(hf.corpus, files.base, channels), read(hf.corpus, files.moving, channels),
+    on ? read(hf.corpus, files.labels_fixed) : null, on ? read(hf.corpus, files.labels_moving) : null,
+    stored ? read(hf.results, stored, channels) : null, fieldPath ? readField(hf.results, fieldPath, row) : null,
+    ...sides.map(side => files[`points_${side}`] ? readText(hf.corpus, files[`points_${side}`]) : null)]);
   if (!base) return null;
   const levels = [base, moving, fixedLabels, movingLabels, result].map(image => image?.level ?? "").join();
   if (levels === drawn) return {same: true, levels};
