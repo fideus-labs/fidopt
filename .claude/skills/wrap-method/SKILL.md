@@ -9,9 +9,8 @@ description: Wrap a registration, segmentation or synthesis method as a fidopt a
 parameter-free model); wrap only what none of those can carry, and say which features the app lacks
 (`konfai-apps check` lists them). This skill also holds the per-task contract and the templates every app uses.
 
-The app is the public form of a method: what the site's "Run it" shows and what people run. A reference adapter, when
-there is one, is a folder `<name>/` of `FIDOPT_METHODS` and stays private: it runs the authors' code untouched and the app is held to it
-(step 9).
+The app is the method: what fidopt runs, what the site's "Run it" shows and what people run. It is held to the results
+of the authors' own code (step 9).
 
 You produce one folder, the app, named like the method (`ANTs_SyN`, `TotalSegmentator`, `MyMethod`):
 
@@ -62,11 +61,9 @@ the KonfAI checkpoint (`convert.py` beside `model.py`, the published weights fet
 `model.py` as a `network.Network`, its preprocessing as KonfAI transforms in `Prediction.yml` or as a module before
 the network, its windows, overlap and blending in `Patch` and the output's `patch_combine`. KonfAI then streams the
 case: a CT of any size fits (`VBoussot/TotalSegmentator-KonfAI`, `fidopt-segmentation/CTFM_WholeBody`). Hold the port
-to the reference adapter voxel by voxel (write one, private, if the method has none: `add-method`, step 5) and name
-what it leaves out (a foreground crop, a connected-component filter).
+to the authors' own output voxel by voxel and name what it leaves out (a foreground crop, a connected-component filter).
 A **tool** that is not one network (ANTs, a pipeline of several networks and steps such as FastSurfer, a TensorFlow
-package) is **wrapped**: its own code in an environment the app makes; a wrapper that runs a reference adapter's own
-Python (its `run.sh` heredoc as `run.py`) gives the adapter's result by construction.
+package) is **wrapped**: its own code in an environment the app makes.
 
 ## Steps
 
@@ -125,8 +122,7 @@ Python (its `run.sh` heredoc as `run.py`) gives the adapter's result by construc
    - synthesis: `fidopt check konfai_synthesis@<App> --on <dataset> <case>`: the licence, then the image against
      the real one, which must beat a constant image.
    The check must say OK.
-9. **Compare with the reference adapter** when the method has one, or with the authors' tool run by hand on
-   the same case: a field within the tool's run-to-run spread (run the authors' code twice to measure it), a label
+9. **Compare with the authors' tool** run by hand on the same case: a field within the tool's run-to-run spread (run the authors' code twice to measure it), a label
    map identical to the tool's own (Dice 1 per structure, or within the tool's own nondeterminism), a synthetic
    image identical to the tool's own. Report the numbers.
 

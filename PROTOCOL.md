@@ -62,11 +62,11 @@ VerSe): their descriptors keep the draw's seed and count without its strata. Whe
 (`checksums_development.json`), and `fidopt tune` compares settings on them across a family of datasets
 (the datasets whose descriptor names it, `"family"`).
 
-**The test truth.** fidopt does not hand out a test case's truth: `fidopt get` builds development cases only, and a
-test line comes from the scoring server, which answers with the line, never a case's score, three scored submissions an
-account and dataset in thirty days, each one logged. Most providers publish their truth with their images, though, and
-`fidopt build` rebuilds the test cases from those downloads, truth included: that a method never saw a test case's
-truth rests on its authors, as on any public dataset.
+**The test truth.** Everything is public: the test cases and the development cases are on Hugging Face with their truth,
+as most providers publish theirs, and anyone can score a method on them. Where a dataset's licence forbids sharing its
+cases, they are rebuilt from the provider's download. The official lines are those the maintainers
+compute by running the method's KonfAI app. That a method never saw a test case's truth rests on its authors, as on
+any public dataset: `fidopt get` builds development and training cases only, so that none is tuned on by accident.
 
 **No image twice.** No subject is in two datasets, across all three tasks, nor in both the test and development cases
 of one. When another task needs the same images, the dataset is derived (`"from"`) instead of copied: it takes its
@@ -278,11 +278,11 @@ task. The website shows them under the leaderboard as the level of the challenge
 
 ## 4. How methods run
 
-**The authors' code with the authors' defaults.** Each method runs its authors' code at a pinned version, through its
-command-line tool or the function that tool calls, with every setting at its default. A protocol the authors document
-for one modality or anatomy is a method of its own (`unigradicon_lungmask`). The KonfAI app people run is held to a
-private reference that runs the authors' code untouched, outside KonfAI: same pin, same settings, the same result
-within the tool's run-to-run spread.
+**One KonfAI app, with the authors' defaults.** Each method runs as a KonfAI app at a pinned version, with every
+setting at its authors' default: a port of the method to KonfAI, or, for a tool that cannot be ported, an app that
+calls it. The port comes first: its results are compared with those of the authors' own code, at the same version and
+settings, and the method joins once they agree within that code's run-to-run spread. From then on the app is the
+method. A protocol the authors document for one modality or anatomy is a method of its own (`unigradicon_lungmask`).
 
 **Two tiers.** Tier 1 compares each tool's defaults. Tier 2 holds settings chosen for a task, by a challenge's
 organisers, by the authors for their entry, or by anyone who names the cases they tuned on. A tier 2 line is a

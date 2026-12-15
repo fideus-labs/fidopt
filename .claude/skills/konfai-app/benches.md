@@ -2,9 +2,7 @@
 
 `compare` takes the app from `FIDOPT_APPS` (nothing published), `konfai-apps check` from its folder; both run on this machine, in a work folder of your own with
 `TMPDIR` and the caches in it: `--gpu cpu` unless the GPU is idle and the run would take hours (the default is the CPU
-only when `CUDA_VISIBLE_DEVICES` is empty). Environment: `FIDOPT_KONFAI_PYTHON` (branch KonfAI first on PYTHONPATH when a
-port needs it), `FIDOPT_PORTABLE_PYTHON` (the konfai_app venv's python), `FIDOPT_EDGE_RUNNER` (`konfai-edge-apps`, KonfAI Edge's runner),
-`FIDOPT_EDGE_ARGS="--backend ort"`, `ORT_DYLIB_PATH`, `FIDOPT_KONFAI_APPS`, `KONFAI_APPS_INSTALL_REQUIREMENTS=0`,
+only when `CUDA_VISIBLE_DEVICES` is empty). Environment: `FIDOPT_PORTABLE_PYTHON` (the konfai_app venv's python), `ORT_DYLIB_PATH`, `KONFAI_APPS_INSTALL_REQUIREMENTS=0`,
 `FIDOPT_EDGE_MEMORY_BUDGET=8G`. On PYTHONPATH (`uv pip install --target`):
 `onnx onnxscript` for the compiler; the konfai_app venv has neither. `konfai-edge-apps` builds with the `apps` and `predict` features.
 An app is named `konfai_segmentation@<App>` or `konfai_synthesis@<App>`, a variant

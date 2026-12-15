@@ -60,9 +60,9 @@ keeps it the same for everyone.
 - **One evaluation.** The same scorer for every method, computing the Learn2Reg metrics like the organisers' code
   (PROTOCOL.md says where it differs) and checked against their zero-displacement submission. You never reimplement a
   metric.
-- **Baselines at their best.** Each baseline runs its authors' code at a pinned version, compared line by line with
-  its official configuration, and we tell you where a published setting could not be reproduced. Authors are
-  invited to check how their method runs.
+- **Baselines at their best.** Each baseline is a KonfAI app at a pinned version, held to its authors' own results and
+  compared line by line with its official configuration, and we tell you where a published setting could not be
+  reproduced. Authors are invited to check how their method runs.
 - **A test apart, an open development set.** Development cases come with their truth, to iterate on as often as you
   like. The test cases and their truth are published with the corpus, as most providers publish theirs: keeping a
   method off the test cases is, as on any public dataset, its authors' part.
@@ -99,17 +99,18 @@ place where methods are found and used.
 
 ## For agents
 
-Everything an agent needs is a command: list the problems (`fidopt datasets --json`), build the development cases,
-get scored on them as often as needed (`fidopt run <method> <dataset> --dev`, `fidopt table <dataset> --dev --json`),
-submit to the hidden test a limited number of times, read where the method stands next to the baselines; the
-`evaluate-method` skill walks that loop. `fidopt table <dataset> --json` gives the board: the published scores, read from the
-[results' one copy](https://huggingface.co/datasets/fideus-labs/fidopt-results) at its latest revision,
-with the agent's own unpublished runs among them. Without fidopt, its Parquet tables read with pandas or DuckDB.
-Skills (`.claude/skills/`, for Claude Code and any agent that reads a `SKILL.md`) follow fidopt's three parts. The
-corpus: `add-dataset` adds a dataset, from its licence to its independent review. The methods: `add-method` adds a published method, from its licences and training data to its rows; `wrap-method`
-wraps a method of any of the three tasks as an app that meets its contract and checks it; `verify-method` reviews a method
-before it joins, its licence, its convention, its pins, its settings against the authors' own. The evaluation:
-`score-and-boards` changes a metric, the ranking or the site.
+Everything an agent needs is a command: list the problems (`fidopt datasets --json`), build the development cases, get
+scored on them as often as needed (`fidopt run <method> <dataset> --dev`, `fidopt table <dataset> --dev --json`),
+bring the method as a KonfAI app for its test line, read where it stands next to the baselines; the `evaluate-method`
+skill walks that loop. `fidopt table <dataset> --json` gives the board: the published scores, read from the [results'
+one copy](https://huggingface.co/datasets/fideus-labs/fidopt-results) at its latest revision, with the agent's own
+unpublished runs among them. Without fidopt, its Parquet tables read with pandas or DuckDB. Skills (`.claude/skills/`,
+for Claude Code and any agent that reads a `SKILL.md`) follow fidopt's three parts. The corpus: `add-dataset` adds a
+dataset, from its licence to its independent review. The methods: `add-method` adds a published method, from its
+licences and training data to its rows; `konfai-app` ports it to KonfAI and proves the port gives the authors'
+results; `wrap-method` makes an app of a tool that cannot be ported; `verify-method` reviews a method before it joins,
+its licence, its convention, its pins, its settings against the authors' own. The evaluation: `score-and-boards`
+changes a metric, the ranking or the site.
 
 ## The corpus
 
@@ -126,24 +127,23 @@ resampled. Sources with a single subject are kept as
 
 The corpus lives on Hugging Face, one repository a licence, never mixed: the datasets open to commercial use in
 [fideus-labs/fidopt](https://huggingface.co/datasets/fideus-labs/fidopt), those for non-commercial research in
-`fideus-labs/fidopt-restrictive`. Each dataset is a folder there: its descriptor, its licence (`LICENSE.md`), its `prepare.py`, its
-checksums and its thumbnail, and its built cases, to download or to build again from the original downloads with
-`fidopt build`. Each dataset keeps its own licence: the official board ranks the datasets open
-to commercial use, the research board every dataset. Tracks outside biomedical imaging (scenes, plants) are kept as
-generic 2D registration problems and ranked apart. The datasets, track by track, are listed on
-[fidopt.io](https://fidopt.io) and in the card of each repository.
+`fideus-labs/fidopt-restrictive`. Each dataset is a folder there: its descriptor, its licence (`LICENSE.md`), its
+`prepare.py`, its checksums and its thumbnail, and its built cases, development and test, their truth included, to
+download or to build again from the original downloads with `fidopt build`. Each dataset keeps its own licence: the
+official board ranks the datasets open to commercial use, the research board every dataset. Tracks outside biomedical
+imaging (scenes, plants) are kept as generic 2D registration problems and ranked apart. The datasets, track by track,
+are listed on [fidopt.io](https://fidopt.io) and in the card of each repository.
 
 ## The baselines
 
 
-Each baseline runs as a [KonfAI app](https://huggingface.co/fideus-labs/fidopt-registration): the authors' code at a
-pinned version (the network weights checked against their hash), the settings in its `Prediction.yml`, what runs and
-how to cite it in its `app.json`. Each app is checked against a private reference that runs the authors' code
-untouched at the same pin, outside KonfAI (ConvexAdam's app is itk-impact's C++ port at the authors' settings).
+Every baseline is a [KonfAI app](https://huggingface.co/fideus-labs/fidopt-registration), and the app is all there is:
+what the benchmark runs is what you run. A method is first ported to KonfAI, at a pinned version (the network weights
+checked against their hash), and joins once its app gives the same results as the authors' own code. Its settings are in
+its `Prediction.yml`, what runs and how to cite it in its `app.json`.
 
 Segmentation baselines are KonfAI apps too, run by `fidopt run konfai_segmentation@<App>`, their labels matched with
-each dataset's structures by name. TotalSegmentator runs twice: the authors' package wrapped
-([fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation)), and its KonfAI port.
+each dataset's structures by name ([fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation)).
 
 Synthesis baselines are KonfAI apps as well, run by `fidopt run konfai_synthesis@<App>`
 ([fidopt-synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis)). Every baseline, with its licence and its
@@ -185,7 +185,7 @@ The rules behind every number are in [PROTOCOL.md](PROTOCOL.md).
 
 ## Get involved
 
-- **Bring your method.** Wrapped as a KonfAI app and checked by one command, it runs on every leaderboard it
+- **Bring your method.** Ported to a KonfAI app and checked by one command, it runs on every leaderboard it
   applies to. See [Add a method](docs/add-method.md).
 - **Bring a dataset.** A public dataset with a ground truth people made is welcome, especially for anatomies and
   modalities the corpus lacks: a pull request on the corpus repository of its licence on Hugging Face

@@ -12,7 +12,7 @@ zooms on what looks off, measures regions with KonfAI Eval and writes down local
 
 - **Through the method's app.** The inspection goes the way the method ran, through its KonfAI app: `konfai-apps
   inspect`, by the runner the apps are run with (the venv of `fidopt/runners/konfai_app`, or `FIDOPT_APP_RUNNER`),
-  which holds `konfai-scout`. A method without an app (an adapter, a method still in development, results computed
+  which holds `konfai-scout`. A method without an app (a method still in development, results computed
   elsewhere) goes to Scout's own command line, `konfai-scout inspect`, in the same environment; fidopt installs
   nothing for either.
 - **Blind.** Scout judges blind (its default), the model told neither the case's name nor the method.

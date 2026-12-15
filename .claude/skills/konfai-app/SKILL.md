@@ -91,7 +91,7 @@ generic primitive several apps need, agreed with Valentin first.
 A `Prediction.yml` whose model is an IMPACT-Reg engine (`fidopt-registration/ConvexAdam_MIND`, `Elastix_BSpline`,
 `FireANTs_Greedy`), every hyperparameter a key, the authors' settings as defaults. A missing engine goes into
 IMPACT-Reg or ITK-IMPACT with Valentin; an IMPACT app off parity gets ITK-IMPACT fixed, never swapped for the authors'
-code. Prove with `fidopt check`, `compare --repeat` against the adapter, `konfai-apps check`.
+code. Prove with `fidopt check`, `compare --repeat` against the authors' tool, `konfai-apps check`.
 
 ## C. A parameter-free model
 

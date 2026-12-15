@@ -1,28 +1,40 @@
 # Add a method
 
-A method joins as a KonfAI app: one folder that runs the authors' code at a pinned version and writes its result in
+A method joins as a KonfAI app: one folder that runs the method at a pinned version and writes its result in
 the benchmark's convention. The same app is what people run, from `konfai-apps`, 3D Slicer or a server, so the line on
 the board and the tool in their hands are one thing. What the app is given and what it returns is
 [the run contract](contract.md) of its task.
+
+## The order
+
+1. **Port it to KonfAI.** The network, its weights and every step before and after it become a KonfAI app. A tool that
+   cannot be ported (a compiled program, a pipeline of several packages) becomes an app that calls it.
+2. **Check that the app gives the authors' results.** Run the authors' own code and the app on the same cases, at the
+   same version and settings: the same field, label map or image, within what the authors' code changes from one run to
+   the next. The numbers go in the pull request.
+3. **Check the app.** `konfai-apps check` runs each of its features once.
+4. **Bring it to fidopt**, which runs the app and nothing else.
 
 ## The app
 
 | file | what |
 |---|---|
-| `model.py` | the wrapper: an engine that calls the authors' code, and the KonfAI model that hands it the inputs: `RegistrationNet`, `SegmentationNet` or `SynthesisNet` |
-| `baselines.py` | what every app shares, copied as it is from the templates |
-| `Prediction.yml` | KonfAI's prediction config: `classpath: model:<Task>Net` and the method's settings |
+| `model.py` | the network, or the engine that calls a tool and the KonfAI model that hands it the inputs (`RegistrationNet`, `SegmentationNet` or `SynthesisNet`) |
+| the weights | a port's, converted once to a `.safetensors` file |
+| `baselines.py` | for an app that calls a tool: the helpers those apps share, copied as they are from the templates |
+| `Prediction.yml` | KonfAI's prediction config: the model, the steps before and after it, the method's settings |
 | `app.json` | what the app is and how to cite it; a segmentation's `terminology` names its labels |
-| `requirements.txt` | the authors' packages, pinned |
+| `requirements.txt` | the packages it needs, pinned |
 
-The templates are under `.claude/skills/wrap-method/templates/<task>/`. The published apps are the examples:
-[fidopt-registration](https://huggingface.co/fideus-labs/fidopt-registration),
+The templates of an app that calls a tool are under `.claude/skills/wrap-method/templates/<task>/`. The published apps
+are the examples: [fidopt-registration](https://huggingface.co/fideus-labs/fidopt-registration),
 [fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation) and
 [fidopt-synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis).
 
-An agent can do this for you: the `wrap-method` skill (`.claude/skills/`) writes the app from a template per task and
-checks it, `add-method` is the order of work, from the licence of the code and the weights and the training data
-against the test cases to the run, and `verify-method` reviews a method the way a maintainer does.
+An agent can do this for you (`.claude/skills/`): the `konfai-app` skill ports a method and proves it against the
+authors' code, `wrap-method` writes the app of a tool that cannot be ported, `add-method` is the order of work, from
+the licence of the code and the weights and the training data against the test cases to the run, and `verify-method`
+reviews a method the way a maintainer does.
 
 ## The method's folder
 

@@ -46,7 +46,7 @@ fidopt get <name> --train --avoid avoid.txt
 ```
 
 `fidopt get` works where the dataset's `prepare.py` fetches its own data (`source.fetch` in the descriptor); it prints
-the licence you download the data under. It never builds a test case: their truth stays hidden. Elsewhere it says
+the licence you download the data under. It never builds a test case, so that none is tuned on. Elsewhere it says
 where the data is, and the steps are by hand: the descriptor says where to download it, the docstring of the
 dataset's `prepare.py`, beside its descriptor, how to call it. Then:
 
@@ -74,8 +74,8 @@ link `corpus/<name>/development` to `$FIDOPT_DEV/<name>`:
 
 ## 3. Make the method runnable
 
-A method runs as a KonfAI app named by its `method.json` ([Add a method](../../../docs/add-method.md)); the `wrap-method` skill
-writes and checks one. While they are not published, `FIDOPT_APPS=/path/to/apps` names the local folder that holds the
+A method runs as a KonfAI app named by its `method.json` ([Add a method](../../../docs/add-method.md)); the `konfai-app` skill
+ports one, `wrap-method` wraps a tool that cannot be ported. While they are not published, `FIDOPT_APPS=/path/to/apps` names the local folder that holds the
 app, and `FIDOPT_METHODS=/path/to/methods` the one that holds `<method>/method.json`.
 
 ```bash
@@ -114,9 +114,8 @@ ranks them, an app taking each pair as `--set`; `tries.json` names them, `{"defa
 - **The official board.** The maintainers run the app on the test cases, measure its time and memory, and publish
   its line: open a pull request on the apps repository of its task on Hugging Face that adds the app folder and
   `methods/<method>/method.json` (the `add-method` skill is the order of work).
-- **Results computed elsewhere**: `fidopt submit <method> <dataset> --outputs DIR --server URL` sends one result per
-  test case, a field, a label map or a synthetic image, to a scoring server, which answers with the means; an account
-  scores a dataset three times in 30 days. No public server is open yet.
+- **For your own eyes.** The test cases are public with their truth: `fidopt score <method> <dataset> --outputs DIR`
+  scores results computed elsewhere on them, as a line on this machine alone.
 
 ```bash
 # the published lines, with this machine's own rows among them

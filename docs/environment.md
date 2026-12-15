@@ -15,8 +15,7 @@
 | `FIDOPT_ANTS` | an ANTs release folder (`bin/`, `lib/`), for the builds whose start ANTs computes |
 | `FIDOPT_APPS` | a folder of apps, run instead of the published app of the same name |
 | `FIDOPT_RESULT_IMAGES` | a folder `fidopt run` writes each result's image into, for the site's viewer |
-| `FIDOPT_SERVER` | the scoring server's own folder (`fidopt server`) |
-| `HF_TOKEN` | your Hugging Face token, where an account is needed: `fidopt submit` (the account a submission counts for), `fidopt corrections`, `fidopt publish` |
+| `HF_TOKEN` | your Hugging Face token, where an account is needed: `fidopt corrections`, `fidopt publish` |
 
 ## The tools fidopt calls
 

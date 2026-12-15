@@ -9,9 +9,7 @@ A method joins as an app: a folder `methods/<name>/` of the apps repository of i
 `method.json` names it (`"app": "<repository>:<app>"`), or before that an app of the task's repository under
 https://huggingface.co/fideus-labs run by its name (`konfai_app@<App>`, `konfai_segmentation@<App>`,
 `konfai_synthesis@<App>`). It comes as a pull request on that repository; until it is merged, `FIDOPT_APPS` names a
-local folder of apps and `FIDOPT_METHODS` one of methods' folders (the contract of its task in `docs/contract.md`). The
-`run.sh` of a method's private folder is its reference adapter, the authors' code untouched that an app is held to; it
-is verified the same way. The verdict rests on four checks, in this order; a failed check ends the review
+local folder of apps and `FIDOPT_METHODS` one of methods' folders (the contract of its task in `docs/contract.md`). The verdict rests on four checks, in this order; a failed check ends the review
 as "not admitted" with the reason.
 
 1. **Licence.** `fidopt check <method>` first prints the declared licence (`method.json` `licence`, or `app.json`
@@ -31,17 +29,16 @@ as "not admitted" with the reason.
    produce some and beat the empty map on them), or against a constant image.
 3. **Pins.** The code runs at a pinned version (a commit, a release archive by hash, an exact package version),
    weights are checked against their hash, and nothing is fetched from a moving branch. For an app, read
-   `model.py` and `requirements.txt`; for a reference adapter, `setup.sh`.
-4. **Settings.** Compare what runs (`NOTES.md`, `app.json`, `Prediction.yml`, `run.sh`) with the authors' official
+   `model.py` and `requirements.txt`.
+4. **Settings.** Compare what runs (`REPORT.md`, `app.json`, `Prediction.yml`) with the authors' official
    configuration: their README, their paper, the challenge organisers' call. Defaults compete with defaults: a
    setting chosen for a task must be a declared variant, never the main line. Anything that could not be
-   reproduced must be written down where the method is described. An app with a reference adapter must give the
-   adapter's result on the same cases (wrap-method, step 8): the numbers reported, within the tool's own spread.
-   A port is held to it by `fidopt compare` (konfai-app), at every level it claims: its outputs, streaming, Edge;
-   and `konfai-apps check` must say OK: every feature of the app runs.
+   reproduced must be written down where the method is described. The app must give
+   the results of the authors' own code on the same cases, within that code's run-to-run spread: read the numbers its
+   port reported (`konfai-app`, "Prove it") and run one case again. And `konfai-apps check` must say OK: every feature of the app runs.
 
 Write the verdict as: ranked, shown apart (and under which licence) or not admitted; the licence and where it is
 confirmed; the check's output lines; the pins; the settings and any departure from the official configuration; the
-comparison with the reference adapter; what remains to do. Never admit a method with no licence, terms that forbid
+comparison with the authors' own results; what remains to do. Never admit a method with no licence, terms that forbid
 running it here, or a failed convention check, and do not change the admitted licences, the contract or the check
 itself: those are the maintainers' decisions.

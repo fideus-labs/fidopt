@@ -22,11 +22,11 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
 **The methods, the code and what it publishes**:
 
 - `fidopt/runners/` — the runners of the apps (`konfai_app`, `konfai_segmentation`, `konfai_synthesis`), which run the
-  methods. Skills: `add-method`, `wrap-method`, `verify-method`.
+  methods. Skills: `add-method`, `konfai-app`, `wrap-method`, `verify-method`.
 - The apps on Hugging Face, `fideus-labs/fidopt-registration`, `fidopt-segmentation`, `fidopt-synthesis`, and each
   method's `methods/<name>/method.json` there, with the screening of published methods (`methods/screening.json`).
 - `fidopt/`, `evaluation/` — the tasks, the contracts, the scorer, the tables, the site; `tests/`; `campaign/`
-  (local, not in the repository: the machines that run it keep it, with the reference adapters and the roadmap).
+  (local, not in the repository: the machines that run it keep it).
   Skill: `score-and-boards`.
 - `fidopt/structures.json` — the vocabulary of structures a dataset names its labels with; a name it lacks is added
   there first.
