@@ -15,7 +15,7 @@ PROTOCOL.md section 3 (scoring) and 5 (leaderboards) are the reference; this ski
 
 ## How a score is made
 
-1. `fidopt run` (or `score`, `server`) stages each case for KonfAI: the method's output and the truth under group
+1. `fidopt run` (or `score`) stages each case for KonfAI: the method's output and the truth under group
    names (`evaluation.stage`, `stage_segmentation`, `stage_synthesis`).
 2. KonfAI's evaluator runs `evaluation/<task>.yml`. Its blocks (`streamed` in patches, `whole` on whole images,
    `groups` for derived images) name each criterion and its settings; `${labels}`, `${tolerance_mm}`, `${mask}`,

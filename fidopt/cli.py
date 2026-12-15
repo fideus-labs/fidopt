@@ -222,20 +222,6 @@ def arguments() -> argparse.ArgumentParser:
                    help="the development cases in $FIDOPT_DEV instead, as often as needed: the rows go to "
                         "$FIDOPT_DEV/results/, never among the benchmark's, and the development board is printed")
 
-    p = commands.add_parser("submit", help="Send results to a scoring server for a test line (submit.py).")
-    p.add_argument("method", help="the name of the method on the boards")
-    p.add_argument("dataset", **DATASET)
-    p.add_argument("--outputs", dest="fields", type=Path, required=True,
-                   help="the folder that holds one <case>.nii.gz a test case: a field in mm, a label map in the dataset's "
-                        "label ids, or a synthetic image")
-    p.add_argument("--server", default="http://127.0.0.1:8000", help="the scoring server (default: %(default)s)")
-    p.add_argument("--resume", metavar="ID", help="send the files of this submission that the server does not hold yet")
-
-    p = commands.add_parser("server", help="Serve test lines for results computed elsewhere (server.py).")
-    p.add_argument("--host", default="127.0.0.1", help="the address to listen on (default: %(default)s)")
-    p.add_argument("--port", type=int, default=8000, help="its port (default: %(default)s)")
-    p.add_argument("--gpu", default="cpu", help="the GPU the evaluation may use, or 'cpu' (default)")
-
     p = commands.add_parser("score", help="Score results computed elsewhere, one file a case: accuracy only, results/submitted/.")
     p.add_argument("name", help="the name of the method on the boards")
     p.add_argument("dataset", **DATASET)
@@ -412,14 +398,6 @@ def main() -> None:
         if a.dev:
             from . import tables
             tables.show(a.dataset, dev=True)
-    elif a.command == "submit":
-        from .submit import submit
-        from .tune import warn_exposed
-        warn_exposed(a.dataset)
-        print(json.dumps(submit(a.method, a.dataset, a.fields, a.server, a.resume), indent=1))
-    elif a.command == "server":
-        from .server import serve
-        serve(a.host, a.port, a.gpu)
     elif a.command == "table":
         from . import tables
         from .corpus import descriptor

@@ -497,8 +497,8 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
 
 
 def test_shared_subjects_name_the_test_cases_they_share():
-    """A case that shares a subject with a test case is named with it: fidopt get gives it with a warning, and run,
-    score and submit warn when it is on the machine."""
+    """A case that shares a subject with a test case is named with it: fidopt get gives it with a warning, and run
+    and score warn when it is on the machine."""
     specs = {"A": {"cases": ["a1"], "shared_subjects": {"datasets": ["B"], "cases": {"x9": "A/a1"}}}, "B": {"cases": ["b1"]}}
     with mock.patch.object(corpus, "descriptor", specs.get):
         assert corpus.shared("A", ["a2", "b1", "x9", "z"]) == {"b1": "B/b1", "x9": "A/a1"}

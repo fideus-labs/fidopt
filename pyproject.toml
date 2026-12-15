@@ -32,14 +32,9 @@ dependencies = [
     "pyarrow",
     # what the geometry's segmenter, TotalSegmentator's KonfAI port, needs
     "segmentation_models_pytorch",
-    # a field sent to the scoring server: a Zarr store compressed by ZFP. Held at the release requirements.txt tests:
-    # numcodecs reads zfpy's version as integers and fails to import on 1.0.1.post0, and every Zarr store with it
-    "zfpy==1.0.1",
 ]
 
 [project.optional-dependencies]
-# the scoring server (fidopt server)
-server = ["fastapi", "uvicorn"]
 # what some datasets' prepare.py read their provider's files with (fidopt get): NIfTI, spreadsheets, 7z (py7zr's read(),
 # gone in 1.0), RAR and other archives, VTK meshes, GFF, TIFF and CZI microscopy, GeoTIFF
 prepare = ["nibabel", "openpyxl", "py7zr<1", "libarchive-c", "unrar-cffi", "vtk", "pygff", "tifffile", "imagecodecs",
@@ -84,11 +79,6 @@ zarr = "==3.4.1"
 konfai-apps = { git = "https://github.com/fideus-labs/KonfAI", rev = "7beb92ef9aec067a72e601d650db3d88256b3575", subdirectory = "konfai-apps" }
 pyarrow = "==26.0.0"
 segmentation-models-pytorch = "==0.5.0"
-zfpy = "==1.0.1"
-# the scoring server and its client (fidopt server, fidopt submit), and its tests
-fastapi = "==0.143.0"
-uvicorn = "==0.54.0"
-httpx = "==0.28.1"
 pytest = "==9.1.1"
 # the documentation (docs.fidopt.io)
 sphinx = "==9.1.0"
