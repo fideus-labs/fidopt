@@ -79,7 +79,7 @@ def dataset(name: str) -> list[str]:
         found.append("official_zero.json does not hold its test cases")
     script = here / info.get("source", {}).get("prepare", "prepare.py")
     if script != here / "prepare.py" or not script.exists() or not corpus.standard_prepare(script):
-        found.append("it has no prepare.py of its own on the one interface (CONTRIBUTING.md, Build)")
+        found.append("it has no prepare.py of its own on the one interface (docs/add-dataset.md, The prepare.py interface)")
     if (fetch := info.get("source", {}).get("fetch")) and (fetch != "RAW OUT" or info.get("access", "open") != "open"):
         found.append('its source.fetch is not "RAW OUT" on data open to anyone')
     return found

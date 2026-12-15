@@ -196,7 +196,7 @@ def task(info: dict) -> str:
     return info.get("task", "registration")
 
 
-#: The two usage lines every prepare.py's docstring holds (CONTRIBUTING.md, "Build"), a description after them at most
+#: The two usage lines every prepare.py's docstring holds (docs/add-dataset.md, "The prepare.py interface"), a description after them at most
 PREPARE_USAGE = (r"^ {4}python prepare\.py RAW OUT \[CASE \.\.\.\](?: +\S.*)?$",
                  r"^ {4}python prepare\.py --pool OUT(?: {2,}\S.*)?$")
 #: The third, where a prepare.py makes its labels in a further step, on the cases already prepared in OUT

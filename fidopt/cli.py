@@ -115,7 +115,7 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
 
     if count or train:
         if not standard_prepare(script):  # --pool OUT lists every case the provider holds only in the one interface
-            raise SystemExit(f"{dataset}: its prepare.py does not have the one interface yet (CONTRIBUTING.md, \"Build\"): "
+            raise SystemExit(f"{dataset}: its prepare.py does not have the one interface yet (docs/add-dataset.md, \"The prepare.py interface\"): "
                              "it cannot list the provider's cases for --count or --train")
         prepare("--pool", str(pool))
     os.environ["FIDOPT_DATA"] = str(training() if train else development())
@@ -143,12 +143,13 @@ def dataset_name(name: str) -> str:
                                                                  "fidopt datasets lists them"))
 
 
-def main() -> None:
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # a stop runs the finally blocks: a container is not left running
+def arguments() -> argparse.ArgumentParser:
+    """Every command and its options: what ``--help`` prints, and what the documentation's commands page is written from."""
     parser = argparse.ArgumentParser(prog="fidopt", description=__doc__)
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
     machine = os.environ.get("FIDOPT_MACHINE") or socket.gethostname()  # a reference machine sets its card's name
+    DATASET = {"type": dataset_name, "metavar": "DATASET", "help": "a dataset, by its name (fidopt datasets lists them)"}
 
     p = commands.add_parser("datasets", help="List the datasets: task, test and development cases, licence, title.")
     p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets of this task")
@@ -167,10 +168,10 @@ def main() -> None:
 
     p = commands.add_parser("get", help="Download, prepare and build a dataset's development cases into $FIDOPT_DEV, "
                                         "or with --train the cases a method may train on; never a test case.", parents=[sampling])
-    p.add_argument("dataset", type=dataset_name, metavar="DATASET")
+    p.add_argument("dataset", **DATASET)
 
     p = commands.add_parser("build", help="Build a dataset's cases of the corpus from a prepared folder.", parents=[sampling])
-    p.add_argument("dataset", type=dataset_name, metavar="DATASET")
+    p.add_argument("dataset", **DATASET)
     p.add_argument("--from", dest="source", type=Path, required=True, help="the folder that holds one folder per case")
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
     p.add_argument("--record", action="store_true", help="write the dataset's checksums into the repository")
@@ -178,7 +179,7 @@ def main() -> None:
     p.add_argument("--nifti", action="store_true", help="leave the images as NIfTI instead of writing their OME-Zarr stores")
 
     p = commands.add_parser("draw", help="Draw a dataset's test cases with its descriptor's seed, and write them into it.")
-    p.add_argument("dataset", type=dataset_name, metavar="DATASET")
+    p.add_argument("dataset", **DATASET)
     p.add_argument("--from", dest="source", type=Path, required=True, help="the folder that holds one folder per case")
     p.add_argument("--development", type=int, metavar="N",
                    help="bring the development cases up to N instead, leaving the test cases as they are")
@@ -186,7 +187,7 @@ def main() -> None:
                    help="with --development: cases that may not become development, one a line (a test patient's other scans)")
 
     p = commands.add_parser("truth", help="Add a version to a dataset's truth, as the corpus publishes a new state of it (a UUIDv7).")
-    p.add_argument("dataset", type=dataset_name, metavar="DATASET")
+    p.add_argument("dataset", **DATASET)
     p.add_argument("--what", required=True, help="what changed: the provider's release, a seed, the corrections it takes")
     p.add_argument("--correction", action="append", default=[], metavar="URL", help="a correction pull request it takes (repeatable)")
     p = commands.add_parser("lint", help="Check what a dataset's folder, the methods and the notes on results must hold (lint.py).")
@@ -209,7 +210,7 @@ def main() -> None:
 
     p = commands.add_parser("run", help="Run a method on a dataset's cases and score it.", parents=[scouting])
     p.add_argument("method", help="methods/<name>, <name>@<variant>, or identity")
-    p.add_argument("dataset", type=dataset_name, metavar="DATASET")
+    p.add_argument("dataset", **DATASET)
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--machine", default=machine, help=f"results/<machine>/ (default: $FIDOPT_MACHINE, else the folder whose machine.json lists this host, else {machine})")
@@ -223,7 +224,7 @@ def main() -> None:
 
     p = commands.add_parser("submit", help="Send results to a scoring server for a test line (submit.py).")
     p.add_argument("method", help="the name of the method on the boards")
-    p.add_argument("dataset", type=dataset_name, metavar="DATASET")
+    p.add_argument("dataset", **DATASET)
     p.add_argument("--outputs", dest="fields", type=Path, required=True,
                    help="the folder that holds one <case>.nii.gz a test case: a field in mm, a label map in the dataset's "
                         "label ids, or a synthetic image")
@@ -231,13 +232,13 @@ def main() -> None:
     p.add_argument("--resume", metavar="ID", help="send the files of this submission that the server does not hold yet")
 
     p = commands.add_parser("server", help="Serve test lines for results computed elsewhere (server.py).")
-    p.add_argument("--host", default="127.0.0.1")
-    p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--host", default="127.0.0.1", help="the address to listen on (default: %(default)s)")
+    p.add_argument("--port", type=int, default=8000, help="its port (default: %(default)s)")
     p.add_argument("--gpu", default="cpu", help="the GPU the evaluation may use, or 'cpu' (default)")
 
     p = commands.add_parser("score", help="Score results computed elsewhere, one file a case: accuracy only, results/submitted/.")
     p.add_argument("name", help="the name of the method on the boards")
-    p.add_argument("dataset", type=dataset_name, metavar="DATASET")
+    p.add_argument("dataset", **DATASET)
     p.add_argument("--outputs", dest="fields", type=Path, required=True,
                    help="the folder that holds one <case>.nii.gz a case: a field in mm, a label map in the dataset's "
                         "label ids, or a synthetic image; every case is scored again")
@@ -248,7 +249,7 @@ def main() -> None:
 
 
     p = commands.add_parser("check", help="Check a method: its licence, its field convention on a synthetic pair, or its result on a case.")
-    p.add_argument("method")
+    p.add_argument("method", help="methods/<name>, <name>@<variant>, or an app by its runner (konfai_app@<App>)")
     p.add_argument("--on", nargs=2, metavar=("DATASET", "CASE"),
                    help="on this case of the corpus instead: the real scorer under wrong readings of the field")
     p.add_argument("--gpu", default="", help="the GPU the method may use (default: none)")
@@ -273,7 +274,7 @@ def main() -> None:
 
     p = commands.add_parser("check-app", help="Check that an app is a whole KonfAI app: every konfai-apps command on a case (appcheck.py).")
     p.add_argument("candidate", help="a method run as an app of FIDOPT_APPS (konfai_segmentation@<App>)")
-    p.add_argument("--on", nargs=2, required=True, metavar=("DATASET", "CASE"))
+    p.add_argument("--on", nargs=2, required=True, metavar=("DATASET", "CASE"), help="the case of the corpus to check it on")
     p.add_argument("--gpu", default=GPU, help="the GPU it may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--no-fine-tune", action="store_true", help="leave out the fine-tuning check")
     p.add_argument("--out", type=Path, help="write the report as JSON")
@@ -306,6 +307,12 @@ def main() -> None:
     p.add_argument("--apply", nargs=2, metavar=("PR", "FILE"), help="a pull request's retouch or mask as an image on its case's grid")
     p.add_argument("--truth", type=Path, help="with --apply: the reference a retouch goes into, when its report names none")
 
+    return parser
+
+
+def main() -> None:
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # a stop runs the finally blocks: a container is not left running
+    parser = arguments()
     a = parser.parse_args()
     scout = None
     if getattr(a, "scout", None):

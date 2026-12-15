@@ -2306,3 +2306,11 @@ def test_the_research_board_ranks_every_dataset_of_a_track_the_official_one_the_
         official, research = tables.entered(name), tables.entered(name, research=True)
         assert set(official) <= set(research) and all(map(admitted, official)) and research == tables.tracks()[name]["datasets"]
     assert any(len(tables.entered(name, research=True)) > len(tables.entered(name)) for name in names)
+
+
+def test_the_documentation_lists_every_command(monkeypatch):
+    """The commands page is written from the parser: a command without a group there stops the documentation's build."""
+    import runpy
+    monkeypatch.setenv("FIDOPT_MACHINE", ""), monkeypatch.setenv("COLUMNS", "")  # the page sets both: given back after
+    page = runpy.run_path(str(Path(__file__).parents[1] / "docs" / "conf.py"))["commands"]()
+    assert "### fidopt compare" in page and "| `--dev` |" in page and "| `DATASET` | a dataset, by its name" in page

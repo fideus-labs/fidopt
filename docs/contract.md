@@ -1,0 +1,67 @@
+# The run contract
+
+What a method's app is given and what it returns, task by task. `fidopt check` holds an app to it before any run
+([Add a method](add-method.md)).
+
+## Registration
+
+Inputs `Fixed`, `Moving` and, when the dataset gives them, `FixedMask`, `MovingMask` (KonfAI gives
+a mask of ones when none is given, which `Registration` turns into `None`). Output `DisplacementField`.
+
+- **Input.** The two images (the benchmark writes them from the corpus's OME-Zarr stores) and the masks the dataset
+  allows; their modalities (`ct`, `cbct`, `fluorescence`, `fundus`, `microct`, `mr`, `pet`, `spect`, `us`, `xray`,
+  `photo`, `shg`, `brightfield`, `chlorophyll`, `optical`, `sar`, `em`), if the tool needs them, are read off the
+  intensities or given as settings. The pair is already aligned, rigidly for one patient and by an affine transform
+  between two subjects, so run only your deformable stage. The exception is a dataset scored as a rigid registration
+  (`"registration": "rigid"` in its descriptor): its images are left where their provider put them, and it is run
+  only by a method whose `method.json` says `"rigid": true`, a preset that runs its rigid stage alone and writes that
+  transform as the field. A method never sees the ground truth. On a 2D dataset the images are 2D, as the provider
+  delivers them: a colour or multiband image is one vector a pixel. If your tool reads one value a pixel, convert in
+  the app and say how in `app.json` (ANTs and Demons are given the mean of the components here); if it reads several,
+  give it the components (greedy, NiftyReg).
+- **Output.** On the fixed image's grid, one component per dimension (3, or 2 on a 2D dataset). Each voxel holds the
+  displacement `u` in millimetres (in the dataset's unit on a 2D dataset) along the world axes (ITK, LPS): the fixed
+  point `x` matches `x + u(x)` in the moving image. This is what `sitk.DisplacementFieldTransform` and ANTs read. The
+  engine returns it as a float32 array `[D, k, j, i]` (components first, then the array axes in NumPy order); an app
+  that writes a transform (`Transform.h5`) has it sampled on the fixed grid.
+- **Failure.** An error, a missing or invalid field, or a timeout is recorded and scored as no registration.
+- **Images too large for memory.** On a large dataset (whole slides, light-sheet volumes) the app is given each image
+  and mask at its finest level within `"max_voxels"` (`method.json`, 2^24 voxels by default) and returns its field on
+  that level's grid, which covers the fixed image.
+
+Every tool writes its displacement field its own way, and a field read the wrong way still gives a believable score.
+`fidopt check` catches this before any run: it shifts a test image by a known amount, asks the method to register
+it back, and checks that the field finds that shift. For a network that only works on real anatomy, use a real case:
+`fidopt check <method> --on <dataset> <case>`.
+
+## Segmentation
+
+Inputs `Volume` (one image; on a dataset with `"channels"`, a vector image, one component per
+channel in the descriptor's order) and `Mask` (the mask a dataset gives, when it gives one and `app.json` declares a
+second input). Output `Segmentation`.
+
+- **Output.** The label map on the image's grid, in the method's own label ids, each named in `app.json`'s
+  `terminology` (`{"1": {"name": "spleen", "color": "#4B79EA"}}`). The benchmark matches the names with the dataset's
+  (`fidopt/structures.json`: aliases and merges, `kidneys` being `kidney_left` and `kidney_right`; TotalSegmentator's
+  spelling where it has the structure) and scores every structure the case's truth holds among those the method
+  writes (its `"structures"`): one of them it does not produce on a case counts 0, one it writes where the truth has
+  none is a false positive at 0, the dataset's structures it never writes are left out, and the line says its
+  coverage and how many it produced. The engine returns `[1, k, j, i]`.
+- **Failure.** An error, a missing or invalid map, or a timeout is recorded and scored as an empty map.
+
+`fidopt check <method> --on <dataset> <case>` scores the method on one case, structure by structure.
+
+## Synthesis
+
+Inputs `Volume` (the image of the source modality; a source of several channels is a vector image, as
+for a segmentation) and `Mask` (as above). Output `Synthetic`; `app.json` names the two modalities
+(`"modalities": ["mr", "ct"]`).
+
+- **Output.** The synthetic image of the target modality on the input's grid, in that modality's units (Hounsfield
+  units for a CT), finite everywhere. The engine returns `[1, k, j, i]`.
+- **Scoring.** Inside the body (the dataset's mask, or the real image's Otsu body): the mean absolute error, the PSNR
+  and the SSIM against the real image of the target modality, as SynthRAD scores them. A failed case is recorded
+  with its error.
+
+`fidopt check <method> --on <dataset> <case>` scores the method on one case against an image that knows
+nothing, a constant at the real image's median.

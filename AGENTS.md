@@ -36,7 +36,7 @@ evaluation.
 - `.claude/skills/` (except `add-dataset`), `README.md`, `CONTRIBUTING.md`, `PROTOCOL.md`, `docs/`.
 
 A change to an interface between the two — a descriptor field, the run contract, the row keys, the layout of a
-case — is written in `CONTRIBUTING.md` or `PROTOCOL.md` by the platform agent before the corpus agent relies on it.
+case — is written in `docs/` or `PROTOCOL.md` by the platform agent before the corpus agent relies on it.
 
 ## Git
 

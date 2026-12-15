@@ -33,7 +33,7 @@ method before writing.
 
 ## The contract, by task
 
-CONTRIBUTING.md ("The contract", "A segmentation method", "A synthesis method") holds the rules; in app form:
+`docs/contract.md`, the run contract of each task, holds the rules; in app form:
 
 **Registration.** Inputs `Fixed`, `Moving` (images, already aligned: run the deformable stage only), `FixedMask`,
 `MovingMask` (optional; KonfAI gives a mask of ones when none is given, and `Registration` turns that into `None`).

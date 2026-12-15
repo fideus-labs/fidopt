@@ -160,28 +160,36 @@ vouch for an app's licence.
 
 ```bash
 git clone https://github.com/fideus-labs/fidopt && cd fidopt
-pixi install                            # the environment pixi.lock holds (https://pixi.sh); then `pixi shell`
-export FIDOPT_DATA=/path/to/corpus      # built from the original datasets, see CONTRIBUTING.md
-fidopt verify                           # checks the corpus against each dataset's checksums
+# the environment pixi.lock holds (https://pixi.sh); then `pixi shell`
+pixi install
+# built from the original datasets, see docs/add-dataset.md
+export FIDOPT_DATA=/path/to/corpus
+# checks the corpus against each dataset's checksums
+fidopt verify
 
-fidopt/runners/konfai_app/setup.sh      # KonfAI and konfai-apps, which run every app (outside `pixi shell`)
-fidopt/runners/konfai_app/venv/bin/konfai-apps infer fideus-labs/fidopt-registration:ConvexAdam_MIND -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0
-fidopt run convexadam_mind L2R_ThoraxCBCT   # the same app on every test pair, scored as the boards' line
-fidopt table L2R_ThoraxCBCT             # its leaderboard, your rows among the published ones (HF_TOKEN)
-pixi run serve                          # the leaderboards as a website on :8090, its viewer given a Hugging Face token
+# KonfAI and konfai-apps, which run every app (outside `pixi shell`)
+fidopt/runners/konfai_app/setup.sh
+fidopt/runners/konfai_app/venv/bin/konfai-apps infer fideus-labs/fidopt-registration:ConvexAdam_MIND \
+    -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0
+# the same app on every test pair, scored as the boards' line
+fidopt run convexadam_mind L2R_ThoraxCBCT
+# its leaderboard, your rows among the published ones (HF_TOKEN)
+fidopt table L2R_ThoraxCBCT
+# the leaderboards as a website on :8090, its viewer given a Hugging Face token
+pixi run serve
 ```
 
 Already have results? `fidopt score my_method L2R_ThoraxCBCT --dev --outputs /path/to/fields` scores them on the
-development cases: fields, label maps or synthetic images, one file a case (CONTRIBUTING.md).
+development cases: fields, label maps or synthetic images, one file a case ([Evaluate your method](docs/evaluate.md)).
 The rules behind every number are in [PROTOCOL.md](PROTOCOL.md).
 
 ## Get involved
 
 - **Bring your method.** Wrapped as a KonfAI app and checked by one command, it runs on every leaderboard it
-  applies to. See [CONTRIBUTING.md](CONTRIBUTING.md).
+  applies to. See [Add a method](docs/add-method.md).
 - **Bring a dataset.** A public dataset with a ground truth people made is welcome, especially for anatomies and
   modalities the corpus lacks: a pull request on the corpus repository of its licence on Hugging Face
-  (CONTRIBUTING.md).
+  ([Add a dataset](docs/add-dataset.md)).
 - **Wrote one of these methods?** Check how we run it in its app's `app.json` and `model.py` on Hugging Face.
   If it differs from how you would run it, tell us: we want every baseline at its best.
 - **Spotted a problem?** Open an issue. Every number can be traced back, so every number can be questioned.

@@ -29,8 +29,16 @@ an error in its row has no folder. A new run of the case replaces its folder.
 - The group's attributes include `fidopt`, the row the store belongs to:
 
   ```json
-  {"fidopt": {"method": "ants", "dataset": "AMOS_CTCT", "case": "amos_0001_amos_0002", "machine": "laptop-rtx-pro-5000-24gb",
-              "built": "09ef53fcc0b58499", "version": "2.6.0", "fidopt": "0.1.0", "date": "2026-10-21"}}
+  {"fidopt": {
+    "method": "ants",
+    "dataset": "AMOS_CTCT",
+    "case": "amos_0001_amos_0002",
+    "machine": "laptop-rtx-pro-5000-24gb",
+    "built": "09ef53fcc0b58499",
+    "version": "2.6.0",
+    "fidopt": "0.1.0",
+    "date": "2026-10-21"
+  }}
   ```
 
   `built` and `version` are the row's. The site shows a store only when its `built` equals the row's: a store left

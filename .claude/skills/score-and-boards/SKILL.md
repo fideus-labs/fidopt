@@ -70,7 +70,7 @@ llms.txt. CI builds it as an artifact (`.github/workflows/website.yml`). A datas
 its descriptor; a dataset without one shows its modalities. After a change to the page, open it and look (the `agent-browser` skill) at a
 dataset's page, a task's page and one of its leaderboards, in both themes and at phone width.
 A correction of a reference is a pull request on the corpus, opened from the page under the reader's Hugging Face
-account (`FIDOPT_HF_CLIENT_ID`; CONTRIBUTING.md, "Corrections of a reference"; `fidopt corrections`).
+account (`FIDOPT_HF_CLIENT_ID`; `docs/review.md`, "Correct a reference"; `fidopt corrections`).
 
 ## Finish
 

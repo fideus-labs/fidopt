@@ -9,7 +9,7 @@ A method joins as an app: a folder `methods/<name>/` of the apps repository of i
 `method.json` names it (`"app": "<repository>:<app>"`), or before that an app of the task's repository under
 https://huggingface.co/fideus-labs run by its name (`konfai_app@<App>`, `konfai_segmentation@<App>`,
 `konfai_synthesis@<App>`). It comes as a pull request on that repository; until it is merged, `FIDOPT_APPS` names a
-local folder of apps and `FIDOPT_METHODS` one of methods' folders (the contract of its task in CONTRIBUTING.md). The
+local folder of apps and `FIDOPT_METHODS` one of methods' folders (the contract of its task in `docs/contract.md`). The
 `run.sh` of a method's private folder is its reference adapter, the authors' code untouched that an app is held to; it
 is verified the same way. The verdict rests on four checks, in this order; a failed check ends the review
 as "not admitted" with the reason.

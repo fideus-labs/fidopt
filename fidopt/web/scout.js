@@ -36,7 +36,7 @@ async function record(path) {
 // details are. A method or a dataset comes as a pull request on Hugging Face: a method on its task's apps repository, a
 // dataset on the corpus repository of its licence; the documentation says how to open one (BRING).
 const DOCS = (page, part = "") => `${LINKS.docs}${page}.html${part && `#${part}`}`;
-const BRING = {method: DOCS("contributing", "add-a-method"), dataset: DOCS("contributing", "on-hugging-face")};
+const BRING = {method: DOCS("add-method"), dataset: DOCS("add-dataset", "on-hugging-face")};
 const WAYS = [["Bring a method", "A KonfAI app that runs its authors' code at a fixed version: a pull request on the apps repository of its task on Hugging Face, with its licence and its paper.",
     `<a class="btn primary" href="${BRING.method}" rel="noopener">Open a pull request</a>`],
   ["Bring a dataset", "Images anyone can get, with what checks a result and a licence that lets others use it: a pull request on the corpus on Hugging Face.",
@@ -71,9 +71,9 @@ pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(pa
       <div><h3>The walls</h3>${list(WALLS.map(w => w[0].toUpperCase() + w.slice(1) + "."))}</div></div>
       <h3>What it published</h3>${experimentsTable()}</section>
     <section><h2>The details <span class="dim">In the documentation.</span></h2>${list([
-      `<a href="${DOCS("contributing", "add-a-method")}" rel="noopener">Add a method</a>: the KonfAI app, its <code>method.json</code>, the checks before a run.`,
-      `<a href="${DOCS("contributing", "add-a-dataset")}" rel="noopener">Add a dataset</a>: the descriptor, the licence, the test cases.`,
-      `<a href="${DOCS("contributing", "inspect-results-with-konfai-scout")}" rel="noopener">KonfAI Scout</a>: how results are read, and what a reader's answer does.`,
+      `<a href="${DOCS("add-method")}" rel="noopener">Add a method</a>: the KonfAI app, its <code>method.json</code>, the checks before a run.`,
+      `<a href="${DOCS("add-dataset")}" rel="noopener">Add a dataset</a>: the descriptor, the licence, the test cases.`,
+      `<a href="${DOCS("review")}" rel="noopener">KonfAI Scout</a>: how results are read, and what a reader's answer does.`,
       `<a href="${DOCS("protocol")}" rel="noopener">The protocol</a> and <a href="${DOCS("results-format")}" rel="noopener">the results' format</a>.`])}</section></div>`;
 // FidLab's published experiments (site.py reads them at the latest revision of FidLab's repositories): a table on
 // #/contribute, and a page for each, #/contribute/fidlab/NAME. Each answer in a word, with what the word means.

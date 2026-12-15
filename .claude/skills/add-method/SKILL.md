@@ -19,8 +19,8 @@ public docs show only the app. The adapter, a folder `<name>/` of `FIDOPT_METHOD
 `method.json`, `NOTES.md`), runs the authors' code untouched, outside KonfAI: it is the reference the app is held to,
 never published, never linked from the site or the docs.
 
-CONTRIBUTING.md, "Add a method", is the reference for the app contract per task and the keys of `method.json`; an
-adapter's `run.sh` arguments are in `fidopt/run.py`'s docstring. This skill is the order of work and the rules. Read
+`docs/add-method.md` is the reference for the keys of `method.json`, `docs/contract.md` for the app contract per
+task; an adapter's `run.sh` arguments are in `fidopt/run.py`'s docstring. This skill is the order of work and the rules. Read
 the published app closest to your method first (`wrap-method` lists them), and for a reference adapter two of your
 task among the campaign's: `ants` and `unigradicon` (registration), `txv_pspnet` and `fcbformer` (2D segmentation),
 `dfcan` (synthesis, variants per dataset).
@@ -54,7 +54,7 @@ the truth: such a method is "prompted" and does not enter the boards).
 4. **The KonfAI app.** Every method takes this form, a whole KonfAI app made by `konfai-app` (a port of the network,
    an IMPACT-Reg app, a parameter-free model; `wrap-method` only as a stopgap, from its templates `model.py`,
    `Prediction.yml`, `app.json`, `requirements.txt`), proved by `fidopt compare` and `fidopt check-app`, named by its method's
-   `methods/<name>/method.json` (`"app": "<repository>:<app>"`, CONTRIBUTING.md; `FIDOPT_METHODS` names its folder
+   `methods/<name>/method.json` (`"app": "<repository>:<app>"`, `docs/add-method.md`; `FIDOPT_METHODS` names its folder
    until it is merged), and published in `fideus-labs/fidopt-registration`, `-segmentation` or `-synthesis` once
    Valentin agrees. It does what the authors'
    own script does (their resize, normalisation, threshold, test-time augmentation), calling their functions where it
