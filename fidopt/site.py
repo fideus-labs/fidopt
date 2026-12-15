@@ -268,8 +268,9 @@ def plain(template: Template, content: dict, route: str, page: str, root: str, w
     # a favorite, a challenge ticked to compare and a search by name are kept by the app's script, which a plain page has not
     page = re.sub(r'<button class="star".*?</button>|<(button|label|p|aside)\b[^>]*\bdata-script\b.*?</\1>', "", page, flags=re.S)
     ld, (title, what) = described(content, route), PLAIN.get(route, ("", ""))
+    data = json.dumps(ld).replace("</", "<\\/")  # outside the f-string: Python 3.11 refuses a backslash in one
     head = (f'<link rel="canonical" href="{SITE}{route}/">\n' if route in written else "") + (
-        f'<script type="application/ld+json">{json.dumps(ld).replace("</", "<\\/")}</script>\n' if ld else "")
+        f'<script type="application/ld+json">{data}</script>\n' if ld else "")
     return template.substitute(title=said(r"<h1>(.*?)</h1>", page) or title, description=said(r'<p class="lede">(.*?)</p>', page) or what,
                                root=root, head=head, app=f"{root}#/{route if route in written else ''}", version=content["version"],
                                generated=content["generated"], main=page)
