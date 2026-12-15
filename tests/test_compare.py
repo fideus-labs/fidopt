@@ -1,4 +1,4 @@
-"""fidopt compare's measures and fidopt check-app's readings, without the corpus and without a GPU:
+"""fidopt compare's measures, without the corpus and without a GPU:
 `python -m pytest tests/test_compare.py`."""
 import contextlib
 import io
@@ -14,7 +14,6 @@ import numpy as np
 import SimpleITK as sitk
 
 from fidopt import compare as bench
-from fidopt.appcheck import killed, needed, scores, sound, stage_training
 from fidopt.compare import _short, boundary, compile_app, difference, matched, refusal, settings_of, smallest
 
 
@@ -59,65 +58,6 @@ def test_an_image_and_a_field():
     d = difference("registration", field, moved)
     assert d["max_mm"] == 5.0 and d["mean_mm"] == 5.0 / 24
     assert "error" in difference("synthesis", reference, reference[:1])
-
-
-def test_an_output_is_sound_on_the_grid_with_named_labels():
-    image = sitk.Image((8, 9, 10), sitk.sitkFloat32)
-    image.SetSpacing((0.5, 1.0, 2.0))
-    labels = sitk.Image((8, 9, 10), sitk.sitkUInt8)
-    labels.CopyInformation(image)
-    labels[1, 1, 1], labels[2, 2, 2] = 3, 9
-    with tempfile.TemporaryDirectory() as tmp:
-        sitk.WriteImage(labels, f"{tmp}/a.mha")
-        assert sound("segmentation", Path(f"{tmp}/a.mha"), image, {"3": {}, "9": {}}) is None
-        assert "[9]" in sound("segmentation", Path(f"{tmp}/a.mha"), image, {"3": {}})
-        moved = sitk.Image(labels)
-        moved.SetOrigin((5.0, 0.0, 0.0))
-        sitk.WriteImage(moved, f"{tmp}/b.mha")
-        assert "grid" in sound("segmentation", Path(f"{tmp}/b.mha"), image, {"3": {}, "9": {}})
-        broken = sitk.Image(image) + float("nan")
-        sitk.WriteImage(broken, f"{tmp}/c.mha")
-        assert "non-finite" in sound("synthesis", Path(f"{tmp}/c.mha"), image, {})
-
-
-def test_a_training_case_is_staged_as_config_names_its_groups():
-    config = {"Trainer": {"Dataset": {"dataset_filenames": ["./Dataset:a:mha"], "groups_src": {
-        "CT": {"groups_dest": {"CT": {"is_input": True}}}, "SEG": {"groups_dest": {"SEG": None}}}}}}
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp = Path(tmp)
-        a, b = sitk.Image((4, 4, 4), sitk.sitkFloat32) + 1.0, sitk.Image((4, 4, 4), sitk.sitkUInt8)
-        sitk.WriteImage(a, str(tmp / "image.mha"))
-        sitk.WriteImage(b, str(tmp / "truth.mha"))
-        folder = stage_training(config, tmp / "image.mha", tmp / "truth.mha", tmp / "train")
-        assert sorted(p.name for p in folder.iterdir()) == ["CASE_000", "CASE_001"]
-        assert sitk.GetArrayFromImage(sitk.ReadImage(str(folder / "CASE_001" / "CT.mha"))).max() == 1.0
-        assert sitk.ReadImage(str(folder / "CASE_000" / "SEG.mha")).GetPixelID() == sitk.sitkUInt8
-
-
-def test_the_scores_of_an_evaluation_are_its_means_and_a_null_is_no_score():
-    # KonfAI writes a metric with no value as null, its count still a number: the count is no score
-    aggregates = {"Dice:1": {"mean": 0.9, "count": 1.0}, "Dice:2": {"mean": None, "max": None, "count": 0.0}}
-    assert scores(aggregates) == {"Dice:1": 0.9, "Dice:2": None}
-    assert not any(v is not None for v in scores({"Dice": {"mean": None, "count": 0.0}}).values())
-
-
-def test_a_killed_command_says_so():
-    assert killed(-9) == killed(137) == "killed (memory)"
-    assert killed(-15) == "killed (signal 15)" and killed(0) == killed(1) == killed(124) == ""
-
-
-def test_config_yml_and_fine_tune_need_the_same_thing():
-    folder = Path(tempfile.mkdtemp())
-    assert needed({"models": ["a.pt"], "tta": 0}, folder) == {"Prediction.yml": None, "Evaluation.yml": None,
-                                                              "Uncertainty.yml": "nothing to stack", "Config.yml": None}
-    reason = "Cellpose trains on instance labels, the corpus has none"
-    assert needed({"models": ["a.pt"], "no_fine_tune": reason}, folder)["Config.yml"] == reason
-    assert needed({"models": []}, folder)["Config.yml"] == "no weights to fine-tune"
-    assert needed({"models": ["a.pt", "b.pt"]}, folder)["Uncertainty.yml"] is None
-    # models that Prediction.yml concatenates are parts of one map, not copies to stack
-    (folder / "Prediction.yml").write_text("Predictor:\n  Model:\n    combine: Concat\n")
-    assert needed({"models": ["a.pt", "b.pt"]}, folder)["Uncertainty.yml"] == "nothing to stack"
-    assert needed({"models": ["a.pt", "b.pt"], "tta": 2}, folder)["Uncertainty.yml"] is None
 
 
 def test_two_empty_maps_compare_nothing():

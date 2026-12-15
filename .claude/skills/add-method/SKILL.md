@@ -53,7 +53,7 @@ the truth: such a method is "prompted" and does not enter the boards).
    authors' files: wrap them.
 4. **The KonfAI app.** Every method takes this form, a whole KonfAI app made by `konfai-app` (a port of the network,
    an IMPACT-Reg app, a parameter-free model; `wrap-method` only as a stopgap, from its templates `model.py`,
-   `Prediction.yml`, `app.json`, `requirements.txt`), proved by `fidopt compare` and `fidopt check-app`, named by its method's
+   `Prediction.yml`, `app.json`, `requirements.txt`), proved by `fidopt compare` and `konfai-apps check`, named by its method's
    `methods/<name>/method.json` (`"app": "<repository>:<app>"`, `docs/add-method.md`; `FIDOPT_METHODS` names its folder
    until it is merged), and published in `fideus-labs/fidopt-registration`, `-segmentation` or `-synthesis` once
    Valentin agrees. It does what the authors'

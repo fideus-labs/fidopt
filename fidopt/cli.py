@@ -272,13 +272,6 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--reference-only", action="store_true", help="run the reference alone and keep its outputs (with --keep)")
     p.add_argument("--instances", action="store_true", help="instance maps: match the candidate's instances to the reference's by overlap first")
 
-    p = commands.add_parser("check-app", help="Check that an app is a whole KonfAI app: every konfai-apps command on a case (appcheck.py).")
-    p.add_argument("candidate", help="a method run as an app of FIDOPT_APPS (konfai_segmentation@<App>)")
-    p.add_argument("--on", nargs=2, required=True, metavar=("DATASET", "CASE"), help="the case of the corpus to check it on")
-    p.add_argument("--gpu", default=GPU, help="the GPU it may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
-    p.add_argument("--no-fine-tune", action="store_true", help="leave out the fine-tuning check")
-    p.add_argument("--out", type=Path, help="write the report as JSON")
-
     p = commands.add_parser("tune", help="Compare configurations on a family's development pairs.", parents=[scouting])
     p.add_argument("tries", type=Path, help='a JSON file: {"label": {"method": ..., "set": ["NAME=VALUE"], "apps": ...}}')
     p.add_argument("--family", required=True, help="a family (``family`` in the descriptors)")
@@ -369,9 +362,6 @@ def main() -> None:
         sys.exit(0 if compare(a.reference, a.candidate, a.on[0], a.on[1:] or None, a.gpu, a.tolerance, a.repeat, a.streaming,
                               a.edge, a.backend, a.timeout, a.out, a.candidate_args, a.keep, a.reference_from,
                               a.instances, a.reference_only) else 1)
-    elif a.command == "check-app":
-        from .appcheck import check_app
-        sys.exit(0 if check_app(a.candidate, *a.on, a.gpu, not a.no_fine_tune, a.out) else 1)
     elif a.command == "tune":
         from .tune import tune
         tune(json.loads(a.tries.read_text()), a.family, a.gpu, a.timeout, scout)

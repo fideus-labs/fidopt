@@ -100,7 +100,7 @@ Tune your own settings on the development pairs, never on the test pairs: `fidop
 
 To propose the method, open a pull request on the apps repository of its task on Hugging Face, never on this
 repository: its app folder `<App>/` and `methods/<name>/method.json`. `hf upload` with `--create-pr`, or
-`huggingface_hub`'s `create_pr=True`, opens one. No check runs on it by itself: the maintainers run `fidopt check-app`
+`huggingface_hub`'s `create_pr=True`, opens one. No check runs on it by itself: the maintainers run `konfai-apps check`
 and `fidopt check` before they merge it.
 
 From there the pull request goes through three stages, brought, unofficial, accepted: [Contributing](contributing.md).

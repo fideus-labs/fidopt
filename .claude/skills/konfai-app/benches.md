@@ -1,12 +1,12 @@
 # The benches
 
-Both take the app from `FIDOPT_APPS` (nothing published) and run on this machine, in a work folder of your own with
+`compare` takes the app from `FIDOPT_APPS` (nothing published), `konfai-apps check` from its folder; both run on this machine, in a work folder of your own with
 `TMPDIR` and the caches in it: `--gpu cpu` unless the GPU is idle and the run would take hours (the default is the CPU
 only when `CUDA_VISIBLE_DEVICES` is empty). Environment: `FIDOPT_KONFAI_PYTHON` (branch KonfAI first on PYTHONPATH when a
 port needs it), `FIDOPT_PORTABLE_PYTHON` (the konfai_app venv's python), `FIDOPT_EDGE_RUNNER` (`konfai-edge-apps`, KonfAI Edge's runner),
 `FIDOPT_EDGE_ARGS="--backend ort"`, `ORT_DYLIB_PATH`, `FIDOPT_KONFAI_APPS`, `KONFAI_APPS_INSTALL_REQUIREMENTS=0`,
-`FIDOPT_EDGE_MEMORY_BUDGET=8G`. On PYTHONPATH (`uv pip install --target`): `jsonschema` for check-app's config lines,
-`onnx onnxscript` for the compiler; the konfai_app venv has none of them. `konfai-edge-apps` builds with the `apps` and `predict` features.
+`FIDOPT_EDGE_MEMORY_BUDGET=8G`. On PYTHONPATH (`uv pip install --target`):
+`onnx onnxscript` for the compiler; the konfai_app venv has neither. `konfai-edge-apps` builds with the `apps` and `predict` features.
 An app is named `konfai_segmentation@<App>` or `konfai_synthesis@<App>`, a variant
 `<method>@<variant>`.
 
@@ -56,11 +56,11 @@ with the setting in its Prediction.yml. Edge is held to the port: against the au
 Options go after the cases (`--on DS CASE --streaming`). `--keep DIR`, `--reference-from DIR`, `--reference-only`, `--instances` (match instances by overlap). Two
 empty maps are n/a.
 
-## `fidopt check-app CANDIDATE --on DATASET CASE`
+## `konfai-apps check APP`
 
-Every feature once: app.json, configs, weights, infer, eval (one finite score), uncertainty, `--ensemble 1`, `--tta`,
-show, fine-tune one epoch, Edge compile and run. `--out` is written after every line; logs in `<out>-logs/`. A killed
-command says "killed (memory)".
+KonfAI's own command (its CLI reference): every feature of the app once, on a small volume it makes, or on a real case
+with `-i` and `--gt` (an app that takes colour or several channels needs one). `-o DIR` keeps the report and the logs.
+It says that each feature runs, not that the app is right: that is `compare`.
 
 ## Memory that does not grow with the case
 

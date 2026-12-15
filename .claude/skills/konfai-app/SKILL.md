@@ -1,6 +1,6 @@
 ---
 name: konfai-app
-description: Turn any method that is not KonfAI into a whole KonfAI app - inference in bounded memory, ensembles, test-time copies, evaluation, uncertainty, fine-tuning, --set, Slicer, a KonfAI Edge program for native and web - by porting it into KonfAI's own terms, and prove it with fidopt compare (outputs against the authors' tool) and fidopt check-app (every feature on a real case). Use when adding, porting or re-porting a method, replacing a wrapped app (ExternalNet), or making an app stream or run in the browser.
+description: Turn any method that is not KonfAI into a whole KonfAI app - inference in bounded memory, ensembles, test-time copies, evaluation, uncertainty, fine-tuning, --set, Slicer, a KonfAI Edge program for native and web - by porting it into KonfAI's own terms, and prove it with fidopt compare (outputs against the authors' tool) and konfai-apps check (every feature of the app, run once). Use when adding, porting or re-porting a method, replacing a wrapped app (ExternalNet), or making an app stream or run in the browser.
 ---
 
 # Make a method a whole KonfAI app
@@ -13,7 +13,7 @@ result. Ports so far: the apps of `~/Documents/fidopt-segmentation` and `fidopt-
 
 - [porting.md](porting.md): what to read in the authors' code, weights, stages, windows, postprocessing, configs.
 - [missing-pieces.md](missing-pieces.md): what KonfAI lacks, what leaving it out costs.
-- [benches.md](benches.md): running references, `compare` and `check-app`, reading their results.
+- [benches.md](benches.md): running references, `compare` and `konfai-apps check`, reading their results.
 
 ## What a whole app is
 
@@ -21,11 +21,11 @@ result. Ports so far: the apps of `~/Documents/fidopt-segmentation` and `fidopt-
 |---|---|---|
 | the authors' result | network + converted weights + built-in stages | `compare` (port level) |
 | any case in 10 GB | no stage holds the whole case, or the case is first resampled to a fixed grid | `compare --streaming`; peak RAM and VRAM under 10 GB on the largest case, and the same peak on it grown twice, or grown twice and four times when the plan names no stage that holds the case: memory that grows with the case names the stage that holds it (benches.md) |
-| ensemble, test-time copies | `app.json` `"models"`, `"tta"`; the authors' copies in method.json `"tta"` | `check-app` |
-| evaluation, uncertainty | `Evaluation.yml`, `Uncertainty.yml` | `check-app` |
-| fine-tuning | `Config.yml`, or `app.json` `"no_fine_tune": "<why>"` | `check-app` (one epoch) |
-| settings, Slicer | hyperparameters as `Annotated` keys; `app.json` terminology, volume types, licence, `icon.png` drawn by [icon.py](icon.py) | `check-app` |
-| KonfAI Edge, native and web | every stage in the compiler's `OP_MAP` or inside the network's graph, a fixed window, every graph op one Burn imports, no int64 or float64 tensor (WGSL has neither) | `check-app`; `compare --edge` on ONNX Runtime (native) and on Burn (`--backend burn-wgpu`: the browser's graphs and kernels, on the native GPU); the app run in a browser, under a page's memory (benches.md) |
+| ensemble, test-time copies | `app.json` `"models"`, `"tta"`; the authors' copies in method.json `"tta"` | `konfai-apps check` |
+| evaluation, uncertainty | `Evaluation.yml`, `Uncertainty.yml` | `konfai-apps check` |
+| fine-tuning | `Config.yml`, or `app.json` `"no_fine_tune": "<why>"` | `konfai-apps check` (one epoch) |
+| settings, Slicer | hyperparameters as `Annotated` keys; `app.json` terminology, volume types, licence, `icon.png` drawn by [icon.py](icon.py) | `konfai-apps check` |
+| KonfAI Edge, native and web | every stage in the compiler's `OP_MAP` or inside the network's graph, a fixed window, every graph op one Burn imports, no int64 or float64 tensor (WGSL has neither) | `compare --edge` on ONNX Runtime (native) and on Burn (`--backend burn-wgpu`: the browser's graphs and kernels, on the native GPU); the app run in a browser, under a page's memory (benches.md) |
 
 ## Choose the form (first yes decides)
 
@@ -68,7 +68,7 @@ generic primitive several apps need, agreed with Valentin first.
    the image (a text prompt): compute it once in `convert.py`, as the authors' run does, and hold it as a buffer.
 4. **The weights**: `convert.py` fetches by URL + SHA-256, loads, checks logits against the authors' network on
    an odd, non-square random input, or the window itself for a fixed-window network (0 to 2e-5 when faithful), and
-   writes `.safetensors` with KonfAI's `save_weights` (check-app's weights line reads no other format).
+   writes `.safetensors` with KonfAI's `save_weights` (the weights line of `konfai-apps check` reads no other format).
    A newer model may carry another licence (SynthSeg-robust 2.0: FreeSurfer's): outside fidopt's `METHOD_LICENCES`
    the method is shown apart, so the ranked one keeps its own app (`SynthSeg_v1`) and the new one is a variant.
 5. **Stages**: built-ins of `OP_MAP` wherever one is exact; otherwise the method's own code in the app, as the
@@ -83,7 +83,7 @@ generic primitive several apps need, agreed with Valentin first.
 9. **Bundle it**: `konfai-apps bundle <App> --out DIR --app-json app.json --config Prediction.yml Evaluation.yml ...
    --checkpoint <weights> --requirements requirements.txt --support-root . --support-file model.py=model.py`.
 10. **Prove it** on the bundle, every line of the table: `compare` against the authors, `--streaming`, the memory at
-    two sizes, `check-app`, `compare --edge` on ONNX Runtime and on Burn, the run in a browser. A line that fails is
+    two sizes, `konfai-apps check`, `compare --edge` on ONNX Runtime and on Burn, the run in a browser. A line that fails is
     FAILED in `REPORT.md` with its cause and what fixing it takes; the app is whole when no line is.
 
 ## B. Registration through IMPACT-Reg
@@ -91,7 +91,7 @@ generic primitive several apps need, agreed with Valentin first.
 A `Prediction.yml` whose model is an IMPACT-Reg engine (`fidopt-registration/ConvexAdam_MIND`, `Elastix_BSpline`,
 `FireANTs_Greedy`), every hyperparameter a key, the authors' settings as defaults. A missing engine goes into
 IMPACT-Reg or ITK-IMPACT with Valentin; an IMPACT app off parity gets ITK-IMPACT fixed, never swapped for the authors'
-code. Prove with `fidopt check`, `compare --repeat` against the adapter, `check-app`.
+code. Prove with `fidopt check`, `compare --repeat` against the adapter, `konfai-apps check`.
 
 ## C. A parameter-free model
 
