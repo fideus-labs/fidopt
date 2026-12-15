@@ -384,6 +384,15 @@ def test_a_few_datasets_of_one_task_are_ranked_together(drawn_data, monkeypatch)
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_the_about_page_leaves_the_rules_to_the_documentation(drawn_data):
+    """The about page says why the exchange exists, what it commits to and who keeps it: the rules in full are the
+    documentation's, a link away, and the site's data does not carry them."""
+    about = site.drawn(drawn_data, ["about"])["about"]
+    assert '<a href="https://docs.fidopt.io/protocol.html" rel="noopener">The rules in full</a>' in about
+    assert "protocol" not in json.loads(drawn_data) and "<pre>" not in about
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data, monkeypatch):
     """The filter stands before the gallery, in sight (beside it on a wide screen): a search by name and a row of chips
     a facet, the address keeping both. A card the name leaves out is hidden (to come back as the search changes), and the count and the filter's own

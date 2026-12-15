@@ -694,7 +694,7 @@ html.reveal :is(.cards, .gallery, .steps, .glance, .methods, .figures) > :not(.i
 @media (scripting: enabled) { #page > .static { display: none; } }
 .static { padding-block: 32px 56px; display: flex; flex-direction: column; gap: 28px; }
 .prose > pre { white-space: pre-wrap; } .prose code { overflow-wrap: anywhere; }  /* a long path wraps at phone width */
-section[id] { scroll-margin-top: calc(var(--bar) + 16px); }  /* a part an address names, under the bar: #/about/protocol */
+section[id] { scroll-margin-top: calc(var(--bar) + 16px); }  /* a part an address names, under the bar: #/dataset/NAME/data */
 
 #bench-measured:empty { display: none; }
 /* the inspector's pages. A remark to judge, read from the top down: what Scout wrote, its place, the question */

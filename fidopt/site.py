@@ -4,7 +4,7 @@
                          OUT/404.html, OUT/style.css, OUT/logo.svg, OUT/logo-dark.svg, OUT/robots.txt, OUT/sitemap.xml,
                          OUT/llms.txt, and OUT/thumbs/<dataset>.webp
 
-The page is the results, the dataset and method descriptors, the machines and the protocol, read from Hugging Face
+The page is the results, the dataset and method descriptors and the machines, read from Hugging Face
 (the corpus, the apps and the scores repositories) at generation time: it is regenerated, never edited. Its sources are in web/: index.html, style.css, and the scripts in
 the order SCRIPTS gives, joined in app.<hash>.js. index.html is drawn at once, home in it; it fetches the data and the
 scripts after, two files named by their content that the browser keeps for good (_headers). OUT is a whole website for any static host (the routes are in the
@@ -52,12 +52,12 @@ PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of pro
          "datasets": ("The datasets", "Every dataset of the corpus by task, kind of image, region and licence, and the public datasets looked at."),
          "methods": ("Methods", "Every method with its version, its licence and the number of datasets it is ranked on."),
          "submit": ("Submit", "A method: the three ways onto the leaderboards (results, a KonfAI app, a container) and what a result is. A dataset: what it needs to rank methods on."),
-         "about": ("About", "What the exchange is for and who keeps it, and the protocol in full: the datasets, the scoring, how each method is run.")}
+         "about": ("About", "Why the exchange exists, what it commits to and who keeps it.")}
 FIDLAB = [f"fideus-labs/fidlab-{t}" for t in published.TASKS]  # the repositories of FidLab's published experiments
 # what a page of one reads, and the type it reads it as (None: may be null)
 NEEDS = {"experiment": str, "published": (str, type(None)), "lever": str, "question": (str, type(None)), "datasets": list,
          "decision": dict, "test": dict, "walls": (dict, type(None))}
-PARTS = ("protocol", "data", "pairs", "scout", "truth")  # the parts of a page an address can name: #/about/protocol
+PARTS = ("data", "pairs", "scout", "truth")  # the parts of a page an address can name: #/dataset/NAME/data
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
 const fs = require("fs"), vm = require("vm"), {data, routes} = JSON.parse(fs.readFileSync(0, "utf8"));
@@ -214,7 +214,7 @@ def data() -> dict:
         "machines": published.machines(),
         "screening": json.loads(common("screening.json").read_text()),
         "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "apps": APPS, "scout": [],
-        "fidlab": fidlab(), "protocol": (REPOSITORY / "PROTOCOL.md").read_text()})
+        "fidlab": fidlab()})
 
 
 def drawn(text: str, routes: list) -> dict:
@@ -258,7 +258,7 @@ def described(content: dict, route: str) -> dict | None:
 
 def plain(template: Template, content: dict, route: str, page: str, root: str, written: set) -> str:
     """A drawn page set in web/page.html, its links from root, the folder it is written in: a route written plain
-    links to its page (#/about/protocol to about/#protocol), any other opens the app on it. Named by its own heading
+    links to its page (#/dataset/NAME/data to dataset/NAME/#data), any other opens the app on it. Named by its own heading
     and lede; a page that is no route of written (404.html) has no address of its own."""
     def address(m):
         route, (parent, _, part) = m[1], m[1].rpartition("/")

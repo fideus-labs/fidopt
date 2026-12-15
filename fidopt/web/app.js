@@ -1,5 +1,5 @@
 // The router: the address after "#/" names a page and what it shows; a page is drawn again only when that changes.
-//   #/TASK[/TRACK|/filter/CHOICE[/WORDS]|/together/D1+D2+…]   #/dataset/NAME[/pairs|/data|/truth[/CASE]]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME[/scout]   #/about[/protocol]   ...
+//   #/TASK[/TRACK|/filter/CHOICE[/WORDS]|/together/D1+D2+…]   #/dataset/NAME[/pairs|/data|/truth[/CASE]]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME[/scout]   #/about   ...
 let drawn = "", from = null;  // `from`: the last page drawn that was not a dataset's, the section a dataset's page lights
 async function route() {
   const [path, board] = decodeURIComponent(location.hash).split("?");
@@ -28,7 +28,7 @@ async function route() {
 
 // What a page needs once it is in the document; an address that names a part of it scrolls to that part.
 async function afterDraw(page, name, part, pair) {
-  const at = page === "about" ? name : page === "dataset" ? (part === "truth" && pair ? "correcting" : {pairs: "cases"}[part] ?? part) : page === "method" ? part
+  const at = page === "dataset" ? (part === "truth" && pair ? "correcting" : {pairs: "cases"}[part] ?? part) : page === "method" ? part
     : page === "contribute" && !part ? name : null;  // #/contribute/fidlab: the experiments FidLab published
   if (at) pick(at)?.scrollIntoView();
   sortable();
@@ -45,19 +45,17 @@ async function afterDraw(page, name, part, pair) {
   };
   const measure = pick("pair-metric");
   if (measure) measure.onchange = () => { pick("pairs").innerHTML = pairTable(name, measure.value); };
-  if (page === "about") prose(pick("rules"), true);
   if (page === "contribute") prose(pick("report"));
 }
 
-// Markdown, as written until marked.js sets it in HTML, its tables in the page's scroller. A text from elsewhere (a
-// FidLab report) is sanitized first: by the browser's Sanitizer where it has one, else by DOMPurify.
-async function prose(host, trusted = false) {
+// Markdown from elsewhere (a FidLab report), as written until marked.js sets it in HTML, its tables in the page's
+// scroller: sanitized first, by the browser's Sanitizer where it has one, else by DOMPurify.
+async function prose(host) {
   if (!host) return;
   try {
     if (!window.marked) await script("https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js");
     const html = marked.parse(host.textContent);
-    if (trusted) host.innerHTML = html;
-    else if ("setHTML" in Element.prototype) host.setHTML(html);
+    if ("setHTML" in Element.prototype) host.setHTML(html);
     else {
       if (!window.DOMPurify) await script("https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js");
       host.innerHTML = DOMPurify.sanitize(html);

@@ -4,9 +4,6 @@ const modalities = set => {  // a pair's fixed and moving images, a segmentation
   const m = set.modalities.map(x => esc(x.toUpperCase())), c = (set.contrasts || []).map(esc), [a, b] = IMAGES[set.task];
   return set.task === "segmentation" ? `${a} <b>${m[0]}</b>` : `${a} <b>${c[0] ?? m[0]}</b>, ${b} <b>${c[1] ?? m[1] ?? m[0]}</b>`;
 };
-// The rules as written, without their title: a part of the about page, set in HTML once marked.js has loaded.
-const RULES = D.protocol.replace(/^# .*\n+/, "");
-
 // The notes of a dataset, and the one a registration's results add: no method beats doing nothing.
 function notesOf(name) {
   const set = SETS[name], reference = zero(name), lines = ranked(name), notes = [...set.notes];
@@ -341,29 +338,23 @@ const pages = {
   },
 
   about() {
-    return banner("", "About", "What this exchange is for, who keeps it, and the rules it follows.")
-      + `<div class="wrap"><section class="two"><div><h2>Purpose</h2>
-          <p>To make comparing a registration, segmentation or synthesis method with the others, and building on them, a matter of a command rather than a project: the data, the methods' code and the scores in one place, on equal terms, with baselines run as their authors run them and every result open to inspection.</p>
-          <p>The aim is a reference that authors and reviewers can point to, and the next method can start from, instead of a new private comparison in every paper.</p></div>
-        <div><h2>Commitments</h2>${list(["The rules are public and versioned. A change of rule is a change of version.", "Every number names its method version, its machine and its date.",
-          "Each dataset says who or what made the annotations its results are checked against.", "Failures, and results worse than doing nothing, are shown, not hidden."])}</div></section>
-      <section class="two"><div><h2>Why a frictionless research exchange</h2>
+    return banner("", "About", "Why this exchange exists, what it commits to, and who keeps it.")
+      + `<div class="wrap"><section class="two"><div><h2>Why a frictionless research exchange</h2>
           <p>Papers compare a new method with baselines that the same authors configured, on cases they chose. Jena et al. showed how much the conclusion depends on that set-up: baselines under-run, rankings that reverse from one evaluation set to another.</p>
-          <p>David Donoho credits the pace of empirical machine learning to three practices coming together as open services: shared data, shared code that re-executes, and challenges with a fixed metric and a public leaderboard. The human effort of reproducing a result falls towards zero, and a frictionless research exchange forms: people bring code, data and results, take code, data and ideas, and the leaderboard tells everyone what works.</p>
-          <p>A one-off evaluation cannot do this for the next method. fidopt is built to: the same datasets and the same rules every time, each method's code at a fixed version, and every number traceable to a method version, a machine and a date.</p>
+          <p>David Donoho credits the pace of empirical machine learning to shared data, shared code that re-executes, and challenges with a fixed metric and a public leaderboard: the effort of reproducing a result falls towards zero, and the leaderboard tells everyone what works.</p>
+          <p>fidopt is built to be that exchange for registration, segmentation and synthesis: the data, the methods' code and the scores in one place, on equal terms, so that comparing a method with the others is a matter of a command rather than a project.</p>
           <p class="small"><a href="https://arxiv.org/abs/2408.05839" rel="noopener">Jena, Sethi, Chaudhari, Gee. Deep Learning in Medical Image Registration: Magic or Mirage? NeurIPS 2024.</a><br>
             <a href="https://doi.org/10.1162/99608f92.b91339ef" rel="noopener">Donoho. Data Science at the Singularity. Harvard Data Science Review 6(1), 2024.</a></p></div>
-        <div><h2>The rules, in short</h2>${list(["Test cases follow each challenge's official list where there is one, and a published random draw elsewhere. No image is in two datasets.",
+        <div><h2>Commitments</h2>${list(["The rules are public and versioned. A change of rule is a change of version.", "Every number names its method version, its machine and its date.",
           "Each dataset says who or what made the annotations its results are checked against. Datasets a program annotated are ranked apart.",
-          "A method states what it was trained and tuned on. One tuned on a dataset's test cases is not ranked there."])}
-          <p><a href="#/about/protocol">The rules in full</a> · <a href="#/contribute">bring a method</a></p></div></section>
+          "A method states what it was trained and tuned on. One tuned on a dataset's test cases is not ranked there.",
+          "Failures, and results worse than doing nothing, are shown, not hidden."])}
+          <p><a href="${DOCS("protocol")}" rel="noopener">The rules in full</a> · <a href="#/contribute">Bring a method</a></p></div></section>
       <section class="two"><div><h2>Who keeps it</h2>
           <p>The benchmark is developed by Valentin Boussot at Fideus Labs.</p>
-          <p><b>A stated interest.</b> The maintainers also develop IMPACT-Reg, one of the methods on the leaderboards. This is why the datasets, the scoring, the apps and every result are meant to be public and reproducible by anyone, and why outside submissions are scored by the same code.</p></div>
-        <div><h2>The details</h2>
-          <p><a href="#/about/protocol">The rules in full</a>: the datasets, the scoring, how each method is run.</p>
-          <p class="small">Preview, fidopt ${esc(D.version)}, generated on ${esc(D.generated)}. The results can still change; the repository opens with the paper that describes the benchmark.</p></div></section>
-      <section id="protocol"><h2>Protocol</h2><div class="prose" id="rules"><pre>${esc(RULES)}</pre></div></section></div>`;
+          <p class="small">Preview, fidopt ${esc(D.version)}, generated on ${esc(D.generated)}. The results can still change; the repository opens with the paper that describes the benchmark.</p></div>
+        <div><h2>A stated interest</h2>
+          <p>The maintainers also develop IMPACT-Reg, one of the methods on the leaderboards. This is why the datasets, the scoring, the apps and every result are meant to be public and reproducible by anyone, and why outside submissions are scored by the same code.</p></div></section></div>`;
   },
 
   missing: () => banner("", "Nothing here", `<a href="#/">Back to the start.</a>`),
