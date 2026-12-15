@@ -26,13 +26,37 @@ async function route() {
   if (viewing && SETS[name]) openViewer(name, pair, method);  // an address can name a result to look at
 }
 
+// The home page's window shows another of the featured challenges every few seconds, in an order drawn at random and
+// drawn again once all were shown. It waits while the reader points at it, reads it with the keyboard or looks at
+// another tab, and does not turn for a reader who asked for less motion. Its box keeps the height of the tallest card
+// shown, so that nothing under it moves.
+let turning;
+function turn() {
+  clearInterval(turning);
+  const host = pick("featured");
+  if (!host || !MOVING) return;
+  let next = [];
+  turning = setInterval(() => {
+    if (!host.isConnected) return clearInterval(turning);
+    if (document.hidden || host.matches(":hover, :focus-within")) return;
+    if (!next.length) next = featured().filter(d => d !== host.dataset.dataset).map(d => [Math.random(), d]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const d = next.pop();
+    if (!d) return;
+    host.style.minHeight = `${Math.max(parseFloat(host.style.minHeight) || 0, host.offsetHeight)}px`;
+    host.dataset.dataset = d;
+    host.className = "turned";
+    host.innerHTML = glance(d);
+    pick("featured-name").textContent = boardName(d);
+  }, 6000);
+}
+
 // What a page needs once it is in the document; an address that names a part of it scrolls to that part.
 async function afterDraw(page, name, part, pair) {
   const at = page === "dataset" ? (part === "truth" && pair ? "correcting" : {pairs: "cases"}[part] ?? part) : page === "method" ? part
     : page === "contribute" && !part ? name : null;  // #/contribute/fidlab: the experiments FidLab published
   if (at) pick(at)?.scrollIntoView();
   sortable();
-  if (page === "home") drawGrid();
+  if (page === "home") { drawGrid(); turn(); }
   if (page === "dataset") { drawCorrections(); drawFixFirst(); }
   bench = null;
   if (page === "retouch") benchLoad(name, part);

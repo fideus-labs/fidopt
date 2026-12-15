@@ -16,8 +16,15 @@ function notesOf(name) {
 // The leaderboards worth showing first: those that rank three methods or more, those of volumes ahead of those of
 // 2D images, as most of the corpus is volumes, then the ones over the most datasets; then by the methods ranked.
 const wide = track => entered(TRACKS[track].datasets).length;
-const volumes = track => entered(TRACKS[track].datasets).every(d => (SETS[d].dimension ?? 3) === 3);
+const volume = d => (SETS[d].dimension ?? 3) === 3, volumes = track => entered(TRACKS[track].datasets).every(volume);
 const foremost = (a, b) => (rankedOn(b) >= 3) - (rankedOn(a) >= 3) || volumes(b) - volumes(a) || wide(b) - wide(a) || rankedOn(b) - rankedOn(a);
+
+// The challenges the home page's window shows in turn (app.js): those of the main leaderboards that rank three methods
+// or more, a registration of volumes first, the most contested ahead.
+const apartOf = d => !!trackOf(d) && isApart(trackOf(d));
+const featured = () => Object.keys(TASKS).flatMap(t => matching(t, {})).filter(d => ranked(d).length >= 3 && !apartOf(d))
+  .sort((a, b) => (SETS[b].task === "registration") - (SETS[a].task === "registration") || volume(b) - volume(a) || ranked(b).length - ranked(a).length);
+const boardName = d => `fidopt · ${SETS[d].title} · ${RESEARCH ? "research" : "official"} board`;
 
 // A task, for the home page: what it asks, what the corpus holds of it in a sentence, three of its problems by name,
 // and the way to its leaderboards.
@@ -104,10 +111,10 @@ function togetherPage(task, encoded) {
 // those that rank a method first. A card whose name lacks a word typed is hidden, and a row left without a card with
 // it (style.css).
 function gallery(task, datasets, words) {
-  const kept = new Set(datasets), seen = new Set(narrowed(datasets, words)), has = d => ranked(d).length, off = d => !!trackOf(d) && isApart(trackOf(d));
+  const kept = new Set(datasets), seen = new Set(narrowed(datasets, words)), has = d => ranked(d).length;
   const cards = (list, small = "") => `<div class="gallery challenges${small}">${list.map(d => challengeCard(d, !seen.has(d))).join("")}</div>`;
   const most = list => list.toSorted((a, b) => has(b) - has(a)), favorites = datasets.filter(d => FAVORITES.has(d));
-  const main = most(datasets.filter(d => has(d) && !off(d))), apart = most(datasets.filter(d => has(d) && off(d))), waiting = datasets.filter(d => !has(d));
+  const main = most(datasets.filter(d => has(d) && !apartOf(d))), apart = most(datasets.filter(d => has(d) && apartOf(d))), waiting = datasets.filter(d => !has(d));
   const kind = t => { const on = entered(TRACKS[t].datasets);
     return `<li><a href="${esc(trackLink(t))}">${esc(TRACKS[t].title)}</a>${answer(trackBoard(t).filter(l => l.rank != null), on[0], on.length)
       || `<p>No method has a result on all ${on.length} datasets yet.</p>`}</li>`; };
@@ -150,9 +157,9 @@ const pages = {
     const kinds = Object.values(Object.groupBy(ORDER.filter(d => D.thumbs.includes(d) && !tiles.includes(d)), d => FAMILY[SETS[d].modalities[0]] + SETS[d].task));
     for (let turn = 0; tiles.length < 12 && kinds.some(kind => kind[turn]); turn++) tiles.push(...kinds.map(kind => kind[turn]).filter(Boolean));
     tiles.length = Math.min(tiles.length, 12);
-    // the window under the title: the foremost leaderboard, a registration's while one ranks a method, beside a dozen of
-    // the corpus's images
-    const shown = MAIN.filter(t => rankedOn(t)).sort((a, b) => (taskOf(b) === "registration") - (taskOf(a) === "registration") || foremost(a, b))[0];
+    // the window under the title: a challenge's leaderboard, the first of those featured, beside a dozen of the
+    // corpus's images; app.js shows another of them every few seconds
+    const shown = featured()[0];
     return `<div class="band"><canvas id="grid" aria-hidden="true"></canvas><div class="wrap">
         <div class="eyebrow">${Object.values(TASKS).join(" · ")}</div>
         <h1>A frictionless research exchange for biomedical imaging</h1>
@@ -161,8 +168,8 @@ const pages = {
         <p class="meta"><a href="${LINKS.code}" rel="noopener">Code</a> · <a href="${LINKS.data}" rel="noopener">Datasets on Hugging Face</a> · <a href="${LINKS.docs}">Documentation</a> · Paper, coming</p>
       </div></div>
       <div class="wrap home">
-      ${shown || tiles.length ? `<div class="window"><div class="bar"><i></i><i></i><i></i>fidopt · ${shown ? `${esc(TRACKS[shown].title)} · ${RESEARCH ? "research" : "official"} board` : "the corpus"}</div>
-        <div class="pane">${shown ? trackCard(shown) : ""}${tiles.length ? `<div class="mosaic">${tiles.map(d => `<a href="#/dataset/${esc(d)}" title="${esc(SETS[d].title)}">${picture(d)}</a>`).join("")}</div>` : ""}</div></div>` : ""}
+      ${shown || tiles.length ? `<div class="window"><div class="bar"><i></i><i></i><i></i><span id="featured-name">${shown ? esc(boardName(shown)) : "fidopt · the corpus"}</span></div>
+        <div class="pane"><div id="featured"${attrs({"data-dataset": shown})}>${shown ? glance(shown) : ""}</div>${tiles.length ? `<div class="mosaic">${tiles.map(d => `<a href="#/dataset/${esc(d)}" title="${esc(SETS[d].title)}">${picture(d)}</a>`).join("")}</div>` : ""}</div></div>` : ""}
       <ul class="figures"><li><b>${count(sets.length)}</b><span>datasets</span><small>${names.filter(d => SETS[d].admitted).length} under an open licence</small></li>
         <li><b>${count(casesOf(names))}</b><span>test cases</span><small>the same for every method</small></li>
         <li><b>${Object.keys(TASKS).length}</b><span>tasks</span><small>${Object.values(TASKS).join(", ").toLowerCase()}</small></li>

@@ -384,6 +384,22 @@ def test_a_few_datasets_of_one_task_are_ranked_together(drawn_data, monkeypatch)
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_the_home_window_shows_a_challenge_by_its_dataset(drawn_data):
+    """The window under the home page's title shows one challenge's leaderboard, named by its dataset and not by a kind
+    of problem: the first of those that rank three methods or more, which the app then shows in turn. None of them and
+    no picture, and there is no window."""
+    content = json.loads(drawn_data)
+    assert 'id="featured"' not in site.drawn(drawn_data, ["home"])["home"]  # no dataset ranks three methods here
+    base = next(s for s in content["datasets"].values() if s["task"] == "registration" and len(s["cases"]) > 1)
+    content["datasets"]["Shown"] = {**{k: v for k, v in base.items() if k not in ("official", "published", "unit", "unranked")}, "title": "Shown & told",
+                                    "admitted": True, "previews": {}, "board": [line("alpha", 2.0, 1.0, [1, 1]), line("beta", 3.0, 2.0, [2, 2]), line("pi", 4.0, 3.0, [3, 3])]}
+    home = site.drawn(json.dumps(content), ["home"])["home"]
+    assert '<span id="featured-name">fidopt · Shown &amp; told · official board</span>' in home
+    card = home.split('<div id="featured" data-dataset="Shown">')[1].split("</article>")[0]
+    assert '<h3><a href="#/dataset/Shown">Shown &amp; told</a></h3>' in card and re.findall(r'<span class="who">([^<]+)</span>', card) == ["alpha", "beta", "pi"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_the_about_page_leaves_the_rules_to_the_documentation(drawn_data):
     """The about page says why the exchange exists, what it commits to and who keeps it: the rules in full are the
     documentation's, a link away, and the site's data does not carry them."""

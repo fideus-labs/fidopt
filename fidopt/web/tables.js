@@ -161,29 +161,30 @@ function facetRows(choice, facets, link, count, first = "") {
   }).join("") + `</div>`;
 }
 
-// A leaderboard or a dataset at a glance, as a card.
-const trackCard = name => problemCard(name, entered(TRACKS[name].datasets), trackBoard(name));
-// One problem at a glance: its leaders over these datasets of its track (all of them, or those a choice keeps).
-function problemCard(name, datasets, board = leaderboard(datasets)) {
-  const track = TRACKS[name], lines = board.filter(l => l.rank != null), rest = board.length - lines.length;
-  const n = datasets.length, all = track.datasets.filter(d => SETS[d]?.cases.length).length;
-  return `<article class="card linked"><header><h3><a href="${esc(trackLink(name))}">${esc(track.title)}</a></h3><span>${n} dataset${n === 1 ? "" : "s"}${RESEARCH ? ", research" : n < all ? ` (${all} in research)` : ""} · mean rank</span></header><ol>`
-    + (lines.length ? lines.slice(0, 5).map(l => `<li>${pos(place(lines, l))}<span class="who">${esc(named(l.method, datasets[0])[0])}</span><b>${num(l.rank, 2)}</b><span></span></li>`).join("")
-      : `<li class="none">No method has results on every dataset here yet.</li>`)
-    + `</ol><footer><span>${[lines.length > 5 && `${lines.length - 5} more ranked`, rest && `${rest} incomplete`].filter(Boolean).join(", ")}</span>`
-    + `<span class="go">Full leaderboard</span></footer></article>`;
-}
-// A challenge, as a card on its task's page: its picture, what it is, and its first three lines, each with the place it
-// holds (the places it could hold where the test cannot tell it from its neighbours) and its score on the main measure,
-// the best of the ranked lines marked as in the dataset's table, under how many are ranked; a model two of them run
-// says how each runs it. Its title opens the dataset's page from anywhere on the card; its star and its Compare box
-// (ticked to rank it with others, app.js) stay controls of their own.
-function challengeCard(d, hidden = false) {
-  const lines = ranked(d).toSorted((a, b) => a.rank - b.rank), key = mainMetric(d), top = bestOf(lines, [key]), first = lines.slice(0, 3).map(l => [l, ...named(l.method, d)]);
+// The first lines of a dataset's ranking, as a list: each with the place it holds (the places it could hold where the
+// test cannot tell it from its neighbours), its name (how it runs the model, where two of them run it) and its score
+// on the main measure, the best of the ranked lines marked as in the dataset's table.
+function podium(d, n) {
+  const lines = ranked(d).toSorted((a, b) => a.rank - b.rank), key = mainMetric(d), top = bestOf(lines, [key]), first = lines.slice(0, n).map(l => [l, ...named(l.method, d)]);
   const who = (name, how) => esc(name) + (how && first.filter(x => x[1] === name).length > 1 ? `<small>${esc(how)}</small>` : "");
+  return `<ol class="podium">${first.map(([l, name, how]) => `<li>${heldPlace(lines, l)}<span class="who">${who(name, how)}</span><b${isBest(top, key, l) ? ` class="best"` : ""}>${shown(key, l[key])}</b></li>`).join("")}</ol>`;
+}
+// The measure a dataset's scores are in, and which way is better.
+const measure = d => `${esc(label(mainMetric(d), d))} ${arrow(METRIC[mainMetric(d)].better)}`;
+// A challenge at a glance, in the home page's window: its name, what it is, its first five lines; the whole card opens
+// its leaderboard.
+function glance(d) {
+  const n = ranked(d).length;
+  return `<article class="card linked"><header><h3><a href="#/dataset/${esc(d)}">${esc(SETS[d].title)}</a></h3><span>${kind(d)} · ${measure(d)}</span></header>${podium(d, 5)}`
+    + `<footer><span>${n > 5 ? `${n - 5} more ranked` : ""}</span><span class="go">Full leaderboard</span></footer></article>`;
+}
+// A challenge, as a card on its task's page: its picture, what it is, and its first three lines under how many are
+// ranked. Its title opens the dataset's page from anywhere on the card; its star and its Compare box (ticked to rank
+// it with others, app.js) stay controls of their own.
+function challengeCard(d, hidden = false) {
+  const n = ranked(d).length;
   return `<article class="shot challenge" data-dataset="${esc(d)}"${hidden ? " hidden" : ""}>${thumb(d, true)}<div><b><a class="card-link" href="#/dataset/${esc(d)}">${esc(SETS[d].title)}</a></b><span>${kind(d)}${apart(d)}</span>`
-    + (!lines.length ? `<span class="wait">Waiting for a method</span>` : `<span class="of"><span>${lines.length} ranked</span><span>${esc(label(key, d))} ${arrow(METRIC[key].better)}</span></span>`
-      + `<ol class="podium">${first.map(([l, name, how]) => `<li>${heldPlace(lines, l)}<span class="who">${who(name, how)}</span><b${isBest(top, key, l) ? ` class="best"` : ""}>${shown(key, l[key])}</b></li>`).join("")}</ol>`)
+    + (!n ? `<span class="wait">Waiting for a method</span>` : `<span class="of"><span>${n} ranked</span><span>${measure(d)}</span></span>${podium(d, 3)}`)
     + `<label class="compare" data-script><input type="checkbox" name="compare" value="${esc(d)}"${PICKED.has(d) ? " checked" : ""}>Compare</label></div>${star(d)}</article>`;
 }
 function datasetCard(dataset) {
