@@ -56,7 +56,7 @@ python -m fidopt verify --dev {dataset}  # the development cases
 ```
 
 Every image is an OME-Zarr store (NGFF 0.6, Zarr v3, lossless): level 0 is the image as built, with a pyramid below
-it. Its direction, origin and spacing are the store's transformation to the world. CT is in Hounsfield units. `fidopt` hands methods NIfTI.
+it. Its direction, origin and spacing are the store's transformation to the world. CT is in Hounsfield units. `fidopt` hands apps the stores as they are.
 
 A derived dataset (`in <source>` below) has no images of its own: its descriptor's `from` names its source's cases. A
 split not uploaded holds a `PENDING.md`. Datasets under no-derivatives or unclear (`ask`) terms, and test sets over 20 GB,

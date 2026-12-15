@@ -249,11 +249,11 @@ def contained(image: str, name: str, arguments: list[str], environment: dict[str
     """``arguments`` as a ``docker run`` in ``image`` (fidlab-gpu: tini its entry point, konfai-apps and its Python named
     by FIDOPT_APP_RUNNER and FIDOPT_APP_PYTHON), and the environment of that command: no network, a read-only system, no
     capability, the app runners, the app folder and each file among the arguments mounted read-only at their own paths
-    (a file, never its folder: the truth lies beside an image), ``work`` the one place it writes."""
+    (a file or a store, never the case's folder: the truth lies beside an image), ``work`` the one place it writes."""
     runners = sorted({str(RUNNER / runner) for runner in RUNNERS.values()})
     if str(Path(arguments[0]).parent) not in runners:
         raise SystemExit(f"a contained run goes through its task's app runner, not {arguments[0]}")
-    files = sorted({a for a in arguments[1:] if os.path.isabs(a) and os.path.isfile(a)})
+    files = sorted({a for a in arguments[1:] if os.path.isabs(a) and (os.path.isfile(a) or store.stored(a))})
     apps, gpu = environment["FIDOPT_APPS"], environment["CUDA_VISIBLE_DEVICES"]
     mounts = [*(f"{p}:{p}:ro" for p in [*runners, apps, *files]), f"{work}:{work}"]
     fixed = {"HOME": "/tmp", "USER": "fidopt", "HF_HUB_OFFLINE": "1", "KONFAI_APPS_INSTALL_REQUIREMENTS": "0", "PYTHONDONTWRITEBYTECODE": "1",
@@ -348,6 +348,13 @@ def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output:
     return {**cost, "error": reason}, None
 
 
+def _given(method: str, path, folder: Path) -> str:
+    """What run.sh is given of an image: the corpus's own file to an app, which reads a store as it is; to a method's
+    own run.sh, a store's image as NIfTI, written in ``folder``."""
+    through_app = Path(command(method)[0][0]).is_relative_to(RUNNER)
+    return str((path if through_app else store.nifti(path, folder)) or "")
+
+
 def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:
     """The method's field on the case, with what it cost; the cost and an error when it returns none. On a large case
     the method is given the stores or the levels it can hold (large.inputs) and returns a field that covers the fixed
@@ -356,9 +363,9 @@ def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> t
     if method == "identity":
         return {}, fields.zero(large.read(case.fixed, -1) if case.large else fixed)
     modalities = descriptor(case.dataset)["modalities"]
-    given = work.parent / f"{work.name}_inputs"  # a method reads NIfTI: a store's image is written there for it
+    given = work.parent / f"{work.name}_inputs"  # what is written for a method that does not read the corpus's stores
     images = large.inputs(case, given, method_info(method)) if case.large else \
-        [str(store.nifti(path, given) or "") for path in (case.fixed, case.moving, case.fixed_mask, case.moving_mask)]
+        [_given(method, path, given) for path in (case.fixed, case.moving, case.fixed_mask, case.moving_mask)]
     rigid = {"FIDOPT_REGISTRATION": "rigid"} if descriptor(case.dataset).get("registration") == "rigid" else {}
     code, cost, log = _launch(method, [*images[:2], str(work), *modalities, *images[2:]], work, gpu, timeout, rigid)
     if code == 0 and (work / "DVF.nii.gz").exists():
@@ -373,7 +380,7 @@ def channels(path, have: list[str], want: list[str], folder: Path) -> Path:
     """What a method reads of a multi-channel image: the channels it names (``want``, of the image's ``have``), in its
     order, written as NIfTI in ``folder``, one channel as a scalar image; the image as it is when it reads them all."""
     if not have or not want or list(want) == list(have):  # a method that names no channels reads the image as it is
-        return store.nifti(path, folder)
+        return path
     image, out = store.read(path), folder / f"{'_'.join(want)}.nii.gz"
     folder.mkdir(parents=True, exist_ok=True)
     picked = [sitk.VectorIndexSelectionCast(image, have.index(name)) for name in want]
@@ -386,7 +393,7 @@ def _on_image(method: str, case: Case, work: Path, gpu: str, timeout: float, mod
     the modalities, the mask."""
     given = work.parent / f"{work.name}_inputs"
     image = channels(case.image, descriptor(case.dataset).get("channels", []), method_info(method).get("channels", []), given)
-    return _launch(method, [str(image), str(work), *modalities, str(store.nifti(case.mask, given) or "")], work, gpu, timeout)
+    return _launch(method, [_given(method, image, given), str(work), *modalities, _given(method, case.mask, given)], work, gpu, timeout)
 
 
 def segment(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:

@@ -772,12 +772,16 @@ def test_a_case_stored_as_ome_zarr_is_the_same_image_and_scores_the_same(monkeyp
     given = sitk.ReadImage(str(store.nifti(case.fixed, tmp_path / "given")))
     assert np.array_equal(sitk.GetArrayViewFromImage(given), sitk.GetArrayViewFromImage(fixed)) and given.GetPixelID() == fixed.GetPixelID()
     assert np.allclose(given.GetDirection(), fixed.GetDirection(), atol=1e-7) and np.allclose(given.GetOrigin(), fixed.GetOrigin(), atol=1e-6)
-    handed, log = [], tmp_path / "log"  # and a run hands its method those files, never a store
+    handed, log = [], tmp_path / "log"  # and a run hands those files to a method's own run.sh, the stores to an app
     log.write_text("refused")
     monkeypatch.setattr(run, "_launch", lambda method, inputs, *rest: (handed.extend(inputs), (1, {}, log))[1])
     monkeypatch.setattr(run, "descriptor", lambda dataset: {"modalities": ["ct", "ct"]})
-    assert run.register("m", case, tmp_path / "work" / "a", "cpu", 1)[0]["error"] == "refused"
+    monkeypatch.setattr(run, "command", lambda method: ([str((run.RUNNER / "konfai_app" if method == "app" else tmp_path) / "run.sh")], {}))
+    assert run.register("own", case, tmp_path / "work" / "a", "cpu", 1)[0]["error"] == "refused"
     assert [Path(p).name for p in handed[:2]] == ["fixed.nii.gz", "moving.nii.gz"] and all(Path(p).is_file() for p in handed[:2])
+    handed.clear()
+    run.register("app", case, tmp_path / "work" / "b", "cpu", 1)
+    assert handed[:2] == [str(case.fixed), str(case.moving)] and not (tmp_path / "work" / "b_inputs").exists()
     colour = colour_image((40, 36))
     store.write(colour, tmp_path / "photo.ome.zarr")
     assert store.same(store.read(tmp_path / "photo.ome.zarr"), colour)
@@ -1000,6 +1004,10 @@ def test_a_contained_run_sees_its_files_alone_and_writes_its_folder_alone(tmp_pa
     runner = str(run.RUNNER / "konfai_app" / "run.sh")
     environment = {"FIDOPT_APPS": str(apps), "FIDOPT_APP": "me/Apps:X", "FIDOPT_APP_SET": "a=1\nb=2", "CUDA_VISIBLE_DEVICES": "1",
                    "FIDOPT_TOKEN": "secret", "HOME": "/home/me"}
+    stored = case / "mask.ome.zarr"
+    stored.mkdir()
+    docker, _ = run.contained("img", "box", [runner, str(stored), str(work), "ct", ""], environment, work)
+    assert f"{stored}:{stored}:ro" in docker  # a store is a folder, mounted as the one image it is
     docker, given = run.contained("img", "box", [runner, str(image), str(case / "image2.nii.gz"), str(work), "ct", ""], environment, work)
     mounts = [docker[i + 1] for i, a in enumerate(docker) if a == "-v"]
     assert f"{image}:{image}:ro" in mounts and f"{work}:{work}" in mounts and f"{apps}:{apps}:ro" in mounts

@@ -148,8 +148,8 @@ subjects shared both ways. It prints nothing when all is well.
 ## Storage
 
 `fidopt build` writes every image, mask and label map as one OME-Zarr store (NGFF 0.6, Zarr v3, lossless) and checks
-it reads back as the same image. The image's direction is the store's transformation to the world. Methods are still
-given NIfTI and return NIfTI.
+it reads back as the same image. The image's direction is the store's transformation to the world. An app is given the
+stores as they are, and returns NIfTI.
 
 ```
 $FIDOPT_DATA/<dataset>/<case>/

@@ -37,11 +37,16 @@ import SimpleITK as sitk
 
 field, fixed_path, out = sys.argv[1:4]
 if field.endswith(".h5"):
-    reader = sitk.ImageFileReader()
-    reader.SetFileName(fixed_path)
-    reader.ReadImageInformation()
-    image = sitk.TransformToDisplacementField(sitk.ReadTransform(field), sitk.sitkVectorFloat64, reader.GetSize(),
-                                              reader.GetOrigin(), reader.GetSpacing(), reader.GetDirection())
+    if fixed_path.endswith(".ome.zarr"):
+        from konfai.utils.ome_zarr import get_ome_zarr_info
+        info = get_ome_zarr_info(fixed_path)
+        grid = info["canonical_shape"][:0:-1], *(info["standard_geometry"][k] for k in ("Origin", "Spacing", "Direction"))
+    else:
+        reader = sitk.ImageFileReader()
+        reader.SetFileName(fixed_path)
+        reader.ReadImageInformation()
+        grid = reader.GetSize(), reader.GetOrigin(), reader.GetSpacing(), reader.GetDirection()
+    image = sitk.TransformToDisplacementField(sitk.ReadTransform(field), sitk.sitkVectorFloat64, *grid)
 else:
     image = sitk.ReadImage(field)
 sitk.WriteImage(sitk.Cast(image, sitk.sitkVectorFloat32), out)
