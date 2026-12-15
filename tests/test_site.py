@@ -401,6 +401,7 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data, monkeypatch
     # the bar: before the line that says how to compare and the gallery; the name first, then a facet a row
     bar = every.split('<search aria-label="Filter the challenges">')[1].split("</search>")[0]
     assert every.index("<search") < every.index("Tick two or more challenges to rank the methods over them together.") < every.index('class="shot challenge"')
+    assert "the blue outlines and dots are the contours and landmarks of the fixed image" in every  # what a card's picture shows
     assert re.findall(r'<div class="facet"><span>([^<]+)</span>', bar) == ["Setting", "Modalities", "Region", "Annotations"] and "<details" not in bar
     assert bar.startswith('<div class="facets"><label class="facet" data-script><span>Name</span><input id="named" type="search" value=""')
     assert '<a class="chip" href="#/registration/filter/intra+all+all+all">' in bar and hidden(every) == []

@@ -28,6 +28,10 @@ const IMAGES = {registration: ["fixed", "moving"], segmentation: ["image", "trut
 const ASKS = {registration: "Align a moving image onto a fixed one: the method returns the deformation, checked on the contours and landmarks of both.",
               segmentation: "Outline the structures of an image: the method returns a label map, checked against the truth.",
               synthesis: "Make the image of another modality or contrast from a source image, checked against the real target."};
+// What a dataset's picture shows (its thumb.webp): its first test case, the truth a result is checked against outlined.
+const PICTURED = {registration: "On a picture, the blue outlines and dots are the contours and landmarks of the fixed image, which a registration is checked on.",
+                  segmentation: "On a picture, the blue outlines are the truth a method's contours are checked against.",
+                  synthesis: "A picture is the source image of the first test case."};
 // the home page's pictures, in the order their descriptors give (``showcase``: 1, 2, ...)
 const SHOWCASE = Object.keys(SETS).filter(d => SETS[d].showcase).sort((a, b) => SETS[a].showcase - SETS[b].showcase);
 const noun = (dataset, n) => `${n} ${NOUN[SETS[dataset].task]}${n === 1 ? "" : "s"}`;
