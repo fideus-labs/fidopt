@@ -58,6 +58,14 @@ def tree(root: Path, rows: dict) -> Path:
     return root
 
 
+def test_results_computed_elsewhere_are_never_published(hub):
+    """fidopt score's rows (submitted/) stay on the machine: an official line is a run of the method's app."""
+    local = tree(hub / "local", {**ROWS, ("submitted", "mine", "x", "a"): {"case": "a", "tre": 0.1}})
+    published.publish(local, drop=True)
+    assert not any(method == "mine" for method, _ in published.rows("x"))
+    assert (local / "submitted" / "mine" / "x.json").exists()
+
+
 def test_the_tables_give_back_the_rows_as_written_and_a_machines_rows_read_over_them(hub, monkeypatch):
     local = tree(hub / "local", ROWS)
     sent = published.publish(local, drop=True)

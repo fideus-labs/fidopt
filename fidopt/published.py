@@ -206,12 +206,15 @@ def write(found: Rows, records: dict[tuple[str, str, str], str], folder: Path) -
 
 
 def _local(folder: Path) -> tuple[Rows, dict[tuple[str, str, str], str], list[Path]]:
-    """The rows and scoring records of ``folder``, and their files."""
+    """The rows and scoring records of ``folder``, and their files; not those of ``fidopt score`` (``submitted/``), which
+    are results computed elsewhere, for their author's eyes."""
     found: Rows = {}
     records = {}
     files = []
     for path in sorted(folder.glob("*/*/*.json")):
         machine, method = path.parent.parent.name, path.parent.name
+        if machine == "submitted":
+            continue
         found |= {(machine, method, path.stem, row["case"]): row for row in json.loads(path.read_text())}
         files.append(path)
         record = path.with_name(f"{path.stem}.evaluation.yml")
