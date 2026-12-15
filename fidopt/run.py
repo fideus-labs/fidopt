@@ -94,6 +94,12 @@ def method_info(method: str) -> dict:
     return {**info, **members[0], **({"trained_on": seen} if seen else {})}
 
 
+def undeclared(method: str) -> bool:
+    """Does the method.json not say which datasets its weights saw (``trained_on``, an empty list when none)? Such a
+    method is not scored on test cases, which it may have learnt from."""
+    return method != "identity" and described(method) and "trained_on" not in method_info(method)
+
+
 def _has_masks(dataset: str) -> bool:
     """Do the dataset's cases come with a fixed image mask? Read from its checksums, so without the corpus."""
     sums = folder(dataset) / "checksums.json"

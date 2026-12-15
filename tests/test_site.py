@@ -797,3 +797,15 @@ def test_scouts_published_reports_are_shown_and_this_machines_are_read_over_them
     monkeypatch.delenv("FIDOPT_WORK")
     assert [(r["dataset"], r["summary"]) for r in site.inspections(tmp_path / "out")] == [("MSD_Spleen", "open")]
     assert not list((tmp_path / "out" / "scout").glob(f"{site.keyed(tmp_path / 'hub/box/m/COVIDLungCT.scout/d')}-*"))
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
+    sample_hub(monkeypatch, tmp_path)
+    hub(monkeypatch, tmp_path, methods={"two": {"title": "Two", "device": "cpu", "summary": "", "source": "", "version": "1", "paper": "", "licence": "MIT",
+                                                "variant": "weights", "variants": {"a": {"title": "A", "trained_on": []}, "b": {"title": "B", "trained_on": ["Seg"]}}}})
+    monkeypatch.setattr(site, "fidlab", lambda: [])
+    pages = site.drawn(json.dumps(site.data()), ["method/reg", "method/seg", "method/two"])
+    assert 'saw <a href="#/dataset/Seg">Liver CT</a>: never run there' in pages["method/reg"]
+    assert "not declared" in pages["method/seg"]
+    assert "A: no test case of the corpus" in pages["method/two"] and "B: saw" in pages["method/two"] and "not declared" not in pages["method/two"]

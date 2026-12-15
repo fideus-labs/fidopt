@@ -2314,3 +2314,17 @@ def test_the_documentation_lists_every_command(monkeypatch):
     monkeypatch.setenv("FIDOPT_MACHINE", ""), monkeypatch.setenv("COLUMNS", "")  # the page sets both: given back after
     page = runpy.run_path(str(Path(__file__).parents[1] / "docs" / "conf.py"))["commands"]()
     assert "### fidopt check" in page and "| `--dev` |" in page and "| `DATASET` | a dataset, by its name" in page
+
+
+def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(monkeypatch, tmp_path, capsys):
+    import pytest
+
+    from fidopt import check, cli
+    hub(monkeypatch, tmp_path, datasets={"Any": {}}, methods={"silent": {"title": "S"}, "clean": {"trained_on": []}, "learnt": {"trained_on": ["Seen"]},
+                                        "presets": {"variants": {"said": {"trained_on": []}, "not": {}}}})
+    assert [m for m in ("identity", "silent", "clean", "learnt", "presets@said", "presets@not", "elsewhere") if run.undeclared(m)] == ["silent", "presets@not"]
+    assert not check.trained_on("silent") and check.trained_on("clean") and check.trained_on("learnt")
+    assert "Seen (never run there)" in capsys.readouterr().out
+    monkeypatch.setattr(sys, "argv", ["fidopt", "run", "silent", "Any", "--machine", "m"])
+    with pytest.raises(SystemExit, match="trained_on"):
+        cli.main()

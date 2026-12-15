@@ -51,6 +51,7 @@ The method is a folder of its own, `methods/<name>/` of the apps repository of i
   "source": "https://...",
   "version": "1.2.3",
   "licence": "MIT",
+  "trained_on": [],
   "paper": "Author et al., Venue 2025"
 }
 ```
@@ -69,7 +70,7 @@ The method is a folder of its own, `methods/<name>/` of the apps repository of i
 | `structures` | The structures a segmentation method writes: it runs where the dataset's truth holds at least one of them (names matched as in scoring). |
 | `rigid` | `true` says it can run its rigid stage alone: a dataset scored as a rigid registration is run only by such a method ([the run contract](contract.md)). |
 | `max_voxels` | The size of the level a large image is given at, 2^24 voxels by default. |
-| `trained_on` | The datasets whose cases its weights saw: it is never run on them. |
+| `trained_on` | Required. The datasets on whose test cases it cannot be judged, its weights having seen them: it is never run there. `[]` says its weights saw no test case of the corpus, as for a method without weights. Without the key, `fidopt check` fails and `fidopt run` takes development cases only. |
 | `tier` | `2` marks settings chosen for a task (below). |
 | `board` | `false` runs a method and keeps its rows without showing them. |
 | `unofficial` | `true` shows a method that was brought and is not accepted yet, after the ranked lines ([Contributing](contributing.md)). |
@@ -81,7 +82,7 @@ published yet, and `FIDOPT_METHODS=/path/to/methods` (a folder holding `<name>/m
 is not:
 
 ```bash
-# the licence, then the field convention on a synthetic pair
+# the licence, the training data it declares, then the field convention on a synthetic pair
 fidopt check my_method --gpu 0
 # on a real case, for a network trained on anatomy
 fidopt check my_method --on <dataset> <case> --gpu 0

@@ -24,6 +24,11 @@ const foremost = (a, b) => (rankedOn(b) >= 3) - (rankedOn(a) >= 3) || volumes(b)
 const apartOf = d => !!trackOf(d) && isApart(trackOf(d));
 const featured = () => Object.keys(TASKS).flatMap(t => matching(t, {})).filter(d => ranked(d).length >= 3 && !apartOf(d))
   .sort((a, b) => (SETS[b].task === "registration") - (SETS[a].task === "registration") || volume(b) - volume(a) || ranked(b).length - ranked(a).length);
+// What a method says its weights saw: the datasets it is never run on, for itself and for each variant that says its own.
+const trainedOn = m => [["", m], ...Object.entries(m.variants ?? {}).filter(([, v]) => v.trained_on).map(([k, v]) => [v.title ?? k, v])]
+  .filter(([title, {trained_on}]) => trained_on || (!title && !Object.values(m.variants ?? {}).some(v => v.trained_on)))
+  .map(([title, {trained_on}]) => (title ? `${esc(title)}: ` : "") + (!trained_on ? "not declared" : !trained_on.length ? "no test case of the corpus, as declared"
+    : `saw ${trained_on.map(d => SETS[d] ? setLink(d) : esc(d)).join(", ")}: never run there`)).join("<br>");
 const boardName = d => `fidopt · ${SETS[d].title} · ${RESEARCH ? "research" : "official"} board`;
 
 // A task, for the home page: what it asks, what the corpus holds of it in a sentence, three of its problems by name,
@@ -304,7 +309,7 @@ const pages = {
             + (m.variant ? `<td>${esc(variantOf(l.method)?.title ?? l.method.split("@")[1] ?? "")}</td>` : "")
             + `<td class="c">${l.rank == null ? "" : pos(place(ranked, l))}</td><td class="n">${l.rank == null ? "not ranked yet" : `of ${ranked.length}`}</td>`
             + `<td class="n">${Object.keys(l.ranks ?? {}).length} of ${n}</td></tr>`).join("") + `</tbody>`) + `</section>` : ""}
-      ${scoutOnMethod(name)}${facts([["Source", links([m.source])], ["Reference", esc(m.paper)]])}</div>`;
+      ${scoutOnMethod(name)}${facts([["Source", links([m.source])], ["Reference", esc(m.paper)], ["Training data", trainedOn(m)]])}</div>`;
   },
 
   submit(what) {

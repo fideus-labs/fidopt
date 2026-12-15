@@ -42,7 +42,8 @@ the truth: such a method is "prompted" and does not enter the boards).
    the corpus, the method may only be scored on cases it never saw: find its split (often in its code: a seed, a
    list, a sorted glob), check it against the descriptor's `cases`, and if they cross, ask the corpus part to draw
    the test cases from the method's test split (KvasirSEG and FCBFormer, BioSR and DFCAN). A method whose training
-   covered the test cases is not run on that dataset: name it in `"trained_on"`.
+   covered the test cases is not run on that dataset: name it in `"trained_on"`. The key is required, `[]` when the
+   weights saw no test case: write it only once you have looked, and say in `REPORT.md` where you looked.
 3. **Pin everything.** A commit or a release of the code, exact package versions, weights checked by SHA-256 in the
    app. When the authors' environment no longer installs
    (old Python, old CUDA), make one with `uv venv -p <version>`; when their CUDA kernels do not build for the GPU, run

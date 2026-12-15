@@ -63,7 +63,7 @@ SAMPLE = {
     },
     "methods": {
         "reg": {"title": "A registration", "device": "cpu", "summary": "Made up.", "source": "https://example.org", "version": "1.0", "paper": "", "licence": "MIT",
-                "app": "me/Apps:Reg"},
+                "app": "me/Apps:Reg", "trained_on": ["Seg"]},
         "seg": {"title": "A segmentation", "task": "segmentation", "device": "gpu", "summary": "Made up.", "source": "https://example.org", "version": "1.0", "paper": "",
                 "licence": "MIT", "app": "me/Apps:Seg", "structures": ["liver", "spleen"]},
         "syn": {"title": "A synthesis", "task": "synthesis", "device": "gpu", "summary": "Made up.", "source": "https://example.org", "version": "1.0", "paper": "",

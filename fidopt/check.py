@@ -26,7 +26,7 @@ from scipy.spatial.transform import Rotation
 
 from . import evaluation, fields, store
 from .corpus import METHOD_LICENCES, Case, apart_reason, cases, task
-from .run import APPS, command, method_info, register
+from .run import APPS, command, method_info, register, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
 
@@ -54,6 +54,15 @@ def licence(method: str) -> bool:
           f"{why}, not among the open ones ({', '.join(sorted(METHOD_LICENCES))}): its results are shown apart, ranked nowhere"
           if why == declared_licence else f"{why}: its results are shown apart, ranked nowhere"))
     return why is None
+
+
+def trained_on(method: str) -> bool:
+    """Does the method say which datasets its weights saw? It is never run on them, nor on any test case without it."""
+    missing = undeclared(method)
+    seen = [] if missing else method_info(method).get("trained_on", [])
+    print(f"{method}, trained on: " + ('FAILED, not declared: "trained_on" in its method.json, an empty list when none' if missing
+                                       else ", ".join(seen) + " (never run there)" if seen else "no test case of the corpus"))
+    return not missing
 
 
 def pair(dimension: int = 3) -> tuple[sitk.Image, dict[str, sitk.Image], np.ndarray]:

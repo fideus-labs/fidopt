@@ -234,7 +234,7 @@ def arguments() -> argparse.ArgumentParser:
                    help="the development cases in $FIDOPT_DEV instead, scored apart from the benchmark's rows, then their board")
 
 
-    p = commands.add_parser("check", help="Check a method: its licence, its field convention on a synthetic pair, or its result on a case.")
+    p = commands.add_parser("check", help="Check a method: its licence, the training data it declares, its field convention on a synthetic pair, or its result on a case.")
     p.add_argument("method", help="methods/<name>, <name>@<variant>, or an app by its runner (konfai_app@<App>)")
     p.add_argument("--on", nargs=2, metavar=("DATASET", "CASE"),
                    help="on this case of the corpus instead: the real scorer under wrong readings of the field")
@@ -349,7 +349,10 @@ def main() -> None:
             os.environ["FIDOPT_DATA"] = str(development())
         sys.exit(0 if all([verify(d, a.dev) for d in a.dataset or datasets()]) else 1)
     elif a.command == "run":
-        from .run import run
+        from .run import run, undeclared
+        if not a.dev and undeclared(a.method):
+            raise SystemExit(f'{a.method} does not say what its weights saw: "trained_on" in its method.json names the datasets '
+                             "(an empty list when none). Until it does, it runs on development cases only (--dev)")
         if a.app:
             os.environ["FIDOPT_RUN_APP"] = "1"
         cases = on_development(a.dataset, a.case) if a.dev else a.case
@@ -501,5 +504,5 @@ def main() -> None:
         for line in [] if a.apply else corrections.listed():
             print(json.dumps(line))
     elif a.command == "check":
-        from .check import check, check_on
-        sys.exit(0 if (check_on(a.method, *a.on, a.gpu) if a.on else check(a.method, a.gpu)) else 1)
+        from .check import check, check_on, trained_on
+        sys.exit(0 if all([trained_on(a.method), check_on(a.method, *a.on, a.gpu) if a.on else check(a.method, a.gpu)]) else 1)
