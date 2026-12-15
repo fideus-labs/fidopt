@@ -49,13 +49,13 @@ def dataset(name: str) -> list[str]:
                 found.append(f"its track {track} is not defined as the track's other datasets define it")
     if not isinstance(info.get("family", ""), str):
         found.append('its "family" is not a name')
-    shared = info.get("shared_subjects", {})
+    shared = info.get("shared_subjects", {})  # a dataset not on the hub (not published) is named, never checked
     for other in shared.get("datasets", []):
-        if other not in known or name not in descriptor(other).get("shared_subjects", {}).get("datasets", []):
+        if other in known and name not in descriptor(other).get("shared_subjects", {}).get("datasets", []):
             found.append(f"it shares subjects with {other}, which does not name it back")
     for case, test in shared.get("cases", {}).items():
         other, _, test_case = test.partition("/")
-        if other not in known or test_case not in descriptor(other)["cases"]:
+        if other in known and test_case not in descriptor(other)["cases"]:
             found.append(f"its case {case} shares a subject with {test}, which is no test case")
     if "from" in info:  # its cases are another dataset's images: no files, no checksums of its own
         source_name = info["from"]["dataset"]

@@ -1568,7 +1568,7 @@ def test_a_track_ranks_by_the_mean_place_as_the_site_does(monkeypatch):
 
 def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_path):
     """fidopt lint: a whole dataset passes; a descriptor without its fields or its LICENSE.md, a derived one away from its
-    source's licence, a track defined two ways, subjects shared one way, a method without a device, a note on no dataset
+    source's licence, a track defined two ways, subjects shared one way (with a dataset on the hub), a method without a device, a note on no dataset
     fail. --fix writes the LICENSE.md its descriptor gives, and a licence changed makes it stale."""
     from fidopt import lint, published
     good = {"title": "t", "anatomy": "lung", "setting": "same patient", "modalities": ["ct", "ct"], "aligned": True, "origin": [],
@@ -1579,7 +1579,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
         "Elsewhere": {"task": "segmentation", "from": {"dataset": "Good", "images": ["fixed"]}, "use": "non-commercial",
                       "title": "e", "anatomy": "lung", "modalities": ["ct"], "truth": {}, "origin": []},
         "Twice": {**good, "tracks": {"lung": {"title": "Lung CT, another title"}}},
-        "OneWay": {**good, "tracks": {}, "shared_subjects": {"datasets": ["Good"], "cases": {"x": "Good/c9"}}}},
+        "OneWay": {**good, "tracks": {}, "shared_subjects": {"datasets": ["Good", "Unpublished"], "cases": {"x": "Good/c9", "y": "Unpublished/u1"}}}},
         {"whole": {"title": "w", "device": "cpu"}, "deviceless": {"title": "d"}})
     usage = '"""\n    python prepare.py RAW OUT [CASE ...]\n    python prepare.py --pool OUT\n"""\n'
     for name in ("Good", "Twice", "OneWay"):
@@ -1598,6 +1598,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     assert any("beside its source" in p for p in lint.dataset("Elsewhere"))
     assert any("track lung" in p for p in lint.dataset("Twice"))
     assert len([p for p in lint.dataset("OneWay") if "Good" in p]) == 2  # not named back, and c9 is no test case
+    assert not [p for p in lint.dataset("OneWay") if "Unpublished" in p]  # a dataset not on the hub is named, never checked
     assert lint.method("deviceless")
     monkeypatch.setattr(published, "notes", lambda: [{"method": "whole", "dataset": "Nowhere", "note": "n"}])
     with contextlib.redirect_stdout(io.StringIO()) as out:
