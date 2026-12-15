@@ -57,6 +57,9 @@ def add(dataset: str, what: str, corrections: list[str] = ()) -> dict:
     provider's release, or the seed the dataset was made from. Returns the version."""
     path = folder(dataset) / "dataset.json"
     info = json.loads(path.read_text())
+    if corrections and not versions(info):  # else the rows scored before would pass for scored against the corrected one
+        raise SystemExit(f"{dataset}'s truth has no version yet: add its state as released first (fidopt truth {dataset} --what ...), "
+                         "then the corrections")
     version = {"id": uuid7(), "date": datetime.date.today().isoformat(), "what": what,
                **({"corrections": list(corrections)} if corrections else {})}
     info.setdefault("truth", {}).setdefault("versions", []).append(version)

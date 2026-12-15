@@ -382,7 +382,9 @@ async function hfBack() {
 function hfSignOut() {
   hfHeld = null;
   try { sessionStorage.removeItem(HF_SIGNED); } catch {}
+  made = null;  // what was read signed in is not kept: read again as anyone
   drawSend();
+  if (pick("corrections")) drawCorrections();
 }
 // Where a correction goes, under its form: its button (`button`, its id; `words`) once the reader is signed in with
 // Hugging Face, or the sign-in; without the app's client id, `alone`, or the way to open the pull request by hand.
@@ -392,8 +394,8 @@ function sendArea(button, words, alone = "") {
     + (!D.hf_client ? alone || `<button class="btn primary" type="submit" id="${esc(button)}">Show how to open it on Hugging Face</button>`
       : who ? `<button class="btn primary" type="submit" id="${esc(button)}">${esc(words)} as ${esc(who.name)}</button><button class="chip" type="button" id="hf-sign-out">Sign out of Hugging Face</button>`
       : `<button class="btn primary" type="button" id="hf-sign-in">Sign in with Hugging Face</button>`)
-    + `</div><p class="small">${hfSaid ? `${esc(hfSaid)} ` : ""}It goes to the corpus on Hugging Face, <a href="${HUB}/datasets/${CORPUS}" rel="noopener">${CORPUS}</a>, as a pull request under your account. `
-    + `The maintainers review it there; no score changes before they accept it.</p></div>`;
+    + `</div><p class="small">${hfSaid ? `${esc(hfSaid)} ` : ""}${!D.hf_client && alone ? "" : `It goes to the corpus on Hugging Face, <a href="${HUB}/datasets/${CORPUS}" rel="noopener">${CORPUS}</a>, as a pull request under your account. `
+    + `The maintainers review it there; no score changes before they accept it.`}</p></div>`;
 }
 function drawSend() {
   const host = pick("hf-send");
@@ -536,10 +538,13 @@ async function sendCorrection(form) {
   const files = {[packaged(file.name)]: file};
   if (!D.hf_client) { state.innerHTML = byHand(said, files); return; }
   if (!hfSigned()) { hfSaid = "Your sign-in with Hugging Face has expired: sign in again."; return drawSend(); }
+  if (form.dataset.sending) return;  // one pull request a correction, however often it is pressed
+  form.dataset.sending = "1";
   state.textContent = "Opening the pull request…";
   try {
     state.innerHTML = opened(await openCorrection(said, files));
     form.reset();
     drawCorrections();
   } catch (error) { state.textContent = `Not opened: ${failed(error)}.`; }
+  delete form.dataset.sending;
 }

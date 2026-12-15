@@ -67,7 +67,7 @@
 <script>
 fetch("__DATAFILE__").then(reply => reply.ok ? reply.text() : Promise.reject(reply.status)).then(text => {
   globalThis.FIDOPT_DATA = text;
-  document.body.append(Object.assign(document.createElement("script"), {src: "__APPFILE__"}));
+  document.body.append(Object.assign(document.createElement("script"), {src: "__APPFILE__", onerror: () => document.documentElement.classList.remove("routing")}));
 }).catch(() => document.documentElement.classList.remove("routing"));  // no data: home, drawn, stays in sight
 </script>
 </body>

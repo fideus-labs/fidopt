@@ -167,6 +167,6 @@ def test_scouts_reports_are_published_with_the_rows_and_name_no_path_of_this_mac
     assert not list(local.glob("*/*/*"))  # the hub holds the reports too
     again = tree(hub / "again", {("m", "ants", "x", "a"): ROWS[("m", "ants", "x", "a")]})
     (again / "m" / "ants" / "x.scout" / "a").mkdir(parents=True)
-    (again / "m" / "ants" / "x.scout" / "a" / "report.json").write_text(json.dumps({"case": {"inputs": {}}}))
+    (again / "m" / "ants" / "x.scout" / "a" / "report.json").write_text(json.dumps({"case": {"inputs": {}}, "again": True}))
     published.publish(again)
-    assert not (sent / "evidence").exists()  # the case's new report replaces the former whole
+    assert not (sent / "evidence").exists() and json.loads((sent / "report.json").read_text())["again"]  # the new report, whole

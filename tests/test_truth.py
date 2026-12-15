@@ -1,5 +1,6 @@
 """A dataset's truth versions (truth.py): their UUIDv7, the version a row was scored against, the one a leaderboard ranks."""
 
+import json
 import time
 import uuid
 
@@ -48,3 +49,15 @@ def test_a_leaderboard_reads_the_rows_of_one_version(monkeypatch, tmp_path):
                                                                     ("n", "x"): {"a": {"case": "a"}}})
     monkeypatch.setattr(tables, "results", lambda: tmp_path)
     assert tables.load("D") == {("m", "x"): {"b": {"case": "b", "truth": "B"}}}  # B, the newest scored; n has no row of it
+
+
+def test_a_correction_waits_for_the_truth_as_released(monkeypatch, tmp_path):
+    """Its first version is the truth as released: a correction before it would pass the rows scored on the released
+    truth for rows scored on the corrected one."""
+    from conftest import hub
+    hub(monkeypatch, tmp_path, {"Set": {"truth": {}}})
+    with pytest.raises(SystemExit, match="no version yet"):
+        truth.add("Set", "a reader's retouch", ["https://example.org/1"])
+    first, second = truth.add("Set", "as released"), truth.add("Set", "a reader's retouch", ["https://example.org/1"])
+    held = json.loads((tmp_path / "datasets" / "Set" / "dataset.json").read_text())["truth"]["versions"]
+    assert [v["id"] for v in held] == [first["id"], second["id"]] and held[1]["corrections"] == ["https://example.org/1"]

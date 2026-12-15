@@ -160,6 +160,14 @@ def test_the_report_is_read_among_the_published_ones_too(case, hub, tmp_path, mo
     monkeypatch.setattr(corrections.published, "reports", lambda: published)
     corrections.apply(3, tmp_path / "new.nii.gz")
     assert (tmp_path / "new.nii.gz").exists()
+    # as it is published: its files named without their folders, the reference given with --truth stands for them
+    report = published / "box" / "m" / "Set.scout" / "c1" / "report.json"
+    said = json.loads(report.read_text())
+    report.write_text(json.dumps({"case": {**said["case"], "inputs": {r: {"path": Path(e["path"]).name} for r, e in said["case"]["inputs"].items()}}}))
+    with pytest.raises(SystemExit, match="names no reference on this machine: give the case's reference with --truth"):
+        corrections.apply(3, tmp_path / "bare.nii.gz")
+    corrections.apply(3, tmp_path / "bare.nii.gz", tmp_path / "truth.nii.gz")
+    assert (tmp_path / "bare.nii.gz").exists()
     monkeypatch.setattr(corrections.published, "reports", lambda: None)
     with pytest.raises(SystemExit, match=re.escape(f"neither in {tmp_path / 'results'} nor among the published reports of fideus-labs/fidopt-results")):
         corrections.apply(3, tmp_path / "again.nii.gz")

@@ -601,7 +601,7 @@ def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_c
     alone, signing = site.drawn(json.dumps(content), routes), site.drawn(json.dumps({**content, "hf_client": "a-client-id"}), routes)
     case, bench, page = (alone[r] for r in routes)
     goes = "It goes to the corpus on Hugging Face, <a href=\"https://huggingface.co/datasets/fideus-labs/fidopt\" rel=\"noopener\">fideus-labs/fidopt</a>, as a pull request under your account."
-    assert goes in case and goes in bench and "The maintainers review it there; no score changes before they accept it." in case
+    assert goes in case and goes not in bench and "The maintainers review it there; no score changes before they accept it." in case  # nothing goes from the workbench without a client id
     assert 'id="correction-send">Show how to open it on Hugging Face</button>' in case and 'id="hf-sign-in"' not in case
     assert "This copy of the site cannot open a pull request: what you draw stays on this page." in bench and 'id="bench-submit"' not in bench
     assert 'id="corrections" data-dataset="' + dataset + '"' in page and "Pull requests on the corpus on Hugging Face: open, accepted, or not accepted." in page

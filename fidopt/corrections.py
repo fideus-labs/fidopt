@@ -152,11 +152,14 @@ def apply(number: int, to: Path, truth: Path | None = None) -> Path:
         raise SystemExit(f"pull request {number} names {'/'.join(named)}, and its correction or the result it was drawn on another case: "
                          "nothing is put in place")
     described = json.loads((report / "report.json").read_text())["case"]
-    paths = {role: entry["path"] for role, entry in described["inputs"].items()}
-    if retouch and not (truth or paths.get("truth")):
-        raise SystemExit(f"the report of pull request {number}'s result names no reference: give it with --truth")
-    role = "truth" if retouch else "source"
-    held = store.read(str(truth) if truth and retouch else paths[role])  # the case's own grid
+    # a published report names its files without their folders: the reference given with --truth stands for them, the
+    # mask's source too, on the same grid
+    paths = {role: entry["path"] for role, entry in described["inputs"].items() if Path(entry["path"]).is_file()}
+    held = str(truth) if truth else paths.get("truth" if retouch else "source")
+    if not held:
+        raise SystemExit(f"the report of pull request {number}'s result names no {'reference' if retouch else 'source'} on this machine: "
+                         "give the case's reference with --truth")
+    held = store.read(held)  # the case's own grid
     whole = sitk.GetArrayFromImage(held) if retouch else np.zeros(sitk.GetArrayFromImage(held).shape, np.uint8)  # the reference keeps its own type
     size = list(whole.shape)
     if any(a + s > n for a, s, n in zip(start, shape, size)):

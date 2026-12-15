@@ -237,7 +237,10 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) draw
 hfBack().then(route);  // back from a sign-in with Hugging Face, the page the reader left
 if (SCREENING) fetch(SCREENING).then(reply => reply.json()).then(list => {  // the datasets page shows it once it is here
   D.screening = list;
-  if (drawn.startsWith("datasets/")) { drawn = ""; route(); }
+  if (!drawn.startsWith("datasets/")) return;
+  const typed = pick("find")?.value ?? "", at = scrollY;  // what the reader typed and where they read stay as they were
+  drawn = "";
+  route().then(() => { const find = pick("find"); if (find && typed) { find.value = typed; find.oninput?.(); } scrollTo(0, at); });
 }).catch(() => {});
 
 // KonfAI Scout's remarks on a method's or a dataset's page (scout.js): an answer by its button or, the card in focus,
