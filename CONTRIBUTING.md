@@ -22,7 +22,9 @@ Valentin Boussot's apps ([ImpactSeg](https://huggingface.co/VBoussot/ImpactSeg),
 [TotalSegmentator-KonfAI](https://huggingface.co/VBoussot/TotalSegmentator-KonfAI),
 [ImpactSynth](https://huggingface.co/VBoussot/ImpactSynth)).
 
-The method is then a folder of its own, `methods/<name>/`, whose `method.json` names the app and says what runs:
+The method is then a folder of its own, `methods/<name>/` of the apps repository of its task on Hugging Face
+(`fideus-labs/fidopt-registration`, `fidopt-segmentation` or `fidopt-synthesis`), beside the apps themselves
+(`<App>/app.json`). Its `method.json` names the app and says what runs:
 
 ```json
 {"title": "My method", "summary": "One sentence on what runs.", "app": "me/my-apps:MyMethod", "device": "gpu",
@@ -56,7 +58,8 @@ checks it, `add-method` is the order of work, from the licence of the code and t
 against the test cases to the run, and `verify-method` reviews a method the way a maintainer does.
 
 Then check it and run it, with `FIDOPT_APPS=/path/to/apps` (a folder named like the app inside) while the app is not
-published yet:
+published yet, and `FIDOPT_METHODS=/path/to/methods` (a folder holding `<name>/method.json`) while the method's folder
+is not:
 
 ```bash
 fidopt check my_method --gpu 0                        # the licence, then the field convention on a synthetic pair
@@ -67,6 +70,11 @@ fidopt table <dataset>                                # your line beside the pub
 
 Before it has a folder, an app of fidopt's repository of its task runs by its name: `fidopt check konfai_app@<App>`
 (registration), `konfai_segmentation@<App>`, `konfai_synthesis@<App>`.
+
+To propose the method, open a pull request on the apps repository of its task on Hugging Face, never on this
+repository: its app folder `<App>/` and `methods/<name>/method.json`. `hf upload` with `--create-pr`, or
+`huggingface_hub`'s `create_pr=True`, opens one. No check runs on it by itself: the maintainers run `fidopt check-app`
+and `fidopt check` before they merge it.
 
 Your rows stay on your machine; Git ignores them. The published scores' one copy is on Hugging Face (PROTOCOL.md,
 "What is kept"), and `fidopt publish` is how the maintainers add to it. Beside the rows, `<dataset>.evaluation.yml` is how they were scored: the `Evaluation.yml` KonfAI ran, every default
@@ -109,7 +117,7 @@ second input). Output `Segmentation`.
 
 - **Output.** The label map on the image's grid, in the method's own label ids, each named in `app.json`'s
   `terminology` (`{"1": {"name": "spleen", "color": "#4B79EA"}}`). The benchmark matches the names with the dataset's
-  (`datasets/structures.json`: aliases and merges, `kidneys` being `kidney_left` and `kidney_right`; TotalSegmentator's
+  (`fidopt/structures.json`: aliases and merges, `kidneys` being `kidney_left` and `kidney_right`; TotalSegmentator's
   spelling where it has the structure) and scores every structure the case's truth holds among those the method
   writes (its `"structures"`): one of them it does not produce on a case counts 0, one it writes where the truth has
   none is a false positive at 0, the dataset's structures it never writes are left out, and the line says its
@@ -146,7 +154,7 @@ Tune your own settings on the development pairs, never on the test pairs: `fidop
 KonfAI Scout (KonfAI's `konfai-scout`) while it is still on disk: a vision model looks at the case slice by slice, zooms
 on what looks off, measures regions with KonfAI Eval and writes down localised defects with their evidence. The
 inspection goes the way the method ran, through its KonfAI app: `konfai-apps inspect`, by the runner the apps are run
-with (the venv of `methods/konfai_app`, or `FIDOPT_APP_RUNNER`), which holds `konfai-scout`. A method without an app (an
+with (the venv of `fidopt/runners/konfai_app`, or `FIDOPT_APP_RUNNER`), which holds `konfai-scout`. A method without an app (an
 adapter, a method still in development, results computed elsewhere) goes to Scout's own command line, `konfai-scout
 inspect`, in the same environment; fidopt installs nothing for either. Scout judges blind (its default), the model told neither the case's
 name nor the method. A case's truth goes to Scout only when it is a
@@ -231,12 +239,12 @@ a synthetic image without loss. An account scores a dataset three times in 30 da
 
 The corpus's rules (licence, ground truth, no image twice, the split, the review) are in the `add-dataset` skill,
 `.claude/skills/add-dataset/SKILL.md`. This section is the reference for the descriptor and the commands. Read a
-committed dataset of the same task first: `WAWTACE` (segmentation), `AMOS_CTCT` (registration with labels),
+published dataset of the same task first: `WAWTACE` (segmentation), `AMOS_CTCT` (registration with labels),
 `LiverDIRQA` (landmarks), `FIRE` (2D), `BraTS2021` (several MR sequences), `SynthRAD_MRCT_Syn` (synthesis).
 
 ### The descriptor
 
-`datasets/<name>/dataset.json`:
+`<name>/dataset.json`, in the corpus repository of the dataset's licence on Hugging Face (below):
 
 | Key | What it holds |
 |---|---|
@@ -255,7 +263,7 @@ committed dataset of the same task first: `WAWTACE` (segmentation), `AMOS_CTCT` 
 The `layout` names a case folder's files:
 
 - **Registration:** `fixed`, `moving`, and optionally `fixed_mask`, `moving_mask`, `fixed_labels`, `moving_labels`,
-  `fixed_landmarks`, `moving_landmarks` (see `datasets/POPI`).
+  `fixed_landmarks`, `moving_landmarks` (see `POPI`).
 - **Segmentation** (`"task": "segmentation"`): `image`, `labels`, and optionally `mask` (given to methods) and
   `ignore` (taken out of both the truth and the prediction before scoring, never given to methods).
 - **Synthesis** (`"task": "synthesis"`): `image` (the source), `target` (the real image of the target modality, on the
@@ -264,7 +272,7 @@ The `layout` names a case folder's files:
 The `truth`:
 
 - `labels`: label values to names, `{"1": "spleen", "2": "kidney_right"}`, with the names of
-  `datasets/structures.json` (TotalSegmentator's spelling where it has the structure). `labels_about` says in one
+  `fidopt/structures.json` (TotalSegmentator's spelling where it has the structure). `labels_about` says in one
   sentence where they come from. Each structure is scored by name; the surface Dice uses `tolerance_mm`, one number or
   one a structure (1 mm by default).
 - `landmarks`: what the points are. Landmark files are CSV in world coordinates (`x,y` in 2D).
@@ -281,13 +289,14 @@ Optional keys:
   as two specimens: elastix rigid from each of the 24 axis-aligned rotations of the moving image, the run kept whose
   densest tenth of each body overlaps most. The build writes the start into the moving image's header; nothing is
   resampled. It then holds the start against the truth and redoes it from the truth's translation where it is far
-  (PROTOCOL.md, "Alignment"); `datasets/<Name>/alignment/checked.json` keeps each pair's verdict. A row keeps the build of its
+  (PROTOCOL.md, "Alignment"); `<Name>/alignment/checked.json` keeps each pair's verdict. A row keeps the build of its
   case, so the rows of a redone pair no longer stand: a board leaves them out, its lines shown incomplete, and
   `fidopt publish` refuses them, until every method, `identity` included, is run on it again.
 - **Derived datasets.** `"from": {"dataset": "AMOS_CTCT", "images": ["fixed", "moving"]}` makes each image of a
   registration pair a segmentation case, named `<pair>/<side>`, with no file copied; `"labels": "<set>"` takes the
   source's other label set. `"from": {"dataset": ..., "source": "moving", "target": "fixed"}` makes each pair a
   synthesis case. Cases, development cases, labels and licence follow the source unless the descriptor says otherwise.
+  A derived dataset's folder holds its descriptor and its `LICENSE.md` alone, in the repository of its source.
 - **Several images of one modality** (BraTS's T1, T1Gd, T2 and FLAIR): one vector image from `prepare.py`, its
   components named in `"channels"` from `t1`, `t1c`, `t1ir`, `t2`, `flair`, `pd`, `dwi`, `adc`. A method runs on it
   when it names channels the image holds, and is given those.
@@ -307,7 +316,11 @@ Images and annotations under different licences join with `AND`: `"CC-BY-3.0 AND
 
 A `prepare.py` turns the provider's files into one folder a case. Where its labels are a further step, a third line,
 `python prepare.py --labels OUT [CASE ...]`, makes them on the cases already in `OUT`, and `fidopt get` runs it.
-Then:
+
+Work in a local copy of the dataset's folder: `FIDOPT_DATASETS` names the folders that hold such copies
+(`<folder>/<name>/dataset.json`, `prepare.py`), which win over the corpus on Hugging Face. `fidopt draw` writes the
+cases into that descriptor, `fidopt build --record` the checksums beside it, and `fidopt build` the pairs' starts into
+its `alignment/`. Then:
 
 ```bash
 fidopt draw <name> --from /path/to/cases                      # the test cases, with the descriptor's seed
@@ -327,8 +340,18 @@ stays exact. Development cases taken from elsewhere grade their truth apart in `
 overrides `truth.quality` for them (`{"labels": "automatic", "mask": "automatic"}`: a network's labels and the masks a
 script makes from them, where the test cases carry the provider's).
 
-Then add the dataset to a track in `datasets/tracks.json` and regenerate `datasets/partitions.json`
-(`python datasets/partitions.py`).
+A dataset is whole in its folder: nothing outside it changes when it is added. Its descriptor defines the tracks whose
+boards rank it, as the other datasets of the track do (`"tracks": {"lung-ct": {"title": "Lung CT, same patient"}}`,
+with `"apart"`, the reason a track is shown apart, `"truth"` and `"task"` when it says them), and the family its
+development pairs tune (`"family"`), if any.
+`python .claude/skills/add-dataset/scripts/thumbs.py <name>` draws its thumbnail, `<name>/thumb.webp`. The card and the
+partition manifest (`partitions.json`) of each repository are rewritten from the descriptors after a merge
+(`hf_card.py`), never by hand. Before the pull request, `fidopt lint --fix <name>` writes its `LICENSE.md` from the descriptor
+(the licence, its SPDX terms, the use it allows, the note on it, the source), and `fidopt lint <name>`, with
+`FIDOPT_DATASETS` naming the local copy, checks what the folder must hold: the descriptor's fields, its licence, its
+`LICENSE.md` and its `use`, its checksums, its
+`prepare.py` on the one interface, a derived dataset beside its source, its tracks as their other datasets define them,
+subjects shared both ways. It prints nothing when all is well.
 
 ### Storage
 
@@ -348,13 +371,26 @@ To read a case outside fidopt, `fidopt.store.read(path)` gives it as a SimpleITK
 OME-Zarr reader alone gets the voxels and the spacing but not the rotation, which the `konfai` attribute holds: a
 result on that grid is off the case's, and refused. `fidopt build --nifti` writes NIfTI instead of OME-Zarr.
 
-### The private copy
+### On Hugging Face
 
-The corpus is built by each user from the original datasets. Members of Fideus Labs can download the private copy
-instead: `hf download fideus-labs/fidopt --repo-type dataset --local-dir corpus`. Each dataset has
-`<dataset>/test/<case>/` and `<dataset>/development/<case>/`; a derived dataset's `SOURCE.md` points to its source,
-and a `PENDING.md` marks a split not uploaded. Link a split into `$FIDOPT_DATA/<dataset>` or `$FIDOPT_DEV/<dataset>`
-to use it. After building and verifying a dataset, `python datasets/upload_hf.py <name>` uploads both splits.
+The corpus is one dataset repository a licence, never mixed: `fideus-labs/fidopt` holds the datasets whose descriptor
+says `"use": "open"`, `fideus-labs/fidopt-restrictive` those that say `"non-commercial"`. A dataset whose `use` is
+`ask` is published in neither. Each dataset is a folder `<name>/`: `dataset.json`, `LICENSE.md`, `prepare.py`, `checksums.json`,
+`checksums_development.json`, `alignment/`, `transforms/` (how a synthesis target was registered to its source),
+`provenance/`, `thumb.webp`, and its cases, `test/<case>/` and `development/<case>/`; a `PENDING.md` marks a split not
+uploaded. A derived dataset has its descriptor and its `LICENSE.md` alone, in the repository of its source. Nothing about a dataset lies outside
+its folder. At the root of each repository are its card and `partitions.json`, written from the descriptors; at the
+root of `fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`). fidopt reads the
+descriptors from there, without the cases.
+
+The cases are built by each user from the original datasets. Members of Fideus Labs can download them instead:
+`hf download fideus-labs/fidopt --repo-type dataset --local-dir corpus`. Link a split into `$FIDOPT_DATA/<dataset>` or
+`$FIDOPT_DEV/<dataset>` to use it.
+
+To propose a dataset, open a pull request on the corpus repository of its licence, never on this repository: its
+folder, with the built cases copied into it as `test/` and `development/`, sent by
+`hf upload fideus-labs/fidopt /path/to/<name> <name> --repo-type dataset --create-pr` (or `huggingface_hub`'s
+`create_pr=True`). No check runs on it by itself: the maintainers build and verify the dataset before they merge it.
 
 ## Where fidopt reads and writes
 
@@ -365,13 +401,19 @@ to use it. After building and verifying a dataset, `python datasets/upload_hf.py
 | `FIDOPT_TRAIN` | the cases a method may train on (`--train`) |
 | `FIDOPT_WORK` | scratch: downloads being prepared, a run's outputs and logs, the evaluation's workspace; the system's temporary folder unless set, often too small for 3D datasets |
 | `FIDOPT_RESULTS` | the rows `fidopt run` writes, `results/` of the repository unless set |
-| `FIDOPT_MACHINE` | the machine a run's rows are filed under, `results/<machine>/` |
+| `FIDOPT_MACHINE` | the machine a run's rows are filed under, `results/<machine>/`; the hostname unless set |
+| `FIDOPT_DATASETS` | folders holding local copies of corpus folders (a dataset being added or changed), separated like `PATH`; they win over Hugging Face |
+| `FIDOPT_METHODS` | folders holding methods' folders (`<name>/method.json`, a method being added), separated like `PATH`; they win over Hugging Face |
+| `FIDOPT_ANTS` | an ANTs release folder (`bin/`, `lib/`), for the builds whose start ANTs computes |
 | `FIDOPT_APPS` | a folder of apps, run instead of the published app of the same name |
 | `FIDOPT_RESULT_IMAGES` | a folder `fidopt run` writes each result's image into, for the site's viewer |
 | `FIDOPT_SERVER` | the scoring server's own folder (`fidopt server`) |
-| `HF_TOKEN` | a Hugging Face token of a Fideus Labs member: the published scores (`fideus-labs/fidopt-results`), the apps of `fideus-labs/fidopt-*` and the corpus's copy are private; without it, the boards hold your own rows alone |
+| `HF_TOKEN` | a Hugging Face token of a Fideus Labs member: the corpus's repositories, the published scores (`fideus-labs/fidopt-results`, `fidopt-results-restrictive`) and the apps of `fideus-labs/fidopt-*` are private; without it, the boards hold your own rows alone |
 
 ## Before a pull request
+
+A change to fidopt's code is a pull request on this repository; a dataset or a method is one on Hugging Face (above).
+Before the first:
 
 ```bash
 pixi run test

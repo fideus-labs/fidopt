@@ -21,9 +21,8 @@ const IMAGES = {registration: ["fixed", "moving"], segmentation: ["image", "trut
 const ASKS = {registration: "Align a moving image onto a fixed one: the method returns the deformation, checked on the contours and landmarks of both.",
               segmentation: "Outline the structures of an image: the method returns a label map, checked against the truth.",
               synthesis: "Make the image of another modality or contrast from a source image, checked against the real target."};
-// the home page's pictures: varied and readable, openly licensed (the public site has no other thumbnails)
-const SHOWCASE = ["L2R_LungCT", "BraTS2021", "COph100", "AMOS_CTCT", "SPIDER", "ColorectalTMAStains", "PSMALesionsPET", "UltraCortex",
-  "KvasirSEG", "MouseMicroCT", "CSXA", "TotalSegCT"];
+// the home page's pictures, in the order their descriptors give (``showcase``: 1, 2, ...)
+const SHOWCASE = Object.keys(SETS).filter(d => SETS[d].showcase).sort((a, b) => SETS[a].showcase - SETS[b].showcase);
 const noun = (dataset, n) => `${n} ${NOUN[SETS[dataset].task]}${n === 1 ? "" : "s"}`;
 const nounOf = datasets => datasets.length && datasets.every(d => SETS[d].task === "registration") ? "pairs" : "cases";
 
@@ -125,8 +124,7 @@ const tally = facet => Object.entries(BROWSE[facet].options)
 
 // The leaderboards' filters, on a task's page (its tab chooses the task): the setting (a registration's), the
 // modalities, and the region and who made the annotations as the datasets page reads them. A filter keeps the datasets
-// the board in force ranks, less the one whose scans another holds (NLST's ten validation pairs are Lung250M's, there with
-// landmarks placed by people).
+// the board in force ranks, less those whose scans another holds (``copy_of`` in the descriptor).
 const kinds = d => [...SETS[d].modalities].sort((a, b) => Object.keys(MODALITY).indexOf(a) - Object.keys(MODALITY).indexOf(b)).map(m => MODALITY[m] ?? m);
 const FACETS = {
   setting: {title: "Setting", options: {intra: "Intra-patient", inter: "Inter-patient"}, for: "registration",
@@ -136,8 +134,7 @@ const FACETS = {
   region: BROWSE.region,
   truth: BROWSE.truth,
 };
-const COPIES = ["L2R_NLST"];
-const matching = (task, choice) => entered(Object.keys(SETS)).filter(d => SETS[d].task === task && !COPIES.includes(d)
+const matching = (task, choice) => entered(Object.keys(SETS)).filter(d => SETS[d].task === task && !SETS[d].copy_of
   && Object.entries(choice).every(([f, v]) => v === "all" || FACETS[f].of(d).includes(v)));
 // Datasets problem by problem: a track is one kind of problem, and no ranking mixes two, since a method that leads one
 // can trail another. {track: datasets}, "" for the datasets no track holds.

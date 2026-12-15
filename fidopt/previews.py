@@ -13,7 +13,7 @@ import SimpleITK as sitk
 
 from . import store
 from .corpus import Case, descriptor
-from .published import REPO
+from .published import repo
 UNITS = {"mm": "millimeter", "m": "meter", "µm": "micrometer", "nm": "nanometer", "px": "pixel"}
 
 
@@ -48,7 +48,7 @@ def imaged(machine: str, method: str, dataset: str) -> set[str] | None:
     where = Path(machine, method, dataset)
     names = {p.name for folder in (root, root.with_name(root.name + ".outgoing")) for p in (folder / where).glob("*")}
     try:
-        names |= {Path(e.path).name for e in HfApi().list_repo_tree(REPO, path_in_repo=where.as_posix(), repo_type="dataset")}
+        names |= {Path(e.path).name for e in HfApi().list_repo_tree(repo(dataset), path_in_repo=where.as_posix(), repo_type="dataset")}
     except EntryNotFoundError:
         pass
     except Exception:  # offline: no case is taken for missing

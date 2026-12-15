@@ -3,7 +3,6 @@ import contextlib
 import datetime
 import io
 import json
-import shutil
 import sys
 import tempfile
 import time
@@ -14,9 +13,10 @@ import pytest
 import SimpleITK as sitk
 
 sys.path.insert(0, str(Path(__file__).parent))
+from conftest import local_hub  # noqa: E402
 from test_contracts import grid  # noqa: E402
 
-from fidopt import build, corpus, fields, run, server, submit, tables  # noqa: E402
+from fidopt import corpus, fields, run, server, submit, tables  # noqa: E402
 
 TestClient = pytest.importorskip("fastapi.testclient").TestClient
 
@@ -29,7 +29,6 @@ def corpus_of_two_pairs(monkeypatch):
         repository = root / "repository"
         (repository / "datasets" / "Reg").mkdir(parents=True)
         (repository / "methods").mkdir()
-        shutil.copy(corpus.REPOSITORY / "datasets" / "structures.json", repository / "datasets" / "structures.json")
         (repository / "datasets" / "Reg" / "dataset.json").write_text(json.dumps({
             "title": "r", "anatomy": "abdomen", "setting": "x", "modalities": ["ct", "ct"], "aligned": True, "origin": [],
             "cases": ["c1", "c2"], "truth": {"labels": {"1": "liver"}, "quality": {"labels": "expert"}}, "source": {"layout": {}}}))
@@ -48,10 +47,8 @@ def corpus_of_two_pairs(monkeypatch):
             np.savetxt(case / "truth" / "moving_landmarks.csv", points + 1.5, delimiter=",")
             (root / "fields").mkdir(exist_ok=True)
             sitk.WriteImage(fields.zero(fixed), str(root / "fields" / f"{name}.nii.gz"))
-        monkeypatch.setattr(build, "REPOSITORY", repository)
-        monkeypatch.setattr(corpus, "REPOSITORY", repository)
+        local_hub(monkeypatch, repository)
         monkeypatch.setattr(server, "REPOSITORY", repository)
-        monkeypatch.setattr(run, "METHODS", repository / "methods")
         monkeypatch.setenv("FIDOPT_DATA", str(root / "data"))
         monkeypatch.setenv("FIDOPT_SERVER", str(root / "server"))
         rows = json.loads(run.run("identity", "Reg", None, "cpu", "none", 60).read_text())  # the repository's zero field
@@ -201,7 +198,6 @@ def test_a_label_map_and_a_synthetic_image_through_the_server_score_as_they_do_l
         repository, image = root / "repository", grid((16, 18, 20)) - 1000  # air, and a body of soft tissue within
         image[3:13, 3:15, 3:17] = 40
         (repository / "methods").mkdir(parents=True)
-        shutil.copy(corpus.REPOSITORY / "datasets" / "structures.json", root / "structures.json")
         labels = sitk.Image(image.GetSize(), sitk.sitkUInt8)
         labels.CopyInformation(image)
         labels[4:10, 5:11, 6:12] = 1
@@ -211,7 +207,6 @@ def test_a_label_map_and_a_synthetic_image_through_the_server_score_as_they_do_l
                  "Syn": ({"task": "synthesis", "modalities": ["mr", "ct"], "truth": {"dynamic_range": 1000.0}}, "truth/target.nii.gz", image)}
         for name, (spec, truth, value) in specs.items():
             (repository / "datasets" / name).mkdir(parents=True)
-            shutil.copy(root / "structures.json", repository / "datasets" / "structures.json")
             (repository / "datasets" / name / "dataset.json").write_text(json.dumps({
                 "title": name, "anatomy": "abdomen", "setting": "x", "aligned": True, "origin": [], "cases": ["c1", "c2"],
                 "source": {"layout": {}}, **spec}))
@@ -226,10 +221,8 @@ def test_a_label_map_and_a_synthetic_image_through_the_server_score_as_they_do_l
                     result = result + noise
                 (root / "outputs" / name).mkdir(parents=True, exist_ok=True)
                 sitk.WriteImage(result, str(root / "outputs" / name / f"{case}.nii.gz"))
-        monkeypatch.setattr(build, "REPOSITORY", repository)
-        monkeypatch.setattr(corpus, "REPOSITORY", repository)
+        local_hub(monkeypatch, repository)
         monkeypatch.setattr(server, "REPOSITORY", repository)
-        monkeypatch.setattr(run, "METHODS", repository / "methods")
         monkeypatch.setenv("FIDOPT_DATA", str(root / "data"))
         monkeypatch.setenv("FIDOPT_SERVER", str(root / "server"))
         monkeypatch.setenv("FIDOPT_RESULTS", str(root / "results"))

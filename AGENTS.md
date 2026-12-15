@@ -9,24 +9,30 @@ evaluation.
 
 **The corpus agent** owns the data and the rows measured on it:
 
-- `datasets/` — every descriptor (`dataset.json`, including `truth.labels`, `spdx`, `use`, the draw, the layout),
-  the screening lists, `tracks.json`, checksums, `truth_tools.json`; the built corpus under `$FIDOPT_DATA`.
-- The scores, whose one copy is `fideus-labs/fidopt-results` (dataset): it reviews the rows the methods part hands it
-  and sends them with `fidopt publish`, which pins the revision in `results/published.json`. In Git, `results/` holds
-  only that pin, `notes.json` and `machine.json`.
-- The corpus on Hugging Face, `fideus-labs/fidopt` (dataset). Skill: `add-dataset`.
+- The corpus on Hugging Face, one dataset repository a licence: `fideus-labs/fidopt` (`"use": "open"`) and
+  `fideus-labs/fidopt-restrictive` (`"use": "non-commercial"`). Each dataset's folder: its descriptor (`dataset.json`,
+  including `truth.labels`, `spdx`, `use`, the draw, the layout), `LICENSE.md`, `prepare.py`, checksums, `alignment/`,
+  `transforms/`, `thumb.webp` and its built cases, nothing about a dataset outside its folder (its tracks and family
+  are in its descriptor); at the root of each repository, the card and `partitions.json` (`hf_card.py`), and of
+  `fideus-labs/fidopt`, the screening lists and `truth_tools.json`. The built corpus under `$FIDOPT_DATA`.
+  Skill: `add-dataset`.
+- The scores, one dataset repository a licence as the corpus: `fideus-labs/fidopt-results` and
+  `fideus-labs/fidopt-results-restrictive`. It reviews the rows the methods part hands it and sends them with
+  `fidopt publish`; `notes.json` and each reference machine's `<machine>/machine.json` are at the root of
+  `fideus-labs/fidopt-results`.
 
 **The platform agent** owns the methods, the code and what it publishes:
 
-- `methods/` — every adapter (`setup.sh`, `run.sh`, `NOTES.md`, `method.json`), the `konfai_*` glue included; it
-  runs the methods and hands their rows to the corpus agent. Skills: `add-method`, `wrap-method`, `verify-method`.
+- `fidopt/runners/` — the runners of the apps (`konfai_app`, `konfai_segmentation`, `konfai_synthesis`); it runs the
+  methods and hands their rows to the corpus agent. Skills: `add-method`, `wrap-method`, `verify-method`.
+- The apps on Hugging Face, `fideus-labs/fidopt-registration`, `fidopt-segmentation`, `fidopt-synthesis`, and each
+  method's `methods/<name>/method.json` there, with the screening of published methods (`methods/screening.json`).
 - `fidopt/`, `evaluation/` — the tasks, the contracts, the scorer, the tables, the site; `tests/`; `campaign/`
-  (local, not in the repository: <private> holds it, with the adapters and the roadmap).
+  (local, not in the repository: <private> holds it, with the reference adapters and the roadmap).
   Skill: `score-and-boards`.
-- `datasets/structures.json` — the vocabulary of structures (the corpus agent names labels with it, and asks for a
-  name it lacks).
+- `fidopt/structures.json` — the vocabulary of structures (the corpus agent names labels with it, and asks for
+  a name it lacks).
 - `.claude/skills/` (except `add-dataset`), `README.md`, `CONTRIBUTING.md`, `PROTOCOL.md`, `docs/`.
-- The apps on Hugging Face: `fideus-labs/fidopt-registration`, `fidopt-segmentation`, `fidopt-synthesis`.
 
 A change to an interface between the two — a descriptor field, the run contract, the row keys, the layout of a
 case — is written in `CONTRIBUTING.md` or `PROTOCOL.md` by the platform agent before the corpus agent relies on it.

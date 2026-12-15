@@ -3,8 +3,8 @@
     fidopt site OUT      writes OUT/index.html, OUT/<route>/index.html, OUT/404.html, OUT/style.css, OUT/logo.svg,
                          OUT/logo-dark.svg, OUT/robots.txt, OUT/sitemap.xml, OUT/llms.txt, and OUT/thumbs/<dataset>.webp
 
-The page is the results, the dataset and method descriptors, the machines and the protocol, read from the repository
-at generation time: it is regenerated, never edited. Its sources are in web/: index.html, style.css, and the scripts in
+The page is the results, the dataset and method descriptors, the machines and the protocol, read from Hugging Face
+(the corpus, the apps and the scores repositories) at generation time: it is regenerated, never edited. Its sources are in web/: index.html, style.css, and the scripts in
 the order SCRIPTS gives, inlined into the one page. OUT is a whole website for any static host (the routes are in the
 fragment of the address, so it works under any path); `pixi run serve` also serves it locally.
 
@@ -15,24 +15,22 @@ each other or into the app. index.html lists them where no script runs, robots.t
 at SITE, and an address that is no file gets 404.html with the status 404 (wrangler.jsonc). A dataset's or a method's
 page carries its facts as JSON-LD, each one also in the page's words.
 
-The thumbnails are made by datasets/thumbs.py: those of the openly licensed datasets are kept in docs/thumbs, the
-others in $FIDOPT_WORK/thumbs, for local builds only. Without a thumbnail a dataset's card shows its modalities.
+A dataset's thumbnail is <name>/thumb.webp beside its descriptor. Without one its card shows its modalities.
 """
 import datetime
 import hashlib
 import html
 import json
 import math
-import os
 import re
 import shutil
 import subprocess
 from pathlib import Path
 from string import Template
 
-from . import __version__, tables
-from .corpus import REPOSITORY, admitted, apart_reason, datasets, descriptor, results, task, tracks
-from .run import APPS, applies
+from . import __version__, published, tables
+from .corpus import REPOSITORY, admitted, apart_reason, common, datasets, descriptor, folder, results, task, tracks
+from .run import APPS, applies, method_info, methods
 
 ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr", "ssim", "seg_dice", "seg_hd95", "seconds", "labels_lost", "error",
        "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
@@ -112,8 +110,7 @@ def inspections(out: Path) -> list:
 
 def data() -> dict:
     sets = {}
-    methods = sorted(p.parent.name for p in (REPOSITORY / "methods").glob("*/method.json")
-                     if json.loads(p.read_text()).get("board", True))
+    shown = [m for m in methods() if method_info(m).get("board", True)]
     for name in datasets():
         info, loaded = descriptor(name), tables.load(name)
         board = []
@@ -125,20 +122,19 @@ def data() -> dict:
                 entry["official"] = tables.official(name, rows)
             board.append(entry)
         sets[name] = {**{k: v for k, v in info.items() if k != "source"}, "task": task(info), "admitted": admitted(name),
-                      "board": board, "not_applicable": [m for m in methods if not applies(m, name)]}
-        published = REPOSITORY / "datasets" / name / "published.json"  # what the challenge's organisers published
-        if published.exists():
-            sets[name]["published"] = json.loads(published.read_text())
-    boards = tracks()
+                      "board": board, "not_applicable": [m for m in shown if not applies(m, name)]}
+        theirs = folder(name) / "published.json"  # what the challenge's organisers published
+        if theirs.exists():
+            sets[name]["published"] = json.loads(theirs.read_text())
+    boards = {name: dict(track) for name, track in tracks().items()}
     for name, track in boards.items():
         track["board"] = [{"method": method, **line} for method, line in tables.track(name)]
     return finite({
         "version": __version__, "generated": datetime.date.today().isoformat(), "datasets": sets, "tracks": boards,
-        "methods": {m: {**info, "open": apart_reason(info) is None}
-                    for m in methods for info in [json.loads((REPOSITORY / "methods" / m / "method.json").read_text())]},
-        "machines": {p.parent.name: json.loads(p.read_text()) for p in sorted((REPOSITORY / "results").glob("*/machine.json"))},
-        "screening": json.loads((REPOSITORY / "datasets" / "screening.json").read_text()),
-        "tools": json.loads((REPOSITORY / "datasets" / "truth_tools.json").read_text()), "thumbs": [], "apps": APPS, "scout": [],
+        "methods": {m: {**info, "open": apart_reason(info) is None} for m in shown for info in [method_info(m)]},
+        "machines": published.machines(),
+        "screening": json.loads(common("screening.json").read_text()),
+        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "apps": APPS, "scout": [],
         "protocol": (REPOSITORY / "PROTOCOL.md").read_text()})
 
 
@@ -248,11 +244,9 @@ def build(out: Path, scout: bool = False, assist: str | None = None) -> Path:
     test case's inspection only its counts may leave the machine (CONTRIBUTING.md), and a report holds more."""
     out.mkdir(parents=True, exist_ok=True)
     content = data()
-    folders = [REPOSITORY / "docs" / "thumbs"] + ([Path(os.environ["FIDOPT_WORK"]) / "thumbs"] if os.environ.get("FIDOPT_WORK") else [])
     (out / "thumbs").mkdir(exist_ok=True)
     for name in content["datasets"]:
-        found = next((f / f"{name}.webp" for f in folders if (f / f"{name}.webp").exists()), None)
-        if found:
+        if (found := folder(name) / "thumb.webp").exists():
             shutil.copy(found, out / "thumbs" / f"{name}.webp")
             content["thumbs"].append(name)
     content["assist"] = assist  # the prompted method the host draws with on the workbench (assist.py), when it has one

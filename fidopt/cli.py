@@ -84,12 +84,12 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
     import subprocess  # nosec B404
     import tempfile
 
-    from .corpus import REPOSITORY, descriptor, labels_step, root, standard_prepare
+    from .corpus import descriptor, folder, labels_step, root, standard_prepare
     from .tune import development, keep, training
     info = descriptor(dataset)
     if "from" in info:  # its cases are another dataset's
         return get(info["from"]["dataset"], count, train, avoid, skip_shared)
-    script = REPOSITORY / "datasets" / dataset / info["source"].get("prepare", "prepare.py")
+    script = folder(dataset) / info["source"].get("prepare", "prepare.py")
     if not info["source"].get("fetch") or info.get("access", "open") != "open":
         raise SystemExit(f"{dataset} is not fetched by a command yet. Its data: {', '.join(info.get('origin', [])[:2])} "
                          f"(access: {info.get('access', 'open')}). {script} says how to prepare it; then fidopt build "
@@ -101,8 +101,8 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
     # absolute: prepare.py runs in its own folder, and reads OUT and RAW from there
     work = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())).resolve() / "fidopt-prepared" / dataset
     out, raw, pool = work / "out", work / "raw", work / "pool"
-    for folder in (out, pool):  # what a stopped run prepared goes; what it downloaded (RAW) stays, to be read again
-        shutil.rmtree(folder, ignore_errors=True)
+    for stale in (out, pool):  # what a stopped run prepared goes; what it downloaded (RAW) stays, to be read again
+        shutil.rmtree(stale, ignore_errors=True)
 
     def prepare(*last: str) -> None:
         raw.mkdir(parents=True, exist_ok=True)
@@ -148,9 +148,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="fidopt", description=__doc__)
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
-    host = socket.gethostname()  # a machine's folder of results/ names the hosts it is in its machine.json
-    machine = os.environ.get("FIDOPT_MACHINE") or next((p.parent.name for p in sorted(results().glob("*/machine.json"))
-                                                         if host in json.loads(p.read_text()).get("hostnames", [])), host)
+    machine = os.environ.get("FIDOPT_MACHINE") or socket.gethostname()  # a reference machine sets its card's name
 
     p = commands.add_parser("datasets", help="List the datasets: task, test and development cases, licence, title.")
     p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets of this task")
@@ -186,6 +184,10 @@ def main() -> None:
                    help="bring the development cases up to N instead, leaving the test cases as they are")
     p.add_argument("--avoid", type=Path, metavar="FILE",
                    help="with --development: cases that may not become development, one a line (a test patient's other scans)")
+
+    p = commands.add_parser("lint", help="Check what a dataset's folder, the methods and the notes on results must hold (lint.py).")
+    p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset, then every method and note")
+    p.add_argument("--fix", action="store_true", help="write each dataset's LICENSE.md from its descriptor first")
 
     p = commands.add_parser("verify", help="Check the corpus against the repository's checksums.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset")
@@ -274,13 +276,13 @@ def main() -> None:
 
     p = commands.add_parser("tune", help="Compare configurations on a family's development pairs.", parents=[scouting])
     p.add_argument("tries", type=Path, help='a JSON file: {"label": {"method": ..., "set": ["NAME=VALUE"], "apps": ...}}')
-    p.add_argument("--family", required=True, help="a family of datasets/families.json")
+    p.add_argument("--family", required=True, help="a family (``family`` in the descriptors)")
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--timeout", type=float, default=1800, help="seconds a pair may take (default: 1800)")
 
     p = commands.add_parser("table", help="Print the boards of these datasets from the results.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset that has results")
-    p.add_argument("--track", help="the board of this track of datasets/tracks.json instead")
+    p.add_argument("--track", help="the board of this track instead")
     p.add_argument("--research", action="store_true",
                    help="with --track: the research board, every dataset whatever its licence (default: the official one)")
     p.add_argument("--parity", action="store_true",
@@ -367,13 +369,16 @@ def main() -> None:
         from .tune import tune
         tune(json.loads(a.tries.read_text()), a.family, a.gpu, a.timeout, scout)
     elif a.command == "draw":
-        from .corpus import REPOSITORY, descriptor, development, draw
+        from .corpus import descriptor, development, draw, folder
         info, pool = descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]
         key = "development" if a.development else "cases"
         avoid = a.avoid.read_text().split() if a.avoid else []
         info[key] = development(a.dataset, pool, a.development, avoid) if a.development else draw(a.dataset, pool)
-        (REPOSITORY / "datasets" / a.dataset / "dataset.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
+        (folder(a.dataset) / "dataset.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
         print(*info[key], sep="\n")
+    elif a.command == "lint":
+        from .lint import lint
+        sys.exit(lint(a.dataset, a.fix))
     elif a.command == "verify":
         from .build import verify
         if a.dev:
@@ -448,7 +453,8 @@ def main() -> None:
         sys.exit(1 if UNREAD else 0)  # a board without its published lines must not pass for whole
     elif a.command == "publish":
         from .published import publish
-        print(publish(drop=a.drop), flush=True)
+        for repository, at in publish(drop=a.drop).items():
+            print(repository, at, flush=True)
     elif a.command == "site":
         from .site import build
         print(build(a.out, a.inspections, a.assist if a.serve else None), flush=True)

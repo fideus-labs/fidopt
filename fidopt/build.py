@@ -11,7 +11,7 @@ colours or bands one vector a pixel, its spacing the provider's pixel size or 1 
 value a pixel makes it in its own adapter.
 
 A pair that is not delivered aligned (``"aligned": false`` in the descriptor) is given one starting alignment here, so
-that every method starts from the same one: the transform datasets/<name>/alignment/<case>.tfm, applied in the headers
+that every method starts from the same one: the transform <name>/alignment/<case>.tfm beside the descriptor, applied in the headers
 alone. The moving image, its mask, label maps and ignore region keep their own grid and every voxel, their origin and
 direction moved so that what they showed at T(x) sits at x; the landmarks follow, y to T^-1(y). A header holds a
 rotation and a translation, so the transform is a translation or a rigid one, never affine. The descriptor's
@@ -29,16 +29,16 @@ rotation and a translation, so the transform is a translation or a rigid one, ne
                            correlation say nothing of where it sits
 
 The modes some builds still hold until their datasets move to elastix: "ants" (ANTs' rigid stage on mutual
-information), and "landmarks" (least squares on the landmark pairs), which the tests use; an affine form is refused. A transform is computed once and is then part of the repository: building again gives the same files.
+information), and "landmarks" (least squares on the landmark pairs), which the tests use; an affine form is refused. A transform is computed once and is then kept beside the descriptor: building again gives the same files.
 
 The start is then held against the truth once (check), on the case as kept: where it leaves the points the truth pairs
 far apart from where their own translation leaves them (FAR), it is redone, elastix rigid from that translation, in
-the headers. datasets/<name>/alignment/checked.json records every pair's verdict and correction, which every later
+the headers. <name>/alignment/checked.json records every pair's verdict and correction, which every later
 build reads instead of checking again.
 
 A pair aligned by construction (two contrasts of one session, restained sections) can be given a known deformation
-(``"warp"`` in the descriptor): the moving side goes through a smooth, invertible B-spline transform drawn once from the
-case's seed and kept in datasets/<name>/warp/<case>.tfm, and the truth follows it exactly. Its grade is "synthetic":
+(``"warp"`` in the descriptor): the moving side goes through a smooth, invertible B-spline transform drawn from the
+case's seed, the same at every build and never stored, and the truth follows it exactly. Its grade is "synthetic":
 exact, on a deformation no body made.
 """
 import gzip
@@ -55,7 +55,7 @@ import numpy as np
 import SimpleITK as sitk
 
 from . import fields, store
-from .corpus import REPOSITORY, descriptor, root, task
+from .corpus import descriptor, folder, root, task
 
 LOBES = (10, 14)  # TotalSegmentator's five lung lobes
 
@@ -165,10 +165,10 @@ def _centroids(path: Path) -> dict[int, np.ndarray]:
 
 
 def _kept(dataset: str) -> Path:
-    """Where a dataset's starts are kept: in the repository for the corpus's test and development cases, beside the
+    """Where a dataset's starts are kept: beside its descriptor for the corpus's test and development cases, beside the
     training cases for one built to train on."""
     training = os.environ.get("FIDOPT_TRAIN") and root() == Path(os.environ["FIDOPT_TRAIN"])
-    return root() / dataset / ".alignment" if training else REPOSITORY / "datasets" / dataset / "alignment"
+    return root() / dataset / ".alignment" if training else folder(dataset) / "alignment"
 
 
 def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform:
@@ -180,7 +180,7 @@ def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform
     if not path.exists():
         path.parent.mkdir(exist_ok=True)
         if how.startswith("ants"):
-            ants = next((REPOSITORY / "methods" / "ants").glob("ants-*"))  # installed by methods/ants/setup.sh
+            ants = os.environ["FIDOPT_ANTS"]  # the folder of an ANTs release: its bin/ and lib/
             environment = {**os.environ, "PATH": f"{ants}/bin:{os.environ['PATH']}", "LD_LIBRARY_PATH": f"{ants}/lib"}
             with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
                 pair = {side: folder / f"{side}.nii.gz" for side in ("fixed", "moving")}
@@ -651,24 +651,21 @@ def _preimage(transform: sitk.Transform, y: np.ndarray) -> list[float]:
 
 
 def warp_transform(dataset: str, name: str, fixed, spec: dict) -> sitk.BSplineTransform:
-    """The case's known transform, drawn once from its seed on the fixed image's geometry (``fixed``: an image, or a
-    large store's Grid, never read) and kept in datasets/<name>/warp/<case>.tfm: a cubic B-spline whose coefficients
-    stay under min(amplitude, 0.4 knot spacing), so that it is one to one and moves no point further than that."""
-    path = REPOSITORY / "datasets" / dataset / "warp" / f"{name}.tfm"
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        # the transform's domain runs one knot spacing past the image, so that it is smooth over all of it
-        spacing, direction = np.array(fixed.GetSpacing()), np.array(fixed.GetDirection()).reshape(len(fixed.GetSize()), -1)
-        margin = [int(np.ceil(spec["spacing_mm"] / s)) for s in spacing]
-        domain = sitk.Image([n + 2 * m for n, m in zip(fixed.GetSize(), margin)], sitk.sitkUInt8)
-        domain.SetSpacing(fixed.GetSpacing()), domain.SetDirection(fixed.GetDirection())
-        domain.SetOrigin((np.array(fixed.GetOrigin()) - direction @ (spacing * margin)).tolist())
-        mesh = [max(1, round(n * s / spec["spacing_mm"])) for n, s in zip(domain.GetSize(), domain.GetSpacing())]
-        transform = sitk.BSplineTransformInitializer(domain, mesh, 3)
-        transform.SetParameters(_seed(spec.get("seed", 2026), dataset, name, "warp").uniform(
-            -reach(spec), reach(spec), transform.GetNumberOfParameters()).tolist())
-        sitk.WriteTransform(transform, str(path))
-    return sitk.ReadTransform(str(path))
+    """The case's known transform, drawn from its seed on the fixed image's geometry (``fixed``: an image, or a large
+    store's Grid, never read) each time it is needed, never stored (the draw gives the same one): a cubic B-spline whose
+    coefficients stay under min(amplitude, 0.4 knot spacing), so that it is one to one and moves no point further than
+    that."""
+    # the transform's domain runs one knot spacing past the image, so that it is smooth over all of it
+    spacing, direction = np.array(fixed.GetSpacing()), np.array(fixed.GetDirection()).reshape(len(fixed.GetSize()), -1)
+    margin = [int(np.ceil(spec["spacing_mm"] / s)) for s in spacing]
+    domain = sitk.Image([n + 2 * m for n, m in zip(fixed.GetSize(), margin)], sitk.sitkUInt8)
+    domain.SetSpacing(fixed.GetSpacing()), domain.SetDirection(fixed.GetDirection())
+    domain.SetOrigin((np.array(fixed.GetOrigin()) - direction @ (spacing * margin)).tolist())
+    mesh = [max(1, round(n * s / spec["spacing_mm"])) for n, s in zip(domain.GetSize(), domain.GetSpacing())]
+    transform = sitk.BSplineTransformInitializer(domain, mesh, 3)
+    transform.SetParameters(_seed(spec.get("seed", 2026), dataset, name, "warp").uniform(
+        -reach(spec), reach(spec), transform.GetNumberOfParameters()).tolist())
+    return transform
 
 
 def reach(spec: dict) -> float:
@@ -795,8 +792,8 @@ def within(recorded: dict, found: dict) -> bool:
 
 def record_fingerprints(dataset: str) -> None:
     """The fingerprints of the development cases' automatic files as they are in the corpus, written into the
-    repository beside their checksums: fingerprints_development.json, none for a dataset without automatic truth."""
-    info, path = descriptor(dataset), REPOSITORY / "datasets" / dataset / "fingerprints_development.json"
+    descriptor's folder beside their checksums: fingerprints_development.json, none for a dataset without automatic truth."""
+    info, path = descriptor(dataset), folder(dataset) / "fingerprints_development.json"
     found = {key: fingerprint(root() / dataset / key) for key in _files(dataset, info["development"]) if automatic(info, key)}
     if found:
         path.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n")
@@ -805,10 +802,10 @@ def record_fingerprints(dataset: str) -> None:
 
 
 def record_checksums(dataset: str, dev: bool = False) -> None:
-    """The checksums of the dataset's cases as they are in the corpus, written into the repository: checksums.json, or
+    """The checksums of the dataset's cases as they are in the corpus, written beside its descriptor: checksums.json, or
     checksums_development.json and the fingerprints for ``dev``."""
     key, file = ("development", "checksums_development.json") if dev else ("cases", "checksums.json")
-    path = REPOSITORY / "datasets" / dataset / file
+    path = folder(dataset) / file
     path.write_text(json.dumps(checksums(dataset, descriptor(dataset)[key]), indent=1, sort_keys=True) + "\n")
     if dev:
         record_fingerprints(dataset)
@@ -818,8 +815,8 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
           dev: bool = False, nifti: bool = False) -> None:
     """The cases (the test cases by default) from ``source``, one folder each, named as the descriptor's layout says,
     or ``layout`` (the development pairs of a Learn2Reg task come from its training set, laid out otherwise), each
-    image as its OME-Zarr store, or left as NIfTI with ``nifti``. With ``record``, their checksums go into the
-    repository: checksums.json, or checksums_development.json for ``dev``."""
+    image as its OME-Zarr store, or left as NIfTI with ``nifti``. With ``record``, their checksums go beside the
+    descriptor: checksums.json, or checksums_development.json for ``dev``."""
     info = descriptor(dataset)
     build_one, align_one, warp_one = build_case, align, warp
     if info.get("large"):  # images too large for memory: OME-Zarr, written block by block
@@ -845,13 +842,13 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
 
 
 def verify(dataset: str, dev: bool = False) -> bool:
-    """The corpus files of the dataset's test cases, or of its development cases, against the repository's checksums;
+    """The corpus files of the dataset's test cases, or of its development cases, against the recorded checksums;
     a development file of automatic truth whose bytes differ, against its fingerprint."""
     if "from" in descriptor(dataset):
         return verify(descriptor(dataset)["from"]["dataset"], dev)
     key, file = ("development", "checksums_development.json") if dev else ("cases", "checksums.json")
-    expected = json.loads((REPOSITORY / "datasets" / dataset / file).read_text())
-    recorded = REPOSITORY / "datasets" / dataset / "fingerprints_development.json"
+    expected = json.loads((folder(dataset) / file).read_text())
+    recorded = folder(dataset) / "fingerprints_development.json"
     marks = json.loads(recorded.read_text()) if dev and recorded.exists() else {}
     found = checksums(dataset, descriptor(dataset)[key])
     wrong = sorted(k for k in expected.keys() | found.keys() if expected.get(k) != found.get(k))

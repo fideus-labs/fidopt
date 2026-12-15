@@ -9,8 +9,8 @@ description: Wrap a registration, segmentation or synthesis method as a fidopt a
 parameter-free model); wrap only what none of those can carry, and say which features the app lacks
 (`fidopt check-app` lists them). This skill also holds the per-task contract and the templates every app uses.
 
-The app is the public form of a method: what the site's "Run it" shows and what people run. A reference adapter in
-`methods/<name>/`, when there is one, stays private: it runs the authors' code untouched and the app is held to it
+The app is the public form of a method: what the site's "Run it" shows and what people run. A reference adapter, when
+there is one, is a folder `<name>/` of `FIDOPT_METHODS` and stays private: it runs the authors' code untouched and the app is held to it
 (step 9).
 
 You produce one folder, the app, named like the method (`ANTs_SyN`, `TotalSegmentator`, `MyMethod`):
@@ -115,7 +115,8 @@ Python (its `run.sh` heredoc as `run.py`) gives the adapter's result by construc
    is `out/**/DisplacementField.mha`, `Segmentation.mha` or `Synthetic.mha`.
 8. **Check it.** With `FIDOPT_APPS=/path/to/apps`, an app runs by its name as `konfai_app@<App>`,
    `konfai_segmentation@<App>` or `konfai_synthesis@<App>`; once it has its method's folder (`methods/<name>/method.json`
-   naming it, with title, summary, source, version, licence, paper), as that method:
+   naming it, with title, summary, source, version, licence, paper; `FIDOPT_METHODS` names it until its pull request
+   on the apps repository is merged), as that method:
    - registration: `fidopt check konfai_app@<App> --gpu 0`: the licence, and the field's convention on a
      synthetic pair with a known answer. A network trained on anatomy may not register a synthetic volume: check
      it on a real case instead, `fidopt check konfai_app@<App> --on <dataset> <case>`;
@@ -124,7 +125,7 @@ Python (its `run.sh` heredoc as `run.py`) gives the adapter's result by construc
    - synthesis: `fidopt check konfai_synthesis@<App> --on <dataset> <case>`: the licence, then the image against
      the real one, which must beat a constant image.
    The check must say OK.
-9. **Compare with the reference adapter** when `methods/<name>` exists, or with the authors' tool run by hand on
+9. **Compare with the reference adapter** when the method has one, or with the authors' tool run by hand on
    the same case: a field within the tool's run-to-run spread (run the authors' code twice to measure it), a label
    map identical to the tool's own (Dice 1 per structure, or within the tool's own nondeterminism), a synthetic
    image identical to the tool's own. Report the numbers.

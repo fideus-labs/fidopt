@@ -1,17 +1,29 @@
 ---
 name: add-dataset
-description: Add, rebuild, fix or review a dataset of the fidopt corpus (registration, segmentation or synthesis), from its screening row to the commit and the private Hugging Face copy. Use for checking a dataset's licence, grading its ground truth, drawing its split, sorting a screening row, or reviewing a dataset before admission.
+description: Add, rebuild, fix or review a dataset of the fidopt corpus (registration, segmentation or synthesis), from its screening row to its pull request on the corpus repository of its licence on Hugging Face. Use for checking a dataset's licence, grading its ground truth, drawing its split, sorting a screening row, or reviewing a dataset before admission.
 ---
 
 # Add a dataset
 
-The corpus is the datasets fidopt scores methods on: their licences, ground truth, splits, screening lists and the
-private copy on Hugging Face. It lives in `datasets/`. The corpus agent also reviews the result rows the platform hands
-over and sends them with `fidopt publish` (their one copy is on Hugging Face, never in Git), and keeps the corpus parts of the docs: CONTRIBUTING's "Add a dataset", PROTOCOL's
-section 1, README's corpus section, the Hugging Face card and the dataset pages of the site. The code (`fidopt/`,
-`tests/`) and the methods belong to the platform: ask before changing them.
+The corpus is the datasets fidopt scores methods on: their licences, ground truth, splits, screening lists and
+built cases. It lives on Hugging Face, one dataset repository a licence, never mixed: `fideus-labs/fidopt` for
+`"use": "open"`, `fideus-labs/fidopt-restrictive` for `"use": "non-commercial"`. Each dataset is a folder `<Name>/`
+there (descriptor, `LICENSE.md`, `prepare.py`, checksums, `alignment/`, `transforms/`, `provenance/`, `thumb.webp`, its `test/` and
+`development/` cases), nothing about a dataset outside it: its tracks and family are in its descriptor. At the root
+of each repository are its card and `partitions.json`, written by `hf_card.py`; at the root of `fideus-labs/fidopt`,
+the screening lists and `truth_tools.json`, the maintainers' surveys. The corpus agent also reviews the result
+rows the platform hands over and sends them with `fidopt publish` (their one copy is on Hugging Face, in the scores'
+repository of the dataset's licence, never in Git), and keeps the corpus parts of the docs: CONTRIBUTING's "Add a
+dataset", PROTOCOL's section 1, README's corpus section, the corpus repositories' cards and the dataset pages of the
+site. The code (`fidopt/`, `tests/`) and the methods belong to the platform: ask before changing them.
 
-Before writing a dataset, read two committed ones of the same task: `WAWTACE` (segmentation), `AMOS_CTCT`
+Work in a local copy of the dataset's folder, named by `FIDOPT_DATASETS` (folders separated like `PATH`, which win
+over the hub): `fidopt draw` writes its descriptor, `fidopt build --record` its checksums and `fidopt build` its
+`alignment/` there. Of this skill's `scripts/`, `thumbs.py` writes into the first `FIDOPT_DATASETS` folder
+too, `hf_card.py` writes the card and the partition manifest of both corpus repositories, and `view_case.py` opens a
+built case in 3D Slicer.
+
+Before writing a dataset, read two published ones of the same task: `WAWTACE` (segmentation), `AMOS_CTCT`
 (registration with labels), `LiverDIRQA` (landmarks), `FIRE` (2D), `BraTS2021` (several MR sequences),
 `SynthRAD_MRCT_Syn` (synthesis), `RibSeg_Seg` (derived). CONTRIBUTING.md lists every descriptor key.
 
@@ -21,14 +33,16 @@ Before writing a dataset, read two committed ones of the same task: `WAWTACE` (s
    itself follows its LICENSE file. Record it as `licence` (words), `spdx` (an SPDX expression, `LicenseRef-<terms>`
    for custom terms, `NOASSERTION` when none) and `use`: `open` (commercial use allowed), `non-commercial`, or `ask`
    (unclear, research-only, no redistribution, GPL). Only `open` datasets go on the official board, into a public
-   release or a paid service; the research board ranks every dataset. `ask` and no-derivatives (`-ND`) datasets are
-   never uploaded, not even to the private copy.
+   release or a paid service; the research board ranks every dataset. `open` datasets go to `fideus-labs/fidopt`,
+   `non-commercial` ones to `fideus-labs/fidopt-restrictive`; `ask` and no-derivatives (`-ND`) datasets are never
+   uploaded, to either.
 2. **No account, no form, no click-through.** If the data needs one, mark the row `needs an account` or
    `needs a request`, give the link, and stop.
 3. **Truth.** A main board needs a truth made or checked by people (on both images for registration), dense enough
    (a median of ten landmark pairs a case, or labels covering the anatomy), with room left to improve. A dataset
-   that misses this is ranked apart, never dropped: make a truth if needed (labels from `datasets/segment.py`,
-   graded `automatic`; a known warp, graded `synthetic`).
+   that misses this is ranked apart, never dropped: make a truth if needed (labels from the corpus's `tools/segment.py`, `corpus.tool("segment")`,
+   graded `automatic`; a known warp, graded `synthetic`, which fidopt draws again from its seed at every build and
+   which is never stored).
 4. **No image twice.** No subject in two datasets, nor in both the test and development cases of one. Search every
    descriptor and `prepare.py` for the source collection, its DOI and its subject ids. When another task would hold
    the same images, derive the dataset (`"from"`). Settle identity from metadata first (ids, demographics, headers).
@@ -46,17 +60,18 @@ Before writing a dataset, read two committed ones of the same task: `WAWTACE` (s
    (`alignment/checked.json`, PROTOCOL.md). No affine. Look at the overlay of each choice, and at how many starts were
    redone. A synthesis target lies
    on the source's grid voxel for voxel: the provider's alignment if it gives one, otherwise an IMPACT-Reg
-   registration kept in `datasets/<Name>/transforms/` and graded `automatic`.
+   registration kept in `<Name>/transforms/` and graded `automatic`.
 7. **`prepare.py`.** Turns the provider's files into one folder a case, nothing more. It has the one interface every
    dataset has (CONTRIBUTING.md, "Build"), written as the two usage lines of its docstring:
    `python prepare.py RAW OUT [CASE ...]` prepares the cases named, by default the descriptor's test and development
    cases, fetching those and no more into `RAW`; `python prepare.py --pool OUT` makes one empty folder for every case
    the provider holds. It builds any case `--pool` lists, not only the reserved ones, and a dataset that shares
-   another's code has its own `prepare.py` that runs it. It fetches through `datasets/fetch.py`, reads archives by HTTP
+   another's code has its own `prepare.py` that runs it (found with `fidopt.corpus.folder("<Name>") / "prepare.py"`).
+   It fetches through `fidopt.fetch` (`from fidopt.fetch import open_zip`), reads archives by HTTP
    ranges, pins a version, commit, ETag or checksum for every file, and holds no local path and no secret. What a
    provider only gives by hand is read from `RAW`, the script saying which file to put there. Declare
    `"fetch": "RAW OUT"` under `source` once `fidopt get <Name> && fidopt verify --dev <Name>` passes on a clean machine.
-   `tests/test_contracts.py` refuses a new script with another interface. A module beyond fidopt's dependencies goes
+   `fidopt lint <Name>` refuses a script with another interface. A module beyond fidopt's dependencies goes
    into the `prepare` extra of pyproject.toml, imported only on the path that prepares cases.
    When the dataset holds subjects that another dataset tests, or several cases a subject, declare them under
    `shared_subjects` in the descriptor: `datasets`, those holding the same subjects under the same case names (each
@@ -68,28 +83,31 @@ Before writing a dataset, read two committed ones of the same task: `WAWTACE` (s
 
 ## Steps
 
-1. **Screen.** Find the row in `datasets/screening.json`, `screening_segmentation.json` or `screening_synthesis.json`.
+1. **Screen.** Find the row in `screening.json`, `screening_segmentation.json` or `screening_synthesis.json` (the
+   root of `fideus-labs/fidopt`).
 2. **Check before downloading:** licence, access, truth, duplicates (rules 1 to 4). Write down each answer; stop if
    one fails.
-3. **Write** `datasets/<Name>/dataset.json` and `prepare.py`.
+3. **Write** `<Name>/dataset.json` and `prepare.py` in a folder of `FIDOPT_DATASETS`.
 4. **Download only the drawn cases** to a scratch folder on the reference machine (not `/tmp`). Keep 60 GB free.
    One or two streams to a host at a time; never retry a 403.
 5. **Draw, build, verify:** `fidopt draw`, `fidopt build --record`, the same with `--dev`, `fidopt verify` with and
    without `--dev`. `fidopt verify` misses a case folder that is not there: check every case has its folder.
 6. **Look at the built cases.** At least three test cases: one grid for image, mask and truth, plausible spacing,
-   left and right right, labels named as in `datasets/structures.json`, landmarks inside the images, CT in Hounsfield
+   left and right right, labels named as in `fidopt/structures.json`, landmarks inside the images, CT in Hounsfield
    units. Measure the start: `fidopt run identity` (registration), a constant image at the target's median
    (synthesis), TotalSegmentator on one case (segmentation). A baseline worse than doing nothing is a fault to explain.
 7. **Review.** A reviewer who did not build the dataset checks it with `review.md`. Admit only READY or
    FIXED-AND-READY.
-8. **Admit.** Put the dataset in exactly one track of `datasets/tracks.json` (and `families.json` if it shares a
-   family), set its screening row to `in the corpus`, and regenerate `datasets/partitions.json`
-   (`python datasets/partitions.py`). Run `tests/test_contracts.py tests/test_site.py` on a `git archive` of the
-   commit.
-9. **Commit and push.** Conventional Commits (`feat(datasets): ...`), signed, the body saying what the dataset is,
-   its truth and its track. Merge `origin/main` before pushing; never rebase.
-10. **Upload** with `python datasets/upload_hf.py <Name>`, then refresh the card with `python datasets/hf_card.py`
-    from a clean checkout of `origin/main`.
+8. **Admit.** In its descriptor: the track that ranks it (`"tracks": {"<track>": {"title": ...}}`, as the
+   track's other datasets define it, or a track of its own) and its family if it shares one (`"family"`). Draw its thumbnail,
+   `<Name>/thumb.webp` (`python .claude/skills/add-dataset/scripts/thumbs.py <Name>`). Write its `LICENSE.md`
+   (`fidopt lint --fix <Name>`), then run `fidopt lint <Name>` with `FIDOPT_DATASETS` naming those copies: it prints nothing when the folder holds what it must.
+9. **Pull request.** Copy the built cases into the dataset's folder as `test/` and `development/`, then open a pull
+   request on the corpus repository of its licence: `hf upload <repo> /path/to/<Name> <Name> --repo-type dataset
+   --create-pr` (or `huggingface_hub`'s `create_pr=True`), its description saying what the dataset is, its truth and
+   its track; the shared lists go in a pull request on `fideus-labs/fidopt`. No check runs on it: the maintainers
+   run `fidopt build` and `fidopt verify` themselves before they merge it.
+10. **Once merged**, refresh the cards with `python .claude/skills/add-dataset/scripts/hf_card.py`.
 11. **Clean up** the downloads and prepared cases once verified.
 
 ## On the reference machine

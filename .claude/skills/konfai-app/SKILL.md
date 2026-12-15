@@ -77,7 +77,7 @@ generic primitive several apps need, agreed with Valentin first.
 6. **Windows and output**: `patch_size`, `overlap`, `placement` (the authors'), `patch_combine` (`None` is not a mean), and **the authors' blend precision** (porting.md, Windows). Streaming happens only when the windows sweep axis 0.
 7. **Configs**: `Evaluation.yml`, `Uncertainty.yml` (if copies), `Config.yml` (the authors' training), `app.json`
    (copy a port's; correct what the wrapped app's description gets wrong). Labels finer than the datasets' (a
-   cortical parcellation) need `merges` in fidopt's `datasets/structures.json`; a merge may name merges.
+   cortical parcellation) need `merges` in `fidopt/structures.json`; a merge may name merges.
 8. **When a stage differs**, find it: (a) dump the network's input, (b) dump the map before the way back, (c) run
    the reference with the suspected stage switched to the port's and compare both ways.
 9. **Bundle it**: `konfai-apps bundle <App> --out DIR --app-json app.json --config Prediction.yml Evaluation.yml ...

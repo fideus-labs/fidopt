@@ -1,5 +1,5 @@
-"""The scores' one copy: the tables give back the rows as written, a machine's rows read over them, and a commit that
-does not hold what was sent pins and removes nothing."""
+"""The scores' one copy: the tables give back the rows as written, a machine's rows read over them, each dataset's in the
+repository of its licence, and a commit that does not hold what was sent removes nothing."""
 import json
 import os
 import shutil
@@ -17,33 +17,32 @@ ROWS = {("m", "ants", "x", "a"): {"case": "a", "tre": 2.0, "per_label": {"1": [0
 
 @pytest.fixture
 def hub(monkeypatch):
-    """A hub of folders, one a revision, and a repository whose pin is a file of its own."""
+    """A hub of folders, one a revision of a repository; the dataset "r" is for non-commercial research only."""
     root = Path(tempfile.mkdtemp())
-    commits: list[Path] = []
+    commits: dict[str, list[Path]] = {}
 
-    def download(name, at):
-        if not commits:
+    def download(repository, path, at=None):
+        mine = commits.get(repository, [])
+        if not mine:
             return None
-        path = (root / at if at else commits[-1]) / f"{name}.parquet"
-        return path if path.exists() else None
+        found = (root / at if at else mine[-1]) / Path(path).name
+        return found if found.exists() else None
 
-    def upload(folder, message):
-        commits.append(root / str(len(commits)))
-        shutil.copytree(folder, commits[-1])
-        return commits[-1].name
+    def upload(repository, folder, message):
+        mine = commits.setdefault(repository, [])
+        mine.append(root / f"{repository.replace('/', '_')}{len(mine)}")
+        shutil.copytree(folder, mine[-1])
+        return mine[-1].name
 
     monkeypatch.setattr(published, "_download", download)
     monkeypatch.setattr(published, "_upload", upload)
-    monkeypatch.setattr(published, "PIN", root / "published.json")
     monkeypatch.setattr(published, "task", lambda info: "registration")
-    monkeypatch.setattr(published, "descriptor", lambda name: {"cases": ["a", "b"]})
+    monkeypatch.setattr(published, "descriptor", lambda name: {"cases": ["a", "b"], "use": "non-commercial" if name == "r" else "open"})
     monkeypatch.setattr(tables, "descriptor", lambda name: {"cases": ["a", "b"]})
     monkeypatch.setattr(tables, "builds", lambda name, cases: dict.fromkeys(cases))  # no build recorded
     monkeypatch.setattr(published, "builds", lambda name, cases: dict.fromkeys(cases))
     monkeypatch.delenv("FIDOPT_RESULTS", raising=False)
-    published._table.cache_clear()
     yield root
-    published._table.cache_clear()
 
 
 def tree(root: Path, rows: dict) -> Path:
@@ -57,8 +56,8 @@ def tree(root: Path, rows: dict) -> Path:
 
 def test_the_tables_give_back_the_rows_as_written_and_a_machines_rows_read_over_them(hub, monkeypatch):
     local = tree(hub / "local", ROWS)
-    at = published.publish(local, drop=True)
-    assert json.loads(published.PIN.read_text()) == {"revision": at}
+    sent = published.publish(local, drop=True)
+    assert list(sent) == [published.REPOS["open"]]
     assert not list(local.glob("*/*/*"))  # the hub holds them: no second copy stays here
     assert published.scored() == {"x"}
     read = published.rows("x")
@@ -76,24 +75,33 @@ def test_the_tables_give_back_the_rows_as_written_and_a_machines_rows_read_over_
 
 def test_a_new_row_replaces_its_case_and_keeps_the_others(hub):
     published.publish(tree(hub / "first", ROWS))
-    at = published.publish(tree(hub / "second", {("m", "ants", "x", "a"): {"case": "a", "tre": 7.0}}))
-    held, _ = published._hub(at)
+    sent = published.publish(tree(hub / "second", {("m", "ants", "x", "a"): {"case": "a", "tre": 7.0}}))
+    held, _ = published._hub(published.REPOS["open"], sent[published.REPOS["open"]])
     assert held[("m", "ants", "x", "a")]["tre"] == 7.0 and held[("m", "demons", "x", "a")] == ROWS[("m", "demons", "x", "a")]
     assert len(held) == len(ROWS)
 
 
-def test_a_commit_that_does_not_hold_the_rows_pins_and_removes_nothing(hub, monkeypatch):
+def test_a_commit_that_does_not_hold_the_rows_removes_nothing(hub, monkeypatch):
     local = tree(hub / "local", ROWS)
-    monkeypatch.setattr(published, "_upload", lambda folder, message: "lost")
+    monkeypatch.setattr(published, "_upload", lambda repository, folder, message: "lost")
     with pytest.raises(SystemExit):
         published.publish(local, drop=True)
-    assert not published.PIN.exists() and list(local.glob("*/*/*.json"))
+    assert list(local.glob("*/*/*.json"))
+
+
+def test_a_datasets_rows_go_to_the_repository_of_its_licence_and_are_read_from_there(hub):
+    """Commercial and non-commercial data never share a repository: neither do their scores."""
+    sent = published.publish(tree(hub / "local", {**ROWS, ("m", "ants", "r", "a"): {"case": "a", "tre": 4.0}}))
+    assert sorted(sent) == sorted(published.REPOS.values())
+    assert {key[2] for key in published._hub(published.REPOS["non-commercial"], None)[0]} == {"r"}
+    assert {key[2] for key in published._hub(published.REPOS["open"], None)[0]} == {"x"}
+    assert published.rows("r")[("ants", "m")]["a"]["tre"] == 4.0 and published.scored() == {"x", "r"}
 
 
 def test_a_folder_named_by_fidopt_results_stands_alone(hub, monkeypatch):
     published.publish(tree(hub / "local", ROWS))
     monkeypatch.setenv("FIDOPT_RESULTS", str(hub / "tuning"))
-    assert published.revision() is None and published.rows("x") == {} and published.scored() == set()
+    assert published.rows("x") == {} and published.scored() == set()
 
 
 def test_rows_kept_apart_are_never_published(hub, monkeypatch):
@@ -103,9 +111,7 @@ def test_rows_kept_apart_are_never_published(hub, monkeypatch):
 
 
 def test_scores_that_cannot_be_read_are_said_not_to_be_read(hub, monkeypatch, capsys):
-    published.PIN.write_text(json.dumps({"revision": "1"}))
-
-    def refused(name, at):
+    def refused(repository, path, at=None):
         raise OSError("401")
 
     monkeypatch.setattr(published, "_download", refused)
@@ -133,9 +139,8 @@ def test_a_row_of_another_build_is_not_published(hub, monkeypatch):
 
 def test_a_table_that_cannot_be_read_is_said_so(hub, monkeypatch):
     """No token, no network: the boards hold this machine's rows alone, and fidopt table exits 1 so an agent knows."""
-    def refused(name, at):
+    def refused(repository, path, at=None):
         raise OSError("401 Unauthorized")
     monkeypatch.setattr(published, "_download", refused)
     monkeypatch.setattr(published, "UNREAD", set())
-    (hub / "published.json").write_text(json.dumps({"revision": "r"}))
     assert published.rows("x") == {} and published.UNREAD == {"registration"}

@@ -30,21 +30,96 @@ A 2D dataset (``"dimension": 2`` in its descriptor) has the same files in 2D: im
 multiband one a vector a pixel, and landmarks x,y. Its ``"unit"`` names the unit of its spacing and of every distance
 measured on it: the unit of the provider's pixel size (µm for a slide, m for a satellite image), or ``"px"`` with a
 spacing of 1 when none is given. Everywhere else the unit is the mm.
-A dataset is described by datasets/<name>/dataset.json in this repository: its modalities, its cases, where it comes
-from. Nothing else about a dataset lives in the code.
+A dataset is described by <name>/dataset.json in the corpus repository of its licence on Hugging Face (CORPORA): its
+modalities, its cases, where it comes from. Nothing else about a dataset lives in the code.
 
 Where a dataset has an official split, its test cases are that split. Where it has none, they are drawn: the
 descriptor's ``draw`` states the seed, the count and, when the dataset mixes sources, the strata, and its
 ``development`` cases, public for tuning, never enter the draw.
 """
+import functools
 import hashlib
 import json
 import os
 import re
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
 REPOSITORY = Path(__file__).resolve().parents[1]
+#: The corpus on Hugging Face, one repository a licence, never mixed: the datasets that may be used for any purpose
+#: (``"use": "open"``), then those for non-commercial research only (``"use": "non-commercial"``). Each holds one folder
+#: a dataset: its descriptor, licence, prepare.py, checksums, alignment, thumbnail, transforms, and its development and
+#: test cases; the first also the maintainers' surveys (screening.json, truth_tools.json) and the tools the prepare scripts
+#: share (tools/), which no dataset changes.
+CORPORA = {"open": "fideus-labs/fidopt", "non-commercial": "fideus-labs/fidopt-restrictive"}
+#: The folders of a corpus repository that are not read to know its datasets: the cases themselves
+CASES = {"development", "test", "examples"}
+
+
+def _fetch(repo: str) -> Path:
+    """The repository at its last revision, all but its cases: each folder listed on its own (the cases are most of
+    its files, a listing of the whole tree takes minutes), each file downloaded once a revision."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from huggingface_hub import HfApi, hf_hub_download
+    from huggingface_hub.hf_api import RepoFolder
+    first = Path(hf_hub_download(repo, ".gitattributes", repo_type="dataset"))  # the revision, or the cached one offline
+    api, revision, files, todo = HfApi(), first.parent.name, [], [None]
+    try:
+        with ThreadPoolExecutor(16) as pool:
+            while todo:
+                found = [e for entries in pool.map(lambda path: list(api.list_repo_tree(
+                    repo, path, repo_type="dataset", revision=revision)), todo) for e in entries]
+                files += [e.path for e in found if not isinstance(e, RepoFolder)]
+                todo = [e.path for e in found if isinstance(e, RepoFolder) and Path(e.path).name not in CASES]
+            list(pool.map(lambda path: hf_hub_download(repo, path, repo_type="dataset", revision=revision), files))
+    except OSError as error:  # offline: what was fetched before
+        print(f"fidopt: {repo} not updated ({type(error).__name__}): its last copy is read", file=sys.stderr)
+    return first.parent
+
+
+@functools.cache
+def folders() -> list[Path]:
+    """Where datasets are described, the first that holds one winning: the folders of FIDOPT_DATASETS (a local copy of
+    a corpus repository: a dataset being added or changed, before its pull request), then the corpus repositories,
+    fetched without their cases. A repository this account cannot read, or not fetched before and offline, is left
+    out, and said so."""
+    from huggingface_hub.errors import GatedRepoError, LocalEntryNotFoundError, RepositoryNotFoundError
+    found = [Path(p) for p in os.environ.get("FIDOPT_DATASETS", "").split(os.pathsep) if p]
+    for repo in CORPORA.values():
+        try:
+            found.append(_fetch(repo))
+        except (GatedRepoError, LocalEntryNotFoundError, RepositoryNotFoundError) as error:
+            print(f"fidopt: {repo} could not be read ({type(error).__name__}): its datasets are left out", file=sys.stderr)
+    return found
+
+
+@functools.cache
+def _index() -> dict[str, Path]:
+    return {p.parent.name: p.parent for f in reversed(folders()) for p in f.glob("*/dataset.json")}
+
+
+def folder(dataset: str) -> Path:
+    """The folder that describes the dataset."""
+    if dataset not in _index():
+        raise SystemExit(f"no dataset {dataset} in {', '.join(map(str, folders()))}")
+    return _index()[dataset]
+
+
+@functools.cache
+def tool(name: str):
+    """A module the prepare scripts share, the maintainers' (tools/<name>.py at the root of a corpus repository)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(f"fidopt_tools.{name}", common(f"tools/{name}.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def common(name: str) -> Path:
+    """A survey of the maintainers (screening.json, truth_tools.json): the first folder's that holds it."""
+    return next((f / name for f in folders() if (f / name).exists()), folders()[0] / name)
 
 # The licences a dataset of the official leaderboards may carry (SPDX identifiers): open, commercial use allowed,
 # share-alike included; non-commercial, no-derivatives, research-only and unstated terms are not.
@@ -81,18 +156,18 @@ def root() -> Path:
 
 
 def results() -> Path:
-    """Where rows are written and read: the repository's results, unless FIDOPT_RESULTS names another folder (tuning
-    writes its rows apart, never among the benchmark's)."""
+    """Where rows are written and read before they are published: results/ beside the code (never committed), unless
+    FIDOPT_RESULTS names another folder (tuning writes its rows apart, never among the benchmark's)."""
     return Path(os.environ.get("FIDOPT_RESULTS", REPOSITORY / "results"))
 
 
 def datasets() -> list[str]:
-    return sorted(p.parent.name for p in (REPOSITORY / "datasets").glob("*/dataset.json"))
+    return sorted(_index())
 
 
 def descriptor(dataset: str) -> dict:
     """The dataset's descriptor; one derived from another (``from``) with what it takes from it filled in."""
-    info = json.loads((REPOSITORY / "datasets" / dataset / "dataset.json").read_text())
+    info = json.loads((folder(dataset) / "dataset.json").read_text())
     if "from" in info:
         spec, source = info["from"], descriptor(info["from"]["dataset"])
         sides = spec.get("images", [None])  # one case an image, or one a pair
@@ -156,8 +231,15 @@ def label_map_flaw(values) -> str | None:
     return None
 
 
+@functools.cache
 def tracks() -> dict:
-    return json.loads((REPOSITORY / "datasets" / "tracks.json").read_text())
+    """The boards. A track is defined in the descriptors of the datasets it ranks, the same in each (``tracks``: its
+    name, its ``title``, and ``apart`` why it is shown apart, ``truth``, ``task``, ``note`` when it says them)."""
+    found = {}
+    for name in datasets():
+        for track, spec in descriptor(name).get("tracks", {}).items():
+            found.setdefault(track, {**spec, "datasets": []})["datasets"].append(name)
+    return found
 
 
 def shuffled(names, salt: str) -> list[str]:
@@ -277,7 +359,7 @@ class Case:
     @property
     def large(self) -> bool:
         """Images too large for memory, read a level at a time (large.py): the descriptor's ``"large"``."""
-        return ((self.folder / "fixed.ome.zarr").exists() and (REPOSITORY / "datasets" / self.dataset / "dataset.json").exists()
+        return ((self.folder / "fixed.ome.zarr").exists() and self.dataset in _index()
                 and bool(descriptor(self.dataset).get("large")))
 
     @property
@@ -345,8 +427,8 @@ def builds(dataset: str, names) -> dict[str, str | None]:
     case's pair is in its source dataset), None when none are recorded. A row keeps it (``built``); a row of another
     build is stale: run again, and not ranked."""
     spec = descriptor(dataset).get("from")
-    folder = REPOSITORY / "datasets" / (spec["dataset"] if spec else dataset)
-    sums = [json.loads((folder / f).read_text()) for f in ("checksums.json", "checksums_development.json") if (folder / f).exists()]
+    where = folder(spec["dataset"] if spec else dataset)
+    sums = [json.loads((where / f).read_text()) for f in ("checksums.json", "checksums_development.json") if (where / f).exists()]
     out = {}
     for name in names:
         pair = name.rsplit("/", 1)[0] if spec and "images" in spec else name

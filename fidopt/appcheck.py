@@ -49,7 +49,7 @@ import yaml
 from . import store, structures
 from .compare import compile_app, refusal
 from .corpus import cases, descriptor
-from .run import METHODS, app, method_info
+from .run import RUNNER, app, method_info
 
 VOLUME_TYPES = {"SEGMENTATION", "VOLUME", "FIDUCIALS", "TRANSFORM"}
 REQUIRED = ["display_name", "description", "short_description", "tta", "mc_dropout", "models", "inputs", "outputs", "task", "license"]
@@ -105,7 +105,7 @@ def scores(aggregates: dict) -> dict[str, float | None]:
 
 def konfai_apps(arguments: list[str], log: Path, gpu: str, timeout: float = 7200) -> tuple[int, str]:
     """konfai-apps with these arguments on the GPU given (or the CPU), its exit code and the end of its log."""
-    binary = os.environ.get("FIDOPT_KONFAI_APPS") or str(METHODS / "konfai_app" / "venv" / "bin" / "konfai-apps")
+    binary = os.environ.get("FIDOPT_KONFAI_APPS") or str(RUNNER / "konfai_app" / "venv" / "bin" / "konfai-apps")
     device = ["--cpu", "1"] if gpu == "cpu" else ["--gpu", "0"]
     environment = {**os.environ, "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}
     command = [binary, *arguments, *(device if arguments[0] in ("infer", "pipeline", "eval", "uncertainty", "fine-tune") else [])]
@@ -194,7 +194,7 @@ def check_app(candidate: str, dataset: str, name: str, gpu: str = "0", fine_tune
         problems.append("no terminology")
     report("app.json", not problems, "; ".join(problems))
 
-    python = os.environ.get("FIDOPT_KONFAI_PYTHON") or str(METHODS / "konfai_app" / "venv" / "bin" / "python")
+    python = os.environ.get("FIDOPT_KONFAI_PYTHON") or str(RUNNER / "konfai_app" / "venv" / "bin" / "python")
     probe = subprocess.run([python, "-c", "import konfai, konfai.main, konfai.utils.runtime as r; "
                             "print(getattr(konfai, '__version__', '?'), konfai.__file__); "
                             "print('--check' in open(konfai.main.__file__).read()); print(hasattr(r, 'save_weights'))"],

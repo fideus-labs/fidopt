@@ -5,11 +5,11 @@ The rows are read through published.py. A dataset's board: one line per method a
 dataset's main measure (``separated``); a tied line could hold any of the places of the lines it is tied with. A case a
 method failed on is scored as the unregistered pair (the ``identity`` row of that case), as challenges do with a
 missing submission: dropping it would reward the failure; its SDlogJ is the line's worst, the zero field's being
-perfect. A row of another build of its case than the one the repository records (``built``) is stale: it is left out,
-and its line shown incomplete until the case is run again. A track's board (datasets/tracks.json: a chosen set of datasets) ranks
+perfect. A row of another build of its case than the one its dataset records (``built``) is stale: it is left out,
+and its line shown incomplete until the case is run again. A track's board (corpus.tracks(): a chosen set of datasets) ranks
 the methods that cover all its datasets by their mean rank over them.
 
-results/notes.json flags a result or takes a metric out of it (a ground truth that is the method's own output).
+notes.json of the scores (published.notes) flags a result or takes a metric out of it (a ground truth that is the method's own output).
 
 For the Learn2Reg validation tasks the board is also computed the organisers' way (``official``), so that a line can be
 read beside theirs, and ``parity`` checks it: the zero field against the per-case values of the organisers' own
@@ -21,9 +21,8 @@ import numpy as np
 from scipy import stats
 
 from . import published
-from .corpus import REPOSITORY, admitted, apart_reason, builds, descriptor, results, task, tracks
+from .corpus import admitted, apart_reason, builds, descriptor, folder, results, task, tracks
 
-NOTES = REPOSITORY / "results" / "notes.json"
 #: metric: (column title, +1 when higher is better else -1)
 METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1), "hd95": ("HD95 mm", -1), "tre": ("TRE mm", -1), "sdlogj": ("SDlogJ", -1),
            "mae": ("MAE", -1), "psnr": ("PSNR dB", 1), "ssim": ("SSIM", 1)}
@@ -59,16 +58,16 @@ def reference(dataset: str, cases: list[str] | None = None) -> dict[str, dict]:
 
 
 def notes(method: str, dataset: str) -> list[dict]:
-    return [n for n in (json.loads(NOTES.read_text()) if NOTES.exists() else [])
+    return [n for n in (published.notes())
             if n["dataset"] == dataset and n["method"] in (method, method.partition("@")[0])]
 
 
 def covered(method: str, dataset: str) -> set[str] | None:
     """The dataset's structures a segmentation method writes, by its method.json's ``structures`` (names matched as in
     scoring, merges included); None when it names none, or has no method.json (fields scored from elsewhere)."""
-    from .run import METHODS, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
+    from .run import described, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     from .structures import match
-    if not (METHODS / method.partition("@")[0] / "method.json").exists() or not method_info(method).get("structures"):
+    if not described(method) or not method_info(method).get("structures"):
         return None
     labels = {str(k): v for k, v in descriptor(dataset)["truth"]["labels"].items()}
     found = match(labels, dict(enumerate(method_info(method)["structures"], 1)))
@@ -223,7 +222,7 @@ def parity(dataset: str, tolerance: float = 1e-4) -> bool:
     """The zero field against the organisers' zero-displacement submission (datasets/<name>/official_zero.json), case
     by case: the proof that the pairs, the ground truth and the scorer are theirs."""
     info, zero = descriptor(dataset), reference(dataset)
-    theirs = json.loads((REPOSITORY / "datasets" / dataset / "official_zero.json").read_text())["cases"]
+    theirs = json.loads((folder(dataset) / "official_zero.json").read_text())["cases"]
     passed = len(zero) == len(info["cases"])
     for metric in ("DSC", "TRE", "SDlogJ"):  # the file's metrics computed as theirs (KonfAI's HD95 is not: PROTOCOL.md)
         pairs = [(official_case(info, zero[c]).get(metric), theirs[c][metric]) for c in info["cases"]
@@ -245,10 +244,11 @@ def board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
     method whose method.json sets ``"board": false`` keeps its rows and is left off the boards, and so are the rows
     of a dataset its method.json no longer applies to (run before its scope was narrowed). A synthesis board without
     the source as given on every case ranks nothing: a method far below that floor would look like the best of the rest."""
-    from .run import METHODS, applies, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
+    from .run import applies, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
+    from .run import described as known
     lines = {key: line(dataset, key[0], rows) for key, rows in load(dataset).items()}
     def described(method):  # not a field scored from elsewhere
-        return method == "identity" or (METHODS / method.partition("@")[0] / "method.json").exists()
+        return method == "identity" or known(method)
     lines = {key: value for key, value in lines.items()
              if not described(key[0]) or (method_info(key[0]).get("board", True) and applies(key[0], dataset))}
     tuned = {key: {**value, "tier": 2} for key, value in lines.items() if described(key[0]) and method_info(key[0]).get("tier", 1) > 1}
@@ -285,7 +285,7 @@ def show(dataset: str, dev: bool = False) -> None:
     columns = [m for m in METRICS if any(m in v for _, v in lines)]
     unit = info.get("unit", "mm")
     from .tune import pairs_of  # not at the top: tune reads the tables
-    cases, checked = pairs_of(dataset) if dev else info["cases"], REPOSITORY / "datasets" / dataset / "alignment" / "checked.json"
+    cases, checked = pairs_of(dataset) if dev else info["cases"], folder(dataset) / "alignment" / "checked.json"
     truth = sum("correction" in r for case, r in (json.loads(checked.read_text()) if checked.exists() else {}).items() if case in cases)
     print(f"\n{dataset}: {info['title']} ({len(cases)} {'development' if dev else 'test'} cases"
           + (f", {extra} of them added on this machine" if dev and (extra := len(pairs_of(dataset)) - len(info.get("development", []))) else "")

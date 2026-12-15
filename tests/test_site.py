@@ -6,6 +6,7 @@ import subprocess
 
 import pytest
 
+from conftest import sample_hub
 from fidopt import site
 from fidopt.site import SCRIPTS, WEB
 
@@ -30,7 +31,8 @@ console.log(calls.length);
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
-def test_every_page_draws_for_every_task(tmp_path):
+def test_every_page_draws_for_every_task(monkeypatch, tmp_path):
+    sample_hub(monkeypatch, tmp_path)
     content = site.data()
     # a result of each kind, so that the segmentation and synthesis columns are drawn before the first campaign lands
     for task, scores in (("segmentation", {"dice": 0.9, "sdice": 0.8, "hd95": 3.0}), ("synthesis", {"mae": 40.0, "psnr": 30.0, "ssim": 0.9})):
@@ -46,7 +48,9 @@ def test_every_page_draws_for_every_task(tmp_path):
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
-def test_the_logos_and_style_a_page_names_are_written(tmp_path):
-    for page in (site.build(tmp_path), tmp_path / "404.html"):  # the one page, and a plain one
+def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
+    sample_hub(monkeypatch, tmp_path / "hub")
+    out = tmp_path / "site"
+    for page in (site.build(out), out / "404.html"):  # the one page, and a plain one
         for name in re.findall(r'(?:src|href)="/?([\w.-]+\.(?:svg|css))"', page.read_text()):
-            assert (tmp_path / name).is_file(), f"{page.name} names {name}, which the build did not write"
+            assert (out / name).is_file(), f"{page.name} names {name}, which the build did not write"

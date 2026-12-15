@@ -1,0 +1,1070 @@
+{
+ "about": "Anatomical structures by name, for scoring a segmentation by structure. Canonical names are TotalSegmentator's where it has the structure (kidney_right, lung_upper_lobe_left); 'aliases' lists other spellings of one structure, 'merges' the structures a coarser label is made of, which may themselves be merges. Names are matched after normalisation (fidopt.structures.normalise): case and punctuation do not matter, a side may come first or last.",
+ "aliases": {
+  "esophagus": [
+   "oesophagus"
+  ],
+  "gallbladder": [
+   "gall bladder"
+  ],
+  "urinary_bladder": [
+   "bladder"
+  ],
+  "small_bowel": [
+   "small intestine",
+   "small bowel loops",
+   "bowel sm"
+  ],
+  "colon": [
+   "large bowel",
+   "large intestine"
+  ],
+  "spinal_cord": [
+   "spinal canal cord",
+   "spinalcord"
+  ],
+  "brainstem": [
+   "brain stem"
+  ],
+  "heart": [
+   "cardiac",
+   "pericardium heart",
+   "combined heart"
+  ],
+  "aorta": [
+   "aortic lumen",
+   "arota"
+  ],
+  "inferior_vena_cava": [
+   "ivc",
+   "vena cava inferior",
+   "postcava"
+  ],
+  "portal_vein_and_splenic_vein": [
+   "portal and splenic vein",
+   "portal vein splenic vein",
+   "portal vein and splenic vein"
+  ],
+  "adrenal_gland_right": [
+   "right adrenal",
+   "suprarenal gland right"
+  ],
+  "adrenal_gland_left": [
+   "left adrenal",
+   "suprarenal gland left"
+  ],
+  "prostate": [
+   "prostate gland"
+  ],
+  "femur_left": [
+   "femoral head left",
+   "left femoral head",
+   "femoral head lef"
+  ],
+  "femur_right": [
+   "femoral head right",
+   "right femoral head",
+   "femoral head rig"
+  ],
+  "hip_left": [
+   "pelvis left",
+   "ilium left"
+  ],
+  "hip_right": [
+   "pelvis right",
+   "ilium right"
+  ],
+  "trachea": [],
+  "liver": [
+   "liver with metastases",
+   "whole liver"
+  ],
+  "parotid_gland_left": [
+   "left parotid"
+  ],
+  "parotid_gland_right": [
+   "right parotid"
+  ],
+  "submandibular_gland_left": [
+   "left submandibular"
+  ],
+  "submandibular_gland_right": [
+   "right submandibular"
+  ],
+  "optic_nerve_left": [
+   "left optic nerve",
+   "OpticNerve_L"
+  ],
+  "optic_nerve_right": [
+   "right optic nerve",
+   "OpticNerve_R"
+  ],
+  "mandible": [
+   "jaw",
+   "lower jaw"
+  ],
+  "heart_myocardium": [
+   "myocardium",
+   "left ventricular myocardium",
+   "lv myocardium",
+   "myo",
+   "left ventricular wall"
+  ],
+  "heart_ventricle_left": [
+   "left_ventricle_cavity",
+   "ventricle_cavity_left",
+   "left ventricle",
+   "lv cavity",
+   "lv"
+  ],
+  "heart_ventricle_right": [
+   "right_ventricle_cavity",
+   "ventricle_cavity_right",
+   "right ventricle",
+   "rv cavity",
+   "rv"
+  ],
+  "heart_atrium_left": [
+   "left atrium",
+   "la"
+  ],
+  "heart_atrium_right": [
+   "right atrium",
+   "ra"
+  ],
+  "lung_trachea_bronchia": [
+   "airway",
+   "airways",
+   "airway tree",
+   "lung airways"
+  ],
+  "caudate_nucleus_left": [
+   "left caudate"
+  ],
+  "caudate_nucleus_right": [
+   "right caudate"
+  ],
+  "ventricle_temporal_horn_left": [
+   "left inf lat vent",
+   "left inf lat ventricle",
+   "left inferior lateral ventricle"
+  ],
+  "ventricle_temporal_horn_right": [
+   "right inf lat vent",
+   "right inf lat ventricle",
+   "right inferior lateral ventricle"
+  ],
+  "ventraldc_left": [
+   "left ventral dc",
+   "left ventral diencephalon"
+  ],
+  "ventraldc_right": [
+   "right ventral dc",
+   "right ventral diencephalon"
+  ],
+  "accumbens_area_left": [
+   "left accumbens"
+  ],
+  "accumbens_area_right": [
+   "right accumbens"
+  ],
+  "autochthon_left": [
+   "left autochthonous muscle"
+  ],
+  "autochthon_right": [
+   "right autochthonous muscle"
+  ],
+  "iliopsoas_left": [
+   "left iliopsoas muscle"
+  ],
+  "iliopsoas_right": [
+   "right iliopsoas muscle"
+  ],
+  "cerebellar_hemisphere_left": [
+   "lh cerebellar hemisphere"
+  ],
+  "cerebellar_hemisphere_right": [
+   "rh cerebellar hemisphere"
+  ],
+  "third_ventricle": [
+   "3rd ventricle"
+  ],
+  "fourth_ventricle": [
+   "4th ventricle"
+  ],
+  "optic_chiasm": [
+   "chiasm"
+  ],
+  "utero_cervix": [
+   "uterocervix"
+  ],
+  "peripheral_zone": [
+   "peripheral zone of the prostate",
+   "pz"
+  ],
+  "prostate_outside_peripheral_zone": [
+   "central gland",
+   "transition zone",
+   "tz"
+  ],
+  "vertebrae": [
+   "spine"
+  ],
+  "transverse_vertical_muscles": [
+   "transverse/vertical"
+  ],
+  "superior_longitudinal_muscle": [
+   "superior longitudinal"
+  ],
+  "inferior_longitudinal_muscle": [
+   "inferior longitudinal"
+  ],
+  "p1p2_left": [
+   "pca left"
+  ],
+  "m1_left": [
+   "mca left"
+  ],
+  "a1a2_left": [
+   "aca left"
+  ],
+  "p1p2_right": [
+   "pca right"
+  ],
+  "m1_right": [
+   "mca right"
+  ],
+  "a1a2_right": [
+   "aca right"
+  ],
+  "thyroid_gland": [
+   "thyroid"
+  ],
+  "kidneys": [
+   "kidney"
+  ],
+  "lungs": [
+   "lung",
+   "combined lung"
+  ],
+  "pulmonary_artery": [
+   "pa",
+   "pulmonary trunk"
+  ],
+  "superior_vena_cava": [
+   "svc",
+   "vena cava superior"
+  ],
+  "stroke_lesion": [
+   "infarct",
+   "ischemic stroke lesion",
+   "ischaemic stroke lesion"
+  ],
+  "myoma": [
+   "uterine myoma",
+   "fibroid",
+   "uterine fibroid",
+   "leiomyoma"
+  ],
+  "lung_covid_infiltrate": [
+   "infection",
+   "lung infection",
+   "covid-19 infection",
+   "covid-19 lesion"
+  ],
+  "colon_cancer": [
+   "colon cancer primaries",
+   "colon tumour",
+   "colon tumor"
+  ],
+  "lung_tumour": [
+   "lung tumor",
+   "lung cancer"
+  ],
+  "hepatic_vessel": [
+   "liver vessels",
+   "liver vessel",
+   "hepatic vessels"
+  ],
+  "liver_tumour": [
+   "liver tumor",
+   "liver tumours",
+   "liver tumors",
+   "hepatic tumour",
+   "hepatic tumor"
+  ],
+  "pancreatic_tumour": [
+   "pancreatic tumor",
+   "pancreatic mass",
+   "pancreas tumour",
+   "pancreas tumor"
+  ],
+  "intracranial_aneurysm": [
+   "aneurysm",
+   "cerebral aneurysm",
+   "brain aneurysm"
+  ],
+  "kidney_tumour": [
+   "kidney tumor",
+   "renal tumour",
+   "renal tumor",
+   "renal mass"
+  ],
+  "bone": [
+   "bones",
+   "skeleton"
+  ],
+  "vestibular_schwannoma": [
+   "acoustic neuroma"
+  ],
+  "lung_nodule": [
+   "lung nodules",
+   "pulmonary nodule",
+   "pulmonary nodules"
+  ],
+  "multiple_sclerosis_lesion": [
+   "ms lesion",
+   "ms lesions",
+   "multiple sclerosis lesions"
+  ],
+  "soft_tissue_sarcoma": [
+   "sarcoma"
+  ],
+  "mediastinal_lymph_node": [
+   "mediastinal lymph nodes",
+   "lymph node",
+   "lymph nodes"
+  ],
+  "cecum": [
+   "caecum"
+  ],
+  "eyeball_left": [
+   "eye_left"
+  ],
+  "eyeball_right": [
+   "eye_right"
+  ],
+  "enhancing_tumour": [
+   "ET",
+   "enhancing tumor",
+   "enhancing tumour",
+   "brain_metastasis_enhancing",
+   "glioma_enhancing"
+  ],
+  "tumour_necrosis": [
+   "NCR",
+   "necrosis",
+   "necrotic tumor core",
+   "necrotic tumour core",
+   "glioma_necrosis"
+  ],
+  "non_enhancing_tumour": [
+   "NET",
+   "non-enhancing tumor",
+   "glioma_non_enhancing"
+  ],
+  "non_enhancing_tumour_core": [
+   "NETC",
+   "NCR/NET",
+   "non-enhancing tumor core",
+   "non-enhancing tumour core",
+   "brain_metastasis_necrosis"
+  ],
+  "peritumoral_oedema": [
+   "SNFH",
+   "ED",
+   "edema",
+   "oedema",
+   "peritumoral edema",
+   "brain_metastasis_oedema",
+   "glioma_oedema",
+   "soft_tissue_sarcoma_oedema",
+   "sarcoma oedema",
+   "sarcoma edema",
+   "soft tissue sarcoma edema"
+  ],
+  "tumour_cyst": [
+   "glioma_cyst"
+  ],
+  "resection_cavity": [
+   "RC"
+  ],
+  "pituitary_tumour": [
+   "pituitary tumor"
+  ],
+  "breast_tumour": [
+   "breast tumor",
+   "breast cancer"
+  ],
+  "liver_lesion": [
+   "liver lesions"
+  ],
+  "adrenal_tumour": [
+   "adrenal tumor",
+   "adrenal mass"
+  ],
+  "brain_tumour": [
+   "brain tumor",
+   "TC",
+   "tumor core",
+   "tumour core"
+  ],
+  "mitochondria": [
+   "mitochondrion",
+   "mito"
+  ],
+  "endoplasmic_reticulum": [
+   "ER"
+  ],
+  "golgi": [
+   "golgi apparatus"
+  ],
+  "vesicle": [
+   "vesicles"
+  ],
+  "endosome": [
+   "endosomes"
+  ],
+  "lysosome": [
+   "lysosomes"
+  ],
+  "lipid_droplet": [
+   "lipid droplets"
+  ],
+  "microtubule": [
+   "microtubules"
+  ],
+  "peroxisome": [
+   "peroxisomes"
+  ],
+  "hip_implant": [
+   "hip prosthesis",
+   "hip replacement"
+  ],
+  "prostate_tumour": [
+   "prostate tumor",
+   "prostate cancer",
+   "cspca",
+   "clinically significant prostate cancer",
+   "prostate lesion"
+  ],
+  "retinal_vessel": [
+   "retinal vessels",
+   "retina vessel"
+  ],
+  "fetal_head": [
+   "foetal head"
+  ],
+  "fetal_abdomen": [
+   "foetal abdomen"
+  ],
+  "thyroid_nodule": [
+   "thyroid nodules"
+  ],
+  "pubic_symphysis": [
+   "pubis",
+   "symphysis pubis"
+  ],
+  "anal_canal": [
+   "anus"
+  ],
+  "levator_ani": [
+   "levator ani muscle"
+  ],
+  "cervix_anterior_lip": [
+   "anterior lip",
+   "anterior cervical lip"
+  ],
+  "cervix_posterior_lip": [
+   "posterior lip",
+   "posterior cervical lip"
+  ],
+  "larynx": []
+ },
+ "merges": {
+  "kidneys": [
+   "kidney_left",
+   "kidney_right"
+  ],
+  "lungs": [
+   "lung_left",
+   "lung_right"
+  ],
+  "lung_left": [
+   "lung_upper_lobe_left",
+   "lung_lower_lobe_left"
+  ],
+  "lung_right": [
+   "lung_upper_lobe_right",
+   "lung_middle_lobe_right",
+   "lung_lower_lobe_right"
+  ],
+  "adrenal_glands": [
+   "adrenal_gland_left",
+   "adrenal_gland_right"
+  ],
+  "parotid_glands": [
+   "parotid_gland_left",
+   "parotid_gland_right"
+  ],
+  "submandibular_glands": [
+   "submandibular_gland_left",
+   "submandibular_gland_right"
+  ],
+  "optic_nerves": [
+   "optic_nerve_left",
+   "optic_nerve_right"
+  ],
+  "femurs": [
+   "femur_left",
+   "femur_right"
+  ],
+  "hips": [
+   "hip_left",
+   "hip_right"
+  ],
+  "vertebrae": [
+   "vertebrae_C1",
+   "vertebrae_C2",
+   "vertebrae_C3",
+   "vertebrae_C4",
+   "vertebrae_C5",
+   "vertebrae_C6",
+   "vertebrae_C7",
+   "vertebrae_T1",
+   "vertebrae_T2",
+   "vertebrae_T3",
+   "vertebrae_T4",
+   "vertebrae_T5",
+   "vertebrae_T6",
+   "vertebrae_T7",
+   "vertebrae_T8",
+   "vertebrae_T9",
+   "vertebrae_T10",
+   "vertebrae_T11",
+   "vertebrae_T12",
+   "vertebrae_L1",
+   "vertebrae_L2",
+   "vertebrae_L3",
+   "vertebrae_L4",
+   "vertebrae_L5",
+   "vertebrae_S1"
+  ],
+  "ribs": [
+   "rib_left_1",
+   "rib_left_2",
+   "rib_left_3",
+   "rib_left_4",
+   "rib_left_5",
+   "rib_left_6",
+   "rib_left_7",
+   "rib_left_8",
+   "rib_left_9",
+   "rib_left_10",
+   "rib_left_11",
+   "rib_left_12",
+   "rib_right_1",
+   "rib_right_2",
+   "rib_right_3",
+   "rib_right_4",
+   "rib_right_5",
+   "rib_right_6",
+   "rib_right_7",
+   "rib_right_8",
+   "rib_right_9",
+   "rib_right_10",
+   "rib_right_11",
+   "rib_right_12"
+  ],
+  "heart_chambers": [
+   "heart_myocardium",
+   "heart_atrium_left",
+   "heart_ventricle_left",
+   "heart_atrium_right",
+   "heart_ventricle_right"
+  ],
+  "prostate_uterus": [
+   "prostate",
+   "uterus"
+  ],
+  "heart_lung": [
+   "heart",
+   "lung_upper_lobe_left",
+   "lung_lower_lobe_left",
+   "lung_upper_lobe_right",
+   "lung_middle_lobe_right",
+   "lung_lower_lobe_right"
+  ],
+  "hand_bones": [
+   "carpal",
+   "metacarpal",
+   "phalanges_hand"
+  ],
+  "combined_vertebrae_ribs": [
+   "vertebrae_C1",
+   "vertebrae_C2",
+   "vertebrae_C3",
+   "vertebrae_C4",
+   "vertebrae_C5",
+   "vertebrae_C6",
+   "vertebrae_C7",
+   "vertebrae_T1",
+   "vertebrae_T2",
+   "vertebrae_T3",
+   "vertebrae_T4",
+   "vertebrae_T5",
+   "vertebrae_T6",
+   "vertebrae_T7",
+   "vertebrae_T8",
+   "vertebrae_T9",
+   "vertebrae_T10",
+   "vertebrae_T11",
+   "vertebrae_T12",
+   "vertebrae_L1",
+   "vertebrae_L2",
+   "vertebrae_L3",
+   "vertebrae_L4",
+   "vertebrae_L5",
+   "vertebrae_S1",
+   "rib_left_1",
+   "rib_left_2",
+   "rib_left_3",
+   "rib_left_4",
+   "rib_left_5",
+   "rib_left_6",
+   "rib_left_7",
+   "rib_left_8",
+   "rib_left_9",
+   "rib_left_10",
+   "rib_left_11",
+   "rib_left_12",
+   "rib_right_1",
+   "rib_right_2",
+   "rib_right_3",
+   "rib_right_4",
+   "rib_right_5",
+   "rib_right_6",
+   "rib_right_7",
+   "rib_right_8",
+   "rib_right_9",
+   "rib_right_10",
+   "rib_right_11",
+   "rib_right_12"
+  ],
+  "atrium_pulmonary_veins_left": [
+   "heart_atrium_left",
+   "atrial_appendage_left",
+   "pulmonary_vein"
+  ],
+  "aortic_vessel_tree": [
+   "aorta",
+   "brachiocephalic_trunk",
+   "subclavian_artery_left",
+   "subclavian_artery_right",
+   "common_carotid_artery_left",
+   "common_carotid_artery_right",
+   "iliac_artery_left",
+   "iliac_artery_right"
+  ],
+  "liver": [
+   "liver_segment_1",
+   "liver_segment_2",
+   "liver_segment_3",
+   "liver_segment_4",
+   "liver_segment_5",
+   "liver_segment_6",
+   "liver_segment_7",
+   "liver_segment_8"
+  ],
+  "uterus": [
+   "uterine_wall",
+   "uterine_cavity"
+  ],
+  "sacrum": [
+   "vertebrae_S1"
+  ],
+  "prostate": [
+   "peripheral_zone",
+   "prostate_outside_peripheral_zone"
+  ],
+  "bone": [
+   "vertebrae_C1",
+   "vertebrae_C2",
+   "vertebrae_C3",
+   "vertebrae_C4",
+   "vertebrae_C5",
+   "vertebrae_C6",
+   "vertebrae_C7",
+   "vertebrae_T1",
+   "vertebrae_T2",
+   "vertebrae_T3",
+   "vertebrae_T4",
+   "vertebrae_T5",
+   "vertebrae_T6",
+   "vertebrae_T7",
+   "vertebrae_T8",
+   "vertebrae_T9",
+   "vertebrae_T10",
+   "vertebrae_T11",
+   "vertebrae_T12",
+   "vertebrae_L1",
+   "vertebrae_L2",
+   "vertebrae_L3",
+   "vertebrae_L4",
+   "vertebrae_L5",
+   "vertebrae_S1",
+   "sacrum",
+   "rib_left_1",
+   "rib_left_2",
+   "rib_left_3",
+   "rib_left_4",
+   "rib_left_5",
+   "rib_left_6",
+   "rib_left_7",
+   "rib_left_8",
+   "rib_left_9",
+   "rib_left_10",
+   "rib_left_11",
+   "rib_left_12",
+   "rib_right_1",
+   "rib_right_2",
+   "rib_right_3",
+   "rib_right_4",
+   "rib_right_5",
+   "rib_right_6",
+   "rib_right_7",
+   "rib_right_8",
+   "rib_right_9",
+   "rib_right_10",
+   "rib_right_11",
+   "rib_right_12",
+   "sternum",
+   "hip_left",
+   "hip_right",
+   "femur_left",
+   "femur_right",
+   "scapula_left",
+   "scapula_right",
+   "clavicula_left",
+   "clavicula_right",
+   "humerus_left",
+   "humerus_right",
+   "skull"
+  ],
+  "teeth": [
+   "upper_right_central_incisor_fdi11",
+   "upper_right_lateral_incisor_fdi12",
+   "upper_right_canine_fdi13",
+   "upper_right_first_premolar_fdi14",
+   "upper_right_second_premolar_fdi15",
+   "upper_right_first_molar_fdi16",
+   "upper_right_second_molar_fdi17",
+   "upper_right_third_molar_fdi18",
+   "upper_left_central_incisor_fdi21",
+   "upper_left_lateral_incisor_fdi22",
+   "upper_left_canine_fdi23",
+   "upper_left_first_premolar_fdi24",
+   "upper_left_second_premolar_fdi25",
+   "upper_left_first_molar_fdi26",
+   "upper_left_second_molar_fdi27",
+   "upper_left_third_molar_fdi28",
+   "lower_left_central_incisor_fdi31",
+   "lower_left_lateral_incisor_fdi32",
+   "lower_left_canine_fdi33",
+   "lower_left_first_premolar_fdi34",
+   "lower_left_second_premolar_fdi35",
+   "lower_left_first_molar_fdi36",
+   "lower_left_second_molar_fdi37",
+   "lower_left_third_molar_fdi38",
+   "lower_right_central_incisor_fdi41",
+   "lower_right_lateral_incisor_fdi42",
+   "lower_right_canine_fdi43",
+   "lower_right_first_premolar_fdi44",
+   "lower_right_second_premolar_fdi45",
+   "lower_right_first_molar_fdi46",
+   "lower_right_second_molar_fdi47",
+   "lower_right_third_molar_fdi48",
+   "teeth_upper",
+   "teeth_lower"
+  ],
+  "colon": [
+   "cecum",
+   "ascending_colon",
+   "transverse_colon",
+   "descending_colon",
+   "sigmoid_colon"
+  ],
+  "eyeballs": [
+   "eyeball_left",
+   "eyeball_right"
+  ],
+  "lateral_rectus_muscles": [
+   "lateral_rectus_muscle_left",
+   "lateral_rectus_muscle_right"
+  ],
+  "medial_rectus_muscles": [
+   "medial_rectus_muscle_left",
+   "medial_rectus_muscle_right"
+  ],
+  "inferior_rectus_muscles": [
+   "inferior_rectus_muscle_left",
+   "inferior_rectus_muscle_right"
+  ],
+  "superior_oblique_muscles": [
+   "superior_oblique_muscle_left",
+   "superior_oblique_muscle_right"
+  ],
+  "superior_rectus_levator_palpebrae_muscles": [
+   "superior_rectus_muscle_left",
+   "superior_rectus_muscle_right",
+   "levator_palpebrae_superioris_left",
+   "levator_palpebrae_superioris_right"
+  ],
+  "lacrimal_glands": [
+   "lacrimal_gland_left",
+   "lacrimal_gland_right"
+  ],
+  "non_enhancing_tumour_core": [
+   "tumour_necrosis",
+   "non_enhancing_tumour"
+  ],
+  "internal_carotid_arteries": [
+   "internal_carotid_artery_left",
+   "internal_carotid_artery_right"
+  ],
+  "brain_tumour": [
+   "enhancing_tumour",
+   "non_enhancing_tumour_core",
+   "tumour_necrosis",
+   "non_enhancing_tumour"
+  ],
+  "hippocampus_left": [
+   "subiculum_left",
+   "ca1_left",
+   "ca2_left",
+   "ca3_left",
+   "ca4_dg_left",
+   "hippocampal_tail_left"
+  ],
+  "hippocampus_right": [
+   "subiculum_right",
+   "ca1_right",
+   "ca2_right",
+   "ca3_right",
+   "ca4_dg_right",
+   "hippocampal_tail_right"
+  ],
+  "eyeball_left": [
+   "eye_anterior_segment_left",
+   "eye_posterior_segment_left"
+  ],
+  "eyeball_right": [
+   "eye_anterior_segment_right",
+   "eye_posterior_segment_right"
+  ],
+  "kidney_cyst": [
+   "kidney_cyst_left",
+   "kidney_cyst_right"
+  ],
+  "cerebral_cortex": [
+   "cerebral_cortex_left",
+   "cerebral_cortex_right",
+   "hippocampus_left",
+   "hippocampus_right",
+   "amygdala_left",
+   "amygdala_right",
+   "caudalanteriorcingulate_left",
+   "caudalmiddlefrontal_left",
+   "cuneus_left",
+   "entorhinal_left",
+   "fusiform_left",
+   "inferiorparietal_left",
+   "inferiortemporal_left",
+   "isthmuscingulate_left",
+   "lateraloccipital_left",
+   "lateralorbitofrontal_left",
+   "lingual_left",
+   "medialorbitofrontal_left",
+   "middletemporal_left",
+   "parahippocampal_left",
+   "paracentral_left",
+   "parsopercularis_left",
+   "parsorbitalis_left",
+   "parstriangularis_left",
+   "pericalcarine_left",
+   "postcentral_left",
+   "posteriorcingulate_left",
+   "precentral_left",
+   "precuneus_left",
+   "rostralanteriorcingulate_left",
+   "rostralmiddlefrontal_left",
+   "superiorfrontal_left",
+   "superiorparietal_left",
+   "superiortemporal_left",
+   "supramarginal_left",
+   "transversetemporal_left",
+   "insula_left",
+   "caudalanteriorcingulate_right",
+   "caudalmiddlefrontal_right",
+   "cuneus_right",
+   "entorhinal_right",
+   "fusiform_right",
+   "inferiorparietal_right",
+   "inferiortemporal_right",
+   "isthmuscingulate_right",
+   "lateraloccipital_right",
+   "lateralorbitofrontal_right",
+   "lingual_right",
+   "medialorbitofrontal_right",
+   "middletemporal_right",
+   "parahippocampal_right",
+   "paracentral_right",
+   "parsopercularis_right",
+   "parsorbitalis_right",
+   "parstriangularis_right",
+   "pericalcarine_right",
+   "postcentral_right",
+   "posteriorcingulate_right",
+   "precentral_right",
+   "precuneus_right",
+   "rostralanteriorcingulate_right",
+   "rostralmiddlefrontal_right",
+   "superiorfrontal_right",
+   "superiorparietal_right",
+   "superiortemporal_right",
+   "supramarginal_right",
+   "transversetemporal_right",
+   "insula_right"
+  ],
+  "cerebral_white_matter": [
+   "cerebral_white_matter_left",
+   "cerebral_white_matter_right"
+  ],
+  "basal_ganglia": [
+   "caudate_nucleus_left",
+   "caudate_nucleus_right",
+   "putamen_left",
+   "putamen_right",
+   "pallidum_left",
+   "pallidum_right",
+   "accumbens_area_left",
+   "accumbens_area_right",
+   "thalamus_left",
+   "thalamus_right"
+  ],
+  "ventricles": [
+   "lateral_ventricle_left",
+   "lateral_ventricle_right",
+   "ventricle_temporal_horn_left",
+   "ventricle_temporal_horn_right",
+   "choroid_plexus_left",
+   "choroid_plexus_right"
+  ],
+  "cerebellum": [
+   "cerebellum_cortex_left",
+   "cerebellum_cortex_right",
+   "cerebellum_white_matter_left",
+   "cerebellum_white_matter_right"
+  ],
+  "white_matter_hyperintensity": [
+   "wm_hypointensities"
+  ],
+  "intervertebral_discs": [
+   "intervertebral_disc_C2_C3",
+   "intervertebral_disc_C3_C4",
+   "intervertebral_disc_C4_C5",
+   "intervertebral_disc_C5_C6",
+   "intervertebral_disc_C6_C7",
+   "intervertebral_disc_C7_T1",
+   "intervertebral_disc_T1_T2",
+   "intervertebral_disc_T2_T3",
+   "intervertebral_disc_T3_T4",
+   "intervertebral_disc_T4_T5",
+   "intervertebral_disc_T5_T6",
+   "intervertebral_disc_T6_T7",
+   "intervertebral_disc_T7_T8",
+   "intervertebral_disc_T8_T9",
+   "intervertebral_disc_T9_T10",
+   "intervertebral_disc_T10_T11",
+   "intervertebral_disc_T11_T12",
+   "intervertebral_disc_T12_L1",
+   "intervertebral_disc_L1_L2",
+   "intervertebral_disc_L2_L3",
+   "intervertebral_disc_L3_L4",
+   "intervertebral_disc_L4_L5",
+   "intervertebral_disc_L5_S1"
+  ],
+  "cerebral_cortex_left": [
+   "bankssts_left",
+   "caudalanteriorcingulate_left",
+   "caudalmiddlefrontal_left",
+   "cuneus_left",
+   "entorhinal_left",
+   "fusiform_left",
+   "inferiorparietal_left",
+   "inferiortemporal_left",
+   "isthmuscingulate_left",
+   "lateraloccipital_left",
+   "lateralorbitofrontal_left",
+   "lingual_left",
+   "medialorbitofrontal_left",
+   "middletemporal_left",
+   "parahippocampal_left",
+   "paracentral_left",
+   "parsopercularis_left",
+   "parsorbitalis_left",
+   "parstriangularis_left",
+   "pericalcarine_left",
+   "postcentral_left",
+   "posteriorcingulate_left",
+   "precentral_left",
+   "precuneus_left",
+   "rostralanteriorcingulate_left",
+   "rostralmiddlefrontal_left",
+   "superiorfrontal_left",
+   "superiorparietal_left",
+   "superiortemporal_left",
+   "supramarginal_left",
+   "frontalpole_left",
+   "temporalpole_left",
+   "transversetemporal_left",
+   "insula_left"
+  ],
+  "cerebral_cortex_right": [
+   "bankssts_right",
+   "caudalanteriorcingulate_right",
+   "caudalmiddlefrontal_right",
+   "cuneus_right",
+   "entorhinal_right",
+   "fusiform_right",
+   "inferiorparietal_right",
+   "inferiortemporal_right",
+   "isthmuscingulate_right",
+   "lateraloccipital_right",
+   "lateralorbitofrontal_right",
+   "lingual_right",
+   "medialorbitofrontal_right",
+   "middletemporal_right",
+   "parahippocampal_right",
+   "paracentral_right",
+   "parsopercularis_right",
+   "parsorbitalis_right",
+   "parstriangularis_right",
+   "pericalcarine_right",
+   "postcentral_right",
+   "posteriorcingulate_right",
+   "precentral_right",
+   "precuneus_right",
+   "rostralanteriorcingulate_right",
+   "rostralmiddlefrontal_right",
+   "superiorfrontal_right",
+   "superiorparietal_right",
+   "superiortemporal_right",
+   "supramarginal_right",
+   "frontalpole_right",
+   "temporalpole_right",
+   "transversetemporal_right",
+   "insula_right"
+  ]
+ }
+}

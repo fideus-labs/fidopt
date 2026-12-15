@@ -1,6 +1,6 @@
 # Review of a dataset before admission
 
-You review datasets you did not build. Nothing is committed yet. Assume nothing the builder wrote is true until you
+You review datasets you did not build. Nothing is merged yet. Assume nothing the builder wrote is true until you
 checked it. Read the skill's SKILL.md (the rules) and PROTOCOL.md ("What a main leaderboard needs", "One storage
 format") first.
 
@@ -24,9 +24,9 @@ For each dataset check, in this order, and stop at the first thing that blocks:
 7. **`prepare.py`**: it reads as producing the built cases from the public source, pins its versions, and holds no
    path of the machine and no secret.
 
-You may fix small defects inside `datasets/<Name>/`: a wrong licence field, a note that overstates, a typo. Do not
-touch `tracks.json`, `families.json`, the screening lists, `results/`, the code, the tests or other datasets: report
-the change you want. Do not commit, push, upload or delete data.
+You may fix small defects inside the dataset's folder `<Name>/`: a wrong licence field, a note that overstates, a
+typo. Do not touch anything outside it: the screening lists, the scores, the code, the tests or other
+datasets: report the change you want. Do not commit, push, upload, open a pull request or delete data.
 
 Report, per dataset, one of **READY**, **FIXED-AND-READY** (say what you changed) or **HOLD** (the blocking fact, and
 what would unblock it). Then, in a few lines: licence and use as verified, truth and track, how duplicates were

@@ -5,7 +5,7 @@
     fidopt tune TRIES.json --family NAME --scout openai --scout-base-url http://localhost:11434/v1
 
 The inspection goes the way the method ran: through its KonfAI app, ``konfai-apps inspect``, by the runner the apps
-are run with (methods/konfai_app: its venv, or FIDOPT_APP_RUNNER and FIDOPT_APP_PYTHON), which holds KonfAI Scout.
+are run with (fidopt/runners/konfai_app: its venv, or FIDOPT_APP_RUNNER and FIDOPT_APP_PYTHON), which holds KonfAI Scout.
 A method without an app (an adapter, a method still in development, results computed elsewhere) goes to Scout's own
 command line, ``konfai-scout inspect``, in the same environment. fidopt itself imports none of it.
 
@@ -30,7 +30,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .corpus import REPOSITORY, Case, descriptor, results, root, task
+from .corpus import Case, descriptor, results, root, task
 from .evaluation import _landmarks
 from .tune import pairs_of
 
@@ -44,8 +44,9 @@ READERS = Path(__file__).with_name("scout_readers.py")  # a script for Scout's e
 
 def _tool(variable: str, name: str) -> str:
     """konfai-apps (FIDOPT_APP_RUNNER) or the Python beside it (FIDOPT_APP_PYTHON), as the methods' apps are run with
-    (methods/konfai_app/image_app.sh): the venv of the runners, unless the variable names another."""
-    return os.environ.get(variable) or str(REPOSITORY / "methods" / "konfai_app" / "venv" / "bin" / name)
+    (runners/konfai_app/image_app.sh): the venv of the runners, unless the variable names another."""
+    from .run import RUNNER  # here, not at the top: run imports this module's callers
+    return os.environ.get(variable) or str(RUNNER / "konfai_app" / "venv" / "bin" / name)
 
 
 def _runs(arguments: tuple[str, ...]) -> bool:
@@ -61,7 +62,7 @@ def config(provider: str, allow_cloud: bool, depth: str, base_url: str | None) -
     Scout stops the run at once."""
     if not _runs((_tool("FIDOPT_APP_PYTHON", "python"), "-c", "import konfai_scout")):
         raise SystemExit("--scout takes KonfAI Scout where the methods' apps run, and it is not there: konfai-scout in "
-                         "methods/konfai_app/venv, or in the environment FIDOPT_APP_RUNNER and FIDOPT_APP_PYTHON name")
+                         "fidopt/runners/konfai_app/venv, or in the environment FIDOPT_APP_RUNNER and FIDOPT_APP_PYTHON name")
     name, _, model = provider.partition(":")
     return ["--provider", name, "--depth", depth, *(["--model", model] if model else []),
             *(["--base-url", base_url] if base_url else []), *(["--allow-cloud-images"] if allow_cloud else [])]
@@ -72,15 +73,14 @@ def ready(method: str) -> None:
     A method without an app goes to Scout's own command line and needs none."""
     if app_of(method) and not _runs((_tool("FIDOPT_APP_RUNNER", "konfai-apps"), "inspect", "--help")):
         raise SystemExit(f"--scout inspects {method} through its KonfAI app, by `konfai-apps inspect`, which the runner of "
-                         "the apps does not have: a konfai-apps that has it in methods/konfai_app/venv, or FIDOPT_APP_RUNNER")
+                         "the apps does not have: a konfai-apps that has it in fidopt/runners/konfai_app/venv, or FIDOPT_APP_RUNNER")
 
 
 def app_of(method: str) -> str | None:
     """The KonfAI app the method runs as, as its runner names it: from the local folder FIDOPT_APPS when that holds
     it. None for a method without one."""
-    from .run import METHODS, command  # here, not at the top: run imports this module's callers
-    described = (METHODS / method.partition("@")[0] / "method.json").exists()
-    found = command(method)[1].get("FIDOPT_APP") if described else None
+    from .run import command, described  # here, not at the top: run imports this module's callers
+    found = command(method)[1].get("FIDOPT_APP") if described(method) else None
     if not found:
         return None
     entry, local = found.partition(":")[2], os.environ.get("FIDOPT_APPS")

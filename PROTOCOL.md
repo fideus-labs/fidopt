@@ -5,18 +5,19 @@ are ranked.
 
 ## 1. The corpus
 
-**Three tasks, test cases only.** Each dataset (`datasets/<name>/dataset.json`) is a list of test cases for one task:
-a registration pair (fixed and moving image), a segmentation image, or a synthesis pair (source and target). Each case
-has a ground truth. A dataset also names development cases for tuning, never scored. Training data is not part of the
-benchmark. CT is in Hounsfield units, masks are binary on their image's grid, and landmarks are `x,y,z` in
+**Three tasks, test cases only.** Each dataset (`<name>/dataset.json`, in the corpus repository of its licence on
+Hugging Face: `fideus-labs/fidopt` for the open ones, `fideus-labs/fidopt-restrictive` for the non-commercial ones) is
+a list of test cases for one task: a registration pair (fixed and moving image), a segmentation image, or a synthesis
+pair (source and target). Each case has a ground truth. A dataset also names development cases for tuning, never
+scored. Training data is not part of the benchmark. CT is in Hounsfield units, masks are binary on their image's grid, and landmarks are `x,y,z` in
 millimetres in the world (ITK, LPS) frame.
 
 **What a method reads and what scores it are kept apart.** A method gets the images, the modalities and the masks,
 never `truth/`. A label map that is scored is never handed over as a mask.
 
-**Built, then checked.** `datasets/<name>/prepare.py` turns the provider's files into one folder a case and changes
-nothing else. `fidopt build` writes the cases, and `fidopt verify` compares every file with the checksums in the
-repository. Two results are comparable only on the same checksums.
+**Built, then checked.** The dataset's `prepare.py` turns the provider's files into one folder a case and changes
+nothing else. `fidopt build` writes the cases, and `fidopt verify` compares every file with the checksums recorded
+beside the descriptor. Two results are comparable only on the same checksums.
 
 **One storage format.** Every image, mask and label map is an OME-Zarr store (NGFF 0.5, Zarr v3, sharded, lossless),
 named after what it holds (`fixed.ome.zarr`, `truth/fixed_labels.ome.zarr`). Landmarks stay CSV.
@@ -51,7 +52,7 @@ replayed, no longer giving them back (AutoPETCT, AutoPSMA, MultimodalHC_MRCT, Mu
 VerSe): their descriptors keep the draw's seed and count without its strata. Where subjects must be paired
 (Mindboggle-101, AFIDs), they are sorted the same way and paired two by two. Development checksums are recorded too
 (`checksums_development.json`), and `fidopt tune` compares settings on them across a family of datasets
-(`datasets/families.json`).
+(the datasets whose descriptor names it, `"family"`).
 
 **The test truth.** fidopt does not hand out a test case's truth: `fidopt get` builds development cases only, and a
 test line comes from the scoring server, which answers with the line, never a case's score, three scored submissions an
@@ -73,7 +74,7 @@ publishes what would let a method learn it (the generator of a synthetic deforma
   (POPI, Lung-DIR-QA), its label metrics are `unranked`: shown, not used to rank.
 - The DIR-QA landmarks were found by a program, carried to the other image by a registration and checked by people
   (`semi-automatic`): methods close to that registration may be favoured.
-- Automatic keypoints are not a truth (`L2R_NLST`). When a metric is a method's own output, `results/notes.json`
+- Automatic keypoints are not a truth (`L2R_NLST`). When a metric is a method's own output, the scores' `notes.json`
   takes it out of that method's line.
 
 **What a main leaderboard needs.** The truth is made or checked by people on both images (`expert` or
@@ -82,16 +83,16 @@ anatomy), and leaves room (no registration under a Dice of 0.8, or a landmark er
 A dataset that misses a check is ranked apart, never dropped: the corpus makes it a truth instead and grades it.
 
 - Labels from a public segmentation network run on the images: graded `automatic`. Those the corpus makes itself
-  (`datasets/segment.py`) are, for the development cases, the maps of the network's KonfAI port, checked by the voxel
+  (`tools/segment.py` of the corpus) are, for the development cases, the maps of the network's KonfAI port, checked by the voxel
   count of each label within 2% and not by their bytes, since the port does not give the same bytes on every
   machine. The test cases' maps were made earlier by the authors' own tools (by the port already for the SynthRAD
   sets) and are kept as recorded until they are made again with the port, the rows on them scored again.
 - A known deformation (`"warp"`) for two images aligned by construction, such as two contrasts of one session: the
-  moving side goes through a smooth, one-to-one deformation drawn once per case; labels follow it and landmark pairs
-  are drawn inside the body. The truth is exact but the deformation is ours: graded `synthetic`. How it is drawn is
-  not published.
+  moving side goes through a smooth, one-to-one deformation drawn from the case's seed, the same at every build;
+  labels follow it and landmark pairs are drawn inside the body. The truth is exact but the deformation is ours: graded `synthetic`. How it is drawn is
+  in fidopt/build.py.
 
-The datasets examined and left out are listed with their reasons in the screening lists (`datasets/screening*.json`).
+The datasets examined and left out are listed with their reasons in the screening lists (`screening*.json` at the root of the corpus).
 
 **Other label sets.** A case may carry a second label map (`"other_labels"`: tumours under treatment, a network's
 organs next to expert landmarks). It is scored under the set's name (`dice_<set>`) and never ranked.
@@ -130,7 +131,7 @@ unit (mm on most), and more than 1.5 times as far, it is redone: elastix rigid, 
 takes elastix out of the wrong basin and the rotation comes from the intensities (a rotation fitted to the points
 would take in their deformation, breathing for one, or the differences between two bodies). Where elastix drifts as
 far again, the translation is kept. A start helped by the annotations leaks some of the truth into the pair, so it is
-used only there, and the pair says so: `datasets/<name>/alignment/checked.json` gives each pair's points, the
+used only there, and the pair says so: `<name>/alignment/checked.json` gives each pair's points, the
 distances, which start was kept and its transform, and `fidopt table` counts the starts redone from the truth. A pair
 with fewer points is not checked: one or two points cannot tell a failed start from the deformation itself.
 
@@ -201,9 +202,10 @@ the commit of its Hugging Face repository (`app_revision`) and KonfAI's version.
 differs from the case's digest is stale: the case was rebuilt since, the row is on no board, `fidopt publish` refuses
 it, and the next `fidopt run` runs the case again. The rows' one copy is the Hugging Face dataset
 [fideus-labs/fidopt-results](https://huggingface.co/datasets/fideus-labs/fidopt-results), a Parquet table per task
-(`scores/<task>.parquet`), at the revision `results/published.json` pins: a commit of the repository always gives the
-same boards. A run's rows stay in `results/<machine>/<method>/<dataset>.json`, read over the published ones, until
-`fidopt publish` sends them. The result itself is kept small, for the site's viewer (`docs/results-format.md`): a registration's
+(`scores/<task>.parquet`), and `fideus-labs/fidopt-results-restrictive` for the datasets under non-commercial terms: a
+dataset's rows are in the repository of its licence, as its data is. The boards read their latest revision. A run's
+rows stay in `results/<machine>/<method>/<dataset>.json` on the machine that ran it, read over the published ones,
+until `fidopt publish` sends each to its dataset's repository. The result itself is kept small, for the site's viewer (`docs/results-format.md`): a registration's
 field sampled at most 128 points a side (512 in 2D) as float16, a label map or a synthetic image whole, as a
 multiscale store; nothing on a large dataset.
 
@@ -224,7 +226,7 @@ its cases from a registration dataset's pairs); an image of a test pair is a tes
 development pair a development case, never the reverse.
 
 **A segmentation is scored by structure, by name.** The dataset names its labels; the method writes its own
-labels and their names; the two meet through `datasets/structures.json` (one name for `oesophagus` and
+labels and their names; the two meet through `fidopt/structures.json` (one name for `oesophagus` and
 `esophagus`; `kidneys` made of `kidney_left` and `kidney_right`, `lungs` of `lung_left` and `lung_right`). Dice, HD95 and the surface Dice (at the descriptor's
 `truth.tolerance_mm`, one for all or one a structure, 1 mm unless it says otherwise) are computed for every structure the dataset names, with
 KonfAI's criteria as for registration. A structure the case's truth holds and the method
@@ -240,7 +242,7 @@ would otherwise help the line. A failed case is an empty map.
 **A synthesis is scored inside the body.** The synthetic image against the real image of the target modality,
 where the dataset's mask (or the real image's body) is: the mean absolute error in the target's units, the PSNR and
 the SSIM at the descriptor's dynamic range, with KonfAI's criteria. How the real image was brought onto the source
-image's grid is the dataset's own business, and is not described here (a method could learn it). No image stands in
+image's grid is the dataset's own: its transforms are kept beside its descriptor (`<name>/transforms/`). No image stands in
 for a failed case: the line is incomplete, shown and not ranked, until the case is produced. On every synthesis,
 `identity`, the source as given in its own units (of a source of several sequences, the first), is the floor a method
 has to beat, across modalities too: a CBCT as it is against its CT, an MR against a CT. Unlike the zero field, it is
@@ -250,13 +252,13 @@ and the Dice and HD95 of its structures are shown beside the line, never ranked,
 reading of the real image.
 
 **Parity with Learn2Reg.** `fidopt table --parity` compares the zero field on each `L2R_*` dataset with the
-organisers' own zero-displacement submission (`datasets/<name>/official_zero.json`). Every listed metric matches
+organisers' own zero-displacement submission (`<name>/official_zero.json` in the dataset's folder). Every listed metric matches
 within 1e-4 but HD95, which KonfAI computes its own way (above) and the check leaves out. Two leaderboards cannot be
 fully reproduced from public data, as their descriptors state: ThoraxCBCT scores 15 labels, of which 13 are public,
 and NLST scores landmarks that were not released (the public keypoint TRE is reproduced).
 
-**Next to the challenge's table.** `datasets/<name>/published.json` holds the rows the organisers published, with
-their source. They come from the hidden test set, not the validation pairs scored here, and from entries tuned on the
+**Next to the challenge's table.** `<name>/published.json`, in the dataset's folder, holds the rows the organisers
+published, with their source. They come from the hidden test set, not the validation pairs scored here, and from entries tuned on the
 task. The website shows them under the leaderboard as the level of the challenge, never ranked with it.
 
 ## 4. How methods run
@@ -285,8 +287,8 @@ and Demons take the mean of its components), one whose tool reads several passes
 itself, NiftyReg registers them as the channels of one image), and its description says so.
 
 **One job at a time.** A GPU method runs alone on its GPU; CPU methods run on a stated number of threads
-(`results/<machine>/machine.json`). A machine's rows are written to its folder of `results/`: the one whose `machine.json`
-lists the host in `"hostnames"`, unless `$FIDOPT_MACHINE` or `--machine` names another. A method that runs out of
+(its card, `<machine>/machine.json` of the scores). A machine's rows are written to its folder of `results/`, named
+by `--machine`, else `$FIDOPT_MACHINE`, else the hostname. A method that runs out of
 GPU memory fails the case, never falls back to the CPU; the voxel budgets of corrField, ConvexAdam and anatomix
 (below) are sized for 24 GB GPUs.
 
@@ -316,7 +318,7 @@ LungCT validation pairs:
 
 The validation pairs start further apart than the test pairs (14.6 mm against 10.2). On the NLST validation pairs,
 `corrfield@l2r` lands on the task's public keypoints within 0.006 mm: those keypoints are that baseline's own output,
-which is why no TRE on them counts for corrField (`results/notes.json`).
+which is why no TRE on them counts for corrField (`notes.json` of the scores).
 
 Not reproduced: the ConvexAdam entries on OASIS, Hippocampus and AbdomenCTCT register the output of segmentation
 networks trained on the task's labels, which are not published, and its AbdomenMRCT script runs on the authors' own
@@ -409,7 +411,8 @@ DINO-Reg is not run: its repository has no licence.
   Apache-2.0, BSD, ISC, Zlib, CC0 or Unlicense. A method under another licence (non-commercial, share-alike,
   copyleft, custom), or none declared (an app run bare, `konfai_app@<App>`, whose licence its runner does not vouch
   for), is run and shown after the ranked lines, under its licence, ranked nowhere.
-- **A track's leaderboard** (`datasets/tracks.json`) ranks the methods ranked on every dataset of the track by their
+- **A track's leaderboard** (defined in the descriptors of the datasets it ranks, `"tracks"`, the same in each)
+  ranks the methods ranked on every dataset of the track by their
   mean place, a method's place on a dataset being one more than the number of lines ranked above it. There is no ranking across tracks, and a track names its task (`"task"`, registration unless it says
   otherwise). Tracks marked `"truth": "automatic"` hold datasets whose labels come from a network, and are shown
   apart; so is a track marked `"apart"` with its reason (`"four point pairs a pair, from two blocks"`), its truth
@@ -427,7 +430,7 @@ DINO-Reg is not run: its repository has no licence.
   pull the uptake onto the CT's structures (AutoPETCT).
 - **Off the leaderboards.** A method whose `method.json` sets `"board": false` is run and its rows are kept, but it
   is not shown. IMPACT-Reg is in that case while its presets are being retuned: the leaderboards hold the baselines.
-- **Notes** (`results/notes.json`) flag a result that needs a look, or remove a metric from a line when its ground
+- **Notes** (`notes.json`, at the root of `fideus-labs/fidopt-results`) flag a result that needs a look, or remove a metric from a line when its ground
   truth is the method's own output.
 - **Time is not ranked yet.** The rows come from machines that were not timing references, so times compare within
   one machine only. A timing table needs every method on one idle reference machine.

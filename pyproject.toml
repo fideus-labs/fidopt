@@ -52,7 +52,7 @@ fidopt = "fidopt.cli:main"
 packages = ["fidopt"]
 
 [tool.setuptools.package-data]
-fidopt = ["web/*"]
+fidopt = ["web/*", "runners/*/*.sh", "*.json"]
 
 # The development environment, locked in pixi.lock: `pixi run test`, `pixi run serve`, `pixi run docs`. Its pins are
 # the versions the published rows were scored with; [project] keeps ranges, for `pip install`.
