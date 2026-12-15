@@ -351,10 +351,12 @@ const pages = {
           "Failures, and results worse than doing nothing, are shown, not hidden."])}
           <p><a href="${DOCS("protocol")}" rel="noopener">The rules in full</a> · <a href="#/contribute">Bring a method</a></p></div></section>
       <section class="two"><div><h2>Who keeps it</h2>
-          <p>The benchmark is developed by Valentin Boussot at Fideus Labs.</p>
+          <p>The benchmark is developed by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>.</p>
+          <p>The code is released under the Apache 2.0 licence; each dataset and each method keeps its own, named on its page. fidopt stands on the work of the teams who released them, and on the Learn2Reg organisers' evaluation code.</p>
           <p class="small">Preview, fidopt ${esc(D.version)}, generated on ${esc(D.generated)}. The results can still change; the repository opens with the paper that describes the benchmark.</p></div>
-        <div><h2>A stated interest</h2>
-          <p>The maintainers also develop IMPACT-Reg, one of the methods on the leaderboards. This is why the datasets, the scoring, the apps and every result are meant to be public and reproducible by anyone, and why outside submissions are scored by the same code.</p></div></section></div>`;
+        <div><h2>Get in touch</h2>
+          <p>Spotted a problem? <a href="${LINKS.code}/issues" rel="noopener">Open an issue</a>: every number can be traced back, so every number can be questioned.</p>
+          <p>Wrote one of these methods? Its page links to the app that runs it. If it differs from how you would run it, tell us: we want every baseline at its best.</p></div></section></div>`;
   },
 
   missing: () => banner("", "Nothing here", `<a href="#/">Back to the start.</a>`),

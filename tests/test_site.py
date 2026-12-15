@@ -390,6 +390,7 @@ def test_the_about_page_leaves_the_rules_to_the_documentation(drawn_data):
     about = site.drawn(drawn_data, ["about"])["about"]
     assert '<a href="https://docs.fidopt.io/protocol.html" rel="noopener">The rules in full</a>' in about
     assert "protocol" not in json.loads(drawn_data) and "<pre>" not in about
+    assert "Valentin Boussot and Matt McCormick" in about and 'href="https://github.com/fideus-labs/fidopt/issues"' in about
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
