@@ -219,20 +219,20 @@ moves to the new version once rows are scored against it. Nothing changes before
 
 ### What is brought
 
-A method or a dataset is brought as an issue on this repository, labelled `brought` and `method` or `dataset`: opened
-with the repository's templates ("Bring a method", "Bring a dataset", which the site's "Contribute" and "Submit" pages
-link). From there everything is decided on GitHub, by who maintains the repository: the site holds no maintainer's
-list and no decision of its own.
+A method or a dataset is brought as a pull request on Hugging Face: a method on the apps repository of its task
+(above), a dataset on the corpus repository of its licence (below). The site's "Contribute" and "Submit" pages lead
+there. Everything is decided on Hugging Face, by who maintains the repository: the site holds no maintainer's list and
+no decision of its own.
 
-1. **Brought.** The issue is open. Nothing runs yet.
-2. **Unofficial**, the label `unofficial`. A maintainer has read what was brought and checked that it runs: for a
+1. **Brought.** The pull request is open. Nothing runs yet.
+2. **Unofficial.** A maintainer has read what was brought and checked that it runs: for a
    method, its `method.json` with `"unofficial": true`, `fidopt check METHOD`, then `fidopt run` on the datasets it
    applies to and `fidopt publish`; for a dataset, its descriptor with `"unofficial": true` and `fidopt build`. Its
    results are on the site, tagged unofficial: a method's lines follow the ranked ones and are ranked nowhere, a
    dataset is ranked on the research board only. A method is somebody else's code: it is read before it is run, and
    run as every method is, without network and without the annotations.
-3. **Accepted**, the label `accepted`. `"unofficial"` leaves the file: the method is ranked, the dataset joins the
-   official board when its licence admits it. An issue closed without that label is **rejected**, and says why.
+3. **Accepted.** `"unofficial"` leaves the file: the method is ranked, the dataset joins the official board when its
+   licence admits it. A pull request closed unmerged is **rejected**, and says why.
 
 ## Score results computed elsewhere
 

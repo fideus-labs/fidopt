@@ -33,13 +33,14 @@ async function record(path) {
   return (await reply.text()).split("\n").flatMap(line => { try { return line.trim() ? [JSON.parse(line)] : []; } catch { return []; } });
 }
 // The one page for contributing (#/contribute): the ways in; how what is brought becomes ranked; FidLab; where the
-// details are. A method or a dataset comes through an issue on the repository (.github/ISSUE_TEMPLATE).
-const ISSUE = kind => `${LINKS.code}/issues/new?template=${kind}.yml`;
+// details are. A method or a dataset comes as a pull request on Hugging Face: a method on its task's apps repository, a
+// dataset on the corpus repository of its licence; the documentation says how to open one (BRING).
 const DOCS = (page, part = "") => `${LINKS.docs}${page}.html${part && `#${part}`}`;
-const WAYS = [["Bring a method", "A KonfAI app that runs its authors' code at a fixed version: name it in an issue, with its code, its licence and its paper.",
-    `<a class="btn primary" href="${ISSUE("method")}" rel="noopener">Open an issue</a>`],
-  ["Bring a dataset", "Images anyone can get, with what checks a result and a licence that lets others use it: name it in an issue.",
-    `<a class="btn primary" href="${ISSUE("dataset")}" rel="noopener">Open an issue</a>`],
+const BRING = {method: DOCS("contributing", "add-a-method"), dataset: DOCS("contributing", "on-hugging-face")};
+const WAYS = [["Bring a method", "A KonfAI app that runs its authors' code at a fixed version: a pull request on the apps repository of its task on Hugging Face, with its licence and its paper.",
+    `<a class="btn primary" href="${BRING.method}" rel="noopener">Open a pull request</a>`],
+  ["Bring a dataset", "Images anyone can get, with what checks a result and a licence that lets others use it: a pull request on the corpus on Hugging Face.",
+    `<a class="btn primary" href="${BRING.dataset}" rel="noopener">Open a pull request</a>`],
   ["Audit a truth", "KonfAI Scout, a vision model, flags where a dataset's truth looks wrong. Say whether it is right, then correct the truth: at the bottom of the dataset's page.",
     `<a class="btn" href="#/contribute/audit">Truths to audit</a>`]];
 // The truths to audit, on #/contribute: the datasets where Scout blames the truth, the most flagged first, then those
@@ -61,10 +62,10 @@ pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(pa
       <p class="small"><a href="#/submit">What to send</a> with a method or a dataset, and how it is scored.</p></section>
     <section id="audit"><h2>Truths to audit <span class="dim">Where KonfAI Scout flags the truth, the most flagged first, then the challenges' datasets.</span></h2>${audits()}
       <p class="small">Every dataset's page ends with its truth, these and the others: its versions, Scout's remarks to judge, the cases to correct first and the corrections proposed. An accepted correction makes a new version of the truth, and the leaderboard moves to it once the methods are scored on it.</p></section>
-    <section><h2>From an issue to the leaderboards <span class="dim">Everything is decided on GitHub, by who maintains the repository.</span></h2><div class="steps">
-        <div><b>1 · Brought</b><h3>The issue is open</h3><p>Nothing runs yet. The maintainers read what was brought: the licence of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
+    <section><h2>From a pull request to the leaderboards <span class="dim">Everything is decided on Hugging Face, by who maintains the repository.</span></h2><div class="steps">
+        <div><b>1 · Brought</b><h3>The pull request is open</h3><p>Nothing runs yet. The maintainers read what was brought: the licence of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
         <div><b>2 · Unofficial</b><h3>Checked to run</h3><p>A method is run as every method is, without network and without the annotations. Its results show on the site tagged unofficial, ranked nowhere official.</p></div>
-        <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its licence admits it. An issue closed without that says why.</p></div></div></section>
+        <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its licence admits it. A pull request closed unmerged says why.</p></div></div></section>
     <section id="fidlab"><div class="two"><div><h2>FidLab <span class="dim">FidLab closes the loop.</span></h2>
         <p>FidLab is an agentic research lab: an agent develops, tunes and reproduces methods under walls it cannot cross. fidopt judges its methods like any other: a pull request adds one, and fidopt runs it on the same test cases and ranks it by the same rules.</p></div>
       <div><h3>The walls</h3>${list(WALLS.map(w => w[0].toUpperCase() + w.slice(1) + "."))}</div></div>

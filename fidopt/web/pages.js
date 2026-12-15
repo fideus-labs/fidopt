@@ -173,7 +173,7 @@ const pages = {
         <div class="tasks">${Object.keys(TASKS).map(taskCard).join("")}</div></section>
       <section><div class="head"><h2>Some of the datasets <span class="dim">The first test case of each, its annotations in colour.</span></h2><a href="#/datasets">All ${sets.length} datasets</a></div>
         <div class="gallery">${(tiles.length ? tiles : ORDER).slice(0, 4).map(setCard).join("")}</div></section>
-      <section class="closing"><h2>Put your method on the board <span class="dim">Bring it through an issue: scored by the same code, on the same cases as every other.</span></h2>
+      <section class="closing"><h2>Put your method on the board <span class="dim">Bring it as a pull request on Hugging Face: scored by the same code, on the same cases as every other.</span></h2>
         <div class="actions"><a class="btn primary" href="#/contribute">Contribute</a><a class="btn" href="${LINKS.docs}">Read the documentation</a></div></section></div>`;
   },
 
@@ -300,10 +300,10 @@ const pages = {
           <div><h3>A method</h3><p>Results you computed, a KonfAI app, or a container: scored by the same code, on the same cases as every other method.</p><a class="btn primary" href="#/submit/method">Submit a method</a></div>
           <div><h3>A dataset</h3><p>Images anyone can get, with what checks a result and a licence that lets others use it: methods are then ranked on it.</p><a class="btn primary" href="#/submit/dataset">Propose a dataset</a></div>
           <div><h3>A correction</h3><p>A truth a method is scored against, where it is wrong: said in a few words, sent as a file, or drawn again, at the bottom of its dataset's page.</p><a class="btn" href="#/contribute/audit">Truths to audit</a></div>
-        </div></section><section><p class="small">A method or a dataset is brought as an issue on the benchmark's repository, and decided there: <a href="#/contribute">from an issue to the leaderboards</a>.</p></section></div>`;
-    // brought as an issue on the repository, from its template (scout.js, ISSUE)
-    const bring = kind => `<section><h2>Bring it <span class="dim">Name it in an issue on the benchmark's repository: the maintainers decide there.</span></h2>`
-      + `<div class="actions"><a class="btn primary" href="${ISSUE(kind)}" rel="noopener">Open an issue</a></div></section>`;
+        </div></section><section><p class="small">A method or a dataset is brought as a pull request on Hugging Face, and decided there: <a href="#/contribute">from a issue to the leaderboards</a>.</p></section></div>`;
+    // brought as a pull request on Hugging Face (scout.js, BRING)
+    const bring = kind => `<section><h2>Bring it <span class="dim">Open a pull request on Hugging Face: the maintainers decide there.</span></h2>`
+      + `<div class="actions"><a class="btn primary" href="${BRING[kind]}" rel="noopener">Open a pull request</a></div></section>`;
     const tabs = `<nav class="tabs" aria-label="What to submit">${[["method", "A method"], ["dataset", "A dataset"]].map(([to, text]) =>
       `<a href="#/submit/${to}"${what === to ? ` aria-current="page"` : ""}>${text}</a>`).join("")}</nav>`;
     if (what === "dataset") return banner("", "Propose a dataset", "A dataset is what methods are ranked on: its images, what results are checked against, and a licence that lets others use it.", tabs)
