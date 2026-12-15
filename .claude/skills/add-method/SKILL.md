@@ -80,7 +80,7 @@ the truth: such a method is "prompted" and does not enter the boards).
 
 A row records the build of its case (`built`): after a dataset is rebuilt, `fidopt run` runs its cases again by
 itself, and so it does for a row without the key. A campaign of every method on every dataset, on a machine of its
-own, is `campaign/` (its README): local to the machines that run it, with the adapters, in <private>
+own, is `campaign/` (its README): local to the machines that run it, with the adapters, outside the repository.
 
 ## Finish
 

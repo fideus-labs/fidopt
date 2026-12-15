@@ -3,7 +3,7 @@ __pycache__/
 .venv/
 # what this machine ran and did not publish yet (fidopt/published.py: the scores' one copy is on Hugging Face)
 /results/
-# local only, kept in <private> where the campaign runs: the campaign's scripts and the roadmap
+# local only, kept on the machines where the campaign runs: the campaign's scripts and the roadmap
 /campaign/
 /ROADMAP.md
 # the environment runners/konfai_app/setup.sh makes for the apps

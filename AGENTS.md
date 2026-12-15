@@ -28,7 +28,7 @@ evaluation.
 - The apps on Hugging Face, `fideus-labs/fidopt-registration`, `fidopt-segmentation`, `fidopt-synthesis`, and each
   method's `methods/<name>/method.json` there, with the screening of published methods (`methods/screening.json`).
 - `fidopt/`, `evaluation/` — the tasks, the contracts, the scorer, the tables, the site; `tests/`; `campaign/`
-  (local, not in the repository: <private> holds it, with the reference adapters and the roadmap).
+  (local, not in the repository: the machines that run it keep it, with the reference adapters and the roadmap).
   Skill: `score-and-boards`.
 - `fidopt/structures.json` — the vocabulary of structures (the corpus agent names labels with it, and asks for
   a name it lacks).
