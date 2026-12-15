@@ -1,0 +1,56 @@
+name: publish
+
+# A tag v<version> publishes that version of the package to PyPI.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install build && python -m build
+      # nothing is sent unless the tag is the version of pyproject.toml, the wheel holds the files the code reads beside
+      # itself, and every dependency is a released version: PyPI takes none by address
+      - name: Check the wheel
+        run: |
+          python - <<'PY'
+          import glob, os, sys, zipfile
+          wheel = zipfile.ZipFile(glob.glob("dist/*.whl")[0])
+          names, tag = set(wheel.namelist()), os.environ["GITHUB_REF_NAME"]
+          metadata = wheel.read(next(n for n in names if n.endswith(".dist-info/METADATA"))).decode().splitlines()
+          version = next(line.split(": ")[1] for line in metadata if line.startswith("Version: "))
+          read = {"fidopt/evaluation/registration.yml", "fidopt/evaluation/segmentation.yml", "fidopt/evaluation/synthesis.yml",
+                  "fidopt/structures.json", "fidopt/web/index.html", "fidopt/web/logo.svg", "fidopt/runners/konfai_app/setup.sh"}
+          flaws = [f"the tag {tag} is not v{version}, the version of pyproject.toml"] * (tag != f"v{version}")
+          flaws += [f"{name} is not in the wheel" for name in sorted(read - names)]
+          flaws += [f"a dependency by address: {line}" for line in metadata if line.startswith("Requires-Dist:") and " @ " in line]
+          sys.exit("\n".join(flaws) or 0)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dist
+          path: dist/*
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    # PyPI trusts this workflow in this environment (a trusted publisher): no token is stored
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # release/v1

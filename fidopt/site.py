@@ -41,7 +41,7 @@ from pathlib import Path
 from string import Template
 
 from . import __version__, published, tables, truth
-from .corpus import REPOSITORY, admitted, apart_reason, common, datasets, descriptor, folder, results, slug, task, tracks, unslug
+from .corpus import admitted, apart_reason, common, datasets, descriptor, folder, results, slug, task, tracks, unslug
 from .run import applies, method_info, methods, split
 
 ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr", "ssim", "seg_dice", "seg_hd95", "seconds", "labels_lost", "error",
@@ -403,7 +403,6 @@ def build(out: Path, assist: str | None = None) -> Path:
                                                for r in ["", *(f"{r}/" for r in written)]) + "</urlset>\n")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
     (out / "llms.txt").write_text(llms(content, sections))
-    shutil.copy(WEB / "style.css", out / "style.css")
-    for logo in ("logo.svg", "logo-light.svg", "logo-dark.svg"):
-        shutil.copy(REPOSITORY / "docs" / logo, out / logo)
+    for name in ("style.css", "logo.svg", "logo-light.svg", "logo-dark.svg"):
+        shutil.copy(WEB / name, out / name)
     return out / "index.html"

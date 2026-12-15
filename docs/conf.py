@@ -22,7 +22,7 @@ smartquotes = False  # an option's two hyphens and a JSON example's quotes stay 
 suppress_warnings = ["myst.xref_missing", "myst.header"]
 
 html_theme = "shibuya"
-html_static_path = ["logo-light.svg", "logo-dark.svg"]  # the logo with its name, for each theme
+html_static_path = ["../fidopt/web/logo-light.svg", "../fidopt/web/logo-dark.svg"]  # the logo with its name, for each theme
 html_title = project
 html_theme_options = {
     "light_logo": "_static/logo-light.svg",

@@ -162,9 +162,9 @@ def root() -> Path:
 
 
 def results() -> Path:
-    """Where rows are written and read before they are published: results/ beside the code (never committed), unless
+    """Where rows are written and read before they are published: results/ of the current folder, unless
     FIDOPT_RESULTS names another folder (tuning writes its rows apart, never among the benchmark's)."""
-    return Path(os.environ.get("FIDOPT_RESULTS", REPOSITORY / "results"))
+    return Path(os.environ.get("FIDOPT_RESULTS", "results"))
 
 
 def datasets() -> list[str]:

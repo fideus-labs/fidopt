@@ -27,11 +27,11 @@ import numpy as np
 import SimpleITK as sitk
 import yaml
 
-from . import large, store
-from .corpus import REPOSITORY, Case, descriptor
+from .. import large, store
+from ..corpus import Case, descriptor
 
 #: The evaluation of each task, as KonfAI's evaluator runs it: ``evaluation/<task>.yml``.
-EVALUATIONS = REPOSITORY / "evaluation"
+EVALUATIONS = Path(__file__).parent
 #: The labels scored on a dataset, per label set: the descriptor's, or every label its fixed maps hold.
 _LABELS: dict[tuple, list[int]] = {}
 
@@ -390,7 +390,7 @@ def evaluate_synthesis(dataset: str, outputs: dict[Case, Path], gpu: str = "cpu"
 
 def evaluate(dataset: str, outputs: dict[Case, Path], gpu: str = "cpu") -> tuple[dict[str, dict], str]:
     """The rows of these cases' outputs, by the dataset's task."""
-    from .tasks import of  # here, not at the top: tasks binds this module's routes
+    from ..tasks import of  # here, not at the top: tasks binds this module's routes
 
     return of(descriptor(dataset)).evaluate(dataset, outputs, gpu)
 

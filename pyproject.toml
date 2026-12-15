@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,8 +8,8 @@ version = "0.1.0"
 description = "fidopt: tune your biomedical image registration, segmentation and synthesis method, or find the very best analysis method for your datasets"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "Apache-2.0" }
-authors = [{ name = "Valentin Boussot" }]
+license = "Apache-2.0"
+authors = [{ name = "Valentin Boussot" }, { name = "Matt McCormick" }]
 dependencies = [
     "numpy",
     "PyYAML",
@@ -20,7 +20,7 @@ dependencies = [
     "dask[array]",
     "ngff-zarr",
     "zarr>=3",
-    # the evaluator: KonfAI with the criteria of evaluation/*.yml (HD95, JacobianLogStd and JacobianFolding within a mask), at
+    # the evaluator: KonfAI with the criteria of fidopt/evaluation/*.yml (HD95, JacobianLogStd and JacobianFolding within a mask), at
     # the commit of main that 1.9.1 will release
     "konfai[imaging] @ git+https://github.com/fideus-labs/KonfAI@adf40b98f8ec245efcc8eb65ac56550e575d1095",
     # the inference stage of a synthesis's geometry (KonfAIInference): konfai-apps, at konfai's commit, pinned in
@@ -41,14 +41,20 @@ dependencies = [
 prepare = ["nibabel", "openpyxl", "py7zr<1", "libarchive-c", "unrar-cffi", "vtk", "pygff", "tifffile", "imagecodecs",
            "czifile", "rasterio", "pyproj"]
 
+[project.urls]
+Homepage = "https://fidopt.io"
+Documentation = "https://docs.fidopt.io"
+Repository = "https://github.com/fideus-labs/fidopt"
+
 [project.scripts]
 fidopt = "fidopt.cli:main"
 
 [tool.setuptools]
-packages = ["fidopt"]
+packages = ["fidopt", "fidopt.evaluation"]
 
 [tool.setuptools.package-data]
 fidopt = ["web/*", "runners/*/*.sh", "*.json"]
+"fidopt.evaluation" = ["*.yml"]
 
 # The development environment, locked in pixi.lock: `pixi run test`, `pixi run serve`, `pixi run docs`. Its pins are
 # the versions the published rows were scored with; [project] keeps ranges, for `pip install`.

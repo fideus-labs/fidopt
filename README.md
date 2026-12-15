@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.svg" width="180" alt="fidopt logo">
+  <img src="https://fidopt.io/logo.svg" width="180" alt="fidopt logo">
 </p>
 
 <h1 align="center">fidopt</h1>
@@ -177,16 +177,17 @@ pixi run serve
 ```
 
 Already have results? `fidopt score my_method L2R_ThoraxCBCT --dev --outputs /path/to/fields` scores them on the
-development cases: fields, label maps or synthetic images, one file a case ([Evaluate your method](docs/evaluate.md)).
-The rules behind every number are in [PROTOCOL.md](PROTOCOL.md).
+development cases: fields, label maps or synthetic images, one file a case
+([Evaluate your method](https://docs.fidopt.io/evaluate.html)). The rules behind every number are in
+[the protocol](https://docs.fidopt.io/protocol.html).
 
 ## Get involved
 
 - **Bring your method.** Ported to a KonfAI app and checked by one command, it runs on every leaderboard it
-  applies to. See [Add a method](docs/add-method.md).
+  applies to. See [Add a method](https://docs.fidopt.io/add-method.html).
 - **Bring a dataset.** A public dataset with a ground truth people made is welcome, especially for anatomies and
   modalities the corpus lacks: a pull request on the corpus repository of its licence on Hugging Face
-  ([Add a dataset](docs/add-dataset.md)).
+  ([Add a dataset](https://docs.fidopt.io/add-dataset.html)).
 - **Wrote one of these methods?** Check how we run it in its app's `app.json` and `model.py` on Hugging Face.
   If it differs from how you would run it, tell us: we want every baseline at its best.
 - **Spotted a problem?** Open an issue. Every number can be traced back, so every number can be questioned.

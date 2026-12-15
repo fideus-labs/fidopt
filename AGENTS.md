@@ -26,7 +26,7 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
 - The apps on Hugging Face, `fideus-labs/fidopt-registration`, `fidopt-segmentation`, `fidopt-synthesis`: a method is
   an app, named as konfai-apps names it, and its `app.json` says what the benchmark must know of it. At the root of each, `apps.json` names the apps kept in other repositories, and `methods/screening.json` is the
   screening of published methods.
-- `fidopt/`, `evaluation/` — the tasks, the contracts, the scorer, the tables, the site; `tests/`; `campaign/`
+- `fidopt/` — the tasks, the contracts, the scorer, the tables, the site; `tests/`; `campaign/`
   (local, not in the repository: the machines that run it keep it).
   Skill: `score-and-boards`.
 - `fidopt/structures.json` — the vocabulary of structures a dataset names its labels with; a name it lacks is added
@@ -44,6 +44,8 @@ case — is written in `docs/` or `PROTOCOL.md` before anything relies on it.
 - Commits: Conventional Commits, signed (`-S`) as Valentin Boussot <valentin@fideus.io> or Matt McCormick <matt@fideus.io>. A commit an agent writes
   ends with its co-author trailer (`Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` for Claude), and the description of a pull request it
   opens ends with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`, or its own. Push `main` when Valentin or Matt says so.
+- A release: the new `version` of `pyproject.toml` on `main`, then the tag `v<version>` on that commit; `publish.yml`
+  builds it and sends it to PyPI. Tag when Valentin or Matt says so.
 - Tools' own folders (`.serena/`, `.venv`) stay out of the repository.
 
 ## Writing

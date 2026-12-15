@@ -8,7 +8,7 @@
 | `FIDOPT_DEV` | the development cases (`fidopt get`, `--dev`), and their rows under `results/` |
 | `FIDOPT_TRAIN` | the cases a method may train on (`--train`) |
 | `FIDOPT_WORK` | scratch: downloads being prepared, a run's outputs and logs, the evaluation's workspace; the system's temporary folder unless set, often too small for 3D datasets |
-| `FIDOPT_RESULTS` | the rows `fidopt run` writes, `results/` of the repository unless set |
+| `FIDOPT_RESULTS` | the rows `fidopt run` writes, `results/` of the current folder unless set |
 | `FIDOPT_MACHINE` | the machine a run's rows are filed under, `results/<machine>/`; the hostname unless set |
 | `FIDOPT_DATASETS` | folders holding local copies of corpus folders (a dataset being added or changed), separated like `PATH`; they win over Hugging Face |
 | `FIDOPT_ANTS` | an ANTs release folder (`bin/`, `lib/`), for the builds whose start ANTs computes |

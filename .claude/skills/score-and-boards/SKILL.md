@@ -7,7 +7,7 @@ description: Change how fidopt scores registration, segmentation or synthesis, o
 
 fidopt has three parts. **Corpus**: the datasets, their licences, truth and split (`add-dataset`).
 **Methods**: porting and admitting a method (`konfai-port` in KonfAI, `add-method`, `verify-method`). **Evaluation and boards**: this skill.
-It owns `fidopt/` (except what `add-dataset` names), `evaluation/` (with the tracks' definitions), `tests/`, `fidopt/runners/`, README, PROTOCOL,
+It owns `fidopt/` (except what `add-dataset` names), the evaluations and the tracks' definitions in it, `tests/`, `fidopt/runners/`, README, PROTOCOL,
 CONTRIBUTING, `docs/` and the site. It never edits the corpus repositories or the published
 scores (`fidopt/published.py`, their one copy on Hugging Face): rescoring rows is the corpus's work (`add-dataset`).
 
@@ -17,7 +17,7 @@ PROTOCOL.md section 3 (scoring) and 5 (leaderboards) are the reference; this ski
 
 1. `fidopt run` (or `score`) stages each case for KonfAI: the method's output and the truth under group
    names (`evaluation.stage`, `stage_segmentation`, `stage_synthesis`).
-2. KonfAI's evaluator runs `evaluation/<task>.yml`. Its blocks (`streamed` in patches, `whole` on whole images,
+2. KonfAI's evaluator runs `fidopt/evaluation/<task>.yml`. Its blocks (`streamed` in patches, `whole` on whole images,
    `groups` for derived images) name each criterion and its settings; `${labels}`, `${tolerance_mm}`, `${mask}`,
    `${dynamic_range}` are filled per dataset (`evaluation.configuration`). A criterion used twice takes an
    occurrence key (`TRE#2`, `SurfaceDice#2`).
@@ -34,8 +34,8 @@ merged commit in `pyproject.toml` for `konfai` and `konfai-apps` together, and r
 
 1. The KonfAI criterion, with its tests and its row in KonfAI's `docs/source/reference/components/losses-metrics.md`. KonfAI's commits are
    Conventional, imperative, under 72 characters; its pre-commit runs ruff, mypy and bandit.
-2. `evaluation/<task>.yml`: the criterion where it belongs, streamed when it can be cut into patches.
-3. `evaluation.py`: its key in `_KEYS` or in the rows function of its task.
+2. `fidopt/evaluation/<task>.yml`: the criterion where it belongs, streamed when it can be cut into patches.
+3. `fidopt/evaluation/__init__.py`: its key in `_KEYS` or in the rows function of its task.
 4. `tables.METRICS` (title, +1 when higher is better); `tables.MAIN` if it can be a dataset's main measure;
    `tables.SHOWN` instead if it is shown and never ranked. The page's twin is `METRIC` in `fidopt/web/model.js`.
 5. `tests/reference_scorer.py` computes it independently with SimpleITK and NumPy, and `tests/test_contracts.py`

@@ -178,7 +178,7 @@ A wrong sign or axis order gives a plausible wrong score, so the convention is c
 
 ## 3. Scoring
 
-One evaluation for every method, run by KonfAI's evaluator. `evaluation/<task>.yml` holds it, one block per kind of
+One evaluation for every method, run by KonfAI's evaluator. `fidopt/evaluation/<task>.yml` holds it, one block per kind of
 truth; a dataset takes the blocks its truth has, filled with the values of its descriptor, and the file KonfAI
 resolves from them is kept with the rows it scored (`scores/evaluations.parquet`, below). Where
 Learn2Reg defines a metric, it is computed like the organisers' code
@@ -264,7 +264,7 @@ for a failed case: the line is incomplete, shown and not ranked, until the case 
 `identity`, the source as given in its own units (of a source of several sequences, the first), is the floor a method
 has to beat, across modalities too: a CBCT as it is against its CT, an MR against a CT. Unlike the zero field, it is
 ranked. A dataset whose target is a CT may ask
-for the anatomy kept (`truth.geometry`): the segmentation app that `evaluation/synthesis.yml` names segments the
+for the anatomy kept (`truth.geometry`): the segmentation app that `fidopt/evaluation/synthesis.yml` names segments the
 synthetic and the real image,
 and the Dice and HD95 of its structures are shown beside the line, never ranked, the reference being a program's
 reading of the real image.
