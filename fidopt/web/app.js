@@ -194,7 +194,7 @@ document.addEventListener("change", event => {
   ticked(inTask);
 });
 document.addEventListener("click", event => {
-  if (event.target.id === "select-shown") for (const d of shownBy(pick("named"))) PICKED.add(d);
+  if (event.target.id === "select-shown") for (const d of shownBy(pick("named"))) { if (ranked(d).length) PICKED.add(d); }  // a card waiting for a method has no box to tick
   else if (event.target.id === "tray-clear") for (const d of PICKED) { if (SETS[d]?.task === inTask) PICKED.delete(d); }
   else return;
   ticked(inTask);

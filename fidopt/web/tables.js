@@ -149,16 +149,16 @@ const boardLink = path => !path ? "" : `<p class="small">${RESEARCH
   ? `The research board: it also ranks the datasets whose licence does not allow a public leaderboard. <a href="${esc(path)}?official">Official board</a>`
   : `<a href="${esc(path)}?research">Research board</a>: also ranks the datasets whose licence does not allow a public leaderboard.`}</p>`;
 
-// A choice among datasets or methods: one row a facet, each option with the number it would leave; `extra`, a row of
-// another kind after them, `first`, one before.
-function facetRows(choice, facets, link, count, extra = "", first = "") {
+// A choice among datasets or methods: one row a facet, each option with the number it would leave; `first`, a row of
+// another kind before them.
+function facetRows(choice, facets, link, count, first = "") {
   return `<div class="facets">${first}` + Object.entries(facets).map(([f, facet]) => {
     const options = [["all", "All"], ...Object.entries(facet.options)];
     return `<div class="facet"><span>${facet.title}</span><div>` + options.map(([value, text]) => {
       const next = {...choice, [f]: value}, n = count(next), here = choice[f] === value;
       return n || here ? `<a class="chip${here ? " on" : ""}" href="${esc(link(next))}"${here ? ` aria-current="true"` : ""}>${esc(text)}<small>${n}</small></a>` : "";
     }).join("") + `</div></div>`;
-  }).join("") + extra + `</div>`;
+  }).join("") + `</div>`;
 }
 
 // A leaderboard or a dataset at a glance, as a card.

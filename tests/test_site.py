@@ -292,7 +292,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     # those a method is ranked on, then those that wait for one, small; then the kinds of problem over several datasets
     ranked, waiting = task.split('<div class="gallery challenges waiting">')
     assert all(f'data-dataset="{d}"' in ranked for d in ("SetA", "SetB", "SetC")) and 'data-dataset="SetD"' in waiting
-    assert '<li><a href="#/registration/two">Two</a><span>2 datasets · <b>pi</b> leads</span></li>' in task and "Its 2 datasets ranked together" not in task
+    assert '<li><a href="#/registration/two">Two</a><p class="answer"><b>pi</b> leads, with the best mean rank over the 2 datasets.</p></li>' in task and "Its 2 datasets ranked together" not in task
     assert "<table" not in task.split("What has been run")[0]
     assert 'href="#/registration?research">Research board</a>' in task
     # a problem's page: its datasets ranked together
@@ -391,7 +391,10 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data, monkeypatch
     bottom of the screen says how many are ticked and, from two of them, ranks them together on the together page."""
     text = three_a_task(json.loads(drawn_data))
     pages = site.drawn(text, ["registration", "registration/filter/all+all+all+all/registration1", "registration/filter/intra+all+all+all/registration",
-                              "registration/together/registration0+registration2"])
+                              "registration/together/registration0+registration2", "datasets", "methods"])
+    # the datasets and the methods are browsed the same way: the filter in its column, the search first in the datasets'
+    for page, what, first in (("datasets", "datasets", '<label class="facet" data-script><span>Search</span><input id="find"'), ("methods", "methods", '<div class="facet">')):
+        assert f'<div class="browse"><section id="filters"><search aria-label="Filter the {what}"><div class="facets">{first}' in pages[page]
     every, one, some = pages["registration"], pages["registration/filter/all+all+all+all/registration1"], pages["registration/filter/intra+all+all+all/registration"]
     shown = lambda page: re.findall(r'<article class="shot challenge" data-dataset="([^"]+)">', page)
     hidden = lambda page: re.findall(r'<article class="shot challenge" data-dataset="([^"]+)" hidden>', page)
