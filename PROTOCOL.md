@@ -27,7 +27,7 @@ never `truth/`. A label map that is scored is never handed over as a mask.
 nothing else. `fidopt build` writes the cases, and `fidopt verify` compares every file with the checksums recorded
 beside the descriptor. Two results are comparable only on the same checksums.
 
-**One storage format.** Every image, mask and label map is an OME-Zarr store (NGFF 0.5, Zarr v3, sharded, lossless),
+**One storage format.** Every image, mask and label map is an OME-Zarr store (NGFF 0.6, Zarr v3, sharded, lossless),
 named after what it holds (`fixed.ome.zarr`, `truth/fixed_labels.ome.zarr`). Landmarks stay CSV.
 
 - Level 0 is the image as built: its voxels, type and channels untouched, a channel axis first when there are
@@ -35,8 +35,9 @@ named after what it holds (`fixed.ome.zarr`, `truth/fixed_labels.ome.zarr`). Lan
 - Coarser levels halve each axis, down to one chunk (64 voxels a side in 3D, 512 in 2D): the mean of each block for
   an image, the most frequent label for a mask or a label map. They are for viewing; nothing is scored on them,
   except on a large dataset.
-- NGFF 0.5 has scale and translation but no rotation, and half the corpus has axes that are not the world's. The
-  store therefore also keeps the full geometry (direction, origin, spacing) in its `konfai` attribute.
+- The geometry is whole in the format's own terms: each level's spacing and origin, then one transformation to the
+  world that turns the image about its origin, for the half of the corpus whose axes are not the world's. The world's
+  axes are ITK's (LPS). A reader of the format places the image without knowing fidopt.
 
 A store reads back as the image it was written from, voxel for voxel and to the last digit of its geometry: the build
 checks it. Methods are handed NIfTI (section 2).

@@ -147,9 +147,9 @@ subjects shared both ways. It prints nothing when all is well.
 
 ## Storage
 
-`fidopt build` writes every image, mask and label map as one OME-Zarr store (NGFF 0.5, Zarr v3, lossless) and checks
-it reads back as the same image. NGFF 0.5 has no rotation, so the full geometry is also kept in the store's `konfai`
-attribute. Methods are still given NIfTI and return NIfTI.
+`fidopt build` writes every image, mask and label map as one OME-Zarr store (NGFF 0.6, Zarr v3, lossless) and checks
+it reads back as the same image. The image's direction is the store's transformation to the world. Methods are still
+given NIfTI and return NIfTI.
 
 ```
 $FIDOPT_DATA/<dataset>/<case>/
@@ -162,8 +162,8 @@ $FIDOPT_DATA/<dataset>/<case>/
 ```
 
 To read a case outside fidopt, `fidopt.store.read(path)` gives it as a SimpleITK image, its geometry whole. An
-OME-Zarr reader alone gets the voxels and the spacing but not the rotation, which the `konfai` attribute holds: a
-result on that grid is off the case's, and refused. `fidopt build --nifti` writes NIfTI instead of OME-Zarr.
+OME-Zarr reader that ignores the transformation to the world (NGFF 0.6) misses the rotation: a result on that grid is
+off the case's, and refused. `fidopt build --nifti` writes NIfTI instead of OME-Zarr.
 
 ## On Hugging Face
 

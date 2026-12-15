@@ -1,15 +1,15 @@
 """The corpus's OME-Zarr stores, and the images too large for memory (whole slides, light-sheet volumes), read a
 level at a time.
 
-Each image, mask and label map of a case is an OME-Zarr store (NGFF 0.5, Zarr v3, sharded, lossless) named after
+Each image, mask and label map of a case is an OME-Zarr store (NGFF 0.6, Zarr v3, sharded, lossless) named after
 what it holds: fixed.ome.zarr, moving.ome.zarr, fixed_mask.ome.zarr, truth/fixed_labels.ome.zarr. Level 0 holds the
 provider's voxels, type and channels untouched. Each next level halves every axis, rounded up (the last voxel
 repeated), down to one chunk, so that every level covers the whole image: the mean of each block of 2 x 2 (x 2) voxels
 for an image, its most frequent label for a mask or a label map. A channel axis comes first when there are several
 channels. The scale and the translation are the spacing and the origin along the array's axes, in the benchmark's
-unit: mm, or the dataset's. OME-Zarr has no direction cosines: an image whose axes are not the world's keeps its
-direction, with its origin and spacing, in the store's ``konfai`` attribute, as KonfAI writes it and reads it; a store
-without it has the world's axes. store.py reads and writes a whole image this way.
+unit: mm, or the dataset's. The image's direction is the store's intrinsic-to-world transformation (NGFF 0.6, RFC-5):
+a rotation about level 0's first voxel, whose translation is therefore the image's origin, to the last digit. Any reader
+of the format places the image, KonfAI's among them. store.py reads and writes a whole image this way.
 
 A large dataset (``"large": true`` in its descriptor) is one whose images do not fit in memory: built block by block
 here, its array axes the world's.
@@ -74,23 +74,57 @@ def _grid(image) -> Grid:
                 tuple(float(image.translation[d]) for d in axes))
 
 
-def _stated(path) -> dict:
-    """What the store's ``konfai`` attribute states of its geometry (Direction, Origin, Spacing), ``{}`` without one."""
-    from konfai.utils.dataset import Attribute
-    stated = Attribute(zarr.open_group(str(path), mode="r").attrs.get("konfai", {}).get("attributes", {}))
-    return {key: tuple(float(v) for v in stated.get_np_array(key).ravel()) for key in ("Direction", "Origin", "Spacing") if key in stated}
+def _direction(path, n: int) -> np.ndarray:
+    """The direction of a store's ``n`` spatial axes, as ITK's matrix: its intrinsic-to-world transformation's."""
+    found = zarr.open_group(str(path), mode="r").attrs["ome"]["multiscales"][0].get("coordinateTransformations")
+    if not found:
+        if "konfai" in zarr.open_group(str(path), mode="r").attrs:  # read as if on the world's axes, it would be misplaced
+            raise SystemExit(f"{path}: its geometry is in the konfai attribute of an earlier corpus: fetch the dataset again")
+        return np.eye(n)
+    turn = found[0]["transformations"][0]
+    matrix = np.array(turn[turn["type"]], float)  # a rotation, or an affine for axes that are mirrored or not quite orthogonal
+    return matrix[-n:, matrix.shape[0] - n:matrix.shape[0]][::-1, ::-1]
 
 
 def grid(path, level: int = 0) -> Grid:
-    """A level's geometry. A level's translation runs along the array's axes: with a direction, its first voxel sits
-    at the image's origin moved by the direction applied to how far that translation is from level 0's."""
-    levels, stated = _levels(path), _stated(path)
-    found = _grid(levels[level])
-    if "Direction" not in stated:
-        return found
-    n = len(found.size)
-    origin = np.array(stated["Origin"]) + np.array(stated["Direction"]).reshape(n, n) @ (np.array(found.origin) - _grid(levels[0]).origin)
-    return Grid(found.size, found.spacing, tuple(origin.tolist()), stated["Direction"])
+    """A level's geometry. A level's translation runs along the array's axes: its first voxel sits at the image's
+    origin, level 0's translation, moved by the direction applied to how far the level's is from it."""
+    levels = _levels(path)
+    found, first = _grid(levels[level]), _grid(levels[0]).origin
+    direction = _direction(path, len(found.size))
+    origin = np.array(first) + direction @ (np.array(found.origin) - first)
+    return Grid(found.size, found.spacing, tuple(origin.tolist()), tuple(direction.ravel().tolist()))
+
+
+def described(name: str, channels: int, levels: list[str], spacing, origin, direction=None) -> dict:
+    """A store's ``ome`` attribute: its ``levels``, each twice as coarse as the one before, under the geometry given
+    along x, y(, z) (``direction`` row-major, as ITK's; the world's axes by default)."""
+    n = len(spacing)
+    turn = (np.eye(n) if direction is None else np.array(direction, float).reshape(n, n))[::-1, ::-1]  # along z, y, x
+    matrix = np.eye(channels + n)
+    matrix[channels:, channels:] = turn
+    first = np.array([0.0] * channels + [float(o) for o in origin[::-1]])
+    rigid = np.allclose(turn.T @ turn, np.eye(n), atol=1e-10, rtol=0) and np.linalg.det(turn) > 0
+    linear = {"type": "rotation", "rotation": matrix.tolist()} if rigid else \
+        {"type": "affine", "affine": np.column_stack((matrix, np.zeros(channels + n))).tolist()}
+    axes = [{"name": "c", "type": "channel"}] * channels + [{"name": d, "type": "space"} for d in "zyx"[3 - n:]]
+    # the world's axes are ITK's (LPS): what each one points to, for a volume; a plane has no anatomy to name
+    towards = {"z": "inferior-to-superior", "y": "anterior-to-posterior", "x": "right-to-left"} if n == 3 else {}
+    world = [{**a, "orientation": {"type": "anatomical", "value": towards[a["name"]]}} if a["name"] in towards else a for a in axes]
+    datasets = []
+    for k, level in enumerate(levels):
+        factor = 2 ** k
+        datasets.append({"path": level, "coordinateTransformations": [{
+            "type": "sequence", "input": {"path": level}, "output": {"name": "intrinsic"}, "transformations": [
+                {"type": "scale", "scale": [1.0] * channels + [float(s) * factor for s in spacing[::-1]]},
+                # the centre of a level's first voxel, (factor - 1) / 2 voxels of level 0 in
+                {"type": "translation", "translation": [0.0] * channels + [float(o + (factor - 1) * s / 2) for o, s in zip(origin[::-1], spacing[::-1])]}]}]})
+    return {"version": "0.6", "multiscales": [{
+        "name": name, "datasets": datasets,
+        "coordinateSystems": [{"name": "intrinsic", "axes": axes}, {"name": "world", "axes": world}],
+        "coordinateTransformations": [{
+            "type": "sequence", "name": "intrinsic_to_world", "input": {"name": "intrinsic"}, "output": {"name": "world"},
+            "transformations": [linear, {"type": "translation", "translation": (first - matrix @ first).tolist()}]}]}]}
 
 
 def level(path, voxels: float, side: float = np.inf) -> int:
@@ -121,38 +155,29 @@ def _mean(array: da.Array, axes: dict) -> da.Array:
 
 def write(array: da.Array, path: Path, spacing, origin, labels: bool = False, direction=None) -> None:
     """``array`` ((c,) (z,) y, x: a channel axis first when there are several) as a multiscale OME-Zarr store, its
-    spacing and origin along x, y(, z); each level computed block by block from the one written before it. With a
-    ``direction`` (row-major, as ITK's), the store states its geometry in its ``konfai`` attribute too."""
+    spacing, origin and ``direction`` (row-major, as ITK's; the world's axes by default) along x, y(, z); each level
+    computed block by block from the one written before it."""
     from ngff_zarr.methods._dask import _mode  # the most frequent label of a block, ngff-zarr's own
 
     n = len(spacing)
     channels, (chunk, shard) = array.ndim - n, CHUNKS[n]
     dims = ("c",) * channels + ("z", "y", "x")[3 - n:]
     root = zarr.open_group(str(path), mode="w", zarr_format=3)
-    datasets, factor = [], 1
+    levels = []
     while True:
-        name = str(len(datasets))
+        name = str(len(levels))
         stored = root.create_array(name, shape=array.shape, dtype=array.dtype, chunks=array.shape[:channels] + (chunk,) * n,
                                    shards=array.shape[:channels] + (shard,) * n, compressors=CODEC,
                                    dimension_names=dims, fill_value=0)
         with dask.config.set(scheduler="threads", num_workers=WORKERS):
             da.store(array.rechunk(stored.shards), stored, lock=False)
-        datasets.append({"path": name, "coordinateTransformations": [
-            {"type": "scale", "scale": [1.0] * channels + [s * factor for s in spacing[::-1]]},
-            # the centre of a level's first voxel, (factor - 1) / 2 voxels of level 0 in
-            {"type": "translation", "translation": [0.0] * channels + [o + (factor - 1) * s / 2 for o, s in zip(origin[::-1], spacing[::-1])]}]})
+        levels.append(name)
         if max(array.shape[channels:]) <= chunk:
             break
         array = da.from_zarr(stored, chunks=stored.shards)
         array = da.pad(array, [(0, 0)] * channels + [(0, s % 2) for s in array.shape[channels:]], mode="edge")
-        array, factor = (_mode if labels else _mean)(array, {a: 2 for a in range(channels, array.ndim)}), 2 * factor
-    axes = [{"name": "c", "type": "channel"}] * channels + [{"name": d, "type": "space"} for d in dims[channels:]]
-    root.attrs["ome"] = {"version": "0.5", "multiscales": [{"name": path.name.removesuffix(".ome.zarr"), "axes": axes, "datasets": datasets}]}
-    if direction is not None:
-        from konfai.utils.dataset import Attribute
-        stated = Attribute()
-        stated["Origin"], stated["Spacing"], stated["Direction"] = np.array(origin, float), np.array(spacing, float), np.array(direction, float)
-        root.attrs["konfai"] = {"attributes": dict(stated)}
+        array = (_mode if labels else _mean)(array, {a: 2 for a in range(channels, array.ndim)})
+    root.attrs["ome"] = described(path.name.removesuffix(".ome.zarr"), channels, levels, spacing, origin, direction)
 
 
 def source(path: Path) -> tuple[da.Array, tuple, tuple]:
@@ -273,12 +298,11 @@ def _resampled(moving: Path, fixed: Grid, transform: sitk.Transform, nearest: bo
 
 
 def place(path: Path, origin, direction) -> None:
-    """A store's geometry restated, its voxels and levels untouched: its ``konfai`` attribute given this origin and
-    direction (its spacing kept), which grid() reads before the levels' own translations."""
-    from konfai.utils.dataset import Attribute
-    stated = Attribute()
-    stated["Origin"], stated["Spacing"], stated["Direction"] = np.array(origin, float), np.array(grid(path).spacing, float), np.array(direction, float)
-    zarr.open_group(str(path), mode="r+").attrs["konfai"] = {"attributes": dict(stated)}
+    """A store's geometry restated, its voxels untouched: every level's under this origin and direction, its spacing kept."""
+    root = zarr.open_group(str(path), mode="r+")
+    known = root.attrs["ome"]["multiscales"][0]
+    root.attrs["ome"] = described(known["name"], _levels(path)[0].dims.count("c"), [d["path"] for d in known["datasets"]],
+                                  grid(path).spacing, origin, direction)
 
 
 def align(dataset: str, name: str, folder: Path, how: str) -> None:

@@ -84,8 +84,6 @@ async function hfRoot(base) {
   return live.hf.get(base);
 }
 
-const numbers = text => String(text).replace(/[[\]]/g, " ").trim().split(/\s+/).map(Number);
-const eye = n => Array.from({length: n * n}, (_, i) => i % (n + 1) === 0 ? 1 : 0);
 
 // The case's files on Hugging Face: a derived dataset reads its source's pair, one side of it.
 function caseFiles(dataset, pair) {
@@ -104,6 +102,9 @@ function caseFiles(dataset, pair) {
           points_moving: `${root}truth/moving_landmarks.csv`};
 }
 
+// The steps of a level's transformation, or of the store's to the world (NGFF 0.6), by their type.
+const steps = of => Object.fromEntries(of.coordinateTransformations[0].transformations.map(t => [t.type, t[t.type]]));
+
 // A store's pyramid, its metadata read once: the group, level 0's array, and each level's shape, which follows from
 // level 0's and the scales (every next level halves each spatial axis, rounded up: large.py); null if absent.
 function pyramid(base, path) {
@@ -112,9 +113,9 @@ function pyramid(base, path) {
     const root = await hfRoot(base), z = live.zarr;
     let group;
     try { group = await z.open(root.resolve(path), {kind: "group"}); } catch (error) { if (/NotFound/.test(error.name + error._tag)) return null; throw error; }
-    const ms = group.attrs.ome.multiscales[0], axes = ms.axes.map(a => a.name), spatial = axes.map(a => a !== "c" && a !== "t");
+    const ms = group.attrs.ome.multiscales[0], axes = ms.coordinateSystems[0].axes.map(a => a.name), spatial = axes.map(a => a !== "c" && a !== "t");
     const first = await z.open(root.resolve(`${path}/${ms.datasets[0].path}`), {kind: "array"});
-    const scale = d => d.coordinateTransformations.find(t => t.type === "scale").scale, s0 = scale(ms.datasets[0]);
+    const scale = d => steps(d).scale, s0 = scale(ms.datasets[0]);
     const shapes = ms.datasets.map(d => first.shape.map((n, i) => spatial[i] ? Math.ceil(n * s0[i] / scale(d)[i] - 1e-6) : n));
     const fits = (shape, voxels, side) => { const sizes = shape.filter((_, i) => spatial[i]); return sizes.reduce((a, b) => a * b, 1) <= voxels && Math.max(...sizes) <= side; };
     const levels = STAGES.map(([voxels, side]) => { const k = shapes.findIndex(shape => fits(shape, voxels, side)); return k < 0 ? shapes.length - 1 : k; });
@@ -134,13 +135,11 @@ async function readStore(base, path, channels = [], stage = STAGES.length - 1) {
     const array = level === 0 ? p.first : await z.open(root.resolve(`${path}/${ms.datasets[level].path}`), {kind: "array"});
     let {data, shape} = await z.get(array);
     if (data.constructor.name === "Float16Array") data = Float32Array.from(data);
-    const of = d => Object.fromEntries(d.coordinateTransformations.map(t => [t.type, t[t.type]]));
     const xyz = values => values.filter((_, i) => spatial[i]).reverse();  // the array's z, y, x as x, y, z
-    const first = of(ms.datasets[0]), here = of(ms.datasets[level]), dims = xyz(shape), n = dims.length;
-    const konfai = group.attrs.konfai?.attributes;
-    const direction = konfai ? numbers(konfai.Direction_0) : eye(n);
-    const shift = xyz(here.translation || Array(axes.length).fill(0)).map((t, i) => t - xyz(first.translation || Array(axes.length).fill(0))[i]);
-    const origin0 = konfai ? numbers(konfai.Origin_0) : xyz(first.translation || Array(axes.length).fill(0));
+    const here = steps(ms.datasets[level]), world = steps(ms), dims = xyz(shape), n = dims.length;
+    const direction = xyz(world.rotation ?? world.affine).flatMap(row => xyz(row.slice(0, axes.length)));
+    // the turn is about level 0's first voxel, the image's origin
+    const origin0 = xyz(steps(ms.datasets[0]).translation), shift = xyz(here.translation).map((t, i) => t - origin0[i]);
     const origin = origin0.map((o, r) => o + shift.reduce((sum, t, c) => sum + direction[r * n + c] * t, 0));
     let rgb = false, count = dims.reduce((a, b) => a * b, 1);
     const c = axes.indexOf("c");

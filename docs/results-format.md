@@ -49,7 +49,7 @@ an error in its row has no folder. A new run of the case replaces its folder.
 
 `labels.ome.zarr` is the method's label map, in the dataset's label values. `image.ome.zarr` is the synthetic image,
 in its own values. Each is the method's output whole, on its own grid, written with `fidopt.store.write`, the corpus's
-own format (OME-NGFF 0.5, the full geometry in the `konfai` attribute): a multiscale pyramid in sharded chunks, its
+own format (OME-NGFF 0.6, the direction in its transformation to the world): a multiscale pyramid in sharded chunks, its
 levels made by the most frequent label for a label map and by the mean for an image. The viewer reads the level it
 needs, as it does a corpus image, and can go down to the full resolution: a super-resolution result is judged on the
 detail a reduced copy would lose. Kept whole, these results can also be scored again without running the method.
