@@ -231,11 +231,10 @@ def said(pattern: str, page: str) -> str:
     return re.sub(r"<[^>]+>", "", found[1]).strip() if found else ""
 
 
-def public(info: dict) -> list:
-    """[(title, Hugging Face repository)] of a method's KonfAI apps that anyone can read, its own or a configuration's:
-    fidopt's own repositories are private for now."""
-    apps = [(info["title"], info.get("app")), *((v.get("title") or k, v.get("app")) for k, v in (info.get("variants") or {}).items())]
-    return [(title, app.split(":")[0]) for title, app in apps if app and not app.startswith("fideus-labs/fidopt-")]
+def repositories(methods: dict) -> list:
+    """The Hugging Face repositories of the methods' KonfAI apps, a method's own or a configuration's, each once."""
+    apps = [app for info in methods.values() for app in (info.get("app"), *(v.get("app") for v in (info.get("variants") or {}).values()))]
+    return sorted({app.split(":")[0] for app in apps if app})
 
 
 def described(content: dict, route: str) -> dict | None:
@@ -281,7 +280,7 @@ def listed(content: dict) -> list:
     ways to run a method, as index.html lists them where no script runs and llms.txt for agents."""
     run = [("konfai-apps", "https://pypi.org/project/konfai-apps/", "The command line that runs a method's KonfAI app: "
             "`pip install konfai-apps`, then the `konfai-apps infer` command on the method's page.")]
-    run += [(title, f"https://huggingface.co/{repo}", f"A public KonfAI app, {repo}.") for m in content["methods"].values() for title, repo in public(m)]
+    run += [(repo, f"https://huggingface.co/{repo}", "KonfAI apps of the methods here.") for repo in repositories(content["methods"])]
     return [("The benchmark", [(title, route, what) for route, (title, what) in PLAIN.items()]), ("Run a method", run),
             ("Leaderboards", [(t["title"], f"{t.get('task') or 'registration'}/{k}", f"{(t.get('task') or 'registration').capitalize()} leaderboard.")
                               for k, t in content["tracks"].items()]),
@@ -298,16 +297,14 @@ def summary(content: dict) -> str:
 WHEN = ("Use it to find the method that does best on a kind of problem (a leaderboard ranks one task, setting, pair of "
         "modalities and region), to read a method's scores on a dataset with what they are checked against, to find a test "
         "set with its licence and who made its annotations, or to run a method at the benchmark's settings with its KonfAI app.")
-PRIVATE = ("The fidopt package and its `fidopt score` and `fidopt submit` commands, the corpus on Hugging Face and the apps "
-           "of its fideus-labs/fidopt-* repositories are private for now: there is no public way to submit results yet.")
 
 
 def index(content: dict, sections: list) -> str:
     """index.html's list of the plain pages, read where no script runs (the app draws over it)."""
     items = lambda rows: "".join(f'<li><a href="{html.escape(a if a.startswith("https:") else a + "/")}">{html.escape(t)}</a>: '
                                  f'{html.escape(w)}</li>' for t, a, w in rows)
-    return (f'<div class="wrap static"><h1>fidopt</h1><p>{html.escape(summary(content))}</p><p>{html.escape(WHEN)} '
-            f'{html.escape(PRIVATE)}</p><p>Every page below is plain HTML; <a href="llms.txt">llms.txt</a> lists them for agents.</p>'
+    return (f'<div class="wrap static"><h1>fidopt</h1><p>{html.escape(summary(content))}</p><p>{html.escape(WHEN)}</p>'
+            f'<p>Every page below is plain HTML; <a href="llms.txt">llms.txt</a> lists them for agents.</p>'
             + "".join(f'<section><h2>{html.escape(h)}</h2><ul class="plain">{items(rows)}</ul></section>' for h, rows in sections) + "</div>")
 
 
@@ -315,7 +312,7 @@ def llms(content: dict, sections: list) -> str:
     """llms.txt (llmstxt.org): what the benchmark is, when to use it, and the plain pages, each with what it is."""
     return (f"# fidopt\n\n> {summary(content)}\n\n{WHEN} Every page below is plain HTML; {SITE} is the same data as an "
             f"interactive app. The results are a preview, generated on {content['generated']} by fidopt {content['version']}: "
-            f"they can still change.\n\n{PRIVATE}\n"
+            f"they can still change.\n"
             + "".join(f"\n## {h}\n\n" + "".join(f"- [{t}]({a if a.startswith('https:') else SITE + a + '/'}): {w}\n" for t, a, w in rows)
                       for h, rows in sections))
 

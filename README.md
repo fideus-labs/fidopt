@@ -127,8 +127,8 @@ resampled. Sources with a single subject are kept as
 The corpus lives on Hugging Face, one repository a licence, never mixed: the datasets open to commercial use in
 [fideus-labs/fidopt](https://huggingface.co/datasets/fideus-labs/fidopt), those for non-commercial research in
 `fideus-labs/fidopt-restrictive`. Each dataset is a folder there: its descriptor, its licence (`LICENSE.md`), its `prepare.py`, its
-checksums and its thumbnail, and its built cases, which members of Fideus Labs can download; everyone else builds them from the
-original downloads with `fidopt build`. Each dataset keeps its own licence: the official board ranks the datasets open
+checksums and its thumbnail, and its built cases, to download or to build again from the original downloads with
+`fidopt build`. Each dataset keeps its own licence: the official board ranks the datasets open
 to commercial use, the research board every dataset. Tracks outside biomedical imaging (scenes, plants) are kept as
 generic 2D registration problems and ranked apart. The datasets, track by track, are listed on
 [fidopt.io](https://fidopt.io) and in the card of each repository.

@@ -354,7 +354,7 @@ const HUB = "https://huggingface.co", CORPUS = "fideus-labs/fidopt";
 // its own in its place.
 let loadHub = () => import("https://cdn.jsdelivr.net/npm/@huggingface/hub@2.17.10/+esm");
 // Hugging Face's OAuth scopes (huggingface.co/docs/hub/oauth): write-discussions opens a pull request, read-repos lets it
-// open one on the corpus while the corpus is private and read its pull requests, profile names the reader.
+// open one on the corpus and read its pull requests where the corpus asks for an account, profile names the reader.
 const SCOPES = "openid profile read-repos write-discussions";
 // The reader signed in with Hugging Face, for the app whose client id the build names (site.py): the token, held in
 // this tab only and sent to huggingface.co alone.
@@ -444,8 +444,8 @@ const byHand = (said, files) => { const pr = correction(said, files, "");
 const packaged = name => plainName(name) === "correction.json" ? "corrected.json" : plainName(name) || "corrected";
 
 // The corrections on the corpus: its pull requests that add a correction.json under corrections/, each with what that
-// file says and who opened it, read from Hugging Face (anonymously once the corpus is public; while it is private, with
-// the signed-in reader's token), the latest first. Null when they cannot be read.
+// file says and who opened it, read from Hugging Face (with the signed-in reader's token when there is one), the latest
+// first. Null when they cannot be read.
 const STATES = {open: ["open", "warn", "Its pull request waits for the maintainers' review"], draft: ["open", "warn", "Its pull request waits for the maintainers' review"],
                 merged: ["accepted", "good", "Its pull request is merged: the corpus makes a new version of the truth"], closed: ["not accepted", "bad", "Its pull request was closed without merging, and says why"]};
 // The files a diff adds, each with its added lines: {path: text}.
@@ -476,7 +476,7 @@ function corrections() {
     } catch { made = null; return null; }  // the list itself unread: said, and read again at the next call
   })();
 }
-const correctionsTable = (list, all = true) => !list ? `<p class="small">The corrections cannot be read just now: they are pull requests on the corpus on Hugging Face${D.hf_client && !hfSigned() ? ", which a reader signed in with Hugging Face reads while the corpus is private" : ""}.</p>`
+const correctionsTable = (list, all = true) => !list ? `<p class="small">The corrections cannot be read just now: they are pull requests on the corpus on Hugging Face${D.hf_client && !hfSigned() ? ": sign in with Hugging Face to read them" : ""}.</p>`
   : !list.length ? `<p class="small">No correction proposed here yet.</p>`
   : scroll(`<thead><tr>${all ? "<th>Dataset</th>" : ""}<th>Case</th><th>Status</th><th>What</th><th>Why</th><th>By</th></tr></thead><tbody>${list.map(c => { const [word, tone, means] = STATES[c.status] ?? [c.status, "", ""];
       return `<tr>${all ? `<td class="name">${SETS[c.dataset] ? setLink(c.dataset) : esc(c.dataset)}</td>` : ""}<td>${esc(c.case ?? c.slug)}${c.structure ? ` <span class="dim">${spaced(String(c.structure))}</span>` : ""}</td>`

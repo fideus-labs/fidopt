@@ -6,8 +6,8 @@ only when `CUDA_VISIBLE_DEVICES` is empty). Environment: `FIDOPT_KONFAI_PYTHON` 
 port needs it), `FIDOPT_PORTABLE_PYTHON` (the konfai_app venv's python), `FIDOPT_EDGE_RUNNER` (`konfai-edge-apps`, KonfAI Edge's runner),
 `FIDOPT_EDGE_ARGS="--backend ort"`, `ORT_DYLIB_PATH`, `FIDOPT_KONFAI_APPS`, `KONFAI_APPS_INSTALL_REQUIREMENTS=0`,
 `FIDOPT_EDGE_MEMORY_BUDGET=8G`. On PYTHONPATH (`uv pip install --target`): `jsonschema` for check-app's config lines,
-`onnx onnxscript` for the compiler; the konfai_app venv has none of them. `konfai-edge-apps` builds with the `apps` and `predict` features. With `HF_HOME` moved, set `HF_TOKEN`: results
-and apps are private. An app is named `konfai_segmentation@<App>` or `konfai_synthesis@<App>`, a variant
+`onnx onnxscript` for the compiler; the konfai_app venv has none of them. `konfai-edge-apps` builds with the `apps` and `predict` features.
+An app is named `konfai_segmentation@<App>` or `konfai_synthesis@<App>`, a variant
 `<method>@<variant>`.
 
 ## References

@@ -23,8 +23,8 @@ async function engine() {  // not named niivue: that is the library's global
   return look.nv;
 }
 
-// Images read live from the private Hugging Face copies, with the visitor's own read-only token, kept in this browser
-// only (the page holds none): the case's images from the corpus, a method's field from the scores, each in the
+// Images read live from Hugging Face, with the visitor's own read-only token where a repository asks for one, kept in
+// this browser only (the page holds none): the case's images from the corpus, a method's field from the scores, each in the
 // repository of the dataset's use, never mixed (docs/results-format.md). A case is drawn as its levels arrive (STAGES): every store at its coarsest pyramid level
 // first (one chunk), then within a quarter of a million voxels, then at its finest level within VOXELS voxels and SIDE
 // a side; each handed to NiiVue as a NIfTI built in memory, so that images on different grids overlay by their headers.
@@ -36,6 +36,7 @@ const ZARRITA = "https://cdn.jsdelivr.net/npm/zarrita@0.7.5/+esm";
 const VOXELS = 2 ** 24, SIDE = 512, STAGES = [[0, 0], [2 ** 21, 256], [VOXELS, SIDE]];  // voxels and side of each stage
 const live = {zarr: null, hf: new Map(), pyramids: new Map(), stores: new Map(), fields: new Map()};
 const hfToken = () => { try { return localStorage.getItem("fidopt-hf-token") || ""; } catch { return ""; } };
+const hfRead = address => fetch(address, {headers: hfToken() ? {Authorization: `Bearer ${hfToken()}`} : {}});  // without a token, as anyone
 function setToken(value) {
   try { value ? localStorage.setItem("fidopt-hf-token", value) : localStorage.removeItem("fidopt-hf-token"); } catch { /* storage refused */ }
   Object.values(live).forEach(cache => cache instanceof Map && cache.clear());
@@ -49,7 +50,7 @@ class HFStore {
   constructor(base) { this.base = base; this.files = new Map(); this.sizes = new Map(); this.held = 0; }
   get(key) {
     if (!this.files.has(key)) {
-      const reading = fetch(this.base + key.slice(1), {headers: {Authorization: `Bearer ${hfToken()}`}}).then(bytes);
+      const reading = hfRead(this.base + key.slice(1)).then(bytes);
       reading.then(file => {
         this.sizes.set(key, file?.length ?? 0);
         this.held += this.sizes.get(key);
@@ -160,7 +161,7 @@ async function readStore(base, path, channels = [], stage = STAGES.length - 1) {
 }
 
 async function readText(base, path) {
-  const reply = await fetch(base + path, {headers: {Authorization: `Bearer ${hfToken()}`}});
+  const reply = await hfRead(base + path);
   return reply.ok ? reply.text() : null;
 }
 
@@ -377,7 +378,7 @@ function askToken(message) {
   clearView();
   const note = pick("look-note");
   note.hidden = false;
-  note.innerHTML = `${esc(message)} The images are read from the private copy on Hugging Face with your own read-only token, kept in this browser only: <a href="https://huggingface.co/settings/tokens" rel="noopener">create one</a> with access to fideus-labs/fidopt, then paste it here.
+  note.innerHTML = `${esc(message)} Your own read-only token reads them, kept in this browser only: <a href="https://huggingface.co/settings/tokens" rel="noopener">create one</a> with access to fideus-labs/fidopt, then paste it here.
     <span class="token"><input id="look-token" type="password" autocomplete="off" placeholder="hf_..." aria-label="Hugging Face token"> <button id="look-token-save" type="button">Use it</button></span>`;
   pick("look-token-save").onclick = () => { setToken(pick("look-token").value.trim()); show(); };
 }
@@ -426,8 +427,7 @@ async function show() {
   pick("look-scout").innerHTML = wrote(dataset, pair, wanted);
   pick("look-forget").hidden = !hfToken();
   history.replaceState(null, "", viewLink(dataset, pair, wanted));
-  if (hfToken()) return showLive(dataset, pair, wanted, words, turn);
-  askToken("The images of a case are not on this site.");
+  return showLive(dataset, pair, wanted, words, turn);
 }
 
 // The case read live from Hugging Face, and a method's field from fidopt-results when that row has one.
@@ -445,11 +445,11 @@ async function showLive(dataset, pair, wanted, words, turn) {
       if (volumes?.same) continue;
     } catch (error) {
       if (turn !== look.shown) return;
-      if (/401|403|Unauthorized|Forbidden/.test(String(error))) return askToken("This token cannot read the private copy.");
+      if (/401|403|Unauthorized|Forbidden/.test(String(error))) return askToken(hfToken() ? "This token cannot read the images." : "Hugging Face asks for a token to read the images of this case.");
       if (/Float16/.test(String(error))) { clearView(); pick("look-note").textContent = "This browser cannot read the stored fields (no Float16Array): try a recent Chrome, Firefox or Safari."; return; }
       throw error;
     }
-    if (!volumes) { clearView(); pick("look-note").textContent = "This case is not in the private copy on Hugging Face: a dataset under unclear or no-derivatives terms, or with a test set over 20 GB, stays on the reference machine."; return; }
+    if (!volumes) { clearView(); pick("look-note").textContent = "This case is not on Hugging Face: a dataset under unclear or no-derivatives terms, or with a test set over 20 GB, stays on the reference machine."; return; }
     const shownBefore = before && !!volumes.over, refining = volumes.refine;
     pick("look-blending").hidden = !volumes.over;
     pick("look-shown").textContent = !volumes.over ? "" : shownBefore ? words.before : words.after(wanted);

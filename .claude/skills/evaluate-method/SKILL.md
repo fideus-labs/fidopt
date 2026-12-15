@@ -68,7 +68,7 @@ different cases do not compare. The cases to train on are the provider's other c
 nor held out by the draw, nor in `--avoid`, the cases that share a subject with a test or development case, which
 only a person can name (an empty file when none does).
 
-Members of Fideus Labs download the built cases instead, from the corpus repository of the dataset's licence, then
+The built cases can be downloaded instead, from the corpus repository of the dataset's licence: then
 link `corpus/<name>/development` to `$FIDOPT_DEV/<name>`:
 `hf download fideus-labs/fidopt --repo-type dataset --include "<name>/development/*" --local-dir corpus`.
 
@@ -123,8 +123,6 @@ ranks them, an app taking each pair as `--set`; `tries.json` names them, `{"defa
 fidopt table <dataset> --json
 ```
 
-The published lines need a Hugging Face token of a Fideus Labs member (`HF_TOKEN`): without it the board holds this
-machine's rows alone, and `fidopt table` exits 1.
-
 The published scores are read from `fideus-labs/fidopt-results` and `fideus-labs/fidopt-results-restrictive`, at
-their latest revision, private for now: without access, the board shows only this machine's rows and says so.
+their latest revision: where they cannot be read, the board holds this machine's rows alone, says so, and
+`fidopt table` exits 1.

@@ -34,8 +34,8 @@ const apart = dataset => SETS[dataset].admitted ? ""
 // A method's apps on Hugging Face, as a button.
 const getApps = method => {  // an app method's repository; an adapter's app, or its first configuration's
   const repo = D.apps[method], own = configurations(method).map(([, m]) => appOf(m)).find(Boolean);
-  const url = repo ? `https://huggingface.co/${repo}` : own?.url, closed = repo ? repo.startsWith("fideus-labs/fidopt-") : own?.private;
-  return url ? `<a class="btn primary" href="${esc(url)}" rel="noopener"${closed ? ` title="Private for now: a Hugging Face token with access opens it"` : ""}>Get the app${repo ? "s" : ""}</a>` : "";
+  const url = repo ? `https://huggingface.co/${repo}` : own?.url;
+  return url ? `<a class="btn primary" href="${esc(url)}" rel="noopener">Get the app${repo ? "s" : ""}</a>` : "";
 };
 const copyable = text => `<div class="copyable"><pre>${esc(text)}</pre><button class="chip copy" type="button">Copy</button></div>`;
 const scroll = (table, cls = "") => `<div class="scroll"><table${attrs({class: cls || null})}>${table}</table></div>`;

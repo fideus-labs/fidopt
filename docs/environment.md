@@ -16,7 +16,7 @@
 | `FIDOPT_APPS` | a folder of apps, run instead of the published app of the same name |
 | `FIDOPT_RESULT_IMAGES` | a folder `fidopt run` writes each result's image into, for the site's viewer |
 | `FIDOPT_SERVER` | the scoring server's own folder (`fidopt server`) |
-| `HF_TOKEN` | a Hugging Face token of a Fideus Labs member: the corpus's repositories, the published scores (`fideus-labs/fidopt-results`, `fidopt-results-restrictive`) and the apps of `fideus-labs/fidopt-*` are private; without it, the boards hold your own rows alone |
+| `HF_TOKEN` | your Hugging Face token, where an account is needed: `fidopt submit` (the account a submission counts for), `fidopt corrections`, `fidopt publish` |
 
 ## The tools fidopt calls
 

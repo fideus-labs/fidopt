@@ -171,7 +171,6 @@ function leaderboard(datasets) {
 // A method's KonfAI app: its folder on Hugging Face and the command that runs it on one case at the benchmark's
 // settings: method.json's "app" ("{variant}" for a preset; "app": null where no app runs that configuration) and "set",
 // the --set it needs, a variant's own first; a runner's variant (konfai_app@<App>) names an app of fidopt's repository.
-// The fidopt app repositories are private until they open: a Hugging Face token with access reads them.
 function appOf(method) {
   const name = base(method), info = METHODS[name], variant = method.split("@")[1], v = variantOf(method) ?? {};
   if (!info) return null;
@@ -184,7 +183,7 @@ function appOf(method) {
         masks = set.includes("masks=true") ? " -i fixed_mask.nii.gz -i moving_mask.nii.gz" : "";
   const inputs = (info.task ?? "registration") === "registration" ? `-i fixed.nii.gz -i moving.nii.gz${masks}` : "-i image.nii.gz";
   const gpu = (v.device ?? info.device) === "gpu" ? " --gpu 0" : "";
-  return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`, private: repo.startsWith("fideus-labs/fidopt-"),
+  return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`,
           command: `konfai-apps infer ${ref} ${inputs} -o out${gpu}${set.map(x => ` --set=${x}`).join("")}`};
 }
 // A method's runnable configurations: its own (unless only its variants run) and each variant, as [title, method].

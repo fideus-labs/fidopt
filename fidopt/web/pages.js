@@ -293,7 +293,7 @@ const pages = {
       + `<div class="wrap">
       <section><h2>On each dataset <span class="dim">Its place in each challenge it has results on, where a tie shows the places it could hold, and its score on the dataset's main measure.</span></h2>${standing.length ? scroll(`<thead><tr><th>Dataset</th>${m.variant ? `<th>${esc(m.variant)}</th>` : ""}<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`
         + `<th>Measure</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}<th class="n">Failed</th><th class="n">Time s</th></tr></thead><tbody>${standing.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>
-      <section><h2>Run it</h2>${apps.length ? `<p class="small">With its KonfAI app, at the benchmark's settings${apps.some(([, , x]) => x.private) ? " (the fidopt app repositories are private for now: a Hugging Face token with access opens them)" : ""}:</p>`
+      <section><h2>Run it</h2>${apps.length ? `<p class="small">With its KonfAI app, at the benchmark's settings:</p>`
         + (configs.length === 1 ? `${copyable(`pip install konfai-apps\n${apps[0][2].command}`)}<p class="small"><a href="${esc(apps[0][2].url)}" rel="noopener">The app on Hugging Face</a>: its model, its settings and how it is scored.</p>`
           : `${copyable("pip install konfai-apps")}` + scroll(`<thead><tr><th>${esc(m.variant ?? "Configuration")}</th><th></th><th>Command</th></tr></thead><tbody>` + configs.map(([title, , x]) =>
             `<tr><td class="name">${esc(title)}</td><td>${x ? `<a class="chip" href="${esc(x.url)}" rel="noopener">Get the app</a>` : ""}</td><td class="small">${x ? `<code>${esc(x.command)}</code>` : "No app for this configuration yet."}</td></tr>`).join("") + `</tbody>`))

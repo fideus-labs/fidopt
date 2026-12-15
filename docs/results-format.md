@@ -1,10 +1,10 @@
 # Result images
 
-The site shows a method's result over the case it was run on. The corpus images are read live from the private
-Hugging Face dataset of the dataset's licence, `fideus-labs/fidopt` or `fideus-labs/fidopt-restrictive`; the results
-from the scores' repository of the same licence, `fideus-labs/fidopt-results` or
-`fideus-labs/fidopt-results-restrictive`, laid out as below. A visitor needs their own read-only Hugging Face token
-with access to them; the site holds none.
+The site shows a method's result over the case it was run on. The corpus images are read live from the Hugging Face
+dataset of the dataset's licence, `fideus-labs/fidopt` or `fideus-labs/fidopt-restrictive`; the results from the
+scores' repository of the same licence, `fideus-labs/fidopt-results` or `fideus-labs/fidopt-results-restrictive`, laid
+out as below. The site holds no token: where Hugging Face asks for one, a visitor gives their own read-only token,
+kept in their browser.
 
 Only runs scored after this format exists have a result image. A row without one still shows its case.
 

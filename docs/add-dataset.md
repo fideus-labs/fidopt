@@ -177,7 +177,7 @@ its folder. At the root of each repository are its card and `partitions.json`, w
 root of `fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`). fidopt reads the
 descriptors from there, without the cases.
 
-The cases are built by each user from the original datasets. Members of Fideus Labs can download them instead:
+The built cases can be downloaded instead of built from the original datasets:
 `hf download fideus-labs/fidopt --repo-type dataset --local-dir corpus`. Link a split into `$FIDOPT_DATA/<dataset>` or
 `$FIDOPT_DEV/<dataset>` to use it.
 

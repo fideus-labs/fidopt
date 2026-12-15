@@ -24,12 +24,11 @@ tags:
 - benchmark
 ---
 
-# fidopt corpus (private)
+# fidopt corpus
 
 The test and development cases of [fidopt](https://github.com/fideus-labs/fidopt), for registration, segmentation and
-synthesis, exactly as `fidopt build` writes them, with their ground truth. This copy is private to Fideus Labs, so that
-the team can run the benchmark without rebuilding the corpus. **Do not share it outside the organisation.** Each
-dataset keeps its own licence, listed below and in its folder's LICENSE.md.
+synthesis, exactly as `fidopt build` writes them, with their ground truth, so that the benchmark runs without
+rebuilding the corpus. Each dataset keeps its own licence, listed below and in its folder's LICENSE.md.
 
 No case here may be used for training, nor the same patients from another collection. The case names of every split
 are public in the partition manifest, partitions.json.
