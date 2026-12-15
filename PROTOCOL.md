@@ -114,15 +114,15 @@ an affine: every deformation, breathing included, is left to the methods.
 
 **The least start that works, from the intensities** (`"alignment"` in the descriptor):
 
-- as delivered (`"aligned": true`), when the images already sit together: 71 of the 144 registration datasets, the
-  Learn2Reg tasks and the SynthRAD sets among them;
-- `"image-centres"`, the two images' centres put together, nothing optimised: 5 datasets, ultrasound or images
-  centred on their organ by their acquisition;
-- `"elastix-translation"`: 49 datasets;
-- `"elastix-rigid"`, only when a rotation is needed: 18 datasets, one of them `-centred` (one image is a part cut out
-  of the other) and one `-oriented` (`OpenEar`, two specimens in arbitrary orientation: run from each of the 24
-  axis-aligned rotations, the run kept whose densest tenth of each body overlaps most);
-- `"ants"`, ANTs' rigid stage on mutual information: 1 dataset (`PelvisLandmarksMRCT`).
+- as delivered (`"aligned": true`), when the images already sit together: the Learn2Reg tasks and the SynthRAD sets
+  among them;
+- `"image-centres"`, the two images' centres put together, nothing optimised: ultrasound, or images centred on their
+  organ by their acquisition;
+- `"elastix-translation"`;
+- `"elastix-rigid"`, only when a rotation is needed; `-centred` when one image is a part cut out of the other,
+  `-oriented` for two specimens in arbitrary orientation (`OpenEar`: run from each of the 24 axis-aligned rotations,
+  the run kept whose densest tenth of each body overlaps most);
+- `"ants"`, ANTs' rigid stage on mutual information (`PelvisLandmarksMRCT`).
 
 elastix runs on Mattes mutual information inside each image's body (above -500 HU for a CT, above half of Otsu's
 threshold otherwise), from a few starts (the bodies' centres of mass, the images' centres, the ends of the bodies, the

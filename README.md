@@ -13,8 +13,6 @@
 
 <p align="center">
   <a href="https://github.com/fideus-labs/fidopt/actions/workflows/tests.yml"><img src="https://github.com/fideus-labs/fidopt/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
-  <img src="https://img.shields.io/badge/datasets-415-3d6bff" alt="415 datasets">
-  <img src="https://img.shields.io/badge/test%20cases-7725-3d6bff" alt="7725 test cases">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-0e1a42" alt="Apache 2.0"></a>
 </p>
 
@@ -54,8 +52,8 @@ practices in one place: a corpus built once, every method's code at a pinned ver
 challenges that do not close, with one scorer and public leaderboards. It takes the whole evaluation off your hands and
 keeps it the same for everyone.
 
-- **One corpus, built once.** 415 datasets (144 registration, 211 segmentation, 60 synthesis), 7,725 test cases and 5,324 development cases, with official splits where they exist and a seeded draw
-  elsewhere, a checksum for every file, no image in two datasets, and every pair aligned the same way for every
+- **One corpus, built once.** Datasets for registration, segmentation and synthesis, counted on
+  [fidopt.io](https://fidopt.io/#/datasets), with official splits where they exist and a seeded draw elsewhere, a checksum for every file, no image in two datasets, and every pair aligned the same way for every
   method. You fetch cases; you do not prepare data.
 - **Ground truth made by people.** Every main track is scored on labels or landmarks that experts drew, placed or
   checked. Labels produced by a network, and deformations we made ourselves, are ranked apart and say so.
@@ -74,12 +72,11 @@ keeps it the same for everyone.
 - **More methods, more datasets.** Since the pipeline is ours, you compare with every baseline on every dataset of
   the corpus in the time it used to take to set up one.
 - **Tuning in plain sight.** Defaults compete with defaults; settings chosen for a task are a separate line, shown
-  next to the board and never ranked with it. Across 415 datasets, how much a method owes to one dataset shows.
+  next to the board and never ranked with it. Across the datasets, how much a method owes to one dataset shows.
 - **Methods you can reuse.** A method on the official board is a KonfAI app, published with its line: see below.
 
-Not all the friction is gone. Each dataset keeps its provider's licence and access terms; the test truth stays hidden,
-so that the test remains a test; and the package, the corpus's Hugging Face repositories and the app repositories are
-private for now, so there is no public way to submit yet. The published boards are at [fidopt.io](https://fidopt.io).
+Not all the friction is gone: each dataset keeps its provider's licence and access terms. The published boards are at
+[fidopt.io](https://fidopt.io).
 
 ## Three tasks, one set of contracts
 
