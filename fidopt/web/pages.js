@@ -338,18 +338,18 @@ const pages = {
   },
 
   about() {
-    return banner("", "About", "Why this exchange exists, what it commits to, and who keeps it.")
+    const cited = (who, url) => `(<a href="${url}" rel="noopener">${who}</a>)`;
+    return banner("", "About", "Why this exchange exists, the principles it holds to, and who keeps it.")
       + `<div class="wrap"><section class="two"><div><h2>Why a frictionless research exchange</h2>
-          <p>Papers compare a new method with baselines that the same authors configured, on cases they chose. Jena et al. showed how much the conclusion depends on that set-up: baselines under-run, rankings that reverse from one evaluation set to another.</p>
-          <p>David Donoho credits the pace of empirical machine learning to shared data, shared code that re-executes, and challenges with a fixed metric and a public leaderboard: the effort of reproducing a result falls towards zero, and the leaderboard tells everyone what works.</p>
-          <p>fidopt is built to be that exchange for registration, segmentation and synthesis: the data, the methods' code and the scores in one place, on equal terms, so that comparing a method with the others is a matter of a command rather than a project.</p>
-          <p class="small"><a href="https://arxiv.org/abs/2408.05839" rel="noopener">Jena, Sethi, Chaudhari, Gee. Deep Learning in Medical Image Registration: Magic or Mirage? NeurIPS 2024.</a><br>
-            <a href="https://doi.org/10.1162/99608f92.b91339ef" rel="noopener">Donoho. Data Science at the Singularity. Harvard Data Science Review 6(1), 2024.</a></p></div>
-        <div><h2>Commitments</h2>${list(["The rules are public and versioned. A change of rule is a change of version.", "Every number names its method version, its machine and its date.",
-          "Each dataset says who or what made the annotations its results are checked against. Datasets a program annotated are ranked apart.",
-          "A method states what it was trained and tuned on. One tuned on a dataset's test cases is not ranked there.",
-          "Failures, and results worse than doing nothing, are shown, not hidden."])}
-          <p><a href="${DOCS("protocol")}" rel="noopener">The rules in full</a> · <a href="#/contribute">Bring a method</a></p></div></section>
+          <p>Every paper that compares a new method with the state of the art rebuilds the comparison: its own choice of cases, its own metrics, and baselines usually run with less care than the new method gets. The cost is documented. In registration, baselines are under-reported and conclusions flip with the evaluation set ${cited("Jena et al., 2024", "https://arxiv.org/abs/2408.05839")}. In segmentation, most claimed improvements over U-Net vanish once the baseline is configured properly ${cited("Isensee et al., 2024", "https://arxiv.org/abs/2404.09556")}. In synthesis, voxel-wise scores reward the way the reference was registered ${cited("Boussot et al., 2026", "https://arxiv.org/abs/2609.29387")}.</p>
+          <p>David Donoho credits the pace of empirical machine learning to three practices held together: shared data, shared code that re-executes, and challenges with a fixed metric and a public leaderboard. People bring code, data and results, take code, data and ideas, and the leaderboard tells everyone what works. He calls it a frictionless research exchange ${cited("Donoho, 2024", "https://doi.org/10.1162/99608f92.b91339ef")}.</p>
+          <p>Biomedical imaging has all three, rarely together. fidopt puts them in one place for registration, segmentation and synthesis: a corpus built once, each method's code at a pinned version in an app that re-runs it, and challenges that do not close, with one scorer and public leaderboards.</p></div>
+        <div><h2>Principles</h2>${list(["<b>The same test for everyone.</b> One corpus built once and one scorer: the same cases, the same starting point and the same measures for every method.",
+          "<b>Truth made by people.</b> The main leaderboards are scored on what people made: contours and landmarks that experts drew, placed or checked, and for synthesis the real image. Datasets a program annotated are ranked apart, and say so.",
+          "<b>Baselines at their best.</b> Each baseline runs its authors' code at a pinned version, compared with its official configuration. Its authors are invited to check how it runs.",
+          "<b>Tuning in plain sight.</b> Defaults compete with defaults. Settings chosen for a task are a line apart, and a method tuned on a dataset's test cases is not ranked there.",
+          "<b>Everything in the open.</b> Every number names its method version, its machine and its date. Failures, results worse than doing nothing and ties the test cannot break are shown as they are."])}
+          <p>The rules are public and versioned: <a href="${DOCS("protocol")}" rel="noopener">read them in full</a>, or <a href="#/contribute">bring a method</a>.</p></div></section>
       <section class="two"><div><h2>Who keeps it</h2>
           <p>The benchmark is developed by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>.</p>
           <p>The code is released under the Apache 2.0 licence; each dataset and each method keeps its own, named on its page. fidopt stands on the work of the teams who released them.</p>
