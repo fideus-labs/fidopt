@@ -104,7 +104,8 @@ const rankedOn = track => trackBoard(track).filter(line => line.rank != null && 
 // checked against a program's output are ranked apart, never mixed in).
 const MODALITY = {us: "US", mr: "MR", pet: "PET", cbct: "CBCT", ct: "CT", microct: "micro-CT", fluorescence: "Fluorescence", spect: "SPECT",
                   fundus: "Fundus", xray: "X-ray", photo: "Photograph", shg: "SHG", brightfield: "Bright field",
-                  chlorophyll: "Chlorophyll fluorescence", optical: "Optical", sar: "SAR", em: "EM"};
+                  chlorophyll: "Chlorophyll fluorescence", optical: "Optical", sar: "SAR", em: "EM", "electron microscopy": "EM",
+                  histology: "Histology", microscopy: "Microscopy", dermoscopy: "Dermoscopy", endoscopy: "Endoscopy"};
 const REGION = {brain: ["head"], "head and neck": ["head"], lung: ["thorax"], heart: ["thorax"], breast: ["thorax"], abdomen: ["abdomen"],
                 "thorax, abdomen": ["thorax", "abdomen"], "whole body": ["thorax", "abdomen", "pelvis"], pelvis: ["pelvis"], prostate: ["pelvis"],
                 spine: ["spine"], knee: ["limbs"], hand: ["limbs"], tongue: ["head"], eye: ["head"], orbit: ["head"],
@@ -114,7 +115,8 @@ const rankedGrades = d => ["labels", "landmarks", "target"].map(k => SETS[d].tru
 // How a dataset is found on the datasets page: every dataset of the corpus, whatever its licence, by what it is.
 const FAMILY = {ct: "ct", cbct: "cbct", mr: "mr", us: "us", pet: "nuclear", spect: "nuclear", xray: "xray", microct: "microct",
                 fluorescence: "microscopy", em: "microscopy", shg: "microscopy", brightfield: "microscopy",
-                fundus: "photo", photo: "photo", chlorophyll: "photo", optical: "photo", sar: "photo"};
+                histology: "microscopy", microscopy: "microscopy", "electron microscopy": "microscopy",
+                fundus: "photo", photo: "photo", chlorophyll: "photo", optical: "photo", sar: "photo", dermoscopy: "photo", endoscopy: "photo"};
 const BROWSE = {
   task: {title: "Task", options: TASKS, of: d => [SETS[d].task]},
   modality: {title: "Modality", options: {ct: "CT", mr: "MR", cbct: "CBCT", us: "Ultrasound", nuclear: "PET and SPECT", xray: "X-ray",
@@ -134,15 +136,14 @@ const browseLink = choice => `#/datasets/${Object.keys(BROWSE).map(f => choice[f
 const tally = facet => Object.entries(BROWSE[facet].options)
   .map(([value, text]) => ({value, text, n: found({...EVERY, [facet]: value}).length})).filter(o => o.n).sort((a, b) => b.n - a.n);
 
-// The leaderboards' filters, on a task's page (its tab chooses the task): the setting (a registration's), the
-// modalities, and the region and who made the annotations as the datasets page reads them. A filter keeps the datasets
-// the board in force ranks, less those whose scans another holds (``copy_of`` in the descriptor).
-const kinds = d => [...SETS[d].modalities].sort((a, b) => Object.keys(MODALITY).indexOf(a) - Object.keys(MODALITY).indexOf(b)).map(m => MODALITY[m] ?? m);
+// The leaderboards' filters, on a task's page (its tab chooses the task): the setting (a registration's), and the
+// modalities, the region and who made the annotations as the datasets page reads them (a pair of two modalities
+// answers to both). A filter keeps the datasets the board in force ranks, less those whose scans another holds
+// (``copy_of`` in the descriptor).
 const FACETS = {
   setting: {title: "Setting", options: {intra: "Intra-patient", inter: "Inter-patient"}, for: "registration",
             of: d => SETS[d].setting ? [/^inter|atlas/.test(SETS[d].setting) ? "inter" : "intra"] : []},
-  modality: {title: "Modalities", options: Object.fromEntries(Object.keys(SETS).map(d => [kinds(d).join("-"), kinds(d).join(" – ")]).sort()),
-             of: d => [kinds(d).join("-")]},
+  modality: {...BROWSE.modality, title: "Modalities"},
   region: BROWSE.region,
   truth: BROWSE.truth,
 };

@@ -19,8 +19,8 @@ globalThis.document = {getElementById: () => ({textContent: fs.readFileSync(data
 for (const file of scripts) vm.runInThisContext(fs.readFileSync(file, "utf8"), {filename: file});
 const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+app+3+ct+lung+open+name"], ["submit"],
   ["submit", "method"], ["submit", "dataset"], ["contribute"], ["contribute", "audit"], ["about"],
-  ...Object.keys(TASKS).map(t => [t]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+CT-CT+thorax+people"], ["registration", "filter", "all+CBCT-CT+thorax+all"],
-  ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+MR+head+program"], [t, "filter", "all+nothing+all+all"],
+  ...Object.keys(TASKS).map(t => [t]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+ct+thorax+people"], ["registration", "filter", "all+cbct+thorax+all"],
+  ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+mr+head+program"], [t, "filter", "all+nothing+all+all"],
     [t, "together", [...Object.keys(SETS).filter(d => SETS[d].task === t).slice(0, 3), "Nope", Object.keys(SETS)[0]].join("+")], [t, "together"]]),
   ...Object.keys(SETS).flatMap(d => [["dataset", d], ["dataset", d, "truth"], ["dataset", d, "truth", SETS[d].cases[0]?.replaceAll("/", "__")]]), ...Object.keys(METHODS).map(m => ["method", m]),
   ["contribute", "fidlab"], ...D.fidlab.map(e => ["contribute", "fidlab", e.experiment])];
@@ -243,12 +243,14 @@ def line(method: str, tre: float, rank: float | None = None, places: list | None
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_challenge_answers_before_its_numbers(drawn_data):
-    """A task's page is a gallery of its challenges, a dataset each, under their kind of problem: a card says what the
-    dataset is, who leads it with what score, how many the test cannot tell from the leader and how many are ranked, or
-    that it waits for a method. The dataset's page opens on its leaderboard: who leads in a sentence, a tie as the places
-    a line could hold ("1–2"), each measure's better way, an Images link a row, the reference marked, the other board one
-    link under the table. A problem's page ranks its datasets together, each score leading to its dataset, the mean rank
-    beside its range; a method's page gives its place on each dataset. No row opens images on a click."""
+    """A task's page is a gallery of its challenges, a dataset each, those a method is ranked on first and those that
+    wait for one after them, small: a card says what the dataset is, how many are ranked, and its first three lines with
+    the places each could hold and its score on the main measure, the best marked. The kinds of problem over several
+    datasets follow, each with who leads it. The dataset's page opens on its leaderboard: who leads in a sentence, a tie
+    as the places a line could hold ("1–2"), each measure's better way, an Images link a row, the reference marked, the
+    other board one link under the table. A problem's page ranks its datasets together, each score leading to its
+    dataset, the mean rank beside its range; a method's page gives its place on each dataset. No row opens images on a
+    click."""
     content = json.loads(drawn_data)
     base = {k: v for k, v in next(s for s in content["datasets"].values() if s["task"] == "registration" and len(s["cases"]) > 1).items()
             if k not in ("official", "published", "unit", "unranked")}
@@ -275,16 +277,23 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     for page in pages.values():
         assert not re.search(r"<tr[^>]*data-view", page) and 'class="switch"' not in page
     lower = '<span role="img" aria-label="lower is better" title="Lower is better">↓</span>'
-    # the gallery: a card a dataset, its picture where it has one, under its problem; no ranking of its own
+    # the gallery: a card a dataset, its picture where it has one, its first lines; no table of its own
     card = lambda d: task.split(f'<article class="shot challenge" data-dataset="{d}">')[1].split("</article>")[0]
     # its picture on top, its title the link that covers the card, its star a button of its own
     assert card("SetA").startswith('<img class="face" src="thumbs/SetA.webp" width="512" height="512" loading="lazy" alt="SetA: the fixed image of its first test pair">')
     assert '<a class="card-link" href="#/dataset/SetA">SetA</a>' in card("SetA")
     unstarred = '<button class="star" type="button" data-star="{}" aria-pressed="false" aria-label="Favorite" title="Favorite">'
     assert card("SetA").endswith(unstarred.format("SetA") + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>')
-    assert "<b>alpha</b> leads · TRE 2.00 mm" in card("SetA") and "3 ranked · 1 tied with the leader" in card("SetA")
-    assert "<b>pi</b> leads · TRE 2.00 mm" in card("SetB") and "<img" not in card("SetB") and "Waiting for a method" in card("SetD")
-    assert '<a href="#/registration/two">Its 2 datasets ranked together</a>' in task and "<table" not in task.split("What has been run")[0]
+    podium = lambda d: re.findall(r'<li><span class="pos p\d">([^<]+)</span><span class="who">([^<]+)</span><b( class="best")?>([^<]+)</b></li>', card(d))
+    assert f'<span class="of"><span>3 ranked</span><span>TRE mm {lower}</span></span>' in card("SetA")
+    assert podium("SetA") == [("1–2", "alpha", ' class="best"', "2.00"), ("1–2", "beta", "", "2.10"), ("3", "gamma", "", "3.00")]
+    assert podium("SetB")[0] == ("1–2", "pi", ' class="best"', "2.00") and "<img" not in card("SetB")
+    assert "Waiting for a method" in card("SetD") and podium("SetD") == []
+    # those a method is ranked on, then those that wait for one, small; then the kinds of problem over several datasets
+    ranked, waiting = task.split('<div class="gallery challenges waiting">')
+    assert all(f'data-dataset="{d}"' in ranked for d in ("SetA", "SetB", "SetC")) and 'data-dataset="SetD"' in waiting
+    assert '<li><a href="#/registration/two">Two</a><span>2 datasets · <b>pi</b> leads</span></li>' in task and "Its 2 datasets ranked together" not in task
+    assert "<table" not in task.split("What has been run")[0]
     assert 'href="#/registration?research">Research board</a>' in task
     # a problem's page: its datasets ranked together
     assert "<b>pi</b> leads, with the best mean rank over the 2 datasets." in two and f"Mean rank {lower}" in two and f"TRE mm {lower}" in two
@@ -341,7 +350,7 @@ def test_a_reader_keeps_favorites_in_their_browser(drawn_data, monkeypatch):
     monkeypatch.setenv("FIDOPT_FAVORITES", json.dumps(["registration1", "registration0", "segmentation0", "Nope"]))
     kept = site.drawn(text, ["registration", "dataset/registration0"])
     gallery = kept["registration"].split('<div class="rows">')[1]
-    first = gallery.split("</section>", 1)[1].split("</section>")[0].removeprefix("<section>")  # the filter's section, then the favorites' row
+    first = gallery.split("<section>", 1)[1].split("</section>")[0]  # how many are shown, then the favorites' row
     assert first.startswith("<h2>Your favorites</h2>") and cards(first) == ["registration0", "registration1"]
     assert sorted(cards(gallery.split(first)[1])) == sorted(cards(none["registration"])) and "Rank these" not in gallery
     pressed = '<button class="star" type="button" data-star="registration0" aria-pressed="true" aria-label="Favorite"'  # its name stays, its state is pressed
@@ -354,7 +363,7 @@ def test_a_few_datasets_of_one_task_are_ranked_together(drawn_data, monkeypatch)
     its address and ranks it as a problem's page ranks its own, saying who leads; a name the corpus does not hold and a
     dataset of another task are said and left out, as two tasks are never ranked together."""
     text = three_a_task(json.loads(drawn_data))
-    filters = ["registration/filter/all+CBCT-CT+thorax+all", "registration/filter/intra+CT-CT+thorax+people"]
+    filters = ["registration/filter/all+cbct+thorax+all", "registration/filter/intra+ct+thorax+people"]
     every = site.drawn(text, ["registration", *filters])
     assert "Rank these" not in every["registration"]
     for route in filters:  # a filter: the link while it leaves 2 to 40 datasets
@@ -376,8 +385,8 @@ def test_a_few_datasets_of_one_task_are_ranked_together(drawn_data, monkeypatch)
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data, monkeypatch):
-    """The filter stands above the gallery, in sight: a row of chips a facet and a search by name, the address keeping
-    both. A card the name leaves out is hidden (to come back as the search changes), and the count and the filter's own
+    """The filter stands before the gallery, in sight (beside it on a wide screen): a search by name and a row of chips
+    a facet, the address keeping both. A card the name leaves out is hidden (to come back as the search changes), and the count and the filter's own
     link follow. Each card has a Compare box beside its star; "Select all shown" ticks the cards shown, and a bar at the
     bottom of the screen says how many are ticked and, from two of them, ranks them together on the together page."""
     text = three_a_task(json.loads(drawn_data))
@@ -386,11 +395,11 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data, monkeypatch
     every, one, some = pages["registration"], pages["registration/filter/all+all+all+all/registration1"], pages["registration/filter/intra+all+all+all/registration"]
     shown = lambda page: re.findall(r'<article class="shot challenge" data-dataset="([^"]+)">', page)
     hidden = lambda page: re.findall(r'<article class="shot challenge" data-dataset="([^"]+)" hidden>', page)
-    # the bar: under the line that says how to compare, before the gallery; a facet a row, the name last
+    # the bar: before the line that says how to compare and the gallery; the name first, then a facet a row
     bar = every.split('<search aria-label="Filter the challenges">')[1].split("</search>")[0]
-    assert every.index("Tick two or more challenges to rank the methods over them together.") < every.index("<search") < every.index('class="shot challenge"')
+    assert every.index("<search") < every.index("Tick two or more challenges to rank the methods over them together.") < every.index('class="shot challenge"')
     assert re.findall(r'<div class="facet"><span>([^<]+)</span>', bar) == ["Setting", "Modalities", "Region", "Annotations"] and "<details" not in bar
-    assert '<label class="facet" data-script><span>Name</span><input id="named" type="search" value=""' in bar
+    assert bar.startswith('<div class="facets"><label class="facet" data-script><span>Name</span><input id="named" type="search" value=""')
     assert '<a class="chip" href="#/registration/filter/intra+all+all+all">' in bar and hidden(every) == []
     assert f"<b>{len(shown(every))}</b> challenges shown" in every and "Rank these" not in every
     # a name: the cards it leaves shown, the others hidden; the chips and the other board keep the name

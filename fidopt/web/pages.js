@@ -16,10 +16,11 @@ function notesOf(name) {
   return notes;
 }
 
-// The leaderboards worth showing first: those that rank three methods or more, the ones over the most datasets
-// ahead; then by the methods ranked.
+// The leaderboards worth showing first: those that rank three methods or more, those of volumes ahead of those of
+// 2D images, as most of the corpus is volumes, then the ones over the most datasets; then by the methods ranked.
 const wide = track => entered(TRACKS[track].datasets).length;
-const foremost = (a, b) => (rankedOn(b) >= 3) - (rankedOn(a) >= 3) || wide(b) - wide(a) || rankedOn(b) - rankedOn(a);
+const volumes = track => entered(TRACKS[track].datasets).every(d => (SETS[d].dimension ?? 3) === 3);
+const foremost = (a, b) => (rankedOn(b) >= 3) - (rankedOn(a) >= 3) || volumes(b) - volumes(a) || wide(b) - wide(a) || rankedOn(b) - rankedOn(a);
 
 // A task, for the home page: what it asks, what the corpus holds of it in a sentence, three of its problems by name,
 // and the way to its leaderboards.
@@ -30,10 +31,11 @@ const taskCard = task => { const sets = Object.keys(SETS).filter(d => SETS[d].ta
     + (named.length ? `<p class="small">For example: ${named.map(t => `<a href="${esc(trackLink(t))}">${esc(TRACKS[t].title)}</a>`).join(", ")}.</p>` : "")
     + `<a class="btn" href="#/${task}">${TASKS[task]} leaderboards</a></article>`; };
 
-// A task's page: its challenges, one dataset each, as a gallery under the kinds of problem they belong to (a heading
-// opens the problem's page, where its datasets are ranked together), the reader's favorites first; the filter in sight
-// on top; what has been run folded under. A reader ticks the challenges to rank together (a bar at the bottom of the
-// screen opens their ranking), or ranks together every one a filter leaves, while they are a few.
+// A task's page: its challenges, one dataset each, as a gallery: those a method is ranked on first, the most contested
+// ahead, each card showing its first three lines; then those waiting for a method, small; then the kinds of problem
+// whose datasets are also ranked together. The filter stays in sight, in a list on the left of a wide screen and above
+// the gallery on a narrow one; what has been run is folded under. A reader ticks the challenges to rank together (a bar
+// at the bottom of the screen opens their ranking), or ranks together every one a filter leaves, while they are a few.
 const TOGETHER = 40;  // the most datasets ranked together from a gallery: a ranking a column a dataset, wider is unread
 // A gallery's address: its facets' values and the words of a name (#/TASK/filter/SETTING+MODALITIES+REGION+ANNOTATIONS/
 // WORD+WORD), none of either for the whole gallery.
@@ -70,11 +72,10 @@ function taskPage(task, name, encoded, said) {
     + `autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"${attrs({"data-task": task, "data-values": Object.values(choice).join("+"), "data-list": all.join("+")})}></label>`;
   return banner("", `${TASKS[task]} leaderboards`, `${esc(ASKS[task])} Each dataset is a challenge with its own leaderboard; the datasets of one kind of problem are also ranked together.`,
       taskTabs(task, undefined, t => matching(t, {}).length))
-    + sections(`<section id="filters"><p class="small" data-script>Tick two or more challenges to rank the methods over them together.</p>`
-      + `<search aria-label="Filter the challenges">${facetRows(choice, facets, link, next => matching(task, next).length, named)}</search>`
-      + shownLine(task, list, filtered)
-      + `${boardLink(link(choice))}</section>${gallery(task, all, words)}`
-      + `<section>${fold("What has been run", `<p class="small">Every method on every dataset of the task, with its place in that dataset's table. A cell opens that result's images.</p>${coverageTable(task)}`)}</section>`)
+    + `<div class="wrap"><div class="browse"><section id="filters"><search aria-label="Filter the challenges">${facetRows(choice, facets, link, next => matching(task, next).length, "", named)}</search>`
+      + `<p class="small" data-script>Tick two or more challenges to rank the methods over them together.</p>${boardLink(link(choice))}</section>`
+      + `<div class="rows">${shownLine(task, list, filtered)}${gallery(task, all, words)}</div></div>`
+      + `<section>${fold("What has been run", `<p class="small">Every method on every dataset of the task, with its place in that dataset's table. A cell opens that result's images.</p>${coverageTable(task)}`)}</section></div>`
     + tray(task);
 }
 
@@ -97,21 +98,26 @@ function togetherPage(task, encoded) {
       + `<section><h2>Ranking</h2>${on.length ? ranking(on, leaderboard(on), here) : `<p class="answer">Nothing to rank: none of these is a ${TASKS[task].toLowerCase()} dataset this board ranks.</p>${boardLink(here)}`}</section>`);
 }
 
-// The challenges a task's page shows: the reader's favorites first, to find them again; then a card a dataset, under
-// the kind of problem it belongs to, those ranked apart after the others, the datasets no problem holds last. A card
-// whose name lacks a word typed is hidden, and a row left without a card with it (style.css).
+// The challenges a task's page shows: the reader's favorites first, to find them again; then a card a dataset, those a
+// method is ranked on, the most methods first, the ones ranked apart after the others; those waiting for a method, as
+// small cards; last the kinds of problem that hold several of the task's datasets, each with who leads its ranking,
+// those that rank a method first. A
+// card whose name lacks a word typed is hidden, and a row left without a card with it (style.css).
 function gallery(task, datasets, words) {
-  const kept = new Set(datasets), seen = new Set(narrowed(datasets, words));
-  const cards = list => `<div class="gallery challenges">${list.map(d => challengeCard(d, !seen.has(d))).join("")}</div>`;
-  const favorites = datasets.filter(d => FAVORITES.has(d));
-  const group = t => { const list = TRACKS[t].datasets.filter(d => kept.has(d) && trackOf(d) === t), n = entered(TRACKS[t].datasets).length;
-    return !list.length ? "" : `<section><div class="head"><h2><a href="${esc(trackLink(t))}">${esc(TRACKS[t].title)}</a></h2>`
-      + `${n > 1 ? `<a href="${esc(trackLink(t))}">Its ${n} datasets ranked together</a>` : ""}</div>${cards(list)}</section>`; };
-  const main = tracksOf(task).filter(t => !isApart(t)).map(group).join(""), apart = tracksOf(task).filter(isApart).map(group).join(""), loose = datasets.filter(d => !trackOf(d));
+  const kept = new Set(datasets), seen = new Set(narrowed(datasets, words)), has = d => ranked(d).length, off = d => !!trackOf(d) && isApart(trackOf(d));
+  const cards = (list, small = "") => `<div class="gallery challenges${small}">${list.map(d => challengeCard(d, !seen.has(d))).join("")}</div>`;
+  const most = list => list.toSorted((a, b) => has(b) - has(a)), favorites = datasets.filter(d => FAVORITES.has(d));
+  const main = most(datasets.filter(d => has(d) && !off(d))), apart = most(datasets.filter(d => has(d) && off(d))), waiting = datasets.filter(d => !has(d));
+  const kind = t => { const on = entered(TRACKS[t].datasets), lines = trackBoard(t).filter(l => l.rank != null), first = lines.filter(l => place(lines, l) === 1);
+    return `<li><a href="${esc(trackLink(t))}">${esc(TRACKS[t].title)}</a><span>${on.length} datasets · ${first.length
+      ? `${series(first.map(l => `<b>${esc(named(l.method, on[0])[0])}</b>`))} ${first.length > 1 ? "share first place" : "leads"}` : "no method on all of them yet"}</span></li>`; };
+  const kinds = tracksOf(task).filter(t => entered(TRACKS[t].datasets).length > 1 && TRACKS[t].datasets.some(d => kept.has(d))).sort((a, b) => !!rankedOn(b) - !!rankedOn(a));
   return !datasets.length ? `<section><p class="small">No dataset matches this choice.</p></section>`
-    : (favorites.length ? `<section><h2>Your favorites</h2>${cards(favorites)}</section>` : "") + main
-    + (apart ? `<section class="part"><h2>Ranked apart <span class="dim">Annotations a program made, a known deformation, or a reason of their own: ranked, never mixed with the others.</span></h2>${apart}</section>` : "")
-    + (loose.length ? `<section><h2>Other datasets <span class="dim">Ranked on their own, in no kind of problem yet.</span></h2>${cards(loose)}</section>` : "");
+    : (favorites.length ? `<section><h2>Your favorites</h2>${cards(favorites)}</section>` : "")
+    + (main.length ? `<section><h2>Ranked challenges</h2>${cards(main)}</section>` : "")
+    + (apart.length ? `<section><h2>Ranked apart</h2><p class="small">Annotations a program made, a known deformation, or a reason of their own: ranked, never mixed with the others.</p>${cards(apart)}</section>` : "")
+    + (waiting.length ? `<section><h2>Waiting for a first method</h2><p class="small">None has a result on every ${NOUN[task]} of these yet. <a href="#/submit/method">Bring a method</a>.</p>${cards(waiting, " waiting")}</section>` : "")
+    + (kinds.length ? `<section><h2>Kinds of problem</h2><p class="small">The datasets of one kind, ranked together: a method is ranked there once it has a result on every one of them.</p><ul class="kinds">${kinds.map(kind).join("")}</ul></section>` : "");
 }
 
 function trackPage(name) {
@@ -144,8 +150,9 @@ const pages = {
     const kinds = Object.values(Object.groupBy(ORDER.filter(d => D.thumbs.includes(d) && !tiles.includes(d)), d => FAMILY[SETS[d].modalities[0]] + SETS[d].task));
     for (let turn = 0; tiles.length < 12 && kinds.some(kind => kind[turn]); turn++) tiles.push(...kinds.map(kind => kind[turn]).filter(Boolean));
     tiles.length = Math.min(tiles.length, 12);
-    // the window under the title: the foremost leaderboard, beside a dozen of the corpus's images
-    const ranked = MAIN.filter(t => rankedOn(t)).sort(foremost), shown = ranked[0];
+    // the window under the title: the foremost leaderboard, a registration's while one ranks a method, beside a dozen of
+    // the corpus's images
+    const shown = MAIN.filter(t => rankedOn(t)).sort((a, b) => (taskOf(b) === "registration") - (taskOf(a) === "registration") || foremost(a, b))[0];
     return `<div class="band"><canvas id="grid" aria-hidden="true"></canvas><div class="wrap">
         <div class="eyebrow">${Object.values(TASKS).join(" · ")}</div>
         <h1>A frictionless research exchange for biomedical imaging</h1>

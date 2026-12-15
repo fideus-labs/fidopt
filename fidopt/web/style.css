@@ -434,20 +434,46 @@ small.range { color: var(--muted); font-size: 11px; margin-left: 4px; }
 .sub .wrap:has(> .face) > :not(.face) { grid-column: 1; }
 .sub .wrap > .face { grid-column: 2; grid-row: 1 / span 3; align-self: center; width: 132px; border-color: var(--band-line); }
 @media (max-width: 600px) { .sub .wrap > .face { width: 72px; align-self: start; } }
-/* a task's challenges: a card a dataset, its picture on top, large enough for its annotations to show, then what it
-   is and who leads it; three a row on a wide screen, one on a phone. Its title's link covers the card, its star stays
-   a button above it. */
-.gallery.challenges { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
+/* a task's challenges: a card a dataset, its picture on top, then what it is and its first three lines, under how
+   many are ranked and the measure their scores are in; three a row beside the filter, and on a phone one a row, its
+   picture small on the left. Its title's link covers the card, its star stays a button above it. Those waiting for a
+   method are small cards, a picture and a name. */
+.gallery.challenges { grid-template-columns: repeat(auto-fill, minmax(min(272px, 100%), 1fr)); }
 .shot.challenge { position: relative; }
-.shot.challenge .face { width: 100%; max-width: 100%; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
-.shot.challenge div { min-width: 0; }
+.shot.challenge .face { width: 100%; max-width: 100%; aspect-ratio: 4 / 3; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.shot.challenge > div { min-width: 0; flex: 1; }
 .shot.challenge:not(:has(> img)) > div { padding-right: 58px; }  /* no picture: the star sits beside the title */
+.shot.challenge .of { display: flex; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); }
+.shot.challenge > div > b + span { padding-bottom: 8px; }
+.shot.challenge .of span { font: 500 10.5px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: 0.08em; }
+.podium { list-style: none; margin: 2px 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.podium li { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.podium .pos { justify-self: start; }
+.podium .who { font-size: 13.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.podium b { font: 400 13px var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); }
+.podium .who small { display: block; font-size: 11.5px; font-weight: 400; color: var(--faint); overflow: hidden; text-overflow: ellipsis; }
+.podium li:first-child .who { font-weight: 600; }
+.podium li:first-child b { color: var(--ink); }
+.podium b.best { color: var(--accent); font-weight: 600; }
+.shot.challenge .wait { margin-bottom: auto; }
+.gallery.waiting { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 10px; }
+.gallery.waiting .shot.challenge { flex-direction: row; box-shadow: none; }
+.gallery.waiting .face { width: 68px; min-height: 68px; aspect-ratio: auto; border-bottom: 0; border-right: 1px solid var(--line); }
+.gallery.waiting .shot.challenge > div { padding: 9px 12px; justify-content: center; gap: 2px; }
+.gallery.waiting .shot.challenge > div > b + span { padding-bottom: 0; }
+.gallery.waiting .shot b { font-size: 14px; line-height: 1.3; }
+.gallery.waiting :is(.wait, .compare, .star) { display: none; }
+/* the kinds of problem ranked over several datasets: a line each, its name and who leads it */
+.kinds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 0 28px; }
+.kinds li { display: flex; flex-direction: column; gap: 2px; padding: 11px 0; border-top: 1px solid var(--line); }
+.kinds a { color: var(--ink); font-weight: 500; }
+.kinds span { font-size: 13px; color: var(--muted); }
+.kinds b { color: var(--ink); font-weight: 600; }
 .shot.challenge a.card-link { color: var(--ink); }
 .shot.challenge a.card-link::after { content: ""; position: absolute; inset: 0; }
 .shot.challenge a.card-link:hover { text-decoration: none; }
 .shot.challenge a.card-link:focus-visible { outline: none; }
 .shot.challenge:has(a.card-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.shot.challenge .lead { color: var(--ink); }
 .shot.challenge .wait { color: var(--faint); }
 /* a dataset's star: over its picture on a card, beside its title on its page; filled while it is a favorite */
 .star { --off: var(--muted); --on: var(--warn); display: inline-grid; place-items: center; flex: none; width: 38px; height: 38px; padding: 0; border-radius: 50%;
@@ -477,13 +503,30 @@ small.range { color: var(--muted); font-size: 11px; margin-left: 4px; }
 .compare input:focus-visible { outline: none; }
 .shot.challenge:has(.compare :checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 section:has(.challenge):not(:has(.challenge:not([hidden]))) { display: none; }
-section.part { gap: 36px; }
 search .facets { margin: 0; }
+/* a task's page: its filter a list on the left of a wide screen, in sight while the gallery scrolls, and above the
+   gallery on a narrow one; what has been run under both */
+.browse { display: flex; flex-direction: column; gap: 28px; }
+#filters { gap: 12px; }
+@media (min-width: 1024px) {
+  .browse { display: grid; grid-template-columns: 280px minmax(0, 1fr); align-items: start; gap: 36px; }
+  #filters { position: sticky; top: calc(var(--bar) + 12px); max-height: calc(100dvh - var(--bar) - 24px); overflow-y: auto; scrollbar-width: thin; }
+  #filters .facets { padding: 0; border: 0; background: none; box-shadow: none; gap: 16px; }
+  #filters .facet { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  #filters .facet > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #filters .chip { justify-content: space-between; border-radius: 9px; padding: 5px 10px; font-size: 13px; white-space: nowrap; }
+  #filters .facet input[type="search"] { width: 100%; }
+}
 /* on a phone a facet's chips stay one row, scrolled sideways, so that the filter leaves the gallery in sight */
 @media (max-width: 600px) {
   search .facet > div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -18px; padding: 2px 18px; }
   search .facet > div::-webkit-scrollbar { display: none; }
   search .chip { flex: none; }
+  .gallery.challenges:not(.waiting) .shot.challenge:has(> img) { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: start; }
+  .gallery.challenges:not(.waiting) .face { width: 84px; margin: 12px 0 0 12px; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 10px; }
+  .gallery.challenges:not(.waiting) .shot.challenge > .star { top: auto; bottom: 10px; --on: var(--warn); --off: var(--muted); background: var(--soft); border-color: var(--line);
+    -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .gallery.challenges:not(.waiting) .shot.challenge > div { padding-right: 14px; }
 }
 .facet input[type="search"] { width: min(100%, 340px); font: 14px var(--sans); padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
 .shown { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: 14px; color: var(--muted); }
