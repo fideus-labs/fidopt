@@ -11,11 +11,10 @@ built cases. It lives on Hugging Face, one dataset repository a licence, never m
 there (descriptor, `LICENSE.md`, `prepare.py`, checksums, `alignment/`, `transforms/`, `provenance/`, `thumb.webp`, its `test/` and
 `development/` cases), nothing about a dataset outside it: its tracks and family are in its descriptor. At the root
 of each repository are its card and `partitions.json`, written by `hf_card.py`; at the root of `fideus-labs/fidopt`,
-the screening lists and `truth_tools.json`, the maintainers' surveys. The corpus agent also reviews the result
-rows the platform hands over and sends them with `fidopt publish` (their one copy is on Hugging Face, in the scores'
-repository of the dataset's licence, never in Git), and keeps the corpus parts of the docs: CONTRIBUTING's "Add a
-dataset", PROTOCOL's section 1, README's corpus section, the corpus repositories' cards and the dataset pages of the
-site. The code (`fidopt/`, `tests/`) and the methods belong to the platform: ask before changing them.
+the screening lists and `truth_tools.json`, the maintainers' surveys. The result rows are reviewed, then sent with
+`fidopt publish` (their one copy is on Hugging Face, in the scores' repository of the dataset's licence, never in
+Git). The corpus has its parts of the docs too: `docs/add-dataset.md`, PROTOCOL's section 1, README's corpus section,
+the corpus repositories' cards and the dataset pages of the site.
 
 Work in a local copy of the dataset's folder, named by `FIDOPT_DATASETS` (folders separated like `PATH`, which win
 over the hub): `fidopt draw` writes its descriptor, `fidopt build --record` its checksums and `fidopt build` its
@@ -25,7 +24,7 @@ built case in 3D Slicer.
 
 Before writing a dataset, read two published ones of the same task: `WAWTACE` (segmentation), `AMOS_CTCT`
 (registration with labels), `LiverDIRQA` (landmarks), `FIRE` (2D), `BraTS2021` (several MR sequences),
-`SynthRAD_MRCT_Syn` (synthesis), `RibSeg_Seg` (derived). CONTRIBUTING.md lists every descriptor key.
+`SynthRAD_MRCT_Syn` (synthesis), `RibSeg_Seg` (derived). `docs/add-dataset.md` lists every descriptor key.
 
 ## Rules
 
@@ -62,7 +61,7 @@ Before writing a dataset, read two published ones of the same task: `WAWTACE` (s
    on the source's grid voxel for voxel: the provider's alignment if it gives one, otherwise an IMPACT-Reg
    registration kept in `<Name>/transforms/` and graded `automatic`.
 7. **`prepare.py`.** Turns the provider's files into one folder a case, nothing more. It has the one interface every
-   dataset has (CONTRIBUTING.md, "Build"), written as the two usage lines of its docstring:
+   dataset has (`docs/add-dataset.md`, "The `prepare.py` interface"), written as the two usage lines of its docstring:
    `python prepare.py RAW OUT [CASE ...]` prepares the cases named, by default the descriptor's test and development
    cases, fetching those and no more into `RAW`; `python prepare.py --pool OUT` makes one empty folder for every case
    the provider holds. It builds any case `--pool` lists, not only the reserved ones, and a dataset that shares

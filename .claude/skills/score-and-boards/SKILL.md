@@ -5,11 +5,11 @@ description: Change how fidopt scores registration, segmentation or synthesis, o
 
 # Scoring and boards
 
-fidopt has three parts. **Corpus**: the datasets, their licences, truth and split (`add-dataset`, the corpus's).
+fidopt has three parts. **Corpus**: the datasets, their licences, truth and split (`add-dataset`).
 **Methods**: wrapping and admitting a method (`wrap-method`, `verify-method`). **Evaluation and boards**: this skill.
 It owns `fidopt/` (except what `add-dataset` names), `evaluation/` (with the tracks' definitions), `tests/`, `fidopt/runners/`, README, PROTOCOL,
 CONTRIBUTING, `docs/` and the site. It never edits the corpus repositories or the published
-scores (`fidopt/published.py`, their one copy on Hugging Face): rescoring rows is a request to the corpus.
+scores (`fidopt/published.py`, their one copy on Hugging Face): rescoring rows is the corpus's work (`add-dataset`).
 
 PROTOCOL.md section 3 (scoring) and 5 (leaderboards) are the reference; this skill is the order of work.
 
