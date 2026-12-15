@@ -107,8 +107,8 @@ one copy](https://huggingface.co/datasets/fideus-labs/fidopt-results) at its lat
 unpublished runs among them. Without fidopt, its Parquet tables read with pandas or DuckDB. Skills (`.claude/skills/`,
 for Claude Code and any agent that reads a `SKILL.md`) follow fidopt's three parts. The corpus: `add-dataset` adds a
 dataset, from its licence to its independent review. The methods: `add-method` adds a published method, from its
-licences and training data to its rows; `konfai-app` ports it to KonfAI and proves the port gives the authors'
-results; `wrap-method` makes an app of a tool that cannot be ported; `verify-method` reviews a method before it joins,
+licences and training data to its rows; KonfAI's
+[`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md) ports it and proves the port gives the authors' results; `wrap-method` makes an app of a tool that cannot be ported; `verify-method` reviews a method before it joins,
 its licence, its convention, its pins, its settings against the authors' own. The evaluation: `score-and-boards`
 changes a metric, the ranking or the site.
 

@@ -66,7 +66,8 @@ VerSe): their descriptors keep the draw's seed and count without its strata. Whe
 as most providers publish theirs, and anyone can score a method on them. Where a dataset's licence forbids sharing its
 cases, they are rebuilt from the provider's download. The official lines are those the maintainers
 compute by running the method's KonfAI app. That a method never saw a test case's truth rests on its authors, as on
-any public dataset: `fidopt get` builds development and training cases only, so that none is tuned on by accident.
+any public dataset: `fidopt get` builds development and training cases only, so that none is tuned on by accident,
+and an agent that follows fidopt's skills never evaluates on a test case.
 
 **No image twice.** No subject is in two datasets, across all three tasks, nor in both the test and development cases
 of one. When another task needs the same images, the dataset is derived (`"from"`) instead of copied: it takes its

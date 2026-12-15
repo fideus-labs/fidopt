@@ -47,7 +47,7 @@ html_theme_options = {
 # The commands page, in the order a reader meets them. A command the parser gains must be given its group here.
 COMMANDS = {
     "The corpus": ["datasets", "get", "build", "draw", "verify", "lint"],
-    "Methods": ["check", "compare", "run", "tune", "score"],
+    "Methods": ["check", "run", "tune", "score"],
     "Boards": ["table", "publish", "site"],
     "References": ["corrections", "truth"],
 }

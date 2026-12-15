@@ -2313,4 +2313,4 @@ def test_the_documentation_lists_every_command(monkeypatch):
     import runpy
     monkeypatch.setenv("FIDOPT_MACHINE", ""), monkeypatch.setenv("COLUMNS", "")  # the page sets both: given back after
     page = runpy.run_path(str(Path(__file__).parents[1] / "docs" / "conf.py"))["commands"]()
-    assert "### fidopt compare" in page and "| `--dev` |" in page and "| `DATASET` | a dataset, by its name" in page
+    assert "### fidopt check" in page and "| `--dev` |" in page and "| `DATASET` | a dataset, by its name" in page

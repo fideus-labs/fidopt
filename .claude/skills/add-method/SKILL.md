@@ -5,8 +5,8 @@ description: Add a published method to fidopt for registration, segmentation or 
 
 # Add a method
 
-fidopt has three parts. **Corpus**: the datasets (`add-dataset`). **Methods**: this skill, with `konfai-app` (the
-method ported to a whole KonfAI app, the only form a method takes), `wrap-method` (the per-task contract and
+fidopt has three parts. **Corpus**: the datasets (`add-dataset`). **Methods**: this skill, with KonfAI's own [`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md)
+(the method ported to a whole KonfAI app, the only form a method takes), `wrap-method` (the per-task contract and
 templates, and the stopgap for a tool nothing else can carry) and `verify-method` (the review before admission).
 **Evaluation and boards**: `score-and-boards`. The methods part owns `fidopt/runners/` (the runners of the apps),
 the apps repositories on Hugging Face (`fideus-labs/fidopt-registration`, `-segmentation`, `-synthesis`), where each
@@ -48,20 +48,21 @@ the truth: such a method is "prompted" and does not enter the boards).
    (old Python, old CUDA), make one with `uv venv -p <version>`; when their CUDA kernels do not build for the GPU, run
    their reference implementation on the CPU; when an old API is gone, map the names at import time. Never edit the
    authors' files: call them.
-4. **The KonfAI app, before anything in fidopt.** Every method is a whole KonfAI app made by `konfai-app` (a port of the network,
-   an IMPACT-Reg app, a parameter-free model; `wrap-method` only as a stopgap, from its templates `model.py`,
-   `Prediction.yml`, `app.json`, `requirements.txt`), proved by `fidopt compare` and `konfai-apps check`, named by its method's
+4. **The KonfAI app, before anything in fidopt.** Every method is a whole KonfAI app made by `konfai-port`
+   (a port of the network, an IMPACT-Reg app, a parameter-free model; `wrap-method` only as a stopgap, from its templates `model.py`,
+   `Prediction.yml`, `app.json`, `requirements.txt`), proved by `konfai-apps compare` and `konfai-apps check`, named by its method's
    `methods/<name>/method.json` (`"app": "<repository>:<app>"`, `docs/add-method.md`; `FIDOPT_METHODS` names its folder
    until it is merged), and published in `fideus-labs/fidopt-registration`, `-segmentation` or `-synthesis` once
    Valentin agrees. It does what the authors'
    own script does (their resize, normalisation, threshold, test-time augmentation), calling their functions where it
    can; anything beyond it (bringing a map back to the image's grid, a label map from overlapping outputs, a field of
    view) is said in `app.json`. Labels are named with `fidopt/structures.json` (ask for a name it lacks); a model
-   per dataset is a variant restricted by `"datasets"`. Its check must say OK: `fidopt check <name>`
+   per dataset is a variant restricted by `"datasets"`. `scripts/icon.py` draws its `icon.png`, one row of its table an
+   app. Its check must say OK: `fidopt check <name>`
    (registration: the convention on a synthetic pair, the moving image on its own grid) or `fidopt check <method>
    --on <dataset> <case>` (a network on anatomy, segmentation, synthesis).
 5. **The same results as the authors' code.** Run the authors' code untouched, at the pin, on the same cases as the app
-   (`konfai-app`, "Prove it"): the same field, the same label map, the same synthetic image, or within what the
+   and hold one to the other with `konfai-apps compare` (`konfai-port`, "Prove it"): the same field, the same label map, the same synthetic image, or within what the
    authors' code changes from one run to the next (run it twice to know). The numbers go in the app's `REPORT.md`. An
    app that does not agree is not brought: find the stage that differs first.
 6. **Run** the test cases of every dataset it applies to, with rows in a scratch folder (`FIDOPT_RESULTS`), on a

@@ -6,7 +6,7 @@ description: Evaluate your own method on fidopt, for registration, segmentation 
 # Evaluate a method on fidopt
 
 The loop is a handful of commands. Development cases come with their truth: run on them as often as you like, and
-choose settings there. The test cases give one line at the end; never choose anything on them. Every command has
+choose settings there. The test cases give one line at the end, by the maintainers' run; an agent never evaluates on them. Every command has
 `--help`; `--json` on `datasets` and `table` is for an agent to read.
 
 ```bash
@@ -74,8 +74,8 @@ link `corpus/<name>/development` to `$FIDOPT_DEV/<name>`:
 
 ## 3. Make the method runnable
 
-A method runs as a KonfAI app named by its `method.json` ([Add a method](../../../docs/add-method.md)); the `konfai-app` skill
-ports one, `wrap-method` wraps a tool that cannot be ported. While they are not published, `FIDOPT_APPS=/path/to/apps` names the local folder that holds the
+A method runs as a KonfAI app named by its `method.json` ([Add a method](../../../docs/add-method.md)); KonfAI's
+[`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md) skill ports one, `wrap-method` wraps a tool that cannot be ported. While they are not published, `FIDOPT_APPS=/path/to/apps` names the local folder that holds the
 app, and `FIDOPT_METHODS=/path/to/methods` the one that holds `<method>/method.json`.
 
 ```bash
@@ -111,11 +111,13 @@ ranks them, an app taking each pair as `--set`; `tries.json` names them, `{"defa
 
 ## 5. Get a test line and read where it stands
 
-- **The official board.** The maintainers run the app on the test cases, measure its time and memory, and publish
-  its line: open a pull request on the apps repository of its task on Hugging Face that adds the app folder and
-  `methods/<method>/method.json` (the `add-method` skill is the order of work).
-- **For your own eyes.** The test cases are public with their truth: `fidopt score <method> <dataset> --outputs DIR`
-  scores results computed elsewhere on them, as a line on this machine alone.
+**An agent never evaluates on the test cases.** They are public with their truth, so nothing stops it: this is a rule.
+Every `run` and `score` of this loop takes `--dev`; never download a `test/` folder, and never read a test case's score
+to choose anything. The one exception is a person asking to reproduce a published line.
+
+The maintainers run the app on the test cases, measure its time and memory, and publish its line: open a pull request on
+the apps repository of its task on Hugging Face that adds the app folder and `methods/<method>/method.json` (the
+`add-method` skill is the order of work). It is then read beside the others:
 
 ```bash
 # the published lines, with this machine's own rows among them

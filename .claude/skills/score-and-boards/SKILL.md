@@ -6,7 +6,7 @@ description: Change how fidopt scores registration, segmentation or synthesis, o
 # Scoring and boards
 
 fidopt has three parts. **Corpus**: the datasets, their licences, truth and split (`add-dataset`).
-**Methods**: porting and admitting a method (`konfai-app`, `add-method`, `verify-method`). **Evaluation and boards**: this skill.
+**Methods**: porting and admitting a method (`konfai-port` in KonfAI, `add-method`, `verify-method`). **Evaluation and boards**: this skill.
 It owns `fidopt/` (except what `add-dataset` names), `evaluation/` (with the tracks' definitions), `tests/`, `fidopt/runners/`, README, PROTOCOL,
 CONTRIBUTING, `docs/` and the site. It never edits the corpus repositories or the published
 scores (`fidopt/published.py`, their one copy on Hugging Face): rescoring rows is the corpus's work (`add-dataset`).

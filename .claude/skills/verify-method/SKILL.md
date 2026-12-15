@@ -35,7 +35,7 @@ as "not admitted" with the reason.
    setting chosen for a task must be a declared variant, never the main line. Anything that could not be
    reproduced must be written down where the method is described. The app must give
    the results of the authors' own code on the same cases, within that code's run-to-run spread: read the numbers its
-   port reported (`konfai-app`, "Prove it") and run one case again. And `konfai-apps check` must say OK: every feature of the app runs.
+   port reported (`konfai-port` in KonfAI, "Prove it") and run one case again, held by `konfai-apps compare`. And `konfai-apps check` must say OK: every feature of the app runs.
 
 Write the verdict as: ranked, shown apart (and under which licence) or not admitted; the licence and where it is
 confirmed; the check's output lines; the pins; the settings and any departure from the official configuration; the

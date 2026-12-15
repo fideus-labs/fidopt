@@ -22,5 +22,4 @@
 | Variable | What it names |
 |---|---|
 | `FIDOPT_APP_RUNNER`, `FIDOPT_APP_PYTHON` | the `konfai-apps` that runs every app and the Python beside it; those of `fidopt/runners/konfai_app/venv` unless set |
-| `FIDOPT_PORTABLE_PYTHON` | a Python whose KonfAI has `konfai.portable`, to compile an app's portable program (`fidopt compare --edge`) |
 | `FIDOPT_HF_CLIENT_ID` | the Hugging Face OAuth app a reader opens a correction with, read when the site is built (`fidopt site`); without it the site says what to upload by hand |

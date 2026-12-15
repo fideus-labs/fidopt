@@ -10,7 +10,7 @@ the board and the tool in their hands are one thing. What the app is given and w
 1. **Port it to KonfAI.** The network, its weights and every step before and after it become a KonfAI app. A tool that
    cannot be ported (a compiled program, a pipeline of several packages) becomes an app that calls it.
 2. **Check that the app gives the authors' results.** Run the authors' own code and the app on the same cases, at the
-   same version and settings: the same field, label map or image, within what the authors' code changes from one run to
+   same version and settings, and hold one to the other with `konfai-apps compare`: the same field, label map or image, within what the authors' code changes from one run to
    the next. The numbers go in the pull request.
 3. **Check the app.** `konfai-apps check` runs each of its features once.
 4. **Bring it to fidopt**, which runs the app and nothing else.
@@ -31,8 +31,8 @@ are the examples: [fidopt-registration](https://huggingface.co/fideus-labs/fidop
 [fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation) and
 [fidopt-synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis).
 
-An agent can do this for you (`.claude/skills/`): the `konfai-app` skill ports a method and proves it against the
-authors' code, `wrap-method` writes the app of a tool that cannot be ported, `add-method` is the order of work, from
+An agent can do this for you (`.claude/skills/`): KonfAI's
+[`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md) skill ports a method and proves it against the authors' code, `wrap-method` writes the app of a tool that cannot be ported, `add-method` is the order of work, from
 the licence of the code and the weights and the training data against the test cases to the run, and `verify-method`
 reviews a method the way a maintainer does.
 

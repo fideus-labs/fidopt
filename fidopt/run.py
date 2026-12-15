@@ -342,12 +342,11 @@ def _on_image(method: str, case: Case, work: Path, gpu: str, timeout: float, mod
     return _launch(method, [str(image), str(work), *modalities, str(store.nifti(case.mask, given) or "")], work, gpu, timeout)
 
 
-def segment(method: str, case: Case, work: Path, gpu: str, timeout: float, own: bool = False) -> tuple[dict, sitk.Image | None]:
+def segment(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:
     """The method's label map on the case, written in the dataset's label ids: the contract gives the image, the
     folder, the modality and the mask, and takes back SEG.nii.gz with terminology.json (the method's own ids and
     names); the names are matched with the dataset's (structures.match) and the map rewritten. A structure the
-    method does not produce is background, and scores 0. With ``own`` the map as the method wrote it is kept beside,
-    SEG_own.nii.gz (fidopt compare holds a port to it)."""
+    method does not produce is background, and scores 0."""
     from . import structures
     code, cost, log = _on_image(method, case, work, gpu, timeout, descriptor(case.dataset)["modalities"][:1])
     if code == 0 and (work / "SEG.nii.gz").exists() and (work / "terminology.json").exists():
@@ -356,8 +355,6 @@ def segment(method: str, case: Case, work: Path, gpu: str, timeout: float, own: 
             terminology = json.loads((work / "terminology.json").read_text())
         except (ValueError, RuntimeError) as error:
             return {**cost, "error": str(error)[-300:]}, None
-        if own:
-            shutil.copy(work / "SEG.nii.gz", work / "SEG_own.nii.gz")
         array = sitk.GetArrayFromImage(prediction)
         if error := fields.off_grid(prediction, store.read(case.image), "SEG.nii.gz") or \
                 (f"SEG.nii.gz is not a label map: {flaw}" if (flaw := label_map_flaw(array)) else None):
