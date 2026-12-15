@@ -847,3 +847,6 @@ details.inspected .tags { display: flex; flex-wrap: wrap; gap: 6px; }
   .verdict kbd, .btn kbd { display: none; }
   .stage .slices { order: 3; flex-basis: 100%; }
 }
+
+/* index.html: an address of another page than home shows nothing until the app draws it, never home first */
+.routing #page { visibility: hidden; }

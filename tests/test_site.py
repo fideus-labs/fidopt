@@ -705,6 +705,17 @@ def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     for page in (site.build(out), out / "404.html"):  # the one page, and a plain one
         for name in re.findall(r'(?:src|href)="/?([\w.-]+\.(?:svg|css))"', page.read_text()):
             assert (out / name).is_file(), f"{page.name} names {name}, which the build did not write"
+    # the page draws at once: home in it, no data; the data, the screening and the scripts named by their content,
+    # each kept for good, and none of a former build's left behind
+    index = (out / "index.html").read_text()
+    data, app = re.search(r'href="(data\.\w{12}\.json)"', index)[1], re.search(r'href="(app\.\w{12}\.js)"', index)[1]
+    assert "<h1" in index.split('<main id="page">')[1] and '"datasets":' not in index
+    screening = json.loads((out / data).read_text())["screening"]
+    assert json.loads((out / screening).read_text()) == [] and (out / app).read_text().startswith("// ")
+    assert all(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable" in (out / "_headers").read_text() for kind in ("data", "screening", "app"))
+    (out / data).write_text("{}")
+    site.build(out)
+    assert sorted(p.name for p in out.glob("data.*.json")) == [data]
 
 
 def test_scouts_published_reports_are_shown_and_this_machines_are_read_over_them(tmp_path, monkeypatch):

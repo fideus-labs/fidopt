@@ -1,5 +1,8 @@
-// What the page knows: the data the generator wrote into it, and the few values every part derives from it.
-const D = JSON.parse(document.getElementById("data").textContent);
+// What the page knows: the data the generator wrote beside it (index.html fetches it), and the few values every part derives from it.
+const D = JSON.parse(globalThis.FIDOPT_DATA ?? document.getElementById("data").textContent);  // index.html fetched it; node hands it over
+// the screening comes after the rest, its file named in its place (app.js fetches it); none until then
+const SCREENING = typeof D.screening === "string" ? D.screening : null;
+if (SCREENING) D.screening = [];
 const SETS = D.datasets, TRACKS = D.tracks, METHODS = D.methods;
 // FidLab's published experiments, the latest first (site.py), and the one that made a method's app: a FidLab app enters
 // the boards as a method of its own, whose method.json names it and says "by": "FidLab".

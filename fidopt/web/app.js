@@ -13,6 +13,7 @@ async function route() {
   if (key !== drawn) {
     drawn = key;
     pick("page").innerHTML = viewing ? pages[page](name) : pages[page](name, part, pair);
+    document.documentElement.classList.remove("routing");
     // after the page: its links open on the task the page has just entered. A dataset's page is its challenge's
     // leaderboard, opened from the leaderboards or from the datasets: the bar lights the section it was opened from.
     if (page !== "dataset") from = page;
@@ -234,6 +235,10 @@ window.addEventListener("hashchange", route);
 window.addEventListener("resize", drawGrid);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) drawGrid(); });
 hfBack().then(route);  // back from a sign-in with Hugging Face, the page the reader left
+if (SCREENING) fetch(SCREENING).then(reply => reply.json()).then(list => {  // the datasets page shows it once it is here
+  D.screening = list;
+  if (drawn.startsWith("datasets/")) { drawn = ""; route(); }
+}).catch(() => {});
 
 // KonfAI Scout's remarks on a method's or a dataset's page (scout.js): an answer by its button or, the card in focus,
 // its key, the next remark, a view enlarged in place; a case of the truth chosen, a correction sent.

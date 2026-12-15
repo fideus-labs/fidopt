@@ -15,7 +15,12 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "fidopt", "url": "https://fidopt.io/",
   "description": "A frictionless research exchange for biomedical image registration, segmentation and synthesis.",
   "publisher": {"@type": "Organization", "name": "Fideus Labs"}}</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<!-- the page draws at once: the data and the scripts, named by their content and kept by the browser, come after it -->
+<link rel="preload" href="__DATAFILE__" as="fetch" crossorigin>
+<link rel="preload" href="__APPFILE__" as="script">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<script>if (location.hash.length > 2) document.documentElement.classList.add("routing");  // another page than home: none until the app draws it</script>
 <style>
 /*STYLE*/
 </style>
@@ -59,9 +64,11 @@
   <p id="look-row"></p>
   <div id="look-scout"></div>
 </dialog>
-<script id="data" type="application/json">__DATA__</script>
 <script>
-/*SCRIPT*/
+fetch("__DATAFILE__").then(reply => reply.text()).then(text => {
+  globalThis.FIDOPT_DATA = text;
+  document.body.append(Object.assign(document.createElement("script"), {src: "__APPFILE__"}));
+});
 </script>
 </body>
 </html>

@@ -36,6 +36,14 @@ jobs:
           pixi-version: v0.84.2
           locked: true
           cache-write: ${{ github.event_name == 'push' && github.ref_name == 'main' }}
+      # the hub's files, kept from one build to the next: a build fetches only what changed. Never for a fork's pull
+      # request, which may restore main's cache: it holds what HF_TOKEN read
+      - if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ github.run_id }}
+          restore-keys: hf-
       # the datasets, the methods and the scores are read from Hugging Face (fidopt/corpus.py, run.py, published.py):
       # HF_TOKEN is a fine-grained token that only reads them; a fork's pull request gets no secret, and reads what is public
       # FIDOPT_HF_CLIENT_ID: the Hugging Face OAuth app a reader opens a correction with, a repository variable (a client

@@ -1,11 +1,13 @@
-"""The benchmark as a static site: one page that holds everything it shows, and its pages in plain HTML.
+"""The benchmark as a static site: one page that shows everything, and its pages in plain HTML.
 
-    fidopt site OUT      writes OUT/index.html, OUT/<route>/index.html, OUT/404.html, OUT/style.css, OUT/logo.svg,
-                         OUT/logo-dark.svg, OUT/robots.txt, OUT/sitemap.xml, OUT/llms.txt, and OUT/thumbs/<dataset>.webp
+    fidopt site OUT      writes OUT/index.html, OUT/data.<hash>.json, OUT/app.<hash>.js, OUT/_headers, OUT/<route>/index.html,
+                         OUT/404.html, OUT/style.css, OUT/logo.svg, OUT/logo-dark.svg, OUT/robots.txt, OUT/sitemap.xml,
+                         OUT/llms.txt, and OUT/thumbs/<dataset>.webp
 
 The page is the results, the dataset and method descriptors, the machines and the protocol, read from Hugging Face
 (the corpus, the apps and the scores repositories) at generation time: it is regenerated, never edited. Its sources are in web/: index.html, style.css, and the scripts in
-the order SCRIPTS gives, inlined into the one page. OUT is a whole website for any static host (the routes are in the
+the order SCRIPTS gives, joined in app.<hash>.js. index.html is drawn at once, home in it; it fetches the data and the
+scripts after, two files named by their content that the browser keeps for good (_headers). OUT is a whole website for any static host (the routes are in the
 fragment of the address, so it works under any path); `pixi run serve` also serves it locally.
 
 A reader that runs no script (an agent, a crawler) gets the same pages from the server: each page of the app that needs
@@ -332,12 +334,27 @@ def build(out: Path, assist: str | None = None) -> Path:
     content["hf_client"] = os.environ.get("FIDOPT_HF_CLIENT_ID", "")
     content["scout"] = inspections(out)
     text, sections = json.dumps(content, separators=(",", ":")), listed(content)
-    page = (WEB / "index.html").read_text().replace("/*STYLE*/", (WEB / "style.css").read_text())
-    page = page.replace("/*SCRIPT*/", "\n".join((WEB / name).read_text() for name in SCRIPTS)).replace("__INDEX__", index(content, sections))
-    # "</" inside the data would close the script element that carries it
-    (out / "index.html").write_text(page.replace("__DATA__", text.replace("</", "<\\/")))
+    script = "\n".join((WEB / name).read_text() for name in SCRIPTS)
+    for former in [*out.glob("data.*.json"), *out.glob("screening.*.json"), *out.glob("app.*.js")]:  # a former build's
+        former.unlink()
+    # named by their content, kept by the browser for good (_headers): a reader who comes back fetches none again. The
+    # screening, a third of the data that the datasets page alone shows, comes after the rest (app.js)
+    named = lambda kind, body, suffix: f"{kind}.{hashlib.sha256(body.encode()).hexdigest()[:12]}.{suffix}"
+    screening = json.dumps(content["screening"], separators=(",", ":"))
+    files = {"screening": named("screening", screening, "json")}
+    light = json.dumps({**content, "screening": files["screening"]}, separators=(",", ":"))
+    files |= {"__DATAFILE__": named("data", light, "json"), "__APPFILE__": named("app", script, "js")}
+    for name, body in ((files["screening"], screening), (files["__DATAFILE__"], light), (files["__APPFILE__"], script)):
+        (out / name).write_text(body)
+    (out / "_headers").write_text("".join(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable\n" for kind in ("data", "screening", "app")))
     written = [a for _, rows in sections for _, a, _ in rows if not a.startswith("https:")]  # the routes listed, written plain
-    pages, template = drawn(text, [*written, "missing"]), Template((WEB / "page.html").read_text())
+    pages, template = drawn(text, ["home", *written, "missing"]), Template((WEB / "page.html").read_text())
+    # home drawn in the page, so that it shows before the data comes; the plain pages listed where no script runs
+    page = (WEB / "index.html").read_text().replace("/*STYLE*/", (WEB / "style.css").read_text())
+    page = page.replace("__INDEX__", pages["home"] + f"<noscript>{index(content, sections)}</noscript>")
+    for key in ("__DATAFILE__", "__APPFILE__"):
+        page = page.replace(key, files[key])
+    (out / "index.html").write_text(page)
     for kind in (*PLAIN, "dataset", "method"):  # a page that has left leaves nothing behind
         shutil.rmtree(out / kind, ignore_errors=True)
     for route in written:
