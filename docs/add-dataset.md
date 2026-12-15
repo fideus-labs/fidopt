@@ -184,4 +184,5 @@ The cases are built by each user from the original datasets. Members of Fideus L
 To propose a dataset, open a pull request on the corpus repository of its licence, never on this repository: its
 folder, with the built cases copied into it as `test/` and `development/`, sent by
 `hf upload fideus-labs/fidopt /path/to/<name> <name> --repo-type dataset --create-pr` (or `huggingface_hub`'s
-`create_pr=True`). No check runs on it by itself: the maintainers build and verify the dataset before they merge it.
+`create_pr=True`), to `fideus-labs/fidopt-restrictive` for a non-commercial dataset. No check runs on it by itself:
+the maintainers build and verify the dataset before they merge it.

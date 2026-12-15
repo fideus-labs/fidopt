@@ -160,6 +160,8 @@ vouch for an app's licence.
 
 ```bash
 git clone https://github.com/fideus-labs/fidopt && cd fidopt
+# KonfAI and konfai-apps, which run every app
+fidopt/runners/konfai_app/setup.sh
 # the environment pixi.lock holds (https://pixi.sh); then `pixi shell`
 pixi install
 # built from the original datasets, see docs/add-dataset.md
@@ -167,8 +169,6 @@ export FIDOPT_DATA=/path/to/corpus
 # checks the corpus against each dataset's checksums
 fidopt verify
 
-# KonfAI and konfai-apps, which run every app (outside `pixi shell`)
-fidopt/runners/konfai_app/setup.sh
 fidopt/runners/konfai_app/venv/bin/konfai-apps infer fideus-labs/fidopt-registration:ConvexAdam_MIND \
     -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0
 # the same app on every test pair, scored as the boards' line

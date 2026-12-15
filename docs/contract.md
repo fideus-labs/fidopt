@@ -37,7 +37,7 @@ it back, and checks that the field finds that shift. For a network that only wor
 ## Segmentation
 
 Inputs `Volume` (one image; on a dataset with `"channels"`, a vector image, one component per
-channel in the descriptor's order) and `Mask` (the mask a dataset gives, when it gives one and `app.json` declares a
+channel the method names in its `method.json`, in the method's order) and `Mask` (the mask a dataset gives, when it gives one and `app.json` declares a
 second input). Output `Segmentation`.
 
 - **Output.** The label map on the image's grid, in the method's own label ids, each named in `app.json`'s
