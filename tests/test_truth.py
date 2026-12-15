@@ -12,13 +12,15 @@ from fidopt import truth
 def test_a_version_is_a_uuid7_in_the_order_it_was_made(monkeypatch, own):
     if not own:  # Python before 3.14
         monkeypatch.delattr(uuid, "uuid7", raising=False)
+    before = time.time_ns() // 1_000_000
     first = truth.uuid7()
     time.sleep(0.002)
     second = truth.uuid7()
+    after = time.time_ns() // 1_000_000
     for made in (first, second):
         parsed = uuid.UUID(made)
         assert parsed.version == 7 and parsed.variant == uuid.RFC_4122
-    assert first < second and abs((uuid.UUID(second).int >> 80) - time.time_ns() // 1_000_000) < 5_000
+    assert first < second and before - 1 <= (uuid.UUID(second).int >> 80) <= after + 1  # its time, in milliseconds
 
 
 INFO = {"truth": {"labels": {"1": "liver"}, "versions": [{"id": "A"}, {"id": "B"}, {"id": "C"}]}}

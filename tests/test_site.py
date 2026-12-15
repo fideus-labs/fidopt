@@ -152,9 +152,9 @@ def test_fidlab_s_experiments_are_read_at_their_latest_revisions(fidlab, capsys,
         json.dumps({**tune, "schema": 1, "experiment": "2026-11-25-local", "published": None, "task": None}))
     folder = fidlab["fideus-labs/fidlab-registration"] / "experiments"  # malformed reports are said and left out, the build goes on
     (folder / "2026-11-26-list.json").write_text("[]")
-    (folder / "2026-11-26-nulltest.json").write_text(json.dumps({**tune, "experiment": "2026-11-26-nulltest", "test": None}))
+    (folder / "2026-11-26-nulltest.json").write_text(json.dumps({**tune, "schema": 1, "experiment": "2026-11-26-nulltest", "test": None}))
     (folder / "2026-11-26-badmd.json").write_text(json.dumps({**tune, "experiment": "2026-11-26-badmd"}))
-    (folder / "2026-11-26-nowalls.json").write_text(json.dumps({k: v for k, v in {**tune, "experiment": "2026-11-26-nowalls"}.items() if k != "walls"}))
+    (folder / "2026-11-26-nowalls.json").write_text(json.dumps({k: v for k, v in {**tune, "schema": 1, "experiment": "2026-11-26-nowalls"}.items() if k != "walls"}))
     (folder / "2026-11-26-badmd.md").write_bytes(b"\xff\xfe not UTF-8")
     monkeypatch.setattr(site, "_snapshot", lambda repository: 1 / 0 if repository.endswith("synthesis") else fidlab[repository])  # offline
     found = site.fidlab()
@@ -267,6 +267,10 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     content["methods"]["alpha"] = {**METHOD, "title": "alpha", "by": None, "open": True}
     content["thumbs"] = ["SetA", "SetC"]
     pages = site.drawn(json.dumps(content), ["registration", "registration/two", "dataset/SetA", "method/alpha"])
+    # a reader's own ranking of datasets together: the mean of the places, as tables.track, not of the boards' ranks
+    scripts = site.DRAW.split("process.stdout.write(")[0]
+    with unittest.mock.patch.object(site, "DRAW", scripts + 'process.stdout.write(JSON.stringify(leaderboard(["SetB", "SetC"]).map(l => [l.method, l.rank])));'):
+        assert site.drawn(json.dumps(content), []) == [["pi", 1], ["rho", 2], ["sigma", 3]]
     task, two, one, method = pages["registration"], pages["registration/two"], pages["dataset/SetA"], pages["method/alpha"]
     for page in pages.values():
         assert not re.search(r"<tr[^>]*data-view", page) and 'class="switch"' not in page
@@ -675,6 +679,7 @@ def test_the_top_bar_names_five_sections():
     assert "#/submit" not in header and "Sign in" not in header and "docs.fidopt.io" not in header
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_every_page_draws_for_every_task(tmp_path, fidlab, drawn_data):
     content = json.loads(drawn_data)
     content["fidlab"] = site.fidlab()
@@ -701,6 +706,7 @@ def test_every_page_draws_for_every_task(tmp_path, fidlab, drawn_data):
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path / "hub")
+    monkeypatch.setattr(site, "fidlab", lambda: [])  # none of FidLab's: the hub is never read
     out = tmp_path / "site"
     for page in (site.build(out), out / "404.html"):  # the one page, and a plain one
         for name in re.findall(r'(?:src|href)="/?([\w.-]+\.(?:svg|css))"', page.read_text()):
@@ -713,9 +719,11 @@ def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     screening = json.loads((out / data).read_text())["screening"]
     assert json.loads((out / screening).read_text()) == [] and (out / app).read_text().startswith("// ")
     assert all(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable" in (out / "_headers").read_text() for kind in ("data", "screening", "app"))
+    kept = (out / data).read_text()
     (out / data).write_text("{}")
+    (out / "data.000000000000.json").write_text("{}")  # a former build's
     site.build(out)
-    assert sorted(p.name for p in out.glob("data.*.json")) == [data]
+    assert sorted(p.name for p in out.glob("data.*.json")) == [data] and (out / data).read_text() == kept
 
 
 def test_scouts_published_reports_are_shown_and_this_machines_are_read_over_them(tmp_path, monkeypatch):

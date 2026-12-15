@@ -149,11 +149,14 @@ const FACETS = {
 const matching = (task, choice) => entered(Object.keys(SETS)).filter(d => SETS[d].task === task && !SETS[d].copy_of
   && Object.entries(choice).every(([f, v]) => v === "all" || FACETS[f].of(d).includes(v)));
 
-// A leaderboard of any datasets: each method's rank on each, and its mean rank when it has them all (tables.track,
-// which makes the official board's).
+// A leaderboard of any datasets: each method's place on each, and its mean place when it has them all, as tables.track
+// makes the official board's.
 function leaderboard(datasets) {
   const ranks = {};
-  for (const d of datasets) for (const line of ranked(d)) (ranks[line.method] ??= {})[d] = line.rank;
+  for (const d of datasets) {
+    const lines = ranked(d);
+    for (const line of lines) (ranks[line.method] ??= {})[d] = place(lines, line);
+  }
   return Object.entries(ranks).map(([method, r]) => {
     const values = Object.values(r);
     return {method, ranks: r, ...(values.length === datasets.length ? {rank: values.reduce((a, b) => a + b, 0) / values.length} : {})};

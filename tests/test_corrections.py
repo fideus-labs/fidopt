@@ -137,6 +137,21 @@ def test_a_region_whose_labels_are_not_its_size_is_refused(case, hub, tmp_path):
         corrections.apply(3, tmp_path / "new.nii.gz")
 
 
+def test_a_retouch_on_another_case_or_beyond_its_reference_s_labels_is_refused(case, hub, tmp_path):
+    """A reader's data: the case its folder names is its correction's and the result's it was drawn on, and a label the
+    reference's type cannot hold is refused, never wrapped into another."""
+    (hub.folder / "correction.json").write_text(json.dumps({**case.pull, "case": "c2"}))
+    with pytest.raises(SystemExit, match="names Set/c1, and its correction or the result"):
+        corrections.apply(3, tmp_path / "new.nii.gz")
+    (hub.folder / "correction.json").write_text(json.dumps(case.pull))
+    drawn = np.zeros((2, 2, 2), "<u2")
+    drawn[1, 1, 1] = 257
+    (hub.folder / "retouch.bin").write_bytes(drawn.tobytes())
+    with pytest.raises(SystemExit, match="label 257, which a reference of uint8 cannot hold"):
+        corrections.apply(3, tmp_path / "new.nii.gz")
+    assert not (tmp_path / "new.nii.gz").exists()
+
+
 def test_the_report_is_read_among_the_published_ones_too(case, hub, tmp_path, monkeypatch):
     """A report published and not on this machine is found where the site reads it; with neither, both are named."""
     published = tmp_path / "published"

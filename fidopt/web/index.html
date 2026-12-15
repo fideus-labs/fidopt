@@ -65,10 +65,10 @@
   <div id="look-scout"></div>
 </dialog>
 <script>
-fetch("__DATAFILE__").then(reply => reply.text()).then(text => {
+fetch("__DATAFILE__").then(reply => reply.ok ? reply.text() : Promise.reject(reply.status)).then(text => {
   globalThis.FIDOPT_DATA = text;
   document.body.append(Object.assign(document.createElement("script"), {src: "__APPFILE__"}));
-});
+}).catch(() => document.documentElement.classList.remove("routing"));  // no data: home, drawn, stays in sight
 </script>
 </body>
 </html>

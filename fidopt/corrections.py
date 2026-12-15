@@ -145,7 +145,13 @@ def apply(number: int, to: Path, truth: Path | None = None) -> Path:
         was_at, was = _shown(region)
         if [was_at["start"], was_at["shape"]] != [start, shape]:
             raise SystemExit(f"pull request {number}'s region ({shape} at {start}) is not the one it was drawn on ({was_at['shape']} at {was_at['start']})")
-    described = json.loads((_report(head["key"]) / "report.json").read_text())["case"]
+    report = _report(head["key"])
+    named = list(PurePosixPath(added[0]).parts[1:3])  # corrections/<dataset>/<case>/<id>, the case as its slug
+    if [report.parent.name.removesuffix(".scout"), report.name.partition("--")[0]] != named \
+            or [said.get("dataset"), str(said.get("case", "")).replace("/", "__")] != named:
+        raise SystemExit(f"pull request {number} names {'/'.join(named)}, and its correction or the result it was drawn on another case: "
+                         "nothing is put in place")
+    described = json.loads((report / "report.json").read_text())["case"]
     paths = {role: entry["path"] for role, entry in described["inputs"].items()}
     if retouch and not (truth or paths.get("truth")):
         raise SystemExit(f"the report of pull request {number}'s result names no reference: give it with --truth")
@@ -155,6 +161,8 @@ def apply(number: int, to: Path, truth: Path | None = None) -> Path:
     size = list(whole.shape)
     if any(a + s > n for a, s, n in zip(start, shape, size)):
         raise SystemExit(f"pull request {number} does not fit its case: a region of {shape} at {start} in an image of {size}")
+    if np.issubdtype(whole.dtype, np.integer) and int(drawn.max()) > np.iinfo(whole.dtype).max:
+        raise SystemExit(f"pull request {number} draws the label {int(drawn.max())}, which a reference of {whole.dtype} cannot hold")
     place = whole[tuple(slice(a, a + s) for a, s in zip(start, shape))]  # a view: what is written in it is written in whole
     if retouch:
         changed = drawn != was
