@@ -168,9 +168,10 @@ function leaderboard(datasets) {
   }).sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.method.localeCompare(b.method));
 }
 
-// A method's KonfAI app: its folder on Hugging Face and the command that runs it on one case at the benchmark's
-// settings: method.json's "app" ("{variant}" for a preset; "app": null where no app runs that configuration) and "set",
-// the --set it needs, a variant's own first; a runner's variant (konfai_app@<App>) names an app of fidopt's repository.
+// A method's KonfAI app: its folder on Hugging Face, and what runs it on one case at the benchmark's settings, the
+// command for a terminal and the lines for Python: method.json's "app" ("{variant}" for a preset; "app": null where no
+// app runs that configuration) and "set", the --set it needs, a variant's own first; a runner's variant
+// (konfai_app@<App>) names an app of fidopt's repository.
 function appOf(method) {
   const name = base(method), info = METHODS[name], variant = method.split("@")[1], v = variantOf(method) ?? {};
   if (!info) return null;
@@ -179,12 +180,14 @@ function appOf(method) {
   app = app.replace("{variant}", variant);
   const ref = app.includes(":") ? app : `${D.apps[name]}:${app}`, [repo, folder] = ref.split(":");
   // a setting the benchmark fills per pair ({fixed_modality}, {registration}) is left to the app's default
-  const set = (v.set ?? info.set ?? []).filter(x => !x.includes("{")),
-        masks = set.includes("masks=true") ? " -i fixed_mask.nii.gz -i moving_mask.nii.gz" : "";
-  const inputs = (info.task ?? "registration") === "registration" ? `-i fixed.nii.gz -i moving.nii.gz${masks}` : "-i image.nii.gz";
-  const gpu = (v.device ?? info.device) === "gpu" ? " --gpu 0" : "";
+  const set = (v.set ?? info.set ?? []).filter(x => !x.includes("{")), gpu = (v.device ?? info.device) === "gpu";
+  const files = (info.task ?? "registration") !== "registration" ? ["image.nii.gz"]
+    : ["fixed.nii.gz", "moving.nii.gz", ...(set.includes("masks=true") ? ["fixed_mask.nii.gz", "moving_mask.nii.gz"] : [])];
   return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`,
-          command: `konfai-apps infer ${ref} ${inputs} -o out${gpu}${set.map(x => ` --set=${x}`).join("")}`};
+          command: `konfai-apps infer ${ref} ${files.map(f => `-i ${f}`).join(" ")} -o out${gpu ? " --gpu 0" : ""}${set.map(x => ` --set=${x}`).join("")}`,
+          python: `from pathlib import Path\nfrom konfai_apps import KonfAIApp\n\napp = KonfAIApp(\n    "${ref}",\n    download=False,\n    force_update=False,\n)\n`
+            + `app.infer(\n    [${files.map(f => `[Path("${f}")]`).join(", ")}],\n    output=Path("out"),${gpu ? " gpu=[0]," : ""}`
+            + `${set.length ? `\n    config_overrides=${JSON.stringify(set)},` : ""}\n)`};
 }
 // A method's runnable configurations: its own (unless only its variants run) and each variant, as [title, method].
 const configurations = name => [...(METHODS[name].variants_only ? [] : [[METHODS[name].title, name]]),

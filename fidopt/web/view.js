@@ -37,7 +37,7 @@ const getApps = (method, cls = "btn primary") => {  // an app method's repositor
   const url = repo ? `https://huggingface.co/${repo}` : own?.url;
   return url ? `<a class="${cls}" href="${esc(url)}" rel="noopener">Get the app${repo ? "s" : ""}</a>` : "";
 };
-const copyable = text => `<div class="copyable"><pre>${esc(text)}</pre><button class="chip copy" type="button">Copy</button></div>`;
+const copyable = (text, shown = esc(text)) => `<div class="copyable"><pre>${shown}</pre><button class="chip copy" type="button">Copy</button></div>`;
 const scroll = (table, cls = "") => `<div class="scroll"><table${attrs({class: cls || null})}>${table}</table></div>`;
 // Names in a sentence: "A", "A and B", "A, B and C".
 const series = items => items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
@@ -113,8 +113,33 @@ const thumb = (d, lazy = false) => { const task = SETS[d]?.task;
     + `${task === "segmentation" ? "" : `${IMAGES[task][0]} `}image of its first test ${NOUN[task]}">`; };
 const likeness = (track, lazy) => thumb(TRACKS[track].datasets.find(x => D.thumbs.includes(x)), lazy);
 // A method's picture: a result as its app shows it (the app's preview.webp), of its first configuration that has one.
-const portrait = (name, lazy = false) => { const [title, method] = configurations(name).find(([, m]) => D.previews.includes(appOf(m)?.ref)) ?? [];
+const pictured = configs => configs.find(([, m]) => appOf(m)?.ref in D.previews) ?? [];
+const portrait = (name, lazy = false) => { const [title, method] = pictured(configurations(name));
   return !method ? "" : `<img class="face app" src="thumbs/${esc(appOf(method).ref.replace(":", "/"))}.webp"${lazy ? ` loading="lazy"` : ""} alt="${esc(title)}: one of its results">`; };
+// How a method is run, on its page: its configurations to choose from and, for the one chosen, the command for a
+// terminal, the lines for Python, or the extension that opens it in 3D Slicer. Beside it the picture its app carries,
+// its own or the first configuration's that has one: the result on one side of a line the reader moves, what it was
+// made from on the other (preview_input.webp; the same result in grey for an app that carries one picture).
+const WHERE = {terminal: "Terminal", python: "Python", slicer: "3D Slicer"}, ACROSS = {registration: ["Aligned", "Before"], synthesis: ["Result", "Input"]};
+const runBox = (name, config, way = "terminal") => {
+  const configs = configurations(name).filter(([, m]) => appOf(m)), [title, method] = configs.find(([, m]) => m === config) ?? configs[0] ?? [];
+  if (!method) return `<section><h2>Run it</h2><p class="small">Its KonfAI app is not published yet.</p></section>`;
+  const app = appOf(method), [repo, folder] = app.ref.split(":"), [faced, face] = pictured([[title, method], ...configs]);
+  const src = face && `thumbs/${esc(appOf(face).ref.replace(":", "/"))}`, sides = face && D.previews[appOf(face).ref] && ACROSS[METHODS[name].task ?? "registration"];
+  const press = (key, value, text) => { const on = value === (key === "way" ? way : method);
+    return `<button class="chip${on ? " on" : ""}" type="button" data-${key}="${esc(value)}" aria-pressed="${on}">${esc(text)}</button>`; };
+  return `<section class="run" id="run" data-method="${esc(name)}" data-config="${esc(method)}" data-way="${esc(way)}">`
+    + (face ? `<div class="scene${sides ? " both" : ""}"><span><img src="${src}.webp" alt="${esc(faced)}: one of its results"><img src="${src}${sides ? ".input" : ""}.webp" alt="${sides ? "The same case, before" : ""}">`
+      + `${sides ? sides.map(side => `<b>${side}</b>`).join("") : ""}<input type="range" value="56" aria-label="Move the line across the picture"></span></div>` : "")
+    + `<div class="how"><h2>Run it <span class="dim">With its KonfAI app, at the benchmark's settings.</span></h2>`
+    + (configs.length > 1 ? `<div class="picks" role="group" aria-label="${esc(METHODS[name].variant ?? "Configuration")}">${configs.map(([text, m]) => press("config", m, text)).join("")}</div>` : "")
+    + `<div class="picks where" role="group" aria-label="Where to run it">${Object.entries(WHERE).map(([k, text]) => press("way", k, text)).join("")}</div>`
+    + (way === "slicer" ? `<p>The SlicerKonfAI extension runs it in 3D Slicer, beside your images: in its panel, <b>+</b>, then <b>Add from Hugging Face…</b>, `
+        + `<code>${esc(repo)}</code> and <code>${esc(folder)}</code>.</p><p><a class="btn primary" href="https://github.com/vboussot/SlicerKonfAI#-quick-start" rel="noopener">Get the extension</a></p>`
+      : way === "python" ? copyable(`# pip install konfai-apps\n${app.python}`)
+      : copyable(`pip install konfai-apps\n${app.command}`, esc(`pip install konfai-apps\n${app.command}`).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")))
+    + `<p class="small"><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a>: its model, its settings and how it is scored.</p></div></section>`;
+};
 // What a dataset is, in a line: its cases, its modalities, its region.
 const kind = d => `${noun(d, SETS[d].cases.length)} · ${esc(SETS[d].modalities.map(m => MODALITY[m] ?? m).join(" – "))} · ${esc(SETS[d].anatomy)}`;
 const setCard = dataset => { const set = SETS[dataset]; return `<a class="shot" href="#/dataset/${esc(dataset)}" data-find="${esc(`${dataset} ${set.title} ${set.anatomy} ${set.modalities.join(" ")}`.toLowerCase())}">`
