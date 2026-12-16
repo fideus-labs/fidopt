@@ -129,13 +129,13 @@ def described(method: str) -> bool:
 
 
 # what an app.json says for a benchmark, beside what describes the app to konfai-apps (docs/add-method.md)
-FACTS = ("trained_on", "training_licence", "licence", "device", "source", "version", "paper", "dimensions", "anatomy", "channels",
-         "monomodal", "rigid", "max_side", "ome_zarr", "datasets", "set", "tier", "board", "unofficial", "by", "presets_only")
+FACTS = ("trained_on", "training_licence", "device", "source", "version", "paper", "dimensions", "anatomy", "channels", "monomodal",
+         "rigid", "max_side", "ome_zarr", "datasets", "set", "tier", "board", "by", "presets_only")
 
 
 def method_info(method: str) -> dict:
     """What the method is, the device it needs, what it applies to, all read in its app.json: its name, summary, licence
-    and task (``display_name``, ``short_description``, ``license`` unless ``licence`` says more, ``task``), the
+    and task (``display_name``, ``short_description``, ``license``, ``task``), the
     modalities it takes, the structures it writes (``terminology``), its test-time copies (``tta``), whether it needs
     masks (a required ``FixedMask`` input), and the keys of FACTS. A preset is described by its own ``description``
     and by what the app.json says differs for it (``per_preset.<preset>``): the datasets it was configured for, its

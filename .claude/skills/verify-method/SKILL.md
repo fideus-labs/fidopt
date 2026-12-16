@@ -13,7 +13,7 @@ repository; until it is merged, `FIDOPT_APPS` names a local folder of apps (the 
 as "not admitted" with the reason.
 
 1. **Licence.** `fidopt check <method>` first prints the declared licence (`app.json` `license`, an SPDX
-   identifier, or its `licence`) and whether it is among the open ones: MIT, Apache-2.0,
+   identifier) and whether it is among the open ones: MIT, Apache-2.0,
    BSD-2-Clause, BSD-3-Clause, ISC, Zlib, CC0-1.0, Unlicense. Then read the authors' repository or package, and the
    weights' host, to confirm the declaration is true: the LICENSE file, the package metadata, any patent or
    non-commercial clause. Code and weights under open licences: ranked. Under another licence (non-commercial,

@@ -21,14 +21,13 @@ is decided on Hugging Face, by who maintains the repository: the site holds no m
 its own.
 
 1. **Brought.** The pull request is open. Nothing runs yet.
-2. **Unofficial.** A maintainer has read what was brought and checked that it runs: for a
-   method, its `app.json` with `"unofficial": true`, `fidopt check METHOD`, then `fidopt run` on the datasets it
-   applies to and `fidopt publish`; for a dataset, its descriptor with `"unofficial": true` and `fidopt build`. Its
-   results are on the site, tagged unofficial: a method's lines follow the ranked ones and are ranked nowhere, a
-   dataset is ranked on the research board only. A method is somebody else's code: it is read before it is run, and
-   run as every method is, without network and without the annotations.
-3. **Accepted.** `"unofficial"` leaves the file: the method is ranked, the dataset joins the official board when its
-   licence admits it. A pull request closed unmerged is **rejected**, and says why.
+2. **Checked.** A maintainer has read what was brought and checked that it runs. A method is somebody else's code:
+   it is read before it is run (`konfai-apps check`, `fidopt check METHOD`), and run as every method is, without
+   network and without the annotations. A dataset is built (`fidopt build`) with `"unofficial": true` in its
+   descriptor: it is on the site, tagged unofficial, and ranked on the research board only.
+3. **Accepted.** The pull request is merged. A method is run on the datasets it applies to and ranked as every
+   other. `"unofficial"` leaves a dataset's descriptor, and it joins the official board when its licence admits it.
+   A pull request closed unmerged is **rejected**, and says why.
 
 ## A change to the code
 

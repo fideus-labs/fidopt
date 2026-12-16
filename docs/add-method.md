@@ -64,12 +64,11 @@ own name:
 
 | Key | What it says |
 |---|---|
-| `license` | An SPDX identifier, for the code and for the weights. The open ones the benchmark admits: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, CC0-1.0, Unlicense. A method under another licence (non-commercial, share-alike, copyleft, custom) can be run: its results are shown apart, ranked nowhere. A method with no licence, or whose terms forbid running it here, is not added. |
+| `license` | An SPDX identifier, for the code and for the weights; where they are under different terms, both in words (`"Apache-2.0 (code); weights: no licence stated"`). The open ones the benchmark admits: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, CC0-1.0, Unlicense. A method under another licence (non-commercial, share-alike, copyleft, custom) can be run: its results are shown apart, ranked nowhere. A method with no licence, or whose terms forbid running it here, is not added. |
 | `trained_on` | Required. The datasets on whose test cases it cannot be judged, its weights having seen them: it is never run there. `[]` says its weights saw no test case of the corpus, as for a method without weights. Without the key, `fidopt check` fails and `fidopt run` takes development cases only. |
 | `tta` | The test-time copies it is run with. |
 | `device` | `"gpu"` or `"cpu"`: what it is run on. |
 | `source`, `version`, `paper` | The authors' code, the version of it the app runs, and what to cite. |
-| `licence` | Only where one identifier cannot say it, the code and the weights being under different terms: what is shown and judged in place of `license`. |
 | `training_licence` | The licence of the data its weights learnt from, an SPDX expression, its parts joined by `AND` (`CC-BY-NC-4.0`). Weights learnt from data that could not join the official board are shown apart, ranked nowhere. |
 | `set` | Settings the benchmark gives the app at every run, as `konfai-apps` takes them (`["masks=true"]`). `{registration}`, `{fixed_modality}` and `{moving_modality}` stand for the pair's. |
 | `modalities` | The modalities it takes (`["ct", "mr"]`); for a synthesis, its source and its target (`["mr", "ct"]`). It runs on the datasets of those. |
@@ -82,7 +81,6 @@ own name:
 | `datasets` | The only datasets it is run on, where it was configured for them. |
 | `tier` | `2` marks settings chosen for a task (below). |
 | `board` | `false` runs a method and keeps its rows without showing them. |
-| `unofficial` | `true` shows a method that was brought and is not accepted yet, after the ranked lines ([Contributing](contributing.md)). |
 | `per_preset` | What differs when the app runs through one of its presets, by the preset's name (below). |
 | `presets_only` | `true` where the app is run through its presets only. |
 
@@ -145,7 +143,7 @@ by its name, added to `apps.json` at the root of the task's repository, the list
 `hf upload` with `--create-pr`, or `huggingface_hub`'s `create_pr=True`, opens a pull request. No check runs on it by
 itself: the maintainers run `konfai-apps check` and `fidopt check` before they merge it.
 
-From there the pull request goes through three stages, brought, unofficial, accepted: [Contributing](contributing.md).
+From there the pull request goes through three stages, brought, checked, accepted: [Contributing](contributing.md).
 
 ## Propose your results
 

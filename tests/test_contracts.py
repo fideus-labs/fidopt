@@ -1394,25 +1394,23 @@ def test_weights_learnt_from_data_that_is_not_open_are_shown_apart_and_never_sco
     assert run.applies("apps#unseen", "Syn") and not run.applies("learnt", "Reg")
 
 def test_a_method_under_a_licence_that_is_not_open_is_shown_apart(monkeypatch, tmp_path):
-    """A method whose licence is not among the open ones is on the board, after the ranked lines, never ranked; so is
-    one brought to the benchmark that the maintainers have not accepted yet, as unofficial."""
+    """A method whose licence is not among the open ones is on the board, after the ranked lines, never ranked."""
     from fidopt import run
     rows = {"a": {"case": "a", "dice": 0.9}, "b": {"case": "b", "dice": 0.8}}
-    monkeypatch.setattr(tables, "load", lambda dataset, cases=None: {("open", "m"): rows, ("closed", "m"): rows, ("brought", "m"): rows,
+    monkeypatch.setattr(tables, "load", lambda dataset, cases=None: {("open", "m"): rows, ("closed", "m"): rows,
                                                                     ("other", "m"): {"a": {"case": "a", "dice": 0.5}, "b": {"case": "b", "dice": 0.4}}})
     monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"], "task": "registration"})
     monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
     monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
-    monkeypatch.setattr(run, "method_info", lambda method: {"licence": "CC-BY-NC-4.0" if method == "closed" else "MIT", "unofficial": method == "brought"})
+    monkeypatch.setattr(run, "method_info", lambda method: {"licence": "CC-BY-NC-4.0" if method == "closed" else "MIT"})
     monkeypatch.setattr(run, "applies", lambda method, dataset: True)
     methods_in(monkeypatch, tmp_path)
-    for name in ("open", "closed", "other", "brought"):
+    for name in ("open", "closed", "other"):
         (tmp_path / name).mkdir()
         (tmp_path / name / "app.json").write_text("{}")
     board = tables.board("x")
-    assert [k[0] for k, _ in board] == ["open", "other", "brought", "closed"]
-    assert board[3][1]["apart"] == "CC-BY-NC-4.0" and "rank" not in board[3][1] and board[0][1]["rank"] == 1
-    assert board[2][1]["apart"] == "unofficial" and "rank" not in board[2][1]
+    assert [k[0] for k, _ in board] == ["open", "other", "closed"]
+    assert board[2][1]["apart"] == "CC-BY-NC-4.0" and "rank" not in board[2][1] and board[0][1]["rank"] == 1
 
 
 def test_a_failed_case_counts_as_no_registration(monkeypatch):

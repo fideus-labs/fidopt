@@ -278,8 +278,7 @@ function resultsTable(name) {
   const tags = l => [
     l.cases < l.of && tag(`${l.cases}/${noun(name, l.of)}`, "warn"),
     l.tier === 2 && tag("challenge settings", "", presetOf(l.method)?.summary),
-    l.apart && tag(l.apart, "warn", l.apart === "unofficial" ? "Brought to the benchmark and checked to run; the maintainers have not accepted it yet: shown, ranked nowhere."
-      : "Its licence, or the licence of the data it learnt from, is not among the open ones: shown, ranked nowhere."),
+    l.apart && tag(l.apart, "warn", "Its licence, or the licence of the data it learnt from, is not among the open ones: shown, ranked nowhere."),
     l.coverage && l.coverage[0] < l.coverage[1] && tag(`${l.coverage[0]} of ${l.coverage[1]} structures`, "", "Scored on the structures it writes; the dataset's others are left out of its score, not counted at 0."),
     l.failed && tag(`${l.failed} failed`, "bad", failTip),
     l.notes.length && tag("note", "warn", l.notes.map(n => n.note).join(" ")),
