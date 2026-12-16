@@ -32,7 +32,9 @@ def methods_in(monkeypatch, folder):
 def manifest(info: dict) -> dict:
     """The app.json that says ``info`` of a method, as run.method_info reads it back: its title, summary, licence and
     task in the app's own words, the rest under its own name; ``presets``, {name: what the preset says}, as it is."""
-    info = dict(info)
+    info = {"device": "cpu", **info}  # what makes an app a method; "device": None writes an app that is not one
+    if info["device"] is None:
+        del info["device"]
     presets = info.pop("presets", {})
     own = {new: info.pop(old) for old, new in (("title", "display_name"), ("summary", "short_description"), ("licence", "license"), ("task", "task")) if old in info}
     if info.pop("masks", None) == "required":  # as an app says it: its fixed mask is a required input

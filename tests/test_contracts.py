@@ -1585,7 +1585,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
                       "title": "e", "anatomy": "lung", "modalities": ["ct"], "truth": {}, "origin": []},
         "Twice": {**good, "tracks": {"lung": {"title": "Lung CT, another title"}}},
         "OneWay": {**good, "tracks": {}, "shared_subjects": {"datasets": ["Good", "Unpublished"], "cases": {"x": "Good/c9", "y": "Unpublished/u1"}}}},
-        {"whole": {"title": "w", "device": "cpu"}, "deviceless": {"title": "d"}})
+        {"whole": {"title": "w", "device": "cpu"}, "deviceless": {"title": "d", "device": "tpu"}, "unsaid": {"title": "u", "device": None}})
     usage = '"""\n    python prepare.py RAW OUT [CASE ...]\n    python prepare.py --pool OUT\n"""\n'
     for name in ("Good", "Twice", "OneWay"):
         (tmp_path / "datasets" / name / "checksums.json").write_text(json.dumps({"c1/fixed.ome.zarr": "x", "c2/fixed.ome.zarr": "x"}))
@@ -1605,6 +1605,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     assert len([p for p in lint.dataset("OneWay") if "Good" in p]) == 2  # not named back, and c9 is no test case
     assert not [p for p in lint.dataset("OneWay") if "Unpublished" in p]  # a dataset not on the hub is named, never checked
     assert lint.method("deviceless")
+    assert "unsaid" not in run.methods()  # an app that does not say what it is run on is not a method
     monkeypatch.setattr(published, "notes", lambda: [{"method": "whole", "dataset": "Nowhere", "note": "n"}])
     with contextlib.redirect_stdout(io.StringIO()) as out:
         assert lint.lint([]) == 1 and lint.lint(["Good"]) == 0

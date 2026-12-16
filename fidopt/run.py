@@ -110,12 +110,14 @@ def _manifest(method: str) -> Path | None:
 
 
 def methods() -> list[str]:
-    """The benchmark's methods: each app and each of its presets, the app alone left out when it runs only through
-    them (``"presets_only"``)."""
+    """The benchmark's methods: each app that says what it is run on (``"device"``) and each of its presets, the app
+    alone left out when it runs only through them (``"presets_only"``). An app of a repository that does not say it
+    (a prompted one, which the benchmark has no prompt for) is not a method."""
     found = []
     for app, path in sorted(_apps().items()):
         said = json.loads(path.read_text())
-        found += [*([] if said.get("presets_only") else [app]), *(f"{app}#{preset}" for preset in said.get("presets") or {})]
+        if "device" in said:
+            found += [*([] if said.get("presets_only") else [app]), *(f"{app}#{preset}" for preset in said.get("presets") or {})]
     return found
 
 
