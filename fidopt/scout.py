@@ -6,7 +6,7 @@
 
 The inspection goes the way the method ran: through its KonfAI app, ``konfai-apps inspect``, by the runner the apps
 are run with (fidopt/runners/konfai_app: its venv, or FIDOPT_APP_RUNNER and FIDOPT_APP_PYTHON), which holds KonfAI Scout.
-A method without an app (an adapter, a method still in development, results computed elsewhere) goes to Scout's own
+Results that are not an app's (computed elsewhere) go to Scout's own
 command line, ``konfai-scout inspect``, in the same environment. fidopt itself imports none of it.
 
 After the rows are scored, while the outputs are still on disk, each case goes to the inspection: what the method
@@ -30,7 +30,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .corpus import Case, descriptor, results, root, task
+from .corpus import Case, descriptor, results, root, slug, task
 from .evaluation import _landmarks
 from .tune import pairs_of
 
@@ -79,12 +79,11 @@ def ready(method: str) -> None:
 def app_of(method: str) -> str | None:
     """The KonfAI app the method runs as, as its runner names it: from the local folder FIDOPT_APPS when that holds
     it. None for a method without one."""
-    from .run import command, described  # here, not at the top: run imports this module's callers
-    found = command(method)[1].get("FIDOPT_APP") if described(method) else None
-    if not found:
+    from .run import described  # here, not at the top: run imports this module's callers
+    if not described(method):
         return None
-    entry, local = found.partition(":")[2], os.environ.get("FIDOPT_APPS")
-    return f"{local}/{entry}" if local and (Path(local) / entry.partition("#")[0]).is_dir() else found
+    entry, local = method.rpartition(":")[2], os.environ.get("FIDOPT_APPS")
+    return f"{local}/{entry}" if local and (Path(local) / entry.partition("#")[0]).is_dir() else method
 
 
 def developing(case: Case) -> bool:
@@ -132,7 +131,7 @@ def inspect_outputs(dataset: str, outputs: dict[Case, Path], method: str, machin
     # the output is in the dataset's label ids (run.segment): their names are the dataset's, not the app's
     names = ",".join(f"{int(k)}={str(v).replace(',', ' ').replace('=', ' ')}" for k, v in info.get("truth", {}).get("labels", {}).items())
     named = ["--labels", names] if names else []
-    folder = results() / machine / method / f"{dataset}.scout"
+    folder = results() / machine / slug(method) / f"{dataset}.scout"
     environment = {**os.environ, "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}
     scout = [_tool("FIDOPT_APP_PYTHON", "python"), "-m", "konfai_scout.cli"]
 

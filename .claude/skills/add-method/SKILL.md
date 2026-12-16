@@ -10,7 +10,7 @@ fidopt has three parts. **Corpus**: the datasets (`add-dataset`). **Methods**: t
 templates, and the stopgap for a tool nothing else can carry) and `verify-method` (the review before admission).
 **Evaluation and boards**: `score-and-boards`. The methods part owns `fidopt/runners/` (the runners of the apps),
 the apps repositories on Hugging Face (`fideus-labs/fidopt-registration`, `-segmentation`, `-synthesis`), where each
-method is `methods/<name>/method.json` beside the apps; it runs the methods, and
+method is an app folder whose `app.json` holds a `fidopt` block; it runs the methods, and
 the rows it produces go to the corpus part, which reviews them and sends them with `fidopt publish` (their one copy is
 on Hugging Face, never in Git).
 
@@ -18,7 +18,7 @@ on Hugging Face, never in Git).
 code, and only then does it come to fidopt, which runs the app and nothing else. The authors' code is run during the
 port, to compare with; fidopt keeps no copy of it and no second way to run the method.
 
-`docs/add-method.md` is the reference for the keys of `method.json`, `docs/contract.md` for the app contract per task. This
+`docs/add-method.md` is the reference for the keys of the `fidopt` block of `app.json`, `docs/contract.md` for the app contract per task. This
 skill is the order of work and the rules. Read the published app closest to your method first (`wrap-method` lists
 them).
 
@@ -35,7 +35,7 @@ the truth: such a method is "prompted" and does not enter the boards).
    card, release, Zenodo, figshare). Under MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, CC0-1.0 or
    Unlicense (open, commercial use allowed), the method is ranked. Under another licence (CC BY-NC, CC BY-SA, CC BY,
    GPL, a custom or research licence), or trained on data released for non-commercial use, it can still be added:
-   `method.json` declares its real licence and its results are shown apart, ranked nowhere. With no licence, or terms
+   `app.json` declares its real licence and its results are shown apart, ranked nowhere. With no licence, or terms
    that forbid running it here, stop and say why. Weights on Google Drive with no statement beside them are taken
    under the repository's licence; write that in the app's `REPORT.md`.
 2. **Training data against the test cases.** Name the datasets the weights were trained on. When one of them is in
@@ -51,14 +51,14 @@ the truth: such a method is "prompted" and does not enter the boards).
    authors' files: call them.
 4. **The KonfAI app, before anything in fidopt.** Every method is a whole KonfAI app made by `konfai-port`
    (a port of the network, an IMPACT-Reg app, a parameter-free model; `wrap-method` only as a stopgap, from its templates `model.py`,
-   `Prediction.yml`, `app.json`, `requirements.txt`), proved by `konfai-apps compare` and `konfai-apps check`, named by its method's
-   `methods/<name>/method.json` (`"app": "<repository>:<app>"`, `docs/add-method.md`; `FIDOPT_METHODS` names its folder
-   until it is merged), and published in `fideus-labs/fidopt-registration`, `-segmentation` or `-synthesis` once
-   Valentin agrees. It does what the authors'
+   `Prediction.yml`, `app.json`, `requirements.txt`), proved by `konfai-apps compare` and `konfai-apps check`, its `app.json` holding the `fidopt`
+   block (`docs/add-method.md`; `FIDOPT_APPS` names the folder of apps it is in until it is merged), and published in
+   `fideus-labs/fidopt-registration`, `-segmentation` or `-synthesis` once Valentin agrees. The method's name is the
+   app's, `<repository>:<App>`. It does what the authors'
    own script does (their resize, normalisation, threshold, test-time augmentation), calling their functions where it
    can; anything beyond it (bringing a map back to the image's grid, a label map from overlapping outputs, a field of
    view) is said in `app.json`. Labels are named with `fidopt/structures.json` (ask for a name it lacks); a model
-   per dataset is a variant restricted by `"datasets"`. Its check must say OK: `fidopt check <name>`
+   per dataset is an app or a preset restricted by `"datasets"`. Its check must say OK: `fidopt check <method>`
    (registration: the convention on a synthetic pair, the moving image on its own grid) or `fidopt check <method>
    --on <dataset> <case>` (a network on anatomy, segmentation, synthesis).
 5. **The same results as the authors' code.** Run the authors' code untouched, at the pin, on the same cases as the app
@@ -79,5 +79,5 @@ own, is `campaign/` (its README): local to the machines that run it, outside the
 ## Finish
 
 Open a pull request on the apps repository of the method's task on Hugging Face (`hf upload ... --create-pr`): its
-app folder `<App>/` and `methods/<name>/method.json`, the app's comparison numbers in its description, no AI
+app folder `<App>/`, its `app.json` holding the `fidopt` block, the app's comparison numbers in its description, no AI
 attribution.

@@ -29,7 +29,7 @@ html_theme_options = {
     "nav_links": [
         {"title": "Guides", "children": [
             {"title": "Evaluate your method", "url": "evaluate", "summary": "Development cases, scores, a test line"},
-            {"title": "Add a method", "url": "add-method", "summary": "A KonfAI app and its method.json"},
+            {"title": "Add a method", "url": "add-method", "summary": "A KonfAI app, and what its app.json says"},
             {"title": "Add a dataset", "url": "add-dataset", "summary": "The descriptor, the build, the pull request"},
             {"title": "Review results and references", "url": "review", "summary": "KonfAI Scout, judging, corrections"},
         ]},

@@ -4,7 +4,7 @@
     fidopt build NAME --from FOLDER --train --avoid FILE   the cases a method may train on, into $FIDOPT_TRAIN
     fidopt tune TRIES.json --family NAME
 
-TRIES.json maps a label to one configuration: {"label": {"method": "impact_reg@Elastix#rigid", "set": ["NAME=VALUE"],
+TRIES.json maps a label to one configuration: {"label": {"method": "VBoussot/ImpactReg:Elastix#rigid", "set": ["NAME=VALUE"],
 "apps": "folder of a fine-tuned app"}}, only "method" being required. A family (``family`` in a descriptor) names
 datasets; a dataset with no development pair, and one a configuration does not apply to, are left out and listed under
 "skipped". A configuration's rows go to $FIDOPT_DEV/results/<label>/, never among the benchmark's, and are run again when
@@ -136,10 +136,7 @@ def board(dataset: str, tries: dict[str, dict], pairs: list[str]) -> dict[str, d
 def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float, scout=None) -> dict:
     """The configurations on the family's development pairs, ranked; with ``scout`` (the options scout.config made) each
     one's outputs are also inspected by KonfAI Scout, the reports beside its rows (scout.py)."""
-    from .run import app, applies, run  # the scorer's heavy imports, only when something runs
-    for label, configuration in tries.items():  # refused before any run, not after the configurations before it ran
-        if configuration.get("set") and not app(configuration["method"]):
-            raise SystemExit(f"{label}: {configuration['method']} has no app to take these settings: {configuration['set']}")
+    from .run import applies, run  # the scorer's heavy imports, only when something runs
     os.environ["FIDOPT_DATA"] = str(development())
     os.environ["FIDOPT_RESULTS"] = str(development() / "results")
     boards: dict[str, dict] = {}

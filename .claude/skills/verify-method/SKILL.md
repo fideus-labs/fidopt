@@ -5,15 +5,15 @@ description: Verify a method or app before it joins fidopt, for registration, se
 
 # Verify a method before it joins fidopt
 
-A method joins as an app: a folder `methods/<name>/` of the apps repository of its task on Hugging Face whose
-`method.json` names it (`"app": "<repository>:<app>"`), or before that an app of the task's repository under
-https://huggingface.co/fideus-labs run by its name (`konfai_app@<App>`, `konfai_segmentation@<App>`,
-`konfai_synthesis@<App>`). It comes as a pull request on that repository; until it is merged, `FIDOPT_APPS` names a
-local folder of apps and `FIDOPT_METHODS` one of methods' folders (the contract of its task in `docs/contract.md`). The verdict rests on four checks, in this order; a failed check ends the review
+A method joins as an app: a folder `<App>/` of the apps repository of its task on Hugging Face
+(https://huggingface.co/fideus-labs), or of a repository that one's `apps.json` names, whose `app.json` holds a
+`fidopt` block; it is named as `konfai-apps` names it, `<repository>:<App>`. It comes as a pull request on that
+repository; until it is merged, `FIDOPT_APPS` names a local folder of apps (the contract of its task in
+`docs/contract.md`). The verdict rests on four checks, in this order; a failed check ends the review
 as "not admitted" with the reason.
 
-1. **Licence.** `fidopt check <method>` first prints the declared licence (`method.json` `licence`, or `app.json`
-   `license` for an app not declared yet, an SPDX identifier) and whether it is among the open ones: MIT, Apache-2.0,
+1. **Licence.** `fidopt check <method>` first prints the declared licence (`app.json` `license`, an SPDX
+   identifier, or `licence` of its `fidopt` block) and whether it is among the open ones: MIT, Apache-2.0,
    BSD-2-Clause, BSD-3-Clause, ISC, Zlib, CC0-1.0, Unlicense. Then read the authors' repository or package, and the
    weights' host, to confirm the declaration is true: the LICENSE file, the package metadata, any patent or
    non-commercial clause. Code and weights under open licences: ranked. Under another licence (non-commercial,
@@ -32,7 +32,7 @@ as "not admitted" with the reason.
    `model.py` and `requirements.txt`.
 4. **Settings.** Compare what runs (`REPORT.md`, `app.json`, `Prediction.yml`) with the authors' official
    configuration: their README, their paper, the challenge organisers' call. Defaults compete with defaults: a
-   setting chosen for a task must be a declared variant, never the main line. The app must give
+   setting chosen for a task must be a declared preset, never the main line. The app must give
    the results of the authors' own code on the same cases, within that code's run-to-run spread: read the numbers its
    port reported (`konfai-port` in KonfAI, "Prove it") and run one case again, held by `konfai-apps compare`. And `konfai-apps check` must say OK: every feature of the app runs.
 

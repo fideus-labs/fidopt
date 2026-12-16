@@ -17,7 +17,7 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
 import reference_scorer as score  # the reference scorer the rows of KonfAI are checked against
-from conftest import hub, local_hub, methods_in, sample_hub
+from conftest import hub, local_hub, manifest, methods_in, sample_hub, scripted
 from fidopt import build, corpus, evaluation, fields, large, run, tables
 from fidopt.corpus import REPOSITORY, Case, datasets, descriptor
 
@@ -386,9 +386,9 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         root = tmp_path
         repository, dev = root / "repository", root / "dev"
         (repository / "datasets" / "Reg").mkdir(parents=True)
-        (repository / "methods" / "zero").mkdir(parents=True)  # a method that writes the zero field
-        (repository / "methods" / "zero" / "method.json").write_text(json.dumps({"title": "z", "summary": "z", "device": "cpu"}))
-        script = repository / "methods" / "zero" / "run.sh"
+        (repository / "apps" / "zero").mkdir(parents=True)  # a method that writes the zero field
+        (repository / "apps" / "zero" / "app.json").write_text(json.dumps(manifest({"title": "z", "summary": "z", "device": "cpu"})))
+        script = repository / "apps" / "zero" / "run.sh"
         script.write_text(f"#!/bin/sh\nexec {sys.executable} -c 'import sys, SimpleITK as s, numpy as n; f = s.ReadImage(sys.argv[1]); "
                           "d = s.GetImageFromArray(n.zeros((*f.GetSize()[::-1], 3), n.float32), isVector=True); "
                           "d.CopyInformation(f); s.WriteImage(d, sys.argv[3] + \"/DVF.nii.gz\")' \"$@\"\n")
@@ -412,6 +412,7 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
                                 (labels, case / "truth" / "fixed_labels.nii.gz"), (labels, case / "truth" / "moving_labels.nii.gz")):
                 sitk.WriteImage(image, str(path))
         local_hub(monkeypatch, repository)
+        scripted(monkeypatch, {"zero": script})
         monkeypatch.setattr(tables.published, "rows", lambda dataset: {})
         monkeypatch.setenv("FIDOPT_DATA", str(root / "test"))
         monkeypatch.setenv("FIDOPT_DEV", str(dev))
@@ -573,43 +574,21 @@ def test_a_run_fails_only_where_every_case_asked_for_failed(tmp_path):
         raise AssertionError("a run that failed on every case asked for exits 1")
 
 
-def test_a_tuned_run_hands_its_settings_to_the_app_and_a_method_without_one_refuses_them(monkeypatch, tmp_path):
+def test_a_tuned_run_hands_its_settings_to_the_app_after_those_its_app_json_gives(monkeypatch, tmp_path):
     from fidopt import run as runner
-    hub(monkeypatch, tmp_path, methods={"preset": {}})
-    monkeypatch.setattr(runner, "method_info", lambda method: {"adapter": True})
-    monkeypatch.setattr(runner, "app", lambda method: ("repo:A", ["base=1"]))
+    hub(monkeypatch, tmp_path, methods={"me/Apps:A": {"set": ["base=1"]}})
     monkeypatch.setenv("FIDOPT_SET", "a=1\nb=2\n")
-    environment = runner.command("preset@A")[1]
-    assert environment["FIDOPT_APP"] == "repo:A" and environment["FIDOPT_APP_SET"] == "base=1\na=1\nb=2"
-    monkeypatch.setattr(runner, "app", lambda method: None)
-    try:
-        runner.command("m")
-    except SystemExit as refused:
-        assert "no app" in str(refused)
-    else:
-        raise AssertionError("settings no app can take were dropped")
-
-
-def test_a_row_stands_for_its_own_configuration_only():
-    from fidopt.run import reusable
-    row = {"case": "c", "built": "b", "set": ["a=1"], "apps": "digest"}
-    assert reusable(row, "b", {"set": ["a=1"], "apps": "digest"})
-    assert not reusable(row, "b", {"set": ["a=2"], "apps": "digest"}) and not reusable(row, "b", {"set": ["a=1"]})
-    assert not reusable(row, "other build", {"set": ["a=1"], "apps": "digest"})
-    assert reusable({"case": "c", "built": "b"}, "b", {}) and not reusable({"case": "c", "built": "b"}, "b", {"set": ["a=1"]})
-    assert not reusable({"case": "c"}, None, {})  # no build known: nothing proves the row is this case's
-    assert not reusable({"case": "c", "built": "b", "app": "r:A"}, "b", {}, {"app": "r:B"})  # the method now runs another app
-    assert not reusable({"case": "c", "built": "b"}, "b", {}, {"app": "r:B"})  # a row that does not say proves nothing
+    assert runner.command("me/Apps:A")[1] == {"FIDOPT_APP": "me/Apps:A", "FIDOPT_APP_SET": "base=1\na=1\nb=2"}
     made = {"case": "c", "built": "b", "app": "r:A", "app_revision": "1", "konfai": "1.9.0"}
-    assert reusable(made, "b", {}, {"app": "r:A", "app_revision": "1", "konfai": "1.9.0"})
-    assert not reusable(made, "b", {}, {"app": "r:A", "app_revision": "2", "konfai": "1.9.0"})  # the app republished since
-    assert not reusable(made, "b", {}, {"app": "r:A", "app_revision": "1", "konfai": "1.9.1"})
+    assert runner.reusable(made, "b", {}, {"app": "r:A", "app_revision": "1", "konfai": "1.9.0"})
+    assert not runner.reusable(made, "b", {}, {"app": "r:A", "app_revision": "2", "konfai": "1.9.0"})  # the app republished since
+    assert not runner.reusable(made, "b", {}, {"app": "r:A", "app_revision": "1", "konfai": "1.9.1"})
 
 
 def test_a_run_interrupted_under_other_settings_is_not_resumed():
     from fidopt.run import work_folder
-    plain = work_folder("m", "impact_reg@A#b", "d", {})
-    assert plain == "m__impact_reg@A-b__d" and "#" not in work_folder("m", "impact_reg@A#b", "d", {"set": ["a=1"]})
+    plain = work_folder("m", "me/Apps:A#b", "d", {})
+    assert plain == "m__me--Apps--A--b__d" and "#" not in work_folder("m", "me/Apps:A#b", "d", {"set": ["a=1"]})
     assert work_folder("m", "x", "d", {"set": ["a=1"]}) != work_folder("m", "x", "d", {"set": ["a=2"]})
 
 
@@ -631,7 +610,6 @@ def test_a_configuration_that_failed_on_every_case_is_shown_failed_and_placed_la
     monkeypatch.setattr(tune.tables, "load", lambda dataset, cases=None: {k: {c: r for c, r in v.items() if c in cases} for k, v in rows.items()})
     monkeypatch.setattr(runner, "applies", lambda method, dataset: True)
     monkeypatch.setattr(runner, "run", lambda *given, **named: None)
-    monkeypatch.setattr(runner, "app", lambda method: None)
     printed = io.StringIO()
     # the whole environment, taken back: tune.tune sets FIDOPT_DATA and FIDOPT_RESULTS and clears FIDOPT_SET
     with mock.patch.dict(os.environ, FIDOPT_DEV=str(tmp_path)), contextlib.redirect_stdout(printed):
@@ -645,7 +623,6 @@ def test_a_configuration_that_failed_on_every_case_is_shown_failed_and_placed_la
 def test_tuning_leaves_out_what_cannot_run_and_says_so(monkeypatch, tmp_path):
     from fidopt import run as runner, tune
     seen = []
-    monkeypatch.setattr(runner, "app", lambda method: ("org/apps:M", []))  # a configuration's settings go to an app
     monkeypatch.setattr(tune, "family", lambda name: ["flat", "empty", "good"])
     monkeypatch.setattr(tune, "pairs_of", {"flat": ["p"], "empty": [], "good": ["p"]}.__getitem__)
     monkeypatch.setattr(tune, "board", lambda dataset, tries, pairs: {label: {"rank": 1.0, "dice": 0.5} for label in tries})
@@ -973,8 +950,8 @@ def test_automatic_labels_verify_within_a_tolerance_and_everything_else_exactly(
 
 
 def test_a_rigid_registration_goes_to_methods_that_run_their_rigid_stage_alone(monkeypatch, tmp_path):
-    """A dataset scored as a rigid registration is run by a method whose method.json says "rigid", and by the zero
-    field; run.sh is then told so by FIDOPT_REGISTRATION."""
+    """A dataset scored as a rigid registration is run by a method whose app.json says "rigid", and by the zero
+    field; its runner is then told so by FIDOPT_REGISTRATION."""
     data = {"modalities": ["ct", "us"], "anatomy": "spine", "registration": "rigid"}
     monkeypatch.setattr(run, "descriptor", lambda dataset: data)
     monkeypatch.setattr(run, "method_info", lambda method: {"title": method, "modalities": ["ct", "us"], "rigid": method == "elastix"})
@@ -984,11 +961,9 @@ def test_a_rigid_registration_goes_to_methods_that_run_their_rigid_stage_alone(m
     monkeypatch.setattr(run, "method_info", lambda method: {"title": method, "modalities": ["ct", "us"], "rigid": method == "elastix"})
     data.pop("registration")
     assert run.applies("deeds", "x")
-    methods_in(monkeypatch, tmp_path)
-    (tmp_path / "m").mkdir()
-    (tmp_path / "m" / "method.json").write_text("{}")
-    (tmp_path / "m" / "run.sh").write_text('#!/bin/bash\necho "mode=$FIDOPT_REGISTRATION"\n')
-    (tmp_path / "m" / "run.sh").chmod(0o755)
+    (tmp_path / "run.sh").write_text('#!/bin/bash\necho "mode=$FIDOPT_REGISTRATION"\n')
+    (tmp_path / "run.sh").chmod(0o755)
+    scripted(monkeypatch, {"m": tmp_path / "run.sh"})
     code, _, log = run._launch("m", [], tmp_path / "work", "cpu", 30, {"FIDOPT_REGISTRATION": "rigid"})
     assert code == 0 and "mode=rigid" in log.read_text()
 
@@ -1035,15 +1010,15 @@ def test_a_contained_run_sees_its_files_alone_and_writes_its_folder_alone(tmp_pa
     assert docker[docker.index("--gpus") + 1] == "device=1"
     try:
         run.contained("img", "box", [str(tmp_path / "impact_reg" / "run.sh")], environment, work)
-        raise AssertionError("a host adapter ran in a container")
+        raise AssertionError("a script that is no runner of the apps ran in a container")
     except SystemExit:
         pass
 
 
 def test_a_link_a_contained_app_leaves_is_not_followed(monkeypatch, tmp_path):
     folder = tmp_path
-    hub(monkeypatch, folder, methods={"konfai_app": {"variant": "app", "variants_only": True}})
-    work, apps, bin_ = folder / "work", folder / "apps", folder / "bin"
+    hub(monkeypatch, folder, methods={"me/Apps:X": {}})
+    work, apps, bin_ = folder / "work", folder / "local", folder / "bin"
     for path in (work, apps, bin_):
         path.mkdir()
     (bin_ / "docker").write_text("""#!/bin/sh
@@ -1054,7 +1029,7 @@ ln -s /etc/hostname "$w/SEG.nii.gz"
     (bin_ / "docker").chmod(0o755)
     with mock.patch.dict(os.environ, PATH=f"{bin_}:{os.environ['PATH']}", FIDOPT_CONTAINER="img", FIDOPT_APPS=str(apps)):
         os.environ.pop("FIDOPT_SET", None)
-        code, cost, _ = run._launch("konfai_app@X", [str(work)], work, "cpu", 30)
+        code, cost, _ = run._launch("me/Apps:X", [str(work)], work, "cpu", 30)
     assert code == 0 and not (work / "SEG.nii.gz").exists() and not (work / "SEG.nii.gz").is_symlink()
 
 
@@ -1360,58 +1335,45 @@ def test_a_run_is_contained_only_for_an_app_from_a_folder():
         assert run.container() == "img"
 
 
-def test_an_ensemble_keeps_off_what_any_of_its_presets_was_trained_on(monkeypatch, tmp_path):
-    hub(monkeypatch, tmp_path, methods={"presets": {"variant": "preset", "variants": {"plain": {}, "learnt": {"trained_on": ["Seen"]}}}})
-    assert "Seen" in run.method_info("presets@plain+learnt")["trained_on"]
-    assert "trained_on" not in run.method_info("presets@plain")
+def test_an_app_runs_as_it_is_unless_it_runs_only_through_its_presets(monkeypatch, tmp_path):
+    """The benchmark's methods are its apps and each of their presets; a preset says its own facts over its app's, and
+    an app that runs only through its presets is no method by itself."""
+    import pytest
+    pair = {"anatomy": "retina", "modalities": ["photo", "photo"]}
+    hub(monkeypatch, tmp_path, {"Pairs": pair, "Lungs": {**pair, "anatomy": "lung"}},
+        {"me/Apps:Tool": {"presets": {"paper": {"set": ["grid=2"], "description": "The paper's grid.", "anatomy": ["lung"]}}},
+         "me/Apps:Prompted": {"presets_only": True, "presets": {"eye": {"set": ["structure=eye"]}}}})
+    assert run.methods() == ["me/Apps:Prompted#eye", "me/Apps:Tool", "me/Apps:Tool#paper"]
+    assert run.applies("me/Apps:Tool", "Pairs") and not run.applies("me/Apps:Tool#paper", "Pairs") and run.applies("me/Apps:Tool#paper", "Lungs")
+    assert run.applies("me/Apps:Prompted#eye", "Pairs") and not run.applies("me/Apps:Prompted", "Pairs")
+    assert run.method_info("me/Apps:Tool#paper")["summary"] == "The paper's grid."
+    with pytest.raises(SystemExit, match="no preset other"):
+        run.method_info("me/Apps:Tool#other")
+    assert run.described("me/Apps:Tool#paper") and not run.described("me/Apps:Tool#other")  # a line of a preset its app lost
+    # a method's name is its app's, as konfai-apps reads one; in a path its /, : and # are written --
+    assert run.split("me/Apps@abc123:Tool#paper") == ("me/Apps:Tool", "abc123", "paper") and run.split("identity") == ("identity", "", "")
+    assert corpus.slug("me/Apps:Tool#paper") == "me--Apps--Tool--paper" and corpus.unslug("me--Apps--Tool--paper") == "me/Apps:Tool#paper"
+    assert corpus.unslug(corpus.slug("me/Apps:Tool")) == "me/Apps:Tool" and corpus.unslug("identity") == "identity"
 
 
-def test_a_method_runs_bare_unless_it_runs_only_through_its_variants(monkeypatch, tmp_path):
-    hub(monkeypatch, tmp_path, {"Pairs": {"anatomy": "retina", "modalities": ["photo", "photo"]}},
-        {"configured": {"variant": "configuration", "variants": {"paper": {}}},
-         "matcher": {"variant": "matcher", "variants_only": True, "variants": {"roma": {}}}})
-    assert run.applies("configured", "Pairs")  # its "variant" only names what its variants are
-    assert run.applies("matcher@roma", "Pairs") and not run.applies("matcher", "Pairs")  # a matcher is one of its variants
-
-
-def test_a_method_runs_its_app_unless_its_adapter_is_still_the_reference(monkeypatch, tmp_path):
-    """A method runs as its KonfAI app, through its task's runner; one whose app is still held to the authors' code
-    (``"adapter": true``), or without an app, runs its own run.sh where that is kept (the adapters are local to the
-    machines that run the campaign): without it, its app."""
+def test_a_method_runs_as_its_app_through_the_runner_of_its_task(monkeypatch, tmp_path):
+    """A method is a KonfAI app, run through its task's runner, which is told the app by the method's name, the settings
+    its app.json gives every run of the benchmark and the test-time copies it states."""
     hub(monkeypatch, tmp_path, methods={
-        "presets": {"app": "me/Presets:{variant}", "adapter": True, "variant": "preset"},
-        "keyed": {"app": "Keyed", "variant": "configuration", "variants": {"l2r": {"set": ["code=l2r"]}}},
-        "plain": {"app": "me/Apps:Plain", "licence": "MIT"},
-        "flipped": {"task": "segmentation", "app": "me/Apps:Flipped", "tta": 3},
-        "konfai_app": {"licence": "Apache-2.0", "variant": "app", "variants_only": True},
-        "konfai_segmentation": {"task": "segmentation", "licence": "Apache-2.0", "variant": "app", "variants_only": True,
-                                "variants": {"Body": {"app": "me/Seg:body"}}},
-        "mine": {"task": "segmentation", "app": "me/Apps:Mine", "set": ["fast=true"]},
-        "held": {"task": "registration", "app": "me/Apps:Held", "adapter": True},
-        "none": {"task": "registration", "app": "me/Apps:None", "variants": {"own": {"app": None}}}})
-    assert run.app("presets@Elastix#rigid_bspline") == ("me/Presets:Elastix#rigid_bspline", [])
-    assert run.app("presets") is None  # a preset needs its name
-    assert run.app("keyed@l2r") == ("fideus-labs/fidopt-registration:Keyed", ["code=l2r"])  # a variant that is a setting of its app
+        "me/Apps:Plain": {"licence": "MIT"}, "me/Apps:Bare": {}, "me/Apps:Flipped": {"task": "segmentation", "tta": 3},
+        "me/Apps:Mine": {"task": "segmentation", "set": ["fast=true"], "presets": {"l2r": {"set": ["code=l2r"]}}}})
     runner = lambda name: str(run.RUNNER / name / "run.sh")
-    assert run.command("plain") == ([runner("konfai_app")], {"FIDOPT_APP": "me/Apps:Plain", "FIDOPT_APP_SET": ""})
-    assert run.command("flipped")[1]["FIDOPT_APP_TTA"] == "3"  # the authors' flips, which konfai-apps runs only when told
-    assert run.provenance(runner("adapter"), "x:y") == {}  # the authors' adapter ran, not an app: no app revision
-    # an app run bare has no licence its runner vouches for: shown apart, as fidopt check says; its method is ranked
-    assert corpus.apart_reason(run.method_info("konfai_app@Plain")) == "no licence declared"
-    assert corpus.apart_reason(run.method_info("plain")) is None
+    assert run.command("me/Apps:Plain") == ([runner("konfai_app")], {"FIDOPT_APP": "me/Apps:Plain", "FIDOPT_APP_SET": ""})
+    assert run.command("me/Apps:Flipped")[1]["FIDOPT_APP_TTA"] == "3"  # the authors' flips, which konfai-apps runs only when told
+    # a preset is the app's own: konfai-apps applies its settings, the runner is given the benchmark's alone
+    assert run.command("me/Apps:Mine#l2r") == ([runner("konfai_segmentation")], {"FIDOPT_APP": "me/Apps:Mine#l2r", "FIDOPT_APP_SET": "fast=true"})
+    assert corpus.apart_reason(run.method_info("me/Apps:Bare")) == "no licence declared"
+    assert corpus.apart_reason(run.method_info("me/Apps:Plain")) is None
     for script in run.RUNNER.glob("*/*.sh"):  # an apostrophe in an inline program once closed its quote
         assert subprocess.run(["bash", "-n", str(script)], capture_output=True).returncode == 0, script
-    assert run.command("konfai_app@Plain") == ([runner("konfai_app")], {  # an app of fidopt's repository, by its name
-        "FIDOPT_VARIANT": "Plain", "FIDOPT_APP": "fideus-labs/fidopt-registration:Plain", "FIDOPT_APP_SET": ""})
-    assert run.command("konfai_segmentation@Body")[1]["FIDOPT_APP"] == "me/Seg:body"
-    assert run.command("mine") == ([runner("konfai_segmentation")], {"FIDOPT_APP": "me/Apps:Mine", "FIDOPT_APP_SET": "fast=true"})
-    assert run.app("none@own") is None  # "app": null: a configuration no app runs
-    app = ([runner("konfai_app")], {"FIDOPT_APP": "me/Apps:Held", "FIDOPT_APP_SET": ""})
-    assert run.command("held") == app  # its adapter is not on this machine
-    (tmp_path / "methods" / "held" / "run.sh").write_text("")
-    assert run.command("held") == ([str(tmp_path / "methods" / "held" / "run.sh")], app[1])  # the adapter runs the app, and is told its settings
-    monkeypatch.setenv("FIDOPT_RUN_APP", "1")  # fidopt run --app: the app, to hold it to the adapter's rows
-    assert run.command("held") == app
+    monkeypatch.setenv("FIDOPT_APPS", str(tmp_path))
+    assert run.provenance("me/Apps:Plain") == {}  # an app from a folder: its digest says what ran, not a revision of the hub
+
 
 def test_weights_learnt_from_data_that_is_not_open_are_shown_apart_and_never_scored_on_that_data(monkeypatch, tmp_path):
     from fidopt.corpus import apart_reason
@@ -1420,10 +1382,10 @@ def test_weights_learnt_from_data_that_is_not_open_are_shown_apart_and_never_sco
     assert apart_reason({"licence": "Apache-2.0", "training_licence": "CC-BY-NC-4.0"}) == "trained on CC-BY-NC-4.0 data"
     hub(monkeypatch, tmp_path, {"Syn": {"task": "synthesis", "anatomy": "pelvis", "modalities": ["mr", "ct"]},
                                 "Reg": {"anatomy": "abdomen", "modalities": ["ct", "ct"]}},
-        {"apps": {"task": "synthesis", "variants_only": True, "variants": {"seen": {"trained_on": ["Syn"]}, "unseen": {}}},
+        {"apps": {"task": "synthesis", "presets_only": True, "presets": {"seen": {"trained_on": ["Syn"]}, "unseen": {}}},
          "learnt": {"trained_on": ["Reg"]}})
-    assert not run.applies("apps@seen", "Syn")  # its weights learnt from the dataset's pairs
-    assert run.applies("apps@unseen", "Syn") and not run.applies("learnt", "Reg")
+    assert not run.applies("apps#seen", "Syn")  # its weights learnt from the dataset's pairs
+    assert run.applies("apps#unseen", "Syn") and not run.applies("learnt", "Reg")
 
 def test_a_method_under_a_licence_that_is_not_open_is_shown_apart(monkeypatch, tmp_path):
     """A method whose licence is not among the open ones is on the board, after the ranked lines, never ranked; so is
@@ -1440,7 +1402,7 @@ def test_a_method_under_a_licence_that_is_not_open_is_shown_apart(monkeypatch, t
     methods_in(monkeypatch, tmp_path)
     for name in ("open", "closed", "other", "brought"):
         (tmp_path / name).mkdir()
-        (tmp_path / name / "method.json").write_text("{}")
+        (tmp_path / name / "app.json").write_text("{}")
     board = tables.board("x")
     assert [k[0] for k, _ in board] == ["open", "other", "brought", "closed"]
     assert board[3][1]["apart"] == "CC-BY-NC-4.0" and "rank" not in board[3][1] and board[0][1]["rank"] == 1
@@ -1472,7 +1434,7 @@ def test_a_method_writing_part_of_the_structures_is_scored_on_those_its_coverage
     methods_in(monkeypatch, tmp_path)
     for name, structures in (("part", ["spleen", "liver"]), ("all", None)):
         (tmp_path / name).mkdir()
-        (tmp_path / name / "method.json").write_text(json.dumps({"structures": structures} if structures else {}))
+        (tmp_path / name / "app.json").write_text(json.dumps(manifest({"structures": structures} if structures else {})))
     rows = {"a": {"case": "a", "per_structure": {"spleen": [0.9, 2.0, 0.8], "liver": [0.7, 4.0, 0.6], "stomach": [0.0, None, 0.0]}},
             "b": {"case": "b", "per_structure": {"spleen": [0.0, None, 0.0], "liver": [0.8, 3.0, 0.7], "stomach": [0.0, None, 0.0]}}}
     for r in rows.values():
@@ -1969,7 +1931,7 @@ def test_a_large_case_is_scored_like_score_py_at_its_levels(monkeypatch):
         assert all(abs(row[k] - expected[k]) < t for k, t in tolerance.items() if k in expected), {k: (row.get(k), expected[k]) for k in expected if k in tolerance}
 
 
-def test_an_adapter_is_given_the_levels_it_can_hold(monkeypatch, tmp_path):
+def test_a_method_is_given_the_levels_it_can_hold(monkeypatch, tmp_path):
     """A method that reads no OME-Zarr gets each image and its mask at the finest level within its memory, as NIfTI;
     one that reads OME-Zarr gets the stores."""
     import dask.array as da
@@ -1985,25 +1947,19 @@ def test_an_adapter_is_given_the_levels_it_can_hold(monkeypatch, tmp_path):
 
 
 def test_a_method_is_admitted_by_its_licence_alone(monkeypatch, tmp_path):
-    """The admitted licences are an exact list; a variant may carry its own; nothing else is read."""
+    """The admitted licences are an exact list, read in the app.json the method is run from; nothing else is read."""
     from fidopt import check
     with contextlib.redirect_stdout(io.StringIO()):
-        for name, info in {"mit": {"licence": "MIT"}, "gpl": {"licence": "GPL-3.0", "variants": {"x": {"licence": "BSD-3-Clause"}}},
-                           "none": {}, "modified": {"licence": "FireANTs License 1.0 (modified Apache-2.0)"}}.items():
-            (tmp_path / name).mkdir()
-            (tmp_path / name / "method.json").write_text(json.dumps(info))
-        methods_in(monkeypatch, tmp_path)
-        assert check.licence("mit") and check.licence("gpl@x")
-        assert not check.licence("gpl") and not check.licence("none") and not check.licence("modified")
-        # an app its glue's method.json does not declare is admitted by the licence its own app.json declares
-        (tmp_path / "konfai_segmentation").mkdir()
-        (tmp_path / "konfai_segmentation" / "method.json").write_text(json.dumps({"licence": "Apache-2.0", "variants": {"Declared": {"licence": "MIT"}}}))
-        for app, licence in (("Copyleft", "GPL-3.0-only"), ("Open", "BSD-3-Clause")):
-            (tmp_path / "apps" / app).mkdir(parents=True)
-            (tmp_path / "apps" / app / "app.json").write_text(json.dumps({"license": licence}))
-        monkeypatch.setenv("FIDOPT_APPS", str(tmp_path / "apps"))
-        assert check.licence("konfai_segmentation@Declared") and check.licence("konfai_segmentation@Open")
-        assert not check.licence("konfai_segmentation@Copyleft")
+        hub(monkeypatch, tmp_path, methods={"mit": {"licence": "MIT"}, "gpl": {"licence": "GPL-3.0"}, "none": {},
+                                            "modified": {"licence": "FireANTs License 1.0 (modified Apache-2.0)"},
+                                            "me/Apps:Open": {"licence": "GPL-3.0-only"}})
+        assert check.licence("mit") and not check.licence("gpl") and not check.licence("none") and not check.licence("modified")
+        # an app run from a folder (FIDOPT_APPS) is admitted by what that folder's app.json declares
+        (tmp_path / "local" / "Open").mkdir(parents=True)
+        (tmp_path / "local" / "Open" / "app.json").write_text(json.dumps({"license": "BSD-3-Clause"}))
+        assert not check.licence("me/Apps:Open")
+        monkeypatch.setenv("FIDOPT_APPS", str(tmp_path / "local"))
+        assert check.licence("me/Apps:Open")
 
 
 def test_structures_meet_by_name_through_aliases_and_merges():
@@ -2071,8 +2027,8 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
         # a method that finds the kidney blob and calls it its left kidney (7), with no spleen among its outputs
         methods = repository / "methods"
         (methods / "blobs").mkdir(parents=True)
-        (methods / "blobs" / "method.json").write_text(json.dumps({"title": "blobs", "task": "segmentation", "device": "cpu",
-                                                                   "summary": "", "source": "", "version": "0", "licence": "MIT", "paper": ""}))
+        (methods / "blobs" / "app.json").write_text(json.dumps(manifest({"title": "blobs", "task": "segmentation", "device": "cpu",
+                                                                         "summary": "", "source": "", "version": "0", "licence": "MIT", "paper": ""})))
         script = methods / "blobs" / "run.sh"
         script.write_text(f"#!/bin/bash\nexec {sys.executable} - \"$@\" <<'PY'\n"
                           "import json, sys\nimport numpy as np, SimpleITK as sitk\n"
@@ -2083,6 +2039,7 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
         script.chmod(0o755)
         local_hub(monkeypatch, repository)
         methods_in(monkeypatch, methods)
+        scripted(monkeypatch, {"blobs": script})
         monkeypatch.setenv("FIDOPT_DATA", str(root / "data"))
         monkeypatch.setenv("FIDOPT_RESULTS", str(root / "results"))
         evaluation._LABELS.clear()
@@ -2147,8 +2104,8 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
             "cases": ["c1"], "truth": {"target": "the real CT"}, "source": {"layout": {"image": "i.nii.gz", "target": "t.nii.gz"}}}))
         methods = repository / "methods"
         (methods / "plus5").mkdir(parents=True)  # a method that knows the answer: 5 off in the mask, 50 around it, 1000 in the air
-        (methods / "plus5" / "method.json").write_text(json.dumps({"title": "plus5", "task": "synthesis", "device": "cpu",
-                                                                   "summary": "", "source": "", "version": "0", "licence": "MIT", "paper": ""}))
+        (methods / "plus5" / "app.json").write_text(json.dumps(manifest({"title": "plus5", "task": "synthesis", "device": "cpu",
+                                                                         "summary": "", "source": "", "version": "0", "licence": "MIT", "paper": ""})))
         script = methods / "plus5" / "run.sh"
         script.write_text(f"#!/bin/bash\nexec {sys.executable} - \"$@\" <<'PY'\n"
                           "import sys\nimport SimpleITK as sitk\n"
@@ -2159,6 +2116,7 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
         script.chmod(0o755)
         local_hub(monkeypatch, repository)
         methods_in(monkeypatch, methods)
+        scripted(monkeypatch, {"plus5": script})
         monkeypatch.setenv("FIDOPT_DATA", str(root / "data"))
         monkeypatch.setenv("FIDOPT_RESULTS", str(root / "results"))
         row = json.loads(run.run("plus5", "SynTest", None, "cpu", "test", 120).read_text())[0]
@@ -2322,8 +2280,8 @@ def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(mo
 
     from fidopt import check, cli
     hub(monkeypatch, tmp_path, datasets={"Any": {}}, methods={"silent": {"title": "S"}, "clean": {"trained_on": []}, "learnt": {"trained_on": ["Seen"]},
-                                        "presets": {"variants": {"said": {"trained_on": []}, "not": {}}}})
-    assert [m for m in ("identity", "silent", "clean", "learnt", "presets@said", "presets@not", "elsewhere") if run.undeclared(m)] == ["silent", "presets@not"]
+                                        "presets": {"presets": {"said": {"trained_on": []}, "not": {}}}})
+    assert [m for m in ("identity", "silent", "clean", "learnt", "presets#said", "presets#not", "elsewhere") if run.undeclared(m)] == ["silent", "presets#not"]
     assert not check.trained_on("silent") and check.trained_on("clean") and check.trained_on("learnt")
     assert "Seen (never run there)" in capsys.readouterr().out
     monkeypatch.setattr(sys, "argv", ["fidopt", "run", "silent", "Any", "--machine", "m"])

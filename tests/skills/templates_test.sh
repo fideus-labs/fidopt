@@ -96,8 +96,8 @@ EOF
 echo "SimpleITK" | tee "$WORK/apps/Otsu_Body/requirements.txt" > "$WORK/apps/Half_Image/requirements.txt"
 
 export KONFAI_APPS_INSTALL_REQUIREMENTS=0 FIDOPT_APPS="$WORK/apps" CUDA_VISIBLE_DEVICES=
-FIDOPT_VARIANT=Otsu_Body "$HERE/fidopt/runners/konfai_segmentation/run.sh" "$IMAGE" "$WORK/seg" ct > "$WORK/seg.log" 2>&1
-FIDOPT_VARIANT=Half_Image "$HERE/fidopt/runners/konfai_synthesis/run.sh" "$IMAGE" "$WORK/syn" ct ct > "$WORK/syn.log" 2>&1
+FIDOPT_APP=fideus-labs/fidopt-segmentation:Otsu_Body "$HERE/fidopt/runners/konfai_segmentation/run.sh" "$IMAGE" "$WORK/seg" ct > "$WORK/seg.log" 2>&1
+FIDOPT_APP=fideus-labs/fidopt-synthesis:Half_Image "$HERE/fidopt/runners/konfai_synthesis/run.sh" "$IMAGE" "$WORK/syn" ct ct > "$WORK/syn.log" 2>&1
 "$HERE/.pixi/envs/default/bin/python" - "$IMAGE" "$WORK" <<'EOF'
 import json, sys
 import numpy as np

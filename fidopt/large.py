@@ -16,7 +16,7 @@ here, its array axes the world's.
 
 A method reads the level it can hold and returns its field on a grid of its choice that covers the fixed image
 (``fields.read``). One that reads no OME-Zarr is given each image and mask at its finest level within the method's
-``"max_voxels"`` and ``"max_side"`` (method.json), as NIfTI. The landmarks are scored at full resolution, the field read
+``"max_voxels"`` and ``"max_side"`` (the fidopt block of its app.json), as NIfTI. The landmarks are scored at full resolution, the field read
 at each of them; the label maps at their finest level within LABEL_VOXELS, the same for every method; the field's
 regularity on its own grid.
 
@@ -38,7 +38,7 @@ from . import build, store
 from .corpus import Case
 
 CHUNKS = {2: (512, 4096), 3: (64, 256)}  # the side of a chunk and of a shard: few files, each shard written once
-MAX_VOXELS = 2**24     # what a method that reads no OME-Zarr is given at most, unless its method.json says otherwise
+MAX_VOXELS = 2**24     # what a method that reads no OME-Zarr is given at most, unless its app.json says otherwise
 LABEL_VOXELS = 2**26   # the label maps are scored at their finest level within this, whatever the method
 # lossless, and smaller than a gzipped NIfTI with its levels: the bytes of each value side by side before zstd
 CODEC = zarr.codecs.BloscCodec(cname="zstd", clevel=5, shuffle="shuffle")
@@ -318,7 +318,7 @@ def warp(dataset: str, name: str, folder: Path, spec: dict) -> None:
 
 def inputs(case: Case, folder: Path, info: dict) -> list[str]:
     """What run.sh is given for a large case, fixed, moving and their masks: the stores, to a method that reads
-    OME-Zarr (``"ome_zarr"`` in its method.json), otherwise each image and its mask at the finest level within the
+    OME-Zarr (``"ome_zarr"`` in its app.json), otherwise each image and its mask at the finest level within the
     method's ``"max_voxels"``, and ``"max_side"`` along any axis when a tool has such a limit, as NIfTI in ``folder``."""
     paths = {"fixed": case.fixed, "moving": case.moving, "fixed_mask": case.fixed_mask, "moving_mask": case.moving_mask}
     if info.get("ome_zarr"):

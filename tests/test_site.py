@@ -10,6 +10,7 @@ import pytest
 
 from conftest import described, hub, sample_hub
 from fidopt import site
+from fidopt.corpus import slug
 from fidopt.site import SCRIPTS, WEB
 
 DRAW = r"""
@@ -22,7 +23,7 @@ const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people
   ...Object.keys(TASKS).map(t => [t]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+ct+thorax+people"], ["registration", "filter", "all+cbct+thorax+all"],
   ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+mr+head+program"], [t, "filter", "all+nothing+all+all"],
     [t, "together", [...Object.keys(SETS).filter(d => SETS[d].task === t).slice(0, 3), "Nope", Object.keys(SETS)[0]].join("+")], [t, "together"]]),
-  ...Object.keys(SETS).flatMap(d => [["dataset", d], ["dataset", d, "truth"], ["dataset", d, "truth", SETS[d].cases[0]?.replaceAll("/", "__")]]), ...Object.keys(METHODS).map(m => ["method", m]),
+  ...Object.keys(SETS).flatMap(d => [["dataset", d], ["dataset", d, "truth"], ["dataset", d, "truth", SETS[d].cases[0]?.replaceAll("/", "__")]]), ...KNOWN.map(m => ["method", m]),
   ["contribute", "fidlab"], ...D.fidlab.map(e => ["contribute", "fidlab", e.experiment])];
 const drawAll = board => { for (const [page, ...args] of calls) {
   const html = pages[page](...args);
@@ -35,7 +36,7 @@ for (const task of Object.keys(TASKS))  // no ranking mixes two kinds of problem
 // Scout's remarks go where they improve something: one that blames the result to the method's page, one that blames
 // the reference to the dataset's
 for (const r of D.scout) {
-  const method = pages.method(base(r.method)), dataset = pages.dataset(r.dataset);
+  const method = pages.method(known(r.method)), dataset = pages.dataset(r.dataset);
   if (!method.includes("a leak") || method.includes("the reference is off") || !dataset.includes("the reference is off") || dataset.includes("a leak"))
     throw new Error(`${r.method} on ${r.dataset}: a remark on the wrong page`);
 }
@@ -53,7 +54,7 @@ EXPERIMENTS = {  # the shapes the publisher writes (the tune and the develop are
     "fideus-labs/fidlab-registration": [
         {"experiment": "2026-11-22-ultrasound-convexadam", "published": "2026-11-24T18:00:00Z", "task": "registration", "lever": "tune",
          "question": "Which ConvexAdam settings register prostate MR to ultrasound best?", "datasets": ["ProstateMRUS", "RESECT"],
-         "reference": "impact_reg@ConvexAdam#composite", "app": "konfai_app@HippoConvex", "app_repo": "fideus-labs/fidlab-registration:HippoConvex",
+         "reference": "VBoussot/ImpactReg:ConvexAdam#composite", "app": "fideus-labs/fidlab-registration:HippoConvex", "app_repo": "fideus-labs/fidlab-registration:HippoConvex",
          "app_digest": "9f2c" * 16, "protocol": {"frozen": "2026-11-22T10:12:00Z", "commit": "4be1c0ffee5eed"},
          "decision": {"verdict": "better", "pick": "nolinear-rw2.5", "measure": {"ProstateMRUS": "tre", "RESECT": "tre"}, "p_better": 0.97, "gain": 43.367},
          "dev": {"ProstateMRUS": {"pick": {"tre": 4.1, "sdlogj": 0.05}, "reference": {"tre": 4.5, "sdlogj": 0.06}, "cases": 20}},
@@ -61,14 +62,14 @@ EXPERIMENTS = {  # the shapes the publisher writes (the tune and the develop are
          "reproduction": None, "walls": {**WALLS, "walls_up": None}},
         {"experiment": "2026-11-09-hippo-develop2", "published": "2026-11-23T12:00:00Z", "task": "registration", "lever": "develop",
          "question": "Does a second version of the hippocampus method register the hippocampi better?", "datasets": ["L2R_HippocampusMR"],
-         "reference": "konfai_app@HippoBaseline", "app": "konfai_app@HippoConvex", "app_repo": None, "app_digest": None,
+         "reference": "fideus-labs/fidlab-registration:HippoBaseline", "app": "fideus-labs/fidlab-registration:HippoConvex", "app_repo": None, "app_digest": None,
          "protocol": {"frozen": None, "commit": "77aa00bb11cc"},
          "decision": {"verdict": "not better", "pick": "v2", "measure": "dice", "p_better": 0.41, "gain": -0.4509},
          "dev": {"L2R_HippocampusMR": {"pick": {"dice": 0.712, "hd95": 9.1}, "reference": {"dice": 0.708, "hd95": 8.7}, "cases": 12}},
          "test": NOT_READ, "reproduction": None, "walls": {**WALLS, "runs": ["01M81AF52G4M"], "reviews_replaced": ["codex: failed"]}},
         {"experiment": "2026-11-18-dinoreg-rebuild", "published": "2026-11-21T09:00:00Z", "task": "registration", "lever": "rebuild",
          "question": "Does DINO-Reg, made again from its paper alone, give what its authors' code gives?", "datasets": ["L2R_AbdomenMRCT"],
-         "reference": "konfai_app@DINORegAuthors", "app": "konfai_app@DINOReg", "app_repo": "fideus-labs/fidlab-registration:DINOReg",
+         "reference": "fideus-labs/fidlab-registration:DINORegAuthors", "app": "fideus-labs/fidlab-registration:DINOReg", "app_repo": "fideus-labs/fidlab-registration:DINOReg",
          "app_digest": "17ab" * 16, "protocol": {"frozen": "2026-11-18T08:00:00Z", "commit": "0d1e5eed4b1d"},
          "decision": {"verdict": "none", "pick": None, "measure": "dice", "p_better": None, "gain": None},
          "dev": {"L2R_AbdomenMRCT": {"pick": {"dice": 0.712}, "reference": {"dice": 0.715}, "cases": 5}}, "test": NOT_READ,
@@ -82,7 +83,7 @@ EXPERIMENTS = {  # the shapes the publisher writes (the tune and the develop are
     "fideus-labs/fidlab-synthesis": [  # held to a claim: documented, not produced yet; a plain port, with no rubric
         {"experiment": "2026-11-23-brats-t1gd-reproduce", "published": "2026-11-24T08:00:00Z", "task": "synthesis", "lever": "reproduce",
          "question": "Does the paper's synthesis of T1Gd from T1, T2 and FLAIR beat the reference, as it claims?", "datasets": ["BraTS2021_Syn"],
-         "reference": "konfai_synthesis@ImpactSynth_MR", "app": None, "app_repo": None, "app_digest": None,
+         "reference": "VBoussot/ImpactSynth:MR", "app": None, "app_repo": None, "app_digest": None,
          "protocol": {"frozen": "2026-11-23T06:00:00Z", "commit": "c0de5eed0001"},
          "decision": {"verdict": "not better", "pick": "paper", "measure": "mae", "p_better": 0.22, "gain": -1.2},
          "dev": {"BraTS2021_Syn": {"pick": {"mae": 61.2, "psnr": 26.1}, "reference": {"mae": 58.1, "psnr": 26.8}, "cases": 10}},
@@ -93,7 +94,8 @@ GRID = {"schema": 1, "points": [{"id": f"R{i}", "stage": stage, "verdict": verdi
                                 for i, (stage, verdict) in enumerate([("input", "faithful"), ("features", "faithful"), ("optimiser", "faithful"),
                                                                      ("output", "declared"), ("input", "missing")], 1)],
         "counts": {"faithful": 3, "declared": 1, "missing": 1}}
-METHOD = {"title": "HippoConvex", "summary": "ConvexAdam at the settings FidLab chose for MR to ultrasound.", "app": "fideus-labs/fidlab-registration:HippoConvex",
+APP, PAGE = "fideus-labs/fidlab-registration:HippoConvex", "fideus-labs--fidlab-registration--HippoConvex"  # an app, and its page
+METHOD = {"title": "HippoConvex", "summary": "ConvexAdam at the settings FidLab chose for MR to ultrasound.",
           "by": "FidLab", "device": "gpu", "version": "fideus-labs/fidlab-registration HippoConvex", "licence": "Apache-2.0", "paper": "",
           "source": "https://huggingface.co/fideus-labs/fidlab-registration"}
 
@@ -174,20 +176,19 @@ def test_a_fidlab_repository_not_made_yet_publishes_nothing(monkeypatch, capsys)
     assert site.fidlab() == [] and capsys.readouterr().err == ""
 
 
-def test_a_fidlab_app_reaches_the_boards_as_a_method_of_its_own(tmp_path, monkeypatch):
-    """The runner of the registration apps keeps its own rows off the boards ("board": false): a method whose
-    method.json names a FidLab app runs through that runner, and its rows are on the boards under its own name."""
+def test_an_app_kept_off_the_boards_keeps_its_rows_unshown(tmp_path, monkeypatch):
+    """An app whose app.json says "board": false is run and keeps its rows, off the boards; an app of any repository
+    with rows is on them under its own name."""
     from fidopt import run, tables
-    hub(monkeypatch, tmp_path, {"ProstateMRUS": described("P", setting="same patient", modalities=["mr", "us"])}, methods={"konfai_app": {"licence": "Apache-2.0", "variant": "app", "variants_only": True, "board": False},
-                                        "fidlab_hippoconvex": METHOD})
+    hub(monkeypatch, tmp_path, {"ProstateMRUS": described("P", setting="same patient", modalities=["mr", "us"])},
+        methods={"me/Apps:Hidden": {"licence": "Apache-2.0", "board": False}, APP: METHOD})
     rows = {"a": {"case": "a", "tre": 4.0}, "b": {"case": "b", "tre": 4.2}}
-    monkeypatch.setattr(tables, "load", lambda dataset, cases=None: {("fidlab_hippoconvex", "m"): rows, ("konfai_app@HippoConvex", "m"): rows})
+    monkeypatch.setattr(tables, "load", lambda dataset, cases=None: {(APP, "m"): rows, ("me/Apps:Hidden", "m"): rows})
     monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"], "task": "registration"})
     monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
     monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
-    assert [key for key, _ in tables.board("ProstateMRUS")] == [("fidlab_hippoconvex", "m")]
-    assert run.command("fidlab_hippoconvex") == ([str(run.RUNNER / "konfai_app" / "run.sh")], {
-        "FIDOPT_APP": "fideus-labs/fidlab-registration:HippoConvex", "FIDOPT_APP_SET": ""})
+    assert [key for key, _ in tables.board("ProstateMRUS")] == [(APP, "m")]
+    assert run.command(APP) == ([str(run.RUNNER / "konfai_app" / "run.sh")], {"FIDOPT_APP": APP, "FIDOPT_APP_SET": ""})
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
@@ -196,10 +197,10 @@ def test_fidlab_s_experiments_are_drawn_under_contribute(fidlab, drawn_data):
     and its numbers, how it was held, the app, the report and, for a reproduction, its outcome and its fidelity grid.
     The method FidLab's app is is tagged FidLab wherever it is named, the tag leading to the experiment that made it."""
     content = json.loads(drawn_data)
-    content["methods"]["fidlab_hippoconvex"] = {**METHOD, "open": True}
-    content["known"]["fidlab_hippoconvex"] = {"app": METHOD["app"], "runs": ["fidlab_hippoconvex"]}
+    content["methods"][APP] = {**METHOD, "open": True, "presets": {}}
+    content["known"][PAGE] = {"app": APP, "runs": [APP]}
     cases = content["datasets"]["RegOpen"]["cases"]
-    content["datasets"]["RegOpen"]["board"].append({"method": "fidlab_hippoconvex", "machine": "m", "cases": len(cases), "of": len(cases), "failed": 0,
+    content["datasets"]["RegOpen"]["board"].append({"method": APP, "machine": "m", "cases": len(cases), "of": len(cases), "failed": 0,
                                                          "rank": 1.0, "seconds": 1.0, "notes": [], "rows": {c: {"tre": 4.0} for c in cases}, "tre": 4.0})
     empty = site.drawn(json.dumps(content), ["contribute", "dataset/RegOpen"])  # nothing published: the tag leads nowhere
     assert "Nothing is published yet" in empty["contribute"] and '<span class="tag " title="Made by FidLab' in empty["dataset/RegOpen"]
@@ -209,7 +210,7 @@ def test_fidlab_s_experiments_are_drawn_under_contribute(fidlab, drawn_data):
     content["fidlab"].append({**rebuilt, "experiment": "evil", "reproduction": {**rebuilt["reproduction"], "paper": "javascript:alert(document.domain)"}})
     names = [e["experiment"] for e in content["fidlab"]]
     pages = site.drawn(json.dumps(content), ["contribute", *(f"contribute/fidlab/{n}" for n in names), "contribute/fidlab/nothing",
-                                             "dataset/RegOpen", "method/fidlab_hippoconvex", "methods"])
+                                             "dataset/RegOpen", f"method/{PAGE}", "methods"])
     assert 'href="javascript:' not in pages["contribute/fidlab/evil"] and "javascript:alert(document.domain)" in pages["contribute/fidlab/evil"]
     listed = pages["contribute"].split('id="fidlab"')[1]
     assert "Nothing is published yet" not in listed and all(f'href="#/contribute/fidlab/{n}"' in listed for n in names)
@@ -220,7 +221,7 @@ def test_fidlab_s_experiments_are_drawn_under_contribute(fidlab, drawn_data):
     assert "<h1>Which ConvexAdam settings register prostate MR to ultrasound best?</h1>" in tune and 'href="#/dataset/ProstateMRUS"' in tune
     assert "0.97" in tune and "nolinear-rw2.5" in tune and "4be1c0ffee5e" in tune and "Not checked: these runs predate the check" in tune
     assert ">43.37 <" in tune and "noise floor" in tune and "Prostate-MRI-US-Biopsy: TRE mm<br>" in tune  # the gain in noise units; a measure a dataset
-    assert 'href="#/method/fidlab_hippoconvex"' in tune and ">4.10<" in tune and ">4.40<" in tune  # the app admitted; the means, development and test
+    assert f'href="#/method/{PAGE}"' in tune and ">4.10<" in tune and ">4.40<" in tune  # the app admitted; the means, development and test
     assert "Down: coderabbit, independent review." in rebuild and "codex: DeepSeek" in rebuild and ">none<" in rebuild and "Pick" not in rebuild
     assert "https://huggingface.co/fideus-labs/fidlab-registration/tree/" + "a" * 40 + "/DINOReg" in rebuild and ">not read<" in develop
     assert "a null result" in develop and "Every wall was up" in develop and "codex: failed" in develop and "date unknown" in develop
@@ -233,7 +234,7 @@ def test_fidlab_s_experiments_are_drawn_under_contribute(fidlab, drawn_data):
     assert pages["contribute/fidlab/nothing"] == site.drawn(json.dumps(content), ["missing"])["missing"]
     linked = '<a class="tag" href="#/contribute/fidlab/2026-11-22-ultrasound-convexadam"'
     assert linked in pages["dataset/RegOpen"] and linked in pages["methods"]
-    assert '<a href="#/contribute/fidlab/2026-11-22-ultrasound-convexadam">FidLab</a>' in pages["method/fidlab_hippoconvex"]
+    assert '<a href="#/contribute/fidlab/2026-11-22-ultrasound-convexadam">FidLab</a>' in pages[f"method/{PAGE}"]
 
 
 def line(method: str, tre: float, rank: float | None = None, places: list | None = None) -> dict:
@@ -267,8 +268,8 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
         return {"method": method, "rank": sum(ranks.values()) / len(sets), "ranks": ranks}
     content["tracks"] = {"one": {"title": "One", "datasets": ["SetA", "SetD"], "board": [mean(m, ["SetA"]) for m in ("alpha", "beta", "gamma")]},
                          "two": {"title": "Two", "datasets": ["SetB", "SetC"], "board": [mean(m, ["SetB", "SetC"]) for m in ("pi", "rho", "sigma")]}}
-    content["methods"]["alpha"] = {**METHOD, "title": "alpha", "by": None, "open": True}
-    content["known"]["alpha"] = {"app": METHOD["app"], "runs": ["alpha"]}
+    content["methods"]["alpha"] = {**METHOD, "title": "alpha", "by": None, "open": True, "presets": {}}
+    content["known"]["alpha"] = {"app": "alpha", "runs": ["alpha"]}
     content["thumbs"] = ["SetA", "SetC"]
     pages = site.drawn(json.dumps(content), ["registration", "registration/two", "dataset/SetA", "method/alpha"])
     # a reader's own ranking of datasets together: the mean of the places, as tables.track, not of the boards' ranks
@@ -486,7 +487,7 @@ def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
                         report("k3", d1, s1["cases"][1], {"text": "the reference stops short", "defect": "reference_error", "severity": "critical", "confidence": 0.6}),
                         report("k4", d2, s2["cases"][0], {"text": "the other dataset's reference", "defect": "reference_error"})]
     case = s1["cases"][0].replace("/", "__")
-    pages = site.drawn(json.dumps(content), [f"dataset/{d1}", f"dataset/{d1}/truth/{case}", "contribute", f"method/{method}"])
+    pages = site.drawn(json.dumps(content), [f"dataset/{d1}", f"dataset/{d1}/truth/{case}", "contribute", f"method/{slug(method)}"])
     truth = pages[f"dataset/{d1}"].split('<section id="truth">')[1]
     listed = truth.split('id="to-fix"')[1].split('id="correcting"')[0]
     assert "a leak" not in truth and "the other dataset's reference" not in truth
@@ -498,7 +499,7 @@ def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     assert 'id="correction"' in pages[f"dataset/{d1}/truth/{case}"] and f'value="{case}" selected' in pages[f"dataset/{d1}/truth/{case}"]
     audit = pages["contribute"].split('id="audit"')[1].split("</section>")[0]
     assert audit.index(f'href="#/dataset/{d1}/truth"') < audit.index(f'href="#/dataset/{d2}/truth"')  # two remarks before one
-    on_method = pages[f"method/{method}"].split('<section id="scout">')[1]
+    on_method = pages[f"method/{slug(method)}"].split('<section id="scout">')[1]
     assert "a leak" in on_method and "the reference stops short" not in on_method and "Remark 1 of 1" in on_method
     content["scout"] = []
     empty = site.drawn(json.dumps(content), [f"dataset/{d1}"])[f"dataset/{d1}"]
@@ -715,7 +716,7 @@ def test_the_top_bar_names_five_sections():
     documentation are reached from the method, dataset and Contribute pages, not from the bar; the plain pages' bar
     names the same five. The workbench, opened from a dataset's truth, lights Datasets."""
     five = ["Leaderboards", "Datasets", "Methods", "Contribute", "About"]
-    data = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}, "manifests": {}})
+    data = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
     script = 'globalThis.document = {getElementById: () => ({textContent: process.argv[1]})};\n' + "".join(
         (WEB / name).read_text() for name in ("model.js", "view.js")) + '\nconsole.log(JSON.stringify(["home", "submit", "retouch"].map(topnav)));'
     drawn = subprocess.run(["node", "-e", script, "--", data], capture_output=True, text=True)
@@ -760,22 +761,22 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     none shows none, and a repository that cannot be read is said and left out."""
     sample_hub(monkeypatch, tmp_path / "hub")
     monkeypatch.setattr(site, "fidlab", lambda: [])
-    (tmp_path / "apps" / "Reg").mkdir(parents=True)
-    (tmp_path / "apps" / "Reg" / "preview.webp").write_bytes(b"RIFF")
-    (tmp_path / "apps" / "Reg" / "preview.webp").chmod(0o444)  # as the hub's cache keeps it
-    monkeypatch.setattr(site, "_snapshot", lambda repository, patterns: tmp_path / "apps")
+    (tmp_path / "held" / "Reg").mkdir(parents=True)
+    (tmp_path / "held" / "Reg" / "preview.webp").write_bytes(b"RIFF")
+    (tmp_path / "held" / "Reg" / "preview.webp").chmod(0o444)  # as the hub's cache keeps it
+    monkeypatch.setattr(site, "_snapshot", lambda repository, patterns: tmp_path / "held")
     out = tmp_path / "site"
     site.build(out)
     assert json.loads(next(out.glob("data.*.json")).read_text())["previews"] == {"me/Apps:Reg": False}
     assert (out / "thumbs/me/Apps/Reg.webp").read_bytes() == b"RIFF"
     cards = (out / "methods/index.html").read_text()  # the card of reg, of the three: the others show their name
     assert cards.count('<img src="../thumbs/me/Apps/Reg.webp"') == 2 and cards.count('class="scene none"') == 2
-    page = (out / "method/reg/index.html").read_text()  # the result, and the same in grey past the line: this app carries one picture
-    assert page.count('<img src="../../thumbs/me/Apps/Reg.webp"') == 2 and 'class="scene' not in (out / "method/seg/index.html").read_text()
+    page = (out / "method/me--Apps--Reg/index.html").read_text()  # the result, and the same in grey past the line: this app carries one picture
+    assert page.count('<img src="../../thumbs/me/Apps/Reg.webp"') == 2 and 'class="scene' not in (out / "method/me--Apps--Seg/index.html").read_text()
     assert "konfai-apps infer me/Apps:Reg <span>-i fixed.nii.gz</span> <span>-i moving.nii.gz</span> <span>-o out</span>" in page  # an option with its value
     assert 'data-way="terminal"' in page and "data-script" not in page  # the choices are the app's: a plain page gives the command
     cards = json.loads(next(out.glob("data.*.json")).read_text())["known"]
-    (tmp_path / "apps" / "Reg" / "preview_input.webp").write_bytes(b"WEBP")  # what the result was made from, beside it
+    (tmp_path / "held" / "Reg" / "preview_input.webp").write_bytes(b"WEBP")  # what the result was made from, beside it
     assert site.previews(cards, out) == {"me/Apps:Reg": True}  # a build run again writes over the former one's
     assert (out / "thumbs/me/Apps/Reg.input.webp").read_bytes() == b"WEBP"
     monkeypatch.setattr(site, "_snapshot", lambda repository, patterns: 1 / 0)  # offline
@@ -844,48 +845,43 @@ def test_scouts_published_reports_are_shown_and_this_machines_are_read_over_them
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path)
-    hub(monkeypatch, tmp_path, methods={"two": {"title": "Two", "device": "cpu", "summary": "", "source": "", "version": "1", "paper": "", "licence": "MIT",
-                                                "variant": "weights", "variants": {"a": {"title": "A", "trained_on": []}, "b": {"title": "B", "trained_on": ["Seg"]}}}})
+    hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "", "version": "1", "paper": "", "licence": "MIT",
+                                                        "trained_on": [], "presets": {"a": {}, "b": {"trained_on": ["Seg"]}}}})
     monkeypatch.setattr(site, "fidlab", lambda: [])
-    pages = site.drawn(json.dumps(site.data()), ["method/reg", "method/seg", "method/two"])
-    assert 'saw <a href="#/dataset/Seg">Liver CT</a>: never run there' in pages["method/reg"]
-    assert "not declared" in pages["method/seg"]
-    assert "A: no test case of the corpus" in pages["method/two"] and "B: saw" in pages["method/two"] and "not declared" not in pages["method/two"]
+    pages = site.drawn(json.dumps(site.data()), ["method/me--Apps--Reg", "method/me--Apps--Seg", "method/me--Apps--Two"])
+    assert 'saw <a href="#/dataset/Seg">Liver CT</a>: never run there' in pages["method/me--Apps--Reg"]
+    assert "not declared" in pages["method/me--Apps--Seg"]
+    two = pages["method/me--Apps--Two"]  # the app's own, then the preset that says another
+    assert "no test case of the corpus" in two and "b: saw" in two and "a: " not in two and "not declared" not in two
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
-def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypatch, tmp_path, capsys):
-    """A card of the catalogue is a KonfAI app, a folder that holds its app.json: the configurations that run one app
-    share its card, an app of its own has a card of its own, and a card takes its name and its presets from its
-    app.json. An app.json that cannot be read leaves the benchmark's words."""
+def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypatch, tmp_path):
+    """A card of the catalogue is a KonfAI app, a folder that holds its app.json: it takes its name and its presets
+    there, the app as it is and each preset being what the benchmark runs; an app that runs only through its presets
+    offers no other choice."""
     sample_hub(monkeypatch, tmp_path / "hub")
-    one = {"title": "Runner of apps", "device": "gpu", "summary": "", "source": "", "version": "1", "paper": "", "licence": "MIT", "variants_only": True,
-           "variants": {"lungs": {"title": "Lungs, as the benchmark words it", "summary": "The lungs.", "app": "me/Apps:Lungs"},
-                        "lobes": {"title": "Lobes", "app": "me/Apps:Lobes"}}}
-    tool = {**one, "title": "Tool", "app": "me/Apps:Tool", "variants_only": False, "variant": "setting", "variants": {"fine": {"title": "fine grid", "set": ["grid=2"]}}}
-    hub(monkeypatch, tmp_path / "hub", methods={"runner": one, "tool": tool})
+    facts = {"device": "gpu", "source": "", "version": "1", "paper": "", "licence": "MIT", "trained_on": []}
+    hub(monkeypatch, tmp_path / "hub", methods={
+        "me/Apps:Lungs": {**facts, "title": "Lung mask, KonfAI port", "summary": "The lungs.", "masks": "required",
+                          "presets": {"fast": {"description": "A coarser grid.", "set": ["grid=4"], "tier": 2}}},
+        "me/Apps:Prompted": {**facts, "title": "Prompted", "summary": "A structure by its name.", "presets_only": True,
+                             "presets": {"eye": {"description": "The eye.", "set": ["structure=eye"]}}}})
     monkeypatch.setattr(site, "fidlab", lambda: [])
     content = site.data()
-    assert {k: content["known"].get(k) for k in ("runner", "runner@lungs", "runner@lobes", "tool")} == {
-        "runner": None, "runner@lungs": {"app": "me/Apps:Lungs", "runs": ["runner@lungs"]},
-        "runner@lobes": {"app": "me/Apps:Lobes", "runs": ["runner@lobes"]}, "tool": {"app": "me/Apps:Tool", "runs": ["tool", "tool@fine"]}}
-    (tmp_path / "apps" / "Lungs").mkdir(parents=True)
-    (tmp_path / "apps" / "Lungs" / "app.json").write_text(json.dumps({"display_name": "Lung mask, KonfAI port", "presets": {
-        "fast": {"description": "A coarser grid.", "set": ["grid=4"]}}}))
-    monkeypatch.setattr(site, "_snapshot", lambda repository, patterns: tmp_path / "apps")
-    content["manifests"] = site.manifests(content["known"])
-    assert content["manifests"] == {"me/Apps:Lungs": {"title": "Lung mask, KonfAI port", "presets": {"fast": "A coarser grid."}}}
-    assert ("Lung mask, KonfAI port", "method/runner@lungs", "The lungs.") in dict(site.listed(content))["Methods"]
-    pages = site.drawn(json.dumps(content), ["methods", "method/runner@lungs", "method/tool", "method/runner", "missing"])
-    cards = pages["methods"]  # its app's name, how it is run in a tag; the benchmark's words where no app.json was read
-    assert '<h3><a href="#/method/runner@lungs">Lung mask</a></h3>' in cards and ">KonfAI port</span>" in cards
-    assert '<h3><a href="#/method/runner@lobes">Runner of apps · Lobes</a></h3>' in cards and '<h3><a href="#/method/tool">Tool</a></h3>' in cards
-    lungs, tool = pages["method/runner@lungs"], pages["method/tool"]  # a card's choices: its app's presets, the benchmark's configurations
-    assert "<h1>Lung mask</h1>" in lungs and 'data-preset="fast"' in lungs and "data-config=\"runner@lobes\"" not in lungs
-    assert 'data-config="tool@fine"' in tool and "fine grid" in tool and 'aria-label="Preset"' not in tool
-    assert pages["method/runner"] == pages["missing"]
-    script = 'globalThis.document = {getElementById: () => ({textContent: process.argv[1]})};\n' + (WEB / "model.js").read_text() + '\nconsole.log(appOf("runner@lungs", "fast").command);'
+    assert content["known"]["me--Apps--Lungs"] == {"app": "me/Apps:Lungs", "runs": ["me/Apps:Lungs", "me/Apps:Lungs#fast"]}
+    assert content["known"]["me--Apps--Prompted"] == {"app": "me/Apps:Prompted", "runs": ["me/Apps:Prompted#eye"]}
+    assert content["methods"]["me/Apps:Lungs"]["presets"]["fast"]["tier"] == 2  # what the preset says over its app
+    assert ("Lung mask, KonfAI port", "method/me--Apps--Lungs", "The lungs.") in dict(site.listed(content))["Methods"]
+    pages = site.drawn(json.dumps(content), ["methods", "method/me--Apps--Lungs", "method/me--Apps--Prompted", "method/me--Apps--Nope", "missing"])
+    cards = pages["methods"]  # its app's name, how it is run in a tag
+    assert '<h3><a href="#/method/me--Apps--Lungs">Lung mask</a></h3>' in cards and ">KonfAI port</span>" in cards
+    lungs, prompted = pages["method/me--Apps--Lungs"], pages["method/me--Apps--Prompted"]  # a card's choices: the app as it is, and its presets
+    assert "<h1>Lung mask</h1>" in lungs and 'data-config="me/Apps:Lungs#fast"' in lungs and ">Default</button>" in lungs
+    assert 'aria-label="Preset"' not in prompted and "konfai-apps infer me/Apps:Prompted#eye" in prompted  # its one preset, no choice
+    assert pages["method/me--Apps--Nope"] == pages["missing"]
+    script = 'globalThis.document = {getElementById: () => ({textContent: process.argv[1]})};\n' + (WEB / "model.js").read_text() + \
+        '\nconsole.log(appOf("me/Apps:Lungs#fast").command, "|", title("me/Apps:Lungs#fast"), "|", known("me/Apps@abc:Lungs#fast"));'
     said = subprocess.run(["node", "-e", script, "--", json.dumps(content)], capture_output=True, text=True)
-    assert said.stdout.strip() == "konfai-apps infer me/Apps:Lungs#fast -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0", said.stderr
-    monkeypatch.setattr(site, "_snapshot", lambda repository, patterns: 1 / 0)  # offline
-    assert site.manifests(content["known"]) == {} and "the app.json of the apps of me/Apps could not be read" in capsys.readouterr().err
+    assert said.stdout.strip() == ("konfai-apps infer me/Apps:Lungs#fast -i fixed.nii.gz -i moving.nii.gz -i fixed_mask.nii.gz -i moving_mask.nii.gz -o out --gpu 0"
+                                   " | Lung mask · fast | me--Apps--Lungs"), said.stderr

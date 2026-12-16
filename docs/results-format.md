@@ -17,8 +17,9 @@ Only runs scored after this format exists have a result image. A row without one
     image.ome.zarr     synthesis: the method's synthetic image
 ```
 
-`<machine>`, `<method>` and `<dataset>` are those of the row (the columns of `scores/<task>.parquet`, `PROTOCOL.md`)
-(`impact_reg@ConvexAdam#composite` keeps its `@` and its `#`). `<case>` is the row's case name with `/` written `__`. A case with
+`<machine>`, `<method>` and `<dataset>` are those of the row (the columns of `scores/<task>.parquet`, `PROTOCOL.md`),
+the `/`, `:` and `#` of the method's name written `--` (`fideus-labs--fidopt-registration--CorrField--l2r` for
+`fideus-labs/fidopt-registration:CorrField#l2r`). `<case>` is the row's case name with `/` written `__`. A case with
 an error in its row has no folder. A new run of the case replaces its folder.
 
 ## What every store holds

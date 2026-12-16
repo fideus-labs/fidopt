@@ -12,19 +12,20 @@ import numpy as np
 import SimpleITK as sitk
 
 from . import store
-from .corpus import Case, descriptor
+from .corpus import Case, descriptor, slug
 from .published import repo
 UNITS = {"mm": "millimeter", "m": "meter", "µm": "micrometer", "nm": "nanometer", "px": "pixel"}
 
 
 def result(row: dict, case: Case, method: str, dataset: str, machine: str, output: Path) -> None:
-    """The row's result image, <FIDOPT_RESULT_IMAGES>/<machine>/<method>/<dataset>/<case>/, when the row has no error:
+    """The row's result image, <FIDOPT_RESULT_IMAGES>/<machine>/<method>/<dataset>/<case>/ (the method by its folder's
+    name, corpus.slug), when the row has no error:
     the field at most 128 samples a side (512 in 2D); a label map or a synthetic image whole, as a multiscale store like
     the corpus's, the viewer reading the level it needs."""
     root = os.environ.get("FIDOPT_RESULT_IMAGES")
     if not root or "error" in row or case.large or not output.exists():
         return
-    out = Path(root, machine, method, dataset, case.name.replace("/", "__"))
+    out = Path(root, machine, slug(method), dataset, case.name.replace("/", "__"))
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     meta = {"method": method, "dataset": dataset, "case": case.name, "machine": machine,
@@ -45,7 +46,7 @@ def imaged(machine: str, method: str, dataset: str) -> set[str] | None:
     from huggingface_hub import HfApi
     from huggingface_hub.errors import EntryNotFoundError
     root = Path(os.environ["FIDOPT_RESULT_IMAGES"])
-    where = Path(machine, method, dataset)
+    where = Path(machine, slug(method), dataset)
     names = {p.name for folder in (root, root.with_name(root.name + ".outgoing")) for p in (folder / where).glob("*")}
     try:
         names |= {Path(e.path).name for e in HfApi().list_repo_tree(repo(dataset), path_in_repo=where.as_posix(), repo_type="dataset")}

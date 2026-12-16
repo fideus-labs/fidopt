@@ -1,6 +1,6 @@
 #!/bin/bash
-# The runner of the registration apps: fidopt run gives it the app a method's method.json names (FIDOPT_APP) and its
-# settings (FIDOPT_APP_SET, NAME=VALUE a line, for --set); konfai_app@<App> is an app of fideus-labs/fidopt-registration.
+# The runner of the registration apps: fidopt run gives it the app the method is (FIDOPT_APP, as konfai-apps names one:
+# <repository>[@<revision>]:<App>[#<preset>]) and its settings (FIDOPT_APP_SET, NAME=VALUE a line, for --set).
 # It runs through konfai-apps, which fetches the app and installs its requirements on first use.
 #   run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_MASK]
 # Writes OUTDIR/DVF.nii.gz: the app's DisplacementField, on the fixed grid, in mm along the ITK (LPS) world axes.
@@ -10,8 +10,8 @@ HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 # FIDOPT_APP_RUNNER and FIDOPT_APP_PYTHON: konfai-apps and the Python beside it, when not the venv here (an image's)
 RUNNER=${FIDOPT_APP_RUNNER:-$HERE/venv/bin/konfai-apps}
 PYTHON=${FIDOPT_APP_PYTHON:-$HERE/venv/bin/python}
-[ -n "${FIDOPT_APP:-}" ] || { echo "the app to run is FIDOPT_APP, which fidopt run sets from method.json" >&2; exit 2; }
-APP=$FIDOPT_APP  # <repository>:<app>; FIDOPT_APPS names a local folder of apps, used for an app it holds
+[ -n "${FIDOPT_APP:-}" ] || { echo "the app to run is FIDOPT_APP, which fidopt run sets" >&2; exit 2; }
+APP=$FIDOPT_APP  # FIDOPT_APPS names a local folder of apps, used for an app it holds
 NAME=${APP#*:}; [ -n "${FIDOPT_APPS:-}" ] && [ -d "$FIDOPT_APPS/${NAME%%#*}" ] && APP="$FIDOPT_APPS/$NAME"  # an app's folder, its preset kept
 # a setting may take the pair's modalities, {fixed_modality} and {moving_modality}, and {registration}: rigid where fidopt
 # run says so (FIDOPT_REGISTRATION), deformable otherwise

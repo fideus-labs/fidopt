@@ -16,4 +16,4 @@ KONFAI_GIT="git+https://github.com/fideus-labs/KonfAI@$KONFAI"
 "$HERE/venv/bin/pip" install --quiet "konfai[imaging] @ $KONFAI_GIT" "konfai-apps @ $KONFAI_GIT#subdirectory=konfai-apps" \
     "konfai-scout[anthropic,openai] @ $KONFAI_GIT#subdirectory=konfai-scout"
 "$HERE/venv/bin/konfai-apps" --help > /dev/null
-echo "installed: check an app with 'fidopt check konfai_app@<App>'"
+echo "installed: check an app with 'fidopt check <repository>:<App>'"

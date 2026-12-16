@@ -24,8 +24,8 @@ shows one.
 A dataset's thumbnail is <name>/thumb.webp beside its descriptor. Without one its card shows its modalities.
 A method's picture is the one its app carries of a result, <app>/preview.webp in the app's repository on Hugging Face,
 with the picture of what that result was made from where the app carries it too, <app>/preview_input.webp.
-The methods a reader sees are the KonfAI apps, one card a folder that holds its app.json: its name (display_name) and
-its presets are read there.
+The methods a reader sees are the KonfAI apps, one card a folder that holds its app.json: its name (display_name), its
+presets and what the benchmark knows of it (its fidopt block) are read there.
 """
 import datetime
 import hashlib
@@ -37,13 +37,12 @@ import re
 import shutil
 import subprocess
 import sys
-from collections import Counter
 from pathlib import Path
 from string import Template
 
 from . import __version__, published, tables, truth
-from .corpus import REPOSITORY, admitted, apart_reason, common, datasets, descriptor, folder, results, task, tracks
-from .run import app, applies, method_info, methods
+from .corpus import REPOSITORY, admitted, apart_reason, common, datasets, descriptor, folder, results, slug, task, tracks, unslug
+from .run import applies, method_info, methods, split
 
 ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr", "ssim", "seg_dice", "seg_hd95", "seconds", "labels_lost", "error",
        "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
@@ -101,7 +100,7 @@ def inspections(out: Path) -> list:
     roots = [(results(), None), (published.reports(), published.revision())]  # the revision a published report is read at
     for path, at in [(p, at) for root, at in roots if root for p in sorted(root.glob("*/*/*.scout/*/report.json"))]:
         report, folder = json.loads(path.read_text()), path.parent
-        method, dataset = folder.parent.parent.name, folder.parent.name[:-6]
+        method, dataset = unslug(folder.parent.parent.name), folder.parent.name[:-6]
         case, _, structure = folder.name.partition("--")
         key = keyed(folder)
         if key in seen or not (local or dataset in datasets() and admitted(dataset)):
@@ -205,7 +204,7 @@ def data() -> dict:
                 entry["official"] = tables.official(name, rows)
             board.append(entry)
         sets[name] = {**{k: v for k, v in info.items() if k != "source"}, "task": task(info), "admitted": admitted(name),
-                      "board": board, "not_applicable": [m for m in shown if not applies(m, name)]}
+                      "board": board, "applicable": [m for m in shown if applies(m, name)]}
         if truth.versions(info):  # the version of the truth its leaderboard ranks
             sets[name]["truth"] = {**info["truth"], "ranked": truth.ranked(info, [row for rows in loaded.values() for row in rows.values()])}
         theirs = folder(name) / "published.json"  # what the challenge's organisers published
@@ -214,13 +213,19 @@ def data() -> dict:
     boards = {name: dict(track) for name, track in tracks().items()}
     for name, track in boards.items():
         track["board"] = [{"method": method, **line} for method, line in tables.track(name)]
-    described = {m: {**info, "open": apart_reason(info) is None} for m in shown for info in [method_info(m)]}
+    described = {}  # an app, with what each of its presets says where it is run through one
+    for method in shown:
+        app, _, preset = split(method)
+        info = described.setdefault(app, {**method_info(app), "presets": {}})
+        info["open"] = apart_reason(info) is None
+        if preset:
+            info["presets"][preset] = method_info(method)
     return finite({
         "version": __version__, "generated": datetime.date.today().isoformat(), "datasets": sets, "tracks": boards,
         "methods": described, "known": known(described),
         "machines": published.machines(),
         "screening": json.loads(common("screening.json").read_text()),
-        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "previews": {}, "manifests": {}, "scout": [],
+        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "previews": {}, "scout": [],
         "fidlab": fidlab()})
 
 
@@ -271,36 +276,15 @@ def previews(cards: dict, out: Path) -> dict:
 
 def known(methods: dict) -> dict:
     """The methods a reader knows, one a KonfAI app, a folder that holds its app.json: {address: {"app": the app
-    ("<repository>:<app>"), "runs": the configurations that run it}}. A configuration no app runs stays with its
-    method. A method that heads one card gives it its name; a card is named by its first configuration otherwise."""
-    cards = {}
-    for name, info in methods.items():
-        for key in ([] if info.get("variants_only") else [name]) + [f"{name}@{v}" for v in info.get("variants") or {}]:
-            ref = (app(key) or app(name) or [None])[0]
-            cards.setdefault(ref or name, {"app": ref, "runs": []})["runs"].append(key)
-    heads = Counter(card["runs"][0].partition("@")[0] for card in cards.values())
-    return {(name if heads[name] == 1 else card["runs"][0]): card for card in cards.values() for name in [card["runs"][0].partition("@")[0]]}
-
-
-def manifests(cards: dict) -> dict:
-    """What the app of each card says of itself in its app.json, {"<repository>:<app>": {"title": its display_name,
-    "presets": {name: description}}}: a card's name and the presets it offers are its app's. Where it is not read, the
-    card keeps the benchmark's words."""
-    found, shown = {}, {card["app"] for card in cards.values()}
-    for repository, root in _read(cards, ["*/app.json"], "app.json"):
-        for file in sorted(root.glob("*/app.json")):
-            if (ref := f"{repository}:{file.parent.name}") in shown:
-                said = json.loads(file.read_text())
-                found[ref] = {"title": said.get("display_name"), "presets": {k: v.get("description", "") for k, v in (said.get("presets") or {}).items()}}
-    return found
+    ("<repository>:<App>"), "runs": the app as it is and each of its presets, as the benchmark runs them}}, the address
+    being the app's name as a folder's (corpus.slug)."""
+    return {slug(app): {"app": app, "runs": [*([] if info.get("presets_only") else [app]), *(f"{app}#{preset}" for preset in info["presets"])]}
+            for app, info in methods.items()}
 
 
 def about(content: dict, key: str) -> dict:
-    """What a card of content["known"] says of itself: the words of the configuration it is named by over its method's,
-    under its app's own name where its app.json was read."""
-    name, _, variant = key.partition("@")
-    title = content["manifests"].get(content["known"][key]["app"], {}).get("title")
-    return {**content["methods"][name], **(content["methods"][name]["variants"][variant] if variant else {}), **({"title": title} if title else {})}
+    """What the app of a card of content["known"] says of itself."""
+    return content["methods"][content["known"][key]["app"]]
 
 
 def described(content: dict, route: str) -> dict | None:
@@ -314,8 +298,8 @@ def described(content: dict, route: str) -> dict | None:
                  "license": f"https://spdx.org/licenses/{spdx}.html" if single else {"@type": "CreativeWork", "name": d["licence"]}}
     elif kind == "method":
         m = about(content, name)
-        facts = {"@type": "SoftwareApplication", "name": m["title"], "description": m["summary"], "softwareVersion": m["version"],
-                 "license": {"@type": "CreativeWork", "name": m["licence"]}, "sameAs": m["source"], "citation": m["paper"]}
+        facts = {"@type": "SoftwareApplication", "name": m["title"], "description": m.get("summary"), "softwareVersion": m.get("version"),
+                 "license": m.get("licence") and {"@type": "CreativeWork", "name": m["licence"]}, "sameAs": m.get("source"), "citation": m.get("paper")}
     else:
         return None
     return {"@context": "https://schema.org", **{k: v for k, v in facts.items() if v}, "url": f"{SITE}{route}/"}
@@ -393,7 +377,6 @@ def build(out: Path, assist: str | None = None) -> Path:
             shutil.copyfile(found, out / "thumbs" / f"{name}.webp")  # its content: the cache's file is read-only, a build is run again
             content["thumbs"].append(name)
     content["previews"] = previews(content["known"], out)
-    content["manifests"] = manifests(content["known"])
     content["assist"] = assist  # the prompted method the host draws with on the workbench (assist.py), when it has one
     # the Hugging Face OAuth app a reader signs in with to open a correction as a pull request (web/scout.js): a client
     # id is public; without one, the page says how to open it on Hugging Face by hand

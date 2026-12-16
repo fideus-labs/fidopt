@@ -44,7 +44,7 @@ checks it. Methods are handed NIfTI (section 2).
 **2D datasets** (`"dimension": 2`) keep their images as delivered, colour included, with `x,y` landmarks. Their unit
 is the provider's pixel size (micrometres for a slide, metres for a satellite image) or the pixel when none is given
 (`"px"`), and every distance is in that unit. The landmark error is also given relative to the fixed image's diagonal
-(rTRE, section 3), so that datasets of different units compare. A method runs on them when its `method.json` lists 2D.
+(rTRE, section 3), so that datasets of different units compare. A method runs on them when its `app.json` lists 2D.
 
 **Images too large for memory** (`"large": true`: whole slides, light-sheet volumes) are built, aligned, warped and
 downsampled block by block, their axes the world axes.
@@ -68,7 +68,7 @@ the test cases: the maintainers', or anyone's once the method is published. A co
 pull request on the scores' repository (`fidopt publish --pr`); a maintainer runs a few of its cases again, drawn at
 random, and publishes the rows as the contributor's line when each gives its row within a GPU's run-to-run spread
 (`fidopt publish --accept`). That a method never saw a test case's truth rests on its authors, as on
-any public dataset. Each must say what its weights saw (`"trained_on"` in its `method.json`, shown on its page): it is
+any public dataset. Each must say what its weights saw (`"trained_on"` in its `app.json`, shown on its page): it is
 not run on those datasets, nor on any test case until it says so. `fidopt get` builds development and training cases
 only, so that none is tuned on by accident, and an agent that follows fidopt's skills runs the test cases once, at
 the end, and never chooses anything on them.
@@ -162,7 +162,7 @@ axes, such that the fixed point `x` matches `x + u(x)` in the moving image.
 On a large dataset a method reads the level of the images it can hold and returns its field on a grid of its choice,
 coarser, along the fixed image's axes, that covers the fixed image: every fixed voxel centre has a nearest voxel in the
 field. A method that reads no OME-Zarr is given each image and mask at its finest level within the method's
-`"max_voxels"` (2^24 voxels unless its `method.json` says otherwise) and `"max_side"` (the longest axis its tool
+`"max_voxels"` (2^24 voxels unless its `app.json` says otherwise) and `"max_side"` (the longest axis its tool
 takes), as NIfTI, and returns its field on that level's grid. The zero field is on the coarsest level.
 
 A wrong sign or axis order gives a plausible wrong score, so the convention is checked for every method:
@@ -249,7 +249,7 @@ labels and their names; the two meet through `fidopt/structures.json` (one name 
 KonfAI's criteria as for registration. A structure the case's truth holds and the method
 does not produce scores a Dice of 0 and no distance; one the truth lacks is left out of the case's mean, unless the
 method writes it there, a false positive that scores 0 (Metrics Reloaded's rule). A method is scored on the
-structures it writes, as its method.json names them (`structures`): the dataset's structures it never writes (a
+structures it writes, as its `app.json` names them (`terminology`): the dataset's structures it never writes (a
 sub-task that writes the glands of a head and neck set, not its 24 other structures) are left out of its score, not
 counted at 0, and its line says its coverage, how many of the dataset's structures it writes. The line's Dice is the
 mean over the structures so scored, and the line says how many of the truth's structures the method produced. Its
@@ -287,15 +287,15 @@ method. A protocol the authors document for one modality or anatomy is a method 
 
 **Two tiers.** Tier 1 compares each tool's defaults. Tier 2 holds settings chosen for a task, by a challenge's
 organisers, by the authors for their entry, or by anyone who names the cases they tuned on. A tier 2 line is a
-variant (`<method>@<configuration>`, declared in `method.json` with its datasets and source), shown next to those
-datasets' leaderboards and never ranked with tier 1. A variant tuned on a dataset's test cases is not shown on that
-dataset.
+preset of the method's app (`<app>#<preset>`, declared in its `app.json` with its datasets and source), shown next to
+those datasets' leaderboards and never ranked with tier 1. A preset tuned on a dataset's test cases is not shown on
+that dataset.
 
 **Deformable stage only, from the same alignment.** Since every pair is aligned (section 1), no method runs its own
 rigid or affine stage: each runs its deformable stage alone, as the literature runs it on aligned pairs.
 
 **Same inputs.** The pair, the modality of each image (`ct`, `cbct`, `mr`, `us`) and the dataset's masks. A method
-is not run on a modality it does not take (`"modalities"` in `method.json`), nor on a 2D dataset unless it names 2D in
+is not run on a modality it does not take (`"modalities"` in its `app.json`), nor on a 2D dataset unless it names 2D in
 `"dimensions"`. A 2D colour image is given as it is: a method whose tool reads one value a pixel converts it, one
 whose tool reads several passes them on, and its description says so.
 
@@ -306,9 +306,9 @@ GPU memory fails the case, never falls back to the CPU.
 
 **Held to the authors' own configuration.** A method is compared with its authors' published script, not with a
 description of it. Where the authors or a challenge's organisers published settings for a task, they can run as a
-tier 2 variant. What a method is (its version, its licence, its device, a summary of its settings, its variants and
-their sources) is in its `method.json`, in `methods/<name>/` of its task's repository on Hugging Face, beside the app
-that runs it; its page on the site shows it.
+tier 2 preset. What a method is (its version, its licence, its device, a summary of its settings, its presets and
+their sources) is in the `app.json` of its app on Hugging Face, the method's name being the app's
+(`<repository>:<App>`, `#<preset>` for one of its presets); its page on the site shows it.
 
 ## 5. Leaderboards
 
@@ -337,8 +337,7 @@ that runs it; its page on the site shows it.
   its bootstrap.
 - **Methods under a licence that is not open.** A method is ranked when its code and its weights are under MIT,
   Apache-2.0, BSD, ISC, Zlib, CC0 or Unlicense. A method under another licence (non-commercial, share-alike,
-  copyleft, custom), or none declared (an app run bare, `konfai_app@<App>`, whose licence its runner does not vouch
-  for), is run and shown after the ranked lines, under its licence, ranked nowhere.
+  copyleft, custom), or none declared, is run and shown after the ranked lines, under its licence, ranked nowhere.
 - **A track's leaderboard** (defined in the descriptors of the datasets it ranks, `"tracks"`, the same in each)
   ranks the methods ranked on every dataset of the track by their
   mean place, a method's place on a dataset being one more than the number of lines ranked above it. There is no ranking across tracks, and a track names its task (`"task"`, registration unless it says
@@ -356,7 +355,7 @@ that runs it; its page on the site shows it.
   notes say why when the cause is known: on pairs that come rigidly aligned, a single-modality similarity on a
   multimodal pair, a network outside its training data or a weakly regularised deformation can break what was already
   right, and a method made for one organ is below it on labels of the whole field of view.
-- **Off the leaderboards.** A method whose `method.json` sets `"board": false` is run and its rows are kept, but it
+- **Off the leaderboards.** A method whose `app.json` sets `"board": false` is run and its rows are kept, but it
   is not shown.
 - **Notes** (`notes.json`, at the root of `fideus-labs/fidopt-results`) flag a result that needs a look, or remove a metric from a line when its ground
   truth is the method's own output.

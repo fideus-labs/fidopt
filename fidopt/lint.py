@@ -1,5 +1,5 @@
-"""What a dataset's folder, a method's method.json and the notes on results must hold, checked on what the hub holds
-(with FIDOPT_DATASETS and FIDOPT_METHODS first): run it on a dataset or a method before its pull request.
+"""What a dataset's folder, a method's app.json and the notes on results must hold, checked on what the hub holds
+(with FIDOPT_DATASETS and FIDOPT_APPS first): run it on a dataset or a method before its pull request.
 
     fidopt lint [DATASET ...]    the datasets named; by default every dataset, then every method and every note
     fidopt lint --fix DATASET    writes the dataset's LICENSE.md from its descriptor first
@@ -88,8 +88,8 @@ def dataset(name: str) -> list[str]:
 def method(name: str) -> list[str]:
     info = run.method_info(name)
     if info.get("device") not in ("cpu", "gpu") or not info.get("title") or not set(info.get("dimensions", [3])) <= {2, 3}:
-        return ["its method.json lacks a device (cpu or gpu) or a title, or its dimensions are not 2 or 3"]
-    return []
+        return ["its app.json lacks a device (cpu or gpu, in its fidopt block) or a display_name, or its dimensions are not 2 or 3"]
+    return ["its folder's name holds --, which separates the parts of a method's name in a path"] if "--" in name.rpartition(":")[2] else []
 
 
 def lint(names: list[str], fix: bool = False) -> int:
@@ -99,10 +99,11 @@ def lint(names: list[str], fix: bool = False) -> int:
     found = [(n, p) for n in names or datasets() for p in dataset(n)]
     if not names:
         methods = run.methods()
+        apps = {m.partition("#")[0] for m in methods}
         found += [(m, p) for m in methods for p in method(m)]
         found += [(f"note {note.get('method')} on {note.get('dataset')}", "names no method, no dataset or nothing")
                   for note in published.notes()
-                  if note.get("method", "").partition("@")[0] not in methods or note.get("dataset") not in datasets() or not note.get("note")]
+                  if note.get("method", "").partition("#")[0] not in apps or note.get("dataset") not in datasets() or not note.get("note")]
     for what, problem in found:
         print(f"{what}: {problem}")
     return 1 if found else 0

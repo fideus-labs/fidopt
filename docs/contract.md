@@ -14,7 +14,7 @@ a mask of ones when none is given, which `Registration` turns into `None`). Outp
   intensities or given as settings. The pair is already aligned, rigidly for one patient and by an affine transform
   between two subjects, so run only your deformable stage. The exception is a dataset scored as a rigid registration
   (`"registration": "rigid"` in its descriptor): its images are left where their provider put them, and it is run
-  only by a method whose `method.json` says `"rigid": true`, a preset that runs its rigid stage alone and writes that
+  only by a method whose `app.json` says `"rigid": true`, a preset that runs its rigid stage alone and writes that
   transform as the field. A method never sees the ground truth. On a 2D dataset the images are 2D, as the provider
   delivers them: a colour or multiband image is one vector a pixel. If your tool reads one value a pixel, convert in
   the app and say how in `app.json` (ANTs and Demons are given the mean of the components here); if it reads several,
@@ -26,7 +26,7 @@ a mask of ones when none is given, which `Registration` turns into `None`). Outp
   that writes a transform (`Transform.h5`) has it sampled on the fixed grid.
 - **Failure.** An error, a missing or invalid field, or a timeout is recorded and scored as no registration.
 - **Images too large for memory.** On a large dataset (whole slides, light-sheet volumes) the app is given each image
-  and mask at its finest level within `"max_voxels"` (`method.json`, 2^24 voxels by default) and returns its field on
+  and mask at its finest level within `"max_voxels"` (`app.json`, 2^24 voxels by default) and returns its field on
   that level's grid, which covers the fixed image.
 
 Every tool writes its displacement field its own way, and a field read the wrong way still gives a believable score.
@@ -37,7 +37,7 @@ it back, and checks that the field finds that shift. For a network that only wor
 ## Segmentation
 
 Inputs `Volume` (one image; on a dataset with `"channels"`, a vector image, one component per
-channel the method names in its `method.json`, in the method's order) and `Mask` (the mask a dataset gives, when it gives one and `app.json` declares a
+channel the method names in its `app.json`, in the method's order) and `Mask` (the mask a dataset gives, when it gives one and `app.json` declares a
 second input). Output `Segmentation`.
 
 - **Output.** The label map on the image's grid, in the method's own label ids, each named in `app.json`'s

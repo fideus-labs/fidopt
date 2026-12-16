@@ -21,7 +21,7 @@ import numpy as np
 from scipy import stats
 
 from . import published, truth
-from .corpus import admitted, apart_reason, builds, descriptor, folder, results, task, tracks
+from .corpus import admitted, apart_reason, builds, descriptor, folder, results, task, tracks, unslug
 
 #: metric: (column title, +1 when higher is better else -1)
 METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1), "hd95": ("HD95 mm", -1), "tre": ("TRE mm", -1), "sdlogj": ("SDlogJ", -1),
@@ -42,7 +42,7 @@ def load(dataset: str, cases: list[str] | None = None) -> dict[tuple[str, str], 
     out = {key: fresh(rows) for key, rows in published.rows(dataset).items() if now.keys() & rows.keys()}
     for path in sorted(results().glob(f"*/*/{dataset}.json")):
         if now.keys() & (mine := {row["case"]: row for row in json.loads(path.read_text())}).keys():
-            key = (path.parent.name, path.parent.parent.name)
+            key = (unslug(path.parent.name), path.parent.parent.name)
             out[key] = {**out.get(key, {}), **fresh(mine)}
     info = descriptor(dataset)
     if truth.versions(info):  # the rows of one version of the truth: a leaderboard compares results scored against the same truth
@@ -63,12 +63,12 @@ def reference(dataset: str, cases: list[str] | None = None) -> dict[str, dict]:
 
 def notes(method: str, dataset: str) -> list[dict]:
     return [n for n in (published.notes())
-            if n["dataset"] == dataset and n["method"] in (method, method.partition("@")[0])]
+            if n["dataset"] == dataset and n["method"] in (method, method.partition("#")[0])]
 
 
 def covered(method: str, dataset: str) -> set[str] | None:
-    """The dataset's structures a segmentation method writes, by its method.json's ``structures`` (names matched as in
-    scoring, merges included); None when it names none, or has no method.json (fields scored from elsewhere)."""
+    """The dataset's structures a segmentation method writes, by its app.json's ``structures`` (names matched as in
+    scoring, merges included); None when it names none, or is no app (fields scored from elsewhere)."""
     from .run import described, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     from .structures import match
     if not described(method) or not method_info(method).get("structures"):
@@ -242,12 +242,12 @@ def parity(dataset: str, tolerance: float = 1e-4) -> bool:
 
 def board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
     """The dataset's lines, ranked. A line whose settings were chosen for the task (tier 2: the method's or the
-    variant's ``tier`` in method.json) is never compared with lines run on defaults: it follows them, unranked; so does a
+    preset's ``tier`` in its app.json) is never compared with lines run on defaults: it follows them, unranked; so does a
     method whose licence, or the licence of the data its weights learnt from, is not an open one (corpus.apart_reason),
     ``apart`` with the reason, and a method brought to the benchmark that the maintainers have not accepted yet
-    (``"unofficial": true`` in its method.json), ``apart`` as ``unofficial``. A
-    method whose method.json sets ``"board": false`` keeps its rows and is left off the boards, and so are the rows
-    of a dataset its method.json no longer applies to (run before its scope was narrowed). A synthesis board without
+    (``"unofficial": true`` in its app.json), ``apart`` as ``unofficial``. A
+    method whose app.json sets ``"board": false`` keeps its rows and is left off the boards, and so are the rows
+    of a dataset its app.json no longer applies to (run before its scope was narrowed). A synthesis board without
     the source as given on every case ranks nothing: a method far below that floor would look like the best of the rest."""
     from .run import applies, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     from .run import described as known

@@ -73,7 +73,7 @@ package) is **wrapped**: its own code in an environment the app makes.
    (voxels or millimetres, which axes, which grid; which label ids mean what; which units). Weights have a licence
    of their own: check it too. Code and weights under MIT, Apache-2.0, BSD, ISC, Zlib, CC0 or Unlicense: the method
    is ranked. Under another licence (non-commercial, share-alike, copyleft, custom) it can still join: `app.json`
-   and `method.json` declare the real licence, and its results are shown apart, ranked nowhere. With no licence, or
+   declares the real licence, and its results are shown apart, ranked nowhere. With no licence, or
    terms that forbid running it here, stop and report: the method cannot join.
 2. **Fetch the authors' code at its pin, on first use**, with the helpers of `baselines.py`: `pinned_source`
    (a git checkout at a commit), `pinned_archive` (a release archive, checked by SHA-256, binaries kept
@@ -110,16 +110,15 @@ package) is **wrapped**: its own code in an environment the app makes.
    `konfai-apps infer /path/to/apps/<App> -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0` (registration), or
    `konfai-apps infer /path/to/apps/<App> -i image.nii.gz -o out --gpu 0` (omit `--gpu` for a CPU tool); the result
    is `out/**/DisplacementField.mha`, `Segmentation.mha` or `Synthetic.mha`.
-8. **Check it.** With `FIDOPT_APPS=/path/to/apps`, an app runs by its name as `konfai_app@<App>`,
-   `konfai_segmentation@<App>` or `konfai_synthesis@<App>`; once it has its method's folder (`methods/<name>/method.json`
-   naming it, with title, summary, source, version, licence, paper; `FIDOPT_METHODS` names it until its pull request
-   on the apps repository is merged), as that method:
-   - registration: `fidopt check konfai_app@<App> --gpu 0`: the licence, and the field's convention on a
+8. **Check it.** With `FIDOPT_APPS=/path/to/apps`, the app runs by its name, `<repository>:<App>`
+   (`fideus-labs/fidopt-<task>:<App>` for an app meant for the benchmark's own repository), its `app.json` holding
+   the `fidopt` block (`docs/add-method.md`: what its weights saw, its device, source, version, paper):
+   - registration: `fidopt check <repository>:<App> --gpu 0`: the licence, and the field's convention on a
      synthetic pair with a known answer. A network trained on anatomy may not register a synthetic volume: check
-     it on a real case instead, `fidopt check konfai_app@<App> --on <dataset> <case>`;
-   - segmentation: `fidopt check konfai_segmentation@<App> --on <dataset> <case>`: the licence, then the map
+     it on a real case instead, `fidopt check <repository>:<App> --on <dataset> <case>`;
+   - segmentation: `fidopt check <repository>:<App> --on <dataset> <case>`: the licence, then the map
      scored structure by structure against the case's truth (it must produce some, named so that they match);
-   - synthesis: `fidopt check konfai_synthesis@<App> --on <dataset> <case>`: the licence, then the image against
+   - synthesis: `fidopt check <repository>:<App> --on <dataset> <case>`: the licence, then the image against
      the real one, which must beat a constant image.
    The check must say OK.
 9. **Compare with the authors' tool** run by hand on the same case: a field within the tool's run-to-run spread (run the authors' code twice to measure it), a label

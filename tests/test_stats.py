@@ -105,5 +105,5 @@ def test_every_label_is_scored_on_the_scopes_structures():
     seen = []
     with mock.patch.object(stats.tables, "load", lambda dataset, cases: {}), \
             mock.patch.object(stats.tables, "line", lambda dataset, method, rows, cases: seen.append(method) or {}):
-        stats._loaded({"d": ["c0"]}, {"a": "konfai_segmentation@Mine", "b": "konfai_segmentation@Reference"}, "konfai_segmentation@Reference")
-    assert seen == ["konfai_segmentation@Reference"] * 2
+        stats._loaded({"d": ["c0"]}, {"a": "me/Apps:Mine", "b": "me/Apps:Reference"}, "me/Apps:Reference")
+    assert seen == ["me/Apps:Reference"] * 2

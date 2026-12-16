@@ -209,15 +209,12 @@ def arguments() -> argparse.ArgumentParser:
     scouting.add_argument("--scout-base-url", help="an OpenAI-compatible server for --scout openai (a local vision model)")
 
     p = commands.add_parser("run", help="Run a method on a dataset's cases and score it.", parents=[scouting])
-    p.add_argument("method", help="methods/<name>, <name>@<variant>, or identity")
+    p.add_argument("method", help="a KonfAI app, <repository>[@<revision>]:<App>[#<preset>], or identity")
     p.add_argument("dataset", **DATASET)
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--machine", default=machine, help=f"results/<machine>/ (default: $FIDOPT_MACHINE, else the folder whose machine.json lists this host, else {machine})")
     p.add_argument("--timeout", type=float, default=3600, help="seconds a case may take (default: 3600)")
-    p.add_argument("--app", action="store_true",
-                   help='run its KonfAI app even while its method.json says "adapter": true, to hold the app to the '
-                        "adapter's rows (with a $FIDOPT_RESULTS of its own)")
     p.add_argument("--dev", action="store_true",
                    help="the development cases in $FIDOPT_DEV instead, as often as needed: the rows go to "
                         "$FIDOPT_DEV/results/, never among the benchmark's, and the development board is printed")
@@ -235,7 +232,7 @@ def arguments() -> argparse.ArgumentParser:
 
 
     p = commands.add_parser("check", help="Check a method: its licence, the training data it declares, its field convention on a synthetic pair, or its result on a case.")
-    p.add_argument("method", help="methods/<name>, <name>@<variant>, or an app by its runner (konfai_app@<App>)")
+    p.add_argument("method", help="a KonfAI app, <repository>[@<revision>]:<App>[#<preset>]")
     p.add_argument("--on", nargs=2, metavar=("DATASET", "CASE"),
                    help="on this case of the corpus instead: the real scorer under wrong readings of the field")
     p.add_argument("--gpu", default="", help="the GPU the method may use (default: none)")
@@ -358,10 +355,8 @@ def main() -> None:
     elif a.command == "run":
         from .run import run, undeclared
         if not a.dev and undeclared(a.method):
-            raise SystemExit(f'{a.method} does not say what its weights saw: "trained_on" in its method.json names the datasets '
+            raise SystemExit(f'{a.method} does not say what its weights saw: "trained_on" in the fidopt block of its app.json names the datasets '
                              "(an empty list when none). Until it does, it runs on development cases only (--dev)")
-        if a.app:
-            os.environ["FIDOPT_RUN_APP"] = "1"
         cases = on_development(a.dataset, a.case) if a.dev else a.case
         if not a.dev:
             from .tune import warn_exposed

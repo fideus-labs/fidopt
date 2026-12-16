@@ -37,64 +37,99 @@ An agent can do this for you (`.claude/skills/`): KonfAI's
 the licence of the code and the weights and the training data against the test cases to the run, and `verify-method`
 reviews a method the way a maintainer does.
 
-## The method's folder
+## What the app says to the benchmark
 
-The method is a folder of its own, `methods/<name>/` of the apps repository of its task on Hugging Face
-(`fideus-labs/fidopt-registration`, `fidopt-segmentation` or `fidopt-synthesis`), beside the apps themselves
-(`<App>/app.json`). Its `method.json` names the app and says what runs:
+The method is the app. Its name on the boards is the name `konfai-apps` runs it by, `<repository>:<App>`
+(`fideus-labs/fidopt-registration:ANTs_SyN`), followed by `#<preset>` for one of its presets; `@<revision>` after the
+repository names one of its revisions (`me/my-apps@v2:MyMethod`).
+
+Its title, its description, its licence, its task, the structures a segmentation writes and the modalities a synthesis
+takes are read in its `app.json`, where KonfAI keeps them (`display_name`, `short_description`, `license`, `task`,
+`terminology`, `modalities`, `tta`). What only a benchmark asks is in the `"fidopt"` block of the same file:
 
 ```json
 {
-  "title": "My method",
-  "summary": "One sentence on what runs.",
-  "app": "me/my-apps:MyMethod",
-  "device": "gpu",
-  "source": "https://...",
-  "version": "1.2.3",
-  "licence": "MIT",
-  "trained_on": [],
-  "paper": "Author et al., Venue 2025"
+  "display_name": "My method",
+  "short_description": "One sentence on what runs.",
+  "license": "MIT",
+  "task": "registration",
+  "fidopt": {
+    "trained_on": [],
+    "device": "gpu",
+    "source": "https://...",
+    "version": "1.2.3",
+    "paper": "Author et al., Venue 2025"
+  }
 }
 ```
 
 | Key | What it says |
 |---|---|
-| `licence` | An SPDX identifier, for the code and for the weights. The open ones the benchmark admits: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, CC0-1.0, Unlicense. A method under another licence (non-commercial, share-alike, copyleft, custom) can be run: its results are shown apart, ranked nowhere. A method with no licence, or whose terms forbid running it here, is not added. |
-| `app` | `<repository>:<app>` on Hugging Face (`"fideus-labs/fidopt-registration:ANTs_SyN"`), `{variant}` standing for the variant's name where each variant is a preset (`"me/my-apps:{variant}"`). A variant may name its own app and settings, or `"app": null` where no app runs it. |
-| `set` | Settings given to the app, passed as `--set NAME=VALUE` (`["masks=true"]`). |
-| `tta` | The test-time copies its authors run (`3`), which konfai-apps runs none of unless told. |
+| `license` (of `app.json`) | An SPDX identifier, for the code and for the weights. The open ones the benchmark admits: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, CC0-1.0, Unlicense. A method under another licence (non-commercial, share-alike, copyleft, custom) can be run: its results are shown apart, ranked nowhere. A method with no licence, or whose terms forbid running it here, is not added. |
+| `trained_on` | Required. The datasets on whose test cases it cannot be judged, its weights having seen them: it is never run there. `[]` says its weights saw no test case of the corpus, as for a method without weights. Without the key, `fidopt check` fails and `fidopt run` takes development cases only. |
+| `tta` (of `app.json`) | The test-time copies it is run with. |
+| `device` | `"gpu"` or `"cpu"`: what it is run on. |
+| `source`, `version`, `paper` | The authors' code, the version of it the app runs, and what to cite. |
+| `licence` | Only where one identifier cannot say it, the code and the weights being under different terms: what is shown and judged in place of `license`. |
+| `set` | Settings the benchmark gives the app at every run, as `konfai-apps` takes them (`["masks=true"]`). `{registration}`, `{fixed_modality}` and `{moving_modality}` stand for the pair's. |
 | `modalities`, `anatomy` | Restrict it to the datasets it is made for. |
 | `dimensions` | `[2, 3]` says it takes 2D datasets too (3D only by default). |
 | `channels` | The channels it reads, in its order (`["t1", "t1c", "t2", "flair"]`, or `["t1"]`): it runs on the datasets whose `"channels"` hold all of them and is given those, in that order, one channel as a single image. A method without the key, or naming one channel, runs on single-image datasets. |
 | `monomodal` | `true` keeps a method that compares intensities directly off pairs of two modalities or two contrasts. |
 | `masks` | `"required"` runs it only on the datasets that give masks. |
-| `structures` | The structures a segmentation method writes: it runs where the dataset's truth holds at least one of them (names matched as in scoring). |
 | `rigid` | `true` says it can run its rigid stage alone: a dataset scored as a rigid registration is run only by such a method ([the run contract](contract.md)). |
-| `max_voxels` | The size of the level a large image is given at, 2^24 voxels by default. |
-| `trained_on` | Required. The datasets on whose test cases it cannot be judged, its weights having seen them: it is never run there. `[]` says its weights saw no test case of the corpus, as for a method without weights. Without the key, `fidopt check` fails and `fidopt run` takes development cases only. |
+| `max_voxels`, `max_side` | The size of the level a large image is given at, 2^24 voxels by default, and the longest axis its tool takes. |
+| `datasets` | The only datasets it is run on, where it was configured for them. |
 | `tier` | `2` marks settings chosen for a task (below). |
 | `board` | `false` runs a method and keeps its rows without showing them. |
 | `unofficial` | `true` shows a method that was brought and is not accepted yet, after the ranked lines ([Contributing](contributing.md)). |
+| `presets` | What differs when the app runs through one of its presets, a preset a name (below). |
+| `presets_only` | `true` where the app is run through its presets only. |
+
+A segmentation runs where the dataset's truth holds at least one of the structures its `terminology` names (names
+matched as in scoring).
+
+## Presets
+
+A preset of the app (`"presets"` in its `app.json`, a description and the settings it gives) is a method of its own,
+`<repository>:<App>#<preset>`, shown on the app's card and page. It is described by the app's `fidopt` block, changed by what
+`"presets"` of that block says under its name:
+
+```json
+{
+  "presets": {"challenge": {"description": "The organisers' settings.", "set": ["iterations=200"]}},
+  "fidopt": {
+    "trained_on": [],
+    "presets": {"challenge": {"tier": 2, "datasets": ["SomeDataset"], "source": "https://..."}}
+  }
+}
+```
+
+Defaults compete with defaults. Settings chosen for a task, by a challenge's organisers or by the authors for their
+entry, go in a preset of their own with `"tier": 2`, its source and the datasets it was configured for
+(`"datasets"`). Such a preset is shown next to the leaderboard and never ranked in it.
+
+Tune your own settings on the development pairs, never on the test pairs: `fidopt build <dataset> --from
+/path/to/cases --dev` builds them into `$FIDOPT_DEV` ([Evaluate your method](evaluate.md)).
 
 ## Check and run
 
 Check the method and run it, with `FIDOPT_APPS=/path/to/apps` (a folder named like the app inside) while the app is not
-published yet, and `FIDOPT_METHODS=/path/to/methods` (a folder holding `<name>/method.json`) while the method's folder
-is not:
+published yet:
 
 ```bash
 # the licence, the training data it declares, then the field convention on a synthetic pair
-fidopt check my_method --gpu 0
+fidopt check me/my-apps:MyMethod --gpu 0
 # on a real case, for a network trained on anatomy
-fidopt check my_method --on <dataset> <case> --gpu 0
-# rows in results/<machine>/my_method/<dataset>.json
-fidopt run my_method <dataset>
+fidopt check me/my-apps:MyMethod --on <dataset> <case> --gpu 0
+# rows in results/<machine>/me--my-apps--MyMethod/<dataset>.json
+fidopt run me/my-apps:MyMethod <dataset>
 # your line beside the published ones (--json for an agent)
 fidopt table <dataset>
 ```
 
-Before it has a folder, an app of fidopt's repository of its task runs by its name: `fidopt check konfai_app@<App>`
-(registration), `konfai_segmentation@<App>`, `konfai_synthesis@<App>`.
+Any KonfAI app of the task runs this way, by its name. In the name of a folder or of a page, the `/`, `:` and `#` of
+a method's name are written `--`.
 
 Your rows stay on your machine; Git ignores them. The published scores' one copy is on Hugging Face
 ([Protocol](protocol.md), "What is kept"); once your method is published, `fidopt publish --pr` proposes your rows
@@ -102,21 +137,14 @@ there ("Propose your results", below). Beside the rows,
 `<dataset>.evaluation.yml` is how they were scored: the `Evaluation.yml` KonfAI ran, every default resolved, the
 scratch folder written `$WORK`. It is rewritten by every run that scores rows.
 
-## Tuned settings
-
-Defaults compete with defaults. Settings chosen for a task, by a challenge's organisers or by the authors for their
-entry, go in a variant of their own whose `"set"` passes them to the app, with `"tier": 2`, its source and the
-datasets it was configured for (`"datasets"`). Variants are shown next to the leaderboard and never ranked in it.
-
-Tune your own settings on the development pairs, never on the test pairs: `fidopt build <dataset> --from
-/path/to/cases --dev` builds them into `$FIDOPT_DEV` ([Evaluate your method](evaluate.md)).
-
 ## Propose it
 
-To propose the method, open a pull request on the apps repository of its task on Hugging Face, never on this
-repository: its app folder `<App>/` and `methods/<name>/method.json`. `hf upload` with `--create-pr`, or
-`huggingface_hub`'s `create_pr=True`, opens one. No check runs on it by itself: the maintainers run `konfai-apps check`
-and `fidopt check` before they merge it.
+To propose the method, open a pull request on the apps repository of its task on Hugging Face
+(`fideus-labs/fidopt-registration`, `fidopt-segmentation` or `fidopt-synthesis`), never on this repository: its app
+folder `<App>/`, its `app.json` holding the `fidopt` block. An app that stays in a repository of your own is proposed
+by its name, added to `apps.json` at the root of the task's repository, the list of the apps kept elsewhere.
+`hf upload` with `--create-pr`, or `huggingface_hub`'s `create_pr=True`, opens a pull request. No check runs on it by
+itself: the maintainers run `konfai-apps check` and `fidopt check` before they merge it.
 
 From there the pull request goes through three stages, brought, unofficial, accepted: [Contributing](contributing.md).
 
@@ -127,12 +155,12 @@ repository of each dataset's licence (`fideus-labs/fidopt-results`, `-restrictiv
 
 ```bash
 # the published method, on the test cases (HF_TOKEN)
-fidopt run my_method <dataset>
+fidopt run me/my-apps:MyMethod <dataset>
 # one pull request on each scores' repository, with this machine's rows
 fidopt publish --pr
 ```
 
-Rows of a method that is not published, or run with `FIDOPT_METHODS`, `FIDOPT_APPS` or `FIDOPT_RESULTS` set, are
+Rows of a method that is not published, or run with `FIDOPT_APPS` or `FIDOPT_RESULTS` set, are
 refused. A maintainer runs a few of its cases again, drawn at random, with `fidopt publish --accept <pull request>`:
 when each gives its row within a GPU's run-to-run spread, your rows are published as the line of
 `<account>:<machine>` and the pull request is closed with the cases that were run; otherwise nothing is published.

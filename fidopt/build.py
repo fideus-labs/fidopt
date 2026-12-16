@@ -8,7 +8,7 @@ OME-Zarr store (store.py): a case is built as NIfTI, then each image is written 
 No intensity is touched beyond the Hounsfield offset, and a pair its provider delivers aligned is not resampled: a
 .nii.gz is copied, a .nii is compressed byte for byte. A 2D image (``"dimension": 2``) stays as delivered too, its
 colours or bands one vector a pixel, its spacing the provider's pixel size or 1 (``"unit"``): a method that needs one
-value a pixel makes it in its own adapter.
+value a pixel makes it itself.
 
 A pair that is not delivered aligned (``"aligned": false`` in the descriptor) is given one starting alignment here, so
 that every method starts from the same one: the transform <name>/alignment/<case>.tfm beside the descriptor, applied in the headers

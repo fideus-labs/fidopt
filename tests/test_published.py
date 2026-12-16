@@ -189,8 +189,7 @@ def published_method(monkeypatch):
     monkeypatch.setattr(fidopt.run, "undeclared", lambda method: False)
     monkeypatch.setattr(fidopt.run, "method_info", lambda method: {"version": "1"})
     monkeypatch.setattr(fidopt.corpus, "datasets", lambda: ["x", "r"])
-    for name in ("FIDOPT_METHODS", "FIDOPT_APPS"):
-        monkeypatch.delenv(name, raising=False)
+    monkeypatch.delenv("FIDOPT_APPS", raising=False)
 
 
 def test_a_contributor_proposes_rows_in_one_pull_request_a_repository_never_the_zero_field(hub, published_method, monkeypatch):

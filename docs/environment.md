@@ -11,9 +11,8 @@
 | `FIDOPT_RESULTS` | the rows `fidopt run` writes, `results/` of the repository unless set |
 | `FIDOPT_MACHINE` | the machine a run's rows are filed under, `results/<machine>/`; the hostname unless set |
 | `FIDOPT_DATASETS` | folders holding local copies of corpus folders (a dataset being added or changed), separated like `PATH`; they win over Hugging Face |
-| `FIDOPT_METHODS` | folders holding methods' folders (`<name>/method.json`, a method being added), separated like `PATH`; they win over Hugging Face |
 | `FIDOPT_ANTS` | an ANTs release folder (`bin/`, `lib/`), for the builds whose start ANTs computes |
-| `FIDOPT_APPS` | a folder of apps, run instead of the published app of the same name |
+| `FIDOPT_APPS` | a folder of apps (`<App>/app.json`, a method being added or changed), run instead of the published app of the same name |
 | `FIDOPT_RESULT_IMAGES` | a folder `fidopt run` writes each result's image into, for the site's viewer |
 | `HF_TOKEN` | your Hugging Face token, where an account is needed: `fidopt corrections`, `fidopt publish` |
 

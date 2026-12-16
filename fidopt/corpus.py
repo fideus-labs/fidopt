@@ -143,7 +143,7 @@ def open_terms(spdx: str) -> bool:
 
 
 def apart_reason(info: dict) -> str | None:
-    """Why a method (its method.json) is shown apart, ranked nowhere, or None when it is ranked: its code and weights
+    """Why a method (what its app.json says, run.method_info) is shown apart, ranked nowhere, or None when it is ranked: its code and weights
     (``licence``) under a licence outside METHOD_LICENCES, or weights learnt from data (``training_licence``, an SPDX
     expression, its parts joined by AND) that could not join the official board as a dataset (LICENCES)."""
     if info.get("licence") not in METHOD_LICENCES:
@@ -197,8 +197,20 @@ def admitted(dataset: str) -> bool:
 
 
 def task(info: dict) -> str:
-    """The task a dataset's descriptor or a method's method.json names: ``registration`` unless it says otherwise."""
+    """The task a dataset's descriptor or a method's app.json names: ``registration`` unless it says otherwise."""
     return info.get("task", "registration")
+
+
+def slug(method: str) -> str:
+    """A method's name as a folder's or an address's: its ``/``, ``:`` and ``#`` written ``--``, which the name of a
+    Hugging Face repository never holds (fideus-labs--fidopt-registration--CorrField--l2r)."""
+    return re.sub("[/:#]", "--", method)
+
+
+def unslug(name: str) -> str:
+    """The method a folder is named after (``slug``); a name that is not an app's is the method's own."""
+    parts = name.split("--")
+    return f"{parts[0]}/{parts[1]}:{parts[2]}" + "".join(f"#{preset}" for preset in parts[3:]) if len(parts) > 2 else name
 
 
 #: The two usage lines every prepare.py's docstring holds (docs/add-dataset.md, "The prepare.py interface"), a description after them at most

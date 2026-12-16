@@ -221,24 +221,24 @@ document.addEventListener("click", event => {
   else return;
   ticked(inTask);
 });
-// A method's run box: another configuration, another preset, another way to run it. Its picture stays as the reader
+// A method's run box: another preset, another way to run it. Its picture stays as the reader
 // left it. The line over the picture follows the reader's hand.
 document.addEventListener("click", event => {
-  const pressed = event.target.closest(".run button:is([data-config], [data-way], [data-preset])");
+  const pressed = event.target.closest(".run button:is([data-config], [data-way])");
   if (!pressed) return;
-  const box = pressed.closest(".run"), key = ["config", "way", "preset"].find(k => k in pressed.dataset);
-  const next = document.createRange().createContextualFragment(runBox(box.dataset.method, pressed.dataset.config ?? box.dataset.config, pressed.dataset.way ?? box.dataset.way, !!box.closest("dialog"), pressed.dataset.preset ?? box.dataset.preset)).firstElementChild;
+  const box = pressed.closest(".run"), key = "config" in pressed.dataset ? "config" : "way";
+  const next = document.createRange().createContextualFragment(runBox(box.dataset.method, pressed.dataset.config ?? box.dataset.config, pressed.dataset.way ?? box.dataset.way, !!box.closest("dialog"))).firstElementChild;
   next.querySelector(".scene")?.replaceWith(box.querySelector(".scene"));
   box.replaceWith(next);
   next.querySelector(`button.on[data-${key}]`).focus();
 });
 document.addEventListener("input", event => { if (event.target.matches(".scene input")) event.target.parentElement.style.setProperty("--x", `${event.target.value}%`); });
 // A card of the methods' catalogue opens its method over the page: its picture and where to run it, its page a link
-// away. A method without an app, or a click that asks for another tab, goes to that page. On a card, the line over the
+// away. A click that asks for another tab goes to that page. On a card, the line over the
 // picture follows the pointer.
 document.addEventListener("click", event => {
   const name = event.target.closest(".methods .method")?.dataset.method;
-  if (!name || event.target.closest(".tags a") || event.ctrlKey || event.metaKey || event.shiftKey || !configurations(name).some(([, m]) => appOf(m))) return;
+  if (!name || event.target.closest(".tags a") || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
   const over = pick("over") ?? document.body.appendChild(Object.assign(document.createElement("dialog"), {id: "over"}));
   over.setAttribute("aria-labelledby", "over-title");
@@ -262,7 +262,7 @@ document.addEventListener("click", async event => {  // a command's Copy button
 // Enter opens the first, Escape clears.
 {
   const input = pick("search"), list = pick("search-list"), items = [
-    ...KNOWN.map(k => ["Method", title(k), k, `#/method/${k}`]),
+    ...KNOWN.map(k => ["Method", title(appAt(k)), k, `#/method/${k}`]),
     ...Object.entries(SETS).map(([k, x]) => ["Dataset", x.title, k, `#/dataset/${k}`]),
     ...Object.entries(TRACKS).map(([k, t]) => ["Leaderboard", t.title, k, trackLink(k)]),
   ].map(([kind, text, key, href]) => ({kind, text, href, words: `${key} ${text}`.toLowerCase()}));

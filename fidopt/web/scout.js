@@ -71,7 +71,7 @@ pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(pa
       <div><h3>The walls</h3>${list(WALLS.map(w => w[0].toUpperCase() + w.slice(1) + "."))}</div></div>
       <h3>What it published</h3>${experimentsTable()}</section>
     <section><h2>The details <span class="dim">In the documentation.</span></h2>${list([
-      `<a href="${DOCS("add-method")}" rel="noopener">Add a method</a>: the KonfAI app, its <code>method.json</code>, the checks before a run.`,
+      `<a href="${DOCS("add-method")}" rel="noopener">Add a method</a>: the KonfAI app, what its <code>app.json</code> says, the checks before a run.`,
       `<a href="${DOCS("add-dataset")}" rel="noopener">Add a dataset</a>: the descriptor, the licence, the test cases.`,
       `<a href="${DOCS("review")}" rel="noopener">KonfAI Scout</a>: how results are read, and what a reader's answer does.`,
       `<a href="${DOCS("protocol")}" rel="noopener">The protocol</a> and <a href="${DOCS("results-format")}" rel="noopener">the results' format</a>.`])}</section></div>`;
@@ -108,7 +108,7 @@ function experimentPage(name) {
   const e = FIDLAB.find(x => x.experiment === name);
   if (!e) return pages.missing();
   const d = e.decision, test = tested(e), r = e.reproduction, w = e.walls, means = e.test.means ?? {};
-  const own = e.app_repo && Object.keys(METHODS).find(k => METHODS[k].app === e.app_repo), [repo, folder] = (e.app_repo ?? "").split(":");
+  const own = METHODS[e.app_repo] && e.app_repo, [repo, folder] = (e.app_repo ?? "").split(":");
   const named = m => METHODS[base(m)] ? methodLink(m) : `<code>${esc(m)}</code>`, sets = e.datasets.map(x => SETS[x] ? setLink(x) : esc(x));
   const rows = [...new Set([...Object.keys(e.dev ?? {}), ...Object.keys(means)])].flatMap(x => {
     const dev = e.dev?.[x] ?? {}, held = means[x] ?? {};
@@ -135,7 +135,7 @@ function experimentPage(name) {
       ["Reviews not run as planned", (w.reviews_replaced ?? []).length ? w.reviews_replaced.map(esc).join("<br>") : "None"],
       ["Runner refusals", esc(w.refusals ?? 0)], ["Runs", esc((w.runs ?? []).length)]])}</section>
     <section><h2>The app</h2>${!e.app ? `<p class="small">This experiment made no app.</p>`
-      : !e.app_repo ? `<p>${esc(e.app.split("@").pop())}: made, and not published, no version of it having passed the decision rule.</p>`
+      : !e.app_repo ? `<p>${esc(e.app.split(":").pop())}: made, and not published, no version of it having passed the decision rule.</p>`
       : `<p>${own ? `${methodLink(own)}: admitted to fidopt, run on the test cases and ranked here like any other method.`
         : `<a href="https://huggingface.co/${esc(repo)}/tree/${esc(e.revision)}/${esc(folder)}" rel="noopener">${esc(e.app_repo)}</a> on Hugging Face: not on fidopt's boards; a pull request to fidopt admits it.`}</p>`
         + (e.app_digest ? `<p class="small">The bundle the runner scored: sha256 <code class="digest">${esc(e.app_digest)}</code>.</p>` : "")}</section>

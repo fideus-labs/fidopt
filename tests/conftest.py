@@ -1,4 +1,4 @@
-"""What every test starts from: the hub's descriptors, methods and notes read afresh, never a former test's. A test
+"""What every test starts from: the hub's descriptors, apps and notes read afresh, never a former test's. A test
 never reads the hub: it makes its own (``hub``), the datasets and methods it needs and no others."""
 import json
 
@@ -10,30 +10,53 @@ from fidopt import corpus, published, run
 @pytest.fixture(autouse=True)
 def _afresh():
     yield
-    for cached in (corpus.folders, corpus._index, corpus.tracks, run._methods, published.notes, published._table):
+    for cached in (corpus.folders, corpus._index, corpus.tracks, run._apps, run._fetched, published.notes, published._table):
         cached.cache_clear()
 
 
 def local_hub(monkeypatch, root):
-    """A repository of the test's own, laid out as the hub's: the datasets of root/datasets and the methods of
-    root/methods, nothing from the hub."""
+    """A repository of the test's own, laid out as the hub's: the datasets of root/datasets and the apps of root/apps,
+    nothing from the hub."""
     monkeypatch.setattr(corpus, "folders", lambda: [root / "datasets"])
     monkeypatch.setattr(corpus, "_index", lambda: {p.parent.name: p.parent for p in (root / "datasets").glob("*/dataset.json")})
-    monkeypatch.setattr(run, "_methods", lambda: {p.parent.name: p.parent for p in (root / "methods").glob("*/method.json")})
+    methods_in(monkeypatch, root / "apps")
 
 
 def methods_in(monkeypatch, folder):
-    """The methods of ``folder`` (<name>/method.json), nothing from the hub."""
-    monkeypatch.setattr(run, "_methods", lambda: {p.parent.name: p.parent for p in folder.glob("*/method.json")})
+    """The apps of ``folder`` (<name>/app.json) as the benchmark's, nothing from the hub: each named by its folder, a
+    name with -- an app's own (me--Apps--Reg is me/Apps:Reg)."""
+    monkeypatch.setattr(run, "_apps", lambda: {corpus.unslug(p.parent.name): p for p in folder.glob("*/app.json")})
+    monkeypatch.setattr(run, "_fetched", lambda app, revision="": None)
+
+
+def manifest(info: dict) -> dict:
+    """The app.json that says ``info`` of a method, as run.method_info reads it back: its title, summary, licence and
+    task the app's own words, the rest its fidopt block; ``presets``, {name: what the preset says}, its description
+    and settings (``set``) the app's, the rest the block's."""
+    info = dict(info)
+    presets = info.pop("presets", {})
+    own = {new: info.pop(old) for old, new in (("title", "display_name"), ("summary", "short_description"), ("licence", "license"), ("task", "task")) if old in info}
+    said = {name: {k: v for k, v in preset.items() if k in ("description", "set")} for name, preset in presets.items()}
+    facts = {name: {k: v for k, v in preset.items() if k not in ("description", "set")} for name, preset in presets.items()}
+    return {**own, **({"presets": said} if said else {}), "fidopt": {**info, **({"presets": facts} if facts else {})}}
 
 
 def hub(monkeypatch, root, datasets=None, methods=None):
-    """local_hub with these descriptors and method.json written under root, {name: content}."""
-    for kind, file, given in (("datasets", "dataset.json", datasets or {}), ("methods", "method.json", methods or {})):
-        for name, content in given.items():
-            (root / kind / name).mkdir(parents=True, exist_ok=True)
-            (root / kind / name / file).write_text(json.dumps(content))
+    """local_hub with these descriptors written under root, {name: content}, and these methods, {name: what
+    run.method_info says of it} (``manifest``)."""
+    for name, content in (datasets or {}).items():
+        (root / "datasets" / name).mkdir(parents=True, exist_ok=True)
+        (root / "datasets" / name / "dataset.json").write_text(json.dumps(content))
+    for name, info in (methods or {}).items():
+        (root / "apps" / corpus.slug(name)).mkdir(parents=True, exist_ok=True)
+        (root / "apps" / corpus.slug(name) / "app.json").write_text(json.dumps(manifest(info)))
     local_hub(monkeypatch, root)
+
+
+def scripted(monkeypatch, scripts: dict):
+    """Each of these methods run by the test's own script, {method: path}, in place of the runner of its task."""
+    by_runner = run.command
+    monkeypatch.setattr(run, "command", lambda method: ([str(scripts[method])], {}) if method in scripts else by_runner(method))
 
 
 def described(title, **info):
@@ -62,12 +85,12 @@ SAMPLE = {
                          tracks={"syn-mr-ct": {"title": "MR to CT, synthesis", "task": "synthesis"}}),
     },
     "methods": {
-        "reg": {"title": "A registration", "device": "cpu", "summary": "Made up.", "source": "https://example.org", "version": "1.0", "paper": "", "licence": "MIT",
-                "app": "me/Apps:Reg", "trained_on": ["Seg"]},
-        "seg": {"title": "A segmentation", "task": "segmentation", "device": "gpu", "summary": "Made up.", "source": "https://example.org", "version": "1.0", "paper": "",
-                "licence": "MIT", "app": "me/Apps:Seg", "structures": ["liver", "spleen"]},
-        "syn": {"title": "A synthesis", "task": "synthesis", "device": "gpu", "summary": "Made up.", "source": "https://example.org", "version": "1.0", "paper": "",
-                "licence": "MIT", "app": "me/Apps:Syn", "modalities": ["mr", "ct"]},
+        "me/Apps:Reg": {"title": "A registration", "device": "cpu", "summary": "Made up.", "source": "https://example.org", "version": "1.0", "paper": "",
+                        "licence": "MIT", "trained_on": ["Seg"]},
+        "me/Apps:Seg": {"title": "A segmentation", "task": "segmentation", "device": "gpu", "summary": "Made up.", "source": "https://example.org", "version": "1.0",
+                        "paper": "", "licence": "MIT", "structures": ["liver", "spleen"]},
+        "me/Apps:Syn": {"title": "A synthesis", "task": "synthesis", "device": "gpu", "summary": "Made up.", "source": "https://example.org", "version": "1.0",
+                        "paper": "", "licence": "MIT", "modalities": ["mr", "ct"]},
     },
 }
 

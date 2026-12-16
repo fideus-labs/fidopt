@@ -142,19 +142,16 @@ what the benchmark runs is what you run. A method is first ported to KonfAI, at 
 checked against their hash), and joins once its app gives the same results as the authors' own code. Its settings are in
 its `Prediction.yml`, what runs and how to cite it in its `app.json`.
 
-Segmentation baselines are KonfAI apps too, run by `fidopt run konfai_segmentation@<App>`, their labels matched with
-each dataset's structures by name ([fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation)).
-
-Synthesis baselines are KonfAI apps as well, run by `fidopt run konfai_synthesis@<App>`
+Segmentation baselines are KonfAI apps too, their labels matched with each dataset's structures by name
+([fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation)), and so are synthesis baselines
 ([fidopt-synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis)). Every baseline, with its licence and its
 line on the boards, is listed on [fidopt.io](https://fidopt.io).
 
 A registration app runs like the IMPACT-Reg presets:
 `impact-reg-konfai register ANTs_SyN -f fixed.nii.gz -m moving.nii.gz -o out`, or with konfai-apps alone,
 `konfai-apps infer fideus-labs/fidopt-registration:ANTs_SyN -i fixed.nii.gz -i moving.nii.gz -o out`;
-`fidopt run ants <dataset>` runs it through the benchmark with the settings of its `method.json`, as the boards'
-line `ants`; `fidopt run konfai_app@ANTs_SyN <dataset>` runs the bare app, a line of its own, shown apart: the runner does not
-vouch for an app's licence.
+`fidopt run fideus-labs/fidopt-registration:ANTs_SyN <dataset>` runs it through the benchmark, as the boards' line of
+that name: a method is named as `konfai-apps` names its app.
 
 ## Quick start
 
@@ -197,7 +194,7 @@ The rules behind every number are in [PROTOCOL.md](PROTOCOL.md).
 ## Acknowledgements
 
 This benchmark stands on the work of the teams who released the datasets and the methods it uses, credited in each
-dataset's `dataset.json` and each method's `method.json` on Hugging Face, and on the Learn2Reg organisers' evaluation
+dataset's `dataset.json` and each method's `app.json` on Hugging Face, and on the Learn2Reg organisers' evaluation
 code.
 
 ## Status and licence

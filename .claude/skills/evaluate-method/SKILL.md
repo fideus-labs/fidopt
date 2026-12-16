@@ -32,7 +32,7 @@ fidopt table --track <track> --json
 
 The dataset's `dataset.json` holds the rest (`<name>/dataset.json` on `fideus-labs/fidopt`, or
 `fideus-labs/fidopt-restrictive` for a non-commercial one): where the data comes from (`origin`, `access`), its truth,
-its licence. A method never runs on a dataset its weights saw (`trained_on` in its `method.json`).
+its licence. A method never runs on a dataset its weights saw (`trained_on` in its `app.json`).
 
 ## 2. Build the development cases, and the cases to train on
 
@@ -74,9 +74,10 @@ link `corpus/<name>/development` to `$FIDOPT_DEV/<name>`:
 
 ## 3. Make the method runnable
 
-A method runs as a KonfAI app named by its `method.json` ([Add a method](../../../docs/add-method.md)); KonfAI's
-[`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md) skill ports one, `wrap-method` wraps a tool that cannot be ported. While they are not published, `FIDOPT_APPS=/path/to/apps` names the local folder that holds the
-app, and `FIDOPT_METHODS=/path/to/methods` the one that holds `<method>/method.json`.
+A method is a KonfAI app, named as `konfai-apps` names it, `<repository>:<App>`, its `app.json` saying what the
+benchmark must know of it ([Add a method](../../../docs/add-method.md)); KonfAI's
+[`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md) skill ports one, `wrap-method` wraps a tool that cannot be ported. While it is not published, `FIDOPT_APPS=/path/to/apps` names the local folder that holds the
+app.
 
 ```bash
 # its licence, then its convention on a synthetic pair
@@ -90,11 +91,11 @@ FIDOPT_DATA=$FIDOPT_DEV fidopt check <method> --on <dataset> <case> --gpu 0
 ```bash
 # runs and scores every development case, then prints their board
 fidopt run <method> <dataset> --dev
-# a variant: its own settings ("set") in method.json
-fidopt run <method>@<variant> <dataset> --dev
+# a preset of the app: its own settings ("presets" in app.json)
+fidopt run <method>#<preset> <dataset> --dev
 # results computed elsewhere, one <case>.nii.gz a case
 fidopt score <name> <dataset> --outputs DIR --dev
-# the development board: every method and variant run here
+# the development board: every method and preset run here
 fidopt table <dataset> --dev --json
 ```
 
@@ -102,7 +103,7 @@ Each `--dev` run runs its cases again, so a changed method is scored as it is no
 field, a label map in the dataset's label ids or a synthetic image, on the case's grid ("Results computed
 elsewhere", `docs/evaluate.md`). Its rows go to
 `$FIDOPT_DEV/results/<machine>/`, never among the benchmark's; `--machine <label>` keeps a version as a line of its
-own. To compare settings on one dataset, give each one a variant in `method.json` and run them all; over a family of
+own. To compare settings on one dataset, give each one a preset in `app.json` and run them all; over a family of
 registration datasets (`"family"` in their descriptors), `fidopt tune tries.json --family <family>` runs each setting and
 ranks them, an app taking each pair as `--set`; `tries.json` names them, `{"default": {"method": "<method>"}, "fast":
 {"method": "<method>", "set": ["iterations=50"]}}`.
@@ -114,8 +115,8 @@ ranks them, an app taking each pair as `--set`; `tries.json` names them, `{"defa
 **An agent never chooses anything on the test cases.** They are public with their truth, so nothing stops it: this
 is a rule. Every `run` and `score` of the loop above takes `--dev`; never read a test case's score to choose anything.
 
-The test line comes from two pull requests on Hugging Face. First the method: its app folder and
-`methods/<method>/method.json` on the apps repository of its task (the `add-method` skill is the order of work). Once
+The test line comes from two pull requests on Hugging Face. First the method: its app folder, its `app.json`
+holding the `fidopt` block, on the apps repository of its task (the `add-method` skill is the order of work). Once
 it is merged, run the published method on the test cases once, as it is, and propose its rows on the scores'
 repository; a maintainer runs a few of its cases again before publishing them as your line:
 

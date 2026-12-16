@@ -5,15 +5,14 @@ A smooth random volume gets an oblique, axis-permuted direction, anisotropic spa
 image is that volume shifted by a known world translation t, so the fixed point x sits at x + t in the moving image and
 the method must return u = t: (a) with the moving image on the fixed grid, (b) with it on an axis-aligned 1 mm grid.
 The same field read with a wrong convention (sign, component order, RAS axes, direction, spacing) must miss t.
-A mask of ones is given as the fixed mask, for the methods that need one. A method whose method.json names 2D in
+A mask of ones is given as the fixed mask, for the methods that need one. A method whose app.json names 2D in
 ``"dimensions"`` is checked on a 2D pair too: a colour image, three 8-bit components a pixel as photographs come, so
-that its adapter's conversion to one value a pixel runs as well.
+that its app's conversion to one value a pixel runs as well.
 
 A network trained on anatomy has no reason to register that volume: its proof is ``check_on``, the real scorer on a case
 of the corpus, where only the field as written may beat the zero field.
 """
 import dataclasses
-import json
 import os
 import subprocess
 import tempfile
@@ -26,29 +25,15 @@ from scipy.spatial.transform import Rotation
 
 from . import evaluation, fields, store
 from .corpus import METHOD_LICENCES, Case, apart_reason, cases, task
-from .run import APPS, command, method_info, register, undeclared
+from .run import command, method_info, register, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
 
 
-def declared(method: str) -> str:
-    """The licence a method declares: its method.json's, or its variant's there. An app its method.json does not name
-    as a variant declares its own, in its app.json (``license``), never its glue's."""
-    name, _, variant = method.partition("@")
-    if name in APPS and variant and variant not in method_info(name).get("variants", {}):
-        if os.environ.get("FIDOPT_APPS"):
-            manifest = Path(os.environ["FIDOPT_APPS"]) / variant / "app.json"
-        else:
-            from huggingface_hub import hf_hub_download
-            manifest = Path(hf_hub_download(APPS[name], f"{variant}/app.json"))
-        return str(json.loads(manifest.read_text()).get("license", "")).strip() if manifest.exists() else ""
-    return str(method_info(method).get("licence", "")).strip()
-
-
 def licence(method: str) -> bool:
-    """Is the method's declared licence (an SPDX identifier, see ``declared``) one the benchmark admits, and the
-    licence of the data its weights learnt from (``training_licence``) one a dataset of the official board may carry?"""
-    declared_licence = declared(method)
+    """Is the licence the method's app.json declares (``license``, an SPDX identifier) one the benchmark admits, and
+    the licence of the data its weights learnt from (``training_licence``) one a dataset of the official board may carry?"""
+    declared_licence = str(method_info(method).get("licence", "")).strip()
     why = apart_reason({**method_info(method), "licence": declared_licence})
     print(f"{method}, licence: {declared_licence or 'none declared'}; " + ("admitted" if why is None else
           f"{why}, not among the open ones ({', '.join(sorted(METHOD_LICENCES))}): its results are shown apart, ranked nowhere"
@@ -60,7 +45,7 @@ def trained_on(method: str) -> bool:
     """Does the method say which datasets its weights saw? It is never run on them, nor on any test case without it."""
     missing = undeclared(method)
     seen = [] if missing else method_info(method).get("trained_on", [])
-    print(f"{method}, trained on: " + ('FAILED, not declared: "trained_on" in its method.json, an empty list when none' if missing
+    print(f"{method}, trained on: " + ('FAILED, not declared: "trained_on" in the fidopt block of its app.json, an empty list when none' if missing
                                        else ", ".join(seen) + " (never run there)" if seen else "no test case of the corpus"))
     return not missing
 

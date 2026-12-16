@@ -28,7 +28,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .corpus import builds, descriptor, results, task
+from .corpus import builds, descriptor, results, task, unslug
 
 #: The scores of the datasets of each ``use``, as the corpus splits them (corpus.CORPORA)
 REPOS = {"open": "fideus-labs/fidopt-results", "non-commercial": "fideus-labs/fidopt-results-restrictive"}
@@ -218,7 +218,7 @@ def _local(folder: Path) -> tuple[Rows, dict[tuple[str, str, str], str], list[Pa
     records = {}
     files = []
     for path in sorted(folder.glob("*/*/*.json")):
-        machine, method = path.parent.parent.name, path.parent.name
+        machine, method = path.parent.parent.name, unslug(path.parent.name)
         if machine == "submitted":
             continue
         found |= {(machine, method, path.stem, row["case"]): row for row in json.loads(path.read_text())}
@@ -321,7 +321,7 @@ def propose(folder: Path | None = None) -> dict[str, str]:
     published (their pull request on the apps repository merged), as results/ holds them; the maintainers run a few
     cases again before they accept it (``accept``). Returns the address of each pull request."""
     from .run import described, undeclared
-    if refused := [k for k in ("FIDOPT_RESULTS", "FIDOPT_METHODS", "FIDOPT_APPS") if k in os.environ]:
+    if refused := [k for k in ("FIDOPT_RESULTS", "FIDOPT_APPS") if k in os.environ]:
         raise SystemExit(f"{' and '.join(refused)} set: these rows are not of a published method's app, run as the benchmark runs it")
     folder = folder or results()
     found, records, files = _local(folder)
@@ -340,7 +340,7 @@ def propose(folder: Path | None = None) -> dict[str, str]:
             for path in theirs:
                 (Path(scratch) / path.relative_to(folder)).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(path, Path(scratch) / path.relative_to(folder))
-            methods = sorted({p.parent.name for p in theirs})
+            methods = sorted({unslug(p.parent.name) for p in theirs})
             opened[repository] = _propose(repository, Path(scratch), f"Rows of {', '.join(methods)}")
     return opened
 
@@ -384,7 +384,7 @@ def accept(pull: str, gpu: str, timeout: float, count: int = SPOT) -> dict[str, 
 
     from .corpus import datasets
     from .run import described, method_info, run, undeclared
-    if refused := [k for k in ("FIDOPT_METHODS", "FIDOPT_APPS") if k in os.environ]:
+    if refused := [k for k in ("FIDOPT_APPS",) if k in os.environ]:
         raise SystemExit(f"{' and '.join(refused)} set: the cases would run again through this machine's method, not the published one")
     if not (found := PULL.fullmatch(pull.strip())):
         raise SystemExit(f"{pull}: not a pull request on Hugging Face (https://huggingface.co/datasets/<repo>/discussions/<n>)")
@@ -401,11 +401,11 @@ def accept(pull: str, gpu: str, timeout: float, count: int = SPOT) -> dict[str, 
             parts = path.split("/")[1:]
             if len(parts) != 3 or not NAME.fullmatch(parts[0]) or parts[0] == "none":
                 raise SystemExit(f"{path}: not {SUBMISSIONS}/<machine>/<method>/<dataset>.json")
-            machine, method, name = parts
+            machine, method, name = parts[0], unslug(parts[1]), parts[2]
             dataset = name.removesuffix(".evaluation.yml").removesuffix(".json")
             if dataset not in datasets() or repo(dataset) != repository or not described(method) or undeclared(method):
                 raise SystemExit(f"{path}: not a published method on a dataset of {repository}")
-            target = mine / f"{author}:{machine}" / method / name
+            target = mine / f"{author}:{machine}" / parts[1] / name
             target.parent.mkdir(parents=True, exist_ok=True)
             if name.endswith(".evaluation.yml"):
                 shutil.copy(local, target)

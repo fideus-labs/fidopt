@@ -12,7 +12,7 @@ function placeCell(dataset, line, cls) {
   return `<td class="${cls}${strength > 0.62 ? " hi" : ""}" style="--s:${(8 + 74 * strength).toFixed(0)}%" title="${esc(tip)}, place ${p} of ${lines.length}`
     + `${line.failed ? `, ${line.failed} failed` : ""}: look at it"><a${look}>${p}</a>${line.failed ? `<i class="fail"></i>` : ""}</td>`;
 }
-const emptyCell = (dataset, method, cls) => SETS[dataset].not_applicable.includes(base(method))
+const emptyCell = (dataset, method, cls) => METHODS[base(method)] && !SETS[dataset].applicable.includes(method)
   ? `<td class="${cls} na" title="${esc(title(method))} does not apply to ${esc(SETS[dataset].title)}">n/a</td>`
   : `<td class="${cls}" title="${esc(title(method))}: not run on ${esc(SETS[dataset].title)} yet"></td>`;
 const cellFor = (dataset, method, cls) => {
@@ -277,7 +277,7 @@ function resultsTable(name) {
     + `<th data-key="ram_mb" class="n" title="Peak RAM of the method's processes, mean over the cases">RAM GB</th><th data-key="vram_mb" class="n" title="Peak GPU memory of the method's processes, mean over the cases">GPU GB</th>${byMachine ? `<th data-key="machine">Machine</th>` : ""}</tr></thead>`;
   const tags = l => [
     l.cases < l.of && tag(`${l.cases}/${noun(name, l.of)}`, "warn"),
-    l.tier === 2 && tag("challenge settings", "", variantOf(l.method)?.summary),
+    l.tier === 2 && tag("challenge settings", "", presetOf(l.method)?.summary),
     l.apart && tag(l.apart, "warn", l.apart === "unofficial" ? "Brought to the benchmark and checked to run; the maintainers have not accepted it yet: shown, ranked nowhere."
       : "Its licence, or the licence of the data it learnt from, is not among the open ones: shown, ranked nowhere."),
     l.coverage && l.coverage[0] < l.coverage[1] && tag(`${l.coverage[0]} of ${l.coverage[1]} structures`, "", "Scored on the structures it writes; the dataset's others are left out of its score, not counted at 0."),

@@ -24,9 +24,9 @@ const foremost = (a, b) => (rankedOn(b) >= 3) - (rankedOn(a) >= 3) || volumes(b)
 const apartOf = d => !!trackOf(d) && isApart(trackOf(d));
 const featured = () => Object.keys(TASKS).flatMap(t => matching(t, {})).filter(d => ranked(d).length >= 3 && !apartOf(d))
   .sort((a, b) => (SETS[b].task === "registration") - (SETS[a].task === "registration") || volume(b) - volume(a) || ranked(b).length - ranked(a).length);
-// What a method says its weights saw: the datasets it is never run on, for itself and for each variant that says its own.
-const trainedOn = m => [["", m], ...Object.entries(m.variants ?? {}).filter(([, v]) => v.trained_on).map(([k, v]) => [v.title ?? k, v])]
-  .filter(([title, {trained_on}]) => trained_on || (!title && !Object.values(m.variants ?? {}).some(v => v.trained_on)))
+// What a method says its weights saw: the datasets it is never run on, for itself and for each preset that says its own.
+const trainedOn = m => [["", m], ...Object.entries(m.presets ?? {}).filter(([, v]) => v.trained_on && `${v.trained_on}` !== `${m.trained_on}`)]
+  .filter(([title, {trained_on}]) => trained_on || (!title && !Object.values(m.presets ?? {}).some(v => v.trained_on)))
   .map(([title, {trained_on}]) => (title ? `${esc(title)}: ` : "") + (!trained_on ? "not declared" : !trained_on.length ? "no test case of the corpus, as declared"
     : `saw ${trained_on.map(d => SETS[d] ? setLink(d) : esc(d)).join(", ")}: never run there`)).join("<br>");
 const boardName = d => `fidopt · ${SETS[d].title} · ${RESEARCH ? "research" : "official"} board`;
@@ -258,11 +258,11 @@ const pages = {
     const link = next => `#/methods/${keys.map(f => next[f]).join("+")}`;
     enter(choice.task);
     const {task: _, ...facets} = METHOD_FACETS;  // the task is chosen with the tabs, as on every section
-    const found = methodsMatching(choice).sort((a, b) => (choice.sort === "ranked" ? rankedSets(b) - rankedSets(a) : 0) || title(a).localeCompare(title(b)));
-    const card = k => { const m = about(k), n = rankedSets(k), [name] = named(k);
+    const found = methodsMatching(choice).sort((a, b) => (choice.sort === "ranked" ? rankedSets(b) - rankedSets(a) : 0) || title(appAt(a)).localeCompare(title(appAt(b))));
+    const card = k => { const m = about(k), n = rankedSets(k), [name] = named(appAt(k));
       return `<article class="method" data-method="${esc(k)}">${scene(k, ` loading="lazy"`) || `<div class="scene none"><i>${esc(name)}</i></div>`}`
         + `<div><div class="tags">${methodTags(k)}</div><h3><a href="#/method/${esc(k)}">${esc(name)}</a></h3><p>${esc(m.summary)}</p>`
-        + `<footer><span>${n ? `Ranked on ${n} dataset${n > 1 ? "s" : ""}` : "Not ranked yet"}</span><span>${esc(m.licence)}</span></footer></div></article>`; };
+        + `<footer><span>${n ? `Ranked on ${n} dataset${n > 1 ? "s" : ""}` : "Not ranked yet"}</span><span>${esc(m.licence ?? "")}</span></footer></div></article>`; };
     return banner("", "Methods", "Each one is a KonfAI app at a fixed version, held to its authors' own results, run from the same starting point as the others. Open one to run it yourself: in a terminal, in Python or in 3D Slicer.",
         taskTabs(choice.task, t => link({...choice, task: t}), t => methodsMatching({...choice, task: t}).length, "All tasks"))
       + `<div class="wrap">${browse("methods", facetRows(choice, facets, link, next => methodsMatching(next).length),
@@ -273,7 +273,7 @@ const pages = {
 
   method(name) {
     if (!KNOWN.includes(name)) return pages.missing();
-    const m = about(name), [called, how] = named(name), several = D.known[name].runs.length > 1 && (m.variant ?? "configuration");
+    const m = about(name), [called, how] = named(appAt(name)), several = D.known[name].runs.length > 1 && "Preset";
     enter(m.task ?? "registration");
     const lines = Object.keys(SETS).flatMap(d => [...new Set(SETS[d].board.filter(l => known(l.method) === name).map(l => l.method))].map(v => [d, lineOf(d, v)]));
     const task = m.task ?? "registration", reg = task === "registration";
@@ -285,13 +285,13 @@ const pages = {
     // many, and its score on the dataset's main measure
     const standing = lines.map(([d, l]) => [d, l, ranked(d)]).sort((a, b) => (place(a[2], a[1]) ?? Infinity) - (place(b[2], b[1]) ?? Infinity));
     const row = ([d, l, ranks]) => { const key = mainMetric(d); return `<tr class="${l.rank == null ? "off" : ""}"><td class="name">${setLink(d)}${l.cases < l.of ? tag(`${l.cases}/${noun(d, l.of)}`, "warn") : ""}${inspected(d, l.method)}</td>`
-      + (several ? `<td>${esc(variantOf(l.method)?.title ?? METHODS[base(l.method)]?.title ?? "")}</td>` : "")
+      + (several ? `<td>${esc(l.method.split("#")[1] ?? "Default")}</td>` : "")
       + `<td class="c">${heldPlace(ranks, l)}</td><td class="n">${l.rank == null ? "not ranked yet" : `of ${ranks.length}`}</td>`
       + `<td class="n">${shown(key, l[key])}</td><td class="small">${esc(label(key, d))} ${arrow(METRIC[key].better)}</td>`
       + (reg ? `<td class="n">${change(d, key, l[key])}</td><td class="n">${num(l.sdlogj, 3)}</td>` : "")
       + `<td class="n">${l.failed ? tag(l.failed, "bad") : "0"}</td><td class="n">${num(l.seconds, 0)}</td></tr>`; };
     return banner(`<a href="#/methods">Methods</a>`, esc(called), esc(m.summary),
-        `<div class="chips">${m.by === "FidLab" ? `<span>by <b>${madeIn(name) ? `<a href="#/contribute/fidlab/${esc(madeIn(name).experiment)}">FidLab</a>` : "FidLab"}</b></span>` : ""}<span>${esc(TASKS[task])}</span><span>${esc(m.device.toUpperCase())}</span>${how ? `<span>${esc(how)}</span>` : ""}<span>version <b>${esc(m.version)}</b></span>`
+        `<div class="chips">${m.by === "FidLab" ? `<span>by <b>${madeIn(appAt(name)) ? `<a href="#/contribute/fidlab/${esc(madeIn(appAt(name)).experiment)}">FidLab</a>` : "FidLab"}</b></span>` : ""}<span>${esc(TASKS[task])}</span><span>${esc(m.device.toUpperCase())}</span>${how ? `<span>${esc(how)}</span>` : ""}<span>version <b>${esc(m.version)}</b></span>`
         + `<span>${esc([m.anatomy?.join(", "), m.modalities?.join(", ").toUpperCase()].filter(Boolean).join(" · ") || "every dataset")}</span><span>${esc(m.licence)}</span></div>`
         + `<div class="actions">${getApps(name)}${m.source ? `<a class="btn" href="${esc(m.source)}" rel="noopener">Source</a>` : ""}</div>`)
       + `<div class="wrap">
@@ -301,7 +301,7 @@ const pages = {
       ${where.length ? `<section><h2>Where it works</h2><p class="small">Its place on each kind of problem it has results on, among the methods ranked there. A method that leads one problem can trail another: read the one closest to yours.</p>`
         + scroll(`<thead><tr><th>Problem</th>${several ? `<th>${esc(several)}</th>` : ""}<th class="c">Place</th><th class="n">Ranked</th><th class="n">Datasets</th></tr></thead><tbody>`
           + where.map(([t, ranked, l, n]) => `<tr class="${l.rank == null ? "off" : ""}"><td class="name"><a href="${esc(trackLink(t))}">${esc(TRACKS[t].title)}</a></td>`
-            + (several ? `<td>${esc(variantOf(l.method)?.title ?? METHODS[base(l.method)]?.title ?? "")}</td>` : "")
+            + (several ? `<td>${esc(l.method.split("#")[1] ?? "Default")}</td>` : "")
             + `<td class="c">${l.rank == null ? "" : pos(place(ranked, l))}</td><td class="n">${l.rank == null ? "not ranked yet" : `of ${ranked.length}`}</td>`
             + `<td class="n">${Object.keys(l.ranks ?? {}).length} of ${n}</td></tr>`).join("") + `</tbody>`) + `</section>` : ""}
       ${scoutOnMethod(name)}${facts([["Source", links([m.source])], ["Reference", esc(m.paper)], ["Training data", trainedOn(m)]])}</div>`;

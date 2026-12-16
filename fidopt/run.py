@@ -1,26 +1,26 @@
 """Run a method on the cases of a dataset and score what it returns.
 
-A method is a folder methods/<name>/ of the apps repository of its task on Hugging Face (APPS), whose method.json
-names its KonfAI app (``"app"``), run by the runner of its task (``command``, runners/); a method without an app, or
-whose app is still being held to the authors' code (``"adapter": true``), runs its own run.sh, the private reference
-adapter, from a folder of FIDOPT_METHODS. Both follow one contract:
+A method is a KonfAI app, named as konfai-apps names one: ``<repository>[@<revision>]:<App>[#<preset>]``, a folder
+``<App>/`` of a Hugging Face repository whose app.json says what it is and, in its ``"fidopt"`` block, what the
+benchmark must know of it (docs/add-method.md). The benchmark's own are the apps of the repository of each task
+(REPOSITORIES) and those of other repositories its ``apps.json`` names. The runner of its task (runners/) runs it
+through konfai-apps, by one contract:
 
     run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_MASK]
 
-and write OUTDIR/DVF.nii.gz, the benchmark's field (see fields.py). It is given the pair, its modalities (ct, cbct,
+and writes OUTDIR/DVF.nii.gz, the benchmark's field (see fields.py). It is given the pair, its modalities (ct, cbct,
 fluorescence, fundus, microct, mr, pet, spect, us, xray, photo, shg, brightfield, chlorophyll, optical, sar, em) and the masks the dataset allows, never the ground truth. A 2D pair
 comes as the provider delivers it, a colour photograph one vector a pixel: a method that needs one value a pixel makes
-it itself, and one whose method.json does not name 2D in ``"dimensions"`` is not run on it.
-``<name>@<variant>`` passes FIDOPT_VARIANT to run.sh (a preset, for a tool that has several); ``identity`` is the
-zero field, the "no registration" row.
-On a large dataset (large.py) run.sh is given the levels of the pair it can hold, or the OME-Zarr stores, and its field
+it itself, and one whose app.json does not name 2D in ``"dimensions"`` is not run on it.
+``identity`` is the zero field, the "no registration" row.
+On a large dataset (large.py) the app is given the levels of the pair it can hold, or the OME-Zarr stores, and its field
 may be on a coarser grid that covers the fixed image.
 
 Every pair of the corpus is rigidly aligned, by its provider or by the corpus itself (build.py): a method runs its
 deformable stage from there, and no linear stage is put in front of it. A dataset scored as a rigid registration
 (``"registration": "rigid"``: two images of a rigid object, left where their provider put them) is the exception:
-run.sh is given FIDOPT_REGISTRATION=rigid and runs its rigid stage alone, and only a method whose method.json says
-``"rigid": true`` is run on it.
+the runner is given FIDOPT_REGISTRATION=rigid and the app runs its rigid stage alone, and only a method whose app.json
+says ``"rigid": true`` is run on it.
 """
 import contextlib
 import datetime
@@ -28,6 +28,7 @@ import functools
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -42,62 +43,118 @@ import psutil
 import SimpleITK as sitk
 
 from . import __version__, fields, large, previews, published, store, truth
-from .corpus import RESULTS, Case, builds, cases, descriptor, folder, label_map_flaw, results, task
+from .corpus import RESULTS, Case, builds, cases, descriptor, folder, label_map_flaw, results, slug, task
 
-#: The runner of each task's KonfAI apps (runners/<runner>/run.sh); its variants (konfai_app@<App>) are the apps of
-#: fidopt's repository of that task, fideus-labs/fidopt-<task>.
+#: The runner of each task's apps (runners/<runner>/run.sh)
 RUNNERS = {"registration": "konfai_app", "segmentation": "konfai_segmentation", "synthesis": "konfai_synthesis"}
-#: The Hugging Face repository of each runner's apps, which holds its task's methods too (methods/<name>/method.json)
-APPS = {runner: f"fideus-labs/fidopt-{task}" for task, runner in RUNNERS.items()}
+#: The Hugging Face repository of each task's apps, an app a folder (<App>/app.json); its apps.json names the apps of
+#: other repositories the task's benchmark runs too
+REPOSITORIES = {task: f"fideus-labs/fidopt-{task}" for task in RUNNERS}
 #: The runners' scripts, and the environment they run the apps in (konfai_app/venv, made by konfai_app/setup.sh)
 RUNNER = Path(__file__).resolve().parent / "runners"
 
 
+def split(method: str) -> tuple[str, str, str]:
+    """A method's name read as konfai-apps reads an app's, ``<repository>[@<revision>]:<App>[#<preset>]``: its app
+    (``<repository>:<App>``), then the revision and the preset it names, "" for none."""
+    base, _, preset = method.partition("#")
+    repository, colon, entry = base.rpartition(":")
+    repository, _, revision = repository.partition("@")
+    return f"{repository}{colon}{entry}", revision, preset
+
+
 @functools.cache
-def _methods() -> dict[str, Path]:
-    """Each method's folder, the first that holds it winning: those of FIDOPT_METHODS (a method being added, before its
-    pull request; a campaign's reference adapters), then methods/ of each task's apps repository. A repository this
-    account cannot read, or not fetched before and offline, is left out, and said so."""
+def _apps() -> dict[str, Path]:
+    """Each app's app.json by the app's name (``<repository>:<App>``), the first that holds it winning: the apps of the
+    folder FIDOPT_APPS names (an app being added, before its pull request: named as an app of its task's repository),
+    then those of each task's repository and the ones its apps.json names. A repository this account cannot read, or
+    not fetched before and offline, is left out, and said so."""
     from huggingface_hub import snapshot_download
     from huggingface_hub.errors import GatedRepoError, LocalEntryNotFoundError, RepositoryNotFoundError
-    roots = [Path(p) for p in os.environ.get("FIDOPT_METHODS", "").split(os.pathsep) if p]
-    for repository in APPS.values():
+    found = {}
+    for repository in REPOSITORIES.values():
         try:
-            roots.append(Path(snapshot_download(repository, allow_patterns="methods/**")) / "methods")
+            root = Path(snapshot_download(repository, allow_patterns=["apps.json", "*/app.json"]))
         except (GatedRepoError, LocalEntryNotFoundError, RepositoryNotFoundError) as error:
             print(f"fidopt: {repository} could not be read ({type(error).__name__}): its methods are left out", file=sys.stderr)
-    return {p.parent.name: p.parent for root in reversed(roots) for p in root.glob("*/method.json")}
+            continue
+        found |= {f"{repository}:{p.parent.name}": p for p in root.glob("*/app.json")}
+        elsewhere = json.loads((root / "apps.json").read_text()) if (root / "apps.json").exists() else []
+        found |= {app: path for app in elsewhere if (path := _fetched(app))}
+    if local := os.environ.get("FIDOPT_APPS"):
+        found |= {f"{repository}:{p.parent.name}": p for p in Path(local).glob("*/app.json")
+                  if (repository := REPOSITORIES.get(task(json.loads(p.read_text()))))}
+    return found
+
+
+@functools.cache
+def _fetched(app: str, revision: str = "") -> Path | None:
+    """The app.json of an app of Hugging Face, at a revision of its repository when one is named; None when the name
+    is not an app's, or the hub holds none there."""
+    from huggingface_hub import hf_hub_download
+    repository, colon, entry = app.rpartition(":")
+    try:
+        return Path(hf_hub_download(repository, f"{entry}/app.json", revision=revision or None)) if colon else None
+    except Exception:  # no such app, no access, offline
+        return None
+
+
+def _manifest(method: str) -> Path | None:
+    """The app.json the method's facts are read from: of FIDOPT_APPS when that folder holds an app of its name, as the
+    runner takes it from there; None for what is not an app (a result scored from elsewhere)."""
+    app, revision, _ = split(method)
+    local = os.environ.get("FIDOPT_APPS")
+    if local and (found := Path(local) / app.rpartition(":")[2] / "app.json").exists():
+        return found
+    return _apps().get(app) if not revision and app in _apps() else _fetched(app, revision)
 
 
 def methods() -> list[str]:
-    return sorted(_methods())
+    """The benchmark's methods: each app that says what the benchmark must know of it (``"fidopt"``) and each of its
+    presets, the app alone left out when it runs only through them (``"presets_only"``)."""
+    found = []
+    for app, path in sorted(_apps().items()):
+        said = json.loads(path.read_text())
+        if "fidopt" in said:
+            found += [*([] if said["fidopt"].get("presets_only") else [app]), *(f"{app}#{preset}" for preset in said.get("presets") or {})]
+    return found
 
 
 def described(method: str) -> bool:
-    """Is the method (``<name>[@<variant>]``) described by a method.json? Not a field scored from elsewhere."""
-    return method.partition("@")[0] in _methods()
+    """Is the method (``<app>[#<preset>]``) an app whose app.json can be read, the preset one it holds? Not a field
+    scored from elsewhere, nor a line of a preset its app no longer has."""
+    if method == "identity" or not (path := _manifest(method)):
+        return False
+    preset = split(method)[2]
+    return not preset or preset in (json.loads(path.read_text()).get("presets") or {})
 
 
 def method_info(method: str) -> dict:
-    """The method's method.json: what the method is, the device it needs, what it applies to. A variant that the
-    file describes (``variants``) adds its own keys: the datasets it was configured for, its tier, its source."""
+    """What the method is, the device it needs, what it applies to. What its app.json says of the app is read where it
+    is: its name, summary, licence and task (``display_name``, ``short_description``, ``license``, ``task``), the
+    modalities it takes, the structures it writes (``terminology``) and its test-time copies (``tta``). What only a
+    benchmark needs is its ``"fidopt"`` block, which wins. A preset is described by its own ``description`` and adds
+    the facts the block gives it (``fidopt.presets.<preset>``): the datasets it was configured for, its tier."""
     if method == "identity":
         return {"title": "No registration", "device": "cpu", "summary": "The zero field.", "dimensions": [2, 3], "rigid": True}
-    name, _, variant = method.partition("@")
-    if name not in _methods():
-        raise SystemExit(f"no method {name}: {', '.join(methods())}")
-    info = json.loads((_methods()[name] / "method.json").read_text())
-    members = [info.get("variants", {}).get(member, {}) for member in variant.split("+")]  # A+B: an ensemble of presets
-    if name in RUNNERS.values() and variant and not all(members):  # a bare app: the runner's licence is not the app's
-        info.pop("licence", None)
-    seen = [dataset for member in members for dataset in member.get("trained_on", [])]  # what any member's weights saw
-    return {**info, **members[0], **({"trained_on": seen} if seen else {})}
+    if not (path := _manifest(method)):
+        raise SystemExit(f"no method {method}: {', '.join(methods())}")
+    said, preset = json.loads(path.read_text()), split(method)[2]
+    if preset and preset not in (said.get("presets") or {}):
+        raise SystemExit(f"{split(method)[0]} has no preset {preset}: {', '.join(said.get('presets') or {}) or 'it has none'}")
+    own = {"title": said.get("display_name"), "summary": re.sub(r"<[^>]+>", "", said.get("short_description") or ""),  # a catalogue's HTML
+           "licence": said.get("license"), "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
+           "structures": [x["name"] if isinstance(x, dict) else x for x in (said.get("terminology") or {}).values()]}
+    facts = {**said.get("fidopt", {})}
+    of_presets = facts.pop("presets", {})
+    return {**{k: v for k, v in own.items() if v}, **facts,
+            **({"summary": said["presets"][preset].get("description", ""), **of_presets.get(preset, {})} if preset else {})}
 
 
 def undeclared(method: str) -> bool:
-    """Does the method.json not say which datasets its weights saw (``trained_on``, an empty list when none)? Such a
+    """Does the app.json not say which datasets its weights saw (``trained_on``, an empty list when none)? Such a
     method is not scored on test cases, which it may have learnt from."""
-    return method != "identity" and described(method) and "trained_on" not in method_info(method)
+    return described(method) and "trained_on" not in method_info(method)
 
 
 def _has_masks(dataset: str) -> bool:
@@ -119,7 +176,7 @@ def applies(method: str, dataset: str) -> bool:
     fits = (list(data["modalities"]) == list(info["modalities"]) if task(data) == "synthesis"
             else set(data["modalities"]) <= set(info["modalities"])) if "modalities" in info else True
     return (task(info) == task(data)
-            and ("@" in method or not info.get("variants_only"))  # a method that runs only through one of its variants
+            and ("#" in method or not info.get("presets_only"))  # an app that runs only through one of its presets
             and fits
             and data.get("dimension", 3) in info.get("dimensions", [3])
             and data["anatomy"] in info.get("anatomy", [data["anatomy"]])
@@ -141,21 +198,6 @@ def applies(method: str, dataset: str) -> bool:
                                                  or len(set(data.get("contrasts", ()))) > 1)))
 
 
-def app(method: str) -> tuple[str, list[str]] | None:
-    """The KonfAI app the method runs as, "<repository>:<app>", and the settings it is given (``--set``); None for a
-    method without one. method.json's ``"app"`` names it ("{variant}" standing for the variant: a preset), ``"set"``
-    its settings, a variant's own keys first; ``"app": null`` says a configuration has none. A setting may take the
-    pair's {fixed_modality}, {moving_modality} and {registration} (rigid or deformable), which the runner fills."""
-    name, _, variant = method.partition("@")
-    info = method_info(method)
-    task = info.get("task", "registration")
-    found = info.get("app", variant if name == RUNNERS[task] else None)
-    if not found or ("{variant}" in found and not variant):
-        return None
-    found = found.replace("{variant}", variant)
-    return (found if ":" in found else f"fideus-labs/fidopt-{task}:{found}"), list(info.get("set", []))
-
-
 def configured() -> dict:
     """What sets a tuned run apart, each only when it is given: its settings (FIDOPT_SET, one NAME=VALUE a line) and the
     digest of the folder its app comes from (FIDOPT_APPS_DIGEST). A row keeps them."""
@@ -166,31 +208,22 @@ def configured() -> dict:
 def reusable(row: dict, build: str | None, configuration: dict, method: dict | None = None) -> bool:
     """Whether a row stands for this run: of this build of its case (a row that does not say its build proves nothing:
     rows from before builds were recorded were checked against git and dropped on 2026-10-21), of this configuration,
-    and of the method as it is now (``method``: its ``version``, its ``app``, and where an app runs, the app's revision
-    and KonfAI's version as far as they can be read now; a row that does not record them proves nothing either)."""
+    and of the method as it is now (``method``: its ``version``, its ``app``, the app's revision and KonfAI's version
+    as far as they can be read now; a row that does not record them proves nothing either)."""
     return (build is not None and row.get("built") == build and all(row.get(k) == configuration.get(k) for k in ("set", "apps"))
             and all(row.get(k) == v for k, v in (method or {}).items()))
 
 
 def command(method: str) -> tuple[list[str], dict[str, str]]:
-    """What runs the method, and its environment: its app, through the runner of its task, or, for a method without an
-    app or whose method.json says ``"adapter": true`` (unless FIDOPT_RUN_APP is set: ``fidopt run --app``), its own
-    run.sh where that is kept: the reference adapters are local to the machines that run the campaign, not in this
-    repository. Either way FIDOPT_APP names the app and FIDOPT_APP_SET its settings, one a line: method.json's, then a
-    tuned run's (FIDOPT_SET), which a method without an app cannot take; FIDOPT_APP_TTA the test-time copies its
-    method.json states (``"tta"``). FIDOPT_VARIANT names the variant."""
-    name, _, variant = method.partition("@")
-    environment = {"FIDOPT_VARIANT": variant} if variant else {}
-    info, found, tuned = method_info(method), app(method), configured().get("set", [])
-    if tuned and not found:
-        raise SystemExit(f"{method} has no app to take these settings: {tuned}")
-    if found:
-        environment |= {"FIDOPT_APP": found[0], "FIDOPT_APP_SET": "\n".join([*found[1], *tuned])}
-        if info.get("tta"):  # the authors' test-time copies: konfai-apps runs none unless told (--tta)
-            environment["FIDOPT_APP_TTA"] = str(int(info["tta"]))
-        if not info.get("adapter") or os.environ.get("FIDOPT_RUN_APP") or not (_methods()[name] / "run.sh").exists():
-            return [str(RUNNER / RUNNERS[info.get("task", "registration")] / "run.sh")], environment
-    return [str(_methods()[name] / "run.sh")], environment
+    """What runs the method, and its environment: the runner of its task, told the app (FIDOPT_APP: the method's name,
+    as konfai-apps takes it), its settings one a line (FIDOPT_APP_SET: those its app.json gives every run of the
+    benchmark, ``"set"`` of its fidopt block, then a tuned run's, FIDOPT_SET) and the test-time copies it states
+    (FIDOPT_APP_TTA, ``"tta"``)."""
+    info = method_info(method)
+    environment = {"FIDOPT_APP": method, "FIDOPT_APP_SET": "\n".join([*info.get("set", []), *configured().get("set", [])])}
+    if info.get("tta"):  # the authors' test-time copies: konfai-apps runs none unless told (--tta)
+        environment["FIDOPT_APP_TTA"] = str(int(info["tta"]))
+    return [str(RUNNER / RUNNERS[task(info)] / "run.sh")], environment
 
 
 #: What a contained run is given of the environment: the app, its settings and test-time copies, and the case's
@@ -285,8 +318,8 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
 
 
 def _launch(method: str, inputs: list[str], work: Path, gpu: str, timeout: float, more: dict | None = None) -> tuple[int, dict, Path]:
-    """run.sh with these arguments and ``more`` in its environment, on the GPU given (or none): its exit code, its cost
-    and its log."""
+    """The method's runner with these arguments and ``more`` in its environment, on the GPU given (or none): its exit
+    code, its cost and its log."""
     arguments, extra = command(method)
     environment = {**os.environ, **extra, **(more or {}), "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}
     log = work.parent / f"{work.name}.log"
@@ -341,8 +374,8 @@ def channels(path, have: list[str], want: list[str], folder: Path) -> Path:
 
 
 def _on_image(method: str, case: Case, work: Path, gpu: str, timeout: float, modalities: list[str]) -> tuple[int, dict, Path]:
-    """run.sh on a segmentation or synthesis case: its image (the channels the method reads), the folder, the
-    modalities, the mask."""
+    """The method's runner on a segmentation or synthesis case: its image (the channels the method reads), the folder,
+    the modalities, the mask."""
     given = work.parent / f"{work.name}_inputs"
     image = channels(case.image, descriptor(case.dataset).get("channels", []), method_info(method).get("channels", []), given)
     return _launch(method, [str(image), str(work), *modalities, str(store.nifti(case.mask, given) or "")], work, gpu, timeout)
@@ -431,16 +464,17 @@ def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image 
         return {"error": str(error)[-300:]}, None
 
 
-def provenance(runs: str, app: str) -> dict:
+def provenance(app: str) -> dict:
     """What a row keeps of the code an app ran as, where it can be read: the commit of the app's Hugging Face repository
-    (``app_revision``: the runner fetches the app as published) and the version of KonfAI. Nothing for the authors' own
-    adapter, nor for apps from a folder (FIDOPT_APPS), whose digest the row keeps (``apps``)."""
-    if Path(runs).parent.name not in RUNNERS.values() or os.environ.get("FIDOPT_APPS"):
+    (``app_revision``: the runner fetches the app as published, or at the revision its name gives) and the version of
+    KonfAI. Nothing for apps from a folder (FIDOPT_APPS), whose digest the row keeps (``apps``)."""
+    if os.environ.get("FIDOPT_APPS"):
         return {}
     from huggingface_hub import HfApi
     found = {}
+    repository, _, revision = app.rpartition(":")[0].partition("@")
     with contextlib.suppress(Exception):  # offline, or no access: the row says nothing rather than something wrong
-        found["app_revision"] = HfApi().model_info(app.partition(":")[0]).sha
+        found["app_revision"] = HfApi().model_info(repository, revision=revision or None).sha
     python = os.environ.get("FIDOPT_APP_PYTHON", str(RUNNER / "konfai_app" / "venv" / "bin" / "python"))
     with contextlib.suppress(OSError, subprocess.SubprocessError):
         found["konfai"] = subprocess.run([python, "-c", "import konfai; print(konfai.__version__)"], capture_output=True,
@@ -459,14 +493,16 @@ def built(case: Case) -> str | None:
 
 def work_folder(machine: str, method: str, dataset: str, configuration: dict) -> str:
     """Where a run keeps its work until it is scored. A run interrupted before that resumes from it, so another
-    configuration gets another folder. No # in it: a path with one reads as a URL fragment (zarr)."""
+    configuration gets another folder. The method by its folder's name (corpus.slug): a # in a path reads as a URL
+    fragment (zarr)."""
     tag = f"__{hashlib.sha256(json.dumps(configuration, sort_keys=True).encode()).hexdigest()[:12]}" if configuration else ""
-    return f"{machine}__{method}__{dataset}{tag}".replace("#", "-")
+    return f"{machine}__{slug(method)}__{dataset}{tag}"
 
 
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,
         source: Path | None = None, voxels: bool = False, scout=None, again: bool = False) -> Path:
-    """Append the missing cases to results/<machine>/<method>/<dataset>.json, and run again a case whose row comes
+    """Append the missing cases to results/<machine>/<method>/<dataset>.json (the method by its folder's name,
+    corpus.slug), and run again a case whose row comes
     from another build of it (``built``) or another configuration (``configured``). The fields are computed (or, with
     ``source``, read from that folder) case by case and kept under $FIDOPT_WORK, then the dataset is evaluated in
     one run and the rows written; a run interrupted before that resumes from the fields it kept, and a failed case is
@@ -477,11 +513,11 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     With ``again``, every case asked for runs again, its row and what an interrupted run kept of it dropped: the method
     may have changed since."""
     if not source and not applies(method, dataset):
-        raise SystemExit(f"{method} does not apply to {dataset} (its method.json names the modalities and anatomy it takes)")
+        raise SystemExit(f"{method} does not apply to {dataset} (its app.json names the modalities and anatomy it takes)")
     if scout:  # an inspection its runner cannot make is refused before the method runs
         from .scout import ready
         ready(method)
-    path = results() / machine / method / f"{dataset}.json"
+    path = results() / machine / slug(method) / f"{dataset}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     # a method and machine's rows carry on from what they published: a published case is not run again
     rows = json.loads(path.read_text()) if path.exists() else list(published.rows(dataset).get((method, machine), {}).values())
@@ -490,9 +526,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     now, configuration = {case.name: built(case) for case in wanted}, configured()
     known = described(method)
     version = method_info(method).get("version") if known else None
-    runs, given = command(method) if known else ([""], {})
-    through = given.get("FIDOPT_APP")  # the app that produces the rows, if one does
-    defined = {k: v for k, v in (("version", version), ("app", through)) if v} | (provenance(runs[0], through) if through else {})
+    through = command(method)[1].get("FIDOPT_APP") if known else None  # the app that produces the rows, if one does
+    defined = {k: v for k, v in (("version", version), ("app", through)) if v} | (provenance(through) if through else {})
     done = set() if again else {row["case"] for row in rows if reusable(row, now.get(row["case"]), configuration, defined)}
     if scout:  # a scored output is gone: a case Scout has not inspected (added since, or interrupted) is run again
         inspected = path.with_name(f"{dataset}.scout")
@@ -540,7 +575,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         log = kept / f"{case.slug}.log"
         if "error" in cost and log.exists():  # a failure is what has to be read
             (scratch / "fidopt-logs").mkdir(exist_ok=True)
-            log.replace(scratch / "fidopt-logs" / f"{method}__{dataset}__{case.slug}.log")
+            log.replace(scratch / "fidopt-logs" / f"{slug(method)}__{dataset}__{case.slug}.log")
         (work / "cost.json").write_text(json.dumps({**cost, "_built": now[case.name], "_defined": defined}))
         costs[case.name] = cost
     outputs = {case: kept / case.slug / task.output for case in pending if (kept / case.slug / task.output).exists()}
