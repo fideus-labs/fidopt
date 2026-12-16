@@ -2219,6 +2219,7 @@ def test_every_address_the_sitemap_names_is_a_page_the_site_writes_and_links(mon
     from fidopt import site
     sample_hub(monkeypatch, tmp_path / "hub")
     monkeypatch.setattr(site, "fidlab", lambda: [])  # none of FidLab's: the hub is never read
+    monkeypatch.setattr(site, "previews", lambda methods, out: [])  # nor the apps' pictures
     out = tmp_path / "site"
     site.build(out)
     assert f"Sitemap: {site.SITE}sitemap.xml" in (out / "robots.txt").read_text().splitlines()

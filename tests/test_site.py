@@ -17,7 +17,7 @@ const fs = require("fs"), vm = require("vm");
 const [data, ...scripts] = process.argv.slice(1);
 globalThis.document = {getElementById: () => ({textContent: fs.readFileSync(data, "utf8")})};
 for (const file of scripts) vm.runInThisContext(fs.readFileSync(file, "utf8"), {filename: file});
-const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+app+3+ct+lung+open+name"], ["submit"],
+const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+3+ct+lung+open+name"], ["submit"],
   ["submit", "method"], ["submit", "dataset"], ["contribute"], ["contribute", "audit"], ["about"],
   ...Object.keys(TASKS).map(t => [t]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+ct+thorax+people"], ["registration", "filter", "all+cbct+thorax+all"],
   ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+mr+head+program"], [t, "filter", "all+nothing+all+all"],
@@ -743,9 +743,35 @@ def test_every_page_draws_for_every_task(tmp_path, fidlab, drawn_data):
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsys):
+    """A method's picture is its app's own, <app>/preview.webp in the app's repository: written beside the datasets'
+    thumbnails, shown on the method's card and on its page. A method whose app carries none shows none, and a
+    repository that cannot be read is said and left out."""
+    sample_hub(monkeypatch, tmp_path / "hub")
+    monkeypatch.setattr(site, "fidlab", lambda: [])
+    (tmp_path / "apps" / "Reg").mkdir(parents=True)
+    (tmp_path / "apps" / "Reg" / "preview.webp").write_bytes(b"RIFF")
+    (tmp_path / "apps" / "Reg" / "preview.webp").chmod(0o444)  # as the hub's cache keeps it
+    monkeypatch.setattr(site, "_snapshot", lambda repository, patterns: tmp_path / "apps")
+    out = tmp_path / "site"
+    site.build(out)
+    assert json.loads(next(out.glob("data.*.json")).read_text())["previews"] == ["me/Apps:Reg"]
+    assert (out / "thumbs/me/Apps/Reg.webp").read_bytes() == b"RIFF"
+    picture = '<img class="face app" src="{}thumbs/me/Apps/Reg.webp"'
+    assert (out / "methods/index.html").read_text().count(picture.format("../")) == 1  # the card of reg, of the three
+    assert picture.format("../../") in (out / "method/reg/index.html").read_text() and "face app" not in (out / "method/seg/index.html").read_text()
+    methods = json.loads(next(out.glob("data.*.json")).read_text())["methods"]
+    assert site.previews(methods, out) == ["me/Apps:Reg"]  # a build run again writes over the former one's
+    monkeypatch.setattr(site, "_snapshot", lambda repository, patterns: 1 / 0)  # offline
+    assert site.previews(methods, out) == []
+    assert "the pictures of the apps of me/Apps could not be read (ZeroDivisionError)" in capsys.readouterr().err
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path / "hub")
     monkeypatch.setattr(site, "fidlab", lambda: [])  # none of FidLab's: the hub is never read
+    monkeypatch.setattr(site, "previews", lambda methods, out: [])  # nor the apps' pictures
     out = tmp_path / "site"
     for page in (site.build(out), out / "404.html"):  # the one page, and a plain one
         for name in re.findall(r'(?:src|href)="/?([\w.-]+\.(?:svg|css))"', page.read_text()):

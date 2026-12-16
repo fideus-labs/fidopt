@@ -259,10 +259,10 @@ const pages = {
     enter(choice.task);
     const {task: _, ...facets} = METHOD_FACETS;  // the task is chosen with the tabs, as on every section
     const found = methodsMatching(choice).sort((a, b) => (choice.sort === "ranked" ? rankedSets(b) - rankedSets(a) : 0) || METHODS[a].title.localeCompare(METHODS[b].title));
-    const card = k => { const m = METHODS[k], n = rankedSets(k); return `<article class="method"><div class="tags">${tag(TASKS[m.task ?? "registration"])}${tag(m.device.toUpperCase())}${hasApp(k) ? tag("KonfAI app") : ""}${byFidLab(k)}</div>`
-      + `<h3><a href="#/method/${esc(k)}">${esc(m.title)}</a></h3><p>${esc(m.summary)}</p>`
+    const card = k => { const m = METHODS[k], n = rankedSets(k); return `<article class="method"><div class="tags">${tag(TASKS[m.task ?? "registration"])}${tag(m.device.toUpperCase())}${byFidLab(k)}</div>`
+      + `<h3><a href="#/method/${esc(k)}">${esc(m.title)}</a></h3>${portrait(k, true)}<p>${esc(m.summary)}</p>`
       + `<dl><div><dt>Version</dt><dd>${esc(m.version)}</dd></div><div><dt>Ranked on</dt><dd>${n ? `${n} dataset${n > 1 ? "s" : ""}` : "none yet"}</dd></div><div><dt>Licence</dt><dd>${esc(m.licence)}</dd></div></dl>`
-      + `<div class="actions">${getApps(k)}<a class="btn" href="#/method/${esc(k)}">Run it</a></div></article>`; };
+      + `<footer>${getApps(k, "chip")}<span class="go">Run it</span></footer></article>`; };
     return banner("", "Methods", "Each one is a KonfAI app at a fixed version, held to its authors' own results, run from the same starting point as the others. Get its app, or run it on your own machine.",
         taskTabs(choice.task, t => link({...choice, task: t}), t => methodsMatching({...choice, task: t}).length, "All tasks"))
       + `<div class="wrap">${browse("methods", facetRows(choice, facets, link, next => methodsMatching(next).length),
@@ -294,7 +294,7 @@ const pages = {
     return banner(`<a href="#/methods">Methods</a>`, esc(m.title), esc(m.summary),
         `<div class="chips">${m.by === "FidLab" ? `<span>by <b>${madeIn(name) ? `<a href="#/contribute/fidlab/${esc(madeIn(name).experiment)}">FidLab</a>` : "FidLab"}</b></span>` : ""}<span>${esc(TASKS[task])}</span><span>${esc(m.device.toUpperCase())}</span><span>version <b>${esc(m.version)}</b></span>`
         + `<span>${esc([m.anatomy?.join(", "), m.modalities?.join(", ").toUpperCase()].filter(Boolean).join(" · ") || "every dataset")}</span><span>${esc(m.licence)}</span></div>`
-        + `<div class="actions">${getApps(name)}${m.source ? `<a class="btn" href="${esc(m.source)}" rel="noopener">Source</a>` : ""}</div>`)
+        + `<div class="actions">${getApps(name)}${m.source ? `<a class="btn" href="${esc(m.source)}" rel="noopener">Source</a>` : ""}</div>${portrait(name)}`)
       + `<div class="wrap">
       <section><h2>On each dataset <span class="dim">Its place in each challenge it has results on, where a tie shows the places it could hold, and its score on the dataset's main measure.</span></h2>${standing.length ? scroll(`<thead><tr><th>Dataset</th>${m.variant ? `<th>${esc(m.variant)}</th>` : ""}<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`
         + `<th>Measure</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}<th class="n">Failed</th><th class="n">Time s</th></tr></thead><tbody>${standing.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>
