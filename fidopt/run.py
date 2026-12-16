@@ -348,13 +348,6 @@ def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output:
     return {**cost, "error": reason}, None
 
 
-def _given(method: str, path, folder: Path) -> str:
-    """What run.sh is given of an image: the corpus's own file to an app, which reads a store as it is; to a method's
-    own run.sh, a store's image as NIfTI, written in ``folder``."""
-    through_app = Path(command(method)[0][0]).is_relative_to(RUNNER)
-    return str((path if through_app else store.nifti(path, folder)) or "")
-
-
 def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:
     """The method's field on the case, with what it cost; the cost and an error when it returns none. On a large case
     the method is given the stores or the levels it can hold (large.inputs) and returns a field that covers the fixed
@@ -363,9 +356,9 @@ def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> t
     if method == "identity":
         return {}, fields.zero(large.read(case.fixed, -1) if case.large else fixed)
     modalities = descriptor(case.dataset)["modalities"]
-    given = work.parent / f"{work.name}_inputs"  # what is written for a method that does not read the corpus's stores
+    given = work.parent / f"{work.name}_inputs"  # the levels of a large case it can hold; else the stores as they are
     images = large.inputs(case, given, method_info(method)) if case.large else \
-        [_given(method, path, given) for path in (case.fixed, case.moving, case.fixed_mask, case.moving_mask)]
+        [str(path or "") for path in (case.fixed, case.moving, case.fixed_mask, case.moving_mask)]
     rigid = {"FIDOPT_REGISTRATION": "rigid"} if descriptor(case.dataset).get("registration") == "rigid" else {}
     code, cost, log = _launch(method, [*images[:2], str(work), *modalities, *images[2:]], work, gpu, timeout, rigid)
     if code == 0 and (work / "DVF.nii.gz").exists():
@@ -393,7 +386,7 @@ def _on_image(method: str, case: Case, work: Path, gpu: str, timeout: float, mod
     the modalities, the mask."""
     given = work.parent / f"{work.name}_inputs"
     image = channels(case.image, descriptor(case.dataset).get("channels", []), method_info(method).get("channels", []), given)
-    return _launch(method, [_given(method, image, given), str(work), *modalities, _given(method, case.mask, given)], work, gpu, timeout)
+    return _launch(method, [str(image), str(work), *modalities, str(case.mask or "")], work, gpu, timeout)
 
 
 def segment(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:

@@ -55,17 +55,6 @@ def write(image: sitk.Image, path: Path) -> None:
                 labels=any(word in Path(path).name for word in LABELS), direction=image.GetDirection())
 
 
-def nifti(path, folder: Path) -> Path:
-    """What a method reads of ``path``: the file itself, or a store's image written as NIfTI in ``folder``."""
-    if not path or not stored(path):
-        return path
-    folder.mkdir(parents=True, exist_ok=True)
-    out = folder / Path(path).name.replace(SUFFIX, ".nii.gz")
-    if not out.exists():
-        sitk.WriteImage(read(path), str(out))
-    return out
-
-
 def same(a: sitk.Image, b: sitk.Image) -> bool:
     """Whether two images are one: type, channels, voxels, geometry, exactly."""
     x, y = sitk.GetArrayViewFromImage(a), sitk.GetArrayViewFromImage(b)

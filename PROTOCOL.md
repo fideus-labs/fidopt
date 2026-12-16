@@ -40,7 +40,7 @@ named after what it holds (`fixed.ome.zarr`, `truth/fixed_labels.ome.zarr`). Lan
   axes are ITK's (LPS). A reader of the format places the image without knowing fidopt.
 
 A store reads back as the image it was written from, voxel for voxel and to the last digit of its geometry: the build
-checks it. An app is handed the stores as they are; a method with a `run.sh` of its own, NIfTI (section 2).
+checks it. An app is handed the stores as they are (section 2).
 
 **2D datasets** (`"dimension": 2`) keep their images as delivered, colour included, with `x,y` landmarks. Their unit
 is the provider's pixel size (micrometres for a slide, metres for a satellite image) or the pixel when none is given

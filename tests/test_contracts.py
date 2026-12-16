@@ -768,19 +768,11 @@ def test_a_case_stored_as_ome_zarr_is_the_same_image_and_scores_the_same(monkeyp
     coarse = large.read(case.labels[0], 1)  # the most frequent label of each block, where the image is
     assert set(np.unique(sitk.GetArrayFromImage(coarse))) == {0, 3, 700} and coarse.GetDirection() == fixed.GetDirection()
     assert np.allclose(coarse.GetOrigin(), fixed.TransformContinuousIndexToPhysicalPoint((0.5, 0.5, 0.5)))
-    # what a method is handed: the voxels, on the grid as NIfTI writes it again (an oblique direction to 1e-8)
-    given = sitk.ReadImage(str(store.nifti(case.fixed, tmp_path / "given")))
-    assert np.array_equal(sitk.GetArrayViewFromImage(given), sitk.GetArrayViewFromImage(fixed)) and given.GetPixelID() == fixed.GetPixelID()
-    assert np.allclose(given.GetDirection(), fixed.GetDirection(), atol=1e-7) and np.allclose(given.GetOrigin(), fixed.GetOrigin(), atol=1e-6)
-    handed, log = [], tmp_path / "log"  # and a run hands those files to a method's own run.sh, the stores to an app
+    handed, log = [], tmp_path / "log"  # what a run hands an app: the stores as they are, nothing written beside them
     log.write_text("refused")
     monkeypatch.setattr(run, "_launch", lambda method, inputs, *rest: (handed.extend(inputs), (1, {}, log))[1])
     monkeypatch.setattr(run, "descriptor", lambda dataset: {"modalities": ["ct", "ct"]})
-    monkeypatch.setattr(run, "command", lambda method: ([str((run.RUNNER / "konfai_app" if method == "app" else tmp_path) / "run.sh")], {}))
-    assert run.register("own", case, tmp_path / "work" / "a", "cpu", 1)[0]["error"] == "refused"
-    assert [Path(p).name for p in handed[:2]] == ["fixed.nii.gz", "moving.nii.gz"] and all(Path(p).is_file() for p in handed[:2])
-    handed.clear()
-    run.register("app", case, tmp_path / "work" / "b", "cpu", 1)
+    assert run.register("app", case, tmp_path / "work" / "b", "cpu", 1)[0]["error"] == "refused"
     assert handed[:2] == [str(case.fixed), str(case.moving)] and not (tmp_path / "work" / "b_inputs").exists()
     colour = colour_image((40, 36))
     store.write(colour, tmp_path / "photo.ome.zarr")
