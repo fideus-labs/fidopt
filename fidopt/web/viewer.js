@@ -325,7 +325,7 @@ const onGrid = (grid, image, nearest) => sameGrid(grid, image) ? image : inWorke
 async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "") {
   const set = SETS[dataset], files = caseFiles(dataset, pair), channels = set.channels || [], hf = HF(dataset);
   const read = (base, path, ch) => path ? readStore(base, path, ch, stage) : null;
-  const line = lineOf(dataset, method), row = line?.rows[pair], stem = row?.built && `${line.machine}/${method}/${dataset}/${pair.replaceAll("/", "__")}/`;
+  const line = lineOf(dataset, method), row = line?.rows[pair], stem = row?.built && `${line.machine}/${methodSlug(method)}/${dataset}/${pair.replaceAll("/", "__")}/`;
   const stored = !before && stem && set.task !== "registration" ? `${stem}${set.task === "segmentation" ? "labels" : "image"}.ome.zarr` : null;
   const fieldPath = !before && stem && set.task === "registration" && files.moving ? `${stem}field.ome.zarr` : null;
   const sides = on ? (before ? ["fixed", "moving"] : ["fixed"]) : [];
@@ -535,7 +535,7 @@ function openViewer(dataset, pair, method = "identity") {
   const methods = [...new Set(set.board.map(l => l.method))].filter(m => m !== "identity");
   pick("look-method").innerHTML = `<option value="identity">${esc(title("identity", dataset))}</option>`
     + methods.map(m => `<option value="${esc(m)}">${esc(title(m))}</option>`).join("");
-  pick("look-method").value = methods.includes(method) ? method : "identity";
+  pick("look-method").value = methods.find(m => methodSlug(m) === methodSlug(method)) ?? "identity";  // named as a link or as an address names it
   if (!pick("look").open) {
     look.origin = location.hash.replace(/\/view\/.*$/, "");  // the page under the dialog, given back when it closes
     pick("look").showModal();

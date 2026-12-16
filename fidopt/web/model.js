@@ -191,6 +191,7 @@ const presetOf = method => METHODS[base(method)]?.presets?.[method.split("#")[1]
 // app as it is and each of its presets, as the benchmark runs them}}.
 const KNOWN = Object.keys(D.known), CARD = Object.fromEntries(KNOWN.map(card => [D.known[card].app, card]));
 const known = method => CARD[base(method)] ?? base(method);  // the card a line is a result of
+const methodSlug = method => method.replace(/[/:#]/g, "--");  // a method's name in an address or a folder (corpus.slug)
 const appAt = card => D.known[card].app, about = card => METHODS[appAt(card)];
 // A card's configurations, as [what sets it apart, method]: the app as it is, and each of its presets.
 const configurations = card => D.known[card].runs.map(run => [run.split("#")[1] ?? "Default", run]);
