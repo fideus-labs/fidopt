@@ -354,8 +354,6 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
   notes say why when the cause is known: on pairs that come rigidly aligned, a single-modality similarity on a
   multimodal pair, a network outside its training data or a weakly regularised deformation can break what was already
   right, and a method made for one organ is below it on labels of the whole field of view.
-- **Off the leaderboards.** A method whose `app.json` sets `"board": false` is run and its rows are kept, but it
-  is not shown.
 - **Notes** (`notes.json`, at the root of `fideus-labs/fidopt-results`) flag a result that needs a look, or remove a metric from a line when its ground
   truth is the method's own output.
 - **Time is not ranked yet.** The rows come from machines that were not timing references, so times compare within

@@ -80,7 +80,6 @@ own name:
 | `max_side` | The longest axis its tool takes: a large image is given at a level within it. |
 | `datasets` | The only datasets it is run on, where it was configured for them. |
 | `tier` | `2` marks settings chosen for a task (below). |
-| `board` | `false` runs a method and keeps its rows without showing them. |
 | `presets_only` | `true` where the app is run through its presets only. |
 
 A segmentation runs where the dataset's truth holds at least one of the structures its `terminology` names (names

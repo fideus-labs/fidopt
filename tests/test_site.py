@@ -176,14 +176,14 @@ def test_a_fidlab_repository_not_made_yet_publishes_nothing(monkeypatch, capsys)
     assert site.fidlab() == [] and capsys.readouterr().err == ""
 
 
-def test_an_app_kept_off_the_boards_keeps_its_rows_unshown(tmp_path, monkeypatch):
-    """An app whose app.json says "board": false is run and keeps its rows, off the boards; an app of any repository
-    with rows is on them under its own name."""
+def test_an_app_of_any_repository_is_on_the_boards_under_its_own_name(tmp_path, monkeypatch):
+    """An app with rows is on the boards under its own name, whatever repository holds it; rows of a dataset its
+    app.json does not apply to are kept off them."""
     from fidopt import run, tables
     hub(monkeypatch, tmp_path, {"ProstateMRUS": described("P", setting="same patient", modalities=["mr", "us"])},
-        methods={"me/Apps:Hidden": {"licence": "Apache-2.0", "board": False}, APP: METHOD})
+        methods={"me/Apps:Elsewhere": {"licence": "Apache-2.0", "datasets": ["Another"]}, APP: METHOD})
     rows = {"a": {"case": "a", "tre": 4.0}, "b": {"case": "b", "tre": 4.2}}
-    monkeypatch.setattr(tables, "load", lambda dataset, cases=None: {(APP, "m"): rows, ("me/Apps:Hidden", "m"): rows})
+    monkeypatch.setattr(tables, "load", lambda dataset, cases=None: {(APP, "m"): rows, ("me/Apps:Elsewhere", "m"): rows})
     monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"], "task": "registration"})
     monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
     monkeypatch.setattr(tables, "notes", lambda method, dataset: [])

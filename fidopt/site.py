@@ -190,7 +190,7 @@ def fidlab() -> list:
 
 def data() -> dict:
     sets = {}
-    shown = [m for m in methods() if method_info(m).get("board", True)]
+    shown = methods()
     for name in datasets():
         info, loaded = descriptor(name), tables.load(name)
         board = []

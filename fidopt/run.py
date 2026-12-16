@@ -130,7 +130,7 @@ def described(method: str) -> bool:
 
 # what an app.json says for a benchmark, beside what describes the app to konfai-apps (docs/add-method.md)
 FACTS = ("trained_on", "training_licence", "device", "source", "version", "paper", "dimensions", "anatomy", "channels", "monomodal",
-         "rigid", "max_side", "ome_zarr", "datasets", "set", "tier", "board", "by", "presets_only")
+         "rigid", "max_side", "ome_zarr", "datasets", "set", "tier", "by", "presets_only")
 
 
 def method_info(method: str) -> dict:
