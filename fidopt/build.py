@@ -57,8 +57,6 @@ import SimpleITK as sitk
 from . import fields, store
 from .corpus import descriptor, folder, root, task
 
-LOBES = (10, 14)  # TotalSegmentator's five lung lobes
-
 
 def _image(source: Path, destination: Path, offset: float = 0.0) -> None:
     if offset:
@@ -120,10 +118,7 @@ def build_case(layout: dict, source: Path, destination: Path) -> None:
         image = destination / f"{side}.nii.gz"
         _image(source / layout[side], image, layout.get("hu_offset", 0))
         mask = layout.get(f"{side}_mask")
-        if isinstance(mask, dict):  # the lung lobes of this image's own TotalSegmentator labels
-            lobes = sitk.BinaryThreshold(sitk.ReadImage(str(source / mask["lobes_of"])), *LOBES)
-            _mask(lobes, image, destination / f"{side}_mask.nii.gz")
-        elif mask:
+        if mask:
             _mask(sitk.ReadImage(str(source / mask)), image, destination / f"{side}_mask.nii.gz")
         for truth in ("labels", "ignore"):  # the label map; a region the derived segmentation cases score without
             if layout.get(f"{side}_{truth}"):
@@ -758,14 +753,13 @@ RELATIVE, FLOOR, LANDMARK_MM = 0.02, 50, 0.5
 def automatic(info: dict, key: str) -> bool:
     """Whether a development case file (<case>/<file>) holds truth its descriptor grades "automatic" (``truth.quality``,
     or ``development_source.quality`` where the development cases' truth is graded apart), or is made from it: a label
-    map of that set, the landmarks, a mask graded so or made of the labels (``lobes_of``)."""
+    map of that set, the landmarks, a mask graded so."""
     quality = {**info.get("truth", {}).get("quality", {}), **info.get("development_source", {}).get("quality", {})}
     graded = {k for k, v in quality.items() if v == "automatic"}
     name = Path(key).name.split(".")[0]
     what = name.removeprefix("fixed_").removeprefix("moving_")
-    if what == "mask":  # laid out as the development cases are
-        layout = info.get("development_source", {}).get("layout") or info.get("source", {}).get("layout", {})
-        return "mask" in graded or "labels" in graded and isinstance(layout.get(name), dict)
+    if what == "mask":
+        return "mask" in graded
     if what == "landmarks":
         return "landmarks" in graded
     return what.startswith("labels") and (what.partition("_")[2] or "labels") in graded

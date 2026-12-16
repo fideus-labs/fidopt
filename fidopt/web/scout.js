@@ -158,7 +158,7 @@ function experimentPage(name) {
 const writers = list => [...new Set(list.map(r => [r.model, r.scout && `KonfAI Scout ${r.scout}`, r.prompt && `prompt ${r.prompt}`].filter(Boolean).join(", ")).filter(Boolean))].join("; ") || "a vision model";
 // The remarks a reader judges: those of the page they are on, the results of a method or the truth of a dataset.
 let scoped = null;  // [kind, name]
-const SIDES = {method: (r, name) => base(r.result.method) === name && !blamesReference(r.remark),
+const SIDES = {method: (r, name) => known(r.result.method) === name && !blamesReference(r.remark),
                dataset: (r, name) => r.result.dataset === name && blamesReference(r.remark)};
 const pool = () => scoped ? REMARKS.filter(r => SIDES[scoped[0]](r, scoped[1])) : [];
 // The card to judge them; nothing where Scout wrote none.
@@ -229,7 +229,7 @@ const reportLine = (r, written = credible(r), named = true) => { const viewable 
 // What Scout wrote that would improve a method: the remarks that blame its results, dataset by dataset, those with the
 // most results called defective first, and the way to judge them. Nothing when Scout has read none of its results.
 function scoutOnMethod(name) {
-  const read = SCOUT.filter(r => base(r.method) === name), side = r => credible(r).filter(o => !blamesReference(o));
+  const read = SCOUT.filter(r => known(r.method) === name), side = r => credible(r).filter(o => !blamesReference(o));
   if (!read.length) return "";
   const defective = list => list.filter(r => r.verdict === "defective").length, several = new Set(read.map(r => r.method)).size > 1;
   const groups = Object.entries(Object.groupBy(read, r => r.dataset)).sort((a, b) => defective(b[1]) - defective(a[1]));

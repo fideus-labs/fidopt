@@ -3,13 +3,11 @@ const esc = text => String(text ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "
 const attrs = object => Object.entries(object).filter(([, v]) => v != null && v !== false)
   .map(([k, v]) => v === true ? ` ${k}` : ` ${k}="${esc(v)}"`).join("");
 
-// A method by its name, linked to its page. A model run two ways ("…, the authors' package", "…, KonfAI app") keeps
-// the model as its name and says how it is run in a tag, but in a ranking (`runner` false: the method's page says it).
-const named = (method, dataset) => { const full = title(method, dataset), cut = RUNNERS.has(METHODS[base(method)]?.variant) ? full.lastIndexOf(", ") : -1;
-  return cut < 0 ? [full, ""] : [full.slice(0, cut), full.slice(cut + 2)]; };
+// A method by its name, linked to its page, how it is run in a tag but in a ranking (`runner` false: the method's page
+// says it).
 const methodLink = (method, dataset, runner = true) => { if (method === "identity") return esc(title(method, dataset));
   const [name, how] = named(method);
-  return `<a href="#/method/${esc(base(method))}" title="${esc(METHODS[base(method)]?.title ?? "")}: ${esc(title(method))}">${esc(name)}</a>`
+  return `<a href="#/method/${esc(known(method))}" title="${esc(title(method))}">${esc(name)}</a>`
     + (how && runner ? tag(how) : "") + byFidLab(base(method)); };
 // A method FidLab made, tagged so wherever it is named, the tag leading to the experiment that made its app.
 const byFidLab = name => { if (METHODS[name]?.by !== "FidLab") return "";
@@ -31,12 +29,9 @@ const pos = (p, text = p) => p == null ? "" : `<span class="pos p${Math.min(p, 4
 // A dataset its licence keeps out of the leaderboards: shown with its results, ranked nowhere.
 const apart = dataset => SETS[dataset].admitted ? ""
   : tag(RESEARCH ? SETS[dataset].use ?? "restricted" : "research only", "warn", `${SETS[dataset].licence ?? "Its licence"}: ranked on the research board, not the official one.`);
-// A method's apps on Hugging Face, as a button.
-const getApps = (method, cls = "btn primary") => {  // an app method's repository; an adapter's app, or its first configuration's
-  const repo = D.apps[method], own = configurations(method).map(([, m]) => appOf(m)).find(Boolean);
-  const url = repo ? `https://huggingface.co/${repo}` : own?.url;
-  return url ? `<a class="${cls}" href="${esc(url)}" rel="noopener">Get the app${repo ? "s" : ""}</a>` : "";
-};
+// A method's app on Hugging Face, as a button.
+const getApps = name => { const url = configurations(name).map(([, m]) => appOf(m)).find(Boolean)?.url;
+  return url ? `<a class="btn primary" href="${esc(url)}" rel="noopener">Get the app</a>` : ""; };
 const copyable = (text, shown = esc(text)) => `<div class="copyable"><pre>${shown}</pre><button class="chip copy" type="button" data-script>Copy</button></div>`;
 const scroll = (table, cls = "") => `<div class="scroll"><table${attrs({class: cls || null})}>${table}</table></div>`;
 // Names in a sentence: "A", "A and B", "A, B and C".
@@ -112,34 +107,35 @@ const thumb = (d, lazy = false) => { const task = SETS[d]?.task;
   return !D.thumbs.includes(d) ? "" : `<img class="face" src="thumbs/${esc(d)}.webp" width="512" height="512"${lazy ? ` loading="lazy"` : ""} alt="${esc(SETS[d].title)}: the `
     + `${task === "segmentation" ? "" : `${IMAGES[task][0]} `}image of its first test ${NOUN[task]}">`; };
 const likeness = (track, lazy) => thumb(TRACKS[track].datasets.find(x => D.thumbs.includes(x)), lazy);
-// A method's picture: a result as its app shows it (the app's preview.webp), of its first configuration that has one.
-const pictured = configs => configs.find(([, m]) => appOf(m)?.ref in D.previews) ?? [];
-const methodTags = name => { const m = METHODS[name]; return tag(TASKS[m.task ?? "registration"]) + tag(m.device.toUpperCase()) + byFidLab(name); };
+const methodTags = name => { const m = about(name), [, how] = named(name);
+  return tag(TASKS[m.task ?? "registration"]) + tag(m.device.toUpperCase()) + (how ? tag(how) : "") + byFidLab(name); };
 // A method's picture under a line the reader moves: a result as its app shows it on one side, what it was made from on
-// the other (preview_input.webp; the same result in grey for an app that carries one picture). The picture is that of
-// the first of `configs` that has one.
+// the other (preview_input.webp; the same result in grey for an app that carries one picture).
 const ACROSS = {registration: ["Aligned", "Before"], synthesis: ["Result", "Input"]};
-const scene = (name, configs, lazy = "") => { const [title, method] = pictured(configs);
-  if (!method) return "";
-  const ref = appOf(method).ref, src = `thumbs/${esc(ref.replace(":", "/"))}`, sides = D.previews[ref] && ACROSS[METHODS[name].task ?? "registration"];
-  return `<div class="scene${sides ? " both" : ""}"><span><img src="${src}.webp"${lazy} alt="${esc(title)}: one of its results"><img src="${src}${sides ? ".input" : ""}.webp"${lazy} alt="${sides ? "The same case, before" : ""}">`
+const scene = (name, lazy = "") => { const ref = D.known[name].app;
+  if (!(ref in D.previews)) return "";
+  const src = `thumbs/${esc(ref.replace(":", "/"))}`, sides = D.previews[ref] && ACROSS[about(name).task ?? "registration"];
+  return `<div class="scene${sides ? " both" : ""}"><span><img src="${src}.webp"${lazy} alt="${esc(named(name)[0])}: one of its results"><img src="${src}${sides ? ".input" : ""}.webp"${lazy} alt="${sides ? "The same case, before" : ""}">`
     + `${sides ? sides.map(side => `<b>${side}</b>`).join("") : ""}<input type="range" value="56" aria-label="Move the line across the picture"></span></div>`; };
 // How a method is run: its configurations to choose from and, for the one chosen, where to run it: in the browser with
 // KonfAI Edge, in a terminal, in Python, or in 3D Slicer with the SlicerKonfAI extension. Beside it, its picture. The
 // box stands first on the method's page; `over`, it is the window a card of the catalogue opens, under the method's
 // name and with a link to its page.
 const WHERE = {edge: "Browser", terminal: "Terminal", python: "Python", slicer: "3D Slicer"};
-const runBox = (name, config, way = "terminal", over = false) => {
-  const configs = configurations(name).filter(([, m]) => appOf(m)), [title, method] = configs.find(([, m]) => m === config) ?? configs[0] ?? [];
+const runBox = (name, config, way = "terminal", over = false, preset = "") => {
+  const configs = configurations(name).filter(([, m]) => appOf(m)), [, method] = configs.find(([, m]) => m === config) ?? configs[0] ?? [];
   if (!method) return `<section><h2>Run it</h2><p class="small">Its KonfAI app is not published yet.</p></section>`;
-  const info = METHODS[name], app = appOf(method), [repo, folder] = app.ref.split(":"), n = rankedSets(name);
-  const press = (key, value, text, more = "") => { const on = value === (key === "way" ? way : method);
+  const info = about(name), presets = saidBy(name).presets ?? {}, app = appOf(method, preset in presets ? preset : ""), [repo, folder] = app.ref.split(":"), n = rankedSets(name);
+  const press = (key, value, text, more = "") => { const on = value === {way, config: method, preset}[key];
     return `<button class="chip${on ? " on" : ""}" type="button" data-${key}="${esc(value)}" aria-pressed="${on}" data-script>${esc(text)}${more}</button>`; };
   const door = (text, href, go) => `<div class="to"><p>${text}</p><a class="btn primary" href="${esc(href)}" rel="noopener">${go}</a></div>`;
-  return `<section class="run" id="run" data-method="${esc(name)}" data-config="${esc(method)}" data-way="${esc(way)}">${scene(name, [[title, method], ...configs])}<div class="how">`
-    + (over ? `<div class="tags">${methodTags(name)}</div><h2 id="over-title" tabindex="-1" autofocus>${esc(info.title)}</h2><p>${esc(info.summary)}</p>`
+  return `<section class="run" id="run" data-method="${esc(name)}" data-config="${esc(method)}" data-way="${esc(way)}" data-preset="${esc(preset)}">${scene(name)}<div class="how">`
+    + (over ? `<div class="tags">${methodTags(name)}</div><h2 id="over-title" tabindex="-1" autofocus>${esc(named(name)[0])}</h2><p>${esc(info.summary)}</p>`
       : `<h2>Run it <span class="dim">With its KonfAI app, at the benchmark's settings.</span></h2>`)
     + (configs.length > 1 ? `<div class="picks" role="group" aria-label="${esc(info.variant ?? "Configuration")}">${configs.map(([text, m]) => press("config", m, text)).join("")}</div>` : "")
+    // the presets its app.json offers: ways to run the app, each a list of settings it applies
+    + (Object.keys(presets).length ? `<div class="picks" role="group" aria-label="Preset">${press("preset", "", "Default")}${Object.keys(presets).map(p => press("preset", p, p)).join("")}</div>`
+      + (presets[preset] ? `<p class="small">${esc(presets[preset])}</p>` : "") : "")
     + (over ? `<h3>Where do you want to run it?</h3>` : "")
     + `<div class="picks where" role="group" aria-label="Where to run it">${Object.entries(WHERE).map(([k, text]) => press("way", k, text, k === "edge" ? " <small>Soon</small>" : "")).join("")}</div>`
     + (way === "edge" ? door("KonfAI Edge runs the model in this browser, and your images stay on this machine.", `https://fideus-labs.github.io/KonfAI/edge.html?app=${encodeURIComponent(app.ref)}`, "Open it in KonfAI Edge")

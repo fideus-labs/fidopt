@@ -24,6 +24,8 @@ shows one.
 A dataset's thumbnail is <name>/thumb.webp beside its descriptor. Without one its card shows its modalities.
 A method's picture is the one its app carries of a result, <app>/preview.webp in the app's repository on Hugging Face,
 with the picture of what that result was made from where the app carries it too, <app>/preview_input.webp.
+The methods a reader sees are the KonfAI apps, one card a folder that holds its app.json: its name (display_name) and
+its presets are read there.
 """
 import datetime
 import hashlib
@@ -35,12 +37,13 @@ import re
 import shutil
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 from string import Template
 
 from . import __version__, published, tables, truth
 from .corpus import REPOSITORY, admitted, apart_reason, common, datasets, descriptor, folder, results, task, tracks
-from .run import APPS, applies, method_info, methods
+from .run import app, applies, method_info, methods
 
 ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr", "ssim", "seg_dice", "seg_hd95", "seconds", "labels_lost", "error",
        "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
@@ -211,12 +214,13 @@ def data() -> dict:
     boards = {name: dict(track) for name, track in tracks().items()}
     for name, track in boards.items():
         track["board"] = [{"method": method, **line} for method, line in tables.track(name)]
+    described = {m: {**info, "open": apart_reason(info) is None} for m in shown for info in [method_info(m)]}
     return finite({
         "version": __version__, "generated": datetime.date.today().isoformat(), "datasets": sets, "tracks": boards,
-        "methods": {m: {**info, "open": apart_reason(info) is None} for m in shown for info in [method_info(m)]},
+        "methods": described, "known": known(described),
         "machines": published.machines(),
         "screening": json.loads(common("screening.json").read_text()),
-        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "previews": {}, "apps": APPS, "scout": [],
+        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "previews": {}, "manifests": {}, "scout": [],
         "fidlab": fidlab()})
 
 
@@ -234,24 +238,27 @@ def said(pattern: str, page: str) -> str:
     return re.sub(r"<[^>]+>", "", found[1]).strip() if found else ""
 
 
-def repositories(methods: dict) -> list:
-    """The Hugging Face repositories of the methods' KonfAI apps, a method's own or a configuration's, each once."""
-    apps = [app for info in methods.values() for app in (info.get("app"), *(v.get("app") for v in (info.get("variants") or {}).values()))]
-    return sorted({app.split(":")[0] for app in apps if app})
+def repositories(cards: dict) -> list:
+    """The Hugging Face repositories of the cards' KonfAI apps, each once."""
+    return sorted({card["app"].split(":")[0] for card in cards.values() if card["app"]})
 
 
-def previews(methods: dict, out: Path) -> dict:
-    """The apps of the methods that carry a picture of a result, <app>/preview.webp in their repository
-    ("<repository>:<app>"), each picture copied to OUT/thumbs/<repository>/<app>.webp; and for each, whether it also
-    carries the picture of what that result was made from, <app>/preview_input.webp, copied to <app>.input.webp. A
-    repository that cannot be read is said and left out."""
-    found = {}
-    for repository in repositories(methods):
+def _read(cards: dict, patterns: list, what: str):
+    """(repository, its files that match) for each repository of the cards' apps. One that cannot be read is said and
+    left out: the network, offline without it in the cache, a repository this account cannot read."""
+    for repository in repositories(cards):
         try:
-            root = _snapshot(repository, ["*/preview.webp", "*/preview_input.webp"])
-        except Exception as error:  # the network, offline without it in the cache, a repository this account cannot read
-            print(f"fidopt: the pictures of the apps of {repository} could not be read ({type(error).__name__}): they are not shown.", file=sys.stderr)
-            continue
+            yield repository, _snapshot(repository, patterns)
+        except Exception as error:
+            print(f"fidopt: the {what} of the apps of {repository} could not be read ({type(error).__name__}): they are not shown.", file=sys.stderr)
+
+
+def previews(cards: dict, out: Path) -> dict:
+    """The apps that carry a picture of a result, <app>/preview.webp in their repository ("<repository>:<app>"), each
+    picture copied to OUT/thumbs/<repository>/<app>.webp; and for each, whether it also carries the picture of what
+    that result was made from, <app>/preview_input.webp, copied to <app>.input.webp."""
+    found = {}
+    for repository, root in _read(cards, ["*/preview.webp", "*/preview_input.webp"], "pictures"):
         for picture in sorted(root.glob("*/preview.webp")):
             (out / "thumbs" / repository).mkdir(parents=True, exist_ok=True)
             shutil.copyfile(picture, out / "thumbs" / repository / f"{picture.parent.name}.webp")
@@ -260,6 +267,40 @@ def previews(methods: dict, out: Path) -> dict:
                 shutil.copyfile(before, out / "thumbs" / repository / f"{picture.parent.name}.input.webp")
             found[f"{repository}:{picture.parent.name}"] = before.exists()
     return found
+
+
+def known(methods: dict) -> dict:
+    """The methods a reader knows, one a KonfAI app, a folder that holds its app.json: {address: {"app": the app
+    ("<repository>:<app>"), "runs": the configurations that run it}}. A configuration no app runs stays with its
+    method. A method that heads one card gives it its name; a card is named by its first configuration otherwise."""
+    cards = {}
+    for name, info in methods.items():
+        for key in ([] if info.get("variants_only") else [name]) + [f"{name}@{v}" for v in info.get("variants") or {}]:
+            ref = (app(key) or app(name) or [None])[0]
+            cards.setdefault(ref or name, {"app": ref, "runs": []})["runs"].append(key)
+    heads = Counter(card["runs"][0].partition("@")[0] for card in cards.values())
+    return {(name if heads[name] == 1 else card["runs"][0]): card for card in cards.values() for name in [card["runs"][0].partition("@")[0]]}
+
+
+def manifests(cards: dict) -> dict:
+    """What the app of each card says of itself in its app.json, {"<repository>:<app>": {"title": its display_name,
+    "presets": {name: description}}}: a card's name and the presets it offers are its app's. Where it is not read, the
+    card keeps the benchmark's words."""
+    found, shown = {}, {card["app"] for card in cards.values()}
+    for repository, root in _read(cards, ["*/app.json"], "app.json"):
+        for file in sorted(root.glob("*/app.json")):
+            if (ref := f"{repository}:{file.parent.name}") in shown:
+                said = json.loads(file.read_text())
+                found[ref] = {"title": said.get("display_name"), "presets": {k: v.get("description", "") for k, v in (said.get("presets") or {}).items()}}
+    return found
+
+
+def about(content: dict, key: str) -> dict:
+    """What a card of content["known"] says of itself: the words of the configuration it is named by over its method's,
+    under its app's own name where its app.json was read."""
+    name, _, variant = key.partition("@")
+    title = content["manifests"].get(content["known"][key]["app"], {}).get("title")
+    return {**content["methods"][name], **(content["methods"][name]["variants"][variant] if variant else {}), **({"title": title} if title else {})}
 
 
 def described(content: dict, route: str) -> dict | None:
@@ -272,7 +313,7 @@ def described(content: dict, route: str) -> dict | None:
         facts = {"@type": "Dataset", "name": d["title"], "description": d["description"], "isBasedOn": d["origin"],
                  "license": f"https://spdx.org/licenses/{spdx}.html" if single else {"@type": "CreativeWork", "name": d["licence"]}}
     elif kind == "method":
-        m = content["methods"][name]
+        m = about(content, name)
         facts = {"@type": "SoftwareApplication", "name": m["title"], "description": m["summary"], "softwareVersion": m["version"],
                  "license": {"@type": "CreativeWork", "name": m["licence"]}, "sameAs": m["source"], "citation": m["paper"]}
     else:
@@ -306,11 +347,11 @@ def listed(content: dict) -> list:
     ways to run a method, as index.html lists them where no script runs and llms.txt for agents."""
     run = [("konfai-apps", "https://pypi.org/project/konfai-apps/", "The command line that runs a method's KonfAI app: "
             "`pip install konfai-apps`, then the `konfai-apps infer` command on the method's page.")]
-    run += [(repo, f"https://huggingface.co/{repo}", "KonfAI apps of the methods here.") for repo in repositories(content["methods"])]
+    run += [(repo, f"https://huggingface.co/{repo}", "KonfAI apps of the methods here.") for repo in repositories(content["known"])]
     return [("The benchmark", [(title, route, what) for route, (title, what) in PLAIN.items()]), ("Run a method", run),
             ("Leaderboards", [(t["title"], f"{t.get('task') or 'registration'}/{k}", f"{(t.get('task') or 'registration').capitalize()} leaderboard.")
                               for k, t in content["tracks"].items()]),
-            ("Methods", [(m["title"], f"method/{k}", m["summary"]) for k, m in content["methods"].items()]),
+            ("Methods", [(m["title"], f"method/{k}", m["summary"]) for k in content["known"] for m in [about(content, k)]]),
             ("Datasets", [(d["title"], f"dataset/{k}", d["description"]) for k, d in content["datasets"].items()])]
 
 
@@ -351,7 +392,8 @@ def build(out: Path, assist: str | None = None) -> Path:
         if (found := folder(name) / "thumb.webp").exists():
             shutil.copyfile(found, out / "thumbs" / f"{name}.webp")  # its content: the cache's file is read-only, a build is run again
             content["thumbs"].append(name)
-    content["previews"] = previews(content["methods"], out)
+    content["previews"] = previews(content["known"], out)
+    content["manifests"] = manifests(content["known"])
     content["assist"] = assist  # the prompted method the host draws with on the workbench (assist.py), when it has one
     # the Hugging Face OAuth app a reader signs in with to open a correction as a pull request (web/scout.js): a client
     # id is public; without one, the page says how to open it on Hugging Face by hand

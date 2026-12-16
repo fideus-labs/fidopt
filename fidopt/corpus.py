@@ -407,7 +407,7 @@ class Case:
 
     @property
     def ignore(self) -> Path | None:
-        """A region a segmentation protocol takes out of both maps before scoring (HVSMR's vessel ends)."""
+        """A region a segmentation protocol takes out of both maps before scoring."""
         return self._optional(self.files["ignore"])
 
     @property

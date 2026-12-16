@@ -250,11 +250,11 @@ const readBy = (dataset, method, name) => (D.scout ?? []).filter(r => r.dataset 
 const readOn = (scope, method) => (D.scout ?? []).filter(r => scope.split("+").includes(r.dataset) && (!method || r.method === method));
 // What Scout made of a method's results there, under the method's name in a dataset's table: it opens the reports.
 const inspected = (scope, method) => { const read = readOn(scope, method), bad = read.filter(r => r.verdict === "defective").length;
-  return !read.length ? "" : `<a class="read${bad ? " found" : ""}" href="#/method/${esc(base(method))}/scout" title="KonfAI Scout, a vision model, read ${read.length} of its results here and calls ${bad} defective: read what it wrote">`
+  return !read.length ? "" : `<a class="read${bad ? " found" : ""}" href="#/method/${esc(known(method))}/scout" title="KonfAI Scout, a vision model, read ${read.length} of its results here and calls ${bad} defective: read what it wrote">`
     + `Scout ${bad ? `<b>${bad}</b> of ${read.length} defective` : `${read.length} read, none defective`}</a>`; };
 // The same, in a ranking: one quiet word beside the name, which opens what Scout wrote on the method.
 const scoutMark = (scope, method) => { const read = readOn(scope, method), bad = read.filter(r => r.verdict === "defective").length;
-  return !read.length ? "" : `<a class="read mark${bad ? " found" : ""}" href="#/method/${esc(base(method))}/scout" title="KonfAI Scout, a vision model, read ${read.length} of its results here and calls ${bad} defective">Scout</a>`; };
+  return !read.length ? "" : `<a class="read mark${bad ? " found" : ""}" href="#/method/${esc(known(method))}/scout" title="KonfAI Scout, a vision model, read ${read.length} of its results here and calls ${bad} defective">Scout</a>`; };
 const INSPECTED = `<p class="small"><b>Scout</b>, with a method's name: KonfAI Scout, a vision model, read its results here and wrote what it found. It opens what Scout wrote.</p>`;
 
 function resultsTable(name) {

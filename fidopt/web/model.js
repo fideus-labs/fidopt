@@ -15,7 +15,7 @@ const LINKS = {code: "https://github.com/fideus-labs/fidopt", data: "https://hug
 // public leaderboard comes before one shown apart.
 const TASKS = {registration: "Registration", segmentation: "Segmentation", synthesis: "Synthesis"};
 const taskOf = track => TRACKS[track].task ?? "registration";
-// A leaderboard is a part of its task's page: #/registration/lung-ct.
+// A leaderboard is a part of its task's page: #/TASK/TRACK.
 const trackLink = track => `#/${taskOf(track)}/${track}`;
 const openFirst = list => [...list].sort((a, b) => (SETS[b]?.admitted === true) - (SETS[a]?.admitted === true));
 for (const track of Object.values(TRACKS)) track.datasets = openFirst(track.datasets);
@@ -168,62 +168,70 @@ function leaderboard(datasets) {
   }).sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.method.localeCompare(b.method));
 }
 
-// A method's KonfAI app: its folder on Hugging Face, and what runs it on one case at the benchmark's settings, the
-// command for a terminal and the lines for Python: method.json's "app" ("{variant}" for a preset; "app": null where no
-// app runs that configuration) and "set", the --set it needs, a variant's own first; a runner's variant
-// (konfai_app@<App>) names an app of fidopt's repository.
-function appOf(method) {
-  const name = base(method), info = METHODS[name], variant = method.split("@")[1], v = variantOf(method) ?? {};
-  if (!info) return null;
-  let app = "app" in v ? v.app : D.apps[name] ? variant : info.app;
-  if (!app || (app.includes("{variant}") && !variant)) return null;
-  app = app.replace("{variant}", variant);
-  const ref = app.includes(":") ? app : `${D.apps[name]}:${app}`, [repo, folder] = ref.split(":");
+// A configuration's KonfAI app, the one of its card: its folder on Hugging Face, and what runs it on one case at the
+// benchmark's settings, the command for a terminal and the lines for Python, with the --set its method.json gives it
+// ("set", a variant's own first). `preset`: one of the app's own, run as <repository>:<app>#<preset>. None for a
+// configuration no app runs ("app": null).
+function appOf(method, preset = "") {
+  const info = METHODS[base(method)], v = variantOf(method) ?? {}, ref = D.known[CARD[method]]?.app;
+  if (!ref || v.app === null) return null;
+  const [repo, folder] = ref.split(":"), run = preset ? `${ref}#${preset}` : ref;
   // a setting the benchmark fills per pair ({fixed_modality}, {registration}) is left to the app's default
   const set = (v.set ?? info.set ?? []).filter(x => !x.includes("{")), gpu = (v.device ?? info.device) === "gpu";
   const files = (info.task ?? "registration") !== "registration" ? ["image.nii.gz"]
     : ["fixed.nii.gz", "moving.nii.gz", ...(set.includes("masks=true") ? ["fixed_mask.nii.gz", "moving_mask.nii.gz"] : [])];
   return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`,
-          command: `konfai-apps infer ${ref} ${files.map(f => `-i ${f}`).join(" ")} -o out${gpu ? " --gpu 0" : ""}${set.map(x => ` --set=${x}`).join("")}`,
-          python: `from pathlib import Path\nfrom konfai_apps import KonfAIApp\n\napp = KonfAIApp(\n    "${ref}",\n    download=False,\n    force_update=False,\n)\n`
+          command: `konfai-apps infer ${run} ${files.map(f => `-i ${f}`).join(" ")} -o out${gpu ? " --gpu 0" : ""}${set.map(x => ` --set=${x}`).join("")}`,
+          python: `from pathlib import Path\nfrom konfai_apps import KonfAIApp\n\napp = KonfAIApp(\n    "${run}",\n    download=False,\n    force_update=False,\n)\n`
             + `app.infer(\n    [${files.map(f => `[Path("${f}")]`).join(", ")}],\n    output=Path("out"),${gpu ? " gpu=[0]," : ""}`
             + `${set.length ? `\n    config_overrides=${JSON.stringify(set)},` : ""}\n)`};
 }
-// A method's runnable configurations: its own (unless only its variants run) and each variant, as [title, method].
-const configurations = name => [...(METHODS[name].variants_only ? [] : [[METHODS[name].title, name]]),
-  ...Object.entries(METHODS[name].variants ?? {}).map(([v, x]) => [x.title ?? v, `${name}@${v}`])];
+// Methods: "name" or "name@configuration".
+const base = method => method.split("@")[0];
+const variantOf = method => METHODS[base(method)]?.variants?.[method.split("@")[1]];
+// The methods a reader knows (D.known), one a KonfAI app, a folder that holds its app.json: {address: {app, runs: the
+// configurations that run that app}}. What its app.json says is the card's (D.manifests): its name and its presets.
+const KNOWN = Object.keys(D.known), CARD = Object.fromEntries(KNOWN.flatMap(card => D.known[card].runs.map(run => [run, card])));
+const known = method => CARD[method] ?? base(method);  // the card a line is a result of
+const saidBy = card => D.manifests[D.known[card]?.app] ?? {};
+// What a card says of itself: the words of the configuration it is named by over its method's, with the variants that
+// run its app.
+const about = card => { const [method, variant] = card.split("@"), info = METHODS[method];
+  return {...info, ...info.variants?.[variant], variants: Object.fromEntries(Object.entries(info.variants ?? {})
+    .filter(([v]) => v !== variant && D.known[card].runs.includes(`${method}@${v}`)))}; };
+// A card's runnable configurations, as [what sets it apart, method].
+const configurations = card => D.known[card].runs.map(run => [variantOf(run)?.title ?? METHODS[base(run)].title, run]);
 
 // The methods page's filters: each facet's options with what a method answers, a method without a restriction
 // answering every option. The sort: by name, or by the datasets it is ranked on under the board in force.
-const rankedSets = name => entered(Object.keys(SETS)).filter(d => SETS[d].board.some(l => base(l.method) === name && l.rank != null)).length;
+const rankedSets = name => entered(Object.keys(SETS)).filter(d => SETS[d].board.some(l => known(l.method) === name && l.rank != null)).length;
 const METHOD_FACETS = {
   task: {title: "Task", options: TASKS, of: m => [m.task ?? "registration"]},
   device: {title: "Runs on", options: {gpu: "GPU", cpu: "CPU"}, of: m => [m.device]},
   dimension: {title: "Images", options: {"3": "3D", "2": "2D"}, of: m => (m.dimensions ?? [3]).map(String)},
-  modality: {title: "Modalities", options: Object.fromEntries([...new Set(Object.values(METHODS).flatMap(m => m.modalities ?? []))].sort().map(x => [x, MODALITY[x] ?? x[0].toUpperCase() + x.slice(1)])),
+  modality: {title: "Modalities", options: Object.fromEntries([...new Set(KNOWN.flatMap(k => about(k).modalities ?? []))].sort().map(x => [x, MODALITY[x] ?? x[0].toUpperCase() + x.slice(1)])),
              of: m => m.modalities ?? Object.keys(METHOD_FACETS.modality.options)},
-  region: {title: "Region", options: Object.fromEntries([...new Set(Object.values(METHODS).flatMap(m => m.anatomy ?? []))].sort().map(x => [x, x[0].toUpperCase() + x.slice(1)])),
+  region: {title: "Region", options: Object.fromEntries([...new Set(KNOWN.flatMap(k => about(k).anatomy ?? []))].sort().map(x => [x, x[0].toUpperCase() + x.slice(1)])),
            of: m => m.anatomy ?? Object.keys(METHOD_FACETS.region.options)},
   licence: {title: "Licence", options: {open: "Open", other: "Other"}, of: m => [m.open ? "open" : "other"]},
 };
 const SORTS = {name: "Name", ranked: "Datasets ranked on"};
-const methodsMatching = choice => Object.keys(METHODS).filter(k => k !== "identity" && Object.entries(METHOD_FACETS)
-  .every(([f, facet]) => choice[f] === "all" || facet.of(METHODS[k], k).includes(choice[f])));
+const methodsMatching = choice => KNOWN.filter(k => Object.entries(METHOD_FACETS)
+  .every(([f, facet]) => choice[f] === "all" || facet.of(about(k), k).includes(choice[f])));
 
-// Methods: "name" or "name@configuration".
-const base = method => method.split("@")[0];
-const variantOf = method => METHODS[base(method)]?.variants?.[method.split("@")[1]];
-// What a method's variants are (method.json's "variant") where the method is only what runs them: a runner of apps,
-// a library of matchers. There the app, the matcher is the method a reader knows, and gives the name.
-const RUNNERS = new Set(["app", "matcher"]);
-function title(method, dataset) {
+// A method by its name and how it is run, [name, how]. Its app names it (app.json's display_name, whose words after
+// the last comma say how it is run: "…, KonfAI port"), with the configuration's own word where the app runs several;
+// the benchmark's words where the app.json was not read.
+function named(method, dataset) {
   // The reference: the zero field, within one modality the source as given; a segmentation has none, only its truth.
-  if (method === "identity") return {synthesis: "Source as given", segmentation: "No method"}[SETS[dataset]?.task] ?? "No registration";
-  const name = METHODS[base(method)]?.title ?? base(method);
-  if (!method.includes("@")) return name;
-  const variant = variantOf(method)?.title ?? method.split("@")[1];
-  return RUNNERS.has(METHODS[base(method)]?.variant) ? variant : `${name} · ${variant}`;
+  if (method === "identity") return [{synthesis: "Source as given", segmentation: "No method"}[SETS[dataset]?.task] ?? "No registration", ""];
+  const name = METHODS[base(method)]?.title ?? base(method), variant = method.includes("@") ? variantOf(method)?.title ?? method.split("@")[1] : "";
+  const card = known(method), app = saidBy(card).title;
+  if (!app) return [variant ? `${name} · ${variant}` : name, ""];
+  const cut = app.lastIndexOf(", "), called = cut < 0 ? app : app.slice(0, cut), how = cut < 0 ? "" : app.slice(cut + 2);
+  return method === card || D.known[card].runs.length < 2 ? [called, how] : [variant ? `${called} · ${variant}` : name, ""];
 }
+const title = (method, dataset) => named(method, dataset).filter(Boolean).join(", ");
 
 // A dataset's results.
 const zero = dataset => SETS[dataset].board.find(line => line.method === "identity");
