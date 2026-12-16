@@ -1,8 +1,8 @@
 """The benchmark as a static site: one page that shows everything, and its pages in plain HTML.
 
     fidopt site OUT      writes OUT/index.html, OUT/data.<hash>.json, OUT/app.<hash>.js, OUT/_headers, OUT/<route>/index.html,
-                         OUT/404.html, OUT/style.css, OUT/logo.svg, OUT/logo-dark.svg, OUT/robots.txt, OUT/sitemap.xml,
-                         OUT/llms.txt, OUT/thumbs/<dataset>.webp and OUT/thumbs/<repository>/<app>[.input].webp
+                         OUT/404.html, OUT/style.css, OUT/logo.svg, OUT/logo-light.svg, OUT/logo-dark.svg, OUT/robots.txt,
+                         OUT/sitemap.xml, OUT/llms.txt, OUT/thumbs/<dataset>.webp and OUT/thumbs/<repository>/<app>[.input].webp
 
 The page is the results, the dataset and method descriptors and the machines, read from Hugging Face
 (the corpus, the apps and the scores repositories) at generation time: it is regenerated, never edited. Its sources are in web/: index.html, style.css, and the scripts in
@@ -404,6 +404,6 @@ def build(out: Path, assist: str | None = None) -> Path:
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
     (out / "llms.txt").write_text(llms(content, sections))
     shutil.copy(WEB / "style.css", out / "style.css")
-    for logo in ("logo.svg", "logo-dark.svg"):
+    for logo in ("logo.svg", "logo-light.svg", "logo-dark.svg"):
         shutil.copy(REPOSITORY / "docs" / logo, out / logo)
     return out / "index.html"

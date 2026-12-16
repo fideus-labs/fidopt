@@ -72,7 +72,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .brand { display: inline-flex; padding-block: 8px; }
 .brand:hover { text-decoration: none; }
 .brand img { height: 36px; aspect-ratio: 509.5 / 192; flex: none; }  /* the logo's view box: its width is kept before it loads */
-/* the bar's logo follows the bar: logo-dark.svg on a dark bar, logo.svg on the light theme's */
+/* the bar's logo follows the bar: logo-dark.svg on a dark bar, logo-light.svg on the light theme's */
 .top .brand .on-light { display: none; }
 @media not (prefers-color-scheme: dark) {
   :root:not([data-theme="dark"]) .top .brand .on-dark { display: none; }
