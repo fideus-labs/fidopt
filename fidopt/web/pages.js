@@ -277,7 +277,6 @@ const pages = {
     enter(m.task ?? "registration");
     const lines = Object.keys(SETS).flatMap(d => [...new Set(SETS[d].board.filter(l => base(l.method) === name).map(l => l.method))].map(v => [d, lineOf(d, v)]));
     const task = m.task ?? "registration", reg = task === "registration";
-    const configs = configurations(name).map(([title, key]) => [title, key, appOf(key)]), apps = configs.filter(([, , x]) => x);
     // where it works: its place on each kind of problem, best first, the problems it is not ranked on yet last
     const where = [...MAIN, ...APART].flatMap(t => { const board = trackBoard(t), ranked = board.filter(l => l.rank != null);
       return board.filter(l => base(l.method) === name).map(l => [t, ranked, l, entered(TRACKS[t].datasets).length]); })
@@ -294,15 +293,11 @@ const pages = {
     return banner(`<a href="#/methods">Methods</a>`, esc(m.title), esc(m.summary),
         `<div class="chips">${m.by === "FidLab" ? `<span>by <b>${madeIn(name) ? `<a href="#/contribute/fidlab/${esc(madeIn(name).experiment)}">FidLab</a>` : "FidLab"}</b></span>` : ""}<span>${esc(TASKS[task])}</span><span>${esc(m.device.toUpperCase())}</span><span>version <b>${esc(m.version)}</b></span>`
         + `<span>${esc([m.anatomy?.join(", "), m.modalities?.join(", ").toUpperCase()].filter(Boolean).join(" · ") || "every dataset")}</span><span>${esc(m.licence)}</span></div>`
-        + `<div class="actions">${getApps(name)}${m.source ? `<a class="btn" href="${esc(m.source)}" rel="noopener">Source</a>` : ""}</div>${portrait(name)}`)
+        + `<div class="actions">${getApps(name)}${m.source ? `<a class="btn" href="${esc(m.source)}" rel="noopener">Source</a>` : ""}</div>`)
       + `<div class="wrap">
+      ${runBox(name)}
       <section><h2>On each dataset <span class="dim">Its place in each challenge it has results on, where a tie shows the places it could hold, and its score on the dataset's main measure.</span></h2>${standing.length ? scroll(`<thead><tr><th>Dataset</th>${m.variant ? `<th>${esc(m.variant)}</th>` : ""}<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`
         + `<th>Measure</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}<th class="n">Failed</th><th class="n">Time s</th></tr></thead><tbody>${standing.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>
-      <section><h2>Run it</h2>${apps.length ? `<p class="small">With its KonfAI app, at the benchmark's settings:</p>`
-        + (configs.length === 1 ? `${copyable(`pip install konfai-apps\n${apps[0][2].command}`)}<p class="small"><a href="${esc(apps[0][2].url)}" rel="noopener">The app on Hugging Face</a>: its model, its settings and how it is scored.</p>`
-          : `${copyable("pip install konfai-apps")}` + scroll(`<thead><tr><th>${esc(m.variant ?? "Configuration")}</th><th></th><th>Command</th></tr></thead><tbody>` + configs.map(([title, , x]) =>
-            `<tr><td class="name">${esc(title)}</td><td>${x ? `<a class="chip" href="${esc(x.url)}" rel="noopener">Get the app</a>` : ""}</td><td class="small">${x ? `<code>${esc(x.command)}</code>` : "No app for this configuration yet."}</td></tr>`).join("") + `</tbody>`))
-        : `<p class="small">Its KonfAI app is not published yet.</p>`}</section>
       ${where.length ? `<section><h2>Where it works</h2><p class="small">Its place on each kind of problem it has results on, among the methods ranked there. A method that leads one problem can trail another: read the one closest to yours.</p>`
         + scroll(`<thead><tr><th>Problem</th>${m.variant ? `<th>${esc(m.variant)}</th>` : ""}<th class="c">Place</th><th class="n">Ranked</th><th class="n">Datasets</th></tr></thead><tbody>`
           + where.map(([t, ranked, l, n]) => `<tr class="${l.rank == null ? "off" : ""}"><td class="name"><a href="${esc(trackLink(t))}">${esc(TRACKS[t].title)}</a></td>`

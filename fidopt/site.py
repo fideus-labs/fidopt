@@ -2,7 +2,7 @@
 
     fidopt site OUT      writes OUT/index.html, OUT/data.<hash>.json, OUT/app.<hash>.js, OUT/_headers, OUT/<route>/index.html,
                          OUT/404.html, OUT/style.css, OUT/logo.svg, OUT/logo-dark.svg, OUT/robots.txt, OUT/sitemap.xml,
-                         OUT/llms.txt, OUT/thumbs/<dataset>.webp and OUT/thumbs/<repository>/<app>.webp
+                         OUT/llms.txt, OUT/thumbs/<dataset>.webp and OUT/thumbs/<repository>/<app>[.input].webp
 
 The page is the results, the dataset and method descriptors and the machines, read from Hugging Face
 (the corpus, the apps and the scores repositories) at generation time: it is regenerated, never edited. Its sources are in web/: index.html, style.css, and the scripts in
@@ -22,7 +22,8 @@ its latest revision (a repository not made yet: nothing published). Contribute l
 shows one.
 
 A dataset's thumbnail is <name>/thumb.webp beside its descriptor. Without one its card shows its modalities.
-A method's picture is the one its app carries of a result, <app>/preview.webp in the app's repository on Hugging Face.
+A method's picture is the one its app carries of a result, <app>/preview.webp in the app's repository on Hugging Face,
+with the picture of what that result was made from where the app carries it too, <app>/preview_input.webp.
 """
 import datetime
 import hashlib
@@ -215,7 +216,7 @@ def data() -> dict:
         "methods": {m: {**info, "open": apart_reason(info) is None} for m in shown for info in [method_info(m)]},
         "machines": published.machines(),
         "screening": json.loads(common("screening.json").read_text()),
-        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "previews": [], "apps": APPS, "scout": [],
+        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "previews": {}, "apps": APPS, "scout": [],
         "fidlab": fidlab()})
 
 
@@ -239,21 +240,25 @@ def repositories(methods: dict) -> list:
     return sorted({app.split(":")[0] for app in apps if app})
 
 
-def previews(methods: dict, out: Path) -> list:
+def previews(methods: dict, out: Path) -> dict:
     """The apps of the methods that carry a picture of a result, <app>/preview.webp in their repository
-    ("<repository>:<app>"), each picture copied to OUT/thumbs/<repository>/<app>.webp. A repository that cannot be read
-    is said and left out."""
-    found = []
+    ("<repository>:<app>"), each picture copied to OUT/thumbs/<repository>/<app>.webp; and for each, whether it also
+    carries the picture of what that result was made from, <app>/preview_input.webp, copied to <app>.input.webp. A
+    repository that cannot be read is said and left out."""
+    found = {}
     for repository in repositories(methods):
         try:
-            root = _snapshot(repository, ["*/preview.webp"])
+            root = _snapshot(repository, ["*/preview.webp", "*/preview_input.webp"])
         except Exception as error:  # the network, offline without it in the cache, a repository this account cannot read
             print(f"fidopt: the pictures of the apps of {repository} could not be read ({type(error).__name__}): they are not shown.", file=sys.stderr)
             continue
         for picture in sorted(root.glob("*/preview.webp")):
             (out / "thumbs" / repository).mkdir(parents=True, exist_ok=True)
             shutil.copyfile(picture, out / "thumbs" / repository / f"{picture.parent.name}.webp")
-            found.append(f"{repository}:{picture.parent.name}")
+            before = picture.with_name("preview_input.webp")
+            if before.exists():
+                shutil.copyfile(before, out / "thumbs" / repository / f"{picture.parent.name}.input.webp")
+            found[f"{repository}:{picture.parent.name}"] = before.exists()
     return found
 
 

@@ -221,6 +221,18 @@ document.addEventListener("click", event => {
   else return;
   ticked(inTask);
 });
+// A method's run box: another configuration, another way to run it. Its picture stays as the reader left it, unless
+// the configuration chosen has another. The line over the picture follows the reader's hand.
+document.addEventListener("click", event => {
+  const pressed = event.target.closest(".run button:is([data-config], [data-way])");
+  if (!pressed) return;
+  const box = pressed.closest(".run"), key = "config" in pressed.dataset ? "config" : "way";
+  const next = document.createRange().createContextualFragment(runBox(box.dataset.method, pressed.dataset.config ?? box.dataset.config, pressed.dataset.way ?? box.dataset.way)).firstElementChild;
+  if (next.querySelector("img")?.src === box.querySelector("img")?.src) next.querySelector(".scene")?.replaceWith(box.querySelector(".scene"));
+  box.replaceWith(next);
+  next.querySelector(`button.on[data-${key}]`).focus();
+});
+document.addEventListener("input", event => { if (event.target.matches(".scene input")) event.target.parentElement.style.setProperty("--x", `${event.target.value}%`); });
 document.addEventListener("click", async event => {  // a command's Copy button
   const button = event.target.closest("button.copy");
   if (!button) return;
