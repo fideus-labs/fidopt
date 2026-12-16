@@ -2,7 +2,7 @@
 
     fidopt site OUT      writes OUT/index.html, OUT/data.<hash>.json, OUT/app.<hash>.js, OUT/_headers, OUT/<route>/index.html,
                          OUT/404.html, OUT/style.css, OUT/logo.svg, OUT/logo-dark.svg, OUT/robots.txt, OUT/sitemap.xml,
-                         OUT/llms.txt, and OUT/thumbs/<dataset>.webp
+                         OUT/llms.txt, OUT/thumbs/<dataset>.webp and OUT/thumbs/<repository>/<app>.webp
 
 The page is the results, the dataset and method descriptors and the machines, read from Hugging Face
 (the corpus, the apps and the scores repositories) at generation time: it is regenerated, never edited. Its sources are in web/: index.html, style.css, and the scripts in
@@ -22,6 +22,7 @@ its latest revision (a repository not made yet: nothing published). Contribute l
 shows one.
 
 A dataset's thumbnail is <name>/thumb.webp beside its descriptor. Without one its card shows its modalities.
+A method's picture is the one its app carries of a result, <app>/preview.webp in the app's repository on Hugging Face.
 """
 import datetime
 import hashlib
@@ -142,10 +143,11 @@ def volume(key: str, role: str) -> Path | None:
     return path if path and path.name.endswith((".nii", ".nii.gz")) and path.is_file() else None
 
 
-def _snapshot(repository: str) -> Path:
-    """The experiments of a FidLab repository at its latest revision, from the local cache once fetched."""
+def _snapshot(repository: str, patterns=("experiments/*.json", "experiments/*.md")) -> Path:
+    """Files of a repository at its latest revision (a FidLab repository's experiments, unless told), from the local
+    cache once fetched."""
     from huggingface_hub import snapshot_download
-    return Path(snapshot_download(repository, allow_patterns=["experiments/*.json", "experiments/*.md"]))
+    return Path(snapshot_download(repository, allow_patterns=list(patterns)))
 
 
 def fidlab() -> list:
@@ -213,7 +215,7 @@ def data() -> dict:
         "methods": {m: {**info, "open": apart_reason(info) is None} for m in shown for info in [method_info(m)]},
         "machines": published.machines(),
         "screening": json.loads(common("screening.json").read_text()),
-        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "apps": APPS, "scout": [],
+        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "previews": [], "apps": APPS, "scout": [],
         "fidlab": fidlab()})
 
 
@@ -235,6 +237,24 @@ def repositories(methods: dict) -> list:
     """The Hugging Face repositories of the methods' KonfAI apps, a method's own or a configuration's, each once."""
     apps = [app for info in methods.values() for app in (info.get("app"), *(v.get("app") for v in (info.get("variants") or {}).values()))]
     return sorted({app.split(":")[0] for app in apps if app})
+
+
+def previews(methods: dict, out: Path) -> list:
+    """The apps of the methods that carry a picture of a result, <app>/preview.webp in their repository
+    ("<repository>:<app>"), each picture copied to OUT/thumbs/<repository>/<app>.webp. A repository that cannot be read
+    is said and left out."""
+    found = []
+    for repository in repositories(methods):
+        try:
+            root = _snapshot(repository, ["*/preview.webp"])
+        except Exception as error:  # the network, offline without it in the cache, a repository this account cannot read
+            print(f"fidopt: the pictures of the apps of {repository} could not be read ({type(error).__name__}): they are not shown.", file=sys.stderr)
+            continue
+        for picture in sorted(root.glob("*/preview.webp")):
+            (out / "thumbs" / repository).mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(picture, out / "thumbs" / repository / f"{picture.parent.name}.webp")
+            found.append(f"{repository}:{picture.parent.name}")
+    return found
 
 
 def described(content: dict, route: str) -> dict | None:
@@ -324,8 +344,9 @@ def build(out: Path, assist: str | None = None) -> Path:
     (out / "thumbs").mkdir(exist_ok=True)
     for name in content["datasets"]:
         if (found := folder(name) / "thumb.webp").exists():
-            shutil.copy(found, out / "thumbs" / f"{name}.webp")
+            shutil.copyfile(found, out / "thumbs" / f"{name}.webp")  # its content: the cache's file is read-only, a build is run again
             content["thumbs"].append(name)
+    content["previews"] = previews(content["methods"], out)
     content["assist"] = assist  # the prompted method the host draws with on the workbench (assist.py), when it has one
     # the Hugging Face OAuth app a reader signs in with to open a correction as a pull request (web/scout.js): a client
     # id is public; without one, the page says how to open it on Hugging Face by hand

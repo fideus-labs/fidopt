@@ -61,8 +61,7 @@ keeps it the same for everyone.
   (PROTOCOL.md says where it differs) and checked against their zero-displacement submission. You never reimplement a
   metric.
 - **Baselines at their best.** Each baseline is a KonfAI app at a pinned version, held to its authors' own results and
-  compared line by line with its official configuration, and we tell you where a published setting could not be
-  reproduced. Authors are invited to check how their method runs.
+  compared line by line with its official configuration. Authors are invited to check how their method runs.
 - **A test apart, an open development set.** Development cases come with their truth, to iterate on as often as you
   like. The test cases and their truth are published with the corpus, as most providers publish theirs: keeping a
   method off the test cases is, as on any public dataset, its authors' part.

@@ -2219,6 +2219,7 @@ def test_every_address_the_sitemap_names_is_a_page_the_site_writes_and_links(mon
     from fidopt import site
     sample_hub(monkeypatch, tmp_path / "hub")
     monkeypatch.setattr(site, "fidlab", lambda: [])  # none of FidLab's: the hub is never read
+    monkeypatch.setattr(site, "previews", lambda methods, out: [])  # nor the apps' pictures
     out = tmp_path / "site"
     site.build(out)
     assert f"Sitemap: {site.SITE}sitemap.xml" in (out / "robots.txt").read_text().splitlines()
@@ -2328,3 +2329,31 @@ def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(mo
     monkeypatch.setattr(sys, "argv", ["fidopt", "run", "silent", "Any", "--machine", "m"])
     with pytest.raises(SystemExit, match="trained_on"):
         cli.main()
+
+
+def test_a_revision_of_the_corpus_is_listed_once(tmp_path, monkeypatch):
+    """The corpus is read at every command: a revision fetched whole is not listed again, a request a folder; one that
+    could not be listed whole is, the next time."""
+    import huggingface_hub
+    from huggingface_hub import HfApi
+    from huggingface_hub.hf_api import RepoFile
+    from fidopt import corpus
+    snapshot, listed = tmp_path / "snapshots" / "r1", []
+
+    def download(repo, path, repo_type, revision=None):
+        (snapshot / path).parent.mkdir(parents=True, exist_ok=True)
+        (snapshot / path).touch()
+        return str(snapshot / path)
+
+    def tree(self, repo, path, repo_type, revision):
+        listed.append(path)
+        if path == "broken":
+            raise OSError("offline")
+        return [RepoFile(path="D/dataset.json", size=1, oid="0")] if path is None else []
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", download)
+    monkeypatch.setattr(HfApi, "list_repo_tree", tree)
+    assert corpus._fetch("me/corpus") == snapshot and (snapshot / "D" / "dataset.json").exists() and listed == [None]
+    assert corpus._fetch("me/corpus") == snapshot and listed == [None]
+    (snapshot / ".fetched").unlink()
+    monkeypatch.setattr(HfApi, "list_repo_tree", lambda self, repo, path, repo_type, revision: tree(self, repo, "broken", repo_type, revision))
+    assert corpus._fetch("me/corpus") == snapshot and not (snapshot / ".fetched").exists()

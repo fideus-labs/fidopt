@@ -189,7 +189,6 @@ function appOf(method) {
 // A method's runnable configurations: its own (unless only its variants run) and each variant, as [title, method].
 const configurations = name => [...(METHODS[name].variants_only ? [] : [[METHODS[name].title, name]]),
   ...Object.entries(METHODS[name].variants ?? {}).map(([v, x]) => [x.title ?? v, `${name}@${v}`])];
-const hasApp = name => configurations(name).some(([, m]) => appOf(m));
 
 // The methods page's filters: each facet's options with what a method answers, a method without a restriction
 // answering every option. The sort: by name, or by the datasets it is ranked on under the board in force.
@@ -197,7 +196,6 @@ const rankedSets = name => entered(Object.keys(SETS)).filter(d => SETS[d].board.
 const METHOD_FACETS = {
   task: {title: "Task", options: TASKS, of: m => [m.task ?? "registration"]},
   device: {title: "Runs on", options: {gpu: "GPU", cpu: "CPU"}, of: m => [m.device]},
-  kind: {title: "Kind", options: {app: "KonfAI app", none: "No app yet"}, of: (m, k) => [hasApp(k) ? "app" : "none"]},
   dimension: {title: "Images", options: {"3": "3D", "2": "2D"}, of: m => (m.dimensions ?? [3]).map(String)},
   modality: {title: "Modalities", options: Object.fromEntries([...new Set(Object.values(METHODS).flatMap(m => m.modalities ?? []))].sort().map(x => [x, MODALITY[x] ?? x[0].toUpperCase() + x.slice(1)])),
              of: m => m.modalities ?? Object.keys(METHOD_FACETS.modality.options)},

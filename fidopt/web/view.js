@@ -32,10 +32,10 @@ const pos = (p, text = p) => p == null ? "" : `<span class="pos p${Math.min(p, 4
 const apart = dataset => SETS[dataset].admitted ? ""
   : tag(RESEARCH ? SETS[dataset].use ?? "restricted" : "research only", "warn", `${SETS[dataset].licence ?? "Its licence"}: ranked on the research board, not the official one.`);
 // A method's apps on Hugging Face, as a button.
-const getApps = method => {  // an app method's repository; an adapter's app, or its first configuration's
+const getApps = (method, cls = "btn primary") => {  // an app method's repository; an adapter's app, or its first configuration's
   const repo = D.apps[method], own = configurations(method).map(([, m]) => appOf(m)).find(Boolean);
   const url = repo ? `https://huggingface.co/${repo}` : own?.url;
-  return url ? `<a class="btn primary" href="${esc(url)}" rel="noopener">Get the app${repo ? "s" : ""}</a>` : "";
+  return url ? `<a class="${cls}" href="${esc(url)}" rel="noopener">Get the app${repo ? "s" : ""}</a>` : "";
 };
 const copyable = text => `<div class="copyable"><pre>${esc(text)}</pre><button class="chip copy" type="button">Copy</button></div>`;
 const scroll = (table, cls = "") => `<div class="scroll"><table${attrs({class: cls || null})}>${table}</table></div>`;
@@ -112,6 +112,9 @@ const thumb = (d, lazy = false) => { const task = SETS[d]?.task;
   return !D.thumbs.includes(d) ? "" : `<img class="face" src="thumbs/${esc(d)}.webp" width="512" height="512"${lazy ? ` loading="lazy"` : ""} alt="${esc(SETS[d].title)}: the `
     + `${task === "segmentation" ? "" : `${IMAGES[task][0]} `}image of its first test ${NOUN[task]}">`; };
 const likeness = (track, lazy) => thumb(TRACKS[track].datasets.find(x => D.thumbs.includes(x)), lazy);
+// A method's picture: a result as its app shows it (the app's preview.webp), of its first configuration that has one.
+const portrait = (name, lazy = false) => { const [title, method] = configurations(name).find(([, m]) => D.previews.includes(appOf(m)?.ref)) ?? [];
+  return !method ? "" : `<img class="face app" src="thumbs/${esc(appOf(method).ref.replace(":", "/"))}.webp"${lazy ? ` loading="lazy"` : ""} alt="${esc(title)}: one of its results">`; };
 // What a dataset is, in a line: its cases, its modalities, its region.
 const kind = d => `${noun(d, SETS[d].cases.length)} · ${esc(SETS[d].modalities.map(m => MODALITY[m] ?? m).join(" – "))} · ${esc(SETS[d].anatomy)}`;
 const setCard = dataset => { const set = SETS[dataset]; return `<a class="shot" href="#/dataset/${esc(dataset)}" data-find="${esc(`${dataset} ${set.title} ${set.anatomy} ${set.modalities.join(" ")}`.toLowerCase())}">`

@@ -59,12 +59,16 @@ CASES = {"development", "test", "examples"}
 
 def _fetch(repo: str) -> Path:
     """The repository at its last revision, all but its cases: each folder listed on its own (the cases are most of
-    its files, a listing of the whole tree takes minutes), each file downloaded once a revision."""
+    its files, a listing of the whole tree takes minutes), each file downloaded once a revision. A revision is listed
+    once: fetched whole, it is marked so (``.fetched`` in its folder), and the hub is asked for the revision only."""
     from concurrent.futures import ThreadPoolExecutor
 
     from huggingface_hub import HfApi, hf_hub_download
     from huggingface_hub.hf_api import RepoFolder
     first = Path(hf_hub_download(repo, ".gitattributes", repo_type="dataset"))  # the revision, or the cached one offline
+    whole = first.parent / ".fetched"
+    if whole.exists():
+        return first.parent
     api, revision, files, todo = HfApi(), first.parent.name, [], [None]
     try:
         with ThreadPoolExecutor(16) as pool:
@@ -74,6 +78,7 @@ def _fetch(repo: str) -> Path:
                 files += [e.path for e in found if not isinstance(e, RepoFolder)]
                 todo = [e.path for e in found if isinstance(e, RepoFolder) and Path(e.path).name not in CASES]
             list(pool.map(lambda path: hf_hub_download(repo, path, repo_type="dataset", revision=revision), files))
+        whole.touch()
     except OSError as error:  # offline: what was fetched before
         print(f"fidopt: {repo} not updated ({type(error).__name__}): its last copy is read", file=sys.stderr)
     return first.parent

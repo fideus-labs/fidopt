@@ -271,9 +271,7 @@ reading of the real image.
 
 **Parity with Learn2Reg.** `fidopt table --parity` compares the zero field on each dataset taken from the challenge
 with the organisers' own zero-displacement submission (`<name>/official_zero.json` in the dataset's folder). Every
-listed metric matches within 1e-4 but HD95, which KonfAI computes its own way (above) and the check leaves out. Where
-the challenge scores a truth it did not release, its leaderboard cannot be fully reproduced from public data, and the
-dataset's descriptor says what is missing.
+listed metric matches within 1e-4 but HD95, which KonfAI computes its own way (above) and the check leaves out.
 
 **Next to the challenge's table.** `<name>/published.json`, in the dataset's folder, holds the rows the organisers
 published, with their source. They come from the hidden test set, not the validation pairs scored here, and from entries tuned on the
