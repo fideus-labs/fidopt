@@ -52,13 +52,12 @@ downsampled block by block, their axes the world axes.
 **The split.** A dataset's test cases are 10% of its independent subjects, at least 10 and at most 30, drawn by
 sorting the eligible cases on `sha256("<seed>:<dataset>:<case>")` and taking the first ones from each stratum in
 proportion (`"draw"` in the descriptor; `fidopt draw` reproduces it). When the provider releases a test split with its
-truth, that split is taken whole, even past 30 (each `L2R_*` dataset holds all of its task's validation pairs). The
+truth, that split is taken whole, even past 30 (a challenge's validation pairs, for one). The
 development cases are 10% of what is left, 10 to 30: the last ones of the same seeded order, or the provider's
 training split. Cases left out of a pool are named in the draw's `held_out`, so the draw stays reproducible. A dataset
-whose split grew kept the cases drawn first. Six datasets hold the cases drawn as a fixed list, their strata,
-replayed, no longer giving them back (AutoPETCT, AutoPSMA, MultimodalHC_MRCT, MultimodalHC_PETCT_Syn, PigCardiacCT,
-VerSe): their descriptors keep the draw's seed and count without its strata. Where subjects must be paired
-(Mindboggle-101, AFIDs), they are sorted the same way and paired two by two. Development checksums are recorded too
+whose split grew kept the cases drawn first. A dataset whose strata, replayed, no longer give its cases back holds
+them as a fixed list: its descriptor keeps the draw's seed and count without its strata. Where subjects must be
+paired, they are sorted the same way and paired two by two. Development checksums are recorded too
 (`checksums_development.json`), and `fidopt tune` compares settings on them across a family of datasets
 (the datasets whose descriptor names it, `"family"`).
 
@@ -72,20 +71,19 @@ only, so that none is tuned on by accident, and an agent that follows fidopt's s
 
 **No image twice.** No subject is in two datasets, across all three tasks, nor in both the test and development cases
 of one. When another task needs the same images, the dataset is derived (`"from"`) instead of copied: it takes its
-source's cases and split. One overlap is kept on purpose: the ten `L2R_NLST` pairs are also in `Lung250M`, on another
-grid and with manual landmarks; the lung track ranks on `Lung250M`, and `L2R_NLST` stays in the Learn2Reg track next
-to the challenge's own table.
+source's cases and split. An overlap kept on purpose, such as a challenge's pairs kept beside the dataset they were
+taken from, is named in the descriptor (`"copy_of"`), and a track ranks one of the two only.
 
 **Where the truth comes from** is in each descriptor (`"truth"`), graded `expert`, `semi-automatic`, `automatic`,
 `synthetic` or `provider`, with its limits. The corpus says who made a truth and what it does not measure, but never
 publishes what would let a method learn it (the generator of a synthetic deformation). When reading a leaderboard:
 
-- Labels from a segmentation network are not manual annotations. Where a dataset also has landmarks placed by people
-  (POPI, Lung-DIR-QA), its label metrics are `unranked`: shown, not used to rank.
-- The DIR-QA landmarks were found by a program, carried to the other image by a registration and checked by people
-  (`semi-automatic`): methods close to that registration may be favoured.
-- Automatic keypoints are not a truth (`L2R_NLST`). When a metric is a method's own output, the scores' `notes.json`
-  takes it out of that method's line.
+- Labels from a segmentation network are not manual annotations. Where a dataset also has landmarks placed by
+  people, its label metrics are `unranked`: shown, not used to rank.
+- Landmarks found by a program, carried to the other image by a registration and checked by people are
+  `semi-automatic`: methods close to that registration may be favoured.
+- Automatic keypoints are not a truth. When a metric is a method's own output, the scores' `notes.json` takes it out
+  of that method's line.
 
 **What a main leaderboard needs.** The truth is made or checked by people on both images (`expert` or
 `semi-automatic`), dense enough to separate methods (a median of ten landmark pairs a case, or labels covering the
@@ -95,8 +93,7 @@ A dataset that misses a check is ranked apart, never dropped: the corpus makes i
 - Labels from a public segmentation network run on the images: graded `automatic`. Those the corpus makes itself
   (`tools/segment.py` of the corpus) are, for the development cases, the maps of the network's KonfAI port, checked by the voxel
   count of each label within 2% and not by their bytes, since the port does not give the same bytes on every
-  machine. The test cases' maps were made earlier by the authors' own tools (by the port already for the SynthRAD
-  sets) and are kept as recorded until they are made again with the port, the rows on them scored again.
+  machine. The test cases' maps were made earlier by the authors' own tools and are kept as recorded until they are made again with the port, the rows on them scored again.
 - A known deformation (`"warp"`) for two images aligned by construction, such as two contrasts of one session: the
   moving side goes through a smooth, one-to-one deformation drawn from the case's seed, the same at every build;
   labels follow it and landmark pairs are drawn inside the body. The truth is exact but the deformation is ours: graded `synthetic`. How it is drawn is
@@ -116,15 +113,14 @@ an affine: every deformation, breathing included, is left to the methods.
 
 **The least start that works, from the intensities** (`"alignment"` in the descriptor):
 
-- as delivered (`"aligned": true`), when the images already sit together: the Learn2Reg tasks and the SynthRAD sets
-  among them;
+- as delivered (`"aligned": true`), when the images already sit together;
 - `"image-centres"`, the two images' centres put together, nothing optimised: ultrasound, or images centred on their
   organ by their acquisition;
 - `"elastix-translation"`;
 - `"elastix-rigid"`, only when a rotation is needed; `-centred` when one image is a part cut out of the other,
-  `-oriented` for two specimens in arbitrary orientation (`OpenEar`: run from each of the 24 axis-aligned rotations,
-  the run kept whose densest tenth of each body overlaps most);
-- `"ants"`, ANTs' rigid stage on mutual information (`PelvisLandmarksMRCT`).
+  `-oriented` for two specimens in arbitrary orientation (run from each of the 24 axis-aligned rotations, the run
+  kept whose densest tenth of each body overlaps most);
+- `"ants"`, ANTs' rigid stage on mutual information, where it is the provider's own start.
 
 elastix runs on Mattes mutual information inside each image's body (above -500 HU for a CT, above half of Otsu's
 threshold otherwise), from a few starts (the bodies' centres of mass, the images' centres, the ends of the bodies, the
@@ -145,10 +141,9 @@ used only there, and the pair says so: `<name>/alignment/checked.json` gives eac
 distances, which start was kept and its transform, and `fidopt table` counts the starts redone from the truth. A pair
 with fewer points is not checked: one or two points cannot tell a failed start from the deformation itself.
 
-Two datasets differ, and say why in their descriptor: `PelvisLandmarksMRCT` keeps the provider's ANTs rigid
-start, and `SpineUSCT` is a rigid task (`"registration": "rigid"`):
-spine phantoms whose CT and ultrasound do not overlap as delivered, so aligning them would leave nothing to measure;
-only methods that can run a rigid stage alone are run, in a track of its own.
+A dataset may be a rigid task instead (`"registration": "rigid"`): its images do not overlap as delivered, so
+aligning them would leave nothing to measure. Only methods that can run a rigid stage alone are run on it, in a track
+of its own.
 
 **Frames and headers.** Where a provider's files carry a wrong header or an intensity offset, `prepare.py` fixes it
 and says so.
@@ -163,8 +158,8 @@ axes, such that the fixed point `x` matches `x + u(x)` in the moving image.
 On a large dataset a method reads the level of the images it can hold and returns its field on a grid of its choice,
 coarser, along the fixed image's axes, that covers the fixed image: every fixed voxel centre has a nearest voxel in the
 field. A method that reads no OME-Zarr is given each image and mask at its finest level within the method's
-`"max_voxels"` (2^24 voxels unless its `method.json` says otherwise) and `"max_side"` (NiftyReg smooths no axis longer
-than 2048 voxels), as NIfTI, and returns its field on that level's grid. The zero field is on the coarsest level.
+`"max_voxels"` (2^24 voxels unless its `method.json` says otherwise) and `"max_side"` (the longest axis its tool
+takes), as NIfTI, and returns its field on that level's grid. The zero field is on the coarsest level.
 
 A wrong sign or axis order gives a plausible wrong score, so the convention is checked for every method:
 
@@ -175,8 +170,7 @@ A wrong sign or axis order gives a plausible wrong score, so the convention is c
   pixel, on a grid of 0.7 by 2.5 mm whose index axes are turned by 215 degrees: the method's conversion to one value
   a pixel, where it makes one, is checked with it.
 - `fidopt check <method> --on <dataset> <case>` uses the real scorer on a corpus case: only the field as written
-  may beat the zero field. This is the check for networks trained on anatomy. uniGradICON and multiGradICON pass the
-  synthetic check on one grid only, since they read each image in its own voxel frame.
+  may beat the zero field. This is the check for networks trained on anatomy.
 
 ## 3. Scoring
 
@@ -264,15 +258,16 @@ for a failed case: the line is incomplete, shown and not ranked, until the case 
 `identity`, the source as given in its own units (of a source of several sequences, the first), is the floor a method
 has to beat, across modalities too: a CBCT as it is against its CT, an MR against a CT. Unlike the zero field, it is
 ranked. A dataset whose target is a CT may ask
-for the anatomy kept (`truth.geometry`): TotalSegmentator's KonfAI port segments the synthetic and the real image,
+for the anatomy kept (`truth.geometry`): the segmentation app that `evaluation/synthesis.yml` names segments the
+synthetic and the real image,
 and the Dice and HD95 of its structures are shown beside the line, never ranked, the reference being a program's
 reading of the real image.
 
-**Parity with Learn2Reg.** `fidopt table --parity` compares the zero field on each `L2R_*` dataset with the
-organisers' own zero-displacement submission (`<name>/official_zero.json` in the dataset's folder). Every listed metric matches
-within 1e-4 but HD95, which KonfAI computes its own way (above) and the check leaves out. Two leaderboards cannot be
-fully reproduced from public data, as their descriptors state: ThoraxCBCT scores 15 labels, of which 13 are public,
-and NLST scores landmarks that were not released (the public keypoint TRE is reproduced).
+**Parity with Learn2Reg.** `fidopt table --parity` compares the zero field on each dataset taken from the challenge
+with the organisers' own zero-displacement submission (`<name>/official_zero.json` in the dataset's folder). Every
+listed metric matches within 1e-4 but HD95, which KonfAI computes its own way (above) and the check leaves out. Where
+the challenge scores a truth it did not release, its leaderboard cannot be fully reproduced from public data, and the
+dataset's descriptor says what is missing.
 
 **Next to the challenge's table.** `<name>/published.json`, in the dataset's folder, holds the rows the organisers
 published, with their source. They come from the hidden test set, not the validation pairs scored here, and from entries tuned on the
@@ -284,7 +279,7 @@ task. The website shows them under the leaderboard as the level of the challenge
 setting at its authors' default: a port of the method to KonfAI, or, for a tool that cannot be ported, an app that
 calls it. The port comes first: its results are compared with those of the authors' own code, at the same version and
 settings, and the method joins once they agree within that code's run-to-run spread. From then on the app is the
-method. A protocol the authors document for one modality or anatomy is a method of its own (`unigradicon_lungmask`).
+method. A protocol the authors document for one modality or anatomy is a method of its own.
 
 **Two tiers.** Tier 1 compares each tool's defaults. Tier 2 holds settings chosen for a task, by a challenge's
 organisers, by the authors for their entry, or by anyone who names the cases they tuned on. A tier 2 line is a
@@ -292,113 +287,24 @@ variant (`<method>@<configuration>`, declared in `method.json` with its datasets
 datasets' leaderboards and never ranked with tier 1. A variant tuned on a dataset's test cases is not shown on that
 dataset.
 
-**Deformable stage only, from the same alignment.** Since every pair is aligned (section 1), no tool runs its own
-rigid or affine stage: ANTs runs SyN alone, NiftyReg runs `reg_f3d` alone, deeds runs `deedsBCV` alone, as the
-literature runs them on aligned pairs. The IMPACT-Reg 1.8.7 rows are the one exception: each preset ran as shipped,
-and `FireANTs_SyN` and `Generic_Rigid_BSpline` kept their linear stages. The next presets are deformable only.
+**Deformable stage only, from the same alignment.** Since every pair is aligned (section 1), no method runs its own
+rigid or affine stage: each runs its deformable stage alone, as the literature runs it on aligned pairs.
 
 **Same inputs.** The pair, the modality of each image (`ct`, `cbct`, `mr`, `us`) and the dataset's masks. A method
 is not run on a modality it does not take (`"modalities"` in `method.json`), nor on a 2D dataset unless it names 2D in
-`"dimensions"`. A 2D colour image is given as it is: a method whose tool reads one value a pixel converts it (ANTs
-and Demons take the mean of its components), one whose tool reads several passes them on (greedy weighs the components
-itself, NiftyReg registers them as the channels of one image), and its description says so.
+`"dimensions"`. A 2D colour image is given as it is: a method whose tool reads one value a pixel converts it, one
+whose tool reads several passes them on, and its description says so.
 
 **One job at a time.** A GPU method runs alone on its GPU; CPU methods run on a stated number of threads
 (its card, `<machine>/machine.json` of the scores). A machine's rows are written to its folder of `results/`, named
 by `--machine`, else `$FIDOPT_MACHINE`, else the hostname. A method that runs out of
-GPU memory fails the case, never falls back to the CPU; the voxel budgets of corrField, ConvexAdam and anatomix
-(below) are sized for 24 GB GPUs.
+GPU memory fails the case, never falls back to the CPU.
 
-### Each baseline against its official configuration
-
-Each baseline was compared with the published script, not with a description of it.
-
-| method | official reference | what runs here | |
-|---|---|---|---|
-| `ants` | the Learn2Reg 2024 organisers' LUMIR baseline, `ants.registration(..., 'antsRegistrationSyN[so]')` ([script](https://github.com/JHU-MedImage-Reg/LUMIR_L2R/tree/main/SyN%20(ATNs))) | the `antsRegistration` command ANTsPy builds for it | the same since 2026-10-09; earlier rows ran `antsRegistrationSyN.sh -t so`, equal within ANTs' run-to-run spread |
-| `unigradicon`, `multigradicon` | the authors' `unigradicon-register` with its defaults | the same command | the same |
-| `anatomix_convexadam` | the commands of the authors' README | the same settings | the same |
-| `corrfield` | the Learn2Reg organisers' NLST baseline ([script](https://github.com/MDL-UzL/L2R/tree/main/examples/basic_docker_examples/corrfield)) | the Lung250M-4B authors' copy with its defaults: MIND sigma 1 instead of 0.8, stages added where the organisers compose them | close; `corrfield@l2r` is the organisers' copy, called as their script calls it |
-| `convexadam_mind` | one script per task in the authors' repository, their Learn2Reg entries | the repository's generic defaults | different; `convexadam_mind@l2r2021-lungct` is their LungCT entry |
-| `deeds` | `-G 6x5x4x3x2 -L 6x5x4x3x2 -Q 5x4x3x2x1` on LUMIR, a task not in this corpus; the ThoraxCBCT settings are not published | the tool's defaults, `8x7x6x5x4` | different |
-| `niftyreg` | the organisers describe MIND with bending and Jacobian penalties and fewer levels, without values | `reg_f3d` defaults: NMI, no Jacobian penalty | different, not reproducible from what is published |
-
-Where the official settings are published, the benchmark gives the challenge's numbers. On the three Learn2Reg
-LungCT validation pairs:
-
-| line | landmark error | SDlogJ in the lungs | the challenge's row, on its test set |
-|---|---|---|---|
-| `convexadam_mind`, defaults | 3.68 mm | 0.086 | |
-| `convexadam_mind@l2r2021-lungct` | 2.01 mm | 0.065 | ConvexAdam 1.79 mm, 0.06 |
-| `corrfield`, defaults | 2.14 mm | 0.056 | corrField 1.75 mm, 0.05 |
-| `corrfield@l2r` | 2.12 mm | 0.055 | |
-
-The validation pairs start further apart than the test pairs (14.6 mm against 10.2). On the NLST validation pairs,
-`corrfield@l2r` lands on the task's public keypoints within 0.006 mm: those keypoints are that baseline's own output,
-which is why no TRE on them counts for corrField (`notes.json` of the scores).
-
-Not reproduced: the ConvexAdam entries on OASIS, Hippocampus and AbdomenCTCT register the output of segmentation
-networks trained on the task's labels, which are not published, and its AbdomenMRCT script runs on the authors' own
-cropped and resized images. The organisers' NiftyReg and deeds settings would have to be asked for.
-
-### The methods
-
-| method | version | device | similarity | settings |
-|---|---|---|---|---|
-| `ants` | ANTs 2.6.5 release binaries | CPU | CC radius 2 | the Learn2Reg organisers' `antsRegistrationSyN[so]` call |
-| `niftyreg` | NiftyReg v2.0.0 | CPU | NMI, 64 bins | `reg_f3d` defaults |
-| `deeds` | deedsBCV `00b4653` | CPU | MIND-SSC | `deedsBCV` defaults |
-| `convexadam_mind` | convexAdam `b229e52` | GPU | MIND-SSC, SSD | repository defaults |
-| `anatomix_convexadam` | anatomix `4c86aee`, weights `842cfe9` | GPU | anatomix and MIND-SSC features, SSD | command-line defaults, CT window of the README |
-| `unigradicon`, `multigradicon` | `unigradicon` 1.0.5, weights 1.0 | GPU | LNCC in the instance optimisation | command-line defaults |
-| `unigradicon_lungmask`, `multigradicon_lungmask` | same | GPU | same | the authors' lung protocol: images multiplied by their lung masks; lung CT only |
-| `corrfield` | Lung250M-4B `53598ca` | GPU | MIND-SSC, SSD | command-line defaults; lung datasets only |
-| `impact_reg@<preset>` | impact-reg-konfai 1.8.7 | GPU | the preset's | the preset's defaults |
-| `identity` | | | | the zero field: the "no registration" line; in a synthesis, the source as given |
-
-`fireants` (the FireANTs library with its tutorial settings) is there for cost comparisons, not as a baseline.
-DINO-Reg is not run: its repository has no licence.
-
-- **ANTs.** SyN[0.2, 3, 0] from the identity, cross-correlation of radius 2, 100x70x50x20 iterations at shrink factors
-  8x4x2x1, smoothing 3x2x1x0 voxels, single precision, then `antsApplyTransforms` writes the field. The run sets
-  the thread count and a fixed random seed. Not applied: a mutual information stage for multimodal pairs.
-- **NiftyReg.** `reg_f3d`: cubic B-spline with control points every 5 voxels, NMI with 64 bins, bending energy 0.001,
-  first-order penalty 0.01, no Jacobian penalty, 3 levels, 150 iterations at the last one, CPU build. Version 2.0.0,
-  not the later 2.1: commit bd9ffd65 (first released in 2.1.0) scaled the bending and first-order gradients down to
-  about two thirds and one third without changing the default weights, so the same defaults regularise far less (brain
-  MR to CT: Dice 0.64 with 2.0.0, 0.35 with 2.1.2).
-- **deeds.** `deedsBCV`: 5 levels, grid 8x7x6x5x4, search radius 8x7x6x5x4, quantisation 5x4x3x2x1, regularisation
-  1.6, symmetric. deeds counts all of these in voxels and reads two arrays of one size without geometry: a pair whose
-  voxels are not cubic is first resampled onto a cubic grid of as many voxels, as its README asks for thick slices,
-  and the field is brought back to the fixed grid.
-- **ConvexAdam (MIND).** `convex_adam_pt(fixed, moving)` with no argument: MIND-SSC radius 1, dilation 2; convex stage
-  on a 6-voxel grid with search half-width 4 and inverse consistency; Adam stage on a 2-voxel grid, 80 iterations,
-  learning rate 1, diffusion weight 1.25; half precision. The capture range is in voxels: 24 voxels are 48 mm on a
-  2 mm grid and 14 mm on a 0.57 mm grid. Not applied: the per-task settings of the Learn2Reg scripts, self-configuring
-  ConvexAdam, and the nnU-Net features behind most published ConvexAdam Dice scores. The function holds about 0.25 GB
-  of GPU memory a million fixed voxels: a fixed image above 95 million voxels is coarsened evenly to 75 million (same
-  origin, direction and extent) and the field comes back to the fixed grid.
-- **anatomix + ConvexAdam.** The pipeline of the anatomix paper: diffusion weight 0.75, convex grid 2, search
-  half-width 1, 80 Adam iterations on a grid of 2; 16 anatomix channels and 12 MIND-SSC channels compared by SSD;
-  features on a 128³ sliding window with 0.8 overlap; CT clipped to [-450, 450] HU, as in the README. Not applied:
-  the per-dataset grid search the paper describes. The pipeline holds about 0.8 GB of GPU memory a million fixed
-  voxels: a fixed image above 29 million voxels is coarsened evenly to 26 million and the field comes back to the
-  fixed grid.
-- **uniGradICON and multiGradICON.** `unigradicon-register` with its defaults: the network's prediction, then 50 steps
-  of instance optimisation with LNCC. The tool knows `ct` (also used for `cbct`), clamped to [-1000, 1000] HU, and
-  `mri`, clamped to [minimum, 99th percentile]. With the lung protocol each image is multiplied by its lung mask, as in
-  the authors' Learn2Reg lung submissions; the field then means nothing outside the lungs, so the masked and unmasked
-  versions are two lines.
-- **corrField.** `corrfield.py` with its defaults: regularisation 2.5, two non-rigid stages, Foerstner keypoints inside
-  the fixed lung mask, thin-plate spline interpolation. Lung datasets only. It runs on the authors' grid: an axis finer
-  than 1 mm is brought to 1 mm, as they resample their scans, and a volume still above 50 million voxels is coarsened
-  evenly (LungDIRQA case30 at 1.16 mm); the field comes back to the fixed grid.
-- **IMPACT-Reg.** `impact-reg-konfai register <preset>` as a user runs it, with the preset's defaults and, since
-  2026-10-09, the masks the dataset allows (the 1.8.7 rows ran without them). Both images are first clipped to their
-  0.5th and 99.5th percentiles, as ANTs winsorizes by default: a PET in Bq/ml otherwise crushes the presets' 32-bin
-  mutual information into one bin. Its result depends on the machine's
-  memory: a pair that fits is registered whole, a larger one by a coarse pass then tiles, and the two paths do not give
-  the same field. A line is the result on its machine.
+**Held to the authors' own configuration.** A method is compared with its authors' published script, not with a
+description of it. Where the authors or a challenge's organisers published settings for a task, they can run as a
+tier 2 variant. What a method is (its version, its licence, its device, a summary of its settings, its variants and
+their sources) is in its `method.json`, in `methods/<name>/` of its task's repository on Hugging Face, beside the app
+that runs it; its page on the site shows it.
 
 ## 5. Leaderboards
 
@@ -422,8 +328,7 @@ DINO-Reg is not run: its repository has no licence.
   Each mean carries its 95% t interval over the cases. Two neighbouring lines are tied when a paired Wilcoxon
   signed-rank test on their cases (two-sided, 5%) does not find the upper one better on the dataset's main measure
   (the first of Dice, TRE, HD95, MAE, PSNR and SSIM it ranks); a tied line is shown with the places it could hold,
-  those of the lines it is tied with. On the results of October 2026, two thirds of neighbouring lines are tied, and
-  so are the first two lines of most datasets. Under six cases the test cannot reach 5%: every line is tied with its
+  those of the lines it is tied with. Under six cases the test cannot reach 5%: every line is tied with its
   neighbours. A leaderboard of several datasets shows beside each mean place the mean of those places, low and high, in the spirit of challengeR's rank ranges (Wiesenfarth et al., 2021) without
   its bootstrap.
 - **Methods under a licence that is not open.** A method is ranked when its code and its weights are under MIT,
@@ -434,7 +339,7 @@ DINO-Reg is not run: its repository has no licence.
   ranks the methods ranked on every dataset of the track by their
   mean place, a method's place on a dataset being one more than the number of lines ranked above it. There is no ranking across tracks, and a track names its task (`"task"`, registration unless it says
   otherwise). Tracks marked `"truth": "automatic"` hold datasets whose labels come from a network, and are shown
-  apart; so is a track marked `"apart"` with its reason (`"four point pairs a pair, from two blocks"`), its truth
+  apart; so is a track marked `"apart"` with its reason, its truth
   keeping its grade. On the official board a track ranks on the datasets whose licence admits them (`spdx`: every part an
   open licence that allows commercial use), the others shown after them, "research only"; on the research board it
   ranks on all its datasets, each one not admitted showing its `use`. The site also lets a reader rank a choice of
@@ -442,15 +347,13 @@ DINO-Reg is not run: its repository has no licence.
   same rule, and not one of the benchmark's leaderboards.
 - **Worse than no registration.** Each score is shown with its change from the unregistered pair, and a baseline is
   expected to improve on it. A baseline below that pair is looked into before its line is trusted: a wrong reading of
-  the field, a wrong input or a missing step of the authors' preprocessing is fixed and the cases run again (the
-  IMPACT-Reg presets on PET in Bq/ml, now clipped). What remains is a real result, the method's own moved image
-  matching the scorer's reading of its field, and the dataset's notes say why when the cause is known. On the SynthRAD
-  pairs, which come rigidly aligned, a single-modality similarity on an MR/CT pair, a network outside its training
-  data or a weakly regularised deformation can break what was already right; lung-only methods are below it on
-  whole-thorax labels (POPI); on autoPET's PET to CT the PET shows uptake, not anatomy, and the deformable baselines
-  pull the uptake onto the CT's structures (AutoPETCT).
+  the field, a wrong input or a missing step of the authors' preprocessing is fixed and the cases run again. What
+  remains is a real result, the method's own moved image matching the scorer's reading of its field, and the dataset's
+  notes say why when the cause is known: on pairs that come rigidly aligned, a single-modality similarity on a
+  multimodal pair, a network outside its training data or a weakly regularised deformation can break what was already
+  right, and a method made for one organ is below it on labels of the whole field of view.
 - **Off the leaderboards.** A method whose `method.json` sets `"board": false` is run and its rows are kept, but it
-  is not shown. IMPACT-Reg is in that case while its presets are being retuned: the leaderboards hold the baselines.
+  is not shown.
 - **Notes** (`notes.json`, at the root of `fideus-labs/fidopt-results`) flag a result that needs a look, or remove a metric from a line when its ground
   truth is the method's own output.
 - **Time is not ranked yet.** The rows come from machines that were not timing references, so times compare within
