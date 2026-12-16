@@ -119,7 +119,7 @@ def applies(method: str, dataset: str) -> bool:
     fits = (list(data["modalities"]) == list(info["modalities"]) if task(data) == "synthesis"
             else set(data["modalities"]) <= set(info["modalities"])) if "modalities" in info else True
     return (task(info) == task(data)
-            and ("@" in method or not info.get("variants_only"))  # an app or a matcher runs only through one of its variants
+            and ("@" in method or not info.get("variants_only"))  # a method that runs only through one of its variants
             and fits
             and data.get("dimension", 3) in info.get("dimensions", [3])
             and data["anatomy"] in info.get("anatomy", [data["anatomy"]])

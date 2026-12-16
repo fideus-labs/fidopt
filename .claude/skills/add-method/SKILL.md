@@ -58,8 +58,7 @@ the truth: such a method is "prompted" and does not enter the boards).
    own script does (their resize, normalisation, threshold, test-time augmentation), calling their functions where it
    can; anything beyond it (bringing a map back to the image's grid, a label map from overlapping outputs, a field of
    view) is said in `app.json`. Labels are named with `fidopt/structures.json` (ask for a name it lacks); a model
-   per dataset is a variant restricted by `"datasets"`. `scripts/icon.py` draws its `icon.png`, one row of its table an
-   app. Its check must say OK: `fidopt check <name>`
+   per dataset is a variant restricted by `"datasets"`. Its check must say OK: `fidopt check <name>`
    (registration: the convention on a synthetic pair, the moving image on its own grid) or `fidopt check <method>
    --on <dataset> <case>` (a network on anatomy, segmentation, synthesis).
 5. **The same results as the authors' code.** Run the authors' code untouched, at the pin, on the same cases as the app

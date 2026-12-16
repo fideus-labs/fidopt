@@ -36,13 +36,13 @@ are public in the partition manifest, partitions.json.
 ## Use
 
 ```bash
-hf download fideus-labs/fidopt --repo-type dataset --local-dir corpus
+hf download {repo} --repo-type dataset --local-dir corpus
 mkdir -p corpus-test corpus-development
-ln -s "$PWD/corpus/ACDC/test" corpus-test/ACDC
-ln -s "$PWD/corpus/ACDC/development" corpus-development/ACDC
+ln -s "$PWD/corpus/{dataset}/test" corpus-test/{dataset}
+ln -s "$PWD/corpus/{dataset}/development" corpus-development/{dataset}
 export FIDOPT_DATA=$PWD/corpus-test FIDOPT_DEV=$PWD/corpus-development
-python -m fidopt verify ACDC        # the test cases against the checksums of the code repository
-python -m fidopt verify --dev ACDC  # the development cases
+python -m fidopt verify {dataset}        # the test cases against the checksums of the code repository
+python -m fidopt verify --dev {dataset}  # the development cases
 ```
 
 ## Layout
@@ -115,9 +115,10 @@ def card(repo: str, names: list[str]) -> None:
         body += [f"\n### {task.capitalize()}: {len(rows[task])} datasets, {total[task][0]} test and {total[task][1]} "
                  f"development {unit}\n\n| dataset | title | test | development | here | licence | use |\n"
                  "|---|---|---|---|---|---|---|\n" + "\n".join(rows[task]) + "\n"]
+    head = HEAD.replace("{repo}", repo).replace("{dataset}", next((n for n in names if n in present), "<dataset>"))  # its example: a dataset it holds
     partitions = json.dumps(manifest(names), indent=1, ensure_ascii=False) + "\n"
     api.create_commit(repo, repo_type="dataset", commit_message="Card: " + ", ".join(f"{len(rows[t])} {t}" for t in UNIT),
-                      operations=[CommitOperationAdd("README.md", (HEAD + "".join(body)).encode()),
+                      operations=[CommitOperationAdd("README.md", (head + "".join(body)).encode()),
                                   CommitOperationAdd("partitions.json", partitions.encode())])
     print(repo, {t: (len(rows[t]), *total[t]) for t in UNIT})
 
