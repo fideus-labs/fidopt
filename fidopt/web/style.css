@@ -653,26 +653,20 @@ html.reveal :is(.cards, .gallery, .steps, .glance, .methods, .figures) > :not(.i
 .copyable .copy { position: absolute; top: 9px; right: 9px; padding: 2px 10px; font-size: 12px; cursor: pointer; }
 #correction-state pre { white-space: pre-wrap; overflow-wrap: anywhere; }  /* a correction.json to copy: its note wraps */
 /* the methods: one card each, a link to its page, with its app to get below */
-.methods { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
-.method { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--lift); padding: 18px 20px 20px;
-  display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+/* the methods' catalogue: a card a method, its picture first; the card opens the method over the page */
+.methods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 14px; }
+.method { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--lift); overflow: hidden;
+  display: flex; flex-direction: column; min-width: 0; }
+.method > div:last-child { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; }
+.method .scene { min-height: 0; height: 232px; padding: 18px; border-bottom: 1px solid var(--line); }
+.method .scene img { max-height: 196px; }
 .method .tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .method .tags .tag { margin: 0; }
 .method h3 { font: 640 19px/1.25 var(--display); font-stretch: 106%; letter-spacing: -0.01em; }
-.method p { color: var(--muted); font-size: 14px; flex: 1; }
-.method dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 2px 0 0; font-size: 13px; }
-.method dl div { display: contents; }
-.method dt { font: 10.5px/1.9 var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: 0.08em; }
-.method dd { margin: 0; overflow-wrap: anywhere; }
-.method footer { display: flex; align-items: center; gap: 10px; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; }
-.method footer .go { margin-left: auto; }
-.method :is(.tags, footer) a { position: relative; z-index: 1; }  /* a link of its own, over the card's */
-/* a method's picture, a result as its app shows it, whole: beside what its card says of it */
-.face.app { object-fit: contain; }
-.method:has(> .face) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; column-gap: 16px; }
-.method:has(> .face) > :is(dl, footer) { grid-column: 1 / -1; }
-.method > .face { grid-column: 2; grid-row: 1 / span 3; width: 104px; }
-@media (max-width: 600px) { .method > .face { width: 72px; } }
+.method p { color: var(--muted); font-size: 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.method footer { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.method footer span + span { text-align: right; overflow-wrap: anywhere; }
+.method .tags a { position: relative; z-index: 1; }  /* a link of its own, over the card's */
 /* a method's run box, first on its page: the picture its app carries, under a line the reader moves, and beside it the
    configuration and the way to run it, chosen with chips */
 .run { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--lift); overflow: hidden; }
@@ -681,6 +675,7 @@ html.reveal :is(.cards, .gallery, .steps, .glance, .methods, .figures) > :not(.i
 .run .how > p { margin: 0; }
 .run .picks { display: flex; flex-wrap: wrap; gap: 6px; }
 .run .picks button { cursor: pointer; }
+.run .picks:empty { display: none; }  /* a plain page, where no script answers a choice */
 .run .picks:not(.where) { max-height: 196px; overflow-y: auto; }  /* a runner's many apps: the list scrolls, the command stays in sight */
 .run .where { padding-top: 16px; border-top: 1px solid var(--line); }
 .run pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 76px; min-height: 92px; }
@@ -698,7 +693,25 @@ html.reveal :is(.cards, .gallery, .steps, .glance, .methods, .figures) > :not(.i
 .scene b { position: absolute; bottom: 6px; left: 6px; padding: 2px 9px; border-radius: 999px; pointer-events: none; font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.08em;
   color: #d6dbe6; background: rgb(5 6 10 / 0.66); }
 .scene b + b { left: auto; right: 6px; }
-@media (max-width: 820px) { .run { grid-template-columns: minmax(0, 1fr); } .scene { min-height: 0; padding: 20px; } .scene img { max-height: 300px; } .run .how { padding: 22px 20px; } }
+.scene.none i { font: 640 24px/1.2 var(--display); font-style: normal; text-align: center; color: var(--faint); opacity: 0.6; }  /* no picture yet: its name */
+.run .where small { margin-left: 5px; font: 500 10px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.run .where .on small { color: inherit; opacity: 0.72; }
+.run .to { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; min-height: 92px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+.run .to p { flex: 1 1 220px; margin: 0; font-size: 14.5px; color: var(--muted); }
+/* a method opened over the catalogue: the same box, under the method's name */
+#over { width: min(1060px, 94vw); border-radius: 20px; }
+#over .run { border: 0; border-radius: 0; box-shadow: none; }
+#over .scene { min-height: 520px; }
+#over .how { justify-content: flex-start; gap: 14px; padding: 32px 34px 28px; }
+#over .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+#over .tags .tag { margin: 0; }
+#over h2 { padding-right: 40px; font: 640 30px/1.15 var(--display); font-stretch: 106%; letter-spacing: -0.015em; outline: none; }
+#over h3 { margin-top: 6px; font: 600 15.5px var(--sans); }
+#over .how > p { font-size: 15px; color: var(--muted); }
+#over .where { padding-top: 0; border-top: 0; }
+#over .ends { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13.5px; }
+#over .shut { position: absolute; z-index: 3; top: 14px; right: 14px; width: 36px; height: 36px; padding: 0; border-radius: 50%; font: 20px/1 var(--display); }
+@media (max-width: 820px) { .run { grid-template-columns: minmax(0, 1fr); } .scene, #over .scene { min-height: 0; padding: 20px; } #over .how { padding: 22px 20px; } .scene img { max-height: 300px; } .run .how { padding: 22px 20px; } }
 /* the start page's closing call: a dark pane in the band's colours */
 .closing { position: relative; overflow: hidden; isolation: isolate; align-items: center; text-align: center; gap: 22px; padding: 56px 24px; border-radius: 20px;
   background: var(--band); color: var(--band-ink); border: 1px solid var(--band-line); }
