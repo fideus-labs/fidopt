@@ -138,8 +138,8 @@ def method_info(method: str) -> dict:
     and task (``display_name``, ``short_description``, ``license``, ``task``), the
     modalities it takes, the structures it writes (``terminology``), its test-time copies (``tta``), whether it needs
     masks (a required ``FixedMask`` input), and the keys of FACTS. A preset is described by its own ``description``
-    and by what the app.json says differs for it (``per_preset.<preset>``): the datasets it was configured for, its
-    tier."""
+    and by what it says differs for it, beside the ``set`` and ``tiles`` konfai-apps runs it by: the datasets it was
+    configured for, its tier."""
     if method == "identity":
         return {"title": "No registration", "device": "cpu", "summary": "The zero field.", "dimensions": [2, 3], "rigid": True}
     if not (path := _manifest(method)):
@@ -151,8 +151,9 @@ def method_info(method: str) -> dict:
            "licence": said.get("license"), "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
            "structures": [x["name"] if isinstance(x, dict) else x for x in (said.get("terminology") or {}).values()],
            "masks": "required" if ((said.get("inputs") or {}).get("FixedMask") or {}).get("required") else None}
+    entry = said["presets"][preset] if preset else {}
     return {**{k: v for k, v in own.items() if v}, **{k: said[k] for k in FACTS if k in said},
-            **({"summary": said["presets"][preset].get("description", ""), **(said.get("per_preset") or {}).get(preset, {})} if preset else {})}
+            **({"summary": entry.get("description", ""), **{k: v for k, v in entry.items() if k not in ("description", "set", "tiles")}} if preset else {})}
 
 
 def undeclared(method: str) -> bool:

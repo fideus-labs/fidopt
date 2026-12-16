@@ -81,7 +81,6 @@ own name:
 | `datasets` | The only datasets it is run on, where it was configured for them. |
 | `tier` | `2` marks settings chosen for a task (below). |
 | `board` | `false` runs a method and keeps its rows without showing them. |
-| `per_preset` | What differs when the app runs through one of its presets, by the preset's name (below). |
 | `presets_only` | `true` where the app is run through its presets only. |
 
 A segmentation runs where the dataset's truth holds at least one of the structures its `terminology` names (names
@@ -90,17 +89,27 @@ matched as in scoring). A registration whose `FixedMask` input is required runs 
 ## Presets
 
 A preset of the app (`"presets"` in its `app.json`, a description and the settings it gives) is a method of its own,
-`<repository>:<App>#<preset>`, shown on the app's card and page. It is described as the app is, changed by what
-`"per_preset"` says under its name (any key of the table above, and `"masks": "required"` or `"structures"` for a
-preset that needs masks or writes some of the app's structures only):
+`<repository>:<App>#<preset>`, shown on the app's card and page. It is described as the app is, changed by what the
+preset itself says (any key of the table above, and `"masks": "required"` or `"structures"` for a preset that needs
+masks or writes some of the app's structures only):
 
 ```json
 {
   "trained_on": [],
-  "presets": {"challenge": {"description": "The organisers' settings.", "set": ["iterations=200"]}},
-  "per_preset": {"challenge": {"tier": 2, "datasets": ["SomeDataset"], "source": "https://..."}}
+  "presets": {
+    "challenge": {
+      "description": "The organisers' settings.",
+      "set": ["iterations=200"],
+      "tier": 2,
+      "datasets": ["SomeDataset"],
+      "source": "https://..."
+    }
+  }
 }
 ```
+
+A preset's `"set"` is the settings `konfai-apps` runs it with, whoever runs it; the app's own `"set"`, in the table
+above, is what the benchmark adds at every run.
 
 Defaults compete with defaults. Settings chosen for a task, by a challenge's organisers or by the authors for their
 entry, go in a preset of their own with `"tier": 2`, its source and the datasets it was configured for
