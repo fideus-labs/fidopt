@@ -203,7 +203,10 @@ def task(info: dict) -> str:
 
 def slug(method: str) -> str:
     """A method's name as a folder's or an address's: its ``/``, ``:`` and ``#`` written ``--``, which the name of a
-    Hugging Face repository never holds (fideus-labs--fidopt-registration--CorrField--l2r)."""
+    Hugging Face repository never holds (fideus-labs--fidopt-registration--CorrField--l2r). A name that holds -- itself
+    (in a revision, an app's folder, a preset) would read back as another method's: it is refused."""
+    if "--" in method:
+        raise SystemExit(f"{method}: a method's name holds no --, which separates its parts in the name of a folder")
     return re.sub("[/:#]", "--", method)
 
 

@@ -142,7 +142,7 @@ def method_info(method: str) -> dict:
     said, preset = json.loads(path.read_text()), split(method)[2]
     if preset and preset not in (said.get("presets") or {}):
         raise SystemExit(f"{split(method)[0]} has no preset {preset}: {', '.join(said.get('presets') or {}) or 'it has none'}")
-    own = {"title": said.get("display_name"), "summary": re.sub(r"<[^>]+>", "", said.get("short_description") or ""),  # a catalogue's HTML
+    own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], "summary": re.sub(r"<[^>]+>", "", said.get("short_description") or ""),  # a catalogue's HTML
            "licence": said.get("license"), "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
            "structures": [x["name"] if isinstance(x, dict) else x for x in (said.get("terminology") or {}).values()]}
     facts = {**said.get("fidopt", {})}

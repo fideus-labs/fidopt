@@ -21,6 +21,7 @@ export PATH="$HERE/fidopt/runners/konfai_app/venv/bin:$HERE/.pixi/envs/default/b
 AGENT=(claude -p --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep" --max-turns 120)
 
 "${AGENT[@]}" "Use the wrap-method skill to wrap ANTs SyN as the app $WORK/apps/ANTs_SyN: antsRegistration from the ANTs 2.6.5 release binaries, the exact call of the published app fideus-labs/fidopt-registration:ANTs_SyN, with its fidopt block. Write only under $WORK; do not change the repository. End with the output of fidopt check." | tee "$WORK/wrap.log"
+[ -f "$WORK/apps/ANTs_SyN/app.json" ]  # the agent's app, not the published one of the same name
 FIDOPT_APPS="$WORK/apps" fidopt check fideus-labs/fidopt-registration:ANTs_SyN | tee "$WORK/check.log"
 grep -q "^OK" "$WORK/check.log"
 
@@ -29,6 +30,7 @@ FIDOPT_APPS="$WORK/apps" "${AGENT[@]}" "Use the verify-method skill on the app f
 grep -qi "shown apart" "$WORK/verify.log"
 
 "${AGENT[@]}" "Use the wrap-method skill to wrap lungmask as the segmentation app $WORK/apps/Lungmask: the pip package lungmask 0.2.21, its default model R231 (left and right lung). Write only under $WORK; do not change the repository. End with the output of: FIDOPT_APPS=$WORK/apps fidopt check fideus-labs/fidopt-segmentation:Lungmask --on ${ON[*]}" | tee "$WORK/wrap_segmentation.log"
+[ -f "$WORK/apps/Lungmask/app.json" ]
 FIDOPT_APPS="$WORK/apps" fidopt check fideus-labs/fidopt-segmentation:Lungmask --on "${ON[@]}" | tee "$WORK/check_segmentation.log"
 grep -q "^OK" "$WORK/check_segmentation.log"
 echo "skills: OK"

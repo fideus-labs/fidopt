@@ -621,6 +621,7 @@ def test_a_configuration_that_failed_on_every_case_is_shown_failed_and_placed_la
 
 
 def test_tuning_leaves_out_what_cannot_run_and_says_so(monkeypatch, tmp_path):
+    import pytest
     from fidopt import run as runner, tune
     seen = []
     monkeypatch.setattr(tune, "family", lambda name: ["flat", "empty", "good"])
@@ -628,7 +629,10 @@ def test_tuning_leaves_out_what_cannot_run_and_says_so(monkeypatch, tmp_path):
     monkeypatch.setattr(tune, "board", lambda dataset, tries, pairs: {label: {"rank": 1.0, "dice": 0.5} for label in tries})
     monkeypatch.setattr(tune, "descriptor", lambda dataset: {})
     monkeypatch.setattr(runner, "applies", lambda method, dataset: method == "identity" or dataset == "good")
+    monkeypatch.setattr(runner, "described", lambda method: method != "identity")
     monkeypatch.setattr(runner, "run", lambda method, dataset, *rest, **given: seen.append((method, dataset, os.environ.get("FIDOPT_SET"))))
+    with pytest.raises(SystemExit, match="identity is no app to take these settings"):  # refused before any run
+        tune.tune({"zero": {"method": "identity", "set": ["a=1"]}}, "family", "cpu", 1.0)
     # the whole environment, taken back: tune.tune sets FIDOPT_DATA and FIDOPT_RESULTS and clears FIDOPT_SET
     with mock.patch.dict(os.environ, FIDOPT_DEV=str(tmp_path)):
         (tmp_path / "results").mkdir()
@@ -1354,6 +1358,8 @@ def test_an_app_runs_as_it_is_unless_it_runs_only_through_its_presets(monkeypatc
     assert run.split("me/Apps@abc123:Tool#paper") == ("me/Apps:Tool", "abc123", "paper") and run.split("identity") == ("identity", "", "")
     assert corpus.slug("me/Apps:Tool#paper") == "me--Apps--Tool--paper" and corpus.unslug("me--Apps--Tool--paper") == "me/Apps:Tool#paper"
     assert corpus.unslug(corpus.slug("me/Apps:Tool")) == "me/Apps:Tool" and corpus.unslug("identity") == "identity"
+    with pytest.raises(SystemExit, match="holds no --"):  # it would read back as another method's
+        corpus.slug("me/Apps@fix--x:Tool")
 
 
 def test_a_method_runs_as_its_app_through_the_runner_of_its_task(monkeypatch, tmp_path):
