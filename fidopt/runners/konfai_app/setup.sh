@@ -6,7 +6,7 @@
 # konfai-apps on first use.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-KONFAI=c676122d345697fc86732e82f967f2906fc6ff13
+KONFAI=793aa4cf36bd36dd9f0c97213ba9db7e98658274
 TORCH=2.14.1
 [ -L "$HERE/venv" ] && rm "$HERE/venv"  # a link to another environment: replaced, its target left as it is
 python3 -m venv --clear "$HERE/venv"
