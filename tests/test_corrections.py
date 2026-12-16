@@ -34,8 +34,8 @@ def hub(tmp_path, monkeypatch):
     moves once read, every download said with the commit it asked for. No published report."""
     pulls = [types.SimpleNamespace(num=n, title=f"pull request {n}", author=f"reader{n}", url=f"https://huggingface.co/datasets/{corrections.REPO}/discussions/{n}",
                                    created_at=datetime(2026, 11, n, tzinfo=timezone.utc)) for n in (5, 4, 3)]
-    monkeypatch.setattr(corrections, "_pulls", lambda: iter(pulls))
-    monkeypatch.setattr(corrections, "_diff", lambda pr: PULLS[pr])
+    monkeypatch.setattr(corrections, "_pulls", lambda repository: iter(pulls if repository == corrections.REPO else []))
+    monkeypatch.setattr(corrections, "_diff", lambda repository, pr: PULLS[pr])
     heads, asked = iter([HEAD]), []
     monkeypatch.setattr(corrections, "_head", lambda pr: next(heads, MOVED))
     monkeypatch.setattr(corrections, "_download", lambda at, path: asked.append(at) or tmp_path / "pr" / path)
@@ -80,6 +80,15 @@ def test_the_open_pull_requests_that_add_a_correction_are_listed_the_first_first
     assert [(c["pr"], c["by"], c["corrections"]) for c in listed] == [
         (3, "reader3", [ONE]), (5, "reader5", ["corrections/Other/c9/b", "corrections/Set/c2/a"])]
     assert listed[0]["at"] == "2026-11-03T00:00:00+00:00" and listed[0]["url"].endswith("/discussions/3")
+
+
+def test_the_corrections_of_each_corpus_repository_are_listed(hub, monkeypatch):
+    """A dataset under non-commercial terms is corrected in its own corpus repository, read beside the open one."""
+    restrictive = [types.SimpleNamespace(num=2, title="t", author="kim", url="u", created_at=datetime(2026, 11, 4, tzinfo=timezone.utc))]
+    monkeypatch.setattr(corrections, "_pulls", lambda repository: iter(restrictive if repository == corrections.CORPORA["non-commercial"] else []))
+    monkeypatch.setattr(corrections, "_diff", lambda repository, pr: "+++ b/corrections/Closed/c3/a/correction.json\n")
+    assert [(c["repository"], c["pr"], c["corrections"]) for c in corrections.listed()] == [
+        ("fideus-labs/fidopt-restrictive", 2, ["corrections/Closed/c3/a"])]
 
 
 def test_one_drawn_correction_a_pull_request_is_put_in_place(hub, tmp_path):

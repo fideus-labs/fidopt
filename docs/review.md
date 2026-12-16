@@ -65,8 +65,9 @@ remark, in the session it is scored in.
 
 ## Correct a reference
 
-A correction is a pull request on the corpus's dataset on Hugging Face, `fideus-labs/fidopt`, opened by the reader
-under their own Hugging Face account. It is the workbench's retouch or mask, or a file the reader made in their own
+A correction is a pull request on the corpus repository of the dataset's licence on Hugging Face, `fideus-labs/fidopt`
+or, for a dataset under non-commercial terms, `fideus-labs/fidopt-restrictive`, opened by the reader under their own
+Hugging Face account. It is the workbench's retouch or mask, or a file the reader made in their own
 tool, sent from the truth at the bottom of the dataset's page, the case chosen there.
 
 ### Send one
@@ -85,7 +86,7 @@ The commit adds `corrections/<dataset>/<case>/<id>/`:
 - the correction: `<kind>.json` and `<kind>.bin` for the workbench's region (where it sits, and its labels, 16 bits a
   voxel), or the file as sent.
 
-The dataset's page and the case's list the corpus's correction pull requests: open, accepted (merged) or not accepted
+The dataset's page and the case's list the correction pull requests of both corpus repositories: open, accepted (merged) or not accepted
 (closed).
 
 ### Review and accept one

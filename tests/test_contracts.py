@@ -1245,7 +1245,7 @@ def test_what_a_reader_needs_is_kept_beside_a_report_and_a_retouch_goes_back_in_
     diff = "".join(f"diff --git a/{folder}/{name} b/{folder}/{name}\nnew file mode 100644\n--- /dev/null\n+++ b/{folder}/{name}\n@@ -0,0 +1 @@\n+...\n"
                    for name in ("correction.json", "retouch.bin", "retouch.json"))
     shown = (kept / "judge" / "o001.region").read_bytes()
-    with mock.patch.dict(os.environ, {"FIDOPT_RESULTS": str(top / "results")}), mock.patch.object(corrections, "_diff", lambda pr: diff if pr == 7 else ""), \
+    with mock.patch.dict(os.environ, {"FIDOPT_RESULTS": str(top / "results")}), mock.patch.object(corrections, "_diff", lambda repository, pr: diff if pr == 7 else ""), \
             mock.patch.object(corrections, "_head", lambda pr: at if pr == 7 else 1 / 0), \
             mock.patch.object(corrections, "_download", lambda commit, path: top / "hub" / path if commit == at else 1 / 0), \
             mock.patch.object(corrections, "_region_at", lambda commit, key, remark: shown if (commit, remark) == (base, "o001") else None):

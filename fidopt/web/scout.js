@@ -349,7 +349,9 @@ const CORRECTS = {
 // A correction is a pull request on the corpus's dataset on Hugging Face, opened by the reader under their own account:
 // one commit that adds corrections/<dataset>/<case>/<id>/, the correction and its correction.json (corrections.py reads
 // them). The maintainers review it there; merged, it is accepted and the corpus versions the new reference.
-const HUB = "https://huggingface.co", CORPUS = "fideus-labs/fidopt";
+const HUB = "https://huggingface.co", CORPORA = ["fideus-labs/fidopt", "fideus-labs/fidopt-restrictive"];
+// A dataset's corpus repository, that of its licence: a correction of a dataset under non-commercial terms never goes to the open one
+const corpusOf = dataset => CORPORA[SETS[dataset]?.use === "non-commercial" ? 1 : 0];
 // @huggingface/hub, its browser build at a fixed version: the sign-in (OAuth with PKCE) and the commit. A test hands
 // its own in its place.
 let loadHub = () => import("https://cdn.jsdelivr.net/npm/@huggingface/hub@2.17.10/+esm");
@@ -394,7 +396,7 @@ function sendArea(button, words, alone = "") {
     + (!D.hf_client ? alone || `<button class="btn primary" type="submit" id="${esc(button)}">Show how to open it on Hugging Face</button>`
       : who ? `<button class="btn primary" type="submit" id="${esc(button)}">${esc(words)} as ${esc(who.name)}</button><button class="chip" type="button" id="hf-sign-out">Sign out of Hugging Face</button>`
       : `<button class="btn primary" type="button" id="hf-sign-in">Sign in with Hugging Face</button>`)
-    + `</div><p class="small">${hfSaid ? `${esc(hfSaid)} ` : ""}${!D.hf_client && alone ? "" : `It goes to the corpus on Hugging Face, <a href="${HUB}/datasets/${CORPUS}" rel="noopener">${CORPUS}</a>, as a pull request under your account. `
+    + `</div><p class="small">${hfSaid ? `${esc(hfSaid)} ` : ""}${!D.hf_client && alone ? "" : `It goes to the corpus repository of the dataset's licence on Hugging Face, ${CORPORA.map(c => `<a href="${HUB}/datasets/${c}" rel="noopener">${c}</a>`).join(" or ")}, as a pull request under your account. `
     + `The maintainers review it there; no score changes before they accept it.`}</p></div>`;
 }
 function drawSend() {
@@ -427,7 +429,7 @@ function correction(said, files, by, at = new Date()) {
 // Git LFS rather than Xet, so that the token is sent to huggingface.co alone. Its address on Hugging Face.
 async function openCorrection(said, files) {
   const who = hfSigned(), pr = correction(said, files, who.name);
-  const done = await (await loadHub()).uploadFiles({repo: {type: "dataset", name: CORPUS}, accessToken: who.token, files: pr.files,
+  const done = await (await loadHub()).uploadFiles({repo: {type: "dataset", name: corpusOf(said.dataset)}, accessToken: who.token, files: pr.files,
     commitTitle: pr.title, commitDescription: pr.description, isPullRequest: true, useXet: false});
   made = null;  // read again
   return done?.pullRequestUrl ?? "";
@@ -437,13 +439,13 @@ const opened = url => `<b>Opened</b>: ${String(url).startsWith(`${HUB}/`) ? `<a 
 // Without the app's client id (a local build), the reader opens the pull request on Hugging Face: what to upload, where.
 // `files`: the reader's file under the name it is sent by (packaged), the one correction.json lists.
 const byHand = (said, files) => { const pr = correction(said, files, "");
-  return `<p>This copy of the site cannot open it for you: open it on Hugging Face. On <a href="${HUB}/datasets/${CORPUS}/upload/main/${esc(pr.folder)}" rel="noopener">the corpus's upload page</a>, `
+  return `<p>This copy of the site cannot open it for you: open it on Hugging Face. On <a href="${HUB}/datasets/${corpusOf(said.dataset)}/upload/main/${esc(pr.folder)}" rel="noopener">the corpus's upload page</a>, `
     + `upload into <code>${esc(pr.folder)}/</code> your file renamed <code>${Object.keys(files).map(esc).join("</code>, <code>")}</code>, and a <code>correction.json</code> holding this, `
     + `your name on Hugging Face in <code>by</code>, as a pull request titled “${esc(pr.title)}”:</p>${copyable(pr.json)}`; };
 // The name a reader's file is sent by: its own, without a path or a hidden file's dot, never correction.json's.
 const packaged = name => plainName(name) === "correction.json" ? "corrected.json" : plainName(name) || "corrected";
 
-// The corrections on the corpus: its pull requests that add a correction.json under corrections/, each with what that
+// The corrections on the corpus, both its repositories: their pull requests that add a correction.json under corrections/, each with what that
 // file says and who opened it, read from Hugging Face (with the signed-in reader's token when there is one), the latest
 // first. Null when they cannot be read.
 const STATES = {open: ["open", "warn", "Its pull request waits for the maintainers' review"], draft: ["open", "warn", "Its pull request waits for the maintainers' review"],
@@ -454,25 +456,28 @@ const added = diff => Object.fromEntries(String(diff).split(/^diff --git /m).sli
 let made = null;  // read once a visit, and again once a correction is opened
 function corrections() {
   return made ??= (async () => {
-    const api = `${HUB}/api/datasets/${CORPUS}/discussions`, who = hfSigned();
+    const who = hfSigned();
     const read = async address => { const reply = await fetch(address, {headers: who ? {Authorization: `Bearer ${who.token}`} : {}}); if (!reply.ok) throw new Error(reply.status); return reply.json(); };
     try {
-      // every page of pull requests (fifty a page), so that none is left out; a page that brings none
-      // new ends the reading. ponytail: each read again for its diff; an index of the corrections once they are many
-      const pulls = new Map();
-      for (let p = 0; ; p++) {
-        const {discussions = [], count = 0} = await read(`${api}?type=pull_request&p=${p}`), before = pulls.size;
-        for (const pull of discussions) pulls.set(pull.num, pull);
-        if (pulls.size === before || pulls.size >= count) break;
-      }
-      // one pull request whose diff cannot be read is left out; it hides none of the others
-      return (await Promise.allSettled([...pulls.values()].map(async pull => Object.entries(added((await read(`${api}/${pull.num}?diff=1`)).diff ?? ""))
-        .filter(([path]) => /^corrections\/[^/]+\/[^/]+\/[^/]+\/correction\.json$/.test(path)).map(([path, text]) => {
-          let said = {};
-          try { said = JSON.parse(text); } catch {}
-          const [, dataset, cased] = path.split("/");  // where it is, whatever it says
-          return {...said, dataset, slug: cased, pr: pull.num, status: pull.status, by: pull.author?.name ?? "", at: pull.createdAt, url: `${HUB}/datasets/${CORPUS}/discussions/${pull.num}`};
-        })))).flatMap(read => read.status === "fulfilled" ? read.value : []);
+      return (await Promise.all(CORPORA.map(async corpus => {
+        const api = `${HUB}/api/datasets/${corpus}/discussions`;
+        // every page of pull requests (fifty a page), so that none is left out; a page that brings none
+        // new ends the reading. ponytail: each read again for its diff; an index of the corrections once they are many
+        const pulls = new Map();
+        for (let p = 0; ; p++) {
+          const {discussions = [], count = 0} = await read(`${api}?type=pull_request&p=${p}`), before = pulls.size;
+          for (const pull of discussions) pulls.set(pull.num, pull);
+          if (pulls.size === before || pulls.size >= count) break;
+        }
+        // one pull request whose diff cannot be read is left out; it hides none of the others
+        return (await Promise.allSettled([...pulls.values()].map(async pull => Object.entries(added((await read(`${api}/${pull.num}?diff=1`)).diff ?? ""))
+          .filter(([path]) => /^corrections\/[^/]+\/[^/]+\/[^/]+\/correction\.json$/.test(path)).map(([path, text]) => {
+            let said = {};
+            try { said = JSON.parse(text); } catch {}
+            const [, dataset, cased] = path.split("/");  // where it is, whatever it says
+            return {...said, dataset, slug: cased, pr: pull.num, status: pull.status, by: pull.author?.name ?? "", at: pull.createdAt, url: `${HUB}/datasets/${corpus}/discussions/${pull.num}`};
+          })))).flatMap(read => read.status === "fulfilled" ? read.value : []);
+      }))).flat();
     } catch { made = null; return null; }  // the list itself unread: said, and read again at the next call
   })();
 }

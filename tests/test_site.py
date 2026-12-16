@@ -538,15 +538,18 @@ globalThis.fetch = async (address, options = {}) => {
   const url = new URL(address, "https://fidopt.io/"), num = url.pathname.match(/discussions\/(\d+)$/)?.[1];
   if (url.host !== "huggingface.co") return {ok: false, status: 404};  // a static host: no votes kept
   if (!url.pathname.endsWith("/discussions") && !num) return {ok: false, status: 404};
+  const repo = url.pathname.includes("/fidopt-restrictive/") ? hub.restrictive : hub;  // the corpus of each licence
   const per = hub.per ?? 50, at = per * (+url.searchParams.get("p") || 0);  // Hugging Face's pages of pull requests
-  return num ? json(JSON.stringify({diff: hub.diffs[num].map(([path, text]) => added(path, text)).join("")}))
-    : json(JSON.stringify({discussions: hub.pulls.slice(at, at + per), count: hub.pulls.length, start: at}));
+  return num ? json(JSON.stringify({diff: repo.diffs[num].map(([path, text]) => added(path, text)).join("")}))
+    : json(JSON.stringify({discussions: repo.pulls.slice(at, at + per), count: repo.pulls.length, start: at}));
 };
 const bytes = async commit => ({...commit, files: await Promise.all(commit.files.map(async f => ({path: f.path, bytes: [...new Uint8Array(await f.content.arrayBuffer())]})))});
 (async () => {
   const urls = [await openCorrection({dataset: "Set", case: "pair/fixed", structure: "liver_tumour", kind: "retouch", remark: {id: "k1/o001", text: "ask @someone"}, note: "the mass\nis out"},
                                      {"retouch.json": JSON.stringify({shape: [1, 2, 2], start: [3, 4, 5], spacing: [1, 1, 2], key: "k1", remark: "o001"}), "retouch.bin": Uint16Array.from([0, 1024, 1024, 0])}),
                 await openCorrection({dataset: "Set", case: "c2", structure: null, kind: "file", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nifti"])})];
+  vm.runInThisContext('SETS.Closed = {use: "non-commercial"}');  // a dataset under non-commercial terms
+  urls.push(await openCorrection({dataset: "Closed", case: "c3", structure: null, kind: "file", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nc"])}));
   const list = await corrections(), table = correctionsTable(list.filter(c => c.dataset === "Set"));
   const hand = byHand({dataset: "Set", case: "c2", structure: null, kind: "file", what: "labels", note: "wrong"}, {"labels.nii.gz": new Blob(["x"])});
   const named = ["correction.json", "../my labels.nii.gz", ".hidden"].map(packaged);
@@ -575,15 +578,18 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     By hand, the reader is told the exact name to give their file, the one correction.json lists."""
     pulls, diffs = zip(*[correction_pr(9, "merged", "jdoe", "Set", "c1", "the <b>liver</b>"), correction_pr(8, "open", "ann", "Set", "c2", "too short"),
                          correction_pr(7, "closed", "jdoe", "Other", "c9", "off")])
+    restricted, restricted_diff = correction_pr(5, "open", "kim", "Closed", "c3", "the cyst")
     hub = {"pulls": [*pulls, {"num": 6, "status": "open", "author": {"name": "corpus"}, "createdAt": "2026-11-19T00:00:00Z", "title": "Add a dataset", "isPullRequest": True}],
            "diffs": {**{str(p["num"]): d for p, d in zip(pulls, diffs)}, "6": [["Set/test/c1/image.ome.zarr/zarr.json", "{}"]]},
-           "per": 2}  # two pages of two
+           "per": 2,  # two pages of two
+           "restrictive": {"pulls": [restricted], "diffs": {"5": restricted_diff}}}
     (tmp_path / "data.json").write_text(drawn_data)
     monkeypatch.setenv("FIDOPT_HUB", json.dumps(hub))
     done = subprocess.run(["node", "-e", BROWSER, "--", str(tmp_path / "data.json"), *(str(WEB / n) for n in SCRIPTS if n != "app.js")], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     seen = json.loads(done.stdout)
-    retouch, upload = seen["opened"]
+    retouch, upload, closed = seen["opened"]
+    assert closed["repo"] == {"type": "dataset", "name": "fideus-labs/fidopt-restrictive"}  # never the open corpus
     for commit in (retouch, upload):  # one commit, as a pull request, under the reader's token
         assert commit["repo"] == {"type": "dataset", "name": "fideus-labs/fidopt"} and commit["isPullRequest"] is True
         assert commit["accessToken"] == "hf_oauth_reader" and commit["useXet"] is False
@@ -604,15 +610,17 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     paths = [f["path"] for f in upload["files"]]
     assert [p.rsplit("/", 1)[1] for p in paths] == ["correction.json", "labels.nii.gz"] and paths[0].startswith("corrections/Set/c2/")
     assert json.loads(bytes(upload["files"][0]["bytes"]))["kind"] == "file" and bytes(upload["files"][1]["bytes"]) == b"nifti"
-    assert seen["urls"] == ["https://huggingface.co/datasets/fideus-labs/fidopt/discussions/1", "https://huggingface.co/datasets/fideus-labs/fidopt/discussions/2"]
+    assert seen["urls"][:2] == ["https://huggingface.co/datasets/fideus-labs/fidopt/discussions/1", "https://huggingface.co/datasets/fideus-labs/fidopt/discussions/2"]
     # the corpus's correction pull requests, each where its path puts it and under its Hugging Face author
     assert [(c["pr"], c["dataset"], c["slug"], c["status"], c["by"]) for c in seen["list"]] == [
-        (9, "Set", "c1", "merged", "jdoe"), (8, "Set", "c2", "open", "ann"), (7, "Other", "c9", "closed", "jdoe")]
+        (9, "Set", "c1", "merged", "jdoe"), (8, "Set", "c2", "open", "ann"), (7, "Other", "c9", "closed", "jdoe"), (5, "Closed", "c3", "open", "kim")]
+    assert seen["list"][-1]["url"] == "https://huggingface.co/datasets/fideus-labs/fidopt-restrictive/discussions/5"
     table = seen["table"]
     assert ">accepted<" in table and ">open<" in table and ">not accepted<" not in table and "Other" not in table
     assert 'href="https://huggingface.co/datasets/fideus-labs/fidopt/discussions/9"' in table and "the &lt;b&gt;liver&lt;/b&gt;" in table
     pages = [a for a, _ in seen["asked"] if "/discussions?" in a]
-    assert pages == [f"https://huggingface.co/api/datasets/fideus-labs/fidopt/discussions?type=pull_request&p={p}" for p in (0, 1)]
+    assert sorted(pages) == sorted(f"https://huggingface.co/api/datasets/fideus-labs/{r}/discussions?type=pull_request&p={p}"
+                                   for r, p in (("fidopt", 0), ("fidopt", 1), ("fidopt-restrictive", 0)))
     to_hub = [a for a in seen["asked"] if a[0].startswith("https://huggingface.co/")]
     assert to_hub and all(token == "Bearer hf_oauth_reader" for _, token in to_hub)
     assert all("hf_oauth_reader" not in token for address, token in seen["asked"] if not address.startswith("https://huggingface.co/"))
@@ -639,7 +647,8 @@ def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_c
     routes = [f"dataset/{dataset}/truth/{info['cases'][0].replace('/', '__')}", "retouch/k1/o001", f"dataset/{dataset}"]
     alone, signing = site.drawn(json.dumps(content), routes), site.drawn(json.dumps({**content, "hf_client": "a-client-id"}), routes)
     case, bench, page = (alone[r] for r in routes)
-    goes = "It goes to the corpus on Hugging Face, <a href=\"https://huggingface.co/datasets/fideus-labs/fidopt\" rel=\"noopener\">fideus-labs/fidopt</a>, as a pull request under your account."
+    goes = ("It goes to the corpus repository of the dataset's licence on Hugging Face, <a href=\"https://huggingface.co/datasets/fideus-labs/fidopt\" rel=\"noopener\">fideus-labs/fidopt</a> or "
+            "<a href=\"https://huggingface.co/datasets/fideus-labs/fidopt-restrictive\" rel=\"noopener\">fideus-labs/fidopt-restrictive</a>, as a pull request under your account.")
     assert goes in case and goes not in bench and "The maintainers review it there; no score changes before they accept it." in case  # nothing goes from the workbench without a client id
     assert 'id="correction-send">Show how to open it on Hugging Face</button>' in case and 'id="hf-sign-in"' not in case
     assert "This copy of the site cannot open a pull request: what you draw stays on this page." in bench and 'id="bench-submit"' not in bench

@@ -1,5 +1,7 @@
-"""The corrections readers propose to a reference: pull requests on the corpus's dataset on Hugging Face,
-fideus-labs/fidopt, each opened on the site under its reader's own account (web/scout.js), read here with yours.
+"""The corrections readers propose to a reference: pull requests on the corpus repository of the dataset's licence on
+Hugging Face (corpus.CORPORA), each opened on the site under its reader's own account (web/scout.js), read here with
+yours. A region drawn on the workbench is of an openly licensed dataset, the only ones whose results the site shows:
+``--apply`` reads it from fideus-labs/fidopt.
 
     fidopt corrections                   the open correction pull requests, one line each
     fidopt corrections --apply PR FILE   a pull request's retouch or mask as an image on its case's grid
@@ -26,22 +28,22 @@ from pathlib import Path, PurePosixPath
 import numpy as np
 
 from . import published, store
-from .corpus import results
+from .corpus import CORPORA, results
 
-REPO = "fideus-labs/fidopt"  # the corpus's dataset on Hugging Face
+REPO = CORPORA["open"]  # the corpus of the open datasets, the only ones drawn on the workbench
 ADDED = re.compile(r"^\+\+\+ b/(corrections/\S+/correction\.json)$", re.M)  # a correction a diff adds
 COMMIT = re.compile(r"[0-9a-f]{40}")  # a revision on the hub
 
 
-def _pulls():
-    """The corpus's open pull requests, the latest first."""
+def _pulls(repository: str):
+    """A corpus repository's open pull requests, the latest first."""
     from huggingface_hub import HfApi
-    return HfApi().get_repo_discussions(REPO, discussion_type="pull_request", discussion_status="open", repo_type="dataset")
+    return HfApi().get_repo_discussions(repository, discussion_type="pull_request", discussion_status="open", repo_type="dataset")
 
 
-def _diff(number: int) -> str:
+def _diff(repository: str, number: int) -> str:
     from huggingface_hub import HfApi
-    return HfApi().get_discussion_details(REPO, number, repo_type="dataset").diff or ""
+    return HfApi().get_discussion_details(repository, number, repo_type="dataset").diff or ""
 
 
 def _head(number: int) -> str:
@@ -98,14 +100,17 @@ def folders(diff: str) -> list[str]:
 
 
 def listed() -> list[dict]:
-    """The open pull requests that add a correction, the first one first."""
+    """The open pull requests that add a correction, of each corpus repository, the first one of each first."""
     found = []
-    for pull in _pulls():
-        added = folders(_diff(pull.num))
-        if added:
-            found.append({"pr": pull.num, "title": pull.title, "by": pull.author, "at": pull.created_at.isoformat(),
-                          "corrections": added, "url": pull.url})
-    return found[::-1]
+    for repository in CORPORA.values():
+        mine = []
+        for pull in _pulls(repository):
+            added = folders(_diff(repository, pull.num))
+            if added:
+                mine.append({"repository": repository, "pr": pull.num, "title": pull.title, "by": pull.author,
+                             "at": pull.created_at.isoformat(), "corrections": added, "url": pull.url})
+        found += mine[::-1]
+    return found
 
 
 def apply(number: int, to: Path, truth: Path | None = None) -> Path:
@@ -115,7 +120,7 @@ def apply(number: int, to: Path, truth: Path | None = None) -> Path:
     reference holds them now."""
     import SimpleITK as sitk
 
-    added = folders(_diff(number))
+    added = folders(_diff(REPO, number))
     if len(added) != 1:
         raise SystemExit(f"pull request {number} adds {len(added)} corrections: one is put in place at a time")
     at = _head(number)  # every file at one commit: a branch that moves meanwhile does not mix two of its states
