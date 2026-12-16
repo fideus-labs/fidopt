@@ -498,10 +498,10 @@ async function draw(set, volumes, words, method, before, carried, annotated, old
   const present = [...new Set(look.labels.flatMap(volume => [...new Set(volume.values)]))].filter(Boolean).sort((a, b) => a - b);
   const names = typeof set.truth.labels === "object" ? set.truth.labels : {};
   const choice = pick("look-structure"), keep = choice.value;
-  choice.innerHTML = `<option value="all">all</option>` + present.map(k => `<option value="${k}">${k}${names[k] ? " " + esc(names[k]) : ""}</option>`).join("");
-  choice.value = present.includes(Number(keep)) ? keep : "all";
-  pick("look-pick").hidden = present.length < 2;
-  pick("look-key").innerHTML = (labels.length || points.length ? labels.concat(points).filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i)
+  choice.innerHTML = `<option value="all">all</option>` + (labels.length > 1 ? `<option value="differences">differences</option>` : "") + present.map(k => `<option value="${k}">${k}${names[k] ? " " + esc(names[k]) : ""}</option>`).join("");
+  choice.value = [...choice.options].some(option => option.value === keep) ? keep : "all";
+  pick("look-pick").hidden = choice.options.length < 3;
+  pick("look-key").innerHTML = (points.length ? points  // the landmarks' colours; the label maps' are said by the view (structure)
       .map(([side]) => `<span><i style="background:${COLOURS[side][1]}"></i>${esc(side === "fixed" ? words.truth : before ? words.other : words.carried(method))}</span>`).join("") : "")
     + (annotated ? "" : `<span>No annotation to draw for this dataset.</span>`)
     + (labels.length ? `<span id="look-mode"></span>` : "")
@@ -510,8 +510,8 @@ async function draw(set, volumes, words, method, before, carried, annotated, old
 }
 
 // The label maps on screen. One structure: the first map's in green, the second's in red, yellow where they overlap.
-// All of them: with two maps, the voxels where they disagree (what Dice counts against a method); with one, each
-// structure in its own colour.
+// All of them: each structure in its own colour, the second map's when there are two (a method's, not the truth's).
+// The differences: the voxels where the two maps disagree (what Dice counts against a method).
 function structure() {
   const k = pick("look-structure").value, [a, b] = look.labels || [], [first, second] = look.words || [];
   if (!a) return;
@@ -519,18 +519,21 @@ function structure() {
     for (let i = 0; i < volume.values.length; i++) volume.img[i] = value(i);
     Object.assign(volume, {colormap, cal_min: 0.5, cal_max: top, opacity});
   };
-  if (k !== "all") {
-    set(a, i => a.values[i] === Number(k) ? 1 : 0, COLOURS.fixed[0], 1, 0.45);
-    if (b) set(b, i => b.values[i] === Number(k) ? 1 : 0, COLOURS.moving[0], 1, 0.45);
-  } else if (b) {
+  if (k === "differences") {
     set(a, i => a.values[i] !== b.values[i] ? 1 : 0, COLOURS.moving[0], 1, 0.6);
     set(b, () => 0, COLOURS.moving[0], 1, 0);
+  } else if (k !== "all") {
+    set(a, i => a.values[i] === Number(k) ? 1 : 0, COLOURS.fixed[0], 1, 0.45);
+    if (b) set(b, i => b.values[i] === Number(k) ? 1 : 0, COLOURS.moving[0], 1, 0.45);
   } else {
-    set(a, i => a.values[i] ? 1 + (a.values[i] * 7919) % 255 : 0, "nih", 256, 0.4);  // scattered so neighbours differ
+    const shown = b ?? a;
+    if (b) set(a, () => 0, COLOURS.fixed[0], 1, 0);
+    set(shown, i => shown.values[i] ? 1 + (shown.values[i] * 97) % 255 : 0, "nih", 256, 0.4);  // scattered so neighbours differ
   }
   look.nv.updateGLVolume();
-  pick("look-mode").textContent = k !== "all" ? `Structure ${k}: green the ${first}'s, red the ${second}'s, yellow where they overlap.`
-    : b ? "In red, the voxels where the two label maps disagree." : `Each structure of the ${first} in its own colour.`;
+  pick("look-mode").textContent = k === "differences" ? "In red, the voxels where the two label maps disagree."
+    : k !== "all" ? `Structure ${k}: green the ${first}'s, red the ${second}'s, yellow where they overlap.`
+    : `The ${second ?? first}, each structure in its own colour.`;
 }
 
 function openViewer(dataset, pair, method = "identity") {
