@@ -32,8 +32,7 @@ as "not admitted" with the reason.
    `model.py` and `requirements.txt`.
 4. **Settings.** Compare what runs (`REPORT.md`, `app.json`, `Prediction.yml`) with the authors' official
    configuration: their README, their paper, the challenge organisers' call. Defaults compete with defaults: a
-   setting chosen for a task must be a declared variant, never the main line. Anything that could not be
-   reproduced must be written down where the method is described. The app must give
+   setting chosen for a task must be a declared variant, never the main line. The app must give
    the results of the authors' own code on the same cases, within that code's run-to-run spread: read the numbers its
    port reported (`konfai-port` in KonfAI, "Prove it") and run one case again, held by `konfai-apps compare`. And `konfai-apps check` must say OK: every feature of the app runs.
 
