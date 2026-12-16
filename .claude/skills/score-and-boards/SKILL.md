@@ -68,8 +68,10 @@ zero-field values.
 same scripts under node and set in `fidopt/web/page.html`), for agents and crawlers, with robots.txt, sitemap.xml and
 llms.txt. CI builds it as an artifact (`.github/workflows/website.yml`). A dataset's thumbnail is `<name>/thumb.webp` beside
 its descriptor; a dataset without one shows its modalities. A method's picture is its app's own, `<app>/preview.webp` in the
-app's repository, with `<app>/preview_input.webp` past the line; a method whose app has none shows its name. A method's
-card opens it over the catalogue, and its page starts with the same box: its configurations and where to run each, in the
+app's repository, with `<app>/preview_input.webp` past the line; a method whose app has none shows its name. The
+catalogue has one card a KonfAI app, a folder that holds its `app.json`: the configurations that run one app share its
+card, which takes its name (`display_name`) and its presets from that `app.json`. A card opens its method over the
+catalogue, and its page starts with the same box: its presets, its configurations and where to run each, in the
 browser with KonfAI Edge, in a terminal, in Python or in 3D Slicer. After a change to the page, open it and look (the `agent-browser` skill) at a
 dataset's page, a task's page and one of its leaderboards, in both themes and at phone width.
 A correction of a reference is a pull request on the corpus, opened from the page under the reader's Hugging Face

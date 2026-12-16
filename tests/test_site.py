@@ -197,6 +197,7 @@ def test_fidlab_s_experiments_are_drawn_under_contribute(fidlab, drawn_data):
     The method FidLab's app is is tagged FidLab wherever it is named, the tag leading to the experiment that made it."""
     content = json.loads(drawn_data)
     content["methods"]["fidlab_hippoconvex"] = {**METHOD, "open": True}
+    content["known"]["fidlab_hippoconvex"] = {"app": METHOD["app"], "runs": ["fidlab_hippoconvex"]}
     cases = content["datasets"]["RegOpen"]["cases"]
     content["datasets"]["RegOpen"]["board"].append({"method": "fidlab_hippoconvex", "machine": "m", "cases": len(cases), "of": len(cases), "failed": 0,
                                                          "rank": 1.0, "seconds": 1.0, "notes": [], "rows": {c: {"tre": 4.0} for c in cases}, "tre": 4.0})
@@ -267,6 +268,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     content["tracks"] = {"one": {"title": "One", "datasets": ["SetA", "SetD"], "board": [mean(m, ["SetA"]) for m in ("alpha", "beta", "gamma")]},
                          "two": {"title": "Two", "datasets": ["SetB", "SetC"], "board": [mean(m, ["SetB", "SetC"]) for m in ("pi", "rho", "sigma")]}}
     content["methods"]["alpha"] = {**METHOD, "title": "alpha", "by": None, "open": True}
+    content["known"]["alpha"] = {"app": METHOD["app"], "runs": ["alpha"]}
     content["thumbs"] = ["SetA", "SetC"]
     pages = site.drawn(json.dumps(content), ["registration", "registration/two", "dataset/SetA", "method/alpha"])
     # a reader's own ranking of datasets together: the mean of the places, as tables.track, not of the boards' ranks
@@ -704,7 +706,7 @@ def test_the_top_bar_names_five_sections():
     documentation are reached from the method, dataset and Contribute pages, not from the bar; the plain pages' bar
     names the same five. The workbench, opened from a dataset's truth, lights Datasets."""
     five = ["Leaderboards", "Datasets", "Methods", "Contribute", "About"]
-    data = json.dumps({"datasets": {}, "tracks": {}, "methods": {}})
+    data = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}, "manifests": {}})
     script = 'globalThis.document = {getElementById: () => ({textContent: process.argv[1]})};\n' + "".join(
         (WEB / name).read_text() for name in ("model.js", "view.js")) + '\nconsole.log(JSON.stringify(["home", "submit", "retouch"].map(topnav)));'
     drawn = subprocess.run(["node", "-e", script, "--", data], capture_output=True, text=True)
@@ -763,12 +765,12 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     assert page.count('<img src="../../thumbs/me/Apps/Reg.webp"') == 2 and 'class="scene' not in (out / "method/seg/index.html").read_text()
     assert "konfai-apps infer me/Apps:Reg <span>-i fixed.nii.gz</span> <span>-i moving.nii.gz</span> <span>-o out</span>" in page  # an option with its value
     assert 'data-way="terminal"' in page and "data-script" not in page  # the choices are the app's: a plain page gives the command
-    methods = json.loads(next(out.glob("data.*.json")).read_text())["methods"]
+    cards = json.loads(next(out.glob("data.*.json")).read_text())["known"]
     (tmp_path / "apps" / "Reg" / "preview_input.webp").write_bytes(b"WEBP")  # what the result was made from, beside it
-    assert site.previews(methods, out) == {"me/Apps:Reg": True}  # a build run again writes over the former one's
+    assert site.previews(cards, out) == {"me/Apps:Reg": True}  # a build run again writes over the former one's
     assert (out / "thumbs/me/Apps/Reg.input.webp").read_bytes() == b"WEBP"
     monkeypatch.setattr(site, "_snapshot", lambda repository, patterns: 1 / 0)  # offline
-    assert site.previews(methods, out) == {}
+    assert site.previews(cards, out) == {}
     assert "the pictures of the apps of me/Apps could not be read (ZeroDivisionError)" in capsys.readouterr().err
 
 
@@ -840,3 +842,41 @@ def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     assert 'saw <a href="#/dataset/Seg">Liver CT</a>: never run there' in pages["method/reg"]
     assert "not declared" in pages["method/seg"]
     assert "A: no test case of the corpus" in pages["method/two"] and "B: saw" in pages["method/two"] and "not declared" not in pages["method/two"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypatch, tmp_path, capsys):
+    """A card of the catalogue is a KonfAI app, a folder that holds its app.json: the configurations that run one app
+    share its card, an app of its own has a card of its own, and a card takes its name and its presets from its
+    app.json. An app.json that cannot be read leaves the benchmark's words."""
+    sample_hub(monkeypatch, tmp_path / "hub")
+    one = {"title": "Runner of apps", "device": "gpu", "summary": "", "source": "", "version": "1", "paper": "", "licence": "MIT", "variants_only": True,
+           "variants": {"lungs": {"title": "Lungs, as the benchmark words it", "summary": "The lungs.", "app": "me/Apps:Lungs"},
+                        "lobes": {"title": "Lobes", "app": "me/Apps:Lobes"}}}
+    tool = {**one, "title": "Tool", "app": "me/Apps:Tool", "variants_only": False, "variant": "setting", "variants": {"fine": {"title": "fine grid", "set": ["grid=2"]}}}
+    hub(monkeypatch, tmp_path / "hub", methods={"runner": one, "tool": tool})
+    monkeypatch.setattr(site, "fidlab", lambda: [])
+    content = site.data()
+    assert {k: content["known"].get(k) for k in ("runner", "runner@lungs", "runner@lobes", "tool")} == {
+        "runner": None, "runner@lungs": {"app": "me/Apps:Lungs", "runs": ["runner@lungs"]},
+        "runner@lobes": {"app": "me/Apps:Lobes", "runs": ["runner@lobes"]}, "tool": {"app": "me/Apps:Tool", "runs": ["tool", "tool@fine"]}}
+    (tmp_path / "apps" / "Lungs").mkdir(parents=True)
+    (tmp_path / "apps" / "Lungs" / "app.json").write_text(json.dumps({"display_name": "Lung mask, KonfAI port", "presets": {
+        "fast": {"description": "A coarser grid.", "set": ["grid=4"]}}}))
+    monkeypatch.setattr(site, "_snapshot", lambda repository, patterns: tmp_path / "apps")
+    content["manifests"] = site.manifests(content["known"])
+    assert content["manifests"] == {"me/Apps:Lungs": {"title": "Lung mask, KonfAI port", "presets": {"fast": "A coarser grid."}}}
+    assert ("Lung mask, KonfAI port", "method/runner@lungs", "The lungs.") in dict(site.listed(content))["Methods"]
+    pages = site.drawn(json.dumps(content), ["methods", "method/runner@lungs", "method/tool", "method/runner", "missing"])
+    cards = pages["methods"]  # its app's name, how it is run in a tag; the benchmark's words where no app.json was read
+    assert '<h3><a href="#/method/runner@lungs">Lung mask</a></h3>' in cards and ">KonfAI port</span>" in cards
+    assert '<h3><a href="#/method/runner@lobes">Runner of apps · Lobes</a></h3>' in cards and '<h3><a href="#/method/tool">Tool</a></h3>' in cards
+    lungs, tool = pages["method/runner@lungs"], pages["method/tool"]  # a card's choices: its app's presets, the benchmark's configurations
+    assert "<h1>Lung mask</h1>" in lungs and 'data-preset="fast"' in lungs and "data-config=\"runner@lobes\"" not in lungs
+    assert 'data-config="tool@fine"' in tool and "fine grid" in tool and 'aria-label="Preset"' not in tool
+    assert pages["method/runner"] == pages["missing"]
+    script = 'globalThis.document = {getElementById: () => ({textContent: process.argv[1]})};\n' + (WEB / "model.js").read_text() + '\nconsole.log(appOf("runner@lungs", "fast").command);'
+    said = subprocess.run(["node", "-e", script, "--", json.dumps(content)], capture_output=True, text=True)
+    assert said.stdout.strip() == "konfai-apps infer me/Apps:Lungs#fast -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0", said.stderr
+    monkeypatch.setattr(site, "_snapshot", lambda repository, patterns: 1 / 0)  # offline
+    assert site.manifests(content["known"]) == {} and "the app.json of the apps of me/Apps could not be read" in capsys.readouterr().err

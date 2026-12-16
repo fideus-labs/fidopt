@@ -221,14 +221,14 @@ document.addEventListener("click", event => {
   else return;
   ticked(inTask);
 });
-// A method's run box: another configuration, another way to run it. Its picture stays as the reader left it, unless
-// the configuration chosen has another. The line over the picture follows the reader's hand.
+// A method's run box: another configuration, another preset, another way to run it. Its picture stays as the reader
+// left it. The line over the picture follows the reader's hand.
 document.addEventListener("click", event => {
-  const pressed = event.target.closest(".run button:is([data-config], [data-way])");
+  const pressed = event.target.closest(".run button:is([data-config], [data-way], [data-preset])");
   if (!pressed) return;
-  const box = pressed.closest(".run"), key = "config" in pressed.dataset ? "config" : "way";
-  const next = document.createRange().createContextualFragment(runBox(box.dataset.method, pressed.dataset.config ?? box.dataset.config, pressed.dataset.way ?? box.dataset.way, !!box.closest("dialog"))).firstElementChild;
-  if (next.querySelector("img")?.src === box.querySelector("img")?.src) next.querySelector(".scene")?.replaceWith(box.querySelector(".scene"));
+  const box = pressed.closest(".run"), key = ["config", "way", "preset"].find(k => k in pressed.dataset);
+  const next = document.createRange().createContextualFragment(runBox(box.dataset.method, pressed.dataset.config ?? box.dataset.config, pressed.dataset.way ?? box.dataset.way, !!box.closest("dialog"), pressed.dataset.preset ?? box.dataset.preset)).firstElementChild;
+  next.querySelector(".scene")?.replaceWith(box.querySelector(".scene"));
   box.replaceWith(next);
   next.querySelector(`button.on[data-${key}]`).focus();
 });
@@ -262,7 +262,7 @@ document.addEventListener("click", async event => {  // a command's Copy button
 // Enter opens the first, Escape clears.
 {
   const input = pick("search"), list = pick("search-list"), items = [
-    ...Object.entries(METHODS).filter(([k]) => k !== "identity").map(([k, m]) => ["Method", m.title, k, `#/method/${k}`]),
+    ...KNOWN.map(k => ["Method", title(k), k, `#/method/${k}`]),
     ...Object.entries(SETS).map(([k, x]) => ["Dataset", x.title, k, `#/dataset/${k}`]),
     ...Object.entries(TRACKS).map(([k, t]) => ["Leaderboard", t.title, k, trackLink(k)]),
   ].map(([kind, text, key, href]) => ({kind, text, href, words: `${key} ${text}`.toLowerCase()}));
