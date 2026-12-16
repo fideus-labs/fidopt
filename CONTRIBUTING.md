@@ -22,7 +22,7 @@ its own.
 
 1. **Brought.** The pull request is open. Nothing runs yet.
 2. **Unofficial.** A maintainer has read what was brought and checked that it runs: for a
-   method, its `app.json` with `"unofficial": true` in its `fidopt` block, `fidopt check METHOD`, then `fidopt run` on the datasets it
+   method, its `app.json` with `"unofficial": true`, `fidopt check METHOD`, then `fidopt run` on the datasets it
    applies to and `fidopt publish`; for a dataset, its descriptor with `"unofficial": true` and `fidopt build`. Its
    results are on the site, tagged unofficial: a method's lines follow the ranked ones and are ranked nowhere, a
    dataset is ranked on the research board only. A method is somebody else's code: it is read before it is run, and

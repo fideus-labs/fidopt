@@ -31,14 +31,18 @@ def methods_in(monkeypatch, folder):
 
 def manifest(info: dict) -> dict:
     """The app.json that says ``info`` of a method, as run.method_info reads it back: its title, summary, licence and
-    task the app's own words, the rest its fidopt block; ``presets``, {name: what the preset says}, its description
-    and settings (``set``) the app's, the rest the block's."""
+    task in the app's own words, the rest under its own name; ``presets``, {name: what the preset says}, its
+    description and settings (``set``) the preset's, the rest what differs for it (``per_preset``)."""
     info = dict(info)
     presets = info.pop("presets", {})
     own = {new: info.pop(old) for old, new in (("title", "display_name"), ("summary", "short_description"), ("licence", "license"), ("task", "task")) if old in info}
+    if info.pop("masks", None) == "required":  # as an app says it: its fixed mask is a required input
+        own["inputs"] = {"FixedMask": {"required": True}}
+    if "structures" in info:  # the names of the labels it writes
+        own["terminology"] = {str(i): name for i, name in enumerate(info.pop("structures"), 1)}
     said = {name: {k: v for k, v in preset.items() if k in ("description", "set")} for name, preset in presets.items()}
     facts = {name: {k: v for k, v in preset.items() if k not in ("description", "set")} for name, preset in presets.items()}
-    return {**own, **({"presets": said} if said else {}), "fidopt": {**info, **({"presets": facts} if facts else {})}}
+    return {**own, **info, **({"presets": said, "per_preset": facts} if said else {})}
 
 
 def hub(monkeypatch, root, datasets=None, methods=None):

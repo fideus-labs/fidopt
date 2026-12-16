@@ -170,7 +170,7 @@ function leaderboard(datasets) {
 
 // A method's KonfAI app, which its name is (<repository>:<App>[#<preset>], as konfai-apps takes it): its folder on
 // Hugging Face, and what runs it on one case at the benchmark's settings, the command for a terminal and the lines for
-// Python, with the --set its app.json gives every run of the benchmark ("set" of its fidopt block).
+// Python, with the --set its app.json gives every run of the benchmark ("set" in its app.json).
 function appOf(method) {
   const info = presetOf(method) ?? METHODS[base(method)], ref = base(method), [repo, folder] = ref.split(":");
   // a setting the benchmark fills per pair ({fixed_modality}, {registration}) is left to the app's default

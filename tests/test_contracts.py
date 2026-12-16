@@ -1945,11 +1945,13 @@ def test_a_method_is_given_the_levels_it_can_hold(monkeypatch, tmp_path):
         case = Case("x", "a", Path(folder) / "a")
         for name in ("fixed", "moving", "fixed_mask"):
             large.write(da.zeros((61, 52, 43), np.uint8, chunks=16), case.folder / f"{name}.ome.zarr", (1.0, 1.1, 1.2), (0.0, 0.0, 0.0), labels="mask" in name)
-        given = large.inputs(case, Path(folder) / "inputs", {"max_voxels": 20000})
+        monkeypatch.setattr(large, "MAX_VOXELS", 20000)
+        given = large.inputs(case, Path(folder) / "inputs", {})
         assert given[1:] == [f"{folder}/inputs/moving.nii.gz", f"{folder}/inputs/fixed_mask.nii.gz", ""]
         assert [sitk.ReadImage(p).GetSize() for p in given[:3]] == [(22, 26, 31)] * 3  # level 1, 17732 voxels; level 0, 136396
+        monkeypatch.setattr(large, "MAX_VOXELS", 2**24)
         assert sitk.ReadImage(large.inputs(case, Path(folder) / "inputs", {"max_side": 30})[0]).GetSize() == (11, 13, 16)  # NiftyReg's kind of limit
-        assert large.inputs(case, Path(folder) / "inputs", {"ome_zarr": True, "max_voxels": 20000})[:2] == [str(case.fixed), str(case.moving)]
+        assert large.inputs(case, Path(folder) / "inputs", {"ome_zarr": True})[:2] == [str(case.fixed), str(case.moving)]
 
 
 def test_a_method_is_admitted_by_its_licence_alone(monkeypatch, tmp_path):

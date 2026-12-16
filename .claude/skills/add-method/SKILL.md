@@ -10,7 +10,7 @@ fidopt has three parts. **Corpus**: the datasets (`add-dataset`). **Methods**: t
 templates, and the stopgap for a tool nothing else can carry) and `verify-method` (the review before admission).
 **Evaluation and boards**: `score-and-boards`. The methods part owns `fidopt/runners/` (the runners of the apps),
 the apps repositories on Hugging Face (`fideus-labs/fidopt-registration`, `-segmentation`, `-synthesis`), where each
-method is an app folder whose `app.json` holds a `fidopt` block; it runs the methods, and
+method is an app folder whose `app.json` says what the benchmark must know of it; it runs the methods, and
 the rows it produces go to the corpus part, which reviews them and sends them with `fidopt publish` (their one copy is
 on Hugging Face, never in Git).
 
@@ -18,7 +18,7 @@ on Hugging Face, never in Git).
 code, and only then does it come to fidopt, which runs the app and nothing else. The authors' code is run during the
 port, to compare with; fidopt keeps no copy of it and no second way to run the method.
 
-`docs/add-method.md` is the reference for the keys of the `fidopt` block of `app.json`, `docs/contract.md` for the app contract per task. This
+`docs/add-method.md` is the reference for what `app.json` says to the benchmark, `docs/contract.md` for the app contract per task. This
 skill is the order of work and the rules. Read the published app closest to your method first (`wrap-method` lists
 them).
 
@@ -51,8 +51,8 @@ the truth: such a method is "prompted" and does not enter the boards).
    authors' files: call them.
 4. **The KonfAI app, before anything in fidopt.** Every method is a whole KonfAI app made by `konfai-port`
    (a port of the network, an IMPACT-Reg app, a parameter-free model; `wrap-method` only as a stopgap, from its templates `model.py`,
-   `Prediction.yml`, `app.json`, `requirements.txt`), proved by `konfai-apps compare` and `konfai-apps check`, its `app.json` holding the `fidopt`
-   block (`docs/add-method.md`; `FIDOPT_APPS` names the folder of apps it is in until it is merged), and published in
+   `Prediction.yml`, `app.json`, `requirements.txt`), proved by `konfai-apps compare` and `konfai-apps check`, its `app.json` saying what the
+   benchmark must know of it (`docs/add-method.md`; `FIDOPT_APPS` names the folder of apps it is in until it is merged), and published in
    `fideus-labs/fidopt-registration`, `-segmentation` or `-synthesis` once Valentin agrees. The method's name is the
    app's, `<repository>:<App>`. It does what the authors'
    own script does (their resize, normalisation, threshold, test-time augmentation), calling their functions where it
@@ -79,5 +79,5 @@ own, is `campaign/` (its README): local to the machines that run it, outside the
 ## Finish
 
 Open a pull request on the apps repository of the method's task on Hugging Face (`hf upload ... --create-pr`): its
-app folder `<App>/`, its `app.json` holding the `fidopt` block, the app's comparison numbers in its description, no AI
+app folder `<App>/`, its `app.json` as `docs/add-method.md` says, the app's comparison numbers in its description, no AI
 attribution.

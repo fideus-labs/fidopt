@@ -20,7 +20,7 @@ cd "$HERE"
 export PATH="$HERE/fidopt/runners/konfai_app/venv/bin:$HERE/.pixi/envs/default/bin:$PATH"
 AGENT=(claude -p --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep" --max-turns 120)
 
-"${AGENT[@]}" "Use the wrap-method skill to wrap ANTs SyN as the app $WORK/apps/ANTs_SyN: antsRegistration from the ANTs 2.6.5 release binaries, the exact call of the published app fideus-labs/fidopt-registration:ANTs_SyN, with its fidopt block. Write only under $WORK; do not change the repository. End with the output of fidopt check." | tee "$WORK/wrap.log"
+"${AGENT[@]}" "Use the wrap-method skill to wrap ANTs SyN as the app $WORK/apps/ANTs_SyN: antsRegistration from the ANTs 2.6.5 release binaries, the exact call of the published app fideus-labs/fidopt-registration:ANTs_SyN, with what its app.json says to the benchmark. Write only under $WORK; do not change the repository. End with the output of fidopt check." | tee "$WORK/wrap.log"
 [ -f "$WORK/apps/ANTs_SyN/app.json" ]  # the agent's app, not the published one of the same name
 FIDOPT_APPS="$WORK/apps" fidopt check fideus-labs/fidopt-registration:ANTs_SyN | tee "$WORK/check.log"
 grep -q "^OK" "$WORK/check.log"

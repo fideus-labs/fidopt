@@ -1,8 +1,8 @@
 """Run a method on the cases of a dataset and score what it returns.
 
 A method is a KonfAI app, named as konfai-apps names one: ``<repository>[@<revision>]:<App>[#<preset>]``, a folder
-``<App>/`` of a Hugging Face repository whose app.json says what it is and, in its ``"fidopt"`` block, what the
-benchmark must know of it (docs/add-method.md). The benchmark's own are the apps of the repository of each task
+``<App>/`` of a Hugging Face repository whose app.json says what it is and what the benchmark must know of it
+(docs/add-method.md). The benchmark's own are the apps of the repository of each task
 (REPOSITORIES) and those of other repositories its ``apps.json`` names. The runner of its task (runners/) runs it
 through konfai-apps, by one contract:
 
@@ -110,13 +110,12 @@ def _manifest(method: str) -> Path | None:
 
 
 def methods() -> list[str]:
-    """The benchmark's methods: each app that says what the benchmark must know of it (``"fidopt"``) and each of its
-    presets, the app alone left out when it runs only through them (``"presets_only"``)."""
+    """The benchmark's methods: each app and each of its presets, the app alone left out when it runs only through
+    them (``"presets_only"``)."""
     found = []
     for app, path in sorted(_apps().items()):
         said = json.loads(path.read_text())
-        if "fidopt" in said:
-            found += [*([] if said["fidopt"].get("presets_only") else [app]), *(f"{app}#{preset}" for preset in said.get("presets") or {})]
+        found += [*([] if said.get("presets_only") else [app]), *(f"{app}#{preset}" for preset in said.get("presets") or {})]
     return found
 
 
@@ -129,12 +128,18 @@ def described(method: str) -> bool:
     return not preset or preset in (json.loads(path.read_text()).get("presets") or {})
 
 
+# what an app.json says for a benchmark, beside what describes the app to konfai-apps (docs/add-method.md)
+FACTS = ("trained_on", "training_licence", "licence", "device", "source", "version", "paper", "dimensions", "anatomy", "channels",
+         "monomodal", "rigid", "max_side", "ome_zarr", "datasets", "set", "tier", "board", "unofficial", "by", "presets_only")
+
+
 def method_info(method: str) -> dict:
-    """What the method is, the device it needs, what it applies to. What its app.json says of the app is read where it
-    is: its name, summary, licence and task (``display_name``, ``short_description``, ``license``, ``task``), the
-    modalities it takes, the structures it writes (``terminology``) and its test-time copies (``tta``). What only a
-    benchmark needs is its ``"fidopt"`` block, which wins. A preset is described by its own ``description`` and adds
-    the facts the block gives it (``fidopt.presets.<preset>``): the datasets it was configured for, its tier."""
+    """What the method is, the device it needs, what it applies to, all read in its app.json: its name, summary, licence
+    and task (``display_name``, ``short_description``, ``license`` unless ``licence`` says more, ``task``), the
+    modalities it takes, the structures it writes (``terminology``), its test-time copies (``tta``), whether it needs
+    masks (a required ``FixedMask`` input), and the keys of FACTS. A preset is described by its own ``description``
+    and by what the app.json says differs for it (``per_preset.<preset>``): the datasets it was configured for, its
+    tier."""
     if method == "identity":
         return {"title": "No registration", "device": "cpu", "summary": "The zero field.", "dimensions": [2, 3], "rigid": True}
     if not (path := _manifest(method)):
@@ -144,11 +149,10 @@ def method_info(method: str) -> dict:
         raise SystemExit(f"{split(method)[0]} has no preset {preset}: {', '.join(said.get('presets') or {}) or 'it has none'}")
     own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], "summary": re.sub(r"<[^>]+>", "", said.get("short_description") or ""),  # a catalogue's HTML
            "licence": said.get("license"), "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
-           "structures": [x["name"] if isinstance(x, dict) else x for x in (said.get("terminology") or {}).values()]}
-    facts = {**said.get("fidopt", {})}
-    of_presets = facts.pop("presets", {})
-    return {**{k: v for k, v in own.items() if v}, **facts,
-            **({"summary": said["presets"][preset].get("description", ""), **of_presets.get(preset, {})} if preset else {})}
+           "structures": [x["name"] if isinstance(x, dict) else x for x in (said.get("terminology") or {}).values()],
+           "masks": "required" if ((said.get("inputs") or {}).get("FixedMask") or {}).get("required") else None}
+    return {**{k: v for k, v in own.items() if v}, **{k: said[k] for k in FACTS if k in said},
+            **({"summary": said["presets"][preset].get("description", ""), **(said.get("per_preset") or {}).get(preset, {})} if preset else {})}
 
 
 def undeclared(method: str) -> bool:
@@ -217,7 +221,7 @@ def reusable(row: dict, build: str | None, configuration: dict, method: dict | N
 def command(method: str) -> tuple[list[str], dict[str, str]]:
     """What runs the method, and its environment: the runner of its task, told the app (FIDOPT_APP: the method's name,
     as konfai-apps takes it), its settings one a line (FIDOPT_APP_SET: those its app.json gives every run of the
-    benchmark, ``"set"`` of its fidopt block, then a tuned run's, FIDOPT_SET) and the test-time copies it states
+    benchmark, ``"set"`` of its app.json, then a tuned run's, FIDOPT_SET) and the test-time copies it states
     (FIDOPT_APP_TTA, ``"tta"``)."""
     info = method_info(method)
     environment = {"FIDOPT_APP": method, "FIDOPT_APP_SET": "\n".join([*info.get("set", []), *configured().get("set", [])])}

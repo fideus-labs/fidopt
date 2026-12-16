@@ -43,9 +43,10 @@ The method is the app. Its name on the boards is the name `konfai-apps` runs it 
 (`fideus-labs/fidopt-registration:ANTs_SyN`), followed by `#<preset>` for one of its presets; `@<revision>` after the
 repository names one of its revisions (`me/my-apps@v2:MyMethod`).
 
-Its title, its description, its licence, its task, the structures a segmentation writes and the modalities a synthesis
-takes are read in its `app.json`, where KonfAI keeps them (`display_name`, `short_description`, `license`, `task`,
-`terminology`, `modalities`, `tta`). What only a benchmark asks is in the `"fidopt"` block of the same file:
+Everything the benchmark knows of it is in its `app.json`. Its title, its description, its licence, its task, the
+structures a segmentation writes and its test-time copies are read where KonfAI keeps them (`display_name`,
+`short_description`, `license`, `task`, `terminology`, `tta`); the rest is written beside them, each fact under its
+own name:
 
 ```json
 {
@@ -53,55 +54,53 @@ takes are read in its `app.json`, where KonfAI keeps them (`display_name`, `shor
   "short_description": "One sentence on what runs.",
   "license": "MIT",
   "task": "registration",
-  "fidopt": {
-    "trained_on": [],
-    "device": "gpu",
-    "source": "https://...",
-    "version": "1.2.3",
-    "paper": "Author et al., Venue 2025"
-  }
+  "trained_on": [],
+  "device": "gpu",
+  "source": "https://...",
+  "version": "1.2.3",
+  "paper": "Author et al., Venue 2025"
 }
 ```
 
 | Key | What it says |
 |---|---|
-| `license` (of `app.json`) | An SPDX identifier, for the code and for the weights. The open ones the benchmark admits: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, CC0-1.0, Unlicense. A method under another licence (non-commercial, share-alike, copyleft, custom) can be run: its results are shown apart, ranked nowhere. A method with no licence, or whose terms forbid running it here, is not added. |
+| `license` | An SPDX identifier, for the code and for the weights. The open ones the benchmark admits: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, CC0-1.0, Unlicense. A method under another licence (non-commercial, share-alike, copyleft, custom) can be run: its results are shown apart, ranked nowhere. A method with no licence, or whose terms forbid running it here, is not added. |
 | `trained_on` | Required. The datasets on whose test cases it cannot be judged, its weights having seen them: it is never run there. `[]` says its weights saw no test case of the corpus, as for a method without weights. Without the key, `fidopt check` fails and `fidopt run` takes development cases only. |
-| `tta` (of `app.json`) | The test-time copies it is run with. |
+| `tta` | The test-time copies it is run with. |
 | `device` | `"gpu"` or `"cpu"`: what it is run on. |
 | `source`, `version`, `paper` | The authors' code, the version of it the app runs, and what to cite. |
 | `licence` | Only where one identifier cannot say it, the code and the weights being under different terms: what is shown and judged in place of `license`. |
+| `training_licence` | The licence of the data its weights learnt from, an SPDX expression, its parts joined by `AND` (`CC-BY-NC-4.0`). Weights learnt from data that could not join the official board are shown apart, ranked nowhere. |
 | `set` | Settings the benchmark gives the app at every run, as `konfai-apps` takes them (`["masks=true"]`). `{registration}`, `{fixed_modality}` and `{moving_modality}` stand for the pair's. |
-| `modalities`, `anatomy` | Restrict it to the datasets it is made for. |
+| `modalities` | The modalities it takes (`["ct", "mr"]`); for a synthesis, its source and its target (`["mr", "ct"]`). It runs on the datasets of those. |
+| `anatomy` | The regions it is made for (`["brain"]`), where nothing else says it: it runs on the datasets of those. |
 | `dimensions` | `[2, 3]` says it takes 2D datasets too (3D only by default). |
 | `channels` | The channels it reads, in its order (`["t1", "t1c", "t2", "flair"]`, or `["t1"]`): it runs on the datasets whose `"channels"` hold all of them and is given those, in that order, one channel as a single image. A method without the key, or naming one channel, runs on single-image datasets. |
 | `monomodal` | `true` keeps a method that compares intensities directly off pairs of two modalities or two contrasts. |
-| `masks` | `"required"` runs it only on the datasets that give masks. |
 | `rigid` | `true` says it can run its rigid stage alone: a dataset scored as a rigid registration is run only by such a method ([the run contract](contract.md)). |
-| `max_voxels`, `max_side` | The size of the level a large image is given at, 2^24 voxels by default, and the longest axis its tool takes. |
+| `max_side` | The longest axis its tool takes: a large image is given at a level within it. |
 | `datasets` | The only datasets it is run on, where it was configured for them. |
 | `tier` | `2` marks settings chosen for a task (below). |
 | `board` | `false` runs a method and keeps its rows without showing them. |
 | `unofficial` | `true` shows a method that was brought and is not accepted yet, after the ranked lines ([Contributing](contributing.md)). |
-| `presets` | What differs when the app runs through one of its presets, a preset a name (below). |
+| `per_preset` | What differs when the app runs through one of its presets, by the preset's name (below). |
 | `presets_only` | `true` where the app is run through its presets only. |
 
 A segmentation runs where the dataset's truth holds at least one of the structures its `terminology` names (names
-matched as in scoring).
+matched as in scoring). A registration whose `FixedMask` input is required runs only on the datasets that give masks.
 
 ## Presets
 
 A preset of the app (`"presets"` in its `app.json`, a description and the settings it gives) is a method of its own,
-`<repository>:<App>#<preset>`, shown on the app's card and page. It is described by the app's `fidopt` block, changed by what
-`"presets"` of that block says under its name:
+`<repository>:<App>#<preset>`, shown on the app's card and page. It is described as the app is, changed by what
+`"per_preset"` says under its name (any key of the table above, and `"masks": "required"` or `"structures"` for a
+preset that needs masks or writes some of the app's structures only):
 
 ```json
 {
+  "trained_on": [],
   "presets": {"challenge": {"description": "The organisers' settings.", "set": ["iterations=200"]}},
-  "fidopt": {
-    "trained_on": [],
-    "presets": {"challenge": {"tier": 2, "datasets": ["SomeDataset"], "source": "https://..."}}
-  }
+  "per_preset": {"challenge": {"tier": 2, "datasets": ["SomeDataset"], "source": "https://..."}}
 }
 ```
 
@@ -141,7 +140,7 @@ scratch folder written `$WORK`. It is rewritten by every run that scores rows.
 
 To propose the method, open a pull request on the apps repository of its task on Hugging Face
 (`fideus-labs/fidopt-registration`, `fidopt-segmentation` or `fidopt-synthesis`), never on this repository: its app
-folder `<App>/`, its `app.json` holding the `fidopt` block. An app that stays in a repository of your own is proposed
+folder `<App>/`, its `app.json` saying what the benchmark must know of it. An app that stays in a repository of your own is proposed
 by its name, added to `apps.json` at the root of the task's repository, the list of the apps kept elsewhere.
 `hf upload` with `--create-pr`, or `huggingface_hub`'s `create_pr=True`, opens a pull request. No check runs on it by
 itself: the maintainers run `konfai-apps check` and `fidopt check` before they merge it.

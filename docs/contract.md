@@ -26,7 +26,7 @@ a mask of ones when none is given, which `Registration` turns into `None`). Outp
   that writes a transform (`Transform.h5`) has it sampled on the fixed grid.
 - **Failure.** An error, a missing or invalid field, or a timeout is recorded and scored as no registration.
 - **Images too large for memory.** On a large dataset (whole slides, light-sheet volumes) the app is given each image
-  and mask at its finest level within `"max_voxels"` (`app.json`, 2^24 voxels by default) and returns its field on
+  and mask at its finest level within 2^24 voxels and returns its field on
   that level's grid, which covers the fixed image.
 
 Every tool writes its displacement field its own way, and a field read the wrong way still gives a believable score.

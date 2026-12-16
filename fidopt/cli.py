@@ -355,7 +355,7 @@ def main() -> None:
     elif a.command == "run":
         from .run import run, undeclared
         if not a.dev and undeclared(a.method):
-            raise SystemExit(f'{a.method} does not say what its weights saw: "trained_on" in the fidopt block of its app.json names the datasets '
+            raise SystemExit(f'{a.method} does not say what its weights saw: "trained_on" in its app.json names the datasets '
                              "(an empty list when none). Until it does, it runs on development cases only (--dev)")
         cases = on_development(a.dataset, a.case) if a.dev else a.case
         if not a.dev:

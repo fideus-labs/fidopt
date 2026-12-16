@@ -31,7 +31,7 @@ an error in its row has no folder. A new run of the case replaces its folder.
 
   ```json
   {"fidopt": {
-    "method": "ants",
+    "method": "fideus-labs/fidopt-registration:ANTs_SyN",
     "dataset": "AMOS_CTCT",
     "case": "amos_0001_amos_0002",
     "machine": "laptop-rtx-pro-5000-24gb",
@@ -86,7 +86,7 @@ written in the store and pinned here).
     }],
     "coordinateTransformations": [{"type": "displacements", "name": "field", "path": "0", "input": "fixed", "output": "moving"}]
   },
-  "fidopt": {"method": "ants", "dataset": "AMOS_CTCT", "case": "amos_0001_amos_0002", "built": "09ef53fcc0b58499"}}
+  "fidopt": {"method": "fideus-labs/fidopt-registration:ANTs_SyN", "dataset": "AMOS_CTCT", "case": "amos_0001_amos_0002", "built": "09ef53fcc0b58499"}}
   ```
 
   The `scale` is the sample spacing and the `translation` the world position of the first sample, along LPS z, y, x

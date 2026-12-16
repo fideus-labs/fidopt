@@ -25,7 +25,7 @@ A dataset's thumbnail is <name>/thumb.webp beside its descriptor. Without one it
 A method's picture is the one its app carries of a result, <app>/preview.webp in the app's repository on Hugging Face,
 with the picture of what that result was made from where the app carries it too, <app>/preview_input.webp.
 The methods a reader sees are the KonfAI apps, one card a folder that holds its app.json: its name (display_name), its
-presets and what the benchmark knows of it (its fidopt block) are read there.
+presets and what the benchmark knows of it are read there.
 """
 import datetime
 import hashlib

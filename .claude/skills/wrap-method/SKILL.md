@@ -111,8 +111,8 @@ package) is **wrapped**: its own code in an environment the app makes.
    `konfai-apps infer /path/to/apps/<App> -i image.nii.gz -o out --gpu 0` (omit `--gpu` for a CPU tool); the result
    is `out/**/DisplacementField.mha`, `Segmentation.mha` or `Synthetic.mha`.
 8. **Check it.** With `FIDOPT_APPS=/path/to/apps`, the app runs by its name, `<repository>:<App>`
-   (`fideus-labs/fidopt-<task>:<App>` for an app meant for the benchmark's own repository), its `app.json` holding
-   the `fidopt` block (`docs/add-method.md`: what its weights saw, its device, source, version, paper):
+   (`fideus-labs/fidopt-<task>:<App>` for an app meant for the benchmark's own repository), its `app.json` saying
+   what the benchmark must know of it (`docs/add-method.md`: what its weights saw, its device, source, version, paper):
    - registration: `fidopt check <repository>:<App> --gpu 0`: the licence, and the field's convention on a
      synthetic pair with a known answer. A network trained on anatomy may not register a synthetic volume: check
      it on a real case instead, `fidopt check <repository>:<App> --on <dataset> <case>`;

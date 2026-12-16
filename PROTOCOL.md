@@ -161,9 +161,8 @@ axes, such that the fixed point `x` matches `x + u(x)` in the moving image.
 
 On a large dataset a method reads the level of the images it can hold and returns its field on a grid of its choice,
 coarser, along the fixed image's axes, that covers the fixed image: every fixed voxel centre has a nearest voxel in the
-field. A method that reads no OME-Zarr is given each image and mask at its finest level within the method's
-`"max_voxels"` (2^24 voxels unless its `app.json` says otherwise) and `"max_side"` (the longest axis its tool
-takes), as NIfTI, and returns its field on that level's grid. The zero field is on the coarsest level.
+field. A method that reads no OME-Zarr is given each image and mask at its finest level within 2^24
+voxels, and within `"max_side"` along any axis when its `app.json` names the longest axis its tool takes, as NIfTI, and returns its field on that level's grid. The zero field is on the coarsest level.
 
 A wrong sign or axis order gives a plausible wrong score, so the convention is checked for every method:
 

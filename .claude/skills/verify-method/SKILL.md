@@ -6,14 +6,14 @@ description: Verify a method or app before it joins fidopt, for registration, se
 # Verify a method before it joins fidopt
 
 A method joins as an app: a folder `<App>/` of the apps repository of its task on Hugging Face
-(https://huggingface.co/fideus-labs), or of a repository that one's `apps.json` names, whose `app.json` holds a
-`fidopt` block; it is named as `konfai-apps` names it, `<repository>:<App>`. It comes as a pull request on that
+(https://huggingface.co/fideus-labs), or of a repository that one's `apps.json` names, whose `app.json` says what the
+benchmark must know of it (`docs/add-method.md`); it is named as `konfai-apps` names it, `<repository>:<App>`. It comes as a pull request on that
 repository; until it is merged, `FIDOPT_APPS` names a local folder of apps (the contract of its task in
 `docs/contract.md`). The verdict rests on four checks, in this order; a failed check ends the review
 as "not admitted" with the reason.
 
 1. **Licence.** `fidopt check <method>` first prints the declared licence (`app.json` `license`, an SPDX
-   identifier, or `licence` of its `fidopt` block) and whether it is among the open ones: MIT, Apache-2.0,
+   identifier, or its `licence`) and whether it is among the open ones: MIT, Apache-2.0,
    BSD-2-Clause, BSD-3-Clause, ISC, Zlib, CC0-1.0, Unlicense. Then read the authors' repository or package, and the
    weights' host, to confirm the declaration is true: the LICENSE file, the package metadata, any patent or
    non-commercial clause. Code and weights under open licences: ranked. Under another licence (non-commercial,

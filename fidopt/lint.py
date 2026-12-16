@@ -88,7 +88,7 @@ def dataset(name: str) -> list[str]:
 def method(name: str) -> list[str]:
     info = run.method_info(name)
     if info.get("device") not in ("cpu", "gpu") or not info.get("title") or not set(info.get("dimensions", [3])) <= {2, 3}:
-        return ["its app.json lacks a device (cpu or gpu, in its fidopt block) or a display_name, or its dimensions are not 2 or 3"]
+        return ["its app.json lacks a device (cpu or gpu) or a display_name, or its dimensions are not 2 or 3"]
     return ["its folder's name holds --, which separates the parts of a method's name in a path"] if "--" in name.rpartition(":")[2] else []
 
 

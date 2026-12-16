@@ -116,7 +116,7 @@ ranks them, an app taking each pair as `--set`; `tries.json` names them, `{"defa
 is a rule. Every `run` and `score` of the loop above takes `--dev`; never read a test case's score to choose anything.
 
 The test line comes from two pull requests on Hugging Face. First the method: its app folder, its `app.json`
-holding the `fidopt` block, on the apps repository of its task (the `add-method` skill is the order of work). Once
+saying what the benchmark must know of it, on the apps repository of its task (the `add-method` skill is the order of work). Once
 it is merged, run the published method on the test cases once, as it is, and propose its rows on the scores'
 repository; a maintainer runs a few of its cases again before publishing them as your line:
 
