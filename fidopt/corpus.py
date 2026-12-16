@@ -144,9 +144,10 @@ def open_terms(spdx: str) -> bool:
 
 def apart_reason(info: dict) -> str | None:
     """Why a method (what its app.json says, run.method_info) is shown apart, ranked nowhere, or None when it is ranked: its code and weights
-    (``licence``) under a licence outside METHOD_LICENCES, or weights learnt from data (``training_licence``, an SPDX
-    expression, its parts joined by AND) that could not join the official board as a dataset (LICENCES)."""
-    if info.get("licence") not in METHOD_LICENCES:
+    (``licence``, the two joined by AND where they differ) under a licence outside METHOD_LICENCES, or weights learnt
+    from data (``training_licence``, an SPDX expression, its parts joined by AND) that could not join the official
+    board as a dataset (LICENCES)."""
+    if not all(part.strip() in METHOD_LICENCES for part in (info.get("licence") or "").split(" AND ")):
         return info.get("licence") or "no licence declared"
     data = info.get("training_licence")
     if data and not open_terms(data):

@@ -153,7 +153,8 @@ def method_info(method: str) -> dict:
            "masks": "required" if ((said.get("inputs") or {}).get("FixedMask") or {}).get("required") else None}
     entry = said["presets"][preset] if preset else {}
     return {**{k: v for k, v in own.items() if v}, **{k: said[k] for k in FACTS if k in said},
-            **({"summary": entry.get("description", ""), **{k: v for k, v in entry.items() if k not in ("description", "set", "tiles")}} if preset else {})}
+            **({"summary": entry.get("description", ""),  # its other keys as the app's are read: "license" is the licence
+                **{"licence" if k == "license" else k: v for k, v in entry.items() if k not in ("description", "set", "tiles")}} if preset else {})}
 
 
 def undeclared(method: str) -> bool:

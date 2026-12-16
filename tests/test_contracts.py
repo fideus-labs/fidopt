@@ -1367,7 +1367,8 @@ def test_a_method_runs_as_its_app_through_the_runner_of_its_task(monkeypatch, tm
     its app.json gives every run of the benchmark and the test-time copies it states."""
     hub(monkeypatch, tmp_path, methods={
         "me/Apps:Plain": {"licence": "MIT"}, "me/Apps:Bare": {}, "me/Apps:Flipped": {"task": "segmentation", "tta": 3},
-        "me/Apps:Mine": {"task": "segmentation", "set": ["fast=true"], "presets": {"l2r": {"set": ["code=l2r"]}}}})
+        "me/Apps:Mine": {"task": "segmentation", "licence": "MIT", "set": ["fast=true"],
+                         "presets": {"l2r": {"set": ["code=l2r"]}, "theirs": {"set": ["weights=theirs"], "license": "GPL-3.0", "tier": 2}}}})
     runner = lambda name: str(run.RUNNER / name / "run.sh")
     assert run.command("me/Apps:Plain") == ([runner("konfai_app")], {"FIDOPT_APP": "me/Apps:Plain", "FIDOPT_APP_SET": ""})
     assert run.command("me/Apps:Flipped")[1]["FIDOPT_APP_TTA"] == "3"  # the authors' flips, which konfai-apps runs only when told
@@ -1375,6 +1376,9 @@ def test_a_method_runs_as_its_app_through_the_runner_of_its_task(monkeypatch, tm
     assert run.command("me/Apps:Mine#l2r") == ([runner("konfai_segmentation")], {"FIDOPT_APP": "me/Apps:Mine#l2r", "FIDOPT_APP_SET": "fast=true"})
     assert corpus.apart_reason(run.method_info("me/Apps:Bare")) == "no licence declared"
     assert corpus.apart_reason(run.method_info("me/Apps:Plain")) is None
+    # a preset says what differs for it in the preset itself, its licence included; the settings it runs by are not facts
+    assert corpus.apart_reason(run.method_info("me/Apps:Mine#l2r")) is None and run.method_info("me/Apps:Mine#l2r")["set"] == ["fast=true"]
+    assert corpus.apart_reason(run.method_info("me/Apps:Mine#theirs")) == "GPL-3.0" and run.method_info("me/Apps:Mine#theirs")["tier"] == 2
     for script in run.RUNNER.glob("*/*.sh"):  # an apostrophe in an inline program once closed its quote
         assert subprocess.run(["bash", "-n", str(script)], capture_output=True).returncode == 0, script
     monkeypatch.setenv("FIDOPT_APPS", str(tmp_path))
@@ -1384,6 +1388,7 @@ def test_a_method_runs_as_its_app_through_the_runner_of_its_task(monkeypatch, tm
 def test_weights_learnt_from_data_that_is_not_open_are_shown_apart_and_never_scored_on_that_data(monkeypatch, tmp_path):
     from fidopt.corpus import apart_reason
     assert apart_reason({"licence": "MIT"}) is None and apart_reason({"licence": "GPL-3.0"}) == "GPL-3.0"
+    assert apart_reason({"licence": "MIT AND Apache-2.0"}) is None and apart_reason({"licence": "MIT AND GPL-3.0"}) == "MIT AND GPL-3.0"
     assert apart_reason({"licence": "Apache-2.0", "training_licence": "CC-BY-4.0 AND CC0-1.0"}) is None
     assert apart_reason({"licence": "Apache-2.0", "training_licence": "CC-BY-NC-4.0"}) == "trained on CC-BY-NC-4.0 data"
     hub(monkeypatch, tmp_path, {"Syn": {"task": "synthesis", "anatomy": "pelvis", "modalities": ["mr", "ct"]},
