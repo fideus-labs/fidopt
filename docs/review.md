@@ -54,9 +54,8 @@ blame it. "Contribute" lists the datasets Scout flags, then the challenges'.
   method until they answer, and a method's page does not name the dataset.
 - **The workbench.** It opens on the remark's region, at the image's own resolution: a reference is retouched there
   (a segmentation), or a target marked where it is off its source (a synthesis).
-- **The whole case.** On the judging card, "Open the whole case in 3D" opens the remark's whole case in the site's
-  viewer, without saying whose result it is. A local host hands the viewer the case's own files, the NIfTI ones the
-  report names; a host without them says so.
+- **The whole image.** On the judging card and on the workbench, "Open the whole image" opens the remark's case in
+  the site's viewer, on the remark's place; from the card, without saying whose result it is.
 
 `fidopt site OUT --serve PORT` is that local host. It keeps the readers' votes in `OUT/votes.jsonl`; on fidopt.io, a
 static host, a reader's answers stay in their browser. With `--assist METHOD`, a prompted method ("Segmentation from

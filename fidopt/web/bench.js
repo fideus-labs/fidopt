@@ -46,7 +46,8 @@ pages.retouch = (key, oid) => {
             <label class="slices">Slice <input type="range" min="0" max="0" value="0" data-set="slice" id="bench-slice"> <output id="bench-slice-at"></output></label>
             <span id="bench-changed"></span></div></div>
         <aside class="panel">
-          <div><h3>What Scout wrote${syn ? "" : ` about the ${spaced(hit.result.structure)}`}</h3><p class="quoted">${esc(hit.remark.text)}</p></div>
+          <div><h3>What Scout wrote${syn ? "" : ` about the ${spaced(hit.result.structure)}`}</h3><p class="quoted">${esc(hit.remark.text)}</p>
+            ${SETS[hit.result.dataset]?.cases.includes(hit.result.case) ? `<a${viewAttrs(hit.result.dataset, hit.result.case, hit.result.method)}>Open the whole image</a>` : ""}</div>
           ${syn ? ask("aligned") + ask("follows") : ""}
           <div id="bench-measured"></div>
           <form class="form-card" id="bench-send">

@@ -83,7 +83,7 @@ function taskPage(task, name, encoded, said) {
   const all = matching(task, choice), list = narrowed(all, words), filtered = words.length > 0 || Object.values(choice).some(v => v !== "all");
   const named = `<label class="facet" data-script><span>Name</span><input id="named" type="search" value="${esc(words.join(" "))}" placeholder="Part of a dataset's name" `
     + `autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"${attrs({"data-task": task, "data-values": Object.values(choice).join("+"), "data-list": all.join("+")})}></label>`;
-  return banner("", `${TASKS[task]} leaderboards`, `${esc(ASKS[task])} Each dataset is a challenge with its own leaderboard; the datasets of one kind of problem are also ranked together.`,
+  return banner("", `${TASKS[task]} leaderboards`, `${esc(ASKS[task])} One leaderboard a dataset.`,
       taskTabs(task, undefined, t => matching(t, {}).length))
     + `<div class="wrap">${browse("challenges", facetRows(choice, facets, link, next => matching(task, next).length, named),
         shownLine(task, list, filtered) + gallery(task, all, words), `<p class="small">${PICTURED[task]}</p><p class="small" data-script>Tick two or more challenges to rank the methods over them together.</p>${boardLink(link(choice))}`)}`
@@ -127,9 +127,9 @@ function gallery(task, datasets, words) {
   return !datasets.length ? `<section><p class="small">No dataset matches this choice.</p></section>`
     : (favorites.length ? `<section><h2>Your favorites</h2>${cards(favorites)}</section>` : "")
     + (main.length ? `<section><h2>Ranked challenges</h2>${cards(main)}</section>` : "")
-    + (apart.length ? `<section><h2>Ranked apart</h2><p class="small">Annotations a program made, a known deformation, or a reason of their own: ranked, never mixed with the others.</p>${cards(apart)}</section>` : "")
-    + (waiting.length ? `<section><h2>Waiting for a first method</h2><p class="small">None has a result on every ${NOUN[task]} of these yet. <a href="#/submit/method">Bring a method</a>.</p>${cards(waiting, " waiting")}</section>` : "")
-    + (kinds.length ? `<section><h2>Leaderboards over several datasets</h2><p class="small">Datasets that pose the same problem (the same organ, the same kind of image, the same question) share one more leaderboard, which ranks a method over all of them at once. A method enters it once it has a result on every one of them.</p><ul class="kinds">${kinds.map(kind).join("")}</ul></section>` : "");
+    + (apart.length ? `<section><h2>Ranked apart</h2><p class="small">Annotations a program made or a known deformation: never mixed with the others.</p>${cards(apart)}</section>` : "")
+    + (waiting.length ? `<section><h2>Waiting for a first method</h2><p class="small"><a href="#/submit/method">Bring a method</a>.</p>${cards(waiting, " waiting")}</section>` : "")
+    + (kinds.length ? `<section><h2>Leaderboards over several datasets</h2><p class="small">Datasets that pose the same problem, ranked together. A method enters once it has a result on each.</p><ul class="kinds">${kinds.map(kind).join("")}</ul></section>` : "");
 }
 
 function trackPage(name) {
@@ -208,14 +208,14 @@ const pages = {
     const lookedRow = x => `<tr><td class="name">${x.url ? `<a href="${esc(x.url)}" rel="noopener">${esc(x.name)}</a>` : esc(x.name)}</td><td class="small wide">${esc(x.problem)}</td>`
       + `<td class="small">${esc(x.pairs ?? "")}</td><td class="small wide">${esc(x.truth ?? "")}${x.both === true ? tag("both images") : x.both === false ? tag("one image", "warn") : ""}</td>`
       + `<td>${esc(x.access ?? "")}</td><td class="small wide">${esc(x.licence ?? "")}${x.use ? tag(x.use, use[x.use]) : ""}</td><td class="small">${tag(x.status, status[x.status] ?? "")}${x.priority ? tag(`priority ${x.priority}`) : ""}${x.reason ? `<div>${esc(x.reason)}</div>` : ""}</td><td class="small wide">${esc(x.note ?? "")}</td><td class="small wide">${esc(x.make ?? "")}</td></tr>`;
-    return banner("", "The datasets", "Every dataset of the corpus, by what it is. Choose a task, a kind of image, a region: a card opens the dataset, its results, its source, its licence and its images.",
+    return banner("", "The datasets", "Every dataset of the corpus, by task, kind of image and region.",
         (ORDER.length ? `<div class="actions"><a class="btn"${viewAttrs(ORDER[0])}>Walk through the images</a></div>` : "")
         + taskTabs(choice.task, t => browseLink({...choice, task: t}), t => found({...choice, task: t}).length, "All tasks"))
       + `<div class="wrap">${browse("datasets", facetRows(choice, facets, browseLink, next => found(next).length,
           `<label class="facet" data-script><span>Search</span><input id="find" type="search" placeholder="A name, an organ, a modality" autocomplete="off"></label>`),
         `<section><div class="head"><h2>${esc(named.join(" · ") || "Every dataset")} <span class="count" id="found">${list.length}</span></h2>
             ${named.length ? `<a href="#/datasets">Clear the filters</a>` : ""}</div>
-          <p class="small">${casesOf(list)} test cases in ${list.length} dataset${list.length === 1 ? "" : "s"}. Each picture is a slice of the first test case; the blue outlines and dots on it are the annotations results are checked against. From a dataset's images, Next walks on through every dataset.</p>
+          <p class="small">${casesOf(list)} test cases in ${list.length} dataset${list.length === 1 ? "" : "s"}. Each picture is a slice of the first test case, its annotations in blue.</p>
           ${list.length ? `<div class="gallery" id="sets">${list.map(setCard).join("")}</div>` : `<p class="small">No dataset matches this choice.</p>`}</section>`)}
       <section>${fold("What results are checked against", `<p class="small"><span class="gt expert">by experts</span> drawn or placed by people. <span class="gt semi-automatic">by a program, verified by people</span> found by a program, then checked. <span class="gt automatic">by a program</span> the output of a program: a weaker check, and unfair to a method that relies on the same program. <span class="gt synthetic">a known deformation</span> two images aligned by construction, one of them deformed by a known smooth transform: exact, but on a deformation no body made. <span class="gt provider">as released</span> by a challenge, origin not documented.</p>`)}</section>
       <section${D.screening.length ? "" : " hidden"}><details class="more"><summary>Looked at for registration: ${D.screening.length} public datasets, each with why it is in or out</summary><p class="small">Every public dataset found that could check a registration, ${D.screening.length} so far. A dataset enters the main leaderboards when people drew, placed or verified its annotations, when it can be downloaded without a private agreement, and when no other dataset here already holds its images. Each is sorted, with its reason: to build (priority 1 for those that fill a gap of the corpus), waits for a tool (2D, 2D to 3D, video, meshes, images too large to read whole), truth to make, needs an account or a request, or left out.</p>
@@ -263,7 +263,7 @@ const pages = {
       return `<article class="method" data-method="${esc(k)}">${scene(k, ` loading="lazy"`) || `<div class="scene none"><i>${esc(name)}</i></div>`}`
         + `<div><div class="tags">${methodTags(k)}</div><h3><a href="#/method/${esc(k)}">${esc(name)}</a></h3><p>${esc(m.summary)}</p>`
         + `<footer><span>${n ? `Ranked on ${n} dataset${n > 1 ? "s" : ""}` : "Not ranked yet"}</span><span>${esc(m.licence ?? "")}</span></footer></div></article>`; };
-    return banner("", "Methods", "Each one is a KonfAI app at a fixed version, held to its authors' own results, run from the same starting point as the others. Open one to run it yourself: in a terminal, in Python or in 3D Slicer.",
+    return banner("", "Methods", "Each one is a KonfAI app at a fixed version, held to its authors' own results. Open one to run it yourself.",
         taskTabs(choice.task, t => link({...choice, task: t}), t => methodsMatching({...choice, task: t}).length, "All tasks"))
       + `<div class="wrap">${browse("methods", facetRows(choice, facets, link, next => methodsMatching(next).length),
         `<section><p class="small sortby">${found.length} method${found.length === 1 ? "" : "s"} · sorted by ${Object.entries(SORTS).map(([k, text]) => `<a class="chip${choice.sort === k ? " on" : ""}" href="${link({...choice, sort: k})}">${text}</a>`).join(" ")}</p>
@@ -277,10 +277,6 @@ const pages = {
     enter(m.task ?? "registration");
     const lines = Object.keys(SETS).flatMap(d => [...new Set(SETS[d].board.filter(l => known(l.method) === name).map(l => l.method))].map(v => [d, lineOf(d, v)]));
     const task = m.task ?? "registration", reg = task === "registration";
-    // where it works: its place on each kind of problem, best first, the problems it is not ranked on yet last
-    const where = [...MAIN, ...APART].flatMap(t => { const board = trackBoard(t), ranked = board.filter(l => l.rank != null);
-      return board.filter(l => known(l.method) === name).map(l => [t, ranked, l, entered(TRACKS[t].datasets).length]); })
-      .sort((a, b) => (place(a[1], a[2]) ?? Infinity) - (place(b[1], b[2]) ?? Infinity));
     // its standing on each challenge, the best place first: the place it holds there (or could, where it is tied), among how
     // many, and its score on the dataset's main measure
     const standing = lines.map(([d, l]) => [d, l, ranked(d)]).sort((a, b) => (place(a[2], a[1]) ?? Infinity) - (place(b[2], b[1]) ?? Infinity));
@@ -296,14 +292,8 @@ const pages = {
         + `<div class="actions">${getApps(name)}${m.source ? `<a class="btn" href="${esc(m.source)}" rel="noopener">Source</a>` : ""}</div>`)
       + `<div class="wrap">
       ${runBox(name)}
-      <section><h2>On each dataset <span class="dim">Its place in each challenge it has results on, where a tie shows the places it could hold, and its score on the dataset's main measure.</span></h2>${standing.length ? scroll(`<thead><tr><th>Dataset</th>${several ? `<th>${esc(several)}</th>` : ""}<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`
+      <section><h2>On each dataset <span class="dim">Its place and its score. A range is a tie.</span></h2>${standing.length ? scroll(`<thead><tr><th>Dataset</th>${several ? `<th>${esc(several)}</th>` : ""}<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`
         + `<th>Measure</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}<th class="n">Failed</th><th class="n">Time s</th></tr></thead><tbody>${standing.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>
-      ${where.length ? `<section><h2>Where it works</h2><p class="small">Its place on each kind of problem it has results on, among the methods ranked there. A method that leads one problem can trail another: read the one closest to yours.</p>`
-        + scroll(`<thead><tr><th>Problem</th>${several ? `<th>${esc(several)}</th>` : ""}<th class="c">Place</th><th class="n">Ranked</th><th class="n">Datasets</th></tr></thead><tbody>`
-          + where.map(([t, ranked, l, n]) => `<tr class="${l.rank == null ? "off" : ""}"><td class="name"><a href="${esc(trackLink(t))}">${esc(TRACKS[t].title)}</a></td>`
-            + (several ? `<td>${esc(l.method.split("#")[1] ?? "Default")}</td>` : "")
-            + `<td class="c">${l.rank == null ? "" : pos(place(ranked, l))}</td><td class="n">${l.rank == null ? "not ranked yet" : `of ${ranked.length}`}</td>`
-            + `<td class="n">${Object.keys(l.ranks ?? {}).length} of ${n}</td></tr>`).join("") + `</tbody>`) + `</section>` : ""}
       ${scoutOnMethod(name)}${facts([["Source", links([m.source])], ["Reference", esc(m.paper)], ["Training data", trainedOn(m)]])}</div>`;
   },
 

@@ -437,22 +437,6 @@ def main() -> None:
                 OUT/votes.jsonl; a reader's prompts on a region, for the prompted method's answer (--assist). A
                 correction is a pull request on Hugging Face (corrections.py): nothing here keeps one."""
 
-                def do_GET(self):  # a case's own file, whole, for the viewer of a remark (site.volume)
-                    address = urllib.parse.urlparse(self.path)
-                    if not address.path.endswith("/volume"):
-                        return super().do_GET()
-                    from .site import volume
-                    said = {k: v[0] for k, v in urllib.parse.parse_qs(address.query).items()}
-                    path = volume(said.get("key", ""), said.get("role", ""))
-                    if not path:
-                        return self.send_error(404)
-                    self.send_response(200)
-                    self.send_header("Content-Type", "application/octet-stream")
-                    self.send_header("Content-Length", str(path.stat().st_size))
-                    self.end_headers()
-                    with path.open("rb") as held:
-                        shutil.copyfileobj(held, self.wfile)
-
                 def do_POST(self):
                     address = urllib.parse.urlparse(self.path)
 

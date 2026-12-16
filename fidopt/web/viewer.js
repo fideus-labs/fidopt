@@ -1,7 +1,9 @@
 // The viewer: a case's image and, over it, what a method made of it: the moving image as its field left it, its
 // segmentation, its synthetic image; with the annotations the case is checked against. One NiiVue instance for the
 // page, in a dialog.
-const look = {dataset: null, index: 0, nv: null, origin: "", shown: 0};  // shown: which call of show() is the latest
+// shown: which call of show() is the latest; blind: the box of a remark whose case is shown without saying whose
+// result it is (scout.js)
+const look = {dataset: null, index: 0, nv: null, origin: "", shown: 0, blind: null};
 const pick = id => document.getElementById(id);
 const COLOURS = {fixed: ["green", "#3ec46d"], moving: ["red", "#e5533d"]};
 
@@ -407,26 +409,28 @@ function wrote(dataset, pair, method) {
 
 // What the viewer calls the images of each task: the image under everything, the one shown over it before any method,
 // a method's result, and the two label maps it draws.
+const by = method => look.blind ? "the method" : title(method);
 const WORDS = {
-  registration: {base: "fixed image", before: "moving image, before registration", after: m => `moving image, registered by ${title(m)}`,
-                 truth: "fixed image", other: "moving image", carried: m => `moving image, carried by ${title(m)}`},
-  segmentation: {base: "image", before: "", after: () => "", truth: "truth", other: "", carried: m => `${title(m)}'s map`},
-  synthesis: {base: "target image", before: "source image", after: m => `synthetic image by ${title(m)}`, truth: "", other: "", carried: () => ""},
+  registration: {base: "fixed image", before: "moving image, before registration", after: m => `moving image, registered by ${by(m)}`,
+                 truth: "fixed image", other: "moving image", carried: m => `moving image, carried by ${by(m)}`},
+  segmentation: {base: "image", before: "", after: () => "", truth: "truth", other: "", carried: m => `${by(m)}'s map`},
+  synthesis: {base: "target image", before: "source image", after: m => `synthetic image by ${by(m)}`, truth: "", other: "", carried: () => ""},
 };
 
 async function show() {
   const turn = ++look.shown;  // a slower former call that ends later must not draw over this one
   const {dataset} = look, set = SETS[dataset], pair = set.cases[look.index], words = WORDS[set.task];
   const wanted = pick("look-method").value, at = ORDER.indexOf(dataset);
-  pick("look-set").textContent = set.title;
-  pick("look-title").textContent = `${set.task === "registration" ? "Pair" : "Case"} ${look.index + 1} of ${set.cases.length} · ${pair}`;
+  pick("look").classList.toggle("blind", !!look.blind);
+  pick("look-set").textContent = look.blind ? TASKS[set.task] : set.title;
+  pick("look-title").textContent = look.blind ? "The whole image" : `${set.task === "registration" ? "Pair" : "Case"} ${look.index + 1} of ${set.cases.length} · ${pair}`;
   pick("look-prev").disabled = look.index === 0 && at <= 0;
   pick("look-next").disabled = look.index === set.cases.length - 1 && at === ORDER.length - 1;
   pick("look-base").textContent = words.base;
   pick("look-row").innerHTML = scores(dataset, pair, wanted);
   pick("look-scout").innerHTML = wrote(dataset, pair, wanted);
   pick("look-forget").hidden = !hfToken();
-  history.replaceState(null, "", viewLink(dataset, pair, wanted));
+  if (!look.blind) history.replaceState(null, "", viewLink(dataset, pair, wanted));
   return showLive(dataset, pair, wanted, words, turn);
 }
 
@@ -454,7 +458,7 @@ async function showLive(dataset, pair, wanted, words, turn) {
     pick("look-blending").hidden = !volumes.over;
     pick("look-shown").textContent = !volumes.over ? "" : shownBefore ? words.before : words.after(wanted);
     pick("look-note").hidden = !refining && (before || volumes.result);
-    pick("look-note").textContent = !before && !volumes.result ? `${title(wanted)} has no stored result for this case (only runs scored since result images exist have one): this picture is the case without it. The scores below are the method's.`
+    pick("look-note").textContent = !before && !volumes.result ? "No result image is stored for this case: this is the case alone."
       : refining ? "A coarser view; the full resolution is on its way." : "";
     await draw(set, volumes, words, wanted, before, volumes.carried, volumes.has.labels || volumes.has.points, false, turn, stage > 0);
     if (!refining || turn !== look.shown) return;
@@ -483,6 +487,10 @@ async function draw(set, volumes, words, method, before, carried, annotated, old
     .forEach(v => v?.url.startsWith("blob:") && URL.revokeObjectURL(v.url));
   if (turn !== look.shown) return show();  // overtaken while loading: draw the case asked for last
   if (place) { for (const [k, v] of Object.entries(place)) nv.scene[k]?.set ? nv.scene[k].set(v) : nv.scene[k] = v; nv.drawScene(); }
+  else if (look.blind?.min) {  // a remark's case opens on its box's centre: Scout speaks in LPS millimetres, NiiVue in RAS
+    const c = [0, 1, 2].map(i => (look.blind.min[i] + look.blind.max[i]) / 2);
+    nv.scene.crosshairPos = nv.mm2frac([-c[0], -c[1], c[2]]); nv.drawScene();
+  }
   const first = volumes.over ? 2 : 1;
   look.labels = nv.volumes.slice(first, first + labels.length);
   look.labels.forEach(volume => { volume.values = volume.img.slice(); });
@@ -560,8 +568,7 @@ function wireViewer() {
   pick("look-dataset").onchange = event => openViewer(event.target.value, SETS[event.target.value].cases[0]);
   pick("look-close").onclick = () => pick("look").close();
   pick("look-forget").onclick = () => { setToken(""); show(); };
-  pick("look").onclose = () => { if (!look.left) history.replaceState(null, "", look.origin || "#/"); look.left = false;
-    pick("look").classList.remove("blind"); pick("look-whole").hidden = true; };  // a remark's whole case (scout.js) gives the dialog back
+  pick("look").onclose = () => { if (!look.left) history.replaceState(null, "", look.origin || "#/"); look.left = false; look.blind = null; };
   // a link of the report under the scores leads to another page: the dialog closes on it, and that address stays
   pick("look-scout").onclick = event => { if (event.target.closest("a[href^='#/']")) { look.left = true; pick("look").close(); } };
 }

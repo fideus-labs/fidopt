@@ -29,8 +29,8 @@ const ASKS = {registration: "Align a moving image onto a fixed one: the method r
               segmentation: "Outline the structures of an image: the method returns a label map, checked against the truth.",
               synthesis: "Make the image of another modality or contrast from a source image, checked against the real target."};
 // What a dataset's picture shows (its thumb.webp): its first test case, the truth a result is checked against outlined.
-const PICTURED = {registration: "On a picture, the blue outlines and dots are the contours and landmarks of the fixed image, which a registration is checked on.",
-                  segmentation: "On a picture, the blue outlines are the truth a method's contours are checked against.",
+const PICTURED = {registration: "In blue: the contours and landmarks of the fixed image.",
+                  segmentation: "In blue: the truth.",
                   synthesis: "A picture is the source image of the first test case."};
 // the home page's pictures, in the order their descriptors give (``showcase``: 1, 2, ...)
 const SHOWCASE = Object.keys(SETS).filter(d => SETS[d].showcase).sort((a, b) => SETS[a].showcase - SETS[b].showcase);

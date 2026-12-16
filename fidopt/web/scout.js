@@ -61,7 +61,7 @@ pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(pa
       `<div><h3>${title}</h3><p>${what}</p>${go}</div>`).join("")}</div>
       <p class="small"><a href="#/submit">What to send</a> with a method or a dataset, and how it is scored.</p></section>
     <section id="audit"><h2>Truths to audit <span class="dim">Where KonfAI Scout flags the truth, the most flagged first, then the challenges' datasets.</span></h2>${audits()}
-      <p class="small">Every dataset's page ends with its truth, these and the others: its versions, Scout's remarks to judge, the cases to correct first and the corrections proposed. An accepted correction makes a new version of the truth, and the leaderboard moves to it once the methods are scored on it.</p></section>
+      <p class="small">Every dataset's page ends with its truth. An accepted correction makes a new version of it.</p></section>
     <section><h2>From a pull request to the leaderboards <span class="dim">Everything is decided on Hugging Face, by who maintains the repository.</span></h2><div class="steps">
         <div><b>1 · Brought</b><h3>The pull request is open</h3><p>Nothing runs yet. The maintainers read what was brought: the licence of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
         <div><b>2 · Checked</b><h3>Read, then run</h3><p>A method is checked to run as every method is, without network and without the annotations. A dataset is built and shown tagged unofficial, on the research board only.</p></div>
@@ -204,9 +204,8 @@ function judgeCard() {
         <p class="tags">${tag(remark.defect.replaceAll("_", " "))}${tag(remark.severity)}${tag(`confidence ${remark.confidence}`, "", "How sure Scout says it is, from 0 to 1")}</p></header>
       <p class="claim">${esc(remark.text)}</p>
       ${drawn.length ? `<div class="shots three">${drawn.map(mode => shot(remark.judge[mode], PLACE[mode])).join("")}</div>` : ""}
-      ${result.volumes?.length || remark.judge?.whole ? `<div class="context">`
-        + (result.volumes?.length ? `<button class="btn" type="button" data-whole>Open the whole case in 3D</button>` : "")
-        + (remark.judge?.whole ? `<details class="shots-more"><summary>The whole slice</summary><div class="shots whole">${shot(remark.judge.whole, "The whole slice the yellow box lies in")}</div></details>` : "") + `</div>` : ""}
+      <div class="context">${SETS[result.dataset]?.cases.includes(result.case) ? `<button class="btn" type="button" data-whole>Open the whole image</button>` : ""}
+        ${remark.judge?.whole ? `<details class="shots-more"><summary>The whole slice</summary><div class="shots whole">${shot(remark.judge.whole, "The whole slice the yellow box lies in")}</div></details>` : ""}</div>
       ${seen.length ? `<div class="looked"><h3>What Scout looked at</h3><div class="shots strip">${seen.slice(0, 3).join("")}</div>`
         + (seen.length > 3 ? `<details class="shots-more"><summary>${seen.length - 3} more of its views</summary><div class="shots strip">${seen.slice(3).join("")}</div></details>` : "") + `</div>`
         : drawn.length ? "" : `<p class="small">No view of this remark was kept.</p>`}
@@ -261,7 +260,7 @@ function truthSection(name, part) {
 // changed and the corrections it took; the leaderboard ranks the newest some method has been scored on.
 function versionsOf(name) {
   const {versions = [], ranked} = SETS[name].truth, current = versions.at(-1)?.id;
-  if (!versions.length) return `<p class="small">One version so far: the truth as its provider released it. An accepted correction makes a new version, and the leaderboard moves to it once the methods are scored on it.</p>`;
+  if (!versions.length) return `<p class="small">One version so far: the truth as its provider released it.</p>`;
   const pr = url => /^https:\/\/huggingface\.co\//.test(url) ? `<a href="${esc(url)}" rel="noopener">#${esc(url.split("/").pop())}</a>` : esc(url);
   return scroll(`<thead><tr><th>Version</th><th>Date</th><th>What changed</th><th>Corrections</th><th></th></tr></thead><tbody>${versions.toReversed().map(v =>
       `<tr><td><code>${esc(v.id)}</code></td><td class="small">${esc(v.date ?? "")}</td><td class="small wide">${esc(v.what ?? "")}</td><td>${(v.corrections ?? []).map(pr).join(" ")}</td>`
@@ -276,35 +275,12 @@ async function faulted() {
     if (SAID[v.vote] && !String(v.remark).includes("#")) answers.set(v.remark, v.vote);
   return new Set([...answers].filter(([id, vote]) => { const r = REMARKS.find(x => x.id === id); return r && faultsReference(r.remark, vote); }).map(([id]) => id));
 }
-// The whole case of the remark on the card, in the site's viewer (viewer.js: NiiVue), three planes to walk through,
-// opened on the remark's place. Blind: the dialog shows the images and nothing of whose they are. The files come from
-// a host that holds them (`volume`); elsewhere the dialog says so.
-const GREYS = {image: "Image", fixed: "Fixed image", moving: "Moving image", source: "Source", synthetic: "Synthetic image", target: "Target"};
-const MAPS = {prediction: ["The result", "red"], truth: ["The reference", "green"]};
-async function openWhole() {
+// The whole case of the remark on the card, in the site's viewer (viewer.js), opened on the remark's place. Blind:
+// the dialog shows the images and nothing of whose they are.
+function openWhole() {
   if (!judging) return;
-  const {result, remark} = judging, dialog = pick("look"), bar = pick("look-whole"), url = role => `volume?${new URLSearchParams({key: result.key, role})}`;
-  const greys = Object.keys(GREYS).filter(role => result.volumes.includes(role)), maps = Object.keys(MAPS).filter(role => result.volumes.includes(role));
-  dialog.classList.add("blind"); look.left = true;  // closed, it leaves the address alone and gives the dialog back as it was
-  pick("look-set").textContent = TASKS[result.task]; pick("look-title").textContent = "The whole case";
-  bar.hidden = false;
-  bar.innerHTML = (greys.length > 1 ? `<div class="seg" role="group" aria-label="Image">${greys.map((role, i) => `<button type="button" data-shows="${i}"${i ? "" : ` class="on"`}>${GREYS[role]}</button>`).join("")}</div>` : "")
-    + maps.map(role => `<label><input type="checkbox" data-draws="${role}" checked> ${MAPS[role][0]} <i style="background:${MAPS[role][1] === "red" ? "#e5533d" : "#3ec46d"}"></i></label>`).join("")
-    + `<button class="chip" type="button" data-place>Back to the yellow box</button><span class="small" id="whole-state">Reading the images…</span>`;
-  if (!dialog.open) dialog.showModal();
-  try {
-    const nv = await engine();
-    await nv.loadVolumes([...greys.map((role, i) => ({url: url(role), name: `${role}.nii.gz`, opacity: i ? 0 : 1})),
-                          ...maps.map(role => ({url: url(role), name: `${role}.nii.gz`, colormap: MAPS[role][1], cal_min: 0.5, cal_max: 1, opacity: 0.45}))]);
-    const place = () => { if (remark.box) {  // the box's centre: Scout speaks in LPS millimetres, NiiVue in RAS
-      const c = [0, 1, 2].map(i => (remark.box.min[i] + remark.box.max[i]) / 2); nv.scene.crosshairPos = nv.mm2frac([-c[0], -c[1], c[2]]); nv.drawScene(); } };
-    place();
-    pick("whole-state").textContent = "Scroll through the slices; right drag changes the window.";
-    bar.onclick = event => { const b = event.target;
-      if (b.dataset.shows != null) { greys.forEach((_, i) => nv.setOpacity(i, +(i === +b.dataset.shows))); bar.querySelectorAll("[data-shows]").forEach(x => x.classList.toggle("on", x === b)); }
-      if (b.dataset.draws) nv.setOpacity(greys.length + maps.indexOf(b.dataset.draws), b.checked ? 0.45 : 0);
-      if ("place" in b.dataset) place(); };
-  } catch (error) { pick("whole-state").textContent = "The whole case cannot be read here: this copy of the site does not hold its images."; }
+  look.blind = judging.remark.box ?? {};
+  openViewer(judging.result.dataset, judging.result.case, judging.result.method);
 }
 
 // A vote: kept here, sent to the host. The result's name is said at last, the answer can still be changed, and

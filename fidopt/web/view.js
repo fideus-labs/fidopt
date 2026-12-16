@@ -82,7 +82,8 @@ const SECTIONS = [{to: () => inTask ?? "registration", text: "Leaderboards", her
   {to: () => inTask ? `methods/${inTask}` : "methods", text: "Methods", here: ["methods", "method"]},
   {to: () => "contribute", text: "Contribute", here: ["contribute", "submit"]},
   {to: () => "about", text: "About", here: ["about"]}];
-const topnav = page => SECTIONS.map(s => `<a href="#/${s.to()}"${s.here.includes(page) ? ` aria-current="page"` : ""}>${s.text}</a>`).join("");
+const topnav = page => SECTIONS.map(s => `<a href="#/${s.to()}"${s.here.includes(page) ? ` aria-current="page"` : ""}>${s.text}</a>`).join("")
+  + `<a href="${LINKS.docs}" rel="noopener">Docs</a>`;
 // The tabs of the three tasks, under a section's title: the same on every section, each with what it holds there.
 // `every` names the tab of all the tasks together, where a section has one (no ranking mixes two tasks).
 const taskTabs = (task, link = t => `#/${t}`, count = null, every = "") => `<nav class="tabs" aria-label="Task">${
@@ -141,7 +142,7 @@ const runBox = (name, config, way = "terminal", over = false) => {
       : way === "python" ? copyable(`# pip install konfai-apps\n${app.python}`)
       : copyable(`pip install konfai-apps\n${app.command}`, esc(`pip install konfai-apps\n${app.command}`).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")))
     + (over ? `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Its results on ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>`
-      : `<p class="small"><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a>: its model, its settings and how it is scored.</p>`)
+      : `<p class="small"><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>`)
     + `</div></section>`;
 };
 // What a dataset is, in a line: its cases, its modalities, its region.

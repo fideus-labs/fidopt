@@ -342,10 +342,7 @@ dialog header { display: flex; justify-content: space-between; align-items: flex
 dialog .eyebrow { margin-bottom: 4px; }
 dialog .controls { padding: 0 20px 12px; }
 /* a remark's whole case, blind: the images and their own controls, nothing of whose result it is */
-dialog.blind > .controls:not(#look-whole), dialog.blind :is(#look-row, #look-scout, #look-key, #look-note, #look-forget) { display: none; }
-#look-whole { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-#look-whole label { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; }
-#look-whole label i { width: 10px; height: 10px; border-radius: 3px; }
+dialog.blind :is(label:has(#look-dataset, #look-method), #look-prev, #look-next, #look-row, #look-scout) { display: none; }
 .context { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 20px; }
 .context .shots-more { flex: 1 1 320px; padding-top: 9px; }
 dialog #look-note { margin: 0 20px 12px; max-width: none; padding: 10px 12px; border: 1px solid var(--warn); border-radius: 10px; color: var(--warn); font-weight: 500; }

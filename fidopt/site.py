@@ -130,20 +130,8 @@ def inspections(out: Path) -> list:
                       "structure": structure or ", ".join((report["case"].get("labels") or {}).values()),
                       "verdict": conclusion.get("verdict"), "summary": conclusion.get("summary", ""),
                       "model": report["provider"].get("model"), "scout": report.get("scout_version"),
-                      "prompt": (report.get("versions") or {}).get("prompt"), "remarks": remarks,
-                      # the files a host that holds them can hand the viewer whole (volume): NIfTI only
-                      "volumes": [role for role, held in report["case"]["inputs"].items()
-                                  if str(held.get("path", "")).endswith((".nii", ".nii.gz")) and Path(held["path"]).is_file()]})
+                      "prompt": (report.get("versions") or {}).get("prompt"), "remarks": remarks})
     return found
-
-
-def volume(key: str, role: str) -> Path | None:
-    """The file a report's case holds for a role, whole, for the site's viewer on a host that has it: a NIfTI of the
-    corpus or a method's output still on disk. None for another role, another format or a file that is gone."""
-    folder = next((f.parent for f in results().glob("*/*/*.scout/*/report.json") if keyed(f.parent) == key), None)
-    held = json.loads((folder / "report.json").read_text())["case"]["inputs"].get(role) if folder else None
-    path = Path(held["path"]) if held else None
-    return path if path and path.name.endswith((".nii", ".nii.gz")) and path.is_file() else None
 
 
 def _snapshot(repository: str, patterns=("experiments/*.json", "experiments/*.md")) -> Path:

@@ -308,10 +308,8 @@ function resultsTable(name) {
       + (skipped.length ? `<p class="small">* shown, not ranked: on this dataset it is checked against the output of a program.</p>` : "")
       + set.board.flatMap(l => l.notes.map(n => `<p class="small"><b>${esc(title(l.method))}.</b> ${esc(n.note)}</p>`)).join("")
       + `<p class="small">${legend(set.board)}</p>` + (readOn(name).length ? INSPECTED : "")) : "")
-    + (tuned.length ? `<h3 style="margin-top:8px">With the settings of the challenge</h3><p class="small">Run with the settings that the challenge's organisers or the method's authors chose for this task. `
-      + `Shown beside the table and not ranked with it: the results above use default settings.</p>${table(tuned, false)}` : "")
-    + (apart.length ? `<h3 style="margin-top:8px">Under a licence that is not open</h3><p class="small">Methods whose code or weights are released `
-      + `for non-commercial use, or under share-alike or custom terms: shown for reference, ranked nowhere.</p>${table(apart, true)}` : "")
+    + (tuned.length ? `<h3 style="margin-top:8px">With the settings of the challenge</h3><p class="small">Settings the challenge or the authors chose for this task: shown, not ranked.</p>${table(tuned, false)}` : "")
+    + (apart.length ? `<h3 style="margin-top:8px">Under a licence that is not open</h3><p class="small">Code or weights that are not openly licensed: shown, not ranked.</p>${table(apart, true)}` : "")
     + (rest.length ? `<details class="more"><summary>${rest.length} result${rest.length > 1 ? "s" : ""} not ranked: ${word}s still missing, or a failure on every ${word}</summary>${table(rest, true)}</details>` : "");
 }
 

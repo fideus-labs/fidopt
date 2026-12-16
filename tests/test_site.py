@@ -430,7 +430,7 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data, monkeypatch
     # the bar: before the line that says how to compare and the gallery; the name first, then a facet a row
     bar = every.split('<search aria-label="Filter the challenges">')[1].split("</search>")[0]
     assert every.index("<search") < every.index("Tick two or more challenges to rank the methods over them together.") < every.index('class="shot challenge"')
-    assert "the blue outlines and dots are the contours and landmarks of the fixed image" in every  # what a card's picture shows
+    assert "In blue: the contours and landmarks of the fixed image" in every  # what a card's picture shows
     assert re.findall(r'<div class="facet"><span>([^<]+)</span>', bar) == ["Setting", "Modalities", "Region", "Annotations"] and "<details" not in bar
     assert bar.startswith('<div class="facets"><label class="facet" data-script><span>Name</span><input id="named" type="search" value=""')
     assert '<a class="chip" href="#/registration/filter/intra+all+all+all">' in bar and hidden(every) == []
@@ -481,7 +481,7 @@ def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     method = next(m for m, info in content["methods"].items() if info.get("task") == "segmentation")
     remark = {"severity": "major", "confidence": 0.8, "views": [], "judge": {}, "region": False, "box": None, "id": "o001"}
     report = lambda key, dataset, case, said: {"key": key, "method": method, "dataset": dataset, "case": case, "task": "segmentation", "structure": "liver",
-                                               "verdict": "defective", "summary": "s", "model": "m", "scout": "1", "prompt": "1", "volumes": [], "remarks": [{**remark, **said}]}
+                                               "verdict": "defective", "summary": "s", "model": "m", "scout": "1", "prompt": "1", "remarks": [{**remark, **said}]}
     content["scout"] = [report("k1", d1, s1["cases"][0], {"text": "the reference misses the tumour", "defect": "reference_error", "region": True}),
                         report("k2", d1, s1["cases"][1], {"text": "a leak", "defect": "leak", "region": True}),
                         report("k3", d1, s1["cases"][1], {"text": "the reference stops short", "defect": "reference_error", "severity": "critical", "confidence": 0.6}),
@@ -645,7 +645,7 @@ def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_c
     dataset, info = next((k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and s["cases"])
     method = next(m for m, i in content["methods"].items() if i.get("task") == "segmentation")
     content["scout"] = [{"key": "k1", "method": method, "dataset": dataset, "case": info["cases"][0], "task": "segmentation", "structure": "liver", "verdict": "defective",
-                         "summary": "s", "model": "m", "scout": "1", "prompt": "1", "volumes": [], "remarks": [
+                         "summary": "s", "model": "m", "scout": "1", "prompt": "1", "remarks": [
                              {"id": "o001", "text": "the reference is off", "defect": "reference_error", "severity": "major", "confidence": 0.8, "views": [], "judge": {}, "region": True, "box": None}]}]
     routes = [f"dataset/{dataset}/truth/{info['cases'][0].replace('/', '__')}", "retouch/k1/o001", f"dataset/{dataset}"]
     alone, signing = site.drawn(json.dumps(content), routes), site.drawn(json.dumps({**content, "hf_client": "a-client-id"}), routes)
@@ -698,7 +698,7 @@ def test_a_retouch_says_the_region_it_was_drawn_on_and_a_sign_in_keeps_it(tmp_pa
     dataset, info = next((k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and s["cases"])
     content["hf_client"] = "a-client-id"
     content["scout"] = [{"key": "k1", "revision": "f" * 40, "method": "m", "dataset": dataset, "case": info["cases"][0], "task": "segmentation",
-                         "structure": "liver", "verdict": "defective", "summary": "s", "model": "m", "scout": "1", "prompt": "1", "volumes": [], "remarks": [
+                         "structure": "liver", "verdict": "defective", "summary": "s", "model": "m", "scout": "1", "prompt": "1", "remarks": [
                              {"id": "o001", "text": "the reference is off", "defect": "reference_error", "severity": "major", "confidence": 0.8,
                               "views": [], "judge": {}, "region": True, "box": None}]}]
     (tmp_path / "data.json").write_text(json.dumps(content))
@@ -711,11 +711,11 @@ def test_a_retouch_says_the_region_it_was_drawn_on_and_a_sign_in_keeps_it(tmp_pa
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the bar")
-def test_the_top_bar_names_five_sections():
-    """The bar is the simplest way in: Leaderboards, Datasets, Methods, Contribute, About. Scout's remarks and the
-    documentation are reached from the method, dataset and Contribute pages, not from the bar; the plain pages' bar
-    names the same five. The workbench, opened from a dataset's truth, lights Datasets."""
-    five = ["Leaderboards", "Datasets", "Methods", "Contribute", "About"]
+def test_the_top_bar_names_five_sections_and_the_documentation():
+    """The bar is the simplest way in: Leaderboards, Datasets, Methods, Contribute, About, then the documentation.
+    Scout's remarks are reached from the method, dataset and Contribute pages, not from the bar; the plain pages' bar
+    names the same six. The workbench, opened from a dataset's truth, lights Datasets."""
+    five = ["Leaderboards", "Datasets", "Methods", "Contribute", "About", "Docs"]
     data = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
     script = 'globalThis.document = {getElementById: () => ({textContent: process.argv[1]})};\n' + "".join(
         (WEB / name).read_text() for name in ("model.js", "view.js")) + '\nconsole.log(JSON.stringify(["home", "submit", "retouch"].map(topnav)));'
@@ -744,7 +744,7 @@ def test_every_page_draws_for_every_task(tmp_path, fidlab, drawn_data):
             remark = {"severity": "major", "confidence": 0.8, "views": [], "judge": {}, "region": False, "box": None}
             content["scout"] = [{"key": "k1", "method": method, "dataset": name,
                                  "case": dataset["cases"][0], "task": task, "structure": "liver", "verdict": "defective", "summary": "s",
-                                 "model": "m", "scout": "1", "prompt": "1", "volumes": [],
+                                 "model": "m", "scout": "1", "prompt": "1",
                                  "remarks": [{**remark, "id": "o001", "text": "a leak", "defect": "leak"},
                                              {**remark, "id": "o002", "text": "the reference is off", "defect": "reference_error"}]}]
     (tmp_path / "data.json").write_text(json.dumps(content))
@@ -831,7 +831,7 @@ def test_scouts_published_reports_are_shown_and_this_machines_are_read_over_them
     found = {r["case"]: r for r in site.inspections(tmp_path / "out")}
     assert {case: r["summary"] for case, r in found.items()} == {"a": "mine", "b": "published"}
     assert found["b"]["revision"] == "f" * 40 and found["a"]["revision"] is None  # the published results' revision a report was read at
-    assert found["b"]["volumes"] == [] and (tmp_path / "out" / "scout" / found["b"]["remarks"][0]["views"][0]).read_bytes() == b"png"
+    assert (tmp_path / "out" / "scout" / found["b"]["remarks"][0]["views"][0]).read_bytes() == b"png"
     # the published site shows the reports of the openly licensed datasets alone: a slice is a part of the data
     report(tmp_path / "hub", "c", "open", "MSD_Spleen"), report(tmp_path / "hub", "d", "closed", "COVIDLungCT")
     monkeypatch.setattr(site, "admitted", lambda dataset: dataset == "MSD_Spleen")
