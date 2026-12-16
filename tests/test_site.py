@@ -766,11 +766,12 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     site.build(out)
     assert json.loads(next(out.glob("data.*.json")).read_text())["previews"] == {"me/Apps:Reg": False}
     assert (out / "thumbs/me/Apps/Reg.webp").read_bytes() == b"RIFF"
-    assert (out / "methods/index.html").read_text().count('<img class="face app" src="../thumbs/me/Apps/Reg.webp"') == 1  # the card of reg, of the three
+    cards = (out / "methods/index.html").read_text()  # the card of reg, of the three: the others show their name
+    assert cards.count('<img src="../thumbs/me/Apps/Reg.webp"') == 2 and cards.count('class="scene none"') == 2
     page = (out / "method/reg/index.html").read_text()  # the result, and the same in grey past the line: this app carries one picture
     assert page.count('<img src="../../thumbs/me/Apps/Reg.webp"') == 2 and 'class="scene' not in (out / "method/seg/index.html").read_text()
     assert "konfai-apps infer me/Apps:Reg <span>-i fixed.nii.gz</span> <span>-i moving.nii.gz</span> <span>-o out</span>" in page  # an option with its value
-    assert all(f'data-way="{way}"' in page for way in ("terminal", "python", "slicer"))
+    assert 'data-way="terminal"' in page and "data-script" not in page  # the choices are the app's: a plain page gives the command
     methods = json.loads(next(out.glob("data.*.json")).read_text())["methods"]
     (tmp_path / "apps" / "Reg" / "preview_input.webp").write_bytes(b"WEBP")  # what the result was made from, beside it
     assert site.previews(methods, out) == {"me/Apps:Reg": True}  # a build run again writes over the former one's

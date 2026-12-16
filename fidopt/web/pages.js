@@ -259,11 +259,11 @@ const pages = {
     enter(choice.task);
     const {task: _, ...facets} = METHOD_FACETS;  // the task is chosen with the tabs, as on every section
     const found = methodsMatching(choice).sort((a, b) => (choice.sort === "ranked" ? rankedSets(b) - rankedSets(a) : 0) || METHODS[a].title.localeCompare(METHODS[b].title));
-    const card = k => { const m = METHODS[k], n = rankedSets(k); return `<article class="method"><div class="tags">${tag(TASKS[m.task ?? "registration"])}${tag(m.device.toUpperCase())}${byFidLab(k)}</div>`
-      + `<h3><a href="#/method/${esc(k)}">${esc(m.title)}</a></h3>${portrait(k, true)}<p>${esc(m.summary)}</p>`
-      + `<dl><div><dt>Version</dt><dd>${esc(m.version)}</dd></div><div><dt>Ranked on</dt><dd>${n ? `${n} dataset${n > 1 ? "s" : ""}` : "none yet"}</dd></div><div><dt>Licence</dt><dd>${esc(m.licence)}</dd></div></dl>`
-      + `<footer>${getApps(k, "chip")}<span class="go">Run it</span></footer></article>`; };
-    return banner("", "Methods", "Each one is a KonfAI app at a fixed version, held to its authors' own results, run from the same starting point as the others. Get its app, or run it on your own machine.",
+    const card = k => { const m = METHODS[k], n = rankedSets(k);
+      return `<article class="method" data-method="${esc(k)}">${scene(k, configurations(k), ` loading="lazy"`) || `<div class="scene none"><i>${esc(m.title)}</i></div>`}`
+        + `<div><div class="tags">${methodTags(k)}</div><h3><a href="#/method/${esc(k)}">${esc(m.title)}</a></h3><p>${esc(m.summary)}</p>`
+        + `<footer><span>${n ? `Ranked on ${n} dataset${n > 1 ? "s" : ""}` : "Not ranked yet"}</span><span>${esc(m.licence)}</span></footer></div></article>`; };
+    return banner("", "Methods", "Each one is a KonfAI app at a fixed version, held to its authors' own results, run from the same starting point as the others. Open one to run it yourself: in a terminal, in Python or in 3D Slicer.",
         taskTabs(choice.task, t => link({...choice, task: t}), t => methodsMatching({...choice, task: t}).length, "All tasks"))
       + `<div class="wrap">${browse("methods", facetRows(choice, facets, link, next => methodsMatching(next).length),
         `<section><p class="small sortby">${found.length} method${found.length === 1 ? "" : "s"} · sorted by ${Object.entries(SORTS).map(([k, text]) => `<a class="chip${choice.sort === k ? " on" : ""}" href="${link({...choice, sort: k})}">${text}</a>`).join(" ")}</p>
