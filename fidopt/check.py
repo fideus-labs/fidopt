@@ -45,13 +45,13 @@ def trained_on(method: str) -> bool:
     """Does the method say which datasets its weights saw? It is never run on them, nor on any test case without it."""
     missing = undeclared(method)
     seen = [] if missing else method_info(method).get("trained_on", [])
-    print(f"{method}, trained on: " + ('FAILED, not declared: "trained_on" in the fidopt block of its app.json, an empty list when none' if missing
+    print(f"{method}, trained on: " + ('FAILED, not declared: "trained_on" in its app.json, an empty list when none' if missing
                                        else ", ".join(seen) + " (never run there)" if seen else "no test case of the corpus"))
     return not missing
 
 
 def pair(dimension: int = 3) -> tuple[sitk.Image, dict[str, sitk.Image], np.ndarray]:
-    volume = gaussian_filter(np.random.default_rng(0).standard_normal((48, 56, 64) if dimension == 3 else (112, 128)), 2)
+    volume = gaussian_filter(np.random.default_rng(0).standard_normal((64, 72, 80) if dimension == 3 else (112, 128)), 2)
     # non-negative, 0 outside: a centre-of-mass initialisation means nothing on a zero-mean volume
     volume = volume - volume.min()
     if dimension == 3:
