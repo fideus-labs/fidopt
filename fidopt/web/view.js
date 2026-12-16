@@ -137,7 +137,7 @@ const runBox = (name, config, way = "terminal", over = false) => {
     return `<button class="chip${on ? " on" : ""}" type="button" data-${key}="${esc(value)}" aria-pressed="${on}" data-script>${esc(text)}${more}</button>`; };
   const door = (text, href, go) => `<div class="to"><p>${text}</p><a class="btn primary" href="${esc(href)}" rel="noopener">${go}</a></div>`;
   return `<section class="run" id="run" data-method="${esc(name)}" data-config="${esc(method)}" data-way="${esc(way)}">${scene(name, [[title, method], ...configs])}<div class="how">`
-    + (over ? `<div class="tags">${methodTags(name)}</div><h2 id="over-title" tabindex="-1">${esc(info.title)}</h2><p>${esc(info.summary)}</p>`
+    + (over ? `<div class="tags">${methodTags(name)}</div><h2 id="over-title" tabindex="-1" autofocus>${esc(info.title)}</h2><p>${esc(info.summary)}</p>`
       : `<h2>Run it <span class="dim">With its KonfAI app, at the benchmark's settings.</span></h2>`)
     + (configs.length > 1 ? `<div class="picks" role="group" aria-label="${esc(info.variant ?? "Configuration")}">${configs.map(([text, m]) => press("config", m, text)).join("")}</div>` : "")
     + (over ? `<h3>Where do you want to run it?</h3>` : "")
