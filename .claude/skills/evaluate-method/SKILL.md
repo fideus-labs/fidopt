@@ -6,7 +6,7 @@ description: Evaluate your own method on fidopt, for registration, segmentation 
 # Evaluate a method on fidopt
 
 The loop is a handful of commands. Development cases come with their truth: run on them as often as you like, and
-choose settings there. The test cases give one line at the end, by the maintainers' run; an agent never evaluates on them. Every command has
+choose settings there. The test cases give one line at the end, once the method is published; an agent never chooses anything on them. Every command has
 `--help`; `--json` on `datasets` and `table` is for an agent to read.
 
 ```bash
@@ -111,13 +111,20 @@ ranks them, an app taking each pair as `--set`; `tries.json` names them, `{"defa
 
 ## 5. Get a test line and read where it stands
 
-**An agent never evaluates on the test cases.** They are public with their truth, so nothing stops it: this is a rule.
-Every `run` and `score` of this loop takes `--dev`; never download a `test/` folder, and never read a test case's score
-to choose anything. The one exception is a person asking to reproduce a published line.
+**An agent never chooses anything on the test cases.** They are public with their truth, so nothing stops it: this
+is a rule. Every `run` and `score` of the loop above takes `--dev`; never read a test case's score to choose anything.
 
-The maintainers run the app on the test cases, measure its time and memory, and publish its line: open a pull request on
-the apps repository of its task on Hugging Face that adds the app folder and `methods/<method>/method.json` (the
-`add-method` skill is the order of work). It is then read beside the others:
+The test line comes from two pull requests on Hugging Face. First the method: its app folder and
+`methods/<method>/method.json` on the apps repository of its task (the `add-method` skill is the order of work). Once
+it is merged, run the published method on the test cases once, as it is, and propose its rows on the scores'
+repository; a maintainer runs a few of its cases again before publishing them as your line:
+
+```bash
+fidopt run <method> <dataset>
+fidopt publish --pr
+```
+
+It is then read beside the others:
 
 ```bash
 # the published lines, with this machine's own rows among them

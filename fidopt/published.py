@@ -11,12 +11,18 @@ published rows: an agent sees its method beside the baselines without publishing
 files, and ``--drop`` removes them once the hub holds them. A folder named by $FIDOPT_RESULTS stands alone: tuning's and
 the tests' rows are never mixed with the benchmark's.
 
+A contributor's rows come as a pull request (``propose``, ``fidopt publish --pr``) that adds them under
+``submissions/<machine>/<method>/<dataset>.json``, once their method is published; a maintainer runs a few of their
+cases again (``accept``, ``fidopt publish --accept``) and publishes them as the line of ``<account>:<machine>``.
+
 KonfAI Scout's reports (scout.py) are published beside the scores, under ``scout/``, laid out as they are beside the
 rows: ``scout/<machine>/<method>/<dataset>.scout/<case>/``. The site reads those of the open datasets at the latest revision of their repository.
 """
 import functools
 import json
+import math
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -242,6 +248,14 @@ def _same(a: object, b: object) -> bool:
     return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
 
 
+def _refuse_stale(found: Rows) -> None:
+    """Stop at a row of another build of its case than the one its dataset records: it must be run again."""
+    now = {d: builds(d, {key[3] for key in found if key[2] == d}) for d in {key[2] for key in found}}
+    if stale := sorted(key for key, row in found.items() if now[key[2]][key[3]] not in (None, row.get("built"))):
+        raise SystemExit(f"{len(stale)} rows of another build than their dataset records, {'/'.join(stale[0])} the first: "
+                         "run them again (fidopt run)")
+
+
 def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
     """Send the rows of ``folder`` (this machine's) to the hub, each to the repository of its dataset, over what it
     holds, a row replacing that of its case, and KonfAI Scout's reports of those results before them; a row of another
@@ -253,10 +267,7 @@ def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
     found, records, files = _local(folder)
     if not found:
         raise SystemExit(f"no rows to publish under {folder}")
-    now = {d: builds(d, {key[3] for key in found if key[2] == d}) for d in {key[2] for key in found}}
-    if stale := sorted(key for key, row in found.items() if now[key[2]][key[3]] not in (None, row.get("built"))):
-        raise SystemExit(f"{len(stale)} rows of another build than their dataset records, {'/'.join(stale[0])} the first: "
-                         "run them again (fidopt run)")
+    _refuse_stale(found)
     sent, reported, shipped = {}, [path.parent for path in sorted(folder.glob("*/*/*.scout/*/report.json"))], []
     for repository in sorted({repo(key[2]) for key in found}):
         mine = {key: row for key, row in found.items() if repo(key[2]) == repository}
@@ -285,4 +296,145 @@ def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
         for method in {path.parent for path in files}:
             if not any(method.iterdir()):
                 shutil.rmtree(method)
+    return sent
+
+
+#: Where a pull request on a scores repository puts a contributor's rows, laid out as results/ is
+SUBMISSIONS = "submissions"
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # a machine's or an account's name, as a folder
+PULL = re.compile(r"(?:https://huggingface\.co/datasets/)?([\w.-]+/[\w.-]+)(?:/discussions/|#)(\d+)")
+#: How many of a file's cases a maintainer runs again before accepting it, and how far a value run again may be from the
+#: submitted one: RELATIVE of the larger, or ABSOLUTE in the metric's unit (a GPU's runs differ by a few voxels)
+SPOT, RELATIVE, ABSOLUTE = 3, 0.02, {"tre": 0.5, "hd95": 1.0, "seg_hd95": 1.0}
+SCORED = [k for k in NUMBERS if k not in ("seconds", "ram_mb", "vram_mb")]  # time and memory are the machine's
+
+
+def _propose(repository: str, folder: Path, message: str) -> str:
+    """Open a pull request on ``repository`` that adds ``folder`` under submissions/, and return its address."""
+    from huggingface_hub import HfApi
+    return HfApi().upload_folder(repo_id=repository, repo_type="dataset", folder_path=folder, path_in_repo=SUBMISSIONS,
+                                 commit_message=message, create_pr=True).pr_url
+
+
+def propose(folder: Path | None = None) -> dict[str, str]:
+    """Open, on the scores repository of each dataset, a pull request with this machine's rows of methods that are
+    published (their pull request on the apps repository merged), as results/ holds them; the maintainers run a few
+    cases again before they accept it (``accept``). Returns the address of each pull request."""
+    from .run import described, undeclared
+    if refused := [k for k in ("FIDOPT_RESULTS", "FIDOPT_METHODS", "FIDOPT_APPS") if k in os.environ]:
+        raise SystemExit(f"{' and '.join(refused)} set: these rows are not of a published method's app, run as the benchmark runs it")
+    folder = folder or results()
+    found, records, files = _local(folder)
+    found = {key: row for key, row in found.items() if key[0] != "none"}  # the zero field is the maintainers'
+    if not found:
+        raise SystemExit(f"no rows to propose under {folder}")
+    if unknown := sorted({key[1] for key in found if not described(key[1]) or undeclared(key[1])}):
+        raise SystemExit(f"{', '.join(unknown)}: not a published method that says what its weights saw. Its pull request "
+                         "on the apps repository of its task comes first")
+    _refuse_stale(found)
+    opened = {}
+    for repository in sorted({repo(key[2]) for key in found}):
+        theirs = [p for p in files if p.parent.parent.name != "none"
+                  and repo(p.name.removesuffix(".evaluation.yml").removesuffix(".json")) == repository]
+        with tempfile.TemporaryDirectory() as scratch:
+            for path in theirs:
+                (Path(scratch) / path.relative_to(folder)).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(path, Path(scratch) / path.relative_to(folder))
+            methods = sorted({p.parent.name for p in theirs})
+            opened[repository] = _propose(repository, Path(scratch), f"Rows of {', '.join(methods)}")
+    return opened
+
+
+def _pull(repository: str, number: int) -> tuple[str, dict[str, Path]]:
+    """An open pull request's author and the files it holds under submissions/, at the one commit its branch points at."""
+    from huggingface_hub import HfApi, hf_hub_download
+    api = HfApi()
+    details = api.get_discussion_details(repository, number, repo_type="dataset")
+    if not details.is_pull_request or details.status != "open":
+        raise SystemExit(f"{repository}#{number} is not an open pull request")
+    at = api.list_repo_commits(repository, revision=f"refs/pr/{number}", repo_type="dataset")[0].commit_id
+    paths = [p for p in api.list_repo_files(repository, revision=at, repo_type="dataset") if p.startswith(f"{SUBMISSIONS}/")]
+    return details.author, {p: Path(hf_hub_download(repository, p, repo_type="dataset", revision=at)) for p in paths}
+
+
+def _close(repository: str, number: int, text: str) -> None:
+    from huggingface_hub import HfApi
+    HfApi().change_discussion_status(repository, number, "closed", comment=text, repo_type="dataset")
+
+
+def _agrees(submitted: dict, again: dict) -> bool:
+    """Whether a row run again gives the submitted one: both failed, or every score within the tolerance above."""
+    if ("error" in submitted) != ("error" in again):
+        return False
+    for k in SCORED:
+        a, b = submitted.get(k), again.get(k)
+        a, b = (x if isinstance(x, (int, float)) and not math.isnan(x) else None for x in (a, b))
+        if (a is None) != (b is None) or a is not None and not (a == b or math.isfinite(a) and math.isfinite(b) and
+                                                                abs(a - b) <= max(RELATIVE * max(abs(a), abs(b)), ABSOLUTE.get(k, 0.01))):
+            return False
+    return True
+
+
+def accept(pull: str, gpu: str, timeout: float, count: int = SPOT) -> dict[str, str]:
+    """Read a contributor's pull request of rows (``propose``), run ``count`` of each file's cases again on this
+    machine, drawn at random, and when every one gives its row, publish the rows as the line of ``<author>:<machine>``
+    and close the pull request with what was run. A pull request is its author's data: every file is checked before
+    it is used, and none of it runs. Returns the revision of the scores published."""
+    import random
+
+    from .corpus import datasets
+    from .run import described, method_info, run, undeclared
+    if refused := [k for k in ("FIDOPT_METHODS", "FIDOPT_APPS") if k in os.environ]:
+        raise SystemExit(f"{' and '.join(refused)} set: the cases would run again through this machine's method, not the published one")
+    if not (found := PULL.fullmatch(pull.strip())):
+        raise SystemExit(f"{pull}: not a pull request on Hugging Face (https://huggingface.co/datasets/<repo>/discussions/<n>)")
+    repository, number = found[1], int(found[2])
+    if repository not in REPOS.values():
+        raise SystemExit(f"{repository} is not a scores repository: {', '.join(REPOS.values())}")
+    author, held = _pull(repository, number)
+    if not NAME.fullmatch(author or ""):
+        raise SystemExit(f"{repository}#{number}: its author's name cannot name a line")
+    with tempfile.TemporaryDirectory() as scratch:
+        mine, spot = Path(scratch) / "rows", Path(scratch) / "again"
+        sample = {}
+        for path, local in sorted(held.items()):
+            parts = path.split("/")[1:]
+            if len(parts) != 3 or not NAME.fullmatch(parts[0]) or parts[0] == "none":
+                raise SystemExit(f"{path}: not {SUBMISSIONS}/<machine>/<method>/<dataset>.json")
+            machine, method, name = parts
+            dataset = name.removesuffix(".evaluation.yml").removesuffix(".json")
+            if dataset not in datasets() or repo(dataset) != repository or not described(method) or undeclared(method):
+                raise SystemExit(f"{path}: not a published method on a dataset of {repository}")
+            target = mine / f"{author}:{machine}" / method / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if name.endswith(".evaluation.yml"):
+                shutil.copy(local, target)
+                continue
+            rows = json.loads(local.read_text())
+            cases = descriptor(dataset)["cases"]
+            version = method_info(method).get("version")
+            if not isinstance(rows, list) or any(not isinstance(r, dict) or r.get("case") not in cases or r.get("version") != version
+                                                 for r in rows) or len({r["case"] for r in rows}) != len(rows):
+                raise SystemExit(f"{path}: one row a test case of the dataset, at the method's version of now ({version}), expected")
+            target.write_text(json.dumps(rows))
+            # drawn where nobody can foresee it, so that no case can count on not being run again; the comment names them
+            draw = random.SystemRandom().sample(sorted(r["case"] for r in rows), min(count, len(rows)))
+            sample[path] = (method, dataset, {r["case"]: r for r in rows}, draw)
+        if not sample:
+            raise SystemExit(f"{repository}#{number} holds no rows under {SUBMISSIONS}/")
+        before = os.environ.get("FIDOPT_RESULTS")
+        os.environ["FIDOPT_RESULTS"] = str(spot)  # the cases run again are kept apart, never published
+        try:
+            differ = []
+            for method, dataset, rows, draw in sample.values():
+                again = {r["case"]: r for r in json.loads(run(method, dataset, draw, gpu, "spot", timeout, again=True).read_text())}
+                differ += [f"{method} {dataset} {case}" for case in draw if not _agrees(rows[case], again.get(case, {"error": "no row"}))]
+        finally:
+            os.environ.pop("FIDOPT_RESULTS") if before is None else os.environ.update(FIDOPT_RESULTS=before)
+        if differ:
+            raise SystemExit(f"run again, {len(differ)} cases do not give their row, {differ[0]} the first: nothing published")
+        sent, lines = publish(mine), sorted(p.name for p in mine.iterdir())
+    ran = "; ".join(f"{m} on {d}: {', '.join(draw)}" for m, d, _, draw in sample.values())
+    _close(repository, number, f"Run again on a maintainer's machine, each case giving its row ({ran}). "
+                               f"Published in {sent[repository]}, as the lines of {', '.join(lines)}.")
     return sent

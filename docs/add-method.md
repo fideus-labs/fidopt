@@ -96,7 +96,8 @@ Before it has a folder, an app of fidopt's repository of its task runs by its na
 (registration), `konfai_segmentation@<App>`, `konfai_synthesis@<App>`.
 
 Your rows stay on your machine; Git ignores them. The published scores' one copy is on Hugging Face
-([Protocol](protocol.md), "What is kept"), and `fidopt publish` is how the maintainers add to it. Beside the rows,
+([Protocol](protocol.md), "What is kept"); once your method is published, `fidopt publish --pr` proposes your rows
+there ("Propose your results", below). Beside the rows,
 `<dataset>.evaluation.yml` is how they were scored: the `Evaluation.yml` KonfAI ran, every default resolved, the
 scratch folder written `$WORK`. It is rewritten by every run that scores rows.
 
@@ -117,3 +118,20 @@ repository: its app folder `<App>/` and `methods/<name>/method.json`. `hf upload
 and `fidopt check` before they merge it.
 
 From there the pull request goes through three stages, brought, unofficial, accepted: [Contributing](contributing.md).
+
+## Propose your results
+
+Once the method's pull request is merged, its results on the test cases are a second pull request, on the scores'
+repository of each dataset's licence (`fideus-labs/fidopt-results`, `-restrictive`):
+
+```bash
+# the published method, on the test cases (HF_TOKEN)
+fidopt run my_method <dataset>
+# one pull request on each scores' repository, with this machine's rows
+fidopt publish --pr
+```
+
+Rows of a method that is not published, or run with `FIDOPT_METHODS`, `FIDOPT_APPS` or `FIDOPT_RESULTS` set, are
+refused. A maintainer runs a few of its cases again, drawn at random, with `fidopt publish --accept <pull request>`:
+when each gives its row within a GPU's run-to-run spread, your rows are published as the line of
+`<account>:<machine>` and the pull request is closed with the cases that were run; otherwise nothing is published.

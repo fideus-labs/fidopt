@@ -256,8 +256,15 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true", help="the boards as JSON, for an agent to read")
     p.add_argument("--dev", action="store_true", help="the boards of the development cases (fidopt run --dev) instead")
 
-    p = commands.add_parser("publish", help="Send this machine's rows to the results' one copy on Hugging Face (published.py).")
+    p = commands.add_parser("publish", help="Send this machine's rows to the results' one copy on Hugging Face, or propose them "
+                            "in a pull request (published.py).")
     p.add_argument("--drop", action="store_true", help="remove the local files of the rows once the hub holds them")
+    p.add_argument("--pr", action="store_true", help="propose them instead, in a pull request on the results' repository: "
+                   "rows of a published method, run with fidopt run on the test cases")
+    p.add_argument("--accept", metavar="PR", help="a maintainer: run a few cases of a pull request of rows again, and "
+                   "publish its rows and close it when each gives its row")
+    p.add_argument("--gpu", default=GPU, help="with --accept: the GPU the cases run again on, or 'cpu'")
+    p.add_argument("--timeout", type=float, default=3600, help="with --accept: seconds a case may take (default: 3600)")
 
     p = commands.add_parser("site", help="Write the boards as a static site.")
     p.add_argument("out", type=Path, help="the folder to write index.html into")
@@ -410,8 +417,11 @@ def main() -> None:
         from .published import UNREAD
         sys.exit(1 if UNREAD else 0)  # a board without its published lines must not pass for whole
     elif a.command == "publish":
-        from .published import publish
-        for repository, at in publish(drop=a.drop).items():
+        from .published import accept, propose, publish
+        if a.pr and a.accept:
+            parser.error("--pr proposes this machine's rows, --accept reads somebody else's: one of them")
+        sent = accept(a.accept, a.gpu, a.timeout) if a.accept else propose() if a.pr else publish(drop=a.drop)
+        for repository, at in sent.items():
             print(repository, at, flush=True)
     elif a.command == "site":
         from .site import build

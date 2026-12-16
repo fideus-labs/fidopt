@@ -101,12 +101,13 @@ place where methods are found and used.
 
 Everything an agent needs is a command: list the problems (`fidopt datasets --json`), build the development cases, get
 scored on them as often as needed (`fidopt run <method> <dataset> --dev`, `fidopt table <dataset> --dev --json`),
-bring the method as a KonfAI app for its test line, read where it stands next to the baselines; the `evaluate-method`
+bring the method as a KonfAI app, run it on the test cases once it is published and propose its line
+(`fidopt publish --pr`), read where it stands next to the baselines; the `evaluate-method`
 skill walks that loop. `fidopt table <dataset> --json` gives the board: the published scores, read from the [results'
 one copy](https://huggingface.co/datasets/fideus-labs/fidopt-results) at its latest revision, with the agent's own
 unpublished runs among them. Without fidopt, its Parquet tables read with pandas or DuckDB. Skills (`.claude/skills/`,
 for Claude Code and any agent that reads a `SKILL.md`) follow fidopt's three parts. The corpus: `add-dataset` adds a
-dataset, from its licence to its independent review. The methods: `add-method` adds a published method, from its
+dataset, from its licence to its independent review; `correct-reference` proposes a correction of a reference. The methods: `add-method` adds a published method, from its
 licences and training data to its rows; KonfAI's
 [`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md) ports it and proves the port gives the authors' results; `wrap-method` makes an app of a tool that cannot be ported; `verify-method` reviews a method before it joins,
 its licence, its convention, its pins, its settings against the authors' own. The evaluation: `score-and-boards`
