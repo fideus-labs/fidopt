@@ -120,6 +120,12 @@ it is merged, run the published method on the test cases once, as it is, and pro
 repository; a maintainer runs a few of its cases again before publishing them as your line:
 
 ```bash
+# the test cases, from the corpus repository of the dataset's licence (fidopt get builds none), each linked as
+# $FIDOPT_DATA/<dataset>; fidopt verify checks them against the dataset's checksums
+hf download fideus-labs/fidopt --repo-type dataset --include "<dataset>/test/*" --local-dir corpus
+export FIDOPT_DATA=$PWD/data && mkdir -p data && ln -s ../corpus/<dataset>/test data/<dataset>
+fidopt verify <dataset>
+# in one shell, with none of FIDOPT_METHODS, FIDOPT_APPS and FIDOPT_RESULTS set
 fidopt run <method> <dataset>
 fidopt publish --pr
 ```

@@ -304,7 +304,8 @@ SUBMISSIONS = "submissions"
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # a machine's or an account's name, as a folder
 PULL = re.compile(r"(?:https://huggingface\.co/datasets/)?([\w.-]+/[\w.-]+)(?:/discussions/|#)(\d+)")
 #: How many of a file's cases a maintainer runs again before accepting it, and how far a value run again may be from the
-#: submitted one: RELATIVE of the larger, or ABSOLUTE in the metric's unit (a GPU's runs differ by a few voxels)
+#: submitted one: RELATIVE of the larger, or ABSOLUTE in the metric's unit, 0.01 for the others. A GPU's runs differ
+#: by a few voxels (build.RELATIVE): a distance by about a voxel, a score near zero by more than 2% of itself
 SPOT, RELATIVE, ABSOLUTE = 3, 0.02, {"tre": 0.5, "hd95": 1.0, "seg_hd95": 1.0}
 SCORED = [k for k in NUMBERS if k not in ("seconds", "ram_mb", "vram_mb")]  # time and memory are the machine's
 

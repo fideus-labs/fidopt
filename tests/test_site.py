@@ -553,8 +553,12 @@ const bytes = async commit => ({...commit, files: await Promise.all(commit.files
   const list = await corrections(), table = correctionsTable(list.filter(c => c.dataset === "Set"));
   const hand = byHand({dataset: "Set", case: "c2", structure: null, kind: "file", what: "labels", note: "wrong"}, {"labels.nii.gz": new Blob(["x"])});
   const named = ["correction.json", "../my labels.nii.gz", ".hidden"].map(packaged);
+  vm.runInThisContext("made = null"); const reads = globalThis.fetch;  // the restrictive corpus unread: the open one's still listed
+  globalThis.fetch = async (address, options) => String(address).includes("/fidopt-restrictive/") ? {ok: false, status: 503} : reads(address, options);
+  const partial = await corrections();
   vm.runInThisContext("made = null"); globalThis.fetch = async () => ({ok: false, status: 401});
-  console.log(JSON.stringify({opened: await Promise.all(opened.map(bytes)), urls, list, table, hand, named, asked, unread: correctionsTable(await corrections())}));
+  console.log(JSON.stringify({opened: await Promise.all(opened.map(bytes)), urls, list, table, hand, named, asked, unread: correctionsTable(await corrections()),
+                                partial: {datasets: partial.map(c => c.dataset), unread: partial.unread}}));
 })();
 }
 """
@@ -619,12 +623,13 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     assert ">accepted<" in table and ">open<" in table and ">not accepted<" not in table and "Other" not in table
     assert 'href="https://huggingface.co/datasets/fideus-labs/fidopt/discussions/9"' in table and "the &lt;b&gt;liver&lt;/b&gt;" in table
     pages = [a for a, _ in seen["asked"] if "/discussions?" in a]
-    assert sorted(pages) == sorted(f"https://huggingface.co/api/datasets/fideus-labs/{r}/discussions?type=pull_request&p={p}"
-                                   for r, p in (("fidopt", 0), ("fidopt", 1), ("fidopt-restrictive", 0)))
+    assert set(pages) == {f"https://huggingface.co/api/datasets/fideus-labs/{r}/discussions?type=pull_request&p={p}"
+                          for r, p in (("fidopt", 0), ("fidopt", 1), ("fidopt-restrictive", 0))}
     to_hub = [a for a in seen["asked"] if a[0].startswith("https://huggingface.co/")]
     assert to_hub and all(token == "Bearer hf_oauth_reader" for _, token in to_hub)
     assert all("hf_oauth_reader" not in token for address, token in seen["asked"] if not address.startswith("https://huggingface.co/"))
     assert seen["unread"].startswith('<p class="small">The corrections cannot be read just now')
+    assert seen["partial"] == {"datasets": ["Set", "Set", "Other"], "unread": ["fideus-labs/fidopt-restrictive"]}
     # without the app's client id: where to upload, and what
     hand = seen["hand"]
     assert re.search(r'href="https://huggingface.co/datasets/fideus-labs/fidopt/upload/main/corrections/Set/c2/\d{14}-reader"', hand)

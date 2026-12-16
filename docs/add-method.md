@@ -131,7 +131,10 @@ fidopt run my_method <dataset>
 fidopt publish --pr
 ```
 
-Rows of a method that is not published, or run with `FIDOPT_METHODS`, `FIDOPT_APPS` or `FIDOPT_RESULTS` set, are
-refused. A maintainer runs a few of its cases again, drawn at random, with `fidopt publish --accept <pull request>`:
-when each gives its row within a GPU's run-to-run spread, your rows are published as the line of
-`<account>:<machine>` and the pull request is closed with the cases that were run; otherwise nothing is published.
+Rows of a method that is not published are refused, and so is a pull request opened with `FIDOPT_METHODS`,
+`FIDOPT_APPS` or `FIDOPT_RESULTS` set: run and propose in one shell with none of them set, since `fidopt publish
+--pr` sees its own environment, not the run's. A maintainer runs a few of its cases again, drawn at random, with
+`fidopt publish --accept <pull request>`: when each gives its row within a GPU's run-to-run spread (2% of each
+score, or 0.5 mm of TRE, 1 mm of HD95, about a voxel, and 0.01 of a score near zero), your rows are published as the
+line of `<account>:<machine>` and the pull request is closed with the cases that were run; otherwise nothing is
+published.
