@@ -11,7 +11,7 @@ with one scorer and public leaderboards at [fidopt.io](https://fidopt.io). [Why 
 | know how your method does, on development cases and then on the test cases | [Evaluate your method](evaluate.md) |
 | put a published method on the leaderboards | [Add a method](add-method.md) |
 | bring a dataset to the corpus | [Add a dataset](add-dataset.md) |
-| check what a vision model flags in the results, or correct a reference | [Review results and references](review.md) |
+| correct a reference a result is checked against | [Correct a reference](review.md) |
 | know how a number is computed and ranked | [Protocol](protocol.md) |
 
 ## Reference

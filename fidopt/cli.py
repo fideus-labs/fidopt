@@ -9,7 +9,7 @@ import socket
 import sys
 from pathlib import Path
 
-from . import __version__
+from . import SCOUT, __version__
 from .corpus import datasets, results
 
 # a shell that hid every GPU (CUDA_VISIBLE_DEVICES set and empty) keeps them hidden: --gpu then defaults to the CPU
@@ -199,14 +199,15 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--dev", action="store_true", help="the development pairs in $FIDOPT_DEV instead")
 
     scouting = argparse.ArgumentParser(add_help=False)  # KonfAI Scout on the scored outputs (scout.py), for run and tune
+    said = lambda text: text if SCOUT else argparse.SUPPRESS  # out of the help until Scout is out
     scouting.add_argument("--scout", metavar="PROVIDER[:MODEL]",
-                          help="also inspect each scored output with KonfAI Scout, through the method's KonfAI app when it has one "
-                               "(scout: its own model on this machine; anthropic, openai, claude-code, codex or mock, the model "
-                               "after a colon); the reports go beside the rows, a test case's without its truth")
-    scouting.add_argument("--scout-allow-cloud", action="store_true", help="let Scout send images of the cases to a cloud API (refused otherwise)")
+                          help=said("also inspect each scored output with KonfAI Scout, through the method's KonfAI app when it has one "
+                                    "(scout: its own model on this machine; anthropic, openai, claude-code, codex or mock, the model "
+                                    "after a colon); the reports go beside the rows, a test case's without its truth"))
+    scouting.add_argument("--scout-allow-cloud", action="store_true", help=said("let Scout send images of the cases to a cloud API (refused otherwise)"))
     scouting.add_argument("--scout-depth", choices=["quick", "standard", "deep"], default="standard",
-                          help="how far an inspection looks: 10, 25 or 40 calls, deep reading each error again (default: standard)")
-    scouting.add_argument("--scout-base-url", help="an OpenAI-compatible server for --scout openai (a local vision model)")
+                          help=said("how far an inspection looks: 10, 25 or 40 calls, deep reading each error again (default: standard)"))
+    scouting.add_argument("--scout-base-url", help=said("an OpenAI-compatible server for --scout openai (a local vision model)"))
 
     p = commands.add_parser("run", help="Run a method on a dataset's cases and score it.", parents=[scouting])
     p.add_argument("method", help="a KonfAI app, <repository>[@<revision>]:<App>[#<preset>], or identity")

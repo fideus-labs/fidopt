@@ -220,12 +220,6 @@ and their machine's. The result itself is kept small, for the site's viewer (`do
 field sampled at most 128 points a side (512 in 2D) as float16, a label map or a synthetic image whole, as a
 multiscale store; nothing on a large dataset.
 
-**An inspection beside the scores.** A result may be read by KonfAI Scout (`fidopt run --scout`): a vision model
-looks at the case, with its truth for a development case and on its images and the method's output alone for a test
-case, and writes down the defects it sees, each with the slices it looked at. Its report changes no score. It is
-published with the rows (`scout/` of the same dataset) and shows slices of the case, never a test case's reference.
-The site shows the reports of the openly licensed datasets alone: a slice is a part of the data.
-
 **A failure is a row.** A case with no field, an invalid field, or a timeout is recorded with its error and counts as
 the unregistered pair, as a challenge scores a missing submission, except for its regularity: the zero field's would
 reward the failure, so the case takes the worst SDlogJ of the line's own cases, and its folds are left out. A failed

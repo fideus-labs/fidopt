@@ -303,7 +303,7 @@ const pages = {
       + `<div class="wrap scout"><section><div class="ways three">
           <div><h3>A method</h3><p>A KonfAI app that gives your method's results: run by the maintainers, scored by the same code, on the same cases as every other method.</p><a class="btn primary" href="#/submit/method">Submit a method</a></div>
           <div><h3>A dataset</h3><p>Images anyone can get, with what checks a result and a licence that lets others use it: methods are then ranked on it.</p><a class="btn primary" href="#/submit/dataset">Propose a dataset</a></div>
-          <div><h3>A correction</h3><p>A truth a method is scored against, where it is wrong: said in a few words, sent as a file, or drawn again, at the bottom of its dataset's page.</p><a class="btn" href="#/contribute/audit">Truths to audit</a></div>
+          <div><h3>A correction</h3><p>A truth a method is scored against, where it is wrong: said in a few words${SCOUT.length ? ", sent as a file, or drawn again" : " and sent as a file"}, at the bottom of its dataset's page.</p><a class="btn" href="#/contribute/audit">Truths to audit</a></div>
         </div></section><section><p class="small">A method or a dataset is brought as a pull request on Hugging Face, and decided there: <a href="#/contribute">from a issue to the leaderboards</a>.</p></section></div>`;
     // brought as a pull request on Hugging Face (scout.js, BRING)
     const bring = kind => `<section><h2>Bring it <span class="dim">Open a pull request on Hugging Face: the maintainers decide there.</span></h2>`

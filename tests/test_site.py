@@ -475,7 +475,7 @@ def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     the gravest first, each with the way to send a corrected file and, where the remark has a place on the workbench, to
     refine it there; a remark that blames the result is on the method's page, not here. The card judges the remarks of
     this truth alone; a case named in the address opens its correction form. Contribute lists the truths to audit, the
-    most flagged first, then the challenges' datasets."""
+    most flagged first, then the challenges' datasets. Without a report, no page names Scout."""
     content = json.loads(drawn_data)
     (d1, s1), (d2, s2) = [(k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and len(s["cases"]) > 1][:2]
     method = next(m for m, info in content["methods"].items() if info.get("task") == "segmentation")
@@ -501,9 +501,10 @@ def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     assert audit.index(f'href="#/dataset/{d1}/truth"') < audit.index(f'href="#/dataset/{d2}/truth"')  # two remarks before one
     on_method = pages[f"method/{slug(method)}"].split('<section id="scout">')[1]
     assert "a leak" in on_method and "the reference stops short" not in on_method and "Remark 1 of 1" in on_method
-    content["scout"] = []
-    empty = site.drawn(json.dumps(content), [f"dataset/{d1}"])[f"dataset/{d1}"]
-    assert "No case is known to be wrong here yet" in empty and 'id="judge"' not in empty
+    content["scout"] = []  # without a report (site.SCOUT), no page names Scout
+    silent = site.drawn(json.dumps(content), [f"dataset/{d1}", "contribute", "submit", f"method/{slug(method)}", "about"])
+    assert not [page for page, drawn in silent.items() if "scout" in drawn.lower().replace('class="wrap scout"', "")]
+    assert 'id="truth-case"' in silent[f"dataset/{d1}"] and 'id="audit"' in silent["contribute"]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")

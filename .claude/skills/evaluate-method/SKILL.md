@@ -107,8 +107,6 @@ own. To compare settings on one dataset, give each one a preset in `app.json` an
 registration datasets (`"family"` in their descriptors), `fidopt tune tries.json --family <family>` runs each setting and
 ranks them, an app taking each pair as `--set`; `tries.json` names them, `{"default": {"method": "<method>"}, "fast":
 {"method": "<method>", "set": ["iterations=50"]}}`.
-`--scout PROVIDER[:MODEL]` adds KonfAI Scout's inspection of each output, the reports beside the rows
-([Review results and references](../../../docs/review.md)).
 
 ## 5. Get a test line and read where it stands
 

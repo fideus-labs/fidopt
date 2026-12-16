@@ -40,7 +40,7 @@ import sys
 from pathlib import Path
 from string import Template
 
-from . import __version__, published, tables, truth
+from . import SCOUT, __version__, published, tables, truth
 from .corpus import admitted, apart_reason, common, datasets, descriptor, folder, results, slug, task, tracks, unslug
 from .run import applies, method_info, methods, split
 
@@ -369,7 +369,8 @@ def build(out: Path, assist: str | None = None) -> Path:
     # the Hugging Face OAuth app a reader signs in with to open a correction as a pull request (web/scout.js): a client
     # id is public; without one, the page says how to open it on Hugging Face by hand
     content["hf_client"] = os.environ.get("FIDOPT_HF_CLIENT_ID", "")
-    content["scout"] = inspections(out)
+    if SCOUT:  # without a report, no page names Scout (web/scout.js)
+        content["scout"] = inspections(out)
     text, sections = json.dumps(content, separators=(",", ":")), listed(content)
     script = "\n".join((WEB / name).read_text() for name in SCRIPTS)
     for former in [*out.glob("data.*.json"), *out.glob("screening.*.json"), *out.glob("app.*.js")]:  # a former build's

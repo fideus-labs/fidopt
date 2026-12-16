@@ -16,7 +16,7 @@ release = re.search(r'__version__ = "(.*)"', (ROOT / "fidopt" / "__init__.py").r
 extensions = ["myst_parser"]
 myst_enable_extensions = ["colon_fence", "html_image"]
 myst_heading_anchors = 3
-exclude_patterns = ["_build"]
+exclude_patterns = ["_build", "scout.md"]  # KonfAI Scout's page, built once Scout is out (SCOUT, fidopt/__init__.py)
 smartquotes = False  # an option's two hyphens and a JSON example's quotes stay as written
 # the README opens with an HTML title and links to files of the repository, which the rendered pages do not hold
 suppress_warnings = ["myst.xref_missing", "myst.header"]
@@ -33,7 +33,7 @@ html_theme_options = {
             {"title": "Evaluate your method", "url": "evaluate", "summary": "Development cases, scores, a test line"},
             {"title": "Add a method", "url": "add-method", "summary": "A KonfAI app, and what its app.json says"},
             {"title": "Add a dataset", "url": "add-dataset", "summary": "The descriptor, the build, the pull request"},
-            {"title": "Review results and references", "url": "review", "summary": "KonfAI Scout, judging, corrections"},
+            {"title": "Correct a reference", "url": "review", "summary": "A correction, from its pull request to a new version"},
         ]},
         {"title": "Reference", "children": [
             {"title": "Protocol", "url": "protocol", "summary": "The rules behind every number"},
@@ -73,7 +73,7 @@ def commands() -> str:
         for name in names:
             parser, form = listed.choices[name], listed.choices[name]._get_formatter()
             rows = [f"| `{form._format_action_invocation(a)}` | {cell(form._expand_help(a)) if a.help else ''} |"
-                    for a in parser._actions if not isinstance(a, argparse._HelpAction)]
+                    for a in parser._actions if not isinstance(a, argparse._HelpAction) and a.help is not argparse.SUPPRESS]
             out += [f"### fidopt {name}", cell(said[name]), f"```text\n{parser.format_usage().strip()}\n```",
                     "\n".join(["| Argument | What it is |", "|---|---|", *rows])]
     return "\n\n".join(out) + "\n"

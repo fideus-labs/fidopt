@@ -8,7 +8,7 @@ fidopt takes five kinds of contribution, each with its own place and its own gui
 | A method | a pull request on the apps repository of its task on Hugging Face | [Add a method](docs/add-method.md) |
 | A method's results on the test cases | a pull request on the scores' repository, once the method is published: `fidopt publish --pr` | [Add a method](docs/add-method.md) |
 | A dataset | a pull request on the corpus repository of its licence on Hugging Face | [Add a dataset](docs/add-dataset.md) |
-| A correction of a reference | a pull request on the corpus, opened from the dataset's page on [fidopt.io](https://fidopt.io) | [Review results and references](docs/review.md) |
+| A correction of a reference | a pull request on the corpus, opened from the dataset's page on [fidopt.io](https://fidopt.io) | [Correct a reference](docs/review.md) |
 | A change to fidopt's code or documentation | a pull request on this repository | below |
 
 Spotted a problem? Open an issue: every number can be traced back, so every number can be questioned.
