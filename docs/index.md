@@ -21,6 +21,7 @@ with one scorer and public leaderboards at [fidopt.io](https://fidopt.io). [Why 
 - [Commands](commands.md): every command of `fidopt` and its options.
 - [Environment variables](environment.md): where fidopt reads and writes.
 - [Result images](results-format.md): the stores the site's viewer reads.
+- [Skills](skills.md): what each one does, and how to give them to Claude Code, Codex or another agent.
 - [Contributing](contributing.md): the four ways in, and how a pull request reaches the leaderboards.
 
 ```{toctree}
@@ -48,6 +49,7 @@ contract
 commands
 environment
 results-format
+skills
 ```
 
 ```{toctree}
