@@ -51,8 +51,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/python_abi-3.14-9_cp314.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
       - pypi: ./
-      - pypi: git+https://github.com/fideus-labs/KonfAI?rev=793aa4cf36bd36dd9f0c97213ba9db7e98658274#793aa4cf36bd36dd9f0c97213ba9db7e98658274
-      - pypi: git+https://github.com/fideus-labs/KonfAI?subdirectory=konfai-apps&rev=793aa4cf36bd36dd9f0c97213ba9db7e98658274#793aa4cf36bd36dd9f0c97213ba9db7e98658274
+      - pypi: git+https://github.com/fideus-labs/KonfAI?rev=adf40b98f8ec245efcc8eb65ac56550e575d1095#adf40b98f8ec245efcc8eb65ac56550e575d1095
+      - pypi: git+https://github.com/fideus-labs/KonfAI?subdirectory=konfai-apps&rev=adf40b98f8ec245efcc8eb65ac56550e575d1095#adf40b98f8ec245efcc8eb65ac56550e575d1095
       - pypi: https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp314-cp314-manylinux_2_28_x86_64.whl
       - pypi: https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.2%2Bcpu-py3-none-manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/01/f9/575c8d760eae1fc99651b7cc5efd96ad5379ca4d6b53750b0fb4fe983f34/imagesize-2.0.1-py3-none-any.whl
@@ -167,8 +167,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/tk-8.6.13-hbeba79b_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.5.7-hf451053_7.conda
       - pypi: ./
-      - pypi: git+https://github.com/fideus-labs/KonfAI?rev=793aa4cf36bd36dd9f0c97213ba9db7e98658274#793aa4cf36bd36dd9f0c97213ba9db7e98658274
-      - pypi: git+https://github.com/fideus-labs/KonfAI?subdirectory=konfai-apps&rev=793aa4cf36bd36dd9f0c97213ba9db7e98658274#793aa4cf36bd36dd9f0c97213ba9db7e98658274
+      - pypi: git+https://github.com/fideus-labs/KonfAI?rev=adf40b98f8ec245efcc8eb65ac56550e575d1095#adf40b98f8ec245efcc8eb65ac56550e575d1095
+      - pypi: git+https://github.com/fideus-labs/KonfAI?subdirectory=konfai-apps&rev=adf40b98f8ec245efcc8eb65ac56550e575d1095#adf40b98f8ec245efcc8eb65ac56550e575d1095
       - pypi: https://download-r2.pytorch.org/whl/cpu/torch-2.14.1-cp314-cp314-macosx_14_0_arm64.whl
       - pypi: https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.2-py3-none-macosx_14_0_arm64.whl
       - pypi: https://files.pythonhosted.org/packages/01/f9/575c8d760eae1fc99651b7cc5efd96ad5379ca4d6b53750b0fb4fe983f34/imagesize-2.0.1-py3-none-any.whl
@@ -282,8 +282,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/win-64/vcomp14-14.51.36247-h1c3f1cb_44.conda
       - conda: https://conda.anaconda.org/conda-forge/win-64/zstd-1.5.7-h534d264_7.conda
       - pypi: ./
-      - pypi: git+https://github.com/fideus-labs/KonfAI?rev=793aa4cf36bd36dd9f0c97213ba9db7e98658274#793aa4cf36bd36dd9f0c97213ba9db7e98658274
-      - pypi: git+https://github.com/fideus-labs/KonfAI?subdirectory=konfai-apps&rev=793aa4cf36bd36dd9f0c97213ba9db7e98658274#793aa4cf36bd36dd9f0c97213ba9db7e98658274
+      - pypi: git+https://github.com/fideus-labs/KonfAI?rev=adf40b98f8ec245efcc8eb65ac56550e575d1095#adf40b98f8ec245efcc8eb65ac56550e575d1095
+      - pypi: git+https://github.com/fideus-labs/KonfAI?subdirectory=konfai-apps&rev=adf40b98f8ec245efcc8eb65ac56550e575d1095#adf40b98f8ec245efcc8eb65ac56550e575d1095
       - pypi: https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp314-cp314-win_amd64.whl
       - pypi: https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.2%2Bcpu-py3-none-win_amd64.whl
       - pypi: https://files.pythonhosted.org/packages/01/f9/575c8d760eae1fc99651b7cc5efd96ad5379ca4d6b53750b0fb4fe983f34/imagesize-2.0.1-py3-none-any.whl
@@ -1298,7 +1298,7 @@ packages:
   - dask[array]
   - ngff-zarr
   - zarr>=3
-  - konfai[imaging] @ git+https://github.com/fideus-labs/KonfAI@793aa4cf36bd36dd9f0c97213ba9db7e98658274
+  - konfai[imaging] @ git+https://github.com/fideus-labs/KonfAI@adf40b98f8ec245efcc8eb65ac56550e575d1095
   - requests
   - requests-toolbelt
   - huggingface-hub
@@ -1318,11 +1318,11 @@ packages:
   - rasterio ; extra == 'prepare'
   - pyproj ; extra == 'prepare'
   requires_python: '>=3.11'
-- pypi: git+https://github.com/fideus-labs/KonfAI?rev=793aa4cf36bd36dd9f0c97213ba9db7e98658274#793aa4cf36bd36dd9f0c97213ba9db7e98658274
+- pypi: git+https://github.com/fideus-labs/KonfAI?rev=adf40b98f8ec245efcc8eb65ac56550e575d1095#adf40b98f8ec245efcc8eb65ac56550e575d1095
   name: konfai
-  version: 1.9.1.dev45
+  version: 1.9.1.dev49
   requires_dist:
-  - torch>=2.5
+  - torch>=2.5,<2.16
   - tqdm
   - numpy>=2
   - ruamel-yaml
@@ -1401,9 +1401,9 @@ packages:
   - sphinx-togglebutton ; extra == 'dev'
   - sphinx-tabs ; extra == 'dev'
   requires_python: '>=3.11'
-- pypi: git+https://github.com/fideus-labs/KonfAI?subdirectory=konfai-apps&rev=793aa4cf36bd36dd9f0c97213ba9db7e98658274#793aa4cf36bd36dd9f0c97213ba9db7e98658274
+- pypi: git+https://github.com/fideus-labs/KonfAI?subdirectory=konfai-apps&rev=adf40b98f8ec245efcc8eb65ac56550e575d1095#adf40b98f8ec245efcc8eb65ac56550e575d1095
   name: konfai-apps
-  version: 1.9.1.dev45
+  version: 1.9.1.dev49
   requires_dist:
   - konfai[check,monitoring]>=1.9.0
   - simpleitk
