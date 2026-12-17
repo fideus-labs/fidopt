@@ -183,7 +183,7 @@ def test_an_app_of_any_repository_is_on_the_boards_under_its_own_name(tmp_path, 
     hub(monkeypatch, tmp_path, {"ProstateMRUS": described("P", setting="same patient", modalities=["mr", "us"])},
         methods={"me/Apps:Elsewhere": {"licence": "Apache-2.0", "datasets": ["Another"]}, APP: METHOD})
     rows = {"a": {"case": "a", "tre": 4.0}, "b": {"case": "b", "tre": 4.2}}
-    monkeypatch.setattr(tables, "load", lambda dataset, cases=None: {(APP, "m"): rows, ("me/Apps:Elsewhere", "m"): rows})
+    monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {(APP, "m"): rows, ("me/Apps:Elsewhere", "m"): rows})
     monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"], "task": "registration"})
     monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
     monkeypatch.setattr(tables, "notes", lambda method, dataset: [])

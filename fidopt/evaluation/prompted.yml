@@ -1,0 +1,15 @@
+# How a segmentation from prompts is scored, as KonfAI's evaluator runs it (the layout is segmentation.yml's): each
+# step's map of the targets (PRED) against the targets (TRUTH), both with the case's ignore region taken out
+# (prompted.py), each target a label.
+
+labels:  # the Dice of every target
+  streamed:
+    PRED:
+      TRUTH:
+        Dice: {labels: "${labels}"}
+
+surface:  # the surface Dice at the tolerance of the targets' structure (truth.tolerance_mm, 1 mm unless given)
+  whole:
+    PRED:
+      TRUTH:
+        SurfaceDice: {tolerance: "${tolerance_mm}", labels: "${labels}"}

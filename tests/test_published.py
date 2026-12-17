@@ -214,7 +214,7 @@ def accepting(hub, monkeypatch, tre_again: float) -> list[str]:
     closed = []
     monkeypatch.setattr(published, "_close", lambda repository, number, text: closed.append(text))
 
-    def again(method, dataset, cases, gpu, machine, timeout, again=False):
+    def again(method, dataset, cases, gpu, machine, timeout, again=False, protocol=None):
         path = published.results() / machine / method / f"{dataset}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps([{"case": c, "tre": tre_again} for c in cases]))

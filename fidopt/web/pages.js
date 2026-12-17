@@ -244,7 +244,7 @@ const pages = {
         ${facts([[`Test ${NOUN[set.task]}s`, esc(set.split)], ["Source", links(set.origin)], ["Licence", esc(set.licence ?? set.access ?? "")]])}</div>${dev}</section>`;
     };
     return head + sections(`${notesBox(notesOf(name), true)}<section><h2>Leaderboard</h2>${lines.length ? orderedBy(name) + answer(lines, name) : ""}
-          <div id="results" style="display:flex;flex-direction:column;gap:12px">${resultsTable(name)}</div></section>${challengeTables(name)}
+          <div id="results" style="display:flex;flex-direction:column;gap:12px">${resultsTable(name)}</div></section>${set.prompted ? `<section><h2>From prompts</h2>${promptedTables(name)}</section>` : ""}${challengeTables(name)}
         <section id="cases"><div class="head"><h2>${reg ? "Pair by pair" : "Case by case"}</h2><div class="controls"><label>Measure <select id="pair-metric">${measures.map(k => `<option value="${k}">${esc(label(k, name))}</option>`).join("")}</select></label></div></div>
           <div id="pairs">${measures.length ? pairTable(name, measures[0]) : ""}</div>
           <p class="small"><b>Click a score to look at that result.</b>${readOn(name).length ? " A red corner: KonfAI Scout calls it defective, and its report opens with the result." : ""}</p></section>

@@ -81,9 +81,12 @@ own name:
 | `datasets` | The only datasets it is run on, where it was configured for them. |
 | `tier` | `2` marks settings chosen for a task (below). |
 | `presets_only` | `true` where the app is run through its presets only. |
+| `protocols` | A segmentation app that takes prompts: the protocols it takes (`["box", "click"]`, [the protocol](protocol.md)). It runs on the datasets with lesions, under each of them, and is ranked on their boards only. |
+| `box` | Which box a prompted app takes of the protocol's: `"volume"` (the default, the middle slice's box over the lesion's slices) or `"slice"` (on the middle slice alone). |
+| `corrections` | `false` for a prompted app that takes no corrective click: its first mask is scored at every step. |
 
 A segmentation runs where the dataset's truth holds at least one of the structures its `terminology` names (names
-matched as in scoring). A registration whose `FixedMask` input is required runs only on the datasets that give masks.
+matched as in scoring); a prompted one, where it holds lesions. A registration whose `FixedMask` input is required runs only on the datasets that give masks.
 
 ## Presets
 

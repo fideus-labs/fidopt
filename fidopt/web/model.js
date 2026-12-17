@@ -42,6 +42,9 @@ const nounOf = datasets => datasets.length && datasets.every(d => SETS[d].task =
 const METRIC = {
   dice: {name: "Dice", better: 1, digits: 3, unit: ""},
   sdice: {name: "Surface Dice", better: 1, digits: 3, unit: ""},
+  dice_first: {name: "First Dice", better: 1, digits: 3, unit: ""},
+  dice_auc: {name: "Dice AUC", better: 1, digits: 3, unit: ""},
+  sdice_auc: {name: "SDice AUC", better: 1, digits: 3, unit: ""},
   hd95: {name: "HD95", better: -1, digits: 2, unit: "mm"},
   tre: {name: "TRE", better: -1, digits: 2, unit: "mm"},
   rtre: {name: "rTRE", better: -1, digits: 4, unit: ""},
@@ -58,6 +61,8 @@ const SHOWN = new Set(["rtre", "seg_dice", "seg_hd95"]);
 const MEANS = {
   dice: "<b>Dice</b>: how much the organ contours overlap, 1 is perfect.",
   sdice: "<b>Surface Dice</b>: the share of the contours' surfaces within a tolerance of each other, 1 is perfect.",
+  dice_first: "<b>First Dice</b>: the Dice of a lesion's first mask, from its box or its click alone.",
+  dice_auc: "<b>Dice AUC</b> and <b>SDice AUC</b>: the area under the Dice or surface Dice curve over the five corrective clicks, 4 is perfect.",
   hd95: "<b>HD95</b>: distance between the contours' surfaces.",
   tre: "<b>TRE</b>: distance between matching landmarks.",
   rtre: "<b>rTRE</b>: the TRE over the length of the image's diagonal, to compare datasets of other sizes and units.",
