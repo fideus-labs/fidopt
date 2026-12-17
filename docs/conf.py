@@ -14,6 +14,8 @@ copyright = "2026, Fideus Labs"
 release = re.search(r'__version__ = "(.*)"', (ROOT / "fidopt" / "__init__.py").read_text()).group(1)
 
 extensions = ["myst_parser"]
+html_baseurl = "https://docs.fidopt.io/"  # served without .html (wrangler.jsonc)
+html_extra_path = ["robots.txt"]
 myst_enable_extensions = ["colon_fence", "html_image"]
 myst_heading_anchors = 3
 exclude_patterns = ["_build", "scout.md"]  # KonfAI Scout's page, built once Scout is out (SCOUT, fidopt/__init__.py)
@@ -41,6 +43,7 @@ html_theme_options = {
             {"title": "Commands", "url": "commands", "summary": "Every command and its options"},
             {"title": "Environment variables", "url": "environment", "summary": "Where fidopt reads and writes"},
             {"title": "Result images", "url": "results-format", "summary": "The stores the site's viewer reads"},
+            {"title": "Skills", "url": "skills", "summary": "For Claude Code, Codex or another agent"},
         ]},
         {"title": "Leaderboards", "url": "https://fidopt.io", "external": True},
     ],
@@ -79,5 +82,24 @@ def commands() -> str:
     return "\n\n".join(out) + "\n"
 
 
+def for_agents(app, error):
+    """sitemap.xml and llms.txt (llmstxt.org) of the pages built, each in llms.txt with its summary in the menu, or its
+    first sentence."""
+    if error or app.builder.name != "html":
+        return
+    pages = sorted(app.env.found_docs, key=lambda name: (name != "index", name))
+    url = lambda name: html_baseurl + ("" if name == "index" else name)
+    said = {c["url"]: c["summary"] + "." for group in html_theme_options["nav_links"] for c in group.get("children", [])}
+    first = lambda name: said.get(name) or next((p.astext().replace("\n", " ").split(". ")[0].rstrip(".") + "."
+                               for p in app.env.get_doctree(name).findall(lambda n: n.tagname == "paragraph" and n.parent.tagname != "entry")), "")
+    out = Path(app.outdir)
+    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                     + "".join(f"<url><loc>{url(name)}</loc></url>\n" for name in pages) + "</urlset>\n")
+    (out / "llms.txt").write_text(f"# fidopt documentation\n\n> {first('index')}\n\nThe leaderboards: https://fidopt.io (its llms.txt: "
+                                  "https://fidopt.io/llms.txt).\n\n## Pages\n\n"
+                                  + "".join(f"- [{app.env.titles[name].astext()}]({url(name)}): {first(name)}\n" for name in pages))
+
+
 def setup(app):
     app.connect("source-read", lambda app, name, source: name == "commands" and source.__setitem__(0, source[0] + "\n" + commands()))
+    app.connect("build-finished", for_agents)

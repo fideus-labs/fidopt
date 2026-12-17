@@ -49,6 +49,7 @@ ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr",
 WEB = Path(__file__).with_name("web")
 SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "scout.js", "bench.js", "app.js")
 SITE = "https://fidopt.io/"  # where wrangler.jsonc serves it: the addresses of the sitemap, robots.txt and llms.txt
+DOCS = "https://docs.fidopt.io/"
 # The app's pages also written plain besides each leaderboard, dataset and method, as (title, what it is).
 PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of problem: align a moving image onto a fixed one."),
          "segmentation": ("Segmentation", "Its leaderboards, one per kind of problem: outline the structures of an image."),
@@ -320,7 +321,9 @@ def listed(content: dict) -> list:
     run = [("konfai-apps", "https://pypi.org/project/konfai-apps/", "The command line that runs a method's KonfAI app: "
             "`pip install konfai-apps`, then the `konfai-apps infer` command on the method's page.")]
     run += [(repo, f"https://huggingface.co/{repo}", "KonfAI apps of the methods here.") for repo in repositories(content["known"])]
-    return [("The benchmark", [(title, route, what) for route, (title, what) in PLAIN.items()]), ("Run a method", run),
+    docs = [("The documentation", DOCS, "How to evaluate a method, add a method or a dataset and correct a reference; the "
+             "protocol, the run contract and every command."), ("Its llms.txt", f"{DOCS}llms.txt", "Every page of the documentation.")]
+    return [("The benchmark", [(title, route, what) for route, (title, what) in PLAIN.items()]), ("Documentation", docs), ("Run a method", run),
             ("Leaderboards", [(t["title"], f"{t.get('task') or 'registration'}/{k}", f"{(t.get('task') or 'registration').capitalize()} leaderboard.")
                               for k, t in content["tracks"].items()]),
             ("Methods", [(m["title"], f"method/{k}", m["summary"]) for k in content["known"] for m in [about(content, k)]]),
