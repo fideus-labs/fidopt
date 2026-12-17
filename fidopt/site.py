@@ -2,7 +2,7 @@
 
     fidopt site OUT      writes OUT/index.html, OUT/data.<hash>.json, OUT/app.<hash>.js, OUT/_headers, OUT/<route>/index.html,
                          OUT/404.html, OUT/style.css, OUT/logo.svg, OUT/logo-light.svg, OUT/logo-dark.svg, OUT/robots.txt,
-                         OUT/sitemap.xml, OUT/llms.txt, OUT/thumbs/<dataset>.webp and OUT/thumbs/<repository>/<app>[.input].webp
+                         OUT/sitemap.xml, OUT/llms.txt, OUT/llms-full.txt, OUT/thumbs/<dataset>.webp and OUT/thumbs/<repository>/<app>[.input].webp
 
 The page is the results, the dataset and method descriptors and the machines, read from Hugging Face
 (the corpus, the apps and the scores repositories) at generation time: it is regenerated, never edited. Its sources are in web/: index.html, style.css, and the scripts in
@@ -346,17 +346,20 @@ def index(content: dict, sections: list) -> str:
     items = lambda rows: "".join(f'<li><a href="{html.escape(a if a.startswith("https:") else a + "/")}">{html.escape(t)}</a>: '
                                  f'{html.escape(w)}</li>' for t, a, w in rows)
     return (f'<div class="wrap static"><h1>fidopt</h1><p>{html.escape(summary(content))}</p><p>{html.escape(WHEN)}</p>'
-            f'<p>Every page below is plain HTML; <a href="llms.txt">llms.txt</a> lists them for agents.</p>'
+            f'<p>Every page below is plain HTML; for agents, <a href="llms.txt">llms.txt</a> lists the key ones, '
+            f'<a href="llms-full.txt">llms-full.txt</a> all of them.</p>'
             + "".join(f'<section><h2>{html.escape(h)}</h2><ul class="plain">{items(rows)}</ul></section>' for h, rows in sections) + "</div>")
 
 
-def llms(content: dict, sections: list) -> str:
-    """llms.txt (llmstxt.org): what the benchmark is, when to use it, and the plain pages, each with what it is."""
+def llms(content: dict, sections: list, full: bool) -> str:
+    """llms.txt (llmstxt.org): what the benchmark is, when to use it, and its key pages, each with what it is; llms-full.txt:
+    every plain page, each leaderboard, method and dataset."""
+    rows = lambda h, rows: f"\n## {h}\n\n" + "".join(f"- [{t}]({a if a.startswith('https:') else SITE + a + '/'}): {w}\n" for t, a, w in rows)
+    every = [("Every page", f"{SITE}llms-full.txt", "This list with each leaderboard, method and dataset, and what it is.")]
     return (f"# fidopt\n\n> {summary(content)}\n\n{WHEN} Every page below is plain HTML; {SITE} is the same data as an "
             f"interactive app. The results are a preview, generated on {content['generated']} by fidopt {content['version']}: "
             f"they can still change.\n"
-            + "".join(f"\n## {h}\n\n" + "".join(f"- [{t}]({a if a.startswith('https:') else SITE + a + '/'}): {w}\n" for t, a, w in rows)
-                      for h, rows in sections))
+            + "".join(rows(h, r) for h, r in (sections if full else sections[:3])) + ("" if full else rows("Optional", every)))
 
 
 def build(out: Path, assist: str | None = None) -> Path:
@@ -406,7 +409,8 @@ def build(out: Path, assist: str | None = None) -> Path:
                                      + "".join(f"<url><loc>{SITE}{r}</loc><lastmod>{content['generated']}</lastmod></url>\n"
                                                for r in ["", *(f"{r}/" for r in written)]) + "</urlset>\n")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
-    (out / "llms.txt").write_text(llms(content, sections))
+    for name, full in (("llms.txt", False), ("llms-full.txt", True)):
+        (out / name).write_text(llms(content, sections, full))
     for name in ("style.css", "logo.svg", "logo-light.svg", "logo-dark.svg"):
         shutil.copy(WEB / name, out / name)
     return out / "index.html"

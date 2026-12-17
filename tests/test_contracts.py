@@ -2175,8 +2175,9 @@ def test_a_dataset_derived_from_another_takes_its_images_and_keeps_the_partition
 
 
 def test_every_address_the_sitemap_names_is_a_page_the_site_writes_and_links(monkeypatch, tmp_path):
-    """robots.txt names the sitemap; each address of the sitemap and of llms.txt is a page the site writes, which the
-    homepage links in its own HTML: a reader that runs no script finds every one (fidopt site draws them under node)."""
+    """robots.txt names the sitemap; each address of the sitemap and of llms-full.txt is a page the site writes, which the
+    homepage links in its own HTML: a reader that runs no script finds every one (fidopt site draws them under node).
+    llms.txt lists some of them, and llms-full.txt."""
     from fidopt import site
     sample_hub(monkeypatch, tmp_path / "hub")
     monkeypatch.setattr(site, "fidlab", lambda: [])  # none of FidLab's: the hub is never read
@@ -2185,9 +2186,10 @@ def test_every_address_the_sitemap_names_is_a_page_the_site_writes_and_links(mon
     site.build(out)
     assert f"Sitemap: {site.SITE}sitemap.xml" in (out / "robots.txt").read_text().splitlines()
     sitemap = re.findall(r"<loc>(.*?)</loc>", (out / "sitemap.xml").read_text())
-    listed = [u for u in re.findall(r"\]\((\S+?)\)", (out / "llms.txt").read_text()) if u.startswith(site.SITE)]
+    listed = lambda name: {u for u in re.findall(r"\]\((\S+?)\)", (out / name).read_text()) if u.startswith(site.SITE)}
     home = (out / "index.html").read_text()
-    assert sitemap[0] == site.SITE and set(listed) == set(sitemap[1:]) and len(sitemap) > len(datasets())
+    assert sitemap[0] == site.SITE and listed("llms-full.txt") == set(sitemap[1:]) and len(sitemap) > len(datasets())
+    assert listed("llms.txt") - set(sitemap) == {f"{site.SITE}llms-full.txt"} and len(listed("llms.txt")) < len(sitemap) / 2
     for url in sitemap[1:]:
         path = url[len(site.SITE):]
         assert (out / path / "index.html").is_file() and f'href="{path}"' in home, url

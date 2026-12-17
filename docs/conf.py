@@ -24,6 +24,7 @@ smartquotes = False  # an option's two hyphens and a JSON example's quotes stay 
 suppress_warnings = ["myst.xref_missing", "myst.header"]
 
 html_theme = "shibuya"
+templates_path = ["_templates"]  # partials/extra-head.html: the links for agents
 html_static_path = ["../fidopt/web/logo-light.svg", "../fidopt/web/logo-dark.svg"]  # the logo with its name, for each theme
 html_title = project
 html_theme_options = {
@@ -82,24 +83,34 @@ def commands() -> str:
     return "\n\n".join(out) + "\n"
 
 
+def served(name):
+    """Where a page is served: without .html (wrangler.jsonc)."""
+    return html_baseurl + ("" if name == "index" else name)
+
+
 def for_agents(app, error):
     """sitemap.xml and llms.txt (llmstxt.org) of the pages built, each in llms.txt with its summary in the menu, or its
     first sentence."""
     if error or app.builder.name != "html":
         return
     pages = sorted(app.env.found_docs, key=lambda name: (name != "index", name))
-    url = lambda name: html_baseurl + ("" if name == "index" else name)
     said = {c["url"]: c["summary"] + "." for group in html_theme_options["nav_links"] for c in group.get("children", [])}
     first = lambda name: said.get(name) or next((p.astext().replace("\n", " ").split(". ")[0].rstrip(".") + "."
                                for p in app.env.get_doctree(name).findall(lambda n: n.tagname == "paragraph" and n.parent.tagname != "entry")), "")
     out = Path(app.outdir)
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                     + "".join(f"<url><loc>{url(name)}</loc></url>\n" for name in pages) + "</urlset>\n")
+                                     + "".join(f"<url><loc>{served(name)}</loc></url>\n" for name in pages) + "</urlset>\n")
     (out / "llms.txt").write_text(f"# fidopt documentation\n\n> {first('index')}\n\nThe leaderboards: https://fidopt.io (its llms.txt: "
                                   "https://fidopt.io/llms.txt).\n\n## Pages\n\n"
-                                  + "".join(f"- [{app.env.titles[name].astext()}]({url(name)}): {first(name)}\n" for name in pages))
+                                  + "".join(f"- [{app.env.titles[name].astext()}]({served(name)}): {first(name)}\n" for name in pages))
+
+
+def heads(app, name, template, context, doctree):
+    """A page's canonical address is the one it is served at, as in sitemap.xml."""
+    context["pageurl"] = served(name)
 
 
 def setup(app):
     app.connect("source-read", lambda app, name, source: name == "commands" and source.__setitem__(0, source[0] + "\n" + commands()))
+    app.connect("html-page-context", heads)
     app.connect("build-finished", for_agents)
