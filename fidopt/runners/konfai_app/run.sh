@@ -10,6 +10,7 @@ HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 # FIDOPT_APP_RUNNER and FIDOPT_APP_PYTHON: konfai-apps and the Python beside it, when not the venv here (an image's)
 RUNNER=${FIDOPT_APP_RUNNER:-$HERE/venv/bin/konfai-apps}
 PYTHON=${FIDOPT_APP_PYTHON:-$HERE/venv/bin/python}
+command -v "$RUNNER" > /dev/null || { echo "no konfai-apps at $RUNNER: run fidopt setup" >&2; exit 2; }
 [ -n "${FIDOPT_APP:-}" ] || { echo "the app to run is FIDOPT_APP, which fidopt run sets" >&2; exit 2; }
 APP=$FIDOPT_APP  # FIDOPT_APPS names a local folder of apps, used for an app it holds
 NAME=${APP#*:}; [ -n "${FIDOPT_APPS:-}" ] && [ -d "$FIDOPT_APPS/${NAME%%#*}" ] && APP="$FIDOPT_APPS/$NAME"  # an app's folder, its preset kept

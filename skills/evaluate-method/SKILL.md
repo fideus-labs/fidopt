@@ -11,11 +11,9 @@ choose settings there. The test cases give one line at the end, once the method 
 `--help`; `--json` on `datasets` and `table` is for an agent to read.
 
 ```bash
-git clone https://github.com/fideus-labs/fidopt && cd fidopt
-# https://pixi.sh; then `pixi shell`, or `pixi run` before each command
-pixi install
+pip install fidopt
 # KonfAI and konfai-apps, which run every app
-fidopt/runners/konfai_app/setup.sh
+fidopt setup
 # FIDOPT_WORK: a disk with room, not /tmp
 export FIDOPT_DEV=/path/to/development FIDOPT_WORK=/path/to/scratch
 ```

@@ -19,7 +19,7 @@ from scipy.spatial.transform import Rotation
 import reference_scorer as score  # the reference scorer the rows of KonfAI are checked against
 from conftest import hub, local_hub, manifest, methods_in, sample_hub, scripted
 from fidopt import build, corpus, evaluation, fields, large, run, tables
-from fidopt.corpus import REPOSITORY, Case, datasets, descriptor
+from fidopt.corpus import Case, datasets, descriptor
 
 
 def grid(size=(20, 24, 28)) -> sitk.Image:
@@ -381,7 +381,7 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
     """fidopt run --dev runs the development cases of $FIDOPT_DEV and writes its rows under $FIDOPT_DEV/results, never
     among the benchmark's, running them again each time, whatever an interrupted run kept; fidopt table --dev ranks
     those rows alone. A dataset without development cases, or a test case asked for, is refused."""
-    from fidopt import cli, site, tune  # noqa: F401  # imported before REPOSITORY is patched: each binds it on import
+    from fidopt import cli, site, tune  # noqa: F401  # imported before the corpus is patched: each binds it on import
     with contextlib.redirect_stdout(io.StringIO()) as out:
         root = tmp_path
         repository, dev = root / "repository", root / "dev"

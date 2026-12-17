@@ -155,25 +155,24 @@ that name: a method is named as `konfai-apps` names its app.
 ## Quick start
 
 ```bash
-git clone https://github.com/fideus-labs/fidopt && cd fidopt
-# KonfAI and konfai-apps, which run every app
-fidopt/runners/konfai_app/setup.sh
-# the environment pixi.lock holds (https://pixi.sh); then `pixi shell`
-pixi install
-# built from the original datasets, see docs/add-dataset.md
-export FIDOPT_DATA=/path/to/corpus
-# checks the corpus against each dataset's checksums
-fidopt verify
-
-fidopt/runners/konfai_app/venv/bin/konfai-apps infer fideus-labs/fidopt-registration:ConvexAdam_MIND \
-    -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0
-# the same app on every test pair, scored as the boards' line
-fidopt run convexadam_mind L2R_ThoraxCBCT
-# its leaderboard, your rows among the published ones (HF_TOKEN)
+pip install fidopt
+# KonfAI and konfai-apps, which run every app, in their own venv
+fidopt setup
+# the datasets, and a leaderboard with the published rows
+fidopt datasets --task registration
 fidopt table L2R_ThoraxCBCT
-# the leaderboards as a website on :8090, its viewer given a Hugging Face token
-pixi run serve
+# a method on images of yours
+konfai-apps infer fideus-labs/fidopt-registration:ConvexAdam_MIND -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0
+# the corpus, built from the original datasets (docs/add-dataset.md), checked against its checksums
+export FIDOPT_DATA=/path/to/corpus
+fidopt verify
+# the same app on every test pair, scored as the boards' line; then its leaderboard, your rows among the published ones
+fidopt run fideus-labs/fidopt-registration:ConvexAdam_MIND L2R_ThoraxCBCT
+fidopt table L2R_ThoraxCBCT
 ```
+
+To work on fidopt itself, a clone and `pixi install` give the environment `pixi.lock` holds; `pixi run serve` serves the
+leaderboards on :8090.
 
 Already have results? `fidopt score my_method L2R_ThoraxCBCT --dev --outputs /path/to/fields` scores them on the
 development cases: fields, label maps or synthetic images, one file a case

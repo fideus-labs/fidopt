@@ -232,6 +232,9 @@ def arguments() -> argparse.ArgumentParser:
                    help="the development cases in $FIDOPT_DEV instead, scored apart from the benchmark's rows, then their board")
 
 
+    commands.add_parser("setup", help="Install KonfAI and konfai-apps, which run every method's app, in their own venv beside "
+                        "fidopt (TORCH_INDEX=https://download.pytorch.org/whl/cpu on a machine without a GPU).")
+
     p = commands.add_parser("check", help="Check a method: its licence, the training data it declares, its field convention on a synthetic pair, or its result on a case.")
     p.add_argument("method", help="a KonfAI app, <repository>[@<revision>]:<App>[#<preset>]")
     p.add_argument("--on", nargs=2, metavar=("DATASET", "CASE"),
@@ -493,6 +496,10 @@ def main() -> None:
             print(corrections.apply(int(a.apply[0]), Path(a.apply[1]), a.truth))
         for line in [] if a.apply else corrections.listed():
             print(json.dumps(line))
+    elif a.command == "setup":
+        from .run import RUNNER
+        script = str(RUNNER / "konfai_app" / "setup.sh")
+        os.execv(script, [script])
     elif a.command == "check":
         from .check import check, check_on, trained_on
         sys.exit(0 if all([trained_on(a.method), check_on(a.method, *a.on, a.gpu) if a.on else check(a.method, a.gpu)]) else 1)

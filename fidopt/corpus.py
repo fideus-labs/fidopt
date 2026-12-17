@@ -46,7 +46,6 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-REPOSITORY = Path(__file__).resolve().parents[1]
 #: The corpus on Hugging Face, one repository a licence, never mixed: the datasets that may be used for any purpose
 #: (``"use": "open"``), then those for non-commercial research only (``"use": "non-commercial"``). Each holds one folder
 #: a dataset: its descriptor, licence, prepare.py, checksums, alignment, thumbnail, transforms, and its development and

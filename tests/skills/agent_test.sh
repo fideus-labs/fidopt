@@ -16,7 +16,7 @@ WORK="${3:-${FIDOPT_WORK:-/tmp}/skills-test}"
 rm -rf "$WORK" && mkdir -p "$WORK/apps"
 cd "$HERE"
 # konfai-apps from the konfai_app venv (CUDA), not the CPU copy the pixi environment holds; fidopt from pixi
-[ -x fidopt/runners/konfai_app/venv/bin/konfai-apps ] || { echo "no konfai_app venv: run fidopt/runners/konfai_app/setup.sh" >&2; exit 1; }
+[ -x fidopt/runners/konfai_app/venv/bin/konfai-apps ] || { echo "no konfai_app venv: run fidopt setup" >&2; exit 1; }
 export PATH="$HERE/fidopt/runners/konfai_app/venv/bin:$HERE/.pixi/envs/default/bin:$PATH"
 AGENT=(claude -p --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep" --max-turns 120)
 
