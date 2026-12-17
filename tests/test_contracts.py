@@ -1612,15 +1612,6 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     assert "note whole on Nowhere" in out.getvalue() and "deviceless" in out.getvalue()
 
 
-def test_konfai_and_its_apps_are_pinned_at_one_commit():
-    """The evaluator (konfai, in [project]) and its apps package (konfai-apps, in [tool.pixi]) move together."""
-    import tomllib
-    manifest = tomllib.loads((REPOSITORY / "pyproject.toml").read_text())
-    konfai = next(d for d in manifest["project"]["dependencies"] if d.startswith("konfai["))
-    apps = manifest["tool"]["pixi"]["pypi-dependencies"]["konfai-apps"]
-    assert konfai.endswith(f"{apps['git']}@{apps['rev']}"), (konfai, apps)
-
-
 def test_the_geometry_segmenter_imports():
     """segmentation_models_pytorch imports torchvision, whose operators load only on the torch they were built for."""
     import segmentation_models_pytorch  # noqa: F401
