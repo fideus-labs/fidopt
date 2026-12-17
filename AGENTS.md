@@ -31,7 +31,7 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
   Skill: `score-and-boards`.
 - `fidopt/structures.json` — the vocabulary of structures a dataset names its labels with; a name it lacks is added
   there first.
-- `.claude/skills/`, `README.md`, `CONTRIBUTING.md`, `PROTOCOL.md`, `docs/`.
+- `skills/`, `README.md`, `CONTRIBUTING.md`, `PROTOCOL.md`, `docs/`.
 
 A change to an interface between the parts — a descriptor field, the run contract, the row keys, the layout of a
 case — is written in `docs/` or `PROTOCOL.md` before anything relies on it.

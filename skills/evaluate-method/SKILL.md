@@ -1,6 +1,7 @@
 ---
 name: evaluate-method
 description: Evaluate your own method on fidopt, for registration, segmentation or synthesis - find the datasets it applies to, build their development cases, run and score it on them as often as needed, compare its settings, then get a test line and read where it stands next to the baselines. Use when asked to benchmark, evaluate, score or rank a method on fidopt, to iterate on development cases, or to compare a method with the baselines.
+license: Apache-2.0
 ---
 
 # Evaluate a method on fidopt
@@ -75,7 +76,7 @@ link `corpus/<name>/development` to `$FIDOPT_DEV/<name>`:
 ## 3. Make the method runnable
 
 A method is a KonfAI app, named as `konfai-apps` names it, `<repository>:<App>`, its `app.json` saying what the
-benchmark must know of it ([Add a method](../../../docs/add-method.md)); KonfAI's
+benchmark must know of it ([Add a method](../../docs/add-method.md)); KonfAI's
 [`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md) skill ports one, `wrap-method` wraps a tool that cannot be ported. While it is not published, `FIDOPT_APPS=/path/to/apps` names the local folder that holds the
 app.
 

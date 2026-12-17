@@ -1,6 +1,7 @@
 ---
 name: wrap-method
 description: Wrap a registration, segmentation or synthesis method as a fidopt app, a KonfAI app bundle that runs the authors' code at a pinned version and writes its result in the benchmark's convention (a displacement field, a label map with its structures' names, a synthetic image), then check it with fidopt. Use when asked to add, port or wrap a method, tool or network for fidopt, whatever its task.
+license: Apache-2.0
 ---
 
 # Wrap a method as a fidopt app

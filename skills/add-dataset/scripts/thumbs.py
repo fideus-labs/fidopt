@@ -1,6 +1,6 @@
 """Thumbnails of the datasets for the site: one square WebP image a dataset, from its first test case.
 
-    python .claude/skills/add-dataset/scripts/thumbs.py [DATASET ...]     every dataset in a track, or the ones named
+    python skills/add-dataset/scripts/thumbs.py [DATASET ...]     every dataset in a track, or the ones named
 
 A dataset's thumbnail is <name>/thumb.webp beside its descriptor, in the corpus repository of its licence: a picture is a
 part of the data. It is written into the local copy of that repository FIDOPT_DATASETS names first, to be sent with

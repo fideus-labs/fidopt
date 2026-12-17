@@ -18,19 +18,22 @@ skill, in KonfAI's repository.
 
 ## In a clone of fidopt
 
-Nothing to install: Claude Code reads `.claude/skills/`, Codex reads `.agents/skills/`, a link to the same folder.
-Start the agent in the clone.
+Nothing to install: the skills are in `skills/`, and `.claude/skills/` (Claude Code) and `.agents/skills/` (Codex and
+most other agents) link to it. Start the agent in the clone.
 
 ## With the package alone
 
-The skills are not in the Python package. The [skills](https://github.com/vercel-labs/skills) command (Node.js) fetches
-them from GitHub, no clone needed, and installs them for Claude Code, Codex and the other agents
-it knows, in the project, or for every project with `-g`:
+The skills are not in the Python package. The GitHub CLI or the [skills](https://github.com/vercel-labs/skills)
+command (Node.js) fetches them from GitHub, no clone needed, for Claude Code, Codex and the other agents they know, in
+the project, or for every project:
 
 ```bash
-npx skills add fideus-labs/fidopt                                   # asks which skills, for which agents
+gh skill install fideus-labs/fidopt                                 # asks which skills, for which agent
+gh skill install fideus-labs/fidopt evaluate-method --agent codex --scope user
 npx skills add fideus-labs/fidopt --skill evaluate-method -a codex -g
-npx skills add fideus-labs/KonfAI --skill konfai-port               # KonfAI's
 ```
 
-An agent it does not know is given the `SKILL.md` to read.
+KonfAI's `konfai-port`: `npx skills add fideus-labs/KonfAI --skill konfai-port`, or
+`gh skill install fideus-labs/KonfAI konfai-port --allow-hidden-dirs`.
+
+An agent they do not know is given the `SKILL.md` to read.

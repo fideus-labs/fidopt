@@ -1,6 +1,7 @@
 ---
 name: correct-reference
 description: Propose a correction of a fidopt reference - a segmentation's label map, a registration pair's landmarks or labels, a synthesis's mask or target - as a pull request on the corpus on Hugging Face. Use when a reference (ground truth) of a fidopt case is wrong, when asked to correct, fix or redraw a label, a landmark or a target.
+license: Apache-2.0
 ---
 
 # Propose a correction of a reference
@@ -9,7 +10,7 @@ A reference is what a method's result is scored against. A correction of one is 
 repository of the dataset's licence on Hugging Face, `fideus-labs/fidopt` or, for a dataset under non-commercial
 terms (`"use": "non-commercial"` in its descriptor), `fideus-labs/fidopt-restrictive`, opened under your own account: it never changes the reference by
 itself. A maintainer reads it, and accepting it is a new version of the dataset's truth, every row scored again
-against it ([Correct a reference](../../../docs/review.md)).
+against it ([Correct a reference](../../docs/review.md)).
 
 ## 1. Find what is wrong
 

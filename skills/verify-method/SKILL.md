@@ -1,6 +1,7 @@
 ---
 name: verify-method
 description: Verify a method or app before it joins fidopt, for registration, segmentation or synthesis - its licence (ranked, shown apart, or not admitted), its convention or its result on a real case with fidopt check, its pins, and whether its settings are the authors' official configuration. Use when asked to review, verify, audit, onboard or admit a method.
+license: Apache-2.0
 ---
 
 # Verify a method before it joins fidopt

@@ -104,8 +104,7 @@ bring the method as a KonfAI app, run it on the test cases once it is published 
 (`fidopt publish --pr`), read where it stands next to the baselines; the `evaluate-method`
 skill walks that loop. `fidopt table <dataset> --json` gives the board: the published scores, read from the [results'
 one copy](https://huggingface.co/datasets/fideus-labs/fidopt-results) at its latest revision, with the agent's own
-unpublished runs among them. Without fidopt, its Parquet tables read with pandas or DuckDB. Skills (`.claude/skills/`, and
-`.agents/skills/` for Codex: [how to install them](https://docs.fidopt.io/skills.html)) follow fidopt's three parts. The corpus: `add-dataset` adds a
+unpublished runs among them. Without fidopt, its Parquet tables read with pandas or DuckDB. Skills (`skills/`: [how to install them](https://docs.fidopt.io/skills.html)) follow fidopt's three parts. The corpus: `add-dataset` adds a
 dataset, from its licence to its independent review; `correct-reference` proposes a correction of a reference. The methods: `add-method` adds a published method, from its
 licences and training data to its rows; KonfAI's
 [`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md) ports it and proves the port gives the authors' results; `wrap-method` makes an app of a tool that cannot be ported; `verify-method` reviews a method before it joins,

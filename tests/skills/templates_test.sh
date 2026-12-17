@@ -7,7 +7,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"
 IMAGE="$(realpath "$1")"
 WORK="${2:-${FIDOPT_WORK:-/tmp}/templates-test}"
-T="$HERE/.claude/skills/wrap-method/templates"
+T="$HERE/skills/wrap-method/templates"
 rm -rf "$WORK" && mkdir -p "$WORK/apps/Otsu_Body" "$WORK/apps/Half_Image" "$WORK/seg" "$WORK/syn"
 
 cp "$T/baselines.py" "$T/segmentation/Prediction.yml" "$WORK/apps/Otsu_Body/"

@@ -1,8 +1,8 @@
 """Open a built case of the corpus in 3D Slicer: every image, mask and label map of the case written as NIfTI, the label
 maps loaded as segmentations, the landmarks as point lists (fixed in red, moving in blue).
 
-    python .claude/skills/add-dataset/scripts/view_case.py DATASET [CASE] [--dev]          the first test case when no case is named
-    python .claude/skills/add-dataset/scripts/view_case.py DATASET --list [--dev]          the dataset's case names
+    python skills/add-dataset/scripts/view_case.py DATASET [CASE] [--dev]          the first test case when no case is named
+    python skills/add-dataset/scripts/view_case.py DATASET --list [--dev]          the dataset's case names
 
 FIDOPT_DATA (FIDOPT_DEV with --dev) holds the built corpus. A large image is written at its finest level of at most
 64 million voxels. The NIfTI copies go to $FIDOPT_INSPECT (default /var/tmp/fidopt-inspect/<dataset>/<case>/) and

@@ -1,6 +1,7 @@
 ---
 name: add-dataset
 description: Add, rebuild, fix or review a dataset of the fidopt corpus (registration, segmentation or synthesis), from its screening row to its pull request on the corpus repository of its licence on Hugging Face. Use for checking a dataset's licence, grading its ground truth, drawing its split, sorting a screening row, or reviewing a dataset before admission.
+license: Apache-2.0
 ---
 
 # Add a dataset
@@ -99,14 +100,14 @@ Before writing a dataset, read two published ones of the same task: `WAWTACE` (s
    FIXED-AND-READY.
 8. **Admit.** In its descriptor: the track that ranks it (`"tracks": {"<track>": {"title": ...}}`, as the
    track's other datasets define it, or a track of its own) and its family if it shares one (`"family"`). Draw its thumbnail,
-   `<Name>/thumb.webp` (`python .claude/skills/add-dataset/scripts/thumbs.py <Name>`). Write its `LICENSE.md`
+   `<Name>/thumb.webp` (`python skills/add-dataset/scripts/thumbs.py <Name>`). Write its `LICENSE.md`
    (`fidopt lint --fix <Name>`), then run `fidopt lint <Name>` with `FIDOPT_DATASETS` naming those copies: it prints nothing when the folder holds what it must.
 9. **Pull request.** Copy the built cases into the dataset's folder as `test/` and `development/`, then open a pull
    request on the corpus repository of its licence: `hf upload <repo> /path/to/<Name> <Name> --repo-type dataset
    --create-pr` (or `huggingface_hub`'s `create_pr=True`), its description saying what the dataset is, its truth and
    its track; the shared lists go in a pull request on `fideus-labs/fidopt`. No check runs on it: the maintainers
    run `fidopt build` and `fidopt verify` themselves before they merge it.
-10. **Once merged**, refresh the cards with `python .claude/skills/add-dataset/scripts/hf_card.py`.
+10. **Once merged**, refresh the cards with `python skills/add-dataset/scripts/hf_card.py`.
 11. **Clean up** the downloads and prepared cases once verified.
 
 ## On the reference machine

@@ -1,7 +1,7 @@
 # Add a dataset
 
 The corpus's rules (licence, ground truth, no image twice, the split, the review) are in the `add-dataset` skill,
-`.claude/skills/add-dataset/SKILL.md`. This section is the reference for the descriptor and the commands. Read a
+`skills/add-dataset/SKILL.md`. This section is the reference for the descriptor and the commands. Read a
 published dataset of the same task first: `WAWTACE` (segmentation), `AMOS_CTCT` (registration with labels),
 `LiverDIRQA` (landmarks), `FIRE` (2D), `BraTS2021` (several MR sequences), `SynthRAD_MRCT_Syn` (synthesis).
 
@@ -136,7 +136,7 @@ A dataset is whole in its folder: nothing outside it changes when it is added. I
 boards rank it, as the other datasets of the track do (`"tracks": {"lung-ct": {"title": "Lung CT, same patient"}}`,
 with `"apart"`, the reason a track is shown apart, `"truth"` and `"task"` when it says them), and the family its
 development pairs tune (`"family"`), if any.
-`python .claude/skills/add-dataset/scripts/thumbs.py <name>` draws its thumbnail, `<name>/thumb.webp`. The card and the
+`python skills/add-dataset/scripts/thumbs.py <name>` draws its thumbnail, `<name>/thumb.webp`. The card and the
 partition manifest (`partitions.json`) of each repository are rewritten from the descriptors after a merge
 (`hf_card.py`), never by hand. Before the pull request, `fidopt lint --fix <name>` writes its `LICENSE.md` from the descriptor
 (the licence, its SPDX terms, the use it allows, the note on it, the source), and `fidopt lint <name>`, with

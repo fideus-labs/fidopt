@@ -1,6 +1,7 @@
 ---
 name: score-and-boards
 description: Change how fidopt scores registration, segmentation or synthesis, or how its boards and site show the results - a new metric, a change to an evaluation config, a new KonfAI criterion, the ranking and its uncertainty, the static site. Use when asked to add or fix a metric, to explain or check a score, to change the ranking, the tables or the leaderboards, or to build, serve or check the site.
+license: Apache-2.0
 ---
 
 # Scoring and boards

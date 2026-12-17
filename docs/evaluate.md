@@ -1,6 +1,6 @@
-```{include} ../.claude/skills/evaluate-method/SKILL.md
-:start-line: 4
-:relative-docs: ../../../docs/
+```{include} ../skills/evaluate-method/SKILL.md
+:start-line: 5
+:relative-docs: ../../docs/
 ```
 
 ## Results computed elsewhere

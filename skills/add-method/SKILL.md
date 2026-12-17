@@ -1,6 +1,7 @@
 ---
 name: add-method
 description: Add a published method to fidopt for registration, segmentation or synthesis, from the candidate to the rows on the boards - its licence for code and weights, its training data against the test cases, a pinned install, its port to a KonfAI app that gives the authors' results, the check, and the run. Use when asked to add, port, wrap, run or rerun a method, to find methods for a dataset or a task, or to prepare a campaign of methods.
+license: Apache-2.0
 ---
 
 # Add a method

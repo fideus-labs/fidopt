@@ -1,5 +1,5 @@
 """Rewrite the card of each corpus repository (corpus.CORPORA: one a licence) from the descriptors and what it holds:
-python .claude/skills/add-dataset/scripts/hf_card.py. Run it after a dataset is merged, so that the counts shown are
+python skills/add-dataset/scripts/hf_card.py. Run it after a dataset is merged, so that the counts shown are
 the committed partitions; its partition manifest (partitions.json) is written in the same commit.
 """
 

@@ -27,12 +27,12 @@ the board and the tool in their hands are one thing. What the app is given and w
 | `requirements.txt` | the packages it needs, pinned |
 | `preview.webp` | its picture, a real result on a transparent ground, as KonfAI's packaging guide describes it (with `preview_input.webp` for a registration or a synthesis): the method's card and page show it |
 
-The templates of an app that calls a tool are under `.claude/skills/wrap-method/templates/<task>/`. The published apps
+The templates of an app that calls a tool are under `skills/wrap-method/templates/<task>/`. The published apps
 are the examples: [fidopt-registration](https://huggingface.co/fideus-labs/fidopt-registration),
 [fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation) and
 [fidopt-synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis).
 
-An agent can do this for you (`.claude/skills/`): KonfAI's
+An agent can do this for you (`skills/`): KonfAI's
 [`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md) skill ports a method and proves it against the authors' code, `wrap-method` writes the app of a tool that cannot be ported, `add-method` is the order of work, from
 the licence of the code and the weights and the training data against the test cases to the run, and `verify-method`
 reviews a method the way a maintainer does.
