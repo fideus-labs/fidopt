@@ -30,6 +30,7 @@ html_title = project
 html_theme_options = {
     "light_logo": "_static/logo-light.svg",
     "dark_logo": "_static/logo-dark.svg",
+    "accent_color": "blue",  # Fideus Labs blue, as fidopt.io
     "github_url": "https://github.com/fideus-labs/fidopt",
     "nav_links": [
         {"title": "Guides", "children": [
