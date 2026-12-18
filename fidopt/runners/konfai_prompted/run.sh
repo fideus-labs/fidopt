@@ -7,4 +7,6 @@
 # The GPU is the one CUDA_VISIBLE_DEVICES shows, or none.
 set -euo pipefail
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-exec "${FIDOPT_APP_PYTHON:-$HERE/../konfai_app/venv/bin/python}" "$HERE/serve.py" "$@"
+PYTHON="${FIDOPT_APP_PYTHON:-$HERE/../konfai_app/venv/bin/python}"
+[ -x "$PYTHON" ] || { echo "no konfai-apps at $PYTHON: run fidopt setup" >&2; exit 2; }
+exec "$PYTHON" "$HERE/serve.py" "$@"
