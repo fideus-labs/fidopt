@@ -38,7 +38,7 @@ GPU = [0] if os.environ.get("CUDA_VISIBLE_DEVICES") else []
 OBJECTS_AT_ONCE = 8
 
 from konfai.network.prompted import BOX as CORNER, NEGATIVE, POSITIVE  # noqa: E402
-from konfai.utils.dataset.attribute import data_to_image  # noqa: E402
+from konfai.utils.dataset.attribute import Attribute, data_to_image  # noqa: E402
 from konfai.utils.dataset.memory_file import held, take  # noqa: E402
 from konfai_apps.app import KonfAIApp  # noqa: E402
 
@@ -69,7 +69,7 @@ def image(path: str, first: bool):
         store = shown["session"].store
         store.commit(store.revision, [(*entry.rsplit("/", 1), None, None, None) for entry in held(store.store)])
         given = shown["session"].image(path)
-        grid = data_to_image(np.zeros((1, 1, 1, 1), np.uint8), given.attributes)
+        grid = data_to_image(np.zeros((1, 1, 1, 1), np.uint8), Attribute(dict(given.attributes)))
         shown.update(path=path, grid=grid, size=given.data.shape[1:][::-1], given=given, boxes={})
     return shown["grid"], shown["size"], shown["given"]
 
