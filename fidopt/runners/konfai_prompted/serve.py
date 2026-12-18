@@ -32,15 +32,17 @@ if os.environ.get("FIDOPT_APPS") and (Path(os.environ["FIDOPT_APPS"]) / NAME.spl
     APP = str(Path(os.environ["FIDOPT_APPS"]) / NAME)  # an app's folder, its preset kept
 SETTINGS = [line for line in os.environ.get("FIDOPT_APP_SET", "").splitlines() if line.strip()]
 BOX = os.environ.get("FIDOPT_BOX", "volume")
+GEOMETRY = ("Origin", "Spacing", "Direction")
 TTA = int(os.environ.get("FIDOPT_APP_TTA") or 0)  # the test-time copies the authors run (app.json "tta")
-GPU = [0] if os.environ.get("CUDA_VISIBLE_DEVICES") else []
 #: The objects a run predicts at once
 OBJECTS_AT_ONCE = 8
 
+from konfai import cuda_visible_devices  # noqa: E402
 from konfai.network.prompted import BOX as CORNER, NEGATIVE, POSITIVE  # noqa: E402
 from konfai.utils.dataset.attribute import Attribute, data_to_image  # noqa: E402
 from konfai.utils.dataset.memory_file import held, take  # noqa: E402
 from konfai_apps.app import KonfAIApp  # noqa: E402
+GPU = cuda_visible_devices()[:1]  # KonfAI names a GPU by the index CUDA_VISIBLE_DEVICES lists; none: the CPU
 
 # the app as published, not the copy the cache kept; its requirements installed on first use
 app = KonfAIApp(APP, download=True, force_update=not Path(APP).is_dir())
@@ -104,7 +106,7 @@ def spanned(box, values) -> tuple[slice, ...]:
 
 def masks(step: dict, grid: sitk.Image, given):
     """Each target, the box that holds its mask and the mask there, a few targets a run."""
-    targets, boxes = step["targets"], shown["boxes"]
+    targets, boxes, grid_of = step["targets"], shown["boxes"], Attribute(dict(given.attributes))
     for start in range(0, len(targets), OBJECTS_AT_ONCE):
         batch, cases = targets[start:start + OBJECTS_AT_ONCE], {}
         for target in batch:
@@ -121,7 +123,11 @@ def masks(step: dict, grid: sitk.Image, given):
             shown["group"] = group
         for target in batch:
             case = str(target["id"])
-            yield target, boxes[case], take(shown["session"].store.store, shown["group"], case)[0][(0, *boxes[case])] > 0
+            data, attributes = take(shown["session"].store.store, shown["group"], case)
+            if data.shape[-3:] != given.data.shape[-3:] or not all(
+                    np.allclose(attributes.get_np_array(k), grid_of.get_np_array(k), atol=1e-4) for k in GEOMETRY):
+                raise RuntimeError(f"the app's mask of target {case} is not on the image's grid")
+            yield target, boxes[case], data[(0, *boxes[case])] > 0
 
 
 def warm(modality: str) -> None:

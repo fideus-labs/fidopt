@@ -414,6 +414,7 @@ def produce(method: str, case: Case, work: Path, gpu: str, timeout: float, proto
         sitk.WriteImage(placed(array.astype(np.uint16)), str(work / name), True)
 
     keep(instances, "TARGETS.mha")
+    deadline = time.monotonic() + timeout  # the case's time, its steps sharing it
     corrects = method_info(method).get("corrections", True)  # a method that takes none is run once, scored on that mask
     for step in range(CORRECTIONS + 1 if corrects else 1):
         if step:
@@ -423,10 +424,13 @@ def produce(method: str, case: Case, work: Path, gpu: str, timeout: float, proto
                 if click:
                     prompt["clicks"].append({"at": click[0], "positive": click[1]})
         out = work / f"step{step}.nii"
-        error, took = session.step({"case": case.name, "step": step, "protocol": name, "image": str(image_path),
-                                    "modality": info["modalities"][0], "mask": str(mask_path) if mask_path else None,
-                                    "previous": str(previous) if previous else None, "out": str(out), "targets": prompts},
-                                   timeout)
+        if (left := deadline - time.monotonic()) <= 0:  # out of time: this step and the next are empty
+            error, took = f"the case took more than {timeout:g} s", 0.0
+        else:
+            error, took = session.step({"case": case.name, "step": step, "protocol": name, "image": str(image_path),
+                                        "modality": info["modalities"][0], "mask": str(mask_path) if mask_path else None,
+                                        "previous": str(previous) if previous else None, "out": str(out),
+                                        "targets": prompts}, left)
         seconds.append(took)
         mask, unread = (None, error) if error else _read_mask(out, image)
         if mask is not None and (mask.min() < 0 or mask.max() > len(found)):  # a label that is no target's
@@ -512,12 +516,12 @@ def evaluate(dataset: str, outputs: dict, gpu: str = "cpu") -> tuple[dict[str, d
     for case, held in found.items():
         def score(step: int, metric: str, target: dict) -> float:  # read in its tolerance's run; not held there: 0
             value = values.get((tolerance(target["structure"]), f"{case.slug}__s{step}", metric, target["id"]))
-            return 0.0 if value is None or np.isnan(value) else round(float(value), 5)
+            return 0.0 if value is None or np.isnan(value) else float(value)
         per_target = []
         for t in held:
             dice = [score(step, "Dice", t) for step in range(CORRECTIONS + 1)]
-            sdice = [score(step, "SurfaceDice", t) if d > 0.2 else 0.0 for step, d in enumerate(dice)]
-            per_target.append({**t, "dice": dice, "sdice": sdice})
+            sdice = [round(score(step, "SurfaceDice", t), 5) if d > 0.2 else 0.0 for step, d in enumerate(dice)]
+            per_target.append({**t, "dice": [round(d, 5) for d in dice], "sdice": sdice})
         dice_steps = [round(float(np.mean([t["dice"][s] for t in per_target])), 5) for s in range(CORRECTIONS + 1)]
         sdice_steps = [round(float(np.mean([t["sdice"][s] for t in per_target])), 5) for s in range(CORRECTIONS + 1)]
         rows[case.name] = {"dice": dice_steps[-1], "sdice": sdice_steps[-1], "dice_first": dice_steps[0],

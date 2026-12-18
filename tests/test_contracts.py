@@ -630,7 +630,10 @@ def test_tuning_leaves_out_what_cannot_run_and_says_so(monkeypatch, tmp_path):
     monkeypatch.setattr(tune, "descriptor", lambda dataset: {})
     monkeypatch.setattr(runner, "applies", lambda method, dataset: method == "identity" or dataset == "good")
     monkeypatch.setattr(runner, "described", lambda method: method != "identity")
+    monkeypatch.setattr(runner, "method_info", lambda method: {"protocols": ["box"]} if method == "prompted" else {})
     monkeypatch.setattr(runner, "run", lambda method, dataset, *rest, **given: seen.append((method, dataset, os.environ.get("FIDOPT_SET"))))
+    with pytest.raises(SystemExit, match="runs from prompts"):  # a prompted app has no tuning board
+        tune.tune({"p": {"method": "prompted"}}, "family", "cpu", 1.0)
     with pytest.raises(SystemExit, match="identity is no app to take these settings"):  # refused before any run
         tune.tune({"zero": {"method": "identity", "set": ["a=1"]}}, "family", "cpu", 1.0)
     # the whole environment, taken back: tune.tune sets FIDOPT_DATA and FIDOPT_RESULTS and clears FIDOPT_SET
