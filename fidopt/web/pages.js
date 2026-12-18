@@ -205,7 +205,7 @@ const pages = {
     const status = {"to sort": "warn", "truth to make": "warn", "needs a request": "warn", "needs an account": "warn"};
     const use = {"non-commercial": "warn", ask: "warn", unknown: "warn"};
     const looked = Object.entries(Object.groupBy(D.screening, x => x.domain));
-    const lookedRow = x => `<tr><td class="name">${x.url ? `<a href="${esc(x.url)}" rel="noopener">${esc(x.name)}</a>` : esc(x.name)}</td><td class="small wide">${esc(x.problem)}</td>`
+    const lookedRow = x => `<tr><td class="name">${web(x.url) ? `<a href="${esc(x.url)}" rel="noopener">${esc(x.name)}</a>` : esc(x.name)}</td><td class="small wide">${esc(x.problem)}</td>`
       + `<td class="small">${esc(x.pairs ?? "")}</td><td class="small wide">${esc(x.truth ?? "")}${x.both === true ? tag("both images") : x.both === false ? tag("one image", "warn") : ""}</td>`
       + `<td>${esc(x.access ?? "")}</td><td class="small wide">${esc(x.licence ?? "")}${x.use ? tag(x.use, use[x.use]) : ""}</td><td class="small">${tag(x.status, status[x.status] ?? "")}${x.priority ? tag(`priority ${x.priority}`) : ""}${x.reason ? `<div>${esc(x.reason)}</div>` : ""}</td><td class="small wide">${esc(x.note ?? "")}</td><td class="small wide">${esc(x.make ?? "")}</td></tr>`;
     return banner("", "The datasets", "Every dataset of the corpus, by task, kind of image and region.",
@@ -221,7 +221,7 @@ const pages = {
       <section${D.screening.length ? "" : " hidden"}><details class="more"><summary>Looked at for registration: ${D.screening.length} public datasets, each with why it is in or out</summary><p class="small">Every public dataset found that could check a registration, ${D.screening.length} so far. A dataset enters the main leaderboards when people drew, placed or verified its annotations, when it can be downloaded without a private agreement, and when no other dataset here already holds its images. Each is sorted, with its reason: to build (priority 1 for those that fill a gap of the corpus), waits for a tool (2D, 2D to 3D, video, meshes, images too large to read whole), truth to make, needs an account or a request, or left out.</p>
         ${looked.map(([domain, list]) => `<h3>${esc(domain[0].toUpperCase() + domain.slice(1))} · ${list.length}</h3>${scroll(`<thead><tr><th>Dataset</th><th>Problem</th><th>Pairs</th><th>Checked against</th><th>Access</th><th>Licence</th><th>Status</th><th>Notes</th><th>To make the truth</th></tr></thead><tbody>${list.map(lookedRow).join("")}</tbody>`)}`).join("")}</details></section>
       <section><details class="more"><summary>Programs that can make a truth</summary><p class="small">Where a dataset has no ground truth, or a weak one: segmenters, landmark and keypoint finders, annotation tools, simulators. A truth made by a segmenter is a weaker check, and it favours a method that uses the same program.</p>
-        ${scroll(`<thead><tr><th>Program</th><th>What it can make</th><th>Licence</th><th>Notes</th></tr></thead><tbody>${D.tools.map(t => `<tr><td class="name"><a href="${esc(t.url)}" rel="noopener">${esc(t.name)}</a></td><td class="small wide">${esc(t.what)}</td><td class="small wide">${esc(t.licence)}${tag(t.use, use[t.use])}</td><td class="small wide">${esc(t.note ?? "")}</td></tr>`).join("")}</tbody>`)}</details></section></div>`;
+        ${scroll(`<thead><tr><th>Program</th><th>What it can make</th><th>Licence</th><th>Notes</th></tr></thead><tbody>${D.tools.map(t => `<tr><td class="name">${web(t.url) ? `<a href="${esc(t.url)}" rel="noopener">${esc(t.name)}</a>` : esc(t.name)}</td><td class="small wide">${esc(t.what)}</td><td class="small wide">${esc(t.licence)}${tag(t.use, use[t.use])}</td><td class="small wide">${esc(t.note ?? "")}</td></tr>`).join("")}</tbody>`)}</details></section></div>`;
   },
 
   dataset(name, part, pair) {
@@ -289,7 +289,7 @@ const pages = {
     return banner(`<a href="#/methods">Methods</a>`, esc(called), esc(m.summary),
         `<div class="chips">${m.by === "FidLab" ? `<span>by <b>${madeIn(appAt(name)) ? `<a href="#/contribute/fidlab/${esc(madeIn(appAt(name)).experiment)}">FidLab</a>` : "FidLab"}</b></span>` : ""}<span>${esc(TASKS[task])}</span><span>${esc(m.device.toUpperCase())}</span>${how ? `<span>${esc(how)}</span>` : ""}<span>version <b>${esc(m.version)}</b></span>`
         + `<span>${esc([m.anatomy?.join(", "), m.modalities?.join(", ").toUpperCase()].filter(Boolean).join(" · ") || "every dataset")}</span><span>${esc(m.licence)}</span></div>`
-        + `<div class="actions">${getApps(name)}${m.source ? `<a class="btn" href="${esc(m.source)}" rel="noopener">Source</a>` : ""}</div>`)
+        + `<div class="actions">${getApps(name)}${web(m.source) ? `<a class="btn" href="${esc(m.source)}" rel="noopener">Source</a>` : ""}</div>`)
       + `<div class="wrap">
       ${runBox(name)}
       <section><h2>On each dataset <span class="dim">Its place and its score. A range is a tie.</span></h2>${standing.length ? scroll(`<thead><tr><th>Dataset</th>${several ? `<th>${esc(several)}</th>` : ""}<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`

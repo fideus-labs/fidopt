@@ -1,4 +1,7 @@
 """The site's pages, drawn under node from the repository's data: a page that throws is a page nobody can open."""
+import base64
+import hashlib
+import io
 import json
 import re
 import shutil
@@ -766,6 +769,7 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     (tmp_path / "held" / "Reg" / "preview.webp").write_bytes(b"RIFF")
     (tmp_path / "held" / "Reg" / "preview.webp").chmod(0o444)  # as the hub's cache keeps it
     monkeypatch.setattr(site, "_snapshot", lambda repository, patterns: tmp_path / "held")
+    monkeypatch.setattr(site, "vendor", lambda out: None)  # nor the libraries
     out = tmp_path / "site"
     site.build(out)
     assert json.loads(next(out.glob("data.*.json")).read_text())["previews"] == {"me/Apps:Reg": False}
@@ -790,6 +794,7 @@ def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path / "hub")
     monkeypatch.setattr(site, "fidlab", lambda: [])  # none of FidLab's: the hub is never read
     monkeypatch.setattr(site, "previews", lambda methods, out: {})  # nor the apps' pictures
+    monkeypatch.setattr(site, "vendor", lambda out: None)  # nor the libraries (test_the_libraries_are_the_sites_own)
     out = tmp_path / "site"
     for page in (site.build(out), out / "404.html"):  # the one page, and a plain one
         for name in re.findall(r'(?:src|href)="/?([\w.-]+\.(?:svg|css))"', page.read_text()):
@@ -802,11 +807,43 @@ def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     screening = json.loads((out / data).read_text())["screening"]
     assert json.loads((out / screening).read_text()) == [] and (out / app).read_text().startswith("// ")
     assert all(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable" in (out / "_headers").read_text() for kind in ("data", "screening", "app"))
+    # every inline script of the page runs under its CSP, by its digest, and no other inline one would
+    csp = re.search(r"Content-Security-Policy: (.*)", (out / "_headers").read_text())[1]
+    inline = re.findall(r"<script>(.*?)</script>", index, flags=re.S)
+    assert len(inline) == 3 and all(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'" in csp for s in inline)
+    assert "'unsafe-inline'" not in csp.split("script-src")[1].split(";")[0] and "frame-ancestors 'none'" in csp
+    assert not re.search(r"<[^>]+ on[a-z]+=", index), "an inline handler the CSP refuses"
     kept = (out / data).read_text()
     (out / data).write_text("{}")
     (out / "data.000000000000.json").write_text("{}")  # a former build's
     site.build(out)
     assert sorted(p.name for p in out.glob("data.*.json")) == [data] and (out / data).read_text() == kept
+
+
+def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
+    """Every library a script loads is one web/vendor.json names, served from the site's own /npm/; a fetched file that
+    is not the one named, by its digest, stops the build, and the modules' imports of each other are kept to the site."""
+    named = {f"/{path}.js" if path.endswith("/+esm") else f"/{path}" for path in site.VENDOR}
+    loaded = set(re.findall(r'"(/npm/[^"]+)"', "".join((site.WEB / name).read_text() for name in site.SCRIPTS)))
+    assert loaded and loaded <= named
+    assert not re.search(r"https://(cdn|unpkg|cdnjs)", "".join((site.WEB / name).read_text() for name in site.SCRIPTS))
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    body = b'import "/npm/a@1/+esm";'
+    monkeypatch.setattr(site, "VENDOR", {"npm/b@1/+esm": hashlib.sha256(body).hexdigest()})
+    monkeypatch.setattr(site.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(body))
+    site.vendor(tmp_path / "out")
+    assert (tmp_path / "out/npm/b@1/+esm.js").read_bytes() == b'import "/npm/a@1/+esm.js";'
+    monkeypatch.setattr(site.urllib.request, "urlopen", lambda url, timeout: 1 / 0)  # kept: not fetched again
+    site.vendor(tmp_path / "out")
+    kept = tmp_path / "cache/fidopt/npm" / site.VENDOR["npm/b@1/+esm"]
+    kept.write_bytes(body[:5])  # kept in part: fetched again
+    monkeypatch.setattr(site.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(body))
+    site.vendor(tmp_path / "out")
+    assert kept.read_bytes() == body
+    monkeypatch.setattr(site, "VENDOR", {"npm/c@1/x.js": "0" * 64})
+    monkeypatch.setattr(site.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(b"another file"))
+    with pytest.raises(SystemExit, match="digest"):
+        site.vendor(tmp_path / "out")
 
 
 def test_scouts_published_reports_are_shown_and_this_machines_are_read_over_them(tmp_path, monkeypatch):

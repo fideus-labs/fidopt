@@ -1,0 +1,18 @@
+{
+ "npm/@huggingface/blake3-jit@0.0.2/+esm": "7f1cfbdc647f345aabdb61189cc01a52477bd985c58728817ed35c43c8a19ff0",
+ "npm/@huggingface/hub@2.17.10/+esm": "7ccddd2c70913ac80cc9331950bbe4740714d4ab1f17e920c94ba71bbc44f37d",
+ "npm/@huggingface/hub@2.17.10/dist/browser/FileBlob-7MRLQ6TG.mjs/+esm": "4e8bd755b502b6c1cf40c36941d78986805ba130aad9c8e6ffa6bb7bd1ba2591",
+ "npm/@huggingface/hub@2.17.10/dist/browser/sha256-node-TNZ2WHTI.mjs/+esm": "894d3d7d3258b283a1af0c8d1cf80ab0c6d0a6a2c801832caf15b6bf61300c47",
+ "npm/@huggingface/hub@2.17.10/dist/browser/sha256-wrapper-DYTB3MXW.mjs/+esm": "f4e0700bb2f9fcbd01423fccbb0489e19e3794efe3c24517279d4d0be2413d14",
+ "npm/@huggingface/hub@2.17.10/dist/browser/sub-paths-F6TP7MGR.mjs/+esm": "8dac6fa5bb7077deb41ee8dff84a7d02194b3be0c345d69faa508d445262c222",
+ "npm/@huggingface/xetchunk-wasm@0.2.0/+esm": "7afd119d3233f3f5eef5c87602d527d69eb9816105658f901d26a58dff58605e",
+ "npm/@niivue/niivue@0.69.0/dist/niivue.umd.js": "47b896b77ec4a5be3ef1949c33ad393b6f45629921f326c279000bcf51bdb4af",
+ "npm/@zarrita/storage@0.2.0/fetch/+esm": "3f767c81442fa08e4edc2ae99be29bf641c7d0d608a4134dba7aa49f60ee0c1e",
+ "npm/dompurify@3.1.6/dist/purify.min.js": "c0845096a7c4a6741f362ac506c94c1c7d27dc603bcc1bf64a587f76f2dbe3a1",
+ "npm/gearhash-jit@1.0.2/+esm": "f7de76e680c89bab481a4f6b0bc110834164cda89f48c6355ed4665745f851a1",
+ "npm/marked@12.0.2/marked.min.js": "15fabce5b65898b32b03f5ed25e9f891a729ad4c0d6d877110a7744aa847a894",
+ "npm/numcodecs@0.3.2/blosc/+esm": "e6f1293771bfb17baf6d9bd656e90b3c806fc242445cbaa697d6a9b8947ec40e",
+ "npm/numcodecs@0.3.2/lz4/+esm": "26292fd4d9be7587ba1f5f2f5ac45a1c935ed186e26827968978dc3318749b24",
+ "npm/numcodecs@0.3.2/zstd/+esm": "2007e61a97b0f1ff2f2a45d19203b11e3dc5e0daf5f2144fe8278689deab3e6b",
+ "npm/zarrita@0.7.5/+esm": "591500bf00019aee82a58356261269938d5ce223e0a6425fc2a8e375f748e2c1"
+}

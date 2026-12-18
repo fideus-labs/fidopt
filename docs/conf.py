@@ -15,7 +15,7 @@ release = re.search(r'__version__ = "(.*)"', (ROOT / "fidopt" / "__init__.py").r
 
 extensions = ["myst_parser"]
 html_baseurl = "https://docs.fidopt.io/"  # served without .html (wrangler.jsonc)
-html_extra_path = ["robots.txt"]
+html_extra_path = ["robots.txt", "_headers"]  # _headers: the headers of safety, as fidopt.io's
 myst_enable_extensions = ["colon_fence", "html_image"]
 myst_heading_anchors = 3
 exclude_patterns = ["_build", "scout.md"]  # KonfAI Scout's page, built once Scout is out (SCOUT, fidopt/__init__.py)

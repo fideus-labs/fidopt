@@ -2,7 +2,7 @@
 
     fidopt site OUT      writes OUT/index.html, OUT/data.<hash>.json, OUT/app.<hash>.js, OUT/_headers, OUT/<route>/index.html,
                          OUT/404.html, OUT/style.css, OUT/logo.svg, OUT/logo-light.svg, OUT/logo-dark.svg, OUT/robots.txt,
-                         OUT/sitemap.xml, OUT/llms.txt, OUT/llms-full.txt, OUT/thumbs/<dataset>.webp and OUT/thumbs/<repository>/<app>[.input].webp
+                         OUT/sitemap.xml, OUT/llms.txt, OUT/llms-full.txt, OUT/npm/<library> (VENDOR), OUT/thumbs/<dataset>.webp and OUT/thumbs/<repository>/<app>[.input].webp
 
 The page is the results, the dataset and method descriptors and the machines, read from Hugging Face
 (the corpus, the apps and the scores repositories) at generation time: it is regenerated, never edited. Its sources are in web/: index.html, style.css, and the scripts in
@@ -27,6 +27,7 @@ with the picture of what that result was made from where the app carries it too,
 The methods a reader sees are the KonfAI apps, one card a folder that holds its app.json: its name (display_name), its
 presets and what the benchmark knows of it are read there.
 """
+import base64
 import datetime
 import hashlib
 import html
@@ -37,6 +38,7 @@ import re
 import shutil
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 from string import Template
 
@@ -48,6 +50,20 @@ ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr",
        "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
 WEB = Path(__file__).with_name("web")
 SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "scout.js", "bench.js", "app.js")
+# The libraries the app loads, served by the site itself, so that no script of another host runs where a reader's
+# Hugging Face token is kept: {their path on cdn.jsdelivr.net: their sha256}. A module's imports of the others are to
+# their paths, /npm/..., which are the same here; one jsdelivr names +esm is written +esm.js, for its type.
+VENDOR = json.loads((WEB / "vendor.json").read_text())
+# What a page may load and run (_headers): its own scripts and the inline ones of index.html by their digest (added at
+# build), WebAssembly and eval (the codecs of the stores, built by emscripten, make their bindings with new Function), the
+# hub library's workers, the fonts, and Hugging Face, where the viewer reads the images and a correction is sent (its
+# large files through Hugging Face's storage on Amazon S3). No other host is reached, and no inline script but these runs.
+CSP = ("default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' {inline}; worker-src 'self' blob:; "
+       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+       "img-src 'self' data: blob: https://huggingface.co https://*.hf.co; "
+       "connect-src 'self' data: blob: https://huggingface.co https://*.huggingface.co https://*.hf.co "
+       "https://*.s3.amazonaws.com https://*.s3-accelerate.amazonaws.com; "
+       "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'")
 SITE = "https://fidopt.io/"  # where wrangler.jsonc serves it: the addresses of the sitemap, robots.txt and llms.txt
 DOCS = "https://docs.fidopt.io/"
 # The app's pages also written plain besides each leaderboard, dataset and method, as (title, what it is).
@@ -362,6 +378,35 @@ def llms(content: dict, sections: list, full: bool) -> str:
             + "".join(rows(h, r) for h, r in (sections if full else sections[:3])) + ("" if full else rows("Optional", every)))
 
 
+def vendor(out: Path) -> None:
+    """OUT/npm/: the libraries of VENDOR, each checked against its digest, kept in the user's cache once fetched."""
+    cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "fidopt" / "npm"
+    shutil.rmtree(out / "npm", ignore_errors=True)
+    for path, digest in VENDOR.items():
+        kept = cache / digest
+        body = kept.read_bytes() if kept.exists() else b""
+        if hashlib.sha256(body).hexdigest() != digest:  # not kept yet, or kept in part
+            body = urllib.request.urlopen(f"https://cdn.jsdelivr.net/{path}", timeout=120).read()
+            if hashlib.sha256(body).hexdigest() != digest:
+                raise SystemExit(f"{path}: not the file web/vendor.json names (its digest differs)")
+            cache.mkdir(parents=True, exist_ok=True)
+            (part := kept.with_suffix(f".{os.getpid()}")).write_bytes(body)  # its own: two builds may fetch it at once
+            part.replace(kept)
+        target = out / (path + ".js" if path.endswith("/+esm") else path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(body.replace(b'/+esm"', b'/+esm.js"'))
+
+
+def headers(page: str) -> str:
+    """_headers: the immutable files kept for good, and on every address the headers of safety, CSP among them."""
+    inline = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'"
+                      for s in re.findall(r"<script>(.*?)</script>", page, flags=re.S))
+    return ("".join(f"/{kind}\n  Cache-Control: public, max-age=31536000, immutable\n" for kind in ("data.*", "screening.*", "app.*", "npm/*"))
+            + "/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n"
+            "  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n"
+            f"  Content-Security-Policy: {CSP.format(inline=inline)}\n")
+
+
 def build(out: Path, assist: str | None = None) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     content = data()
@@ -390,7 +435,6 @@ def build(out: Path, assist: str | None = None) -> Path:
     files |= {"__DATAFILE__": named("data", light, "json"), "__APPFILE__": named("app", script, "js")}
     for name, body in ((files["screening"], screening), (files["__DATAFILE__"], light), (files["__APPFILE__"], script)):
         (out / name).write_text(body)
-    (out / "_headers").write_text("".join(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable\n" for kind in ("data", "screening", "app")))
     written = [a for _, rows in sections for _, a, _ in rows if not a.startswith("https:")]  # the routes listed, written plain
     pages, template = drawn(text, ["home", *written, "missing"]), Template((WEB / "page.html").read_text())
     # home drawn in the page, so that it shows before the data comes; the plain pages listed where no script runs
@@ -399,6 +443,8 @@ def build(out: Path, assist: str | None = None) -> Path:
     for key in ("__DATAFILE__", "__APPFILE__"):
         page = page.replace(key, files[key])
     (out / "index.html").write_text(page)
+    (out / "_headers").write_text(headers(page))
+    vendor(out)
     for kind in (*PLAIN, "dataset", "method"):  # a page that has left leaves nothing behind
         shutil.rmtree(out / kind, ignore_errors=True)
     for route in written:

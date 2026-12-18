@@ -441,7 +441,18 @@ def main() -> None:
                 OUT/votes.jsonl; a reader's prompts on a region, for the prompted method's answer (--assist). A
                 correction is a pull request on Hugging Face (corrections.py): nothing here keeps one."""
 
+                def local(self) -> bool:
+                    """Asked by a page of this server: not by another site's page (its Origin), nor by a name that
+                    another site rebinds to this machine (the Host)."""
+                    host, origin = self.headers.get("Host", ""), self.headers.get("Origin")
+                    return urllib.parse.urlsplit(f"//{host}").hostname in ("127.0.0.1", "localhost") and (not origin or urllib.parse.urlparse(origin).netloc == host)
+
+                def do_GET(self):
+                    return super().do_GET() if self.local() else self.send_error(403)
+
                 def do_POST(self):
+                    if not self.local():
+                        return self.send_error(403)
                     address = urllib.parse.urlparse(self.path)
 
                     def refused(status: int) -> None:  # said to the page, nothing read further and nothing kept

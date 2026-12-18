@@ -327,7 +327,7 @@ function challengeTables(name) {
     + `<p class="small">On ${esc(out.on)}: other pairs than the ones above, and entries trained or tuned for the task. It shows the level of the challenge; these are not results of this benchmark. ${esc(out.note ?? "")}</p>`
     + scroll(head + `<tbody>${out.rows.map(r => `<tr class="${r.name === "Initial" ? "ref" : ""}"><td class="name">${esc(r.name === "Initial" ? "No registration" : r.name)}</td>`
       + keys.map(k => `<td class="n">${r[k] == null ? "" : num(r[k], k === "TRE" || k === "HD95" ? 2 : 3)}</td>`).join("") + `</tr>`).join("")}</tbody>`)
-    + `<p class="small">Source: <a href="${esc(out.url)}" rel="noopener">${esc(out.source)}</a>.</p></section>` : "";
+    + `<p class="small">Source: ${web(out.url) ? `<a href="${esc(out.url)}" rel="noopener">${esc(out.source)}</a>` : esc(out.source)}.</p></section>` : "";
   return ours + theirs;
 }
 

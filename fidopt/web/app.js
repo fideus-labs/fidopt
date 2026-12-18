@@ -77,11 +77,11 @@ async function afterDraw(page, name, part, pair) {
 async function prose(host) {
   if (!host) return;
   try {
-    if (!window.marked) await script("https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js");
+    if (!window.marked) await script("/npm/marked@12.0.2/marked.min.js");
     const html = marked.parse(host.textContent);
     if ("setHTML" in Element.prototype) host.setHTML(html);
     else {
-      if (!window.DOMPurify) await script("https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js");
+      if (!window.DOMPurify) await script("/npm/dompurify@3.1.6/dist/purify.min.js");
       host.innerHTML = DOMPurify.sanitize(html);
     }
     for (const table of host.querySelectorAll("table")) {
@@ -335,6 +335,7 @@ document.addEventListener("change", event => {
   drawn = "";  // the address moved without the router: the next one draws its page
 });
 document.addEventListener("submit", event => {
+  if (event.target.matches(".search")) event.preventDefault();  // the search shows as one types
   if (event.target.id === "correction") { event.preventDefault(); sendCorrection(event.target); }
   if (event.target.id === "bench-send") { event.preventDefault(); benchSend(event.target); }
 });

@@ -20,8 +20,11 @@
 <link rel="preload" href="__DATAFILE__" as="fetch" crossorigin>
 <link rel="preload" href="__APPFILE__" as="script">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
-<script>if (location.hash.length > 2) document.documentElement.classList.add("routing");  // another page than home: none until the app draws it</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" media="print" id="fonts">
+<script>
+if (location.hash.length > 2) document.documentElement.classList.add("routing");  // another page than home: none until the app draws it
+{ const fonts = document.getElementById("fonts"); fonts.sheet ? fonts.media = "all" : fonts.onload = () => fonts.media = "all"; }  // fetched without holding the page
+</script>
 <style>
 /*STYLE*/
 </style>
@@ -31,7 +34,7 @@
   <a class="brand" href="#/"><img class="on-dark" src="logo-dark.svg" alt="fidopt"><img class="on-light" src="logo-light.svg" alt="fidopt"></a>
   <button id="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
   <nav id="nav" aria-label="Sections"></nav>
-  <form class="search" role="search" onsubmit="return false"><input id="search" type="search" placeholder="Search" aria-label="Search a method, a dataset or a leaderboard" autocomplete="off"><div id="search-list" class="search-list" hidden></div></form>
+  <form class="search" role="search"><input id="search" type="search" placeholder="Search" aria-label="Search a method, a dataset or a leaderboard" autocomplete="off"><div id="search-list" class="search-list" hidden></div></form>
   <span class="state" title="The datasets and the results are being consolidated">preview</span>
   <button class="theme" id="theme" type="button" aria-label="Switch between the light and the dark theme" title="Light or dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
 </div></header>

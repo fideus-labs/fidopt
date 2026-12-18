@@ -18,8 +18,10 @@ const setLink = (dataset, text) => `<a href="#/dataset/${esc(dataset)}">${esc(te
 const viewLink = (dataset, pair = SETS[dataset].cases[0], method = "identity") => `#/dataset/${dataset}/view/${pair}/${methodSlug(method)}`;
 const viewAttrs = (dataset, pair = SETS[dataset].cases[0], method = "identity") =>
   attrs({href: viewLink(dataset, pair, method), "data-view": [dataset, pair, method].join("|")});
-// Only a web address is a link: a value from elsewhere (a FidLab report's paper, say) may be javascript:, shown as text.
-const links = urls => (urls || []).map(url => /^https?:\/\//i.test(url)
+// Only a web address is a link: a value from elsewhere (an app.json's source, a list on Hugging Face, a FidLab report's
+// paper) may be javascript:, shown as text.
+const web = url => /^https?:\/\//i.test(url ?? "");
+const links = urls => (urls || []).map(url => web(url)
   ? `<a href="${esc(url)}" rel="noopener">${esc(url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>` : esc(url)).join("<br>");
 const facts = pairs => `<dl class="facts">${pairs.filter(([, value]) => value)
   .map(([key, value]) => `<div><dt>${esc(key)}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
