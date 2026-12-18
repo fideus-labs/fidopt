@@ -8,5 +8,5 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 PYTHON="${FIDOPT_APP_PYTHON:-$HERE/../konfai_app/venv/bin/python}"
-[ -x "$PYTHON" ] || { echo "no konfai-apps at $PYTHON: run fidopt setup" >&2; exit 2; }
+command -v "$PYTHON" > /dev/null || { echo "no konfai-apps at $PYTHON: run fidopt setup" >&2; exit 2; }
 exec "$PYTHON" "$HERE/serve.py" "$@"
