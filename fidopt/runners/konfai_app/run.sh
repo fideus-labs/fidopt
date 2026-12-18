@@ -24,7 +24,7 @@ if [ -n "${6:-}" ] && [ -n "${7:-}" ]; then
     INPUTS+=(-i "$(realpath "$6")" -i "$(realpath "$7")")
 fi
 GPU=()
-[ -n "${CUDA_VISIBLE_DEVICES:-}" ] && GPU=(--gpu 0)
+[ -n "${CUDA_VISIBLE_DEVICES:-}" ] && GPU=(--gpu "${CUDA_VISIBLE_DEVICES%%,*}")  # KonfAI names it as that variable lists it
 # --force-update: the app as published, not the copy the cache kept (konfai-apps reads a cached file as it is).
 # FIDOPT_APP_RUNNER may be another runner of konfai-apps' interface (konfai-edge-apps: KonfAI Edge), with FIDOPT_APP_RUNNER_ARGS
 read -ra MORE <<< "${FIDOPT_APP_RUNNER_ARGS:-}"

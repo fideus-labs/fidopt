@@ -271,6 +271,53 @@ listed metric matches within 1e-4 but HD95, which KonfAI computes its own way (a
 published, with their source. They come from the hidden test set, not the validation pairs scored here, and from entries tuned on the
 task. The website shows them under the leaderboard as the level of the challenge, never ranked with it.
 
+### Segmentation from prompts
+
+A prompted method segments one lesion at a time from what a person gives it, then corrects its mask from clicks. The
+benchmark fixes what the method is given and when; the app says which of these protocols it takes (`"protocols"` in
+its `app.json`) and takes of a prompt what its interface takes, never more.
+
+**The protocols** are those of the CVPR 2025 challenge on interactive 3D segmentation (SEGFM3D), as its organisers'
+evaluation code draws them ([JunMa11/CVPR-MedSegFMCompetition](https://github.com/JunMa11/CVPR-MedSegFMCompetition)
+at 748e862, `get_boxes.py` and `CVPR25_iter_eval.py`), with lesions as targets:
+
+| protocol | first prompt |
+|---|---|
+| `box` | a 2D box on the lesion's middle slice along the image's third axis (the median of the slices it lies on), widened by 0 to 5 pixels at the scale of a 256-pixel slice, with the lesion's first and last slice |
+| `click` | one click on the voxel of the lesion farthest from its edge |
+
+Every method is handed the same box and takes of it what its interface takes, as in the challenge: some take the 2D
+box on the middle slice alone, the others also the lesion's first and last slice (`"box"` in `app.json`). They are
+ranked on one board: the methods on it do not start from the same information.
+
+Then five corrective clicks, one a step and a lesion: in the largest 26-connected component of the voxels the method's
+last mask of that lesion gets wrong, on the voxel farthest from that component's edge, in voxels (ties drawn with seed
+42). It is positive where the lesion was missed, negative where the mask spills over; a lesion whose mask is right
+gets none. A method that takes no correction (`"corrections": false`) runs the first step alone, and its first mask
+is scored at every step. `fidopt/prompted.py` draws the boxes and the clicks, and `tests/test_prompted.py` holds them
+to the organisers' code. A box's random margin is drawn per lesion from a seed of its own, so that it does not depend
+on the order cases are run in.
+
+**A target** is a 26-connected component of one of the dataset's lesion structures, of at least 0.1 mL; two lesions
+that touch are one. A case gives ten targets at most: a patient with more lesions gives ten of them, drawn from a seed
+of the case's own, so that one patient's lesions do not outweigh the other patients'. Not prompted: a lesion split
+into sub-regions (the BraTS sets: the target a person prompts is the whole tumour, a structure they do not name), and
+multiple sclerosis lesions, too many a patient to prompt one by one. Each target is segmented from its own prompts
+alone.
+
+**Scored at every step** by KonfAI's evaluator, with the challenge's measures: each target's Dice and its surface Dice
+at the dataset's tolerance (`truth.tolerance_mm`), the surface Dice 0 when the Dice is 0.2 or less. A case's value is
+the mean over its targets: the first mask's Dice (`dice_first`), the areas under the Dice and surface Dice curves over
+the five corrections (`dice_auc`, `sdice_auc`: the trapezoids, at most 4), and the last step's Dice and surface Dice.
+A step that fails counts as an empty mask. The time of a step is the method's, its model loaded once for the whole
+run (`load_seconds`, recorded apart).
+
+**Rows and boards.** A prompted method's rows on a dataset are kept by protocol,
+`results/<machine>/<method>/<dataset>.<protocol>.json`, and published under that name (`<dataset>.<protocol>` in the
+`dataset` column of `scores/segmentation.parquet`). It is given information drawn from the truth: it is ranked on the board of its
+protocol only, one board a protocol and a dataset, against the methods given the same prompts, never on the dataset's
+automatic board.
+
 ## 4. How methods run
 
 **One KonfAI app, with the authors' defaults.** Each method runs as a KonfAI app at a pinned version, with every

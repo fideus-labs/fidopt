@@ -371,7 +371,7 @@ def test_tuning_ranks_settings_on_development_pairs_only(monkeypatch):
     spec = {"development": list(pairs), "cases": ["t1"]}
     monkeypatch.setattr(tune, "descriptor", lambda dataset: spec)
     monkeypatch.setattr(tables, "descriptor", tune.descriptor)
-    monkeypatch.setattr(tune.tables, "load", lambda dataset, cases=None: {k: {c: r for c, r in v.items() if c in (cases or spec["cases"])} for k, v in rows.items()})
+    monkeypatch.setattr(tune.tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {k: {c: r for c, r in v.items() if c in (cases or spec["cases"])} for k, v in rows.items()})
     board = tune.board("x", {"good": {"method": "m"}, "bad": {"method": "m"}}, list(pairs))
     assert set(board) == {"good", "bad"}                       # another method's rows under the same label stay out
     assert board["good"]["rank"] < board["bad"]["rank"] and abs(board["good"]["dice"] - 0.6) < 1e-9
@@ -413,7 +413,7 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
                 sitk.WriteImage(image, str(path))
         local_hub(monkeypatch, repository)
         scripted(monkeypatch, {"zero": script})
-        monkeypatch.setattr(tables.published, "rows", lambda dataset: {})
+        monkeypatch.setattr(tables.published, "rows", lambda dataset, protocol=None: {})
         monkeypatch.setenv("FIDOPT_DATA", str(root / "test"))
         monkeypatch.setenv("FIDOPT_DEV", str(dev))
         monkeypatch.setenv("FIDOPT_WORK", str(root / "work"))
@@ -607,7 +607,7 @@ def test_a_configuration_that_failed_on_every_case_is_shown_failed_and_placed_la
     monkeypatch.setattr(tune, "pairs_of", lambda dataset: pairs)
     monkeypatch.setattr(tune, "descriptor", lambda dataset: spec)
     monkeypatch.setattr(tables, "descriptor", tune.descriptor)
-    monkeypatch.setattr(tune.tables, "load", lambda dataset, cases=None: {k: {c: r for c, r in v.items() if c in cases} for k, v in rows.items()})
+    monkeypatch.setattr(tune.tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {k: {c: r for c, r in v.items() if c in cases} for k, v in rows.items()})
     monkeypatch.setattr(runner, "applies", lambda method, dataset: True)
     monkeypatch.setattr(runner, "run", lambda *given, **named: None)
     printed = io.StringIO()
@@ -630,7 +630,10 @@ def test_tuning_leaves_out_what_cannot_run_and_says_so(monkeypatch, tmp_path):
     monkeypatch.setattr(tune, "descriptor", lambda dataset: {})
     monkeypatch.setattr(runner, "applies", lambda method, dataset: method == "identity" or dataset == "good")
     monkeypatch.setattr(runner, "described", lambda method: method != "identity")
+    monkeypatch.setattr(runner, "method_info", lambda method: {"protocols": ["box"]} if method == "prompted" else {})
     monkeypatch.setattr(runner, "run", lambda method, dataset, *rest, **given: seen.append((method, dataset, os.environ.get("FIDOPT_SET"))))
+    with pytest.raises(SystemExit, match="runs from prompts"):  # a prompted app has no tuning board
+        tune.tune({"p": {"method": "prompted"}}, "family", "cpu", 1.0)
     with pytest.raises(SystemExit, match="identity is no app to take these settings"):  # refused before any run
         tune.tune({"zero": {"method": "identity", "set": ["a=1"]}}, "family", "cpu", 1.0)
     # the whole environment, taken back: tune.tune sets FIDOPT_DATA and FIDOPT_RESULTS and clears FIDOPT_SET
@@ -1402,7 +1405,7 @@ def test_a_method_under_a_licence_that_is_not_open_is_shown_apart(monkeypatch, t
     """A method whose licence is not among the open ones is on the board, after the ranked lines, never ranked."""
     from fidopt import run
     rows = {"a": {"case": "a", "dice": 0.9}, "b": {"case": "b", "dice": 0.8}}
-    monkeypatch.setattr(tables, "load", lambda dataset, cases=None: {("open", "m"): rows, ("closed", "m"): rows,
+    monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {("open", "m"): rows, ("closed", "m"): rows,
                                                                     ("other", "m"): {"a": {"case": "a", "dice": 0.5}, "b": {"case": "b", "dice": 0.4}}})
     monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"], "task": "registration"})
     monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
@@ -1472,15 +1475,15 @@ def test_the_ranking_is_the_mean_rank_over_the_shared_metrics():
 def test_a_synthesis_board_without_its_floor_ranks_nothing(monkeypatch):
     """The source as given is a synthesis's floor: without its line, a method far below it would pass for the best."""
     monkeypatch.setattr(tables, "descriptor", lambda dataset: {"task": "synthesis", "cases": ["a", "b"]})
-    monkeypatch.setattr(tables, "line", lambda dataset, method, rows, cases=None: {"cases": 2, "of": 2, "mae": rows})
+    monkeypatch.setattr(tables, "line", lambda dataset, method, rows, cases=None, protocol=None: {"cases": 2, "of": 2, "mae": rows})
     lines = {("m", "x"): 900.0, ("n", "x"): 950.0}
-    monkeypatch.setattr(tables, "load", lambda dataset, cases=None: dict(lines))
+    monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else dict(lines))
     monkeypatch.setattr(run, "applies", lambda method, dataset: True)
     assert [k[0] for k, v in tables.board("S") if "rank" not in v] == ["m", "n"]
-    monkeypatch.setattr(tables, "line", lambda dataset, method, rows, cases=None: {"cases": 1 if method == "identity" else 2, "of": 2, "mae": rows})
+    monkeypatch.setattr(tables, "line", lambda dataset, method, rows, cases=None, protocol=None: {"cases": 1 if method == "identity" else 2, "of": 2, "mae": rows})
     lines[("identity", "none")] = 300.0
     assert not any("rank" in v for _, v in tables.board("S"))  # a floor on one case of two is none
-    monkeypatch.setattr(tables, "line", lambda dataset, method, rows, cases=None: {"cases": 2, "of": 2, "mae": rows})
+    monkeypatch.setattr(tables, "line", lambda dataset, method, rows, cases=None, protocol=None: {"cases": 2, "of": 2, "mae": rows})
     assert {k[0]: v.get("rank") for k, v in tables.board("S")} == {"identity": 1, "m": 2, "n": 3}
     from fidopt import tune  # the development board, the same way
     monkeypatch.setattr(tune, "pairs_of", lambda dataset: ["a", "b"])
@@ -1531,7 +1534,7 @@ def test_a_failed_registration_never_helps_its_line(monkeypatch):
 def test_a_row_of_another_build_is_left_off_the_board(monkeypatch, tmp_path):
     monkeypatch.setattr(tables, "builds", lambda dataset, names: {"a": "new", "b": None})
     monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"]})  # b: no build recorded, nothing to tell
-    monkeypatch.setattr(tables.published, "rows", lambda dataset: {("m", "box"): {"a": {"case": "a", "built": "old", "dice": 0.9}, "b": {"case": "b", "dice": 0.5}},
+    monkeypatch.setattr(tables.published, "rows", lambda dataset, protocol=None: {("m", "box"): {"a": {"case": "a", "built": "old", "dice": 0.9}, "b": {"case": "b", "dice": 0.5}},
                                                                    ("n", "box"): {"a": {"case": "a", "built": "new", "dice": 0.7}},
                                                                    ("o", "box"): {"a": {"case": "a", "built": "old", "dice": 0.6}},
                                                                    ("p", "box"): {"z": {"case": "z", "dice": 0.6}}})
@@ -1565,7 +1568,7 @@ def test_an_emptied_label_is_an_infinite_distance_the_organisers_way():
 def test_a_track_ranks_by_the_mean_place_as_the_site_does(monkeypatch):
     boards = {"d1": [(("A", "x"), {"rank": 1.0}), (("B", "x"), {"rank": 2.0}), (("C", "x"), {"rank": 3.0})],
               "d2": [(("A", "x"), {"rank": 7 / 3}), (("B", "x"), {"rank": 5 / 3}), (("C", "x"), {"rank": 2.0})]}
-    monkeypatch.setattr(tables, "board", lambda dataset: boards[dataset])
+    monkeypatch.setattr(tables, "board", lambda dataset, protocol=None: [] if protocol else boards[dataset])
     monkeypatch.setattr(tables, "entered", lambda name, research=False: ["d1", "d2"])
     order = tables.track("t")
     assert [(m, v["rank"]) for m, v in order] == [("B", 1.5), ("A", 2.0), ("C", 2.5)]

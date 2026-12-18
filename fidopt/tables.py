@@ -24,23 +24,26 @@ from . import published, truth
 from .corpus import admitted, apart_reason, builds, descriptor, folder, results, task, tracks, unslug
 
 #: metric: (column title, +1 when higher is better else -1)
-METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1), "hd95": ("HD95 mm", -1), "tre": ("TRE mm", -1), "sdlogj": ("SDlogJ", -1),
+METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1),
+           # a segmentation from prompts (prompted.py): the first mask, the areas over the corrections
+           "dice_first": ("First Dice", 1), "dice_auc": ("Dice AUC", 1), "sdice_auc": ("SDice AUC", 1), "hd95": ("HD95 mm", -1), "tre": ("TRE mm", -1), "sdlogj": ("SDlogJ", -1),
            "mae": ("MAE", -1), "psnr": ("PSNR dB", 1), "ssim": ("SSIM", 1)}
 #: Shown on the boards, never ranked: rTRE, the TRE over a length; the anatomy segmented on a synthetic image, against a
 #: program's reading of the real one.
 SHOWN = {"rtre", "seg_dice", "seg_hd95"}
 #: The measure a dataset is read by, as the site takes it: the first of these its board ranks
-MAIN = ("dice", "tre", "hd95", "mae", "psnr", "ssim")
+MAIN = ("dice_auc", "dice", "tre", "hd95", "mae", "psnr", "ssim")
 
 
-def load(dataset: str, cases: list[str] | None = None) -> dict[tuple[str, str], dict[str, dict]]:
+def load(dataset: str, cases: list[str] | None = None, protocol: str | None = None) -> dict[tuple[str, str], dict[str, dict]]:
     """{(method, machine): {case: row}} for the dataset's test cases, or for ``cases``: the published rows
-    (published.py), with this machine's own over them; a stale row (of another build than the recorded one) left out."""
+    (published.py), with this machine's own over them; a stale row (of another build than the recorded one) left out.
+    The rows of the methods given no prompt, or of a prompted method's ``protocol`` (prompted.py)."""
     now = builds(dataset, descriptor(dataset)["cases"] if cases is None else cases)
     def fresh(rows):  # a line with rows on these cases is kept, all of them stale too: shown incomplete
         return {c: row for c, row in rows.items() if c in now and now[c] in (None, row.get("built"))}
-    out = {key: fresh(rows) for key, rows in published.rows(dataset).items() if now.keys() & rows.keys()}
-    for path in sorted(results().glob(f"*/*/{dataset}.json")):
+    out = {key: fresh(rows) for key, rows in published.rows(dataset, protocol).items() if now.keys() & rows.keys()}
+    for path in sorted(results().glob(f"*/*/{published.named(dataset, protocol)}.json")):
         if now.keys() & (mine := {row["case"]: row for row in json.loads(path.read_text())}).keys():
             key = (unslug(path.parent.name), path.parent.parent.name)
             out[key] = {**out.get(key, {}), **fresh(mine)}
@@ -53,7 +56,8 @@ def load(dataset: str, cases: list[str] | None = None) -> dict[tuple[str, str], 
 
 def scored(dataset: str) -> bool:
     """Does the dataset have rows, published or this machine's?"""
-    return dataset in published.scored() or any(results().glob(f"*/*/{dataset}.json"))
+    return dataset in published.scored() or any(results().glob(f"*/*/{dataset}.json")) \
+        or any(results().glob(f"*/*/{dataset}.*.json"))
 
 
 def reference(dataset: str, cases: list[str] | None = None) -> dict[str, dict]:
@@ -90,19 +94,20 @@ def _on_own(row: dict, own: set[str]) -> dict:
             "hd95": float(np.mean(produced)) if produced else None}
 
 
-def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | None = None) -> dict:
+def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | None = None, protocol: str | None = None) -> dict:
     """The board line of one method: means over the test cases (or ``cases``). A failed case counts as unregistered,
     or as an empty label map; no image stands in for a failed synthesis, nor for a failed registration whose
-    unregistered pair has no row, which leaves the line incomplete."""
+    unregistered pair has no row, which leaves the line incomplete. A prompted method's line under its ``protocol``:
+    over the cases with lesions to prompt."""
     cases = descriptor(dataset)["cases"] if cases is None else cases
     kind, zero = task(descriptor(dataset)), reference(dataset, cases)
     failed = [c for c in cases if c in rows and "error" in rows[c]]
     if kind == "segmentation":
-        zero = {c: {"dice": 0.0, "sdice": 0.0} for c in cases}
+        zero = {c: {"dice": 0.0, "sdice": 0.0, **({"dice_first": 0.0, "dice_auc": 0.0, "sdice_auc": 0.0} if protocol else {})} for c in cases}
     elif kind == "synthesis":  # the source as given is a reference, not what a failed synthesis scores
         zero = {}
     out = {"cases": sum(c in rows for c in cases) - sum(c not in zero for c in failed), "of": len(cases), "failed": len(failed)}
-    own = covered(method, dataset) if kind == "segmentation" else None
+    own = covered(method, dataset) if kind == "segmentation" and not protocol else None
     if own is not None:  # a method that writes part of the dataset's structures is scored on those, its coverage shown
         rows = {c: _on_own(r, own) for c, r in rows.items()}
         out["coverage"] = [len(own), len(set(descriptor(dataset)["truth"]["labels"].values()))]
@@ -240,16 +245,17 @@ def parity(dataset: str, tolerance: float = 1e-4) -> bool:
     return passed
 
 
-def board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
+def board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, str], dict]]:
     """The dataset's lines, ranked. A line whose settings were chosen for the task (tier 2: the method's or the
     preset's ``tier`` in its app.json) is never compared with lines run on defaults: it follows them, unranked; so does a
     method whose licence, or the licence of the data its weights learnt from, is not an open one (corpus.apart_reason),
     ``apart`` with the reason. The rows of a dataset a method's app.json no longer applies to (run before its scope
     was narrowed) are kept and left off the boards. A synthesis board without
-    the source as given on every case ranks nothing: a method far below that floor would look like the best of the rest."""
+    the source as given on every case ranks nothing: a method far below that floor would look like the best of the rest.
+    The board of a prompted method's ``protocol`` holds the lines of the methods given its prompts, never the others'."""
     from .run import applies, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     from .run import described as known
-    lines = {key: line(dataset, key[0], rows) for key, rows in load(dataset).items()}
+    lines = {key: line(dataset, key[0], rows, protocol=protocol) for key, rows in load(dataset, protocol=protocol).items()}
     def described(method):  # not a field scored from elsewhere
         return method == "identity" or known(method)
     lines = {key: value for key, value in lines.items()
@@ -269,14 +275,14 @@ def floored(lines: dict) -> bool:
     return any(k[0] == "identity" and v["cases"] == v["of"] for k, v in lines.items())
 
 
-def development_board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
+def development_board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, str], dict]]:
     """The dataset's lines on its development cases, ranked: the rows fidopt run --dev and fidopt tune wrote under
     $FIDOPT_DEV/results, which $FIDOPT_RESULTS names then. No published row is on it: those are the test cases'."""
     from .tune import pairs_of  # not at the top: tune reads the tables
     cases = pairs_of(dataset)
     if not cases:  # an empty list would mean the test cases to load() and line()
         return []
-    lines = {key: line(dataset, key[0], rows, cases) for key, rows in load(dataset, cases).items()}
+    lines = {key: line(dataset, key[0], rows, cases, protocol) for key, rows in load(dataset, cases, protocol).items()}
     synthesis = task(descriptor(dataset)) == "synthesis"
     if synthesis and not floored(lines):  # as on the board: no floor, no ranking
         return [(k, public(v)) for k, v in sorted(lines.items())]
@@ -284,7 +290,16 @@ def development_board(dataset: str) -> list[tuple[tuple[str, str], dict]]:
 
 
 def show(dataset: str, dev: bool = False) -> None:
-    info, lines = descriptor(dataset), development_board(dataset) if dev else board(dataset)
+    """The dataset's board, then the board of each protocol prompted methods were run under on it."""
+    from .prompted import PROTOCOLS
+    for protocol in (None, *PROTOCOLS):
+        lines = development_board(dataset, protocol) if dev else board(dataset, protocol)
+        if lines or not protocol:
+            _show(dataset, lines, dev, protocol)
+
+
+def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
+    info = descriptor(dataset)
     columns = [m for m in METRICS if any(m in v for _, v in lines)]
     unit = info.get("unit", "mm")
     from .tune import pairs_of  # not at the top: tune reads the tables
@@ -292,7 +307,8 @@ def show(dataset: str, dev: bool = False) -> None:
     truth = sum("correction" in r for case, r in (json.loads(checked.read_text()) if checked.exists() else {}).items() if case in cases)
     print(f"\n{dataset}: {info['title']} ({len(cases)} {'development' if dev else 'test'} cases"
           + (f", {extra} of them added on this machine" if dev and (extra := len(pairs_of(dataset)) - len(info.get("development", []))) else "")
-          + ("" if info.get("aligned", True) else "; aligned by the corpus" + (f", {truth} from the truth" if truth else "")) + ")")
+          + ("" if info.get("aligned", True) else "; aligned by the corpus" + (f", {truth} from the truth" if truth else ""))
+          + (f"; from prompts, {protocol}" if protocol else "") + ")")
     w, wm = (max([len(header), *(len(key[i]) for key, _ in lines)]) + 2 for i, header in enumerate(("method", "machine")))
     print(f"{'method':{w}s}{'machine':{wm}s}{'cases':>7s}{'failed':>7s}{'rank':>6s}"
           + "".join(f"{METRICS[m][0].replace('mm', unit):>10s}" for m in columns) + f"{'folds %':>9s}{'seconds':>9s}{'RAM GB':>8s}{'GPU GB':>8s}")

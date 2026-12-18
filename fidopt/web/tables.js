@@ -313,6 +313,26 @@ function resultsTable(name) {
     + (rest.length ? `<details class="more"><summary>${rest.length} result${rest.length > 1 ? "s" : ""} not ranked: ${word}s still missing, or a failure on every ${word}</summary>${table(rest, true)}</details>` : "");
 }
 
+// A board of segmentation from prompts: the methods given the same box or click on each lesion, then corrective
+// clicks (PROTOCOL.md), ranked on their own, never with the dataset's other methods.
+const PROMPTS = {box: "From a box", click: "From a click"};
+function promptedTables(name) {
+  const boards = SETS[name].prompted ?? {}, keys = ["dice_auc", "dice_first", "dice", "sdice_auc", "sdice"];
+  return Object.entries(boards).map(([protocol, lines]) => {
+    const columns = keys.filter(k => lines.some(l => l[k] != null));
+    const head = `<thead><tr><th class="c">#</th><th>Method</th>${columns.map(k => `<th class="n">${esc(label(k, name))} ${arrow(METRIC[k].better)}</th>`).join("")}`
+      + `<th class="n">Time s</th><th class="n">RAM GB</th><th class="n">GPU GB</th></tr></thead>`;
+    const row = l => `<tr class="${l.rank == null ? "off" : ""}"><td class="c">${pos(place(lines, l))}${spread(l)}</td>`
+      + `<td class="name">${methodLink(l.method, name, false)}${l.cases < l.of ? tag(`${l.cases}/${noun(name, l.of)}`, "warn") : ""}`
+      + `${l.apart ? tag(l.apart, "warn") : ""}${l.failed ? tag(`${l.failed} failed`, "bad") : ""}</td>`
+      + columns.map(k => `<td class="n">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
+      + `<td class="n">${num(l.seconds, 0)}</td><td class="n">${l.ram_mb ? num(l.ram_mb / 1024, 1) : ""}</td><td class="n">${l.vram_mb ? num(l.vram_mb / 1024, 1) : ""}</td></tr>`;
+    return `<h3 style="margin-top:8px">${esc(PROMPTS[protocol] ?? protocol)}</h3><p class="small">Each lesion segmented from its own `
+      + `${protocol === "box" ? "box" : "click"}, then five corrective clicks where the last mask is most wrong; the measures are the means over the lesions of a case. `
+      + `${legend(lines)}</p>${scroll(head + `<tbody>${lines.map(row).join("")}</tbody>`)}${tieLine(lines.filter(l => l.rank != null))}`;
+  }).join("");
+}
+
 // A Learn2Reg task: the same results with the challenge's own measures, and what the challenge published.
 function challengeTables(name) {
   const set = SETS[name], lines = set.board.filter(l => l.official && l.cases === l.of), out = set.published;

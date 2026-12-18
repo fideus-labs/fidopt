@@ -42,6 +42,9 @@ const nounOf = datasets => datasets.length && datasets.every(d => SETS[d].task =
 const METRIC = {
   dice: {name: "Dice", better: 1, digits: 3, unit: ""},
   sdice: {name: "Surface Dice", better: 1, digits: 3, unit: ""},
+  dice_first: {name: "First Dice", better: 1, digits: 3, unit: ""},
+  dice_auc: {name: "Dice AUC", better: 1, digits: 3, unit: ""},
+  sdice_auc: {name: "SDice AUC", better: 1, digits: 3, unit: ""},
   hd95: {name: "HD95", better: -1, digits: 2, unit: "mm"},
   tre: {name: "TRE", better: -1, digits: 2, unit: "mm"},
   rtre: {name: "rTRE", better: -1, digits: 4, unit: ""},
@@ -58,6 +61,8 @@ const SHOWN = new Set(["rtre", "seg_dice", "seg_hd95"]);
 const MEANS = {
   dice: "<b>Dice</b>: how much the organ contours overlap, 1 is perfect.",
   sdice: "<b>Surface Dice</b>: the share of the contours' surfaces within a tolerance of each other, 1 is perfect.",
+  dice_first: "<b>First Dice</b>: the Dice of a lesion's first mask, from its box or its click alone.",
+  dice_auc: "<b>Dice AUC</b> and <b>SDice AUC</b>: the area under the Dice or surface Dice curve over the five corrective clicks, 4 is perfect.",
   hd95: "<b>HD95</b>: distance between the contours' surfaces.",
   tre: "<b>TRE</b>: distance between matching landmarks.",
   rtre: "<b>rTRE</b>: the TRE over the length of the image's diagonal, to compare datasets of other sizes and units.",
@@ -198,7 +203,9 @@ const configurations = card => D.known[card].runs.map(run => [run.split("#")[1] 
 
 // The methods page's filters: each facet's options with what a method answers, a method without a restriction
 // answering every option. The sort: by name, or by the datasets it is ranked on under the board in force.
-const rankedSets = name => entered(Object.keys(SETS)).filter(d => SETS[d].board.some(l => known(l.method) === name && l.rank != null)).length;
+// a dataset's lines, its automatic board's and those of each protocol prompted methods ran under
+const linesOf = set => [...set.board, ...Object.values(set.prompted ?? {}).flat()];
+const rankedSets = name => entered(Object.keys(SETS)).filter(d => linesOf(SETS[d]).some(l => known(l.method) === name && l.rank != null)).length;
 const METHOD_FACETS = {
   task: {title: "Task", options: TASKS, of: m => [m.task ?? "registration"]},
   device: {title: "Runs on", options: {gpu: "GPU", cpu: "CPU"}, of: m => [m.device]},
