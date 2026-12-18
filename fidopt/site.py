@@ -485,7 +485,7 @@ def headers(page: str) -> str:
                       for s in re.findall(r"<script>(.*?)</script>", page, flags=re.S))
     return ("".join(f"/{kind}\n  Cache-Control: public, max-age=31536000, immutable\n" for kind in ("data.*", "screening.*", "app.*", "npm/*"))
             # the API: read from anywhere (CORS), kept a few minutes; its catalogue's media type is the Worker's (RFC 9727)
-            + f"/{api.ROOT}/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n"
+            + "/api/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n"  # every version, and catalog.json
             + "/openapi.json\n  Access-Control-Allow-Origin: *\n  Content-Type: application/openapi+json\n"
             + '/\n  Link: </.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"; type="application/openapi+json"\n'
             + "/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n"

@@ -1167,7 +1167,8 @@ def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(mon
     catalog = json.loads((out / "api/catalog.json").read_text())["linkset"][0]  # served at /.well-known/api-catalog
     assert catalog["service-desc"] == [{"href": f"{site.SITE}openapi.json", "type": "application/openapi+json"}] and catalog["service-doc"]
     headers = (out / "_headers").read_text()
-    assert "/api/v1/*\n  Access-Control-Allow-Origin: *" in headers and 'rel="api-catalog"' in headers
+    # every file of the API, the catalogue's own address (api/catalog.json) included, read from any origin
+    assert "/api/*\n  Access-Control-Allow-Origin: *" in headers and 'rel="api-catalog"' in headers
     assert f"{site.SITE}openapi.json" in (out / "llms.txt").read_text() and "/api/v1/index.json" in (out / "llms.txt").read_text()
     index = (out / "index.html").read_text()
     assert '<link rel="service-desc" type="application/openapi+json" href="/openapi.json"' in index and "https://github.com/fideus-labs\"" in index
