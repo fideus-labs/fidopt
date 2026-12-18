@@ -260,9 +260,11 @@ def board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, st
         return method == "identity" or known(method)
     lines = {key: value for key, value in lines.items()
              if not described(key[0]) or applies(key[0], dataset)}
-    tuned = {key: {**value, "tier": 2} for key, value in lines.items() if described(key[0]) and method_info(key[0]).get("tier", 1) > 1}
-    rest = {k: {**v, **({"licence": why} if k[0] != "identity" and described(k[0]) and (why := restricted_licence(method_info(k[0]))) else {})}
-            for k, v in lines.items() if k not in tuned}
+    def licensed(key, value):  # every line of a method whose licence is not open says which, ranked or not
+        why = restricted_licence(method_info(key[0])) if key[0] != "identity" and described(key[0]) else None
+        return {**value, "licence": why} if why else value
+    tuned = {key: {**licensed(key, value), "tier": 2} for key, value in lines.items() if described(key[0]) and method_info(key[0]).get("tier", 1) > 1}
+    rest = {k: licensed(k, v) for k, v in lines.items() if k not in tuned}
     synthesis = task(descriptor(dataset)) == "synthesis"
     floorless = synthesis and not floored(rest)
     return (([] if floorless else ranked(rest, descriptor(dataset).get("unranked", ()), synthesis))

@@ -1406,20 +1406,23 @@ def test_a_method_under_a_licence_that_is_not_open_is_ranked_and_marked(monkeypa
     from fidopt import run
     rows = {"a": {"case": "a", "dice": 0.9}, "b": {"case": "b", "dice": 0.8}}
     monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {("open", "m"): rows, ("closed", "m"): rows,
-                                                                    ("other", "m"): {"a": {"case": "a", "dice": 0.5}, "b": {"case": "b", "dice": 0.4}}})
+                                                                    ("other", "m"): {"a": {"case": "a", "dice": 0.5}, "b": {"case": "b", "dice": 0.4}}, ("tuned", "m"): rows})
     monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"], "task": "registration"})
     monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
     monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
-    monkeypatch.setattr(run, "method_info", lambda method: {"licence": "CC-BY-NC-4.0" if method == "closed" else "MIT"})
+    monkeypatch.setattr(run, "method_info", lambda method: {"licence": "MIT" if method in ("open", "other") else "CC-BY-NC-4.0",
+                                                            **({"tier": 2} if method == "tuned" else {})})
     monkeypatch.setattr(run, "applies", lambda method, dataset: True)
     methods_in(monkeypatch, tmp_path)
-    for name in ("open", "closed", "other"):
+    for name in ("open", "closed", "other", "tuned"):
         (tmp_path / name).mkdir()
         (tmp_path / name / "app.json").write_text("{}")
     board = tables.board("x")
     assert sorted(k[0] for k, _ in board[:2]) == ["closed", "open"] and board[2][0][0] == "other"
     closed = dict(board)[("closed", "m")]
     assert closed["licence"] == "CC-BY-NC-4.0" and closed["rank"] == 1.5 and "licence" not in dict(board)[("open", "m")]
+    tuned = dict(board)[("tuned", "m")]  # a line of the challenge's settings, never ranked, says its licence too
+    assert tuned["licence"] == "CC-BY-NC-4.0" and tuned["tier"] == 2 and "rank" not in tuned
 
 
 def test_a_failed_case_counts_as_no_registration(monkeypatch):

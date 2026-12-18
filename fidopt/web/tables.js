@@ -262,7 +262,8 @@ function resultsTable(name) {
   const others = Object.keys(METRIC).filter(k => k !== main && k !== "sdlogj" && lines.some(l => l[k] != null));
   const top = lines.filter(l => l.rank != null), tuned = lines.filter(l => l.tier === 2);
   const older = l => l.cases === l.of;  // whole and unranked: a later run of the method holds its place
-  const rest = lines.filter(l => l.rank == null && l.tier !== 2 && l.method !== "identity" && !older(l)), reference = zero(name);
+  const placed = new Set(top.map(l => l.method));  // a whole unranked run is left out only where the method has a ranked line
+  const rest = lines.filter(l => l.rank == null && l.tier !== 2 && l.method !== "identity" && !(older(l) && placed.has(l.method))), reference = zero(name);
   const machines = [...new Set(top.map(l => l.machine))], short = m => (D.machines[m]?.title ?? m).split(/[ ,]/)[0];
   const smooth = reg ? ["sdlogj", "folds"] : [];  // a registration's regularity; a label map or an image has none
   const top3 = bestOf(top, [main, ...others, ...smooth, "seconds", "ram_mb", "vram_mb"]);
@@ -278,7 +279,7 @@ function resultsTable(name) {
   const tags = l => [
     l.cases < l.of && tag(`${l.cases}/${noun(name, l.of)}`, "warn"),
     l.tier === 2 && tag("challenge settings", "", presetOf(l.method)?.summary),
-    l.licence && tag(l.licence, "warn", "Its licence, or the licence of the data it learnt from, is not among the open ones: ranked, marked."),
+    l.licence && tag(l.licence, "warn", "Its licence, or the licence of the data it learnt from, is not among the open ones."),
     l.coverage && l.coverage[0] < l.coverage[1] && tag(`${l.coverage[0]} of ${l.coverage[1]} structures`, "", "Scored on the structures it writes; the dataset's others are left out of its score, not counted at 0."),
     l.failed && tag(`${l.failed} failed`, "bad", failTip),
     l.notes.length && tag("note", "warn", l.notes.map(n => n.note).join(" ")),
