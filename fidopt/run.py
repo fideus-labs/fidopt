@@ -42,7 +42,7 @@ import numpy as np
 import psutil
 import SimpleITK as sitk
 
-from . import __version__, fields, large, previews, published, store, truth
+from . import __version__, fields, large, previews, prompted, published, store, truth
 from .corpus import RESULTS, Case, builds, cases, descriptor, folder, label_map_flaw, results, slug, task
 
 #: The runner of each task's apps (runners/<runner>/run.sh)
@@ -112,7 +112,7 @@ def _manifest(method: str) -> Path | None:
 def methods() -> list[str]:
     """The benchmark's methods: each app that says what it is run on (``"device"``) and each of its presets, the app
     alone left out when it runs only through them (``"presets_only"``). An app of a repository that does not say it
-    (a prompted one, which the benchmark has no prompt for) is not a method."""
+    is not a method."""
     found = []
     for app, path in sorted(_apps().items()):
         said = json.loads(path.read_text())
@@ -132,7 +132,8 @@ def described(method: str) -> bool:
 
 # what an app.json says for a benchmark, beside what describes the app to konfai-apps (docs/add-method.md)
 FACTS = ("trained_on", "training_licence", "device", "source", "version", "paper", "dimensions", "anatomy", "channels", "monomodal",
-         "rigid", "max_side", "ome_zarr", "datasets", "set", "tier", "by", "presets_only")
+         "rigid", "max_side", "ome_zarr", "datasets", "set", "tier", "by", "presets_only",
+         "protocols", "corrections", "box")  # a prompted app's (prompted.py)
 
 
 def method_info(method: str) -> dict:
@@ -192,8 +193,10 @@ def applies(method: str, dataset: str) -> bool:
             and dataset not in info.get("trained_on", [])  # its weights saw this dataset's cases
             # a method that needs masks (corrField's keypoints, the lung protocols) runs where the cases have them
             and (info.get("masks") != "required" or _has_masks(dataset))
-            # a segmentation method that names what it writes runs where the truth holds one of those structures
-            and (task(data) != "segmentation" or "structures" not in info or _segments_any(info["structures"], data))
+            # a segmentation method that names what it writes runs where the truth holds one of those structures; a
+            # prompted one segments what it is prompted to, and runs where the truth has lesions to prompt
+            and (prompted.lesions(data) if info.get("protocols") else
+                 task(data) != "segmentation" or "structures" not in info or _segments_any(info["structures"], data))
             # a multi-channel image (BraTS' four MR sequences) goes to a method that names the channels it reads, all among
             # the image's, and is given those, in its order (channels()); a single image to a method that reads one at most
             and (bool(info.get("channels")) and set(info["channels"]) <= set(data["channels"]) if data.get("channels")
@@ -231,7 +234,7 @@ def command(method: str) -> tuple[list[str], dict[str, str]]:
     environment = {"FIDOPT_APP": method, "FIDOPT_APP_SET": "\n".join([*info.get("set", []), *configured().get("set", [])])}
     if info.get("tta"):  # the authors' test-time copies: konfai-apps runs none unless told (--tta)
         environment["FIDOPT_APP_TTA"] = str(int(info["tta"]))
-    return [str(RUNNER / RUNNERS[task(info)] / "run.sh")], environment
+    return [str(RUNNER / ("konfai_prompted" if info.get("protocols") else RUNNERS[task(info)]) / "run.sh")], environment
 
 
 #: What a contained run is given of the environment: the app, its settings and test-time copies, and the case's
@@ -250,7 +253,7 @@ def contained(image: str, name: str, arguments: list[str], environment: dict[str
     by FIDOPT_APP_RUNNER and FIDOPT_APP_PYTHON), and the environment of that command: no network, a read-only system, no
     capability, the app runners, the app folder and each file among the arguments mounted read-only at their own paths
     (a file or a store, never the case's folder: the truth lies beside an image), ``work`` the one place it writes."""
-    runners = sorted({str(RUNNER / runner) for runner in RUNNERS.values()})
+    runners = sorted({str(RUNNER / runner) for runner in RUNNERS.values()})  # a prompted session is not contained
     if str(Path(arguments[0]).parent) not in runners:
         raise SystemExit(f"a contained run goes through its task's app runner, not {arguments[0]}")
     files = sorted({a for a in arguments[1:] if os.path.isabs(a) and (os.path.isfile(a) or store.stored(a))})
@@ -508,7 +511,7 @@ def work_folder(machine: str, method: str, dataset: str, configuration: dict) ->
 
 
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,
-        source: Path | None = None, voxels: bool = False, scout=None, again: bool = False) -> Path:
+        source: Path | None = None, voxels: bool = False, scout=None, again: bool = False, protocol: str | None = None) -> Path:
     """Append the missing cases to results/<machine>/<method>/<dataset>.json (the method by its folder's name,
     corpus.slug), and run again a case whose row comes
     from another build of it (``built``) or another configuration (``configured``). The fields are computed (or, with
@@ -519,18 +522,23 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     also inspected by KonfAI Scout before it is discarded, through the method's app when it has one, its report
     beside the rows (scout.py), and a case without one is run again.
     With ``again``, every case asked for runs again, its row and what an interrupted run kept of it dropped: the method
-    may have changed since."""
+    may have changed since. A prompted method runs under one ``protocol`` of its own (prompted.py), its rows in
+    ``<dataset>.<protocol>.json``."""
+    if protocol not in ([None] if source or not described(method) else prompted.protocols(method) or [None]):
+        raise SystemExit(f"{method} runs under {', '.join(prompted.protocols(method)) or 'no protocol'}, not {protocol}")
+    if protocol and (scout or container()):
+        raise SystemExit(f"{method}: a prompted session is neither inspected by KonfAI Scout nor contained yet")
     if not source and not applies(method, dataset):
         raise SystemExit(f"{method} does not apply to {dataset} (its app.json names the modalities and anatomy it takes)")
     if scout:  # an inspection its runner cannot make is refused before the method runs
         from .scout import ready
         ready(method)
-    path = results() / machine / slug(method) / f"{dataset}.json"
+    path = results() / machine / slug(method) / f"{published.named(dataset, protocol)}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     # a method and machine's rows carry on from what they published: a published case is not run again
-    rows = json.loads(path.read_text()) if path.exists() else list(published.rows(dataset).get((method, machine), {}).values())
+    rows = json.loads(path.read_text()) if path.exists() else list(published.rows(dataset, protocol).get((method, machine), {}).values())
     from .tasks import TASKS, of  # here, not at the top: tasks binds this module's routes
-    task, wanted = of(descriptor(dataset)), cases(dataset, names)
+    task, wanted = prompted.task(protocol) if protocol else of(descriptor(dataset)), cases(dataset, names)
     now, configuration = {case.name: built(case) for case in wanted}, configured()
     known = described(method)
     version = method_info(method).get("version") if known else None
@@ -541,12 +549,12 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         inspected = path.with_name(f"{dataset}.scout")
         done = {r["case"] for r in rows if r["case"] in done and ("error" in r or (inspected / r["case"].replace("/", "__") / "counts.json").exists())}
     # the site shows every segmentation and synthesis it scores: a row made before its result image was is run again
-    if os.environ.get("FIDOPT_RESULT_IMAGES") and task is not TASKS["registration"] and \
+    if os.environ.get("FIDOPT_RESULT_IMAGES") and task is not TASKS["registration"] and not protocol and \
             (imaged := previews.imaged(machine, method, dataset)) is not None:
         whole = {case.name for case in wanted if not case.large}  # a large case keeps no result image
         done = {r["case"] for r in rows if r["case"] in done and ("error" in r or r["case"] not in whole or r["case"] in imaged)}
     scratch = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir()))
-    kept = scratch / "fidopt-runs" / work_folder(machine, method, dataset, configuration)
+    kept = scratch / "fidopt-runs" / work_folder(machine, method, published.named(dataset, protocol), configuration)
     pending = [case for case in wanted if case.name not in done]
     for case in pending:  # a report of an output about to be replaced is no longer this case's
         shutil.rmtree(path.with_name(f"{dataset}.scout") / case.name.replace("/", "__"), ignore_errors=True)
@@ -596,8 +604,9 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         rows = [r for r in rows if r["case"] != case.name] + [row]
         shown = {k: v for k, v in row.items() if k not in ("per_label", "labels", "spacing")}
         print(json.dumps({"method": method, "dataset": dataset, **shown}), flush=True)
-        try:  # the site's result image, where FIDOPT_RESULT_IMAGES names a folder
-            previews.result(row, case, method, dataset, machine, kept / case.slug / task.output)
+        try:  # the site's result image, where FIDOPT_RESULT_IMAGES names a folder; none yet for a protocol's
+            if not protocol:
+                previews.result(row, case, method, dataset, machine, kept / case.slug / task.output)
         except Exception as error:  # an image for the site never costs the row
             print(f"no result image for {case.name}: {error}", flush=True)
     # a row of a case not rebuilt since holds for the current truth too (a new version rebuilds the cases it changes)
@@ -607,7 +616,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     if pending or carried:
         path.write_text(json.dumps(rows, indent=1) + "\n")
     if record:  # how the rows were scored: KonfAI's resolved Evaluation.yml of the latest run, beside them
-        path.with_name(f"{dataset}.evaluation.yml").write_text(record)
+        path.with_name(f"{path.stem}.evaluation.yml").write_text(record)
     if scout and outputs:  # while the outputs exist, once the rows are written
         from .scout import inspect_outputs
         inspect_outputs(dataset, outputs, method, machine, scout, gpu)

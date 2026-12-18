@@ -136,10 +136,17 @@ def board(dataset: str, tries: dict[str, dict], pairs: list[str]) -> dict[str, d
 def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float, scout=None) -> dict:
     """The configurations on the family's development pairs, ranked; with ``scout`` (the options scout.config made) each
     one's outputs are also inspected by KonfAI Scout, the reports beside its rows (scout.py)."""
+    from .prompted import protocols
     from .run import applies, described, run  # the scorer's heavy imports, only when something runs
-    for label, configuration in tries.items():  # refused before any run, not after the configurations before it ran
-        if configuration.get("set") and not described(configuration["method"]):
-            raise SystemExit(f"{label}: {configuration['method']} is no app to take these settings: {configuration['set']}")
+    try:
+        for label, configuration in tries.items():  # refused before any run, each read with its own apps
+            _configure(configuration)
+            if protocols(configuration["method"]):  # ponytail: no prompted tuning board; add one when a prompted app is tuned
+                raise SystemExit(f"{label}: {configuration['method']} runs from prompts: tune it with fidopt run on development cases")
+            if configuration.get("set") and not described(configuration["method"]):
+                raise SystemExit(f"{label}: {configuration['method']} is no app to take these settings: {configuration['set']}")
+    finally:
+        _configure({})
     os.environ["FIDOPT_DATA"] = str(development())
     os.environ["FIDOPT_RESULTS"] = str(development() / "results")
     boards: dict[str, dict] = {}

@@ -183,7 +183,7 @@ def test_an_app_of_any_repository_is_on_the_boards_under_its_own_name(tmp_path, 
     hub(monkeypatch, tmp_path, {"ProstateMRUS": described("P", setting="same patient", modalities=["mr", "us"])},
         methods={"me/Apps:Elsewhere": {"licence": "Apache-2.0", "datasets": ["Another"]}, APP: METHOD})
     rows = {"a": {"case": "a", "tre": 4.0}, "b": {"case": "b", "tre": 4.2}}
-    monkeypatch.setattr(tables, "load", lambda dataset, cases=None: {(APP, "m"): rows, ("me/Apps:Elsewhere", "m"): rows})
+    monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {(APP, "m"): rows, ("me/Apps:Elsewhere", "m"): rows})
     monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"], "task": "registration"})
     monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
     monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
@@ -886,3 +886,24 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     said = subprocess.run(["node", "-e", script, "--", json.dumps(content)], capture_output=True, text=True)
     assert said.stdout.strip() == ("konfai-apps infer me/Apps:Lungs#fast -i fixed.nii.gz -i moving.nii.gz -i fixed_mask.nii.gz -i moving_mask.nii.gz -o out --gpu 0"
                                    " | Lung mask · fast | me--Apps--Lungs"), said.stderr
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_a_prompted_method_s_lines_are_on_its_page_and_its_dataset_s(drawn_data):
+    """A method that runs only from prompts has its lines on each protocol's board of a dataset, and on its own page
+    with its place there; the methods list counts it as ranked, and its page says no "No result yet"."""
+    content = json.loads(drawn_data)
+    content["methods"][APP] = {**METHOD, "open": True, "presets": {}}
+    content["known"][PAGE] = {"app": APP, "runs": [APP]}
+    cases = content["datasets"]["RegOpen"]["cases"]
+    content["datasets"]["RegOpen"]["prompted"] = {"box": [{"method": APP, "machine": "m", "cases": len(cases), "of": len(cases), "failed": 0,
+                                                           "rank": 1.0, "seconds": 1.0, "notes": [], "dice_auc": 3.512, "dice_first": 0.8, "dice": 0.9}]}
+    pages = site.drawn(json.dumps(content), ["dataset/RegOpen", f"method/{PAGE}", "methods"])
+    assert "From a box" in pages["dataset/RegOpen"] and "3.512" in pages["dataset/RegOpen"]
+    page = pages[f"method/{PAGE}"]
+    assert "From prompts" in page and "3.512" in page and "of 1" in page and "No result yet" not in page
+    assert "Ranked on 1 dataset" in pages["methods"] and 'Preset' not in page.split("From prompts")[1]
+    content["known"][PAGE]["runs"] = [APP, f"{APP}#fast"]  # two presets on one board: each row says which
+    content["datasets"]["RegOpen"]["prompted"]["box"].append({**content["datasets"]["RegOpen"]["prompted"]["box"][0], "method": f"{APP}#fast", "rank": 2.0})
+    page = site.drawn(json.dumps(content), [f"method/{PAGE}"])[f"method/{PAGE}"].split("From prompts")[1]
+    assert "<th>Preset</th>" in page and "<td>fast</td>" in page and "<td>Default</td>" in page

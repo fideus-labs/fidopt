@@ -45,7 +45,7 @@ def test_a_leaderboard_reads_the_rows_of_one_version(monkeypatch, tmp_path):
     info = {"cases": ["a", "b"], "truth": {"versions": [{"id": "A"}, {"id": "B"}]}}
     monkeypatch.setattr(tables, "descriptor", lambda dataset: info)
     monkeypatch.setattr(tables, "builds", lambda dataset, names: dict.fromkeys(names))
-    monkeypatch.setattr(tables.published, "rows", lambda dataset: {("m", "x"): {"a": {"case": "a"}, "b": {"case": "b", "truth": "B"}},
+    monkeypatch.setattr(tables.published, "rows", lambda dataset, protocol=None: {} if protocol else {("m", "x"): {"a": {"case": "a"}, "b": {"case": "b", "truth": "B"}},
                                                                     ("n", "x"): {"a": {"case": "a"}}})
     monkeypatch.setattr(tables, "results", lambda: tmp_path)
     assert tables.load("D") == {("m", "x"): {"b": {"case": "b", "truth": "B"}}}  # B, the newest scored; n has no row of it

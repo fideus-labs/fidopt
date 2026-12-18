@@ -51,6 +51,30 @@ second input). Output `Segmentation`.
 
 `fidopt check <method> --on <dataset> <case>` scores the method on one case, structure by structure.
 
+## Segmentation from prompts
+
+A prompted app (`PROTOCOL.md`, "Segmentation from prompts") names the protocols it takes in its `app.json`
+(`"protocols": ["box", "click"]`). Inputs `Volume` (`VOLUME`, the image), then `Prompt` (`FIDUCIALS`), and, for an app
+that corrects its last mask, `Previous` (`SEGMENTATION`, not required), which it reads from the session
+(`from_output` in its `Prediction.yml`). Output `Segmentation`: one target's mask on the image's grid.
+
+- **One session a run.** The runner (`fidopt/runners/konfai_prompted`) keeps the app open from one step to the next
+  (`KonfAIApp.session`): its model loaded once, the case's image held once, each target a case of its own from one
+  step to the next, and each output written where a click changed it. What the network makes of the image alone, it
+  keeps with `konfai.network.prompted.of_image`.
+- **The prompts** are physical points, each labelled with its kind: `box` for each of the box's two opposite corners,
+  then `positive` or `negative` for each click, in their order. `"box"` says which box the app takes of the
+  protocol's: `"volume"` (the default), the middle slice's box over the lesion's slices, or `"slice"`, on that middle
+  slice alone.
+- **Corrections.** An app that takes no corrective click says `"corrections": false`: it is given the first prompt
+  alone, and its first mask is scored at every step.
+- **Settings** may take the case's `{modality}` (`CT`, `MR`, `PET`).
+- **Failure.** An error, a missing mask or a timeout scores the step as an empty mask; an app that stops is started
+  again for the next case.
+
+`fidopt check <method> --on <dataset> <case>` runs the session of each protocol on one case and prints the Dice of
+every step.
+
 ## Synthesis
 
 Inputs `Volume` (the image of the source modality; a source of several channels is a vector image, as

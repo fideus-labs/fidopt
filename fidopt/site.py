@@ -43,6 +43,7 @@ from string import Template
 from . import SCOUT, __version__, published, tables, truth
 from .corpus import admitted, apart_reason, common, datasets, descriptor, folder, results, slug, task, tracks, unslug
 from .run import applies, method_info, methods, split
+from .prompted import PROTOCOLS, protocols
 
 ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr", "ssim", "seg_dice", "seg_hd95", "seconds", "labels_lost", "error",
        "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
@@ -193,7 +194,14 @@ def data() -> dict:
                 entry["official"] = tables.official(name, rows)
             board.append(entry)
         sets[name] = {**{k: v for k, v in info.items() if k != "source"}, "task": task(info), "admitted": admitted(name),
-                      "board": board, "applicable": [m for m in shown if applies(m, name)]}
+                      "board": board, "applicable": [m for m in shown if applies(m, name) and not protocols(m)]}
+        # the board of each protocol prompted methods ran under on it (prompted.py): their lines, never the board's
+        prompts = {p: [{"method": method, "machine": machine, **line, "notes": tables.notes(method, name)}
+                       for (method, machine), line in tables.board(name, p)
+                       if not all("error" in row for row in tables.load(name, protocol=p)[(method, machine)].values())]
+                   for p in PROTOCOLS}
+        if any(prompts.values()):
+            sets[name]["prompted"] = {p: lines for p, lines in prompts.items() if lines}
         if truth.versions(info):  # the version of the truth its leaderboard ranks
             sets[name]["truth"] = {**info["truth"], "ranked": truth.ranked(info, [row for rows in loaded.values() for row in rows.values()])}
         theirs = folder(name) / "published.json"  # what the challenge's organisers published

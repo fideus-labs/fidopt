@@ -6,10 +6,11 @@ The boards read their latest revision. Beside the tables, ``notes.json`` (the no
 A line holds the row as ``fidopt run`` wrote it (``row``, JSON) and, for readers that want no JSON, the row's main
 values as columns. ``scores/evaluations.parquet`` holds how each file of rows was scored (its ``.evaluation.yml``).
 
-What this machine ran and did not publish yet stays in ``results/<machine>/<method>/<dataset>.json``, read over the
-published rows: an agent sees its method beside the baselines without publishing anything. ``fidopt publish`` sends those
-files, and ``--drop`` removes them once the hub holds them. A folder named by $FIDOPT_RESULTS stands alone: tuning's and
-the tests' rows are never mixed with the benchmark's.
+What this machine ran and did not publish yet stays in ``results/<machine>/<method>/<dataset>.json``, and a prompted
+method's in ``<dataset>.<protocol>.json`` (prompted.py), its lines' dataset named so too, read over the published
+rows: an agent sees its method beside the baselines without publishing anything. ``fidopt publish`` sends those files,
+and ``--drop`` removes them once the hub holds them. A folder named by $FIDOPT_RESULTS stands alone: tuning's and the
+tests' rows are never mixed with the benchmark's.
 
 A contributor's rows come as a pull request (``propose``, ``fidopt publish --pr``) that adds them under
 ``submissions/<machine>/<method>/<dataset>.json``, once their method is published; a maintainer runs a few of their
@@ -37,16 +38,28 @@ UNREAD: set[str] = set()
 TASKS = ("registration", "segmentation", "synthesis")
 EVALUATIONS = "evaluations"
 #: The row's values kept as columns of a line, beside the row itself: its measures and costs, then what dates it.
-NUMBERS = ("dice", "sdice", "hd95", "tre", "sdlogj", "mae", "psnr", "ssim", "rtre", "seg_dice", "seg_hd95", "folds",
+NUMBERS = ("dice", "sdice", "dice_first", "dice_auc", "sdice_auc", "hd95", "tre", "sdlogj", "mae", "psnr", "ssim", "rtre", "seg_dice", "seg_hd95", "folds",
            "seconds", "ram_mb", "vram_mb")
 TEXTS = ("error", "date", "built", "truth")
-#: {(machine, method, dataset, case): row}
+#: {(machine, method, dataset, case): row}, a prompted method's dataset named ``<dataset>.<protocol>`` (``board``)
 Rows = dict[tuple[str, str, str, str], dict]
 
 
+def named(dataset: str, protocol: str | None) -> str:
+    """The name of a dataset's board, or of a prompted method's ``protocol`` on it: what ``board`` reads back."""
+    return f"{dataset}.{protocol}" if protocol else dataset
+
+
+def board(name: str) -> tuple[str, str | None]:
+    """The dataset and the protocol of a board's name: ``<dataset>``, or ``<dataset>.<protocol>`` for a prompted
+    method's rows (prompted.py), as their file is named. A dataset's name holds no dot."""
+    dataset, _, protocol = name.partition(".")
+    return dataset, protocol or None
+
+
 def repo(dataset: str) -> str:
-    """The repository of the dataset's scores and result images."""
-    return REPOS[descriptor(dataset).get("use", "open")]
+    """The repository of the dataset's scores and result images (``dataset`` may name a protocol's board)."""
+    return REPOS[descriptor(board(dataset)[0]).get("use", "open")]
 
 
 def kept_apart() -> bool:
@@ -156,7 +169,8 @@ def _read(path: Path, columns: list[str]) -> list[dict]:
 
 @functools.cache
 def _table(name: str) -> dict[str, dict[tuple[str, str], dict[str, str]]]:
-    """{dataset: {(method, machine): {case: the row, still JSON}}} of the task's tables. A table that cannot be read
+    """{board: {(method, machine): {case: the row, still JSON}}} of the task's tables, a board a dataset or a prompted
+    method's protocol on it (``board``). A table that cannot be read
     leaves the boards to this machine's rows, and says so: a board with a line missing must never look complete."""
     out: dict = {}
     for repository in REPOS.values():
@@ -172,17 +186,18 @@ def _table(name: str) -> dict[str, dict[tuple[str, str], dict[str, str]]]:
     return out
 
 
-def rows(dataset: str) -> dict[tuple[str, str], dict[str, dict]]:
-    """{(method, machine): {case: row}} of the dataset, as published."""
+def rows(dataset: str, protocol: str | None = None) -> dict[tuple[str, str], dict[str, dict]]:
+    """{(method, machine): {case: row}} of the dataset, as published: of the methods given no prompt, or those of a
+    prompted method's ``protocol``."""
     if kept_apart():
         return {}
-    lines = _table(task(descriptor(dataset))).get(dataset, {})
+    lines = _table(task(descriptor(dataset))).get(named(dataset, protocol), {})
     return {key: {case: json.loads(row) for case, row in cases.items()} for key, cases in lines.items()}
 
 
 def scored() -> set[str]:
     """The datasets with published rows."""
-    return set() if kept_apart() else {dataset for name in TASKS for dataset in _table(name)}
+    return set() if kept_apart() else {board(name)[0] for task_ in TASKS for name in _table(task_)}
 
 
 def _lines(found: Rows) -> dict[str, list[dict]]:
@@ -191,8 +206,8 @@ def _lines(found: Rows) -> dict[str, list[dict]]:
     for (machine, method, dataset, case), row in sorted(found.items()):
         numbers = {k: float(row[k]) if isinstance(row.get(k), (int, float)) else None for k in NUMBERS}
         texts = {k: row[k] if isinstance(row.get(k), str) else None for k in TEXTS}
-        tables[task(descriptor(dataset))].append({"machine": machine, "method": method, "dataset": dataset, "case": case,
-                                                  **numbers, **texts, "row": json.dumps(row)})
+        tables[task(descriptor(board(dataset)[0]))].append({"machine": machine, "method": method, "dataset": dataset, "case": case,
+                                                            **numbers, **texts, "row": json.dumps(row)})
     return tables
 
 
@@ -250,7 +265,7 @@ def _same(a: object, b: object) -> bool:
 
 def _refuse_stale(found: Rows) -> None:
     """Stop at a row of another build of its case than the one its dataset records: it must be run again."""
-    now = {d: builds(d, {key[3] for key in found if key[2] == d}) for d in {key[2] for key in found}}
+    now = {d: builds(board(d)[0], {key[3] for key in found if key[2] == d}) for d in {key[2] for key in found}}
     if stale := sorted(key for key, row in found.items() if now[key[2]][key[3]] not in (None, row.get("built"))):
         raise SystemExit(f"{len(stale)} rows of another build than their dataset records, {'/'.join(stale[0])} the first: "
                          "run them again (fidopt run)")
@@ -382,6 +397,7 @@ def accept(pull: str, gpu: str, timeout: float, count: int = SPOT) -> dict[str, 
     it is used, and none of it runs. Returns the revision of the scores published."""
     import random
 
+    from . import prompted
     from .corpus import datasets
     from .run import described, method_info, run, undeclared
     if refused := [k for k in ("FIDOPT_APPS",) if k in os.environ]:
@@ -402,8 +418,9 @@ def accept(pull: str, gpu: str, timeout: float, count: int = SPOT) -> dict[str, 
             if len(parts) != 3 or not NAME.fullmatch(parts[0]) or parts[0] == "none":
                 raise SystemExit(f"{path}: not {SUBMISSIONS}/<machine>/<method>/<dataset>.json")
             machine, method, name = parts[0], unslug(parts[1]), parts[2]
-            dataset = name.removesuffix(".evaluation.yml").removesuffix(".json")
-            if dataset not in datasets() or repo(dataset) != repository or not described(method) or undeclared(method):
+            dataset, protocol = board(name.removesuffix(".evaluation.yml").removesuffix(".json"))
+            if dataset not in datasets() or repo(dataset) != repository or not described(method) or undeclared(method) \
+                    or protocol not in (prompted.protocols(method) or [None]):
                 raise SystemExit(f"{path}: not a published method on a dataset of {repository}")
             target = mine / f"{author}:{machine}" / parts[1] / name
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -419,22 +436,23 @@ def accept(pull: str, gpu: str, timeout: float, count: int = SPOT) -> dict[str, 
             target.write_text(json.dumps(rows))
             # drawn where nobody can foresee it, so that no case can count on not being run again; the comment names them
             draw = random.SystemRandom().sample(sorted(r["case"] for r in rows), min(count, len(rows)))
-            sample[path] = (method, dataset, {r["case"]: r for r in rows}, draw)
+            sample[path] = (method, dataset, protocol, {r["case"]: r for r in rows}, draw)
         if not sample:
             raise SystemExit(f"{repository}#{number} holds no rows under {SUBMISSIONS}/")
         before = os.environ.get("FIDOPT_RESULTS")
         os.environ["FIDOPT_RESULTS"] = str(spot)  # the cases run again are kept apart, never published
         try:
             differ = []
-            for method, dataset, rows, draw in sample.values():
-                again = {r["case"]: r for r in json.loads(run(method, dataset, draw, gpu, "spot", timeout, again=True).read_text())}
+            for method, dataset, protocol, rows, draw in sample.values():
+                again = {r["case"]: r for r in json.loads(run(method, dataset, draw, gpu, "spot", timeout, again=True,
+                                                              protocol=protocol).read_text())}
                 differ += [f"{method} {dataset} {case}" for case in draw if not _agrees(rows[case], again.get(case, {"error": "no row"}))]
         finally:
             os.environ.pop("FIDOPT_RESULTS") if before is None else os.environ.update(FIDOPT_RESULTS=before)
         if differ:
             raise SystemExit(f"run again, {len(differ)} cases do not give their row, {differ[0]} the first: nothing published")
         sent, lines = publish(mine), sorted(p.name for p in mine.iterdir())
-    ran = "; ".join(f"{m} on {d}: {', '.join(draw)}" for m, d, _, draw in sample.values())
+    ran = "; ".join(f"{m} on {d}{f' ({p})' if p else ''}: {', '.join(draw)}" for m, d, p, _, draw in sample.values())
     _close(repository, number, f"Run again on a maintainer's machine, each case giving its row ({ran}). "
                                f"Published in {sent[repository]}, as the lines of {', '.join(lines)}.")
     return sent

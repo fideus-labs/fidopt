@@ -23,7 +23,7 @@ import SimpleITK as sitk
 from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
-from . import evaluation, fields, store
+from . import evaluation, fields, prompted, store
 from .corpus import METHOD_LICENCES, Case, apart_reason, cases, task
 from .run import command, method_info, register, undeclared
 
@@ -163,6 +163,25 @@ def check_synthesis_on(method: str, case: Case, gpu: str = "") -> bool:
     return passed
 
 
+def check_prompted_on(method: str, case: Case, gpu: str = "") -> bool:
+    """A prompted method's session on a case under each of its protocols, its six steps as a run has them: each step
+    answers with a mask, and the last mask overlaps its lesions."""
+    passed = True
+    for protocol in prompted.protocols(method):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
+            work = Path(tmp) / "work"
+            work.mkdir()
+            row, _ = prompted.produce(method, case, work, gpu or "cpu", 3600, protocol)
+            if (work / "SEG.nii.gz").exists():
+                row |= prompted.evaluate(case.dataset, {case: work / "SEG.nii.gz"}, gpu or "cpu")[0][case.name]
+        prompted.close()
+        print(f"{method} on {case.dataset}/{case.name}, {protocol}: Dice by step {row.get('dice_steps')}, {row.get('targets', 0)} lesions")
+        ok = row.get("targets", 0) > 0 and "error" not in row and "step_errors" not in row and row["dice"] > 0
+        print("OK" if ok else f"FAILED {row.get('error') or row.get('step_errors') or ''}")
+        passed &= ok
+    return passed
+
+
 def check_on(method: str, dataset: str, name: str, gpu: str = "") -> bool:
     """The method's field on a case of the corpus, scored as written and under wrong readings of it, by the benchmark's
     own evaluation, the readings as so many cases of one run: the field as written must score best, and better than
@@ -170,6 +189,8 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "") -> bool:
     case = cases(dataset, [name])[0]
     kind = task(method_info(method))
     licence(method)  # the licence first, as on a synthetic pair; a method shown apart is checked all the same
+    if prompted.protocols(method):
+        return check_prompted_on(method, case, gpu)
     if kind == "segmentation":
         return check_segmentation_on(method, case, gpu)
     if kind == "synthesis":
