@@ -561,6 +561,71 @@ function step(by) {
   if (next) openViewer(next, SETS[next].cases[by > 0 ? 0 : SETS[next].cases.length - 1], pick("look-method").value);
 }
 
+// KonfAI Edge, its elements and its engine, served here (VENDOR), loaded once a run box offers to run in the browser.
+// What a run made opens in the viewer: the image it was given, and the first image it wrote over it.
+const EDGE = "/edge/";
+let edgeLoaded = null;
+const edge = () => edgeLoaded ??= Promise.all([import(EDGE + "js/konfai-elements.js"), import(EDGE + "pkg/impact-reg.js")]).then(() => document.addEventListener("result", event => {
+  if (event.target.id === "edge-run") showEdge(event.target, event.detail).catch(error => { pick("look-row").textContent = "The viewer could not start: " + error.message; });
+  else if (event.target.matches("konfai-evaluation[for=edge-run]")) edgeScore(event.detail);
+}));
+// The evaluation's means over the structures, said above the viewer.
+async function edgeScore({files}) {
+  const name = Object.keys(files).find(file => file.endsWith("Metric_TRAIN.json"));
+  if (!name) return;
+  const means = Object.entries(JSON.parse(await files[name].text()).aggregates).filter(([key]) => !/:\d+$/.test(key));
+  pick("look-row").textContent = `Against the case's truth: ${means.map(([key, {mean}]) => `${key.split(":").at(-1)} ${mean.toFixed(3)}`).join(", ")}`;
+}
+// A case of the dataset given to the run as the files it takes, read as the viewer reads it, and its truth to the
+// evaluation: the target image of a synthesis, the labels of a segmentation on the image's grid, each structure the app
+// writes under its value in the app (METHODS' labels, its terminology), the others left out.
+async function edgeCase(button) {
+  const box = button.closest(".edge"), run = box.querySelector("#edge-run"), score = box.querySelector("konfai-evaluation");
+  const dataset = button.dataset.edgeCase, set = SETS[dataset], pair = set.cases[0], files = caseFiles(dataset, pair), hf = HF(dataset);
+  const read = (path, channels = set.channels || []) => path ? readStore(hf.corpus, path, channels) : null;
+  const file = async (image, name) => { const {url} = niftiUrl(image, name), blob = await (await fetch(url)).blob(); URL.revokeObjectURL(url); return new File([blob], name); };
+  const keys = async part => Object.keys(part.entries(await part.describe()) ?? {});
+  button.disabled = true;
+  button.textContent = "Reading the case from Hugging Face...";
+  try {
+    let [image, moving, labels] = await Promise.all([read(files.base), read(files.moving), read(set.task === "segmentation" && files.labels_fixed, [])]);
+    if (set.task === "registration") run.inputs = {Fixed: await file(image, "fixed.nii"), Moving: await file(moving, "moving.nii")};
+    else run.inputs = {[(await keys(run))[0]]: await file(set.task === "synthesis" ? moving : image, "image.nii")};
+    if (labels) {
+      const value = Object.fromEntries(Object.entries(METHODS[base(run.closest(".run").dataset.config)].labels ?? {}).map(([k, name]) => [name, +k]));
+      const to = Object.fromEntries(Object.entries(set.truth?.labels ?? {}).map(([k, name]) => [k, value[name] ?? 0]));
+      labels = {...labels, data: labels.data.map(v => to[v] ?? 0)};  // a copy: the viewer keeps the store it read
+    }
+    const truth = set.task === "synthesis" ? image : labels && await onGrid(image, labels, true), [key] = score && truth ? await keys(score) : [];
+    if (key) score.references = {[key]: await file(truth, "truth.nii")};
+    button.textContent = `${set.title}, case ${pair}`;
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = `The case could not be read: ${error.message}`;
+  }
+}
+const IMAGE = /\.(mha|mhd|nii|nii\.gz|nrrd)$/i;
+async function showEdge(element, {outputs, files}) {
+  const task = METHODS[base(element.closest(".run").dataset.config)]?.task;
+  const made = Object.values(outputs ?? {}).flat().find(path => IMAGE.test(path)), name = made && Object.keys(files).find(file => made.endsWith(`/${file}`));
+  const given = Object.values(element.inputs ?? {}).flat().find(file => IMAGE.test(file?.name ?? file));
+  const image = given && (typeof given === "string" ? {url: given, name: given.split("/").pop()} : {url: URL.createObjectURL(given), name: given.name});
+  const over = name && {url: URL.createObjectURL(files[name]), name: name.split("/").pop()};
+  look.shown++; look.labels = []; look.blind = null;
+  pick("look").classList.add("own");
+  pick("look-set").textContent = "KonfAI Edge, in this browser";
+  pick("look-title").textContent = named(element.closest(".run").dataset.config)[0];
+  for (const id of ["look-row", "look-scout", "look-key"]) pick(id).textContent = "";
+  pick("look-note").hidden = true;
+  if (!pick("look").open) { look.origin = location.hash; pick("look").showModal(); }
+  const nv = await engine();
+  clearView();
+  pick("look-blending").hidden = !image || !over || task === "segmentation";
+  nv.setSliceType(nv.sliceTypeMultiplanar);
+  const label = task === "segmentation" ? {colormap: "red", cal_min: 0.5, opacity: 0.45} : {opacity: Number(pick("look-blend").value)};
+  await nv.loadVolumes([image, over && (image ? {...over, ...label} : over)].filter(Boolean));
+}
+
 function wireViewer() {
   pick("look-method").onchange = pick("look-truth").onchange = () => show();
   pick("look-structure").onchange = () => structure();
@@ -570,7 +635,7 @@ function wireViewer() {
   pick("look-dataset").onchange = event => openViewer(event.target.value, SETS[event.target.value].cases[0]);
   pick("look-close").onclick = () => pick("look").close();
   pick("look-forget").onclick = () => { setToken(""); show(); };
-  pick("look").onclose = () => { if (!look.left) history.replaceState(null, "", look.origin || "#/"); look.left = false; look.blind = null; };
+  pick("look").onclose = () => { pick("look").classList.remove("own"); if (!look.left) history.replaceState(null, "", look.origin || "#/"); look.left = false; look.blind = null; };
   // a link of the report under the scores leads to another page: the dialog closes on it, and that address stays
   pick("look-scout").onclick = event => { if (event.target.closest("a[href^='#/']")) { look.left = true; pick("look").close(); } };
 }

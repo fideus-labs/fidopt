@@ -124,6 +124,16 @@ const scene = (name, lazy = "") => { const ref = D.known[name].app;
 // box stands first on the method's page; `over`, it is the window a card of the catalogue opens, under the method's
 // name and with a link to its page.
 const WHERE = {edge: "Browser", terminal: "Terminal", python: "Python", slicer: "3D Slicer"};
+// In the browser, for an app KonfAI Edge runs from Hugging Face (D.edge): the app, IMPACT-Reg's presets by <impact-reg>,
+// then the app's evaluation of what it made; the reader's own images, or a case of a dataset it is ranked on and that
+// case's truth (viewer.js, edge).
+const inBrowser = (method, task, repo) => { const named = Object.values(METHODS[base(method)].labels ?? {}), ranked = ORDER.filter(d => SETS[d].board.some(l => l.method === method));
+  const dataset = ranked.find(d => Object.values(SETS[d].truth?.labels ?? {}).some(n => named.includes(n))) ?? ranked[0];
+  return `<div class="to edge"><p>KonfAI Edge runs the model in this browser, and your images stay on this machine.</p>`
+    + (task === "registration" ? `<impact-reg id="edge-run" repo="${esc(repo)}" preset="${esc(method.slice(repo.length + 1))}"></impact-reg>`
+      : `<konfai-inference id="edge-run" ref="${esc(method)}"></konfai-inference><konfai-evaluation for="edge-run"></konfai-evaluation>`)
+    + (dataset ? `<button class="btn" type="button" data-edge-case="${esc(dataset)}" data-script>Use the first case of ${esc(SETS[dataset].title)}</button>` : "")
+    + `</div>`; };
 const runBox = (name, config, way = "terminal", over = false) => {
   const configs = configurations(name), [, method] = configs.find(([, m]) => m === config) ?? configs[0];
   const info = about(name), app = appOf(method), [repo, folder] = app.ref.split(":"), n = rankedSets(name);
@@ -137,8 +147,8 @@ const runBox = (name, config, way = "terminal", over = false) => {
     + (configs.length > 1 ? `<div class="picks" role="group" aria-label="Preset">${configs.map(([text, m]) => press("config", m, text)).join("")}</div>`
       + (method.includes("#") ? `<p class="small">${esc(presetOf(method).summary)}</p>` : "") : "")
     + (over ? `<h3>Where do you want to run it?</h3>` : "")
-    + `<div class="picks where" role="group" aria-label="Where to run it">${Object.entries(WHERE).map(([k, text]) => press("way", k, text, k === "edge" ? " <small>Soon</small>" : "")).join("")}</div>`
-    + (way === "edge" ? door("KonfAI Edge runs the model in this browser, and your images stay on this machine.", `https://fideus-labs.github.io/KonfAI/edge.html?app=${encodeURIComponent(app.ref)}`, "Open it in KonfAI Edge")
+    + `<div class="picks where" role="group" aria-label="Where to run it">${Object.entries(WHERE).filter(([k]) => k !== "edge" || D.edge.includes(app.ref)).map(([k, text]) => press("way", k, text)).join("")}</div>`
+    + (way === "edge" ? inBrowser(method, info.task, repo)
       : way === "slicer" ? door(`The SlicerKonfAI extension runs it in 3D Slicer, beside your images: in its panel, <b>+</b>, then <b>Add from Hugging Face…</b>, <code>${esc(repo)}</code> and <code>${esc(folder)}</code>.`,
         "https://github.com/vboussot/SlicerKonfAI#-quick-start", "Get the extension")
       : way === "python" ? copyable(`# pip install konfai-apps\n${app.python}`)

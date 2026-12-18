@@ -53,8 +53,9 @@ WEB = Path(__file__).with_name("web")
 SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "scout.js", "bench.js", "app.js")
 # The libraries the app loads and the fonts the pages are set in, served by the site itself, so that no script of another
 # host runs where a reader's Hugging Face token is kept, and no reader is known to another host: {their path on
-# cdn.jsdelivr.net: their sha256}. Each is served at its path without @ or + (served), which Cloudflare would redirect
-# to their escapes, a module's imports of the others written to match.
+# cdn.jsdelivr.net, or in web/ for KonfAI Edge's package (web/edge/, built by KonfAI Edge's web/build.sh): their
+# sha256}. Each is served at its path without @ or + (served), which Cloudflare would redirect to their escapes, a
+# module's imports of the others written to match.
 VENDOR = json.loads((WEB / "vendor.json").read_text())
 # What a page may load and run (_headers): its own scripts and the inline ones of index.html by their digest (added at
 # build), WebAssembly and eval (the codecs of the stores, built by emscripten, make their bindings with new Function), the
@@ -66,6 +67,7 @@ CSP = ("default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' {
        "connect-src 'self' data: blob: https://huggingface.co https://*.huggingface.co https://*.hf.co "
        "https://*.s3.amazonaws.com https://*.s3-accelerate.amazonaws.com; "
        "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'")
+IMPACT_REG = "VBoussot/ImpactReg"  # the presets <impact-reg> runs, as impact-reg-konfai names their repository
 SITE = "https://fidopt.io/"  # where wrangler.jsonc serves it: the addresses of the sitemap, robots.txt and llms.txt
 DOCS = "https://docs.fidopt.io/"
 # The app's pages also written plain besides each leaderboard, dataset and method, as (title, what it is).
@@ -239,7 +241,7 @@ def data() -> dict:
         "methods": described, "known": known(described),
         "machines": published.machines(),
         "screening": json.loads(common("screening.json").read_text()),
-        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "previews": {}, "scout": [],
+        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "previews": {}, "edge": [], "scout": [],
         "fidlab": fidlab()})
 
 
@@ -286,6 +288,15 @@ def previews(cards: dict, out: Path) -> dict:
                 shutil.copyfile(before, out / "thumbs" / repository / f"{picture.parent.name}.input.webp")
             found[f"{repository}:{picture.parent.name}"] = before.exists()
     return found
+
+
+def edged(cards: dict) -> list:
+    """The apps KonfAI Edge runs in the browser from Hugging Face: one whose folder holds the graph and the manifest
+    that konfai-apps bundle --onnx writes, and the presets of IMPACT_REG, which <impact-reg> runs with no graph."""
+    found = {card["app"] for card in cards.values() if card["app"].split(":")[0] == IMPACT_REG}
+    for repository, root in _read(cards, ["*/manifest.json"], "graphs"):
+        found |= {f"{repository}:{p.parent.name}" for p in root.glob("*/manifest.json") if "konfai_edge_manifest" in p.read_text()}
+    return sorted(found & {card["app"] for card in cards.values()})
 
 
 def known(methods: dict) -> dict:
@@ -388,7 +399,12 @@ def llms(content: dict, sections: list, full: bool) -> str:
 
 
 def fetched(path: str, digest: str) -> bytes:
-    """A file of cdn.jsdelivr.net checked against its digest, kept in the user's cache once fetched."""
+    """A file of VENDOR checked against its digest: one of web/ as it is, one of cdn.jsdelivr.net kept in the user's
+    cache once fetched."""
+    if not path.startswith("npm/"):
+        if hashlib.sha256(body := (WEB / path).read_bytes()).hexdigest() != digest:
+            raise SystemExit(f"{path}: not the file its digest names")
+        return body
     kept = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "fidopt" / "npm" / digest
     body = kept.read_bytes() if kept.exists() else b""
     if hashlib.sha256(body).hexdigest() != digest:  # not kept yet, or kept in part
@@ -407,8 +423,9 @@ def served(path: str) -> str:
 
 
 def vendor(out: Path) -> None:
-    """OUT/npm/: the libraries and fonts of VENDOR, a module's imports of the others to where they are served."""
-    shutil.rmtree(out / "npm", ignore_errors=True)
+    """OUT/npm/ and OUT/edge/: the libraries and fonts of VENDOR, a module's imports of the others to where they are served."""
+    for top in {path.split("/")[0] for path in VENDOR}:
+        shutil.rmtree(out / top, ignore_errors=True)
     for path, digest in VENDOR.items():
         body = fetched(path, digest)
         if path.endswith("/+esm"):
@@ -436,6 +453,7 @@ def build(out: Path, assist: str | None = None) -> Path:
             shutil.copyfile(found, out / "thumbs" / f"{name}.webp")  # its content: the cache's file is read-only, a build is run again
             content["thumbs"].append(name)
     content["previews"] = previews(content["known"], out)
+    content["edge"] = edged(content["known"])
     content["assist"] = assist  # the prompted method the host draws with on the workbench (assist.py), when it has one
     # the Hugging Face OAuth app a reader signs in with to open a correction as a pull request (web/scout.js): a client
     # id is public; without one, the page says how to open it on Hugging Face by hand

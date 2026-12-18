@@ -153,6 +153,7 @@ def method_info(method: str) -> dict:
     own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], "summary": re.sub(r"<[^>]+>", "", said.get("short_description") or ""),  # a catalogue's HTML
            "licence": said.get("license"), "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
            "structures": [x["name"] if isinstance(x, dict) else x for x in (said.get("terminology") or {}).values()],
+           "labels": {k: x["name"] if isinstance(x, dict) else x for k, x in (said.get("terminology") or {}).items()},  # by the value it writes
            "masks": "required" if ((said.get("inputs") or {}).get("FixedMask") or {}).get("required") else None}
     entry = said["presets"][preset] if preset else {}
     return {**{k: v for k, v in own.items() if v}, **{k: said[k] for k in FACTS if k in said},

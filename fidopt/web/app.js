@@ -230,8 +230,10 @@ document.addEventListener("click", event => {
   const next = document.createRange().createContextualFragment(runBox(box.dataset.method, pressed.dataset.config ?? box.dataset.config, pressed.dataset.way ?? box.dataset.way, !!box.closest("dialog"))).firstElementChild;
   next.querySelector(".scene")?.replaceWith(box.querySelector(".scene"));
   box.replaceWith(next);
+  if (next.dataset.way === "edge") edge();
   next.querySelector(`button.on[data-${key}]`).focus();
 });
+document.addEventListener("click", event => { const button = event.target.closest(".run button[data-edge-case]"); if (button) edgeCase(button); });
 document.addEventListener("input", event => { if (event.target.matches(".scene input")) event.target.parentElement.style.setProperty("--x", `${event.target.value}%`); });
 // A card of the methods' catalogue opens its method over the page: its picture and where to run it, its page a link
 // away. A click that asks for another tab goes to that page. On a card, the line over the

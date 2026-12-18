@@ -768,11 +768,13 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     (tmp_path / "held" / "Reg").mkdir(parents=True)
     (tmp_path / "held" / "Reg" / "preview.webp").write_bytes(b"RIFF")
     (tmp_path / "held" / "Reg" / "preview.webp").chmod(0o444)  # as the hub's cache keeps it
+    (tmp_path / "held" / "Reg" / "manifest.json").write_text('{"konfai_edge_manifest": 6}')  # its graph: KonfAI Edge runs it
     monkeypatch.setattr(site, "_snapshot", lambda repository, patterns: tmp_path / "held")
     monkeypatch.setattr(site, "vendor", lambda out: None)  # nor the libraries
     out = tmp_path / "site"
     site.build(out)
     assert json.loads(next(out.glob("data.*.json")).read_text())["previews"] == {"me/Apps:Reg": False}
+    assert json.loads(next(out.glob("data.*.json")).read_text())["edge"] == ["me/Apps:Reg"]
     assert (out / "thumbs/me/Apps/Reg.webp").read_bytes() == b"RIFF"
     cards = (out / "methods/index.html").read_text()  # the card of reg, of the three: the others show their name
     assert cards.count('<img src="../thumbs/me/Apps/Reg.webp"') == 2 and cards.count('class="scene none"') == 2
@@ -842,6 +844,16 @@ def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
     assert kept.read_bytes() == body
     monkeypatch.setattr(site, "VENDOR", {"npm/c@1/x.js": "0" * 64})
     monkeypatch.setattr(site.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(b"another file"))
+    with pytest.raises(SystemExit, match="digest"):
+        site.vendor(tmp_path / "out")
+    # KonfAI Edge's package, a file of web/: served as it is, checked against its digest as well
+    (tmp_path / "web/edge").mkdir(parents=True)
+    (tmp_path / "web/edge/a.js").write_bytes(b"x")
+    monkeypatch.setattr(site, "WEB", tmp_path / "web")
+    monkeypatch.setattr(site, "VENDOR", {"edge/a.js": hashlib.sha256(b"x").hexdigest()})
+    site.vendor(tmp_path / "out")
+    assert (tmp_path / "out/edge/a.js").read_bytes() == b"x"
+    (tmp_path / "web/edge/a.js").write_bytes(b"y")
     with pytest.raises(SystemExit, match="digest"):
         site.vendor(tmp_path / "out")
 

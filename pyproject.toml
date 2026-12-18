@@ -51,7 +51,7 @@ fidopt = "fidopt.cli:main"
 packages = ["fidopt", "fidopt.evaluation"]
 
 [tool.setuptools.package-data]
-fidopt = ["web/*", "runners/*/*.sh", "runners/*/*.py", "*.json"]
+fidopt = ["web/*", "web/edge/**/*", "runners/*/*.sh", "runners/*/*.py", "*.json"]
 "fidopt.evaluation" = ["*.yml"]
 
 # The development environment, locked in pixi.lock: `pixi run test`, `pixi run serve`, `pixi run docs`. Its pins are

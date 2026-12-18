@@ -356,6 +356,10 @@ dialog .eyebrow { margin-bottom: 4px; }
 dialog .controls { padding: 0 20px 12px; }
 /* a remark's whole case, blind: the images and their own controls, nothing of whose result it is */
 dialog.blind :is(label:has(#look-dataset, #look-method), #look-prev, #look-next, #look-row, #look-scout) { display: none; }
+/* KonfAI Edge's run in this browser: its elements in the site's colours; what it made, alone in the viewer */
+.run .to.edge { display: grid; align-items: stretch; }
+.run .edge :is(konfai-inference, konfai-evaluation, impact-reg) { --konfai-accent: var(--accent); --konfai-line: var(--line); }
+dialog.own :is(label:has(#look-dataset, #look-method, #look-truth), #look-prev, #look-next) { display: none; }
 .context { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 20px; }
 .context .shots-more { flex: 1 1 320px; padding-top: 9px; }
 dialog #look-note { margin: 0 20px 12px; max-width: none; padding: 10px 12px; border: 1px solid var(--warn); border-radius: 10px; color: var(--warn); font-weight: 500; }
