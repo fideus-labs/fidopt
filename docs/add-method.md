@@ -64,12 +64,12 @@ own name:
 
 | Key | What it says |
 |---|---|
-| `license` | An SPDX identifier, for the code and for the weights; where they are under different licences, both joined by `AND` (`"MIT AND Apache-2.0"`), or in words where one has none (`"Apache-2.0 (code); weights: no licence stated"`). The open ones the benchmark admits: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, CC0-1.0, Unlicense. A method under another licence (non-commercial, share-alike, copyleft, custom) can be run: its results are shown apart, ranked nowhere. A method with no licence, or whose terms forbid running it here, is not added. |
+| `license` | An SPDX identifier, for the code and for the weights; where they are under different licences, both joined by `AND` (`"MIT AND Apache-2.0"`), or in words where one has none (`"Apache-2.0 (code); weights: no licence stated"`). The open ones the benchmark admits: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, CC0-1.0, Unlicense. A method under another licence (non-commercial, share-alike, copyleft, custom) is ranked all the same, its licence marked beside its results. A method with no licence, or whose terms forbid running it here, is not added. |
 | `trained_on` | Required. The datasets on whose test cases it cannot be judged, its weights having seen them: it is never run there. `[]` says its weights saw no test case of the corpus, as for a method without weights. Without the key, `fidopt check` fails and `fidopt run` takes development cases only. |
 | `tta` | The test-time copies it is run with. |
 | `device` | Required. `"gpu"` or `"cpu"`: what it is run on. An app of the repository that does not say it is not a method of the benchmark. |
 | `source`, `version`, `paper` | The authors' code, the version of it the app runs, and what to cite. |
-| `training_licence` | The licence of the data its weights learnt from, an SPDX expression, its parts joined by `AND` (`CC-BY-NC-4.0`). Weights learnt from data that could not join the official board are shown apart, ranked nowhere. |
+| `training_licence` | The licence of the data its weights learnt from, an SPDX expression, its parts joined by `AND` (`CC-BY-NC-4.0`). Weights learnt from data that could not join the official board are ranked all the same, that licence marked beside their results. |
 | `set` | Settings the benchmark gives the app at every run, as `konfai-apps` takes them (`["masks=true"]`). `{registration}`, `{fixed_modality}` and `{moving_modality}` stand for the pair's. |
 | `modalities` | The modalities it takes (`["ct", "mr"]`); for a synthesis, its source and its target (`["mr", "ct"]`). It runs on the datasets of those. |
 | `anatomy` | The regions it is made for (`["brain"]`), where nothing else says it: it runs on the datasets of those. |

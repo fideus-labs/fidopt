@@ -59,7 +59,7 @@ const AIM = {registration: "accuracy", segmentation: "how well the outlines matc
 const FAILS = {registration: "A failed pair counts as not registered.", segmentation: "A failed case counts as an empty label map.",
                synthesis: "No image stands in for a failed case: the line is incomplete and not ranked."};
 // What keeps a line off a ranking, in a few words.
-const why = (d, l) => l.tier === 2 ? "challenge settings" : l.apart ? l.apart : l.cases < l.of ? `${l.cases} of ${noun(d, l.of)}` : "";
+const why = (d, l) => l.tier === 2 ? "challenge settings" : l.cases < l.of ? `${l.cases} of ${noun(d, l.of)}` : "";
 const notRanked = items => !items.length ? "" : `<details class="more"><summary>${items.length} method${items.length > 1 ? "s" : ""} not ranked here yet</summary>`
   + `<div class="read">${list(items)}</div></details>`;
 
@@ -260,9 +260,9 @@ const INSPECTED = `<p class="small"><b>Scout</b>, with a method's name: KonfAI S
 function resultsTable(name) {
   const set = SETS[name], lines = set.board, main = mainMetric(name), skipped = set.unranked || [], reg = set.task === "registration", word = NOUN[set.task];
   const others = Object.keys(METRIC).filter(k => k !== main && k !== "sdlogj" && lines.some(l => l[k] != null));
-  const top = lines.filter(l => l.rank != null), tuned = lines.filter(l => l.tier === 2), apart = lines.filter(l => l.apart && l.tier !== 2);
+  const top = lines.filter(l => l.rank != null), tuned = lines.filter(l => l.tier === 2);
   const older = l => l.cases === l.of;  // whole and unranked: a later run of the method holds its place
-  const rest = lines.filter(l => l.rank == null && l.tier !== 2 && !l.apart && l.method !== "identity" && !older(l)), reference = zero(name);
+  const rest = lines.filter(l => l.rank == null && l.tier !== 2 && l.method !== "identity" && !older(l)), reference = zero(name);
   const machines = [...new Set(top.map(l => l.machine))], short = m => (D.machines[m]?.title ?? m).split(/[ ,]/)[0];
   const smooth = reg ? ["sdlogj", "folds"] : [];  // a registration's regularity; a label map or an image has none
   const top3 = bestOf(top, [main, ...others, ...smooth, "seconds", "ram_mb", "vram_mb"]);
@@ -278,7 +278,7 @@ function resultsTable(name) {
   const tags = l => [
     l.cases < l.of && tag(`${l.cases}/${noun(name, l.of)}`, "warn"),
     l.tier === 2 && tag("challenge settings", "", presetOf(l.method)?.summary),
-    l.apart && tag(l.apart, "warn", "Its licence, or the licence of the data it learnt from, is not among the open ones: shown, ranked nowhere."),
+    l.licence && tag(l.licence, "warn", "Its licence, or the licence of the data it learnt from, is not among the open ones: ranked, marked."),
     l.coverage && l.coverage[0] < l.coverage[1] && tag(`${l.coverage[0]} of ${l.coverage[1]} structures`, "", "Scored on the structures it writes; the dataset's others are left out of its score, not counted at 0."),
     l.failed && tag(`${l.failed} failed`, "bad", failTip),
     l.notes.length && tag("note", "warn", l.notes.map(n => n.note).join(" ")),
@@ -309,7 +309,6 @@ function resultsTable(name) {
       + set.board.flatMap(l => l.notes.map(n => `<p class="small"><b>${esc(title(l.method))}.</b> ${esc(n.note)}</p>`)).join("")
       + `<p class="small">${legend(set.board)}</p>` + (readOn(name).length ? INSPECTED : "")) : "")
     + (tuned.length ? `<h3 style="margin-top:8px">With the settings of the challenge</h3><p class="small">Settings the challenge or the authors chose for this task: shown, not ranked.</p>${table(tuned, false)}` : "")
-    + (apart.length ? `<h3 style="margin-top:8px">Under a licence that is not open</h3><p class="small">Code or weights that are not openly licensed: shown, not ranked.</p>${table(apart, true)}` : "")
     + (rest.length ? `<details class="more"><summary>${rest.length} result${rest.length > 1 ? "s" : ""} not ranked: ${word}s still missing, or a failure on every ${word}</summary>${table(rest, true)}</details>` : "");
 }
 
@@ -324,7 +323,7 @@ function promptedTables(name) {
       + `<th class="n">Time s</th><th class="n">RAM GB</th><th class="n">GPU GB</th></tr></thead>`;
     const row = l => `<tr class="${l.rank == null ? "off" : ""}"><td class="c">${pos(place(lines, l))}${spread(l)}</td>`
       + `<td class="name">${methodLink(l.method, name, false)}${l.cases < l.of ? tag(`${l.cases}/${noun(name, l.of)}`, "warn") : ""}`
-      + `${l.apart ? tag(l.apart, "warn") : ""}${l.failed ? tag(`${l.failed} failed`, "bad") : ""}</td>`
+      + `${l.licence ? tag(l.licence, "warn") : ""}${l.failed ? tag(`${l.failed} failed`, "bad") : ""}</td>`
       + columns.map(k => `<td class="n">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
       + `<td class="n">${num(l.seconds, 0)}</td><td class="n">${l.ram_mb ? num(l.ram_mb / 1024, 1) : ""}</td><td class="n">${l.vram_mb ? num(l.vram_mb / 1024, 1) : ""}</td></tr>`;
     return `<h3 style="margin-top:8px">${esc(PROMPTS[protocol] ?? protocol)}</h3><p class="small">Each lesion segmented from its own `

@@ -131,8 +131,8 @@ LICENCES = {"CC0-1.0", "PDDL-1.0", "CC-BY-2.0", "CC-BY-2.5", "CC-BY-3.0", "CC-BY
             "CC-BY-SA-4.0", "ODbL-1.0", "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause"}
 
 
-#: The licences a method is ranked under, for its code and its weights: open, and allowing commercial use. A method
-#: under another (non-commercial, share-alike, custom) is run and shown apart, ranked nowhere.
+#: The open licences of a method's code and weights, allowing commercial use. A method under another (non-commercial,
+#: share-alike, custom) is ranked all the same, its licence marked beside its results.
 METHOD_LICENCES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "CC0-1.0", "Unlicense"}
 
 
@@ -141,8 +141,8 @@ def open_terms(spdx: str) -> bool:
     return all(part.strip() in LICENCES for part in spdx.split(" AND "))
 
 
-def apart_reason(info: dict) -> str | None:
-    """Why a method (what its app.json says, run.method_info) is shown apart, ranked nowhere, or None when it is ranked: its code and weights
+def restricted_licence(info: dict) -> str | None:
+    """The licence marked beside a method's results (what its app.json says, run.method_info), or None when it is open: its code and weights
     (``licence``, the two joined by AND where they differ) under a licence outside METHOD_LICENCES, or weights learnt
     from data (``training_licence``, an SPDX expression, its parts joined by AND) that could not join the official
     board as a dataset (LICENCES)."""

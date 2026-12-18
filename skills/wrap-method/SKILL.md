@@ -74,7 +74,7 @@ package) is **wrapped**: its own code in an environment the app makes.
    (voxels or millimetres, which axes, which grid; which label ids mean what; which units). Weights have a licence
    of their own: check it too. Code and weights under MIT, Apache-2.0, BSD, ISC, Zlib, CC0 or Unlicense: the method
    is ranked. Under another licence (non-commercial, share-alike, copyleft, custom) it can still join: `app.json`
-   declares the real licence, and its results are shown apart, ranked nowhere. With no licence, or
+   declares the real licence, and its results are ranked with that licence marked beside them. With no licence, or
    terms that forbid running it here, stop and report: the method cannot join.
 2. **Fetch the authors' code at its pin, on first use**, with the helpers of `baselines.py`: `pinned_source`
    (a git checkout at a commit), `pinned_archive` (a release archive, checked by SHA-256, binaries kept
@@ -126,5 +126,5 @@ package) is **wrapped**: its own code in an environment the app makes.
    map identical to the tool's own (Dice 1 per structure, or within the tool's own nondeterminism), a synthetic
    image identical to the tool's own. Report the numbers.
 
-Report what the app runs, its pin, its settings, its licence (ranked or shown apart), the check's output and the
+Report what the app runs, its pin, its settings, its licence (open, or marked beside its results), the check's output and the
 comparison. Do not change the contract, the helpers or the admitted licences: those are the maintainers' decisions.

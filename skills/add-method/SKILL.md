@@ -36,7 +36,7 @@ the truth: such a method is "prompted" and does not enter the boards).
    card, release, Zenodo, figshare). Under MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, CC0-1.0 or
    Unlicense (open, commercial use allowed), the method is ranked. Under another licence (CC BY-NC, CC BY-SA, CC BY,
    GPL, a custom or research licence), or trained on data released for non-commercial use, it can still be added:
-   `app.json` declares its real licence and its results are shown apart, ranked nowhere. With no licence, or terms
+   `app.json` declares its real licence, and its results are ranked with that licence marked beside them. With no licence, or terms
    that forbid running it here, stop and say why. Weights on Google Drive with no statement beside them are taken
    under the repository's licence; write that in the app's `REPORT.md`.
 2. **Training data against the test cases.** Name the datasets the weights were trained on. When one of them is in

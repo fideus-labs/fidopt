@@ -24,7 +24,7 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
 from . import evaluation, fields, prompted, store
-from .corpus import METHOD_LICENCES, Case, apart_reason, cases, task
+from .corpus import METHOD_LICENCES, Case, restricted_licence, cases, task
 from .run import command, method_info, register, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
@@ -34,10 +34,10 @@ def licence(method: str) -> bool:
     """Is the licence the method's app.json declares (``license``, an SPDX identifier) one the benchmark admits, and
     the licence of the data its weights learnt from (``training_licence``) one a dataset of the official board may carry?"""
     declared_licence = str(method_info(method).get("licence", "")).strip()
-    why = apart_reason({**method_info(method), "licence": declared_licence})
-    print(f"{method}, licence: {declared_licence or 'none declared'}; " + ("admitted" if why is None else
-          f"{why}, not among the open ones ({', '.join(sorted(METHOD_LICENCES))}): its results are shown apart, ranked nowhere"
-          if why == declared_licence else f"{why}: its results are shown apart, ranked nowhere"))
+    why = restricted_licence({**method_info(method), "licence": declared_licence})
+    print(f"{method}, licence: {declared_licence or 'none declared'}; " + ("open" if why is None else
+          f"{why}, not among the open ones ({', '.join(sorted(METHOD_LICENCES))}): ranked, its licence marked beside its results"
+          if why == declared_licence else f"{why}: ranked, that licence marked beside its results"))
     return why is None
 
 

@@ -21,7 +21,7 @@ import numpy as np
 from scipy import stats
 
 from . import published, truth
-from .corpus import admitted, apart_reason, builds, descriptor, folder, results, task, tracks, unslug
+from .corpus import admitted, restricted_licence, builds, descriptor, folder, results, task, tracks, unslug
 
 #: metric: (column title, +1 when higher is better else -1)
 METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1),
@@ -247,9 +247,9 @@ def parity(dataset: str, tolerance: float = 1e-4) -> bool:
 
 def board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, str], dict]]:
     """The dataset's lines, ranked. A line whose settings were chosen for the task (tier 2: the method's or the
-    preset's ``tier`` in its app.json) is never compared with lines run on defaults: it follows them, unranked; so does a
-    method whose licence, or the licence of the data its weights learnt from, is not an open one (corpus.apart_reason),
-    ``apart`` with the reason. The rows of a dataset a method's app.json no longer applies to (run before its scope
+    preset's ``tier`` in its app.json) is never compared with lines run on defaults: it follows them, unranked. A method
+    whose licence, or the licence of the data its weights learnt from, is not an open one is ranked with the others,
+    ``licence`` saying which (corpus.restricted_licence). The rows of a dataset a method's app.json no longer applies to (run before its scope
     was narrowed) are kept and left off the boards. A synthesis board without
     the source as given on every case ranks nothing: a method far below that floor would look like the best of the rest.
     The board of a prompted method's ``protocol`` holds the lines of the methods given its prompts, never the others'."""
@@ -261,13 +261,12 @@ def board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, st
     lines = {key: value for key, value in lines.items()
              if not described(key[0]) or applies(key[0], dataset)}
     tuned = {key: {**value, "tier": 2} for key, value in lines.items() if described(key[0]) and method_info(key[0]).get("tier", 1) > 1}
-    apart = {key: {**value, "apart": why} for key, value in lines.items()
-             if key not in tuned and key[0] != "identity" and described(key[0]) and (why := apart_reason(method_info(key[0])))}
-    rest = {k: v for k, v in lines.items() if k not in tuned and k not in apart}
+    rest = {k: {**v, **({"licence": why} if k[0] != "identity" and described(k[0]) and (why := restricted_licence(method_info(k[0]))) else {})}
+            for k, v in lines.items() if k not in tuned}
     synthesis = task(descriptor(dataset)) == "synthesis"
     floorless = synthesis and not floored(rest)
     return (([] if floorless else ranked(rest, descriptor(dataset).get("unranked", ()), synthesis))
-            + [(k, public(v)) for group in ((rest,) if floorless else ()) + (tuned, apart) for k, v in sorted(group.items())])
+            + [(k, public(v)) for group in ((rest,) if floorless else ()) + (tuned,) for k, v in sorted(group.items())])
 
 
 def floored(lines: dict) -> bool:

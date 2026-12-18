@@ -376,9 +376,10 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
   those of the lines it is tied with. Under six cases the test cannot reach 5%: every line is tied with its
   neighbours. A leaderboard of several datasets shows beside each mean place the mean of those places, low and high, in the spirit of challengeR's rank ranges (Wiesenfarth et al., 2021) without
   its bootstrap.
-- **Methods under a licence that is not open.** A method is ranked when its code and its weights are under MIT,
-  Apache-2.0, BSD, ISC, Zlib, CC0 or Unlicense. A method under another licence (non-commercial, share-alike,
-  copyleft, custom), or none declared, is run and shown after the ranked lines, under its licence, ranked nowhere.
+- **Methods under a licence that is not open.** Every method is ranked, whatever its licence. One whose code or
+  weights are under another licence than MIT, Apache-2.0, BSD, ISC, Zlib, CC0 or Unlicense (non-commercial,
+  share-alike, copyleft, custom), or none declared, or whose weights learnt from data that could not join the official
+  board, has that licence marked beside its line.
 - **A track's leaderboard** (defined in the descriptors of the datasets it ranks, `"tracks"`, the same in each)
   ranks the methods ranked on every dataset of the track by their
   mean place, a method's place on a dataset being one more than the number of lines ranked above it. There is no ranking across tracks, and a track names its task (`"task"`, registration unless it says

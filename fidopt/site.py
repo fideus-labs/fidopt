@@ -43,7 +43,7 @@ from pathlib import Path
 from string import Template
 
 from . import SCOUT, __version__, published, tables, truth
-from .corpus import admitted, apart_reason, common, datasets, descriptor, folder, results, slug, task, tracks, unslug
+from .corpus import admitted, restricted_licence, common, datasets, descriptor, folder, results, slug, task, tracks, unslug
 from .run import applies, method_info, methods, split
 from .prompted import PROTOCOLS, protocols
 
@@ -231,7 +231,7 @@ def data() -> dict:
     for method in shown:
         app, _, preset = split(method)
         info = described.setdefault(app, {**method_info(app), "presets": {}})
-        info["open"] = apart_reason(info) is None
+        info["open"] = restricted_licence(info) is None
         if preset:
             info["presets"][preset] = method_info(method)
     return finite({

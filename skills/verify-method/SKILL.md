@@ -1,6 +1,6 @@
 ---
 name: verify-method
-description: Verify a method or app before it joins fidopt, for registration, segmentation or synthesis - its licence (ranked, shown apart, or not admitted), its convention or its result on a real case with fidopt check, its pins, and whether its settings are the authors' official configuration. Use when asked to review, verify, audit, onboard or admit a method.
+description: Verify a method or app before it joins fidopt, for registration, segmentation or synthesis - its licence (open, marked, or not admitted), its convention or its result on a real case with fidopt check, its pins, and whether its settings are the authors' official configuration. Use when asked to review, verify, audit, onboard or admit a method.
 license: Apache-2.0
 ---
 
@@ -19,7 +19,7 @@ as "not admitted" with the reason.
    weights' host, to confirm the declaration is true: the LICENSE file, the package metadata, any patent or
    non-commercial clause. Code and weights under open licences: ranked. Under another licence (non-commercial,
    share-alike, copyleft such as the GPL, custom), or weights trained on data released for non-commercial use:
-   admitted, shown apart under that licence and ranked nowhere. No licence, terms that forbid running it here, or a
+   admitted and ranked, that licence marked beside its results. No licence, terms that forbid running it here, or a
    declaration the source does not back: not admitted.
 2. **Convention.** The same command then registers a synthetic pair shifted by a known amount and reads the
    field under every wrong convention (sign, component order, RAS axes, direction, spacing): the field as written
@@ -37,7 +37,7 @@ as "not admitted" with the reason.
    the results of the authors' own code on the same cases, within that code's run-to-run spread: read the numbers its
    port reported (`konfai-port` in KonfAI, "Prove it") and run one case again, held by `konfai-apps compare`. And `konfai-apps check` must say OK: every feature of the app runs.
 
-Write the verdict as: ranked, shown apart (and under which licence) or not admitted; the licence and where it is
+Write the verdict as: ranked, ranked with its licence marked (which one) or not admitted; the licence and where it is
 confirmed; the check's output lines; the pins; the settings and any departure from the official configuration; the
 comparison with the authors' own results; what remains to do. Never admit a method with no licence, terms that forbid
 running it here, or a failed convention check, and do not change the admitted licences, the contract or the check

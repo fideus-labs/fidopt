@@ -1377,11 +1377,11 @@ def test_a_method_runs_as_its_app_through_the_runner_of_its_task(monkeypatch, tm
     assert run.command("me/Apps:Flipped")[1]["FIDOPT_APP_TTA"] == "3"  # the authors' flips, which konfai-apps runs only when told
     # a preset is the app's own: konfai-apps applies its settings, the runner is given the benchmark's alone
     assert run.command("me/Apps:Mine#l2r") == ([runner("konfai_segmentation")], {"FIDOPT_APP": "me/Apps:Mine#l2r", "FIDOPT_APP_SET": "fast=true"})
-    assert corpus.apart_reason(run.method_info("me/Apps:Bare")) == "no licence declared"
-    assert corpus.apart_reason(run.method_info("me/Apps:Plain")) is None
+    assert corpus.restricted_licence(run.method_info("me/Apps:Bare")) == "no licence declared"
+    assert corpus.restricted_licence(run.method_info("me/Apps:Plain")) is None
     # a preset says what differs for it in the preset itself, its licence included; the settings it runs by are not facts
-    assert corpus.apart_reason(run.method_info("me/Apps:Mine#l2r")) is None and run.method_info("me/Apps:Mine#l2r")["set"] == ["fast=true"]
-    assert corpus.apart_reason(run.method_info("me/Apps:Mine#theirs")) == "GPL-3.0" and run.method_info("me/Apps:Mine#theirs")["tier"] == 2
+    assert corpus.restricted_licence(run.method_info("me/Apps:Mine#l2r")) is None and run.method_info("me/Apps:Mine#l2r")["set"] == ["fast=true"]
+    assert corpus.restricted_licence(run.method_info("me/Apps:Mine#theirs")) == "GPL-3.0" and run.method_info("me/Apps:Mine#theirs")["tier"] == 2
     for script in run.RUNNER.glob("*/*.sh"):  # an apostrophe in an inline program once closed its quote
         assert subprocess.run(["bash", "-n", str(script)], capture_output=True).returncode == 0, script
     monkeypatch.setenv("FIDOPT_APPS", str(tmp_path))
@@ -1389,11 +1389,11 @@ def test_a_method_runs_as_its_app_through_the_runner_of_its_task(monkeypatch, tm
 
 
 def test_weights_learnt_from_data_that_is_not_open_are_shown_apart_and_never_scored_on_that_data(monkeypatch, tmp_path):
-    from fidopt.corpus import apart_reason
-    assert apart_reason({"licence": "MIT"}) is None and apart_reason({"licence": "GPL-3.0"}) == "GPL-3.0"
-    assert apart_reason({"licence": "MIT AND Apache-2.0"}) is None and apart_reason({"licence": "MIT AND GPL-3.0"}) == "MIT AND GPL-3.0"
-    assert apart_reason({"licence": "Apache-2.0", "training_licence": "CC-BY-4.0 AND CC0-1.0"}) is None
-    assert apart_reason({"licence": "Apache-2.0", "training_licence": "CC-BY-NC-4.0"}) == "trained on CC-BY-NC-4.0 data"
+    from fidopt.corpus import restricted_licence
+    assert restricted_licence({"licence": "MIT"}) is None and restricted_licence({"licence": "GPL-3.0"}) == "GPL-3.0"
+    assert restricted_licence({"licence": "MIT AND Apache-2.0"}) is None and restricted_licence({"licence": "MIT AND GPL-3.0"}) == "MIT AND GPL-3.0"
+    assert restricted_licence({"licence": "Apache-2.0", "training_licence": "CC-BY-4.0 AND CC0-1.0"}) is None
+    assert restricted_licence({"licence": "Apache-2.0", "training_licence": "CC-BY-NC-4.0"}) == "trained on CC-BY-NC-4.0 data"
     hub(monkeypatch, tmp_path, {"Syn": {"task": "synthesis", "anatomy": "pelvis", "modalities": ["mr", "ct"]},
                                 "Reg": {"anatomy": "abdomen", "modalities": ["ct", "ct"]}},
         {"apps": {"task": "synthesis", "presets_only": True, "presets": {"seen": {"trained_on": ["Syn"]}, "unseen": {}}},
@@ -1401,8 +1401,8 @@ def test_weights_learnt_from_data_that_is_not_open_are_shown_apart_and_never_sco
     assert not run.applies("apps#seen", "Syn")  # its weights learnt from the dataset's pairs
     assert run.applies("apps#unseen", "Syn") and not run.applies("learnt", "Reg")
 
-def test_a_method_under_a_licence_that_is_not_open_is_shown_apart(monkeypatch, tmp_path):
-    """A method whose licence is not among the open ones is on the board, after the ranked lines, never ranked."""
+def test_a_method_under_a_licence_that_is_not_open_is_ranked_and_marked(monkeypatch, tmp_path):
+    """A method whose licence is not among the open ones is ranked with the others, its licence marked on its line."""
     from fidopt import run
     rows = {"a": {"case": "a", "dice": 0.9}, "b": {"case": "b", "dice": 0.8}}
     monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {("open", "m"): rows, ("closed", "m"): rows,
@@ -1417,8 +1417,9 @@ def test_a_method_under_a_licence_that_is_not_open_is_shown_apart(monkeypatch, t
         (tmp_path / name).mkdir()
         (tmp_path / name / "app.json").write_text("{}")
     board = tables.board("x")
-    assert [k[0] for k, _ in board] == ["open", "other", "closed"]
-    assert board[2][1]["apart"] == "CC-BY-NC-4.0" and "rank" not in board[2][1] and board[0][1]["rank"] == 1
+    assert sorted(k[0] for k, _ in board[:2]) == ["closed", "open"] and board[2][0][0] == "other"
+    closed = dict(board)[("closed", "m")]
+    assert closed["licence"] == "CC-BY-NC-4.0" and closed["rank"] == 1.5 and "licence" not in dict(board)[("open", "m")]
 
 
 def test_a_failed_case_counts_as_no_registration(monkeypatch):
