@@ -2,7 +2,8 @@
 
     fidopt site OUT      writes OUT/index.html, OUT/data.<hash>.json, OUT/app.<hash>.js, OUT/_headers, OUT/<route>/index.html,
                          OUT/404.html, OUT/style.css, OUT/logo.svg, OUT/logo-light.svg, OUT/logo-dark.svg, OUT/robots.txt,
-                         OUT/sitemap.xml, OUT/llms.txt, OUT/llms-full.txt, OUT/npm/<library> (VENDOR), OUT/thumbs/<dataset>.webp and OUT/thumbs/<repository>/<app>[.input].webp
+                         OUT/sitemap.xml, OUT/llms.txt, OUT/llms-full.txt, OUT/og.png, OUT/npm/<library> (VENDOR), OUT/thumbs/<dataset>.webp and OUT/thumbs/<repository>/<app>[.input].webp,
+                         and beside each page in HTML its Markdown, OUT/index.md, OUT/<route>/index.md and OUT/404.md
 
 The page is the results, the dataset and method descriptors and the machines, read from Hugging Face
 (the corpus, the apps and the scores repositories) at generation time: it is regenerated, never edited. Its sources are in web/: index.html, style.css, and the scripts in
@@ -14,8 +15,9 @@ A reader that runs no script (an agent, a crawler) gets the same pages from the 
 no script (PLAIN's, and each leaderboard, dataset and method) is also written at its route, #/dataset/NAME at
 OUT/dataset/NAME/index.html, drawn by the app's own scripts under node and set in web/page.html, its links leading to
 each other or into the app. index.html lists them where no script runs, robots.txt, sitemap.xml and llms.txt name them
-at SITE, and an address that is no file gets 404.html with the status 404 (wrangler.jsonc). A dataset's or a method's
-page carries its facts as JSON-LD, each one also in the page's words.
+at SITE, and an address that is no file gets 404.html with the status 404 (web/worker.mjs). A dataset's or a method's
+page carries its facts as JSON-LD, each one also in the page's words. Each page is also written in Markdown beside its
+HTML (as_markdown.py), which the site's Worker (web/worker.mjs) serves to a reader that asks for it, Accept: text/markdown.
 
 FidLab's published experiments come from its Hugging Face repositories, ``fideus-labs/fidlab-<task>``, each read at
 its latest revision (a repository not made yet: nothing published). Contribute lists them, #/contribute/fidlab/NAME
@@ -42,7 +44,7 @@ import urllib.request
 from pathlib import Path
 from string import Template
 
-from . import SCOUT, __version__, published, tables, truth
+from . import SCOUT, __version__, as_markdown, published, tables, truth
 from .corpus import admitted, restricted_licence, common, datasets, descriptor, folder, results, slug, task, tracks, unslug
 from .run import applies, method_info, methods, split
 from .prompted import PROTOCOLS, protocols
@@ -77,7 +79,9 @@ PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of pro
          "datasets": ("The datasets", "Every dataset of the corpus by task, kind of image, region and licence, and the public datasets looked at."),
          "methods": ("Methods", "Every method with its version, its licence and the number of datasets it is ranked on."),
          "submit": ("Submit", "A method: how it comes onto the leaderboards, as a KonfAI app, and what a result is. A dataset: what it needs to rank methods on."),
-         "about": ("About", "Why the exchange exists, the principles it holds to and who keeps it.")}
+         "about": ("About", "Why the exchange exists, the principles it holds to and who keeps it."),
+         "contact": ("Contact", "Who keeps fidopt and how to reach them: an issue, a correction, or a message to Fideus Labs."),
+         "privacy": ("Privacy", "What the site keeps of a visit: nothing but what a reader's own browser keeps, and what goes to Hugging Face.")}
 FIDLAB = [f"fideus-labs/fidlab-{t}" for t in published.TASKS]  # the repositories of FidLab's published experiments
 # what a page of one reads, and the type it reads it as (None: may be null)
 NEEDS = {"experiment": str, "published": (str, type(None)), "lever": str, "question": (str, type(None)), "datasets": list,
@@ -330,10 +334,9 @@ def described(content: dict, route: str) -> dict | None:
     return {"@context": "https://schema.org", **{k: v for k, v in facts.items() if v}, "url": f"{SITE}{route}/"}
 
 
-def plain(template: Template, content: dict, route: str, page: str, root: str, written: set) -> str:
-    """A drawn page set in web/page.html, its links from root, the folder it is written in: a route written plain
-    links to its page (#/dataset/NAME/data to dataset/NAME/#data), any other opens the app on it. Named by its own heading
-    and lede; a page that is no route of written (404.html) has no address of its own."""
+def rooted(page: str, root: str, written: set) -> str:
+    """A drawn page's links from root, the folder it is written in: a route written plain links to its page
+    (#/dataset/NAME/data to dataset/NAME/#data), any other opens the app on it."""
     def address(m):
         route, (parent, _, part) = m[1], m[1].rpartition("/")
         return (f'href="{root}{route}/"' if route in written else f'href="{root}{parent}/#{part}"' if parent in written and part in PARTS
@@ -341,21 +344,41 @@ def plain(template: Template, content: dict, route: str, page: str, root: str, w
     page = re.sub(r'href="#/([^"]*)"', address, page)
     page = page.replace('src="thumbs/', f'src="{root}thumbs/')
     # a favorite, a challenge ticked to compare and a search by name are kept by the app's script, which a plain page has not
-    page = re.sub(r'<button class="star".*?</button>|<(button|label|p|aside)\b[^>]*\bdata-script\b.*?</\1>', "", page, flags=re.S)
+    return re.sub(r'<button class="star".*?</button>|<(button|label|p|aside)\b[^>]*\bdata-script\b.*?</\1>', "", page, flags=re.S)
+
+
+def plain(template: Template, content: dict, route: str, page: str, root: str, written: set) -> str:
+    """A drawn page set in web/page.html, its links from root (rooted). Named by its own heading and lede; a page that
+    is no route of written (404.html) has no address of its own, nor Markdown beside it."""
+    page = rooted(page, root, written)
     ld, (title, what) = described(content, route), PLAIN.get(route, ("", ""))
     data = json.dumps(ld).replace("</", "<\\/")  # outside the f-string: Python 3.11 refuses a backslash in one
-    head = (f'<link rel="canonical" href="{SITE}{route}/">\n' if route in written else "") + (
+    head = (f'<link rel="canonical" href="{SITE}{route}/">\n<link rel="alternate" type="text/markdown" href="index.md">\n'
+            if route in written else "") + (
         f'<script type="application/ld+json">{data}</script>\n' if ld else "")
     return template.substitute(title=said(r"<h1>(.*?)</h1>", page) or title, description=said(r'<p class="lede">(.*?)</p>', page) or what,
                                root=root, head=head, app=f"{root}#/{route if route in written else ''}", version=content["version"],
                                generated=content["generated"], main=page)
 
 
+def plain_markdown(content: dict, route: str, page: str, written: set) -> str:
+    """A plain page in Markdown, from its address, and where its HTML and the rest are."""
+    url = f"{SITE}{route}/"
+    return (as_markdown.markdown(rooted(page, "../" * (route.count("/") + 1), written), url)
+            + f"\n---\n\nThis page in HTML: {url}. Every page: {SITE}llms.txt. fidopt {content['version']}, generated on {content['generated']}.\n")
+
+
+MISSING = (f"# Nothing here\n\nNo page of fidopt is at this address. Every page is listed in [llms.txt]({SITE}llms.txt) and "
+           f"[the sitemap]({SITE}sitemap.xml); the documentation is at {DOCS}, the home page at {SITE}.\n")
+
+
 def listed(content: dict) -> list:
     """[(heading, [(title, address, what it is)])], an address a route or a whole URL: the plain pages and the public
     ways to run a method, as index.html lists them where no script runs and llms.txt for agents."""
     run = [("konfai-apps", "https://pypi.org/project/konfai-apps/", "The command line that runs a method's KonfAI app: "
-            "`pip install konfai-apps`, then the `konfai-apps infer` command on the method's page.")]
+            "`pip install konfai-apps`, then the `konfai-apps infer` command on the method's page."),
+           ("fidopt", "https://pypi.org/project/fidopt/", "The benchmark's own command line: `pip install fidopt`, then "
+            f"`fidopt score` to score your method on a dataset's development cases ({DOCS}evaluate.html).")]
     run += [(repo, f"https://huggingface.co/{repo}", "KonfAI apps of the methods here.") for repo in repositories(content["known"])]
     docs = [("The documentation", DOCS, "How to evaluate a method, add a method or a dataset and correct a reference; the "
              "protocol, the run contract and every command."), ("Its llms.txt", f"{DOCS}llms.txt", "Every page of the documentation.")]
@@ -372,6 +395,19 @@ def summary(content: dict) -> str:
             "with the same test cases, the same scoring and the same rules for every method, classical or learned.")
 
 
+# When an agent reaches for fidopt, and how (llms.txt)
+USES = ["Which method to use for a registration, segmentation or synthesis problem: a leaderboard ranks the methods on one "
+        "task, setting, pair of modalities and region, on test cases they never saw.",
+        "How well a published method does on a dataset, with every score's method version, machine and date, and what it "
+        "is checked against.",
+        "A test set for biomedical images: each dataset's licence, its source and who made its annotations.",
+        "How to run a method at the benchmark's settings: each method's page gives the `konfai-apps infer` command of its KonfAI app.",
+        "How a method of your own compares with the published ones: `pip install fidopt`, score it on a dataset's "
+        f"development cases, then read the leaderboard ({DOCS}evaluate.html)."]
+HOW = (f"Every page is plain HTML, and Markdown for a request with `Accept: text/markdown` (or at `index.md` beside "
+       f"it). Start from a task's page, {SITE}registration/, {SITE}segmentation/ or {SITE}synthesis/, or "
+       f"{SITE}llms-full.txt, which names every leaderboard, method and dataset. The pages need no key or "
+       f"account; the data behind them is on Hugging Face, https://huggingface.co/datasets/fideus-labs/fidopt.")
 WHEN = ("Use it to find the method that does best on a kind of problem (a leaderboard ranks one task, setting, pair of "
         "modalities and region), to read a method's scores on a dataset with what they are checked against, to find a test "
         "set with its licence and who made its annotations, or to run a method at the benchmark's settings with its KonfAI app.")
@@ -394,7 +430,8 @@ def llms(content: dict, sections: list, full: bool) -> str:
     every = [("Every page", f"{SITE}llms-full.txt", "This list with each leaderboard, method and dataset, and what it is.")]
     return (f"# fidopt\n\n> {summary(content)}\n\n{WHEN} Every page below is plain HTML; {SITE} is the same data as an "
             f"interactive app. The results are a preview, generated on {content['generated']} by fidopt {content['version']}: "
-            f"they can still change.\n"
+            f"they can still change.\n\n## When to use\n\nReach for fidopt to answer:\n\n" + "".join(f"- {u}\n" for u in USES)
+            + f"\n## How to use\n\n{HOW}\n"
             + "".join(rows(h, r) for h, r in (sections if full else sections[:3])) + ("" if full else rows("Optional", every)))
 
 
@@ -488,13 +525,16 @@ def build(out: Path, assist: str | None = None) -> Path:
     for route in written:
         (out / route).mkdir(parents=True, exist_ok=True)
         (out / route / "index.html").write_text(plain(template, content, route, pages[route], "../" * (route.count("/") + 1), set(written)))
+        (out / route / "index.md").write_text(plain_markdown(content, route, pages[route], set(written)))
     (out / "404.html").write_text(plain(template, content, "missing", pages["missing"], "/", set(written)))
+    (out / "404.md").write_text(MISSING)
+    (out / "index.md").write_text(as_markdown.markdown(index(content, sections), SITE) + f"\n---\n\n{HOW}\n")
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"<url><loc>{SITE}{r}</loc><lastmod>{content['generated']}</lastmod></url>\n"
                                                for r in ["", *(f"{r}/" for r in written)]) + "</urlset>\n")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
     for name, full in (("llms.txt", False), ("llms-full.txt", True)):
         (out / name).write_text(llms(content, sections, full))
-    for name in ("style.css", "logo.svg", "logo-light.svg", "logo-dark.svg"):
+    for name in ("style.css", "logo.svg", "logo-light.svg", "logo-dark.svg", "og.png"):
         shutil.copy(WEB / name, out / name)
     return out / "index.html"

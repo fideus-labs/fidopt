@@ -368,6 +368,32 @@ const pages = {
           <p>Wrote one of these methods? Its page links to the app that runs it. If it differs from how you would run it, tell us: we want every baseline at its best.</p></div></section></div>`;
   },
 
+  contact() {
+    return banner("", "Contact", "Who keeps fidopt and how to reach them: an issue, a correction, or a message to Fideus Labs.")
+      + `<div class="wrap"><section class="two"><div><h2>A number, a dataset or a method</h2>
+          <p>A score that looks wrong, a dataset described badly, a method run otherwise than its authors would: <a href="${LINKS.code}/issues" rel="noopener">open an issue</a> on GitHub. Every number names its method version, its machine and its date, so it can be traced back and questioned in the open.</p>
+          <p>A reference that is wrong, a label, a landmark or a target: propose a correction, a pull request on the corpus on Hugging Face. A dataset's page shows its truth and how to correct it, and <a href="${DOCS("contributing")}" rel="noopener">the documentation</a> says what a correction holds.</p>
+          <p>A method or a dataset to add: <a href="#/submit">what each needs</a>, then a pull request or an issue.</p></div>
+        <div><h2>Fideus Labs</h2>
+          <p>fidopt is developed by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>.</p>
+          ${list([`Email: <a href="mailto:info@fideus.io">info@fideus.io</a>`, `Telephone: <a href="tel:+19192131134">+1 919 213 1134</a>`,
+                  "Mail: Fideus Labs, 800 Park Offices Drive, Suite 3402, Durham, NC 27713, USA"])}
+          <p>The code is on <a href="${LINKS.code}" rel="noopener">GitHub</a>, the corpus, the methods and the scores on <a href="https://huggingface.co/fideus-labs" rel="noopener">Hugging Face</a>.</p></div></section></div>`;
+  },
+
+  privacy() {
+    return banner("", "Privacy", "What the site keeps of a visit: nothing but what a reader's own browser keeps, and what goes to Hugging Face.")
+      + `<div class="wrap"><section class="two"><div><h2>What fidopt keeps</h2>
+          <p>Nothing of a visit. The site sets no cookie and runs no analytics or advertising script. Its scripts, its libraries and its fonts are its own, served by fidopt.io: no other host learns of a visit by them.</p>
+          <p>What a reader chooses is kept in their own browser: the light or dark theme, the task last opened, the favorite methods, the answers to KonfAI Scout's remarks, and a correction being drawn. Clearing the site's data in the browser forgets them.</p>
+          <p>Of these, only an answer to one of Scout's remarks leaves the browser: it is sent to fidopt.io, which keeps no record of it.</p></div>
+        <div><h2>Hugging Face</h2>
+          <p>The images a reader looks at are read from Hugging Face, which hosts the corpus and the results. A token of Hugging Face that a reader enters, or a sign-in with Hugging Face, is kept in their browser to read what that account may read and to send a correction; it goes to Hugging Face alone.</p>
+          <p>A correction sent is a pull request on Hugging Face, under the reader's account, public as every pull request there.</p>
+          <h2>The host</h2>
+          <p>fidopt.io is served by Cloudflare, which handles each request under <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">its own privacy policy</a>. <a href="https://fideus.io/privacy" rel="noopener">Fideus Labs' privacy policy</a> covers the rest. A question: <a href="#/contact">contact us</a>.</p></div></section></div>`;
+  },
+
   missing: () => banner("", "Nothing here", `<a href="#/">Back to the start.</a>`),
 };
 for (const task of Object.keys(TASKS)) pages[task] = (name, encoded, said) => taskPage(task, name, encoded, said);

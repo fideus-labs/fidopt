@@ -22,7 +22,7 @@ const [data, ...scripts] = process.argv.slice(1);
 globalThis.document = {getElementById: () => ({textContent: fs.readFileSync(data, "utf8")})};
 for (const file of scripts) vm.runInThisContext(fs.readFileSync(file, "utf8"), {filename: file});
 const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+3+ct+lung+open+name"], ["submit"],
-  ["submit", "method"], ["submit", "dataset"], ["contribute"], ["contribute", "audit"], ["about"],
+  ["submit", "method"], ["submit", "dataset"], ["contribute"], ["contribute", "audit"], ["about"], ["contact"], ["privacy"],
   ...Object.keys(TASKS).map(t => [t]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+ct+thorax+people"], ["registration", "filter", "all+cbct+thorax+all"],
   ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+mr+head+program"], [t, "filter", "all+nothing+all+all"],
     [t, "together", [...Object.keys(SETS).filter(d => SETS[d].task === t).slice(0, 3), "Nope", Object.keys(SETS)[0]].join("+")], [t, "together"]]),
@@ -956,3 +956,86 @@ def test_a_prompted_method_s_lines_are_on_its_page_and_its_dataset_s(drawn_data)
     content["datasets"]["RegOpen"]["prompted"]["box"].append({**content["datasets"]["RegOpen"]["prompted"]["box"][0], "method": f"{APP}#fast", "rank": 2.0})
     page = site.drawn(json.dumps(content), [f"method/{PAGE}"])[f"method/{PAGE}"].split("From prompts")[1]
     assert "<th>Preset</th>" in page and "<td>fast</td>" in page and "<td>Default</td>" in page
+
+
+def test_a_page_in_markdown_keeps_its_headings_lists_tables_and_links():
+    """as_markdown: a page's words, its links whole from its address, a table's head of two rows its columns alone,
+    and nothing a reader needs a script for."""
+    from fidopt.as_markdown import markdown
+    page = ('<div class="sub"><h1>Brain <span>MR</span></h1><p class="lede">One <b>test </b>set, <a href="../../dataset/X/">X</a>.</p></div>'
+            '<ul class="plain"><li>a<small>3</small></li><li><a href="#/about">About</a><a href="../">Up</a></li></ul>'
+            '<table><thead><tr><th colspan="2">Accuracy</th></tr><tr><th>Method</th><th>Dice | ↑</th></tr></thead>'
+            '<tbody><tr><td><a href="../../method/m/">m</a></td><td>0.9<br>±0.1</td></tr><tr><td colspan="2">no result</td></tr></tbody></table>'
+            '<button>Star</button><p hidden>secret</p><script>x()</script><svg viewBox="0 0 1 1"><path d="M0 0"/><circle r="1"/></svg>'
+            '<pre>fidopt score m X\n  --dev</pre>')
+    assert markdown(page, "https://fidopt.io/registration/brain/") == (
+        "# Brain MR\n\nOne **test** set, [X](https://fidopt.io/dataset/X/).\n\n"
+        "- a 3\n- [About](https://fidopt.io/registration/brain/#/about) [Up](https://fidopt.io/registration/)\n\n"
+        "| Method | Dice \\| ↑ |\n| --- | --- |\n| [m](https://fidopt.io/method/m/) | 0.9 ±0.1 |\n| no result |  |\n\n"
+        "```\nfidopt score m X\n  --dev\n```\n")
+
+
+WORKER = r"""
+const {default: worker, wantsMarkdown} = await import(process.argv[1]);
+const files = {"/index.html": "<h1>home</h1>", "/index.md": "# home", "/about/index.html": "<h1>about</h1>", "/about/index.md": "# about",
+               "/404.html": "<h1>missing</h1>", "/404.md": "# Nothing here", "/style.css": "body{}"};
+const type = path => path.endsWith(".md") ? "text/markdown" : path.endsWith(".css") ? "text/css" : "text/html";
+const ASSETS = {async fetch(request) {  // the assets as Cloudflare serves them: html_handling's auto-trailing-slash
+  const {pathname} = new URL(request.url ?? request);
+  if (pathname === "/about") return new Response(null, {status: 307, headers: {Location: "/about/"}});
+  const path = pathname.endsWith("/") ? `${pathname}index.html` : pathname === "/404" ? "/404.html" : pathname;
+  return path in files ? new Response(files[path], {headers: {"Content-Type": type(path), "X-Kept": "1"}}) : new Response("", {status: 404});
+}};
+const said = {};
+for (const [path, accept] of [["/", "text/markdown"], ["/", "text/html,*/*"], ["/", "text/markdown, text/html, */*"], ["/about/", "text/markdown"],
+                              ["/about", "text/markdown"], ["/nope", "text/markdown"], ["/nope", "text/html"], ["/style.css", "text/markdown"]]) {
+  const reply = await worker.fetch(new Request(`https://fidopt.io${path}`, {headers: {Accept: accept}}), {ASSETS});
+  said[`${path} ${accept}`] = [reply.status, reply.headers.get("Content-Type"), reply.headers.get("Vary"), reply.headers.get("X-Kept"), await reply.text()];
+}
+said.weights = ["text/markdown", "text/markdown;q=0.5, text/html", "text/html, text/markdown;q=0", "*/*", "text/*", ""].map(wantsMarkdown);
+console.log(JSON.stringify(said));
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node runs the Worker")
+def test_the_worker_serves_markdown_to_a_reader_that_asks_and_html_to_the_others():
+    """web/worker.mjs: a page's Markdown for Accept: text/markdown, its HTML otherwise, both saying they vary with
+    Accept; an address that is no file gets 404.md or 404.html with the status 404; the assets' headers are kept."""
+    run = subprocess.run(["node", "--input-type=module", "-e", WORKER, str(WEB / "worker.mjs")], capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    said = json.loads(run.stdout)
+    markdown, html = "text/markdown; charset=utf-8", "text/html"
+    assert said["/ text/markdown"] == [200, markdown, "Accept", "1", "# home"]
+    assert said["/ text/html,*/*"] == [200, html, "Accept", "1", "<h1>home</h1>"]
+    assert said["/ text/markdown, text/html, */*"][4] == "# home" and said["/about/ text/markdown"][4] == "# about"
+    assert said["/about text/markdown"][0] == 307  # to the page's address, then its Markdown
+    assert said["/nope text/markdown"] == [404, markdown, "Accept", "1", "# Nothing here"]
+    assert said["/nope text/html"] == [404, html, "Accept", "1", "<h1>missing</h1>"]
+    assert said["/style.css text/markdown"][:2] == [200, "text/css"]
+    assert said["weights"] == [True, False, False, False, False, False]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(monkeypatch, tmp_path):
+    """The home page names its publisher with a way to reach it, in JSON-LD and on the contact page; the privacy page
+    says what is kept; llms.txt says when to reach for the site and how; every page, the home page and the missing one
+    are in Markdown too; and the picture the home page shares by is written."""
+    sample_hub(monkeypatch, tmp_path / "hub")
+    monkeypatch.setattr(site, "fidlab", lambda: [])
+    monkeypatch.setattr(site, "previews", lambda methods, out: {})
+    monkeypatch.setattr(site, "vendor", lambda out: None)
+    out = tmp_path / "site"
+    index = site.build(out).read_text()
+    graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', index, re.S)[1])["@graph"]
+    org = next(node for node in graph if node["@type"] == "Organization")
+    assert org["contactPoint"]["email"] and org["address"]["@type"] == "PostalAddress"
+    assert {node["@type"] for node in graph} == {"WebSite", "Organization", "SoftwareApplication"}
+    image = re.search(r'<meta property="og:image" content="https://fidopt.io/([\w.]+)">', index)[1]
+    assert (out / image).read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    for route, words in (("contact", "info@fideus.io"), ("privacy", "no cookie"), ("about", "Fideus Labs")):
+        text = (out / route / "index.md").read_text()
+        assert words in text and len(text) > 500, route
+    llms = (out / "llms.txt").read_text()
+    assert "\n## When to use\n" in llms and "\n## How to use\n" in llms and "Accept: text/markdown" in llms
+    assert (out / "index.md").read_text().startswith("# fidopt\n") and (out / "404.md").read_text().startswith("# Nothing here")
+    assert '<link rel="alternate" type="text/markdown" href="index.md">' in (out / "datasets/index.html").read_text()

@@ -67,7 +67,8 @@ zero-field values.
 
 `pixi run serve` writes `_build/site`, one page (the scripts of `fidopt/web/` inlined), and serves it on 127.0.0.1:8090. It also writes the pages that need no script in plain HTML at their routes (`OUT/dataset/<name>/index.html`, drawn by the
 same scripts under node and set in `fidopt/web/page.html`), for agents and crawlers, with robots.txt, sitemap.xml and
-llms.txt. CI builds it as an artifact (`.github/workflows/website.yml`). A dataset's thumbnail is `<name>/thumb.webp` beside
+llms.txt, and each of them in Markdown beside it (`index.md`, `fidopt/as_markdown.py`), which the site's Worker
+(`fidopt/web/worker.mjs`, `wrangler.jsonc`) serves to a request with `Accept: text/markdown`. CI builds it as an artifact (`.github/workflows/website.yml`). A dataset's thumbnail is `<name>/thumb.webp` beside
 its descriptor; a dataset without one shows its modalities. A method's picture is its app's own, `<app>/preview.webp` in the
 app's repository, with `<app>/preview_input.webp` past the line; a method whose app has none shows its name. The
 catalogue has one card a KonfAI app, a folder that holds its `app.json`: the configurations that run one app share its

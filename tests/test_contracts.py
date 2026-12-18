@@ -2197,10 +2197,13 @@ def test_every_address_the_sitemap_names_is_a_page_the_site_writes_and_links(mon
     listed = lambda name: {u for u in re.findall(r"\]\((\S+?)\)", (out / name).read_text()) if u.startswith(site.SITE)}
     home = (out / "index.html").read_text()
     assert sitemap[0] == site.SITE and listed("llms-full.txt") == set(sitemap[1:]) and len(sitemap) > len(datasets())
-    assert listed("llms.txt") - set(sitemap) == {f"{site.SITE}llms-full.txt"} and len(listed("llms.txt")) < len(sitemap) / 2
+    # llms.txt: the plain pages and where the rest are, none of the leaderboards, methods and datasets
+    assert listed("llms.txt") == {f"{site.SITE}{route}/" for route in site.PLAIN} | {f"{site.SITE}llms-full.txt"}
     for url in sitemap[1:]:
         path = url[len(site.SITE):]
         assert (out / path / "index.html").is_file() and f'href="{path}"' in home, url
+        # and in Markdown beside it, for a reader that asks for it (web/worker.mjs), its links whole
+        assert (out / path / "index.md").read_text().startswith(("# ", "[")) and "](../" not in (out / path / "index.md").read_text(), url
         plain = (out / path / "index.html").read_text()  # no script there to keep a favorite, a tick to compare, a search by name
         assert '<button class="star"' not in plain and "data-script" not in plain, url
 

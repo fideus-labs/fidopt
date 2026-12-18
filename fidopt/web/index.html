@@ -3,19 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>fidopt</title>
+<title>fidopt: a benchmark of biomedical image registration, segmentation and synthesis</title>
 <meta name="description" content="Tune your biomedical image registration, segmentation and synthesis method, or find the very best analysis method for your datasets.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="fidopt">
+<meta property="og:title" content="fidopt: a benchmark of biomedical image registration, segmentation and synthesis">
 <meta property="og:description" content="Tune your biomedical image registration, segmentation and synthesis method, or find the very best analysis method for your datasets.">
+<meta property="og:url" content="https://fidopt.io/">
+<meta property="og:site_name" content="fidopt">
+<meta property="og:image" content="https://fidopt.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="fidopt: open leaderboards for biomedical image registration, segmentation and synthesis">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="text/markdown" href="/index.md" title="This page in Markdown">
 <script>try { const theme = localStorage.getItem("fidopt-theme"); if (theme) document.documentElement.dataset.theme = theme; } catch {}</script>
 <link rel="canonical" href="https://fidopt.io/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "fidopt", "url": "https://fidopt.io/",
-  "description": "A frictionless research exchange for biomedical image registration, segmentation and synthesis.",
-  "publisher": {"@type": "Organization", "name": "Fideus Labs"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [
+ {"@type": "WebSite", "@id": "https://fidopt.io/#website", "name": "fidopt", "url": "https://fidopt.io/", "description": "A frictionless research exchange for biomedical image registration, segmentation and synthesis.", "inLanguage": "en", "publisher": {"@id": "https://fideus.io/#organization"}},
+ {"@type": "Organization", "@id": "https://fideus.io/#organization", "name": "Fideus Labs", "url": "https://fideus.io/", "email": "info@fideus.io", "telephone": "+1-919-213-1134", "address": {"@type": "PostalAddress", "streetAddress": "800 Park Offices Drive, Suite 3402", "addressLocality": "Durham", "addressRegion": "NC", "postalCode": "27713", "addressCountry": "US"}, "contactPoint": {"@type": "ContactPoint", "contactType": "general inquiries", "email": "info@fideus.io", "telephone": "+1-919-213-1134", "url": "https://fidopt.io/contact/", "availableLanguage": "English"}, "sameAs": ["https://github.com/fideus-labs", "https://huggingface.co/fideus-labs"]},
+ {"@type": "SoftwareApplication", "name": "fidopt", "url": "https://fidopt.io/", "applicationCategory": "ScientificApplication", "operatingSystem": "Linux, macOS, Windows", "softwareHelp": {"@type": "CreativeWork", "url": "https://docs.fidopt.io/"}, "downloadUrl": "https://pypi.org/project/fidopt/", "license": "https://spdx.org/licenses/Apache-2.0.html", "description": "Tune your biomedical image registration, segmentation and synthesis method, or find the very best analysis method for your datasets.", "author": {"@id": "https://fideus.io/#organization"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "sameAs": ["https://github.com/fideus-labs/fidopt", "https://pypi.org/project/fidopt/"]}]}</script>
 <!-- the page draws at once: the data and the scripts, named by their content and kept by the browser, come after it -->
 <link rel="preload" href="__DATAFILE__" as="fetch" crossorigin>
 <link rel="preload" href="__APPFILE__" as="script">
@@ -40,7 +49,7 @@
   <nav aria-label="Leaderboards"><h2>Leaderboards</h2><a href="#/registration">Registration</a><a href="#/segmentation">Segmentation</a><a href="#/synthesis">Synthesis</a></nav>
   <nav aria-label="Corpus"><h2>Corpus</h2><a href="#/datasets">Datasets</a><a href="https://huggingface.co/datasets/fideus-labs/fidopt" rel="noopener">Hugging Face</a></nav>
   <nav aria-label="Methods"><h2>Methods</h2><a href="#/methods">All methods</a><a href="#/contribute">Contribute</a><a href="https://docs.fidopt.io/" rel="noopener">Docs</a></nav>
-  <nav aria-label="About"><h2>About</h2><a href="#/about">About</a><a href="https://docs.fidopt.io/protocol.html" rel="noopener">Protocol</a><a href="https://github.com/fideus-labs/fidopt" rel="noopener">GitHub</a><a href="llms.txt">llms.txt</a></nav>
+  <nav aria-label="About"><h2>About</h2><a href="#/about">About</a><a href="#/contact">Contact</a><a href="#/privacy">Privacy</a><a href="https://docs.fidopt.io/protocol.html" rel="noopener">Protocol</a><a href="https://github.com/fideus-labs/fidopt" rel="noopener">GitHub</a><a href="llms.txt">llms.txt</a></nav>
 </div></footer>
 <dialog id="look" aria-labelledby="look-title">
   <header>

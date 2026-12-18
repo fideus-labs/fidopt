@@ -2,9 +2,12 @@
 {
   "name": "fidopt",
   "compatibility_date": "2026-10-01",
-  // an address that is no file gets 404.html with the status 404; /dataset/NAME redirects to /dataset/NAME/, whose
-  // index.html is that page in plain HTML (html_handling's default); the app's own addresses are fragments of /
-  "assets": { "directory": "_build/site", "not_found_handling": "404-page" },
+  // the Worker serves a page in Markdown to a reader that asks for it (Accept: text/markdown), and an address that is
+  // no file 404.html, or 404.md, with the status 404; it runs first on the pages ("/", any address ending in "/"), and
+  // on what is no file. /dataset/NAME redirects to /dataset/NAME/, whose index.html is that page in plain HTML
+  // (html_handling's default); the app's own addresses are fragments of /
+  "main": "fidopt/web/worker.mjs",
+  "assets": { "directory": "_build/site", "binding": "ASSETS", "run_worker_first": ["/", "/*/"] },
   "routes": [{ "pattern": "fidopt.io", "custom_domain": true }],
   // a pull request's preview (wrangler preview) is served on workers.dev; without this it gets no address
   "preview_urls": true,
