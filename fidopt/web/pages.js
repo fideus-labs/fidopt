@@ -168,7 +168,7 @@ const pages = {
     return `<div class="band"><canvas id="grid" aria-hidden="true"></canvas><div class="wrap">
         <div class="eyebrow">${Object.values(TASKS).join(" · ")}</div>
         <h1>A frictionless research exchange for biomedical imaging</h1>
-        <p>Shared data, code that re-runs and leaderboards that stay open, in one place. Tune your method, or find the very best one for your datasets: the same images, the same scoring and the same rules for every method, classical or learned.</p>
+        <p>Massive shared data corpus, code that re-runs, and continuous open leaderboards, all in one place. Tune your method, or find the very best one for your dataset.</p>
         <div class="actions"><a class="btn primary" href="#/registration">See the leaderboards</a><a class="btn" href="#/datasets">Explore the datasets</a></div>
         <p class="meta"><a href="${LINKS.code}" rel="noopener">Code</a> · <a href="${LINKS.data}" rel="noopener">Datasets on Hugging Face</a> · <a href="${LINKS.docs}">Documentation</a> · Paper, coming</p>
       </div></div>
