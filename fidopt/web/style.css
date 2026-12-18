@@ -308,9 +308,9 @@ td.n .d { margin-left: 6px; }
 /* a problem's card is one link, to its leaderboard, and a method's to its page: the whole card answers the pointer */
 .card.linked, .method { position: relative; transition: border-color 0.15s, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
 :is(.card.linked, .method):hover { border-color: var(--faint); transform: translateY(-2px); }
-:is(.card.linked, .method) h3 a { color: var(--ink); }
-:is(.card.linked, .method) h3 a:hover { text-decoration: none; }
-:is(.card.linked, .method) h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+:is(.card.linked, .method) :is(h2, h3) a { color: var(--ink); }
+:is(.card.linked, .method) :is(h2, h3) a:hover { text-decoration: none; }
+:is(.card.linked, .method) :is(h2, h3) a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 :is(.card.linked, .method) .go { color: var(--accent); font-weight: 500; }
 .podium li b { font: 13px var(--mono); font-variant-numeric: tabular-nums; font-weight: 400; color: var(--muted); }
 .card footer { margin-top: auto; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; }
@@ -586,7 +586,7 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 #featured > .card { flex: 1; }
 @media (prefers-reduced-motion: no-preference) { #featured.turned > .card { animation: enter 0.5s both; } }
 .window .card header { padding: 20px 22px 14px; border: 0; }
-.window .card header h3 { font: 640 19px var(--display); font-stretch: 108%; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.window .card header h2 { font: 640 19px var(--display); font-stretch: 108%; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .window .card .podium { gap: 0; }
 .window .card li { padding: 8px 22px; font-size: 14px; border-top: 1px solid var(--line); }
 .window .card footer { padding: 12px 22px; }

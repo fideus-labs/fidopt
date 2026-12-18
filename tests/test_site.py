@@ -402,7 +402,7 @@ def test_the_home_window_shows_a_challenge_by_its_dataset(drawn_data):
     home = site.drawn(json.dumps(content), ["home"])["home"]
     assert '<span id="featured-name">fidopt · Shown &amp; told · official board</span>' in home
     card = home.split('<div id="featured" data-dataset="Shown">')[1].split("</article>")[0]
-    assert '<h3><a href="#/dataset/Shown">Shown &amp; told</a></h3>' in card and re.findall(r'<span class="who">([^<]+)</span>', card) == ["alpha", "beta", "pi"]
+    assert '<h2><a href="#/dataset/Shown">Shown &amp; told</a></h2>' in card and re.findall(r'<span class="who">([^<]+)</span>', card) == ["alpha", "beta", "pi"]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
@@ -989,8 +989,9 @@ def test_a_page_in_markdown_keeps_its_headings_lists_tables_and_links():
 WORKER = r"""
 const {default: worker, wantsMarkdown} = await import(process.argv[1]);
 const files = {"/index.html": "<h1>home</h1>", "/index.md": "# home", "/about/index.html": "<h1>about</h1>", "/about/index.md": "# about",
-               "/404.html": "<h1>missing</h1>", "/404.md": "# Nothing here", "/style.css": "body{}"};
-const type = path => path.endsWith(".md") ? "text/markdown" : path.endsWith(".css") ? "text/css" : "text/html";
+               "/404.html": "<h1>missing</h1>", "/404.md": "# Nothing here", "/style.css": "body{}", "/api/v1/index.json": '{"name":"fidopt API"}',
+               "/api/v1/datasets/ACDC.json": '{"name":"ACDC"}', "/api/catalog.json": '{"linkset":[]}'};
+const type = path => path.endsWith(".md") ? "text/markdown" : path.endsWith(".css") ? "text/css" : path.endsWith(".json") ? "application/json" : "text/html";
 const ASSETS = {async fetch(request) {  // the assets as Cloudflare serves them: html_handling's auto-trailing-slash
   const {pathname} = new URL(request.url ?? request);
   if (pathname === "/about") return new Response(null, {status: 307, headers: {Location: "/about/"}});
@@ -1002,6 +1003,14 @@ for (const [path, accept] of [["/", "text/markdown"], ["/", "text/html,*/*"], ["
                               ["/about", "text/markdown"], ["/nope", "text/markdown"], ["/nope", "text/html"], ["/style.css", "text/markdown"]]) {
   const reply = await worker.fetch(new Request(`https://fidopt.io${path}`, {headers: {Accept: accept}}), {ASSETS});
   said[`${path} ${accept}`] = [reply.status, reply.headers.get("Content-Type"), reply.headers.get("Vary"), reply.headers.get("X-Kept"), await reply.text()];
+}
+// the API: its files as they are, its root its index, and every error a problem details object, never a page
+for (const [method, path] of [["GET", "/api/v1/datasets/ACDC.json"], ["GET", "/api/v1/datasets/Nope.json"], ["HEAD", "/api/v1/nope"],
+                              ["POST", "/api/v1/datasets/ACDC.json"], ["DELETE", "/api/v1/index.json"], ["OPTIONS", "/api/v1/index.json"],
+                              ["GET", "/api/v1/"], ["GET", "/api"], ["GET", "/.well-known/api-catalog"], ["HEAD", "/.well-known/api-catalog"],
+                              ["POST", "/.well-known/api-catalog"]]) {
+  const reply = await worker.fetch(new Request(`https://fidopt.io${path}`, {method, headers: {Accept: "text/html"}}), {ASSETS});
+  said[`${method} ${path}`] = [reply.status, reply.headers.get("Content-Type"), reply.headers.get("Allow"), reply.headers.get("Access-Control-Allow-Origin"), await reply.text()];
 }
 said.weights = ["text/markdown", "text/markdown;q=0.5, text/html", "text/html, text/markdown;q=0", "*/*", "text/*", ""].map(wantsMarkdown);
 console.log(JSON.stringify(said));
@@ -1024,6 +1033,25 @@ def test_the_worker_serves_markdown_to_a_reader_that_asks_and_html_to_the_others
     assert said["/nope text/html"] == [404, html, "Accept", "1", "<h1>missing</h1>"]
     assert said["/style.css text/markdown"][:2] == [200, "text/css"]
     assert said["weights"] == [True, False, False, False, False, False]
+    # the API (api.py): its files as they are, its root its index; an error is a problem details object (RFC 9457)
+    assert said["GET /api/v1/datasets/ACDC.json"][:2] == [200, "application/json"] and said["GET /api/v1/datasets/ACDC.json"][4] == '{"name":"ACDC"}'
+    assert said["GET /api/v1/"][4] == said["GET /api"][4] == '{"name":"fidopt API"}'
+    problem = "application/problem+json"
+    status, kind, _, anyone, body = said["GET /api/v1/datasets/Nope.json"]
+    assert (status, kind, anyone) == (404, problem, "*")
+    body = json.loads(body)
+    assert body["status"] == 404 and body["code"] == "not_found" and body["instance"] == "/api/v1/datasets/Nope.json" and "/openapi.json" in body["hint"]
+    assert set(body) == set(site.api.SCHEMAS["Problem"]["required"])
+    assert said["HEAD /api/v1/nope"][:2] == [404, problem] and said["HEAD /api/v1/nope"][4] == ""
+    for method in ("POST", "DELETE"):
+        status, kind, allow, _, body = said[f"{method} /api/v1/{'datasets/ACDC' if method == 'POST' else 'index'}.json"]
+        assert (status, kind, allow, json.loads(body)["code"]) == (405, problem, "GET, HEAD, OPTIONS", "method_not_allowed")
+    assert said["OPTIONS /api/v1/index.json"][:4] == [204, None, "GET, HEAD, OPTIONS", "*"]
+    # the catalogue (RFC 9727) at its well-known address, in its own media type
+    catalog = site.api.CATALOG
+    assert f"const CATALOG = '{catalog}';" in (WEB / "worker.mjs").read_text()  # the Worker's, and the Python's, one media type
+    assert said["GET /.well-known/api-catalog"] == [200, catalog, None, "*", '{"linkset":[]}'] and said["HEAD /.well-known/api-catalog"][:2] == [200, catalog]
+    assert said["POST /.well-known/api-catalog"][:3] == [405, "application/problem+json", "GET, HEAD, OPTIONS"]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
@@ -1040,7 +1068,7 @@ def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(monkeyp
     graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', index, re.S)[1])["@graph"]
     org = next(node for node in graph if node["@type"] == "Organization")
     assert org["contactPoint"]["email"] and org["address"]["@type"] == "PostalAddress"
-    assert {node["@type"] for node in graph} == {"WebSite", "Organization", "SoftwareApplication"}
+    assert {node["@type"] for node in graph} == {"WebSite", "Organization", "SoftwareApplication", "WebAPI"}
     image = re.search(r'<meta property="og:image" content="https://fidopt.io/([\w.]+)">', index)[1]
     assert (out / image).read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
     for route, words in (("contact", "info@fideus.io"), ("privacy", "no cookie"), ("about", "Fideus Labs")):
@@ -1050,3 +1078,91 @@ def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(monkeyp
     assert "\n## When to use\n" in llms and "\n## How to use\n" in llms and "Accept: text/markdown" in llms
     assert (out / "index.md").read_text().startswith("# fidopt\n") and (out / "404.md").read_text().startswith("# Nothing here")
     assert '<link rel="alternate" type="text/markdown" href="index.md">' in (out / "datasets/index.html").read_text()
+
+
+def test_the_home_page_s_headings_go_down_one_level_at_a_time(monkeypatch, tmp_path):
+    """One h1, the home page's title, and no heading more than one level below the one before it, the list a reader
+    without scripts reads (noscript) included: an outline an agent can follow."""
+    sample_hub(monkeypatch, tmp_path / "hub")
+    monkeypatch.setattr(site, "fidlab", lambda: [])
+    monkeypatch.setattr(site, "previews", lambda methods, out: {})
+    monkeypatch.setattr(site, "vendor", lambda out: None)
+    main = site.build(tmp_path / "site").read_text().split('<main id="page">')[1].split("</main>")[0]
+    levels = [int(h) for h in re.findall(r"<h([1-6])\b", main)]
+    assert levels[0] == 1 and levels.count(1) == 1 and len(levels) > 5
+    assert all(b <= a + 1 for a, b in zip(levels, levels[1:])), levels
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the card")
+def test_the_home_window_s_challenge_is_a_heading_under_the_title(drawn_data, tmp_path):
+    """The challenge the home page's window shows (glance) comes right after the page's h1: its title is an h2."""
+    (tmp_path / "data.json").write_text(drawn_data)
+    script = ('const fs = require("fs"), vm = require("vm"); globalThis.document = {getElementById: () => ({textContent: fs.readFileSync(process.argv[1], "utf8")})};'
+              'for (const f of process.argv.slice(2)) vm.runInThisContext(fs.readFileSync(f, "utf8"), {filename: f});'
+              'process.stdout.write(glance(Object.keys(SETS)[0]));')
+    scripts = [str(WEB / name) for name in SCRIPTS if name != "app.js"]
+    run = subprocess.run(["node", "-e", script, str(tmp_path / "data.json"), *scripts], capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    assert run.stdout.startswith('<article class="card linked"><header><h2><a href="#/dataset/') and "<h3" not in run.stdout
+
+
+def _schema_of(spec: dict, path: str) -> dict:
+    """The JSON Schema of what GET path returns, as the OpenAPI description says, its $refs into the description."""
+    for template, item in spec["paths"].items():
+        if re.fullmatch(re.sub(r"\\{name\\}", "[^/]+", re.escape(template)), "/" + path):
+            return {"$ref": "urn:fidopt:openapi#/paths/" + template.replace("~", "~0").replace("/", "~1")
+                    + "/get/responses/200/content/application~1json/schema"}
+    raise AssertionError(f"{path}: no operation of the description")
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(monkeypatch, tmp_path):
+    """api.py: each file under api/v1/ is what its operation in openapi.json says it returns (its JSON Schema); every
+    operation has a unique operationId, a description, typed parameters and a response schema, and an error response;
+    every dataset, method and leaderboard of the pages has its file; the catalogue (RFC 9727) names the description;
+    _headers gives the catalogue its media type and lets any origin read the API; llms.txt and the pages lead to it."""
+    jsonschema = pytest.importorskip("jsonschema")
+    referencing = pytest.importorskip("referencing")
+    import referencing.jsonschema
+    sample_hub(monkeypatch, tmp_path / "hub")
+    monkeypatch.setattr(site, "fidlab", lambda: [])
+    monkeypatch.setattr(site, "previews", lambda methods, out: {})
+    monkeypatch.setattr(site, "vendor", lambda out: None)
+    out = tmp_path / "site"
+    site.build(out)
+    spec = json.loads((out / "openapi.json").read_text())
+    assert spec["openapi"] == "3.1.0" and spec["servers"] == [{"url": "https://fidopt.io"}]
+    operations = [item["get"] for item in spec["paths"].values()]
+    assert len({o["operationId"] for o in operations}) == len(operations) == len(site.api.OPERATIONS)
+    for o in operations:
+        assert o["description"] and o["summary"] and all(p["schema"]["type"] == "string" and p["required"] for p in o.get("parameters", []))
+        assert "schema" in o["responses"]["200"]["content"]["application/json"] and "application/problem+json" in o["responses"]["404"]["content"]
+    jsonschema.Draft202012Validator.check_schema({"$defs": spec["components"]["schemas"]})
+    registry = referencing.Registry().with_resource("urn:fidopt:openapi", referencing.Resource.from_contents(
+        spec, default_specification=referencing.jsonschema.DRAFT202012))
+    written = sorted(p.relative_to(out).as_posix() for p in (out / "api/v1").rglob("*.json"))
+    for path in written:
+        validator = jsonschema.Draft202012Validator(_schema_of(spec, path), registry=registry)
+        errors = [f"{list(e.absolute_path)}: {e.message}" for e in validator.iter_errors(json.loads((out / path).read_text()))]
+        assert not errors, (path, errors[:3])
+    content = json.loads(next(out.glob("data.*.json")).read_text())
+    assert set(written) == {"api/v1/index.json", "api/v1/leaderboards.json", "api/v1/datasets.json", "api/v1/methods.json",
+                            *(f"api/v1/datasets/{k}.json" for k in content["datasets"]), *(f"api/v1/methods/{k}.json" for k in content["known"]),
+                            *(f"api/v1/leaderboards/{k}.json" for k in content["tracks"])}
+    for path in written:  # every page a resource names is a page the site writes
+        body = json.loads((out / path).read_text())
+        for item in [body, *body.get("datasets", []), *body.get("methods", []), *body.get("leaderboards", [])]:
+            if isinstance(item, dict) and "url" in item:
+                route = item["url"][len(site.SITE):]
+                assert (out / route / "index.html").is_file() and (out / route / "index.md").is_file(), item["url"]
+                assert item["api"] == f"{site.SITE}{path}" if item is body else (out / item["api"][len(site.SITE):]).is_file()
+    method = json.loads((out / "api/v1/methods.json").read_text())["methods"][0]
+    results = json.loads((out / method["api"][len(site.SITE):]).read_text())["results"]
+    assert method["datasets_ranked"] == len({r["dataset"] for r in results if r["rank"] is not None})
+    catalog = json.loads((out / "api/catalog.json").read_text())["linkset"][0]  # served at /.well-known/api-catalog
+    assert catalog["service-desc"] == [{"href": f"{site.SITE}openapi.json", "type": "application/openapi+json"}] and catalog["service-doc"]
+    headers = (out / "_headers").read_text()
+    assert "/api/v1/*\n  Access-Control-Allow-Origin: *" in headers and 'rel="api-catalog"' in headers
+    assert f"{site.SITE}openapi.json" in (out / "llms.txt").read_text() and "/api/v1/index.json" in (out / "llms.txt").read_text()
+    index = (out / "index.html").read_text()
+    assert '<link rel="service-desc" type="application/openapi+json" href="/openapi.json"' in index and "https://github.com/fideus-labs\"" in index
