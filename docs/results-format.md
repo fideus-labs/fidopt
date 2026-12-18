@@ -54,6 +54,13 @@ levels made by the most frequent label for a label map and by the mean for an im
 needs, as it does a corpus image, and can go down to the full resolution: a super-resolution result is judged on the
 detail a reduced copy would lose. Kept whole, these results can also be scored again without running the method.
 
+## Segmentation from prompts
+
+A prompted method's result under one of its protocols (PROTOCOL.md) is under its board's name, as its rows name it:
+`<machine>/<method>/<dataset>.<protocol>/<case>/labels.ome.zarr`, the folder of its scores' repository being that of
+the dataset. It is the mask of the method's last step, each lesion it was given at its structure's label as the truth
+holds it, the lesions it was not given at 0.
+
 ## Registration: the field, as an OME-NGFF RFC-5 transform
 
 `field.ome.zarr` holds the method's field as a `displacements` transform of

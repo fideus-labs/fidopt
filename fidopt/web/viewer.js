@@ -323,10 +323,22 @@ const onGrid = (grid, image, nearest) => sameGrid(grid, image) ? image : inWorke
 // when every level is the one the former stage drew (``drawn``). The first stage also asks for the finest levels at
 // once, while the coarser ones are read and drawn: the bandwidth, not the stages one after the other, sets when the
 // full resolution is on screen.
+// A choice of the viewer: a method of the dataset's board, or its line on a board of prompts, `<method>~<protocol>`.
+const chosen = value => { const [method, protocol] = value.split("~"); return {method, protocol}; };
+function lineIn(dataset, value) {
+  const {method, protocol} = chosen(value);
+  if (!protocol) return lineOf(dataset, method);
+  const lines = (SETS[dataset].prompted?.[protocol] ?? []).filter(line => line.method === method);
+  return lines.find(line => line.rank != null) || lines[0];
+}
+const choiceTitle = value => { const {method, protocol} = chosen(value);
+  return protocol ? `${title(method)} · ${(PROMPTS[protocol] ?? protocol).toLowerCase()}` : title(method); };
+
 async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "") {
   const set = SETS[dataset], files = caseFiles(dataset, pair), channels = set.channels || [], hf = HF(dataset);
   const read = (base, path, ch) => path ? readStore(base, path, ch, stage) : null;
-  const line = lineOf(dataset, method), row = line?.rows[pair], stem = row?.built && `${line.machine}/${methodSlug(method)}/${dataset}/${pair.replaceAll("/", "__")}/`;
+  const line = lineIn(dataset, method), row = line?.rows[pair], {method: app, protocol} = chosen(method);
+  const stem = row?.built && `${line.machine}/${methodSlug(app)}/${protocol ? `${dataset}.${protocol}` : dataset}/${pair.replaceAll("/", "__")}/`;
   const stored = !before && stem && set.task !== "registration" ? `${stem}${set.task === "segmentation" ? "labels" : "image"}.ome.zarr` : null;
   const fieldPath = !before && stem && set.task === "registration" && files.moving ? `${stem}field.ome.zarr` : null;
   const sides = on ? (before ? ["fixed", "moving"] : ["fixed"]) : [];
@@ -386,7 +398,7 @@ function askToken(message) {
 
 // The scores of the chosen method on this pair, each with its change against no registration.
 function scores(dataset, pair, method) {
-  const result = lineOf(dataset, method)?.rows[pair], reference = zero(dataset)?.rows[pair];
+  const result = lineIn(dataset, method)?.rows[pair], reference = zero(dataset)?.rows[pair];
   if (!result) return "";
   if (result.error) return `${tag("failed", "bad")} ${esc(result.error)}`;
   return Object.keys(METRIC).filter(k => result[k] != null).map(k => {
@@ -408,7 +420,7 @@ function wrote(dataset, pair, method) {
 
 // What the viewer calls the images of each task: the image under everything, the one shown over it before any method,
 // a method's result, and the two label maps it draws.
-const by = method => look.blind ? "the method" : title(method);
+const by = method => look.blind ? "the method" : choiceTitle(method);
 const WORDS = {
   registration: {base: "fixed image", before: "moving image, before registration", after: m => `moving image, registered by ${by(m)}`,
                  truth: "fixed image", other: "moving image", carried: m => `moving image, carried by ${by(m)}`},
@@ -542,9 +554,10 @@ function openViewer(dataset, pair, method = "identity") {
   if (!pick("look-dataset").options.length)
     pick("look-dataset").innerHTML = ORDER.map(d => `<option value="${esc(d)}">${esc(SETS[d].title)}</option>`).join("");
   pick("look-dataset").value = dataset;
-  const methods = [...new Set(set.board.map(l => l.method))].filter(m => m !== "identity");
+  const methods = [...new Set(set.board.map(l => l.method))].filter(m => m !== "identity")
+    .concat(Object.entries(set.prompted ?? {}).flatMap(([protocol, lines]) => [...new Set(lines.map(l => `${l.method}~${protocol}`))]));
   pick("look-method").innerHTML = `<option value="identity">${esc(title("identity", dataset))}</option>`
-    + methods.map(m => `<option value="${esc(m)}">${esc(title(m))}</option>`).join("");
+    + methods.map(m => `<option value="${esc(m)}">${esc(choiceTitle(m))}</option>`).join("");
   pick("look-method").value = methods.find(m => methodSlug(m) === methodSlug(method)) ?? "identity";  // named as a link or as an address names it
   if (!pick("look").open) {
     look.origin = location.hash.replace(/\/view\/.*$/, "");  // the page under the dialog, given back when it closes

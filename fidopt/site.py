@@ -51,6 +51,7 @@ from .prompted import PROTOCOLS, protocols
 
 ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr", "ssim", "seg_dice", "seg_hd95", "seconds", "labels_lost", "error",
        "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
+PROMPTED = ("dice_first", "dice_auc", "sdice_auc")  # a prompted row's own measures (prompted.py)
 WEB = Path(__file__).with_name("web")
 SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "scout.js", "bench.js", "app.js")
 # The libraries the app loads and the fonts the pages are set in, served by the site itself, so that no script of another
@@ -219,10 +220,13 @@ def data() -> dict:
         sets[name] = {**{k: v for k, v in info.items() if k != "source"}, "task": task(info), "admitted": admitted(name),
                       "board": board, "applicable": [m for m in shown if applies(m, name) and not protocols(m)]}
         # the board of each protocol prompted methods ran under on it (prompted.py): their lines, never the board's
-        prompts = {p: [{"method": method, "machine": machine, **line, "notes": tables.notes(method, name)}
-                       for (method, machine), line in tables.board(name, p)
-                       if not all("error" in row for row in tables.load(name, protocol=p)[(method, machine)].values())]
-                   for p in PROTOCOLS}
+        prompts = {}
+        for p in PROTOCOLS:  # each line with its cases' rows, as a board's: the viewer draws their result images
+            ran = tables.load(name, protocol=p)
+            prompts[p] = [{"method": method, "machine": machine, **line, "notes": tables.notes(method, name),
+                           "rows": {case: {k: row[k] for k in (*ROW, *PROMPTED) if k in row} for case, row in ran[(method, machine)].items()}}
+                          for (method, machine), line in tables.board(name, p)
+                          if not all("error" in row for row in ran[(method, machine)].values())]
         if any(prompts.values()):
             sets[name]["prompted"] = {p: lines for p, lines in prompts.items() if lines}
         if truth.versions(info):  # the version of the truth its leaderboard ranks

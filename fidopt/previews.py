@@ -19,7 +19,7 @@ UNITS = {"mm": "millimeter", "m": "meter", "µm": "micrometer", "nm": "nanometer
 
 def result(row: dict, case: Case, method: str, dataset: str, machine: str, output: Path) -> None:
     """The row's result image, <FIDOPT_RESULT_IMAGES>/<machine>/<method>/<dataset>/<case>/ (the method by its folder's
-    name, corpus.slug), when the row has no error:
+    name, corpus.slug; a prompted method's dataset by its board's name, published.named), when the row has no error:
     the field at most 128 samples a side (512 in 2D); a label map or a synthetic image whole, as a multiscale store like
     the corpus's, the viewer reading the level it needs."""
     root = os.environ.get("FIDOPT_RESULT_IMAGES")

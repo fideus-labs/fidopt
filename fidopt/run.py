@@ -605,9 +605,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         rows = [r for r in rows if r["case"] != case.name] + [row]
         shown = {k: v for k, v in row.items() if k not in ("per_label", "labels", "spacing")}
         print(json.dumps({"method": method, "dataset": dataset, **shown}), flush=True)
-        try:  # the site's result image, where FIDOPT_RESULT_IMAGES names a folder; none yet for a protocol's
-            if not protocol:
-                previews.result(row, case, method, dataset, machine, kept / case.slug / task.output)
+        try:  # the site's result image, where FIDOPT_RESULT_IMAGES names a folder, a protocol's under its board's name
+            previews.result(row, case, method, published.named(dataset, protocol), machine, kept / case.slug / task.output)
         except Exception as error:  # an image for the site never costs the row
             print(f"no result image for {case.name}: {error}", flush=True)
     # a row of a case not rebuilt since holds for the current truth too (a new version rebuilds the cases it changes)
