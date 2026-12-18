@@ -62,8 +62,8 @@ keeps it the same for everyone.
   metric.
 - **Baselines at their best.** Each baseline is a KonfAI app at a pinned version, held to its authors' own results and
   compared line by line with its official configuration. Authors are invited to check how their method runs.
-- **A test apart, an open development set.** Development cases come with their truth, to iterate on as often as you
-  like. The test cases and their truth are published with the corpus, as most providers publish theirs: keeping a
+- **A test apart, an open development set.** Development cases come with their ground truth, to iterate on as often as you
+  like. The test cases and their ground truth are published with the corpus, as most providers publish theirs: keeping a
   method off the test cases is, as on any public dataset, its authors' part.
 - **Every number traceable, everything in the open.** A result records the method version, the corpus checksums,
   the machine and the date; the protocol and the evaluation code are in this repository, each dataset's recipe beside
@@ -127,7 +127,7 @@ resampled. Sources with a single subject are kept as
 The corpus lives on Hugging Face, one repository a licence, never mixed: the datasets open to commercial use in
 [fideus-labs/fidopt](https://huggingface.co/datasets/fideus-labs/fidopt), those for non-commercial research in
 `fideus-labs/fidopt-restrictive`. Each dataset is a folder there: its descriptor, its licence (`LICENSE.md`), its
-`prepare.py`, its checksums and its thumbnail, and its built cases, development and test, their truth included, to
+`prepare.py`, its checksums and its thumbnail, and its built cases, development and test, their ground truth included, to
 download or to build again from the original downloads with `fidopt build`. Each dataset keeps its own licence: the
 official board ranks the datasets open to commercial use, the research board every dataset. Tracks outside biomedical
 imaging (scenes, plants) are kept as generic 2D registration problems and ranked apart. The datasets, track by track,

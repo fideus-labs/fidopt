@@ -12,11 +12,11 @@ pair (source and target). Each case has a ground truth. A dataset also names dev
 scored. Training data is not part of the benchmark. CT is in Hounsfield units, masks are binary on their image's grid, and landmarks are `x,y,z` in
 millimetres in the world (ITK, LPS) frame.
 
-**The truth's versions.** A truth changes: a correction the corpus accepts, a dataset seeded with its leaders' results
-or with annotations that readers audit. Each published state of a dataset's truth is a version, named by a UUIDv7
+**The ground truth's versions.** A ground truth changes: a correction the corpus accepts, a dataset seeded with its leaders' results
+or with annotations that readers audit. Each published state of a dataset's ground truth is a version, named by a UUIDv7
 (RFC 9562: unique, and in the order it was made), listed in `dataset.json` under `truth.versions`, oldest first, each
 with its date, what changed and the correction pull requests it takes; the last is the current one (`fidopt truth
-DATASET --what ...` adds one, in the commit that records the new truth's checksums). A truth listed with no version has
+DATASET --what ...` adds one, in the commit that records the new ground truth's checksums). A ground truth listed with no version has
 one, its first state: the provider's release. A new version changes the build of the cases it corrects, which are run
 again; a row of a case it left as it was holds for it too, and the next run says so.
 
@@ -53,7 +53,7 @@ downsampled block by block, their axes the world axes.
 **The split.** A dataset's test cases are 10% of its independent subjects, at least 10 and at most 30, drawn by
 sorting the eligible cases on `sha256("<seed>:<dataset>:<case>")` and taking the first ones from each stratum in
 proportion (`"draw"` in the descriptor; `fidopt draw` reproduces it). When the provider releases a test split with its
-truth, that split is taken whole, even past 30 (a challenge's validation pairs, for one). The
+ground truth, that split is taken whole, even past 30 (a challenge's validation pairs, for one). The
 development cases are 10% of what is left, 10 to 30: the last ones of the same seeded order, or the provider's
 training split. Cases left out of a pool are named in the draw's `held_out`, so the draw stays reproducible. A dataset
 whose split grew kept the cases drawn first. A dataset whose strata, replayed, no longer give its cases back holds
@@ -62,13 +62,13 @@ paired, they are sorted the same way and paired two by two. Development checksum
 (`checksums_development.json`), and `fidopt tune` compares settings on them across a family of datasets
 (the datasets whose descriptor names it, `"family"`).
 
-**The test truth.** Everything is public: the test cases and the development cases are on Hugging Face with their truth,
+**The test ground truth.** Everything is public: the test cases and the development cases are on Hugging Face with their ground truth,
 as most providers publish theirs, and anyone can score a method on them. Where a dataset's licence forbids sharing its
 cases, they are rebuilt from the provider's download. A line on the boards is a run of the method's KonfAI app on
 the test cases: the maintainers', or anyone's once the method is published. A contributor proposes their rows in a
 pull request on the scores' repository (`fidopt publish --pr`); a maintainer runs a few of its cases again, drawn at
 random, and publishes the rows as the contributor's line when each gives its row within a GPU's run-to-run spread
-(`fidopt publish --accept`). That a method never saw a test case's truth rests on its authors, as on
+(`fidopt publish --accept`). That a method never saw a test case's ground truth rests on its authors, as on
 any public dataset. Each must say what its weights saw (`"trained_on"` in its `app.json`, shown on its page): it is
 not run on those datasets, nor on any test case until it says so. `fidopt get` builds development and training cases
 only, so that none is tuned on by accident, and an agent that follows fidopt's skills runs the test cases once, at
@@ -79,21 +79,21 @@ of one. When another task needs the same images, the dataset is derived (`"from"
 source's cases and split. An overlap kept on purpose, such as a challenge's pairs kept beside the dataset they were
 taken from, is named in the descriptor (`"copy_of"`), and a track ranks one of the two only.
 
-**Where the truth comes from** is in each descriptor (`"truth"`), graded `expert`, `semi-automatic`, `automatic`,
-`synthetic` or `provider`, with its limits. The corpus says who made a truth and what it does not measure, but never
+**Where the ground truth comes from** is in each descriptor (`"truth"`), graded `expert`, `semi-automatic`, `automatic`,
+`synthetic` or `provider`, with its limits. The corpus says who made a ground truth and what it does not measure, but never
 publishes what would let a method learn it (the generator of a synthetic deformation). When reading a leaderboard:
 
 - Labels from a segmentation network are not manual annotations. Where a dataset also has landmarks placed by
   people, its label metrics are `unranked`: shown, not used to rank.
 - Landmarks found by a program, carried to the other image by a registration and checked by people are
   `semi-automatic`: methods close to that registration may be favoured.
-- Automatic keypoints are not a truth. When a metric is a method's own output, the scores' `notes.json` takes it out
+- Automatic keypoints are not a ground truth. When a metric is a method's own output, the scores' `notes.json` takes it out
   of that method's line.
 
-**What a main leaderboard needs.** The truth is made or checked by people on both images (`expert` or
+**What a main leaderboard needs.** The ground truth is made or checked by people on both images (`expert` or
 `semi-automatic`), dense enough to separate methods (a median of ten landmark pairs a case, or labels covering the
-anatomy), and leaves room (no registration under a Dice of 0.8, or a landmark error several times the truth's own).
-A dataset that misses a check is ranked apart, never dropped: the corpus makes it a truth instead and grades it.
+anatomy), and leaves room (no registration under a Dice of 0.8, or a landmark error several times the ground truth's own).
+A dataset that misses a check is ranked apart, never dropped: the corpus makes it a ground truth instead and grades it.
 
 - Labels from a public segmentation network run on the images: graded `automatic`. Those the corpus makes itself
   (`tools/segment.py` of the corpus) are, for the development cases, the maps of the network's KonfAI port, checked by the voxel
@@ -101,7 +101,7 @@ A dataset that misses a check is ranked apart, never dropped: the corpus makes i
   machine. The test cases' maps were made earlier by the authors' own tools and are kept as recorded until they are made again with the port, the rows on them scored again.
 - A known deformation (`"warp"`) for two images aligned by construction, such as two contrasts of one session: the
   moving side goes through a smooth, one-to-one deformation drawn from the case's seed, the same at every build;
-  labels follow it and landmark pairs are drawn inside the body. The truth is exact but the deformation is ours: graded `synthetic`. How it is drawn is
+  labels follow it and landmark pairs are drawn inside the body. The ground truth is exact but the deformation is ours: graded `synthetic`. How it is drawn is
   in fidopt/build.py.
 
 The datasets examined and left out are listed with their reasons in the screening lists (`screening*.json` at the root of the corpus).
@@ -132,18 +132,18 @@ threshold otherwise), from a few starts (the bodies' centres of mass, the images
 peak of the cross-correlation), on images reduced to at most 512 voxels an axis, and keeps the run with the best
 overlap of the bodies weighted by their normalised mutual information.
 
-**Checked against the truth, redone where it fails.** A start from the intensities can fail: elastix slides a spine
+**Checked against the ground truth, redone where it fails.** A start from the intensities can fail: elastix slides a spine
 by a few vertebrae, or matches the wrong ends of two fields of view of different lengths, and a method then measures how
-it survives a bad start rather than how it deforms. Each start is held once against the truth when the pair is built:
-the mean distance it leaves between the points the truth pairs (the landmarks when a pair has ten or more, else the
+it survives a bad start rather than how it deforms. Each start is held once against the ground truth when the pair is built:
+the mean distance it leaves between the points the ground truth pairs (the landmarks when a pair has ten or more, else the
 centroids of the labels both images hold whole when there are three or more) against the distance left by the
 least-squares translation of those points. When the start leaves them more than 10 farther apart, in the dataset's
-unit (mm on most), and more than 1.5 times as far, it is redone: elastix rigid, from that translation alone, so that the truth only
+unit (mm on most), and more than 1.5 times as far, it is redone: elastix rigid, from that translation alone, so that the ground truth only
 takes elastix out of the wrong basin and the rotation comes from the intensities (a rotation fitted to the points
 would take in their deformation, breathing for one, or the differences between two bodies). Where elastix drifts as
-far again, the translation is kept. A start helped by the annotations leaks some of the truth into the pair, so it is
+far again, the translation is kept. A start helped by the annotations leaks some of the ground truth into the pair, so it is
 used only there, and the pair says so: `<name>/alignment/checked.json` gives each pair's points, the
-distances, which start was kept and its transform, and `fidopt table` counts the starts redone from the truth. A pair
+distances, which start was kept and its transform, and `fidopt table` counts the starts redone from the ground truth. A pair
 with fewer points is not checked: one or two points cannot tell a failed start from the deformation itself.
 
 A dataset may be a rigid task instead (`"registration": "rigid"`): its images do not overlap as delivered, so
@@ -179,7 +179,7 @@ A wrong sign or axis order gives a plausible wrong score, so the convention is c
 ## 3. Scoring
 
 One evaluation for every method, run by KonfAI's evaluator. `fidopt/evaluation/<task>.yml` holds it, one block per kind of
-truth; a dataset takes the blocks its truth has, filled with the values of its descriptor, and the file KonfAI
+ground truth; a dataset takes the blocks its ground truth has, filled with the values of its descriptor, and the file KonfAI
 resolves from them is kept with the rows it scored (`scores/evaluations.parquet`, below). Where
 Learn2Reg defines a metric, it is computed like the organisers' code
 ([MDL-UzL/L2R](https://github.com/MDL-UzL/L2R), `evaluation/`), except in three places: KonfAI reads the field at a
@@ -205,7 +205,7 @@ recorded in the row (`labels_level`), the moving labels warped through the field
 regularity is that of the field on its own grid, with the fixed image's body and mask brought onto it.
 
 **What is kept.** One row per test case: the metrics, time and memory,
-the method's version, fidopt's version, the date, `truth`, the version of the truth it was scored against (none: the
+the method's version, fidopt's version, the date, `truth`, the version of the ground truth it was scored against (none: the
 first), and `built`, the digest of the case as it was built; when an app ran,
 the commit of its Hugging Face repository (`app_revision`) and KonfAI's version. A row whose `built` is missing or
 differs from the case's digest is stale: the case was rebuilt since, the row is on no board, `fidopt publish` refuses
@@ -229,7 +229,7 @@ case whose unregistered pair has no row leaves the line incomplete.
 official board, a public release of the corpus and a paid service hold only the datasets whose licence is open and
 allows commercial use (`"spdx"` in the descriptor, every part of it one of `LICENCES` in `fidopt/corpus.py`), as the
 methods carry only open licences. The research board ranks every dataset, each shown with its terms, including
-those under non-commercial, no-derivatives or research-only terms or with no licence stated: their truth is no
+those under non-commercial, no-derivatives or research-only terms or with no licence stated: their ground truth is no
 weaker, their terms are.
 
 **The partition follows the image.** One image may serve several tasks (a segmentation or a synthesis dataset takes
@@ -240,13 +240,13 @@ development pair a development case, never the reverse.
 labels and their names; the two meet through `fidopt/structures.json` (one name for `oesophagus` and
 `esophagus`; `kidneys` made of `kidney_left` and `kidney_right`, `lungs` of `lung_left` and `lung_right`). Dice, HD95 and the surface Dice (at the descriptor's
 `truth.tolerance_mm`, one for all or one a structure, 1 mm unless it says otherwise) are computed for every structure the dataset names, with
-KonfAI's criteria as for registration. A structure the case's truth holds and the method
-does not produce scores a Dice of 0 and no distance; one the truth lacks is left out of the case's mean, unless the
+KonfAI's criteria as for registration. A structure the case's ground truth holds and the method
+does not produce scores a Dice of 0 and no distance; one the ground truth lacks is left out of the case's mean, unless the
 method writes it there, a false positive that scores 0 (Metrics Reloaded's rule). A method is scored on the
 structures it writes, as its `app.json` names them (`terminology`): the dataset's structures it never writes (a
 sub-task that writes the glands of a head and neck set, not its 24 other structures) are left out of its score, not
 counted at 0, and its line says its coverage, how many of the dataset's structures it writes. The line's Dice is the
-mean over the structures so scored, and the line says how many of the truth's structures the method produced. Its
+mean over the structures so scored, and the line says how many of the ground truth's structures the method produced. Its
 HD95 is the mean over the structures it produced: shown, never ranked, since a structure left out has no distance and
 would otherwise help the line. A failed case is an empty map.
 
@@ -314,7 +314,7 @@ run (`load_seconds`, recorded apart).
 
 **Rows and boards.** A prompted method's rows on a dataset are kept by protocol,
 `results/<machine>/<method>/<dataset>.<protocol>.json`, and published under that name (`<dataset>.<protocol>` in the
-`dataset` column of `scores/segmentation.parquet`). It is given information drawn from the truth: it is ranked on the board of its
+`dataset` column of `scores/segmentation.parquet`). It is given information drawn from the ground truth: it is ranked on the board of its
 protocol only, one board a protocol and a dataset, against the methods given the same prompts, never on the dataset's
 automatic board.
 
@@ -355,7 +355,7 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
 
 - **A dataset's leaderboard** has one line per method and machine: the mean of each metric over the test cases, with
   failures counted as unregistered, the number of failures, the mean time and the peak GPU memory. It compares rows
-  scored against one version of the truth: the newest some row was scored against. A version no row has been scored
+  scored against one version of the ground truth: the newest some row was scored against. A version no row has been scored
   against yet waits for the corpus to rescore; the dataset's page says which version its leaderboard ranks.
 - **Rank.** A complete line is ranked on every metric all complete lines share (Dice, surface Dice, HD95, TRE,
   SDlogJ, MAE, PSNR, SSIM; higher overlaps, PSNR and SSIM, lower distances, errors and SDlogJ), except those the
@@ -384,7 +384,7 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
   ranks the methods ranked on every dataset of the track by their
   mean place, a method's place on a dataset being one more than the number of lines ranked above it. There is no ranking across tracks, and a track names its task (`"task"`, registration unless it says
   otherwise). Tracks marked `"truth": "automatic"` hold datasets whose labels come from a network, and are shown
-  apart; so is a track marked `"apart"` with its reason, its truth
+  apart; so is a track marked `"apart"` with its reason, its ground truth
   keeping its grade. On the official board a track ranks on the datasets whose licence admits them (`spdx`: every part an
   open licence that allows commercial use), the others shown after them, "research only"; on the research board it
   ranks on all its datasets, each one not admitted showing its `use`. The site also lets a reader rank a choice of
@@ -398,6 +398,6 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
   multimodal pair, a network outside its training data or a weakly regularised deformation can break what was already
   right, and a method made for one organ is below it on labels of the whole field of view.
 - **Notes** (`notes.json`, at the root of `fideus-labs/fidopt-results`) flag a result that needs a look, or remove a metric from a line when its ground
-  truth is the method's own output.
+  ground truth is the method's own output.
 - **Time is not ranked yet.** The rows come from machines that were not timing references, so times compare within
   one machine only. A timing table needs every method on one idle reference machine.

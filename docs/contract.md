@@ -43,8 +43,8 @@ second input). Output `Segmentation`.
 - **Output.** The label map on the image's grid, in the method's own label ids, each named in `app.json`'s
   `terminology` (`{"1": {"name": "spleen", "color": "#4B79EA"}}`). The benchmark matches the names with the dataset's
   (`fidopt/structures.json`: aliases and merges, `kidneys` being `kidney_left` and `kidney_right`; TotalSegmentator's
-  spelling where it has the structure) and scores every structure the case's truth holds among those the method
-  writes (its `"structures"`): one of them it does not produce on a case counts 0, one it writes where the truth has
+  spelling where it has the structure) and scores every structure the case's ground truth holds among those the method
+  writes (its `"structures"`): one of them it does not produce on a case counts 0, one it writes where the ground truth has
   none is a false positive at 0, the dataset's structures it never writes are left out, and the line says its
   coverage and how many it produced. The engine returns `[1, k, j, i]`.
 - **Failure.** An error, a missing or invalid map, or a timeout is recorded and scored as an empty map.

@@ -296,7 +296,7 @@ if (SCREENING) fetch(SCREENING).then(reply => reply.json()).then(list => {  // t
 }).catch(() => {});
 
 // KonfAI Scout's remarks on a method's or a dataset's page (scout.js): an answer by its button or, the card in focus,
-// its key, the next remark, a view enlarged in place; a case of the truth chosen, a correction sent.
+// its key, the next remark, a view enlarged in place; a case of the ground truth chosen, a correction sent.
 document.addEventListener("click", event => {
   if (event.target.closest?.("#theme")) {  // the other theme than the one on screen, kept for the next visit
     const root = document.documentElement, now = root.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");

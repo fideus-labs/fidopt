@@ -1,8 +1,8 @@
 // KonfAI Scout's inspections: what it wrote on each result, and a reader's judgement of it, where it improves
-// something. A method's page shows the remarks that blame its results; a dataset's page ends with its truth, the remarks
+// something. A method's page shows the remarks that blame its results; a dataset's page ends with its ground truth, the remarks
 // that blame it, and its corrections.
 //   #/method/NAME/scout              what Scout wrote on the method's results, a remark to judge
-//   #/dataset/NAME/truth[/CASE]      the truth's versions, a remark to judge, the cases to correct first, and a
+//   #/dataset/NAME/truth[/CASE]      the ground truth's versions, a remark to judge, the cases to correct first, and a
 //                                    correction of a case as a pull request on the corpus on Hugging Face
 const SCOUT = D.scout ?? [];
 const CREDIBLE = 0.5;  // a remark Scout itself stands behind: the ones a reader is asked about
@@ -41,27 +41,27 @@ const WAYS = [["Bring a method", "A KonfAI app that runs its authors' code at a 
     `<a class="btn primary" href="${BRING.method}" rel="noopener">Open a pull request</a>`],
   ["Bring a dataset", "Images anyone can get, with what checks a result and a licence that lets others use it: a pull request on the corpus on Hugging Face.",
     `<a class="btn primary" href="${BRING.dataset}" rel="noopener">Open a pull request</a>`],
-  ["Audit a truth", `${SCOUT.length ? "KonfAI Scout, a vision model, flags where a dataset's truth looks wrong. Say whether it is right, then correct the truth" : "Where a dataset's truth is wrong, say so and send the corrected file"}: at the bottom of the dataset's page.`,
-    `<a class="btn" href="#/contribute/audit">Truths to audit</a>`]];
-// The truths to audit, on #/contribute: the datasets where Scout blames the truth, the most flagged first, then those
-// of a challenge (its organisers' results published beside it). Every other dataset's page ends with its truth too.
+  ["Audit a ground truth", `${SCOUT.length ? "KonfAI Scout, a vision model, flags where a dataset's ground truth looks wrong. Say whether it is right, then correct the ground truth" : "Where a dataset's ground truth is wrong, say so and send the corrected file"}: at the bottom of the dataset's page.`,
+    `<a class="btn" href="#/contribute/audit">Ground truths to audit</a>`]];
+// The ground truths to audit, on #/contribute: the datasets where Scout blames the ground truth, the most flagged first, then those
+// of a challenge (its organisers' results published beside it). Every other dataset's page ends with its ground truth too.
 function audits() {
   const flagged = d => REMARKS.filter(r => SIDES.dataset(r, d)).length, challenge = d => !!SETS[d].published;
   const list = Object.keys(SETS).filter(d => flagged(d) || challenge(d))
     .sort((a, b) => flagged(b) - flagged(a) || challenge(b) - challenge(a) || SETS[a].title.localeCompare(SETS[b].title));
-  return !list.length ? `<p class="small">No dataset to audit yet.</p>` : scroll(`<thead><tr><th>Dataset</th><th>Task</th><th>Truth</th>${SCOUT.length ? `<th class="n">Flagged by Scout</th>` : ""}<th></th></tr></thead><tbody>${list.map(d => {
+  return !list.length ? `<p class="small">No dataset to audit yet.</p>` : scroll(`<thead><tr><th>Dataset</th><th>Task</th><th>Ground truth</th>${SCOUT.length ? `<th class="n">Flagged by Scout</th>` : ""}<th></th></tr></thead><tbody>${list.map(d => {
     const v = SETS[d].truth.versions?.at(-1);
     return `<tr><td class="name">${setLink(d)}${challenge(d) ? tag("challenge") : ""}</td><td>${TASKS[SETS[d].task]}</td><td class="small">${v ? `version of ${esc(v.date ?? "")}` : "as released"}</td>`
       + `${SCOUT.length ? `<td class="n">${flagged(d) || ""}</td>` : ""}<td><a class="chip" href="#/dataset/${esc(d)}/truth">Audit it</a></td></tr>`; }).join("")}</tbody>`);
 }
-const WALLS = ["a protocol frozen before any result", "a noise floor its gains must clear", "independent reviews", "a sandbox without the truth",
+const WALLS = ["a protocol frozen before any result", "a noise floor its gains must clear", "independent reviews", "a sandbox without the ground truth",
   "a person at the gates", "the hidden test cases, read once"];
-pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(part) : banner("", "Contribute", "Bring a method or a dataset, or audit the truth results are checked against: under the same rules for everyone.")
+pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(part) : banner("", "Contribute", "Bring a method or a dataset, or audit the ground truth that results are checked against: under the same rules for everyone.")
   + `<div class="wrap scout"><section><div class="ways three">${WAYS.map(([title, what, go]) =>
       `<div><h3>${title}</h3><p>${what}</p>${go}</div>`).join("")}</div>
       <p class="small"><a href="#/submit">What to send</a> with a method or a dataset, and how it is scored.</p></section>
-    <section id="audit"><h2>Truths to audit <span class="dim">${SCOUT.length ? "Where KonfAI Scout flags the truth, the most flagged first, then the challenges' datasets." : "The challenges' datasets."}</span></h2>${audits()}
-      <p class="small">Every dataset's page ends with its truth. An accepted correction makes a new version of it.</p></section>
+    <section id="audit"><h2>Ground truths to audit <span class="dim">${SCOUT.length ? "Where KonfAI Scout flags the ground truth, the most flagged first, then the challenges' datasets." : "The challenges' datasets."}</span></h2>${audits()}
+      <p class="small">Every dataset's page ends with its ground truth. An accepted correction makes a new version of it.</p></section>
     <section><h2>From a pull request to the leaderboards <span class="dim">Everything is decided on Hugging Face, by who maintains the repository.</span></h2><div class="steps">
         <div><b>1 · Brought</b><h3>The pull request is open</h3><p>Nothing runs yet. The maintainers read what was brought: the licence of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
         <div><b>2 · Checked</b><h3>Read, then run</h3><p>A method is checked to run as every method is, without network and without the annotations. A dataset is built and shown tagged unofficial, on the research board only.</p></div>
@@ -157,7 +157,7 @@ function experimentPage(name) {
 }
 // Who wrote these reports: the model, the version of KonfAI Scout and of its prompt, as each report records them.
 const writers = list => [...new Set(list.map(r => [r.model, r.scout && `KonfAI Scout ${r.scout}`, r.prompt && `prompt ${r.prompt}`].filter(Boolean).join(", ")).filter(Boolean))].join("; ") || "a vision model";
-// The remarks a reader judges: those of the page they are on, the results of a method or the truth of a dataset.
+// The remarks a reader judges: those of the page they are on, the results of a method or the ground truth of a dataset.
 let scoped = null;  // [kind, name]
 const SIDES = {method: (r, name) => known(r.result.method) === name && !blamesReference(r.remark),
                dataset: (r, name) => r.result.dataset === name && blamesReference(r.remark)};
@@ -241,27 +241,27 @@ function scoutOnMethod(name) {
         `<div class="inspections">${list.toSorted((x, y) => (y.verdict === "defective") - (x.verdict === "defective")).map(r => reportLine(r, side(r), several)).join("")}</div>`)).join("")}</div>`
     + `${n ? `<h3>Is Scout right? <span class="dim">Its remarks on this method's results, one at a time.</span></h3>${judgeHere("method", name)}` : ""}</section>`;
 }
-// A dataset's truth, at the bottom of its page (#/dataset/NAME/truth[/CASE]): its versions and the one the leaderboard
+// A dataset's ground truth, at the bottom of its page (#/dataset/NAME/truth[/CASE]): its versions and the one the leaderboard
 // ranks; then its audit, guided by what KonfAI Scout flags: the remarks that blame it to judge, the cases to correct
 // first (drawFixFirst adds those a reader's answer moved to it), a correction to send, and the corrections proposed.
 function truthSection(name, part) {
   const read = SCOUT.filter(r => r.dataset === name), n = REMARKS.filter(r => SIDES.dataset(r, name)).length, {truth} = SETS[name];
   const what = [truth.labels_about ?? (typeof truth.labels === "string" ? truth.labels : ""), truth.landmarks, truth.target].filter(Boolean).join(" ");
-  return `<section id="truth"><h2>The truth <span class="dim">What results are checked against, its versions, and where it may be wrong.</span></h2>`
+  return `<section id="truth"><h2>The ground truth <span class="dim">What results are checked against, its versions, and where it may be wrong.</span></h2>`
     + `<p>${grades(name)} ${esc(what)}</p>${versionsOf(name)}`
     + (!SCOUT.length ? "" : `<h3>Is it right? <span class="dim">Guided by KonfAI Scout, a vision model that reads every result.</span></h3>`
     + `<p class="small">${!read.length ? "KonfAI Scout has read no result of this dataset yet."
-      : `KonfAI Scout read ${read.length} result${read.length > 1 ? "s" : ""} here and wrote ${n} remark${n === 1 ? "" : "s"} that blame${n === 1 ? "s" : ""} the truth rather than the method.`
+      : `KonfAI Scout read ${read.length} result${read.length > 1 ? "s" : ""} here and wrote ${n} remark${n === 1 ? "" : "s"} that blame${n === 1 ? "s" : ""} the ground truth rather than the method.`
         + ` What it wrote on the methods is on their pages. Written by ${esc(writers(read))}.`}</p>${judgeHere("dataset", name)}`
-    + `<h3>To correct first <span class="dim">Where KonfAI Scout or a reader found the truth wrong, the gravest first.</span></h3><div id="to-fix" data-dataset="${esc(name)}">${toFix(name)}</div>`)
+    + `<h3>To correct first <span class="dim">Where KonfAI Scout or a reader found the ground truth wrong, the gravest first.</span></h3><div id="to-fix" data-dataset="${esc(name)}">${toFix(name)}</div>`)
     + `<h3>Correct a case <span class="dim">Say where it is wrong and send the corrected file${SCOUT.length ? ", or draw it again from a remark above" : ""}.</span></h3><div id="correcting">${correcting(name, part)}</div>`
     + `<h3>Corrections proposed <span class="dim">Pull requests on the corpus on Hugging Face: open, accepted, or not accepted.</span></h3><div id="corrections" data-dataset="${esc(name)}" data-case=""><p class="small">The interactive view reads them from Hugging Face.</p></div></section>`;
 }
-// The versions of a dataset's truth (PROTOCOL.md, "The truth's versions"), the newest first: each a UUIDv7, with what
+// The versions of a dataset's ground truth (PROTOCOL.md, "The ground truth's versions"), the newest first: each a UUIDv7, with what
 // changed and the corrections it took; the leaderboard ranks the newest some method has been scored on.
 function versionsOf(name) {
   const {versions = [], ranked} = SETS[name].truth, current = versions.at(-1)?.id;
-  if (!versions.length) return `<p class="small">One version so far: the truth as its provider released it.</p>`;
+  if (!versions.length) return `<p class="small">One version so far: the ground truth as its provider released it.</p>`;
   const pr = url => /^https:\/\/huggingface\.co\//.test(url) ? `<a href="${esc(url)}" rel="noopener">#${esc(url.split("/").pop())}</a>` : esc(url);
   return scroll(`<thead><tr><th>Version</th><th>Date</th><th>What changed</th><th>Corrections</th><th></th></tr></thead><tbody>${versions.toReversed().map(v =>
       `<tr><td><code>${esc(v.id)}</code></td><td class="small">${esc(v.date ?? "")}</td><td class="small wide">${esc(v.what ?? "")}</td><td>${(v.corrections ?? []).map(pr).join(" ")}</td>`
@@ -426,7 +426,7 @@ const packaged = name => plainName(name) === "correction.json" ? "corrected.json
 // file says and who opened it, read from Hugging Face (with the signed-in reader's token when there is one), the latest
 // first. Null when they cannot be read.
 const STATES = {open: ["open", "warn", "Its pull request waits for the maintainers' review"], draft: ["open", "warn", "Its pull request waits for the maintainers' review"],
-                merged: ["accepted", "good", "Its pull request is merged: the corpus makes a new version of the truth"], closed: ["not accepted", "bad", "Its pull request was closed without merging, and says why"]};
+                merged: ["accepted", "good", "Its pull request is merged: the corpus makes a new version of the ground truth"], closed: ["not accepted", "bad", "Its pull request was closed without merging, and says why"]};
 // The files a diff adds, each with its added lines: {path: text}.
 const added = diff => Object.fromEntries(String(diff).split(/^diff --git /m).slice(1).flatMap(part => { const path = part.match(/^\+\+\+ b\/(.+)$/m)?.[1];
   return path ? [[path, part.split("\n").filter(line => line.startsWith("+") && !line.startsWith("+++ ")).map(line => line.slice(1)).join("\n")]] : []; }));
@@ -501,7 +501,7 @@ function correcting(dataset, part) {
   const set = SETS[dataset], name = set.cases.find(c => slug(c) === part), corrects = CORRECTS[set.task];
   return `<div class="pickers"><label>${NOUN[set.task] === "pair" ? "Pair" : "Case"} <select id="truth-case" data-dataset="${esc(dataset)}"><option value="">Choose one</option>${set.cases.map(c =>
       `<option value="${esc(slug(c))}"${c === name ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>`
-    + (!name ? `<p class="small">In ${TASKS[set.task].toLowerCase()}, the truth is ${corrects.is}. Choose a ${NOUN[set.task]}: the form opens here. `
+    + (!name ? `<p class="small">In ${TASKS[set.task].toLowerCase()}, the ground truth is ${corrects.is}. Choose a ${NOUN[set.task]}: the form opens here. `
         + `It becomes a pull request on the corpus on Hugging Face, reviewed there before anything changes.</p>`
       : `<form class="form-card" id="correction" data-dataset="${esc(dataset)}" data-case="${esc(name)}">
       <fieldset><legend>What you send</legend>${Object.entries(corrects.kinds).map(([kind, text], i) =>

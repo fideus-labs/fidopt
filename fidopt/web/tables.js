@@ -54,7 +54,7 @@ const arrow = better => `<span role="img" aria-label="${better > 0 ? "higher" : 
 const orderedOn = d => Object.keys(METRIC).filter(k => !SHOWN.has(k) && !(SETS[d].unranked || []).includes(k)
   && ranked(d).length && ranked(d).every(l => l[k] != null));
 // What a dataset's ranked measures check, in a few words; a registration's SDlogJ adds the smoothness of its deformation.
-const AIM = {registration: "accuracy", segmentation: "how well the outlines match the truth", synthesis: "how close the image is to its target"};
+const AIM = {registration: "accuracy", segmentation: "how well the outlines match the ground truth", synthesis: "how close the image is to its target"};
 // What a case a method fails on counts as, task by task.
 const FAILS = {registration: "A failed pair counts as not registered.", segmentation: "A failed case counts as an empty label map.",
                synthesis: "No image stands in for a failed case: the line is incomplete and not ranked."};
