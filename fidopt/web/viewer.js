@@ -17,7 +17,7 @@ function script(url) {
 
 async function engine() {  // not named niivue: that is the library's global
   if (look.nv) return look.nv;
-  if (!window.niivue) await script("/npm/@niivue/niivue@0.69.0/dist/niivue.umd.js");
+  if (!window.niivue) await script("/npm/-niivue/niivue-0.69.0/dist/niivue.umd.js");
   look.nv = new niivue.Niivue({backColor: [0.03, 0.045, 0.06, 1], show3Dcrosshair: false, isColorbar: false,
                                crosshairWidth: 0.5, multiplanarShowRender: 0, multiplanarLayout: 3});
   await look.nv.attachToCanvas(pick("look-canvas"));
@@ -34,7 +34,7 @@ const HF_DATASETS = "https://huggingface.co/datasets/fideus-labs/";
 const HF = dataset => SETS[dataset]?.use === "non-commercial"
   ? {corpus: `${HF_DATASETS}fidopt-restrictive/resolve/main/`, results: `${HF_DATASETS}fidopt-results-restrictive/resolve/main/`}
   : {corpus: `${HF_DATASETS}fidopt/resolve/main/`, results: `${HF_DATASETS}fidopt-results/resolve/main/`};
-const ZARRITA = "/npm/zarrita@0.7.5/+esm.js";
+const ZARRITA = "/npm/zarrita-0.7.5/esm.js";
 const VOXELS = 2 ** 24, SIDE = 512, STAGES = [[0, 0], [2 ** 21, 256], [VOXELS, SIDE]];  // voxels and side of each stage
 const live = {zarr: null, hf: new Map(), pyramids: new Map(), stores: new Map(), fields: new Map()};
 const hfToken = () => { try { return localStorage.getItem("fidopt-hf-token") || ""; } catch { return ""; } };

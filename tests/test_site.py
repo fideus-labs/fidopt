@@ -823,16 +823,16 @@ def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
 def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
     """Every library a script loads is one web/vendor.json names, served from the site's own /npm/; a fetched file that
     is not the one named, by its digest, stops the build, and the modules' imports of each other are kept to the site."""
-    named = {f"/{path}.js" if path.endswith("/+esm") else f"/{path}" for path in site.VENDOR}
-    loaded = set(re.findall(r'"(/npm/[^"]+)"', "".join((site.WEB / name).read_text() for name in site.SCRIPTS)))
+    named = {f"/{site.served(path)}" for path in site.VENDOR}
+    loaded = set(re.findall(r'"(/npm/[^"]+)"', "".join((site.WEB / name).read_text() for name in (*site.SCRIPTS, "style.css"))))
     assert loaded and loaded <= named
     assert not re.search(r"https://(cdn|unpkg|cdnjs)", "".join((site.WEB / name).read_text() for name in site.SCRIPTS))
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
-    body = b'import "/npm/a@1/+esm";'
+    body = b'import "/npm/@s/a@1/+esm";'
     monkeypatch.setattr(site, "VENDOR", {"npm/b@1/+esm": hashlib.sha256(body).hexdigest()})
     monkeypatch.setattr(site.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(body))
     site.vendor(tmp_path / "out")
-    assert (tmp_path / "out/npm/b@1/+esm.js").read_bytes() == b'import "/npm/a@1/+esm.js";'
+    assert (tmp_path / "out/npm/b-1/esm.js").read_bytes() == b'import "/npm/-s/a-1/esm.js";'
     monkeypatch.setattr(site.urllib.request, "urlopen", lambda url, timeout: 1 / 0)  # kept: not fetched again
     site.vendor(tmp_path / "out")
     kept = tmp_path / "cache/fidopt/npm" / site.VENDOR["npm/b@1/+esm"]

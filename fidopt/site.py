@@ -53,8 +53,8 @@ WEB = Path(__file__).with_name("web")
 SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "scout.js", "bench.js", "app.js")
 # The libraries the app loads and the fonts the pages are set in, served by the site itself, so that no script of another
 # host runs where a reader's Hugging Face token is kept, and no reader is known to another host: {their path on
-# cdn.jsdelivr.net: their sha256}. A module's imports of the others are to
-# their paths, /npm/..., which are the same here; one jsdelivr names +esm is written +esm.js, for its type.
+# cdn.jsdelivr.net: their sha256}. Each is served at its path without @ or + (served), which Cloudflare would redirect
+# to their escapes, a module's imports of the others written to match.
 VENDOR = json.loads((WEB / "vendor.json").read_text())
 # What a page may load and run (_headers): its own scripts and the inline ones of index.html by their digest (added at
 # build), WebAssembly and eval (the codecs of the stores, built by emscripten, make their bindings with new Function), the
@@ -401,14 +401,20 @@ def fetched(path: str, digest: str) -> bytes:
     return body
 
 
+def served(path: str) -> str:
+    """Where a file of jsdelivr is served here: npm/@scope/name@1.0/+esm at npm/-scope/name-1.0/esm.js (.js: its type)."""
+    return re.sub(r"/\+esm$", "/esm.js", path).replace("@", "-")
+
+
 def vendor(out: Path) -> None:
-    """OUT/npm/: the libraries and fonts of VENDOR."""
+    """OUT/npm/: the libraries and fonts of VENDOR, a module's imports of the others to where they are served."""
     shutil.rmtree(out / "npm", ignore_errors=True)
     for path, digest in VENDOR.items():
         body = fetched(path, digest)
-        target = out / (path + ".js" if path.endswith("/+esm") else path)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(body.replace(b'/+esm"', b'/+esm.js"'))
+        if path.endswith("/+esm"):
+            body = re.sub(rb'"/(npm/[^"]+)"', lambda m: f'"/{served(m[1].decode())}"'.encode(), body)
+        (target := out / served(path)).parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(body)
 
 
 def headers(page: str) -> str:

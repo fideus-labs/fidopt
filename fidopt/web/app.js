@@ -77,11 +77,11 @@ async function afterDraw(page, name, part, pair) {
 async function prose(host) {
   if (!host) return;
   try {
-    if (!window.marked) await script("/npm/marked@12.0.2/marked.min.js");
+    if (!window.marked) await script("/npm/marked-12.0.2/marked.min.js");
     const html = marked.parse(host.textContent);
     if ("setHTML" in Element.prototype) host.setHTML(html);
     else {
-      if (!window.DOMPurify) await script("/npm/dompurify@3.1.6/dist/purify.min.js");
+      if (!window.DOMPurify) await script("/npm/dompurify-3.1.6/dist/purify.min.js");
       host.innerHTML = DOMPurify.sanitize(html);
     }
     for (const table of host.querySelectorAll("table")) {

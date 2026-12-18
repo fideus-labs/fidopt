@@ -331,7 +331,7 @@ const HUB = "https://huggingface.co", CORPORA = ["fideus-labs/fidopt", "fideus-l
 const corpusOf = dataset => CORPORA[SETS[dataset]?.use === "non-commercial" ? 1 : 0];
 // @huggingface/hub, its browser build at a fixed version: the sign-in (OAuth with PKCE) and the commit. A test hands
 // its own in its place.
-let loadHub = () => import("/npm/@huggingface/hub@2.17.10/+esm.js");
+let loadHub = () => import("/npm/-huggingface/hub-2.17.10/esm.js");
 // Hugging Face's OAuth scopes (huggingface.co/docs/hub/oauth): write-discussions opens a pull request, read-repos lets it
 // open one on the corpus and read its pull requests where the corpus asks for an account, profile names the reader.
 const SCOPES = "openid profile read-repos write-discussions";

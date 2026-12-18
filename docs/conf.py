@@ -35,7 +35,8 @@ FONTS = {
     "npm/@fontsource-variable/inter@5.3.2/files/inter-latin-ext-wght-normal.woff2": (
         "8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110", "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"),
 }
-html_context = {"fonts": [(path, letters) for path, (_, letters) in FONTS.items()]}
+from fidopt.site import fetched, served as vendored  # noqa: E402  # the libraries' and fonts' own way, as fidopt.io's
+html_context = {"fonts": [(vendored(path), letters) for path, (_, letters) in FONTS.items()]}
 html_theme_options = {
     "light_logo": "_static/logo-light.svg",
     "dark_logo": "_static/logo-dark.svg",
@@ -119,10 +120,9 @@ def fonts(app, error):
     """The files of FONTS, written beside the pages."""
     if error or app.builder.name != "html":
         return
-    from fidopt.site import fetched
     for path, (digest, _) in FONTS.items():
-        (Path(app.outdir) / path).parent.mkdir(parents=True, exist_ok=True)
-        (Path(app.outdir) / path).write_bytes(fetched(path, digest))
+        (target := Path(app.outdir) / vendored(path)).parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(fetched(path, digest))
 
 
 def heads(app, name, template, context, doctree):
