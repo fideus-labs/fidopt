@@ -21,16 +21,16 @@ const openFirst = list => [...list].sort((a, b) => (SETS[b]?.admitted === true) 
 for (const track of Object.values(TRACKS)) track.datasets = openFirst(track.datasets);
 // What a method's result on a dataset is called: a registered pair, or a case. The viewer shows a pair and its warp.
 const NOUN = {registration: "pair", segmentation: "case", synthesis: "case"};
-// Its two images, in its task's own words: a pair's fixed and moving, a segmentation's image and its truth, a
+// Its two images, in its task's own words: a pair's fixed and moving, a segmentation's image and its ground truth, a
 // synthesis's source and the target it is checked against.
 const IMAGES = {registration: ["fixed", "moving"], segmentation: ["image", "truth"], synthesis: ["source", "target"]};
 // What each task asks of a method, in a sentence.
 const ASKS = {registration: "Align a moving image onto a fixed one: the method returns the deformation, checked on the contours and landmarks of both.",
-              segmentation: "Outline the structures of an image: the method returns a label map, checked against the truth.",
+              segmentation: "Outline the structures of an image: the method returns a label map, checked against the ground truth.",
               synthesis: "Make the image of another modality or contrast from a source image, checked against the real target."};
-// What a dataset's picture shows (its thumb.webp): its first test case, the truth a result is checked against outlined.
+// What a dataset's picture shows (its thumb.webp): its first test case, the ground truth a result is checked against outlined.
 const PICTURED = {registration: "In blue: the contours and landmarks of the fixed image.",
-                  segmentation: "In blue: the truth.",
+                  segmentation: "In blue: the ground truth.",
                   synthesis: "A picture is the source image of the first test case."};
 // the home page's pictures, in the order their descriptors give (``showcase``: 1, 2, ...)
 const SHOWCASE = Object.keys(SETS).filter(d => SETS[d].showcase).sort((a, b) => SETS[a].showcase - SETS[b].showcase);
@@ -87,8 +87,8 @@ const measured = (key, dataset, value) => esc(`${METRIC[key].name} ${shown(key, 
 // Leaderboards: those whose datasets people annotated, then those checked against a program's output or a known
 // synthetic deformation, ranked apart.
 const MADE = new Set(["automatic", "synthetic"]);
-// Ranked apart: a truth a program made, a known deformation, a transform its provider estimated, one nobody says
-// people made or checked, or a track that says why itself ("apart": a truth too sparse to rank on, say).
+// Ranked apart: a ground truth a program made, a known deformation, a transform its provider estimated, one nobody says
+// people made or checked, or a track that says why itself ("apart": a ground truth too sparse to rank on, say).
 const APART_TRUTHS = new Set([...MADE, "provider", "unverified"]);
 const isApart = t => APART_TRUTHS.has(TRACKS[t].truth) || !!TRACKS[t].apart;
 const MAIN = Object.keys(TRACKS).filter(t => !isApart(t));
@@ -224,7 +224,7 @@ const methodsMatching = choice => KNOWN.filter(k => Object.entries(METHOD_FACETS
 // the last comma say how it is run: "…, KonfAI port"), with its preset's name where it is run through one; a method
 // that is no app the catalogue knows keeps the name its rows give it.
 function named(method, dataset) {
-  // The reference: the zero field, within one modality the source as given; a segmentation has none, only its truth.
+  // The reference: the zero field, within one modality the source as given; a segmentation has none, only its ground truth.
   if (method === "identity") return [{synthesis: "Source as given", segmentation: "No method"}[SETS[dataset]?.task] ?? "No registration", ""];
   const app = METHODS[base(method)]?.title, preset = method.split("#")[1];
   if (!app) return [method, ""];

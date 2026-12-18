@@ -21,14 +21,14 @@ published dataset of the same task first: `WAWTACE` (segmentation), `AMOS_CTCT` 
 | `split` | two or three sentences on how the cases were chosen |
 | `truth` | what results are checked against (below) and its `quality`: `expert`, `semi-automatic`, `automatic`, `synthetic` or `provider` |
 | `source` | `prepare` (the script) and `layout`: which file of a case folder is which image |
-| `notes` | short facts a reader needs: where the truth falls short, how aligned the pairs start |
+| `notes` | short facts a reader needs: where the ground truth falls short, how aligned the pairs start |
 
 The `layout` names a case folder's files:
 
 - **Registration:** `fixed`, `moving`, and optionally `fixed_mask`, `moving_mask`, `fixed_labels`, `moving_labels`,
   `fixed_landmarks`, `moving_landmarks` (see `POPI`).
 - **Segmentation** (`"task": "segmentation"`): `image`, `labels`, and optionally `mask` (given to methods) and
-  `ignore` (taken out of both the truth and the prediction before scoring, never given to methods).
+  `ignore` (taken out of both the ground truth and the prediction before scoring, never given to methods).
 - **Synthesis** (`"task": "synthesis"`): `image` (the source), `target` (the real image of the target modality, on the
   source's grid) and `mask`.
 
@@ -51,7 +51,7 @@ Optional keys:
   when one image is cut out of the other. `"elastix-rigid-oriented"` is for 3D images in arbitrary orientation, such
   as two specimens: elastix rigid from each of the 24 axis-aligned rotations of the moving image, the run kept whose
   densest tenth of each body overlaps most. The build writes the start into the moving image's header; nothing is
-  resampled. It then holds the start against the truth and redoes it from the truth's translation where it is far
+  resampled. It then holds the start against the ground truth and redoes it from the ground truth's translation where it is far
   ([Protocol](protocol.md), "Alignment"); `<Name>/alignment/checked.json` keeps each pair's verdict. A row keeps the build of its
   case, so the rows of a redone pair no longer stand: a board leaves them out, its lines shown incomplete, and
   `fidopt publish` refuses them, until every method, `identity` included, is run on it again.
@@ -125,10 +125,10 @@ fidopt run identity <name>
 ```
 
 A network's labels differ by a few voxels from one machine to another. So for a dataset whose `truth.quality` grades
-some truth `"automatic"`, `--dev --record` also writes `fingerprints_development.json`: each label count of those label
+some ground truth `"automatic"`, `--dev --record` also writes `fingerprints_development.json`: each label count of those label
 maps and of the masks made from them, and the rows of its automatic landmarks. `verify --dev` then accepts such a file
 whose checksum differs when its fingerprint holds within the tolerance stated in `fidopt/build.py`; every other file
-stays exact. Development cases taken from elsewhere grade their truth apart in `development_source.quality`, which
+stays exact. Development cases taken from elsewhere grade their ground truth apart in `development_source.quality`, which
 overrides `truth.quality` for them (`{"labels": "automatic", "mask": "automatic"}`: a network's labels and the masks a
 script makes from them, where the test cases carry the provider's).
 

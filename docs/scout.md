@@ -17,7 +17,7 @@ zooms on what looks off, measures regions with KonfAI Eval and writes down local
   elsewhere) goes to Scout's own command line, `konfai-scout inspect`, in the same environment; fidopt installs
   nothing for either.
 - **Blind.** Scout judges blind (its default), the model told neither the case's name nor the method.
-- **Never a test case's truth.** A case's truth goes to Scout only when it is a development case, one of its
+- **Never a test case's ground truth.** A case's ground truth goes to Scout only when it is a development case, one of its
   dataset's development pairs or a case read from `$FIDOPT_DEV`, and never when it is one of the dataset's test cases:
   a test case is inspected on its images and the method's output alone.
 
@@ -38,7 +38,7 @@ observations counted by kind, defect and severity. The rows and the published sc
 Beside each report, `judge/` holds what a person needs to say whether Scout is right, for every error it stands
 behind: its place drawn three ways with its box, the whole slice it lies in, and the region around it at the image's
 own resolution, drawn by `fidopt/scout_readers.py` in the environment that holds Scout, from the files Scout was
-handed: a test case's without its truth, so that none of it shows a test case's reference.
+handed: a test case's without its ground truth, so that none of it shows a test case's reference.
 
 `fidopt publish` sends the reports with the rows, to `scout/` of the results' dataset, laid out the same; the paths
 of this machine a report names are cut to file names, or written from `~`. A published report shows the slices Scout
@@ -48,7 +48,7 @@ licensed datasets, and those of another dataset in a local build only (one given
 ## Judge a remark on the site
 
 The site shows the remarks, the published ones and this machine's, where they improve something: a method's page
-shows the remarks that blame its results, and a dataset's page ends with its truth, its versions and the remarks that
+shows the remarks that blame its results, and a dataset's page ends with its ground truth, its versions and the remarks that
 blame it. "Contribute" lists the datasets Scout flags, then the challenges'.
 
 - **One remark at a time.** A reader judges it before being told whose it is: a dataset's page does not name the

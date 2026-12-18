@@ -498,7 +498,7 @@ def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     assert listed.count("Refine it here") == 1 and '<a class="chip" href="#/retouch/k1/o001">Refine it here</a>' in listed
     assert f'href="#/dataset/{d1}/truth/{case}">Send a corrected file</a>' in listed
     assert 'id="judge"' in truth and "Remark 1 of 2" in truth and 'id="truth-case"' in truth and 'id="correction"' not in truth
-    assert "One version so far: the truth as its provider released it." in truth
+    assert "One version so far: the ground truth as its provider released it." in truth
     assert 'id="correction"' in pages[f"dataset/{d1}/truth/{case}"] and f'value="{case}" selected' in pages[f"dataset/{d1}/truth/{case}"]
     audit = pages["contribute"].split('id="audit"')[1].split("</section>")[0]
     assert audit.index(f'href="#/dataset/{d1}/truth"') < audit.index(f'href="#/dataset/{d2}/truth"')  # two remarks before one
@@ -523,6 +523,17 @@ def test_a_truth_s_versions_are_shown_and_the_one_ranked_is_said(drawn_data):
     truth = site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"].split('<section id="truth">')[1]
     assert truth.index(second) < truth.index(first) and '>#7</a>' in truth
     assert "The leaderboard ranks an older version" in truth
+
+
+def test_screening_status_says_ground_truth(drawn_data):
+    """The screening lists' status "truth to make" is shown as "ground truth to make", still marked as a warning; the
+    other statuses are shown as the lists say them."""
+    content = json.loads(drawn_data)
+    content["screening"] = [{"domain": "brain", "name": "Unmade", "problem": "MR to MR", "status": "truth to make"},
+                            {"domain": "brain", "name": "Sorted", "problem": "MR to MR", "status": "left out"}]
+    page = site.drawn(json.dumps(content), ["datasets"])["datasets"]
+    assert '<span class="tag warn">ground truth to make</span>' in page and '<span class="tag ">left out</span>' in page
+    assert ">truth to make<" not in page
 
 
 # A reader's browser under node, signed in with Hugging Face (its token held for the tab), @huggingface/hub and Hugging

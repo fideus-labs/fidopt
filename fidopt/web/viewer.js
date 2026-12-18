@@ -412,7 +412,7 @@ const by = method => look.blind ? "the method" : title(method);
 const WORDS = {
   registration: {base: "fixed image", before: "moving image, before registration", after: m => `moving image, registered by ${by(m)}`,
                  truth: "fixed image", other: "moving image", carried: m => `moving image, carried by ${by(m)}`},
-  segmentation: {base: "image", before: "", after: () => "", truth: "truth", other: "", carried: m => `${by(m)}'s map`},
+  segmentation: {base: "image", before: "", after: () => "", truth: "ground truth", other: "", carried: m => `${by(m)}'s map`},
   synthesis: {base: "target image", before: "source image", after: m => `synthetic image by ${by(m)}`, truth: "", other: "", carried: () => ""},
 };
 
@@ -509,7 +509,7 @@ async function draw(set, volumes, words, method, before, carried, annotated, old
 }
 
 // The label maps on screen. One structure: the first map's in green, the second's in red, yellow where they overlap.
-// All of them: each structure in its own colour, the second map's when there are two (a method's, not the truth's).
+// All of them: each structure in its own colour, the second map's when there are two (a method's, not the ground truth's).
 // The differences: the voxels where the two maps disagree (what Dice counts against a method).
 function structure() {
   const k = pick("look-structure").value, [a, b] = look.labels || [], [first, second] = look.words || [];

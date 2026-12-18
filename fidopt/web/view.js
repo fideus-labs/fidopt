@@ -100,7 +100,7 @@ const stack = facet => { const rows = tally(facet), sum = rows.reduce((n, o) => 
   `<a class="t${i % TONES}" style="flex:${o.n}" href="${browseLink({[facet]: o.value})}" title="${esc(o.text)}: ${o.n}"></a>`).join("")}</div>`
   + `<ul>${rows.map((o, i) => `<li><i class="t${i % TONES}"></i><a href="${browseLink({[facet]: o.value})}">${esc(o.text)}</a> <b>${o.n}</b> <small>${Math.round(100 * o.n / sum)}%</small></li>`).join("")}</ul></div>`; };
 
-// A dataset as a card: the first test case's middle slice, what it is, who made its truth.
+// A dataset as a card: the first test case's middle slice, what it is, who made its ground truth.
 const picture = dataset => D.thumbs.includes(dataset)
   ? `<img src="thumbs/${esc(dataset)}.webp" alt="${esc(SETS[dataset].title)}, first test case" loading="lazy">`
   : `<span class="blank" aria-hidden="true">${esc(SETS[dataset].modalities.map(m => MODALITY[m] ?? m).join(" · "))}</span>`;
