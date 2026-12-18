@@ -994,6 +994,7 @@ const files = {"/index.html": "<h1>home</h1>", "/index.md": "# home", "/about/in
 const type = path => path.endsWith(".md") ? "text/markdown" : path.endsWith(".css") ? "text/css" : path.endsWith(".json") ? "application/json" : "text/html";
 const ASSETS = {async fetch(request) {  // the assets as Cloudflare serves them: html_handling's auto-trailing-slash
   const {pathname} = new URL(request.url ?? request);
+  if (pathname === "/api/catalog.json" && request.headers?.get("If-None-Match") === '"kept"') return new Response(null, {status: 304, headers: {ETag: '"kept"'}});
   if (pathname === "/about") return new Response(null, {status: 307, headers: {Location: "/about/"}});
   const path = pathname.endsWith("/") ? `${pathname}index.html` : pathname === "/404" ? "/404.html" : pathname;
   return path in files ? new Response(files[path], {headers: {"Content-Type": type(path), "X-Kept": "1"}}) : new Response("", {status: 404});
@@ -1005,12 +1006,12 @@ for (const [path, accept] of [["/", "text/markdown"], ["/", "text/html,*/*"], ["
   said[`${path} ${accept}`] = [reply.status, reply.headers.get("Content-Type"), reply.headers.get("Vary"), reply.headers.get("X-Kept"), await reply.text()];
 }
 // the API: its files as they are, its root its index, and every error a problem details object, never a page
-for (const [method, path] of [["GET", "/api/v1/datasets/ACDC.json"], ["GET", "/api/v1/datasets/Nope.json"], ["HEAD", "/api/v1/nope"],
+for (const [method, path, kept] of [["GET", "/.well-known/api-catalog", true], ["GET", "/api/v1/datasets/ACDC.json"], ["GET", "/api/v1/datasets/Nope.json"], ["HEAD", "/api/v1/nope"],
                               ["POST", "/api/v1/datasets/ACDC.json"], ["DELETE", "/api/v1/index.json"], ["OPTIONS", "/api/v1/index.json"],
                               ["GET", "/api/v1/"], ["GET", "/api"], ["GET", "/.well-known/api-catalog"], ["HEAD", "/.well-known/api-catalog"],
                               ["POST", "/.well-known/api-catalog"]]) {
-  const reply = await worker.fetch(new Request(`https://fidopt.io${path}`, {method, headers: {Accept: "text/html"}}), {ASSETS});
-  said[`${method} ${path}`] = [reply.status, reply.headers.get("Content-Type"), reply.headers.get("Allow"), reply.headers.get("Access-Control-Allow-Origin"), await reply.text()];
+  const reply = await worker.fetch(new Request(`https://fidopt.io${path}`, {method, headers: {Accept: "text/html", ...(kept ? {"If-None-Match": '"kept"'} : {})}}), {ASSETS});
+  said[`${method} ${path}${kept ? " kept" : ""}`] = [reply.status, reply.headers.get("Content-Type"), reply.headers.get("Allow"), reply.headers.get("Access-Control-Allow-Origin"), await reply.text(), reply.headers.get("Link")];
 }
 said.weights = ["text/markdown", "text/markdown;q=0.5, text/html", "text/html, text/markdown;q=0", "*/*", "text/*", ""].map(wantsMarkdown);
 console.log(JSON.stringify(said));
@@ -1037,20 +1038,23 @@ def test_the_worker_serves_markdown_to_a_reader_that_asks_and_html_to_the_others
     assert said["GET /api/v1/datasets/ACDC.json"][:2] == [200, "application/json"] and said["GET /api/v1/datasets/ACDC.json"][4] == '{"name":"ACDC"}'
     assert said["GET /api/v1/"][4] == said["GET /api"][4] == '{"name":"fidopt API"}'
     problem = "application/problem+json"
-    status, kind, _, anyone, body = said["GET /api/v1/datasets/Nope.json"]
+    status, kind, _, anyone, body, _ = said["GET /api/v1/datasets/Nope.json"]
     assert (status, kind, anyone) == (404, problem, "*")
     body = json.loads(body)
     assert body["status"] == 404 and body["code"] == "not_found" and body["instance"] == "/api/v1/datasets/Nope.json" and "/openapi.json" in body["hint"]
     assert set(body) == set(site.api.SCHEMAS["Problem"]["required"])
     assert said["HEAD /api/v1/nope"][:2] == [404, problem] and said["HEAD /api/v1/nope"][4] == ""
     for method in ("POST", "DELETE"):
-        status, kind, allow, _, body = said[f"{method} /api/v1/{'datasets/ACDC' if method == 'POST' else 'index'}.json"]
+        status, kind, allow, _, body, _ = said[f"{method} /api/v1/{'datasets/ACDC' if method == 'POST' else 'index'}.json"]
         assert (status, kind, allow, json.loads(body)["code"]) == (405, problem, "GET, HEAD, OPTIONS", "method_not_allowed")
     assert said["OPTIONS /api/v1/index.json"][:4] == [204, None, "GET, HEAD, OPTIONS", "*"]
     # the catalogue (RFC 9727) at its well-known address, in its own media type
     catalog = site.api.CATALOG
     assert f"const CATALOG = '{catalog}';" in (WEB / "worker.mjs").read_text()  # the Worker's, and the Python's, one media type
-    assert said["GET /.well-known/api-catalog"] == [200, catalog, None, "*", '{"linkset":[]}'] and said["HEAD /.well-known/api-catalog"][:2] == [200, catalog]
+    link = '</.well-known/api-catalog>; rel="api-catalog"'  # RFC 9727, section 2: on HEAD, and on GET
+    assert said["GET /.well-known/api-catalog"] == [200, catalog, None, "*", '{"linkset":[]}', link]
+    assert said["HEAD /.well-known/api-catalog"][:2] == [200, catalog] and said["HEAD /.well-known/api-catalog"][5] == link
+    assert said["GET /.well-known/api-catalog kept"] == [304, catalog, None, "*", "", link]  # a revalidation keeps its headers
     assert said["POST /.well-known/api-catalog"][:3] == [405, "application/problem+json", "GET, HEAD, OPTIONS"]
 
 
@@ -1080,6 +1084,7 @@ def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(monkeyp
     assert '<link rel="alternate" type="text/markdown" href="index.md">' in (out / "datasets/index.html").read_text()
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_the_home_page_s_headings_go_down_one_level_at_a_time(monkeypatch, tmp_path):
     """One h1, the home page's title, and no heading more than one level below the one before it, the list a reader
     without scripts reads (noscript) included: an outline an agent can follow."""
@@ -1166,3 +1171,33 @@ def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(mon
     assert f"{site.SITE}openapi.json" in (out / "llms.txt").read_text() and "/api/v1/index.json" in (out / "llms.txt").read_text()
     index = (out / "index.html").read_text()
     assert '<link rel="service-desc" type="application/openapi+json" href="/openapi.json"' in index and "https://github.com/fideus-labs\"" in index
+
+
+def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol():
+    """A prompted method's lines are on the board of their protocol (a box, a click), apart from the dataset's
+    leaderboard as on the pages, and among the method's results each with its protocol; the datasets it is ranked on
+    count the leaderboards only, as the pages count them; every file is what the description says."""
+    jsonschema = pytest.importorskip("jsonschema")
+    import referencing
+    import referencing.jsonschema
+    line = {"machine": "m", "cases": 2, "of": 2, "failed": 0, "date": "2026-12-17", "notes": [], "ci": {"dice": 0.01}}
+    content = {"version": "0.1.0", "generated": "2026-12-18", "tracks": {},
+               "datasets": {"Lesions": {"title": "Lesions", "task": "segmentation", "description": "d", "modalities": ["ct"], "spdx": "CC-BY-4.0",
+                                        "licence": "CC BY 4.0", "admitted": True, "cases": ["a", "b"], "notes": "", "origin": "https://example.org",
+                                        "board": [{**line, "method": "me/Apps:Seg", "dice": 0.8, "rank": 1.0, "places": [1, 1]}],
+                                        "prompted": {"box": [{**line, "method": "me/Apps:Prompt", "dice": 0.9, "dice_first": 0.85, "rank": 1.0, "places": [1, 1]}],
+                                                     "click": [{**line, "method": "me/Apps:Prompt", "dice": 0.7, "dice_auc": 0.6}]}}},
+               "methods": {"me/Apps:Seg": {"title": "Seg", "task": "segmentation"}, "me/Apps:Prompt": {"title": "Prompt", "task": "segmentation"}},
+               "known": {"me--Apps--Seg": {"app": "me/Apps:Seg"}, "me--Apps--Prompt": {"app": "me/Apps:Prompt"}}}
+    files = site.api.files(content, site.SITE, site.DOCS)
+    dataset, prompt = files["api/v1/datasets/Lesions.json"], files["api/v1/methods/me--Apps--Prompt.json"]
+    assert [l["method"] for l in dataset["leaderboard"]] == ["me--Apps--Seg"] and set(dataset["prompted"]) == {"box", "click"}
+    assert [(r["protocol"], r["scores"]) for r in prompt["results"]] == [("box", {"dice": 0.9, "dice_first": 0.85}), ("click", {"dice": 0.7, "dice_auc": 0.6})]
+    assert prompt["datasets_ranked"] == 0 and files["api/v1/methods/me--Apps--Seg.json"]["datasets_ranked"] == 1
+    assert dataset["notes"] == [] and dataset["source"] == ["https://example.org"]  # a descriptor's string, as a list
+    spec = site.api.spec(site.SITE, site.DOCS)
+    registry = referencing.Registry().with_resource("urn:fidopt:openapi", referencing.Resource.from_contents(
+        spec, default_specification=referencing.jsonschema.DRAFT202012))
+    for path, body in files.items():
+        errors = list(jsonschema.Draft202012Validator(_schema_of(spec, path), registry=registry).iter_errors(body))
+        assert not errors, (path, errors[0].message)

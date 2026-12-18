@@ -72,10 +72,11 @@ export default {
     if (pathname === "/api" || pathname.startsWith("/api/")) return serveApi(request, env, pathname);
     if (pathname === "/.well-known/api-catalog") {
       const reply = await serveApi(request, env, pathname, "/api/catalog.json");
-      if (!reply.ok) return reply;
+      if (!reply.ok && reply.status !== 304) return reply;  // a revalidation keeps the catalogue's headers too
       const response = new Response(reply.body, reply);
       response.headers.set("Content-Type", CATALOG);
       response.headers.set("Access-Control-Allow-Origin", "*");
+      response.headers.set("Link", '</.well-known/api-catalog>; rel="api-catalog"');  // RFC 9727, section 2: on HEAD as on GET
       return response;
     }
     const markdown = ["GET", "HEAD"].includes(request.method) && wantsMarkdown(request.headers.get("Accept"));
