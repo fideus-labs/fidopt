@@ -11,13 +11,31 @@ async function timed(name, work) {
   try { return await work(); } finally { performance.measure(name, { start }); }
 }
 
+/** The engine's downloads said as they come, a line per percent, on the log of the call they serve: a file of a MiB or
+ * more whose size its server tells. */
+const fetched = self.fetch.bind(self);
+self.fetch = async (...args) => {
+  const reply = await fetched(...args), total = Number(reply.headers.get("content-length"));
+  if (!reply.body || !(total >= 2 ** 20)) return reply;
+  const name = decodeURIComponent(new URL(reply.url).pathname.split("/").pop()), mib = (bytes) => Math.round(bytes / 2 ** 20);
+  let loaded = 0, said = -1;
+  const counted = reply.body.pipeThrough(new TransformStream({ transform(chunk, stream) {
+    loaded += chunk.length;
+    const percent = Math.floor((100 * loaded) / total);
+    if (percent !== said) postMessage({ log: `Downloading ${name}: ${mib(loaded)} of ${mib(total)} MiB, ${(said = percent)}%`, progress: true });
+    stream.enqueue(chunk);
+  } }));
+  return new Response(counted, { status: reply.status, statusText: reply.statusText, headers: reply.headers });
+};
+
 const ready = (async () => {
   const wasm = await fetch(new URL("../pkg/konfai_edge_web_bg.wasm.gz", import.meta.url));
   if (!wasm.ok) throw new Error(`the engine could not be fetched: ${wasm.status}`);
   const inflated = wasm.body.pipeThrough(new DecompressionStream("gzip"));
   const module = new Response(inflated, { headers: { "Content-Type": "application/wasm" } });
   await timed("load the engine", () => init({ module_or_path: module }));
-  await timed("start WebGPU", () => edge.initWebgpu(build));
+  // without a WebGPU adapter the runs take the processor, slower: said on the log of the first call
+  if (!await timed("start WebGPU", () => edge.initWebgpu(build))) postMessage({ log: "This browser gives no WebGPU adapter: the model runs on the processor, slower. A browser with WebGPU (Chrome or Edge on Windows, macOS or ChromeOS) runs it on the graphics card.", progress: false });
   edge.shipExtensions(new URL("../pkg/extensions", import.meta.url).href);
   edge.setLog((line, progress) => postMessage(progress === null ? { panic: line } : { log: line, progress }));
   await runInOwnDirectory();

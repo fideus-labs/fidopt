@@ -230,10 +230,21 @@ document.addEventListener("click", event => {
   const next = document.createRange().createContextualFragment(runBox(box.dataset.method, pressed.dataset.config ?? box.dataset.config, pressed.dataset.way ?? box.dataset.way, !!box.closest("dialog"))).firstElementChild;
   next.querySelector(".scene")?.replaceWith(box.querySelector(".scene"));
   box.replaceWith(next);
-  if (next.dataset.way === "edge") edge();
+  const runs = next.querySelector(".edge");
+  if (runs) edge(runs).catch(error => { runs.querySelector("[data-edge-line]").textContent = error.message; });
   next.querySelector(`button.on[data-${key}]`).focus();
 });
-document.addEventListener("click", event => { const button = event.target.closest(".run button[data-edge-case]"); if (button) edgeCase(button); });
+// The box that runs a method in the browser (viewer.js, edge): a case of a dataset, the reader's files, Run.
+document.addEventListener("click", event => {
+  const button = event.target.closest(".edge button:is([data-edge-case], [data-edge-run])");
+  if (!button) return;
+  const done = "edgeRun" in button.dataset ? edgeRun(button) : edgeCase(button);
+  done.catch(error => button.closest(".edge").said(error.message, null));
+});
+document.addEventListener("change", event => {
+  const input = event.target.closest(".edge input[data-edge-file]");
+  if (input?.files.length) edgeGiven(input.closest(".edge"), {[input.dataset.edgeFile]: input.files[0]}).catch(error => input.closest(".edge").said(error.message, null));
+});
 document.addEventListener("input", event => { if (event.target.matches(".scene input")) event.target.parentElement.style.setProperty("--x", `${event.target.value}%`); });
 // A card of the methods' catalogue opens its method over the page: its picture and where to run it, its page a link
 // away. A click that asks for another tab goes to that page. On a card, the line over the

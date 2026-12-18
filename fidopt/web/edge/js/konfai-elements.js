@@ -142,7 +142,8 @@ export class KonfaiPart extends HTMLElement {
   /** The app's description (`describe`), read once. */
   describe() {
     if (!this.app) return Promise.reject(new Error(`<${this.localName}> names its app: repo="owner/name" app="..."`));
-    return (this.described ??= call("describe", { app: this.app }).catch((error) => { this.described = null; throw error; }));
+    const log = ({ log, progress }) => this.tell("progress", { line: log, fraction: progressOf(log, progress) });
+    return (this.described ??= call("describe", { app: this.app }, log).catch((error) => { this.described = null; throw error; }));
   }
 
   connectedCallback() { this.render(); }
@@ -233,10 +234,10 @@ export class KonfaiPart extends HTMLElement {
     if (bar) { bar.hidden = false; bar.removeAttribute("value"); }
     const log = ({ log, progress }) => {
       if (line) line.textContent = log;
-      const percent = progress && /(\d+)%/.exec(log);
+      const fraction = progressOf(log, progress);
       // nothing done yet, or the writing after the last step: the bar moves without a value
-      if (percent && bar) percent[1] % 100 ? bar.value = percent[1] / 100 : bar.removeAttribute("value");
-      this.tell("progress", { line: log, fraction: percent ? percent[1] / 100 : undefined });
+      if (bar) fraction % 1 ? bar.value = fraction : bar.removeAttribute("value");
+      this.tell("progress", { line: log, fraction });
     };
     try {
       const described = await this.describe();
@@ -277,6 +278,9 @@ export class KonfaiPart extends HTMLElement {
   }
   set source(element) { this.linked = element; }
 }
+
+/** The fraction a progress line says (`…, 45%`), undefined for another line. */
+const progressOf = (line, progress) => { const percent = progress && /(\d+)%/.exec(line); return percent ? percent[1] / 100 : undefined; };
 
 const escaped = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 

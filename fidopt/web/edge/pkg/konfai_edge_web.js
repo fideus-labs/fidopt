@@ -88,11 +88,9 @@ export function fileAt(path) {
  * later visit of the same build takes them as they are. A wasm module carries no build id of its own, which cubecl keys
  * them by natively.
  *
- * # Errors
- *
- * A page without WebGPU, or an adapter that gives no device.
+ * Whether it found a WebGPU device: without one, the runs take the host, the page's processor.
  * @param {string} build
- * @returns {Promise<void>}
+ * @returns {Promise<boolean>}
  */
 export function initWebgpu(build) {
     const ptr0 = passStringToWasm0(build, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);

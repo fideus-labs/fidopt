@@ -15,14 +15,17 @@ function script(url) {
   });
 }
 
-async function engine() {  // not named niivue: that is the library's global
-  if (look.nv) return look.nv;
+// A NiiVue on a canvas, its three planes in a row: the case viewer's and a run box's.
+async function planes(canvas) {
   if (!window.niivue) await script("/npm/-niivue/niivue-0.69.0/dist/niivue.umd.js");
-  look.nv = new niivue.Niivue({backColor: [0.03, 0.045, 0.06, 1], show3Dcrosshair: false, isColorbar: false,
-                               crosshairWidth: 0.5, multiplanarShowRender: 0, multiplanarLayout: 3});
-  await look.nv.attachToCanvas(pick("look-canvas"));
-  look.nv.setSliceType(look.nv.sliceTypeMultiplanar);
-  return look.nv;
+  const nv = new niivue.Niivue({backColor: [0.03, 0.045, 0.06, 1], show3Dcrosshair: false, isColorbar: false,
+                                crosshairWidth: 0.5, multiplanarShowRender: 0, multiplanarLayout: 3});
+  await nv.attachToCanvas(canvas);
+  nv.setSliceType(nv.sliceTypeMultiplanar);
+  return nv;
+}
+async function engine() {  // not named niivue: that is the library's global
+  return look.nv ??= await planes(pick("look-canvas"));
 }
 
 // Images read live from Hugging Face, with the visitor's own read-only token where a repository asks for one, kept in
@@ -561,69 +564,120 @@ function step(by) {
   if (next) openViewer(next, SETS[next].cases[by > 0 ? 0 : SETS[next].cases.length - 1], pick("look-method").value);
 }
 
-// KonfAI Edge, its elements and its engine, served here (VENDOR), loaded once a run box offers to run in the browser.
-// What a run made opens in the viewer: the image it was given, and the first image it wrote over it.
+// KonfAI Edge, its elements and its engine, served here (VENDOR), loaded once a run box offers to run in the browser. A
+// box (view.js, inBrowser) holds what it was given and what its run made, its viewer drawing both.
 const EDGE = "/edge/";
 let edgeLoaded = null;
-const edge = () => edgeLoaded ??= Promise.all([import(EDGE + "js/konfai-elements.js"), import(EDGE + "pkg/impact-reg.js")]).then(() => document.addEventListener("result", event => {
-  if (event.target.id === "edge-run") showEdge(event.target, event.detail).catch(error => { pick("look-row").textContent = "The viewer could not start: " + error.message; });
-  else if (event.target.matches("konfai-evaluation[for=edge-run]")) edgeScore(event.detail);
-}));
-// The evaluation's means over the structures, said above the viewer.
-async function edgeScore({files}) {
-  const name = Object.keys(files).find(file => file.endsWith("Metric_TRAIN.json"));
-  if (!name) return;
-  const means = Object.entries(JSON.parse(await files[name].text()).aggregates).filter(([key]) => !/:\d+$/.test(key));
-  pick("look-row").textContent = `Against the case's truth: ${means.map(([key, {mean}]) => `${key.split(":").at(-1)} ${mean.toFixed(3)}`).join(", ")}`;
-}
-// A case of the dataset given to the run as the files it takes, read as the viewer reads it, and its truth to the
-// evaluation: the target image of a synthesis, the labels of a segmentation on the image's grid, each structure the app
-// writes under its value in the app (METHODS' labels, its terminology), the others left out.
-async function edgeCase(button) {
-  const box = button.closest(".edge"), run = box.querySelector("#edge-run"), score = box.querySelector("konfai-evaluation");
-  const dataset = button.dataset.edgeCase, set = SETS[dataset], pair = set.cases[0], files = caseFiles(dataset, pair), hf = HF(dataset);
-  const read = (path, channels = set.channels || []) => path ? readStore(hf.corpus, path, channels) : null;
-  const file = async (image, name) => { const {url} = niftiUrl(image, name), blob = await (await fetch(url)).blob(); URL.revokeObjectURL(url); return new File([blob], name); };
-  const keys = async part => Object.keys(part.entries(await part.describe()) ?? {});
-  button.disabled = true;
-  button.textContent = "Reading the case from Hugging Face...";
-  try {
-    let [image, moving, labels] = await Promise.all([read(files.base), read(files.moving), read(set.task === "segmentation" && files.labels_fixed, [])]);
-    if (set.task === "registration") run.inputs = {Fixed: await file(image, "fixed.nii"), Moving: await file(moving, "moving.nii")};
-    else run.inputs = {[(await keys(run))[0]]: await file(set.task === "synthesis" ? moving : image, "image.nii")};
-    if (labels) {
-      const value = Object.fromEntries(Object.entries(METHODS[base(run.closest(".run").dataset.config)].labels ?? {}).map(([k, name]) => [name, +k]));
-      const to = Object.fromEntries(Object.entries(set.truth?.labels ?? {}).map(([k, name]) => [k, value[name] ?? 0]));
-      labels = {...labels, data: labels.data.map(v => to[v] ?? 0)};  // a copy: the viewer keeps the store it read
-    }
-    const truth = set.task === "synthesis" ? image : labels && await onGrid(image, labels, true), [key] = score && truth ? await keys(score) : [];
-    if (key) score.references = {[key]: await file(truth, "truth.nii")};
-    button.textContent = `${set.title}, case ${pair}`;
-  } catch (error) {
-    button.disabled = false;
-    button.textContent = `The case could not be read: ${error.message}`;
-  }
+async function edge(box) {
+  box.given = {};
+  // the box speaks from the start: a case can be read while the engine loads
+  const said = box.said = (line, fraction) => { const bar = box.querySelector("[data-edge-bar]");
+    bar.hidden = fraction === null; fraction > 0 && fraction < 1 ? bar.value = fraction : bar.removeAttribute("value");
+    box.querySelector("[data-edge-line]").textContent = line; };
+  box.addEventListener("progress", ({detail: {line, fraction}}) => {
+    const note = box.querySelector(":scope > p");
+    if (/no WebGPU/.test(line)) return note.textContent.includes(line) || (note.textContent += " " + line);  // said for good
+    // a loop's counter (KonfAI's "Name : 80% 52/65 [07:12<01:48, ...]") in words
+    const [, what, done, all, left] = line.match(/^\s*([^:]+?)\s*:.*?\d+%\s+(\d+)\/(\d+)\s+\[[^<]*<([^,\]]+)/) ?? [];
+    said(what ? `${what}: ${done} of ${all}, ${left} left` : line, fraction);
+  });
+  // the app's description, which fetches it from Hugging Face: the bar says its download from the start
+  said("Fetching the app from Hugging Face...");
+  await (edgeLoaded ??= Promise.all([import(EDGE + "js/konfai-elements.js"), import(EDGE + "pkg/impact-reg.js")]));
+  box.querySelector("#edge-run").describe().then(() => box.busy || said("The app is ready.", null), error => said(error.message, null));
 }
 const IMAGE = /\.(mha|mhd|nii|nii\.gz|nrrd)$/i;
-async function showEdge(element, {outputs, files}) {
-  const task = METHODS[base(element.closest(".run").dataset.config)]?.task;
-  const made = Object.values(outputs ?? {}).flat().find(path => IMAGE.test(path)), name = made && Object.keys(files).find(file => made.endsWith(`/${file}`));
-  const given = Object.values(element.inputs ?? {}).flat().find(file => IMAGE.test(file?.name ?? file));
-  const image = given && (typeof given === "string" ? {url: given, name: given.split("/").pop()} : {url: URL.createObjectURL(given), name: given.name});
-  const over = name && {url: URL.createObjectURL(files[name]), name: name.split("/").pop()};
-  look.shown++; look.labels = []; look.blind = null;
-  pick("look").classList.add("own");
-  pick("look-set").textContent = "KonfAI Edge, in this browser";
-  pick("look-title").textContent = named(element.closest(".run").dataset.config)[0];
-  for (const id of ["look-row", "look-scout", "look-key"]) pick(id).textContent = "";
-  pick("look-note").hidden = true;
-  if (!pick("look").open) { look.origin = location.hash; pick("look").showModal(); }
-  const nv = await engine();
-  clearView();
-  pick("look-blending").hidden = !image || !over || task === "segmentation";
-  nv.setSliceType(nv.sliceTypeMultiplanar);
-  const label = task === "segmentation" ? {colormap: "red", cal_min: 0.5, opacity: 0.45} : {opacity: Number(pick("look-blend").value)};
-  await nv.loadVolumes([image, over && (image ? {...over, ...label} : over)].filter(Boolean));
+// A volume read by the viewer as a NIfTI File, as the engine takes it.
+async function asFile(image, name) {
+  const {url} = niftiUrl(image, name), blob = await (await fetch(url)).blob();
+  URL.revokeObjectURL(url);
+  return new File([blob], name);
+}
+// A case of the dataset as the files the run takes, read as the viewer reads it, and its truth for the evaluation: the
+// target image of a synthesis, the labels of a segmentation on the image's grid, each structure the app writes under
+// its value in the app (METHODS' labels, its terminology), the others left out.
+async function edgeCase(button) {
+  const box = button.closest(".edge"), dataset = button.dataset.edgeCase, set = SETS[dataset], pair = set.cases[0];
+  const files = caseFiles(dataset, pair), hf = HF(dataset), read = (path, channels = set.channels || []) => path ? readStore(hf.corpus, path, channels) : null;
+  box.said(`Reading ${set.title}, case ${pair}, from Hugging Face...`, undefined);
+  let [image, moving, labels] = await Promise.all([read(files.base), read(files.moving), read(set.task === "segmentation" && files.labels_fixed, [])]);
+  if (labels) {
+    const value = Object.fromEntries(Object.entries(METHODS[base(box.closest(".run").dataset.config)].labels ?? {}).map(([k, name]) => [name, +k]));
+    const to = Object.fromEntries(Object.entries(set.truth?.labels ?? {}).map(([k, name]) => [k, value[name] ?? 0]));
+    labels = {...labels, data: labels.data.map(v => to[v] ?? 0)};  // a copy: the viewer keeps the store it read
+  }
+  const given = set.task === "registration" ? {fixed: await asFile(image, "fixed.nii"), moving: await asFile(moving, "moving.nii")}
+    : {image: await asFile(set.task === "synthesis" ? moving : image, "image.nii")};
+  const truth = set.task === "synthesis" ? image : labels && await onGrid(image, labels, true);
+  if (truth) given.truth = await asFile(truth, "truth.nii");
+  edgeGiven(box, given, `${set.title}, case ${pair}`);
+}
+// What the box was given, by its step's key (image, fixed, moving, truth, mask), shown in its viewer; Run once an image is there.
+async function edgeGiven(box, files, named) {
+  if (!named && (files.image || files.fixed)) delete box.given.truth;  // the case's truth is not that of the reader's image
+  Object.assign(box.given, files);
+  const pair = box.dataset.task === "registration", image = pair ? box.given.fixed : box.given.image, ready = pair ? box.given.fixed && box.given.moving : image;
+  if (named || files.image || files.fixed || files.moving) box.querySelector("[data-edge-given]").textContent = named ?? [box.given.fixed, box.given.moving, box.given.image].filter(Boolean).map(f => f.name).join(", ");
+  box.querySelector("[data-edge-run]").disabled = !ready;
+  box.querySelector("[data-edge-hint]").textContent = ready ? "Runs the app, then its evaluation when there is a truth" : pair ? "Choose a fixed and a moving image first" : "Choose an image first";
+  const score = box.querySelector("[data-edge-score]");
+  if (score && (files.truth || files.mask)) score.textContent = `Against ${named ? "the case's truth" : box.given.truth?.name ?? "a truth to give"}${box.given.mask ? ", in the mask given" : ""}`;
+  if (files.image || files.fixed) await edgeView(box, [image]);
+  if (box.result && (files.truth || files.mask) && !named) await edgeScore(box);  // another truth: the evaluation again
+}
+// The box's viewer: the image given and, over it, what the run made, the line moving how much of it shows.
+async function edgeView(box, volumes, over) {
+  const view = box.querySelector(".view"), blend = box.querySelector("[data-edge-blend]");
+  view.hidden = false;
+  if (!box.nv) {
+    box.nv = await planes(box.querySelector("[data-edge-canvas]"));
+    blend.oninput = () => box.nv.volumes.length > 1 && box.nv.setOpacity(1, Number(blend.value));
+  }
+  const segmentation = box.closest(".run") && METHODS[base(box.closest(".run").dataset.config)]?.task === "segmentation";
+  const shade = over && (segmentation ? {colormap: "red", cal_min: 0.5, opacity: Number(blend.value)} : {opacity: Number(blend.value)});
+  const url = file => ({url: URL.createObjectURL(file), name: file.name});
+  await box.nv.loadVolumes([...volumes.filter(Boolean).map(url), ...(over ? [{...url(over), ...shade}] : [])]);
+  blend.parentElement.hidden = !over;
+}
+// Run: the app on what was given, its result over the image, then its evaluation when there is a truth.
+async function edgeRun(button) {
+  const box = button.closest(".edge"), run = box.querySelector("#edge-run"), start = performance.now();
+  button.disabled = box.busy = true;
+  try {
+    await customElements.whenDefined(run.localName);
+    const pair = box.dataset.task === "registration", keys = Object.keys(run.entries(await run.describe()) ?? {});
+    run.inputs = pair ? {Fixed: box.given.fixed, Moving: box.given.moving} : {[keys[0]]: box.given.image};
+    box.said("Running...", undefined);
+    const {outputs, files} = await run.run(), made = Object.values(outputs ?? {}).flat().find(path => IMAGE.test(path));
+    const name = made && Object.keys(files).find(file => made.endsWith(`/${file}`));
+    box.result = name && new File([files[name]], name.split("/").pop());
+    const seconds = ((performance.now() - start) / 1000).toFixed(1);
+    if (box.result) await edgeView(box, [pair ? box.given.fixed : box.given.image], box.result);
+    box.said(`Done in ${seconds} s.`, null);
+    if (box.given.truth) await edgeScore(box);
+  } catch (error) {
+    box.said(error.message, null);
+  } finally {
+    button.disabled = box.busy = false;
+  }
+}
+// The evaluation of the result against the truth given, its means over the structures said in its step.
+async function edgeScore(box) {
+  const score = box.querySelector("konfai-evaluation"), line = box.querySelector("[data-edge-score]");
+  if (!score || !box.given.truth) return;
+  try {
+    await customElements.whenDefined(score.localName);
+    const keys = Object.keys(score.entries(await score.describe()) ?? {});
+    if (!keys.length) { line.textContent = "This app has no evaluation."; return; }
+    score.references = {[keys[0]]: box.given.truth, ...(box.given.mask && keys[1] ? {[keys[1]]: box.given.mask} : {})};
+    box.said("Evaluating...", undefined);
+    const {files} = await score.run(), name = Object.keys(files).find(file => file.endsWith("Metric_TRAIN.json"));
+    const means = Object.entries(JSON.parse(await files[name].text()).aggregates).filter(([key]) => !/:\d+$/.test(key));
+    line.innerHTML = means.map(([key, {mean}]) => `<b>${esc(key.split(":").at(-1))} ${mean.toFixed(3)}</b>`).join(" · ") + ` against ${esc(box.given.truth.name === "truth.nii" ? "the case's truth" : box.given.truth.name)}`;
+    box.said("Evaluated.", null);
+  } catch (error) {
+    box.said(error.message, null);
+  }
 }
 
 function wireViewer() {
@@ -635,7 +689,7 @@ function wireViewer() {
   pick("look-dataset").onchange = event => openViewer(event.target.value, SETS[event.target.value].cases[0]);
   pick("look-close").onclick = () => pick("look").close();
   pick("look-forget").onclick = () => { setToken(""); show(); };
-  pick("look").onclose = () => { pick("look").classList.remove("own"); if (!look.left) history.replaceState(null, "", look.origin || "#/"); look.left = false; look.blind = null; };
+  pick("look").onclose = () => { if (!look.left) history.replaceState(null, "", look.origin || "#/"); look.left = false; look.blind = null; };
   // a link of the report under the scores leads to another page: the dialog closes on it, and that address stays
   pick("look-scout").onclick = event => { if (event.target.closest("a[href^='#/']")) { look.left = true; pick("look").close(); } };
 }

@@ -1,1 +1,1 @@
-export default "konfai-edge-fdc6b119654146e0";
+export default "konfai-edge-81b37b37ca62f222";

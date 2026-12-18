@@ -272,7 +272,7 @@ details[open].more > summary { border-bottom: 1px solid var(--line); border-radi
 :is(details.more, details.notes)[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
 :is(details.more, details.notes) > summary:hover::after { border-color: var(--ink); }
 details.more .scroll { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); box-shadow: none; }
-.pos { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding-inline: 5px; border-radius: 7px; font: 500 12px var(--mono);
+.pos { display: inline-grid; white-space: nowrap; place-items: center; min-width: 24px; height: 24px; padding-inline: 5px; border-radius: 7px; font: 500 12px var(--mono);
   color: var(--muted); border: 1px solid var(--line); background: var(--surface); }
 .pos.p1 { background: var(--orange); border-color: transparent; color: #0d1017; }
 .pos.p2, .pos.p3 { border-color: color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent); }
@@ -356,10 +356,28 @@ dialog .eyebrow { margin-bottom: 4px; }
 dialog .controls { padding: 0 20px 12px; }
 /* a remark's whole case, blind: the images and their own controls, nothing of whose result it is */
 dialog.blind :is(label:has(#look-dataset, #look-method), #look-prev, #look-next, #look-row, #look-scout) { display: none; }
-/* KonfAI Edge's run in this browser: its elements in the site's colours; what it made, alone in the viewer */
-.run .to.edge { display: grid; align-items: stretch; }
-.run .edge :is(konfai-inference, konfai-evaluation, impact-reg) { --konfai-accent: var(--accent); --konfai-line: var(--line); }
-dialog.own :is(label:has(#look-dataset, #look-method, #look-truth), #look-prev, #look-next) { display: none; }
+/* KonfAI Edge's run in this browser: its steps, one bar for all of them, and its own viewer */
+.run .edge { display: grid; gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+.run .edge > p { margin: 0; color: var(--muted); }
+.edge .flow { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.edge .flow li { display: grid; grid-template-columns: 26px 92px minmax(0, 1fr); align-items: center; gap: 4px 10px; counter-increment: step; }
+.edge .flow li::before { content: counter(step); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); font: 500 12.5px var(--mono); color: var(--muted); }
+.edge .flow li > b { font-weight: 600; font-size: 14.5px; }
+.edge .flow .picks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.edge .flow label.chip { cursor: pointer; }
+.edge .flow small { grid-column: 3; color: var(--muted); font-size: 13px; }
+.edge .flow small b { color: var(--ink); font-weight: 600; }
+.edge .flow details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.edge .flow details[open] { display: flex; gap: 6px; align-items: center; }
+.edge .btn[disabled] { opacity: .45; cursor: not-allowed; }
+.edge .progress { display: grid; gap: 4px; min-height: 18px; }
+.edge .progress progress { width: 100%; height: 6px; accent-color: var(--accent); }
+.edge .progress small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.edge .view { display: grid; gap: 8px; }
+.edge .viewer { height: 240px; border-radius: 10px; overflow: hidden; }
+.edge .view label { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.edge .view label input { flex: 1; max-width: 220px; }
+@media (max-width: 640px) { .edge .flow li { grid-template-columns: 26px minmax(0, 1fr); } .edge .flow li > :is(.picks, small) { grid-column: 2; } .edge .viewer { height: 220px; } }
 .context { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 20px; }
 .context .shots-more { flex: 1 1 320px; padding-top: 9px; }
 dialog #look-note { margin: 0 20px 12px; max-width: none; padding: 10px 12px; border: 1px solid var(--warn); border-radius: 10px; color: var(--warn); font-weight: 500; }
@@ -436,7 +454,7 @@ table.mini tr.ref td { border-top: 1px dashed var(--line); background: transpare
 table.places .name { position: sticky; left: 0; z-index: 1; background: var(--surface); }
 table.places tbody tr:hover .name { background: var(--raised); }
 table.places td.pl.best a { font-weight: 650; color: var(--accent); }
-table.places small.range, table.ranking .pos { white-space: nowrap; }
+table.places small.range { white-space: nowrap; }
 small.range { color: var(--muted); font-size: 11px; margin-left: 4px; }
 .answer { font-size: 16.5px; color: var(--ink); max-width: 80ch; }
 .answer b { font-weight: 600; }
