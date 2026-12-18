@@ -154,8 +154,8 @@ const pages = {
   home() {
     const sets = Object.values(SETS), names = Object.keys(SETS);
     // the methods as the Methods page lists them, and those of them with a result; a method runs in one or more configurations
-    const methods = KNOWN, run = new Set(sets.flatMap(s => s.board.map(l => known(l.method))));
-    const results = sets.reduce((n, s) => n + s.board.filter(l => l.method !== "identity").reduce((m, l) => m + l.cases, 0), 0);
+    const methods = KNOWN, run = new Set(sets.flatMap(s => linesOf(s).map(l => known(l.method))));
+    const results = sets.reduce((n, s) => n + linesOf(s).filter(l => l.method !== "identity").reduce((m, l) => m + l.cases, 0), 0);
     const count = n => n.toLocaleString("en");
     // a dozen first cases across the corpus: a chosen few, then one of each kind of image and task in turn
     const tiles = SHOWCASE.filter(d => SETS[d] && D.thumbs.includes(d));
@@ -286,14 +286,25 @@ const pages = {
       + `<td class="n">${shown(key, l[key])}</td><td class="small">${esc(label(key, d))} ${arrow(METRIC[key].better)}</td>`
       + (reg ? `<td class="n">${change(d, key, l[key])}</td><td class="n">${num(l.sdlogj, 3)}</td>` : "")
       + `<td class="n">${l.failed ? tag(l.failed, "bad") : "0"}</td><td class="n">${num(l.seconds, 0)}</td></tr>`; };
+    // its lines on the boards of the prompted protocols: its place on each, among the lines ranked there
+    const prompted = Object.keys(SETS).flatMap(d => Object.entries(SETS[d].prompted ?? {}).flatMap(([p, board]) =>
+      board.filter(l => known(l.method) === name).map(l => [d, p, l, board])));
+    const promptedRow = ([d, p, l, board]) => `<tr class="${l.rank == null ? "off" : ""}"><td class="name">${setLink(d)}${l.cases < l.of ? tag(`${l.cases}/${noun(d, l.of)}`, "warn") : ""}</td>`
+      + `<td>${esc(PROMPTS[p] ?? p)}</td><td class="c">${pos(place(board, l))}</td><td class="n">${l.rank == null ? "not ranked yet" : `of ${board.filter(b => b.rank != null).length}`}</td>`
+      + ["dice_auc", "dice_first", "dice"].map(k => `<td class="n">${shown(k, l[k])}</td>`).join("")
+      + `<td class="n">${l.failed ? tag(l.failed, "bad") : "0"}</td><td class="n">${num(l.seconds, 0)}</td></tr>`;
+    const fromPrompts = prompted.length ? `<section><h2>From prompts <span class="dim">Its place on each protocol's board.</span></h2>${scroll(`<thead><tr><th>Dataset</th><th>Prompt</th><th class="c">Place</th><th class="n">Ranked</th>`
+      + ["dice_auc", "dice_first", "dice"].map(k => `<th class="n">${esc(label(k))} ${arrow(METRIC[k].better)}</th>`).join("")
+      + `<th class="n">Failed</th><th class="n">Time s</th></tr></thead><tbody>${prompted.map(promptedRow).join("")}</tbody>`)}</section>` : "";
     return banner(`<a href="#/methods">Methods</a>`, esc(called), esc(m.summary),
         `<div class="chips">${m.by === "FidLab" ? `<span>by <b>${madeIn(appAt(name)) ? `<a href="#/contribute/fidlab/${esc(madeIn(appAt(name)).experiment)}">FidLab</a>` : "FidLab"}</b></span>` : ""}<span>${esc(TASKS[task])}</span><span>${esc(m.device.toUpperCase())}</span>${how ? `<span>${esc(how)}</span>` : ""}<span>version <b>${esc(m.version)}</b></span>`
         + `<span>${esc([m.anatomy?.join(", "), m.modalities?.join(", ").toUpperCase()].filter(Boolean).join(" · ") || "every dataset")}</span><span>${esc(m.licence)}</span></div>`
         + `<div class="actions">${getApps(name)}${m.source ? `<a class="btn" href="${esc(m.source)}" rel="noopener">Source</a>` : ""}</div>`)
       + `<div class="wrap">
       ${runBox(name)}
-      <section><h2>On each dataset <span class="dim">Its place and its score. A range is a tie.</span></h2>${standing.length ? scroll(`<thead><tr><th>Dataset</th>${several ? `<th>${esc(several)}</th>` : ""}<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`
-        + `<th>Measure</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}<th class="n">Failed</th><th class="n">Time s</th></tr></thead><tbody>${standing.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>
+      ${standing.length || !prompted.length ? `<section><h2>On each dataset <span class="dim">Its place and its score. A range is a tie.</span></h2>${standing.length ? scroll(`<thead><tr><th>Dataset</th>${several ? `<th>${esc(several)}</th>` : ""}<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`
+        + `<th>Measure</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}<th class="n">Failed</th><th class="n">Time s</th></tr></thead><tbody>${standing.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>` : ""}
+      ${fromPrompts}
       ${scoutOnMethod(name)}${facts([["Source", links([m.source])], ["Reference", esc(m.paper)], ["Training data", trainedOn(m)]])}</div>`;
   },
 

@@ -203,7 +203,9 @@ const configurations = card => D.known[card].runs.map(run => [run.split("#")[1] 
 
 // The methods page's filters: each facet's options with what a method answers, a method without a restriction
 // answering every option. The sort: by name, or by the datasets it is ranked on under the board in force.
-const rankedSets = name => entered(Object.keys(SETS)).filter(d => SETS[d].board.some(l => known(l.method) === name && l.rank != null)).length;
+// a dataset's lines, its automatic board's and those of each protocol prompted methods ran under
+const linesOf = set => [...set.board, ...Object.values(set.prompted ?? {}).flat()];
+const rankedSets = name => entered(Object.keys(SETS)).filter(d => linesOf(SETS[d]).some(l => known(l.method) === name && l.rank != null)).length;
 const METHOD_FACETS = {
   task: {title: "Task", options: TASKS, of: m => [m.task ?? "registration"]},
   device: {title: "Runs on", options: {gpu: "GPU", cpu: "CPU"}, of: m => [m.device]},
