@@ -24,9 +24,18 @@ smartquotes = False  # an option's two hyphens and a JSON example's quotes stay 
 suppress_warnings = ["myst.xref_missing", "myst.header"]
 
 html_theme = "shibuya"
-templates_path = ["_templates"]  # partials/extra-head.html: the links for agents
+templates_path = ["_templates"]  # partials: extra-head.html, the links for agents; webfonts.html, the fonts
 html_static_path = ["../fidopt/web/logo-light.svg", "../fidopt/web/logo-dark.svg"]  # the logo with its name, for each theme
 html_title = project
+# Inter, the theme's font, served by the documentation itself so that no reader is known to another host (fonts):
+# {its path on cdn.jsdelivr.net: (its sha256, the letters it has)}, set in by _templates/partials/webfonts.html
+FONTS = {
+    "npm/@fontsource-variable/inter@5.3.2/files/inter-latin-wght-normal.woff2": (
+        "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"),
+    "npm/@fontsource-variable/inter@5.3.2/files/inter-latin-ext-wght-normal.woff2": (
+        "8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110", "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"),
+}
+html_context = {"fonts": [(path, letters) for path, (_, letters) in FONTS.items()]}
 html_theme_options = {
     "light_logo": "_static/logo-light.svg",
     "dark_logo": "_static/logo-dark.svg",
@@ -106,6 +115,16 @@ def for_agents(app, error):
                                   + "".join(f"- [{app.env.titles[name].astext()}]({served(name)}): {first(name)}\n" for name in pages))
 
 
+def fonts(app, error):
+    """The files of FONTS, written beside the pages."""
+    if error or app.builder.name != "html":
+        return
+    from fidopt.site import fetched
+    for path, (digest, _) in FONTS.items():
+        (Path(app.outdir) / path).parent.mkdir(parents=True, exist_ok=True)
+        (Path(app.outdir) / path).write_bytes(fetched(path, digest))
+
+
 def heads(app, name, template, context, doctree):
     """A page's canonical address is the one it is served at, as in sitemap.xml."""
     context["pageurl"] = served(name)
@@ -115,3 +134,4 @@ def setup(app):
     app.connect("source-read", lambda app, name, source: name == "commands" and source.__setitem__(0, source[0] + "\n" + commands()))
     app.connect("html-page-context", heads)
     app.connect("build-finished", for_agents)
+    app.connect("build-finished", fonts)

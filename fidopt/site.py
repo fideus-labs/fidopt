@@ -50,16 +50,17 @@ ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr",
        "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
 WEB = Path(__file__).with_name("web")
 SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "scout.js", "bench.js", "app.js")
-# The libraries the app loads, served by the site itself, so that no script of another host runs where a reader's
-# Hugging Face token is kept: {their path on cdn.jsdelivr.net: their sha256}. A module's imports of the others are to
+# The libraries the app loads and the fonts the pages are set in, served by the site itself, so that no script of another
+# host runs where a reader's Hugging Face token is kept, and no reader is known to another host: {their path on
+# cdn.jsdelivr.net: their sha256}. A module's imports of the others are to
 # their paths, /npm/..., which are the same here; one jsdelivr names +esm is written +esm.js, for its type.
 VENDOR = json.loads((WEB / "vendor.json").read_text())
 # What a page may load and run (_headers): its own scripts and the inline ones of index.html by their digest (added at
 # build), WebAssembly and eval (the codecs of the stores, built by emscripten, make their bindings with new Function), the
-# hub library's workers, the fonts, and Hugging Face, where the viewer reads the images and a correction is sent (its
+# hub library's workers, and Hugging Face, where the viewer reads the images and a correction is sent (its
 # large files through Hugging Face's storage on Amazon S3). No other host is reached, and no inline script but these runs.
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' {inline}; worker-src 'self' blob:; "
-       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+       "style-src 'self' 'unsafe-inline'; "
        "img-src 'self' data: blob: https://huggingface.co https://*.hf.co; "
        "connect-src 'self' data: blob: https://huggingface.co https://*.huggingface.co https://*.hf.co "
        "https://*.s3.amazonaws.com https://*.s3-accelerate.amazonaws.com; "
@@ -378,20 +379,25 @@ def llms(content: dict, sections: list, full: bool) -> str:
             + "".join(rows(h, r) for h, r in (sections if full else sections[:3])) + ("" if full else rows("Optional", every)))
 
 
+def fetched(path: str, digest: str) -> bytes:
+    """A file of cdn.jsdelivr.net checked against its digest, kept in the user's cache once fetched."""
+    kept = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "fidopt" / "npm" / digest
+    body = kept.read_bytes() if kept.exists() else b""
+    if hashlib.sha256(body).hexdigest() != digest:  # not kept yet, or kept in part
+        body = urllib.request.urlopen(f"https://cdn.jsdelivr.net/{path}", timeout=120).read()
+        if hashlib.sha256(body).hexdigest() != digest:
+            raise SystemExit(f"{path}: not the file its digest names")
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        (part := kept.with_suffix(f".{os.getpid()}")).write_bytes(body)  # its own: two builds may fetch it at once
+        part.replace(kept)
+    return body
+
+
 def vendor(out: Path) -> None:
-    """OUT/npm/: the libraries of VENDOR, each checked against its digest, kept in the user's cache once fetched."""
-    cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "fidopt" / "npm"
+    """OUT/npm/: the libraries and fonts of VENDOR."""
     shutil.rmtree(out / "npm", ignore_errors=True)
     for path, digest in VENDOR.items():
-        kept = cache / digest
-        body = kept.read_bytes() if kept.exists() else b""
-        if hashlib.sha256(body).hexdigest() != digest:  # not kept yet, or kept in part
-            body = urllib.request.urlopen(f"https://cdn.jsdelivr.net/{path}", timeout=120).read()
-            if hashlib.sha256(body).hexdigest() != digest:
-                raise SystemExit(f"{path}: not the file web/vendor.json names (its digest differs)")
-            cache.mkdir(parents=True, exist_ok=True)
-            (part := kept.with_suffix(f".{os.getpid()}")).write_bytes(body)  # its own: two builds may fetch it at once
-            part.replace(kept)
+        body = fetched(path, digest)
         target = out / (path + ".js" if path.endswith("/+esm") else path)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(body.replace(b'/+esm"', b'/+esm.js"'))

@@ -19,12 +19,7 @@
 <!-- the page draws at once: the data and the scripts, named by their content and kept by the browser, come after it -->
 <link rel="preload" href="__DATAFILE__" as="fetch" crossorigin>
 <link rel="preload" href="__APPFILE__" as="script">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" media="print" id="fonts">
-<script>
-if (location.hash.length > 2) document.documentElement.classList.add("routing");  // another page than home: none until the app draws it
-{ const fonts = document.getElementById("fonts"); fonts.sheet ? fonts.media = "all" : fonts.onload = () => fonts.media = "all"; }  // fetched without holding the page
-</script>
+<script>if (location.hash.length > 2) document.documentElement.classList.add("routing");  // another page than home: none until the app draws it</script>
 <style>
 /*STYLE*/
 </style>
