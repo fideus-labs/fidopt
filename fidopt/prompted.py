@@ -63,7 +63,7 @@ import SimpleITK as sitk
 from scipy import ndimage
 
 from . import evaluation, store
-from .corpus import Case, descriptor
+from .corpus import Case, descriptor, slug
 
 PROTOCOLS = ("box", "click")
 CORRECTIONS = 5  #: the clicks after the first prompt, as the challenge gives
@@ -333,7 +333,7 @@ def _session(method: str, dataset: str, gpu: str, timeout: float) -> Session:
     """The method's session on this GPU, started once and kept for every case of the run."""
     if (method, gpu) not in _sessions or not _sessions[(method, gpu)].alive:
         logs = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())) / "fidopt-logs"
-        _sessions[(method, gpu)] = Session(method, gpu, logs / f"{method}__{dataset}.session.log", timeout,
+        _sessions[(method, gpu)] = Session(method, gpu, logs / f"{slug(method)}__{dataset}.session.log", timeout,
                                            descriptor(dataset)["modalities"][0])
     return _sessions[(method, gpu)]
 
@@ -429,6 +429,8 @@ def produce(method: str, case: Case, work: Path, gpu: str, timeout: float, proto
                                    timeout)
         seconds.append(took)
         mask, unread = (None, error) if error else _read_mask(out, image)
+        if mask is not None and (mask.min() < 0 or mask.max() > len(found)):  # a label that is no target's
+            mask, unread = None, f"{out.name} holds labels outside 0 to {len(found)}, its targets"
         if mask is None:
             errors.append(f"step {step}: {unread}")
             mask = np.zeros(truth.shape, np.uint16)

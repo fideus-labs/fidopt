@@ -146,7 +146,8 @@ try:
         step = json.loads(line)
         try:
             session(step["modality"])
-            grid, size, given = image(step["image"], step["step"] == 0)
+            # no last mask (the first step, or a step whose mask was not scored): the session starts again from none
+            grid, size, given = image(step["image"], step["previous"] is None)
             result = np.zeros(size[::-1], np.uint16)
             for target, box, mask in masks(step, grid, given):
                 result[box][mask] = target["id"]  # in order: a later object's mask wins an overlap

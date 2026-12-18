@@ -45,6 +45,11 @@ TEXTS = ("error", "date", "built", "truth")
 Rows = dict[tuple[str, str, str, str], dict]
 
 
+def named(dataset: str, protocol: str | None) -> str:
+    """The name of a dataset's board, or of a prompted method's ``protocol`` on it: what ``board`` reads back."""
+    return f"{dataset}.{protocol}" if protocol else dataset
+
+
 def board(name: str) -> tuple[str, str | None]:
     """The dataset and the protocol of a board's name: ``<dataset>``, or ``<dataset>.<protocol>`` for a prompted
     method's rows (prompted.py), as their file is named. A dataset's name holds no dot."""
@@ -186,7 +191,7 @@ def rows(dataset: str, protocol: str | None = None) -> dict[tuple[str, str], dic
     prompted method's ``protocol``."""
     if kept_apart():
         return {}
-    lines = _table(task(descriptor(dataset))).get(f"{dataset}.{protocol}" if protocol else dataset, {})
+    lines = _table(task(descriptor(dataset))).get(named(dataset, protocol), {})
     return {key: {case: json.loads(row) for case, row in cases.items()} for key, cases in lines.items()}
 
 

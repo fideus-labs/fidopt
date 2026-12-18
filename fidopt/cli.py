@@ -363,9 +363,11 @@ def main() -> None:
             from .tune import warn_exposed
             warn_exposed(a.dataset)
         from .prompted import protocols
-        for protocol in protocols(a.method) or [None]:  # a prompted method's protocols, one after the other (prompted.py)
-            failed_everywhere(run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
-                                  scout=scout, again=a.dev, protocol=protocol), cases)  # a development run scores the method as it is now
+        paths = [run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
+                     scout=scout, again=a.dev, protocol=protocol)  # a development run scores the method as it is now
+                 for protocol in protocols(a.method) or [None]]  # a prompted method's, one after the other (prompted.py)
+        for path in paths:  # every protocol runs before one that failed everywhere stops the command
+            failed_everywhere(path, cases)
         if a.dev:
             from . import tables
             tables.show(a.dataset, dev=True)

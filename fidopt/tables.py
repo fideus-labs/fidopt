@@ -43,7 +43,7 @@ def load(dataset: str, cases: list[str] | None = None, protocol: str | None = No
     def fresh(rows):  # a line with rows on these cases is kept, all of them stale too: shown incomplete
         return {c: row for c, row in rows.items() if c in now and now[c] in (None, row.get("built"))}
     out = {key: fresh(rows) for key, rows in published.rows(dataset, protocol).items() if now.keys() & rows.keys()}
-    for path in sorted(results().glob(f"*/*/{dataset}{f'.{protocol}' if protocol else ''}.json")):
+    for path in sorted(results().glob(f"*/*/{published.named(dataset, protocol)}.json")):
         if now.keys() & (mine := {row["case"]: row for row in json.loads(path.read_text())}).keys():
             key = (unslug(path.parent.name), path.parent.parent.name)
             out[key] = {**out.get(key, {}), **fresh(mine)}
@@ -56,7 +56,8 @@ def load(dataset: str, cases: list[str] | None = None, protocol: str | None = No
 
 def scored(dataset: str) -> bool:
     """Does the dataset have rows, published or this machine's?"""
-    return dataset in published.scored() or any(results().glob(f"*/*/{dataset}.json"))
+    return dataset in published.scored() or any(results().glob(f"*/*/{dataset}.json")) \
+        or any(results().glob(f"*/*/{dataset}.*.json"))
 
 
 def reference(dataset: str, cases: list[str] | None = None) -> dict[str, dict]:

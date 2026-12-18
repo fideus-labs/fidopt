@@ -47,8 +47,6 @@ from .corpus import RESULTS, Case, builds, cases, descriptor, folder, label_map_
 
 #: The runner of each task's apps (runners/<runner>/run.sh)
 RUNNERS = {"registration": "konfai_app", "segmentation": "konfai_segmentation", "synthesis": "konfai_synthesis"}
-#: The runner of the segmentation apps that take prompts (``"protocols"`` in app.json): one session a run (prompted.py)
-PROMPTED = "konfai_prompted"
 #: The Hugging Face repository of each task's apps, an app a folder (<App>/app.json); its apps.json names the apps of
 #: other repositories the task's benchmark runs too
 REPOSITORIES = {task: f"fideus-labs/fidopt-{task}" for task in RUNNERS}
@@ -236,7 +234,7 @@ def command(method: str) -> tuple[list[str], dict[str, str]]:
     environment = {"FIDOPT_APP": method, "FIDOPT_APP_SET": "\n".join([*info.get("set", []), *configured().get("set", [])])}
     if info.get("tta"):  # the authors' test-time copies: konfai-apps runs none unless told (--tta)
         environment["FIDOPT_APP_TTA"] = str(int(info["tta"]))
-    return [str(RUNNER / (PROMPTED if info.get("protocols") else RUNNERS[task(info)]) / "run.sh")], environment
+    return [str(RUNNER / ("konfai_prompted" if info.get("protocols") else RUNNERS[task(info)]) / "run.sh")], environment
 
 
 #: What a contained run is given of the environment: the app, its settings and test-time copies, and the case's
@@ -535,7 +533,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     if scout:  # an inspection its runner cannot make is refused before the method runs
         from .scout import ready
         ready(method)
-    path = results() / machine / slug(method) / f"{dataset}{f'.{protocol}' if protocol else ''}.json"
+    path = results() / machine / slug(method) / f"{published.named(dataset, protocol)}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     # a method and machine's rows carry on from what they published: a published case is not run again
     rows = json.loads(path.read_text()) if path.exists() else list(published.rows(dataset, protocol).get((method, machine), {}).values())
@@ -556,7 +554,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         whole = {case.name for case in wanted if not case.large}  # a large case keeps no result image
         done = {r["case"] for r in rows if r["case"] in done and ("error" in r or r["case"] not in whole or r["case"] in imaged)}
     scratch = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir()))
-    kept = scratch / "fidopt-runs" / work_folder(machine, method, f"{dataset}{f'.{protocol}' if protocol else ''}", configuration)
+    kept = scratch / "fidopt-runs" / work_folder(machine, method, published.named(dataset, protocol), configuration)
     pending = [case for case in wanted if case.name not in done]
     for case in pending:  # a report of an output about to be replaced is no longer this case's
         shutil.rmtree(path.with_name(f"{dataset}.scout") / case.name.replace("/", "__"), ignore_errors=True)
