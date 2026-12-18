@@ -2269,6 +2269,10 @@ def test_a_result_image_is_the_field_as_rfc5_displacements_and_a_map_with_its_ro
     seg = zarr.open_group(str(root / "out/box/s/Pairs/a__b/labels.ome.zarr"), mode="r")
     assert seg.attrs["fidopt"]["case"] == "a/b" and seg["0"].shape == (90, 200, 300) and 3 in np.unique(seg["0"][:])  # whole
     assert not (root / "out/box/e").exists()  # a row with an error has no image
+    import pytest
+    with mock.patch.object(previews.store, "write", side_effect=OSError("disk full")), pytest.raises(OSError):
+        previews.result(row, case, "s", "Pairs", "box", root / "SEG.nii.gz")
+    assert not (root / "out/box/s/Pairs/a__b").exists()  # a store half written is no image: the case is run again
 
 
 def test_the_research_board_ranks_every_dataset_of_a_track_the_official_one_the_admitted(monkeypatch, tmp_path):
