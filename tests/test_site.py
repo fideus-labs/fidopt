@@ -902,4 +902,8 @@ def test_a_prompted_method_s_lines_are_on_its_page_and_its_dataset_s(drawn_data)
     assert "From a box" in pages["dataset/RegOpen"] and "3.512" in pages["dataset/RegOpen"]
     page = pages[f"method/{PAGE}"]
     assert "From prompts" in page and "3.512" in page and "of 1" in page and "No result yet" not in page
-    assert "Ranked on 1 dataset" in pages["methods"]
+    assert "Ranked on 1 dataset" in pages["methods"] and 'Preset' not in page.split("From prompts")[1]
+    content["known"][PAGE]["runs"] = [APP, f"{APP}#fast"]  # two presets on one board: each row says which
+    content["datasets"]["RegOpen"]["prompted"]["box"].append({**content["datasets"]["RegOpen"]["prompted"]["box"][0], "method": f"{APP}#fast", "rank": 2.0})
+    page = site.drawn(json.dumps(content), [f"method/{PAGE}"])[f"method/{PAGE}"].split("From prompts")[1]
+    assert "<th>Preset</th>" in page and "<td>fast</td>" in page and "<td>Default</td>" in page
