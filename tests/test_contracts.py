@@ -2250,11 +2250,14 @@ def test_every_address_the_sitemap_names_is_a_page_the_site_writes_and_links(mon
     site.build(out)
     assert f"Sitemap: {site.SITE}sitemap.xml" in (out / "robots.txt").read_text().splitlines()
     sitemap = re.findall(r"<loc>(.*?)</loc>", (out / "sitemap.xml").read_text())
+    # the API's files, not pages: both lists name them, in an API section, and the sitemap does not
+    apis = {f"{site.SITE}{site.api.ROOT}/index.json", f"{site.SITE}openapi.json", f"{site.SITE}.well-known/api-catalog"}
     listed = lambda name: {u for u in re.findall(r"\]\((\S+?)\)", (out / name).read_text()) if u.startswith(site.SITE)}
     home = (out / "index.html").read_text()
-    assert sitemap[0] == site.SITE and listed("llms-full.txt") == set(sitemap[1:]) and len(sitemap) > len(datasets())
+    assert apis <= listed("llms.txt") and apis <= listed("llms-full.txt") and "## API" in (out / "llms.txt").read_text()
+    assert sitemap[0] == site.SITE and listed("llms-full.txt") - apis == set(sitemap[1:]) and len(sitemap) > len(datasets())
     # llms.txt: the plain pages and where the rest are, none of the leaderboards, methods and datasets
-    assert listed("llms.txt") == {f"{site.SITE}{route}/" for route in site.PLAIN} | {f"{site.SITE}llms-full.txt"}
+    assert listed("llms.txt") - apis == {f"{site.SITE}{route}/" for route in site.PLAIN} | {f"{site.SITE}llms-full.txt"}
     for url in sitemap[1:]:
         path = url[len(site.SITE):]
         assert (out / path / "index.html").is_file() and f'href="{path}"' in home, url

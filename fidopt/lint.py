@@ -129,7 +129,7 @@ def method(name: str) -> list[str]:
 def lint(names: list[str], fix: bool = False) -> int:
     """Print each problem, ``<what>: <problem>``; 1 when there is one."""
     for name in names if fix else []:
-        (folder(name) / "LICENSE.md").write_text(licence(name))
+        (corpus.writable(name) / "LICENSE.md").write_text(licence(name))
     found = [(n, p) for n in names or datasets() for p in dataset(n)]
     if not names:
         methods = run.methods()
