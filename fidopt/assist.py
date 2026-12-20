@@ -19,10 +19,7 @@ import numpy as np
 
 class Assistant:
     def __init__(self, method: str, gpu: str = "0"):
-        try:
-            from .prompted import Session  # one session for the life of the server
-        except ImportError as error:
-            raise SystemExit(f"--assist needs the prompted track (fidopt/prompted.py), which this version does not have ({error})") from error
+        from .prompted import Session  # one session for the life of the server
 
         self.method, self.work = method, Path(tempfile.mkdtemp(prefix="fidopt_assist_"))
         self.session = Session(method, gpu, self.work / "session.log", 600.0)

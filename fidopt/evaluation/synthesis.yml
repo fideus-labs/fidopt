@@ -25,10 +25,10 @@ geometry:  # the anatomy kept: TotalSegmentator's KonfAI port (its total task at
   groups:
     SYN:
       SYN_STRUCTURES:
-        konfai_apps.transforms:KonfAIInference: {repo_id: VBoussot/TotalSegmentator-KonfAI, model_name: total-3mm, checkpoints_name: [M297.pt], number_of_tta: 0, number_of_mc: 0, per_channel: false}
+        konfai_apps.transforms:KonfAIInference: {repo_id: VBoussot/TotalSegmentator-KonfAI, model_name: total-3mm, checkpoints_name: [M297.safetensors], number_of_tta: 0, number_of_mc: 0, per_channel: false}
     TARGET:
       TARGET_STRUCTURES:
-        konfai_apps.transforms:KonfAIInference: {repo_id: VBoussot/TotalSegmentator-KonfAI, model_name: total-3mm, checkpoints_name: [M297.pt], number_of_tta: 0, number_of_mc: 0, per_channel: false}
+        konfai_apps.transforms:KonfAIInference: {repo_id: VBoussot/TotalSegmentator-KonfAI, model_name: total-3mm, checkpoints_name: [M297.safetensors], number_of_tta: 0, number_of_mc: 0, per_channel: false}
   whole:
     SYN_STRUCTURES:
       TARGET_STRUCTURES:

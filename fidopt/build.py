@@ -678,8 +678,7 @@ def warp_points(dataset: str, name: str, folder: Path, transform: sitk.Transform
     """The landmarks after a known warp T: the moving ones at T^-1(y); then ``points`` fixed points drawn in the
     foreground of ``fixed`` (the fixed image, or a coarser level of it) with their pairs T^-1(x), each pair inside the
     moving image, which lies on the fixed grid (``grid``, the full-resolution one; ``fixed``'s by default): a point
-    whose pair the warp puts outside it is drawn again, after the others. A dataset built before this rule keeps its
-    pairs as they were drawn with ``"keep_outside": true`` in its warp."""
+    whose pair the warp puts outside it is drawn again, after the others."""
     pairs = [[], []]
     for side, rows in zip(("fixed", "moving"), pairs):
         points = folder / "truth" / f"{side}_landmarks.csv"
@@ -697,10 +696,10 @@ def warp_points(dataset: str, name: str, folder: Path, transform: sitk.Transform
         def pair(index) -> bool:  # the point at a voxel, jittered, and its pair, kept when the pair is inside
             x = np.array(fixed.TransformContinuousIndexToPhysicalPoint((index + rng.uniform(-0.5, 0.5, len(index))).tolist()))
             p = _preimage(transform, x)
-            kept = spec.get("keep_outside", False) or inside(p)
-            if kept:
+            if inside(p):
                 pairs[0].append(x.tolist()), pairs[1].append(p)
-            return kept
+                return True
+            return False
         # the first draw as it always was, then a new point for each pair that fell outside
         missing = sum(not pair(index) for index in voxels[rng.choice(len(voxels), spec["points"], replace=False)])
         while missing:

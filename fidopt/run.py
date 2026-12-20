@@ -535,13 +535,15 @@ def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image 
 
 def provenance(app: str) -> dict:
     """What a row keeps of the code an app ran as, where it can be read: the commit of the app's Hugging Face repository
-    (``app_revision``: the runner fetches the app as published, or at the revision its name gives) and the version of
+    (``app_revision``: the revision konfai-apps runs it at, its name's after @, else the tag of konfai-apps' release where
+    the repository has it, else main) and the version of
     KonfAI. Nothing for apps from a folder (FIDOPT_APPS), whose digest the row keeps (``apps``)."""
     if os.environ.get("FIDOPT_APPS"):
         return {}
     from huggingface_hub import HfApi
+    from konfai_apps.app_repository import split_repo_reference  # the revision konfai-apps runs: after @, else its release's tag
     found = {}
-    repository, _, revision = app.rpartition(":")[0].partition("@")
+    repository, revision = split_repo_reference(app.rpartition(":")[0])
     with contextlib.suppress(Exception):  # offline, or no access: the row says nothing rather than something wrong
         found["app_revision"] = HfApi().model_info(repository, revision=revision or None).sha
     python = os.environ.get("FIDOPT_APP_PYTHON", str(RUNNER / "konfai_app" / "venv" / "bin" / "python"))
