@@ -28,8 +28,7 @@ What can be sent depends on the task:
 | registration | `landmarks`: one row a point, x,y,z in millimetres for a 3D dataset, x,y in the dataset's unit for a 2D one, the fixed and the moving image's files zipped together; or `labels`: the label map of the fixed or the moving image, on that image's grid |
 | synthesis | `mask`: where the target must not be scored (the body changed between the two acquisitions, or the target is off the source); or `target`: the target registered again to the source, on the source's grid |
 
-Change only what is wrong: every other voxel or point stays as it is. Make it in any tool (3D Slicer, ITK-SNAP, code);
-a person can instead retouch a segmentation on the site's workbench, which opens the pull request itself.
+Change only what is wrong: every other voxel or point stays as it is. Make it in any tool (3D Slicer, ITK-SNAP, code).
 
 ## 3. Open the pull request
 

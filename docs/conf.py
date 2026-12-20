@@ -18,7 +18,7 @@ html_baseurl = "https://docs.fidopt.io/"  # served without .html (wrangler.jsonc
 html_extra_path = ["robots.txt", "_headers"]  # _headers: the headers of safety, as fidopt.io's
 myst_enable_extensions = ["colon_fence", "html_image"]
 myst_heading_anchors = 3
-exclude_patterns = ["_build", "scout.md"]  # KonfAI Scout's page, built once Scout is out (SCOUT, fidopt/__init__.py)
+exclude_patterns = ["_build"]
 smartquotes = False  # an option's two hyphens and a JSON example's quotes stay as written
 # the README opens with an HTML title and links to files of the repository, which the rendered pages do not hold
 suppress_warnings = ["myst.xref_missing", "myst.header"]
