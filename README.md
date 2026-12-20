@@ -162,8 +162,8 @@ that name: a method is named as `konfai-apps` names its app.
 ## Quick start
 
 ```bash
-# fidopt brings torch with CUDA (about 6 GB); on a machine without a GPU, install the CPU build first:
-#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+# fidopt brings torch with CUDA (about 6 GB); on a machine without a GPU, take the CPU build:
+#   pip install fidopt --extra-index-url https://download.pytorch.org/whl/cpu
 pip install fidopt
 # KonfAI and konfai-apps, which run every app, in their own venv (about 1.5 GB, its own torch;
 # TORCH_INDEX=https://download.pytorch.org/whl/cpu before it without a GPU)
