@@ -142,7 +142,7 @@ def means(datasets: dict[str, list[str]], labels: dict[str, str], scope: str | N
             here = found[label][dataset]
             lines[label] = {**{m: float(np.mean(list(v.values()))) for m, v in here.items() if v},
                             "cases": len(rows[dataset][label]), "failed": [c for c, r in rows[dataset][label].items() if "error" in r],
-                            "seconds": [r["seconds"] for r in rows[dataset][label].values() if "seconds" in r and not r.get("gpu_shared")],
+                            "seconds": [r["seconds"] for r in rows[dataset][label].values() if "seconds" in r],
                             "gpu_seconds": float(sum(r.get("seconds", 0) for r in rows[dataset][label].values()))}
         out[dataset] = {"main": next((m for label in labels if (m := _main(dataset, found[label][dataset]))), None), "labels": lines}
     return out

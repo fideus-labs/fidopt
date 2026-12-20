@@ -225,8 +225,8 @@ class Session:
     """
 
     def __init__(self, method: str, gpu: str, log: Path, timeout: float, modality: str = ""):
-        from .run import _gpu_apps, command, method_info
-        self._gpu_apps = _gpu_apps
+        from .run import _gpu_apps, command, foreign, method_info
+        self._gpu_apps, self._foreign, self.gpu = _gpu_apps, foreign, gpu
         arguments, extra = command(method)
         info = method_info(method)
         if info.get("box"):  # which box the app takes of the protocol's: "volume" or "slice"
@@ -236,7 +236,7 @@ class Session:
         self.log = open(log, "a", buffering=1)
         self.lines: queue.Queue = queue.Queue()
         self.peaks = {"ram_mb": 0.0, "vram_mb": 0.0}
-        self.shared, self.stepping = False, False
+        self.shared, self.busy = False, True  # loading the model, then during each step
         start = time.time()
         self.process = subprocess.Popen([*arguments, "--serve"], env=environment, stdin=subprocess.PIPE,
                                         stdout=subprocess.PIPE, stderr=self.log, text=True)
@@ -246,7 +246,7 @@ class Session:
         if answer != "ready":
             self.close()
             raise RuntimeError(f"the method did not load: {answer}")
-        self.load_seconds = round(time.time() - start, 2)
+        self.load_seconds, self.busy = round(time.time() - start, 2), False
 
     def _read(self) -> None:
         for line in self.process.stdout:
@@ -262,10 +262,10 @@ class Session:
                 tree = [psutil.Process(self.process.pid), *psutil.Process(self.process.pid).children(recursive=True)]
                 own = {p.pid for p in tree}
                 self.peaks["ram_mb"] = max(self.peaks["ram_mb"], sum(p.memory_info().rss for p in tree) / 1e6)
-                apps = self._gpu_apps()
+                apps = self._gpu_apps(self.gpu) if self.gpu != "cpu" else {}
                 self.peaks["vram_mb"] = max(self.peaks["vram_mb"], sum(mb for pid, mb in apps.items() if pid in own))
-                # a step run while another process used the GPU (run.py's gpu_shared): its time is not its own
-                self.shared |= self.stepping and bool(set(apps) & own) and bool(set(apps) - own)
+                # a load or a step run while another process was on its GPU: produce runs the case again (run.exclusive)
+                self.shared |= self.busy and bool(self._foreign(apps, [self.process.pid]))
             except psutil.Error:
                 pass
             time.sleep(0.5)
@@ -281,15 +281,15 @@ class Session:
 
     def step(self, message: dict, timeout: float) -> tuple[str | None, float]:
         """Send a step and wait for its answer. Returns the error, or None, and the seconds the step took."""
-        start, self.stepping = time.time(), True
+        start, self.busy = time.time(), True
         try:
             self.process.stdin.write(json.dumps(message) + "\n")
             self.process.stdin.flush()
         except (BrokenPipeError, OSError):
-            self.stepping = False
+            self.busy = False
             return "the method stopped", 0.0
         answer = self._answer(timeout)
-        self.stepping = False
+        self.busy = False
         if answer.startswith("error no answer after"):
             # its late answer would be read as the next step's: the session stops, the next case starts another
             self.kill()
@@ -330,8 +330,11 @@ _sessions: dict[tuple[str, str], Session] = {}
 
 
 def _session(method: str, dataset: str, gpu: str, timeout: float) -> Session:
-    """The method's session on this GPU, started once and kept for every case of the run."""
+    """The method's session on this GPU, started once and kept for every case of the run, on a GPU no other process
+    uses (run.exclusive)."""
     if (method, gpu) not in _sessions or not _sessions[(method, gpu)].alive:
+        from .run import exclusive
+        exclusive(gpu)
         logs = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())) / "fidopt-logs"
         _sessions[(method, gpu)] = Session(method, gpu, logs / f"{slug(method)}__{dataset}.session.log", timeout,
                                            descriptor(dataset)["modalities"][0])
@@ -369,6 +372,17 @@ def _read_mask(path: Path, image) -> tuple[np.ndarray | None, str | None]:
 
 
 def produce(method: str, case: Case, work: Path, gpu: str, timeout: float, protocol: str = "box") -> tuple[dict, sitk.Image | None]:
+    """``_produce``, with the GPU to itself: a case during which another process was on the GPU is run again in a new
+    session once the GPU is free, three times at most."""
+    for _ in range(3):
+        row, shown = _produce(method, case, work, gpu, timeout, protocol)
+        if not (session := _sessions.get((method, gpu))) or not session.shared:
+            return row, shown
+        _sessions.pop((method, gpu)).kill()
+    raise SystemExit(f"another process took GPU {gpu} during each of three runs of {method} on {case.name}: a run needs it to itself")
+
+
+def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, protocol: str = "box") -> tuple[dict, sitk.Image | None]:
     """A prompted method on one case under ``protocol``: the first prompt of each target, then the five corrections.
 
     Returns the row's values (``seconds``: the case's steps, without the model's load, ``load_seconds``, once a
@@ -465,7 +479,7 @@ def produce(method: str, case: Case, work: Path, gpu: str, timeout: float, proto
         previous.unlink(missing_ok=True)
     row = {"protocol": name, "targets": len(found),
            "seconds": round(sum(seconds), 2), "step_seconds": seconds, "load_seconds": session.load_seconds,
-           **{k: round(v) for k, v in session.peaks.items()}, **({"gpu_shared": True} if session.shared else {})}
+           **{k: round(v) for k, v in session.peaks.items()}}
     if errors:  # a step that failed scored as an empty mask; the case failed when none produced one
         row["error" if not produced else "step_errors"] = "; ".join(errors)[:300]
     return row, shown

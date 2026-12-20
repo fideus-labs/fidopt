@@ -126,8 +126,8 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
                 out.setdefault("ci", {})[metric] = float(stats.t.ppf(0.975, len(values) - 1) * np.std(values, ddof=1) / np.sqrt(len(values)))
             if metric in METRICS:  # each case's value, for the paired test between two lines (ranked); not published
                 out.setdefault("_cases", {})[metric] = by_case
-    for key in ("folds", "seconds", "ram_mb", "vram_mb"):  # a time taken while another job had the GPU is not its own
-        values = [rows[c][key] for c in cases if c in rows and key in rows[c] and c not in failed and not (key == "seconds" and rows[c].get("gpu_shared"))]
+    for key in ("folds", "seconds", "ram_mb", "vram_mb"):
+        values = [rows[c][key] for c in cases if c in rows and key in rows[c] and c not in failed]
         if values:  # the memory a dataset needs is its largest case's
             out[key] = float(np.max(values) if key.endswith("_mb") else np.mean(values))
     return out
