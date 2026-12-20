@@ -45,7 +45,7 @@ from pathlib import Path
 from string import Template
 
 from . import SCOUT, __version__, as_markdown, published, tables, truth
-from .corpus import admitted, restricted_licence, common, datasets, descriptor, folder, results, slug, task, tracks, unslug
+from .corpus import LEADERBOARDS, admitted, restricted_licence, common, datasets, descriptor, folder, results, slug, task, tracks, unslug
 from .run import applies, method_info, methods, split
 from .prompted import PROTOCOLS, protocols
 
@@ -227,9 +227,9 @@ def data() -> dict:
             sets[name]["prompted"] = {p: lines for p, lines in prompts.items() if lines}
         if truth.versions(info):  # the version of the truth its leaderboard ranks
             sets[name]["truth"] = {**info["truth"], "ranked": truth.ranked(info, [row for rows in loaded.values() for row in rows.values()])}
-        theirs = folder(name) / "published.json"  # what the challenge's organisers published
+        theirs = folder(name) / LEADERBOARDS  # the challenge's own leaderboards, as it shows them
         if theirs.exists():
-            sets[name]["published"] = json.loads(theirs.read_text())
+            sets[name]["leaderboards"] = json.loads(theirs.read_text())
     boards = {name: dict(track) for name, track in tracks().items()}
     for name, track in boards.items():
         track["board"] = [{"method": method, **line} for method, line in tables.track(name)]

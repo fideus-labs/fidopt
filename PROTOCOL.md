@@ -267,9 +267,11 @@ reading of the real image.
 with the organisers' own zero-displacement submission (`<name>/official_zero.json` in the dataset's folder). Every
 listed metric matches within 1e-4 but HD95, which KonfAI computes its own way (above) and the check leaves out.
 
-**Next to the challenge's table.** `<name>/published.json`, in the dataset's folder, holds the rows the organisers
-published, with their source. They come from the hidden test set, not the validation pairs scored here, and from entries tuned on the
-task. The website shows them under the leaderboard as the level of the challenge, never ranked with it.
+**The challenge's own leaderboards.** `<name>/leaderboards.json`, in the folder of a dataset taken from a challenge,
+holds each of the challenge's leaderboards as the challenge shows it: its title, its address, its columns and its rows,
+read from its public page (`skills/add-dataset/scripts/leaderboard.py` reads a Grand Challenge one), or a table its
+organisers published, with its source. Their cases and their entries are the challenge's, some tuned on the task. The
+website shows them under the dataset's leaderboard as the level of the challenge, never ranked with it.
 
 ### Segmentation from prompts
 

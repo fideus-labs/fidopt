@@ -56,6 +56,9 @@ CORPORA = {"open": "fideus-labs/fidopt", "non-commercial": "fideus-labs/fidopt-r
 CASES = {"development", "test", "examples"}
 #: The folder of a corpus repository that holds the tools the prepare scripts share
 TOOLS = "tools"
+#: The file of a dataset's folder that holds its challenge's own leaderboards, as the challenge shows them
+#: (skills/add-dataset/scripts/leaderboard.py)
+LEADERBOARDS = "leaderboards.json"
 
 
 #: The repository and revision of each fetched copy, to fetch a dataset's own files when it is first used
