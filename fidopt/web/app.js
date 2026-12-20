@@ -307,6 +307,13 @@ if (SCREENING) fetch(SCREENING).then(reply => reply.json()).then(list => {  // t
   drawn = "";
   route().then(() => { const find = pick("find"); if (find && typed) { find.value = typed; find.oninput?.(); } scrollTo(0, at); });
 }).catch(() => {});
+if (THEIRS) fetch(THEIRS).then(reply => reply.json()).then(rows => {  // a dataset's page shows them once they are here
+  for (const [name, each] of Object.entries(rows)) SETS[name].leaderboards.forEach((board, i) => board.rows = each[i]);
+  if (!drawn.startsWith("dataset/")) return;
+  const at = scrollY;
+  drawn = "";
+  route().then(() => scrollTo(0, at));
+}).catch(() => {});
 
 // KonfAI Scout's remarks on a method's or a dataset's page (scout.js): an answer by its button or, the card in focus,
 // its key, the next remark, a view enlarged in place; a case of the ground truth chosen, a correction sent.

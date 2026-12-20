@@ -475,7 +475,7 @@ def headers(page: str) -> str:
     """_headers: the immutable files kept for good, and on every address the headers of safety, CSP among them."""
     inline = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'"
                       for s in re.findall(r"<script>(.*?)</script>", page, flags=re.S))
-    return ("".join(f"/{kind}\n  Cache-Control: public, max-age=31536000, immutable\n" for kind in ("data.*", "screening.*", "app.*", "npm/*"))
+    return ("".join(f"/{kind}\n  Cache-Control: public, max-age=31536000, immutable\n" for kind in ("data.*", "screening.*", "leaderboards.*", "app.*", "npm/*"))
             + "/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n"
             "  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n"
             f"  Content-Security-Policy: {CSP.format(inline=inline)}\n")
@@ -499,16 +499,21 @@ def build(out: Path, assist: str | None = None) -> Path:
         content["scout"] = inspections(out)
     text, sections = json.dumps(content, separators=(",", ":")), listed(content)
     script = "\n".join((WEB / name).read_text() for name in SCRIPTS)
-    for former in [*out.glob("data.*.json"), *out.glob("screening.*.json"), *out.glob("app.*.js")]:  # a former build's
+    for former in [*out.glob("data.*.json"), *out.glob("screening.*.json"), *out.glob("leaderboards.*.json"), *out.glob("app.*.js")]:  # a former build's
         former.unlink()
     # named by their content, kept by the browser for good (_headers): a reader who comes back fetches none again. The
-    # screening, a third of the data that the datasets page alone shows, comes after the rest (app.js)
+    # screening, a third of the data that the datasets page alone shows, and the rows of the challenges' own leaderboards,
+    # which a dataset's page alone shows, come after the rest (app.js)
     named = lambda kind, body, suffix: f"{kind}.{hashlib.sha256(body.encode()).hexdigest()[:12]}.{suffix}"
     screening = json.dumps(content["screening"], separators=(",", ":"))
-    files = {"screening": named("screening", screening, "json")}
-    light = json.dumps({**content, "screening": files["screening"]}, separators=(",", ":"))
+    theirs = {n: s["leaderboards"] for n, s in content["datasets"].items() if s.get("leaderboards")}
+    boards = json.dumps({n: [b["rows"] for b in each] for n, each in theirs.items()}, separators=(",", ":"))
+    files = {"screening": named("screening", screening, "json"), "leaderboards": named("leaderboards", boards, "json")}
+    datasets = {n: {**s, "leaderboards": [{k: v for k, v in b.items() if k != "rows"} for b in theirs[n]]} if n in theirs else s
+                for n, s in content["datasets"].items()}
+    light = json.dumps({**content, "datasets": datasets, **{k: files[k] for k in ("screening", "leaderboards")}}, separators=(",", ":"))
     files |= {"__DATAFILE__": named("data", light, "json"), "__APPFILE__": named("app", script, "js")}
-    for name, body in ((files["screening"], screening), (files["__DATAFILE__"], light), (files["__APPFILE__"], script)):
+    for name, body in ((files["screening"], screening), (files["leaderboards"], boards), (files["__DATAFILE__"], light), (files["__APPFILE__"], script)):
         (out / name).write_text(body)
     written = [a for _, rows in sections for _, a, _ in rows if not a.startswith("https:")]  # the routes listed, written plain
     pages, template = drawn(text, ["home", *written, "missing"]), Template((WEB / "page.html").read_text())

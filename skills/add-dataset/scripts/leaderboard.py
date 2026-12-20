@@ -18,6 +18,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import requests
+from requests.adapters import HTTPAdapter, Retry
 
 PAGE = 100  # rows a request
 
@@ -55,6 +56,7 @@ def cell(fragment: str) -> str | dict:
 def grand_challenge(url: str) -> dict:
     """The board of a Grand Challenge leaderboard page: its title, its columns, its rows in the page's order."""
     session = requests.Session()  # the page's cookie, whose token its table's requests carry
+    session.mount("https://", HTTPAdapter(max_retries=Retry(3, backoff_factor=5, status_forcelist=(502, 503, 504), allowed_methods=None)))
     page = session.get(url, timeout=60)
     page.raise_for_status()
     title = cell(re.search(r"<h2>(.*?)</h2>", page.text, re.S).group(1))

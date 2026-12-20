@@ -411,15 +411,17 @@ def test_a_dataset_shows_its_challenges_own_leaderboards(drawn_data):
     rows in its order, a linked cell kept a link, the day it was read and its source; none, and no such section."""
     content = json.loads(drawn_data)
     name = next(n for n, s in content["datasets"].items() if s["task"] == "registration")
-    assert "challenge's own leaderboard" not in site.drawn(drawn_data, [f"dataset/{name}"])[f"dataset/{name}"]
-    board = {"title": "Phase <one>", "url": "https://x.grand-challenge.org/evaluation/one/leaderboard/", "fetched": "2026-12-20",
+    assert "challenge's own results" not in site.drawn(drawn_data, [f"dataset/{name}"])[f"dataset/{name}"]
+    board = {"title": "Phase <one>", "url": "https://x.grand-challenge.org/evaluation/one/leaderboard/", "fetched": "2026-12-20", "note": "Its own <note>.",
              "columns": ["#", "User", "TRE"], "rows": [["1", {"text": "ann", "url": "https://x.org/ann"}, "1.83"], ["2", "bob", "1.85"]]}
     content["datasets"][name]["leaderboards"] = [board]
     page = site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"]
     section = page.split("<h2>Phase &lt;one&gt;</h2>")[1].split("</section>")[0]
-    assert "Read on 2026-12-20." in section and '<a href="https://x.org/ann" rel="noopener">ann</a>' in section
+    assert "Read on 2026-12-20. Its own &lt;note&gt;." in section and '<a href="https://x.org/ann" rel="noopener">ann</a>' in section
     assert re.findall(r"<th>([^<]+)</th>", section) == ["#", "User", "TRE"] and section.index("ann") < section.index("bob")
     assert f'<a href="{board["url"]}" rel="noopener">{board["url"]}</a>' in section
+    del board["rows"]  # its rows come after the rest of the data: until then, no board
+    assert "Phase &lt;one&gt;" not in site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
@@ -834,9 +836,9 @@ def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     index = (out / "index.html").read_text()
     data, app = re.search(r'href="(data\.\w{12}\.json)"', index)[1], re.search(r'href="(app\.\w{12}\.js)"', index)[1]
     assert "<h1" in index.split('<main id="page">')[1] and '"datasets":' not in index
-    screening = json.loads((out / data).read_text())["screening"]
-    assert json.loads((out / screening).read_text()) == [] and (out / app).read_text().startswith("// ")
-    assert all(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable" in (out / "_headers").read_text() for kind in ("data", "screening", "app"))
+    screening, theirs = (json.loads((out / data).read_text())[k] for k in ("screening", "leaderboards"))
+    assert json.loads((out / screening).read_text()) == [] and json.loads((out / theirs).read_text()) == {} and (out / app).read_text().startswith("// ")
+    assert all(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable" in (out / "_headers").read_text() for kind in ("data", "screening", "leaderboards", "app"))
     # every inline script of the page runs under its CSP, by its digest, and no other inline one would
     csp = re.search(r"Content-Security-Policy: (.*)", (out / "_headers").read_text())[1]
     inline = re.findall(r"<script>(.*?)</script>", index, flags=re.S)

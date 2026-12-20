@@ -345,9 +345,9 @@ function challengeTables(name) {
       + `<tbody>${lines.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method)}</td>`
       + keys.map(k => `<td class="n">${l.official[k] ? `${num(l.official[k].mean, 3)} ± ${num(l.official[k].std, 3)}` : ""}</td>`).join("") + `</tr>`).join("")}</tbody>`) + `</section>` : "";
   const cell = c => c && typeof c === "object" ? (web(c.url) ? `<a href="${esc(c.url)}" rel="noopener">${esc(c.text)}</a>` : esc(c.text)) : esc(c);
-  const theirs = (set.leaderboards ?? []).map(b => `<section><h2>${esc(b.title)}</h2>`
-    + `<p class="small">The challenge's own leaderboard${b.on ? `, on ${esc(b.on)}` : ""}: its pairs, its measures and its entries, some trained or tuned for the task. These are not results of this benchmark.`
-    + `${b.fetched ? ` Read on ${esc(b.fetched)}.` : ""}</p>`
+  const theirs = (set.leaderboards ?? []).filter(b => b.rows).map(b => `<section><h2>${esc(b.title)}</h2>`
+    + `<p class="small">The challenge's own results${b.on ? `, on ${esc(b.on)}` : ""}: its pairs, its measures and its entries, some trained or tuned for the task. These are not results of this benchmark.`
+    + `${b.fetched ? ` Read on ${esc(b.fetched)}.` : ""}${b.note ? ` ${esc(b.note)}` : ""}</p>`
     + scroll(`<thead><tr>${b.columns.map(c => `<th>${cell(c)}</th>`).join("")}</tr></thead>`
       + `<tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody>`)
     + `<p class="small">Source: ${web(b.url) ? `<a href="${esc(b.url)}" rel="noopener">${esc(b.source ?? b.url)}</a>` : esc(b.source ?? "")}.</p></section>`).join("");
