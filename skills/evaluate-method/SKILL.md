@@ -1,6 +1,6 @@
 ---
 name: evaluate-method
-description: Evaluate your own method on fidopt, for registration, segmentation or synthesis - find the datasets it applies to, build their development cases, run and score it on them as often as needed, compare its settings, then get a test line and read where it stands next to the baselines. Use when asked to benchmark, evaluate, score or rank a method on fidopt, to iterate on development cases, or to compare a method with the baselines.
+description: Evaluate your own method on fidopt, for registration, segmentation or synthesis - find the datasets it applies to, build their development cases, run and score it on them as often as needed, compare its settings, then bring it and read where it stands next to the baselines. Use when asked to benchmark, evaluate, score or rank a method on fidopt, to iterate on development cases, or to compare a method with the baselines.
 license: Apache-2.0
 ---
 
@@ -108,22 +108,17 @@ ranks them, an app taking each pair as `--set`; `tries.json` names them, `{"defa
 {"method": "<method>", "set": ["iterations=50"]}}`; an app of your own folder runs from `FIDOPT_APPS`, or from a try's
 `"apps"`.
 
-## 5. Get a test line and read where it stands
+## 5. Bring it and read where it stands
 
 **An agent never chooses anything on the test cases.** They are public with their truth, so nothing stops it: this
 is a rule. Every `run` and `score` of the loop above takes `--dev`; never read a test case's score to choose anything.
 
-The test line comes from two pull requests on Hugging Face. First the method: its app folder, its `app.json`
-saying what the benchmark must know of it, on the apps repository of its task (the `add-method` skill is the order of work). Once
-it is merged, run the published method on the test cases once, as it is, and propose its rows on the scores'
-repository; a maintainer runs a few of its cases again before publishing them as your line:
-
-```bash
-fidopt run <method> <dataset>
-fidopt publish --pr
-```
-
-It is then read beside the others:
+A line on the boards is the maintainers' run, on a reference machine, so that every line's time and memory compare:
+nobody else's test rows are published. Bring the method as a pull request on Hugging Face, its app folder and its
+`app.json` saying what the benchmark must know of it, on the apps repository of its task (the `add-method` skill is
+the order of work); once it is merged, the maintainers run it on the test cases. To see where it would stand before,
+run it on the test cases once, at the end, as it is (`fidopt run <method> <dataset>`): its rows stay on this machine.
+They are read beside the published lines:
 
 ```bash
 # the published lines, with this machine's own rows among them

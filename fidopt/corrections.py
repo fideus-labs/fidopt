@@ -23,6 +23,7 @@ corpus's to rescore. A pull request closed without merging is a correction not a
 import gzip
 import json
 import re
+import sys
 from pathlib import Path, PurePosixPath
 
 import numpy as np
@@ -104,11 +105,15 @@ def listed() -> list[dict]:
     found = []
     for repository in CORPORA.values():
         mine = []
-        for pull in _pulls(repository):
-            added = folders(_diff(repository, pull.num))
-            if added:
-                mine.append({"repository": repository, "pr": pull.num, "title": pull.title, "by": pull.author,
-                             "at": pull.created_at.isoformat(), "corrections": added, "url": pull.url})
+        try:
+            for pull in _pulls(repository):
+                added = folders(_diff(repository, pull.num))
+                if added:
+                    mine.append({"repository": repository, "pr": pull.num, "title": pull.title, "by": pull.author,
+                                 "at": pull.created_at.isoformat(), "corrections": added, "url": pull.url})
+        except Exception as error:  # the network, an account that cannot read it: said, never taken for none
+            print(f"fidopt: the corrections of {repository} could not be read ({type(error).__name__})", file=sys.stderr)
+            continue
         found += mine[::-1]
     return found
 

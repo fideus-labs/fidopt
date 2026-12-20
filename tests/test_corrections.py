@@ -91,6 +91,16 @@ def test_the_corrections_of_each_corpus_repository_are_listed(hub, monkeypatch):
         ("fideus-labs/fidopt-restrictive", 2, ["corrections/Closed/c3/a"])]
 
 
+def test_a_corpus_repository_that_cannot_be_read_leaves_the_others_listed(hub, monkeypatch, capsys):
+    def pulls(repository):
+        if repository != corrections.REPO:
+            raise OSError("unreachable")
+        return iter([types.SimpleNamespace(num=3, title="t", author="ann", url="u", created_at=datetime(2026, 11, 3, tzinfo=timezone.utc))])
+    monkeypatch.setattr(corrections, "_pulls", pulls)
+    assert [c["pr"] for c in corrections.listed()] == [3]
+    assert "fideus-labs/fidopt-restrictive could not be read" in capsys.readouterr().err
+
+
 def test_one_drawn_correction_a_pull_request_is_put_in_place(hub, tmp_path):
     """A pull request of two corrections, or of none, is refused before anything is read; so is a file sent as it is,
     and a mask with nothing marked: there is nothing to put back in place."""
