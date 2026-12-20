@@ -69,7 +69,7 @@ def _apps() -> dict[str, Path]:
     folder FIDOPT_APPS names (an app being added, before its pull request: named as an app of its task's repository),
     then those of each task's repository and the ones its apps.json names. A repository this account cannot read, or
     not fetched before and offline, is left out, and said so."""
-    return _apps_of(os.environ.get("FIDOPT_APPS"))  # read again when FIDOPT_APPS changes (tune, a try's own apps)
+    return _apps_of(os.environ.get("FIDOPT_APPS"))  # read again when FIDOPT_APPS changes
 
 
 @functools.cache

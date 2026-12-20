@@ -277,7 +277,7 @@ def floored(lines: dict) -> bool:
 
 
 def development_board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, str], dict]]:
-    """The dataset's lines on its development cases, ranked: the rows fidopt run --dev and fidopt tune wrote under
+    """The dataset's lines on its development cases, ranked: the rows fidopt run --dev wrote under
     $FIDOPT_DATA/results, which $FIDOPT_RESULTS names then. No published row is on it: those are the test cases'."""
     cases = development_cases(dataset)
     if not cases:  # an empty list would mean the test cases to load() and line()

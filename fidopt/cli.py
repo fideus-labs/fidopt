@@ -18,7 +18,7 @@ GPU = "cpu" if os.environ.get("CUDA_VISIBLE_DEVICES") == "" else "0"
 
 def on_development(dataset: str, wanted: list[str] | None = None) -> list[str]:
     """Point the corpus and the results at the dataset's development cases and return them, or those of them
-    ``wanted``: scored apart from the benchmark's rows, as tune does, no result image sent to the site, and a
+    ``wanted``: scored apart from the benchmark's rows, no result image sent to the site, and a
     registration's zero field scored again first, the reference its lines are ranked against."""
     from .corpus import descriptor, development_cases, development_results, task
     from .run import run
@@ -195,7 +195,7 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset")
     p.add_argument("--dev", action="store_true", help="the development cases instead")
 
-    scouting = argparse.ArgumentParser(add_help=False)  # KonfAI Scout on the scored outputs (scout.py), for run and tune
+    scouting = argparse.ArgumentParser(add_help=False)  # KonfAI Scout on the scored outputs (scout.py)
     said = lambda text: text if SCOUT else argparse.SUPPRESS  # out of the help until Scout is out
     scouting.add_argument("--scout", metavar="PROVIDER[:MODEL]",
                           help=said("also inspect each scored output with KonfAI Scout, through the method's KonfAI app when it has one "
@@ -217,6 +217,9 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--dev", action="store_true",
                    help="the development cases instead, as often as needed: the rows go to $FIDOPT_DATA/results/, "
                         "never among the benchmark's, and the development board is printed")
+    p.add_argument("--set", action="append", metavar="NAME=VALUE",
+                   help="with --dev: a setting of the app, after those its app.json gives (repeatable); --machine LABEL "
+                        "keeps each try's rows as a line of its own")
 
     p = commands.add_parser("score", help="Score results computed elsewhere, one file a case: accuracy only, results/submitted/.")
     p.add_argument("name", help="the name of the method on the boards")
@@ -239,12 +242,6 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--on", nargs=2, metavar=("DATASET", "CASE"),
                    help="on this case of the corpus instead: the real scorer under wrong readings of the field")
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
-
-    p = commands.add_parser("tune", help="Compare configurations on a family's development pairs.", parents=[scouting])
-    p.add_argument("tries", type=existing, help='a JSON file: {"label": {"method": ..., "set": ["NAME=VALUE"], "apps": ...}}')
-    p.add_argument("--family", required=True, help="a family (``family`` in the descriptors)")
-    p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
-    p.add_argument("--timeout", type=float, default=1800, help="seconds a pair may take (default: 1800)")
 
     p = commands.add_parser("table", help="Print the boards of these datasets from the results.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset that has results")
@@ -331,9 +328,6 @@ def main() -> None:
             keep(a.dataset, names)
         else:
             build(a.dataset, a.source, names, a.record, layout, "development" if a.dev else "test", a.nifti)
-    elif a.command == "tune":
-        from .tune import tune
-        tune(json.loads(a.tries.read_text()), a.family, a.gpu, a.timeout, scout)
     elif a.command == "draw":
         from .corpus import descriptor, development, draw, writable
         info, pool = descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]
@@ -354,7 +348,13 @@ def main() -> None:
         from .build import verify
         sys.exit(0 if all([verify(d, a.dev) for d in a.dataset or datasets()]) else 1)
     elif a.command == "run":
-        from .run import run, undeclared
+        from .run import described, run, undeclared
+        if a.set:
+            if not a.dev:
+                parser.error("--set tries settings of your own: on the development cases (--dev); the boards run an app as its app.json says")
+            if not described(a.method):
+                parser.error(f"{a.method} is no app to take settings")
+            os.environ["FIDOPT_SET"] = "\n".join(a.set)
         if not a.dev and undeclared(a.method):
             raise SystemExit(f'{a.method} does not say what its weights saw: "trained_on" in its app.json names the datasets '
                              "(an empty list when none). Until it does, it runs on development cases only (--dev)")

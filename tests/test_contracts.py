@@ -362,27 +362,12 @@ def test_development_cases_come_from_every_stratum_in_proportion(monkeypatch):
     more = corpus.development("x", pool, 10)
     assert [sum(n[0] == k for n in more) for k in "ab"] == [8, 2] and corpus.draw("x", pool, more) == spec["cases"]
 
-def test_tuning_ranks_settings_on_development_pairs_only(monkeypatch):
-    from fidopt import tune
-    pairs = {"d1": {"dice": 0.5}, "d2": {"dice": 0.7}}
-    rows = {("identity", "none"): {c: {"case": c, "dice": 0.1} for c in pairs},
-            ("m", "good"): {c: {"case": c, **v} for c, v in pairs.items()},
-            ("m", "bad"): {c: {"case": c, "dice": 0.2} for c in pairs},
-            ("other", "good"): {c: {"case": c, "dice": 0.99} for c in pairs}}
-    spec = {"development": list(pairs), "cases": ["t1"]}
-    monkeypatch.setattr(tune, "descriptor", lambda dataset: spec)
-    monkeypatch.setattr(tables, "descriptor", tune.descriptor)
-    monkeypatch.setattr(tune.tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {k: {c: r for c, r in v.items() if c in (cases or spec["cases"])} for k, v in rows.items()})
-    board = tune.board("x", {"good": {"method": "m"}, "bad": {"method": "m"}}, list(pairs))
-    assert set(board) == {"good", "bad"}                       # another method's rows under the same label stay out
-    assert board["good"]["rank"] < board["bad"]["rank"] and abs(board["good"]["dice"] - 0.6) < 1e-9
-
 
 def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, tmp_path):
     """fidopt run --dev runs the development cases, in $FIDOPT_DATA/<dataset>/development, and writes its rows under $FIDOPT_DATA/results, never
     among the benchmark's, running them again each time, whatever an interrupted run kept; fidopt table --dev ranks
     those rows alone. A dataset without development cases, or a test case asked for, is refused."""
-    from fidopt import cli, site, tune  # noqa: F401  # imported before the corpus is patched: each binds it on import
+    from fidopt import cli, site  # noqa: F401  # imported before the corpus is patched: each binds it on import
     with contextlib.redirect_stdout(io.StringIO()) as out:
         root = tmp_path
         repository, dev = root / "repository", root / "data"
@@ -441,6 +426,13 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
             return False
         assert refused("Empty") and not (dev / "results" / "m" / "zero" / "Empty.json").exists()
         assert refused("Reg", "--case", "t1")  # a test case is not run as a development one
+        for argv in (["zero", "Reg", "--set", "a=1"], ["identity", "Reg", "--dev", "--set", "a=1"]):  # settings: an app's, on development cases
+            sys.argv = ["fidopt", "run", *argv]
+            try:
+                cli.main()
+            except SystemExit:
+                continue
+            raise AssertionError(f"{argv} ran")
         # more development cases, built on this machine from the prepared data: listed beside them, the repository's
         # descriptor untouched, never a test case, and the next development run takes them in
         prepared, described = root / "prepared", (repository / "datasets" / "Reg" / "dataset.json").read_text()
@@ -589,66 +581,6 @@ def test_a_run_interrupted_under_other_settings_is_not_resumed():
     plain = work_folder("m", "me/Apps:A#b", "d", {})
     assert plain == "m__me--Apps--A--b__d" and "#" not in work_folder("m", "me/Apps:A#b", "d", {"set": ["a=1"]})
     assert work_folder("m", "x", "d", {"set": ["a=1"]}) != work_folder("m", "x", "d", {"set": ["a=2"]})
-
-
-def test_a_configuration_that_failed_on_every_case_is_shown_failed_and_placed_last(monkeypatch, tmp_path):
-    """Its line's mean is the unregistered pair's (tables.line), not a score of its own: a tuning's board says "failed"
-    in its place, no rank places it above a configuration that ran, and one that failed on some cases says how many."""
-    import contextlib, io
-    from fidopt import run as runner, tune
-    pairs = ["d1", "d2"]
-    rows = {("identity", "none"): {c: {"case": c, "dice": 0.6} for c in pairs},
-            ("m", "broken"): {c: {"case": c, "error": "no such preset"} for c in pairs},
-            ("m", "half"): {"d1": {"case": "d1", "dice": 0.9}, "d2": {"case": "d2", "error": "out of memory"}},
-            ("m", "good"): {c: {"case": c, "dice": 0.7} for c in pairs}}
-    spec = {"development": pairs, "cases": ["t1"]}
-    monkeypatch.setattr(tune, "family", lambda name: ["x"])
-    monkeypatch.setattr(tune, "development_cases", lambda dataset: pairs)
-    monkeypatch.setattr(tune, "descriptor", lambda dataset: spec)
-    monkeypatch.setattr(tables, "descriptor", tune.descriptor)
-    monkeypatch.setattr(tune.tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {k: {c: r for c, r in v.items() if c in cases} for k, v in rows.items()})
-    monkeypatch.setattr(runner, "applies", lambda method, dataset: True)
-    monkeypatch.setattr(runner, "refusal", lambda method, dataset: None)
-    monkeypatch.setattr(runner, "run", lambda *given, **named: None)
-    printed = io.StringIO()
-    # the whole environment, taken back: tune.tune sets FIDOPT_DATA and FIDOPT_RESULTS and clears FIDOPT_SET
-    with mock.patch.dict(os.environ, FIDOPT_DATA=str(tmp_path)), contextlib.redirect_stdout(printed):
-        summary = tune.tune({label: {"method": "m"} for label in ("broken", "half", "good")}, "family", "cpu", 1.0)
-    assert summary["order"][-1] == "broken" and "rank" not in summary["boards"]["x"]["broken"], summary["order"]
-    shown = {line.split()[0]: line for line in printed.getvalue().splitlines() if line.strip()}
-    assert "failed" in shown["broken"] and "0.600" not in shown["broken"], shown["broken"]  # not the unregistered 0.6 as its own
-    assert "failed 1/2 on x" in shown["half"] and "failed" not in shown["good"], shown
-
-
-def test_tuning_leaves_out_what_cannot_run_and_says_so(monkeypatch, tmp_path):
-    import pytest
-    from fidopt import run as runner, tune
-    seen = []
-    monkeypatch.setattr(tune, "family", lambda name: ["flat", "empty", "good"])
-    monkeypatch.setattr(tune, "development_cases", {"flat": ["p"], "empty": [], "good": ["p"]}.__getitem__)
-    monkeypatch.setattr(tune, "board", lambda dataset, tries, pairs: {label: {"rank": 1.0, "dice": 0.5} for label in tries})
-    monkeypatch.setattr(tune, "descriptor", lambda dataset: {})
-    applied = []  # an app of a try's own folder is looked for there: FIDOPT_APPS is set before refusal() reads it
-    monkeypatch.setattr(runner, "applies", lambda method, dataset: method == "identity" or dataset == "good")
-    monkeypatch.setattr(runner, "refusal", lambda method, dataset: applied.append((method, os.environ.get("FIDOPT_APPS")))
-                        or (None if method == "identity" or dataset == "good" else "it takes ct"))
-    monkeypatch.setattr(runner, "described", lambda method: method != "identity")
-    monkeypatch.setattr(runner, "method_info", lambda method: {"protocols": ["box"]} if method == "prompted" else {})
-    monkeypatch.setattr(runner, "run", lambda method, dataset, *rest, **given: seen.append((method, dataset, os.environ.get("FIDOPT_SET"))))
-    with pytest.raises(SystemExit, match="runs from prompts"):  # a prompted app has no tuning board
-        tune.tune({"p": {"method": "prompted"}}, "family", "cpu", 1.0)
-    with pytest.raises(SystemExit, match="identity is no app to take these settings"):  # refused before any run
-        tune.tune({"zero": {"method": "identity", "set": ["a=1"]}}, "family", "cpu", 1.0)
-    # the whole environment, taken back: tune.tune sets FIDOPT_DATA and FIDOPT_RESULTS and clears FIDOPT_SET
-    with mock.patch.dict(os.environ, FIDOPT_DATA=str(tmp_path)):
-        (tmp_path / "results").mkdir()
-        (tmp_path / "apps").mkdir()
-        tune.tune({"mine": {"method": "mine", "apps": str(tmp_path / "apps")}}, "family", "cpu", 1.0)
-        assert ("mine", str(tmp_path / "apps")) in applied
-        summary = tune.tune({"try": {"method": "m", "set": ["a=1"]}}, "family", "cpu", 1.0)
-    assert ("m", "good", "a=1") in seen and not any(m == "m" and d != "good" for m, d, _ in seen)
-    assert [e["dataset"] for e in summary["skipped"]] == ["flat", "empty"] and list(summary["boards"]) == ["good"]
-    assert summary["order"] == ["try"]
 
 
 def test_development_pairs_grow_beside_the_cases_and_the_descriptor_stays(monkeypatch, tmp_path):

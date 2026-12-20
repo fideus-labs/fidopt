@@ -2,7 +2,7 @@
 
     fidopt run METHOD DATASET --scout anthropic:claude-opus-5-5 --scout-allow-cloud
     fidopt run METHOD DATASET --scout scout
-    fidopt tune TRIES.json --family NAME --scout openai --scout-base-url http://localhost:11434/v1
+    fidopt run METHOD DATASET --dev --scout openai --scout-base-url http://localhost:11434/v1
 
 The inspection goes the way the method ran: through its KonfAI app, ``konfai-apps inspect``, by the runner the apps
 are run with (fidopt/runners/konfai_app: its venv, or FIDOPT_APP_RUNNER and FIDOPT_APP_PYTHON), which holds KonfAI Scout.
