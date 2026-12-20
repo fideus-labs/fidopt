@@ -274,23 +274,53 @@ def contained(image: str, name: str, arguments: list[str], environment: dict[str
     return docker, {**os.environ, **{k: environment[k] for k in given}}
 
 
-def _gpu_apps() -> dict[int, float]:
-    """The processes on the GPU and the MB each holds: a method's own, and whether anyone else's runs beside it."""
+def _gpu_apps(gpu: str = "") -> dict[int, float]:
+    """The processes on the GPU ``gpu`` (every GPU when none) and the MB each holds."""
     try:
-        listing = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,used_memory", "--format=csv,noheader,nounits"],
-                                 capture_output=True, text=True, timeout=5).stdout
+        listing = subprocess.run(["nvidia-smi", *(["-i", gpu] if gpu else []), "--query-compute-apps=pid,used_memory",
+                                  "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=5).stdout
     except (OSError, subprocess.SubprocessError):
         return {}
     rows = [line.split(",") for line in listing.splitlines()]
     return {int(r[0]): float(r[1]) for r in rows if len(r) == 2 and r[0].strip().isdigit()}
 
 
-def measure(arguments: list[str], environment: dict[str, str], log: Path, timeout: float, box: str | None = None) -> tuple[int, dict]:
+def foreign(apps: dict[int, float], roots: list[int]) -> list[int]:
+    """The processes of ``apps`` that descend from none of ``roots``: another's, not a run's own (a child it started
+    a moment ago included)."""
+    found = []
+    for pid in apps:
+        try:
+            lineage = {pid, *(parent.pid for parent in psutil.Process(pid).parents())}
+        except psutil.Error:
+            continue  # gone since nvidia-smi listed it
+        if not lineage & set(roots):
+            found.append(pid)
+    return found
+
+
+SHARED, WAIT = -16, 1800  # the code of a run stopped because another process took its GPU; how long a run waits for it
+
+
+def exclusive(gpu: str) -> None:
+    """Wait until no other process is on the GPU: a run has it to itself or does not start (PROTOCOL.md, time and
+    memory). The wait is bounded: a GPU still taken after ``WAIT`` seconds stops the command."""
+    if gpu == "cpu":
+        return
+    end = time.monotonic() + WAIT
+    while others := _gpu_apps(gpu):
+        if time.monotonic() > end:
+            raise SystemExit(f"GPU {gpu} is used by process {', '.join(map(str, others))}: a run needs the GPU to itself")
+        time.sleep(10)
+
+
+def measure(arguments: list[str], environment: dict[str, str], log: Path, timeout: float, box: str | None = None,
+            gpu: str = "cpu") -> tuple[int, dict]:
     """Run the command; its wall time and the peaks of RAM and GPU memory of its whole process tree, sampled twice a
-    second: a peak does not outlive its process, and the peak is what says whether a case fits a machine. A run that
-    had the GPU while another process used it says so (``gpu_shared``): its memory is still its own, its time is not
-    compared with others'. A run in the container ``box`` is measured on the container's processes, and the container
-    is stopped however the wait ends: it outlives its client."""
+    second: a peak does not outlive its process, and the peak is what says whether a case fits a machine. The run has
+    its GPU to itself: another process on it stops the run, whose code is then ``SHARED``. A run in the container
+    ``box`` is measured on the container's processes, and the container is stopped however the wait ends: it outlives
+    its client."""
     peaks, stop, shared, inside = {"ram_mb": 0.0, "vram_mb": 0.0}, threading.Event(), [False], [0]
     start = time.time()
     with open(log, "w") as stream:
@@ -311,9 +341,18 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
                         except psutil.Error:
                             pass  # gone between the listing and the read
                     peaks["ram_mb"] = max(peaks["ram_mb"], memory / 1e6)
-                    apps, own = _gpu_apps(), {p.pid for p in tree}
+                    if gpu == "cpu" or (box and not inside[0]):  # a container's processes are its own once it is found
+                        continue
+                    apps, own = _gpu_apps(gpu), {p.pid for p in tree}
                     peaks["vram_mb"] = max(peaks["vram_mb"], sum(mb for pid, mb in apps.items() if pid in own))
-                    shared[0] |= bool(set(apps) & own) and bool(set(apps) - own)  # its processes on the GPU, and another's
+                    if foreign(apps, roots):  # another process on its GPU: the run's time and memory are not its own
+                        shared[0] = True
+                        for member in reversed(tree):
+                            try:
+                                member.kill()
+                            except psutil.Error:
+                                pass
+                        return
                 except psutil.Error:
                     return
 
@@ -330,19 +369,32 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
                 subprocess.run(["docker", "kill", box], capture_output=True)
             stop.set()
             sampler.join(timeout=2)
-    return code, {"seconds": round(time.time() - start, 2), **{k: round(v) for k, v in peaks.items()}, **({"gpu_shared": True} if shared[0] else {})}
+    return (SHARED if shared[0] else code), {"seconds": round(time.time() - start, 2), **{k: round(v) for k, v in peaks.items()}}
 
 
 def _launch(method: str, inputs: list[str], work: Path, gpu: str, timeout: float, more: dict | None = None) -> tuple[int, dict, Path]:
     """The method's runner with these arguments and ``more`` in its environment, on the GPU given (or none): its exit
-    code, its cost and its log."""
+    code, its cost and its log. It runs with the GPU to itself: a run another process interrupted is run again once
+    the GPU is free, three times at most."""
     arguments, extra = command(method)
     environment = {**os.environ, **extra, **(more or {}), "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}
     log = work.parent / f"{work.name}.log"
-    if not (image := container()):
-        return *measure(arguments + inputs, environment, log, timeout), log
-    box = f"fidopt-{uuid.uuid4().hex[:12]}"
-    code, cost = measure(*contained(image, box, arguments + inputs, environment, work), log, timeout, box)
+    image = container()
+    for _ in range(3):
+        exclusive(gpu)
+        if not image:
+            code, cost = measure(arguments + inputs, environment, log, timeout, gpu=gpu)
+        else:
+            box = f"fidopt-{uuid.uuid4().hex[:12]}"
+            code, cost = measure(*contained(image, box, arguments + inputs, environment, work), log, timeout, box, gpu)
+        if code != SHARED:
+            break
+        shutil.rmtree(work)  # what the stopped run left is not read as the next one's
+        work.mkdir(parents=True)
+    else:
+        raise SystemExit(f"another process took GPU {gpu} during each of three runs of {method}: a run needs it to itself")
+    if not image:
+        return code, cost, log
     for path in [work, *work.rglob("*")]:  # a link the app left would make this host read what it points to: the truth, say
         if path.is_symlink():
             path.unlink()

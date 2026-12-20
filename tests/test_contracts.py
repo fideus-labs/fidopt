@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 import numpy as np
+import pytest
 import SimpleITK as sitk
 from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
@@ -1438,13 +1439,39 @@ def test_a_failed_case_counts_as_no_registration(monkeypatch):
     assert out["failed"] == 1 and abs(out["dice"] - (0.9 + 0.4) / 2) < 1e-12 and out["seconds"] == 10
 
 
-def test_a_time_taken_while_another_job_had_the_gpu_is_not_averaged(monkeypatch):
-    monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"]})
-    monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
-    monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
-    out = tables.line("x", "m", {"a": {"case": "a", "dice": 0.9, "seconds": 10, "vram_mb": 900},
-                                 "b": {"case": "b", "dice": 0.8, "seconds": 30, "vram_mb": 1100, "gpu_shared": True}})
-    assert out["seconds"] == 10 and out["vram_mb"] == 1100  # its memory is still its own; the dataset needs its peak
+def test_a_run_another_process_interrupts_is_run_again_once_the_gpu_is_free(monkeypatch, tmp_path):
+    work, waits, codes = tmp_path / "w", [], [run.SHARED, 0]
+    work.mkdir()
+
+    def measure(arguments, environment, log, timeout, box=None, gpu="cpu"):
+        assert not (work / "left").exists()  # what the stopped run wrote is gone
+        (work / "left").write_text("x")
+        return codes.pop(0), {"seconds": 1.0}
+
+    monkeypatch.setattr(run, "command", lambda method: (["true"], {}))
+    monkeypatch.setattr(run, "container", lambda: None)
+    monkeypatch.setattr(run, "exclusive", waits.append)
+    monkeypatch.setattr(run, "measure", measure)
+    code, cost, _ = run._launch("m", [], work, "0", 10)
+    assert code == 0 and waits == ["0", "0"] and cost == {"seconds": 1.0}
+
+
+def test_a_gpu_another_process_keeps_stops_the_command(monkeypatch):
+    monkeypatch.setattr(run, "_gpu_apps", lambda gpu="": {4242: 900.0})
+    monkeypatch.setattr(run, "WAIT", 0)
+    monkeypatch.setattr(run.time, "sleep", lambda seconds: None)
+    with pytest.raises(SystemExit, match="4242"):
+        run.exclusive("0")
+    run.exclusive("cpu")  # a run on the CPU waits for no GPU
+
+
+def test_a_child_a_run_started_is_its_own_on_the_gpu_another_process_is_not():
+    child = subprocess.Popen(["sleep", "5"])
+    try:
+        assert run.foreign({child.pid: 100.0, 1: 50.0}, [os.getpid()]) == [1]
+    finally:
+        child.kill()
+
 
 def test_a_method_writing_part_of_the_structures_is_scored_on_those_its_coverage_shown(monkeypatch, tmp_path):
     """A sub-task that writes the glands of a head and neck set is not scored 0 on the 24 structures it never writes;
