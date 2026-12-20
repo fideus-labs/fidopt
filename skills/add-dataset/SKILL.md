@@ -19,8 +19,8 @@ the corpus repositories' cards and the dataset pages of the site.
 
 Work in a local copy of the dataset's folder, named by `FIDOPT_DATASETS` (folders separated like `PATH`, which win
 over the hub): `fidopt draw` writes its descriptor, `fidopt build --record` its checksums and `fidopt build` its
-`alignment/` there. Of this skill's `scripts/`, `thumbs.py` writes into the first `FIDOPT_DATASETS` folder
-too, `hf_card.py` writes the card and the partition manifest of both corpus repositories, and `view_case.py` opens a
+`alignment/` there. Of this skill's `scripts/`, `thumbs.py` and `leaderboard.py` write into the first `FIDOPT_DATASETS`
+folder too, `hf_card.py` writes the card and the partition manifest of both corpus repositories, and `view_case.py` opens a
 built case in 3D Slicer.
 
 Before writing a dataset, read two published ones of the same task: `WAWTACE` (segmentation), `AMOS_CTCT`
@@ -100,7 +100,10 @@ Before writing a dataset, read two published ones of the same task: `WAWTACE` (s
    FIXED-AND-READY.
 8. **Admit.** In its descriptor: the track that ranks it (`"tracks": {"<track>": {"title": ...}}`, as the
    track's other datasets define it, or a track of its own) and its family if it shares one (`"family"`). Draw its thumbnail,
-   `<Name>/thumb.webp` (`python skills/add-dataset/scripts/thumbs.py <Name>`). Write its `LICENSE.md`
+   `<Name>/thumb.webp` (`python skills/add-dataset/scripts/thumbs.py <Name>`). A dataset taken from a challenge whose
+   leaderboard is public keeps it: `python skills/add-dataset/scripts/leaderboard.py <Name> <leaderboard URL>` writes
+   `<Name>/leaderboards.json` (a Grand Challenge page; a board of another kind is written by hand in the same form, as
+   `PROTOCOL.md` says). Write its `LICENSE.md`
    (`fidopt lint --fix <Name>`), then run `fidopt lint <Name>` with `FIDOPT_DATASETS` naming those copies: it prints "nothing to fix" when the folder holds what it must.
 9. **Pull request.** Copy the built cases into the dataset's folder as `test/` and `development/`, then open a pull
    request on the corpus repository of its licence: `hf upload <repo> /path/to/<Name> <Name> --repo-type dataset

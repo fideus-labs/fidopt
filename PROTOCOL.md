@@ -270,7 +270,9 @@ listed metric matches within 1e-4 but HD95, which KonfAI computes its own way (a
 **The challenge's own leaderboards.** `<name>/leaderboards.json`, in the folder of a dataset taken from a challenge,
 holds each of the challenge's leaderboards as the challenge shows it: its title, its address, its columns and its rows,
 read from its public page (`skills/add-dataset/scripts/leaderboard.py` reads a Grand Challenge one), or a table its
-organisers published, with its source. Their cases and their entries are the challenge's, some tuned on the task. The
+organisers published, with its source: a list of boards, each `{"title", "url", "platform", "columns", "rows"}` with
+`"fetched"` (the day it was read) or `"source"` (the paper), and an optional `"on"` and `"note"`; a cell is its text, or
+`{"text", "url"}` for a link. Their cases and their entries are the challenge's, some tuned on the task. The
 website shows them under the dataset's leaderboard as the level of the challenge, never ranked with it.
 
 ### Segmentation from prompts
