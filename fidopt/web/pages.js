@@ -25,15 +25,17 @@ const apartOf = d => !!trackOf(d) && isApart(trackOf(d));
 const featured = () => Object.keys(TASKS).flatMap(t => matching(t, {})).filter(d => ranked(d).length >= 3 && !apartOf(d))
   .sort((a, b) => (SETS[b].task === "registration") - (SETS[a].task === "registration") || volume(b) - volume(a) || ranked(b).length - ranked(a).length);
 // What a method says its weights saw: the datasets it is never run on, for itself and for each preset that says its own.
-// The app against its authors' code (app.json's against_authors): how many times faster, lighter in RAM and in VRAM.
+// The app against its authors' code (app.json's against_authors): how many times faster, lighter in RAM and in VRAM,
+// and each measure before and after.
 const portGain = m => {
   const a = m.against_authors, num = v => typeof v === "number" && v > 0 ? v : null;
+  const amount = (k, v) => k === "seconds" ? `${v < 10 ? v.toFixed(1) : Math.round(v)} s` : v >= 1024 ? `${(v / 1024).toFixed(1)} GB` : `${Math.round(v)} MB`;
   if (!a?.authors || !a?.app) return "";
   const said = [["seconds", "faster", "slower"], ["ram_mb", "less RAM", "more RAM"], ["vram_mb", "less VRAM", "more VRAM"]].flatMap(([k, better, worse]) => {
     const before = num(a.authors[k]), after = num(a.app[k]);
     if (!before || !after) return [];
     const r = before / after;
-    return [`${(r >= 1 ? r : 1 / r).toFixed(1)}× ${r >= 1 ? better : worse}`]; });
+    return [`${(r >= 1 ? r : 1 / r).toFixed(1)}× ${r >= 1 ? better : worse} (${amount(k, before)} → ${amount(k, after)}${k === "seconds" ? " a case" : ""})`]; });
   const where = [a.machine && `on ${a.machine}`, a.cases && `${a.cases} cases`].filter(Boolean).join(", ");
   return said.length ? esc(said.join(" · ")) + (where ? ` <span class="dim">(${esc(where)})</span>` : "") : "";
 };

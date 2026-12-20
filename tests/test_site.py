@@ -1223,5 +1223,6 @@ def test_a_method_s_page_says_how_many_times_faster_and_lighter_its_app_is_than_
     run = subprocess.run(["node", "-e", script, str(tmp_path / "data.json"), json.dumps(measured), *scripts], capture_output=True, text=True)
     assert run.returncode == 0, run.stderr
     whole, partial, none = json.loads(run.stdout)
-    assert whole == '4.0× faster · 3.0× less RAM · 2.0× more VRAM <span class="dim">(on RTX 3080, 5 cases)</span>'
-    assert partial.startswith("4.0× faster · 2.0× more VRAM") and none == ""
+    assert whole == ('4.0× faster (40 s → 10 s a case) · 3.0× less RAM (8.8 GB → 2.9 GB) · 2.0× more VRAM (2.0 GB → 3.9 GB)'
+                     ' <span class="dim">(on RTX 3080, 5 cases)</span>')
+    assert partial.startswith("4.0× faster (40 s → 10 s a case) · 2.0× more VRAM") and none == ""
