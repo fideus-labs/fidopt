@@ -16,7 +16,7 @@ from pathlib import Path
 
 TCIA = "https://services.cancerimagingarchive.net/nbia-api/services/v1/"
 IDC = "https://idc-open-data.s3.amazonaws.com/"
-READS = 6  # how many times a range is read before giving up, waiting 1, 2, 4, 8, 16 s between
+READS = 6  # how many times a range or a download is read before giving up, waiting 1, 2, 4, 8, 16 s between
 
 
 def _session():
@@ -89,17 +89,31 @@ def _url(where: str | Path) -> bool:
     return str(where).startswith(("http://", "https://"))
 
 
+def _download(url: str, out: Path) -> None:
+    """The body at url, written to out; started again where it breaks off mid-read (the session retries a request,
+    not a body)."""
+    import requests
+    for attempt in range(READS):
+        try:
+            with _session().get(url, stream=True, timeout=600) as reply, out.open("wb") as file:
+                reply.raise_for_status()
+                for chunk in reply.iter_content(1 << 24):
+                    file.write(chunk)
+            return
+        except (requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError):
+            if attempt + 1 == READS:
+                raise
+            time.sleep(2 ** attempt)
+
+
 def download_file(path: Path, url: str, md5: str) -> Path:
     """Fetch a non-seekable source archive once and check its published MD5."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
         part = path.with_name(path.name + ".part")
-        digest = hashlib.md5()
-        with _session().get(url, stream=True, timeout=600) as reply, part.open("wb") as out:
-            reply.raise_for_status()
-            for chunk in reply.iter_content(1 << 20):
-                out.write(chunk)
-                digest.update(chunk)
+        _download(url, part)
+        with part.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "md5")
         if digest.hexdigest() != md5:
             part.unlink()
             raise OSError(f"{url}: MD5 differs from published source")
@@ -125,15 +139,16 @@ def open_tar(where: str | Path) -> tarfile.TarFile:
 def idc_file(raw: Path, key: str, md5: str) -> Path:
     """raw/<key>, a file of the Imaging Data Commons' public bucket (``key``: its series' crdc UUID, a slash, the file),
     read without an account and checked against its MD5. A file already there is taken as it is."""
-    import hashlib
     path = raw / key
     if not path.exists():
-        reply = _session().get(IDC + key, timeout=600)
-        reply.raise_for_status()
-        if hashlib.md5(reply.content).hexdigest() != md5:
-            raise OSError(f"{key}: not the file pinned")
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(reply.content)
+        part = path.with_name(path.name + ".part")
+        _download(IDC + key, part)
+        with part.open("rb") as stream:
+            if hashlib.file_digest(stream, "md5").hexdigest() != md5:
+                part.unlink()
+                raise OSError(f"{key}: not the file pinned")
+        part.replace(path)
     return path
 
 
@@ -144,10 +159,7 @@ def tcia_series(raw: Path, uid: str, api: str = TCIA) -> Path:
     folder, archive, part = raw / uid, raw / f"{uid}.zip", raw / f"{uid}.part"  # not with_suffix: a UID's last dotted group is no suffix
     if not folder.exists():
         raw.mkdir(parents=True, exist_ok=True)
-        with _session().get(f"{api}getImage?SeriesInstanceUID={uid}", stream=True, timeout=600) as reply, open(archive, "wb") as out:
-            reply.raise_for_status()
-            for chunk in reply.iter_content(1 << 24):
-                out.write(chunk)
+        _download(f"{api}getImage?SeriesInstanceUID={uid}", archive)
         shutil.rmtree(part, ignore_errors=True)
         with zipfile.ZipFile(archive) as files:
             files.extractall(part)
