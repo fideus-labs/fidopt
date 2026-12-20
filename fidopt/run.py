@@ -630,8 +630,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     from another build of it (``built``) or another configuration (``configured``). The fields are computed (or, with
     ``source``, read from that folder) case by case and kept under $FIDOPT_WORK, then the dataset is evaluated in
     one run and the rows written; a run interrupted before that resumes from the fields it kept, and a failed case is
-    a row too. With ``images``, a case whose preview image is missing is run again and its row replaced: the image
-    and the scores of a result then come from one run.
+    a row too. With FIDOPT_RESULT_IMAGES, a case whose result image is missing is run again and its row replaced: the
+    image and the scores of a result then come from one run.
     With ``again``, every case asked for runs again, its row and what an interrupted run kept of it dropped: the method
     may have changed since. A prompted method runs under one ``protocol`` of its own (prompted.py), its rows in
     ``<dataset>.<protocol>.json``."""

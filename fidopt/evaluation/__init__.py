@@ -314,7 +314,7 @@ def _konfai(runs, outputs: dict[Case, Path], gpu: str, work: Path) -> tuple[dict
             "Dataset": {
                 "dataset_filenames": [f"{folder}:a:mha" for folder in folders if folder.exists()],
                 "groups_src": sources,
-                "memory_budget": os.environ.get("FIDOPT_MEMORY", "auto")}}}, Dumper=_Plain, sort_keys=False))
+                "memory_budget": "auto"}}}, Dumper=_Plain, sort_keys=False))
         device = ["--cpu", "1"] if gpu == "cpu" or not _cuda() else ["--gpu", gpu]
         # an app a stage runs (a synthesis's geometry) takes its packages from this environment: nothing is installed
         subprocess.run([str(Path(sys.executable).with_name("konfai")), "EVALUATION", "-c", str(config), "-y", "-q",

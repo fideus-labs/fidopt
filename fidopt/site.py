@@ -400,6 +400,8 @@ def fetched(path: str, digest: str) -> bytes:
     """A file of VENDOR checked against its digest: one of web/ as it is, one of cdn.jsdelivr.net kept in the user's
     cache once fetched."""
     if not path.startswith("npm/"):
+        if not (WEB / path).exists():  # KonfAI Edge's package is not in the wheel (pyproject.toml)
+            raise SystemExit(f"{WEB / path} is missing: fidopt site builds the site from a clone of the repository")
         if hashlib.sha256(body := (WEB / path).read_bytes()).hexdigest() != digest:
             raise SystemExit(f"{path}: not the file its digest names")
         return body

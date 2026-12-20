@@ -245,7 +245,7 @@ def arguments() -> argparse.ArgumentParser:
                             "(published.py).")
     p.add_argument("--drop", action="store_true", help="remove the local files of the rows once the hub holds them")
 
-    p = commands.add_parser("site", help="Write the boards as a static site.")
+    p = commands.add_parser("site", help="Write the boards as a static site, from a clone of the repository (KonfAI Edge is not in the wheel); needs Node.js.")
     p.add_argument("out", type=Path, help="the folder to write index.html into")
 
     p = commands.add_parser("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus repository of each licence (corrections.py).")

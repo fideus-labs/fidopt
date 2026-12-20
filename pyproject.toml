@@ -51,7 +51,8 @@ fidopt = "fidopt.cli:main"
 packages = ["fidopt", "fidopt.evaluation"]
 
 [tool.setuptools.package-data]
-fidopt = ["web/*", "web/edge/**/*", "runners/*.py", "*.json"]
+# web/edge (KonfAI Edge, 18 MB) stays out: only fidopt site reads it, from a clone of the repository
+fidopt = ["web/*", "runners/*.py", "*.json"]
 "fidopt.evaluation" = ["*.yml"]
 
 # The development environment, locked in pixi.lock: `pixi run test`, `pixi run serve`, `pixi run docs`. Its pins are
