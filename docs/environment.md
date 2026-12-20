@@ -18,6 +18,7 @@
 
 | Variable | What it names |
 |---|---|
-| `FIDOPT_APP_RUNNER`, `FIDOPT_APP_PYTHON` | the `konfai-apps` that runs every app and the Python beside it; those of `fidopt/runners/konfai_app/venv` unless set |
+| `FIDOPT_APP_PYTHON` | the Python the apps run in, with KonfAI and konfai-apps: the one `fidopt setup` makes (`fidopt/runners/venv`) unless set |
+| `FIDOPT_APP_RUNNER` | the command that runs an app, with its own arguments: the `konfai-apps` beside that Python unless set; another runner of its interface (`konfai-edge-apps`) |
 | `TORCH_INDEX` | the index `fidopt setup` installs torch from: CUDA 13's unless set, `https://download.pytorch.org/whl/cpu` on a machine without a GPU |
 | `FIDOPT_HF_CLIENT_ID` | the Hugging Face OAuth app a reader opens a correction with, read when the site is built (`fidopt site`); without it the site says what to upload by hand |

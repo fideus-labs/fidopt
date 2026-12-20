@@ -58,7 +58,7 @@ A prompted app (`PROTOCOL.md`, "Segmentation from prompts") names the protocols 
 that corrects its last mask, `Previous` (`SEGMENTATION`, not required), which it reads from the session
 (`from_output` in its `Prediction.yml`). Output `Segmentation`: one target's mask on the image's grid.
 
-- **One session a run.** The runner (`fidopt/runners/konfai_prompted`) keeps the app open from one step to the next
+- **One session a run.** The runner (`fidopt/runners/serve.py`) keeps the app open from one step to the next
   (`KonfAIApp.session`): its model loaded once, the case's image held once, each target a case of its own from one
   step to the next, and each output written where a click changed it. What the network makes of the image alone, it
   keeps with `konfai.network.prompted.of_image`.
