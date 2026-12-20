@@ -44,7 +44,7 @@ html_theme_options = {
     "github_url": "https://github.com/fideus-labs/fidopt",
     "nav_links": [
         {"title": "Guides", "children": [
-            {"title": "Evaluate your method", "url": "evaluate", "summary": "Development cases, scores, a test line"},
+            {"title": "Evaluate your method", "url": "evaluate", "summary": "Development cases, scores, the boards"},
             {"title": "Add a method", "url": "add-method", "summary": "A KonfAI app, and what its app.json says"},
             {"title": "Add a dataset", "url": "add-dataset", "summary": "The descriptor, the build, the pull request"},
             {"title": "Correct a reference", "url": "review", "summary": "A correction, from its pull request to a new version"},

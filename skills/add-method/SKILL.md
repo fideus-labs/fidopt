@@ -11,9 +11,9 @@ fidopt has three parts. **Corpus**: the datasets (`add-dataset`). **Methods**: t
 templates, and the stopgap for a tool nothing else can carry) and `verify-method` (the review before admission).
 **Evaluation and boards**: `score-and-boards`. The methods part owns `fidopt/runners/` (the runners of the apps),
 the apps repositories on Hugging Face (`fideus-labs/fidopt-registration`, `-segmentation`, `-synthesis`), where each
-method is an app folder whose `app.json` says what the benchmark must know of it. Its rows are proposed with
-`fidopt publish --pr` once its app is merged; the maintainers review them and send them with `fidopt publish` (their
-one copy is on Hugging Face, never in Git).
+method is an app folder whose `app.json` says what the benchmark must know of it. Once its app is merged, the
+maintainers run it on the test cases on a reference machine and send the rows with `fidopt publish` (their one copy is
+on Hugging Face, never in Git): nobody else's test rows are published.
 
 **The app is the method.** A method is ported to KonfAI first, its app is proved to give the results of the authors' own
 code, and only then does it come to fidopt, which runs the app and nothing else. The authors' code is run during the
@@ -66,9 +66,9 @@ the truth: such a method is "prompted" and does not enter the boards).
    and hold one to the other with `konfai-apps compare` (`konfai-port`, "Prove it"): the same field, the same label map, the same synthetic image, or within what the
    authors' code changes from one run to the next (run it twice to know). The numbers go in the pull request. An
    app that does not agree is not brought: find the stage that differs first.
-6. **Run** the test cases of every dataset it applies to, once the app is merged: `fidopt run <method> <dataset>`
-   on a named machine (`--machine`), one GPU job at a time. Propose the rows with `fidopt publish --pr`, with the
-   means and anything a reader of the board should know in its description.
+6. **Run**, a maintainer, the test cases of every dataset it applies to, once the app is merged: `fidopt run <method>
+   <dataset>` on a reference machine (`--machine`), the GPU to itself, then review the rows and send them with
+   `fidopt publish`.
 
 ## Reruns
 

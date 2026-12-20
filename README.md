@@ -100,8 +100,8 @@ place where methods are found and used.
 
 Everything an agent needs is a command: list the problems (`fidopt datasets --json`), build the development cases, get
 scored on them as often as needed (`fidopt run <method> <dataset> --dev`, `fidopt table <dataset> --dev --json`),
-bring the method as a KonfAI app, run it on the test cases once it is published and propose its line
-(`fidopt publish --pr`), read where it stands next to the baselines; the `evaluate-method`
+bring the method as a KonfAI app, which the maintainers run on the test cases once it is published, and read where
+it stands next to the baselines; the `evaluate-method`
 skill walks that loop. `fidopt table <dataset> --json` gives the board: the published scores, read from the [results'
 one copy](https://huggingface.co/datasets/fideus-labs/fidopt-results) at its latest revision, with the agent's own
 unpublished runs among them. Without fidopt, its Parquet tables read with pandas or DuckDB. Skills (`skills/`: [how to install them](https://docs.fidopt.io/skills.html)) follow fidopt's three parts. The corpus: `add-dataset` adds a

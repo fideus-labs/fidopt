@@ -132,16 +132,15 @@ fidopt check me/my-apps:MyMethod --gpu 0
 fidopt check me/my-apps:MyMethod --on <dataset> <case> --gpu 0
 # rows in results/<machine>/me--my-apps--MyMethod/<dataset>.json
 fidopt run me/my-apps:MyMethod <dataset>
-# your line beside the published ones (--json for an agent)
+# your rows beside the published ones, on this machine only (--json for an agent)
 fidopt table <dataset>
 ```
 
 Any KonfAI app of the task runs this way, by its name. In the name of a folder or of a page, the `/`, `:` and `#` of
 a method's name are written `--`.
 
-Your rows stay on your machine; Git ignores them. The published scores' one copy is on Hugging Face
-([Protocol](protocol.md), "What is kept"); once your method is published, `fidopt publish --pr` proposes your rows
-there ("Propose your results", below). Beside the rows,
+Your rows stay on your machine; Git ignores them, and nobody publishes them: the boards' lines are the maintainers'
+runs, on a reference machine ([Protocol](protocol.md), "What is kept"). Beside the rows,
 `<dataset>.evaluation.yml` is how they were scored: the `Evaluation.yml` KonfAI ran, every default resolved, the
 scratch folder written `$WORK`. It is rewritten by every run that scores rows.
 
@@ -155,20 +154,4 @@ by its name, added to `apps.json` at the root of the task's repository, the list
 itself: the maintainers run `konfai-apps check` and `fidopt check` before they merge it.
 
 From there the pull request goes through three stages, brought, checked, accepted: [Contributing](contributing.md).
-
-## Propose your results
-
-Once the method's pull request is merged, its results on the test cases are a second pull request, on the scores'
-repository of each dataset's licence (`fideus-labs/fidopt-results`, `-restrictive`):
-
-```bash
-# the published method, on the test cases (HF_TOKEN)
-fidopt run me/my-apps:MyMethod <dataset>
-# one pull request on each scores' repository, with this machine's rows
-fidopt publish --pr
-```
-
-Rows of a method that is not published, or run with `FIDOPT_APPS` or `FIDOPT_RESULTS` set, are
-refused. A maintainer runs a few of its cases again, drawn at random, with `fidopt publish --accept <pull request>`:
-when each gives its row within a GPU's run-to-run spread, your rows are published as the line of
-`<account>:<machine>` and the pull request is closed with the cases that were run; otherwise nothing is published.
+Once it is merged, the maintainers run the method on the test cases and its lines join the boards.

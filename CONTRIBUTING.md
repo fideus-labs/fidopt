@@ -1,12 +1,11 @@
 # Contributing
 
-fidopt takes five kinds of contribution, each with its own place and its own guide in the
+fidopt takes four kinds of contribution, each with its own place and its own guide in the
 [documentation](https://docs.fidopt.io).
 
 | You bring | It is | Guide |
 |---|---|---|
 | A method | a pull request on the apps repository of its task on Hugging Face | [Add a method](docs/add-method.md) |
-| A method's results on the test cases | a pull request on the scores' repository, once the method is published: `fidopt publish --pr` | [Add a method](docs/add-method.md) |
 | A dataset | a pull request on the corpus repository of its licence on Hugging Face | [Add a dataset](docs/add-dataset.md) |
 | A correction of a reference | a pull request on the corpus, opened from the dataset's page on [fidopt.io](https://fidopt.io) | [Correct a reference](docs/review.md) |
 | A change to fidopt's code or documentation | a pull request on this repository | below |
@@ -25,9 +24,9 @@ its own.
    it is read before it is run (`konfai-apps check`, `fidopt check METHOD`), and run as every method is, without
    network and without the annotations. A dataset is built (`fidopt build`) with `"unofficial": true` in its
    descriptor: it is on the site, tagged unofficial, and ranked on the research board only.
-3. **Accepted.** The pull request is merged. A method is run on the datasets it applies to, by the maintainers or
-   by whoever brought it, whose rows `fidopt publish --pr` proposes and a maintainer runs a few cases of again
-   before accepting them; it is ranked as every other. `"unofficial"` leaves a dataset's descriptor, and it joins the official board when its licence admits it.
+3. **Accepted.** The pull request is merged. The maintainers run the method on the datasets it applies to, on a
+   reference machine, and it is ranked as every other: nobody else's test rows are published, so that every line's
+   time and memory were measured the same way. `"unofficial"` leaves a dataset's descriptor, and it joins the official board when its licence admits it.
    A pull request closed unmerged is **rejected**, and says why.
 
 ## A change to the code

@@ -435,8 +435,8 @@ function corrections() {
   return made ??= (async () => {
     const who = hfSigned();
     const read = async address => { const reply = await fetch(address, {headers: who ? {Authorization: `Bearer ${who.token}`} : {}}); if (!reply.ok) throw new Error(reply.status); return reply.json(); };
-    try {
-      return (await Promise.all(CORPORA.map(async corpus => {
+    // each repository read on its own: one unread leaves the other's listed, and says so (`unread`)
+    const lists = await Promise.all(CORPORA.map(async corpus => { try {
         const api = `${HUB}/api/datasets/${corpus}/discussions`;
         // every page of pull requests (fifty a page), so that none is left out; a page that brings none
         // new ends the reading. ponytail: each read again for its diff; an index of the corrections once they are many
@@ -454,8 +454,9 @@ function corrections() {
             const [, dataset, cased] = path.split("/");  // where it is, whatever it says
             return {...said, dataset, slug: cased, pr: pull.num, status: pull.status, by: pull.author?.name ?? "", at: pull.createdAt, url: `${HUB}/datasets/${corpus}/discussions/${pull.num}`};
           })))).flatMap(read => read.status === "fulfilled" ? read.value : []);
-      }))).flat();
-    } catch { made = null; return null; }  // the list itself unread: said, and read again at the next call
+      } catch { return null; } }));
+    if (lists.every(list => !list)) { made = null; return null; }  // nothing read: said, and read again at the next call
+    return Object.assign(lists.flatMap(list => list ?? []), {unread: CORPORA.filter((_, i) => !lists[i])});
   })();
 }
 const correctionsTable = (list, all = true) => !list ? `<p class="small">The corrections cannot be read just now: they are pull requests on the corpus on Hugging Face${D.hf_client && !hfSigned() ? ": sign in with Hugging Face to read them" : ""}.</p>`
@@ -468,7 +469,10 @@ async function drawCorrections() {
   const host = pick("corrections");
   if (!host) return;
   const {dataset, case: name} = host.dataset, list = await corrections();
-  if (pick("corrections") === host) host.innerHTML = correctionsTable(list?.filter(c => (!dataset || c.dataset === dataset) && (!name || c.slug === slug(name))) ?? null, !dataset);
+  const unread = list?.unread ?? [];  // a dataset's page needs its own corpus repository read; the list of all, either
+  const shown = !list || dataset && unread.includes(corpusOf(dataset)) ? null : list.filter(c => (!dataset || c.dataset === dataset) && (!name || c.slug === slug(name)));
+  if (pick("corrections") === host) host.innerHTML = correctionsTable(shown, !dataset)
+    + (shown && !dataset && unread.length ? `<p class="small">The corrections of ${unread.map(esc).join(" and ")} cannot be read just now.</p>` : "");
 }
 
 // A dataset's cases known to be wrong, to correct first: those where a remark of Scout's blames the reference, and

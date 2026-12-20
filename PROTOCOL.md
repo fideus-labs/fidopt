@@ -65,10 +65,8 @@ paired, they are sorted the same way and paired two by two. Development checksum
 **The test ground truth.** Everything is public: the test cases and the development cases are on Hugging Face with their ground truth,
 as most providers publish theirs, and anyone can score a method on them. Where a dataset's licence forbids sharing its
 cases, they are rebuilt from the provider's download. A line on the boards is a run of the method's KonfAI app on
-the test cases: the maintainers', or anyone's once the method is published. A contributor proposes their rows in a
-pull request on the scores' repository (`fidopt publish --pr`); a maintainer runs a few of its cases again, drawn at
-random, and publishes the rows as the contributor's line when each gives its row within a GPU's run-to-run spread
-(`fidopt publish --accept`). That a method never saw a test case's ground truth rests on its authors, as on
+the test cases by the maintainers, on a reference machine, so that every line's time and memory compare: nobody
+else's rows are published. Anyone can run and score a method on the test cases, for their own eyes. That a method never saw a test case's ground truth rests on its authors, as on
 any public dataset. Each must say what its weights saw (`"trained_on"` in its `app.json`, shown on its page): it is
 not run on those datasets, nor on any test case until it says so. `fidopt get` builds development and training cases
 only, so that none is tuned on by accident, and an agent that follows fidopt's skills runs the test cases once, at
@@ -214,9 +212,7 @@ it, and the next `fidopt run` runs the case again. The rows' one copy is the Hug
 (`scores/<task>.parquet`), and `fideus-labs/fidopt-results-restrictive` for the datasets under non-commercial terms: a
 dataset's rows are in the repository of its licence, as its data is. The boards read their latest revision. A run's
 rows stay in `results/<machine>/<method>/<dataset>.json` on the machine that ran it, read over the published ones,
-until `fidopt publish` sends each to its dataset's repository, or `fidopt publish --pr` proposes them there, under
-`submissions/`: a contributor's rows are published as the line of `<account>:<machine>`, their Hugging Face account's
-and their machine's. The result itself is kept small, for the site's viewer (`docs/results-format.md`): a registration's
+until a maintainer's `fidopt publish` sends each to its dataset's repository. The result itself is kept small, for the site's viewer (`docs/results-format.md`): a registration's
 field sampled at most 128 points a side (512 in 2D) as float16, a label map or a synthetic image whole, as a
 multiscale store; nothing on a large dataset.
 
