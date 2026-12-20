@@ -48,7 +48,8 @@ the way a person submits to a challenge, but in a loop.
 ## What fidopt does
 
 fidopt is built to be that exchange for biomedical image registration, segmentation and synthesis. It puts the three
-practices in one place: a corpus built once, every method's code at a pinned version in an app that re-runs it, and
+practices in one place: a corpus built once, every method ported to a KonfAI app that gives its authors' results and
+that anyone can run again, and
 challenges that do not close, with one scorer and public leaderboards. It takes the whole evaluation off your hands and
 keeps it the same for everyone.
 
@@ -140,6 +141,13 @@ Every baseline is a [KonfAI app](https://huggingface.co/fideus-labs/fidopt-regis
 what the benchmark runs is what you run. A method is first ported to KonfAI, at a pinned version (the network weights
 checked against their hash), and joins once its app gives the same results as the authors' own code. Its settings are in
 its `Prediction.yml`, what runs and how to cite it in its `app.json`.
+
+The benchmark runs the port, not the authors' code (a tool that cannot be ported is called from inside its app,
+under the same contract). Every method then has one contract: the same inputs, a result in
+the same convention and on the same grid, read by the same scorer. Every method's time and memory are measured by one
+engine, so they compare. KonfAI streams a volume by patches within the machine's memory, a gain in the engine speeds up
+every method at once, and each app runs the same from the command line, in 3D Slicer or in a web browser, with no
+environment of its own to install. The port is what lets a method be run by anyone, anywhere, and compared fairly.
 
 Segmentation baselines are KonfAI apps too, their labels matched with each dataset's structures by name
 ([fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation)), and so are synthesis baselines

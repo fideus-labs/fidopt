@@ -324,7 +324,15 @@ automatic board.
 setting at its authors' default: a port of the method to KonfAI, or, for a tool that cannot be ported, an app that
 calls it. The port comes first: its results are compared with those of the authors' own code, at the same version and
 settings, and the method joins once they agree within that code's run-to-run spread. From then on the app is the
-method. A protocol the authors document for one modality or anatomy is a method of its own.
+method, and the benchmark runs nothing else. A protocol the authors document for one modality or anatomy is a method of
+its own.
+
+**Why a port.** One contract for every method: the same inputs, a result in the same convention and on the same grid,
+read by the same scorer, with no glue of its own. One engine measures every method's time and memory, so they compare.
+KonfAI streams a volume by patches within the machine's memory, so a large image fits; a gain in the engine speeds up
+every method at once; and each app runs the same from the command line, in 3D Slicer
+or in a web browser, with no environment of its own to install. Agreement with the authors' code is what makes the
+port the method; the port is what makes it runnable by anyone and comparable with every other.
 
 **Two tiers.** Tier 1 compares each tool's defaults. Tier 2 holds settings chosen for a task, by a challenge's
 organisers, by the authors for their entry, or by anyone who names the cases they tuned on. A tier 2 line is a

@@ -23,7 +23,7 @@ port, to compare with; fidopt keeps no copy of it and no second way to run the m
 skill is the order of work and the rules. Read the published app closest to your method first (`wrap-method` lists
 them).
 
-fidopt scores methods **as published**: the authors' code and weights, their settings, their preprocessing. It never
+fidopt scores methods **as published**, through their port: the authors' weights, their settings, their preprocessing, giving what their code gives. It never
 trains a method, tunes it on test cases, or gives it any ground truth (no box, click or first-frame mask taken from
 the truth: such a method is "prompted" and does not enter the boards).
 

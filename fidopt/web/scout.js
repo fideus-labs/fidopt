@@ -37,7 +37,7 @@ async function record(path) {
 // dataset on the corpus repository of its licence; the documentation says how to open one (BRING).
 const DOCS = (page, part = "") => `${LINKS.docs}${page}.html${part && `#${part}`}`;
 const BRING = {method: DOCS("add-method"), dataset: DOCS("add-dataset", "on-hugging-face")};
-const WAYS = [["Bring a method", "A KonfAI app that runs its authors' code at a fixed version: a pull request on the apps repository of its task on Hugging Face, with its licence and its paper.",
+const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, giving what its authors' code gives: a pull request on the apps repository of its task on Hugging Face, with its licence and its paper.",
     `<a class="btn primary" href="${BRING.method}" rel="noopener">Open a pull request</a>`],
   ["Bring a dataset", "Images anyone can get, with what checks a result and a licence that lets others use it: a pull request on the corpus on Hugging Face.",
     `<a class="btn primary" href="${BRING.dataset}" rel="noopener">Open a pull request</a>`],
