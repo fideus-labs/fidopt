@@ -99,11 +99,16 @@ Each `--dev` run runs its cases again, so a changed method is scored as it is no
 field, a label map in the dataset's label ids or a synthetic image, on the case's grid ("Results computed
 elsewhere", `docs/evaluate.md`). Its rows go to
 `$FIDOPT_DATA/results/<machine>/`, never among the benchmark's; `--machine <label>` keeps a version as a line of its
-own. To compare settings on one dataset, give each one a preset in `app.json` and run them all; over a family of
-datasets (`"family"` in their descriptors), `fidopt tune tries.json --family <family>` runs each setting and
-ranks them, an app taking each pair as `--set`; `tries.json` names them, `{"default": {"method": "<method>"}, "fast":
-{"method": "<method>", "set": ["iterations=50"]}}`; an app of your own folder runs from `FIDOPT_APPS`, or from a try's
-`"apps"`.
+own. To compare settings, run each one with `--set NAME=VALUE` (repeatable, after those its `app.json` gives) under a
+label of its own, then read the development board:
+
+```bash
+fidopt run <method> <dataset> --dev --set iterations=50 --machine fast
+fidopt run <method> <dataset> --dev --machine default
+fidopt table <dataset> --dev
+```
+
+An app of your own folder runs from `FIDOPT_APPS`.
 
 ## 5. Bring it and read where it stands
 

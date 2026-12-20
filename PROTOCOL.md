@@ -59,8 +59,7 @@ training split. Cases left out of a pool are named in the draw's `held_out`, so 
 whose split grew kept the cases drawn first. A dataset whose strata, replayed, no longer give its cases back holds
 them as a fixed list: its descriptor keeps the draw's seed and count without its strata. Where subjects must be
 paired, they are sorted the same way and paired two by two. Development checksums are recorded too
-(`checksums_development.json`), and `fidopt tune` compares settings on them across a family of datasets
-(the datasets whose descriptor names it, `"family"`).
+(`checksums_development.json`), and `fidopt run --dev --set` tries settings on them.
 
 **The test ground truth.** Everything is public: the test cases and the development cases are on Hugging Face with their ground truth,
 as most providers publish theirs, and anyone can score a method on them. Where a dataset's licence forbids sharing its

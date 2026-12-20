@@ -7,7 +7,7 @@ corpus.
 
 ## Inspect results
 
-`fidopt run METHOD DATASET --scout PROVIDER[:MODEL]`, and the same flags on `fidopt tune`, hand each scored output to
+`fidopt run METHOD DATASET --scout PROVIDER[:MODEL]` hands each scored output to
 KonfAI Scout (KonfAI's `konfai-scout`) while it is still on disk: a vision model looks at the case slice by slice,
 zooms on what looks off, measures regions with KonfAI Eval and writes down localised defects with their evidence.
 

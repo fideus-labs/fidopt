@@ -137,8 +137,8 @@ script makes from them, where the test cases carry the provider's).
 
 A dataset is whole in its folder: nothing outside it changes when it is added. Its descriptor defines the tracks whose
 boards rank it, as the other datasets of the track do (`"tracks": {"lung-ct": {"title": "Lung CT, same patient"}}`,
-with `"apart"`, the reason a track is shown apart, `"truth"` and `"task"` when it says them), and the family its
-development pairs tune (`"family"`), if any.
+with `"apart"`, the reason a track is shown apart, `"truth"` and `"task"` when it says them), and the family of
+datasets its development pairs are tuned with (`"family"`), if any.
 `python skills/add-dataset/scripts/thumbs.py <name>` draws its thumbnail, `<name>/thumb.webp`. The card and the
 partition manifest (`partitions.json`) of each repository are rewritten from the descriptors after a merge
 (`hf_card.py`), never by hand. Before the pull request, `fidopt lint --fix <name>` writes its `LICENSE.md` from the descriptor
