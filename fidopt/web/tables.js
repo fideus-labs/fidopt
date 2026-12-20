@@ -334,21 +334,24 @@ function promptedTables(name) {
   }).join("");
 }
 
-// A Learn2Reg task: the same results with the challenge's own measures, and what the challenge published.
+// A dataset of a challenge: its board scored with the challenge's own measures (a Learn2Reg task), then each of the
+// challenge's own leaderboards, as the challenge shows it (leaderboards.json beside its descriptor): its columns, its
+// rows, a cell's link kept.
 function challengeTables(name) {
-  const set = SETS[name], lines = set.board.filter(l => l.official && l.cases === l.of), out = set.published;
-  if (!set.official) return "";
-  const keys = ["DSC", "HD95", "TRE", "SDlogJ"].filter(k => lines.some(l => l.official[k]) || out?.rows.some(r => r[k] != null));
-  const head = `<thead><tr><th>Method</th>${keys.map(k => `<th class="n">${k}</th>`).join("")}</tr></thead>`;
-  const ours = lines.length ? `<section><h2>Scored the way the challenge scores</h2>`
+  const set = SETS[name], lines = set.board.filter(l => l.official && l.cases === l.of);
+  const keys = set.official ? Object.keys(Object.assign({}, ...lines.map(l => l.official))) : [];
+  const ours = keys.length && lines.length ? `<section><h2>Scored the way the challenge scores</h2>`
     + `<p class="small">The same results with the ${esc(set.official.board)} challenge's own measures, on its validation pairs: mean ± standard deviation.</p>`
-    + scroll(head + `<tbody>${lines.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method)}</td>`
+    + scroll(`<thead><tr><th>Method</th>${keys.map(k => `<th class="n">${esc(k)}</th>`).join("")}</tr></thead>`
+      + `<tbody>${lines.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method)}</td>`
       + keys.map(k => `<td class="n">${l.official[k] ? `${num(l.official[k].mean, 3)} ± ${num(l.official[k].std, 3)}` : ""}</td>`).join("") + `</tr>`).join("")}</tbody>`) + `</section>` : "";
-  const theirs = out ? `<section><h2>What the challenge published</h2>`
-    + `<p class="small">On ${esc(out.on)}: other pairs than the ones above, and entries trained or tuned for the task. It shows the level of the challenge; these are not results of this benchmark. ${esc(out.note ?? "")}</p>`
-    + scroll(head + `<tbody>${out.rows.map(r => `<tr class="${r.name === "Initial" ? "ref" : ""}"><td class="name">${esc(r.name === "Initial" ? "No registration" : r.name)}</td>`
-      + keys.map(k => `<td class="n">${r[k] == null ? "" : num(r[k], k === "TRE" || k === "HD95" ? 2 : 3)}</td>`).join("") + `</tr>`).join("")}</tbody>`)
-    + `<p class="small">Source: ${web(out.url) ? `<a href="${esc(out.url)}" rel="noopener">${esc(out.source)}</a>` : esc(out.source)}.</p></section>` : "";
+  const cell = c => c && typeof c === "object" ? (web(c.url) ? `<a href="${esc(c.url)}" rel="noopener">${esc(c.text)}</a>` : esc(c.text)) : esc(c);
+  const theirs = (set.leaderboards ?? []).filter(b => b.rows).map(b => `<section><h2>${esc(b.title)}</h2>`
+    + `<p class="small">The challenge's own results${b.on ? `, on ${esc(b.on)}` : ""}: its pairs, its measures and its entries, some trained or tuned for the task. These are not results of this benchmark.`
+    + `${b.fetched ? ` Read on ${esc(b.fetched)}.` : ""}${b.note ? ` ${esc(b.note)}` : ""}</p>`
+    + scroll(`<thead><tr>${b.columns.map(c => `<th>${cell(c)}</th>`).join("")}</tr></thead>`
+      + `<tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody>`)
+    + `<p class="small">Source: ${web(b.url) ? `<a href="${esc(b.url)}" rel="noopener">${esc(b.source ?? b.url)}</a>` : esc(b.source ?? "")}.</p></section>`).join("");
   return ours + theirs;
 }
 

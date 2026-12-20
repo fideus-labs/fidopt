@@ -258,7 +258,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     click."""
     content = json.loads(drawn_data)
     base = {k: v for k, v in next(s for s in content["datasets"].values() if s["task"] == "registration" and len(s["cases"]) > 1).items()
-            if k not in ("official", "published", "unit", "unranked")}
+            if k not in ("official", "leaderboards", "unit", "unranked")}
     boards = {"SetA": [line("alpha", 2.0, 1.5, [1, 2]), line("beta", 2.1, 2.0, [1, 2]), line("gamma", 3.0, 2.5, [3, 3]), line("identity", 9.0)],
               "SetB": [line("pi", 2.0, 1.5, [1, 2]), line("rho", 2.1, 2.0, [1, 2]), line("sigma", 3.0, 2.5, [3, 3])],
               "SetC": [line("pi", 1.0, 1.0, [1, 1]), line("rho", 2.1, 2.25, [2, 3]), line("sigma", 2.0, 2.5, [2, 3])],
@@ -334,7 +334,7 @@ def three_a_task(content: dict) -> str:
     and beta the third: alpha has the best mean rank over the first two and over the three."""
     for task in TASKS:
         base = {k: v for k, v in next(s for s in content["datasets"].values() if s["task"] == task and len(s["cases"]) > 1).items()
-                if k not in ("official", "published", "unit", "unranked")}
+                if k not in ("official", "leaderboards", "unit", "unranked")}
         for i in range(3):
             first, second = ("alpha", "beta") if i < 2 else ("beta", "alpha")
             content["datasets"][f"{task}{i}"] = {**base, "title": f"{task}{i}", "admitted": True, "cases": base["cases"][:2], "previews": {},
@@ -397,12 +397,31 @@ def test_the_home_window_shows_a_challenge_by_its_dataset(drawn_data):
     content = json.loads(drawn_data)
     assert 'id="featured"' not in site.drawn(drawn_data, ["home"])["home"]  # no dataset ranks three methods here
     base = next(s for s in content["datasets"].values() if s["task"] == "registration" and len(s["cases"]) > 1)
-    content["datasets"]["Shown"] = {**{k: v for k, v in base.items() if k not in ("official", "published", "unit", "unranked")}, "title": "Shown & told",
+    content["datasets"]["Shown"] = {**{k: v for k, v in base.items() if k not in ("official", "leaderboards", "unit", "unranked")}, "title": "Shown & told",
                                     "admitted": True, "previews": {}, "board": [line("alpha", 2.0, 1.0, [1, 1]), line("beta", 3.0, 2.0, [2, 2]), line("pi", 4.0, 3.0, [3, 3])]}
     home = site.drawn(json.dumps(content), ["home"])["home"]
     assert '<span id="featured-name">fidopt · Shown &amp; told · official board</span>' in home
     card = home.split('<div id="featured" data-dataset="Shown">')[1].split("</article>")[0]
     assert '<h2><a href="#/dataset/Shown">Shown &amp; told</a></h2>' in card and re.findall(r'<span class="who">([^<]+)</span>', card) == ["alpha", "beta", "pi"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
+def test_a_dataset_shows_its_challenges_own_leaderboards(drawn_data):
+    """A dataset's page shows each leaderboard its challenge keeps, as read from it: its title, its own columns and
+    rows in its order, a linked cell kept a link, the day it was read and its source; none, and no such section."""
+    content = json.loads(drawn_data)
+    name = next(n for n, s in content["datasets"].items() if s["task"] == "registration")
+    assert "challenge's own results" not in site.drawn(drawn_data, [f"dataset/{name}"])[f"dataset/{name}"]
+    board = {"title": "Phase <one>", "url": "https://x.grand-challenge.org/evaluation/one/leaderboard/", "fetched": "2026-12-20", "note": "Its own <note>.",
+             "columns": ["#", "User", "TRE"], "rows": [["1", {"text": "ann", "url": "https://x.org/ann"}, "1.83"], ["2", "bob", "1.85"]]}
+    content["datasets"][name]["leaderboards"] = [board]
+    page = site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"]
+    section = page.split("<h2>Phase &lt;one&gt;</h2>")[1].split("</section>")[0]
+    assert "Read on 2026-12-20. Its own &lt;note&gt;." in section and '<a href="https://x.org/ann" rel="noopener">ann</a>' in section
+    assert re.findall(r"<th>([^<]+)</th>", section) == ["#", "User", "TRE"] and section.index("ann") < section.index("bob")
+    assert f'<a href="{board["url"]}" rel="noopener">{board["url"]}</a>' in section
+    del board["rows"]  # its rows come after the rest of the data: until then, no board
+    assert "Phase &lt;one&gt;" not in site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
@@ -822,9 +841,9 @@ def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     index = (out / "index.html").read_text()
     data, app = re.search(r'href="(data\.\w{12}\.json)"', index)[1], re.search(r'href="(app\.\w{12}\.js)"', index)[1]
     assert "<h1" in index.split('<main id="page">')[1] and '"datasets":' not in index
-    screening = json.loads((out / data).read_text())["screening"]
-    assert json.loads((out / screening).read_text()) == [] and (out / app).read_text().startswith("// ")
-    assert all(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable" in (out / "_headers").read_text() for kind in ("data", "screening", "app"))
+    screening, theirs = (json.loads((out / data).read_text())[k] for k in ("screening", "leaderboards"))
+    assert json.loads((out / screening).read_text()) == [] and json.loads((out / theirs).read_text()) == {} and (out / app).read_text().startswith("// ")
+    assert all(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable" in (out / "_headers").read_text() for kind in ("data", "screening", "leaderboards", "app"))
     # every inline script of the page runs under its CSP, by its digest, and no other inline one would
     csp = re.search(r"Content-Security-Policy: (.*)", (out / "_headers").read_text())[1]
     inline = re.findall(r"<script>(.*?)</script>", index, flags=re.S)

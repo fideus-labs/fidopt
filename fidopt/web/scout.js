@@ -46,7 +46,7 @@ const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, g
 // The ground truths to audit, on #/contribute: the datasets where Scout blames the ground truth, the most flagged first, then those
 // of a challenge (its organisers' results published beside it). Every other dataset's page ends with its ground truth too.
 function audits() {
-  const flagged = d => REMARKS.filter(r => SIDES.dataset(r, d)).length, challenge = d => !!SETS[d].published;
+  const flagged = d => REMARKS.filter(r => SIDES.dataset(r, d)).length, challenge = d => !!SETS[d].leaderboards;
   const list = Object.keys(SETS).filter(d => flagged(d) || challenge(d))
     .sort((a, b) => flagged(b) - flagged(a) || challenge(b) - challenge(a) || SETS[a].title.localeCompare(SETS[b].title));
   return !list.length ? `<p class="small">No dataset to audit yet.</p>` : scroll(`<thead><tr><th>Dataset</th><th>Task</th><th>Ground truth</th>${SCOUT.length ? `<th class="n">Flagged by Scout</th>` : ""}<th></th></tr></thead><tbody>${list.map(d => {

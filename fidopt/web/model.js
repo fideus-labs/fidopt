@@ -3,6 +3,8 @@ const D = JSON.parse(globalThis.FIDOPT_DATA ?? document.getElementById("data").t
 // the screening comes after the rest, its file named in its place (app.js fetches it); none until then
 const SCREENING = typeof D.screening === "string" ? D.screening : null;
 if (SCREENING) D.screening = [];
+// so do the rows of the challenges' own leaderboards, which a dataset's page alone shows: a board without its rows waits
+const THEIRS = typeof D.leaderboards === "string" ? D.leaderboards : null;
 const SETS = D.datasets, TRACKS = D.tracks, METHODS = D.methods;
 // FidLab's published experiments, the latest first (site.py), and the one that made a method's app: a FidLab app enters
 // the boards as a method of its own, whose app.json says "by": "FidLab".
