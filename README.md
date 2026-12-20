@@ -168,18 +168,17 @@ pip install fidopt
 # KonfAI and konfai-apps, which run every app, in their own venv (about 1.5 GB, its own torch;
 # TORCH_INDEX=https://download.pytorch.org/whl/cpu before it without a GPU)
 fidopt setup
+export FIDOPT_DATA=$PWD/corpus
 # the datasets, and a leaderboard with the published rows
 fidopt datasets --task registration
 fidopt table L2R_ThoraxCBCT
-# a method on images of yours
-konfai-apps infer fideus-labs/fidopt-registration:ConvexAdam_MIND -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0
-# a dataset's test cases, as the corpus repository keeps them built, checked against their checksums
-export FIDOPT_DATA=$PWD/corpus
+# a method on the development cases, as often as needed, then their board
+fidopt get L2R_ThoraxCBCT
+fidopt run fideus-labs/fidopt-registration:ConvexAdam_MIND L2R_ThoraxCBCT --dev
+fidopt table L2R_ThoraxCBCT --dev
+# once, on the test cases, as the corpus keeps them built: the line the boards score
 fidopt get L2R_ThoraxCBCT --test
-fidopt verify L2R_ThoraxCBCT
-# the same app on every test pair, scored as the boards' line; then its leaderboard, your rows among the published ones
 fidopt run fideus-labs/fidopt-registration:ConvexAdam_MIND L2R_ThoraxCBCT
-fidopt table L2R_ThoraxCBCT
 ```
 
 To work on fidopt itself, a clone and `pixi install` give the environment `pixi.lock` holds; `pixi run serve` serves the

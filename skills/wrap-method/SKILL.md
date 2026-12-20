@@ -72,10 +72,8 @@ package) is **wrapped**: its own code in an environment the app makes.
    its licence, its default settings and where they are documented, how it is called (a Python function, a
    command, a binary), what it needs (a GPU, masks, one modality, weights), what it writes and in which convention
    (voxels or millimetres, which axes, which grid; which label ids mean what; which units). Weights have a licence
-   of their own: check it too. Code and weights under one of the licences `admitted_licences` lists in `methods/screening.json` of the apps repository of its
-   task: the method is ranked. Under another licence (non-commercial, share-alike, copyleft, custom) it can still join: `app.json`
-   declares the real licence, and its results are ranked with that licence marked beside them. With no licence, or
-   terms that forbid running it here, stop and report: the method cannot join.
+   of their own: check it too. The rule is PROTOCOL.md, section 5: `app.json` declares the real licence. With no
+   licence, or terms that forbid running it here, stop and report: the method cannot join.
 2. **Fetch the authors' code at its pin, on first use**, with the helpers of `baselines.py`: `pinned_source`
    (a git checkout at a commit), `pinned_archive` (a release archive, checked by SHA-256, binaries kept
    executable), `built_source` (a checkout built once by cmake or make), `pinned_environment` (a virtual

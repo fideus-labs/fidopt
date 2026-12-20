@@ -17,9 +17,7 @@ as "not admitted" with the reason.
    identifier) and whether it is among the open ones, the licences `admitted_licences` lists in `methods/screening.json` of the apps repository of its
    task. Then read the authors' repository or package, and the
    weights' host, to confirm the declaration is true: the LICENSE file, the package metadata, any patent or
-   non-commercial clause. Code and weights under open licences: ranked. Under another licence (non-commercial,
-   share-alike, copyleft such as the GPL, custom), or weights trained on data released for non-commercial use:
-   admitted and ranked, that licence marked beside its results. No licence, terms that forbid running it here, or a
+   non-commercial clause. The rule is PROTOCOL.md, section 5. No licence, terms that forbid running it here, or a
    declaration the source does not back: not admitted.
 2. **Convention.** The same command then registers a synthetic pair shifted by a known amount and reads the
    field under every wrong convention (sign, component order, RAS axes, direction, spacing): the field as written

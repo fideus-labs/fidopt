@@ -25,7 +25,7 @@ them).
 
 fidopt scores methods **as published**, through their port: the authors' weights, their settings, their preprocessing, giving what their code gives. It never
 trains a method, tunes it on test cases, or gives it any ground truth (no box, click or first-frame mask taken from
-the truth: such a method is "prompted" and does not enter the boards).
+the truth: such a method is "prompted", and is ranked on the boards of its protocol only).
 
 ## The order of work
 
@@ -33,11 +33,9 @@ the truth: such a method is "prompted" and does not enter the boards).
    screening of that task's published methods: each row with its code and weights licences, training data and
    verdict. A method not in it is added there first.
 1. **Licence, code and weights.** Read both on their own pages: the repository's LICENSE and the weights' host (model
-   card, release, Zenodo, figshare). Under one of the licences `admitted_licences` lists in `methods/screening.json` of the apps repository
-   of its task (open, commercial use allowed), the method is ranked. Under another licence (CC BY-NC, CC BY-SA, CC BY,
-   GPL, a custom or research licence), or trained on data released for non-commercial use, it can still be added:
-   `app.json` declares its real licence, and its results are ranked with that licence marked beside them. With no licence, or terms
-   that forbid running it here, stop and say why. Weights on Google Drive with no statement beside them are taken
+   card, release, Zenodo, figshare). The rule is PROTOCOL.md, section 5: `app.json` declares the real licence, and a
+   licence `admitted_licences` does not list (in `methods/screening.json` of the apps repository of its task) is marked
+   beside the results. With no licence, or terms that forbid running it here, stop and say why. Weights on Google Drive with no statement beside them are taken
    under the repository's licence; write that in the pull request's description.
 2. **Training data against the test cases.** Name the datasets the weights were trained on. When one of them is in
    the corpus, the method may only be scored on cases it never saw: find its split (often in its code: a seed, a

@@ -392,7 +392,8 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
 - **Methods under a licence that is not open.** Every method is ranked, whatever its licence. One whose code or
   weights are under another licence than those `admitted_licences` lists in `methods/screening.json` of the apps
   repository of its task (non-commercial, share-alike, copyleft, custom), or none declared, or whose weights learnt from data that could not join the official
-  board, has that licence marked beside its line.
+  board, has that licence marked beside its line. A method with no licence, or whose terms forbid running it here, is
+  not added. This is the licence rule; the guides and skills point here.
 - **A track's leaderboard** (defined in the descriptors of the datasets it ranks, `"tracks"`, the same in each)
   ranks the methods ranked on every dataset of the track by their
   mean place, a method's place on a dataset being one more than the number of lines ranked above it. There is no ranking across tracks, and a track names its task (`"task"`, registration unless it says
