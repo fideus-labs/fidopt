@@ -1207,3 +1207,21 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
     for path, body in files.items():
         errors = list(jsonschema.Draft202012Validator(_schema_of(spec, path), registry=registry).iter_errors(body))
         assert not errors, (path, errors[0].message)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node runs the page's scripts")
+def test_a_method_s_page_says_how_many_times_faster_and_lighter_its_app_is_than_its_authors_code(drawn_data, tmp_path):
+    """against_authors in an app.json: each measure's ratio, better or worse, a missing one left out, and nothing at all without it."""
+    (tmp_path / "data.json").write_text(drawn_data)
+    measured = {"machine": "RTX 3080", "cases": 5, "authors": {"seconds": 40, "ram_mb": 9000, "vram_mb": 2000},
+                "app": {"seconds": 10, "ram_mb": 3000, "vram_mb": 4000}}
+    script = ('const fs = require("fs"), vm = require("vm"); globalThis.document = {getElementById: () => ({textContent: fs.readFileSync(process.argv[1], "utf8")})};'
+              'for (const f of process.argv.slice(3)) vm.runInThisContext(fs.readFileSync(f, "utf8"), {filename: f});'
+              'const a = JSON.parse(process.argv[2]); delete a.app.ram_mb;'
+              'process.stdout.write(JSON.stringify([portGain({against_authors: JSON.parse(process.argv[2])}), portGain({against_authors: a}), portGain({})]));')
+    scripts = [str(WEB / name) for name in SCRIPTS if name != "app.js"]
+    run = subprocess.run(["node", "-e", script, str(tmp_path / "data.json"), json.dumps(measured), *scripts], capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    whole, partial, none = json.loads(run.stdout)
+    assert whole == '4.0× faster · 3.0× less RAM · 2.0× more VRAM <span class="dim">(on RTX 3080, 5 cases)</span>'
+    assert partial.startswith("4.0× faster · 2.0× more VRAM") and none == ""

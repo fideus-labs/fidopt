@@ -69,6 +69,7 @@ own name:
 | `tta` | The test-time copies it is run with. |
 | `device` | Required. `"gpu"` or `"cpu"`: what it is run on. An app of the repository that does not say it is not a method of the benchmark. |
 | `source`, `version`, `paper` | The authors' code, the version of it the app runs, and what to cite. |
+| `against_authors` | The app against the authors' code, measured the same way on the same cases and machine: `{"machine": "RTX 3080", "cases": 5, "authors": {"seconds": 41.2, "ram_mb": 9800, "vram_mb": 7100}, "app": {"seconds": 12.5, "ram_mb": 4200, "vram_mb": 3900}}`, seconds a case and peaks in MB. The method's page shows the gain of each (3.3× faster, 2.3× less RAM). |
 | `training_licence` | The licence of the data its weights learnt from, an SPDX expression, its parts joined by `AND` (`CC-BY-NC-4.0`). Weights learnt from data that could not join the official board are ranked all the same, that licence marked beside their results. |
 | `set` | Settings the benchmark gives the app at every run, as `konfai-apps` takes them (`["masks=true"]`). `{registration}`, `{fixed_modality}` and `{moving_modality}` stand for the pair's. |
 | `modalities` | The modalities it takes (`["ct", "mr"]`); for a synthesis, its source and its target (`["mr", "ct"]`). It runs on the datasets of those. |

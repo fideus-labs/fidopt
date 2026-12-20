@@ -25,6 +25,18 @@ const apartOf = d => !!trackOf(d) && isApart(trackOf(d));
 const featured = () => Object.keys(TASKS).flatMap(t => matching(t, {})).filter(d => ranked(d).length >= 3 && !apartOf(d))
   .sort((a, b) => (SETS[b].task === "registration") - (SETS[a].task === "registration") || volume(b) - volume(a) || ranked(b).length - ranked(a).length);
 // What a method says its weights saw: the datasets it is never run on, for itself and for each preset that says its own.
+// The app against its authors' code (app.json's against_authors): how many times faster, lighter in RAM and in VRAM.
+const portGain = m => {
+  const a = m.against_authors, num = v => typeof v === "number" && v > 0 ? v : null;
+  if (!a?.authors || !a?.app) return "";
+  const said = [["seconds", "faster", "slower"], ["ram_mb", "less RAM", "more RAM"], ["vram_mb", "less VRAM", "more VRAM"]].flatMap(([k, better, worse]) => {
+    const before = num(a.authors[k]), after = num(a.app[k]);
+    if (!before || !after) return [];
+    const r = before / after;
+    return [`${(r >= 1 ? r : 1 / r).toFixed(1)}× ${r >= 1 ? better : worse}`]; });
+  const where = [a.machine && `on ${a.machine}`, a.cases && `${a.cases} cases`].filter(Boolean).join(", ");
+  return said.length ? esc(said.join(" · ")) + (where ? ` <span class="dim">(${esc(where)})</span>` : "") : "";
+};
 const trainedOn = m => [["", m], ...Object.entries(m.presets ?? {}).filter(([, v]) => v.trained_on && `${v.trained_on}` !== `${m.trained_on}`)]
   .filter(([title, {trained_on}]) => trained_on || (!title && !Object.values(m.presets ?? {}).some(v => v.trained_on)))
   .map(([title, {trained_on}]) => (title ? `${esc(title)}: ` : "") + (!trained_on ? "not declared" : !trained_on.length ? "no test case of the corpus, as declared"
@@ -307,7 +319,7 @@ const pages = {
       ${standing.length || !prompted.length ? `<section><h2>On each dataset <span class="dim">Its place and its score. A range is a tie.</span></h2>${standing.length ? scroll(`<thead><tr><th>Dataset</th>${several ? `<th>${esc(several)}</th>` : ""}<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`
         + `<th>Measure</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}<th class="n">Failed</th><th class="n">Time s</th></tr></thead><tbody>${standing.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>` : ""}
       ${fromPrompts}
-      ${scoutOnMethod(name)}${facts([["Source", links([m.source])], ["Reference", esc(m.paper)], ["Training data", trainedOn(m)]])}</div>`;
+      ${scoutOnMethod(name)}${facts([["Source", links([m.source])], ["Reference", esc(m.paper)], ["Training data", trainedOn(m)], ["Against the authors' code", portGain(m)]])}</div>`;
   },
 
   submit(what) {

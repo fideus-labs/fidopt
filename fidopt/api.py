@@ -107,7 +107,8 @@ def files(content: dict, site: str, docs: str) -> dict[str, object]:
     for k in known:
         _, m = _app(content, k)
         out[f"{ROOT}/methods/{k}.json"] = {**_method_summary(site, content, k, ranked[k]), "structures": m.get("structures", []),
-                                           "trained_on": m.get("trained_on", []), "results": results[k]}
+                                           "trained_on": m.get("trained_on", []),
+                                           "against_authors": m.get("against_authors"), "results": results[k]}
     return out
 
 
@@ -185,6 +186,8 @@ SCHEMAS = {
         "presets": _strings, "datasets_ranked": _int, **_links_schema}),
     "Method": {"allOf": [_ref("MethodSummary"), _object({
         "structures": _strings, "trained_on": {**_strings, "description": "The datasets its weights learnt from."},
+        "against_authors": {"type": ["object", "null"], "description": "Its app against its authors' code on the same cases and machine: "
+                            "machine, cases, and the seconds a case, ram_mb and vram_mb of each (authors, app)."},
         "results": {"type": "array", "description": "Its lines on every dataset: on its leaderboard, or on a protocol's board.",
                     "items": {"allOf": [_ref("Line"), _object({"dataset": _str, "dataset_title": _str})]}}})]},
     "Problem": _object({"type": _url, "title": _str, "status": _int, "detail": _str, "instance": _str,
