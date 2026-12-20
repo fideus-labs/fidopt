@@ -387,10 +387,13 @@ def listed(content: dict) -> list:
     run += [(repo, f"https://huggingface.co/{repo}", "KonfAI apps of the methods here.") for repo in repositories(content["known"])]
     docs = [("The documentation", DOCS, "How to evaluate a method, add a method or a dataset and correct a reference; the "
              "protocol, the run contract and every command."), ("Its llms.txt", f"{DOCS}llms.txt", "Every page of the documentation."),
-            ("The fidopt API", f"{DOCS}api", "The leaderboards, datasets and methods as JSON, read-only and with no key: "
-             f"{SITE}{api.ROOT}/index.json, described in OpenAPI 3.1 at {SITE}openapi.json."),
             ("The fidopt CLI", f"{DOCS}commands", "Every command of `fidopt` and its options.")]
-    return [("The benchmark", [(title, route, what) for route, (title, what) in PLAIN.items()]), ("Documentation", docs), ("Run a method", run),
+    # llmstxt.org's shape, as agentready.org reads it: a Docs section, then an API one
+    apis = [("The fidopt API", f"{SITE}{api.ROOT}/index.json", "The leaderboards, datasets and methods as JSON, read-only "
+             f"and with no key ({DOCS}api)."), ("Its OpenAPI description", f"{SITE}openapi.json", "OpenAPI 3.1: every operation, "
+             "its parameters and the JSON Schema of what it returns."),
+            ("Its catalogue", f"{SITE}.well-known/api-catalog", "RFC 9727: the API, its description and its documentation.")]
+    return [("The benchmark", [(title, route, what) for route, (title, what) in PLAIN.items()]), ("Docs", docs), ("API", apis), ("Run a method", run),
             ("Leaderboards", [(t["title"], f"{t.get('task') or 'registration'}/{k}", f"{(t.get('task') or 'registration').capitalize()} leaderboard.")
                               for k, t in content["tracks"].items()]),
             ("Methods", [(m["title"], f"method/{k}", m["summary"]) for k in content["known"] for m in [about(content, k)]]),

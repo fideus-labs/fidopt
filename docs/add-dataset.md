@@ -154,7 +154,7 @@ subjects shared both ways. It prints nothing when all is well.
 it reads back as the same image. The image's direction is the store's transformation to the world. An app is given the
 stores as they are, and returns NIfTI.
 
-```
+```text
 $FIDOPT_DATA/<dataset>/<case>/
     fixed.ome.zarr, moving.ome.zarr            registration, CT in Hounsfield units
     fixed_mask.ome.zarr, moving_mask.ome.zarr  optional

@@ -10,7 +10,7 @@ Only runs scored after this format exists have a result image. A row without one
 
 ## Layout
 
-```
+```text
 <machine>/<method>/<dataset>/<case>/
     field.ome.zarr     registration: the method's displacement field
     labels.ome.zarr    segmentation: the method's label map
