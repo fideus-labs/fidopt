@@ -16,6 +16,7 @@ from pathlib import Path
 
 TCIA = "https://services.cancerimagingarchive.net/nbia-api/services/v1/"
 IDC = "https://idc-open-data.s3.amazonaws.com/"
+READS = 6  # how many times a range is read before giving up, waiting 1, 2, 4, 8, 16 s between
 
 
 def _session():
@@ -65,10 +66,20 @@ class Remote(io.RawIOBase):
         n = min(len(buffer), self.size - self.position)
         if n <= 0:
             return 0
-        reply = self.session.get(self._link(), headers={"Range": f"bytes={self.position}-{self.position + n - 1}"}, timeout=300)
-        reply.raise_for_status()
-        if len(reply.content) != n:
-            raise OSError(f"{self.url}: {len(reply.content)} bytes for {n} at {self.position}")
+        import requests
+        for attempt in range(READS):  # the session retries a request; a body cut off mid-read is asked again here
+            try:
+                reply = self.session.get(self._link(), headers={"Range": f"bytes={self.position}-{self.position + n - 1}"}, timeout=300)
+                reply.raise_for_status()
+                if len(reply.content) == n:
+                    break
+                error = OSError(f"{self.url}: {len(reply.content)} bytes for {n} at {self.position}")
+            except (requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError) as cut:
+                error = cut
+            if attempt + 1 < READS:
+                time.sleep(2 ** attempt)
+        else:
+            raise error
         buffer[:n] = reply.content
         self.position += n
         return n
