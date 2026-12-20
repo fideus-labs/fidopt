@@ -628,7 +628,9 @@ def test_tuning_leaves_out_what_cannot_run_and_says_so(monkeypatch, tmp_path):
     monkeypatch.setattr(tune, "pairs_of", {"flat": ["p"], "empty": [], "good": ["p"]}.__getitem__)
     monkeypatch.setattr(tune, "board", lambda dataset, tries, pairs: {label: {"rank": 1.0, "dice": 0.5} for label in tries})
     monkeypatch.setattr(tune, "descriptor", lambda dataset: {})
-    monkeypatch.setattr(runner, "applies", lambda method, dataset: method == "identity" or dataset == "good")
+    applied = []  # an app of a try's own folder is looked for there: FIDOPT_APPS is set before applies() reads it
+    monkeypatch.setattr(runner, "applies", lambda method, dataset: applied.append((method, os.environ.get("FIDOPT_APPS")))
+                        or method == "identity" or dataset == "good")
     monkeypatch.setattr(runner, "described", lambda method: method != "identity")
     monkeypatch.setattr(runner, "method_info", lambda method: {"protocols": ["box"]} if method == "prompted" else {})
     monkeypatch.setattr(runner, "run", lambda method, dataset, *rest, **given: seen.append((method, dataset, os.environ.get("FIDOPT_SET"))))
@@ -639,6 +641,9 @@ def test_tuning_leaves_out_what_cannot_run_and_says_so(monkeypatch, tmp_path):
     # the whole environment, taken back: tune.tune sets FIDOPT_DATA and FIDOPT_RESULTS and clears FIDOPT_SET
     with mock.patch.dict(os.environ, FIDOPT_DEV=str(tmp_path)):
         (tmp_path / "results").mkdir()
+        (tmp_path / "apps").mkdir()
+        tune.tune({"mine": {"method": "mine", "apps": str(tmp_path / "apps")}}, "family", "cpu", 1.0)
+        assert ("mine", str(tmp_path / "apps")) in applied
         summary = tune.tune({"try": {"method": "m", "set": ["a=1"]}}, "family", "cpu", 1.0)
     assert ("m", "good", "a=1") in seen and not any(m == "m" and d != "good" for m, d, _ in seen)
     assert [e["dataset"] for e in summary["skipped"]] == ["flat", "empty"] and list(summary["boards"]) == ["good"]
@@ -945,11 +950,11 @@ def test_automatic_labels_verify_within_a_tolerance_and_everything_else_exactly(
                                     "D/p/truth/fixed_landmarks.csv: within tolerance (automatic labels)\n"
                                     "D: 3 files as recorded\n")
         made(many)
-        assert verified() == (False, "D/p/truth/fixed_labels.ome.zarr: differs\n")
+        assert verified() == (False, "D/p/truth/fixed_labels.ome.zarr: differs\nD: of 3 files, 1 differs\n")
         made(landmarks=points + [0, 0, 2])
         assert not verified()[0]
         made(values=image)
-        assert verified() == (False, "D/p/fixed.ome.zarr: differs\n")
+        assert verified() == (False, "D/p/fixed.ome.zarr: differs\nD: of 3 files, 1 differs\n")
 
 
 def test_a_rigid_registration_goes_to_methods_that_run_their_rigid_stage_alone(monkeypatch, tmp_path):
@@ -1611,6 +1616,9 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     assert any("track lung" in p for p in lint.dataset("Twice"))
     assert len([p for p in lint.dataset("OneWay") if "Good" in p]) == 2  # not named back, and c9 is no test case
     assert not [p for p in lint.dataset("OneWay") if "Unpublished" in p]  # a dataset not on the hub is named, never checked
+    for reader, found in (("Good", False), ("Missing", True)):  # another dataset's prepare.py: only one on the hub runs
+        (tmp_path / "datasets" / "Twice" / "prepare.py").write_text(usage + f'READER = folder("{reader}") / "prepare.py"\n')
+        assert any("Missing, which is no dataset" in p for p in lint.dataset("Twice")) == found
     assert lint.method("deviceless")
     assert "unsaid" not in run.methods()  # an app that does not say what it is run on is not a method
     monkeypatch.setattr(published, "notes", lambda: [{"method": "whole", "dataset": "Nowhere", "note": "n"}])
@@ -2306,28 +2314,40 @@ def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(mo
 
 
 def test_a_revision_of_the_corpus_is_listed_once(tmp_path, monkeypatch):
-    """The corpus is read at every command: a revision fetched whole is not listed again, a request a folder; one that
-    could not be listed whole is, the next time."""
+    """The corpus is read at every command: a revision is fetched as far as knowing its datasets takes (its root's files
+    and each descriptor), a dataset's other files when it is first used, never its cases; a revision fetched is not
+    listed again; one that could not be fetched is, the next time."""
     import huggingface_hub
     from huggingface_hub import HfApi
-    from huggingface_hub.hf_api import RepoFile
+    from huggingface_hub.hf_api import RepoFile, RepoFolder
     from fidopt import corpus
-    snapshot, listed = tmp_path / "snapshots" / "r1", []
+    snapshot, listed, fetched = tmp_path / "snapshots" / "r1", [], []
+    hub = {None: [RepoFile(path="screening.json", size=1, oid="0"), RepoFolder(path="D", oid="0")],
+           "D": [RepoFile(path="D/dataset.json", size=1, oid="0"), RepoFile(path="D/prepare.py", size=1, oid="0"),
+                 RepoFolder(path="D/alignment", oid="0"), RepoFolder(path="D/development", oid="0")],
+           "D/alignment": [RepoFile(path="D/alignment/p.tfm", size=1, oid="0")]}
 
     def download(repo, path, repo_type, revision=None):
+        fetched.append(path)
         (snapshot / path).parent.mkdir(parents=True, exist_ok=True)
         (snapshot / path).touch()
         return str(snapshot / path)
 
-    def tree(self, repo, path, repo_type, revision):
+    def tree(self, repo, path=None, repo_type=None, revision=None, recursive=False):
         listed.append(path)
         if path == "broken":
             raise OSError("offline")
-        return [RepoFile(path="D/dataset.json", size=1, oid="0")] if path is None else []
+        return hub.get(path, [])
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", download)
     monkeypatch.setattr(HfApi, "list_repo_tree", tree)
-    assert corpus._fetch("me/corpus") == snapshot and (snapshot / "D" / "dataset.json").exists() and listed == [None]
     assert corpus._fetch("me/corpus") == snapshot and listed == [None]
+    assert sorted(fetched) == [".gitattributes", "D/dataset.json", "screening.json"]  # nothing else of D yet
+    assert corpus._fetch("me/corpus") == snapshot and listed == [None]
+    corpus._fetch_dataset(snapshot / "D")
+    assert listed == [None, "D", "D/alignment"] and (snapshot / "D" / "alignment" / "p.tfm").exists()
+    assert not any(path.startswith("D/development") for path in fetched)
+    corpus._fetch_dataset(snapshot / "D")
+    assert listed == [None, "D", "D/alignment"]
     (snapshot / ".fetched").unlink()
-    monkeypatch.setattr(HfApi, "list_repo_tree", lambda self, repo, path, repo_type, revision: tree(self, repo, "broken", repo_type, revision))
+    monkeypatch.setattr(HfApi, "list_repo_tree", lambda self, repo, path=None, **_: tree(self, repo, "broken"))
     assert corpus._fetch("me/corpus") == snapshot and not (snapshot / ".fetched").exists()

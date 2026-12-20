@@ -11,9 +11,9 @@ fidopt has three parts. **Corpus**: the datasets (`add-dataset`). **Methods**: t
 templates, and the stopgap for a tool nothing else can carry) and `verify-method` (the review before admission).
 **Evaluation and boards**: `score-and-boards`. The methods part owns `fidopt/runners/` (the runners of the apps),
 the apps repositories on Hugging Face (`fideus-labs/fidopt-registration`, `-segmentation`, `-synthesis`), where each
-method is an app folder whose `app.json` says what the benchmark must know of it; it runs the methods, and
-the rows it produces go to the corpus part, which reviews them and sends them with `fidopt publish` (their one copy is
-on Hugging Face, never in Git).
+method is an app folder whose `app.json` says what the benchmark must know of it. Its rows are proposed with
+`fidopt publish --pr` once its app is merged; the maintainers review them and send them with `fidopt publish` (their
+one copy is on Hugging Face, never in Git).
 
 **The app is the method.** A method is ported to KonfAI first, its app is proved to give the results of the authors' own
 code, and only then does it come to fidopt, which runs the app and nothing else. The authors' code is run during the
@@ -33,18 +33,18 @@ the truth: such a method is "prompted" and does not enter the boards).
    screening of that task's published methods: each row with its code and weights licences, training data and
    verdict. A method not in it is added there first.
 1. **Licence, code and weights.** Read both on their own pages: the repository's LICENSE and the weights' host (model
-   card, release, Zenodo, figshare). Under MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, CC0-1.0 or
-   Unlicense (open, commercial use allowed), the method is ranked. Under another licence (CC BY-NC, CC BY-SA, CC BY,
+   card, release, Zenodo, figshare). Under one of the licences `admitted_licences` lists in `methods/screening.json` of the apps repository
+   of its task (open, commercial use allowed), the method is ranked. Under another licence (CC BY-NC, CC BY-SA, CC BY,
    GPL, a custom or research licence), or trained on data released for non-commercial use, it can still be added:
    `app.json` declares its real licence, and its results are ranked with that licence marked beside them. With no licence, or terms
    that forbid running it here, stop and say why. Weights on Google Drive with no statement beside them are taken
-   under the repository's licence; write that in the app's `REPORT.md`.
+   under the repository's licence; write that in the pull request's description.
 2. **Training data against the test cases.** Name the datasets the weights were trained on. When one of them is in
    the corpus, the method may only be scored on cases it never saw: find its split (often in its code: a seed, a
-   list, a sorted glob), check it against the descriptor's `cases`, and if they cross, ask the corpus part to draw
-   the test cases from the method's test split (KvasirSEG and FCBFormer, BioSR and DFCAN). A method whose training
+   list, a sorted glob), check it against the descriptor's `cases`, and if they cross, ask the maintainers (a
+   discussion on the corpus repository) to draw the test cases from the method's test split (KvasirSEG and FCBFormer, BioSR and DFCAN). A method whose training
    covered the test cases is not run on that dataset: name it in `"trained_on"`. The key is required, `[]` when the
-   weights saw no test case: write it only once you have looked, and say in `REPORT.md` where you looked.
+   weights saw no test case: write it only once you have looked, and say in the pull request where you looked.
 3. **Pin everything.** A commit or a release of the code, exact package versions, weights checked by SHA-256 in the
    app. When the authors' environment no longer installs
    (old Python, old CUDA), make one with `uv venv -p <version>`; when their CUDA kernels do not build for the GPU, run
@@ -54,7 +54,7 @@ the truth: such a method is "prompted" and does not enter the boards).
    (a port of the network, an IMPACT-Reg app, a parameter-free model; `wrap-method` only as a stopgap, from its templates `model.py`,
    `Prediction.yml`, `app.json`, `requirements.txt`), proved by `konfai-apps compare` and `konfai-apps check`, its `app.json` saying what the
    benchmark must know of it (`docs/add-method.md`; `FIDOPT_APPS` names the folder of apps it is in until it is merged), and published in
-   `fideus-labs/fidopt-registration`, `-segmentation` or `-synthesis` once Valentin agrees. The method's name is the
+   `fideus-labs/fidopt-registration`, `-segmentation` or `-synthesis` by a pull request the maintainers merge. The method's name is the
    app's, `<repository>:<App>`. It does what the authors'
    own script does (their resize, normalisation, threshold, test-time augmentation), calling their functions where it
    can; anything beyond it (bringing a map back to the image's grid, a label map from overlapping outputs, a field of
@@ -64,18 +64,16 @@ the truth: such a method is "prompted" and does not enter the boards).
    --on <dataset> <case>` (a network on anatomy, segmentation, synthesis).
 5. **The same results as the authors' code.** Run the authors' code untouched, at the pin, on the same cases as the app
    and hold one to the other with `konfai-apps compare` (`konfai-port`, "Prove it"): the same field, the same label map, the same synthetic image, or within what the
-   authors' code changes from one run to the next (run it twice to know). The numbers go in the app's `REPORT.md`. An
+   authors' code changes from one run to the next (run it twice to know). The numbers go in the pull request. An
    app that does not agree is not brought: find the stage that differs first.
-6. **Run** the test cases of every dataset it applies to, with rows in a scratch folder (`FIDOPT_RESULTS`), on a
-   named machine (`--machine`), each job in a memory scope (`systemd-run --user --scope -p MemoryMax=40G`), GPU jobs
-   one at a time under `flock /var/tmp/impact-reg-audit/gpu.lock`. Hand the rows to the corpus part with their path,
-   the means, and anything a reader of the board should know.
+6. **Run** the test cases of every dataset it applies to, once the app is merged: `fidopt run <method> <dataset>`
+   on a named machine (`--machine`), one GPU job at a time. Propose the rows with `fidopt publish --pr`, with the
+   means and anything a reader of the board should know in its description.
 
 ## Reruns
 
 A row records the build of its case (`built`): after a dataset is rebuilt, `fidopt run` runs its cases again by
-itself, and so it does for a row without the key. A campaign of every method on every dataset, on a machine of its
-own, is `campaign/` (its README): local to the machines that run it, outside the repository.
+itself, and so it does for a row without the key.
 
 ## Finish
 

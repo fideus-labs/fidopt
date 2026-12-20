@@ -14,8 +14,8 @@ repository; until it is merged, `FIDOPT_APPS` names a local folder of apps (the 
 as "not admitted" with the reason.
 
 1. **Licence.** `fidopt check <method>` first prints the declared licence (`app.json` `license`, an SPDX
-   identifier) and whether it is among the open ones: MIT, Apache-2.0,
-   BSD-2-Clause, BSD-3-Clause, ISC, Zlib, CC0-1.0, Unlicense. Then read the authors' repository or package, and the
+   identifier) and whether it is among the open ones, the licences `admitted_licences` lists in `methods/screening.json` of the apps repository of its
+   task. Then read the authors' repository or package, and the
    weights' host, to confirm the declaration is true: the LICENSE file, the package metadata, any patent or
    non-commercial clause. Code and weights under open licences: ranked. Under another licence (non-commercial,
    share-alike, copyleft such as the GPL, custom), or weights trained on data released for non-commercial use:
@@ -31,7 +31,7 @@ as "not admitted" with the reason.
 3. **Pins.** The code runs at a pinned version (a commit, a release archive by hash, an exact package version),
    weights are checked against their hash, and nothing is fetched from a moving branch. For an app, read
    `model.py` and `requirements.txt`.
-4. **Settings.** Compare what runs (`REPORT.md`, `app.json`, `Prediction.yml`) with the authors' official
+4. **Settings.** Compare what runs (`app.json`, `Prediction.yml`, the pull request's description) with the authors' official
    configuration: their README, their paper, the challenge organisers' call. Defaults compete with defaults: a
    setting chosen for a task must be a declared preset, never the main line. The app must give
    the results of the authors' own code on the same cases, within that code's run-to-run spread: read the numbers its

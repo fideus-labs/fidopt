@@ -146,8 +146,7 @@ Segmentation baselines are KonfAI apps too, their labels matched with each datas
 ([fidopt-synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis)). Every baseline, with its licence and its
 line on the boards, is listed on [fidopt.io](https://fidopt.io).
 
-A registration app runs like the IMPACT-Reg presets:
-`impact-reg-konfai register ANTs_SyN -f fixed.nii.gz -m moving.nii.gz -o out`, or with konfai-apps alone,
+A registration app runs with konfai-apps, which `pip install fidopt` installs,
 `konfai-apps infer fideus-labs/fidopt-registration:ANTs_SyN -i fixed.nii.gz -i moving.nii.gz -o out`;
 `fidopt run fideus-labs/fidopt-registration:ANTs_SyN <dataset>` runs it through the benchmark, as the boards' line of
 that name: a method is named as `konfai-apps` names its app.
@@ -165,7 +164,7 @@ fidopt table L2R_ThoraxCBCT
 konfai-apps infer fideus-labs/fidopt-registration:ConvexAdam_MIND -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0
 # the corpus, built from the original datasets (docs/add-dataset.md), checked against its checksums
 export FIDOPT_DATA=/path/to/corpus
-fidopt verify
+fidopt verify L2R_ThoraxCBCT
 # the same app on every test pair, scored as the boards' line; then its leaderboard, your rows among the published ones
 fidopt run fideus-labs/fidopt-registration:ConvexAdam_MIND L2R_ThoraxCBCT
 fidopt table L2R_ThoraxCBCT

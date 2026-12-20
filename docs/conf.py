@@ -77,7 +77,7 @@ def cell(text: str) -> str:
 
 def commands() -> str:
     """Every command of the parser as Markdown: what it does, its usage, its arguments."""
-    os.environ.update(FIDOPT_MACHINE="this machine's hostname", COLUMNS="80")  # no builder's name, one width
+    os.environ.update(COLUMNS="80")  # one width
     from fidopt.cli import arguments
     listed = next(a for a in arguments()._actions if isinstance(a, argparse._SubParsersAction))
     assert sorted(sum(COMMANDS.values(), [])) == sorted(listed.choices), "COMMANDS does not list the parser's commands"

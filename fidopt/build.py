@@ -847,9 +847,14 @@ def verify(dataset: str, dev: bool = False) -> bool:
     found = checksums(dataset, descriptor(dataset)[key])
     wrong = sorted(k for k in expected.keys() | found.keys() if expected.get(k) != found.get(k))
     close = {k for k in wrong if k in expected and k in found and k in marks and within(marks[k], fingerprint(root() / dataset / k))}
-    for key in wrong:
-        print(f"{dataset}/{key}: " + ("missing" if key not in found else "not in the checksums" if key not in expected
-                                      else "within tolerance (automatic labels)" if key in close else "differs"))
+    said = {k: "missing" if k not in found else "not in the checksums" if k not in expected
+            else "within tolerance (automatic labels)" if k in close else "differs" for k in wrong}
+    missing = [k for k in wrong if said[k] == "missing"]
+    for key in wrong if len(missing) <= 10 else [k for k in wrong if said[k] != "missing"] + missing[:10]:
+        print(f"{dataset}/{key}: {said[key]}")
     if not set(wrong) - close:
         print(f"{dataset}: {len(expected)} files as recorded", flush=True)
+    else:  # how many, and of which kind: the cases not built yet show as missing
+        counts = {kind: list(said.values()).count(kind) for kind in dict.fromkeys(said.values())}
+        print(f"{dataset}: of {len(expected)} files, " + ", ".join(f"{n} {kind}" for kind, n in counts.items()), flush=True)
     return not set(wrong) - close

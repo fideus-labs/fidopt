@@ -24,10 +24,12 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
 from . import evaluation, fields, prompted, store
-from .corpus import METHOD_LICENCES, Case, restricted_licence, cases, task
+from .corpus import Case, cases, method_licences, restricted_licence, task
 from .run import command, method_info, register, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
+#: The field as written must find t within ACCURATE mm, and every wrong reading of it miss t by more than APART mm
+ACCURATE, APART = 1.0, 2.5
 
 
 def licence(method: str) -> bool:
@@ -36,7 +38,7 @@ def licence(method: str) -> bool:
     declared_licence = str(method_info(method).get("licence", "")).strip()
     why = restricted_licence({**method_info(method), "licence": declared_licence})
     print(f"{method}, licence: {declared_licence or 'none declared'}; " + ("open" if why is None else
-          f"{why}, not among the open ones ({', '.join(sorted(METHOD_LICENCES))}): ranked, its licence marked beside its results"
+          f"{why}, not among the open ones ({', '.join(sorted(method_licences(task(method_info(method)))))}): ranked, its licence marked beside its results"
           if why == declared_licence else f"{why}: ranked, that licence marked beside its results"))
     return why is None
 
@@ -92,8 +94,11 @@ def check(method: str, gpu: str = "", dimension: int | None = None) -> bool:
         sitk.WriteImage(mask, f"{tmp}/mask.nii.gz")
         for name, moving in movings.items():
             sitk.WriteImage(moving, f"{tmp}/moving.nii.gz")
-            subprocess.run([*arguments, f"{tmp}/fixed.nii.gz", f"{tmp}/moving.nii.gz", tmp, "mr", "mr",
-                            f"{tmp}/mask.nii.gz", ""], check=True, stdout=subprocess.DEVNULL, env=environment)
+            done = subprocess.run([*arguments, f"{tmp}/fixed.nii.gz", f"{tmp}/moving.nii.gz", tmp, "mr", "mr",
+                                   f"{tmp}/mask.nii.gz", ""], stdout=subprocess.DEVNULL, env=environment)
+            if done.returncode:  # what stopped it is on stderr, said by the runner
+                print(f"{method}, {dimension}D, {name}: gave no field (exit {done.returncode})\nFAILED")
+                return False
             field = sitk.ReadImage(f"{tmp}/DVF.nii.gz")
             assert field.GetSize() == fixed.GetSize() and field.GetNumberOfComponentsPerPixel() == dimension
             assert field.GetPixelID() == sitk.sitkVectorFloat32, field.GetPixelIDTypeAsString()
@@ -108,7 +113,14 @@ def check(method: str, gpu: str = "", dimension: int | None = None) -> bool:
             errors = {k: float(np.linalg.norm(r - shift)) for k, r in readings.items()}
             print(f"{method}, {dimension}D, {name}: median u = {u.round(2)} for t = {shift}; error in mm "
                   + ", ".join(f"{k} {e:.2f}" for k, e in errors.items()))
-            passed &= errors["as written"] < 1.0 and min(e for k, e in errors.items() if k != "as written") > 2.5
+            wrong = min(e for k, e in errors.items() if k != "as written")
+            if wrong <= APART:
+                print(f"  a wrong reading lands within {APART} mm of t: the convention is not told apart")
+            elif errors["as written"] >= ACCURATE:
+                print(f"  the convention is right (every wrong reading misses t by more than {APART} mm), but the field "
+                      f"misses t by {errors['as written']:.2f} mm, more than {ACCURATE} mm: the method did not register "
+                      f"this pair closely; fidopt check {method} --on <dataset> <case> scores it on a real case")
+            passed &= errors["as written"] < ACCURATE and wrong > APART
             os.remove(f"{tmp}/DVF.nii.gz")
     print("OK" if passed else "FAILED")
     return passed

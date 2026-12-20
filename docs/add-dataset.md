@@ -71,7 +71,7 @@ Optional keys:
   block from a MetaImage, an uncompressed NIfTI or an OME-Zarr store, their axes the world axes.
 
 The licence: the official board, a public release and a paid service take only datasets whose every part allows
-commercial use; the research board takes every dataset (`LICENCES` in `fidopt/corpus.py`: CC0, PDDL, CC BY, CC BY-SA, ODC-By, ODbL, MIT, Apache-2.0, BSD).
+commercial use, those `licences.json` lists at the root of `fideus-labs/fidopt`; the research board takes every dataset.
 Images and annotations under different licences join with `AND`: `"CC-BY-3.0 AND CC-BY-4.0"`. Other terms are
 `"LicenseRef-<terms>"`, no stated licence `"NOASSERTION"`.
 

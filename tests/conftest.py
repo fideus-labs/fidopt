@@ -7,10 +7,24 @@ import pytest
 from fidopt import corpus, published, run
 
 
+#: The licences the test hub admits, for datasets (licences.json) and for methods (methods/screening.json)
+DATASET_LICENCES = {"CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "BSD-3-Clause"}
+METHOD_LICENCES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "CC0-1.0", "Unlicense"}
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _licences():
+    """For the whole session: a module's hub (test_site's) is made before any test's own patches."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(corpus, "dataset_licences", lambda: DATASET_LICENCES)
+        patch.setattr(corpus, "method_licences", lambda task: METHOD_LICENCES)
+        yield
+
+
 @pytest.fixture(autouse=True)
 def _afresh():
     yield
-    for cached in (corpus.folders, corpus._index, corpus.tracks, run._apps, run._fetched, published.notes, published._table):
+    for cached in (corpus.folders, corpus._index, corpus.tracks, run._apps_of, run._fetched, published.notes, published._table):
         cached.cache_clear()
 
 

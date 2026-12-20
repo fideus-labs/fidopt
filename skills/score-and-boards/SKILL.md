@@ -81,4 +81,4 @@ account (`FIDOPT_HF_CLIENT_ID`; `docs/review.md`, "Correct a reference"; `fidopt
 
 ## Finish
 
-`pixi run python -m pytest -q tests` (each checkout has its own environment, `.pixi/`, with its own fidopt). Commits are Conventional and signed, without any AI attribution.
+`pixi run python -m pytest -q tests` (each checkout has its own environment, `.pixi/`, with its own fidopt). Commits are Conventional and signed, as `AGENTS.md` says.

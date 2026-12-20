@@ -63,12 +63,16 @@ def split(method: str) -> tuple[str, str, str]:
     return f"{repository}{colon}{entry}", revision, preset
 
 
-@functools.cache
 def _apps() -> dict[str, Path]:
     """Each app's app.json by the app's name (``<repository>:<App>``), the first that holds it winning: the apps of the
     folder FIDOPT_APPS names (an app being added, before its pull request: named as an app of its task's repository),
     then those of each task's repository and the ones its apps.json names. A repository this account cannot read, or
     not fetched before and offline, is left out, and said so."""
+    return _apps_of(os.environ.get("FIDOPT_APPS"))  # read again when FIDOPT_APPS changes (tune, a try's own apps)
+
+
+@functools.cache
+def _apps_of(local: str | None) -> dict[str, Path]:
     from huggingface_hub import snapshot_download
     from huggingface_hub.errors import GatedRepoError, LocalEntryNotFoundError, RepositoryNotFoundError
     found = {}
@@ -81,7 +85,7 @@ def _apps() -> dict[str, Path]:
         found |= {f"{repository}:{p.parent.name}": p for p in root.glob("*/app.json")}
         elsewhere = json.loads((root / "apps.json").read_text()) if (root / "apps.json").exists() else []
         found |= {app: path for app in elsewhere if (path := _fetched(app))}
-    if local := os.environ.get("FIDOPT_APPS"):
+    if local:
         found |= {f"{repository}:{p.parent.name}": p for p in Path(local).glob("*/app.json")
                   if (repository := REPOSITORIES.get(task(json.loads(p.read_text()))))}
     return found
@@ -603,8 +607,9 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         row.update(**defined, **({"truth": truth_version} if truth_version else {}),
                    fidopt=__version__, date=datetime.date.today().isoformat())
         rows = [r for r in rows if r["case"] != case.name] + [row]
-        shown = {k: v for k, v in row.items() if k not in ("per_label", "labels", "spacing")}
-        print(json.dumps({"method": method, "dataset": dataset, **shown}), flush=True)
+        shown = [f"{k} {row[k]:.4g}" for k in published.NUMBERS  # the numbers a row holds; the whole row is in its file
+                 if isinstance(row.get(k), (int, float))]
+        print(f"{dataset}/{case.name}: " + (f"FAILED {row['error']}" if "error" in row else ", ".join(shown)), flush=True)
         try:  # the site's result image, where FIDOPT_RESULT_IMAGES names a folder; none yet for a protocol's
             if not protocol:
                 previews.result(row, case, method, dataset, machine, kept / case.slug / task.output)

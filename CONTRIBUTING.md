@@ -25,8 +25,9 @@ its own.
    it is read before it is run (`konfai-apps check`, `fidopt check METHOD`), and run as every method is, without
    network and without the annotations. A dataset is built (`fidopt build`) with `"unofficial": true` in its
    descriptor: it is on the site, tagged unofficial, and ranked on the research board only.
-3. **Accepted.** The pull request is merged. A method is run on the datasets it applies to and ranked as every
-   other. `"unofficial"` leaves a dataset's descriptor, and it joins the official board when its licence admits it.
+3. **Accepted.** The pull request is merged. A method is run on the datasets it applies to, by the maintainers or
+   by whoever brought it, whose rows `fidopt publish --pr` proposes and a maintainer runs a few cases of again
+   before accepting them; it is ranked as every other. `"unofficial"` leaves a dataset's descriptor, and it joins the official board when its licence admits it.
    A pull request closed unmerged is **rejected**, and says why.
 
 ## A change to the code

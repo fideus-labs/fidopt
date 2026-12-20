@@ -5,11 +5,13 @@
     fidopt lint --fix DATASET    writes the dataset's LICENSE.md from its descriptor first
 """
 import json
+import re
 
 from . import corpus, published, run
 from .corpus import datasets, descriptor, folder
 
 
+OTHER = re.compile(r"""folder\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./([\w.-]+)/""")  # another dataset's folder a prepare.py names
 USE = {"open": "any purpose, under the licence's conditions", "non-commercial": "non-commercial research only",
        "ask": "only with the provider's permission"}
 
@@ -80,6 +82,8 @@ def dataset(name: str) -> list[str]:
     script = here / info.get("source", {}).get("prepare", "prepare.py")
     if script != here / "prepare.py" or not script.exists() or not corpus.standard_prepare(script):
         found.append("it has no prepare.py of its own on the one interface (docs/add-dataset.md, The prepare.py interface)")
+    elif absent := sorted({a or b for a, b in OTHER.findall(script.read_text())} - known - {name}):
+        found.append(f"its prepare.py reads the folder of {', '.join(absent)}, which is no dataset of the corpus")
     if (fetch := info.get("source", {}).get("fetch")) and (fetch != "RAW OUT" or info.get("access", "open") != "open"):
         found.append('its source.fetch is not "RAW OUT" on data open to anyone')
     return found
@@ -106,4 +110,6 @@ def lint(names: list[str], fix: bool = False) -> int:
                   if note.get("method", "").partition("#")[0] not in apps or note.get("dataset") not in datasets() or not note.get("note")]
     for what, problem in found:
         print(f"{what}: {problem}")
+    if not found:
+        print("nothing to fix")
     return 1 if found else 0

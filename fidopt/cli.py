@@ -148,7 +148,6 @@ def arguments() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="fidopt", description=__doc__)
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
-    machine = os.environ.get("FIDOPT_MACHINE") or socket.gethostname()  # a reference machine sets its card's name
     DATASET = {"type": dataset_name, "metavar": "DATASET", "help": "a dataset, by its name (fidopt datasets lists them)"}
 
     p = commands.add_parser("datasets", help="List the datasets: task, test and development cases, licence, title.")
@@ -214,7 +213,8 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("dataset", **DATASET)
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
-    p.add_argument("--machine", default=machine, help=f"results/<machine>/ (default: $FIDOPT_MACHINE, else the folder whose machine.json lists this host, else {machine})")
+    p.add_argument("--machine", default=os.environ.get("FIDOPT_MACHINE") or socket.gethostname(),  # a reference machine sets its card's name
+                   help="results/<machine>/ (default: $FIDOPT_MACHINE, else the folder whose machine.json lists this host, else its hostname)")
     p.add_argument("--timeout", type=float, default=3600, help="seconds a case may take (default: 3600)")
     p.add_argument("--dev", action="store_true",
                    help="the development cases in $FIDOPT_DEV instead, as often as needed: the rows go to "
@@ -239,7 +239,7 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("method", help="a KonfAI app, <repository>[@<revision>]:<App>[#<preset>]")
     p.add_argument("--on", nargs=2, metavar=("DATASET", "CASE"),
                    help="on this case of the corpus instead: the real scorer under wrong readings of the field")
-    p.add_argument("--gpu", default="", help="the GPU the method may use (default: none)")
+    p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
 
     p = commands.add_parser("tune", help="Compare configurations on a family's development pairs.", parents=[scouting])
     p.add_argument("tries", type=Path, help='a JSON file: {"label": {"method": ..., "set": ["NAME=VALUE"], "apps": ...}}')
@@ -283,6 +283,8 @@ def main() -> None:
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # a stop runs the finally blocks: a container is not left running
     parser = arguments()
     a = parser.parse_args()
+    if os.environ.get("FIDOPT_WORK"):  # the folder every command's scratch goes under
+        Path(os.environ["FIDOPT_WORK"]).mkdir(parents=True, exist_ok=True)
     scout = None
     if getattr(a, "scout", None):
         if a.scout.partition(":")[0] == "scout" and a.scout_depth != "standard":  # refused here, before any row is written
@@ -342,6 +344,8 @@ def main() -> None:
         key = "development" if a.development else "cases"
         avoid = a.avoid.read_text().split() if a.avoid else []
         info[key] = development(a.dataset, pool, a.development, avoid) if a.development else draw(a.dataset, pool)
+        if a.development and len(info[key]) < a.development:
+            print(f"{a.dataset}: {len(info[key])} development cases, all the pool gives besides the test cases", file=sys.stderr)
         (folder(a.dataset) / "dataset.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
         print(*info[key], sep="\n")
     elif a.command == "truth":
@@ -403,6 +407,9 @@ def main() -> None:
             for name in [] if a.json else names:
                 tables.show(name, dev=True)
             return
+        from .published import kept_apart
+        if kept_apart():  # said, or a board without its published lines passes for the benchmark's
+            print(f"FIDOPT_RESULTS is set: only the rows under {results()} are read, not the published ones", file=sys.stderr)
         names = a.dataset or [d for d in datasets() if tables.scored(d)]
         if a.parity:
             sys.exit(0 if all([tables.parity(d) for d in names if "official" in descriptor(d)]) else 1)
@@ -509,11 +516,16 @@ def main() -> None:
             sys.exit(f"a pull request is its number: not {a.apply[0]}")
         if a.apply:
             print(corrections.apply(int(a.apply[0]), Path(a.apply[1]), a.truth))
-        for line in [] if a.apply else corrections.listed():
+        found = [] if a.apply else corrections.listed()
+        for line in found:
             print(json.dumps(line))
+        if not a.apply and not found:
+            print("no correction open", file=sys.stderr)
     elif a.command == "setup":
         from .run import RUNNER
         script = str(RUNNER / "konfai_app" / "setup.sh")
+        if SCOUT:
+            os.environ["FIDOPT_SETUP_SCOUT"] = "1"
         os.execv(script, [script])
     elif a.command == "check":
         from .check import check, check_on, trained_on

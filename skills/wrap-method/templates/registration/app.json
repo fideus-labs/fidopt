@@ -1,9 +1,11 @@
 {
     "display_name": "<Method>",
-    "short_description": "<What runs, at which pin, with which settings: one sentence.> The fidopt baseline <code><name></code>.",
+    "short_description": "<What runs, at which pin, with which settings: one sentence.>",
     "description": "<The short description, then:> The pair must be aligned (rigidly for one patient, by an affine transform between two subjects): only the deformable stage runs. <Masks: used how, or ignored.> <Modalities.> <What is fetched on first use and checked how.> Output: the displacement field on the fixed grid, in mm along the world axes (ITK, LPS).<br><br><b>How to cite:</b><br><cite><Authors>, <i><Title></i>, <Venue Year>.</cite>",
     "license": "<SPDX identifier of the authors' code: MIT, Apache-2.0, BSD-3-Clause, ...>",
     "task": "registration",
+    "trained_on": ["<each dataset of the corpus its weights saw; [] when none, written once you have looked>"],
+    "device": "<cpu or gpu>",
     "tta": 0,
     "mc_dropout": 0,
     "models": [],
