@@ -15,7 +15,7 @@ pip install fidopt
 # KonfAI and konfai-apps, which run every app
 fidopt setup
 # FIDOPT_WORK: a disk with room, not /tmp
-export FIDOPT_DEV=/path/to/development FIDOPT_WORK=/path/to/scratch
+export FIDOPT_DATA=/path/to/corpus FIDOPT_WORK=/path/to/scratch
 ```
 
 ## 1. Choose the datasets
@@ -36,21 +36,22 @@ its licence. A method never runs on a dataset its weights saw (`trained_on` in i
 ## 2. Build the development cases, and the cases to train on
 
 ```bash
-# its development cases, where the dataset fetches its own data
+# its development cases, as the corpus repository keeps them built (or fetched and built where it does not)
 fidopt get <name>
 # more development cases, on your machine only
 fidopt get <name> --count 50
-# the cases to train on, into $FIDOPT_TRAIN
+# the cases to train on, into $FIDOPT_DATA/<name>/train
 fidopt get <name> --train --avoid avoid.txt
 ```
 
-`fidopt get` works where the dataset's `prepare.py` fetches its own data (`source.fetch` in the descriptor); it prints
-the licence you download the data under. It never builds a test case, so that none is tuned on. Elsewhere it says
-where the data is, and the steps are by hand: the descriptor says where to download it, the docstring of the
+Cases go to `$FIDOPT_DATA/<name>/development/` and `train/`, the test cases (`fidopt get <name> --test`) to `test/`, as
+the corpus repository lays them out. What the repository does not hold, `fidopt get` builds where the dataset's
+`prepare.py` fetches its own data (`source.fetch` in the descriptor), printing the licence you download the data under.
+It never builds a test case, so that none is tuned on. Elsewhere it says where the data is, and the steps are by hand: the descriptor says where to download it, the docstring of the
 dataset's `prepare.py`, beside its descriptor, how to call it. Then:
 
 ```bash
-# into $FIDOPT_DEV/<name>
+# into $FIDOPT_DATA/<name>/development
 fidopt build <name> --from /path/to/prepared --dev
 # more development cases
 fidopt build <name> --from /path/to/prepared --dev --count 50
@@ -61,15 +62,11 @@ fidopt verify --dev <name>
 ```
 
 A dataset lists few development cases, the same for everyone. `--count N` brings them up to N on your machine, drawn
-with the dataset's seed and never a test case; they are listed in `$FIDOPT_DEV/<name>/development.json`, the
+with the dataset's seed and never a test case; they are listed in `$FIDOPT_DATA/<name>/development.json`, the
 descriptor untouched, and every `--dev` command takes them in. The board says how many were added, since lines on
 different cases do not compare. The cases to train on are the provider's other cases: neither test nor development,
 nor held out by the draw, nor in `--avoid`, the cases that share a subject with a test or development case, which
 only a person can name (an empty file when none does).
-
-The built cases can be downloaded instead, from the corpus repository of the dataset's licence: then
-link `corpus/<name>/development` to `$FIDOPT_DEV/<name>`:
-`hf download fideus-labs/fidopt --repo-type dataset --include "<name>/development/*" --local-dir corpus`.
 
 ## 3. Make the method runnable
 
@@ -82,7 +79,7 @@ app.
 # its licence, then its convention on a synthetic pair
 fidopt check <method> --gpu 0
 # on a development case: a segmentation's or a synthesis's check
-FIDOPT_DATA=$FIDOPT_DEV fidopt check <method> --on <dataset> <case> --gpu 0
+fidopt check <method> --on <dataset> <case> --gpu 0
 ```
 
 ## 4. Iterate on the development cases
@@ -101,7 +98,7 @@ fidopt table <dataset> --dev --json
 Each `--dev` run runs its cases again, so a changed method is scored as it is now. A result computed elsewhere is a
 field, a label map in the dataset's label ids or a synthetic image, on the case's grid ("Results computed
 elsewhere", `docs/evaluate.md`). Its rows go to
-`$FIDOPT_DEV/results/<machine>/`, never among the benchmark's; `--machine <label>` keeps a version as a line of its
+`$FIDOPT_DATA/results/<machine>/`, never among the benchmark's; `--machine <label>` keeps a version as a line of its
 own. To compare settings on one dataset, give each one a preset in `app.json` and run them all; over a family of
 datasets (`"family"` in their descriptors), `fidopt tune tries.json --family <family>` runs each setting and
 ranks them, an app taking each pair as `--set`; `tries.json` names them, `{"default": {"method": "<method>"}, "fast":

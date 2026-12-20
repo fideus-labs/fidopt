@@ -118,8 +118,8 @@ Defaults compete with defaults. Settings chosen for a task, by a challenge's org
 entry, go in a preset of their own with `"tier": 2`, its source and the datasets it was configured for
 (`"datasets"`). Such a preset is shown next to the leaderboard and never ranked in it.
 
-Tune your own settings on the development pairs, never on the test pairs: `fidopt get <dataset>` builds them into
-`$FIDOPT_DEV` ([Evaluate your method](evaluate.md)).
+Tune your own settings on the development pairs, never on the test pairs: `fidopt get <dataset>` brings them into
+`$FIDOPT_DATA/<dataset>/development` ([Evaluate your method](evaluate.md)).
 
 ## Check and run
 

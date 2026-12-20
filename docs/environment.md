@@ -4,9 +4,7 @@
 
 | Variable | What it names |
 |---|---|
-| `FIDOPT_DATA` | the built corpus: the test cases, with their ground truth |
-| `FIDOPT_DEV` | the development cases (`fidopt get`, `--dev`), and their rows under `results/` |
-| `FIDOPT_TRAIN` | the cases a method may train on (`--train`) |
+| `FIDOPT_DATA` | the built corpus, laid out as the corpus repositories hold it: `<dataset>/test/`, `<dataset>/development/`, `<dataset>/train/` (the cases a method may train on), one folder a case; the rows of `--dev` runs under `results/` |
 | `FIDOPT_WORK` | scratch: downloads being prepared, a run's outputs and logs, the evaluation's workspace; the system's temporary folder unless set, often too small for 3D datasets |
 | `FIDOPT_RESULTS` | the rows `fidopt run` writes, `results/` of the current folder unless set; once set, those rows stand alone: `fidopt table` reads no published row beside them, and `fidopt publish` refuses them |
 | `FIDOPT_MACHINE` | the machine a run's rows are filed under, `results/<machine>/`; the hostname unless set |

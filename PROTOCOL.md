@@ -69,7 +69,7 @@ the test cases by the maintainers, on a reference machine, so that every line's 
 else's rows are published. Anyone can run and score a method on the test cases, for their own eyes. That a method never saw a test case's ground truth rests on its authors, as on
 any public dataset. Each must say what its weights saw (`"trained_on"` in its `app.json`, shown on its page): it is
 not run on those datasets, nor on any test case until it says so. `fidopt get` builds development and training cases
-only, so that none is tuned on by accident, and an agent that follows fidopt's skills runs the test cases once, at
+only (the test cases it brings come built from the corpus repository), so that none is tuned on by accident, and an agent that follows fidopt's skills runs the test cases once, at
 the end, and never chooses anything on them.
 
 **No image twice.** No subject is in two datasets, across all three tasks, nor in both the test and development cases

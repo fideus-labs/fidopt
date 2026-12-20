@@ -18,7 +18,7 @@ zooms on what looks off, measures regions with KonfAI Eval and writes down local
   nothing for either.
 - **Blind.** Scout judges blind (its default), the model told neither the case's name nor the method.
 - **Never a test case's ground truth.** A case's ground truth goes to Scout only when it is a development case, one of its
-  dataset's development pairs or a case read from `$FIDOPT_DEV`, and never when it is one of the dataset's test cases:
+  dataset's development pairs or a case under `$FIDOPT_DATA/<dataset>/development` or `train`, and never when it is one of the dataset's test cases:
   a test case is inspected on its images and the method's output alone.
 
 | Flag | What it does |

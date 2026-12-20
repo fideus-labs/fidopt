@@ -174,9 +174,8 @@ fidopt table L2R_ThoraxCBCT
 # a method on images of yours
 konfai-apps infer fideus-labs/fidopt-registration:ConvexAdam_MIND -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0
 # a dataset's test cases, as the corpus repository keeps them built, checked against their checksums
-hf download fideus-labs/fidopt --repo-type dataset --include "L2R_ThoraxCBCT/test/*" --local-dir corpus
-export FIDOPT_DATA=$PWD/corpus-test && mkdir -p $FIDOPT_DATA
-ln -s "$PWD/corpus/L2R_ThoraxCBCT/test" "$FIDOPT_DATA/L2R_ThoraxCBCT"
+export FIDOPT_DATA=$PWD/corpus
+fidopt get L2R_ThoraxCBCT --test
 fidopt verify L2R_ThoraxCBCT
 # the same app on every test pair, scored as the boards' line; then its leaderboard, your rows among the published ones
 fidopt run fideus-labs/fidopt-registration:ConvexAdam_MIND L2R_ThoraxCBCT

@@ -119,7 +119,7 @@ fidopt draw <name> --from /path/to/cases --development 10
 fidopt draw <name> --from /path/to/training --development 10
 # the test cases as OME-Zarr, and their checksums
 fidopt build <name> --from /path/to/cases --record
-# the development cases, into $FIDOPT_DEV
+# the development cases, into $FIDOPT_DATA/<name>/development
 fidopt build <name> --from /path/to/cases --dev --record
 # every file against the recorded checksums
 fidopt verify <name> && fidopt verify --dev <name>
@@ -155,7 +155,7 @@ it reads back as the same image. The image's direction is the store's transforma
 stores as they are, and returns NIfTI.
 
 ```text
-$FIDOPT_DATA/<dataset>/<case>/
+$FIDOPT_DATA/<dataset>/<split>/<case>/      split: test, development or train
     fixed.ome.zarr, moving.ome.zarr            registration, CT in Hounsfield units
     fixed_mask.ome.zarr, moving_mask.ome.zarr  optional
     image.ome.zarr, mask.ome.zarr              segmentation and synthesis
@@ -181,9 +181,9 @@ its folder. At the root of each repository are its card and `partitions.json`, w
 root of `fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`). fidopt reads the
 descriptors from there, without the cases.
 
-The built cases can be downloaded instead of built from the original datasets:
-`hf download fideus-labs/fidopt --repo-type dataset --local-dir corpus`. Link a split into `$FIDOPT_DATA/<dataset>` or
-`$FIDOPT_DEV/<dataset>` to use it.
+The built cases can be downloaded instead of built from the original datasets: `fidopt get <dataset>` brings the
+development cases into `$FIDOPT_DATA/<dataset>/development/`, `fidopt get <dataset> --test` the test cases into
+`$FIDOPT_DATA/<dataset>/test/`, the repository's layout.
 
 To propose a dataset, open a pull request on the corpus repository of its licence, never on this repository: its
 folder, with the built cases copied into it as `test/` and `development/`, sent by
