@@ -10,6 +10,7 @@
 | `FIDOPT_MACHINE` | the machine a run's rows are filed under, `results/<machine>/`; the hostname unless set |
 | `FIDOPT_DATASETS` | folders holding local copies of corpus folders (a dataset being added or changed), separated like `PATH`; they win over Hugging Face |
 | `FIDOPT_APPS` | a folder of apps (`<App>/app.json`, a method being added or changed), run instead of the published app of the same name |
+| `FIDOPT_CONTAINER` | a Docker image an app of `FIDOPT_APPS` runs in, for code this machine should not run itself (an agent's): no network, a read-only system, only its inputs and its work folder mounted; the image's `FIDOPT_APP_PYTHON` runs it |
 | `FIDOPT_WARP_SECRET` | the maintainers' secret a test case's known warp is drawn with (`fidopt build`): without it, the test cases of a dataset with a known warp are not built, they come built from Hugging Face |
 | `FIDOPT_RESULT_IMAGES` | a folder `fidopt run` writes each result's image into, for the site's viewer |
 | `HF_TOKEN` | your Hugging Face token, where an account is needed: `fidopt publish`; `fidopt corrections` reads without one |
