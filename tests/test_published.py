@@ -119,6 +119,12 @@ def test_a_datasets_rows_go_to_the_repository_of_its_licence_and_are_read_from_t
     assert published.rows("r")[("ants", "m")]["a"]["tre"] == 4.0 and published.scored() == {"x", "r"}
 
 
+def test_an_ask_datasets_rows_lie_with_the_non_commercial_ones(monkeypatch):
+    """A dataset whose cases are not redistributed keeps its scores in the restrictive repository, never the open one."""
+    monkeypatch.setattr(published, "descriptor", lambda name: {"use": "ask"})
+    assert published.repo("y") == published.REPOS["non-commercial"]
+
+
 def test_a_folder_named_by_fidopt_results_stands_alone(hub, monkeypatch):
     published.publish(tree(hub / "local", ROWS))
     monkeypatch.setenv("FIDOPT_RESULTS", str(hub / "tuning"))

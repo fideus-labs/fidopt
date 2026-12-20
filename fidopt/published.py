@@ -59,7 +59,7 @@ def board(name: str) -> tuple[str, str | None]:
 
 def repo(dataset: str) -> str:
     """The repository of the dataset's scores and result images (``dataset`` may name a protocol's board)."""
-    return REPOS[descriptor(board(dataset)[0]).get("use", "open")]
+    return REPOS["open" if descriptor(board(dataset)[0]).get("use", "open") == "open" else "non-commercial"]  # ask: with the restrictive
 
 
 def kept_apart() -> bool:

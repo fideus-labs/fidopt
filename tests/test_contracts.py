@@ -1590,7 +1590,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     from fidopt import lint, published
     good = {"title": "t", "anatomy": "lung", "setting": "same patient", "modalities": ["ct", "ct"], "aligned": True, "origin": [],
             "truth": {"labels": {"1": "lung"}}, "cases": ["c1", "c2"], "spdx": "CC-BY-4.0", "use": "open",
-            "tracks": {"lung": {"title": "Lung CT"}}}
+            "tracks": {"lung": {"title": "Lung CT"}}, "credit": "A. Author et al., A lung set, Sci Data 2020"}
     hub(monkeypatch, tmp_path, {
         "Good": good, "Bare": {"cases": ["c1"], "spdx": "CC-BY-4.0", "use": "open"},
         "Elsewhere": {"task": "segmentation", "from": {"dataset": "Good", "images": ["fixed"]}, "use": "non-commercial",
@@ -1607,10 +1607,13 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     with contextlib.redirect_stdout(io.StringIO()):
         lint.lint(["Good"], fix=True)
     text = (tmp_path / "datasets" / "Good" / "LICENSE.md").read_text()
-    assert "[CC-BY-4.0](https://spdx.org/licenses/CC-BY-4.0.html)" in text and "any purpose" in text
+    assert "[CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode)" in text and "any purpose" in text
+    assert "Credit: A. Author" in text and "Changes:" in text
     assert lint.dataset("Good") == [] and lint.method("whole") == []
     with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "spdx": "CC-BY-NC-4.0"}):
         assert any("LICENSE.md" in p for p in lint.dataset("Good"))
+    with mock.patch.object(lint, "descriptor", lambda name: {k: v for k, v in descriptor(name).items() if k != "credit"}):
+        assert any("(credit)" in p for p in lint.dataset("Good"))  # an attribution licence asks to name the creators
     assert any("lacks" in p for p in lint.dataset("Bare")) and any("prepare.py" in p for p in lint.dataset("Bare"))
     assert any("beside its source" in p for p in lint.dataset("Elsewhere"))
     assert any("track lung" in p for p in lint.dataset("Twice"))
@@ -2351,3 +2354,15 @@ def test_a_revision_of_the_corpus_is_listed_once(tmp_path, monkeypatch):
     (snapshot / ".fetched").unlink()
     monkeypatch.setattr(HfApi, "list_repo_tree", lambda self, repo, path=None, **_: tree(self, repo, "broken"))
     assert corpus._fetch("me/corpus") == snapshot and not (snapshot / ".fetched").exists()
+
+
+def test_a_licence_links_its_legal_code_and_says_what_its_terms_ask():
+    from fidopt import lint
+    assert lint.legal("CC-BY-NC-SA-4.0") == "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode"
+    assert lint.legal("CC-BY-3.0") == "https://creativecommons.org/licenses/by/3.0/legalcode"
+    assert lint.legal("CC0-1.0").endswith("publicdomain/zero/1.0/legalcode")
+    assert lint.legal("MIT") == "https://spdx.org/licenses/MIT.html"
+    info = {"title": "t", "spdx": "CC-BY-SA-4.0", "use": "open", "origin": ["https://www.cancerimagingarchive.net/collection/x/"]}
+    with mock.patch.object(lint, "descriptor", lambda name: info):
+        text = lint.licence("x")
+    assert "same licence" in text and "Cancer Imaging Archive" in text

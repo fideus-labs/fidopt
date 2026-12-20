@@ -6,8 +6,9 @@ format") first.
 
 For each dataset check, in this order, and stop at the first thing that blocks:
 
-1. **Source and licence.** Open the deposit's page yourself. The licence and `use` must match it (rule 1 of the
-   skill). No source that needs an account or a form.
+1. **Source and licence.** Open the deposit's page, the data paper, the challenge's pages and those of every
+   collection the images came from yourself, with their dates. The licence and `use` must match the most restrictive
+   of the holders' latest statements (rule 1 of the skill). No source that needs an account or a form.
 2. **No image twice.** No patient, subject or image shared with a dataset already in the corpus, none shared between
    the test and the development cases. Say how you checked. An image-based check counts only if it was shown to find
    a known duplicate pair. A derived dataset keeps its source's split.

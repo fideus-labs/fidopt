@@ -23,8 +23,8 @@ def result(row: dict, case: Case, method: str, dataset: str, machine: str, outpu
     the field at most 128 samples a side (512 in 2D); a label map or a synthetic image whole, as a multiscale store like
     the corpus's, the viewer reading the level it needs."""
     root = os.environ.get("FIDOPT_RESULT_IMAGES")
-    if not root or "error" in row or case.large or not output.exists():
-        return
+    if not root or "error" in row or case.large or not output.exists() or descriptor(dataset).get("use") == "ask":
+        return  # an ask dataset's images are not redistributed, nor are images made from them
     out = Path(root, machine, slug(method), dataset, case.name.replace("/", "__"))
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)

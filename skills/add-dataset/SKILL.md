@@ -8,7 +8,7 @@ license: Apache-2.0
 
 The corpus is the datasets fidopt scores methods on: their licences, ground truth, splits, screening lists and
 built cases. It lives on Hugging Face, one dataset repository a licence, never mixed: `fideus-labs/fidopt` for
-`"use": "open"`, `fideus-labs/fidopt-restrictive` for `"use": "non-commercial"`. Each dataset is a folder `<Name>/`
+`"use": "open"`, `fideus-labs/fidopt-restrictive` for `"non-commercial"` and `"ask"` (rule 1). Each dataset is a folder `<Name>/`
 there (descriptor, `LICENSE.md`, `prepare.py`, checksums, `alignment/`, `transforms/`, `provenance/`, `thumb.webp`, its `test/` and
 `development/` cases), nothing about a dataset outside it: its tracks and family are in its descriptor. At the root
 of each repository are its card and `partitions.json`, written by `hf_card.py`; at the root of `fideus-labs/fidopt`,
@@ -29,13 +29,19 @@ Before writing a dataset, read two published ones of the same task: `WAWTACE` (s
 
 ## Rules
 
-1. **Licence.** Read it on the deposit's own page; the deposit wins over the paper, and a deposit that contradicts
-   itself follows its LICENSE file. Record it as `licence` (words), `spdx` (an SPDX expression, `LicenseRef-<terms>`
-   for custom terms, `NOASSERTION` when none) and `use`: `open` (commercial use allowed), `non-commercial`, or `ask`
-   (unclear, research-only, no redistribution, GPL). Only `open` datasets go on the official board, into a public
-   release or a paid service; the research board ranks every dataset. `open` datasets go to `fideus-labs/fidopt`,
-   `non-commercial` ones to `fideus-labs/fidopt-restrictive`; `ask` and no-derivatives (`-ND`) datasets are never
-   uploaded, to either.
+1. **Licence.** Read every statement of terms on the images and on the labels: the deposit's page and its LICENSE
+   file, the data paper, the challenge's page, registration and data use agreement, the provider's site, and the same
+   for every collection the images were taken from. Of one holder, only its latest statement counts, looser or
+   stricter; between holders (the dataset's authors, each collection it was taken from, a challenge run by others),
+   the most restrictive wins. Record it as `licence` (words, naming the statements kept and their dates), `spdx` (an
+   SPDX expression, `LicenseRef-<terms>` for custom terms, `NOASSERTION` when none) and `use`: `open` (every statement
+   allows redistribution and commercial use), `non-commercial` (one forbids commercial use, none redistribution), or
+   `ask` (one forbids derivatives or redistribution, requires an account, a registration or a signed agreement, or
+   limits use to research without granting a licence; or none is stated, or the data is GPL). When only some cases
+   come from a narrower source, those cases are dropped, not the dataset. Only `open` datasets go on the official
+   board, into a public release or a paid service; the research board ranks every dataset. `open` datasets go to
+   `fideus-labs/fidopt`, the others to `fideus-labs/fidopt-restrictive`, where an `ask` dataset holds its descriptor,
+   `LICENSE.md`, `prepare.py` and checksums alone: its cases are never uploaded, each user builds them.
 2. **No account, no form, no click-through.** If the data needs one, mark the row `needs an account` or
    `needs a request`, give the link, and stop.
 3. **Truth.** A main board needs a truth made or checked by people (on both images for registration), dense enough

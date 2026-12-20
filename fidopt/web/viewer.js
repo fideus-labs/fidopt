@@ -34,7 +34,7 @@ async function engine() {  // not named niivue: that is the library's global
 // first (one chunk), then within a quarter of a million voxels, then at its finest level within VOXELS voxels and SIDE
 // a side; each handed to NiiVue as a NIfTI built in memory, so that images on different grids overlay by their headers.
 const HF_DATASETS = "https://huggingface.co/datasets/fideus-labs/";
-const HF = dataset => SETS[dataset]?.use === "non-commercial"
+const HF = dataset => (SETS[dataset]?.use ?? "open") !== "open"  // ask lies with the non-commercial
   ? {corpus: `${HF_DATASETS}fidopt-restrictive/resolve/main/`, results: `${HF_DATASETS}fidopt-results-restrictive/resolve/main/`}
   : {corpus: `${HF_DATASETS}fidopt/resolve/main/`, results: `${HF_DATASETS}fidopt-results/resolve/main/`};
 const ZARRITA = "/npm/zarrita-0.7.5/esm.js";
