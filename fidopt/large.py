@@ -307,19 +307,10 @@ def place(path: Path, origin, direction) -> None:
 
 def align(dataset: str, name: str, folder: Path, how: str) -> None:
     """build.align for a large case: its stores placed by their headers alone (build.place), never resampled. Where
-    the transform needs images (elastix or ANTs on the pair), build.alignment computes it
-    on their levels within MAX_VOXELS, written as NIfTI."""
-    with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
-        if how != "landmarks":
-            (Path(tmp) / "truth").mkdir()
-            for side in ("fixed", "moving"):
-                image = folder / f"{side}.ome.zarr"
-                sitk.WriteImage(read(image, level(image, MAX_VOXELS)), f"{tmp}/{side}.nii.gz")
-                labels = folder / "truth" / f"{side}_labels.ome.zarr"
-                if labels.exists():
-                    sitk.WriteImage(read(labels, level(labels, MAX_VOXELS)), f"{tmp}/truth/{side}_labels.nii.gz")
-        transform = build.alignment(dataset, name, folder if how == "landmarks" else Path(tmp), how)
-    build.place(folder, transform)
+    the transform needs images (elastix on the pair), build.alignment computes it on their levels within MAX_VOXELS."""
+    stores = [folder / f"{side}.ome.zarr" for side in ("fixed", "moving")]
+    images = None if how == "landmarks" else [read(path, level(path, MAX_VOXELS)) for path in stores]
+    build.place(folder, build.alignment(dataset, name, folder, how, images))
 
 
 def warp(dataset: str, name: str, folder: Path, spec: dict, secret: str | None = None) -> None:
@@ -376,11 +367,11 @@ def scored(case: Case, field: Path, folder: Path) -> Case:
     for name, path, nearest in (("fixed", case.fixed, False), ("fixed_mask", case.fixed_mask, True)):
         if path:
             image = read(path, near)
-            sitk.WriteImage(sitk.Resample(image, grid, sitk.Transform(), sitk.sitkNearestNeighbor if nearest else sitk.sitkLinear,
-                                          0.0, image.GetPixelID()), str(out / f"{name}.nii.gz"))
+            store.write(sitk.Resample(image, grid, sitk.Transform(), sitk.sitkNearestNeighbor if nearest else sitk.sitkLinear,
+                                      0.0, image.GetPixelID()), out / f"{name}.ome.zarr")
     k = labels_level(case) if case.labels or case.other_labels else 0
     for path in [*(case.labels or ()), *(p for pair in case.other_labels.values() for p in pair)]:
-        sitk.WriteImage(read(path, k), str(out / "truth" / path.name.replace(".ome.zarr", ".nii.gz")))
+        store.write(read(path, k), out / "truth" / path.name)
     for path in case.landmarks or ():
         shutil.copy(path, out / "truth" / path.name)
     return Case(case.dataset, case.name, out)

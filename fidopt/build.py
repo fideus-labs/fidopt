@@ -3,10 +3,10 @@
 A prepared folder holds one folder per case with the dataset's own file names; ``source.layout`` in the dataset's
 descriptor says which is which. Building normalises them once, so that nothing downstream knows a dataset from another:
 uniform names, CT in Hounsfield units, each mask binary on its image's grid, landmarks in mm, and every image an
-OME-Zarr store (store.py): a case is built as NIfTI, then each image is written as its store and checked.
+OME-Zarr store (store.py), written straight from the provider's file and read back before the case is kept.
 
-No intensity is touched beyond the Hounsfield offset, and a pair its provider delivers aligned is not resampled: a
-.nii.gz is copied, a .nii is compressed byte for byte. A 2D image (``"dimension": 2``) stays as delivered too, its
+No intensity is touched beyond the Hounsfield offset, and a pair its provider delivers aligned is not resampled: each
+voxel is kept as delivered, with its type. A 2D image (``"dimension": 2``) stays as delivered too, its
 colours or bands one vector a pixel, its spacing the provider's pixel size or 1 (``"unit"``): a method that needs one
 value a pixel makes it itself.
 
@@ -42,7 +42,6 @@ exact, on a deformation no body made. A test case's draw also takes the maintain
 that nobody can draw its deformation again: its test cases come built from Hugging Face, and only the maintainers build
 them. A development case's draw is public.
 """
-import gzip
 import hashlib
 import itertools
 import json
@@ -59,19 +58,20 @@ from . import fields, store
 from .corpus import SPLITS, descriptor, folder, root, task, writable
 
 
+def _write(image: sitk.Image, destination: Path) -> None:
+    """``image`` as the store ``destination``, refused unless it reads back as the same image."""
+    store.write(image, destination)
+    if not store.same(image, store.read(destination)):
+        raise SystemExit(f"{destination}: the store does not read back as the image it was written from")
+
+
 def _image(source: Path, destination: Path, offset: float = 0.0) -> None:
+    image = sitk.ReadImage(str(source))
     if offset:
-        image = sitk.ReadImage(str(source))
         shifted = sitk.Cast(sitk.Cast(image, sitk.sitkFloat32) + float(offset), sitk.sitkInt16)
         shifted.CopyInformation(image)
-        sitk.WriteImage(shifted, str(destination), True)
-    elif source.name.endswith(".nii.gz"):
-        shutil.copyfile(source, destination)
-    elif source.name.endswith(".nii"):
-        with open(source, "rb") as raw, open(destination, "wb") as out, gzip.GzipFile("", "wb", 6, out, mtime=0) as packed:
-            shutil.copyfileobj(raw, packed, 1 << 24)
-    else:
-        sitk.WriteImage(sitk.ReadImage(str(source)), str(destination), True)
+        image = shifted
+    _write(image, destination)
 
 
 def _mask(mask: sitk.Image, image_path: Path, destination: Path) -> None:
@@ -82,8 +82,8 @@ def _mask(mask: sitk.Image, image_path: Path, destination: Path) -> None:
     if mask.GetSize() == reader.GetSize():
         mask.SetOrigin(reader.GetOrigin()), mask.SetSpacing(reader.GetSpacing()), mask.SetDirection(reader.GetDirection())
     else:
-        mask = sitk.Resample(mask, sitk.ReadImage(str(image_path)), sitk.Transform(), sitk.sitkNearestNeighbor, 0)
-    sitk.WriteImage(sitk.Cast(mask != 0, sitk.sitkUInt8), str(destination), True)
+        mask = sitk.Resample(mask, store.read(image_path), sitk.Transform(), sitk.sitkNearestNeighbor, 0)
+    _write(sitk.Cast(mask != 0, sitk.sitkUInt8), destination)
 
 
 def _landmarks(source: Path, image_path: Path, destination: Path, spec: dict) -> None:
@@ -100,7 +100,7 @@ def _landmarks(source: Path, image_path: Path, destination: Path, spec: dict) ->
             continue  # a header
     points = np.array([p for p in points if len(p) == n])
     if spec["unit"] == "voxel":
-        image = sitk.ReadImage(str(image_path))
+        image = store.read(image_path)
         points = np.array([image.TransformContinuousIndexToPhysicalPoint((p - spec["first_index"]).tolist()) for p in points])
     np.savetxt(destination, points, fmt="%.17g", delimiter=",")
 
@@ -108,24 +108,24 @@ def _landmarks(source: Path, image_path: Path, destination: Path, spec: dict) ->
 def build_case(layout: dict, source: Path, destination: Path) -> None:
     (destination / "truth").mkdir(parents=True, exist_ok=True)
     if "image" in layout:  # a segmentation or synthesis case: the image, its mask, its label map or its target
-        _image(source / layout["image"], destination / "image.nii.gz", layout.get("hu_offset", 0))
+        _image(source / layout["image"], destination / f"image{store.SUFFIX}", layout.get("hu_offset", 0))
         if layout.get("mask"):
-            _mask(sitk.ReadImage(str(source / layout["mask"])), destination / "image.nii.gz", destination / "mask.nii.gz")
+            _mask(sitk.ReadImage(str(source / layout["mask"])), destination / f"image{store.SUFFIX}", destination / f"mask{store.SUFFIX}")
         for truth in ("labels", "ignore", "target"):
             if layout.get(truth):
-                _image(source / layout[truth], destination / "truth" / f"{truth}.nii.gz")
+                _image(source / layout[truth], destination / "truth" / f"{truth}{store.SUFFIX}")
         return
     for side in ("fixed", "moving"):
-        image = destination / f"{side}.nii.gz"
+        image = destination / f"{side}{store.SUFFIX}"
         _image(source / layout[side], image, layout.get("hu_offset", 0))
         mask = layout.get(f"{side}_mask")
         if mask:
-            _mask(sitk.ReadImage(str(source / mask)), image, destination / f"{side}_mask.nii.gz")
+            _mask(sitk.ReadImage(str(source / mask)), image, destination / f"{side}_mask{store.SUFFIX}")
         for truth in ("labels", "ignore"):  # the label map; a region the derived segmentation cases score without
             if layout.get(f"{side}_{truth}"):
-                _image(source / layout[f"{side}_{truth}"], destination / "truth" / f"{side}_{truth}.nii.gz")
+                _image(source / layout[f"{side}_{truth}"], destination / "truth" / f"{side}_{truth}{store.SUFFIX}")
         for name, files in layout.get("other_labels", {}).items():  # {set: [fixed file, moving file]}
-            _image(source / files[side == "moving"], destination / "truth" / f"{side}_labels_{name}.nii.gz")
+            _image(source / files[side == "moving"], destination / "truth" / f"{side}_labels_{name}{store.SUFFIX}")
         points = layout.get(f"{side}_landmarks")
         if points and (source / points).exists():
             _landmarks(source / points, image, destination / "truth" / f"{side}_landmarks.csv", layout["landmarks"])
@@ -166,19 +166,20 @@ def _kept(dataset: str, case: Path) -> Path:
     return case.parent / ".alignment" if case.parent.name == "train" else folder(dataset) / "alignment"
 
 
-def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform:
-    """The case's transform, fixed point -> moving point; computed from the case as built on its own grids and
-    written when it is not there yet (_kept)."""
+def alignment(dataset: str, name: str, folder: Path, how: str, images: list[sitk.Image] | None = None) -> sitk.Transform:
+    """The case's transform, fixed point -> moving point; computed from the case as built on its own grids, or from
+    ``images`` (fixed, moving) when given, and written when it is not there yet (_kept)."""
     info = descriptor(dataset)
     kept = _kept(dataset, folder)
     path = kept / f"{name}.tfm"
     if not path.exists():
         path.parent.mkdir(exist_ok=True)
+        if how != "landmarks" and images is None:
+            images = [store.read(folder / f"{side}{store.SUFFIX}") for side in ("fixed", "moving")]
         if how == "image-centres":  # the two images' geometric centres together, nothing optimised
-            images = [sitk.ReadImage(str(folder / f"{side}.nii.gz")) for side in ("fixed", "moving")]
             sitk.WriteTransform(sitk.TranslationTransform(images[0].GetDimension(), (_centre(images[1]) - _centre(images[0])).tolist()), str(path))
         elif how.startswith("elastix"):
-            sitk.WriteTransform(_elastix_alignment(folder / "fixed.nii.gz", folder / "moving.nii.gz", how, info["modalities"]), str(path))
+            sitk.WriteTransform(_elastix_alignment(*images, how, info["modalities"]), str(path))
         elif how == "landmarks":
             x, y = (np.loadtxt(folder / "truth" / f"{side}_landmarks.csv", delimiter=",", ndmin=2) for side in ("fixed", "moving"))
             sitk.WriteTransform(least_squares(x, y), str(path))
@@ -300,7 +301,7 @@ ROTATIONS = [r for r in (np.array(p) * s for p in itertools.permutations(np.eye(
              if np.linalg.det(r) > 0]
 
 
-def _elastix_alignment(fixed: Path, moving: Path, how: str, modalities: list[str], given: np.ndarray | None = None) -> sitk.Transform:
+def _elastix_alignment(fixed: sitk.Image, moving: sitk.Image, how: str, modalities: list[str], given: np.ndarray | None = None) -> sitk.Transform:
     """The starting alignment from the intensities alone: elastix, Mattes mutual information inside each image's body
     (``body``), a translation ("elastix-translation") or a rigid transform ("elastix-rigid") over four resolutions,
     run from each of the ``starts``; the run kept has the highest product of its bodies' overlap and the excess over 1
@@ -315,7 +316,7 @@ def _elastix_alignment(fixed: Path, moving: Path, how: str, modalities: list[str
     ``given`` (moving point - fixed point) is then the only start (check: the truth's translation).
     A colour image is registered as the mean of its components."""
     home, rigid, oriented = _elastix(), how.startswith("elastix-rigid"), how.endswith("-oriented")
-    images = [sitk.Cast(fields.grey(sitk.ReadImage(str(path))), sitk.sitkFloat32) for path in (fixed, moving)]
+    images = [sitk.Cast(fields.grey(image), sitk.sitkFloat32) for image in (fixed, moving)]
     masks = [body(image, modality) for image, modality in zip(images, modalities)]
     n = images[0].GetDimension()
     # an image of over 512 voxels an axis (a whole slide, a long CT) is averaged down to at most that, so that
@@ -475,7 +476,7 @@ def placed(origin, direction, transform: sitk.Transform, rotation: np.ndarray) -
     return list(transform.GetInverse().TransformPoint(list(origin))), (rotation.T @ np.array(direction).reshape(n, n)).ravel().tolist()
 
 
-def _moving_maps(folder: Path, suffix: str = ".nii.gz") -> list[Path]:
+def _moving_maps(folder: Path, suffix: str = store.SUFFIX) -> list[Path]:
     """The moving side's mask, label maps and ignore region, which follow every transform of the moving image."""
     return [p for p in (folder / f"moving_mask{suffix}", folder / "truth" / f"moving_labels{suffix}",
                         folder / "truth" / f"moving_ignore{suffix}") if p.exists()] + sorted((folder / "truth").glob(f"moving_labels_*{suffix}"))
@@ -484,12 +485,12 @@ def _moving_maps(folder: Path, suffix: str = ".nii.gz") -> list[Path]:
 def _move(folder: Path, fixed: sitk.Image, transform: sitk.Transform) -> None:
     """The moving image (linear, air outside) and its maps (nearest neighbour) onto the fixed grid: at x, what the old
     ones showed at T(x)."""
-    moving = sitk.ReadImage(str(folder / "moving.nii.gz"))
+    moving = store.read(folder / f"moving{store.SUFFIX}")
     outside = float(sitk.GetArrayViewFromImage(moving).min())  # air, for a CT
-    sitk.WriteImage(sitk.Resample(moving, fixed, transform, sitk.sitkLinear, outside, moving.GetPixelID()), str(folder / "moving.nii.gz"), True)
+    store.write(sitk.Resample(moving, fixed, transform, sitk.sitkLinear, outside, moving.GetPixelID()), folder / f"moving{store.SUFFIX}")
     for path in _moving_maps(folder):
-        labels = sitk.ReadImage(str(path))
-        sitk.WriteImage(sitk.Resample(labels, fixed, transform, sitk.sitkNearestNeighbor, 0, labels.GetPixelID()), str(path), True)
+        labels = store.read(path)
+        store.write(sitk.Resample(labels, fixed, transform, sitk.sitkNearestNeighbor, 0, labels.GetPixelID()), path)
 
 
 def align(dataset: str, name: str, folder: Path, how: str) -> None:
@@ -502,19 +503,12 @@ def place(folder: Path, transform: sitk.Transform) -> None:
     moving image, its mask, label maps and ignore region keep their voxels and their own grid, their origin and
     direction moved so that what sat at y sits at T^-1(y); a landmark y of the old one sits at T^-1(y). Nothing is
     resampled: a store has only its stated geometry rewritten (large.place)."""
-    stored = (folder / f"moving{store.SUFFIX}").exists()
+    from . import large
     # ponytail: headers then landmarks, not one atomic step; an interruption between them leaves the case half placed:
     # rebuild the case if a placement ever stops midway
-    for path in [folder / f"moving{store.SUFFIX if stored else '.nii.gz'}", *_moving_maps(folder, store.SUFFIX if stored else ".nii.gz")]:
-        if stored:
-            from . import large
-            geometry = large.grid(path)
-            large.place(path, *placed(geometry.origin, geometry.GetDirection(), transform, _rotation(transform, len(geometry.size))))
-            continue
-        image = sitk.ReadImage(str(path))
-        origin, direction = placed(image.GetOrigin(), image.GetDirection(), transform, _rotation(transform, image.GetDimension()))
-        image.SetOrigin(origin), image.SetDirection(direction)
-        sitk.WriteImage(image, str(path), True)
+    for path in [folder / f"moving{store.SUFFIX}", *_moving_maps(folder)]:
+        geometry = large.grid(path)
+        large.place(path, *placed(geometry.origin, geometry.GetDirection(), transform, _rotation(transform, len(geometry.size))))
     points = folder / "truth" / "moving_landmarks.csv"
     if points.exists():
         inverse = transform.GetInverse()
@@ -555,16 +549,10 @@ def _rigid(folder: Path, modalities: list[str], given: np.ndarray) -> sitk.Trans
     """elastix's rigid transform (_elastix_alignment) on the case as it stands, from the translation ``given`` alone,
     as an affine transform (its matrix then its translation); a store is read at its finest level within
     large.MAX_VOXELS."""
-    with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
-        paths = []
-        for side in ("fixed", "moving"):
-            path = folder / f"{side}{store.SUFFIX}"
-            if path.exists():
-                from . import large
-                sitk.WriteImage(large.read(path, large.level(path, large.MAX_VOXELS)), f"{tmp}/{side}.nii.gz")
-                path = Path(f"{tmp}/{side}.nii.gz")
-            paths.append(path if path.exists() else folder / f"{side}.nii.gz")
-        found = _as_rigid(_elastix_alignment(*paths, "elastix-rigid", modalities, given), len(given))
+    from . import large
+    paths = [folder / f"{side}{store.SUFFIX}" for side in ("fixed", "moving")]
+    images = [large.read(path, large.level(path, large.MAX_VOXELS)) for path in paths]
+    found = _as_rigid(_elastix_alignment(*images, "elastix-rigid", modalities, given), len(given))
     rigid = sitk.AffineTransform(len(given))
     rigid.SetMatrix(found.GetMatrix()), rigid.SetTranslation(found.GetTranslation())
     return rigid
@@ -696,7 +684,7 @@ def warp(dataset: str, name: str, folder: Path, spec: dict, secret: str | None =
     """Deform the moving side of a built case by its known transform T: the new moving image at x is the old one at
     T(x), so the point the old one showed at y sits at T^-1(y). ``points`` fixed points drawn in the fixed image's
     foreground, where the old moving image showed the same anatomy, get their pairs the same way."""
-    fixed = sitk.ReadImage(str(folder / "fixed.nii.gz"))
+    fixed = store.read(folder / f"fixed{store.SUFFIX}")
     transform = warp_transform(dataset, name, fixed, spec, secret)
     _move(folder, fixed, transform)
     warp_points(dataset, name, folder, transform, spec, fixed)
@@ -794,10 +782,10 @@ def record_checksums(dataset: str, dev: bool = False) -> None:
 
 
 def build(dataset: str, source: Path, names: list[str] | None, record: bool, layout: dict | None = None,
-          split: str = "test", nifti: bool = False) -> None:
+          split: str = "test") -> None:
     """The cases (the test cases by default) from ``source``, one folder each, into $FIDOPT_DATA/<dataset>/<split>/,
     named as the descriptor's layout says, or ``layout`` (the development pairs of a Learn2Reg task come from its
-    training set, laid out otherwise), each image as its OME-Zarr store, or left as NIfTI with ``nifti``. With
+    training set, laid out otherwise), each image as its OME-Zarr store. With
     ``record``, their checksums go beside the descriptor: checksums.json, or checksums_development.json."""
     info = descriptor(dataset)
     build_one, align_one, warp_one = build_case, align, warp
@@ -829,8 +817,6 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
             align_one(dataset, name, here, info["alignment"])
         if info.get("warp"):
             warp_one(dataset, name, here, info["warp"], secret)
-        if not nifti:  # the corpus keeps OME-Zarr: each image written as its store, once it reads back the same
-            store.convert(here)
         if task(info) == "registration" and not info["aligned"]:  # on the case as kept, as on one built before the check
             check(dataset, name, here)
         shutil.rmtree(root() / dataset / split / name, ignore_errors=True)

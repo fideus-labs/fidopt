@@ -60,26 +60,3 @@ def same(a: sitk.Image, b: sitk.Image) -> bool:
     x, y = sitk.GetArrayViewFromImage(a), sitk.GetArrayViewFromImage(b)
     return (a.GetPixelID() == b.GetPixelID() and x.shape == y.shape and np.array_equal(x, y) and a.GetSpacing() == b.GetSpacing()
             and a.GetOrigin() == b.GetOrigin() and a.GetDirection() == b.GetDirection())
-
-
-def convert(folder: Path) -> list[Path]:
-    """Every NIfTI image under a case's ``folder`` rewritten as a store beside it and removed, once the store reads
-    back as the same image; the stores written."""
-    out = []
-    for source in sorted(folder.rglob("*.nii.gz")):
-        if any(part.endswith(SUFFIX) for part in source.relative_to(folder).parts):
-            continue
-        image, target = sitk.ReadImage(str(source)), source.with_name(source.name.replace(".nii.gz", SUFFIX))
-        aside = target.parent / ".converting" / target.name  # written apart: a store half written is never read as the image
-        aside.parent.mkdir(exist_ok=True)
-        write(image, aside)
-        if not same(image, read(aside)):
-            shutil.rmtree(aside.parent)
-            raise SystemExit(f"{source}: its store does not read back as the same image; the file is kept")
-        if target.exists():
-            shutil.rmtree(target)
-        aside.rename(target)
-        aside.parent.rmdir()
-        source.unlink()
-        out.append(target)
-    return out

@@ -173,7 +173,6 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
     p.add_argument("--record", action="store_true", help="write the dataset's checksums into the repository")
     p.add_argument("--dev", action="store_true", help="the dataset's development cases instead, into DATASET/development")
-    p.add_argument("--nifti", action="store_true", help="leave the images as NIfTI instead of writing their OME-Zarr stores")
 
     p = commands.add_parser("draw", help="Draw a dataset's test cases with its descriptor's seed, and write them into it.")
     p.add_argument("dataset", **DATASET)
@@ -295,7 +294,7 @@ def main() -> None:
             if a.dev or a.case or a.record or a.avoid is None:
                 raise SystemExit("--train goes alone with --avoid FILE: the cases that share a subject with a test or development case, one a line (an empty file when none does)")
             names = chosen(a.dataset, a.source, None, True, a.avoid, a.skip_shared)
-            build(a.dataset, a.source, names, False, info.get("development_source", {}).get("layout"), "train", a.nifti)
+            build(a.dataset, a.source, names, False, info.get("development_source", {}).get("layout"), "train")
             for case in (root() / a.dataset / "train").glob("*"):  # a case built before that may no longer be trained on goes
                 if case.is_dir() and not case.name.startswith(".") and case.name not in names:
                     shutil.rmtree(case)
@@ -303,10 +302,10 @@ def main() -> None:
             built = set(development_cases(a.dataset))
             names = chosen(a.dataset, a.source, a.count, False, a.avoid, a.skip_shared)
             build(a.dataset, a.source, [n for n in names if n not in built or not (root() / a.dataset / "development" / n).exists()],
-                  a.record, layout, "development", a.nifti)
+                  a.record, layout, "development")
             keep(a.dataset, names)
         else:
-            build(a.dataset, a.source, names, a.record, layout, "development" if a.dev else "test", a.nifti)
+            build(a.dataset, a.source, names, a.record, layout, "development" if a.dev else "test")
     elif a.command == "draw":
         from .corpus import descriptor, development, draw, writable
         info, pool = descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]

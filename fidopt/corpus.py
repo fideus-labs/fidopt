@@ -18,8 +18,7 @@ A segmentation dataset (``"task": "segmentation"``) has one image a case:
 A synthesis dataset (``"task": "synthesis"``) has the same files, the image in the source modality, and
         truth/target.ome.zarr                    the real image of the target modality, on the image's grid
 Every image, mask and label map is one OME-Zarr store (large.py says what it holds; store.py reads one as the image
-it was written from, voxel for voxel, and gives a method the NIfTI it expects). A copy of the corpus that is not
-converted yet holds the same names in .nii.gz, and is read the same: a store is taken where there is one.
+it was written from, voxel for voxel, and gives a method the NIfTI it expects).
 A dataset may take its cases from another's pairs without a file copied (``"from"`` in its descriptor): each image
 of a pair is a segmentation case, ``<pair>/<side>``, with that side's mask and label map; a pair is a synthesis case,
 its ``source`` image and its ``target``. What it inherits, its cases, its development cases, its label names, its
@@ -461,8 +460,8 @@ def development(dataset: str, pool: list[str], count: int, avoid: list[str] = ()
     return have
 
 #: A case's files by role, in its own folder; a dataset derived from another names a pair's files instead.
-FILES = {"image": "image.nii.gz", "mask": "mask.nii.gz", "labels": "truth/labels.nii.gz", "ignore": "truth/ignore.nii.gz",
-         "target": "truth/target.nii.gz"}
+FILES = {"image": "image.ome.zarr", "mask": "mask.ome.zarr", "labels": "truth/labels.ome.zarr", "ignore": "truth/ignore.ome.zarr",
+         "target": "truth/target.ome.zarr"}
 
 
 @dataclass(frozen=True)
@@ -478,15 +477,10 @@ class Case:
         in KonfAI's groups; the rows keep the name."""
         return self.name.replace("/", "__")
 
-    def _path(self, relative: str) -> Path:
-        """A file of the case: its OME-Zarr store, as the corpus keeps an image, or the NIfTI of a copy not converted."""
-        store = self.folder / relative.replace(".nii.gz", ".ome.zarr")
-        return store if store.exists() else self.folder / relative
-
     def _optional(self, relative: str) -> Path | None:
         if not relative:  # a file the case's kind has none of ("target" of a segmentation drawn from pairs)
             return None
-        path = self._path(relative)
+        path = self.folder / relative
         return path if path.exists() else None
 
     @property
@@ -497,24 +491,24 @@ class Case:
 
     @property
     def fixed(self) -> Path:
-        return self._path("fixed.nii.gz")
+        return self.folder / "fixed.ome.zarr"
 
     @property
     def moving(self) -> Path:
-        return self._path("moving.nii.gz")
+        return self.folder / "moving.ome.zarr"
 
     @property
     def fixed_mask(self) -> Path | None:
-        return self._optional("fixed_mask.nii.gz")
+        return self._optional("fixed_mask.ome.zarr")
 
     @property
     def moving_mask(self) -> Path | None:
-        return self._optional("moving_mask.nii.gz")
+        return self._optional("moving_mask.ome.zarr")
 
     @property
     def image(self) -> Path:
         """A segmentation case's image."""
-        return self._path(self.files["image"])
+        return self.folder / self.files["image"]
 
     @property
     def mask(self) -> Path | None:
@@ -537,16 +531,15 @@ class Case:
 
     @property
     def labels(self) -> tuple[Path, Path] | None:
-        pair = self._optional("truth/fixed_labels.nii.gz"), self._optional("truth/moving_labels.nii.gz")
+        pair = self._optional("truth/fixed_labels.ome.zarr"), self._optional("truth/moving_labels.ome.zarr")
         return pair if all(pair) else None
 
     @property
     def other_labels(self) -> dict[str, tuple[Path, Path]]:
         """The case's other label sets (tumours that change under treatment, a network's organs next to expert
         labels): each scored like the labels, shown on the boards and never ranked."""
-        names = sorted({p.name[len("fixed_labels_"):].removesuffix(suffix) for suffix in (".ome.zarr", ".nii.gz")
-                        for p in (self.folder / "truth").glob(f"fixed_labels_*{suffix}")})
-        pairs = {name: (self._optional(f"truth/fixed_labels_{name}.nii.gz"), self._optional(f"truth/moving_labels_{name}.nii.gz")) for name in names}
+        names = sorted(p.name[len("fixed_labels_"):].removesuffix(".ome.zarr") for p in (self.folder / "truth").glob("fixed_labels_*.ome.zarr"))
+        pairs = {name: (self._optional(f"truth/fixed_labels_{name}.ome.zarr"), self._optional(f"truth/moving_labels_{name}.ome.zarr")) for name in names}
         return {name: pair for name, pair in pairs.items() if all(pair)}
 
     @property
@@ -593,8 +586,8 @@ def cases(dataset: str, names: list[str] | None = None) -> list[Case]:
     for name in (info["cases"] if names is None else names):  # a pair's image of one side, or a pair's source and target
         pair, side = (name.rsplit("/", 1) if "images" in spec else (name, spec["source"]))
         labels = f"_{spec['labels']}" if "labels" in spec else ""  # one of the source's other label sets
-        files = {"image": f"{side}.nii.gz", "mask": f"{side}_mask.nii.gz", "labels": f"truth/{side}_labels{labels}.nii.gz",
-                 "ignore": f"truth/{side}_ignore.nii.gz", "target": f"{spec['target']}.nii.gz" if "target" in spec else ""}
+        files = {"image": f"{side}.ome.zarr", "mask": f"{side}_mask.ome.zarr", "labels": f"truth/{side}_labels{labels}.ome.zarr",
+                 "ignore": f"truth/{side}_ignore.ome.zarr", "target": f"{spec['target']}.ome.zarr" if "target" in spec else ""}
         out.append(Case(dataset, name, case_folder(spec["dataset"], pair), files))
     return out
 

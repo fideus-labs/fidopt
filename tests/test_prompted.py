@@ -15,7 +15,7 @@ import pytest
 import SimpleITK as sitk
 from scipy import ndimage
 
-from fidopt import prompted, run
+from fidopt import prompted, run, store
 from fidopt.corpus import Case
 
 try:
@@ -126,6 +126,7 @@ def test_lesion_structures():
 STAND_IN = """
 import json, os, sys
 import numpy as np, SimpleITK as sitk
+from fidopt import store  # the case's image is its OME-Zarr store, as an app reads it
 
 reversed_ = bool(os.environ.get("STAND_IN_REVERSED"))
 
@@ -144,7 +145,7 @@ print("loading the model", flush=True)
 print("fidopt: ready", flush=True)
 for line in sys.stdin:
     m = json.loads(line)
-    image = sitk.ReadImage(m["image"])
+    image = store.read(m["image"])
     shape = image.GetSize()[::-1]
     out = (np.zeros(shape, np.uint16) if m["previous"] is None
            else sitk.GetArrayFromImage(sitk.ReadImage(m["previous"])).astype(np.uint16))
@@ -190,8 +191,8 @@ def stand_in(tmp_path):
     image.SetDirection((0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.0))
     labels = sitk.GetImageFromArray(truth)
     labels.CopyInformation(image)
-    sitk.WriteImage(image, str(folder / "image.nii.gz"))
-    sitk.WriteImage(labels, str(folder / "truth" / "labels.nii.gz"))
+    store.write(image, str(folder / "image.ome.zarr"))
+    store.write(labels, str(folder / "truth" / "labels.ome.zarr"))
     info = {"task": "segmentation", "modalities": ["ct"], "truth": {"labels": {"1": "liver", "2": "liver_tumour"}}}
     with mock.patch.object(run, "command", lambda _: ([str(script)], {})), mock.patch.object(run, "described", lambda _: True), \
             mock.patch.object(run, "method_info", lambda _: json.loads((folder_ / "app.json").read_text())), \
@@ -235,7 +236,7 @@ def test_a_box_alone_scores_what_its_cuboid_scores(stand_in):
     work = scratch / "box"
     work.mkdir(parents=True)
     row, _ = scored("stand_in", case, work, 60, "box")
-    truth = sitk.GetArrayFromImage(sitk.ReadImage(str(case.folder / "truth" / "labels.nii.gz")))
+    truth = sitk.GetArrayFromImage(store.read(str(case.folder / "truth" / "labels.ome.zarr")))
     instances, found = prompted.targets(truth, (2.5, 0.9, 0.8), {2: "liver_tumour"})
     expected = []
     for t in found:
