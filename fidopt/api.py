@@ -1,0 +1,242 @@
+"""fidopt's API: the leaderboards, the datasets and the methods of https://fidopt.io as JSON, read-only, with no key.
+
+`fidopt site OUT` writes it with the pages, from the same data: OUT/api/v1/index.json, the lists (leaderboards.json,
+datasets.json, methods.json) and one file a leaderboard, a dataset and a method (leaderboards/NAME.json, ...). It is
+described by OUT/openapi.json (OpenAPI 3.1, SPEC) and named by the catalogue at /.well-known/api-catalog (RFC 9727),
+which the site's Worker (web/worker.mjs) serves from OUT/api/catalog.json: wrangler uploads no hidden folder. An
+address under /api/ that is no file, or a request that is no GET, gets a problem details object (RFC 9457) from the
+Worker. docs/api.md says what each field is.
+
+A line of a dataset's leaderboard is the one the site shows: its rank (the mean of its ranks on the dataset's
+measures), the places it could hold, its scores and their intervals, its cost. A prompted method's lines are on the
+board of their protocol (a box, a click), apart from the leaderboard as on the pages; a method's results are its lines
+on every dataset, each saying its protocol. The scores of each case are not here: they are in the results repositories on Hugging Face."""
+from .corpus import slug
+
+VERSION = "1.0.0"  # the API's, in info.version; its paths say v1, which a change that breaks a reader would move
+ROOT = "api/v1"
+SCORES = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr", "ssim", "seg_dice", "seg_hd95",
+          "dice_first", "dice_auc", "sdice_auc")  # the last three: a prompted method's, its first prompt and over its corrections
+COST = {"seconds": "seconds", "ram_mb": "ram_mb", "vram_mb": "vram_mb"}
+PROBLEM = "application/problem+json"
+CATALOG = 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'
+
+
+def _listed(value) -> list:
+    """A descriptor's list, which a descriptor may give as one string (or an empty one)."""
+    return value if isinstance(value, list) else [value] if value else []
+
+
+def _method(ref: str, known: dict) -> str | None:
+    """The name a method's line goes by in the API (its page's), None for a line of no method (the zero field)."""
+    name = slug(ref.split("#")[0])
+    return name if name in known else None
+
+
+def _line(line: dict, known: dict, protocol: str | None = None) -> dict:
+    return {"method": _method(line["method"], known), "run": line["method"], "protocol": protocol, "machine": line.get("machine"), "date": line.get("date"),
+            "cases": line.get("cases"), "of": line.get("of"), "failed": line.get("failed"), "rank": line.get("rank"),
+            "places": line.get("places"), "tied": bool(line.get("tied")), "tuned": line.get("tier", 1) > 1,
+            "licence": line.get("licence"), "scores": {k: line[k] for k in SCORES if line.get(k) is not None},
+            "intervals": {k: v for k, v in (line.get("ci") or {}).items() if v is not None},
+            "cost": {k: line[k] for k in COST if line.get(k) is not None}, "notes": line.get("notes") or []}
+
+
+def _links(site: str, route: str, path: str) -> dict:
+    return {"url": f"{site}{route}/", "markdown": f"{site}{route}/index.md", "api": f"{site}{ROOT}/{path}.json"}
+
+
+def _dataset(site: str, name: str, d: dict) -> dict:
+    return {"name": name, "title": d["title"], "task": d["task"], "description": d.get("description", ""),
+            "modalities": d.get("modalities", []), "region": d.get("anatomy"), "setting": d.get("setting"),
+            "licence": d.get("licence"), "spdx": d.get("spdx"), "use": d.get("use"), "official": bool(d.get("admitted")),
+            "test_cases": len(d.get("cases", [])), "leaderboards": list(d.get("tracks") or {}),
+            **_links(site, f"dataset/{name}", f"datasets/{name}")}
+
+
+def _app(content: dict, name: str) -> tuple[str, dict]:
+    app = content["known"][name]["app"]
+    return app, content["methods"][app]
+
+
+def _method_summary(site: str, content: dict, name: str, ranked: int) -> dict:
+    app, m = _app(content, name)
+    return {"name": name, "app": app, "title": m.get("title", name), "summary": m.get("summary", ""),
+            "task": m.get("task") or "registration", "licence": m.get("licence"), "open": bool(m.get("open")),
+            "version": m.get("version"), "device": m.get("device"), "modalities": m.get("modalities", []),
+            "source": m.get("source"), "paper": m.get("paper"), "presets": list(m.get("presets") or {}), "datasets_ranked": ranked,
+            **_links(site, f"method/{name}", f"methods/{name}")}
+
+
+def _track(site: str, name: str, t: dict) -> dict:
+    task = t.get("task") or "registration"
+    return {"name": name, "title": t["title"], "task": task, "datasets": t.get("datasets", []),
+            **_links(site, f"{task}/{name}", f"leaderboards/{name}")}
+
+
+def files(content: dict, site: str, docs: str) -> dict[str, object]:
+    """{path under OUT: its JSON}: the API's files, from the site's data."""
+    known = content["known"]
+    results: dict[str, list] = {name: [] for name in known}
+    for dataset, d in content["datasets"].items():
+        boards = [(None, d["board"]), *(d.get("prompted") or {}).items()]  # the leaderboard, then each protocol's board
+        for protocol, lines in boards:
+            for line in lines:
+                if (name := _method(line["method"], known)) is not None:
+                    results[name].append({"dataset": dataset, "dataset_title": d["title"], **_line(line, known, protocol)})
+    # ranked on a dataset's leaderboard, as the pages count it: a protocol's board is apart
+    ranked = {name: len({r["dataset"] for r in rows if r["rank"] is not None and r["protocol"] is None}) for name, rows in results.items()}
+    out: dict[str, object] = {f"{ROOT}/index.json": {
+        "name": "fidopt API", "version": VERSION, "fidopt": content["version"], "generated": content["generated"],
+        "openapi": f"{site}openapi.json", "documentation": f"{docs}api",
+        "leaderboards": f"{site}{ROOT}/leaderboards.json", "datasets": f"{site}{ROOT}/datasets.json", "methods": f"{site}{ROOT}/methods.json"}}
+    out[f"{ROOT}/leaderboards.json"] = {"generated": content["generated"], "leaderboards": [_track(site, k, t) for k, t in content["tracks"].items()]}
+    for k, t in content["tracks"].items():
+        out[f"{ROOT}/leaderboards/{k}.json"] = {
+            **_track(site, k, t), "note": t.get("note"), "truth": t.get("truth"),
+            "ranking": [{"method": _method(line["method"], known), "run": line["method"], "rank": line.get("rank"),
+                         "ranks": line.get("ranks", {})} for line in t.get("board", [])]}
+    out[f"{ROOT}/datasets.json"] = {"generated": content["generated"], "datasets": [_dataset(site, k, d) for k, d in content["datasets"].items()]}
+    for k, d in content["datasets"].items():
+        out[f"{ROOT}/datasets/{k}.json"] = {
+            **_dataset(site, k, d), "split": d.get("split"), "cases": d.get("cases", []), "development": d.get("development", []),
+            "source": _listed(d.get("origin")), "truth": d.get("truth") or {}, "notes": _listed(d.get("notes")),
+            "leaderboard": [_line(line, known) for line in d["board"]],
+            "prompted": {p: [_line(line, known, p) for line in lines] for p, lines in (d.get("prompted") or {}).items()}}
+    out[f"{ROOT}/methods.json"] = {"generated": content["generated"], "methods": [_method_summary(site, content, k, ranked[k]) for k in known]}
+    for k in known:
+        _, m = _app(content, k)
+        out[f"{ROOT}/methods/{k}.json"] = {**_method_summary(site, content, k, ranked[k]), "structures": m.get("structures", []),
+                                           "trained_on": m.get("trained_on", []), "results": results[k]}
+    return out
+
+
+def catalog(site: str, docs: str) -> dict:
+    """/.well-known/api-catalog (RFC 9727): a linkset of the API, its description and its documentation."""
+    return {"linkset": [{"anchor": f"{site}{ROOT}/",
+                         "service-desc": [{"href": f"{site}openapi.json", "type": "application/openapi+json"}],
+                         "service-doc": [{"href": f"{docs}api", "type": "text/html"}],
+                         "service-meta": [{"href": f"{site}llms.txt", "type": "text/plain"}]}]}
+
+
+# The JSON Schemas of what the API returns (OpenAPI 3.1 is JSON Schema 2020-12), each file checked against its own in
+# the tests.
+_str, _num, _int, _bool = {"type": "string"}, {"type": "number"}, {"type": "integer"}, {"type": "boolean"}
+_nullable = lambda schema: {"type": [schema["type"], "null"]} if isinstance(schema.get("type"), str) else schema  # noqa: E731
+_url = {"type": "string", "format": "uri"}
+_strings = {"type": "array", "items": _str}
+_numbers = {"type": "object", "additionalProperties": _num}
+_ref = lambda name: {"$ref": f"#/components/schemas/{name}"}  # noqa: E731
+_links_schema = {"url": {**_url, "description": "The page, in HTML."}, "markdown": {**_url, "description": "The page, in Markdown."},
+                 "api": {**_url, "description": "This resource in the API."}}
+_object = lambda properties, required=None, description="": {  # noqa: E731
+    "type": "object", "description": description, "properties": properties, "required": required or list(properties)}
+TASK = {"type": "string", "enum": ["registration", "segmentation", "synthesis"]}
+SCHEMAS = {
+    "Index": _object({"name": _str, "version": _str, "fidopt": {**_str, "description": "The version of fidopt that wrote the site."},
+                      "generated": {**_str, "format": "date"}, "openapi": _url, "documentation": _url,
+                      "leaderboards": _url, "datasets": _url, "methods": _url}, description="Where everything is."),
+    "LeaderboardSummary": _object({"name": _str, "title": _str, "task": TASK, "datasets": _strings, **_links_schema},
+                                  description="A kind of problem: one task, setting, pair of modalities and region, ranked over its datasets."),
+    "Leaderboard": {"allOf": [_ref("LeaderboardSummary"), _object({
+        "note": _nullable(_str), "truth": {"type": ["string", "null"]},
+        "ranking": {"type": "array", "items": _ref("Standing")}}, ["ranking"])]},
+    "Standing": _object({"method": _nullable(_str), "run": _str,
+                         "rank": {"type": ["number", "null"], "description": "The mean of its places on the leaderboard's datasets; null when it has no result on every one."},
+                         "ranks": {**_numbers, "description": "Its place on each dataset it is ranked on."}},
+                        description="A method on a leaderboard, best first: the methods ranked on every dataset, then the others."),
+    "DatasetSummary": _object({
+        "name": _str, "title": _str, "task": TASK, "description": _str, "modalities": _strings,
+        "region": _nullable(_str), "setting": _nullable(_str), "licence": _nullable(_str),
+        "spdx": {"type": ["string", "null"], "description": "The licence as an SPDX expression."},
+        "use": {"type": ["string", "null"], "description": "open, or non-commercial."},
+        "official": {**_bool, "description": "Ranked on the official leaderboards (an open licence); otherwise on the research board only."},
+        "test_cases": _int, "leaderboards": _strings, **_links_schema}),
+    "Dataset": {"allOf": [_ref("DatasetSummary"), _object({
+        "split": _nullable(_str), "cases": {**_strings, "description": "The test cases."},
+        "development": {**_strings, "description": "The cases to tune a method on."},
+        "source": {**_strings, "description": "Where the images come from."},
+        "truth": {"type": "object", "description": "What a result is checked against: the labels, the landmarks, who made them."},
+        "notes": {**_strings, "description": "What to read before comparing."},
+        "leaderboard": {"type": "array", "items": _ref("Line")},
+        "prompted": {"type": "object", "additionalProperties": {"type": "array", "items": _ref("Line")},
+                     "description": "The board of each prompt protocol prompted methods ran under (box, click): their lines, apart from the leaderboard."}})]},
+    "Line": _object({
+        "method": {"type": ["string", "null"], "description": "The method's name in this API; null for the zero field, the reference."},
+        "run": {**_str, "description": "The app that ran, and its preset after #."},
+        "protocol": {"type": ["string", "null"], "description": "The prompt protocol of a prompted method's line (box, click); null on the leaderboard."},
+        "machine": _nullable(_str),
+        "date": _nullable(_str), "cases": _nullable(_int), "of": _nullable(_int), "failed": _nullable(_int),
+        "rank": {"type": ["number", "null"], "description": "The mean of its ranks on the dataset's measures; null when not ranked."},
+        "places": {"type": ["array", "null"], "items": _int, "description": "The best and worst place it could hold, ties counted."},
+        "tied": {**_bool, "description": "The test cannot tell it from the line above."},
+        "tuned": {**_bool, "description": "Run with settings chosen for the task: shown, never ranked."},
+        "licence": {"type": ["string", "null"], "description": "Why its licence is not an open one, when it is not."},
+        "scores": {**_numbers, "description": "The mean of each measure: dice, sdice, hd95 (mm), tre (mm), rtre, sdlogj, folds (%), mae, psnr, ssim; "
+                                               "for a prompted method, dice_first (from the first prompt), dice_auc and sdice_auc (over its corrections)."},
+        "intervals": {**_numbers, "description": "The half-width of each mean's interval."},
+        "cost": {**_numbers, "description": "seconds a case, ram_mb and vram_mb at their peak."},
+        "notes": {"type": "array", "description": "What a reader should know of this line."}},
+        description="A method's result on a dataset, as its leaderboard shows it."),
+    "MethodSummary": _object({
+        "name": _str, "app": {**_str, "description": "Its KonfAI app: repository:App on Hugging Face."}, "title": _str, "summary": _str,
+        "task": TASK, "licence": _nullable(_str), "open": {**_bool, "description": "Its code and weights are under open licences."},
+        "version": _nullable(_str), "device": _nullable(_str), "modalities": _strings, "source": _nullable(_str), "paper": _nullable(_str),
+        "presets": _strings, "datasets_ranked": _int, **_links_schema}),
+    "Method": {"allOf": [_ref("MethodSummary"), _object({
+        "structures": _strings, "trained_on": {**_strings, "description": "The datasets its weights learnt from."},
+        "results": {"type": "array", "description": "Its lines on every dataset: on its leaderboard, or on a protocol's board.",
+                    "items": {"allOf": [_ref("Line"), _object({"dataset": _str, "dataset_title": _str})]}}})]},
+    "Problem": _object({"type": _url, "title": _str, "status": _int, "detail": _str, "instance": _str,
+                        "code": {"type": "string", "enum": ["not_found", "method_not_allowed"]}, "hint": _str},
+                       description="A problem details object (RFC 9457)."),
+}
+_name = {"name": "name", "in": "path", "required": True, "schema": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$"}}
+_ok = lambda schema, description: {"200": {"description": description, "content": {"application/json": {"schema": schema}}}}  # noqa: E731
+_missing = {"404": {"description": "No such resource.", "content": {PROBLEM: {"schema": _ref("Problem")}}}}
+_list = lambda key, item: _object({"generated": {**_str, "format": "date"}, key: {"type": "array", "items": _ref(item)}})  # noqa: E731
+OPERATIONS = [  # (path, operationId, tag, summary, description, parameter's description or None, response schema)
+    ("index.json", "getIndex", "API", "Where everything is",
+     "The API's version, the site's date, and the addresses of its lists and of this description.", None, _ref("Index")),
+    ("leaderboards.json", "listLeaderboards", "Leaderboards", "List the leaderboards",
+     "Every leaderboard, one a kind of problem (task, setting, pair of modalities, region), with its datasets.", None, _list("leaderboards", "LeaderboardSummary")),
+    ("leaderboards/{name}.json", "getLeaderboard", "Leaderboards", "Get a leaderboard's ranking",
+     "The methods of one leaderboard, best first, with their place on each of its datasets.",
+     "The leaderboard's name, as listLeaderboards gives it (for example heart-mr-same).", _ref("Leaderboard")),
+    ("datasets.json", "listDatasets", "Datasets", "List the datasets",
+     "Every dataset of the corpus: its task, kind of image, region, licence and number of test cases.", None, _list("datasets", "DatasetSummary")),
+    ("datasets/{name}.json", "getDataset", "Datasets", "Get a dataset and its leaderboard",
+     "One dataset: its test and development cases, where it comes from, what checks a result, and every method's line on it, "
+     "a prompted method's on the board of its protocol.",
+     "The dataset's name, as listDatasets gives it (for example ACDC).", _ref("Dataset")),
+    ("methods.json", "listMethods", "Methods", "List the methods",
+     "Every method: its KonfAI app, version, licence, task, and the number of datasets it is ranked on.", None, _list("methods", "MethodSummary")),
+    ("methods/{name}.json", "getMethod", "Methods", "Get a method and its results",
+     "One method: what it is, what its weights learnt from, and its line on every dataset it ran on, each with its protocol.",
+     "The method's name, as listMethods gives it (for example fideus-labs--fidopt-registration--ANTs_SyN).", _ref("Method")),
+]
+
+
+def spec(site: str, docs: str) -> dict:
+    """openapi.json: the API in OpenAPI 3.1."""
+    paths = {}
+    for path, operation, tag, summary, description, parameter, schema in OPERATIONS:
+        paths[f"/{ROOT}/{path}"] = {"get": {
+            "operationId": operation, "tags": [tag], "summary": summary, "description": description,
+            **({"parameters": [{**_name, "description": parameter}]} if parameter else {}),
+            "responses": {**_ok(schema, summary + "."), **_missing}}}
+    return {"openapi": "3.1.0",
+            "info": {"title": "fidopt API", "version": VERSION,
+                     "summary": "The leaderboards, datasets and methods of fidopt, read-only.",
+                     "description": "The leaderboards of biomedical image registration, segmentation and synthesis at "
+                                    f"{site}, as static JSON: no key, no account, GET only, the same data as the pages and "
+                                    "regenerated with them. An error is a problem details object (RFC 9457).",
+                     "contact": {"name": "Fideus Labs", "email": "info@fideus.io", "url": f"{site}contact/"},
+                     "license": {"name": "Apache-2.0", "identifier": "Apache-2.0"}},
+            "externalDocs": {"description": "The fidopt API", "url": f"{docs}api"},
+            "servers": [{"url": site.rstrip("/")}],
+            "tags": [{"name": "API", "description": "The API itself."},
+                     {"name": "Leaderboards", "description": "One a kind of problem."},
+                     {"name": "Datasets", "description": "The corpus, and each dataset's leaderboard."},
+                     {"name": "Methods", "description": "The methods, each a KonfAI app, and their results."}],
+            "paths": paths, "components": {"schemas": SCHEMAS}}

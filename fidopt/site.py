@@ -3,7 +3,8 @@
     fidopt site OUT      writes OUT/index.html, OUT/data.<hash>.json, OUT/app.<hash>.js, OUT/_headers, OUT/<route>/index.html,
                          OUT/404.html, OUT/style.css, OUT/logo.svg, OUT/logo-light.svg, OUT/logo-dark.svg, OUT/robots.txt,
                          OUT/sitemap.xml, OUT/llms.txt, OUT/llms-full.txt, OUT/og.png, OUT/npm/<library> (VENDOR), OUT/thumbs/<dataset>.webp and OUT/thumbs/<repository>/<app>[.input].webp,
-                         and beside each page in HTML its Markdown, OUT/index.md, OUT/<route>/index.md and OUT/404.md
+                         and beside each page in HTML its Markdown, OUT/index.md, OUT/<route>/index.md and OUT/404.md,
+                         and the API (api.py): OUT/api/v1/..., OUT/openapi.json and OUT/api/catalog.json
 
 The page is the results, the dataset and method descriptors and the machines, read from Hugging Face
 (the corpus, the apps and the scores repositories) at generation time: it is regenerated, never edited. Its sources are in web/: index.html, style.css, and the scripts in
@@ -44,7 +45,7 @@ import urllib.request
 from pathlib import Path
 from string import Template
 
-from . import SCOUT, __version__, as_markdown, published, tables, truth
+from . import SCOUT, __version__, api, as_markdown, published, tables, truth
 from .corpus import admitted, restricted_licence, common, datasets, descriptor, folder, results, slug, task, tracks, unslug
 from .run import applies, method_info, methods, split
 from .prompted import PROTOCOLS, protocols
@@ -385,7 +386,10 @@ def listed(content: dict) -> list:
             f"`fidopt score` to score your method on a dataset's development cases ({DOCS}evaluate.html).")]
     run += [(repo, f"https://huggingface.co/{repo}", "KonfAI apps of the methods here.") for repo in repositories(content["known"])]
     docs = [("The documentation", DOCS, "How to evaluate a method, add a method or a dataset and correct a reference; the "
-             "protocol, the run contract and every command."), ("Its llms.txt", f"{DOCS}llms.txt", "Every page of the documentation.")]
+             "protocol, the run contract and every command."), ("Its llms.txt", f"{DOCS}llms.txt", "Every page of the documentation."),
+            ("The fidopt API", f"{DOCS}api", "The leaderboards, datasets and methods as JSON, read-only and with no key: "
+             f"{SITE}{api.ROOT}/index.json, described in OpenAPI 3.1 at {SITE}openapi.json."),
+            ("The fidopt CLI", f"{DOCS}commands", "Every command of `fidopt` and its options.")]
     return [("The benchmark", [(title, route, what) for route, (title, what) in PLAIN.items()]), ("Documentation", docs), ("Run a method", run),
             ("Leaderboards", [(t["title"], f"{t.get('task') or 'registration'}/{k}", f"{(t.get('task') or 'registration').capitalize()} leaderboard.")
                               for k, t in content["tracks"].items()]),
@@ -409,7 +413,9 @@ USES = ["Which method to use for a registration, segmentation or synthesis probl
         "How a method of your own compares with the published ones: `pip install fidopt`, score it on a dataset's "
         f"development cases, then read the leaderboard ({DOCS}evaluate.html)."]
 HOW = (f"Every page is plain HTML, and Markdown for a request with `Accept: text/markdown` (or at `index.md` beside "
-       f"it). Start from a task's page, {SITE}registration/, {SITE}segmentation/ or {SITE}synthesis/, or "
+       f"it). The same data is JSON in the API, {SITE}{api.ROOT}/index.json, described by {SITE}openapi.json (OpenAPI "
+       f"3.1) and named by {SITE}.well-known/api-catalog. Start from a task's page, {SITE}registration/, "
+       f"{SITE}segmentation/ or {SITE}synthesis/, or "
        f"{SITE}llms-full.txt, which names every leaderboard, method and dataset. The pages need no key or "
        f"account; the data behind them is on Hugging Face, https://huggingface.co/datasets/fideus-labs/fidopt.")
 WHEN = ("Use it to find the method that does best on a kind of problem (a leaderboard ranks one task, setting, pair of "
@@ -417,14 +423,16 @@ WHEN = ("Use it to find the method that does best on a kind of problem (a leader
         "set with its licence and who made its annotations, or to run a method at the benchmark's settings with its KonfAI app.")
 
 
-def index(content: dict, sections: list) -> str:
-    """index.html's list of the plain pages, read where no script runs (the app draws over it)."""
+def index(content: dict, sections: list, top: int = 1) -> str:
+    """index.html's list of the plain pages, read where no script runs (the app draws over it), its heading at level
+    top: under the home page's own title (2), or alone (1, index.md)."""
     items = lambda rows: "".join(f'<li><a href="{html.escape(a if a.startswith("https:") else a + "/")}">{html.escape(t)}</a>: '
                                  f'{html.escape(w)}</li>' for t, a, w in rows)
-    return (f'<div class="wrap static"><h1>fidopt</h1><p>{html.escape(summary(content))}</p><p>{html.escape(WHEN)}</p>'
+    return (f'<div class="wrap static"><h{top}>{"fidopt" if top == 1 else "Every page"}</h{top}><p>{html.escape(summary(content))}</p><p>{html.escape(WHEN)}</p>'
             f'<p>Every page below is plain HTML; for agents, <a href="llms.txt">llms.txt</a> lists the key ones, '
             f'<a href="llms-full.txt">llms-full.txt</a> all of them.</p>'
-            + "".join(f'<section><h2>{html.escape(h)}</h2><ul class="plain">{items(rows)}</ul></section>' for h, rows in sections) + "</div>")
+            + "".join(f'<section><h{top + 1}>{html.escape(h)}</h{top + 1}><ul class="plain">{items(rows)}</ul></section>' for h, rows in sections)
+            + "</div>")
 
 
 def llms(content: dict, sections: list, full: bool) -> str:
@@ -480,6 +488,10 @@ def headers(page: str) -> str:
     inline = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'"
                       for s in re.findall(r"<script>(.*?)</script>", page, flags=re.S))
     return ("".join(f"/{kind}\n  Cache-Control: public, max-age=31536000, immutable\n" for kind in ("data.*", "screening.*", "app.*", "npm/*"))
+            # the API: read from anywhere (CORS), kept a few minutes; its catalogue's media type is the Worker's (RFC 9727)
+            + "/api/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n"  # every version, and catalog.json
+            + "/openapi.json\n  Access-Control-Allow-Origin: *\n  Content-Type: application/openapi+json\n"
+            + '/\n  Link: </.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"; type="application/openapi+json"\n'
             + "/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n"
             "  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n"
             f"  Content-Security-Policy: {CSP.format(inline=inline)}\n")
@@ -518,7 +530,7 @@ def build(out: Path, assist: str | None = None) -> Path:
     pages, template = drawn(text, ["home", *written, "missing"]), Template((WEB / "page.html").read_text())
     # home drawn in the page, so that it shows before the data comes; the plain pages listed where no script runs
     page = (WEB / "index.html").read_text().replace("/*STYLE*/", (WEB / "style.css").read_text())
-    page = page.replace("__INDEX__", pages["home"] + f"<noscript>{index(content, sections)}</noscript>")
+    page = page.replace("__INDEX__", pages["home"] + f"<noscript>{index(content, sections, 2)}</noscript>")
     for key in ("__DATAFILE__", "__APPFILE__"):
         page = page.replace(key, files[key])
     (out / "index.html").write_text(page)
@@ -541,4 +553,10 @@ def build(out: Path, assist: str | None = None) -> Path:
         (out / name).write_text(llms(content, sections, full))
     for name in ("style.css", "logo.svg", "logo-light.svg", "logo-dark.svg", "og.png"):
         shutil.copy(WEB / name, out / name)
+    shutil.rmtree(out / api.ROOT, ignore_errors=True)  # a resource that has left leaves nothing behind
+    for path, body in api.files(content, SITE, DOCS).items():
+        (out / path).parent.mkdir(parents=True, exist_ok=True)
+        (out / path).write_text(json.dumps(body, ensure_ascii=False, separators=(",", ":")))
+    (out / "openapi.json").write_text(json.dumps(api.spec(SITE, DOCS), ensure_ascii=False, indent=1))
+    (out / "api" / "catalog.json").write_text(json.dumps(api.catalog(SITE, DOCS), indent=1))  # at /.well-known/api-catalog
     return out / "index.html"
