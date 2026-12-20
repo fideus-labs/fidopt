@@ -166,7 +166,7 @@ $FIDOPT_DATA/<dataset>/<split>/<case>/      split: test, development or train
 
 To read a case outside fidopt, `fidopt.store.read(path)` gives it as a SimpleITK image, its geometry whole. An
 OME-Zarr reader that ignores the transformation to the world (NGFF 0.6) misses the rotation: a result on that grid is
-off the case's, and refused. `fidopt build --nifti` writes NIfTI instead of OME-Zarr.
+off the case's, and refused.
 
 ## On Hugging Face
 
