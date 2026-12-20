@@ -56,7 +56,7 @@ import numpy as np
 import SimpleITK as sitk
 
 from . import fields, store
-from .corpus import descriptor, folder, root, task
+from .corpus import descriptor, folder, root, task, writable
 
 
 def _image(source: Path, destination: Path, offset: float = 0.0) -> None:
@@ -775,7 +775,7 @@ def within(recorded: dict, found: dict) -> bool:
 def record_fingerprints(dataset: str) -> None:
     """The fingerprints of the development cases' automatic files as they are in the corpus, written into the
     descriptor's folder beside their checksums: fingerprints_development.json, none for a dataset without automatic truth."""
-    info, path = descriptor(dataset), folder(dataset) / "fingerprints_development.json"
+    info, path = descriptor(dataset), writable(dataset) / "fingerprints_development.json"
     found = {key: fingerprint(root() / dataset / key) for key in _files(dataset, info["development"]) if automatic(info, key)}
     if found:
         path.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n")
@@ -787,7 +787,7 @@ def record_checksums(dataset: str, dev: bool = False) -> None:
     """The checksums of the dataset's cases as they are in the corpus, written beside its descriptor: checksums.json, or
     checksums_development.json and the fingerprints for ``dev``."""
     key, file = ("development", "checksums_development.json") if dev else ("cases", "checksums.json")
-    path = folder(dataset) / file
+    path = writable(dataset) / file
     path.write_text(json.dumps(checksums(dataset, descriptor(dataset)[key]), indent=1, sort_keys=True) + "\n")
     if dev:
         record_fingerprints(dataset)
@@ -811,17 +811,26 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
     if info.get("warp") and not dev and not secret:  # refused before any case is touched
         raise SystemExit(f"{dataset}'s test cases are warped by a draw only the maintainers can make again ({SECRET}): "
                          f"they come built from Hugging Face (fidopt verify {dataset} checks them)")
-    for name in info["cases"] if names is None else names:  # an empty list builds nothing: a dataset may have no development case
-        shutil.rmtree(root() / dataset / name, ignore_errors=True)  # a case is built afresh: nothing of a former build is read or kept
-        build_one(layout or info["source"]["layout"], source / name, root() / dataset / name)
+    names = info["cases"] if names is None else names  # an empty list builds nothing: a dataset may have no development case
+    if missing := [n for n in names if not (source / n).is_dir()]:  # refused before any case is touched, as above
+        raise SystemExit(f"{source} holds no folder for {', '.join(missing[:5])}{' …' if len(missing) > 5 else ''}: "
+                         f"--from names the folder prepare.py writes, a case's files in a folder of its name")
+    for name in names:
+        # a case is built afresh beside its folder, which it replaces once whole: a folder there is a case built to its
+        # end, and a stopped build leaves the former case as it was
+        here = root() / dataset / f".{name}.building"
+        shutil.rmtree(here, ignore_errors=True)
+        build_one(layout or info["source"]["layout"], source / name, here)
         if task(info) == "registration" and not info["aligned"]:  # a pair alone is aligned here
-            align_one(dataset, name, root() / dataset / name, info["alignment"])
+            align_one(dataset, name, here, info["alignment"])
         if info.get("warp"):
-            warp_one(dataset, name, root() / dataset / name, info["warp"], secret)
+            warp_one(dataset, name, here, info["warp"], secret)
         if not nifti:  # the corpus keeps OME-Zarr: each image written as its store, once it reads back the same
-            store.convert(root() / dataset / name)
+            store.convert(here)
         if task(info) == "registration" and not info["aligned"]:  # on the case as kept, as on one built before the check
-            check(dataset, name, root() / dataset / name)
+            check(dataset, name, here)
+        shutil.rmtree(root() / dataset / name, ignore_errors=True)
+        here.rename(root() / dataset / name)
         print(f"{dataset}/{name}", flush=True)
     if record:
         record_checksums(dataset, dev)

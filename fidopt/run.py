@@ -43,7 +43,8 @@ import psutil
 import SimpleITK as sitk
 
 from . import __version__, fields, large, previews, prompted, published, store, truth
-from .corpus import RESULTS, Case, builds, cases, descriptor, folder, label_map_flaw, results, slug, task
+from .corpus import RESULTS, Case, builds, descriptor, folder, label_map_flaw, present, results, slug, task
+from .corpus import task as task_of  # run() names its task object `task`
 
 #: The runner of each task's apps (runners/<runner>/run.sh)
 RUNNERS = {"registration": "konfai_app", "segmentation": "konfai_segmentation", "synthesis": "konfai_synthesis"}
@@ -151,7 +152,10 @@ def method_info(method: str) -> dict:
     if method == "identity":
         return {"title": "No registration", "device": "cpu", "summary": "The zero field.", "dimensions": [2, 3], "rigid": True}
     if not (path := _manifest(method)):
-        raise SystemExit(f"no method {method}: {', '.join(methods())}")
+        import difflib
+        near = difflib.get_close_matches(method, methods(), 5, 0.5)
+        raise SystemExit(f"no method {method}: neither a published app nor one in FIDOPT_APPS ({os.environ.get('FIDOPT_APPS') or 'not set'})"
+                         + (f"; did you mean {', '.join(near)}?" if near else ""))
     said, preset = json.loads(path.read_text()), split(method)[2]
     if preset and preset not in (said.get("presets") or {}):
         raise SystemExit(f"{split(method)[0]} has no preset {preset}: {', '.join(said.get('presets') or {}) or 'it has none'}")
@@ -183,36 +187,47 @@ def _segments_any(names: list[str], data: dict) -> bool:
     return any(structures.match(data["truth"].get("labels", {}), {str(i): name for i, name in enumerate(names, 1)}).values())
 
 
-def applies(method: str, dataset: str) -> bool:
+def refusal(method: str, dataset: str) -> str | None:
+    """Why the method does not apply to the dataset, by what its app.json says; None when it applies."""
     info, data = method_info(method), descriptor(dataset)
     if method == "identity" and task(data) == "synthesis":  # the source as given: the floor of every synthesis
-        return True
+        return None
     # a synthesis goes from a source to a target, in that order: a model of MR to CT makes no MR of an MR
     fits = (list(data["modalities"]) == list(info["modalities"]) if task(data) == "synthesis"
             else set(data["modalities"]) <= set(info["modalities"])) if "modalities" in info else True
-    return (task(info) == task(data)
-            and ("#" in method or not info.get("presets_only"))  # an app that runs only through one of its presets
-            and fits
-            and data.get("dimension", 3) in info.get("dimensions", [3])
-            and data["anatomy"] in info.get("anatomy", [data["anatomy"]])
-            and dataset in info.get("datasets", [dataset])
-            and dataset not in info.get("trained_on", [])  # its weights saw this dataset's cases
-            # a method that needs masks (corrField's keypoints, the lung protocols) runs where the cases have them
-            and (info.get("masks") != "required" or _has_masks(dataset))
-            # a segmentation method that names what it writes runs where the truth holds one of those structures; a
-            # prompted one segments what it is prompted to, and runs where the truth has lesions to prompt
-            and (prompted.lesions(data) if info.get("protocols") else
-                 task(data) != "segmentation" or "structures" not in info or _segments_any(info["structures"], data))
-            # a multi-channel image (BraTS' four MR sequences) goes to a method that names the channels it reads, all among
-            # the image's, and is given those, in its order (channels()); a single image to a method that reads one at most
-            and (bool(info.get("channels")) and set(info["channels"]) <= set(data["channels"]) if data.get("channels")
-                 else len(info.get("channels", [])) <= 1)
-            # a rigid registration goes to a method that can run its rigid stage alone
-            and (data.get("registration") != "rigid" or info.get("rigid", False))
-            # a method that compares intensities takes one intensity space: one contrast, a CBCT being a CT on another
-            # scale. Its deformable stage: "rigid": true says its rigid stage takes the dataset's modalities
-            and not (info.get("monomodal") and data.get("registration") != "rigid" and (len({m.replace("cbct", "ct") for m in data["modalities"]}) > 1
-                                                 or len(set(data.get("contrasts", ()))) > 1)))
+    rules = (  # each test, and what a refusal says, in order: the first that fails is the reason
+        (lambda: task(info) == task(data), f"it is a {task(info)} method and {dataset} a {task(data)} dataset"),
+        # an app that runs only through one of its presets
+        (lambda: "#" in method or not info.get("presets_only"), "it runs only through one of its presets (METHOD#PRESET)"),
+        (lambda: fits, f"it takes {(' to ' if task(data) == 'synthesis' else ', ').join(info.get('modalities') or [])} and {dataset} holds {', '.join(data['modalities'])}"),
+        (lambda: data.get("dimension", 3) in info.get("dimensions", [3]), f"{dataset}'s images are {data.get('dimension', 3)}D"),
+        (lambda: data["anatomy"] in info.get("anatomy", [data["anatomy"]]), f"it takes {', '.join(info.get('anatomy', []))}, not {data['anatomy']}"),
+        (lambda: dataset in info.get("datasets", [dataset]), f"it was configured for {', '.join(info.get('datasets', []))} only"),
+        (lambda: dataset not in info.get("trained_on", []),  # its weights saw this dataset's cases
+         f"its weights were trained on {dataset} (its app.json's trained_on): it is never run there"),
+        # a method that needs masks (corrField's keypoints, the lung protocols) runs where the cases have them
+        (lambda: info.get("masks") != "required" or _has_masks(dataset), f"it needs masks, which {dataset}'s cases do not have"),
+        # a segmentation method that names what it writes runs where the truth holds one of those structures; a
+        # prompted one segments what it is prompted to, and runs where the truth has lesions to prompt
+        (lambda: prompted.lesions(data) if info.get("protocols") else
+         task(data) != "segmentation" or "structures" not in info or _segments_any(info["structures"], data),
+         f"none of the structures it writes is in {dataset}'s truth" if not info.get("protocols") else f"{dataset}'s truth has no lesion to prompt"),
+        # a multi-channel image (BraTS' four MR sequences) goes to a method that names the channels it reads, all among
+        # the image's, and is given those, in its order (channels()); a single image to a method that reads one at most
+        (lambda: bool(info.get("channels")) and set(info["channels"]) <= set(data["channels"]) if data.get("channels")
+         else len(info.get("channels", [])) <= 1, f"the channels it reads are not {dataset}'s"),
+        # a rigid registration goes to a method that can run its rigid stage alone
+        (lambda: data.get("registration") != "rigid" or info.get("rigid", False), f"{dataset} is a rigid registration, and it has no rigid stage alone"),
+        # a method that compares intensities takes one intensity space: one contrast, a CBCT being a CT on another
+        # scale. Its deformable stage: "rigid": true says its rigid stage takes the dataset's modalities
+        (lambda: not (info.get("monomodal") and data.get("registration") != "rigid" and (len({m.replace("cbct", "ct") for m in data["modalities"]}) > 1
+                                                                                         or len(set(data.get("contrasts", ()))) > 1)),
+         f"it compares intensities, and {dataset} pairs two modalities or contrasts"))
+    return next((why for test, why in rules if not test()), None)
+
+
+def applies(method: str, dataset: str) -> bool:
+    return refusal(method, dataset) is None
 
 
 def configured() -> dict:
@@ -403,8 +418,11 @@ def _launch(method: str, inputs: list[str], work: Path, gpu: str, timeout: float
 
 
 def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output: str) -> tuple[dict, None]:
-    """The cost of a run that returned nothing usable, and why: the timeout, or the end of its log."""
-    tail = " | ".join(log.read_text(errors="replace").strip().splitlines()[-3:])[-300:]
+    """The cost of a run that returned nothing usable, and why: the timeout, or its log's first exception (the cause,
+    which a wrapper's own error follows) and its last line."""
+    lines = log.read_text(errors="replace").strip().splitlines()
+    raised = [line.strip() for line in lines if re.match(r"\s*[\w.]*(Error|Exception)\b", line)]
+    tail = " | ".join(dict.fromkeys(raised[:1] + lines[-1:] if raised else lines[-3:]))[-300:]
     reason = f"no {what} after {timeout:.0f} s" if code == -9 else tail or f"exit {code}, no {output}"
     return {**cost, "error": reason}, None
 
@@ -588,8 +606,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         raise SystemExit(f"{method} runs under {', '.join(prompted.protocols(method)) or 'no protocol'}, not {protocol}")
     if protocol and (scout or container()):
         raise SystemExit(f"{method}: a prompted session is neither inspected by KonfAI Scout nor contained yet")
-    if not source and not applies(method, dataset):
-        raise SystemExit(f"{method} does not apply to {dataset} (its app.json names the modalities and anatomy it takes)")
+    if not source and (why := refusal(method, dataset)):
+        raise SystemExit(f"{method} does not apply to {dataset}: {why}")
     if scout:  # an inspection its runner cannot make is refused before the method runs
         from .scout import ready
         ready(method)
@@ -598,7 +616,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     # a method and machine's rows carry on from what they published: a published case is not run again
     rows = json.loads(path.read_text()) if path.exists() else list(published.rows(dataset, protocol).get((method, machine), {}).values())
     from .tasks import TASKS, of  # here, not at the top: tasks binds this module's routes
-    task, wanted = prompted.task(protocol) if protocol else of(descriptor(dataset)), cases(dataset, names)
+    task, wanted = prompted.task(protocol) if protocol else of(descriptor(dataset)), present(dataset, names)
     now, configuration = {case.name: built(case) for case in wanted}, configured()
     known = described(method)
     version = method_info(method).get("version") if known else None
@@ -657,10 +675,13 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     outputs = {case: kept / case.slug / task.output for case in pending if (kept / case.slug / task.output).exists()}
     scored, record = task.evaluate(dataset, outputs, gpu) if outputs else ({}, "")
     truth_version = truth.current(descriptor(dataset))  # the truth these rows are scored against (truth.py)
+    from .tables import covered, on_own  # not at the top: tables reads run's
+    own = covered(method, dataset) if task_of(descriptor(dataset)) == "segmentation" and not protocol and not source else None
     for case in pending:
         row = {"case": case.name, **costs[case.name], **scored.get(case.name, {}), **({"built": now[case.name]} if now[case.name] else {}), **configuration}
         row.update(**defined, **({"truth": truth_version} if truth_version else {}),
                    fidopt=__version__, date=datetime.date.today().isoformat())
+        row = on_own(row, own) if own is not None else row  # scored on the structures the method writes, as its board line
         rows = [r for r in rows if r["case"] != case.name] + [row]
         shown = [f"{k} {row[k]:.4g}" for k in published.NUMBERS  # the numbers a row holds; the whole row is in its file
                  if isinstance(row.get(k), (int, float))]

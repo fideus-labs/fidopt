@@ -125,7 +125,12 @@ def apply(number: int, to: Path, truth: Path | None = None) -> Path:
     reference holds them now."""
     import SimpleITK as sitk
 
-    added = folders(_diff(REPO, number))
+    from huggingface_hub.errors import HfHubHTTPError
+    try:
+        added = folders(_diff(REPO, number))
+    except HfHubHTTPError as error:  # no such pull request: said, not a traceback
+        raise SystemExit(f"no pull request {number} on {REPO} could be read ({error.response.status_code if error.response is not None else error}): "
+                         "fidopt corrections lists those open") from None
     if len(added) != 1:
         raise SystemExit(f"pull request {number} adds {len(added)} corrections: one is put in place at a time")
     at = _head(number)  # every file at one commit: a branch that moves meanwhile does not mix two of its states

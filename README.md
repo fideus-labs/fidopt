@@ -162,16 +162,21 @@ that name: a method is named as `konfai-apps` names its app.
 ## Quick start
 
 ```bash
+# fidopt brings torch with CUDA (about 6 GB); on a machine without a GPU, install the CPU build first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install fidopt
-# KonfAI and konfai-apps, which run every app, in their own venv
+# KonfAI and konfai-apps, which run every app, in their own venv (about 1.5 GB, its own torch;
+# TORCH_INDEX=https://download.pytorch.org/whl/cpu before it without a GPU)
 fidopt setup
 # the datasets, and a leaderboard with the published rows
 fidopt datasets --task registration
 fidopt table L2R_ThoraxCBCT
 # a method on images of yours
 konfai-apps infer fideus-labs/fidopt-registration:ConvexAdam_MIND -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0
-# the corpus, built from the original datasets (docs/add-dataset.md), checked against its checksums
-export FIDOPT_DATA=/path/to/corpus
+# a dataset's test cases, as the corpus repository keeps them built, checked against their checksums
+hf download fideus-labs/fidopt --repo-type dataset --include "L2R_ThoraxCBCT/test/*" --local-dir corpus
+export FIDOPT_DATA=$PWD/corpus-test && mkdir -p $FIDOPT_DATA
+ln -s "$PWD/corpus/L2R_ThoraxCBCT/test" "$FIDOPT_DATA/L2R_ThoraxCBCT"
 fidopt verify L2R_ThoraxCBCT
 # the same app on every test pair, scored as the boards' line; then its leaderboard, your rows among the published ones
 fidopt run fideus-labs/fidopt-registration:ConvexAdam_MIND L2R_ThoraxCBCT

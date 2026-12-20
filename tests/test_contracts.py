@@ -610,6 +610,7 @@ def test_a_configuration_that_failed_on_every_case_is_shown_failed_and_placed_la
     monkeypatch.setattr(tables, "descriptor", tune.descriptor)
     monkeypatch.setattr(tune.tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {k: {c: r for c, r in v.items() if c in cases} for k, v in rows.items()})
     monkeypatch.setattr(runner, "applies", lambda method, dataset: True)
+    monkeypatch.setattr(runner, "refusal", lambda method, dataset: None)
     monkeypatch.setattr(runner, "run", lambda *given, **named: None)
     printed = io.StringIO()
     # the whole environment, taken back: tune.tune sets FIDOPT_DATA and FIDOPT_RESULTS and clears FIDOPT_SET
@@ -629,9 +630,10 @@ def test_tuning_leaves_out_what_cannot_run_and_says_so(monkeypatch, tmp_path):
     monkeypatch.setattr(tune, "pairs_of", {"flat": ["p"], "empty": [], "good": ["p"]}.__getitem__)
     monkeypatch.setattr(tune, "board", lambda dataset, tries, pairs: {label: {"rank": 1.0, "dice": 0.5} for label in tries})
     monkeypatch.setattr(tune, "descriptor", lambda dataset: {})
-    applied = []  # an app of a try's own folder is looked for there: FIDOPT_APPS is set before applies() reads it
-    monkeypatch.setattr(runner, "applies", lambda method, dataset: applied.append((method, os.environ.get("FIDOPT_APPS")))
-                        or method == "identity" or dataset == "good")
+    applied = []  # an app of a try's own folder is looked for there: FIDOPT_APPS is set before refusal() reads it
+    monkeypatch.setattr(runner, "applies", lambda method, dataset: method == "identity" or dataset == "good")
+    monkeypatch.setattr(runner, "refusal", lambda method, dataset: applied.append((method, os.environ.get("FIDOPT_APPS")))
+                        or (None if method == "identity" or dataset == "good" else "it takes ct"))
     monkeypatch.setattr(runner, "described", lambda method: method != "identity")
     monkeypatch.setattr(runner, "method_info", lambda method: {"protocols": ["box"]} if method == "prompted" else {})
     monkeypatch.setattr(runner, "run", lambda method, dataset, *rest, **given: seen.append((method, dataset, os.environ.get("FIDOPT_SET"))))
@@ -1283,9 +1285,9 @@ def test_a_case_scout_has_not_inspected_is_run_again(tmp_path):
     ran = []
     fake = types.SimpleNamespace(output="DVF.nii.gz", produce=lambda method, case, *rest: ran.append(case.name) or ({"error": "x"}, None))
     with mock.patch.dict(os.environ, FIDOPT_RESULTS=str(tmp_path), FIDOPT_WORK=str(tmp_path)), \
-            mock.patch.object(run, "applies", lambda *a: True), mock.patch.object(run, "descriptor", lambda d: {}), \
+            mock.patch.object(run, "refusal", lambda *a: None), mock.patch.object(run, "descriptor", lambda d: {}), \
             mock.patch.object(tasks, "of", lambda info: fake), mock.patch.object(run, "built", lambda case: "b"), \
-            mock.patch.object(run, "cases", lambda d, names: [Case("X", name, tmp_path / "X" / name) for name in names]):
+            mock.patch.object(run, "present", lambda d, names: [Case("X", name, tmp_path / "X" / name) for name in names]):
         os.environ.pop("FIDOPT_RESULT_IMAGES", None)
         rows = tmp_path / "box" / "m" / "X.json"
         rows.parent.mkdir(parents=True)
@@ -1307,9 +1309,9 @@ def test_a_run_interrupted_resumes_only_what_this_method_computed(tmp_path):
     ran = []
     fake = types.SimpleNamespace(output="DVF.nii.gz", produce=lambda method, case, *rest: ran.append(case.name) or ({"error": "x"}, None))
     with mock.patch.dict(os.environ, FIDOPT_RESULTS=str(tmp_path), FIDOPT_WORK=str(tmp_path)), \
-            mock.patch.object(run, "applies", lambda *a: True), mock.patch.object(run, "descriptor", lambda d: {}), \
+            mock.patch.object(run, "refusal", lambda *a: None), mock.patch.object(run, "descriptor", lambda d: {}), \
             mock.patch.object(tasks, "of", lambda info: fake), mock.patch.object(run, "built", lambda case: "b"), \
-            mock.patch.object(run, "cases", lambda d, names: [Case("X", name, tmp_path / "X" / name) for name in names]):
+            mock.patch.object(run, "present", lambda d, names: [Case("X", name, tmp_path / "X" / name) for name in names]):
         kept = tmp_path / "fidopt-runs" / run.work_folder("box", "m", "X", {})
         for name, defined in (("same", {}), ("other", {"version": "1"})):  # "other": of the method as it was before
             (kept / name).mkdir(parents=True)
@@ -1328,9 +1330,9 @@ def test_a_new_truth_runs_the_cases_it_changed_and_carries_the_others(tmp_path):
     info = {"truth": {"versions": [{"id": "A"}, {"id": "B"}]}}
     folder = str(tmp_path)
     with mock.patch.dict(os.environ, FIDOPT_RESULTS=folder, FIDOPT_WORK=folder), \
-            mock.patch.object(run, "applies", lambda *a: True), mock.patch.object(run, "descriptor", lambda d: info), \
+            mock.patch.object(run, "refusal", lambda *a: None), mock.patch.object(run, "descriptor", lambda d: info), \
             mock.patch.object(tasks, "of", lambda info: fake), mock.patch.object(run, "built", lambda case: f"{case.name}-now"), \
-            mock.patch.object(run, "cases", lambda d, names: [Case("X", name, tmp_path / "X" / name) for name in names]):
+            mock.patch.object(run, "present", lambda d, names: [Case("X", name, tmp_path / "X" / name) for name in names]):
         os.environ.pop("FIDOPT_RESULT_IMAGES", None)
         rows = tmp_path / "box" / "m" / "X.json"
         rows.parent.mkdir(parents=True)
@@ -1418,7 +1420,7 @@ def test_a_method_under_a_licence_that_is_not_open_is_ranked_and_marked(monkeypa
     monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
     monkeypatch.setattr(run, "method_info", lambda method: {"licence": "MIT" if method in ("open", "other") else "CC-BY-NC-4.0",
                                                             **({"tier": 2} if method == "tuned" else {})})
-    monkeypatch.setattr(run, "applies", lambda method, dataset: True)
+    monkeypatch.setattr(run, "refusal", lambda method, dataset: None)
     methods_in(monkeypatch, tmp_path)
     for name in ("open", "closed", "other", "tuned"):
         (tmp_path / name).mkdir()
@@ -1514,7 +1516,7 @@ def test_a_synthesis_board_without_its_floor_ranks_nothing(monkeypatch):
     monkeypatch.setattr(tables, "line", lambda dataset, method, rows, cases=None, protocol=None: {"cases": 2, "of": 2, "mae": rows})
     lines = {("m", "x"): 900.0, ("n", "x"): 950.0}
     monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else dict(lines))
-    monkeypatch.setattr(run, "applies", lambda method, dataset: True)
+    monkeypatch.setattr(run, "refusal", lambda method, dataset: None)
     assert [k[0] for k, v in tables.board("S") if "rank" not in v] == ["m", "n"]
     monkeypatch.setattr(tables, "line", lambda dataset, method, rows, cases=None, protocol=None: {"cases": 1 if method == "identity" else 2, "of": 2, "mae": rows})
     lines[("identity", "none")] = 300.0
@@ -2413,3 +2415,68 @@ def test_a_licence_links_its_legal_code_and_says_what_its_terms_ask():
     with mock.patch.object(lint, "descriptor", lambda name: info):
         text = lint.licence("x")
     assert "same licence" in text and "Cancer Imaging Archive" in text
+
+
+def test_a_refusal_says_its_reason(monkeypatch):
+    """A method is refused a dataset with the rule it fails, its training data first among them: the reason a run,
+    a tuning and a check give."""
+    from fidopt import run
+    monkeypatch.setattr(run, "method_info", {"seen": {"task": "segmentation", "trained_on": ["D"]}, "ct": {"task": "segmentation", "modalities": ["ct"]}}.__getitem__)
+    monkeypatch.setattr(run, "descriptor", lambda d: {"task": "segmentation", "modalities": ["mr"], "anatomy": "abdomen"})
+    assert "trained on D" in run.refusal("seen", "D") and run.refusal("seen", "E") is None
+    assert run.refusal("ct", "D") == "it takes ct and D holds mr" and not run.applies("ct", "D")
+
+
+def test_a_case_not_built_is_refused_before_a_method_runs(monkeypatch, tmp_path):
+    """A case asked for that is not under FIDOPT_DATA is refused, saying whether it is no case of the dataset, a
+    development case fidopt get builds, or a test case the corpus repository keeps built."""
+    import pytest
+    from fidopt import corpus
+    (tmp_path / "D" / "t1").mkdir(parents=True)
+    monkeypatch.setenv("FIDOPT_DATA", str(tmp_path))
+    monkeypatch.setattr(corpus, "descriptor", lambda d: {"cases": ["t1", "t2"], "development": ["d1"]})
+    assert [c.name for c in corpus.present("D", ["t1"])] == ["t1"]
+    for names, said in ((["t2"], "corpus repository"), (["d1"], "fidopt get D"), (["nope"], "no such case")):
+        with pytest.raises(SystemExit, match=said):
+            corpus.present("D", names)
+
+
+def test_a_build_without_its_source_leaves_the_case_as_it_was(monkeypatch, tmp_path):
+    """A --from that lacks a case is refused before any case is touched; a case is replaced only once built whole."""
+    import pytest
+    from fidopt import build
+    case = tmp_path / "data" / "D" / "c1"
+    case.mkdir(parents=True)
+    (case / "image.nii.gz").write_text("kept")
+    monkeypatch.setenv("FIDOPT_DATA", str(tmp_path / "data"))
+    monkeypatch.setattr(build, "descriptor", lambda d: {"cases": ["c1"], "source": {"layout": {}}, "task": "segmentation"})
+    with pytest.raises(SystemExit, match="holds no folder for c1"):
+        build.build("D", tmp_path / "missing", None, record=False)
+    monkeypatch.setattr(build, "build_case", lambda layout, source, destination: (_ for _ in ()).throw(RuntimeError("stopped")))
+    (tmp_path / "source" / "c1").mkdir(parents=True)
+    with pytest.raises(RuntimeError):
+        build.build("D", tmp_path / "source", None, record=False, nifti=True)
+    assert (case / "image.nii.gz").read_text() == "kept"
+
+
+def test_the_hubs_copy_of_a_dataset_is_never_written(monkeypatch, tmp_path):
+    """A dataset read from the hub (the cache) is refused to a command that writes its folder; a local copy is not."""
+    import pytest
+    from fidopt import corpus
+    hub, local = tmp_path / "hub" / "D", tmp_path / "local" / "E"
+    for here in (hub, local):
+        here.mkdir(parents=True)
+    monkeypatch.setattr(corpus, "folder", {"D": hub, "E": local}.__getitem__)
+    monkeypatch.setitem(corpus._FETCHED, hub.parent, "rev")
+    with pytest.raises(SystemExit, match="read from the hub"):
+        corpus.writable("D")
+    assert corpus.writable("E") == local
+
+
+def test_a_failure_is_said_by_its_first_exception(tmp_path):
+    """The reason of a run that returned nothing: the log's first exception, the cause a wrapper's own error follows."""
+    from fidopt import run
+    log = tmp_path / "out.log"
+    log.write_text("loading\nModuleNotFoundError: No module named 'fire'\nTraceback\nsubprocess.CalledProcessError: exit 1\n")
+    assert run._failed({}, 1, log, 10, "segmentation", "SEG")[0]["error"] == \
+        "ModuleNotFoundError: No module named 'fire' | subprocess.CalledProcessError: exit 1"

@@ -159,7 +159,7 @@ def arguments() -> argparse.ArgumentParser:
                           help="bring the development cases up to N on this machine (build: with --dev), the test cases left as they are")
     sampling.add_argument("--train", action="store_true",
                           help="the cases a method may train on instead, into $FIDOPT_TRAIN: neither test, development, held out nor in --avoid")
-    sampling.add_argument("--avoid", type=Path, metavar="FILE",
+    sampling.add_argument("--avoid", type=existing, metavar="FILE",
                           help="the cases that share a subject with a test or development case, one a line: required by --train")
     sampling.add_argument("--skip-shared", action="store_true",
                           help="with --count or --train: leave out the cases that share a subject with a test case, which are "
@@ -171,7 +171,7 @@ def arguments() -> argparse.ArgumentParser:
 
     p = commands.add_parser("build", help="Build a dataset's cases of the corpus from a prepared folder.", parents=[sampling])
     p.add_argument("dataset", **DATASET)
-    p.add_argument("--from", dest="source", type=Path, required=True, help="the folder that holds one folder per case")
+    p.add_argument("--from", dest="source", type=existing, required=True, help="the folder that holds one folder per case")
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
     p.add_argument("--record", action="store_true", help="write the dataset's checksums into the repository")
     p.add_argument("--dev", action="store_true", help="the dataset's development pairs instead, into $FIDOPT_DEV")
@@ -179,10 +179,10 @@ def arguments() -> argparse.ArgumentParser:
 
     p = commands.add_parser("draw", help="Draw a dataset's test cases with its descriptor's seed, and write them into it.")
     p.add_argument("dataset", **DATASET)
-    p.add_argument("--from", dest="source", type=Path, required=True, help="the folder that holds one folder per case")
+    p.add_argument("--from", dest="source", type=existing, required=True, help="the folder that holds one folder per case")
     p.add_argument("--development", type=int, metavar="N",
                    help="bring the development cases up to N instead, leaving the test cases as they are")
-    p.add_argument("--avoid", type=Path, metavar="FILE",
+    p.add_argument("--avoid", type=existing, metavar="FILE",
                    help="with --development: cases that may not become development, one a line (a test patient's other scans)")
 
     p = commands.add_parser("truth", help="Add a version to a dataset's truth, as the corpus publishes a new state of it (a UUIDv7).")
@@ -223,7 +223,7 @@ def arguments() -> argparse.ArgumentParser:
     p = commands.add_parser("score", help="Score results computed elsewhere, one file a case: accuracy only, results/submitted/.")
     p.add_argument("name", help="the name of the method on the boards")
     p.add_argument("dataset", **DATASET)
-    p.add_argument("--outputs", dest="fields", type=Path, required=True,
+    p.add_argument("--outputs", dest="fields", type=existing, required=True,
                    help="the folder that holds one <case>.nii.gz a case: a field in mm, a label map in the dataset's "
                         "label ids, or a synthetic image; every case is scored again")
     p.add_argument("--voxels", action="store_true",
@@ -232,8 +232,9 @@ def arguments() -> argparse.ArgumentParser:
                    help="the development cases in $FIDOPT_DEV instead, scored apart from the benchmark's rows, then their board")
 
 
-    commands.add_parser("setup", help="Install KonfAI and konfai-apps, which run every method's app, in their own venv beside "
-                        "fidopt (TORCH_INDEX=https://download.pytorch.org/whl/cpu on a machine without a GPU).")
+    setup = ("Install KonfAI and konfai-apps, which run every method's app, in their own venv beside fidopt (about 1.5 GB, "
+             "with its own torch). On a machine without a GPU, set TORCH_INDEX=https://download.pytorch.org/whl/cpu first.")
+    commands.add_parser("setup", help=setup, description=setup)
 
     p = commands.add_parser("check", help="Check a method: its licence, the training data it declares, its field convention on a synthetic pair, or its result on a case.")
     p.add_argument("method", help="a KonfAI app, <repository>[@<revision>]:<App>[#<preset>]")
@@ -242,7 +243,7 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
 
     p = commands.add_parser("tune", help="Compare configurations on a family's development pairs.", parents=[scouting])
-    p.add_argument("tries", type=Path, help='a JSON file: {"label": {"method": ..., "set": ["NAME=VALUE"], "apps": ...}}')
+    p.add_argument("tries", type=existing, help='a JSON file: {"label": {"method": ..., "set": ["NAME=VALUE"], "apps": ...}}')
     p.add_argument("--family", required=True, help="a family (``family`` in the descriptors)")
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--timeout", type=float, default=1800, help="seconds a pair may take (default: 1800)")
@@ -268,9 +269,16 @@ def arguments() -> argparse.ArgumentParser:
 
     p = commands.add_parser("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus repository of each licence (corrections.py).")
     p.add_argument("--apply", nargs=2, metavar=("PR", "FILE"), help="a pull request's retouch or mask as an image on its case's grid")
-    p.add_argument("--truth", type=Path, help="with --apply: the reference a retouch goes into, when its report names none")
+    p.add_argument("--truth", type=existing, help="with --apply: the reference a retouch goes into, when its report names none")
 
     return parser
+
+
+def existing(text: str) -> Path:
+    """A file or folder the command reads: one that is not there is refused with the arguments, not by a traceback."""
+    if not (path := Path(text)).exists():
+        raise argparse.ArgumentTypeError(f"{path}: no such file or folder")
+    return path
 
 
 def main() -> None:
@@ -333,14 +341,14 @@ def main() -> None:
         from .tune import tune
         tune(json.loads(a.tries.read_text()), a.family, a.gpu, a.timeout, scout)
     elif a.command == "draw":
-        from .corpus import descriptor, development, draw, folder
+        from .corpus import descriptor, development, draw, writable
         info, pool = descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]
         key = "development" if a.development else "cases"
         avoid = a.avoid.read_text().split() if a.avoid else []
         info[key] = development(a.dataset, pool, a.development, avoid) if a.development else draw(a.dataset, pool)
         if a.development and len(info[key]) < a.development:
             print(f"{a.dataset}: {len(info[key])} development cases, all the pool gives besides the test cases", file=sys.stderr)
-        (folder(a.dataset) / "dataset.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
+        (writable(a.dataset) / "dataset.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
         print(*info[key], sep="\n")
     elif a.command == "truth":
         from .truth import add
@@ -388,7 +396,7 @@ def main() -> None:
             tables.show(a.dataset, dev=True)
     elif a.command == "table":
         from . import tables
-        from .corpus import descriptor
+        from .corpus import descriptor, tracks
         if a.dev:
             from .site import finite
             from .tune import development
@@ -407,6 +415,8 @@ def main() -> None:
         names = a.dataset or [d for d in datasets() if tables.scored(d)]
         if a.parity:
             sys.exit(0 if all([tables.parity(d) for d in names if "official" in descriptor(d)]) else 1)
+        if a.track and a.track not in tracks():
+            sys.exit(f"no track {a.track}: {', '.join(sorted(tracks()))}")
         if a.json:
             from .site import finite
             boards = {name: [{"method": method, **line} for method, line in tables.track(name, a.research)]
@@ -504,6 +514,8 @@ def main() -> None:
                 server.serve_forever()
     elif a.command == "corrections":
         from . import corrections
+        if a.truth and not a.apply:
+            sys.exit("--truth goes with --apply PR FILE")
         if a.apply and not a.apply[0].isdigit():
             sys.exit(f"a pull request is its number: not {a.apply[0]}")
         if a.apply:

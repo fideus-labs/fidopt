@@ -82,7 +82,7 @@ def covered(method: str, dataset: str) -> set[str] | None:
     return {labels[str(k)] for k, ids in found.items() if ids}
 
 
-def _on_own(row: dict, own: set[str]) -> dict:
+def on_own(row: dict, own: set[str]) -> dict:
     """A segmentation row scored on the structures its method writes (and any it wrote where the truth has none): the
     dataset's others are left out, not counted at 0; one it writes but missed on this case still counts 0."""
     if "per_structure" not in row:
@@ -109,7 +109,7 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
     out = {"cases": sum(c in rows for c in cases) - sum(c not in zero for c in failed), "of": len(cases), "failed": len(failed)}
     own = covered(method, dataset) if kind == "segmentation" and not protocol else None
     if own is not None:  # a method that writes part of the dataset's structures is scored on those, its coverage shown
-        rows = {c: _on_own(r, own) for c, r in rows.items()}
+        rows = {c: on_own(r, own) for c, r in rows.items()}
         out["coverage"] = [len(own), len(set(descriptor(dataset)["truth"]["labels"].values()))]
     out["date"] = max((r.get("date", "") for r in rows.values()), default="")
     left_out = {m for n in notes(method, dataset) for m in n.get("exclude", [])}
@@ -311,13 +311,16 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
           + ("" if info.get("aligned", True) else "; aligned by the corpus" + (f", {truth} from the truth" if truth else ""))
           + (f"; from prompts, {protocol}" if protocol else "") + ")")
     w, wm = (max([len(header), *(len(key[i]) for key, _ in lines)]) + 2 for i, header in enumerate(("method", "machine")))
+    names = {m: METRICS[m][0].replace("mm", unit) for m in columns}
+    width = {m: max(10, len(name) + 2) for m, name in names.items()}  # a long name keeps its space from the one before
+    folding = any("folds" in v for _, v in lines)  # a registration's: a segmentation or a synthesis has none
     print(f"{'method':{w}s}{'machine':{wm}s}{'cases':>7s}{'failed':>7s}{'rank':>6s}"
-          + "".join(f"{METRICS[m][0].replace('mm', unit):>10s}" for m in columns) + f"{'folds %':>9s}{'seconds':>9s}{'RAM GB':>8s}{'GPU GB':>8s}")
+          + "".join(f"{names[m]:>{width[m]}s}" for m in columns) + (f"{'folds %':>9s}" if folding else "") + f"{'seconds':>9s}{'RAM GB':>8s}{'GPU GB':>8s}")
     for (method, machine), v in lines:
-        cells = "".join(f"{v[m]:10.4f}" if m in v else f"{'':>10s}" for m in columns)
+        cells = "".join(f"{v[m]:{width[m]}.4f}" if m in v else f"{'':>{width[m]}s}" for m in columns)
         rank = f"{v['rank']:6.1f}" if "rank" in v else f"{'':>6s}"
         rank += "=" if v.get("tied") else " "  # not told apart from the line above
-        folds = f"{100 * v['folds']:9.3f}" if "folds" in v else f"{'':>9s}"
+        folds = "" if not folding else f"{100 * v['folds']:9.3f}" if "folds" in v else f"{'':>9s}"
         seconds = f"{v['seconds']:9.0f}" if "seconds" in v else f"{'':>9s}"
         memory = "".join(f"{v[k] / 1024:8.1f}" if v.get(k) else f"{'':>8s}" for k in ("ram_mb", "vram_mb"))
         print(f"{method:{w}s}{machine:{wm}s}{v['cases']:>4d}/{v['of']:<2d}{v['failed']:>7d}{rank}{cells}{folds}{seconds}{memory}")

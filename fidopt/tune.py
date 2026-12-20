@@ -141,7 +141,7 @@ def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float, scout=None
     """The configurations on the family's development pairs, ranked; with ``scout`` (the options scout.config made) each
     one's outputs are also inspected by KonfAI Scout, the reports beside its rows (scout.py)."""
     from .prompted import protocols
-    from .run import applies, described, run  # the scorer's heavy imports, only when something runs
+    from .run import applies, described, refusal, run  # the scorer's heavy imports, only when something runs
     try:
         for label, configuration in tries.items():  # refused before any run, each read with its own apps
             _configure(configuration)
@@ -166,8 +166,8 @@ def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float, scout=None
         ran = {}
         for label, configuration in tries.items():
             _configure(configuration)  # before applies(): the method may be an app of its own folder
-            if not applies(configuration["method"], dataset):
-                skipped.append({"dataset": dataset, "label": label, "why": f"{configuration['method']} does not apply"})
+            if why := refusal(configuration["method"], dataset):
+                skipped.append({"dataset": dataset, "label": label, "why": f"{configuration['method']} does not apply: {why}"})
                 continue
             run(configuration["method"], dataset, pairs, gpu, label, timeout, scout=scout)
             ran[label] = configuration

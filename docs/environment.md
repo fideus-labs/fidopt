@@ -14,7 +14,7 @@
 | `FIDOPT_APPS` | a folder of apps (`<App>/app.json`, a method being added or changed), run instead of the published app of the same name |
 | `FIDOPT_WARP_SECRET` | the maintainers' secret a test case's known warp is drawn with (`fidopt build`): without it, the test cases of a dataset with a known warp are not built, they come built from Hugging Face |
 | `FIDOPT_RESULT_IMAGES` | a folder `fidopt run` writes each result's image into, for the site's viewer |
-| `HF_TOKEN` | your Hugging Face token, where an account is needed: `fidopt corrections`, `fidopt publish` |
+| `HF_TOKEN` | your Hugging Face token, where an account is needed: `fidopt publish`; `fidopt corrections` reads without one |
 
 ## The tools fidopt calls
 

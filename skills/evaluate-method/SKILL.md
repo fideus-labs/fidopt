@@ -103,7 +103,7 @@ field, a label map in the dataset's label ids or a synthetic image, on the case'
 elsewhere", `docs/evaluate.md`). Its rows go to
 `$FIDOPT_DEV/results/<machine>/`, never among the benchmark's; `--machine <label>` keeps a version as a line of its
 own. To compare settings on one dataset, give each one a preset in `app.json` and run them all; over a family of
-registration datasets (`"family"` in their descriptors), `fidopt tune tries.json --family <family>` runs each setting and
+datasets (`"family"` in their descriptors), `fidopt tune tries.json --family <family>` runs each setting and
 ranks them, an app taking each pair as `--set`; `tries.json` names them, `{"default": {"method": "<method>"}, "fast":
 {"method": "<method>", "set": ["iterations=50"]}}`; an app of your own folder runs from `FIDOPT_APPS`, or from a try's
 `"apps"`.

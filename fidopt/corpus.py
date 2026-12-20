@@ -157,6 +157,15 @@ def folder(dataset: str) -> Path:
     return here
 
 
+def writable(dataset: str) -> Path:
+    """The folder of the dataset to change: a local copy (FIDOPT_DATASETS) only. The hub's copy is the cache's, whose
+    files a write would change for every later command, unseen: it is refused."""
+    if (here := folder(dataset)).parent in _FETCHED:
+        raise SystemExit(f"{dataset} is read from the hub here: copy {here} into a folder of FIDOPT_DATASETS to change it "
+                         "(docs/add-dataset.md), then open its pull request")
+    return here
+
+
 @functools.cache
 def tool(name: str):
     """A module the prepare scripts share, the maintainers' (tools/<name>.py at the root of a corpus repository)."""
@@ -520,6 +529,19 @@ def builds(dataset: str, names) -> dict[str, str | None]:
         mine = next((m for s in sums if (m := sorted((k, v) for k, v in s.items() if k.startswith(f"{pair}/")))), None)
         out[name] = hashlib.sha256(json.dumps(mine).encode()).hexdigest()[:16] if mine else None
     return out
+
+
+def present(dataset: str, names: list[str] | None = None) -> list[Case]:
+    """The cases asked for, as ``cases`` gives them, each built under FIDOPT_DATA: a case that is not is refused before
+    a method runs, which would only fail on it."""
+    info, found = descriptor(dataset), cases(dataset, names)
+    if absent := [c.name for c in found if not c.folder.is_dir()]:
+        known = set(info["cases"]) | set(info.get("development", []))
+        raise SystemExit(f"{', '.join(absent[:5])}{' …' if len(absent) > 5 else ''} not built in {root() / dataset}: "
+                         + (f"{dataset} has no such case (fidopt datasets --json lists its test and development cases)" if set(absent) - known else
+                            f"fidopt get {dataset} builds the development cases (run them with --dev)" if set(absent) <= set(info.get("development", [])) else
+                            f"the test cases come built from the corpus repository (docs/evaluate.md); fidopt verify {dataset} checks them"))
+    return found
 
 
 def cases(dataset: str, names: list[str] | None = None) -> list[Case]:

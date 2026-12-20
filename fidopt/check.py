@@ -14,6 +14,7 @@ of the corpus, where only the field as written may beat the zero field.
 """
 import dataclasses
 import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -24,7 +25,7 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
 from . import evaluation, fields, prompted, store
-from .corpus import Case, cases, method_licences, restricted_licence, task
+from .corpus import Case, descriptor, method_licences, present, restricted_licence, slug, task
 from .run import command, method_info, register, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
@@ -126,6 +127,16 @@ def check(method: str, gpu: str = "", dimension: int | None = None) -> bool:
     return passed
 
 
+def kept_log(tmp: str, method: str) -> str:
+    """The log of a run that failed, kept out of the check's temporary folder: where it is, to read in full."""
+    if not (log := Path(tmp) / "out.log").exists():
+        return ""
+    kept = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())) / "fidopt-logs" / f"check__{slug(method)}.log"
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(log, kept)
+    return f"\nits log: {kept}"
+
+
 def check_segmentation_on(method: str, case: Case, gpu: str = "") -> bool:
     """The method's map on a case of the corpus, scored structure by structure: it must produce at least one of the
     structures the dataset names, and beat the empty map (Dice 0) on what it produces."""
@@ -134,7 +145,7 @@ def check_segmentation_on(method: str, case: Case, gpu: str = "") -> bool:
         os.mkdir(f"{tmp}/out")
         cost, prediction = segment(method, case, Path(tmp) / "out", gpu or "cpu", 3600)
         if prediction is None:
-            print(f"{method} gave no segmentation: {cost['error']}")
+            print(f"{method} gave no segmentation: {cost['error']}{kept_log(tmp, method)}")
             return False
         sitk.WriteImage(prediction, f"{tmp}/SEG.nii.gz")
         row = evaluation.evaluate(case.dataset, {case: Path(tmp) / "SEG.nii.gz"}, gpu or "cpu")[0][case.name]
@@ -155,7 +166,7 @@ def check_synthesis_on(method: str, case: Case, gpu: str = "") -> bool:
         os.mkdir(f"{tmp}/out")
         cost, synthetic = synthesize(method, case, Path(tmp) / "out", gpu or "cpu", 3600)
         if synthetic is None:
-            print(f"{method} gave no synthetic image: {cost['error']}")
+            print(f"{method} gave no synthetic image: {cost['error']}{kept_log(tmp, method)}")
             return False
         target = store.read(case.target)
         inside = store.read(case.mask) if case.mask else sitk.OtsuThreshold(fields.grey(target), 0, 1)
@@ -198,7 +209,14 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "") -> bool:
     """The method's field on a case of the corpus, scored as written and under wrong readings of it, by the benchmark's
     own evaluation, the readings as so many cases of one run: the field as written must score best, and better than
     no registration (label Dice, or the landmark error without labels)."""
-    case = cases(dataset, [name])[0]
+    from .run import refusal
+    from .tune import development
+    if why := refusal(method, dataset):  # as a run would refuse it
+        print(f"{method} is not checked on {dataset}: {why}")
+        return False
+    if name in descriptor(dataset).get("development", []):  # a development case is where fidopt get builds it
+        os.environ["FIDOPT_DATA"] = str(development())
+    case = present(dataset, [name])[0]
     kind = task(method_info(method))
     licence(method)  # the licence first, as on a synthetic pair; a method shown apart is checked all the same
     if prompted.protocols(method):
@@ -211,7 +229,7 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "") -> bool:
         os.mkdir(f"{tmp}/out")
         cost, field = register(method, case, Path(tmp) / "out", gpu or "cpu", 3600)
         if field is None:
-            print(f"{method} gave no field: {cost['error']}")
+            print(f"{method} gave no field: {cost['error']}{kept_log(tmp, method)}")
             return False
         u = sitk.GetArrayFromImage(field)
         readings = {"as written": u, "negated": -u, "components reversed": u[..., ::-1], "negated and reversed": -u[..., ::-1],
