@@ -66,6 +66,12 @@ the truth: such a method is "prompted" and does not enter the boards).
    and hold one to the other with `konfai-apps compare` (`konfai-port`, "Prove it"): the same field, the same label map, the same synthetic image, or within what the
    authors' code changes from one run to the next (run it twice to know). The numbers go in the app's `REPORT.md`. An
    app that does not agree is not brought: find the stage that differs first.
+   **Before and after.** On the same cases, measure the authors' code and the app the same way: the same machine, the
+   GPU to itself, one warm-up run each, then the timed runs back to back, each command under the same measure
+   (`/usr/bin/time -v` for the wall time and the peak RAM, `nvidia-smi --query-gpu=memory.used --format=csv -lms 100`
+   for the peak VRAM). The table goes in `REPORT.md`: seconds a case, peak RAM, peak VRAM, before (the authors' code)
+   and after (the app), with the machine and its GPU. It does not decide admission, agreement does; an app slower or
+   heavier than the authors' code says why, and where the engine could close the gap.
 6. **Run** the test cases of every dataset it applies to, with rows in a scratch folder (`FIDOPT_RESULTS`), on a
    named machine (`--machine`), each job in a memory scope (`systemd-run --user --scope -p MemoryMax=40G`), GPU jobs
    one at a time under `flock /var/tmp/impact-reg-audit/gpu.lock`. Hand the rows to the corpus part with their path,
