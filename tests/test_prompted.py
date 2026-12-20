@@ -220,6 +220,8 @@ def test_a_session_reads_the_points_in_the_contracts_order(stand_in, protocol, m
         assert "error" not in rows[reading] and "step_errors" not in rows[reading], rows[reading]
         assert rows[reading]["targets"] == 2 and len(rows[reading]["dice_steps"]) == prompted.CORRECTIONS + 1
         assert (work / "SEG.nii.gz").exists() and not list(work.glob("step*.nii"))
+        shown = sitk.GetArrayFromImage(sitk.ReadImage(str(work / "SEG.nii.gz")))  # the result image: the lesions' label
+        assert set(np.unique(shown)) == {0, 2}
         assert final.GetSize() == (64, 48, 24)
     right, wrong = rows["right"], rows["reversed"]
     assert right["dice"] > right["dice_first"] + 0.05  # the corrections help a method that reads them right

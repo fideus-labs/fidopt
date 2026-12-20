@@ -549,9 +549,9 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     if scout:  # a scored output is gone: a case Scout has not inspected (added since, or interrupted) is run again
         inspected = path.with_name(f"{dataset}.scout")
         done = {r["case"] for r in rows if r["case"] in done and ("error" in r or (inspected / r["case"].replace("/", "__") / "counts.json").exists())}
-    # the site shows every segmentation and synthesis it scores: a row made before its result image was is run again
-    if os.environ.get("FIDOPT_RESULT_IMAGES") and task is not TASKS["registration"] and not protocol and \
-            (imaged := previews.imaged(machine, method, dataset)) is not None:
+    # the site shows every segmentation and synthesis it scores, a protocol's too: a row without its result image is run again
+    if os.environ.get("FIDOPT_RESULT_IMAGES") and task is not TASKS["registration"] and \
+            (imaged := previews.imaged(machine, method, published.named(dataset, protocol))) is not None:
         whole = {case.name for case in wanted if not case.large}  # a large case keeps no result image
         done = {r["case"] for r in rows if r["case"] in done and ("error" in r or r["case"] not in whole or r["case"] in imaged)}
     scratch = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir()))
@@ -605,9 +605,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         rows = [r for r in rows if r["case"] != case.name] + [row]
         shown = {k: v for k, v in row.items() if k not in ("per_label", "labels", "spacing")}
         print(json.dumps({"method": method, "dataset": dataset, **shown}), flush=True)
-        try:  # the site's result image, where FIDOPT_RESULT_IMAGES names a folder; none yet for a protocol's
-            if not protocol:
-                previews.result(row, case, method, dataset, machine, kept / case.slug / task.output)
+        try:  # the site's result image, where FIDOPT_RESULT_IMAGES names a folder, a protocol's under its board's name
+            previews.result(row, case, method, published.named(dataset, protocol), machine, kept / case.slug / task.output)
         except Exception as error:  # an image for the site never costs the row
             print(f"no result image for {case.name}: {error}", flush=True)
     # a row of a case not rebuilt since holds for the current truth too (a new version rebuilds the cases it changes)

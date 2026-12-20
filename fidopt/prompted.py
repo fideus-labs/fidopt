@@ -457,10 +457,10 @@ def produce(method: str, case: Case, work: Path, gpu: str, timeout: float, proto
             keep(last, f"STEP{later}.mha")
     clicks = {p["id"]: len(p["clicks"]) for p in prompts}
     (work / "targets.json").write_text(json.dumps([{**t, "clicks": clicks[t["id"]]} for t in found]))
-    sitk.WriteImage(placed(last.astype(np.uint16)), str(work / "SEG.nii.gz"))
-    # the map a preview compares with the truth: each target at its structure's label, as the truth holds it
+    # the output, the site's result image: the last mask, each target at its structure's label, as the truth holds it
     label = {name: k for k, name in lesions(info).items()}
     shown = placed(np.array([0, *(label[t["structure"]] for t in found)], np.uint16)[last])
+    sitk.WriteImage(shown, str(work / "SEG.nii.gz"))
     if previous:
         previous.unlink(missing_ok=True)
     row = {"protocol": name, "targets": len(found),

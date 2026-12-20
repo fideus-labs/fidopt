@@ -19,7 +19,7 @@ UNITS = {"mm": "millimeter", "m": "meter", "µm": "micrometer", "nm": "nanometer
 
 def result(row: dict, case: Case, method: str, dataset: str, machine: str, output: Path) -> None:
     """The row's result image, <FIDOPT_RESULT_IMAGES>/<machine>/<method>/<dataset>/<case>/ (the method by its folder's
-    name, corpus.slug), when the row has no error:
+    name, corpus.slug; a prompted method's dataset by its board's name, published.named), when the row has no error:
     the field at most 128 samples a side (512 in 2D); a label map or a synthetic image whole, as a multiscale store like
     the corpus's, the viewer reading the level it needs."""
     root = os.environ.get("FIDOPT_RESULT_IMAGES")
@@ -30,14 +30,18 @@ def result(row: dict, case: Case, method: str, dataset: str, machine: str, outpu
     out.mkdir(parents=True)
     meta = {"method": method, "dataset": dataset, "case": case.name, "machine": machine,
             **{key: row[key] for key in ("built", "version", "fidopt", "date") if key in row}}
-    image = sitk.ReadImage(str(output))
-    if output.name.startswith("DVF"):
-        return displacements(image, store.geometry(case.fixed), out / "field.ome.zarr", meta,
-                             UNITS[descriptor(dataset).get("unit", "mm")])
-    import zarr
-    name = "labels.ome.zarr" if output.name.startswith("SEG") else "image.ome.zarr"
-    store.write(image, out / name)  # its pyramid: modes for a label map, means for an image
-    zarr.open_group(str(out / name), mode="r+").attrs.update({"fidopt": meta})
+    try:
+        image = sitk.ReadImage(str(output))
+        if output.name.startswith("DVF"):
+            return displacements(image, store.geometry(case.fixed), out / "field.ome.zarr", meta,
+                                 UNITS[descriptor(dataset).get("unit", "mm")])
+        import zarr
+        name = "labels.ome.zarr" if output.name.startswith("SEG") else "image.ome.zarr"
+        store.write(image, out / name)  # its pyramid: modes for a label map, means for an image
+        zarr.open_group(str(out / name), mode="r+").attrs.update({"fidopt": meta})
+    except BaseException:  # a folder half written would pass for the case's image (imaged): the case is run again
+        shutil.rmtree(out, ignore_errors=True)
+        raise
 
 
 def imaged(machine: str, method: str, dataset: str) -> set[str] | None:
