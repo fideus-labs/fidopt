@@ -11,7 +11,7 @@ command line, ``konfai-scout inspect``, in the same environment. fidopt itself i
 
 After the rows are scored, while the outputs are still on disk, each case goes to the inspection: what the method
 read, then what it wrote. Its truth goes with it (``--gt``, and its mask) only for a development case: one of its
-dataset's development pairs (``tune.pairs_of``), or any case read from $FIDOPT_DEV, never one of the dataset's test
+dataset's development cases (``corpus.development_cases``), or any case of its development or train split, never one of the dataset's test
 cases. A test case is inspected on its images and the method's output alone. Scout judges blind (its default), the
 model told neither the case's name nor the method. Each report lands under
 ``results/<machine>/<method>/<dataset>.scout/<case>/`` (report.json, report.md, the evidence) with ``counts.json``,
@@ -30,9 +30,8 @@ from pathlib import Path
 
 import numpy as np
 
-from .corpus import Case, descriptor, results, root, slug, task
+from .corpus import Case, descriptor, development_cases, results, slug, task
 from .evaluation import _landmarks
-from .tune import pairs_of
 
 #: Scout's roles as ``konfai-apps inspect`` takes them: what the app read then what it wrote (-i, in this order), what
 #: its truth is read from (--gt), the region it is scored in (--mask).
@@ -88,12 +87,9 @@ def app_of(method: str) -> str | None:
 
 def developing(case: Case) -> bool:
     """Whether Scout may see the case's truth: a development case, never one of its dataset's test cases."""
-    info, dev = descriptor(case.dataset), os.environ.get("FIDOPT_DEV")
-    if case.name in info.get("cases", []):
+    if case.name in descriptor(case.dataset).get("cases", []):
         return False
-    if dev and root().resolve() == Path(dev).resolve():
-        return True
-    return case.name in (pairs_of(case.dataset) if dev else info.get("development", []))
+    return case.folder.parent.name in ("development", "train") or case.name in development_cases(case.dataset)
 
 
 def _points(path: Path, folder: Path, name: str) -> Path:

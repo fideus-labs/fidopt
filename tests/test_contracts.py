@@ -168,7 +168,7 @@ def test_a_start_far_from_the_truth_gives_way_to_the_truth_once(monkeypatch, tmp
         assert records["far"]["points"] == "landmarks" and records["far"]["start"] == 40 and records["far"]["truth"] == 0
         assert records["far"]["by"] == "elastix-rigid" and np.allclose(records["far"]["correction"], [1, 0, 0, 0, 1, 0, 0, 0, 1, *-off["far"]], atol=0.3)
         assert "correction" not in records["near"]
-        case = Path(folder) / "data" / "Start3D" / "far"
+        case = Path(folder) / "data" / "Start3D" / "test" / "far"
         assert np.allclose(*(np.loadtxt(case / "truth" / f"{side}_landmarks.csv", delimiter=",") for side in ("fixed", "moving")), atol=0.5)
         assert np.allclose(large.read(case / "moving.ome.zarr").GetOrigin(), fixed.GetOrigin(), atol=0.5)
         assert build.verify("Start3D")
@@ -379,13 +379,13 @@ def test_tuning_ranks_settings_on_development_pairs_only(monkeypatch):
 
 
 def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, tmp_path):
-    """fidopt run --dev runs the development cases of $FIDOPT_DEV and writes its rows under $FIDOPT_DEV/results, never
+    """fidopt run --dev runs the development cases, in $FIDOPT_DATA/<dataset>/development, and writes its rows under $FIDOPT_DATA/results, never
     among the benchmark's, running them again each time, whatever an interrupted run kept; fidopt table --dev ranks
     those rows alone. A dataset without development cases, or a test case asked for, is refused."""
     from fidopt import cli, site, tune  # noqa: F401  # imported before the corpus is patched: each binds it on import
     with contextlib.redirect_stdout(io.StringIO()) as out:
         root = tmp_path
-        repository, dev = root / "repository", root / "dev"
+        repository, dev = root / "repository", root / "data"
         (repository / "datasets" / "Reg").mkdir(parents=True)
         (repository / "apps" / "zero").mkdir(parents=True)  # a method that writes the zero field
         (repository / "apps" / "zero" / "app.json").write_text(json.dumps(manifest({"title": "z", "summary": "z", "device": "cpu"})))
@@ -407,7 +407,7 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         labels.CopyInformation(fixed)
         labels[4:10, 5:11, 6:12] = 1
         for name in ("d1", "d2"):
-            case = dev / "Reg" / name
+            case = dev / "Reg" / "development" / name
             (case / "truth").mkdir(parents=True)
             for image, path in ((fixed + 100, case / "fixed.nii.gz"), (fixed + 100, case / "moving.nii.gz"),
                                 (labels, case / "truth" / "fixed_labels.nii.gz"), (labels, case / "truth" / "moving_labels.nii.gz")):
@@ -415,10 +415,8 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         local_hub(monkeypatch, repository)
         scripted(monkeypatch, {"zero": script})
         monkeypatch.setattr(tables.published, "rows", lambda dataset, protocol=None: {})
-        monkeypatch.setenv("FIDOPT_DATA", str(root / "test"))
-        monkeypatch.setenv("FIDOPT_DEV", str(dev))
+        monkeypatch.setenv("FIDOPT_DATA", str(dev))
         monkeypatch.setenv("FIDOPT_WORK", str(root / "work"))
-        monkeypatch.setenv("FIDOPT_TRAIN", str(root / "train"))
         monkeypatch.setenv("FIDOPT_RESULTS", "")  # recorded before it is cleared: what fidopt run --dev sets there is taken back too
         monkeypatch.delenv("FIDOPT_RESULTS")
         monkeypatch.setattr(sys, "argv", ["fidopt", "run", "zero", "Reg", "--dev", "--machine", "m", "--gpu", "cpu"])
@@ -447,16 +445,16 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         # descriptor untouched, never a test case, and the next development run takes them in
         prepared, described = root / "prepared", (repository / "datasets" / "Reg" / "dataset.json").read_text()
         for name in ("t1", "d1", "d2", "e1", "e2", "e3", "f1", "f2"):
-            shutil.copytree(dev / "Reg" / "d1", prepared / name)
+            shutil.copytree(dev / "Reg" / "development" / "d1", prepared / name)
         layout = {"fixed": "fixed.nii.gz", "moving": "moving.nii.gz", "fixed_labels": "truth/fixed_labels.nii.gz",
                   "moving_labels": "truth/moving_labels.nii.gz"}
         (repository / "datasets" / "Reg" / "dataset.json").write_text(json.dumps({**json.loads(described), "source": {"layout": layout}}))
         described = (repository / "datasets" / "Reg" / "dataset.json").read_text()
         sys.argv = ["fidopt", "build", "Reg", "--from", str(prepared), "--dev", "--count", "4", "--nifti"]
         cli.main()
-        more = tune.pairs_of("Reg")
+        more = corpus.development_cases("Reg")
         assert more[:2] == ["d1", "d2"] and len(more) == 4 and set(more[2:]) < {"e1", "e2", "e3", "f1", "f2"}
-        assert all((dev / "Reg" / name / "fixed.nii.gz").exists() for name in more)
+        assert all((dev / "Reg" / "development" / name / "fixed.nii.gz").exists() for name in more)
         assert (repository / "datasets" / "Reg" / "dataset.json").read_text() == described
         sys.argv = ["fidopt", "run", "zero", "Reg", "--dev", "--machine", "m", "--gpu", "cpu"]
         cli.main()
@@ -482,17 +480,17 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         (repository / "datasets" / "Reg" / "dataset.json").write_text(json.dumps(fetched))
         sys.argv = ["fidopt", "get", "Reg", "--count", "5"]
         cli.main()
-        grown = tune.pairs_of("Reg")
-        assert grown[:4] == more and len(grown) == 5 and (dev / "Reg" / grown[4] / "fixed.ome.zarr").exists()
+        grown = corpus.development_cases("Reg")
+        assert grown[:4] == more and len(grown) == 5 and (dev / "Reg" / "development" / grown[4] / "fixed.ome.zarr").exists()
         sys.argv = ["fidopt", "build", "Reg", "--from", str(prepared), "--dev", "--count", "3", "--nifti"]
         cli.main()
-        assert tune.pairs_of("Reg") == grown  # brought up, never down
-        # the cases a method may train on: neither test, development nor named to avoid, into $FIDOPT_TRAIN
+        assert corpus.development_cases("Reg") == grown  # brought up, never down
+        # the cases a method may train on: neither test, development nor named to avoid, into Reg/train
         left = sorted({"e1", "e2", "e3", "f1", "f2"} - set(grown))
         (root / "avoid.txt").write_text(left[0] + "\n")
         sys.argv = ["fidopt", "get", "Reg", "--train", "--avoid", str(root / "avoid.txt")]
         cli.main()
-        assert sorted(p.name for p in (root / "train" / "Reg").iterdir() if p.is_dir()) == left[1:]
+        assert sorted(p.name for p in (dev / "Reg" / "train").iterdir() if p.is_dir()) == left[1:]
     board = json.loads(printed)
     assert sorted((line["method"], line["cases"], line["of"]) for line in board["Reg"]) == \
         [("elsewhere", 4, 4), ("identity", 4, 4), ("zero", 4, 4)]
@@ -507,11 +505,11 @@ def test_shared_subjects_name_the_test_cases_they_share():
 
 
 def test_skip_shared_leaves_out_a_shared_case_of_the_descriptors_development_cases(monkeypatch, tmp_path):
-    from fidopt import cli, tune
-    monkeypatch.setattr(tune, "pairs_of", lambda dataset: ["a", "b"])
+    from fidopt import cli
+    monkeypatch.setattr(corpus, "development_cases", lambda dataset: ["a", "b"])
     monkeypatch.setattr(corpus, "shared", lambda dataset, names: {n: "T/t" for n in names if n == "b"})
     warned = []
-    monkeypatch.setattr(tune, "warn_shared", lambda dataset, names: warned.append(names))
+    monkeypatch.setattr(corpus, "warn_shared", lambda dataset, names: warned.append(names))
     assert cli.chosen("x", tmp_path, None, False, None, True) == ["a"] and not warned
     assert cli.chosen("x", tmp_path, None, False, None, False) == ["a", "b"] and warned  # warned of, kept
 
@@ -605,7 +603,7 @@ def test_a_configuration_that_failed_on_every_case_is_shown_failed_and_placed_la
             ("m", "good"): {c: {"case": c, "dice": 0.7} for c in pairs}}
     spec = {"development": pairs, "cases": ["t1"]}
     monkeypatch.setattr(tune, "family", lambda name: ["x"])
-    monkeypatch.setattr(tune, "pairs_of", lambda dataset: pairs)
+    monkeypatch.setattr(tune, "development_cases", lambda dataset: pairs)
     monkeypatch.setattr(tune, "descriptor", lambda dataset: spec)
     monkeypatch.setattr(tables, "descriptor", tune.descriptor)
     monkeypatch.setattr(tune.tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {k: {c: r for c, r in v.items() if c in cases} for k, v in rows.items()})
@@ -614,7 +612,7 @@ def test_a_configuration_that_failed_on_every_case_is_shown_failed_and_placed_la
     monkeypatch.setattr(runner, "run", lambda *given, **named: None)
     printed = io.StringIO()
     # the whole environment, taken back: tune.tune sets FIDOPT_DATA and FIDOPT_RESULTS and clears FIDOPT_SET
-    with mock.patch.dict(os.environ, FIDOPT_DEV=str(tmp_path)), contextlib.redirect_stdout(printed):
+    with mock.patch.dict(os.environ, FIDOPT_DATA=str(tmp_path)), contextlib.redirect_stdout(printed):
         summary = tune.tune({label: {"method": "m"} for label in ("broken", "half", "good")}, "family", "cpu", 1.0)
     assert summary["order"][-1] == "broken" and "rank" not in summary["boards"]["x"]["broken"], summary["order"]
     shown = {line.split()[0]: line for line in printed.getvalue().splitlines() if line.strip()}
@@ -627,7 +625,7 @@ def test_tuning_leaves_out_what_cannot_run_and_says_so(monkeypatch, tmp_path):
     from fidopt import run as runner, tune
     seen = []
     monkeypatch.setattr(tune, "family", lambda name: ["flat", "empty", "good"])
-    monkeypatch.setattr(tune, "pairs_of", {"flat": ["p"], "empty": [], "good": ["p"]}.__getitem__)
+    monkeypatch.setattr(tune, "development_cases", {"flat": ["p"], "empty": [], "good": ["p"]}.__getitem__)
     monkeypatch.setattr(tune, "board", lambda dataset, tries, pairs: {label: {"rank": 1.0, "dice": 0.5} for label in tries})
     monkeypatch.setattr(tune, "descriptor", lambda dataset: {})
     applied = []  # an app of a try's own folder is looked for there: FIDOPT_APPS is set before refusal() reads it
@@ -642,7 +640,7 @@ def test_tuning_leaves_out_what_cannot_run_and_says_so(monkeypatch, tmp_path):
     with pytest.raises(SystemExit, match="identity is no app to take these settings"):  # refused before any run
         tune.tune({"zero": {"method": "identity", "set": ["a=1"]}}, "family", "cpu", 1.0)
     # the whole environment, taken back: tune.tune sets FIDOPT_DATA and FIDOPT_RESULTS and clears FIDOPT_SET
-    with mock.patch.dict(os.environ, FIDOPT_DEV=str(tmp_path)):
+    with mock.patch.dict(os.environ, FIDOPT_DATA=str(tmp_path)):
         (tmp_path / "results").mkdir()
         (tmp_path / "apps").mkdir()
         tune.tune({"mine": {"method": "mine", "apps": str(tmp_path / "apps")}}, "family", "cpu", 1.0)
@@ -654,20 +652,19 @@ def test_tuning_leaves_out_what_cannot_run_and_says_so(monkeypatch, tmp_path):
 
 
 def test_development_pairs_grow_beside_the_cases_and_the_descriptor_stays(monkeypatch, tmp_path):
-    from fidopt import tune
-    monkeypatch.setattr(tune, "drawn", lambda dataset, pool, count, avoid, have: [*have, *sorted(set(pool) - set(have))][:count])
-    monkeypatch.setattr(tune, "descriptor", lambda dataset: {"development": ["a"]})
-    monkeypatch.setenv("FIDOPT_DEV", str(tmp_path))
+    monkeypatch.setattr(corpus, "development", lambda dataset, pool, count, avoid, have: [*have, *sorted(set(pool) - set(have))][:count])
+    monkeypatch.setattr(corpus, "descriptor", lambda dataset: {"development": ["a"]})
+    monkeypatch.setenv("FIDOPT_DATA", str(tmp_path))
     source = tmp_path / "source"
     for name in "abc":
         (source / name).mkdir(parents=True)
-    assert tune.pairs_of("x") == ["a"]
-    names = tune.grow("x", source, 2)
-    assert names == ["a", "b"] and tune.pairs_of("x") == ["a"]  # not listed until they are built
-    tune.keep("x", names)  # on a fresh root, nothing built yet
-    assert tune.pairs_of("x") == ["a", "b"]
-    tune.keep("x", ["a", "c"])  # brought up before, the descriptor's order aside: kept, never redrawn nor cut
-    assert tune.grow("x", source, 1) == ["a", "c"] and tune.grow("x", source, 3) == ["a", "c", "b"]
+    assert corpus.development_cases("x") == ["a"]
+    names = corpus.grow("x", source, 2)
+    assert names == ["a", "b"] and corpus.development_cases("x") == ["a"]  # not listed until they are built
+    corpus.keep("x", names)  # on a fresh root, nothing built yet
+    assert corpus.development_cases("x") == ["a", "b"]
+    corpus.keep("x", ["a", "c"])  # brought up before, the descriptor's order aside: kept, never redrawn nor cut
+    assert corpus.grow("x", source, 1) == ["a", "c"] and corpus.grow("x", source, 3) == ["a", "c", "b"]
 
 
 def test_a_2d_field_is_scored_as_a_3d_one():
@@ -925,7 +922,7 @@ def test_automatic_labels_verify_within_a_tolerance_and_everything_else_exactly(
     points = np.array([[1.5, 2.25, 3.0], [10.0, -4.5, 7.75]])
     local_hub(monkeypatch, tmp_path)
     with mock.patch.dict(os.environ, FIDOPT_DATA=f"{tmp_path}/data"), mock.patch.object(build, "descriptor", lambda dataset: info):
-        case = tmp_path / "data" / "D" / "p"
+        case = tmp_path / "data" / "D" / "development" / "p"
         (case / "truth").mkdir(parents=True)
         (tmp_path / "datasets" / "D").mkdir(parents=True)
         (tmp_path / "datasets" / "D" / "dataset.json").write_text(json.dumps(info))
@@ -1049,14 +1046,13 @@ ln -s /etc/hostname "$w/SEG.nii.gz"
 
 
 def test_training_takes_no_test_development_held_out_or_avoided_case(monkeypatch, tmp_path):
-    from fidopt import tune
     hub(monkeypatch, tmp_path / "hub", {"Pairs": {"cases": ["t1", "t2"], "development": ["d1"], "draw": {"held_out": ["h1"]}},
                                         "Images": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed"]}}})
     pool = ["t1", "t2", "d1", "h1", "pair_9001_9002", "pair_9003_9004", "pair_9005_9006"]
-    with mock.patch.dict(os.environ, FIDOPT_DEV=str(tmp_path)):
-        assert tune.trainable("Pairs", pool, ["pair_9003_9004"]) == ["pair_9001_9002", "pair_9005_9006"]
+    with mock.patch.dict(os.environ, FIDOPT_DATA=str(tmp_path)):
+        assert corpus.trainable("Pairs", pool, ["pair_9003_9004"]) == ["pair_9001_9002", "pair_9005_9006"]
     try:
-        tune.trainable("Images", [], [])
+        corpus.trainable("Images", [], [])
         raise AssertionError("trained on a dataset that takes its cases from another")
     except SystemExit:
         pass
@@ -1064,7 +1060,7 @@ def test_training_takes_no_test_development_held_out_or_avoided_case(monkeypatch
 
 def test_scout_sees_a_test_case_on_its_images_and_the_output_alone(tmp_path):
     """No truth reaches KonfAI Scout for a test case, whatever the case holds on disk; a development case's goes with it
-    (one of its dataset's development pairs, or a case of $FIDOPT_DEV that is not a test case). The inspection is the
+    (one of its dataset's development cases, its own or brought up on this machine, never a test case). The inspection is the
     method's app's (``konfai-apps inspect``): a fake runner records the files each flag hands it, a case by the folder
     and the name of its first file; a method without an app goes to Scout's own command line, by its roles. Each report
     has its counts beside it; an environment without Scout, or a runner that cannot inspect an app, stops --scout before
@@ -1112,7 +1108,9 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone(tmp_path):
                            "Synth": {"task": "synthesis", "from": {"dataset": "Pairs", "source": "moving", "target": "fixed"}}}.items():
             (top / "datasets" / name).mkdir(parents=True)
             (top / "datasets" / name / "dataset.json").write_text(json.dumps(info))
-        for case in ("test/Pairs/t1", "test/Pairs/d1", "dev/Pairs/d2", "dev/Pairs/t1"):  # the last a test case linked among the development ones
+        (top / "data" / "Pairs").mkdir(parents=True)
+        (top / "data" / "Pairs" / "development.json").write_text('["d1", "d2"]')  # d2 brought up on this machine
+        for case in ("data/Pairs/test/t1", "data/Pairs/development/d1", "data/Pairs/development/d2"):
             (top / case / "truth").mkdir(parents=True)
             for name in ("fixed", "moving", "fixed_mask", "moving_mask", "truth/fixed_labels", "truth/moving_labels"):
                 (top / case / f"{name}.nii.gz").touch()
@@ -1122,11 +1120,9 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone(tmp_path):
         options = scout.config("anthropic:claude-opus-5-5", True, "deep", None)
         assert options == ["--provider", "anthropic", "--depth", "deep", "--model", "claude-opus-5-5", "--allow-cloud-images"]
 
-        def seen(data, dataset, names, dev=True):
+        def seen(dataset, names):
             handed.clear()
-            with mock.patch.dict(os.environ, FIDOPT_DATA=f"{tmp_path}/{data}", FIDOPT_DEV=f"{tmp_path}/dev"):
-                if not dev:
-                    del os.environ["FIDOPT_DEV"]
+            with mock.patch.dict(os.environ, FIDOPT_DATA=f"{tmp_path}/data"):
                 cases = corpus.cases(dataset, names)
                 done = scout.inspect_outputs(dataset, {case: top / "out.nii.gz" for case in cases}, "m", "box", options, "0")
             assert all(json.loads((done / case.slug / "counts.json").read_text())["level"] == "counts" for case in cases)
@@ -1136,22 +1132,21 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone(tmp_path):
 
         images = {"-i": ["fixed.nii.gz", "moving.nii.gz", "out.nii.gz"]}
         truth = {"--gt": ["fixed_labels.nii.gz", "moving_labels.nii.gz", "fixed_landmarks.fcsv", "moving_landmarks.fcsv"], "--mask": ["fixed_mask.nii.gz"]}
-        for dev in (True, False):  # the development pairs: $FIDOPT_DEV's, or the descriptor's without it
-            found = seen("test", "Pairs", ["t1", "d1"], dev)
-            assert found == {"t1/fixed.nii.gz": images, "d1/fixed.nii.gz": images | truth}
-        found = seen("dev", "Pairs", ["d2", "t1"])
+        found = seen("Pairs", ["t1", "d1"])
+        assert found == {"t1/fixed.nii.gz": images, "d1/fixed.nii.gz": images | truth}
+        found = seen("Pairs", ["d2", "t1"])  # a development case brought up on this machine too
         assert found == {"d2/fixed.nii.gz": images | truth, "t1/fixed.nii.gz": images}
-        found = seen("test", "Organs", ["t1/fixed", "d1/moving"])  # the output is in the dataset's label ids: its names go with it
+        found = seen("Organs", ["t1/fixed", "d1/moving"])  # the output is in the dataset's label ids: its names go with it
         assert found["t1/fixed.nii.gz"] == {"-i": ["fixed.nii.gz", "out.nii.gz"], "labels": "1=liver"}
         assert set(found["d1/moving.nii.gz"]) == {"-i", "--gt", "--mask", "labels"}
-        found = seen("test", "Synth", ["t1", "d1"])  # the target is the pair's other image, outside truth/: kept out by its role
+        found = seen("Synth", ["t1", "d1"])  # the target is the pair's other image, outside truth/: kept out by its role
         assert found["t1/moving.nii.gz"] == {"-i": ["moving.nii.gz", "out.nii.gz"]}
         assert found["d1/moving.nii.gz"] == {"-i": ["moving.nii.gz", "out.nii.gz"], "--gt": ["fixed.nii.gz"], "--mask": ["moving_mask.nii.gz"]}
         assert (top / "results/box/m/Organs.scout/t1__fixed/counts.json").exists()
         shutil.rmtree(top / "results/box/m/Organs.scout")
         stop[0] = 1  # one run for both, failed on the second: the first keeps its report and counts, the second has none
         try:
-            seen("test", "Organs", ["t1/fixed", "t1/moving"])
+            seen("Organs", ["t1/fixed", "t1/moving"])
             raise AssertionError("a failed inspection went on")
         except SystemExit:
             pass
@@ -1159,7 +1154,7 @@ def test_scout_sees_a_test_case_on_its_images_and_the_output_alone(tmp_path):
         assert not (top / "results/box/m/Organs.scout/t1__moving").exists()
         stop[0] = None
         with mock.patch.object(scout, "app_of", lambda method: None):  # no app: Scout is told the roles itself
-            found = seen("test", "Pairs", ["t1", "d1"])
+            found = seen("Pairs", ["t1", "d1"])
         roles = {"fixed", "moving", "field"}
         assert found == {"t1/fixed.nii.gz": roles, "d1/fixed.nii.gz": roles | {"fixed_mask", "fixed_labels", "moving_labels", "fixed_landmarks", "moving_landmarks"}}
         scout.ready("m")  # its runner inspects
@@ -1523,8 +1518,8 @@ def test_a_synthesis_board_without_its_floor_ranks_nothing(monkeypatch):
     assert not any("rank" in v for _, v in tables.board("S"))  # a floor on one case of two is none
     monkeypatch.setattr(tables, "line", lambda dataset, method, rows, cases=None, protocol=None: {"cases": 2, "of": 2, "mae": rows})
     assert {k[0]: v.get("rank") for k, v in tables.board("S")} == {"identity": 1, "m": 2, "n": 3}
-    from fidopt import tune  # the development board, the same way
-    monkeypatch.setattr(tune, "pairs_of", lambda dataset: ["a", "b"])
+    # the development board, the same way
+    monkeypatch.setattr(tables, "development_cases", lambda dataset: ["a", "b"])
     assert {k[0]: v.get("rank") for k, v in tables.development_board("S")} == {"identity": 1, "m": 2, "n": 3}
     del lines[("identity", "none")]
     assert not any("rank" in v for _, v in tables.development_board("S"))
@@ -1721,7 +1716,7 @@ def built(folder: Path, dataset: str, files: dict, info: dict) -> Case:
     (corpus.folders()[0] / dataset / "dataset.json").write_text(json.dumps({"cases": ["a"], "large": True, "anatomy": "synthetic", **info}))
     build.build(dataset, folder / "source", None, record=True)
     assert build.verify(dataset)
-    return Case(dataset, "a", folder / "data" / dataset / "a")
+    return Case(dataset, "a", folder / "data" / dataset / "test" / "a")
 
 
 def smooth(shape, seed=0, top=1000) -> np.ndarray:
@@ -2076,7 +2071,7 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
         image, truth = np.zeros((20, 24, 28), np.float32), np.zeros((20, 24, 28), np.float32)  # labels as floats, as some datasets deliver them
         image[4:10, 4:12, 4:14], truth[4:10, 4:12, 4:14] = 100, 1  # the spleen
         image[12:18, 12:20, 14:24], truth[12:18, 12:20, 14:24] = 200, 2  # the kidneys, one label
-        pair = root / "data" / "Pairs" / "p1"  # a registration pair; the segmentation case is its fixed image, "p1/fixed"
+        pair = root / "data" / "Pairs" / "test" / "p1"  # a registration pair; the segmentation case is its fixed image, "p1/fixed"
         (pair / "truth").mkdir(parents=True)
         ignore = np.zeros((20, 24, 28), np.uint8)
         ignore[12:15] = 1  # a protocol's region, over part of the kidneys: taken out of both maps, so the Dice stays 1
@@ -2161,7 +2156,7 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
         texture = gaussian_filter(np.random.default_rng(1).standard_normal((20, 24, 28)), 2)[body]
         source[body] = 1000 + 200 * texture / texture.std()  # far from any constant, far above the air
         target = (2 * source - 1000).astype(np.float32)  # the "CT": a function of the source, in HU
-        case = root / "data" / "SynTest" / "c1"
+        case = root / "data" / "SynTest" / "test" / "c1"
         (case / "truth").mkdir(parents=True)
         for array, path in ((source, case / "image.nii.gz"), (target, case / "truth" / "target.nii.gz")):
             sitk.WriteImage(sitk.GetImageFromArray(array), str(path))
@@ -2432,14 +2427,14 @@ def test_a_refusal_says_its_reason(monkeypatch):
 
 def test_a_case_not_built_is_refused_before_a_method_runs(monkeypatch, tmp_path):
     """A case asked for that is not under FIDOPT_DATA is refused, saying whether it is no case of the dataset, a
-    development case fidopt get builds, or a test case the corpus repository keeps built."""
+    development case or a test case fidopt get brings."""
     import pytest
     from fidopt import corpus
-    (tmp_path / "D" / "t1").mkdir(parents=True)
+    (tmp_path / "D" / "test" / "t1").mkdir(parents=True)
     monkeypatch.setenv("FIDOPT_DATA", str(tmp_path))
     monkeypatch.setattr(corpus, "descriptor", lambda d: {"cases": ["t1", "t2"], "development": ["d1"]})
     assert [c.name for c in corpus.present("D", ["t1"])] == ["t1"]
-    for names, said in ((["t2"], "corpus repository"), (["d1"], "fidopt get D"), (["nope"], "no such case")):
+    for names, said in ((["t2"], "--test brings the test cases"), (["d1"], "fidopt get D"), (["nope"], "no such case")):
         with pytest.raises(SystemExit, match=said):
             corpus.present("D", names)
 
@@ -2448,7 +2443,7 @@ def test_a_build_without_its_source_leaves_the_case_as_it_was(monkeypatch, tmp_p
     """A --from that lacks a case is refused before any case is touched; a case is replaced only once built whole."""
     import pytest
     from fidopt import build
-    case = tmp_path / "data" / "D" / "c1"
+    case = tmp_path / "data" / "D" / "test" / "c1"
     case.mkdir(parents=True)
     (case / "image.nii.gz").write_text("kept")
     monkeypatch.setenv("FIDOPT_DATA", str(tmp_path / "data"))

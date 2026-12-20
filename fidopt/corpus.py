@@ -1,6 +1,8 @@
-"""The corpus: one folder per dataset and per case, the same file names everywhere.
+"""The corpus: one folder per dataset, its cases by split as the corpus repositories hold them, the same file names
+everywhere. A split is ``test`` (the descriptor's ``cases``), ``development`` (its ``development``, and those brought
+up on this machine, listed in ``$FIDOPT_DATA/<dataset>/development.json``) or ``train`` (any other case).
 
-    $FIDOPT_DATA/<dataset>/<case>/
+    $FIDOPT_DATA/<dataset>/<split>/<case>/
         fixed.ome.zarr, moving.ome.zarr              the pair (CT in Hounsfield units)
         fixed_mask.ome.zarr, moving_mask.ome.zarr    optional: the masks a method may use, each on its image's grid
         truth/fixed_labels.ome.zarr, truth/moving_labels.ome.zarr        optional
@@ -8,7 +10,7 @@
         truth/fixed_landmarks.csv, truth/moving_landmarks.csv            optional: x,y,z in mm (LPS), one point a row
 
 A segmentation dataset (``"task": "segmentation"``) has one image a case:
-    $FIDOPT_DATA/<dataset>/<case>/
+    $FIDOPT_DATA/<dataset>/<split>/<case>/
         image.ome.zarr                           the image
         mask.ome.zarr                            optional: the mask a method may use
         truth/labels.ome.zarr                    the label map, its labels named in the descriptor (``truth.labels``)
@@ -227,6 +229,43 @@ def root() -> Path:
     if "FIDOPT_DATA" not in os.environ:
         raise SystemExit("FIDOPT_DATA is not set: the folder that holds the corpus, one folder per dataset.")
     return Path(os.environ["FIDOPT_DATA"])
+
+
+#: A dataset's cases by split, as the corpus repositories hold them: $FIDOPT_DATA/<dataset>/<split>/<case>
+SPLITS = ("test", "development", "train")
+
+
+def development_results() -> Path:
+    """Where the rows of development runs go: $FIDOPT_DATA/results, never among the benchmark's (results())."""
+    return root() / "results"
+
+
+def download(dataset: str, split: str) -> list[str]:
+    """The dataset's cases of the split as its corpus repository keeps them built, downloaded into
+    $FIDOPT_DATA/<dataset>/<split>/ at the revision read; the names of the cases there."""
+    from huggingface_hub import snapshot_download
+    here = folder(dataset).parent
+    if here in _FETCHED:  # a local copy (FIDOPT_DATASETS) has its cases built, not downloaded
+        snapshot_download(_FETCHED[here], repo_type="dataset", revision=here.name, allow_patterns=[f"{dataset}/{split}/*"],
+                          local_dir=root())
+    got = root() / dataset / split
+    return sorted(p.name for p in got.iterdir() if p.is_dir() and not p.name.startswith(".")) if got.is_dir() else []
+
+
+def development_cases(dataset: str) -> list[str]:
+    """The dataset's development cases: those brought up on this machine (``grow``), else the descriptor's."""
+    grown = root() / dataset / "development.json"
+    return json.loads(grown.read_text()) if grown.exists() else descriptor(dataset).get("development", [])
+
+
+def split_of(dataset: str, name: str) -> str:
+    """The split a case of the dataset is in: test, development, or train for any other."""
+    return "test" if name in descriptor(dataset)["cases"] else "development" if name in development_cases(dataset) else "train"
+
+
+def case_folder(dataset: str, name: str, split: str | None = None) -> Path:
+    """Where a case is: $FIDOPT_DATA/<dataset>/<split>/<case>, its split the one it is in unless given."""
+    return root() / dataset / (split or split_of(dataset, name)) / name
 
 
 def results() -> Path:
@@ -537,10 +576,10 @@ def present(dataset: str, names: list[str] | None = None) -> list[Case]:
     info, found = descriptor(dataset), cases(dataset, names)
     if absent := [c.name for c in found if not c.folder.is_dir()]:
         known = set(info["cases"]) | set(info.get("development", []))
-        raise SystemExit(f"{', '.join(absent[:5])}{' …' if len(absent) > 5 else ''} not built in {root() / dataset}: "
+        raise SystemExit(f"{', '.join(absent[:5])}{' …' if len(absent) > 5 else ''} not in {root() / dataset}: "
                          + (f"{dataset} has no such case (fidopt datasets --json lists its test and development cases)" if set(absent) - known else
-                            f"fidopt get {dataset} builds the development cases (run them with --dev)" if set(absent) <= set(info.get("development", [])) else
-                            f"the test cases come built from the corpus repository (docs/evaluate.md); fidopt verify {dataset} checks them"))
+                            f"fidopt get {dataset} brings the development cases (run them with --dev)" if set(absent) <= set(info.get("development", [])) else
+                            f"fidopt get {dataset} --test brings the test cases; fidopt verify {dataset} checks them"))
     return found
 
 
@@ -548,13 +587,67 @@ def cases(dataset: str, names: list[str] | None = None) -> list[Case]:
     """The dataset's test cases, in the descriptor's order, or the ``names`` asked for."""
     info = descriptor(dataset)
     if "from" not in info:
-        return [Case(dataset, name, root() / dataset / name) for name in (info["cases"] if names is None else names)]
-    spec, folder = info["from"], root() / info["from"]["dataset"]
+        return [Case(dataset, name, case_folder(dataset, name)) for name in (info["cases"] if names is None else names)]
+    spec = info["from"]
     out = []
     for name in (info["cases"] if names is None else names):  # a pair's image of one side, or a pair's source and target
         pair, side = (name.rsplit("/", 1) if "images" in spec else (name, spec["source"]))
         labels = f"_{spec['labels']}" if "labels" in spec else ""  # one of the source's other label sets
         files = {"image": f"{side}.nii.gz", "mask": f"{side}_mask.nii.gz", "labels": f"truth/{side}_labels{labels}.nii.gz",
                  "ignore": f"truth/{side}_ignore.nii.gz", "target": f"{spec['target']}.nii.gz" if "target" in spec else ""}
-        out.append(Case(dataset, name, folder / pair, files))
+        out.append(Case(dataset, name, case_folder(spec["dataset"], pair), files))
     return out
+
+
+def grow(dataset: str, source: Path, count: int, avoid: list[str] = ()) -> list[str]:
+    """The dataset's development cases brought up to ``count`` from the cases of ``source``, by the seeded order that
+    leaves the test cases as they are (corpus.development; a test patient's other scans go in ``avoid``)."""
+    if "from" in descriptor(dataset):
+        raise SystemExit(f"{dataset} takes its cases from {descriptor(dataset)['from']['dataset']}: bring that dataset's up")
+    have = development_cases(dataset)
+    if count <= len(have):  # brought up, never down: a case taken out of development could then be trained on
+        print(f"{dataset}: {len(have)} development cases already")
+        return have
+    names = development(dataset, [p.name for p in source.iterdir() if p.is_dir()], count, avoid, have=have)
+    if len(names) < count:
+        print(f"{dataset}: {len(names)} development cases, the most this dataset can give (asked for {count})")
+    return names
+
+
+def trainable(dataset: str, pool: list[str], avoid: list[str]) -> list[str]:
+    """The cases of ``pool`` a method may train on: neither test nor development (as brought up), nor held out by the
+    draw, nor in ``avoid``: the cases that share a subject with a test or development case, which only a person can name."""
+    info = descriptor(dataset)
+    if "from" in info:
+        raise SystemExit(f"{dataset} takes its cases from {info['from']['dataset']}: train on that dataset's")
+    barred = {*info["cases"], *info.get("development", []), *development_cases(dataset), *(info.get("draw") or {}).get("held_out", []), *avoid}
+    return sorted(set(pool) - barred)
+
+
+def warn_shared(dataset: str, names: list[str]) -> None:
+    """A loud warning for the cases of ``names`` that share a subject with a test case (corpus.shared)."""
+    if found := shared(dataset, names):
+        lines = "".join(f"    {case}  shares a subject with  {test}\n" for case, test in sorted(found.items()))
+        print(f"\n!!! {dataset}: {len(found)} of these cases share a subject with a test case:\n{lines}!!! A method tuned "
+              "or trained on them is not to be scored on those test cases. --skip-shared leaves them out.\n",
+              file=sys.stderr, flush=True)
+
+
+def warn_exposed(dataset: str) -> None:
+    """A loud warning when this machine's development or training cases share a subject with a test case of ``dataset``."""
+    found = []
+    for held in sorted(root().iterdir()) if root().is_dir() else ():
+        if held.name in datasets():
+            cases = [c.name for split in ("development", "train") if (held / split).is_dir()
+                     for c in (held / split).iterdir() if c.is_dir() and not c.name.startswith(".")]
+            found += [f"{held.name}/{case}" for case, test in shared(held.name, cases).items() if test.startswith(f"{dataset}/")]
+    if found:
+        print(f"\n!!! {len(found)} cases on this machine share a subject with a test case of {dataset}: "
+              f"{', '.join(found[:8])}{' ...' if len(found) > 8 else ''}\n!!! A method tuned or trained on them may score "
+              f"better on {dataset}'s test cases than it otherwise would.\n", file=sys.stderr, flush=True)
+
+
+def keep(dataset: str, names: list[str]) -> None:
+    """The cases of ``grow``, listed in $FIDOPT_DATA/<dataset>/development.json: the descriptor stays as it is."""
+    (root() / dataset).mkdir(parents=True, exist_ok=True)
+    (root() / dataset / "development.json").write_text(json.dumps(names, indent=1) + "\n")

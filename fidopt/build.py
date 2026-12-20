@@ -56,7 +56,7 @@ import numpy as np
 import SimpleITK as sitk
 
 from . import fields, store
-from .corpus import descriptor, folder, root, task, writable
+from .corpus import SPLITS, descriptor, folder, root, task, writable
 
 
 def _image(source: Path, destination: Path, offset: float = 0.0) -> None:
@@ -160,18 +160,17 @@ def _centroids(path: Path) -> dict[int, np.ndarray]:
             if shapes.GetNumberOfPixels(k) >= 200 and inside(shapes.GetBoundingBox(k))}
 
 
-def _kept(dataset: str) -> Path:
+def _kept(dataset: str, case: Path) -> Path:
     """Where a dataset's starts are kept: beside its descriptor for the corpus's test and development cases, beside the
-    training cases for one built to train on."""
-    training = os.environ.get("FIDOPT_TRAIN") and root() == Path(os.environ["FIDOPT_TRAIN"])
-    return root() / dataset / ".alignment" if training else folder(dataset) / "alignment"
+    training cases (``case`` in train/) for one built to train on."""
+    return case.parent / ".alignment" if case.parent.name == "train" else folder(dataset) / "alignment"
 
 
 def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform:
     """The case's transform, fixed point -> moving point; computed from the case as built on its own grids and
     written when it is not there yet (_kept)."""
     info = descriptor(dataset)
-    kept = _kept(dataset)
+    kept = _kept(dataset, folder)
     path = kept / f"{name}.tfm"
     if not path.exists():
         path.parent.mkdir(exist_ok=True)
@@ -597,7 +596,7 @@ def checked(folder: Path, modalities: list[str]) -> dict:
 def check(dataset: str, name: str, folder: Path) -> dict:
     """The case's start, as just built, held against its truth (checked) once, the record kept beside the starts in
     alignment/checked.json, and its correction placed as the start was (place)."""
-    path = _kept(dataset) / "checked.json"
+    path = _kept(dataset, folder) / "checked.json"
     records = json.loads(path.read_text()) if path.exists() else {}
     if name not in records:
         records[name] = checked(folder, descriptor(dataset)["modalities"])
@@ -715,18 +714,18 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def _files(dataset: str, names: list[str]):
-    """<case>/<file> of the corpus files of these cases, an OME-Zarr store counted as one file."""
+def _files(dataset: str, names: list[str], split: str):
+    """<case>/<file> of the corpus files of these cases of the split, an OME-Zarr store counted as one file."""
     for name in names:
-        folder = root() / dataset / name
+        folder = root() / dataset / split / name
         for path in sorted(folder.rglob("*")):
             if (path.is_file() or path.name.endswith(".ome.zarr")) and ".ome.zarr" not in str(path.parent.relative_to(folder)):
-                yield str(path.relative_to(root() / dataset))
+                yield str(path.relative_to(root() / dataset / split))
 
 
-def checksums(dataset: str, names: list[str]) -> dict[str, str]:
-    """{<case>/<file>: sha256} of the corpus files of these cases, an OME-Zarr store counted as one file."""
-    return {key: digest(root() / dataset / key) for key in _files(dataset, names)}
+def checksums(dataset: str, names: list[str], split: str = "test") -> dict[str, str]:
+    """{<case>/<file>: sha256} of the corpus files of these cases of the split, an OME-Zarr store counted as one file."""
+    return {key: digest(root() / dataset / split / key) for key in _files(dataset, names, split)}
 
 
 # A network's labels differ by a few voxels from one machine to another. TotalSegmentator's KonfAI app, CPU against
@@ -776,7 +775,8 @@ def record_fingerprints(dataset: str) -> None:
     """The fingerprints of the development cases' automatic files as they are in the corpus, written into the
     descriptor's folder beside their checksums: fingerprints_development.json, none for a dataset without automatic truth."""
     info, path = descriptor(dataset), writable(dataset) / "fingerprints_development.json"
-    found = {key: fingerprint(root() / dataset / key) for key in _files(dataset, info["development"]) if automatic(info, key)}
+    found = {key: fingerprint(root() / dataset / "development" / key) for key in _files(dataset, info["development"], "development")
+             if automatic(info, key)}
     if found:
         path.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n")
     else:
@@ -788,17 +788,17 @@ def record_checksums(dataset: str, dev: bool = False) -> None:
     checksums_development.json and the fingerprints for ``dev``."""
     key, file = ("development", "checksums_development.json") if dev else ("cases", "checksums.json")
     path = writable(dataset) / file
-    path.write_text(json.dumps(checksums(dataset, descriptor(dataset)[key]), indent=1, sort_keys=True) + "\n")
+    path.write_text(json.dumps(checksums(dataset, descriptor(dataset)[key], key if dev else "test"), indent=1, sort_keys=True) + "\n")
     if dev:
         record_fingerprints(dataset)
 
 
 def build(dataset: str, source: Path, names: list[str] | None, record: bool, layout: dict | None = None,
-          dev: bool = False, nifti: bool = False) -> None:
-    """The cases (the test cases by default) from ``source``, one folder each, named as the descriptor's layout says,
-    or ``layout`` (the development pairs of a Learn2Reg task come from its training set, laid out otherwise), each
-    image as its OME-Zarr store, or left as NIfTI with ``nifti``. With ``record``, their checksums go beside the
-    descriptor: checksums.json, or checksums_development.json for ``dev``."""
+          split: str = "test", nifti: bool = False) -> None:
+    """The cases (the test cases by default) from ``source``, one folder each, into $FIDOPT_DATA/<dataset>/<split>/,
+    named as the descriptor's layout says, or ``layout`` (the development pairs of a Learn2Reg task come from its
+    training set, laid out otherwise), each image as its OME-Zarr store, or left as NIfTI with ``nifti``. With
+    ``record``, their checksums go beside the descriptor: checksums.json, or checksums_development.json."""
     info = descriptor(dataset)
     build_one, align_one, warp_one = build_case, align, warp
     if info.get("large"):  # images too large for memory: OME-Zarr, written block by block
@@ -807,8 +807,12 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
     if "from" in info:
         print(f"{dataset} takes its cases from {info['from']['dataset']}: nothing to build")
         return
-    secret = None if dev else os.environ.get(SECRET)
-    if info.get("warp") and not dev and not secret:  # refused before any case is touched
+    if split not in SPLITS or (record and split == "train"):
+        raise SystemExit(f"a case is built into one of {', '.join(SPLITS)}, and only the test and development cases have checksums")
+    if record:  # the checksums go beside a local copy's descriptor: refused before the build, not after it
+        writable(dataset)
+    secret = os.environ.get(SECRET) if split == "test" else None
+    if info.get("warp") and split == "test" and not secret:  # refused before any case is touched
         raise SystemExit(f"{dataset}'s test cases are warped by a draw only the maintainers can make again ({SECRET}): "
                          f"they come built from Hugging Face (fidopt verify {dataset} checks them)")
     names = info["cases"] if names is None else names  # an empty list builds nothing: a dataset may have no development case
@@ -818,7 +822,7 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
     for name in names:
         # a case is built afresh beside its folder, which it replaces once whole: a folder there is a case built to its
         # end, and a stopped build leaves the former case as it was
-        here = root() / dataset / f".{name}.building"
+        here = root() / dataset / split / f".{name}.building"
         shutil.rmtree(here, ignore_errors=True)
         build_one(layout or info["source"]["layout"], source / name, here)
         if task(info) == "registration" and not info["aligned"]:  # a pair alone is aligned here
@@ -829,11 +833,11 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
             store.convert(here)
         if task(info) == "registration" and not info["aligned"]:  # on the case as kept, as on one built before the check
             check(dataset, name, here)
-        shutil.rmtree(root() / dataset / name, ignore_errors=True)
-        here.rename(root() / dataset / name)
+        shutil.rmtree(root() / dataset / split / name, ignore_errors=True)
+        here.rename(root() / dataset / split / name)
         print(f"{dataset}/{name}", flush=True)
     if record:
-        record_checksums(dataset, dev)
+        record_checksums(dataset, split == "development")
 
 
 def verify(dataset: str, dev: bool = False) -> bool:
@@ -845,9 +849,10 @@ def verify(dataset: str, dev: bool = False) -> bool:
     expected = json.loads((folder(dataset) / file).read_text())
     recorded = folder(dataset) / "fingerprints_development.json"
     marks = json.loads(recorded.read_text()) if dev and recorded.exists() else {}
-    found = checksums(dataset, descriptor(dataset)[key])
+    split = "development" if dev else "test"
+    found = checksums(dataset, descriptor(dataset)[key], split)
     wrong = sorted(k for k in expected.keys() | found.keys() if expected.get(k) != found.get(k))
-    close = {k for k in wrong if k in expected and k in found and k in marks and within(marks[k], fingerprint(root() / dataset / k))}
+    close = {k for k in wrong if k in expected and k in found and k in marks and within(marks[k], fingerprint(root() / dataset / split / k))}
     said = {k: "missing" if k not in found else "not in the checksums" if k not in expected
             else "within tolerance (automatic labels)" if k in close else "differs" for k in wrong}
     missing = [k for k in wrong if said[k] == "missing"]

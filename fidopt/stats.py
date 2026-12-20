@@ -151,10 +151,11 @@ def means(datasets: dict[str, list[str]], labels: dict[str, str], scope: str | N
 def family_cases(name: str, method: str) -> dict:
     """The family's datasets this method can run on, with their development and test cases; the others under skipped."""
     from .run import applies  # the scorer's heavy imports, only for the runner's one call
-    from .tune import family, pairs_of
+    from .corpus import development_cases
+    from .tune import family
     datasets, skipped = {}, []
     for dataset in family(name):
-        pairs = pairs_of(dataset)
+        pairs = development_cases(dataset)
         if not pairs:
             skipped.append({"dataset": dataset, "why": "no development pair"})
         elif not applies(method, dataset):

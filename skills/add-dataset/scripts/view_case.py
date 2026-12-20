@@ -4,7 +4,7 @@ maps loaded as segmentations, the landmarks as point lists (fixed in red, moving
     python skills/add-dataset/scripts/view_case.py DATASET [CASE] [--dev]          the first test case when no case is named
     python skills/add-dataset/scripts/view_case.py DATASET --list [--dev]          the dataset's case names
 
-FIDOPT_DATA (FIDOPT_DEV with --dev) holds the built corpus. A large image is written at its finest level of at most
+FIDOPT_DATA holds the built corpus. A large image is written at its finest level of at most
 64 million voxels. The NIfTI copies go to $FIDOPT_INSPECT (default /var/tmp/fidopt-inspect/<dataset>/<case>/) and
 Slicer is started with SLICER (default `slicer` on the PATH); with --no-slicer the folder is only written.
 """
@@ -57,8 +57,6 @@ def write(path: Path, out: Path) -> None:
 def main() -> None:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     dev, listing, no_slicer = "--dev" in sys.argv, "--list" in sys.argv, "--no-slicer" in sys.argv
-    if dev:
-        os.environ["FIDOPT_DATA"] = os.environ.get("FIDOPT_DEV", os.environ.get("FIDOPT_DATA", ""))
     dataset = args[0]
     info = corpus.descriptor(dataset)
     names = info.get("development", []) if dev else info["cases"]

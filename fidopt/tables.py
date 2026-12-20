@@ -21,7 +21,7 @@ import numpy as np
 from scipy import stats
 
 from . import published, truth
-from .corpus import admitted, restricted_licence, builds, descriptor, folder, results, task, tracks, unslug
+from .corpus import admitted, restricted_licence, builds, descriptor, development_cases, folder, results, task, tracks, unslug
 
 #: metric: (column title, +1 when higher is better else -1)
 METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1),
@@ -278,9 +278,8 @@ def floored(lines: dict) -> bool:
 
 def development_board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, str], dict]]:
     """The dataset's lines on its development cases, ranked: the rows fidopt run --dev and fidopt tune wrote under
-    $FIDOPT_DEV/results, which $FIDOPT_RESULTS names then. No published row is on it: those are the test cases'."""
-    from .tune import pairs_of  # not at the top: tune reads the tables
-    cases = pairs_of(dataset)
+    $FIDOPT_DATA/results, which $FIDOPT_RESULTS names then. No published row is on it: those are the test cases'."""
+    cases = development_cases(dataset)
     if not cases:  # an empty list would mean the test cases to load() and line()
         return []
     lines = {key: line(dataset, key[0], rows, cases, protocol) for key, rows in load(dataset, cases, protocol).items()}
@@ -303,11 +302,10 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     info = descriptor(dataset)
     columns = [m for m in METRICS if any(m in v for _, v in lines)]
     unit = info.get("unit", "mm")
-    from .tune import pairs_of  # not at the top: tune reads the tables
-    cases, checked = pairs_of(dataset) if dev else info["cases"], folder(dataset) / "alignment" / "checked.json"
+    cases, checked = development_cases(dataset) if dev else info["cases"], folder(dataset) / "alignment" / "checked.json"
     truth = sum("correction" in r for case, r in (json.loads(checked.read_text()) if checked.exists() else {}).items() if case in cases)
     print(f"\n{dataset}: {info['title']} ({len(cases)} {'development' if dev else 'test'} cases"
-          + (f", {extra} of them added on this machine" if dev and (extra := len(pairs_of(dataset)) - len(info.get("development", []))) else "")
+          + (f", {extra} of them added on this machine" if dev and (extra := len(development_cases(dataset)) - len(info.get("development", []))) else "")
           + ("" if info.get("aligned", True) else "; aligned by the corpus" + (f", {truth} from the truth" if truth else ""))
           + (f"; from prompts, {protocol}" if protocol else "") + ")")
     w, wm = (max([len(header), *(len(key[i]) for key, _ in lines)]) + 2 for i, header in enumerate(("method", "machine")))

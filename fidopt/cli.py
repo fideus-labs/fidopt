@@ -20,12 +20,11 @@ def on_development(dataset: str, wanted: list[str] | None = None) -> list[str]:
     """Point the corpus and the results at the dataset's development cases and return them, or those of them
     ``wanted``: scored apart from the benchmark's rows, as tune does, no result image sent to the site, and a
     registration's zero field scored again first, the reference its lines are ranked against."""
-    from .corpus import descriptor, task
+    from .corpus import descriptor, development_cases, development_results, task
     from .run import run
-    from .tune import development, pairs_of
-    os.environ["FIDOPT_DATA"], os.environ["FIDOPT_RESULTS"] = str(development()), str(development() / "results")
+    os.environ["FIDOPT_RESULTS"] = str(development_results())
     os.environ.pop("FIDOPT_RESULT_IMAGES", None)
-    if not (cases := pairs_of(dataset)):  # an empty list would mean the test cases to run()
+    if not (cases := development_cases(dataset)):  # an empty list would mean the test cases to run()
         raise SystemExit(f"{dataset} has no development cases")
     if outside := sorted(set(wanted or []) - set(cases)):
         raise SystemExit(f"not development cases of {dataset}: {', '.join(outside)}")
@@ -45,27 +44,14 @@ def failed_everywhere(path: Path, names: list[str] | None) -> None:
         raise SystemExit(f"failed on every case: {rows[0]['error']}")
 
 
-def build_whole(dataset: str, source: Path, names: list[str], layout: dict | None, dev: bool, nifti: bool) -> None:
-    """Build the cases one by one; a case whose build stops is removed, so that a case folder there is a whole case."""
-    from .build import build
-    from .corpus import root
-    for name in names:
-        try:
-            build(dataset, source, [name], False, layout, dev, nifti)
-        except BaseException:
-            shutil.rmtree(root() / dataset / name, ignore_errors=True)
-            raise
-
-
 def chosen(dataset: str, pool: Path, count: int | None, train: bool, avoid: Path | None, skip_shared: bool) -> list[str]:
     """The cases to build, of the provider's (folders of ``pool``): those a method may train on, else the
     development cases brought up to ``count``, else the descriptor's; a case that shares a subject with a test case is
     left out (``skip_shared``) or warned of."""
-    from .corpus import shared
-    from .tune import grow, pairs_of, trainable, warn_shared
+    from .corpus import development_cases, grow, shared, trainable, warn_shared
     listed = [p.name for p in pool.iterdir() if p.is_dir()] if count or train else []
     avoided = (avoid.read_text().split() if avoid else []) + (list(shared(dataset, listed)) if skip_shared else [])
-    names = trainable(dataset, listed, avoided) if train else grow(dataset, pool, count, avoided) if count else pairs_of(dataset)
+    names = trainable(dataset, listed, avoided) if train else grow(dataset, pool, count, avoided) if count else development_cases(dataset)
     if skip_shared:  # the descriptor's own development cases too
         return [n for n in names if n not in shared(dataset, names)]
     warn_shared(dataset, names)
@@ -73,22 +59,32 @@ def chosen(dataset: str, pool: Path, count: int | None, train: bool, avoid: Path
 
 
 def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path | None = None,
-        skip_shared: bool = False) -> None:
-    """Download, prepare and build the dataset's development cases into $FIDOPT_DEV, by its own prepare.py, where the
-    descriptor says the script fetches what it prepares (``source.fetch``: ``prepare.py RAW OUT [CASE ...]``, OUT the
-    folder it writes one folder a case into, RAW one it keeps what it downloads in). Never a test case: their truth
-    stays hidden. With ``count``, the development cases are first brought up on this machine
-    (tune.grow); with ``train``, the cases a method may train on are built instead, into $FIDOPT_TRAIN
-    (tune.trainable, ``avoid`` naming the cases that share a subject with a test or development case). Both choose
-    from the provider's cases, which prepare.py --pool lists. A case already built is kept."""
+        skip_shared: bool = False, test: bool = False) -> None:
+    """Bring the dataset's cases into $FIDOPT_DATA/<dataset>/<split>/. Its development cases, or its test cases
+    (``test``), as its corpus repository keeps them built: downloaded. A test case is never built here: its truth stays
+    as the corpus holds it. Development cases the repository does not hold yet, more of them (``count``, brought up on
+    this machine, corpus.grow) or the cases a method may train on (``train``, corpus.trainable, ``avoid`` naming the
+    cases that share a subject with a test or development case) are built from the provider's data, by the dataset's
+    prepare.py where the descriptor says it fetches what it prepares (``source.fetch``: ``prepare.py RAW OUT [CASE ...]``,
+    OUT the folder it writes one folder a case into, RAW one it keeps what it downloads in; ``--pool`` lists the
+    provider's cases). A case already there is kept."""
     import subprocess  # nosec B404
     import tempfile
 
-    from .corpus import descriptor, folder, labels_step, root, standard_prepare
-    from .tune import development, keep, training
+    from .build import build
+    from .corpus import descriptor, download, folder, keep, labels_step, root, standard_prepare
     info = descriptor(dataset)
     if "from" in info:  # its cases are another dataset's
-        return get(info["from"]["dataset"], count, train, avoid, skip_shared)
+        return get(info["from"]["dataset"], count, train, avoid, skip_shared, test)
+    if test or not (count or train):
+        split, wanted = ("test", info["cases"]) if test else ("development", info.get("development", []))
+        held = download(dataset, split)
+        if set(wanted) <= set(held):
+            print(f"{dataset}: {len(wanted)} {split} cases in {root() / dataset / split}, as the corpus repository keeps them")
+            return
+        if test:
+            raise SystemExit(f"{dataset}: the corpus repository holds {len(set(wanted) & set(held))} of its {len(wanted)} test cases "
+                             "built; the others come with its next version")
     script = folder(dataset) / info["source"].get("prepare", "prepare.py")
     if not info["source"].get("fetch") or info.get("access", "open") != "open":
         raise SystemExit(f"{dataset} is not fetched by a command yet. Its data: {', '.join(info.get('origin', [])[:2])} "
@@ -118,19 +114,19 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
             raise SystemExit(f"{dataset}: its prepare.py does not have the one interface yet (docs/add-dataset.md, \"The prepare.py interface\"): "
                              "it cannot list the provider's cases for --count or --train")
         prepare("--pool", str(pool))
-    os.environ["FIDOPT_DATA"] = str(training() if train else development())
+    split = "train" if train else "development"
     names = chosen(dataset, pool, count, train, avoid, skip_shared)
-    todo = [c for c in names if not (root() / dataset / c).exists()]
+    todo = [c for c in names if not (root() / dataset / split / c).exists()]
     if todo:
         prepare(str(raw), str(out), *todo)
         if labels_step(script):
             prepare("--labels", str(out), *todo)
         # development and training cases are laid out as the development split is, when it comes from elsewhere
-        build_whole(dataset, out, todo, info.get("development_source", {}).get("layout"), not train, False)
+        build(dataset, out, todo, False, info.get("development_source", {}).get("layout"), split)
     if count and not train:
         keep(dataset, names)  # listed once built
     shutil.rmtree(work, ignore_errors=True)
-    print(f"{dataset}: {len(todo)} cases built in {root() / dataset}, {len(names) - len(todo)} already there")
+    print(f"{dataset}: {len(todo)} cases built in {root() / dataset / split}, {len(names) - len(todo)} already there")
 
 
 def dataset_name(name: str) -> str:
@@ -158,23 +154,25 @@ def arguments() -> argparse.ArgumentParser:
     sampling.add_argument("--count", type=int, metavar="N",
                           help="bring the development cases up to N on this machine (build: with --dev), the test cases left as they are")
     sampling.add_argument("--train", action="store_true",
-                          help="the cases a method may train on instead, into $FIDOPT_TRAIN: neither test, development, held out nor in --avoid")
+                          help="the cases a method may train on instead, into DATASET/train: neither test, development, held out nor in --avoid")
     sampling.add_argument("--avoid", type=existing, metavar="FILE",
                           help="the cases that share a subject with a test or development case, one a line: required by --train")
     sampling.add_argument("--skip-shared", action="store_true",
                           help="with --count or --train: leave out the cases that share a subject with a test case, which are "
                                "otherwise given with a warning (the descriptor's shared_subjects)")
 
-    p = commands.add_parser("get", help="Download, prepare and build a dataset's development cases into $FIDOPT_DEV, "
-                                        "or with --train the cases a method may train on; never a test case.", parents=[sampling])
+    p = commands.add_parser("get", help="Bring a dataset's development cases into $FIDOPT_DATA/DATASET/development, as the corpus "
+                                        "repository keeps them built (or built here from the provider's data); with --test its test "
+                                        "cases, downloaded, never built; with --count or --train, cases built here.", parents=[sampling])
     p.add_argument("dataset", **DATASET)
+    p.add_argument("--test", action="store_true", help="the test cases instead, as the corpus repository keeps them built")
 
     p = commands.add_parser("build", help="Build a dataset's cases of the corpus from a prepared folder.", parents=[sampling])
     p.add_argument("dataset", **DATASET)
     p.add_argument("--from", dest="source", type=existing, required=True, help="the folder that holds one folder per case")
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
     p.add_argument("--record", action="store_true", help="write the dataset's checksums into the repository")
-    p.add_argument("--dev", action="store_true", help="the dataset's development pairs instead, into $FIDOPT_DEV")
+    p.add_argument("--dev", action="store_true", help="the dataset's development cases instead, into DATASET/development")
     p.add_argument("--nifti", action="store_true", help="leave the images as NIfTI instead of writing their OME-Zarr stores")
 
     p = commands.add_parser("draw", help="Draw a dataset's test cases with its descriptor's seed, and write them into it.")
@@ -195,7 +193,7 @@ def arguments() -> argparse.ArgumentParser:
 
     p = commands.add_parser("verify", help="Check the corpus against the repository's checksums.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset")
-    p.add_argument("--dev", action="store_true", help="the development pairs in $FIDOPT_DEV instead")
+    p.add_argument("--dev", action="store_true", help="the development cases instead")
 
     scouting = argparse.ArgumentParser(add_help=False)  # KonfAI Scout on the scored outputs (scout.py), for run and tune
     said = lambda text: text if SCOUT else argparse.SUPPRESS  # out of the help until Scout is out
@@ -214,11 +212,11 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
     p.add_argument("--machine", default=os.environ.get("FIDOPT_MACHINE") or socket.gethostname(),  # a reference machine sets its card's name
-                   help="results/<machine>/ (default: $FIDOPT_MACHINE, else the folder whose machine.json lists this host, else its hostname)")
+                   help="results/<machine>/ (default: $FIDOPT_MACHINE, else this computer's hostname)")
     p.add_argument("--timeout", type=float, default=3600, help="seconds a case may take (default: 3600)")
     p.add_argument("--dev", action="store_true",
-                   help="the development cases in $FIDOPT_DEV instead, as often as needed: the rows go to "
-                        "$FIDOPT_DEV/results/, never among the benchmark's, and the development board is printed")
+                   help="the development cases instead, as often as needed: the rows go to $FIDOPT_DATA/results/, "
+                        "never among the benchmark's, and the development board is printed")
 
     p = commands.add_parser("score", help="Score results computed elsewhere, one file a case: accuracy only, results/submitted/.")
     p.add_argument("name", help="the name of the method on the boards")
@@ -229,7 +227,7 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--voxels", action="store_true",
                    help="registration: the files are Learn2Reg displacements, in voxels along the index axes")
     p.add_argument("--dev", action="store_true",
-                   help="the development cases in $FIDOPT_DEV instead, scored apart from the benchmark's rows, then their board")
+                   help="the development cases instead, scored apart from the benchmark's rows, then their board")
 
 
     setup = ("Install KonfAI and konfai-apps, which run every method's app, in their own venv beside fidopt (about 1.5 GB, "
@@ -306,37 +304,33 @@ def main() -> None:
         for d in [] if a.json else listed:
             print(f"{d['name']:{w}s}{d['task']:14s}{d['cases']:>5d} test{d['development']:>4d} dev  {d['spdx'] or '':{ws}s}{d['title'] or ''}")
     elif a.command == "get":
-        get(a.dataset, a.count, a.train, a.avoid, a.skip_shared)
+        if a.test and (a.count or a.train):
+            raise SystemExit("--test downloads the test cases as they are: it goes alone")
+        get(a.dataset, a.count, a.train, a.avoid, a.skip_shared, a.test)
     elif a.command == "build":
         from .build import build
-        from .corpus import descriptor
-        if a.dev:
-            from .tune import development
-            os.environ["FIDOPT_DATA"] = str(development())
+        from .corpus import descriptor, development_cases, keep, root
         info = descriptor(a.dataset)
         layout = info.get("development_source", {}).get("layout") if a.dev else None
         names = a.case or (info["development"] if a.dev else None)
         if a.count and not a.dev:
             raise SystemExit("--count brings the development pairs up: it goes with --dev")
         if a.train:
-            from .tune import training
             if a.dev or a.case or a.record or a.avoid is None:
                 raise SystemExit("--train goes alone with --avoid FILE: the cases that share a subject with a test or development case, one a line (an empty file when none does)")
-            os.environ["FIDOPT_DATA"] = str(training())
             names = chosen(a.dataset, a.source, None, True, a.avoid, a.skip_shared)
-            build(a.dataset, a.source, names, False, info.get("development_source", {}).get("layout"), False, a.nifti)
-            for case in (training() / a.dataset).glob("*"):  # a case built before that may no longer be trained on goes
+            build(a.dataset, a.source, names, False, info.get("development_source", {}).get("layout"), "train", a.nifti)
+            for case in (root() / a.dataset / "train").glob("*"):  # a case built before that may no longer be trained on goes
                 if case.is_dir() and not case.name.startswith(".") and case.name not in names:
                     shutil.rmtree(case)
         elif a.count:
-            from .tune import development, keep, pairs_of
-            built = set(pairs_of(a.dataset))
+            built = set(development_cases(a.dataset))
             names = chosen(a.dataset, a.source, a.count, False, a.avoid, a.skip_shared)
-            # listed only once built, so a case an interrupted build left half made is built again
-            build(a.dataset, a.source, [n for n in names if n not in built or not (development() / a.dataset / n).exists()], a.record, layout, a.dev, a.nifti)
+            build(a.dataset, a.source, [n for n in names if n not in built or not (root() / a.dataset / "development" / n).exists()],
+                  a.record, layout, "development", a.nifti)
             keep(a.dataset, names)
         else:
-            build(a.dataset, a.source, names, a.record, layout, a.dev, a.nifti)
+            build(a.dataset, a.source, names, a.record, layout, "development" if a.dev else "test", a.nifti)
     elif a.command == "tune":
         from .tune import tune
         tune(json.loads(a.tries.read_text()), a.family, a.gpu, a.timeout, scout)
@@ -358,9 +352,6 @@ def main() -> None:
         sys.exit(lint(a.dataset, a.fix))
     elif a.command == "verify":
         from .build import verify
-        if a.dev:
-            from .tune import development
-            os.environ["FIDOPT_DATA"] = str(development())
         sys.exit(0 if all([verify(d, a.dev) for d in a.dataset or datasets()]) else 1)
     elif a.command == "run":
         from .run import run, undeclared
@@ -369,7 +360,7 @@ def main() -> None:
                              "(an empty list when none). Until it does, it runs on development cases only (--dev)")
         cases = on_development(a.dataset, a.case) if a.dev else a.case
         if not a.dev:
-            from .tune import warn_exposed
+            from .corpus import warn_exposed
             warn_exposed(a.dataset)
         from .prompted import protocols
         paths = [run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
@@ -386,7 +377,7 @@ def main() -> None:
         if a.voxels and task(descriptor(a.dataset)) != "registration":
             parser.error("--voxels reads displacements: a registration dataset's")
         if not a.dev:
-            from .tune import warn_exposed
+            from .corpus import warn_exposed
             warn_exposed(a.dataset)
         cases = on_development(a.dataset) if a.dev else None
         failed_everywhere(run(a.name, a.dataset, cases, "cpu", "submitted", 0, a.fields, a.voxels,
@@ -398,9 +389,9 @@ def main() -> None:
         from . import tables
         from .corpus import descriptor, tracks
         if a.dev:
+            from .corpus import development_results
             from .site import finite
-            from .tune import development
-            os.environ["FIDOPT_RESULTS"] = str(development() / "results")
+            os.environ["FIDOPT_RESULTS"] = str(development_results())
             names = a.dataset or [d for d in datasets() if any(results().glob(f"*/*/{d}.json"))]
             if a.json:
                 print(json.dumps(finite({name: [{"method": method, "machine": machine, **line}

@@ -25,7 +25,7 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
 from . import evaluation, fields, prompted, store
-from .corpus import Case, descriptor, method_licences, present, restricted_licence, slug, task
+from .corpus import Case, method_licences, present, restricted_licence, slug, task
 from .run import command, method_info, register, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
@@ -210,12 +210,9 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "") -> bool:
     own evaluation, the readings as so many cases of one run: the field as written must score best, and better than
     no registration (label Dice, or the landmark error without labels)."""
     from .run import refusal
-    from .tune import development
     if why := refusal(method, dataset):  # as a run would refuse it
         print(f"{method} is not checked on {dataset}: {why}")
         return False
-    if name in descriptor(dataset).get("development", []):  # a development case is where fidopt get builds it
-        os.environ["FIDOPT_DATA"] = str(development())
     case = present(dataset, [name])[0]
     kind = task(method_info(method))
     licence(method)  # the licence first, as on a synthetic pair; a method shown apart is checked all the same

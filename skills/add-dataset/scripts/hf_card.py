@@ -37,13 +37,10 @@ public in the partition manifest, partitions.json.
 ## Use
 
 ```bash
-hf download {repo} --repo-type dataset --local-dir corpus
-mkdir -p corpus-test corpus-development
-ln -s "$PWD/corpus/{dataset}/test" corpus-test/{dataset}
-ln -s "$PWD/corpus/{dataset}/development" corpus-development/{dataset}
-export FIDOPT_DATA=$PWD/corpus-test FIDOPT_DEV=$PWD/corpus-development
-python -m fidopt verify {dataset}        # the test cases against the checksums of the code repository
-python -m fidopt verify --dev {dataset}  # the development cases
+pip install fidopt
+export FIDOPT_DATA=$PWD/corpus           # laid out as this repository: <dataset>/test, <dataset>/development
+fidopt get {dataset} --test && fidopt verify {dataset}  # the test cases, against their checksums
+fidopt get {dataset} && fidopt verify --dev {dataset}   # the development cases
 ```
 
 ## Layout
