@@ -39,7 +39,9 @@ build reads instead of checking again.
 A pair aligned by construction (two contrasts of one session, restained sections) can be given a known deformation
 (``"warp"`` in the descriptor): the moving side goes through a smooth, invertible B-spline transform drawn from the
 case's seed, the same at every build and never stored, and the truth follows it exactly. Its grade is "synthetic":
-exact, on a deformation no body made.
+exact, on a deformation no body made. A test case's draw also takes the maintainers' secret ($FIDOPT_WARP_SECRET), so
+that nobody can draw its deformation again: its test cases come built from Hugging Face, and only the maintainers build
+them. A development case's draw is public.
 """
 import gzip
 import hashlib
@@ -627,6 +629,9 @@ def check(dataset: str, name: str, folder: Path) -> dict:
     return record
 
 
+SECRET = "FIDOPT_WARP_SECRET"  # the maintainers' secret a test case's known warp is drawn with
+
+
 def _seed(*parts) -> np.random.Generator:
     return np.random.default_rng(int.from_bytes(hashlib.sha256(":".join(map(str, parts)).encode()).digest()[:8], "little"))
 
@@ -645,11 +650,11 @@ def _preimage(transform: sitk.Transform, y: np.ndarray) -> list[float]:
     return p.tolist()
 
 
-def warp_transform(dataset: str, name: str, fixed, spec: dict) -> sitk.BSplineTransform:
+def warp_transform(dataset: str, name: str, fixed, spec: dict, secret: str | None = None) -> sitk.BSplineTransform:
     """The case's known transform, drawn from its seed on the fixed image's geometry (``fixed``: an image, or a large
     store's Grid, never read) each time it is needed, never stored (the draw gives the same one): a cubic B-spline whose
     coefficients stay under min(amplitude, 0.4 knot spacing), so that it is one to one and moves no point further than
-    that."""
+    that. A test case's is drawn with the maintainers' ``secret`` too."""
     # the transform's domain runs one knot spacing past the image, so that it is smooth over all of it
     spacing, direction = np.array(fixed.GetSpacing()), np.array(fixed.GetDirection()).reshape(len(fixed.GetSize()), -1)
     margin = [int(np.ceil(spec["spacing_mm"] / s)) for s in spacing]
@@ -658,7 +663,7 @@ def warp_transform(dataset: str, name: str, fixed, spec: dict) -> sitk.BSplineTr
     domain.SetOrigin((np.array(fixed.GetOrigin()) - direction @ (spacing * margin)).tolist())
     mesh = [max(1, round(n * s / spec["spacing_mm"])) for n, s in zip(domain.GetSize(), domain.GetSpacing())]
     transform = sitk.BSplineTransformInitializer(domain, mesh, 3)
-    transform.SetParameters(_seed(spec.get("seed", 2026), dataset, name, "warp").uniform(
+    transform.SetParameters(_seed(*([secret] if secret else []), spec.get("seed", 2026), dataset, name, "warp").uniform(
         -reach(spec), reach(spec), transform.GetNumberOfParameters()).tolist())
     return transform
 
@@ -705,12 +710,12 @@ def warp_points(dataset: str, name: str, folder: Path, transform: sitk.Transform
             np.savetxt(folder / "truth" / f"{side}_landmarks.csv", rows, fmt="%.17g", delimiter=",")
 
 
-def warp(dataset: str, name: str, folder: Path, spec: dict) -> None:
+def warp(dataset: str, name: str, folder: Path, spec: dict, secret: str | None = None) -> None:
     """Deform the moving side of a built case by its known transform T: the new moving image at x is the old one at
     T(x), so the point the old one showed at y sits at T^-1(y). ``points`` fixed points drawn in the fixed image's
     foreground, where the old moving image showed the same anatomy, get their pairs the same way."""
     fixed = sitk.ReadImage(str(folder / "fixed.nii.gz"))
-    transform = warp_transform(dataset, name, fixed, spec)
+    transform = warp_transform(dataset, name, fixed, spec, secret)
     _move(folder, fixed, transform)
     warp_points(dataset, name, folder, transform, spec, fixed)
 
@@ -819,13 +824,17 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
     if "from" in info:
         print(f"{dataset} takes its cases from {info['from']['dataset']}: nothing to build")
         return
+    secret = None if dev else os.environ.get(SECRET)
+    if info.get("warp") and not dev and not secret:  # refused before any case is touched
+        raise SystemExit(f"{dataset}'s test cases are warped by a draw only the maintainers can make again ({SECRET}): "
+                         f"they come built from Hugging Face (fidopt verify {dataset} checks them)")
     for name in info["cases"] if names is None else names:  # an empty list builds nothing: a dataset may have no development case
         shutil.rmtree(root() / dataset / name, ignore_errors=True)  # a case is built afresh: nothing of a former build is read or kept
         build_one(layout or info["source"]["layout"], source / name, root() / dataset / name)
         if task(info) == "registration" and not info["aligned"]:  # a pair alone is aligned here
             align_one(dataset, name, root() / dataset / name, info["alignment"])
         if info.get("warp"):
-            warp_one(dataset, name, root() / dataset / name, info["warp"])
+            warp_one(dataset, name, root() / dataset / name, info["warp"], secret)
         if not nifti:  # the corpus keeps OME-Zarr: each image written as its store, once it reads back the same
             store.convert(root() / dataset / name)
         if task(info) == "registration" and not info["aligned"]:  # on the case as kept, as on one built before the check

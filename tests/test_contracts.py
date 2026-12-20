@@ -1878,8 +1878,10 @@ def test_a_known_warp_on_a_large_case_gives_the_voxels_and_points_of_the_whole_i
 
 def test_a_case_built_again_is_built_afresh(monkeypatch, tmp_path):
     """Building a case over its former build gives the same files: the warp's points are drawn once, not added to
-    those of the former build, and a file the former build left is gone."""
+    those of the former build, and a file the former build left is gone; its test cases are built by who holds the
+    secret their warp is drawn with, and refused, the former build untouched, without it."""
     image = sitk.GetImageFromArray(smooth((40, 44, 48)))
+    monkeypatch.setenv(build.SECRET, "the maintainers'")
     with large_corpus(monkeypatch, tmp_path) as folder:
         case = built(Path(folder), "Warped", {"fixed.mha": image, "moving.mha": image},
                      {"aligned": True, "modalities": ["mr", "mr"], "warp": {"amplitude_mm": 3, "spacing_mm": 12, "points": 30},
@@ -1889,6 +1891,20 @@ def test_a_case_built_again_is_built_afresh(monkeypatch, tmp_path):
         build.build("Warped", Path(folder) / "source", None, record=False)
         assert np.array_equal(np.loadtxt(case.folder / "truth" / "fixed_landmarks.csv", delimiter=","), first) and len(first) == 30
         assert not (case.folder / "truth" / "left_over.csv").exists() and build.verify("Warped")
+        monkeypatch.delenv(build.SECRET)
+        with pytest.raises(SystemExit, match=build.SECRET):
+            build.build("Warped", Path(folder) / "source", None, record=False)
+        assert build.verify("Warped")
+
+
+def test_a_test_case_s_warp_takes_the_secret_and_a_development_case_s_does_not():
+    """The same seed gives the same draw; the maintainers' secret gives another, which nobody without it draws again."""
+    image = sitk.Image([20, 20, 20], sitk.sitkFloat32)
+    spec = {"amplitude_mm": 3.0, "spacing_mm": 8.0}
+    public, again = (build.warp_transform("x", "a", image, spec).GetParameters() for _ in range(2))
+    secret, other = (build.warp_transform("x", "a", image, spec, s).GetParameters() for s in ("one", "two"))
+    assert public == again and len({public, secret, other}) == 3
+    assert build.warp_transform("x", "a", image, spec, "one").GetParameters() == secret
 
 
 def test_a_coarse_field_is_checked_against_the_fixed_image_it_covers(monkeypatch, tmp_path):

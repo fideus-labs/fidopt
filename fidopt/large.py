@@ -322,13 +322,13 @@ def align(dataset: str, name: str, folder: Path, how: str) -> None:
     build.place(folder, transform)
 
 
-def warp(dataset: str, name: str, folder: Path, spec: dict) -> None:
+def warp(dataset: str, name: str, folder: Path, spec: dict, secret: str | None = None) -> None:
     """build.warp for a large case: its known transform drawn on the fixed grid's geometry, the moving image and its
     maps resampled through it shard by shard, each shard reading the moving box its corners map to widened by the
     warp's reach; the landmarks as build.warp places them, the new points drawn in the fixed image's foreground at its
     level within MAX_VOXELS and placed at full resolution."""
     fixed = grid(folder / "fixed.ome.zarr")
-    transform = build.warp_transform(dataset, name, fixed, spec)
+    transform = build.warp_transform(dataset, name, fixed, spec, secret)
     for path in [folder / "moving.ome.zarr", *build._moving_maps(folder, ".ome.zarr")]:
         nearest = path.name != "moving.ome.zarr"
         outside = 0.0 if nearest else float(da.from_zarr(zarr.open_array(str(path / "0"), mode="r")).min().compute())

@@ -99,7 +99,10 @@ A dataset that misses a check is ranked apart, never dropped: the corpus makes i
   machine. The test cases' maps were made earlier by the authors' own tools and are kept as recorded until they are made again with the port, the rows on them scored again.
 - A known deformation (`"warp"`) for two images aligned by construction, such as two contrasts of one session: the
   moving side goes through a smooth, one-to-one deformation drawn from the case's seed, the same at every build;
-  labels follow it and landmark pairs are drawn inside the body. The ground truth is exact but the deformation is ours: graded `synthetic`. How it is drawn is
+  labels follow it and landmark pairs are drawn inside the body. A test case's deformation is drawn with a secret of
+  the maintainers' too, so that nobody can draw it again and read the answer from it: its test cases come built from
+  Hugging Face, and such a dataset must let its cases be passed on. A development case's is drawn from the public seed
+  alone. The ground truth is exact but the deformation is ours: graded `synthetic`. How it is drawn is
   in fidopt/build.py.
 
 The datasets examined and left out are listed with their reasons in the screening lists (`screening*.json` at the root of the corpus).

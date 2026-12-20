@@ -48,7 +48,8 @@ Before writing a dataset, read two published ones of the same task: `WAWTACE` (s
    (a median of ten landmark pairs a case, or labels covering the anatomy), with room left to improve. A dataset
    that misses this is ranked apart, never dropped: make a truth if needed (labels from the corpus's `tools/segment.py`, `corpus.tool("segment")`,
    graded `automatic`; a known warp, graded `synthetic`, which fidopt draws again from its seed at every build and
-   which is never stored).
+   which is never stored; a test case's draw takes the maintainers' secret, `FIDOPT_WARP_SECRET`, so only they build
+   those test cases, and the dataset's licence must let its cases be passed on).
 4. **No image twice.** No subject in two datasets, nor in both the test and development cases of one. Search every
    descriptor and `prepare.py` for the source collection, its DOI and its subject ids. When another task would hold
    the same images, derive the dataset (`"from"`). Settle identity from metadata first (ids, demographics, headers).
