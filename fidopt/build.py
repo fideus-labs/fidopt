@@ -28,8 +28,7 @@ rotation and a translation, so the transform is a translation or a rigid one, ne
                            extracted brain in a head) or two specimens are cut differently, whose ends and
                            correlation say nothing of where it sits
 
-The modes some builds still hold until their datasets move to elastix: "ants" (ANTs' rigid stage on mutual
-information), and "landmarks" (least squares on the landmark pairs), which the tests use; an affine form is refused. A transform is computed once and is then kept beside the descriptor: building again gives the same files.
+"landmarks" (least squares on the landmark pairs) is the tests'; an affine form is refused. A transform is computed once and is then kept beside the descriptor: building again gives the same files.
 
 The start is then held against the truth once (check), on the case as kept: where it leaves the points the truth pairs
 far apart from where their own translation leaves them (FAR), it is redone, elastix rigid from that translation, in
@@ -176,22 +175,7 @@ def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform
     path = kept / f"{name}.tfm"
     if not path.exists():
         path.parent.mkdir(exist_ok=True)
-        if how.startswith("ants"):
-            ants = os.environ["FIDOPT_ANTS"]  # the folder of an ANTs release: its bin/ and lib/
-            environment = {**os.environ, "PATH": f"{ants}/bin:{os.environ['PATH']}", "LD_LIBRARY_PATH": f"{ants}/lib"}
-            with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
-                pair = {side: folder / f"{side}.nii.gz" for side in ("fixed", "moving")}
-                images = {side: sitk.ReadImage(str(path)) for side, path in pair.items()}
-                image = images["fixed"]
-                if any(i.GetNumberOfComponentsPerPixel() > 1 for i in images.values()):  # ANTs takes one value a pixel: the mean of the components, on both sides
-                    for side in pair:
-                        sitk.WriteImage(fields.grey(images[side]), f"{tmp}/{side}.nii.gz")
-                        pair[side] = Path(f"{tmp}/{side}.nii.gz")
-                subprocess.run(["antsRegistrationSyN.sh", "-d", str(image.GetDimension()), "-f", str(pair["fixed"]), "-m", str(pair["moving"]),
-                                "-o", f"{tmp}/rigid", "-t", "a" if how == "ants-affine" else "r", "-n", os.environ.get("OMP_NUM_THREADS", "8"), "-e", "1"],
-                               check=True, env=environment, stdout=subprocess.DEVNULL)
-                sitk.WriteTransform(sitk.ReadTransform(f"{tmp}/rigid0GenericAffine.mat"), str(path))
-        elif how == "image-centres":  # the two images' geometric centres together, nothing optimised
+        if how == "image-centres":  # the two images' geometric centres together, nothing optimised
             images = [sitk.ReadImage(str(folder / f"{side}.nii.gz")) for side in ("fixed", "moving")]
             sitk.WriteTransform(sitk.TranslationTransform(images[0].GetDimension(), (_centre(images[1]) - _centre(images[0])).tolist()), str(path))
         elif how.startswith("elastix"):

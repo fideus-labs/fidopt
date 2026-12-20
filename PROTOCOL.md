@@ -125,8 +125,7 @@ an affine: every deformation, breathing included, is left to the methods.
 - `"elastix-translation"`;
 - `"elastix-rigid"`, only when a rotation is needed; `-centred` when one image is a part cut out of the other,
   `-oriented` for two specimens in arbitrary orientation (run from each of the 24 axis-aligned rotations, the run
-  kept whose densest tenth of each body overlaps most);
-- `"ants"`, ANTs' rigid stage on mutual information, where it is the provider's own start.
+  kept whose densest tenth of each body overlaps most).
 
 elastix runs on Mattes mutual information inside each image's body (above -500 HU for a CT, above half of Otsu's
 threshold otherwise), from a few starts (the bodies' centres of mass, the images' centres, the ends of the bodies, the

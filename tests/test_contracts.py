@@ -118,7 +118,7 @@ def test_the_corpus_rigid_moves_image_labels_and_landmarks_together(monkeypatch)
         sitk.WriteImage(blob, f"{folder}/moving.nii.gz")
         sitk.WriteImage(sitk.Cast(blob > 50, sitk.sitkUInt8), f"{folder}/truth/moving_labels.nii.gz")
         np.savetxt(f"{folder}/truth/moving_landmarks.csv", [y], delimiter=",")
-        build.align("x", "a", Path(folder), "ants")
+        build.align("x", "a", Path(folder), "elastix-rigid")
         image, labels = sitk.ReadImage(f"{folder}/moving.nii.gz"), sitk.ReadImage(f"{folder}/truth/moving_labels.nii.gz")
         point = np.loadtxt(f"{folder}/truth/moving_landmarks.csv", delimiter=",")
     assert image.GetSize() == blob.GetSize() and np.array_equal(sitk.GetArrayFromImage(image), array)  # nothing resampled
@@ -132,7 +132,7 @@ def test_the_corpus_rigid_moves_image_labels_and_landmarks_together(monkeypatch)
         shear.SetMatrix((1, 0.2, 0, 0, 1, 0, 0, 0, 1))
         monkeypatch.setattr(build, "alignment", lambda dataset, name, folder, how: shear)
         try:
-            build.align("x", "a", Path(folder), "ants-affine")
+            build.align("x", "a", Path(folder), "elastix-rigid")
             raise AssertionError("an affine start was applied")
         except SystemExit:
             pass  # a header holds a rotation and a translation, no more
@@ -813,7 +813,7 @@ def test_the_corpus_aligns_a_2d_colour_pair_and_its_landmarks(monkeypatch):
         sitk.WriteImage(fixed, f"{folder}/fixed.nii.gz")
         sitk.WriteImage(moving, f"{folder}/moving.nii.gz")
         np.savetxt(f"{folder}/truth/moving_landmarks.csv", [landmark], delimiter=",")
-        build.align("x", "a", Path(folder), "ants")
+        build.align("x", "a", Path(folder), "elastix-rigid")
         image = sitk.ReadImage(f"{folder}/moving.nii.gz")
         point = np.loadtxt(f"{folder}/truth/moving_landmarks.csv", delimiter=",")
     assert image.GetSize() == moving.GetSize() and np.array_equal(sitk.GetArrayFromImage(image), sitk.GetArrayFromImage(moving))
