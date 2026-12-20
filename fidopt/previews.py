@@ -1,9 +1,10 @@
 """The result images the site's viewer reads from Hugging Face (docs/results-format.md), the scorer never does.
 
 ``result`` writes a row's result image under the folder ``FIDOPT_RESULT_IMAGES`` names: a registration's field as an
-OME-NGFF RFC-5 displacements transform, a segmentation's map or a synthetic image as a store; the campaign
+OME-Zarr 0.6 displacement field, as KonfAI writes one, a segmentation's map or a synthetic image as a store; the campaign
 sends them to the hub with the rows.
 """
+import json
 import os
 import shutil
 from pathlib import Path
@@ -63,8 +64,7 @@ def imaged(machine: str, method: str, dataset: str) -> set[str] | None:
 
 def displacements(field: sitk.Image, fixed, path: Path, meta: dict, unit: str = "millimeter") -> None:
     """fidopt's field (u_x, u_y, u_z at each point of its grid) sampled on a world-aligned isotropic grid over the box of
-    ``fixed`` (anything with its size, spacing, origin and direction), as RFC-5 displacements from fixed to moving."""
-    import zarr
+    ``fixed`` (anything with its size, spacing, origin and direction), as KonfAI writes a displacement field."""
     size, spacing, origin, direction = (np.array(getattr(fixed, "Get" + name)(), float) for name in ("Size", "Spacing", "Origin", "Direction"))
     n = len(size)
     corners = [origin + direction.reshape(n, n) @ (np.array(c) * (size - 1) * spacing) for c in np.ndindex(*[2] * n)]
@@ -73,17 +73,25 @@ def displacements(field: sitk.Image, fixed, path: Path, meta: dict, unit: str = 
     grid = sitk.Image([int(np.floor((h - l) / step)) + 1 for l, h in zip(low, high)], sitk.sitkUInt8)
     grid.SetSpacing([step] * n), grid.SetOrigin(low.tolist())
     sampled = sitk.Resample(field, grid, sitk.Transform(), sitk.sitkLinear, 0.0, sitk.sitkVectorFloat64)
-    u = sitk.GetArrayFromImage(sampled)[..., ::-1].astype(np.float16)  # [(z,) y, x, (u_z,) u_y, u_x]
-    axes = [{"name": a, "type": "space", "unit": unit} for a in "zyx"[3 - n:]]
-    root = zarr.open_group(str(path), mode="w", zarr_format=3)
-    root.create_array("0", data=u, chunks=u.shape, compressors=zarr.codecs.ZstdCodec())
-    root.attrs.update({"ome": {
-        "version": "0.6.dev4",
-        "coordinateSystems": [{"name": "fixed", "axes": axes}, {"name": "moving", "axes": axes}],
-        "multiscales": [{"name": "field",
-                         "coordinateSystems": [{"name": "field", "axes": axes + [{"name": "d", "type": "displacement"}]}],
-                         "datasets": [{"path": "0", "coordinateTransformations": [{"type": "sequence", "input": "0", "output": "field",
-                             "transformations": [{"type": "scale", "scale": [step] * n + [1]},
-                                                 {"type": "translation", "translation": low[::-1].tolist() + [0]}]}]}]}],
-        "coordinateTransformations": [{"type": "displacements", "name": "field", "path": "0", "input": "fixed", "output": "moving"}]},
-        "fidopt": meta})
+    u = sitk.GetArrayFromImage(sampled).astype(np.float16)  # [(z,) y, x, u_x, u_y(, u_z)]
+    write_field(np.moveaxis(u, -1, 0), [step] * n, low.tolist(), unit, meta, path)
+
+
+def write_field(u, spacing, origin, unit: str, meta: dict, path: Path) -> None:
+    """A field as KonfAI writes one: ``u`` channel-first in ITK's component order (u_x, u_y(, u_z)) on an axis-aligned
+    grid of ``spacing`` and ``origin`` (x first), stored as an OME-Zarr 0.6 displacement field, the component axis first
+    and typed ``displacement`` (RFC-5), its numbers in ``unit`` as they are (none declared for pixels, no NGFF length
+    unit), the row beside the OME metadata."""
+    from konfai.utils.ome_zarr import write_ome_zarr
+    shutil.rmtree(path, ignore_errors=True)
+    write_ome_zarr(path, u, spacing=spacing, origin=origin, displacement_field=True)  # declares millimetres
+    document = Path(path, "zarr.json")
+    meta_json = json.loads(document.read_text())
+    for system in meta_json["attributes"]["ome"]["multiscales"][0]["coordinateSystems"]:
+        for axis in system["axes"]:
+            if axis["type"] == "space":
+                axis.pop("unit", None)
+                if unit != "pixel":
+                    axis["unit"] = unit
+    meta_json["attributes"]["fidopt"] = meta
+    document.write_text(json.dumps(meta_json, indent=2))
