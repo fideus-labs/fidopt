@@ -54,8 +54,8 @@ const KIND = {labels: "contours", landmarks: "landmarks", target: "target image"
 const grades = dataset => Object.entries(SETS[dataset].truth.quality || {}).map(([kind, grade]) =>
   `<span class="gt ${esc(grade)}" title="${esc(SETS[dataset].truth[kind + "_about"] ?? SETS[dataset].truth[kind])}">${KIND[kind] ?? esc(kind)} ${GRADE[grade] ?? esc(grade)}</span>`).join(" ");
 
-// The task a reader is in: chosen with the same tabs on the leaderboards, the datasets, the methods and Scout's
-// remarks, and kept from one of these sections to the next, and from one visit to the next. None: every task.
+// The task a reader is in: chosen with the same tabs on the leaderboards, the datasets and the methods, and kept from
+// one of these sections to the next, and from one visit to the next. None: every task.
 let inTask = null;
 try { inTask = localStorage.getItem("fidopt-task"); } catch {}
 if (!TASKS[inTask]) inTask = null;
@@ -76,11 +76,11 @@ const PICKED = new Set();
 // A dataset's star, on its card and beside its title: a toggle (app.js), named once, pressed while it is a favorite.
 const star = d => `<button class="star" type="button" data-star="${esc(d)}" aria-pressed="${FAVORITES.has(d)}" aria-label="Favorite" title="Favorite">`
   + `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>`;
-// The bar of sections: each task's leaderboards, the datasets, the methods, the ways to contribute (Scout's remarks, a
-// reference corrected, what is brought), the rules (a dataset's page lights the leaderboards or the
+// The bar of sections: each task's leaderboards, the datasets, the methods, the ways to contribute (a reference
+// corrected, what is brought), the rules (a dataset's page lights the leaderboards or the
 // datasets, whichever it was opened from: app.js). A section opens on the task the reader is in.
 const SECTIONS = [{to: () => inTask ?? "registration", text: "Leaderboards", here: [...Object.keys(TASKS), "dataset"]},
-  {to: () => inTask ? `datasets/${inTask}` : "datasets", text: "Datasets", here: ["datasets", "retouch"]},
+  {to: () => inTask ? `datasets/${inTask}` : "datasets", text: "Datasets", here: ["datasets"]},
   {to: () => inTask ? `methods/${inTask}` : "methods", text: "Methods", here: ["methods", "method"]},
   {to: () => "contribute", text: "Contribute", here: ["contribute", "submit"]},
   {to: () => "about", text: "About", here: ["about"]}];

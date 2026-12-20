@@ -1,9 +1,8 @@
 // The viewer: a case's image and, over it, what a method made of it: the moving image as its field left it, its
 // segmentation, its synthetic image; with the annotations the case is checked against. One NiiVue instance for the
 // page, in a dialog.
-// shown: which call of show() is the latest; blind: the box of a remark whose case is shown without saying whose
-// result it is (scout.js)
-const look = {dataset: null, index: 0, nv: null, origin: "", shown: 0, blind: null};
+// shown: which call of show() is the latest
+const look = {dataset: null, index: 0, nv: null, origin: "", shown: 0};
 const pick = id => document.getElementById(id);
 const COLOURS = {fixed: ["green", "#3ec46d"], moving: ["red", "#e5533d"]};
 
@@ -413,17 +412,9 @@ function scores(dataset, pair, method) {
   }).join("&emsp;");
 }
 
-// What KonfAI Scout wrote on the result on screen, under its scores: its verdict, its conclusion and each error it
-// stands behind, the place of each one click away.
-function wrote(dataset, pair, method) {
-  return readBy(dataset, method, pair).map(r => { const errors = r.remarks.filter(o => o.confidence >= 0.5);
-    return `<div class="wrote"><p><b>KonfAI Scout${r.structure ? ` on the ${esc(r.structure.replaceAll("_", " "))}` : ""}</b>${tag((r.verdict ?? "no verdict").replaceAll("_", " "), r.verdict === "defective" ? "bad" : "")} ${esc(r.summary)}</p>`
-      + (errors.length ? `<ul>${errors.map(o => `<li>${tag(o.defect.replaceAll("_", " "))}${tag(o.severity)} ${esc(o.text)}${o.region ? ` <a href="#/retouch/${esc(r.key)}/${esc(o.id)}">Look at the place</a>` : ""}</li>`).join("")}</ul>` : "") + `</div>`; }).join("");
-}
-
 // What the viewer calls the images of each task: the image under everything, the one shown over it before any method,
 // a method's result, and the two label maps it draws.
-const by = method => look.blind ? "the method" : choiceTitle(method);
+const by = choiceTitle;
 const WORDS = {
   registration: {base: "fixed image", before: "moving image, before registration", after: m => `moving image, registered by ${by(m)}`,
                  truth: "fixed image", other: "moving image", carried: m => `moving image, carried by ${by(m)}`},
@@ -435,16 +426,14 @@ async function show() {
   const turn = ++look.shown;  // a slower former call that ends later must not draw over this one
   const {dataset} = look, set = SETS[dataset], pair = set.cases[look.index], words = WORDS[set.task];
   const wanted = pick("look-method").value, at = ORDER.indexOf(dataset);
-  pick("look").classList.toggle("blind", !!look.blind);
-  pick("look-set").textContent = look.blind ? TASKS[set.task] : set.title;
-  pick("look-title").textContent = look.blind ? "The whole image" : `${set.task === "registration" ? "Pair" : "Case"} ${look.index + 1} of ${set.cases.length} · ${pair}`;
+  pick("look-set").textContent = set.title;
+  pick("look-title").textContent = `${set.task === "registration" ? "Pair" : "Case"} ${look.index + 1} of ${set.cases.length} · ${pair}`;
   pick("look-prev").disabled = look.index === 0 && at <= 0;
   pick("look-next").disabled = look.index === set.cases.length - 1 && at === ORDER.length - 1;
   pick("look-base").textContent = words.base;
   pick("look-row").innerHTML = scores(dataset, pair, wanted);
-  pick("look-scout").innerHTML = wrote(dataset, pair, wanted);
   pick("look-forget").hidden = !hfToken();
-  if (!look.blind) history.replaceState(null, "", viewLink(dataset, pair, wanted));
+  history.replaceState(null, "", viewLink(dataset, pair, wanted));
   return showLive(dataset, pair, wanted, words, turn);
 }
 
@@ -501,10 +490,6 @@ async function draw(set, volumes, words, method, before, carried, annotated, old
     .forEach(v => v?.url.startsWith("blob:") && URL.revokeObjectURL(v.url));
   if (turn !== look.shown) return show();  // overtaken while loading: draw the case asked for last
   if (place) { for (const [k, v] of Object.entries(place)) nv.scene[k]?.set ? nv.scene[k].set(v) : nv.scene[k] = v; nv.drawScene(); }
-  else if (look.blind?.min) {  // a remark's case opens on its box's centre: Scout speaks in LPS millimetres, NiiVue in RAS
-    const c = [0, 1, 2].map(i => (look.blind.min[i] + look.blind.max[i]) / 2);
-    nv.scene.crosshairPos = nv.mm2frac([-c[0], -c[1], c[2]]); nv.drawScene();
-  }
   const first = volumes.over ? 2 : 1;
   look.labels = nv.volumes.slice(first, first + labels.length);
   look.labels.forEach(volume => { volume.values = volume.img.slice(); });
@@ -702,7 +687,6 @@ function wireViewer() {
   pick("look-dataset").onchange = event => openViewer(event.target.value, SETS[event.target.value].cases[0]);
   pick("look-close").onclick = () => pick("look").close();
   pick("look-forget").onclick = () => { setToken(""); show(); };
-  pick("look").onclose = () => { if (!look.left) history.replaceState(null, "", look.origin || "#/"); look.left = false; look.blind = null; };
+  pick("look").onclose = () => history.replaceState(null, "", look.origin || "#/");
   // a link of the report under the scores leads to another page: the dialog closes on it, and that address stays
-  pick("look-scout").onclick = event => { if (event.target.closest("a[href^='#/']")) { look.left = true; pick("look").close(); } };
 }

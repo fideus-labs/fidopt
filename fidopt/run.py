@@ -589,28 +589,23 @@ def work_folder(machine: str, method: str, dataset: str, configuration: dict) ->
 
 
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,
-        source: Path | None = None, voxels: bool = False, scout=None, again: bool = False, protocol: str | None = None) -> Path:
+        source: Path | None = None, voxels: bool = False, again: bool = False, protocol: str | None = None) -> Path:
     """Append the missing cases to results/<machine>/<method>/<dataset>.json (the method by its folder's name,
     corpus.slug), and run again a case whose row comes
     from another build of it (``built``) or another configuration (``configured``). The fields are computed (or, with
     ``source``, read from that folder) case by case and kept under $FIDOPT_WORK, then the dataset is evaluated in
     one run and the rows written; a run interrupted before that resumes from the fields it kept, and a failed case is
     a row too. With ``images``, a case whose preview image is missing is run again and its row replaced: the image
-    and the scores of a result then come from one run. With ``scout`` (the options scout.config made), each output is
-    also inspected by KonfAI Scout before it is discarded, through the method's app when it has one, its report
-    beside the rows (scout.py), and a case without one is run again.
+    and the scores of a result then come from one run.
     With ``again``, every case asked for runs again, its row and what an interrupted run kept of it dropped: the method
     may have changed since. A prompted method runs under one ``protocol`` of its own (prompted.py), its rows in
     ``<dataset>.<protocol>.json``."""
     if protocol not in ([None] if source or not described(method) else prompted.protocols(method) or [None]):
         raise SystemExit(f"{method} runs under {', '.join(prompted.protocols(method)) or 'no protocol'}, not {protocol}")
-    if protocol and (scout or container()):
-        raise SystemExit(f"{method}: a prompted session is neither inspected by KonfAI Scout nor contained yet")
+    if protocol and container():
+        raise SystemExit(f"{method}: a prompted session is not contained yet")
     if not source and (why := refusal(method, dataset)):
         raise SystemExit(f"{method} does not apply to {dataset}: {why}")
-    if scout:  # an inspection its runner cannot make is refused before the method runs
-        from .scout import ready
-        ready(method)
     path = results() / machine / slug(method) / f"{published.named(dataset, protocol)}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     # a method and machine's rows carry on from what they published: a published case is not run again
@@ -623,9 +618,6 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     through = command(method)[1].get("FIDOPT_APP") if known else None  # the app that produces the rows, if one does
     defined = {k: v for k, v in (("version", version), ("app", through)) if v} | (provenance(through) if through else {})
     done = set() if again else {row["case"] for row in rows if reusable(row, now.get(row["case"]), configuration, defined)}
-    if scout:  # a scored output is gone: a case Scout has not inspected (added since, or interrupted) is run again
-        inspected = path.with_name(f"{dataset}.scout")
-        done = {r["case"] for r in rows if r["case"] in done and ("error" in r or (inspected / r["case"].replace("/", "__") / "counts.json").exists())}
     # the site shows every segmentation and synthesis it scores, a protocol's too: a row without its result image is run again
     if os.environ.get("FIDOPT_RESULT_IMAGES") and task is not TASKS["registration"] and \
             (imaged := previews.imaged(machine, method, published.named(dataset, protocol))) is not None:
@@ -634,9 +626,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     scratch = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir()))
     kept = scratch / "fidopt-runs" / work_folder(machine, method, published.named(dataset, protocol), configuration)
     pending = [case for case in wanted if case.name not in done]
-    for case in pending:  # a report of an output about to be replaced is no longer this case's
-        shutil.rmtree(path.with_name(f"{dataset}.scout") / case.name.replace("/", "__"), ignore_errors=True)
-        if again:  # nor what an interrupted run kept of it: the method may have changed since
+    if again:  # what an interrupted run kept of a case goes: the method may have changed since
+        for case in pending:
             shutil.rmtree(kept / case.slug, ignore_errors=True)
     costs: dict[str, dict] = {}
     # an app's first run on a machine fetches its code, its weights and its environment: once, on a case, not timed
@@ -698,8 +689,5 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         path.write_text(json.dumps(rows, indent=1) + "\n")
     if record:  # how the rows were scored: KonfAI's resolved Evaluation.yml of the latest run, beside them
         path.with_name(f"{path.stem}.evaluation.yml").write_text(record)
-    if scout and outputs:  # while the outputs exist, once the rows are written
-        from .scout import inspect_outputs
-        inspect_outputs(dataset, outputs, method, machine, scout, gpu)
     shutil.rmtree(kept, ignore_errors=True)
     return path

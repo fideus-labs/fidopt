@@ -1,5 +1,5 @@
 // The router: the address after "#/" names a page and what it shows; a page is drawn again only when that changes.
-//   #/TASK[/TRACK|/filter/CHOICE[/WORDS]|/together/D1+D2+…]   #/dataset/NAME[/pairs|/data|/truth[/CASE]]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME[/scout]   #/about   ...
+//   #/TASK[/TRACK|/filter/CHOICE[/WORDS]|/together/D1+D2+…]   #/dataset/NAME[/pairs|/data|/truth[/CASE]]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about   ...
 let drawn = "", from = null;  // `from`: the last page drawn that was not a dataset's, the section a dataset's page lights
 async function route() {
   const [path, board] = decodeURIComponent(location.hash).split("?");
@@ -7,9 +7,6 @@ async function route() {
   const [kind = "", name, part, pair, method] = path.replace(/^#\/?/, "").split("/");
   const page = !kind ? "home" : pages[kind] ? kind : "missing", viewing = part === "view";
   const key = [page, name, viewing ? "" : part, viewing ? "" : pair, RESEARCH].join("/");
-  if (key !== drawn && bench?.changed && !confirm("Leave the workbench? What you drew has not been sent, and it will be lost.")) {
-    return history.replaceState(null, "", bench.address);  // stay: the address goes back to the workbench's
-  }
   if (key !== drawn) {
     drawn = key;
     pick("page").innerHTML = viewing ? pages[page](name) : pages[page](name, part, pair);
@@ -57,9 +54,7 @@ async function afterDraw(page, name, part, pair) {
   if (at) pick(at)?.scrollIntoView();
   sortable();
   if (page === "home") { drawGrid(); turn(); }
-  if (page === "dataset") { drawCorrections(); drawFixFirst(); }
-  bench = null;
-  if (page === "retouch") benchLoad(name, part);
+  if (page === "dataset") drawCorrections();
   const find = pick("find");  // the datasets page's search: the cards whose words hold every word typed
   if (find) find.oninput = () => {
     const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -315,37 +310,16 @@ if (THEIRS) fetch(THEIRS).then(reply => reply.json()).then(rows => {  // a datas
   route().then(() => scrollTo(0, at));
 }).catch(() => {});
 
-// KonfAI Scout's remarks on a method's or a dataset's page (scout.js): an answer by its button or, the card in focus,
-// its key, the next remark, a view enlarged in place; a case of the ground truth chosen, a correction sent.
+// The theme switched; the sign-in with Hugging Face; a case of the ground truth chosen, a correction sent (contribute.js).
 document.addEventListener("click", event => {
   if (event.target.closest?.("#theme")) {  // the other theme than the one on screen, kept for the next visit
     const root = document.documentElement, now = root.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     root.dataset.theme = now === "dark" ? "light" : "dark";
     try { localStorage.setItem("fidopt-theme", root.dataset.theme); } catch {}
-    if (bench) benchDraw();
     return;
   }
-  if (event.target.closest?.("[data-whole]")) return openWhole();
-  if (event.target.id === "hf-sign-in") {  // what is drawn waits in the tab, unless it is too large for it
-    if (!benchKeep() && !confirm("What you drew is too large to keep while you sign in with Hugging Face. Leave the page and lose it?")) return;
-    return hfSignIn();
-  }
+  if (event.target.id === "hf-sign-in") return hfSignIn();
   if (event.target.id === "hf-sign-out") return hfSignOut();
-  const b = event.target.closest?.("#judge [data-vote], #judge [data-skip], #judge [data-zoom], #next-remark");
-  if (!b) return;
-  if (b.dataset.vote) vote(b.dataset.vote);
-  else if (b.dataset.zoom != null) { const on = !b.closest("figure").classList.contains("wide");
-    b.closest(".shots").querySelectorAll("figure").forEach(f => f.classList.toggle("wide", on && f === b.closest("figure"))); }
-  else nextRemark("skip" in b.dataset);
-});
-document.addEventListener("keydown", event => {
-  if (!event.target.closest?.("#judge") || event.ctrlKey || event.metaKey || event.altKey) return;  // keys answer once the card has the focus
-  const answer = Object.keys(SAID)[+event.key - 1], judged = !pick("told").hidden;
-  if (answer) vote(answer);
-  else if (judged && (event.key === "Enter" || event.key === "ArrowRight") && !event.target.closest("a")) nextRemark();
-  else if (!judged && event.key.toLowerCase() === "s") nextRemark(true);
-  else return;
-  event.preventDefault();
 });
 document.addEventListener("change", event => {
   if (event.target.id !== "truth-case") return;  // the form follows in place, and the address with it
@@ -357,16 +331,4 @@ document.addEventListener("change", event => {
 document.addEventListener("submit", event => {
   if (event.target.matches(".search")) event.preventDefault();  // the search shows as one types
   if (event.target.id === "correction") { event.preventDefault(); sendCorrection(event.target); }
-  if (event.target.id === "bench-send") { event.preventDefault(); benchSend(event.target); }
 });
-// The workbench (bench.js): its bar, its questions, its keys.
-document.addEventListener("click", event => { const c = event.target.closest?.("#bench [data-set], #bench [data-ask]"); if (c) (c.dataset.ask ? benchAnswer : benchSet)(c); });
-document.addEventListener("input", event => { if (event.target.dataset?.set && event.target.closest("#bench")) benchSet(event.target); });
-// what was drawn and not sent would be lost with the page: the browser asks first
-window.addEventListener("beforeunload", event => { if (bench?.changed) event.preventDefault(); });
-document.addEventListener("keydown", benchKey);
-document.addEventListener("keyup", event => {
-  if (bench && event.key === " ") bench.space = false;
-  if (bench && event.key.toLowerCase() === "f") { bench.flick = false; benchDraw(); }
-});
-window.addEventListener("resize", () => bench && benchDraw());

@@ -354,8 +354,6 @@ dialog::backdrop { background: color-mix(in srgb, var(--scope) 74%, transparent)
 dialog header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 18px 20px 12px; }
 dialog .eyebrow { margin-bottom: 4px; }
 dialog .controls { padding: 0 20px 12px; }
-/* a remark's whole case, blind: the images and their own controls, nothing of whose result it is */
-dialog.blind :is(label:has(#look-dataset, #look-method), #look-prev, #look-next, #look-row, #look-scout) { display: none; }
 /* KonfAI Edge's run in this browser: its steps, one bar for all of them, and its own viewer */
 .run .edge { display: grid; gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
 .run .edge > p { margin: 0; color: var(--muted); }
@@ -378,8 +376,6 @@ dialog.blind :is(label:has(#look-dataset, #look-method), #look-prev, #look-next,
 .edge .view label { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
 .edge .view label input { flex: 1; max-width: 220px; }
 @media (max-width: 640px) { .edge .flow li { grid-template-columns: 26px minmax(0, 1fr); } .edge .flow li > :is(.picks, small) { grid-column: 2; } .edge .viewer { height: 220px; } }
-.context { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 20px; }
-.context .shots-more { flex: 1 1 320px; padding-top: 9px; }
 dialog #look-note { margin: 0 20px 12px; max-width: none; padding: 10px 12px; border: 1px solid var(--warn); border-radius: 10px; color: var(--warn); font-weight: 500; }
 dialog #look-row { padding: 10px 20px 18px; margin: 0; max-width: none; font-size: 14px; color: var(--muted); }
 dialog #look-row b { color: var(--ink); font: 500 13px var(--mono); }
@@ -774,34 +770,11 @@ html.reveal :is(.cards, .gallery, .steps, .glance, .methods, .figures) > :not(.i
 .prose > pre { white-space: pre-wrap; } .prose code { overflow-wrap: anywhere; }  /* a long path wraps at phone width */
 section[id] { scroll-margin-top: calc(var(--bar) + 16px); }  /* a part an address names, under the bar: #/dataset/NAME/data */
 
-#bench-measured:empty { display: none; }
-/* the inspector's pages. A remark to judge, read from the top down: what Scout wrote, its place, the question */
-.scout { display: flex; flex-direction: column; gap: 48px; padding-block: 36px 64px; }
-.judge { position: relative; display: flex; flex-direction: column; gap: 20px; background: var(--surface); border: 1px solid var(--line);
-  border-radius: var(--radius); padding: 28px; overflow: clip; }  /* clip, not hidden: the answers stick to the screen's foot on a phone */
-.judge .progress { position: absolute; inset: 0 0 auto; height: 3px; background: var(--soft); }
-.judge .progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--blue), var(--orange)); }
-.judge header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.judge .meta { margin: 0; color: var(--muted); font-size: 13.5px; font-variant-numeric: tabular-nums; }
-.judge .meta span { margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--line); text-transform: capitalize; }
-.judge .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
-.judge .claim { margin: 0; font-size: 18px; line-height: 1.5; max-width: 78ch; text-wrap: pretty; }
-.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-.shots.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.shots figure { margin: 0; min-width: 0; }
-.shots figure.wide { grid-column: 1 / -1; order: -1; }
-.shots .view { display: block; width: 100%; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--scope); cursor: zoom-in; }
-.shots figure.wide .view { cursor: zoom-out; }
-.shots .view img { display: block; width: 100%; height: auto; }
-.shots .view:hover { outline: 1px solid var(--faint); }
-.shots figcaption { color: var(--muted); font-size: 12.5px; line-height: 1.4; margin-top: 8px; }
-details.more:not(.inspected) > summary .dim { color: var(--muted); font-weight: 400; margin-right: auto; }
+/* the contributing pages: one column of sections */
+.contribute { display: flex; flex-direction: column; gap: 48px; padding-block: 36px 64px; }
+details.more > summary .dim { color: var(--muted); font-weight: 400; margin-right: auto; }
 details.more > .read { display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 16px; }
 details.more > .read > :is(p, ul) { margin: 0; max-width: 100ch; }
-.shots-more summary { cursor: pointer; color: var(--muted); font-size: 13px; width: fit-content; }
-.shots-more summary:hover { color: var(--ink); }
-.shots-more .shots { margin-top: 10px; }
-.shots.whole { grid-template-columns: minmax(0, 720px); }
 /* the ways to contribute: four columns of one band, each with its way in */
 .ways { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--line); }
 .ways.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -814,43 +787,9 @@ details.more > .read > :is(p, ul) { margin: 0; max-width: 100ch; }
 @media (max-width: 980px) { .ways, .ways.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ways > div, .ways > div:first-child { padding: 20px 16px; } .ways > div:nth-child(odd) { border-left: 0; padding-left: 0; }
   .ways > div:nth-child(n + 3) { border-top: 1px solid var(--line); } }
 @media (max-width: 560px) { .ways, .ways.three { grid-template-columns: minmax(0, 1fr); } .ways > div { border-left: 0 !important; padding-inline: 0 !important; } .ways > div + div { border-top: 1px solid var(--line); } }
-.looked { display: flex; flex-direction: column; gap: 12px; }
-.looked h3 { font: 600 14px/1.4 var(--sans); margin: 0; }
-.looked h3 .dim { font-weight: 400; margin-left: 6px; }
-.shots.strip { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
-.shots.strip figcaption { font-size: 11.5px; margin-top: 5px; }
-.judge .answer { display: flex; flex-direction: column; gap: 14px; padding-top: 22px; border-top: 1px solid var(--line); }
-.judge .answer h3 { font: 620 16.5px/1.3 var(--display); font-stretch: 106%; margin: 0; }
-.judge .answer h3 b { color: var(--accent); font-weight: inherit; }
-.judge .frame { margin: 0; max-width: 92ch; }
-.stage .option select { font: 500 12.5px var(--sans); color: var(--ink); background: var(--raised); border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; max-width: 220px; }
-.verdicts { display: flex; flex-wrap: wrap; gap: 10px; }
-.verdict { justify-content: center; gap: 10px; min-height: 44px; cursor: pointer; transition: border-color 0.15s, background-color 0.15s, color 0.15s; }
-.verdict svg { width: 18px; height: 18px; flex: none; }
-.verdict.wrong svg { transform: rotate(180deg); }
-.verdict kbd, .btn kbd { font: 500 11px var(--mono); padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); background: var(--raised); }
-.btn.primary kbd { border-color: color-mix(in srgb, var(--ground) 40%, transparent); background: none; color: inherit; opacity: 0.7; }
-.verdict.right:is(:hover, .on) { border-color: var(--good); color: var(--good); }
-.verdict.wrong:is(:hover, .on) { border-color: var(--bad); color: var(--bad); }
-.verdict.on { background: var(--raised); border-color: var(--ink); }
-.verdict.skip { margin-left: auto; border-color: transparent; background: none; color: var(--muted); }
-.verdict.skip:hover { color: var(--ink); border-color: var(--line); }
-.judge .told { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; background: var(--raised); border-radius: 12px; }
-.judge .told p { margin: 0; }
-.judge .told .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0; }
 .quiet { color: var(--muted); font-size: 13.5px; }
 /* a correction proposed to a reference: the case chosen, then what is wrong and the corrected file */
 .pickers { display: flex; flex-wrap: wrap; gap: 14px 24px; }
-/* the references to fix first: a case a row, what Scout wrote on one line, the two ways to correct it */
-ol.fix { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--lift); }
-ol.fix li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 14px 18px; }
-ol.fix li + li { border-top: 1px solid var(--line); }
-ol.fix .what { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-ol.fix .dim { color: var(--muted); }
-ol.fix .said { max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-ol.fix .tag { margin: 0 8px 0 0; }
-ol.fix .acts { display: flex; flex-wrap: wrap; gap: 6px; }
-@media (max-width: 600px) { ol.fix li { padding: 14px; } ol.fix .said { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
 .pickers label, .form-card > label { display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 13.5px; }
 .pickers label { min-width: 0; max-width: 100%; }
 :is(.pickers, .form-card) :is(select, textarea, input[type="text"]) { font: 14.5px var(--sans); color: var(--ink); background: var(--surface);
@@ -868,103 +807,6 @@ ol.fix .acts { display: flex; flex-wrap: wrap; gap: 6px; }
 .form-card .choice input { accent-color: var(--accent); }
 .form-card .small { font-weight: 400; }
 .form-card .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.teach { max-width: 760px; padding: 22px 24px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); }
-.teach p { margin: 0; }
-.sub.tight .wrap { padding-block: 26px 22px; }
-.sub.tight h1 { font-size: clamp(22px, 2.6vw, 30px); }
-.sub.tight .lede { font-size: 14.5px; margin-top: 6px; max-width: 96ch; }
-/* what Scout wrote, in the leaderboard itself: a method's count in its row, a corner on a case's score, the report under a result's scores */
-a.read { display: table; margin-top: 5px; font: 11.5px var(--mono); color: var(--muted); white-space: nowrap; }  /* on its own line: the scores stay in sight */
-a.read:hover { color: var(--ink); }
-a.read b { color: var(--ink); font-weight: 600; }
-a.read.mark { display: inline; margin: 0 0 0 10px; }  /* in a ranking: one quiet word beside the name */
-a.read.found::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--bad); vertical-align: 1px; }
-table.heat td.flag { position: relative; }
-table.heat td.flag::after { content: ""; position: absolute; top: 0; right: 0; border: 5px solid transparent; border-top-color: var(--bad); border-right-color: var(--bad); }
-#look-scout { display: flex; flex-direction: column; gap: 12px; padding: 0 20px 18px; max-width: 120ch; font-size: 14px; }
-#look-scout:empty { display: none; }
-.wrote { padding-top: 12px; border-top: 1px solid var(--line); }
-.wrote p { margin: 0; color: var(--muted); }
-.wrote p b { color: var(--ink); margin-right: 4px; }
-.wrote ul { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; color: var(--muted); }
-/* a method's or a dataset's results as Scout read them: a line a result, what it wrote under it */
-.inspections { display: flex; flex-direction: column; gap: 8px; }
-details.inspected summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--ink); }
-details.inspected summary .dim { margin-left: auto; font-size: 13px; }
-details.inspected > div { padding: 4px 16px 16px; border-top: 1px solid var(--line); }
-details.inspected > div > p, details.inspected li { max-width: 96ch; }
-details.inspected ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
-details.inspected li p { margin: 0 0 4px; }
-details.inspected .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-/* the workbench: the stage under its bar on the left; the remark, the questions and what is sent on the right */
-.quoted { margin: 8px 0 0; padding: 14px 16px; background: var(--raised); border-radius: 12px; color: var(--ink); font-size: 14.5px; line-height: 1.5; }
-.bench { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; padding-block: 20px 56px; }
-.stage { position: sticky; top: calc(var(--bar) + 12px); background: var(--scope); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.stage .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 10px 12px; background: var(--surface); border-bottom: 1px solid var(--line); font-size: 13px; }
-.stage .cluster { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.stage .cluster.end { margin-left: auto; }
-.stage .bar .chip { cursor: pointer; font-size: 12.5px; transition: border-color 0.15s; }
-.stage .bar .chip:hover { border-color: var(--faint); }
-.seg { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--raised); }
-.seg button { font: 500 12.5px var(--sans); color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 5px 11px; cursor: pointer; transition: color 0.15s, background-color 0.15s; }
-.seg button:hover { color: var(--ink); }
-.seg button.on { background: var(--ink); color: var(--ground); }
-.stage .option { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); min-height: 30px; }
-.stage .option label { display: inline-flex; align-items: center; gap: 8px; }
-.stage .option input[type="range"], .stage .slices input { width: 104px; accent-color: var(--accent); }
-.stage .option output { font: 12px var(--mono); color: var(--ink); min-width: 56px; }
-.stage .scope { position: relative; }
-.stage canvas { display: block; width: 100%; height: 520px; touch-action: none; outline-offset: -2px; }
-.stage-note { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 24px; text-align: center; color: #9aa0ae;
-  background: repeating-linear-gradient(100deg, transparent 0 40%, rgb(255 255 255 / 0.025) 50%, transparent 60% 100%) 0 0 / 220% 100% var(--scope); animation: reading 1.6s linear infinite; }
-.stage-note p { margin: 0; max-width: 46ch; }
-.stage-note b { color: #eceef4; }
-.stage-note a { color: var(--blue); }
-@keyframes reading { to { background-position: -220% 0; } }
-@media (prefers-reduced-motion: reduce) { .stage-note { animation: none; } }
-.stage .status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 8px 12px; font: 12px var(--mono); color: var(--muted);
-  background: var(--surface); border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-.stage .slices { display: inline-flex; align-items: center; gap: 8px; flex: 1; justify-content: center; }
-.stage .slices input { width: min(280px, 40vw); }
-.stage .slices output { min-width: 64px; color: var(--ink); }
-.panel { display: flex; flex-direction: column; gap: 24px; }
-.panel h3, .ask h3 { font: 600 14.5px var(--sans); margin: 0; }
-.panel .form-card { padding: 18px; max-width: none; }
-.panel .form-card :is(textarea, input[type="text"]) { min-width: 0; width: 100%; }
-.panel .form-card .btn { width: 100%; justify-content: center; text-align: center; }
-.ask { display: flex; flex-direction: column; gap: 8px; }
-.ask .answers { display: flex; flex-wrap: wrap; gap: 6px; }
-.ask .chip { cursor: pointer; }
-.ask ul { margin: 0; padding-left: 18px; }
-.keys summary { cursor: pointer; color: var(--muted); font-size: 13.5px; width: fit-content; }
-.keys summary:hover { color: var(--ink); }
-.keys dl { margin: 12px 0 0; display: grid; gap: 6px; font-size: 13px; }
-.keys dl div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; }
-.keys dt { font: 500 12px var(--mono); color: var(--ink); }
-.keys dd { margin: 0; color: var(--muted); }
-@media (max-width: 1000px) { .bench { grid-template-columns: minmax(0, 1fr); } .stage { position: static; } .stage .cluster.end { margin-left: 0; } }
-@media (max-width: 760px) {
-  .sub.tight .lede { font-size: 13.5px; }
-  .stage .bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .stage .cluster { flex-wrap: nowrap; flex: none; }
-  .seg button, .stage .bar .chip { white-space: nowrap; }
-  .judge { padding: 18px; } .judge .claim { font-size: 16.5px; }
-  /* on a phone the three views are a strip to swipe, the next one's edge in sight, and the answers stay at the foot of the screen */
-  .shots.strip { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 62%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-    margin-inline: -18px; padding-inline: 18px; scroll-padding-inline: 18px; }
-  .shots.strip figure { scroll-snap-align: start; }
-  .shots.strip figure.wide { grid-column: auto; order: 0; }
-  .shots.three { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 88%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-    margin-inline: -18px; padding-inline: 18px; scroll-padding-inline: 18px; }
-  .shots.three figure { scroll-snap-align: start; }
-  .shots.three figure.wide { grid-column: auto; order: 0; }
-  .judge .answer { position: sticky; bottom: 0; z-index: 2; margin: 0 -18px -18px; padding: 14px 18px 16px; background: var(--surface); border-radius: 0 0 var(--radius) var(--radius); }
-  .verdicts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .verdict.skip { grid-column: 1 / -1; margin: 0; min-height: 30px; }
-  .judge .answer { gap: 10px; } .judge .answer h3 { font-size: 14.5px; }
-  .verdict { min-height: 40px; gap: 6px; padding-inline: 8px; font-size: 13px; white-space: nowrap; } .verdict svg { width: 16px; height: 16px; }
-  .verdict kbd, .btn kbd { display: none; }
-  .stage .slices { order: 3; flex-basis: 100%; }
-}
 
 /* index.html: an address of another page than home shows nothing until the app draws it, never home first */
 .routing #page { visibility: hidden; }

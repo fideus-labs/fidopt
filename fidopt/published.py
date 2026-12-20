@@ -11,9 +11,6 @@ method's in ``<dataset>.<protocol>.json`` (prompted.py), its lines' dataset name
 rows: an agent sees its method beside the baselines without publishing anything. ``fidopt publish`` sends those files,
 and ``--drop`` removes them once the hub holds them. A folder named by $FIDOPT_RESULTS stands alone: tuning's and the
 tests' rows are never mixed with the benchmark's.
-
-KonfAI Scout's reports (scout.py) are published beside the scores, under ``scout/``, laid out as they are beside the
-rows: ``scout/<machine>/<method>/<dataset>.scout/<case>/``. The site reads those of the open datasets at the latest revision of their repository.
 """
 import functools
 import json
@@ -72,64 +69,11 @@ def _download(repository: str, path: str, at: str | None = None) -> Path | None:
         return None
 
 
-def _upload(repository: str, folder: Path, message: str, where: str = "scores", replaced: list[str] | None = None) -> str:
-    """Send ``folder`` (the tables, or reports for ``scout``) to ``repository`` in one commit, and return its revision.
-    What the hub holds under ``replaced`` (patterns under ``where``) and ``folder`` does not is removed in that commit."""
+def _upload(repository: str, folder: Path, message: str) -> str:
+    """Send the tables in ``folder`` to ``repository``'s ``scores/`` in one commit, and return its revision."""
     from huggingface_hub import HfApi
-    return HfApi().upload_folder(repo_id=repository, repo_type="dataset", folder_path=folder, path_in_repo=where,
-                                 commit_message=message, delete_patterns=replaced).oid
-
-
-@functools.cache
-def revision() -> str | None:
-    """The latest revision of the open datasets' scores: the one the site reads KonfAI Scout's reports at, and a
-    correction is drawn on. None for rows kept apart, or a hub that cannot be read, which is said."""
-    if kept_apart():
-        return None
-    from huggingface_hub import HfApi
-    try:
-        return HfApi().dataset_info(REPOS["open"]).sha
-    except Exception as error:  # the network, a missing token
-        print(f"fidopt: {REPOS['open']} could not be read ({type(error).__name__}): no published report is shown", file=sys.stderr)
-        return None
-
-
-def reports() -> Path | None:
-    """The folder of KonfAI Scout's published reports on the open datasets at ``revision()``, from the local cache once
-    fetched; None when there is none or the hub cannot be read, which is said."""
-    if not (at := revision()):
-        return None
-    from huggingface_hub import HfApi, snapshot_download
-    from huggingface_hub.errors import EntryNotFoundError
-    try:  # ponytail: every report is fetched; name the files a page shows once the reports weigh on a build
-        next(iter(HfApi().list_repo_tree(REPOS["open"], path_in_repo="scout", repo_type="dataset", revision=at)), None)
-        return Path(snapshot_download(REPOS["open"], repo_type="dataset", revision=at, allow_patterns="scout/**")) / "scout"
-    except EntryNotFoundError:  # no report published at that revision: nothing to fetch, and nothing to list
-        return None
-    except Exception as error:  # the network, a missing token
-        print(f"fidopt: KonfAI Scout's published reports could not be read ({type(error).__name__}): "
-              "only this machine's are shown. Is HF_TOKEN set?", file=sys.stderr)
-        return None
-
-
-def _send_reports(repository: str, folder: Path, found: list[Path]) -> None:
-    """Send KonfAI Scout's reports ``found`` (case folders under ``folder``) to ``repository``, each report replacing
-    that of its case. A report names the files it read by their paths on this machine: their file names are sent
-    instead, and what else lies under this machine's home (a measurement's work folder) is written from ``~``."""
-    with tempfile.TemporaryDirectory() as scratch:
-        for case in found:
-            copy = shutil.copytree(case, Path(scratch) / case.relative_to(folder))
-            report = json.loads((case / "report.json").read_text())
-            local = [held.get("path") for held in report["case"]["inputs"].values()] + [report.get("transcript_path")]
-            for name in ("report.json", "report.md"):
-                if (copy / name).exists():
-                    text = (copy / name).read_text()
-                    for path in sorted(filter(None, local), key=len, reverse=True):
-                        text = text.replace(path, Path(path).name)
-                    (copy / name).write_text(text.replace(str(Path.home()), "~"))
-        # a report replaces its case's whole: a view the former one cited and this one does not goes with it
-        _upload(repository, Path(scratch), f"{len(found)} reports of KonfAI Scout", "scout",
-                [f"{case.relative_to(folder).as_posix()}/**" for case in found])
+    return HfApi().upload_folder(repo_id=repository, repo_type="dataset", folder_path=folder, path_in_repo="scores",
+                                 commit_message=message).oid
 
 
 @functools.cache
@@ -277,7 +221,7 @@ def _refuse_unpublished(found: Rows) -> None:
 
 def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
     """Send the rows of ``folder`` (this machine's) to the hub, each to the repository of its dataset, over what it
-    holds, a row replacing that of its case, and KonfAI Scout's reports of those results before them; a row of another
+    holds, a row replacing that of its case; a row of another
     build of its case than the one its dataset records is refused (stale: run it again). The tables are read back from
     each commit and compared before anything is removed. Returns the revision of each repository sent to."""
     if "FIDOPT_RESULTS" in os.environ:  # rows kept apart (a tuning's, a study's) are not the benchmark's
@@ -288,15 +232,12 @@ def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
         raise SystemExit(f"no rows to publish under {folder}")
     _refuse_unpublished(found)
     _refuse_stale(found)
-    sent, reported, shipped = {}, [path.parent for path in sorted(folder.glob("*/*/*.scout/*/report.json"))], []
+    sent = {}
     for repository in sorted({repo(key[2]) for key in found}):
         mine = {key: row for key, row in found.items() if repo(key[2]) == repository}
         held, recorded = _hub(repository, None)
         merged = {**held, **mine}
         scored_as = {**recorded, **{key: text for key, text in records.items() if repo(key[2]) == repository}}
-        if theirs := [case for case in reported if repo(case.parent.name.removesuffix(".scout")) == repository]:
-            _send_reports(repository, folder, theirs)
-            shipped += theirs
         with tempfile.TemporaryDirectory() as scratch:
             write(merged, scored_as, Path(scratch))
             at = _upload(repository, Path(scratch), f"{len(mine)} rows")
@@ -308,11 +249,6 @@ def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
     if drop:
         for path in files:
             path.unlink()
-        for case in shipped:
-            shutil.rmtree(case)
-        for kept in {case.parent for case in shipped}:
-            if not any(kept.iterdir()):
-                kept.rmdir()
         for method in {path.parent for path in files}:
             if not any(method.iterdir()):
                 shutil.rmtree(method)

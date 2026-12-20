@@ -45,8 +45,8 @@ import urllib.request
 from pathlib import Path
 from string import Template
 
-from . import SCOUT, __version__, api, as_markdown, published, tables, truth
-from .corpus import LEADERBOARDS, admitted, restricted_licence, common, datasets, descriptor, folder, results, slug, task, tracks, unslug
+from . import __version__, api, as_markdown, published, tables, truth
+from .corpus import LEADERBOARDS, admitted, restricted_licence, common, datasets, descriptor, folder, slug, task, tracks
 from .run import applies, method_info, methods, split
 from .prompted import PROTOCOLS, protocols
 
@@ -54,7 +54,7 @@ ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr",
        "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
 PROMPTED = ("dice_first", "dice_auc", "sdice_auc")  # a prompted row's own measures (prompted.py)
 WEB = Path(__file__).with_name("web")
-SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "scout.js", "bench.js", "app.js")
+SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "contribute.js", "app.js")
 # The libraries the app loads and the fonts the pages are set in, served by the site itself, so that no script of another
 # host runs where a reader's Hugging Face token is kept, and no reader is known to another host: {their path on
 # cdn.jsdelivr.net, or in web/ for KonfAI Edge's package (web/edge/, built by KonfAI Edge's web/build.sh): their
@@ -88,7 +88,7 @@ FIDLAB = [f"fideus-labs/fidlab-{t}" for t in published.TASKS]  # the repositorie
 # what a page of one reads, and the type it reads it as (None: may be null)
 NEEDS = {"experiment": str, "published": (str, type(None)), "lever": str, "question": (str, type(None)), "datasets": list,
          "decision": dict, "test": dict, "walls": (dict, type(None))}
-PARTS = ("data", "pairs", "scout", "truth")  # the parts of a page an address can name: #/dataset/NAME/data
+PARTS = ("data", "pairs", "truth")  # the parts of a page an address can name: #/dataset/NAME/data
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
 const fs = require("fs"), vm = require("vm"), {data, routes} = JSON.parse(fs.readFileSync(0, "utf8"));
@@ -105,60 +105,6 @@ def finite(value):
     if isinstance(value, dict):
         return {k: finite(v) for k, v in value.items()}
     return [finite(v) for v in value] if isinstance(value, (list, tuple)) else value
-
-
-def keyed(folder: Path) -> str:
-    """A report's key, of its machine, method, dataset and case: two machines' reports of one result stay two."""
-    return hashlib.sha1("/".join(folder.parts[-4:]).encode()).hexdigest()[:10]
-
-
-def inspections(out: Path) -> list:
-    """KonfAI Scout's reports as the site shows them: a result's verdict, and each error it wrote with the views it
-    cites, copied to OUT/scout/. The published ones (published.reports), and this machine's beside its rows (scout.py),
-    read over them as its rows are; ``revision``, the published results' revision a report was read at (None: this
-    machine's), which a retouch drawn on its region records as its base (corrections.apply). A report's folder is a
-    case, or a case and one of its structures (``<case>--<structure>``); a key names the result without saying whose it
-    is, for a reader who judges a remark blind. A report shows slices of its case, which are a part of the data: as for
-    the thumbnails, the reports of a dataset that is not openly licensed are shown by a local build only (one given
-    $FIDOPT_WORK), never by the published site."""
-    found, seen = [], set()
-    local = bool(os.environ.get("FIDOPT_WORK"))
-    shutil.rmtree(out / "scout", ignore_errors=True)
-    roots = [(results(), None), (published.reports(), published.revision())]  # the revision a published report is read at
-    for path, at in [(p, at) for root, at in roots if root for p in sorted(root.glob("*/*/*.scout/*/report.json"))]:
-        report, folder = json.loads(path.read_text()), path.parent
-        method, dataset = unslug(folder.parent.parent.name), folder.parent.name[:-6]
-        case, _, structure = folder.name.partition("--")
-        key = keyed(folder)
-        if key in seen or not (local or dataset in datasets() and admitted(dataset)):
-            continue
-        seen.add(key)
-        remarks = []
-        for o in report["observations"]:
-            if o["kind"] == "measured_property":
-                continue
-            views = [v for v in o["views"] if (folder / "evidence" / f"{v}.png").exists()][:6]  # what Scout itself looked at
-            for view in views:
-                (out / "scout").mkdir(exist_ok=True)
-                shutil.copyfile(folder / "evidence" / f"{view}.png", out / "scout" / f"{key}-{view}.png")
-            # the remark's place as a reader needs it (scout_readers.py: judge/, when kept)
-            shown = [p.stem.split("-", 1)[1] for p in (folder / "judge").glob(f"{o['id']}-*.png")]
-            for mode in shown:
-                (out / "scout").mkdir(exist_ok=True)
-                shutil.copyfile(folder / "judge" / f"{o['id']}-{mode}.png", out / "scout" / f"{key}-{o['id']}-{mode}.png")
-            region = folder / "judge" / f"{o['id']}.region"  # the place itself, for the workbench
-            if region.exists():
-                shutil.copyfile(region, out / "scout" / f"{key}-{o['id']}.region")
-            remarks.append({"id": o["id"], "text": o["description"], "defect": o["defect"], "severity": o["severity"],
-                            "confidence": o["confidence"], "views": [f"{key}-{v}.png" for v in views],
-                            "judge": {m: f"{key}-{o['id']}-{m}.png" for m in shown}, "region": region.exists(), "box": o.get("box_mm")})
-        conclusion = report.get("conclusion") or {}
-        found.append({"key": key, "revision": at, "method": method, "dataset": dataset, "case": case, "task": report["case"]["task"],
-                      "structure": structure or ", ".join((report["case"].get("labels") or {}).values()),
-                      "verdict": conclusion.get("verdict"), "summary": conclusion.get("summary", ""),
-                      "model": report["provider"].get("model"), "scout": report.get("scout_version"),
-                      "prompt": (report.get("versions") or {}).get("prompt"), "remarks": remarks})
-    return found
 
 
 def _snapshot(repository: str, patterns=("experiments/*.json", "experiments/*.md")) -> Path:
@@ -250,7 +196,7 @@ def data() -> dict:
         "methods": described, "known": known(described),
         "machines": published.machines(),
         "screening": json.loads(common("screening.json").read_text()),
-        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "previews": {}, "edge": [], "scout": [],
+        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "previews": {}, "edge": [],
         "fidlab": fidlab()})
 
 
@@ -500,7 +446,7 @@ def headers(page: str) -> str:
             f"  Content-Security-Policy: {CSP.format(inline=inline)}\n")
 
 
-def build(out: Path, assist: str | None = None) -> Path:
+def build(out: Path) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     content = data()
     (out / "thumbs").mkdir(exist_ok=True)
@@ -510,12 +456,9 @@ def build(out: Path, assist: str | None = None) -> Path:
             content["thumbs"].append(name)
     content["previews"] = previews(content["known"], out)
     content["edge"] = edged(content["known"])
-    content["assist"] = assist  # the prompted method the host draws with on the workbench (assist.py), when it has one
-    # the Hugging Face OAuth app a reader signs in with to open a correction as a pull request (web/scout.js): a client
+    # the Hugging Face OAuth app a reader signs in with to open a correction as a pull request (web/contribute.js): a client
     # id is public; without one, the page says how to open it on Hugging Face by hand
     content["hf_client"] = os.environ.get("FIDOPT_HF_CLIENT_ID", "")
-    if SCOUT:  # without a report, no page names Scout (web/scout.js)
-        content["scout"] = inspections(out)
     text, sections = json.dumps(content, separators=(",", ":")), listed(content)
     script = "\n".join((WEB / name).read_text() for name in SCRIPTS)
     for former in [*out.glob("data.*.json"), *out.glob("screening.*.json"), *out.glob("leaderboards.*.json"), *out.glob("app.*.js")]:  # a former build's

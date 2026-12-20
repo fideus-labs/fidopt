@@ -28,11 +28,7 @@ def hub(monkeypatch):
         found = (root / at if at else mine[-1]) / Path(path).name
         return found if found.exists() else None
 
-    def upload(repository, folder, message, where="scores", replaced=None):
-        if where != "scores":  # KonfAI Scout's reports, beside the tables: a case's folder is replaced whole
-            for case in replaced or []:
-                shutil.rmtree(root / where / case.removesuffix("/**"), ignore_errors=True)
-            return shutil.copytree(folder, root / where, dirs_exist_ok=True).name
+    def upload(repository, folder, message):
         mine = commits.setdefault(repository, [])
         mine.append(root / f"{repository.replace('/', '_')}{len(mine)}")
         shutil.copytree(folder, mine[-1])
@@ -171,25 +167,3 @@ def test_a_table_that_cannot_be_read_is_said_so(hub, monkeypatch):
     monkeypatch.setattr(published, "_download", refused)
     monkeypatch.setattr(published, "UNREAD", set())
     assert published.rows("x") == {} and published.UNREAD == {"registration"}
-
-
-def test_scouts_reports_are_published_with_the_rows_and_name_no_path_of_this_machine(hub):
-    local = tree(hub / "local", ROWS)
-    case = local / "m" / "ants" / "x.scout" / "a"
-    (case / "evidence").mkdir(parents=True)
-    (case / "evidence" / "v1.png").write_bytes(b"png")
-    held = str(hub / "corpus" / "x" / "a" / "image.nii.gz")
-    (case / "report.json").write_text(json.dumps({"case": {"inputs": {"image": {"path": held}}}, "transcript_path": None,
-                                                  "tool_calls": [{"read": held}],
-                                                  "measurements": [{"request": {"dataset": str(Path.home() / "work" / "m001")}}]}))
-    published.publish(local, drop=True)
-    sent = hub / "scout" / "m" / "ants" / "x.scout" / "a"
-    assert (sent / "evidence" / "v1.png").read_bytes() == b"png" and str(hub) not in (sent / "report.json").read_text()
-    assert json.loads((sent / "report.json").read_text())["case"]["inputs"]["image"]["path"] == "image.nii.gz"
-    assert str(Path.home()) not in (sent / "report.json").read_text()
-    assert not list(local.glob("*/*/*"))  # the hub holds the reports too
-    again = tree(hub / "again", {("m", "ants", "x", "a"): ROWS[("m", "ants", "x", "a")]})
-    (again / "m" / "ants" / "x.scout" / "a").mkdir(parents=True)
-    (again / "m" / "ants" / "x.scout" / "a" / "report.json").write_text(json.dumps({"case": {"inputs": {}}, "again": True}))
-    published.publish(again)
-    assert not (sent / "evidence").exists() and json.loads((sent / "report.json").read_text())["again"]  # the new report, whole

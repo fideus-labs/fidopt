@@ -262,7 +262,7 @@ const pages = {
           <div id="results" style="display:flex;flex-direction:column;gap:12px">${resultsTable(name)}</div></section>${set.prompted ? `<section><h2>From prompts</h2>${promptedTables(name)}</section>` : ""}${challengeTables(name)}
         <section id="cases"><div class="head"><h2>${reg ? "Pair by pair" : "Case by case"}</h2><div class="controls"><label>Measure <select id="pair-metric">${measures.map(k => `<option value="${k}">${esc(label(k, name))}</option>`).join("")}</select></label></div></div>
           <div id="pairs">${measures.length ? pairTable(name, measures[0]) : ""}</div>
-          <p class="small"><b>Click a score to look at that result.</b>${readOn(name).length ? " A red corner: KonfAI Scout calls it defective, and its report opens with the result." : ""}</p></section>
+          <p class="small"><b>Click a score to look at that result.</b></p></section>
         ${about()}${truthSection(name, part === "truth" ? pair : null)}`);
   },
 
@@ -295,7 +295,7 @@ const pages = {
     // its standing on each challenge, the best place first: the place it holds there (or could, where it is tied), among how
     // many, and its score on the dataset's main measure
     const standing = lines.map(([d, l]) => [d, l, ranked(d)]).sort((a, b) => (place(a[2], a[1]) ?? Infinity) - (place(b[2], b[1]) ?? Infinity));
-    const row = ([d, l, ranks]) => { const key = mainMetric(d); return `<tr class="${l.rank == null ? "off" : ""}"><td class="name">${setLink(d)}${l.cases < l.of ? tag(`${l.cases}/${noun(d, l.of)}`, "warn") : ""}${inspected(d, l.method)}</td>`
+    const row = ([d, l, ranks]) => { const key = mainMetric(d); return `<tr class="${l.rank == null ? "off" : ""}"><td class="name">${setLink(d)}${l.cases < l.of ? tag(`${l.cases}/${noun(d, l.of)}`, "warn") : ""}</td>`
       + (several ? `<td>${esc(l.method.split("#")[1] ?? "Default")}</td>` : "")
       + `<td class="c">${heldPlace(ranks, l)}</td><td class="n">${l.rank == null ? "not ranked yet" : `of ${ranks.length}`}</td>`
       + `<td class="n">${shown(key, l[key])}</td><td class="small">${esc(label(key, d))} ${arrow(METRIC[key].better)}</td>`
@@ -321,18 +321,18 @@ const pages = {
       ${standing.length || !prompted.length ? `<section><h2>On each dataset <span class="dim">Its place and its score. A range is a tie.</span></h2>${standing.length ? scroll(`<thead><tr><th>Dataset</th>${several ? `<th>${esc(several)}</th>` : ""}<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`
         + `<th>Measure</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}<th class="n">Failed</th><th class="n">Time s</th></tr></thead><tbody>${standing.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>` : ""}
       ${fromPrompts}
-      ${scoutOnMethod(name)}${facts([["Source", links([m.source])], ["Reference", esc(m.paper)], ["Training data", trainedOn(m)], ["Against the authors' code", portGain(m)]])}</div>`;
+      ${facts([["Source", links([m.source])], ["Reference", esc(m.paper)], ["Training data", trainedOn(m)], ["Against the authors' code", portGain(m)]])}</div>`;
   },
 
   submit(what) {
     // #/submit asks what is brought; #/submit/method and #/submit/dataset say how, each one press from the other
     if (what !== "method" && what !== "dataset") return banner("", "Submit", "What do you bring to the benchmark?")
-      + `<div class="wrap scout"><section><div class="ways three">
+      + `<div class="wrap contribute"><section><div class="ways three">
           <div><h3>A method</h3><p>A KonfAI app that gives your method's results: run by the maintainers, scored by the same code, on the same cases as every other method.</p><a class="btn primary" href="#/submit/method">Submit a method</a></div>
           <div><h3>A dataset</h3><p>Images anyone can get, with what checks a result and a licence that lets others use it: methods are then ranked on it.</p><a class="btn primary" href="#/submit/dataset">Propose a dataset</a></div>
-          <div><h3>A correction</h3><p>A ground truth a method is scored against, where it is wrong: said in a few words${SCOUT.length ? ", sent as a file, or drawn again" : " and sent as a file"}, at the bottom of its dataset's page.</p><a class="btn" href="#/contribute/audit">Ground truths to audit</a></div>
-        </div></section><section><p class="small">A method or a dataset is brought as a pull request on Hugging Face, and decided there: <a href="#/contribute">from a issue to the leaderboards</a>.</p></section></div>`;
-    // brought as a pull request on Hugging Face (scout.js, BRING)
+          <div><h3>A correction</h3><p>A ground truth a method is scored against, where it is wrong: said in a few words and sent as a file, at the bottom of its dataset's page.</p><a class="btn" href="#/contribute/audit">Ground truths to audit</a></div>
+        </div></section><section><p class="small">A method or a dataset is brought as a pull request on Hugging Face, and decided there: <a href="#/contribute">from a pull request to the leaderboards</a>.</p></section></div>`;
+    // brought as a pull request on Hugging Face (contribute.js, BRING)
     const bring = kind => `<section><h2>Bring it <span class="dim">Open a pull request on Hugging Face: the maintainers decide there.</span></h2>`
       + `<div class="actions"><a class="btn primary" href="${BRING[kind]}" rel="noopener">Open a pull request</a></div></section>`;
     const tabs = `<nav class="tabs" aria-label="What to submit">${[["method", "A method"], ["dataset", "A dataset"]].map(([to, text]) =>
@@ -400,8 +400,7 @@ const pages = {
     return banner("", "Privacy", "What the site keeps of a visit: nothing but what a reader's own browser keeps, and what goes to Hugging Face.")
       + `<div class="wrap"><section class="two"><div><h2>What fidopt keeps</h2>
           <p>Nothing of a visit. The site sets no cookie and runs no analytics or advertising script. Its scripts, its libraries and its fonts are its own, served by fidopt.io: no other host learns of a visit by them.</p>
-          <p>What a reader chooses is kept in their own browser: the light or dark theme, the task last opened, the favorite methods, the answers to KonfAI Scout's remarks, and a correction being drawn. Clearing the site's data in the browser forgets them.</p>
-          <p>Of these, only an answer to one of Scout's remarks leaves the browser: it is sent to fidopt.io, which keeps no record of it.</p></div>
+          <p>What a reader chooses is kept in their own browser: the light or dark theme, the task last opened, and the favorite methods. Clearing the site's data in the browser forgets them.</p></div>
         <div><h2>Hugging Face</h2>
           <p>The images a reader looks at are read from Hugging Face, which hosts the corpus and the results. A token of Hugging Face that a reader enters, or a sign-in with Hugging Face, is kept in their browser to read what that account may read and to send a correction; it goes to Hugging Face alone.</p>
           <p>A correction sent is a pull request on Hugging Face, under the reader's account, public as every pull request there.</p>

@@ -9,7 +9,7 @@ import socket
 import sys
 from pathlib import Path
 
-from . import SCOUT, __version__
+from . import __version__
 from .corpus import datasets, results
 
 # a shell that hid every GPU (CUDA_VISIBLE_DEVICES set and empty) keeps them hidden: --gpu then defaults to the CPU
@@ -195,18 +195,7 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset")
     p.add_argument("--dev", action="store_true", help="the development cases instead")
 
-    scouting = argparse.ArgumentParser(add_help=False)  # KonfAI Scout on the scored outputs (scout.py)
-    said = lambda text: text if SCOUT else argparse.SUPPRESS  # out of the help until Scout is out
-    scouting.add_argument("--scout", metavar="PROVIDER[:MODEL]",
-                          help=said("also inspect each scored output with KonfAI Scout, through the method's KonfAI app when it has one "
-                                    "(scout: its own model on this machine; anthropic, openai, claude-code, codex or mock, the model "
-                                    "after a colon); the reports go beside the rows, a test case's without its truth"))
-    scouting.add_argument("--scout-allow-cloud", action="store_true", help=said("let Scout send images of the cases to a cloud API (refused otherwise)"))
-    scouting.add_argument("--scout-depth", choices=["quick", "standard", "deep"], default="standard",
-                          help=said("how far an inspection looks: 10, 25 or 40 calls, deep reading each error again (default: standard)"))
-    scouting.add_argument("--scout-base-url", help=said("an OpenAI-compatible server for --scout openai (a local vision model)"))
-
-    p = commands.add_parser("run", help="Run a method on a dataset's cases and score it.", parents=[scouting])
+    p = commands.add_parser("run", help="Run a method on a dataset's cases and score it.")
     p.add_argument("method", help="a KonfAI app, <repository>[@<revision>]:<App>[#<preset>], or identity")
     p.add_argument("dataset", **DATASET)
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
@@ -259,12 +248,8 @@ def arguments() -> argparse.ArgumentParser:
 
     p = commands.add_parser("site", help="Write the boards as a static site.")
     p.add_argument("out", type=Path, help="the folder to write index.html into")
-    p.add_argument("--serve", type=int, metavar="PORT", help="then serve it on http://127.0.0.1:PORT until interrupted")
-    p.add_argument("--assist", metavar="METHOD", help="with --serve: a prompted method that draws from a reader's clicks on the workbench (assist.py)")
 
     p = commands.add_parser("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus repository of each licence (corrections.py).")
-    p.add_argument("--apply", nargs=2, metavar=("PR", "FILE"), help="a pull request's retouch or mask as an image on its case's grid")
-    p.add_argument("--truth", type=existing, help="with --apply: the reference a retouch goes into, when its report names none")
 
     return parser
 
@@ -282,12 +267,6 @@ def main() -> None:
     a = parser.parse_args()
     if os.environ.get("FIDOPT_WORK"):  # the folder every command's scratch goes under
         Path(os.environ["FIDOPT_WORK"]).mkdir(parents=True, exist_ok=True)
-    scout = None
-    if getattr(a, "scout", None):
-        if a.scout.partition(":")[0] == "scout" and a.scout_depth != "standard":  # refused here, before any row is written
-            parser.error("--scout scout reads at --scout-depth standard only: Scout's own model was measured there")
-        from .scout import config
-        scout = config(a.scout, a.scout_allow_cloud, a.scout_depth, a.scout_base_url)
     if a.command == "datasets":
         from .corpus import descriptor, task
         listed = [{"name": name, "task": task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
@@ -364,7 +343,7 @@ def main() -> None:
             warn_exposed(a.dataset)
         from .prompted import protocols
         paths = [run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
-                     scout=scout, again=a.dev, protocol=protocol)  # a development run scores the method as it is now
+                     again=a.dev, protocol=protocol)  # a development run scores the method as it is now
                  for protocol in protocols(a.method) or [None]]  # a prompted method's, one after the other (prompted.py)
         for path in paths:  # every protocol runs before one that failed everywhere stops the command
             failed_everywhere(path, cases)
@@ -428,99 +407,17 @@ def main() -> None:
             print(repository, at, flush=True)
     elif a.command == "site":
         from .site import build
-        print(build(a.out, a.assist if a.serve else None), flush=True)
-        if a.serve:
-            import functools
-            import http.server
-            import re
-            import urllib.parse
-
-            assistant = None
-            if a.assist:
-                from .assist import Assistant
-                assistant = Assistant(a.assist, GPU)
-
-            class Local(http.server.SimpleHTTPRequestHandler):
-                """The site, and what a reader sends it (web/scout.js): a vote on a remark of Scout, one line of
-                OUT/votes.jsonl; a reader's prompts on a region, for the prompted method's answer (--assist). A
-                correction is a pull request on Hugging Face (corrections.py): nothing here keeps one."""
-
-                def local(self) -> bool:
-                    """Asked by a page of this server: not by another site's page (its Origin), nor by a name that
-                    another site rebinds to this machine (the Host)."""
-                    host, origin = self.headers.get("Host", ""), self.headers.get("Origin")
-                    return urllib.parse.urlsplit(f"//{host}").hostname in ("127.0.0.1", "localhost") and (not origin or urllib.parse.urlparse(origin).netloc == host)
-
-                def do_GET(self):
-                    return super().do_GET() if self.local() else self.send_error(403)
-
-                def do_POST(self):
-                    if not self.local():
-                        return self.send_error(403)
-                    address = urllib.parse.urlparse(self.path)
-
-                    def refused(status: int) -> None:  # said to the page, nothing read further and nothing kept
-                        self.send_response(status)
-                        self.end_headers()
-
-                    length = self.headers.get("Content-Length") or "0"
-                    if not length.isdecimal():  # no length to read by (a negative one would read to the end)
-                        return refused(400)
-                    size = int(length)
-                    if address.path.endswith("/vote"):
-                        if size > 2000:
-                            return refused(413)
-                        try:  # a vote is one JSON object, kept whole on one line or not at all
-                            vote = json.loads(self.rfile.read(size))
-                        except ValueError:
-                            return refused(400)
-                        with (a.out / "votes.jsonl").open("a") as record:
-                            record.write(json.dumps(vote) + "\n")
-                    elif address.path.endswith("/assist"):  # a reader's prompts on a region: the method's mask back
-                        said = {k: v[0] for k, v in urllib.parse.parse_qs(address.query).items()}
-                        name = lambda text: re.sub(r"[^\w]+", "_", text or "")  # a key and a remark's id, no path
-                        region = a.out / "scout" / f"{name(said.get('key'))}-{name(said.get('remark'))}.region"
-                        body = self.rfile.read(min(size, 2 ** 26))
-                        head = int.from_bytes(body[:4], "little")
-                        try:
-                            if not assistant or not region.exists():
-                                raise FileNotFoundError("no assistant on this host" if not assistant else "no such region")
-                            answer, status = assistant.step(region, json.loads(body[4:4 + head]), body[4 + head:]), 200
-                        except Exception as error:  # said to the reader, who goes on by hand
-                            answer, status = str(error)[:300].encode(), 404 if isinstance(error, FileNotFoundError) else 500
-                        self.send_response(status)
-                        self.send_header("Content-Type", "application/octet-stream")
-                        self.send_header("Content-Length", str(len(answer)))
-                        self.end_headers()
-                        return self.wfile.write(answer)
-                    else:
-                        self.send_response(400)
-                        return self.end_headers()
-                    self.send_response(204)
-                    self.end_headers()
-
-            handler = functools.partial(Local, directory=str(a.out))
-            with http.server.ThreadingHTTPServer(("127.0.0.1", a.serve), handler) as server:
-                print(f"http://127.0.0.1:{a.serve}", flush=True)
-                server.serve_forever()
+        print(build(a.out), flush=True)
     elif a.command == "corrections":
         from . import corrections
-        if a.truth and not a.apply:
-            sys.exit("--truth goes with --apply PR FILE")
-        if a.apply and not a.apply[0].isdigit():
-            sys.exit(f"a pull request is its number: not {a.apply[0]}")
-        if a.apply:
-            print(corrections.apply(int(a.apply[0]), Path(a.apply[1]), a.truth))
-        found = [] if a.apply else corrections.listed()
+        found = corrections.listed()
         for line in found:
             print(json.dumps(line))
-        if not a.apply and not found:
+        if not found:
             print("no correction open", file=sys.stderr)
     elif a.command == "setup":
         from .run import RUNNER
         script = str(RUNNER / "konfai_app" / "setup.sh")
-        if SCOUT:
-            os.environ["FIDOPT_SETUP_SCOUT"] = "1"
         os.execv(script, [script])
     elif a.command == "check":
         from .check import check, check_on, trained_on

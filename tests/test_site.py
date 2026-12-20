@@ -36,13 +36,6 @@ drawAll("official"); vm.runInThisContext("RESEARCH = true"); drawAll("research")
 for (const task of Object.keys(TASKS))  // no ranking mixes two kinds of problem: a task shows its featured problem's alone
   for (const table of pages[task]().split('class="places"').slice(1).map(t => t.split("</table>")[0]))
     if (new Set([...table.matchAll(/#\/dataset\/([^"]+)"/g)].map(m => trackOf(m[1]))).size > 1) throw new Error(`${task}: a ranking across its problems`);
-// Scout's remarks go where they improve something: one that blames the result to the method's page, one that blames
-// the reference to the dataset's
-for (const r of D.scout) {
-  const method = pages.method(known(r.method)), dataset = pages.dataset(r.dataset);
-  if (!method.includes("a leak") || method.includes("the reference is off") || !dataset.includes("the reference is off") || dataset.includes("a leak"))
-    throw new Error(`${r.method} on ${r.dataset}: a remark on the wrong page`);
-}
 console.log(calls.length);
 """
 
@@ -493,40 +486,21 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data, monkeypatch
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
-    """No page of its own: a dataset's page ends with its truth. The cases where Scout blames the reference come first,
-    the gravest first, each with the way to send a corrected file and, where the remark has a place on the workbench, to
-    refine it there; a remark that blames the result is on the method's page, not here. The card judges the remarks of
-    this truth alone; a case named in the address opens its correction form. Contribute lists the truths to audit, the
-    most flagged first, then the challenges' datasets. Without a report, no page names Scout."""
+    """No page of its own: a dataset's page ends with its truth, its versions and the case to correct; a case named in
+    the address opens its correction form. Contribute lists the truths to audit, the challenges' datasets. No page names
+    KonfAI Scout."""
     content = json.loads(drawn_data)
-    (d1, s1), (d2, s2) = [(k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and len(s["cases"]) > 1][:2]
+    d1, s1 = next((k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and len(s["cases"]) > 1)
     method = next(m for m, info in content["methods"].items() if info.get("task") == "segmentation")
-    remark = {"severity": "major", "confidence": 0.8, "views": [], "judge": {}, "region": False, "box": None, "id": "o001"}
-    report = lambda key, dataset, case, said: {"key": key, "method": method, "dataset": dataset, "case": case, "task": "segmentation", "structure": "liver",
-                                               "verdict": "defective", "summary": "s", "model": "m", "scout": "1", "prompt": "1", "remarks": [{**remark, **said}]}
-    content["scout"] = [report("k1", d1, s1["cases"][0], {"text": "the reference misses the tumour", "defect": "reference_error", "region": True}),
-                        report("k2", d1, s1["cases"][1], {"text": "a leak", "defect": "leak", "region": True}),
-                        report("k3", d1, s1["cases"][1], {"text": "the reference stops short", "defect": "reference_error", "severity": "critical", "confidence": 0.6}),
-                        report("k4", d2, s2["cases"][0], {"text": "the other dataset's reference", "defect": "reference_error"})]
     case = s1["cases"][0].replace("/", "__")
-    pages = site.drawn(json.dumps(content), [f"dataset/{d1}", f"dataset/{d1}/truth/{case}", "contribute", f"method/{slug(method)}"])
+    pages = site.drawn(json.dumps(content), [f"dataset/{d1}", f"dataset/{d1}/truth/{case}", "contribute", "submit", f"method/{slug(method)}", "about"])
     truth = pages[f"dataset/{d1}"].split('<section id="truth">')[1]
-    listed = truth.split('id="to-fix"')[1].split('id="correcting"')[0]
-    assert "a leak" not in truth and "the other dataset's reference" not in truth
-    assert listed.index("the reference stops short") < listed.index("the reference misses the tumour")  # critical before major
-    assert listed.count("Refine it here") == 1 and '<a class="chip" href="#/retouch/k1/o001">Refine it here</a>' in listed
-    assert f'href="#/dataset/{d1}/truth/{case}">Send a corrected file</a>' in listed
-    assert 'id="judge"' in truth and "Remark 1 of 2" in truth and 'id="truth-case"' in truth and 'id="correction"' not in truth
+    assert 'id="truth-case"' in truth and 'id="correction"' not in truth
     assert "One version so far: the ground truth as its provider released it." in truth
     assert 'id="correction"' in pages[f"dataset/{d1}/truth/{case}"] and f'value="{case}" selected' in pages[f"dataset/{d1}/truth/{case}"]
     audit = pages["contribute"].split('id="audit"')[1].split("</section>")[0]
-    assert audit.index(f'href="#/dataset/{d1}/truth"') < audit.index(f'href="#/dataset/{d2}/truth"')  # two remarks before one
-    on_method = pages[f"method/{slug(method)}"].split('<section id="scout">')[1]
-    assert "a leak" in on_method and "the reference stops short" not in on_method and "Remark 1 of 1" in on_method
-    content["scout"] = []  # without a report (site.SCOUT), no page names Scout
-    silent = site.drawn(json.dumps(content), [f"dataset/{d1}", "contribute", "submit", f"method/{slug(method)}", "about"])
-    assert not [page for page, drawn in silent.items() if "scout" in drawn.lower().replace('class="wrap scout"', "")]
-    assert 'id="truth-case"' in silent[f"dataset/{d1}"] and 'id="audit"' in silent["contribute"]
+    assert all(f'href="#/dataset/{d}/truth"' in audit for d, s in content["datasets"].items() if s.get("leaderboards"))
+    assert not [page for page, drawn in pages.items() if "scout" in drawn.lower()]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
@@ -582,8 +556,8 @@ globalThis.fetch = async (address, options = {}) => {
 };
 const bytes = async commit => ({...commit, files: await Promise.all(commit.files.map(async f => ({path: f.path, bytes: [...new Uint8Array(await f.content.arrayBuffer())]})))});
 (async () => {
-  const urls = [await openCorrection({dataset: "Set", case: "pair/fixed", structure: "liver_tumour", kind: "retouch", remark: {id: "k1/o001", text: "ask @someone"}, note: "the mass\nis out"},
-                                     {"retouch.json": JSON.stringify({shape: [1, 2, 2], start: [3, 4, 5], spacing: [1, 1, 2], key: "k1", remark: "o001"}), "retouch.bin": Uint16Array.from([0, 1024, 1024, 0])}),
+  const urls = [await openCorrection({dataset: "Set", case: "pair/fixed", structure: "liver_tumour", kind: "file", what: "labels", note: "the mass\nis out, ask @someone"},
+                                     {"labels.nii.gz": new Blob(["fixed"])}),
                 await openCorrection({dataset: "Set", case: "c2", structure: null, kind: "file", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nifti"])})];
   vm.runInThisContext('SETS.Closed = {use: "non-commercial"}');  // a dataset under non-commercial terms
   urls.push(await openCorrection({dataset: "Closed", case: "c3", structure: null, kind: "file", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nc"])}));
@@ -611,9 +585,8 @@ def correction_pr(num: int, status: str, by: str, dataset: str, case: str, note:
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node runs the page's scripts")
 def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(tmp_path, monkeypatch, drawn_data):
-    """A retouch and an uploaded file each open one commit as a pull request on fideus-labs/fidopt, under the reader's
-    token: corrections/<dataset>/<case>/<timestamp>-<reader>/ holds correction.json and the correction, the workbench's
-    region as the bytes it holds. The corpus's pull requests that add a correction are listed with their status
+    """An uploaded file opens one commit as a pull request on fideus-labs/fidopt, under the reader's token:
+    corrections/<dataset>/<case>/<timestamp>-<reader>/ holds correction.json and the correction. The corpus's pull requests that add a correction are listed with their status
     (open, accepted once merged, not accepted once closed), every page of them, under their Hugging Face authors; one
     that corrects nothing is not listed, and pull requests that cannot be read are said to be so.
     By hand, the reader is told the exact name to give their file, the one correction.json lists."""
@@ -629,24 +602,21 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     done = subprocess.run(["node", "-e", BROWSER, "--", str(tmp_path / "data.json"), *(str(WEB / n) for n in SCRIPTS if n != "app.js")], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     seen = json.loads(done.stdout)
-    retouch, upload, closed = seen["opened"]
+    first, upload, closed = seen["opened"]
     assert closed["repo"] == {"type": "dataset", "name": "fideus-labs/fidopt-restrictive"}  # never the open corpus
-    for commit in (retouch, upload):  # one commit, as a pull request, under the reader's token
+    for commit in (first, upload):  # one commit, as a pull request, under the reader's token
         assert commit["repo"] == {"type": "dataset", "name": "fideus-labs/fidopt"} and commit["isPullRequest"] is True
         assert commit["accessToken"] == "hf_oauth_reader" and commit["useXet"] is False
-    folder = retouch["files"][0]["path"].rsplit("/", 1)[0]
+    folder = first["files"][0]["path"].rsplit("/", 1)[0]
     assert re.fullmatch(r"corrections/Set/pair__fixed/\d{14}-jdoe", folder)
-    files = {f["path"].removeprefix(folder + "/"): bytes(f["bytes"]) for f in retouch["files"]}
-    assert list(files) == ["correction.json", "retouch.json", "retouch.bin"]
-    assert json.loads(files["correction.json"]) == {"dataset": "Set", "case": "pair/fixed", "structure": "liver_tumour", "kind": "retouch",
-                                                    "remark": {"id": "k1/o001", "text": "ask @someone"}, "note": "the mass\nis out", "by": "jdoe",
-                                                    "files": ["retouch.json", "retouch.bin"]}
-    assert json.loads(files["retouch.json"]) == {"shape": [1, 2, 2], "start": [3, 4, 5], "spacing": [1, 1, 2], "key": "k1", "remark": "o001"}
-    assert files["retouch.bin"] == bytes([0, 0, 0, 4, 0, 4, 0, 0])  # 16 bits a voxel, little-endian, as corrections.apply reads them
-    assert retouch["commitTitle"] == "Correct the reference of Set, case pair/fixed (liver tumour)"
-    description = retouch["commitDescription"]
-    assert "[pair/fixed](https://fidopt.io/#/dataset/Set/truth/pair__fixed)" in description and "> the mass\n> is out" in description
-    assert "ask @\u200bsomeone" in description and "- By: jdoe, on Hugging Face" in description and f"`{folder}/retouch.bin`" in description
+    files = {f["path"].removeprefix(folder + "/"): bytes(f["bytes"]) for f in first["files"]}
+    assert list(files) == ["correction.json", "labels.nii.gz"] and files["labels.nii.gz"] == b"fixed"
+    assert json.loads(files["correction.json"]) == {"dataset": "Set", "case": "pair/fixed", "structure": "liver_tumour", "kind": "file", "what": "labels",
+                                                    "note": "the mass\nis out, ask @someone", "by": "jdoe", "files": ["labels.nii.gz"]}
+    assert first["commitTitle"] == "Correct the reference of Set, case pair/fixed (liver tumour)"
+    description = first["commitDescription"]
+    assert "[pair/fixed](https://fidopt.io/#/dataset/Set/truth/pair__fixed)" in description and "> the mass\n> is out, ask @\u200bsomeone" in description
+    assert "- By: jdoe, on Hugging Face" in description and f"`{folder}/labels.nii.gz`" in description
     assert upload["commitTitle"] == "Correct the reference of Set, case c2"
     paths = [f["path"] for f in upload["files"]]
     assert [p.rsplit("/", 1)[1] for p in paths] == ["correction.json", "labels.nii.gz"] and paths[0].startswith("corrections/Set/c2/")
@@ -677,92 +647,38 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_client_id(drawn_data):
-    """Without the OAuth app's client id the case's form shows how to open the pull request on Hugging Face, and the
-    workbench says that what is drawn stays on the page; with one, both ask for the sign-in first. Each says where the
+    """Without the OAuth app's client id the case's form shows how to open the pull request on Hugging Face; with one,
+    it asks for the sign-in first. Each says where the
     correction goes and that the maintainers review it there. Nothing keeps a correction on the site's host any more."""
     content = json.loads(drawn_data)
     dataset, info = next((k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and s["cases"])
-    method = next(m for m, i in content["methods"].items() if i.get("task") == "segmentation")
-    content["scout"] = [{"key": "k1", "method": method, "dataset": dataset, "case": info["cases"][0], "task": "segmentation", "structure": "liver", "verdict": "defective",
-                         "summary": "s", "model": "m", "scout": "1", "prompt": "1", "remarks": [
-                             {"id": "o001", "text": "the reference is off", "defect": "reference_error", "severity": "major", "confidence": 0.8, "views": [], "judge": {}, "region": True, "box": None}]}]
-    routes = [f"dataset/{dataset}/truth/{info['cases'][0].replace('/', '__')}", "retouch/k1/o001", f"dataset/{dataset}"]
+    routes = [f"dataset/{dataset}/truth/{info['cases'][0].replace('/', '__')}", f"dataset/{dataset}"]
     alone, signing = site.drawn(json.dumps(content), routes), site.drawn(json.dumps({**content, "hf_client": "a-client-id"}), routes)
-    case, bench, page = (alone[r] for r in routes)
+    case, page = (alone[r] for r in routes)
     goes = ("It goes to the corpus repository of the dataset's licence on Hugging Face, <a href=\"https://huggingface.co/datasets/fideus-labs/fidopt\" rel=\"noopener\">fideus-labs/fidopt</a> or "
             "<a href=\"https://huggingface.co/datasets/fideus-labs/fidopt-restrictive\" rel=\"noopener\">fideus-labs/fidopt-restrictive</a>, as a pull request under your account.")
-    assert goes in case and goes not in bench and "The maintainers review it there; no score changes before they accept it." in case  # nothing goes from the workbench without a client id
+    assert goes in case and "The maintainers review it there; no score changes before they accept it." in case
     assert 'id="correction-send">Show how to open it on Hugging Face</button>' in case and 'id="hf-sign-in"' not in case
-    assert "This copy of the site cannot open a pull request: what you draw stays on this page." in bench and 'id="bench-submit"' not in bench
     assert 'id="corrections" data-dataset="' + dataset + '"' in page and "Pull requests on the corpus on Hugging Face: open, accepted, or not accepted." in page
-    for drawn in (signing[routes[0]], signing[routes[1]]):
-        assert 'id="hf-sign-in">Sign in with Hugging Face</button>' in drawn and goes in drawn and "Show how to open it" not in drawn
-    assert "Signing in leaves this page for a moment: what you drew and wrote here comes back with you." in signing[routes[1]]
+    assert 'id="hf-sign-in">Sign in with Hugging Face</button>' in signing[routes[0]] and goes in signing[routes[0]] and "Show how to open it" not in signing[routes[0]]
     for name in [*SCRIPTS, "../cli.py", "../site.py"]:  # the site's host keeps no correction: no record, no address for one
         assert "proposal" not in (WEB / name).read_text().lower(), name
     assert not (WEB.parent / "proposals.py").exists()
 
 
-# The workbench under node: a region on the stage, drawn on; the reader's tab (sessionStorage) and @huggingface/hub mocked.
-BENCH = r"""
-const fs = require("fs"), vm = require("vm");
-const [data, ...scripts] = process.argv.slice(1), tab = new Map(), form = {elements: {note: {value: "the mass is out"}}}, nodes = {"bench-send": form};
-globalThis.document = {getElementById: id => id === "data" ? {textContent: fs.readFileSync(data, "utf8")} : nodes[id] ??= {}};
-globalThis.sessionStorage = {getItem: k => tab.get(k) ?? null, setItem: (k, v) => tab.set(k, String(v)), removeItem: k => tab.delete(k)};
-tab.set("fidopt-hf-signed", JSON.stringify({token: "t", name: "jdoe", until: Date.now() + 3600e3}));
-for (const file of scripts) vm.runInThisContext(fs.readFileSync(file, "utf8"), {filename: file});
-vm.runInThisContext(`benchDraw = () => {}; loadHub = async () => ({uploadFiles: async commit => { globalThis.SENT = commit; return {pullRequestUrl: ""}; }});
-  const on = (labels, remark = "o001") => ({key: "k1", remark, syn: false, shape: [1, 2, 2], start: [3, 4, 5], spacing: [1, 1, 1], first: Uint16Array.from([0, 1, 1, 0]), labels, changed: 1});`);
-(async () => {
-  vm.runInThisContext("bench = on(Uint16Array.from([0, 1, 2, 2])); benchKeep()");  // drawn, then the sign-in leaves the page
-  form.elements.note.value = "";
-  vm.runInThisContext("bench = on(Uint16Array.from([0, 1, 1, 0]), 'o002')");
-  const other = benchRestore();  // another remark's region: the draft waits
-  vm.runInThisContext("bench = on(Uint16Array.from([0, 1, 1, 0]))");  // back on the same remark's region, as it was read
-  const note = benchRestore(), labels = [...bench.labels], left = tab.has("fidopt-bench-draft");
-  form.elements.note.value = note;
-  await benchSend(form);
-  const said = JSON.parse(await SENT.files[0].content.text()), bin = [...new Uint16Array(await SENT.files[2].content.arrayBuffer())];
-  console.log(JSON.stringify({said, other, note, labels, left, bin}));
-})();
-"""
-
-
-@pytest.mark.skipif(not shutil.which("node"), reason="node runs the page's scripts")
-def test_a_retouch_says_the_region_it_was_drawn_on_and_a_sign_in_keeps_it(tmp_path, drawn_data):
-    """A retouch's correction.json gives as its base the revision of the published results whose region the reader drew
-    on. What is drawn and written waits in the tab across a sign-in with Hugging Face, which leaves the page, and comes
-    back on the same remark's region only."""
-    content = json.loads(drawn_data)
-    dataset, info = next((k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and s["cases"])
-    content["hf_client"] = "a-client-id"
-    content["scout"] = [{"key": "k1", "revision": "f" * 40, "method": "m", "dataset": dataset, "case": info["cases"][0], "task": "segmentation",
-                         "structure": "liver", "verdict": "defective", "summary": "s", "model": "m", "scout": "1", "prompt": "1", "remarks": [
-                             {"id": "o001", "text": "the reference is off", "defect": "reference_error", "severity": "major", "confidence": 0.8,
-                              "views": [], "judge": {}, "region": True, "box": None}]}]
-    (tmp_path / "data.json").write_text(json.dumps(content))
-    done = subprocess.run(["node", "-e", BENCH, "--", str(tmp_path / "data.json"), *(str(WEB / n) for n in SCRIPTS if n != "app.js")], capture_output=True, text=True)
-    assert done.returncode == 0, done.stderr
-    seen = json.loads(done.stdout)
-    assert seen["said"]["base"] == "f" * 40 and seen["said"]["kind"] == "retouch" and seen["said"]["files"] == ["retouch.json", "retouch.bin"]
-    assert seen["other"] is None and seen["note"] == "the mass is out" and seen["labels"] == [0, 1, 2, 2] and not seen["left"]
-    assert seen["said"]["note"] == "the mass is out" and seen["bin"] == [0, 1, 2, 2]  # what was drawn before the sign-in is what is sent
-
-
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the bar")
 def test_the_top_bar_names_five_sections_and_the_documentation():
     """The bar is the simplest way in: Leaderboards, Datasets, Methods, Contribute, About, then the documentation.
-    Scout's remarks are reached from the method, dataset and Contribute pages, not from the bar; the plain pages' bar
-    names the same six. The workbench, opened from a dataset's truth, lights Datasets."""
+    The plain pages' bar names the same six."""
     five = ["Leaderboards", "Datasets", "Methods", "Contribute", "About", "Docs"]
     data = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
     script = 'globalThis.document = {getElementById: () => ({textContent: process.argv[1]})};\n' + "".join(
-        (WEB / name).read_text() for name in ("model.js", "view.js")) + '\nconsole.log(JSON.stringify(["home", "submit", "retouch"].map(topnav)));'
+        (WEB / name).read_text() for name in ("model.js", "view.js")) + '\nconsole.log(JSON.stringify(["home", "submit"].map(topnav)));'
     drawn = subprocess.run(["node", "-e", script, "--", data], capture_output=True, text=True)
     assert drawn.returncode == 0, drawn.stderr
     for bar in json.loads(drawn.stdout):
         assert re.findall(r">([^<]+)</a>", bar) == five, bar
-    assert 'aria-current="page">Contribute<' in json.loads(drawn.stdout)[1] and 'aria-current="page">Datasets<' in json.loads(drawn.stdout)[2]
+    assert 'aria-current="page">Contribute<' in json.loads(drawn.stdout)[1]
     plain = re.search(r'<nav aria-label="Sections">(.*?)</nav>', (WEB / "page.html").read_text())[1]
     assert re.findall(r">([^<]+)</a>", plain) == five
     header = re.search(r'<header class="top">(.*?)</header>', (WEB / "index.html").read_text(), re.S)[1]
@@ -779,13 +695,6 @@ def test_every_page_draws_for_every_task(tmp_path, fidlab, drawn_data):
         method = next(m for m, info in content["methods"].items() if info.get("task") == task)
         dataset["board"].append({"method": method, "machine": "m", "cases": len(dataset["cases"]), "of": len(dataset["cases"]), "failed": 0,
                                  "rank": 1.0, "seconds": 1.0, "notes": [], "rows": {c: scores for c in dataset["cases"]}, **scores})
-        if task == "segmentation":  # a report of KonfAI Scout on it: one remark on the result, one on the reference
-            remark = {"severity": "major", "confidence": 0.8, "views": [], "judge": {}, "region": False, "box": None}
-            content["scout"] = [{"key": "k1", "method": method, "dataset": name,
-                                 "case": dataset["cases"][0], "task": task, "structure": "liver", "verdict": "defective", "summary": "s",
-                                 "model": "m", "scout": "1", "prompt": "1",
-                                 "remarks": [{**remark, "id": "o001", "text": "a leak", "defect": "leak"},
-                                             {**remark, "id": "o002", "text": "the reference is off", "defect": "reference_error"}]}]
     (tmp_path / "data.json").write_text(json.dumps(content))
     scripts = [str(WEB / name) for name in SCRIPTS if name != "app.js"]  # app.js wires the document: it needs a browser
     drawn = subprocess.run(["node", "-e", DRAW, "--", str(tmp_path / "data.json"), *scripts], capture_output=True, text=True)
@@ -891,40 +800,6 @@ def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
     (tmp_path / "web/edge/a.js").write_bytes(b"y")
     with pytest.raises(SystemExit, match="digest"):
         site.vendor(tmp_path / "out")
-
-
-def test_scouts_published_reports_are_shown_and_this_machines_are_read_over_them(tmp_path, monkeypatch):
-    from fidopt import published
-
-    def report(root, case, summary, dataset="Set"):
-        folder = root / "box" / "m" / f"{dataset}.scout" / case
-        (folder / "evidence").mkdir(parents=True)
-        (folder / "evidence" / "v1.png").write_bytes(b"png")
-        (folder / "evidence" / "v1.png").chmod(0o444)  # as the hub's cache holds it
-        (folder / "report.json").write_text(json.dumps({
-            "case": {"task": "segmentation", "inputs": {"image": {"path": "image.nii.gz"}}}, "provider": {"model": "a model"},
-            "conclusion": {"verdict": "defective", "summary": summary},
-            "observations": [{"id": "o001", "kind": "suspected_error", "description": "a leak", "defect": "leak", "severity": "major",
-                              "confidence": 0.8, "views": ["v1"]}] * 2}))  # two remarks cite one view
-
-    report(tmp_path / "hub", "a", "published"), report(tmp_path / "hub", "b", "published"), report(tmp_path / "local", "a", "mine")
-    monkeypatch.setattr(site, "results", lambda: tmp_path / "local")
-    monkeypatch.setattr(published, "reports", lambda: tmp_path / "hub")
-    (tmp_path / "out").mkdir()
-    monkeypatch.setattr(published, "revision", lambda: "f" * 40)
-    monkeypatch.setenv("FIDOPT_WORK", str(tmp_path))  # a local build: every report this machine can read
-    found = {r["case"]: r for r in site.inspections(tmp_path / "out")}
-    assert {case: r["summary"] for case, r in found.items()} == {"a": "mine", "b": "published"}
-    assert found["b"]["revision"] == "f" * 40 and found["a"]["revision"] is None  # the published results' revision a report was read at
-    assert (tmp_path / "out" / "scout" / found["b"]["remarks"][0]["views"][0]).read_bytes() == b"png"
-    # the published site shows the reports of the openly licensed datasets alone: a slice is a part of the data
-    report(tmp_path / "hub", "c", "open", "MSD_Spleen"), report(tmp_path / "hub", "d", "closed", "COVIDLungCT")
-    monkeypatch.setattr(site, "admitted", lambda dataset: dataset == "MSD_Spleen")
-    monkeypatch.setattr(site, "datasets", lambda: ["Set", "MSD_Spleen", "COVIDLungCT"])
-    assert {r["dataset"] for r in site.inspections(tmp_path / "out")} == {"Set", "MSD_Spleen", "COVIDLungCT"}
-    monkeypatch.delenv("FIDOPT_WORK")
-    assert [(r["dataset"], r["summary"]) for r in site.inspections(tmp_path / "out")] == [("MSD_Spleen", "open")]
-    assert not list((tmp_path / "out" / "scout").glob(f"{site.keyed(tmp_path / 'hub/box/m/COVIDLungCT.scout/d')}-*"))
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")

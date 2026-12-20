@@ -1,37 +1,7 @@
-// KonfAI Scout's inspections: what it wrote on each result, and a reader's judgement of it, where it improves
-// something. A method's page shows the remarks that blame its results; a dataset's page ends with its ground truth, the remarks
-// that blame it, and its corrections.
-//   #/method/NAME/scout              what Scout wrote on the method's results, a remark to judge
-//   #/dataset/NAME/truth[/CASE]      the ground truth's versions, a remark to judge, the cases to correct first, and a
-//                                    correction of a case as a pull request on the corpus on Hugging Face
-const SCOUT = D.scout ?? [];
-const CREDIBLE = 0.5;  // a remark Scout itself stands behind: the ones a reader is asked about
-const credible = result => result.remarks.filter(o => o.confidence >= CREDIBLE);
-const REMARKS = SCOUT.flatMap(result => credible(result).map(remark => ({result, remark, id: `${result.key}/${remark.id}`})));
-// A reader's votes, kept in this browser; `vote` also sends each to the site's host, which keeps the record when it can.
-const VOTES = "fidopt-scout-votes";
-// A remark blames one side: the method's result, or what it is checked against (Scout sees both, and writes a
-// `reference_error` when the result follows the image and the reference does not). A reader says whether Scout is
-// right, whether nothing is wrong there, or whether something is wrong but on the other side.
-const SAID = {right: "Scout is right", wrong: "Nothing is wrong here", side: "The other side is wrong", unsure: "Cannot tell"};
-const blamesReference = remark => remark.defect === "reference_error";
-const sideOf = (remark, other) => blamesReference(remark) !== other ? "reference" : "result";  // the side Scout blames, or the other one
-// A reader's answer finds the reference at fault: Scout blamed it and is right, or blamed the result and it is the other side.
-const faultsReference = (remark, answer) => answer === (blamesReference(remark) ? "right" : "side");
-let voted = null;  // read once; a browser that keeps nothing still counts the votes of this visit
-const votes = () => { if (!voted) { try { voted = JSON.parse(localStorage.getItem(VOTES)) ?? {}; } catch { voted = {}; } } return voted; };
-const keepVotes = () => { try { localStorage.setItem(VOTES, JSON.stringify(voted)); } catch {} };
-let judging = null;  // the remark on the page
-// An answer sent to the host, which keeps it where it can: a local `fidopt site --serve`, in votes.jsonl.
-const sendVote = (remark, vote) => fetch("vote", {method: "POST", body: JSON.stringify({remark, vote, at: new Date().toISOString()})});
-// A record the host keeps, one JSON line an entry: its lines, none when there is no record yet, null without a host.
-async function record(path) {
-  let reply;
-  try { reply = await fetch(path, {cache: "no-store"}); } catch { return null; }
-  if (reply.status === 404) return [];
-  if (!reply.ok) return null;
-  return (await reply.text()).split("\n").flatMap(line => { try { return line.trim() ? [JSON.parse(line)] : []; } catch { return []; } });
-}
+// Contributing: the page for it, FidLab's published experiments, and a dataset's ground truth with its corrections.
+//   #/contribute                     the ways in, how what is brought becomes ranked, FidLab
+//   #/dataset/NAME/truth[/CASE]      the ground truth's versions, and a correction of a case as a pull request on the
+//                                    corpus on Hugging Face
 // The one page for contributing (#/contribute): the ways in; how what is brought becomes ranked; FidLab; where the
 // details are. A method or a dataset comes as a pull request on Hugging Face: a method on its task's apps repository, a
 // dataset on the corpus repository of its licence; the documentation says how to open one (BRING).
@@ -41,26 +11,24 @@ const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, g
     `<a class="btn primary" href="${BRING.method}" rel="noopener">Open a pull request</a>`],
   ["Bring a dataset", "Images anyone can get, with what checks a result and a licence that lets others use it: a pull request on the corpus on Hugging Face.",
     `<a class="btn primary" href="${BRING.dataset}" rel="noopener">Open a pull request</a>`],
-  ["Audit a ground truth", `${SCOUT.length ? "KonfAI Scout, a vision model, flags where a dataset's ground truth looks wrong. Say whether it is right, then correct the ground truth" : "Where a dataset's ground truth is wrong, say so and send the corrected file"}: at the bottom of the dataset's page.`,
+  ["Audit a ground truth", "Where a dataset's ground truth is wrong, say so and send the corrected file: at the bottom of the dataset's page.",
     `<a class="btn" href="#/contribute/audit">Ground truths to audit</a>`]];
-// The ground truths to audit, on #/contribute: the datasets where Scout blames the ground truth, the most flagged first, then those
-// of a challenge (its organisers' results published beside it). Every other dataset's page ends with its ground truth too.
+// The ground truths to audit, on #/contribute: the datasets of a challenge (its organisers' results published beside
+// it). Every other dataset's page ends with its ground truth too.
 function audits() {
-  const flagged = d => REMARKS.filter(r => SIDES.dataset(r, d)).length, challenge = d => !!SETS[d].leaderboards;
-  const list = Object.keys(SETS).filter(d => flagged(d) || challenge(d))
-    .sort((a, b) => flagged(b) - flagged(a) || challenge(b) - challenge(a) || SETS[a].title.localeCompare(SETS[b].title));
-  return !list.length ? `<p class="small">No dataset to audit yet.</p>` : scroll(`<thead><tr><th>Dataset</th><th>Task</th><th>Ground truth</th>${SCOUT.length ? `<th class="n">Flagged by Scout</th>` : ""}<th></th></tr></thead><tbody>${list.map(d => {
+  const list = Object.keys(SETS).filter(d => SETS[d].leaderboards).sort((a, b) => SETS[a].title.localeCompare(SETS[b].title));
+  return !list.length ? `<p class="small">No dataset to audit yet.</p>` : scroll(`<thead><tr><th>Dataset</th><th>Task</th><th>Ground truth</th><th></th></tr></thead><tbody>${list.map(d => {
     const v = SETS[d].truth.versions?.at(-1);
-    return `<tr><td class="name">${setLink(d)}${challenge(d) ? tag("challenge") : ""}</td><td>${TASKS[SETS[d].task]}</td><td class="small">${v ? `version of ${esc(v.date ?? "")}` : "as released"}</td>`
-      + `${SCOUT.length ? `<td class="n">${flagged(d) || ""}</td>` : ""}<td><a class="chip" href="#/dataset/${esc(d)}/truth">Audit it</a></td></tr>`; }).join("")}</tbody>`);
+    return `<tr><td class="name">${setLink(d)}${tag("challenge")}</td><td>${TASKS[SETS[d].task]}</td><td class="small">${v ? `version of ${esc(v.date ?? "")}` : "as released"}</td>`
+      + `<td><a class="chip" href="#/dataset/${esc(d)}/truth">Audit it</a></td></tr>`; }).join("")}</tbody>`);
 }
 const WALLS = ["a protocol frozen before any result", "a noise floor its gains must clear", "independent reviews", "a sandbox without the ground truth",
   "a person at the gates", "the hidden test cases, read once"];
 pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(part) : banner("", "Contribute", "Bring a method or a dataset, or audit the ground truth that results are checked against: under the same rules for everyone.")
-  + `<div class="wrap scout"><section><div class="ways three">${WAYS.map(([title, what, go]) =>
+  + `<div class="wrap contribute"><section><div class="ways three">${WAYS.map(([title, what, go]) =>
       `<div><h3>${title}</h3><p>${what}</p>${go}</div>`).join("")}</div>
       <p class="small"><a href="#/submit">What to send</a> with a method or a dataset, and how it is scored.</p></section>
-    <section id="audit"><h2>Ground truths to audit <span class="dim">${SCOUT.length ? "Where KonfAI Scout flags the ground truth, the most flagged first, then the challenges' datasets." : "The challenges' datasets."}</span></h2>${audits()}
+    <section id="audit"><h2>Ground truths to audit <span class="dim">The challenges' datasets.</span></h2>${audits()}
       <p class="small">Every dataset's page ends with its ground truth. An accepted correction makes a new version of it.</p></section>
     <section><h2>From a pull request to the leaderboards <span class="dim">Everything is decided on Hugging Face, by who maintains the repository.</span></h2><div class="steps">
         <div><b>1 · Brought</b><h3>The pull request is open</h3><p>Nothing runs yet. The maintainers read what was brought: the licence of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
@@ -73,7 +41,6 @@ pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(pa
     <section><h2>The details <span class="dim">In the documentation.</span></h2>${list([
       `<a href="${DOCS("add-method")}" rel="noopener">Add a method</a>: the KonfAI app, what its <code>app.json</code> says, the checks before a run.`,
       `<a href="${DOCS("add-dataset")}" rel="noopener">Add a dataset</a>: the descriptor, the licence, the test cases.`,
-      ...(SCOUT.length ? [`<a href="${DOCS("scout")}" rel="noopener">KonfAI Scout</a>: how results are read, and what a reader's answer does.`] : []),
       `<a href="${DOCS("review")}" rel="noopener">Correct a reference</a>: what a correction holds, and how it is accepted.`,
       `<a href="${DOCS("protocol")}" rel="noopener">The protocol</a> and <a href="${DOCS("results-format")}" rel="noopener">the results' format</a>.`])}</section></div>`;
 // FidLab's published experiments (site.py reads them at the latest revision of FidLab's repositories): a table on
@@ -120,7 +87,7 @@ function experimentPage(name) {
   return banner(`<a href="#/contribute">Contribute</a> · <a href="#/contribute/fidlab">FidLab</a>`, esc(e.question),
       `A ${esc(e.lever)}: ${esc(LEVERS[e.lever] ?? e.lever)}. ${esc(decided(e)[2])} ${esc(test[2])}`,
       `<div class="chips"><span>${esc(e.lever)}</span>${e.task ? `<span>${esc(TASKS[e.task] ?? e.task)}</span>` : ""}${e.published ? `<span>published <b>${esc(e.published.slice(0, 10))}</b></span>` : ""}${sets.map(x => `<span>${x}</span>`).join("")}</div>`)
-    + `<div class="wrap scout">
+    + `<div class="wrap contribute">
     <section><h2>The answer <span class="dim">Decided on the development cases, then held to the hidden test cases.</span></h2>${facts([
       ["Decision", `${worded(decided(e))} <span class="small">${esc(decided(e)[2])}</span>`], ["Hidden test", `${worded(test)} <span class="small">${esc(test[2])}</span>`],
       [d.verdict === "better" ? "Pick" : "Best candidate", d.pick && `<code>${esc(d.pick)}</code>`], ["Reference", named(e.reference)], ["Measure", typeof d.measure === "string" ? measureName(d.measure, e.datasets[0])
@@ -155,106 +122,16 @@ function experimentPage(name) {
         + `<p class="small">Held to the paper's claim, a reproduction holds, does not hold, or is not reproducible; held to the authors' code with no claim tested, it matches the code or differs from it.</p>`)}</section>` : ""}
     ${e.markdown ? `<section><h2>The report <span class="dim">As the experiment wrote it.</span></h2><div class="prose" id="report"><pre>${esc(e.markdown.replace(/^# .*\n+/, ""))}</pre></div></section>` : ""}</div>`;
 }
-// Who wrote these reports: the model, the version of KonfAI Scout and of its prompt, as each report records them.
-const writers = list => [...new Set(list.map(r => [r.model, r.scout && `KonfAI Scout ${r.scout}`, r.prompt && `prompt ${r.prompt}`].filter(Boolean).join(", ")).filter(Boolean))].join("; ") || "a vision model";
-// The remarks a reader judges: those of the page they are on, the results of a method or the ground truth of a dataset.
-let scoped = null;  // [kind, name]
-const SIDES = {method: (r, name) => known(r.result.method) === name && !blamesReference(r.remark),
-               dataset: (r, name) => r.result.dataset === name && blamesReference(r.remark)};
-const pool = () => scoped ? REMARKS.filter(r => SIDES[scoped[0]](r, scoped[1])) : [];
-// The card to judge them; nothing where Scout wrote none.
-function judgeHere(kind, name) {
-  scoped = [kind, name];
-  if (judging && !pool().includes(judging)) judging = null;
-  return pool().length ? `<div id="judging">${judgeCard()}</div>` : "";
-}
-
-const THUMB = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`
-  + `<path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm0 0 4.2-7.3a1.9 1.9 0 0 1 3.5 1.3L14 9h5.2a2 2 0 0 1 2 2.4l-1.5 7.9a2 2 0 0 1-2 1.7H7"/></svg>`;
 const slug = name => name.replaceAll("/", "__");  // a case's name in an address
 const spaced = name => esc(name.replaceAll("_", " "));
-
-// The remark's place, drawn for a reader (scout.py, readers): the image, the result, the result with its reference.
-const PLACE = {image: "The image", prediction: "The result", contours: "The result (cyan) and the reference (orange): where they agree, only the orange shows",
-  fixed: "The fixed image", warped: "The moving image, deformed onto the fixed one (the result)", checkerboard: "The two in squares: a structure broken at a square's edge is misaligned",
-  source: "The source", synthetic: "The synthetic image (the result)", target: "The target (the reference): another acquisition, registered to the source"};
-// A view of the remark's place: pressed, it takes the card's width, and gives it back when pressed again.
-const shot = (file, text) => `<figure><button type="button" class="view" data-zoom aria-label="${esc(text)}: enlarge">`
-  + `<img src="scout/${esc(file)}" alt="${esc(text)}" loading="lazy"></button><figcaption>${esc(text)}</figcaption></figure>`;
-const KEYCAP = key => `<kbd>${key}</kbd>`;
-const skipped = new Set();  // the remarks passed over for now: they come back once the others are seen
-
-// The remark to judge: what Scout wrote, its place as a reader needs it, the question and its four answers. Read
-// from the top down, answered at the bottom; a key answers too.
-function judgeCard() {
-  const said = votes(), all = pool(), left = all.filter(r => !said[r.id]);
-  if (!left.length) return `<div class="callout"><h2>Every remark here is judged</h2><p>Thank you: ${all.length} remark${all.length > 1 ? "s" : ""}, all judged in this browser.`
-    + `${scoped[0] === "dataset" ? " A case you found wrong can be corrected below." : ""}</p></div>`;
-  if (!judging || said[judging.id]) {
-    const fresh = left.filter(r => !skipped.has(r.id));
-    if (!fresh.length) skipped.clear();
-    judging = (fresh.length ? fresh : left)[Math.floor(Math.random() * (fresh.length || left.length))];
-  }
-  const {result, remark} = judging, drawn = Object.keys(PLACE).filter(mode => remark.judge?.[mode]), done = all.length - left.length;
-  const seen = remark.views.map((v, i) => shot(v, `Scout's view ${i + 1} of ${remark.views.length}`));
-  const blamed = sideOf(remark, false), other = sideOf(remark, true);
-  const answer = (name, tone, key, icon = "", text = SAID[name]) => `<button class="btn verdict ${tone}" type="button" data-vote="${name}" aria-keyshortcuts="${key}">${icon}<span>${text}</span>${KEYCAP(key)}</button>`;
-  return `<article class="judge" id="judge" tabindex="-1" aria-label="Remark ${done + 1} of ${all.length}">
-      <div class="progress" role="progressbar" aria-label="Remarks judged" aria-valuemin="0" aria-valuemax="${all.length}" aria-valuenow="${done}"><i style="width:${(100 * done / all.length).toFixed(1)}%"></i></div>
-      <header><p class="meta">Remark ${done + 1} of ${all.length}${result.structure ? `<span>${spaced(result.structure)}</span>` : ""}</p>
-        <p class="tags">${tag(remark.defect.replaceAll("_", " "))}${tag(remark.severity)}${tag(`confidence ${remark.confidence}`, "", "How sure Scout says it is, from 0 to 1")}</p></header>
-      <p class="claim">${esc(remark.text)}</p>
-      ${drawn.length ? `<div class="shots three">${drawn.map(mode => shot(remark.judge[mode], PLACE[mode])).join("")}</div>` : ""}
-      <div class="context">${SETS[result.dataset]?.cases.includes(result.case) ? `<button class="btn" type="button" data-whole>Open the whole image</button>` : ""}
-        ${remark.judge?.whole ? `<details class="shots-more"><summary>The whole slice</summary><div class="shots whole">${shot(remark.judge.whole, "The whole slice the yellow box lies in")}</div></details>` : ""}</div>
-      ${seen.length ? `<div class="looked"><h3>What Scout looked at</h3><div class="shots strip">${seen.slice(0, 3).join("")}</div>`
-        + (seen.length > 3 ? `<details class="shots-more"><summary>${seen.length - 3} more of its views</summary><div class="shots strip">${seen.slice(3).join("")}</div></details>` : "") + `</div>`
-        : drawn.length ? "" : `<p class="small">No view of this remark was kept.</p>`}
-      <p class="small frame">${result.task === "synthesis" ? "The source decides the anatomy; the target is another acquisition, and may be off it. " : ""}${scoped[0] === "dataset" ? "The method" : "The dataset"} is named once you have answered.
-        <span title="x to the patient's left, y to the back, z up">Positions are millimetres in the image's frame.</span></p>
-      <footer class="answer"><h3>Scout says the <b>${blamed}</b> is wrong in the yellow box${blamed === "reference" ? ", and the result is not" : ""}. Is it?</h3>
-        <div class="verdicts">${answer("right", "right", 1, THUMB)}${answer("wrong", "wrong", 2, THUMB)}${answer("side", "", 3, "", `No, the ${other} is wrong`)}${answer("unsure", "", 4)}
-          <button class="btn verdict skip" type="button" data-skip aria-keyshortcuts="s"><span>Skip</span>${KEYCAP("S")}</button></div>
-        <div class="told" id="told" hidden></div></footer></article>`;
-}
-
-// A report as a line that opens: the result (its method when `named`), its verdict, then what Scout concluded and the
-// errors it wrote among `written`, each one's place a click away.
-const reportLine = (r, written = credible(r), named = true) => { const viewable = SETS[r.dataset]?.cases.includes(r.case);
-  return `<details class="more inspected"><summary><span>${named ? `${esc(title(r.method, r.dataset))} · ` : ""}case ${esc(r.case)}${r.structure ? ` · ${spaced(r.structure)}` : ""}</span>`
-    + `${tag((r.verdict ?? "no verdict").replaceAll("_", " "), r.verdict === "defective" ? "bad" : "")}<span class="dim">${written.length ? `${written.length} error${written.length > 1 ? "s" : ""} written` : "no error written"}</span></summary>`
-    + `<div><p>${esc(r.summary)}${viewable ? ` <a${viewAttrs(r.dataset, r.case, r.method)}>Look at the result</a>` : ""}</p>${written.length ? `<ul>${written.map(o => `<li><p class="tags">${tag(o.defect.replaceAll("_", " "))}${tag(o.severity)}${tag(`confidence ${o.confidence}`)}</p>`
-      + `<p>${esc(o.text)}${o.region ? ` <a href="#/retouch/${esc(r.key)}/${esc(o.id)}">Look at the place</a>` : ""}</p></li>`).join("")}</ul>` : ""}</div></details>`; };
-
-// What Scout wrote that would improve a method: the remarks that blame its results, dataset by dataset, those with the
-// most results called defective first, and the way to judge them. Nothing when Scout has read none of its results.
-function scoutOnMethod(name) {
-  const read = SCOUT.filter(r => known(r.method) === name), side = r => credible(r).filter(o => !blamesReference(o));
-  if (!read.length) return "";
-  const defective = list => list.filter(r => r.verdict === "defective").length, several = new Set(read.map(r => r.method)).size > 1;
-  const groups = Object.entries(Object.groupBy(read, r => r.dataset)).sort((a, b) => defective(b[1]) - defective(a[1]));
-  const n = REMARKS.filter(r => SIDES.method(r, name)).length;
-  return `<section id="scout"><h2>Scout on this method <span class="dim">What KonfAI Scout, a vision model, found wrong in its results.</span></h2>`
-    + `<p class="small">It read ${read.length} result${read.length > 1 ? "s" : ""} on ${groups.length} dataset${groups.length > 1 ? "s" : ""}, calls <b>${defective(read)}</b> defective and wrote ${n} remark${n === 1 ? "" : "s"} on the results. `
-    + `A remark that blames a reference is on its dataset's page. Written by ${esc(writers(read))}.</p>`
-    + `<div class="inspections">${groups.map(([d, list]) => fold(`${SETS[d] ? esc(SETS[d].title) : esc(d)} <span class="dim">${defective(list)} of ${list.length} called defective</span>`,
-        `<div class="inspections">${list.toSorted((x, y) => (y.verdict === "defective") - (x.verdict === "defective")).map(r => reportLine(r, side(r), several)).join("")}</div>`)).join("")}</div>`
-    + `${n ? `<h3>Is Scout right? <span class="dim">Its remarks on this method's results, one at a time.</span></h3>${judgeHere("method", name)}` : ""}</section>`;
-}
-// A dataset's ground truth, at the bottom of its page (#/dataset/NAME/truth[/CASE]): its versions and the one the leaderboard
-// ranks; then its audit, guided by what KonfAI Scout flags: the remarks that blame it to judge, the cases to correct
-// first (drawFixFirst adds those a reader's answer moved to it), a correction to send, and the corrections proposed.
+// A dataset's ground truth, at the bottom of its page (#/dataset/NAME/truth[/CASE]): its versions and the one the
+// leaderboard ranks, a correction to send, and the corrections proposed.
 function truthSection(name, part) {
-  const read = SCOUT.filter(r => r.dataset === name), n = REMARKS.filter(r => SIDES.dataset(r, name)).length, {truth} = SETS[name];
+  const {truth} = SETS[name];
   const what = [truth.labels_about ?? (typeof truth.labels === "string" ? truth.labels : ""), truth.landmarks, truth.target].filter(Boolean).join(" ");
   return `<section id="truth"><h2>The ground truth <span class="dim">What results are checked against, its versions, and where it may be wrong.</span></h2>`
     + `<p>${grades(name)} ${esc(what)}</p>${versionsOf(name)}`
-    + (!SCOUT.length ? "" : `<h3>Is it right? <span class="dim">Guided by KonfAI Scout, a vision model that reads every result.</span></h3>`
-    + `<p class="small">${!read.length ? "KonfAI Scout has read no result of this dataset yet."
-      : `KonfAI Scout read ${read.length} result${read.length > 1 ? "s" : ""} here and wrote ${n} remark${n === 1 ? "" : "s"} that blame${n === 1 ? "s" : ""} the ground truth rather than the method.`
-        + ` What it wrote on the methods is on their pages. Written by ${esc(writers(read))}.`}</p>${judgeHere("dataset", name)}`
-    + `<h3>To correct first <span class="dim">Where KonfAI Scout or a reader found the ground truth wrong, the gravest first.</span></h3><div id="to-fix" data-dataset="${esc(name)}">${toFix(name)}</div>`)
-    + `<h3>Correct a case <span class="dim">Say where it is wrong and send the corrected file${SCOUT.length ? ", or draw it again from a remark above" : ""}.</span></h3><div id="correcting">${correcting(name, part)}</div>`
+    + `<h3>Correct a case <span class="dim">Say where it is wrong and send the corrected file.</span></h3><div id="correcting">${correcting(name, part)}</div>`
     + `<h3>Corrections proposed <span class="dim">Pull requests on the corpus on Hugging Face: open, accepted, or not accepted.</span></h3><div id="corrections" data-dataset="${esc(name)}" data-case=""><p class="small">The interactive view reads them from Hugging Face.</p></div></section>`;
 }
 // The versions of a dataset's ground truth (PROTOCOL.md, "The ground truth's versions"), the newest first: each a UUIDv7, with what
@@ -268,48 +145,6 @@ function versionsOf(name) {
       + `<td>${v.id === current ? tag("current") : ""}${v.id === ranked ? tag("ranked", "good", "The version the leaderboard ranks") : ""}</td></tr>`).join("")}</tbody>`)
     + (ranked && ranked !== current ? `<p class="small">The leaderboard ranks an older version: no method has been scored on the current one yet. It moves once they are.</p>` : "");
 }
-// The remarks whose last answer finds the reference at fault: this browser's answers, then the host's record, where
-// it keeps one (a local `fidopt site --serve`). An answer is sent when it is given, so the host's is the newer.
-async function faulted() {
-  const answers = new Map();
-  for (const v of [...Object.entries(votes()).map(([remark, vote]) => ({remark, vote})), ...(await record("votes.jsonl") ?? [])])
-    if (SAID[v.vote] && !String(v.remark).includes("#")) answers.set(v.remark, v.vote);
-  return new Set([...answers].filter(([id, vote]) => { const r = REMARKS.find(x => x.id === id); return r && faultsReference(r.remark, vote); }).map(([id]) => id));
-}
-// The whole case of the remark on the card, in the site's viewer (viewer.js), opened on the remark's place. Blind:
-// the dialog shows the images and nothing of whose they are.
-function openWhole() {
-  if (!judging) return;
-  look.blind = judging.remark.box ?? {};
-  openViewer(judging.result.dataset, judging.result.case, judging.result.method);
-}
-
-// A vote: kept here, sent to the host. The result's name is said at last, the answer can still be changed, and
-// Enter moves on.
-function vote(answer) {
-  if (!judging || !SAID[answer]) return;
-  const {result, id} = judging, said = votes();
-  said[id] = answer;
-  keepVotes();
-  sendVote(id, answer).catch(() => {});
-  document.querySelectorAll("#judge [data-vote]").forEach(b => { b.classList.toggle("on", b.dataset.vote === answer); b.setAttribute("aria-pressed", b.dataset.vote === answer); });
-  document.querySelector("#judge [data-skip]").hidden = true;
-  const told = pick("told"), stage = `#/retouch/${esc(result.key)}/${esc(judging.remark.id)}`;
-  told.hidden = false;
-  told.innerHTML = `<p>This was <b>${spaced(result.method)}</b> on ${SETS[result.dataset] ? setLink(result.dataset) : esc(result.dataset)}, case ${esc(result.case)}.</p>`
-    + `<div class="actions"><button class="btn primary" type="button" id="next-remark">Next remark ${KEYCAP("Enter")}</button>`
-    + (judging.remark.region ? `<a class="btn" href="${stage}">${result.task === "synthesis" ? "Check the target against the source" : faultsReference(judging.remark, answer) ? "Retouch the reference" : "Open on the workbench"}</a>` : "")
-    + `<a class="quiet" href="#/dataset/${esc(result.dataset)}/truth/${esc(slug(result.case))}">or send a corrected file</a></div>`;
-  pick("next-remark").focus({preventScroll: true});
-}
-function nextRemark(skip) {
-  if (skip && judging) skipped.add(judging.id);
-  judging = null;
-  pick("judging").innerHTML = judgeCard();
-  pick("judge")?.scrollIntoView({block: "nearest"});
-  pick("judge")?.focus({preventScroll: true});  // the card, not an answer: Enter must not vote
-}
-
 
 // What a correction is, task by task: the reference a result is scored against, and what a reader may send in its place.
 const CORRECTS = {
@@ -379,14 +214,12 @@ function sendArea(button, words, alone = "") {
 function drawSend() {
   const host = pick("hf-send");
   if (host) host.outerHTML = sendArea(host.dataset.button, host.dataset.words);
-  if (bench) benchDraw();
 }
 
 // A correction as its pull request: the folder it adds, its correction.json, its title and its description. `said`:
-// the dataset, the case, the structure, the kind (retouch, mask or file), the remark it answers, the reader's note;
+// the dataset, the case, the structure, the kind, the reader's note;
 // `files`: {name: bytes} beside correction.json; `by`: the reader's name on Hugging Face.
-const KINDS = {retouch: "a retouch of the reference, drawn on fidopt's workbench", mask: "a mask of where the target is off the source, drawn on fidopt's workbench",
-               file: "a corrected file"};
+const KINDS = {file: "a corrected file"};
 const plainName = text => String(text ?? "").replace(/[^\w.-]+/g, "_").replace(/^[._]+/, "").slice(0, 100);  // no path, no hidden file
 function correction(said, files, by, at = new Date()) {
   const folder = `corrections/${said.dataset}/${slug(said.case)}/${at.toISOString().replace(/\D/g, "").slice(0, 14)}-${plainName(by) || "reader"}`;
@@ -396,7 +229,6 @@ function correction(said, files, by, at = new Date()) {
   const description = ["A correction of a reference, proposed on fidopt.io. The corpus's maintainers review it here; no score changes before they merge it.", "",
     `- Dataset: ${said.dataset}`, `- Case: [${said.case}](https://fidopt.io/#/dataset/${said.dataset}/truth/${slug(said.case)})`,
     ...(said.structure ? [`- Structure: ${said.structure}`] : []), `- What: ${KINDS[said.kind]}${said.what ? ` (${said.what})` : ""}`,
-    ...(said.remark ? [`- It answers KonfAI Scout's remark ${said.remark.id}: ${quiet(said.remark.text)}`] : []),
     `- By: ${quiet(by)}, on Hugging Face`, `- Files: ${["correction.json", ...facts.files].map(name => `\`${folder}/${name}\``).join(", ")}`, "",
     ...quiet(said.note).split("\n").map(line => `> ${line}`)].join("\n");
   return {folder, title, description, json, files: [{path: `${folder}/correction.json`, content: new Blob([json])},
@@ -473,31 +305,6 @@ async function drawCorrections() {
   const shown = !list || dataset && unread.includes(corpusOf(dataset)) ? null : list.filter(c => (!dataset || c.dataset === dataset) && (!name || c.slug === slug(name)));
   if (pick("corrections") === host) host.innerHTML = correctionsTable(shown, !dataset)
     + (shown && !dataset && unread.length ? `<p class="small">The corrections of ${unread.map(esc).join(" and ")} cannot be read just now.</p>` : "");
-}
-
-// A dataset's cases known to be wrong, to correct first: those where a remark of Scout's blames the reference, and
-// those where a reader's answer put the fault there (drawFixFirst adds them once the host has answered). A row a case,
-// by its gravest remark: KonfAI Scout's own order of severity, then its confidence.
-const SEVERITIES = ["minor", "moderate", "major", "critical"];  // konfai_scout/report.py
-const graver = (a, b) => SEVERITIES.indexOf(b.remark.severity) - SEVERITIES.indexOf(a.remark.severity) || (b.remark.confidence ?? 0) - (a.remark.confidence ?? 0);
-const SEVERE = {critical: "bad", major: "bad", moderate: "warn"};
-function toFix(dataset, moved = new Set()) {
-  const at = REMARKS.filter(r => r.result.dataset === dataset && (blamesReference(r.remark) || moved.has(r.id)));
-  const cases = Object.values(Object.groupBy(at, r => `${r.result.dataset}/${r.result.case}`)).map(list => list.toSorted(graver)).sort((a, b) => graver(a[0], b[0]));
-  if (!cases.length) return `<p class="small">No case is known to be wrong here yet: KonfAI Scout has blamed none, and no reader has put a fault on one. Any case can be corrected below.</p>`;
-  const row = list => { const {result, remark} = list[0], region = list.find(r => r.remark.region);
-    return `<li><div class="what"><p>${NOUN[result.task] ?? "case"} ${esc(result.case)}<span class="dim">${result.structure ? ` · ${spaced(result.structure)}` : ""}</span></p><p class="said" title="${esc(remark.text)}">${esc(remark.text)}</p>`
-      + `<p class="small">${remark.severity ? tag(remark.severity, SEVERE[remark.severity] ?? "") : ""}${remark.confidence != null ? `confidence ${remark.confidence}` : ""}`
-      + `${blamesReference(remark) ? "" : " · Scout blamed the result"}${list.some(r => moved.has(r.id)) ? " · a reader's answer puts the fault on the reference" : ""}</p></div>`
-      + `<div class="acts">${region ? `<a class="chip" href="#/retouch/${esc(region.result.key)}/${esc(region.remark.id)}">Refine it here</a>` : ""}`
-      + `<a class="chip" href="#/dataset/${esc(result.dataset)}/truth/${esc(slug(result.case))}">Send a corrected file</a></div></li>`; };
-  return `<ol class="fix">${cases.map(row).join("")}</ol>`;
-}
-async function drawFixFirst() {
-  const host = pick("to-fix");
-  if (!host || !REMARKS.length) return;
-  const moved = await faulted();
-  if (moved.size && pick("to-fix") === host) host.innerHTML = toFix(host.dataset.dataset, moved);
 }
 
 // A correction of one of a dataset's cases: the case chosen (app.js draws this again in place), then the form.
