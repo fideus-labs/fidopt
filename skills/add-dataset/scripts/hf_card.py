@@ -30,8 +30,9 @@ The test and development cases of [fidopt](https://github.com/fideus-labs/fidopt
 synthesis, exactly as `fidopt build` writes them, with their ground truth, so that the benchmark runs without
 rebuilding the corpus. Each dataset keeps its own licence, listed below and in its folder's LICENSE.md.
 
-No case here may be used for training, nor the same patients from another collection. The case names of every split
-are public in the partition manifest, partitions.json.
+To be evaluated on this benchmark, a method leaves its test and development cases out of training, and the same
+patients from another collection: a condition of the benchmark, not of any licence. The case names of every split are
+public in the partition manifest, partitions.json.
 
 ## Use
 
@@ -59,16 +60,17 @@ Every image is an OME-Zarr store (NGFF 0.6, Zarr v3, lossless): level 0 is the i
 it. Its direction, origin and spacing are the store's transformation to the world. CT is in Hounsfield units. `fidopt` hands apps the stores as they are.
 
 A derived dataset (`in <source>` below) has no images of its own: its descriptor's `from` names its source's cases. A
-split not uploaded holds a `PENDING.md`. Datasets under no-derivatives or unclear (`ask`) terms, and test sets over 20 GB,
-stay on the reference machine. Each dataset is described by `<dataset>/dataset.json` beside its cases: its licence
-(`licence`, `spdx`, `use`), where it comes from, its cases and its truth. Commercial and non-commercial data never share
-a repository: `fideus-labs/fidopt` holds the datasets of `use` `open`, `fideus-labs/fidopt-restrictive` those for
-non-commercial research only.
+split not uploaded holds a `PENDING.md`. A dataset whose terms forbid derivatives or redistribution, or ask each user to
+register (`ask`), holds its descriptor, licence, `prepare.py` and checksums alone: each user builds its cases. Test sets
+over 20 GB stay on the reference machine. Each dataset is described by `<dataset>/dataset.json` beside its cases: its licence
+(`licence`, `spdx`, `use`: the most restrictive of its holders' latest statements), where it comes from, its cases and
+its truth. Commercial and non-commercial data never share a repository: `fideus-labs/fidopt` holds the datasets of `use`
+`open`, `fideus-labs/fidopt-restrictive` the others.
 
 ## Datasets
 
-`use`: `open` allows commercial use, `non-commercial` excludes it, `ask` means the terms are unclear. `here`: whether
-the test and development cases are in this copy.
+`use`: `open` allows commercial use, `non-commercial` excludes it, `ask` means the cases are not redistributed (built
+by each user). `here`: whether the test and development cases are in this copy.
 """
 
 
@@ -85,7 +87,7 @@ def held(api: HfApi, repo: str, folder: str) -> int | None:
 
 def main() -> None:
     for use, repo in corpus.CORPORA.items():
-        card(repo, sorted({n for t in corpus.tracks().values() for n in t["datasets"] if corpus.descriptor(n).get("use") == use}))
+        card(repo, sorted({n for t in corpus.tracks().values() for n in t["datasets"] if corpus.corpus_of(corpus.descriptor(n).get("use", "ask")) == repo}))
 
 
 def card(repo: str, names: list[str]) -> None:

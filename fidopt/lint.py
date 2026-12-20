@@ -13,21 +13,49 @@ from .corpus import datasets, descriptor, folder
 
 OTHER = re.compile(r"""folder\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./([\w.-]+)/""")  # another dataset's folder a prepare.py names
 USE = {"open": "any purpose, under the licence's conditions", "non-commercial": "non-commercial research only",
-       "ask": "only with the provider's permission"}
+       "ask": "not redistributed: each user builds the cases from the provider's files, under the provider's terms"}
+#: The legal code of the licences that are not Creative Commons'
+LEGAL = {"PDDL-1.0": "https://opendatacommons.org/licenses/pddl/1-0/", "ODC-By-1.0": "https://opendatacommons.org/licenses/by/1-0/",
+         "ODbL-1.0": "https://opendatacommons.org/licenses/odbl/1-0/"}
+TCIA = ("Data from The Cancer Imaging Archive, under its Data Usage Policy "
+        "(https://www.cancerimagingarchive.net/data-usage-policies-and-restrictions/): cite each collection as it asks, "
+        "and do not use the data to identify or contact the participants.")
+
+
+def legal(part: str) -> str:
+    """Where the legal code of one SPDX licence is: Creative Commons' own page for a CC licence."""
+    if part == "CC0-1.0":
+        return "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+    if found := re.fullmatch(r"CC-(BY(?:-NC)?(?:-SA|-ND)?)-(\d\.\d)", part):
+        return f"https://creativecommons.org/licenses/{found[1].lower()}/{found[2]}/legalcode"
+    return LEGAL.get(part, f"https://spdx.org/licenses/{part}.html")
 
 
 def licence(name: str) -> str:
-    """The dataset's LICENSE.md, written from its descriptor: what anyone who takes its files must know."""
+    """The dataset's LICENSE.md, written from its descriptor: what anyone who takes its files must know, as an
+    attribution licence asks it (the creators and their citation, the licence's legal code, what was changed)."""
     info = descriptor(name)
-    terms = " AND ".join(p if p.startswith("LicenseRef-") or p == "NOASSERTION" else f"[{p}](https://spdx.org/licenses/{p}.html)"
-                         for p in info.get("spdx", "NOASSERTION").split(" AND "))
+    parts = info.get("spdx", "NOASSERTION").split(" AND ")
+    terms = " AND ".join(p if p.startswith("LicenseRef-") or p == "NOASSERTION" else f"[{p}]({legal(p)})" for p in parts)
     lines = [f"# {info['title']}", "", f"Licence: {info.get('licence', 'not stated')}", "", f"SPDX: {terms}", "",
              f"Use in fidopt: {USE[info.get('use', 'ask')]}"]
+    if credit := info.get("credit"):
+        lines += ["", f"Credit: {credit}"]
     if note := info.get("licence_note"):
         lines += ["", note]
-    made = (f"Its cases are images of {info['from']['dataset']}'s, under its terms." if "from" in info else
-            "Its cases are built from the provider's files by prepare.py, and keep the provider's terms.")
-    return "\n".join([*lines, "", made, "", "Source:", "", *(f"- {u}" for u in info.get("origin", []))]) + "\n"
+    if "from" in info:
+        made = [f"Its cases are images of {info['from']['dataset']}'s, under its terms."]
+    else:
+        made = ["Changes: the provider's files are converted without loss to OME-Zarr, with a pyramid of reduced levels "
+                "for viewing, and prepare.py's steps are applied to them (crops, pairing, a starting alignment, labels "
+                "added, as it states). The result keeps the provider's terms."]
+        if any("-SA-" in p for p in parts):
+            made.append("What fidopt added (the pyramids, the alignment, the pairing, the labels it made) is shared under "
+                        "the same licence.")
+    if any("cancerimagingarchive.net" in u for u in info.get("origin", [])):
+        made.append(TCIA)
+    return "\n".join([*lines, "", *(x for m in made for x in (m, "")), "Source:", "",
+                      *(f"- {u}" for u in info.get("origin", []))]) + "\n"
 
 
 def dataset(name: str) -> list[str]:
@@ -40,6 +68,8 @@ def dataset(name: str) -> list[str]:
         found.append(f"its descriptor lacks {', '.join(sorted(missing))}")
     if not info.get("spdx") or corpus.admitted(name) != (info.get("use") == "open"):
         found.append("its spdx and its use disagree")
+    if "from" not in info and "BY" in info.get("spdx", "") and not info.get("credit"):
+        found.append("its licence asks to credit the creators, and its descriptor names none (credit)")
     if info.get("dimension", 3) not in (2, 3) or not isinstance(info.get("unit", "mm"), str):
         found.append("its dimension is not 2 or 3, or its unit is not a word")
     tracks = info.get("tracks", {})

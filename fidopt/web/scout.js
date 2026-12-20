@@ -328,7 +328,7 @@ const CORRECTS = {
 // them). The maintainers review it there; merged, it is accepted and the corpus versions the new reference.
 const HUB = "https://huggingface.co", CORPORA = ["fideus-labs/fidopt", "fideus-labs/fidopt-restrictive"];
 // A dataset's corpus repository, that of its licence: a correction of a dataset under non-commercial terms never goes to the open one
-const corpusOf = dataset => CORPORA[SETS[dataset]?.use === "non-commercial" ? 1 : 0];
+const corpusOf = dataset => CORPORA[(SETS[dataset]?.use ?? "open") === "open" ? 0 : 1];  // ask: with the non-commercial
 // @huggingface/hub, its browser build at a fixed version: the sign-in (OAuth with PKCE) and the commit. A test hands
 // its own in its place.
 let loadHub = () => import("/npm/-huggingface/hub-2.17.10/esm.js");

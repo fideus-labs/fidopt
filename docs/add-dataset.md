@@ -16,6 +16,7 @@ published dataset of the same task first: `WAWTACE` (segmentation), `AMOS_CTCT` 
 | `modalities`, `anatomy` | `["ct", "ct"]`, `"lung"`; for synthesis, the source then the target |
 | `origin` | the dataset's own pages, papers and code |
 | `licence`, `spdx`, `use` | the licence in words, as an SPDX expression, and `open`, `non-commercial` or `ask` |
+| `credit` | the creators and the citation the provider asks for, as its LICENSE.md gives them (an attribution licence asks it) |
 | `cases`, `development` | the test and development case names |
 | `draw` | how they were drawn: `seed`, `count`, `strata`, `held_out` (cases left out of the pool), and `name` when the draw was made under another dataset name |
 | `split` | two or three sentences on how the cases were chosen |
@@ -70,8 +71,10 @@ Optional keys:
 - **Images too large for memory** (whole slides, light-sheet volumes): `"large": true`. They are built block by
   block from a MetaImage, an uncompressed NIfTI or an OME-Zarr store, their axes the world axes.
 
-The licence: the official board, a public release and a paid service take only datasets whose every part allows
-commercial use, those `licences.json` lists at the root of `fideus-labs/fidopt`; the research board takes every dataset.
+The licence is the most restrictive of the holders' latest statements, the deposit, the paper, the challenge
+and each collection the images came from weighed alike (the `add-dataset` skill, rule 1). The official board, a public
+release and a paid service take only datasets whose every part allows commercial use, those `licences.json` lists at
+the root of `fideus-labs/fidopt`; the research board takes every dataset.
 Images and annotations under different licences join with `AND`: `"CC-BY-3.0 AND CC-BY-4.0"`. Other terms are
 `"LicenseRef-<terms>"`, no stated licence `"NOASSERTION"`.
 
@@ -168,8 +171,9 @@ off the case's, and refused. `fidopt build --nifti` writes NIfTI instead of OME-
 ## On Hugging Face
 
 The corpus is one dataset repository a licence, never mixed: `fideus-labs/fidopt` holds the datasets whose descriptor
-says `"use": "open"`, `fideus-labs/fidopt-restrictive` those that say `"non-commercial"`. A dataset whose `use` is
-`ask` is published in neither. Each dataset is a folder `<name>/`: `dataset.json`, `LICENSE.md`, `prepare.py`, `checksums.json`,
+says `"use": "open"`, `fideus-labs/fidopt-restrictive` those that say `"non-commercial"` or `"ask"`. A dataset whose
+`use` is `ask` holds there its descriptor, `LICENSE.md`, `prepare.py` and checksums alone: its cases are never
+uploaded, each user builds them. Each dataset is a folder `<name>/`: `dataset.json`, `LICENSE.md`, `prepare.py`, `checksums.json`,
 `checksums_development.json`, `alignment/`, `transforms/` (how a synthesis target was registered to its source),
 `provenance/`, `thumb.webp`, and its cases, `test/<case>/` and `development/<case>/`; a `PENDING.md` marks a split not
 uploaded. A derived dataset has its descriptor and its `LICENSE.md` alone, in the repository of its source. Nothing about a dataset lies outside

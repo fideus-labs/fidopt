@@ -227,8 +227,12 @@ case whose unregistered pair has no row leaves the line incomplete.
 
 **Two boards.** Every dataset is built and scored the same way; the licence decides which board ranks it. The
 official board, a public release of the corpus and a paid service hold only the datasets whose licence is open and
-allows commercial use (`"spdx"` in the descriptor, every part of it one of `LICENCES` in `fidopt/corpus.py`), as the
-methods carry only open licences. The research board ranks every dataset, each shown with its terms, including
+allows commercial use (`"spdx"` in the descriptor, every part of it one of those `licences.json` lists at the root of `fideus-labs/fidopt`). A
+dataset's licence is the most restrictive of its holders' latest statements: the deposit, the data paper, the
+challenge and every collection its images came from. A dataset under no-derivatives terms, with no licence, or whose
+terms forbid redistribution or ask each user to register (`"use": "ask"`) keeps its descriptor in
+`fideus-labs/fidopt-restrictive` without its cases, each user building them, and its scores without result images.
+The research board ranks every dataset, each shown with its terms, including
 those under non-commercial, no-derivatives or research-only terms or with no licence stated: their ground truth is no
 weaker, their terms are.
 

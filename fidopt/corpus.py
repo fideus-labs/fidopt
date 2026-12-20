@@ -47,11 +47,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 #: The corpus on Hugging Face, one repository a licence, never mixed: the datasets that may be used for any purpose
-#: (``"use": "open"``), then those for non-commercial research only (``"use": "non-commercial"``). Each holds one folder
+#: (``"use": "open"``), then the others (``"non-commercial"``, and ``"ask"``: a descriptor without its cases). Each holds one folder
 #: a dataset: its descriptor, licence, prepare.py, checksums, alignment, thumbnail, transforms, and its development and
 #: test cases; the first also the maintainers' surveys (screening.json, truth_tools.json) and the tools the prepare scripts
 #: share (tools/), which no dataset changes.
 CORPORA = {"open": "fideus-labs/fidopt", "non-commercial": "fideus-labs/fidopt-restrictive"}
+
+
+def corpus_of(use: str) -> str:
+    """The corpus repository of a dataset's ``use``: an ``ask`` dataset's descriptor lies with the non-commercial ones."""
+    return CORPORA["open" if use == "open" else "non-commercial"]
 #: The folders of a corpus repository that are not read to know its datasets: the cases themselves
 CASES = {"development", "test", "examples"}
 #: The folder of a corpus repository that holds the tools the prepare scripts share
