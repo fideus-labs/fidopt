@@ -1,9 +1,11 @@
 {
     "display_name": "<Method>",
-    "short_description": "<What runs, at which pin, with which settings: one sentence; from which modality to which.> The fidopt baseline <code><name></code>.",
+    "short_description": "<What runs, at which pin, with which settings: one sentence; from which modality to which.>",
     "description": "<The short description, then:> <Source and target modalities, the anatomy the method was trained for.> <Mask: used how, or ignored.> <What is fetched on first use and checked how.> Output: the synthetic <target modality> on the input's grid, in <its units: Hounsfield units>.<br><br><b>How to cite:</b><br><cite><Authors>, <i><Title></i>, <Venue Year>.</cite>",
     "license": "<SPDX identifier of the authors' code: MIT, Apache-2.0, BSD-3-Clause, ...>",
     "task": "synthesis",
+    "trained_on": ["<each dataset of the corpus its weights saw; [] when none, written once you have looked>"],
+    "device": "<cpu or gpu>",
     "modalities": ["<source: mr, cbct>", "<target: ct>"],
     "tta": 0,
     "mc_dropout": 0,

@@ -377,8 +377,8 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
   neighbours. A leaderboard of several datasets shows beside each mean place the mean of those places, low and high, in the spirit of challengeR's rank ranges (Wiesenfarth et al., 2021) without
   its bootstrap.
 - **Methods under a licence that is not open.** Every method is ranked, whatever its licence. One whose code or
-  weights are under another licence than MIT, Apache-2.0, BSD, ISC, Zlib, CC0 or Unlicense (non-commercial,
-  share-alike, copyleft, custom), or none declared, or whose weights learnt from data that could not join the official
+  weights are under another licence than those `admitted_licences` lists in `methods/screening.json` of the apps
+  repository of its task (non-commercial, share-alike, copyleft, custom), or none declared, or whose weights learnt from data that could not join the official
   board, has that licence marked beside its line.
 - **A track's leaderboard** (defined in the descriptors of the datasets it ranks, `"tracks"`, the same in each)
   ranks the methods ranked on every dataset of the track by their
@@ -386,8 +386,8 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
   otherwise). Tracks marked `"truth": "automatic"` hold datasets whose labels come from a network, and are shown
   apart; so is a track marked `"apart"` with its reason, its ground truth
   keeping its grade. On the official board a track ranks on the datasets whose licence admits them (`spdx`: every part an
-  open licence that allows commercial use), the others shown after them, "research only"; on the research board it
-  ranks on all its datasets, each one not admitted showing its `use`. The site also lets a reader rank a choice of
+  open licence that allows commercial use, as `licences.json` at the root of `fideus-labs/fidopt` lists them), the
+  others shown after them, "research only"; on the research board it ranks on all its datasets, each one not admitted showing its `use`. The site also lets a reader rank a choice of
   datasets of one task together, their favorites or what a filter leaves: that ranking is the reader's choice, by the
   same rule, and not one of the benchmark's leaderboards.
 - **Worse than no registration.** Each score is shown with its change from the unregistered pair, and a baseline is

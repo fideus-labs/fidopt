@@ -72,8 +72,8 @@ package) is **wrapped**: its own code in an environment the app makes.
    its licence, its default settings and where they are documented, how it is called (a Python function, a
    command, a binary), what it needs (a GPU, masks, one modality, weights), what it writes and in which convention
    (voxels or millimetres, which axes, which grid; which label ids mean what; which units). Weights have a licence
-   of their own: check it too. Code and weights under MIT, Apache-2.0, BSD, ISC, Zlib, CC0 or Unlicense: the method
-   is ranked. Under another licence (non-commercial, share-alike, copyleft, custom) it can still join: `app.json`
+   of their own: check it too. Code and weights under one of the licences `admitted_licences` lists in `methods/screening.json` of the apps repository of its
+   task: the method is ranked. Under another licence (non-commercial, share-alike, copyleft, custom) it can still join: `app.json`
    declares the real licence, and its results are ranked with that licence marked beside them. With no licence, or
    terms that forbid running it here, stop and report: the method cannot join.
 2. **Fetch the authors' code at its pin, on first use**, with the helpers of `baselines.py`: `pinned_source`
@@ -106,7 +106,7 @@ package) is **wrapped**: its own code in an environment the app makes.
    ```
    Keep the source files apart from `--out`. `--support-file model.py=model.py`, not `--model-py`, which renames it
    `Model.py` while the config says `classpath: model:<Task>Net`. No `--checkpoint`: a wrapped app has no weights
-   (`"models": []`; needs KonfAI `feat/bundle-weightless`).
+   (`"models": []`).
 7. **Run it** on a real case:
    `konfai-apps infer /path/to/apps/<App> -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0` (registration), or
    `konfai-apps infer /path/to/apps/<App> -i image.nii.gz -o out --gpu 0` (omit `--gpu` for a CPU tool); the result

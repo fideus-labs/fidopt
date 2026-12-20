@@ -54,33 +54,69 @@ from pathlib import Path
 CORPORA = {"open": "fideus-labs/fidopt", "non-commercial": "fideus-labs/fidopt-restrictive"}
 #: The folders of a corpus repository that are not read to know its datasets: the cases themselves
 CASES = {"development", "test", "examples"}
+#: The folder of a corpus repository that holds the tools the prepare scripts share
+TOOLS = "tools"
+
+
+#: The repository and revision of each fetched copy, to fetch a dataset's own files when it is first used
+_FETCHED: dict[Path, str] = {}
 
 
 def _fetch(repo: str) -> Path:
-    """The repository at its last revision, all but its cases: each folder listed on its own (the cases are most of
-    its files, a listing of the whole tree takes minutes), each file downloaded once a revision. A revision is listed
-    once: fetched whole, it is marked so (``.fetched`` in its folder), and the hub is asked for the revision only."""
+    """The repository at its last revision, as far as knowing its datasets takes: its root's files, its tools/ and each
+    dataset's descriptor, each downloaded once a revision; the rest of a dataset's folder comes when it is first used
+    (``folder``). A revision is fetched once (``.fetched`` in its folder), and the hub is asked for the revision only."""
     from concurrent.futures import ThreadPoolExecutor
 
     from huggingface_hub import HfApi, hf_hub_download
+    from huggingface_hub.errors import EntryNotFoundError
     from huggingface_hub.hf_api import RepoFolder
     first = Path(hf_hub_download(repo, ".gitattributes", repo_type="dataset"))  # the revision, or the cached one offline
+    _FETCHED[first.parent] = repo
     whole = first.parent / ".fetched"
     if whole.exists():
         return first.parent
-    api, revision, files, todo = HfApi(), first.parent.name, [], [None]
+    api, revision = HfApi(), first.parent.name
+
+    def descriptor_of(name: str) -> None:
+        try:
+            hf_hub_download(repo, f"{name}/dataset.json", repo_type="dataset", revision=revision)
+        except EntryNotFoundError:  # a folder that is no dataset
+            pass
+
     try:
-        with ThreadPoolExecutor(16) as pool:
-            while todo:
-                found = [e for entries in pool.map(lambda path: list(api.list_repo_tree(
-                    repo, path, repo_type="dataset", revision=revision)), todo) for e in entries]
-                files += [e.path for e in found if not isinstance(e, RepoFolder)]
-                todo = [e.path for e in found if isinstance(e, RepoFolder) and Path(e.path).name not in CASES]
+        top = list(api.list_repo_tree(repo, repo_type="dataset", revision=revision))
+        files = [e.path for e in top if not isinstance(e, RepoFolder)]
+        files += [e.path for e in api.list_repo_tree(repo, TOOLS, repo_type="dataset", revision=revision, recursive=True)
+                  if not isinstance(e, RepoFolder)] if any(e.path == TOOLS for e in top) else []
+        with ThreadPoolExecutor(8) as pool:
             list(pool.map(lambda path: hf_hub_download(repo, path, repo_type="dataset", revision=revision), files))
+            list(pool.map(descriptor_of, [e.path for e in top if isinstance(e, RepoFolder) and e.path != TOOLS]))
         whole.touch()
     except OSError as error:  # offline: what was fetched before
         print(f"fidopt: {repo} not updated ({type(error).__name__}): its last copy is read", file=sys.stderr)
     return first.parent
+
+
+def _fetch_dataset(here: Path) -> None:
+    """The dataset's folder of a fetched copy, all but its cases: its licence, prepare.py, checksums, alignment,
+    thumbnail, transforms; once a revision (``.fetched`` in the folder)."""
+    from huggingface_hub import HfApi, hf_hub_download
+    from huggingface_hub.hf_api import RepoFolder
+    repo, revision, done = _FETCHED[here.parent], here.parent.name, here / ".fetched"
+    if done.exists():
+        return
+    api, files, todo = HfApi(), [], [here.name]
+    try:
+        while todo:
+            found = [e for path in todo for e in api.list_repo_tree(repo, path, repo_type="dataset", revision=revision)]
+            files += [e.path for e in found if not isinstance(e, RepoFolder)]
+            todo = [e.path for e in found if isinstance(e, RepoFolder) and Path(e.path).name not in CASES]
+        for path in files:
+            hf_hub_download(repo, path, repo_type="dataset", revision=revision)
+        done.touch()
+    except OSError as error:  # offline: what was fetched before
+        print(f"fidopt: {here.name} not updated ({type(error).__name__}): its last copy is read", file=sys.stderr)
 
 
 @functools.cache
@@ -108,45 +144,61 @@ def folder(dataset: str) -> Path:
     """The folder that describes the dataset."""
     if dataset not in _index():
         raise SystemExit(f"no dataset {dataset} in {', '.join(map(str, folders()))}")
-    return _index()[dataset]
+    if (here := _index()[dataset]).parent in _FETCHED:  # not a local copy (FIDOPT_DATASETS)
+        _fetch_dataset(here)
+    return here
 
 
 @functools.cache
 def tool(name: str):
     """A module the prepare scripts share, the maintainers' (tools/<name>.py at the root of a corpus repository)."""
     import importlib.util
-    spec = importlib.util.spec_from_file_location(f"fidopt_tools.{name}", common(f"tools/{name}.py"))
+    spec = importlib.util.spec_from_file_location(f"fidopt_tools.{name}", common(f"{TOOLS}/{name}.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
 def common(name: str) -> Path:
-    """A survey of the maintainers (screening.json, truth_tools.json): the first folder's that holds it."""
+    """A survey of the maintainers (screening.json, truth_tools.json, licences.json): the first folder's that holds it."""
     return next((f / name for f in folders() if (f / name).exists()), folders()[0] / name)
 
-# The licences a dataset of the official leaderboards may carry (SPDX identifiers): open, commercial use allowed,
-# share-alike included; non-commercial, no-derivatives, research-only and unstated terms are not.
-LICENCES = {"CC0-1.0", "PDDL-1.0", "CC-BY-2.0", "CC-BY-2.5", "CC-BY-3.0", "CC-BY-4.0", "ODC-By-1.0", "CC-BY-SA-3.0",
-            "CC-BY-SA-4.0", "ODbL-1.0", "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause"}
+#: The file at the root of the corpus that lists the licences a dataset of the official leaderboards may carry
+LICENCES = "licences.json"
+#: The file of an apps repository whose rules list the open licences of a method's code and weights
+SCREENING = "methods/screening.json"
 
 
-#: The open licences of a method's code and weights, allowing commercial use. A method under another (non-commercial,
-#: share-alike, custom) is ranked all the same, its licence marked beside its results.
-METHOD_LICENCES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "CC0-1.0", "Unlicense"}
+def dataset_licences() -> set[str]:
+    """The licences a dataset of the official leaderboards may carry (SPDX identifiers), as the corpus lists them: open,
+    commercial use allowed, share-alike included; non-commercial, no-derivatives, research-only and unstated terms are
+    not."""
+    return set(json.loads(common(LICENCES).read_text())["datasets"])
+
+
+@functools.cache
+def method_licences(task_: str) -> set[str]:
+    """The open licences of a method's code and weights, allowing commercial use, as the apps repository of its task
+    lists them (``admitted_licences``). A method under another (non-commercial, share-alike, custom) is ranked all the
+    same, its licence marked beside its results."""
+    from huggingface_hub import hf_hub_download
+
+    from .run import REPOSITORIES
+    return set(json.loads(Path(hf_hub_download(REPOSITORIES[task_], SCREENING)).read_text())["rules"]["admitted_licences"])
 
 
 def open_terms(spdx: str) -> bool:
-    """Is every part of an SPDX expression (its parts joined by AND) a licence of LICENCES?"""
-    return all(part.strip() in LICENCES for part in spdx.split(" AND "))
+    """Is every part of an SPDX expression (its parts joined by AND) a licence a dataset of the official boards may carry?"""
+    admitted = dataset_licences()
+    return all(part.strip() in admitted for part in spdx.split(" AND "))
 
 
 def restricted_licence(info: dict) -> str | None:
     """The licence marked beside a method's results (what its app.json says, run.method_info), or None when it is open: its code and weights
-    (``licence``, the two joined by AND where they differ) under a licence outside METHOD_LICENCES, or weights learnt
-    from data (``training_licence``, an SPDX expression, its parts joined by AND) that could not join the official
-    board as a dataset (LICENCES)."""
-    if not all(part.strip() in METHOD_LICENCES for part in (info.get("licence") or "").split(" AND ")):
+    (``licence``, the two joined by AND where they differ) under a licence outside those of its task (method_licences),
+    or weights learnt from data (``training_licence``, an SPDX expression, its parts joined by AND) that could not join
+    the official board as a dataset (dataset_licences)."""
+    if not all(part.strip() in method_licences(task(info)) for part in (info.get("licence") or "").split(" AND ")):
         return info.get("licence") or "no licence declared"
     data = info.get("training_licence")
     if data and not open_terms(data):
@@ -172,7 +224,8 @@ def datasets() -> list[str]:
 
 def descriptor(dataset: str) -> dict:
     """The dataset's descriptor; one derived from another (``from``) with what it takes from it filled in."""
-    info = json.loads((folder(dataset) / "dataset.json").read_text())
+    here = _index().get(dataset) or folder(dataset)  # the descriptor alone: the rest of its folder is not needed
+    info = json.loads((here / "dataset.json").read_text())
     if "from" in info:
         spec, source = info["from"], descriptor(info["from"]["dataset"])
         sides = spec.get("images", [None])  # one case an image, or one a pair
@@ -276,7 +329,8 @@ def draw(dataset: str, pool: list[str], development: list[str] | None = None) ->
     since taken from another split) never enter, and each stratum gives in proportion to its share of what is left
     (largest remainders first)."""
     info = descriptor(dataset)
-    spec = info["draw"]
+    if not (spec := info.get("draw")):
+        raise SystemExit(f"{dataset} has no draw: its test cases are its provider's split, as its descriptor lists them")
     pool = set(pool) - set(info.get("development", []) if development is None else development) - set(spec.get("held_out", []))
     strata = [pool & set(s) for s in spec["strata"].values()] if "strata" in spec else [pool]
     if set().union(*strata) != pool:

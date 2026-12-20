@@ -38,8 +38,11 @@ def hub(monkeypatch):
         shutil.copytree(folder, mine[-1])
         return mine[-1].name
 
+    import fidopt.run
     monkeypatch.setattr(published, "_download", download)
     monkeypatch.setattr(published, "_upload", upload)
+    monkeypatch.setattr(fidopt.run, "described", lambda method: method != "unpublished")  # every other method published
+    monkeypatch.setattr(fidopt.run, "undeclared", lambda method: False)
     monkeypatch.setattr(published, "task", lambda info: "registration")
     monkeypatch.setattr(published, "descriptor", lambda name: {"cases": ["a", "b"], "use": "non-commercial" if name == "r" else "open"})
     monkeypatch.setattr(tables, "descriptor", lambda name: {"cases": ["a", "b"]})
@@ -56,6 +59,12 @@ def tree(root: Path, rows: dict) -> Path:
         path.write_text(json.dumps([*(json.loads(path.read_text()) if path.exists() else []), row]))
         path.with_name(f"{dataset}.evaluation.yml").write_text(f"{method}\n")
     return root
+
+
+def test_rows_of_a_method_not_published_are_refused_before_anything_is_sent(hub):
+    with pytest.raises(SystemExit, match="unpublished: not a published method"):
+        published.publish(tree(hub / "local", {**ROWS, ("m", "unpublished", "x", "a"): {"case": "a", "tre": 2.0}}))
+    assert not published.scored()  # nothing reached the hub
 
 
 def test_results_computed_elsewhere_are_never_published(hub):

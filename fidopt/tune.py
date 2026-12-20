@@ -113,9 +113,13 @@ def _apps_digest(folder: Path) -> str:
     return hashlib.sha256(json.dumps(files).encode()).hexdigest()[:16]
 
 
+#: The apps folder the shell gave (FIDOPT_APPS), which a configuration without its own "apps" runs from
+SHELL_APPS = os.environ.get("FIDOPT_APPS")
+
+
 def _configure(configuration: dict) -> None:
     """The environment the next run reads its configuration from."""
-    apps = configuration.get("apps")
+    apps = configuration.get("apps", SHELL_APPS)
     for key, value in (("FIDOPT_SET", "\n".join(configuration.get("set", []))), ("FIDOPT_APPS", apps),
                        ("FIDOPT_APPS_DIGEST", _apps_digest(Path(apps)) if apps else None)):
         if value:
@@ -161,10 +165,10 @@ def tune(tries: dict[str, dict], name: str, gpu: str, timeout: float, scout=None
             run("identity", dataset, pairs, "cpu", "none", timeout)
         ran = {}
         for label, configuration in tries.items():
+            _configure(configuration)  # before applies(): the method may be an app of its own folder
             if not applies(configuration["method"], dataset):
                 skipped.append({"dataset": dataset, "label": label, "why": f"{configuration['method']} does not apply"})
                 continue
-            _configure(configuration)
             run(configuration["method"], dataset, pairs, gpu, label, timeout, scout=scout)
             ran[label] = configuration
         _configure({})

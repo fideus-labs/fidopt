@@ -79,7 +79,7 @@ Before writing a dataset, read two published ones of the same task: `WAWTACE` (s
 8. **Descriptor.** Every fact from the dataset's own pages, cited in `origin`. Plain, short English: the description
    in one sentence, the split in two or three, each note a few lines on one point (where the truth falls short, how
    aligned the pairs start, what a reviewer found). No dates of decisions, no history of the build.
-9. **Storage.** Builds are OME-Zarr. A test set over 20 GB stays on the reference machine.
+9. **Storage.** Builds are OME-Zarr. A test set over 20 GB is not uploaded: its cases are built where they are run.
 
 ## Steps
 
@@ -88,7 +88,7 @@ Before writing a dataset, read two published ones of the same task: `WAWTACE` (s
 2. **Check before downloading:** licence, access, truth, duplicates (rules 1 to 4). Write down each answer; stop if
    one fails.
 3. **Write** `<Name>/dataset.json` and `prepare.py` in a folder of `FIDOPT_DATASETS`.
-4. **Download only the drawn cases** to a scratch folder on the reference machine (not `/tmp`). Keep 60 GB free.
+4. **Download only the drawn cases** to a scratch folder (`FIDOPT_WORK`, not `/tmp`). Keep 60 GB free.
    One or two streams to a host at a time; never retry a 403.
 5. **Draw, build, verify:** `fidopt draw`, `fidopt build --record`, the same with `--dev`, `fidopt verify` with and
    without `--dev`. `fidopt verify` misses a case folder that is not there: check every case has its folder.
@@ -101,18 +101,17 @@ Before writing a dataset, read two published ones of the same task: `WAWTACE` (s
 8. **Admit.** In its descriptor: the track that ranks it (`"tracks": {"<track>": {"title": ...}}`, as the
    track's other datasets define it, or a track of its own) and its family if it shares one (`"family"`). Draw its thumbnail,
    `<Name>/thumb.webp` (`python skills/add-dataset/scripts/thumbs.py <Name>`). Write its `LICENSE.md`
-   (`fidopt lint --fix <Name>`), then run `fidopt lint <Name>` with `FIDOPT_DATASETS` naming those copies: it prints nothing when the folder holds what it must.
+   (`fidopt lint --fix <Name>`), then run `fidopt lint <Name>` with `FIDOPT_DATASETS` naming those copies: it prints "nothing to fix" when the folder holds what it must.
 9. **Pull request.** Copy the built cases into the dataset's folder as `test/` and `development/`, then open a pull
    request on the corpus repository of its licence: `hf upload <repo> /path/to/<Name> <Name> --repo-type dataset
    --create-pr` (or `huggingface_hub`'s `create_pr=True`), its description saying what the dataset is, its truth and
    its track; the shared lists go in a pull request on `fideus-labs/fidopt`. No check runs on it: the maintainers
    run `fidopt build` and `fidopt verify` themselves before they merge it.
-10. **Once merged**, refresh the cards with `python skills/add-dataset/scripts/hf_card.py`.
+10. **Once merged**, a maintainer refreshes the cards with `python skills/add-dataset/scripts/hf_card.py`, which commits
+   them to both corpus repositories.
 11. **Clean up** the downloads and prepared cases once verified.
 
-## On the reference machine
+## Heavy steps
 
-Run heavy steps one at a time in a capped scope:
-`systemd-run --user --scope -q --slice=regbench-dev.slice -p MemoryMax=24G <command>`, with `OMP_NUM_THREADS=8`.
-A job that must outlive the session runs as a unit (`systemd-run --user --unit=<name> ...`). GPU steps go inside
-`flock /var/tmp/impact-reg-audit/gpu.lock`. Delete with literal paths, kill by exact PID, never `git stash`.
+Run them one at a time, in a capped scope on Linux (`systemd-run --user --scope -p MemoryMax=24G <command>`, with
+`OMP_NUM_THREADS=8`), and one GPU step at a time.

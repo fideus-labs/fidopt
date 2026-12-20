@@ -271,6 +271,16 @@ def _refuse_stale(found: Rows) -> None:
                          "run them again (fidopt run)")
 
 
+def _refuse_unpublished(found: Rows) -> None:
+    """Stop at a row of a method that is not published or does not say what its weights saw; the zero field's and the
+    rows scored from files (``fidopt score``, never among them: ``_local``) are not an app's."""
+    from .run import described, undeclared
+    if unknown := sorted({key[1] for key in found if key[0] != "none"
+                          and (not described(key[1]) or undeclared(key[1]))}):
+        raise SystemExit(f"{', '.join(unknown)}: not a published method that says what its weights saw. Its pull request "
+                         "on the apps repository of its task comes first")
+
+
 def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
     """Send the rows of ``folder`` (this machine's) to the hub, each to the repository of its dataset, over what it
     holds, a row replacing that of its case, and KonfAI Scout's reports of those results before them; a row of another
@@ -282,6 +292,7 @@ def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
     found, records, files = _local(folder)
     if not found:
         raise SystemExit(f"no rows to publish under {folder}")
+    _refuse_unpublished(found)
     _refuse_stale(found)
     sent, reported, shipped = {}, [path.parent for path in sorted(folder.glob("*/*/*.scout/*/report.json"))], []
     for repository in sorted({repo(key[2]) for key in found}):
@@ -335,7 +346,6 @@ def propose(folder: Path | None = None) -> dict[str, str]:
     """Open, on the scores repository of each dataset, a pull request with this machine's rows of methods that are
     published (their pull request on the apps repository merged), as results/ holds them; the maintainers run a few
     cases again before they accept it (``accept``). Returns the address of each pull request."""
-    from .run import described, undeclared
     if refused := [k for k in ("FIDOPT_RESULTS", "FIDOPT_APPS") if k in os.environ]:
         raise SystemExit(f"{' and '.join(refused)} set: these rows are not of a published method's app, run as the benchmark runs it")
     folder = folder or results()
@@ -343,9 +353,7 @@ def propose(folder: Path | None = None) -> dict[str, str]:
     found = {key: row for key, row in found.items() if key[0] != "none"}  # the zero field is the maintainers'
     if not found:
         raise SystemExit(f"no rows to propose under {folder}")
-    if unknown := sorted({key[1] for key in found if not described(key[1]) or undeclared(key[1])}):
-        raise SystemExit(f"{', '.join(unknown)}: not a published method that says what its weights saw. Its pull request "
-                         "on the apps repository of its task comes first")
+    _refuse_unpublished(found)
     _refuse_stale(found)
     opened = {}
     for repository in sorted({repo(key[2]) for key in found}):

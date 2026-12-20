@@ -74,7 +74,7 @@ link `corpus/<name>/development` to `$FIDOPT_DEV/<name>`:
 ## 3. Make the method runnable
 
 A method is a KonfAI app, named as `konfai-apps` names it, `<repository>:<App>`, its `app.json` saying what the
-benchmark must know of it ([Add a method](../../docs/add-method.md)); KonfAI's
+benchmark must know of it ([Add a method](https://docs.fidopt.io/add-method)); KonfAI's
 [`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md) skill ports one, `wrap-method` wraps a tool that cannot be ported. While it is not published, `FIDOPT_APPS=/path/to/apps` names the local folder that holds the
 app.
 
@@ -105,7 +105,8 @@ elsewhere", `docs/evaluate.md`). Its rows go to
 own. To compare settings on one dataset, give each one a preset in `app.json` and run them all; over a family of
 registration datasets (`"family"` in their descriptors), `fidopt tune tries.json --family <family>` runs each setting and
 ranks them, an app taking each pair as `--set`; `tries.json` names them, `{"default": {"method": "<method>"}, "fast":
-{"method": "<method>", "set": ["iterations=50"]}}`.
+{"method": "<method>", "set": ["iterations=50"]}}`; an app of your own folder runs from `FIDOPT_APPS`, or from a try's
+`"apps"`.
 
 ## 5. Get a test line and read where it stands
 

@@ -25,8 +25,9 @@ with one scorer and public leaderboards at [fidopt.io](https://fidopt.io). [Why 
 - [Result images](results-format.md): the stores the site's viewer reads.
 - [Skills](skills.md): what each one does, and how to give them to Claude Code, Codex or another agent.
 
-For agents: [llms.txt](https://docs.fidopt.io/llms.txt) lists every page, and the leaderboards have [theirs](https://fidopt.io/llms.txt).
 - [Contributing](contributing.md): the five ways in, and how a pull request reaches the leaderboards.
+
+For agents: [llms.txt](https://docs.fidopt.io/llms.txt) lists every page, and the leaderboards have [theirs](https://fidopt.io/llms.txt).
 
 ```{toctree}
 :hidden:
