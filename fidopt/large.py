@@ -332,7 +332,7 @@ def warp(dataset: str, name: str, folder: Path, spec: dict, secret: str | None =
 
 
 def inputs(case: Case, folder: Path, info: dict) -> list[str]:
-    """What run.sh is given for a large case, fixed, moving and their masks: the stores, to a method that reads
+    """What the runner is given for a large case, fixed, moving and their masks: the stores, to a method that reads
     OME-Zarr (``"ome_zarr"`` in its app.json), otherwise each image and its mask at the finest level within the
     MAX_VOXELS, and ``"max_side"`` along any axis when a tool has such a limit, as NIfTI in ``folder``."""
     paths = {"fixed": case.fixed, "moving": case.moving, "fixed_mask": case.fixed_mask, "moving_mask": case.moving_mask}

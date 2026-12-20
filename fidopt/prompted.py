@@ -22,7 +22,7 @@ Three things differ:
 - **The click protocol's first prompt** is the challenge's correction click on an empty mask: the voxel of the lesion
   farthest from its edge.
 
-A method runs as a session, through the runner of prompted apps (runners/konfai_prompted). ``run.sh --serve`` loads
+A method runs as a session, through the runner of prompted apps (runners/serve.py). ``serve.py --serve`` loads
 the app and prints ``fidopt: ready``, then reads one JSON line a step on its standard input. It answers
 ``fidopt: done`` once it has written the step's mask, or ``fidopt: error <why>``. Its other output goes to the log. A
 line reads::
@@ -218,16 +218,17 @@ def auc(values: list[float]) -> float:
 
 
 class Session:
-    """A method's ``run.sh --serve``: its model loaded once, then one step a line.
+    """A method's ``serve.py --serve``: its model loaded once, then one step a line.
 
     It records the time the load took and the peaks of RAM and GPU memory of the method's process tree. The peaks can
     be reset between cases (``reset``).
     """
 
     def __init__(self, method: str, gpu: str, log: Path, timeout: float, modality: str = ""):
-        from .run import _gpu_apps, command, foreign, method_info
+        from .run import _gpu_apps, command, foreign, method_info, ready
         self._gpu_apps, self._foreign, self.gpu = _gpu_apps, foreign, gpu
         arguments, extra = command(method)
+        ready(arguments)
         info = method_info(method)
         if info.get("box"):  # which box the app takes of the protocol's: "volume" or "slice"
             extra["FIDOPT_BOX"] = info["box"]

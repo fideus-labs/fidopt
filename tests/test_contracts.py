@@ -926,27 +926,27 @@ def test_a_contained_run_sees_its_files_alone_and_writes_its_folder_alone(tmp_pa
         path.mkdir(parents=True)
     image = case / "image.ome.zarr"
     image.write_text("x")
-    runner = str(run.RUNNER / "konfai_app" / "run.sh")
+    runner = ["/venv/bin/python", str(run.RUNNER / "app.py"), "segmentation"]
     environment = {"FIDOPT_APPS": str(apps), "FIDOPT_APP": "me/Apps:X", "FIDOPT_APP_SET": "a=1\nb=2", "CUDA_VISIBLE_DEVICES": "1",
                    "FIDOPT_TOKEN": "secret", "HOME": "/home/me"}
     stored = case / "mask.ome.zarr"
     stored.mkdir()
-    docker, _ = run.contained("img", "box", [runner, str(stored), str(work), "ct", ""], environment, work)
+    docker, _ = run.contained("img", "box", [*runner, str(stored), str(work), "ct", ""], environment, work)
     assert f"{stored}:{stored}:ro" in docker  # a store is a folder, mounted as the one image it is
-    docker, given = run.contained("img", "box", [runner, str(image), str(case / "image2.ome.zarr"), str(work), "ct", ""], environment, work)
+    docker, given = run.contained("img", "box", [*runner, str(image), str(case / "image2.ome.zarr"), str(work), "ct", ""], environment, work)
     mounts = [docker[i + 1] for i, a in enumerate(docker) if a == "-v"]
     assert f"{image}:{image}:ro" in mounts and f"{work}:{work}" in mounts and f"{apps}:{apps}:ro" in mounts
     assert not any(m.startswith(f"{case}:") or m.startswith(f"{case / 'truth'}") or m.startswith(":") for m in mounts)  # no folder of the case
-    assert all(m.endswith(":ro") for m in mounts if not m.startswith(f"{work}:"))
+    assert all(m.endswith(":ro") for m in mounts if not m.startswith(f"{work}:")) and f"{run.RUNNER}:{run.RUNNER}:ro" in mounts
     for flag in ("--network", "--read-only", "--cap-drop"):
         assert flag in docker
-    assert docker[docker.index("--network") + 1] == "none" and docker[-6:] == [runner, str(image), str(case / "image2.ome.zarr"), str(work), "ct", ""]
+    assert docker[docker.index("--network") + 1] == "none" and docker[-11:] == ["sh", "-c", 'exec "$FIDOPT_APP_PYTHON" "$@"', "fidopt", *runner[1:], str(image), str(case / "image2.ome.zarr"), str(work), "ct", ""]
     passed = [docker[i + 1] for i, a in enumerate(docker) if a == "-e"]
     assert "FIDOPT_TOKEN" not in passed and "FIDOPT_APP_SET" in passed and given["FIDOPT_APP_SET"] == "a=1\nb=2"
     assert {"HOME=/tmp", "HF_HUB_OFFLINE=1", "CUDA_VISIBLE_DEVICES=0", "NVIDIA_VISIBLE_DEVICES=1"} <= set(passed)
     assert docker[docker.index("--gpus") + 1] == "device=1"
     try:
-        run.contained("img", "box", [str(tmp_path / "impact_reg" / "run.sh")], environment, work)
+        run.contained("img", "box", ["/venv/bin/python", str(tmp_path / "impact_reg" / "run.py")], environment, work)
         raise AssertionError("a script that is no runner of the apps ran in a container")
     except SystemExit:
         pass
@@ -1061,11 +1061,11 @@ def test_a_method_runs_as_its_app_through_the_runner_of_its_task(monkeypatch, tm
         "me/Apps:Plain": {"licence": "MIT"}, "me/Apps:Bare": {}, "me/Apps:Flipped": {"task": "segmentation", "tta": 3},
         "me/Apps:Mine": {"task": "segmentation", "licence": "MIT", "set": ["fast=true"],
                          "presets": {"l2r": {"set": ["code=l2r"]}, "theirs": {"set": ["weights=theirs"], "license": "GPL-3.0", "tier": 2}}}})
-    runner = lambda name: str(run.RUNNER / name / "run.sh")
-    assert run.command("me/Apps:Plain") == ([runner("konfai_app")], {"FIDOPT_APP": "me/Apps:Plain", "FIDOPT_APP_SET": ""})
+    runner = lambda task: [run.python(), str(run.RUNNER / "app.py"), task]
+    assert run.command("me/Apps:Plain") == (runner("registration"), {"FIDOPT_APP": "me/Apps:Plain", "FIDOPT_APP_SET": ""})
     assert run.command("me/Apps:Flipped")[1]["FIDOPT_APP_TTA"] == "3"  # the authors' flips, which konfai-apps runs only when told
     # a preset is the app's own: konfai-apps applies its settings, the runner is given the benchmark's alone
-    assert run.command("me/Apps:Mine#l2r") == ([runner("konfai_segmentation")], {"FIDOPT_APP": "me/Apps:Mine#l2r", "FIDOPT_APP_SET": "fast=true"})
+    assert run.command("me/Apps:Mine#l2r") == (runner("segmentation"), {"FIDOPT_APP": "me/Apps:Mine#l2r", "FIDOPT_APP_SET": "fast=true"})
     assert corpus.restricted_licence(run.method_info("me/Apps:Bare")) == "no licence declared"
     assert corpus.restricted_licence(run.method_info("me/Apps:Plain")) is None
     # a preset says what differs for it in the preset itself, its licence included; the settings it runs by are not facts

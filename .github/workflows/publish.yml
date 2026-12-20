@@ -30,7 +30,7 @@ jobs:
           metadata = wheel.read(next(n for n in names if n.endswith(".dist-info/METADATA"))).decode().splitlines()
           version = next(line.split(": ")[1] for line in metadata if line.startswith("Version: "))
           read = {"fidopt/evaluation/registration.yml", "fidopt/evaluation/segmentation.yml", "fidopt/evaluation/synthesis.yml",
-                  "fidopt/structures.json", "fidopt/web/index.html", "fidopt/web/logo.svg", "fidopt/runners/konfai_app/setup.sh"}
+                  "fidopt/structures.json", "fidopt/web/index.html", "fidopt/web/logo.svg", "fidopt/runners/app.py", "fidopt/runners/serve.py"}
           flaws = [f"the tag {tag} is not v{version}, the version of pyproject.toml"] * (tag != f"v{version}")
           flaws += [f"{name} is not in the wheel" for name in sorted(read - names)]
           flaws += [f"a dependency by address: {line}" for line in metadata if line.startswith("Requires-Dist:") and " @ " in line]

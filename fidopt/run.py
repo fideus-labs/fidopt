@@ -3,10 +3,10 @@
 A method is a KonfAI app, named as konfai-apps names one: ``<repository>[@<revision>]:<App>[#<preset>]``, a folder
 ``<App>/`` of a Hugging Face repository whose app.json says what it is and what the benchmark must know of it
 (docs/add-method.md). The benchmark's own are the apps of the repository of each task
-(REPOSITORIES) and those of other repositories its ``apps.json`` names. The runner of its task (runners/) runs it
-through konfai-apps, by one contract:
+(REPOSITORIES) and those of other repositories its ``apps.json`` names. The runner of the apps (runners/app.py) runs
+it through konfai-apps, by one contract:
 
-    run.sh FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK] [MOVING_MASK]
+    app.py registration FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK MOVING_MASK]
 
 and writes OUTDIR/DVF.nii.gz, the benchmark's field (see fields.py). It is given the pair, its modalities (ct, cbct,
 fluorescence, fundus, microct, mr, pet, spect, us, xray, photo, shg, brightfield, chlorophyll, optical, sar, em) and the masks the dataset allows, never the ground truth. A 2D pair
@@ -46,13 +46,47 @@ from . import __version__, fields, large, previews, prompted, published, store, 
 from .corpus import RESULTS, Case, builds, descriptor, folder, label_map_flaw, present, results, slug, task
 from .corpus import task as task_of  # run() names its task object `task`
 
-#: The runner of each task's apps (runners/<runner>/run.sh)
-RUNNERS = {"registration": "konfai_app", "segmentation": "konfai_segmentation", "synthesis": "konfai_synthesis"}
 #: The Hugging Face repository of each task's apps, an app a folder (<App>/app.json); its apps.json names the apps of
 #: other repositories the task's benchmark runs too
-REPOSITORIES = {task: f"fideus-labs/fidopt-{task}" for task in RUNNERS}
-#: The runners' scripts, and the environment they run the apps in (konfai_app/venv, made by konfai_app/setup.sh)
+REPOSITORIES = {task: f"fideus-labs/fidopt-{task}" for task in ("registration", "segmentation", "synthesis")}
+#: The runners of the apps (app.py for the three tasks, serve.py for a prompted app's session), and the environment they
+#: run in (runners/venv, made by fidopt setup)
 RUNNER = Path(__file__).resolve().parent / "runners"
+#: The torch of that environment, and its torchvision (which some apps import, built for this torch)
+TORCH = ("2.14.1", "0.29.*")
+
+
+def python() -> str:
+    """The Python the apps run in: FIDOPT_APP_PYTHON, or fidopt setup's."""
+    return os.environ.get("FIDOPT_APP_PYTHON") or str(RUNNER / "venv" / "bin" / "python")
+
+
+def ready(arguments: list[str]) -> None:
+    """Refuse a run whose Python is not there, before it starts."""
+    if not shutil.which(arguments[0]):
+        raise SystemExit(f"no Python of the apps at {arguments[0]}: run fidopt setup (or name one with FIDOPT_APP_PYTHON)")
+
+
+def setup() -> None:
+    """The environment of the apps of every task (runners/venv): KonfAI and konfai-apps at the release fidopt runs on, and
+    torch for CUDA 13 (TORCH_INDEX=https://download.pytorch.org/whl/cpu on a machine without a GPU). Each app's own
+    requirements, the authors' packages pinned in its requirements.txt, are installed by konfai-apps on first use."""
+    import venv
+    from importlib.metadata import version
+    home, konfai = RUNNER / "venv", version("konfai-apps")
+    index = os.environ.get("TORCH_INDEX", "https://download.pytorch.org/whl/cu130")
+    if home.is_symlink():  # a link to another environment: replaced, its target left as it is
+        home.unlink()
+    venv.create(home, clear=True, with_pip=True)
+    pip = [str(home / "bin" / "python"), "-m", "pip", "install"]
+    for said, arguments in (("", ["--quiet", "--upgrade", "pip"]),
+                            (f"1/2 torch {TORCH[0]} from {index} (several GB) into {home}", [f"torch=={TORCH[0]}", f"torchvision=={TORCH[1]}", "--index-url", index]),
+                            (f"2/2 KonfAI and konfai-apps {konfai}", [f"konfai[imaging]=={konfai}", f"konfai-apps=={konfai}"])):
+        if said:
+            print(said, flush=True)
+        if subprocess.run([*pip, *arguments]).returncode:
+            raise SystemExit(f"fidopt setup stopped: pip could not install {' '.join(arguments)}")
+    print("installed: check an app with 'fidopt check <repository>:<App>'")
 
 
 def split(method: str) -> tuple[str, str, str]:
@@ -255,7 +289,7 @@ def command(method: str) -> tuple[list[str], dict[str, str]]:
     environment = {"FIDOPT_APP": method, "FIDOPT_APP_SET": "\n".join([*info.get("set", []), *configured().get("set", [])])}
     if info.get("tta"):  # the authors' test-time copies: konfai-apps runs none unless told (--tta)
         environment["FIDOPT_APP_TTA"] = str(int(info["tta"]))
-    return [str(RUNNER / ("konfai_prompted" if info.get("protocols") else RUNNERS[task(info)]) / "run.sh")], environment
+    return [python(), str(RUNNER / "serve.py")] if info.get("protocols") else [python(), str(RUNNER / "app.py"), task(info)], environment
 
 
 #: What a contained run is given of the environment: the app, its settings and test-time copies, and the case's
@@ -271,22 +305,23 @@ def container() -> str | None:
 
 def contained(image: str, name: str, arguments: list[str], environment: dict[str, str], work: Path) -> tuple[list[str], dict[str, str]]:
     """``arguments`` as a ``docker run`` in ``image`` (fidlab-gpu: tini its entry point, konfai-apps and its Python named
-    by FIDOPT_APP_RUNNER and FIDOPT_APP_PYTHON), and the environment of that command: no network, a read-only system, no
-    capability, the app runners, the app folder and each file among the arguments mounted read-only at their own paths
-    (a file or a store, never the case's folder: the truth lies beside an image), ``work`` the one place it writes."""
-    runners = sorted({str(RUNNER / runner) for runner in RUNNERS.values()})  # a prompted session is not contained
-    if str(Path(arguments[0]).parent) not in runners:
-        raise SystemExit(f"a contained run goes through its task's app runner, not {arguments[0]}")
-    files = sorted({a for a in arguments[1:] if os.path.isabs(a) and (os.path.isfile(a) or store.stored(a))})
+    by FIDOPT_APP_RUNNER and FIDOPT_APP_PYTHON), the runner in the image's Python, and the environment of that command:
+    no network, a read-only system, no capability, the runners, the app folder and each file among the arguments mounted
+    read-only at their own paths (a file or a store, never the case's folder: the truth lies beside an image), ``work``
+    the one place it writes."""
+    if arguments[1:2] != [str(RUNNER / "app.py")]:  # a prompted session is not contained
+        raise SystemExit(f"a contained run goes through the apps' runner, not {' '.join(arguments[:2])}")
+    files = sorted({a for a in arguments[2:] if os.path.isabs(a) and (os.path.isfile(a) or store.stored(a))})
     apps, gpu = environment["FIDOPT_APPS"], environment["CUDA_VISIBLE_DEVICES"]
-    mounts = [*(f"{p}:{p}:ro" for p in [*runners, apps, *files]), f"{work}:{work}"]
+    mounts = [*(f"{p}:{p}:ro" for p in [RUNNER, apps, *files]), f"{work}:{work}"]
     fixed = {"HOME": "/tmp", "USER": "fidopt", "HF_HUB_OFFLINE": "1", "KONFAI_APPS_INSTALL_REQUIREMENTS": "0", "PYTHONDONTWRITEBYTECODE": "1",
              "CUDA_VISIBLE_DEVICES": "0" if gpu else "", "NVIDIA_VISIBLE_DEVICES": gpu or "void"}
     given = [k for k in PASSED if k in environment]  # by name, from the client's environment: a setting may hold a newline
     docker = ["docker", "run", "--rm", "--name", name, "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,exec",
               "--shm-size", "8g", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", f"{os.getuid()}:{os.getgid()}",
               *(["--gpus", f"device={gpu}"] if gpu else []), *(x for m in mounts for x in ("-v", m)),
-              *(x for k, v in fixed.items() for x in ("-e", f"{k}={v}")), *(x for k in given for x in ("-e", k)), image, *arguments]
+              *(x for k, v in fixed.items() for x in ("-e", f"{k}={v}")), *(x for k in given for x in ("-e", k)), image,
+              "sh", "-c", 'exec "$FIDOPT_APP_PYTHON" "$@"', "fidopt", *arguments[1:]]
     return docker, {**os.environ, **{k: environment[k] for k in given}}
 
 
@@ -399,6 +434,7 @@ def _launch(method: str, inputs: list[str], work: Path, gpu: str, timeout: float
     for _ in range(3):
         exclusive(gpu)
         if not image:
+            ready(arguments)
             code, cost = measure(arguments + inputs, environment, log, timeout, gpu=gpu)
         else:
             box = f"fidopt-{uuid.uuid4().hex[:12]}"
@@ -564,9 +600,8 @@ def provenance(app: str) -> dict:
     repository, revision = split_repo_reference(app.rpartition(":")[0])
     with contextlib.suppress(Exception):  # offline, or no access: the row says nothing rather than something wrong
         found["app_revision"] = HfApi().model_info(repository, revision=revision or None).sha
-    python = os.environ.get("FIDOPT_APP_PYTHON", str(RUNNER / "konfai_app" / "venv" / "bin" / "python"))
     with contextlib.suppress(OSError, subprocess.SubprocessError):
-        found["konfai"] = subprocess.run([python, "-c", "import konfai; print(konfai.__version__)"], capture_output=True,
+        found["konfai"] = subprocess.run([python(), "-c", "import konfai; print(konfai.__version__)"], capture_output=True,
                                          text=True, timeout=120, check=True).stdout.strip()
     return found
 

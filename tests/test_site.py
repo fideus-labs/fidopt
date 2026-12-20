@@ -184,7 +184,7 @@ def test_an_app_of_any_repository_is_on_the_boards_under_its_own_name(tmp_path, 
     monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
     monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
     assert [key for key, _ in tables.board("ProstateMRUS")] == [(APP, "m")]
-    assert run.command(APP) == ([str(run.RUNNER / "konfai_app" / "run.sh")], {"FIDOPT_APP": APP, "FIDOPT_APP_SET": ""})
+    assert run.command(APP) == ([run.python(), str(run.RUNNER / "app.py"), "registration"], {"FIDOPT_APP": APP, "FIDOPT_APP_SET": ""})
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")

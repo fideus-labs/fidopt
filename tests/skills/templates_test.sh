@@ -1,7 +1,7 @@
 #!/bin/bash
 # The wrap-method templates, built into two apps of no method and run through the benchmark's glue: a segmentation
 # (Otsu's body as label 1, with its terminology) and a synthesis (the image halved). What breaks here breaks every
-# app an agent writes from the templates. Needs fidopt/runners/konfai_app/venv (konfai-apps) and one 3D image.
+# app an agent writes from the templates. Needs fidopt/runners/venv (fidopt setup) and one 3D image.
 #   tests/skills/templates_test.sh IMAGE.nii.gz [WORK]
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -96,8 +96,8 @@ EOF
 echo "SimpleITK" | tee "$WORK/apps/Otsu_Body/requirements.txt" > "$WORK/apps/Half_Image/requirements.txt"
 
 export KONFAI_APPS_INSTALL_REQUIREMENTS=0 FIDOPT_APPS="$WORK/apps" CUDA_VISIBLE_DEVICES=
-FIDOPT_APP=fideus-labs/fidopt-segmentation:Otsu_Body "$HERE/fidopt/runners/konfai_segmentation/run.sh" "$IMAGE" "$WORK/seg" ct > "$WORK/seg.log" 2>&1
-FIDOPT_APP=fideus-labs/fidopt-synthesis:Half_Image "$HERE/fidopt/runners/konfai_synthesis/run.sh" "$IMAGE" "$WORK/syn" ct ct > "$WORK/syn.log" 2>&1
+FIDOPT_APP=fideus-labs/fidopt-segmentation:Otsu_Body "$HERE/fidopt/runners/venv/bin/python" "$HERE/fidopt/runners/app.py" segmentation "$IMAGE" "$WORK/seg" ct > "$WORK/seg.log" 2>&1
+FIDOPT_APP=fideus-labs/fidopt-synthesis:Half_Image "$HERE/fidopt/runners/venv/bin/python" "$HERE/fidopt/runners/app.py" synthesis "$IMAGE" "$WORK/syn" ct ct > "$WORK/syn.log" 2>&1
 "$HERE/.pixi/envs/default/bin/python" - "$IMAGE" "$WORK" <<'EOF'
 import json, sys
 import numpy as np

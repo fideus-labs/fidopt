@@ -415,9 +415,8 @@ def main() -> None:
         if not found:
             print("no correction open", file=sys.stderr)
     elif a.command == "setup":
-        from .run import RUNNER
-        script = str(RUNNER / "konfai_app" / "setup.sh")
-        os.execv(script, [script])
+        from .run import setup
+        setup()
     elif a.command == "check":
         from .check import check, check_on, trained_on
         sys.exit(0 if all([trained_on(a.method), check_on(a.method, *a.on, a.gpu) if a.on else check(a.method, a.gpu)]) else 1)

@@ -26,7 +26,7 @@ from scipy.spatial.transform import Rotation
 
 from . import evaluation, fields, prompted, store
 from .corpus import Case, method_licences, present, restricted_licence, slug, task
-from .run import command, method_info, register, undeclared
+from .run import command, method_info, ready, register, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
 #: The field as written must find t within ACCURATE mm, and every wrong reading of it miss t by more than APART mm
@@ -88,6 +88,7 @@ def check(method: str, gpu: str = "", dimension: int | None = None) -> bool:
     mask = sitk.Image(fixed.GetSize(), sitk.sitkUInt8) + 1
     mask.CopyInformation(fixed)
     arguments, extra = command(method)
+    ready(arguments)
     environment = {**os.environ, **extra, "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}  # as run.py: "cpu" hides every GPU
     passed = True
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:

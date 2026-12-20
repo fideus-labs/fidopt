@@ -15,9 +15,9 @@ ON=("${1:?a thorax CT segmentation dataset}" "${2:?one of its cases}")
 WORK="${3:-${FIDOPT_WORK:-/tmp}/skills-test}"
 rm -rf "$WORK" && mkdir -p "$WORK/apps"
 cd "$HERE"
-# konfai-apps from the konfai_app venv (CUDA), not the CPU copy the pixi environment holds; fidopt from pixi
-[ -x fidopt/runners/konfai_app/venv/bin/konfai-apps ] || { echo "no konfai_app venv: run fidopt setup" >&2; exit 1; }
-export PATH="$HERE/fidopt/runners/konfai_app/venv/bin:$HERE/.pixi/envs/default/bin:$PATH"
+# konfai-apps from the apps' venv (CUDA), not the CPU copy the pixi environment holds; fidopt from pixi
+[ -x fidopt/runners/venv/bin/konfai-apps ] || { echo "no apps' venv: run fidopt setup" >&2; exit 1; }
+export PATH="$HERE/fidopt/runners/venv/bin:$HERE/.pixi/envs/default/bin:$PATH"
 AGENT=(claude -p --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep" --max-turns 120)
 
 "${AGENT[@]}" "Use the wrap-method skill to wrap ANTs SyN as the app $WORK/apps/ANTs_SyN: antsRegistration from the ANTs 2.6.5 release binaries, the exact call of the published app fideus-labs/fidopt-registration:ANTs_SyN, with what its app.json says to the benchmark. Write only under $WORK; do not change the repository. End with the output of fidopt check." | tee "$WORK/wrap.log"
