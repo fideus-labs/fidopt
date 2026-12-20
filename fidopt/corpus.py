@@ -38,6 +38,7 @@ Where a dataset has an official split, its test cases are that split. Where it h
 descriptor's ``draw`` states the seed, the count and, when the dataset mixes sources, the strata, and its
 ``development`` cases, public for tuning, never enter the draw.
 """
+import contextlib
 import functools
 import hashlib
 import json
@@ -121,8 +122,9 @@ def _fetch_dataset(here: Path) -> None:
             found = [e for path in todo for e in api.list_repo_tree(repo, path, repo_type="dataset", revision=revision)]
             files += [e.path for e in found if not isinstance(e, RepoFolder)]
             todo = [e.path for e in found if isinstance(e, RepoFolder) and Path(e.path).name not in CASES]
-        for path in files:
-            hf_hub_download(repo, path, repo_type="dataset", revision=revision)
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(8) as pool:
+            list(pool.map(lambda path: hf_hub_download(repo, path, repo_type="dataset", revision=revision), files))
         done.touch()
     except OSError as error:  # offline: what was fetched before
         print(f"fidopt: {here.name} not updated ({type(error).__name__}): its last copy is read", file=sys.stderr)
@@ -156,6 +158,19 @@ def folder(dataset: str) -> Path:
     if (here := _index()[dataset]).parent in _FETCHED:  # not a local copy (FIDOPT_DATASETS)
         _fetch_dataset(here)
     return here
+
+
+@functools.cache
+def dataset_file(dataset: str, relative: str) -> Path:
+    """One file of the dataset's folder, fetched alone where the folder was not (a board reads its checksums, not its
+    thumbnail and prepare.py); its path, whether the dataset has it or not."""
+    here = _index().get(dataset) or folder(dataset)
+    if here.parent in _FETCHED and not (here / ".fetched").exists():
+        from huggingface_hub import hf_hub_download
+        from huggingface_hub.errors import EntryNotFoundError
+        with contextlib.suppress(EntryNotFoundError, OSError):  # none, or offline: what the cache holds
+            hf_hub_download(_FETCHED[here.parent], f"{dataset}/{relative}", repo_type="dataset", revision=here.parent.name)
+    return here / relative
 
 
 def writable(dataset: str) -> Path:
@@ -390,6 +405,9 @@ def draw(dataset: str, pool: list[str], development: list[str] | None = None) ->
     strata = [pool & set(s) for s in spec["strata"].values()] if "strata" in spec else [pool]
     if set().union(*strata) != pool:
         raise SystemExit(f"{dataset}: the strata do not cover {sorted(pool - set().union(*strata))}")
+    if len(pool) < spec["count"]:
+        raise SystemExit(f"{dataset}: {len(pool)} eligible cases (with a ground truth, neither development nor held out), "
+                         f"and the draw takes {spec['count']}: --from names the folder prepare.py --pool writes")
     share = [spec["count"] * len(s) / len(pool) for s in strata]
     take = [int(x) for x in share]
     for i in sorted(range(len(strata)), key=lambda i: take[i] - share[i])[:spec["count"] - sum(take)]:
@@ -553,14 +571,18 @@ def builds(dataset: str, names) -> dict[str, str | None]:
     case's pair is in its source dataset), None when none are recorded. A row keeps it (``built``); a row of another
     build is stale: run again, and not ranked."""
     spec = descriptor(dataset).get("from")
-    where = folder(spec["dataset"] if spec else dataset)
-    sums = [json.loads((where / f).read_text()) for f in ("checksums.json", "checksums_development.json") if (where / f).exists()]
+    sums = [json.loads(path.read_text()) for f in ("checksums.json", "checksums_development.json")
+            if (path := dataset_file(spec["dataset"] if spec else dataset, f)).exists()]
     out = {}
     for name in names:
         pair = name.rsplit("/", 1)[0] if spec and "images" in spec else name
         mine = next((m for s in sums if (m := sorted((k, v) for k, v in s.items() if k.startswith(f"{pair}/")))), None)
         out[name] = hashlib.sha256(json.dumps(mine).encode()).hexdigest()[:16] if mine else None
     return out
+
+
+def _some(names: list[str]) -> str:
+    return ", ".join(names[:5]) + (f" … ({len(names)} in all)" if len(names) > 5 else "") if names else "none"
 
 
 def present(dataset: str, names: list[str] | None = None) -> list[Case]:
@@ -570,7 +592,7 @@ def present(dataset: str, names: list[str] | None = None) -> list[Case]:
     if absent := [c.name for c in found if not c.folder.is_dir()]:
         known = set(info["cases"]) | set(info.get("development", []))
         raise SystemExit(f"{', '.join(absent[:5])}{' …' if len(absent) > 5 else ''} not in {root() / dataset}: "
-                         + (f"{dataset} has no such case (fidopt datasets --json lists its test and development cases)" if set(absent) - known else
+                         + (f"{dataset} has no such case: its test cases are {_some(info['cases'])}, its development cases {_some(info.get('development', []))}" if set(absent) - known else
                             f"fidopt get {dataset} brings the development cases (run them with --dev)" if set(absent) <= set(info.get("development", [])) else
                             f"fidopt get {dataset} --test brings the test cases; fidopt verify {dataset} checks them"))
     return found

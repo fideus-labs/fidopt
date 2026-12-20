@@ -229,7 +229,7 @@ def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
     folder = folder or results()
     found, records, files = _local(folder)
     if not found:
-        raise SystemExit(f"no rows to publish under {folder}")
+        raise SystemExit(f"no rows to publish under {Path(folder).resolve()}")
     _refuse_unpublished(found)
     _refuse_stale(found)
     sent = {}

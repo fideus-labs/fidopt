@@ -812,13 +812,17 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
         # end, and a stopped build leaves the former case as it was
         here = root() / dataset / split / f".{name}.building"
         shutil.rmtree(here, ignore_errors=True)
-        build_one(layout or info["source"]["layout"], source / name, here)
-        if task(info) == "registration" and not info["aligned"]:  # a pair alone is aligned here
-            align_one(dataset, name, here, info["alignment"])
-        if info.get("warp"):
-            warp_one(dataset, name, here, info["warp"], secret)
-        if task(info) == "registration" and not info["aligned"]:  # on the case as kept, as on one built before the check
-            check(dataset, name, here)
+        try:
+            build_one(layout or info["source"]["layout"], source / name, here)
+            if task(info) == "registration" and not info["aligned"]:  # a pair alone is aligned here
+                align_one(dataset, name, here, info["alignment"])
+            if info.get("warp"):
+                warp_one(dataset, name, here, info["warp"], secret)
+            if task(info) == "registration" and not info["aligned"]:  # on the case as kept, as on one built before the check
+                check(dataset, name, here)
+        except (OSError, RuntimeError) as error:  # a file the source lacks or cannot be read: nothing half built is left
+            shutil.rmtree(here, ignore_errors=True)
+            raise SystemExit(f"{dataset}/{name} not built, the case left as it was: {type(error).__name__}: {error}") from None
         shutil.rmtree(root() / dataset / split / name, ignore_errors=True)
         here.rename(root() / dataset / split / name)
         print(f"{dataset}/{name}", flush=True)
@@ -849,4 +853,6 @@ def verify(dataset: str, dev: bool = False) -> bool:
     else:  # how many, and of which kind: the cases not built yet show as missing
         counts = {kind: list(said.values()).count(kind) for kind in dict.fromkeys(said.values())}
         print(f"{dataset}: of {len(expected)} files, " + ", ".join(f"{n} {kind}" for kind, n in counts.items()), flush=True)
+        if missing:
+            print(f"{dataset}: fidopt get {dataset}{'' if dev else ' --test'} brings the missing cases", flush=True)
     return not set(wrong) - close

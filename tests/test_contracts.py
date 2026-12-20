@@ -2138,9 +2138,9 @@ def test_a_build_without_its_source_leaves_the_case_as_it_was(monkeypatch, tmp_p
         build.build("D", tmp_path / "missing", None, record=False)
     monkeypatch.setattr(build, "build_case", lambda layout, source, destination: (_ for _ in ()).throw(RuntimeError("stopped")))
     (tmp_path / "source" / "c1").mkdir(parents=True)
-    with pytest.raises(RuntimeError):
+    with pytest.raises(SystemExit, match="D/c1 not built, the case left as it was: RuntimeError: stopped"):
         build.build("D", tmp_path / "source", None, record=False)
-    assert (case / "image.ome.zarr").read_text() == "kept"
+    assert (case / "image.ome.zarr").read_text() == "kept" and not (case.parent / ".c1.building").exists()
 
 
 def test_the_hubs_copy_of_a_dataset_is_never_written(monkeypatch, tmp_path):

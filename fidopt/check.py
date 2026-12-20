@@ -80,8 +80,8 @@ def check(method: str, gpu: str = "", dimension: int | None = None) -> bool:
     if dimension is None:  # the licence, then the convention in every dimension the method takes
         licence(method)  # a method shown apart for its licence is checked all the same: it runs
         if task(method_info(method)) != "registration":  # no synthetic pair: a real case
-            print(f"a {method_info(method)['task']} method is checked on a case: fidopt check <method> --on <dataset> <case>")
-            return True
+            raise SystemExit(f"its licence is read; a {method_info(method)['task']} method's result is checked on a case: "
+                             f"fidopt check {method} --on <dataset> <case>")
         return all([check(method, gpu, d) for d in method_info(method).get("dimensions", [3])])
     fixed, movings, direction = pair(dimension)
     shift = SHIFT[:dimension]

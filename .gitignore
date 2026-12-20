@@ -12,3 +12,4 @@ _build/
 .serena/
 # the environment pixi installs (pixi.lock holds what it is made of)
 .pixi/
+/build/

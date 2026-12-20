@@ -381,6 +381,8 @@ def main() -> None:
         from .published import kept_apart
         if kept_apart():  # said, or a board without its published lines passes for the benchmark's
             print(f"FIDOPT_RESULTS is set: only the rows under {results()} are read, not the published ones", file=sys.stderr)
+        if a.research and not a.track:  # a dataset's board is one: only a track's has a research form
+            parser.error("--research goes with --track")
         names = a.dataset or [d for d in datasets() if tables.scored(d)]
         if a.parity:
             sys.exit(0 if all([tables.parity(d) for d in names if "official" in descriptor(d)]) else 1)

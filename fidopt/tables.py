@@ -21,7 +21,7 @@ import numpy as np
 from scipy import stats
 
 from . import published, truth
-from .corpus import admitted, restricted_licence, builds, descriptor, development_cases, folder, results, task, tracks, unslug
+from .corpus import admitted, restricted_licence, builds, descriptor, dataset_file, development_cases, folder, results, task, tracks, unslug
 
 #: metric: (column title, +1 when higher is better else -1)
 METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1),
@@ -302,7 +302,7 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     info = descriptor(dataset)
     columns = [m for m in METRICS if any(m in v for _, v in lines)]
     unit = info.get("unit", "mm")
-    cases, checked = development_cases(dataset) if dev else info["cases"], folder(dataset) / "alignment" / "checked.json"
+    cases, checked = development_cases(dataset) if dev else info["cases"], dataset_file(dataset, "alignment/checked.json")
     truth = sum("correction" in r for case, r in (json.loads(checked.read_text()) if checked.exists() else {}).items() if case in cases)
     print(f"\n{dataset}: {info['title']} ({len(cases)} {'development' if dev else 'test'} cases"
           + (f", {extra} of them added on this machine" if dev and (extra := len(development_cases(dataset)) - len(info.get("development", []))) else "")
@@ -322,6 +322,11 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
         seconds = f"{v['seconds']:9.0f}" if "seconds" in v else f"{'':>9s}"
         memory = "".join(f"{v[k] / 1024:8.1f}" if v.get(k) else f"{'':>8s}" for k in ("ram_mb", "vram_mb"))
         print(f"{method:{w}s}{machine:{wm}s}{v['cases']:>4d}/{v['of']:<2d}{v['failed']:>7d}{rank}{cells}{folds}{seconds}{memory}")
+    if any(v.get("tied") for _, v in lines):
+        print("  =: not told apart from the line above")
+    if lines and task(info) == "synthesis" and not floored(dict(lines)):
+        print(f"  nothing is ranked until identity, the source as given, has run on every case: fidopt run identity {dataset}"
+              + (" --dev" if dev else ""))
     for method in sorted({m for (m, _), _ in lines}):
         for note in notes(method, dataset):
             print(f"  note, {method}" + (f", {note['case']}" if "case" in note else "") + f": {note['note']}")
