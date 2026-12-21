@@ -30,14 +30,16 @@ import SimpleITK as sitk
 
 
 def manifest(app: str) -> Path:
-    """The app's app.json, next to the app or from the Hugging Face cache (a preset's is its app's)."""
+    """The app's app.json, next to the app or from the Hugging Face cache at the revision konfai-apps runs (a preset's
+    is its app's)."""
     app = app.split("#")[0]
     if ":" not in app:
         return Path(app) / "app.json"
     from huggingface_hub import hf_hub_download
+    from konfai_apps.app_repository import split_repo_reference  # the revision konfai-apps runs: after @, else its release's tag
     repository, entry = app.rsplit(":", 1)
-    repository, _, revision = repository.partition("@")
-    return Path(hf_hub_download(repository, f"{entry}/app.json", repo_type="model", revision=revision or None))
+    repository, revision = split_repo_reference(repository)
+    return Path(hf_hub_download(repository, f"{entry}/app.json", repo_type="model", revision=revision))
 
 
 def grid(path: str) -> tuple:
@@ -71,6 +73,8 @@ def main(task: str, *arguments: str) -> None:
         image, out, *rest = arguments
         mask = rest[1 if task == "segmentation" else 2:][:1]
         known = json.loads(manifest(app).read_text())
+        if task == "segmentation" and not known.get("terminology"):  # before the run: its label ids could not be named
+            sys.exit(f"{app}: its app.json names no terminology, the ids and names of the structures it writes")
         inputs = [image, *(mask if mask and mask[0] and len(known["inputs"]) >= 2 else [])]
     out = Path(out).resolve()
     gpu = os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")[0]  # KonfAI names a GPU as that variable lists it

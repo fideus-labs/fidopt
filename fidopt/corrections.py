@@ -38,9 +38,15 @@ def folders(diff: str) -> list[str]:
     return sorted({str(PurePosixPath(path).parent) for path in ADDED.findall(diff)})
 
 
+#: The corpus repositories the last ``listed`` could not read
+UNREAD: list[str] = []
+
+
 def listed() -> list[dict]:
-    """The open pull requests that add a correction, of each corpus repository, the first one of each first."""
+    """The open pull requests that add a correction, of each corpus repository, the first one of each first; a
+    repository that cannot be read is said, and named in UNREAD."""
     found = []
+    UNREAD.clear()
     for repository in CORPORA.values():
         mine = []
         try:
@@ -49,7 +55,8 @@ def listed() -> list[dict]:
                 if added:
                     mine.append({"repository": repository, "pr": pull.num, "title": pull.title, "by": pull.author,
                                  "at": pull.created_at.isoformat(), "corrections": added, "url": pull.url})
-        except Exception as error:  # the network, an account that cannot read it: said, never taken for none
+        except OSError as error:  # the network, an account that cannot read it: said, never taken for none
+            UNREAD.append(repository)
             print(f"fidopt: the corrections of {repository} could not be read ({type(error).__name__})", file=sys.stderr)
             continue
         found += mine[::-1]

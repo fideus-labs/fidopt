@@ -1559,6 +1559,23 @@ def test_a_known_warp_on_a_large_case_gives_the_voxels_and_points_of_the_whole_i
         assert shift.max() > 3  # mm: points cross the borders of the 16-voxel shards
 
 
+def test_a_dataset_read_from_the_hub_writes_its_starts_beside_its_cases(monkeypatch, tmp_path):
+    """The hub's copy of a dataset is the cache's: a start computed here, or the check's record, goes beside the cases;
+    the starts the hub publishes are read from its copy. A local copy keeps its starts beside its descriptor."""
+    from fidopt import build
+    here = tmp_path / "revision" / "D"
+    (here / "alignment").mkdir(parents=True)
+    (here / "alignment" / "checked.json").write_text("{}")
+    monkeypatch.setattr(build, "folder", lambda dataset: here)
+    monkeypatch.setitem(corpus._FETCHED, here.parent, "fideus-labs/fidopt")
+    case = tmp_path / "data" / "D" / "development" / ".c.building"
+    assert build._kept("D", case) == case.parent / ".alignment"
+    assert build._known("D", case, "checked.json") == here / "alignment" / "checked.json"
+    assert build._known("D", case, "c.tfm") == case.parent / ".alignment" / "c.tfm"
+    monkeypatch.delitem(corpus._FETCHED, here.parent)
+    assert build._kept("D", case) == here / "alignment"
+
+
 def test_a_case_built_again_is_built_afresh(monkeypatch, tmp_path):
     """Building a case over its former build gives the same files: the warp's points are drawn once, not added to
     those of the former build, and a file the former build left is gone; its test cases are built by who holds the
@@ -1936,6 +1953,7 @@ def test_every_address_the_sitemap_names_is_a_page_the_site_writes_and_links(mon
     listed = lambda name: {u for u in re.findall(r"\]\((\S+?)\)", (out / name).read_text()) if u.startswith(site.SITE)}
     home = (out / "index.html").read_text()
     assert apis <= listed("llms.txt") and apis <= listed("llms-full.txt") and "## API" in (out / "llms.txt").read_text()
+    assert "## Run a method" in (out / "llms.txt").read_text()  # the apps and the command, after the API
     assert sitemap[0] == site.SITE and listed("llms-full.txt") - apis == set(sitemap[1:]) and len(sitemap) > len(datasets())
     # llms.txt: the plain pages and where the rest are, none of the leaderboards, methods and datasets
     assert listed("llms.txt") - apis == {f"{site.SITE}{route}/" for route in site.PLAIN} | {f"{site.SITE}llms-full.txt"}
@@ -1994,7 +2012,7 @@ def test_a_result_image_is_the_field_as_rfc5_displacements_and_a_map_with_its_ro
     for name, image in (("DVF.nii.gz", field), ("SEG.nii.gz", labels)):
         sitk.WriteImage(image, str(root / name))
     store.write(fixed, str(root / "fixed.ome.zarr"))
-    case = types.SimpleNamespace(name="a/b", large=False, fixed=root / "fixed.ome.zarr")
+    case = types.SimpleNamespace(dataset="Pairs", name="a/b", large=False, fixed=root / "fixed.ome.zarr")
     row = {"case": "a/b", "built": "0123abcd", "fidopt": "0.1.0", "date": "2026-10-21"}
     monkeypatch.setenv("FIDOPT_RESULT_IMAGES", str(root / "out"))
     previews.result(row, case, "m", "Pairs", "box", root / "DVF.nii.gz")

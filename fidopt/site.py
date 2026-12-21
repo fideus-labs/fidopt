@@ -393,7 +393,7 @@ def llms(content: dict, sections: list, full: bool) -> str:
             f"interactive app. The results are a preview, generated on {content['generated']} by fidopt {content['version']}: "
             f"they can still change.\n\n## When to use\n\nReach for fidopt to answer:\n\n" + "".join(f"- {u}\n" for u in USES)
             + f"\n## How to use\n\n{HOW}\n"
-            + "".join(rows(h, r) for h, r in (sections if full else sections[:3])) + ("" if full else rows("Optional", every)))
+            + "".join(rows(h, r) for h, r in (sections if full else sections[:4])) + ("" if full else rows("Optional", every)))
 
 
 def fetched(path: str, digest: str) -> bytes:

@@ -304,10 +304,8 @@ if (SCREENING) fetch(SCREENING).then(reply => reply.json()).then(list => {  // t
 }).catch(() => {});
 if (THEIRS) fetch(THEIRS).then(reply => reply.json()).then(rows => {  // a dataset's page shows them once they are here
   for (const [name, each] of Object.entries(rows)) SETS[name].leaderboards.forEach((board, i) => board.rows = each[i]);
-  if (!drawn.startsWith("dataset/")) return;
-  const at = scrollY;
-  drawn = "";
-  route().then(() => scrollTo(0, at));
+  const box = document.getElementById("challenge");  // only that section: the rest of the page, the reader's input in it, stays
+  if (box && SETS[box.dataset.set]) box.innerHTML = challengeTables(box.dataset.set);
 }).catch(() => {});
 
 // The theme switched; the sign-in with Hugging Face; a case of the ground truth chosen, a correction sent (contribute.js).

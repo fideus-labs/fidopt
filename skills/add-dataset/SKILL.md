@@ -112,7 +112,8 @@ Before writing a dataset, read two published ones of the same task: `WAWTACE` (s
    `<Name>/leaderboards.json` (a Grand Challenge page; a board of another kind is written by hand in the same form, as
    `PROTOCOL.md` says). Write its `LICENSE.md`
    (`fidopt lint --fix <Name>`), then run `fidopt lint <Name>` with `FIDOPT_DATASETS` naming those copies: it prints "nothing to fix" when the folder holds what it must.
-9. **Pull request.** Copy the built cases into the dataset's folder as `test/` and `development/`, then open a pull
+9. **Pull request.** Copy the built cases into the dataset's folder as `test/` and `development/` (not for an `ask`
+   dataset: its folder goes without its cases, which each user builds), then open a pull
    request on the corpus repository of its licence: `hf upload <repo> /path/to/<Name> <Name> --repo-type dataset
    --create-pr` (or `huggingface_hub`'s `create_pr=True`), its description saying what the dataset is, its truth and
    its track; the shared lists go in a pull request on `fideus-labs/fidopt`. No check runs on it: the maintainers

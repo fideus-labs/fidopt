@@ -70,6 +70,8 @@ LEADERBOARDS = "leaderboards.json"
 
 #: The repository and revision of each fetched copy, to fetch a dataset's own files when it is first used
 _FETCHED: dict[Path, str] = {}
+#: The dataset folders whose fetch failed in this process (offline): not tried again
+_UNREACHED: set[Path] = set()
 
 
 def _fetch(repo: str) -> Path:
@@ -79,7 +81,7 @@ def _fetch(repo: str) -> Path:
     from concurrent.futures import ThreadPoolExecutor
 
     from huggingface_hub import HfApi, hf_hub_download
-    from huggingface_hub.errors import EntryNotFoundError
+    from huggingface_hub.errors import EntryNotFoundError, LocalEntryNotFoundError
     from huggingface_hub.hf_api import RepoFolder
     first = Path(hf_hub_download(repo, ".gitattributes", repo_type="dataset"))  # the revision, or the cached one offline
     _FETCHED[first.parent] = repo
@@ -91,6 +93,8 @@ def _fetch(repo: str) -> Path:
     def descriptor_of(name: str) -> None:
         try:
             hf_hub_download(repo, f"{name}/dataset.json", repo_type="dataset", revision=revision)
+        except LocalEntryNotFoundError:  # the network, not the hub: the handler below, and no .fetched
+            raise
         except EntryNotFoundError:  # a folder that is no dataset
             pass
 
@@ -114,7 +118,7 @@ def _fetch_dataset(here: Path) -> None:
     from huggingface_hub import HfApi, hf_hub_download
     from huggingface_hub.hf_api import RepoFolder
     repo, revision, done = _FETCHED[here.parent], here.parent.name, here / ".fetched"
-    if done.exists():
+    if done.exists() or here in _UNREACHED:
         return
     api, files, todo = HfApi(), [], [here.name]
     try:
@@ -126,7 +130,8 @@ def _fetch_dataset(here: Path) -> None:
         with ThreadPoolExecutor(8) as pool:
             list(pool.map(lambda path: hf_hub_download(repo, path, repo_type="dataset", revision=revision), files))
         done.touch()
-    except OSError as error:  # offline: what was fetched before
+    except OSError as error:  # offline: what was fetched before, the hub not asked again by this process
+        _UNREACHED.add(here)
         print(f"fidopt: {here.name} not updated ({type(error).__name__}): its last copy is read", file=sys.stderr)
 
 

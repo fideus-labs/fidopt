@@ -28,7 +28,7 @@ rotation and a translation, so the transform is a translation or a rigid one, ne
                            extracted brain in a head) or two specimens are cut differently, whose ends and
                            correlation say nothing of where it sits
 
-"landmarks" (least squares on the landmark pairs) is the tests'; an affine form is refused. A transform is computed once and is then kept beside the descriptor: building again gives the same files.
+"landmarks" (least squares on the landmark pairs) is the tests'; an affine form is refused. A transform is computed once and is then kept beside the descriptor (beside the cases, in .alignment, for a dataset read from the hub, whose copy is never written): building again gives the same files.
 
 The start is then held against the truth once (check), on the case as kept: where it leaves the points the truth pairs
 far apart from where their own translation leaves them (FAR), it is redone, elastix rigid from that translation, in
@@ -161,17 +161,25 @@ def _centroids(path: Path) -> dict[int, np.ndarray]:
 
 
 def _kept(dataset: str, case: Path) -> Path:
-    """Where a dataset's starts are kept: beside its descriptor for the corpus's test and development cases, beside the
-    training cases (``case`` in train/) for one built to train on."""
-    return case.parent / ".alignment" if case.parent.name == "train" else folder(dataset) / "alignment"
+    """Where a dataset's starts are written: beside its descriptor for the corpus's test and development cases, beside
+    the cases (``case``'s split, .alignment) for one built to train on or for a dataset read from the hub, whose copy is
+    the cache's and is never written (corpus.writable)."""
+    from .corpus import _FETCHED
+    here = folder(dataset)
+    return case.parent / ".alignment" if case.parent.name == "train" or here.parent in _FETCHED else here / "alignment"
+
+
+def _known(dataset: str, case: Path, file: str) -> Path:
+    """A file of the starts: the one written beside the cases (_kept), else the descriptor's folder's, as published."""
+    written = _kept(dataset, case) / file
+    return written if written.exists() or not (published := folder(dataset) / "alignment" / file).exists() else published
 
 
 def alignment(dataset: str, name: str, folder: Path, how: str, images: list[sitk.Image] | None = None) -> sitk.Transform:
     """The case's transform, fixed point -> moving point; computed from the case as built on its own grids, or from
     ``images`` (fixed, moving) when given, and written when it is not there yet (_kept)."""
     info = descriptor(dataset)
-    kept = _kept(dataset, folder)
-    path = kept / f"{name}.tfm"
+    path = _known(dataset, folder, f"{name}.tfm")
     if not path.exists():
         path.parent.mkdir(exist_ok=True)
         if how != "landmarks" and images is None:
@@ -584,10 +592,11 @@ def checked(folder: Path, modalities: list[str]) -> dict:
 def check(dataset: str, name: str, folder: Path) -> dict:
     """The case's start, as just built, held against its truth (checked) once, the record kept beside the starts in
     alignment/checked.json, and its correction placed as the start was (place)."""
-    path = _kept(dataset, folder) / "checked.json"
-    records = json.loads(path.read_text()) if path.exists() else {}
+    known = _known(dataset, folder, "checked.json")
+    records = json.loads(known.read_text()) if known.exists() else {}
     if name not in records:
         records[name] = checked(folder, descriptor(dataset)["modalities"])
+        path = _kept(dataset, folder) / "checked.json"
         path.parent.mkdir(exist_ok=True)
         path.write_text(json.dumps(records, indent=1, sort_keys=True) + "\n")
     record = records[name]
@@ -836,6 +845,9 @@ def verify(dataset: str, dev: bool = False) -> bool:
     if "from" in descriptor(dataset):
         return verify(descriptor(dataset)["from"]["dataset"], dev)
     key, file = ("development", "checksums_development.json") if dev else ("cases", "checksums.json")
+    if dev and not descriptor(dataset).get("development"):
+        print(f"{dataset}: no development case")
+        return True
     expected = json.loads((folder(dataset) / file).read_text())
     recorded = folder(dataset) / "fingerprints_development.json"
     marks = json.loads(recorded.read_text()) if dev and recorded.exists() else {}

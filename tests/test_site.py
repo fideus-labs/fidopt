@@ -493,13 +493,15 @@ def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     d1, s1 = next((k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and len(s["cases"]) > 1)
     method = next(m for m, info in content["methods"].items() if info.get("task") == "segmentation")
     case = s1["cases"][0].replace("/", "__")
+    content["datasets"][d1]["leaderboards"] = [{"title": "Its challenge", "url": "https://example.org/board", "columns": [], "rows": []}]
     pages = site.drawn(json.dumps(content), [f"dataset/{d1}", f"dataset/{d1}/truth/{case}", "contribute", "submit", f"method/{slug(method)}", "about"])
     truth = pages[f"dataset/{d1}"].split('<section id="truth">')[1]
     assert 'id="truth-case"' in truth and 'id="correction"' not in truth
     assert "One version so far: the ground truth as its provider released it." in truth
     assert 'id="correction"' in pages[f"dataset/{d1}/truth/{case}"] and f'value="{case}" selected' in pages[f"dataset/{d1}/truth/{case}"]
     audit = pages["contribute"].split('id="audit"')[1].split("</section>")[0]
-    assert all(f'href="#/dataset/{d}/truth"' in audit for d, s in content["datasets"].items() if s.get("leaderboards"))
+    challenges = [d for d, s in content["datasets"].items() if s.get("leaderboards")]
+    assert challenges and all(f'href="#/dataset/{d}/truth"' in audit for d in challenges)
     assert not [page for page, drawn in pages.items() if "scout" in drawn.lower()]
 
 

@@ -43,7 +43,7 @@ import psutil
 import SimpleITK as sitk
 
 from . import __version__, fields, large, previews, prompted, published, store, truth
-from .corpus import RESULTS, Case, builds, descriptor, folder, label_map_flaw, present, results, slug, task
+from .corpus import RESULTS, Case, builds, descriptor, development_results, folder, label_map_flaw, present, results, slug, task
 from .corpus import task as task_of  # run() names its task object `task`
 
 #: The Hugging Face repository of each task's apps, an app a folder (<App>/app.json); its apps.json names the apps of
@@ -647,6 +647,9 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     rows = json.loads(path.read_text()) if path.exists() else list(published.rows(dataset, protocol).get((method, machine), {}).values())
     from .tasks import TASKS, of  # here, not at the top: tasks binds this module's routes
     task, wanted = prompted.task(protocol) if protocol else of(descriptor(dataset)), present(dataset, names)
+    if (stray := [c.name for c in wanted if c.folder.parent.name in ("development", "train")]) and results() != development_results():
+        raise SystemExit(f"{', '.join(stray[:5])}: not test cases of {dataset}, whose rows are the benchmark's; a development "
+                         "case runs with --dev, its rows apart")
     now, configuration = {case.name: built(case) for case in wanted}, configured()
     known = described(method)
     version = method_info(method).get("version") if known else None
@@ -654,7 +657,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     defined = {k: v for k, v in (("version", version), ("app", through)) if v} | (provenance(through) if through else {})
     done = set() if again else {row["case"] for row in rows if reusable(row, now.get(row["case"]), configuration, defined)}
     # the site shows every segmentation and synthesis it scores, a protocol's too: a row without its result image is run again
-    if os.environ.get("FIDOPT_RESULT_IMAGES") and task is not TASKS["registration"] and \
+    if os.environ.get("FIDOPT_RESULT_IMAGES") and task is not TASKS["registration"] and descriptor(dataset).get("use") != "ask" and \
             (imaged := previews.imaged(machine, method, published.named(dataset, protocol))) is not None:
         whole = {case.name for case in wanted if not case.large}  # a large case keeps no result image
         done = {r["case"] for r in rows if r["case"] in done and ("error" in r or r["case"] not in whole or r["case"] in imaged)}

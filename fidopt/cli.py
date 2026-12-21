@@ -72,7 +72,7 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
     import tempfile
 
     from .build import build
-    from .corpus import descriptor, download, folder, keep, labels_step, root, standard_prepare
+    from .corpus import _FETCHED, descriptor, download, folder, keep, labels_step, root, standard_prepare
     info = descriptor(dataset)
     if "from" in info:  # its cases are another dataset's
         return get(info["from"]["dataset"], count, train, avoid, skip_shared, test)
@@ -82,6 +82,10 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
         if set(wanted) <= set(held):
             print(f"{dataset}: {len(wanted)} {split} cases in {root() / dataset / split}, as the corpus repository keeps them")
             return
+        if test and (info.get("use") == "ask" or folder(dataset).parent not in _FETCHED):  # cases no repository sends
+            raise SystemExit(f"{dataset}: " + ("its terms keep its cases off the corpus repository" if info.get("use") == "ask"
+                             else f"a local copy ({folder(dataset).parent})") + f": its test cases are built here, "
+                             f"fidopt build {dataset} --from OUT, OUT the folder its prepare.py writes")
         if test:
             raise SystemExit(f"{dataset}: the corpus repository holds {len(set(wanted) & set(held))} of its {len(wanted)} test cases "
                              "built; the others come with its next version")
@@ -305,7 +309,10 @@ def main() -> None:
                   a.record, layout, "development")
             keep(a.dataset, names)
         else:
-            build(a.dataset, a.source, names, a.record, layout, "development" if a.dev else "test")
+            split = "development" if a.dev else "test"
+            if a.case and (stray := sorted(set(a.case) - set(development_cases(a.dataset) if a.dev else info["cases"]))):
+                raise SystemExit(f"{', '.join(stray[:5])}: not {split} cases of {a.dataset}" + ("" if a.dev else " (--dev builds a development case)"))
+            build(a.dataset, a.source, names, a.record, layout, split)
     elif a.command == "draw":
         from .corpus import descriptor, development, draw, writable
         info, pool = descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]
@@ -414,6 +421,8 @@ def main() -> None:
         found = corrections.listed()
         for line in found:
             print(json.dumps(line))
+        if corrections.UNREAD:
+            sys.exit(1)
         if not found:
             print("no correction open", file=sys.stderr)
     elif a.command == "setup":

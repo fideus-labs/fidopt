@@ -11,7 +11,7 @@ from . import corpus, published, run
 from .corpus import datasets, descriptor, folder
 
 
-OTHER = re.compile(r"""folder\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./([\w.-]+)/""")  # another dataset's folder a prepare.py names
+OTHER = re.compile(r"""folder\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./(?!\.\.?/)([\w.-]+)/""")  # another dataset's folder a prepare.py names
 USE = {"open": "any purpose, under the licence's conditions", "non-commercial": "non-commercial research only",
        "ask": "not redistributed: each user builds the cases from the provider's files, under the provider's terms"}
 #: The legal code of the licences that are not Creative Commons'
@@ -68,7 +68,7 @@ def dataset(name: str) -> list[str]:
         found.append(f"its descriptor lacks {', '.join(sorted(missing))}")
     if not info.get("spdx") or corpus.admitted(name) != (info.get("use") == "open"):
         found.append("its spdx and its use disagree")
-    if "from" not in info and "BY" in info.get("spdx", "") and not info.get("credit"):
+    if "from" not in info and re.search(r"(?i)\bBY\b", info.get("spdx", "")) and not info.get("credit"):
         found.append("its licence asks to credit the creators, and its descriptor names none (credit)")
     if info.get("dimension", 3) not in (2, 3) or not isinstance(info.get("unit", "mm"), str):
         found.append("its dimension is not 2 or 3, or its unit is not a word")

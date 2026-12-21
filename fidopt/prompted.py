@@ -278,7 +278,9 @@ class Session:
             return f"error no answer after {timeout:.0f} s"
 
     def reset(self) -> None:
-        self.peaks, self.shared = {"ram_mb": 0.0, "vram_mb": 0.0}, False
+        # the peaks start again for the case; ``shared`` stays: a session it marks is never reused (produce), so here it
+        # can only come from the model's load, which counts too
+        self.peaks = {"ram_mb": 0.0, "vram_mb": 0.0}
 
     def step(self, message: dict, timeout: float) -> tuple[str | None, float]:
         """Send a step and wait for its answer. Returns the error, or None, and the seconds the step took."""
