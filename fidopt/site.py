@@ -400,8 +400,6 @@ def fetched(path: str, digest: str) -> bytes:
     """A file of VENDOR checked against its digest: one of web/ as it is, one of cdn.jsdelivr.net kept in the user's
     cache once fetched."""
     if not path.startswith("npm/"):
-        if not (WEB / path).exists():  # KonfAI Edge's package is not in the wheel (pyproject.toml)
-            raise SystemExit(f"{WEB / path} is missing: fidopt site builds the site from a clone of the repository")
         if hashlib.sha256(body := (WEB / path).read_bytes()).hexdigest() != digest:
             raise SystemExit(f"{path}: not the file its digest names")
         return body
@@ -449,6 +447,10 @@ def headers(page: str) -> str:
 
 
 def build(out: Path) -> Path:
+    if missing := [path for path in VENDOR if not path.startswith("npm/") and not (WEB / path).exists()]:  # said first, not after the scores are read
+        raise SystemExit(f"{WEB / missing[0]} is missing: fidopt site builds the site from a clone of the repository")
+    if not shutil.which("node"):
+        raise SystemExit("fidopt site draws its pages with Node.js (21 or later): node is not on PATH")
     out.mkdir(parents=True, exist_ok=True)
     content = data()
     (out / "thumbs").mkdir(exist_ok=True)

@@ -150,9 +150,10 @@ _MASKS = {"None": "", "BODY": "_body", "FIXED_MASK": "_mask"}
 def _kept(distances: dict, lost: int) -> dict:
     """KonfAI's HD95 of each label, less the ``lost`` labels the output lacks (MissingLabels): KonfAI scores such a
     label the grid's diagonal, longer than any distance within the grid, so they are the ``lost`` largest. A label
-    lost has no distance and stays out of the mean, as one not produced."""
+    lost has no distance and stays out of the mean, as one not produced; when every label is lost, they are kept: the
+    case scores the grid's diagonal, as BraTS scores an empty prediction, never an undefined mean."""
     gone = set(sorted(distances, key=distances.get, reverse=True)[:lost])
-    return {label: value for label, value in distances.items() if label not in gone}
+    return {label: value for label, value in distances.items() if label not in gone} or distances
 
 
 def rows(report: dict) -> dict[str, dict]:

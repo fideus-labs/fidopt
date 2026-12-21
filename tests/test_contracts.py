@@ -2182,3 +2182,37 @@ def test_a_failure_is_said_by_its_first_exception(tmp_path):
     log.write_text("loading\nModuleNotFoundError: No module named 'fire'\nTraceback\nsubprocess.CalledProcessError: exit 1\n")
     assert run._failed({}, 1, log, 10, "segmentation", "SEG")[0]["error"] == \
         "ModuleNotFoundError: No module named 'fire' | subprocess.CalledProcessError: exit 1"
+
+
+def test_each_set_of_settings_is_a_development_line_of_its_own(monkeypatch, tmp_path):
+    """Two tries of an app with other settings keep their rows side by side, and each is ranked on its own."""
+    monkeypatch.setenv("FIDOPT_RESULTS", str(tmp_path))
+    monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"]})
+    monkeypatch.setattr(tables, "builds", lambda dataset, cases: dict.fromkeys(cases))
+    monkeypatch.setattr(tables.published, "rows", lambda dataset, protocol=None: {})
+    (tmp_path / "host" / "me--Apps--Reg").mkdir(parents=True)
+    rows = [{"case": c, "dice": 0.5} for c in "ab"] + [{"case": c, "dice": 0.6, "set": ["iterations=5"]} for c in "ab"]
+    (tmp_path / "host" / "me--Apps--Reg" / "S.json").write_text(json.dumps(rows))
+    lines = tables.load("S")
+    assert sorted(lines) == [("me/Apps:Reg", "host"), ("me/Apps:Reg iterations=5", "host")]
+    assert lines[("me/Apps:Reg iterations=5", "host")]["a"]["dice"] == 0.6
+    ranked = dict(tables.ranked({key: {"cases": 2, "of": 2, "dice": rows["a"]["dice"]} for key, rows in lines.items()}))
+    assert ranked[("me/Apps:Reg iterations=5", "host")]["rank"] == 1 and ranked[("me/Apps:Reg", "host")]["rank"] == 2
+
+
+def test_a_warp_that_erases_every_label_scores_the_grid_diagonal():
+    """KonfAI gives an erased label the grid's diagonal: left out while another label remains, the case's HD95 when none does."""
+    assert evaluation._kept({"1": 3.0, "2": 90.0}, 1) == {"1": 3.0}
+    assert evaluation._kept({"1": 90.0, "2": 90.0}, 2) == {"1": 90.0, "2": 90.0}
+
+
+def test_check_passes_a_convention_only_when_the_field_tells_it():
+    """OK when the field as written finds the shift and every wrong reading misses it; FAILED when a wrong reading fits
+    better; undecided when the field moved too little to tell (a method that barely registers the pair)."""
+    from fidopt import check
+    assert check.told({"as written": 0.3, "negated": 9.0, "components reversed": 6.0})[0] == "OK"
+    assert check.told({"as written": 9.0, "negated": 0.3, "components reversed": 6.0})[0] == "FAILED"
+    assert check.told({"as written": 4.25, "negated": 9.0, "components reversed": 4.88})[0] == "UNDECIDED"
+    assert check.led({"as written": 0.70, "negated": 0.40, "zero field": 0.56}, 0.01) == "OK"
+    assert check.led({"as written": 0.40, "negated": 0.70, "zero field": 0.56}, 0.01).startswith("FAILED")
+    assert check.led({"as written": 0.559, "components reversed": 0.559, "zero field": 0.558}, 0.01).startswith("UNDECIDED")

@@ -167,3 +167,14 @@ def test_a_table_that_cannot_be_read_is_said_so(hub, monkeypatch):
     monkeypatch.setattr(published, "_download", refused)
     monkeypatch.setattr(published, "UNREAD", set())
     assert published.rows("x") == {} and published.UNREAD == {"registration"}
+
+
+def test_rows_of_development_cases_settings_or_a_local_app_are_never_published(hub, monkeypatch):
+    for rows, said in (({("m", "ants", "x", "dev1"): {"case": "dev1", "tre": 1.0}}, "not test cases"),
+                       ({("m", "ants", "x", "a"): {"case": "a", "tre": 1.0, "set": ["iterations=5"]}}, "settings of your own"),
+                       ({("m", "ants", "x", "a"): {"case": "a", "tre": 1.0, "apps": "local-1"}}, "from a folder")):
+        with pytest.raises(SystemExit, match=said):
+            published.publish(tree(hub / "local", rows))
+    monkeypatch.setenv("FIDOPT_APPS", str(hub))
+    with pytest.raises(SystemExit, match="FIDOPT_APPS is set"):
+        published.publish(tree(hub / "local", ROWS))

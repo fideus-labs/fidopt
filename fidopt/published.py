@@ -202,7 +202,12 @@ def _same(a: object, b: object) -> bool:
 
 
 def _refuse_stale(found: Rows) -> None:
-    """Stop at a row of another build of its case than the one its dataset records: it must be run again."""
+    """Stop at a row of a case that is not one of its dataset's test cases (a development case's), or of another build
+    of its case than the one its dataset records: it must be run again."""
+    tests = {d: set(descriptor(board(d)[0])["cases"]) for d in {key[2] for key in found}}
+    if strays := sorted(key for key in found if key[3] not in tests[key[2]]):
+        raise SystemExit(f"{len(strays)} rows of cases that are not test cases, {'/'.join(strays[0])} the first: rows of "
+                         "development cases are for your own eyes, never published")
     now = {d: builds(board(d)[0], {key[3] for key in found if key[2] == d}) for d in {key[2] for key in found}}
     if stale := sorted(key for key, row in found.items() if now[key[2]][key[3]] not in (None, row.get("built"))):
         raise SystemExit(f"{len(stale)} rows of another build than their dataset records, {'/'.join(stale[0])} the first: "
@@ -213,6 +218,9 @@ def _refuse_unpublished(found: Rows) -> None:
     """Stop at a row of a method that is not published or does not say what its weights saw; the zero field's and the
     rows scored from files (``fidopt score``, never among them: ``_local``) are not an app's."""
     from .run import described, undeclared
+    if tuned := sorted({key[1] for key, row in found.items() if "set" in row or "apps" in row}):
+        raise SystemExit(f"{', '.join(tuned)}: rows of settings of your own (--set) or of an app from a folder (FIDOPT_APPS), "
+                         "never published: the boards run the published app as its app.json says")
     if unknown := sorted({key[1] for key in found if key[0] != "none"
                           and (not described(key[1]) or undeclared(key[1]))}):
         raise SystemExit(f"{', '.join(unknown)}: not a published method that says what its weights saw. Its pull request "
@@ -226,6 +234,8 @@ def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
     each commit and compared before anything is removed. Returns the revision of each repository sent to."""
     if "FIDOPT_RESULTS" in os.environ:  # rows kept apart (a tuning's, a study's) are not the benchmark's
         raise SystemExit("FIDOPT_RESULTS is set: these rows are kept apart from the benchmark's and are never published")
+    if "FIDOPT_APPS" in os.environ:  # an app of that folder would pass for the published one of its name
+        raise SystemExit("FIDOPT_APPS is set: only rows of published apps are sent; unset it")
     folder = folder or results()
     found, records, files = _local(folder)
     if not found:
@@ -235,7 +245,10 @@ def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
     sent = {}
     for repository in sorted({repo(key[2]) for key in found}):
         mine = {key: row for key, row in found.items() if repo(key[2]) == repository}
-        held, recorded = _hub(repository, None)
+        try:
+            held, recorded = _hub(repository, None)
+        except Exception as error:  # the network, a missing token: nothing is sent over a table that was not read
+            raise SystemExit(f"{repository} could not be read ({type(error).__name__}: {error}): nothing sent") from None
         merged = {**held, **mine}
         scored_as = {**recorded, **{key: text for key, text in records.items() if repo(key[2]) == repository}}
         with tempfile.TemporaryDirectory() as scratch:

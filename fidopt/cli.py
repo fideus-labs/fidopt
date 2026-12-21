@@ -138,6 +138,10 @@ def dataset_name(name: str) -> str:
     known = datasets()
     if name in known:
         return name
+    from .corpus import UNREAD
+    if UNREAD:  # offline, or a repository this account cannot read: the name may be right
+        raise argparse.ArgumentTypeError(f"no dataset {name!r} here: {' and '.join(sorted(UNREAD))} could not be read (offline, "
+                                         "or no access), and the datasets there are unknown until then")
     close = difflib.get_close_matches(name, known, n=3)
     raise argparse.ArgumentTypeError(f"no dataset {name!r}: " + (f"did you mean {', '.join(close)}?" if close else
                                                                  "fidopt datasets lists them"))
@@ -190,7 +194,7 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("dataset", **DATASET)
     p.add_argument("--what", required=True, help="what changed: the provider's release, a seed, the corrections it takes")
     p.add_argument("--correction", action="append", default=[], metavar="URL", help="a correction pull request it takes (repeatable)")
-    p = commands.add_parser("lint", help="Check what a dataset's folder, the methods and the notes on results must hold (lint.py).")
+    p = commands.add_parser("lint", help="Check what a dataset's folder, the methods and the notes on results must hold.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset, then every method and note")
     p.add_argument("--fix", action="store_true", help="write each dataset's LICENSE.md from its descriptor first")
 
@@ -210,8 +214,8 @@ def arguments() -> argparse.ArgumentParser:
                    help="the development cases instead, as often as needed: the rows go to $FIDOPT_DATA/results/, "
                         "never among the benchmark's, and the development board is printed")
     p.add_argument("--set", action="append", metavar="NAME=VALUE",
-                   help="with --dev: a setting of the app, after those its app.json gives (repeatable); --machine LABEL "
-                        "keeps each try's rows as a line of its own")
+                   help="with --dev: a setting of the app, after those its app.json gives (repeatable); each set of "
+                        "settings is a line of its own on the development board")
 
     p = commands.add_parser("score", help="Score results computed elsewhere, one file a case: accuracy only, results/submitted/.")
     p.add_argument("name", help="the name of the method on the boards")
@@ -224,20 +228,16 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--dev", action="store_true",
                    help="the development cases instead, scored apart from the benchmark's rows, then their board")
 
-
-    setup = ("Install KonfAI and konfai-apps, which run every method's app, in their own venv beside fidopt (about 1.5 GB, "
-             "with its own torch). On a machine without a GPU, set TORCH_INDEX=https://download.pytorch.org/whl/cpu first.")
-    commands.add_parser("setup", help=setup, description=setup)
-
     p = commands.add_parser("check", help="Check a method: its licence, the training data it declares, its field convention on a synthetic pair, or its result on a case.")
     p.add_argument("method", help="a KonfAI app, <repository>[@<revision>]:<App>[#<preset>]")
     p.add_argument("--on", nargs=2, metavar=("DATASET", "CASE"),
-                   help="on this case of the corpus instead: the real scorer under wrong readings of the field")
+                   help="on this case of the corpus: the real scorer under wrong readings of the field; a segmentation or "
+                        "synthesis method is checked this way only")
     p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
 
     p = commands.add_parser("table", help="Print the boards of these datasets from the results.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset that has results")
-    p.add_argument("--track", help="the board of this track instead")
+    p.add_argument("--track", nargs="?", const="", help="the board of this track instead; with no name, the tracks")
     p.add_argument("--research", action="store_true",
                    help="with --track: the research board, every dataset whatever its licence (default: the official one)")
     p.add_argument("--parity", action="store_true",
@@ -245,15 +245,15 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true", help="the boards as JSON, for an agent to read")
     p.add_argument("--dev", action="store_true", help="the boards of the development cases (fidopt run --dev) instead")
 
-    p = commands.add_parser("publish", help="A maintainer: send this machine's rows to the results' one copy on Hugging Face "
-                            "(published.py).")
+    p = commands.add_parser("publish", help="A maintainer: send this machine's rows to the results repositories on Hugging Face.")
     p.add_argument("--drop", action="store_true", help="remove the local files of the rows once the hub holds them")
 
     p = commands.add_parser("site", help="Write the boards as a static site, from a clone of the repository (KonfAI Edge is not in the wheel); needs Node.js.")
     p.add_argument("out", type=Path, help="the folder to write index.html into")
 
-    p = commands.add_parser("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus repository of each licence (corrections.py).")
+    p = commands.add_parser("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus repository of each licence.")
 
+    parser.commands = commands
     return parser
 
 
@@ -268,6 +268,7 @@ def main() -> None:
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # a stop runs the finally blocks: a container is not left running
     parser = arguments()
     a = parser.parse_args()
+    parser = parser.commands.choices[a.command]  # a command's error shows that command's usage
     if os.environ.get("FIDOPT_WORK"):  # the folder every command's scratch goes under
         Path(os.environ["FIDOPT_WORK"]).mkdir(parents=True, exist_ok=True)
     if a.command == "datasets":
@@ -275,7 +276,7 @@ def main() -> None:
         listed = [{"name": name, "task": task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
                    "modalities": info.get("modalities"), "dimension": info.get("dimension", 3),
                    "cases": len(info.get("cases", [])), "development": len(info.get("development", [])),
-                   "spdx": info.get("spdx"), "use": info.get("use")}
+                   "spdx": info.get("spdx"), "use": info.get("use"), "tracks": info.get("tracks", [])}
                   for name in datasets() if a.task in (None, task(info := descriptor(name)))]
         if a.json:
             print(json.dumps(listed))
@@ -333,7 +334,8 @@ def main() -> None:
         from .build import verify
         sys.exit(0 if all([verify(d, a.dev) for d in a.dataset or datasets()]) else 1)
     elif a.command == "run":
-        from .run import described, run, undeclared
+        from .run import described, method_info, run, undeclared
+        method_info(a.method)  # an unknown app is said before anything runs, the zero field of --dev included
         if a.set:
             if not a.dev:
                 parser.error("--set tries settings of your own: on the development cases (--dev); the boards run an app as its app.json says")
@@ -388,11 +390,16 @@ def main() -> None:
         from .published import kept_apart
         if kept_apart():  # said, or a board without its published lines passes for the benchmark's
             print(f"FIDOPT_RESULTS is set: only the rows under {results()} are read, not the published ones", file=sys.stderr)
+        if a.track == "":
+            print("\n".join(sorted(tracks())))
+            return
         if a.research and not a.track:  # a dataset's board is one: only a track's has a research form
             parser.error("--research goes with --track")
         names = a.dataset or [d for d in datasets() if tables.scored(d)]
         if a.parity:
-            sys.exit(0 if all([tables.parity(d) for d in names if "official" in descriptor(d)]) else 1)
+            if not (official := [d for d in names if "official" in descriptor(d)]):
+                parser.error("--parity checks a Learn2Reg task's zero field against the organisers': none among these datasets")
+            sys.exit(0 if all([tables.parity(d) for d in official]) else 1)
         if a.track and a.track not in tracks():
             sys.exit(f"no track {a.track}: {', '.join(sorted(tracks()))}")
         if a.json:
@@ -425,9 +432,6 @@ def main() -> None:
             sys.exit(1)
         if not found:
             print("no correction open", file=sys.stderr)
-    elif a.command == "setup":
-        from .run import setup
-        setup()
     elif a.command == "check":
         from .check import check, check_on, trained_on
         sys.exit(0 if all([trained_on(a.method), check_on(a.method, *a.on, a.gpu) if a.on else check(a.method, a.gpu)]) else 1)

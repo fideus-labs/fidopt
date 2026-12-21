@@ -29,8 +29,11 @@ from .corpus import Case, method_licences, present, restricted_licence, slug, ta
 from .run import command, method_info, ready, register, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
-#: The field as written must find t within ACCURATE mm, and every wrong reading of it miss t by more than APART mm
-ACCURATE, APART = 1.0, 2.5
+#: OK: the field as written finds t within ACCURATE mm and every wrong reading of it misses t by more than APART mm.
+#: FAILED: a wrong reading comes closer to t than the field as written, by more than MARGIN mm. Anything else: undecided.
+ACCURATE, APART, MARGIN = 1.0, 2.5, 0.5
+#: On a real case (check_on), the lead the field as written must hold over every other reading: Dice, or mm of TRE
+LEAD = {"dice": 0.01, "tre": 0.5}
 
 
 def licence(method: str) -> bool:
@@ -76,13 +79,46 @@ def pair(dimension: int = 3) -> tuple[sitk.Image, dict[str, sitk.Image], np.ndar
     return fixed, {"same grid": moving, "other grid": other}, direction
 
 
-def check(method: str, gpu: str = "", dimension: int | None = None) -> bool:
-    if dimension is None:  # the licence, then the convention in every dimension the method takes
-        licence(method)  # a method shown apart for its licence is checked all the same: it runs
-        if task(method_info(method)) != "registration":  # no synthetic pair: a real case
-            raise SystemExit(f"its licence is read; a {method_info(method)['task']} method's result is checked on a case: "
-                             f"fidopt check {method} --on <dataset> <case>")
-        return all([check(method, gpu, d) for d in method_info(method).get("dimensions", [3])])
+def check(method: str, gpu: str = "") -> bool:
+    """The licence, then the convention in every dimension the method takes: OK, FAILED, or UNDECIDED when the field
+    did not find the translation, which tells nothing of its convention. Only OK passes."""
+    licence(method)  # a method shown apart for its licence is checked all the same: it runs
+    if task(method_info(method)) != "registration":  # no synthetic pair: a real case
+        raise SystemExit(f"its licence is read; a {method_info(method)['task']} method's result is checked on a case: "
+                         f"fidopt check {method} --on <dataset> <case>")
+    verdicts = [convention(method, gpu, d) for d in method_info(method).get("dimensions", [3])]
+    verdict = "FAILED" if "FAILED" in verdicts else "OK" if set(verdicts) == {"OK"} else "UNDECIDED"
+    print(verdict if verdict != "UNDECIDED" else f"UNDECIDED: the field did not tell its convention; fidopt check {method} "
+          "--on <dataset> <case> scores it on a real case")
+    return verdict == "OK"
+
+
+def told(errors: dict[str, float]) -> tuple[str, str]:
+    """The verdict of one synthetic pair from how far each reading of the field lands from t, in mm, and why."""
+    written, best = errors["as written"], min((k for k in errors if k != "as written"), key=errors.get)
+    if written < ACCURATE and errors[best] > APART:
+        return "OK", ""
+    if errors[best] + MARGIN < written:
+        return "FAILED", f"read {best}, the field comes closer to t than as written: a wrong convention"
+    return "UNDECIDED", (f"read {best}, the field lands within {APART} mm of t too: the convention is not told apart" if written < ACCURATE
+                         else f"the field misses t by {written:.2f} mm (more than {ACCURATE} mm) and no reading finds it: the "
+                              "method did not register this pair closely enough to tell its convention")
+
+
+def led(scores: dict[str, float], lead: float) -> str:
+    """check_on's verdict from each reading's score (higher is better): OK, FAILED or UNDECIDED, and why."""
+    written = scores["as written"]
+    wrong = max((k for k in scores if k not in ("as written", "zero field")), key=scores.get)
+    if all(written > v + lead for k, v in scores.items() if k != "as written"):
+        return "OK"
+    if scores[wrong] > written + lead:
+        return f"FAILED: read {wrong}, the field scores better than as written"
+    return (f"UNDECIDED: the field as written does not lead every other reading and the zero field by {lead}: it moved too "
+            "little on this case to tell its convention; another case may")
+
+
+def convention(method: str, gpu: str, dimension: int) -> str:
+    """The verdict of the synthetic pairs of one dimension, each pair's readings printed."""
     fixed, movings, direction = pair(dimension)
     shift = SHIFT[:dimension]
     mask = sitk.Image(fixed.GetSize(), sitk.sitkUInt8) + 1
@@ -90,7 +126,7 @@ def check(method: str, gpu: str = "", dimension: int | None = None) -> bool:
     arguments, extra = command(method)
     ready(arguments)
     environment = {**os.environ, **extra, "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}  # as run.py: "cpu" hides every GPU
-    passed = True
+    verdicts = []
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
         sitk.WriteImage(fixed, f"{tmp}/fixed.nii.gz")
         sitk.WriteImage(mask, f"{tmp}/mask.nii.gz")
@@ -99,8 +135,8 @@ def check(method: str, gpu: str = "", dimension: int | None = None) -> bool:
             done = subprocess.run([*arguments, f"{tmp}/fixed.nii.gz", f"{tmp}/moving.nii.gz", tmp, "mr", "mr",
                                    f"{tmp}/mask.nii.gz", ""], stdout=subprocess.DEVNULL, env=environment)
             if done.returncode:  # what stopped it is on stderr, said by the runner
-                print(f"{method}, {dimension}D, {name}: gave no field (exit {done.returncode})\nFAILED")
-                return False
+                print(f"{method}, {dimension}D, {name}: gave no field (exit {done.returncode})")
+                return "FAILED"
             field = sitk.ReadImage(f"{tmp}/DVF.nii.gz")
             assert field.GetSize() == fixed.GetSize() and field.GetNumberOfComponentsPerPixel() == dimension
             assert field.GetPixelID() == sitk.sitkVectorFloat32, field.GetPixelIDTypeAsString()
@@ -115,17 +151,14 @@ def check(method: str, gpu: str = "", dimension: int | None = None) -> bool:
             errors = {k: float(np.linalg.norm(r - shift)) for k, r in readings.items()}
             print(f"{method}, {dimension}D, {name}: median u = {u.round(2)} for t = {shift}; error in mm "
                   + ", ".join(f"{k} {e:.2f}" for k, e in errors.items()))
-            wrong = min(e for k, e in errors.items() if k != "as written")
-            if wrong <= APART:
-                print(f"  a wrong reading lands within {APART} mm of t: the convention is not told apart")
-            elif errors["as written"] >= ACCURATE:
-                print(f"  the convention is right (every wrong reading misses t by more than {APART} mm), but the field "
-                      f"misses t by {errors['as written']:.2f} mm, more than {ACCURATE} mm: the method did not register "
-                      f"this pair closely; fidopt check {method} --on <dataset> <case> scores it on a real case")
-            passed &= errors["as written"] < ACCURATE and wrong > APART
+            verdict, why = told(errors)
+            if why:
+                print(f"  {why}")
+            verdicts.append(verdict)
             os.remove(f"{tmp}/DVF.nii.gz")
-    print("OK" if passed else "FAILED")
-    return passed
+    verdict = "FAILED" if "FAILED" in verdicts else "OK" if set(verdicts) == {"OK"} else "UNDECIDED"
+    print(f"{method}, {dimension}D: {verdict}")
+    return verdict
 
 
 def kept_log(tmp: str, method: str) -> str:
@@ -208,8 +241,9 @@ def check_prompted_on(method: str, case: Case, gpu: str = "") -> bool:
 
 def check_on(method: str, dataset: str, name: str, gpu: str = "") -> bool:
     """The method's field on a case of the corpus, scored as written and under wrong readings of it, by the benchmark's
-    own evaluation, the readings as so many cases of one run: the field as written must score best, and better than
-    no registration (label Dice, or the landmark error without labels)."""
+    own evaluation, the readings as so many cases of one run (label Dice, or the landmark error without labels). OK: the
+    field as written leads every other reading and the zero field by LEAD; FAILED: a wrong reading leads it by as much;
+    UNDECIDED otherwise, the field having moved too little on this case to tell. Only OK passes."""
     from .run import refusal
     if why := refusal(method, dataset):  # as a run would refuse it
         print(f"{method} is not checked on {dataset}: {why}")
@@ -243,6 +277,5 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "") -> bool:
     scores = {reading: sign * rows[f"{case.name}+reading{i}"][key] for i, reading in enumerate(readings)}
     print(f"{method} on {dataset}/{name}, {'Dice' if case.labels else 'minus the landmark error in mm'}: "
           + ", ".join(f"{k} {v:.3f}" for k, v in scores.items()))
-    passed = max(scores, key=scores.get) == "as written" and scores["as written"] > scores["zero field"]
-    print("OK" if passed else "FAILED")
-    return passed
+    print(verdict := led(scores, LEAD[key]))
+    return verdict == "OK"

@@ -12,6 +12,7 @@ from __future__ import annotations
 import datetime
 import json
 import os
+import re
 import time
 import uuid
 
@@ -55,6 +56,9 @@ def add(dataset: str, what: str, corrections: list[str] = ()) -> dict:
     """Add a version to the dataset's truth, as the corpus publishes a new state of it: a UUIDv7, the day, what changed
     and the correction pull requests it takes. The first version of a truth never versioned is its first state: the
     provider's release, or the seed the dataset was made from. Returns the version."""
+    if odd := [c for c in corrections if not re.fullmatch(r"https://huggingface\.co/datasets/[\w.-]+/[\w.-]+/discussions/\d+", c)]:
+        raise SystemExit(f"{odd[0]}: not a pull request of a corpus repository, as fidopt corrections lists them "
+                         "(https://huggingface.co/datasets/<repository>/discussions/<n>)")
     path = writable(dataset) / "dataset.json"
     info = json.loads(path.read_text())
     if corrections and not versions(info):  # else the rows scored before would pass for scored against the corrected one

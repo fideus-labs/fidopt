@@ -21,7 +21,7 @@ import numpy as np
 from scipy import stats
 
 from . import published, truth
-from .corpus import admitted, restricted_licence, builds, descriptor, dataset_file, development_cases, folder, results, task, tracks, unslug
+from .corpus import admitted, restricted_licence, builds, descriptor, dataset_file, development_cases, folder, results, settings, task, tracks, unslug
 
 #: metric: (column title, +1 when higher is better else -1)
 METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1),
@@ -44,9 +44,13 @@ def load(dataset: str, cases: list[str] | None = None, protocol: str | None = No
         return {c: row for c, row in rows.items() if c in now and now[c] in (None, row.get("built"))}
     out = {key: fresh(rows) for key, rows in published.rows(dataset, protocol).items() if now.keys() & rows.keys()}
     for path in sorted(results().glob(f"*/*/{published.named(dataset, protocol)}.json")):
-        if now.keys() & (mine := {row["case"]: row for row in json.loads(path.read_text())}).keys():
-            key = (unslug(path.parent.name), path.parent.parent.name)
-            out[key] = {**out.get(key, {}), **fresh(mine)}
+        lines: dict[str, dict] = {}  # a method run with settings of its own (--set, development rows) is a line of its own
+        for row in json.loads(path.read_text()):
+            lines.setdefault(settings(unslug(path.parent.name), row.get("set")), {})[row["case"]] = row
+        for method, mine in lines.items():
+            if now.keys() & mine.keys():
+                key = (method, path.parent.parent.name)
+                out[key] = {**out.get(key, {}), **fresh(mine)}
     info = descriptor(dataset)
     if truth.versions(info):  # the rows of one version of the truth: a leaderboard compares results scored against the same truth
         version = truth.ranked(info, [row for rows in out.values() for row in rows.values()])
@@ -282,7 +286,8 @@ def development_board(dataset: str, protocol: str | None = None) -> list[tuple[t
     cases = development_cases(dataset)
     if not cases:  # an empty list would mean the test cases to load() and line()
         return []
-    lines = {key: line(dataset, key[0], rows, cases, protocol) for key, rows in load(dataset, cases, protocol).items()}
+    lines = {key: line(dataset, key[0].split(" ")[0], rows, cases, protocol)  # the app behind a line of settings (run.settings)
+             for key, rows in load(dataset, cases, protocol).items()}
     synthesis = task(descriptor(dataset)) == "synthesis"
     if synthesis and not floored(lines):  # as on the board: no floor, no ranking
         return [(k, public(v)) for k, v in sorted(lines.items())]
@@ -322,6 +327,9 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
         seconds = f"{v['seconds']:9.0f}" if "seconds" in v else f"{'':>9s}"
         memory = "".join(f"{v[k] / 1024:8.1f}" if v.get(k) else f"{'':>8s}" for k in ("ram_mb", "vram_mb"))
         print(f"{method:{w}s}{machine:{wm}s}{v['cases']:>4d}/{v['of']:<2d}{v['failed']:>7d}{rank}{cells}{folds}{seconds}{memory}")
+    if any(m == "identity" for (m, _), _ in lines):
+        print("  identity: " + ("the source image as given, the floor a synthesis has to beat" if task(info) == "synthesis"
+                                else "no registration, the zero field, the reference and not ranked"))
     if any(v.get("tied") for _, v in lines):
         print("  =: not told apart from the line above")
     if lines and task(info) == "synthesis" and not floored(dict(lines)):

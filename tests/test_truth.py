@@ -57,7 +57,12 @@ def test_a_correction_waits_for_the_truth_as_released(monkeypatch, tmp_path):
     from conftest import hub
     hub(monkeypatch, tmp_path, {"Set": {"truth": {}}})
     with pytest.raises(SystemExit, match="no version yet"):
-        truth.add("Set", "a reader's retouch", ["https://example.org/1"])
-    first, second = truth.add("Set", "as released"), truth.add("Set", "a reader's retouch", ["https://example.org/1"])
+        truth.add("Set", "a reader's retouch", ["https://huggingface.co/datasets/fideus-labs/fidopt/discussions/1"])
+    first, second = truth.add("Set", "as released"), truth.add("Set", "a reader's retouch", ["https://huggingface.co/datasets/fideus-labs/fidopt/discussions/1"])
     held = json.loads((tmp_path / "datasets" / "Set" / "dataset.json").read_text())["truth"]["versions"]
-    assert [v["id"] for v in held] == [first["id"], second["id"]] and held[1]["corrections"] == ["https://example.org/1"]
+    assert [v["id"] for v in held] == [first["id"], second["id"]] and held[1]["corrections"] == ["https://huggingface.co/datasets/fideus-labs/fidopt/discussions/1"]
+
+
+def test_a_correction_is_a_corpus_pull_request():
+    with pytest.raises(SystemExit, match="not a pull request"):
+        truth.add("Set", "a reader's retouch", ["https://example.org/1"])

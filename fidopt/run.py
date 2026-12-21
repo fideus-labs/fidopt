@@ -43,50 +43,25 @@ import psutil
 import SimpleITK as sitk
 
 from . import __version__, fields, large, previews, prompted, published, store, truth
-from .corpus import RESULTS, Case, builds, descriptor, development_results, folder, label_map_flaw, present, results, slug, task
+from .corpus import RESULTS, Case, builds, descriptor, development_results, folder, label_map_flaw, present, results, settings, slug, task
 from .corpus import task as task_of  # run() names its task object `task`
 
 #: The Hugging Face repository of each task's apps, an app a folder (<App>/app.json); its apps.json names the apps of
 #: other repositories the task's benchmark runs too
 REPOSITORIES = {task: f"fideus-labs/fidopt-{task}" for task in ("registration", "segmentation", "synthesis")}
-#: The runners of the apps (app.py for the three tasks, serve.py for a prompted app's session), and the environment they
-#: run in (runners/venv, made by fidopt setup)
+#: The runners of the apps: app.py for the three tasks, serve.py for a prompted app's session
 RUNNER = Path(__file__).resolve().parent / "runners"
-#: The torch of that environment, and its torchvision (which some apps import, built for this torch)
-TORCH = ("2.14.1", "0.29.*")
 
 
 def python() -> str:
-    """The Python the apps run in: FIDOPT_APP_PYTHON, or fidopt setup's."""
-    return os.environ.get("FIDOPT_APP_PYTHON") or str(RUNNER / "venv" / "bin" / "python")
+    """The Python the apps run in, with KonfAI and konfai-apps: FIDOPT_APP_PYTHON, or fidopt's own."""
+    return os.environ.get("FIDOPT_APP_PYTHON") or sys.executable
 
 
 def ready(arguments: list[str]) -> None:
     """Refuse a run whose Python is not there, before it starts."""
     if not shutil.which(arguments[0]):
-        raise SystemExit(f"no Python of the apps at {arguments[0]}: run fidopt setup (or name one with FIDOPT_APP_PYTHON)")
-
-
-def setup() -> None:
-    """The environment of the apps of every task (runners/venv): KonfAI and konfai-apps at the release fidopt runs on, and
-    torch for CUDA 13 (TORCH_INDEX=https://download.pytorch.org/whl/cpu on a machine without a GPU). Each app's own
-    requirements, the authors' packages pinned in its requirements.txt, are installed by konfai-apps on first use."""
-    import venv
-    from importlib.metadata import version
-    home, konfai = RUNNER / "venv", version("konfai-apps")
-    index = os.environ.get("TORCH_INDEX", "https://download.pytorch.org/whl/cu130")
-    if home.is_symlink():  # a link to another environment: replaced, its target left as it is
-        home.unlink()
-    venv.create(home, clear=True, with_pip=True)
-    pip = [str(home / "bin" / "python"), "-m", "pip", "install"]
-    for said, arguments in (("", ["--quiet", "--upgrade", "pip"]),
-                            (f"1/2 torch {TORCH[0]} from {index} (several GB) into {home}", [f"torch=={TORCH[0]}", f"torchvision=={TORCH[1]}", "--index-url", index]),
-                            (f"2/2 KonfAI and konfai-apps {konfai}", [f"konfai[imaging]=={konfai}", f"konfai-apps=={konfai}"])):
-        if said:
-            print(said, flush=True)
-        if subprocess.run([*pip, *arguments]).returncode:
-            raise SystemExit(f"fidopt setup stopped: pip could not install {' '.join(arguments)}")
-    print("installed: check an app with 'fidopt check <repository>:<App>'")
+        raise SystemExit(f"no Python at {arguments[0]}: FIDOPT_APP_PYTHON names one that does not exist")
 
 
 def split(method: str) -> tuple[str, str, str]:
@@ -711,10 +686,10 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         row.update(**defined, **({"truth": truth_version} if truth_version else {}),
                    fidopt=__version__, date=datetime.date.today().isoformat())
         row = on_own(row, own) if own is not None else row  # scored on the structures the method writes, as its board line
-        rows = [r for r in rows if r["case"] != case.name] + [row]
-        shown = [f"{k} {row[k]:.4g}" for k in published.NUMBERS  # the numbers a row holds; the whole row is in its file
-                 if isinstance(row.get(k), (int, float))]
-        print(f"{dataset}/{case.name}: " + (f"FAILED {row['error']}" if "error" in row else ", ".join(shown)), flush=True)
+        rows = [r for r in rows if (r["case"], r.get("set")) != (case.name, row.get("set"))] + [row]  # other settings' rows kept
+        shown = [f"{k} {100 * row[k]:.4g}%" if k.startswith("folds") else f"{k} {row[k]:.4g}" for k in published.NUMBERS
+                 if isinstance(row.get(k), (int, float))]  # the numbers a row holds, as the board shows them; the whole row is in its file
+        print(f"{settings(method, row.get('set'))} on {dataset}/{case.name}: " + (f"FAILED {row['error']}" if "error" in row else ", ".join(shown)), flush=True)
         try:  # the site's result image, where FIDOPT_RESULT_IMAGES names a folder, a protocol's under its board's name
             previews.result(row, case, method, published.named(dataset, protocol), machine, kept / case.slug / task.output)
         except Exception as error:  # an image for the site never costs the row

@@ -6,8 +6,6 @@ __pycache__/
 # local only, kept on the machines where the campaign runs: the campaign's scripts and the roadmap
 /campaign/
 /ROADMAP.md
-# the environment fidopt setup makes for the apps
-fidopt/runners/venv
 _build/
 .serena/
 # the environment pixi installs (pixi.lock holds what it is made of)

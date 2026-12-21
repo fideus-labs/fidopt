@@ -135,6 +135,10 @@ def _fetch_dataset(here: Path) -> None:
         print(f"fidopt: {here.name} not updated ({type(error).__name__}): its last copy is read", file=sys.stderr)
 
 
+#: The corpus repositories folders() could not read (offline, no access): their datasets are unknown to this process
+UNREAD: set[str] = set()
+
+
 @functools.cache
 def folders() -> list[Path]:
     """Where datasets are described, the first that holds one winning: the folders of FIDOPT_DATASETS (a local copy of
@@ -148,6 +152,7 @@ def folders() -> list[Path]:
             found.append(_fetch(repo))
         except (GatedRepoError, LocalEntryNotFoundError, RepositoryNotFoundError) as error:
             print(f"fidopt: {repo} could not be read ({type(error).__name__}): its datasets are left out", file=sys.stderr)
+            UNREAD.add(repo)
     return found
 
 
@@ -182,8 +187,9 @@ def writable(dataset: str) -> Path:
     """The folder of the dataset to change: a local copy (FIDOPT_DATASETS) only. The hub's copy is the cache's, whose
     files a write would change for every later command, unseen: it is refused."""
     if (here := folder(dataset)).parent in _FETCHED:
-        raise SystemExit(f"{dataset} is read from the hub here: copy {here} into a folder of FIDOPT_DATASETS to change it "
-                         "(docs/add-dataset.md), then open its pull request")
+        raise SystemExit(f"{dataset} is read from the hub here: copy it with its files, not the cache's links "
+                         f"(cp -rL {here} <folder>/), name that folder in FIDOPT_DATASETS to change it (docs/add-dataset.md), "
+                         "then open its pull request")
     return here
 
 
@@ -262,11 +268,20 @@ def development_results() -> Path:
 def download(dataset: str, split: str) -> list[str]:
     """The dataset's cases of the split as its corpus repository keeps them built, downloaded into
     $FIDOPT_DATA/<dataset>/<split>/ at the revision read; the names of the cases there."""
-    from huggingface_hub import snapshot_download
+    from huggingface_hub import HfApi, hf_hub_download
+    from huggingface_hub.errors import EntryNotFoundError
+    from huggingface_hub.hf_api import RepoFolder
+    from tqdm.contrib.concurrent import thread_map
     here = folder(dataset).parent
     if here in _FETCHED:  # a local copy (FIDOPT_DATASETS) has its cases built, not downloaded
-        snapshot_download(_FETCHED[here], repo_type="dataset", revision=here.name, allow_patterns=[f"{dataset}/{split}/*"],
-                          local_dir=root())
+        repo, revision = _FETCHED[here], here.name  # the split's folder listed alone: the whole repository is 100 000 files
+        try:
+            files = [e.path for e in HfApi().list_repo_tree(repo, f"{dataset}/{split}", repo_type="dataset", revision=revision,
+                                                            recursive=True) if not isinstance(e, RepoFolder)]
+        except EntryNotFoundError:  # no case of that split on the hub
+            files = []
+        thread_map(lambda path: hf_hub_download(repo, path, repo_type="dataset", revision=revision, local_dir=root()), files,
+                   max_workers=8, desc=f"{dataset}/{split}: {len(files)} files")
     got = root() / dataset / split
     return sorted(p.name for p in got.iterdir() if p.is_dir() and not p.name.startswith(".")) if got.is_dir() else []
 
@@ -336,6 +351,11 @@ def slug(method: str) -> str:
     if "--" in method:
         raise SystemExit(f"{method}: a method's name holds no --, which separates its parts in the name of a folder")
     return re.sub("[/:#]", "--", method)
+
+
+def settings(method: str, given: list[str] | None) -> str:
+    """The name of a method run with settings of its own (--set): a line of its own on the development board."""
+    return " ".join([method, *(given or [])])
 
 
 def unslug(name: str) -> str:
