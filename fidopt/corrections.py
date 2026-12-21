@@ -55,7 +55,7 @@ def listed() -> list[dict]:
                 if added:
                     mine.append({"repository": repository, "pr": pull.num, "title": pull.title, "by": pull.author,
                                  "at": pull.created_at.isoformat(), "corrections": added, "url": pull.url})
-        except OSError as error:  # the network, an account that cannot read it: said, never taken for none
+        except Exception as error:  # the network (huggingface_hub 2 raises httpx2 errors, not OSError), an account that cannot read it: said, never taken for none
             UNREAD.append(repository)
             print(f"fidopt: the corrections of {repository} could not be read ({type(error).__name__})", file=sys.stderr)
             continue
