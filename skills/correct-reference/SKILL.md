@@ -38,12 +38,12 @@ One commit, as a pull request, never on `main`, that adds `corrections/<dataset>
 ```python
 import json, time
 from huggingface_hub import CommitOperationAdd, HfApi
-from fidopt.corpus import CORPORA, descriptor
+from fidopt.corpus import corpus_of, descriptor
 
 api = HfApi()  # HF_TOKEN: your account
 by = api.whoami()["name"]
 dataset, case, what, file = "<dataset>", "<case>", "labels", "corrected.nii.gz"
-corpus = CORPORA[descriptor(dataset).get("use", "open")]  # the corpus repository of the dataset's licence
+corpus = corpus_of(descriptor(dataset)["use"])  # the corpus repository of the dataset's licence
 folder = f"corrections/{dataset}/{case.replace('/', '__')}/{time.strftime('%Y%m%d%H%M%S', time.gmtime())}-{by}"
 said = {"dataset": dataset, "case": case, "structure": None, "kind": "file", "what": what,
         "note": "<what is wrong, and what the file changes>", "by": by, "files": [file]}

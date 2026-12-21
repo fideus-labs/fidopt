@@ -12,8 +12,6 @@ choose settings there. The test cases give one line at the end, once the method 
 
 ```bash
 pip install fidopt
-# KonfAI and konfai-apps, which run every app
-fidopt setup
 # FIDOPT_WORK: a disk with room, not /tmp
 export FIDOPT_DATA=/path/to/corpus FIDOPT_WORK=/path/to/scratch
 ```
@@ -25,7 +23,8 @@ export FIDOPT_DATA=/path/to/corpus FIDOPT_WORK=/path/to/scratch
 fidopt datasets --task segmentation
 # the same with anatomy, modalities, dimension and use
 fidopt datasets --json
-# where the baselines stand on a track (named in the descriptors, `"tracks"`)
+# the tracks (groups of datasets), then where the baselines stand on one
+fidopt table --track
 fidopt table --track <track> --json
 ```
 
@@ -98,13 +97,13 @@ fidopt table <dataset> --dev --json
 Each `--dev` run runs its cases again, so a changed method is scored as it is now. A result computed elsewhere is a
 field, a label map in the dataset's label ids or a synthetic image, on the case's grid ("Results computed
 elsewhere", `docs/evaluate.md`). Its rows go to
-`$FIDOPT_DATA/results/<machine>/`, never among the benchmark's; `--machine <label>` keeps a version as a line of its
-own. To compare settings, run each one with `--set NAME=VALUE` (repeatable, after those its `app.json` gives) under a
-label of its own, then read the development board:
+`$FIDOPT_DATA/results/<machine>/`, never among the benchmark's. To compare settings, run each one with
+`--set NAME=VALUE` (repeatable, after those its `app.json` gives), then read the development board: each set of
+settings is a line of its own, named by them, and every line is ranked.
 
 ```bash
-fidopt run <method> <dataset> --dev --set iterations=50 --machine fast
-fidopt run <method> <dataset> --dev --machine default
+fidopt run <method> <dataset> --dev
+fidopt run <method> <dataset> --dev --set iterations=50
 fidopt table <dataset> --dev
 ```
 

@@ -154,7 +154,7 @@ and says so.
 
 ## 2. The field and its convention
 
-A method returns `OUTDIR/DVF.nii.gz`: a float32 image on the fixed grid with one component per dimension (3, or 2 on a
+A method returns its field, the `DisplacementField` of its app, which the runner writes as `OUTDIR/DVF.nii.gz`: a float32 image on the fixed grid with one component per dimension (3, or 2 on a
 2D dataset), the displacement `u` in millimetres (in the dataset's unit on a 2D dataset) along the world (ITK, LPS)
 axes, such that the fixed point `x` matches `x + u(x)` in the moving image.
 `fidopt score` also reads Learn2Reg displacements (voxels along the index axes, `--voxels`).
@@ -167,13 +167,17 @@ voxels, and within `"max_side"` along any axis when its `app.json` names the lon
 A wrong sign or axis order gives a plausible wrong score, so the convention is checked for every method:
 
 - `fidopt check <method>` registers a synthetic volume shifted by a known translation, on an oblique, axis-permuted,
-  anisotropic grid, with the moving image once on the fixed grid and once on another. The field as written must
-  recover the translation within 1 mm; read with a wrong sign, component order, frame, direction or spacing, it must
-  miss it by more than 2.5 mm. A method that takes 2D is also checked on a 2D colour image, three 8-bit components a
+  anisotropic grid, with the moving image once on the fixed grid and once on another. OK: the field as written
+  recovers the translation within 1 mm and, read with a wrong sign, component order, frame, direction or spacing, it
+  misses it by more than 2.5 mm. FAILED: a wrong reading comes closer to the translation than the field as written, by
+  more than 0.5 mm. Anything else is undecided: a field that does not recover the translation says nothing of its
+  convention, and `--on` a real case decides. A method that takes 2D is also checked on a 2D colour image, three 8-bit components a
   pixel, on a grid of 0.7 by 2.5 mm whose index axes are turned by 215 degrees: the method's conversion to one value
   a pixel, where it makes one, is checked with it.
-- `fidopt check <method> --on <dataset> <case>` uses the real scorer on a corpus case: only the field as written
-  may beat the zero field. This is the check for networks trained on anatomy.
+- `fidopt check <method> --on <dataset> <case>` uses the real scorer on a corpus case. OK: the field as written beats
+  every wrong reading and the zero field, by more than 0.01 of Dice or 0.5 mm of landmark error. FAILED: a wrong
+  reading beats it by as much. Anything else is undecided: the field moved too little to tell, and another case may.
+  This is the check for networks trained on anatomy. Undecided, like FAILED, does not pass.
 
 ## 3. Scoring
 
@@ -190,7 +194,7 @@ weighted by the area of each surface element.
 | metric | definition |
 |---|---|
 | Dice | Moving labels warped by nearest neighbour, as ITK resamples: a point mapped more than half a voxel outside the moving image is background. Mean over the labels the descriptor names (`truth.labels`) present in both the fixed and the moving map, as the organisers' code scores. **A label the warp erased counts 0**, otherwise a field that loses structures would be rewarded (`labels_lost` counts them). |
-| HD95 | KonfAI's `HD95`: the larger of the two 95th percentiles of the distances between the two maps' contours (a label's voxels with a face neighbour outside it), in mm (the dataset's unit on a 2D dataset), mean over the labels the warp kept. |
+| HD95 | KonfAI's `HD95`: the larger of the two 95th percentiles of the distances between the two maps' contours (a label's voxels with a face neighbour outside it), in mm (the dataset's unit on a 2D dataset), mean over the labels the warp kept. A pair whose warp erased every label takes the distance KonfAI gives an erased label, the diagonal of the grid, as BraTS scores an empty prediction. |
 | TRE | `‖x + u(x) − y‖` in mm (the dataset's unit on a 2D dataset) over the landmark pairs `(x, y)`, with `u` read at `x` as ITK's `DisplacementFieldTransform` reads it (linear, from the voxels around `x`). Mean and 95th percentile. |
 | rTRE | The TRE over the length of the fixed image's diagonal, as ANHIR relates its landmark errors, without a unit: it compares datasets of other units and sizes. Shown, never ranked: it is the TRE again. |
 | SDlogJ | Standard deviation of `log(clip(det J + 3, 1e-9, 1e9))`, `J` the Jacobian of `x + u(x)`, 2 voxels cropped on each side (the `+ 3` is Learn2Reg's). Also inside the body and inside the fixed mask when there is one. |
@@ -411,7 +415,7 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
   notes say why when the cause is known: on pairs that come rigidly aligned, a single-modality similarity on a
   multimodal pair, a network outside its training data or a weakly regularised deformation can break what was already
   right, and a method made for one organ is below it on labels of the whole field of view.
-- **Notes** (`notes.json`, at the root of `fideus-labs/fidopt-results`) flag a result that needs a look, or remove a metric from a line when its ground
+- **Notes** (`notes.json`, at the root of `fideus-labs/fidopt-results`) flag a result that needs a look, or remove a metric from a line when its
   ground truth is the method's own output.
 - **Time is not ranked yet.** The rows come from machines that were not timing references, so times compare within
   one machine only. A timing table needs every method on one idle reference machine.

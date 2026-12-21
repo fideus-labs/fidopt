@@ -3,7 +3,7 @@
 The corpus's rules (licence, ground truth, no image twice, the split, the review) are in the `add-dataset` skill,
 `skills/add-dataset/SKILL.md`. This section is the reference for the descriptor and the commands. Read a
 published dataset of the same task first: `WAWTACE` (segmentation), `AMOS_CTCT` (registration with labels),
-`LiverDIRQA` (landmarks), `FIRE` (2D), `BraTS2021` (several MR sequences), `SynthRAD_MRCT_Syn` (synthesis).
+`LiverDIRQA` (landmarks), `COph100` (2D), `BraTS2021` (several MR sequences), `SynthRAD_MRCT_Syn` (synthesis).
 
 ## The descriptor
 
@@ -27,7 +27,7 @@ published dataset of the same task first: `WAWTACE` (segmentation), `AMOS_CTCT` 
 The `layout` names a case folder's files:
 
 - **Registration:** `fixed`, `moving`, and optionally `fixed_mask`, `moving_mask`, `fixed_labels`, `moving_labels`,
-  `fixed_landmarks`, `moving_landmarks` (see `POPI`).
+  `fixed_landmarks`, `moving_landmarks` (see `LiverDIRQA`).
 - **Segmentation** (`"task": "segmentation"`): `image`, `labels`, and optionally `mask` (given to methods) and
   `ignore` (taken out of both the ground truth and the prediction before scoring, never given to methods).
 - **Synthesis** (`"task": "synthesis"`): `image` (the source), `target` (the real image of the target modality, on the

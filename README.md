@@ -165,9 +165,6 @@ that name: a method is named as `konfai-apps` names its app.
 # fidopt brings torch with CUDA (about 6 GB); on a machine without a GPU, take the CPU build:
 #   pip install fidopt --extra-index-url https://download.pytorch.org/whl/cpu
 pip install fidopt
-# KonfAI and konfai-apps, which run every app, in their own venv (about 1.5 GB, its own torch;
-# TORCH_INDEX=https://download.pytorch.org/whl/cpu before it without a GPU)
-fidopt setup
 export FIDOPT_DATA=$PWD/corpus
 # the datasets, and a leaderboard with the published rows
 fidopt datasets --task registration

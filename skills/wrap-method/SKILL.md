@@ -21,7 +21,7 @@ You produce one folder, the app, named like the method (`ANTs_SyN`, `TotalSegmen
 | `baselines.py` | what every app shares, copied as is from `templates/baselines.py` (never edited) |
 | `Prediction.yml` | KonfAI's prediction config: `classpath: model:<Task>Net` and the method's settings |
 | `app.json` | what the app is, for people and for KonfAI's interfaces; a segmentation's `terminology` names its labels |
-| `requirements.txt` | the authors' packages, pinned |
+| `requirements.txt` | the authors' packages, pinned, one a line (no template: you write it) |
 
 The templates are under `templates/<task>/`. The published apps are the examples: for registration
 https://huggingface.co/fideus-labs/fidopt-registration (`ANTs_SyN` runs release binaries fetched by hash, `NiftyReg`

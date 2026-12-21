@@ -24,7 +24,7 @@ folder too, `hf_card.py` writes the card and the partition manifest of both corp
 built case in 3D Slicer.
 
 Before writing a dataset, read two published ones of the same task: `WAWTACE` (segmentation), `AMOS_CTCT`
-(registration with labels), `LiverDIRQA` (landmarks), `FIRE` (2D), `BraTS2021` (several MR sequences),
+(registration with labels), `LiverDIRQA` (landmarks), `COph100` (2D), `BraTS2021` (several MR sequences),
 `SynthRAD_MRCT_Syn` (synthesis), `RibSeg_Seg` (derived). `docs/add-dataset.md` lists every descriptor key.
 
 ## Rules

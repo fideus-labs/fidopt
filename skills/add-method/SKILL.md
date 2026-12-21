@@ -42,7 +42,7 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    list, a sorted glob), check it against the descriptor's `cases`, and if they cross, ask the maintainers (a
    discussion on the corpus repository) to draw the test cases from the method's test split (KvasirSEG and FCBFormer, BioSR and DFCAN). A method whose training
    covered the test cases is not run on that dataset: name it in `"trained_on"`. A corpus dataset may hold the same
-   subjects as another (its descriptor's `notes` says so): check those too. The key is required, `[]` when the
+   subjects as another (its descriptor's `shared_subjects` names them): check those too. The key is required, `[]` when the
    weights saw no test case: write it only once you have looked, and say in the pull request where you looked.
 3. **Pin everything.** A commit or a release of the code, exact package versions, weights checked by SHA-256 in the
    app. When the authors' environment no longer installs

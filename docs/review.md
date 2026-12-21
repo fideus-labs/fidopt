@@ -26,7 +26,7 @@ The dataset's page and the case's list the correction pull requests of both corp
 
 ## Review and accept one
 
-`fidopt corrections` lists the open ones with your own Hugging Face login. A pull request is a reader's data: every
+`fidopt corrections` lists the open ones; it needs no Hugging Face login. A pull request is a reader's data: every
 file of it is read at the one commit its branch points at.
 
 Accepting a correction is merging its pull request on Hugging Face and versioning the new reference in the corpus:

@@ -24,7 +24,7 @@ the board and the tool in their hands are one thing. What the app is given and w
 | `baselines.py` | for an app that calls a tool: the helpers those apps share, copied as they are from the templates |
 | `Prediction.yml` | KonfAI's prediction config: the model, the steps before and after it, the method's settings |
 | `app.json` | what the app is and how to cite it; a segmentation's `terminology` names its labels |
-| `requirements.txt` | the packages it needs, pinned |
+| `requirements.txt` | the packages it needs, pinned: konfai-apps installs them on first use into the Python fidopt runs in, never replacing its torch or KonfAI |
 | `preview.webp` | its picture, a real result on a transparent ground, as KonfAI's packaging guide describes it (with `preview_input.webp` for a registration or a synthesis): the method's card and page show it |
 
 The templates of an app that calls a tool are under `skills/wrap-method/templates/<task>/`. The published apps

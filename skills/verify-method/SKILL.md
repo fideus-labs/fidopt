@@ -21,9 +21,10 @@ as "not admitted" with the reason.
    declaration the source does not back: not admitted.
 2. **Convention.** The same command then registers a synthetic pair shifted by a known amount and reads the
    field under every wrong convention (sign, component order, RAS axes, direction, spacing): the field as written
-   must find the shift and every wrong reading must miss it. The output ends with `OK` or `FAILED`. A network
+   must find the shift and every wrong reading must miss it. The output ends with `OK`, `UNDECIDED` (the field did
+   not find the shift, so its convention is not told; only `OK` passes) or `FAILED` (a wrong reading fits better). A network
    trained on anatomy may fail on a synthetic volume: run `fidopt check <method> --on <dataset> <case>` on a case
-   of the anatomy it was trained on; the field as written must score best and beat the zero field. A segmentation
+   of the anatomy it was trained on; the field as written must beat every wrong reading and the zero field by a clear margin. A segmentation
    or a synthesis method has no synthetic pair: `--on` a real case is its check, structure by structure (it must
    produce some and beat the empty map on them), or against a constant image.
 3. **Pins.** The code runs at a pinned version (a commit, a release archive by hash, an exact package version),
