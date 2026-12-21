@@ -8,7 +8,7 @@ import json
 import re
 
 from . import corpus, published, run
-from .corpus import datasets, descriptor, folder
+from .corpus import datasets, descriptor
 
 
 OTHER = re.compile(r"""folder\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./(?!\.\.?/)([\w.-]+)/""")  # another dataset's folder a prepare.py names
@@ -60,9 +60,10 @@ def licence(name: str) -> str:
 
 def dataset(name: str) -> list[str]:
     """What is wrong with the dataset, one sentence a problem."""
-    info, here, found, known = descriptor(name), folder(name), [], set(datasets())
+    # each file it reads, fetched alone from the hub (corpus.dataset_file), not the dataset's whole folder
+    info, found, known, file = descriptor(name), [], set(datasets()), lambda relative: corpus.dataset_file(name, relative)
     registration = corpus.task(info) == "registration"
-    if not (here / "LICENSE.md").exists() or (here / "LICENSE.md").read_text() != licence(name):
+    if not file("LICENSE.md").exists() or file("LICENSE.md").read_text() != licence(name):
         found.append("its LICENSE.md is missing or not the one its descriptor writes (fidopt lint --fix)")
     if missing := ({"title", "anatomy", "modalities", "truth", "cases", "origin"} | ({"setting", "aligned"} if registration else set())) - info.keys():
         found.append(f"its descriptor lacks {', '.join(sorted(missing))}")
@@ -103,14 +104,14 @@ def dataset(name: str) -> list[str]:
             if not pairs <= set(source.get(key, [])):
                 found.append(f"its {key} are not {source_name}'s")
         return found
-    sums = here / "checksums.json"
+    sums = file("checksums.json")
     if not sums.exists() or {key.split("/")[0] for key in json.loads(sums.read_text())} != set(info.get("cases", [])):
         found.append("checksums.json does not hold its test cases")
-    if "official" in info and (not (here / "official_zero.json").exists()
-                               or set(json.loads((here / "official_zero.json").read_text())["cases"]) != set(info.get("cases", []))):
+    if "official" in info and (not file("official_zero.json").exists()
+                               or set(json.loads(file("official_zero.json").read_text())["cases"]) != set(info.get("cases", []))):
         found.append("official_zero.json does not hold its test cases")
-    script = here / info.get("source", {}).get("prepare", "prepare.py")
-    if script != here / "prepare.py" or not script.exists() or not corpus.standard_prepare(script):
+    script = file("prepare.py")
+    if info.get("source", {}).get("prepare", "prepare.py") != "prepare.py" or not script.exists() or not corpus.standard_prepare(script):
         found.append("it has no prepare.py of its own on the one interface (docs/add-dataset.md, The prepare.py interface)")
     elif absent := sorted({a or b for a, b in OTHER.findall(script.read_text())} - known - {name}):
         found.append(f"its prepare.py reads the folder of {', '.join(absent)}, which is no dataset of the corpus")
