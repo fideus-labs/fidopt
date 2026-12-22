@@ -950,8 +950,8 @@ def test_the_worker_serves_markdown_to_a_reader_that_asks_and_html_to_the_others
         assert (status, kind, allow, json.loads(body)["code"]) == (405, problem, "GET, HEAD, OPTIONS", "method_not_allowed")
     assert said["OPTIONS /api/v1/index.json"][:4] == [204, None, "GET, HEAD, OPTIONS", "*"]
     # the catalogue (RFC 9727) at its well-known address, in its own media type
-    catalog = site.api.CATALOG
-    assert f"const CATALOG = '{catalog}';" in (WEB / "worker.mjs").read_text()  # the Worker's, and the Python's, one media type
+    catalog = 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'
+    assert f"const CATALOG = '{catalog}';" in (WEB / "worker.mjs").read_text()  # the Worker's media type
     link = '</.well-known/api-catalog>; rel="api-catalog"'  # RFC 9727, section 2: on HEAD, and on GET
     assert said["GET /.well-known/api-catalog"] == [200, catalog, None, "*", '{"linkset":[]}', link]
     assert said["HEAD /.well-known/api-catalog"][:2] == [200, catalog] and said["HEAD /.well-known/api-catalog"][5] == link
@@ -1085,7 +1085,7 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
     line = {"machine": "m", "cases": 2, "of": 2, "failed": 0, "date": "2026-12-17", "notes": [], "ci": {"dice": 0.01}}
     content = {"version": "0.1.0", "generated": "2026-12-18", "tracks": {},
                "datasets": {"Lesions": {"title": "Lesions", "task": "segmentation", "description": "d", "modalities": ["ct"], "spdx": "CC-BY-4.0",
-                                        "licence": "CC BY 4.0", "admitted": True, "cases": ["a", "b"], "notes": "", "origin": "https://example.org",
+                                        "licence": "CC BY 4.0", "admitted": True, "cases": ["a", "b"], "notes": [], "origin": ["https://example.org"],
                                         "board": [{**line, "method": "me/Apps:Seg", "dice": 0.8, "rank": 1.0, "places": [1, 1]}],
                                         "prompted": {"box": [{**line, "method": "me/Apps:Prompt", "dice": 0.9, "dice_first": 0.85, "rank": 1.0, "places": [1, 1]}],
                                                      "click": [{**line, "method": "me/Apps:Prompt", "dice": 0.7, "dice_auc": 0.6}]}}},

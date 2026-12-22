@@ -301,9 +301,9 @@ def split_of(dataset: str, name: str) -> str:
     return "test" if name in descriptor(dataset)["cases"] else "development" if name in development_cases(dataset) else "train"
 
 
-def case_folder(dataset: str, name: str, split: str | None = None) -> Path:
-    """Where a case is: $FIDOPT_DATA/<dataset>/<split>/<case>, its split the one it is in unless given."""
-    return root() / dataset / (split or split_of(dataset, name)) / name
+def case_folder(dataset: str, name: str) -> Path:
+    """Where a case is: $FIDOPT_DATA/<dataset>/<split>/<case>, its split the one it is in."""
+    return root() / dataset / split_of(dataset, name) / name
 
 
 def results() -> Path:

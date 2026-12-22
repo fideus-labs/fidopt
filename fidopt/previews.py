@@ -61,16 +61,15 @@ def imaged(machine: str, method: str, dataset: str) -> set[str] | None:
     return {name.replace("__", "/") for name in names}
 
 
-def displacements(field: sitk.Image, fixed, path: Path, meta: dict, unit: str = "millimeter", side: int = 0) -> None:
+def displacements(field: sitk.Image, fixed, path: Path, meta: dict, unit: str = "millimeter") -> None:
     """fidopt's field (u_x, u_y, u_z at each point of its grid) sampled on a world-aligned isotropic grid over the box of
     ``fixed`` (anything with its size, spacing, origin and direction), as RFC-5 displacements from fixed to moving."""
     import zarr
-    get = lambda name: getattr(fixed, name.lower()) if hasattr(fixed, name.lower()) else getattr(fixed, "Get" + name)()
-    size, spacing, origin, direction = (np.array(get(name), float) for name in ("Size", "Spacing", "Origin", "Direction"))
+    size, spacing, origin, direction = (np.array(getattr(fixed, "Get" + name)(), float) for name in ("Size", "Spacing", "Origin", "Direction"))
     n = len(size)
     corners = [origin + direction.reshape(n, n) @ (np.array(c) * (size - 1) * spacing) for c in np.ndindex(*[2] * n)]
     low, high = np.min(corners, 0), np.max(corners, 0)  # the world bounding box, LPS x, y(, z)
-    step = float(max(high - low)) / ((side or (128 if n == 3 else 512)) - 1)
+    step = float(max(high - low)) / ((128 if n == 3 else 512) - 1)
     grid = sitk.Image([int(np.floor((h - l) / step)) + 1 for l, h in zip(low, high)], sitk.sitkUInt8)
     grid.SetSpacing([step] * n), grid.SetOrigin(low.tolist())
     sampled = sitk.Resample(field, grid, sitk.Transform(), sitk.sitkLinear, 0.0, sitk.sitkVectorFloat64)
