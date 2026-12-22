@@ -166,7 +166,7 @@ SCHEMAS = {
         "of": {**_nullable(_int), "description": "The cases the dataset scores."},
         "failed": {**_nullable(_int), "description": "The cases it failed."},
         "rank": {"type": ["number", "null"], "description": "The mean of its ranks on the dataset's measures; null when not ranked."},
-        "places": {"type": ["array", "null"], "items": _int, "description": "The best and worst place it could hold, ties counted."},
+        "places": {"type": ["array", "null"], "items": _int, "description": "The best and worst place it could hold: its own and those of every line the test cannot tell it from."},
         "tied": {**_bool, "description": "The test cannot tell it from the line above."},
         "tuned": {**_bool, "description": "Run with settings chosen for the task: shown, never ranked."},
         "below_zero": {**_bool, "description": "A registration whose main measure does not beat the zero field's: shown, never ranked."},

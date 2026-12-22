@@ -65,7 +65,7 @@ const MEANS = {
   sdice: "<b>Surface Dice</b>: the share of the contours' surfaces within a tolerance of each other, 1 is perfect.",
   dice_first: "<b>First Dice</b>: the Dice of a lesion's first mask, from its box or its click alone.",
   dice_auc: "<b>Dice AUC</b> and <b>SDice AUC</b>: the area under the Dice or surface Dice curve over the five corrective clicks, 4 is perfect.",
-  hd95: "<b>HD95</b>: distance between the contours' surfaces.",
+  hd95: "<b>HD95</b>: how far apart the contours are, all but the worst 5% of their points within this distance.",
   tre: "<b>TRE</b>: distance between matching landmarks.",
   rtre: "<b>rTRE</b>: the TRE over the length of the image's diagonal, to compare datasets of other sizes and units.",
   sdlogj: "<b>SDlogJ</b>: how irregular the deformation is, 0 is perfectly smooth.",
@@ -94,11 +94,8 @@ const isApart = t => APART_TRUTHS.has(TRACKS[t].truth) || !!TRACKS[t].apart;
 const BY_TRUTH = Object.keys(TRACKS).sort((a, b) => isApart(a) - isApart(b));  // those ranked apart last
 const ORDER = [...new Set(BY_TRUTH.flatMap(t => TRACKS[t].datasets))].filter(d => SETS[d]?.cases.length);
 const trackOf = dataset => Object.keys(TRACKS).find(t => TRACKS[t].datasets.includes(dataset));
-const loose = openFirst(Object.keys(SETS).filter(d => !trackOf(d)));  // the datasets no leaderboard holds
-// A task's leaderboards, those ranked apart last, and its datasets by leaderboard, those no leaderboard holds last.
+// A task's leaderboards, those ranked apart last.
 const tracksOf = task => BY_TRUTH.filter(t => taskOf(t) === task);
-const groupsByTrack = task => [...tracksOf(task).map(t => [TRACKS[t].title, TRACKS[t].datasets.filter(d => trackOf(d) === t)]),
-  ["Other datasets", loose.filter(d => SETS[d].task === task)]].filter(g => g[1].length);
 // Two boards. The official one ranks the datasets whose licence admits them, as the paid service and any public
 // release of the data do; the research one ranks every dataset of the corpus, each showing its licence. An address
 // ending in "?research" or "?official" chooses; the choice stays while one moves through the site.
@@ -149,7 +146,7 @@ const tally = facet => Object.entries(BROWSE[facet].options)
 // answers to both). A filter keeps the datasets the board in force ranks, less those whose scans another holds
 // (``copy_of`` in the descriptor).
 const FACETS = {
-  setting: {title: "Setting", options: {intra: "Intra-patient", inter: "Inter-patient"}, for: "registration",
+  setting: {title: "The two images", options: {intra: "Of one patient", inter: "Of two patients"}, for: "registration",
             of: d => SETS[d].setting ? [/^inter|atlas/.test(SETS[d].setting) ? "inter" : "intra"] : []},
   modality: {...BROWSE.modality, title: "Modalities"},
   region: BROWSE.region,

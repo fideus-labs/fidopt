@@ -89,7 +89,7 @@ const MOVING = !matchMedia("(prefers-reduced-motion: reduce)").matches, FINE = m
 const rising = MOVING && new IntersectionObserver(seen => seen.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rising.unobserve(e.target); } }), {rootMargin: "0px 0px -6% 0px"});
 if (rising) {
   document.documentElement.classList.add("reveal");
-  new MutationObserver(() => document.querySelectorAll(":is(.cards, .gallery, .steps, .glance, .methods, .figures) > :not(.in)")
+  new MutationObserver(() => document.querySelectorAll(":is(.gallery, .steps, .glance, .methods, .figures) > :not(.in)")
     .forEach((el, i) => { el.style.setProperty("--i", i % 4); rising.observe(el); })).observe(pick("page"), {childList: true});
 }
 let pointer = null, moved = null;  // the pointer on the screen, and the last move not yet read

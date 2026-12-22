@@ -283,7 +283,6 @@ td.n .d { margin-left: 6px; }
 .tasks .btn { margin-top: auto; }
 @media (max-width: 860px) { .tasks { grid-template-columns: minmax(0, 1fr); } .tasks article, .tasks article:first-child { padding: 22px 0; }
   .tasks article + article { border-left: 0; border-top: 1px solid var(--line); } }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; min-width: 0; box-shadow: var(--lift);
   transition: border-color 0.2s, transform 0.2s; }
 .card:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
@@ -302,28 +301,8 @@ td.n .d { margin-left: 6px; }
 .podium li b { font: 13px var(--mono); font-variant-numeric: tabular-nums; font-weight: 400; color: var(--muted); }
 .card footer { margin-top: auto; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; }
 
-/* what has been run: methods by datasets */
-table.matrix th, table.matrix td { padding: 0; border: 1px solid var(--line); }
-table.matrix thead th { background: var(--surface); }
-table.matrix th.grp { padding: 7px 8px; text-align: center; font: 500 11px var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink); white-space: normal; }
-table.matrix th.col { height: 148px; vertical-align: bottom; padding: 6px 0; }
-table.matrix th.col a { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); font: 11px var(--mono); letter-spacing: 0; text-transform: none; color: var(--muted); }
-table.matrix th.col a:hover { color: var(--accent); }
-table.matrix th.row { padding: 5px 10px; text-align: left; font: 500 12.5px var(--sans); letter-spacing: 0; text-transform: none; background: var(--surface); position: sticky; left: 0; z-index: 1; }
-table.matrix th.row a { color: var(--ink); }
-table.matrix td { width: 28px; min-width: 28px; height: 28px; text-align: center; font: 12px var(--mono); position: relative;
-  background: color-mix(in srgb, var(--accent) var(--s, 0%), var(--surface)); }
-table.matrix td a { display: grid; place-items: center; width: 100%; height: 100%; color: var(--ink); }
-table.matrix td a:hover { text-decoration: none; outline: 2px solid var(--ink); outline-offset: -2px; }
-table.matrix td.hi a { color: var(--accent-ink); }
-table.matrix td.part a { color: var(--warn); font-size: 10px; }
-table.matrix td.na { color: var(--faint); background: var(--raised); }
+/* a dot in a cell: some of the method's cases failed there */
 td .fail { position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--bad); }
-table.matrix tbody tr:hover td { background: color-mix(in srgb, var(--accent) var(--s, 0%), var(--surface)); }
-table.matrix tbody tr:hover td.na { background: var(--raised); }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--muted); }
-.legend span { display: inline-flex; align-items: center; gap: 7px; }
-.legend i { display: inline-grid; place-items: center; width: 20px; height: 18px; border: 1px solid var(--line); border-radius: 4px; font: 10px var(--mono); font-style: normal; color: var(--ink); background: var(--surface); }
 
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); background: var(--surface); border: 1px solid var(--line);
   border-radius: var(--radius); overflow: hidden; margin: 0; box-shadow: var(--lift); }
@@ -382,7 +361,7 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 .prose h3 { margin: 22px 0 6px; } .prose p, .prose ul { margin: 0 0 12px; max-width: none; } .prose table { font-size: 13px; }
 .prose td, .prose th { white-space: normal; vertical-align: top; } .prose .scroll { margin-bottom: 14px; }
 @media (max-width: 560px) {
-  h1 { font-size: 27px; } .cards { grid-template-columns: 1fr; } th, td { padding: 8px 9px; } td.name { white-space: normal; min-width: 118px; max-width: 150px; }
+  h1 { font-size: 27px; } th, td { padding: 8px 9px; } td.name { white-space: normal; min-width: 118px; max-width: 150px; }
 }
 
 /* tabs: the three tasks, on top of a task's page */
@@ -425,13 +404,7 @@ td.wide { white-space: normal; min-width: 240px; max-width: 380px; }
 /* the best value of a column, a dataset's card as a small table */
 td.best { color: var(--accent); font-weight: 650; }
 td.soft { color: var(--muted); }
-table.mini { font-size: 13px; }
-table.mini th { background: transparent; padding: 8px 10px 6px; }
-table.mini td { padding: 5px 10px; border-bottom: 0; }
-table.mini td.name { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
-table.mini tr.ref td { border-top: 1px dashed var(--line); background: transparent; }
 .card p.none { padding: 14px 16px; color: var(--muted); font-size: 13.5px; margin: 0; flex: 1; }
-.card table.mini { flex: none; }
 :is(table.places, table.ranking) td.name { width: 100%; }
 /* a problem's ranking: headers in words, not in capitals ("TRE mm"); the method stays in sight while the datasets scroll */
 :is(table.ranking, table.places) thead th { text-transform: none; letter-spacing: 0; font: 500 12.5px/1.3 var(--sans); color: var(--muted); }
@@ -641,10 +614,10 @@ html.reveal .band .wrap > :nth-child(2) { animation-delay: 0.08s; } html.reveal 
 html.reveal .band .wrap > :nth-child(4) { animation-delay: 0.24s; } html.reveal .band .wrap > :nth-child(5) { animation-delay: 0.32s; }
 html.reveal .window { animation: enter 1s 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes enter { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
-html.reveal :is(.cards, .gallery, .steps, .glance, .methods, .figures) > * { transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+html.reveal :is(.gallery, .steps, .glance, .methods, .figures) > * { transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
   transition-delay: calc(var(--i, 0) * 70ms); }
-html.reveal :is(.cards, .gallery, .steps, .glance, .methods, .figures) > :not(.in) { opacity: 0; transform: translateY(18px); }
-@media print { html.reveal :is(.cards, .gallery, .steps, .glance, .methods, .figures) > * { opacity: 1; transform: none; } }
+html.reveal :is(.gallery, .steps, .glance, .methods, .figures) > :not(.in) { opacity: 0; transform: translateY(18px); }
+@media print { html.reveal :is(.gallery, .steps, .glance, .methods, .figures) > * { opacity: 1; transform: none; } }
 /* a light that follows the pointer over a card, where the pointer is fine */
 @media (hover: hover) and (pointer: fine) {
   :is(.card, .shot, .method, .steps > div, .glance > div) { position: relative; }

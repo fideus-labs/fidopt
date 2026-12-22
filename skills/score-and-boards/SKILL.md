@@ -53,7 +53,7 @@ zero-field values.
 ## The boards
 
 How lines are ranked, tied, grouped in tracks and noted is PROTOCOL.md section 5. In the code, each mean's interval
-is `line["ci"]`, the paired test between two neighbours `tables.separated`, and the places a tied line could hold
+is `line["ci"]`, the paired test between two lines `tables.separated`, and the places a tied line could hold
 `line["places"]`. Never remove this to make a board look decided.
 
 ## The site

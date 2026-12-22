@@ -1,8 +1,8 @@
 """From the result rows to the boards.
 
 The rows are read through published.py. A dataset's board: one line per method and machine, the mean of each metric over the dataset's test cases with its
-95% interval. Two neighbours on a board are tied when a paired test on their cases does not tell them apart on the
-dataset's main measure (``separated``); a tied line could hold any of the places of the lines it is tied with. A case a
+95% interval. Two lines are tied when a paired test on their cases does not find the upper one better on the dataset's
+main measure (``separated``); a line could hold any of the places of the lines it is tied with. A case a
 method failed on is scored as the unregistered pair (the ``identity`` row of that case), as challenges do with a
 missing submission: dropping it would reward the failure; its SDlogJ is the line's worst, the zero field's being
 perfect. A row of another build of its case than the one its dataset records (``built``) is stale: it is left out,
@@ -183,20 +183,16 @@ def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = 
     for value in complete.values():
         if "ranks" in value:
             value["rank"] = float(np.mean(value.pop("ranks")))
-    order = sorted(lines.items(), key=lambda item: (item[1].get("rank", float("inf")), item[0][0] == "identity", item[0]))
+    worse = lambda v: -METRICS[measure][1] * v.get(measure, np.nan) if measure else 0.0  # of equal ranks, the best on the main measure first
+    order = sorted(lines.items(), key=lambda item: (item[1].get("rank", float("inf")), item[0][0] == "identity", np.nan_to_num(worse(item[1]), nan=np.inf), item[0]))
     places = [v for _, v in order if "rank" in v]
     main = next((m for m in MAIN if m in shared), None)
     for above, below in zip(places, places[1:]):
         below["tied"] = not separated(above, below, main)
-    for value in places:  # the places a line could hold: those of the lines it is tied with (equal ranks share one)
-        place = 1 + sum(other["rank"] < value["rank"] - 1e-9 for other in places)
-        value["places"] = [place, place]
-    for above, below in zip(places, places[1:]):
-        if below["tied"]:
-            below["places"][0] = above["places"][0]
-    for above, below in reversed(list(zip(places, places[1:]))):
-        if below["tied"]:
-            above["places"][1] = below["places"][1]
+    held = [1 + sum(other["rank"] < value["rank"] - 1e-9 for other in places) for value in places]  # equal ranks share one
+    for i, value in enumerate(places):  # the places a line could hold: those of every line it is not told apart from
+        alike = [held[j] for j, other in enumerate(places) if j == i or not separated(*((value, other) if i < j else (other, value)), main)]
+        value["places"] = [min(alike), max(alike)]
     return [(key, public(value)) for key, value in order]
 
 

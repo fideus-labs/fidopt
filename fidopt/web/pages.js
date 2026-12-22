@@ -56,7 +56,7 @@ const taskCard = task => { const sets = Object.keys(SETS).filter(d => SETS[d].ta
 
 // A task's page: its challenges, one dataset each, as a gallery: those a method is ranked on first, the most contested
 // ahead, each card showing its first three lines; then those waiting for a method, small; then the kinds of problem
-// whose datasets are also ranked together; what has been run is folded under. A reader ticks the challenges to rank
+// whose datasets are also ranked together. A reader ticks the challenges to rank
 // together (a bar at the bottom of the screen opens their ranking), or ranks together every one a filter leaves, while
 // they are a few.
 const TOGETHER = 40;  // the most datasets ranked together from a gallery: a ranking a column a dataset, wider is unread
@@ -100,8 +100,7 @@ function taskPage(task, name, encoded, said) {
   return banner("", `${TASKS[task]} leaderboards`, `${esc(ASKS[task])} One leaderboard a dataset.`,
       taskTabs(task, undefined, t => matching(t, {}).length))
     + `<div class="wrap">${browse("challenges", facetRows(choice, facets, link, next => matching(task, next).length, named),
-        shownLine(task, list, filtered) + gallery(task, all, words), `<p class="small">${PICTURED[task]}</p><p class="small" data-script>Tick two or more challenges to rank the methods over them together.</p>${boardLink(link(choice))}`)}`
-      + `<section>${fold("What has been run", `<p class="small">Every method on every dataset of the task, with its place in that dataset's table. A cell opens that result's images.</p>${coverageTable(task)}`)}</section></div>`
+        shownLine(task, list, filtered) + gallery(task, all, words), `<p class="small">${PICTURED[task]}</p><p class="small" data-script>Tick two or more challenges to rank the methods over them together.</p>${boardLink(link(choice))}`)}</div>`
     + tray(task);
 }
 
@@ -148,19 +147,20 @@ function gallery(task, datasets, words) {
 
 function trackPage(name) {
   enter(taskOf(name));
-  const track = TRACKS[name], task = taskOf(name), on = entered(track.datasets), kept = track.datasets.length - on.length, word = nounOf(on);
+  const track = TRACKS[name], task = taskOf(name), on = entered(track.datasets), kept = track.datasets.filter(d => !on.includes(d)), word = nounOf(on);
+  const waiting = track.datasets.filter(d => !ranked(d).length);
   const notes = [
     track.truth === "automatic" && "Nobody annotated these datasets by hand: their organ contours come from a segmentation program run on each image. A method that itself relies on that program is checked against its own view of the anatomy. These leaderboards are ranked apart for that reason.",
     track.truth === "unverified" && "Nobody says who made these annotations or how they were checked: the datasets' own records do not tell. These leaderboards are ranked apart until they do.",
     track.truth === "provider" && "These correspondences come from a transform the dataset's authors estimated, partly by hand and partly by an automatic fit, and nobody checked them afterwards. These leaderboards are ranked apart until people do.",
     track.apart && `Ranked apart: ${track.apart}.`,
-    kept && `${kept} dataset${kept > 1 ? "s" : ""} of this kind ${kept > 1 ? "are" : "is"} shown below and not ranked on the official board: a licence that does not allow a public leaderboard, or a dataset the maintainers have not accepted yet. The research board (the link under the ranking) ranks ${kept > 1 ? "them" : "it"} too.`,
+    kept.length && `Not ranked on the official board: ${series(kept.map(d => setLink(d)))}, whose licence does not allow a public leaderboard, or which the maintainers have not accepted yet. The research board (the link under the ranking) ranks ${kept.length > 1 ? "them" : "it"} too.`,
     RESEARCH && "The research board: every dataset of this kind is ranked, whatever its licence, each showing it. The official board ranks only those whose licence allows a public leaderboard.",
   ].filter(Boolean);
   return banner(`<a href="#/${task}">${TASKS[task]} leaderboards</a>`, esc(track.title), `${on.length} dataset${on.length === 1 ? "" : "s"}, ${casesOf(on)} test ${word}. A method is ranked here when it has a result on every ${word.slice(0, -1)}${on.length === 1 ? "" : " of every one of them"}.`, thumb(track.datasets.find(d => D.thumbs.includes(d))))
     + sections(`${notesBox(notes)}${track.note ? `<p class="small">${esc(track.note)}</p>` : ""}
       <section><h2>Ranking</h2>${ranking(on, trackBoard(name), trackLink(name))}</section>
-      ${track.datasets.length > 1 || kept ? scoresByDataset(track.datasets, task === "registration" ? `<p class="small">Each score is followed by its change against no registration: green when the method did better, red when it did worse.</p>` : "") : ""}`);
+      ${on.length > 1 && waiting.length ? `<p class="small">Without a ranked method yet: ${waiting.map(d => setLink(d)).join(", ")}.</p>` : ""}`);
 }
 
 const pages = {

@@ -390,11 +390,11 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
   measured on several machines is ranked once, on its complete line with the fewest failures, the latest among
   equals.
 - **Uncertainty.** A dataset has ten test cases, so many ranks are noise, and the boards say so instead of hiding it.
-  Each mean carries its 95% t interval over the cases. Two neighbouring lines are tied when a paired Wilcoxon
+  Each mean carries its 95% t interval over the cases. Two lines, neighbours or not, are tied when a paired Wilcoxon
   signed-rank test on their cases (two-sided, 5%) does not find the upper one better on the dataset's main measure
-  (the first of Dice, TRE, HD95, MAE, PSNR and SSIM it ranks); a tied line is shown with the places it could hold,
-  those of the lines it is tied with. Under six cases the test cannot reach 5%: every line is tied with its
-  neighbours. A leaderboard of several datasets shows beside each mean place the mean of those places, low and high, in the spirit of challengeR's rank ranges (Wiesenfarth et al., 2021) without
+  (the first of Dice, TRE, HD95, MAE, PSNR and SSIM it ranks); a line is shown with the places it could hold, its own
+  and those of every line it is tied with. Lines of equal rank share a place, the better on the main measure shown
+  first. Under six cases the test cannot reach 5%: every line is tied with all the others. A leaderboard of several datasets shows beside each mean place the mean of those places, low and high, in the spirit of challengeR's rank ranges (Wiesenfarth et al., 2021) without
   its bootstrap.
 - **Methods under a licence that is not open.** Every method is ranked, whatever its licence. One whose code or
   weights are under another licence than those `admitted_licences` lists in `methods/screening.json` of the apps

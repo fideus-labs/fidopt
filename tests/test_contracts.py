@@ -2079,7 +2079,7 @@ def test_a_synthesis_method_applies_from_its_source_to_its_target_only(monkeypat
     assert run.applies("any", "MRMR") and run.applies("seg", "SegMR")  # no modalities: every dataset; a set for the others
 
 
-def test_two_neighbours_a_paired_test_cannot_tell_apart_are_tied():
+def test_lines_a_paired_test_cannot_tell_apart_are_tied():
     """A line better on every case is separated from the next; two lines that trade cases are tied, and each could
     hold either of their places. The interval is the t interval of the mean."""
     rng = np.random.default_rng(0)
@@ -2090,6 +2090,14 @@ def test_two_neighbours_a_paired_test_cannot_tell_apart_are_tied():
     assert [board[(m, "x")]["places"] for m in "abc"] == [[1, 1], [2, 3], [2, 3]]
     assert sorted(board[(m, "x")]["tied"] for m in "bc") == [False, True]  # the second place is told apart from the first
     assert all("_cases" not in v for v in board.values())
+    # a tie is no chain: a is told apart from c, b from neither; b could hold any place, a and c not each other's
+    steps = np.arange(10)
+    rows = {"a": 0.80 + 0.001 * steps, "b": 0.79 + np.where(steps < 5, 0.03, -0.03), "c": 0.78 + 0.001 * steps}
+    lines = {(m, "x"): {"cases": 10, "of": 10, "failed": 0, "dice": float(v.mean()), "_cases": {"dice": dict(enumerate(v))}} for m, v in rows.items()}
+    assert [(k[0], v["places"]) for k, v in tables.ranked(lines)] == [("a", [1, 2]), ("b", [1, 3]), ("c", [2, 3])]
+    # equal mean ranks share a place, the better on the main measure first
+    lines = {(m, "x"): {"cases": 1, "of": 1, "failed": 0, "dice": d, "sdlogj": s} for m, d, s in (("a", 0.6, 0.1), ("b", 0.9, 0.2))}
+    assert [k[0] for k, _ in tables.ranked(lines)] == ["b", "a"]
 
 
 def test_a_result_image_is_the_field_as_rfc5_displacements_and_a_map_with_its_row(monkeypatch, tmp_path):

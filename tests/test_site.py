@@ -276,7 +276,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     assert '<a class="card-link" href="#/dataset/SetA">SetA</a>' in card("SetA")
     unstarred = '<button class="star" type="button" data-star="{}" aria-pressed="false" aria-label="Favorite" title="Favorite">'
     assert card("SetA").endswith(unstarred.format("SetA") + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>')
-    podium = lambda d: re.findall(r'<li><span class="pos p\d">([^<]+)</span><span class="who">([^<]+)</span><b( class="best")?>([^<]+)</b></li>', card(d))
+    podium = lambda d: re.findall(r'<li><span class="pos[^>]*>([^<]+)</span><span class="who">([^<]+)</span><b( class="best")?>([^<]+)</b></li>', card(d))
     assert f'<span class="of"><span>3 ranked</span><span>TRE mm {lower}</span></span>' in card("SetA")
     assert podium("SetA") == [("1–2", "alpha", ' class="best"', "2.00"), ("1–2", "beta", "", "2.10"), ("3", "gamma", "", "3.00")]
     assert podium("SetB")[0] == ("1–2", "pi", ' class="best"', "2.00") and "<img" not in card("SetB")
@@ -285,7 +285,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     ranked, waiting = task.split('<div class="gallery challenges waiting">')
     assert all(f'data-dataset="{d}"' in ranked for d in ("SetA", "SetB", "SetC")) and 'data-dataset="SetD"' in waiting
     assert '<li><a href="#/registration/two">Two</a><p class="answer"><b>pi</b> leads, with the best mean rank over the 2 datasets.</p></li>' in task and "Its 2 datasets ranked together" not in task
-    assert "<table" not in task.split("What has been run")[0]
+    assert "<table" not in task
     assert 'href="#/registration?research">Research board</a>' in task
     # a problem's page: its datasets ranked together
     assert "<b>pi</b> leads, with the best mean rank over the 2 datasets." in two and f"Mean rank {lower}" in two and f"TRE mm {lower}" in two
@@ -296,16 +296,16 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     board = one.split("<h2>Leaderboard</h2>")[1].split('<section id="cases">')[0]
     ordered, said, table = (board.index(s) for s in ("Ordered by the mean of each method's ranks on TRE and SDlogJ: accuracy, and a smooth deformation.",
                                                        "<b>alpha</b> leads; <b>beta</b> is tied with it: the test cannot tell them apart.", "<table"))
-    tie, other = board.index("1–2: tied, the test cannot tell these apart; each could hold any of these places."), board.index('href="#/dataset/SetA?research"')
+    tie, other = board.index("1–2: the places a method could hold. The test does not tell it from the methods there."), board.index('href="#/dataset/SetA?research"')
     assert ordered < said < table < tie < other and board.count("<table") == 1 and 'class="sortable"' in board and "The whole table" not in one
     assert board.count("<summary>How it is ranked</summary>") == 1 and "How to read this table" not in one and 'class="ranking"' not in one
     assert '<img class="face" src="thumbs/SetA.webp"' in one and f'<div class="titled"><h1>SetA</h1>{unstarred.format("SetA")}' in one  # its star beside its title
-    held = '<span class="pos p{}">{}</span><small class="ci" title="Tied with its neighbours: it could hold any of these places">{}</small>'
+    held = '<span class="pos p{}">{}</span><small class="ci" title="The test does not tell it from the methods in these places: it could hold any of them">{}</small>'
     assert held.format(1, 1, "1–2") in board and held.format(2, 2, "1–2") in board and '<span class="pos p3">3</span></td>' in board
     assert f"TRE mm {lower}" in board and f"SDlogJ {lower}" in board and board.count(">View</a>") == 4 and '<tr class="ref">' in board
     # a method's page: its place on each dataset, a tie as the places it could hold
     row = re.search(r'<tr class=""><td class="name"><a href="#/dataset/SetA">SetA</a>(.*?)</tr>', method, re.S)[1]
-    assert '<span class="pos p1">1–2</span>' in row and ">of 3<" in row and ">2.00<" in row and f"TRE mm {lower}" in row
+    assert '>1–2</span>' in row and ">of 3<" in row and ">2.00<" in row and f"TRE mm {lower}" in row
     content["thumbs"] = []  # no thumbnail: no picture, and nothing in its place
     assert 'class="face"' not in site.drawn(json.dumps(content), ["registration"])["registration"]
 
@@ -442,7 +442,7 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
     bar = every.split('<search aria-label="Filter the challenges">')[1].split("</search>")[0]
     assert every.index("<search") < every.index("Tick two or more challenges to rank the methods over them together.") < every.index('class="shot challenge"')
     assert "In blue: the contours and landmarks of the fixed image" in every  # what a card's picture shows
-    assert re.findall(r'<div class="facet"><span>([^<]+)</span>', bar) == ["Setting", "Modalities", "Region", "Annotations"] and "<details" not in bar
+    assert re.findall(r'<div class="facet"><span>([^<]+)</span>', bar) == ["The two images", "Modalities", "Region", "Annotations"] and "<details" not in bar
     assert bar.startswith('<div class="facets"><label class="facet" data-script><span>Name</span><input id="named" type="search" value=""')
     assert '<a class="chip" href="#/registration/filter/intra+all+all+all">' in bar and hidden(every) == []
     assert f"<b>{len(shown(every))}</b> challenges shown" in every and "Rank these" not in every
