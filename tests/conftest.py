@@ -40,7 +40,7 @@ def methods_in(monkeypatch, folder):
     """The apps of ``folder`` (<name>/app.json) as the benchmark's, nothing from the hub: each named by its folder, a
     name with -- an app's own (me--Apps--Reg is me/Apps:Reg)."""
     monkeypatch.setattr(run, "_apps", lambda: {corpus.unslug(p.parent.name): p for p in folder.glob("*/app.json")})
-    monkeypatch.setattr(run, "_fetched", lambda app, revision="": None)
+    monkeypatch.setattr(run, "_fetched", lambda app: None)
 
 
 def manifest(info: dict) -> dict:

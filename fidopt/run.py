@@ -85,10 +85,12 @@ def _apps() -> dict[str, Path]:
 def _apps_of(local: str | None) -> dict[str, Path]:
     from huggingface_hub import snapshot_download
     from huggingface_hub.errors import GatedRepoError, LocalEntryNotFoundError, RepositoryNotFoundError
+    from konfai_apps.app_repository import split_repo_reference  # the revision konfai-apps runs: after @, else its release's tag
     found = {}
     for repository in REPOSITORIES.values():
         try:
-            root = Path(snapshot_download(repository, allow_patterns=["apps.json", "*/app.json"]))
+            name, revision = split_repo_reference(repository)
+            root = Path(snapshot_download(name, revision=revision, allow_patterns=["apps.json", "*/app.json"]))
         except (GatedRepoError, LocalEntryNotFoundError, RepositoryNotFoundError) as error:
             print(f"fidopt: {repository} could not be read ({type(error).__name__}): its methods are left out", file=sys.stderr)
             continue
@@ -102,13 +104,17 @@ def _apps_of(local: str | None) -> dict[str, Path]:
 
 
 @functools.cache
-def _fetched(app: str, revision: str = "") -> Path | None:
-    """The app.json of an app of Hugging Face, at a revision of its repository when one is named; None when the name
-    is not an app's, or the hub holds none there."""
+def _fetched(app: str) -> Path | None:
+    """The app.json of an app of Hugging Face (``<repository>[@<revision>]:<App>``), at the revision konfai-apps runs
+    it at; None when the name is not an app's, or the hub holds none there."""
     from huggingface_hub import hf_hub_download
+    from konfai_apps.app_repository import split_repo_reference
     repository, colon, entry = app.rpartition(":")
+    if not colon:
+        return None
+    repository, revision = split_repo_reference(repository)
     try:
-        return Path(hf_hub_download(repository, f"{entry}/app.json", revision=revision or None)) if colon else None
+        return Path(hf_hub_download(repository, f"{entry}/app.json", revision=revision))
     except Exception:  # no such app, no access, offline
         return None
 
@@ -120,7 +126,7 @@ def _manifest(method: str) -> Path | None:
     local = os.environ.get("FIDOPT_APPS")
     if local and (found := Path(local) / app.rpartition(":")[2] / "app.json").exists():
         return found
-    return _apps().get(app) if not revision and app in _apps() else _fetched(app, revision)
+    return _apps().get(app) if not revision and app in _apps() else _fetched(method.partition("#")[0])
 
 
 def methods() -> list[str]:

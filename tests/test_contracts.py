@@ -1081,6 +1081,21 @@ def test_a_method_runs_as_its_app_through_the_runner_of_its_task(monkeypatch, tm
     assert run.provenance("me/Apps:Plain") == {}  # an app from a folder: its digest says what ran, not a revision of the hub
 
 
+def test_an_app_json_is_read_at_the_revision_konfai_apps_runs(monkeypatch, tmp_path):
+    """trained_on, set and the presets come from the code that runs: the app.json at the revision after @, else at
+    konfai-apps' release tag, as konfai-apps takes it (split_repo_reference)."""
+    import huggingface_hub
+    from konfai_apps import app_repository
+    asked = []
+    monkeypatch.setattr(app_repository, "split_repo_reference", lambda repo: (repo.partition("@")[0], repo.partition("@")[2] or "v9"))
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", lambda repo, revision, allow_patterns: asked.append((repo, revision)) or str(tmp_path))
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", lambda repo, file, revision: asked.append((repo, file, revision)) or str(tmp_path / file))
+    monkeypatch.delenv("FIDOPT_APPS", raising=False)
+    run._apps_of(None), run._fetched("me/Apps:A"), run._manifest("me/Apps@abc:A#p")
+    assert asked == [*((repository, "v9") for repository in run.REPOSITORIES.values()),
+                     ("me/Apps", "A/app.json", "v9"), ("me/Apps", "A/app.json", "abc")]
+
+
 def test_weights_learnt_from_data_that_is_not_open_are_shown_apart_and_never_scored_on_that_data(monkeypatch, tmp_path):
     from fidopt.corpus import restricted_licence
     assert restricted_licence({"licence": "MIT"}) is None and restricted_licence({"licence": "GPL-3.0"}) == "GPL-3.0"
