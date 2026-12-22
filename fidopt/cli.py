@@ -235,7 +235,8 @@ def arguments() -> argparse.ArgumentParser:
                    help="the development cases instead, scored apart from the benchmark's rows, then their board")
 
     setup = ("Make the environment the methods run in, apart from fidopt's (fidopt/runners/venv): torch, KonfAI and konfai-apps, "
-             "each method's own packages installed there on its first run. torch is the CPU build on a machine without an NVIDIA GPU.")
+             "each method's own packages installed there on its first run. torch is the CPU build on a machine without an NVIDIA GPU. "
+             "Run it again after upgrading fidopt.")
     commands.add_parser("setup", help=setup, description=setup)
 
     p = commands.add_parser("check", help="Check a method: its licence, the training data it declares, its field convention on a synthetic pair, or its result on a case.")
@@ -369,12 +370,13 @@ def main() -> None:
             from .corpus import warn_exposed
             warn_exposed(a.dataset)
         from .prompted import protocols
+        from .run import NothingRecorded
         stops = []
         for protocol in protocols(a.method) or [None]:  # a prompted method's, one after the other (prompted.py)
             try:  # a development run scores the method as it is now
                 run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
                     again=a.dev, protocol=protocol)
-            except SystemExit as stop:  # one that failed everywhere does not keep the next protocol from running
+            except NothingRecorded as stop:  # one that failed everywhere does not keep the next protocol from running
                 stops.append(stop)
         if stops:
             raise stops[0]

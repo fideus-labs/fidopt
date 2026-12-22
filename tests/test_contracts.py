@@ -566,10 +566,10 @@ def test_a_run_with_no_result_on_any_case_asked_for_records_nothing(tmp_path):
         rows.parent.mkdir(parents=True)
         good = [{"case": "a", "built": "b", "tre": 1.0}]
         rows.write_text(json.dumps(good))
-        with pytest.raises(SystemExit, match="failed on every case, nothing recorded: bad --gpu"):
+        with pytest.raises(run.NothingRecorded, match="failed on every case, nothing recorded: bad --gpu"):
             run.run("m", "X", ["a"], "cpu", "box", 1.0, again=True)
         ran.clear()
-        with pytest.raises(SystemExit, match="the same failure on the first three cases"):
+        with pytest.raises(run.NothingRecorded, match="the same failure on the first three cases"):
             run.run("m", "X", ["b", "c", "d", "e"], "cpu", "box", 1.0, again=True)
         assert json.loads(rows.read_text()) == good and ran == ["b", "c", "d"]
         with pytest.raises(SystemExit, match="no file of X's cases in"):
@@ -1225,6 +1225,9 @@ def test_the_ranking_is_the_mean_rank_over_the_shared_metrics():
     assert below[("demons", "m")]["rank"] == 1 and "below_zero" not in below[("demons", "m")]
     tre = dict(tables.ranked({("identity", "none"): {"cases": 2, "of": 2, "tre": 5.0}, ("a", "m"): {"cases": 2, "of": 2, "tre": 5.5}}))
     assert tre[("a", "m")]["below_zero"]  # without labels, the landmark error: lower is better
+    undefined = dict(tables.ranked({("identity", "none"): {"cases": 2, "of": 2, "dice": 0.6}, ("a", "m"): {"cases": 2, "of": 2, "dice": 0.7},
+                                    ("broken", "m"): {"cases": 2, "of": 2, "dice": float("nan"), "sdlogj": 0.01}}))
+    assert undefined[("broken", "m")]["below_zero"] and "rank" not in undefined[("broken", "m")]  # a NaN mean beats nothing
     floor = dict(tables.ranked({("identity", "none"): {"cases": 2, "of": 2, "mae": 300.0}, ("m", "x"): {"cases": 2, "of": 2, "mae": 900.0}}, zero_ranked=True))
     assert floor[("m", "x")]["rank"] == 2 and "below_zero" not in floor[("m", "x")]  # a synthesis's floor is ranked, not a bar
 

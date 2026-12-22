@@ -7,6 +7,7 @@ function placeCell(dataset, line, cls) {
   const set = SETS[dataset], lines = ranked(dataset), p = place(lines, line), key = mainMetric(dataset);
   const tip = `${title(line.method)} on ${set.title}: ${label(key, dataset)} ${shown(key, line[key])}`;
   const look = viewAttrs(dataset, firstSeen(dataset, line), line.method);  // a place opens that result's images
+  if (p == null && line.below_zero) return `<td class="${cls} part" title="${esc(tip)}: no better than no registration, not ranked; look at it"><a${look}>&lt;0</a></td>`;
   if (p == null) return `<td class="${cls} part" title="${esc(tip)}, ${line.cases} of ${noun(dataset, line.of)}: look at it"><a${look}>${line.cases}/${line.of}</a></td>`;
   const strength = lines.length > 1 ? 1 - (p - 1) / (lines.length - 1) : 1;
   return `<td class="${cls}${strength > 0.62 ? " hi" : ""}" style="--s:${(8 + 74 * strength).toFixed(0)}%" title="${esc(tip)}, place ${p} of ${lines.length}`
@@ -25,6 +26,7 @@ function scoreCell(dataset, method, top) {
   const line = lineOf(dataset, method), key = mainMetric(dataset), go = attrs({href: `#/dataset/${dataset}`});
   if (!line) return emptyCell(dataset, method, "pl");
   const tip = `${title(line.method)} on ${SETS[dataset].title}: ${label(key, dataset)} ${shown(key, line[key])}`;
+  if (line.rank == null && line.below_zero) return `<td class="pl part" title="${esc(tip)}: no better than no registration, not ranked; the dataset's whole table"><a${go}>${shown(key, line[key])}</a></td>`;
   if (line.rank == null) return `<td class="pl part" title="${esc(tip)}, ${line.cases} of ${noun(dataset, line.of)}: the dataset's whole table"><a${go}>${line.cases}/${line.of}</a></td>`;
   return `<td class="pl${isBest(top, key, line) ? " best" : ""}" title="${esc(tip)}${line.failed ? `, ${line.failed} failed` : ""}: the dataset's whole table">`
     + `<a${go}>${shown(key, line[key])}</a>${line.failed ? `<i class="fail"></i>` : ""}</td>`;
@@ -239,7 +241,8 @@ function coverageTable(task) {
     + PLACES_LEGEND;
 }
 const PLACES_LEGEND = `<div class="legend"><span><i style="background:var(--accent);color:var(--accent-ink)">1</i> place in that table, 1 is best</span>`
-  + `<span><i style="color:var(--warn)">2/10</i> cases done, not ranked yet</span><span><i>n/a</i> does not apply</span><span><i></i> not run</span>`
+  + `<span><i style="color:var(--warn)">2/10</i> cases done, not ranked yet</span><span><i style="color:var(--warn)">&lt;0</i> no better than no registration, not ranked</span>`
+  + `<span><i>n/a</i> does not apply</span><span><i></i> not run</span>`
   + `<span><i><b style="display:block;width:5px;height:5px;border-radius:50%;background:var(--bad)"></b></i> some cases failed</span></div>`;
 
 // A dataset's results: grouped by what the numbers say, no registration under them; apart, the results run with a

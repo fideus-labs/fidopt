@@ -377,6 +377,10 @@ def kill(members: list[psutil.Process]) -> None:
             member.kill()
 
 
+class NothingRecorded(SystemExit):
+    """A run with no result on any case asked for: it records nothing, and the command stops once it has said so."""
+
+
 SHARED, WAIT = -16, 1800  # the code of a run stopped because another process took its GPU; how long a run waits for it
 
 
@@ -738,7 +742,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         errors = [c.get("error") for c in costs.values()]
         if again and not source and len(errors) == 3 and None not in errors and len(set(errors)) == 1:  # a setting, say
             shutil.rmtree(kept, ignore_errors=True)
-            raise SystemExit(f"the same failure on the first three cases, stopped, nothing recorded: {errors[0]}")
+            raise NothingRecorded(f"the same failure on the first three cases, stopped, nothing recorded: {errors[0]}")
     outputs = {case: kept / case.slug / task.output for case in pending if (kept / case.slug / task.output).exists()}
     scored, record = task.evaluate(dataset, outputs, gpu) if outputs else ({}, "")
     truth_version = truth.current(descriptor(dataset))  # the truth these rows are scored against (truth.py)
@@ -770,5 +774,5 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         path.with_name(f"{path.stem}.evaluation.yml").write_text(record)
     shutil.rmtree(kept, ignore_errors=True)
     if failed:
-        raise SystemExit(f"failed on every case, nothing recorded: {mine[0]['error']}")
+        raise NothingRecorded(f"failed on every case, nothing recorded: {mine[-1]['error']}")  # this run's, the last merged
     return path

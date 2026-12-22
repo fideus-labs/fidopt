@@ -164,7 +164,8 @@ def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = 
     floor = None if zero_ranked else next((v[measure] for k, v in lines.items() if k[0] == "identity" and v["cases"] == v["of"]
                                            and measure in v), None)
     for key, value in complete.items():  # the zero field is the reference: a line has to beat it to be ranked
-        if floor is not None and key[0] != "identity" and measure in value and METRICS[measure][1] * (value[measure] - floor) <= 0:
+        if floor is not None and np.isfinite(floor) and key[0] != "identity" and measure in value \
+                and not METRICS[measure][1] * (value[measure] - floor) > 0:  # a NaN mean beats nothing
             value["below_zero"] = True
     complete = {k: v for k, v in complete.items() if (measure is None or measure in v) and not v.get("below_zero")
                 and (k[0] == "identity" or zero is None or v.get("_cases", {}).get(measure) != zero)}
@@ -344,7 +345,7 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     if any(v.get("tied") for _, v in lines):
         print("  =: not told apart from the line above")
     if any(v.get("below_zero") for _, v in lines):
-        main = next(m for m in MAIN if m in columns)
+        main = next(m for m in MAIN if m in columns and m not in info.get("unranked", ()))
         print(f"  <zero: no better than identity on {METRICS[main][0].replace('mm', unit)}: shown, not ranked")
     if any("rank" not in v and not v.get("below_zero") and m != "identity" for (m, _), v in lines):
         print("  no rank: a case missing or every case failed, settings chosen for the task, or fewer structures than another line")
