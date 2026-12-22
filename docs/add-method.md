@@ -1,5 +1,27 @@
 # Add a method
 
+## TLDR
+
+```bash
+cd /path/to/the/method
+# the Hugging Face CLI, and your account for the pull request
+curl -LsSf https://hf.co/cli/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+hf auth login
+# fidopt's skills, for your agent
+npx skills install -y fideus-labs/fidopt
+```
+
+Then start your agent there and ask:
+
+```text
+Use the add-method skill to add the method in this folder to
+fidopt. Show me the checks and the comparison with the authors'
+code before you open the pull request.
+```
+
+## What a method is
+
 A method joins as a KonfAI app: one folder that runs the method at a pinned version and writes its result in
 the benchmark's convention. The same app is what people run, from `konfai-apps`, 3D Slicer or a server, so the line on
 the board and the tool in their hands are one thing. What the app is given and what it returns is

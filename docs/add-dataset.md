@@ -1,5 +1,27 @@
 # Add a dataset
 
+## TLDR
+
+```bash
+cd /path/to/the/dataset
+# the Hugging Face CLI, and your account for the pull request
+curl -LsSf https://hf.co/cli/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+hf auth login
+# fidopt's skills, for your agent
+npx skills install -y fideus-labs/fidopt
+```
+
+Then start your agent there and ask:
+
+```text
+Use the add-dataset skill to add the dataset in this folder to
+fidopt. It comes from <its page>. Check its licence first, and
+show me the built cases before you open the pull request.
+```
+
+## What is welcome
+
 A dataset is welcome when anyone may download its images, its licence lets others use them, and people made or checked what a result is
 checked against. 2D images are taken as well as 3D ones.
 

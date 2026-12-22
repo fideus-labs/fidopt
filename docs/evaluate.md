@@ -1,5 +1,27 @@
+# Evaluate a method on fidopt
+
+## TLDR
+
+```bash
+cd /path/to/your/method
+# fidopt's skills, for your agent
+npx skills install -y fideus-labs/fidopt
+```
+
+Then start your agent there and ask:
+
+```text
+Use the evaluate-method skill to evaluate the method in this
+folder on fidopt's development cases. Choose the datasets it
+applies to, and show me where it stands next to the baselines.
+```
+
+This needs no Hugging Face account. Bringing the method to fidopt does: [Add a method](add-method.md).
+
+## The loop
+
 ```{include} ../skills/evaluate-method/SKILL.md
-:start-line: 5
+:start-after: Evaluate a method on fidopt
 :relative-docs: ../../docs/
 ```
 
