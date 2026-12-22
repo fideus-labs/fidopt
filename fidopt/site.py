@@ -180,7 +180,7 @@ def data() -> dict:
                 continue
             entry = shown_line((method, machine), line, rows, name, name, ROW)
             if "official" in info:
-                entry["official"] = tables.official(name, rows)
+                entry["official"] = tables.official(name, method, rows)
             board.append(entry)
         sets[name] = {**kept(info, "descriptor"), "task": task(info), "admitted": admitted(name),
                       "board": board, "applicable": [m for m in shown if applies(m, name) and not protocols(m)],

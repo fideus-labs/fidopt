@@ -163,7 +163,7 @@ const FACETS = {
   region: BROWSE.region,
   truth: BROWSE.truth,
 };
-const matching = (task, choice) => entered(Object.keys(SETS)).filter(d => SETS[d].task === task && !SETS[d].copy_of
+const matching = (task, choice) => entered(Object.keys(SETS)).filter(d => SETS[d].task === task && !SETS[SETS[d].copy_of]
   && Object.entries(choice).every(([f, v]) => v === "all" || FACETS[f].of(d).includes(v)));
 
 // A leaderboard of any datasets: each method's place on each, and its mean place when it has them all, as tables.track
