@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      # .fabro/workflows/ is what .fabro/sync.sh writes from the fidfab subtree, never edited by hand
+      - run: .fabro/sync.sh && git add -A .fabro && git diff --cached --exit-code
       # the environment pixi.lock holds: the versions the published rows were scored with, the package itself, node
       - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
         with:

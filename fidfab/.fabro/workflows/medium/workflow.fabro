@@ -1,0 +1,48 @@
+// fidfab: medium development implementation
+//
+// planning-with-files plan (Claude opus) → iterate with the human on
+// task_plan.md → implement the approved plan → verification pipeline →
+// PR → change summary → steward loop → history rewritten into logical commits →
+// summary brought up to date.
+digraph FidfabMedium {
+  // A failed stage ends the run (a usage limit too: fork once it is lifted); edges with
+  // condition="outcome=failed" still route the failures a component handles.
+  graph [max_node_visits=50, stall_timeout="2h", on_failure="exit", label="fidfab medium"]
+
+  start [shape=Mdiamond, label="Start"]
+  exit  [shape=Msquare,  label="Exit"]
+
+  bootstrap [import="components/bootstrap.fabro"]
+  preflight [import="components/preflight.fabro"]
+  plan      [import="components/plan-with-files.fabro"]
+  implement [label="Implement approved plan (Claude opus)", class="claude opus implement",
+             backend="acp", acp.command="fidfab-claude-acp --model opus --effort xhigh",
+             prompt="@components/prompts/implement-plan.md"]
+
+  has_changes [label="Branch has changes?", script="fidfab-diff --has-changes", output_schema="routing"]
+  coverage   [import="components/coverage.fabro"]
+  simplify   [import="components/simplify.fabro"]
+  // The Codex, Claude and CodeRabbit reviews, in that order, again while the findings of a
+  // pass changed the code (five passes at most). The graph lies beside this one: it imports
+  // components.
+  review_loop [import="review-loop.fabro"]
+  security   [import="components/security-review.fabro"]
+  personal   [import="components/personal-data-audit.fabro"]
+  ship       [import="components/commit-and-pr.fabro"]
+  // The summary of the change for its reviewers, once the pull request exists, and again
+  // when the steward's fixes and the history rewrite are through: the one component
+  // imported twice. Written anew only where the code or its base changed, else bound to
+  // the commits as they are now (components/pr-summary.fabro).
+  summary    [import="components/pr-summary.fabro"]
+  steward    [import="components/pr-steward.fabro"]
+  history    [import="components/logical-commits.fabro"]
+  resummary  [import="components/pr-summary.fabro"]
+  done       [shape=diamond, label="Done"]
+
+  start -> bootstrap -> preflight -> plan -> implement -> has_changes
+  has_changes -> coverage [label="has-changes"]
+  has_changes -> done     [label="no-changes"]
+  coverage -> simplify -> review_loop -> security -> personal -> ship -> summary -> steward
+  steward -> history -> resummary -> done
+  done -> exit
+}
