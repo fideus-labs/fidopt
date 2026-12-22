@@ -154,11 +154,6 @@ def field_from_voxels(displacement: np.ndarray, fixed: sitk.Image) -> np.ndarray
     return np.ascontiguousarray(np.moveaxis(world, -1, 0).transpose(0, *reversed(range(1, n + 1))), dtype=np.float32)
 
 
-def to_index_array(image: sitk.Image) -> np.ndarray:
-    """The image as a ``[i, j, k]`` array, the index axes in ITK's order, which the tools indexed that way read."""
-    return np.ascontiguousarray(sitk.GetArrayFromImage(image).transpose(*reversed(range(image.GetDimension()))))
-
-
 class Registration(torch.nn.Module):
     """Graph module: the pair's tensors and their geometry in, the field out, through the engine, one sample at
     a time. ``accepts_attributes = True`` opts it into the per-branch ``Attribute`` list (the convention of
