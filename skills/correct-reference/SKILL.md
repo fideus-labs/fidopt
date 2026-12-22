@@ -55,9 +55,3 @@ api.create_commit(corpus, repo_type="dataset", create_pr=True,
 
 `structure` names the structure corrected (a name of `fidopt/structures.json`), `null` for several. The dataset's page
 and the case's list the pull request from then on: open, accepted (merged) or not accepted (closed, with why).
-
-## What a maintainer does with it
-
-`fidopt corrections` lists the open ones; a maintainer reads the file as data and checks it against the case and its
-reference. Accepted, it is merged and versioned (`fidopt truth <dataset> --what "..." --correction <url>`), and the
-leaderboard moves to the new version once the rows are scored against it.

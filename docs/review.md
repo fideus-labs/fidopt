@@ -27,7 +27,7 @@ The dataset's page and the case's list the correction pull requests of both corp
 ## Review and accept one
 
 `fidopt corrections` lists the open ones; it needs no Hugging Face login. A pull request is a reader's data: every
-file of it is read at the one commit its branch points at.
+file of it is read at the one commit its branch points at, and checked against the case and its reference.
 
 Accepting a correction is merging its pull request on Hugging Face and versioning the new reference in the corpus:
 `fidopt truth DATASET --what "..." --correction URL` adds a version to the dataset's ground truth, a UUIDv7
