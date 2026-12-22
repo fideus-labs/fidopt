@@ -1,8 +1,8 @@
 """A corpus image, whatever holds it: an OME-Zarr store, as the corpus keeps its images, or a file SimpleITK reads.
 
-The corpus stores every image, mask and label map as OME-Zarr (large.py says how); a method, and the evaluation,
-are handed ordinary images. ``read`` gives a store's level 0 as the image it was written from, voxel for voxel, with
-its type, its channels and its geometry; ``write`` is its inverse; ``nifti`` gives a method the file it expects.
+The corpus stores every image, mask and label map as OME-Zarr (large.py says how). ``read`` gives a store's level 0 as
+the image it was written from, voxel for voxel, with its type, its channels and its geometry; ``write`` is its
+inverse; ``geometry`` gives the grid alone, without the voxels.
 """
 import shutil
 from pathlib import Path

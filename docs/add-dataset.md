@@ -24,6 +24,7 @@ reference for the descriptor and the commands. Read a published dataset of the s
 | `truth` | what results are checked against (below) and its `quality`: `expert`, `semi-automatic`, `automatic`, `synthetic` or `provider` |
 | `source` | `prepare` (the script) and `layout`: which file of a case folder is which image |
 | `notes` | short facts a reader needs: where the ground truth falls short, how aligned the pairs start |
+| `unofficial` | `true` while the maintainers have not accepted the dataset: it is shown tagged unofficial and ranked on the research board only. It leaves the descriptor when the pull request is merged ([Contributing](contributing.md)) |
 
 The `layout` names a case folder's files:
 
@@ -94,8 +95,8 @@ one folder a case. It fetches the cases it is given and no more, and builds any 
 descriptor's: `--count` and `--train` ask for others. A dataset that shares another's code has its own `prepare.py`,
 which runs that code on itself (found with `fidopt.corpus.folder("<name>") / "prepare.py"`). `"fetch": "RAW OUT"`,
 under the descriptor's `source`, says that the script downloads its data itself, without an account.
-`fidopt get <dataset>` then downloads, prepares and builds the dataset's development cases in one command, never a test
-case. Declare `"fetch"` once `fidopt get <dataset> && fidopt verify --dev <dataset>` passes on a clean machine.
+`fidopt get <dataset>` then downloads, prepares and builds the dataset's development cases in one command; it never
+builds a test case. Declare `"fetch"` once `fidopt get <dataset> && fidopt verify --dev <dataset>` passes on a clean machine.
 A module a script needs beyond fidopt's own dependencies goes into the `prepare` extra of `pyproject.toml`
 (`pip install 'fidopt[prepare]'`), and the script imports it only to prepare cases, so that `--pool` runs without it.
 

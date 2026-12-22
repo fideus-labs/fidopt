@@ -85,7 +85,7 @@ Not all the friction is gone: each dataset keeps its provider's licence and acce
 |---|---|---|---|
 | Registration | a fixed and a moving image, their modalities, masks | a displacement field | landmarks and labels: TRE, Dice, HD95, folding |
 | Segmentation | an image and its modality | a label map | labels drawn by people: Dice, surface distance |
-| Synthesis | an image of one modality (MR, CBCT) | the image of another (CT) | the real image: MAE, SSIM, then segmentation and dose computed on the synthetic image |
+| Synthesis | an image of one modality (MR, CBCT) | the image of another (CT) | the real image, inside the body: MAE, PSNR, SSIM; for a CT, the organs segmented on both, shown and never ranked |
 
 Segmentation and synthesis reuse the registration machinery: the same descriptors, the same run contract, the same
 boards.

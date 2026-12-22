@@ -8,8 +8,9 @@ are ranked.
 **Three tasks, test cases only.** Each dataset (`<name>/dataset.json`, in the corpus repository of its licence on
 Hugging Face: `fideus-labs/fidopt` for the open ones, `fideus-labs/fidopt-restrictive` for the non-commercial ones) is
 a list of test cases for one task: a registration pair (fixed and moving image), a segmentation image, or a synthesis
-pair (source and target). Each case has a ground truth. A dataset also names development cases for tuning, never
-scored. Training data is not part of the benchmark. CT is in Hounsfield units, masks are binary on their image's grid, and landmarks are `x,y,z` in
+pair (source and target). Each case has a ground truth. A dataset also names development cases for tuning:
+`fidopt run --dev` scores them, apart from the benchmark's rows, and no published board holds them. Training data is
+not part of the benchmark. CT is in Hounsfield units, masks are binary on their image's grid, and landmarks are `x,y,z` in
 millimetres in the world (ITK, LPS) frame.
 
 **The ground truth's versions.** A ground truth changes: a correction the corpus accepts, a dataset seeded with its leaders' results
@@ -65,8 +66,7 @@ way and paired two by two. Development checksums are recorded too (`checksums_de
 **The test ground truth.** Everything is public: the test cases and the development cases are on Hugging Face with their ground truth,
 as most providers publish theirs, and anyone can score a method on them. Where a dataset's licence forbids sharing its
 cases, they are rebuilt from the provider's download. A line on the boards is a run of the method's KonfAI app on
-the test cases by the maintainers, on a reference machine, so that every line's time and memory compare: nobody
-else's rows are published. Anyone can run and score a method on the test cases, for their own eyes. That a method never saw a test case's ground truth rests on its authors, as on
+the test cases by the maintainers, on a reference machine: nobody else's rows are published. Anyone can run and score a method on the test cases, for their own eyes. That a method never saw a test case's ground truth rests on its authors, as on
 any public dataset. Each must say what its weights saw (`"trained_on"` in its `app.json`, shown on its page): it is
 not run on those datasets, nor on any test case until it says so. `fidopt get` builds development and training cases
 only (the test cases it brings come built from the corpus repository), so that none is tuned on by accident, and an agent that follows fidopt's skills runs the test cases once, at
@@ -339,7 +339,8 @@ method, and the benchmark runs nothing else. A protocol the authors document for
 its own.
 
 **Why a port.** One contract for every method: the same inputs, a result in the same convention and on the same grid,
-read by the same scorer, with no glue of its own. One engine measures every method's time and memory, so they compare.
+read by the same scorer, with no glue of its own. One engine measures every method's time and memory, so that on one
+machine they compare.
 KonfAI streams a volume by patches within the machine's memory, so a large image fits; a gain in the engine speeds up
 every method at once; and each app runs the same from the command line, in 3D Slicer
 or in a web browser, with no environment of its own to install. Agreement with the authors' code is what makes the
@@ -420,5 +421,5 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
   right, and a method made for one organ is below it on labels of the whole field of view.
 - **Notes** (`notes.json`, at the root of `fideus-labs/fidopt-results`) flag a result that needs a look, or remove a metric from a line when its
   ground truth is the method's own output.
-- **Time is not ranked yet.** The rows come from machines that were not timing references, so times compare within
-  one machine only. A timing table needs every method on one idle reference machine.
+- **Time is not ranked.** A line's time and memory are those of the machine it ran on, which the board names: they
+  compare between lines of one machine only. A timing table would need every method on one idle reference machine.
