@@ -114,10 +114,9 @@ const MODALITY = {us: "US", mr: "MR", pet: "PET", cbct: "CBCT", ct: "CT", microc
                   fundus: "Fundus", xray: "X-ray", photo: "Photograph", shg: "SHG", brightfield: "Bright field",
                   chlorophyll: "Chlorophyll fluorescence", optical: "Optical", sar: "SAR", em: "EM", "electron microscopy": "EM",
                   histology: "Histology", microscopy: "Microscopy", dermoscopy: "Dermoscopy", endoscopy: "Endoscopy"};
-const REGION = {brain: ["head"], "head and neck": ["head"], lung: ["thorax"], heart: ["thorax"], breast: ["thorax"], abdomen: ["abdomen"],
-                "thorax, abdomen": ["thorax", "abdomen"], "whole body": ["thorax", "abdomen", "pelvis"], pelvis: ["pelvis"], prostate: ["pelvis"],
-                spine: ["spine"], knee: ["limbs"], hand: ["limbs"], tongue: ["head"], eye: ["head"], orbit: ["head"],
-                limbs: ["limbs"], cell: ["cell"]};
+// the words of an anatomy that place it in each region
+const REGION = {head: /^head|brain|cortex|tongue|eye|orbit/, thorax: /thorax|lung|heart|breast|whole body/, abdomen: /abdomen|liver|colon|whole body/,
+                pelvis: /pelvis|prostate|whole body/, spine: /spine/, limbs: /limbs|knee|hand/, cell: /^cell/};
 // The grades of what a board ranks: its labels and landmarks, not the other label sets it only shows.
 const rankedGrades = d => ["labels", "landmarks", "target"].map(k => SETS[d].truth.quality?.[k]).filter(Boolean);
 // How a dataset is found on the datasets page: every dataset of the corpus, whatever its licence, by what it is.
@@ -131,7 +130,8 @@ const BROWSE = {
                                            microct: "micro-CT", microscopy: "Microscopy", photo: "Photographs"},
              of: d => [...new Set(SETS[d].modalities.map(m => FAMILY[m]))]},
   region: {title: "Region", options: {head: "Head and neck", thorax: "Thorax", abdomen: "Abdomen", pelvis: "Pelvis", spine: "Spine", limbs: "Limbs",
-                                      cell: "Cells", other: "Other"}, of: d => REGION[SETS[d].anatomy] || ["other"]},
+                                      cell: "Cells", other: "Other"},
+           of: d => (found => found.length ? found : ["other"])(Object.keys(REGION).filter(r => REGION[r].test(SETS[d].anatomy)))},
   truth: {title: "Annotations", options: {people: "By people", program: "By a program"},
           of: d => [rankedGrades(d).every(grade => MADE.has(grade)) ? "program" : "people"]},
   licence: {title: "Licence", options: {open: "Open", restricted: "Restricted"}, of: d => [SETS[d].admitted ? "open" : "restricted"]},
