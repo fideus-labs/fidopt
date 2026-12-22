@@ -13,7 +13,7 @@ import jsonschema
 import pytest
 import referencing.jsonschema
 
-from conftest import described, hub, sample_hub
+from conftest import SAMPLE, described, hub, sample_hub
 from fidopt import published, site, tables
 from fidopt.corpus import slug
 from fidopt.site import SCRIPTS, WEB
@@ -573,16 +573,17 @@ const opened = [], asked = [];
 globalThis.HUB_MOCK = {uploadFiles: async commit => { opened.push(commit); return {pullRequestUrl: `https://huggingface.co/datasets/fideus-labs/fidopt/discussions/${opened.length}`}; }};
 vm.runInThisContext("loadHub = async () => globalThis.HUB_MOCK");
 const json = text => ({ok: true, status: 200, json: async () => JSON.parse(text)});
-const added = (path, text) => `diff --git a/${path} b/${path}\nnew file mode 100644\n--- /dev/null\n+++ b/${path}\n@@ -0,0 +1 @@\n${text.split("\n").map(l => `+${l}`).join("\n")}\n`;
-const hub = JSON.parse(process.env.FIDOPT_HUB);  // {pulls, diffs}
+const hub = JSON.parse(process.env.FIDOPT_HUB);  // {pulls, files: what each one's head holds}
 globalThis.fetch = async (address, options = {}) => {
   asked.push([String(address), options.headers?.Authorization ?? ""]);
-  const url = new URL(address, "https://fidopt.io/"), num = url.pathname.match(/discussions\/(\d+)$/)?.[1];
+  const url = new URL(address, "https://fidopt.io/"), [, num, path] = url.pathname.match(/refs%2Fpr%2F(\d+)\/(.+)$/) ?? [];
   if (url.host !== "huggingface.co") return {ok: false, status: 404};  // a static host: no votes kept
   if (!url.pathname.endsWith("/discussions") && !num) return {ok: false, status: 404};
   const repo = url.pathname.includes("/fidopt-restrictive/") ? hub.restrictive : hub;  // the corpus of each licence
   const per = hub.per ?? 50, at = per * (+url.searchParams.get("p") || 0);  // Hugging Face's pages of pull requests
-  return num ? json(JSON.stringify({diff: repo.diffs[num].map(([path, text]) => added(path, text)).join("")}))
+  if (num && url.pathname.startsWith("/datasets/")) return json(Object.fromEntries(repo.files[num])[path]);
+  const under = num && repo.files[num].filter(([file]) => file.startsWith(`${path}/`));
+  return under ? (under.length ? json(JSON.stringify(under.map(([file]) => ({type: "file", path: file})))) : {ok: false, status: 404})
     : json(JSON.stringify({discussions: repo.pulls.slice(at, at + per), count: repo.pulls.length, start: at}));
 };
 const bytes = async commit => ({...commit, files: await Promise.all(commit.files.map(async f => ({path: f.path, bytes: [...new Uint8Array(await f.content.arrayBuffer())]})))});
@@ -611,7 +612,7 @@ const bytes = async commit => ({...commit, files: await Promise.all(commit.files
 
 
 def correction_pr(num: int, status: str, by: str, dataset: str, case: str, note: str) -> tuple[dict, list]:
-    """A pull request as Hugging Face lists it, and its diff's files: a correction.json under corrections/."""
+    """A pull request as Hugging Face lists it, and its files: a correction.json under corrections/."""
     folder = f"corrections/{dataset}/{case}/20261120T100000-{by}"
     return ({"num": num, "status": status, "author": {"name": by}, "createdAt": "2026-11-20T10:00:00.000Z", "title": f"Correct the reference of {dataset}, case {case}", "isPullRequest": True},
             [[f"{folder}/correction.json", json.dumps({"dataset": dataset, "case": case, "what": "labels", "note": note, "by": "someone else", "files": ["labels.nii.gz"]}, indent=1)],
@@ -624,13 +625,13 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     (open, accepted once merged, not accepted once closed), every page of them, under their Hugging Face authors; one
     that corrects nothing is not listed, and pull requests that cannot be read are said to be so.
     By hand, the reader is told the exact name to give their file, the one correction.json lists."""
-    pulls, diffs = zip(*[correction_pr(9, "merged", "jdoe", "Set", "c1", "the <b>liver</b>"), correction_pr(8, "open", "ann", "Set", "c2", "too short"),
+    pulls, files = zip(*[correction_pr(9, "merged", "jdoe", "Set", "c1", "the <b>liver</b>"), correction_pr(8, "open", "ann", "Set", "c2", "too short"),
                          correction_pr(7, "closed", "jdoe", "Other", "c9", "off")])
-    restricted, restricted_diff = correction_pr(5, "open", "kim", "Closed", "c3", "the cyst")
+    restricted, restricted_files = correction_pr(5, "open", "kim", "Closed", "c3", "the cyst")
     hub = {"pulls": [*pulls, {"num": 6, "status": "open", "author": {"name": "corpus"}, "createdAt": "2026-11-19T00:00:00Z", "title": "Add a dataset", "isPullRequest": True}],
-           "diffs": {**{str(p["num"]): d for p, d in zip(pulls, diffs)}, "6": [["Set/test/c1/image.ome.zarr/zarr.json", "{}"]]},
+           "files": {**{str(p["num"]): f for p, f in zip(pulls, files)}, "9": [*files[0], *files[2]], "6": [["Set/test/c1/image.ome.zarr/zarr.json", "{}"]]},
            "per": 2,  # two pages of two
-           "restrictive": {"pulls": [restricted], "diffs": {"5": restricted_diff}}}
+           "restrictive": {"pulls": [restricted], "files": {"5": restricted_files}}}
     (tmp_path / "data.json").write_text(drawn_data)
     monkeypatch.setenv("FIDOPT_HUB", json.dumps(hub))
     done = subprocess.run(["node", "-e", BROWSER, "--", str(tmp_path / "data.json"), *(str(WEB / n) for n in SCRIPTS if n != "app.js")], capture_output=True, text=True)
@@ -657,7 +658,8 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     assert [p.rsplit("/", 1)[1] for p in paths] == ["correction.json", "labels.nii.gz"] and paths[0].startswith("corrections/Set/c2/")
     assert json.loads(bytes(upload["files"][0]["bytes"]))["what"] == "labels" and bytes(upload["files"][1]["bytes"]) == b"nifti"
     assert seen["urls"][:2] == ["https://huggingface.co/datasets/fideus-labs/fidopt/discussions/1", "https://huggingface.co/datasets/fideus-labs/fidopt/discussions/2"]
-    # the corpus's correction pull requests, each where its path puts it and under its Hugging Face author
+    # the corpus's correction pull requests, each where its path puts it and under its Hugging Face author; one that also
+    # holds what was merged before it (9, with 7's) takes none of it
     assert [(c["pr"], c["dataset"], c["slug"], c["status"], c["by"]) for c in seen["list"]] == [
         (9, "Set", "c1", "merged", "jdoe"), (8, "Set", "c2", "open", "ann"), (7, "Other", "c9", "closed", "jdoe"), (5, "Closed", "c3", "open", "kim")]
     assert seen["list"][-1]["url"] == "https://huggingface.co/datasets/fideus-labs/fidopt-restrictive/discussions/5"
@@ -874,6 +876,22 @@ def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     assert "not declared" in pages["method/me--Apps--Seg"]
     two = pages["method/me--Apps--Two"]  # the app's own, then the preset that says another
     assert "no test case of the corpus" in two and "b: saw" in two and "a: " not in two and "not declared" not in two
+
+
+def test_a_page_says_what_its_app_needs_and_which_starts_were_redone(monkeypatch, tmp_path):
+    """A method's page shows its app's own description, without its markup; a dataset's, how many of its test pairs start
+    from an alignment redone with the ground truth."""
+    sample_hub(monkeypatch, tmp_path)
+    hub(monkeypatch, tmp_path, {"RegOpen": {**SAMPLE["datasets"]["RegOpen"], "aligned": False}},
+        {"me/Apps:Reg": {**SAMPLE["methods"]["me/Apps:Reg"], "about": "Needs <b>make</b><br>to run."}})
+    checked = tmp_path / "checked.json"
+    checked.write_text(json.dumps({"c1": {"correction": "translation"}, "c2": {}, "d1": {"correction": "translation"}}))
+    read = tables.dataset_file
+    monkeypatch.setattr(tables, "dataset_file", lambda name, file: checked if (name, file) == ("RegOpen", "alignment/checked.json") else read(name, file))
+    monkeypatch.setattr(site, "fidlab", lambda: [])
+    pages = site.drawn(json.dumps(site.data()), ["method/me--Apps--Reg", "dataset/RegOpen"])
+    assert "Needs make to run." in pages["method/me--Apps--Reg"]
+    assert "; 1 of 2 redone from the ground truth" in pages["dataset/RegOpen"]
 
 
 def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypatch, tmp_path):
@@ -1123,14 +1141,3 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
     for path, body in files.items():
         errors = list(jsonschema.Draft202012Validator(_schema_of(spec, path), registry=registry).iter_errors(body))
         assert not errors, (path, errors[0].message)
-
-
-def test_a_method_s_page_says_how_many_times_faster_and_lighter_its_app_is_than_its_authors_code(drawn_data):
-    """against_authors in an app.json: each measure's ratio, better or worse, a missing one left out, and nothing at all without it."""
-    measured = {"machine": "RTX 3080", "cases": 5, "authors": {"seconds": 40, "ram_mb": 9000, "vram_mb": 2000},
-                "app": {"seconds": 10, "ram_mb": 3000, "vram_mb": 4000}}
-    lacking = {**measured, "app": {"seconds": 10, "vram_mb": 4000}}
-    whole, partial, none = value(drawn_data, json.dumps([{"against_authors": measured}, {"against_authors": lacking}, {}]) + ".map(e => portGain(e))")
-    assert whole == ('4.0× faster (40 s → 10 s a case) · 3.0× less RAM (8.8 GB → 2.9 GB) · 2.0× more VRAM (2.0 GB → 3.9 GB)'
-                     ' <span class="dim">(on RTX 3080, 5 cases)</span>')
-    assert partial.startswith("4.0× faster (40 s → 10 s a case) · 2.0× more VRAM") and none == ""

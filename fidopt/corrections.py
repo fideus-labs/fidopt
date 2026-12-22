@@ -33,8 +33,12 @@ def _pulls(repository: str):
 
 
 def _diff(repository: str, number: int) -> str:
-    from huggingface_hub import HfApi
-    return HfApi().get_discussion_details(repository, number, repo_type="dataset").diff or ""
+    """What a pull request changes: a file beside it, which its details in the API do not hold."""
+    from huggingface_hub import constants, get_session
+    from huggingface_hub.utils import build_hf_headers
+    reply = get_session().get(f"{constants.ENDPOINT}/datasets/{repository}/discussions/{number}/files.diff", headers=build_hf_headers(), timeout=60)
+    reply.raise_for_status()
+    return reply.text
 
 
 def folders(diff: str) -> list[str]:
