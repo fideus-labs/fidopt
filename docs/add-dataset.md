@@ -1,25 +1,81 @@
 # Add a dataset
 
-The corpus's rules are in [the protocol](protocol.md), section 1, and in the `add-dataset` skill,
-`skills/add-dataset/SKILL.md` (licence, ground truth, no image twice, the split, the review). This section is the
-reference for the descriptor and the commands. Read a published dataset of the same task first: `WAWTACE`
-(segmentation), `AMOS_CTCT` (registration with labels), `LiverDIRQA` (landmarks), `COph100` (2D), `BraTS2021`
-(several MR sequences), `SynthRAD_MRCT_Syn` (synthesis), `RibSeg_Seg` (derived).
+A dataset is welcome when anyone may download its images, its licence lets others use them, and people made or checked what a result is
+checked against. 2D images are taken as well as 3D ones.
+
+## The order
+
+1. **See that it is not there yet**, under another name or in a larger collection: search
+   [the datasets](https://fidopt.io/#/datasets), and the lists of those already looked at, `screening*.json` at the root of
+   [fideus-labs/fidopt](https://huggingface.co/datasets/fideus-labs/fidopt/tree/main), with the reason when one was
+   left out.
+2. **Read its licence**, on the images and on the annotations. No account, no form to sign: if it needs one, stop there.
+3. **Read a published dataset like it**: `BUSBRA` (2D segmentation), `WAWTACE` (3D segmentation), `AMOS_CTCT`
+   (registration with labels), `LiverDIRQA` (landmarks), `COph100` (2D registration), `BraTS2021` (several MR
+   sequences), `SynthRAD_MRCT_Syn` (synthesis), `RibSeg_Seg` (made from another dataset). Each is a folder on Hugging Face.
+4. **Write its folder** on your machine, `<name>/dataset.json` and `<name>/prepare.py`, and set `FIDOPT_DATASETS` to
+   the folder that holds it ([below](#the-descriptor)).
+5. **Draw** the test and development cases, **build** them and **verify** them ([Build](#build)).
+6. **Look at them.** Three test cases at least: the annotations on the right image, left and right where they should be, the values in
+   the stated unit. `fidopt site OUT`, from a clone of fidopt, draws the dataset's page as fidopt.io would.
+7. **Measure where a result starts**: `fidopt run identity <name>` for a registration or a synthesis; for a segmentation, a
+   published method that writes one of its structures, when there is one.
+8. **Lint** until it says "nothing to fix", then **send** it as a pull request on Hugging Face, with a free account
+   ([On Hugging Face](#on-hugging-face)). The maintainers check it, then accept it: [Contributing](contributing.md).
+
+The rules behind each step are in [the protocol](protocol.md), section 1, and an agent can do the work with the
+`add-dataset` [skill](skills.md).
 
 ## The descriptor
 
-`<name>/dataset.json`, in the corpus repository of the dataset's licence on Hugging Face (below):
+`<name>/dataset.json`. The name is the dataset's own, short, letters and digits (`BUSBRA`); a dataset made from another
+adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
+
+```json
+{
+  "title": "BUS-BRA, breast ultrasound tumours outlined by hand",
+  "description": "A 2D breast ultrasound image of a biopsy-proven tumour, outlined by hand: one image a patient.",
+  "task": "segmentation",
+  "anatomy": "breast",
+  "modalities": ["us"],
+  "dimension": 2,
+  "unit": "px",
+  "origin": ["https://zenodo.org/records/8231412", "https://doi.org/10.1002/mp.16812"],
+  "access": "open",
+  "licence": "CC BY 4.0 (the Zenodo record)",
+  "spdx": "CC-BY-4.0",
+  "use": "open",
+  "credit": "Gómez-Flores et al., BUS-BRA, Medical Physics 2024",
+  "split": "30 test patients drawn with seed 2026 among the 1,064, and 30 development patients.",
+  "draw": {"seed": 2026, "count": 30},
+  "truth": {
+    "labels": {"1": "breast_tumour"},
+    "labels_about": "the tumour outlined by hand by a senior ultrasonographer",
+    "tolerance_mm": 2,
+    "quality": {"labels": "expert"}
+  },
+  "source": {"prepare": "prepare.py", "layout": {"image": "image.nii.gz", "labels": "labels.nii.gz"}},
+  "notes": ["Patients. One image a patient, its first view."],
+  "tracks": {"seg-breast-tumour-us-2d": {"title": "Breast tumours on ultrasound, 2D segmentation", "task": "segmentation"}},
+  "unofficial": true
+}
+```
+
+`fidopt draw` adds `cases` and `development`.
 
 | Key | What it holds |
 |---|---|
 | `title`, `description` | the dataset's name, and one sentence on what a case is |
 | `task` | `registration` (the default), `segmentation` or `synthesis` |
 | `modalities`, `anatomy` | `["ct", "ct"]`, `"lung"`; for synthesis, the source then the target |
+| `setting` | for a registration: `same patient`, `inter-patient`, `atlas to subject` |
 | `origin` | the dataset's own pages, papers and code |
+| `access` | `open`: anyone downloads it, without an account |
 | `licence`, `spdx`, `use` | the licence in words, as an SPDX expression, and `open`, `non-commercial` or `ask` |
+| `licence_note` | what the statements of terms say, where they differ or leave a doubt |
 | `credit` | the creators and the citation the provider asks for, as its LICENSE.md gives them (an attribution licence asks it) |
 | `cases`, `development` | the test and development case names |
-| `draw` | how they were drawn: `seed`, `count`, `strata`, `held_out` (cases left out of the pool), and `name` when the draw was made under another dataset name |
+| `draw` | how they were drawn: `seed`, `count` (a tenth of the subjects, rounded, 10 to 30), `strata`, `held_out` (the names left out of the pool, the reason in `split`), and `name` when the draw was made under another dataset name |
 | `split` | two or three sentences on how the cases were chosen |
 | `truth` | what results are checked against (below) and its `quality`: `expert`, `semi-automatic`, `automatic`, `synthetic` or `provider` |
 | `source` | `prepare` (the script) and `layout`: which file of a case folder is which image |
@@ -39,8 +95,9 @@ The `truth`:
 
 - `labels`: label values to names, `{"1": "spleen", "2": "kidney_right"}`, with the names of
   `fidopt/structures.json` (TotalSegmentator's spelling where it has the structure). `labels_about` says in one
-  sentence where they come from. Each structure is scored by name; the surface Dice uses `tolerance_mm`, one number or
-  one a structure (1 mm by default).
+  sentence where they come from. Each structure is scored by name. `tolerance_mm`, one number or one a structure (1 mm
+  by default), is how far a contour may be and still count in the surface Dice: what two people who outline the
+  structure differ by, when a paper says it; in pixels where the unit is `px`.
 - `landmarks`: what the points are. Landmark files are CSV in world coordinates (`x,y` in 2D).
 - `target` (synthesis): what the target image is. `dynamic_range` sets the PSNR and SSIM range (CT's 4095 by
   default). `"geometry": true` on a CT target also reports TotalSegmentator's organs on the synthetic and real images,
@@ -67,6 +124,15 @@ Optional keys:
   intensities directly are not run on them.
 - **2D images:** `"dimension": 2` and `"unit"`, the unit of the provider's pixel size (`"µm"`, `"m"`), or `"px"`
   when it gives none. Images stay as delivered, colour included.
+- **Subjects shared with another dataset:** `"shared_subjects"`: `"datasets"`, those that hold the same subjects under the
+  same case names (each names the other), and `"cases"`, a case and the test case it shares a subject with
+  (`{"p7": "OtherSet/p7"}`). The same images as another dataset's: `"copy_of"`, its name, and a track ranks one of the
+  two.
+- **Measures shown and not ranked:** `"unranked": ["hd95"]`.
+- **A known deformation** applied to the moving image: `"warp"` ([the protocol](protocol.md)).
+- **Development cases taken from elsewhere:** `"development_source"` (below, "Build").
+- **For the maintainers:** `"official"`, a challenge's own way to score; `"showcase"`, a place among the home page's pictures;
+  `"other_tasks"`, what else its images could serve.
 - **Images too large for memory** (whole slides, light-sheet volumes): `"large": true`. They are built block by
   block from a MetaImage, an uncompressed NIfTI or an OME-Zarr store, their axes the world axes.
 
@@ -88,7 +154,8 @@ python prepare.py --pool OUT
 ```
 
 `RAW` is a folder the script keeps what it downloads in, and reads what a provider only gives by hand; `OUT` receives
-one folder a case. It fetches the cases it is given and no more, and builds any case its pool lists, not only the
+one folder a case. It reads its sources through `fidopt.fetch` (`from fidopt.fetch import open_zip`: a zip or a tar at an address, of which
+only the files asked for are downloaded; TCIA series; Imaging Data Commons files). It fetches the cases it is given and no more, and builds any case its pool lists, not only the
 descriptor's: `--count` and `--train` ask for others. A dataset that shares another's code has its own `prepare.py`,
 which runs that code on itself (found with `fidopt.corpus.folder("<name>") / "prepare.py"`). `"fetch": "RAW OUT"`,
 under the descriptor's `source`, says that the script downloads its data itself, without an account.
@@ -176,8 +243,14 @@ uploaded. At the root of each repository are its card and `partitions.json`, wri
 root of `fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`). fidopt reads the
 descriptors from there, without the cases, and `fidopt get` the built cases.
 
-To propose a dataset, open a pull request on the corpus repository of its licence, never on this repository: its
-folder, with the built cases copied into it as `test/` and `development/`, sent by
-`hf upload fideus-labs/fidopt /path/to/<name> <name> --repo-type dataset --create-pr` (or `huggingface_hub`'s
-`create_pr=True`), to `fideus-labs/fidopt-restrictive` for a non-commercial dataset. From there it goes through three
-stages, brought, checked and accepted, as [Contributing](contributing.md) says.
+A dataset is proposed as a pull request on the corpus repository of its licence, never on this repository. Copy the built
+cases into its folder as `test/` and `development/`, then, with a free Hugging Face account:
+
+```bash
+hf auth login
+# fideus-labs/fidopt-restrictive for a non-commercial dataset
+hf upload fideus-labs/fidopt /path/to/<name> <name> --repo-type dataset --create-pr --commit-message "Add <name>"
+```
+
+The description says what the dataset is, who made its ground truth and how, its licence, and the track it joins. From
+there it goes through three stages, brought, checked and accepted, as [Contributing](contributing.md) says.

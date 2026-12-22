@@ -1,33 +1,81 @@
 # Correct a reference
 
-A low score has two possible causes: the method's result is wrong, or the reference it is checked against is. The
-correction of a reference is a pull request on the corpus repository of the dataset's licence on Hugging Face, `fideus-labs/fidopt`
-or, for a dataset under non-commercial terms, `fideus-labs/fidopt-restrictive`, opened by the reader under their own
-Hugging Face account. It is a file the reader made in their own tool, sent from the ground truth at the bottom of the
-dataset's page, the case chosen there.
+A low score has two possible causes: the method's result is wrong, or the reference it is checked against (the ground
+truth) is. If you find a wrong reference, send a corrected one, or only say what is wrong.
 
-## Send one
+## From the site
 
-The page signs the reader in with Hugging Face in the browser (OAuth with PKCE, the app whose client id
-`FIDOPT_HF_CLIENT_ID` gives the site's build; its token stays in the tab and goes to huggingface.co alone) and opens
-one commit as a pull request, never on `main`. A build without a client id says what to upload, under which name, and
-where, for the reader to open the pull request on Hugging Face.
+1. **Open the case.** At the bottom of the dataset's page, *Correct a case*; or, in the viewer, *Correct it* under the images.
+2. **Take its files.** The buttons give the image and its reference as `.nii.gz`, landmarks as `.csv`.
+3. **Correct the file** in the tool you like. Change only what is wrong: every other voxel or point stays as it is.
+4. **Choose the corrected file.** The page checks it before anything is sent, and says what it changes, structure by structure.
+5. **Say what is wrong, and where**, then send. It becomes a pull request on Hugging Face under your own account (free).
+   Where the page cannot sign you in, it gives the three steps to open it there.
 
-The commit adds `corrections/<dataset>/<case>/<id>/`:
+No corrected file? The last link of the form opens a discussion where you say what is wrong.
 
-- `correction.json`: the dataset, the case, what is corrected (`labels`, for one), the reader's note and
-  Hugging Face name, the files beside it;
-- the correction: the file as sent.
+The maintainers answer on Hugging Face, which e-mails you. No score changes before they accept the correction.
 
-The dataset's page and the case's list the correction pull requests of both corpus repositories: open, accepted
-(merged) or not accepted (closed).
+## What the file must be
 
-## Review and accept one
+| Task | What you send |
+|---|---|
+| Segmentation | `labels`: the label map, on the grid of the one it replaces, in the dataset's label ids |
+| Registration | `landmarks`: the two files `fixed_landmarks.csv` and `moving_landmarks.csv`, one row a point, the same point on the same row of both; `x,y,z` (`x,y` in 2D), no header, in millimetres (or the dataset's unit), in LPS, as ITK writes them. Or `fixed_labels` or `moving_labels`: the label map of that image, on its grid |
+| Synthesis | `mask`: where the target must not be scored (the body changed between the two acquisitions, or the target is off the source). Or `target`: the target registered again to the source, on its grid |
 
-`fidopt corrections` lists the open ones; it needs no Hugging Face login. A pull request is a reader's data: every
-file of it is read at the one commit its branch points at, and checked against the case and its reference.
+In **3D Slicer**, load the label map as a segmentation and export it with the image as its reference volume. When a segment
+is deleted, Slicer numbers the others again: if the page says that a structure you did not touch has changed, this is why.
+Slicer shows points in RAS; export them in LPS.
 
-Accepting a correction is merging its pull request on Hugging Face and versioning the new reference in the corpus:
-`fidopt truth DATASET --what "..." --correction URL` adds a version to the dataset's ground truth, a UUIDv7. [The
-protocol](protocol.md) says what follows for the rows and the leaderboard ("The ground truth's versions", and
-"Leaderboards").
+A dataset made from another one (the organs of a registration pair, for one) shares its reference: the form names the
+datasets a correction counts for.
+
+## From Python
+
+For an image too large for a browser, or many cases. A test case comes with `fidopt get <dataset> --test`; its files are OME-Zarr stores:
+
+```python
+import SimpleITK as sitk
+from fidopt import store
+from fidopt.corpus import cases
+
+case = cases("AMOS_CTCT_Seg", ["pair_0192_0193/fixed"])[0]
+sitk.WriteImage(store.read(case.image), "image.nii.gz")
+sitk.WriteImage(store.read(case.truth_labels), "labels.nii.gz")
+```
+
+The `correct-reference` [skill](skills.md) has the script that opens the pull request.
+
+## What the pull request holds
+
+One folder, `corrections/<dataset>/<case>/<id>/`: the corrected file or files as sent, and `correction.json`:
+
+| Key | What it says |
+|---|---|
+| `dataset`, `case` | the case corrected |
+| `what` | what is corrected: a name of the table above |
+| `replaces` | the corpus's file it corrects, when the site sends it |
+| `note` | what is wrong, in the reader's words |
+| `by` | the reader's Hugging Face name |
+| `files` | the files beside it |
+
+It goes to the corpus repository of the dataset's licence, `fideus-labs/fidopt` or `fideus-labs/fidopt-restrictive`,
+never on `main`. The dataset's page lists it: open, accepted (merged) or not accepted (closed).
+
+## For the maintainers: accept one
+
+`fidopt corrections` lists the open ones, without a Hugging Face login. A pull request is a reader's data: read every file at
+the commit its branch points at, and check it against the case and its reference before using it.
+
+To accept it, merge the pull request, put the corrected file in the case and version the reference:
+
+```bash
+# once, for a reference that has no version yet: its state before the correction
+fidopt truth <dataset> --what "as released"
+# then the correction it takes
+fidopt truth <dataset> --what "the stomach of pair_0192_0193" --correction <address of the pull request>
+```
+
+Do the same for each dataset that shares the file. [The protocol](protocol.md) says what follows for the rows and the
+leaderboard ("The ground truth's versions", and "Leaderboards"). A correction not accepted is closed with the reason.

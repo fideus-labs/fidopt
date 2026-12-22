@@ -47,15 +47,10 @@ What an app is given and what it returns, task by task, is `docs/contract.md`: r
    segmentation lists every label it writes in `terminology`. Write `requirements.txt` from
    `templates/requirements.txt`: the authors' packages at the versions the pin needs, plus `SimpleITK`.
 6. **Bundle it** with KonfAI's command, never by hand: it validates `app.json` and records the files (while you change
-   the app, `FIDOPT_APPS` may name its source folder: `docs/environment.md`).
-   ```
-   konfai-apps bundle <App> --out /path/to/apps --app-json app.json --config Prediction.yml \
-     --requirements requirements.txt --support-root . --support-file model.py=model.py \
-     --support-file baselines.py=baselines.py
-   ```
-   Keep the source files apart from `--out`. `--support-file model.py=model.py`, not `--model-py`, which renames it
-   `Model.py` while the config says `classpath: model:<Task>Net`. No `--checkpoint`: a wrapped app has no weights
-   (`"models": []`).
+   the app, `FIDOPT_APPS` may name its source folder: `docs/environment.md`). The command is in `docs/add-method.md`,
+   "Propose it". Keep the source files apart from `--out`. Pass `--support-file model.py=model.py`, not `--model-py`,
+   which renames it `Model.py` while the config says `classpath: model:<Task>Net`. No `--checkpoint`: a wrapped app
+   has no weights (`"models": []`).
 7. **Run it** on a real case:
    `konfai-apps infer /path/to/apps/<App> -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0` (registration), or
    `konfai-apps infer /path/to/apps/<App> -i image.nii.gz -o out --gpu 0` (omit `--gpu` for a CPU tool); the result

@@ -12,26 +12,22 @@ Hugging Face, opened under your own account; what happens to it is in
 
 ## 1. Find what is wrong
 
-Read the case with its reference: `fidopt get <dataset>` builds the development cases with their truth; a test case's
-files are in the dataset's `test/` folder of the corpus. Name the case, the structure, and what is wrong with it, in
-one sentence a reader can check on the image.
+Read the case with its reference: `fidopt get <dataset>` brings the development cases, `fidopt get <dataset> --test` the
+test cases. Name the case, the structure, and what is wrong with it, in one sentence a reader can check on the image.
 
 ## 2. Make the corrected file
 
-What can be sent depends on the task:
-
-| Task | The corrected file |
-|---|---|
-| segmentation | `labels`: the label map, on the image's grid, in the dataset's label ids (`truth.labels` of its descriptor), `.nii.gz` or a zipped Zarr store |
-| registration | `landmarks`: one row a point, x,y,z in millimetres for a 3D dataset, x,y in the dataset's unit for a 2D one, the fixed and the moving image's files zipped together; or `labels`: the label map of the fixed or the moving image, on that image's grid |
-| synthesis | `mask`: where the target must not be scored (the body changed between the two acquisitions, or the target is off the source); or `target`: the target registered again to the source, on the source's grid |
-
-Change only what is wrong: every other voxel or point stays as it is. Make it in any tool (3D Slicer, ITK-SNAP, code).
+What each task takes, and how to write the case's files as `.nii.gz`: "What the file must be" and "From Python" of
+[Correct a reference](https://docs.fidopt.io/review). The label ids are `fidopt.corpus.descriptor("<dataset>")["truth"]["labels"]`: a
+dataset made from another one (`from`) has them in its source's `dataset.json`. Change only what is wrong, then hold the
+file against the one it replaces before you send it: the same size, spacing, origin and direction, the same label
+ids, and no voxel changed outside the structure you name.
 
 ## 3. Open the pull request
 
 One commit, as a pull request, never on `main`, that adds `corrections/<dataset>/<case>/<id>/`: the case's name with
-`/` written `__`, the id the UTC time `YYYYMMDDHHMMSS` and your Hugging Face name.
+`/` written `__`, the id the UTC time `YYYYMMDDHHMMSS` and your Hugging Face name. `what` is a name of the page's table;
+landmarks go as their two files.
 
 ```python
 import json, time
@@ -40,14 +36,14 @@ from fidopt.corpus import corpus_of, descriptor
 
 api = HfApi()  # HF_TOKEN: your account
 by = api.whoami()["name"]
-dataset, case, what, file = "<dataset>", "<case>", "labels", "corrected.nii.gz"
+dataset, case, what, files = "<dataset>", "<case>", "labels", ["corrected.nii.gz"]
 corpus = corpus_of(descriptor(dataset)["use"])  # the corpus repository of the dataset's licence
 folder = f"corrections/{dataset}/{case.replace('/', '__')}/{time.strftime('%Y%m%d%H%M%S', time.gmtime())}-{by}"
 said = {"dataset": dataset, "case": case, "what": what,
-        "note": "<what is wrong, and what the file changes>", "by": by, "files": [file]}
+        "note": "<what is wrong, and what the file changes>", "by": by, "files": files}
 api.create_commit(corpus, repo_type="dataset", create_pr=True,
                   commit_message=f"Correct the reference of {dataset}, case {case}",
                   operations=[CommitOperationAdd(f"{folder}/correction.json", (json.dumps(said, indent=1) + "\n").encode()),
-                              CommitOperationAdd(f"{folder}/{file}", file)])
+                              *(CommitOperationAdd(f"{folder}/{file}", file) for file in files)])
 ```
 

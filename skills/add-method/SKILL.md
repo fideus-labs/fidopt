@@ -18,7 +18,7 @@ per task, and PROTOCOL.md, section 4, for the rule that the app is the method: f
 This skill is the order of work and its rules. Read the published app closest to your method first
 (`docs/add-method.md` lists them).
 
-fidopt scores methods **as published**, through their port: the authors' weights, their settings, their preprocessing, giving what their code gives. It never
+fidopt scores methods **as their authors run them**, published or not yet, through their port: the authors' weights, their settings, their preprocessing, giving what their code gives. It never
 trains a method, tunes it on test cases, or gives it any ground truth (no box, click or first-frame mask taken from
 the truth: such a method is "prompted", and is ranked on the boards of its protocol only).
 
@@ -74,6 +74,4 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
 
 ## Finish
 
-Open a pull request on the apps repository of the method's task on Hugging Face (`hf upload ... --create-pr`): its
-app folder `<App>/`, its `app.json` as `docs/add-method.md` says, its row in `methods/screening.json` when it had none, the app's comparison numbers in its description, no AI
-attribution.
+Open the pull request as `docs/add-method.md`, "Propose it", says, with no AI attribution.

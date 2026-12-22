@@ -57,7 +57,7 @@ from each stratum in proportion (`"draw"` in the descriptor; `fidopt draw` repro
 a test split with its ground truth, that split is taken whole, even past 30 (a challenge's validation pairs, for one).
 The development cases are 10% of what is left, 10 to 30: the last ones of the same seeded order, or the provider's
 training split. A dataset of fewer than 20 subjects has 10 test cases and the rest for development. Cases left out of
-a pool are named in the draw's `held_out` with their reason, so the draw stays reproducible. Growing a split keeps the
+a pool are named in the draw's `held_out`, the reason in `split`, so the draw stays reproducible. Growing a split keeps the
 cases drawn first. A dataset whose strata, replayed, no longer give its cases back holds them as a fixed list: its
 descriptor keeps the draw's seed and count without its strata. Where subjects must be paired, they are sorted the same
 way and paired two by two. Development checksums are recorded too (`checksums_development.json`), and
@@ -349,7 +349,8 @@ port the method; the port is what makes it runnable by anyone and comparable wit
 **Two tiers.** Tier 1 compares each tool's defaults. Tier 2 holds settings chosen for a task, by a challenge's
 organisers, by the authors for their entry, or by anyone who names the cases they tuned on. A tier 2 line is a
 preset of the method's app (`<app>#<preset>`, declared in its `app.json` with its datasets and source), shown next to
-those datasets' leaderboards and never ranked with tier 1. A preset tuned on a dataset's test cases is not shown on
+those datasets' leaderboards and never ranked with tier 1. A default is one setting for every dataset: chosen on
+development cases, it stays tier 1. A preset tuned on a dataset's test cases is not shown on
 that dataset.
 
 **Deformable stage only, from the same alignment.** Since every pair is aligned (section 1), no method runs its own

@@ -8,6 +8,8 @@ with one scorer and public leaderboards at [fidopt.io](https://fidopt.io). [Why 
 
 | You want to | Read |
 |---|---|
+| choose a method for your images, and use it | [Choose a method and use it](read.md) |
+| know what fidopt is, and try it in ten commands | [Overview](overview.md) |
 | know how your method does, on development cases and then on the test cases | [Evaluate your method](evaluate.md) |
 | put a published method on the leaderboards | [Add a method](add-method.md) |
 | bring a dataset to the corpus | [Add a dataset](add-dataset.md) |
@@ -27,6 +29,7 @@ overview
 :hidden:
 :caption: Guides
 
+read
 Evaluate your method <evaluate>
 add-method
 add-dataset

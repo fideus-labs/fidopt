@@ -43,8 +43,8 @@ an error in its row has no folder. A new run of the case replaces its folder.
   }}
   ```
 
-  `built` and `version` are the row's. The site shows a store only when its `built` equals the row's: a store left
-  from an older build of the case is not drawn.
+  `built`, `version` and `date` are the row's. The site shows a store only when its `date` is the row's: a store left
+  from an earlier run is not drawn.
 
 ## Segmentation and synthesis
 

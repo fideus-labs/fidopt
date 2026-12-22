@@ -42,8 +42,8 @@ descriptor key.
    the same images, derive the dataset (`"from"`). Settle identity from metadata first (ids, demographics, headers).
    An image-based duplicate check counts only after it finds a known duplicate pair: report both numbers.
 5. **Split.** The rule is PROTOCOL.md's "The split". Draw with `fidopt draw` (seed 2026, strata when the data has
-   several sources), one case a subject, and name every case left out of the pool, with its reason, in
-   `draw.held_out`.
+   several sources), one case a subject, and name every case left out of the pool in `draw.held_out`, the reason in
+   `split`.
 6. **Native images.** Nothing is resampled. A registration pair gets the least start that works, as PROTOCOL.md's
    "Alignment" says (the descriptor's values: `docs/add-dataset.md`). Look at the overlay of each choice, and at how
    many starts the build redid from the truth (`alignment/checked.json`). A synthesis target lies

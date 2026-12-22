@@ -5,11 +5,15 @@ the benchmark's convention. The same app is what people run, from `konfai-apps`,
 the board and the tool in their hands are one thing. What the app is given and what it returns is
 [the run contract](contract.md) of its task.
 
+A method of your own is welcome before its paper: its app holds its code and its weights, public, under a licence you
+state. Leave `source` and `paper` out of its `app.json` until they exist. To know first how it does, on your machine and
+without an app, see [Evaluate your method](evaluate.md).
+
 ## The order
 
 1. **Port it to KonfAI.** The network, its weights and every step before and after it become a KonfAI app. A tool that
    cannot be ported (a compiled program, a pipeline of several packages) becomes an app that calls it.
-2. **Check that the app gives the authors' results**, as [the protocol](protocol.md) asks (section 4): `konfai-apps
+2. **Check that the app gives the authors' results** (for a method of your own, your code's), as [the protocol](protocol.md) asks (section 4): `konfai-apps
    compare` holds it to the authors' own code on the same cases (the `add-method` skill, step 5, says how). The
    numbers go in the pull request.
 3. **Check the app.** `konfai-apps check` runs each of its features once.
@@ -27,8 +31,9 @@ the board and the tool in their hands are one thing. What the app is given and w
 | `requirements.txt` | the packages it needs, pinned: konfai-apps installs them on first use into the apps' environment (`fidopt setup`), never into fidopt's own |
 | `preview.webp` | its picture, a real result on a transparent ground, as the published apps' are (`ANTs_SyN/preview.webp` in fidopt-registration), with `preview_input.webp` for a registration or a synthesis: the method's card and page show it |
 
-The templates of an app that calls a tool are under `skills/wrap-method/templates/<task>/`, with `baselines.py` and
-`requirements.txt` beside them. The published apps are the examples:
+The templates of an app that calls a tool are in the repository, under
+[skills/wrap-method/templates](https://github.com/fideus-labs/fidopt/tree/main/skills/wrap-method/templates), a folder a
+task, with `baselines.py` and `requirements.txt` beside them. The published apps are the examples:
 [fidopt-registration](https://huggingface.co/fideus-labs/fidopt-registration) (`ANTs_SyN` runs release binaries
 fetched by hash, `NiftyReg` builds with cmake, `Deeds` with make, `Demons` imports a Python package, `UniGradICON`
 runs the authors' command, `BrainMorph` builds its own torch environment with uv),
@@ -64,9 +69,11 @@ own name:
 }
 ```
 
+Most apps need no more than these. Every key:
+
 | Key | What it says |
 |---|---|
-| `license` | An SPDX identifier, for the code and for the weights; where they are under different licences, both joined by `AND` (`"MIT AND Apache-2.0"`), or in words where one has none (`"Apache-2.0 (code); weights: no licence stated"`). What it changes on the boards: [the protocol](protocol.md), section 5. |
+| `license` | Required. An SPDX identifier, for the code and for the weights; where they are under different licences, both joined by `AND` (`"MIT AND Apache-2.0"`), or in words where one has none (`"Apache-2.0 (code); weights: no licence stated"`). What it changes on the boards: [the protocol](protocol.md), section 5. |
 | `trained_on` | Required. The datasets on whose test cases it cannot be judged, its weights having seen them: it is never run there. `[]` says its weights saw no test case of the corpus, as for a method without weights. Without the key, `fidopt check` fails and `fidopt run` takes development cases only. |
 | `tta` | The test-time copies it is run with. |
 | `device` | Required. `"gpu"` or `"cpu"`: what it is run on. An app of the repository that does not say it is not a method of the benchmark. |
@@ -118,7 +125,8 @@ above, is what the benchmark adds at every run.
 
 Settings chosen for a task, by a challenge's organisers or by the authors for their entry, go in a preset of their own
 with `"tier": 2`, its source and the datasets it was configured for (`"datasets"`); [the protocol](protocol.md)
-("Two tiers") says how such a preset is shown.
+("Two tiers") says how such a preset is shown. A default is one setting for every dataset: chosen on development pairs, it
+stays a default.
 
 Tune your own settings on the development pairs, never on the test pairs: `fidopt get <dataset>` brings them into
 `$FIDOPT_DATA/<dataset>/development` ([Evaluate your method](evaluate.md)).
@@ -156,9 +164,21 @@ scratch folder written `$WORK`, the one a synthesis's real organs are staged in 
 
 ## Propose it
 
-To propose the method, open a pull request on the apps repository of its task on Hugging Face
-(`fideus-labs/fidopt-registration`, `fidopt-segmentation` or `fidopt-synthesis`), never on this repository: its app
-folder `<App>/`, its `app.json` saying what the benchmark must know of it. An app that stays in a repository of your own is proposed
-by its name, added to `apps.json` at the root of the task's repository, the list of the apps kept elsewhere.
-`hf upload` with `--create-pr`, or `huggingface_hub`'s `create_pr=True`, opens a pull request. From there it goes
-through three stages, brought, checked and accepted, as [Contributing](contributing.md) says.
+A method is proposed as a pull request on the apps repository of its task on Hugging Face
+(`fideus-labs/fidopt-registration`, `fidopt-segmentation` or `fidopt-synthesis`), never on this repository. It takes a
+free Hugging Face account:
+
+```bash
+# the app as one folder, its files beside each other (one --support-file for each Python file of yours)
+konfai-apps bundle MyMethod --out bundled --app-json app.json --config Prediction.yml --requirements requirements.txt \
+  --support-root . --support-file model.py=model.py --support-file baselines.py=baselines.py
+konfai-apps check bundled/MyMethod
+hf auth login
+hf upload fideus-labs/fidopt-registration bundled/MyMethod MyMethod --create-pr --commit-message "Add MyMethod"
+```
+
+The description of the pull request gives how the app compares with the authors' code, and where you looked for the
+test cases in its training data. The same pull request adds the method's row to `methods/screening.json`, the list of
+the methods looked at, when it has none. An app that stays in a repository of your own is proposed by its name, added
+to `apps.json` at the root of the task's repository. From there it goes through three stages, brought, checked and
+accepted, as [Contributing](contributing.md) says.

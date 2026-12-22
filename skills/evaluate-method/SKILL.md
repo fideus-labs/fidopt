@@ -6,17 +6,23 @@ license: Apache-2.0
 
 # Evaluate a method on fidopt
 
-The loop is a handful of commands. Development cases come with their truth: run on them as often as you like, and
-choose settings there. The test cases give one line at the end, once the method is published.
+The loop is a handful of commands, on your machine: nothing is sent. Development cases come with their ground truth: run
+on them as often as you like, and choose settings there. The test cases give one line at the end.
 
-**An agent never chooses anything on the test cases.** They are public with their truth, so nothing stops it: this
-is a rule. Every `run` and `score` of the loop takes `--dev`; never read a test case's score to choose anything.
+**Nothing is chosen on the test cases**, by a person or by an agent. They are public with their ground truth, so nothing
+prevents it: this is a rule. Every `run` and `score` of the loop takes `--dev`; never read a test case's score to choose
+anything.
+
+**The shortest way, without an app:** compute your results your own way on the development cases, then `fidopt score`
+scores them ("Results computed elsewhere", in `docs/evaluate.md`). Steps 1 and 2 are the same.
 
 Every command has `--help`; `--json` on `datasets` and `table` is for an agent to read.
 
 ```bash
+# about 15 GB with the methods' environment; without a GPU, less: add
+#   --extra-index-url https://download.pytorch.org/whl/cpu
 pip install fidopt
-# the environment the methods run in, apart from fidopt's
+# the environment the methods run in, apart from fidopt's (not needed to score results of your own)
 fidopt setup
 # FIDOPT_WORK: a disk with room, not /tmp
 export FIDOPT_DATA=/path/to/corpus FIDOPT_WORK=/path/to/scratch
@@ -25,9 +31,9 @@ export FIDOPT_DATA=/path/to/corpus FIDOPT_WORK=/path/to/scratch
 ## 1. Choose the datasets
 
 ```bash
-# name, task, test and development cases, licence, title
+# name, task, region and modalities, test and development cases, licence, title
 fidopt datasets --task segmentation
-# the same with anatomy, modalities, dimension and use
+# the same, with the dimension, the use and the tracks
 fidopt datasets --json
 # the tracks (groups of datasets), then where the baselines stand on one
 fidopt table --track
@@ -105,7 +111,8 @@ fidopt table <dataset> --dev --json
 ```
 
 Each `--dev` run runs its cases again, so a changed method is scored as it is now; `fidopt run --help` says where the
-rows go. For results computed elsewhere, read "Results computed elsewhere" in `docs/evaluate.md`. To compare settings,
+rows go; delete a line's file there to take it off the board. The first run also scores "no registration", or the source as
+given, the line every other is read against. A rank is among the lines of the board, so a new line can move the others. To compare settings,
 run each one with `--set NAME=VALUE`, a parameter of its model or a key of its config by its dotted path
 (`konfai-apps show <app>` lists them with their defaults), then read the
 development board, where every line is ranked.
