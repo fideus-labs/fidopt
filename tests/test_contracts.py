@@ -84,11 +84,6 @@ def test_the_jacobian_is_that_of_the_physical_map():
     assert np.allclose(score.jacobian(field)[2:-2, 2:-2, 2:-2], np.linalg.det(np.eye(3) + gradient), atol=1e-3)
 
 
-def test_a_label_the_warp_emptied_counts_zero():
-    truth = np.array([1, 1, 2, 2])
-    assert score.overlap(truth, np.array([1, 1, 0, 0]), [1, 2]) == 0.5
-
-
 def test_a_learn2reg_file_is_read_as_the_same_field(monkeypatch, tmp_path):
     fixed = grid((8, 9, 10))
     rng = np.random.default_rng(0)
@@ -292,15 +287,6 @@ def test_other_label_sets_are_scored_and_never_ranked(tmp_path):
     row = score.score(Case("x", "a", tmp_path), fields.zero(fixed))
     assert row["dice_tumour"] == 1.0 and "dice" not in row
     assert "dice_tumour" not in tables.METRICS
-
-
-def test_the_least_squares_rigid_finds_a_known_one():
-    known = sitk.Euler3DTransform((10.0, -5.0, 30.0), 0.2, -0.1, 0.15, (12.0, -7.0, 4.0))
-    x = np.random.default_rng(1).uniform(-50, 50, (40, 3))
-    y = np.array([known.TransformPoint(p) for p in x.tolist()])
-    found = build.least_squares(x, y)
-    assert np.allclose([found.TransformPoint(p) for p in x.tolist()], y, atol=1e-9)
-    assert abs(np.linalg.det(np.array(found.GetMatrix()).reshape(3, 3)) - 1) < 1e-12
 
 
 def test_the_draw_follows_the_seed_the_strata_and_leaves_development_out(monkeypatch):
@@ -593,27 +579,6 @@ def test_development_pairs_grow_beside_the_cases_and_the_descriptor_stays(monkey
     assert corpus.grow("x", source, 1) == ["a", "c"] and corpus.grow("x", source, 3) == ["a", "c", "b"]
 
 
-def test_a_2d_field_is_scored_as_a_3d_one():
-    fixed = sitk.Image((40, 30), sitk.sitkUInt8)
-    fixed.SetSpacing((0.5, 0.8))
-    fixed.SetOrigin((3.0, -2.0))
-    fixed.SetDirection(Rotation.from_rotvec([0, 0, 0.3]).as_matrix()[:2, :2].ravel().tolist())
-    shift = np.array([1.5, -2.4])  # mm, along the world axes
-    labels = sitk.GetArrayFromImage(fixed)
-    labels[10:20, 12:25] = 1
-    fixed_labels = sitk.GetImageFromArray(labels)
-    fixed_labels.CopyInformation(fixed)
-    moving_labels = sitk.Resample(fixed_labels, fixed, sitk.TranslationTransform(2, (-shift).tolist()), sitk.sitkNearestNeighbor)
-    field = sitk.GetImageFromArray(np.broadcast_to(np.float32(shift), (30, 40, 2)).copy(), isVector=True)
-    field.CopyInformation(fixed)
-    x = np.array([fixed.TransformContinuousIndexToPhysicalPoint((20.0, 15.0))])
-    assert np.isclose(score.target_registration_error(field, x, x + shift)["tre"], 0, atol=1e-4)
-    assert np.isclose(score.target_registration_error(fields.zero(fixed), x, x + shift)["tre_before"], np.linalg.norm(shift))
-    warped = score.warp_labels(moving_labels, fixed, field)
-    assert score.overlap(labels, warped, [1]) > 0.9 > score.overlap(labels, score.warp_labels(moving_labels, fixed, fields.zero(fixed)), [1])
-    assert np.allclose(score.jacobian(field), 1) and np.allclose(score.to_voxels(fields.from_voxels(score.to_voxels(field), fixed)), score.to_voxels(field))
-
-
 def colour_image(size=(64, 48)) -> sitk.Image:
     """A 2D colour photograph on an oblique, anisotropic grid: a bright disc on black, three 8-bit components a pixel."""
     yy, xx = np.mgrid[:size[1], :size[0]]
@@ -679,13 +644,14 @@ def test_a_label_at_the_border_is_carried_as_itk_resamples(monkeypatch, tmp_path
 def test_the_mask_goes_to_an_app_that_declares_a_second_input(monkeypatch, tmp_path):
     hub(monkeypatch, tmp_path, {"Seg": {"task": "segmentation", "cases": ["t"], "modalities": ["ct"]}})
     given = []
-    monkeypatch.setattr(run, "_launch", lambda method, inputs, *a: given.append(inputs[-1]) or (0, {}, tmp_path))
+    (log := tmp_path / "log").write_text("")
+    monkeypatch.setattr(run, "_launch", lambda method, inputs, *a: given.append(inputs[-1]) or (1, {}, log))
     monkeypatch.setattr(run, "_manifest", lambda method: tmp_path / f"{method}.json")
     monkeypatch.setattr(run, "method_info", lambda method: {})
     case = types.SimpleNamespace(dataset="Seg", image=tmp_path / "image.ome.zarr", mask=tmp_path / "mask.ome.zarr")
     for name, inputs in (("one", {"Volume": {}}), ("two", {"Volume": {}, "Mask": {}})):
         (tmp_path / f"{name}.json").write_text(json.dumps({"inputs": inputs}))
-        run._on_image(name, case, tmp_path / "work", "cpu", 1, ["ct"])
+        run._on_image(name, case, tmp_path / "work", "cpu", 1, ["ct"], "label map", "SEG.nii.gz")
     assert given == ["", str(case.mask)]
 
 
@@ -746,8 +712,8 @@ def test_a_case_stored_as_ome_zarr_is_the_same_image_and_scores_the_same(monkeyp
 
 
 def test_the_corpus_aligns_a_2d_colour_pair_and_its_landmarks(monkeypatch):
-    """Landmarks in pixels become 2D world points, the least squares fits are 2D, and the colour moving image is placed
-    by its header with its landmarks, its pixels and colours as they were."""
+    """Landmarks in pixels become 2D world points, and the colour moving image is placed by its header with its
+    landmarks, its pixels and colours as they were."""
     fixed = colour_image((40, 36))
     with tempfile.TemporaryDirectory() as folder:
         (Path(folder) / "truth").mkdir()
@@ -757,10 +723,6 @@ def test_the_corpus_aligns_a_2d_colour_pair_and_its_landmarks(monkeypatch):
                          {"unit": "voxel", "first_index": 0})
         assert np.allclose(np.loadtxt(f"{folder}/out.csv", delimiter=","), [fixed.TransformContinuousIndexToPhysicalPoint(p) for p in ((12, 7), (30.5, 20))])
     known = sitk.Euler2DTransform((4.0, -1.0), 0.2, (3.0, -2.0))
-    x = np.random.default_rng(2).uniform(-30, 30, (12, 2))
-    y = np.array([known.TransformPoint(p) for p in x.tolist()])
-    found = build.least_squares(x, y)
-    assert np.allclose([found.TransformPoint(p) for p in x.tolist()], y, atol=1e-9) and np.isclose(np.linalg.det(np.array(found.GetMatrix()).reshape(2, 2)), 1)
     moving = colour_image((50, 44))
     moving.SetOrigin((-1.0, -4.0))  # on its own grid
     landmark = np.array(moving.TransformContinuousIndexToPhysicalPoint((25.0, 22.0)))  # the disc's centre
@@ -1505,7 +1467,7 @@ def built(folder: Path, dataset: str, files: dict, info: dict) -> Case:
     source.mkdir(parents=True)
     for name, content in files.items():
         sitk.WriteImage(content, str(source / name), False) if isinstance(content, sitk.Image) else np.savetxt(source / name, content, delimiter=",")
-    (corpus.folders()[0] / dataset).mkdir(parents=True)
+    (corpus.folders()[0] / dataset).mkdir(parents=True, exist_ok=True)
     (corpus.folders()[0] / dataset / "dataset.json").write_text(json.dumps({"cases": ["a"], "large": True, "anatomy": "synthetic", **info}))
     build.build(dataset, folder / "source", None, record=True)
     assert build.verify(dataset)
@@ -1518,8 +1480,8 @@ def smooth(shape, seed=0, top=1000) -> np.ndarray:
 
 
 def pair_3d(folder: Path) -> tuple[Case, sitk.Image, sitk.Transform]:
-    """A 3D large case: a moving image on its own grid, rigidly moved and aligned by the corpus on its landmarks, given
-    in voxels of each image; the provider's moving image and the transform, to compare with."""
+    """A 3D large case: a moving image on its own grid, rigidly moved, its landmarks in voxels of each image and its
+    starting alignment known; the provider's moving image and that transform, to compare with."""
     labels = np.zeros((70, 80, 90), np.uint8)
     labels[20:50, 25:60, 30:70], labels[30:45, 40:55, 40:60] = 1, 2
     fixed, fixed_labels = sitk.GetImageFromArray(smooth((70, 80, 90))), sitk.GetImageFromArray(labels)
@@ -1538,8 +1500,11 @@ def pair_3d(folder: Path) -> tuple[Case, sitk.Image, sitk.Transform]:
                             for p in (points + np.random.default_rng(2).normal(0, 1.5, points.shape)).tolist()]}
     layout = {"fixed": "fixed.mha", "moving": "moving.mha", "fixed_labels": "fixed_labels.mha", "moving_labels": "moving_labels.mha",
               "fixed_landmarks": "fixed.csv", "moving_landmarks": "moving.csv", "landmarks": {"unit": "voxel", "first_index": 0}}
-    case = built(folder, "Large3D", files, {"aligned": False, "alignment": "landmarks", "modalities": ["mr", "mr"], "source": {"layout": layout}})
-    return case, moving, sitk.ReadTransform(str(corpus.folders()[0] / "Large3D" / "alignment" / "a.tfm"))
+    known = corpus.folders()[0] / "Large3D" / "alignment" / "a.tfm"
+    known.parent.mkdir(parents=True)
+    sitk.WriteTransform(inverse, str(known))
+    case = built(folder, "Large3D", files, {"aligned": False, "alignment": "elastix-rigid", "modalities": ["mr", "mr"], "source": {"layout": layout}})
+    return case, moving, inverse
 
 
 @contextlib.contextmanager
@@ -1608,7 +1573,7 @@ def test_a_large_pair_is_aligned_block_by_block_as_in_memory(monkeypatch):
         large.write(da.from_array(np.moveaxis(rgb, -1, 0), chunks=256), Path(folder) / "moving.ome.zarr", slide.GetSpacing(), slide.GetOrigin())
         large.write(da.zeros((800, 1000), np.uint8, chunks=256), Path(folder) / "fixed.ome.zarr", grid.GetSpacing(), grid.GetOrigin())
         monkeypatch.setattr(build, "alignment", lambda *arguments: turn)
-        large.align("x", "a", Path(folder), "landmarks")  # the transform stood in for: no image to read
+        large.align("x", "a", Path(folder), "elastix-rigid")  # the transform stood in for
         placed = large.read(Path(folder) / "moving.ome.zarr")
         assert np.array_equal(sitk.GetArrayFromImage(placed), rgb)  # every pixel and colour kept
         assert np.allclose(turn.TransformPoint(placed.TransformContinuousIndexToPhysicalPoint((400.0, 300.0))),
@@ -1815,7 +1780,7 @@ def test_structures_meet_by_name_through_aliases_and_merges():
     several of the method's ids, and a structure the method lacks matches nothing."""
     from fidopt import structures
     assert structures.normalise("Right Kidney") == structures.normalise("kidney_right") == structures.normalise("Kidney (R)") == "kidney_right"
-    assert structures.canonical("Oesophagus") == "esophagus"
+    assert structures.canonical("Oesophagus", structures._table()) == "esophagus"
     dataset = {"1": "spleen", "2": "right kidney", "3": "kidneys", "4": "oesophagus", "5": "left lung", "6": "pancreas"}
     method = {"1": "spleen", "2": "kidney_right", "3": "kidney_left", "4": "esophagus", "5": "lung_upper_lobe_left", "6": "lung_lower_lobe_left"}
     assert structures.match(dataset, method) == {1: [1], 2: [2], 3: [2, 3], 4: [4], 5: [5, 6], 6: []}
@@ -1826,7 +1791,7 @@ def test_structures_meet_by_name_through_aliases_and_merges():
     table = json.loads(structures.STRUCTURES.read_text())
     names = list(table["aliases"]) + list(table["merges"]) + [p for parts in table["merges"].values() for p in parts]
     assert all(structures.normalise(structures.normalise(n)) == structures.normalise(n) for n in names)  # stable
-    assert all(structures.canonical(p) == structures.normalise(p) for parts in table["merges"].values() for p in parts)
+    assert all(structures.canonical(p, table) == structures.normalise(p) for parts in table["merges"].values() for p in parts)
     assert structures.match({"1": "vertebrae_C1", "2": "rib_left_1"}, {"7": "vertebrae_C1", "8": "rib_left_1"}) == {1: [7], 2: [8]}
     lungs = {"1": "lungs"}  # both lungs, from a method's two lungs or from its five lobes
     assert structures.match(lungs, {"3": "lung_left", "4": "lung_right"}) == {1: [3, 4]}

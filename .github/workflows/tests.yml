@@ -20,8 +20,5 @@ jobs:
           locked: true
           cache-write: ${{ github.event_name == 'push' && github.ref_name == 'main' }}
       # the contracts that need neither the corpus nor a GPU (conventions, scoring rules, boards, repository
-      # consistency), then every other test: the site's pages, the corrections, the published rows; the descriptors,
-      # the methods and the notes are read from Hugging Face: HF_TOKEN reads them, as the site's build
+      # consistency), then every other test: the site's pages, the corrections, the published rows; none reads Hugging Face
       - run: pixi run test
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}

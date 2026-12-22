@@ -224,15 +224,20 @@ def stage_segmentation(case: Case, prediction: Path, folder: Path) -> dict:
     return {"present": held["TRUTH"], "written": held["PRED"]}
 
 
+def tolerance(truth: dict, structure: str) -> float:
+    """The surface Dice's tolerance in mm for a structure: the descriptor's ``truth.tolerance_mm``, one for all or one a
+    structure by name; 1 mm where it gives none."""
+    given = truth.get("tolerance_mm", 1.0)
+    return float(given.get(structure, 1.0) if isinstance(given, dict) else given)
+
+
 def blocks_segmentation(dataset: str) -> dict[str, tuple[dict, dict]]:
     """The dataset's evaluation (evaluation/segmentation.yml): every structure the dataset names, the surface Dice at
-    the descriptor's tolerance in mm (``truth.tolerance_mm``: one for all, or one a structure by name, 1 mm for a
-    structure it does not name; 1 mm when it gives none), one surface block per tolerance."""
+    its tolerance, one surface block per tolerance."""
     truth = descriptor(dataset)["truth"]
     labels = {int(k): name for k, name in truth["labels"].items()}
-    given = truth.get("tolerance_mm", 1.0)
-    tolerance = {k: float(given.get(name, 1.0) if isinstance(given, dict) else given) for k, name in labels.items()}
-    surfaces = [("surface", {"tolerance_mm": mm, "labels": sorted(k for k in labels if tolerance[k] == mm)}) for mm in sorted(set(tolerance.values()))]
+    within = {k: tolerance(truth, name) for k, name in labels.items()}
+    surfaces = [("surface", {"tolerance_mm": mm, "labels": sorted(k for k in labels if within[k] == mm)}) for mm in sorted(set(within.values()))]
     return configuration("segmentation", [("labels", {"labels": sorted(labels)}), *surfaces])
 
 
@@ -366,7 +371,7 @@ def blocks_synthesis(dataset: str, cases: list[Case], organs: Path | None = None
     values = {"mask": "MASK" if any(case.mask for case in cases) else "BODY",
               "dynamic_range": "None" if truth.get("dynamic_range") is None else float(truth["dynamic_range"])}
     # the anatomy kept, segmented on both images, when the dataset asks for it
-    return configuration("synthesis", [("target", values), *([("geometry", {"organs": str(organs)})] if organs and truth.get("geometry") else [])])
+    return configuration("synthesis", [("target", values), *([("geometry", {"organs": str(organs)})] if organs else [])])
 
 
 def rows_synthesis(dataset: str, report: dict, staged: dict[str, dict]) -> dict[str, dict]:

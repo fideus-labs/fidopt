@@ -8,8 +8,8 @@ it through konfai-apps, by one contract:
 
     app.py registration FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK MOVING_MASK]
 
-and writes OUTDIR/DVF.nii.gz, the benchmark's field (see fields.py). It is given the pair, its modalities (ct, cbct,
-fluorescence, fundus, microct, mr, pet, spect, us, xray, photo, shg, brightfield, chlorophyll, optical, sar, em) and the masks the dataset allows, never the ground truth. A 2D pair
+and writes OUTDIR/DVF.nii.gz, the benchmark's field (see fields.py). It is given the pair, its modalities
+(docs/contract.md names them) and the masks the dataset allows, never the ground truth. A 2D pair
 comes as the provider delivers it, a colour photograph one vector a pixel: a method that needs one value a pixel makes
 it itself, and one whose app.json does not name 2D in ``"dimensions"`` is not run on it.
 ``identity`` is the zero field, the "no registration" row.
@@ -344,9 +344,7 @@ def configured(method: str) -> dict:
     if not described(method):
         return {}
     settings = [line for line in os.environ.get("FIDOPT_SET", "").splitlines() if line.strip()]
-    folder = _manifest(method).parent
-    local = os.environ.get("FIDOPT_APPS")
-    apps = stamp(folder) if local and folder.parent == Path(local) else None
+    apps = stamp(local.parent) if (local := _local(method)) else None
     return {k: v for k, v in (("set", settings), ("apps", apps)) if v}
 
 
@@ -560,9 +558,7 @@ def _launch(method: str, inputs: list[str], work: Path, gpu: str, timeout: float
         work.mkdir(parents=True)
     else:
         raise SystemExit(f"another process took GPU {gpu} during each of three runs of {method}: a run needs it to itself")
-    if not image:
-        return code, cost, log
-    for path in [work, *work.rglob("*")]:  # a link the app left would make this host read what it points to: the truth, say
+    for path in [work, *work.rglob("*")] if image else []:  # a link the app left would make this host read what it points to: the truth, say
         if path.is_symlink():
             path.unlink()
     return code, cost, log
@@ -611,13 +607,24 @@ def channels(path, have: list[str], want: list[str], folder: Path) -> Path:
     return out
 
 
-def _on_image(method: str, case: Case, work: Path, gpu: str, timeout: float, modalities: list[str]) -> tuple[int, dict, Path]:
+def _on_image(method: str, case: Case, work: Path, gpu: str, timeout: float, modalities: list[str], what: str,
+              output: str) -> tuple[dict, sitk.Image | None]:
     """The method's runner on a segmentation or synthesis case: its image (the channels the method reads), the folder,
-    the modalities, and the dataset's mask when the app's app.json declares a second input."""
+    the modalities, and the dataset's mask when the app's app.json declares a second input. ``output``, the file it
+    takes back, with what it cost; the cost and an error when it cannot be scored."""
     given = work.parent / f"{work.name}_inputs"
     image = channels(case.image, descriptor(case.dataset).get("channels", []), method_info(method).get("channels", []), given)
     mask = case.mask if case.mask and len(json.loads(_manifest(method).read_text()).get("inputs", {})) >= 2 else ""
-    return _launch(method, [str(image), str(work), *modalities, str(mask)], work, gpu, timeout)
+    code, cost, log = _launch(method, [str(image), str(work), *modalities, str(mask)], work, gpu, timeout)
+    if code or not (work / output).exists():
+        return _failed(cost, code, log, timeout, what, output)
+    labels = output == "SEG.nii.gz"
+    try:
+        result = store.read(work / output, None if labels else sitk.sitkFloat32)
+    except RuntimeError as error:  # a file SimpleITK cannot read
+        return {**cost, "error": str(error)[-300:]}, None
+    error = _unfit(result, case, output, labels)
+    return ({**cost, "error": error}, None) if error else (cost, result)
 
 
 def segment(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:
@@ -628,22 +635,14 @@ def segment(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tu
     from . import structures
     if not (terminology := method_info(method).get("labels")):  # its label ids could not be named
         return {"error": f"{method}: its app.json names no terminology, the ids and names of the structures it writes"}, None
-    code, cost, log = _on_image(method, case, work, gpu, timeout, descriptor(case.dataset)["modalities"][:1])
-    if code == 0 and (work / "SEG.nii.gz").exists():
-        try:  # RuntimeError: a file SimpleITK cannot read
-            prediction = store.read(work / "SEG.nii.gz")
-        except (ValueError, RuntimeError) as error:
-            return {**cost, "error": str(error)[-300:]}, None
-        if error := _unfit(prediction, case, "SEG.nii.gz", labels=True):
-            return {**cost, "error": error}, None
-        array = sitk.GetArrayFromImage(prediction)
-        matches = structures.match(descriptor(case.dataset)["truth"]["labels"], terminology)
-        cost["structures"] = sum(bool(ids) for ids in matches.values())
-        remapped = sitk.GetImageFromArray(structures.remap(array.astype(np.int64), matches).astype(np.int32))
-        remapped.CopyInformation(prediction)
-        sitk.WriteImage(remapped, str(work / "SEG.nii.gz"))  # kept in the dataset's ids
-        return cost, remapped
-    return _failed(cost, code, log, timeout, "segmentation", "SEG.nii.gz")
+    cost, prediction = _on_image(method, case, work, gpu, timeout, descriptor(case.dataset)["modalities"][:1], "segmentation", "SEG.nii.gz")
+    if prediction is None:
+        return cost, None
+    matches = structures.match(descriptor(case.dataset)["truth"]["labels"], terminology)
+    remapped = sitk.GetImageFromArray(structures.remap(sitk.GetArrayFromImage(prediction).astype(np.int64), matches).astype(np.int32))
+    remapped.CopyInformation(prediction)
+    sitk.WriteImage(remapped, str(work / "SEG.nii.gz"))  # kept in the dataset's ids
+    return cost, remapped
 
 
 def synthesize(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:
@@ -654,16 +653,7 @@ def synthesize(method: str, case: Case, work: Path, gpu: str, timeout: float) ->
         image = store.read(case.image)
         first = sitk.VectorIndexSelectionCast(image, 0) if image.GetNumberOfComponentsPerPixel() > 1 else image
         return {}, sitk.Cast(first, sitk.sitkFloat32)
-    code, cost, log = _on_image(method, case, work, gpu, timeout, descriptor(case.dataset)["modalities"])
-    if code == 0 and (work / "SYN.nii.gz").exists():
-        try:
-            synthetic = store.read(work / "SYN.nii.gz", sitk.sitkFloat32)
-        except RuntimeError as error:  # a file SimpleITK cannot read
-            return {**cost, "error": str(error)[-300:]}, None
-        if error := _unfit(synthetic, case, "SYN.nii.gz"):
-            return {**cost, "error": error}, None
-        return cost, synthetic
-    return _failed(cost, code, log, timeout, "synthetic image", "SYN.nii.gz")
+    return _on_image(method, case, work, gpu, timeout, descriptor(case.dataset)["modalities"], "synthetic image", "SYN.nii.gz")
 
 
 def _unfit(result: sitk.Image, case: Case, name: str, labels: bool = False) -> str | None:

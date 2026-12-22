@@ -1,6 +1,11 @@
 """What every test starts from: the hub's descriptors, apps and notes read afresh, never a former test's. A test
 never reads the hub: it makes its own (``hub``), the datasets and methods it needs and no others."""
 import json
+import os
+import tempfile
+
+# before anything imports huggingface_hub, which reads them once: no network, and nothing this machine fetched before
+os.environ.update(HF_HUB_OFFLINE="1", HF_HOME=(_empty := tempfile.TemporaryDirectory()).name)
 
 import pytest
 
@@ -26,6 +31,7 @@ def _afresh():
     yield
     for cached in (corpus.folders, corpus._index, corpus.tracks, run._apps_of, run._fetched, published.notes, published._table):
         cached.cache_clear()
+    corpus.UNREAD.clear(), published.UNREAD.clear()
 
 
 def local_hub(monkeypatch, root):

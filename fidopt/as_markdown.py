@@ -92,11 +92,6 @@ class _Page(HTMLParser):
         elif tag == "img" and attrs.get("src"):
             self.target.append(f"![{attrs.get('alt') or ''}]({urljoin(self.base, attrs['src'])})")
 
-    def handle_startendtag(self, tag, attrs):  # <path/> in an SVG: opened and closed at once
-        self.handle_starttag(tag, attrs)
-        if tag not in VOID:
-            self.handle_endtag(tag)
-
     def handle_endtag(self, tag):
         if self.skipping:
             self.skipping -= tag not in VOID

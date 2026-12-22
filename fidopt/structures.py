@@ -30,11 +30,10 @@ def normalise(name: str) -> str:
     return "_".join(words + sides[:1])
 
 
-def canonical(name: str, table: dict | None = None) -> str:
+def canonical(name: str, table: dict) -> str:
     """The name under which a structure is scored: the normalised name, through the aliases."""
-    aliases = (table or _table())["aliases"]
     normalised = normalise(name)
-    return next((normalise(target) for target, names in aliases.items() if normalised in map(normalise, names)), normalised)
+    return next((normalise(target) for target, names in table["aliases"].items() if normalised in map(normalise, names)), normalised)
 
 
 def match(labels: dict, terminology: dict) -> dict[int, list[int]]:

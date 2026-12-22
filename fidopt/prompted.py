@@ -485,11 +485,7 @@ def evaluate(dataset: str, outputs: dict, gpu: str = "cpu") -> tuple[dict[str, d
 
     The sessions end here."""
     close()
-    given = descriptor(dataset)["truth"].get("tolerance_mm", 1.0)
-
-    def tolerance(structure: str) -> float:
-        return float(given.get(structure, 1.0) if isinstance(given, dict) else given)
-
+    tolerance = functools.partial(evaluation.tolerance, descriptor(dataset)["truth"])
     found = {case: json.loads((path.parent / "targets.json").read_text()) for case, path in outputs.items()}
     values, records = {}, []  # (tolerance, case folder, metric, target): KonfAI's value
     with tempfile.TemporaryDirectory(prefix="fidopt_eval_", dir=os.environ.get("FIDOPT_WORK")) as scratch:

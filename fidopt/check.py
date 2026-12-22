@@ -24,9 +24,9 @@ import SimpleITK as sitk
 from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
-from . import evaluation, fields, prompted, store
-from .corpus import Case, descriptor, method_licences, present, restricted_licence, slug, task
-from .run import method_info, register, started, undeclared
+from . import evaluation, fields, prompted, store, tasks
+from .corpus import RESULTS, Case, descriptor, method_licences, present, restricted_licence, slug, task
+from .run import method_info, refusal, started, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
 #: OK: the field as written finds t within ACCURATE mm and every wrong reading of it misses t by more than APART mm.
@@ -169,22 +169,28 @@ def kept_log(tmp: str, method: str) -> str:
     return f"\nits log: {kept}"
 
 
+def produced(method: str, case: Case, tmp: str, gpu: str) -> sitk.Image | None:
+    """The method's result on a case, as a run makes it; when it gives none, why and where its log is, and None."""
+    info = descriptor(case.dataset)
+    os.mkdir(f"{tmp}/out")
+    cost, result = tasks.of(info).produce(method, case, Path(tmp) / "out", gpu, 3600)
+    if result is None:
+        print(f"{method} gave no {RESULTS[task(info)]}: {cost['error']}{kept_log(tmp, method)}\nFAILED")
+    return result
+
+
 def check_segmentation_on(method: str, case: Case, gpu: str = "cpu") -> bool:
     """The method's map on a case of the corpus, scored structure by structure: it must produce at least one of the
     structures the dataset names, and beat the empty map (Dice 0) on what it produces."""
-    from .run import segment
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
-        os.mkdir(f"{tmp}/out")
-        cost, prediction = segment(method, case, Path(tmp) / "out", gpu, 3600)
-        if prediction is None:
-            print(f"{method} gave no segmentation: {cost['error']}{kept_log(tmp, method)}\nFAILED")
+        if (prediction := produced(method, case, tmp, gpu)) is None:
             return False
         sitk.WriteImage(prediction, f"{tmp}/SEG.nii.gz")
         row = evaluation.evaluate_segmentation(case.dataset, {case: Path(tmp) / "SEG.nii.gz"}, gpu)[0][case.name]
     print(f"{method} on {case.dataset}/{case.name}: {row['structures']} of {row['of']} structures, Dice "
           + ", ".join(f"{n} {v[0]:.3f}" for n, v in row["per_structure"].items()) + (f"; missing {row['missing']}" if row["missing"] else ""))
-    produced = [n for n in row["per_structure"] if n not in row["missing"] and n not in row["spurious"]]  # of the truth's
-    passed = row["structures"] > 0 and all(row["per_structure"][n][0] > 0 for n in produced)
+    found = [n for n in row["per_structure"] if n not in row["missing"] and n not in row["spurious"]]  # of the truth's
+    passed = row["structures"] > 0 and all(row["per_structure"][n][0] > 0 for n in found)
     print("OK" if passed else "FAILED")
     return passed
 
@@ -193,12 +199,8 @@ def check_synthesis_on(method: str, case: Case, gpu: str = "cpu") -> bool:
     """The method's synthetic image on a case of the corpus, against the real one inside the body: it must beat the
     image that knows nothing, a constant at the real image's median where it is scored (the dataset's mask, else the
     real image's body, as the evaluation takes it), on the mean absolute error. The two are cases of one run."""
-    from .run import synthesize
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
-        os.mkdir(f"{tmp}/out")
-        cost, synthetic = synthesize(method, case, Path(tmp) / "out", gpu, 3600)
-        if synthetic is None:
-            print(f"{method} gave no synthetic image: {cost['error']}{kept_log(tmp, method)}\nFAILED")
+        if (synthetic := produced(method, case, tmp, gpu)) is None:
             return False
         target = store.read(case.target)
         inside = store.read(case.mask) if case.mask else sitk.OtsuThreshold(fields.grey(target), 0, 1)
@@ -242,7 +244,6 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "cpu") -> bool:
     own evaluation, the readings as so many cases of one run (label Dice, or the landmark error without labels). OK: the
     field as written leads every other reading and the zero field by LEAD; FAILED: a wrong reading leads it by as much;
     UNDECIDED otherwise, the field having moved too little on this case to tell. Only OK passes."""
-    from .run import refusal
     if why := refusal(method, dataset):  # as a run would refuse it
         print(f"{method} is not checked on {dataset}: {why}")
         return False
@@ -259,10 +260,7 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "cpu") -> bool:
     if kind == "synthesis":
         return check_synthesis_on(method, case, gpu)
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
-        os.mkdir(f"{tmp}/out")
-        cost, field = register(method, case, Path(tmp) / "out", gpu, 3600)
-        if field is None:
-            print(f"{method} gave no field: {cost['error']}{kept_log(tmp, method)}\nFAILED")
+        if (field := produced(method, case, tmp, gpu)) is None:
             return False
         u = sitk.GetArrayFromImage(field)
         readings = {"as written": u, "negated": -u, "components reversed": u[..., ::-1], "negated and reversed": -u[..., ::-1],

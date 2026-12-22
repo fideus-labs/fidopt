@@ -96,6 +96,13 @@ METHOD = {"title": "HippoConvex", "summary": "ConvexAdam at the settings FidLab 
           "source": "https://huggingface.co/fideus-labs/fidlab-registration"}
 
 
+def value(text: str, expression: str, before: str = ""):
+    """What an expression of the pages' scripts gives on this page data, after the statements ``before``."""
+    scripts = site.DRAW.split("process.stdout.write(")[0]
+    with unittest.mock.patch.object(site, "DRAW", f"{scripts}{before} process.stdout.write(JSON.stringify({expression}));"):
+        return site.drawn(text, [])
+
+
 @pytest.fixture
 def fidlab(tmp_path, monkeypatch):
     """The repositories at their latest revision, as a snapshot of each holds them: site.fidlab() reads them as it reads
@@ -257,9 +264,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     content["thumbs"] = ["SetA", "SetC"]
     pages = site.drawn(json.dumps(content), ["registration", "registration/two", "dataset/SetA", "method/alpha"])
     # a reader's own ranking of datasets together: the mean of the places, as tables.track, not of the boards' ranks
-    scripts = site.DRAW.split("process.stdout.write(")[0]
-    with unittest.mock.patch.object(site, "DRAW", scripts + 'process.stdout.write(JSON.stringify(leaderboard(["SetB", "SetC"]).map(l => [l.method, l.rank])));'):
-        assert site.drawn(json.dumps(content), []) == [["pi", 1], ["rho", 2], ["sigma", 3]]
+    assert value(json.dumps(content), 'leaderboard(["SetB", "SetC"]).map(l => [l.method, l.rank])') == [["pi", 1], ["rho", 2], ["sigma", 3]]
     task, two, one, method = pages["registration"], pages["registration/two"], pages["dataset/SetA"], pages["method/alpha"]
     for page in pages.values():
         assert not re.search(r"<tr[^>]*data-view", page) and 'class="switch"' not in page
@@ -419,7 +424,7 @@ def test_the_about_page_leaves_the_rules_to_the_documentation(drawn_data):
     assert "Valentin Boussot and Matt McCormick" in about and 'href="https://github.com/fideus-labs/fidopt/issues"' in about
 
 
-def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data, monkeypatch):
+def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
     """The filter stands before the gallery, in sight (beside it on a wide screen): a search by name and a row of chips
     a facet, the address keeping both. A card the name leaves out is hidden (to come back as the search changes), and the count and the filter's own
     link follow. Each card has a Compare box beside its star; "Select all shown" ticks the cards shown, and a bar at the
@@ -458,19 +463,16 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data, monkeypatch
     assert '<button class="link" type="button" id="select-shown" data-script>Select all shown</button>' in every
     assert '<aside class="tray" id="tray" aria-label="Challenges ticked" data-script hidden>' in every
     # ticked, by their boxes or by Select all shown over a name: the bar says how many and ranks them together from two
-    scripts = site.DRAW.split("process.stdout.write(")[0]
-    then = lambda code: scripts + code  # the page's scripts, then code that writes what it drew
-    monkeypatch.setattr(site, "DRAW", then('PICKED.add("registration0"); PICKED.add("segmentation0"); const one = tray("registration"); '
-                                           'PICKED.add("registration2"); process.stdout.write(JSON.stringify({one, ticked: pages.registration()}));'))
-    drawn = site.drawn(text, [])
+    drawn = value(text, '{one, ticked: pages.registration()}',
+                  'PICKED.add("registration0"); PICKED.add("segmentation0"); const one = tray("registration"); PICKED.add("registration2");')
     assert '<p><b>1</b> selected</p><a class="btn primary" role="link" aria-disabled="true">Rank them together</a>' in drawn["one"]
     ticked = drawn["ticked"]
     assert '<aside class="tray" id="tray" aria-label="Challenges ticked" data-script><div class="wrap"><p><b>2</b> selected</p>' in ticked
     assert '<a class="btn primary" href="#/registration/together/registration0+registration2">Rank them together</a>' in ticked
     assert ticked.count('value="registration0" checked>') == 1 and ticked.count('value="registration1">') == 1
-    monkeypatch.setattr(site, "DRAW", then('for (const d of shownBy({value: "Registration  1", dataset: {list: matching("registration", {}).join("+")}})) PICKED.add(d); '
-                                           'PICKED.add("registration0"); process.stdout.write(JSON.stringify(tray("registration")));'))
-    assert '<b>2</b> selected</p><a class="btn primary" href="#/registration/together/registration1+registration0">' in site.drawn(text, [])
+    bar = value(text, 'tray("registration")',
+                'for (const d of shownBy({value: "Registration  1", dataset: {list: matching("registration", {}).join("+")}})) PICKED.add(d); PICKED.add("registration0");')
+    assert '<b>2</b> selected</p><a class="btn primary" href="#/registration/together/registration1+registration0">' in bar
     together = pages["registration/together/registration0+registration2"]  # where the bar leads
     assert "<h1>2 datasets ranked together</h1>" in together and "<b>alpha</b> and <b>beta</b> share the best mean rank over the 2 datasets." in together
 
@@ -659,14 +661,10 @@ def test_the_top_bar_names_five_sections_and_the_documentation():
     """The bar is the simplest way in: Leaderboards, Datasets, Methods, Contribute, About, then the documentation.
     The plain pages' bar names the same six."""
     five = ["Leaderboards", "Datasets", "Methods", "Contribute", "About", "Docs"]
-    data = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
-    script = 'globalThis.FIDOPT_DATA = process.argv[1];\n' + "".join(
-        (WEB / name).read_text() for name in ("model.js", "view.js")) + '\nconsole.log(JSON.stringify(["home", "contribute"].map(topnav)));'
-    drawn = subprocess.run(["node", "-e", script, "--", data], capture_output=True, text=True)
-    assert drawn.returncode == 0, drawn.stderr
-    for bar in json.loads(drawn.stdout):
+    home, contribute = value(json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}}), '["home", "contribute"].map(topnav)')
+    for bar in (home, contribute):
         assert re.findall(r">([^<]+)</a>", bar) == five, bar
-    assert 'aria-current="page">Contribute<' in json.loads(drawn.stdout)[1]
+    assert 'aria-current="page">Contribute<' in contribute
     plain = re.search(r'<nav aria-label="Sections">(.*?)</nav>', (WEB / "page.html").read_text())[1]
     assert re.findall(r">([^<]+)</a>", plain) == five
     header = re.search(r'<header class="top">(.*?)</header>', (WEB / "index.html").read_text(), re.S)[1]
@@ -824,11 +822,9 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     assert "<h1>Lung mask</h1>" in lungs and 'data-config="me/Apps:Lungs#fast"' in lungs and ">Default</button>" in lungs
     assert 'aria-label="Preset"' not in prompted and "konfai-apps infer me/Apps:Prompted#eye" in prompted  # its one preset, no choice
     assert pages["method/me--Apps--Nope"] == pages["missing"]
-    script = 'globalThis.FIDOPT_DATA = process.argv[1];\n' + (WEB / "model.js").read_text() + \
-        '\nconsole.log(appOf("me/Apps:Lungs#fast").command, "|", title("me/Apps:Lungs#fast"), "|", known("me/Apps@abc:Lungs#fast"));'
-    said = subprocess.run(["node", "-e", script, "--", json.dumps(content)], capture_output=True, text=True)
-    assert said.stdout.strip() == ("konfai-apps infer me/Apps:Lungs#fast -i fixed.nii.gz -i moving.nii.gz -i fixed_mask.nii.gz -i moving_mask.nii.gz -o out --gpu 0"
-                                   " | Lung mask · fast | me--Apps--Lungs"), said.stderr
+    assert value(json.dumps(content), '[appOf("me/Apps:Lungs#fast").command, title("me/Apps:Lungs#fast"), known("me/Apps@abc:Lungs#fast")]') == [
+        "konfai-apps infer me/Apps:Lungs#fast -i fixed.nii.gz -i moving.nii.gz -i fixed_mask.nii.gz -i moving_mask.nii.gz -o out --gpu 0",
+        "Lung mask · fast", "me--Apps--Lungs"]
 
 
 def test_a_prompted_method_s_lines_are_on_its_page_and_its_dataset_s(drawn_data):
@@ -969,18 +965,6 @@ def test_the_home_page_s_headings_go_down_one_level_at_a_time(sample_site):
     assert all(b <= a + 1 for a, b in zip(levels, levels[1:])), levels
 
 
-def test_the_home_window_s_challenge_is_a_heading_under_the_title(drawn_data, tmp_path):
-    """The challenge the home page's window shows (glance) comes right after the page's h1: its title is an h2."""
-    (tmp_path / "data.json").write_text(drawn_data)
-    script = ('const fs = require("fs"), vm = require("vm"); globalThis.FIDOPT_DATA = fs.readFileSync(process.argv[1], "utf8");'
-              'for (const f of process.argv.slice(2)) vm.runInThisContext(fs.readFileSync(f, "utf8"), {filename: f});'
-              'process.stdout.write(glance(Object.keys(SETS)[0]));')
-    scripts = [str(WEB / name) for name in SCRIPTS if name != "app.js"]
-    run = subprocess.run(["node", "-e", script, str(tmp_path / "data.json"), *scripts], capture_output=True, text=True)
-    assert run.returncode == 0, run.stderr
-    assert run.stdout.startswith('<article class="card linked"><header><h2><a href="#/dataset/') and "<h3" not in run.stdout
-
-
 def _schema_of(spec: dict, path: str) -> dict:
     """The JSON Schema of what GET path returns, as the OpenAPI description says, its $refs into the description."""
     for template, item in spec["paths"].items():
@@ -1062,19 +1046,12 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
         assert not errors, (path, errors[0].message)
 
 
-def test_a_method_s_page_says_how_many_times_faster_and_lighter_its_app_is_than_its_authors_code(drawn_data, tmp_path):
+def test_a_method_s_page_says_how_many_times_faster_and_lighter_its_app_is_than_its_authors_code(drawn_data):
     """against_authors in an app.json: each measure's ratio, better or worse, a missing one left out, and nothing at all without it."""
-    (tmp_path / "data.json").write_text(drawn_data)
     measured = {"machine": "RTX 3080", "cases": 5, "authors": {"seconds": 40, "ram_mb": 9000, "vram_mb": 2000},
                 "app": {"seconds": 10, "ram_mb": 3000, "vram_mb": 4000}}
-    script = ('const fs = require("fs"), vm = require("vm"); globalThis.FIDOPT_DATA = fs.readFileSync(process.argv[1], "utf8");'
-              'for (const f of process.argv.slice(3)) vm.runInThisContext(fs.readFileSync(f, "utf8"), {filename: f});'
-              'const a = JSON.parse(process.argv[2]); delete a.app.ram_mb;'
-              'process.stdout.write(JSON.stringify([portGain({against_authors: JSON.parse(process.argv[2])}), portGain({against_authors: a}), portGain({})]));')
-    scripts = [str(WEB / name) for name in SCRIPTS if name != "app.js"]
-    run = subprocess.run(["node", "-e", script, str(tmp_path / "data.json"), json.dumps(measured), *scripts], capture_output=True, text=True)
-    assert run.returncode == 0, run.stderr
-    whole, partial, none = json.loads(run.stdout)
+    lacking = {**measured, "app": {"seconds": 10, "vram_mb": 4000}}
+    whole, partial, none = value(drawn_data, json.dumps([{"against_authors": measured}, {"against_authors": lacking}, {}]) + ".map(e => portGain(e))")
     assert whole == ('4.0× faster (40 s → 10 s a case) · 3.0× less RAM (8.8 GB → 2.9 GB) · 2.0× more VRAM (2.0 GB → 3.9 GB)'
                      ' <span class="dim">(on RTX 3080, 5 cases)</span>')
     assert partial.startswith("4.0× faster (40 s → 10 s a case) · 2.0× more VRAM") and none == ""

@@ -28,7 +28,8 @@ rotation and a translation, so the transform is a translation or a rigid one, ne
                            extracted brain in a head) or two specimens are cut differently, whose ends and
                            correlation say nothing of where it sits
 
-"landmarks" (least squares on the landmark pairs) is the tests'; an affine form is refused. A transform is computed once and is then kept beside the descriptor (beside the cases, in .alignment, for a dataset read from the hub, whose copy is never written): building again gives the same files.
+An affine form is refused. A transform is computed once and is then kept beside the descriptor (beside the cases, in
+.alignment, for a dataset read from the hub, whose copy is never written): building again gives the same files.
 
 The start is then held against the truth once (check), on the case as kept: where it leaves the points the truth pairs
 far apart from where their own translation leaves them (FAR), it is redone, elastix rigid from that translation, in
@@ -135,17 +136,6 @@ def build_case(layout: dict, source: Path, destination: Path) -> None:
             print(f"{destination.name}: no {side} landmarks in the source")
 
 
-def least_squares(x: np.ndarray, y: np.ndarray) -> sitk.Transform:
-    """The rigid transform T that brings the points x closest to the points y (Kabsch): y ~ T(x)."""
-    centre_x, centre_y, n = x.mean(0), y.mean(0), x.shape[1]
-    u, _, vt = np.linalg.svd((x - centre_x).T @ (y - centre_y))
-    matrix = vt.T @ np.diag([1] * (n - 1) + [np.sign(np.linalg.det(vt.T @ u.T))]) @ u.T  # a rotation, never a reflection
-    transform = sitk.AffineTransform(n)
-    transform.SetMatrix(matrix.ravel().tolist())
-    transform.SetTranslation((centre_y - matrix @ centre_x).tolist())
-    return transform
-
-
 def _centroids(path: Path) -> dict[int, np.ndarray]:
     """The centroid, in mm, of every label of at least 200 voxels (a few stray voxels are no organ) that touches no face
     of the image, since the centroid of a label the field of view cuts is that of its visible part. The store is read
@@ -182,15 +172,12 @@ def alignment(dataset: str, name: str, folder: Path, how: str, images: list[sitk
     path = _known(dataset, folder, f"{name}.tfm")
     if not path.exists():
         path.parent.mkdir(exist_ok=True)
-        if how != "landmarks" and images is None:
+        if images is None:
             images = [store.read(folder / f"{side}{store.SUFFIX}") for side in ("fixed", "moving")]
         if how == "image-centres":  # the two images' geometric centres together, nothing optimised
             sitk.WriteTransform(sitk.TranslationTransform(images[0].GetDimension(), (_centre(images[1]) - _centre(images[0])).tolist()), str(path))
         elif how.startswith("elastix"):
             sitk.WriteTransform(_elastix_alignment(*images, how, info["modalities"]), str(path))
-        elif how == "landmarks":
-            x, y = (np.loadtxt(folder / "truth" / f"{side}_landmarks.csv", delimiter=",", ndmin=2) for side in ("fixed", "moving"))
-            sitk.WriteTransform(least_squares(x, y), str(path))
         else:
             raise SystemExit(f"{dataset}: no alignment '{how}' (build.py's docstring lists them)")
     return sitk.ReadTransform(str(path))  # always the file's own digits, also right after computing it

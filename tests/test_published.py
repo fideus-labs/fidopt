@@ -3,7 +3,6 @@ repository of its licence, and a commit that does not hold what was sent removes
 import json
 import os
 import shutil
-import tempfile
 from pathlib import Path
 
 import pytest
@@ -16,9 +15,10 @@ ROWS = {("m", "ants", "x", "a"): {"case": "a", "tre": 2.0, "per_label": {"1": [0
 
 
 @pytest.fixture
-def hub(monkeypatch):
+def hub(monkeypatch, tmp_path):
     """A hub of folders, one a revision of a repository; the dataset "r" is for non-commercial research only."""
-    root = Path(tempfile.mkdtemp())
+    root = tmp_path / "hub"
+    root.mkdir()
     commits: dict[str, list[Path]] = {}
 
     def download(repository, path, at=None):

@@ -290,8 +290,7 @@ def align(dataset: str, name: str, folder: Path, how: str) -> None:
     """build.align for a large case: its stores placed by their headers alone (build.place), never resampled. Where
     the transform needs images (elastix on the pair), build.alignment computes it on their levels within MAX_VOXELS."""
     stores = [folder / f"{side}.ome.zarr" for side in ("fixed", "moving")]
-    images = None if how == "landmarks" else [read(path, level(path, MAX_VOXELS)) for path in stores]
-    build.place(folder, build.alignment(dataset, name, folder, how, images))
+    build.place(folder, build.alignment(dataset, name, folder, how, [read(path, level(path, MAX_VOXELS)) for path in stores]))
 
 
 def warp(dataset: str, name: str, folder: Path, spec: dict, secret: str | None = None) -> None:
