@@ -50,9 +50,9 @@ fidopt get <name> --train --avoid avoid.txt
 ```
 
 Cases go to `$FIDOPT_DATA/<name>/development/` and `train/`, the test cases (`fidopt get <name> --test`) to `test/`, as
-the corpus repository lays them out. What the repository does not hold, `fidopt get` builds where the dataset's
+the corpus repository lays them out. It never builds a test case. What else the repository does not hold, `fidopt get` builds where the dataset's
 `prepare.py` fetches its own data (`source.fetch` in the descriptor), printing the licence you download the data under.
-It never builds a test case, so that none is tuned on. Elsewhere it says where the data is, and the steps are by hand: the descriptor says where to download it, the docstring of the
+Elsewhere it says where the data is, and the steps are by hand: the descriptor says where to download it, the docstring of the
 dataset's `prepare.py`, beside its descriptor, how to call it. Then:
 
 ```bash
@@ -78,17 +78,16 @@ only a person can name (an empty file when none does).
 A method is a KonfAI app, named as `konfai-apps` names it, `<repository>:<App>`, its `app.json` saying what the
 benchmark must know of it ([Add a method](https://docs.fidopt.io/add-method.html)); KonfAI's
 [`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md) skill ports one, `wrap-method` wraps a tool that cannot be ported. While it is not published, `FIDOPT_APPS=/path/to/apps` names the local folder that holds the
-app.
+app ([Environment variables](https://docs.fidopt.io/environment.html)).
 
 ```bash
-# its licence, then its convention on a synthetic pair: OK (exit 0), UNDECIDED or FAILED (exit 1)
+# its licence, then a registration's convention on a synthetic pair
 fidopt check <method>
 # on a development case: a segmentation's or a synthesis's check
 fidopt check <method> --on <dataset> <case>
 ```
 
-In `FIDOPT_APPS` only the app folder's name counts, the repository before `:` naming your rows; the folder may be the
-app's source, unbundled, while you change it.
+Only OK passes ([Add a method](https://docs.fidopt.io/add-method.html), "Check and run").
 
 ## 4. Iterate on the development cases
 
@@ -105,14 +104,11 @@ fidopt score <name> <dataset> --outputs DIR --dev
 fidopt table <dataset> --dev --json
 ```
 
-Each `--dev` run runs its cases again, so a changed method is scored as it is now. A result computed elsewhere is a
-field, a label map in the dataset's label ids or a synthetic image, on the case's grid ("Results computed
-elsewhere", `docs/evaluate.md`). Its rows go to
-`$FIDOPT_DATA/results/<machine>/`, never among the benchmark's. To compare settings, run each one with
-`--set NAME=VALUE` (repeatable, after those its `app.json` gives: a parameter of its model, or a key of its config by
-its dotted path, as konfai-apps takes them; `konfai-apps show <app>` lists them with their defaults), then read the
-development board: each set of
-settings is a line of its own, named by them, and every line is ranked.
+Each `--dev` run runs its cases again, so a changed method is scored as it is now; `fidopt run --help` says where the
+rows go. For results computed elsewhere, read "Results computed elsewhere" in `docs/evaluate.md`. To compare settings,
+run each one with `--set NAME=VALUE`, a parameter of its model or a key of its config by its dotted path
+(`konfai-apps show <app>` lists them with their defaults), then read the
+development board, where every line is ranked.
 
 ## 5. Bring it and read where it stands
 

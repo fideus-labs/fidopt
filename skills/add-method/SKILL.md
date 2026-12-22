@@ -13,13 +13,10 @@ Hugging Face (`fideus-labs/fidopt-registration`, `-segmentation`, `-synthesis`),
 ported to a whole KonfAI app, the only form a method takes), `wrap-method` (the templates, and the stopgap for a tool
 nothing else can carry) and `verify-method` (the review before admission).
 
-**The app is the method.** A method is ported to KonfAI first, its app is proved to give the results of the authors' own
-code, and only then does it come to fidopt, which runs the app and nothing else. The authors' code is run during the
-port, to compare with; fidopt keeps no copy of it and no second way to run the method.
-
-`docs/add-method.md` is the reference for what `app.json` says to the benchmark, `docs/contract.md` for the app contract per task. This
-skill is the order of work and the rules. Read the published app closest to your method first (`docs/add-method.md` lists
-them).
+`docs/add-method.md` is the reference for what `app.json` says to the benchmark, `docs/contract.md` for the app contract
+per task, and PROTOCOL.md, section 4, for the rule that the app is the method: fidopt runs the app and nothing else.
+This skill is the order of work and its rules. Read the published app closest to your method first
+(`docs/add-method.md` lists them).
 
 fidopt scores methods **as published**, through their port: the authors' weights, their settings, their preprocessing, giving what their code gives. It never
 trains a method, tunes it on test cases, or gives it any ground truth (no box, click or first-frame mask taken from
@@ -56,9 +53,8 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    own script does (their resize, normalisation, threshold, test-time augmentation), calling their functions where it
    can; anything beyond it (bringing a map back to the image's grid, a label map from overlapping outputs, a field of
    view) is said in `app.json`. Labels are named with `fidopt/structures.json` (ask for a name it lacks); a model
-   per dataset is an app or a preset restricted by `"datasets"`. Its check must say OK: `fidopt check <method>`
-   (registration: the convention on a synthetic pair, the moving image on its own grid) or `fidopt check <method>
-   --on <dataset> <case>` (a network on anatomy, segmentation, synthesis).
+   per dataset is an app or a preset restricted by `"datasets"`. Its `fidopt check` must say OK, run as
+   `docs/add-method.md`, "Check and run", says for its task.
 5. **The same results as the authors' code.** Run the authors' code untouched, at the pin, on the same cases as the app
    and hold one to the other with `konfai-apps compare` (`konfai-port`, "Prove it"): the same field, the same label map
    (Dice 1 per structure), the same synthetic image, or within what the authors' code changes from one run to the next
@@ -73,12 +69,8 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    and where the engine could close the gap.
 6. **Run**, a maintainer, the test cases of every dataset it applies to, once the app is merged: `fidopt run <method>
    <dataset>` on a reference machine (`--machine`), the GPU to itself, then review the rows and send them with
-   `fidopt publish`.
-
-## Reruns
-
-A row records the build of its case (`built`): after a dataset is rebuilt, `fidopt run` runs its cases again by
-itself, and so it does for a row without the key.
+   `fidopt publish`. After a dataset is rebuilt, `fidopt run` runs its cases again by itself (PROTOCOL.md, "What is
+   kept").
 
 ## Finish
 

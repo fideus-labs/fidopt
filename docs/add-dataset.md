@@ -24,6 +24,7 @@ reference for the descriptor and the commands. Read a published dataset of the s
 | `truth` | what results are checked against (below) and its `quality`: `expert`, `semi-automatic`, `automatic`, `synthetic` or `provider` |
 | `source` | `prepare` (the script) and `layout`: which file of a case folder is which image |
 | `notes` | short facts a reader needs: where the ground truth falls short, how aligned the pairs start |
+| `unofficial` | `true` while the maintainers have not accepted the dataset: it is shown tagged unofficial and ranked on the research board only. It leaves the descriptor when the pull request is merged ([Contributing](contributing.md)) |
 
 The `layout` names a case folder's files:
 
@@ -49,14 +50,11 @@ The `truth`:
 Optional keys:
 
 - **Alignment.** `"aligned": true` when the provider delivers the pair aligned. Otherwise `"alignment"` is
-  `"image-centres"`, `"elastix-translation"` or `"elastix-rigid"` (elastix on mutual information), with `-centred`
-  when one image is cut out of the other. `"elastix-rigid-oriented"` is for 3D images in arbitrary orientation, such
-  as two specimens: elastix rigid from each of the 24 axis-aligned rotations of the moving image, the run kept whose
-  densest tenth of each body overlaps most. The build writes the start into the moving image's header; nothing is
-  resampled. It then holds the start against the ground truth and redoes it from the ground truth's translation where it is far
-  ([Protocol](protocol.md), "Alignment"); `<Name>/alignment/checked.json` keeps each pair's verdict. A row keeps the build of its
-  case, so the rows of a redone pair no longer stand: a board leaves them out, its lines shown incomplete, and
-  `fidopt publish` refuses them, until every method, `identity` included, is run on it again.
+  `"image-centres"`, `"elastix-translation"` or `"elastix-rigid"`, the elastix ones with `-centred`, or
+  `"elastix-rigid-oriented"` (3D only). [The protocol](protocol.md#alignment) says what each does, and how the build
+  holds the start against the ground truth and redoes it. `<Name>/alignment/checked.json` keeps each pair's verdict. The rows of a
+  redone pair no longer stand until every method, `identity` included, is run on it again ([Protocol](protocol.md),
+  "What is kept").
 - **Derived datasets.** `"from": {"dataset": "AMOS_CTCT", "images": ["fixed", "moving"]}` makes each image of a
   registration pair a segmentation case, named `<pair>/<side>`, with no file copied; `"labels": "<set>"` takes the
   source's other label set. `"from": {"dataset": ..., "source": "moving", "target": "fixed"}` makes each pair a
@@ -94,8 +92,8 @@ one folder a case. It fetches the cases it is given and no more, and builds any 
 descriptor's: `--count` and `--train` ask for others. A dataset that shares another's code has its own `prepare.py`,
 which runs that code on itself (found with `fidopt.corpus.folder("<name>") / "prepare.py"`). `"fetch": "RAW OUT"`,
 under the descriptor's `source`, says that the script downloads its data itself, without an account.
-`fidopt get <dataset>` then downloads, prepares and builds the dataset's development cases in one command, never a test
-case. Declare `"fetch"` once `fidopt get <dataset> && fidopt verify --dev <dataset>` passes on a clean machine.
+`fidopt get <dataset>` then downloads, prepares and builds the dataset's development cases in one command; it never
+builds a test case. Declare `"fetch"` once `fidopt get <dataset> && fidopt verify --dev <dataset>` passes on a clean machine.
 A module a script needs beyond fidopt's own dependencies goes into the `prepare` extra of `pyproject.toml`
 (`pip install 'fidopt[prepare]'`), and the script imports it only to prepare cases, so that `--pool` runs without it.
 
@@ -149,9 +147,8 @@ subjects shared both ways. It prints "nothing to fix" when all is well.
 
 ## Storage
 
-`fidopt build` writes every image, mask and label map as one OME-Zarr store (NGFF 0.6, Zarr v3, lossless) and checks
-it reads back as the same image. The image's direction is the store's transformation to the world. An app is given the
-stores as they are, and returns NIfTI.
+`fidopt build` writes every image, mask and label map as one OME-Zarr store, as [the protocol](protocol.md) says ("One
+storage format"). An app is given the stores as they are, and returns NIfTI.
 
 ```text
 $FIDOPT_DATA/<dataset>/<split>/<case>/      split: test, development or train
@@ -177,14 +174,10 @@ uploaded, each user builds them. Each dataset is a folder `<name>/`: `dataset.js
 `provenance/`, `thumb.webp`, and its cases, `test/<case>/` and `development/<case>/`; a `PENDING.md` marks a split not
 uploaded. At the root of each repository are its card and `partitions.json`, written from the descriptors; at the
 root of `fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`). fidopt reads the
-descriptors from there, without the cases.
-
-The built cases can be downloaded instead of built from the original datasets: `fidopt get <dataset>` brings the
-development cases into `$FIDOPT_DATA/<dataset>/development/`, `fidopt get <dataset> --test` the test cases into
-`$FIDOPT_DATA/<dataset>/test/`, the repository's layout.
+descriptors from there, without the cases, and `fidopt get` the built cases.
 
 To propose a dataset, open a pull request on the corpus repository of its licence, never on this repository: its
 folder, with the built cases copied into it as `test/` and `development/`, sent by
 `hf upload fideus-labs/fidopt /path/to/<name> <name> --repo-type dataset --create-pr` (or `huggingface_hub`'s
-`create_pr=True`), to `fideus-labs/fidopt-restrictive` for a non-commercial dataset. No check runs on it by itself:
-the maintainers build and verify the dataset before they merge it.
+`create_pr=True`), to `fideus-labs/fidopt-restrictive` for a non-commercial dataset. From there it goes through three
+stages, brought, checked and accepted, as [Contributing](contributing.md) says.

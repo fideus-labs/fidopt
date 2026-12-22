@@ -8,7 +8,7 @@ import json
 from huggingface_hub import CommitOperationAdd, HfApi
 from huggingface_hub.hf_api import RepoFile, RepoFolder
 
-from fidopt import corpus  # noqa: E402
+from fidopt import corpus
 
 UNIT = {"registration": "pairs", "segmentation": "images", "synthesis": "pairs"}
 HEAD = """---
@@ -104,7 +104,7 @@ def manifest(names: list[str]) -> dict:
 
 
 def main() -> None:
-    for use, repo in corpus.CORPORA.items():
+    for repo in corpus.CORPORA.values():
         card(repo, sorted({n for t in corpus.tracks().values() for n in t["datasets"] if corpus.corpus_of(corpus.descriptor(n).get("use", "ask")) == repo}))
 
 
@@ -134,7 +134,7 @@ def card(repo: str, names: list[str]) -> None:
         body += [f"\n### {task.capitalize()}: {len(rows[task])} datasets, {total[task][0]} test and {total[task][1]} "
                  f"development {unit}\n\n| dataset | title | test | development | here | licence | use |\n"
                  "|---|---|---|---|---|---|---|\n" + "\n".join(rows[task]) + "\n"]
-    head = HEAD.replace("{repo}", repo).replace("{dataset}", next((n for n in names if n in present), "<dataset>"))  # its example: a dataset it holds
+    head = HEAD.replace("{dataset}", next((n for n in names if n in present), "<dataset>"))  # its example: a dataset it holds
     partitions = json.dumps(manifest(names), indent=1, ensure_ascii=False) + "\n"
     api.create_commit(repo, repo_type="dataset", commit_message="Card: " + ", ".join(f"{len(rows[t])} {t}" for t in UNIT),
                       operations=[CommitOperationAdd("README.md", (head + "".join(body)).encode()),

@@ -24,7 +24,8 @@ an error in its row has no folder. A new run of the case replaces its folder.
 
 ## What every store holds
 
-- Zarr v3, one array, compressed with zstd, in one chunk. These are previews, small enough to read whole.
+- Zarr v3, compressed with zstd. A field is a preview, one array in one chunk, small enough to read whole; a label map or
+  an image is the whole result, a pyramid in sharded chunks.
 - The world frame is the case images' physical space as fidopt reads them: ITK's LPS axes, in the dataset's unit
   (millimetres, or the `unit` of a 2D dataset).
 - The group's attributes include `fidopt`, the row the store belongs to:

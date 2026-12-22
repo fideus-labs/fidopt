@@ -116,24 +116,23 @@ masks or writes some of the app's structures only):
 A preset's `"set"` is the settings `konfai-apps` runs it with, whoever runs it; the app's own `"set"`, in the table
 above, is what the benchmark adds at every run.
 
-Defaults compete with defaults. Settings chosen for a task, by a challenge's organisers or by the authors for their
-entry, go in a preset of their own with `"tier": 2`, its source and the datasets it was configured for
-(`"datasets"`). Such a preset is shown next to the leaderboard and never ranked in it.
+Settings chosen for a task, by a challenge's organisers or by the authors for their entry, go in a preset of their own
+with `"tier": 2`, its source and the datasets it was configured for (`"datasets"`); [the protocol](protocol.md)
+("Two tiers") says how such a preset is shown.
 
 Tune your own settings on the development pairs, never on the test pairs: `fidopt get <dataset>` brings them into
 `$FIDOPT_DATA/<dataset>/development` ([Evaluate your method](evaluate.md)).
 
 ## Check and run
 
-Check the method and run it, with `FIDOPT_APPS=/path/to/apps` (a folder named like the app inside) while the app is not
-published yet. In `FIDOPT_APPS` only the folder's name counts: the repository before `:` is yours to choose, and names
-the rows. The folder may be the app's source, unbundled, while you change it; bundle it once, for the pull request.
-Its rows keep a digest of that folder (`apps`): run again when the app changes, never published:
+Check the method and run it, with `FIDOPT_APPS=/path/to/apps` (a folder named like the app inside, as
+[the environment variables](environment.md) say) while the app is not published yet. Its rows keep a digest of that
+folder (`apps`): run again when the app changes, never published:
 
 ```bash
-# the licence, the training data it declares, then the field convention on a synthetic pair
+# the licence, the training data it declares, then a registration's field convention on a synthetic pair
 fidopt check me/my-apps:MyMethod
-# on a real case, for a network trained on anatomy: a development case
+# on a development case: the check of a segmentation, a synthesis, or a network trained on anatomy
 fidopt check me/my-apps:MyMethod --on <dataset> <case>
 # rows in results/<machine>/me--my-apps--MyMethod/<dataset>.json
 fidopt run me/my-apps:MyMethod <dataset>
@@ -143,7 +142,8 @@ fidopt table <dataset>
 
 `fidopt check` ends with one verdict: OK (exit 0); UNDECIDED (exit 1: the field moved too little to tell its
 convention, check it `--on` a real case); FAILED (exit 1: a wrong reading fits better, or no result). Only OK passes.
-`konfai-apps show <app>` lists the settings `--set` takes, with their defaults.
+[The run contract](contract.md) says how each check decides, task by task. `konfai-apps show <app>` lists the
+settings `--set` takes, with their defaults.
 
 Any KonfAI app of the task runs this way, by its name. In the name of a folder or of a page, the `/`, `:` and `#` of
 a method's name are written `--`.
@@ -158,8 +158,5 @@ To propose the method, open a pull request on the apps repository of its task on
 (`fideus-labs/fidopt-registration`, `fidopt-segmentation` or `fidopt-synthesis`), never on this repository: its app
 folder `<App>/`, its `app.json` saying what the benchmark must know of it. An app that stays in a repository of your own is proposed
 by its name, added to `apps.json` at the root of the task's repository, the list of the apps kept elsewhere.
-`hf upload` with `--create-pr`, or `huggingface_hub`'s `create_pr=True`, opens a pull request. No check runs on it by
-itself: the maintainers run `konfai-apps check` and `fidopt check` before they merge it.
-
-From there the pull request goes through three stages, brought, checked, accepted: [Contributing](contributing.md).
-Once it is merged, the maintainers run the method on the test cases and its lines join the boards.
+`hf upload` with `--create-pr`, or `huggingface_hub`'s `create_pr=True`, opens a pull request. From there it goes
+through three stages, brought, checked and accepted, as [Contributing](contributing.md) says.

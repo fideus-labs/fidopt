@@ -98,7 +98,7 @@ myst-parser = "==5.1.0"
 shibuya = "==2026.7.12"
 
 [tool.pixi.tasks]
-# every test: none needs the corpus or a GPU (the site's pages are drawn when node is there)
+# every test: none needs the corpus or a GPU; the site's tests draw its pages with node
 test = "python -m pytest -q tests"
 # the boards (fidopt.io), from the published rows on Hugging Face (fidopt/published.py)
 site = "fidopt site _build/site"

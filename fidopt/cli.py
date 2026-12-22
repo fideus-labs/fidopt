@@ -256,8 +256,9 @@ def arguments() -> argparse.ArgumentParser:
     p = commands.add_parser("publish", help="A maintainer: send this machine's rows to the results repositories on Hugging Face.")
     p.add_argument("--drop", action="store_true", help="remove the local files of the rows once the hub holds them")
 
-    p = commands.add_parser("site", help="Write the boards as a static site, from a clone of the repository (KonfAI Edge is not in the wheel): "
-                            "python -m fidopt site OUT there, then python -m http.server -d OUT; needs Node.js.")
+    site = ("Write the boards as a static site, from a clone of the repository (KonfAI Edge is not in the wheel): "
+            "python -m fidopt site OUT there, then python -m http.server -d OUT; needs Node.js.")
+    p = commands.add_parser("site", help=site, description=site)
     p.add_argument("out", type=Path, help="the folder to write index.html into")
 
     p = commands.add_parser("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus repository of each licence.")
