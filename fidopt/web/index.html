@@ -42,7 +42,7 @@
   <button id="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
   <nav id="nav" aria-label="Sections"></nav>
   <form class="search" role="search"><input id="search" type="search" placeholder="Search" aria-label="Search a method, a dataset or a leaderboard" autocomplete="off"><div id="search-list" class="search-list" hidden></div></form>
-  <span class="state" title="The datasets and the results are being consolidated">preview</span>
+  <a class="state" href="#/about" title="The datasets and the results are still being consolidated: a number can change">preview</a>
   <button class="theme" id="theme" type="button" aria-label="Switch between the light and the dark theme" title="Light or dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
 </div></header>
 <main id="page">__INDEX__</main>
@@ -67,12 +67,14 @@
     <label>Method <select id="look-method"></select></label>
     <label id="look-blending"><span id="look-base">fixed image</span> <input id="look-blend" type="range" min="0" max="1" step="0.02" value="0.5"> <span id="look-shown"></span></label>
     <label><input id="look-truth" type="checkbox" checked> annotations</label>
+    <label id="look-windowing" hidden>CT window <select id="look-window"><option value="-175,275">soft tissue</option><option value="-1000,250">lung</option><option value="-400,1600">bone</option><option value="">automatic</option></select></label>
     <label id="look-pick" hidden>structure <select id="look-structure"><option value="all">all</option></select></label>
   </div>
   <p id="look-note" hidden></p>
-  <div class="viewer"><canvas id="look-canvas"></canvas></div>
+  <div class="viewer"><canvas id="look-canvas" tabindex="0" aria-label="The images: scroll, or press the up and down arrows, to move through the slices"></canvas></div>
   <div class="key" id="look-key"></div>
   <p id="look-row"></p>
+  <p class="small">Scroll, or press ↑ ↓, to move through the slices. <a id="look-correct">Is the ground truth wrong here? Correct it</a></p>
 </dialog>
 <script>
 fetch("__DATAFILE__").then(reply => reply.ok ? reply.text() : Promise.reject(reply.status)).then(text => {

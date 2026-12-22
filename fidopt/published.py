@@ -100,6 +100,18 @@ def machines() -> dict[str, dict]:
     return {name: json.loads(path.read_text()) for name, path in cards.items() if path}
 
 
+def images() -> set[str]:
+    """The result images kept beside the scores, each by its folder, <machine>/<method>/<dataset>/<case>; none when they
+    cannot be listed."""
+    from huggingface_hub import HfApi
+    try:
+        files = [f.rfilename for repository in REPOS.values() for f in HfApi().dataset_info(repository).siblings]
+    except Exception as error:  # the network, a missing token
+        print(f"fidopt: the results' images could not be listed ({type(error).__name__})", file=sys.stderr)
+        return set()
+    return {f.rsplit("/", 2)[0] for f in files if f.endswith(".ome.zarr/zarr.json")}
+
+
 def _read(path: Path, columns: list[str]) -> list[dict]:
     import pyarrow.parquet as parquet
     return parquet.read_table(path, columns=columns).to_pylist()

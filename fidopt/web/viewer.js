@@ -4,7 +4,9 @@
 // shown: which call of show() is the latest
 const look = {dataset: null, index: 0, nv: null, origin: "", shown: 0};
 const pick = id => document.getElementById(id);
-const COLOURS = {fixed: ["green", "#3ec46d"], moving: ["red", "#e5533d"]};
+// The ground truth in green, a result in magenta, where they agree in white: told apart by a colour-blind reader too.
+const COLOURS = {fixed: ["truth", "#2ecc71"], moving: ["result", "#e04fd8"], both: ["both", "#ffffff"]};
+const PHONE = globalThis.matchMedia?.("(max-width: 640px)").matches;
 
 function script(url) {
   return new Promise((resolve, reject) => {
@@ -14,12 +16,18 @@ function script(url) {
   });
 }
 
+// NiiVue itself, once: it draws, and reads the files a reader gives.
+const library = async () => window.niivue || script("/npm/-niivue/niivue-0.69.0/dist/niivue.umd.js");
 // A NiiVue on a canvas, its three planes in a row: the case viewer's and a run box's.
 async function planes(canvas) {
-  if (!window.niivue) await script("/npm/-niivue/niivue-0.69.0/dist/niivue.umd.js");
+  await library();
   const nv = new niivue.Niivue({backColor: [0.03, 0.045, 0.06, 1], show3Dcrosshair: false, isColorbar: false,
-                                crosshairWidth: 0.5, multiplanarShowRender: 0, multiplanarLayout: 3});
+                                crosshairWidth: 0.5, multiplanarShowRender: 0, multiplanarLayout: PHONE ? 2 : 3});  // the planes in a row, two by two on a phone
   await nv.attachToCanvas(canvas);
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), ramp = (name, colours) => { const stops = [[0, "#000000"], ...colours], [R, G, B] = [0, 1, 2].map(c => stops.map(([, hex]) => rgb(hex)[c]));
+    nv.addColormap(name, {R, G, B, A: stops.map(([at]) => at && 255), I: stops.map(([at]) => at)}); };  // nothing under the threshold
+  for (const [name, hex] of Object.values(COLOURS)) ramp(name, [[1, hex], [255, hex]]);
+  ramp("compared", [[1, 0], [100, 0], [101, 1], [200, 1], [201, 2], [255, 2]].map(([at, k]) => [at, Object.values(COLOURS)[k][1]]));  // 1, 2, 3: truth alone, result alone, both
   nv.setSliceType(nv.sliceTypeMultiplanar);
   return nv;
 }
@@ -39,6 +47,9 @@ const VOXELS = 2 ** 24, SIDE = 512, STAGES = [[0, 0], [2 ** 21, 256], [VOXELS, S
 const live = {zarr: null, pyramids: new Map(), stores: new Map(), fields: new Map()};
 const hfToken = () => { try { return localStorage.getItem("fidopt-hf-token") || ""; } catch { return ""; } };
 const hfRead = address => fetch(address, {headers: hfToken() ? {Authorization: `Bearer ${hfToken()}`} : {}});  // without a token, as anyone
+// What is read once a visit, by its key; a read that failed is forgotten, so that the next one tries again.
+const once = (cache, key, read) => { if (!cache.has(key)) cache.set(key, read().catch(error => { cache.delete(key); throw error; })); return cache.get(key); };
+const absent = error => /NotFound/.test(error.name + error._tag);  // zarrita's word for a file that is not there
 function setToken(value) {
   try { value ? localStorage.setItem("fidopt-hf-token", value) : localStorage.removeItem("fidopt-hf-token"); } catch { /* storage refused */ }
   Object.values(live).forEach(cache => cache instanceof Map && cache.clear());
@@ -90,29 +101,30 @@ const steps = of => Object.fromEntries(of.coordinateTransformations[0].transform
 // A store's pyramid, its metadata read once: the group and each level's shape, which follows from
 // level 0's and the scales (every next level halves each spatial axis, rounded up: large.py); null if absent.
 function pyramid(base, path) {
-  const key = base + path;
-  if (!live.pyramids.has(key)) live.pyramids.set(key, (async () => {
+  return once(live.pyramids, base + path, async () => {
     const root = await hfRoot(base), z = live.zarr;
     let group;
-    try { group = await z.open.v3(root.resolve(path), {kind: "group"}); } catch (error) { if (/NotFound/.test(error.name + error._tag)) return null; throw error; }
-    const ms = group.attrs.ome.multiscales[0], axes = ms.coordinateSystems[0].axes.map(a => a.name), spatial = axes.map(a => a !== "c" && a !== "t");
+    try { group = await z.open.v3(root.resolve(path), {kind: "group"}); } catch (error) { if (absent(error)) return null; throw error; }
+    const ms = group.attrs.ome.multiscales[0];
+    if (!ms.coordinateSystems) throw new Error("this image is kept in an older format, to be written again");
+    const axes = ms.coordinateSystems[0].axes.map(a => a.name), spatial = axes.map(a => a !== "c" && a !== "t");
     const first = await z.open.v3(root.resolve(`${path}/${ms.datasets[0].path}`), {kind: "array"});
     const scale = d => steps(d).scale, s0 = scale(ms.datasets[0]);
     const shapes = ms.datasets.map(d => first.shape.map((n, i) => spatial[i] ? Math.ceil(n * s0[i] / scale(d)[i] - 1e-6) : n));
     const fits = (shape, voxels, side) => { const sizes = shape.filter((_, i) => spatial[i]); return sizes.reduce((a, b) => a * b, 1) <= voxels && Math.max(...sizes) <= side; };
     const levels = STAGES.map(([voxels, side]) => { const k = shapes.findIndex(shape => fits(shape, voxels, side)); return k < 0 ? shapes.length - 1 : k; });
-    return {group, ms, axes, spatial, levels};
-  })());
-  return live.pyramids.get(key);
+    return {group, ms, axes, spatial, levels, voxels: shapes[0].reduce((a, b) => a * b, 1)};
+  });
 }
 
-// A store at the level of a stage (STAGES; the last by default) as {data (x fastest), dims, spacing, origin, direction
+// A store at the level of a stage (STAGES; the last by default; its finest whatever its size for WHOLE) as {data (x fastest), dims, spacing, origin, direction
 // (row-major, LPS, as fidopt reads it), rgb, level, refinable: a finer level is still to come}; null if absent.
+const WHOLE = "whole";
 async function readStore(base, path, channels = [], stage = STAGES.length - 1) {
   const p = await pyramid(base, path);
   if (!p) return null;
-  const level = p.levels[stage], key = `${base}${path}@${level}`;
-  if (!live.stores.has(key)) live.stores.set(key, (async () => {
+  const level = stage === WHOLE ? 0 : p.levels[stage];
+  return once(live.stores, `${base}${path}@${level}`, async () => {
     const z = live.zarr, {group, ms, axes, spatial} = p;
     let {data, shape} = await z.get(await z.open.v3((await hfRoot(base)).resolve(`${path}/${ms.datasets[level].path}`), {kind: "array"}));
     if (data.constructor.name === "Float16Array") data = Float32Array.from(data);
@@ -138,8 +150,7 @@ async function readStore(base, path, channels = [], stage = STAGES.length - 1) {
       }
     }
     return {data, dims, spacing: xyz(here.scale), origin, direction, rgb, row: group.attrs.fidopt, level, refinable: level !== p.levels.at(-1)};
-  })());
-  return live.stores.get(key);
+  });
 }
 
 // world (LPS) point -> continuous index of an image, and back
@@ -215,19 +226,18 @@ function sample(image, index, nearest) {
 }
 
 // A method's field from fidopt-results (one level, at most 128 samples a side) as {u, size, step, low}; null when that
-// row has no field, or one of another build.
+// row has no field, or another run's.
 function readField(base, path, row) {
-  if (!live.fields.has(path)) live.fields.set(path, (async () => {
+  return once(live.fields, path, async () => {
     const root = await hfRoot(base), z = live.zarr;
     let group;
-    try { group = await z.open.v3(root.resolve(path), {kind: "group"}); } catch { return null; }
-    if (group.attrs.fidopt?.built !== row.built || group.attrs.fidopt?.date !== row.date) return null;
+    try { group = await z.open.v3(root.resolve(path), {kind: "group"}); } catch (error) { if (absent(error)) return null; throw error; }
+    if (group.attrs.fidopt?.date !== row.date) return null;
     const {scale, translation: start} = steps(group.attrs.ome.multiscales[0].datasets[0]);
     const field = await z.get(await z.open.v3(root.resolve(`${path}/0`), {kind: "array"}));
     const n = field.shape.length - 1;  // [z, y, x, d] or [y, x, d]
     return {u: Float32Array.from(field.data), size: field.shape.slice(0, n).reverse(), step: scale.slice(0, n).reverse(), low: start.slice(0, n).reverse()};
-  })());
-  return live.fields.get(path);
+  });
 }
 
 // A field as the displacement at a world point: trilinear, the nearest sample past the grid; u is stored z, y, x.
@@ -310,7 +320,7 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
   const set = SETS[dataset], files = caseFiles(dataset, pair), channels = set.channels || [], hf = HF(dataset);
   const read = (base, path, ch) => path ? readStore(base, path, ch, stage) : null;
   const line = lineIn(dataset, method), row = line?.rows[pair], {method: app, protocol} = chosen(method);
-  const stem = row?.built && `${line.machine}/${methodSlug(app)}/${protocol ? `${dataset}.${protocol}` : dataset}/${slug(pair)}/`;
+  const stem = row?.image && `${line.machine}/${methodSlug(app)}/${protocol ? `${dataset}.${protocol}` : dataset}/${slug(pair)}/`;
   const stored = !before && stem && set.task !== "registration" ? `${stem}${set.task === "segmentation" ? "labels" : "image"}.ome.zarr` : null;
   const fieldPath = !before && stem && set.task === "registration" && files.moving ? `${stem}field.ome.zarr` : null;
   const sides = on ? (before ? ["fixed", "moving"] : ["fixed"]) : [];
@@ -331,7 +341,7 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
     if (moving) out.over = niftiUrl(moving, "moving.nii");
     if (movingLabels) out.labels.push(["moving", niftiUrl(await onGrid(base, movingLabels, true), "labels_moving.nii")]);  // compared voxel by voxel with the fixed one's
   } else if (set.task !== "registration") {  // a segmentation's map or a synthetic image, stored as the row left it
-    out.result = !!result && result.row?.built === row.built && result.row?.date === row.date;
+    out.result = !!result && result.row?.date === row.date;
     if (out.result && set.task === "segmentation" && on) out.labels.push(["moving", niftiUrl(await onGrid(base, result, true), "labels_result.nii")]);
     if (out.result && set.task === "synthesis") out.over = niftiUrl(result, "result.nii");
   } else if (moving) {  // the moving image and its labels through the method's field, on the fixed image's grid
@@ -350,12 +360,20 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
   return out;
 }
 
-// Nothing to show: no image of a former case left behind, no legend, no slider.
+// Nothing to show, or not yet: no image of a former case or method left behind, no legend, no slider.
 function clearView() {
   if (look.nv) while (look.nv.volumes.length) look.nv.removeVolume(look.nv.volumes[0]);
   look.labels = [];
   pick("look-key").innerHTML = "";
-  pick("look-blending").hidden = pick("look-pick").hidden = true;
+  pick("look-blending").hidden = pick("look-pick").hidden = pick("look-windowing").hidden = true;
+}
+// Why the images are not on screen, and the way to ask for them again.
+function unseen(message, again) {
+  clearView();
+  const note = pick("look-note");
+  note.hidden = false;
+  note.textContent = message + " ";
+  if (again) note.append(Object.assign(document.createElement("button"), {type: "button", textContent: "Try again", onclick: () => show()}));
 }
 
 // Where the visitor gives their token: once, kept in this browser.
@@ -384,8 +402,8 @@ function scores(dataset, pair, method) {
 // a method's result, and the two label maps it draws.
 const WORDS = {
   registration: {base: "fixed image", before: "moving image, before registration", after: m => `moving image, registered by ${choiceTitle(m)}`,
-                 truth: "fixed image", other: "moving image", carried: m => `moving image, carried by ${choiceTitle(m)}`},
-  segmentation: {base: "image", before: "", after: () => "", truth: "ground truth", other: "", carried: m => `${choiceTitle(m)}'s map`},
+                 truth: "the fixed image", other: "the moving image", carried: m => `the moving image, carried by ${choiceTitle(m)}`},
+  segmentation: {base: "image", before: "", after: () => "", truth: "the ground truth", other: "", carried: m => `${choiceTitle(m)}'s map`},
   synthesis: {base: "target image", before: "source image", after: m => `synthetic image by ${choiceTitle(m)}`, truth: "", other: "", carried: () => ""},
 };
 
@@ -400,6 +418,7 @@ async function show() {
   pick("look-base").textContent = words.base;
   pick("look-row").innerHTML = scores(dataset, pair, wanted);
   pick("look-forget").hidden = !hfToken();
+  pick("look-correct").href = `#/dataset/${dataset}/truth/${slug(pair)}`;
   history.replaceState(null, "", viewLink(dataset, pair, wanted));
   return showLive(dataset, pair, wanted, words, turn);
 }
@@ -409,30 +428,30 @@ async function showLive(dataset, pair, wanted, words, turn) {
   const set = SETS[dataset], before = wanted === "identity", on = pick("look-truth").checked;
   pick("look-note").hidden = false;
   pick("look-note").textContent = "Reading the case from Hugging Face...";
-  engine();  // NiiVue loads while the case is read
+  clearView();
+  engine().catch(() => {});  // NiiVue loads while the case is read; its failure shows when it draws
   let drawn = "";
-  for (let stage = 0; stage < STAGES.length; stage++) {  // the coarsest levels first, drawn at once; then the finer ones
-    let volumes;
-    try {
-      volumes = await liveVolumes(dataset, pair, wanted, before, on, stage, drawn);
+  try {
+    for (let stage = 0; stage < STAGES.length; stage++) {  // the coarsest levels first, drawn at once; then the finer ones
+      const volumes = await liveVolumes(dataset, pair, wanted, before, on, stage, drawn);
       if (turn !== look.shown) return;
       if (volumes?.same) continue;
-    } catch (error) {
-      if (turn !== look.shown) return;
-      if (/401|403|Unauthorized|Forbidden/.test(String(error))) return askToken(hfToken() ? "This token cannot read the images." : "Hugging Face asks for a token to read the images of this case.");
-      if (/Float16/.test(String(error))) { clearView(); pick("look-note").textContent = "This browser cannot read the stored fields (no Float16Array): try a recent Chrome, Firefox or Safari."; return; }
-      throw error;
+      if (!volumes) return unseen("This case is not on Hugging Face: its dataset is not sent yet, or stays on the reference machine (unclear or no-derivatives terms, or a test set over 20 GB).");
+      const shownBefore = before && !!volumes.over, refining = volumes.refine;
+      pick("look-blending").hidden = !volumes.over;
+      pick("look-shown").textContent = !volumes.over ? "" : shownBefore ? words.before : words.after(wanted);
+      pick("look-note").hidden = !refining && (before || volumes.result);
+      pick("look-note").textContent = !before && !volumes.result ? "No result image is stored for this case: this is the case alone."
+        : refining ? "A coarser view; the full resolution is on its way." : "";
+      await draw(set, volumes, words, wanted, before, volumes.has.labels || volumes.has.points, turn, stage > 0);
+      if (!refining || turn !== look.shown) return;
+      drawn = volumes.levels;
     }
-    if (!volumes) { clearView(); pick("look-note").textContent = "This case is not on Hugging Face: a dataset under unclear or no-derivatives terms, or with a test set over 20 GB, stays on the reference machine."; return; }
-    const shownBefore = before && !!volumes.over, refining = volumes.refine;
-    pick("look-blending").hidden = !volumes.over;
-    pick("look-shown").textContent = !volumes.over ? "" : shownBefore ? words.before : words.after(wanted);
-    pick("look-note").hidden = !refining && (before || volumes.result);
-    pick("look-note").textContent = !before && !volumes.result ? "No result image is stored for this case: this is the case alone."
-      : refining ? "A coarser view; the full resolution is on its way." : "";
-    await draw(set, volumes, words, wanted, before, volumes.has.labels || volumes.has.points, turn, stage > 0);
-    if (!refining || turn !== look.shown) return;
-    drawn = volumes.levels;
+  } catch (error) {
+    if (turn !== look.shown) return;
+    if (/401|403|Unauthorized|Forbidden/.test(String(error))) return askToken(hfToken() ? "This token cannot read the images." : "Hugging Face asks for a token to read the images of this case.");
+    if (/Float16/.test(String(error))) return unseen("This browser cannot read the stored fields (no Float16Array): try a recent Chrome, Firefox or Safari.");
+    unseen(`The images could not be shown: ${failed(error)}.`, true);
   }
 }
 
@@ -445,7 +464,7 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
   // a 2D image is its own slice, shown as stored: first row on top, first column on the left, no anatomical letters
   const flat = set.dimension === 2;
   nv.setSliceType(flat ? nv.sliceTypeAxial : nv.sliceTypeMultiplanar);
-  Object.assign(nv.opts, {isRadiologicalConvention: flat, isOrientationTextVisible: !flat});
+  Object.assign(nv.opts, {isRadiologicalConvention: true, isOrientationTextVisible: !flat});  // the patient's left on the right, as radiologists read
   const {labels, points} = volumes;
   await nv.loadVolumes([
     volumes.base,
@@ -458,6 +477,10 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
   if (turn !== look.shown) return show();  // overtaken while loading: draw the case asked for last
   if (place) { for (const [k, v] of Object.entries(place)) nv.scene[k]?.set ? nv.scene[k].set(v) : nv.scene[k] = v; nv.drawScene(); }
   const first = volumes.over ? 2 : 1;
+  look.scans = nv.volumes.slice(0, first).filter(v => set.modalities.some(m => /^(cb)?ct$/.test(m)) && v.global_min < -200)  // in Hounsfield units, unlike an MR
+    .map(volume => ({volume, own: [volume.cal_min, volume.cal_max]}));
+  pick("look-windowing").hidden = !look.scans.length;
+  windowed();
   look.labels = nv.volumes.slice(first, first + labels.length);
   look.labels.forEach(volume => { volume.values = volume.img.slice(); });
   look.words = labels.length > 1 ? [words.truth, before ? words.other : words.carried(method)] : [words.truth];
@@ -468,17 +491,25 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
   choice.value = [...choice.options].some(option => option.value === keep) ? keep : "all";
   pick("look-pick").hidden = choice.options.length < 3;
   pick("look-key").innerHTML = (points.length ? points  // the landmarks' colours; the label maps' are said by the view (structure)
-      .map(([side]) => `<span><i style="background:${COLOURS[side][1]}"></i>${esc(side === "fixed" ? words.truth : before ? words.other : words.carried(method))}</span>`).join("") : "")
+      .map(([side]) => `<span><i style="background:${COLOURS[side][1]}"></i>landmarks of ${esc(side === "fixed" ? words.truth : before ? words.other : words.carried(method))}</span>`).join("") : "")
     + (annotated ? "" : `<span>No annotation to draw for this dataset.</span>`)
     + (labels.length ? `<span id="look-mode"></span>` : "");
   structure();
 }
 
-// The label maps on screen. One structure: the first map's in green, the second's in red, yellow where they overlap.
+// The CTs on screen in the window chosen, or in the one NiiVue gives each.
+function windowed() {
+  const range = pick("look-window").value.split(",").map(Number);
+  for (const {volume, own} of look.scans ?? []) [volume.cal_min, volume.cal_max] = range.length === 2 ? range : own;
+  look.nv.updateGLVolume();
+}
+
+const scattered = v => 1 + (v * 97) % 255;  // a label's place in the colours, far from its neighbours'
+// The label maps on screen. One structure: the first map's alone in green, the second's alone in magenta, white where they agree.
 // All of them: each structure in its own colour, the second map's when there are two (a method's, not the ground truth's).
 // The differences: the voxels where the two maps disagree (what Dice counts against a method).
 function structure() {
-  const k = pick("look-structure").value, [a, b] = look.labels || [], [first, second] = look.words || [];
+  const choice = pick("look-structure"), k = choice.value, [a, b] = look.labels || [], [first, second] = look.words || [];
   if (!a) return;
   const set = (volume, value, colormap, top, opacity) => {
     for (let i = 0; i < volume.values.length; i++) volume.img[i] = value(i);
@@ -488,26 +519,30 @@ function structure() {
     set(a, i => a.values[i] !== b.values[i] ? 1 : 0, COLOURS.moving[0], 1, 0.6);
     set(b, () => 0, COLOURS.moving[0], 1, 0);
   } else if (k !== "all") {
-    set(a, i => a.values[i] === Number(k) ? 1 : 0, COLOURS.fixed[0], 1, 0.45);
-    if (b) set(b, i => b.values[i] === Number(k) ? 1 : 0, COLOURS.moving[0], 1, 0.45);
+    set(a, i => (a.values[i] === Number(k)) + 2 * (b?.values[i] === Number(k)), "compared", 3, 0.5);
+    if (b) set(b, () => 0, COLOURS.moving[0], 1, 0);
   } else {
     const shown = b ?? a;
     if (b) set(a, () => 0, COLOURS.fixed[0], 1, 0);
-    set(shown, i => shown.values[i] ? 1 + (shown.values[i] * 97) % 255 : 0, "nih", 256, 0.4);  // scattered so neighbours differ
+    set(shown, i => shown.values[i] ? scattered(shown.values[i]) : 0, "nih", 256, 0.4);
   }
   look.nv.updateGLVolume();
-  pick("look-mode").textContent = k === "differences" ? "In red, the voxels where the two label maps disagree."
-    : k !== "all" ? `Structure ${k}: green the ${first}'s, red the ${second}'s, yellow where they overlap.`
-    : `The ${second ?? first}, each structure in its own colour.`;
+  const lut = look.nv.colormap("nih"), tint = v => { const at = 4 * Math.round((scattered(v) - 0.5) / 255.5 * 255); return `rgb(${lut.slice(at, at + 3).join(" ")})`; };
+  const named = [...choice.options].filter(o => o.value > 0);
+  pick("look-mode").innerHTML = k === "differences" ? "In magenta, the voxels where the two label maps disagree."
+    : k !== "all" ? `Structure ${esc(choice.selectedOptions[0].text)}: ${b ? `white where both have it, green only ${first}, magenta only ${esc(second)}` : `in green, from ${first}`}.`
+    : `Each structure in its own colour, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${named.map(o => `<span><i style="background:${tint(Number(o.value))}"></i>${esc(o.text)}</span>`).join(" ")}`}`;
 }
 
 function openViewer(dataset, pair, method = "identity") {
-  const set = SETS[dataset];
+  const set = SETS[dataset], changed = look.dataset !== dataset;
   look.dataset = dataset;
-  look.index = Math.max(0, set.cases.indexOf(pair));
+  look.index = Math.max(0, set.cases.findIndex(c => slug(c) === slug(pair ?? "")));  // named as a link or as an address names it
   if (!pick("look-dataset").options.length)
     pick("look-dataset").innerHTML = ORDER.map(d => `<option value="${esc(d)}">${esc(SETS[d].title)}</option>`).join("");
   pick("look-dataset").value = dataset;
+  const about = `${set.anatomy} ${set.title}`.toLowerCase();  // the CT window a dataset opens in, that of its picture (thumbs.py)
+  if (changed) pick("look-window").value = /\b(ears?|labyrinth|temporal bone|tooth|teeth|dental|implants?)\b/.test(about) ? "-400,1600" : /\b(lungs?|thorax|chest)\b/.test(about) ? "-1000,250" : "-175,275";
   const methods = [...new Set(set.board.map(l => l.method))].filter(m => m !== "identity")
     .concat(Object.entries(set.prompted ?? {}).flatMap(([protocol, lines]) => [...new Set(lines.map(l => `${l.method}~${protocol}`))]));
   pick("look-method").innerHTML = `<option value="identity">${esc(title("identity", dataset))}</option>`
@@ -517,7 +552,7 @@ function openViewer(dataset, pair, method = "identity") {
     look.origin = location.hash.replace(/\/view\/.*$/, "");  // the page under the dialog, given back when it closes
     pick("look").showModal();
   }
-  show().catch(error => { pick("look-row").textContent = "The viewer could not start: " + error.message; });
+  show();
 }
 
 // One pair on, into the neighbouring dataset at either end.
@@ -643,10 +678,13 @@ async function edgeScore(box) {
 function wireViewer() {
   pick("look-method").onchange = pick("look-truth").onchange = () => show();
   pick("look-structure").onchange = () => structure();
+  pick("look-window").onchange = () => windowed();
+  pick("look-correct").onclick = () => { look.origin = pick("look-correct").hash; pick("look").close(); };  // the page it opens, under the dialog
   pick("look-blend").oninput = event => look.nv?.volumes.length > 1 && look.nv.setOpacity(1, Number(event.target.value));
   pick("look-prev").onclick = () => step(-1);
   pick("look-next").onclick = () => step(1);
   pick("look-dataset").onchange = event => openViewer(event.target.value, SETS[event.target.value].cases[0]);
+  pick("look-canvas").onkeydown = event => { const by = {ArrowUp: 1, ArrowDown: -1}[event.key]; if (by && look.nv) { event.preventDefault(); look.nv.moveCrosshairInVox(0, 0, by); } };
   pick("look-close").onclick = () => pick("look").close();
   pick("look-forget").onclick = () => { setToken(""); show(); };
   pick("look").onclose = () => history.replaceState(null, "", look.origin || "#/");

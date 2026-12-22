@@ -5,14 +5,16 @@ import io
 import json
 import re
 import subprocess
+import types
 import unittest.mock
+from urllib.parse import unquote
 
 import jsonschema
 import pytest
 import referencing.jsonschema
 
 from conftest import described, hub, sample_hub
-from fidopt import site
+from fidopt import published, site
 from fidopt.corpus import slug
 from fidopt.site import SCRIPTS, WEB
 
@@ -256,6 +258,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
               "SetB": [line("pi", 2.0, 1.5, [1, 2]), line("rho", 2.1, 2.0, [1, 2]), line("sigma", 3.0, 2.5, [3, 3])],
               "SetC": [line("pi", 1.0, 1.0, [1, 1]), line("rho", 2.1, 2.25, [2, 3]), line("sigma", 2.0, 2.5, [2, 3])],
               "SetD": [line("identity", 9.0)]}
+    boards["SetA"][0]["rows"] = {base["cases"][0]: {"tre": 2.0, "image": True}}  # one result's image is kept
     for name, board in boards.items():
         content["datasets"][name] = {**base, "title": name, "admitted": True, "cases": base["cases"][:2], "previews": {}, "board": board}
     content["tracks"] = {"one": {"title": "One", "datasets": ["SetA", "SetD"]}, "two": {"title": "Two", "datasets": ["SetB", "SetC"]}}
@@ -286,7 +289,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     assert all(f'data-dataset="{d}"' in ranked for d in ("SetA", "SetB", "SetC")) and 'data-dataset="SetD"' in waiting
     assert '<li><a href="#/registration/two">Two</a><p class="answer"><b>pi</b> leads, with the best mean rank over the 2 datasets.</p></li>' in task and "Its 2 datasets ranked together" not in task
     assert "<table" not in task
-    assert 'href="#/registration?research">Research board</a>' in task
+    assert re.search(r'The official board leaves out \d+ registration datasets? .*?href="#/registration\?research">The research board</a> ranks (it|them) too', task)
     # a problem's page: its datasets ranked together
     assert "<b>pi</b> leads, with the best mean rank over the 2 datasets." in two and f"Mean rank {lower}" in two and f"TRE mm {lower}" in two
     assert '1.00 <small class="range">1.0–1.5</small>' in two and '<a href="#/dataset/SetB">2.00</a>' in two and '<a href="#/dataset/SetC">1.00</a>' in two
@@ -302,10 +305,15 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     assert '<img class="face" src="thumbs/SetA.webp"' in one and f'<div class="titled"><h1>SetA</h1>{unstarred.format("SetA")}' in one  # its star beside its title
     held = '<span class="pos p{}">{}</span><small class="ci" title="The test does not tell it from the methods in these places: it could hold any of them">{}</small>'
     assert held.format(1, 1, "1–2") in board and held.format(2, 2, "1–2") in board and '<span class="pos p3">3</span></td>' in board
-    assert f"TRE mm {lower}" in board and f"SDlogJ {lower}" in board and board.count(">View</a>") == 4 and '<tr class="ref">' in board
+    assert f"TRE mm {lower}" in board and f"SDlogJ {lower}" in board and board.count(">View</a>") == 2 and '<tr class="ref">' in board  # alpha's and the reference's
     # a method's page: its place on each dataset, a tie as the places it could hold
     row = re.search(r'<tr class=""><td class="name"><a href="#/dataset/SetA">SetA</a>(.*?)</tr>', method, re.S)[1]
     assert '>1–2</span>' in row and ">of 3<" in row and ">2.00<" in row and f"TRE mm {lower}" in row
+    # a choice of datasets never mixes one ranked apart (its truth made by a program) with the others
+    content["tracks"]["apart"] = {"title": "Apart", "truth": "automatic", "datasets": ["SetB"]}
+    content["tracks"]["two"]["datasets"] = ["SetC"]
+    mixed = site.drawn(json.dumps(content), [route := "registration/together/SetA+SetB+SetC"])[route]
+    assert "is ranked apart, never mixed with the others: left out here." in mixed and "2 datasets ranked together" in mixed
     content["thumbs"] = []  # no thumbnail: no picture, and nothing in its place
     assert 'class="face"' not in site.drawn(json.dumps(content), ["registration"])["registration"]
 
@@ -366,7 +374,8 @@ def test_a_few_datasets_of_one_task_are_ranked_together(drawn_data, monkeypatch)
         two, three, other, word = together[two], together[three], TASKS[TASKS.index(task) - 1], "pair" if task == "registration" else "case"
         assert "<h1>2 datasets ranked together</h1>" in two and "<b>alpha</b> leads, with the best mean rank over the 2 datasets." in two
         assert "<b>alpha</b> leads, with the best mean rank over the 3 datasets." in three and "Ordered by the mean rank over the 3 datasets" in three
-        assert f"a method is ranked here once it has a result on every {word} of every one of them" in three and f'href="#/{task}/together/{task}0+{task}1?research"' in two
+        assert f"a method is ranked here once it has a result on every {word} of every one of them" in three
+        assert (f'href="#/{task}/together/{task}0+{task}1?research"' in two) == (task == "registration")  # the one task with a dataset the official board leaves out
         assert "No dataset is called “Nope”: left out." in three and f'<a href="#/dataset/{other}0">{other}0</a> is a {other} dataset: left out' in three
         table = three.split('class="places"')[1].split("</table>")[0]
         assert all(f'href="#/dataset/{task}{i}"' in table for i in range(3)) and f"{other}0" not in table and "Nope" not in table
@@ -442,14 +451,14 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
     bar = every.split('<search aria-label="Filter the challenges">')[1].split("</search>")[0]
     assert every.index("<search") < every.index("Tick two or more challenges to rank the methods over them together.") < every.index('class="shot challenge"')
     assert "In blue: the contours and landmarks of the fixed image" in every  # what a card's picture shows
-    assert re.findall(r'<div class="facet"><span>([^<]+)</span>', bar) == ["The two images", "Modalities", "Region", "Annotations"] and "<details" not in bar
+    assert re.findall(r'<div class="facet"><span>([^<]+)</span>', bar) == ["Modalities", "Annotations"] and "<details" not in bar  # a facet all the datasets share is not offered
     assert bar.startswith('<div class="facets"><label class="facet" data-script><span>Name</span><input id="named" type="search" value=""')
-    assert '<a class="chip" href="#/registration/filter/intra+all+all+all">' in bar and hidden(every) == []
+    assert 'href="#/registration/filter/all+all+all+program">' in bar and hidden(every) == []
     assert f"<b>{len(shown(every))}</b> challenges shown" in every and "Rank these" not in every
     # a name: the cards it leaves shown, the others hidden; the chips and the other board keep the name
     assert shown(one) == ["registration1"] and sorted(hidden(one)) == sorted(set(shown(every)) - {"registration1"})
     assert 'value="registration1"' in one and "<b>1</b> challenge shown" in one and "Rank these" not in one
-    assert '<a class="chip" href="#/registration/filter/intra+all+all+all/registration1">' in one and 'href="#/registration/filter/all+all+all+all/registration1?research"' in one
+    assert '<a class="chip" href="#/registration/filter/all+all+all+program/registration1">' in one and 'href="#/registration/filter/all+all+all+all/registration1?research"' in one
     n = len(shown(some))
     assert n == len(set(shown(some))) and {"registration0", "registration1", "registration2"} <= set(shown(some))
     assert f'<b>{n}</b> challenges shown</p>' in some and '<a class="btn" href="#/registration/together/' in some and f"Rank these {n} datasets together</a>" in some
@@ -556,12 +565,16 @@ const bytes = async commit => ({...commit, files: await Promise.all(commit.files
   urls.push(await openCorrection({dataset: "Closed", case: "c3", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nc"])}));
   const list = await corrections(), table = correctionsTable(list.filter(c => c.dataset === "Set"));
   const hand = byHand({dataset: "Set", case: "c2", what: "landmarks", note: "wrong"}, {"labels.nii.gz": new Blob(["x"])});
+  const points = (name, text) => new File([text], name), pair = (a, b) => checked("Set", "c1", "landmarks", [points("moving_landmarks.csv", b), points("fixed_landmarks.csv", a)]);
+  vm.runInThisContext('SETS.Set = {task: "registration", truth: {}, cases: ["c1"]}');
+  const checks = [await pair("1,2,3\n4,5,6\n", "1,2,3\nnan,nan,nan\n"), await pair("x,y,z\n1,2,3", "1,2,3"), await pair("1,2,3", "1,2,3\n4,5,6"),
+                  await checked("Set", "c1", "landmarks", [points("fixed_landmarks.csv", "1,2,3")]), await checked("Set", "c1", "labels", [points("labels.mha", "x")])];
   const named = ["correction.json", "../my labels.nii.gz", ".hidden"].map(packaged);
   vm.runInThisContext("made = null"); const reads = globalThis.fetch;  // the restrictive corpus unread: the open one's still listed
   globalThis.fetch = async (address, options) => String(address).includes("/fidopt-restrictive/") ? {ok: false, status: 503} : reads(address, options);
   const partial = await corrections();
   vm.runInThisContext("made = null"); globalThis.fetch = async () => ({ok: false, status: 401});
-  console.log(JSON.stringify({opened: await Promise.all(opened.map(bytes)), urls, list, table, hand, named, asked, unread: correctionsTable(await corrections()),
+  console.log(JSON.stringify({opened: await Promise.all(opened.map(bytes)), urls, list, table, hand, named, checks, asked, unread: correctionsTable(await corrections()),
                                 partial: {datasets: partial.map(c => c.dataset), unread: partial.unread}}));
 })();
 }
@@ -632,9 +645,26 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     # without the app's client id: where to upload, and what
     hand = seen["hand"]
     assert re.search(r'href="https://huggingface.co/datasets/fideus-labs/fidopt/upload/main/corrections/Set/c2/\d{14}-reader"', hand)
-    assert "&quot;what&quot;: &quot;landmarks&quot;" in hand and "&quot;labels.nii.gz&quot;" in hand and "Correct the reference of Set, case c2" in hand
-    assert "your file renamed <code>labels.nii.gz</code>, and a <code>correction.json</code>" in hand
+    said = json.loads(unquote(re.search(r'download="correction.json" href="data:application/json,([^"]+)"', hand)[1]))
+    assert said == {"dataset": "Set", "case": "c2", "what": "landmarks", "note": "wrong", "files": ["labels.nii.gz"]}
+    assert "beside your file, named <code>labels.nii.gz</code>" in hand and "Correct the reference of Set, case c2" in hand
+    # a file is read before it is sent: what it holds, or why it cannot go
+    assert [next(iter(c.items())) for c in seen["checks"]] == [
+        ("said", "2 points in each image."), ("wrong", "fixed_landmarks.csv, row 1: a row is x,y,z, numbers alone, with no header"),
+        ("wrong", "the fixed image has 1 points, the moving one 2: a row is the same point in both"),
+        ("wrong", "choose the two files together, fixed_landmarks.csv and moving_landmarks.csv"), ("wrong", "save it as a .nii.gz file")]
     assert seen["named"] == ["corrected.json", "my_labels.nii.gz", "hidden"]  # never correction.json, no path, no hidden file
+
+
+def test_a_corrected_file_is_compared_on_the_voxels_whatever_the_order_of_its_axes():
+    """A tool may write the same image with an axis reversed or two swapped: the same voxels, read in the corpus's order
+    before they are compared. An image moved by a voxel, or on other voxels, is not on the same grid."""
+    grid = {"data": list(range(6)), "dims": [3, 2], "spacing": [1, 2], "origin": [0, 0], "direction": [1, 0, 0, 1]}
+    turned = {"data": [2, 5, 1, 4, 0, 3], "dims": [2, 3], "spacing": [2, 1], "origin": [2, 0], "direction": [0, -1, 1, 0]}  # y first, then x backwards
+    moved = {**turned, "origin": [3, 0]}
+    held = lambda image: f"{{...{json.dumps(image)}, data: Int16Array.from({image['data']})}}"
+    empty = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
+    assert value(empty, f"[sameVoxels({held(turned)}, {held(grid)}), sameVoxels({held(moved)}, {held(grid)}), [...inOrder({held(grid)}, {held(turned)})]]") == [True, False, grid["data"]]
 
 
 def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_client_id(drawn_data):
@@ -646,8 +676,7 @@ def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_c
     routes = [f"dataset/{dataset}/truth/{info['cases'][0].replace('/', '__')}", f"dataset/{dataset}"]
     alone, signing = site.drawn(json.dumps(content), routes), site.drawn(json.dumps({**content, "hf_client": "a-client-id"}), routes)
     case, page = (alone[r] for r in routes)
-    goes = ("It goes to the corpus repository of the dataset's licence on Hugging Face, <a href=\"https://huggingface.co/datasets/fideus-labs/fidopt\" rel=\"noopener\">fideus-labs/fidopt</a> or "
-            "<a href=\"https://huggingface.co/datasets/fideus-labs/fidopt-restrictive\" rel=\"noopener\">fideus-labs/fidopt-restrictive</a>, as a pull request under your account.")
+    goes = 'It goes to <a href="https://huggingface.co/datasets/fideus-labs/fidopt" rel="noopener">fideus-labs/fidopt</a> on Hugging Face, as a pull request under your account.'
     assert goes in case and "The maintainers review it there; no score changes before they accept it." in case
     assert 'id="correction-send">Show how to open it on Hugging Face</button>' in case and 'id="hf-sign-in"' not in case
     assert 'id="corrections" data-dataset="' + dataset + '"' in page and "Pull requests on the corpus on Hugging Face: open, accepted, or not accepted." in page
@@ -655,6 +684,18 @@ def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_c
     for name in [*SCRIPTS, "../cli.py", "../site.py"]:  # the site's host keeps no correction: no record, no address for one
         assert "proposal" not in (WEB / name).read_text().lower(), name
     assert not (WEB.parent / "proposals.py").exists()
+
+
+def test_a_line_s_structures_are_its_method_s_own_and_its_kept_images_are_listed(monkeypatch):
+    """A segmentation's score on each structure is the mean over the cases that hold it, of the structures its method
+    writes; a distance is over the cases that have one. The result images kept are read from the repositories' files."""
+    rows = {"c1": {"per_structure": {"liver": [0.9, 2.0, 0.8], "spleen": [0.0, None, 0.0]}},
+            "c2": {"per_structure": {"liver": [0.7, 4.0, 0.6], "kidney": [0.5, 9.0, 0.5]}}, "c3": {"error": "out of memory"}}
+    assert site.by_structure(rows, {"liver", "spleen"}) == {"liver": [0.8, 3.0], "spleen": [0.0, None]}
+    files = {published.REPOS[next(iter(published.REPOS))]: ["m/me--A--R/Seg/c1/labels.ome.zarr/zarr.json", "m/me--A--R/Seg/c1/labels.ome.zarr/0/zarr.json", "m/seg.parquet"]}
+    listed = lambda self, repository: types.SimpleNamespace(siblings=[types.SimpleNamespace(rfilename=f) for f in files.get(repository, [])])
+    monkeypatch.setattr("huggingface_hub.HfApi.dataset_info", listed)
+    assert published.images() == {"m/me--A--R/Seg/c1"}
 
 
 def test_the_top_bar_names_five_sections_and_the_documentation():

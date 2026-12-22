@@ -18,6 +18,7 @@ async function route() {
     pick("nav").classList.remove("open");
     pick("menu").setAttribute("aria-expanded", "false");
     window.scrollTo(0, 0);
+    if (name === "filter" && matchMedia("(max-width: 900px)").matches) pick("shown")?.scrollIntoView();  // the filters fill a phone's screen: what they left is under them
     afterDraw(page, name, part, pair);
   }
   if (viewing && SETS[name]) openViewer(name, pair, method);  // an address can name a result to look at
@@ -219,7 +220,7 @@ document.addEventListener("click", event => {
   next.querySelector(".scene")?.replaceWith(box.querySelector(".scene"));
   box.replaceWith(next);
   const runs = next.querySelector(".edge");
-  if (runs) edge(runs).catch(error => { runs.querySelector("[data-edge-line]").textContent = error.message; });
+  if (runs) edge(runs).catch(error => { runs.querySelector("[data-edge-line]").textContent = failed(error); });
   next.querySelector(`button.on[data-${key}]`).focus();
 });
 // The box that runs a method in the browser (viewer.js, edge): a case of a dataset, the reader's files, Run.
@@ -227,7 +228,7 @@ document.addEventListener("click", event => {
   const button = event.target.closest(".edge button:is([data-edge-case], [data-edge-run])");
   if (!button) return;
   const done = "edgeRun" in button.dataset ? edgeRun(button) : edgeCase(button);
-  done.catch(error => button.closest(".edge").said(error.message, null));
+  done.catch(error => button.closest(".edge").said(failed(error), null));
 });
 document.addEventListener("change", event => {
   const input = event.target.closest(".edge input[data-edge-file]");
@@ -263,7 +264,7 @@ document.addEventListener("click", async event => {  // a command's Copy button
 {
   const input = pick("search"), list = pick("search-list"), items = [
     ...KNOWN.map(k => ["Method", title(appAt(k)), k, `#/method/${k}`]),
-    ...Object.entries(SETS).map(([k, x]) => ["Dataset", x.title, k, `#/dataset/${k}`]),
+    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`]),
     ...Object.entries(TRACKS).map(([k, t]) => ["Leaderboard", t.title, k, trackLink(k)]),
   ].map(([kind, text, key, href]) => ({kind, text, href, words: `${key} ${text}`.toLowerCase()}));
   const show = () => {
@@ -308,13 +309,15 @@ document.addEventListener("click", event => {
     try { localStorage.setItem("fidopt-theme", root.dataset.theme); } catch {}
     return;
   }
+  if (event.target.matches?.("[data-save]")) return saveCaseFile(event.target);
   if (event.target.id === "hf-sign-in") return hfSignIn();
   if (event.target.id === "hf-sign-out") return hfSignOut();
 });
 document.addEventListener("change", event => {
-  if (event.target.id !== "truth-case") return;  // the form follows in place, and the address with it
+  if (event.target.matches('#correction :is([name="file"], [name="kind"])')) return checkCorrection(event.target.form);
+  if (event.target.id !== "truth-case") return;  // the form follows in place, its note kept, and the address with it
   const {dataset} = event.target.dataset, part = event.target.value;
-  pick("correcting").innerHTML = correcting(dataset, part);
+  pick("correcting").innerHTML = correcting(dataset, part, pick("correction")?.elements.note.value);
   history.replaceState(null, "", `#/dataset/${dataset}/truth${part ? `/${part}` : ""}`);
   drawn = "";  // the address moved without the router: the next one draws its page
 });

@@ -15,7 +15,7 @@ const byFidLab = name => { if (METHODS[name]?.by !== "FidLab") return "";
   return e ? `<a class="tag" href="#/contribute/fidlab/${esc(e.experiment)}" title="${tip}: the experiment that made it">FidLab</a>` : tag("FidLab", "", tip); };
 const setLink = (dataset, text) => `<a href="#/dataset/${esc(dataset)}">${esc(text ?? SETS[dataset].title)}</a>`;
 // A link that opens the viewer where it is; the address it carries reopens it from anywhere.
-const viewLink = (dataset, pair = SETS[dataset].cases[0], method = "identity") => `#/dataset/${dataset}/view/${pair}/${methodSlug(method)}`;
+const viewLink = (dataset, pair = SETS[dataset].cases[0], method = "identity") => `#/dataset/${dataset}/view/${slug(pair)}/${methodSlug(method)}`;
 const viewAttrs = (dataset, pair = SETS[dataset].cases[0], method = "identity") =>
   attrs({href: viewLink(dataset, pair, method), "data-view": [dataset, pair, method].join("|")});
 // Only a web address is a link: a value from elsewhere (an app.json's source, a list on Hugging Face, a FidLab report's
@@ -28,9 +28,9 @@ const facts = pairs => `<dl class="facts">${pairs.filter(([, value]) => value)
 const tag = (text, tone = "", tip) => `<span class="tag ${tone}"${attrs({title: tip})}>${esc(text)}</span>`;
 // A place, or the places a tied line could hold ("1–3"), coloured by the place it holds.
 const pos = (p, text = p) => p == null ? "" : `<span class="pos p${Math.min(p, 4)}">${text}</span>`;
-// A dataset its licence keeps out of the leaderboards: shown with its results, ranked nowhere.
-const apart = dataset => SETS[dataset].admitted ? ""
-  : tag(RESEARCH ? SETS[dataset].use ?? "restricted" : "research only", "warn", `${SETS[dataset].licence ?? "Its licence"}: ranked on the research board, not the official one.`);
+// What keeps a dataset off the official board, the research one ranking it: its licence, or the maintainers' word to come.
+const apart = dataset => SETS[dataset].admitted ? "" : isOpen(dataset) ? tag("unofficial", "warn", "Brought to the benchmark, not accepted yet: ranked on the research board only.")
+  : tag(SETS[dataset].use, "warn", `${SETS[dataset].licence ?? "Its licence"}: ranked on the research board only.`);
 const copyable = (text, shown = esc(text)) => `<div class="copyable"><pre>${shown}</pre><button class="chip copy" type="button" data-script>Copy</button></div>`;
 const scroll = (table, cls = "") => `<div class="scroll"><table${attrs({class: cls || null})}>${table}</table></div>`;
 // Names in a sentence: "A", "A and B", "A, B and C".
@@ -50,7 +50,7 @@ function change(dataset, key, value, reference = zero(dataset)?.[key]) {
 const GRADE = {expert: "by experts", "semi-automatic": "by a program, verified by people", automatic: "by a program", synthetic: "a known deformation", provider: "as released"};
 const KIND = {labels: "contours", landmarks: "landmarks", target: "target image"};
 const grades = dataset => Object.entries(SETS[dataset].truth.quality || {}).map(([kind, grade]) =>
-  `<span class="gt ${esc(grade)}" title="${esc(SETS[dataset].truth[kind + "_about"] ?? SETS[dataset].truth[kind])}">${KIND[kind] ?? esc(kind)} ${GRADE[grade] ?? esc(grade)}</span>`).join(" ");
+  `<span class="gt ${esc(grade)}" title="${esc(SETS[dataset].truth[kind + "_about"] ?? (what => typeof what === "object" ? Object.values(what).join(", ") : what)(SETS[dataset].truth[kind]))}">${KIND[kind] ?? esc(kind)} ${GRADE[grade] ?? esc(grade)}</span>`).join(" ");
 
 // The task a reader is in: chosen with the same tabs on the leaderboards, the datasets and the methods, and kept from
 // one of these sections to the next, and from one visit to the next. None: every task.
@@ -154,8 +154,8 @@ const runBox = (name, config, way = "terminal", over = false) => {
     + (over ? `<h3>Where do you want to run it?</h3>` : "")
     + `<div class="picks where" role="group" aria-label="Where to run it">${Object.entries(WHERE).filter(([k]) => k !== "edge" || D.edge.includes(app.ref)).map(([k, text]) => press("way", k, text)).join("")}</div>`
     + (way === "edge" ? inBrowser(method, info.task, repo)
-      : way === "slicer" ? door(`The SlicerKonfAI extension runs it in 3D Slicer, beside your images: in its panel, <b>+</b>, then <b>Add from Hugging Face…</b>, <code>${esc(repo)}</code> and <code>${esc(folder)}</code>.`,
-        "https://github.com/vboussot/SlicerKonfAI#-quick-start", "Get the extension")
+      : way === "slicer" ? door(`The KonfAI extension runs it in 3D Slicer, beside your images: install <b>PyTorch</b> and <b>KonfAI</b> from Slicer's Extensions Manager; in its panel, <b>+</b>, then <b>Add from Hugging Face…</b>, <code>${esc(repo)}</code> and <code>${esc(folder)}</code>.`,
+        "https://github.com/vboussot/SlicerKonfAI#-quick-start", "How to install it")
       : way === "python" ? copyable(`# pip install konfai-apps\n${app.python}`)
       : copyable(`pip install konfai-apps\n${app.command}`, esc(`pip install konfai-apps\n${app.command}`).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")))
     + (over ? `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Its results on ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>`
@@ -166,7 +166,7 @@ const runBox = (name, config, way = "terminal", over = false) => {
 const kind = d => `${noun(d, SETS[d].cases.length)} · ${esc(SETS[d].modalities.map(m => MODALITY[m] ?? m).join(" – "))} · ${esc(SETS[d].anatomy)}`;
 const setCard = dataset => { const set = SETS[dataset]; return `<a class="shot" href="#/dataset/${esc(dataset)}" data-find="${esc(`${dataset} ${set.title} ${set.anatomy} ${set.modalities.join(" ")}`.toLowerCase())}">`
   + picture(dataset) + `<div><b>${esc(set.title)}</b><span>${kind(dataset)}</span>`
-  + `<span class="tags">${tag(TASKS[set.task])}${set.admitted ? "" : tag("restricted licence", "warn", set.licence)}</span><span>${grades(dataset)}</span></div></a>`; };
+  + `<span class="tags">${tag(TASKS[set.task])}${apart(dataset)}</span><span>${grades(dataset)}</span></div></a>`; };
 
 // `beside`: what stands beside the title (a dataset's star).
 const banner = (eyebrow, heading, lede, extra = "", beside = "") => `<div class="sub"><div class="wrap">`

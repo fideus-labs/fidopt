@@ -6,10 +6,10 @@
 // details are. A method or a dataset comes as a pull request on Hugging Face: a method on its task's apps repository, a
 // dataset on the corpus repository of its licence; the documentation says how to open one.
 const DOCS = (page, part = "") => `${LINKS.docs}${page}.html${part && `#${part}`}`;
-const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, giving what its authors' code gives: a pull request on the apps repository of its task on Hugging Face, with its licence and its paper.",
-    `<a class="btn primary" href="${DOCS("add-method")}" rel="noopener">Open a pull request</a>`],
+const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, giving what its authors' code gives: a pull request on the apps repository of its task on Hugging Face, with its licence and its paper. See first how it does on the development cases, on your machine: nothing is sent.",
+    `<div class="actions"><a class="btn primary" href="${DOCS("add-method")}" rel="noopener">How to bring a method</a><a class="btn" href="${DOCS("evaluate")}" rel="noopener">Evaluate it first</a></div>`],
   ["Bring a dataset", "Images anyone can get, with what checks a result and a licence that lets others use it: a pull request on the corpus on Hugging Face.",
-    `<a class="btn primary" href="${DOCS("add-dataset", "on-hugging-face")}" rel="noopener">Open a pull request</a>`],
+    `<a class="btn primary" href="${DOCS("add-dataset")}" rel="noopener">How to bring a dataset</a>`],
   ["Audit a ground truth", "Where a dataset's ground truth is wrong, say so and send the corrected file: at the bottom of the dataset's page.",
     `<a class="btn" href="#/contribute/audit">Ground truths to audit</a>`]];
 // The ground truths to audit, on #/contribute: the datasets of a challenge (its organisers' results published beside
@@ -27,12 +27,12 @@ pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(pa
   + `<div class="wrap contribute"><section><div class="ways">${WAYS.map(([title, what, go]) =>
       `<div><h3>${title}</h3><p>${what}</p>${go}</div>`).join("")}</div>
       <p class="small"><a href="#/contribute/details">What to send</a> with a method or a dataset, and how it is scored.</p></section>
-    <section id="audit"><h2>Ground truths to audit <span class="dim">The challenges' datasets.</span></h2>${audits()}
-      <p class="small">Every dataset's page ends with its ground truth. An accepted correction makes a new version of it.</p></section>
     <section><h2>From a pull request to the leaderboards <span class="dim">Everything is decided on Hugging Face, by who maintains the repository.</span></h2><div class="steps">
         <div><b>1 · Brought</b><h3>The pull request is open</h3><p>Nothing runs yet. The maintainers read what was brought: the licence of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
         <div><b>2 · Checked</b><h3>Read, then run</h3><p>A method is checked to run as every method is, without network and without the annotations. A dataset is built and shown tagged unofficial, on the research board only.</p></div>
         <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its licence admits it. A pull request closed unmerged says why.</p></div></div></section>
+    <section id="audit"><h2>Ground truths to audit <span class="dim">The challenges' datasets.</span></h2>${audits()}
+      <p class="small">Every dataset's page ends with its ground truth. An accepted correction makes a new version of it.</p></section>
     <section id="fidlab"><div class="two"><div><h2>FidLab <span class="dim">FidLab closes the loop.</span></h2>
         <p>FidLab is an agentic research lab: an agent develops, tunes and reproduces methods under walls it cannot cross. fidopt judges its methods like any other: a pull request adds one, and fidopt runs it on the same test cases and ranks it by the same rules.</p></div>
       <div><h3>The walls</h3>${list(WALLS.map(w => w[0].toUpperCase() + w.slice(1) + "."))}</div></div>
@@ -144,23 +144,30 @@ function versionsOf(name) {
 }
 
 // What a correction is, task by task: the reference a result is scored against, and what a reader may send in its place.
+// Each kind is named as the corpus names the file it corrects.
+const MAP = "on the same grid and in the dataset's label ids (.nii.gz, or a zipped Zarr store)";
 const CORRECTS = {
-  segmentation: {is: "the label map a method's map is compared with",
-    kinds: {labels: "A corrected label map, on the image's grid and in the dataset's label ids (.nii.gz, or a zipped Zarr store)"}},
+  segmentation: {is: "the label map a method's map is compared with", kinds: {labels: `The label map, corrected, ${MAP}`}},
   registration: {is: "the contours and the landmarks of the two images, which a method's deformation must bring together",
-    kinds: {landmarks: "Corrected landmarks: x,y,z in millimetres, one row a point, the fixed and the moving image's files zipped together",
-            labels: "A corrected label map of the fixed or of the moving image, on that image's grid (.nii.gz, or a zipped Zarr store)"}},
+    kinds: {landmarks: "The landmarks, corrected: fixed_landmarks.csv and moving_landmarks.csv, chosen together. One row a point, the same point on the same row of both files, its world coordinates alone (no header, no name), in LPS as ITK writes them",
+            fixed_labels: `The fixed image's label map, corrected, ${MAP}`, moving_labels: `The moving image's label map, corrected, ${MAP}`}},
   synthesis: {is: "a real image of the target modality, another acquisition registered to the source: it is never redrawn",
     kinds: {mask: "A mask of where the target must not be scored: the body changed between the two acquisitions, or the target is off the source there",
             target: "The target registered again to the source, on the source's grid"}},
 };
+// A case's files by the names the corpus gives them, each with its key in caseFiles (viewer.js).
+const CASE_FILES = {segmentation: {image: "base", labels: "labels_fixed"}, synthesis: {image: "moving", target: "base"},
+  registration: {fixed: "base", moving: "moving", fixed_labels: "labels_fixed", moving_labels: "labels_moving", fixed_landmarks: "points_fixed", moving_landmarks: "points_moving"}};
+// Does a dataset have such a file, or such a kind to correct: a pair may have labels, landmarks or both.
+const hasFile = (dataset, name) => { const {task, truth} = SETS[dataset], part = name.match(/labels|landmarks/)?.[0];
+  return task !== "registration" || !part || !!truth[part]; };
 
 // A correction is a pull request on the corpus's dataset on Hugging Face, opened by the reader under their own account:
 // one commit that adds corrections/<dataset>/<case>/<id>/, the correction and its correction.json (corrections.py reads
 // them). The maintainers review it there; merged, it is accepted and the corpus versions the new reference.
 const HUB = "https://huggingface.co", CORPORA = ["fideus-labs/fidopt", "fideus-labs/fidopt-restrictive"];
 // A dataset's corpus repository, that of its licence: a correction of a dataset under non-commercial terms never goes to the open one
-const corpusOf = dataset => CORPORA[(SETS[dataset]?.use ?? "open") === "open" ? 0 : 1];  // ask: with the non-commercial
+const corpusOf = dataset => CORPORA[isOpen(dataset) ? 0 : 1];  // ask: with the non-commercial
 // @huggingface/hub, its browser build at a fixed version: the sign-in (OAuth with PKCE) and the commit. A test hands
 // its own in its place.
 let loadHub = () => import("/npm/-huggingface/hub-2.17.10/esm.js");
@@ -172,7 +179,8 @@ const SCOPES = "openid profile read-repos write-discussions";
 const HF_SIGNED = "fidopt-hf-signed";
 let hfHeld = null, hfSaid = "";  // hfSaid: why the last sign-in did not complete
 const hfSigned = () => { if (!hfHeld) try { hfHeld = JSON.parse(sessionStorage.getItem(HF_SIGNED)); } catch {} return hfHeld?.until > Date.now() ? hfHeld : null; };
-const failed = error => String(error?.message ?? error).slice(0, 200);
+// Why something was not done, in words: Hugging Face's limit on what one network reads starts afresh every five minutes.
+const failed = error => /\b429\b/.test(String(error)) ? "Hugging Face limits what one network reads in five minutes, and yours has reached it: wait a little, then try again" : String(error?.message ?? error).slice(0, 200);
 async function hfSignIn() {  // to Hugging Face and back to this page; the address after "#" comes back in the state
   try { location.href = await (await loadHub()).oauthLoginUrl({clientId: D.hf_client, scopes: SCOPES, redirectUrl: location.origin + location.pathname, state: location.hash}); }
   catch (error) { hfSaid = `The sign-in with Hugging Face could not start (${failed(error)}).`; drawSend(); }
@@ -199,18 +207,18 @@ function hfSignOut() {
 }
 // Where a correction goes, under its form: its button once the reader is signed in with Hugging Face, or the sign-in;
 // without the app's client id, the way to open the pull request by hand.
-function sendArea() {
+function sendArea(dataset) {
   const who = hfSigned();
   return `<div id="hf-send"><div class="actions">`
     + (!D.hf_client ? `<button class="btn primary" type="submit" id="correction-send">Show how to open it on Hugging Face</button>`
       : who ? `<button class="btn primary" type="submit" id="correction-send">Propose the correction as ${esc(who.name)}</button><button class="chip" type="button" id="hf-sign-out">Sign out of Hugging Face</button>`
       : `<button class="btn primary" type="button" id="hf-sign-in">Sign in with Hugging Face</button>`)
-    + `</div><p class="small">${hfSaid ? `${esc(hfSaid)} ` : ""}It goes to the corpus repository of the dataset's licence on Hugging Face, ${CORPORA.map(c => `<a href="${HUB}/datasets/${c}" rel="noopener">${c}</a>`).join(" or ")}, as a pull request under your account. `
+    + `</div><p class="small">${hfSaid ? `${esc(hfSaid)} ` : ""}It goes to <a href="${HUB}/datasets/${corpusOf(dataset)}" rel="noopener">${corpusOf(dataset)}</a> on Hugging Face, as a pull request under your account. `
     + `The maintainers review it there; no score changes before they accept it.</p></div>`;
 }
 function drawSend() {
   const host = pick("hf-send");
-  if (host) host.outerHTML = sendArea();
+  if (host) host.outerHTML = sendArea(pick("correction").dataset.dataset);
 }
 
 // A correction as its pull request: the folder it adds, its correction.json, its title and its description. `said`:
@@ -219,7 +227,7 @@ function drawSend() {
 const plainName = text => String(text ?? "").replace(/[^\w.-]+/g, "_").replace(/^[._]+/, "").slice(0, 100);  // no path, no hidden file
 function correction(said, files, by) {
   const folder = `corrections/${said.dataset}/${slug(said.case)}/${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}-${plainName(by) || "reader"}`;
-  const facts = {...said, by, files: Object.keys(files)}, json = JSON.stringify(facts, null, 1) + "\n";
+  const facts = {...said, ...(by ? {by} : {}), files: Object.keys(files)}, json = JSON.stringify(facts, null, 1) + "\n";
   const quiet = text => String(text ?? "").replaceAll("@", "@​");  // what a reader wrote notifies nobody
   const title = `Correct the reference of ${said.dataset}, case ${said.case}`;
   const description = ["A correction of a reference, proposed on fidopt.io. The corpus's maintainers review it here; no score changes before they merge it.", "",
@@ -241,12 +249,13 @@ async function openCorrection(said, files) {
 }
 const opened = url => `<b>Opened</b>: ${String(url).startsWith(`${HUB}/`) ? `<a href="${esc(url)}" rel="noopener">its pull request on Hugging Face</a>` : "its pull request on Hugging Face"}. `
   + "The maintainers review it there; no score changes before they accept it.";
-// Without the app's client id (a local build), the reader opens the pull request on Hugging Face: what to upload, where.
-// `files`: the reader's file under the name it is sent by (packaged), the one correction.json lists.
-const byHand = (said, files) => { const pr = correction(said, files, "");
-  return `<p>This copy of the site cannot open it for you: open it on Hugging Face. On <a href="${HUB}/datasets/${corpusOf(said.dataset)}/upload/main/${esc(pr.folder)}" rel="noopener">the corpus's upload page</a>, `
-    + `upload into <code>${esc(pr.folder)}/</code> your file renamed <code>${Object.keys(files).map(esc).join("</code>, <code>")}</code>, and a <code>correction.json</code> holding this, `
-    + `your name on Hugging Face in <code>by</code>, as a pull request titled “${esc(pr.title)}”:</p>${copyable(pr.json)}`; };
+// Without the app's client id, the reader opens the pull request on Hugging Face: what to upload, where. `files`: the
+// reader's under the names they are sent by (packaged), those correction.json lists.
+const byHand = (said, files) => { const pr = correction(said, files, ""), names = Object.keys(files).map(name => `<code>${esc(name)}</code>`);
+  return `<p>Three steps on Hugging Face, with a free account:</p><ol>`
+    + `<li>Save <a download="correction.json" href="data:application/json,${encodeURIComponent(pr.json)}">correction.json</a>, which says what you correct, beside your file${names.length > 1 ? "s" : ""}, named ${names.join(" and ")}.</li>`
+    + `<li>Drop them all on <a href="${HUB}/datasets/${corpusOf(said.dataset)}/upload/main/${esc(pr.folder)}" target="_blank" rel="noopener">the upload page of the corpus</a>: this link opens it on the right folder.</li>`
+    + `<li>There, choose to open a pull request, titled “${esc(pr.title)}”.</li></ol>`; };
 // The name a reader's file is sent by: its own, without a path or a hidden file's dot, never correction.json's.
 const packaged = name => plainName(name) === "correction.json" ? "corrected.json" : plainName(name) || "corrected";
 
@@ -301,28 +310,136 @@ async function drawCorrections() {
   if (pick("corrections") === host) host.innerHTML = correctionsTable(shown);
 }
 
-// A correction of one of a dataset's cases: the case chosen (app.js draws this again in place), then the form.
-function correcting(dataset, part) {
-  const set = SETS[dataset], name = set.cases.find(c => slug(c) === part), corrects = CORRECTS[set.task];
-  return `<div class="pickers"><label>${NOUN[set.task] === "pair" ? "Pair" : "Case"} <select id="truth-case" data-dataset="${esc(dataset)}"><option value="">Choose one</option>${set.cases.map(c =>
-      `<option value="${esc(slug(c))}"${c === name ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>`
-    + (!name ? `<p class="small">In ${TASKS[set.task].toLowerCase()}, the ground truth is ${corrects.is}. Choose a ${NOUN[set.task]}: the form opens here. `
-        + `It becomes a pull request on the corpus on Hugging Face, reviewed there before anything changes.</p>`
-      : `<form class="form-card" id="correction" data-dataset="${esc(dataset)}" data-case="${esc(name)}">
-      <fieldset><legend>What you send</legend>${Object.entries(corrects.kinds).map(([kind, text], i) =>
+// A correction of one of a dataset's cases: the case chosen (app.js draws this again in place, with the note already
+// written), then the form: the case's files to take, what is wrong, the corrected file.
+function correcting(dataset, part, note = "") {
+  const set = SETS[dataset], name = set.cases.find(c => slug(c) === part), corrects = CORRECTS[set.task], word = NOUN[set.task];
+  const chooser = `<div class="pickers"><label>${word === "pair" ? "Pair" : "Case"} <select id="truth-case" data-dataset="${esc(dataset)}"><option value="">Choose one</option>${set.cases.map(c =>
+      `<option value="${esc(slug(c))}"${c === name ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>`;
+  if (!name) return chooser + `<p class="small">In ${TASKS[set.task].toLowerCase()}, the ground truth is ${corrects.is}. Choose a ${word}: the form opens here. `
+    + `It becomes a pull request on the corpus on Hugging Face, reviewed there before anything changes.</p>`;
+  const files = caseFiles(dataset, name), source = set.from?.dataset ?? dataset, ids = typeof set.truth.labels === "object" ? Object.entries(set.truth.labels) : [];
+  const take = Object.entries(CASE_FILES[set.task]).filter(([file]) => hasFile(dataset, file)).map(([file, key]) => key.startsWith("points")
+    ? `<a class="chip" href="${esc(HF(dataset).corpus + files[key])}?download=true">${file}.csv</a>` : `<button class="chip" type="button" data-save="${file}">${file}.nii.gz</button>`);
+  const same = Object.keys(SETS).filter(d => d !== dataset && (SETS[d].task === "synthesis") === (set.task === "synthesis") && (d === source || SETS[d].from?.dataset === source) && SETS[d].from?.labels === set.from?.labels);  // the datasets on the same files
+  const wrong = new URLSearchParams({title: `${dataset}, case ${name}: the ground truth is wrong`,
+    description: `Case: https://fidopt.io/#/dataset/${dataset}/truth/${slug(name)}\n\nWhat is wrong, and where:\n`});
+  return chooser + `<form class="form-card" id="correction" data-dataset="${esc(dataset)}" data-case="${esc(name)}">
+      <fieldset><legend>The ${word}'s files, to correct in the tool you like (3D Slicer, ITK-SNAP)</legend><div class="chips">${take.join("")}</div>
+        <p class="small"><a ${viewAttrs(dataset, name)}>Look at the ${word}</a>${same.length ? `. The ground truth is shared with ${series(same.map(d => setLink(d)))}: a correction counts for each` : ""}.</p>
+        ${ids.length ? fold("The label ids", `<p class="small">${ids.map(([id, text]) => `<b>${esc(id)}</b>&nbsp;${esc(text)}`).join(" · ")}</p>`) : ""}</fieldset>
+      <fieldset><legend>What you send</legend>${Object.entries(corrects.kinds).filter(([kind]) => hasFile(dataset, kind)).map(([kind, text], i) =>
         `<label class="choice"><input type="radio" name="kind" value="${kind}"${i ? "" : " checked"}> <span>${esc(text)}</span></label>`).join("")}</fieldset>
-      <label>What is wrong, and where <textarea name="note" required rows="4" placeholder="For example: the label stops halfway through the mass beside the right kidney, between z -290 and -420 mm."></textarea></label>
-      <label>The corrected file <input type="file" name="file" required> <span class="small">Made in the tool you like (3D Slicer, ITK-SNAP).</span></label>
-      <p class="small"><a ${viewAttrs(dataset, name)}>Look at the case</a></p>
-      ${sendArea()}
-      <div class="small" id="correction-state" role="status"></div></form>`);
+      <label>What is wrong, and where <textarea name="note" required rows="4" placeholder="For example: the label stops halfway through the mass beside the right kidney, between z -290 and -420 mm.">${esc(note)}</textarea></label>
+      <label>The corrected file <input type="file" name="file" accept=".nii,.nii.gz,.gz,.zip,.csv" multiple required></label>
+      <div class="small" id="correction-check" role="status"></div>
+      ${sendArea(dataset)}
+      <div class="small" id="correction-state" role="status"></div>
+      <p class="small">No corrected file? <a href="${HUB}/datasets/${corpusOf(dataset)}/discussions/new?${esc(wrong)}" target="_blank" rel="noopener">Say what is wrong in a discussion</a> on the corpus.</p></form>`;
+}
+
+// A file made here handed to the reader's downloads.
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  Object.assign(document.createElement("a"), {href: url, download: name}).click();
+  setTimeout(() => URL.revokeObjectURL(url), 6e4);
+}
+// A file of the case, whole, from its store on Hugging Face to a .nii.gz.
+const BROWSER_MOST = 2 ** 29;  // voxels: past it, a tab has not the memory
+async function readWhole(dataset, pair, file) {
+  const {corpus} = HF(dataset), path = caseFiles(dataset, pair)[CASE_FILES[SETS[dataset].task][file]], found = await pyramid(corpus, path);
+  if (found?.voxels > BROWSER_MOST) throw new Error("the image is too large for a browser: fidopt.store.read reads it in Python (docs.fidopt.io/review)");
+  return readStore(corpus, path, /labels/.test(file) ? [] : SETS[dataset].channels, WHOLE);
+}
+async function saveCaseFile(button) {
+  const {dataset, case: pair} = button.closest("form").dataset, state = pick("correction-check"), file = button.dataset.save;
+  button.disabled = true;
+  state.textContent = `Reading ${file} from Hugging Face…`;
+  try {
+    const image = await readWhole(dataset, pair, file);
+    if (image) download(await new Response(nifti(image).stream().pipeThrough(new CompressionStream("gzip"))).blob(), `${file}.nii.gz`);
+    state.textContent = image ? "" : `This case has no ${file} on Hugging Face.`;
+  } catch (error) { state.textContent = `Not read: ${failed(error)}.`; }
+  button.disabled = false;
+}
+
+// A NIfTI file a reader made, as readStore gives an image (`n`: 2 or 3 dimensions).
+async function readMade(file, n) {
+  await library();
+  const {hdr, img} = await niivue.NVImage.loadFromFile({file, name: file.name}), sign = [-1, -1, 1];  // RAS to LPS
+  const dims = Array.from(hdr.dims).slice(1, n + 1), column = c => dims.map((_, r) => sign[r] * hdr.affine[r][c]), spacing = dims.map((_, c) => Math.hypot(...column(c)));
+  return {data: img, dims, spacing, origin: column(3), direction: Array.from({length: n * n}, (_, i) => column(i % n)[Math.floor(i / n)] / spacing[i % n])};
+}
+// Are two images on the same voxels, in whatever order their axes are written: the same corners, as many voxels.
+function sameVoxels(a, b) {
+  const n = a.dims.length, corners = ({dims, spacing, origin, direction}) => Array.from({length: 2 ** n}, (_, k) =>
+    origin.map((o, r) => dims.reduce((sum, d, c) => sum + (k >> c & 1) * (d - 1) * spacing[c] * direction[r * n + c], o)));
+  const near = 0.05 * Math.min(...b.spacing), theirs = corners(b);
+  return a.data.length === b.data.length && corners(a).every(p => theirs.some(q => p.every((v, i) => Math.abs(v - q[i]) < near)));
+}
+// The values of an image on the same voxels as a grid (sameVoxels), in that grid's order: one step an axis, forward or back.
+function inOrder(grid, image) {
+  const n = grid.dims.length, [nx, ny, nz = 1] = grid.dims, place = index => toIndex(image, grid.origin.map((o, r) => o + index.reduce((sum, v, c) => sum + grid.direction[r * n + c] * grid.spacing[c] * v, 0)))
+    .reduceRight((at, v, c) => at * image.dims[c] + Math.round(v), 0);
+  const first = place(grid.dims.map(() => 0)), [sx, sy, sz = 0] = grid.dims.map((d, c) => d > 1 ? place(grid.dims.map((_, a) => +(a === c))) - first : 0);
+  const out = new image.data.constructor(image.data.length);
+  for (let k = 0, i = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let x = 0, at = first + j * sy + k * sz; x < nx; x++, at += sx) out[i++] = image.data[at];
+  return out;
+}
+// What a corrected file is, read before it is sent: {wrong}, why it cannot be, or {said}, what it changes.
+async function checked(dataset, pair, kind, files) {
+  const set = SETS[dataset], n = set.dimension ?? 3;
+  if (kind === "landmarks") {
+    const sides = ["fixed", "moving"].map(side => files.find(f => f.name.toLowerCase().includes(side)));
+    if (files.length !== 2 || sides.includes(undefined)) return {wrong: "choose the two files together, fixed_landmarks.csv and moving_landmarks.csv"};
+    const rows = await Promise.all(sides.map(async f => (await f.text()).trim().split(/\r?\n/).map(line => line.split(",").map(v => v.trim()))));
+    for (const [i, side] of rows.entries()) {
+      const bad = side.findIndex(row => row.length !== n || row.some(v => !v || isNaN(v) && v.toLowerCase() !== "nan"));
+      if (bad >= 0) return {wrong: `${sides[i].name}, row ${bad + 1}: a row is ${n === 3 ? "x,y,z" : "x,y"}, numbers alone, with no header`};
+    }
+    return rows[0].length === rows[1].length ? {said: `${rows[0].length} points in each image.`} : {wrong: `the fixed image has ${rows[0].length} points, the moving one ${rows[1].length}: a row is the same point in both`};
+  }
+  const [file] = files;
+  if (files.length !== 1) return {wrong: "choose one file"};
+  if (/\.zip$/i.test(file.name)) return {said: "A zipped store is not read here; its reviewer reads it."};
+  if (!/\.nii(\.gz)?$/i.test(file.name)) return {wrong: "save it as a .nii.gz file"};
+  let made;
+  try { made = await readMade(file, n); } catch { return {wrong: `${file.name} cannot be read as a NIfTI image`}; }
+  const now = await readWhole(dataset, pair, kind === "mask" ? "target" : kind);
+  if (!now) return {said: ""};
+  if (!sameVoxels(made, now)) return {wrong: `its grid is not that of the file it replaces: ${made.dims.join(" × ")} voxels against ${now.dims.join(" × ")}${made.dims.join() === now.dims.join() ? ", placed or spaced otherwise" : ""}. In 3D Slicer, export the segmentation with the image as its reference volume`};
+  if (!/labels/.test(kind)) return {said: ""};
+  const names = typeof set.truth.labels === "object" ? set.truth.labels : {}, data = inOrder(now, made), known = new Set([0, ...Object.keys(names).map(Number)]);
+  const changes = new Map();  // by structure, its voxels before and after
+  let differ = 0;
+  for (const v of now.data) known.add(v);
+  for (let i = 0; i < data.length; i++) if (data[i] !== now.data[i]) {
+    differ++;
+    for (const [v, k] of [[now.data[i], 0], [data[i], 1]]) if (v) { if (!changes.has(v)) changes.set(v, [0, 0]); changes.get(v)[k]++; }
+  }
+  const odd = [...changes.keys()].filter(v => !known.has(v));
+  if (odd.length) return {wrong: `it holds ${series(odd.slice(0, 5).map(String))}, which ${odd.length > 1 ? "are no labels" : "is no label"} of this dataset (its label ids are above)`};
+  if (!differ) return {wrong: "it is the current ground truth: no voxel differs"};
+  const many = v => v.toLocaleString("en"), told = [...changes].sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1]).map(([v, [lost, won]]) => `${names[v] ?? v} (${[won && `+${many(won)}`, lost && `−${many(lost)}`].filter(Boolean).join(", ")})`);
+  return {said: `It changes ${many(differ)} voxel${differ > 1 ? "s" : ""}: ${series(told)}. If you did not mean to change one of these structures, your tool renumbered the labels: 3D Slicer does when a segment is deleted.`};
+}
+// The file checked as soon as it is chosen, and said; `form.checking`: what it found, which the sending waits for.
+function checkCorrection(form) {
+  const files = [...form.elements.file.files], state = pick("correction-check");
+  if (!files.length) { form.checking = null; state.textContent = ""; return; }
+  state.textContent = "Reading your file…";
+  const mine = form.checking = checked(form.dataset.dataset, form.dataset.case, form.elements.kind.value, files)
+    .catch(error => ({said: `Your file was not checked: ${failed(error)}.`}));
+  mine.then(({wrong, said}) => { if (form.checking === mine) state.innerHTML = wrong ? `${tag("to fix", "bad")} ${esc(files.length > 1 ? "Your files" : files[0].name)}: ${esc(wrong)}.` : esc(said); });
 }
 
 // A corrected file sent: its pull request opened, or, without the app's client id, the way to open it by hand.
 async function sendCorrection(form) {
-  const state = pick("correction-state"), file = form.elements.file.files[0];
-  const said = {dataset: form.dataset.dataset, case: form.dataset.case, what: form.elements.kind.value, note: form.elements.note.value};
-  const files = {[packaged(file.name)]: file};
+  const state = pick("correction-state"), {dataset, case: pair} = form.dataset, kind = form.elements.kind.value;
+  const replaces = caseFiles(dataset, pair)[CASE_FILES[SETS[dataset].task][kind]];  // the corpus's file it corrects
+  const said = {dataset, case: pair, what: kind, ...(replaces ? {replaces} : {}), note: form.elements.note.value};
+  const files = Object.fromEntries([...form.elements.file.files].map(file => [packaged(file.name), file]));
+  if ((await form.checking)?.wrong) { state.textContent = "Not sent: the file is to fix first."; return; }
   if (!D.hf_client) { state.innerHTML = byHand(said, files); return; }
   if (!hfSigned()) { hfSaid = "Your sign-in with Hugging Face has expired: sign in again."; return drawSend(); }
   if (form.dataset.sending) return;  // one pull request a correction, however often it is pressed
@@ -331,6 +448,7 @@ async function sendCorrection(form) {
   try {
     state.innerHTML = opened(await openCorrection(said, files));
     form.reset();
+    checkCorrection(form);
     drawCorrections();
   } catch (error) { state.textContent = `Not opened: ${failed(error)}.`; }
   delete form.dataset.sending;

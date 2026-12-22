@@ -158,18 +158,37 @@ def fidlab() -> list:
     return sorted(found, key=lambda e: e["published"] or "", reverse=True)  # null in a report built locally
 
 
+def by_structure(rows: dict[str, dict], own: set[str]) -> dict[str, list]:
+    """{structure: [Dice, HD95]} of a segmentation's rows, of the structures its method writes (``own``): the mean over the
+    cases that hold it (None: no distance)."""
+    found: dict[str, list] = {}
+    for row in rows.values():
+        for name, values in row.get("per_structure", {}).items():
+            if name in own:
+                found.setdefault(name, []).append(values)
+    mean = lambda values: round(sum(values) / len(values), 4) if values else None
+    return {name: [mean([v[k] for v in each if v[k] is not None]) for k in (0, 1)] for name, each in found.items()}
+
+
 def data() -> dict:
     sets = {}
-    shown = methods()
+    shown, seen = methods(), published.images()
+    # a line's rows, by case, each saying whether the image of its result can be looked at
+    by_case = lambda rows, at, keys: {case: {**{k: row[k] for k in keys if k in row}, **({"image": True} if f"{at}/{case.replace('/', '__')}" in seen else {})}
+                                        for case, row in rows.items()}
     for name in datasets():
         info, loaded = descriptor(name), tables.load(name)
         board = []
         for (method, machine), line in tables.board(name):
-            rows = loaded[(method, machine)]
+            rows, own = loaded[(method, machine)], tables.covered(method, name) if task(info) == "segmentation" else None
+            if own is not None:  # each case scored on the structures the method writes, as its line's mean
+                rows = {case: tables.on_own(row, own) for case, row in rows.items()}
             if all("error" in row for row in rows.values()):  # failed on every case it ran: it says nothing, and is not shown
                 continue
             entry = {"method": method, "machine": machine, **line, "notes": tables.notes(method, name),
-                     "rows": {case: {k: row[k] for k in ROW if k in row} for case, row in rows.items()}}
+                     "rows": by_case(rows, f"{machine}/{slug(method)}/{name}", ROW)}
+            if own is not None:  # each structure's Dice and HD95, their means over the cases that have it
+                entry["structures"] = by_structure(rows, own)
             if "official" in info:
                 entry["official"] = tables.official(name, rows)
             board.append(entry)
@@ -180,7 +199,7 @@ def data() -> dict:
         for p in PROTOCOLS:  # each line with its cases' rows, as a board's: the viewer draws their result images
             ran = tables.load(name, protocol=p)
             prompts[p] = [{"method": method, "machine": machine, **line, "notes": tables.notes(method, name),
-                           "rows": {case: {k: row[k] for k in (*ROW, *PROMPTED) if k in row} for case, row in ran[(method, machine)].items()}}
+                           "rows": by_case(ran[(method, machine)], f"{machine}/{slug(method)}/{published.named(name, p)}", (*ROW, *PROMPTED))}
                           for (method, machine), line in tables.board(name, p)
                           if not all("error" in row for row in ran[(method, machine)].values())]
         if any(prompts.values()):

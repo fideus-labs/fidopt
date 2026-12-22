@@ -116,11 +116,13 @@ const REGION = {head: /^head|brain|cortex|tongue|eye|orbit/, thorax: /thorax|lun
                 pelvis: /pelvis|prostate|whole body/, spine: /spine/, limbs: /limbs|knee|hand/, cell: /^cell/};
 // The grades of what a board ranks: its labels and landmarks, not the other label sets it only shows.
 const rankedGrades = d => ["labels", "landmarks", "target"].map(k => SETS[d].truth.quality?.[k]).filter(Boolean);
+// Do its terms let anyone use it, whatever the use (its corpus repository follows).
+const isOpen = d => (SETS[d]?.use ?? "open") === "open";
 // How a dataset is found on the datasets page: every dataset of the corpus, whatever its licence, by what it is.
 const FAMILY = {ct: "ct", cbct: "cbct", mr: "mr", us: "us", pet: "nuclear", spect: "nuclear", xray: "xray", microct: "microct",
                 fluorescence: "microscopy", em: "microscopy", shg: "microscopy", brightfield: "microscopy",
                 histology: "microscopy", microscopy: "microscopy", "electron microscopy": "microscopy",
-                fundus: "photo", photo: "photo", chlorophyll: "photo", optical: "photo", sar: "photo", dermoscopy: "photo", endoscopy: "photo"};
+                xr: "xray", fundus: "photo", photo: "photo", chlorophyll: "photo", optical: "photo", sar: "photo", dermoscopy: "photo", endoscopy: "photo"};
 const BROWSE = {
   task: {title: "Task", options: TASKS, of: d => [SETS[d].task]},
   modality: {title: "Modality", options: {ct: "CT", mr: "MR", cbct: "CBCT", us: "Ultrasound", nuclear: "PET and SPECT", xray: "X-ray",
@@ -131,7 +133,7 @@ const BROWSE = {
            of: d => (found => found.length ? found : ["other"])(Object.keys(REGION).filter(r => REGION[r].test(SETS[d].anatomy)))},
   truth: {title: "Annotations", options: {people: "By people", program: "By a program"},
           of: d => [rankedGrades(d).every(grade => MADE.has(grade)) ? "program" : "people"]},
-  licence: {title: "Licence", options: {open: "Open", restricted: "Restricted"}, of: d => [SETS[d].admitted ? "open" : "restricted"]},
+  licence: {title: "Licence", options: {open: "Open", restricted: "Restricted"}, of: d => [isOpen(d) ? "open" : "restricted"]},
   dimension: {title: "Images", options: {3: "3D", 2: "2D"}, of: d => [String(SETS[d].dimension ?? 3)]},
 };
 const EVERY = Object.fromEntries(Object.keys(BROWSE).map(f => [f, "all"]));
@@ -143,12 +145,15 @@ const tally = facet => Object.entries(BROWSE[facet].options)
 
 // The leaderboards' filters, on a task's page (its tab chooses the task): the setting (a registration's), and the
 // modalities, the region and who made the annotations as the datasets page reads them (a pair of two modalities
-// answers to both). A filter keeps the datasets the board in force ranks, less those whose scans another holds
+// answers to each, and to the two together). A filter keeps the datasets the board in force ranks, less those whose scans another holds
 // (``copy_of`` in the descriptor).
+const PAIRED = Object.fromEntries(Object.keys(SETS).map(d => BROWSE.modality.of(d).toSorted()).filter(each => each.length > 1)
+  .map(each => [each.join("-"), each.map(m => BROWSE.modality.options[m].replace(" and ", "/")).join(" + ")]));
 const FACETS = {
   setting: {title: "The two images", options: {intra: "Of one patient", inter: "Of two patients"}, for: "registration",
             of: d => SETS[d].setting ? [/^inter|atlas/.test(SETS[d].setting) ? "inter" : "intra"] : []},
-  modality: {...BROWSE.modality, title: "Modalities"},
+  modality: {...BROWSE.modality, title: "Modalities", options: {...BROWSE.modality.options, ...PAIRED},
+             of: d => { const each = BROWSE.modality.of(d); return each.length > 1 ? [...each, each.toSorted().join("-")] : each; }},
   region: BROWSE.region,
   truth: BROWSE.truth,
 };
@@ -206,8 +211,7 @@ const METHOD_FACETS = {
   task: {title: "Task", options: TASKS, of: m => [m.task ?? "registration"]},
   device: {title: "Runs on", options: {gpu: "GPU", cpu: "CPU"}, of: m => [m.device]},
   dimension: {title: "Images", options: {"3": "3D", "2": "2D"}, of: m => (m.dimensions ?? [3]).map(String)},
-  modality: {title: "Modalities", options: Object.fromEntries([...new Set(KNOWN.flatMap(k => about(k).modalities ?? []))].sort().map(x => [x, MODALITY[x] ?? x[0].toUpperCase() + x.slice(1)])),
-             of: m => m.modalities ?? Object.keys(METHOD_FACETS.modality.options)},
+  modality: {...BROWSE.modality, of: m => m.modalities ? [...new Set(m.modalities.map(x => FAMILY[x]))] : Object.keys(BROWSE.modality.options)},
   region: {title: "Region", options: Object.fromEntries([...new Set(KNOWN.flatMap(k => about(k).anatomy ?? []))].sort().map(x => [x, x[0].toUpperCase() + x.slice(1)])),
            of: m => m.anatomy ?? Object.keys(METHOD_FACETS.region.options)},
   licence: {title: "Licence", options: {open: "Open", other: "Other"}, of: m => [m.open ? "open" : "other"]},
@@ -224,7 +228,8 @@ function named(method, dataset) {
   if (method === "identity") return [{synthesis: "Source as given", segmentation: "No method"}[SETS[dataset]?.task] ?? "No registration", ""];
   const app = METHODS[base(method)]?.title, preset = method.split("#")[1];
   if (!app) return [method, ""];
-  const cut = app.lastIndexOf(", "), called = cut < 0 ? app : app.slice(0, cut), how = cut < 0 ? "" : app.slice(cut + 2);
+  // its task's name before it ("Segmentation: …"), which the page it stands on says, is left out
+  const cut = app.lastIndexOf(", "), called = (cut < 0 ? app : app.slice(0, cut)).replace(new RegExp(`^(${Object.values(TASKS).join("|")}): `), ""), how = cut < 0 ? "" : app.slice(cut + 2);
   return preset ? [`${called} · ${preset}`, ""] : [called, how];
 }
 const title = (method, dataset) => named(method, dataset).filter(Boolean).join(", ");

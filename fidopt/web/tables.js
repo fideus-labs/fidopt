@@ -1,7 +1,10 @@
 // The tables: a leaderboard, a dataset's results, its results case by case.
 
-// The case of a dataset to open a line's result on: the first whose image is kept, else the first.
-const firstSeen = (dataset, line) => SETS[dataset].cases.find(pair => line.rows?.[pair] && !line.rows[pair].error) ?? SETS[dataset].cases[0];
+// The case of a dataset to look at a line's result on: the first whose image is kept; none when none is. The reference has
+// no result of its own: its first case.
+const firstSeen = (dataset, line) => line.method === "identity" ? SETS[dataset].cases[0] : SETS[dataset].cases.find(pair => line.rows?.[pair]?.image);
+const imagesLink = (dataset, line, text, named = "") => { const seen = firstSeen(dataset, line);
+  return seen ? `<a class="see"${viewAttrs(dataset, seen, line.method)}${named}>${text}</a>` : `<span class="small" title="The scores are kept, not the images of this result">none kept</span>`; };
 const emptyCell = (dataset, method, cls) => METHODS[base(method)] && !SETS[dataset].applicable.includes(method)
   ? `<td class="${cls} na" title="${esc(title(method))} does not apply to ${esc(SETS[dataset].title)}">n/a</td>`
   : `<td class="${cls}" title="${esc(title(method))}: not run on ${esc(SETS[dataset].title)} yet"></td>`;
@@ -80,7 +83,7 @@ function oneDataset(d, here) {
     + `<td class="c">${heldPlace(lines, l)}</td>`
     + `<td class="name">${methodLink(l.method, d, false)}${l.rank == null ? tag("reference", "", "Not ranked: what a method is measured against") : ""}</td>`
     + keys.map(k => `<td class="n${l.rank != null && isBest(top, k, l) ? " best" : ""}">${shown(k, l[k])}</td>`).join("")
-    + `<td><a class="see"${viewAttrs(d, firstSeen(d, l), l.method)} aria-label="Images: ${esc(title(l.method, d))}">Images</a></td></tr>`;
+    + `<td>${imagesLink(d, l, "Images", ` aria-label="Images: ${esc(title(l.method, d))}"`)}</td></tr>`;
   const listed = new Set(lines.map(l => l.method)), rest = set.board.filter(l => l.rank == null && l.method !== "identity" && !listed.has(l.method));
   const waiting = notRanked([...new Map(rest.map(l => [l.method, `${methodLink(l.method, d, false)} <span class="small">${esc(why(d, l))}</span>`])).values()]);
   if (!lines.length) return `<p class="answer">Waiting for a method: none has a result on every ${word} here yet.</p>${boardLink(here)}${waiting}`;
@@ -106,7 +109,7 @@ function placesTable(datasets, lines) {
   const best = Object.fromEntries(datasets.map(d => [d, bestOf(shownLines.map(l => lineOf(d, l.method)).filter(l => l?.rank != null), [mainMetric(d)])]));
   const head = `<thead><tr><th class="c">Place</th><th class="name">Method</th><th class="n" title="The mean of the method's ranks on the datasets; beside it, the mean of the places it could hold on each, low and high">Mean rank ${arrow(-1)}</th>`
     + (provisional ? `<th class="n" title="The datasets this method has a complete result on">Datasets</th>` : "")
-    + datasets.map(d => `<th class="wrap">${setLink(d)}<br>${esc(label(mainMetric(d), d))} ${arrow(METRIC[mainMetric(d)].better)}${SETS[d].admitted ? "" : `<br>${SETS[d].unofficial ? tag("unofficial", "warn", "Brought to the benchmark; the maintainers have not accepted it yet.") : tag(SETS[d].use ?? "restricted", "warn", SETS[d].licence)}`}</th>`).join("") + `</tr></thead>`;
+    + datasets.map(d => `<th class="wrap">${setLink(d)}<br>${esc(label(mainMetric(d), d))} ${arrow(METRIC[mainMetric(d)].better)}${SETS[d].admitted ? "" : `<br>${apart(d)}`}</th>`).join("") + `</tr></thead>`;
   const row = (line, i) => { const r = provisional ? "" : range(datasets, line);
     return `<tr><td class="c">${provisional ? `<span class="pos">${i + 1}</span>` : pos(place(lines, line))}</td>`
       + `<td class="name">${methodLink(line.method, datasets[0], false)}</td><td class="n${provisional ? " soft" : ""}">${num(meanPlace(line), 2)}${r ? ` <small class="range">${r}</small>` : ""}</td>`
@@ -136,17 +139,22 @@ const ranking = (datasets, lines, here) => {
     + `some ${word}s failed there.</p><p class="small">A score opens that dataset's page: every measure, the ties, the 95% intervals, the time, the memory and the images.</p>`
     + `<p class="small">${legend(datasets.flatMap(ranked))}</p>`) : ""); };
 // Official or research: the same page under the other board, as a link under a ranking or a gallery.
-const boardLink = path => !path ? "" : `<p class="small">${RESEARCH
-  ? `The research board: it also ranks the datasets whose licence does not allow a public leaderboard. <a href="${esc(path)}?official">Official board</a>`
-  : `<a href="${esc(path)}?research">Research board</a>: also ranks the datasets whose licence does not allow a public leaderboard.`}</p>`;
+// The board in force is the whole site's; a heading says when it is the research one (onBoard).
+const boardLink = path => { if (!path) return "";
+  const more = Object.keys(SETS).filter(d => SETS[d].task === inTask && SETS[d].cases.length && !SETS[d].admitted).length, held = `${more} ${TASKS[inTask]?.toLowerCase() ?? ""} dataset${more === 1 ? "" : "s"}`;
+  return !more && !RESEARCH ? "" : `<p class="small">${RESEARCH
+    ? `This is the research board: it also ranks ${held} whose licence does not allow a public leaderboard, on every page. <a href="${esc(path)}?official">Back to the official board</a>`
+    : `The official board leaves out ${held} whose licence does not allow a public leaderboard. <a href="${esc(path)}?research">The research board</a> ranks them too.`}</p>`; };
+const onBoard = () => RESEARCH ? ` <span class="dim">Research board</span>` : "";
 
 // A choice among datasets or methods: one row a facet, each option with the number it would leave; `first`, a row of
 // another kind before them.
 function facetRows(choice, facets, link, count, first = "") {
   return `<div class="facets">${first}` + Object.entries(facets).map(([f, facet]) => {
-    const options = [["all", "All"], ...Object.entries(facet.options)];
-    return `<div class="facet"><span>${facet.title}</span><div>` + options.map(([value, text]) => {
-      const next = {...choice, [f]: value}, n = count(next), here = choice[f] === value;
+    const options = [["all", "All"], ...Object.entries(facet.options)].map(([value, text]) => [value, text, count({...choice, [f]: value})]);
+    if (choice[f] === "all" && options.filter(([, , n]) => n).length < 3) return "";  // one answer for all: no choice to make
+    return `<div class="facet"><span>${facet.title}</span><div>` + options.map(([value, text, n]) => {
+      const next = {...choice, [f]: value}, here = choice[f] === value;
       return n || here ? `<a class="chip${here ? " on" : ""}" href="${esc(link(next))}"${here ? ` aria-current="true"` : ""}>${esc(text)}<small>${n}</small></a>` : "";
     }).join("") + `</div></div>`;
   }).join("") + `</div>`;
@@ -227,9 +235,9 @@ function resultsTable(name) {
     l.notes.length && tag("note", "warn", l.notes.map(n => n.note).join(" ")),
   ].filter(Boolean).join("");
   const row = byMachine => l => {
-    const identity = l.method === "identity", image = firstSeen(name, l);  // a result whose image is not kept still opens its case
+    const identity = l.method === "identity";
     return `<tr class="${identity ? "ref" : l.rank == null && l.tier !== 2 ? "off" : ""}">`
-      + `<td class="c">${pos(place(lines, l))}${spread(l)}</td><td>${image ? `<a class="see"${viewAttrs(name, image, l.method)}>View</a>` : ""}</td>`
+      + `<td class="c">${pos(place(lines, l))}${spread(l)}</td><td>${imagesLink(name, l, "View")}</td>`
       + `<td class="name">${methodLink(l.method, name, false)}${tags(l)}</td>`
       + `<td class="n${mark(l, main)}">${shown(main, l[main])}${ci(l, main)}</td>${reference ? `<td class="n">${identity ? "" : change(name, main, l[main])}</td>` : ""}`
       + others.map(k => `<td class="n${mark(l, k)}">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
@@ -246,7 +254,7 @@ function resultsTable(name) {
       + `each column is in colour. ± is the 95% interval of the mean over the ${noun(name, set.cases.length)}. Two methods are tied when a paired Wilcoxon `
       + `test on the shared ${word}s does not find the upper one better on ${esc(label(main, name))} (5%): the places a method could hold are then shown under `
       + `its own. A method is ranked once it has a result on every ${word}. ${FAILS[set.task]}</p>`
-      + `<p class="small">View opens a result's images; a column title sorts by it.${several ? "" : ` Time and memory measured on <span title="${esc(D.machines[machines[0]]?.title ?? "")}">${esc(short(machines[0] ?? ""))}</span>.`}</p>`
+      + `<p class="small">View opens a result's images, where they are kept; a column title sorts by it.${several ? "" : ` Time and memory measured on <span title="${esc(D.machines[machines[0]]?.title ?? "")}">${esc(short(machines[0] ?? ""))}</span>.`}</p>`
       + (skipped.length ? `<p class="small">* shown, not ranked: ${set.task === "segmentation" ? "a structure a method misses has no distance, so its HD95 leaves out its worst errors"
         : "on this dataset it is checked against the output of a program"}.</p>` : "")
       + set.board.flatMap(l => l.notes.map(n => `<p class="small"><b>${esc(title(l.method))}.</b> ${esc(n.note)}</p>`)).join("")
@@ -286,7 +294,7 @@ function challengeTables(name) {
     + `<p class="small">The same results with the ${esc(set.official.board)} challenge's own measures, on its validation pairs: mean ± standard deviation.</p>`
     + scroll(`<thead><tr><th>Method</th>${keys.map(k => `<th class="n">${esc(k)}</th>`).join("")}</tr></thead>`
       + `<tbody>${lines.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method)}</td>`
-      + keys.map(k => `<td class="n">${l.official[k] ? `${num(l.official[k].mean, 3)} ± ${num(l.official[k].std, 3)}` : ""}</td>`).join("") + `</tr>`).join("")}</tbody>`) + `</section>` : "";
+      + keys.map(k => `<td class="n">${l.official[k]?.mean != null ? `${num(l.official[k].mean, 3)} ± ${num(l.official[k].std, 3)}` : ""}</td>`).join("") + `</tr>`).join("")}</tbody>`) + `</section>` : "";
   const cell = c => c && typeof c === "object" ? (web(c.url) ? `<a href="${esc(c.url)}" rel="noopener">${esc(c.text)}</a>` : esc(c.text)) : esc(c);
   const theirs = (set.leaderboards ?? []).filter(b => b.rows).map(b => `<section><h2>${esc(b.title)}</h2>`
     + `<p class="small">The challenge's own results${b.on ? `, on ${esc(b.on)}` : ""}: its pairs, its measures and its entries, some trained or tuned for the task. These are not results of this benchmark.`
@@ -315,6 +323,17 @@ function pairTable(name, key) {
   return scroll(`<thead><tr><th>${esc(label(key, name))}</th>${set.cases.map((pair, i) => `<th class="n" title="${esc(pair)}">${i + 1}</th>`).join("")}</tr></thead><tbody>`
     + rows.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method, name)}</td>${set.cases.map(pair => cell(l, pair)).join("")}</tr>`).join("")
     + `</tbody>`, "heat");
+}
+
+// A segmentation by structure: each one's Dice, and its HD95 under it, for the methods ranked; the structures as the dataset lists them.
+function structureTable(name) {
+  const lines = ranked(name).filter(l => l.structures), wanted = Object.values(SETS[name].truth.labels ?? {}), unit = label("hd95", name);
+  const rows = [...new Set(wanted)].filter(s => lines.some(l => l.structures[s]));
+  return rows.length < 2 ? "" : fold("Structure by structure", scroll(`<thead><tr><th>Structure</th>${lines.map(l => `<th class="n wrap">${methodLink(l.method, name, false)}</th>`).join("")}</tr></thead><tbody>`
+    + rows.map(s => { const best = Math.max(...lines.map(l => l.structures[s]?.[0] ?? 0));
+      return `<tr><td class="name">${esc(s.replaceAll("_", " "))}</td>${lines.map(l => { const v = l.structures[s];
+        return `<td class="n${v && v[0] === best ? " best" : ""}">${v ? `${shown("dice", v[0])}${v[1] == null ? "" : `<br><small>${shown("hd95", v[1])}</small>`}` : ""}</td>`; }).join("")}</tr>`; }).join("")
+    + `</tbody>`) + `<p class="small">Each structure's Dice and, under it, its ${esc(unit)}, their means over the cases that hold it. Empty: the method does not write it.</p>`);
 }
 
 // Sorting a dataset's results by a column: the table is drawn again, its order kept in the data.
