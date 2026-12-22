@@ -3,9 +3,9 @@
 `fidopt site OUT` writes it with the pages, from the same data: OUT/api/v1/index.json, the lists (leaderboards.json,
 datasets.json, methods.json) and one file a leaderboard, a dataset and a method (leaderboards/NAME.json, ...). It is
 described by OUT/openapi.json (OpenAPI 3.1, SPEC) and named by the catalogue at /.well-known/api-catalog (RFC 9727),
-which the site's Worker (web/worker.mjs) serves from OUT/api/catalog.json: wrangler uploads no hidden folder. An
-address under /api/ that is no file, or a request that is no GET, gets a problem details object (RFC 9457) from the
-Worker. SPEC describes each field.
+which the site's Worker (web/worker.mjs) serves from OUT/api/catalog.json: the workflow's artifact holds no hidden
+folder. An address under /api/ that is no file, or a request that is no GET, gets a problem details object (RFC 9457)
+from the Worker. SPEC describes each field.
 
 A line of a dataset's leaderboard is the one the site shows: its rank (the mean of its ranks on the dataset's
 measures), the places it could hold, its scores and their intervals, its cost. A prompted method's lines are on the

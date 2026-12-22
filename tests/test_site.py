@@ -1134,3 +1134,10 @@ def test_a_method_s_page_says_how_many_times_faster_and_lighter_its_app_is_than_
     assert whole == ('4.0× faster (40 s → 10 s a case) · 3.0× less RAM (8.8 GB → 2.9 GB) · 2.0× more VRAM (2.0 GB → 3.9 GB)'
                      ' <span class="dim">(on RTX 3080, 5 cases)</span>')
     assert partial.startswith("4.0× faster (40 s → 10 s a case) · 2.0× more VRAM") and none == ""
+
+
+def test_a_closed_pull_request_deletes_the_previews_of_the_workers_deployed():
+    """website.yml's cleanup names each Worker as its cloudflare.config.ts does: under another name its preview stays online."""
+    root = WEB.parents[1]
+    named = [re.search(r'\bname: "([^"]+)"', (root / folder / "cloudflare.config.ts").read_text())[1] for folder in (".", "docs")]
+    assert re.findall(r"cf previews delete .* --worker (\S+)", (root / ".github/workflows/website.yml").read_text()) == named
