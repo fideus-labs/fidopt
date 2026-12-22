@@ -1,5 +1,27 @@
 # Correct a reference
 
+## TLDR
+
+```bash
+cd /path/to/the/correction/folder
+# the Hugging Face CLI, and your account for the pull request
+curl -LsSf https://hf.co/cli/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+hf auth login
+# fidopt's skills, for your agent
+npx skills add -y fideus-labs/fidopt
+```
+
+Then start your agent there and ask:
+
+```text
+Use the correct-reference skill to propose <file> as a
+correction of <dataset>, case <case>: <what is wrong>. Show me
+the correction before you open the pull request.
+```
+
+## When a reference is wrong
+
 A low score has two possible causes: the method's result is wrong, or the reference it is checked against (the ground
 truth) is. If you find a wrong reference, send a corrected one, or only say what is wrong.
 
