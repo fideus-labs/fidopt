@@ -1,33 +1,31 @@
 // The tables: a leaderboard, a dataset's results, its results case by case, what has been run.
 
-// A cell coloured by a method's place in a dataset's table: the darker, the better.
 // The case of a dataset to open a line's result on: the first whose image is kept, else the first.
 const firstSeen = (dataset, line) => SETS[dataset].cases.find(pair => line.rows?.[pair] && !line.rows[pair].error) ?? SETS[dataset].cases[0];
-function placeCell(dataset, line, cls) {
-  const set = SETS[dataset], lines = ranked(dataset), p = place(lines, line), key = mainMetric(dataset);
-  const tip = `${title(line.method)} on ${set.title}: ${label(key, dataset)} ${shown(key, line[key])}`;
-  const look = viewAttrs(dataset, firstSeen(dataset, line), line.method);  // a place opens that result's images
-  if (p == null && line.below_zero) return `<td class="${cls} part" title="${esc(tip)}: no better than no registration, not ranked; look at it"><a${look}>&lt;0</a></td>`;
-  if (p == null) return `<td class="${cls} part" title="${esc(tip)}, ${line.cases} of ${noun(dataset, line.of)}: look at it"><a${look}>${line.cases}/${line.of}</a></td>`;
-  const strength = lines.length > 1 ? 1 - (p - 1) / (lines.length - 1) : 1;
-  return `<td class="${cls}${strength > 0.62 ? " hi" : ""}" style="--s:${(8 + 74 * strength).toFixed(0)}%" title="${esc(tip)}, place ${p} of ${lines.length}`
-    + `${line.failed ? `, ${line.failed} failed` : ""}: look at it"><a${look}>${p}</a>${line.failed ? `<i class="fail"></i>` : ""}</td>`;
-}
 const emptyCell = (dataset, method, cls) => METHODS[base(method)] && !SETS[dataset].applicable.includes(method)
   ? `<td class="${cls} na" title="${esc(title(method))} does not apply to ${esc(SETS[dataset].title)}">n/a</td>`
   : `<td class="${cls}" title="${esc(title(method))}: not run on ${esc(SETS[dataset].title)} yet"></td>`;
-const cellFor = (dataset, method, cls) => {
-  const line = lineOf(dataset, method);
-  return line ? placeCell(dataset, line, cls) : emptyCell(dataset, method, cls);
-};
+// A method's place in a dataset's table, the cell coloured by it: the darker, the better.
+function placeCell(dataset, method) {
+  const set = SETS[dataset], line = lineOf(dataset, method);
+  if (!line) return emptyCell(dataset, method, "");
+  const lines = ranked(dataset), p = place(lines, line), key = mainMetric(dataset);
+  const tip = `${title(line.method)} on ${set.title}: ${label(key, dataset)} ${shown(key, line[key])}`;
+  const look = viewAttrs(dataset, firstSeen(dataset, line), line.method);  // a place opens that result's images
+  if (p == null) return `<td class="part" title="${esc(tip)}${line.below_zero ? ": no better than no registration, not ranked;" : `, ${line.cases} of ${noun(dataset, line.of)}:`} look at it">`
+    + `<a${look}>${line.below_zero ? "&lt;0" : `${line.cases}/${line.of}`}</a></td>`;
+  const strength = lines.length > 1 ? 1 - (p - 1) / (lines.length - 1) : 1;
+  return `<td class="${strength > 0.62 ? "hi" : ""}" style="--s:${(8 + 74 * strength).toFixed(0)}%" title="${esc(tip)}, place ${p} of ${lines.length}`
+    + `${line.failed ? `, ${line.failed} failed` : ""}: look at it"><a${look}>${p}</a>${line.failed ? `<i class="fail"></i>` : ""}</td>`;
+}
 // A method's score on a dataset's main measure, in a problem's ranking, in bold where it is the best of the column
 // (`top`, bestOf's): it leads to the dataset's page, its whole table.
 function scoreCell(dataset, method, top) {
   const line = lineOf(dataset, method), key = mainMetric(dataset), go = attrs({href: `#/dataset/${dataset}`});
   if (!line) return emptyCell(dataset, method, "pl");
   const tip = `${title(line.method)} on ${SETS[dataset].title}: ${label(key, dataset)} ${shown(key, line[key])}`;
-  if (line.rank == null && line.below_zero) return `<td class="pl part" title="${esc(tip)}: no better than no registration, not ranked; the dataset's whole table"><a${go}>${shown(key, line[key])}</a></td>`;
-  if (line.rank == null) return `<td class="pl part" title="${esc(tip)}, ${line.cases} of ${noun(dataset, line.of)}: the dataset's whole table"><a${go}>${line.cases}/${line.of}</a></td>`;
+  if (line.rank == null) return `<td class="pl part" title="${esc(tip)}${line.below_zero ? ": no better than no registration, not ranked;" : `, ${line.cases} of ${noun(dataset, line.of)}:`} the dataset's whole table">`
+    + `<a${go}>${line.below_zero ? shown(key, line[key]) : `${line.cases}/${line.of}`}</a></td>`;
   return `<td class="pl${isBest(top, key, line) ? " best" : ""}" title="${esc(tip)}${line.failed ? `, ${line.failed} failed` : ""}: the dataset's whole table">`
     + `<a${go}>${shown(key, line[key])}</a>${line.failed ? `<i class="fail"></i>` : ""}</td>`;
 }
@@ -214,16 +212,15 @@ function scoresByDataset(datasets, intro = "") {
 
 // The best value of each measure among lines, as shown: the highest Dice, the lowest of the others. A value that more
 // than two lines share once rounded marks nothing (five 0.00 folds say no more than one).
-const FORMAT = {sdlogj: v => num(v, 3), folds: v => num(100 * v, 2), seconds: v => num(v, 0), ram_mb: v => num(v / 1024, 1), vram_mb: v => num(v / 1024, 1)};
+const FORMAT = {folds: v => num(100 * v, 2), seconds: v => num(v, 0), ram_mb: v => num(v / 1024, 1), vram_mb: v => num(v / 1024, 1)};
 const formatted = (k, v) => v == null ? "" : (FORMAT[k] ?? (x => shown(k, x)))(v);
 // A value as a table's cell says it: a memory measured at none is left empty.
 const cellText = (k, v) => k.endsWith("_mb") && !v ? "" : formatted(k, v);
-function bestOf(lines, keys) {
-  const better = {seconds: -1, ram_mb: -1, vram_mb: -1, folds: -1};
+function bestOf(lines, keys) {  // a measure fidopt does not rank (folds, time, memory): lower is better
   return Object.fromEntries(keys.map(k => {
     const values = lines.map(l => l[k]).filter(v => v != null && (k !== "vram_mb" || v > 0));
     if (!values.length) return [k, undefined];
-    const top = formatted(k, (METRIC[k]?.better ?? better[k]) > 0 ? Math.max(...values) : Math.min(...values));
+    const top = formatted(k, (METRIC[k]?.better ?? -1) > 0 ? Math.max(...values) : Math.min(...values));
     return [k, values.filter(v => formatted(k, v) === top).length > 2 ? undefined : top];
   }));
 }
@@ -237,7 +234,7 @@ function coverageTable(task) {
   methods.sort((a, b) => count(b) - count(a) || title(a).localeCompare(title(b)));
   return scroll(`<thead><tr><th class="row" rowspan="2"></th>${groups.map(([t, ds]) => `<th class="grp" colspan="${ds.length}">${esc(t)}</th>`).join("")}</tr>`
       + `<tr>${columns.map(d => `<th class="col"><a href="#/dataset/${esc(d)}" title="${esc(SETS[d].title)}">${esc(d)}</a></th>`).join("")}</tr></thead><tbody>`
-      + methods.map(m => `<tr><th class="row">${methodLink(m)}</th>${columns.map(d => cellFor(d, m, "")).join("")}</tr>`).join("") + `</tbody>`, "matrix")
+      + methods.map(m => `<tr><th class="row">${methodLink(m)}</th>${columns.map(d => placeCell(d, m)).join("")}</tr>`).join("") + `</tbody>`, "matrix")
     + PLACES_LEGEND;
 }
 const PLACES_LEGEND = `<div class="legend"><span><i style="background:var(--accent);color:var(--accent-ink)">1</i> place in that table, 1 is best</span>`
@@ -266,7 +263,7 @@ function resultsTable(name) {
     + `<th data-key="method">Method</th><th data-key="${main}" class="n">${esc(label(main, name))} ${arrow(METRIC[main].better)}</th>${reference ? `<th class="n" title="Against ${esc(title("identity", name).toLowerCase())}">Change</th>` : ""}`
     + others.map(k => `<th data-key="${k}" class="n">${esc(label(k, name))} ${arrow(METRIC[k].better)}${skipped.includes(k) ? " *" : ""}</th>`).join("")
     + (reg ? `<th data-key="sdlogj" class="n">SDlogJ ${arrow(-1)}</th><th data-key="folds" class="n">Folds %</th>` : "") + `<th data-key="seconds" class="n">Time s</th>`
-    + `<th data-key="ram_mb" class="n" title="Peak RAM of the method's processes, mean over the cases">RAM GB</th><th data-key="vram_mb" class="n" title="Peak GPU memory of the method's processes, mean over the cases">GPU GB</th>${byMachine ? `<th data-key="machine">Machine</th>` : ""}</tr></thead>`;
+    + `<th data-key="ram_mb" class="n" title="Peak RAM of the method's processes on its largest case">RAM GB</th><th data-key="vram_mb" class="n" title="Peak GPU memory of the method's processes on its largest case">GPU GB</th>${byMachine ? `<th data-key="machine">Machine</th>` : ""}</tr></thead>`;
   const tags = l => [
     l.cases < l.of && tag(`${l.cases}/${noun(name, l.of)}`, "warn"),
     l.tier === 2 && tag("challenge settings", "", presetOf(l.method)?.summary),
@@ -287,12 +284,12 @@ function resultsTable(name) {
       + (byMachine ? `<td class="small" title="${esc(D.machines[l.machine]?.title ?? "")}">${identity ? "" : esc(short(l.machine))}</td>` : "") + `</tr>`;
   };
   const table = (rows, byMachine) => scroll(head(byMachine) + `<tbody>${rows.map(row(byMachine)).join("")}</tbody>`, "sortable").replace("<table", `<table data-set="${esc(name)}"`);
-  const several = machines.length > 1, rankedOnto = Object.keys(METRIC).filter(k => !SHOWN.has(k) && !skipped.includes(k) && top.some(l => l[k] != null));
+  const several = machines.length > 1;
   return (top.length ? table([...top, ...(reference && reference.rank == null ? [reference] : [])], several) + tieLine(top)
       : `<p class="small">No method has a result on every ${word} of this dataset yet.</p>` + (reference ? table([reference], false) : ""))
     + boardLink(`#/dataset/${name}`)
     + (top.length ? fold("How it is ranked", `<p class="small">A method's rank on a measure is its place among the methods here on that measure; the order is `
-      + `the mean of its ranks on ${rankedOnto.map(k => label(k, name)).join(", ")}, so the first one is not always the best in every column. The best value of `
+      + `the mean of its ranks on ${orderedOn(name).map(k => label(k, name)).join(", ")}, so the first one is not always the best in every column. The best value of `
       + `each column is in colour. ± is the 95% interval of the mean over the ${noun(name, set.cases.length)}. Two neighbours are tied when a paired Wilcoxon `
       + `test on the shared ${word}s does not find the upper one better on ${esc(label(main, name))} (5%): the places a method could hold are then shown under `
       + `its own. A method is ranked once it has a result on every ${word}. ${FAILS[set.task]}</p>`

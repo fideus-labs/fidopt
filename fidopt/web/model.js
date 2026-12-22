@@ -1,5 +1,5 @@
 // What the page knows: the data the generator wrote beside it (index.html fetches it), and the few values every part derives from it.
-const D = JSON.parse(globalThis.FIDOPT_DATA ?? document.getElementById("data").textContent);  // index.html fetched it; node hands it over
+const D = JSON.parse(globalThis.FIDOPT_DATA);  // index.html fetched it; node hands it over
 // the screening comes after the rest, its file named in its place (app.js fetches it); none until then
 const SCREENING = typeof D.screening === "string" ? D.screening : null;
 if (SCREENING) D.screening = [];
@@ -91,13 +91,12 @@ const MADE = new Set(["automatic", "synthetic"]);
 // people made or checked, or a track that says why itself ("apart": a ground truth too sparse to rank on, say).
 const APART_TRUTHS = new Set([...MADE, "provider", "unverified"]);
 const isApart = t => APART_TRUTHS.has(TRACKS[t].truth) || !!TRACKS[t].apart;
-const MAIN = Object.keys(TRACKS).filter(t => !isApart(t));
-const APART = Object.keys(TRACKS).filter(isApart);
-const ORDER = [...new Set([...MAIN, ...APART].flatMap(t => TRACKS[t].datasets))].filter(d => SETS[d]?.cases.length);
+const BY_TRUTH = Object.keys(TRACKS).sort((a, b) => isApart(a) - isApart(b));  // those ranked apart last
+const ORDER = [...new Set(BY_TRUTH.flatMap(t => TRACKS[t].datasets))].filter(d => SETS[d]?.cases.length);
 const trackOf = dataset => Object.keys(TRACKS).find(t => TRACKS[t].datasets.includes(dataset));
 const loose = openFirst(Object.keys(SETS).filter(d => !trackOf(d)));  // the datasets no leaderboard holds
 // A task's leaderboards, those ranked apart last, and its datasets by leaderboard, those no leaderboard holds last.
-const tracksOf = task => [...MAIN, ...APART].filter(t => taskOf(t) === task);
+const tracksOf = task => BY_TRUTH.filter(t => taskOf(t) === task);
 const groupsByTrack = task => [...tracksOf(task).map(t => [TRACKS[t].title, TRACKS[t].datasets.filter(d => trackOf(d) === t)]),
   ["Other datasets", loose.filter(d => SETS[d].task === task)]].filter(g => g[1].length);
 // Two boards. The official one ranks the datasets whose licence admits them, as the paid service and any public
@@ -105,7 +104,7 @@ const groupsByTrack = task => [...tracksOf(task).map(t => [TRACKS[t].title, TRAC
 // ending in "?research" or "?official" chooses; the choice stays while one moves through the site.
 let RESEARCH = false;
 const entered = datasets => datasets.filter(d => SETS[d]?.cases.length && (RESEARCH || SETS[d].admitted));
-const trackBoard = track => RESEARCH ? leaderboard(entered(TRACKS[track].datasets)) : TRACKS[track].board;
+const trackBoard = track => leaderboard(entered(TRACKS[track].datasets));
 // The methods a board ranks: a synthesis's source as given is ranked, as the floor to beat, and is no method.
 const rankedOn = track => trackBoard(track).filter(line => line.rank != null && line.method !== "identity").length;
 
@@ -218,7 +217,7 @@ const METHOD_FACETS = {
 };
 const SORTS = {name: "Name", ranked: "Datasets ranked on"};
 const methodsMatching = choice => KNOWN.filter(k => Object.entries(METHOD_FACETS)
-  .every(([f, facet]) => choice[f] === "all" || facet.of(about(k), k).includes(choice[f])));
+  .every(([f, facet]) => choice[f] === "all" || facet.of(about(k)).includes(choice[f])));
 
 // A method by its name and how it is run, [name, how]. Its app names it (app.json's display_name, whose words after
 // the last comma say how it is run: "…, KonfAI port"), with its preset's name where it is run through one; a method
@@ -246,9 +245,10 @@ function mainMetric(dataset) {
   return order.find(key => !skipped.includes(key) && has(key)) || order.find(has) || "dice";
 }
 
-// The result that stands for a method on a dataset: its ranked one, else the one with the most pairs.
-function lineOf(dataset, method) {
-  const lines = SETS[dataset].board.filter(line => line.method === method);
+// The result that stands for a method on a dataset (on its board, or on the lines given): its ranked one, else the one
+// with the most pairs.
+function lineOf(dataset, method, board = SETS[dataset].board) {
+  const lines = board.filter(line => line.method === method);
   return lines.find(line => line.rank != null) || lines.sort((a, b) => b.cases - a.cases)[0];
 }
 
@@ -258,8 +258,3 @@ function gain(dataset, key, value) {
   return value == null || reference == null ? null : METRIC[key].better * (value - reference);
 }
 
-// The datasets where no ranked method does better than no registration on the main measure.
-const flat = datasets => datasets.filter(d => {
-  const key = mainMetric(d), lines = ranked(d).filter(line => line[key] != null);
-  return zero(d)?.[key] != null && lines.length && !lines.some(line => gain(d, key, line[key]) > 0);
-});

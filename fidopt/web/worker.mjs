@@ -15,7 +15,7 @@ const READ = "GET, HEAD, OPTIONS";
 const CATALOG = 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"';
 
 // A problem details object (RFC 9457), with what to do next: the API's errors are JSON, never a page.
-export function problem(status, code, title, detail, instance, headers = {}) {
+function problem(status, code, title, detail, instance, headers = {}) {
   const body = {type: `${DOCS}#errors`, title, status, detail, instance, code,
                 hint: "The API's resources are listed at /api/v1/index.json and described by /openapi.json."};
   return new Response(JSON.stringify(body), {status, headers: {"Content-Type": "application/problem+json", "Access-Control-Allow-Origin": "*",
@@ -39,7 +39,7 @@ async function serveApi(request, env, pathname, path = null) {
 
 // The weight a request's Accept gives a media type by name, 0 when it names it not: */* and text/* name no type, so a
 // reader that names none of the two gets HTML.
-export function weight(accept, type) {
+function weight(accept, type) {
   for (const range of (accept ?? "").toLowerCase().split(",")) {
     const [name, ...parameters] = range.split(";").map(part => part.trim());
     if (name !== type) continue;

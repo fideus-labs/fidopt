@@ -88,10 +88,15 @@ FIDLAB = [f"fideus-labs/fidlab-{t}" for t in published.TASKS]  # the repositorie
 NEEDS = {"experiment": str, "published": (str, type(None)), "lever": str, "question": (str, type(None)), "datasets": list,
          "decision": dict, "test": dict, "walls": (dict, type(None))}
 PARTS = ("data", "pairs", "truth")  # the parts of a page an address can name: #/dataset/NAME/data
+# What no page, the API nor this file reads, left out of the data: of a dataset's descriptor (its family stays: FidLab
+# reads it), of an entry of the screening, of an app's facts or a preset's.
+UNREAD = {"descriptor": {"source", "draw", "licence_note", "shared_subjects", "other_tasks", "alignment", "large", "stains", "warp", "development_source"},
+          "screening": {"size", "published", "other_tasks", "dataset", "spdx", "checked"},
+          "app": {"tta", "training_licence", "monomodal", "rigid", "max_side", "ome_zarr", "datasets", "protocols", "corrections", "box", "channels", "tier"}}
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
 const fs = require("fs"), vm = require("vm"), {data, routes} = JSON.parse(fs.readFileSync(0, "utf8"));
-globalThis.document = {getElementById: () => ({textContent: data})};
+globalThis.FIDOPT_DATA = data;
 for (const file of process.argv.slice(1)) vm.runInThisContext(fs.readFileSync(file, "utf8"), {filename: file});
 process.stdout.write(JSON.stringify(Object.fromEntries(routes.map(r => { const [page, ...args] = r.split("/"); return [r, pages[page](...args)]; }))));
 """
@@ -104,6 +109,11 @@ def finite(value):
     if isinstance(value, dict):
         return {k: finite(v) for k, v in value.items()}
     return [finite(v) for v in value] if isinstance(value, (list, tuple)) else value
+
+
+def kept(facts: dict, kind: str) -> dict:
+    """Facts of a kind of UNREAD less what it leaves out."""
+    return {k: v for k, v in facts.items() if k not in UNREAD[kind]}
 
 
 def _snapshot(repository: str, patterns=("experiments/*.json", "experiments/*.md")) -> Path:
@@ -163,7 +173,7 @@ def data() -> dict:
             if "official" in info:
                 entry["official"] = tables.official(name, rows)
             board.append(entry)
-        sets[name] = {**{k: v for k, v in info.items() if k != "source"}, "task": task(info), "admitted": admitted(name),
+        sets[name] = {**kept(info, "descriptor"), "task": task(info), "admitted": admitted(name),
                       "board": board, "applicable": [m for m in shown if applies(m, name) and not protocols(m)]}
         # the board of each protocol prompted methods ran under on it (prompted.py): their lines, never the board's
         prompts = {}
@@ -186,15 +196,16 @@ def data() -> dict:
     described = {}  # an app, with what each of its presets says where it is run through one
     for method in shown:
         app, _, preset = split(method)
-        info = described.setdefault(app, {**method_info(app), "presets": {}})
-        info["open"] = restricted_licence(info) is None
+        if app not in described:
+            facts = method_info(app)
+            described[app] = {**kept(facts, "app"), "open": restricted_licence(facts) is None, "presets": {}}
         if preset:
-            info["presets"][preset] = method_info(method)
+            described[app]["presets"][preset] = kept(method_info(method), "app")
     return finite({
         "version": __version__, "generated": datetime.date.today().isoformat(), "datasets": sets, "tracks": boards,
         "methods": described, "known": known(described),
         "machines": published.machines(),
-        "screening": json.loads(common("screening.json").read_text()),
+        "screening": [kept(entry, "screening") for entry in json.loads(common("screening.json").read_text())],
         "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "previews": {}, "edge": [],
         "fidlab": fidlab()})
 
@@ -477,7 +488,8 @@ def build(out: Path) -> Path:
     files = {"screening": named("screening", screening, "json"), "leaderboards": named("leaderboards", boards, "json")}
     datasets = {n: {**s, "leaderboards": [{k: v for k, v in b.items() if k != "rows"} for b in theirs[n]]} if n in theirs else s
                 for n, s in content["datasets"].items()}
-    light = json.dumps({**content, "datasets": datasets, **{k: files[k] for k in ("screening", "leaderboards")}}, separators=(",", ":"))
+    tracks = {n: {k: v for k, v in t.items() if k != "board"} for n, t in content["tracks"].items()}  # the page ranks them itself, the API reads them
+    light = json.dumps({**content, "datasets": datasets, "tracks": tracks, **{k: files[k] for k in ("screening", "leaderboards")}}, separators=(",", ":"))
     files |= {"__DATAFILE__": named("data", light, "json"), "__APPFILE__": named("app", script, "js")}
     for name, body in ((files["screening"], screening), (files["leaderboards"], boards), (files["__DATAFILE__"], light), (files["__APPFILE__"], script)):
         (out / name).write_text(body)

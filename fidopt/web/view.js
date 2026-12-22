@@ -34,15 +34,15 @@ const apart = dataset => SETS[dataset].admitted ? ""
 const copyable = (text, shown = esc(text)) => `<div class="copyable"><pre>${shown}</pre><button class="chip copy" type="button" data-script>Copy</button></div>`;
 const scroll = (table, cls = "") => `<div class="scroll"><table${attrs({class: cls || null})}>${table}</table></div>`;
 // Names in a sentence: "A", "A and B", "A, B and C".
-const series = items => items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+const series = items => new Intl.ListFormat("en-GB").format(items);
 const list = items => `<ul class="plain">${items.map(item => `<li>${item}</li>`).join("")}</ul>`;
 
-// The change against the reference (no registration, the source as given): green when the method did better, red when it did worse, "=" when it is the same.
-function change(dataset, key, value) {
-  const reference = zero(dataset)?.[key], diff = gain(dataset, key, value), digits = METRIC[key].digits;
-  if (diff == null) return "";
-  const same = Math.abs(diff) < 0.5 * 10 ** -digits, raw = value - reference;
-  return `<span class="d ${same ? "" : diff > 0 ? "up" : "dn"}" title="${esc(title("identity", dataset))}: ${shown(key, reference)}">`
+// The change against the reference (no registration, the source as given; its mean unless a case's value is given):
+// green when the method did better, red when it did worse, "=" when it is the same.
+function change(dataset, key, value, reference = zero(dataset)?.[key]) {
+  if (value == null || reference == null) return "";
+  const digits = METRIC[key].digits, raw = value - reference, same = Math.abs(raw) < 0.5 * 10 ** -digits;
+  return `<span class="d ${same ? "" : METRIC[key].better * raw > 0 ? "up" : "dn"}" title="${esc(title("identity", dataset))}: ${shown(key, reference)}">`
     + `${same ? "=" : (raw > 0 ? "+" : "−") + Math.abs(raw).toFixed(digits)}</span>`;
 }
 
@@ -106,7 +106,6 @@ const picture = dataset => D.thumbs.includes(dataset)
 const thumb = (d, lazy = false) => { const task = SETS[d]?.task;
   return !D.thumbs.includes(d) ? "" : `<img class="face" src="thumbs/${esc(d)}.webp" width="512" height="512"${lazy ? ` loading="lazy"` : ""} alt="${esc(SETS[d].title)}: the `
     + `${task === "segmentation" ? "" : `${IMAGES[task][0]} `}image of its first test ${NOUN[task]}">`; };
-const likeness = track => thumb(TRACKS[track].datasets.find(x => D.thumbs.includes(x)));
 const methodTags = name => { const m = about(name), [, how] = named(appAt(name));
   return tag(TASKS[m.task ?? "registration"]) + tag(m.device.toUpperCase()) + (how ? tag(how) : "") + byFidLab(appAt(name)); };
 // A method's picture under a line the reader moves: a result as its app shows it on one side, what it was made from on
@@ -179,7 +178,7 @@ const sections = content => `<div class="wrap"><div class="rows">${content}</div
 
 // What a page says only when asked: a quiet line that opens. The first sight of a page is what answers its question;
 // how to read it, what its measures are, its finer choices wait here.
-const fold = (summary, body, open = false) => `<details class="more"${open ? " open" : ""}><summary>${summary}</summary><div class="read">${body}</div></details>`;
+const fold = (summary, body) => `<details class="more"><summary>${summary}</summary><div class="read">${body}</div></details>`;
 // A note box, folded: unfolded, it would push the results down.
 const notesBox = notes => !notes.length ? ""
   : `<details class="notes"><summary>Read before comparing (${notes.length})</summary><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>`;

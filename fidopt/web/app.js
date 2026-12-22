@@ -9,7 +9,7 @@ async function route() {
   const key = [page, name, viewing ? "" : part, viewing ? "" : pair, RESEARCH].join("/");
   if (key !== drawn) {
     drawn = key;
-    pick("page").innerHTML = viewing ? pages[page](name) : pages[page](name, part, pair);
+    pick("page").innerHTML = pages[page](name, part, pair);
     document.documentElement.classList.remove("routing");
     // after the page: its links open on the task the page has just entered. A dataset's page is its challenge's
     // leaderboard, opened from the leaderboards or from the datasets: the bar lights the section it was opened from.
@@ -49,7 +49,7 @@ function turn() {
 
 // What a page needs once it is in the document; an address that names a part of it scrolls to that part.
 async function afterDraw(page, name, part, pair) {
-  const at = page === "dataset" ? (part === "truth" && pair ? "correcting" : {pairs: "cases"}[part] ?? part) : page === "method" ? part
+  const at = page === "dataset" ? (part === "truth" && pair ? "correcting" : {pairs: "cases"}[part] ?? part)
     : page === "contribute" && !part ? name : null;  // #/contribute/fidlab: the experiments FidLab published
   if (at) pick(at)?.scrollIntoView();
   sortable();
@@ -176,9 +176,7 @@ document.addEventListener("click", event => {
   if (!button) return;
   const dataset = button.dataset.star;
   favor(dataset);
-  for (const b of document.querySelectorAll("button.star")) if (b.dataset.star === dataset) {
-    b.setAttribute("aria-pressed", FAVORITES.has(dataset));
-  }
+  document.querySelectorAll(`button.star[data-star="${CSS.escape(dataset)}"]`).forEach(b => b.setAttribute("aria-pressed", FAVORITES.has(dataset)));
 });
 // A task's gallery narrowed to the challenges whose name holds every word typed: the cards, the count, the filter's
 // links and the address follow, without drawing the page again.
@@ -243,13 +241,12 @@ document.addEventListener("click", event => {
   const name = event.target.closest(".methods .method")?.dataset.method;
   if (!name || event.target.closest(".tags a") || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
-  const over = pick("over") ?? document.body.appendChild(Object.assign(document.createElement("dialog"), {id: "over"}));
-  over.setAttribute("aria-labelledby", "over-title");
+  const over = pick("over");
   over.innerHTML = `<button class="shut" type="button" aria-label="Close">×</button>${runBox(name, undefined, "terminal", true)}`;
   over.showModal();
 });
 document.addEventListener("click", event => { if (event.target.id === "over" || event.target.closest("#over .shut")) pick("over").close(); });  // its ground, or the cross
-window.addEventListener("hashchange", () => pick("over")?.close());
+window.addEventListener("hashchange", () => pick("over").close());
 document.addEventListener("pointermove", event => {
   const line = event.pointerType === "mouse" && event.target.closest?.(".method")?.querySelector(".scene span"), r = line?.getBoundingClientRect?.();
   if (r) line.style.setProperty("--x", `${Math.max(0, Math.min(100, 100 * (event.clientX - r.left) / r.width))}%`);
