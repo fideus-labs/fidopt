@@ -159,7 +159,7 @@ function trackPage(name) {
     ...(task === "registration" ? flat(track.datasets) : []).map(d => `On ${SETS[d].title}, no method does better than no registration: as far as the annotations can tell, the pairs already match.`),
   ].filter(Boolean);
   return banner(`<a href="#/${task}">${TASKS[task]} leaderboards</a>`, esc(track.title), `${on.length} dataset${on.length === 1 ? "" : "s"}, ${casesOf(on)} test ${word}. A method is ranked here when it has a result on every ${word.slice(0, -1)}${on.length === 1 ? "" : " of every one of them"}.`, likeness(name))
-    + sections(`${notesBox(notes, true)}${track.note ? `<p class="small">${esc(track.note)}</p>` : ""}
+    + sections(`${notesBox(notes)}${track.note ? `<p class="small">${esc(track.note)}</p>` : ""}
       <section><h2>Ranking</h2>${ranking(on, trackBoard(name), trackLink(name))}</section>
       ${track.datasets.length > 1 || kept ? scoresByDataset(track.datasets, task === "registration" ? `<p class="small">Each score is followed by its change against no registration: green when the method did better, red when it did worse.</p>` : "") : ""}`);
 }
@@ -258,7 +258,7 @@ const pages = {
       return `<section id="data"><h2>About the data</h2><div class="about">${D.thumbs.includes(name) ? `<a class="shot"${viewAttrs(name)}><img src="thumbs/${esc(name)}.webp" alt="The first test case of ${esc(set.title)}"><div><b>The first test case</b><span>Click to look at every case.</span></div></a>` : ""}
         ${facts([[`Test ${NOUN[set.task]}s`, esc(set.split)], ["Source", links(set.origin)], ["Licence", esc(set.licence ?? set.access ?? "")]])}</div>${dev}</section>`;
     };
-    return head + sections(`${notesBox(notesOf(name), true)}<section><h2>Leaderboard</h2>${lines.length ? orderedBy(name) + answer(lines, name) : ""}
+    return head + sections(`${notesBox(notesOf(name))}<section><h2>Leaderboard</h2>${lines.length ? orderedBy(name) + answer(lines, name) : ""}
           <div id="results" style="display:flex;flex-direction:column;gap:12px">${resultsTable(name)}</div></section>${set.prompted ? `<section><h2>From prompts</h2>${promptedTables(name)}</section>` : ""}<div id="challenge" data-set="${esc(name)}">${challengeTables(name)}</div>
         <section id="cases"><div class="head"><h2>${reg ? "Pair by pair" : "Case by case"}</h2><div class="controls"><label>Measure <select id="pair-metric">${measures.map(k => `<option value="${k}">${esc(label(k, name))}</option>`).join("")}</select></label></div></div>
           <div id="pairs">${measures.length ? pairTable(name, measures[0]) : ""}</div>

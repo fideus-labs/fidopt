@@ -179,10 +179,9 @@ const banner = (eyebrow, heading, lede, extra = "", beside = "") => `<div class=
 // A page's sections, one under the other.
 const sections = content => `<div class="wrap"><div class="rows">${content}</div></div>`;
 
-// A note box, folded when it would push the results down.
 // What a page says only when asked: a quiet line that opens. The first sight of a page is what answers its question;
 // how to read it, what its measures are, its finer choices wait here.
 const fold = (summary, body, open = false) => `<details class="more"${open ? " open" : ""}><summary>${summary}</summary><div class="read">${body}</div></details>`;
-const notesBox = (notes, folded) => !notes.length ? "" : folded
-  ? `<details class="notes"><summary>Read before comparing (${notes.length})</summary><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>`
-  : `<div class="callout"><h2>Read before comparing</h2><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`;
+// A note box, folded: unfolded, it would push the results down.
+const notesBox = notes => !notes.length ? ""
+  : `<details class="notes"><summary>Read before comparing (${notes.length})</summary><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>`;
