@@ -774,7 +774,7 @@ details.more > .read > :is(p, ul) { margin: 0; max-width: 100ch; }
 :is(.pickers, .form-card) :is(select, textarea) { font: 14.5px var(--sans); color: var(--ink); background: var(--surface);
   border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; min-width: min(320px, 100%); transition: border-color 0.15s; }
 :is(.pickers, .form-card) :is(select, textarea):hover { border-color: var(--faint); }
-.form-card textarea { resize: vertical; line-height: 1.5; }
+.form-card textarea { resize: vertical; }
 .form-card ::placeholder { color: var(--faint); }
 .form-card input[type="file"] { font: 13.5px var(--sans); color: var(--muted); padding: 14px; border: 1px dashed var(--line); border-radius: 10px; background: var(--raised); cursor: pointer; }
 .form-card input[type="file"]::file-selector-button { font: 500 13px var(--sans); margin-right: 12px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; }

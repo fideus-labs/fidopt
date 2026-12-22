@@ -94,9 +94,9 @@ function pyramid(base, path) {
   if (!live.pyramids.has(key)) live.pyramids.set(key, (async () => {
     const root = await hfRoot(base), z = live.zarr;
     let group;
-    try { group = await z.open(root.resolve(path), {kind: "group"}); } catch (error) { if (/NotFound/.test(error.name + error._tag)) return null; throw error; }
+    try { group = await z.open.v3(root.resolve(path), {kind: "group"}); } catch (error) { if (/NotFound/.test(error.name + error._tag)) return null; throw error; }
     const ms = group.attrs.ome.multiscales[0], axes = ms.coordinateSystems[0].axes.map(a => a.name), spatial = axes.map(a => a !== "c" && a !== "t");
-    const first = await z.open(root.resolve(`${path}/${ms.datasets[0].path}`), {kind: "array"});
+    const first = await z.open.v3(root.resolve(`${path}/${ms.datasets[0].path}`), {kind: "array"});
     const scale = d => steps(d).scale, s0 = scale(ms.datasets[0]);
     const shapes = ms.datasets.map(d => first.shape.map((n, i) => spatial[i] ? Math.ceil(n * s0[i] / scale(d)[i] - 1e-6) : n));
     const fits = (shape, voxels, side) => { const sizes = shape.filter((_, i) => spatial[i]); return sizes.reduce((a, b) => a * b, 1) <= voxels && Math.max(...sizes) <= side; };
@@ -114,7 +114,7 @@ async function readStore(base, path, channels = [], stage = STAGES.length - 1) {
   const level = p.levels[stage], key = `${base}${path}@${level}`;
   if (!live.stores.has(key)) live.stores.set(key, (async () => {
     const z = live.zarr, {group, ms, axes, spatial} = p;
-    let {data, shape} = await z.get(await z.open((await hfRoot(base)).resolve(`${path}/${ms.datasets[level].path}`), {kind: "array"}));
+    let {data, shape} = await z.get(await z.open.v3((await hfRoot(base)).resolve(`${path}/${ms.datasets[level].path}`), {kind: "array"}));
     if (data.constructor.name === "Float16Array") data = Float32Array.from(data);
     const xyz = values => values.filter((_, i) => spatial[i]).reverse();  // the array's z, y, x as x, y, z
     const here = steps(ms.datasets[level]), world = steps(ms), dims = xyz(shape), n = dims.length;
@@ -220,10 +220,10 @@ function readField(base, path, row) {
   if (!live.fields.has(path)) live.fields.set(path, (async () => {
     const root = await hfRoot(base), z = live.zarr;
     let group;
-    try { group = await z.open(root.resolve(path), {kind: "group"}); } catch { return null; }
+    try { group = await z.open.v3(root.resolve(path), {kind: "group"}); } catch { return null; }
     if (group.attrs.fidopt?.built !== row.built || group.attrs.fidopt?.date !== row.date) return null;
     const {scale, translation: start} = steps(group.attrs.ome.multiscales[0].datasets[0]);
-    const field = await z.get(await z.open(root.resolve(`${path}/0`), {kind: "array"}));
+    const field = await z.get(await z.open.v3(root.resolve(`${path}/0`), {kind: "array"}));
     const n = field.shape.length - 1;  // [z, y, x, d] or [y, x, d]
     return {u: Float32Array.from(field.data), size: field.shape.slice(0, n).reverse(), step: scale.slice(0, n).reverse(), low: start.slice(0, n).reverse()};
   })());

@@ -169,7 +169,7 @@ function leaderboard(datasets) {
   return Object.entries(ranks).map(([method, r]) => {
     const values = Object.values(r);
     return {method, ranks: r, ...(values.length === datasets.length ? {rank: values.reduce((a, b) => a + b, 0) / values.length} : {})};
-  }).sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.method.localeCompare(b.method));
+  }).sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || (a.method < b.method ? -1 : 1));  // tied: as tables.track and the API
 }
 
 // A method's KonfAI app, which its name is (<repository>:<App>[#<preset>], as konfai-apps takes it): its folder on

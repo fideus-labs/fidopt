@@ -52,7 +52,7 @@ const arrow = better => `<span role="img" aria-label="${better > 0 ? "higher" : 
 // The measures a dataset's order averages the ranks of (tables.ranked): those every ranked line has, less the ones
 // only shown and those the dataset does not rank.
 const orderedOn = d => Object.keys(METRIC).filter(k => !SHOWN.has(k) && !(SETS[d].unranked || []).includes(k)
-  && ranked(d).length && ranked(d).every(l => l[k] != null));
+  && ranked(d).length && ranked(d).every(l => k in l));  // null, a mean that is not finite, is ranked last
 // What a dataset's ranked measures check, in a few words; a registration's SDlogJ adds the smoothness of its deformation.
 const AIM = {registration: "accuracy", segmentation: "how well the outlines match the ground truth", synthesis: "how close the image is to its target"};
 // What a case a method fails on counts as, task by task.
