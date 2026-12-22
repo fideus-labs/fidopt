@@ -73,7 +73,7 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
     import tempfile
 
     from .build import build
-    from .corpus import _FETCHED, descriptor, download, folder, keep, labels_step, root, standard_prepare
+    from .corpus import _FETCHED, CASES, descriptor, download, folder, keep, labels_step, root, standard_prepare
     info, local = descriptor(dataset), folder(dataset).parent not in _FETCHED  # a local copy (FIDOPT_DATASETS)
     if "from" in info:  # its cases are another dataset's
         return get(info["from"]["dataset"], count, train, avoid, skip_shared, test)
@@ -102,13 +102,15 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
     print(f"{dataset}: {info.get('licence', info.get('spdx'))}. You download it from its provider, under that licence.", flush=True)
     # absolute: prepare.py runs in its own folder, and reads OUT and RAW from there
     work = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())).resolve() / "fidopt-prepared" / dataset
-    out, raw, pool = work / "out", work / "raw", work / "pool"
-    for stale in (out, pool):  # what a stopped run prepared goes; what it downloaded (RAW) stays, to be read again
+    out, raw, pool, here = work / "out", work / "raw", work / "pool", work / "script" / dataset
+    for stale in (out, pool, here):  # what a stopped run prepared goes; what it downloaded (RAW) stays, to be read again
         shutil.rmtree(stale, ignore_errors=True)
+    # the dataset's folder in real files: the cache holds links, and a script that resolves its own finds nothing beside it
+    shutil.copytree(script.parent, here, ignore=shutil.ignore_patterns(*CASES))
 
     def prepare(*last: str) -> None:
         raw.mkdir(parents=True, exist_ok=True)
-        done = subprocess.run([sys.executable, str(script), *last], cwd=script.parent, stderr=subprocess.PIPE,  # nosec B603
+        done = subprocess.run([sys.executable, str(here / script.name), *last], cwd=here, stderr=subprocess.PIPE,  # nosec B603
                               text=True)
         sys.stderr.write(done.stderr)
         if done.returncode:

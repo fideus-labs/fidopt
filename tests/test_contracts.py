@@ -439,10 +439,12 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         sys.argv = ["fidopt", "table", "Reg", "--dev", "--json"]
         cli.main()
         printed = out.getvalue().strip().splitlines()[-1]
-        # fidopt get does the same from the provider: the dataset's prepare.py lists the pool and fetches the cases
-        (repository / "datasets" / "Reg" / "prepare.py").write_text(
+        # fidopt get does the same from the provider: the dataset's prepare.py lists the pool and fetches the cases. A link,
+        # as in the hub's cache, and it reads its descriptor beside itself
+        (repository / "datasets" / "Reg" / "prepare.py").symlink_to(root / "blob")
+        (root / "blob").write_text(
             '"""\n    python prepare.py --pool OUT\n    python prepare.py RAW OUT [CASE ...]\n"""\nimport shutil, sys\nfrom pathlib import Path\n'
-            f"source = Path({str(prepared)!r})\n"
+            f"source = Path({str(prepared)!r})\n(Path(__file__).resolve().parent / 'dataset.json').read_text()\n"
             "if sys.argv[1] == '--pool':\n    [(Path(sys.argv[2]) / c.name).mkdir(parents=True) for c in source.iterdir()]\n"
             "else:\n    [shutil.copytree(source / c, Path(sys.argv[2]) / c) for c in sys.argv[3:]]\n")
         fetched = {**json.loads(described), "source": {"layout": layout, "fetch": "RAW OUT"}}
