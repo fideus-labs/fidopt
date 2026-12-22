@@ -79,10 +79,13 @@ const MEANS = {
 const legend = lines => Object.keys(MEANS).filter(k => lines.some(l => l[k] != null)).map(k => MEANS[k]).join(" ");
 
 const num = (value, digits) => value == null ? "" : Number(value).toFixed(digits);
-// A distance is in the dataset's unit (mm unless its descriptor names another, px for a photograph); other units are the measure's.
-const unitOf = (key, dataset) => METRIC[key].unit === "mm" ? SETS[dataset]?.unit ?? "mm" : METRIC[key].unit;
+// A distance is in the dataset's unit (mm unless its descriptor names another, px for a photograph), the error of a
+// synthetic CT in Hounsfield units; other units are the measure's.
+const unitOf = (key, dataset) => key === "mae" && SETS[dataset]?.modalities.at(-1) === "ct" ? "HU" : METRIC[key].unit === "mm" ? SETS[dataset]?.unit ?? "mm" : METRIC[key].unit;
 const label = (key, dataset) => METRIC[key].name + (unitOf(key, dataset) ? " " + unitOf(key, dataset) : "");
-const shown = (key, value) => num(value, METRIC[key].digits);
+// An error on an image scaled to one is not 0.0.
+const digitsOf = (key, value) => key === "mae" && Math.abs(value) < 1 ? 3 : METRIC[key].digits;
+const shown = (key, value) => num(value, digitsOf(key, value));
 
 // Leaderboards: those whose datasets people annotated, then those checked against a program's output or a known
 // synthetic deformation, ranked apart.

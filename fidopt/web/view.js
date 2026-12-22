@@ -41,7 +41,7 @@ const list = items => `<ul class="plain">${items.map(item => `<li>${item}</li>`)
 // green when the method did better, red when it did worse, "=" when it is the same.
 function change(dataset, key, value, reference = zero(dataset)?.[key]) {
   if (value == null || reference == null) return "";
-  const digits = METRIC[key].digits, raw = value - reference, same = Math.abs(raw) < 0.5 * 10 ** -digits;
+  const digits = digitsOf(key, value), raw = value - reference, same = Math.abs(raw) < 0.5 * 10 ** -digits;
   return `<span class="d ${same ? "" : METRIC[key].better * raw > 0 ? "up" : "dn"}" title="${esc(title("identity", dataset))}: ${shown(key, reference)}">`
     + `${same ? "=" : (raw > 0 ? "+" : "−") + Math.abs(raw).toFixed(digits)}</span>`;
 }

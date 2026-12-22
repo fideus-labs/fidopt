@@ -12,7 +12,7 @@ truth) is. If you find a wrong reference, send a corrected one, or only say what
 5. **Say what is wrong, and where**, then send. It becomes a pull request on Hugging Face under your own account (free).
    Where the page cannot sign you in, it gives the three steps to open it there.
 
-No corrected file? The last link of the form opens a discussion where you say what is wrong.
+No corrected file? A link under what you wrote opens a discussion that starts with it.
 
 The maintainers answer on Hugging Face, which e-mails you. No score changes before they accept the correction.
 

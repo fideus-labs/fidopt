@@ -64,9 +64,10 @@ const notRanked = items => !items.length ? "" : fold(`${items.length} method${it
 // Who leads a ranking, in a sentence: the lines in first place and, on one dataset, those the test does not tell from
 // them (whose places start at 1); over several datasets (`over`), the best mean rank. One line leads nobody.
 function answer(lines, dataset, over) {
-  const name = l => `<b>${esc(named(l.method, dataset)[0])}</b>`, first = lines.filter(l => place(lines, l) === 1), one = first.length === 1;
+  const name = l => `<b>${esc(named(l.method, dataset)[0])}</b>`, first = lines.filter(l => place(lines, l) === 1), one = first.length === 1, ran = lines.filter(l => l.method !== "identity");
   if (!first.length) return "";
-  if (lines.length === 1) return `<p class="answer">${name(first[0])} is the only method ranked ${over ? `on all ${over} datasets` : "here"}: nothing to compare it with yet.</p>`;
+  if (!ran.length) return `<p class="answer">No method is ranked here yet, only ${name(first[0])}, the floor to beat.</p>`;  // a synthesis
+  if (ran.length === 1) return `<p class="answer">${name(ran[0])} is the only method ranked ${over ? `on all ${over} datasets` : "here"}: nothing to compare it with yet${lines.length > 1 ? " but the source as given" : ""}.</p>`;
   if (over) return `<p class="answer">${series(first.map(name))} ${one ? "leads, with" : "share"} the best mean rank over the ${over} datasets.</p>`;
   const close = lines.filter(l => !first.includes(l) && l.places?.[0] === 1);
   return `<p class="answer">${series(first.map(name))} ${one ? "leads" : "share first place"}${close.length ? `; ${series(close.map(name))} `
@@ -294,7 +295,7 @@ function challengeTables(name) {
 
 // Pair by pair: one cell a pair, tinted by what the method gained (green) or lost (red); a click opens the viewer.
 function pairTable(name, key) {
-  const set = SETS[name], reference = zero(name), {better, digits} = METRIC[key];
+  const set = SETS[name], reference = zero(name), {better} = METRIC[key];
   const diff = (line, pair) => line.rows[pair]?.[key] != null && reference?.rows[pair]?.[key] != null ? line.rows[pair][key] - reference.rows[pair][key] : 0;
   const top = Math.max(...set.board.flatMap(l => set.cases.map(pair => Math.abs(diff(l, pair)))), 1e-9);
   const cell = (line, pair) => {
@@ -304,7 +305,7 @@ function pairTable(name, key) {
     if (result.error) return `<td class="n"><a${open} title="${esc(pair)}: ${esc(result.error)}"><span class="tag bad" style="margin:0">failed</span></a></td>`;
     const g = key === "sdlogj" || line.method === "identity" ? 0 : better * diff(line, pair);
     return `<td class="n h" style="--tone:var(--${g >= 0 ? "good" : "bad"});--a:${(55 * Math.abs(g) / top).toFixed(0)}%">`
-      + `<a${open} title="${esc(pair)}${open ? ": look at this result" : ""}">${num(result[key], digits)}</a></td>`;
+      + `<a${open} title="${esc(pair)}${open ? ": look at this result" : ""}">${shown(key, result[key])}</a></td>`;
   };
   const rows = set.board.filter(l => l.rank != null || l.cases < l.of || l.tier === 2 || l.method === "identity");
   return scroll(`<thead><tr><th>${esc(label(key, name))}</th>${set.cases.map((pair, i) => `<th class="n" title="${esc(pair)}">${i + 1}</th>`).join("")}</tr></thead><tbody>`

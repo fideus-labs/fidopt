@@ -350,7 +350,11 @@ def test_a_board_says_what_a_method_left_off_it_lacks(drawn_data):
     assert "does not write liver, which the methods ranked do" in page and "Synth MR" in page.split("their weights saw its cases:")[1][:300]
     table = page.split("Structure by structure")[1]
     assert "liver" in table and "spleen" in table and "0.500" in table
-    assert value(json.dumps(content), '["Seg", "Syn"].map(d => BROWSE.truth.of(d)[0])') == ["people", "image"]
+    assert value(json.dumps(content), '["Seg", "Syn"].map(d => BROWSE.truth.of(d)[0]).concat(label("mae", "Syn"), shown("mae", 0.0312), shown("mae", 37.71))') == ["people", "image", "MAE HU", "0.031", "37.7"]
+    # the source as given is a floor, no rival: one method above it leads nobody, and it alone is no method
+    said = 'answer([{method: "whole", rank: 1}, {method: "identity", rank: 2}], "Syn") + answer([{method: "identity", rank: 1}], "Syn")'
+    only, none = value(json.dumps(content), said).split("</p>")[:2]
+    assert "is the only method ranked here" in only and "but the source as given" in only and "No method is ranked here yet" in none
 
 
 def test_a_reader_keeps_favorites_in_their_browser(drawn_data, monkeypatch):

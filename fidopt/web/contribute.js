@@ -323,11 +323,11 @@ function correcting(dataset, part, note = "") {
       <fieldset><legend>What you send</legend>${Object.entries(corrects.kinds).filter(([kind]) => hasFile(dataset, kind)).map(([kind, text], i) =>
         `<label class="choice"><input type="radio" name="kind" value="${kind}"${i ? "" : " checked"}> <span>${esc(text)}</span></label>`).join("")}</fieldset>
       <label>What is wrong, and where <textarea name="note" required rows="4" placeholder="For example: the label stops halfway through the mass beside the right kidney, between z -290 and -420 mm.">${esc(note)}</textarea></label>
+      <p class="small">No corrected file? <a id="correction-say" href="${HUB}/datasets/${corpusOf(dataset)}/discussions/new?${esc(wrong)}" target="_blank" rel="noopener">Say it in a discussion</a> on the corpus: what you wrote above goes with you.</p>
       <label>The corrected file <input type="file" name="file" accept=".nii,.nii.gz,.gz,.zip,.csv" multiple required></label>
       <div class="small" id="correction-check" role="status"></div>
       ${sendArea(dataset)}
-      <div class="small" id="correction-state" role="status"></div>
-      <p class="small">No corrected file? <a id="correction-say" href="${HUB}/datasets/${corpusOf(dataset)}/discussions/new?${esc(wrong)}" target="_blank" rel="noopener">Say what is wrong in a discussion</a> on the corpus.</p></form>`;
+      <div class="small" id="correction-state" role="status"></div></form>`;
 }
 
 // A file made here handed to the reader's downloads.
