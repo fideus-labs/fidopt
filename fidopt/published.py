@@ -69,11 +69,18 @@ def _download(repository: str, path: str, at: str | None = None) -> Path | None:
         return None
 
 
-def _upload(repository: str, folder: Path, message: str) -> str:
-    """Send the tables in ``folder`` to ``repository``'s ``scores/`` in one commit, and return its revision."""
+def _head(repository: str) -> str:
+    """The revision ``repository`` is at."""
+    from huggingface_hub import HfApi
+    return HfApi().dataset_info(repository, expand=["sha"]).sha
+
+
+def _upload(repository: str, folder: Path, message: str, parent: str) -> str:
+    """Send the tables in ``folder`` to ``repository``'s ``scores/`` in one commit, and return its revision. The hub
+    refuses it when the repository is no longer at ``parent``: the tables would drop what another machine sent since."""
     from huggingface_hub import HfApi
     return HfApi().upload_folder(repo_id=repository, repo_type="dataset", folder_path=folder, path_in_repo="scores",
-                                 commit_message=message).oid
+                                 commit_message=message, parent_commit=parent).oid
 
 
 @functools.cache
@@ -258,18 +265,18 @@ def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
     tables = {}
     for repository in sorted({repo(key[2]) for key in found}):  # every table read before anything is sent
         try:
-            tables[repository] = _hub(repository, None)
+            tables[repository] = (at := _head(repository), *_hub(repository, at))
         except Exception as error:  # the network, a missing token: nothing is sent over a table that was not read
             raise SystemExit(f"{repository} could not be read ({type(error).__name__}: {error}): nothing sent") from None
     sent = {}
-    for repository, (held, recorded) in tables.items():
+    for repository, (head, held, recorded) in tables.items():
         mine = {key: row for key, row in found.items() if repo(key[2]) == repository}
         merged = {**held, **mine}
         scored_as = {**recorded, **{key: text for key, text in records.items() if repo(key[2]) == repository}}
         try:
             with tempfile.TemporaryDirectory() as scratch:
                 write(merged, scored_as, Path(scratch))
-                at = _upload(repository, Path(scratch), f"{len(mine)} rows")
+                at = _upload(repository, Path(scratch), f"{len(mine)} rows", head)
             back, recorded_back = _hub(repository, at)
         except Exception as error:  # sending again is harmless: a row replaces that of its case
             raise SystemExit(f"{repository}: {type(error).__name__}: {error}; sent before it: {', '.join(sent) or 'nothing'}; "

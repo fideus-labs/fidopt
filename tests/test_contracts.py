@@ -776,23 +776,22 @@ def test_the_source_as_given_is_the_floor_of_every_synthesis(monkeypatch, tmp_pa
     assert (out["cases"], out["failed"], out["mae"]) == (1, 1, 2.0)
 
 
-def test_a_result_image_is_found_where_it_waits_or_on_the_hub(monkeypatch, tmp_path):
+def test_a_result_image_is_found_here_or_on_the_hub(monkeypatch, tmp_path):
     """A segmentation or synthesis row made before its result image is run again: the image is looked for under
-    FIDOPT_RESULT_IMAGES, in the batch being sent and on the hub, a case's '/' kept as '__' in its folder name."""
+    FIDOPT_RESULT_IMAGES and on the hub, a case's '/' kept as '__' in its folder name."""
     from huggingface_hub import HfApi
     from huggingface_hub.errors import EntryNotFoundError
     from fidopt import previews
     root = Path(tmp_path, "images")
     (root / "m" / "x" / "D" / "P1__fixed").mkdir(parents=True)
-    (Path(tmp_path, "images.outgoing") / "m" / "x" / "D" / "P2").mkdir(parents=True)
     monkeypatch.setenv("FIDOPT_RESULT_IMAGES", str(root))
     monkeypatch.setattr(previews, "repo", lambda dataset: "fideus-labs/fidopt-results")
     monkeypatch.setattr(HfApi, "list_repo_tree", lambda self, repo, path_in_repo, repo_type: [types.SimpleNamespace(path=f"{path_in_repo}/P3")])
-    assert previews.imaged("m", "x", "D") == {"P1/fixed", "P2", "P3"}
+    assert previews.imaged("m", "x", "D") == {"P1/fixed", "P3"}
     def absent(self, *a, **k):
         raise EntryNotFoundError("none")
     monkeypatch.setattr(HfApi, "list_repo_tree", absent)
-    assert previews.imaged("m", "x", "D") == {"P1/fixed", "P2"}
+    assert previews.imaged("m", "x", "D") == {"P1/fixed"}
     monkeypatch.setattr(HfApi, "list_repo_tree", lambda self, *a, **k: 1 / 0)  # offline
     assert previews.imaged("m", "x", "D") is None
 

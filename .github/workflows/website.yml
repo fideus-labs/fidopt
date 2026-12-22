@@ -10,6 +10,8 @@ on:
   pull_request_target:
     types: [closed]
   workflow_dispatch:
+  schedule:  # the results published since the last build
+    - cron: "0 5 * * *"
 
 permissions:
   contents: read
@@ -33,7 +35,7 @@ jobs:
       # node, which draws the pages that need no script in plain HTML
       - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
         with:
-          pixi-version: v0.84.2
+          pixi-version: v0.87.0
           locked: true
           cache-write: ${{ github.event_name == 'push' && github.ref_name == 'main' }}
       # the datasets, the methods and the scores are read from Hugging Face (fidopt/corpus.py, run.py, published.py):
