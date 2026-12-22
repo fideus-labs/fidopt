@@ -82,7 +82,7 @@ const star = d => `<button class="star" type="button" data-star="${esc(d)}" aria
 const SECTIONS = [{to: () => inTask ?? "registration", text: "Leaderboards", here: [...Object.keys(TASKS), "dataset"]},
   {to: () => inTask ? `datasets/${inTask}` : "datasets", text: "Datasets", here: ["datasets"]},
   {to: () => inTask ? `methods/${inTask}` : "methods", text: "Methods", here: ["methods", "method"]},
-  {to: () => "contribute", text: "Contribute", here: ["contribute", "submit"]},
+  {to: () => "contribute", text: "Contribute", here: ["contribute"]},
   {to: () => "about", text: "About", here: ["about"]}];
 const topnav = page => SECTIONS.map(s => `<a href="#/${s.to()}"${s.here.includes(page) ? ` aria-current="page"` : ""}>${s.text}</a>`).join("")
   + `<a href="${LINKS.docs}" rel="noopener">Docs</a>`;

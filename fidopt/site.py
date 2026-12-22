@@ -80,7 +80,6 @@ PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of pro
          "synthesis": ("Synthesis", "Its leaderboards, one per kind of problem: make the image of another modality from a source image."),
          "datasets": ("The datasets", "Every dataset of the corpus by task, kind of image, region and licence, and the public datasets looked at."),
          "methods": ("Methods", "Every method with its version, its licence and the number of datasets it is ranked on."),
-         "submit": ("Submit", "A method: how it comes onto the leaderboards, as a KonfAI app, and what a result is. A dataset: what it needs to rank methods on."),
          "about": ("About", "Why the exchange exists, the principles it holds to and who keeps it."),
          "contact": ("Contact", "Who keeps fidopt and how to reach them: an issue, a correction, or a message to Fideus Labs."),
          "privacy": ("Privacy", "What the site keeps of a visit: nothing but what a reader's own browser keeps, and what goes to Hugging Face.")}

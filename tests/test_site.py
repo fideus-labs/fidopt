@@ -21,8 +21,8 @@ const fs = require("fs"), vm = require("vm");
 const [data, ...scripts] = process.argv.slice(1);
 globalThis.document = {getElementById: () => ({textContent: fs.readFileSync(data, "utf8")})};
 for (const file of scripts) vm.runInThisContext(fs.readFileSync(file, "utf8"), {filename: file});
-const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+3+ct+lung+open+name"], ["submit"],
-  ["submit", "method"], ["submit", "dataset"], ["contribute"], ["contribute", "audit"], ["about"], ["contact"], ["privacy"],
+const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+3+ct+lung+open+name"],
+  ["contribute"], ["contribute", "audit"], ["about"], ["contact"], ["privacy"],
   ...Object.keys(TASKS).map(t => [t]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+ct+thorax+people"], ["registration", "filter", "all+cbct+thorax+all"],
   ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+mr+head+program"], [t, "filter", "all+nothing+all+all"],
     [t, "together", [...Object.keys(SETS).filter(d => SETS[d].task === t).slice(0, 3), "Nope", Object.keys(SETS)[0]].join("+")], [t, "together"]]),
@@ -494,7 +494,7 @@ def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     method = next(m for m, info in content["methods"].items() if info.get("task") == "segmentation")
     case = s1["cases"][0].replace("/", "__")
     content["datasets"][d1]["leaderboards"] = [{"title": "Its challenge", "url": "https://example.org/board", "columns": [], "rows": []}]
-    pages = site.drawn(json.dumps(content), [f"dataset/{d1}", f"dataset/{d1}/truth/{case}", "contribute", "submit", f"method/{slug(method)}", "about"])
+    pages = site.drawn(json.dumps(content), [f"dataset/{d1}", f"dataset/{d1}/truth/{case}", "contribute", f"method/{slug(method)}", "about"])
     truth = pages[f"dataset/{d1}"].split('<section id="truth">')[1]
     assert 'id="truth-case"' in truth and 'id="correction"' not in truth
     assert "One version so far: the ground truth as its provider released it." in truth
@@ -675,7 +675,7 @@ def test_the_top_bar_names_five_sections_and_the_documentation():
     five = ["Leaderboards", "Datasets", "Methods", "Contribute", "About", "Docs"]
     data = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
     script = 'globalThis.document = {getElementById: () => ({textContent: process.argv[1]})};\n' + "".join(
-        (WEB / name).read_text() for name in ("model.js", "view.js")) + '\nconsole.log(JSON.stringify(["home", "submit"].map(topnav)));'
+        (WEB / name).read_text() for name in ("model.js", "view.js")) + '\nconsole.log(JSON.stringify(["home", "contribute"].map(topnav)));'
     drawn = subprocess.run(["node", "-e", script, "--", data], capture_output=True, text=True)
     assert drawn.returncode == 0, drawn.stderr
     for bar in json.loads(drawn.stdout):

@@ -142,7 +142,7 @@ function gallery(task, datasets, words) {
     : (favorites.length ? `<section><h2>Your favorites</h2>${cards(favorites)}</section>` : "")
     + (main.length ? `<section><h2>Ranked challenges</h2>${cards(main)}</section>` : "")
     + (apart.length ? `<section><h2>Ranked apart</h2><p class="small">Annotations a program made or a known deformation: never mixed with the others.</p>${cards(apart)}</section>` : "")
-    + (waiting.length ? `<section><h2>Waiting for a first method</h2><p class="small"><a href="#/submit/method">Bring a method</a>.</p>${cards(waiting, " waiting")}</section>` : "")
+    + (waiting.length ? `<section><h2>Waiting for a first method</h2><p class="small"><a href="#/contribute">Bring a method</a>.</p>${cards(waiting, " waiting")}</section>` : "")
     + (kinds.length ? `<section><h2>Leaderboards over several datasets</h2><p class="small">Datasets that pose the same problem, ranked together. A method enters once it has a result on each.</p><ul class="kinds">${kinds.map(kind).join("")}</ul></section>` : "");
 }
 
@@ -324,43 +324,6 @@ const pages = {
       ${facts([["Source", links([m.source])], ["Reference", esc(m.paper)], ["Training data", trainedOn(m)], ["Against the authors' code", portGain(m)]])}</div>`;
   },
 
-  submit(what) {
-    // #/submit asks what is brought; #/submit/method and #/submit/dataset say how, each one press from the other
-    if (what !== "method" && what !== "dataset") return banner("", "Submit", "What do you bring to the benchmark?")
-      + `<div class="wrap contribute"><section><div class="ways three">
-          <div><h3>A method</h3><p>A KonfAI app that gives your method's results: run by the maintainers, scored by the same code, on the same cases as every other method.</p><a class="btn primary" href="#/submit/method">Submit a method</a></div>
-          <div><h3>A dataset</h3><p>Images anyone can get, with what checks a result and a licence that lets others use it: methods are then ranked on it.</p><a class="btn primary" href="#/submit/dataset">Propose a dataset</a></div>
-          <div><h3>A correction</h3><p>A ground truth a method is scored against, where it is wrong: said in a few words and sent as a file, at the bottom of its dataset's page.</p><a class="btn" href="#/contribute/audit">Ground truths to audit</a></div>
-        </div></section><section><p class="small">A method or a dataset is brought as a pull request on Hugging Face, and decided there: <a href="#/contribute">from a pull request to the leaderboards</a>.</p></section></div>`;
-    // brought as a pull request on Hugging Face (contribute.js, BRING)
-    const bring = kind => `<section><h2>Bring it <span class="dim">Open a pull request on Hugging Face: the maintainers decide there.</span></h2>`
-      + `<div class="actions"><a class="btn primary" href="${BRING[kind]}" rel="noopener">Open a pull request</a></div></section>`;
-    const tabs = `<nav class="tabs" aria-label="What to submit">${[["method", "A method"], ["dataset", "A dataset"]].map(([to, text]) =>
-      `<a href="#/submit/${to}"${what === to ? ` aria-current="page"` : ""}>${text}</a>`).join("")}</nav>`;
-    if (what === "dataset") return banner("", "Propose a dataset", "A dataset is what methods are ranked on: its images, what results are checked against, and a licence that lets others use it.", tabs)
-      + `<div class="wrap">${bring("dataset")}<div class="steps">
-        <div><b>1 · What it is</b><h3>Images anyone can get</h3><p>A public dataset of a registration, a segmentation or a synthesis problem, downloadable without a private agreement, with a licence that says what may be done with it. An open licence puts it on the official leaderboards; a restricted one, on the research board only.</p></div>
-        <div><b>2 · What checks a result</b><h3>Annotations, and who made them</h3><p>Contours, landmarks or a real target image, and whether people drew or verified them or a program made them. Datasets a program annotated are ranked apart: they favour a method that relies on the same program.</p></div>
-        <div><b>3 · Its test cases</b><h3>The official list, or a published draw</h3><p>A challenge's own test list where there is one; a random draw with a published seed elsewhere, the rest kept for development. No image is in two datasets.</p></div></div>
-      <section><h2>What to send</h2><p>A descriptor, <code>dataset.json</code>, and the script that prepares the images from the dataset's own files. The descriptor says what the dataset is; the corpus's maintainers review it, draw the test cases and build the dataset.</p>
-        <pre>{"title": "…", "description": "one sentence on what a case is",\n "task": "segmentation",                      // or registration, synthesis\n "modalities": ["ct"], "anatomy": "liver",\n "origin": ["the dataset's page", "its paper"],\n "licence": "CC BY 4.0", "use": "open",       // or non-commercial, ask\n "truth": {"labels": "drawn by two radiologists", "quality": {"labels": "expert"}}}</pre>
-        <p class="small"><a href="#/datasets">The datasets already in the corpus</a>, each with its descriptor's facts.</p></section>
-      <section><h2>What keeps a dataset out</h2>${list(["A licence that forbids redistribution or a public comparison, or none at all.", "Images another dataset of the corpus already holds.",
-        "No way to check a result: no annotation, and no program that can make one."])}</section></div>`;
-    return banner("", "Submit a method", "A method comes as a KonfAI app. The maintainers run it, and it is scored by the same code, on the same cases as every other.", tabs)
-      + `<div class="wrap">${bring("method")}<div class="steps">
-        <div><b>1 · Port</b><h3>Make it a KonfAI app</h3><p>Your network, its weights and every step around it, at a fixed version, in one folder. A tool that cannot be ported becomes an app that calls it.</p></div>
-        <div><b>2 · Check</b><h3>The same results as your code</h3><p>Run your own code and the app on the same cases: they must agree. <code>konfai-apps check</code> then runs each feature of the app once.</p></div>
-        <div><b>3 · Bring</b><h3>Open a pull request</h3><p>The maintainers run the app on the test cases: accuracy, time and memory. Anyone can then run it again with one command.</p></div></div>
-      <section><h2>Score it yourself</h2><p>The test and development cases are public with their ground truth: score your results on them as often as you like, for your own eyes. A registration's result is its displacement field. One file per test pair: a float32 image on the fixed image's grid with one component per dimension (3, or 2 on a 2D dataset), the displacement <code>u</code> of each fixed voxel in mm (or the dataset's own unit, pixels for photographs without a pixel size) along the world (ITK, LPS) axes, so that the fixed point <code>x</code> corresponds to <code>x + u(x)</code> in the moving image. Learn2Reg displacements, in voxels, are read too.</p>
-        <pre>fidopt score my_method Lung250M --outputs /path/to/fields        # &lt;pair&gt;.nii.gz, in mm\nfidopt score my_method L2R_OASIS --outputs /path/to/disp --voxels # Learn2Reg displacements</pre></section>
-      <section><h2>The KonfAI app</h2><pre>MyMethod/model.py           # the network, or the call to your tool; its result is in the benchmark's convention\nMyMethod/Prediction.yml     # its settings\nMyMethod/app.json           # what it is and its licence; a segmentation names its labels\nMyMethod/requirements.txt   # your packages, pinned\n\nkonfai-apps infer MyMethod -i fixed.nii.gz -i moving.nii.gz -o out   # registration: DisplacementField\nkonfai-apps infer MyMethod -i image.nii.gz -o out                    # segmentation: Segmentation, synthesis: Synthetic</pre>
-        <p>The method is given the images and the masks the dataset allows, never the annotations. A registration writes its displacement field, from a pair already roughly aligned: run the deformable part. A segmentation writes its label map, its labels named in <code>app.json</code> and matched with the dataset's by name. A synthesis writes the image of the target modality on the input's grid.</p></section>
-      <section><h2>What a result must have</h2>${list(["A method is ranked on a dataset when it has a result on every test case. A missing case counts against it.",
-        "Settings tuned for a task are stated, with the cases they were tuned on. A method tuned on a dataset's test cases is not ranked there.",
-        "The version of the method is fixed and named, so that the result can be reproduced."])}</section></div>`;
-  },
-
   about() {
     const cited = (who, url) => `(<a href="${url}" rel="noopener">${who}</a>)`;
     return banner("", "About", "Why this exchange exists, the principles it holds to, and who keeps it.")
@@ -388,7 +351,7 @@ const pages = {
       + `<div class="wrap"><section class="two"><div><h2>A number, a dataset or a method</h2>
           <p>A score that looks wrong, a dataset described badly, a method run otherwise than its authors would: <a href="${LINKS.code}/issues" rel="noopener">open an issue</a> on GitHub. Every number names its method version, its machine and its date, so it can be traced back and questioned in the open.</p>
           <p>A reference that is wrong, a label, a landmark or a target: propose a correction, a pull request on the corpus on Hugging Face. A dataset's page shows its truth and how to correct it, and <a href="${DOCS("contributing")}" rel="noopener">the documentation</a> says what a correction holds.</p>
-          <p>A method or a dataset to add: <a href="#/submit">what each needs</a>, then a pull request or an issue.</p></div>
+          <p>A method or a dataset to add: <a href="#/contribute">what each needs</a>, then a pull request or an issue.</p></div>
         <div><h2>Fideus Labs</h2>
           <p>fidopt is developed by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>.</p>
           ${list([`Email: <a href="mailto:info@fideus.io">info@fideus.io</a>`, `Telephone: <a href="tel:+19192131134">+1 919 213 1134</a>`,

@@ -27,7 +27,7 @@ const WALLS = ["a protocol frozen before any result", "a noise floor its gains m
 pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(part) : banner("", "Contribute", "Bring a method or a dataset, or audit the ground truth that results are checked against: under the same rules for everyone.")
   + `<div class="wrap contribute"><section><div class="ways three">${WAYS.map(([title, what, go]) =>
       `<div><h3>${title}</h3><p>${what}</p>${go}</div>`).join("")}</div>
-      <p class="small"><a href="#/submit">What to send</a> with a method or a dataset, and how it is scored.</p></section>
+      <p class="small"><a href="#/contribute/details">What to send</a> with a method or a dataset, and how it is scored.</p></section>
     <section id="audit"><h2>Ground truths to audit <span class="dim">The challenges' datasets.</span></h2>${audits()}
       <p class="small">Every dataset's page ends with its ground truth. An accepted correction makes a new version of it.</p></section>
     <section><h2>From a pull request to the leaderboards <span class="dim">Everything is decided on Hugging Face, by who maintains the repository.</span></h2><div class="steps">
@@ -38,7 +38,7 @@ pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(pa
         <p>FidLab is an agentic research lab: an agent develops, tunes and reproduces methods under walls it cannot cross. fidopt judges its methods like any other: a pull request adds one, and fidopt runs it on the same test cases and ranks it by the same rules.</p></div>
       <div><h3>The walls</h3>${list(WALLS.map(w => w[0].toUpperCase() + w.slice(1) + "."))}</div></div>
       <h3>What it published</h3>${experimentsTable()}</section>
-    <section><h2>The details <span class="dim">In the documentation.</span></h2>${list([
+    <section id="details"><h2>The details <span class="dim">In the documentation.</span></h2>${list([
       `<a href="${DOCS("add-method")}" rel="noopener">Add a method</a>: the KonfAI app, what its <code>app.json</code> says, the checks before a run.`,
       `<a href="${DOCS("add-dataset")}" rel="noopener">Add a dataset</a>: the descriptor, the licence, the test cases.`,
       `<a href="${DOCS("review")}" rel="noopener">Correct a reference</a>: what a correction holds, and how it is accepted.`,
