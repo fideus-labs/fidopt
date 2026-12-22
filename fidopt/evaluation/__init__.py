@@ -14,6 +14,7 @@ the whole field, inside the body and inside the fixed mask. Where Learn2Reg defi
 it as the organisers' code does (``konfai.metric.measure``). A 2D case takes the same blocks: the criteria read 2D
 maps and fields as they are, and a 2D landmark is staged at z = 0.
 """
+import contextlib
 import glob
 import hashlib
 import json
@@ -391,18 +392,18 @@ def rows_synthesis(dataset: str, report: dict, staged: dict[str, dict]) -> dict[
     return out
 
 
-def _organs(cases: list[Case], gpu: str) -> dict[Case, Path]:
+def _organs(cases: list[Case]) -> dict[Case, Path]:
     """Where each case's real image segmented is kept, $FIDOPT_DATA/organs/<dataset>/<case>.<digest>.mha: it is the same
-    at every run. The digest is of what it depends on: the case as built, the app at its commit and how it is run,
-    KonfAI and the device."""
+    at every run. The digest is of what it depends on: the real image's own files, the app at its commit and how it is
+    run, and KonfAI."""
     from importlib.metadata import version
 
-    from ..run import _fetched, built
+    from ..run import _fetched, stamp
     chain = yaml.safe_load((EVALUATIONS / "synthesis.yml").read_text())["geometry"]["groups"]["TARGET"]["TARGET_STRUCTURES"]
     app = chain["konfai_apps.transforms:KonfAIInference"]
     found = _fetched(f"{app['repo_id']}:{app['model_name']}")
-    ran = [chain, found.parent.parent.name if found else None, version("konfai"), version("konfai-apps"), gpu == "cpu"]
-    return {case: root() / "organs" / case.dataset / f"{case.slug}.{hashlib.sha256(json.dumps([built(case), *ran]).encode()).hexdigest()[:16]}.mha"
+    ran = [chain, found.parent.parent.name if found else None, version("konfai"), version("konfai-apps")]
+    return {case: root() / "organs" / case.dataset / f"{case.slug}.{hashlib.sha256(json.dumps([stamp(case.target), *ran]).encode()).hexdigest()[:16]}.mha"
             for case in cases}
 
 
@@ -412,20 +413,24 @@ def evaluate_synthesis(dataset: str, outputs: dict[Case, Path], gpu: str = "cpu"
     if not (geometry and descriptor(dataset)["truth"].get("geometry")):
         return _evaluate(dataset, outputs, gpu, stage_synthesis, blocks_synthesis(dataset, list(outputs)), rows_synthesis)
     with tempfile.TemporaryDirectory(prefix="fidopt_organs_", dir=os.environ.get("FIDOPT_WORK")) as scratch:
-        kept = _organs(list(outputs), gpu)
+        kept = _organs(list(outputs))
         staged = {case: Path(scratch) / case.slug / "TARGET_STRUCTURES.mha" for case in outputs}
         for case, path in staged.items():
-            if kept[case].exists():
+            with contextlib.suppress(FileNotFoundError):  # none kept, or another run replaced it a moment ago
+                held = kept[case].read_bytes()
                 path.parent.mkdir(parents=True)
-                shutil.copy(kept[case], path)
+                path.write_bytes(held)
         rows, record = _evaluate(dataset, outputs, gpu, stage_synthesis, blocks_synthesis(dataset, list(outputs), Path(scratch)), rows_synthesis)
-        for case, path in staged.items():
-            if not kept[case].exists() and path.exists():
-                kept[case].parent.mkdir(parents=True, exist_ok=True)
-                for old in kept[case].parent.glob(f"{glob.escape(case.slug)}.*.mha"):  # of an earlier build or app
-                    old.unlink()
-                shutil.copy(path, part := kept[case].with_suffix(".part"))
-                part.replace(kept[case])  # whole or not there
+        try:
+            for case, path in staged.items():
+                if not kept[case].exists() and path.exists():
+                    kept[case].parent.mkdir(parents=True, exist_ok=True)
+                    for old in kept[case].parent.glob(f"{glob.escape(case.slug)}.*.mha"):  # of an earlier image or app
+                        old.unlink(missing_ok=True)
+                    shutil.copy(path, part := kept[case].with_suffix(f".{os.getpid()}.part"))
+                    part.replace(kept[case])  # whole or not there
+        except OSError as error:  # a corpus this account only reads, a full disk: the rows are made all the same
+            print(f"the real images' organs are not kept, and are segmented again at the next run: {error}", file=sys.stderr)
     return rows, record.replace(scratch, "$ORGANS")
 
 

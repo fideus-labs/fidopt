@@ -96,6 +96,12 @@ def commit(app: str) -> str:
     return done.stdout.strip()
 
 
+def pinned(app: str) -> str:
+    """A published app's name at the commit its cases run (commit)."""
+    repository, _, entry = app.rpartition(":")
+    return f"{repository.partition('@')[0]}@{commit(app)}:{entry}"
+
+
 @functools.cache
 def fetch(app: str) -> str:
     """The app as its cases run it: at its commit, ``<repository>@<commit>:<App>[#<preset>]``, fetched whole into the
@@ -105,21 +111,19 @@ def fetch(app: str) -> str:
     from huggingface_hub import constants
     if local := _local(app):
         return str(local.parent) + "".join(app.partition("#")[1:])
-    sha = commit(app)
-    repository, _, entry = app.rpartition(":")
-    pinned = f"{repository.partition('@')[0]}@{sha}:{entry}"
+    sha, name = commit(app), pinned(app)
     if not constants.HF_HUB_OFFLINE:
-        if _app_runner("fetch", pinned).returncode:
+        if _app_runner("fetch", name).returncode:
             raise SystemExit(f"{app} could not be fetched: what failed is said above")
         _fetched_at(app).parent.mkdir(parents=True, exist_ok=True)
         _fetched_at(app).write_text(sha)
     # the settings a run passes are read from the app.json fidopt holds, which another command may have moved on
-    held, ran = _manifest(app), _fetched(pinned.partition("#")[0])
+    held, ran = _manifest(app), _fetched(name.partition("#")[0])
     if held and ran and held.read_bytes() != ran.read_bytes():
         raise SystemExit(f"the app.json fidopt reads {app}'s settings from ({held.parent.parent.name}) is not the one of the "
                          f"commit its cases would run ({sha}): the app moved since (run it online), or fidopt's konfai-apps and the "
                          "apps' differ (fidopt setup makes them one)")
-    return pinned
+    return name
 
 
 def setup() -> None:
@@ -374,8 +378,8 @@ def started(method: str, gpu: str, image: str | None = None) -> tuple[list[str],
     arguments, extra = command(method)
     if not image:
         ready(arguments)
-    if "FIDOPT_APP" in extra and (not image or _local(extra["FIDOPT_APP"])):  # a test's own script is given no app
-        extra["FIDOPT_APP"] = fetch(extra["FIDOPT_APP"])
+    if "FIDOPT_APP" in extra:  # a test's own script is given no app
+        extra["FIDOPT_APP"] = (pinned if image and not _local(extra["FIDOPT_APP"]) else fetch)(extra["FIDOPT_APP"])
     return arguments, {**os.environ, **extra, "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}
 
 
@@ -834,7 +838,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
             shutil.rmtree(kept, ignore_errors=True)
             raise NothingRecorded(f"{'stopped' if refused else 'the same failure on the first three cases, stopped'}, nothing recorded: {errors[0]}")
     outputs = {case: kept / case.slug / task.output for case in pending if (kept / case.slug / task.output).exists()}
-    if through and outputs:
+    if outputs:
         print(f"scoring {len(outputs)} case{'s' * (len(outputs) > 1)}", flush=True)
     scored, record = task.evaluate(dataset, outputs, gpu) if outputs else ({}, "")
     truth_version = truth.current(descriptor(dataset))  # the truth these rows are scored against (truth.py)

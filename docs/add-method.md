@@ -152,7 +152,7 @@ a method's name are written `--`.
 
 Your rows stay on your machine, and Git ignores them ([Protocol](protocol.md), "What is kept"). Beside the rows,
 `<dataset>.evaluation.yml` is how they were scored: the `Evaluation.yml` KonfAI ran, every default resolved, the
-scratch folder written `$WORK`. It is rewritten by every run that scores rows.
+scratch folder written `$WORK`, the one a synthesis's real organs are staged in `$ORGANS`. It is rewritten by every run that scores rows.
 
 ## Propose it
 

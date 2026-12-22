@@ -40,7 +40,7 @@ def on_development(dataset: str, wanted: list[str] | None = None, gpu: str = "cp
     cases = wanted or cases
     if task(descriptor(dataset)) != "segmentation":  # scored again by another version of fidopt only, a case at a time
         kept = results() / "none" / "identity" / f"{dataset}.json"
-        fresh = kept.exists() and all(r.get("fidopt") == __version__ for r in json.loads(kept.read_text()))
+        fresh = kept.exists() and all(r.get("fidopt") == __version__ for r in json.loads(kept.read_text()) if r["case"] in cases)
         run("identity", dataset, cases, gpu, "none", 0, again=not fresh)  # it launches nothing: no timeout
     return cases
 

@@ -691,13 +691,14 @@ def test_the_mask_goes_to_an_app_that_declares_a_second_input(monkeypatch, tmp_p
 
 def test_a_check_and_a_session_need_this_host_s_python_a_contained_run_the_image_s(monkeypatch, tmp_path):
     """FIDOPT_CONTAINER contains a run alone: what runs on this host says fidopt setup when its Python is missing. A
-    contained run fetches nothing for an app the folder does not hold: the image has no network."""
+    contained run fetches nothing for an app the folder does not hold, and is given it at the commit its row names."""
     monkeypatch.setenv("FIDOPT_APPS", str(tmp_path))
     monkeypatch.setenv("FIDOPT_CONTAINER", "image")
     monkeypatch.setattr(run, "command", lambda method: ([str(tmp_path / "no-python"), "app.py"], {"FIDOPT_APP": method}))
     with pytest.raises(SystemExit, match="fidopt setup"):
         run.started("me/Apps:X", "cpu")
-    assert run.started("me/Apps:X", "cpu", "image")[1]["FIDOPT_APP"] == "me/Apps:X"
+    monkeypatch.setattr(run, "commit", lambda app: "c0")
+    assert run.started("me/Apps:X#p", "cpu", "image")[1]["FIDOPT_APP"] == "me/Apps@c0:X#p"
 
 
 def test_a_case_stored_as_ome_zarr_is_the_same_image_and_scores_the_same(monkeypatch, tmp_path):
@@ -1928,12 +1929,13 @@ def test_a_synthesis_asks_for_its_geometry_and_shows_it_unranked(monkeypatch):
 
 def test_a_real_image_is_segmented_once_until_its_case_or_the_app_changes(monkeypatch, tmp_path):
     """The organs of a case's real image are kept under $FIDOPT_DATA/organs and staged where KonfAI would save them;
-    another build of the case or another commit of the app segments them again, and the old ones go. A check, which
+    another image or another commit of the app segments them again, and the old ones go. A check, which
     reads no organ, segments nothing."""
     monkeypatch.setenv("FIDOPT_DATA", str(tmp_path))
     monkeypatch.setattr(evaluation, "descriptor", lambda dataset: {"truth": {"geometry": True}})
-    case, now, app, segmented = Case("x", "p/a", Path(".")), ["one"], ["c1"], []
-    monkeypatch.setattr(run, "built", lambda case: now[0])
+    case, app, segmented = Case("x", "p/a", tmp_path / "case"), ["c1"], []
+    (tmp_path / "case" / "truth" / "target.ome.zarr").mkdir(parents=True)
+    (case.target / "c").write_text("one")
     monkeypatch.setattr(run, "_fetched", lambda name: Path(app[0]) / "total-3mm" / "app.json")
 
     def evaluate(dataset, outputs, gpu, stage, runs, rows):
@@ -1943,19 +1945,22 @@ def test_a_real_image_is_segmented_once_until_its_case_or_the_app_changes(monkey
         if not (path := kept / "p__a" / "TARGET_STRUCTURES.mha").exists():  # as KonfAI's Save: made, then read
             path.parent.mkdir(parents=True)
             path.write_text("organs")
-            segmented.append((now[0], app[0]))
+            segmented.append(((case.target / "c").read_text(), app[0]))
         return {}, f"saved in {kept}"
 
     monkeypatch.setattr(evaluation, "_evaluate", evaluate)
     score = lambda **more: evaluation.evaluate_synthesis("x", {case: Path("a.nii.gz")}, **more)  # noqa: E731
     assert score(geometry=False)[1] == "no organ" and not (tmp_path / "organs").exists()
     assert score()[1] == score()[1] == "saved in $ORGANS" and segmented == [("one", "c1")]
-    now[0] = "two"
+    (case.target / "c").write_text("another")
     score()
     app[0] = "c2"
     score()
     score()
-    assert segmented == [("one", "c1"), ("two", "c1"), ("two", "c2")] and len(list((tmp_path / "organs" / "x").iterdir())) == 1
+    assert segmented == [("one", "c1"), ("another", "c1"), ("another", "c2")] and len(list((tmp_path / "organs" / "x").iterdir())) == 1
+    app[0] = "c3"
+    monkeypatch.setattr(evaluation.shutil, "copy", lambda *a: (_ for _ in ()).throw(PermissionError("read-only")))
+    assert score()[1] == "saved in $ORGANS"  # a corpus this account only reads costs no row
 
 
 def test_a_scoring_a_gpu_fails_is_done_on_the_cpu_and_one_no_device_does_is_said(monkeypatch, tmp_path, capsys):
