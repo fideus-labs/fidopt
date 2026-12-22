@@ -858,5 +858,7 @@ def verify(dataset: str, dev: bool = False) -> bool:
         counts = collections.Counter(said.values())
         print(f"{dataset}: of {len(expected)} files, " + ", ".join(f"{n} {kind}" for kind, n in counts.items()), flush=True)
         if missing:
-            print(f"{dataset}: fidopt get {dataset}{'' if dev else ' --test'} brings the missing cases", flush=True)
+            from .corpus import _FETCHED
+            print(f"{dataset}: " + (f"fidopt build {dataset} --from OUT makes the missing cases" if not dev and folder(dataset).parent not in _FETCHED
+                                    else f"fidopt get {dataset}{'' if dev else ' --test'} brings the missing cases"), flush=True)
     return not set(wrong) - close

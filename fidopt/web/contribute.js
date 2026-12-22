@@ -242,9 +242,10 @@ const opened = url => `<b>Opened</b>: ${String(url).startsWith(`${HUB}/`) ? `<a 
   + "The maintainers review it there; no score changes before they accept it.";
 // Without the app's client id, the reader opens the pull request on Hugging Face: what to upload, where. `files`: the
 // reader's under the names they are sent by (packaged), those correction.json lists.
-const byHand = (said, files, changes) => { const pr = correction(said, files, "", changes), names = Object.keys(files).map(name => `<code>${esc(name)}</code>`);
+const byHand = (said, files, changes) => { const pr = correction(said, files, "", changes), names = Object.entries(files).map(([name, {name: own = name}]) =>
+    `<code>${esc(own)}</code>${own === name ? "" : `, renamed <code>${esc(name)}</code>`}`);
   return `<p>Three steps on Hugging Face, with a free account:</p><ol>`
-    + `<li>Save <a download="correction.json" href="data:application/json,${encodeURIComponent(pr.json)}">correction.json</a>, which says what you correct, beside your file${names.length > 1 ? "s" : ""}, named ${names.join(" and ")}.</li>`
+    + `<li>Save <a download="correction.json" href="data:application/json,${encodeURIComponent(pr.json)}">correction.json</a>, which says what you correct, beside your file${names.length > 1 ? "s" : ""}: ${names.join(" and ")}.</li>`
     + `<li>Drop them all on <a href="${HUB}/datasets/${corpusOf(said.dataset)}/upload/main/${esc(pr.folder)}" target="_blank" rel="noopener">the upload page of the corpus</a>: this link opens it on the right folder.</li>`
     + `<li>There, choose to open a pull request, titled “${esc(pr.title)}”.</li></ol>`; };
 // The name a reader's file is sent by: its own, without a path or a hidden file's dot, never correction.json's.
@@ -298,10 +299,14 @@ async function drawCorrections() {
   const host = pick("corrections");
   if (!host) return;
   const {dataset} = host.dataset, list = await corrections();
-  const shown = !list || list.unread.includes(corpusOf(dataset)) ? null : list.filter(c => c.dataset === dataset);  // a dataset's page needs its own corpus repository read
+  const shown = !list || list.unread.includes(corpusOf(dataset)) ? null : list.filter(c => [dataset, ...sharing(dataset)].includes(c.dataset));  // a dataset's page needs its own corpus repository read
   if (pick("corrections") === host) host.innerHTML = correctionsTable(shown);
 }
 
+// The datasets on the same ground truth files as this one, which a correction counts for too.
+const sharing = dataset => { const set = SETS[dataset], source = set.from?.dataset ?? dataset;
+  return Object.keys(SETS).filter(d => d !== dataset && (SETS[d].task === "synthesis") === (set.task === "synthesis") && (d === source || SETS[d].from?.dataset === source) && SETS[d].from?.labels === set.from?.labels
+    && (SETS[d].from?.images ?? ["fixed", "moving"]).some(side => (set.from?.images ?? ["fixed", "moving"]).includes(side))); };
 // A correction of one of a dataset's cases: the case chosen (app.js draws this again in place, with the note already
 // written), then the form: the case's files to take, what is wrong, the corrected file.
 function correcting(dataset, part, note = "") {
@@ -310,11 +315,9 @@ function correcting(dataset, part, note = "") {
       `<option value="${esc(slug(c))}"${c === name ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>`;
   if (!name) return chooser + `<p class="small">In ${TASKS[set.task].toLowerCase()}, the ground truth is ${corrects.is}. Choose a ${word}: the form opens here. `
     + `It becomes a pull request on the corpus on Hugging Face, reviewed there before anything changes.</p>`;
-  const files = caseFiles(dataset, name), source = set.from?.dataset ?? dataset, ids = typeof set.truth.labels === "object" ? Object.entries(set.truth.labels) : [];
+  const files = caseFiles(dataset, name), same = sharing(dataset), ids = typeof set.truth.labels === "object" ? Object.entries(set.truth.labels) : [];
   const take = Object.entries(CASE_FILES[set.task]).filter(([file]) => hasFile(dataset, file)).map(([file, key]) => key.startsWith("points")
     ? `<a class="chip" href="${esc(HF(dataset).corpus + files[key])}?download=true">${file}.csv</a>` : `<button class="chip" type="button" data-save="${file}">${file}.nii.gz</button>`);
-  const same = Object.keys(SETS).filter(d => d !== dataset && (SETS[d].task === "synthesis") === (set.task === "synthesis") && (d === source || SETS[d].from?.dataset === source) && SETS[d].from?.labels === set.from?.labels
-    && (SETS[d].from?.images ?? ["fixed", "moving"]).some(side => (set.from?.images ?? ["fixed", "moving"]).includes(side)));  // the datasets on the same files
   // what the form says is wrong joins it when the link is followed (app.js)
   const wrong = new URLSearchParams({title: `${dataset}, case ${name}: the ground truth is wrong`,
     description: `Case: https://fidopt.io/#/dataset/${dataset}/truth/${slug(name)}\n\nWhat is wrong, and where:\n`});
@@ -324,8 +327,8 @@ function correcting(dataset, part, note = "") {
         ${ids.length ? fold("The label ids", `<p class="small">${ids.map(([id, text]) => `<b>${esc(id)}</b>&nbsp;${esc(text)}`).join(" · ")}</p>`) : ""}</fieldset>
       <fieldset><legend>What you send</legend>${Object.entries(corrects.kinds).filter(([kind]) => hasFile(dataset, kind)).map(([kind, text], i) =>
         `<label class="choice"><input type="radio" name="kind" value="${kind}"${i ? "" : " checked"}> <span>${esc(text)}</span></label>`).join("")}</fieldset>
-      <label>What is wrong, and where <textarea name="note" required rows="4" placeholder="For example: the label stops halfway through the mass beside the right kidney, between z -290 and -420 mm.">${esc(note)}</textarea></label>
-      <p class="small">No corrected file? <a id="correction-say" href="${HUB}/datasets/${corpusOf(dataset)}/discussions/new?${esc(wrong)}" target="_blank" rel="noopener">Say it in a discussion</a> on the corpus: what you wrote above goes with you.</p>
+      <label>What is wrong, and where <textarea name="note" required rows="4" placeholder="For example: the label stops halfway through the mass beside the right kidney, and misses its lower half.">${esc(note)}</textarea></label>
+      <p class="small">No corrected file, structures nobody drew, or an image that is wrong? <a id="correction-say" href="${HUB}/datasets/${corpusOf(dataset)}/discussions/new?${esc(wrong)}" target="_blank" rel="noopener">Say it in a discussion</a> on the corpus: what you wrote above goes with you.</p>
       <label>The corrected file <input type="file" name="file" accept=".nii,.nii.gz,.gz,.zip,.csv" multiple required></label>
       <div class="small" id="correction-check" role="status"></div>
       ${sendArea(dataset)}
@@ -351,7 +354,7 @@ async function saveCaseFile(button) {
   state.textContent = `Reading ${file} from Hugging Face…`;
   try {
     const image = await readWhole(dataset, pair, file);
-    if (image) download(await new Response(nifti(image).stream().pipeThrough(new CompressionStream("gzip"))).blob(), `${file}.nii.gz`);
+    if (image) download(await new Response(nifti(image).stream().pipeThrough(new CompressionStream("gzip"))).blob(), `${slug(pair)}_${file}.nii.gz`);
     state.textContent = image ? "" : `This case has no ${file} on Hugging Face.`;
   } catch (error) { state.textContent = `Not read: ${failed(error)}.`; }
   button.disabled = false;
@@ -404,6 +407,8 @@ async function checked(dataset, pair, kind, files) {
   if (!sameVoxels(made, now)) return {wrong: `its grid is not that of the file it replaces: ${made.dims.join(" × ")} voxels against ${now.dims.join(" × ")}${made.dims.join() === now.dims.join() ? ", placed or spaced otherwise" : ""}. In 3D Slicer, export the segmentation with the image as its reference volume`};
   if (!/labels/.test(kind)) return {said: ""};
   const names = typeof set.truth.labels === "object" ? set.truth.labels : {}, data = inOrder(now, made), known = new Set([0, ...Object.keys(names).map(Number)]);
+  const between = data.find(v => !Number.isInteger(v));
+  if (between !== undefined) return {wrong: `it holds ${+between.toFixed(3)}, between two labels: it was interpolated. Resample a label map with the nearest neighbour`};
   const changes = new Map();  // by structure, its voxels before and after
   let differ = 0;
   for (const v of now.data) known.add(v);
@@ -421,6 +426,7 @@ async function checked(dataset, pair, kind, files) {
 // The file checked as soon as it is chosen, and said; `form.checking`: what it found, which the sending waits for.
 function checkCorrection(form) {
   const files = [...form.elements.file.files], state = pick("correction-check");
+  pick("correction-state").textContent = "";  // what was said of the former file
   if (!files.length) { form.checking = null; state.textContent = ""; return; }
   state.textContent = "Reading your file…";
   const mine = form.checking = checked(form.dataset.dataset, form.dataset.case, form.elements.kind.value, files)

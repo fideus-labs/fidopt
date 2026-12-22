@@ -43,7 +43,7 @@ import psutil
 import SimpleITK as sitk
 
 from . import __version__, fields, large, previews, prompted, published, store, truth
-from .corpus import RESULTS, Case, builds, descriptor, development_results, folder, label_map_flaw, present, results, settings, slug, task
+from .corpus import RESULTS, Case, builds, dataset_file, descriptor, development_results, label_map_flaw, present, results, settings, slug, task
 from .corpus import task as task_of  # run() names its task object `task`
 
 #: The Hugging Face repository of each task's apps, an app a folder (<App>/app.json); its apps.json names the apps of
@@ -288,7 +288,7 @@ def undeclared(method: str) -> bool:
 
 def _has_masks(dataset: str) -> bool:
     """Do the dataset's cases come with a fixed image mask? Read from its checksums, so without the corpus."""
-    sums = folder(dataset) / "checksums.json"
+    sums = dataset_file(dataset, "checksums.json")
     return sums.exists() and any(key.endswith("/fixed_mask.ome.zarr") for key in json.loads(sums.read_text()))
 
 

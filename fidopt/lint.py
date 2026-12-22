@@ -110,6 +110,14 @@ def dataset(name: str) -> list[str]:
     sums = file("checksums.json")
     if not sums.exists() or {key.split("/")[0] for key in json.loads(sums.read_text())} != set(info.get("cases", [])):
         found.append("checksums.json does not hold its test cases")
+    cases, development = set(info.get("cases", [])), set(info.get("development", []))
+    sums = file("checksums_development.json")
+    if {key.split("/")[0] for key in json.loads(sums.read_text())} != development if sums.exists() else development:
+        found.append("checksums_development.json does not hold its development cases")
+    if both := cases & development:
+        found.append(f"{', '.join(sorted(both)[:5])}: both a test and a development case")
+    if out := (cases | development) & set(info.get("draw", {}).get("held_out", [])):
+        found.append(f"{', '.join(sorted(out)[:5])}: held out of the draw (draw.held_out), and yet a case")
     if "official" in info and (not file("official_zero.json").exists()
                                or set(json.loads(file("official_zero.json").read_text())["cases"]) != set(info.get("cases", []))):
         found.append("official_zero.json does not hold its test cases")

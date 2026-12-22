@@ -38,11 +38,14 @@ checked against. 2D images are taken as well as 3D ones.
 4. **Write its folder** on your machine, `<name>/dataset.json` and `<name>/prepare.py`, and set `FIDOPT_DATASETS` to
    the folder that holds it ([below](#the-descriptor)).
 5. **Draw** the test and development cases, **build** them and **verify** them ([Build](#build)).
-6. **Look at them.** Three test cases at least: the annotations on the right image, left and right where they should be, the values in
-   the stated unit. `python skills/add-dataset/scripts/view_case.py <name>`, from a clone of fidopt, opens a case; `fidopt site OUT` draws
-   the dataset's page as fidopt.io would, without its images, which it reads from Hugging Face.
-7. **Measure where a result starts**: `fidopt run identity <name>` for a registration or a synthesis (the source as given); for a segmentation, a
-   published method that writes one of its structures, when there is one.
+6. **Look at them.** Three test cases at least: the annotations on the right image, left and right where they should
+   be, the values in the stated unit, no patient's name on an image or in a file, and no annotation drawn on the image
+   itself: a case that has one is left out. `python skills/add-dataset/scripts/view_case.py <name>`, from a clone of
+   fidopt, opens a case; `fidopt site OUT` draws the dataset's page as fidopt.io would, without its images, which it
+   reads from Hugging Face.
+7. **Measure where a result starts**: `fidopt run identity <name>` for a registration or a synthesis (the source as
+   given); for a segmentation, a published method that writes one of its structures (the dataset's page names those
+   that apply), when there is one.
 8. **Lint** until it says "nothing to fix", then **send** it as a pull request on Hugging Face, with a free account
    ([On Hugging Face](#on-hugging-face)). The maintainers check it, then accept it: [Contributing](contributing.md).
 
@@ -98,7 +101,7 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
 | `licence_note` | what the statements of terms say, where they differ or leave a doubt |
 | `credit` | the creators and the citation the provider asks for, as its LICENSE.md gives them (an attribution licence asks it) |
 | `cases`, `development` | the test and development case names |
-| `draw` | how they were drawn: `seed`, `count` (a tenth of the subjects, rounded, 10 to 30), `strata`, `held_out` (the names left out of the pool, the reason in `split`), and `name` when the draw was made under another dataset name |
+| `draw` | how they were drawn: `seed`, `count` (a tenth of the subjects, rounded, 10 to 30), `strata` (`{"site_a": ["p1", "p2"], ...}`: each source's cases, drawn in proportion), `held_out` (the names left out of the pool, the reason in `split`), and `name` when the draw was made under another dataset name |
 | `split` | two or three sentences on how the cases were chosen |
 | `truth` | what results are checked against (below) and its `quality`: `expert`, `semi-automatic`, `automatic`, `synthetic` or `provider` |
 | `source` | `prepare` (the script) and `layout`: which file of a case folder is which image |
@@ -116,11 +119,11 @@ The `layout` names a case folder's files:
 
 The `truth`:
 
-- `labels`: label values to names, `{"1": "spleen", "2": "kidney_right"}`, with the names of
-  `fidopt/structures.json` (TotalSegmentator's spelling where it has the structure). `labels_about` says in one
-  sentence where they come from. Each structure is scored by name. `tolerance_mm`, one number or one a structure (1 mm
-  by default), is how far a contour may be and still count in the surface Dice: what two people who outline the
-  structure differ by, when a paper says it; in pixels where the unit is `px`.
+- `labels`: label values to names, `{"1": "spleen", "2": "kidney_right"}`, with the names of `fidopt/structures.json`
+  (TotalSegmentator's spelling where it has the structure); one it lacks is named the same way, and added there.
+  `labels_about` says in one sentence where they come from. Each structure is scored by name. `tolerance_mm`, one
+  number or one a structure (1 mm by default), is how far a contour may be and still count in the surface Dice: what
+  two people who outline the structure differ by, when a paper says it; in pixels where the unit is `px`.
 - `landmarks`: what the points are. Landmark files are CSV in world coordinates (`x,y` in 2D).
 - `target` (synthesis): what the target image is. `dynamic_range` sets the PSNR and SSIM range (CT's 4095 by
   default). `"geometry": true` on a CT target also reports TotalSegmentator's organs on the synthetic and real images,
@@ -214,7 +217,7 @@ fidopt build <name> --from /path/to/cases --record
 fidopt build <name> --from /path/to/cases --dev --record
 # every file against the recorded checksums
 fidopt verify <name> && fidopt verify --dev <name>
-# the "no registration" line
+# a registration's "no registration" line, a synthesis's source as given
 fidopt run identity <name>
 ```
 

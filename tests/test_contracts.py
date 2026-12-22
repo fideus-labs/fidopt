@@ -1410,6 +1410,10 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
         assert any("LICENSE.md" in p for p in lint.dataset("Good"))
     with mock.patch.object(lint, "descriptor", lambda name: {k: v for k, v in descriptor(name).items() if k != "credit"}):
         assert any("(credit)" in p for p in lint.dataset("Good"))  # an attribution licence asks to name the creators
+    split = {"cases": ["c1", "c2"], "development": ["c2", "d1"], "draw": {"held_out": ["d1"]}}
+    with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), **split}):
+        said = " ".join(lint.dataset("Good"))
+        assert "c2: both a test and a development case" in said and "d1: held out of the draw" in said and "checksums_development.json does not hold" in said
     assert not any("disagree" in p for p in lint.dataset("Good")) and any("disagree" in p for p in lint.dataset("Closed"))
     with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "unofficial": True}):
         assert not any("disagree" in p for p in lint.dataset("Good"))  # brought, not accepted yet: its licence is open all the same

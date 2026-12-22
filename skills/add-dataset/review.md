@@ -12,6 +12,7 @@ For each dataset check, in this order, and stop at the first thing that blocks:
 2. **No image twice.** No patient, subject or image shared with a dataset already in the corpus, none shared between
    the test and the development cases. Say how you checked. An image-based check counts only if it was shown to find
    a known duplicate pair. A derived dataset keeps its source's split.
+   No patient named in a file, a header or on an image.
 3. **Truth.** Who made it, on which images, how dense. Does `quality` say it honestly, does it pass the bar for a main
    board, and is its track right: apart, with an honest reason, when it does not pass.
 4. **The built cases.** Open at least three test cases yourself and check them as "Look" says, on the page and in the skill.

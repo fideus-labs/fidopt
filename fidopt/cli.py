@@ -472,11 +472,11 @@ def main() -> None:
             return print("\n".join(corrections.compare(a.pull_request)))
         found = corrections.listed()
         for line in found:
-            print(json.dumps(line))
+            print(f"{line['url']}  {line['at'][:10]}  {line['by']}: {line['title']}")
         if corrections.UNREAD:
             sys.exit(1)
         if not found:
-            print("no correction open", file=sys.stderr)
+            print("no correction open: a dataset's page on fidopt.io shows those already answered", file=sys.stderr)
     elif a.command == "setup":
         from .run import setup
         setup()

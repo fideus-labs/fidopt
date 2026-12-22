@@ -598,11 +598,14 @@ const bytes = async commit => ({...commit, files: await Promise.all(commit.files
   vm.runInThisContext('SETS.Closed = {use: "non-commercial"}');  // a dataset under non-commercial terms
   urls.push(await openCorrection({dataset: "Closed", case: "c3", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nc"])}));
   const list = await corrections(), table = correctionsTable(list.filter(c => c.dataset === "Set"));
-  const hand = byHand({dataset: "Set", case: "c2", what: "landmarks", note: "wrong"}, {"labels.nii.gz": new Blob(["x"])});
+  const hand = byHand({dataset: "Set", case: "c2", what: "landmarks", note: "wrong"}, {"labels.nii.gz": new Blob(["x"]), "liver_1_.nii.gz": new File(["x"], "liver (1).nii.gz")});
   const points = (name, text) => new File([text], name), pair = (a, b) => checked("Set", "c1", "landmarks", [points("moving_landmarks.csv", b), points("fixed_landmarks.csv", a)]);
   vm.runInThisContext('SETS.Set = {task: "registration", truth: {}, cases: ["c1"]}');
   const checks = [await pair("1,2,3\n4,5,6\n", "1,2,3\nnan,nan,nan\n"), await pair("x,y,z\n1,2,3", "1,2,3"), await pair("1,2,3", "1,2,3\n4,5,6"),
                   await checked("Set", "c1", "landmarks", [points("fixed_landmarks.csv", "1,2,3")]), await checked("Set", "c1", "labels", [points("labels.mha", "x")])];
+  const slice = data => ({data: Float32Array.from(data), dims: [2, 1], spacing: [1, 1], origin: [0, 0], direction: [1, 0, 0, 1]});
+  globalThis.readWhole = async () => slice([1, 0]);  // the reference, then the reader's: interpolated, then whole values
+  for (const made of [[0.5, 0], [1, 1]]) { globalThis.readMade = async () => slice(made); checks.push(await checked("Set", "c1", "labels", [points("labels.nii.gz", "x")])); }
   const named = ["correction.json", "../my labels.nii.gz", ".hidden"].map(packaged);
   vm.runInThisContext("made = null"); const reads = globalThis.fetch;  // the restrictive corpus unread: the open one's still listed
   globalThis.fetch = async (address, options) => String(address).includes("/fidopt-restrictive/") ? {ok: false, status: 503} : reads(address, options);
@@ -682,10 +685,12 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     hand = seen["hand"]
     assert re.search(r'href="https://huggingface.co/datasets/fideus-labs/fidopt/upload/main/corrections/Set/c2/\d{14}-reader"', hand)
     said = json.loads(unquote(re.search(r'download="correction.json" href="data:application/json,([^"]+)"', hand)[1]))
-    assert said == {"dataset": "Set", "case": "c2", "what": "landmarks", "note": "wrong", "files": ["labels.nii.gz"]}
-    assert "beside your file, named <code>labels.nii.gz</code>" in hand and "Correct the reference of Set, case c2" in hand
+    assert said == {"dataset": "Set", "case": "c2", "what": "landmarks", "note": "wrong", "files": ["labels.nii.gz", "liver_1_.nii.gz"]}
+    assert "beside your files: <code>labels.nii.gz</code> and <code>liver (1).nii.gz</code>, renamed <code>liver_1_.nii.gz</code>." in hand and "Correct the reference of Set, case c2" in hand
     # a file is read before it is sent: what it holds, or why it cannot go
-    assert [next(iter(c.items())) for c in seen["checks"]] == [
+    *others, between, whole = seen["checks"]
+    assert between == {"wrong": "it holds 0.5, between two labels: it was interpolated. Resample a label map with the nearest neighbour"} and whole["changes"] == "1 voxel: 1 (+1)"
+    assert [next(iter(c.items())) for c in others] == [
         ("said", "2 points in each image."), ("wrong", "fixed_landmarks.csv, row 1: a row is x,y,z, numbers alone, with no header"),
         ("wrong", "the fixed image has 1 points, the moving one 2: a row is the same point in both"),
         ("wrong", "choose the two files together, fixed_landmarks.csv and moving_landmarks.csv"), ("wrong", "save it as a .nii.gz file")]

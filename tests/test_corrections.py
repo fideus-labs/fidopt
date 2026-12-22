@@ -84,6 +84,13 @@ def test_what_a_correction_changes_is_said_structure_by_structure(hub, monkeypat
     assert corrections.compare(f"{OPEN}/discussions/3")[1:] == ["  liver: +2 -4 voxels, of 12; gone from slice 2 (the first is 0)"]
     assert corrections.changed(new[1], np.zeros((5, 5), np.uint8), {"1": "liver"})[0] == "liver: +6 -0 voxels, of 0"
     assert corrections.changed(np.zeros((5, 5), np.uint8), old[1], {"1": "liver", "2": "spleen"}) == ["liver: +0 -4 voxels, of 4", "spleen: +0 -1 voxels, of 1"]  # no slice in 2D
+    assert corrections.changed(new[1] * 0.5, old[1], {}) == ["it holds 0.5, between two labels: it was interpolated, and is no label map"]
+    (sent / "labels.nii.gz").write_text("not an image")
+    assert corrections.compare(f"{OPEN}/discussions/3")[1:] == ["  labels.nii.gz cannot be read as an image"]
+    with pytest.raises(SystemExit, match="adds no correction"):
+        corrections.compare(f"{OPEN}/discussions/4")
+    with pytest.raises(SystemExit, match="could not be read"):  # a pull request that is not there
+        corrections.compare(f"{OPEN}/discussions/99")
     (sent / "correction.json").write_text(json.dumps({"dataset": "Set", "case": "c1", "what": "labels", "note": "", "files": ["labels.zip"]}))
     assert corrections.compare(f"{OPEN}/discussions/3")[1:] == ["  to look at: labels.zip"]
     with pytest.raises(SystemExit, match="not the address of a pull request"):
