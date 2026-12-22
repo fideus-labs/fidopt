@@ -558,13 +558,13 @@ globalThis.fetch = async (address, options = {}) => {
 };
 const bytes = async commit => ({...commit, files: await Promise.all(commit.files.map(async f => ({path: f.path, bytes: [...new Uint8Array(await f.content.arrayBuffer())]})))});
 (async () => {
-  const urls = [await openCorrection({dataset: "Set", case: "pair/fixed", structure: "liver_tumour", kind: "file", what: "labels", note: "the mass\nis out, ask @someone"},
+  const urls = [await openCorrection({dataset: "Set", case: "pair/fixed", what: "labels", note: "the mass\nis out, ask @someone"},
                                      {"labels.nii.gz": new Blob(["fixed"])}),
-                await openCorrection({dataset: "Set", case: "c2", structure: null, kind: "file", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nifti"])})];
+                await openCorrection({dataset: "Set", case: "c2", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nifti"])})];
   vm.runInThisContext('SETS.Closed = {use: "non-commercial"}');  // a dataset under non-commercial terms
-  urls.push(await openCorrection({dataset: "Closed", case: "c3", structure: null, kind: "file", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nc"])}));
+  urls.push(await openCorrection({dataset: "Closed", case: "c3", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nc"])}));
   const list = await corrections(), table = correctionsTable(list.filter(c => c.dataset === "Set"));
-  const hand = byHand({dataset: "Set", case: "c2", structure: null, kind: "file", what: "labels", note: "wrong"}, {"labels.nii.gz": new Blob(["x"])});
+  const hand = byHand({dataset: "Set", case: "c2", what: "landmarks", note: "wrong"}, {"labels.nii.gz": new Blob(["x"])});
   const named = ["correction.json", "../my labels.nii.gz", ".hidden"].map(packaged);
   vm.runInThisContext("made = null"); const reads = globalThis.fetch;  // the restrictive corpus unread: the open one's still listed
   globalThis.fetch = async (address, options) => String(address).includes("/fidopt-restrictive/") ? {ok: false, status: 503} : reads(address, options);
@@ -581,7 +581,7 @@ def correction_pr(num: int, status: str, by: str, dataset: str, case: str, note:
     """A pull request as Hugging Face lists it, and its diff's files: a correction.json under corrections/."""
     folder = f"corrections/{dataset}/{case}/20261120T100000-{by}"
     return ({"num": num, "status": status, "author": {"name": by}, "createdAt": "2026-11-20T10:00:00.000Z", "title": f"Correct the reference of {dataset}, case {case}", "isPullRequest": True},
-            [[f"{folder}/correction.json", json.dumps({"dataset": dataset, "case": case, "kind": "file", "note": note, "by": "someone else", "files": ["labels.nii.gz"]}, indent=1)],
+            [[f"{folder}/correction.json", json.dumps({"dataset": dataset, "case": case, "what": "labels", "note": note, "by": "someone else", "files": ["labels.nii.gz"]}, indent=1)],
              [f"{folder}/labels.nii.gz", "version https://git-lfs.github.com/spec/v1"]])
 
 
@@ -612,23 +612,23 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     assert re.fullmatch(r"corrections/Set/pair__fixed/\d{14}-jdoe", folder)
     files = {f["path"].removeprefix(folder + "/"): bytes(f["bytes"]) for f in first["files"]}
     assert list(files) == ["correction.json", "labels.nii.gz"] and files["labels.nii.gz"] == b"fixed"
-    assert json.loads(files["correction.json"]) == {"dataset": "Set", "case": "pair/fixed", "structure": "liver_tumour", "kind": "file", "what": "labels",
+    assert json.loads(files["correction.json"]) == {"dataset": "Set", "case": "pair/fixed", "what": "labels",
                                                     "note": "the mass\nis out, ask @someone", "by": "jdoe", "files": ["labels.nii.gz"]}
-    assert first["commitTitle"] == "Correct the reference of Set, case pair/fixed (liver tumour)"
+    assert first["commitTitle"] == "Correct the reference of Set, case pair/fixed"
     description = first["commitDescription"]
     assert "[pair/fixed](https://fidopt.io/#/dataset/Set/truth/pair__fixed)" in description and "> the mass\n> is out, ask @\u200bsomeone" in description
-    assert "- By: jdoe, on Hugging Face" in description and f"`{folder}/labels.nii.gz`" in description
+    assert "- What: corrected labels" in description and "- By: jdoe, on Hugging Face" in description and f"`{folder}/labels.nii.gz`" in description
     assert upload["commitTitle"] == "Correct the reference of Set, case c2"
     paths = [f["path"] for f in upload["files"]]
     assert [p.rsplit("/", 1)[1] for p in paths] == ["correction.json", "labels.nii.gz"] and paths[0].startswith("corrections/Set/c2/")
-    assert json.loads(bytes(upload["files"][0]["bytes"]))["kind"] == "file" and bytes(upload["files"][1]["bytes"]) == b"nifti"
+    assert json.loads(bytes(upload["files"][0]["bytes"]))["what"] == "labels" and bytes(upload["files"][1]["bytes"]) == b"nifti"
     assert seen["urls"][:2] == ["https://huggingface.co/datasets/fideus-labs/fidopt/discussions/1", "https://huggingface.co/datasets/fideus-labs/fidopt/discussions/2"]
     # the corpus's correction pull requests, each where its path puts it and under its Hugging Face author
     assert [(c["pr"], c["dataset"], c["slug"], c["status"], c["by"]) for c in seen["list"]] == [
         (9, "Set", "c1", "merged", "jdoe"), (8, "Set", "c2", "open", "ann"), (7, "Other", "c9", "closed", "jdoe"), (5, "Closed", "c3", "open", "kim")]
     assert seen["list"][-1]["url"] == "https://huggingface.co/datasets/fideus-labs/fidopt-restrictive/discussions/5"
     table = seen["table"]
-    assert ">accepted<" in table and ">open<" in table and ">not accepted<" not in table and "Other" not in table
+    assert ">accepted<" in table and ">open<" in table and "<td>labels</td>" in table and ">not accepted<" not in table and "Other" not in table
     assert 'href="https://huggingface.co/datasets/fideus-labs/fidopt/discussions/9"' in table and "the &lt;b&gt;liver&lt;/b&gt;" in table
     pages = [a for a, _ in seen["asked"] if "/discussions?" in a]
     assert set(pages) == {f"https://huggingface.co/api/datasets/fideus-labs/{r}/discussions?type=pull_request&p={p}"
@@ -641,7 +641,7 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     # without the app's client id: where to upload, and what
     hand = seen["hand"]
     assert re.search(r'href="https://huggingface.co/datasets/fideus-labs/fidopt/upload/main/corrections/Set/c2/\d{14}-reader"', hand)
-    assert "&quot;kind&quot;: &quot;file&quot;" in hand and "&quot;labels.nii.gz&quot;" in hand and "Correct the reference of Set, case c2" in hand
+    assert "&quot;what&quot;: &quot;landmarks&quot;" in hand and "&quot;labels.nii.gz&quot;" in hand and "Correct the reference of Set, case c2" in hand
     assert "your file renamed <code>labels.nii.gz</code>, and a <code>correction.json</code>" in hand
     assert seen["named"] == ["corrected.json", "my_labels.nii.gz", "hidden"]  # never correction.json, no path, no hidden file
 

@@ -123,7 +123,6 @@ function experimentPage(name) {
     ${e.markdown ? `<section><h2>The report <span class="dim">As the experiment wrote it.</span></h2><div class="prose" id="report"><pre>${esc(e.markdown.replace(/^# .*\n+/, ""))}</pre></div></section>` : ""}</div>`;
 }
 const slug = name => name.replaceAll("/", "__");  // a case's name in an address
-const spaced = name => esc(name.replaceAll("_", " "));
 // A dataset's ground truth, at the bottom of its page (#/dataset/NAME/truth[/CASE]): its versions and the one the
 // leaderboard ranks, a correction to send, and the corrections proposed.
 function truthSection(name, part) {
@@ -217,18 +216,17 @@ function drawSend() {
 }
 
 // A correction as its pull request: the folder it adds, its correction.json, its title and its description. `said`:
-// the dataset, the case, the structure, the kind, the reader's note;
+// the dataset, the case, what is corrected (CORRECTS' kinds), the reader's note;
 // `files`: {name: bytes} beside correction.json; `by`: the reader's name on Hugging Face.
-const KINDS = {file: "a corrected file"};
 const plainName = text => String(text ?? "").replace(/[^\w.-]+/g, "_").replace(/^[._]+/, "").slice(0, 100);  // no path, no hidden file
 function correction(said, files, by, at = new Date()) {
   const folder = `corrections/${said.dataset}/${slug(said.case)}/${at.toISOString().replace(/\D/g, "").slice(0, 14)}-${plainName(by) || "reader"}`;
   const facts = {...said, by, files: Object.keys(files)}, json = JSON.stringify(facts, null, 1) + "\n";
   const quiet = text => String(text ?? "").replaceAll("@", "@​");  // what a reader wrote notifies nobody
-  const title = `Correct the reference of ${said.dataset}, case ${said.case}${said.structure ? ` (${String(said.structure).replaceAll("_", " ")})` : ""}`;
+  const title = `Correct the reference of ${said.dataset}, case ${said.case}`;
   const description = ["A correction of a reference, proposed on fidopt.io. The corpus's maintainers review it here; no score changes before they merge it.", "",
     `- Dataset: ${said.dataset}`, `- Case: [${said.case}](https://fidopt.io/#/dataset/${said.dataset}/truth/${slug(said.case)})`,
-    ...(said.structure ? [`- Structure: ${said.structure}`] : []), `- What: ${KINDS[said.kind]}${said.what ? ` (${said.what})` : ""}`,
+    `- What: corrected ${said.what}`,
     `- By: ${quiet(by)}, on Hugging Face`, `- Files: ${["correction.json", ...facts.files].map(name => `\`${folder}/${name}\``).join(", ")}`, "",
     ...quiet(said.note).split("\n").map(line => `> ${line}`)].join("\n");
   return {folder, title, description, json, files: [{path: `${folder}/correction.json`, content: new Blob([json])},
@@ -294,9 +292,9 @@ function corrections() {
 const correctionsTable = list => !list ? `<p class="small">The corrections cannot be read just now: they are pull requests on the corpus on Hugging Face${D.hf_client && !hfSigned() ? ": sign in with Hugging Face to read them" : ""}.</p>`
   : !list.length ? `<p class="small">No correction proposed here yet.</p>`
   : scroll(`<thead><tr><th>Case</th><th>Status</th><th>What</th><th>Why</th><th>By</th></tr></thead><tbody>${list.map(c => { const [word, tone, means] = STATES[c.status] ?? [c.status, "", ""];
-      return `<tr><td>${esc(c.case ?? c.slug)}${c.structure ? ` <span class="dim">${spaced(String(c.structure))}</span>` : ""}</td>`
+      return `<tr><td>${esc(c.case ?? c.slug)}</td>`
         + `<td>${tag(word, tone, means)} <a class="quiet" href="${esc(c.url)}" rel="noopener" aria-label="Pull request #${esc(c.pr)} on Hugging Face">#${esc(c.pr)}</a></td>`
-        + `<td>${esc(c.kind ?? "")}</td><td class="small wide">${esc(c.note)}</td><td>${esc(c.by)}</td></tr>`; }).join("")}</tbody>`);
+        + `<td>${esc(c.what ?? "")}</td><td class="small wide">${esc(c.note)}</td><td>${esc(c.by)}</td></tr>`; }).join("")}</tbody>`);
 async function drawCorrections() {
   const host = pick("corrections");
   if (!host) return;
@@ -325,7 +323,7 @@ function correcting(dataset, part) {
 // A corrected file sent: its pull request opened, or, without the app's client id, the way to open it by hand.
 async function sendCorrection(form) {
   const state = pick("correction-state"), file = form.elements.file.files[0];
-  const said = {dataset: form.dataset.dataset, case: form.dataset.case, structure: null, kind: "file", what: form.elements.kind.value, note: form.elements.note.value};
+  const said = {dataset: form.dataset.dataset, case: form.dataset.case, what: form.elements.kind.value, note: form.elements.note.value};
   const files = {[packaged(file.name)]: file};
   if (!D.hf_client) { state.innerHTML = byHand(said, files); return; }
   if (!hfSigned()) { hfSaid = "Your sign-in with Hugging Face has expired: sign in again."; return drawSend(); }

@@ -266,7 +266,7 @@ function resultsTable(name) {
     + `<th data-key="method">Method</th><th data-key="${main}" class="n">${esc(label(main, name))} ${arrow(METRIC[main].better)}</th>${reference ? `<th class="n" title="Against ${esc(title("identity", name).toLowerCase())}">Change</th>` : ""}`
     + others.map(k => `<th data-key="${k}" class="n">${esc(label(k, name))} ${arrow(METRIC[k].better)}${skipped.includes(k) ? " *" : ""}</th>`).join("")
     + (reg ? `<th data-key="sdlogj" class="n">SDlogJ ${arrow(-1)}</th><th data-key="folds" class="n">Folds %</th>` : "") + `<th data-key="seconds" class="n">Time s</th>`
-    + `<th data-key="ram_mb" class="n" title="Peak RAM of the method's processes, mean over the cases">RAM GB</th><th data-key="vram_mb" class="n" title="Peak GPU memory of the method's processes, mean over the cases">GPU GB</th>${byMachine ? `<th data-key="machine">Machine</th>` : ""}</tr></thead>`;
+    + `<th data-key="ram_mb" class="n" title="Peak RAM of the method's processes on its largest case">RAM GB</th><th data-key="vram_mb" class="n" title="Peak GPU memory of the method's processes on its largest case">GPU GB</th>${byMachine ? `<th data-key="machine">Machine</th>` : ""}</tr></thead>`;
   const tags = l => [
     l.cases < l.of && tag(`${l.cases}/${noun(name, l.of)}`, "warn"),
     l.tier === 2 && tag("challenge settings", "", presetOf(l.method)?.summary),
@@ -287,12 +287,12 @@ function resultsTable(name) {
       + (byMachine ? `<td class="small" title="${esc(D.machines[l.machine]?.title ?? "")}">${identity ? "" : esc(short(l.machine))}</td>` : "") + `</tr>`;
   };
   const table = (rows, byMachine) => scroll(head(byMachine) + `<tbody>${rows.map(row(byMachine)).join("")}</tbody>`, "sortable").replace("<table", `<table data-set="${esc(name)}"`);
-  const several = machines.length > 1, rankedOnto = Object.keys(METRIC).filter(k => !SHOWN.has(k) && !skipped.includes(k) && top.some(l => l[k] != null));
+  const several = machines.length > 1;
   return (top.length ? table([...top, ...(reference && reference.rank == null ? [reference] : [])], several) + tieLine(top)
       : `<p class="small">No method has a result on every ${word} of this dataset yet.</p>` + (reference ? table([reference], false) : ""))
     + boardLink(`#/dataset/${name}`)
     + (top.length ? fold("How it is ranked", `<p class="small">A method's rank on a measure is its place among the methods here on that measure; the order is `
-      + `the mean of its ranks on ${rankedOnto.map(k => label(k, name)).join(", ")}, so the first one is not always the best in every column. The best value of `
+      + `the mean of its ranks on ${orderedOn(name).map(k => label(k, name)).join(", ")}, so the first one is not always the best in every column. The best value of `
       + `each column is in colour. ± is the 95% interval of the mean over the ${noun(name, set.cases.length)}. Two neighbours are tied when a paired Wilcoxon `
       + `test on the shared ${word}s does not find the upper one better on ${esc(label(main, name))} (5%): the places a method could hold are then shown under `
       + `its own. A method is ranked once it has a result on every ${word}. ${FAILS[set.task]}</p>`
