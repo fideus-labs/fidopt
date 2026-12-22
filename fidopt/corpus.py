@@ -280,8 +280,12 @@ def download(dataset: str, split: str) -> list[str]:
                                                             recursive=True) if not isinstance(e, RepoFolder)]
         except EntryNotFoundError:  # no case of that split on the hub
             files = []
-        thread_map(lambda path: hf_hub_download(repo, path, repo_type="dataset", revision=revision, local_dir=root()), files,
-                   max_workers=8, desc=f"{dataset}/{split}: {len(files)} files")
+        except Exception as error:  # the network (huggingface_hub 2 raises httpx2 errors, not OSError), offline mode
+            print(f"{repo} could not be listed ({type(error).__name__}): {dataset}/{split} as it is here", file=sys.stderr)
+            files = []
+        if files:
+            thread_map(lambda path: hf_hub_download(repo, path, repo_type="dataset", revision=revision, local_dir=root()), files,
+                       max_workers=8, desc=f"{dataset}/{split}: {len(files)} files")
     got = root() / dataset / split
     return sorted(p.name for p in got.iterdir() if p.is_dir() and not p.name.startswith(".")) if got.is_dir() else []
 

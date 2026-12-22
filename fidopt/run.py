@@ -239,11 +239,17 @@ def applies(method: str, dataset: str) -> bool:
     return refusal(method, dataset) is None
 
 
-def configured() -> dict:
-    """What sets a tuned run apart, each only when it is given: its settings (FIDOPT_SET, one NAME=VALUE a line) and the
-    digest of the folder its app comes from (FIDOPT_APPS_DIGEST). A row keeps them."""
+def configured(method: str) -> dict:
+    """What sets a run of an app apart from the published app's, each only when it is given: its settings (FIDOPT_SET,
+    one NAME=VALUE a line) and, for an app from a folder (FIDOPT_APPS), a digest of its files. A row keeps them; what is
+    not an app (the zero field, a field scored from elsewhere) has neither."""
+    if not described(method):
+        return {}
     settings = [line for line in os.environ.get("FIDOPT_SET", "").splitlines() if line.strip()]
-    return {k: v for k, v in (("set", settings), ("apps", os.environ.get("FIDOPT_APPS_DIGEST"))) if v}
+    folder = _manifest(method).parent
+    local = os.environ.get("FIDOPT_APPS")
+    apps = stamp(folder) if local and folder.parent == Path(local) else None
+    return {k: v for k, v in (("set", settings), ("apps", apps)) if v}
 
 
 def reusable(row: dict, build: str | None, configuration: dict, method: dict | None = None) -> bool:
@@ -261,7 +267,7 @@ def command(method: str) -> tuple[list[str], dict[str, str]]:
     benchmark, ``"set"`` of its app.json, then a tuned run's, FIDOPT_SET) and the test-time copies it states
     (FIDOPT_APP_TTA, ``"tta"``)."""
     info = method_info(method)
-    environment = {"FIDOPT_APP": method, "FIDOPT_APP_SET": "\n".join([*info.get("set", []), *configured().get("set", [])])}
+    environment = {"FIDOPT_APP": method, "FIDOPT_APP_SET": "\n".join([*info.get("set", []), *configured(method).get("set", [])])}
     if info.get("tta"):  # the authors' test-time copies: konfai-apps runs none unless told (--tta)
         environment["FIDOPT_APP_TTA"] = str(int(info["tta"]))
     return [python(), str(RUNNER / "serve.py")] if info.get("protocols") else [python(), str(RUNNER / "app.py"), task(info)], environment
@@ -433,7 +439,7 @@ def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output:
     which a wrapper's own error follows) and its last line."""
     lines = log.read_text(errors="replace").strip().splitlines()
     raised = [line.strip() for line in lines if re.match(r"\s*[\w.]*(Error|Exception)\b", line)]
-    tail = " | ".join(dict.fromkeys(raised[:1] + lines[-1:] if raised else lines[-3:]))[-300:]
+    tail = " | ".join(line[:200] for line in dict.fromkeys(raised[:1] + lines[-1:] if raised else lines[-3:]))  # each said from its start
     reason = f"no {what} after {timeout:.0f} s" if code == -9 else tail or f"exit {code}, no {output}"
     return {**cost, "error": reason}, None
 
@@ -566,7 +572,7 @@ def provenance(app: str) -> dict:
     """What a row keeps of the code an app ran as, where it can be read: the commit of the app's Hugging Face repository
     (``app_revision``: the revision konfai-apps runs it at, its name's after @, else the tag of konfai-apps' release where
     the repository has it, else main) and the version of
-    KonfAI. Nothing for apps from a folder (FIDOPT_APPS), whose digest the row keeps (``apps``)."""
+    KonfAI. Nothing for apps from a folder (FIDOPT_APPS), whose digest the row keeps (``apps``, configured)."""
     if os.environ.get("FIDOPT_APPS"):
         return {}
     from huggingface_hub import HfApi
@@ -581,13 +587,19 @@ def provenance(app: str) -> dict:
     return found
 
 
+def stamp(folder: Path) -> str | None:
+    """A digest of a folder's files, their sizes and times (Python's caches left out)."""
+    files = sorted((str(p.relative_to(folder)), p.stat().st_size, p.stat().st_mtime_ns) for p in folder.rglob("*")
+                   if p.is_file() and "__pycache__" not in p.parts)
+    return hashlib.sha256(json.dumps(files).encode()).hexdigest()[:16] if files else None
+
+
 def built(case: Case) -> str | None:
     """What the case was built as (corpus.builds); for a case the repository records nothing of (a development pair
-    added on this machine), a digest of its files' sizes and times."""
+    added on this machine), a digest of its files."""
     if recorded := builds(case.dataset, [case.name])[case.name]:
         return recorded
-    files = sorted((str(p.relative_to(case.folder)), p.stat().st_size, p.stat().st_mtime_ns) for p in case.folder.rglob("*") if p.is_file())
-    return f"local-{hashlib.sha256(json.dumps(files).encode()).hexdigest()[:16]}" if files else None
+    return f"local-{digest}" if (digest := stamp(case.folder)) else None
 
 
 def work_folder(machine: str, method: str, dataset: str, configuration: dict) -> str:
@@ -618,14 +630,17 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         raise SystemExit(f"{method} does not apply to {dataset}: {why}")
     path = results() / machine / slug(method) / f"{published.named(dataset, protocol)}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    # a method and machine's rows carry on from what they published: a published case is not run again
-    rows = json.loads(path.read_text()) if path.exists() else list(published.rows(dataset, protocol).get((method, machine), {}).values())
+    if path.exists():
+        rows = json.loads(path.read_text())
+    else:  # a method and machine's rows carry on from what they published on the test cases: a published case is not run again
+        held = published.rows(dataset, protocol).get((method, machine), {})
+        rows = [held[case] for case in descriptor(dataset)["cases"] if case in held] if held else []
     from .tasks import TASKS, of  # here, not at the top: tasks binds this module's routes
     task, wanted = prompted.task(protocol) if protocol else of(descriptor(dataset)), present(dataset, names)
     if (stray := [c.name for c in wanted if c.folder.parent.name in ("development", "train")]) and results() != development_results():
         raise SystemExit(f"{', '.join(stray[:5])}: not test cases of {dataset}, whose rows are the benchmark's; a development "
                          "case runs with --dev, its rows apart")
-    now, configuration = {case.name: built(case) for case in wanted}, configured()
+    now, configuration = {case.name: built(case) for case in wanted}, configured(method)
     known = described(method)
     version = method_info(method).get("version") if known else None
     through = command(method)[1].get("FIDOPT_APP") if known else None  # the app that produces the rows, if one does

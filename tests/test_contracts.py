@@ -550,18 +550,22 @@ def test_an_empty_list_of_cases_is_no_case_at_all(monkeypatch, tmp_path):
     assert corpus.cases("x", []) == [] and tables.load("x", []) == {} and tables.load("x")
 
 
-def test_a_run_fails_only_where_every_case_asked_for_failed(tmp_path):
+def test_a_run_fails_only_where_every_case_asked_for_failed(tmp_path, monkeypatch):
+    from fidopt import run
     from fidopt.cli import failed_everywhere
-    failed_everywhere(tmp_path / "none.json", None)  # every case reused from the published rows: nothing ran here
+    failed_everywhere(tmp_path / "none.json", "identity", None)  # every case reused from the published rows: nothing ran here
     rows = tmp_path / "rows.json"
-    rows.write_text(json.dumps([{"case": "a", "error": "no field"}, {"case": "b", "tre": 1.0}]))
-    failed_everywhere(rows, None)
-    try:  # the failed case alone, asked for, fails
-        failed_everywhere(rows, ["a"])
-    except SystemExit as stop:
-        assert "no field" in str(stop)
-    else:
-        raise AssertionError("a run that failed on every case asked for exits 1")
+    rows.write_text(json.dumps([{"case": "a", "error": "no field"}, {"case": "b", "tre": 1.0},
+                                {"case": "b", "set": ["bad=1"], "error": "diverged"}]))
+    failed_everywhere(rows, "identity", None)
+    for method, given, said in (("identity", None, "no field"), ("M", ["bad=1"], "diverged")):
+        monkeypatch.setattr(run, "configured", lambda _, given=given: {"set": given} if given else {})
+        try:  # the failed case alone, asked for, fails; and settings whose every case failed, beside a line that did not
+            failed_everywhere(rows, method, ["a"] if given is None else None)
+        except SystemExit as stop:
+            assert said in str(stop)
+        else:
+            raise AssertionError("a run that failed on every case asked for exits 1")
 
 
 def test_a_tuned_run_hands_its_settings_to_the_app_after_those_its_app_json_gives(monkeypatch, tmp_path):
@@ -2182,6 +2186,8 @@ def test_a_failure_is_said_by_its_first_exception(tmp_path):
     log.write_text("loading\nModuleNotFoundError: No module named 'fire'\nTraceback\nsubprocess.CalledProcessError: exit 1\n")
     assert run._failed({}, 1, log, 10, "segmentation", "SEG")[0]["error"] == \
         "ModuleNotFoundError: No module named 'fire' | subprocess.CalledProcessError: exit 1"
+    log.write_text("[App repository] Cannot apply --set 'bogus=1': parameter 'bogus' does not exist in the config.\n" + "hint " * 80)
+    assert run._failed({}, 1, log, 10, "field", "DVF")[0]["error"].startswith("[App repository] Cannot apply")  # the cause kept
 
 
 def test_each_set_of_settings_is_a_development_line_of_its_own(monkeypatch, tmp_path):
@@ -2201,9 +2207,16 @@ def test_each_set_of_settings_is_a_development_line_of_its_own(monkeypatch, tmp_
 
 
 def test_a_warp_that_erases_every_label_scores_the_grid_diagonal():
-    """KonfAI gives an erased label the grid's diagonal: left out while another label remains, the case's HD95 when none does."""
-    assert evaluation._kept({"1": 3.0, "2": 90.0}, 1) == {"1": 3.0}
-    assert evaluation._kept({"1": 90.0, "2": 90.0}, 2) == {"1": 90.0, "2": 90.0}
+    """KonfAI gives an erased label the grid's diagonal: left out while another label remains, the case's HD95 when none
+    does. Each erased label keeps no distance of its own: the organisers' rule (tables.official_case) counts it infinite."""
+    def scored(lost, distances):
+        report = {"MOVING_LABELS:FIXED_LABELS:Dice": {"c": 0.0}, "MOVING_LABELS:FIXED_LABELS:MissingLabels": {"c": lost},
+                  **{f"MOVING_LABELS:FIXED_LABELS:HD95:{k}": {"c": v} for k, v in distances.items()},
+                  **{f"MOVING_LABELS:FIXED_LABELS:Dice:{k}": {"c": 0.0} for k in distances}}
+        return evaluation.rows({"case": report})["c"]
+    assert scored(1, {"1": 3.0, "2": 90.0})["hd95"] == 3.0
+    row = scored(2, {"1": 90.0, "2": 90.0})
+    assert row["hd95"] == 90.0 and row["per_label"] == {"1": [0.0, None], "2": [0.0, None]}
 
 
 def test_check_passes_a_convention_only_when_the_field_tells_it():
@@ -2216,3 +2229,18 @@ def test_check_passes_a_convention_only_when_the_field_tells_it():
     assert check.led({"as written": 0.70, "negated": 0.40, "zero field": 0.56}, 0.01) == "OK"
     assert check.led({"as written": 0.40, "negated": 0.70, "zero field": 0.56}, 0.01).startswith("FAILED")
     assert check.led({"as written": 0.559, "components reversed": 0.559, "zero field": 0.558}, 0.01).startswith("UNDECIDED")
+
+
+def test_only_an_app_keeps_settings_and_one_from_a_folder_its_digest(monkeypatch, tmp_path):
+    """The zero field of a run with settings stays the one reference; an app from a folder is marked, by its files, so
+    that its rows are never published under the published app's name and run again when it changes."""
+    from fidopt import run
+    (tmp_path / "Reg").mkdir()
+    (tmp_path / "Reg" / "app.json").write_text("{}")
+    monkeypatch.setenv("FIDOPT_APPS", str(tmp_path))
+    monkeypatch.setenv("FIDOPT_SET", "iterations=5")
+    assert run.configured("identity") == {}
+    given = run.configured("me/Apps:Reg")
+    assert given["set"] == ["iterations=5"] and given["apps"]
+    (tmp_path / "Reg" / "app.json").write_text('{"changed": true}')
+    assert run.configured("me/Apps:Reg")["apps"] != given["apps"]

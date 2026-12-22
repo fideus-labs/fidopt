@@ -202,12 +202,13 @@ def _same(a: object, b: object) -> bool:
 
 
 def _refuse_stale(found: Rows) -> None:
-    """Stop at a row of a case that is not one of its dataset's test cases (a development case's), or of another build
-    of its case than the one its dataset records: it must be run again."""
+    """Stop at a row of a case that is not one of its dataset's test cases (a development case's, or one the dataset no
+    longer has), or of another build of its case than the one its dataset records: it must be run again."""
     tests = {d: set(descriptor(board(d)[0])["cases"]) for d in {key[2] for key in found}}
     if strays := sorted(key for key in found if key[3] not in tests[key[2]]):
-        raise SystemExit(f"{len(strays)} rows of cases that are not test cases, {'/'.join(strays[0])} the first: rows of "
-                         "development cases are for your own eyes, never published")
+        raise SystemExit(f"{len(strays)} rows of cases that are not test cases of their dataset, {'/'.join(strays[0])} the "
+                         "first: a development case's rows are for your own eyes, and a case the dataset no longer has is "
+                         "on no board; remove them from the file, never published")
     now = {d: builds(board(d)[0], {key[3] for key in found if key[2] == d}) for d in {key[2] for key in found}}
     if stale := sorted(key for key, row in found.items() if now[key[2]][key[3]] not in (None, row.get("built"))):
         raise SystemExit(f"{len(stale)} rows of another build than their dataset records, {'/'.join(stale[0])} the first: "
@@ -242,19 +243,25 @@ def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
         raise SystemExit(f"no rows to publish under {Path(folder).resolve()}")
     _refuse_unpublished(found)
     _refuse_stale(found)
-    sent = {}
-    for repository in sorted({repo(key[2]) for key in found}):
-        mine = {key: row for key, row in found.items() if repo(key[2]) == repository}
+    tables = {}
+    for repository in sorted({repo(key[2]) for key in found}):  # every table read before anything is sent
         try:
-            held, recorded = _hub(repository, None)
+            tables[repository] = _hub(repository, None)
         except Exception as error:  # the network, a missing token: nothing is sent over a table that was not read
             raise SystemExit(f"{repository} could not be read ({type(error).__name__}: {error}): nothing sent") from None
+    sent = {}
+    for repository, (held, recorded) in tables.items():
+        mine = {key: row for key, row in found.items() if repo(key[2]) == repository}
         merged = {**held, **mine}
         scored_as = {**recorded, **{key: text for key, text in records.items() if repo(key[2]) == repository}}
-        with tempfile.TemporaryDirectory() as scratch:
-            write(merged, scored_as, Path(scratch))
-            at = _upload(repository, Path(scratch), f"{len(mine)} rows")
-        back, recorded_back = _hub(repository, at)
+        try:
+            with tempfile.TemporaryDirectory() as scratch:
+                write(merged, scored_as, Path(scratch))
+                at = _upload(repository, Path(scratch), f"{len(mine)} rows")
+            back, recorded_back = _hub(repository, at)
+        except Exception as error:  # sending again is harmless: a row replaces that of its case
+            raise SystemExit(f"{repository}: {type(error).__name__}: {error}; sent before it: {', '.join(sent) or 'nothing'}; "
+                             "nothing removed, publish again") from None
         if not _same(sorted(map(list, back)), sorted(map(list, merged))) or recorded_back != scored_as \
                 or any(not _same(back[key], row) for key, row in merged.items()):
             raise SystemExit(f"{repository} at {at} does not hold the rows sent: nothing removed")

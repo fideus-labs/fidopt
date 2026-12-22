@@ -150,10 +150,15 @@ _MASKS = {"None": "", "BODY": "_body", "FIXED_MASK": "_mask"}
 def _kept(distances: dict, lost: int) -> dict:
     """KonfAI's HD95 of each label, less the ``lost`` labels the output lacks (MissingLabels): KonfAI scores such a
     label the grid's diagonal, longer than any distance within the grid, so they are the ``lost`` largest. A label
-    lost has no distance and stays out of the mean, as one not produced; when every label is lost, they are kept: the
-    case scores the grid's diagonal, as BraTS scores an empty prediction, never an undefined mean."""
+    lost has no distance and stays out of the mean, as one not produced."""
     gone = set(sorted(distances, key=distances.get, reverse=True)[:lost])
-    return {label: value for label, value in distances.items() if label not in gone} or distances
+    return {label: value for label, value in distances.items() if label not in gone}
+
+
+def _mean_hd95(kept: dict, distances: dict) -> float:
+    """The mean HD95 over the labels kept; when every label is lost, over KonfAI's diagonals: the case scores the grid's
+    diagonal, as BraTS scores an empty prediction, never an undefined mean."""
+    return float(np.mean(list((kept or distances).values()))) if distances else float("nan")
 
 
 def rows(report: dict) -> dict[str, dict]:
@@ -191,10 +196,11 @@ def rows(report: dict) -> dict[str, dict]:
             per_label = row["per_label" + suffix]
             row["labels" + suffix] = sorted(int(k) for k in per_label)
             row.setdefault("labels_lost" + suffix, 0)  # a set whose labels the two maps do not share: nothing lost
-            kept = _kept({k: v[1] for k, v in per_label.items() if v[1] is not None}, row["labels_lost" + suffix])
-            for label, entry in per_label.items():
+            distances = {k: v[1] for k, v in per_label.items() if v[1] is not None}
+            kept = _kept(distances, row["labels_lost" + suffix])
+            for label, entry in per_label.items():  # a lost label has no distance (tables.official_case: infinite)
                 entry[1] = kept.get(label)
-            row["hd95" + suffix] = float(np.mean(list(kept.values()))) if kept else float("nan")
+            row["hd95" + suffix] = _mean_hd95(kept, distances)
             row["per_label" + suffix] = {k: [round(v[0], 5) if v[0] is not None else None, round(v[1], 4) if v[1] is not None and np.isfinite(v[1]) else None]
                                          for k, v in sorted(per_label.items(), key=lambda item: int(item[0]))}
     return out
@@ -380,8 +386,8 @@ def rows_synthesis(dataset: str, report: dict, staged: dict[str, dict]) -> dict[
                     distances.setdefault(case, {})[parts[3]] = value
     for case, row in out.items():
         if "lost" in row:
-            kept = _kept(distances.get(case, {}), int(row.pop("lost")))
-            row["seg_hd95"] = float(np.mean(list(kept.values()))) if kept else float("nan")
+            found = distances.get(case, {})
+            row["seg_hd95"] = _mean_hd95(_kept(found, int(row.pop("lost"))), found)
     return out
 
 

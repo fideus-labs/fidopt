@@ -98,7 +98,8 @@ Each `--dev` run runs its cases again, so a changed method is scored as it is no
 field, a label map in the dataset's label ids or a synthetic image, on the case's grid ("Results computed
 elsewhere", `docs/evaluate.md`). Its rows go to
 `$FIDOPT_DATA/results/<machine>/`, never among the benchmark's. To compare settings, run each one with
-`--set NAME=VALUE` (repeatable, after those its `app.json` gives), then read the development board: each set of
+`--set NAME=VALUE` (repeatable, after those its `app.json` gives: a parameter of its model, or a key of its config by
+its dotted path, as konfai-apps takes them), then read the development board: each set of
 settings is a line of its own, named by them, and every line is ranked.
 
 ```bash

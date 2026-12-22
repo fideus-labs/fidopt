@@ -34,12 +34,14 @@ def on_development(dataset: str, wanted: list[str] | None = None) -> list[str]:
     return cases
 
 
-def failed_everywhere(path: Path, names: list[str] | None) -> None:
-    """Exit 1 when the method has no result on any case asked for (``names``, or every case of its rows). No file: every
-    case was reused from the published rows, nothing ran."""
+def failed_everywhere(path: Path, method: str, names: list[str] | None) -> None:
+    """Exit 1 when the method, with the settings it ran with, has no result on any case asked for (``names``, or every
+    case of its rows). No file: every case was reused from the published rows, nothing ran."""
+    from .run import configured
     if not path.is_file():
         return
-    rows = [r for r in json.loads(path.read_text()) if names is None or r["case"] in names]
+    given = configured(method).get("set")
+    rows = [r for r in json.loads(path.read_text()) if (names is None or r["case"] in names) and r.get("set") == given]
     if rows and all("error" in r for r in rows):
         raise SystemExit(f"failed on every case: {rows[0]['error']}")
 
@@ -267,8 +269,10 @@ def existing(text: str) -> Path:
 def main() -> None:
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # a stop runs the finally blocks: a container is not left running
     parser = arguments()
-    a = parser.parse_args()
+    a, extra = parser.parse_known_args()
     parser = parser.commands.choices[a.command]  # a command's error shows that command's usage
+    if extra:
+        parser.error(f"unrecognized arguments: {' '.join(extra)}")
     if os.environ.get("FIDOPT_WORK"):  # the folder every command's scratch goes under
         Path(os.environ["FIDOPT_WORK"]).mkdir(parents=True, exist_ok=True)
     if a.command == "datasets":
@@ -354,7 +358,7 @@ def main() -> None:
                      again=a.dev, protocol=protocol)  # a development run scores the method as it is now
                  for protocol in protocols(a.method) or [None]]  # a prompted method's, one after the other (prompted.py)
         for path in paths:  # every protocol runs before one that failed everywhere stops the command
-            failed_everywhere(path, cases)
+            failed_everywhere(path, a.method, cases)
         if a.dev:
             from . import tables
             tables.show(a.dataset, dev=True)
@@ -368,7 +372,7 @@ def main() -> None:
             warn_exposed(a.dataset)
         cases = on_development(a.dataset) if a.dev else None
         failed_everywhere(run(a.name, a.dataset, cases, "cpu", "submitted", 0, a.fields, a.voxels,
-                              again=True), cases)  # the files may have changed since they were last scored
+                              again=True), a.name, cases)  # the files may have changed since they were last scored
         if a.dev:
             from . import tables
             tables.show(a.dataset, dev=True)
@@ -391,7 +395,7 @@ def main() -> None:
         if kept_apart():  # said, or a board without its published lines passes for the benchmark's
             print(f"FIDOPT_RESULTS is set: only the rows under {results()} are read, not the published ones", file=sys.stderr)
         if a.track == "":
-            print("\n".join(sorted(tracks())))
+            print(json.dumps(sorted(tracks())) if a.json else "\n".join(sorted(tracks())))
             return
         if a.research and not a.track:  # a dataset's board is one: only a track's has a research form
             parser.error("--research goes with --track")

@@ -115,6 +115,19 @@ def test_a_datasets_rows_go_to_the_repository_of_its_licence_and_are_read_from_t
     assert published.rows("r")[("ants", "m")]["a"]["tre"] == 4.0 and published.scored() == {"x", "r"}
 
 
+def test_nothing_is_sent_while_one_repository_cannot_be_read(hub, monkeypatch):
+    """Every table is read before the first commit: no repository gets the rows while another's table is unknown."""
+    read = published._hub
+    def unreadable(repository, at):
+        if repository == published.REPOS["non-commercial"]:
+            raise OSError("no access")
+        return read(repository, at)
+    monkeypatch.setattr(published, "_hub", unreadable)
+    with pytest.raises(SystemExit, match="nothing sent"):
+        published.publish(tree(hub / "local", {**ROWS, ("m", "ants", "r", "a"): {"case": "a", "tre": 4.0}}))
+    assert read(published.REPOS["open"], None) == ({}, {})
+
+
 def test_an_ask_datasets_rows_lie_with_the_non_commercial_ones(monkeypatch):
     """A dataset whose cases are not redistributed keeps its scores in the restrictive repository, never the open one."""
     monkeypatch.setattr(published, "descriptor", lambda name: {"use": "ask"})

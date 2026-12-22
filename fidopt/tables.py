@@ -336,7 +336,7 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
         print(f"  nothing is ranked until identity, the source as given, has run on every case: fidopt run identity {dataset}"
               + (" --dev" if dev else ""))
     for method in sorted({m for (m, _), _ in lines}):
-        for note in notes(method, dataset):
+        for note in notes(method.split(" ")[0], dataset):  # a line of settings is its app's (run.settings)
             print(f"  note, {method}" + (f", {note['case']}" if "case" in note else "") + f": {note['note']}")
 
 

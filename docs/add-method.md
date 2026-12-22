@@ -124,7 +124,7 @@ Tune your own settings on the development pairs, never on the test pairs: `fidop
 ## Check and run
 
 Check the method and run it, with `FIDOPT_APPS=/path/to/apps` (a folder named like the app inside) while the app is not
-published yet:
+published yet. Its rows keep a digest of that folder (`apps`): run again when the app changes, never published:
 
 ```bash
 # the licence, the training data it declares, then the field convention on a synthetic pair
