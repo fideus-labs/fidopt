@@ -15,9 +15,9 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
   The corrections readers open on it as pull requests: one that is accepted is merged, and the new reference
   versioned (`fidopt corrections`, `fidopt truth`). Skill: `add-dataset`.
 - The scores, one dataset repository a licence as the corpus: `fideus-labs/fidopt-results` and
-  `fideus-labs/fidopt-results-restrictive`, with KonfAI Scout's reports under `scout/`. Rows are reviewed before
-  `fidopt publish` sends them; `notes.json` and each reference machine's `<machine>/machine.json` are at the root of
-  `fideus-labs/fidopt-results`.
+  `fideus-labs/fidopt-results-restrictive`, with KonfAI Scout's reports under `scout/`. The campaign publishes
+  each whole line as it ends, never one with a failed case; `notes.json` and each reference machine's
+  `<machine>/machine.json` are at the root of `fideus-labs/fidopt-results`.
 
 **The methods, the code and what it publishes**:
 
@@ -26,9 +26,9 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
 - The apps on Hugging Face, `fideus-labs/fidopt-registration`, `fidopt-segmentation`, `fidopt-synthesis`: a method is
   an app, named as konfai-apps names it, and its `app.json` says what the benchmark must know of it. At the root of each, `apps.json` names the apps kept in other repositories, and `methods/screening.json` is the
   screening of published methods.
-- `fidopt/` — the tasks, the contracts, the scorer, the tables, the site; `tests/`; `campaign/`
-  (local, not in the repository: the machines that run it keep it).
+- `fidopt/` — the tasks, the contracts, the scorer, the tables, the site; `tests/`.
   Skill: `score-and-boards`.
+- `fideus-labs/fidopt-campaign`, a private repository: one command runs what is not published yet and publishes it.
 - `fidopt/structures.json` — the vocabulary of structures a dataset names its labels with; a name it lacks is added
   there first.
 - `skills/`, `README.md`, `CONTRIBUTING.md`, `PROTOCOL.md`, `docs/`.
