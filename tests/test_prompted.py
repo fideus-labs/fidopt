@@ -18,12 +18,7 @@ from scipy import ndimage
 from fidopt import prompted, run, store
 from fidopt.corpus import Case
 
-try:
-    import cvpr25_reference as reference  # needs cc3d, the challenge's connected components
-except ImportError:
-    reference = None
-#: the tests held to the organisers' code, which need it
-organisers = pytest.mark.skipif(reference is None, reason="the challenge's own code needs cc3d (connected-components-3d)")
+import cvpr25_reference as reference  # the challenge's own code, with its connected components (cc3d)
 
 
 def ellipsoid(shape, centre, radii) -> np.ndarray:
@@ -40,7 +35,6 @@ def blobs(rng: np.random.RandomState, shape) -> np.ndarray:
     return mask
 
 
-@organisers
 def test_boxes_are_the_challenges():
     rng = np.random.RandomState(0)
     for trial in range(40):
@@ -51,7 +45,6 @@ def test_boxes_are_the_challenges():
         assert prompted.box(mask, shift) == theirs
 
 
-@organisers
 def test_clicks_are_the_challenges():
     rng = np.random.RandomState(1)
     for trial in range(60):

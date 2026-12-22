@@ -20,8 +20,9 @@ dependencies = [
     "dask[array]",
     "ngff-zarr",
     "zarr>=3",
-    # the evaluator: KonfAI with the criteria of fidopt/evaluation/*.yml (HD95, JacobianLogStd and JacobianFolding within a mask)
-    "konfai[imaging]>=1.9.1",
+    # the evaluator: KonfAI with the criteria of fidopt/evaluation/*.yml (HD95, JacobianLogStd and JacobianFolding within a mask),
+    # and the networks of the geometry's segmenter, TotalSegmentator's KonfAI port (smp)
+    "konfai[imaging,smp]>=1.9.1",
     # the inference stage of a synthesis's geometry (KonfAIInference): konfai-apps, which names its own konfai
     "konfai-apps>=1.9.1",
     # the corpus, the apps and the scores are read from Hugging Face
@@ -29,8 +30,6 @@ dependencies = [
     "requests",
     # the scores' one copy is read as Parquet from Hugging Face (published.py)
     "pyarrow",
-    # what the geometry's segmenter, TotalSegmentator's KonfAI port, needs
-    "segmentation_models_pytorch",
 ]
 
 [project.optional-dependencies]
@@ -86,6 +85,8 @@ konfai-apps = "==1.9.1"
 pyarrow = "==26.0.0"
 segmentation-models-pytorch = "==0.5.0"
 pytest = "==9.1.1"
+# the organisers' code of the CVPR 2025 interactive segmentation challenge, which tests/test_prompted.py holds prompted.py to
+connected-components-3d = "*"
 # the documentation (docs.fidopt.io)
 sphinx = "==9.1.0"
 myst-parser = "==5.1.0"
@@ -99,4 +100,3 @@ site = "fidopt site _build/site"
 serve = { cmd = "python -m http.server 8090 -b 127.0.0.1 -d _build/site", depends-on = ["site"] }
 # the documentation (docs.fidopt.io); its doctrees beside the pages, not among them
 docs = "python -m sphinx -W -q -b html -d _build/doctrees docs _build/docs"
-docs-serve = { cmd = "python -m http.server 8091 -b 127.0.0.1 -d _build/docs", depends-on = ["docs"] }
