@@ -2,13 +2,10 @@
 maps loaded as segmentations, the landmarks as point lists (fixed in red, moving in blue).
 
     python skills/add-dataset/scripts/view_case.py DATASET [CASE] [--dev]          the first test case when no case is named
-    python skills/add-dataset/scripts/view_case.py DATASET --list [--dev]          the dataset's case names
 
-FIDOPT_DATA holds the built corpus. A large image is written at its finest level of at most
-64 million voxels. The NIfTI copies go to $FIDOPT_INSPECT (default /var/tmp/fidopt-inspect/<dataset>/<case>/) and
-Slicer is started with SLICER (default `slicer` on the PATH); with --no-slicer the folder is only written.
+FIDOPT_DATA holds the built corpus. A large image is written at its finest level of at most 64 million voxels. The NIfTI
+copies go to /var/tmp/fidopt-inspect/<dataset>/<case>/, opened with the `slicer` of the PATH when there is one.
 """
-import os
 import shutil
 import subprocess
 import sys
@@ -56,27 +53,22 @@ def write(path: Path, out: Path) -> None:
 
 def main() -> None:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    dev, listing, no_slicer = "--dev" in sys.argv, "--list" in sys.argv, "--no-slicer" in sys.argv
     dataset = args[0]
     info = corpus.descriptor(dataset)
-    names = info.get("development", []) if dev else info["cases"]
-    if listing:
-        print("\n".join(names))
-        return
+    names = info.get("development", []) if "--dev" in sys.argv else info["cases"]
     case = corpus.cases(dataset, [args[1]] if len(args) > 1 else names[:1])[0]
-    root = Path(os.environ.get("FIDOPT_INSPECT", "/var/tmp/fidopt-inspect"))
     first = Path(str(case.fixed if info.get("task", "registration") == "registration" else case.image))
-    out = root / dataset / first.parent.name
+    out = Path("/var/tmp/fidopt-inspect") / dataset / first.parent.name
     out.mkdir(parents=True, exist_ok=True)
     source = first.parent
     for path in sorted(source.iterdir()) + sorted((source / "truth").iterdir() if (source / "truth").is_dir() else []):
         if path.name.endswith((store.SUFFIX, ".csv")):
             write(path, out)
     print(out)
-    if not no_slicer:
+    if slicer := shutil.which("slicer"):
         script = out / "load_in_slicer.py"
         script.write_text(SLICER_SCRIPT)
-        subprocess.Popen([os.environ.get("SLICER", "slicer"), "--python-script", str(script), str(out)],
+        subprocess.Popen([slicer, "--python-script", str(script), str(out)],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)  # Slicer outlives this command
 
 

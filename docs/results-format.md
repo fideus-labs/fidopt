@@ -51,9 +51,8 @@ an error in its row has no folder. A new run of the case replaces its folder.
 `labels.ome.zarr` is the method's label map, in the dataset's label values. `image.ome.zarr` is the synthetic image,
 in its own values. Each is the method's output whole, on its own grid, written with `fidopt.store.write`, the corpus's
 own format (OME-NGFF 0.6, the direction in its transformation to the world): a multiscale pyramid in sharded chunks, its
-levels made by the most frequent label for a label map and by the mean for an image. The viewer reads the level it
-needs, as it does a corpus image, and can go down to the full resolution: a super-resolution result is judged on the
-detail a reduced copy would lose. Kept whole, these results can also be scored again without running the method.
+levels made by the most frequent label for a label map and by the mean for an image. Kept whole, a result can be looked
+at down to its full resolution, and scored again without running the method.
 
 ## Segmentation from prompts
 
@@ -102,13 +101,5 @@ written in the store and pinned here).
   field drops the `z` axis everywhere. A dataset in another unit writes that unit (`micrometer`, or `pixel` for a
   dataset whose unit is `px`).
 
-## Writing one in Python
-
-`fidopt.previews.displacements(field, fixed, path, row)` writes one (`unit=` for a dataset in another unit).
-
-## Reading one in the browser
-
-The viewer reads a store's `zarr.json` and its one chunk over HTTPS with the visitor's token, decodes it (zstd), and
-for each voxel of the fixed image it draws: takes the voxel's world point `x`, interpolates `u` at `x` on the field's
-grid, and samples the moving image at `x + u(x)`, linearly for the image and by nearest neighbour for its labels.
-Points of the fixed image outside the field's grid take the nearest sample.
+`fidopt.previews.displacements(field, fixed, path, row)` writes one (`unit=` for a dataset in another unit). A reader
+gives a point of the fixed image outside the field's grid the nearest sample.

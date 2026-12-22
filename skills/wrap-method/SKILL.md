@@ -27,9 +27,8 @@ What an app is given and what it returns, task by task, is `docs/contract.md`: r
 1. **Learn the method before writing.** Its source and a pin (a commit, a release archive, a package version),
    its licence, its default settings and where they are documented, how it is called (a Python function, a
    command, a binary), what it needs (a GPU, masks, one modality, weights), what it writes and in which convention
-   (voxels or millimetres, which axes, which grid; which label ids mean what; which units). Weights have a licence
-   of their own: check it too. The rule is PROTOCOL.md, section 5: `app.json` declares the real licence. With no
-   licence, or terms that forbid running it here, stop and report: the method cannot join.
+   (voxels or millimetres, which axes, which grid; which label ids mean what; which units). Its licence, code and
+   weights, decides whether it can join: `add-method`, step 1.
 2. **Fetch the authors' code at its pin, on first use**, with the helpers of `templates/baselines.py` (a checkout at
    a commit, a release archive or weights checked by SHA-256, a checkout built once, an environment on its own
    Python): their docstrings say what each does and where it keeps what it fetches. Never copy or modify the authors'

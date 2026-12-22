@@ -178,23 +178,16 @@ def correction(segmented: np.ndarray, target: np.ndarray) -> tuple[list[int], bo
     return [int(v) for v in voxel[::-1]], bool(target[tuple(voxel)])
 
 
-def first(protocol_name: str, target: np.ndarray, seed: int) -> dict:
-    """A target's first prompt under a protocol: its box, or one click at its centre."""
-    if protocol_name == "box":
-        return {"box": box(target, int(np.random.RandomState(seed).randint(0, 6)))}
-    return {"point": correction(np.zeros_like(target), target)[0]}
-
-
-def first_of(protocol_name: str, instances: np.ndarray, lesion: tuple[slice, ...], target: int, seed: int) -> dict:
-    """Target ``target``'s first prompt, drawn on the slices it lies on (``lesion``, its box in ``instances``): the
-    prompt ``first`` draws on the whole image, without reading it."""
+def first(protocol_name: str, instances: np.ndarray, lesion: tuple[slice, ...], target: int, seed: int) -> dict:
+    """Target ``target``'s first prompt under a protocol: its box, or one click at its centre. It is drawn on the slices
+    the target lies on (``lesion``, its box in ``instances``), and is the one the whole image would give."""
     along = lesion[0]
-    prompt = first(protocol_name, instances[along] == target, seed)
-    if "box" in prompt:
-        prompt["box"].update({key: prompt["box"][key] + along.start for key in ("z_min", "z_max", "z_mid")})
-    else:
-        prompt["point"][2] += along.start
-    return prompt
+    mask = instances[along] == target
+    if protocol_name == "box":
+        drawn = box(mask, int(np.random.RandomState(seed).randint(0, 6)))
+        return {"box": {**drawn, **{key: drawn[key] + along.start for key in ("z_min", "z_max", "z_mid")}}}
+    x, y, z = correction(np.zeros_like(mask), mask)[0]
+    return {"point": [x, y, z + along.start]}
 
 
 def click_of(last: np.ndarray, instances: np.ndarray, boxes: list, target: int) -> tuple[list[int], bool] | None:
@@ -211,11 +204,6 @@ def seed(case: Case, target: int) -> int:
     return int(hashlib.sha256(f"2025:{case.dataset}:{case.name}:{target}".encode()).hexdigest()[:8], 16)
 
 
-def auc(values: list[float]) -> float:
-    """The challenge's area under a curve: the trapezoids over the 5 correction steps, at most 4."""
-    return float(np.trapezoid(values[-CORRECTIONS:]))
-
-
 class Session:
     """A method's ``serve.py --serve``: its model loaded once, then one step a line.
 
@@ -225,7 +213,7 @@ class Session:
 
     def __init__(self, method: str, gpu: str, log: Path, timeout: float, modality: str):
         from .run import method_info, started
-        self.gpu = gpu
+        self.method, self.gpu = method, gpu
         arguments, environment = started(method, gpu)
         environment["FIDOPT_MODALITY"] = modality
         if box := method_info(method).get("box"):  # which box the app takes of the protocol's: "volume" or "slice"
@@ -315,25 +303,27 @@ class Session:
         self.log.close()
 
 
-_sessions: dict[tuple[str, str], Session] = {}
+_session: Session | None = None
 
 
-def _session(method: str, dataset: str, gpu: str, timeout: float) -> Session:
+def _started(method: str, dataset: str, gpu: str, timeout: float) -> Session:
     """The method's session on this GPU, started once and kept for every case of the run, on a GPU no other process
     uses (run.exclusive)."""
-    if (method, gpu) not in _sessions or not _sessions[(method, gpu)].alive:
+    global _session
+    if not _session or not _session.alive or (_session.method, _session.gpu) != (method, gpu):
+        close()
         from .run import exclusive
         exclusive(gpu)
         logs = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())) / "fidopt-logs"
-        _sessions[(method, gpu)] = Session(method, gpu, logs / f"{slug(method)}__{dataset}.session.log", timeout,
-                                           descriptor(dataset)["modalities"][0])
-    return _sessions[(method, gpu)]
+        _session = Session(method, gpu, logs / f"{slug(method)}__{dataset}.session.log", timeout, descriptor(dataset)["modalities"][0])
+    return _session
 
 
 def close() -> None:
-    for session in _sessions.values():
-        session.close()
-    _sessions.clear()
+    global _session
+    if _session:
+        _session.close()
+    _session = None
 
 
 atexit.register(close)
@@ -363,9 +353,9 @@ def produce(method: str, case: Case, work: Path, gpu: str, timeout: float, proto
     session once the GPU is free, three times at most."""
     for _ in range(3):
         row, shown = _produce(method, case, work, gpu, timeout, protocol)
-        if not (session := _sessions.get((method, gpu))) or not session.shared:
+        if not _session or not _session.shared:
             return row, shown
-        _sessions.pop((method, gpu)).kill()
+        _session.kill()
     raise SystemExit(f"another process took GPU {gpu} during each of three runs of {method} on {case.name}: a run needs it to itself")
 
 
@@ -396,10 +386,10 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
     mask_path = case.mask
     image = store.geometry(case.image)  # the grid of the case's image: the method holds the image, not this process
     lesion = ndimage.find_objects(instances)  # each target's box, by its id: a prompt is drawn there, not on the image
-    prompts = [{"id": t["id"], **first_of(protocol, instances, lesion[t["id"] - 1], t["id"], seed(case, t["id"])), "clicks": []}
+    prompts = [{"id": t["id"], **first(protocol, instances, lesion[t["id"] - 1], t["id"], seed(case, t["id"])), "clicks": []}
                for t in found]
     try:
-        session = _session(method, case.dataset, gpu, timeout)
+        session = _started(method, case.dataset, gpu, timeout)
     except RuntimeError as error:
         return {"targets": len(found), "error": str(error)}, None
     session.reset()
@@ -443,7 +433,7 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
             produced += 1
             if ignore is not None:
                 mask[ignore] = 0
-        if previous and previous != out:
+        if previous:
             previous.unlink(missing_ok=True)  # a step's mask is kept until the next has read it
         last, previous = mask, out if out.exists() else None
         keep(last, f"STEP{step}.mha")
@@ -520,8 +510,9 @@ def evaluate(dataset: str, outputs: dict, gpu: str = "cpu") -> tuple[dict[str, d
             per_target.append({**t, "dice": [round(d, 5) for d in dice], "sdice": sdice})
         dice_steps = [round(float(np.mean([t["dice"][s] for t in per_target])), 5) for s in range(CORRECTIONS + 1)]
         sdice_steps = [round(float(np.mean([t["sdice"][s] for t in per_target])), 5) for s in range(CORRECTIONS + 1)]
+        auc = lambda steps: round(float(np.trapezoid(steps[-CORRECTIONS:])), 5)  # the challenge's: over the 5 corrections, at most 4
         rows[case.name] = {"dice": dice_steps[-1], "sdice": sdice_steps[-1], "dice_first": dice_steps[0],
-                           "dice_auc": round(auc(dice_steps), 5), "sdice_auc": round(auc(sdice_steps), 5),
+                           "dice_auc": auc(dice_steps), "sdice_auc": auc(sdice_steps),
                            "dice_steps": dice_steps, "sdice_steps": sdice_steps, "per_target": per_target}
     return rows, record
 

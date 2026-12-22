@@ -14,10 +14,7 @@ Spotted a problem? Open an issue: every number can be traced back, so every numb
 
 ## From a pull request to the leaderboards
 
-A method or a dataset is brought as a pull request on Hugging Face: a method on the apps repository of its task, a
-dataset on the corpus repository of its licence. The site's "Contribute" page leads there. Everything
-is decided on Hugging Face, by who maintains the repository: the site holds no maintainer's list and no decision of
-its own.
+Everything is decided on Hugging Face, by who maintains the repository: the site holds no decision of its own.
 
 1. **Brought.** The pull request is open. Nothing runs yet.
 2. **Checked.** A maintainer has read what was brought and checked that it runs. A method is somebody else's code:

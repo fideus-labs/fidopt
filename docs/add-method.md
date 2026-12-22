@@ -124,9 +124,8 @@ A preset's `"set"` is the settings `konfai-apps` runs it with, whoever runs it; 
 above, is what the benchmark adds at every run.
 
 Settings chosen for a task, by a challenge's organisers or by the authors for their entry, go in a preset of their own
-with `"tier": 2`, its source and the datasets it was configured for (`"datasets"`); [the protocol](protocol.md)
-("Two tiers") says how such a preset is shown. A default is one setting for every dataset: chosen on development pairs, it
-stays a default.
+with `"tier": 2`, its source and the datasets it was configured for (`"datasets"`): [the protocol](protocol.md), "Two
+tiers".
 
 Tune your own settings on the development pairs, never on the test pairs: `fidopt get <dataset>` brings them into
 `$FIDOPT_DATA/<dataset>/development` ([Evaluate your method](evaluate.md)).

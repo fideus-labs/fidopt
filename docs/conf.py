@@ -56,6 +56,7 @@ html_theme_options = {
             {"title": "Protocol", "url": "protocol", "summary": "The rules behind every number"},
             {"title": "The run contract", "url": "contract", "summary": "What an app is given and returns"},
             {"title": "Commands", "url": "commands", "summary": "Every command and its options"},
+            {"title": "The site's data", "url": "api", "summary": "The boards as JSON, for a program"},
             {"title": "Environment variables", "url": "environment", "summary": "Where fidopt reads and writes"},
             {"title": "Result images", "url": "results-format", "summary": "The stores the site's viewer reads"},
             {"title": "Skills", "url": "skills", "summary": "For Claude Code, Codex or another agent"},

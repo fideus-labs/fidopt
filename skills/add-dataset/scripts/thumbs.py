@@ -21,7 +21,7 @@ import numpy as np
 import SimpleITK as sitk
 from PIL import Image, ImageDraw
 
-from fidopt import corpus, large, store
+from fidopt import corpus, large
 
 SIDE, OUT_PX = 768, 512
 LINE = (160, 178, 255)  # the site's accent, for outlines and dots

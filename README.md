@@ -90,15 +90,10 @@ boards.
 
 ## For agents
 
-Everything an agent needs is a command: list the problems (`fidopt datasets --json`), build the development cases, get
-scored on them as often as needed (`fidopt run <method> <dataset> --dev`, `fidopt table <dataset> --dev --json`),
-bring the method as a KonfAI app, which the maintainers run on the test cases once it is published, and read where
-it stands next to the baselines; the `evaluate-method`
-skill walks that loop. `fidopt table <dataset> --json` gives the board: the published scores, read from the [results'
-one copy](https://huggingface.co/datasets/fideus-labs/fidopt-results) at its latest revision, with the agent's own
-unpublished runs among them. Without fidopt, its Parquet tables read with pandas or DuckDB. The skills of `skills/`
-give an agent each kind of work on the benchmark: [what each does, and how to install
-them](https://docs.fidopt.io/skills.html).
+Everything an agent needs is a command, and `--json` gives its answer as data. The skills of `skills/` walk it through
+each kind of work, `evaluate-method` from the problem to a line on the boards: [what each does, and how to install
+them](https://docs.fidopt.io/skills.html). Without fidopt, the [scores'](https://huggingface.co/datasets/fideus-labs/fidopt-results)
+Parquet tables read with pandas or DuckDB.
 
 ## The corpus
 
@@ -136,10 +131,8 @@ labels are matched with each dataset's structures by name, and
 [synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis) too. Every baseline, with its licence and its line on
 the boards, is listed on [fidopt.io](https://fidopt.io/#/methods).
 
-A registration app runs with konfai-apps, which `pip install fidopt` installs,
-`konfai-apps infer fideus-labs/fidopt-registration:ANTs_SyN -i fixed.nii.gz -i moving.nii.gz -o out`;
-`fidopt run fideus-labs/fidopt-registration:ANTs_SyN <dataset>` runs it through the benchmark, as the boards' line of
-that name: a method is named as `konfai-apps` names its app.
+A method is named as `konfai-apps` names its app, on the boards and in every command. Each method's page there gives the
+command that runs it on your images.
 
 ## Quick start
 

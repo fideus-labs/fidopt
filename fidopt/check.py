@@ -135,11 +135,11 @@ def convention(method: str, gpu: str, dimension: int) -> str:
             if done.returncode:  # what stopped it is on stderr, said by the runner
                 print(f"{method}, {dimension}D, {name}: gave no field (exit {done.returncode})")
                 return "FAILED"
-            field = sitk.ReadImage(f"{tmp}/DVF.nii.gz")
-            assert field.GetSize() == fixed.GetSize() and field.GetNumberOfComponentsPerPixel() == dimension
-            assert field.GetPixelID() == sitk.sitkVectorFloat32, field.GetPixelIDTypeAsString()
-            assert np.allclose(field.GetDirection(), fixed.GetDirection(), atol=1e-5), "direction"
-            assert np.allclose(field.GetOrigin(), fixed.GetOrigin(), atol=1e-3), "origin"
+            try:
+                field = fields.read(f"{tmp}/DVF.nii.gz", fixed)
+            except ValueError as error:
+                print(f"{method}, {dimension}D, {name}: {error}")
+                return "FAILED"
             u = np.median(sitk.GetArrayFromImage(field)[(slice(12, -12),) * dimension].reshape(-1, dimension), axis=0)
             spacing = np.array(fixed.GetSpacing())
             voxels = np.linalg.inv(direction) @ u / spacing  # the voxel displacement behind u
@@ -183,10 +183,9 @@ def check_segmentation_on(method: str, case: Case, gpu: str = "cpu") -> bool:
     """The method's map on a case of the corpus, scored structure by structure: it must produce at least one of the
     structures the dataset names, and beat the empty map (Dice 0) on what it produces."""
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
-        if (prediction := produced(method, case, tmp, gpu)) is None:
+        if produced(method, case, tmp, gpu) is None:
             return False
-        sitk.WriteImage(prediction, f"{tmp}/SEG.nii.gz")
-        row = evaluation.evaluate_segmentation(case.dataset, {case: Path(tmp) / "SEG.nii.gz"}, gpu)[0][case.name]
+        row = evaluation.evaluate_segmentation(case.dataset, {case: Path(tmp) / "out" / "SEG.nii.gz"}, gpu)[0][case.name]
     print(f"{method} on {case.dataset}/{case.name}: {row['structures']} of {row['of']} structures, Dice "
           + ", ".join(f"{n} {v[0]:.3f}" for n, v in row["per_structure"].items()) + (f"; missing {row['missing']}" if row["missing"] else ""))
     found = [n for n in row["per_structure"] if n not in row["missing"] and n not in row["spurious"]]  # of the truth's

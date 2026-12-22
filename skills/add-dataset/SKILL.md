@@ -54,9 +54,7 @@ descriptor key.
    extra). It fetches through `fidopt.fetch` (`from fidopt.fetch import open_zip`), reads archives by HTTP ranges,
    pins a version, commit, ETag or checksum for every file, and holds no local path and no secret. What a provider
    only gives by hand is read from `RAW`, the script saying which file to put there.
-   When the dataset holds subjects that another dataset tests, or several cases a subject, declare them under
-   `shared_subjects` in the descriptor: `datasets`, those holding the same subjects under the same case names (each
-   names the other back), and `cases`, a case mapped to the test case it shares a subject with (`"<dataset>/<case>"`).
+   Subjects that another dataset tests, or several cases a subject, are declared (`shared_subjects`, on the page).
 8. **Descriptor.** Every fact from the dataset's own pages, cited in `origin`. Plain, short English: the description
    in one sentence, the split in two or three, each note a few lines on one point (where the truth falls short, how
    aligned the pairs start, what a reviewer found). No dates of decisions, no history of the build.
@@ -64,33 +62,25 @@ descriptor key.
 
 ## Steps
 
-1. **Screen.** Find the row in `screening.json`, `screening_segmentation.json` or `screening_synthesis.json` (the
-   root of `fideus-labs/fidopt`).
-2. **Check before downloading:** licence, access, truth, duplicates (rules 1 to 4). Write down each answer; stop if
-   one fails.
-3. **Write** `<Name>/dataset.json` and `prepare.py` in a folder of `FIDOPT_DATASETS`.
-4. **Download only the drawn cases** to a scratch folder (`FIDOPT_WORK`, not `/tmp`). Keep 60 GB free.
-   One or two streams to a host at a time; never retry a 403.
-5. **Draw, build, verify:** `fidopt draw`, `fidopt build --record`, the same with `--dev`, `fidopt verify` with and
-   without `--dev`. `fidopt verify` misses a case folder that is not there: check every case has its folder.
-6. **Look at the built cases.** At least three test cases: one grid for image, mask and truth, plausible spacing,
-   left and right right where it can be told, label values against the descriptor and named as in
-   `fidopt/structures.json`, landmarks inside the images, intensities in the stated unit (CT in Hounsfield units);
-   render one overlay and look at it. Measure the start: `fidopt run identity` (registration, and synthesis: the source as given), TotalSegmentator on one case (segmentation). A baseline worse than doing nothing
-   is a fault to explain.
-7. **Review.** A reviewer who did not build the dataset checks it with `review.md`. Admit only READY or
+`docs/add-dataset.md`, "The order", gives them; what an agent adds to each:
+
+1. **Screen** in the list of its task: `screening.json` (registration), `screening_segmentation.json` or
+   `screening_synthesis.json`, at the root of `fideus-labs/fidopt`.
+2. **Before downloading:** licence, access, truth, duplicates (rules 1 to 4). Write down each answer; stop if one fails.
+3. **Download only the drawn cases** to a scratch folder (`FIDOPT_WORK`, not `/tmp`). Keep 60 GB free. One or two
+   streams to a host at a time; never retry a 403.
+4. **Verify** misses a case folder that is not there: check every case has its folder.
+5. **Look**, further than the page asks: one grid for image, mask and truth, plausible spacing, label values against the
+   descriptor and named as in `fidopt/structures.json`, landmarks inside the images; render one overlay and look at it.
+   A baseline worse than doing nothing is a fault to explain.
+6. **Review.** A reviewer who did not build the dataset checks it with `review.md`. Admit only READY or
    FIXED-AND-READY.
-8. **Admit.** Give it its track and family in its descriptor, its thumbnail and its `LICENSE.md`, then lint it until
-   it prints "nothing to fix", as `docs/add-dataset.md`, "Build", says. A dataset taken from a challenge whose
-   leaderboard is public keeps it: `python skills/add-dataset/scripts/leaderboard.py <Name> <leaderboard URL>` writes
-   `<Name>/leaderboards.json` (a Grand Challenge page; a board of another kind is written by hand in the same form, as
-   `PROTOCOL.md` says).
-9. **Pull request.** Open it on the corpus repository of its licence as `docs/add-dataset.md`, "On Hugging Face",
-   says, its description saying what the dataset is, its truth and its track; the shared lists go in a pull request
-   on `fideus-labs/fidopt`.
-10. **Once merged**, a maintainer refreshes the cards with `python skills/add-dataset/scripts/hf_card.py`, which commits
-   them to both corpus repositories.
-11. **Clean up** the downloads and prepared cases once verified.
+7. **Leaderboards.** A dataset taken from a challenge whose leaderboard is public keeps it:
+   `python skills/add-dataset/scripts/leaderboard.py <Name> <leaderboard URL>` writes `<Name>/leaderboards.json` (a
+   Grand Challenge page; a board of another kind is written by hand in the same form, as `PROTOCOL.md` says).
+8. **Pull request.** A change to the shared lists goes in one on `fideus-labs/fidopt`. Once merged, a maintainer
+   refreshes the cards with `python skills/add-dataset/scripts/hf_card.py`, which commits them to both corpus repositories.
+9. **Clean up** the downloads and prepared cases once verified.
 
 ## Heavy steps
 
