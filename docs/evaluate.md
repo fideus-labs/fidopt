@@ -25,6 +25,8 @@ for case in present("L2R_HippocampusMR", development_cases("L2R_HippocampusMR"))
     sitk.WriteImage(field, f"fields/{case.slug}.nii.gz")
 ```
 
+For a segmentation or a synthesis, the image a method reads is `case.image`, and its result is on that image's grid.
+
 ```bash
 # fields, in millimetres
 fidopt score my_method L2R_ThoraxCBCT --outputs /path/to/fields --dev
@@ -32,6 +34,8 @@ fidopt score my_method L2R_ThoraxCBCT --outputs /path/to/fields --dev
 fidopt score my_method L2R_ThoraxCBCT --outputs /path/to/disp --voxels --dev
 # label maps
 fidopt score my_method ACDC_Seg --outputs /path/to/maps --dev
+# synthetic images
+fidopt score my_method SynthRAD_BrainMRCT_Syn --outputs /path/to/images --dev
 ```
 
 `fidopt score` reads the ground truth of the cases from your copy of the corpus and scores every case again each time, as

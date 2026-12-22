@@ -147,7 +147,7 @@ that name: a method is named as `konfai-apps` names its app.
 ## Quick start
 
 ```bash
-# fidopt brings torch with CUDA (about 6 GB); on a machine without a GPU, take the CPU build:
+# fidopt brings torch with CUDA (with the apps' environment, about 15 GB); on a machine without a GPU, take the CPU build:
 #   pip install fidopt --extra-index-url https://download.pytorch.org/whl/cpu
 pip install fidopt
 # the environment the methods run in, apart from fidopt's (fidopt setup --help)

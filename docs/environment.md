@@ -4,10 +4,10 @@
 
 | Variable | What it names |
 |---|---|
-| `FIDOPT_DATA` | the built corpus, laid out as the corpus repositories hold it: `<dataset>/test/`, `<dataset>/development/`, `<dataset>/train/` (the cases a method may train on), one folder a case; the rows of `--dev` runs under `results/` |
+| `FIDOPT_DATA` | the built corpus, laid out as the corpus repositories hold it: `<dataset>/test/`, `<dataset>/development/`, `<dataset>/train/` (the cases a method may train on), one folder a case; the rows of `--dev` runs under `results/`, the real CTs' organs a synthesis is scored on under `organs/` |
 | `FIDOPT_WORK` | scratch: downloads being prepared, a run's outputs and logs, the evaluation's workspace; the system's temporary folder unless set, often too small for 3D datasets |
 | `FIDOPT_APPS` | a folder of apps (`<App>/app.json`, a method being added or changed), run instead of the published app of the same name: only the folder's name counts, and the repository before `:` is yours to choose and names the rows. The folder may be the app's source, unbundled, while you change it; bundle it once, for the pull request |
-| `TORCH_INDEX` | the index `fidopt setup` installs torch from: CUDA 13's on a machine with an NVIDIA GPU, the CPU build's elsewhere, unless set |
+| `TORCH_INDEX` | the index `fidopt setup` installs torch from: PyPI, whose torch is the CUDA build, on a machine with an NVIDIA GPU, PyTorch's CPU index elsewhere, unless set; a driver too old for PyPI's CUDA takes an older one (`https://download.pytorch.org/whl/cu130`) |
 | `HF_HUB_OFFLINE` | `1` on a machine without network: a run takes an app at the commit its last fetch into this Hugging Face cache took, where it fetches the app from Hugging Face before its first case otherwise |
 | `HF_TOKEN` | your Hugging Face token, where an account is needed: `fidopt publish`; `fidopt corrections` reads without one |
 

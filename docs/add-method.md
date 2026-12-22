@@ -134,7 +134,9 @@ folder (`apps`): run again when the app changes, never published:
 fidopt check me/my-apps:MyMethod
 # on a development case: the check of a segmentation, a synthesis, or a network trained on anatomy
 fidopt check me/my-apps:MyMethod --on <dataset> <case>
-# rows in results/<machine>/me--my-apps--MyMethod/<dataset>.json
+# on the development cases, as often as needed: scored, then ranked beside your other runs
+fidopt run me/my-apps:MyMethod <dataset> --dev
+# on the test cases, once it is settled: rows in results/<machine>/me--my-apps--MyMethod/<dataset>.json
 fidopt run me/my-apps:MyMethod <dataset>
 # your rows beside the published ones, on this machine only (--json for an agent)
 fidopt table <dataset>
