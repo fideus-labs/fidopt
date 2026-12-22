@@ -201,15 +201,15 @@ function hfSignOut() {
   if (pick("corrections")) drawCorrections();
 }
 // Where a correction goes, under its form: its button (`button`, its id; `words`) once the reader is signed in with
-// Hugging Face, or the sign-in; without the app's client id, `alone`, or the way to open the pull request by hand.
-function sendArea(button, words, alone = "") {
+// Hugging Face, or the sign-in; without the app's client id, the way to open the pull request by hand.
+function sendArea(button, words) {
   const who = hfSigned();
   return `<div id="hf-send" data-button="${esc(button)}" data-words="${esc(words)}"><div class="actions">`
-    + (!D.hf_client ? alone || `<button class="btn primary" type="submit" id="${esc(button)}">Show how to open it on Hugging Face</button>`
+    + (!D.hf_client ? `<button class="btn primary" type="submit" id="${esc(button)}">Show how to open it on Hugging Face</button>`
       : who ? `<button class="btn primary" type="submit" id="${esc(button)}">${esc(words)} as ${esc(who.name)}</button><button class="chip" type="button" id="hf-sign-out">Sign out of Hugging Face</button>`
       : `<button class="btn primary" type="button" id="hf-sign-in">Sign in with Hugging Face</button>`)
-    + `</div><p class="small">${hfSaid ? `${esc(hfSaid)} ` : ""}${!D.hf_client && alone ? "" : `It goes to the corpus repository of the dataset's licence on Hugging Face, ${CORPORA.map(c => `<a href="${HUB}/datasets/${c}" rel="noopener">${c}</a>`).join(" or ")}, as a pull request under your account. `
-    + `The maintainers review it there; no score changes before they accept it.`}</p></div>`;
+    + `</div><p class="small">${hfSaid ? `${esc(hfSaid)} ` : ""}It goes to the corpus repository of the dataset's licence on Hugging Face, ${CORPORA.map(c => `<a href="${HUB}/datasets/${c}" rel="noopener">${c}</a>`).join(" or ")}, as a pull request under your account. `
+    + `The maintainers review it there; no score changes before they accept it.</p></div>`;
 }
 function drawSend() {
   const host = pick("hf-send");

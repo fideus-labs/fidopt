@@ -246,8 +246,7 @@ function readField(base, path, row) {
     let group;
     try { group = await z.open(root.resolve(path), {kind: "group"}); } catch { return null; }
     if (group.attrs.fidopt?.built !== row.built || group.attrs.fidopt?.date !== row.date) return null;
-    const sequence = group.attrs.ome.multiscales[0].datasets[0].coordinateTransformations[0].transformations;
-    const scale = sequence.find(t => t.type === "scale").scale, start = sequence.find(t => t.type === "translation").translation;
+    const {scale, translation: start} = steps(group.attrs.ome.multiscales[0].datasets[0]);
     const field = await z.get(await z.open(root.resolve(`${path}/0`), {kind: "array"}));
     const n = field.shape.length - 1;  // [z, y, x, d] or [y, x, d]
     return {u: Float32Array.from(field.data), size: field.shape.slice(0, n).reverse(), step: scale.slice(0, n).reverse(), low: start.slice(0, n).reverse()};
@@ -338,7 +337,7 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
   const set = SETS[dataset], files = caseFiles(dataset, pair), channels = set.channels || [], hf = HF(dataset);
   const read = (base, path, ch) => path ? readStore(base, path, ch, stage) : null;
   const line = lineIn(dataset, method), row = line?.rows[pair], {method: app, protocol} = chosen(method);
-  const stem = row?.built && `${line.machine}/${methodSlug(app)}/${protocol ? `${dataset}.${protocol}` : dataset}/${pair.replaceAll("/", "__")}/`;
+  const stem = row?.built && `${line.machine}/${methodSlug(app)}/${protocol ? `${dataset}.${protocol}` : dataset}/${slug(pair)}/`;
   const stored = !before && stem && set.task !== "registration" ? `${stem}${set.task === "segmentation" ? "labels" : "image"}.ome.zarr` : null;
   const fieldPath = !before && stem && set.task === "registration" && files.moving ? `${stem}field.ome.zarr` : null;
   const sides = on ? (before ? ["fixed", "moving"] : ["fixed"]) : [];
@@ -352,7 +351,7 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
   if (!base) return null;
   const levels = [base, moving, fixedLabels, movingLabels, result].map(image => image?.level ?? "").join();
   if (levels === drawn) return {same: true, levels};
-  const out = {base: niftiUrl(base, "base.nii"), over: null, labels: [], points: [], carried: false, result: !before, levels,
+  const out = {base: niftiUrl(base, "base.nii"), over: null, labels: [], points: [], result: !before, levels,
                refine: [base, moving, fixedLabels, movingLabels, result].some(image => image?.refinable)};
   if (fixedLabels) out.labels.push(["fixed", niftiUrl(await onGrid(base, fixedLabels, true), "labels_fixed.nii")]);
   if (before) {
@@ -360,14 +359,14 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
     if (movingLabels) out.labels.push(["moving", niftiUrl(await onGrid(base, movingLabels, true), "labels_moving.nii")]);  // compared voxel by voxel with the fixed one's
   } else if (set.task !== "registration") {  // a segmentation's map or a synthetic image, stored as the row left it
     out.result = !!result && result.row?.built === row.built && result.row?.date === row.date;
-    if (out.result && set.task === "segmentation" && on) { out.labels.push(["moving", niftiUrl(await onGrid(base, result, true), "labels_result.nii")]); out.carried = true; }
+    if (out.result && set.task === "segmentation" && on) out.labels.push(["moving", niftiUrl(await onGrid(base, result, true), "labels_result.nii")]);
     if (out.result && set.task === "synthesis") out.over = niftiUrl(result, "result.nii");
   } else if (moving) {  // the moving image and its labels through the method's field, on the fixed image's grid
     out.result = !!field;
     if (field) {
       const warped = await inWorker("warp", [base, moving, movingLabels, field]);
       out.over = niftiUrl(warped.image, "result.nii");
-      if (warped.labels) { out.labels.push(["moving", niftiUrl(warped.labels, "labels_result.nii")]); out.carried = true; }
+      if (warped.labels) out.labels.push(["moving", niftiUrl(warped.labels, "labels_result.nii")]);
     }
   }
   sides.forEach((side, k) => {
@@ -412,12 +411,11 @@ function scores(dataset, pair, method) {
 
 // What the viewer calls the images of each task: the image under everything, the one shown over it before any method,
 // a method's result, and the two label maps it draws.
-const by = choiceTitle;
 const WORDS = {
-  registration: {base: "fixed image", before: "moving image, before registration", after: m => `moving image, registered by ${by(m)}`,
-                 truth: "fixed image", other: "moving image", carried: m => `moving image, carried by ${by(m)}`},
-  segmentation: {base: "image", before: "", after: () => "", truth: "ground truth", other: "", carried: m => `${by(m)}'s map`},
-  synthesis: {base: "target image", before: "source image", after: m => `synthetic image by ${by(m)}`, truth: "", other: "", carried: () => ""},
+  registration: {base: "fixed image", before: "moving image, before registration", after: m => `moving image, registered by ${choiceTitle(m)}`,
+                 truth: "fixed image", other: "moving image", carried: m => `moving image, carried by ${choiceTitle(m)}`},
+  segmentation: {base: "image", before: "", after: () => "", truth: "ground truth", other: "", carried: m => `${choiceTitle(m)}'s map`},
+  synthesis: {base: "target image", before: "source image", after: m => `synthetic image by ${choiceTitle(m)}`, truth: "", other: "", carried: () => ""},
 };
 
 async function show() {
@@ -461,14 +459,14 @@ async function showLive(dataset, pair, wanted, words, turn) {
     pick("look-note").hidden = !refining && (before || volumes.result);
     pick("look-note").textContent = !before && !volumes.result ? "No result image is stored for this case: this is the case alone."
       : refining ? "A coarser view; the full resolution is on its way." : "";
-    await draw(set, volumes, words, wanted, before, volumes.carried, volumes.has.labels || volumes.has.points, false, turn, stage > 0);
+    await draw(set, volumes, words, wanted, before, volumes.has.labels || volumes.has.points, turn, stage > 0);
     if (!refining || turn !== look.shown) return;
     drawn = volumes.levels;
   }
 }
 
 // NiiVue's volumes for one case, and the legend under them.
-async function draw(set, volumes, words, method, before, carried, annotated, older, turn, refined = false) {
+async function draw(set, volumes, words, method, before, annotated, turn, refined = false) {
   const nv = await engine();
   if (turn !== look.shown) return;
   // a finer reading of the case on screen keeps the visitor's place: the slices and the 2D zoom and pan
@@ -501,8 +499,7 @@ async function draw(set, volumes, words, method, before, carried, annotated, old
   pick("look-key").innerHTML = (points.length ? points  // the landmarks' colours; the label maps' are said by the view (structure)
       .map(([side]) => `<span><i style="background:${COLOURS[side][1]}"></i>${esc(side === "fixed" ? words.truth : before ? words.other : words.carried(method))}</span>`).join("") : "")
     + (annotated ? "" : `<span>No annotation to draw for this dataset.</span>`)
-    + (labels.length ? `<span id="look-mode"></span>` : "")
-    + (older ? `<span>This run predates the carried labels: only the fixed image's are drawn.</span>` : "");
+    + (labels.length ? `<span id="look-mode"></span>` : "");
   structure();
 }
 
