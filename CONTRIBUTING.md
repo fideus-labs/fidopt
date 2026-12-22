@@ -15,7 +15,7 @@ Spotted a problem? Open an issue: every number can be traced back, so every numb
 ## From a pull request to the leaderboards
 
 A method or a dataset is brought as a pull request on Hugging Face: a method on the apps repository of its task, a
-dataset on the corpus repository of its licence. The site's "Contribute" and "Submit" pages lead there. Everything
+dataset on the corpus repository of its licence. The site's "Contribute" page leads there. Everything
 is decided on Hugging Face, by who maintains the repository: the site holds no maintainer's list and no decision of
 its own.
 
