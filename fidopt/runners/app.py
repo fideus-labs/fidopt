@@ -11,7 +11,7 @@ fetch filled.
         cases then run (run.fetch).
 
     app.py registration FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK MOVING_MASK]
-        writes OUTDIR/DVF.nii.gz: the app's DisplacementField (or its Transform.h5 sampled there) on the fixed grid, in
+        writes OUTDIR/DVF.nii.gz: the app's DisplacementField (or its Transform sampled there) on the fixed grid, in
         mm along the ITK (LPS) world axes. A setting may take {fixed_modality}, {moving_modality} and {registration}:
         rigid where fidopt run says so (FIDOPT_REGISTRATION), deformable otherwise.
     app.py segmentation IMAGE OUTDIR MODALITY [MASK]
@@ -34,16 +34,12 @@ from pathlib import Path
 import SimpleITK as sitk
 
 
-def grid(path: str) -> tuple:
+def grid(path: Path) -> tuple:
     """An image's size, origin, spacing and direction, read without its voxels."""
-    if path.endswith(".ome.zarr"):
-        from konfai.utils.ome_zarr import get_ome_zarr_info
-        info = get_ome_zarr_info(path)
-        return info["canonical_shape"][:0:-1], *(info["standard_geometry"][k] for k in ("Origin", "Spacing", "Direction"))
-    reader = sitk.ImageFileReader()
-    reader.SetFileName(path)
-    reader.ReadImageInformation()
-    return reader.GetSize(), reader.GetOrigin(), reader.GetSpacing(), reader.GetDirection()
+    from konfai_apps import entry_of
+    dataset, group, case = entry_of(path)
+    shape, header = dataset.get_infos(group, case)
+    return shape[:0:-1], *(header.get_np_array(k).tolist() for k in ("Origin", "Spacing", "Direction"))
 
 
 def main(task: str, *arguments: str) -> None:
@@ -81,19 +77,25 @@ def main(task: str, *arguments: str) -> None:
                            *(f"--set={s}" for s in settings), *(["--tta", tta] if tta else [])])
     if done.returncode:
         sys.exit(done.returncode)
-    written = [p for p in (out / "app").rglob("*") if "Evaluations" not in p.parts]
+    from konfai_apps import case_volumes, entry_of, is_stack
+    # what the app wrote for its case, in whatever format: (dataset, name, case) each
+    written = [entry_of(p) for p in case_volumes(out / "app", 1)["P000"] if not is_stack(p)]
     if task == "registration":  # a displacement field, or a transform (the IMPACT-Reg presets) sampled on the fixed grid
-        field = next((p for p in written if p.name in ("DisplacementField.mha", "Transform.h5")), None)
-        if field is None:
-            sys.exit(f"the app wrote no DisplacementField.mha nor Transform.h5 under {out / 'app'}")
-        result = (sitk.TransformToDisplacementField(sitk.ReadTransform(str(field)), sitk.sitkVectorFloat64, *grid(str(Path(fixed).resolve())))
-                  if field.suffix == ".h5" else sitk.ReadImage(str(field)))
+        named = {name: (dataset, case) for dataset, name, case in written}
+        if "DisplacementField" in named:
+            dataset, case = named["DisplacementField"]
+            result = dataset.read_image("DisplacementField", case)
+        elif "Transform" in named:
+            dataset, case = named["Transform"]
+            result = sitk.TransformToDisplacementField(dataset.read_transform("Transform", case), sitk.sitkVectorFloat64, *grid(Path(fixed).resolve()))
+        else:
+            sys.exit(f"the app wrote no DisplacementField nor Transform under {out / 'app'}")
         sitk.WriteImage(sitk.Cast(result, sitk.sitkVectorFloat32), str(out / "DVF.nii.gz"))
     else:  # one image
-        images = sorted(p for p in written if p.suffix == ".mha" and p.name != "InferenceStack.mha")
-        if len(images) != 1:
-            sys.exit(f"the app wrote {len(images)} .mha files under {out / 'app'}, one image is expected")
-        result = sitk.ReadImage(str(images[0]))  # a label map as the app wrote it: fidopt refuses one that is not whole numbers
+        if len(written) != 1:
+            sys.exit(f"the app wrote {len(written)} images under {out / 'app'}, one is expected")
+        [(dataset, name, case)] = written
+        result = dataset.read_image(name, case)  # a label map as the app wrote it: fidopt refuses one that is not whole numbers
         if task == "segmentation":
             sitk.WriteImage(result, str(out / "SEG.nii.gz"))
         else:
