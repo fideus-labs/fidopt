@@ -29,13 +29,11 @@ async function engine() {  // not named niivue: that is the library's global
 
 // Images read live from Hugging Face, with the visitor's own read-only token where a repository asks for one, kept in
 // this browser only (the page holds none): the case's images from the corpus, a method's field from the scores, each in the
-// repository of the dataset's use, never mixed (docs/results-format.md). A case is drawn as its levels arrive (STAGES): every store at its coarsest pyramid level
+// repository of the dataset's licence (corpusOf), never mixed (docs/results-format.md). A case is drawn as its levels arrive (STAGES): every store at its coarsest pyramid level
 // first (one chunk), then within a quarter of a million voxels, then at its finest level within VOXELS voxels and SIDE
 // a side; each handed to NiiVue as a NIfTI built in memory, so that images on different grids overlay by their headers.
-const HF_DATASETS = "https://huggingface.co/datasets/fideus-labs/";
-const HF = dataset => (SETS[dataset]?.use ?? "open") !== "open"  // ask lies with the non-commercial
-  ? {corpus: `${HF_DATASETS}fidopt-restrictive/resolve/main/`, results: `${HF_DATASETS}fidopt-results-restrictive/resolve/main/`}
-  : {corpus: `${HF_DATASETS}fidopt/resolve/main/`, results: `${HF_DATASETS}fidopt-results/resolve/main/`};
+const HF = dataset => { const corpus = `${HUB}/datasets/${corpusOf(dataset)}/resolve/main/`;
+  return {corpus, results: corpus.replace("/fidopt", "/fidopt-results")}; };  // fidopt-results[-restrictive]: the scores of the same licence
 const ZARRITA = "/npm/zarrita-0.7.5/esm.js";
 const VOXELS = 2 ** 24, SIDE = 512, STAGES = [[0, 0], [2 ** 21, 256], [VOXELS, SIDE]];  // voxels and side of each stage
 const live = {zarr: null, hf: new Map(), pyramids: new Map(), stores: new Map(), fields: new Map()};
@@ -198,8 +196,8 @@ function balls(text, image) {
   return {...image, data: out, rgb: false};
 }
 
-// An image as a NIfTI-1 file in memory, its header in RAS as NIfTI wants it; a blob URL NiiVue reads by its name.
-function niftiUrl(image, name) {
+// An image as a NIfTI-1 file in memory, its header in RAS as NIfTI wants it; as a blob URL, NiiVue reads it by its name.
+function nifti(image) {
   const {dims, spacing, origin, direction, rgb} = image;
   let data = image.data;
   const n = dims.length, codes = {Uint8Array: [2, 8], Int16Array: [4, 16], Int32Array: [8, 32], Float32Array: [16, 32],
@@ -224,9 +222,9 @@ function niftiUrl(image, name) {
     view.setFloat32(280 + 16 * r + 12, sign * o3[r], true);
   }
   [110, 43, 49, 0].forEach((v, i) => view.setUint8(344 + i, v));  // "n+1\0"
-  const url = URL.createObjectURL(new Blob([header, data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength)]));
-  return {url, name};
+  return new Blob([header, data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength)]);
 }
+const niftiUrl = (image, name) => ({url: URL.createObjectURL(nifti(image)), name});
 
 // An image's value at a continuous index: linear, or the nearest voxel; outside, its lowest value (air, not grey).
 function sample(image, index, nearest) {
@@ -586,11 +584,7 @@ async function edge(box) {
 }
 const IMAGE = /\.(mha|mhd|nii|nii\.gz|nrrd)$/i;
 // A volume read by the viewer as a NIfTI File, as the engine takes it.
-async function asFile(image, name) {
-  const {url} = niftiUrl(image, name), blob = await (await fetch(url)).blob();
-  URL.revokeObjectURL(url);
-  return new File([blob], name);
-}
+const asFile = (image, name) => new File([nifti(image)], name);
 // A case of the dataset as the files the run takes, read as the viewer reads it, and its truth for the evaluation: the
 // target image of a synthesis, the labels of a segmentation on the image's grid, each structure the app writes under
 // its value in the app (METHODS' labels, its terminology), the others left out.
@@ -604,10 +598,10 @@ async function edgeCase(button) {
     const to = Object.fromEntries(Object.entries(set.truth?.labels ?? {}).map(([k, name]) => [k, value[name] ?? 0]));
     labels = {...labels, data: labels.data.map(v => to[v] ?? 0)};  // a copy: the viewer keeps the store it read
   }
-  const given = set.task === "registration" ? {fixed: await asFile(image, "fixed.nii"), moving: await asFile(moving, "moving.nii")}
-    : {image: await asFile(set.task === "synthesis" ? moving : image, "image.nii")};
+  const given = set.task === "registration" ? {fixed: asFile(image, "fixed.nii"), moving: asFile(moving, "moving.nii")}
+    : {image: asFile(set.task === "synthesis" ? moving : image, "image.nii")};
   const truth = set.task === "synthesis" ? image : labels && await onGrid(image, labels, true);
-  if (truth) given.truth = await asFile(truth, "truth.nii");
+  if (truth) given.truth = asFile(truth, "truth.nii");
   edgeGiven(box, given, `${set.title}, case ${pair}`);
 }
 // What the box was given, by its step's key (image, fixed, moving, truth, mask), shown in its viewer; Run once an image is there.
