@@ -50,7 +50,7 @@ from .corpus import LEADERBOARDS, admitted, restricted_licence, common, datasets
 from .run import applies, method_info, methods, split
 from .prompted import PROTOCOLS, protocols
 
-ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr", "ssim", "seg_dice", "seg_hd95", "seconds", "labels_lost", "error",
+ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "mae", "psnr", "ssim", "seg_dice", "seg_hd95", "error",
        "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
 PROMPTED = ("dice_first", "dice_auc", "sdice_auc")  # a prompted row's own measures (prompted.py)
 WEB = Path(__file__).with_name("web")
