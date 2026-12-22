@@ -351,6 +351,13 @@ def test_a_board_says_what_a_method_left_off_it_lacks(drawn_data):
     table = page.split("Structure by structure")[1]
     assert "liver" in table and "spleen" in table and "0.500" in table
     assert value(json.dumps(content), '["Seg", "Syn"].map(d => BROWSE.truth.of(d)[0]).concat(label("mae", "Syn"), shown("mae", 0.0312), shown("mae", 37.71))') == ["people", "image", "MAE HU", "0.031", "37.7"]
+    content["datasets"]["Syn"]["truth"]["dynamic_range"] = 255  # a CT on a scale of its own is not in Hounsfield units
+    assert value(json.dumps(content), 'label("mae", "Syn") + ci({mae: 45.3, ci: {mae: 0.912}}, "mae")').split(">")[0].startswith("MAE<small") \
+        and "±0.9<" in value(json.dumps(content), 'ci({mae: 45.3, ci: {mae: 0.912}}, "mae")')
+    # what a comparison leaves out: a structure one image lacks, not one the method's field erased; or one never written
+    names = '{task: "registration", truth: {labels: {1: "liver", 2: "spleen"}}}'
+    assert value(json.dumps(content), f'[[...uncounted({names}, new Set([0, 1, 2]), new Set([0, 1]))], [...uncounted({names}, new Set([0, 1, 2]), new Set([0, 1, 2]))], '
+                 '[...uncounted({...' + names + ', task: "segmentation"}, new Set([0, 1, 2]), new Set([0]), {liver: [0, null]})]]') == [[2], [], [2]]
     # an organ typed in the datasets' search finds the sets that hold it, not those named by it alone
     assert value(json.dumps(content), '["Seg", "Syn"].map(d => /data-find="[^"]*\\bspleen\\b/.test(setCard(d)))') == [True, False]
     # the source as given is a floor, no rival: one method above it leads nobody, and it alone is no method

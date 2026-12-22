@@ -126,13 +126,14 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
     elif kind == "synthesis":  # the source as given is a reference, not what a failed synthesis scores
         zero = {}
     out = {"cases": sum(c in rows for c in cases) - sum(c not in zero for c in failed), "of": len(cases), "failed": len(failed)}
-    own = covered(method, dataset, rows) if kind == "segmentation" and not protocol else None
-    if own is not None:  # a method that writes part of the dataset's structures is scored on those, its coverage shown
-        rows = {c: on_own(r, own) for c, r in rows.items()}
+    if kind == "segmentation" and not protocol:
         named = set(descriptor(dataset)["truth"]["labels"].values())
-        out["coverage"], out["structures"] = [len(own), len(named)], by_structure(rows, own)
-        if own != named:
-            out["_own"] = sorted(own)
+        held, own = set(by_structure(rows, named)), covered(method, dataset, rows)
+        out["_held"] = sorted(held)
+        if own is not None:  # a method that writes part of the dataset's structures is scored on those, its coverage shown
+            rows = {c: on_own(r, own) for c, r in rows.items()}
+            out["coverage"], out["structures"] = [len(own & (held or named)), len(held or named)], by_structure(rows, own)
+            out["_lacks"] = sorted(named - own)
     out["date"] = max((r.get("date", "") for r in rows.values()), default="")
     left_out = {m for n in notes(method, dataset) for m in n.get("exclude", [])}
     left_out |= {"rtre"} if "tre" in left_out else set()
@@ -169,8 +170,8 @@ def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = 
     either: a line that failed on every case, or that scores the zero field's main measure on every case (that same
     zero field under a method's name), or whose mean main measure does not beat the zero field's (``below_zero``, shown
     marked: it would rank on the smoothness of a field that barely moves); a line without the dataset's main measure
-    (the first of ``MAIN`` some line has); a segmentation line that does not write the structures the board ranks: the
-    dataset's when a line writes them all, else the largest set some line writes (``_own``), the one most lines do.
+    (the first of ``MAIN`` some line has); a segmentation line that does not write the structures the board ranks: all
+    those a case holds (``_held``) when a line writes them, else the largest set some line does, the one most lines write.
     A synthesis without its floor on every case ranks nothing: a method far below it would look
     like the best of the rest."""
     if zero_ranked and not floored(lines):
@@ -191,9 +192,10 @@ def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = 
             value["below_zero"] = True
     complete = {k: v for k, v in complete.items() if (measure is None or measure in v) and not v.get("below_zero")
                 and (k[0] == "identity" or zero is None or v.get("_cases", {}).get(measure) != zero)}
-    wrote = {k: tuple(v.get("_own", ())) for k, v in complete.items()}  # (): every structure
-    most = () if () in wrote.values() else max(sorted(set(wrote.values())), key=lambda s: (len(s), list(wrote.values()).count(s)), default=())
-    complete = {k: v for k, v in complete.items() if wrote[k] == most}
+    held = {n for v in lines.values() for n in v.get("_held", ())}
+    lacks = {k: tuple(n for n in v.get("_lacks", ()) if n in held) for k, v in complete.items()}
+    least = min(sorted(set(lacks.values())), key=lambda s: (len(s), -list(lacks.values()).count(s)), default=())
+    complete = {k: v for k, v in complete.items() if lacks[k] == least}
     shared = [m for m in METRICS if m not in unranked and complete and all(m in v for v in complete.values())]
     for metric in shared:
         worse = np.array([-METRICS[metric][1] * complete[k][metric] for k in complete], dtype=float)
@@ -327,10 +329,10 @@ def show(dataset: str, dev: bool = False, structures: bool = False) -> None:
         lines = development_board(dataset, protocol) if dev else board(dataset, protocol)
         if lines or not protocol:
             _show(dataset, lines, dev, protocol)
-        if structures and (drawn := [(key[0], v["structures"]) for key, v in lines if v.get("structures")]):
+        if structures and any(drawn := [v.get("structures", {}) for _, v in lines]):
             print("\n  Dice of each structure, a column a line above, in their order")
-            for name in dict.fromkeys(n for _, each in drawn for n in each):
-                print(f"  {name:28s}" + "".join(f"{each[name][0]:9.3f}" if name in each else f"{'':>9s}" for _, each in drawn))
+            for name in dict.fromkeys(n for each in drawn for n in each):
+                print(f"  {name:28s}" + "".join(f"{each[name][0]:9.3f}" if name in each else f"{'-':>9s}" for each in drawn))
 
 
 def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:

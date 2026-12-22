@@ -27,7 +27,7 @@ const covered = line => Object.keys(line.ranks || {}).length;
 const meanPlace = line => line.rank ?? Object.values(line.ranks || {}).reduce((a, b) => a + b, 0) / (covered(line) || 1);
 // The uncertainty at this number of cases: a mean's 95% interval, the places a line could hold, those of the
 // lines the test does not tell it from, and over several datasets the mean of those places, low and high (PROTOCOL 5).
-const ci = (l, k) => l.ci?.[k] == null ? "" : `<small class="ci" title="The 95% interval of the mean: a single case can lie further"> ±${shown(k, l.ci[k])}</small>`;
+const ci = (l, k) => l.ci?.[k] == null ? "" : `<small class="ci" title="The 95% interval of the mean: a single case can lie further"> ±${num(l.ci[k], digitsOf(k, l[k]))}</small>`;
 const tied = l => l.places && l.places[0] !== l.places[1];
 const TIED = "The test does not tell it from the methods in these places: it could hold any of them";
 // A line's place, coloured when it is sure of it; or the places it could hold ("2–4"), of no colour.
@@ -313,10 +313,10 @@ function pairTable(name, key) {
     + `</tbody>`, "heat");
 }
 
-// A segmentation by structure: each one's Dice, and its HD95 under it, for the methods with a result on every case; the
-// structures as the dataset lists them.
+// A segmentation by structure: each one's Dice, and its HD95 under it, for the methods with a result on every case, a
+// method once, on its line ranked or else its first; the structures as the dataset lists them.
 function structureTable(name) {
-  const lines = SETS[name].board.filter(l => l.structures && l.cases === l.of && !ranked(name).some(o => o !== l && o.method === l.method)), wanted = Object.values(SETS[name].truth.labels ?? {}), unit = label("hd95", name);
+  const full = SETS[name].board.filter(l => l.structures && l.cases === l.of), lines = full.filter(l => l === (full.find(o => o.method === l.method && o.rank != null) ?? full.find(o => o.method === l.method))), wanted = Object.values(SETS[name].truth.labels ?? {}), unit = label("hd95", name);
   const rows = [...new Set(wanted)].filter(s => lines.some(l => l.structures[s]));
   return rows.length < 2 ? "" : fold("Structure by structure", scroll(`<thead><tr><th>Structure</th>${lines.map(l => `<th class="n wrap">${methodLink(l.method, name, false)}</th>`).join("")}</tr></thead><tbody>`
     + rows.map(s => { const best = Math.max(...lines.map(l => l.structures[s]?.[0] ?? 0));

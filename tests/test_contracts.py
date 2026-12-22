@@ -1218,7 +1218,24 @@ def test_a_method_writing_part_of_the_structures_is_scored_on_those_its_coverage
     assert part["structures"] == {"spleen": [0.45, 2.0], "liver": [0.75, 3.5]}
     # maps computed elsewhere (fidopt score) name no structure: those one of them holds are theirs
     maps = tables.line("x", "maps", {c: {**r, "missing": [n for n, v in r["per_structure"].items() if v[1] is None]} for c, r in rows.items()})
-    assert maps["coverage"] == [2, 3] and maps["dice"] == part["dice"] and maps["_own"] == part["_own"]
+    assert maps["coverage"] == [2, 3] and maps["dice"] == part["dice"] and maps["_lacks"] == part["_lacks"]
+
+
+def test_a_structure_no_case_holds_keeps_no_line_off_a_board(monkeypatch, tmp_path):
+    """The dataset names three structures, its cases hold two: a line of these two writes all there is to write, and is
+    ranked with those that name the third; its coverage is of what the cases hold."""
+    monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"], "task": "segmentation", "truth": {"labels": {"1": "liver", "2": "spleen", "3": "brain"}}})
+    monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
+    monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
+    methods_in(monkeypatch, tmp_path)
+    for name, structures in (("two", ["liver", "spleen"]), ("three", ["liver", "spleen", "brain"]), ("one", ["liver"])):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "app.json").write_text(json.dumps(manifest({"structures": structures})))
+    rows = lambda dice: {c: {"case": c, "missing": [], "per_structure": {"liver": [dice, 2.0, dice], "spleen": [dice, 2.0, dice]}} for c in "ab"}
+    lines = {(m, "here"): tables.line("x", m, rows(d)) for m, d in (("two", 0.9), ("three", 0.8), ("maps", 0.95), ("one", 0.99))}
+    assert lines["two", "here"]["coverage"] == [2, 2] and lines["one", "here"]["coverage"] == [1, 2]
+    order = tables.ranked(lines)
+    assert [k[0] for k, v in order if "rank" in v] == ["maps", "two", "three"] and not any(k.startswith("_") for _, v in order for k in v)
 
 
 def test_the_datasets_of_a_structure_are_found_by_its_names(monkeypatch, tmp_path, capsys):
@@ -1304,10 +1321,10 @@ def test_a_board_ranks_on_what_the_methods_did(monkeypatch, tmp_path):
     stale = board({("identity", "a-old"): {}, ("identity", "none"): {"dice": 0.35, "_cases": {"dice": zero}},
                    ("copy", "m"): {"dice": 0.35, "_cases": {"dice": dict(zero)}}, ("b", "m"): {"dice": 0.5, "_cases": {"dice": {"x": 0.5, "y": 0.5}}}})
     assert "rank" not in stale[("copy", "m")]  # an identity line whose rows are all stale does not hide the copy
-    part = board({("a", "m"): {"dice": 0.9, "_own": ["liver", "spleen"]}, ("b", "m"): {"dice": 0.7}})
+    part = board({("a", "m"): {"dice": 0.9, "_held": ["liver", "spleen", "tumour"], "_lacks": ["tumour"]}, ("b", "m"): {"dice": 0.7}})
     assert "rank" not in part[("a", "m")] and part[("b", "m")]["rank"] == 1
     # as many structures, but not the same: a tumour's Dice is never ranked among the livers'
-    other = board({("a", "m"): {"dice": 0.9, "_own": ["liver"]}, ("b", "m"): {"dice": 0.95, "_own": ["liver"]}, ("c", "m"): {"dice": 0.5, "_own": ["tumour"]}})
+    other = board({("a", "m"): {"dice": 0.9, "_held": ["liver", "tumour"], "_lacks": ["tumour"]}, ("b", "m"): {"dice": 0.95, "_lacks": ["tumour"]}, ("c", "m"): {"dice": 0.5, "_lacks": ["liver"]}})
     assert "rank" not in other[("c", "m")] and [other[(m, "m")]["rank"] for m in "ab"] == [2, 1]
     # a structure a method leaves out has no distance: a segmentation's HD95 is shown, never ranked
     hub(monkeypatch, tmp_path, {"Seg": {"task": "segmentation"}, "Reg": {}})

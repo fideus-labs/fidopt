@@ -502,7 +502,7 @@ section:has(.challenge):not(:has(.challenge:not([hidden]))) { display: none; }
   #filters .facets { padding: 0; border: 0; background: none; box-shadow: none; gap: 16px; }
   #filters .facet { grid-template-columns: minmax(0, 1fr); gap: 7px; }
   #filters .facet > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #filters .chip { justify-content: space-between; border-radius: 9px; padding: 5px 10px; font-size: 13px; white-space: nowrap; }
+  #filters .chip { justify-content: space-between; border-radius: 9px; padding: 5px 10px; font-size: 13px; line-height: 1.35; }
 }
 /* on a phone a facet's chips stay one row, scrolled sideways, so that the filter leaves the gallery in sight */
 @media (max-width: 600px) {

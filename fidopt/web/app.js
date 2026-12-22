@@ -334,7 +334,7 @@ document.addEventListener("change", event => {
   if (event.target.id !== "truth-case") return;  // the form follows in place, its note kept, and the address with it
   const {dataset} = event.target.dataset, part = event.target.value;
   pick("correcting").innerHTML = correcting(dataset, part, pick("correction")?.elements.note.value);
-  history.replaceState(null, "", `#/dataset/${dataset}/truth${part ? `/${part}` : ""}`);
+  history.replaceState(null, "", `#/dataset/${dataset}/truth${part ? `/${part}` : ""}${RESEARCH ? "?research" : ""}`);
   drawn = ["dataset", dataset, "truth", part, RESEARCH].join("/");  // as the router names it: what is written stays when it comes back
 });
 document.addEventListener("submit", event => {

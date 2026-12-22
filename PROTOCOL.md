@@ -253,7 +253,7 @@ method writes it there, a false positive that scores 0 (Metrics Reloaded's rule)
 structures it writes, as its `app.json` names them (`terminology`), or, for maps computed elsewhere, those one of them holds
 at least: the dataset's structures it never writes (a
 sub-task that writes the glands of a head and neck set, not its 24 other structures) are left out of its score, not
-counted at 0, and its line says its coverage, how many of the dataset's structures it writes. The line's Dice is the
+counted at 0, and its line says its coverage, how many of the structures the cases hold it writes. The line's Dice is the
 mean over the structures so scored, and the line says how many of the ground truth's structures the method produced. Its
 HD95 is the mean over the structures it produced: shown, never ranked, since a structure left out has no distance and
 would otherwise help the line. A failed case is an empty map.
@@ -387,7 +387,7 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
   another name), nor one whose mean main measure does not beat the zero field's (its Dice, or its TRE on a dataset
   without labels): shown and marked, it would otherwise rank on the smoothness of a field that barely moves. A synthesis's source as given is ranked, on the test and the development boards, and a
   synthesis's test board without it ranks no line: a method far below that floor would pass for the best of the rest. A segmentation line
-  is ranked only among lines scored on the same structures: all the dataset's when a line writes them all, else the
+  is ranked only among lines scored on the same structures: all those the cases hold when a line writes them all, else the
   largest set some line writes (of two as large, the one more lines write). A method
   measured on several machines is ranked once, on its complete line with the fewest failures, the latest among
   equals.

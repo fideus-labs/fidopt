@@ -317,9 +317,9 @@ const pages = {
       ${standing.length || !prompted.length ? `<section><h2>On each dataset <span class="dim">Its place and its score. A range is a tie.</span></h2>${standing.length ? scroll(lineHead(`<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`
         + `<th>Measure</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}`) + `<tbody>${standing.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>` : ""}
       ${fromPrompts}
-      ${facts([["Source", links([m.source])], ["Reference", esc(m.paper).replace(/arXiv:(\d{4}\.\d{4,5})/g, `<a href="https://arxiv.org/abs/$1" rel="noopener">$&</a>`)],
+      ${facts([["Source", links([m.source])], ["Reference", esc(m.paper).replace(/arXiv[:\s]+(\d{4}\.\d{4,5})/g, `<a href="https://arxiv.org/abs/$1" rel="noopener">$&</a>`)],
         ["Structures", m.labels && `<details><summary>${Object.keys(m.labels).length}, each with its number in the result</summary>${Object.entries(m.labels).map(([k, n]) => `${esc(k)} ${esc(n.replaceAll("_", " "))}`).join(", ")}</details>`], ["Training data", trainedOn(m)], ["Against the authors' code", portGain(m)],
-        ["Licence", `${esc(m.licence).replace(/\b(?!LicenseRef)[A-Z][A-Za-z]*(-[A-Za-z]+)*-\d[\w.-]*|\bMIT\b/g, `<a href="https://spdx.org/licenses/$&.html" rel="noopener">$&</a>`)}${m.open ? ": commercial use allowed, on its terms" : ` ${tag(m.marked === m.licence ? "not an open licence" : m.marked, "warn")}`}`], ["Use", "Research software: not a medical device, not for care."]])}</div>`;
+        ["Licence", `${esc(m.licence).replace(/(?<![\w.-])(?!LicenseRef)([A-Z][A-Za-z]*(-[A-Za-z]+)*-\d[\w.-]*|MIT\b)/g, `<a href="https://spdx.org/licenses/$&.html" rel="noopener">$&</a>`)}${m.open ? ": commercial use allowed, on its terms" : ` ${tag(m.marked === m.licence ? "not an open licence" : m.marked, "warn")}`}`], ["Use", "Research software: not a medical device, not for care."]])}</div>`;
   },
 
   about() {

@@ -87,6 +87,7 @@ fidopt truth <dataset> --what "the stomach of pair_0192_0193" --correction <addr
 Send the case, then the folder, to the corpus repository:
 
 ```bash
+# fideus-labs/fidopt-restrictive for a non-commercial dataset
 hf upload fideus-labs/fidopt $FIDOPT_DATA/<dataset>/test/<case> <dataset>/test/<case> --type dataset
 hf upload fideus-labs/fidopt $FIDOPT_DATASETS/<dataset> <dataset> --type dataset
 ```

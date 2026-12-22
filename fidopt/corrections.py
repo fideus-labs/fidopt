@@ -75,16 +75,16 @@ def changed(new: np.ndarray, old: np.ndarray, names: dict) -> list[str]:
         now, was = new == value, old == value
         won, lost = int((now & ~was).sum()), int((was & ~now).sum())
         axes = tuple(range(1, old.ndim))
-        left = np.flatnonzero(was.any(axes) & ~now.any(axes)).tolist()
+        left = np.flatnonzero(was.any(axes) & ~now.any(axes)).tolist() if old.ndim == 3 else []
         if won or lost:
-            said.append(f"{names.get(str(value), f'{value}, no label of the dataset')}: +{won:,} -{lost:,} voxels, of {int(was.sum()):,}"
+            said.append(f"{names.get(f'{value:.10g}', f'{value:.10g}, no label of the dataset')}: +{won:,} -{lost:,} voxels, of {int(was.sum()):,}"
                         + (f"; gone from slice{'s' * (len(left) > 1)} {', '.join(map(str, left))} (the first is 0)" if left else ""))
     return said or ["no voxel differs from the reference"]
 
 
 def compare(address: str) -> list[str]:
     """What each correction of this pull request changes, its files read at the pull request's head, beside the case on
-    this machine (fidopt get DATASET --test). Landmarks, a mask and a target are for its reviewer's eyes."""
+    this machine (fidopt get DATASET --test). Landmarks, a mask, a target and an archive are for its reviewer's eyes."""
     from huggingface_hub import hf_hub_download
     from . import fields, store
     if not (found := re.fullmatch(r"(?:https://huggingface\.co/datasets/)?([\w.-]+/[\w.-]+)/discussions/(\d+)/?", address)):
@@ -97,11 +97,14 @@ def compare(address: str) -> list[str]:
         case, what = present(said["dataset"], [said["case"]])[0], said["what"]
         reference = {"labels": case.truth_labels, **dict(zip(("fixed_labels", "moving_labels"), case.labels or ()))}.get(what)
         out.append(f"{said['dataset']}, case {said['case']}, {what}: {said.get('note', '')}")
-        for name in said["files"] if reference else []:
+        read = [name for name in said["files"] if reference and not name.endswith(".zip")]
+        for name in read:
             new, old = store.read(fetch(f"{folder}/{PurePosixPath(name).name}"), None), store.read(reference, None)
+            if new.GetDimension() == 3:  # the same voxels whatever way a tool stores its axes, as the site takes them
+                new = sitk.DICOMOrient(new, sitk.DICOMOrientImageFilter.GetOrientationFromDirectionCosines(old.GetDirection()))
             lines = [off] if (off := fields.off_grid(new, old, name)) else changed(
                 *(sitk.GetArrayFromImage(image) for image in (new, old)), descriptor(said["dataset"])["truth"]["labels"])
             out += [f"  {line}" for line in lines]
-        if not reference:
-            out.append(f"  to look at: {', '.join(map(str, said['files']))}")
+        if by_eye := [str(name) for name in said["files"] if name not in read]:
+            out.append(f"  to look at: {', '.join(by_eye)}")
     return out

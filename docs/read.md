@@ -23,7 +23,7 @@ is ranked there only if it has a result on every one of them; the methods left o
 - **Case by case, structure by structure.** The tables under the ranking. A good mean can hide one failed case: look
   at the worst ones.
 - **Not ranked.** The method lacks a case, was set for this very challenge, does no better than no registration, or
-  outlines fewer structures than the others. Its line says which. A method is never run on images its model has seen.
+  does not outline the structures the others do. Its line says which. A method is never run on images its model has seen.
 
 *Read before comparing*, at the top of a dataset's page, says where its ground truth falls short.
 

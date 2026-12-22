@@ -80,8 +80,8 @@ const legend = lines => Object.keys(MEANS).filter(k => lines.some(l => l[k] != n
 
 const num = (value, digits) => value == null ? "" : Number(value).toFixed(digits);
 // A distance is in the dataset's unit (mm unless its descriptor names another, px for a photograph), the error of a
-// synthetic CT in Hounsfield units; other units are the measure's.
-const unitOf = (key, dataset) => key === "mae" && SETS[dataset]?.modalities.at(-1) === "ct" ? "HU" : METRIC[key].unit === "mm" ? SETS[dataset]?.unit ?? "mm" : METRIC[key].unit;
+// synthetic CT in Hounsfield units, unless its target is on a scale of its own; other units are the measure's.
+const unitOf = (key, dataset) => key === "mae" && SETS[dataset]?.modalities.at(-1) === "ct" && SETS[dataset].truth?.dynamic_range == null ? "HU" : METRIC[key].unit === "mm" ? SETS[dataset]?.unit ?? "mm" : METRIC[key].unit;
 const label = (key, dataset) => METRIC[key].name + (unitOf(key, dataset) ? " " + unitOf(key, dataset) : "");
 // An error on an image scaled to one is not 0.0.
 const digitsOf = (key, value) => key === "mae" && Math.abs(value) < 1 ? 3 : METRIC[key].digits;
@@ -124,7 +124,7 @@ const rankedGrades = d => ["labels", "landmarks", "target"].map(k => SETS[d].tru
 // Do its terms let anyone use it, whatever the use (its corpus repository follows).
 const isOpen = d => (SETS[d]?.use ?? "open") === "open";
 // How a dataset is found on the datasets page: every dataset of the corpus, whatever its licence, by what it is.
-const FAMILY = {pet: "nuclear", spect: "nuclear", fluorescence: "microscopy", em: "microscopy", shg: "microscopy", brightfield: "microscopy",
+const FAMILY = {xr: "xray", pet: "nuclear", spect: "nuclear", fluorescence: "microscopy", em: "microscopy", shg: "microscopy", brightfield: "microscopy",
                 histology: "microscopy", "electron microscopy": "microscopy", fundus: "photo", optical: "photo", sar: "photo", dermoscopy: "photo", endoscopy: "photo"};
 const family = modality => FAMILY[modality] ?? modality;
 const BROWSE = {

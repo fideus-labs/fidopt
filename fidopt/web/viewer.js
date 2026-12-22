@@ -336,7 +336,7 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
   const levels = [base, moving, fixedLabels, movingLabels, result].map(image => image?.level ?? "").join();
   if (levels === drawn) return {same: true, levels};
   const out = {base: niftiUrl(base, "base.nii"), over: null, labels: [], points: [], result: !before, levels,
-               refine: [base, moving, fixedLabels, movingLabels, result].some(image => image?.refinable)};
+               moved: movingLabels && new Set(movingLabels.data), refine: [base, moving, fixedLabels, movingLabels, result].some(image => image?.refinable)};
   // beside a result, both maps as they are scored: without the region the dataset leaves out (evaluation.stage_segmentation)
   const region = ignored && (await onGrid(base, ignored, true)).data;
   const scored = image => region ? {...image, data: image.data.map((v, i) => region[i] ? 0 : v)} : image;
@@ -485,9 +485,8 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
   look.labels = nv.volumes.slice(first, first + labels.length);
   look.labels.forEach(volume => { volume.values = volume.img.slice(); });
   look.words = labels.length > 1 ? [words.truth, before ? words.other : words.carried(method)] : [words.truth];
-  // what Dice does not count, so no difference either: a structure of one side alone (a registration's), or one the method never writes
-  const [ours, theirs] = look.labels.map(volume => new Set(volume.values)), written = !before && lineIn(look.dataset, method)?.structures, named = set.truth.labels ?? {};
-  look.uncounted = !theirs ? new Set() : new Set(set.task === "registration" ? [...ours.symmetricDifference(theirs)] : written ? [...ours.difference(theirs)].filter(k => k && !(named[k] in written)) : []);
+  const [ours, theirs] = look.labels.map(volume => new Set(volume.values));
+  look.uncounted = theirs ? uncounted(set, ours, volumes.moved ?? theirs, !before && lineIn(look.dataset, method)?.structures) : new Set();
   look.region = volumes.region;
   const present = [...new Set(look.labels.flatMap(volume => [...new Set(volume.values)]))].filter(Boolean).sort((a, b) => a - b);
   const names = typeof set.truth.labels === "object" ? set.truth.labels : {};
@@ -501,6 +500,11 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
     + (labels.length ? `<span id="look-mode"></span>` : "");
   structure();
 }
+
+// What Dice does not count, so no difference either: a structure one image of a registration lacks (of the moving one
+// before its field: one the field erased counts 0), or one a segmentation method never writes.
+const uncounted = (set, truth, other, written) => new Set(set.task === "registration" ? [...truth.symmetricDifference(other)].filter(Boolean)
+  : written ? [...truth.difference(other)].filter(k => k && !(set.truth.labels?.[k] in written)) : []);
 
 // The CTs on screen in the window chosen, or in the one NiiVue gives each.
 function windowed() {
@@ -537,9 +541,9 @@ function structure() {
   }
   look.nv.updateGLVolume();
   const named = [...choice.options].filter(o => o.value > 0).map(o => [Number(o.value), o.text]);
-  const uncounted = [...look.uncounted].map(v => esc((SETS[look.dataset].truth.labels?.[v] ?? `structure ${v}`).replaceAll("_", " ")));
+  const left = [...look.uncounted].map(v => esc((SETS[look.dataset].truth.labels?.[v] ?? `structure ${v}`).replaceAll("_", " ")));
   pick("look-mode").innerHTML = (look.region ? "The region this dataset does not score is left out. " : "")
-    + (k === "differences" ? "In magenta, the voxels where the two label maps disagree." + (uncounted.length ? ` Not counted, one side having none: ${series(uncounted)}.` : "")
+    + (k === "differences" ? "In magenta, the voxels where the two label maps disagree." + (left.length ? ` Not counted, one side having none: ${series(left)}.` : "")
     : k !== "all" ? `Structure ${esc(choice.selectedOptions[0].text)}: ${b ? `white where both have it, green only ${first}, magenta only ${esc(second)}` : `in green, from ${first}`}.`
     : `Each structure in its own colour, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${colours(look.nv, named)}`}`);
 }
@@ -620,12 +624,21 @@ async function edgeCase(button) {
   if (truth) given.truth = asFile(truth, "truth.nii");
   await edgeGiven(box, given, `${set.title}, case ${pair}`);
 }
+// The former result, nothing of which is the next image's: its file, the links that save it, its score.
+function edgeForget(box) {
+  const saved = box.querySelector("[data-edge-save]"), score = box.querySelector("[data-edge-score]");
+  saved.querySelectorAll("a").forEach(link => URL.revokeObjectURL(link.href));
+  saved.innerHTML = "";
+  if (box.result && score) score.textContent = "";
+  box.result = null;
+}
 // What the box was given, by its step's key (image, fixed, moving, truth, mask), shown in its viewer; Run once an image is there.
 async function edgeGiven(box, files, named) {
   const odd = !named && Object.values(files).find(file => !IMAGE.test(file.name));
   if (odd) throw new Error(`${odd.name} is not read here. ${NIFTI}`);
   if (!box.busy) box.said("", null);  // what was said of the image before
   if (!named && (files.image || files.fixed)) delete box.given.truth;  // the case's truth is not that of the reader's image
+  if (files.image || files.fixed || files.moving) edgeForget(box);
   Object.assign(box.given, files);
   const pair = box.dataset.task === "registration", image = pair ? box.given.fixed : box.given.image, ready = pair ? box.given.fixed && box.given.moving : image;
   if (named || files.image || files.fixed || files.moving) box.querySelector("[data-edge-given]").textContent = named ?? [box.given.fixed, box.given.moving, box.given.image].filter(Boolean).map(f => f.name).join(", ");
@@ -669,6 +682,7 @@ async function edgeRun(button) {
     box.said("Running...", undefined);
     const {outputs, files} = await run.run(), made = Object.values(outputs ?? {}).flat().map(path => Object.keys(files).find(file => path.endsWith(`/${file}`))).filter(Boolean);
     const name = made.find(file => IMAGE.test(file));
+    edgeForget(box);
     box.querySelector("[data-edge-save]").innerHTML = made.map(file => `<a class="btn" download="${esc(file.split("/").pop())}" href="${URL.createObjectURL(files[file])}">Save ${esc(file.split("/").pop())}</a>`).join("");
     box.result = name && new File([files[name]], name.split("/").pop());
     const seconds = ((performance.now() - start) / 1000).toFixed(1);

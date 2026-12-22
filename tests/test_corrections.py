@@ -79,5 +79,12 @@ def test_what_a_correction_changes_is_said_structure_by_structure(hub, monkeypat
     assert corrections.compare(f"https://huggingface.co/datasets/{OPEN}/discussions/3") == [
         "Set, case c1, labels: slice 1 is short", "  liver: +2 -4 voxels, of 12; gone from slice 2 (the first is 0)"]
     assert set(asked) == {(OPEN, "refs/pr/3")}
+    # as another tool writes it: decimal values, its axes the other way
+    sitk.WriteImage(sitk.DICOMOrient(sitk.Cast(sitk.GetImageFromArray(new), sitk.sitkFloat32), "RAS"), str(sent / "labels.nii.gz"))
+    assert corrections.compare(f"{OPEN}/discussions/3")[1:] == ["  liver: +2 -4 voxels, of 12; gone from slice 2 (the first is 0)"]
+    assert corrections.changed(new[1], np.zeros((5, 5), np.uint8), {"1": "liver"})[0] == "liver: +6 -0 voxels, of 0"
+    assert corrections.changed(np.zeros((5, 5), np.uint8), old[1], {"1": "liver", "2": "spleen"}) == ["liver: +0 -4 voxels, of 4", "spleen: +0 -1 voxels, of 1"]  # no slice in 2D
+    (sent / "correction.json").write_text(json.dumps({"dataset": "Set", "case": "c1", "what": "labels", "note": "", "files": ["labels.zip"]}))
+    assert corrections.compare(f"{OPEN}/discussions/3")[1:] == ["  to look at: labels.zip"]
     with pytest.raises(SystemExit, match="not the address of a pull request"):
         corrections.compare("Set/c1")
