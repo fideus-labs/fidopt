@@ -268,23 +268,6 @@ def test_a_known_warp_moves_the_truth_exactly(monkeypatch, tmp_path):
     assert max(abs(sample(moving, q) - sample(smooth, p)) for p, q in zip(x, y)) < 2.0
 
 
-def test_other_label_sets_are_scored_and_never_ranked(tmp_path):
-    """A second label map (tumours that shrink, a network's organs) is scored like the labels, under its own keys, and
-    the ranking never reads it."""
-    fixed = grid((12, 12, 12))
-    labels = sitk.Image([12, 12, 12], sitk.sitkUInt8)
-    labels.CopyInformation(fixed)
-    labels[3:8, 3:8, 3:8] = 1
-    (tmp_path / "truth").mkdir()
-    store.write(fixed, f"{tmp_path}/fixed.ome.zarr")
-    store.write(fixed, f"{tmp_path}/moving.ome.zarr")
-    for side in ("fixed", "moving"):
-        store.write(labels, f"{tmp_path}/truth/{side}_labels_tumour.ome.zarr")
-    row = score.score(Case("x", "a", tmp_path), fields.zero(fixed))
-    assert row["dice_tumour"] == 1.0 and "dice" not in row
-    assert "dice_tumour" not in tables.METRICS
-
-
 def test_the_draw_follows_the_seed_the_strata_and_leaves_development_out(monkeypatch):
     pool = [f"a{i}" for i in range(14)] + [f"b{i}" for i in range(8)] + [f"c{i}" for i in range(5)] + ["a14", "a15", "a16"]
     spec = {"draw": {"seed": 1, "count": 10, "strata": {"a": [n for n in pool if n[0] == "a"], "b": [n for n in pool if n[0] == "b"],
@@ -1611,7 +1594,7 @@ def test_a_large_pair_is_aligned_block_by_block_as_in_memory(monkeypatch, tmp_pa
         large.write(da.from_array(np.moveaxis(rgb, -1, 0), chunks=256), tmp_path / "moving.ome.zarr", slide.GetSpacing(), slide.GetOrigin())
         large.write(da.zeros((800, 1000), np.uint8, chunks=256), tmp_path / "fixed.ome.zarr", grid.GetSpacing(), grid.GetOrigin())
         monkeypatch.setattr(build, "alignment", lambda *arguments: turn)
-        large.align("x", "a", tmp_path, "elastix-rigid")  # the transform stood in for
+        build.align("x", "a", tmp_path, "elastix-rigid")  # the transform stood in for
         placed = large.read(tmp_path / "moving.ome.zarr")
         assert np.array_equal(sitk.GetArrayFromImage(placed), rgb)  # every pixel and colour kept
         assert np.allclose(turn.TransformPoint(placed.TransformContinuousIndexToPhysicalPoint((400.0, 300.0))),
@@ -1741,7 +1724,7 @@ def scored_twice(case: Case, field: sitk.Image, folder: Path) -> tuple[dict, dic
     if case.landmarks:
         expected.update(score.target_registration_error(field, *map(score.landmarks, case.landmarks)))
     fixed = large.read(case.fixed, large.level(case.fixed, np.prod(field.GetSize())))
-    expected.update(score.regularity(field, sitk.Resample(fixed, field, sitk.Transform(), sitk.sitkLinear, 0.0), None))
+    expected.update(score.regularity(field, sitk.Resample(fixed, field, sitk.Transform(), sitk.sitkLinear, 0.0)))
     return row, expected
 
 

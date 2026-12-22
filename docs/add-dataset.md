@@ -230,9 +230,7 @@ A dataset is whole in its folder: nothing outside it changes when it is added. I
 boards rank it, as the other datasets of the track do (`"tracks": {"lung-ct": {"title": "Lung CT, same patient"}}`,
 with `"apart"`, the reason a track is shown apart, `"truth"` and `"task"` when it says them; or a track of its own),
 and the family of datasets its development pairs are tuned with (`"family"`), if any.
-`python skills/add-dataset/scripts/thumbs.py <name>` draws its thumbnail, `<name>/thumb.webp`. The card and the
-partition manifest (`partitions.json`) of each repository are rewritten from the descriptors after a merge
-(`hf_card.py`), never by hand. Before the pull request, `fidopt lint --fix <name>` writes its `LICENSE.md` from the descriptor
+`python skills/add-dataset/scripts/thumbs.py <name>` draws its thumbnail, `<name>/thumb.webp`. Before the pull request, `fidopt lint --fix <name>` writes its `LICENSE.md` from the descriptor
 (the licence, its SPDX terms, the use it allows, the note on it, the source), and `fidopt lint <name>`, with
 `FIDOPT_DATASETS` naming the local copy, checks what the folder must hold: the descriptor's fields, its licence, its
 `LICENSE.md` and its `use`, its checksums, its
@@ -266,7 +264,7 @@ says `"use": "open"`, `fideus-labs/fidopt-restrictive` those that say `"non-comm
 uploaded, each user builds them. Each dataset is a folder `<name>/`: `dataset.json`, `LICENSE.md`, `prepare.py`, `checksums.json`,
 `checksums_development.json`, `alignment/`, `transforms/` (how a synthesis target was registered to its source),
 `provenance/`, `thumb.webp`, and its cases, `test/<case>/` and `development/<case>/`; a `PENDING.md` marks a split not
-uploaded. At the root of each repository are its card and `partitions.json`, written from the descriptors; at the
+uploaded. At the root of each repository are its card and `partitions.json`, written from the descriptors after a merge (`hf_card.py`), never by hand; at the
 root of `fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`). fidopt reads the
 descriptors from there, without the cases, and `fidopt get` the built cases.
 

@@ -70,7 +70,7 @@ PROTOCOLS = ("box", "click")
 CORRECTIONS = 5  #: the clicks after the first prompt, as the challenge gives
 SMALLEST_ML = 0.1  #: a lesion below this volume is not a target
 MOST = 10  #: the targets a case gives at most: one patient's many lesions do not outweigh the other patients'
-#: the structures that are lesions, by their name in datasets/structures.json
+#: the structures that are lesions, by their name in structures.json
 LESION = re.compile(r"(^|_)(lesion|tumou?r|nodule|cancer|sarcoma|schwannoma|myoma|lymph_node|metastas[ie]s)(_|$)")
 #: a set whose lesion is split into sub-regions (BraTS): the target a person prompts is the whole tumour, a structure
 #: no such set names yet

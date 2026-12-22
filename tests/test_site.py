@@ -19,10 +19,6 @@ from fidopt.corpus import slug
 from fidopt.site import SCRIPTS, WEB
 
 DRAW = r"""
-const fs = require("fs"), vm = require("vm");
-const [data, ...scripts] = process.argv.slice(1);
-globalThis.FIDOPT_DATA = fs.readFileSync(data, "utf8");
-for (const file of scripts) vm.runInThisContext(fs.readFileSync(file, "utf8"), {filename: file});
 const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+3+ct+lung+open+name"],
   ["contribute"], ["contribute", "audit"], ["about"], ["contact"], ["privacy"],
   ...Object.keys(TASKS).map(t => [t]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+ct+thorax+people"], ["registration", "filter", "all+cbct+thorax+all"],
@@ -38,7 +34,6 @@ drawAll("official"); vm.runInThisContext("RESEARCH = true"); drawAll("research")
 for (const task of Object.keys(TASKS))  // no ranking mixes two kinds of problem: a task shows its featured problem's alone
   for (const table of pages[task]().split('class="places"').slice(1).map(t => t.split("</table>")[0]))
     if (new Set([...table.matchAll(/#\/dataset\/([^"]+)"/g)].map(m => trackOf(m[1]))).size > 1) throw new Error(`${task}: a ranking across its problems`);
-console.log(calls.length);
 """
 
 
@@ -761,7 +756,7 @@ def test_the_top_bar_names_five_sections_and_the_documentation():
     assert "Sign in" not in header and "docs.fidopt.io" not in header
 
 
-def test_every_page_draws_for_every_task(tmp_path, fidlab, drawn_data):
+def test_every_page_draws_for_every_task(fidlab, drawn_data):
     content = json.loads(drawn_data)
     content["fidlab"] = site.fidlab()
     # a result of each kind, so that the segmentation and synthesis columns are drawn before the first campaign lands
@@ -770,11 +765,7 @@ def test_every_page_draws_for_every_task(tmp_path, fidlab, drawn_data):
         method = next(m for m, info in content["methods"].items() if info.get("task") == task)
         dataset["board"].append({"method": method, "machine": "m", "cases": len(dataset["cases"]), "of": len(dataset["cases"]), "failed": 0,
                                  "rank": 1.0, "seconds": 1.0, "notes": [], "rows": {c: scores for c in dataset["cases"]}, **scores})
-    (tmp_path / "data.json").write_text(json.dumps(content))
-    scripts = [str(WEB / name) for name in SCRIPTS if name != "app.js"]  # app.js wires the document: it needs a browser
-    drawn = subprocess.run(["node", "-e", DRAW, "--", str(tmp_path / "data.json"), *scripts], capture_output=True, text=True)
-    assert drawn.returncode == 0, drawn.stderr
-    assert int(drawn.stdout) > len(content["datasets"]) + len(content["tracks"])
+    assert value(json.dumps(content), "calls.length", DRAW) > len(content["datasets"]) + len(content["tracks"])
 
 
 def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsys):
