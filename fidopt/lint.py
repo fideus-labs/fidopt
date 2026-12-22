@@ -80,6 +80,8 @@ def dataset(name: str) -> list[str]:
         for track, spec in tracks.items():
             if spec != {k: v for k, v in corpus.tracks()[track].items() if k != "datasets"}:
                 found.append(f"its track {track} is not defined as the track's other datasets define it")
+            if corpus.task(spec) != corpus.task(info):
+                found.append(f'its track {track} is a {corpus.task(spec)} track, and the dataset is of {corpus.task(info)} (the track\'s "task")')
     if not isinstance(info.get("family", ""), str):
         found.append('its "family" is not a name')
     shared = info.get("shared_subjects", {})  # a dataset not on the hub (not published) is named, never checked

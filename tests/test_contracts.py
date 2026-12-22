@@ -1431,6 +1431,8 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     with mock.patch.object(lint, "descriptor", lambda name: {k: v for k, v in descriptor(name).items() if k != "credit"}):
         assert any("(credit)" in p for p in lint.dataset("Good"))  # an attribution licence asks to name the creators
     assert any("lacks" in p for p in lint.dataset("Bare")) and any("prepare.py" in p for p in lint.dataset("Bare"))
+    with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "task": "synthesis"}):
+        assert any("is a registration track" in p for p in lint.dataset("Twice"))  # a track without a task is a registration's
     assert any("beside its source" in p for p in lint.dataset("Elsewhere"))
     assert any("track lung" in p for p in lint.dataset("Twice"))
     assert len([p for p in lint.dataset("OneWay") if "Good" in p]) == 2  # not named back, and c9 is no test case
