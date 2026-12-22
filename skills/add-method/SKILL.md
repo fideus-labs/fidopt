@@ -60,13 +60,6 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    (Dice 1 per structure), the same synthetic image, or within what the authors' code changes from one run to the next
    (run it twice to know). The numbers go in the pull request. An
    app that does not agree is not brought: find the stage that differs first.
-   **Before and after.** On the same cases, measure the authors' code and the app the same way: the same machine, the
-   GPU to itself, one warm-up run each, then the timed runs back to back, each command under the same measure
-   (`/usr/bin/time -v` for the wall time and the peak RAM, `nvidia-smi --query-gpu=memory.used --format=csv -lms 100`
-   for the peak VRAM; none for a method on the CPU). The means go in `app.json` as `against_authors` (`docs/add-method.md`), and the method's page
-   shows the gain: seconds a case, peak RAM and peak VRAM, the authors' code's and the app's, with the machine. It does
-   not decide admission, agreement does; an app slower or heavier than the authors' code says why in the pull request,
-   and where the engine could close the gap.
 6. **Run**, a maintainer, the test cases of every dataset it applies to, once the app is merged: `fidopt run <method>
    <dataset>` on a reference machine (`--machine`), the GPU to itself, then review the rows and send them with
    `fidopt publish`. After a dataset is rebuilt, `fidopt run` runs its cases again by itself (PROTOCOL.md, "What is

@@ -56,7 +56,7 @@ def manifest(info: dict) -> dict:
     if info["device"] is None:
         del info["device"]
     presets = info.pop("presets", {})
-    own = {new: info.pop(old) for old, new in (("title", "display_name"), ("summary", "short_description"), ("licence", "license"), ("task", "task")) if old in info}
+    own = {new: info.pop(old) for old, new in (("title", "display_name"), ("summary", "short_description"), ("about", "description"), ("licence", "license"), ("task", "task")) if old in info}
     if info.pop("masks", None) == "required":  # as an app says it: its fixed mask is a required input
         own["inputs"] = {"FixedMask": {"required": True}}
     if "structures" in info:  # the names of the labels it writes

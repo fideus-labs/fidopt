@@ -1,8 +1,8 @@
 """The result images the site's viewer reads from Hugging Face (docs/results-format.md), the scorer never does.
 
 ``result`` writes a row's result image under the folder ``FIDOPT_RESULT_IMAGES`` names: a registration's field as an
-OME-NGFF RFC-5 displacements transform, a segmentation's map or a synthetic image as a store; campaign/upload_results.py
-sends them to the hub dataset.
+OME-NGFF RFC-5 displacements transform, a segmentation's map or a synthetic image as a store; the campaign
+sends them to the hub with the rows.
 """
 import os
 import shutil
@@ -45,13 +45,13 @@ def result(row: dict, case: Case, method: str, dataset: str, machine: str, outpu
 
 
 def imaged(machine: str, method: str, dataset: str) -> set[str] | None:
-    """The cases of a run whose result image exists: under FIDOPT_RESULT_IMAGES, in the batch campaign/upload_results.py
-    is sending (<folder>.outgoing), or on the hub it sends them to. None when the hub cannot be read."""
+    """The cases of a run whose result image exists, under FIDOPT_RESULT_IMAGES or on the hub. None when the hub cannot
+    be read."""
     from huggingface_hub import HfApi
     from huggingface_hub.errors import EntryNotFoundError
     root = Path(os.environ["FIDOPT_RESULT_IMAGES"])
     where = Path(machine, slug(method), dataset)
-    names = {p.name for folder in (root, root.with_name(root.name + ".outgoing")) for p in (folder / where).glob("*")}
+    names = {p.name for p in (root / where).glob("*")}
     try:
         names |= {Path(e.path).name for e in HfApi().list_repo_tree(repo(dataset), path_in_repo=where.as_posix(), repo_type="dataset")}
     except EntryNotFoundError:

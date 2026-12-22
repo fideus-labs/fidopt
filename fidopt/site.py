@@ -186,6 +186,8 @@ def data() -> dict:
                       "board": board, "applicable": [m for m in shown if applies(m, name) and not protocols(m)],
                       "saw": [m for m in shown if "trained_on" in (refusal(m, name) or "")],  # kept off it: their weights saw its cases
                       "ignore": "ignore" in info.get("source", {}).get("layout", {})}  # a region neither map is scored in
+        if not info.get("aligned", True) and (n := tables.redone(name, info["cases"])):
+            sets[name]["redone"] = n
         # the board of each protocol prompted methods ran under on it (prompted.py): their lines, never the board's
         prompts = {}
         for p in PROTOCOLS:  # each line with its cases' rows, as a board's: the viewer draws their result images

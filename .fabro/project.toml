@@ -1,0 +1,7 @@
+# Fabro's configuration of this repository. The workflows are fidfab's, written by .fabro/sync.sh:
+#   fabro run small --environment fidopt --goal "…"      (CONTRIBUTING.md)
+_version = 1
+
+[project]
+name = "fidopt"
+description = "A benchmark of biomedical image registration, segmentation and synthesis"

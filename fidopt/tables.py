@@ -321,6 +321,12 @@ def development_board(dataset: str, protocol: str | None = None) -> list[tuple[t
     return ranked(lines, descriptor(dataset).get("unranked", ()), task(descriptor(dataset)) == "synthesis")
 
 
+def redone(dataset: str, cases: list[str]) -> int:
+    """How many of these pairs start from an alignment redone with the ground truth (PROTOCOL.md, "Alignment")."""
+    checked = dataset_file(dataset, "alignment/checked.json")
+    return sum("correction" in r for case, r in (json.loads(checked.read_text()) if checked.exists() else {}).items() if case in cases)
+
+
 def show(dataset: str, dev: bool = False, structures: bool = False) -> None:
     """The dataset's board, a segmentation's with the Dice of its ``structures`` one by one, then the board of each
     protocol prompted methods were run under on it."""
@@ -343,11 +349,10 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     shown = METRICS | ORGANS
     columns = [m for m in shown if any(m in v for _, v in lines)]
     unit = info.get("unit", "mm")
-    cases, checked = development_cases(dataset) if dev else info["cases"], dataset_file(dataset, "alignment/checked.json")
-    truth = sum("correction" in r for case, r in (json.loads(checked.read_text()) if checked.exists() else {}).items() if case in cases)
+    cases = development_cases(dataset) if dev else info["cases"]
     print(f"\n{dataset}: {info['title']} ({len(cases)} {'development' if dev else 'test'} cases"
           + (f", {extra} of them added on this machine" if dev and (extra := len(development_cases(dataset)) - len(info.get("development", []))) else "")
-          + ("" if info.get("aligned", True) else "; aligned by the corpus" + (f", {truth} from the truth" if truth else ""))
+          + ("" if info.get("aligned", True) else "; aligned by the corpus" + (f", {n} from the truth" if (n := redone(dataset, cases)) else ""))
           + (f"; from prompts, {protocol}" if protocol else "") + ")")
     w, wm = (max([len(header), *(len(key[i]) for key, _ in lines)]) + 2 for i, header in enumerate(("method", "machine")))
     names = {m: shown[m][0].replace("mm", unit) for m in columns}

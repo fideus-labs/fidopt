@@ -245,13 +245,12 @@ def described(method: str) -> bool:
 # what an app.json says for a benchmark, beside what describes the app to konfai-apps (docs/add-method.md)
 FACTS = ("trained_on", "training_licence", "device", "source", "version", "paper", "dimensions", "anatomy", "channels", "monomodal",
          "rigid", "max_side", "ome_zarr", "datasets", "set", "tier", "by", "presets_only",
-         "protocols", "corrections", "box",  # a prompted app's (prompted.py)
-         "against_authors")
+         "protocols", "corrections", "box")  # a prompted app's (prompted.py)
 
 
 def method_info(method: str) -> dict:
-    """What the method is, the device it needs, what it applies to, all read in its app.json: its name, summary, licence
-    and task (``display_name``, ``short_description``, ``license``, ``task``), the
+    """What the method is, the device it needs, what it applies to, all read in its app.json: its name, summary, what
+    it says of itself at length, licence and task (``display_name``, ``short_description``, ``description``, ``license``, ``task``), the
     modalities it takes, the structures it writes (``terminology``), its test-time copies (``tta``), whether it needs
     masks (a required ``FixedMask`` input), and the keys of FACTS. A preset is described by its own ``description``
     and by what it says differs for it, beside the ``set`` and ``tiles`` konfai-apps runs it by: the datasets it was
@@ -270,7 +269,7 @@ def method_info(method: str) -> dict:
     said, preset = json.loads(path.read_text()), split(method)[2]
     if preset and preset not in (said.get("presets") or {}):
         raise SystemExit(f"{split(method)[0]} has no preset {preset}: {', '.join(said.get('presets') or {}) or 'it has none'}")
-    own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], "summary": re.sub(r"<[^>]+>", "", said.get("short_description") or ""),  # a catalogue's HTML
+    own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], **{to: " ".join(re.sub(r"<[^>]+>", " ", said.get(key) or "").split()) for to, key in (("summary", "short_description"), ("about", "description"))},  # a catalogue's HTML
            "licence": said.get("license"), "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
            "structures": [x["name"] if isinstance(x, dict) else x for x in (said.get("terminology") or {}).values()],
            "labels": {k: x["name"] if isinstance(x, dict) else x for k, x in (said.get("terminology") or {}).items()},  # by the value it writes

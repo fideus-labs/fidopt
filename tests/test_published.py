@@ -28,7 +28,11 @@ def hub(monkeypatch, tmp_path):
         found = (root / at if at else mine[-1]) / Path(path).name
         return found if found.exists() else None
 
-    def upload(repository, folder, message):
+    def head(repository):
+        return commits[repository][-1].name if commits.get(repository) else ""
+
+    def upload(repository, folder, message, parent):
+        assert parent == head(repository), "the repository moved since"
         mine = commits.setdefault(repository, [])
         mine.append(root / f"{repository.replace('/', '_')}{len(mine)}")
         shutil.copytree(folder, mine[-1])
@@ -36,6 +40,7 @@ def hub(monkeypatch, tmp_path):
 
     import fidopt.run
     monkeypatch.setattr(published, "_download", download)
+    monkeypatch.setattr(published, "_head", head)
     monkeypatch.setattr(published, "_upload", upload)
     monkeypatch.setattr(fidopt.run, "described", lambda method: method != "unpublished")  # every other method published
     monkeypatch.setattr(fidopt.run, "undeclared", lambda method: False)
@@ -94,10 +99,27 @@ def test_a_new_row_replaces_its_case_and_keeps_the_others(hub):
 
 def test_a_commit_that_does_not_hold_the_rows_removes_nothing(hub, monkeypatch):
     local = tree(hub / "local", ROWS)
-    monkeypatch.setattr(published, "_upload", lambda repository, folder, message: "lost")
+    monkeypatch.setattr(published, "_upload", lambda repository, folder, message, parent: "lost")
     with pytest.raises(SystemExit):
         published.publish(local, drop=True)
     assert list(local.glob("*/*/*.json"))
+
+
+def test_rows_sent_from_two_machines_at_once_are_never_lost(hub, monkeypatch):
+    """The tables are read, then sent whole: what another machine sent in between would go with them."""
+    mine, other = tree(hub / "mine", ROWS), tree(hub / "other", {("n", "ants", "x", "a"): {"case": "a", "tre": 9.0}})
+    write = published.write
+
+    def meanwhile(*arguments):
+        monkeypatch.setattr(published, "write", write)
+        published.publish(other)
+        write(*arguments)
+    monkeypatch.setattr(published, "write", meanwhile)
+    with pytest.raises(SystemExit):
+        published.publish(mine, drop=True)
+    assert list(mine.glob("*/*/*.json"))
+    published.publish(mine)
+    assert published._hub(published.REPOS["open"], None)[0].keys() == {*ROWS, ("n", "ants", "x", "a")}
 
 
 def test_a_datasets_rows_go_to_the_repository_of_its_licence_and_are_read_from_there(hub):

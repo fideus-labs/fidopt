@@ -1,2 +1,5 @@
 # pixi lock writes it: a conflict is solved by running it again, never by merging the text
 pixi.lock merge=binary linguist-language=YAML linguist-generated=true
+# fidfab's subtree, and the workflows .fabro/sync.sh writes from it
+fidfab/** linguist-vendored
+.fabro/workflows/** linguist-generated=true

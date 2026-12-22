@@ -255,9 +255,6 @@ const packaged = name => plainName(name) === "correction.json" ? "corrected.json
 // first. Null when they cannot be read.
 const STATES = {open: ["open", "warn", "Its pull request waits for the maintainers' review"],
                 merged: ["accepted", "good", "Its pull request is merged: the corpus makes a new version of the ground truth"], closed: ["not accepted", "bad", "Its pull request was closed without merging, and says why"]};
-// The files a diff adds, each with its added lines: {path: text}.
-const added = diff => Object.fromEntries(String(diff).split(/^diff --git /m).slice(1).flatMap(part => { const path = part.match(/^\+\+\+ b\/(.+)$/m)?.[1];
-  return path ? [[path, part.split("\n").filter(line => line.startsWith("+") && !line.startsWith("+++ ")).map(line => line.slice(1)).join("\n")]] : []; }));
 let made = null;  // read once a visit, and again once a correction is opened
 function corrections() {
   return made ??= (async () => {
@@ -267,21 +264,25 @@ function corrections() {
     const lists = await Promise.all(CORPORA.map(async corpus => { try {
         const api = `${HUB}/api/datasets/${corpus}/discussions`;
         // every page of pull requests (fifty a page), so that none is left out; a page that brings none
-        // new ends the reading. ponytail: each read again for its diff; an index of the corrections once they are many
+        // new ends the reading. ponytail: each read again for its files; an index of the corrections once they are many
         const pulls = new Map();
         for (let p = 0; ; p++) {
           const {discussions = [], count = 0} = await read(`${api}?type=pull_request&p=${p}`), before = pulls.size;
           for (const pull of discussions) pulls.set(pull.num, pull);
           if (pulls.size === before || pulls.size >= count) break;
         }
-        // one pull request whose diff cannot be read is left out; it hides none of the others
-        return (await Promise.allSettled([...pulls.values()].map(async pull => Object.entries(added((await read(`${api}/${pull.num}?diff=1`)).diff ?? ""))
-          .filter(([path]) => /^corrections\/[^/]+\/[^/]+\/[^/]+\/correction\.json$/.test(path)).map(([path, text]) => {
-            let said = {};
-            try { said = JSON.parse(text); } catch {}
+        // the corrections at each one's head: its own, and those merged before it was opened, each the first one's to hold
+        // it. One pull request that cannot be read is left out; it hides none of the others
+        const all = [...pulls.values()], at = pull => `refs%2Fpr%2F${pull.num}`, held = new Map();
+        const trees = await Promise.allSettled(all.map(pull => read(`${HUB}/api/datasets/${corpus}/tree/${at(pull)}/corrections?recursive=true`)
+          .catch(error => { if (error.message === "404") return []; throw error; })));  // no such folder: it corrects nothing
+        trees.forEach(({value = []}, i) => value.filter(({path}) => /^corrections\/[^/]+\/[^/]+\/[^/]+\/correction\.json$/.test(path))
+          .forEach(({path}) => { if (!(held.get(path)?.num < all[i].num)) held.set(path, all[i]); }));
+        return await Promise.all([...held].sort(([, a], [, b]) => b.num - a.num).map(async ([path, pull]) => {
+            const said = await read(`${HUB}/datasets/${corpus}/resolve/${at(pull)}/${encodeURI(path)}`).catch(() => ({}));
             const [, dataset, cased] = path.split("/");  // where it is, whatever it says
             return {...said, dataset, slug: cased, pr: pull.num, status: pull.status, by: pull.author?.name ?? "", at: pull.createdAt, url: `${HUB}/datasets/${corpus}/discussions/${pull.num}`};
-          })))).flatMap(read => read.status === "fulfilled" ? read.value : []);
+          }));
       } catch { return null; } }));
     if (lists.every(list => !list)) { made = null; return null; }  // nothing read: said, and read again at the next call
     return Object.assign(lists.flatMap(list => list ?? []), {unread: CORPORA.filter((_, i) => !lists[i])});
