@@ -132,7 +132,7 @@ function truthSection(name, part) {
   return `<section id="truth"><h2>The ground truth <span class="dim">What results are checked against, its versions, and where it may be wrong.</span></h2>`
     + `<p>${grades(name)} ${esc(what)}</p>${versionsOf(name)}`
     + `<h3>Correct a case <span class="dim">Say where it is wrong and send the corrected file.</span></h3><div id="correcting">${correcting(name, part)}</div>`
-    + `<h3>Corrections proposed <span class="dim">Pull requests on the corpus on Hugging Face: open, accepted, or not accepted.</span></h3><div id="corrections" data-dataset="${esc(name)}" data-case=""><p class="small">The interactive view reads them from Hugging Face.</p></div></section>`;
+    + `<h3>Corrections proposed <span class="dim">Pull requests on the corpus on Hugging Face: open, accepted, or not accepted.</span></h3><div id="corrections" data-dataset="${esc(name)}"><p class="small">The interactive view reads them from Hugging Face.</p></div></section>`;
 }
 // The versions of a dataset's ground truth (PROTOCOL.md, "The ground truth's versions"), the newest first: each a UUIDv7, with what
 // changed and the corrections it took; the leaderboard ranks the newest some method has been scored on.
@@ -291,20 +291,18 @@ function corrections() {
     return Object.assign(lists.flatMap(list => list ?? []), {unread: CORPORA.filter((_, i) => !lists[i])});
   })();
 }
-const correctionsTable = (list, all = true) => !list ? `<p class="small">The corrections cannot be read just now: they are pull requests on the corpus on Hugging Face${D.hf_client && !hfSigned() ? ": sign in with Hugging Face to read them" : ""}.</p>`
+const correctionsTable = list => !list ? `<p class="small">The corrections cannot be read just now: they are pull requests on the corpus on Hugging Face${D.hf_client && !hfSigned() ? ": sign in with Hugging Face to read them" : ""}.</p>`
   : !list.length ? `<p class="small">No correction proposed here yet.</p>`
-  : scroll(`<thead><tr>${all ? "<th>Dataset</th>" : ""}<th>Case</th><th>Status</th><th>What</th><th>Why</th><th>By</th></tr></thead><tbody>${list.map(c => { const [word, tone, means] = STATES[c.status] ?? [c.status, "", ""];
-      return `<tr>${all ? `<td class="name">${SETS[c.dataset] ? setLink(c.dataset) : esc(c.dataset)}</td>` : ""}<td>${esc(c.case ?? c.slug)}${c.structure ? ` <span class="dim">${spaced(String(c.structure))}</span>` : ""}</td>`
+  : scroll(`<thead><tr><th>Case</th><th>Status</th><th>What</th><th>Why</th><th>By</th></tr></thead><tbody>${list.map(c => { const [word, tone, means] = STATES[c.status] ?? [c.status, "", ""];
+      return `<tr><td>${esc(c.case ?? c.slug)}${c.structure ? ` <span class="dim">${spaced(String(c.structure))}</span>` : ""}</td>`
         + `<td>${tag(word, tone, means)} <a class="quiet" href="${esc(c.url)}" rel="noopener" aria-label="Pull request #${esc(c.pr)} on Hugging Face">#${esc(c.pr)}</a></td>`
         + `<td>${esc(c.kind ?? "")}</td><td class="small wide">${esc(c.note)}</td><td>${esc(c.by)}</td></tr>`; }).join("")}</tbody>`);
 async function drawCorrections() {
   const host = pick("corrections");
   if (!host) return;
-  const {dataset, case: name} = host.dataset, list = await corrections();
-  const unread = list?.unread ?? [];  // a dataset's page needs its own corpus repository read; the list of all, either
-  const shown = !list || dataset && unread.includes(corpusOf(dataset)) ? null : list.filter(c => (!dataset || c.dataset === dataset) && (!name || c.slug === slug(name)));
-  if (pick("corrections") === host) host.innerHTML = correctionsTable(shown, !dataset)
-    + (shown && !dataset && unread.length ? `<p class="small">The corrections of ${unread.map(esc).join(" and ")} cannot be read just now.</p>` : "");
+  const {dataset} = host.dataset, list = await corrections();
+  const shown = !list || list.unread.includes(corpusOf(dataset)) ? null : list.filter(c => c.dataset === dataset);  // a dataset's page needs its own corpus repository read
+  if (pick("corrections") === host) host.innerHTML = correctionsTable(shown);
 }
 
 // A correction of one of a dataset's cases: the case chosen (app.js draws this again in place), then the form.
