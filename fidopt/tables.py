@@ -297,7 +297,7 @@ def development_board(dataset: str, protocol: str | None = None) -> list[tuple[t
     for key, rows in load(dataset, cases, protocol).items():
         app = key[0].split(" ")[0]  # the app behind a line of settings (run.settings)
         lines[key] = line(dataset, app, rows, cases, protocol)
-        if key[1] != "submitted" and any(r.get("apps") != configured(app).get("apps") for r in rows.values()):  # its folder (FIDOPT_APPS) changed since
+        if key[1] != "submitted" and (now := configured(app).get("apps")) and any(r.get("apps") != now for r in rows.values()):  # its folder (FIDOPT_APPS) changed since
             lines[key]["changed"] = True
     return ranked(lines, descriptor(dataset).get("unranked", ()), task(descriptor(dataset)) == "synthesis")
 

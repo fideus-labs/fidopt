@@ -52,10 +52,10 @@ What an app is given and what it returns, task by task, is `docs/contract.md`: r
    which renames it `Model.py` while the config says `classpath: model:<Task>Net`. No `--checkpoint`: a wrapped app
    has no weights (`"models": []`).
 7. **Run it** on a real case:
-   `konfai-apps infer /path/to/apps/<App> -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0` (registration), or
-   `konfai-apps infer /path/to/apps/<App> -i image.nii.gz -o out --gpu 0` (omit `--gpu` for a CPU tool); the result
+   `konfai-apps infer bundled/<App> -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0` (registration), or
+   `konfai-apps infer bundled/<App> -i image.nii.gz -o out --gpu 0` (omit `--gpu` for a CPU tool); the result
    is `out/**/DisplacementField.mha`, `Segmentation.mha` or `Synthetic.mha`.
-8. **Check it.** With `FIDOPT_APPS=/path/to/apps` (`docs/environment.md`), the app runs by its name,
+8. **Check it.** With `FIDOPT_APPS=/path/to/bundled` (`docs/environment.md`), the app runs by its name,
    `<repository>:<App>` (`fideus-labs/fidopt-<task>:<App>` for an app meant for the benchmark's own repository), its
    `app.json` saying what the benchmark must know of it (`docs/add-method.md`: what its weights saw, its device,
    source, version, paper). Run `fidopt check <repository>:<App>`, with `--on <dataset> <case>` for a segmentation, a

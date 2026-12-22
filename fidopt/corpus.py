@@ -322,7 +322,9 @@ def descriptor(dataset: str) -> dict:
         for key in ("cases", "development"):
             if key in source:
                 info.setdefault(key, [f"{pair}/{side}" if side else pair for pair in source[key] for side in sides])
-        info.setdefault("spdx", source.get("spdx", "NOASSERTION"))
+        for key in ("spdx", "use", "licence"):
+            if key in source:
+                info.setdefault(key, source[key])
         if "images" in spec and "labels" not in spec:  # its main labels; a synthesis segments both images itself
             info.setdefault("truth", {}).setdefault("labels", source.get("truth", {}).get("labels", {}))
     if task(info) == "segmentation":  # a structure not produced has no distance: ranked, HD95 would reward leaving it out

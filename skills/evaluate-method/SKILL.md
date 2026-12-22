@@ -111,7 +111,7 @@ fidopt table <dataset> --dev --json
 ```
 
 Each `--dev` run runs its cases again, so a changed method is scored as it is now; `fidopt run --help` says where the
-rows go; delete a line's file there to take it off the board. The first run also scores "no registration", or the source as
+rows go; delete a method's file there to take it off the board, with the line of each of its settings. The first run also scores "no registration", or the source as
 given, the line every other is read against. A rank is among the lines of the board, so a new line can move the others. To compare settings,
 run each one with `--set NAME=VALUE`, a parameter of its model or a key of its config by its dotted path
 (`konfai-apps show <app>` lists them with their defaults), then read the

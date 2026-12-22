@@ -10,7 +10,7 @@ a mask of ones when none is given, which `Registration` turns into `None`). Outp
 
 - **Input.** The two images (the benchmark writes them from the corpus's OME-Zarr stores) and the masks the dataset
   allows; their modalities (`ct`, `cbct`, `fluorescence`, `fundus`, `microct`, `mr`, `pet`, `spect`, `us`, `xray`,
-  `photo`, `shg`, `brightfield`, `chlorophyll`, `optical`, `sar`, `em`), if the tool needs them, are read off the
+  `photo`, `dermoscopy`, `endoscopy`, `microscopy`, `histology`, `brightfield`, `shg`, `em`, `chlorophyll`, `optical`, `sar`), if the tool needs them, are read off the
   intensities or given as settings. The pair is already aligned ([the protocol](protocol.md#alignment)), so run only
   your deformable stage. The exception is a dataset scored as a rigid registration (`"registration": "rigid"` in its
   descriptor): its images are left where their provider put them, and it is run only by a method whose `app.json` says `"rigid": true`, a preset that runs its rigid stage alone and writes that

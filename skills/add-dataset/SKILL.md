@@ -76,8 +76,7 @@ descriptor key.
 6. **Look at the built cases.** At least three test cases: one grid for image, mask and truth, plausible spacing,
    left and right right where it can be told, label values against the descriptor and named as in
    `fidopt/structures.json`, landmarks inside the images, intensities in the stated unit (CT in Hounsfield units);
-   render one overlay and look at it. Measure the start: `fidopt run identity` (registration), a constant image at
-   the target's median (synthesis), TotalSegmentator on one case (segmentation). A baseline worse than doing nothing
+   render one overlay and look at it. Measure the start: `fidopt run identity` (registration, and synthesis: the source as given), TotalSegmentator on one case (segmentation). A baseline worse than doing nothing
    is a fault to explain.
 7. **Review.** A reviewer who did not build the dataset checks it with `review.md`. Admit only READY or
    FIXED-AND-READY.

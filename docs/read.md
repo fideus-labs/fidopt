@@ -36,7 +36,7 @@ quote a result, give the date and the page's address.
 
 ## Look at a result
 
-*Look at the images* opens the cases of a dataset with their ground truth, and a score opens its case. The images are
+*Look at the images* opens the cases of a dataset with their ground truth, and a score of *Case by case* opens its case. The images are
 read from Hugging Face; a method's own result is shown where its image was kept, and the page says where it was not.
 Choose one structure to compare: white where the method and the ground truth agree, green what only the ground truth
 has, magenta what only the method has. If the ground truth is the one that is wrong, [say so](review.md).

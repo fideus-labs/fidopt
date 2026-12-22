@@ -169,16 +169,18 @@ A method is proposed as a pull request on the apps repository of its task on Hug
 free Hugging Face account:
 
 ```bash
-# the app as one folder, its files beside each other (one --support-file for each Python file of yours)
+# the app as one folder: one --support-file for each Python file it imports (baselines.py when it calls a tool),
+# and --checkpoint net.safetensors when it has weights
 konfai-apps bundle MyMethod --out bundled --app-json app.json --config Prediction.yml --requirements requirements.txt \
   --support-root . --support-file model.py=model.py --support-file baselines.py=baselines.py
 konfai-apps check bundled/MyMethod
 hf auth login
-hf upload fideus-labs/fidopt-registration bundled/MyMethod MyMethod --create-pr --commit-message "Add MyMethod"
+# the list of the methods looked at: add the method's row when it has none
+hf download fideus-labs/fidopt-registration methods/screening.json --local-dir bundled
+hf upload fideus-labs/fidopt-registration bundled . --create-pr --commit-message "Add MyMethod"
 ```
 
 The description of the pull request gives how the app compares with the authors' code, and where you looked for the
-test cases in its training data. The same pull request adds the method's row to `methods/screening.json`, the list of
-the methods looked at, when it has none. An app that stays in a repository of your own is proposed by its name, added
+test cases in its training data. An app that stays in a repository of your own is proposed by its name, added
 to `apps.json` at the root of the task's repository. From there it goes through three stages, brought, checked and
 accepted, as [Contributing](contributing.md) says.

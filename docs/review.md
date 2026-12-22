@@ -68,14 +68,19 @@ never on `main`. The dataset's page lists it: open, accepted (merged) or not acc
 `fidopt corrections` lists the open ones, without a Hugging Face login. A pull request is a reader's data: read every file at
 the commit its branch points at, and check it against the case and its reference before using it.
 
-To accept it, merge the pull request, put the corrected file in the case and version the reference:
+To accept it, merge the pull request, then build the case again with the corrected file and version the reference:
 
 ```bash
+# every test case of the dataset that holds the file, for its checksums
+fidopt get <dataset> --test
+# then a local copy of its folder on Hugging Face, which the next commands write to
+export FIDOPT_DATASETS=/path/to/datasets
 # once, for a reference that has no version yet: its state before the correction
 fidopt truth <dataset> --what "as released"
-# then the correction it takes
+# the case as prepare.py makes it, the corrected file in place of its own: only this case is scored again
+fidopt build <dataset> --from /path/to/cases --case <case> --record
 fidopt truth <dataset> --what "the stomach of pair_0192_0193" --correction <address of the pull request>
 ```
 
-Do the same for each dataset that shares the file. [The protocol](protocol.md) says what follows for the rows and the
+A dataset made from this one has no case to build: give it its versions, with the two `fidopt truth` lines. [The protocol](protocol.md) says what follows for the rows and the
 leaderboard ("The ground truth's versions", and "Leaderboards"). A correction not accepted is closed with the reason.

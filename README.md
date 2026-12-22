@@ -190,5 +190,5 @@ code.
 ## Status and licence
 
 The code is released under the
-[Apache 2.0](LICENSE) licence; each dataset keeps its own. fidopt is developed by
+[Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) licence; each dataset keeps its own. fidopt is developed by
 [Fideus Labs](https://fideus.io), whose own methods compete under the same rules.

@@ -159,7 +159,7 @@ def arguments() -> argparse.ArgumentParser:
     ON_GPU = {"default": GPU, "type": gpu_name, "help": "the GPU the method may use, or cpu (default: 0, or cpu when "
               "CUDA_VISIBLE_DEVICES is empty); an app whose app.json says \"device\": \"cpu\" runs on the CPU"}
 
-    p = commands.add_parser("datasets", help="List the datasets: task, test and development cases, licence, title.")
+    p = commands.add_parser("datasets", help="List the datasets: task, region and modalities, test and development cases, licence, title.")
     p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets of this task")
     p.add_argument("--json", action="store_true", help="every field of the list as JSON, for an agent to read")
 

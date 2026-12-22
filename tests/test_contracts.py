@@ -2016,7 +2016,8 @@ def test_a_dataset_derived_from_another_takes_its_images_and_keeps_the_partition
     with tempfile.TemporaryDirectory() as folder:
         repository = Path(folder)
         for name, info in {
-            "Pairs": {"cases": ["p1", "p2"], "development": ["d1"], "spdx": "CC-BY-4.0", "truth": {"labels": {"1": "liver"}}},
+            "Pairs": {"cases": ["p1", "p2"], "development": ["d1"], "spdx": "CC-BY-4.0", "use": "open", "licence": "CC BY 4.0",
+                      "truth": {"labels": {"1": "liver"}}},
             "Organs": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed", "moving"]}},
             "Tumour": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed"], "labels": "tumour"},
                        "truth": {"labels": {"1": "tumour"}}, "unofficial": True},  # brought, not accepted yet
@@ -2029,7 +2030,8 @@ def test_a_dataset_derived_from_another_takes_its_images_and_keeps_the_partition
         organs, synth = corpus.descriptor("Organs"), corpus.descriptor("Synth")
         assert organs["cases"] == ["p1/fixed", "p1/moving", "p2/fixed", "p2/moving"] and organs["development"] == ["d1/fixed", "d1/moving"]
         assert synth["cases"] == ["p1", "p2"] and synth["development"] == ["d1"]
-        assert organs["truth"]["labels"] == {"1": "liver"} and organs["spdx"] == "CC-BY-4.0" and synth["spdx"] == "CC-BY-NC-4.0"
+        assert organs["truth"]["labels"] == {"1": "liver"} and [organs[k] for k in ("spdx", "use", "licence")] == ["CC-BY-4.0", "open", "CC BY 4.0"]
+        assert synth["spdx"] == "CC-BY-NC-4.0"
         assert corpus.admitted("Organs") and not corpus.admitted("Synth") and not corpus.admitted("Tumour")
         case = corpus.cases("Organs", ["p2/moving"])[0]
         assert case.folder.name == "p2" and case.image.name == "moving.ome.zarr" and case.files["labels"] == "truth/moving_labels.ome.zarr"
@@ -2335,3 +2337,5 @@ def test_only_an_app_keeps_settings_and_one_from_a_folder_its_digest(monkeypatch
     (tmp_path / "Reg" / "app.json").write_text('{"changed": true}')
     assert run.configured("me/Apps:Reg")["apps"] != given["apps"]
     assert [key[0] for key, line in tables.development_board("S") if "changed" in line] == ["me/Apps:Reg iterations=5"]  # the board says it
+    monkeypatch.delenv("FIDOPT_APPS")  # its folder not named: nothing to compare, nothing said
+    assert not any("changed" in line for _, line in tables.development_board("S"))

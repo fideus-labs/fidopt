@@ -17,8 +17,9 @@ checked against. 2D images are taken as well as 3D ones.
    the folder that holds it ([below](#the-descriptor)).
 5. **Draw** the test and development cases, **build** them and **verify** them ([Build](#build)).
 6. **Look at them.** Three test cases at least: the annotations on the right image, left and right where they should be, the values in
-   the stated unit. `fidopt site OUT`, from a clone of fidopt, draws the dataset's page as fidopt.io would.
-7. **Measure where a result starts**: `fidopt run identity <name>` for a registration or a synthesis; for a segmentation, a
+   the stated unit. `python skills/add-dataset/scripts/view_case.py <name>`, from a clone of fidopt, opens a case; `fidopt site OUT` draws
+   the dataset's page as fidopt.io would, without its images, which it reads from Hugging Face.
+7. **Measure where a result starts**: `fidopt run identity <name>` for a registration or a synthesis (the source as given); for a segmentation, a
    published method that writes one of its structures, when there is one.
 8. **Lint** until it says "nothing to fix", then **send** it as a pull request on Hugging Face, with a free account
    ([On Hugging Face](#on-hugging-face)). The maintainers check it, then accept it: [Contributing](contributing.md).
@@ -106,7 +107,7 @@ The `truth`:
 
 Optional keys:
 
-- **Alignment.** `"aligned": true` when the provider delivers the pair aligned. Otherwise `"alignment"` is
+- **Alignment.** `"aligned": true` when the provider delivers the pair aligned. Otherwise `"aligned": false`, and `"alignment"` is
   `"image-centres"`, `"elastix-translation"` or `"elastix-rigid"`, the elastix ones with `-centred`, or
   `"elastix-rigid-oriented"` (3D only). [The protocol](protocol.md#alignment) says what each does, and how the build
   holds the start against the ground truth and redoes it. `<Name>/alignment/checked.json` keeps each pair's verdict. The rows of a
@@ -175,12 +176,16 @@ cases into that descriptor, `fidopt build --record` the checksums beside it, and
 its `alignment/`. Then:
 
 ```bash
+# one empty folder a case, to draw from
+python <name>/prepare.py --pool /path/to/pool
 # the test cases, with the descriptor's seed
-fidopt draw <name> --from /path/to/cases
+fidopt draw <name> --from /path/to/pool
 # the development cases, the test cases unchanged
-fidopt draw <name> --from /path/to/cases --development 10
+fidopt draw <name> --from /path/to/pool --development 10
 # or from the provider's training split
 fidopt draw <name> --from /path/to/training --development 10
+# the files of the cases drawn
+python <name>/prepare.py /path/to/raw /path/to/cases
 # the test cases as OME-Zarr, and their checksums
 fidopt build <name> --from /path/to/cases --record
 # the development cases, into $FIDOPT_DATA/<name>/development
