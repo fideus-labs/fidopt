@@ -72,7 +72,7 @@ CSP = ("default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' {
        "https://*.s3.amazonaws.com https://*.s3-accelerate.amazonaws.com; "
        "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'")
 IMPACT_REG = "VBoussot/ImpactReg"  # the presets <impact-reg> runs, as impact-reg-konfai names their repository
-SITE = "https://fidopt.io/"  # where wrangler.jsonc serves it: the addresses of the sitemap, robots.txt and llms.txt
+SITE = "https://fidopt.io/"  # where cloudflare.config.ts serves it: the addresses of the sitemap, robots.txt and llms.txt
 DOCS = "https://docs.fidopt.io/"
 # The app's pages also written plain besides each leaderboard, dataset and method, as (title, what it is).
 PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of problem: align a moving image onto a fixed one."),

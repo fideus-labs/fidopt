@@ -15,3 +15,6 @@ _build/
 # the environment pixi installs (pixi.lock holds what it is made of)
 .pixi/
 /build/
+# cf, which deploys the site and the documentation (package.json), and what it builds
+node_modules/
+.cloudflare/
