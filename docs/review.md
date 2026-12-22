@@ -17,8 +17,8 @@ where, for the reader to open the pull request on Hugging Face.
 
 The commit adds `corrections/<dataset>/<case>/<id>/`:
 
-- `correction.json`: the dataset, the case, the structure, the kind (`file`), the reader's note and Hugging Face
-  name, the files beside it;
+- `correction.json`: the dataset, the case, what is corrected (`labels`, for one), the reader's note and
+  Hugging Face name, the files beside it;
 - the correction: the file as sent.
 
 The dataset's page and the case's list the correction pull requests of both corpus repositories: open, accepted
@@ -30,6 +30,6 @@ The dataset's page and the case's list the correction pull requests of both corp
 file of it is read at the one commit its branch points at, and checked against the case and its reference.
 
 Accepting a correction is merging its pull request on Hugging Face and versioning the new reference in the corpus:
-`fidopt truth DATASET --what "..." --correction URL` adds a version to the dataset's ground truth, a UUIDv7. What
-follows for the rows and the leaderboard is [the protocol](protocol.md)'s ("The ground truth's versions", and
+`fidopt truth DATASET --what "..." --correction URL` adds a version to the dataset's ground truth, a UUIDv7. [The
+protocol](protocol.md) says what follows for the rows and the leaderboard ("The ground truth's versions", and
 "Leaderboards").

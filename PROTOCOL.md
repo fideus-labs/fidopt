@@ -234,7 +234,8 @@ dataset's licence is the most restrictive of its holders' latest statements: the
 challenge and every collection its images came from. A dataset under no-derivatives terms, with no licence, or whose
 terms forbid redistribution or ask each user to register (`"use": "ask"`) keeps its descriptor in
 `fideus-labs/fidopt-restrictive` without its cases, each user building them, and its scores without result images.
-The research board ranks every dataset, each shown with its terms, including
+A dataset brought to the benchmark carries `"unofficial": true` until the maintainers accept it, and stays off the
+official board until then. The research board ranks every dataset, each shown with its terms, including
 those under non-commercial, no-derivatives or research-only terms or with no licence stated: their ground truth is no
 weaker, their terms are.
 
@@ -407,7 +408,7 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
   otherwise). Tracks marked `"truth": "automatic"` hold datasets whose labels come from a network, and are shown
   apart; so is a track marked `"apart"` with its reason, its ground truth
   keeping its grade. On the official board a track ranks on the datasets whose licence admits them ("Two boards"), the
-  others shown after them, "research only"; on the research board it ranks on all its datasets, each one not admitted showing its `use`. The site also lets a reader rank a choice of
+  others shown after them, "research only"; on the research board it ranks on all its datasets, each one not admitted showing why. The site also lets a reader rank a choice of
   datasets of one task together, their favorites or what a filter leaves: that ranking is the reader's choice, by the
   same rule, and not one of the benchmark's leaderboards.
 - **Worse than no registration.** Each score is shown with its change from the unregistered pair, and a baseline is

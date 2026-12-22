@@ -50,7 +50,7 @@ fidopt get <name> --train --avoid avoid.txt
 ```
 
 Cases go to `$FIDOPT_DATA/<name>/development/` and `train/`, the test cases (`fidopt get <name> --test`) to `test/`, as
-the corpus repository lays them out. What the repository does not hold, `fidopt get` builds where the dataset's
+the corpus repository lays them out. It never builds a test case. What else the repository does not hold, `fidopt get` builds where the dataset's
 `prepare.py` fetches its own data (`source.fetch` in the descriptor), printing the licence you download the data under.
 Elsewhere it says where the data is, and the steps are by hand: the descriptor says where to download it, the docstring of the
 dataset's `prepare.py`, beside its descriptor, how to call it. Then:
@@ -106,7 +106,8 @@ fidopt table <dataset> --dev --json
 
 Each `--dev` run runs its cases again, so a changed method is scored as it is now; `fidopt run --help` says where the
 rows go. For results computed elsewhere, read "Results computed elsewhere" in `docs/evaluate.md`. To compare settings,
-run each one with `--set NAME=VALUE` (`konfai-apps show <app>` lists them with their defaults), then read the
+run each one with `--set NAME=VALUE`, a parameter of its model or a key of its config by its dotted path
+(`konfai-apps show <app>` lists them with their defaults), then read the
 development board, where every line is ranked.
 
 ## 5. Bring it and read where it stands

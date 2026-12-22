@@ -117,8 +117,8 @@ A preset's `"set"` is the settings `konfai-apps` runs it with, whoever runs it; 
 above, is what the benchmark adds at every run.
 
 Settings chosen for a task, by a challenge's organisers or by the authors for their entry, go in a preset of their own
-with `"tier": 2`, its source and the datasets it was configured for (`"datasets"`); how such a preset is shown is
-[the protocol](protocol.md)'s ("Two tiers").
+with `"tier": 2`, its source and the datasets it was configured for (`"datasets"`); [the protocol](protocol.md)
+("Two tiers") says how such a preset is shown.
 
 Tune your own settings on the development pairs, never on the test pairs: `fidopt get <dataset>` brings them into
 `$FIDOPT_DATA/<dataset>/development` ([Evaluate your method](evaluate.md)).
@@ -142,7 +142,7 @@ fidopt table <dataset>
 
 `fidopt check` ends with one verdict: OK (exit 0); UNDECIDED (exit 1: the field moved too little to tell its
 convention, check it `--on` a real case); FAILED (exit 1: a wrong reading fits better, or no result). Only OK passes.
-How each check decides, task by task, is [the run contract](contract.md)'s. `konfai-apps show <app>` lists the
+[The run contract](contract.md) says how each check decides, task by task. `konfai-apps show <app>` lists the
 settings `--set` takes, with their defaults.
 
 Any KonfAI app of the task runs this way, by its name. In the name of a folder or of a page, the `/`, `:` and `#` of

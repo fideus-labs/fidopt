@@ -51,8 +51,8 @@ Optional keys:
 
 - **Alignment.** `"aligned": true` when the provider delivers the pair aligned. Otherwise `"alignment"` is
   `"image-centres"`, `"elastix-translation"` or `"elastix-rigid"`, the elastix ones with `-centred`, or
-  `"elastix-rigid-oriented"`: what each does, and how the build holds the start against the ground truth and redoes it,
-  is [the protocol](protocol.md#alignment)'s. `<Name>/alignment/checked.json` keeps each pair's verdict. The rows of a
+  `"elastix-rigid-oriented"` (3D only). [The protocol](protocol.md#alignment) says what each does, and how the build
+  holds the start against the ground truth and redoes it. `<Name>/alignment/checked.json` keeps each pair's verdict. The rows of a
   redone pair no longer stand until every method, `identity` included, is run on it again ([Protocol](protocol.md),
   "What is kept").
 - **Derived datasets.** `"from": {"dataset": "AMOS_CTCT", "images": ["fixed", "moving"]}` makes each image of a

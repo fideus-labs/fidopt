@@ -4,8 +4,8 @@ yours.
 
     fidopt corrections                   the open correction pull requests, one line each
 
-A pull request adds one folder, corrections/<dataset>/<case>/<id>/: correction.json (the dataset, the case, the
-structure, the reader's note and Hugging Face name, the files beside it) and the correction itself, the file the reader
+A pull request adds one folder, corrections/<dataset>/<case>/<id>/: correction.json (the dataset, the case,
+what is corrected, the reader's note and Hugging Face name, the files beside it) and the correction itself, the file the reader
 made in their own tool, sent as it is.
 
 A pull request is a reader's: what it holds is read as data and checked before it is used. That file is not the

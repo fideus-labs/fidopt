@@ -68,7 +68,9 @@ def window(values: np.ndarray, info: dict, hounsfield: bool) -> tuple[float, flo
 
 def otsu(values: np.ndarray) -> float:
     """Otsu's threshold of the values: the body against the background."""
-    (found := sitk.OtsuThresholdImageFilter()).Execute(sitk.GetImageFromArray(values.reshape(1, -1)))
+    found = sitk.OtsuThresholdImageFilter()
+    found.SetNumberOfHistogramBins(256)
+    found.Execute(sitk.GetImageFromArray(values.reshape(1, -1).astype(np.float32)))  # an integer image would round it
     return found.GetThreshold()
 
 
