@@ -63,7 +63,7 @@ const notRanked = items => !items.length ? "" : fold(`${items.length} method${it
 
 // The methods that apply to a dataset and have no line on it, an app's settings under its one name.
 function notRunYet(name) {
-  const {board, applicable} = SETS[name], apps = Map.groupBy(applicable.filter(m => !board.some(l => l.method === m)), base);
+  const {board, applicable} = SETS[name], apps = Map.groupBy(applicable.filter(m => !board.some(l => l.method.replace(/@[^:]*:/, ":") === m)), base);
   return !apps.size ? "" : `<p class="small">Not run here yet: ${series([...apps].map(([app, runs]) => methodLink(app, name, false) + (runs.length > 1 ? ` (${runs.length} settings)` : "")))}.</p>`;
 }
 
