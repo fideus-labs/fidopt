@@ -25,7 +25,7 @@ function audits() {
 const WALLS = ["a protocol frozen before any result", "a noise floor its gains must clear", "independent reviews", "a sandbox without the ground truth",
   "a person at the gates", "the hidden test cases, read once"];
 pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(part) : banner("", "Contribute", "Bring a method or a dataset, or audit the ground truth that results are checked against: under the same rules for everyone.")
-  + `<div class="wrap contribute"><section><div class="ways three">${WAYS.map(([title, what, go]) =>
+  + `<div class="wrap contribute"><section><div class="ways">${WAYS.map(([title, what, go]) =>
       `<div><h3>${title}</h3><p>${what}</p>${go}</div>`).join("")}</div>
       <p class="small"><a href="#/contribute/details">What to send</a> with a method or a dataset, and how it is scored.</p></section>
     <section id="audit"><h2>Ground truths to audit <span class="dim">The challenges' datasets.</span></h2>${audits()}
