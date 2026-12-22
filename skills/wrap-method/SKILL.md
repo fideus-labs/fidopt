@@ -8,63 +8,23 @@ license: Apache-2.0
 
 **A wrapped app is a stopgap.** A method becomes a whole KonfAI app through KonfAI's `konfai-port` (a port, an IMPACT-Reg app, a
 parameter-free model); wrap only what none of those can carry, and say which features the app lacks
-(`konfai-apps check` lists them). This skill also holds the per-task contract and the templates every app uses.
+(`konfai-apps check` lists them). This skill also holds the templates every app uses.
 
 The app is the method: what fidopt runs, what the site's "Run it" shows and what people run. It is held to the results
 of the authors' own code (step 9).
 
-You produce one folder, the app, named like the method (`ANTs_SyN`, `TotalSegmentator`, `MyMethod`):
+You produce one folder, the app, named like the method (`ANTs_SyN`, `TotalSegmentator`, `MyMethod`), with the files
+`docs/add-method.md`, "The app", lists; a wrapped app has no weights. Its templates are under `templates/<task>/`
+(`model.py`, `Prediction.yml`, `app.json`), beside `templates/baselines.py` and `templates/requirements.txt`. Read the
+published app closest to your method (`docs/add-method.md` names them) before writing.
 
-| file | what |
-|---|---|
-| `model.py` | the wrapper: an engine that calls the authors' code, and the KonfAI model that hands it the inputs: `RegistrationNet`, `SegmentationNet` or `SynthesisNet` |
-| `baselines.py` | what every app shares, copied as is from `templates/baselines.py` (never edited) |
-| `Prediction.yml` | KonfAI's prediction config: `classpath: model:<Task>Net` and the method's settings |
-| `app.json` | what the app is, for people and for KonfAI's interfaces; a segmentation's `terminology` names its labels |
-| `requirements.txt` | the authors' packages, pinned, one a line (no template: you write it) |
-
-The templates are under `templates/<task>/`. The published apps are the examples: for registration
-https://huggingface.co/fideus-labs/fidopt-registration (`ANTs_SyN` runs release binaries fetched by hash, `NiftyReg`
-builds with cmake, `Deeds` with make, `Demons` imports a Python package, `UniGradICON` runs the authors' command,
-`BrainMorph` builds its own torch environment with uv); for segmentation and synthesis, `fidopt-segmentation` and
-`fidopt-synthesis`, and Valentin Boussot's own apps (https://huggingface.co/VBoussot/ImpactSeg,
-TotalSegmentator-KonfAI, ImpactSynth: the same `app.json` and output conventions). Read the one closest to your
-method before writing.
-
-## The contract, by task
-
-`docs/contract.md`, the run contract of each task, holds the rules; in app form:
-
-**Registration.** Inputs `Fixed`, `Moving` (images, already aligned: run the deformable stage only), `FixedMask`,
-`MovingMask` (optional; KonfAI gives a mask of ones when none is given, and `Registration` turns that into `None`).
-Output `DisplacementField`: on the fixed image's grid, one component per axis, in **millimetres along the world
-axes (ITK, LPS)**, such that the fixed point `x` matches `x + u(x)` in the moving image. The engine returns it as a
-float32 array `[D, k, j, i]` (components first, then the array axes in NumPy order).
-
-**Segmentation.** Inputs `Volume` (one image) and `Mask` (optional, as above). Output `Segmentation`: the label map
-on the image's grid, in the method's **own label ids**, each named in `app.json`'s `terminology`
-(`{"1": {"name": "spleen", "color": "#4B79EA"}}`); use TotalSegmentator's names where it has the structure
-(`kidney_right`, `lung_upper_lobe_left`): the benchmark matches names, with aliases and merges, never ids. The engine
-returns `[1, k, j, i]`.
-
-**Synthesis.** Inputs `Volume` (the image of the source modality) and `Mask` (optional). Output `Synthetic`: the image
-of the target modality on the input's grid, in that modality's units (Hounsfield units for a CT), finite everywhere.
-`app.json` says which modalities (`"modalities": ["mr", "ct"]`). The engine returns `[1, k, j, i]`.
-
-In every task the method never sees any ground truth. Modalities, if the tool needs them, are read off the
-intensities or given as settings.
+What an app is given and what it returns, task by task, is `docs/contract.md`: read your task's section first.
 
 ## Wrap or port
 
 A method that is **one network** (a U-Net, a SegResNet, a hypernetwork) is **ported**, by KonfAI's skill
-`konfai-port` (its steps, and `konfai-apps compare` and `konfai-apps check` to prove it): its weights converted once to
-the KonfAI checkpoint (`convert.py` beside `model.py`, the published weights fetched by hash), the network defined in
-`model.py` as a `network.Network`, its preprocessing as KonfAI transforms in `Prediction.yml` or as a module before
-the network, its windows, overlap and blending in `Patch` and the output's `patch_combine`. KonfAI then streams the
-case: a CT of any size fits (`VBoussot/TotalSegmentator-KonfAI`, `fidopt-segmentation/CTFM_WholeBody`). Hold the port
-to the authors' own output voxel by voxel and name what it leaves out (a foreground crop, a connected-component filter).
-A **tool** that is not one network (ANTs, a pipeline of several networks and steps such as FastSurfer, a TensorFlow
-package) is **wrapped**: its own code in an environment the app makes.
+`konfai-port`, not wrapped. A **tool** that is not one network (ANTs, a pipeline of several networks and steps such as
+FastSurfer, a TensorFlow package) is **wrapped**: its own code in an environment the app makes.
 
 ## Steps
 
@@ -94,8 +54,8 @@ package) is **wrapped**: its own code in an environment the app makes.
    net class and `train_name` change (a segmentation with more than 255 labels casts its output to `int32`).
 5. **Write `app.json`** from `templates/<task>/app.json`: what runs, at which pin, with which settings, how to cite;
    the mask input says whether the method uses it; `"license"` is the SPDX identifier of the authors' code; a
-   segmentation lists every label it writes in `terminology`. `requirements.txt` lists the authors' packages at
-   the versions the pin needs, plus `SimpleITK`.
+   segmentation lists every label it writes in `terminology`. Write `requirements.txt` from
+   `templates/requirements.txt`: the authors' packages at the versions the pin needs, plus `SimpleITK`.
 6. **Bundle it** with KonfAI's command, never by hand: it validates `app.json` and records the files.
    ```
    konfai-apps bundle <App> --out /path/to/apps --app-json app.json --config Prediction.yml \
@@ -112,17 +72,14 @@ package) is **wrapped**: its own code in an environment the app makes.
 8. **Check it.** With `FIDOPT_APPS=/path/to/apps`, the app runs by its name, `<repository>:<App>`
    (`fideus-labs/fidopt-<task>:<App>` for an app meant for the benchmark's own repository), its `app.json` saying
    what the benchmark must know of it (`docs/add-method.md`: what its weights saw, its device, source, version, paper):
-   - registration: `fidopt check <repository>:<App> --gpu 0`: the licence, and the field's convention on a
-     synthetic pair with a known answer. A network trained on anatomy may not register a synthetic volume: check
-     it on a real case instead, `fidopt check <repository>:<App> --on <dataset> <case>`;
-   - segmentation: `fidopt check <repository>:<App> --on <dataset> <case>`: the licence, then the map
-     scored structure by structure against the case's truth (it must produce some, named so that they match);
-   - synthesis: `fidopt check <repository>:<App> --on <dataset> <case>`: the licence, then the image against
-     the real one, which must beat a constant image.
-   The check must say OK.
-9. **Compare with the authors' tool** run by hand on the same case: a field within the tool's run-to-run spread (run the authors' code twice to measure it), a label
-   map identical to the tool's own (Dice 1 per structure, or within the tool's own nondeterminism), a synthetic
-   image identical to the tool's own. Report the numbers.
+   - registration: `fidopt check <repository>:<App> --gpu 0`, or, for a network trained on anatomy, which may not
+     register a synthetic volume, `fidopt check <repository>:<App> --on <dataset> <case>`;
+   - segmentation and synthesis: `fidopt check <repository>:<App> --on <dataset> <case>`.
+
+   It prints the licence first. The check must say OK: how it decides is PROTOCOL.md, section 2, for a field, and
+   `docs/contract.md` for a label map or a synthetic image.
+9. **Compare with the authors' tool** run by hand on the same case, as step 5 of the `add-method` skill says, and
+   report the numbers.
 
 Report what the app runs, its pin, its settings, its licence (open, or marked beside its results), the check's output and the
 comparison. Do not change the contract, the helpers or the admitted licences: those are the maintainers' decisions.

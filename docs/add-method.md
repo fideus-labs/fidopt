@@ -9,9 +9,9 @@ the board and the tool in their hands are one thing. What the app is given and w
 
 1. **Port it to KonfAI.** The network, its weights and every step before and after it become a KonfAI app. A tool that
    cannot be ported (a compiled program, a pipeline of several packages) becomes an app that calls it.
-2. **Check that the app gives the authors' results.** Run the authors' own code and the app on the same cases, at the
-   same version and settings, and hold one to the other with `konfai-apps compare`: the same field, label map or image, within what the authors' code changes from one run to
-   the next. The numbers go in the pull request.
+2. **Check that the app gives the authors' results**, as [the protocol](protocol.md) asks (section 4): `konfai-apps
+   compare` holds it to the authors' own code on the same cases (the `add-method` skill, step 5, says how). The
+   numbers go in the pull request.
 3. **Check the app.** `konfai-apps check` runs each of its features once.
 4. **Bring it to fidopt**, which runs the app and nothing else.
 
@@ -21,21 +21,23 @@ the board and the tool in their hands are one thing. What the app is given and w
 |---|---|
 | `model.py` | the network, or the engine that calls a tool and the KonfAI model that hands it the inputs (`RegistrationNet`, `SegmentationNet` or `SynthesisNet`) |
 | the weights | a port's, converted once to a `.safetensors` file |
-| `baselines.py` | for an app that calls a tool: the helpers those apps share, copied as they are from the templates |
+| `baselines.py` | for an app that calls a tool: the helpers those apps share, copied as they are from the templates, never edited |
 | `Prediction.yml` | KonfAI's prediction config: the model, the steps before and after it, the method's settings |
 | `app.json` | what the app is and how to cite it; a segmentation's `terminology` names its labels |
 | `requirements.txt` | the packages it needs, pinned: konfai-apps installs them on first use into the Python fidopt runs in, never replacing its torch or KonfAI |
 | `preview.webp` | its picture, a real result on a transparent ground, as KonfAI's packaging guide describes it (with `preview_input.webp` for a registration or a synthesis): the method's card and page show it |
 
-The templates of an app that calls a tool are under `skills/wrap-method/templates/<task>/`. The published apps
-are the examples: [fidopt-registration](https://huggingface.co/fideus-labs/fidopt-registration),
-[fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation) and
-[fidopt-synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis).
+The templates of an app that calls a tool are under `skills/wrap-method/templates/<task>/`, with `baselines.py` and
+`requirements.txt` beside them. The published apps are the examples:
+[fidopt-registration](https://huggingface.co/fideus-labs/fidopt-registration) (`ANTs_SyN` runs release binaries
+fetched by hash, `NiftyReg` builds with cmake, `Deeds` with make, `Demons` imports a Python package, `UniGradICON`
+runs the authors' command, `BrainMorph` builds its own torch environment with uv),
+[fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation),
+[fidopt-synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis), and Valentin Boussot's own apps
+([VBoussot/ImpactSeg](https://huggingface.co/VBoussot/ImpactSeg), `VBoussot/TotalSegmentator-KonfAI`,
+`VBoussot/ImpactSynth`: the same `app.json` and output conventions).
 
-An agent can do this for you (`skills/`): KonfAI's
-[`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md) skill ports a method and proves it against the authors' code, `wrap-method` writes the app of a tool that cannot be ported, `add-method` is the order of work, from
-the licence of the code and the weights and the training data against the test cases to the run, and `verify-method`
-reviews a method the way a maintainer does.
+An agent can do this for you: [the skills](skills.md).
 
 ## What the app says to the benchmark
 
@@ -84,7 +86,7 @@ own name:
 | `presets_only` | `true` where the app is run through its presets only. |
 | `protocols` | A segmentation app that takes prompts: the protocols it takes (`["box", "click"]`, [the protocol](protocol.md)). It runs on the datasets with lesions, under each of them, and is ranked on their boards only. |
 | `box` | Which box a prompted app takes of the protocol's: `"volume"` (the default, the middle slice's box over the lesion's slices) or `"slice"` (on the middle slice alone). |
-| `corrections` | `false` for a prompted app that takes no corrective click: its first mask is scored at every step. |
+| `corrections` | `false` for a prompted app that takes no corrective click ([the protocol](protocol.md), "Segmentation from prompts"). |
 
 A segmentation runs where the dataset's ground truth holds at least one of the structures its `terminology` names (names
 matched as in scoring); a prompted one, where it holds lesions. A registration whose `FixedMask` input is required runs only on the datasets that give masks.
@@ -140,8 +142,7 @@ fidopt table <dataset>
 Any KonfAI app of the task runs this way, by its name. In the name of a folder or of a page, the `/`, `:` and `#` of
 a method's name are written `--`.
 
-Your rows stay on your machine; Git ignores them, and nobody publishes them: the boards' lines are the maintainers'
-runs, on a reference machine ([Protocol](protocol.md), "What is kept"). Beside the rows,
+Your rows stay on your machine, and Git ignores them ([Protocol](protocol.md), "What is kept"). Beside the rows,
 `<dataset>.evaluation.yml` is how they were scored: the `Evaluation.yml` KonfAI ran, every default resolved, the
 scratch folder written `$WORK`. It is rewritten by every run that scores rows.
 

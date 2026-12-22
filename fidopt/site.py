@@ -50,7 +50,7 @@ from .corpus import LEADERBOARDS, admitted, restricted_licence, common, datasets
 from .run import applies, method_info, methods, split
 from .prompted import PROTOCOLS, protocols
 
-ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr", "ssim", "seg_dice", "seg_hd95", "seconds", "labels_lost", "error",
+ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "mae", "psnr", "ssim", "seg_dice", "seg_hd95", "error",
        "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
 PROMPTED = ("dice_first", "dice_auc", "sdice_auc")  # a prompted row's own measures (prompted.py)
 WEB = Path(__file__).with_name("web")
@@ -80,7 +80,6 @@ PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of pro
          "synthesis": ("Synthesis", "Its leaderboards, one per kind of problem: make the image of another modality from a source image."),
          "datasets": ("The datasets", "Every dataset of the corpus by task, kind of image, region and licence, and the public datasets looked at."),
          "methods": ("Methods", "Every method with its version, its licence and the number of datasets it is ranked on."),
-         "submit": ("Submit", "A method: how it comes onto the leaderboards, as a KonfAI app, and what a result is. A dataset: what it needs to rank methods on."),
          "about": ("About", "Why the exchange exists, the principles it holds to and who keeps it."),
          "contact": ("Contact", "Who keeps fidopt and how to reach them: an issue, a correction, or a message to Fideus Labs."),
          "privacy": ("Privacy", "What the site keeps of a visit: nothing but what a reader's own browser keeps, and what goes to Hugging Face.")}

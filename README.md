@@ -105,12 +105,9 @@ bring the method as a KonfAI app, which the maintainers run on the test cases on
 it stands next to the baselines; the `evaluate-method`
 skill walks that loop. `fidopt table <dataset> --json` gives the board: the published scores, read from the [results'
 one copy](https://huggingface.co/datasets/fideus-labs/fidopt-results) at its latest revision, with the agent's own
-unpublished runs among them. Without fidopt, its Parquet tables read with pandas or DuckDB. Skills (`skills/`: [how to install them](https://docs.fidopt.io/skills.html)) follow fidopt's three parts. The corpus: `add-dataset` adds a
-dataset, from its licence to its independent review; `correct-reference` proposes a correction of a reference. The methods: `add-method` adds a published method, from its
-licences and training data to its rows; KonfAI's
-[`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md) ports it and proves the port gives the authors' results; `wrap-method` makes an app of a tool that cannot be ported; `verify-method` reviews a method before it joins,
-its licence, its convention, its pins, its settings against the authors' own. The evaluation: `score-and-boards`
-changes a metric, the ranking or the site.
+unpublished runs among them. Without fidopt, its Parquet tables read with pandas or DuckDB. The skills of `skills/`
+give an agent each kind of work on the benchmark: [what each does, and how to install
+them](https://docs.fidopt.io/skills.html).
 
 ## The corpus
 
@@ -136,18 +133,11 @@ are listed on [fidopt.io](https://fidopt.io) and in the card of each repository.
 
 ## The baselines
 
-
 Every baseline is a [KonfAI app](https://huggingface.co/fideus-labs/fidopt-registration), and the app is all there is:
 what the benchmark runs is what you run. A method is first ported to KonfAI, at a pinned version (the network weights
-checked against their hash), and joins once its app gives the same results as the authors' own code. Its settings are in
-its `Prediction.yml`, what runs and how to cite it in its `app.json`.
-
-The benchmark runs the port, not the authors' code (a tool that cannot be ported is called from inside its app,
-under the same contract). Every method then has one contract: the same inputs, a result in
-the same convention and on the same grid, read by the same scorer. Every method's time and memory are measured by one
-engine, so they compare. KonfAI streams a volume by patches within the machine's memory, a gain in the engine speeds up
-every method at once, and each app runs the same from the command line, in 3D Slicer or in a web browser, with no
-environment of its own to install. The port is what lets a method be run by anyone, anywhere, and compared fairly.
+checked against their hash), and joins once its app gives its authors' results; why a port, and how close it must
+come, is in [the protocol](https://docs.fidopt.io/protocol.html) ("How methods run"). Its settings are in its
+`Prediction.yml`, what runs and how to cite it in its `app.json`.
 
 Segmentation baselines are KonfAI apps too, their labels matched with each dataset's structures by name
 ([fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation)), and so are synthesis baselines

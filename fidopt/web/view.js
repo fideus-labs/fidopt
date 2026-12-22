@@ -31,8 +31,6 @@ const pos = (p, text = p) => p == null ? "" : `<span class="pos p${Math.min(p, 4
 // A dataset its licence keeps out of the leaderboards: shown with its results, ranked nowhere.
 const apart = dataset => SETS[dataset].admitted ? ""
   : tag(RESEARCH ? SETS[dataset].use ?? "restricted" : "research only", "warn", `${SETS[dataset].licence ?? "Its licence"}: ranked on the research board, not the official one.`);
-// A method's app on Hugging Face, as a button.
-const getApps = name => `<a class="btn primary" href="${esc(appOf(appAt(name)).url)}" rel="noopener">Get the app</a>`;
 const copyable = (text, shown = esc(text)) => `<div class="copyable"><pre>${shown}</pre><button class="chip copy" type="button" data-script>Copy</button></div>`;
 const scroll = (table, cls = "") => `<div class="scroll"><table${attrs({class: cls || null})}>${table}</table></div>`;
 // Names in a sentence: "A", "A and B", "A, B and C".
@@ -82,15 +80,15 @@ const star = d => `<button class="star" type="button" data-star="${esc(d)}" aria
 const SECTIONS = [{to: () => inTask ?? "registration", text: "Leaderboards", here: [...Object.keys(TASKS), "dataset"]},
   {to: () => inTask ? `datasets/${inTask}` : "datasets", text: "Datasets", here: ["datasets"]},
   {to: () => inTask ? `methods/${inTask}` : "methods", text: "Methods", here: ["methods", "method"]},
-  {to: () => "contribute", text: "Contribute", here: ["contribute", "submit"]},
+  {to: () => "contribute", text: "Contribute", here: ["contribute"]},
   {to: () => "about", text: "About", here: ["about"]}];
 const topnav = page => SECTIONS.map(s => `<a href="#/${s.to()}"${s.here.includes(page) ? ` aria-current="page"` : ""}>${s.text}</a>`).join("")
   + `<a href="${LINKS.docs}" rel="noopener">Docs</a>`;
 // The tabs of the three tasks, under a section's title: the same on every section, each with what it holds there.
 // `every` names the tab of all the tasks together, where a section has one (no ranking mixes two tasks).
-const taskTabs = (task, link = t => `#/${t}`, count = null, every = "") => `<nav class="tabs" aria-label="Task">${
+const taskTabs = (task, link = t => `#/${t}`, count, every = "") => `<nav class="tabs" aria-label="Task">${
   [...(every ? [["all", every]] : []), ...Object.entries(TASKS)].map(([t, text]) =>
-    `<a href="${esc(link(t))}"${t === task ? ` aria-current="page"` : ""}>${text}${count ? `<small>${count(t)}</small>` : ""}</a>`).join("")}</nav>`;
+    `<a href="${esc(link(t))}"${t === task ? ` aria-current="page"` : ""}>${text}<small>${count(t)}</small></a>`).join("")}</nav>`;
 
 // The corpus by one of its facets: a bar a value, or one stacked bar; every part opens the datasets it counts.
 const TONES = 8;
@@ -108,7 +106,7 @@ const picture = dataset => D.thumbs.includes(dataset)
 const thumb = (d, lazy = false) => { const task = SETS[d]?.task;
   return !D.thumbs.includes(d) ? "" : `<img class="face" src="thumbs/${esc(d)}.webp" width="512" height="512"${lazy ? ` loading="lazy"` : ""} alt="${esc(SETS[d].title)}: the `
     + `${task === "segmentation" ? "" : `${IMAGES[task][0]} `}image of its first test ${NOUN[task]}">`; };
-const likeness = (track, lazy) => thumb(TRACKS[track].datasets.find(x => D.thumbs.includes(x)), lazy);
+const likeness = track => thumb(TRACKS[track].datasets.find(x => D.thumbs.includes(x)));
 const methodTags = name => { const m = about(name), [, how] = named(appAt(name));
   return tag(TASKS[m.task ?? "registration"]) + tag(m.device.toUpperCase()) + (how ? tag(how) : "") + byFidLab(appAt(name)); };
 // A method's picture under a line the reader moves: a result as its app shows it on one side, what it was made from on
@@ -145,8 +143,8 @@ const inBrowser = (method, task, repo) => { const named = Object.values(METHODS[
 const runBox = (name, config, way = "terminal", over = false) => {
   const configs = configurations(name), [, method] = configs.find(([, m]) => m === config) ?? configs[0];
   const info = about(name), app = appOf(method), [repo, folder] = app.ref.split(":"), n = rankedSets(name);
-  const press = (key, value, text, more = "") => { const on = value === {way, config: method}[key];
-    return `<button class="chip${on ? " on" : ""}" type="button" data-${key}="${esc(value)}" aria-pressed="${on}" data-script>${esc(text)}${more}</button>`; };
+  const press = (key, value, text) => { const on = value === {way, config: method}[key];
+    return `<button class="chip${on ? " on" : ""}" type="button" data-${key}="${esc(value)}" aria-pressed="${on}" data-script>${esc(text)}</button>`; };
   const door = (text, href, go) => `<div class="to"><p>${text}</p><a class="btn primary" href="${esc(href)}" rel="noopener">${go}</a></div>`;
   return `<section class="run" id="run" data-method="${esc(name)}" data-config="${esc(method)}" data-way="${esc(way)}">${scene(name)}<div class="how">`
     + (over ? `<div class="tags">${methodTags(name)}</div><h2 id="over-title" tabindex="-1" autofocus>${esc(named(appAt(name))[0])}</h2><p>${esc(info.summary)}</p>`
@@ -179,10 +177,9 @@ const banner = (eyebrow, heading, lede, extra = "", beside = "") => `<div class=
 // A page's sections, one under the other.
 const sections = content => `<div class="wrap"><div class="rows">${content}</div></div>`;
 
-// A note box, folded when it would push the results down.
 // What a page says only when asked: a quiet line that opens. The first sight of a page is what answers its question;
 // how to read it, what its measures are, its finer choices wait here.
 const fold = (summary, body, open = false) => `<details class="more"${open ? " open" : ""}><summary>${summary}</summary><div class="read">${body}</div></details>`;
-const notesBox = (notes, folded) => !notes.length ? "" : folded
-  ? `<details class="notes"><summary>Read before comparing (${notes.length})</summary><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>`
-  : `<div class="callout"><h2>Read before comparing</h2><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`;
+// A note box, folded: unfolded, it would push the results down.
+const notesBox = notes => !notes.length ? ""
+  : `<details class="notes"><summary>Read before comparing (${notes.length})</summary><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>`;

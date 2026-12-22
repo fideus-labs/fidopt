@@ -13,8 +13,9 @@ and the scripts and templates it uses beside it.
 | `correct-reference` | proposes a correction of a reference |
 | `score-and-boards` | changes a metric, the ranking or the site |
 
-Porting a method to a KonfAI app is KonfAI's [`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md)
-skill, in KonfAI's repository.
+Porting a method to a KonfAI app, and proving the port gives the authors' results, is KonfAI's
+[`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md) skill, in
+KonfAI's repository.
 
 ## In a clone of fidopt
 

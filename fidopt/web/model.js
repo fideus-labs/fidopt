@@ -83,8 +83,6 @@ const num = (value, digits) => value == null ? "" : Number(value).toFixed(digits
 const unitOf = (key, dataset) => METRIC[key].unit === "mm" ? SETS[dataset]?.unit ?? "mm" : METRIC[key].unit;
 const label = (key, dataset) => METRIC[key].name + (unitOf(key, dataset) ? " " + unitOf(key, dataset) : "");
 const shown = (key, value) => num(value, METRIC[key].digits);
-// A value with its measure and unit: "TRE 5.58 px".
-const measured = (key, dataset, value) => esc(`${METRIC[key].name} ${shown(key, value)}${unitOf(key, dataset) ? " " + unitOf(key, dataset) : ""}`);
 
 // Leaderboards: those whose datasets people annotated, then those checked against a program's output or a known
 // synthetic deformation, ranked apart.

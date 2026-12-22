@@ -6,11 +6,10 @@ license: Apache-2.0
 
 # Scoring and boards
 
-fidopt has three parts. **Corpus**: the datasets, their licences, truth and split (`add-dataset`).
-**Methods**: porting and admitting a method (`konfai-port` in KonfAI, `add-method`, `verify-method`). **Evaluation and boards**: this skill.
-It owns `fidopt/` (except what `add-dataset` names), the evaluations and the tracks' definitions in it, `tests/`, `fidopt/runners/`, README, PROTOCOL,
-CONTRIBUTING, `docs/` and the site. It never edits the corpus repositories or the published
-scores (`fidopt/published.py`, their one copy on Hugging Face): rescoring rows is the corpus's work (`add-dataset`).
+This skill covers the evaluation and its boards: `fidopt/` (except what `add-dataset` and `add-method` name), its
+evaluations, `tests/`, README, PROTOCOL, CONTRIBUTING, `docs/` and the site. It never edits the corpus repositories or
+the published scores (`fidopt/published.py`, their one copy on Hugging Face): rescoring rows is the corpus's work
+(`add-dataset`).
 
 PROTOCOL.md section 3 (scoring) and 5 (leaderboards) are the reference; this skill is the order of work.
 
@@ -53,15 +52,9 @@ zero-field values.
 
 ## The boards
 
-- **Rank**: the mean of the ranks on every metric all complete lines share, minus the dataset's `unranked`. The zero
-  field, a line failed on every case, an older run and a line with missing cases are shown, not ranked. A tier-2
-  method (settings chosen for the task) follows the board, unranked.
-- **Uncertainty**: each mean has its 95% t interval (`line["ci"]`); two neighbours are tied when a paired Wilcoxon test
-  on the main measure does not separate them (`tables.separated`), and a tied line shows the places it could hold
-  (`line["places"]`). Never remove this to make a board look decided.
-- **Tracks** (defined in the descriptors of the datasets they rank, `"tracks"`) rank on admitted datasets only (open licence); the others are shown after
-  them.
-- `notes.json`, at the root of `fideus-labs/fidopt-results`, flags a line or takes a metric out of it.
+How lines are ranked, tied, grouped in tracks and noted is PROTOCOL.md section 5. In the code, each mean's interval
+is `line["ci"]`, the paired test between two neighbours `tables.separated`, and the places a tied line could hold
+`line["places"]`. Never remove this to make a board look decided.
 
 ## The site
 

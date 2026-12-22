@@ -8,7 +8,7 @@
 # 2. verify-method reviews a copy of that app declaring the GPL: the verdict must be ranked, its licence marked.
 # 3. wrap-method wraps lungmask (Apache-2.0, its R231 model) as a segmentation app; fidopt check --on a thorax CT of
 #    the corpus (FIDOPT_DATA) must say OK, its lungs matched by name.
-# The templates themselves, for the three tasks, run in seconds without an agent: tests/skills/templates_test.sh.
+# The segmentation and synthesis templates run in seconds without an agent: tests/skills/templates_test.sh.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"
 ON=("${1:?a thorax CT segmentation dataset}" "${2:?one of its cases}")

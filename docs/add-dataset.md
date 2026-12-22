@@ -1,9 +1,10 @@
 # Add a dataset
 
-The corpus's rules (licence, ground truth, no image twice, the split, the review) are in the `add-dataset` skill,
-`skills/add-dataset/SKILL.md`. This section is the reference for the descriptor and the commands. Read a
-published dataset of the same task first: `WAWTACE` (segmentation), `AMOS_CTCT` (registration with labels),
-`LiverDIRQA` (landmarks), `COph100` (2D), `BraTS2021` (several MR sequences), `SynthRAD_MRCT_Syn` (synthesis).
+The corpus's rules are in [the protocol](protocol.md), section 1, and in the `add-dataset` skill,
+`skills/add-dataset/SKILL.md` (licence, ground truth, no image twice, the split, the review). This section is the
+reference for the descriptor and the commands. Read a published dataset of the same task first: `WAWTACE`
+(segmentation), `AMOS_CTCT` (registration with labels), `LiverDIRQA` (landmarks), `COph100` (2D), `BraTS2021`
+(several MR sequences), `SynthRAD_MRCT_Syn` (synthesis), `RibSeg_Seg` (derived).
 
 ## The descriptor
 
@@ -71,17 +72,15 @@ Optional keys:
 - **Images too large for memory** (whole slides, light-sheet volumes): `"large": true`. They are built block by
   block from a MetaImage, an uncompressed NIfTI or an OME-Zarr store, their axes the world axes.
 
-The licence is the most restrictive of the holders' latest statements, the deposit, the paper, the challenge
-and each collection the images came from weighed alike (the `add-dataset` skill, rule 1). The official board, a public
-release and a paid service take only datasets whose every part allows commercial use, those `licences.json` lists at
-the root of `fideus-labs/fidopt`; the research board takes every dataset.
-Images and annotations under different licences join with `AND`: `"CC-BY-3.0 AND CC-BY-4.0"`. Other terms are
+`licence`, `spdx` and `use` record the most restrictive of the holders' latest statements (the `add-dataset` skill,
+rule 1); which board ranks the dataset follows from them ([Protocol](protocol.md), "Two boards"). Images and
+annotations under different licences join with `AND`: `"CC-BY-3.0 AND CC-BY-4.0"`. Other terms are
 `"LicenseRef-<terms>"`, no stated licence `"NOASSERTION"`.
 
 ## The `prepare.py` interface
 
-A `prepare.py` turns the provider's files into one folder a case. It has one interface, so that one command can run
-any of them:
+A `prepare.py` turns the provider's files into one folder a case. It has one interface, written as the two usage
+lines of its docstring, so that one command can run any of them:
 
 ```bash
 # the cases named, by default the descriptor's test and development cases
@@ -93,12 +92,12 @@ python prepare.py --pool OUT
 `RAW` is a folder the script keeps what it downloads in, and reads what a provider only gives by hand; `OUT` receives
 one folder a case. It fetches the cases it is given and no more, and builds any case its pool lists, not only the
 descriptor's: `--count` and `--train` ask for others. A dataset that shares another's code has its own `prepare.py`,
-which runs that code on itself. `"fetch": "RAW OUT"`, under the descriptor's `source`, says that the script
-downloads its data itself, without an account.
+which runs that code on itself (found with `fidopt.corpus.folder("<name>") / "prepare.py"`). `"fetch": "RAW OUT"`,
+under the descriptor's `source`, says that the script downloads its data itself, without an account.
 `fidopt get <dataset>` then downloads, prepares and builds the dataset's development cases in one command, never a test
 case. Declare `"fetch"` once `fidopt get <dataset> && fidopt verify --dev <dataset>` passes on a clean machine.
-A module a script needs beyond fidopt's own dependencies goes into the `prepare` extra (`pip install
-'fidopt[prepare]'`), and the script imports it only to prepare cases, so that `--pool` runs without it.
+A module a script needs beyond fidopt's own dependencies goes into the `prepare` extra of `pyproject.toml`
+(`pip install 'fidopt[prepare]'`), and the script imports it only to prepare cases, so that `--pool` runs without it.
 
 Where a dataset's labels are a further step, a third line, `python prepare.py --labels OUT [CASE ...]`, makes them on
 the cases already in `OUT`, and `fidopt get` runs it.
@@ -137,8 +136,8 @@ script makes from them, where the test cases carry the provider's).
 
 A dataset is whole in its folder: nothing outside it changes when it is added. Its descriptor defines the tracks whose
 boards rank it, as the other datasets of the track do (`"tracks": {"lung-ct": {"title": "Lung CT, same patient"}}`,
-with `"apart"`, the reason a track is shown apart, `"truth"` and `"task"` when it says them), and the family of
-datasets its development pairs are tuned with (`"family"`), if any.
+with `"apart"`, the reason a track is shown apart, `"truth"` and `"task"` when it says them; or a track of its own),
+and the family of datasets its development pairs are tuned with (`"family"`), if any.
 `python skills/add-dataset/scripts/thumbs.py <name>` draws its thumbnail, `<name>/thumb.webp`. The card and the
 partition manifest (`partitions.json`) of each repository are rewritten from the descriptors after a merge
 (`hf_card.py`), never by hand. Before the pull request, `fidopt lint --fix <name>` writes its `LICENSE.md` from the descriptor
@@ -146,7 +145,7 @@ partition manifest (`partitions.json`) of each repository are rewritten from the
 `FIDOPT_DATASETS` naming the local copy, checks what the folder must hold: the descriptor's fields, its licence, its
 `LICENSE.md` and its `use`, its checksums, its
 `prepare.py` on the one interface, a derived dataset beside its source, its tracks as their other datasets define them,
-subjects shared both ways. It prints nothing when all is well.
+subjects shared both ways. It prints "nothing to fix" when all is well.
 
 ## Storage
 
@@ -176,8 +175,7 @@ says `"use": "open"`, `fideus-labs/fidopt-restrictive` those that say `"non-comm
 uploaded, each user builds them. Each dataset is a folder `<name>/`: `dataset.json`, `LICENSE.md`, `prepare.py`, `checksums.json`,
 `checksums_development.json`, `alignment/`, `transforms/` (how a synthesis target was registered to its source),
 `provenance/`, `thumb.webp`, and its cases, `test/<case>/` and `development/<case>/`; a `PENDING.md` marks a split not
-uploaded. A derived dataset has its descriptor and its `LICENSE.md` alone, in the repository of its source. Nothing about a dataset lies outside
-its folder. At the root of each repository are its card and `partitions.json`, written from the descriptors; at the
+uploaded. At the root of each repository are its card and `partitions.json`, written from the descriptors; at the
 root of `fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`). fidopt reads the
 descriptors from there, without the cases.
 

@@ -25,9 +25,9 @@ function audits() {
 const WALLS = ["a protocol frozen before any result", "a noise floor its gains must clear", "independent reviews", "a sandbox without the ground truth",
   "a person at the gates", "the hidden test cases, read once"];
 pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(part) : banner("", "Contribute", "Bring a method or a dataset, or audit the ground truth that results are checked against: under the same rules for everyone.")
-  + `<div class="wrap contribute"><section><div class="ways three">${WAYS.map(([title, what, go]) =>
+  + `<div class="wrap contribute"><section><div class="ways">${WAYS.map(([title, what, go]) =>
       `<div><h3>${title}</h3><p>${what}</p>${go}</div>`).join("")}</div>
-      <p class="small"><a href="#/submit">What to send</a> with a method or a dataset, and how it is scored.</p></section>
+      <p class="small"><a href="#/contribute/details">What to send</a> with a method or a dataset, and how it is scored.</p></section>
     <section id="audit"><h2>Ground truths to audit <span class="dim">The challenges' datasets.</span></h2>${audits()}
       <p class="small">Every dataset's page ends with its ground truth. An accepted correction makes a new version of it.</p></section>
     <section><h2>From a pull request to the leaderboards <span class="dim">Everything is decided on Hugging Face, by who maintains the repository.</span></h2><div class="steps">
@@ -38,7 +38,7 @@ pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(pa
         <p>FidLab is an agentic research lab: an agent develops, tunes and reproduces methods under walls it cannot cross. fidopt judges its methods like any other: a pull request adds one, and fidopt runs it on the same test cases and ranks it by the same rules.</p></div>
       <div><h3>The walls</h3>${list(WALLS.map(w => w[0].toUpperCase() + w.slice(1) + "."))}</div></div>
       <h3>What it published</h3>${experimentsTable()}</section>
-    <section><h2>The details <span class="dim">In the documentation.</span></h2>${list([
+    <section id="details"><h2>The details <span class="dim">In the documentation.</span></h2>${list([
       `<a href="${DOCS("add-method")}" rel="noopener">Add a method</a>: the KonfAI app, what its <code>app.json</code> says, the checks before a run.`,
       `<a href="${DOCS("add-dataset")}" rel="noopener">Add a dataset</a>: the descriptor, the licence, the test cases.`,
       `<a href="${DOCS("review")}" rel="noopener">Correct a reference</a>: what a correction holds, and how it is accepted.`,
@@ -132,7 +132,7 @@ function truthSection(name, part) {
   return `<section id="truth"><h2>The ground truth <span class="dim">What results are checked against, its versions, and where it may be wrong.</span></h2>`
     + `<p>${grades(name)} ${esc(what)}</p>${versionsOf(name)}`
     + `<h3>Correct a case <span class="dim">Say where it is wrong and send the corrected file.</span></h3><div id="correcting">${correcting(name, part)}</div>`
-    + `<h3>Corrections proposed <span class="dim">Pull requests on the corpus on Hugging Face: open, accepted, or not accepted.</span></h3><div id="corrections" data-dataset="${esc(name)}" data-case=""><p class="small">The interactive view reads them from Hugging Face.</p></div></section>`;
+    + `<h3>Corrections proposed <span class="dim">Pull requests on the corpus on Hugging Face: open, accepted, or not accepted.</span></h3><div id="corrections" data-dataset="${esc(name)}"><p class="small">The interactive view reads them from Hugging Face.</p></div></section>`;
 }
 // The versions of a dataset's ground truth (PROTOCOL.md, "The ground truth's versions"), the newest first: each a UUIDv7, with what
 // changed and the corrections it took; the leaderboard ranks the newest some method has been scored on.
@@ -201,15 +201,15 @@ function hfSignOut() {
   if (pick("corrections")) drawCorrections();
 }
 // Where a correction goes, under its form: its button (`button`, its id; `words`) once the reader is signed in with
-// Hugging Face, or the sign-in; without the app's client id, `alone`, or the way to open the pull request by hand.
-function sendArea(button, words, alone = "") {
+// Hugging Face, or the sign-in; without the app's client id, the way to open the pull request by hand.
+function sendArea(button, words) {
   const who = hfSigned();
   return `<div id="hf-send" data-button="${esc(button)}" data-words="${esc(words)}"><div class="actions">`
-    + (!D.hf_client ? alone || `<button class="btn primary" type="submit" id="${esc(button)}">Show how to open it on Hugging Face</button>`
+    + (!D.hf_client ? `<button class="btn primary" type="submit" id="${esc(button)}">Show how to open it on Hugging Face</button>`
       : who ? `<button class="btn primary" type="submit" id="${esc(button)}">${esc(words)} as ${esc(who.name)}</button><button class="chip" type="button" id="hf-sign-out">Sign out of Hugging Face</button>`
       : `<button class="btn primary" type="button" id="hf-sign-in">Sign in with Hugging Face</button>`)
-    + `</div><p class="small">${hfSaid ? `${esc(hfSaid)} ` : ""}${!D.hf_client && alone ? "" : `It goes to the corpus repository of the dataset's licence on Hugging Face, ${CORPORA.map(c => `<a href="${HUB}/datasets/${c}" rel="noopener">${c}</a>`).join(" or ")}, as a pull request under your account. `
-    + `The maintainers review it there; no score changes before they accept it.`}</p></div>`;
+    + `</div><p class="small">${hfSaid ? `${esc(hfSaid)} ` : ""}It goes to the corpus repository of the dataset's licence on Hugging Face, ${CORPORA.map(c => `<a href="${HUB}/datasets/${c}" rel="noopener">${c}</a>`).join(" or ")}, as a pull request under your account. `
+    + `The maintainers review it there; no score changes before they accept it.</p></div>`;
 }
 function drawSend() {
   const host = pick("hf-send");
@@ -291,20 +291,18 @@ function corrections() {
     return Object.assign(lists.flatMap(list => list ?? []), {unread: CORPORA.filter((_, i) => !lists[i])});
   })();
 }
-const correctionsTable = (list, all = true) => !list ? `<p class="small">The corrections cannot be read just now: they are pull requests on the corpus on Hugging Face${D.hf_client && !hfSigned() ? ": sign in with Hugging Face to read them" : ""}.</p>`
+const correctionsTable = list => !list ? `<p class="small">The corrections cannot be read just now: they are pull requests on the corpus on Hugging Face${D.hf_client && !hfSigned() ? ": sign in with Hugging Face to read them" : ""}.</p>`
   : !list.length ? `<p class="small">No correction proposed here yet.</p>`
-  : scroll(`<thead><tr>${all ? "<th>Dataset</th>" : ""}<th>Case</th><th>Status</th><th>What</th><th>Why</th><th>By</th></tr></thead><tbody>${list.map(c => { const [word, tone, means] = STATES[c.status] ?? [c.status, "", ""];
-      return `<tr>${all ? `<td class="name">${SETS[c.dataset] ? setLink(c.dataset) : esc(c.dataset)}</td>` : ""}<td>${esc(c.case ?? c.slug)}${c.structure ? ` <span class="dim">${spaced(String(c.structure))}</span>` : ""}</td>`
+  : scroll(`<thead><tr><th>Case</th><th>Status</th><th>What</th><th>Why</th><th>By</th></tr></thead><tbody>${list.map(c => { const [word, tone, means] = STATES[c.status] ?? [c.status, "", ""];
+      return `<tr><td>${esc(c.case ?? c.slug)}${c.structure ? ` <span class="dim">${spaced(String(c.structure))}</span>` : ""}</td>`
         + `<td>${tag(word, tone, means)} <a class="quiet" href="${esc(c.url)}" rel="noopener" aria-label="Pull request #${esc(c.pr)} on Hugging Face">#${esc(c.pr)}</a></td>`
         + `<td>${esc(c.kind ?? "")}</td><td class="small wide">${esc(c.note)}</td><td>${esc(c.by)}</td></tr>`; }).join("")}</tbody>`);
 async function drawCorrections() {
   const host = pick("corrections");
   if (!host) return;
-  const {dataset, case: name} = host.dataset, list = await corrections();
-  const unread = list?.unread ?? [];  // a dataset's page needs its own corpus repository read; the list of all, either
-  const shown = !list || dataset && unread.includes(corpusOf(dataset)) ? null : list.filter(c => (!dataset || c.dataset === dataset) && (!name || c.slug === slug(name)));
-  if (pick("corrections") === host) host.innerHTML = correctionsTable(shown, !dataset)
-    + (shown && !dataset && unread.length ? `<p class="small">The corrections of ${unread.map(esc).join(" and ")} cannot be read just now.</p>` : "");
+  const {dataset} = host.dataset, list = await corrections();
+  const shown = !list || list.unread.includes(corpusOf(dataset)) ? null : list.filter(c => c.dataset === dataset);  // a dataset's page needs its own corpus repository read
+  if (pick("corrections") === host) host.innerHTML = correctionsTable(shown);
 }
 
 // A correction of one of a dataset's cases: the case chosen (app.js draws this again in place), then the form.
