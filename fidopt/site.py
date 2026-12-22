@@ -34,6 +34,7 @@ import base64
 import datetime
 import hashlib
 import html
+import itertools
 import json
 import math
 import os
@@ -42,6 +43,7 @@ import shutil
 import subprocess
 import sys
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from string import Template
 
@@ -160,6 +162,8 @@ def fidlab() -> list:
 
 def data() -> dict:
     sets = {}
+    with ThreadPoolExecutor(8) as pool:  # the files read below of each dataset, one request each: together, not one by one
+        list(pool.map(lambda asked: dataset_file(*asked), itertools.product(datasets(), (LEADERBOARDS, "thumb.webp", "checksums.json", "alignment/checked.json"))))
     shown, seen = methods(), published.images()
 
     def shown_line(key: tuple[str, str], line: dict, rows: dict, dataset: str, board: str, keys: tuple) -> dict:
