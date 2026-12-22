@@ -726,7 +726,7 @@ html.reveal :is(.gallery, .steps, .glance, .methods, .figures) > :not(.in) { opa
 /* the plain pages (site.py): the list of them under the app's own, read where no script runs, and the rules as written */
 .static { padding-block: 32px 56px; display: flex; flex-direction: column; gap: 28px; }
 .prose > pre { white-space: pre-wrap; } .prose code { overflow-wrap: anywhere; }  /* a long path wraps at phone width */
-section[id] { scroll-margin-top: calc(var(--bar) + 16px); }  /* a part an address names, under the bar: #/dataset/NAME/data */
+:is(section[id], #shown, #correcting) { scroll-margin-top: calc(var(--bar) + 16px); }  /* a part an address names, under the bar: #/dataset/NAME/data */
 
 /* the contributing pages: one column of sections */
 .contribute { display: flex; flex-direction: column; gap: 48px; padding-block: 36px 64px; }

@@ -15,7 +15,7 @@ const byFidLab = name => { if (METHODS[name]?.by !== "FidLab") return "";
   return e ? `<a class="tag" href="#/contribute/fidlab/${esc(e.experiment)}" title="${tip}: the experiment that made it">FidLab</a>` : tag("FidLab", "", tip); };
 const setLink = (dataset, text) => `<a href="#/dataset/${esc(dataset)}">${esc(text ?? SETS[dataset].title)}</a>`;
 // A link that opens the viewer where it is; the address it carries reopens it from anywhere.
-const viewLink = (dataset, pair = SETS[dataset].cases[0], method = "identity") => `#/dataset/${dataset}/view/${slug(pair)}/${methodSlug(method)}`;
+const viewLink = (dataset, pair = SETS[dataset].cases[0], method = "identity") => `#/dataset/${dataset}/view/${slug(pair ?? "")}/${methodSlug(method)}`;
 const viewAttrs = (dataset, pair = SETS[dataset].cases[0], method = "identity") =>
   attrs({href: viewLink(dataset, pair, method), "data-view": [dataset, pair, method].join("|")});
 // Only a web address is a link: a value from elsewhere (an app.json's source, a list on Hugging Face, a FidLab report's

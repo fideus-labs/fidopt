@@ -408,7 +408,7 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
   otherwise). Tracks marked `"truth": "automatic"` hold datasets whose labels come from a network, and are shown
   apart; so is a track marked `"apart"` with its reason, its ground truth
   keeping its grade. On the official board a track ranks on the datasets whose licence admits them ("Two boards"), the
-  others shown after them, "research only"; on the research board it ranks on all its datasets, each one not admitted showing why. The site also lets a reader rank a choice of
+  others named above the ranking; on the research board it ranks on all its datasets, each one not admitted showing why. The site also lets a reader rank a choice of
   datasets of one task together, their favorites or what a filter leaves: that ranking is the reader's choice, by the
   same rule, and not one of the benchmark's leaderboards.
 - **Worse than no registration.** Each score is shown with its change from the unregistered pair, and a baseline is

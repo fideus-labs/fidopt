@@ -18,10 +18,11 @@ async function route() {
     pick("nav").classList.remove("open");
     pick("menu").setAttribute("aria-expanded", "false");
     window.scrollTo(0, 0);
-    if (name === "filter" && matchMedia("(max-width: 900px)").matches) pick("shown")?.scrollIntoView();  // the filters fill a phone's screen: what they left is under them
+    if (name === "filter") toShown();
     afterDraw(page, name, part, pair);
   }
   if (viewing && SETS[name]) openViewer(name, pair, method);  // an address can name a result to look at
+  else if (pick("look").open) { look.origin = location.hash; pick("look").close(); }  // Back, or another address, while one is looked at
 }
 
 // The home page's window shows another of the featured challenges every few seconds, in an order drawn at random and
@@ -179,6 +180,8 @@ document.addEventListener("click", event => {
   favor(dataset);
   document.querySelectorAll(`button.star[data-star="${CSS.escape(dataset)}"]`).forEach(b => b.setAttribute("aria-pressed", FAVORITES.has(dataset)));
 });
+// On a phone the filters fill the screen: what they left is under them.
+const toShown = () => { if (matchMedia("(max-width: 900px)").matches) pick("shown")?.scrollIntoView(); };
 // A task's gallery narrowed to the challenges whose name holds every word typed: the cards, the count, the filter's
 // links and the address follow, without drawing the page again.
 document.addEventListener("input", event => {
@@ -192,6 +195,7 @@ document.addEventListener("input", event => {
   history.replaceState(null, "", at(`#/${task}/filter/${values}`, location.hash.split("?")[1]));
   drawn = "";  // the address moved without the router: the next one draws its page
 });
+document.addEventListener("keydown", event => { if (event.target.id === "named" && event.key === "Enter") { event.target.blur(); toShown(); } });
 // The challenges ticked to rank together: every box of a dataset follows the one ticked, "Select all shown" ticks each
 // card a filter leaves, Clear unticks the task's; the bar at the bottom is drawn again.
 function ticked(task) {
@@ -319,7 +323,7 @@ document.addEventListener("change", event => {
   const {dataset} = event.target.dataset, part = event.target.value;
   pick("correcting").innerHTML = correcting(dataset, part, pick("correction")?.elements.note.value);
   history.replaceState(null, "", `#/dataset/${dataset}/truth${part ? `/${part}` : ""}`);
-  drawn = "";  // the address moved without the router: the next one draws its page
+  drawn = ["dataset", dataset, "truth", part, RESEARCH].join("/");  // as the router names it: what is written stays when it comes back
 });
 document.addEventListener("submit", event => {
   if (event.target.matches(".search")) event.preventDefault();  // the search shows as one types

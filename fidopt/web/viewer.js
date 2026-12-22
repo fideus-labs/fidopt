@@ -32,7 +32,8 @@ async function planes(canvas) {
   return nv;
 }
 async function engine() {  // not named niivue: that is the library's global
-  return look.nv ??= await planes(pick("look-canvas"));
+  look.made ??= planes(pick("look-canvas")).then(nv => look.nv = nv);  // one, however many ask while it loads
+  return look.made.catch(error => { look.made = null; throw error; });
 }
 
 // Images read live from Hugging Face, with the visitor's own read-only token where a repository asks for one, kept in
@@ -47,6 +48,7 @@ const VOXELS = 2 ** 24, SIDE = 512, STAGES = [[0, 0], [2 ** 21, 256], [VOXELS, S
 const live = {zarr: null, pyramids: new Map(), stores: new Map(), fields: new Map()};
 const hfToken = () => { try { return localStorage.getItem("fidopt-hf-token") || ""; } catch { return ""; } };
 const hfRead = address => fetch(address, {headers: hfToken() ? {Authorization: `Bearer ${hfToken()}`} : {}});  // without a token, as anyone
+const OLDER = /older format/;
 // What is read once a visit, by its key; a read that failed is forgotten, so that the next one tries again.
 const once = (cache, key, read) => { if (!cache.has(key)) cache.set(key, read().catch(error => { cache.delete(key); throw error; })); return cache.get(key); };
 const absent = error => /NotFound/.test(error.name + error._tag);  // zarrita's word for a file that is not there
@@ -120,6 +122,7 @@ function pyramid(base, path) {
 // A store at the level of a stage (STAGES; the last by default; its finest whatever its size for WHOLE) as {data (x fastest), dims, spacing, origin, direction
 // (row-major, LPS, as fidopt reads it), rgb, level, refinable: a finer level is still to come}; null if absent.
 const WHOLE = "whole";
+const sequence = channels => ["t1c", "t1", "flair", "t2"].find(name => channels.includes(name)) ?? channels[0];  // the one shown of several
 async function readStore(base, path, channels = [], stage = STAGES.length - 1) {
   const p = await pyramid(base, path);
   if (!p) return null;
@@ -145,7 +148,7 @@ async function readStore(base, path, channels = [], stage = STAGES.length - 1) {
         for (let i = 0; i < count; i++) for (let k = 0; k < 3; k++) out[3 * i + k] = top > 255 ? data[k * count + i] * 255 / top : data[k * count + i];
         data = out; rgb = true;
       } else {
-        const pick = Math.max(0, ["t1c", "t1", "flair", "t2"].map(name => channels.indexOf(name)).find(i => i >= 0) ?? 0);
+        const pick = Math.max(0, channels.indexOf(sequence(channels)));
         data = data.slice(pick * count, (pick + 1) * count);
       }
     }
@@ -164,7 +167,7 @@ function toIndex(image, point) {
   const [a, b, c, e, f, g, h, i, j] = m, det = a * (f * j - g * i) - b * (e * j - g * h) + c * (e * i - f * h);
   return [((f * j - g * i) * d[0] - (b * j - c * i) * d[1] + (b * g - c * f) * d[2]) / det,
           (-(e * j - g * h) * d[0] + (a * j - c * h) * d[1] - (a * g - c * e) * d[2]) / det,
-          ((e * i - f * h) * d[0] - (a * i - c * h) * d[1] + (a * f - b * e) * d[2]) / det];
+          ((e * i - f * h) * d[0] - (a * i - b * h) * d[1] + (a * f - b * e) * d[2]) / det];
 }
 
 // The landmarks of a CSV (world coordinates, x,y[,z]) as small balls on an image's grid.
@@ -324,17 +327,18 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
   const stored = !before && stem && set.task !== "registration" ? `${stem}${set.task === "segmentation" ? "labels" : "image"}.ome.zarr` : null;
   const fieldPath = !before && stem && set.task === "registration" && files.moving ? `${stem}field.ome.zarr` : null;
   const sides = on ? (before ? ["fixed", "moving"] : ["fixed"]) : [];
+  let older = false;  // the result's image is in a format no longer read: the case shows without it
   if (!stage) [[hf.corpus, files.base, channels], [hf.corpus, files.moving, channels], [hf.corpus, on && files.labels_fixed],
     [hf.corpus, on && files.labels_moving], [hf.results, stored, channels]].forEach(([from, path, ch]) => path && readStore(from, path, ch).catch(() => {}));  // a failure shows when its stage reads it
   const [base, moving, fixedLabels, movingLabels, result, field, ...csvs] = await Promise.all([
     read(hf.corpus, files.base, channels), read(hf.corpus, files.moving, channels),
     on ? read(hf.corpus, files.labels_fixed) : null, on ? read(hf.corpus, files.labels_moving) : null,
-    stored ? read(hf.results, stored, channels) : null, fieldPath ? readField(hf.results, fieldPath, row) : null,
+    stored ? read(hf.results, stored, channels).catch(error => { if (!OLDER.test(error)) throw error; older = true; return null; }) : null, fieldPath ? readField(hf.results, fieldPath, row) : null,
     ...sides.map(side => files[`points_${side}`] ? hfRead(hf.corpus + files[`points_${side}`]).then(reply => reply.ok ? reply.text() : null) : null)]);
   if (!base) return null;
   const levels = [base, moving, fixedLabels, movingLabels, result].map(image => image?.level ?? "").join();
   if (levels === drawn) return {same: true, levels};
-  const out = {base: niftiUrl(base, "base.nii"), over: null, labels: [], points: [], result: !before, levels,
+  const out = {base: niftiUrl(base, "base.nii"), over: null, labels: [], points: [], result: !before, older, levels,
                refine: [base, moving, fixedLabels, movingLabels, result].some(image => image?.refinable)};
   if (fixedLabels) out.labels.push(["fixed", niftiUrl(await onGrid(base, fixedLabels, true), "labels_fixed.nii")]);
   if (before) {
@@ -441,7 +445,7 @@ async function showLive(dataset, pair, wanted, words, turn) {
       pick("look-blending").hidden = !volumes.over;
       pick("look-shown").textContent = !volumes.over ? "" : shownBefore ? words.before : words.after(wanted);
       pick("look-note").hidden = !refining && (before || volumes.result);
-      pick("look-note").textContent = !before && !volumes.result ? "No result image is stored for this case: this is the case alone."
+      pick("look-note").textContent = !before && !volumes.result ? `${volumes.older ? "This result's image is kept in an older format, to be written again" : "No result image is stored for this case"}: this is the case alone.`
         : refining ? "A coarser view; the full resolution is on its way." : "";
       await draw(set, volumes, words, wanted, before, volumes.has.labels || volumes.has.points, turn, stage > 0);
       if (!refining || turn !== look.shown) return;

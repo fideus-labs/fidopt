@@ -321,12 +321,13 @@ function correcting(dataset, part, note = "") {
   const files = caseFiles(dataset, name), source = set.from?.dataset ?? dataset, ids = typeof set.truth.labels === "object" ? Object.entries(set.truth.labels) : [];
   const take = Object.entries(CASE_FILES[set.task]).filter(([file]) => hasFile(dataset, file)).map(([file, key]) => key.startsWith("points")
     ? `<a class="chip" href="${esc(HF(dataset).corpus + files[key])}?download=true">${file}.csv</a>` : `<button class="chip" type="button" data-save="${file}">${file}.nii.gz</button>`);
-  const same = Object.keys(SETS).filter(d => d !== dataset && (SETS[d].task === "synthesis") === (set.task === "synthesis") && (d === source || SETS[d].from?.dataset === source) && SETS[d].from?.labels === set.from?.labels);  // the datasets on the same files
+  const same = Object.keys(SETS).filter(d => d !== dataset && (SETS[d].task === "synthesis") === (set.task === "synthesis") && (d === source || SETS[d].from?.dataset === source) && SETS[d].from?.labels === set.from?.labels
+    && (SETS[d].from?.images ?? ["fixed", "moving"]).some(side => (set.from?.images ?? ["fixed", "moving"]).includes(side)));  // the datasets on the same files
   const wrong = new URLSearchParams({title: `${dataset}, case ${name}: the ground truth is wrong`,
     description: `Case: https://fidopt.io/#/dataset/${dataset}/truth/${slug(name)}\n\nWhat is wrong, and where:\n`});
   return chooser + `<form class="form-card" id="correction" data-dataset="${esc(dataset)}" data-case="${esc(name)}">
       <fieldset><legend>The ${word}'s files, to correct in the tool you like (3D Slicer, ITK-SNAP)</legend><div class="chips">${take.join("")}</div>
-        <p class="small"><a ${viewAttrs(dataset, name)}>Look at the ${word}</a>${same.length ? `. The ground truth is shared with ${series(same.map(d => setLink(d)))}: a correction counts for each` : ""}.</p>
+        <p class="small"><a ${viewAttrs(dataset, name)}>Look at the ${word}</a>${set.channels?.length > 1 ? `. The image is its ${sequence(set.channels).toUpperCase()} alone` : ""}${same.length ? `. The ground truth is shared with ${series(same.map(d => setLink(d)))}: a correction counts for each` : ""}.</p>
         ${ids.length ? fold("The label ids", `<p class="small">${ids.map(([id, text]) => `<b>${esc(id)}</b>&nbsp;${esc(text)}`).join(" · ")}</p>`) : ""}</fieldset>
       <fieldset><legend>What you send</legend>${Object.entries(corrects.kinds).filter(([kind]) => hasFile(dataset, kind)).map(([kind, text], i) =>
         `<label class="choice"><input type="radio" name="kind" value="${kind}"${i ? "" : " checked"}> <span>${esc(text)}</span></label>`).join("")}</fieldset>
@@ -439,6 +440,7 @@ async function sendCorrection(form) {
   const replaces = caseFiles(dataset, pair)[CASE_FILES[SETS[dataset].task][kind]];  // the corpus's file it corrects
   const said = {dataset, case: pair, what: kind, ...(replaces ? {replaces} : {}), note: form.elements.note.value};
   const files = Object.fromEntries([...form.elements.file.files].map(file => [packaged(file.name), file]));
+  checkCorrection(form);  // again: the file may have been corrected under the same name, which the browser does not say
   if ((await form.checking)?.wrong) { state.textContent = "Not sent: the file is to fix first."; return; }
   if (!D.hf_client) { state.innerHTML = byHand(said, files); return; }
   if (!hfSigned()) { hfSaid = "Your sign-in with Hugging Face has expired: sign in again."; return drawSend(); }

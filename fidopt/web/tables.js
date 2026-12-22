@@ -2,7 +2,8 @@
 
 // The case of a dataset to look at a line's result on: the first whose image is kept; none when none is. The reference has
 // no result of its own: its first case.
-const firstSeen = (dataset, line) => line.method === "identity" ? SETS[dataset].cases[0] : SETS[dataset].cases.find(pair => line.rows?.[pair]?.image);
+const firstSeen = (dataset, line) => line.method === "identity" ? SETS[dataset].cases[0]
+  : lineOf(dataset, line.method) === line ? SETS[dataset].cases.find(pair => line.rows?.[pair]?.image) : undefined;  // of a method run twice, the viewer shows one line
 const imagesLink = (dataset, line, text, named = "") => { const seen = firstSeen(dataset, line);
   return seen ? `<a class="see"${viewAttrs(dataset, seen, line.method)}${named}>${text}</a>` : `<span class="small" title="The scores are kept, not the images of this result">none kept</span>`; };
 const emptyCell = (dataset, method, cls) => METHODS[base(method)] && !SETS[dataset].applicable.includes(method)
@@ -14,8 +15,8 @@ function scoreCell(dataset, method, top) {
   const line = lineOf(dataset, method), key = mainMetric(dataset), go = attrs({href: `#/dataset/${dataset}`});
   if (!line) return emptyCell(dataset, method, "pl");
   const tip = `${title(line.method)} on ${SETS[dataset].title}: ${label(key, dataset)} ${shown(key, line[key])}`;
-  if (line.rank == null) return `<td class="pl part" title="${esc(tip)}${line.below_zero ? ": no better than no registration, not ranked;" : `, ${line.cases} of ${noun(dataset, line.of)}:`} the dataset's whole table">`
-    + `<a${go}>${line.below_zero ? shown(key, line[key]) : `${line.cases}/${line.of}`}</a></td>`;
+  if (line.rank == null) return `<td class="pl part" title="${esc(`${tip}, not ranked: ${why(dataset, line)}`)}">`
+    + `<a${go}>${line.cases < line.of ? `${line.cases}/${line.of}` : shown(key, line[key])}</a></td>`;
   return `<td class="pl${isBest(top, key, line) ? " best" : ""}" title="${esc(tip)}${line.failed ? `, ${line.failed} failed` : ""}: the dataset's whole table">`
     + `<a${go}>${shown(key, line[key])}</a>${line.failed ? `<i class="fail"></i>` : ""}</td>`;
 }
@@ -50,8 +51,11 @@ const AIM = {registration: "accuracy", segmentation: "how well the outlines matc
 const FAILS = {registration: "A failed pair counts as not registered.", segmentation: "A failed case counts as an empty label map.",
                synthesis: "No image stands in for a failed case: the line is incomplete and not ranked."};
 // What keeps a line off a ranking, in a few words.
-const why = (d, l) => l.tier === 2 ? "challenge settings" : l.below_zero ? "no better than no registration" : l.cases < l.of ? `${l.cases} of ${noun(d, l.of)}`
+const cause = (d, l) => l.tier === 2 ? "challenge settings" : l.below_zero ? "no better than no registration" : l.cases < l.of ? `${l.cases} of ${noun(d, l.of)}`
   : l.failed === l.of ? `failed on every ${NOUN[SETS[d].task]}` : l.coverage && ranked(d).some(o => o.coverage?.[0] > l.coverage[0]) ? `writes ${l.coverage[0]} of the ${l.coverage[1]} structures, fewer than the methods ranked` : "";
+// ... or another run of the method, on another machine, stands for it, with a reason of its own when it is not ranked either.
+const why = (d, l) => { const other = SETS[d].board.find(o => o !== l && o.method === l.method && o.cases === o.of);
+  return cause(d, l) || (other?.rank != null ? "another run of it is ranked" : other && cause(d, other)) || "no score on the measure ranked"; };
 const notRanked = items => !items.length ? "" : fold(`${items.length} method${items.length > 1 ? "s" : ""} not ranked here`, list(items));
 
 // Who leads a ranking, in a sentence: the lines in first place and, on one dataset, those the test does not tell from
@@ -121,7 +125,7 @@ function placesTable(datasets, lines) {
       + `that cover the most datasets come first, then the lower mean place on those.</div>${table(shownLines)}`
       : `<p class="small">No method has a complete result on any dataset here yet.</p>`);
   const example = top.map(l => range(datasets, l)).find(Boolean);
-  return `<p class="small">Ordered by the mean rank over the ${datasets.length} datasets; on each, a method's rank is the mean of its ranks on that dataset's measures.</p>`
+  return `<p class="small">Ordered by the mean rank over the ${datasets.length} datasets: the mean of a method's places on them.</p>`
     + answer(top, datasets[0], datasets.length) + table(top)
     + (example ? `<p class="small">${example} beside a mean rank: the mean of the places the method could hold on each dataset, lowest and highest, where the test does not tell it from others.</p>` : "")
     + notRanked(lines.filter(l => l.rank == null && covered(l)).sort((a, b) => covered(b) - covered(a)).map(l => `${methodLink(l.method, datasets[0], false)} `
@@ -131,10 +135,11 @@ function placesTable(datasets, lines) {
 // the page's address.
 const ranking = (datasets, lines, here) => {
   if (datasets.length === 1) return oneDataset(datasets[0], here);
-  const task = SETS[datasets[0]]?.task, word = NOUN[task];  // none: every dataset of the problem kept off this board
+  if (!datasets.length) return `<p class="answer">Its datasets are ranked on the research board only.</p>${boardLink(here)}`;
+  const task = SETS[datasets[0]].task, word = NOUN[task];
   return placesTable(datasets, lines) + boardLink(here) + (lines.some(l => l.rank != null) ? fold("How it is ranked", `<p class="small">Under each dataset, `
-    + `the method's score on that dataset's main measure, the best of the column in bold. A score is not a rank: a method's rank on a dataset is the mean of its `
-    + `ranks on every measure the dataset ranks, so the best score there does not always hold the best rank. The mean rank averages those ranks over the `
+    + `the method's score on that dataset's main measure, the best of the column in bold. A score is not a place: a method's place on a dataset comes from its `
+    + `ranks on every measure the dataset ranks, so the best score there does not always hold the best place. The mean rank averages those places over the `
     + `${datasets.length} datasets. A method is ranked once it has a result on every ${word} of every one of them. ${FAILS[task]} A red dot beside a score: `
     + `some ${word}s failed there.</p><p class="small">A score opens that dataset's page: every measure, the ties, the 95% intervals, the time, the memory and the images.</p>`
     + `<p class="small">${legend(datasets.flatMap(ranked))}</p>`) : ""); };
@@ -143,8 +148,8 @@ const ranking = (datasets, lines, here) => {
 const boardLink = path => { if (!path) return "";
   const more = Object.keys(SETS).filter(d => SETS[d].task === inTask && SETS[d].cases.length && !SETS[d].admitted).length, held = `${more} ${TASKS[inTask]?.toLowerCase() ?? ""} dataset${more === 1 ? "" : "s"}`;
   return !more && !RESEARCH ? "" : `<p class="small">${RESEARCH
-    ? `This is the research board: it also ranks ${held} whose licence does not allow a public leaderboard, on every page. <a href="${esc(path)}?official">Back to the official board</a>`
-    : `The official board leaves out ${held} whose licence does not allow a public leaderboard. <a href="${esc(path)}?research">The research board</a> ranks them too.`}</p>`; };
+    ? `This is the research board: it also ranks the ${held} the official one leaves out, for their licence or until they are accepted. <a href="${esc(path)}?official">Back to the official board</a>`
+    : `The official board leaves out ${held}, for their licence or until they are accepted. <a href="${esc(path)}?research">The research board</a> ranks them too.`}</p>`; };
 const onBoard = () => RESEARCH ? ` <span class="dim">Research board</span>` : "";
 
 // A choice among datasets or methods: one row a facet, each option with the number it would leave; `first`, a row of

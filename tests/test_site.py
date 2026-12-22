@@ -289,7 +289,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     assert all(f'data-dataset="{d}"' in ranked for d in ("SetA", "SetB", "SetC")) and 'data-dataset="SetD"' in waiting
     assert '<li><a href="#/registration/two">Two</a><p class="answer"><b>pi</b> leads, with the best mean rank over the 2 datasets.</p></li>' in task and "Its 2 datasets ranked together" not in task
     assert "<table" not in task
-    assert re.search(r'The official board leaves out \d+ registration datasets? .*?href="#/registration\?research">The research board</a> ranks (it|them) too', task)
+    assert re.search(r'The official board leaves out \d+ registration datasets?, .*?href="#/registration\?research">The research board</a> ranks (it|them) too', task)
     # a problem's page: its datasets ranked together
     assert "<b>pi</b> leads, with the best mean rank over the 2 datasets." in two and f"Mean rank {lower}" in two and f"TRE mm {lower}" in two
     assert '1.00 <small class="range">1.0–1.5</small>' in two and '<a href="#/dataset/SetB">2.00</a>' in two and '<a href="#/dataset/SetC">1.00</a>' in two
@@ -667,6 +667,16 @@ def test_a_corrected_file_is_compared_on_the_voxels_whatever_the_order_of_its_ax
     assert value(empty, f"[sameVoxels({held(turned)}, {held(grid)}), sameVoxels({held(moved)}, {held(grid)}), [...inOrder({held(grid)}, {held(turned)})]]") == [True, False, grid["data"]]
 
 
+def test_a_point_is_found_in_a_tilted_volume():
+    """A point of the world, back to its voxel in a volume no axis of which is the world's: what every registered image, label and
+    landmark is drawn with."""
+    tilted = {"dims": [40, 40, 40], "spacing": [1, 2, 3], "origin": [5, -7, 11], "direction": [v / 3 for v in (2, -1, 2, 2, 2, -1, -1, 2, 2)]}
+    voxel = [10, 20, 30]
+    point = [o + sum(tilted["direction"][3 * r + c] * tilted["spacing"][c] * v for c, v in enumerate(voxel)) for r, o in enumerate(tilted["origin"])]
+    empty = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
+    assert value(empty, f"toIndex({json.dumps(tilted)}, {point})") == pytest.approx(voxel)
+
+
 def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_client_id(drawn_data):
     """Without the OAuth app's client id the case's form shows how to open the pull request on Hugging Face; with one,
     it asks for the sign-in first. Each says where the
@@ -690,7 +700,8 @@ def test_a_line_s_structures_are_its_method_s_own_and_its_kept_images_are_listed
     """A segmentation's score on each structure is the mean over the cases that hold it, of the structures its method
     writes; a distance is over the cases that have one. The result images kept are read from the repositories' files."""
     rows = {"c1": {"per_structure": {"liver": [0.9, 2.0, 0.8], "spleen": [0.0, None, 0.0]}},
-            "c2": {"per_structure": {"liver": [0.7, 4.0, 0.6], "kidney": [0.5, 9.0, 0.5]}}, "c3": {"error": "out of memory"}}
+            "c2": {"per_structure": {"liver": [0.7, 4.0, 0.6], "kidney": [0.5, 9.0, 0.5]}},
+            "c4": {"per_structure": {"liver": [0.8, 3.0, 0.7], "spleen": [0.0, None, 0.0]}, "spurious": ["spleen"]}, "c3": {"error": "out of memory"}}
     assert site.by_structure(rows, {"liver", "spleen"}) == {"liver": [0.8, 3.0], "spleen": [0.0, None]}
     files = {published.REPOS[next(iter(published.REPOS))]: ["m/me--A--R/Seg/c1/labels.ome.zarr/zarr.json", "m/me--A--R/Seg/c1/labels.ome.zarr/0/zarr.json", "m/seg.parquet"]}
     listed = lambda self, repository: types.SimpleNamespace(siblings=[types.SimpleNamespace(rfilename=f) for f in files.get(repository, [])])

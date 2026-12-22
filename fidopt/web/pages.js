@@ -149,17 +149,17 @@ function gallery(task, datasets, words) {
 
 function trackPage(name) {
   enter(taskOf(name));
-  const track = TRACKS[name], task = taskOf(name), on = entered(track.datasets), kept = track.datasets.filter(d => !on.includes(d)), word = nounOf(on);
+  const track = TRACKS[name], task = taskOf(name), on = entered(track.datasets), kept = track.datasets.filter(d => !on.includes(d)), all = on.length ? on : track.datasets, word = nounOf(all);
   const waiting = track.datasets.filter(d => !ranked(d).length);
   const notes = [
     track.truth === "automatic" && "Nobody annotated these datasets by hand: their organ contours come from a segmentation program run on each image. A method that itself relies on that program is checked against its own view of the anatomy. These leaderboards are ranked apart for that reason.",
     track.truth === "unverified" && "Nobody says who made these annotations or how they were checked: the datasets' own records do not tell. These leaderboards are ranked apart until they do.",
     track.truth === "provider" && "These correspondences come from a transform the dataset's authors estimated, partly by hand and partly by an automatic fit, and nobody checked them afterwards. These leaderboards are ranked apart until people do.",
     track.apart && `Ranked apart: ${track.apart}.`,
-    kept.length && `Not ranked on the official board: ${series(kept.map(d => setLink(d)))}, whose licence does not allow a public leaderboard, or which the maintainers have not accepted yet. The research board (the link under the ranking) ranks ${kept.length > 1 ? "them" : "it"} too.`,
+    kept.length && `Not ranked on the official board: ${series(kept.map(d => SETS[d].title))}, whose licence does not allow a public leaderboard, or which the maintainers have not accepted yet. The research board (the link under the ranking) ranks ${kept.length > 1 ? "them" : "it"} too.`,
     RESEARCH && "The research board: every dataset of this kind is ranked, whatever its licence, each showing it. The official board ranks only those whose licence allows a public leaderboard.",
   ].filter(Boolean);
-  return banner(`<a href="#/${task}">${TASKS[task]} leaderboards</a>`, esc(track.title), `${on.length} dataset${on.length === 1 ? "" : "s"}, ${casesOf(on)} test ${word}. A method is ranked here when it has a result on every ${word.slice(0, -1)}${on.length === 1 ? "" : " of every one of them"}.`, thumb(track.datasets.find(d => D.thumbs.includes(d))))
+  return banner(`<a href="#/${task}">${TASKS[task]} leaderboards</a>`, esc(track.title), `${all.length} dataset${all.length === 1 ? "" : "s"}, ${casesOf(all)} test ${word}. A method is ranked here when it has a result on every ${word.slice(0, -1)}${all.length === 1 ? "" : " of every one of them"}.`, thumb(track.datasets.find(d => D.thumbs.includes(d))))
     + sections(`${notesBox(notes)}${track.note ? `<p class="small">${esc(track.note)}</p>` : ""}
       <section><h2>Ranking${onBoard()}</h2>${ranking(on, trackBoard(name), trackLink(name))}</section>
       ${on.length > 1 && waiting.length ? `<p class="small">Without a ranked method yet: ${waiting.map(d => setLink(d)).join(", ")}.</p>` : ""}`);
@@ -184,7 +184,7 @@ const pages = {
         <div class="eyebrow">${Object.values(TASKS).join(" · ")}</div>
         <h1>A frictionless research exchange for biomedical imaging</h1>
         <p>Massive shared data corpus, code that re-runs, and continuous open leaderboards, all in one place. Tune your method, or find the very best one for your dataset.</p>
-        <p>Three tasks: align two images, outline the structures of one, or make one kind of image from another. On CT, MR, ultrasound and microscopy, checked against what experts drew.</p>
+        <p>Three tasks: align two images, outline the structures of one, or make one kind of image from another. On CT, MR, ultrasound and microscopy.</p>
         <div class="actions"><a class="btn primary" href="#/registration">See the leaderboards</a><a class="btn" href="#/datasets">Explore the datasets</a></div>
         <p class="meta"><a href="${LINKS.code}" rel="noopener">Code</a> · <a href="${LINKS.data}" rel="noopener">Datasets on Hugging Face</a> · <a href="${LINKS.docs}">Documentation</a> · Paper, coming</p>
       </div></div>

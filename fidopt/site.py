@@ -164,7 +164,7 @@ def by_structure(rows: dict[str, dict], own: set[str]) -> dict[str, list]:
     found: dict[str, list] = {}
     for row in rows.values():
         for name, values in row.get("per_structure", {}).items():
-            if name in own:
+            if name in own and name not in row.get("spurious", ()):  # drawn where the case has none: no score of that structure
                 found.setdefault(name, []).append(values)
     mean = lambda values: round(sum(values) / len(values), 4) if values else None
     return {name: [mean([v[k] for v in each if v[k] is not None]) for k in (0, 1)] for name, each in found.items()}
