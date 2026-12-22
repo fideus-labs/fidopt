@@ -9,7 +9,6 @@ The file's boards replace those of the same address; a board of another kind (a 
 same form) is kept.
 """
 import datetime
-import html
 import json
 import os
 import re
@@ -49,7 +48,7 @@ class Cells(HTMLParser):
 def cell(fragment: str) -> str | dict:
     parsed = Cells()
     parsed.feed(fragment)
-    text = re.sub(r"\s+", " ", html.unescape("".join(parsed.text))).strip()
+    text = re.sub(r"\s+", " ", "".join(parsed.text)).strip()
     return {"text": text, "url": parsed.url} if parsed.url and text else text
 
 

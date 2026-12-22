@@ -70,7 +70,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     source = first.parent
     for path in sorted(source.iterdir()) + sorted((source / "truth").iterdir() if (source / "truth").is_dir() else []):
-        if path.name.endswith((store.SUFFIX, ".nii.gz", ".mha", ".csv")):
+        if path.name.endswith((store.SUFFIX, ".csv")):
             write(path, out)
     print(out)
     if not no_slicer:

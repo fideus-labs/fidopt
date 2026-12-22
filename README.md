@@ -74,10 +74,8 @@ keeps it the same for everyone.
   the corpus in the time it used to take to set up one.
 - **Tuning in plain sight.** Defaults compete with defaults; settings chosen for a task are a separate line, shown
   next to the board and never ranked with it. Across the datasets, how much a method owes to one dataset shows.
-- **Methods you can reuse.** A method on the official board is a KonfAI app, published with its line: see below.
 
-Not all the friction is gone: each dataset keeps its provider's licence and access terms. The published boards are at
-[fidopt.io](https://fidopt.io).
+Not all the friction is gone: each dataset keeps its provider's licence and access terms.
 
 ## Three tasks, one set of contracts
 
@@ -127,17 +125,16 @@ are listed on [fidopt.io](https://fidopt.io) and in the card of each repository.
 
 Every baseline is a [KonfAI app](https://huggingface.co/fideus-labs/fidopt-registration), and the app is all there is:
 what the benchmark runs is what you run, with the same command, from the command line, in 3D Slicer through
-SlicerKonfAI or in the browser on WebGPU through KonfAI's Rust engine. A method is first ported to KonfAI, at a pinned
-version (the network weights checked against their hash), and joins once its app gives its authors' results; why a
-port, and how close it must come, is in [the protocol](https://docs.fidopt.io/protocol.html) ("How methods run"). Its
-settings are in its `Prediction.yml`, what runs and how to cite it in its `app.json`. A method brought to the official
-board is published next to its line, where its licence and its authors allow: the exchange is also where methods are
-found and used.
+SlicerKonfAI or in the browser on WebGPU through KonfAI's Rust engine. The network weights are checked against their
+hash; why a port, and how close to its authors' results it must come, is in
+[the protocol](https://docs.fidopt.io/protocol.html) ("How methods run"). An app's settings are in its
+`Prediction.yml`, what runs and how to cite it in its `app.json`. A method brought to the official board is published
+next to its line, where its licence and its authors allow: the exchange is also where methods are found and used.
 
-Segmentation baselines are KonfAI apps too, their labels matched with each dataset's structures by name
-([fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation)), and so are synthesis baselines
-([fidopt-synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis)). Every baseline, with its licence and its
-line on the boards, is listed on [fidopt.io](https://fidopt.io).
+The apps are in one repository a task, for [segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation), whose
+labels are matched with each dataset's structures by name, and
+[synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis) too. Every baseline, with its licence and its line on
+the boards, is listed on [fidopt.io](https://fidopt.io/#/methods).
 
 A registration app runs with konfai-apps, which `pip install fidopt` installs,
 `konfai-apps infer fideus-labs/fidopt-registration:ANTs_SyN -i fixed.nii.gz -i moving.nii.gz -o out`;

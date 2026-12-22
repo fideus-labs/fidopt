@@ -1,17 +1,17 @@
 """Sphinx configuration: the Markdown files of the repository, rendered as they are."""
 import argparse
 import os
-import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))  # the commands page documents this checkout's command line
 
+from fidopt import __version__ as release
+
 project = "fidopt"
 author = "Fideus Labs"
 copyright = "2026, Fideus Labs"
-release = re.search(r'__version__ = "(.*)"', (ROOT / "fidopt" / "__init__.py").read_text()).group(1)
 
 extensions = ["myst_parser"]
 html_baseurl = "https://docs.fidopt.io/"  # served without .html (wrangler.jsonc)

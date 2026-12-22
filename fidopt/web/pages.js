@@ -24,7 +24,6 @@ const foremost = (a, b) => (rankedOn(b) >= 3) - (rankedOn(a) >= 3) || volumes(b)
 const apartOf = d => !!trackOf(d) && isApart(trackOf(d));
 const featured = () => Object.keys(TASKS).flatMap(t => matching(t, {})).filter(d => ranked(d).length >= 3 && !apartOf(d))
   .sort((a, b) => (SETS[b].task === "registration") - (SETS[a].task === "registration") || volume(b) - volume(a) || ranked(b).length - ranked(a).length);
-// What a method says its weights saw: the datasets it is never run on, for itself and for each preset that says its own.
 // The app against its authors' code (app.json's against_authors): how many times faster, lighter in RAM and in VRAM,
 // and each measure before and after.
 const portGain = m => {
@@ -39,6 +38,7 @@ const portGain = m => {
   const where = [a.machine && `on ${a.machine}`, a.cases && `${a.cases} cases`].filter(Boolean).join(", ");
   return said.length ? esc(said.join(" · ")) + (where ? ` <span class="dim">(${esc(where)})</span>` : "") : "";
 };
+// What a method says its weights saw: the datasets it is never run on, for itself and for each preset that says its own.
 const trainedOn = m => [["", m], ...Object.entries(m.presets ?? {}).filter(([, v]) => v.trained_on && `${v.trained_on}` !== `${m.trained_on}`)]
   .filter(([title, {trained_on}]) => trained_on || (!title && !Object.values(m.presets ?? {}).some(v => v.trained_on)))
   .map(([title, {trained_on}]) => (title ? `${esc(title)}: ` : "") + (!trained_on ? "not declared" : !trained_on.length ? "no test case of the corpus, as declared"
@@ -349,7 +349,7 @@ const pages = {
     return banner("", "Contact", "Who keeps fidopt and how to reach them: an issue, a correction, or a message to Fideus Labs.")
       + `<div class="wrap"><section class="two"><div><h2>A number, a dataset or a method</h2>
           <p>A score that looks wrong, a dataset described badly, a method run otherwise than its authors would: <a href="${LINKS.code}/issues" rel="noopener">open an issue</a> on GitHub. Every number names its method version, its machine and its date, so it can be traced back and questioned in the open.</p>
-          <p>A reference that is wrong, a label, a landmark or a target: propose a correction, a pull request on the corpus on Hugging Face. A dataset's page shows its truth and how to correct it, and <a href="${DOCS("contributing")}" rel="noopener">the documentation</a> says what a correction holds.</p>
+          <p>A reference that is wrong, a label, a landmark or a target: propose a correction, a pull request on the corpus on Hugging Face. A dataset's page shows its truth and how to correct it, and <a href="${DOCS("review")}" rel="noopener">the documentation</a> says what a correction holds.</p>
           <p>A method or a dataset to add: <a href="#/contribute">what each needs</a>, then a pull request or an issue.</p></div>
         <div><h2>Fideus Labs</h2>
           <p>fidopt is developed by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>.</p>

@@ -293,15 +293,16 @@ const sameGrid = (a, b) => a.dims.length === b.dims.length && a.dims.every((d, i
   && [a.spacing, a.origin, a.direction].every((values, k) => values.every((v, i) => Math.abs(v - [b.spacing, b.origin, b.direction][k][i]) < 1e-4));
 const onGrid = (grid, image, nearest) => sameGrid(grid, image) ? image : inWorker("resample", [grid, image, nearest]);
 
+// A choice of the viewer: a method of the dataset's board, or its line on a board of prompts, `<method>~<protocol>`.
+const chosen = value => { const [method, protocol] = value.split("~"); return {method, protocol}; };
+const lineIn = (dataset, value) => { const {method, protocol} = chosen(value);
+  return lineOf(dataset, method, protocol ? SETS[dataset].prompted?.[protocol] ?? [] : undefined); };
+
 // The volumes NiiVue loads for a case, read live, every file at once, each at the level of a stage: [base, over?,
 // label maps, landmarks], with what each shows, the levels read and whether a finer reading is to come; {same: true}
 // when every level is the one the former stage drew (``drawn``). The first stage also asks for the finest levels at
 // once, while the coarser ones are read and drawn: the bandwidth, not the stages one after the other, sets when the
 // full resolution is on screen.
-// A choice of the viewer: a method of the dataset's board, or its line on a board of prompts, `<method>~<protocol>`.
-const chosen = value => { const [method, protocol] = value.split("~"); return {method, protocol}; };
-const lineIn = (dataset, value) => { const {method, protocol} = chosen(value);
-  return lineOf(dataset, method, protocol ? SETS[dataset].prompted?.[protocol] ?? [] : undefined); };
 const choiceTitle = value => { const {method, protocol} = chosen(value);
   return protocol ? `${title(method)} · ${(PROMPTS[protocol] ?? protocol).toLowerCase()}` : title(method); };
 

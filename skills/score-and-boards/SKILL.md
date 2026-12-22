@@ -27,8 +27,8 @@ PROTOCOL.md section 3 (scoring) and 5 (leaderboards) are the reference; this ski
    empty map); `tables.ranked` ranks the complete lines and marks ties; `fidopt site` writes them into the page.
 
 **Every value is KonfAI's.** A new measure, a percentile, a count, a mean that skips something: write it as a KonfAI
-criterion (`konfai/metric/measure/`), in a pull request to KonfAI, never as arithmetic in `fidopt/`. Then pin the
-merged commit in `pyproject.toml` for `konfai` and `konfai-apps` together, and run `pixi lock`.
+criterion (`konfai/metric/measure/`), in a pull request to KonfAI, never as arithmetic in `fidopt/`. Once
+KonfAI releases it, take that version in `pyproject.toml` for `konfai` and `konfai-apps` together, and run `pixi lock`.
 
 ## Add or change a metric
 
@@ -58,19 +58,10 @@ is `line["ci"]`, the paired test between two neighbours `tables.separated`, and 
 
 ## The site
 
-`pixi run serve` writes `_build/site`, one page (the scripts of `fidopt/web/` inlined), and serves it on 127.0.0.1:8090 (without pixi: `fidopt site --help`). It also writes the pages that need no script in plain HTML at their routes (`OUT/dataset/<name>/index.html`, drawn by the
-same scripts under node and set in `fidopt/web/page.html`), for agents and crawlers, with robots.txt, sitemap.xml and
-llms.txt, and each of them in Markdown beside it (`index.md`, `fidopt/as_markdown.py`), which the site's Worker
-(`fidopt/web/worker.mjs`, `wrangler.jsonc`) serves to a request with `Accept: text/markdown`. CI builds it as an artifact (`.github/workflows/website.yml`). A dataset's thumbnail is `<name>/thumb.webp` beside
-its descriptor; a dataset without one shows its modalities. A method's picture is its app's own, `<app>/preview.webp` in the
-app's repository, with `<app>/preview_input.webp` past the line; a method whose app has none shows its name. The
-catalogue has one card a KonfAI app, a folder that holds its `app.json`: the configurations that run one app share its
-card, which takes its name (`display_name`) and its presets from that `app.json`. A card opens its method over the
-catalogue, and its page starts with the same box: its presets, its configurations and where to run each, in the
-browser with KonfAI Edge, in a terminal, in Python or in 3D Slicer. After a change to the page, open it and look (the `agent-browser` skill) at a
-dataset's page, a task's page and one of its leaderboards, in both themes and at phone width.
-A correction of a reference is a pull request on the corpus, opened from the page under the reader's Hugging Face
-account (`FIDOPT_HF_CLIENT_ID`; `docs/review.md`, "Correct a reference"; `fidopt corrections`).
+`pixi run serve` writes `_build/site` and serves it on 127.0.0.1:8090 (without pixi: `fidopt site --help`). What it
+writes, for readers, agents and crawlers, and where each picture comes from is the docstring of `fidopt/site.py`. After
+a change to the page, open it and look (the `agent-browser` skill) at a dataset's page, a task's page and one of its
+leaderboards, in both themes and at phone width.
 
 ## Finish
 

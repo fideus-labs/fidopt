@@ -12,7 +12,6 @@ labels (or landmarks, or the middle of the body), in the plane it was acquired i
 right on the left; a PET shows as a coronal maximum projection; a 2D image shows whole. The view is cropped square around the body, at the image's true aspect, windowed
 for its modality, with the truth drawn as thin outlines and small dots, nothing filled.
 """
-import csv
 import os
 import re
 import sys
@@ -32,7 +31,7 @@ LINE_DARK = (35, 52, 160)  # outlines on a white PET projection
 
 
 def level_of(path) -> sitk.Image:
-    return large.read(path, large.level(path, np.inf, SIDE)) if store.stored(path) else sitk.ReadImage(str(path))
+    return large.read(path, large.level(path, np.inf, SIDE))
 
 
 def on_grid(path, grid: sitk.Image) -> np.ndarray:
@@ -44,14 +43,7 @@ def on_grid(path, grid: sitk.Image) -> np.ndarray:
 
 def points(path, grid: sitk.Image) -> np.ndarray:
     """A landmark file's points as continuous indices of ``grid`` (x, y[, z])."""
-    with open(path) as f:
-        rows = [r for r in csv.reader(f) if r]
-    try:
-        float(rows[0][0])
-    except ValueError:
-        rows = rows[1:]
-    n = grid.GetDimension()
-    return np.array([grid.TransformPhysicalPointToContinuousIndex([float(v) for v in r[-n:]]) for r in rows])
+    return np.array([grid.TransformPhysicalPointToContinuousIndex(p) for p in np.loadtxt(path, delimiter=",", ndmin=2).tolist()])
 
 
 def window(values: np.ndarray, info: dict, hounsfield: bool) -> tuple[float, float]:

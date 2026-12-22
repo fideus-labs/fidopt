@@ -1,9 +1,7 @@
 # Correct a reference
 
-A low score has two possible causes: the method's result is wrong, or the reference it is checked against is. A
-reference found wrong is corrected by a pull request on the corpus.
-
-A correction is a pull request on the corpus repository of the dataset's licence on Hugging Face, `fideus-labs/fidopt`
+A low score has two possible causes: the method's result is wrong, or the reference it is checked against is. The
+correction of a reference is a pull request on the corpus repository of the dataset's licence on Hugging Face, `fideus-labs/fidopt`
 or, for a dataset under non-commercial terms, `fideus-labs/fidopt-restrictive`, opened by the reader under their own
 Hugging Face account. It is a file the reader made in their own tool, sent from the ground truth at the bottom of the
 dataset's page, the case chosen there.

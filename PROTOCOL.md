@@ -66,7 +66,7 @@ way and paired two by two. Development checksums are recorded too (`checksums_de
 **The test ground truth.** Everything is public: the test cases and the development cases are on Hugging Face with their ground truth,
 as most providers publish theirs, and anyone can score a method on them. Where a dataset's licence forbids sharing its
 cases, they are rebuilt from the provider's download. A line on the boards is a run of the method's KonfAI app on
-the test cases by the maintainers, on a reference machine: nobody else's rows are published. Anyone can run and score a method on the test cases, for their own eyes. That a method never saw a test case's ground truth rests on its authors, as on
+the test cases by the maintainers, on a reference machine: nobody else's rows are published. That a method never saw a test case's ground truth rests on its authors, as on
 any public dataset. Each must say what its weights saw (`"trained_on"` in its `app.json`, shown on its page): it is
 not run on those datasets, nor on any test case until it says so. `fidopt get` builds development and training cases
 only (the test cases it brings come built from the corpus repository), so that none is tuned on by accident, and an agent that follows fidopt's skills runs the test cases once, at
@@ -355,7 +355,7 @@ that dataset.
 **Deformable stage only, from the same alignment.** Since every pair is aligned (section 1), no method runs its own
 rigid or affine stage: each runs its deformable stage alone, as the literature runs it on aligned pairs.
 
-**Same inputs.** The pair, the modality of each image (`ct`, `cbct`, `mr`, `us`) and the dataset's masks. A method
+**Same inputs.** The pair, the modality of each image and the dataset's masks ([the contract](docs/contract.md)). A method
 is not run on a modality it does not take (`"modalities"` in its `app.json`), nor on a 2D dataset unless it names 2D in
 `"dimensions"`. A 2D colour image is given as it is: a method whose tool reads one value a pixel converts it, one
 whose tool reads several passes them on, and its description says so.
@@ -366,8 +366,7 @@ by `--machine`, else `$FIDOPT_MACHINE`, else the hostname. A method that runs ou
 GPU memory fails the case, never falls back to the CPU.
 
 **Held to the authors' own configuration.** A method is compared with its authors' published script, not with a
-description of it. Where the authors or a challenge's organisers published settings for a task, they can run as a
-tier 2 preset. What a method is (its version, its licence, its device, a summary of its settings, its presets and
+description of it. What a method is (its version, its licence, its device, a summary of its settings, its presets and
 their sources) is in the `app.json` of its app on Hugging Face, the method's name being the app's
 (`<repository>:<App>`, `#<preset>` for one of its presets); its page on the site shows it.
 

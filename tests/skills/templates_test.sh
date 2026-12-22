@@ -111,7 +111,6 @@ assert seg.GetSize() == image.GetSize() and set(np.unique(labels).tolist()) == {
 assert 0.05 < labels.mean() < 0.95, "a body, not nothing nor everything"
 syn = sitk.GetArrayFromImage(sitk.ReadImage(f"{work}/syn/SYN.nii.gz")).astype(np.float64)
 gap = float(np.abs(syn - a / 2).max())
-# KonfAI's predictor accumulates outputs in float16: a value keeps its half-precision digits
-assert gap <= np.abs(a / 2).max() * 2 ** -10, f"the image halved, within half precision: {gap}"
+assert gap <= np.abs(a / 2).max() * 2 ** -23, f"the image halved, in the full precision the template asks for: {gap}"
 print(f"templates: OK (body {labels.mean():.3f} of the image; synthesis within {gap:.4g} of the image halved)")
 EOF
