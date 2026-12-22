@@ -45,6 +45,7 @@ gets no new click.
 NIfTI: target k at value k, 0 elsewhere.
 """
 import atexit
+import contextlib
 import functools
 import hashlib
 import json
@@ -62,8 +63,8 @@ import psutil
 import SimpleITK as sitk
 from scipy import ndimage
 
-from . import evaluation, store
-from .corpus import Case, descriptor, slug
+from . import evaluation, fields, store
+from .corpus import Case, descriptor, label_map_flaw, slug
 
 PROTOCOLS = ("box", "click")
 CORRECTIONS = 5  #: the clicks after the first prompt, as the challenge gives
@@ -181,9 +182,7 @@ def first(protocol_name: str, target: np.ndarray, seed: int) -> dict:
     """A target's first prompt under a protocol: its box, or one click at its centre."""
     if protocol_name == "box":
         return {"box": box(target, int(np.random.RandomState(seed).randint(0, 6)))}
-    if protocol_name == "click":
-        return {"point": correction(np.zeros_like(target), target)[0]}
-    raise ValueError(f"no protocol {protocol_name!r}: {', '.join(PROTOCOLS)}")
+    return {"point": correction(np.zeros_like(target), target)[0]}
 
 
 def first_of(protocol_name: str, instances: np.ndarray, lesion: tuple[slice, ...], target: int, seed: int) -> dict:
@@ -225,8 +224,8 @@ class Session:
     """
 
     def __init__(self, method: str, gpu: str, log: Path, timeout: float, modality: str = ""):
-        from .run import _gpu_apps, command, foreign, method_info, ready
-        self._gpu_apps, self._foreign, self.gpu = _gpu_apps, foreign, gpu
+        from .run import command, method_info, ready
+        self.gpu = gpu
         arguments, extra = command(method)
         ready(arguments)
         info = method_info(method)
@@ -258,15 +257,16 @@ class Session:
         self.lines.put("error the method stopped")
 
     def _sample(self) -> None:
+        from .run import _gpu_apps, foreign, rss_mb, tree
         while self.process.poll() is None:
             try:
-                tree = [psutil.Process(self.process.pid), *psutil.Process(self.process.pid).children(recursive=True)]
-                own = {p.pid for p in tree}
-                self.peaks["ram_mb"] = max(self.peaks["ram_mb"], sum(p.memory_info().rss for p in tree) / 1e6)
-                apps = self._gpu_apps(self.gpu) if self.gpu != "cpu" else {}
+                members = tree(self.process.pid)
+                own = {p.pid for p in members}
+                self.peaks["ram_mb"] = max(self.peaks["ram_mb"], rss_mb(members))
+                apps = _gpu_apps(self.gpu) if self.gpu != "cpu" else {}
                 self.peaks["vram_mb"] = max(self.peaks["vram_mb"], sum(mb for pid, mb in apps.items() if pid in own))
                 # a load or a step run while another process was on its GPU: produce runs the case again (run.exclusive)
-                self.shared |= self.busy and bool(self._foreign(apps, [self.process.pid]))
+                self.shared |= self.busy and bool(foreign(apps, [self.process.pid]))
             except psutil.Error:
                 pass
             time.sleep(0.5)
@@ -304,16 +304,9 @@ class Session:
 
     def kill(self) -> None:
         """Stop the method's process tree now."""
-        try:
-            children = psutil.Process(self.process.pid).children(recursive=True)
-        except psutil.Error:
-            children = []
-        for child in children:
-            try:
-                child.kill()
-            except psutil.Error:
-                pass  # gone between the listing and the kill
-        self.process.kill()
+        from .run import kill, tree
+        with contextlib.suppress(psutil.Error):  # gone already
+            kill(tree(self.process.pid))
         self.process.wait(timeout=60)
 
     def close(self) -> None:
@@ -354,7 +347,8 @@ atexit.register(close)
 
 
 def _read_mask(path: Path, image) -> tuple[np.ndarray | None, str | None]:
-    """A step's mask as an array (k, j, i), or why it cannot be read: missing, or not on the image's grid."""
+    """A step's mask as an array (k, j, i), or why it cannot be read: missing, not on the image's grid, or not a
+    label map."""
     if not path.exists():
         return None, f"no mask at {path.name}"
     try:
@@ -363,18 +357,15 @@ def _read_mask(path: Path, image) -> tuple[np.ndarray | None, str | None]:
         return None, f"{path.name} cannot be read: {str(error).strip().splitlines()[-1][:120]}"
     if mask.GetNumberOfComponentsPerPixel() != 1:
         return None, f"{path.name} has {mask.GetNumberOfComponentsPerPixel()} components a voxel, a label map one"
-    same = mask.GetSize() == image.GetSize() and all(
-        np.allclose(getattr(mask, f"Get{key}")(), getattr(image, f"Get{key}")(), rtol=1e-4, atol=1e-4)
-        for key in ("Spacing", "Origin", "Direction"))
-    if not same:
-        return None, f"{path.name} is not on the image's grid: {mask.GetSize()} for {image.GetSize()}"
+    if error := fields.off_grid(mask, image, path.name):
+        return None, error
     values = sitk.GetArrayFromImage(mask)
-    if not np.issubdtype(values.dtype, np.integer) and not (np.isfinite(values).all() and (values == np.rint(values)).all()):
-        return None, f"{path.name} holds values that are not labels"
+    if flaw := label_map_flaw(values):
+        return None, f"{path.name} is not a label map: {flaw}"
     return (values if np.issubdtype(values.dtype, np.integer) else values.astype(np.int64)), None
 
 
-def produce(method: str, case: Case, work: Path, gpu: str, timeout: float, protocol: str = "box") -> tuple[dict, sitk.Image | None]:
+def produce(method: str, case: Case, work: Path, gpu: str, timeout: float, protocol: str) -> tuple[dict, sitk.Image | None]:
     """``_produce``, with the GPU to itself: a case during which another process was on the GPU is run again in a new
     session once the GPU is free, three times at most."""
     for _ in range(3):
@@ -385,7 +376,7 @@ def produce(method: str, case: Case, work: Path, gpu: str, timeout: float, proto
     raise SystemExit(f"another process took GPU {gpu} during each of three runs of {method} on {case.name}: a run needs it to itself")
 
 
-def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, protocol: str = "box") -> tuple[dict, sitk.Image | None]:
+def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, protocol: str) -> tuple[dict, sitk.Image | None]:
     """A prompted method on one case under ``protocol``: the first prompt of each target, then the five corrections.
 
     Returns the row's values (``seconds``: the case's steps, without the model's load, ``load_seconds``, once a

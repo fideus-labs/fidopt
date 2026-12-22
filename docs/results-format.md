@@ -6,7 +6,7 @@ scores' repository of the same licence, `fideus-labs/fidopt-results` or `fideus-
 out as below. The site holds no token: where Hugging Face asks for one, a visitor gives their own read-only token,
 kept in their browser.
 
-Only runs scored after this format exists have a result image. A row without one still shows its case.
+A row without a result image still shows its case.
 
 ## Layout
 
@@ -103,34 +103,7 @@ written in the store and pinned here).
 
 ## Writing one in Python
 
-```python
-import numpy as np, SimpleITK as sitk, zarr
-
-def write_field(field: sitk.Image, fixed: sitk.Image, path, row: dict, unit="millimeter", side=128):
-    """field: fidopt's displacement field on the fixed grid (u_x, u_y, u_z per voxel)."""
-    n = fixed.GetDimension()
-    corners = [fixed.TransformContinuousIndexToPhysicalPoint([c * (s - 1) for c, s in zip(cs, fixed.GetSize())])
-               for cs in np.ndindex(*[2] * n)]
-    low, high = np.min(corners, 0), np.max(corners, 0)                      # world bounding box, LPS x, y, z
-    step = float(max(high - low)) / (side - 1)
-    size = [int(np.floor((h - l) / step)) + 1 for l, h in zip(low, high)]
-    grid = sitk.Image(size, sitk.sitkUInt8); grid.SetSpacing([step] * n); grid.SetOrigin(low.tolist())
-    sampled = sitk.Resample(field, grid, sitk.Transform(), sitk.sitkLinear, 0.0, sitk.sitkVectorFloat64)
-    u = sitk.GetArrayFromImage(sampled)[..., ::-1].astype(np.float16)     # [z, y, x, u_z u_y u_x]
-    axes = [{"name": a, "type": "space", "unit": unit} for a in "zyx"[3 - n:]]
-    root = zarr.open_group(str(path), mode="w", zarr_format=3)
-    root.create_array("0", data=u, chunks=u.shape, compressors=zarr.codecs.ZstdCodec())
-    root.attrs.update({"ome": {
-        "version": "0.6.dev4",
-        "coordinateSystems": [{"name": "fixed", "axes": axes}, {"name": "moving", "axes": axes}],
-        "multiscales": [{"name": "field",
-                         "coordinateSystems": [{"name": "field", "axes": axes + [{"name": "d", "type": "displacement"}]}],
-                         "datasets": [{"path": "0", "coordinateTransformations": [{"type": "sequence", "input": "0", "output": "field",
-                             "transformations": [{"type": "scale", "scale": [step] * n + [1]},
-                                                 {"type": "translation", "translation": low[::-1].tolist() + [0]}]}]}]}],
-        "coordinateTransformations": [{"type": "displacements", "name": "field", "path": "0", "input": "fixed", "output": "moving"}]},
-        "fidopt": row})
-```
+`fidopt.previews.displacements(field, fixed, path, row)` writes one (`unit=` for a dataset in another unit).
 
 ## Reading one in the browser
 

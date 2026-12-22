@@ -218,10 +218,6 @@ p { margin: 0; max-width: 70ch; }
 .tag.bad { color: var(--bad); border-color: color-mix(in srgb, currentColor 55%, transparent); } .tag.warn { color: var(--warn); border-color: color-mix(in srgb, currentColor 55%, transparent); }
 .tag.good { color: var(--good); border-color: color-mix(in srgb, currentColor 55%, transparent); }
 a.tag { color: var(--accent); } a.tag:hover { text-decoration: none; border-color: currentColor; }  /* a tag that leads somewhere: FidLab's */
-.callout { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--lift); }
-.callout h2 { font: 500 11px var(--mono); color: var(--warn); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 10px; }
-.callout.how h2 { color: var(--faint); }
-.callout ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; max-width: 92ch; }
 pre { margin: 0; background: var(--scope); color: #d6dbe6; padding: 16px 18px; border-radius: 12px; overflow-x: auto; font: 13px/1.7 var(--mono); border: 1px solid rgb(255 255 255 / 0.06); }
 code { font-family: var(--mono); font-size: 0.92em; }
 
@@ -302,7 +298,6 @@ td.n .d { margin-left: 6px; }
 .card header a { color: var(--ink); }
 .card header span { font: 10.5px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: 0.08em; }
 .card ol { list-style: none; margin: 0; padding: 8px 0; flex: 1; }
-.card > p { margin: 0; padding: 12px 16px; flex: 1; }  /* a task's card on the home page: what it asks */
 .card li { padding: 5px 16px; font-size: 13.5px; }
 .podium .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* a problem's card is one link, to its leaderboard, and a method's to its page: the whole card answers the pointer */
@@ -641,7 +636,6 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 .shot .tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .shot .tags .tag:first-child { margin-left: 0; }
 .count { font: 500 13px var(--mono); color: var(--muted); background: var(--soft); border-radius: 999px; padding: 2px 10px; vertical-align: 3px; margin-left: 6px; }
-.controls input[type="search"] { font: 14px var(--sans); padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); min-width: 230px; }
 .head > a, .controls > a { font-size: 14px; }
 @media (max-width: 900px) {
   .window { margin-top: -140px; }
@@ -649,8 +643,8 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
   .window .card { border-right: 0; border-bottom: 1px solid var(--line); }
   .mosaic { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
-@media (max-width: 560px) { .mosaic { grid-template-columns: repeat(4, minmax(0, 1fr)); } .bars a { grid-template-columns: 96px minmax(0, 1fr) 30px; } .controls input[type="search"] { min-width: 0; width: 100%; } }
-/* motion, only where the script set html.reveal (motion welcome, IntersectionObserver there): nothing is hidden otherwise.
+@media (max-width: 560px) { .mosaic { grid-template-columns: repeat(4, minmax(0, 1fr)); } .bars a { grid-template-columns: 96px minmax(0, 1fr) 30px; } }
+/* motion, only where the script set html.reveal (motion welcome): nothing is hidden otherwise.
    The start page's lines come in one after another; cards, pictures and figures rise in as they scroll in. */
 html.reveal .band .wrap > * { animation: enter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 html.reveal .band .wrap > :nth-child(2) { animation-delay: 0.08s; } html.reveal .band .wrap > :nth-child(3) { animation-delay: 0.16s; }
@@ -721,8 +715,6 @@ html.reveal :is(.cards, .gallery, .steps, .glance, .methods, .figures) > :not(.i
   color: #d6dbe6; background: rgb(5 6 10 / 0.66); }
 .scene b + b { left: auto; right: 6px; }
 .scene.none i { font: 640 24px/1.2 var(--display); font-style: normal; text-align: center; color: var(--faint); opacity: 0.6; }  /* no picture yet: its name */
-.run .where small { margin-left: 5px; font: 500 10px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-.run .where .on small { color: inherit; opacity: 0.72; }
 .run .to { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; min-height: 92px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
 .run .to p { flex: 1 1 220px; margin: 0; font-size: 14.5px; color: var(--muted); }
 /* a method opened over the catalogue: the same box, under the method's name */
@@ -775,18 +767,17 @@ section[id] { scroll-margin-top: calc(var(--bar) + 16px); }  /* a part an addres
 details.more > summary .dim { color: var(--muted); font-weight: 400; margin-right: auto; }
 details.more > .read { display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 16px; }
 details.more > .read > :is(p, ul) { margin: 0; max-width: 100ch; }
-/* the ways to contribute: four columns of one band, each with its way in */
-.ways { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--line); }
-.ways.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* the ways to contribute: three columns of one band, each with its way in */
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--line); }
 .ways > div { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 24px 22px 26px; }
 .ways > div:first-child { padding-left: 0; }
 .ways > div + div { border-left: 1px solid var(--line); }
 .ways h3 { font: 640 19px/1.2 var(--display); font-stretch: 106%; margin: 0; }
 .ways p { margin: 0; color: var(--muted); font-size: 14.5px; text-wrap: pretty; }
 .ways .btn { margin-top: auto; }
-@media (max-width: 980px) { .ways, .ways.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ways > div, .ways > div:first-child { padding: 20px 16px; } .ways > div:nth-child(odd) { border-left: 0; padding-left: 0; }
+@media (max-width: 980px) { .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ways > div, .ways > div:first-child { padding: 20px 16px; } .ways > div:nth-child(odd) { border-left: 0; padding-left: 0; }
   .ways > div:nth-child(n + 3) { border-top: 1px solid var(--line); } }
-@media (max-width: 560px) { .ways, .ways.three { grid-template-columns: minmax(0, 1fr); } .ways > div { border-left: 0 !important; padding-inline: 0 !important; } .ways > div + div { border-top: 1px solid var(--line); } }
+@media (max-width: 560px) { .ways { grid-template-columns: minmax(0, 1fr); } .ways > div { border-left: 0 !important; padding-inline: 0 !important; } .ways > div + div { border-top: 1px solid var(--line); } }
 .quiet { color: var(--muted); font-size: 13.5px; }
 /* a correction proposed to a reference: the case chosen, then what is wrong and the corrected file */
 .pickers { display: flex; flex-wrap: wrap; gap: 14px 24px; }

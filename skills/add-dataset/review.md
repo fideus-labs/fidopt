@@ -14,9 +14,7 @@ For each dataset check, in this order, and stop at the first thing that blocks:
    a known duplicate pair. A derived dataset keeps its source's split.
 3. **Truth.** Who made it, on which images, how dense. Does `quality` say it honestly, does it pass the bar for a main
    board, and is its track right: apart, with an honest reason, when it does not pass.
-4. **The built cases.** Open at least three test cases: one grid for image, mask and truth, plausible spacing, left
-   and right right where it can be told, label values against the descriptor, landmarks inside the images,
-   intensities in the stated unit (CT in Hounsfield units). Render one overlay and look at it.
+4. **The built cases.** Open at least three test cases yourself and check them as step 6 of the skill lists.
 5. **Start of the task.** Registration: no registration clearly worse than a perfect result, the pair aligned as the
    protocol says. Synthesis: the pair aligned, a constant image scoring clearly badly. Segmentation: the truth on the
    anatomy.

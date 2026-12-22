@@ -19,12 +19,6 @@ SCORES = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psn
           "dice_first", "dice_auc", "sdice_auc")  # the last three: a prompted method's, its first prompt and over its corrections
 COST = {"seconds": "seconds", "ram_mb": "ram_mb", "vram_mb": "vram_mb"}
 PROBLEM = "application/problem+json"
-CATALOG = 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'
-
-
-def _listed(value) -> list:
-    """A descriptor's list, which a descriptor may give as one string (or an empty one)."""
-    return value if isinstance(value, list) else [value] if value else []
 
 
 def _method(ref: str, known: dict) -> str | None:
@@ -100,7 +94,7 @@ def files(content: dict, site: str, docs: str) -> dict[str, object]:
     for k, d in content["datasets"].items():
         out[f"{ROOT}/datasets/{k}.json"] = {
             **_dataset(site, k, d), "split": d.get("split"), "cases": d.get("cases", []), "development": d.get("development", []),
-            "source": _listed(d.get("origin")), "truth": d.get("truth") or {}, "notes": _listed(d.get("notes")),
+            "source": d.get("origin", []), "truth": d.get("truth") or {}, "notes": d.get("notes", []),
             "leaderboard": [_line(line, known) for line in d["board"]],
             "prompted": {p: [_line(line, known, p) for line in lines] for p, lines in (d.get("prompted") or {}).items()}}
     out[f"{ROOT}/methods.json"] = {"generated": content["generated"], "methods": [_method_summary(site, content, k, ranked[k]) for k in known]}

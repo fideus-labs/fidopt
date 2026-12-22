@@ -61,3 +61,20 @@ def test_a_tcia_series_cut_off_mid_download_is_downloaded_again(monkeypatch, tmp
     monkeypatch.setattr(fetch.time, "sleep", lambda seconds: None)
     folder = fetch.tcia_series(tmp_path, "1.2.3")
     assert (folder / "1.dcm").read_bytes() == b"dicom" and not (tmp_path / "1.2.3.zip").exists()
+
+
+def test_a_download_is_kept_once_its_md5_is_the_one_published(monkeypatch, tmp_path):
+    """A download whose MD5 differs leaves nothing behind; a file already there is not fetched again, but checked."""
+    import hashlib
+
+    import pytest
+    fetched = []
+    monkeypatch.setattr(fetch, "_download", lambda url, out: (fetched.append(url), out.write_bytes(b"data")))
+    path = fetch.idc_file(tmp_path, "series/1.dcm", hashlib.md5(b"data").hexdigest())
+    assert path.read_bytes() == b"data" and fetched == [fetch.IDC + "series/1.dcm"]
+    with pytest.raises(OSError, match="example.org"):
+        fetch.download_file(tmp_path / "other", "https://example.org/other", "0" * 32)
+    assert not list(tmp_path.glob("other*"))
+    with pytest.raises(OSError, match="1.dcm"):
+        fetch.download_file(path, "https://example.org/again", "0" * 32)
+    assert path.exists() and len(fetched) == 2

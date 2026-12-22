@@ -662,7 +662,7 @@ def test_konfai_scores_a_2d_case_as_the_reference_scorer_does(monkeypatch, tmp_p
     np.savetxt(folder / "truth" / "moving_landmarks.csv", points + shift, delimiter=",")
     case = Case("x2d", "a", folder)
     monkeypatch.setattr(evaluation, "descriptor", lambda dataset: {})
-    row = evaluation.evaluate("x2d", {case: folder / "DVF.nii.gz"})[0]["a"]
+    row = evaluation.evaluate_registration("x2d", {case: folder / "DVF.nii.gz"})[0]["a"]
     reference = score.score(case, field)
     for key in ("dice", "dice_before", "hd95", "labels_lost", "landmarks", "tre", "tre_before", "tre_p95", "sdlogj",
                 "sdlogj_body", "folds", "folds_body"):
@@ -701,7 +701,7 @@ def test_a_case_stored_as_ome_zarr_is_the_same_image_and_scores_the_same(monkeyp
     monkeypatch.setattr(evaluation, "descriptor", lambda dataset: {})
     assert case.labels[1].name == "moving_labels.ome.zarr" and not case.large
     assert store.geometry(case.fixed).GetDirection() == fixed.GetDirection()
-    row = evaluation.evaluate("x", {case: tmp_path / "DVF.nii.gz"})[0]["a"]
+    row = evaluation.evaluate_registration("x", {case: tmp_path / "DVF.nii.gz"})[0]["a"]
     assert 0 < row["dice"] < 1 and row["tre"] > 0
     coarse = large.read(case.labels[0], 1)  # the most frequent label of each block, where the image is
     assert set(np.unique(sitk.GetArrayFromImage(coarse))) == {0, 3, 700} and coarse.GetDirection() == fixed.GetDirection()
@@ -949,11 +949,6 @@ def test_a_contained_run_sees_its_files_alone_and_writes_its_folder_alone(tmp_pa
     assert "FIDOPT_TOKEN" not in passed and "FIDOPT_APP_SET" in passed and given["FIDOPT_APP_SET"] == "a=1\nb=2"
     assert {"HOME=/tmp", "HF_HUB_OFFLINE=1", "CUDA_VISIBLE_DEVICES=0", "NVIDIA_VISIBLE_DEVICES=1"} <= set(passed)
     assert docker[docker.index("--gpus") + 1] == "device=1"
-    try:
-        run.contained("img", "box", ["/venv/bin/python", str(tmp_path / "impact_reg" / "run.py")], environment, work)
-        raise AssertionError("a script that is no runner of the apps ran in a container")
-    except SystemExit:
-        pass
 
 
 def test_a_link_a_contained_app_leaves_is_not_followed(monkeypatch, tmp_path):
@@ -1081,6 +1076,21 @@ def test_a_method_runs_as_its_app_through_the_runner_of_its_task(monkeypatch, tm
     assert run.provenance("me/Apps:Plain") == {}  # an app from a folder: its digest says what ran, not a revision of the hub
 
 
+def test_an_app_json_is_read_at_the_revision_konfai_apps_runs(monkeypatch, tmp_path):
+    """trained_on, set and the presets come from the code that runs: the app.json at the revision after @, else at
+    konfai-apps' release tag, as konfai-apps takes it (split_repo_reference)."""
+    import huggingface_hub
+    from konfai_apps import app_repository
+    asked = []
+    monkeypatch.setattr(app_repository, "split_repo_reference", lambda repo: (repo.partition("@")[0], repo.partition("@")[2] or "v9"))
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", lambda repo, revision, allow_patterns: asked.append((repo, revision)) or str(tmp_path))
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", lambda repo, file, revision: asked.append((repo, file, revision)) or str(tmp_path / file))
+    monkeypatch.delenv("FIDOPT_APPS", raising=False)
+    run._apps_of(None), run._fetched("me/Apps:A"), run._manifest("me/Apps@abc:A#p")
+    assert asked == [*((repository, "v9") for repository in run.REPOSITORIES.values()),
+                     ("me/Apps", "A/app.json", "v9"), ("me/Apps", "A/app.json", "abc")]
+
+
 def test_weights_learnt_from_data_that_is_not_open_are_shown_apart_and_never_scored_on_that_data(monkeypatch, tmp_path):
     from fidopt.corpus import restricted_licence
     assert restricted_licence({"licence": "MIT"}) is None and restricted_licence({"licence": "GPL-3.0"}) == "GPL-3.0"
@@ -1116,14 +1126,6 @@ def test_a_method_under_a_licence_that_is_not_open_is_ranked_and_marked(monkeypa
     assert closed["licence"] == "CC-BY-NC-4.0" and closed["rank"] == 1.5 and "licence" not in dict(board)[("open", "m")]
     tuned = dict(board)[("tuned", "m")]  # a line of the challenge's settings, never ranked, says its licence too
     assert tuned["licence"] == "CC-BY-NC-4.0" and tuned["tier"] == 2 and "rank" not in tuned
-
-
-def test_a_failed_case_counts_as_no_registration(monkeypatch):
-    monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"]})
-    monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {"a": {"dice": 0.2}, "b": {"dice": 0.4}})
-    monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
-    out = tables.line("x", "m", {"a": {"case": "a", "dice": 0.9, "seconds": 10}, "b": {"case": "b", "error": "out of memory"}})
-    assert out["failed"] == 1 and abs(out["dice"] - (0.9 + 0.4) / 2) < 1e-12 and out["seconds"] == 10
 
 
 def test_a_run_another_process_interrupts_is_run_again_once_the_gpu_is_free(monkeypatch, tmp_path):
@@ -1245,12 +1247,14 @@ def test_a_failed_registration_never_helps_its_line(monkeypatch):
     failure); without an unregistered row to stand in, the line is incomplete."""
     monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b", "c"]})
     monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
-    rows = {"a": {"case": "a", "dice": 0.9, "sdlogj": 0.2}, "b": {"case": "b", "dice": 0.8, "sdlogj": 0.4}, "c": {"case": "c", "error": "out of memory"}}
+    rows = {"a": {"case": "a", "dice": 0.9, "sdlogj": 0.2, "seconds": 10}, "b": {"case": "b", "dice": 0.8, "sdlogj": 0.4},
+            "c": {"case": "c", "error": "out of memory"}}
     monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {c: {"case": c, "dice": 0.5, "sdlogj": 0.0} for c in "abc"})
     out = tables.line("x", "m", rows)
     monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {c: {"case": c, "dice": 0.5, "sdlogj": 0.0} for c in "ab"})
     alone = tables.line("x", "m", rows)
     assert out["cases"] == 3 and abs(out["dice"] - 2.2 / 3) < 1e-12 and abs(out["sdlogj"] - 1.0 / 3) < 1e-12
+    assert out["failed"] == 1 and out["seconds"] == 10  # the time of the cases that ran
     assert alone["cases"] == 2 and alone["of"] == 3
 
 
@@ -1447,11 +1451,7 @@ def large_corpus(monkeypatch, folder: Path, chunks=None, label_voxels=None):
     monkeypatch.setenv("FIDOPT_DATA", str(folder / "data"))
     monkeypatch.setattr(large, "CHUNKS", chunks or {2: (64, 256), 3: (16, 32)})
     monkeypatch.setattr(large, "LABEL_VOXELS", label_voxels or large.LABEL_VOXELS)
-    evaluation._LABELS.clear()
-    try:
-        yield folder
-    finally:
-        evaluation._LABELS.clear()
+    yield folder
 
 
 def test_a_large_image_is_stored_as_levels_that_cover_it(monkeypatch, tmp_path):
@@ -1479,19 +1479,6 @@ def test_a_large_image_is_stored_as_levels_that_cover_it(monkeypatch, tmp_path):
         path = Path(folder) / "labels.ome.zarr"
         large.write(da.from_array(labels, chunks=16), path, (1.0, 1.1, 1.2), (0.0, 0.0, 0.0), labels=True)
         assert all(set(np.unique(sitk.GetArrayFromImage(large.read(path, k)))) == {0, 3, 7} for k in range(3))
-
-
-def test_an_oblique_store_is_refused_as_a_large_source(tmp_path):
-    """The corpus's store keeps no direction: a provider's OME-Zarr image on oblique axes is refused, as a file is."""
-    import dask.array as da
-    path = tmp_path / "oblique.ome.zarr"
-    turn = Rotation.from_rotvec([0.0, 0.0, 0.3]).as_matrix().ravel().tolist()
-    large.write(da.zeros((8, 9, 10), np.uint8, chunks=8), path, (1.0, 1.0, 1.0), (0.0, 0.0, 0.0), direction=turn)
-    try:
-        large.source(path)
-        raise AssertionError("an oblique store was read as if on the world axes")
-    except SystemExit as refused:
-        assert "world axes" in str(refused)
 
 
 def test_a_large_pair_is_aligned_block_by_block_as_in_memory(monkeypatch):
@@ -1648,7 +1635,7 @@ def scored_twice(case: Case, field: sitk.Image, folder: Path) -> tuple[dict, dic
     on the field's own grid."""
     path = folder / "field.nii.gz"
     sitk.WriteImage(field, str(path))
-    row = evaluation.evaluate(case.dataset, {case: path})[0][case.name]
+    row = evaluation.evaluate_registration(case.dataset, {case: path})[0][case.name]
     truth, moving = (large.read(p, large.labels_level(case)) for p in case.labels)
     sitk.WriteImage(truth, str(folder / "f.nii.gz")), sitk.WriteImage(moving, str(folder / "m.nii.gz"))
     on_labels = sitk.Resample(field, truth, sitk.Transform(), sitk.sitkLinear, 0.0, sitk.sitkVectorFloat32)
@@ -1810,7 +1797,6 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
         scripted(monkeypatch, {"blobs": script})
         monkeypatch.setenv("FIDOPT_DATA", str(root / "data"))
         monkeypatch.setenv("FIDOPT_RESULTS", str(root / "results"))
-        evaluation._LABELS.clear()
         row = json.loads(run.run("blobs", "SegTest", None, "cpu", "test", 120).read_text())[0]
         board = tables.line("SegTest", "blobs", {row["case"]: row})
         assert "error" not in row, row
@@ -2047,14 +2033,6 @@ def test_the_research_board_ranks_every_dataset_of_a_track_the_official_one_the_
         official, research = tables.entered(name), tables.entered(name, research=True)
         assert set(official) <= set(research) and all(map(admitted, official)) and research == tables.tracks()[name]["datasets"]
     assert any(len(tables.entered(name, research=True)) > len(tables.entered(name)) for name in names)
-
-
-def test_the_documentation_lists_every_command(monkeypatch):
-    """The commands page is written from the parser: a command without a group there stops the documentation's build."""
-    import runpy
-    monkeypatch.setenv("FIDOPT_MACHINE", ""), monkeypatch.setenv("COLUMNS", "")  # the page sets both: given back after
-    page = runpy.run_path(str(Path(__file__).parents[1] / "docs" / "conf.py"))["commands"]()
-    assert "### fidopt check" in page and "| `--dev` |" in page and "| `DATASET` | a dataset, by its name" in page
 
 
 def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(monkeypatch, tmp_path, capsys):

@@ -182,7 +182,7 @@ def check_segmentation_on(method: str, case: Case, gpu: str = "") -> bool:
             print(f"{method} gave no segmentation: {cost['error']}{kept_log(tmp, method)}")
             return False
         sitk.WriteImage(prediction, f"{tmp}/SEG.nii.gz")
-        row = evaluation.evaluate(case.dataset, {case: Path(tmp) / "SEG.nii.gz"}, gpu or "cpu")[0][case.name]
+        row = evaluation.evaluate_segmentation(case.dataset, {case: Path(tmp) / "SEG.nii.gz"}, gpu or "cpu")[0][case.name]
     print(f"{method} on {case.dataset}/{case.name}: {row['structures']} of {row['of']} structures, Dice "
           + ", ".join(f"{n} {v[0]:.3f}" for n, v in row["per_structure"].items()) + (f"; missing {row['missing']}" if row["missing"] else ""))
     produced = [n for n in row["per_structure"] if n not in row["missing"] and n not in row["spurious"]]  # of the truth's
@@ -211,7 +211,7 @@ def check_synthesis_on(method: str, case: Case, gpu: str = "") -> bool:
         sitk.WriteImage(synthetic, f"{tmp}/SYN.nii.gz")
         sitk.WriteImage(constant, f"{tmp}/CONSTANT.nii.gz")
         outputs = {dataclasses.replace(case, name=f"{case.name}+{key}"): Path(tmp) / f"{key}.nii.gz" for key in ("SYN", "CONSTANT")}
-        scored = evaluation.evaluate(case.dataset, outputs, gpu or "cpu")[0]
+        scored = evaluation.evaluate_synthesis(case.dataset, outputs, gpu or "cpu")[0]
         rows, nothing = scored[f"{case.name}+SYN"], scored[f"{case.name}+CONSTANT"]
     print(f"{method} on {case.dataset}/{case.name}: MAE {rows['mae']:.2f}, PSNR {rows['psnr']:.2f} dB, SSIM {rows['ssim']:.4f}; "
           f"a constant image: MAE {nothing['mae']:.2f}, SSIM {nothing['ssim']:.4f}")
@@ -272,7 +272,7 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "") -> bool:
             image.CopyInformation(field)
             sitk.WriteImage(image, f"{tmp}/reading{i}.nii.gz")
             outputs[dataclasses.replace(case, name=f"{case.name}+reading{i}")] = Path(f"{tmp}/reading{i}.nii.gz")
-        rows = evaluation.evaluate(dataset, outputs, gpu or "cpu")[0]
+        rows = evaluation.evaluate_registration(dataset, outputs, gpu or "cpu")[0]
     key, sign = ("dice", 1) if case.labels else ("tre", -1)  # higher is better
     scores = {reading: sign * rows[f"{case.name}+reading{i}"][key] for i, reading in enumerate(readings)}
     print(f"{method} on {dataset}/{name}, {'Dice' if case.labels else 'minus the landmark error in mm'}: "

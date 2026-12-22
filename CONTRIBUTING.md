@@ -15,7 +15,7 @@ Spotted a problem? Open an issue: every number can be traced back, so every numb
 ## From a pull request to the leaderboards
 
 A method or a dataset is brought as a pull request on Hugging Face: a method on the apps repository of its task, a
-dataset on the corpus repository of its licence. The site's "Contribute" and "Submit" pages lead there. Everything
+dataset on the corpus repository of its licence. The site's "Contribute" page leads there. Everything
 is decided on Hugging Face, by who maintains the repository: the site holds no maintainer's list and no decision of
 its own.
 
@@ -25,8 +25,8 @@ its own.
    network and without the annotations. A dataset is built (`fidopt build`) with `"unofficial": true` in its
    descriptor: it is on the site, tagged unofficial, and ranked on the research board only.
 3. **Accepted.** The pull request is merged. The maintainers run the method on the datasets it applies to, on a
-   reference machine, and it is ranked as every other: nobody else's test rows are published, so that every line's
-   time and memory were measured the same way. `"unofficial"` leaves a dataset's descriptor, and it joins the official board when its licence admits it.
+   reference machine, and it is ranked as every other. `"unofficial"` leaves a dataset's descriptor, and it joins the
+   official board when its licence admits it.
    A pull request closed unmerged is **rejected**, and says why.
 
 ## A change to the code

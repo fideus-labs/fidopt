@@ -271,7 +271,7 @@ def test_a_mask_off_the_image_s_grid_or_unreadable_fails_its_step(tmp_path):
     fractional = sitk.Image(8, 9, 10, sitk.sitkFloat32) + 1.5
     sitk.WriteImage(fractional, str(tmp_path / "fractional.nii"))
     sitk.WriteImage(sitk.Image([8, 9, 10], sitk.sitkVectorUInt8, 2), str(tmp_path / "vector.nii"))
-    for name, why in (("shifted", "not on the image's grid"), ("broken", "cannot be read"), ("fractional", "not labels"),
+    for name, why in (("shifted", "not on the image's grid"), ("broken", "cannot be read"), ("fractional", "not a label map"),
                       ("vector", "2 components")):
         mask, error = prompted._read_mask(tmp_path / f"{name}.nii", image)
         assert mask is None and why in error, (name, error)

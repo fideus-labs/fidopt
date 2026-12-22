@@ -15,18 +15,9 @@ read from any web page: its responses allow any origin.
 
 ## Resources
 
-| Operation | Path | What it gives |
-|---|---|---|
-| `getIndex` | `/api/v1/index.json` | The API's version, the site's date, and where the rest is. |
-| `listLeaderboards` | `/api/v1/leaderboards.json` | Every leaderboard: one a kind of problem (task, setting, pair of modalities, region), with its datasets. |
-| `getLeaderboard` | `/api/v1/leaderboards/{name}.json` | Its methods, best first, with their place on each of its datasets. |
-| `listDatasets` | `/api/v1/datasets.json` | Every dataset: its task, kind of image, region, licence and number of test cases. |
-| `getDataset` | `/api/v1/datasets/{name}.json` | Its test and development cases, where it comes from, what checks a result, and every method's line on it (`leaderboard`), a prompted method's on the board of its protocol (`prompted`). |
-| `listMethods` | `/api/v1/methods.json` | Every method: its KonfAI app, version, licence, task, and the number of datasets it is ranked on. |
-| `getMethod` | `/api/v1/methods/{name}.json` | What it is, what its weights learnt from, and its line on every dataset it ran on, each with its `protocol`. |
-
-A resource names its page in HTML (`url`), the same page in Markdown (`markdown`) and itself (`api`). A name is the
-one its page's address uses: `ACDC` for <https://fidopt.io/dataset/ACDC/>.
+Each resource, its path and what it gives are in [openapi.json](https://fidopt.io/openapi.json). A resource names its
+page in HTML (`url`), the same page in Markdown (`markdown`) and itself (`api`). A name is the one its page's address
+uses: `ACDC` for <https://fidopt.io/dataset/ACDC/>.
 
 ## A line
 

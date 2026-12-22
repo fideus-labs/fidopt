@@ -146,12 +146,10 @@ def least_squares(x: np.ndarray, y: np.ndarray) -> sitk.Transform:
 
 def _centroids(path: Path) -> dict[int, np.ndarray]:
     """The centroid, in mm, of every label of at least 200 voxels (a few stray voxels are no organ) that touches no face
-    of the image, since the centroid of a label the field of view cuts is that of its visible part. A store is read at its finest level within large.MAX_VOXELS."""
-    if store.stored(path):
-        from . import large
-        image = large.read(path, large.level(path, large.MAX_VOXELS))
-    else:
-        image = sitk.ReadImage(str(path))
+    of the image, since the centroid of a label the field of view cuts is that of its visible part. The store is read
+    at its finest level within large.MAX_VOXELS."""
+    from . import large
+    image = large.read(path, large.level(path, large.MAX_VOXELS))
     shapes = sitk.LabelShapeStatisticsImageFilter()
     shapes.Execute(sitk.Cast(image, sitk.sitkUInt32))
     size, n = image.GetSize(), image.GetDimension()
@@ -484,8 +482,9 @@ def placed(origin, direction, transform: sitk.Transform, rotation: np.ndarray) -
     return list(transform.GetInverse().TransformPoint(list(origin))), (rotation.T @ np.array(direction).reshape(n, n)).ravel().tolist()
 
 
-def _moving_maps(folder: Path, suffix: str = store.SUFFIX) -> list[Path]:
+def _moving_maps(folder: Path) -> list[Path]:
     """The moving side's mask, label maps and ignore region, which follow every transform of the moving image."""
+    suffix = store.SUFFIX
     return [p for p in (folder / f"moving_mask{suffix}", folder / "truth" / f"moving_labels{suffix}",
                         folder / "truth" / f"moving_ignore{suffix}") if p.exists()] + sorted((folder / "truth").glob(f"moving_labels_*{suffix}"))
 

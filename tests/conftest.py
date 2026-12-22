@@ -40,7 +40,7 @@ def methods_in(monkeypatch, folder):
     """The apps of ``folder`` (<name>/app.json) as the benchmark's, nothing from the hub: each named by its folder, a
     name with -- an app's own (me--Apps--Reg is me/Apps:Reg)."""
     monkeypatch.setattr(run, "_apps", lambda: {corpus.unslug(p.parent.name): p for p in folder.glob("*/app.json")})
-    monkeypatch.setattr(run, "_fetched", lambda app, revision="": None)
+    monkeypatch.setattr(run, "_fetched", lambda app: None)
 
 
 def manifest(info: dict) -> dict:
@@ -80,7 +80,7 @@ def described(title, **info):
     """A descriptor with every field a page reads, of an open dataset of two test cases and one development case."""
     return {"title": title, "description": f"{title}, made up for a test.", "anatomy": "abdomen", "aligned": True,
             "split": "2 test cases.", "origin": ["https://example.org"], "access": "open", "licence": "CC BY 4.0",
-            "spdx": "CC-BY-4.0", "use": "open", "notes": "", "cases": ["c1", "c2"], "development": ["d1"],
+            "spdx": "CC-BY-4.0", "use": "open", "notes": [], "cases": ["c1", "c2"], "development": ["d1"],
             "source": {"layout": {}}, **info}
 
 

@@ -107,20 +107,19 @@ def _download(url: str, out: Path) -> None:
 
 
 def download_file(path: Path, url: str, md5: str) -> Path:
-    """Fetch a non-seekable source archive once and check its published MD5."""
+    """Fetch a non-seekable source archive once and check its published MD5, a file already there too."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    if not path.exists():
-        part = path.with_name(path.name + ".part")
-        _download(url, part)
-        with part.open("rb") as stream:
-            digest = hashlib.file_digest(stream, "md5")
-        if digest.hexdigest() != md5:
-            part.unlink()
-            raise OSError(f"{url}: MD5 differs from published source")
-        part.replace(path)
-    with path.open("rb") as stream:
+    fresh = not path.exists()
+    read = path.with_name(path.name + ".part") if fresh else path
+    if fresh:
+        _download(url, read)
+    with read.open("rb") as stream:
         if hashlib.file_digest(stream, "md5").hexdigest() != md5:
-            raise OSError(f"{path}: MD5 differs from published source")
+            if fresh:
+                read.unlink()
+            raise OSError(f"{url if fresh else path}: MD5 differs from published source")
+    if fresh:
+        read.replace(path)
     return path
 
 
@@ -138,18 +137,8 @@ def open_tar(where: str | Path) -> tarfile.TarFile:
 
 def idc_file(raw: Path, key: str, md5: str) -> Path:
     """raw/<key>, a file of the Imaging Data Commons' public bucket (``key``: its series' crdc UUID, a slash, the file),
-    read without an account and checked against its MD5. A file already there is taken as it is."""
-    path = raw / key
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        part = path.with_name(path.name + ".part")
-        _download(IDC + key, part)
-        with part.open("rb") as stream:
-            if hashlib.file_digest(stream, "md5").hexdigest() != md5:
-                part.unlink()
-                raise OSError(f"{key}: not the file pinned")
-        part.replace(path)
-    return path
+    read without an account and checked against its MD5 (download_file)."""
+    return download_file(raw / key, IDC + key, md5)
 
 
 def tcia_series(raw: Path, uid: str, api: str = TCIA) -> Path:

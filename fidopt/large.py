@@ -181,20 +181,13 @@ def write(array: da.Array, path: Path, spacing, origin, labels: bool = False, di
 
 
 def source(path: Path) -> tuple[da.Array, tuple, tuple]:
-    """A provider's image as a lazy array, channels first, with its spacing and origin along x, y(, z): an OME-Zarr
-    store, or a file SimpleITK reads, by blocks where its format allows (MetaImage, uncompressed NIfTI), whole
-    otherwise. An image whose axes are not the world axes is refused, whatever its format: the corpus's store keeps
-    none."""
-    zarr = path.name.endswith(".zarr")
-    image = _levels(path)[0] if zarr else None
-    if zarr and set(image.dims) - set("czyx"):
-        raise SystemExit(f"{path}: axes {image.dims}, of which only c, z, y, x are read")
-    reader = grid(path) if zarr else store.geometry(path)  # both read as ITK's
+    """A provider's image as a lazy array, channels first, with its spacing and origin along x, y(, z): a file
+    SimpleITK reads, by blocks where its format allows (MetaImage, uncompressed NIfTI), whole otherwise. An image whose
+    axes are not the world axes is refused: the corpus's store keeps none."""
+    reader = store.geometry(path)
     n, size = reader.GetDimension(), reader.GetSize()
     if not np.allclose(reader.GetDirection(), np.eye(n).ravel(), atol=1e-6):
         raise SystemExit(f"{path}: its axes are not the world axes (direction {reader.GetDirection()})")
-    if zarr:
-        return image.data.transpose(*sorted(range(len(image.dims)), key=lambda a: "czyx".index(image.dims[a]))), reader.spacing, reader.origin
     channels = reader.GetNumberOfComponents() > 1
     with open(path, "rb") as stream:  # a compressed MetaImage is read whole by ITK whatever the region asked for
         streams = path.suffix == ".nii" or path.suffix in (".mha", ".mhd") and b"CompressedData = True" not in stream.read(4096)
@@ -320,7 +313,7 @@ def warp(dataset: str, name: str, folder: Path, spec: dict, secret: str | None =
     level within MAX_VOXELS and placed at full resolution."""
     fixed = grid(folder / "fixed.ome.zarr")
     transform = build.warp_transform(dataset, name, fixed, spec, secret)
-    for path in [folder / "moving.ome.zarr", *build._moving_maps(folder, ".ome.zarr")]:
+    for path in [folder / "moving.ome.zarr", *build._moving_maps(folder)]:
         nearest = path.name != "moving.ome.zarr"
         outside = 0.0 if nearest else float(da.from_zarr(zarr.open_array(str(path / "0"), mode="r")).min().compute())
         warped = path.with_name(f"warped_{path.name}")

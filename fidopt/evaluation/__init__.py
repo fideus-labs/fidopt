@@ -32,8 +32,6 @@ from ..corpus import Case, descriptor
 
 #: The evaluation of each task, as KonfAI's evaluator runs it: ``evaluation/<task>.yml``.
 EVALUATIONS = Path(__file__).parent
-#: The labels scored on a dataset, per label set: the descriptor's, or every label its fixed maps hold.
-_LABELS: dict[tuple, list[int]] = {}
 
 
 def _fill(node, values: dict):
@@ -76,17 +74,14 @@ def configuration(task: str, blocks: list[tuple[str, dict]]) -> dict[str, tuple[
 
 def labels(dataset: str, cases: list[Case], suffix: str = "") -> list[int]:
     """The labels a set is scored on (``""`` the labels, ``"_<set>"`` another set): those the fixed maps of the cases
-    hold, of the main set only those its descriptor declares (``truth.labels``), read once for these cases."""
-    key = (dataset, suffix, tuple(case.name for case in cases))
-    if key not in _LABELS:
-        held: set[int] = set()
-        for case in cases:
-            pair = case.labels if not suffix else case.other_labels.get(suffix[1:])
-            if pair:
-                held |= {int(v) for v in np.unique(sitk.GetArrayFromImage(store.read(pair[0])))}
-        declared = descriptor(dataset).get("truth", {}).get("labels") if not suffix else None
-        _LABELS[key] = sorted((held & {int(k) for k in declared} if declared else held) - {0})
-    return _LABELS[key]
+    hold, of the main set only those its descriptor declares (``truth.labels``)."""
+    held: set[int] = set()
+    for case in cases:
+        pair = case.labels if not suffix else case.other_labels.get(suffix[1:])
+        if pair:
+            held |= {int(v) for v in np.unique(sitk.GetArrayFromImage(store.read(pair[0])))}
+    declared = descriptor(dataset).get("truth", {}).get("labels") if not suffix else None
+    return sorted((held & {int(k) for k in declared} if declared else held) - {0})
 
 
 def _stage(source: Path, destination: Path) -> None:
@@ -291,12 +286,6 @@ class _Plain(yaml.SafeDumper):
         return True
 
 
-def _cuda() -> bool:
-    """Can this environment's torch reach a GPU: a CPU build scores on the CPU whatever GPU the method ran on."""
-    import torch
-    return torch.cuda.is_available()
-
-
 def _konfai(runs, outputs: dict[Case, Path], gpu: str, work: Path) -> tuple[dict, str]:
     """Each ``(name, (metrics, transforms), folders)`` of ``runs`` written as KonfAI's ``Evaluation.yml`` and run by
     ``konfai EVALUATION`` on the case folders under ``folders``, the patches under the memory budget of each process:
@@ -322,7 +311,8 @@ def _konfai(runs, outputs: dict[Case, Path], gpu: str, work: Path) -> tuple[dict
                 "dataset_filenames": [f"{folder}:a:mha" for folder in folders if folder.exists()],
                 "groups_src": sources,
                 "memory_budget": "auto"}}}, Dumper=_Plain, sort_keys=False))
-        device = ["--cpu", "1"] if gpu == "cpu" or not _cuda() else ["--gpu", gpu]
+        import torch  # a CPU build scores on the CPU whatever GPU the method ran on
+        device = ["--cpu", "1"] if gpu == "cpu" or not torch.cuda.is_available() else ["--gpu", gpu]
         # an app a stage runs (a synthesis's geometry) takes its packages from this environment: nothing is installed
         subprocess.run([str(Path(sys.executable).with_name("konfai")), "EVALUATION", "-c", str(config), "-y", "-q",
                         "--evaluations-dir", str(work / "Evaluations"), *device], check=True,
@@ -393,13 +383,6 @@ def rows_synthesis(dataset: str, report: dict, staged: dict[str, dict]) -> dict[
 
 def evaluate_synthesis(dataset: str, outputs: dict[Case, Path], gpu: str = "cpu") -> tuple[dict[str, dict], str]:
     return _evaluate(dataset, outputs, gpu, stage_synthesis, blocks_synthesis(dataset, list(outputs)), rows_synthesis)
-
-
-def evaluate(dataset: str, outputs: dict[Case, Path], gpu: str = "cpu") -> tuple[dict[str, dict], str]:
-    """The rows of these cases' outputs, by the dataset's task."""
-    from ..tasks import of  # here, not at the top: tasks binds this module's routes
-
-    return of(descriptor(dataset)).evaluate(dataset, outputs, gpu)
 
 
 def evaluate_registration(dataset: str, outputs: dict[Case, Path], gpu: str = "cpu") -> tuple[dict[str, dict], str]:

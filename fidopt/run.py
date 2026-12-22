@@ -85,10 +85,12 @@ def _apps() -> dict[str, Path]:
 def _apps_of(local: str | None) -> dict[str, Path]:
     from huggingface_hub import snapshot_download
     from huggingface_hub.errors import GatedRepoError, LocalEntryNotFoundError, RepositoryNotFoundError
+    from konfai_apps.app_repository import split_repo_reference  # the revision konfai-apps runs: after @, else its release's tag
     found = {}
     for repository in REPOSITORIES.values():
         try:
-            root = Path(snapshot_download(repository, allow_patterns=["apps.json", "*/app.json"]))
+            name, revision = split_repo_reference(repository)
+            root = Path(snapshot_download(name, revision=revision, allow_patterns=["apps.json", "*/app.json"]))
         except (GatedRepoError, LocalEntryNotFoundError, RepositoryNotFoundError) as error:
             print(f"fidopt: {repository} could not be read ({type(error).__name__}): its methods are left out", file=sys.stderr)
             continue
@@ -102,13 +104,17 @@ def _apps_of(local: str | None) -> dict[str, Path]:
 
 
 @functools.cache
-def _fetched(app: str, revision: str = "") -> Path | None:
-    """The app.json of an app of Hugging Face, at a revision of its repository when one is named; None when the name
-    is not an app's, or the hub holds none there."""
+def _fetched(app: str) -> Path | None:
+    """The app.json of an app of Hugging Face (``<repository>[@<revision>]:<App>``), at the revision konfai-apps runs
+    it at; None when the name is not an app's, or the hub holds none there."""
     from huggingface_hub import hf_hub_download
+    from konfai_apps.app_repository import split_repo_reference
     repository, colon, entry = app.rpartition(":")
+    if not colon:
+        return None
+    repository, revision = split_repo_reference(repository)
     try:
-        return Path(hf_hub_download(repository, f"{entry}/app.json", revision=revision or None)) if colon else None
+        return Path(hf_hub_download(repository, f"{entry}/app.json", revision=revision))
     except Exception:  # no such app, no access, offline
         return None
 
@@ -120,7 +126,7 @@ def _manifest(method: str) -> Path | None:
     local = os.environ.get("FIDOPT_APPS")
     if local and (found := Path(local) / app.rpartition(":")[2] / "app.json").exists():
         return found
-    return _apps().get(app) if not revision and app in _apps() else _fetched(app, revision)
+    return _apps().get(app) if not revision and app in _apps() else _fetched(method.partition("#")[0])
 
 
 def methods() -> list[str]:
@@ -188,16 +194,12 @@ def undeclared(method: str) -> bool:
 def _has_masks(dataset: str) -> bool:
     """Do the dataset's cases come with a fixed image mask? Read from its checksums, so without the corpus."""
     sums = folder(dataset) / "checksums.json"
-    return sums.exists() and any(key.endswith(("/fixed_mask.ome.zarr", "/fixed_mask.nii.gz")) for key in json.loads(sums.read_text()))
-
-
-def _segments_any(names: list[str], data: dict) -> bool:
-    from . import structures
-    return any(structures.match(data["truth"].get("labels", {}), {str(i): name for i, name in enumerate(names, 1)}).values())
+    return sums.exists() and any(key.endswith("/fixed_mask.ome.zarr") for key in json.loads(sums.read_text()))
 
 
 def refusal(method: str, dataset: str) -> str | None:
     """Why the method does not apply to the dataset, by what its app.json says; None when it applies."""
+    from .tables import covered  # not at the top: tables reads run's
     info, data = method_info(method), descriptor(dataset)
     if method == "identity" and task(data) == "synthesis":  # the source as given: the floor of every synthesis
         return None
@@ -219,7 +221,7 @@ def refusal(method: str, dataset: str) -> str | None:
         # a segmentation method that names what it writes runs where the truth holds one of those structures; a
         # prompted one segments what it is prompted to, and runs where the truth has lesions to prompt
         (lambda: prompted.lesions(data) if info.get("protocols") else
-         task(data) != "segmentation" or "structures" not in info or _segments_any(info["structures"], data),
+         task(data) != "segmentation" or "structures" not in info or covered(method, dataset),
          f"none of the structures it writes is in {dataset}'s truth" if not info.get("protocols") else f"{dataset}'s truth has no lesion to prompt"),
         # a multi-channel image (BraTS' four MR sequences) goes to a method that names the channels it reads, all among
         # the image's, and is given those, in its order (channels()); a single image to a method that reads one at most
@@ -252,13 +254,13 @@ def configured(method: str) -> dict:
     return {k: v for k, v in (("set", settings), ("apps", apps)) if v}
 
 
-def reusable(row: dict, build: str | None, configuration: dict, method: dict | None = None) -> bool:
+def reusable(row: dict, build: str | None, configuration: dict, method: dict) -> bool:
     """Whether a row stands for this run: of this build of its case (a row that does not say its build proves nothing:
     rows from before builds were recorded were checked against git and dropped on 2026-10-21), of this configuration,
     and of the method as it is now (``method``: its ``version``, its ``app``, the app's revision and KonfAI's version
     as far as they can be read now; a row that does not record them proves nothing either)."""
     return (build is not None and row.get("built") == build and all(row.get(k) == configuration.get(k) for k in ("set", "apps"))
-            and all(row.get(k) == v for k, v in (method or {}).items()))
+            and all(row.get(k) == v for k, v in method.items()))
 
 
 def command(method: str) -> tuple[list[str], dict[str, str]]:
@@ -290,8 +292,6 @@ def contained(image: str, name: str, arguments: list[str], environment: dict[str
     no network, a read-only system, no capability, the runners, the app folder and each file among the arguments mounted
     read-only at their own paths (a file or a store, never the case's folder: the truth lies beside an image), ``work``
     the one place it writes."""
-    if arguments[1:2] != [str(RUNNER / "app.py")]:  # a prompted session is not contained
-        raise SystemExit(f"a contained run goes through the apps' runner, not {' '.join(arguments[:2])}")
     files = sorted({a for a in arguments[2:] if os.path.isabs(a) and (os.path.isfile(a) or store.stored(a))})
     apps, gpu = environment["FIDOPT_APPS"], environment["CUDA_VISIBLE_DEVICES"]
     mounts = [*(f"{p}:{p}:ro" for p in [RUNNER, apps, *files]), f"{work}:{work}"]
@@ -331,6 +331,28 @@ def foreign(apps: dict[int, float], roots: list[int]) -> list[int]:
     return found
 
 
+def tree(pid: int) -> list[psutil.Process]:
+    """A process and every process it started; psutil.Error when it is gone."""
+    root = psutil.Process(pid)
+    return [root, *root.children(recursive=True)]
+
+
+def rss_mb(members: list[psutil.Process]) -> float:
+    """The RAM these processes hold, in MB, one gone since it was listed counting for nothing."""
+    total = 0
+    for member in members:
+        with contextlib.suppress(psutil.Error):
+            total += member.memory_info().rss
+    return total / 1e6
+
+
+def kill(members: list[psutil.Process]) -> None:
+    """Kill these processes, the last listed first, one already gone left as it is."""
+    for member in reversed(members):
+        with contextlib.suppress(psutil.Error):
+            member.kill()
+
+
 SHARED, WAIT = -16, 1800  # the code of a run stopped because another process took its GPU; how long a run waits for it
 
 
@@ -365,25 +387,15 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
                         found = subprocess.run(["docker", "inspect", "-f", "{{.State.Pid}}", box], capture_output=True, text=True).stdout.strip()
                         inside[0] = int(found) if found.isdigit() else 0
                     roots = [process.pid, *([inside[0]] if inside[0] else [])]
-                    tree = [member for root in roots for member in (psutil.Process(root), *psutil.Process(root).children(recursive=True))]
-                    memory = 0
-                    for member in tree:
-                        try:
-                            memory += member.memory_info().rss
-                        except psutil.Error:
-                            pass  # gone between the listing and the read
-                    peaks["ram_mb"] = max(peaks["ram_mb"], memory / 1e6)
+                    members = [member for root in roots for member in tree(root)]
+                    peaks["ram_mb"] = max(peaks["ram_mb"], rss_mb(members))
                     if gpu == "cpu" or (box and not inside[0]):  # a container's processes are its own once it is found
                         continue
-                    apps, own = _gpu_apps(gpu), {p.pid for p in tree}
+                    apps, own = _gpu_apps(gpu), {p.pid for p in members}
                     peaks["vram_mb"] = max(peaks["vram_mb"], sum(mb for pid, mb in apps.items() if pid in own))
                     if foreign(apps, roots):  # another process on its GPU: the run's time and memory are not its own
                         shared[0] = True
-                        for member in reversed(tree):
-                            try:
-                                member.kill()
-                            except psutil.Error:
-                                pass
+                        kill(members)
                         return
                 except psutil.Error:
                     return
@@ -393,8 +405,8 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
         try:
             code = process.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
-            for member in [*psutil.Process(process.pid).children(recursive=True), psutil.Process(process.pid)]:
-                member.kill()
+            with contextlib.suppress(psutil.Error):  # gone at that moment
+                kill(tree(process.pid))
             code = -9
         finally:
             if box:
@@ -498,10 +510,9 @@ def segment(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tu
             terminology = json.loads((work / "terminology.json").read_text())
         except (ValueError, RuntimeError) as error:
             return {**cost, "error": str(error)[-300:]}, None
-        array = sitk.GetArrayFromImage(prediction)
-        if error := fields.off_grid(prediction, store.read(case.image), "SEG.nii.gz") or \
-                (f"SEG.nii.gz is not a label map: {flaw}" if (flaw := label_map_flaw(array)) else None):
+        if error := _unfit(prediction, case, "SEG.nii.gz", labels=True):
             return {**cost, "error": error}, None
+        array = sitk.GetArrayFromImage(prediction)
         matches = structures.match(descriptor(case.dataset)["truth"]["labels"], terminology)
         cost["structures"] = sum(bool(ids) for ids in matches.values())
         remapped = sitk.GetImageFromArray(structures.remap(array.astype(np.int64), matches).astype(np.int32))
@@ -531,10 +542,15 @@ def synthesize(method: str, case: Case, work: Path, gpu: str, timeout: float) ->
     return _failed(cost, code, log, timeout, "synthetic image", "SYN.nii.gz")
 
 
-def _unfit(result: sitk.Image, case: Case, name: str) -> str | None:
-    """Why a label map or a synthetic image cannot be scored: off the case image's grid, or a value that is not finite."""
-    return fields.off_grid(result, store.read(case.image), name) or \
-        (None if np.isfinite(sitk.GetArrayViewFromImage(result)).all() else f"{name} holds non-finite values")
+def _unfit(result: sitk.Image, case: Case, name: str, labels: bool = False) -> str | None:
+    """Why a label map (``labels``) or a synthetic image cannot be scored: off the case image's grid; for a label map,
+    a value that is not a label (label_map_flaw), for an image one that is not finite."""
+    if error := fields.off_grid(result, store.read(case.image), name):
+        return error
+    values = sitk.GetArrayViewFromImage(result)
+    if labels:
+        return f"{name} is not a label map: {flaw}" if (flaw := label_map_flaw(values)) else None
+    return None if np.isfinite(values).all() else f"{name} holds non-finite values"
 
 
 def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image | None]:
@@ -548,10 +564,8 @@ def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image 
     try:
         if kind != "registration":
             result = store.read(path, None if kind == "segmentation" else sitk.sitkFloat32)  # a label map as it is stored
-            if error := _unfit(result, case, path.name):
+            if error := _unfit(result, case, path.name, labels=kind == "segmentation"):
                 raise ValueError(error)
-            if kind == "segmentation" and (flaw := label_map_flaw(sitk.GetArrayViewFromImage(result))):
-                raise ValueError(f"{path.name} is not a label map: {flaw}")
             return {}, sitk.Cast(result, sitk.sitkInt32) if kind == "segmentation" else result
         fixed = large.grid(case.fixed) if case.large else store.read(case.fixed)
         if not voxels:

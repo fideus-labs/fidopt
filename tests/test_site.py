@@ -4,12 +4,13 @@ import hashlib
 import io
 import json
 import re
-import shutil
 import subprocess
 import unittest.mock
 from pathlib import Path
 
+import jsonschema
 import pytest
+import referencing.jsonschema
 
 from conftest import described, hub, sample_hub
 from fidopt import site
@@ -21,8 +22,8 @@ const fs = require("fs"), vm = require("vm");
 const [data, ...scripts] = process.argv.slice(1);
 globalThis.document = {getElementById: () => ({textContent: fs.readFileSync(data, "utf8")})};
 for (const file of scripts) vm.runInThisContext(fs.readFileSync(file, "utf8"), {filename: file});
-const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+3+ct+lung+open+name"], ["submit"],
-  ["submit", "method"], ["submit", "dataset"], ["contribute"], ["contribute", "audit"], ["about"], ["contact"], ["privacy"],
+const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+3+ct+lung+open+name"],
+  ["contribute"], ["contribute", "audit"], ["about"], ["contact"], ["privacy"],
   ...Object.keys(TASKS).map(t => [t]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+ct+thorax+people"], ["registration", "filter", "all+cbct+thorax+all"],
   ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+mr+head+program"], [t, "filter", "all+nothing+all+all"],
     [t, "together", [...Object.keys(SETS).filter(d => SETS[d].task === t).slice(0, 3), "Nope", Object.keys(SETS)[0]].join("+")], [t, "together"]]),
@@ -187,7 +188,6 @@ def test_an_app_of_any_repository_is_on_the_boards_under_its_own_name(tmp_path, 
     assert run.command(APP) == ([run.python(), str(run.RUNNER / "app.py"), "registration"], {"FIDOPT_APP": APP, "FIDOPT_APP_SET": ""})
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_fidlab_s_experiments_are_drawn_under_contribute(fidlab, drawn_data):
     """Contribute lists FidLab's experiments, each answer in a word, and each has its page: the question, the answer
     and its numbers, how it was held, the app, the report and, for a reproduction, its outcome and its fidelity grid.
@@ -239,7 +239,6 @@ def line(method: str, tre: float, rank: float | None = None, places: list | None
             "tre": tre, "sdlogj": 0.1, **({"rank": rank, "places": places} if rank else {})}
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_challenge_answers_before_its_numbers(drawn_data):
     """A task's page is a gallery of its challenges, a dataset each, those a method is ranked on first and those that
     wait for one after them, small: a card says what the dataset is, how many are ranked, and its first three lines with
@@ -336,7 +335,6 @@ def three_a_task(content: dict) -> str:
     return json.dumps(content)
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_reader_keeps_favorites_in_their_browser(drawn_data, monkeypatch):
     """A star on each card and beside a dataset's title keeps it as a favorite, in the reader's browser only, to find it
     again: the gallery opens on a row of the task's favorites, then every challenge as without them; a favorite of
@@ -356,7 +354,6 @@ def test_a_reader_keeps_favorites_in_their_browser(drawn_data, monkeypatch):
     assert pressed in first and pressed in kept["dataset/registration0"]
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_few_datasets_of_one_task_are_ranked_together(drawn_data, monkeypatch):
     """Where a filter leaves a few datasets, a link ranks them together. That page holds the choice in
     its address and ranks it as a problem's page ranks its own, saying who leads; a name the corpus does not hold and a
@@ -382,7 +379,6 @@ def test_a_few_datasets_of_one_task_are_ranked_together(drawn_data, monkeypatch)
     assert '<div class="faces"><a href="#/dataset/registration0" title="registration0"><img class="face" src="thumbs/registration0.webp"' in together[routes["registration"][0]]
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_the_home_window_shows_a_challenge_by_its_dataset(drawn_data):
     """The window under the home page's title shows one challenge's leaderboard, named by its dataset and not by a kind
     of problem: the first of those that rank three methods or more, which the app then shows in turn. None of them and
@@ -398,7 +394,6 @@ def test_the_home_window_shows_a_challenge_by_its_dataset(drawn_data):
     assert '<h2><a href="#/dataset/Shown">Shown &amp; told</a></h2>' in card and re.findall(r'<span class="who">([^<]+)</span>', card) == ["alpha", "beta", "pi"]
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_dataset_shows_its_challenges_own_leaderboards(drawn_data):
     """A dataset's page shows each leaderboard its challenge keeps, as read from it: its title, its own columns and
     rows in its order, a linked cell kept a link, the day it was read and its source; none, and no such section."""
@@ -417,7 +412,6 @@ def test_a_dataset_shows_its_challenges_own_leaderboards(drawn_data):
     assert "Phase &lt;one&gt;" not in site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"]
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_the_about_page_leaves_the_rules_to_the_documentation(drawn_data):
     """The about page says why the exchange exists, what it commits to and who keeps it: the rules in full are the
     documentation's, a link away, and the site's data does not carry them."""
@@ -427,7 +421,6 @@ def test_the_about_page_leaves_the_rules_to_the_documentation(drawn_data):
     assert "Valentin Boussot and Matt McCormick" in about and 'href="https://github.com/fideus-labs/fidopt/issues"' in about
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data, monkeypatch):
     """The filter stands before the gallery, in sight (beside it on a wide screen): a search by name and a row of chips
     a facet, the address keeping both. A card the name leaves out is hidden (to come back as the search changes), and the count and the filter's own
@@ -484,7 +477,6 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data, monkeypatch
     assert "<h1>2 datasets ranked together</h1>" in together and "<b>alpha</b> and <b>beta</b> share the best mean rank over the 2 datasets." in together
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     """No page of its own: a dataset's page ends with its truth, its versions and the case to correct; a case named in
     the address opens its correction form. Contribute lists the truths to audit, the challenges' datasets. No page names
@@ -494,7 +486,7 @@ def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     method = next(m for m, info in content["methods"].items() if info.get("task") == "segmentation")
     case = s1["cases"][0].replace("/", "__")
     content["datasets"][d1]["leaderboards"] = [{"title": "Its challenge", "url": "https://example.org/board", "columns": [], "rows": []}]
-    pages = site.drawn(json.dumps(content), [f"dataset/{d1}", f"dataset/{d1}/truth/{case}", "contribute", "submit", f"method/{slug(method)}", "about"])
+    pages = site.drawn(json.dumps(content), [f"dataset/{d1}", f"dataset/{d1}/truth/{case}", "contribute", f"method/{slug(method)}", "about"])
     truth = pages[f"dataset/{d1}"].split('<section id="truth">')[1]
     assert 'id="truth-case"' in truth and 'id="correction"' not in truth
     assert "One version so far: the ground truth as its provider released it." in truth
@@ -505,7 +497,6 @@ def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     assert not [page for page, drawn in pages.items() if "scout" in drawn.lower()]
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_truth_s_versions_are_shown_and_the_one_ranked_is_said(drawn_data):
     """A versioned truth lists its versions, the newest first, with what changed and its corrections; when no method
     has been scored on the newest, the page says the leaderboard ranks an older one."""
@@ -585,7 +576,6 @@ def correction_pr(num: int, status: str, by: str, dataset: str, case: str, note:
              [f"{folder}/labels.nii.gz", "version https://git-lfs.github.com/spec/v1"]])
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node runs the page's scripts")
 def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(tmp_path, monkeypatch, drawn_data):
     """An uploaded file opens one commit as a pull request on fideus-labs/fidopt, under the reader's token:
     corrections/<dataset>/<case>/<timestamp>-<reader>/ holds correction.json and the correction. The corpus's pull requests that add a correction are listed with their status
@@ -647,7 +637,6 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     assert seen["named"] == ["corrected.json", "my_labels.nii.gz", "hidden"]  # never correction.json, no path, no hidden file
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_client_id(drawn_data):
     """Without the OAuth app's client id the case's form shows how to open the pull request on Hugging Face; with one,
     it asks for the sign-in first. Each says where the
@@ -668,14 +657,13 @@ def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_c
     assert not (WEB.parent / "proposals.py").exists()
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the bar")
 def test_the_top_bar_names_five_sections_and_the_documentation():
     """The bar is the simplest way in: Leaderboards, Datasets, Methods, Contribute, About, then the documentation.
     The plain pages' bar names the same six."""
     five = ["Leaderboards", "Datasets", "Methods", "Contribute", "About", "Docs"]
     data = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
     script = 'globalThis.document = {getElementById: () => ({textContent: process.argv[1]})};\n' + "".join(
-        (WEB / name).read_text() for name in ("model.js", "view.js")) + '\nconsole.log(JSON.stringify(["home", "submit"].map(topnav)));'
+        (WEB / name).read_text() for name in ("model.js", "view.js")) + '\nconsole.log(JSON.stringify(["home", "contribute"].map(topnav)));'
     drawn = subprocess.run(["node", "-e", script, "--", data], capture_output=True, text=True)
     assert drawn.returncode == 0, drawn.stderr
     for bar in json.loads(drawn.stdout):
@@ -687,7 +675,6 @@ def test_the_top_bar_names_five_sections_and_the_documentation():
     assert "#/submit" not in header and "Sign in" not in header and "docs.fidopt.io" not in header
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_every_page_draws_for_every_task(tmp_path, fidlab, drawn_data):
     content = json.loads(drawn_data)
     content["fidlab"] = site.fidlab()
@@ -704,7 +691,6 @@ def test_every_page_draws_for_every_task(tmp_path, fidlab, drawn_data):
     assert int(drawn.stdout) > len(content["datasets"]) + len(content["tracks"])
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsys):
     """A method's picture is its app's own, <app>/preview.webp in the app's repository: written beside the datasets'
     thumbnails, shown on the method's card and, on its page, beside the command that runs it. A method whose app carries
@@ -737,7 +723,6 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     assert "the pictures of the apps of me/Apps could not be read (ZeroDivisionError)" in capsys.readouterr().err
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path / "hub")
     monkeypatch.setattr(site, "fidlab", lambda: [])  # none of FidLab's: the hub is never read
@@ -804,7 +789,6 @@ def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
         site.vendor(tmp_path / "out")
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path)
     hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "", "version": "1", "paper": "", "licence": "MIT",
@@ -817,7 +801,6 @@ def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     assert "no test case of the corpus" in two and "b: saw" in two and "a: " not in two and "not declared" not in two
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypatch, tmp_path):
     """A card of the catalogue is a KonfAI app, a folder that holds its app.json: it takes its name and its presets
     there, the app as it is and each preset being what the benchmark runs; an app that runs only through its presets
@@ -849,7 +832,6 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
                                    " | Lung mask · fast | me--Apps--Lungs"), said.stderr
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_a_prompted_method_s_lines_are_on_its_page_and_its_dataset_s(drawn_data):
     """A method that runs only from prompts has its lines on each protocol's board of a dataset, and on its own page
     with its place there; the methods list counts it as ranked, and its page says no "No result yet"."""
@@ -919,7 +901,6 @@ console.log(JSON.stringify(said));
 """
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node runs the Worker")
 def test_the_worker_serves_markdown_to_a_reader_that_asks_and_html_to_the_others():
     """web/worker.mjs: a page's Markdown for Accept: text/markdown, its HTML otherwise, both saying they vary with
     Accept; an address that is no file gets 404.md or 404.html with the status 404; the assets' headers are kept."""
@@ -950,8 +931,8 @@ def test_the_worker_serves_markdown_to_a_reader_that_asks_and_html_to_the_others
         assert (status, kind, allow, json.loads(body)["code"]) == (405, problem, "GET, HEAD, OPTIONS", "method_not_allowed")
     assert said["OPTIONS /api/v1/index.json"][:4] == [204, None, "GET, HEAD, OPTIONS", "*"]
     # the catalogue (RFC 9727) at its well-known address, in its own media type
-    catalog = site.api.CATALOG
-    assert f"const CATALOG = '{catalog}';" in (WEB / "worker.mjs").read_text()  # the Worker's, and the Python's, one media type
+    catalog = 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'
+    assert f"const CATALOG = '{catalog}';" in (WEB / "worker.mjs").read_text()  # the Worker's media type
     link = '</.well-known/api-catalog>; rel="api-catalog"'  # RFC 9727, section 2: on HEAD, and on GET
     assert said["GET /.well-known/api-catalog"] == [200, catalog, None, "*", '{"linkset":[]}', link]
     assert said["HEAD /.well-known/api-catalog"][:2] == [200, catalog] and said["HEAD /.well-known/api-catalog"][5] == link
@@ -959,7 +940,6 @@ def test_the_worker_serves_markdown_to_a_reader_that_asks_and_html_to_the_others
     assert said["POST /.well-known/api-catalog"][:3] == [405, "application/problem+json", "GET, HEAD, OPTIONS"]
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(monkeypatch, tmp_path):
     """The home page names its publisher with a way to reach it, in JSON-LD and on the contact page; the privacy page
     says what is kept; llms.txt says when to reach for the site and how; every page, the home page and the missing one
@@ -985,7 +965,6 @@ def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(monkeyp
     assert '<link rel="alternate" type="text/markdown" href="index.md">' in (out / "datasets/index.html").read_text()
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_the_home_page_s_headings_go_down_one_level_at_a_time(monkeypatch, tmp_path):
     """One h1, the home page's title, and no heading more than one level below the one before it, the list a reader
     without scripts reads (noscript) included: an outline an agent can follow."""
@@ -999,7 +978,6 @@ def test_the_home_page_s_headings_go_down_one_level_at_a_time(monkeypatch, tmp_p
     assert all(b <= a + 1 for a, b in zip(levels, levels[1:])), levels
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the card")
 def test_the_home_window_s_challenge_is_a_heading_under_the_title(drawn_data, tmp_path):
     """The challenge the home page's window shows (glance) comes right after the page's h1: its title is an h2."""
     (tmp_path / "data.json").write_text(drawn_data)
@@ -1021,15 +999,11 @@ def _schema_of(spec: dict, path: str) -> dict:
     raise AssertionError(f"{path}: no operation of the description")
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node draws the pages")
 def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(monkeypatch, tmp_path):
     """api.py: each file under api/v1/ is what its operation in openapi.json says it returns (its JSON Schema); every
     operation has a unique operationId, a description, typed parameters and a response schema, and an error response;
     every dataset, method and leaderboard of the pages has its file; the catalogue (RFC 9727) names the description;
     _headers gives the catalogue its media type and lets any origin read the API; llms.txt and the pages lead to it."""
-    jsonschema = pytest.importorskip("jsonschema")
-    referencing = pytest.importorskip("referencing")
-    import referencing.jsonschema
     sample_hub(monkeypatch, tmp_path / "hub")
     monkeypatch.setattr(site, "fidlab", lambda: [])
     monkeypatch.setattr(site, "previews", lambda methods, out: {})
@@ -1079,13 +1053,10 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
     """A prompted method's lines are on the board of their protocol (a box, a click), apart from the dataset's
     leaderboard as on the pages, and among the method's results each with its protocol; the datasets it is ranked on
     count the leaderboards only, as the pages count them; every file is what the description says."""
-    jsonschema = pytest.importorskip("jsonschema")
-    import referencing
-    import referencing.jsonschema
     line = {"machine": "m", "cases": 2, "of": 2, "failed": 0, "date": "2026-12-17", "notes": [], "ci": {"dice": 0.01}}
     content = {"version": "0.1.0", "generated": "2026-12-18", "tracks": {},
                "datasets": {"Lesions": {"title": "Lesions", "task": "segmentation", "description": "d", "modalities": ["ct"], "spdx": "CC-BY-4.0",
-                                        "licence": "CC BY 4.0", "admitted": True, "cases": ["a", "b"], "notes": "", "origin": "https://example.org",
+                                        "licence": "CC BY 4.0", "admitted": True, "cases": ["a", "b"], "notes": [], "origin": ["https://example.org"],
                                         "board": [{**line, "method": "me/Apps:Seg", "dice": 0.8, "rank": 1.0, "places": [1, 1]}],
                                         "prompted": {"box": [{**line, "method": "me/Apps:Prompt", "dice": 0.9, "dice_first": 0.85, "rank": 1.0, "places": [1, 1]}],
                                                      "click": [{**line, "method": "me/Apps:Prompt", "dice": 0.7, "dice_auc": 0.6}]}}},
@@ -1105,7 +1076,6 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
         assert not errors, (path, errors[0].message)
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node runs the page's scripts")
 def test_a_method_s_page_says_how_many_times_faster_and_lighter_its_app_is_than_its_authors_code(drawn_data, tmp_path):
     """against_authors in an app.json: each measure's ratio, better or worse, a missing one left out, and nothing at all without it."""
     (tmp_path / "data.json").write_text(drawn_data)
