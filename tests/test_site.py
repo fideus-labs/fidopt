@@ -294,7 +294,8 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     ordered, said, table = (board.index(s) for s in ("Ordered by the mean of each method's ranks on TRE and SDlogJ: accuracy, and a smooth deformation.",
                                                        "<b>alpha</b> comes first, over 2 pairs: too few for the test to tell any two methods apart.", "<table"))
     content["datasets"]["SetA"]["board"].append(line("me/Reg@0a1b:New#one", 8.0))  # run at a revision of its repository: run all the same
-    assert "settings" not in value(json.dumps(content), 'notRunYet("SetA")')
+    waiting = value(json.dumps(content), 'notRunYet("SetA")')
+    assert ">me/Reg:New</a>." in waiting and "settings" not in waiting  # its other preset still is
     content["datasets"]["SetA"]["cases"] = [f"p{i}" for i in range(6)]  # enough for the test to tell two methods apart
     assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test cannot tell them apart." in value(json.dumps(content), 'answer(SETS.SetA.board, "SetA")')
     tie = board.index("1–2: the places a method could hold. The test does not tell it from the methods there.")
