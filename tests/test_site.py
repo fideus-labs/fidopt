@@ -14,7 +14,7 @@ import pytest
 import referencing.jsonschema
 
 from conftest import described, hub, sample_hub
-from fidopt import published, site
+from fidopt import published, site, tables
 from fidopt.corpus import slug
 from fidopt.site import SCRIPTS, WEB
 
@@ -351,6 +351,8 @@ def test_a_board_says_what_a_method_left_off_it_lacks(drawn_data):
     table = page.split("Structure by structure")[1]
     assert "liver" in table and "spleen" in table and "0.500" in table
     assert value(json.dumps(content), '["Seg", "Syn"].map(d => BROWSE.truth.of(d)[0]).concat(label("mae", "Syn"), shown("mae", 0.0312), shown("mae", 37.71))') == ["people", "image", "MAE HU", "0.031", "37.7"]
+    # an organ typed in the datasets' search finds the sets that hold it, not those named by it alone
+    assert value(json.dumps(content), '["Seg", "Syn"].map(d => /data-find="[^"]*\\bspleen\\b/.test(setCard(d)))') == [True, False]
     # the source as given is a floor, no rival: one method above it leads nobody, and it alone is no method
     said = 'answer([{method: "whole", rank: 1}, {method: "identity", rank: 2}], "Syn") + answer([{method: "identity", rank: 1}], "Syn")'
     only, none = value(json.dumps(content), said).split("</p>")[:2]
@@ -719,7 +721,7 @@ def test_a_line_s_structures_are_its_method_s_own_and_its_kept_images_are_listed
     rows = {"c1": {"per_structure": {"liver": [0.9, 2.0, 0.8], "spleen": [0.0, None, 0.0]}},
             "c2": {"per_structure": {"liver": [0.7, 4.0, 0.6], "kidney": [0.5, 9.0, 0.5]}},
             "c4": {"per_structure": {"liver": [0.8, 3.0, 0.7], "spleen": [0.0, None, 0.0]}, "spurious": ["spleen"]}, "c3": {"error": "out of memory"}}
-    assert site.by_structure(rows, {"liver", "spleen"}) == {"liver": [0.8, 3.0], "spleen": [0.0, None]}
+    assert tables.by_structure(rows, {"liver", "spleen"}) == {"liver": [0.8, 3.0], "spleen": [0.0, None]}
     files = {published.REPOS[next(iter(published.REPOS))]: ["m/me--A--R/Seg/c1/labels.ome.zarr/zarr.json", "m/me--A--R/Seg/c1/labels.ome.zarr/0/zarr.json", "m/seg.parquet"]}
     listed = lambda self, repository: types.SimpleNamespace(siblings=[types.SimpleNamespace(rfilename=f) for f in files.get(repository, [])])
     monkeypatch.setattr("huggingface_hub.HfApi.dataset_info", listed)

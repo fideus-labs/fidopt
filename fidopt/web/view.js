@@ -166,7 +166,7 @@ const runBox = (name, config, way = "terminal", over = false) => {
 };
 // What a dataset is, in a line: its cases, its modalities, its region.
 const kind = d => `${noun(d, SETS[d].cases.length)} · ${esc(SETS[d].modalities.map(m => MODALITY[m] ?? m).join(" – "))} · ${esc(SETS[d].anatomy)}`;
-const setCard = dataset => { const set = SETS[dataset]; return `<a class="shot" href="#/dataset/${esc(dataset)}" data-find="${esc(`${dataset} ${set.title} ${set.anatomy} ${set.modalities.join(" ")}`.toLowerCase())}">`
+const setCard = dataset => { const set = SETS[dataset]; return `<a class="shot" href="#/dataset/${esc(dataset)}" data-find="${esc(`${dataset} ${set.title} ${set.anatomy} ${set.modalities.join(" ")} ${structuresOf(dataset).join(" ")}`.toLowerCase())}">`
   + picture(dataset) + `<div><b>${esc(set.title)}</b><span>${kind(dataset)}</span>`
   + `<span class="tags">${tag(TASKS[set.task])}${apart(dataset)}</span><span>${grades(dataset)}</span></div></a>`; };
 

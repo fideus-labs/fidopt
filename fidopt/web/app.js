@@ -273,17 +273,19 @@ document.addEventListener("click", async event => {  // a command's Copy button
   catch { button.textContent = "Select and copy"; }
   setTimeout(() => { button.textContent = "Copy"; }, 1500);
 });
-// The search in the top bar: the methods, datasets and leaderboards whose name or title holds every word typed;
+// The search in the top bar: the methods, datasets and leaderboards whose name or title holds every word typed, then the
+// datasets whose structures do;
 // Enter opens the first, Escape clears.
 {
   const input = pick("search"), list = pick("search-list"), items = [
     ...KNOWN.map(k => ["Method", title(appAt(k)), k, `#/method/${k}`]),
-    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`]),
+    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`, structuresOf(k)]),
     ...Object.entries(TRACKS).map(([k, t]) => ["Leaderboard", t.title, k, trackLink(k)]),
-  ].map(([kind, text, key, href]) => ({kind, text, href, words: `${key} ${text}`.toLowerCase()}));
+  ].map(([kind, text, key, href, holds = []]) => ({kind, text, href, words: `${key} ${text}`.toLowerCase(), holds: holds.join(" ").toLowerCase()}));
   const show = () => {
     const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = words.length ? items.filter(x => words.every(w => x.words.includes(w))) : [];
+    const named = x => words.every(w => x.words.includes(w)), held = x => !named(x) && words.every(w => `${x.words} ${x.holds}`.includes(w));
+    const hits = words.length ? [...items.filter(named), ...items.filter(held)] : [];
     list.innerHTML = hits.slice(0, 8).map(x => `<a href="${esc(x.href)}"><span>${x.kind}</span>${esc(x.text)}</a>`).join("") + (hits.length > 8 ? `<p>The first 8 of ${hits.length}: add a word.</p>` : hits.length ? "" : `<p>Nothing by that name.</p>`);
     list.hidden = !words.length;
   };

@@ -50,7 +50,7 @@ What an app is given and what it returns, task by task, is `docs/contract.md`: r
    "Propose it". Keep the source files apart from `--out`. Pass `--support-file model.py=model.py`, not `--model-py`,
    which renames it `Model.py` while the config says `classpath: model:<Task>Net`. No `--checkpoint`: a wrapped app
    has no weights (`"models": []`).
-7. **Run it** on a real case:
+7. **Run it** on a real case, with the `konfai-apps` that `fidopt setup` names at its end (it installs the app's packages where it runs):
    `konfai-apps infer bundled/<App> -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0` (registration), or
    `konfai-apps infer bundled/<App> -i image.nii.gz -o out --gpu 0` (omit `--gpu` for a CPU tool); the result
    is `out/**/DisplacementField.mha`, `Segmentation.mha` or `Synthetic.mha`.

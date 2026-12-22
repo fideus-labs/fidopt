@@ -74,12 +74,15 @@ def notes(method: str, dataset: str) -> list[dict]:
             if n["dataset"] == dataset and n["method"] in (method, method.partition("#")[0])]
 
 
-def covered(method: str, dataset: str) -> set[str] | None:
+def covered(method: str, dataset: str, rows: dict[str, dict] | None = None) -> set[str] | None:
     """The dataset's structures a segmentation method writes, by its app.json's ``structures`` (names matched as in
-    scoring, merges included); None when it names none, or is no app (fields scored from elsewhere)."""
+    scoring, merges included), or, for maps computed elsewhere (fidopt score), those its ``rows`` found in one of them
+    at least; None when it names none."""
     from .run import described, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     from .structures import match
-    if not described(method) or not method_info(method).get("structures"):
+    if not described(method):
+        return {n for r in (rows or {}).values() for n in r.get("per_structure", {}) if n not in r["missing"]} or None
+    if not method_info(method).get("structures"):
         return None
     labels = {str(k): v for k, v in descriptor(dataset)["truth"]["labels"].items()}
     found = match(labels, dict(enumerate(method_info(method)["structures"], 1)))
@@ -98,6 +101,18 @@ def on_own(row: dict, own: set[str]) -> dict:
             "hd95": float(np.mean(produced)) if produced else None}
 
 
+def by_structure(rows: dict[str, dict], own: set[str]) -> dict[str, list]:
+    """{structure: [Dice, HD95]} of a segmentation's rows, of the structures its method writes (``own``): the mean over the
+    cases that hold it (None: no distance)."""
+    found: dict[str, list] = {}
+    for row in rows.values():
+        for name, values in row.get("per_structure", {}).items():
+            if name in own and name not in row.get("spurious", ()):  # drawn where the case has none: no score of that structure
+                found.setdefault(name, []).append(values)
+    mean = lambda values: round(sum(values) / len(values), 4) if values else None
+    return {name: [mean([v[k] for v in each if v[k] is not None]) for k in (0, 1)] for name, each in found.items()}
+
+
 def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | None = None, protocol: str | None = None) -> dict:
     """The board line of one method: means over the test cases (or ``cases``). A failed case counts as unregistered,
     or as an empty label map; no image stands in for a failed synthesis, nor for a failed registration whose
@@ -111,11 +126,11 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
     elif kind == "synthesis":  # the source as given is a reference, not what a failed synthesis scores
         zero = {}
     out = {"cases": sum(c in rows for c in cases) - sum(c not in zero for c in failed), "of": len(cases), "failed": len(failed)}
-    own = covered(method, dataset) if kind == "segmentation" and not protocol else None
+    own = covered(method, dataset, rows) if kind == "segmentation" and not protocol else None
     if own is not None:  # a method that writes part of the dataset's structures is scored on those, its coverage shown
         rows = {c: on_own(r, own) for c, r in rows.items()}
         named = set(descriptor(dataset)["truth"]["labels"].values())
-        out["coverage"] = [len(own), len(named)]
+        out["coverage"], out["structures"] = [len(own), len(named)], by_structure(rows, own)
         if own != named:
             out["_own"] = sorted(own)
     out["date"] = max((r.get("date", "") for r in rows.values()), default="")
@@ -304,13 +319,18 @@ def development_board(dataset: str, protocol: str | None = None) -> list[tuple[t
     return ranked(lines, descriptor(dataset).get("unranked", ()), task(descriptor(dataset)) == "synthesis")
 
 
-def show(dataset: str, dev: bool = False) -> None:
-    """The dataset's board, then the board of each protocol prompted methods were run under on it."""
+def show(dataset: str, dev: bool = False, structures: bool = False) -> None:
+    """The dataset's board, a segmentation's with the Dice of its ``structures`` one by one, then the board of each
+    protocol prompted methods were run under on it."""
     from .prompted import PROTOCOLS
     for protocol in (None, *PROTOCOLS):
         lines = development_board(dataset, protocol) if dev else board(dataset, protocol)
         if lines or not protocol:
             _show(dataset, lines, dev, protocol)
+        if structures and (drawn := [(key[0], v["structures"]) for key, v in lines if v.get("structures")]):
+            print("\n  Dice of each structure, a column a line above, in their order")
+            for name in dict.fromkeys(n for _, each in drawn for n in each):
+                print(f"  {name:28s}" + "".join(f"{each[name][0]:9.3f}" if name in each else f"{'':>9s}" for _, each in drawn))
 
 
 def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
@@ -349,6 +369,8 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     if any(v.get("tied") for _, v in lines):
         print("  =: not told apart from the line above")
     for (method, _), v in lines:
+        if v.get("coverage", [0, 0])[0] < v.get("coverage", [0, 0])[1]:
+            print(f"  {method}: scored on the {v['coverage'][0]} of {v['coverage'][1]} structures it writes (--structures: one by one)")
         if v.get("changed"):
             print(f"  {method}: its app is not the one these rows are of: run it again")
     if any(v.get("below_zero") for _, v in lines):

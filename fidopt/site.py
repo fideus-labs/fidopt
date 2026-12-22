@@ -158,18 +158,6 @@ def fidlab() -> list:
     return sorted(found, key=lambda e: e["published"] or "", reverse=True)  # null in a report built locally
 
 
-def by_structure(rows: dict[str, dict], own: set[str]) -> dict[str, list]:
-    """{structure: [Dice, HD95]} of a segmentation's rows, of the structures its method writes (``own``): the mean over the
-    cases that hold it (None: no distance)."""
-    found: dict[str, list] = {}
-    for row in rows.values():
-        for name, values in row.get("per_structure", {}).items():
-            if name in own and name not in row.get("spurious", ()):  # drawn where the case has none: no score of that structure
-                found.setdefault(name, []).append(values)
-    mean = lambda values: round(sum(values) / len(values), 4) if values else None
-    return {name: [mean([v[k] for v in each if v[k] is not None]) for k in (0, 1)] for name, each in found.items()}
-
-
 def data() -> dict:
     sets = {}
     shown, seen = methods(), published.images()
@@ -191,8 +179,6 @@ def data() -> dict:
             if all("error" in row for row in rows.values()):  # failed on every case it ran: it says nothing, and is not shown
                 continue
             entry = shown_line((method, machine), line, rows, name, name, ROW)
-            if own is not None:  # each structure's Dice and HD95, their means over the cases that have it
-                entry["structures"] = by_structure(rows, own)
             if "official" in info:
                 entry["official"] = tables.official(name, rows)
             board.append(entry)

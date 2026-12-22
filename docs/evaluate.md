@@ -7,7 +7,7 @@
 
 Put one result per case in a folder, named `<case>.nii.gz` (a case `<pair>/<side>` as `<pair>__<side>`): for
 registration a field, as [the run contract](contract.md) describes it; for segmentation a label map in the dataset's
-label ids (`truth.labels` of its descriptor); for synthesis the synthetic image, in the target modality's units. A
+label ids (`truth.labels` of its descriptor), scored on the structures the maps hold; for synthesis the synthetic image, in the target modality's units. A
 label map and a synthetic image are on the case image's grid.
 
 A case's images are OME-Zarr stores; `fidopt.store.read` gives one as a SimpleITK image, its grid with it. A zero field

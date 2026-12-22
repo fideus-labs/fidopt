@@ -187,7 +187,8 @@ def check_segmentation_on(method: str, case: Case, gpu: str = "cpu") -> bool:
             return False
         row = evaluation.evaluate_segmentation(case.dataset, {case: Path(tmp) / "out" / "SEG.nii.gz"}, gpu)[0][case.name]
     print(f"{method} on {case.dataset}/{case.name}: {row['structures']} of {row['of']} structures, Dice "
-          + ", ".join(f"{n} {v[0]:.3f}" for n, v in row["per_structure"].items()) + (f"; missing {row['missing']}" if row["missing"] else ""))
+          + ", ".join(f"{n} {v[0]:.3f}" for n, v in row["per_structure"].items() if n not in row["missing"])
+          + (f"; not written: {', '.join(row['missing'])}" if row["missing"] else ""))
     found = [n for n in row["per_structure"] if n not in row["missing"] and n not in row["spurious"]]  # of the truth's
     passed = row["structures"] > 0 and all(row["per_structure"][n][0] > 0 for n in found)
     print("OK" if passed else "FAILED")

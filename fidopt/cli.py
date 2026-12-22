@@ -163,6 +163,7 @@ def arguments() -> argparse.ArgumentParser:
 
     p = commands.add_parser("datasets", help="List the datasets: task, region and modalities, test and development cases, licence, title.")
     p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets of this task")
+    p.add_argument("--structure", metavar="NAME", help="only the datasets whose labels hold this structure: spleen, left kidney")
     p.add_argument("--json", action="store_true", help="every field of the list as JSON, for an agent to read")
 
     sampling = argparse.ArgumentParser(add_help=False)  # more development cases, or the cases to train on: get and build
@@ -256,6 +257,7 @@ def arguments() -> argparse.ArgumentParser:
                    help="Learn2Reg tasks: check the zero field against the organisers' zero-displacement submission")
     p.add_argument("--json", action="store_true", help="the boards as JSON, for an agent to read")
     p.add_argument("--dev", action="store_true", help="the boards of the development cases (fidopt run --dev) instead")
+    p.add_argument("--structures", action="store_true", help="a segmentation's Dice on each structure too, under its board")
 
     p = commands.add_parser("publish", help="A maintainer: send this machine's rows to the results repositories on Hugging Face.")
     p.add_argument("--drop", action="store_true", help="remove the local files of the rows once the hub holds them")
@@ -296,15 +298,19 @@ def main() -> None:
         Path(os.environ["FIDOPT_WORK"]).mkdir(parents=True, exist_ok=True)
     if a.command == "datasets":
         from .corpus import descriptor, task
+        from .structures import match
+        labels = lambda info: found if isinstance(found := info.get("truth", {}).get("labels"), dict) else {}
         listed = [{"name": name, "task": task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
                    "modalities": info.get("modalities"), "dimension": info.get("dimension", 3),
                    "cases": len(info.get("cases", [])), "development": len(info.get("development", [])),
-                   "spdx": info.get("spdx"), "use": info.get("use"), "tracks": info.get("tracks", [])}
-                  for name in datasets() if a.task in (None, task(info := descriptor(name)))]
+                   "spdx": info.get("spdx"), "use": info.get("use"), "tracks": info.get("tracks", []),
+                   "structures": list(labels(info).values())}
+                  for name in datasets() if a.task in (None, task(info := descriptor(name)))
+                  and (not a.structure or any(match(labels(info), {1: a.structure}).values()))]
         if a.json:
             print(json.dumps(listed))
         if not listed:
-            sys.exit(1)  # which repository could not be read is said above
+            sys.exit(f"no dataset holds {a.structure}" if a.structure else 1)  # which repository could not be read is said above
         kind = lambda d: f"{d['anatomy'] or ''}, {' + '.join(dict.fromkeys(d['modalities'] or ()))}"
         w, wk, ws = (max([0, *(len(said(d) or "") for d in listed)]) + 2 for said in (lambda d: d["name"], kind, lambda d: d["spdx"]))
         for d in [] if a.json else listed:
@@ -417,7 +423,7 @@ def main() -> None:
                                                 for (method, machine), line in tables.development_board(name)]
                                          for name in names})))
             for name in [] if a.json else names:
-                tables.show(name, dev=True)
+                tables.show(name, dev=True, structures=a.structures)
             return
         from .published import kept_apart
         if kept_apart():  # said, or a board without its published lines passes for the benchmark's
@@ -448,7 +454,7 @@ def main() -> None:
         elif a.track:
             tables.show_track(a.track, a.research)
         for name in [] if a.track or a.json else names:
-            tables.show(name)
+            tables.show(name, structures=a.structures)
         from .published import UNREAD
         sys.exit(1 if UNREAD else 0)  # a board without its published lines must not pass for whole
     elif a.command == "publish":

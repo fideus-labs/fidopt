@@ -28,8 +28,8 @@ without an app, see [Evaluate your method](evaluate.md).
 | `baselines.py` | for an app that calls a tool: the helpers those apps share, copied as they are from the templates, never edited |
 | `Prediction.yml` | KonfAI's prediction config: the model, the steps before and after it, the method's settings |
 | `app.json` | what the app is and how to cite it; a segmentation's `terminology` names its labels |
-| `requirements.txt` | the packages it needs, pinned: konfai-apps installs them on first use into the apps' environment (`fidopt setup`), never into fidopt's own |
-| `preview.webp` | its picture, a real result on a transparent ground, as the published apps' are (`ANTs_SyN/preview.webp` in fidopt-registration), with `preview_input.webp` for a registration or a synthesis: the method's card and page show it |
+| `requirements.txt` | the packages it needs, pinned: konfai-apps installs them on first use into the environment they run in: the apps' own, with `fidopt run` and with the `konfai-apps` that `fidopt setup` names at its end |
+| `preview.webp` | its picture, a real result on a transparent ground, as the published apps' are (`ANTs_SyN/preview.webp` in fidopt-registration), with `preview_input.webp` for a registration or a synthesis, 800 pixels high, put in the bundled folder by hand: the method's card and page show it |
 
 The templates of an app that calls a tool are in the repository, under
 [skills/wrap-method/templates](https://github.com/fideus-labs/fidopt/tree/main/skills/wrap-method/templates), a folder a
@@ -37,7 +37,7 @@ task, with `baselines.py` and `requirements.txt` beside them. The published apps
 [fidopt-registration](https://huggingface.co/fideus-labs/fidopt-registration) (`ANTs_SyN` runs release binaries
 fetched by hash, `NiftyReg` builds with cmake, `Deeds` with make, `Demons` imports a Python package, `UniGradICON`
 runs the authors' command, `BrainMorph` builds its own torch environment with uv),
-[fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation),
+[fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation) (`MONAI_WholeBody` is a port of a MONAI bundle),
 [fidopt-synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis), and Valentin Boussot's own apps
 ([VBoussot/ImpactSeg](https://huggingface.co/VBoussot/ImpactSeg), `VBoussot/TotalSegmentator-KonfAI`,
 `VBoussot/ImpactSynth`: the same `app.json` and output conventions).
@@ -151,6 +151,7 @@ fidopt table <dataset>
 
 `fidopt check` ends with one verdict: OK (exit 0); UNDECIDED (exit 1: the field moved too little to tell its
 convention, check it `--on` a real case); FAILED (exit 1: a wrong reading fits better, or no result). Only OK passes.
+It says the result is read right, not that a port gives its authors' result: `konfai-apps compare` holds one to the other.
 [The run contract](contract.md) says how each check decides, task by task. `konfai-apps show <app>` lists the
 settings `--set` takes, with their defaults.
 
@@ -176,7 +177,7 @@ konfai-apps check bundled/MyMethod
 hf auth login
 # the list of the methods looked at: add the method's row when it has none
 hf download fideus-labs/fidopt-registration methods/screening.json --local-dir bundled
-hf upload fideus-labs/fidopt-registration bundled . --create-pr --commit-message "Add MyMethod"
+hf upload fideus-labs/fidopt-registration bundled . --exclude "**/__pycache__/*" --create-pr --commit-message "Add MyMethod"
 ```
 
 The description of the pull request gives how the app compares with the authors' code, and where you looked for the

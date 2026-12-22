@@ -146,7 +146,7 @@ def setup() -> None:
         if subprocess.run([*pip, *arguments]).returncode:
             raise SystemExit(f"fidopt setup stopped: pip could not install {' '.join(arguments)}" + (
                 "; TORCH_INDEX names another index of torch" if "torchvision" in arguments else ""))
-    print("installed: check an app with 'fidopt check <repository>:<App>'")
+    print(f"installed: check an app with 'fidopt check <repository>:<App>'; run one by hand with {home / 'bin' / 'konfai-apps'}")
 
 
 def split(method: str) -> tuple[str, str, str]:
@@ -833,7 +833,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     scored, record = task.evaluate(dataset, outputs, gpu) if outputs else ({}, "")
     truth_version = truth.current(descriptor(dataset))  # the truth these rows are scored against (truth.py)
     from .tables import covered, on_own  # not at the top: tables reads run's
-    own = covered(method, dataset) if task_of(descriptor(dataset)) == "segmentation" and not protocol and not source else None
+    own = covered(method, dataset, scored) if task_of(descriptor(dataset)) == "segmentation" and not protocol else None
     for case in pending:
         row = {"case": case.name, **costs[case.name], **scored.get(case.name, {}), **({"built": now[case.name]} if now[case.name] else {}), **configuration}
         row.update(**defined, **({"truth": truth_version} if truth_version else {}),

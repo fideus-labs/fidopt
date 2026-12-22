@@ -1215,6 +1215,26 @@ def test_a_method_writing_part_of_the_structures_is_scored_on_those_its_coverage
     part, whole = tables.line("x", "part", rows), tables.line("x", "all", rows)
     assert part["coverage"] == [2, 3] and abs(part["dice"] - (0.8 + 0.4) / 2) < 1e-9  # spleen missed on b: 0, stomach left out
     assert "coverage" not in whole and abs(whole["dice"] - (1.6 / 3 + 0.8 / 3) / 2) < 1e-9
+    assert part["structures"] == {"spleen": [0.45, 2.0], "liver": [0.75, 3.5]}
+    # maps computed elsewhere (fidopt score) name no structure: those one of them holds are theirs
+    maps = tables.line("x", "maps", {c: {**r, "missing": [n for n, v in r["per_structure"].items() if v[1] is None]} for c, r in rows.items()})
+    assert maps["coverage"] == [2, 3] and maps["dice"] == part["dice"] and maps["_own"] == part["_own"]
+
+
+def test_the_datasets_of_a_structure_are_found_by_its_names(monkeypatch, tmp_path, capsys):
+    """``fidopt datasets --structure``: by any name the vocabulary knows it by; one nobody holds says so."""
+    from fidopt import cli
+    of = lambda task, truth: {"task": task, "cases": ["a"], "truth": truth}
+    hub(monkeypatch, tmp_path, {"Belly": of("segmentation", {"labels": {"1": "spleen", "2": "kidney_left"}}), "Skin": of("segmentation", {"labels": {"1": "lesion"}}),
+                                "Pairs": of("registration", {"landmarks": "points"})})
+    for name in ("Left Kidney", "spleen"):
+        monkeypatch.setattr(sys, "argv", ["fidopt", "datasets", "--structure", name, "--json"])
+        cli.main()
+        assert [(d["name"], d["structures"]) for d in json.loads(capsys.readouterr().out)] == [("Belly", ["spleen", "kidney_left"])]
+    monkeypatch.setattr(sys, "argv", ["fidopt", "datasets", "--structure", "tail"])
+    with pytest.raises(SystemExit, match="no dataset holds tail"):
+        cli.main()
+
 
 def test_the_ranking_is_the_mean_rank_over_the_shared_metrics():
     lines = {("a", "m"): {"cases": 2, "of": 2, "dice": 0.8, "sdlogj": 0.3}, ("b", "m"): {"cases": 2, "of": 2, "dice": 0.7, "sdlogj": 0.1},

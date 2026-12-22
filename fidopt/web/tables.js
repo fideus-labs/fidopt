@@ -249,7 +249,7 @@ function resultsTable(name) {
       + `<p class="small">${legend(set.board)}</p>`) : "")
     + (tuned.length ? `<h3 style="margin-top:8px">With the settings of the challenge</h3><p class="small">Settings the challenge or the authors chose for this task: shown, not ranked.</p>${table(tuned, false)}` : "")
     + (rest.length ? `<details class="more"><summary>${rest.length} result${rest.length > 1 ? "s" : ""} not ranked</summary>`
-      + list(rest.map(l => `<b>${esc(title(l.method, name))}</b> <span class="small">${esc(why(name, l))}</span>`)) + `${table(rest, true)}</details>` : "");
+      + list([...new Set(rest.map(l => `<b>${esc(title(l.method, name))}</b> <span class="small">${esc(why(name, l))}</span>`))]) + `${table(rest, true)}</details>` : "");
 }
 
 // A board of segmentation from prompts: the methods given the same box or click on each lesion, then corrective

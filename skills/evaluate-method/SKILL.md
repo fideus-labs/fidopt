@@ -33,6 +33,8 @@ export FIDOPT_DATA=/path/to/corpus FIDOPT_WORK=/path/to/scratch
 ```bash
 # name, task, region and modalities, test and development cases, licence, title
 fidopt datasets --task segmentation
+# those whose labels hold a structure
+fidopt datasets --task segmentation --structure spleen
 # the same, with the dimension, the use and the tracks
 fidopt datasets --json
 # the tracks (groups of datasets), then where the baselines stand on one
@@ -42,7 +44,9 @@ fidopt table --track <track> --json
 
 The dataset's `dataset.json` holds the rest (`<name>/dataset.json` on `fideus-labs/fidopt`, or
 `fideus-labs/fidopt-restrictive` for a non-commercial one): where the data comes from (`origin`, `access`), its truth,
-its licence. A method never runs on a dataset its weights saw (`trained_on` in its `app.json`).
+its licence. A method never runs on a dataset its weights saw (`trained_on` in its `app.json`). A segmentation that writes
+some of a dataset's structures is scored on those, and ranked only among lines scored on the same ones: elsewhere it is
+shown under the ranking, structure by structure beside the others ([the protocol](https://docs.fidopt.io/protocol.html), "Rank").
 
 ## 2. Build the development cases, and the cases to train on
 
@@ -93,7 +97,8 @@ fidopt check <method>
 fidopt check <method> --on <dataset> <case>
 ```
 
-Only OK passes ([Add a method](https://docs.fidopt.io/add-method.html), "Check and run").
+Only OK passes ([Add a method](https://docs.fidopt.io/add-method.html), "Check and run"). It says the result is read right,
+not that a port gives its authors' result: `konfai-apps compare` holds one to the other.
 
 ## 4. Iterate on the development cases
 
@@ -108,6 +113,8 @@ fidopt run <method> <dataset> --dev --set iterations=50
 fidopt score <name> <dataset> --outputs DIR --dev
 # the development board: every method and preset run here
 fidopt table <dataset> --dev --json
+# a segmentation's Dice on each structure, line by line
+fidopt table <dataset> --dev --structures
 ```
 
 Each `--dev` run runs its cases again, so a changed method is scored as it is now; `fidopt run --help` says where the

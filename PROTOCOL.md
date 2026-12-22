@@ -250,7 +250,8 @@ labels and their names; the two meet through `fidopt/structures.json` (one name 
 KonfAI's criteria as for registration. A structure the case's ground truth holds and the method
 does not produce scores a Dice of 0 and no distance; one the ground truth lacks is left out of the case's mean, unless the
 method writes it there, a false positive that scores 0 (Metrics Reloaded's rule). A method is scored on the
-structures it writes, as its `app.json` names them (`terminology`): the dataset's structures it never writes (a
+structures it writes, as its `app.json` names them (`terminology`), or, for maps computed elsewhere, those one of them holds
+at least: the dataset's structures it never writes (a
 sub-task that writes the glands of a head and neck set, not its 24 other structures) are left out of its score, not
 counted at 0, and its line says its coverage, how many of the dataset's structures it writes. The line's Dice is the
 mean over the structures so scored, and the line says how many of the ground truth's structures the method produced. Its

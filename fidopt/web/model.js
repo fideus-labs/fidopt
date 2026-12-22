@@ -117,6 +117,8 @@ const MODALITY = {us: "US", mr: "MR", pet: "PET", cbct: "CBCT", ct: "CT", microc
 // the words of an anatomy that place it in each region
 const REGION = {head: /^head|brain|cortex|tongue|eye|orbit/, thorax: /thorax|lung|heart|breast|whole body/, abdomen: /abdomen|liver|colon|whole body/,
                 pelvis: /pelvis|prostate|whole body/, spine: /spine/, limbs: /limbs|knee|hand/, cell: /^cell/};
+// The structures a dataset's labels name, in words: "kidney left".
+const structuresOf = d => typeof SETS[d].truth?.labels === "object" ? Object.values(SETS[d].truth.labels).map(n => n.replaceAll("_", " ")) : [];
 // The grades of what a board ranks: its labels and landmarks, not the other label sets it only shows.
 const rankedGrades = d => ["labels", "landmarks", "target"].map(k => SETS[d].truth.quality?.[k]).filter(Boolean);
 // Do its terms let anyone use it, whatever the use (its corpus repository follows).
