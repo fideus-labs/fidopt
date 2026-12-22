@@ -260,7 +260,9 @@ def method_info(method: str) -> dict:
     if not (path := _manifest(method)):
         import difflib
         app = method.rpartition(":")[2].lower()  # a bare app name (Demons) finds its repository's
-        near = [m for m in methods() if m.rpartition(":")[2].lower() == app] or difflib.get_close_matches(method, methods(), 5, 0.5)
+        apps = {m.rpartition(":")[2].lower(): m for m in methods()}
+        near = ([m for m in methods() if m.rpartition(":")[2].lower() == app] or difflib.get_close_matches(method, methods(), 5, 0.5)
+                or [apps[name] for name in difflib.get_close_matches(app, apps, 5)])  # the app's name alone, whatever the repository typed
         if (path := os.environ.get("FIDOPT_APPS")) and (typed := method.rpartition(":")[0]):  # an app of that folder, under the name typed
             mine = {p.parent.name for p in Path(path).glob("*/app.json")}
             near = [f"{typed}:{entry}" if (entry := m.rpartition(":")[2]) in mine else m for m in near]
@@ -814,11 +816,11 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         log = kept / f"{case.slug}.log"
         if "error" in cost and log.exists():  # a failure is what has to be read
             (scratch / "fidopt-logs").mkdir(exist_ok=True)
-            log.replace(scratch / "fidopt-logs" / f"{slug(method)}__{dataset}__{case.slug}.log")
+            log = log.replace(scratch / "fidopt-logs" / f"{slug(method)}__{dataset}__{case.slug}.log")
         (work / "cost.json").write_text(json.dumps({**cost, "_built": now[case.name], "_defined": defined}))
         costs[case.name] = cost
         if through and not source:  # a run of an hour says where it is
-            print(f"{number}/{len(pending)} {case.name}: " + (f"FAILED {cost['error']}" if "error" in cost else f"{cost.get('seconds', 0):.0f} s"), flush=True)
+            print(f"{number}/{len(pending)} {case.name}: " + (f"FAILED {cost['error']}" + (f" (its log: {log})" if log.exists() else "") if "error" in cost else f"{cost.get('seconds', 0):.0f} s"), flush=True)
         errors = [c.get("error") for c in costs.values()]
         refused = errors[0] and "--set" in errors[0]  # konfai-apps refuses a setting the app does not have: on every case
         if again and not source and (refused or (len(errors) == 3 and None not in errors and len(set(errors)) == 1)):

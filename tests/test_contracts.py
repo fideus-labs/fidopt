@@ -369,6 +369,11 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         stale.mkdir(parents=True)
         (stale / "cost.json").write_text("{}")
         sitk.WriteImage(constant(fixed, (9.0, 0.0, 0.0)), str(stale / "DVF.nii.gz"))
+        with monkeypatch.context() as patched:  # refused before "no registration" is scored for it
+            patched.setattr(run, "refusal", lambda method, dataset: "its images are 2D")
+            patched.setattr(cli, "on_development", lambda *given: pytest.fail("the cases were prepared first"))
+            with pytest.raises(SystemExit, match="does not apply to Reg: its images are 2D"):
+                cli.main()
         cli.main()  # the method may have changed: its development cases run again
         zero = {row["case"]: row["dice"] for row in rows}
         assert {row["case"]: row["dice"] for row in json.loads(own.read_text())} == zero

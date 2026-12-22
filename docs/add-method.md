@@ -34,7 +34,8 @@ without an app, see [Evaluate your method](evaluate.md).
 ## The order
 
 1. **Port it to KonfAI.** The network, its weights and every step before and after it become a KonfAI app. A tool that
-   cannot be ported (a compiled program, a pipeline of several packages) becomes an app that calls it.
+   cannot be ported (a compiled program, a pipeline of several packages) becomes an app that calls it, and so does a
+   method in Python that has no network (`Demons`).
 2. **Check that the app gives the authors' results** (for a method of your own, your code's), as [the protocol](protocol.md) asks (section 4): `konfai-apps
    compare` holds it to the authors' own code on the same cases (the `add-method` skill, step 5, says how). The
    numbers go in the pull request.
@@ -51,7 +52,7 @@ without an app, see [Evaluate your method](evaluate.md).
 | `Prediction.yml` | KonfAI's prediction config: the model, the steps before and after it, the method's settings |
 | `app.json` | what the app is and how to cite it; a segmentation's `terminology` names its labels |
 | `requirements.txt` | the packages it needs, pinned: konfai-apps installs them on first use into the environment they run in: the apps' own, with `fidopt run` and with the `konfai-apps` that `fidopt setup` names at its end |
-| `preview.webp` | its picture, a real result on a transparent ground, as the published apps' are (`ANTs_SyN/preview.webp` in fidopt-registration), with `preview_input.webp` for a registration or a synthesis, 800 pixels high, put in the bundled folder by hand: the method's card and page show it |
+| `preview.webp` | optional, its picture: a real result on a transparent ground, as the published apps' are (`ANTs_SyN/preview.webp` in fidopt-registration), with `preview_input.webp` for a registration or a synthesis, 800 pixels high, put in the bundled folder by hand: the method's card and page show it |
 
 The templates of an app that calls a tool are in the repository, under
 [skills/wrap-method/templates](https://github.com/fideus-labs/fidopt/tree/main/skills/wrap-method/templates), a folder a
@@ -174,7 +175,8 @@ fidopt table <dataset>
 convention, check it `--on` a real case); FAILED (exit 1: a wrong reading fits better, or no result). Only OK passes.
 It says the result is read right, not that a port gives its authors' result: `konfai-apps compare` holds one to the other.
 [The run contract](contract.md) says how each check decides, task by task. `konfai-apps show <app>` lists the
-settings `--set` takes, with their defaults.
+settings `--set` takes, with their defaults; for an app of `FIDOPT_APPS`, give it the app's folder. When a case fails, the run
+names its log.
 
 Any KonfAI app of the task runs this way, by its name. In the name of a folder or of a page, the `/`, `:` and `#` of
 a method's name are written `--`.
@@ -187,7 +189,8 @@ scratch folder written `$WORK`, the one a synthesis's real organs are staged in 
 
 A method is proposed as a pull request on the apps repository of its task on Hugging Face
 (`fideus-labs/fidopt-registration`, `fidopt-segmentation` or `fidopt-synthesis`), never on this repository. It takes a
-free Hugging Face account:
+free Hugging Face account. `konfai-apps` is the one `fidopt setup` names at its end: another installs the app's
+packages beside it, in fidopt's own environment when it is fidopt's.
 
 ```bash
 # the app as one folder: one --support-file for each Python file it imports (baselines.py when it calls a tool),
@@ -196,7 +199,8 @@ konfai-apps bundle MyMethod --out bundled --app-json app.json --config Predictio
   --support-root . --support-file model.py=model.py --support-file baselines.py=baselines.py
 konfai-apps check bundled/MyMethod
 hf auth login
-# the list of the methods looked at: add the method's row when it has none
+# the list of the published methods looked at: add its row, with the keys of the others, when it has none
+# (a method of your own, not published yet, needs none: skip this line)
 hf download fideus-labs/fidopt-registration methods/screening.json --local-dir bundled
 hf upload fideus-labs/fidopt-registration bundled . --exclude "**/__pycache__/*" --create-pr --commit-message "Add MyMethod"
 ```

@@ -157,11 +157,16 @@ def arguments() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="fidopt", description=__doc__)
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
+
+    def add(name: str, help: str, **given) -> argparse.ArgumentParser:
+        """A command, which says what it does in its own --help too."""
+        return commands.add_parser(name, help=help, description=help, **given)
+
     DATASET = {"type": dataset_name, "metavar": "DATASET", "help": "a dataset, by its name (fidopt datasets lists them)"}
     ON_GPU = {"default": GPU, "type": gpu_name, "help": "the GPU the method may use, or cpu (default: 0, or cpu when "
               "CUDA_VISIBLE_DEVICES is empty); an app whose app.json says \"device\": \"cpu\" runs on the CPU"}
 
-    p = commands.add_parser("datasets", help="List the datasets: task, region and modalities, test and development cases, licence, title.")
+    p = add("datasets", help="List the datasets: task, region and modalities, test and development cases, licence, title.")
     p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets of this task")
     p.add_argument("--structure", metavar="NAME", help="only the datasets whose labels hold this structure: spleen, left kidney")
     p.add_argument("--json", action="store_true", help="every field of the list as JSON, for an agent to read")
@@ -177,20 +182,20 @@ def arguments() -> argparse.ArgumentParser:
                           help="with --count or --train: leave out the cases that share a subject with a test case, which are "
                                "otherwise given with a warning (the descriptor's shared_subjects)")
 
-    p = commands.add_parser("get", help="Bring a dataset's development cases into $FIDOPT_DATA/DATASET/development, as the corpus "
+    p = add("get", help="Bring a dataset's development cases into $FIDOPT_DATA/DATASET/development, as the corpus "
                                         "repository keeps them built (or built here from the provider's data); with --test its test "
                                         "cases, downloaded, never built; with --count or --train, cases built here.", parents=[sampling])
     p.add_argument("dataset", **DATASET)
     p.add_argument("--test", action="store_true", help="the test cases instead, as the corpus repository keeps them built")
 
-    p = commands.add_parser("build", help="Build a dataset's cases of the corpus from a prepared folder.", parents=[sampling])
+    p = add("build", help="Build a dataset's cases of the corpus from a prepared folder.", parents=[sampling])
     p.add_argument("dataset", **DATASET)
     p.add_argument("--from", dest="source", type=existing, required=True, help="the folder that holds one folder per case")
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
     p.add_argument("--record", action="store_true", help="write the dataset's checksums into the repository")
     p.add_argument("--dev", action="store_true", help="the dataset's development cases instead, into DATASET/development")
 
-    p = commands.add_parser("draw", help="Draw a dataset's test cases with its descriptor's seed, and write them into it.")
+    p = add("draw", help="Draw a dataset's test cases with its descriptor's seed, and write them into it.")
     p.add_argument("dataset", **DATASET)
     p.add_argument("--from", dest="source", type=existing, required=True, help="the folder that holds one folder per case")
     p.add_argument("--development", type=int, metavar="N",
@@ -198,19 +203,19 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--avoid", type=existing, metavar="FILE",
                    help="with --development: cases that may not become development, one a line (a test patient's other scans)")
 
-    p = commands.add_parser("truth", help="Add a version to a dataset's truth, as the corpus publishes a new state of it (a UUIDv7).")
+    p = add("truth", help="Add a version to a dataset's truth, as the corpus publishes a new state of it (a UUIDv7).")
     p.add_argument("dataset", **DATASET)
     p.add_argument("--what", required=True, help="what changed: the provider's release, a seed, the corrections it takes")
     p.add_argument("--correction", action="append", default=[], metavar="URL", help="a correction pull request it takes (repeatable)")
-    p = commands.add_parser("lint", help="Check what a dataset's folder, the methods and the notes on results must hold.")
+    p = add("lint", help="Check what a dataset's folder, the methods and the notes on results must hold.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset, then every method and note")
     p.add_argument("--fix", action="store_true", help="write each dataset's LICENSE.md from its descriptor first")
 
-    p = commands.add_parser("verify", help="Check the corpus against the repository's checksums.")
+    p = add("verify", help="Check the corpus against the repository's checksums.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset")
     p.add_argument("--dev", action="store_true", help="the development cases instead")
 
-    p = commands.add_parser("run", help="Run a method on a dataset's cases and score it.")
+    p = add("run", help="Run a method on a dataset's cases and score it.")
     p.add_argument("method", help="a KonfAI app, <repository>[@<revision>]:<App>[#<preset>], or identity")
     p.add_argument("dataset", **DATASET)
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
@@ -225,7 +230,7 @@ def arguments() -> argparse.ArgumentParser:
                    help="with --dev: a setting of the app, after those its app.json gives (repeatable); each set of "
                         "settings is a line of its own on the development board")
 
-    p = commands.add_parser("score", help="Score results computed elsewhere, one file a case: accuracy only, results/submitted/.")
+    p = add("score", help="Score results computed elsewhere, one file a case: accuracy only, results/submitted/.")
     p.add_argument("name", help="the name of the method on the boards")
     p.add_argument("dataset", **DATASET)
     p.add_argument("--outputs", dest="fields", type=existing, required=True,
@@ -239,16 +244,16 @@ def arguments() -> argparse.ArgumentParser:
     setup = ("Make the environment the methods run in, apart from fidopt's (fidopt/runners/venv): torch, KonfAI and konfai-apps, "
              "each method's own packages installed there on its first run. torch is the CPU build on a machine without an NVIDIA GPU. "
              "Run it again after upgrading fidopt.")
-    commands.add_parser("setup", help=setup, description=setup)
+    add("setup", help=setup)
 
-    p = commands.add_parser("check", help="Check a method: its licence, the training data it declares, its field convention on a synthetic pair, or its result on a case.")
+    p = add("check", help="Check a method: its licence, the training data it declares, its field convention on a synthetic pair, or its result on a case.")
     p.add_argument("method", help="a KonfAI app, <repository>[@<revision>]:<App>[#<preset>]")
     p.add_argument("--on", nargs=2, metavar=("DATASET", "CASE"),
                    help="on this case of the corpus: the real scorer under wrong readings of the field; a segmentation or "
                         "synthesis method is checked this way only")
     p.add_argument("--gpu", **ON_GPU)
 
-    p = commands.add_parser("table", help="Print the boards of these datasets from the results.")
+    p = add("table", help="Print the boards of these datasets from the results.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset that has results")
     p.add_argument("--track", nargs="?", const="", help="the board of this track instead; with no name, the tracks")
     p.add_argument("--research", action="store_true",
@@ -259,15 +264,15 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--dev", action="store_true", help="the boards of the development cases (fidopt run --dev) instead")
     p.add_argument("--structures", action="store_true", help="a segmentation's Dice on each structure too, under its board")
 
-    p = commands.add_parser("publish", help="A maintainer: send this machine's rows to the results repositories on Hugging Face.")
+    p = add("publish", help="A maintainer: send this machine's rows to the results repositories on Hugging Face.")
     p.add_argument("--drop", action="store_true", help="remove the local files of the rows once the hub holds them")
 
     site = ("Write the boards as a static site, from a clone of the repository (KonfAI Edge is not in the wheel): "
             "python -m fidopt site OUT there, then python -m http.server -d OUT; needs Node.js.")
-    p = commands.add_parser("site", help=site, description=site)
+    p = add("site", help=site)
     p.add_argument("out", type=Path, help="the folder to write index.html into")
 
-    p = commands.add_parser("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus repository of each licence.")
+    p = add("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus repository of each licence.")
     p.add_argument("pull_request", nargs="?", help="the address of one: what its label maps change of the reference, structure by structure")
 
     parser.commands = commands
@@ -369,7 +374,7 @@ def main() -> None:
         from .build import verify
         sys.exit(0 if all([verify(d, a.dev) for d in a.dataset or datasets()]) else 1)
     elif a.command == "run":
-        from .run import described, method_info, run, undeclared
+        from .run import described, method_info, refusal, run, undeclared
         method_info(a.method)  # an unknown app is said before anything runs, the zero field of --dev included
         if a.set:
             if not a.dev:
@@ -380,6 +385,8 @@ def main() -> None:
         if not a.dev and undeclared(a.method):
             raise SystemExit(f'{a.method} does not say what its weights saw: "trained_on" in its app.json names the datasets '
                              "(an empty list when none). Until it does, it runs on development cases only (--dev)")
+        if why := refusal(a.method, a.dataset):  # before the cases are asked for, and no registration scored on them
+            raise SystemExit(f"{a.method} does not apply to {a.dataset}: {why}")
         cases = on_development(a.dataset, a.case, a.gpu) if a.dev else a.case
         if not a.dev:
             from .corpus import warn_exposed
