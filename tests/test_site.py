@@ -265,6 +265,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     content["methods"]["alpha"] = {**METHOD, "title": "alpha", "by": None, "open": True, "presets": {}}
     content["known"]["alpha"] = {"app": "alpha", "runs": ["alpha"]}
     content["thumbs"] = ["SetA", "SetC"]
+    content["datasets"]["SetA"]["applicable"] = ["alpha", "me/Reg:New#one", "me/Reg:New#two"]
     pages = site.drawn(json.dumps(content), ["registration", "registration/two", "dataset/SetA", "method/alpha"])
     # a reader's own ranking of datasets together: the mean of the places, as tables.track, not of the boards' ranks
     assert value(json.dumps(content), 'leaderboard(["SetB", "SetC"]).map(l => [l.method, l.rank])') == [["pi", 1], ["rho", 2], ["sigma", 3]]
@@ -296,10 +297,15 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     # under it the places a tie leaves and one fold on how it is ranked
     board = one.split("<h2>Leaderboard</h2>")[1].split('<section id="cases">')[0]
     ordered, said, table = (board.index(s) for s in ("Ordered by the mean of each method's ranks on TRE and SDlogJ: accuracy, and a smooth deformation.",
-                                                       "<b>alpha</b> leads; <b>beta</b> is tied with it: the test cannot tell them apart.", "<table"))
+                                                       "<b>alpha</b> comes first, over 2 pairs: too few for the test to tell any two methods apart.", "<table"))
+    content["datasets"]["SetA"]["board"].append(line("me/Reg@0a1b:New#one", 8.0))  # run at a revision of its repository: run all the same
+    assert "settings" not in value(json.dumps(content), 'notRunYet("SetA")')
+    content["datasets"]["SetA"]["cases"] = [f"p{i}" for i in range(6)]  # enough for the test to tell two methods apart
+    assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test cannot tell them apart." in value(json.dumps(content), 'answer(SETS.SetA.board, "SetA")')
     tie = board.index("1–2: the places a method could hold. The test does not tell it from the methods there.")
     assert board.index("Checked against") < ordered < said < table < tie and "?research" not in board  # one dataset: the same lines on both boards
     assert board.count("<table") == 1 and 'class="sortable"' in board
+    assert re.search(r"Not run here yet: <a [^>]*>me/Reg:New</a> \(2 settings\)\.", board)
     assert board.count("<summary>How it is ranked</summary>") == 1
     assert '<img class="face" src="thumbs/SetA.webp"' in one and f'<div class="titled"><h1>SetA</h1>{unstarred.format("SetA")}' in one  # its star beside its title
     held = '<span class="pos p{}">{}</span><small class="ci" title="The test does not tell it from the methods in these places: it could hold any of them">{}</small>'
@@ -421,23 +427,28 @@ def test_the_home_window_shows_a_challenge_by_its_dataset(drawn_data):
     content["datasets"]["Shown"] = {**{k: v for k, v in base.items() if k not in ("official", "leaderboards", "unit", "unranked")}, "title": "Shown & told",
                                     "admitted": True, "previews": {}, "board": [line("alpha", 2.0, 1.0, [1, 1]), line("beta", 3.0, 2.0, [2, 2]), line("pi", 4.0, 3.0, [3, 3])]}
     home = site.drawn(json.dumps(content), ["home"])["home"]
-    assert '<span id="featured-name">fidopt · Shown &amp; told · official board</span>' in home
+    assert "<span id=\"featured-name\">fidopt's leaderboard · Shown &amp; told</span>" in home
     card = home.split('<div id="featured" data-dataset="Shown">')[1].split("</article>")[0]
     assert '<h2><a href="#/dataset/Shown">Shown &amp; told</a></h2>' in card and re.findall(r'<span class="who">([^<]+)</span>', card) == ["alpha", "beta", "pi"]
 
 
 def test_a_dataset_shows_its_challenges_own_leaderboards(drawn_data):
     """A dataset's page shows each leaderboard its challenge keeps, as read from it: its title, its own columns and
-    rows in its order, a linked cell kept a link, the day it was read and its source; none, and no such section."""
+    rows in its order, a linked cell kept a link, the day it was read and its source; then fidopt's lines with the
+    challenge's measures, then its paper's table, folded. None, and no such section."""
     content = json.loads(drawn_data)
     name = next(n for n, s in content["datasets"].items() if s["task"] == "registration")
-    assert "challenge's own results" not in site.drawn(drawn_data, [f"dataset/{name}"])[f"dataset/{name}"]
+    assert "The challenge's official leaderboard" not in site.drawn(drawn_data, [f"dataset/{name}"])[f"dataset/{name}"]
     board = {"title": "Phase <one>", "url": "https://x.grand-challenge.org/evaluation/one/leaderboard/", "fetched": "2026-12-20", "note": "Its own <note>.",
              "columns": ["#", "User", "TRE"], "rows": [["1", {"text": "ann", "url": "https://x.org/ann"}, "1.83"], ["2", "bob", "1.85"]]}
-    content["datasets"][name]["leaderboards"] = [board]
+    paper = {"title": "Its paper", "url": "https://x.org/paper", "on": "its test set", "columns": ["Method"], "rows": [["carl"]]}
+    content["datasets"][name].update(leaderboards=[paper, board], official={"board": "Its 2021 task"}, cases=content["datasets"][name]["cases"][:2], previews={},
+                                     board=[{**line("alpha", 2.0, 1, [1, 1]), "official": {"TRE": {"mean": 2, "std": 1}}}])
     page = site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"]
-    section = page.split("<h2>Phase &lt;one&gt;</h2>")[1].split("</section>")[0]
-    assert "Read on 2026-12-20. Its own &lt;note&gt;." in section and '<a href="https://x.org/ann" rel="noopener">ann</a>' in section
+    head = '<h2>Phase &lt;one&gt; <span class="dim">The challenge\'s official leaderboard.</span></h2>'
+    assert page.index(head) < page.index("scored as Its 2021 task scores") < page.index('<details class="more"><summary>Its paper</summary>') < page.index("carl")
+    section = page.split(head)[1].split("</section>")[0]
+    assert "2 entries, copied from its page on 2026-12-20." in section and "Its own &lt;note&gt;." in section and '<a href="https://x.org/ann" rel="noopener">ann</a>' in section
     assert re.findall(r"<th>([^<]+)</th>", section) == ["#", "User", "TRE"] and section.index("ann") < section.index("bob")
     assert f'<a href="{board["url"]}" rel="noopener">{board["url"]}</a>' in section
     del board["rows"]  # its rows come after the rest of the data: until then, no board

@@ -61,6 +61,12 @@ const why = (d, l) => { const other = SETS[d].board.find(o => o !== l && o.metho
   return cause(d, l) || (other?.rank != null ? "another run of it is ranked" : other && cause(d, other)) || "no score on the measure ranked"; };
 const notRanked = items => !items.length ? "" : fold(`${items.length} method${items.length > 1 ? "s" : ""} not ranked here`, list(items));
 
+// The methods that apply to a dataset and have no line on it, an app's settings under its one name.
+function notRunYet(name) {
+  const {board, applicable} = SETS[name], apps = Map.groupBy(applicable.filter(m => !board.some(l => l.method.replace(/@[^:]*:/, ":") === m)), base);
+  return !apps.size ? "" : `<p class="small">Not run here yet: ${series([...apps].map(([app, runs]) => methodLink(app, name, false) + (runs.length > 1 ? ` (${runs.length} settings)` : "")))}.</p>`;
+}
+
 // Who leads a ranking, in a sentence: the lines in first place and, on one dataset, those the test does not tell from
 // them (whose places start at 1); over several datasets (`over`), the best mean rank. One line leads nobody.
 function answer(lines, dataset, over) {
@@ -68,6 +74,7 @@ function answer(lines, dataset, over) {
   if (!first.length) return "";
   if (!ran.length) return `<p class="answer">No method is ranked here yet, only ${name(first[0])}, the floor to beat.</p>`;  // a synthesis
   if (ran.length === 1) return `<p class="answer">${name(ran[0])} is the only method ranked ${over ? `on all ${over} datasets` : "here"}: nothing to compare it with yet${lines.length > 1 ? " but the source as given" : ""}.</p>`;
+  if (!over && dataset && SETS[dataset].cases.length < 6) return `<p class="answer">${series(first.map(name))} ${one ? "comes" : "come"} first, over ${noun(dataset, SETS[dataset].cases.length)}: too few for the test to tell any two methods apart.</p>`;  // Wilcoxon's smallest p-value is then over 2.5%
   if (over) return `<p class="answer">${series(first.map(name))} ${one ? "leads, with" : "share"} the best mean rank over the ${over} datasets.</p>`;
   const close = lines.filter(l => !first.includes(l) && l.places?.[0] === 1);
   return `<p class="answer">${series(first.map(name))} ${one ? "leads" : "share first place"}${close.length ? `; ${series(close.map(name))} `
@@ -78,7 +85,7 @@ const howToRead = () => `<a href="${DOCS("read", "read-a-line")}" rel="noopener"
 // How a dataset's table is ordered, in a sentence: the measures whose ranks it averages, and what they check.
 const orderedBy = d => { const keys = orderedOn(d), names = series(keys.map(k => METRIC[k].name));
   return `<p class="small">Ordered by ${keys.length > 1 ? `the mean of each method's ranks on ${names}` : names}: `
-    + `${AIM[SETS[d].task]}${keys.includes("sdlogj") ? ", and a smooth deformation" : ""}. ${howToRead()}</p>`; };
+    + `${AIM[SETS[d].task]}${keys.includes("sdlogj") ? ", and a smooth deformation" : ""}. ± is the 95% interval of the mean. ${howToRead()}</p>`; };
 // Under a table whose lines can be tied: what the places of a tied line say.
 const tieLine = lines => { const first = lines.find(tied);
   return first ? `<p class="small">${first.places[0]}–${first.places[1]}: the places a method could hold. The test does not tell it from the methods there.</p>` : ""; };
@@ -237,6 +244,7 @@ function resultsTable(name) {
   return (top.length ? table([...top, ...(reference && reference.rank == null ? [reference] : [])], several) + tieLine(top)
       : `<p class="small">No method has a result on every ${word} of this dataset yet.</p>` + (reference ? table([reference], false) : ""))
     + (set.saw.length ? `<p class="small">Not run here, their weights saw its cases: ${series(set.saw.map(m => methodLink(m, name, false)))}.</p>` : "")
+    + notRunYet(name)
     + (top.length ? fold("How it is ranked", `<p class="small">A method's rank on a measure is its place among the methods here on that measure; the order is `
       + `the mean of its ranks on ${orderedOn(name).map(k => label(k, name)).join(", ")}, so the first one is not always the best in every column. The best value of `
       + `each column is in colour. ± is the 95% interval of the mean over the ${noun(name, set.cases.length)}. Two methods are tied when a paired Wilcoxon `
@@ -272,25 +280,26 @@ function promptedTables(name) {
   }).join("");
 }
 
-// A dataset of a challenge: its board scored with the challenge's own measures (a Learn2Reg task), then each of the
-// challenge's own leaderboards, as the challenge shows it (leaderboards.json beside its descriptor): its columns, its
-// rows, a cell's link kept.
+// A dataset of a challenge: the challenge's own leaderboards as its page shows them (leaderboards.json beside its
+// descriptor: its columns, its rows, a cell's link kept), then our lines scored with its measures (a Learn2Reg task), to
+// read against them, then the tables of its paper, folded: they hold no entry made since.
 function challengeTables(name) {
   const set = SETS[name], lines = set.board.filter(l => l.official && l.cases === l.of);
   const keys = set.official ? Object.keys(Object.assign({}, ...lines.map(l => l.official))) : [];
-  const ours = keys.length && lines.length ? `<section><h2>Scored the way the challenge scores</h2>`
-    + `<p class="small">The same results with the ${esc(set.official.board)} challenge's own measures, on its validation pairs: mean ± standard deviation.</p>`
+  const ours = keys.length && lines.length ? `<section><h2>Our results with the challenge's measures</h2>`
+    + `<p class="small">fidopt's methods, scored as ${esc(set.official.board)} scores: mean ± standard deviation over ${set.cases.length} ${NOUN[set.task]}s${set.official.sdlogj_in_mask ? ", SDlogJ inside the images' mask alone" : ""}.</p>`
     + scroll(`<thead><tr><th>Method</th>${keys.map(k => `<th class="n">${esc(k)}</th>`).join("")}</tr></thead>`
       + `<tbody>${lines.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method)}</td>`
       + keys.map(k => `<td class="n">${l.official[k]?.mean != null ? `${num(l.official[k].mean, 3)} ± ${num(l.official[k].std, 3)}` : ""}</td>`).join("") + `</tr>`).join("")}</tbody>`) + `</section>` : "";
   const cell = c => c && typeof c === "object" ? (web(c.url) ? `<a href="${esc(c.url)}" rel="noopener">${esc(c.text)}</a>` : esc(c.text)) : esc(c);
-  const theirs = (set.leaderboards ?? []).filter(b => b.rows).map(b => `<section><h2>${esc(b.title)}</h2>`
-    + `<p class="small">The challenge's own results${b.on ? `, on ${esc(b.on)}` : ""}: its pairs, its measures and its entries, some trained or tuned for the task. These are not results of this benchmark.`
-    + `${b.fetched ? ` Read on ${esc(b.fetched)}.` : ""}${b.note ? ` ${esc(b.note)}` : ""}</p>`
-    + scroll(`<thead><tr>${b.columns.map(c => `<th>${cell(c)}</th>`).join("")}</tr></thead>`
-      + `<tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody>`)
-    + `<p class="small">Source: ${web(b.url) ? `<a href="${esc(b.url)}" rel="noopener">${esc(b.source ?? b.url)}</a>` : esc(b.source ?? "")}.</p></section>`).join("");
-  return ours + theirs;
+  const rows = b => scroll(`<thead><tr>${b.columns.map(c => `<th>${cell(c)}</th>`).join("")}</tr></thead>`
+      + `<tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody>`, "long")
+    + `<p class="small">Source: ${web(b.url) ? `<a href="${esc(b.url)}" rel="noopener">${esc(b.source ?? b.url)}</a>` : esc(b.source ?? "")}.</p>`;
+  const said = b => `Its measures and its entries, some trained or tuned for the task: not results of this benchmark.${b.note ? ` ${esc(b.note)}` : ""}</p>`;
+  const theirs = (set.leaderboards ?? []).filter(b => b.rows), [live, papers] = [theirs.filter(b => b.fetched), theirs.filter(b => !b.fetched)];
+  return live.map(b => `<section><h2>${esc(b.title)} <span class="dim">The challenge's official leaderboard.</span></h2>`
+      + `<p class="small">Its ${b.rows.length} entries${b.on ? `, on ${esc(b.on)}` : ""}, copied from its page on ${esc(b.fetched)}. ${said(b)}${rows(b)}</section>`).join("")
+    + ours + papers.map(b => `<section>${fold(esc(b.title), `<p class="small">${b.on ? `On ${esc(b.on)}. ` : ""}${said(b)}${rows(b)}`)}</section>`).join("");
 }
 
 // Pair by pair: one cell a pair, tinted by what the method gained (green) or lost (red); a click opens the viewer.

@@ -1380,6 +1380,14 @@ def test_an_emptied_label_is_an_infinite_distance_the_organisers_way():
     assert out["DSC"] == 0.4 and out["HD95"] == np.inf
 
 
+def test_a_value_a_note_says_is_no_result_is_none_with_the_challenges_measures_either(monkeypatch):
+    info = {"cases": ["a"], "official": {"sdlogj_in_mask": False, "labels": [], "std_ddof": 0}}
+    monkeypatch.setattr(tables, "descriptor", lambda dataset: info)
+    monkeypatch.setattr(tables, "notes", lambda method, dataset: [{"exclude": ["tre"]}] if method == "made the landmarks" else [])
+    rows = {"a": {"tre": 0.004, "sdlogj": 0.1}}
+    assert set(tables.official("D", "made the landmarks", rows)) == {"SDlogJ"} and set(tables.official("D", "another", rows)) == {"TRE", "SDlogJ"}
+
+
 def test_a_track_ranks_by_the_mean_place_as_the_site_does(monkeypatch):
     boards = {"d1": [(("A", "x"), {"rank": 1.0}), (("B", "x"), {"rank": 2.0}), (("C", "x"), {"rank": 3.0})],
               "d2": [(("A", "x"), {"rank": 7 / 3}), (("B", "x"), {"rank": 5 / 3}), (("C", "x"), {"rank": 2.0})]}

@@ -246,14 +246,14 @@ def official_case(info: dict, row: dict) -> dict:
     return out
 
 
-def official(dataset: str, rows: dict[str, dict]) -> dict:
+def official(dataset: str, method: str, rows: dict[str, dict]) -> dict:
     """{metric: {mean, std, 30}} the board's way: std with the board's degrees of freedom, "30" the 30th percentile of
-    the case values."""
-    info = descriptor(dataset)
+    the case values. A metric a note says is no result of this method is left out, as on its line."""
+    info, left_out = descriptor(dataset), {m for n in notes(method, dataset) for m in n.get("exclude", [])}
     cases = [official_case(info, rows[c]) for c in info["cases"] if c in rows and "error" not in rows[c]]
     out = {}
-    for metric in ("DSC", "HD95", "TRE", "SDlogJ"):
-        values = np.array([c[metric] for c in cases if metric in c], dtype=float)
+    for metric, ours in (("DSC", "dice"), ("HD95", "hd95"), ("TRE", "tre"), ("SDlogJ", "sdlogj")):
+        values = np.array([c[metric] for c in cases if metric in c and ours not in left_out], dtype=float)
         if len(values) and np.isfinite(values).any():
             with np.errstate(invalid="ignore"):  # an emptied label's infinite HD95 makes the std undefined, as theirs
                 out[metric] = {"mean": float(values.mean()), "std": float(values.std(ddof=info["official"]["std_ddof"])),
