@@ -215,6 +215,8 @@ function scoresByDataset(datasets, intro = "") {
 // than two lines share once rounded marks nothing (five 0.00 folds say no more than one).
 const FORMAT = {sdlogj: v => num(v, 3), folds: v => num(100 * v, 2), seconds: v => num(v, 0), ram_mb: v => num(v / 1024, 1), vram_mb: v => num(v / 1024, 1)};
 const formatted = (k, v) => v == null ? "" : (FORMAT[k] ?? (x => shown(k, x)))(v);
+// A value as a table's cell says it: a memory measured at none is left empty.
+const cellText = (k, v) => k.endsWith("_mb") && !v ? "" : formatted(k, v);
 function bestOf(lines, keys) {
   const better = {seconds: -1, ram_mb: -1, vram_mb: -1, folds: -1};
   return Object.fromEntries(keys.map(k => {
@@ -278,8 +280,7 @@ function resultsTable(name) {
       + `<td class="name">${methodLink(l.method, name, false)}${tags(l)}</td>`
       + `<td class="n${mark(l, main)}">${shown(main, l[main])}${ci(l, main)}</td>${reference ? `<td class="n">${identity ? "" : change(name, main, l[main])}</td>` : ""}`
       + others.map(k => `<td class="n${mark(l, k)}">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
-      + (reg ? `<td class="n${mark(l, "sdlogj")}">${num(l.sdlogj, 3)}</td><td class="n${mark(l, "folds")}">${l.folds == null ? "" : num(100 * l.folds, 2)}</td>` : "")
-      + `<td class="n${mark(l, "seconds")}">${num(l.seconds, 0)}</td><td class="n${mark(l, "ram_mb")}">${l.ram_mb ? num(l.ram_mb / 1024, 1) : ""}</td><td class="n${mark(l, "vram_mb")}">${l.vram_mb ? num(l.vram_mb / 1024, 1) : ""}</td>`
+      + [...smooth, "seconds", "ram_mb", "vram_mb"].map(k => `<td class="n${mark(l, k)}">${cellText(k, l[k])}</td>`).join("")
       + (byMachine ? `<td class="small" title="${esc(D.machines[l.machine]?.title ?? "")}">${identity ? "" : esc(short(l.machine))}</td>` : "") + `</tr>`;
   };
   const table = (rows, byMachine) => scroll(head(byMachine) + `<tbody>${rows.map(row(byMachine)).join("")}</tbody>`, "sortable").replace("<table", `<table data-set="${esc(name)}"`);
@@ -313,7 +314,7 @@ function promptedTables(name) {
       + `<td class="name">${methodLink(l.method, name, false)}${l.cases < l.of ? tag(`${l.cases}/${noun(name, l.of)}`, "warn") : ""}`
       + `${l.licence ? tag(l.licence, "warn") : ""}${l.failed ? tag(`${l.failed} failed`, "bad") : ""}</td>`
       + columns.map(k => `<td class="n">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
-      + `<td class="n">${num(l.seconds, 0)}</td><td class="n">${l.ram_mb ? num(l.ram_mb / 1024, 1) : ""}</td><td class="n">${l.vram_mb ? num(l.vram_mb / 1024, 1) : ""}</td></tr>`;
+      + ["seconds", "ram_mb", "vram_mb"].map(k => `<td class="n">${cellText(k, l[k])}</td>`).join("") + `</tr>`;
     return `<h3 style="margin-top:8px">${esc(PROMPTS[protocol] ?? protocol)}</h3><p class="small">Each lesion segmented from its own `
       + `${protocol === "box" ? "box" : "click"}, then five corrective clicks where the last mask is most wrong; the measures are the means over the lesions of a case. `
       + `${legend(lines)}</p>${scroll(head + `<tbody>${lines.map(row).join("")}</tbody>`)}${tieLine(lines.filter(l => l.rank != null))}`;
