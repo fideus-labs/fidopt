@@ -297,7 +297,7 @@ def _correlated(images: list[sitk.Image], masks: list[sitk.Image], voxels: int =
         grids.append((values, low))
     (a, low_f), (b, low_m) = grids
     shape = [p + q for p, q in zip(a.shape, b.shape)]
-    peak = np.array(np.unravel_index(np.argmax(np.fft.irfftn(np.fft.rfftn(b, shape) * np.conj(np.fft.rfftn(a, shape)), shape)), shape))
+    peak = np.array(np.unravel_index(np.argmax(np.fft.irfftn(np.fft.rfftn(b, shape, range(n)) * np.conj(np.fft.rfftn(a, shape, range(n))), shape, range(n))), shape))
     peak = np.where(peak > np.array(shape) // 2, peak - np.array(shape), peak)[::-1]  # array axes are z, y, x
     return axes @ (low_m - low_f + peak * side)
 
