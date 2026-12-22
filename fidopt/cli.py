@@ -268,6 +268,7 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("out", type=Path, help="the folder to write index.html into")
 
     p = commands.add_parser("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus repository of each licence.")
+    p.add_argument("pull_request", nargs="?", help="the address of one: what its label maps change of the reference, structure by structure")
 
     parser.commands = commands
     return parser
@@ -467,6 +468,8 @@ def main() -> None:
         print(build(a.out), flush=True)
     elif a.command == "corrections":
         from . import corrections
+        if a.pull_request:
+            return print("\n".join(corrections.compare(a.pull_request)))
         found = corrections.listed()
         for line in found:
             print(json.dumps(line))

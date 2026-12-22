@@ -317,8 +317,9 @@ const pages = {
       ${standing.length || !prompted.length ? `<section><h2>On each dataset <span class="dim">Its place and its score. A range is a tie.</span></h2>${standing.length ? scroll(lineHead(`<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`
         + `<th>Measure</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}`) + `<tbody>${standing.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>` : ""}
       ${fromPrompts}
-      ${facts([["Source", links([m.source])], ["Reference", esc(m.paper)], ["Training data", trainedOn(m)], ["Against the authors' code", portGain(m)],
-        ["Licence", `${esc(m.licence)}${m.open ? "" : ` ${tag(m.marked === m.licence ? "not an open licence" : m.marked, "warn")}`}`], ["Use", "Research software: not a medical device, not for care."]])}</div>`;
+      ${facts([["Source", links([m.source])], ["Reference", esc(m.paper).replace(/arXiv:(\d{4}\.\d{4,5})/g, `<a href="https://arxiv.org/abs/$1" rel="noopener">$&</a>`)],
+        ["Structures", m.labels && `<details><summary>${Object.keys(m.labels).length}, each with its number in the result</summary>${Object.entries(m.labels).map(([k, n]) => `${esc(k)} ${esc(n.replaceAll("_", " "))}`).join(", ")}</details>`], ["Training data", trainedOn(m)], ["Against the authors' code", portGain(m)],
+        ["Licence", `${esc(m.licence).replace(/\b(?!LicenseRef)[A-Z][A-Za-z]*(-[A-Za-z]+)*-\d[\w.-]*|\bMIT\b/g, `<a href="https://spdx.org/licenses/$&.html" rel="noopener">$&</a>`)}${m.open ? ": commercial use allowed, on its terms" : ` ${tag(m.marked === m.licence ? "not an open licence" : m.marked, "warn")}`}`], ["Use", "Research software: not a medical device, not for care."]])}</div>`;
   },
 
   about() {
@@ -363,6 +364,7 @@ const pages = {
           <p>What a reader chooses is kept in their own browser: the light or dark theme, the task last opened, and the favorite datasets. Clearing the site's data in the browser forgets them.</p></div>
         <div><h2>Hugging Face</h2>
           <p>The images a reader looks at are read from Hugging Face, which hosts the corpus and the results. A token of Hugging Face that a reader enters, or a sign-in with Hugging Face, is kept in their browser to read what that account may read and to send a correction; it goes to Hugging Face alone.</p>
+          <p>An image of yours, chosen in <b>Run it</b>, is sent nowhere: the model is downloaded from Hugging Face and runs in the browser.</p>
           <p>A correction sent is a pull request on Hugging Face, under the reader's account, public as every pull request there.</p>
           <h2>The host</h2>
           <p>fidopt.io is served by Cloudflare, which handles each request under <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">its own privacy policy</a>. <a href="https://fideus.io/privacy" rel="noopener">Fideus Labs' privacy policy</a> covers the rest. A question: <a href="#/contact">contact us</a>.</p></div></section></div>`;

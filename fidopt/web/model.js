@@ -215,7 +215,7 @@ const linesOf = set => [...set.board, ...Object.values(set.prompted ?? {}).flat(
 const rankedSets = name => entered(Object.keys(SETS)).filter(d => linesOf(SETS[d]).some(l => known(l.method) === name && l.rank != null)).length;
 const METHOD_FACETS = {
   task: {title: "Task", options: TASKS, of: m => [m.task ?? "registration"]},
-  device: {title: "Runs on", options: {gpu: "GPU", cpu: "CPU"}, of: m => [m.device]},
+  device: {title: "Runs on", options: {gpu: "GPU", cpu: "CPU", browser: "A browser too"}, of: (m, k) => [m.device, ...(D.edge.includes(appOf(appAt(k)).ref) ? ["browser"] : [])]},
   dimension: {title: "Images", options: {"3": "3D", "2": "2D"}, of: m => (m.dimensions ?? [3]).map(String)},
   modality: {...BROWSE.modality, of: m => m.modalities ? [...new Set(m.modalities.map(family))] : Object.keys(BROWSE.modality.options)},
   region: {title: "Region", options: Object.fromEntries([...new Set(KNOWN.flatMap(k => about(k).anatomy ?? []))].sort().map(x => [x, x[0].toUpperCase() + x.slice(1)])),
@@ -224,7 +224,7 @@ const METHOD_FACETS = {
 };
 const SORTS = {name: "Name", ranked: "Datasets ranked on"};
 const methodsMatching = choice => KNOWN.filter(k => Object.entries(METHOD_FACETS)
-  .every(([f, facet]) => choice[f] === "all" || facet.of(about(k)).includes(choice[f])));
+  .every(([f, facet]) => choice[f] === "all" || facet.of(about(k), k).includes(choice[f])));
 
 // A method by its name and how it is run, [name, how]. Its app names it (app.json's display_name, whose words after
 // the last comma say how it is run: "…, KonfAI port"), with its preset's name where it is run through one; a method

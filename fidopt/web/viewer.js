@@ -21,7 +21,7 @@ const library = async () => window.niivue || script("/npm/-niivue/niivue-0.69.0/
 // A NiiVue on a canvas, its three planes in a row: the case viewer's and a run box's.
 async function planes(canvas) {
   await library();
-  const nv = new niivue.Niivue({backColor: [0.03, 0.045, 0.06, 1], show3Dcrosshair: false, isColorbar: false,
+  const nv = new niivue.Niivue({backColor: [0.03, 0.045, 0.06, 1], show3Dcrosshair: false, isColorbar: false, isRadiologicalConvention: true,  // the patient's left on the right, as radiologists read
                                 crosshairWidth: 0.5, multiplanarShowRender: 0, multiplanarLayout: PHONE ? 2 : 3});  // the planes in a row, two by two on a phone
   await nv.attachToCanvas(canvas);
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), ramp = (name, colours) => { const stops = [[0, "#000000"], ...colours], [R, G, B] = [0, 1, 2].map(c => stops.map(([, hex]) => rgb(hex)[c]));
@@ -465,7 +465,7 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
   // a 2D image is its own slice, shown as stored: first row on top, first column on the left, no anatomical letters
   const flat = set.dimension === 2;
   nv.setSliceType(flat ? nv.sliceTypeAxial : nv.sliceTypeMultiplanar);
-  Object.assign(nv.opts, {isRadiologicalConvention: true, isOrientationTextVisible: !flat});  // the patient's left on the right, as radiologists read
+  nv.opts.isOrientationTextVisible = !flat;
   const {labels, points} = volumes;
   await nv.loadVolumes([
     volumes.base,
@@ -510,36 +510,38 @@ function windowed() {
 }
 
 const scattered = v => 1 + (v * 97) % 255;  // a label's place in the colours, far from its neighbours'
+// A label map's structures, each in its own colour, and the names of those colours: [value, name] of each.
+const paint = (volume, value, colormap, top, opacity) => {
+  for (let i = 0; i < volume.values.length; i++) volume.img[i] = value(i);
+  Object.assign(volume, {colormap, cal_min: 0.5, cal_max: top, opacity});
+};
+const painted = (volume, opacity) => paint(volume, i => volume.values[i] ? scattered(volume.values[i]) : 0, "nih", 256, opacity);
+const colours = (nv, named) => { const lut = nv.colormap("nih"), at = v => 4 * Math.round((scattered(v) - 0.5) / 255.5 * 255);
+  return named.map(([v, name]) => `<span><i style="background:rgb(${lut.slice(at(v), at(v) + 3).join(" ")})"></i>${esc(name)}</span>`).join(" "); };
 // The label maps on screen. One structure: the first map's alone in green, the second's alone in magenta, white where they agree.
 // All of them: each structure in its own colour, the second map's when there are two (a method's, not the ground truth's).
 // The differences: the voxels where the two maps disagree, of the structures Dice counts.
 function structure() {
   const choice = pick("look-structure"), k = choice.value, [a, b] = look.labels || [], [first, second] = look.words || [];
   if (!a) return;
-  const set = (volume, value, colormap, top, opacity) => {
-    for (let i = 0; i < volume.values.length; i++) volume.img[i] = value(i);
-    Object.assign(volume, {colormap, cal_min: 0.5, cal_max: top, opacity});
-  };
   if (k === "differences") {
     const counted = v => look.uncounted.has(v) ? 0 : v;
-    set(a, i => counted(a.values[i]) !== counted(b.values[i]) ? 1 : 0, COLOURS.moving[0], 1, 0.6);
-    set(b, () => 0, COLOURS.moving[0], 1, 0);
+    paint(a, i => counted(a.values[i]) !== counted(b.values[i]) ? 1 : 0, COLOURS.moving[0], 1, 0.6);
+    paint(b, () => 0, COLOURS.moving[0], 1, 0);
   } else if (k !== "all") {
-    set(a, i => (a.values[i] === Number(k)) + 2 * (b?.values[i] === Number(k)), "compared", 3, 0.5);
-    if (b) set(b, () => 0, COLOURS.moving[0], 1, 0);
+    paint(a, i => (a.values[i] === Number(k)) + 2 * (b?.values[i] === Number(k)), "compared", 3, 0.5);
+    if (b) paint(b, () => 0, COLOURS.moving[0], 1, 0);
   } else {
-    const shown = b ?? a;
-    if (b) set(a, () => 0, COLOURS.fixed[0], 1, 0);
-    set(shown, i => shown.values[i] ? scattered(shown.values[i]) : 0, "nih", 256, 0.4);
+    if (b) paint(a, () => 0, COLOURS.fixed[0], 1, 0);
+    painted(b ?? a, 0.4);
   }
   look.nv.updateGLVolume();
-  const lut = look.nv.colormap("nih"), tint = v => { const at = 4 * Math.round((scattered(v) - 0.5) / 255.5 * 255); return `rgb(${lut.slice(at, at + 3).join(" ")})`; };
-  const named = [...choice.options].filter(o => o.value > 0);
+  const named = [...choice.options].filter(o => o.value > 0).map(o => [Number(o.value), o.text]);
   const uncounted = [...look.uncounted].map(v => esc((SETS[look.dataset].truth.labels?.[v] ?? `structure ${v}`).replaceAll("_", " ")));
   pick("look-mode").innerHTML = (look.region ? "The region this dataset does not score is left out. " : "")
     + (k === "differences" ? "In magenta, the voxels where the two label maps disagree." + (uncounted.length ? ` Not counted, one side having none: ${series(uncounted)}.` : "")
     : k !== "all" ? `Structure ${esc(choice.selectedOptions[0].text)}: ${b ? `white where both have it, green only ${first}, magenta only ${esc(second)}` : `in green, from ${first}`}.`
-    : `Each structure in its own colour, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${named.map(o => `<span><i style="background:${tint(Number(o.value))}"></i>${esc(o.text)}</span>`).join(" ")}`}`);
+    : `Each structure in its own colour, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${colours(look.nv, named)}`}`);
 }
 
 function openViewer(dataset, pair, method = "identity") {
@@ -579,7 +581,9 @@ let edgeLoaded = null;
 async function edge(box) {
   box.given = {};
   // the box speaks from the start: a case can be read while the engine loads
-  const said = box.said = (line, fraction) => { const bar = box.querySelector("[data-edge-bar]");
+  const said = box.said = (line, fraction) => {
+    line = /out of memory/i.test(line) ? "These images are too large for a browser: use 3D Slicer or the terminal." : line.replace(/[0-9a-f]{40,}/, "a file of the app");
+    const bar = box.querySelector("[data-edge-bar]");
     bar.hidden = fraction === null; fraction > 0 && fraction < 1 ? bar.value = fraction : bar.removeAttribute("value");
     box.querySelector("[data-edge-line]").textContent = line; };
   box.addEventListener("progress", ({detail: {line, fraction}}) => {
@@ -592,7 +596,7 @@ async function edge(box) {
   // the app's description, which fetches it from Hugging Face: the bar says its download from the start
   said("Fetching the app from Hugging Face...");
   await (edgeLoaded ??= Promise.all([import(EDGE + "js/konfai-elements.js"), import(EDGE + "pkg/impact-reg.js")]));
-  box.querySelector("#edge-run").describe().then(() => box.busy || said("The app is ready.", null), error => said(error.message, null));
+  box.querySelector("#edge-run").describe().then(() => box.busy || said("Ready to run.", null), error => said(error.message, null));
 }
 const IMAGE = /\.(mha|mhd|nii|nii\.gz|nrrd)$/i;
 // A volume read by the viewer as a NIfTI File, as the engine takes it.
@@ -614,10 +618,13 @@ async function edgeCase(button) {
     : {image: asFile(set.task === "synthesis" ? moving : image, "image.nii")};
   const truth = set.task === "synthesis" ? image : labels && await onGrid(image, labels, true);
   if (truth) given.truth = asFile(truth, "truth.nii");
-  edgeGiven(box, given, `${set.title}, case ${pair}`);
+  await edgeGiven(box, given, `${set.title}, case ${pair}`);
 }
 // What the box was given, by its step's key (image, fixed, moving, truth, mask), shown in its viewer; Run once an image is there.
 async function edgeGiven(box, files, named) {
+  const odd = !named && Object.values(files).find(file => !IMAGE.test(file.name));
+  if (odd) throw new Error(`${odd.name} is not read here. ${NIFTI}`);
+  if (!box.busy) box.said("", null);  // what was said of the image before
   if (!named && (files.image || files.fixed)) delete box.given.truth;  // the case's truth is not that of the reader's image
   Object.assign(box.given, files);
   const pair = box.dataset.task === "registration", image = pair ? box.given.fixed : box.given.image, ready = pair ? box.given.fixed && box.given.moving : image;
@@ -638,10 +645,18 @@ async function edgeView(box, volumes, over) {
     blend.oninput = () => box.nv.volumes.length > 1 && box.nv.setOpacity(1, Number(blend.value));
   }
   const segmentation = box.closest(".run") && METHODS[base(box.closest(".run").dataset.config)]?.task === "segmentation";
-  const shade = over && (segmentation ? {colormap: "red", cal_min: 0.5, opacity: Number(blend.value)} : {opacity: Number(blend.value)});
   const url = file => ({url: URL.createObjectURL(file), name: file.name});
-  await box.nv.loadVolumes([...volumes.filter(Boolean).map(url), ...(over ? [{...url(over), ...shade}] : [])]);
+  await box.nv.loadVolumes([...volumes.filter(Boolean).map(url), ...(over ? [{...url(over), opacity: Number(blend.value)}] : [])]);
   blend.parentElement.hidden = !over;
+  const key = box.querySelector("[data-edge-key]");
+  key.hidden = !(over && segmentation);
+  if (key.hidden) return;
+  const map = box.nv.volumes[1], names = METHODS[base(box.closest(".run").dataset.config)].labels ?? {};  // each structure in its colour, named
+  map.values = map.img.slice();
+  painted(map, Number(blend.value));
+  box.nv.updateGLVolume();
+  const present = [...new Set(map.values)].filter(Boolean).sort((a, b) => a - b);
+  key.innerHTML = `<summary>${present.length} structure${present.length === 1 ? "" : "s"} found, by colour</summary><p class="key">${colours(box.nv, present.map(k => [k, `${k} ${(names[k] ?? "").replaceAll("_", " ")}`]))}</p>`;
 }
 // Run: the app on what was given, its result over the image, then its evaluation when there is a truth.
 async function edgeRun(button) {
@@ -652,8 +667,9 @@ async function edgeRun(button) {
     const pair = box.dataset.task === "registration", keys = Object.keys(run.entries(await run.describe()) ?? {});
     run.inputs = pair ? {Fixed: box.given.fixed, Moving: box.given.moving} : {[keys[0]]: box.given.image};
     box.said("Running...", undefined);
-    const {outputs, files} = await run.run(), made = Object.values(outputs ?? {}).flat().find(path => IMAGE.test(path));
-    const name = made && Object.keys(files).find(file => made.endsWith(`/${file}`));
+    const {outputs, files} = await run.run(), made = Object.values(outputs ?? {}).flat().map(path => Object.keys(files).find(file => path.endsWith(`/${file}`))).filter(Boolean);
+    const name = made.find(file => IMAGE.test(file));
+    box.querySelector("[data-edge-save]").innerHTML = made.map(file => `<a class="btn" download="${esc(file.split("/").pop())}" href="${URL.createObjectURL(files[file])}">Save ${esc(file.split("/").pop())}</a>`).join("");
     box.result = name && new File([files[name]], name.split("/").pop());
     const seconds = ((performance.now() - start) / 1000).toFixed(1);
     if (box.result) await edgeView(box, [pair ? box.given.fixed : box.given.image], box.result);

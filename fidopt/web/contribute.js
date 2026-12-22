@@ -213,16 +213,17 @@ function drawSend() {
 
 // A correction as its pull request: the folder it adds, its correction.json, its title and its description. `said`:
 // the dataset, the case, what is corrected (CORRECTS' kinds), the reader's note;
-// `files`: {name: bytes} beside correction.json; `by`: the reader's name on Hugging Face.
+// `files`: {name: bytes} beside correction.json; `by`: the reader's name on Hugging Face; `changes`: what the file
+// changes, as the page found it, for its reviewer.
 const plainName = text => String(text ?? "").replace(/[^\w.-]+/g, "_").replace(/^[._]+/, "").slice(0, 100);  // no path, no hidden file
-function correction(said, files, by) {
+function correction(said, files, by, changes) {
   const folder = `corrections/${said.dataset}/${slug(said.case)}/${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}-${plainName(by) || "reader"}`;
   const facts = {...said, ...(by ? {by} : {}), files: Object.keys(files)}, json = JSON.stringify(facts, null, 1) + "\n";
   const quiet = text => String(text ?? "").replaceAll("@", "@​");  // what a reader wrote notifies nobody
   const title = `Correct the reference of ${said.dataset}, case ${said.case}`;
   const description = ["A correction of a reference, proposed on fidopt.io. The corpus's maintainers review it here; no score changes before they merge it.", "",
     `- Dataset: ${said.dataset}`, `- Case: [${said.case}](https://fidopt.io/#/dataset/${said.dataset}/truth/${slug(said.case)})`,
-    `- What: corrected ${said.what}`,
+    `- What: corrected ${said.what}`, ...(changes ? [`- Changes: ${quiet(changes)}`] : []),
     `- By: ${quiet(by)}, on Hugging Face`, `- Files: ${["correction.json", ...facts.files].map(name => `\`${folder}/${name}\``).join(", ")}`, "",
     ...quiet(said.note).split("\n").map(line => `> ${line}`)].join("\n");
   return {folder, title, description, json, files: [{path: `${folder}/correction.json`, content: new Blob([json])},
@@ -230,8 +231,8 @@ function correction(said, files, by) {
 }
 // The pull request opened under the reader's account: one commit, as a pull request, never on main. Its files go by
 // Git LFS rather than Xet, so that the token is sent to huggingface.co alone. Its address on Hugging Face.
-async function openCorrection(said, files) {
-  const who = hfSigned(), pr = correction(said, files, who.name);
+async function openCorrection(said, files, changes) {
+  const who = hfSigned(), pr = correction(said, files, who.name, changes);
   const done = await (await loadHub()).uploadFiles({repo: {type: "dataset", name: corpusOf(said.dataset)}, accessToken: who.token, files: pr.files,
     commitTitle: pr.title, commitDescription: pr.description, isPullRequest: true, useXet: false});
   made = null;  // read again
@@ -241,7 +242,7 @@ const opened = url => `<b>Opened</b>: ${String(url).startsWith(`${HUB}/`) ? `<a 
   + "The maintainers review it there; no score changes before they accept it.";
 // Without the app's client id, the reader opens the pull request on Hugging Face: what to upload, where. `files`: the
 // reader's under the names they are sent by (packaged), those correction.json lists.
-const byHand = (said, files) => { const pr = correction(said, files, ""), names = Object.keys(files).map(name => `<code>${esc(name)}</code>`);
+const byHand = (said, files, changes) => { const pr = correction(said, files, "", changes), names = Object.keys(files).map(name => `<code>${esc(name)}</code>`);
   return `<p>Three steps on Hugging Face, with a free account:</p><ol>`
     + `<li>Save <a download="correction.json" href="data:application/json,${encodeURIComponent(pr.json)}">correction.json</a>, which says what you correct, beside your file${names.length > 1 ? "s" : ""}, named ${names.join(" and ")}.</li>`
     + `<li>Drop them all on <a href="${HUB}/datasets/${corpusOf(said.dataset)}/upload/main/${esc(pr.folder)}" target="_blank" rel="noopener">the upload page of the corpus</a>: this link opens it on the right folder.</li>`
@@ -413,7 +414,8 @@ async function checked(dataset, pair, kind, files) {
   if (odd.length) return {wrong: `it holds ${series(odd.slice(0, 5).map(String))}, which ${odd.length > 1 ? "are no labels" : "is no label"} of this dataset (its label ids are above)`};
   if (!differ) return {wrong: "it is the current ground truth: no voxel differs"};
   const many = v => v.toLocaleString("en"), told = [...changes].sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1]).map(([v, [lost, won]]) => `${names[v] ?? v} (${[won && `+${many(won)}`, lost && `−${many(lost)}`].filter(Boolean).join(", ")})`);
-  return {said: `It changes ${many(differ)} voxel${differ > 1 ? "s" : ""}: ${series(told)}. If you did not mean to change one of these structures, your tool renumbered the labels: 3D Slicer does when a segment is deleted.`};
+  const found = `${many(differ)} voxel${differ > 1 ? "s" : ""}: ${series(told)}`;
+  return {changes: found, said: `It changes ${found}. If you did not mean to change one of these structures, your tool renumbered the labels: 3D Slicer does when a segment is deleted.`};
 }
 // The file checked as soon as it is chosen, and said; `form.checking`: what it found, which the sending waits for.
 function checkCorrection(form) {
@@ -432,14 +434,15 @@ async function sendCorrection(form) {
   const said = {dataset, case: pair, what: kind, ...(replaces ? {replaces} : {}), note: form.elements.note.value};
   const files = Object.fromEntries([...form.elements.file.files].map(file => [packaged(file.name), file]));
   checkCorrection(form);  // again: the file may have been corrected under the same name, which the browser does not say
-  if ((await form.checking)?.wrong) { state.textContent = "Not sent: the file is to fix first."; return; }
-  if (!D.hf_client) { state.innerHTML = byHand(said, files); return; }
+  const {wrong, changes} = await form.checking ?? {};
+  if (wrong) { state.textContent = "Not sent: the file is to fix first."; return; }
+  if (!D.hf_client) { state.innerHTML = byHand(said, files, changes); return; }
   if (!hfSigned()) { hfSaid = "Your sign-in with Hugging Face has expired: sign in again."; return drawSend(); }
   if (form.dataset.sending) return;  // one pull request a correction, however often it is pressed
   form.dataset.sending = "1";
   state.textContent = "Opening the pull request…";
   try {
-    state.innerHTML = opened(await openCorrection(said, files));
+    state.innerHTML = opened(await openCorrection(said, files, changes));
     form.reset();
     checkCorrection(form);
     drawCorrections();

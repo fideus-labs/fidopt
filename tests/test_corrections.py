@@ -1,11 +1,16 @@
 """The corrections readers open as pull requests on the corpus (fidopt/corrections.py), on a hub of folders: the open
 ones that add a correction are listed."""
+import json
 import types
 from datetime import datetime, timezone
 
+import huggingface_hub
+import numpy as np
 import pytest
+import SimpleITK as sitk
+from conftest import hub as corpus_of
 
-from fidopt import corrections
+from fidopt import corrections, store
 
 OPEN = corrections.CORPORA["open"]
 
@@ -54,3 +59,25 @@ def test_a_corpus_repository_that_cannot_be_read_leaves_the_others_listed(hub, m
     monkeypatch.setattr(corrections, "_pulls", pulls)
     assert [c["pr"] for c in corrections.listed()] == [3]
     assert "fideus-labs/fidopt-restrictive could not be read" in capsys.readouterr().err
+
+
+def test_what_a_correction_changes_is_said_structure_by_structure(hub, monkeypatch, tmp_path):
+    """A maintainer reads what the file sent changes, not only what its reader says of it: a slice emptied elsewhere is named."""
+    corpus_of(monkeypatch, tmp_path / "hub", {"Set": {"task": "segmentation", "cases": ["c1"], "truth": {"labels": {"1": "liver", "2": "spleen"}}}})
+    monkeypatch.setenv("FIDOPT_DATA", str(tmp_path / "data"))
+    old = np.zeros((4, 5, 5), np.uint8)
+    old[:3, 1:3, 1:3], old[1, 4, 4] = 1, 2
+    new = old.copy()
+    new[2], new[1, 3, 1:3] = 0, 1
+    sent = tmp_path / ONE
+    sent.mkdir(parents=True), (tmp_path / "data" / "Set" / "test" / "c1" / "truth").mkdir(parents=True)
+    store.write(sitk.GetImageFromArray(old), tmp_path / "data" / "Set" / "test" / "c1" / "truth" / "labels.ome.zarr")
+    sitk.WriteImage(sitk.GetImageFromArray(new), str(sent / "labels.nii.gz"))
+    (sent / "correction.json").write_text(json.dumps({"dataset": "Set", "case": "c1", "what": "labels", "note": "slice 1 is short", "files": ["labels.nii.gz"]}))
+    asked = []
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", lambda repository, path, repo_type, revision: asked.append((repository, revision)) or str(tmp_path / path))
+    assert corrections.compare(f"https://huggingface.co/datasets/{OPEN}/discussions/3") == [
+        "Set, case c1, labels: slice 1 is short", "  liver: +2 -4 voxels, of 12; gone from slice 2 (the first is 0)"]
+    assert set(asked) == {(OPEN, "refs/pr/3")}
+    with pytest.raises(SystemExit, match="not the address of a pull request"):
+        corrections.compare("Set/c1")

@@ -581,7 +581,7 @@ globalThis.fetch = async (address, options = {}) => {
 const bytes = async commit => ({...commit, files: await Promise.all(commit.files.map(async f => ({path: f.path, bytes: [...new Uint8Array(await f.content.arrayBuffer())]})))});
 (async () => {
   const urls = [await openCorrection({dataset: "Set", case: "pair/fixed", what: "labels", note: "the mass\nis out, ask @someone"},
-                                     {"labels.nii.gz": new Blob(["fixed"])}),
+                                     {"labels.nii.gz": new Blob(["fixed"])}, "12 voxels: liver (+12)"),
                 await openCorrection({dataset: "Set", case: "c2", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nifti"])})];
   vm.runInThisContext('SETS.Closed = {use: "non-commercial"}');  // a dataset under non-commercial terms
   urls.push(await openCorrection({dataset: "Closed", case: "c3", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nc"])}));
@@ -630,6 +630,7 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     assert done.returncode == 0, done.stderr
     seen = json.loads(done.stdout)
     first, upload, closed = seen["opened"]
+    assert "- Changes: 12 voxels: liver (+12)" in first["commitDescription"] and "Changes" not in upload["commitDescription"]
     assert closed["repo"] == {"type": "dataset", "name": "fideus-labs/fidopt-restrictive"}  # never the open corpus
     for commit in (first, upload):  # one commit, as a pull request, under the reader's token
         assert commit["repo"] == {"type": "dataset", "name": "fideus-labs/fidopt"} and commit["isPullRequest"] is True

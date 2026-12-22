@@ -122,25 +122,28 @@ const scene = (name, lazy = "") => { const ref = D.known[name].app;
 // KonfAI Edge, in a terminal, in Python, or in 3D Slicer with the SlicerKonfAI extension. Beside it, its picture. The
 // box stands first on the method's page; `over`, it is the window a card of the catalogue opens, under the method's
 // name and with a link to its page.
-const WHERE = {edge: "Browser", terminal: "Terminal", python: "Python", slicer: "3D Slicer"};
+const WHERE = {edge: "Browser", slicer: "3D Slicer", terminal: "Terminal", python: "Python"};
 // In the browser, for an app KonfAI Edge runs from Hugging Face (D.edge), in three steps: an image (the reader's, or the
 // first case of a dataset the method is ranked on), the run, then the app's evaluation of what it made against that
-// case's truth; what was given and what the run made in a viewer of the box (viewer.js, edge). KonfAI Edge's elements run
+// case's truth; what was given and what the run made in a viewer of the box, to save (viewer.js, edge). KonfAI Edge's elements run
 // it, unseen: the app, or IMPACT-Reg's presets by <impact-reg>.
+const NIFTI = "One file: .nii.gz, .nii, .mha or .nrrd. A DICOM series: open it in 3D Slicer and save it as .nii.gz first.";
 const inBrowser = (method, task, repo) => { const named = Object.values(METHODS[base(method)].labels ?? {}), ranked = ORDER.filter(d => SETS[d].board.some(l => l.method === method));
   const dataset = ranked.find(d => Object.values(SETS[d].truth?.labels ?? {}).some(n => named.includes(n))) ?? ranked[0], pair = task === "registration";
-  const file = (key, text) => `<label class="chip">${text}<input type="file" data-edge-file="${key}" hidden></label>`;
-  return `<div class="edge" data-task="${esc(task)}"><p class="small">KonfAI Edge runs the model in this browser: your images stay on this machine.</p><ol class="flow">`
+  const file = (key, text) => `<label class="chip">${text}<input type="file" data-edge-file="${key}" accept=".nii,.gz,.mha,.nrrd" hidden></label>`;
+  return `<div class="edge" data-task="${esc(task)}"><p class="small">KonfAI Edge runs the model in this browser: your images stay on this machine. The first run downloads the model, often hundreds of megabytes, and this browser keeps it.</p><ol class="flow">`
     + `<li><b>Image</b><div class="picks">${dataset ? `<button class="chip" type="button" data-edge-case="${esc(dataset)}" data-script>First case of ${esc(SETS[dataset].title)}</button>` : ""}`
-    + (pair ? file("fixed", "Your fixed image") + file("moving", "Your moving image") : file("image", "Your image")) + `</div><small data-edge-given>No image yet</small></li>`
+    + (pair ? file("fixed", "Your fixed image") + file("moving", "Your moving image") : file("image", "Your image")) + `</div><small data-edge-given>${NIFTI}</small></li>`
     + `<li><b>Run</b><div class="picks"><button class="btn primary" type="button" data-edge-run disabled data-script>Run</button></div><small data-edge-hint>Choose an image first</small></li>`
     + (pair ? "" : `<li><b>Evaluation</b><div class="picks">${file("truth", "Your truth")}<details><summary>Mask, optional</summary>${file("mask", "Mask of the scored pixels")}</details></div>`
       + `<small data-edge-score>Against the case's truth when the image is a case of the dataset, or against yours</small></li>`)
     + `</ol><div class="progress"><progress data-edge-bar hidden></progress><small data-edge-line></small></div>`
-    + `<div class="view" hidden><div class="viewer"><canvas data-edge-canvas></canvas></div><label hidden><span>Result</span><input type="range" min="0" max="1" step="0.02" value="0.5" data-edge-blend aria-label="How much of the result shows"></label></div>`
+    + `<div class="view" hidden><div class="viewer"><canvas data-edge-canvas></canvas></div><label hidden><span>Result</span><input type="range" min="0" max="1" step="0.02" value="0.5" data-edge-blend aria-label="How much of the result shows"></label><details class="small" data-edge-key hidden></details><p class="picks" data-edge-save></p></div>`
     + (pair ? `<impact-reg id="edge-run" repo="${esc(repo)}" preset="${esc(method.slice(repo.length + 1))}" hidden></impact-reg>`
       : `<konfai-inference id="edge-run" ref="${esc(method)}" hidden></konfai-inference><konfai-evaluation for="edge-run" hidden></konfai-evaluation>`)
     + `</div>`; };
+// An environment of its own: a system's Python refuses pip.
+const VENV = "python3 -m venv env && . env/bin/activate\npip install konfai-apps";
 const runBox = (name, config, way = "terminal", over = false) => {
   const configs = configurations(name), [, method] = configs.find(([, m]) => m === config) ?? configs[0];
   const info = about(name), app = appOf(method), [repo, folder] = app.ref.split(":"), n = rankedSets(name);
@@ -159,7 +162,8 @@ const runBox = (name, config, way = "terminal", over = false) => {
       : way === "slicer" ? door(`The KonfAI extension runs it in 3D Slicer, beside your images: install <b>PyTorch</b> and <b>KonfAI</b> from Slicer's Extensions Manager; in its panel, <b>+</b>, then <b>Add from Hugging Face…</b>, <code>${esc(repo)}</code> and <code>${esc(folder)}</code>.`,
         "https://github.com/vboussot/SlicerKonfAI#-quick-start", "How to install it")
       : way === "python" ? copyable(`# pip install konfai-apps\n${app.python}`)
-      : copyable(`pip install konfai-apps\n${app.command}`, esc(`pip install konfai-apps\n${app.command}`).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")))
+      : copyable(`${VENV}\n${app.command}`, esc(VENV) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")))
+    + `<p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`
     + (over ? `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Its results on ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>`
       : `<p class="small"><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>`)
     + `</div></section>`;

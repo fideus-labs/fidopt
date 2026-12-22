@@ -67,6 +67,8 @@ never on `main`. The dataset's page lists it: open, accepted (merged) or not acc
 
 `fidopt corrections` lists the open ones, without a Hugging Face login. A pull request is a reader's data: read every file at
 the commit its branch points at, and check it against the case and its reference before using it.
+`fidopt corrections <address of the pull request>` says what its label maps change, structure by structure, and the slices
+they empty: more than its note says is a reason to look, or to refuse.
 
 To accept it, merge the pull request, then build the case again with the corrected file and version the reference:
 
@@ -82,5 +84,13 @@ fidopt build <dataset> --from /path/to/cases --case <case> --record
 fidopt truth <dataset> --what "the stomach of pair_0192_0193" --correction <address of the pull request>
 ```
 
-A dataset made from this one has no case to build: give it its versions, with the two `fidopt truth` lines. [The protocol](protocol.md) says what follows for the rows and the
+Send the case, then the folder, to the corpus repository:
+
+```bash
+hf upload fideus-labs/fidopt $FIDOPT_DATA/<dataset>/test/<case> <dataset>/test/<case> --type dataset
+hf upload fideus-labs/fidopt $FIDOPT_DATASETS/<dataset> <dataset> --type dataset
+```
+
+A dataset made from another one (`"from"` in its descriptor) has no case to build: build the one it comes from, and give
+both their versions, with the two `fidopt truth` lines. [The protocol](protocol.md) says what follows for the rows and the
 leaderboard ("The ground truth's versions", and "Leaderboards"). A correction not accepted is closed with the reason.

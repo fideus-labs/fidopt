@@ -47,11 +47,47 @@ has, magenta what only the method has. If the ground truth is the one that is wr
 A method is a **KonfAI app**: the authors' model with what runs it, at a fixed version. Its page on fidopt.io has the ways to run
 it:
 
-- **Browser**, for the methods that have it: choose your image and press Run. The model runs on your computer and your
-  image does not leave it.
-- **3D Slicer**: from Slicer's Extensions Manager, install **PyTorch** and **KonfAI**, then load your image and choose the app
-  ([how to](https://github.com/vboussot/SlicerKonfAI#-quick-start)).
-- **Terminal** and **Python**: `pip install konfai-apps`, then the command the page gives.
+- **Browser**, for the methods that have it (*Runs on: A browser too*, on the methods page): choose your image, press Run, look
+  at the result and save it. The model runs on your computer and your image does not leave it. A large image needs a
+  graphics card, and may not fit.
+- **3D Slicer**: from Slicer's Extensions Manager, install **PyTorch** and **KonfAI**, then load your image, a DICOM series
+  too, and choose the app ([how to](https://github.com/vboussot/SlicerKonfAI#-quick-start)).
+- **Terminal** and **Python**: the commands the page gives, in a Python environment of their own (on Windows,
+  `env\Scripts\activate` in place of `. env/bin/activate`). It takes about 6 GB of disk, and the method's model comes on top.
+  The method's page gives the time a case took on each dataset; the dataset's page, its memory too.
 
-Before you rely on it, check its **licence** (some do not allow commercial use) and try it on a few images whose answer you know.
+The browser and the terminal read an image as one file, `.nii.gz`, `.nii`, `.mha` or `.nrrd`. A DICOM series: open it in 3D Slicer,
+then save it as `.nii.gz`.
+
+### What comes out
+
+- **A segmentation** is one image of numbers, on your image's grid. The method's page says which structure each number is
+  (*Structures*).
+- **A synthesis** is the image, on your image's grid.
+- **A registration** is a transform: a displacement field (`DisplacementField.mha`) or a `Transform.h5`, that brings the moving
+  image onto the fixed one. In 3D Slicer, load it as a transform, put the moving image under it (module *Transforms*), then
+  harden it. In Python:
+
+```python
+import SimpleITK as sitk
+
+fixed, moving = sitk.ReadImage("fixed.nii.gz"), sitk.ReadImage("moving.nii.gz")
+transform = sitk.DisplacementFieldTransform(sitk.ReadImage("DisplacementField.mha", sitk.sitkVectorFloat64))
+# or: transform = sitk.ReadTransform("Transform.h5")
+# -1000: what stands outside the moving image, air in a CT
+sitk.WriteImage(sitk.Resample(moving, fixed, transform, sitk.sitkLinear, -1000), "aligned.nii.gz")
+```
+
+### Two images to align must overlap first
+
+The benchmark gives every pair a start: the two images already lie roughly on each other. Two scans of two days may lie many
+centimetres apart in their files, and a method then ends without an error and with a wrong result. Open both in 3D Slicer:
+if they do not overlap, move one with *Transforms* and harden it before you run the method.
+
+### Look before you trust
+
+Put the result over your image and go through the slices: a method can fail without saying so. For a registration, look at the
+organs, not only at the skin.
+
+Check its **licence** too (some do not allow commercial use), and try it on a few images whose answer you know.
 These methods are research software, not medical devices: do not use them for a patient's care.
