@@ -50,16 +50,17 @@ is the provider's pixel size (micrometres for a slide, metres for a satellite im
 **Images too large for memory** (`"large": true`: whole slides, light-sheet volumes) are built, aligned, warped and
 downsampled block by block, their axes the world axes.
 
-**The split.** A dataset's test cases are 10% of its independent subjects, at least 10 and at most 30, drawn by
-sorting the eligible cases on `sha256("<seed>:<dataset>:<case>")` and taking the first ones from each stratum in
-proportion (`"draw"` in the descriptor; `fidopt draw` reproduces it). When the provider releases a test split with its
-ground truth, that split is taken whole, even past 30 (a challenge's validation pairs, for one). The
-development cases are 10% of what is left, 10 to 30: the last ones of the same seeded order, or the provider's
-training split. Cases left out of a pool are named in the draw's `held_out`, so the draw stays reproducible. A dataset
-whose split grew kept the cases drawn first. A dataset whose strata, replayed, no longer give its cases back holds
-them as a fixed list: its descriptor keeps the draw's seed and count without its strata. Where subjects must be
-paired, they are sorted the same way and paired two by two. Development checksums are recorded too
-(`checksums_development.json`), and `fidopt run --dev --set` tries settings on them.
+**The split.** A dataset's test cases are 10% of its independent subjects left after every exclusion, at least 10
+and at most 30, drawn by sorting the eligible cases on `sha256("<seed>:<dataset>:<case>")` and taking the first ones
+from each stratum in proportion (`"draw"` in the descriptor; `fidopt draw` reproduces it). When the provider releases
+a test split with its ground truth, that split is taken whole, even past 30 (a challenge's validation pairs, for one).
+The development cases are 10% of what is left, 10 to 30: the last ones of the same seeded order, or the provider's
+training split. A dataset of fewer than 20 subjects has 10 test cases and the rest for development. Cases left out of
+a pool are named in the draw's `held_out` with their reason, so the draw stays reproducible. Growing a split keeps the
+cases drawn first. A dataset whose strata, replayed, no longer give its cases back holds them as a fixed list: its
+descriptor keeps the draw's seed and count without its strata. Where subjects must be paired, they are sorted the same
+way and paired two by two. Development checksums are recorded too (`checksums_development.json`), and
+`fidopt run --dev --set` tries settings on them.
 
 **The test ground truth.** Everything is public: the test cases and the development cases are on Hugging Face with their ground truth,
 as most providers publish theirs, and anyone can score a method on them. Where a dataset's licence forbids sharing its
