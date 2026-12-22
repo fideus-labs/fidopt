@@ -6,21 +6,19 @@ license: Apache-2.0
 
 # Add a method
 
-fidopt has three parts. **Corpus**: the datasets (`add-dataset`). **Methods**: this skill, with KonfAI's own [`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md)
-(the method ported to a whole KonfAI app, the only form a method takes), `wrap-method` (the per-task contract and
-templates, and the stopgap for a tool nothing else can carry) and `verify-method` (the review before admission).
-**Evaluation and boards**: `score-and-boards`. The methods part owns `fidopt/runners/` (the runners of the apps),
-the apps repositories on Hugging Face (`fideus-labs/fidopt-registration`, `-segmentation`, `-synthesis`), where each
-method is an app folder whose `app.json` says what the benchmark must know of it. Once its app is merged, the
-maintainers run it on the test cases on a reference machine and send the rows with `fidopt publish` (their one copy is
-on Hugging Face, never in Git): nobody else's test rows are published.
+This skill covers the methods' part of fidopt: `fidopt/runners/` (the runners of the apps) and the apps repositories on
+Hugging Face (`fideus-labs/fidopt-registration`, `-segmentation`, `-synthesis`), each method an app folder whose
+`app.json` says what the benchmark must know of it. With it work KonfAI's own
+[`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md) (the method
+ported to a whole KonfAI app, the only form a method takes), `wrap-method` (the templates, and the stopgap for a tool
+nothing else can carry) and `verify-method` (the review before admission).
 
 **The app is the method.** A method is ported to KonfAI first, its app is proved to give the results of the authors' own
 code, and only then does it come to fidopt, which runs the app and nothing else. The authors' code is run during the
 port, to compare with; fidopt keeps no copy of it and no second way to run the method.
 
 `docs/add-method.md` is the reference for what `app.json` says to the benchmark, `docs/contract.md` for the app contract per task. This
-skill is the order of work and the rules. Read the published app closest to your method first (`wrap-method` lists
+skill is the order of work and the rules. Read the published app closest to your method first (`docs/add-method.md` lists
 them).
 
 fidopt scores methods **as published**, through their port: the authors' weights, their settings, their preprocessing, giving what their code gives. It never
@@ -62,8 +60,9 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    (registration: the convention on a synthetic pair, the moving image on its own grid) or `fidopt check <method>
    --on <dataset> <case>` (a network on anatomy, segmentation, synthesis).
 5. **The same results as the authors' code.** Run the authors' code untouched, at the pin, on the same cases as the app
-   and hold one to the other with `konfai-apps compare` (`konfai-port`, "Prove it"): the same field, the same label map, the same synthetic image, or within what the
-   authors' code changes from one run to the next (run it twice to know). The numbers go in the pull request. An
+   and hold one to the other with `konfai-apps compare` (`konfai-port`, "Prove it"): the same field, the same label map
+   (Dice 1 per structure), the same synthetic image, or within what the authors' code changes from one run to the next
+   (run it twice to know). The numbers go in the pull request. An
    app that does not agree is not brought: find the stage that differs first.
    **Before and after.** On the same cases, measure the authors' code and the app the same way: the same machine, the
    GPU to itself, one warm-up run each, then the timed runs back to back, each command under the same measure

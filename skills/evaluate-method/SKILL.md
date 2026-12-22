@@ -7,8 +7,12 @@ license: Apache-2.0
 # Evaluate a method on fidopt
 
 The loop is a handful of commands. Development cases come with their truth: run on them as often as you like, and
-choose settings there. The test cases give one line at the end, once the method is published; an agent never chooses anything on them. Every command has
-`--help`; `--json` on `datasets` and `table` is for an agent to read.
+choose settings there. The test cases give one line at the end, once the method is published.
+
+**An agent never chooses anything on the test cases.** They are public with their truth, so nothing stops it: this
+is a rule. Every `run` and `score` of the loop takes `--dev`; never read a test case's score to choose anything.
+
+Every command has `--help`; `--json` on `datasets` and `table` is for an agent to read.
 
 ```bash
 pip install fidopt
@@ -88,6 +92,8 @@ fidopt check <method> --on <dataset> <case> --gpu 0
 fidopt run <method> <dataset> --dev
 # a preset of the app: its own settings ("presets" in app.json)
 fidopt run <method>#<preset> <dataset> --dev
+# another set of settings, a line of its own
+fidopt run <method> <dataset> --dev --set iterations=50
 # results computed elsewhere, one <case>.nii.gz a case
 fidopt score <name> <dataset> --outputs DIR --dev
 # the development board: every method and preset run here
@@ -102,23 +108,11 @@ elsewhere", `docs/evaluate.md`). Its rows go to
 its dotted path, as konfai-apps takes them), then read the development board: each set of
 settings is a line of its own, named by them, and every line is ranked.
 
-```bash
-fidopt run <method> <dataset> --dev
-fidopt run <method> <dataset> --dev --set iterations=50
-fidopt table <dataset> --dev
-```
-
-An app of your own folder runs from `FIDOPT_APPS`.
-
 ## 5. Bring it and read where it stands
 
-**An agent never chooses anything on the test cases.** They are public with their truth, so nothing stops it: this
-is a rule. Every `run` and `score` of the loop above takes `--dev`; never read a test case's score to choose anything.
-
-A line on the boards is the maintainers' run, on a reference machine, so that every line's time and memory compare:
-nobody else's test rows are published. Bring the method as a pull request on Hugging Face, its app folder and its
-`app.json` saying what the benchmark must know of it, on the apps repository of its task (the `add-method` skill is
-the order of work); once it is merged, the maintainers run it on the test cases. To see where it would stand before,
+Bring the method as a pull request on Hugging Face, its app folder and its `app.json` saying what the benchmark must
+know of it, on the apps repository of its task (the `add-method` skill is the order of work); once it is merged, the
+maintainers run it on the test cases. To see where it would stand before,
 run it on the test cases once, at the end, as it is (`fidopt run <method> <dataset>`): its rows stay on this machine.
 They are read beside the published lines:
 

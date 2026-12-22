@@ -9,7 +9,6 @@ from huggingface_hub import CommitOperationAdd, HfApi
 from huggingface_hub.hf_api import RepoFile, RepoFolder
 
 from fidopt import corpus  # noqa: E402
-from partitions import manifest
 
 UNIT = {"registration": "pairs", "segmentation": "images", "synthesis": "pairs"}
 HEAD = """---
@@ -80,6 +79,28 @@ def held(api: HfApi, repo: str, folder: str) -> int | None:
     if any(isinstance(e, RepoFile) and e.path.endswith("PENDING.md") for e in entries):
         return None
     return sum(isinstance(e, RepoFolder) for e in entries) or None
+
+
+def manifest(names: list[str]) -> dict:
+    """partitions.json: the public test and development case lists of the datasets named, resolved through the corpus's
+    descriptors so that a derived dataset takes its source's partition."""
+    datasets = {}
+    for name in names:
+        info = corpus.descriptor(name)
+        test, development = sorted(info["cases"]), sorted(info.get("development", []))
+        if len(test) != len(set(test)) or len(development) != len(set(development)) or set(test) & set(development):
+            raise ValueError(f"{name}: duplicate cases or overlapping test/development partitions")
+        datasets[name] = {"task": corpus.task(info), "origin": info.get("origin", []), "test": test,
+                          "development": development}
+        if "from" in info:
+            datasets[name]["from"] = info["from"]
+    return {
+        "format_version": 1,
+        "training_exclusion": "For evaluation on this benchmark, exclude test and development cases from training, including the same patients, their other examinations, and copies in other collections or tasks.",
+        "identifier_scope": "Benchmark case names, resolved from dataset descriptors. These lists are not a complete mapping to original patient IDs; consult each source and prepare.py before excluding subjects from another collection.",
+        "versioning": "Use this manifest from the same revision of this repository as the descriptors and checksums.",
+        "datasets": datasets,
+    }
 
 
 def main() -> None:

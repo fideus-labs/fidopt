@@ -19,22 +19,19 @@ as "not admitted" with the reason.
    weights' host, to confirm the declaration is true: the LICENSE file, the package metadata, any patent or
    non-commercial clause. The rule is PROTOCOL.md, section 5. No licence, terms that forbid running it here, or a
    declaration the source does not back: not admitted.
-2. **Convention.** The same command then registers a synthetic pair shifted by a known amount and reads the
-   field under every wrong convention (sign, component order, RAS axes, direction, spacing): the field as written
-   must find the shift and every wrong reading must miss it. The output ends with `OK`, `UNDECIDED` (the field did
-   not find the shift, so its convention is not told; only `OK` passes) or `FAILED` (a wrong reading fits better). A network
-   trained on anatomy may fail on a synthetic volume: run `fidopt check <method> --on <dataset> <case>` on a case
-   of the anatomy it was trained on; the field as written must beat every wrong reading and the zero field by a clear margin. A segmentation
-   or a synthesis method has no synthetic pair: `--on` a real case is its check, structure by structure (it must
-   produce some and beat the empty map on them), or against a constant image.
+2. **Convention.** The same command then checks the field's convention on a synthetic pair. A network trained on
+   anatomy may fail on a synthetic volume: run `fidopt check <method> --on <dataset> <case>` on a case of the anatomy
+   it was trained on. A segmentation or a synthesis method has no synthetic pair: `--on` a real case is its check.
+   The output ends with `OK`, `UNDECIDED` or `FAILED`, and only `OK` passes: how the check decides is PROTOCOL.md,
+   section 2, for a field, and `docs/contract.md` for a label map or a synthetic image.
 3. **Pins.** The code runs at a pinned version (a commit, a release archive by hash, an exact package version),
    weights are checked against their hash, and nothing is fetched from a moving branch. For an app, read
    `model.py` and `requirements.txt`.
 4. **Settings.** Compare what runs (`app.json`, `Prediction.yml`, the pull request's description) with the authors' official
    configuration: their README, their paper, the challenge organisers' call. Defaults compete with defaults: a
    setting chosen for a task must be a declared preset, never the main line. The app must give
-   the results of the authors' own code on the same cases, within that code's run-to-run spread: read the numbers its
-   port reported (`konfai-port` in KonfAI, "Prove it") and run one case again, held by `konfai-apps compare`. And `konfai-apps check` must say OK: every feature of the app runs.
+   the authors' results (PROTOCOL.md, section 4): read the numbers its port reported against the authors' own code
+   (`konfai-port` in KonfAI, "Prove it") and run one case again, held by `konfai-apps compare`. And `konfai-apps check` must say OK: every feature of the app runs.
 
 Write the verdict as: ranked, ranked with its licence marked (which one) or not admitted; the licence and where it is
 confirmed; the check's output lines; the pins; the settings and any departure from the official configuration; the
