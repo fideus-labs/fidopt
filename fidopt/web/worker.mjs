@@ -1,4 +1,4 @@
-// The boards at https://fidopt.io (wrangler.jsonc): the files `fidopt site` writes, served as they are, and for a reader
+// The boards at https://fidopt.io (cloudflare.config.ts): the files `fidopt site` writes, served as they are, and for a reader
 // that asks for Markdown (Accept: text/markdown, an agent) each page's Markdown, index.md beside its index.html. An
 // address that is no file gets 404.html, or 404.md for a reader of Markdown, with the status 404. A response that
 // depends on Accept says so (Vary: Accept). The Worker runs for the pages and for what is no file; every other file is
@@ -11,7 +11,7 @@
 const MARKDOWN = "text/markdown; charset=utf-8";
 const DOCS = "https://docs.fidopt.io/api";
 const READ = "GET, HEAD, OPTIONS";
-// The API catalogue (RFC 9727): written at /api/catalog.json, since wrangler uploads no hidden folder, and served here
+// The API catalogue (RFC 9727): written at /api/catalog.json, since the workflow's artifact holds no hidden folder, and served here
 const CATALOG = 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"';
 
 // A problem details object (RFC 9457), with what to do next: the API's errors are JSON, never a page.

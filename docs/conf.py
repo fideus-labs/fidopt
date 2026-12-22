@@ -15,7 +15,7 @@ author = "Fideus Labs"
 copyright = "2026, Fideus Labs"
 
 extensions = ["myst_parser"]
-html_baseurl = "https://docs.fidopt.io/"  # served without .html (wrangler.jsonc)
+html_baseurl = "https://docs.fidopt.io/"  # served without .html (cloudflare.config.ts)
 html_extra_path = ["robots.txt", "_headers"]  # _headers: the headers of safety, as fidopt.io's
 myst_enable_extensions = ["colon_fence", "html_image"]
 myst_heading_anchors = 3
@@ -108,7 +108,7 @@ def whole(name: str) -> str:
 
 
 def served(name):
-    """Where a page is served: without .html (wrangler.jsonc)."""
+    """Where a page is served: without .html (cloudflare.config.ts)."""
     return html_baseurl + ("" if name == "index" else name)
 
 

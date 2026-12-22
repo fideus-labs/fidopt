@@ -1153,3 +1153,10 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
     for path, body in files.items():
         errors = list(jsonschema.Draft202012Validator(_schema_of(spec, path), registry=registry).iter_errors(body))
         assert not errors, (path, errors[0].message)
+
+
+def test_a_closed_pull_request_deletes_the_previews_of_the_workers_deployed():
+    """website.yml's cleanup names each Worker as its cloudflare.config.ts does: under another name its preview stays online."""
+    root = WEB.parents[1]
+    named = [re.search(r'\bname: "([^"]+)"', (root / folder / "cloudflare.config.ts").read_text())[1] for folder in (".", "docs")]
+    assert re.findall(r"cf previews delete .* --worker (\S+)", (root / ".github/workflows/website.yml").read_text()) == named
