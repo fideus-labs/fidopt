@@ -22,7 +22,7 @@ import numpy as np
 import SimpleITK as sitk
 from PIL import Image, ImageDraw
 
-from fidopt import corpus, large, store  # noqa: E402
+from fidopt import corpus, large, store
 
 SIDE, OUT_PX = 768, 512
 LINE = (160, 178, 255)  # the site's accent, for outlines and dots
@@ -68,11 +68,8 @@ def window(values: np.ndarray, info: dict, hounsfield: bool) -> tuple[float, flo
 
 def otsu(values: np.ndarray) -> float:
     """Otsu's threshold of the values: the body against the background."""
-    counts, edges = np.histogram(values, bins=256)
-    p = counts / max(counts.sum(), 1)
-    w, mu = np.cumsum(p), np.cumsum(p * (edges[:-1] + edges[1:]) / 2)
-    between = (mu[-1] * w - mu) ** 2 / np.maximum(w * (1 - w), 1e-12)
-    return float(edges[int(np.argmax(between)) + 1])
+    (found := sitk.OtsuThresholdImageFilter()).Execute(sitk.GetImageFromArray(values.reshape(1, -1)))
+    return found.GetThreshold()
 
 
 def world_axis(direction: np.ndarray, index_axis: int) -> int:

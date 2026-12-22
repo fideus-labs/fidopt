@@ -16,7 +16,7 @@ from pathlib import Path
 
 import SimpleITK as sitk
 
-from fidopt import corpus, large, store  # noqa: E402
+from fidopt import corpus, large, store
 
 VOXELS = 64e6
 SLICER_SCRIPT = r'''
@@ -25,7 +25,7 @@ from pathlib import Path
 folder = Path(sys.argv[-1])
 for path in sorted(folder.glob("*.nii.gz")):
     name = path.name[:-7]
-    if "labels" in name or name in ("ignore",):
+    if "labels" in name or name == "ignore":
         node = slicer.util.loadSegmentation(str(path))
     else:
         node = slicer.util.loadVolume(str(path), {"labelmap": name.endswith("mask")})
