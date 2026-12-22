@@ -296,14 +296,10 @@ def development_cases(dataset: str) -> list[str]:
     return json.loads(grown.read_text()) if grown.exists() else descriptor(dataset).get("development", [])
 
 
-def split_of(dataset: str, name: str) -> str:
-    """The split a case of the dataset is in: test, development, or train for any other."""
-    return "test" if name in descriptor(dataset)["cases"] else "development" if name in development_cases(dataset) else "train"
-
-
 def case_folder(dataset: str, name: str) -> Path:
-    """Where a case is: $FIDOPT_DATA/<dataset>/<split>/<case>, its split the one it is in."""
-    return root() / dataset / split_of(dataset, name) / name
+    """Where a case is: $FIDOPT_DATA/<dataset>/<split>/<case>, its split test, development, or train for any other."""
+    split = "test" if name in descriptor(dataset)["cases"] else "development" if name in development_cases(dataset) else "train"
+    return root() / dataset / split / name
 
 
 def results() -> Path:
@@ -610,18 +606,15 @@ def builds(dataset: str, names) -> dict[str, str | None]:
     return out
 
 
-def _some(names: list[str]) -> str:
-    return ", ".join(names[:5]) + (f" … ({len(names)} in all)" if len(names) > 5 else "") if names else "none"
-
-
 def present(dataset: str, names: list[str] | None = None) -> list[Case]:
     """The cases asked for, as ``cases`` gives them, each built under FIDOPT_DATA: a case that is not is refused before
     a method runs, which would only fail on it."""
     info, found = descriptor(dataset), cases(dataset, names)
     if absent := [c.name for c in found if not c.folder.is_dir()]:
         known = set(info["cases"]) | set(info.get("development", []))
+        def some(names): return ", ".join(names[:5]) + (f" … ({len(names)} in all)" if len(names) > 5 else "") if names else "none"
         raise SystemExit(f"{', '.join(absent[:5])}{' …' if len(absent) > 5 else ''} not in {root() / dataset}: "
-                         + (f"{dataset} has no such case: its development cases are {_some(info.get('development', []))}, its test cases {_some(info['cases'])}" if set(absent) - known else
+                         + (f"{dataset} has no such case: its development cases are {some(info.get('development', []))}, its test cases {some(info['cases'])}" if set(absent) - known else
                             f"fidopt get {dataset} brings the development cases (run them with --dev)" if set(absent) <= set(info.get("development", [])) else
                             f"fidopt get {dataset} --test brings the test cases; fidopt verify {dataset} checks them"))
     return found

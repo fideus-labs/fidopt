@@ -5,19 +5,19 @@ datasets.json, methods.json) and one file a leaderboard, a dataset and a method 
 described by OUT/openapi.json (OpenAPI 3.1, SPEC) and named by the catalogue at /.well-known/api-catalog (RFC 9727),
 which the site's Worker (web/worker.mjs) serves from OUT/api/catalog.json: wrangler uploads no hidden folder. An
 address under /api/ that is no file, or a request that is no GET, gets a problem details object (RFC 9457) from the
-Worker. docs/api.md says what each field is.
+Worker. SPEC describes each field.
 
 A line of a dataset's leaderboard is the one the site shows: its rank (the mean of its ranks on the dataset's
 measures), the places it could hold, its scores and their intervals, its cost. A prompted method's lines are on the
 board of their protocol (a box, a click), apart from the leaderboard as on the pages; a method's results are its lines
 on every dataset, each saying its protocol. The scores of each case are not here: they are in the results repositories on Hugging Face."""
 from .corpus import slug
+from .published import NUMBERS
 
 VERSION = "1.0.0"  # the API's, in info.version; its paths say v1, which a change that breaks a reader would move
 ROOT = "api/v1"
-SCORES = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "folds", "mae", "psnr", "ssim", "seg_dice", "seg_hd95",
-          "dice_first", "dice_auc", "sdice_auc")  # the last three: a prompted method's, its first prompt and over its corrections
-COST = {"seconds": "seconds", "ram_mb": "ram_mb", "vram_mb": "vram_mb"}
+COST = ("seconds", "ram_mb", "vram_mb")
+SCORES = [k for k in NUMBERS if k not in COST]
 PROBLEM = "application/problem+json"
 
 
@@ -169,7 +169,9 @@ SCHEMAS = {
         "below_zero": {**_bool, "description": "A registration whose main measure does not beat the zero field's: shown, never ranked."},
         "licence": {"type": ["string", "null"], "description": "Why its licence is not an open one, when it is not."},
         "scores": {**_numbers, "description": "The mean of each measure: dice, sdice, hd95 (mm), tre (mm), rtre, sdlogj, folds (%), mae, psnr, ssim; "
-                                               "for a prompted method, dice_first (from the first prompt), dice_auc and sdice_auc (over its corrections)."},
+                                               "for a synthesis with a CT target, seg_dice and seg_hd95 (mm), the Dice and HD95 of its organs, shown and "
+                                               "never ranked; for a prompted method, dice_first (from the first prompt), dice_auc and sdice_auc (over its "
+                                               "corrections)."},
         "intervals": {**_numbers, "description": "The half-width of each mean's interval."},
         "cost": {**_numbers, "description": "seconds a case, ram_mb and vram_mb at their peak."},
         "notes": {"type": "array", "description": "What a reader should know of this line."}},

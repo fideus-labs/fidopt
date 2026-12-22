@@ -100,10 +100,11 @@ def commit(app: str) -> str:
 def fetch(app: str) -> str:
     """The app as its cases run it: at its commit, ``<repository>@<commit>:<App>[#<preset>]``, fetched whole into the
     cache before the first case of a process (runners/app.py fetch), so that each case runs the commit its rows name
-    without asking the Hub. Offline, the commit its last fetch here took. An app of FIDOPT_APPS as it is named."""
+    without asking the Hub. Offline, the commit its last fetch here took. An app of FIDOPT_APPS: its folder, its preset
+    kept, as konfai-apps takes one."""
     from huggingface_hub import constants
-    if _local(app):
-        return app
+    if local := _local(app):
+        return str(local.parent) + "".join(app.partition("#")[1:])
     sha = commit(app)
     repository, _, entry = app.rpartition(":")
     pinned = f"{repository.partition('@')[0]}@{sha}:{entry}"
@@ -362,6 +363,17 @@ def command(method: str) -> tuple[list[str], dict[str, str]]:
     return [python(), str(RUNNER / "serve.py")] if info.get("protocols") else [python(), str(RUNNER / "app.py"), task(info)], environment
 
 
+def started(method: str, gpu: str) -> tuple[list[str], dict[str, str]]:
+    """What runs the method on the GPU given (or the CPU), and its environment: command's, its app as its cases run it
+    (fetch). The apps' Python is checked first, unless the run is contained: the image has its own."""
+    arguments, extra = command(method)
+    if not container():
+        ready(arguments)
+    if "FIDOPT_APP" in extra:  # a test's own script is given no app
+        extra["FIDOPT_APP"] = fetch(extra["FIDOPT_APP"])
+    return arguments, {**os.environ, **extra, "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}
+
+
 #: What a contained run is given of the environment: the app, its settings and test-time copies, and the case's
 #: registration, nothing else
 PASSED = ("FIDOPT_APP", "FIDOPT_APP_SET", "FIDOPT_APP_TTA", "FIDOPT_APPS", "FIDOPT_REGISTRATION")
@@ -515,16 +527,13 @@ def _launch(method: str, inputs: list[str], work: Path, gpu: str, timeout: float
     """The method's runner with these arguments and ``more`` in its environment, on the GPU given (or none): its exit
     code, its cost and its log. It runs with the GPU to itself: a run another process interrupted is run again once
     the GPU is free, three times at most."""
-    arguments, extra = command(method)
-    environment = {**os.environ, **extra, **(more or {}), "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}
+    arguments, environment = started(method, gpu)
+    environment.update(more or {})
     log = work.parent / f"{work.name}.log"
     image = container()
-    if not image and "FIDOPT_APP" in extra:
-        environment["FIDOPT_APP"] = fetch(extra["FIDOPT_APP"])
     for _ in range(3):
         exclusive(gpu)
         if not image:
-            ready(arguments)
             code, cost = measure(arguments + inputs, environment, log, timeout, gpu=gpu)
         else:
             box = f"fidopt-{uuid.uuid4().hex[:12]}"
@@ -588,23 +597,25 @@ def channels(path, have: list[str], want: list[str], folder: Path) -> Path:
 
 def _on_image(method: str, case: Case, work: Path, gpu: str, timeout: float, modalities: list[str]) -> tuple[int, dict, Path]:
     """The method's runner on a segmentation or synthesis case: its image (the channels the method reads), the folder,
-    the modalities, the mask."""
+    the modalities, and the dataset's mask when the app's app.json declares a second input."""
     given = work.parent / f"{work.name}_inputs"
     image = channels(case.image, descriptor(case.dataset).get("channels", []), method_info(method).get("channels", []), given)
-    return _launch(method, [str(image), str(work), *modalities, str(case.mask or "")], work, gpu, timeout)
+    mask = case.mask if case.mask and len(json.loads(_manifest(method).read_text()).get("inputs", {})) >= 2 else ""
+    return _launch(method, [str(image), str(work), *modalities, str(mask)], work, gpu, timeout)
 
 
 def segment(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:
     """The method's label map on the case, written in the dataset's label ids: the contract gives the image, the
-    folder, the modality and the mask, and takes back SEG.nii.gz with terminology.json (the method's own ids and
-    names); the names are matched with the dataset's (structures.match) and the map rewritten. A structure the
-    method does not produce is background, and scores 0."""
+    folder, the modality and the mask, and takes back SEG.nii.gz in the method's own ids, which its app.json names
+    (``terminology``); the names are matched with the dataset's (structures.match) and the map rewritten. A structure
+    the method does not produce is background, and scores 0. An app that names no terminology is not run."""
     from . import structures
+    if not (terminology := method_info(method).get("labels")):  # its label ids could not be named
+        return {"error": f"{method}: its app.json names no terminology, the ids and names of the structures it writes"}, None
     code, cost, log = _on_image(method, case, work, gpu, timeout, descriptor(case.dataset)["modalities"][:1])
-    if code == 0 and (work / "SEG.nii.gz").exists() and (work / "terminology.json").exists():
+    if code == 0 and (work / "SEG.nii.gz").exists():
         try:  # RuntimeError: a file SimpleITK cannot read
             prediction = store.read(work / "SEG.nii.gz")
-            terminology = json.loads((work / "terminology.json").read_text())
         except (ValueError, RuntimeError) as error:
             return {**cost, "error": str(error)[-300:]}, None
         if error := _unfit(prediction, case, "SEG.nii.gz", labels=True):
@@ -616,7 +627,7 @@ def segment(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tu
         remapped.CopyInformation(prediction)
         sitk.WriteImage(remapped, str(work / "SEG.nii.gz"))  # kept in the dataset's ids
         return cost, remapped
-    return _failed(cost, code, log, timeout, "segmentation", "SEG.nii.gz with terminology.json")
+    return _failed(cost, code, log, timeout, "segmentation", "SEG.nii.gz")
 
 
 def synthesize(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:

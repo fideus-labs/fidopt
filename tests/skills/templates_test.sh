@@ -1,6 +1,6 @@
 #!/bin/bash
 # The wrap-method templates, built into two apps of no method and run through the benchmark's glue: a segmentation
-# (Otsu's body as label 1, with its terminology) and a synthesis (the image halved). What breaks here breaks every
+# (Otsu's body as label 1) and a synthesis (the image halved). What breaks here breaks every
 # app an agent writes from the templates. Needs the pixi environment and one 3D image.
 #   tests/skills/templates_test.sh IMAGE.nii.gz [WORK]
 set -euo pipefail
@@ -95,11 +95,11 @@ cat > "$WORK/apps/Half_Image/app.json" <<'EOF'
 EOF
 echo "SimpleITK" | tee "$WORK/apps/Otsu_Body/requirements.txt" > "$WORK/apps/Half_Image/requirements.txt"
 
-export KONFAI_APPS_INSTALL_REQUIREMENTS=0 FIDOPT_APPS="$WORK/apps" CUDA_VISIBLE_DEVICES=
-FIDOPT_APP=fideus-labs/fidopt-segmentation:Otsu_Body "$HERE/.pixi/envs/default/bin/python" "$HERE/fidopt/runners/app.py" segmentation "$IMAGE" "$WORK/seg" ct > "$WORK/seg.log" 2>&1
-FIDOPT_APP=fideus-labs/fidopt-synthesis:Half_Image "$HERE/.pixi/envs/default/bin/python" "$HERE/fidopt/runners/app.py" synthesis "$IMAGE" "$WORK/syn" ct ct > "$WORK/syn.log" 2>&1
+export KONFAI_APPS_INSTALL_REQUIREMENTS=0 CUDA_VISIBLE_DEVICES=
+FIDOPT_APP="$WORK/apps/Otsu_Body" "$HERE/.pixi/envs/default/bin/python" "$HERE/fidopt/runners/app.py" segmentation "$IMAGE" "$WORK/seg" ct > "$WORK/seg.log" 2>&1
+FIDOPT_APP="$WORK/apps/Half_Image" "$HERE/.pixi/envs/default/bin/python" "$HERE/fidopt/runners/app.py" synthesis "$IMAGE" "$WORK/syn" ct ct > "$WORK/syn.log" 2>&1
 "$HERE/.pixi/envs/default/bin/python" - "$IMAGE" "$WORK" <<'EOF'
-import json, sys
+import sys
 import numpy as np
 import SimpleITK as sitk
 
@@ -109,7 +109,6 @@ seg = sitk.ReadImage(f"{work}/seg/SEG.nii.gz")
 labels = sitk.GetArrayFromImage(seg)
 assert seg.GetSize() == image.GetSize() and set(np.unique(labels).tolist()) == {0, 1}, "the body as label 1, on the image's grid"
 assert 0.05 < labels.mean() < 0.95, "a body, not nothing nor everything"
-assert json.load(open(f"{work}/seg/terminology.json")) == {"1": "body"}, "the app's terminology"
 syn = sitk.GetArrayFromImage(sitk.ReadImage(f"{work}/syn/SYN.nii.gz")).astype(np.float64)
 gap = float(np.abs(syn - a / 2).max())
 # KonfAI's predictor accumulates outputs in float16: a value keeps its half-precision digits

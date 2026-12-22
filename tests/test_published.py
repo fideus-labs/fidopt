@@ -57,12 +57,6 @@ def tree(root: Path, rows: dict) -> Path:
     return root
 
 
-def test_rows_of_a_method_not_published_are_refused_before_anything_is_sent(hub):
-    with pytest.raises(SystemExit, match="unpublished: not a published method"):
-        published.publish(tree(hub / "local", {**ROWS, ("m", "unpublished", "x", "a"): {"case": "a", "tre": 2.0}}))
-    assert not published.scored()  # nothing reached the hub
-
-
 def test_results_computed_elsewhere_are_never_published(hub):
     """fidopt score's rows (submitted/) stay on the machine: an official line is a run of the method's app."""
     local = tree(hub / "local", {**ROWS, ("submitted", "mine", "x", "a"): {"case": "a", "tre": 0.1}})
@@ -140,21 +134,6 @@ def test_a_folder_named_by_fidopt_results_stands_alone(hub, monkeypatch):
     assert published.rows("x") == {} and published.scored() == set()
 
 
-def test_rows_kept_apart_are_never_published(hub, monkeypatch):
-    monkeypatch.setenv("FIDOPT_RESULTS", str(hub / "tuning"))
-    with pytest.raises(SystemExit, match="never published"):
-        published.publish(tree(hub / "local", ROWS))
-
-
-def test_scores_that_cannot_be_read_are_said_not_to_be_read(hub, monkeypatch, capsys):
-    def refused(repository, path, at=None):
-        raise OSError("401")
-
-    monkeypatch.setattr(published, "_download", refused)
-    assert published.rows("x") == {}
-    assert "could not be read" in capsys.readouterr().err
-
-
 def test_every_task_has_a_table_with_the_same_columns(hub):
     import pyarrow.parquet as parquet
     folder = hub / "tables"
@@ -165,29 +144,32 @@ def test_every_task_has_a_table_with_the_same_columns(hub):
     assert os.path.exists(folder / "evaluations.parquet")
 
 
-def test_a_row_of_another_build_is_not_published(hub, monkeypatch):
-    local = tree(hub / "local", {("m", "ants", "x", "a"): {"case": "a", "tre": 1.0, "built": "old"}})
-    monkeypatch.setattr(published, "builds", lambda name, cases: {case: "new" for case in cases})
-    with pytest.raises(SystemExit, match="another build"):
-        published.publish(local)
-    assert list(local.glob("*/*/*.json"))  # nothing removed
-
-
-def test_a_table_that_cannot_be_read_is_said_so(hub, monkeypatch):
-    """No token, no network: the boards hold this machine's rows alone, and fidopt table exits 1 so an agent knows."""
+def test_a_table_that_cannot_be_read_is_said_so(hub, monkeypatch, capsys):
+    """No token, no network: the boards hold this machine's rows alone, it is said, and fidopt table exits 1 so an agent
+    knows."""
     def refused(repository, path, at=None):
         raise OSError("401 Unauthorized")
     monkeypatch.setattr(published, "_download", refused)
     monkeypatch.setattr(published, "UNREAD", set())
     assert published.rows("x") == {} and published.UNREAD == {"registration"}
+    assert "could not be read" in capsys.readouterr().err
 
 
-def test_rows_of_development_cases_settings_or_a_local_app_are_never_published(hub, monkeypatch):
-    for rows, said in (({("m", "ants", "x", "dev1"): {"case": "dev1", "tre": 1.0}}, "not test cases"),
-                       ({("m", "ants", "x", "a"): {"case": "a", "tre": 1.0, "set": ["iterations=5"]}}, "settings of your own"),
-                       ({("m", "ants", "x", "a"): {"case": "a", "tre": 1.0, "apps": "local-1"}}, "from a folder")):
+def test_rows_that_are_not_a_published_apps_run_on_the_test_cases_are_never_published(hub, monkeypatch):
+    """A method not published, a development case, settings of one's own, an app from a folder, a row of another build,
+    rows kept apart (FIDOPT_RESULTS) or sent beside a folder of apps: refused before anything is sent, nothing removed."""
+    monkeypatch.setattr(published, "builds", lambda name, cases: {case: "new" for case in cases})
+    for i, (rows, said) in enumerate((({**ROWS, ("m", "unpublished", "x", "a"): {"case": "a", "tre": 2.0}}, "unpublished: not a published method"),
+                                      ({("m", "ants", "x", "dev1"): {"case": "dev1", "tre": 1.0}}, "not test cases"),
+                                      ({("m", "ants", "x", "a"): {"case": "a", "tre": 1.0, "set": ["iterations=5"]}}, "settings of your own"),
+                                      ({("m", "ants", "x", "a"): {"case": "a", "tre": 1.0, "apps": "local-1"}}, "from a folder"),
+                                      ({("m", "ants", "x", "a"): {"case": "a", "tre": 1.0, "built": "old"}}, "another build"))):
         with pytest.raises(SystemExit, match=said):
-            published.publish(tree(hub / "local", rows))
-    monkeypatch.setenv("FIDOPT_APPS", str(hub))
-    with pytest.raises(SystemExit, match="FIDOPT_APPS is set"):
-        published.publish(tree(hub / "local", ROWS))
+            published.publish(local := tree(hub / str(i), rows), drop=True)
+        assert list(local.glob("*/*/*.json"))  # nothing removed
+    for variable, said in (("FIDOPT_RESULTS", "never published"), ("FIDOPT_APPS", "FIDOPT_APPS is set")):
+        with monkeypatch.context() as patch:
+            patch.setenv(variable, str(hub / "elsewhere"))
+            with pytest.raises(SystemExit, match=said):
+                published.publish(tree(hub / variable, ROWS))
+    assert not published.scored()  # nothing reached the hub

@@ -152,7 +152,10 @@ def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = 
     zero field under a method's name), or whose mean main measure does not beat the zero field's (``below_zero``, shown
     marked: it would rank on the smoothness of a field that barely moves); a line without the dataset's main measure
     (the first of ``MAIN`` some line has); a segmentation line that writes fewer of the dataset's structures than
-    another (``coverage``)."""
+    another (``coverage``). A synthesis without its floor on every case ranks nothing: a method far below it would look
+    like the best of the rest."""
+    if zero_ranked and not floored(lines):
+        return [(k, public(v)) for k, v in sorted(lines.items())]
     complete = {}
     for key, value in sorted(lines.items(), key=lambda item: (-item[1].get("failed", 0), item[1].get("date", ""))):
         if value["cases"] == value["of"] and (zero_ranked or key[0] != "identity") and value.get("failed", 0) < value["of"]:
@@ -263,9 +266,8 @@ def board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, st
     preset's ``tier`` in its app.json) is never compared with lines run on defaults: it follows them, unranked. A method
     whose licence, or the licence of the data its weights learnt from, is not an open one is ranked with the others,
     ``licence`` saying which (corpus.restricted_licence). The rows of a dataset a method's app.json no longer applies to (run before its scope
-    was narrowed) are kept and left off the boards. A synthesis board without
-    the source as given on every case ranks nothing: a method far below that floor would look like the best of the rest.
-    The board of a prompted method's ``protocol`` holds the lines of the methods given its prompts, never the others'."""
+    was narrowed) are kept and left off the boards. A synthesis board without the source as given on every case ranks
+    nothing (ranked). The board of a prompted method's ``protocol`` holds the lines of the methods given its prompts, never the others'."""
     from .run import applies, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     from .run import described as known
     lines = {key: line(dataset, key[0], rows, protocol=protocol) for key, rows in load(dataset, protocol=protocol).items()}
@@ -278,10 +280,8 @@ def board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, st
         return {**value, "licence": why} if why else value
     tuned = {key: {**licensed(key, value), "tier": 2} for key, value in lines.items() if described(key[0]) and method_info(key[0]).get("tier", 1) > 1}
     rest = {k: licensed(k, v) for k, v in lines.items() if k not in tuned}
-    synthesis = task(descriptor(dataset)) == "synthesis"
-    floorless = synthesis and not floored(rest)
-    return (([] if floorless else ranked(rest, descriptor(dataset).get("unranked", ()), synthesis))
-            + [(k, public(v)) for group in ((rest,) if floorless else ()) + (tuned,) for k, v in sorted(group.items())])
+    return (ranked(rest, descriptor(dataset).get("unranked", ()), task(descriptor(dataset)) == "synthesis")
+            + [(k, public(v)) for k, v in sorted(tuned.items())])
 
 
 def floored(lines: dict) -> bool:
@@ -297,10 +297,7 @@ def development_board(dataset: str, protocol: str | None = None) -> list[tuple[t
         return []
     lines = {key: line(dataset, key[0].split(" ")[0], rows, cases, protocol)  # the app behind a line of settings (run.settings)
              for key, rows in load(dataset, cases, protocol).items()}
-    synthesis = task(descriptor(dataset)) == "synthesis"
-    if synthesis and not floored(lines):  # as on the board: no floor, no ranking
-        return [(k, public(v)) for k, v in sorted(lines.items())]
-    return ranked(lines, descriptor(dataset).get("unranked", ()), synthesis)
+    return ranked(lines, descriptor(dataset).get("unranked", ()), task(descriptor(dataset)) == "synthesis")
 
 
 def show(dataset: str, dev: bool = False) -> None:

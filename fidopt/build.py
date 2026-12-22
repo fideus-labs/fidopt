@@ -42,6 +42,7 @@ exact, on a deformation no body made. A test case's draw also takes the maintain
 that nobody can draw its deformation again: its test cases come built from Hugging Face, and only the maintainers build
 them. A development case's draw is public.
 """
+import collections
 import hashlib
 import itertools
 import json
@@ -88,10 +89,10 @@ def _mask(mask: sitk.Image, image_path: Path, destination: Path) -> None:
 
 def _landmarks(source: Path, image_path: Path, destination: Path, spec: dict) -> None:
     """One x,y,z row a point (x,y on a 2D image), in mm along the world (LPS) axes. Voxel coordinates go through their
-    own image's geometry; ``skip_columns`` drops leading columns (a rank), since a rank read as a coordinate raises
-    nothing."""
-    reader = store.geometry(image_path)
-    n, points = reader.GetDimension(), []
+    own image's geometry, read without its voxels; ``skip_columns`` drops leading columns (a rank), since a rank read
+    as a coordinate raises nothing."""
+    geometry = store.geometry(image_path)
+    n, points = geometry.GetDimension(), []
     for line in source.read_text().splitlines():
         parts = line.strip().replace(",", " ").replace(";", " ").split()[spec.get("skip_columns", 0):]
         try:
@@ -100,7 +101,8 @@ def _landmarks(source: Path, image_path: Path, destination: Path, spec: dict) ->
             continue  # a header
     points = np.array([p for p in points if len(p) == n])
     if spec["unit"] == "voxel":
-        image = store.read(image_path)
+        image = sitk.Image([1] * n, sitk.sitkUInt8)  # one voxel, with the image's geometry
+        image.SetSpacing(geometry.GetSpacing()), image.SetOrigin(geometry.GetOrigin()), image.SetDirection(geometry.GetDirection())
         points = np.array([image.TransformContinuousIndexToPhysicalPoint((p - spec["first_index"]).tolist()) for p in points])
     np.savetxt(destination, points, fmt="%.17g", delimiter=",")
 
@@ -865,7 +867,7 @@ def verify(dataset: str, dev: bool = False) -> bool:
     if not set(wrong) - close:
         print(f"{dataset}: {len(expected)} files as recorded", flush=True)
     else:  # how many, and of which kind: the cases not built yet show as missing
-        counts = {kind: list(said.values()).count(kind) for kind in dict.fromkeys(said.values())}
+        counts = collections.Counter(said.values())
         print(f"{dataset}: of {len(expected)} files, " + ", ".join(f"{n} {kind}" for kind, n in counts.items()), flush=True)
         if missing:
             print(f"{dataset}: fidopt get {dataset}{'' if dev else ' --test'} brings the missing cases", flush=True)

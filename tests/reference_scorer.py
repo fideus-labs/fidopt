@@ -1,47 +1,25 @@
 """What a displacement field is worth on a case: the same scorer for every method.
 
 Where Learn2Reg defines a label or field metric, it is computed the way the organisers' code does (MDL-UzL/L2R,
-evaluation/): labels warped by nearest neighbour with background outside the moving image, and their SDlogJ. HD95 is
-KonfAI's, computed here apart: between the two maps' contours. A landmark is carried as ITK's DisplacementFieldTransform carries it (linear, from
-the voxels around it), where their code reads the field by a cubic B-spline.
+evaluation/), except where PROTOCOL.md says otherwise: labels warped by nearest neighbour as ITK resamples, and their
+SDlogJ. HD95 is KonfAI's, computed here apart: between the two maps' contours. A landmark is carried as ITK's
+DisplacementFieldTransform carries it (linear, from the voxels around it), where their code reads the field by a cubic
+B-spline.
 """
-import os
-from concurrent.futures import ThreadPoolExecutor
-
 import numpy as np
 import SimpleITK as sitk
 from scipy import ndimage
-from scipy.ndimage import find_objects
 
 from fidopt import fields, store
 from fidopt.corpus import Case
 
 
 
-def warp(moving: sitk.Image, fixed: sitk.Image, field: sitk.Image, nearest: bool = False) -> sitk.Image:
-    """``moving`` brought onto the fixed grid through the field."""
-    transform = sitk.DisplacementFieldTransform(sitk.Cast(field, sitk.sitkVectorFloat64))
-    interpolator = sitk.sitkNearestNeighbor if nearest else sitk.sitkLinear
-    return sitk.Resample(moving, fixed, transform, interpolator, 0.0, moving.GetPixelID())
-
-
 def warp_labels(moving_labels: sitk.Image, fixed: sitk.Image, field: sitk.Image) -> np.ndarray:
-    """Nearest-neighbour warp of a label map, the Learn2Reg way: a voxel whose x + u(x) falls outside the moving image's
-    voxel centres is background, as with the official ``map_coordinates(order=0, mode='constant')``. ITK alone takes
-    the edge voxel up to half a voxel outside, which changes the labels that touch the image border."""
-    warped = sitk.GetArrayFromImage(warp(moving_labels, fixed, field, nearest=True))
-    u, n = sitk.GetArrayViewFromImage(field), field.GetDimension()
-    grid = np.array(field.GetDirection()).reshape(n, n) @ np.diag(field.GetSpacing())
-    ramps = np.ogrid[tuple(slice(0, s) for s in warped.shape)][::-1]  # i, j(, k): the index along each image axis
-    # x + u(x) - moving origin, in mm
-    moved = [field.GetOrigin()[c] - moving_labels.GetOrigin()[c] + sum(grid[c, a] * ramps[a] for a in range(n))
-             + u[..., c] for c in range(n)]
-    to_index = np.linalg.inv(np.array(moving_labels.GetDirection()).reshape(n, n) @ np.diag(moving_labels.GetSpacing()))
-    for axis in range(n):
-        index = sum(to_index[axis, c] * moved[c] for c in range(n))
-        # 1e-6 voxel: a border voxel that does not move stays in, whatever the rounding of the world coordinates
-        warped[(index < -1e-6) | (index > moving_labels.GetSize()[axis] - 1 + 1e-6)] = 0
-    return warped
+    """A label map brought onto the fixed grid through the field by nearest neighbour, as ITK resamples: a point more
+    than half a voxel outside the moving image is background."""
+    transform = sitk.DisplacementFieldTransform(sitk.Cast(field, sitk.sitkVectorFloat64))
+    return sitk.GetArrayFromImage(sitk.Resample(moving_labels, fixed, transform, sitk.sitkNearestNeighbor, 0.0, moving_labels.GetPixelID()))
 
 def to_voxels(field: sitk.Image) -> np.ndarray:
     """The inverse of ``fields.from_voxels``: [i, j, k, 3], voxels along the index axes."""
@@ -91,18 +69,11 @@ def hd95(a: np.ndarray, b: np.ndarray, spacing_zyx) -> float:
 
 def per_label(fixed: np.ndarray, warped: np.ndarray, spacing_zyx) -> dict[str, list[float]]:
     """{label: [Dice, HD95 in mm]} for every label present in both maps."""
-    boxes = [{k + 1: box for k, box in enumerate(find_objects(m)) if box is not None} for m in (fixed, warped)]
-
-    def one(label: int) -> list[float]:
-        # inside the box that holds the label in both maps: the same values as on the whole volume, much sooner
-        box = tuple(slice(min(p.start, q.start), max(p.stop, q.stop)) for p, q in zip(boxes[0][label], boxes[1][label]))
-        a, b = fixed[box] == label, warped[box] == label
-        distance = hd95(a, b, spacing_zyx)
-        return [round(float(2.0 * (a & b).sum() / (a.sum() + b.sum())), 5), round(float(distance), 4)]
-
-    labels = sorted(boxes[0].keys() & boxes[1].keys())
-    with ThreadPoolExecutor(min(8, os.cpu_count() or 1)) as pool:  # the distance transforms release the interpreter
-        return {str(int(label)): values for label, values in zip(labels, pool.map(one, labels))}
+    out = {}
+    for label in sorted(present(fixed) & present(warped)):
+        a, b = fixed == label, warped == label
+        out[str(label)] = [round(float(2.0 * (a & b).sum() / (a.sum() + b.sum())), 5), round(hd95(a, b, spacing_zyx), 4)]
+    return out
 
 
 def landmarks(path) -> np.ndarray:

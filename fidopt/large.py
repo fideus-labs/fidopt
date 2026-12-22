@@ -24,7 +24,6 @@ Building never holds a level 0 whole: images are read, aligned and downsampled b
 """
 import os
 import shutil
-import tempfile
 from pathlib import Path
 from typing import NamedTuple
 
@@ -213,18 +212,6 @@ def source(path: Path) -> tuple[da.Array, tuple, tuple]:
     return array, reader.GetSpacing(), reader.GetOrigin()
 
 
-def _landmarks(source_csv: Path, image: Path, destination: Path, spec: dict) -> None:
-    """build's landmarks, read through a one-voxel image with the OME-Zarr image's geometry: the same rows, placed the
-    same way, without reading the image."""
-    geometry = grid(image)
-    header = sitk.Image([1] * len(geometry.size), sitk.sitkUInt8)
-    header.SetSpacing(geometry.spacing)
-    header.SetOrigin(geometry.origin)
-    with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
-        sitk.WriteImage(header, f"{tmp}/geometry.mha")  # MetaImage: the geometry's digits as they are
-        build._landmarks(source_csv, Path(f"{tmp}/geometry.mha"), destination, spec)
-
-
 def build_case(layout: dict, source_folder: Path, destination: Path) -> None:
     """build.build_case for a large dataset: each image, mask and label map read from the provider's file block by
     block and written as an OME-Zarr store; the landmarks as build writes them."""
@@ -247,7 +234,8 @@ def build_case(layout: dict, source_folder: Path, destination: Path) -> None:
                 write(values, destination / "truth" / f"{name}.ome.zarr", map_spacing, map_origin, labels=True)
         points = layout.get(f"{side}_landmarks")
         if points and (source_folder / points).exists():
-            _landmarks(source_folder / points, destination / f"{side}.ome.zarr", destination / "truth" / f"{side}_landmarks.csv", layout["landmarks"])
+            build._landmarks(source_folder / points, destination / f"{side}.ome.zarr", destination / "truth" / f"{side}_landmarks.csv",
+                             layout["landmarks"])
         elif points:
             print(f"{destination.name}: no {side} landmarks in the source")
 
