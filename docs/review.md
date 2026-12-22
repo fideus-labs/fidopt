@@ -9,7 +9,7 @@ curl -LsSf https://hf.co/cli/install.sh | bash
 export PATH="$HOME/.local/bin:$PATH"
 hf auth login
 # fidopt's skills, for your agent
-npx skills install -y fideus-labs/fidopt
+npx skills add -y fideus-labs/fidopt
 ```
 
 Then start your agent there and ask:

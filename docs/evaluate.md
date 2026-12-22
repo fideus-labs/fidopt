@@ -5,7 +5,7 @@
 ```bash
 cd /path/to/your/method
 # fidopt's skills, for your agent
-npx skills install -y fideus-labs/fidopt
+npx skills add -y fideus-labs/fidopt
 ```
 
 Then start your agent there and ask:
