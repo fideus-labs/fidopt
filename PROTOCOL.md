@@ -218,9 +218,8 @@ it, and the next `fidopt run` runs the case again. The rows' one copy is the Hug
 (`scores/<task>.parquet`), and `fideus-labs/fidopt-results-restrictive` for the datasets under non-commercial terms: a
 dataset's rows are in the repository of its licence, as its data is. The boards read their latest revision. A run's
 rows stay in `results/<machine>/<method>/<dataset>.json` on the machine that ran it, read over the published ones,
-until a maintainer's `fidopt publish` sends each to its dataset's repository. The result itself is kept small, for the site's viewer (`docs/results-format.md`): a registration's
-field sampled at most 128 points a side (512 in 2D) as float16, a label map or a synthetic image whole, as a
-multiscale store; nothing on a large dataset.
+until a maintainer's `fidopt publish` sends each to its dataset's repository. The result itself is kept for the site's
+viewer, as `docs/results-format.md` says; nothing on a large dataset.
 
 **A failure is a row.** A case with no field, an invalid field, or a timeout is recorded with its error and counts as
 the unregistered pair, as a challenge scores a missing submission, except for its regularity: the zero field's would
@@ -407,8 +406,7 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
   mean place, a method's place on a dataset being one more than the number of lines ranked above it. There is no ranking across tracks, and a track names its task (`"task"`, registration unless it says
   otherwise). Tracks marked `"truth": "automatic"` hold datasets whose labels come from a network, and are shown
   apart; so is a track marked `"apart"` with its reason, its ground truth
-  keeping its grade. On the official board a track ranks on the datasets whose licence admits them (`spdx`: every part an
-  open licence that allows commercial use, as `licences.json` at the root of `fideus-labs/fidopt` lists them), the
+  keeping its grade. On the official board a track ranks on the datasets whose licence admits them ("Two boards"), the
   others shown after them, "research only"; on the research board it ranks on all its datasets, each one not admitted showing its `use`. The site also lets a reader rank a choice of
   datasets of one task together, their favorites or what a filter leaves: that ranking is the reader's choice, by the
   same rule, and not one of the benchmark's leaderboards.

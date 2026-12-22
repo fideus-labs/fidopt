@@ -44,12 +44,9 @@ descriptor key.
 5. **Split.** The rule is PROTOCOL.md's "The split". Draw with `fidopt draw` (seed 2026, strata when the data has
    several sources), one case a subject, and name every case left out of the pool, with its reason, in
    `draw.held_out`.
-6. **Native images.** Nothing is resampled. A registration pair gets the least start that works, from intensities:
-   as delivered (`"aligned": true`), `"image-centres"`, `"elastix-translation"`, then `"elastix-rigid"` only when a
-   rotation is needed (`-centred` when one image is cut out of the other). The build writes it into the moving image's
-   header, holds it against the truth and redoes it from the truth's translation where it is far
-   (`alignment/checked.json`, PROTOCOL.md). No affine. Look at the overlay of each choice, and at how many starts were
-   redone. A synthesis target lies
+6. **Native images.** Nothing is resampled. A registration pair gets the least start that works, as PROTOCOL.md's
+   "Alignment" says (the descriptor's values: `docs/add-dataset.md`). Look at the overlay of each choice, and at how
+   many starts the build redid from the truth (`alignment/checked.json`). A synthesis target lies
    on the source's grid voxel for voxel: the provider's alignment if it gives one, otherwise an IMPACT-Reg
    registration kept in `<Name>/transforms/` and graded `automatic`.
 7. **`prepare.py`.** Turns the provider's files into one folder a case, nothing more, on the one interface every

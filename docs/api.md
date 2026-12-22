@@ -21,21 +21,11 @@ uses: `ACDC` for <https://fidopt.io/dataset/ACDC/>.
 
 ## A line
 
-A method's result on a dataset, as the dataset's leaderboard shows it ([Protocol](protocol.md) says how it is computed):
-
-- `rank`: the mean of its ranks on the dataset's measures, lower is better; null when the line is not ranked.
-- `places`: the best and the worst place it could hold, counting the lines the test cannot tell it from (`tied`).
-- `scores`: the mean of each measure: `dice`, `sdice`, `hd95` (mm), `tre` (mm), `rtre`, `sdlogj`, `folds` (%), `mae`,
-  `psnr`, `ssim`, and for a prompted method `dice_first` (from its first prompt), `dice_auc` and `sdice_auc` (over its
-  corrections); `intervals`: the half-width of each mean's interval.
-- `cost`: `seconds` a case, `ram_mb` and `vram_mb` at their peak.
-- `cases` of `of` scored, `failed` of them failed; `machine` and `date` say where and when it ran.
-- `tuned`: run with settings chosen for the task, shown and never ranked; `below_zero`: a registration whose main
-  measure does not beat the zero field's, shown and never ranked; `licence`: why the method's licence is not an open
-  one, when it is not.
-- `method`: the method's name in the API, null for the zero field; `run`: the app that ran, its preset after `#`.
-- `protocol`: for a prompted method, the prompts it was given (`box`, `click`); its line is on that protocol's board,
-  apart from the leaderboard, as on the pages. Null on the leaderboard. `datasets_ranked` counts the leaderboards only.
+A method's result on a dataset, as the dataset's leaderboard shows it: its rank (lower is better, null when the line
+is not ranked), the places it could hold, the mean of each measure with its interval, its cost, and where and when it
+ran. [openapi.json](https://fidopt.io/openapi.json) describes each field (`Line`), and [the protocol](protocol.md)
+says how each is computed. A prompted method's lines are on the board of its protocol, apart from the leaderboard, as
+on the pages; a method's `datasets_ranked` counts the leaderboards only.
 
 The score of each case is not in the API: it is in the results repositories on Hugging Face,
 [fideus-labs/fidopt-results](https://huggingface.co/datasets/fideus-labs/fidopt-results).

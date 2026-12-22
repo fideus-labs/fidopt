@@ -6,11 +6,9 @@ license: Apache-2.0
 
 # Propose a correction of a reference
 
-A reference is what a method's result is scored against. A correction of one is a pull request on the corpus
-repository of the dataset's licence on Hugging Face, `fideus-labs/fidopt` or, for a dataset under non-commercial
-terms (`"use": "non-commercial"` in its descriptor), `fideus-labs/fidopt-restrictive`, opened under your own account: it never changes the reference by
-itself. A maintainer reads it, and accepting it is a new version of the dataset's truth, every row scored again
-against it ([Correct a reference](https://docs.fidopt.io/review)).
+A reference is what a method's result is scored against. A correction of one is a pull request on the corpus on
+Hugging Face, opened under your own account; what happens to it is in
+[Correct a reference](https://docs.fidopt.io/review).
 
 ## 1. Find what is wrong
 
@@ -53,5 +51,4 @@ api.create_commit(corpus, repo_type="dataset", create_pr=True,
                               CommitOperationAdd(f"{folder}/{file}", file)])
 ```
 
-`structure` names the structure corrected (a name of `fidopt/structures.json`), `null` for several. The dataset's page
-and the case's list the pull request from then on: open, accepted (merged) or not accepted (closed, with why).
+`structure` names the structure corrected (a name of `fidopt/structures.json`), `null` for several.

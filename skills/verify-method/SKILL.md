@@ -6,12 +6,9 @@ license: Apache-2.0
 
 # Verify a method before it joins fidopt
 
-A method joins as an app: a folder `<App>/` of the apps repository of its task on Hugging Face
-(https://huggingface.co/fideus-labs), or of a repository that one's `apps.json` names, whose `app.json` says what the
-benchmark must know of it (`docs/add-method.md`); it is named as `konfai-apps` names it, `<repository>:<App>`. It comes as a pull request on that
-repository; until it is merged, `FIDOPT_APPS` names a local folder of apps (the contract of its task in
-`docs/contract.md`). The verdict rests on four checks, in this order; a failed check ends the review
-as "not admitted" with the reason.
+A method joins as an app, `<repository>:<App>`, brought as a pull request (`docs/add-method.md`: what its `app.json`
+says, and where it is proposed); until it is merged, `FIDOPT_APPS` names a local folder of apps. The verdict rests on
+four checks, in this order; a failed check ends the review as "not admitted" with the reason.
 
 1. **Licence.** `fidopt check <method>` first prints the declared licence (`app.json` `license`, an SPDX
    identifier) and whether it is among the open ones, the licences `admitted_licences` lists in `methods/screening.json` of the apps repository of its
@@ -19,11 +16,9 @@ as "not admitted" with the reason.
    weights' host, to confirm the declaration is true: the LICENSE file, the package metadata, any patent or
    non-commercial clause. The rule is PROTOCOL.md, section 5. No licence, terms that forbid running it here, or a
    declaration the source does not back: not admitted.
-2. **Convention.** The same command then checks the field's convention on a synthetic pair. A network trained on
-   anatomy may fail on a synthetic volume: run `fidopt check <method> --on <dataset> <case>` on a case of the anatomy
-   it was trained on. A segmentation or a synthesis method has no synthetic pair: `--on` a real case is its check.
-   The output ends with `OK`, `UNDECIDED` or `FAILED`, and only `OK` passes (exit 0; the others exit 1): how the check decides is PROTOCOL.md,
-   section 2, for a field, and `docs/contract.md` for a label map or a synthetic image.
+2. **Convention.** The same command then checks a registration's field on a synthetic pair; a segmentation, a
+   synthesis, or a network trained on anatomy is checked `--on` a real case of the anatomy it was trained on
+   (`docs/add-method.md`, "Check and run"). Only `OK` passes; how each check decides is `docs/contract.md`.
 3. **Pins.** The code runs at a pinned version (a commit, a release archive by hash, an exact package version),
    weights are checked against their hash, and nothing is fetched from a moving branch. For an app, read
    `model.py` and `requirements.txt`.

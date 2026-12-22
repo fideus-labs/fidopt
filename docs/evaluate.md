@@ -36,7 +36,7 @@ fidopt score my_method ACDC_Seg --outputs /path/to/maps --dev
 
 `fidopt score` reads the ground truth of the cases from your copy of the corpus and scores every case again each time, as
 often as needed. The rows go to `$FIDOPT_DATA/results/submitted/` with `--dev`; without it, to `results/submitted/`,
-the test cases scored, a line for your own eyes: a line on the boards is the maintainers' run of the method's app (`fidopt run`).
+the test cases scored, a line for your own eyes ([Protocol](protocol.md), "The test ground truth").
 They show accuracy only: time and memory are measured only when the benchmark runs the method itself. On a large
 dataset a field is in millimetres, on a grid that covers the fixed image.
 

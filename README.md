@@ -90,14 +90,6 @@ Not all the friction is gone: each dataset keeps its provider's licence and acce
 Segmentation and synthesis reuse the registration machinery: the same descriptors, the same run contract, the same
 boards.
 
-## Publish your method, and let people use it
-
-A method that enters the official board comes as a [KonfAI](https://github.com/fideus-labs/KonfAI) app: a
-`Prediction.yml`, the weights, an `app.json`. We run it, score it, and, if its licence and its authors allow,
-publish it next to its line. From there it runs wherever KonfAI runs, with the same command: the command line,
-3D Slicer through SlicerKonfAI, and the browser on WebGPU through KonfAI's Rust engine. The exchange is also the
-place where methods are found and used.
-
 ## For agents
 
 Everything an agent needs is a command: list the problems (`fidopt datasets --json`), build the development cases, get
@@ -118,27 +110,29 @@ development case names are public in the
 along with the same subjects' other scans and their copies in other collections. Development cases are for tuning,
 test cases for the final evaluation.
 
-A dataset reserves 10% of its independent subjects for testing, at least 10 and at most 30, or keeps its provider's
-released test split whole, and as many again for development. Images stay on their native grids: nothing is
-resampled. Sources with a single subject are kept as
+Every dataset's test and development cases are drawn by one rule ([the protocol](https://docs.fidopt.io/protocol.html),
+"The split"). Images stay on their native grids: nothing is resampled. Sources with a single subject are kept as
 [examples](https://huggingface.co/datasets/fideus-labs/fidopt/tree/main/examples), outside the benchmark.
 
-The corpus lives on Hugging Face, one repository a licence, never mixed: the datasets open to commercial use in
+The corpus lives on Hugging Face, one repository a licence: the datasets open to commercial use in
 [fideus-labs/fidopt](https://huggingface.co/datasets/fideus-labs/fidopt), those for non-commercial research in
-`fideus-labs/fidopt-restrictive`. Each dataset is a folder there: its descriptor, its licence (`LICENSE.md`), its
-`prepare.py`, its checksums and its thumbnail, and its built cases, development and test, their ground truth included, to
-download or to build again from the original downloads with `fidopt build`. Each dataset keeps its own licence: the
-official board ranks the datasets open to commercial use, the research board every dataset. Tracks outside biomedical
+`fideus-labs/fidopt-restrictive`. Each dataset is a folder there, its built cases and their ground truth included, to
+download or to build again from the provider's files ([what the folder holds](https://docs.fidopt.io/add-dataset.html#on-hugging-face)).
+Each dataset keeps its own licence: the official board ranks the datasets open to commercial use, the research board
+every dataset. Tracks outside biomedical
 imaging (scenes, plants) are kept as generic 2D registration problems and ranked apart. The datasets, track by track,
 are listed on [fidopt.io](https://fidopt.io) and in the card of each repository.
 
 ## The baselines
 
 Every baseline is a [KonfAI app](https://huggingface.co/fideus-labs/fidopt-registration), and the app is all there is:
-what the benchmark runs is what you run. A method is first ported to KonfAI, at a pinned version (the network weights
-checked against their hash), and joins once its app gives its authors' results; why a port, and how close it must
-come, is in [the protocol](https://docs.fidopt.io/protocol.html) ("How methods run"). Its settings are in its
-`Prediction.yml`, what runs and how to cite it in its `app.json`.
+what the benchmark runs is what you run, with the same command, from the command line, in 3D Slicer through
+SlicerKonfAI or in the browser on WebGPU through KonfAI's Rust engine. A method is first ported to KonfAI, at a pinned
+version (the network weights checked against their hash), and joins once its app gives its authors' results; why a
+port, and how close it must come, is in [the protocol](https://docs.fidopt.io/protocol.html) ("How methods run"). Its
+settings are in its `Prediction.yml`, what runs and how to cite it in its `app.json`. A method brought to the official
+board is published next to its line, where its licence and its authors allow: the exchange is also where methods are
+found and used.
 
 Segmentation baselines are KonfAI apps too, their labels matched with each dataset's structures by name
 ([fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation)), and so are synthesis baselines
@@ -156,8 +150,7 @@ that name: a method is named as `konfai-apps` names its app.
 # fidopt brings torch with CUDA (about 6 GB); on a machine without a GPU, take the CPU build:
 #   pip install fidopt --extra-index-url https://download.pytorch.org/whl/cpu
 pip install fidopt
-# the environment the methods run in, apart from fidopt's: KonfAI, konfai-apps and torch (the CPU build on a machine
-# without an NVIDIA GPU); a method's own packages go there on its first run, never into fidopt's Python
+# the environment the methods run in, apart from fidopt's (fidopt setup --help)
 fidopt setup
 export FIDOPT_DATA=$PWD/corpus
 # the datasets, and a leaderboard with the published rows
@@ -173,8 +166,7 @@ fidopt run fideus-labs/fidopt-registration:Demons L2R_HippocampusMR
 ```
 
 To work on fidopt itself, a clone and `pixi install` give the environment `pixi.lock` holds; `pixi run serve` serves the
-leaderboards on :8090. Without pixi, from the clone and with Node.js, `python -m fidopt site _build/site` writes them and
-`python -m http.server -d _build/site` serves them.
+leaderboards on :8090 (without pixi, `fidopt site --help` says how).
 
 Already have results? `fidopt score my_method L2R_HippocampusMR --dev --outputs /path/to/fields` scores them on the
 development cases: fields, label maps or synthetic images, one file a case
