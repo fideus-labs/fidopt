@@ -663,6 +663,43 @@ def test_konfai_scores_a_2d_case_as_the_reference_scorer_does(monkeypatch, tmp_p
     assert np.isclose(row["rtre"], row["tre"] / np.linalg.norm(np.multiply((64, 48), (0.5, 0.8))))
 
 
+def test_a_label_at_the_border_is_carried_as_itk_resamples(monkeypatch, tmp_path):
+    """A field that reads less than half a voxel outside the moving map finds its border label there, not background."""
+    (tmp_path / "truth").mkdir()
+    full = sitk.Image([24, 20, 16], sitk.sitkUInt8) + 1
+    for name in ("fixed", "truth/fixed_labels", "truth/moving_labels"):
+        store.write(full, str(tmp_path / f"{name}.ome.zarr"))
+    field = sitk.GetImageFromArray(np.full((16, 20, 24, 3), 0.4, np.float32), isVector=True)
+    sitk.WriteImage(field, str(tmp_path / "DVF.nii.gz"))
+    monkeypatch.setattr(evaluation, "descriptor", lambda dataset: {})
+    case = Case("x", "a", tmp_path)
+    assert evaluation.evaluate_registration("x", {case: tmp_path / "DVF.nii.gz"})[0]["a"]["dice"] == score.score(case, field)["dice"] == 1
+
+
+def test_the_mask_goes_to_an_app_that_declares_a_second_input(monkeypatch, tmp_path):
+    hub(monkeypatch, tmp_path, {"Seg": {"task": "segmentation", "cases": ["t"], "modalities": ["ct"]}})
+    given = []
+    monkeypatch.setattr(run, "_launch", lambda method, inputs, *a: given.append(inputs[-1]) or (0, {}, tmp_path))
+    monkeypatch.setattr(run, "_manifest", lambda method: tmp_path / f"{method}.json")
+    monkeypatch.setattr(run, "method_info", lambda method: {})
+    case = types.SimpleNamespace(dataset="Seg", image=tmp_path / "image.ome.zarr", mask=tmp_path / "mask.ome.zarr")
+    for name, inputs in (("one", {"Volume": {}}), ("two", {"Volume": {}, "Mask": {}})):
+        (tmp_path / f"{name}.json").write_text(json.dumps({"inputs": inputs}))
+        run._on_image(name, case, tmp_path / "work", "cpu", 1, ["ct"])
+    assert given == ["", str(case.mask)]
+
+
+def test_a_check_and_a_session_need_this_host_s_python_a_contained_run_the_image_s(monkeypatch, tmp_path):
+    """FIDOPT_CONTAINER contains a run alone: what runs on this host says fidopt setup when its Python is missing. A
+    contained run fetches nothing for an app the folder does not hold: the image has no network."""
+    monkeypatch.setenv("FIDOPT_APPS", str(tmp_path))
+    monkeypatch.setenv("FIDOPT_CONTAINER", "image")
+    monkeypatch.setattr(run, "command", lambda method: ([str(tmp_path / "no-python"), "app.py"], {"FIDOPT_APP": method}))
+    with pytest.raises(SystemExit, match="fidopt setup"):
+        run.started("me/Apps:X", "cpu")
+    assert run.started("me/Apps:X", "cpu", "image")[1]["FIDOPT_APP"] == "me/Apps:X"
+
+
 def test_a_case_stored_as_ome_zarr_is_the_same_image_and_scores_the_same(monkeypatch, tmp_path):
     """An oblique volume, a colour image and a label map come back from their stores voxel for voxel, with their type
     and geometry; a label map's coarser levels hold labels and sit where the image is; and a case scores from them."""
@@ -1116,11 +1153,16 @@ def test_a_slip_in_a_name_or_a_gpu_is_refused_with_what_was_meant(monkeypatch, t
     by fidopt before any case runs."""
     import argparse
     from fidopt import cli
-    hub(monkeypatch, tmp_path, {"FIVES": {"task": "segmentation", "cases": ["t"]}}, {"me/Apps:Demons": {}})
+    hub(monkeypatch, tmp_path, {"FIVES": {"task": "segmentation", "cases": ["t"]}}, {"me/Apps:Demons": {}, "fideus-labs/fidopt-synthesis:Mapper": {}})
     with pytest.raises(argparse.ArgumentTypeError, match="did you mean FIVES"):
         cli.dataset_name("fives")
     with pytest.raises(SystemExit, match="did you mean me/Apps:Demons"):
         run.method_info("demons")
+    (tmp_path / "mine" / "Mapper").mkdir(parents=True)
+    (tmp_path / "mine" / "Mapper" / "app.json").write_text('{"task": "synthesis"}')
+    monkeypatch.setenv("FIDOPT_APPS", str(tmp_path / "mine"))
+    with pytest.raises(SystemExit, match="did you mean you/apps:Mapper"):  # an app of that folder, not the benchmark's
+        run.method_info("you/apps:mapper")
     assert cli.gpu_name("cpu") == "cpu" and cli.gpu_name("1") == "1"
     with pytest.raises(argparse.ArgumentTypeError, match="banana"):
         cli.gpu_name("banana")
@@ -1172,6 +1214,30 @@ def test_a_gpu_another_process_keeps_stops_the_command(monkeypatch):
     with pytest.raises(SystemExit, match="4242"):
         run.exclusive("0")
     run.exclusive("cpu")  # a run on the CPU waits for no GPU
+    monkeypatch.setenv("FIDOPT_DATA", "corpus")
+    monkeypatch.setenv("FIDOPT_RESULTS", str(corpus.development_results()))  # a development run shares its GPU
+    run.exclusive("0")
+    assert run.foreign({os.getppid(): 900.0}, [os.getpid()]) == []
+
+
+def test_setup_takes_torch_where_its_version_is(monkeypatch, tmp_path):
+    """On a machine with an NVIDIA GPU torch comes from PyPI, which holds every version fidopt can have; without one,
+    from PyTorch's CPU index; TORCH_INDEX wins over both, and a failure names it."""
+    import venv
+    asked, codes = [], []
+    monkeypatch.setattr(run, "RUNNER", tmp_path)
+    monkeypatch.setattr(venv, "create", lambda *a, **k: None)
+    monkeypatch.setattr(run.subprocess, "run", lambda command: asked.append(command) or types.SimpleNamespace(returncode=codes.pop() if codes else 0))
+    monkeypatch.delenv("TORCH_INDEX", raising=False)
+    for smi, index in (("/usr/bin/nvidia-smi", None), (None, "https://download.pytorch.org/whl/cpu")):
+        monkeypatch.setattr(run.shutil, "which", lambda name, smi=smi: smi)
+        run.setup()
+        assert (asked[-2][-1] if "--index-url" in asked[-2] else None) == index
+    monkeypatch.setenv("TORCH_INDEX", "https://mine")
+    codes[:] = [1]
+    with pytest.raises(SystemExit, match="TORCH_INDEX"):
+        run.setup()
+    assert asked[-1][-1] == "https://mine"
 
 
 def test_a_child_a_run_started_is_its_own_on_the_gpu_another_process_is_not():
@@ -1847,7 +1913,8 @@ def test_a_synthesis_asks_for_its_geometry_and_shows_it_unranked(monkeypatch):
     """With truth.geometry, the anatomy is segmented on both images by a KonfAI app (KonfAIInference) and compared;
     the row carries it as seg_dice and seg_hd95, which the boards show and never rank."""
     monkeypatch.setattr(evaluation, "descriptor", lambda dataset: {"truth": {"geometry": True}})
-    (_, groups), (whole, _) = evaluation.blocks_synthesis("x", [Case("x", "a", Path("."))]).values()
+    (_, groups), (whole, _) = evaluation.blocks_synthesis("x", [Case("x", "a", Path("."))], Path("kept")).values()
+    assert groups["TARGET"]["TARGET_STRUCTURES"]["Save"] == {"dataset": "kept:mha", "group": "TARGET_STRUCTURES"}
     assert set(groups) == {"TARGET", "SYN"} and "konfai_apps.transforms:KonfAIInference" in groups["SYN"]["SYN_STRUCTURES"]
     assert set(whole) == {"SYN", "SYN_STRUCTURES"} and set(whole["SYN_STRUCTURES"]["TARGET_STRUCTURES"]) == {"Dice", "HD95", "MissingLabels"}
     report = {"case": {"SYN:TARGET;BODY:MAE": {"a": 40.0}, "SYN_STRUCTURES:TARGET_STRUCTURES:Dice": {"a": 0.9},
@@ -1857,6 +1924,59 @@ def test_a_synthesis_asks_for_its_geometry_and_shows_it_unranked(monkeypatch):
                        "SYN_STRUCTURES:TARGET_STRUCTURES:MissingLabels": {"a": 1.0}}}
     assert evaluation.rows_synthesis("x", report, {}) == {"a": {"mae": 40.0, "seg_dice": 0.9, "seg_hd95": 2.5}}
     assert "seg_dice" in tables.SHOWN and "seg_dice" not in tables.METRICS  # shown, never ranked
+
+
+def test_a_real_image_is_segmented_once_until_its_case_or_the_app_changes(monkeypatch, tmp_path):
+    """The organs of a case's real image are kept under $FIDOPT_DATA/organs and staged where KonfAI would save them;
+    another build of the case or another commit of the app segments them again, and the old ones go. A check, which
+    reads no organ, segments nothing."""
+    monkeypatch.setenv("FIDOPT_DATA", str(tmp_path))
+    monkeypatch.setattr(evaluation, "descriptor", lambda dataset: {"truth": {"geometry": True}})
+    case, now, app, segmented = Case("x", "p/a", Path(".")), ["one"], ["c1"], []
+    monkeypatch.setattr(run, "built", lambda case: now[0])
+    monkeypatch.setattr(run, "_fetched", lambda name: Path(app[0]) / "total-3mm" / "app.json")
+
+    def evaluate(dataset, outputs, gpu, stage, runs, rows):
+        if "SYN_STRUCTURES" not in runs["whole"][0]:
+            return {}, "no organ"
+        kept = Path(runs["whole"][1]["TARGET"]["TARGET_STRUCTURES"]["Save"]["dataset"].removesuffix(":mha"))
+        if not (path := kept / "p__a" / "TARGET_STRUCTURES.mha").exists():  # as KonfAI's Save: made, then read
+            path.parent.mkdir(parents=True)
+            path.write_text("organs")
+            segmented.append((now[0], app[0]))
+        return {}, f"saved in {kept}"
+
+    monkeypatch.setattr(evaluation, "_evaluate", evaluate)
+    score = lambda **more: evaluation.evaluate_synthesis("x", {case: Path("a.nii.gz")}, **more)  # noqa: E731
+    assert score(geometry=False)[1] == "no organ" and not (tmp_path / "organs").exists()
+    assert score()[1] == score()[1] == "saved in $ORGANS" and segmented == [("one", "c1")]
+    now[0] = "two"
+    score()
+    app[0] = "c2"
+    score()
+    score()
+    assert segmented == [("one", "c1"), ("two", "c1"), ("two", "c2")] and len(list((tmp_path / "organs" / "x").iterdir())) == 1
+
+
+def test_a_scoring_a_gpu_fails_is_done_on_the_cpu_and_one_no_device_does_is_said(monkeypatch, tmp_path, capsys):
+    devices, codes = [], []
+
+    def konfai(arguments, env):
+        devices.append(arguments[-2:])
+        if not (code := codes.pop(0)):
+            (tmp_path / "Evaluations" / "whole").mkdir(parents=True)
+            (tmp_path / "Evaluations" / "whole" / "Metric_TRAIN.json").write_text('{"case": {}}')
+        return types.SimpleNamespace(returncode=code)
+
+    monkeypatch.setattr(evaluation, "subprocess", types.SimpleNamespace(run=konfai))
+    monkeypatch.setitem(sys.modules, "torch", types.SimpleNamespace(cuda=types.SimpleNamespace(is_available=lambda: True)))
+    runs = [("whole", ({"SYN": {"TARGET": {"MAE": {}}}}, {}), [tmp_path])]
+    codes[:] = [1, 0]
+    evaluation._konfai(runs, {}, "0", tmp_path)
+    assert devices == [["--gpu", "0"], ["--cpu", "1"]] and "again on the CPU" in capsys.readouterr().err
+    codes[:] = [1]
+    with pytest.raises(SystemExit, match="could not be scored"):
+        evaluation._konfai(runs, {}, "cpu", tmp_path)
 
 
 def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):

@@ -23,10 +23,11 @@ def gpu_name(text: str) -> str:
     raise argparse.ArgumentTypeError(f"{text!r}: a GPU's index (0, 1, ...) or cpu")
 
 
-def on_development(dataset: str, wanted: list[str] | None = None) -> list[str]:
+def on_development(dataset: str, wanted: list[str] | None = None, gpu: str = "cpu") -> list[str]:
     """Point the corpus and the results at the dataset's development cases and return them, or those of them
-    ``wanted``: scored apart from the benchmark's rows, no result image sent to the site, and a
-    registration's zero field scored first where this version of fidopt has not, the reference its lines are ranked against."""
+    ``wanted``: scored apart from the benchmark's rows, no result image sent to the site, and
+    ``identity``, the reference a registration's or a synthesis's lines are ranked against, scored first (on ``gpu``)
+    where this version of fidopt has not."""
     from .corpus import descriptor, development_cases, development_results, task
     from .run import run
     os.environ["FIDOPT_RESULTS"] = str(development_results())
@@ -37,10 +38,10 @@ def on_development(dataset: str, wanted: list[str] | None = None) -> list[str]:
     if outside := sorted(set(wanted or []) - set(cases)):
         raise SystemExit(f"not development cases of {dataset}: {', '.join(outside)}")
     cases = wanted or cases
-    if task(descriptor(dataset)) == "registration":  # scored again by another version of fidopt only, a case at a time
+    if task(descriptor(dataset)) != "segmentation":  # scored again by another version of fidopt only, a case at a time
         kept = results() / "none" / "identity" / f"{dataset}.json"
         fresh = kept.exists() and all(r.get("fidopt") == __version__ for r in json.loads(kept.read_text()))
-        run("identity", dataset, cases, "cpu", "none", 0, again=not fresh)  # the zero field launches nothing: no timeout
+        run("identity", dataset, cases, gpu, "none", 0, again=not fresh)  # it launches nothing: no timeout
     return cases
 
 
@@ -80,7 +81,8 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
         split, wanted = ("test", info["cases"]) if test else ("development", info.get("development", []))
         held = download(dataset, split)
         if set(wanted) <= set(held):
-            print(f"{dataset}: {len(wanted)} {split} cases in {root() / dataset / split}, as the corpus repository keeps them")
+            print(f"{dataset}: {len(wanted)} {split} cases in {root() / dataset / split}, as the corpus repository keeps them, under "
+                  f"{info.get('licence', info.get('spdx'))}")
             return
         if test and (info.get("use") == "ask" or folder(dataset).parent not in _FETCHED):  # cases no repository sends
             raise SystemExit(f"{dataset}: " + ("its terms keep its cases off the corpus repository" if info.get("use") == "ask"
@@ -299,6 +301,8 @@ def main() -> None:
                   for name in datasets() if a.task in (None, task(info := descriptor(name)))]
         if a.json:
             print(json.dumps(listed))
+        if not listed:
+            sys.exit(1)  # which repository could not be read is said above
         w, ws = (max([0, *(len(d[k] or "") for d in listed)]) + 2 for k in ("name", "spdx"))
         for d in [] if a.json else listed:
             print(f"{d['name']:{w}s}{d['task']:14s}{d['cases']:>5d} test{d['development']:>4d} dev  {d['spdx'] or '':{ws}s}{d['title'] or ''}")
@@ -366,7 +370,7 @@ def main() -> None:
         if not a.dev and undeclared(a.method):
             raise SystemExit(f'{a.method} does not say what its weights saw: "trained_on" in its app.json names the datasets '
                              "(an empty list when none). Until it does, it runs on development cases only (--dev)")
-        cases = on_development(a.dataset, a.case) if a.dev else a.case
+        cases = on_development(a.dataset, a.case, a.gpu) if a.dev else a.case
         if not a.dev:
             from .corpus import warn_exposed
             warn_exposed(a.dataset)
@@ -376,7 +380,7 @@ def main() -> None:
         for protocol in protocols(a.method) or [None]:  # a prompted method's, one after the other (prompted.py)
             try:  # a development run scores the method as it is now
                 run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
-                    again=a.dev, protocol=protocol)
+                    again=a.dev and a.method != "identity", protocol=protocol)  # identity: on_development ran it
             except NothingRecorded as stop:  # one that failed everywhere does not keep the next protocol from running
                 stops.append(stop)
         if stops:
@@ -471,4 +475,6 @@ def main() -> None:
                 dataset_name(a.on[0])
             except argparse.ArgumentTypeError as error:
                 parser.error(f"argument --on: {error}")
+            from .corpus import development_results
+            os.environ["FIDOPT_RESULTS"] = str(development_results())  # as a development run: its times are never published
         sys.exit(0 if all([trained_on(a.method), check_on(a.method, *a.on, a.gpu) if a.on else check(a.method, a.gpu)]) else 1)

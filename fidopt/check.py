@@ -177,7 +177,7 @@ def check_segmentation_on(method: str, case: Case, gpu: str = "cpu") -> bool:
         os.mkdir(f"{tmp}/out")
         cost, prediction = segment(method, case, Path(tmp) / "out", gpu, 3600)
         if prediction is None:
-            print(f"{method} gave no segmentation: {cost['error']}{kept_log(tmp, method)}")
+            print(f"{method} gave no segmentation: {cost['error']}{kept_log(tmp, method)}\nFAILED")
             return False
         sitk.WriteImage(prediction, f"{tmp}/SEG.nii.gz")
         row = evaluation.evaluate_segmentation(case.dataset, {case: Path(tmp) / "SEG.nii.gz"}, gpu)[0][case.name]
@@ -198,7 +198,7 @@ def check_synthesis_on(method: str, case: Case, gpu: str = "cpu") -> bool:
         os.mkdir(f"{tmp}/out")
         cost, synthetic = synthesize(method, case, Path(tmp) / "out", gpu, 3600)
         if synthetic is None:
-            print(f"{method} gave no synthetic image: {cost['error']}{kept_log(tmp, method)}")
+            print(f"{method} gave no synthetic image: {cost['error']}{kept_log(tmp, method)}\nFAILED")
             return False
         target = store.read(case.target)
         inside = store.read(case.mask) if case.mask else sitk.OtsuThreshold(fields.grey(target), 0, 1)
@@ -209,7 +209,7 @@ def check_synthesis_on(method: str, case: Case, gpu: str = "cpu") -> bool:
         sitk.WriteImage(synthetic, f"{tmp}/SYN.nii.gz")
         sitk.WriteImage(constant, f"{tmp}/CONSTANT.nii.gz")
         outputs = {dataclasses.replace(case, name=f"{case.name}+{key}"): Path(tmp) / f"{key}.nii.gz" for key in ("SYN", "CONSTANT")}
-        scored = evaluation.evaluate_synthesis(case.dataset, outputs, gpu)[0]
+        scored = evaluation.evaluate_synthesis(case.dataset, outputs, gpu, geometry=False)[0]
         rows, nothing = scored[f"{case.name}+SYN"], scored[f"{case.name}+CONSTANT"]
     print(f"{method} on {case.dataset}/{case.name}: MAE {rows['mae']:.2f}, PSNR {rows['psnr']:.2f} dB, SSIM {rows['ssim']:.4f}; "
           f"a constant image: MAE {nothing['mae']:.2f}, SSIM {nothing['ssim']:.4f}")
@@ -262,7 +262,7 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "cpu") -> bool:
         os.mkdir(f"{tmp}/out")
         cost, field = register(method, case, Path(tmp) / "out", gpu, 3600)
         if field is None:
-            print(f"{method} gave no field: {cost['error']}{kept_log(tmp, method)}")
+            print(f"{method} gave no field: {cost['error']}{kept_log(tmp, method)}\nFAILED")
             return False
         u = sitk.GetArrayFromImage(field)
         readings = {"as written": u, "negated": -u, "components reversed": u[..., ::-1], "negated and reversed": -u[..., ::-1],

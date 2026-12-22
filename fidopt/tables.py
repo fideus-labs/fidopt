@@ -30,7 +30,8 @@ METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1),
            "mae": ("MAE", -1), "psnr": ("PSNR dB", 1), "ssim": ("SSIM", 1)}
 #: Shown on the boards, never ranked: rTRE, the TRE over a length; the anatomy segmented on a synthetic image, against a
 #: program's reading of the real one.
-SHOWN = {"rtre", "seg_dice", "seg_hd95"}
+ORGANS = {"seg_dice": ("Organs Dice", 1), "seg_hd95": ("Organs HD95 mm", -1)}
+SHOWN = {"rtre", *ORGANS}
 #: The measure a dataset is read by, as the site takes it: the first of these its board ranks
 MAIN = ("dice_auc", "dice", "tre", "hd95", "mae", "psnr", "ssim")
 
@@ -314,7 +315,8 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     if not lines:  # a header with nothing under it says nothing
         print(f"\n{dataset}: no {'development ' if dev else ''}rows yet: fidopt run <method> {dataset}{' --dev' if dev else ''}")
         return
-    columns = [m for m in METRICS if any(m in v for _, v in lines)]
+    shown = METRICS | ORGANS
+    columns = [m for m in shown if any(m in v for _, v in lines)]
     unit = info.get("unit", "mm")
     cases, checked = development_cases(dataset) if dev else info["cases"], dataset_file(dataset, "alignment/checked.json")
     truth = sum("correction" in r for case, r in (json.loads(checked.read_text()) if checked.exists() else {}).items() if case in cases)
@@ -323,7 +325,7 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
           + ("" if info.get("aligned", True) else "; aligned by the corpus" + (f", {truth} from the truth" if truth else ""))
           + (f"; from prompts, {protocol}" if protocol else "") + ")")
     w, wm = (max([len(header), *(len(key[i]) for key, _ in lines)]) + 2 for i, header in enumerate(("method", "machine")))
-    names = {m: METRICS[m][0].replace("mm", unit) for m in columns}
+    names = {m: shown[m][0].replace("mm", unit) for m in columns}
     width = {m: max(10, len(name) + 2) for m, name in names.items()}  # a long name keeps its space from the one before
     folding = any("folds" in v for _, v in lines)  # a registration's: a segmentation or a synthesis has none
     print(f"{'method':{w}s}{'machine':{wm}s}{'cases':>7s}{'failed':>7s}{'rank':>6s}"
@@ -348,6 +350,8 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
         print("  no rank: a case missing or every case failed, settings chosen for the task, or fewer structures than another line")
     if any(machine == "submitted" for (_, machine), _ in lines):
         print("  submitted: results computed elsewhere, scored by fidopt score")
+    if "seg_dice" in columns:
+        print("  Organs: segmented on the synthetic and on the real image, then compared; shown, not ranked")
     if "sdlogj" in columns:
         print("  SDlogJ: the spread of the log of the field's Jacobian, lower is smoother")
     if lines and task(info) == "synthesis" and not floored(dict(lines)):

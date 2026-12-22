@@ -14,9 +14,12 @@ the whole field, inside the body and inside the fixed mask. Where Learn2Reg defi
 it as the organisers' code does (``konfai.metric.measure``). A 2D case takes the same blocks: the criteria read 2D
 maps and fields as they are, and a 2D landmark is staged at z = 0.
 """
+import glob
+import hashlib
 import json
 import os
 import re
+import shutil
 import string
 import subprocess
 import sys
@@ -28,7 +31,7 @@ import SimpleITK as sitk
 import yaml
 
 from .. import large, store
-from ..corpus import Case, descriptor
+from ..corpus import Case, descriptor, root
 
 #: The evaluation of each task, as KonfAI's evaluator runs it: ``evaluation/<task>.yml``.
 EVALUATIONS = Path(__file__).parent
@@ -313,10 +316,17 @@ def _konfai(runs, outputs: dict[Case, Path], gpu: str, work: Path) -> tuple[dict
                 "memory_budget": "auto"}}}, Dumper=_Plain, sort_keys=False))
         import torch  # a CPU build scores on the CPU whatever GPU the method ran on
         device = ["--cpu", "1"] if gpu == "cpu" or not torch.cuda.is_available() else ["--gpu", gpu]
-        # an app a stage runs (a synthesis's geometry) takes its packages from this environment: nothing is installed
-        subprocess.run([str(Path(sys.executable).with_name("konfai")), "EVALUATION", "-c", str(config), "-y", "-q",
-                        "--evaluations-dir", str(work / "Evaluations"), *device], check=True,
-                       env={**os.environ, "KONFAI_APPS_INSTALL_REQUIREMENTS": "0"})
+        asked = config.read_text()
+        for device in dict.fromkeys((tuple(device), ("--cpu", "1"))):  # a GPU another process filled does not cost the run
+            config.write_text(asked)
+            # an app a stage runs (a synthesis's geometry) takes its packages from this environment: nothing is installed
+            if not (code := subprocess.run([str(Path(sys.executable).with_name("konfai")), "EVALUATION", "-c", str(config), "-y", "-q",
+                                            "--evaluations-dir", str(work / "Evaluations"), *device],
+                                           env={**os.environ, "KONFAI_APPS_INSTALL_REQUIREMENTS": "0"}).returncode):
+                break
+            print(f"scoring failed on the {'CPU' if '--cpu' in device else f'GPU {gpu}: again on the CPU'}", file=sys.stderr, flush=True)
+        if code:
+            raise SystemExit(f"the results could not be scored (konfai EVALUATION, exit {code}): what failed is said above; no row was written")
         report["case"].update(_named(json.loads((work / "Evaluations" / name / "Metric_TRAIN.json").read_text())["case"], outputs))
         records.append(config.read_text().replace(str(work.resolve()), "$WORK").replace(str(work), "$WORK"))
     return report, "---\n".join(records)
@@ -347,15 +357,15 @@ def stage_synthesis(case: Case, synthetic: Path, folder: Path) -> dict:
     return {}
 
 
-def blocks_synthesis(dataset: str, cases: list[Case]) -> dict[str, tuple[dict, dict]]:
+def blocks_synthesis(dataset: str, cases: list[Case], organs: Path | None = None) -> dict[str, tuple[dict, dict]]:
     """The dataset's evaluation (evaluation/synthesis.yml): inside the dataset's mask, else the real image's body; the
     dynamic range of the PSNR and the SSIM is the descriptor's ``truth.dynamic_range``, else KonfAI's for CT
-    (``None`` in its configuration)."""
+    (``None`` in its configuration). The anatomy kept is left out without a folder for the real images' ``organs``."""
     truth = descriptor(dataset)["truth"]
     values = {"mask": "MASK" if any(case.mask for case in cases) else "BODY",
               "dynamic_range": "None" if truth.get("dynamic_range") is None else float(truth["dynamic_range"])}
     # the anatomy kept, segmented on both images, when the dataset asks for it
-    return configuration("synthesis", [("target", values), *([("geometry", {})] if truth.get("geometry") else [])])
+    return configuration("synthesis", [("target", values), *([("geometry", {"organs": str(organs)})] if organs and truth.get("geometry") else [])])
 
 
 def rows_synthesis(dataset: str, report: dict, staged: dict[str, dict]) -> dict[str, dict]:
@@ -381,8 +391,42 @@ def rows_synthesis(dataset: str, report: dict, staged: dict[str, dict]) -> dict[
     return out
 
 
-def evaluate_synthesis(dataset: str, outputs: dict[Case, Path], gpu: str = "cpu") -> tuple[dict[str, dict], str]:
-    return _evaluate(dataset, outputs, gpu, stage_synthesis, blocks_synthesis(dataset, list(outputs)), rows_synthesis)
+def _organs(cases: list[Case], gpu: str) -> dict[Case, Path]:
+    """Where each case's real image segmented is kept, $FIDOPT_DATA/organs/<dataset>/<case>.<digest>.mha: it is the same
+    at every run. The digest is of what it depends on: the case as built, the app at its commit and how it is run,
+    KonfAI and the device."""
+    from importlib.metadata import version
+
+    from ..run import _fetched, built
+    chain = yaml.safe_load((EVALUATIONS / "synthesis.yml").read_text())["geometry"]["groups"]["TARGET"]["TARGET_STRUCTURES"]
+    app = chain["konfai_apps.transforms:KonfAIInference"]
+    found = _fetched(f"{app['repo_id']}:{app['model_name']}")
+    ran = [chain, found.parent.parent.name if found else None, version("konfai"), version("konfai-apps"), gpu == "cpu"]
+    return {case: root() / "organs" / case.dataset / f"{case.slug}.{hashlib.sha256(json.dumps([built(case), *ran]).encode()).hexdigest()[:16]}.mha"
+            for case in cases}
+
+
+def evaluate_synthesis(dataset: str, outputs: dict[Case, Path], gpu: str = "cpu", geometry: bool = True) -> tuple[dict[str, dict], str]:
+    """The rows of these cases' synthetic images; without ``geometry``, the anatomy kept is not measured. The real
+    images' organs of an earlier run are staged where KonfAI would save them, which it then reads; new ones are kept."""
+    if not (geometry and descriptor(dataset)["truth"].get("geometry")):
+        return _evaluate(dataset, outputs, gpu, stage_synthesis, blocks_synthesis(dataset, list(outputs)), rows_synthesis)
+    with tempfile.TemporaryDirectory(prefix="fidopt_organs_", dir=os.environ.get("FIDOPT_WORK")) as scratch:
+        kept = _organs(list(outputs), gpu)
+        staged = {case: Path(scratch) / case.slug / "TARGET_STRUCTURES.mha" for case in outputs}
+        for case, path in staged.items():
+            if kept[case].exists():
+                path.parent.mkdir(parents=True)
+                shutil.copy(kept[case], path)
+        rows, record = _evaluate(dataset, outputs, gpu, stage_synthesis, blocks_synthesis(dataset, list(outputs), Path(scratch)), rows_synthesis)
+        for case, path in staged.items():
+            if not kept[case].exists() and path.exists():
+                kept[case].parent.mkdir(parents=True, exist_ok=True)
+                for old in kept[case].parent.glob(f"{glob.escape(case.slug)}.*.mha"):  # of an earlier build or app
+                    old.unlink()
+                shutil.copy(path, part := kept[case].with_suffix(".part"))
+                part.replace(kept[case])  # whole or not there
+    return rows, record.replace(scratch, "$ORGANS")
 
 
 def evaluate_registration(dataset: str, outputs: dict[Case, Path], gpu: str = "cpu") -> tuple[dict[str, dict], str]:

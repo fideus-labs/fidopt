@@ -124,23 +124,24 @@ def fetch(app: str) -> str:
 
 def setup() -> None:
     """The environment of the apps (runners/venv), apart from fidopt's: konfai-apps installs an app's requirements
-    there on its first run, so an app's pins never change fidopt's own packages. torch at fidopt's version, from
-    PyTorch's CUDA 13 index on a machine with an NVIDIA GPU and its CPU one elsewhere (TORCH_INDEX names another), with
+    there on its first run, so an app's pins never change fidopt's own packages. torch at fidopt's version, from PyPI
+    (its CUDA build) on a machine with an NVIDIA GPU and PyTorch's CPU index elsewhere (TORCH_INDEX names another), with
     the torchvision built for it; KonfAI and konfai-apps at fidopt's versions."""
     import venv
     from importlib.metadata import version
     home, torch = RUNNER / "venv", version("torch").split("+")[0]
-    index = os.environ.get("TORCH_INDEX") or f"https://download.pytorch.org/whl/{'cu130' if shutil.which('nvidia-smi') else 'cpu'}"
+    index = os.environ.get("TORCH_INDEX") or ("" if shutil.which("nvidia-smi") else "https://download.pytorch.org/whl/cpu")
     if home.is_symlink():  # a link to another environment: replaced, its target left as it is
         home.unlink()
     venv.create(home, clear=True, with_pip=True)
     pip = [str(home / "bin" / "python"), "-m", "pip", "install"]
-    for said, arguments in ((f"1/2 torch {torch} from {index} into {home}", [f"torch=={torch}", "torchvision", "--index-url", index]),
+    for said, arguments in ((f"1/2 torch {torch} from {index or 'PyPI'} into {home}", [f"torch=={torch}", "torchvision", *(["--index-url", index] if index else [])]),
                             (f"2/2 KonfAI {version('konfai')} and konfai-apps {version('konfai-apps')}",
                              [f"konfai[imaging,smp]=={version('konfai')}", f"konfai-apps=={version('konfai-apps')}"])):
         print(said, flush=True)
         if subprocess.run([*pip, *arguments]).returncode:
-            raise SystemExit(f"fidopt setup stopped: pip could not install {' '.join(arguments)}")
+            raise SystemExit(f"fidopt setup stopped: pip could not install {' '.join(arguments)}" + (
+                "; TORCH_INDEX names another index of torch" if "torchvision" in arguments else ""))
     print("installed: check an app with 'fidopt check <repository>:<App>'")
 
 
@@ -257,6 +258,9 @@ def method_info(method: str) -> dict:
         import difflib
         app = method.rpartition(":")[2].lower()  # a bare app name (Demons) finds its repository's
         near = [m for m in methods() if m.rpartition(":")[2].lower() == app] or difflib.get_close_matches(method, methods(), 5, 0.5)
+        if (path := os.environ.get("FIDOPT_APPS")) and (typed := method.rpartition(":")[0]):  # an app of that folder, under the name typed
+            mine = {p.parent.name for p in Path(path).glob("*/app.json")}
+            near = [f"{typed}:{entry}" if (entry := m.rpartition(":")[2]) in mine else m for m in near]
         raise SystemExit(f"no method {method}: neither a published app nor one in FIDOPT_APPS ({os.environ.get('FIDOPT_APPS') or 'not set'})"
                          + (f"; did you mean {', '.join(near)}?" if near else ""))
     said, preset = json.loads(path.read_text()), split(method)[2]
@@ -363,13 +367,14 @@ def command(method: str) -> tuple[list[str], dict[str, str]]:
     return [python(), str(RUNNER / "serve.py")] if info.get("protocols") else [python(), str(RUNNER / "app.py"), task(info)], environment
 
 
-def started(method: str, gpu: str) -> tuple[list[str], dict[str, str]]:
+def started(method: str, gpu: str, image: str | None = None) -> tuple[list[str], dict[str, str]]:
     """What runs the method on the GPU given (or the CPU), and its environment: command's, its app as its cases run it
-    (fetch). The apps' Python is checked first, unless the run is contained: the image has its own."""
+    (fetch). The apps' Python is checked first, unless the run is contained in ``image``, which has its own and no
+    network: this host fetches nothing for it."""
     arguments, extra = command(method)
-    if not container():
+    if not image:
         ready(arguments)
-    if "FIDOPT_APP" in extra:  # a test's own script is given no app
+    if "FIDOPT_APP" in extra and (not image or _local(extra["FIDOPT_APP"])):  # a test's own script is given no app
         extra["FIDOPT_APP"] = fetch(extra["FIDOPT_APP"])
     return arguments, {**os.environ, **extra, "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}
 
@@ -418,7 +423,9 @@ def _gpu_apps(gpu: str = "") -> dict[int, float]:
 
 def foreign(apps: dict[int, float], roots: list[int]) -> list[int]:
     """The processes of ``apps`` that descend from none of ``roots``: another's, not a run's own (a child it started
-    a moment ago included)."""
+    a moment ago included); none that matters to a run that ``shares`` its GPU."""
+    if shares():
+        return []
     found = []
     for pid in apps:
         try:
@@ -459,10 +466,15 @@ class NothingRecorded(SystemExit):
 SHARED, WAIT = -16, 1800  # the code of a run stopped because another process took its GPU; how long a run waits for it
 
 
+def shares() -> bool:
+    """Does what runs now share its GPU: a development run or a check, whose times are never published?"""
+    return "FIDOPT_DATA" in os.environ and results() == development_results()
+
+
 def exclusive(gpu: str) -> None:
     """Wait until no other process is on the GPU: a run has it to itself or does not start (PROTOCOL.md, time and
-    memory). The wait is bounded: a GPU still taken after ``WAIT`` seconds stops the command."""
-    if gpu == "cpu":
+    memory), unless it ``shares`` it. The wait is bounded: a GPU still taken after ``WAIT`` seconds stops the command."""
+    if gpu == "cpu" or shares():
         return
     end, said = time.monotonic() + WAIT, False
     while others := _gpu_apps(gpu):
@@ -527,10 +539,10 @@ def _launch(method: str, inputs: list[str], work: Path, gpu: str, timeout: float
     """The method's runner with these arguments and ``more`` in its environment, on the GPU given (or none): its exit
     code, its cost and its log. It runs with the GPU to itself: a run another process interrupted is run again once
     the GPU is free, three times at most."""
-    arguments, environment = started(method, gpu)
+    image = container()
+    arguments, environment = started(method, gpu, image)
     environment.update(more or {})
     log = work.parent / f"{work.name}.log"
-    image = container()
     for _ in range(3):
         exclusive(gpu)
         if not image:
@@ -775,11 +787,16 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     if again:  # what an interrupted run kept of a case goes: the method may have changed since
         for case in pending:
             shutil.rmtree(kept / case.slug, ignore_errors=True)
+    if source:  # a file no case is named after would be left out without a word
+        known_cases = {name.replace("/", "__") for split in ("cases", "development") for name in descriptor(dataset).get(split, [])}
+        if stray := sorted(p.name for p in source.glob("*.nii.gz") if p.name.removesuffix(".nii.gz") not in known_cases | {c.slug for c in wanted}):
+            print(f"{source}: {', '.join(stray[:5])}{' ...' * (len(stray) > 5)}: not the name of a case of {dataset}, left out "
+                  f"(one <case>.nii.gz a case, {wanted[0].slug}.nii.gz say)", file=sys.stderr)
     costs: dict[str, dict] = {}
     # an app's first run on a machine fetches its code, its weights and its environment: once, on a case, not timed
     app = None if source or container() or not known else through
     warm = scratch / "fidopt-warm" / hashlib.sha1(app.encode()).hexdigest()[:16] if app else None
-    for case in pending:
+    for number, case in enumerate(pending, 1):
         work = kept / case.slug
         if (work / "cost.json").exists():  # computed by a run interrupted before its evaluation: of this build and method?
             cost = json.loads((work / "cost.json").read_text())
@@ -809,11 +826,16 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
             log.replace(scratch / "fidopt-logs" / f"{slug(method)}__{dataset}__{case.slug}.log")
         (work / "cost.json").write_text(json.dumps({**cost, "_built": now[case.name], "_defined": defined}))
         costs[case.name] = cost
+        if through and not source:  # a run of an hour says where it is
+            print(f"{number}/{len(pending)} {case.name}: " + (f"FAILED {cost['error']}" if "error" in cost else f"{cost.get('seconds', 0):.0f} s"), flush=True)
         errors = [c.get("error") for c in costs.values()]
-        if again and not source and len(errors) == 3 and None not in errors and len(set(errors)) == 1:  # a setting, say
+        refused = errors[0] and "--set" in errors[0]  # konfai-apps refuses a setting the app does not have: on every case
+        if again and not source and (refused or (len(errors) == 3 and None not in errors and len(set(errors)) == 1)):
             shutil.rmtree(kept, ignore_errors=True)
-            raise NothingRecorded(f"the same failure on the first three cases, stopped, nothing recorded: {errors[0]}")
+            raise NothingRecorded(f"{'stopped' if refused else 'the same failure on the first three cases, stopped'}, nothing recorded: {errors[0]}")
     outputs = {case: kept / case.slug / task.output for case in pending if (kept / case.slug / task.output).exists()}
+    if through and outputs:
+        print(f"scoring {len(outputs)} case{'s' * (len(outputs) > 1)}", flush=True)
     scored, record = task.evaluate(dataset, outputs, gpu) if outputs else ({}, "")
     truth_version = truth.current(descriptor(dataset))  # the truth these rows are scored against (truth.py)
     from .tables import covered, on_own  # not at the top: tables reads run's
