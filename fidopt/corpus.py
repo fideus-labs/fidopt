@@ -74,6 +74,15 @@ _FETCHED: dict[Path, str] = {}
 _UNREACHED: set[Path] = set()
 
 
+def _download(repo: str, revision: str, files: list[str]) -> None:
+    """These files of the repository, fetched by eight at a time."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from huggingface_hub import hf_hub_download
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(lambda path: hf_hub_download(repo, path, repo_type="dataset", revision=revision), files))
+
+
 def _fetch(repo: str) -> Path:
     """The repository at its last revision, as far as knowing its datasets takes: its root's files, its tools/ and each
     dataset's descriptor, each downloaded once a revision; the rest of a dataset's folder comes when it is first used
@@ -103,11 +112,11 @@ def _fetch(repo: str) -> Path:
         files = [e.path for e in top if not isinstance(e, RepoFolder)]
         files += [e.path for e in api.list_repo_tree(repo, TOOLS, repo_type="dataset", revision=revision, recursive=True)
                   if not isinstance(e, RepoFolder)] if any(e.path == TOOLS for e in top) else []
+        _download(repo, revision, files)
         with ThreadPoolExecutor(8) as pool:
-            list(pool.map(lambda path: hf_hub_download(repo, path, repo_type="dataset", revision=revision), files))
             list(pool.map(descriptor_of, [e.path for e in top if isinstance(e, RepoFolder) and e.path != TOOLS]))
         whole.touch()
-    except OSError as error:  # offline: what was fetched before
+    except Exception as error:  # offline (huggingface_hub 2 raises httpx2 errors, not OSError): what was fetched before
         print(f"fidopt: {repo} not updated ({type(error).__name__}): its last copy is read", file=sys.stderr)
     return first.parent
 
@@ -115,7 +124,7 @@ def _fetch(repo: str) -> Path:
 def _fetch_dataset(here: Path) -> None:
     """The dataset's folder of a fetched copy, all but its cases: its licence, prepare.py, checksums, alignment,
     thumbnail, transforms; once a revision (``.fetched`` in the folder)."""
-    from huggingface_hub import HfApi, hf_hub_download
+    from huggingface_hub import HfApi
     from huggingface_hub.hf_api import RepoFolder
     repo, revision, done = _FETCHED[here.parent], here.parent.name, here / ".fetched"
     if done.exists() or here in _UNREACHED:
@@ -126,11 +135,9 @@ def _fetch_dataset(here: Path) -> None:
             found = [e for path in todo for e in api.list_repo_tree(repo, path, repo_type="dataset", revision=revision)]
             files += [e.path for e in found if not isinstance(e, RepoFolder)]
             todo = [e.path for e in found if isinstance(e, RepoFolder) and Path(e.path).name not in CASES]
-        from concurrent.futures import ThreadPoolExecutor
-        with ThreadPoolExecutor(8) as pool:
-            list(pool.map(lambda path: hf_hub_download(repo, path, repo_type="dataset", revision=revision), files))
+        _download(repo, revision, files)
         done.touch()
-    except OSError as error:  # offline: what was fetched before, the hub not asked again by this process
+    except Exception as error:  # offline: what was fetched before, the hub not asked again by this process
         _UNREACHED.add(here)
         print(f"fidopt: {here.name} not updated ({type(error).__name__}): its last copy is read", file=sys.stderr)
 

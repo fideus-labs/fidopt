@@ -7,7 +7,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import types
 from pathlib import Path
 from unittest import mock
@@ -100,7 +99,7 @@ def test_a_learn2reg_file_is_read_as_the_same_field(monkeypatch, tmp_path):
     assert "error" in run.submitted(Case("x", "missing", tmp_path), tmp_path, voxels=True)[0]
 
 
-def test_the_corpus_rigid_moves_image_labels_and_landmarks_together(monkeypatch):
+def test_the_corpus_rigid_moves_image_labels_and_landmarks_together(monkeypatch, tmp_path):
     """After the alignment, what was at the landmark y of the moving image is at the new landmark, in the image and
     in the labels, which keep their own grid and every voxel: only their headers moved."""
     fixed = grid((24, 26, 28))
@@ -113,27 +112,25 @@ def test_the_corpus_rigid_moves_image_labels_and_landmarks_together(monkeypatch)
     blob.SetSpacing(spacing.tolist())  # a moving image on its own grid
     blob.SetOrigin((y - centre * spacing).tolist())
     monkeypatch.setattr(build, "alignment", lambda dataset, name, folder, how: transform)
-    with tempfile.TemporaryDirectory() as folder:
-        (Path(folder) / "truth").mkdir()
-        store.write(fixed, f"{folder}/fixed.ome.zarr")
-        store.write(blob, f"{folder}/moving.ome.zarr")
-        store.write(sitk.Cast(blob > 50, sitk.sitkUInt8), f"{folder}/truth/moving_labels.ome.zarr")
-        np.savetxt(f"{folder}/truth/moving_landmarks.csv", [y], delimiter=",")
-        build.align("x", "a", Path(folder), "elastix-rigid")
-        image, labels = store.read(f"{folder}/moving.ome.zarr"), store.read(f"{folder}/truth/moving_labels.ome.zarr")
-        point = np.loadtxt(f"{folder}/truth/moving_landmarks.csv", delimiter=",")
+    (tmp_path / "truth").mkdir()
+    store.write(fixed, f"{tmp_path}/fixed.ome.zarr")
+    store.write(blob, f"{tmp_path}/moving.ome.zarr")
+    store.write(sitk.Cast(blob > 50, sitk.sitkUInt8), f"{tmp_path}/truth/moving_labels.ome.zarr")
+    np.savetxt(f"{tmp_path}/truth/moving_landmarks.csv", [y], delimiter=",")
+    build.align("x", "a", tmp_path, "elastix-rigid")
+    image, labels = store.read(f"{tmp_path}/moving.ome.zarr"), store.read(f"{tmp_path}/truth/moving_labels.ome.zarr")
+    point = np.loadtxt(f"{tmp_path}/truth/moving_landmarks.csv", delimiter=",")
     assert image.GetSize() == blob.GetSize() and np.array_equal(sitk.GetArrayFromImage(image), array)  # nothing resampled
     assert np.allclose(transform.TransformPoint(point.tolist()), y, atol=1e-6)  # T(new landmark) = old landmark
     for volume in (image, labels):  # the blob's centre, voxel (14, 15, 13), is at the new landmark: exact, to the header's float32
         assert np.linalg.norm(np.array(volume.TransformContinuousIndexToPhysicalPoint(centre.astype(float).tolist())) - point) < 1e-4
     monkeypatch.setattr(build, "alignment", lambda dataset, name, folder, how: sitk.AffineTransform(3))
-    with tempfile.TemporaryDirectory() as folder:
-        store.write(blob, f"{folder}/moving.ome.zarr")
-        shear = sitk.AffineTransform(3)
-        shear.SetMatrix((1, 0.2, 0, 0, 1, 0, 0, 0, 1))
-        monkeypatch.setattr(build, "alignment", lambda dataset, name, folder, how: shear)
-        with pytest.raises(SystemExit):  # a header holds a rotation and a translation, no more
-            build.align("x", "a", Path(folder), "elastix-rigid")
+    store.write(blob, f"{tmp_path}/moving.ome.zarr")
+    shear = sitk.AffineTransform(3)
+    shear.SetMatrix((1, 0.2, 0, 0, 1, 0, 0, 0, 1))
+    monkeypatch.setattr(build, "alignment", lambda dataset, name, folder, how: shear)
+    with pytest.raises(SystemExit):  # a header holds a rotation and a translation, no more
+        build.align("x", "a", tmp_path, "elastix-rigid")
 
 
 def test_a_start_far_from_the_truth_gives_way_to_the_truth_once(monkeypatch, tmp_path):
@@ -250,21 +247,20 @@ def test_the_correlation_start_finds_a_crop_far_off_in_the_headers():
     assert np.allclose(found, np.array([100.0 - 15, -40.0 - 20, 7.0 - 10]), atol=1.5), found
 
 
-def test_a_known_warp_moves_the_truth_exactly(monkeypatch):
+def test_a_known_warp_moves_the_truth_exactly(monkeypatch, tmp_path):
     """A pair aligned by construction, then warped: each moving landmark is where the warp sends its fixed point back
     (T(y) = x), and the new moving image shows there what the fixed image shows at x."""
     zz, yy, xx = np.mgrid[:32, :30, :28].astype(np.float32)
     smooth = sitk.GetImageFromArray(100 * np.exp(-((xx - 14) ** 2 + (yy - 15) ** 2 + (zz - 16) ** 2) / 60) + 5)
     smooth.SetSpacing((1.0, 1.1, 0.9))
-    with tempfile.TemporaryDirectory() as folder:
-        (Path(folder) / "truth").mkdir()
-        store.write(smooth, f"{folder}/fixed.ome.zarr")
-        store.write(smooth, f"{folder}/moving.ome.zarr")
-        spec = {"amplitude_mm": 3.0, "spacing_mm": 8.0, "points": 25}
-        build.warp("x", "a", Path(folder), spec)
-        transform = build.warp_transform("x", "a", smooth, spec)  # drawn again from its seed: the same one
-        moving = store.read(f"{folder}/moving.ome.zarr")
-        x, y = (np.loadtxt(f"{folder}/truth/{side}_landmarks.csv", delimiter=",", ndmin=2) for side in ("fixed", "moving"))
+    (tmp_path / "truth").mkdir()
+    store.write(smooth, f"{tmp_path}/fixed.ome.zarr")
+    store.write(smooth, f"{tmp_path}/moving.ome.zarr")
+    spec = {"amplitude_mm": 3.0, "spacing_mm": 8.0, "points": 25}
+    build.warp("x", "a", tmp_path, spec)
+    transform = build.warp_transform("x", "a", smooth, spec)  # drawn again from its seed: the same one
+    moving = store.read(f"{tmp_path}/moving.ome.zarr")
+    x, y = (np.loadtxt(f"{tmp_path}/truth/{side}_landmarks.csv", delimiter=",", ndmin=2) for side in ("fixed", "moving"))
     assert len(x) == len(y) == 25
     assert np.allclose([transform.TransformPoint(p.tolist()) for p in y], x, atol=1e-3)
     sample = lambda image, p: sitk.Resample(image, sitk.Image([1, 1, 1], sitk.sitkFloat32), sitk.TranslationTransform(3, p.tolist()),
@@ -354,22 +350,16 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
     with contextlib.redirect_stdout(io.StringIO()) as out:
         root = tmp_path
         repository, dev = root / "repository", root / "data"
-        (repository / "datasets" / "Reg").mkdir(parents=True)
-        (repository / "apps" / "zero").mkdir(parents=True)  # a method that writes the zero field
-        (repository / "apps" / "zero" / "app.json").write_text(json.dumps(manifest({"title": "z", "summary": "z", "device": "cpu"})))
+        reg = {"title": "r", "anatomy": "abdomen", "setting": "x", "modalities": ["ct", "ct"], "aligned": True, "origin": [],
+               "cases": ["t1"], "development": ["d1", "d2"], "source": {"layout": {}},
+               "truth": {"labels": {"1": "liver"}, "quality": {"labels": "expert"}}}
+        hub(monkeypatch, repository, {"Reg": reg, "Empty": {**reg, "development": []}},
+            {"zero": {"title": "z", "summary": "z", "device": "cpu"}})  # a method that writes the zero field
         script = repository / "apps" / "zero" / "run.sh"
         script.write_text(f"#!/bin/sh\nexec {sys.executable} -c 'import sys, SimpleITK as s, numpy as n; from fidopt import store; f = store.read(sys.argv[1]); "
                           "d = s.GetImageFromArray(n.zeros((*f.GetSize()[::-1], 3), n.float32), isVector=True); "
                           "d.CopyInformation(f); s.WriteImage(d, sys.argv[3] + \"/DVF.nii.gz\")' \"$@\"\n")
         script.chmod(0o755)
-        (repository / "datasets" / "Reg" / "dataset.json").write_text(json.dumps({
-            "title": "r", "anatomy": "abdomen", "setting": "x", "modalities": ["ct", "ct"], "aligned": True, "origin": [],
-            "cases": ["t1"], "development": ["d1", "d2"], "source": {"layout": {}},
-            "truth": {"labels": {"1": "liver"}, "quality": {"labels": "expert"}}}))
-        (repository / "datasets" / "Empty").mkdir()
-        shutil.copy(repository / "datasets" / "Reg" / "dataset.json", repository / "datasets" / "Empty" / "dataset.json")
-        empty = json.loads((repository / "datasets" / "Empty" / "dataset.json").read_text())
-        (repository / "datasets" / "Empty" / "dataset.json").write_text(json.dumps({**empty, "development": []}))
         fixed = grid((16, 18, 20))
         labels = sitk.Image(fixed.GetSize(), sitk.sitkUInt8)
         labels.CopyInformation(fixed)
@@ -380,7 +370,6 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
             for image, path in ((fixed + 100, case / "fixed.ome.zarr"), (fixed + 100, case / "moving.ome.zarr"),
                                 (labels, case / "truth" / "fixed_labels.ome.zarr"), (labels, case / "truth" / "moving_labels.ome.zarr")):
                 store.write(image, path)
-        local_hub(monkeypatch, repository)
         scripted(monkeypatch, {"zero": script})
         monkeypatch.setattr(tables.published, "rows", lambda dataset, protocol=None: {})
         monkeypatch.setenv("FIDOPT_DATA", str(dev))
@@ -713,30 +702,26 @@ def test_a_case_stored_as_ome_zarr_is_the_same_image_and_scores_the_same(monkeyp
     assert store.same(store.read(tmp_path / "photo.ome.zarr"), colour)
 
 
-def test_the_corpus_aligns_a_2d_colour_pair_and_its_landmarks(monkeypatch):
+def test_the_corpus_aligns_a_2d_colour_pair_and_its_landmarks(monkeypatch, tmp_path):
     """Landmarks in pixels become 2D world points, and the colour moving image is placed by its header with its
     landmarks, its pixels and colours as they were."""
     fixed = colour_image((40, 36))
-    with tempfile.TemporaryDirectory() as folder:
-        (Path(folder) / "truth").mkdir()
-        store.write(fixed, f"{folder}/fixed.ome.zarr")
-        Path(f"{folder}/points.txt").write_text("12 7 99 99\n30.5 20 99 99\n")
-        build._landmarks(Path(f"{folder}/points.txt"), Path(f"{folder}/fixed.ome.zarr"), Path(f"{folder}/out.csv"),
-                         {"unit": "voxel", "first_index": 0})
-        assert np.allclose(np.loadtxt(f"{folder}/out.csv", delimiter=","), [fixed.TransformContinuousIndexToPhysicalPoint(p) for p in ((12, 7), (30.5, 20))])
+    (tmp_path / "truth").mkdir()
+    store.write(fixed, f"{tmp_path}/fixed.ome.zarr")
+    Path(f"{tmp_path}/points.txt").write_text("12 7 99 99\n30.5 20 99 99\n")
+    build._landmarks(Path(f"{tmp_path}/points.txt"), Path(f"{tmp_path}/fixed.ome.zarr"), Path(f"{tmp_path}/out.csv"),
+                     {"unit": "voxel", "first_index": 0})
+    assert np.allclose(np.loadtxt(f"{tmp_path}/out.csv", delimiter=","), [fixed.TransformContinuousIndexToPhysicalPoint(p) for p in ((12, 7), (30.5, 20))])
     known = sitk.Euler2DTransform((4.0, -1.0), 0.2, (3.0, -2.0))
     moving = colour_image((50, 44))
     moving.SetOrigin((-1.0, -4.0))  # on its own grid
     landmark = np.array(moving.TransformContinuousIndexToPhysicalPoint((25.0, 22.0)))  # the disc's centre
     monkeypatch.setattr(build, "alignment", lambda dataset, name, folder, how: known)
-    with tempfile.TemporaryDirectory() as folder:
-        (Path(folder) / "truth").mkdir()
-        store.write(fixed, f"{folder}/fixed.ome.zarr")
-        store.write(moving, f"{folder}/moving.ome.zarr")
-        np.savetxt(f"{folder}/truth/moving_landmarks.csv", [landmark], delimiter=",")
-        build.align("x", "a", Path(folder), "elastix-rigid")
-        image = store.read(f"{folder}/moving.ome.zarr")
-        point = np.loadtxt(f"{folder}/truth/moving_landmarks.csv", delimiter=",")
+    store.write(moving, f"{tmp_path}/moving.ome.zarr")
+    np.savetxt(f"{tmp_path}/truth/moving_landmarks.csv", [landmark], delimiter=",")
+    build.align("x", "a", tmp_path, "elastix-rigid")
+    image = store.read(f"{tmp_path}/moving.ome.zarr")
+    point = np.loadtxt(f"{tmp_path}/truth/moving_landmarks.csv", delimiter=",")
     assert image.GetSize() == moving.GetSize() and np.array_equal(sitk.GetArrayFromImage(image), sitk.GetArrayFromImage(moving))
     assert np.allclose(known.TransformPoint(point.tolist()), landmark, atol=1e-6)  # T(new landmark) = old landmark
     assert np.allclose(image.TransformContinuousIndexToPhysicalPoint((25.0, 22.0)), point, atol=1e-4)  # the disc's centre is there
@@ -1299,8 +1284,11 @@ def test_a_board_ranks_on_what_the_methods_did(monkeypatch, tmp_path):
     stale = board({("identity", "a-old"): {}, ("identity", "none"): {"dice": 0.35, "_cases": {"dice": zero}},
                    ("copy", "m"): {"dice": 0.35, "_cases": {"dice": dict(zero)}}, ("b", "m"): {"dice": 0.5, "_cases": {"dice": {"x": 0.5, "y": 0.5}}}})
     assert "rank" not in stale[("copy", "m")]  # an identity line whose rows are all stale does not hide the copy
-    part = board({("a", "m"): {"dice": 0.9, "coverage": [2, 3]}, ("b", "m"): {"dice": 0.7}})
+    part = board({("a", "m"): {"dice": 0.9, "_own": ["liver", "spleen"]}, ("b", "m"): {"dice": 0.7}})
     assert "rank" not in part[("a", "m")] and part[("b", "m")]["rank"] == 1
+    # as many structures, but not the same: a tumour's Dice is never ranked among the livers'
+    other = board({("a", "m"): {"dice": 0.9, "_own": ["liver"]}, ("b", "m"): {"dice": 0.95, "_own": ["liver"]}, ("c", "m"): {"dice": 0.5, "_own": ["tumour"]}})
+    assert "rank" not in other[("c", "m")] and [other[(m, "m")]["rank"] for m in "ab"] == [2, 1]
     # a structure a method leaves out has no distance: a segmentation's HD95 is shown, never ranked
     hub(monkeypatch, tmp_path, {"Seg": {"task": "segmentation"}, "Reg": {}})
     assert "hd95" in corpus.descriptor("Seg")["unranked"] and "hd95" not in corpus.descriptor("Reg").get("unranked", [])
@@ -1551,18 +1539,18 @@ def test_a_large_image_is_stored_as_levels_that_cover_it(monkeypatch, tmp_path):
         assert all(set(np.unique(sitk.GetArrayFromImage(large.read(path, k)))) == {0, 3, 7} for k in range(3))
 
 
-def test_a_large_pair_is_aligned_block_by_block_as_in_memory(monkeypatch):
+def test_a_large_pair_is_aligned_block_by_block_as_in_memory(monkeypatch, tmp_path):
     """The out-of-core alignment places the moving store by its header, as build.align places an image: its voxels
     kept, what it showed at T(x) now at x, in 3D and on an RGB slide; the corpus keeps one checksum a store."""
-    with tempfile.TemporaryDirectory() as folder, large_corpus(monkeypatch, Path(folder)):
-        case, moving, transform = pair_3d(Path(folder))
+    with large_corpus(monkeypatch, tmp_path):
+        case, moving, transform = pair_3d(tmp_path)
         assert case.large and case.fixed.name == "fixed.ome.zarr" and case.labels[1].name == "moving_labels.ome.zarr"
-        fixed = sitk.ReadImage(f"{folder}/source/a/fixed.mha")
+        fixed = sitk.ReadImage(f"{tmp_path}/source/a/fixed.mha")
         placed = large.read(case.moving)
         assert np.array_equal(sitk.GetArrayFromImage(placed), sitk.GetArrayFromImage(moving))  # nothing resampled
         before, after = (sitk.Resample(image, fixed, t, sitk.sitkLinear, 0.0) for image, t in ((moving, transform), (placed, sitk.Transform())))
         assert np.abs(sitk.GetArrayFromImage(before) - sitk.GetArrayFromImage(after)).max() < 1e-3  # at x, what it showed at T(x)
-        y = [moving.TransformContinuousIndexToPhysicalPoint(p) for p in np.loadtxt(f"{folder}/source/a/moving.csv", delimiter=",").tolist()]
+        y = [moving.TransformContinuousIndexToPhysicalPoint(p) for p in np.loadtxt(f"{tmp_path}/source/a/moving.csv", delimiter=",").tolist()]
         assert np.allclose([transform.TransformPoint(p) for p in np.loadtxt(case.landmarks[1], delimiter=",").tolist()], y, atol=1e-6)
         sums = json.loads((corpus.folders()[0] / "Large3D" / "checksums.json").read_text())
         assert sorted(sums) == ["a/fixed.ome.zarr", "a/moving.ome.zarr", "a/truth/fixed_labels.ome.zarr", "a/truth/fixed_landmarks.csv",
@@ -1574,13 +1562,13 @@ def test_a_large_pair_is_aligned_block_by_block_as_in_memory(monkeypatch):
     grid = sitk.Image([1000, 800], sitk.sitkUInt8)
     grid.SetSpacing((0.45, 0.55))
     turn = sitk.Euler2DTransform((200.0, 220.0), 0.2, (12.0, -9.0))
-    with tempfile.TemporaryDirectory() as folder, large_corpus(monkeypatch, Path(folder)):
-        (Path(folder) / "truth").mkdir()
-        large.write(da.from_array(np.moveaxis(rgb, -1, 0), chunks=256), Path(folder) / "moving.ome.zarr", slide.GetSpacing(), slide.GetOrigin())
-        large.write(da.zeros((800, 1000), np.uint8, chunks=256), Path(folder) / "fixed.ome.zarr", grid.GetSpacing(), grid.GetOrigin())
+    with large_corpus(monkeypatch, tmp_path):
+        (tmp_path / "truth").mkdir()
+        large.write(da.from_array(np.moveaxis(rgb, -1, 0), chunks=256), tmp_path / "moving.ome.zarr", slide.GetSpacing(), slide.GetOrigin())
+        large.write(da.zeros((800, 1000), np.uint8, chunks=256), tmp_path / "fixed.ome.zarr", grid.GetSpacing(), grid.GetOrigin())
         monkeypatch.setattr(build, "alignment", lambda *arguments: turn)
-        large.align("x", "a", Path(folder), "elastix-rigid")  # the transform stood in for
-        placed = large.read(Path(folder) / "moving.ome.zarr")
+        large.align("x", "a", tmp_path, "elastix-rigid")  # the transform stood in for
+        placed = large.read(tmp_path / "moving.ome.zarr")
         assert np.array_equal(sitk.GetArrayFromImage(placed), rgb)  # every pixel and colour kept
         assert np.allclose(turn.TransformPoint(placed.TransformContinuousIndexToPhysicalPoint((400.0, 300.0))),
                            slide.TransformContinuousIndexToPhysicalPoint((400.0, 300.0)), atol=1e-6)
@@ -1713,25 +1701,25 @@ def scored_twice(case: Case, field: sitk.Image, folder: Path) -> tuple[dict, dic
     return row, expected
 
 
-def test_a_large_case_is_scored_like_score_py_at_its_levels(monkeypatch):
+def test_a_large_case_is_scored_like_score_py_at_its_levels(monkeypatch, tmp_path):
     """A coarse field on a large case, in 3D and in 2D: KonfAI's row equals score.py's numbers at the level the
     labels are scored at, and at full resolution for the landmarks; a run records the level, and the zero field, on
     the coarsest level, is the unregistered pair."""
     tolerance = {"dice": 1e-6, "dice_before": 1e-6, "hd95": 1e-3, "tre": 1e-5, "tre_before": 1e-5, "tre_p95": 1e-5,
                  "sdlogj": 1e-6, "sdlogj_body": 1e-4, "folds": 1e-9, "folds_body": 1e-9}
-    with tempfile.TemporaryDirectory() as folder, large_corpus(monkeypatch, Path(folder), label_voxels=2**16):
-        case, _, _ = pair_3d(Path(folder))
+    with large_corpus(monkeypatch, tmp_path / "3d", label_voxels=2**16):
+        case, _, _ = pair_3d(tmp_path / "3d")
         level = large.read(case.fixed, 1)
         u = gaussian_filter(np.random.default_rng(2).standard_normal((*level.GetSize()[::-1], 3)), (4, 4, 4, 0)) * 30
         field = sitk.GetImageFromArray(u.astype(np.float32), isVector=True)
         field.CopyInformation(level)
-        row, expected = scored_twice(case, field, Path(folder))
+        row, expected = scored_twice(case, field, tmp_path / "3d")
         assert large.labels_level(case) == 1 and row["landmarks"] == 20
         assert all(abs(row[k] - expected[k]) < t for k, t in tolerance.items()), {k: (row[k], expected[k]) for k in tolerance}
         row = json.loads(run.run("identity", "Large3D", None, "cpu", "none", 60).read_text())[0]
         assert row["labels_level"] == 1 and row["spacing"] == list(large.grid(case.fixed, -1).spacing)
         assert row["dice"] == row["dice_before"] and abs(row["tre"] - row["tre_before"]) < 1e-9 and row["sdlogj"] < 1e-7  # KonfAI's rounding of a constant
-    with tempfile.TemporaryDirectory() as folder, large_corpus(monkeypatch, Path(folder), label_voxels=2**18):
+    with large_corpus(monkeypatch, tmp_path / "2d", label_voxels=2**18):
         labels = np.zeros((1800, 2400), np.uint8)
         labels[300:1200, 400:1500], labels[900:1600, 1300:2200] = 1, 2
         fixed, fixed_labels = sitk.GetImageFromArray(smooth((1800, 2400), top=255)), sitk.GetImageFromArray(labels)
@@ -1740,11 +1728,11 @@ def test_a_large_case_is_scored_like_score_py_at_its_levels(monkeypatch):
         files = {"fixed.mha": fixed, "moving.mha": sitk.Resample(fixed, fixed, shift, sitk.sitkLinear, 0.0), "fixed_labels.mha": fixed_labels,
                  "moving_labels.mha": sitk.Resample(fixed_labels, fixed_labels, shift, sitk.sitkNearestNeighbor, 0)}
         layout = {"fixed": "fixed.mha", "moving": "moving.mha", "fixed_labels": "fixed_labels.mha", "moving_labels": "moving_labels.mha"}
-        case = built(Path(folder), "Large2D", files, {"aligned": True, "modalities": ["mr", "mr"], "source": {"layout": layout}})
+        case = built(tmp_path / "2d", "Large2D", files, {"aligned": True, "modalities": ["mr", "mr"], "source": {"layout": layout}})
         level = large.read(case.fixed, 4)
         field = sitk.GetImageFromArray(np.broadcast_to(np.float32([6.0, -4.0]), (*level.GetSize()[::-1], 2)).copy(), isVector=True)
         field.CopyInformation(level)
-        row, expected = scored_twice(case, field, Path(folder))
+        row, expected = scored_twice(case, field, tmp_path / "2d")
         assert large.labels_level(case) == 3 and row["dice"] > row["dice_before"]
         assert all(abs(row[k] - expected[k]) < t for k, t in tolerance.items() if k in expected), {k: (row.get(k), expected[k]) for k in expected if k in tolerance}
 
@@ -1821,9 +1809,6 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
     and names; the row scores every structure by name through the merges, a structure the method lacks at 0, and
     says how many it produced of how many the dataset names."""
     root = tmp_path
-    repository = root / "repository"
-    for name in ("Pairs", "SegTest"):
-        (repository / "datasets" / name).mkdir(parents=True)
     image, truth = np.zeros((20, 24, 28), np.float32), np.zeros((20, 24, 28), np.float32)  # labels as floats, as some datasets deliver them
     image[4:10, 4:12, 4:14], truth[4:10, 4:12, 4:14] = 100, 1  # the spleen
     image[12:18, 12:20, 14:24], truth[12:18, 12:20, 14:24] = 200, 2  # the kidneys, one label
@@ -1835,14 +1820,13 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
         volume = sitk.GetImageFromArray(array)
         volume.SetSpacing((1.5, 1.5, 2.0))
         store.write(volume, path)
-    (repository / "datasets" / "Pairs" / "dataset.json").write_text(json.dumps({
-        "title": "p", "anatomy": "abdomen", "setting": "x", "modalities": ["ct", "ct"], "aligned": True, "origin": [], "cases": ["p1"],
-        "truth": {"labels": {"1": "spleen", "2": "kidneys", "3": "liver"}, "quality": {"labels": "expert"}}, "source": {"layout": {}}}))
-    (repository / "datasets" / "SegTest" / "dataset.json").write_text(json.dumps({
-        "title": "t", "task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed"]}, "anatomy": "abdomen", "modalities": ["ct"], "origin": [],
-        "truth": {"tolerance_mm": {"kidneys": 3.0}}}))  # a tolerance for the kidneys, 1 mm for the others: two surface Dice
+    hub(monkeypatch, root, {
+        "Pairs": {"title": "p", "anatomy": "abdomen", "setting": "x", "modalities": ["ct", "ct"], "aligned": True, "origin": [], "cases": ["p1"],
+                  "truth": {"labels": {"1": "spleen", "2": "kidneys", "3": "liver"}, "quality": {"labels": "expert"}}, "source": {"layout": {}}},
+        "SegTest": {"title": "t", "task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed"]}, "anatomy": "abdomen", "modalities": ["ct"], "origin": [],
+                    "truth": {"tolerance_mm": {"kidneys": 3.0}}}})  # a tolerance for the kidneys, 1 mm for the others: two surface Dice
     # a method that finds the kidney blob and calls it its left kidney (7), and names a spleen (6) it never writes
-    methods = repository / "methods"
+    methods = root / "methods"
     info = {"title": "blobs", "task": "segmentation", "device": "cpu", "summary": "", "source": "", "version": "0", "licence": "MIT", "paper": ""}
     for name, terminology in (("blobs", {"6": "spleen", "7": "kidney_left", "8": "kidney_right", "10": "liver"}), ("unnamed", {})):
         (methods / name).mkdir(parents=True)
@@ -1854,7 +1838,6 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
                       "out = np.zeros(a.shape, np.int32); out[a == 200] = 7; out[0, 0, 0] = 10\n"  # one voxel of liver where there is none
                       "seg = sitk.GetImageFromArray(out); seg.CopyInformation(image); sitk.WriteImage(seg, sys.argv[2] + '/SEG.nii.gz')\nPY\n")
     script.chmod(0o755)
-    local_hub(monkeypatch, repository)
     methods_in(monkeypatch, methods)
     scripted(monkeypatch, {"blobs": script, "unnamed": script})
     monkeypatch.setenv("FIDOPT_DATA", str(root / "data"))
@@ -1962,8 +1945,6 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
     the synthetic one on the image's grid; the row holds the mean absolute error, the PSNR and the SSIM inside the
     dataset's mask, else the real image's body, as SynthRAD scores them: an error outside them counts for nothing."""
     root = tmp_path
-    repository = root / "repository"
-    (repository / "datasets" / "SynTest").mkdir(parents=True)
     body, inner = (slice(4, 16), slice(4, 20), slice(4, 24)), (slice(8, 12), slice(8, 16), slice(8, 20))
     source = np.zeros((20, 24, 28), np.float32)  # air around a body
     texture = gaussian_filter(np.random.default_rng(1).standard_normal((20, 24, 28)), 2)[body]
@@ -1973,14 +1954,12 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
     (case / "truth").mkdir(parents=True)
     for array, path in ((source, case / "image.ome.zarr"), (target, case / "truth" / "target.ome.zarr")):
         store.write(sitk.GetImageFromArray(array), path)
-    (repository / "datasets" / "SynTest" / "dataset.json").write_text(json.dumps({
+    hub(monkeypatch, root, {"SynTest": {
         "title": "t", "task": "synthesis", "anatomy": "pelvis", "setting": "x", "modalities": ["mr", "ct"], "aligned": True, "origin": [],
-        "cases": ["c1"], "truth": {"target": "the real CT"}, "source": {"layout": {"image": "i.nii.gz", "target": "t.nii.gz"}}}))
-    methods = repository / "methods"
-    (methods / "plus5").mkdir(parents=True)  # a method that knows the answer: 5 off in the mask, 50 around it, 1000 in the air
-    (methods / "plus5" / "app.json").write_text(json.dumps(manifest({"title": "plus5", "task": "synthesis", "device": "cpu",
-                                                                     "summary": "", "source": "", "version": "0", "licence": "MIT", "paper": ""})))
-    script = methods / "plus5" / "run.sh"
+        "cases": ["c1"], "truth": {"target": "the real CT"}, "source": {"layout": {"image": "i.nii.gz", "target": "t.nii.gz"}}}},
+        # a method that knows the answer: 5 off in the mask, 50 around it, 1000 in the air
+        {"plus5": {"title": "plus5", "task": "synthesis", "device": "cpu", "summary": "", "source": "", "version": "0", "licence": "MIT", "paper": ""}})
+    script = root / "apps" / "plus5" / "run.sh"
     script.write_text(f"#!/bin/bash\nexec {sys.executable} - \"$@\" <<'PY'\n"
                       "import sys\nimport SimpleITK as sitk\n"
                       "from fidopt import store; image = store.read(sys.argv[1], sitk.sitkFloat32)\n"
@@ -1988,8 +1967,6 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
                       "synthetic = sitk.GetImageFromArray(out)\nsynthetic.CopyInformation(image)\n"
                       "sitk.WriteImage(synthetic, sys.argv[2] + '/SYN.nii.gz')\nPY\n")
     script.chmod(0o755)
-    local_hub(monkeypatch, repository)
-    methods_in(monkeypatch, methods)
     scripted(monkeypatch, {"plus5": script})
     monkeypatch.setenv("FIDOPT_DATA", str(root / "data"))
     monkeypatch.setenv("FIDOPT_RESULTS", str(root / "results"))
@@ -2011,39 +1988,33 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
     assert row["psnr"] < masked["psnr"] and row["ssim"] < masked["ssim"] < 1, (row, masked)  # the 50 around it count
 
 
-def test_a_dataset_derived_from_another_takes_its_images_and_keeps_the_partition(monkeypatch):
+def test_a_dataset_derived_from_another_takes_its_images_and_keeps_the_partition(monkeypatch, tmp_path):
     """A segmentation dataset takes each image of a registration dataset's pairs as a case, a synthesis dataset each
     pair; both inherit the label names and the licence; a test pair's images are test cases and a development pair's
     development cases, never the reverse."""
-    with tempfile.TemporaryDirectory() as folder:
-        repository = Path(folder)
-        for name, info in {
-            "Pairs": {"cases": ["p1", "p2"], "development": ["d1"], "spdx": "CC-BY-4.0", "use": "open", "licence": "CC BY 4.0",
-                      "truth": {"labels": {"1": "liver"}}},
-            "Organs": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed", "moving"]}},
-            "Tumour": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed"], "labels": "tumour"},
-                       "truth": {"labels": {"1": "tumour"}}, "unofficial": True},  # brought, not accepted yet
-            "Synth": {"task": "synthesis", "from": {"dataset": "Pairs", "source": "moving", "target": "fixed"}, "spdx": "CC-BY-NC-4.0"},
-        }.items():
-            (repository / "datasets" / name).mkdir(parents=True)
-            (repository / "datasets" / name / "dataset.json").write_text(json.dumps(info))
-        local_hub(monkeypatch, repository)
-        monkeypatch.setenv("FIDOPT_DATA", folder)
-        organs, synth = corpus.descriptor("Organs"), corpus.descriptor("Synth")
-        assert organs["cases"] == ["p1/fixed", "p1/moving", "p2/fixed", "p2/moving"] and organs["development"] == ["d1/fixed", "d1/moving"]
-        assert synth["cases"] == ["p1", "p2"] and synth["development"] == ["d1"]
-        assert organs["truth"]["labels"] == {"1": "liver"} and [organs[k] for k in ("spdx", "use", "licence")] == ["CC-BY-4.0", "open", "CC BY 4.0"]
-        assert synth["spdx"] == "CC-BY-NC-4.0"
-        assert corpus.admitted("Organs") and not corpus.admitted("Synth") and not corpus.admitted("Tumour")
-        case = corpus.cases("Organs", ["p2/moving"])[0]
-        assert case.folder.name == "p2" and case.image.name == "moving.ome.zarr" and case.files["labels"] == "truth/moving_labels.ome.zarr"
-        assert corpus.descriptor("Tumour")["truth"]["labels"] == {"1": "tumour"}  # its own names, not the source's
-        assert corpus.cases("Tumour", ["p1/fixed"])[0].files["labels"] == "truth/fixed_labels_tumour.ome.zarr"
-        case = corpus.cases("Synth", ["p1"])[0]
-        assert case.image.name == "moving.ome.zarr" and case.files["target"] == "fixed.ome.zarr" and case.files["mask"] == "moving_mask.ome.zarr"
-        images = lambda dataset, key: {(c.folder, c.files["image"]) for c in corpus.cases(dataset, corpus.descriptor(dataset)[key])}  # noqa: E731
-        for dataset in ("Organs", "Synth"):
-            assert not images(dataset, "cases") & images(dataset, "development")
+    hub(monkeypatch, tmp_path, {
+        "Pairs": {"cases": ["p1", "p2"], "development": ["d1"], "spdx": "CC-BY-4.0", "use": "open", "licence": "CC BY 4.0",
+                  "truth": {"labels": {"1": "liver"}}},
+        "Organs": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed", "moving"]}},
+        "Tumour": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed"], "labels": "tumour"},
+                   "truth": {"labels": {"1": "tumour"}}, "unofficial": True},  # brought, not accepted yet
+        "Synth": {"task": "synthesis", "from": {"dataset": "Pairs", "source": "moving", "target": "fixed"}, "spdx": "CC-BY-NC-4.0"}})
+    monkeypatch.setenv("FIDOPT_DATA", str(tmp_path))
+    organs, synth = corpus.descriptor("Organs"), corpus.descriptor("Synth")
+    assert organs["cases"] == ["p1/fixed", "p1/moving", "p2/fixed", "p2/moving"] and organs["development"] == ["d1/fixed", "d1/moving"]
+    assert synth["cases"] == ["p1", "p2"] and synth["development"] == ["d1"]
+    assert organs["truth"]["labels"] == {"1": "liver"} and [organs[k] for k in ("spdx", "use", "licence")] == ["CC-BY-4.0", "open", "CC BY 4.0"]
+    assert synth["spdx"] == "CC-BY-NC-4.0"
+    assert corpus.admitted("Organs") and not corpus.admitted("Synth") and not corpus.admitted("Tumour")
+    case = corpus.cases("Organs", ["p2/moving"])[0]
+    assert case.folder.name == "p2" and case.image.name == "moving.ome.zarr" and case.files["labels"] == "truth/moving_labels.ome.zarr"
+    assert corpus.descriptor("Tumour")["truth"]["labels"] == {"1": "tumour"}  # its own names, not the source's
+    assert corpus.cases("Tumour", ["p1/fixed"])[0].files["labels"] == "truth/fixed_labels_tumour.ome.zarr"
+    case = corpus.cases("Synth", ["p1"])[0]
+    assert case.image.name == "moving.ome.zarr" and case.files["target"] == "fixed.ome.zarr" and case.files["mask"] == "moving_mask.ome.zarr"
+    images = lambda dataset, key: {(c.folder, c.files["image"]) for c in corpus.cases(dataset, corpus.descriptor(dataset)[key])}  # noqa: E731
+    for dataset in ("Organs", "Synth"):
+        assert not images(dataset, "cases") & images(dataset, "development")
 
 
 
@@ -2174,6 +2145,7 @@ def test_a_revision_of_the_corpus_is_listed_once(tmp_path, monkeypatch):
     """The corpus is read at every command: a revision is fetched as far as knowing its datasets takes (its root's files
     and each descriptor), a dataset's other files when it is first used, never its cases; a revision fetched is not
     listed again; one that could not be fetched is, the next time."""
+    import httpx2
     import huggingface_hub
     from huggingface_hub import HfApi
     from huggingface_hub.hf_api import RepoFile, RepoFolder
@@ -2192,7 +2164,7 @@ def test_a_revision_of_the_corpus_is_listed_once(tmp_path, monkeypatch):
     def tree(self, repo, path=None, repo_type=None, revision=None, recursive=False):
         listed.append(path)
         if path == "broken":
-            raise OSError("offline")
+            raise httpx2.ConnectError("offline")  # what huggingface_hub raises, no OSError
         return hub.get(path, [])
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", download)
     monkeypatch.setattr(HfApi, "list_repo_tree", tree)
