@@ -644,7 +644,7 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
   .mosaic { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) { .mosaic { grid-template-columns: repeat(4, minmax(0, 1fr)); } .bars a { grid-template-columns: 96px minmax(0, 1fr) 30px; } }
-/* motion, only where the script set html.reveal (motion welcome, IntersectionObserver there): nothing is hidden otherwise.
+/* motion, only where the script set html.reveal (motion welcome): nothing is hidden otherwise.
    The start page's lines come in one after another; cards, pictures and figures rise in as they scroll in. */
 html.reveal .band .wrap > * { animation: enter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 html.reveal .band .wrap > :nth-child(2) { animation-delay: 0.08s; } html.reveal .band .wrap > :nth-child(3) { animation-delay: 0.16s; }

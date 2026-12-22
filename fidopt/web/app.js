@@ -68,17 +68,13 @@ async function afterDraw(page, name, part, pair) {
 }
 
 // Markdown from elsewhere (a FidLab report), as written until marked.js sets it in HTML, its tables in the page's
-// scroller: sanitized first, by the browser's Sanitizer where it has one, else by DOMPurify.
+// scroller: sanitized first, by DOMPurify.
 async function prose(host) {
   if (!host) return;
   try {
     if (!window.marked) await script("/npm/marked-12.0.2/marked.min.js");
-    const html = marked.parse(host.textContent);
-    if ("setHTML" in Element.prototype) host.setHTML(html);
-    else {
-      if (!window.DOMPurify) await script("/npm/dompurify-3.1.6/dist/purify.min.js");
-      host.innerHTML = DOMPurify.sanitize(html);
-    }
+    if (!window.DOMPurify) await script("/npm/dompurify-3.1.6/dist/purify.min.js");
+    host.innerHTML = DOMPurify.sanitize(marked.parse(host.textContent));
     for (const table of host.querySelectorAll("table")) {
       const box = Object.assign(document.createElement("div"), {className: "scroll"});
       table.replaceWith(box);
@@ -90,8 +86,7 @@ async function prose(host) {
 // Motion, where it is welcome: cards and pictures rise in as they scroll in (nothing is hidden without the class this
 // sets), and a light follows a fine pointer over the cards. One pointer listener, read once a frame.
 const MOVING = !matchMedia("(prefers-reduced-motion: reduce)").matches, FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
-const rising = MOVING && "IntersectionObserver" in window
-  && new IntersectionObserver(seen => seen.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rising.unobserve(e.target); } }), {rootMargin: "0px 0px -6% 0px"});
+const rising = MOVING && new IntersectionObserver(seen => seen.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rising.unobserve(e.target); } }), {rootMargin: "0px 0px -6% 0px"});
 if (rising) {
   document.documentElement.classList.add("reveal");
   new MutationObserver(() => document.querySelectorAll(":is(.cards, .gallery, .steps, .glance, .methods, .figures) > :not(.in)")
