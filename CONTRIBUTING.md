@@ -37,3 +37,41 @@ A change to fidopt's code or documentation is a pull request on this repository.
 pixi run test   # the tests
 pixi run docs   # the documentation, built as docs.fidopt.io serves it
 ```
+
+### With fidfab
+
+[fidfab](https://github.com/fideus-labs/fidfab) turns a goal into a verified and reviewed pull request: its agents work
+in a Docker sandbox on your workstation, through [Fabro](https://fabro.sh), on your own subscriptions. This repository
+carries it in `fidfab/`, with a sandbox image that has the environment of `pixi.lock` installed.
+
+Once a workstation, set up Fabro and the agents' credentials
+([fidfab's setup](https://github.com/fideus-labs/fidfab/blob/main/docs/setup.md)), give Fabro's GitHub App access to this
+repository, then build the image and load its environment:
+
+```bash
+fidfab/scripts/litellm-proxy.sh init PROJECT_ID   # then put the service-account key where it says
+fidfab/scripts/litellm-proxy.sh start
+fidfab/scripts/setup.sh
+docker/build.sh          # again when pixi.lock or fidfab changes
+fabro server restart     # once, when no run is in progress (fabro ps)
+```
+
+Then, on the branch to start from:
+
+```bash
+fabro run small  --environment fidopt --goal "…"              # implemented at once
+fabro run medium --environment fidopt --goal-file task.md     # a plan first, which you approve
+fabro run verify --environment fidopt --goal "Verify the current branch"
+```
+
+`--environment fidopt` is needed every time: without it Fabro runs in an image of its own, and the first stage fails.
+A run has no Hugging Face token, no corpus and none of the methods' environment (`fidopt setup`): it runs the tests and
+builds the documentation, it does not score a method. Its commits are not signed: sign them before they reach `main`.
+
+To update fidfab:
+
+```bash
+git subtree pull --prefix fidfab https://github.com/fideus-labs/fidfab.git main --squash
+.fabro/sync.sh           # writes .fabro/workflows/ again
+docker/build.sh
+```

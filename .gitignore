@@ -10,6 +10,8 @@ __pycache__/
 fidopt/runners/venv
 _build/
 .serena/
+# a fidfab run's plans, reviews and state
+.fidfab/
 # the environment pixi installs (pixi.lock holds what it is made of)
 .pixi/
 /build/

@@ -32,6 +32,9 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
 - `fidopt/structures.json` — the vocabulary of structures a dataset names its labels with; a name it lacks is added
   there first.
 - `skills/`, `README.md`, `CONTRIBUTING.md`, `PROTOCOL.md`, `docs/`.
+- `fidfab/`, a git subtree of [fidfab](https://github.com/fideus-labs/fidfab), and `.fabro/workflows/`, which
+  `.fabro/sync.sh` writes from it: neither is edited here, a change goes to fidfab and comes back with
+  `git subtree pull`. `docker/`: the sandbox image its runs work in (`CONTRIBUTING.md`).
 
 A change to an interface between the parts — a descriptor field, the run contract, the row keys, the layout of a
 case — is written in `docs/` or `PROTOCOL.md` before anything relies on it.
@@ -44,6 +47,8 @@ case — is written in `docs/` or `PROTOCOL.md` before anything relies on it.
 - Commits: Conventional Commits, signed (`-S`) as Valentin Boussot <valentin@fideus.io> or Matt McCormick <matt@fideus.io>. A commit an agent writes
   ends with its co-author trailer (`Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` for Claude), and the description of a pull request it
   opens ends with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`, or its own. Push `main` when Valentin or Matt says so.
+- A fidfab run (`.fidfab/run.env` is there) has no signing key: it commits without `-S`, and whoever brings its branch
+  to `main` signs its commits first (`git rebase --force-rebase -S origin/main`). Its plans stay in `.fidfab/`.
 - A release: the new `version` of `pyproject.toml` on `main`, then the tag `v<version>` on that commit; `publish.yml`
   builds it and sends it to PyPI. Tag when Valentin or Matt says so.
 - Tools' own folders (`.serena/`, `.venv`) stay out of the repository.
