@@ -223,17 +223,13 @@ class Session:
     be reset between cases (``reset``).
     """
 
-    def __init__(self, method: str, gpu: str, log: Path, timeout: float, modality: str = ""):
-        from .run import command, fetch, method_info, ready
+    def __init__(self, method: str, gpu: str, log: Path, timeout: float, modality: str):
+        from .run import method_info, started
         self.gpu = gpu
-        arguments, extra = command(method)
-        ready(arguments)
-        if "FIDOPT_APP" in extra:
-            extra["FIDOPT_APP"] = fetch(extra["FIDOPT_APP"])
-        info = method_info(method)
-        if info.get("box"):  # which box the app takes of the protocol's: "volume" or "slice"
-            extra["FIDOPT_BOX"] = info["box"]
-        environment = {**os.environ, **extra, "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu, "FIDOPT_MODALITY": modality}
+        arguments, environment = started(method, gpu)
+        environment["FIDOPT_MODALITY"] = modality
+        if box := method_info(method).get("box"):  # which box the app takes of the protocol's: "volume" or "slice"
+            environment["FIDOPT_BOX"] = box
         log.parent.mkdir(parents=True, exist_ok=True)
         self.log = open(log, "a", buffering=1)
         self.lines: queue.Queue = queue.Queue()
@@ -261,7 +257,7 @@ class Session:
     def _sample(self) -> None:
         from .run import _gpu_apps, foreign, rss_mb, tree
         while self.process.poll() is None:
-            try:
+            with contextlib.suppress(psutil.Error):
                 members = tree(self.process.pid)
                 own = {p.pid for p in members}
                 self.peaks["ram_mb"] = max(self.peaks["ram_mb"], rss_mb(members))
@@ -269,8 +265,6 @@ class Session:
                 self.peaks["vram_mb"] = max(self.peaks["vram_mb"], sum(mb for pid, mb in apps.items() if pid in own))
                 # a load or a step run while another process was on its GPU: produce runs the case again (run.exclusive)
                 self.shared |= self.busy and bool(foreign(apps, [self.process.pid]))
-            except psutil.Error:
-                pass
             time.sleep(0.5)
 
     def _answer(self, timeout: float) -> str:
@@ -312,11 +306,8 @@ class Session:
         self.process.wait(timeout=60)
 
     def close(self) -> None:
-        if self.process.stdin and not self.process.stdin.closed:
-            try:
-                self.process.stdin.close()
-            except OSError:
-                pass
+        with contextlib.suppress(OSError):  # closed twice, it does nothing
+            self.process.stdin.close()
         try:
             self.process.wait(timeout=30)
         except subprocess.TimeoutExpired:
@@ -390,7 +381,6 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
     """
     from .run import channels, method_info
     info = descriptor(case.dataset)
-    name = protocol
     truth_image = store.read(case.truth_labels)
     truth = sitk.GetArrayFromImage(truth_image)
     spacing = truth_image.GetSpacing()[::-1]
@@ -406,7 +396,7 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
     mask_path = case.mask
     image = store.geometry(case.image)  # the grid of the case's image: the method holds the image, not this process
     lesion = ndimage.find_objects(instances)  # each target's box, by its id: a prompt is drawn there, not on the image
-    prompts = [{"id": t["id"], **first_of(name, instances, lesion[t["id"] - 1], t["id"], seed(case, t["id"])), "clicks": []}
+    prompts = [{"id": t["id"], **first_of(protocol, instances, lesion[t["id"] - 1], t["id"], seed(case, t["id"])), "clicks": []}
                for t in found]
     try:
         session = _session(method, case.dataset, gpu, timeout)
@@ -437,7 +427,7 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
         if (left := deadline - time.monotonic()) <= 0:  # out of time: this step and the next are empty
             error, took = f"the case took more than {timeout:g} s", 0.0
         else:
-            error, took = session.step({"case": case.name, "step": step, "protocol": name, "image": str(image_path),
+            error, took = session.step({"case": case.name, "step": step, "protocol": protocol, "image": str(image_path),
                                         "modality": info["modalities"][0], "mask": str(mask_path) if mask_path else None,
                                         "previous": str(previous) if previous else None, "out": str(out),
                                         "targets": prompts}, left)
@@ -473,7 +463,7 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
     sitk.WriteImage(shown, str(work / "SEG.nii.gz"))
     if previous:
         previous.unlink(missing_ok=True)
-    row = {"protocol": name, "targets": len(found),
+    row = {"protocol": protocol, "targets": len(found),
            "seconds": round(sum(seconds), 2), "step_seconds": seconds, "load_seconds": session.load_seconds,
            **{k: round(v) for k, v in session.peaks.items()}}
     if errors:  # a step that failed scored as an empty mask; the case failed when none produced one

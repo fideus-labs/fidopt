@@ -6,7 +6,6 @@ import json
 import re
 import subprocess
 import unittest.mock
-from pathlib import Path
 
 import jsonschema
 import pytest
@@ -97,11 +96,13 @@ METHOD = {"title": "HippoConvex", "summary": "ConvexAdam at the settings FidLab 
           "source": "https://huggingface.co/fideus-labs/fidlab-registration"}
 
 
-def fidlab_repositories(root: Path) -> dict[str, Path]:
-    """The three repositories as a snapshot of each holds them: {repository: its folder}."""
+@pytest.fixture
+def fidlab(tmp_path, monkeypatch):
+    """The repositories at their latest revision, as a snapshot of each holds them: site.fidlab() reads them as it reads
+    Hugging Face's, without the network."""
     folders = {}
     for repository, reports in EXPERIMENTS.items():
-        folder = folders[repository] = root / PIN[repository]  # a snapshot's folder is named by its revision
+        folder = folders[repository] = tmp_path / "hub" / PIN[repository]  # a snapshot's folder is named by its revision
         (folder / "experiments").mkdir(parents=True)
         for report in reports:
             name = report["experiment"]
@@ -109,13 +110,6 @@ def fidlab_repositories(root: Path) -> dict[str, Path]:
             (folder / "experiments" / f"{name}.md").write_text(f"# {name}\n\nWhat was asked, and what came of it.\n\n| a | b |\n|---|---|\n| 1 | <b>2</b> |\n")
             if "points" in ((report["reproduction"] or {}).get("fidelity") or {}):
                 (folder / "experiments" / f"{name}.fidelity.json").write_text(json.dumps(GRID))
-    return folders
-
-
-@pytest.fixture
-def fidlab(tmp_path, monkeypatch):
-    """The repositories at their latest revision: site.fidlab() reads them as it reads Hugging Face's, without the network."""
-    folders = fidlab_repositories(tmp_path / "hub")
     monkeypatch.setattr(site, "FIDLAB", list(PIN))
     monkeypatch.setattr(site, "_snapshot", lambda repository: folders[repository])
     return folders
@@ -949,16 +943,12 @@ def test_the_worker_serves_markdown_to_a_reader_that_asks_and_html_to_the_others
     assert said["POST /.well-known/api-catalog"][:3] == [405, "application/problem+json", "GET, HEAD, OPTIONS"]
 
 
-def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(monkeypatch, tmp_path):
+def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(sample_site):
     """The home page names its publisher with a way to reach it, in JSON-LD and on the contact page; the privacy page
     says what is kept; llms.txt says when to reach for the site and how; every page, the home page and the missing one
     are in Markdown too; and the picture the home page shares by is written."""
-    sample_hub(monkeypatch, tmp_path / "hub")
-    monkeypatch.setattr(site, "fidlab", lambda: [])
-    monkeypatch.setattr(site, "previews", lambda methods, out: {})
-    monkeypatch.setattr(site, "vendor", lambda out: None)
-    out = tmp_path / "site"
-    index = site.build(out).read_text()
+    out = sample_site
+    index = (out / "index.html").read_text()
     graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', index, re.S)[1])["@graph"]
     org = next(node for node in graph if node["@type"] == "Organization")
     assert org["contactPoint"]["email"] and org["address"]["@type"] == "PostalAddress"
@@ -974,14 +964,10 @@ def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(monkeyp
     assert '<link rel="alternate" type="text/markdown" href="index.md">' in (out / "datasets/index.html").read_text()
 
 
-def test_the_home_page_s_headings_go_down_one_level_at_a_time(monkeypatch, tmp_path):
+def test_the_home_page_s_headings_go_down_one_level_at_a_time(sample_site):
     """One h1, the home page's title, and no heading more than one level below the one before it, the list a reader
     without scripts reads (noscript) included: an outline an agent can follow."""
-    sample_hub(monkeypatch, tmp_path / "hub")
-    monkeypatch.setattr(site, "fidlab", lambda: [])
-    monkeypatch.setattr(site, "previews", lambda methods, out: {})
-    monkeypatch.setattr(site, "vendor", lambda out: None)
-    main = site.build(tmp_path / "site").read_text().split('<main id="page">')[1].split("</main>")[0]
+    main = (sample_site / "index.html").read_text().split('<main id="page">')[1].split("</main>")[0]
     levels = [int(h) for h in re.findall(r"<h([1-6])\b", main)]
     assert levels[0] == 1 and levels.count(1) == 1 and len(levels) > 5
     assert all(b <= a + 1 for a, b in zip(levels, levels[1:])), levels
@@ -1008,17 +994,12 @@ def _schema_of(spec: dict, path: str) -> dict:
     raise AssertionError(f"{path}: no operation of the description")
 
 
-def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(monkeypatch, tmp_path):
+def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(sample_site):
     """api.py: each file under api/v1/ is what its operation in openapi.json says it returns (its JSON Schema); every
     operation has a unique operationId, a description, typed parameters and a response schema, and an error response;
     every dataset, method and leaderboard of the pages has its file; the catalogue (RFC 9727) names the description;
     _headers gives the catalogue its media type and lets any origin read the API; llms.txt and the pages lead to it."""
-    sample_hub(monkeypatch, tmp_path / "hub")
-    monkeypatch.setattr(site, "fidlab", lambda: [])
-    monkeypatch.setattr(site, "previews", lambda methods, out: {})
-    monkeypatch.setattr(site, "vendor", lambda out: None)
-    out = tmp_path / "site"
-    site.build(out)
+    out = sample_site
     spec = json.loads((out / "openapi.json").read_text())
     assert spec["openapi"] == "3.1.0" and spec["servers"] == [{"url": "https://fidopt.io"}]
     operations = [item["get"] for item in spec["paths"].values()]

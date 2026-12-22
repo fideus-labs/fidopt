@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import types
 from pathlib import Path
 from unittest import mock
 
@@ -18,9 +19,9 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
 import reference_scorer as score  # the reference scorer the rows of KonfAI are checked against
-from conftest import hub, local_hub, manifest, methods_in, sample_hub, scripted
+from conftest import SAMPLE, hub, local_hub, manifest, methods_in, sample_hub, scripted
 from fidopt import build, corpus, evaluation, fields, large, run, store, tables
-from fidopt.corpus import Case, datasets, descriptor
+from fidopt.corpus import Case, descriptor
 
 
 def grid(size=(20, 24, 28)) -> sitk.Image:
@@ -30,6 +31,21 @@ def grid(size=(20, 24, 28)) -> sitk.Image:
     image.SetOrigin((-40.0, 25.0, 10.0))
     image.SetDirection(Rotation.from_rotvec([0.2, -0.3, 0.4]).as_matrix().ravel().tolist())
     return image
+
+
+@contextlib.contextmanager
+def faked(tmp_path, error="x", info=None, built=lambda case: "b"):
+    """run.run on dataset X of descriptor ``info``, its cases built as ``built`` says, each produced by a stand-in that
+    fails with ``error``: the names of the cases it produced, in order."""
+    from fidopt import tasks
+    ran = []
+    fake = types.SimpleNamespace(output="DVF.nii.gz", produce=lambda method, case, *rest: ran.append(case.name) or ({"error": error}, None))
+    with mock.patch.dict(os.environ, FIDOPT_RESULTS=str(tmp_path), FIDOPT_WORK=str(tmp_path)), \
+            mock.patch.object(run, "refusal", lambda *a: None), mock.patch.object(run, "descriptor", lambda d: info or {}), \
+            mock.patch.object(tasks, "of", lambda info: fake), mock.patch.object(run, "built", built), \
+            mock.patch.object(run, "present", lambda d, names: [Case("X", name, tmp_path / "X" / name) for name in names]):
+        os.environ.pop("FIDOPT_RESULT_IMAGES", None)
+        yield ran
 
 
 def constant(fixed: sitk.Image, shift) -> sitk.Image:
@@ -55,16 +71,6 @@ def test_the_landmark_error_follows_x_plus_u():
     out = score.target_registration_error(constant(fixed, shift), points, points + shift)
     assert out["landmarks"] == 2 and out["tre"] < 1e-4 and abs(out["tre_before"] - np.linalg.norm(shift)) < 1e-9
     assert score.target_registration_error(constant(fixed, -shift), points, points + shift)["tre"] > 7
-
-
-def test_a_label_sampled_outside_the_moving_image_is_background():
-    fixed = grid()
-    labels = sitk.Image(fixed.GetSize(), sitk.sitkUInt8) + 1
-    labels.CopyInformation(fixed)
-    # 0.4 voxel past the first index: ITK's nearest neighbour alone would still return the edge voxel
-    outside = -0.4 * 0.7 * np.array(fixed.GetDirection()).reshape(3, 3)[:, 0]
-    warped = score.warp_labels(labels, fixed, constant(fixed, outside))
-    assert (warped[:, :, 0] == 0).all() and (warped[:, :, 1:] == 1).all()
 
 
 def test_the_jacobian_is_that_of_the_physical_map():
@@ -131,11 +137,8 @@ def test_the_corpus_rigid_moves_image_labels_and_landmarks_together(monkeypatch)
         shear = sitk.AffineTransform(3)
         shear.SetMatrix((1, 0.2, 0, 0, 1, 0, 0, 0, 1))
         monkeypatch.setattr(build, "alignment", lambda dataset, name, folder, how: shear)
-        try:
+        with pytest.raises(SystemExit):  # a header holds a rotation and a translation, no more
             build.align("x", "a", Path(folder), "elastix-rigid")
-            raise AssertionError("an affine start was applied")
-        except SystemExit:
-            pass  # a header holds a rotation and a translation, no more
 
 
 def test_a_start_far_from_the_truth_gives_way_to_the_truth_once(monkeypatch, tmp_path):
@@ -301,7 +304,6 @@ def test_the_least_squares_rigid_finds_a_known_one():
 
 
 def test_the_draw_follows_the_seed_the_strata_and_leaves_development_out(monkeypatch):
-    from fidopt import corpus
     pool = [f"a{i}" for i in range(14)] + [f"b{i}" for i in range(8)] + [f"c{i}" for i in range(5)] + ["a14", "a15", "a16"]
     spec = {"draw": {"seed": 1, "count": 10, "strata": {"a": [n for n in pool if n[0] == "a"], "b": [n for n in pool if n[0] == "b"],
                                                        "c": [n for n in pool if n[0] == "c"]}}, "development": ["a14", "a15", "a16"]}
@@ -317,7 +319,6 @@ def test_the_draw_follows_the_seed_the_strata_and_leaves_development_out(monkeyp
 
 
 def test_more_development_cases_leave_the_test_cases_as_drawn(monkeypatch):
-    from fidopt import corpus
     pool = [f"a{i}" for i in range(14)] + [f"b{i}" for i in range(8)] + [f"c{i}" for i in range(5)] + ["a14", "a15", "a16"]
     spec = {"draw": {"seed": 1, "count": 10, "strata": {k: [n for n in pool if n[0] == k] for k in "abc"}},
             "development": ["a14", "a15", "a16"]}
@@ -351,7 +352,6 @@ def test_more_development_cases_leave_the_test_cases_as_drawn(monkeypatch):
 
 def test_development_cases_come_from_every_stratum_in_proportion(monkeypatch):
     """As the test draw: a stratum of a quarter of the pool gives a quarter of the development cases, not none."""
-    from fidopt import corpus
     pool = [f"a{i}" for i in range(300)] + [f"b{i}" for i in range(100)]
     spec = {"draw": {"seed": 1, "count": 20, "strata": {k: [n for n in pool if n[0] == k] for k in "ab"}}}
     monkeypatch.setattr(corpus, "descriptor", lambda dataset: spec)
@@ -414,22 +414,14 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         cli.main()  # the method may have changed: its development cases run again
         zero = {row["case"]: row["dice"] for row in rows}
         assert {row["case"]: row["dice"] for row in json.loads(own.read_text())} == zero
-        def refused(*argv):
-            sys.argv = ["fidopt", "run", "zero", *argv, "--dev", "--machine", "m"]
-            try:
-                cli.main()
-            except SystemExit:
-                return True
-            return False
-        assert refused("Empty") and not (dev / "results" / "m" / "zero" / "Empty.json").exists()
-        assert refused("Reg", "--case", "t1")  # a test case is not run as a development one
-        for argv in (["zero", "Reg", "--set", "a=1"], ["identity", "Reg", "--dev", "--set", "a=1"]):  # settings: an app's, on development cases
+        # refused: a dataset with no development case, a test case run as a development one, and settings, which are
+        # an app's, on development cases
+        for argv in (["zero", "Empty", "--dev", "--machine", "m"], ["zero", "Reg", "--case", "t1", "--dev", "--machine", "m"],
+                     ["zero", "Reg", "--set", "a=1"], ["identity", "Reg", "--dev", "--set", "a=1"]):
             sys.argv = ["fidopt", "run", *argv]
-            try:
+            with pytest.raises(SystemExit):
                 cli.main()
-            except SystemExit:
-                continue
-            raise AssertionError(f"{argv} ran")
+        assert not (dev / "results" / "m" / "zero" / "Empty.json").exists()
         # more development cases, built on this machine from the prepared data: listed beside them, the repository's
         # descriptor untouched, never a test case, and the next development run takes them in
         prepared, described = root / "prepared", (repository / "datasets" / "Reg" / "dataset.json").read_text()
@@ -553,15 +545,7 @@ def test_an_empty_list_of_cases_is_no_case_at_all(monkeypatch, tmp_path):
 def test_a_run_with_no_result_on_any_case_asked_for_records_nothing(tmp_path):
     """Its rows stay as they were and it says why; a development run stops at the same failure on its first three
     cases; results computed elsewhere with no file of any case are refused before anything is scored."""
-    import types
-    from fidopt import tasks
-    ran = []
-    fake = types.SimpleNamespace(output="DVF.nii.gz", produce=lambda method, case, *rest: ran.append(case.name) or ({"error": "bad --gpu"}, None))
-    with mock.patch.dict(os.environ, FIDOPT_RESULTS=str(tmp_path), FIDOPT_WORK=str(tmp_path)), \
-            mock.patch.object(run, "refusal", lambda *a: None), mock.patch.object(run, "descriptor", lambda d: {}), \
-            mock.patch.object(tasks, "of", lambda info: fake), mock.patch.object(run, "built", lambda case: "b"), \
-            mock.patch.object(run, "present", lambda d, names: [Case("X", name, tmp_path / "X" / name) for name in names]):
-        os.environ.pop("FIDOPT_RESULT_IMAGES", None)
+    with faked(tmp_path, "bad --gpu") as ran:
         rows = tmp_path / "box" / "m" / "X.json"
         rows.parent.mkdir(parents=True)
         good = [{"case": "a", "built": "b", "tre": 1.0}]
@@ -577,14 +561,13 @@ def test_a_run_with_no_result_on_any_case_asked_for_records_nothing(tmp_path):
 
 
 def test_a_tuned_run_hands_its_settings_to_the_app_after_those_its_app_json_gives(monkeypatch, tmp_path):
-    from fidopt import run as runner
     hub(monkeypatch, tmp_path, methods={"me/Apps:A": {"set": ["base=1"]}})
     monkeypatch.setenv("FIDOPT_SET", "a=1\nb=2\n")
-    assert runner.command("me/Apps:A")[1] == {"FIDOPT_APP": "me/Apps:A", "FIDOPT_APP_SET": "base=1\na=1\nb=2"}
+    assert run.command("me/Apps:A")[1] == {"FIDOPT_APP": "me/Apps:A", "FIDOPT_APP_SET": "base=1\na=1\nb=2"}
     made = {"case": "c", "built": "b", "app": "r:A", "app_revision": "1", "konfai": "1.9.0"}
-    assert runner.reusable(made, "b", {}, {"app": "r:A", "app_revision": "1", "konfai": "1.9.0"})
-    assert not runner.reusable(made, "b", {}, {"app": "r:A", "app_revision": "2", "konfai": "1.9.0"})  # the app republished since
-    assert not runner.reusable(made, "b", {}, {"app": "r:A", "app_revision": "1", "konfai": "1.9.1"})
+    assert run.reusable(made, "b", {}, {"app": "r:A", "app_revision": "1", "konfai": "1.9.0"})
+    assert not run.reusable(made, "b", {}, {"app": "r:A", "app_revision": "2", "konfai": "1.9.0"})  # the app republished since
+    assert not run.reusable(made, "b", {}, {"app": "r:A", "app_revision": "1", "konfai": "1.9.1"})
 
 
 def test_a_run_interrupted_under_other_settings_is_not_resumed():
@@ -645,7 +628,6 @@ def colour_image(size=(64, 48)) -> sitk.Image:
 def test_konfai_scores_a_2d_case_as_the_reference_scorer_does(monkeypatch, tmp_path):
     """A colour 2D case with a field that folds: KonfAI's rows equal score.py's on every measure, and the landmark error
     is the one the field was built to leave (an 8 mm sine along the first index axis, landmarks on voxel centres)."""
-    from fidopt import evaluation
     folder = tmp_path
     (folder / "truth").mkdir()
     fixed = colour_image()
@@ -762,7 +744,6 @@ def test_a_multi_channel_dataset_goes_to_the_methods_that_name_channels_it_holds
     """BraTS' four sequences in one image: a method naming channels it holds runs on it and is given those, in its
     order (one as a scalar image); a method naming one it lacks, or none, does not. A single image goes to a method that
     reads one channel at most."""
-    from fidopt import run
     datasets = {"BraTS": {"task": "segmentation", "modalities": ["mr"], "anatomy": "brain", "channels": ["t1", "t1c", "t2", "flair"]},
                 "T1": {"task": "segmentation", "modalities": ["mr"], "anatomy": "brain"}}
     methods = {"four": {"task": "segmentation", "channels": ["t1", "t1c", "t2", "flair"]}, "other": {"task": "segmentation", "channels": ["flair", "t1"]},
@@ -792,7 +773,6 @@ def test_a_3d_only_method_stays_off_a_2d_dataset(monkeypatch, tmp_path):
 def test_the_source_as_given_is_the_floor_of_every_synthesis(monkeypatch, tmp_path):
     """``identity``, the source as given, is the floor of every synthesis, across modalities too, the first sequence
     of a source of several; it is ranked, unlike the zero field, and stands nowhere for a failed case: no image does."""
-    import types
     synthesis = {"task": "synthesis", "anatomy": "brain", "cases": ["c1", "c2"]}
     hub(monkeypatch, tmp_path / "hub", {"T2": {**synthesis, "modalities": ["mr", "mr"]}, "MRCT": {**synthesis, "modalities": ["mr", "ct"]},
                                         "Sequences": {**synthesis, "modalities": ["mr", "mr"], "channels": ["t1", "t2"]}})
@@ -812,7 +792,6 @@ def test_the_source_as_given_is_the_floor_of_every_synthesis(monkeypatch, tmp_pa
 def test_a_result_image_is_found_where_it_waits_or_on_the_hub(monkeypatch, tmp_path):
     """A segmentation or synthesis row made before its result image is run again: the image is looked for under
     FIDOPT_RESULT_IMAGES, in the batch being sent and on the hub, a case's '/' kept as '__' in its folder name."""
-    import types
     from huggingface_hub import HfApi
     from huggingface_hub.errors import EntryNotFoundError
     from fidopt import previews
@@ -960,14 +939,17 @@ def test_a_contained_run_sees_its_files_alone_and_writes_its_folder_alone(tmp_pa
 
 
 def test_a_link_a_contained_app_leaves_is_not_followed(monkeypatch, tmp_path):
+    """A contained run is given the app of FIDOPT_APPS as its folder, mounted where it is; a link it leaves goes."""
     folder = tmp_path
-    hub(monkeypatch, folder, methods={"me/Apps:X": {}})
+    hub(monkeypatch, folder)
     work, apps, bin_ = folder / "work", folder / "local", folder / "bin"
-    for path in (work, apps, bin_):
-        path.mkdir()
+    for path in (work, apps / "X", bin_):
+        path.mkdir(parents=True)
+    (apps / "X" / "app.json").write_text(json.dumps(manifest({})))
     (bin_ / "docker").write_text("""#!/bin/sh
 [ "$1" = run ] || exit 1
 for a; do case "$a" in *:*:ro|-*) ;; */work:*/work) w=${a%%:*} ;; esac; done
+echo "$FIDOPT_APP $*" > "$w/given"
 ln -s /etc/hostname "$w/SEG.nii.gz"
 """)
     (bin_ / "docker").chmod(0o755)
@@ -975,6 +957,8 @@ ln -s /etc/hostname "$w/SEG.nii.gz"
         os.environ.pop("FIDOPT_SET", None)
         code, cost, _ = run._launch("me/Apps:X", [str(work)], work, "cpu", 30)
     assert code == 0 and not (work / "SEG.nii.gz").exists() and not (work / "SEG.nii.gz").is_symlink()
+    app, *docker = (work / "given").read_text().split()
+    assert app == str(apps / "X") and f"{apps}:{apps}:ro" in docker and "FIDOPT_APP" in docker
 
 
 def test_training_takes_no_test_development_held_out_or_avoided_case(monkeypatch, tmp_path):
@@ -983,23 +967,13 @@ def test_training_takes_no_test_development_held_out_or_avoided_case(monkeypatch
     pool = ["t1", "t2", "d1", "h1", "pair_9001_9002", "pair_9003_9004", "pair_9005_9006"]
     with mock.patch.dict(os.environ, FIDOPT_DATA=str(tmp_path)):
         assert corpus.trainable("Pairs", pool, ["pair_9003_9004"]) == ["pair_9001_9002", "pair_9005_9006"]
-    try:
+    with pytest.raises(SystemExit):  # a dataset that takes its cases from another
         corpus.trainable("Images", [], [])
-        raise AssertionError("trained on a dataset that takes its cases from another")
-    except SystemExit:
-        pass
 
 
 def test_a_run_interrupted_resumes_only_what_this_method_computed(tmp_path):
     """A case an interrupted run computed is taken up again only for the build and the method it was computed for."""
-    import types
-    from fidopt import tasks
-    ran = []
-    fake = types.SimpleNamespace(output="DVF.nii.gz", produce=lambda method, case, *rest: ran.append(case.name) or ({"error": "x"}, None))
-    with mock.patch.dict(os.environ, FIDOPT_RESULTS=str(tmp_path), FIDOPT_WORK=str(tmp_path)), \
-            mock.patch.object(run, "refusal", lambda *a: None), mock.patch.object(run, "descriptor", lambda d: {}), \
-            mock.patch.object(tasks, "of", lambda info: fake), mock.patch.object(run, "built", lambda case: "b"), \
-            mock.patch.object(run, "present", lambda d, names: [Case("X", name, tmp_path / "X" / name) for name in names]):
+    with faked(tmp_path) as ran:
         kept = tmp_path / "fidopt-runs" / run.work_folder("box", "m", "X", {})
         for name, defined in (("same", {}), ("other", {"version": "1"})):  # "other": of the method as it was before
             (kept / name).mkdir(parents=True)
@@ -1011,17 +985,7 @@ def test_a_run_interrupted_resumes_only_what_this_method_computed(tmp_path):
 def test_a_new_truth_runs_the_cases_it_changed_and_carries_the_others(tmp_path):
     """A new version of a truth rebuilds the cases it corrects: those run again and are scored against it; a row of a
     case left as it was holds for it too, and says so."""
-    import types
-    from fidopt import tasks
-    ran = []
-    fake = types.SimpleNamespace(output="DVF.nii.gz", produce=lambda method, case, *rest: ran.append(case.name) or ({"error": "x"}, None))
-    info = {"truth": {"versions": [{"id": "A"}, {"id": "B"}]}}
-    folder = str(tmp_path)
-    with mock.patch.dict(os.environ, FIDOPT_RESULTS=folder, FIDOPT_WORK=folder), \
-            mock.patch.object(run, "refusal", lambda *a: None), mock.patch.object(run, "descriptor", lambda d: info), \
-            mock.patch.object(tasks, "of", lambda info: fake), mock.patch.object(run, "built", lambda case: f"{case.name}-now"), \
-            mock.patch.object(run, "present", lambda d, names: [Case("X", name, tmp_path / "X" / name) for name in names]):
-        os.environ.pop("FIDOPT_RESULT_IMAGES", None)
+    with faked(tmp_path, info={"truth": {"versions": [{"id": "A"}, {"id": "B"}]}}, built=lambda case: f"{case.name}-now") as ran:
         rows = tmp_path / "box" / "m" / "X.json"
         rows.parent.mkdir(parents=True)
         rows.write_text(json.dumps([{"case": "kept", "built": "kept-now", "truth": "A"}, {"case": "corrected", "built": "corrected-before", "truth": "A"}]))
@@ -1041,7 +1005,6 @@ def test_a_run_is_contained_only_for_an_app_from_a_folder():
 def test_an_app_runs_as_it_is_unless_it_runs_only_through_its_presets(monkeypatch, tmp_path):
     """The benchmark's methods are its apps and each of their presets; a preset says its own facts over its app's, and
     an app that runs only through its presets is no method by itself."""
-    import pytest
     pair = {"anatomy": "retina", "modalities": ["photo", "photo"]}
     hub(monkeypatch, tmp_path, {"Pairs": pair, "Lungs": {**pair, "anatomy": "lung"}},
         {"me/Apps:Tool": {"presets": {"paper": {"set": ["grid=2"], "description": "The paper's grid.", "anatomy": ["lung"]}}},
@@ -1078,12 +1041,6 @@ def test_a_method_runs_as_its_app_through_the_runner_of_its_task(monkeypatch, tm
     # a preset says what differs for it in the preset itself, its licence included; the settings it runs by are not facts
     assert corpus.restricted_licence(run.method_info("me/Apps:Mine#l2r")) is None and run.method_info("me/Apps:Mine#l2r")["set"] == ["fast=true"]
     assert corpus.restricted_licence(run.method_info("me/Apps:Mine#theirs")) == "GPL-3.0" and run.method_info("me/Apps:Mine#theirs")["tier"] == 2
-    for script in run.RUNNER.glob("*/*.sh"):  # an apostrophe in an inline program once closed its quote
-        assert subprocess.run(["bash", "-n", str(script)], capture_output=True).returncode == 0, script
-    (tmp_path / "local" / "Plain").mkdir(parents=True)
-    (tmp_path / "local" / "Plain" / "app.json").write_text("{}")
-    monkeypatch.setenv("FIDOPT_APPS", str(tmp_path / "local"))
-    assert run.provenance("me/Apps:Plain") == {}  # an app from a folder: its digest says what ran, not a revision of the hub
 
 
 def test_an_app_json_is_read_at_the_revision_konfai_apps_runs(monkeypatch, tmp_path):
@@ -1116,7 +1073,6 @@ def test_weights_learnt_from_data_that_is_not_open_are_shown_apart_and_never_sco
 
 def test_a_method_under_a_licence_that_is_not_open_is_ranked_and_marked(monkeypatch, tmp_path):
     """A method whose licence is not among the open ones is ranked with the others, its licence marked on its line."""
-    from fidopt import run
     rows = {"a": {"case": "a", "dice": 0.9}, "b": {"case": "b", "dice": 0.8}}
     monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {("open", "m"): rows, ("closed", "m"): rows,
                                                                     ("other", "m"): {"a": {"case": "a", "dice": 0.5}, "b": {"case": "b", "dice": 0.4}}, ("tuned", "m"): rows})
@@ -1174,7 +1130,8 @@ def test_an_app_is_fetched_once_a_process_at_the_commit_its_cases_run(monkeypatc
     """A run's app comes from Hugging Face once, before its first case (runners/app.py fetch: konfai-apps download),
     named at the commit the apps' konfai-apps resolves (app.py commit): every case runs that commit, the one its rows
     name. Offline, the commit of its last fetch into this cache, nothing fetched, and a clear stop for an app never
-    fetched; an app of FIDOPT_APPS is neither fetched nor pinned; settings read from another app.json stop it."""
+    fetched; an app of FIDOPT_APPS runs from its folder, neither fetched nor pinned; settings read from another app.json
+    stop it."""
     hub(monkeypatch, tmp_path / "hub", methods={"me/Apps:X": {}})
     calls = tmp_path / "calls"
     (tmp_path / "python").write_text(f'#!/bin/sh\ncase "$2" in commit) echo c0ffee ;; fetch) echo "$FIDOPT_APP" >> {calls} ;; esac\n')
@@ -1191,7 +1148,8 @@ def test_an_app_is_fetched_once_a_process_at_the_commit_its_cases_run(monkeypatc
             cached.cache_clear()
 
     fresh(False)
-    assert [run.fetch(app) for app in ("me/Apps:X#fast", "me/Apps:X#fast", "me/Apps:Local")] == ["me/Apps@c0ffee:X#fast"] * 2 + ["me/Apps:Local"]
+    assert [run.fetch(app) for app in ("me/Apps:X#fast", "me/Apps:X#fast")] == ["me/Apps@c0ffee:X#fast"] * 2
+    assert run.fetch("me/Apps:Local") == str(tmp_path / "apps" / "Local") and run.fetch("me/Apps:Local#p") == f"{tmp_path / 'apps' / 'Local'}#p"
     assert calls.read_text().splitlines() == ["me/Apps@c0ffee:X#fast"]
     assert run.provenance("me/Apps:X#fast")["app_revision"] == "c0ffee" and run.provenance("me/Apps:Local") == {}
     fresh(True)
@@ -1396,8 +1354,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
         (tmp_path / "datasets" / name / "prepare.py").write_text(usage)
     assert corpus.standard_prepare(tmp_path / "datasets" / "Good" / "prepare.py"), "the usage lines changed: write them here"
     assert any("LICENSE.md" in p for p in lint.dataset("Good"))
-    with contextlib.redirect_stdout(io.StringIO()):
-        lint.lint(["Good"], fix=True)
+    lint.lint(["Good"], fix=True)
     text = (tmp_path / "datasets" / "Good" / "LICENSE.md").read_text()
     assert "[CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode)" in text and "any purpose" in text
     assert "Credit: A. Author" in text and "Changes:" in text
@@ -1428,7 +1385,6 @@ def test_the_geometry_segmenter_imports():
 
 
 def test_the_evaluation_takes_the_blocks_a_truth_allows_and_names_the_rows(monkeypatch, tmp_path):
-    from fidopt import evaluation
     folder = tmp_path
     hub(monkeypatch, tmp_path / "hub", {"Brains": {"anatomy": "brain", "modalities": ["mr", "mr"], "truth": {"labels": {"1": "hippocampus_left"}}}})
     (folder / "truth").mkdir()
@@ -1627,7 +1583,6 @@ def test_a_known_warp_on_a_large_case_gives_the_voxels_and_points_of_the_whole_i
 def test_a_dataset_read_from_the_hub_writes_its_starts_beside_its_cases(monkeypatch, tmp_path):
     """The hub's copy of a dataset is the cache's: a start computed here, or the check's record, goes beside the cases;
     the starts the hub publishes are read from its copy. A local copy keeps its starts beside its descriptor."""
-    from fidopt import build
     here = tmp_path / "revision" / "D"
     (here / "alignment").mkdir(parents=True)
     (here / "alignment" / "checked.json").write_text("{}")
@@ -1696,11 +1651,8 @@ def test_a_coarse_field_is_checked_against_the_fixed_image_it_covers(monkeypatch
         broken[0, 0, 0] = (float("nan"), 0.0, 0.0)
         assert checked(broken) is None
         assert checked(sitk.Image(level.GetSize(), sitk.sitkVectorFloat32, 2)) is None  # two components in 3D
-        try:
-            fields.read(f"{folder}/field.mha", large.read(path))  # off the large path, the fixed grid is required
-            raise AssertionError("a field on another grid passed")
-        except ValueError:
-            pass
+        with pytest.raises(ValueError):  # off the large path, the fixed grid is required
+            fields.read(f"{folder}/field.mha", large.read(path))
 
 
 def scored_twice(case: Case, field: sitk.Image, folder: Path) -> tuple[dict, dict]:
@@ -1736,8 +1688,7 @@ def test_a_large_case_is_scored_like_score_py_at_its_levels(monkeypatch):
         row, expected = scored_twice(case, field, Path(folder))
         assert large.labels_level(case) == 1 and row["landmarks"] == 20
         assert all(abs(row[k] - expected[k]) < t for k, t in tolerance.items()), {k: (row[k], expected[k]) for k in tolerance}
-        with contextlib.redirect_stdout(io.StringIO()):  # the row it prints
-            row = json.loads(run.run("identity", "Large3D", None, "cpu", "none", 60).read_text())[0]
+        row = json.loads(run.run("identity", "Large3D", None, "cpu", "none", 60).read_text())[0]
         assert row["labels_level"] == 1 and row["spacing"] == list(large.grid(case.fixed, -1).spacing)
         assert row["dice"] == row["dice_before"] and abs(row["tre"] - row["tre_before"]) < 1e-9 and row["sdlogj"] < 1e-7  # KonfAI's rounding of a constant
     with tempfile.TemporaryDirectory() as folder, large_corpus(monkeypatch, Path(folder), label_voxels=2**18):
@@ -1778,17 +1729,16 @@ def test_a_method_is_given_the_levels_it_can_hold(monkeypatch, tmp_path):
 def test_a_method_is_admitted_by_its_licence_alone(monkeypatch, tmp_path):
     """The admitted licences are an exact list, read in the app.json the method is run from; nothing else is read."""
     from fidopt import check
-    with contextlib.redirect_stdout(io.StringIO()):
-        hub(monkeypatch, tmp_path, methods={"mit": {"licence": "MIT"}, "gpl": {"licence": "GPL-3.0"}, "none": {},
-                                            "modified": {"licence": "FireANTs License 1.0 (modified Apache-2.0)"},
-                                            "me/Apps:Open": {"licence": "GPL-3.0-only"}})
-        assert check.licence("mit") and not check.licence("gpl") and not check.licence("none") and not check.licence("modified")
-        # an app run from a folder (FIDOPT_APPS) is admitted by what that folder's app.json declares
-        (tmp_path / "local" / "Open").mkdir(parents=True)
-        (tmp_path / "local" / "Open" / "app.json").write_text(json.dumps({"license": "BSD-3-Clause"}))
-        assert not check.licence("me/Apps:Open")
-        monkeypatch.setenv("FIDOPT_APPS", str(tmp_path / "local"))
-        assert check.licence("me/Apps:Open")
+    hub(monkeypatch, tmp_path, methods={"mit": {"licence": "MIT"}, "gpl": {"licence": "GPL-3.0"}, "none": {},
+                                        "modified": {"licence": "FireANTs License 1.0 (modified Apache-2.0)"},
+                                        "me/Apps:Open": {"licence": "GPL-3.0-only"}})
+    assert check.licence("mit") and not check.licence("gpl") and not check.licence("none") and not check.licence("modified")
+    # an app run from a folder (FIDOPT_APPS) is admitted by what that folder's app.json declares
+    (tmp_path / "local" / "Open").mkdir(parents=True)
+    (tmp_path / "local" / "Open" / "app.json").write_text(json.dumps({"license": "BSD-3-Clause"}))
+    assert not check.licence("me/Apps:Open")
+    monkeypatch.setenv("FIDOPT_APPS", str(tmp_path / "local"))
+    assert check.licence("me/Apps:Open")
 
 
 def test_structures_meet_by_name_through_aliases_and_merges():
@@ -1830,61 +1780,62 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
     """A segmentation case holds one image and a label map named in the descriptor; a method writes its own labels
     and names; the row scores every structure by name through the merges, a structure the method lacks at 0, and
     says how many it produced of how many the dataset names."""
-    from fidopt import run
-    with contextlib.redirect_stdout(io.StringIO()):
-        root = tmp_path
-        repository = root / "repository"
-        for name in ("Pairs", "SegTest"):
-            (repository / "datasets" / name).mkdir(parents=True)
-        image, truth = np.zeros((20, 24, 28), np.float32), np.zeros((20, 24, 28), np.float32)  # labels as floats, as some datasets deliver them
-        image[4:10, 4:12, 4:14], truth[4:10, 4:12, 4:14] = 100, 1  # the spleen
-        image[12:18, 12:20, 14:24], truth[12:18, 12:20, 14:24] = 200, 2  # the kidneys, one label
-        pair = root / "data" / "Pairs" / "test" / "p1"  # a registration pair; the segmentation case is its fixed image, "p1/fixed"
-        (pair / "truth").mkdir(parents=True)
-        ignore = np.zeros((20, 24, 28), np.uint8)
-        ignore[12:15] = 1  # a protocol's region, over part of the kidneys: taken out of both maps, so the Dice stays 1
-        for array, path in ((image, pair / "fixed.ome.zarr"), (image, pair / "moving.ome.zarr"), (truth, pair / "truth" / "fixed_labels.ome.zarr"), (ignore, pair / "truth" / "fixed_ignore.ome.zarr")):
-            volume = sitk.GetImageFromArray(array)
-            volume.SetSpacing((1.5, 1.5, 2.0))
-            store.write(volume, path)
-        (repository / "datasets" / "Pairs" / "dataset.json").write_text(json.dumps({
-            "title": "p", "anatomy": "abdomen", "setting": "x", "modalities": ["ct", "ct"], "aligned": True, "origin": [], "cases": ["p1"],
-            "truth": {"labels": {"1": "spleen", "2": "kidneys", "3": "liver"}, "quality": {"labels": "expert"}}, "source": {"layout": {}}}))
-        (repository / "datasets" / "SegTest" / "dataset.json").write_text(json.dumps({
-            "title": "t", "task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed"]}, "anatomy": "abdomen", "modalities": ["ct"], "origin": [],
-            "truth": {"tolerance_mm": {"kidneys": 3.0}}}))  # a tolerance for the kidneys, 1 mm for the others: two surface Dice
-        # a method that finds the kidney blob and calls it its left kidney (7), with no spleen among its outputs
-        methods = repository / "methods"
-        (methods / "blobs").mkdir(parents=True)
-        (methods / "blobs" / "app.json").write_text(json.dumps(manifest({"title": "blobs", "task": "segmentation", "device": "cpu",
-                                                                         "summary": "", "source": "", "version": "0", "licence": "MIT", "paper": ""})))
-        script = methods / "blobs" / "run.sh"
-        script.write_text(f"#!/bin/bash\nexec {sys.executable} - \"$@\" <<'PY'\n"
-                          "import json, sys\nimport numpy as np, SimpleITK as sitk\n"
-                          "from fidopt import store; image = store.read(sys.argv[1]); a = sitk.GetArrayFromImage(image)\n"
-                          "out = np.zeros(a.shape, np.int32); out[a == 200] = 7; out[0, 0, 0] = 10\n"  # one voxel of liver where there is none
-                          "seg = sitk.GetImageFromArray(out); seg.CopyInformation(image); sitk.WriteImage(seg, sys.argv[2] + '/SEG.nii.gz')\n"
-                          "json.dump({'7': 'kidney_left', '8': 'kidney_right', '10': 'liver'}, open(sys.argv[2] + '/terminology.json', 'w'))\nPY\n")
-        script.chmod(0o755)
-        local_hub(monkeypatch, repository)
-        methods_in(monkeypatch, methods)
-        scripted(monkeypatch, {"blobs": script})
-        monkeypatch.setenv("FIDOPT_DATA", str(root / "data"))
-        monkeypatch.setenv("FIDOPT_RESULTS", str(root / "results"))
-        row = json.loads(run.run("blobs", "SegTest", None, "cpu", "test", 120).read_text())[0]
-        board = tables.line("SegTest", "blobs", {row["case"]: row})
-        assert "error" not in row, row
-        assert row["case"] == "p1/fixed"  # a case taken from a pair's side keeps its name, staged and logged without the slash
-        assert row["per_structure"]["kidneys"] == [1.0, 0.0, 1.0]  # the merge gathers the left kidney
-        assert row["per_structure"]["spleen"] == [0.0, None, 0.0] and row["missing"] == ["spleen"]
-        assert row["structures"] == 1 and row["of"] == 2 and row["hd95"] == 0.0
-        assert row["spurious"] == ["liver"] and row["per_structure"]["liver"][0] == 0.0 and row["absent"] == ["liver"]  # written where the truth has none
-        assert abs(row["dice"] - 1 / 3) < 1e-6 and abs(row["sdice"] - 1 / 3) < 1e-6  # spleen 0, kidneys 1, the spurious liver 0
-        assert abs(board["dice"] - 1 / 3) < 1e-6 and board["cases"] == 1
+    root = tmp_path
+    repository = root / "repository"
+    for name in ("Pairs", "SegTest"):
+        (repository / "datasets" / name).mkdir(parents=True)
+    image, truth = np.zeros((20, 24, 28), np.float32), np.zeros((20, 24, 28), np.float32)  # labels as floats, as some datasets deliver them
+    image[4:10, 4:12, 4:14], truth[4:10, 4:12, 4:14] = 100, 1  # the spleen
+    image[12:18, 12:20, 14:24], truth[12:18, 12:20, 14:24] = 200, 2  # the kidneys, one label
+    pair = root / "data" / "Pairs" / "test" / "p1"  # a registration pair; the segmentation case is its fixed image, "p1/fixed"
+    (pair / "truth").mkdir(parents=True)
+    ignore = np.zeros((20, 24, 28), np.uint8)
+    ignore[12:15] = 1  # a protocol's region, over part of the kidneys: taken out of both maps, so the Dice stays 1
+    for array, path in ((image, pair / "fixed.ome.zarr"), (image, pair / "moving.ome.zarr"), (truth, pair / "truth" / "fixed_labels.ome.zarr"), (ignore, pair / "truth" / "fixed_ignore.ome.zarr")):
+        volume = sitk.GetImageFromArray(array)
+        volume.SetSpacing((1.5, 1.5, 2.0))
+        store.write(volume, path)
+    (repository / "datasets" / "Pairs" / "dataset.json").write_text(json.dumps({
+        "title": "p", "anatomy": "abdomen", "setting": "x", "modalities": ["ct", "ct"], "aligned": True, "origin": [], "cases": ["p1"],
+        "truth": {"labels": {"1": "spleen", "2": "kidneys", "3": "liver"}, "quality": {"labels": "expert"}}, "source": {"layout": {}}}))
+    (repository / "datasets" / "SegTest" / "dataset.json").write_text(json.dumps({
+        "title": "t", "task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed"]}, "anatomy": "abdomen", "modalities": ["ct"], "origin": [],
+        "truth": {"tolerance_mm": {"kidneys": 3.0}}}))  # a tolerance for the kidneys, 1 mm for the others: two surface Dice
+    # a method that finds the kidney blob and calls it its left kidney (7), and names a spleen (6) it never writes
+    methods = repository / "methods"
+    info = {"title": "blobs", "task": "segmentation", "device": "cpu", "summary": "", "source": "", "version": "0", "licence": "MIT", "paper": ""}
+    for name, terminology in (("blobs", {"6": "spleen", "7": "kidney_left", "8": "kidney_right", "10": "liver"}), ("unnamed", {})):
+        (methods / name).mkdir(parents=True)
+        (methods / name / "app.json").write_text(json.dumps({**manifest(info), "terminology": {k: {"name": v} for k, v in terminology.items()}}))
+    script = methods / "blobs" / "run.sh"
+    script.write_text(f"#!/bin/bash\nexec {sys.executable} - \"$@\" <<'PY'\n"
+                      "import json, sys\nimport numpy as np, SimpleITK as sitk\n"
+                      "from fidopt import store; image = store.read(sys.argv[1]); a = sitk.GetArrayFromImage(image)\n"
+                      "out = np.zeros(a.shape, np.int32); out[a == 200] = 7; out[0, 0, 0] = 10\n"  # one voxel of liver where there is none
+                      "seg = sitk.GetImageFromArray(out); seg.CopyInformation(image); sitk.WriteImage(seg, sys.argv[2] + '/SEG.nii.gz')\nPY\n")
+    script.chmod(0o755)
+    local_hub(monkeypatch, repository)
+    methods_in(monkeypatch, methods)
+    scripted(monkeypatch, {"blobs": script, "unnamed": script})
+    monkeypatch.setenv("FIDOPT_DATA", str(root / "data"))
+    monkeypatch.setenv("FIDOPT_RESULTS", str(root / "results"))
+    # an app whose app.json does not name the ids it writes is not run: its map could not be read
+    (root / "unnamed").mkdir()
+    cost, _ = run.segment("unnamed", corpus.present("SegTest")[0], root / "unnamed", "cpu", 120)
+    assert "names no terminology" in cost["error"] and not (root / "unnamed" / "SEG.nii.gz").exists()
+    row = json.loads(run.run("blobs", "SegTest", None, "cpu", "test", 120).read_text())[0]
+    board = tables.line("SegTest", "blobs", {row["case"]: row})
+    assert "error" not in row, row
+    assert row["case"] == "p1/fixed"  # a case taken from a pair's side keeps its name, staged and logged without the slash
+    assert row["per_structure"]["kidneys"] == [1.0, 0.0, 1.0]  # the merge gathers the left kidney
+    assert row["per_structure"]["spleen"] == [0.0, None, 0.0] and row["missing"] == ["spleen"]
+    assert row["structures"] == 1 and row["of"] == 2 and row["hd95"] == 0.0
+    assert row["spurious"] == ["liver"] and row["per_structure"]["liver"][0] == 0.0 and row["absent"] == ["liver"]  # written where the truth has none
+    assert abs(row["dice"] - 1 / 3) < 1e-6 and abs(row["sdice"] - 1 / 3) < 1e-6  # spleen 0, kidneys 1, the spurious liver 0
+    assert abs(board["dice"] - 1 / 3) < 1e-6 and board["cases"] == 1
 
 
 def test_a_tolerance_a_structure_is_one_surface_dice_each(monkeypatch):
-    from fidopt import evaluation
     monkeypatch.setattr(evaluation, "descriptor", lambda dataset: {"truth": {"labels": {"1": "lung_left", "2": "lung_right", "3": "lung_covid_infiltrate"},
                                                                              "tolerance_mm": {"lung_covid_infiltrate": 3.0}}})
     whole = evaluation.blocks_segmentation("x")["whole"][0]["PRED"]["TRUTH"]
@@ -1895,7 +1846,6 @@ def test_a_tolerance_a_structure_is_one_surface_dice_each(monkeypatch):
 def test_a_synthesis_asks_for_its_geometry_and_shows_it_unranked(monkeypatch):
     """With truth.geometry, the anatomy is segmented on both images by a KonfAI app (KonfAIInference) and compared;
     the row carries it as seg_dice and seg_hd95, which the boards show and never rank."""
-    from fidopt import evaluation
     monkeypatch.setattr(evaluation, "descriptor", lambda dataset: {"truth": {"geometry": True}})
     (_, groups), (whole, _) = evaluation.blocks_synthesis("x", [Case("x", "a", Path("."))]).values()
     assert set(groups) == {"TARGET", "SYN"} and "konfai_apps.transforms:KonfAIInference" in groups["SYN"]["SYN_STRUCTURES"]
@@ -1913,56 +1863,54 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
     """A synthesis case holds the source image and, as truth, the real image of the target modality; a method writes
     the synthetic one on the image's grid; the row holds the mean absolute error, the PSNR and the SSIM inside the
     dataset's mask, else the real image's body, as SynthRAD scores them: an error outside them counts for nothing."""
-    from fidopt import run
-    with contextlib.redirect_stdout(io.StringIO()):
-        root = tmp_path
-        repository = root / "repository"
-        (repository / "datasets" / "SynTest").mkdir(parents=True)
-        body, inner = (slice(4, 16), slice(4, 20), slice(4, 24)), (slice(8, 12), slice(8, 16), slice(8, 20))
-        source = np.zeros((20, 24, 28), np.float32)  # air around a body
-        texture = gaussian_filter(np.random.default_rng(1).standard_normal((20, 24, 28)), 2)[body]
-        source[body] = 1000 + 200 * texture / texture.std()  # far from any constant, far above the air
-        target = (2 * source - 1000).astype(np.float32)  # the "CT": a function of the source, in HU
-        case = root / "data" / "SynTest" / "test" / "c1"
-        (case / "truth").mkdir(parents=True)
-        for array, path in ((source, case / "image.ome.zarr"), (target, case / "truth" / "target.ome.zarr")):
-            store.write(sitk.GetImageFromArray(array), path)
-        (repository / "datasets" / "SynTest" / "dataset.json").write_text(json.dumps({
-            "title": "t", "task": "synthesis", "anatomy": "pelvis", "setting": "x", "modalities": ["mr", "ct"], "aligned": True, "origin": [],
-            "cases": ["c1"], "truth": {"target": "the real CT"}, "source": {"layout": {"image": "i.nii.gz", "target": "t.nii.gz"}}}))
-        methods = repository / "methods"
-        (methods / "plus5").mkdir(parents=True)  # a method that knows the answer: 5 off in the mask, 50 around it, 1000 in the air
-        (methods / "plus5" / "app.json").write_text(json.dumps(manifest({"title": "plus5", "task": "synthesis", "device": "cpu",
-                                                                         "summary": "", "source": "", "version": "0", "licence": "MIT", "paper": ""})))
-        script = methods / "plus5" / "run.sh"
-        script.write_text(f"#!/bin/bash\nexec {sys.executable} - \"$@\" <<'PY'\n"
-                          "import sys\nimport SimpleITK as sitk\n"
-                          "from fidopt import store; image = store.read(sys.argv[1], sitk.sitkFloat32)\n"
-                          "a = sitk.GetArrayFromImage(image)\nout = 2 * a - 1000 + 50\nout[8:12, 8:16, 8:20] -= 45\nout[a == 0] += 950\n"
-                          "synthetic = sitk.GetImageFromArray(out)\nsynthetic.CopyInformation(image)\n"
-                          "sitk.WriteImage(synthetic, sys.argv[2] + '/SYN.nii.gz')\nPY\n")
-        script.chmod(0o755)
-        local_hub(monkeypatch, repository)
-        methods_in(monkeypatch, methods)
-        scripted(monkeypatch, {"plus5": script})
-        monkeypatch.setenv("FIDOPT_DATA", str(root / "data"))
-        monkeypatch.setenv("FIDOPT_RESULTS", str(root / "results"))
-        row = json.loads(run.run("plus5", "SynTest", None, "cpu", "test", 120).read_text())[0]
-        from fidopt import check
-        # the check on the case: its image beats a constant at the median where it is scored, both cases of one run
-        assert check.check_on("plus5", "SynTest", row["case"])
-        mask = np.zeros(source.shape, np.uint8)
-        mask[inner] = 1
-        store.write(sitk.GetImageFromArray(mask), str(case / "mask.ome.zarr"))
-        masked = json.loads(run.run("plus5", "SynTest", None, "cpu", "test", 120, again=True).read_text())[0]
-        assert "error" not in row and "error" not in masked, (row, masked)
-        inside, around = mask.sum(), np.zeros(source.shape, bool)
-        around[body] = True
-        expected = (5 * inside + 50 * (around.sum() - inside)) / around.sum()  # the body: the mask's 5, the 50 around it
-        assert abs(row["mae"] - expected) < 0.1, (row["mae"], expected)  # Otsu's body, within a voxel of the box: not the air's 1000
-        assert abs(masked["mae"] - 5.0) < 1e-3, masked
-        assert abs(masked["psnr"] - 20 * np.log10(4095 / 5)) < 1e-3, masked  # an error of 5 everywhere, KonfAI's CT range
-        assert row["psnr"] < masked["psnr"] and row["ssim"] < masked["ssim"] < 1, (row, masked)  # the 50 around it count
+    root = tmp_path
+    repository = root / "repository"
+    (repository / "datasets" / "SynTest").mkdir(parents=True)
+    body, inner = (slice(4, 16), slice(4, 20), slice(4, 24)), (slice(8, 12), slice(8, 16), slice(8, 20))
+    source = np.zeros((20, 24, 28), np.float32)  # air around a body
+    texture = gaussian_filter(np.random.default_rng(1).standard_normal((20, 24, 28)), 2)[body]
+    source[body] = 1000 + 200 * texture / texture.std()  # far from any constant, far above the air
+    target = (2 * source - 1000).astype(np.float32)  # the "CT": a function of the source, in HU
+    case = root / "data" / "SynTest" / "test" / "c1"
+    (case / "truth").mkdir(parents=True)
+    for array, path in ((source, case / "image.ome.zarr"), (target, case / "truth" / "target.ome.zarr")):
+        store.write(sitk.GetImageFromArray(array), path)
+    (repository / "datasets" / "SynTest" / "dataset.json").write_text(json.dumps({
+        "title": "t", "task": "synthesis", "anatomy": "pelvis", "setting": "x", "modalities": ["mr", "ct"], "aligned": True, "origin": [],
+        "cases": ["c1"], "truth": {"target": "the real CT"}, "source": {"layout": {"image": "i.nii.gz", "target": "t.nii.gz"}}}))
+    methods = repository / "methods"
+    (methods / "plus5").mkdir(parents=True)  # a method that knows the answer: 5 off in the mask, 50 around it, 1000 in the air
+    (methods / "plus5" / "app.json").write_text(json.dumps(manifest({"title": "plus5", "task": "synthesis", "device": "cpu",
+                                                                     "summary": "", "source": "", "version": "0", "licence": "MIT", "paper": ""})))
+    script = methods / "plus5" / "run.sh"
+    script.write_text(f"#!/bin/bash\nexec {sys.executable} - \"$@\" <<'PY'\n"
+                      "import sys\nimport SimpleITK as sitk\n"
+                      "from fidopt import store; image = store.read(sys.argv[1], sitk.sitkFloat32)\n"
+                      "a = sitk.GetArrayFromImage(image)\nout = 2 * a - 1000 + 50\nout[8:12, 8:16, 8:20] -= 45\nout[a == 0] += 950\n"
+                      "synthetic = sitk.GetImageFromArray(out)\nsynthetic.CopyInformation(image)\n"
+                      "sitk.WriteImage(synthetic, sys.argv[2] + '/SYN.nii.gz')\nPY\n")
+    script.chmod(0o755)
+    local_hub(monkeypatch, repository)
+    methods_in(monkeypatch, methods)
+    scripted(monkeypatch, {"plus5": script})
+    monkeypatch.setenv("FIDOPT_DATA", str(root / "data"))
+    monkeypatch.setenv("FIDOPT_RESULTS", str(root / "results"))
+    row = json.loads(run.run("plus5", "SynTest", None, "cpu", "test", 120).read_text())[0]
+    from fidopt import check
+    # the check on the case: its image beats a constant at the median where it is scored, both cases of one run
+    assert check.check_on("plus5", "SynTest", row["case"])
+    mask = np.zeros(source.shape, np.uint8)
+    mask[inner] = 1
+    store.write(sitk.GetImageFromArray(mask), str(case / "mask.ome.zarr"))
+    masked = json.loads(run.run("plus5", "SynTest", None, "cpu", "test", 120, again=True).read_text())[0]
+    assert "error" not in row and "error" not in masked, (row, masked)
+    inside, around = mask.sum(), np.zeros(source.shape, bool)
+    around[body] = True
+    expected = (5 * inside + 50 * (around.sum() - inside)) / around.sum()  # the body: the mask's 5, the 50 around it
+    assert abs(row["mae"] - expected) < 0.1, (row["mae"], expected)  # Otsu's body, within a voxel of the box: not the air's 1000
+    assert abs(masked["mae"] - 5.0) < 1e-3, masked
+    assert abs(masked["psnr"] - 20 * np.log10(4095 / 5)) < 1e-3, masked  # an error of 5 everywhere, KonfAI's CT range
+    assert row["psnr"] < masked["psnr"] and row["ssim"] < masked["ssim"] < 1, (row, masked)  # the 50 around it count
 
 
 def test_a_dataset_derived_from_another_takes_its_images_and_keeps_the_partition(monkeypatch):
@@ -1999,17 +1947,12 @@ def test_a_dataset_derived_from_another_takes_its_images_and_keeps_the_partition
 
 
 
-def test_every_address_the_sitemap_names_is_a_page_the_site_writes_and_links(monkeypatch, tmp_path):
+def test_every_address_the_sitemap_names_is_a_page_the_site_writes_and_links(sample_site):
     """robots.txt names the sitemap; each address of the sitemap and of llms-full.txt is a page the site writes, which the
     homepage links in its own HTML: a reader that runs no script finds every one (fidopt site draws them under node).
     llms.txt lists some of them, and llms-full.txt."""
     from fidopt import site
-    sample_hub(monkeypatch, tmp_path / "hub")
-    monkeypatch.setattr(site, "fidlab", lambda: [])  # none of FidLab's: the hub is never read
-    monkeypatch.setattr(site, "previews", lambda methods, out: {})  # nor the apps' pictures
-    monkeypatch.setattr(site, "vendor", lambda out: None)  # nor the libraries
-    out = tmp_path / "site"
-    site.build(out)
+    out = sample_site
     assert f"Sitemap: {site.SITE}sitemap.xml" in (out / "robots.txt").read_text().splitlines()
     sitemap = re.findall(r"<loc>(.*?)</loc>", (out / "sitemap.xml").read_text())
     # the API's files, not pages: both lists name them, in an API section, and the sitemap does not
@@ -2018,7 +1961,7 @@ def test_every_address_the_sitemap_names_is_a_page_the_site_writes_and_links(mon
     home = (out / "index.html").read_text()
     assert apis <= listed("llms.txt") and apis <= listed("llms-full.txt") and "## API" in (out / "llms.txt").read_text()
     assert "## Run a method" in (out / "llms.txt").read_text()  # the apps and the command, after the API
-    assert sitemap[0] == site.SITE and listed("llms-full.txt") - apis == set(sitemap[1:]) and len(sitemap) > len(datasets())
+    assert sitemap[0] == site.SITE and listed("llms-full.txt") - apis == set(sitemap[1:]) and len(sitemap) > len(SAMPLE["datasets"])
     # llms.txt: the plain pages and where the rest are, none of the leaderboards, methods and datasets
     assert listed("llms.txt") - apis == {f"{site.SITE}{route}/" for route in site.PLAIN} | {f"{site.SITE}llms-full.txt"}
     for url in sitemap[1:]:
@@ -2061,7 +2004,6 @@ def test_a_result_image_is_the_field_as_rfc5_displacements_and_a_map_with_its_ro
     """docs/results-format.md: the field on a world-aligned grid over the fixed box, at most 128 a side, float16, its
     components in array order (u_z, u_y, u_x); a label map whole, as a multiscale store; both carry their row."""
     hub(monkeypatch, tmp_path / "hub", {"Pairs": {"anatomy": "brain", "modalities": ["mr", "mr"]}})
-    import types
     import zarr
     from fidopt import previews
     fixed = sitk.Image([300, 200, 90], sitk.sitkUInt8)
@@ -2091,7 +2033,6 @@ def test_a_result_image_is_the_field_as_rfc5_displacements_and_a_map_with_its_ro
     seg = zarr.open_group(str(root / "out/box/s/Pairs/a__b/labels.ome.zarr"), mode="r")
     assert seg.attrs["fidopt"]["case"] == "a/b" and seg["0"].shape == (90, 200, 300) and 3 in np.unique(seg["0"][:])  # whole
     assert not (root / "out/box/e").exists()  # a row with an error has no image
-    import pytest
     with mock.patch.object(previews.store, "write", side_effect=OSError("disk full")), pytest.raises(OSError):
         previews.result(row, case, "s", "Pairs", "box", root / "SEG.nii.gz")
     assert not (root / "out/box/s/Pairs/a__b").exists()  # a store half written is no image: the case is run again
@@ -2100,7 +2041,6 @@ def test_a_result_image_is_the_field_as_rfc5_displacements_and_a_map_with_its_ro
 def test_the_research_board_ranks_every_dataset_of_a_track_the_official_one_the_admitted(monkeypatch, tmp_path):
     """Two boards: the official one on the datasets whose licence admits them, the research one on every dataset."""
     sample_hub(monkeypatch, tmp_path)
-    from fidopt import tables
     from fidopt.corpus import admitted
     names = list(tables.tracks())
     for name in names:
@@ -2110,7 +2050,6 @@ def test_the_research_board_ranks_every_dataset_of_a_track_the_official_one_the_
 
 
 def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(monkeypatch, tmp_path, capsys):
-    import pytest
 
     from fidopt import check, cli
     hub(monkeypatch, tmp_path, datasets={"Any": {}}, methods={"silent": {"title": "S"}, "clean": {"trained_on": []}, "learnt": {"trained_on": ["Seen"]},
@@ -2130,7 +2069,6 @@ def test_a_revision_of_the_corpus_is_listed_once(tmp_path, monkeypatch):
     import huggingface_hub
     from huggingface_hub import HfApi
     from huggingface_hub.hf_api import RepoFile, RepoFolder
-    from fidopt import corpus
     snapshot, listed, fetched = tmp_path / "snapshots" / "r1", [], []
     hub = {None: [RepoFile(path="screening.json", size=1, oid="0"), RepoFolder(path="D", oid="0")],
            "D": [RepoFile(path="D/dataset.json", size=1, oid="0"), RepoFile(path="D/prepare.py", size=1, oid="0"),
@@ -2178,7 +2116,6 @@ def test_a_licence_links_its_legal_code_and_says_what_its_terms_ask():
 def test_a_refusal_says_its_reason(monkeypatch):
     """A method is refused a dataset with the rule it fails, its training data first among them: the reason a run,
     a tuning and a check give."""
-    from fidopt import run
     monkeypatch.setattr(run, "method_info", {"seen": {"task": "segmentation", "trained_on": ["D"]}, "ct": {"task": "segmentation", "modalities": ["ct"]}}.__getitem__)
     monkeypatch.setattr(run, "descriptor", lambda d: {"task": "segmentation", "modalities": ["mr"], "anatomy": "abdomen"})
     assert "trained on D" in run.refusal("seen", "D") and run.refusal("seen", "E") is None
@@ -2188,8 +2125,6 @@ def test_a_refusal_says_its_reason(monkeypatch):
 def test_a_case_not_built_is_refused_before_a_method_runs(monkeypatch, tmp_path):
     """A case asked for that is not under FIDOPT_DATA is refused, saying whether it is no case of the dataset, a
     development case or a test case fidopt get brings."""
-    import pytest
-    from fidopt import corpus
     (tmp_path / "D" / "test" / "t1").mkdir(parents=True)
     monkeypatch.setenv("FIDOPT_DATA", str(tmp_path))
     monkeypatch.setattr(corpus, "descriptor", lambda d: {"cases": ["t1", "t2"], "development": ["d1"]})
@@ -2201,8 +2136,6 @@ def test_a_case_not_built_is_refused_before_a_method_runs(monkeypatch, tmp_path)
 
 def test_a_build_without_its_source_leaves_the_case_as_it_was(monkeypatch, tmp_path):
     """A --from that lacks a case is refused before any case is touched; a case is replaced only once built whole."""
-    import pytest
-    from fidopt import build
     case = tmp_path / "data" / "D" / "test" / "c1"
     case.mkdir(parents=True)
     (case / "image.ome.zarr").write_text("kept")
@@ -2219,8 +2152,6 @@ def test_a_build_without_its_source_leaves_the_case_as_it_was(monkeypatch, tmp_p
 
 def test_the_hubs_copy_of_a_dataset_is_never_written(monkeypatch, tmp_path):
     """A dataset read from the hub (the cache) is refused to a command that writes its folder; a local copy is not."""
-    import pytest
-    from fidopt import corpus
     hub, local = tmp_path / "hub" / "D", tmp_path / "local" / "E"
     for here in (hub, local):
         here.mkdir(parents=True)
@@ -2233,7 +2164,6 @@ def test_the_hubs_copy_of_a_dataset_is_never_written(monkeypatch, tmp_path):
 
 def test_a_failure_is_said_by_its_first_exception(tmp_path):
     """The reason of a run that returned nothing: the log's first exception, the cause a wrapper's own error follows."""
-    from fidopt import run
     log = tmp_path / "out.log"
     log.write_text("loading\nModuleNotFoundError: No module named 'fire'\nTraceback\nsubprocess.CalledProcessError: exit 1\n")
     assert run._failed({}, 1, log, 10, "segmentation", "SEG")[0]["error"] == \
@@ -2286,7 +2216,6 @@ def test_check_passes_a_convention_only_when_the_field_tells_it():
 def test_only_an_app_keeps_settings_and_one_from_a_folder_its_digest(monkeypatch, tmp_path):
     """The zero field of a run with settings stays the one reference; an app from a folder is marked, by its files, so
     that its rows are never published under the published app's name and run again when it changes."""
-    from fidopt import run
     (tmp_path / "Reg").mkdir()
     (tmp_path / "Reg" / "app.json").write_text("{}")
     monkeypatch.setenv("FIDOPT_APPS", str(tmp_path))

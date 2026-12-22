@@ -117,3 +117,17 @@ def sample_hub(monkeypatch, root):
     hub(monkeypatch, root, **SAMPLE)
     for survey in ("screening.json", "truth_tools.json"):
         (root / "datasets" / survey).write_text("[]")
+
+
+@pytest.fixture(scope="session")
+def sample_site(tmp_path_factory):
+    """The site of the sample hub, built once for the session and only read, with none of FidLab's experiments, the
+    apps' pictures or the libraries: the hub is never read."""
+    from fidopt import site
+    with pytest.MonkeyPatch.context() as patch:
+        sample_hub(patch, tmp_path_factory.mktemp("hub"))
+        patch.setattr(site, "fidlab", lambda: [])
+        patch.setattr(site, "previews", lambda methods, out: {})
+        patch.setattr(site, "vendor", lambda out: None)
+        site.build(out := tmp_path_factory.mktemp("site"))
+    return out

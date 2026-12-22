@@ -97,9 +97,6 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
     if not script.exists():  # its folder fetched without it: offline, the hub's copy unread
         raise SystemExit(f"{dataset}: its {script.name} is not on this machine and the corpus repository could not be read "
                          f"(offline?): fidopt get {dataset} brings it once online")
-    if train and avoid is None:
-        raise SystemExit("--train goes with --avoid FILE: the cases that share a subject with a test or development case, "
-                         "one a line (an empty file when none does)")
     print(f"{dataset}: {info.get('licence', info.get('spdx'))}. You download it from its provider, under that licence.", flush=True)
     # absolute: prepare.py runs in its own folder, and reads OUT and RAW from there
     work = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())).resolve() / "fidopt-prepared" / dataset
@@ -283,6 +280,9 @@ def main() -> None:
     parser = parser.commands.choices[a.command]  # a command's error shows that command's usage
     if extra:
         parser.error(f"unrecognized arguments: {' '.join(extra)}")
+    if getattr(a, "train", False) and a.avoid is None:  # get and build
+        parser.error("--train goes with --avoid FILE: the cases that share a subject with a test or development case, one a line "
+                     "(an empty file when none does)")
     if getattr(a, "gpu", "cpu") != "cpu":  # an app that says it runs on the CPU neither waits for a GPU nor sees one
         from .run import described, method_info
         if described(a.method) and method_info(a.method).get("device") == "cpu":
@@ -314,8 +314,8 @@ def main() -> None:
         if a.count and not a.dev:
             raise SystemExit("--count brings the development pairs up: it goes with --dev")
         if a.train:
-            if a.dev or a.case or a.record or a.avoid is None:
-                raise SystemExit("--train goes alone with --avoid FILE: the cases that share a subject with a test or development case, one a line (an empty file when none does)")
+            if a.dev or a.case or a.record:
+                raise SystemExit("--train goes alone with --avoid FILE")
             names = chosen(a.dataset, a.source, None, True, a.avoid, a.skip_shared)
             build(a.dataset, a.source, names, False, info.get("development_source", {}).get("layout"), "train")
             for case in (root() / a.dataset / "train").glob("*"):  # a case built before that may no longer be trained on goes

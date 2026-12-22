@@ -26,7 +26,7 @@ from scipy.spatial.transform import Rotation
 
 from . import evaluation, fields, prompted, store
 from .corpus import Case, descriptor, method_licences, present, restricted_licence, slug, task
-from .run import command, fetch, method_info, ready, register, undeclared
+from .run import method_info, register, started, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
 #: OK: the field as written finds t within ACCURATE mm and every wrong reading of it misses t by more than APART mm.
@@ -79,7 +79,7 @@ def pair(dimension: int = 3) -> tuple[sitk.Image, dict[str, sitk.Image], np.ndar
     return fixed, {"same grid": moving, "other grid": other}, direction
 
 
-def check(method: str, gpu: str = "") -> bool:
+def check(method: str, gpu: str = "cpu") -> bool:
     """The licence, then the convention in every dimension the method takes: OK, FAILED, or UNDECIDED when the field
     did not find the translation, which tells nothing of its convention. Only OK passes."""
     licence(method)  # a method shown apart for its licence is checked all the same: it runs
@@ -87,7 +87,7 @@ def check(method: str, gpu: str = "") -> bool:
         raise SystemExit(f"its licence is read; a {method_info(method)['task']} method's result is checked on a case: "
                          f"fidopt check {method} --on <dataset> <case>")
     verdicts = [convention(method, gpu, d) for d in method_info(method).get("dimensions", [3])]
-    verdict = "FAILED" if "FAILED" in verdicts else "OK" if set(verdicts) == {"OK"} else "UNDECIDED"
+    verdict = min(verdicts, key=("FAILED", "UNDECIDED", "OK").index, default="UNDECIDED")
     print(verdict if verdict != "UNDECIDED" else f"UNDECIDED: the field did not tell its convention; fidopt check {method} "
           "--on <dataset> <case> scores it on a real case")
     return verdict == "OK"
@@ -123,11 +123,7 @@ def convention(method: str, gpu: str, dimension: int) -> str:
     shift = SHIFT[:dimension]
     mask = sitk.Image(fixed.GetSize(), sitk.sitkUInt8) + 1
     mask.CopyInformation(fixed)
-    arguments, extra = command(method)
-    ready(arguments)
-    if "FIDOPT_APP" in extra:
-        extra["FIDOPT_APP"] = fetch(extra["FIDOPT_APP"])
-    environment = {**os.environ, **extra, "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}  # as run.py: "cpu" hides every GPU
+    arguments, environment = started(method, gpu)
     verdicts = []
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
         sitk.WriteImage(fixed, f"{tmp}/fixed.nii.gz")
@@ -158,7 +154,7 @@ def convention(method: str, gpu: str, dimension: int) -> str:
                 print(f"  {why}")
             verdicts.append(verdict)
             os.remove(f"{tmp}/DVF.nii.gz")
-    verdict = "FAILED" if "FAILED" in verdicts else "OK" if set(verdicts) == {"OK"} else "UNDECIDED"
+    verdict = min(verdicts, key=("FAILED", "UNDECIDED", "OK").index)
     print(f"{method}, {dimension}D: {verdict}")
     return verdict
 
@@ -173,18 +169,18 @@ def kept_log(tmp: str, method: str) -> str:
     return f"\nits log: {kept}"
 
 
-def check_segmentation_on(method: str, case: Case, gpu: str = "") -> bool:
+def check_segmentation_on(method: str, case: Case, gpu: str = "cpu") -> bool:
     """The method's map on a case of the corpus, scored structure by structure: it must produce at least one of the
     structures the dataset names, and beat the empty map (Dice 0) on what it produces."""
     from .run import segment
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
         os.mkdir(f"{tmp}/out")
-        cost, prediction = segment(method, case, Path(tmp) / "out", gpu or "cpu", 3600)
+        cost, prediction = segment(method, case, Path(tmp) / "out", gpu, 3600)
         if prediction is None:
             print(f"{method} gave no segmentation: {cost['error']}{kept_log(tmp, method)}")
             return False
         sitk.WriteImage(prediction, f"{tmp}/SEG.nii.gz")
-        row = evaluation.evaluate_segmentation(case.dataset, {case: Path(tmp) / "SEG.nii.gz"}, gpu or "cpu")[0][case.name]
+        row = evaluation.evaluate_segmentation(case.dataset, {case: Path(tmp) / "SEG.nii.gz"}, gpu)[0][case.name]
     print(f"{method} on {case.dataset}/{case.name}: {row['structures']} of {row['of']} structures, Dice "
           + ", ".join(f"{n} {v[0]:.3f}" for n, v in row["per_structure"].items()) + (f"; missing {row['missing']}" if row["missing"] else ""))
     produced = [n for n in row["per_structure"] if n not in row["missing"] and n not in row["spurious"]]  # of the truth's
@@ -193,14 +189,14 @@ def check_segmentation_on(method: str, case: Case, gpu: str = "") -> bool:
     return passed
 
 
-def check_synthesis_on(method: str, case: Case, gpu: str = "") -> bool:
+def check_synthesis_on(method: str, case: Case, gpu: str = "cpu") -> bool:
     """The method's synthetic image on a case of the corpus, against the real one inside the body: it must beat the
     image that knows nothing, a constant at the real image's median where it is scored (the dataset's mask, else the
     real image's body, as the evaluation takes it), on the mean absolute error. The two are cases of one run."""
     from .run import synthesize
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
         os.mkdir(f"{tmp}/out")
-        cost, synthetic = synthesize(method, case, Path(tmp) / "out", gpu or "cpu", 3600)
+        cost, synthetic = synthesize(method, case, Path(tmp) / "out", gpu, 3600)
         if synthetic is None:
             print(f"{method} gave no synthetic image: {cost['error']}{kept_log(tmp, method)}")
             return False
@@ -213,7 +209,7 @@ def check_synthesis_on(method: str, case: Case, gpu: str = "") -> bool:
         sitk.WriteImage(synthetic, f"{tmp}/SYN.nii.gz")
         sitk.WriteImage(constant, f"{tmp}/CONSTANT.nii.gz")
         outputs = {dataclasses.replace(case, name=f"{case.name}+{key}"): Path(tmp) / f"{key}.nii.gz" for key in ("SYN", "CONSTANT")}
-        scored = evaluation.evaluate_synthesis(case.dataset, outputs, gpu or "cpu")[0]
+        scored = evaluation.evaluate_synthesis(case.dataset, outputs, gpu)[0]
         rows, nothing = scored[f"{case.name}+SYN"], scored[f"{case.name}+CONSTANT"]
     print(f"{method} on {case.dataset}/{case.name}: MAE {rows['mae']:.2f}, PSNR {rows['psnr']:.2f} dB, SSIM {rows['ssim']:.4f}; "
           f"a constant image: MAE {nothing['mae']:.2f}, SSIM {nothing['ssim']:.4f}")
@@ -222,7 +218,7 @@ def check_synthesis_on(method: str, case: Case, gpu: str = "") -> bool:
     return passed
 
 
-def check_prompted_on(method: str, case: Case, gpu: str = "") -> bool:
+def check_prompted_on(method: str, case: Case, gpu: str = "cpu") -> bool:
     """A prompted method's session on a case under each of its protocols, its six steps as a run has them: each step
     answers with a mask, and the last mask overlaps its lesions."""
     passed = True
@@ -230,9 +226,9 @@ def check_prompted_on(method: str, case: Case, gpu: str = "") -> bool:
         with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
             work = Path(tmp) / "work"
             work.mkdir()
-            row, _ = prompted.produce(method, case, work, gpu or "cpu", 3600, protocol)
+            row, _ = prompted.produce(method, case, work, gpu, 3600, protocol)
             if (work / "SEG.nii.gz").exists():
-                row |= prompted.evaluate(case.dataset, {case: work / "SEG.nii.gz"}, gpu or "cpu")[0][case.name]
+                row |= prompted.evaluate(case.dataset, {case: work / "SEG.nii.gz"}, gpu)[0][case.name]
         prompted.close()
         print(f"{method} on {case.dataset}/{case.name}, {protocol}: Dice by step {row.get('dice_steps')}, {row.get('targets', 0)} lesions")
         ok = row.get("targets", 0) > 0 and "error" not in row and "step_errors" not in row and row["dice"] > 0
@@ -241,7 +237,7 @@ def check_prompted_on(method: str, case: Case, gpu: str = "") -> bool:
     return passed
 
 
-def check_on(method: str, dataset: str, name: str, gpu: str = "") -> bool:
+def check_on(method: str, dataset: str, name: str, gpu: str = "cpu") -> bool:
     """The method's field on a case of the corpus, scored as written and under wrong readings of it, by the benchmark's
     own evaluation, the readings as so many cases of one run (label Dice, or the landmark error without labels). OK: the
     field as written leads every other reading and the zero field by LEAD; FAILED: a wrong reading leads it by as much;
@@ -264,7 +260,7 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "") -> bool:
         return check_synthesis_on(method, case, gpu)
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
         os.mkdir(f"{tmp}/out")
-        cost, field = register(method, case, Path(tmp) / "out", gpu or "cpu", 3600)
+        cost, field = register(method, case, Path(tmp) / "out", gpu, 3600)
         if field is None:
             print(f"{method} gave no field: {cost['error']}{kept_log(tmp, method)}")
             return False
@@ -277,7 +273,7 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "") -> bool:
             image.CopyInformation(field)
             sitk.WriteImage(image, f"{tmp}/reading{i}.nii.gz")
             outputs[dataclasses.replace(case, name=f"{case.name}+reading{i}")] = Path(f"{tmp}/reading{i}.nii.gz")
-        rows = evaluation.evaluate_registration(dataset, outputs, gpu or "cpu")[0]
+        rows = evaluation.evaluate_registration(dataset, outputs, gpu)[0]
     key, sign = ("dice", 1) if case.labels else ("tre", -1)  # higher is better
     scores = {reading: sign * rows[f"{case.name}+reading{i}"][key] for i, reading in enumerate(readings)}
     print(f"{method} on {dataset}/{name}, {'Dice' if case.labels else 'minus the landmark error in mm'}: "

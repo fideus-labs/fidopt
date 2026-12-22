@@ -4,7 +4,7 @@ prompts"): serve.py --serve.
 The app is the method (FIDOPT_APP, with its settings FIDOPT_APP_SET, where {modality} stands for the case's: CT, MR,
 PET...), kept open in this process from one step to the next (KonfAIApp.session): its model loaded once, the case's
 image read once by KonfAI from the corpus's store, every input and output in memory, each output written where it
-changed. FIDOPT_APPS names a local folder of apps, used for an app it holds.
+changed. FIDOPT_APP may be an app's folder (an app of FIDOPT_APPS, run.fetch).
 
 Each target of a step is a case of its own, named by its id from one step to the next:
 
@@ -20,16 +20,12 @@ import os
 import sys
 import traceback
 from contextlib import ExitStack
-from pathlib import Path
 
 import numpy as np
 import SimpleITK as sitk
 
 assert sys.argv[1:] == ["--serve"], "serve.py --serve: fidopt's prompted contract"
-APP = os.environ["FIDOPT_APP"]  # <repository>:<app>
-NAME = APP.rsplit(":", 1)[-1]
-if os.environ.get("FIDOPT_APPS") and (Path(os.environ["FIDOPT_APPS"]) / NAME.split("#")[0] / "app.json").is_file():
-    APP = str(Path(os.environ["FIDOPT_APPS"]) / NAME)  # an app's folder, its preset kept
+APP = os.environ["FIDOPT_APP"]  # <repository>:<App>[#<preset>], or an app's folder
 SETTINGS = [line for line in os.environ.get("FIDOPT_APP_SET", "").splitlines() if line.strip()]
 BOX = os.environ.get("FIDOPT_BOX", "volume")
 GEOMETRY = ("Origin", "Spacing", "Direction")
@@ -141,11 +137,10 @@ def warm(modality: str) -> None:
     opening.update({"warm": [opening.image(synthetic), (np.array(points), [CORNER] * len(corners) + [POSITIVE])]})
 
 
-if os.environ.get("FIDOPT_MODALITY"):
-    try:
-        warm(os.environ["FIDOPT_MODALITY"])
-    except Exception:  # the first step loads the model then
-        traceback.print_exc()
+try:
+    warm(os.environ["FIDOPT_MODALITY"])
+except Exception:  # the first step loads the model then
+    traceback.print_exc()
 print("fidopt: ready", flush=True)
 try:
     for line in sys.stdin:

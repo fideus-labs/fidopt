@@ -262,7 +262,7 @@ def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
         except Exception as error:  # sending again is harmless: a row replaces that of its case
             raise SystemExit(f"{repository}: {type(error).__name__}: {error}; sent before it: {', '.join(sent) or 'nothing'}; "
                              "nothing removed, publish again") from None
-        if not _same(sorted(map(list, back)), sorted(map(list, merged))) or recorded_back != scored_as \
+        if back.keys() != merged.keys() or recorded_back != scored_as \
                 or any(not _same(back[key], row) for key, row in merged.items()):
             raise SystemExit(f"{repository} at {at} does not hold the rows sent: nothing removed")
         sent[repository] = at
