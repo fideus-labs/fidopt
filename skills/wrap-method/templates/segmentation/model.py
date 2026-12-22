@@ -49,4 +49,4 @@ class SegmentationNet(ImageBaselineNet):
         outputs_criterions: dict[str, network.TargetCriterionsLoader] = {"default": network.TargetCriterionsLoader()},
         setting: Annotated[int, "<the authors' name for it: what it does>"] = 1,
     ) -> None:
-        super().__init__(Engine(setting), "Segmentation", 3, optimizer, schedulers, outputs_criterions)
+        super().__init__(Engine(setting), "Segmentation", 3, optimizer, schedulers, outputs_criterions)  # 3: the dimension, 2 for a 2D dataset

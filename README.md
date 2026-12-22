@@ -48,18 +48,19 @@ the way a person submits to a challenge, but in a loop.
 ## What fidopt does
 
 fidopt is built to be that exchange for biomedical image registration, segmentation and synthesis. It puts the three
-practices in one place: a corpus built once, every method ported to a KonfAI app that gives its authors' results and
-that anyone can run again, and
+practices in one place: a corpus built once, every method ported to a KonfAI app (a folder of its code, settings and
+weights that `konfai-apps` runs by name) that gives its authors' results and that anyone can run again, and
 challenges that do not close, with one scorer and public leaderboards. It takes the whole evaluation off your hands and
 keeps it the same for everyone.
 
 - **One corpus, built once.** Datasets for registration, segmentation and synthesis, counted on
   [fidopt.io](https://fidopt.io/#/datasets), with official splits where they exist and a seeded draw elsewhere, a checksum for every file, no image in two datasets, and every pair aligned the same way for every
   method. You fetch cases; you do not prepare data.
-- **Ground truth made by people.** Every main track is scored on labels or landmarks that experts drew, placed or
+- **Ground truth made by people.** Every main track (a group of datasets ranked together) is scored on labels or landmarks that experts drew, placed or
   checked. Labels produced by a network, and deformations we made ourselves, are ranked apart and say so.
 - **One evaluation.** The same scorer for every method, computing the Learn2Reg metrics like the organisers' code
-  (PROTOCOL.md says where it differs) and checked against their zero-displacement submission. You never reimplement a
+  (PROTOCOL.md says where it differs) and checked against their zero-displacement submission (the zero field: no
+  registration, the reference every line must beat). You never reimplement a
   metric.
 - **Baselines at their best.** Each baseline is a KonfAI app at a pinned version, held to its authors' own results and
   compared line by line with its official configuration. Authors are invited to check how their method runs.
@@ -155,23 +156,27 @@ that name: a method is named as `konfai-apps` names its app.
 # fidopt brings torch with CUDA (about 6 GB); on a machine without a GPU, take the CPU build:
 #   pip install fidopt --extra-index-url https://download.pytorch.org/whl/cpu
 pip install fidopt
+# the environment the methods run in, apart from fidopt's: KonfAI, konfai-apps and torch (the CPU build on a machine
+# without an NVIDIA GPU); a method's own packages go there on its first run, never into fidopt's Python
+fidopt setup
 export FIDOPT_DATA=$PWD/corpus
 # the datasets, and a leaderboard with the published rows
 fidopt datasets --task registration
-fidopt table L2R_ThoraxCBCT
-# a method on the development cases, as often as needed, then their board
-fidopt get L2R_ThoraxCBCT
-fidopt run fideus-labs/fidopt-registration:ConvexAdam_MIND L2R_ThoraxCBCT --dev
-fidopt table L2R_ThoraxCBCT --dev
+fidopt table L2R_HippocampusMR
+# a method on the development cases, as often as needed, then their board (Demons: seconds a pair on a CPU)
+fidopt get L2R_HippocampusMR
+fidopt run fideus-labs/fidopt-registration:Demons L2R_HippocampusMR --dev
+fidopt table L2R_HippocampusMR --dev
 # once, on the test cases, as the corpus keeps them built: the line the boards score
-fidopt get L2R_ThoraxCBCT --test
-fidopt run fideus-labs/fidopt-registration:ConvexAdam_MIND L2R_ThoraxCBCT
+fidopt get L2R_HippocampusMR --test
+fidopt run fideus-labs/fidopt-registration:Demons L2R_HippocampusMR
 ```
 
 To work on fidopt itself, a clone and `pixi install` give the environment `pixi.lock` holds; `pixi run serve` serves the
-leaderboards on :8090.
+leaderboards on :8090. Without pixi, from the clone and with Node.js, `python -m fidopt site _build/site` writes them and
+`python -m http.server -d _build/site` serves them.
 
-Already have results? `fidopt score my_method L2R_ThoraxCBCT --dev --outputs /path/to/fields` scores them on the
+Already have results? `fidopt score my_method L2R_HippocampusMR --dev --outputs /path/to/fields` scores them on the
 development cases: fields, label maps or synthetic images, one file a case
 ([Evaluate your method](https://docs.fidopt.io/evaluate.html)). The rules behind every number are in
 [the protocol](https://docs.fidopt.io/protocol.html).

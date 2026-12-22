@@ -10,6 +10,21 @@ registration a field, as [the run contract](contract.md) describes it; for segme
 label ids (`truth.labels` of its descriptor); for synthesis the synthetic image, in the target modality's units. A
 label map and a synthetic image are on the case image's grid.
 
+A case's images are OME-Zarr stores; `fidopt.store.read` gives one as a SimpleITK image, its grid with it. A zero field
+for every development pair of a registration dataset, say:
+
+```python
+import os, SimpleITK as sitk
+from fidopt import store
+from fidopt.corpus import present, development_cases
+os.makedirs("fields", exist_ok=True)
+for case in present("L2R_HippocampusMR", development_cases("L2R_HippocampusMR")):
+    fixed = store.read(case.fixed)
+    field = sitk.Image(fixed.GetSize(), sitk.sitkVectorFloat32, fixed.GetDimension())
+    field.CopyInformation(fixed)
+    sitk.WriteImage(field, f"fields/{case.slug}.nii.gz")
+```
+
 ```bash
 # fields, in millimetres
 fidopt score my_method L2R_ThoraxCBCT --outputs /path/to/fields --dev

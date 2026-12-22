@@ -30,8 +30,9 @@ A method's result on a dataset, as the dataset's leaderboard shows it ([Protocol
   corrections); `intervals`: the half-width of each mean's interval.
 - `cost`: `seconds` a case, `ram_mb` and `vram_mb` at their peak.
 - `cases` of `of` scored, `failed` of them failed; `machine` and `date` say where and when it ran.
-- `tuned`: run with settings chosen for the task, shown and never ranked; `licence`: why the method's licence is not an
-  open one, when it is not.
+- `tuned`: run with settings chosen for the task, shown and never ranked; `below_zero`: a registration whose main
+  measure does not beat the zero field's, shown and never ranked; `licence`: why the method's licence is not an open
+  one, when it is not.
 - `method`: the method's name in the API, null for the zero field; `run`: the app that ran, its preset after `#`.
 - `protocol`: for a prompted method, the prompts it was given (`box`, `click`); its line is on that protocol's board,
   apart from the leaderboard, as on the pages. Null on the leaderboard. `datasets_ranked` counts the leaderboards only.

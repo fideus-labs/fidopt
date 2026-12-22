@@ -26,7 +26,7 @@ Predictor:
             is_input: true
     augmentations: None
     Patch:
-      patch_size:
+      patch_size:  # one 0 an axis, the whole image: two for a 2D dataset
       - 0
       - 0
       - 0

@@ -24,8 +24,8 @@ the board and the tool in their hands are one thing. What the app is given and w
 | `baselines.py` | for an app that calls a tool: the helpers those apps share, copied as they are from the templates, never edited |
 | `Prediction.yml` | KonfAI's prediction config: the model, the steps before and after it, the method's settings |
 | `app.json` | what the app is and how to cite it; a segmentation's `terminology` names its labels |
-| `requirements.txt` | the packages it needs, pinned: konfai-apps installs them on first use into the Python fidopt runs in, never replacing its torch or KonfAI |
-| `preview.webp` | its picture, a real result on a transparent ground, as KonfAI's packaging guide describes it (with `preview_input.webp` for a registration or a synthesis): the method's card and page show it |
+| `requirements.txt` | the packages it needs, pinned: konfai-apps installs them on first use into the apps' environment (`fidopt setup`), never into fidopt's own |
+| `preview.webp` | its picture, a real result on a transparent ground, as the published apps' are (`ANTs_SyN/preview.webp` in fidopt-registration), with `preview_input.webp` for a registration or a synthesis: the method's card and page show it |
 
 The templates of an app that calls a tool are under `skills/wrap-method/templates/<task>/`, with `baselines.py` and
 `requirements.txt` beside them. The published apps are the examples:
@@ -126,18 +126,24 @@ Tune your own settings on the development pairs, never on the test pairs: `fidop
 ## Check and run
 
 Check the method and run it, with `FIDOPT_APPS=/path/to/apps` (a folder named like the app inside) while the app is not
-published yet. Its rows keep a digest of that folder (`apps`): run again when the app changes, never published:
+published yet. In `FIDOPT_APPS` only the folder's name counts: the repository before `:` is yours to choose, and names
+the rows. The folder may be the app's source, unbundled, while you change it; bundle it once, for the pull request.
+Its rows keep a digest of that folder (`apps`): run again when the app changes, never published:
 
 ```bash
 # the licence, the training data it declares, then the field convention on a synthetic pair
-fidopt check me/my-apps:MyMethod --gpu 0
-# on a real case, for a network trained on anatomy
-fidopt check me/my-apps:MyMethod --on <dataset> <case> --gpu 0
+fidopt check me/my-apps:MyMethod
+# on a real case, for a network trained on anatomy: a development case
+fidopt check me/my-apps:MyMethod --on <dataset> <case>
 # rows in results/<machine>/me--my-apps--MyMethod/<dataset>.json
 fidopt run me/my-apps:MyMethod <dataset>
 # your rows beside the published ones, on this machine only (--json for an agent)
 fidopt table <dataset>
 ```
+
+`fidopt check` ends with one verdict: OK (exit 0); UNDECIDED (exit 1: the field moved too little to tell its
+convention, check it `--on` a real case); FAILED (exit 1: a wrong reading fits better, or no result). Only OK passes.
+`konfai-apps show <app>` lists the settings `--set` takes, with their defaults.
 
 Any KonfAI app of the task runs this way, by its name. In the name of a folder or of a page, the `/`, `:` and `#` of
 a method's name are written `--`.

@@ -24,7 +24,8 @@ What an app is given and what it returns, task by task, is `docs/contract.md`: r
 
 A method that is **one network** (a U-Net, a SegResNet, a hypernetwork) is **ported**, by KonfAI's skill
 `konfai-port`, not wrapped. A **tool** that is not one network (ANTs, a pipeline of several networks and steps such as
-FastSurfer, a TensorFlow package) is **wrapped**: its own code in an environment the app makes.
+FastSurfer, a TensorFlow package) is **wrapped**: its own code in an environment the app makes. `konfai-port` names
+KonfAI's `ExternalNet` for a tool too; for fidopt, wrap it with these templates, which hand it the benchmark's contract.
 
 ## Steps
 
@@ -56,7 +57,8 @@ FastSurfer, a TensorFlow package) is **wrapped**: its own code in an environment
    the mask input says whether the method uses it; `"license"` is the SPDX identifier of the authors' code; a
    segmentation lists every label it writes in `terminology`. Write `requirements.txt` from
    `templates/requirements.txt`: the authors' packages at the versions the pin needs, plus `SimpleITK`.
-6. **Bundle it** with KonfAI's command, never by hand: it validates `app.json` and records the files.
+6. **Bundle it** with KonfAI's command, never by hand: it validates `app.json` and records the files. While you change
+   the app, `FIDOPT_APPS` may name the source folder itself (step 8), unbundled; bundle it once, for the pull request.
    ```
    konfai-apps bundle <App> --out /path/to/apps --app-json app.json --config Prediction.yml \
      --requirements requirements.txt --support-root . --support-file model.py=model.py \
@@ -70,13 +72,14 @@ FastSurfer, a TensorFlow package) is **wrapped**: its own code in an environment
    `konfai-apps infer /path/to/apps/<App> -i image.nii.gz -o out --gpu 0` (omit `--gpu` for a CPU tool); the result
    is `out/**/DisplacementField.mha`, `Segmentation.mha` or `Synthetic.mha`.
 8. **Check it.** With `FIDOPT_APPS=/path/to/apps`, the app runs by its name, `<repository>:<App>`
-   (`fideus-labs/fidopt-<task>:<App>` for an app meant for the benchmark's own repository), its `app.json` saying
+   (only the folder's name counts: `fideus-labs/fidopt-<task>:<App>` for an app meant for the benchmark's own
+   repository, any repository name of yours otherwise), its `app.json` saying
    what the benchmark must know of it (`docs/add-method.md`: what its weights saw, its device, source, version, paper):
-   - registration: `fidopt check <repository>:<App> --gpu 0`, or, for a network trained on anatomy, which may not
+   - registration: `fidopt check <repository>:<App>`, or, for a network trained on anatomy, which may not
      register a synthetic volume, `fidopt check <repository>:<App> --on <dataset> <case>`;
    - segmentation and synthesis: `fidopt check <repository>:<App> --on <dataset> <case>`.
 
-   It prints the licence first. The check must say OK: how it decides is PROTOCOL.md, section 2, for a field, and
+   It prints the licence first. The check must say OK (exit 0); UNDECIDED and FAILED exit 1: how it decides is PROTOCOL.md, section 2, for a field, and
    `docs/contract.md` for a label map or a synthetic image.
 9. **Compare with the authors' tool** run by hand on the same case, as step 5 of the `add-method` skill says, and
    report the numbers.

@@ -225,7 +225,8 @@ multiscale store; nothing on a large dataset.
 **A failure is a row.** A case with no field, an invalid field, or a timeout is recorded with its error and counts as
 the unregistered pair, as a challenge scores a missing submission, except for its regularity: the zero field's would
 reward the failure, so the case takes the worst SDlogJ of the line's own cases, and its folds are left out. A failed
-case whose unregistered pair has no row leaves the line incomplete.
+case whose unregistered pair has no row leaves the line incomplete. A run with no result on any case it was asked
+for records nothing: it says what failed, and the rows it had stay as they were.
 
 **Two boards.** Every dataset is built and scored the same way; the licence decides which board ranks it. The
 official board, a public release of the corpus and a paid service hold only the datasets whose licence is open and
@@ -382,7 +383,8 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
   a failed case whose unregistered pair has no row. The zero field is the reference and is not ranked, since its
   perfect smoothness would put it above methods that actually register; nor is a line that failed on every case,
   which amounts to the zero field, nor one whose main measure is the zero field's on every case (the zero field under
-  another name). A synthesis's source as given is ranked, on the test and the development boards, and a
+  another name), nor one whose mean main measure does not beat the zero field's (its Dice, or its TRE on a dataset
+  without labels): shown and marked, it would otherwise rank on the smoothness of a field that barely moves. A synthesis's source as given is ranked, on the test and the development boards, and a
   synthesis's test board without it ranks no line: a method far below that floor would pass for the best of the rest. A segmentation line
   is ranked only when it writes as many of the dataset's structures as the line that writes the most. A method
   measured on several machines is ranked once, on its complete line with the fewest failures, the latest among

@@ -7,6 +7,7 @@
 | `FIDOPT_DATA` | the built corpus, laid out as the corpus repositories hold it: `<dataset>/test/`, `<dataset>/development/`, `<dataset>/train/` (the cases a method may train on), one folder a case; the rows of `--dev` runs under `results/` |
 | `FIDOPT_WORK` | scratch: downloads being prepared, a run's outputs and logs, the evaluation's workspace; the system's temporary folder unless set, often too small for 3D datasets |
 | `FIDOPT_APPS` | a folder of apps (`<App>/app.json`, a method being added or changed), run instead of the published app of the same name |
+| `TORCH_INDEX` | the index `fidopt setup` installs torch from: CUDA 13's on a machine with an NVIDIA GPU, the CPU build's elsewhere, unless set |
 | `HF_TOKEN` | your Hugging Face token, where an account is needed: `fidopt publish`; `fidopt corrections` reads without one |
 
 ## For contributors and maintainers
@@ -19,6 +20,6 @@
 | `FIDOPT_CONTAINER` | a Docker image an app of `FIDOPT_APPS` runs in, for code this machine should not run itself (an agent's): no network, a read-only system, only its inputs and its work folder mounted; the image's `FIDOPT_APP_PYTHON` runs it |
 | `FIDOPT_WARP_SECRET` | the maintainers' secret a test case's known warp is drawn with (`fidopt build`): without it, the test cases of a dataset with a known warp are not built, they come built from Hugging Face |
 | `FIDOPT_RESULT_IMAGES` | a folder `fidopt run` writes each result's image into, for the site's viewer |
-| `FIDOPT_APP_PYTHON` | the Python the apps run in, with KonfAI and konfai-apps: fidopt's own unless set |
+| `FIDOPT_APP_PYTHON` | the Python the apps run in, with KonfAI and konfai-apps: the one `fidopt setup` makes (`fidopt/runners/venv`) unless set |
 | `FIDOPT_APP_RUNNER` | the command that runs an app, with its own arguments: the `konfai-apps` beside that Python unless set; another runner of its interface (`konfai-edge-apps`) |
 | `FIDOPT_HF_CLIENT_ID` | the Hugging Face OAuth app a reader opens a correction with, read when the site is built (`fidopt site`); without it the site says what to upload by hand |

@@ -22,7 +22,7 @@ as "not admitted" with the reason.
 2. **Convention.** The same command then checks the field's convention on a synthetic pair. A network trained on
    anatomy may fail on a synthetic volume: run `fidopt check <method> --on <dataset> <case>` on a case of the anatomy
    it was trained on. A segmentation or a synthesis method has no synthetic pair: `--on` a real case is its check.
-   The output ends with `OK`, `UNDECIDED` or `FAILED`, and only `OK` passes: how the check decides is PROTOCOL.md,
+   The output ends with `OK`, `UNDECIDED` or `FAILED`, and only `OK` passes (exit 0; the others exit 1): how the check decides is PROTOCOL.md,
    section 2, for a field, and `docs/contract.md` for a label map or a synthetic image.
 3. **Pins.** The code runs at a pinned version (a commit, a release archive by hash, an exact package version),
    weights are checked against their hash, and nothing is fetched from a moving branch. For an app, read

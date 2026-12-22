@@ -58,7 +58,7 @@ is `line["ci"]`, the paired test between two neighbours `tables.separated`, and 
 
 ## The site
 
-`pixi run serve` writes `_build/site`, one page (the scripts of `fidopt/web/` inlined), and serves it on 127.0.0.1:8090. It also writes the pages that need no script in plain HTML at their routes (`OUT/dataset/<name>/index.html`, drawn by the
+`pixi run serve` writes `_build/site`, one page (the scripts of `fidopt/web/` inlined), and serves it on 127.0.0.1:8090 (without pixi, from the clone: `python -m fidopt site _build/site`, then `python -m http.server -d _build/site`). It also writes the pages that need no script in plain HTML at their routes (`OUT/dataset/<name>/index.html`, drawn by the
 same scripts under node and set in `fidopt/web/page.html`), for agents and crawlers, with robots.txt, sitemap.xml and
 llms.txt, and each of them in Markdown beside it (`index.md`, `fidopt/as_markdown.py`), which the site's Worker
 (`fidopt/web/worker.mjs`, `wrangler.jsonc`) serves to a request with `Accept: text/markdown`. CI builds it as an artifact (`.github/workflows/website.yml`). A dataset's thumbnail is `<name>/thumb.webp` beside

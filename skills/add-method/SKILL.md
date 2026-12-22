@@ -29,7 +29,7 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
 
 0. **Screen first.** Candidates come from `methods/screening.json` of the apps repository of their task, the
    screening of that task's published methods: each row with its code and weights licences, training data and
-   verdict. A method not in it is added there first.
+   verdict. A method not in it gets its row in the same pull request as its app (Finish).
 1. **Licence, code and weights.** Read both on their own pages: the repository's LICENSE and the weights' host (model
    card, release, Zenodo, figshare). The rule is PROTOCOL.md, section 5: `app.json` declares the real licence, and a
    licence `admitted_licences` does not list (in `methods/screening.json` of the apps repository of its task) is marked
@@ -67,7 +67,7 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    **Before and after.** On the same cases, measure the authors' code and the app the same way: the same machine, the
    GPU to itself, one warm-up run each, then the timed runs back to back, each command under the same measure
    (`/usr/bin/time -v` for the wall time and the peak RAM, `nvidia-smi --query-gpu=memory.used --format=csv -lms 100`
-   for the peak VRAM). The means go in `app.json` as `against_authors` (`docs/add-method.md`), and the method's page
+   for the peak VRAM; none for a method on the CPU). The means go in `app.json` as `against_authors` (`docs/add-method.md`), and the method's page
    shows the gain: seconds a case, peak RAM and peak VRAM, the authors' code's and the app's, with the machine. It does
    not decide admission, agreement does; an app slower or heavier than the authors' code says why in the pull request,
    and where the engine could close the gap.
@@ -83,5 +83,5 @@ itself, and so it does for a row without the key.
 ## Finish
 
 Open a pull request on the apps repository of the method's task on Hugging Face (`hf upload ... --create-pr`): its
-app folder `<App>/`, its `app.json` as `docs/add-method.md` says, the app's comparison numbers in its description, no AI
+app folder `<App>/`, its `app.json` as `docs/add-method.md` says, its row in `methods/screening.json` when it had none, the app's comparison numbers in its description, no AI
 attribution.

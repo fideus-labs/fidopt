@@ -16,6 +16,8 @@ Every command has `--help`; `--json` on `datasets` and `table` is for an agent t
 
 ```bash
 pip install fidopt
+# the environment the methods run in, apart from fidopt's
+fidopt setup
 # FIDOPT_WORK: a disk with room, not /tmp
 export FIDOPT_DATA=/path/to/corpus FIDOPT_WORK=/path/to/scratch
 ```
@@ -74,16 +76,19 @@ only a person can name (an empty file when none does).
 ## 3. Make the method runnable
 
 A method is a KonfAI app, named as `konfai-apps` names it, `<repository>:<App>`, its `app.json` saying what the
-benchmark must know of it ([Add a method](https://docs.fidopt.io/add-method)); KonfAI's
+benchmark must know of it ([Add a method](https://docs.fidopt.io/add-method.html)); KonfAI's
 [`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md) skill ports one, `wrap-method` wraps a tool that cannot be ported. While it is not published, `FIDOPT_APPS=/path/to/apps` names the local folder that holds the
 app.
 
 ```bash
-# its licence, then its convention on a synthetic pair
-fidopt check <method> --gpu 0
+# its licence, then its convention on a synthetic pair: OK (exit 0), UNDECIDED or FAILED (exit 1)
+fidopt check <method>
 # on a development case: a segmentation's or a synthesis's check
-fidopt check <method> --on <dataset> <case> --gpu 0
+fidopt check <method> --on <dataset> <case>
 ```
+
+In `FIDOPT_APPS` only the app folder's name counts, the repository before `:` naming your rows; the folder may be the
+app's source, unbundled, while you change it.
 
 ## 4. Iterate on the development cases
 
@@ -105,7 +110,8 @@ field, a label map in the dataset's label ids or a synthetic image, on the case'
 elsewhere", `docs/evaluate.md`). Its rows go to
 `$FIDOPT_DATA/results/<machine>/`, never among the benchmark's. To compare settings, run each one with
 `--set NAME=VALUE` (repeatable, after those its `app.json` gives: a parameter of its model, or a key of its config by
-its dotted path, as konfai-apps takes them), then read the development board: each set of
+its dotted path, as konfai-apps takes them; `konfai-apps show <app>` lists them with their defaults), then read the
+development board: each set of
 settings is a line of its own, named by them, and every line is ranked.
 
 ## 5. Bring it and read where it stands
