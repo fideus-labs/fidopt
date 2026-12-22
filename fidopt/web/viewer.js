@@ -36,7 +36,7 @@ const HF = dataset => { const corpus = `${HUB}/datasets/${corpusOf(dataset)}/res
   return {corpus, results: corpus.replace("/fidopt", "/fidopt-results")}; };  // fidopt-results[-restrictive]: the scores of the same licence
 const ZARRITA = "/npm/zarrita-0.7.5/esm.js";
 const VOXELS = 2 ** 24, SIDE = 512, STAGES = [[0, 0], [2 ** 21, 256], [VOXELS, SIDE]];  // voxels and side of each stage
-const live = {zarr: null, hf: new Map(), pyramids: new Map(), stores: new Map(), fields: new Map()};
+const live = {zarr: null, pyramids: new Map(), stores: new Map(), fields: new Map()};
 const hfToken = () => { try { return localStorage.getItem("fidopt-hf-token") || ""; } catch { return ""; } };
 const hfRead = address => fetch(address, {headers: hfToken() ? {Authorization: `Bearer ${hfToken()}`} : {}});  // without a token, as anyone
 function setToken(value) {
@@ -44,28 +44,14 @@ function setToken(value) {
   Object.values(live).forEach(cache => cache instanceof Map && cache.clear());
 }
 
-// zarrita's store contract (get, getRange) over a Hugging Face repository, each file read whole, once: a level is read
-// whole, and Hugging Face's storage serves a shard in one request (4.5 MB in about a second) far faster than its 36
-// chunks as ranges (about 0.9 s each, a few at a time). The files of the last FILES bytes are kept for the next reads.
-const FILES = 2 ** 28;
+// zarrita's store contract (get, getRange) over a Hugging Face repository, each file read whole, once a store: a level is
+// read whole, and Hugging Face's storage serves a shard in one request (4.5 MB in about a second) far faster than its 36
+// chunks as ranges (about 0.9 s each, a few at a time). A store serves one read (a pyramid's metadata, a level, a
+// field), so its files go once that read is decoded; live.stores keeps the decoded levels.
 class HFStore {
-  constructor(base) { this.base = base; this.files = new Map(); this.sizes = new Map(); this.held = 0; }
+  constructor(base) { this.base = base; this.files = new Map(); }
   get(key) {
-    if (!this.files.has(key)) {
-      const reading = hfRead(this.base + key.slice(1)).then(bytes);
-      reading.then(file => {
-        this.sizes.set(key, file?.length ?? 0);
-        this.held += this.sizes.get(key);
-        for (const old of this.files.keys()) {  // the oldest first, as a Map iterates; not one still being read
-          if (this.held <= FILES) break;
-          if (old === key || !this.sizes.has(old)) continue;
-          this.held -= this.sizes.get(old);
-          this.sizes.delete(old);
-          this.files.delete(old);
-        }
-      }, () => this.files.delete(key));  // a failed read is tried again next time
-      this.files.set(key, reading);
-    }
+    if (!this.files.has(key)) this.files.set(key, hfRead(this.base + key.slice(1)).then(bytes));
     return this.files.get(key);
   }
   async getRange(key, range) {
@@ -78,11 +64,7 @@ async function bytes(reply) {
   if (!reply.ok) throw new Error(`${reply.status} ${reply.statusText}`);
   return new Uint8Array(await reply.arrayBuffer());
 }
-async function hfRoot(base) {
-  live.zarr ??= await import(ZARRITA);
-  if (!live.hf.has(base)) live.hf.set(base, live.zarr.root(new HFStore(base)));
-  return live.hf.get(base);
-}
+const hfRoot = async base => (live.zarr ??= await import(ZARRITA)).root(new HFStore(base));
 
 
 // The case's files on Hugging Face: a derived dataset reads its source's pair, one side of it.
@@ -105,7 +87,7 @@ function caseFiles(dataset, pair) {
 // The steps of a level's transformation, or of the store's to the world (NGFF 0.6), by their type.
 const steps = of => Object.fromEntries(of.coordinateTransformations[0].transformations.map(t => [t.type, t[t.type]]));
 
-// A store's pyramid, its metadata read once: the group, level 0's array, and each level's shape, which follows from
+// A store's pyramid, its metadata read once: the group and each level's shape, which follows from
 // level 0's and the scales (every next level halves each spatial axis, rounded up: large.py); null if absent.
 function pyramid(base, path) {
   const key = base + path;
@@ -119,7 +101,7 @@ function pyramid(base, path) {
     const shapes = ms.datasets.map(d => first.shape.map((n, i) => spatial[i] ? Math.ceil(n * s0[i] / scale(d)[i] - 1e-6) : n));
     const fits = (shape, voxels, side) => { const sizes = shape.filter((_, i) => spatial[i]); return sizes.reduce((a, b) => a * b, 1) <= voxels && Math.max(...sizes) <= side; };
     const levels = STAGES.map(([voxels, side]) => { const k = shapes.findIndex(shape => fits(shape, voxels, side)); return k < 0 ? shapes.length - 1 : k; });
-    return {root, group, ms, axes, spatial, first, levels};
+    return {group, ms, axes, spatial, levels};
   })());
   return live.pyramids.get(key);
 }
@@ -131,9 +113,8 @@ async function readStore(base, path, channels = [], stage = STAGES.length - 1) {
   if (!p) return null;
   const level = p.levels[stage], key = `${base}${path}@${level}`;
   if (!live.stores.has(key)) live.stores.set(key, (async () => {
-    const z = live.zarr, {root, group, ms, axes, spatial} = p;
-    const array = level === 0 ? p.first : await z.open(root.resolve(`${path}/${ms.datasets[level].path}`), {kind: "array"});
-    let {data, shape} = await z.get(array);
+    const z = live.zarr, {group, ms, axes, spatial} = p;
+    let {data, shape} = await z.get(await z.open((await hfRoot(base)).resolve(`${path}/${ms.datasets[level].path}`), {kind: "array"}));
     if (data.constructor.name === "Float16Array") data = Float32Array.from(data);
     const xyz = values => values.filter((_, i) => spatial[i]).reverse();  // the array's z, y, x as x, y, z
     const here = steps(ms.datasets[level]), world = steps(ms), dims = xyz(shape), n = dims.length;
@@ -159,11 +140,6 @@ async function readStore(base, path, channels = [], stage = STAGES.length - 1) {
     return {data, dims, spacing: xyz(here.scale), origin, direction, rgb, row: group.attrs.fidopt, level, refinable: level !== p.levels.at(-1)};
   })());
   return live.stores.get(key);
-}
-
-async function readText(base, path) {
-  const reply = await hfRead(base + path);
-  return reply.ok ? reply.text() : null;
 }
 
 // world (LPS) point -> continuous index of an image, and back
@@ -324,12 +300,8 @@ const onGrid = (grid, image, nearest) => sameGrid(grid, image) ? image : inWorke
 // full resolution is on screen.
 // A choice of the viewer: a method of the dataset's board, or its line on a board of prompts, `<method>~<protocol>`.
 const chosen = value => { const [method, protocol] = value.split("~"); return {method, protocol}; };
-function lineIn(dataset, value) {
-  const {method, protocol} = chosen(value);
-  if (!protocol) return lineOf(dataset, method);
-  const lines = (SETS[dataset].prompted?.[protocol] ?? []).filter(line => line.method === method);
-  return lines.find(line => line.rank != null) || lines[0];
-}
+const lineIn = (dataset, value) => { const {method, protocol} = chosen(value);
+  return lineOf(dataset, method, protocol ? SETS[dataset].prompted?.[protocol] ?? [] : undefined); };
 const choiceTitle = value => { const {method, protocol} = chosen(value);
   return protocol ? `${title(method)} · ${(PROMPTS[protocol] ?? protocol).toLowerCase()}` : title(method); };
 
@@ -347,7 +319,7 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
     read(hf.corpus, files.base, channels), read(hf.corpus, files.moving, channels),
     on ? read(hf.corpus, files.labels_fixed) : null, on ? read(hf.corpus, files.labels_moving) : null,
     stored ? read(hf.results, stored, channels) : null, fieldPath ? readField(hf.results, fieldPath, row) : null,
-    ...sides.map(side => files[`points_${side}`] ? readText(hf.corpus, files[`points_${side}`]) : null)]);
+    ...sides.map(side => files[`points_${side}`] ? hfRead(hf.corpus + files[`points_${side}`]).then(reply => reply.ok ? reply.text() : null) : null)]);
   if (!base) return null;
   const levels = [base, moving, fixedLabels, movingLabels, result].map(image => image?.level ?? "").join();
   if (levels === drawn) return {same: true, levels};
@@ -401,11 +373,9 @@ function scores(dataset, pair, method) {
   if (!result) return "";
   if (result.error) return `${tag("failed", "bad")} ${esc(result.error)}`;
   return Object.keys(METRIC).filter(k => result[k] != null).map(k => {
-    const diff = k === "sdlogj" || method === "identity" || reference?.[k] == null ? null : result[k] - reference[k];
-    const tone = diff == null ? "" : METRIC[k].better * diff > 0 ? "up" : diff ? "dn" : "";
     const unranked = (SETS[dataset].unranked || []).includes(k) ? ` <span class="small">(not ranked)</span>` : "";
-    return `${label(k, dataset)} <b>${shown(k, result[k])}</b>${unranked}` + (diff == null ? ""
-      : ` <span class="d ${tone}" style="min-width:0">${diff > 0 ? "+" : "−"}${Math.abs(diff).toFixed(METRIC[k].digits)}</span>`);
+    return `${label(k, dataset)} <b>${shown(k, result[k])}</b>${unranked}`
+      + (k === "sdlogj" || method === "identity" || reference?.[k] == null ? "" : ` ${change(dataset, k, result[k], reference[k])}`);
   }).join("&emsp;");
 }
 
@@ -679,5 +649,4 @@ function wireViewer() {
   pick("look-close").onclick = () => pick("look").close();
   pick("look-forget").onclick = () => { setToken(""); show(); };
   pick("look").onclose = () => history.replaceState(null, "", look.origin || "#/");
-  // a link of the report under the scores leads to another page: the dialog closes on it, and that address stays
 }

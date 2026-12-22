@@ -156,9 +156,8 @@ function trackPage(name) {
     track.apart && `Ranked apart: ${track.apart}.`,
     kept && `${kept} dataset${kept > 1 ? "s" : ""} of this kind ${kept > 1 ? "are" : "is"} shown below and not ranked on the official board: a licence that does not allow a public leaderboard, or a dataset the maintainers have not accepted yet. The research board (the link under the ranking) ranks ${kept > 1 ? "them" : "it"} too.`,
     RESEARCH && "The research board: every dataset of this kind is ranked, whatever its licence, each showing it. The official board ranks only those whose licence allows a public leaderboard.",
-    ...(task === "registration" ? flat(track.datasets) : []).map(d => `On ${SETS[d].title}, no method does better than no registration: as far as the annotations can tell, the pairs already match.`),
   ].filter(Boolean);
-  return banner(`<a href="#/${task}">${TASKS[task]} leaderboards</a>`, esc(track.title), `${on.length} dataset${on.length === 1 ? "" : "s"}, ${casesOf(on)} test ${word}. A method is ranked here when it has a result on every ${word.slice(0, -1)}${on.length === 1 ? "" : " of every one of them"}.`, likeness(name))
+  return banner(`<a href="#/${task}">${TASKS[task]} leaderboards</a>`, esc(track.title), `${on.length} dataset${on.length === 1 ? "" : "s"}, ${casesOf(on)} test ${word}. A method is ranked here when it has a result on every ${word.slice(0, -1)}${on.length === 1 ? "" : " of every one of them"}.`, thumb(track.datasets.find(d => D.thumbs.includes(d))))
     + sections(`${notesBox(notes)}${track.note ? `<p class="small">${esc(track.note)}</p>` : ""}
       <section><h2>Ranking</h2>${ranking(on, trackBoard(name), trackLink(name))}</section>
       ${track.datasets.length > 1 || kept ? scoresByDataset(track.datasets, task === "registration" ? `<p class="small">Each score is followed by its change against no registration: green when the method did better, red when it did worse.</p>` : "") : ""}`);

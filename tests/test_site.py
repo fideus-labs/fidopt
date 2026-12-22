@@ -20,7 +20,7 @@ from fidopt.site import SCRIPTS, WEB
 DRAW = r"""
 const fs = require("fs"), vm = require("vm");
 const [data, ...scripts] = process.argv.slice(1);
-globalThis.document = {getElementById: () => ({textContent: fs.readFileSync(data, "utf8")})};
+globalThis.FIDOPT_DATA = fs.readFileSync(data, "utf8");
 for (const file of scripts) vm.runInThisContext(fs.readFileSync(file, "utf8"), {filename: file});
 const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+3+ct+lung+open+name"],
   ["contribute"], ["contribute", "audit"], ["about"], ["contact"], ["privacy"],
@@ -257,12 +257,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
               "SetD": [line("identity", 9.0)]}
     for name, board in boards.items():
         content["datasets"][name] = {**base, "title": name, "admitted": True, "cases": base["cases"][:2], "previews": {}, "board": board}
-
-    def mean(method, sets):  # a track's line: the method's rank on each dataset, and their mean
-        ranks = {s: next(x["rank"] for x in boards[s] if x["method"] == method) for s in sets}
-        return {"method": method, "rank": sum(ranks.values()) / len(sets), "ranks": ranks}
-    content["tracks"] = {"one": {"title": "One", "datasets": ["SetA", "SetD"], "board": [mean(m, ["SetA"]) for m in ("alpha", "beta", "gamma")]},
-                         "two": {"title": "Two", "datasets": ["SetB", "SetC"], "board": [mean(m, ["SetB", "SetC"]) for m in ("pi", "rho", "sigma")]}}
+    content["tracks"] = {"one": {"title": "One", "datasets": ["SetA", "SetD"]}, "two": {"title": "Two", "datasets": ["SetB", "SetC"]}}
     content["methods"]["alpha"] = {**METHOD, "title": "alpha", "by": None, "open": True, "presets": {}}
     content["known"]["alpha"] = {"app": "alpha", "runs": ["alpha"]}
     content["thumbs"] = ["SetA", "SetC"]
@@ -295,7 +290,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     assert 'href="#/registration?research">Research board</a>' in task
     # a problem's page: its datasets ranked together
     assert "<b>pi</b> leads, with the best mean rank over the 2 datasets." in two and f"Mean rank {lower}" in two and f"TRE mm {lower}" in two
-    assert '1.25 <small class="range">1.0–1.5</small>' in two and '<a href="#/dataset/SetB">2.00</a>' in two and '<a href="#/dataset/SetC">1.00</a>' in two
+    assert '1.00 <small class="range">1.0–1.5</small>' in two and '<a href="#/dataset/SetB">2.00</a>' in two and '<a href="#/dataset/SetC">1.00</a>' in two
     assert 'href="#/registration/two?research"' in two and '<img class="face" src="thumbs/SetC.webp"' in two
     # a dataset's page: one table, its leaderboard, under how it is ordered and who leads; under it the places a tie
     # leaves, the other board and one fold on how it is ranked
@@ -536,7 +531,7 @@ def test_screening_status_says_ground_truth(drawn_data):
 BROWSER = r"""
 const fs = require("fs"), vm = require("vm");
 const [data, ...scripts] = process.argv.slice(1);
-globalThis.document = {getElementById: () => ({textContent: fs.readFileSync(data, "utf8")})};
+globalThis.FIDOPT_DATA = fs.readFileSync(data, "utf8");
 globalThis.sessionStorage = {getItem: key => key === "fidopt-hf-signed" ? JSON.stringify({token: "hf_oauth_reader", name: "jdoe", until: Date.now() + 3600e3}) : null};
 for (const file of scripts) vm.runInThisContext(fs.readFileSync(file, "utf8"), {filename: file});
 {  // a block: the page's scripts hold names of their own
@@ -671,7 +666,7 @@ def test_the_top_bar_names_five_sections_and_the_documentation():
     The plain pages' bar names the same six."""
     five = ["Leaderboards", "Datasets", "Methods", "Contribute", "About", "Docs"]
     data = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
-    script = 'globalThis.document = {getElementById: () => ({textContent: process.argv[1]})};\n' + "".join(
+    script = 'globalThis.FIDOPT_DATA = process.argv[1];\n' + "".join(
         (WEB / name).read_text() for name in ("model.js", "view.js")) + '\nconsole.log(JSON.stringify(["home", "contribute"].map(topnav)));'
     drawn = subprocess.run(["node", "-e", script, "--", data], capture_output=True, text=True)
     assert drawn.returncode == 0, drawn.stderr
@@ -825,7 +820,8 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     content = site.data()
     assert content["known"]["me--Apps--Lungs"] == {"app": "me/Apps:Lungs", "runs": ["me/Apps:Lungs", "me/Apps:Lungs#fast"]}
     assert content["known"]["me--Apps--Prompted"] == {"app": "me/Apps:Prompted", "runs": ["me/Apps:Prompted#eye"]}
-    assert content["methods"]["me/Apps:Lungs"]["presets"]["fast"]["tier"] == 2  # what the preset says over its app
+    fast = content["methods"]["me/Apps:Lungs"]["presets"]["fast"]  # what the preset says over its app, less what nothing reads
+    assert fast["summary"] == "A coarser grid." and "tier" not in fast
     assert ("Lung mask, KonfAI port", "method/me--Apps--Lungs", "The lungs.") in dict(site.listed(content))["Methods"]
     pages = site.drawn(json.dumps(content), ["methods", "method/me--Apps--Lungs", "method/me--Apps--Prompted", "method/me--Apps--Nope", "missing"])
     cards = pages["methods"]  # its app's name, how it is run in a tag
@@ -834,7 +830,7 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     assert "<h1>Lung mask</h1>" in lungs and 'data-config="me/Apps:Lungs#fast"' in lungs and ">Default</button>" in lungs
     assert 'aria-label="Preset"' not in prompted and "konfai-apps infer me/Apps:Prompted#eye" in prompted  # its one preset, no choice
     assert pages["method/me--Apps--Nope"] == pages["missing"]
-    script = 'globalThis.document = {getElementById: () => ({textContent: process.argv[1]})};\n' + (WEB / "model.js").read_text() + \
+    script = 'globalThis.FIDOPT_DATA = process.argv[1];\n' + (WEB / "model.js").read_text() + \
         '\nconsole.log(appOf("me/Apps:Lungs#fast").command, "|", title("me/Apps:Lungs#fast"), "|", known("me/Apps@abc:Lungs#fast"));'
     said = subprocess.run(["node", "-e", script, "--", json.dumps(content)], capture_output=True, text=True)
     assert said.stdout.strip() == ("konfai-apps infer me/Apps:Lungs#fast -i fixed.nii.gz -i moving.nii.gz -i fixed_mask.nii.gz -i moving_mask.nii.gz -o out --gpu 0"
@@ -990,7 +986,7 @@ def test_the_home_page_s_headings_go_down_one_level_at_a_time(monkeypatch, tmp_p
 def test_the_home_window_s_challenge_is_a_heading_under_the_title(drawn_data, tmp_path):
     """The challenge the home page's window shows (glance) comes right after the page's h1: its title is an h2."""
     (tmp_path / "data.json").write_text(drawn_data)
-    script = ('const fs = require("fs"), vm = require("vm"); globalThis.document = {getElementById: () => ({textContent: fs.readFileSync(process.argv[1], "utf8")})};'
+    script = ('const fs = require("fs"), vm = require("vm"); globalThis.FIDOPT_DATA = fs.readFileSync(process.argv[1], "utf8");'
               'for (const f of process.argv.slice(2)) vm.runInThisContext(fs.readFileSync(f, "utf8"), {filename: f});'
               'process.stdout.write(glance(Object.keys(SETS)[0]));')
     scripts = [str(WEB / name) for name in SCRIPTS if name != "app.js"]
@@ -1090,7 +1086,7 @@ def test_a_method_s_page_says_how_many_times_faster_and_lighter_its_app_is_than_
     (tmp_path / "data.json").write_text(drawn_data)
     measured = {"machine": "RTX 3080", "cases": 5, "authors": {"seconds": 40, "ram_mb": 9000, "vram_mb": 2000},
                 "app": {"seconds": 10, "ram_mb": 3000, "vram_mb": 4000}}
-    script = ('const fs = require("fs"), vm = require("vm"); globalThis.document = {getElementById: () => ({textContent: fs.readFileSync(process.argv[1], "utf8")})};'
+    script = ('const fs = require("fs"), vm = require("vm"); globalThis.FIDOPT_DATA = fs.readFileSync(process.argv[1], "utf8");'
               'for (const f of process.argv.slice(3)) vm.runInThisContext(fs.readFileSync(f, "utf8"), {filename: f});'
               'const a = JSON.parse(process.argv[2]); delete a.app.ram_mb;'
               'process.stdout.write(JSON.stringify([portGain({against_authors: JSON.parse(process.argv[2])}), portGain({against_authors: a}), portGain({})]));')
