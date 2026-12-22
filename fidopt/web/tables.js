@@ -59,7 +59,7 @@ const AIM = {registration: "accuracy", segmentation: "how well the outlines matc
 const FAILS = {registration: "A failed pair counts as not registered.", segmentation: "A failed case counts as an empty label map.",
                synthesis: "No image stands in for a failed case: the line is incomplete and not ranked."};
 // What keeps a line off a ranking, in a few words.
-const why = (d, l) => l.tier === 2 ? "challenge settings" : l.cases < l.of ? `${l.cases} of ${noun(d, l.of)}` : "";
+const why = (d, l) => l.tier === 2 ? "challenge settings" : l.below_zero ? "no better than no registration" : l.cases < l.of ? `${l.cases} of ${noun(d, l.of)}` : "";
 const notRanked = items => !items.length ? "" : fold(`${items.length} method${items.length > 1 ? "s" : ""} not ranked here yet`, list(items));
 
 // Who leads a ranking, in a sentence: the lines in first place and, on one dataset, those tied with them (whose places
@@ -267,6 +267,7 @@ function resultsTable(name) {
   const tags = l => [
     l.cases < l.of && tag(`${l.cases}/${noun(name, l.of)}`, "warn"),
     l.tier === 2 && tag("challenge settings", "", presetOf(l.method)?.summary),
+    l.below_zero && tag("no better than no registration", "warn", `Not ranked: its ${label(main, name)} does not beat ${title("identity", name).toLowerCase()}'s.`),
     l.licence && tag(l.licence, "warn", "Its licence, or the licence of the data it learnt from, is not among the open ones."),
     l.coverage && l.coverage[0] < l.coverage[1] && tag(`${l.coverage[0]} of ${l.coverage[1]} structures`, "", "Scored on the structures it writes; the dataset's others are left out of its score, not counted at 0."),
     l.failed && tag(`${l.failed} failed`, "bad", failTip),

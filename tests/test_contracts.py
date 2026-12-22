@@ -550,22 +550,30 @@ def test_an_empty_list_of_cases_is_no_case_at_all(monkeypatch, tmp_path):
     assert corpus.cases("x", []) == [] and tables.load("x", []) == {} and tables.load("x")
 
 
-def test_a_run_fails_only_where_every_case_asked_for_failed(tmp_path, monkeypatch):
-    from fidopt import run
-    from fidopt.cli import failed_everywhere
-    failed_everywhere(tmp_path / "none.json", "identity", None)  # every case reused from the published rows: nothing ran here
-    rows = tmp_path / "rows.json"
-    rows.write_text(json.dumps([{"case": "a", "error": "no field"}, {"case": "b", "tre": 1.0},
-                                {"case": "b", "set": ["bad=1"], "error": "diverged"}]))
-    failed_everywhere(rows, "identity", None)
-    for method, given, said in (("identity", None, "no field"), ("M", ["bad=1"], "diverged")):
-        monkeypatch.setattr(run, "configured", lambda _, given=given: {"set": given} if given else {})
-        try:  # the failed case alone, asked for, fails; and settings whose every case failed, beside a line that did not
-            failed_everywhere(rows, method, ["a"] if given is None else None)
-        except SystemExit as stop:
-            assert said in str(stop)
-        else:
-            raise AssertionError("a run that failed on every case asked for exits 1")
+def test_a_run_with_no_result_on_any_case_asked_for_records_nothing(tmp_path):
+    """Its rows stay as they were and it says why; a development run stops at the same failure on its first three
+    cases; results computed elsewhere with no file of any case are refused before anything is scored."""
+    import types
+    from fidopt import tasks
+    ran = []
+    fake = types.SimpleNamespace(output="DVF.nii.gz", produce=lambda method, case, *rest: ran.append(case.name) or ({"error": "bad --gpu"}, None))
+    with mock.patch.dict(os.environ, FIDOPT_RESULTS=str(tmp_path), FIDOPT_WORK=str(tmp_path)), \
+            mock.patch.object(run, "refusal", lambda *a: None), mock.patch.object(run, "descriptor", lambda d: {}), \
+            mock.patch.object(tasks, "of", lambda info: fake), mock.patch.object(run, "built", lambda case: "b"), \
+            mock.patch.object(run, "present", lambda d, names: [Case("X", name, tmp_path / "X" / name) for name in names]):
+        os.environ.pop("FIDOPT_RESULT_IMAGES", None)
+        rows = tmp_path / "box" / "m" / "X.json"
+        rows.parent.mkdir(parents=True)
+        good = [{"case": "a", "built": "b", "tre": 1.0}]
+        rows.write_text(json.dumps(good))
+        with pytest.raises(SystemExit, match="failed on every case, nothing recorded: bad --gpu"):
+            run.run("m", "X", ["a"], "cpu", "box", 1.0, again=True)
+        ran.clear()
+        with pytest.raises(SystemExit, match="the same failure on the first three cases"):
+            run.run("m", "X", ["b", "c", "d", "e"], "cpu", "box", 1.0, again=True)
+        assert json.loads(rows.read_text()) == good and ran == ["b", "c", "d"]
+        with pytest.raises(SystemExit, match="no file of X's cases in"):
+            run.run("m", "X", ["a"], "cpu", "box", 0, source=tmp_path / "empty", again=True)
 
 
 def test_a_tuned_run_hands_its_settings_to_the_app_after_those_its_app_json_gives(monkeypatch, tmp_path):
@@ -1145,6 +1153,21 @@ def test_a_run_another_process_interrupts_is_run_again_once_the_gpu_is_free(monk
     assert code == 0 and waits == ["0", "0"] and cost == {"seconds": 1.0}
 
 
+def test_a_slip_in_a_name_or_a_gpu_is_refused_with_what_was_meant(monkeypatch, tmp_path):
+    """A dataset named in another case and a bare app name find what was meant; --gpu takes an index or cpu, refused
+    by fidopt before any case runs."""
+    import argparse
+    from fidopt import cli
+    hub(monkeypatch, tmp_path, {"FIVES": {"task": "segmentation", "cases": ["t"]}}, {"me/Apps:Demons": {}})
+    with pytest.raises(argparse.ArgumentTypeError, match="did you mean FIVES"):
+        cli.dataset_name("fives")
+    with pytest.raises(SystemExit, match="did you mean me/Apps:Demons"):
+        run.method_info("demons")
+    assert cli.gpu_name("cpu") == "cpu" and cli.gpu_name("1") == "1"
+    with pytest.raises(argparse.ArgumentTypeError, match="banana"):
+        cli.gpu_name("banana")
+
+
 def test_a_gpu_another_process_keeps_stops_the_command(monkeypatch):
     monkeypatch.setattr(run, "_gpu_apps", lambda gpu="": {4242: 900.0})
     monkeypatch.setattr(run, "WAIT", 0)
@@ -1195,6 +1218,15 @@ def test_the_ranking_is_the_mean_rank_over_the_shared_metrics():
     assert "rank" not in nothing[("a", "m")] and nothing[("b", "m")]["rank"] == 1  # a line that failed everywhere is not ranked
     stale = dict(tables.ranked({("a", "m"): {"cases": 2, "of": 2, "sdlogj": 0.01}, ("b", "m"): {"cases": 2, "of": 2, "dice": 0.3, "sdlogj": 0.2}}))
     assert "rank" not in stale[("a", "m")] and stale[("b", "m")]["rank"] == 1  # a line without the main measure is not ranked
+    below = dict(tables.ranked({("identity", "none"): {"cases": 2, "of": 2, "dice": 0.6, "sdlogj": 0.0},
+                                ("shift", "m"): {"cases": 2, "of": 2, "dice": 0.59, "sdlogj": 0.0},
+                                ("demons", "m"): {"cases": 2, "of": 2, "dice": 0.69, "sdlogj": 0.1}}))
+    assert below[("shift", "m")]["below_zero"] and "rank" not in below[("shift", "m")]  # no better than the zero field
+    assert below[("demons", "m")]["rank"] == 1 and "below_zero" not in below[("demons", "m")]
+    tre = dict(tables.ranked({("identity", "none"): {"cases": 2, "of": 2, "tre": 5.0}, ("a", "m"): {"cases": 2, "of": 2, "tre": 5.5}}))
+    assert tre[("a", "m")]["below_zero"]  # without labels, the landmark error: lower is better
+    floor = dict(tables.ranked({("identity", "none"): {"cases": 2, "of": 2, "mae": 300.0}, ("m", "x"): {"cases": 2, "of": 2, "mae": 900.0}}, zero_ranked=True))
+    assert floor[("m", "x")]["rank"] == 2 and "below_zero" not in floor[("m", "x")]  # a synthesis's floor is ranked, not a bar
 
 
 def test_a_synthesis_board_without_its_floor_ranks_nothing(monkeypatch):

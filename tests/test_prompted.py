@@ -7,7 +7,6 @@ points in the contract's order (i, j, k), and not when it reads them reversed, w
 import json
 import sys
 import textwrap
-from pathlib import Path
 from unittest import mock
 
 import numpy as np

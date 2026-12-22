@@ -16,34 +16,32 @@ from .corpus import datasets, results
 GPU = "cpu" if os.environ.get("CUDA_VISIBLE_DEVICES") == "" else "0"
 
 
+def gpu_name(text: str) -> str:
+    """A GPU's index, or cpu: refused here, not by the runner on every case."""
+    if text == "cpu" or text.isdigit():
+        return text
+    raise argparse.ArgumentTypeError(f"{text!r}: a GPU's index (0, 1, ...) or cpu")
+
+
 def on_development(dataset: str, wanted: list[str] | None = None) -> list[str]:
     """Point the corpus and the results at the dataset's development cases and return them, or those of them
     ``wanted``: scored apart from the benchmark's rows, no result image sent to the site, and a
-    registration's zero field scored again first, the reference its lines are ranked against."""
+    registration's zero field scored first where this version of fidopt has not, the reference its lines are ranked against."""
     from .corpus import descriptor, development_cases, development_results, task
     from .run import run
     os.environ["FIDOPT_RESULTS"] = str(development_results())
     os.environ.pop("FIDOPT_RESULT_IMAGES", None)
     if not (cases := development_cases(dataset)):  # an empty list would mean the test cases to run()
-        raise SystemExit(f"{dataset} has no development cases")
+        raise SystemExit(f"{dataset} has no development cases: fidopt get {dataset} --count N builds some from its "
+                         "provider's data where its prepare.py lists them; else choose on another dataset of its task")
     if outside := sorted(set(wanted or []) - set(cases)):
         raise SystemExit(f"not development cases of {dataset}: {', '.join(outside)}")
     cases = wanted or cases
-    if task(descriptor(dataset)) == "registration":
-        run("identity", dataset, cases, "cpu", "none", 0, again=True)  # the zero field launches nothing: no timeout
+    if task(descriptor(dataset)) == "registration":  # scored again by another version of fidopt only, a case at a time
+        kept = results() / "none" / "identity" / f"{dataset}.json"
+        fresh = kept.exists() and all(r.get("fidopt") == __version__ for r in json.loads(kept.read_text()))
+        run("identity", dataset, cases, "cpu", "none", 0, again=not fresh)  # the zero field launches nothing: no timeout
     return cases
-
-
-def failed_everywhere(path: Path, method: str, names: list[str] | None) -> None:
-    """Exit 1 when the method, with the settings it ran with, has no result on any case asked for (``names``, or every
-    case of its rows). No file: every case was reused from the published rows, nothing ran."""
-    from .run import configured
-    if not path.is_file():
-        return
-    given = configured(method).get("set")
-    rows = [r for r in json.loads(path.read_text()) if (names is None or r["case"] in names) and r.get("set") == given]
-    if rows and all("error" in r for r in rows):
-        raise SystemExit(f"failed on every case: {rows[0]['error']}")
 
 
 def chosen(dataset: str, pool: Path, count: int | None, train: bool, avoid: Path | None, skip_shared: bool) -> list[str]:
@@ -96,6 +94,9 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
         raise SystemExit(f"{dataset} is not fetched by a command yet. Its data: {', '.join(info.get('origin', [])[:2])} "
                          f"(access: {info.get('access', 'open')}). {script} says how to prepare it; then fidopt build "
                          f"{dataset} --from OUT --dev.")
+    if not script.exists():  # its folder fetched without it: offline, the hub's copy unread
+        raise SystemExit(f"{dataset}: its {script.name} is not on this machine and the corpus repository could not be read "
+                         f"(offline?): fidopt get {dataset} brings it once online")
     if train and avoid is None:
         raise SystemExit("--train goes with --avoid FILE: the cases that share a subject with a test or development case, "
                          "one a line (an empty file when none does)")
@@ -144,7 +145,8 @@ def dataset_name(name: str) -> str:
     if UNREAD:  # offline, or a repository this account cannot read: the name may be right
         raise argparse.ArgumentTypeError(f"no dataset {name!r} here: {' and '.join(sorted(UNREAD))} could not be read (offline, "
                                          "or no access), and the datasets there are unknown until then")
-    close = difflib.get_close_matches(name, known, n=3)
+    lower = {k.lower(): k for k in known}  # a slip of case too: fives for FIVES
+    close = [lower[c] for c in difflib.get_close_matches(name.lower(), lower, n=3)]
     raise argparse.ArgumentTypeError(f"no dataset {name!r}: " + (f"did you mean {', '.join(close)}?" if close else
                                                                  "fidopt datasets lists them"))
 
@@ -155,6 +157,8 @@ def arguments() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
     DATASET = {"type": dataset_name, "metavar": "DATASET", "help": "a dataset, by its name (fidopt datasets lists them)"}
+    ON_GPU = {"default": GPU, "type": gpu_name, "help": "the GPU the method may use, or cpu (default: 0, or cpu when "
+              "CUDA_VISIBLE_DEVICES is empty); an app whose app.json says \"device\": \"cpu\" runs on the CPU"}
 
     p = commands.add_parser("datasets", help="List the datasets: task, test and development cases, licence, title.")
     p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets of this task")
@@ -162,7 +166,7 @@ def arguments() -> argparse.ArgumentParser:
 
     sampling = argparse.ArgumentParser(add_help=False)  # more development cases, or the cases to train on: get and build
     sampling.add_argument("--count", type=int, metavar="N",
-                          help="bring the development cases up to N on this machine (build: with --dev), the test cases left as they are")
+                          help="bring the development cases up to N on this machine, the test cases left as they are")
     sampling.add_argument("--train", action="store_true",
                           help="the cases a method may train on instead, into DATASET/train: neither test, development, held out nor in --avoid")
     sampling.add_argument("--avoid", type=existing, metavar="FILE",
@@ -208,7 +212,7 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("method", help="a KonfAI app, <repository>[@<revision>]:<App>[#<preset>], or identity")
     p.add_argument("dataset", **DATASET)
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
-    p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
+    p.add_argument("--gpu", **ON_GPU)
     p.add_argument("--machine", default=os.environ.get("FIDOPT_MACHINE") or socket.gethostname(),  # a reference machine sets its card's name
                    help="results/<machine>/ (default: $FIDOPT_MACHINE, else this computer's hostname)")
     p.add_argument("--timeout", type=float, default=3600, help="seconds a case may take (default: 3600)")
@@ -230,12 +234,16 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--dev", action="store_true",
                    help="the development cases instead, scored apart from the benchmark's rows, then their board")
 
+    setup = ("Make the environment the methods run in, apart from fidopt's (fidopt/runners/venv): torch, KonfAI and konfai-apps, "
+             "each method's own packages installed there on its first run. torch is the CPU build on a machine without an NVIDIA GPU.")
+    commands.add_parser("setup", help=setup, description=setup)
+
     p = commands.add_parser("check", help="Check a method: its licence, the training data it declares, its field convention on a synthetic pair, or its result on a case.")
     p.add_argument("method", help="a KonfAI app, <repository>[@<revision>]:<App>[#<preset>]")
     p.add_argument("--on", nargs=2, metavar=("DATASET", "CASE"),
                    help="on this case of the corpus: the real scorer under wrong readings of the field; a segmentation or "
                         "synthesis method is checked this way only")
-    p.add_argument("--gpu", default=GPU, help="the GPU the method may use, or 'cpu' (default: 0, or cpu when CUDA_VISIBLE_DEVICES is empty)")
+    p.add_argument("--gpu", **ON_GPU)
 
     p = commands.add_parser("table", help="Print the boards of these datasets from the results.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset that has results")
@@ -250,7 +258,8 @@ def arguments() -> argparse.ArgumentParser:
     p = commands.add_parser("publish", help="A maintainer: send this machine's rows to the results repositories on Hugging Face.")
     p.add_argument("--drop", action="store_true", help="remove the local files of the rows once the hub holds them")
 
-    p = commands.add_parser("site", help="Write the boards as a static site, from a clone of the repository (KonfAI Edge is not in the wheel); needs Node.js.")
+    p = commands.add_parser("site", help="Write the boards as a static site, from a clone of the repository (KonfAI Edge is not in the wheel): "
+                            "python -m fidopt site OUT there, then python -m http.server -d OUT; needs Node.js.")
     p.add_argument("out", type=Path, help="the folder to write index.html into")
 
     p = commands.add_parser("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus repository of each licence.")
@@ -273,6 +282,10 @@ def main() -> None:
     parser = parser.commands.choices[a.command]  # a command's error shows that command's usage
     if extra:
         parser.error(f"unrecognized arguments: {' '.join(extra)}")
+    if getattr(a, "gpu", "cpu") != "cpu":  # an app that says it runs on the CPU neither waits for a GPU nor sees one
+        from .run import described, method_info
+        if described(a.method) and method_info(a.method).get("device") == "cpu":
+            a.gpu = "cpu"
     if os.environ.get("FIDOPT_WORK"):  # the folder every command's scratch goes under
         Path(os.environ["FIDOPT_WORK"]).mkdir(parents=True, exist_ok=True)
     if a.command == "datasets":
@@ -318,6 +331,8 @@ def main() -> None:
             if a.case and (stray := sorted(set(a.case) - set(development_cases(a.dataset) if a.dev else info["cases"]))):
                 raise SystemExit(f"{', '.join(stray[:5])}: not {split} cases of {a.dataset}" + ("" if a.dev else " (--dev builds a development case)"))
             build(a.dataset, a.source, names, a.record, layout, split)
+            if "from" not in info:  # another dataset's cases: build said nothing was built
+                print(f"{a.dataset}: {len(info['cases'] if names is None else names)} {split} cases built in {root() / a.dataset / split}")
     elif a.command == "draw":
         from .corpus import descriptor, development, draw, writable
         info, pool = descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]
@@ -354,11 +369,15 @@ def main() -> None:
             from .corpus import warn_exposed
             warn_exposed(a.dataset)
         from .prompted import protocols
-        paths = [run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
-                     again=a.dev, protocol=protocol)  # a development run scores the method as it is now
-                 for protocol in protocols(a.method) or [None]]  # a prompted method's, one after the other (prompted.py)
-        for path in paths:  # every protocol runs before one that failed everywhere stops the command
-            failed_everywhere(path, a.method, cases)
+        stops = []
+        for protocol in protocols(a.method) or [None]:  # a prompted method's, one after the other (prompted.py)
+            try:  # a development run scores the method as it is now
+                run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
+                    again=a.dev, protocol=protocol)
+            except SystemExit as stop:  # one that failed everywhere does not keep the next protocol from running
+                stops.append(stop)
+        if stops:
+            raise stops[0]
         if a.dev:
             from . import tables
             tables.show(a.dataset, dev=True)
@@ -371,8 +390,7 @@ def main() -> None:
             from .corpus import warn_exposed
             warn_exposed(a.dataset)
         cases = on_development(a.dataset) if a.dev else None
-        failed_everywhere(run(a.name, a.dataset, cases, "cpu", "submitted", 0, a.fields, a.voxels,
-                              again=True), a.name, cases)  # the files may have changed since they were last scored
+        run(a.name, a.dataset, cases, "cpu", "submitted", 0, a.fields, a.voxels, again=True)  # the files may have changed
         if a.dev:
             from . import tables
             tables.show(a.dataset, dev=True)
@@ -394,8 +412,11 @@ def main() -> None:
         from .published import kept_apart
         if kept_apart():  # said, or a board without its published lines passes for the benchmark's
             print(f"FIDOPT_RESULTS is set: only the rows under {results()} are read, not the published ones", file=sys.stderr)
-        if a.track == "":
-            print(json.dumps(sorted(tracks())) if a.json else "\n".join(sorted(tracks())))
+        if a.track == "":  # each with its task, its datasets and its title: enough to choose one
+            listed = tracks()
+            print(json.dumps(sorted(listed)) if a.json else "\n".join(
+                f"{name}  {spec.get('task', 'registration')}, {len(spec['datasets'])} dataset{'s' * (len(spec['datasets']) > 1)}: {spec.get('title', '')}"
+                for name, spec in sorted(listed.items())))
             return
         if a.research and not a.track:  # a dataset's board is one: only a track's has a research form
             parser.error("--research goes with --track")
@@ -405,7 +426,8 @@ def main() -> None:
                 parser.error("--parity checks a Learn2Reg task's zero field against the organisers': none among these datasets")
             sys.exit(0 if all([tables.parity(d) for d in official]) else 1)
         if a.track and a.track not in tracks():
-            sys.exit(f"no track {a.track}: {', '.join(sorted(tracks()))}")
+            close = difflib.get_close_matches(a.track, tracks(), n=3)
+            parser.error(f"no track {a.track}: " + (f"did you mean {', '.join(close)}?" if close else "fidopt table --track lists them"))
         if a.json:
             from .site import finite
             boards = {name: [{"method": method, **line} for method, line in tables.track(name, a.research)]
@@ -436,6 +458,14 @@ def main() -> None:
             sys.exit(1)
         if not found:
             print("no correction open", file=sys.stderr)
+    elif a.command == "setup":
+        from .run import setup
+        setup()
     elif a.command == "check":
         from .check import check, check_on, trained_on
+        if a.on:
+            try:
+                dataset_name(a.on[0])
+            except argparse.ArgumentTypeError as error:
+                parser.error(f"argument --on: {error}")
         sys.exit(0 if all([trained_on(a.method), check_on(a.method, *a.on, a.gpu) if a.on else check(a.method, a.gpu)]) else 1)

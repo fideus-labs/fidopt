@@ -13,7 +13,7 @@ for --set), and runs it through konfai-apps, which fetches the app and installs 
         writes OUTDIR/SYN.nii.gz, the app's synthetic image on the image's grid, in the target modality's units.
 
 A mask goes to a segmentation or synthesis app when the dataset gives one and the app's app.json declares a second
-input. It runs in fidopt's Python (or FIDOPT_APP_PYTHON), with konfai-apps beside it, or the
+input. It runs in the Python of the apps (fidopt setup's, or FIDOPT_APP_PYTHON), with konfai-apps beside it, or the
 command FIDOPT_APP_RUNNER names (another runner of konfai-apps' interface, its arguments included: konfai-edge-apps,
 KonfAI Edge). FIDOPT_APPS names a local folder of apps, used for an app it holds. The GPU is the first
 CUDA_VISIBLE_DEVICES lists, or none.
@@ -57,7 +57,7 @@ def grid(path: str) -> tuple:
 def main(task: str, *arguments: str) -> None:
     runner = shlex.split(os.environ.get("FIDOPT_APP_RUNNER") or str(Path(sys.executable).parent / "konfai-apps"))
     if not shutil.which(runner[0]):
-        sys.exit(f"no konfai-apps at {runner[0]}: pip install fidopt installs it beside its Python")
+        sys.exit(f"no konfai-apps at {runner[0]}: run fidopt setup")
     if not (app := os.environ.get("FIDOPT_APP")):
         sys.exit("the app to run is FIDOPT_APP, which fidopt run sets")
     name = app.split(":", 1)[-1]

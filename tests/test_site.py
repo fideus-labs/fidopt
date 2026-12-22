@@ -412,6 +412,15 @@ def test_a_dataset_shows_its_challenges_own_leaderboards(drawn_data):
     assert "Phase &lt;one&gt;" not in site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"]
 
 
+def test_a_line_no_better_than_the_zero_field_is_shown_marked_and_not_ranked(drawn_data):
+    content = json.loads(drawn_data)
+    name = next(n for n, s in content["datasets"].items() if s["task"] == "registration" and len(s["cases"]) > 1)
+    content["datasets"][name].update(cases=content["datasets"][name]["cases"][:2], previews={},
+                                     board=[line("alpha", 2.0, 1, [1, 1]), {**line("shift", 9.5), "below_zero": True}, line("identity", 9.0)])
+    page = site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"]
+    assert "no better than no registration" in page
+
+
 def test_the_about_page_leaves_the_rules_to_the_documentation(drawn_data):
     """The about page says why the exchange exists, what it commits to and who keeps it: the rules in full are the
     documentation's, a link away, and the site's data does not carry them."""

@@ -149,8 +149,10 @@ def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = 
     is the reference, not a competitor: its perfect regularity would place it above methods that register. The source
     as given (``zero_ranked``, a synthesis) has no such edge: it is ranked, the floor a method has to beat. Not ranked
     either: a line that failed on every case, or that scores the zero field's main measure on every case (that same
-    zero field under a method's name); a line without the dataset's main measure (the first of ``MAIN`` some line
-    has); a segmentation line that writes fewer of the dataset's structures than another (``coverage``)."""
+    zero field under a method's name), or whose mean main measure does not beat the zero field's (``below_zero``, shown
+    marked: it would rank on the smoothness of a field that barely moves); a line without the dataset's main measure
+    (the first of ``MAIN`` some line has); a segmentation line that writes fewer of the dataset's structures than
+    another (``coverage``)."""
     complete = {}
     for key, value in sorted(lines.items(), key=lambda item: (-item[1].get("failed", 0), item[1].get("date", ""))):
         if value["cases"] == value["of"] and (zero_ranked or key[0] != "identity") and value.get("failed", 0) < value["of"]:
@@ -159,7 +161,12 @@ def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = 
     measure = next((m for m in MAIN if m not in unranked and any(m in v for v in lines.values())), None)
     # the zero field's values on a machine that has them: another's line may be all stale, shown empty
     zero = next((z for k, v in lines.items() if k[0] == "identity" and (z := v.get("_cases", {}).get(measure))), None)
-    complete = {k: v for k, v in complete.items() if (measure is None or measure in v)
+    floor = None if zero_ranked else next((v[measure] for k, v in lines.items() if k[0] == "identity" and v["cases"] == v["of"]
+                                           and measure in v), None)
+    for key, value in complete.items():  # the zero field is the reference: a line has to beat it to be ranked
+        if floor is not None and key[0] != "identity" and measure in value and METRICS[measure][1] * (value[measure] - floor) <= 0:
+            value["below_zero"] = True
+    complete = {k: v for k, v in complete.items() if (measure is None or measure in v) and not v.get("below_zero")
                 and (k[0] == "identity" or zero is None or v.get("_cases", {}).get(measure) != zero)}
     coverage = {k: v["coverage"][0] / v["coverage"][1] if "coverage" in v else 1.0 for k, v in complete.items()}
     complete = {k: v for k, v in complete.items() if coverage[k] == max(coverage.values(), default=1.0)}
@@ -226,8 +233,9 @@ def official(dataset: str, rows: dict[str, dict]) -> dict:
     for metric in ("DSC", "HD95", "TRE", "SDlogJ"):
         values = np.array([c[metric] for c in cases if metric in c], dtype=float)
         if len(values) and np.isfinite(values).any():
-            out[metric] = {"mean": float(values.mean()), "std": float(values.std(ddof=info["official"]["std_ddof"])),
-                           "30": float(np.quantile(values, 0.3))}
+            with np.errstate(invalid="ignore"):  # an emptied label's infinite HD95 makes the std undefined, as theirs
+                out[metric] = {"mean": float(values.mean()), "std": float(values.std(ddof=info["official"]["std_ddof"])),
+                               "30": float(np.quantile(values, 0.3))}
     return out
 
 
@@ -305,6 +313,9 @@ def show(dataset: str, dev: bool = False) -> None:
 
 def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     info = descriptor(dataset)
+    if not lines:  # a header with nothing under it says nothing
+        print(f"\n{dataset}: no {'development ' if dev else ''}rows yet: fidopt run <method> {dataset}{' --dev' if dev else ''}")
+        return
     columns = [m for m in METRICS if any(m in v for _, v in lines)]
     unit = info.get("unit", "mm")
     cases, checked = development_cases(dataset) if dev else info["cases"], dataset_file(dataset, "alignment/checked.json")
@@ -321,7 +332,7 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
           + "".join(f"{names[m]:>{width[m]}s}" for m in columns) + (f"{'folds %':>9s}" if folding else "") + f"{'seconds':>9s}{'RAM GB':>8s}{'GPU GB':>8s}")
     for (method, machine), v in lines:
         cells = "".join(f"{v[m]:{width[m]}.4f}" if m in v else f"{'':>{width[m]}s}" for m in columns)
-        rank = f"{v['rank']:6.1f}" if "rank" in v else f"{'':>6s}"
+        rank = f"{v['rank']:6.1f}" if "rank" in v else f"{'<zero' if v.get('below_zero') else '':>6s}"
         rank += "=" if v.get("tied") else " "  # not told apart from the line above
         folds = "" if not folding else f"{100 * v['folds']:9.3f}" if "folds" in v else f"{'':>9s}"
         seconds = f"{v['seconds']:9.0f}" if "seconds" in v else f"{'':>9s}"
@@ -332,6 +343,15 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
                                 else "no registration, the zero field, the reference and not ranked"))
     if any(v.get("tied") for _, v in lines):
         print("  =: not told apart from the line above")
+    if any(v.get("below_zero") for _, v in lines):
+        main = next(m for m in MAIN if m in columns)
+        print(f"  <zero: no better than identity on {METRICS[main][0].replace('mm', unit)}: shown, not ranked")
+    if any("rank" not in v and not v.get("below_zero") and m != "identity" for (m, _), v in lines):
+        print("  no rank: a case missing or every case failed, settings chosen for the task, or fewer structures than another line")
+    if any(machine == "submitted" for (_, machine), _ in lines):
+        print("  submitted: results computed elsewhere, scored by fidopt score")
+    if "sdlogj" in columns:
+        print("  SDlogJ: the spread of the log of the field's Jacobian, lower is smoother")
     if lines and task(info) == "synthesis" and not floored(dict(lines)):
         print(f"  nothing is ranked until identity, the source as given, has run on every case: fidopt run identity {dataset}"
               + (" --dev" if dev else ""))

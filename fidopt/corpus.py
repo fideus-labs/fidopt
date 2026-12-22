@@ -621,7 +621,7 @@ def present(dataset: str, names: list[str] | None = None) -> list[Case]:
     if absent := [c.name for c in found if not c.folder.is_dir()]:
         known = set(info["cases"]) | set(info.get("development", []))
         raise SystemExit(f"{', '.join(absent[:5])}{' …' if len(absent) > 5 else ''} not in {root() / dataset}: "
-                         + (f"{dataset} has no such case: its test cases are {_some(info['cases'])}, its development cases {_some(info.get('development', []))}" if set(absent) - known else
+                         + (f"{dataset} has no such case: its development cases are {_some(info.get('development', []))}, its test cases {_some(info['cases'])}" if set(absent) - known else
                             f"fidopt get {dataset} brings the development cases (run them with --dev)" if set(absent) <= set(info.get("development", [])) else
                             f"fidopt get {dataset} --test brings the test cases; fidopt verify {dataset} checks them"))
     return found

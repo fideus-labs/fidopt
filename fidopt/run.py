@@ -49,19 +49,42 @@ from .corpus import task as task_of  # run() names its task object `task`
 #: The Hugging Face repository of each task's apps, an app a folder (<App>/app.json); its apps.json names the apps of
 #: other repositories the task's benchmark runs too
 REPOSITORIES = {task: f"fideus-labs/fidopt-{task}" for task in ("registration", "segmentation", "synthesis")}
-#: The runners of the apps: app.py for the three tasks, serve.py for a prompted app's session
+#: The runners of the apps (app.py for the three tasks, serve.py for a prompted app's session), and the environment they
+#: run in (runners/venv, made by fidopt setup)
 RUNNER = Path(__file__).resolve().parent / "runners"
 
 
 def python() -> str:
-    """The Python the apps run in, with KonfAI and konfai-apps: FIDOPT_APP_PYTHON, or fidopt's own."""
-    return os.environ.get("FIDOPT_APP_PYTHON") or sys.executable
+    """The Python the apps run in, with KonfAI and konfai-apps: FIDOPT_APP_PYTHON, or fidopt setup's."""
+    return os.environ.get("FIDOPT_APP_PYTHON") or str(RUNNER / "venv" / "bin" / "python")
 
 
 def ready(arguments: list[str]) -> None:
     """Refuse a run whose Python is not there, before it starts."""
     if not shutil.which(arguments[0]):
-        raise SystemExit(f"no Python at {arguments[0]}: FIDOPT_APP_PYTHON names one that does not exist")
+        raise SystemExit(f"no Python of the apps at {arguments[0]}: run fidopt setup (or name one with FIDOPT_APP_PYTHON)")
+
+
+def setup() -> None:
+    """The environment of the apps (runners/venv), apart from fidopt's: konfai-apps installs an app's requirements
+    there on its first run, so an app's pins never change fidopt's own packages. torch at fidopt's version, from
+    PyTorch's CUDA 13 index on a machine with an NVIDIA GPU and its CPU one elsewhere (TORCH_INDEX names another), with
+    the torchvision built for it; KonfAI and konfai-apps at fidopt's versions."""
+    import venv
+    from importlib.metadata import version
+    home, torch = RUNNER / "venv", version("torch").split("+")[0]
+    index = os.environ.get("TORCH_INDEX") or f"https://download.pytorch.org/whl/{'cu130' if shutil.which('nvidia-smi') else 'cpu'}"
+    if home.is_symlink():  # a link to another environment: replaced, its target left as it is
+        home.unlink()
+    venv.create(home, clear=True, with_pip=True)
+    pip = [str(home / "bin" / "python"), "-m", "pip", "install"]
+    for said, arguments in ((f"1/2 torch {torch} from {index} into {home}", [f"torch=={torch}", "torchvision", "--index-url", index]),
+                            (f"2/2 KonfAI {version('konfai')} and konfai-apps {version('konfai-apps')}",
+                             [f"konfai[imaging,smp]=={version('konfai')}", f"konfai-apps=={version('konfai-apps')}"])):
+        print(said, flush=True)
+        if subprocess.run([*pip, *arguments]).returncode:
+            raise SystemExit(f"fidopt setup stopped: pip could not install {' '.join(arguments)}")
+    print("installed: check an app with 'fidopt check <repository>:<App>'")
 
 
 def split(method: str) -> tuple[str, str, str]:
@@ -168,7 +191,8 @@ def method_info(method: str) -> dict:
         return {"title": "No registration", "device": "cpu", "summary": "The zero field.", "dimensions": [2, 3], "rigid": True}
     if not (path := _manifest(method)):
         import difflib
-        near = difflib.get_close_matches(method, methods(), 5, 0.5)
+        app = method.rpartition(":")[2].lower()  # a bare app name (Demons) finds its repository's
+        near = [m for m in methods() if m.rpartition(":")[2].lower() == app] or difflib.get_close_matches(method, methods(), 5, 0.5)
         raise SystemExit(f"no method {method}: neither a published app nor one in FIDOPT_APPS ({os.environ.get('FIDOPT_APPS') or 'not set'})"
                          + (f"; did you mean {', '.join(near)}?" if near else ""))
     said, preset = json.loads(path.read_text()), split(method)[2]
@@ -361,10 +385,14 @@ def exclusive(gpu: str) -> None:
     memory). The wait is bounded: a GPU still taken after ``WAIT`` seconds stops the command."""
     if gpu == "cpu":
         return
-    end = time.monotonic() + WAIT
+    end, said = time.monotonic() + WAIT, False
     while others := _gpu_apps(gpu):
         if time.monotonic() > end:
             raise SystemExit(f"GPU {gpu} is used by process {', '.join(map(str, others))}: a run needs the GPU to itself")
+        if not said:
+            print(f"GPU {gpu} is used by process {', '.join(map(str, others))}: waiting for it, {WAIT // 60} min at most "
+                  "(--gpu cpu runs on the CPU)", flush=True)
+            said = True
         time.sleep(10)
 
 
@@ -631,7 +659,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     from another build of it (``built``) or another configuration (``configured``). The fields are computed (or, with
     ``source``, read from that folder) case by case and kept under $FIDOPT_WORK, then the dataset is evaluated in
     one run and the rows written; a run interrupted before that resumes from the fields it kept, and a failed case is
-    a row too. With FIDOPT_RESULT_IMAGES, a case whose result image is missing is run again and its row replaced: the
+    a row too, unless no case asked for has a result: then nothing is recorded, and the command stops. With FIDOPT_RESULT_IMAGES, a case whose result image is missing is run again and its row replaced: the
     image and the scores of a result then come from one run.
     With ``again``, every case asked for runs again, its row and what an interrupted run kept of it dropped: the method
     may have changed since. A prompted method runs under one ``protocol`` of its own (prompted.py), its rows in
@@ -668,6 +696,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     scratch = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir()))
     kept = scratch / "fidopt-runs" / work_folder(machine, method, published.named(dataset, protocol), configuration)
     pending = [case for case in wanted if case.name not in done]
+    if source and not any((source / f"{case.slug}.nii.gz").exists() for case in wanted):
+        raise SystemExit(f"no file of {dataset}'s cases in {source}: one <case>.nii.gz a case, {wanted[0].slug}.nii.gz say")
     if again:  # what an interrupted run kept of a case goes: the method may have changed since
         for case in pending:
             shutil.rmtree(kept / case.slug, ignore_errors=True)
@@ -705,6 +735,10 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
             log.replace(scratch / "fidopt-logs" / f"{slug(method)}__{dataset}__{case.slug}.log")
         (work / "cost.json").write_text(json.dumps({**cost, "_built": now[case.name], "_defined": defined}))
         costs[case.name] = cost
+        errors = [c.get("error") for c in costs.values()]
+        if again and not source and len(errors) == 3 and None not in errors and len(set(errors)) == 1:  # a setting, say
+            shutil.rmtree(kept, ignore_errors=True)
+            raise SystemExit(f"the same failure on the first three cases, stopped, nothing recorded: {errors[0]}")
     outputs = {case: kept / case.slug / task.output for case in pending if (kept / case.slug / task.output).exists()}
     scored, record = task.evaluate(dataset, outputs, gpu) if outputs else ({}, "")
     truth_version = truth.current(descriptor(dataset))  # the truth these rows are scored against (truth.py)
@@ -727,9 +761,14 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     carried = [r for r in rows if truth_version and r.get("truth") != truth_version and r.get("built") and r["built"] == now.get(r["case"])]
     for row in carried:
         row["truth"] = truth_version
-    if pending or carried:
+    # no result on any case asked for, with these settings: nothing is recorded, the rows it had are kept
+    mine = [r for r in rows if r["case"] in now and r.get("set") == configuration.get("set")]
+    failed = bool(pending) and all("error" in r for r in mine)
+    if (pending or carried) and not failed:
         path.write_text(json.dumps(rows, indent=1) + "\n")
-    if record:  # how the rows were scored: KonfAI's resolved Evaluation.yml of the latest run, beside them
+    if record and not failed:  # how the rows were scored: KonfAI's resolved Evaluation.yml of the latest run, beside them
         path.with_name(f"{path.stem}.evaluation.yml").write_text(record)
     shutil.rmtree(kept, ignore_errors=True)
+    if failed:
+        raise SystemExit(f"failed on every case, nothing recorded: {mine[0]['error']}")
     return path

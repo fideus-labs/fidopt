@@ -31,7 +31,7 @@ def _line(line: dict, known: dict, protocol: str | None = None) -> dict:
     return {"method": _method(line["method"], known), "run": line["method"], "protocol": protocol, "machine": line.get("machine"), "date": line.get("date"),
             "cases": line.get("cases"), "of": line.get("of"), "failed": line.get("failed"), "rank": line.get("rank"),
             "places": line.get("places"), "tied": bool(line.get("tied")), "tuned": line.get("tier", 1) > 1,
-            "licence": line.get("licence"), "scores": {k: line[k] for k in SCORES if line.get(k) is not None},
+            "below_zero": bool(line.get("below_zero")), "licence": line.get("licence"), "scores": {k: line[k] for k in SCORES if line.get(k) is not None},
             "intervals": {k: v for k, v in (line.get("ci") or {}).items() if v is not None},
             "cost": {k: line[k] for k in COST if line.get(k) is not None}, "notes": line.get("notes") or []}
 
@@ -166,6 +166,7 @@ SCHEMAS = {
         "places": {"type": ["array", "null"], "items": _int, "description": "The best and worst place it could hold, ties counted."},
         "tied": {**_bool, "description": "The test cannot tell it from the line above."},
         "tuned": {**_bool, "description": "Run with settings chosen for the task: shown, never ranked."},
+        "below_zero": {**_bool, "description": "A registration whose main measure does not beat the zero field's: shown, never ranked."},
         "licence": {"type": ["string", "null"], "description": "Why its licence is not an open one, when it is not."},
         "scores": {**_numbers, "description": "The mean of each measure: dice, sdice, hd95 (mm), tre (mm), rtre, sdlogj, folds (%), mae, psnr, ssim; "
                                                "for a prompted method, dice_first (from the first prompt), dice_auc and sdice_auc (over its corrections)."},

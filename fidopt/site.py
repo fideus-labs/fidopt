@@ -447,7 +447,8 @@ def headers(page: str) -> str:
 
 def build(out: Path) -> Path:
     if missing := [path for path in VENDOR if not path.startswith("npm/") and not (WEB / path).exists()]:  # said first, not after the scores are read
-        raise SystemExit(f"{WEB / missing[0]} is missing: fidopt site builds the site from a clone of the repository")
+        raise SystemExit(f"{WEB / missing[0]} is missing: the site is built from a clone of the repository, "
+                         "python -m fidopt site OUT in it (git clone https://github.com/fideus-labs/fidopt)")
     if not shutil.which("node"):
         raise SystemExit("fidopt site draws its pages with Node.js (21 or later): node is not on PATH")
     out.mkdir(parents=True, exist_ok=True)

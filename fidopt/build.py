@@ -852,6 +852,9 @@ def verify(dataset: str, dev: bool = False) -> bool:
     marks = json.loads(recorded.read_text()) if dev and recorded.exists() else {}
     split = "development" if dev else "test"
     found = checksums(dataset, descriptor(dataset)[key], split)
+    if expected and not found:  # none built here: one line, not one a missing file
+        print(f"{dataset}: no {split} case here: fidopt get {dataset}{'' if dev else ' --test'} brings them", flush=True)
+        return False
     wrong = sorted(k for k in expected.keys() | found.keys() if expected.get(k) != found.get(k))
     close = {k for k in wrong if k in expected and k in found and k in marks and within(marks[k], fingerprint(root() / dataset / split / k))}
     said = {k: "missing" if k not in found else "not in the checksums" if k not in expected

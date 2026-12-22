@@ -25,7 +25,7 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
 from . import evaluation, fields, prompted, store
-from .corpus import Case, method_licences, present, restricted_licence, slug, task
+from .corpus import Case, descriptor, method_licences, present, restricted_licence, slug, task
 from .run import command, method_info, ready, register, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
@@ -249,6 +249,9 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "") -> bool:
         print(f"{method} is not checked on {dataset}: {why}")
         return False
     case = present(dataset, [name])[0]
+    if case.folder.parent.name == "test":  # the check reads a convention; a setting chosen on a test case's score is not
+        print(f"{dataset}/{name} is a test case: read the verdict, never choose anything by its score "
+              f"(its development cases: {', '.join(descriptor(dataset).get('development', [])[:3]) or 'none'})")
     kind = task(method_info(method))
     licence(method)  # the licence first, as on a synthetic pair; a method shown apart is checked all the same
     if prompted.protocols(method):
