@@ -363,7 +363,7 @@ const pages = {
     return banner("", "Privacy", "What the site keeps of a visit: nothing but what a reader's own browser keeps, and what goes to Hugging Face.")
       + `<div class="wrap"><section class="two"><div><h2>What fidopt keeps</h2>
           <p>Nothing of a visit. The site sets no cookie and runs no analytics or advertising script. Its scripts, its libraries and its fonts are its own, served by fidopt.io: no other host learns of a visit by them.</p>
-          <p>What a reader chooses is kept in their own browser: the light or dark theme, the task last opened, and the favorite methods. Clearing the site's data in the browser forgets them.</p></div>
+          <p>What a reader chooses is kept in their own browser: the light or dark theme, the task last opened, and the favorite datasets. Clearing the site's data in the browser forgets them.</p></div>
         <div><h2>Hugging Face</h2>
           <p>The images a reader looks at are read from Hugging Face, which hosts the corpus and the results. A token of Hugging Face that a reader enters, or a sign-in with Hugging Face, is kept in their browser to read what that account may read and to send a correction; it goes to Hugging Face alone.</p>
           <p>A correction sent is a pull request on Hugging Face, under the reader's account, public as every pull request there.</p>
