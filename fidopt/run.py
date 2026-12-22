@@ -829,7 +829,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
             raise NothingRecorded(f"{'stopped' if refused else 'the same failure on the first three cases, stopped'}, nothing recorded: {errors[0]}")
     outputs = {case: kept / case.slug / task.output for case in pending if (kept / case.slug / task.output).exists()}
     if outputs:
-        print(f"scoring {len(outputs)} case{'s' * (len(outputs) > 1)}", flush=True)
+        print(f"scoring {method} on {len(outputs)} case{'s' * (len(outputs) > 1)}", flush=True)
     scored, record = task.evaluate(dataset, outputs, gpu) if outputs else ({}, "")
     truth_version = truth.current(descriptor(dataset))  # the truth these rows are scored against (truth.py)
     from .tables import covered, on_own  # not at the top: tables reads run's

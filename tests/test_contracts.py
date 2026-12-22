@@ -1261,15 +1261,16 @@ def test_the_ranking_is_the_mean_rank_over_the_shared_metrics():
 def test_a_synthesis_board_without_its_floor_ranks_nothing(monkeypatch):
     """The source as given is a synthesis's floor: without its line, a method far below it would pass for the best."""
     monkeypatch.setattr(tables, "descriptor", lambda dataset: {"task": "synthesis", "cases": ["a", "b"]})
-    monkeypatch.setattr(tables, "line", lambda dataset, method, rows, cases=None, protocol=None: {"cases": 2, "of": 2, "mae": rows})
-    lines = {("m", "x"): 900.0, ("n", "x"): 950.0}
+    whole = lambda dataset, method, rows, cases=None, protocol=None: {"cases": 2, "of": 2, "mae": rows["a"]["mae"]}  # noqa: E731
+    monkeypatch.setattr(tables, "line", whole)
+    lines = {("m", "x"): {"a": {"mae": 900.0}}, ("n", "x"): {"a": {"mae": 950.0}}}
     monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else dict(lines))
     monkeypatch.setattr(run, "refusal", lambda method, dataset: None)
     assert [k[0] for k, v in tables.board("S") if "rank" not in v] == ["m", "n"]
-    monkeypatch.setattr(tables, "line", lambda dataset, method, rows, cases=None, protocol=None: {"cases": 1 if method == "identity" else 2, "of": 2, "mae": rows})
-    lines[("identity", "none")] = 300.0
+    monkeypatch.setattr(tables, "line", lambda dataset, method, rows, cases=None, protocol=None: {**whole(dataset, method, rows), "cases": 1 if method == "identity" else 2})
+    lines[("identity", "none")] = {"a": {"mae": 300.0}}
     assert not any("rank" in v for _, v in tables.board("S"))  # a floor on one case of two is none
-    monkeypatch.setattr(tables, "line", lambda dataset, method, rows, cases=None, protocol=None: {"cases": 2, "of": 2, "mae": rows})
+    monkeypatch.setattr(tables, "line", whole)
     assert {k[0]: v.get("rank") for k, v in tables.board("S")} == {"identity": 1, "m": 2, "n": 3}
     # the development board, the same way
     monkeypatch.setattr(tables, "development_cases", lambda dataset: ["a", "b"])
@@ -1374,7 +1375,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
         "Good": good, "Bare": {"cases": ["c1"], "spdx": "CC-BY-4.0", "use": "open"},
         "Elsewhere": {"task": "segmentation", "from": {"dataset": "Good", "images": ["fixed"]}, "use": "non-commercial",
                       "title": "e", "anatomy": "lung", "modalities": ["ct"], "truth": {}, "origin": []},
-        "Twice": {**good, "tracks": {"lung": {"title": "Lung CT, another title"}}},
+        "Twice": {**good, "tracks": {"lung": {"title": "Lung CT, another title"}}}, "Closed": {**good, "spdx": "CC-BY-NC-4.0"},
         "OneWay": {**good, "tracks": {}, "shared_subjects": {"datasets": ["Good", "Unpublished"], "cases": {"x": "Good/c9", "y": "Unpublished/u1"}}}},
         {"whole": {"title": "w", "device": "cpu"}, "deviceless": {"title": "d", "device": "tpu"}, "unsaid": {"title": "u", "device": None}})
     usage = '"""\n    python prepare.py RAW OUT [CASE ...]\n    python prepare.py --pool OUT\n"""\n'
@@ -1392,6 +1393,9 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
         assert any("LICENSE.md" in p for p in lint.dataset("Good"))
     with mock.patch.object(lint, "descriptor", lambda name: {k: v for k, v in descriptor(name).items() if k != "credit"}):
         assert any("(credit)" in p for p in lint.dataset("Good"))  # an attribution licence asks to name the creators
+    assert not any("disagree" in p for p in lint.dataset("Good")) and any("disagree" in p for p in lint.dataset("Closed"))
+    with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "unofficial": True}):
+        assert not any("disagree" in p for p in lint.dataset("Good"))  # brought, not accepted yet: its licence is open all the same
     assert any("lacks" in p for p in lint.dataset("Bare")) and any("prepare.py" in p for p in lint.dataset("Bare"))
     with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "task": "synthesis"}):
         assert any("is a registration track" in p for p in lint.dataset("Twice"))  # a track without a task is a registration's
@@ -2323,5 +2327,11 @@ def test_only_an_app_keeps_settings_and_one_from_a_folder_its_digest(monkeypatch
     assert run.configured("identity") == {}
     given = run.configured("me/Apps:Reg")
     assert given["set"] == ["iterations=5"] and given["apps"]
+    monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["t"], "development": ["a"]})
+    monkeypatch.setattr(tables, "development_cases", lambda dataset: ["a"])
+    monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {
+        ("me/Apps:Reg iterations=5", "host"): {"a": {"case": "a", "dice": 0.5, **given}}, ("mine", "submitted"): {"a": {"case": "a", "dice": 0.4}}})
+    assert not any("changed" in line for _, line in tables.development_board("S"))
     (tmp_path / "Reg" / "app.json").write_text('{"changed": true}')
     assert run.configured("me/Apps:Reg")["apps"] != given["apps"]
+    assert [key[0] for key, line in tables.development_board("S") if "changed" in line] == ["me/Apps:Reg iterations=5"]  # the board says it

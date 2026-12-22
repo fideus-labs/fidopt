@@ -4,9 +4,8 @@ yours.
 
     fidopt corrections                   the open correction pull requests, one line each
 
-A pull request adds one folder, corrections/<dataset>/<case>/<id>/: correction.json (the dataset, the case,
-what is corrected, the reader's note and Hugging Face name, the files beside it) and the correction itself, the file the reader
-made in their own tool, sent as it is.
+A pull request adds one folder, corrections/<dataset>/<case>/<id>/: correction.json and the correction itself, the file
+or files the reader made in their own tool, sent as they are (docs/review.md, "What the pull request holds").
 
 A pull request is a reader's: what it holds is read as data and checked before it is used. That file is not the
 reference yet. Accepting a correction is merging its pull request on Hugging Face and versioning the new reference in

@@ -326,7 +326,8 @@ def _konfai(runs, outputs: dict[Case, Path], gpu: str, work: Path) -> tuple[dict
         for device in dict.fromkeys((tuple(device), ("--cpu", "1"))):  # a GPU another process filled does not cost the run
             config.write_text(asked)
             # an app a stage runs (a synthesis's geometry) takes its packages from this environment: nothing is installed
-            if not (code := subprocess.run([str(Path(sys.executable).with_name("konfai")), "EVALUATION", "-c", str(config), "-y", "-q",
+            if not (code := subprocess.run([str(Path(sys.executable).with_name("konfai")), "EVALUATION", "-c", str(config), "-y",
+                                            *([] if sys.stderr.isatty() else ["-q"]),  # a person at a terminal sees how far it is
                                             "--evaluations-dir", str(work / "Evaluations"), *device],
                                            env={**os.environ, "KONFAI_APPS_INSTALL_REQUIREMENTS": "0"}).returncode):
                 break

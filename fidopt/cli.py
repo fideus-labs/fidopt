@@ -74,17 +74,17 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
 
     from .build import build
     from .corpus import _FETCHED, descriptor, download, folder, keep, labels_step, root, standard_prepare
-    info = descriptor(dataset)
+    info, local = descriptor(dataset), folder(dataset).parent not in _FETCHED  # a local copy (FIDOPT_DATASETS)
     if "from" in info:  # its cases are another dataset's
         return get(info["from"]["dataset"], count, train, avoid, skip_shared, test)
     if test or not (count or train):
         split, wanted = ("test", info["cases"]) if test else ("development", info.get("development", []))
         held = download(dataset, split)
         if set(wanted) <= set(held):
-            print(f"{dataset}: {len(wanted)} {split} cases in {root() / dataset / split}, as the corpus repository keeps them, under "
+            print(f"{dataset}: {len(wanted)} {split} cases in {root() / dataset / split}, {'built here' if local else 'as the corpus repository keeps them'}, under "
                   f"{info.get('licence', info.get('spdx'))}")
             return
-        if test and (info.get("use") == "ask" or folder(dataset).parent not in _FETCHED):  # cases no repository sends
+        if test and (info.get("use") == "ask" or local):  # cases no repository sends
             raise SystemExit(f"{dataset}: " + ("its terms keep its cases off the corpus repository" if info.get("use") == "ask"
                              else f"a local copy ({folder(dataset).parent})") + f": its test cases are built here, "
                              f"fidopt build {dataset} --from OUT, OUT the folder its prepare.py writes")
@@ -303,9 +303,10 @@ def main() -> None:
             print(json.dumps(listed))
         if not listed:
             sys.exit(1)  # which repository could not be read is said above
-        w, ws = (max([0, *(len(d[k] or "") for d in listed)]) + 2 for k in ("name", "spdx"))
+        kind = lambda d: f"{d['anatomy'] or ''}, {' + '.join(dict.fromkeys(d['modalities'] or ()))}"
+        w, wk, ws = (max([0, *(len(said(d) or "") for d in listed)]) + 2 for said in (lambda d: d["name"], kind, lambda d: d["spdx"]))
         for d in [] if a.json else listed:
-            print(f"{d['name']:{w}s}{d['task']:14s}{d['cases']:>5d} test{d['development']:>4d} dev  {d['spdx'] or '':{ws}s}{d['title'] or ''}")
+            print(f"{d['name']:{w}s}{d['task']:14s}{kind(d):{wk}s}{d['cases']:>5d} test{d['development']:>4d} dev  {d['spdx'] or '':{ws}s}{d['title'] or ''}")
     elif a.command == "get":
         if a.test and (a.count or a.train):
             raise SystemExit("--test downloads the test cases as they are: it goes alone")

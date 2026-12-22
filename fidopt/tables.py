@@ -292,8 +292,13 @@ def development_board(dataset: str, protocol: str | None = None) -> list[tuple[t
     cases = development_cases(dataset)
     if not cases:  # an empty list would mean the test cases to load() and line()
         return []
-    lines = {key: line(dataset, key[0].split(" ")[0], rows, cases, protocol)  # the app behind a line of settings (run.settings)
-             for key, rows in load(dataset, cases, protocol).items()}
+    from .run import configured
+    lines = {}
+    for key, rows in load(dataset, cases, protocol).items():
+        app = key[0].split(" ")[0]  # the app behind a line of settings (run.settings)
+        lines[key] = line(dataset, app, rows, cases, protocol)
+        if key[1] != "submitted" and any(r.get("apps") != configured(app).get("apps") for r in rows.values()):  # its folder (FIDOPT_APPS) changed since
+            lines[key]["changed"] = True
     return ranked(lines, descriptor(dataset).get("unranked", ()), task(descriptor(dataset)) == "synthesis")
 
 
@@ -337,8 +342,13 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     if any(m == "identity" for (m, _), _ in lines):
         print("  identity: " + ("the source image as given, the floor a synthesis has to beat" if task(info) == "synthesis"
                                 else "no registration, the zero field, the reference and not ranked"))
+    if any("rank" in v for _, v in lines):
+        print("  rank: the mean of a method's ranks on each measure ranked; the site shows the places it gives")
     if any(v.get("tied") for _, v in lines):
         print("  =: not told apart from the line above")
+    for (method, _), v in lines:
+        if v.get("changed"):
+            print(f"  {method}: its app is not the one these rows are of: run it again")
     if any(v.get("below_zero") for _, v in lines):
         main = next(m for m in MAIN if m in columns and m not in info.get("unranked", ()))
         print(f"  <zero: no better than identity on {METRICS[main][0].replace('mm', unit)}: shown, not ranked")

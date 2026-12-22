@@ -67,7 +67,7 @@ def dataset(name: str) -> list[str]:
         found.append("its LICENSE.md is missing or not the one its descriptor writes (fidopt lint --fix)")
     if missing := ({"title", "anatomy", "modalities", "truth", "cases", "origin"} | ({"setting", "aligned"} if registration else set())) - info.keys():
         found.append(f"its descriptor lacks {', '.join(sorted(missing))}")
-    if not info.get("spdx") or corpus.admitted(name) != (info.get("use") == "open"):
+    if not info.get("spdx") or corpus.open_terms(info["spdx"]) != (info.get("use") == "open"):
         found.append("its spdx and its use disagree")
     if "from" not in info and re.search(r"(?i)\bBY\b", info.get("spdx", "")) and not info.get("credit"):
         found.append("its licence asks to credit the creators, and its descriptor names none (credit)")
