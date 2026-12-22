@@ -1379,7 +1379,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     fail. --fix writes the LICENSE.md its descriptor gives, and a licence changed makes it stale."""
     from fidopt import lint, published
     good = {"title": "t", "anatomy": "lung", "setting": "same patient", "modalities": ["ct", "ct"], "aligned": True, "origin": [],
-            "truth": {"labels": {"1": "lung"}}, "cases": ["c1", "c2"], "spdx": "CC-BY-4.0", "use": "open",
+            "truth": {"labels": {"1": "lung"}}, "cases": ["c1", "c2"], "spdx": "CC-BY-4.0", "use": "open", "access": "open",
             "tracks": {"lung": {"title": "Lung CT"}}, "credit": "A. Author et al., A lung set, Sci Data 2020"}
     hub(monkeypatch, tmp_path, {
         "Good": good, "Bare": {"cases": ["c1"], "spdx": "CC-BY-4.0", "use": "open"},
@@ -1406,7 +1406,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     assert not any("disagree" in p for p in lint.dataset("Good")) and any("disagree" in p for p in lint.dataset("Closed"))
     with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "unofficial": True}):
         assert not any("disagree" in p for p in lint.dataset("Good"))  # brought, not accepted yet: its licence is open all the same
-    assert any("lacks" in p for p in lint.dataset("Bare")) and any("prepare.py" in p for p in lint.dataset("Bare"))
+    assert any("lacks" in p and "access" in p for p in lint.dataset("Bare")) and not any("lacks" in p for p in lint.dataset("Elsewhere")) and any("prepare.py" in p for p in lint.dataset("Bare"))
     with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "task": "synthesis"}):
         assert any("is a registration track" in p for p in lint.dataset("Twice"))  # a track without a task is a registration's
     assert any("beside its source" in p for p in lint.dataset("Elsewhere"))

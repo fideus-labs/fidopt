@@ -65,7 +65,8 @@ def dataset(name: str) -> list[str]:
     registration = corpus.task(info) == "registration"
     if not file("LICENSE.md").exists() or file("LICENSE.md").read_text() != licence(name):
         found.append("its LICENSE.md is missing or not the one its descriptor writes (fidopt lint --fix)")
-    if missing := ({"title", "anatomy", "modalities", "truth", "cases", "origin"} | ({"setting", "aligned"} if registration else set())) - info.keys():
+    if missing := ({"title", "anatomy", "modalities", "truth", "cases", "origin"} | ({"setting", "aligned"} if registration else set())
+                   | (set() if "from" in info else {"access"})) - info.keys():
         found.append(f"its descriptor lacks {', '.join(sorted(missing))}")
     if not info.get("spdx") or corpus.open_terms(info["spdx"]) != (info.get("use") == "open"):
         found.append("its spdx and its use disagree")
