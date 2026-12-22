@@ -257,8 +257,8 @@ HD95 is the mean over the structures it produced: shown, never ranked, since a s
 would otherwise help the line. A failed case is an empty map.
 
 **A synthesis is scored inside the body.** The synthetic image against the real image of the target modality,
-where the dataset's mask (or the real image's body) is: the mean absolute error in the target's units, the PSNR and
-the SSIM at the descriptor's dynamic range, with KonfAI's criteria. How the real image was brought onto the source
+where the dataset's mask (or the real image's Otsu body) is: the mean absolute error in the target's units, the PSNR and
+the SSIM at the descriptor's dynamic range, with KonfAI's criteria, as SynthRAD scores them. How the real image was brought onto the source
 image's grid is the dataset's own: its transforms are kept beside its descriptor (`<name>/transforms/`). No image stands in
 for a failed case: the line is incomplete, shown and not ranked, until the case is produced. On every synthesis,
 `identity`, the source as given in its own units (of a source of several sequences, the first), is the floor a method
