@@ -800,7 +800,9 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     assert cards.count('<img src="../thumbs/me/Apps/Reg.webp"') == 2 and cards.count('class="scene none"') == 2
     page = (out / "method/me--Apps--Reg/index.html").read_text()  # the result, and the same in grey past the line: this app carries one picture
     assert page.count('<img src="../../thumbs/me/Apps/Reg.webp"') == 2 and 'class="scene' not in (out / "method/me--Apps--Seg/index.html").read_text()
-    assert "konfai-apps infer me/Apps:Reg <span>-i fixed.nii.gz</span> <span>-i moving.nii.gz</span> <span>-o out</span>" in page  # an option with its value
+    # a registration app through impact-reg-konfai, the others through konfai-apps; an option with its value
+    assert "pip install impact-reg-konfai\nimpact-reg-konfai register me/Apps:Reg <span>-f fixed.nii.gz</span> <span>-m moving.nii.gz</span> <span>-o out</span>" in page
+    assert "pip install konfai-apps\nkonfai-apps infer me/Apps:Seg <span>-i image.nii.gz</span>" in (out / "method/me--Apps--Seg/index.html").read_text()
     assert 'data-way="terminal"' in page and "data-script" not in page  # the choices are the app's: a plain page gives the command
     cards = json.loads(next(out.glob("data.*.json")).read_text())["known"]
     (tmp_path / "held" / "Reg" / "preview_input.webp").write_bytes(b"WEBP")  # what the result was made from, beside it
@@ -928,10 +930,10 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     assert '<h3><a href="#/method/me--Apps--Lungs">Lung mask</a></h3>' in cards and ">KonfAI port</span>" in cards
     lungs, prompted = pages["method/me--Apps--Lungs"], pages["method/me--Apps--Prompted"]  # a card's choices: the app as it is, and its presets
     assert "<h1>Lung mask</h1>" in lungs and 'data-config="me/Apps:Lungs#fast"' in lungs and ">Default</button>" in lungs
-    assert 'aria-label="Preset"' not in prompted and "konfai-apps infer me/Apps:Prompted#eye" in prompted  # its one preset, no choice
+    assert 'aria-label="Preset"' not in prompted and "impact-reg-konfai register me/Apps:Prompted#eye" in prompted  # its one preset, no choice
     assert pages["method/me--Apps--Nope"] == pages["missing"]
     assert value(json.dumps(content), '[appOf("me/Apps:Lungs#fast").command, title("me/Apps:Lungs#fast"), known("me/Apps@abc:Lungs#fast")]') == [
-        "konfai-apps infer me/Apps:Lungs#fast -i fixed.nii.gz -i moving.nii.gz -i fixed_mask.nii.gz -i moving_mask.nii.gz -o out --gpu 0",
+        "impact-reg-konfai register me/Apps:Lungs#fast -f fixed.nii.gz -m moving.nii.gz --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz -o out --gpu 0",
         "Lung mask · fast", "me--Apps--Lungs"]
 
 

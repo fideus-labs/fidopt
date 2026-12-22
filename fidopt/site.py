@@ -344,6 +344,8 @@ def listed(content: dict) -> list:
     ways to run a method, as index.html lists them where no script runs and llms.txt for agents."""
     run = [("konfai-apps", "https://pypi.org/project/konfai-apps/", "The command line that runs a method's KonfAI app: "
             "`pip install konfai-apps`, then the `konfai-apps infer` command on the method's page."),
+           ("impact-reg-konfai", "https://pypi.org/project/impact-reg-konfai/", "The command line that runs a registration "
+            "method's app: `pip install impact-reg-konfai`, then the `impact-reg-konfai register` command on the method's page."),
            ("fidopt", "https://pypi.org/project/fidopt/", "The benchmark's own command line: `pip install fidopt`, then "
             f"`fidopt score` to score your method on a dataset's development cases ({DOCS}evaluate.html).")]
     run += [(repo, f"https://huggingface.co/{repo}", "KonfAI apps of the methods here.") for repo in repositories(content["known"])]
@@ -374,7 +376,7 @@ USES = ["Which method to use for a registration, segmentation or synthesis probl
         "How well a published method does on a dataset, with every score's method version, machine and date, and what it "
         "is checked against.",
         "A test set for biomedical images: each dataset's licence, its source and who made its annotations.",
-        "How to run a method at the benchmark's settings: each method's page gives the `konfai-apps infer` command of its KonfAI app.",
+        "How to run a method at the benchmark's settings: each method's page gives the command of its KonfAI app.",
         "How a method of your own compares with the published ones: `pip install fidopt`, score it on a dataset's "
         f"development cases, then read the leaderboard ({DOCS}evaluate.html)."]
 HOW = (f"Every page is plain HTML, and Markdown for a request with `Accept: text/markdown` (or at `index.md` beside "

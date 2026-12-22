@@ -143,7 +143,7 @@ const inBrowser = (method, task, repo) => { const named = Object.values(METHODS[
       : `<konfai-inference id="edge-run" ref="${esc(method)}" hidden></konfai-inference><konfai-evaluation for="edge-run" hidden></konfai-evaluation>`)
     + `</div>`; };
 // An environment of its own: a system's Python refuses pip.
-const VENV = "python3 -m venv env && . env/bin/activate\npip install konfai-apps";
+const venv = pip => `python3 -m venv env && . env/bin/activate\npip install ${pip}`;
 const runBox = (name, config, way = "terminal", over = false) => {
   const configs = configurations(name), [, method] = configs.find(([, m]) => m === config) ?? configs[0];
   const info = about(name), app = appOf(method), [repo, folder] = app.ref.split(":"), n = rankedSets(name);
@@ -162,7 +162,7 @@ const runBox = (name, config, way = "terminal", over = false) => {
       : way === "slicer" ? door(`The KonfAI extension runs it in 3D Slicer, beside your images: install <b>PyTorch</b> and <b>KonfAI</b> from Slicer's Extensions Manager; in its panel, <b>+</b>, then <b>Add from Hugging Face…</b>, <code>${esc(repo)}</code> and <code>${esc(folder)}</code>.`,
         "https://github.com/vboussot/SlicerKonfAI#-quick-start", "How to install it")
       : way === "python" ? copyable(`# pip install konfai-apps\n${app.python}`)
-      : copyable(`${VENV}\n${app.command}`, esc(VENV) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")))
+      : copyable(`${venv(app.pip)}\n${app.command}`, esc(venv(app.pip)) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")))
     + `<p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`
     + (over ? `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Its results on ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>`
       : `<p class="small"><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>`)
