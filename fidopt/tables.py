@@ -61,8 +61,7 @@ def load(dataset: str, cases: list[str] | None = None, protocol: str | None = No
 
 def scored(dataset: str) -> bool:
     """Does the dataset have rows, published or this machine's?"""
-    return dataset in published.scored() or any(results().glob(f"*/*/{dataset}.json")) \
-        or any(results().glob(f"*/*/{dataset}.*.json"))
+    return dataset in published.scored() or any(results().glob(f"*/*/{dataset}.*json"))
 
 
 def reference(dataset: str, cases: list[str] | None = None) -> dict[str, dict]:
@@ -115,7 +114,10 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
     own = covered(method, dataset) if kind == "segmentation" and not protocol else None
     if own is not None:  # a method that writes part of the dataset's structures is scored on those, its coverage shown
         rows = {c: on_own(r, own) for c, r in rows.items()}
-        out["coverage"] = [len(own), len(set(descriptor(dataset)["truth"]["labels"].values()))]
+        named = set(descriptor(dataset)["truth"]["labels"].values())
+        out["coverage"] = [len(own), len(named)]
+        if own != named:
+            out["_own"] = sorted(own)
     out["date"] = max((r.get("date", "") for r in rows.values()), default="")
     left_out = {m for n in notes(method, dataset) for m in n.get("exclude", [])}
     left_out |= {"rtre"} if "tre" in left_out else set()
@@ -125,7 +127,7 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
             worst = max((v for c, v in by_case.items() if c not in failed and v is not None), default=None)
             by_case = {c: worst if c in failed else v for c, v in by_case.items()}
         values = [v for v in by_case.values() if v is not None]
-        if values and (metric != "rtre" or len(values) == out["cases"]):  # rows scored before rTRE existed have none
+        if values:
             out[metric] = float(np.mean(values))
             if len(values) > 1:  # the 95% t interval of the mean over the cases: its half-width
                 out.setdefault("ci", {})[metric] = float(stats.t.ppf(0.975, len(values) - 1) * np.std(values, ddof=1) / np.sqrt(len(values)))
@@ -152,8 +154,9 @@ def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = 
     either: a line that failed on every case, or that scores the zero field's main measure on every case (that same
     zero field under a method's name), or whose mean main measure does not beat the zero field's (``below_zero``, shown
     marked: it would rank on the smoothness of a field that barely moves); a line without the dataset's main measure
-    (the first of ``MAIN`` some line has); a segmentation line that writes fewer of the dataset's structures than
-    another (``coverage``). A synthesis without its floor on every case ranks nothing: a method far below it would look
+    (the first of ``MAIN`` some line has); a segmentation line that does not write the structures the board ranks: the
+    dataset's when a line writes them all, else the largest set some line writes (``_own``), the one most lines do.
+    A synthesis without its floor on every case ranks nothing: a method far below it would look
     like the best of the rest."""
     if zero_ranked and not floored(lines):
         return [(k, public(v)) for k, v in sorted(lines.items())]
@@ -173,8 +176,9 @@ def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = 
             value["below_zero"] = True
     complete = {k: v for k, v in complete.items() if (measure is None or measure in v) and not v.get("below_zero")
                 and (k[0] == "identity" or zero is None or v.get("_cases", {}).get(measure) != zero)}
-    coverage = {k: v["coverage"][0] / v["coverage"][1] if "coverage" in v else 1.0 for k, v in complete.items()}
-    complete = {k: v for k, v in complete.items() if coverage[k] == max(coverage.values(), default=1.0)}
+    wrote = {k: tuple(v.get("_own", ())) for k, v in complete.items()}  # (): every structure
+    most = () if () in wrote.values() else max(sorted(set(wrote.values())), key=lambda s: (len(s), list(wrote.values()).count(s)), default=())
+    complete = {k: v for k, v in complete.items() if wrote[k] == most}
     shared = [m for m in METRICS if m not in unranked and complete and all(m in v for v in complete.values())]
     for metric in shared:
         worse = np.array([-METRICS[metric][1] * complete[k][metric] for k in complete], dtype=float)
@@ -266,14 +270,12 @@ def board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, st
     was narrowed) are kept and left off the boards. A synthesis board without the source as given on every case ranks
     nothing (ranked). The board of a prompted method's ``protocol`` holds the lines of the methods given its prompts, never the others'."""
     from .run import applies, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
-    from .run import described as known
+    from .run import described  # is it an app, and not a field scored from elsewhere?
     lines = {key: line(dataset, key[0], rows, protocol=protocol) for key, rows in load(dataset, protocol=protocol).items()}
-    def described(method):  # not a field scored from elsewhere
-        return method == "identity" or known(method)
     lines = {key: value for key, value in lines.items()
-             if not described(key[0]) or applies(key[0], dataset)}
+             if (key[0] != "identity" and not described(key[0])) or applies(key[0], dataset)}
     def licensed(key, value):  # every line of a method whose licence is not open says which, ranked or not
-        why = restricted_licence(method_info(key[0])) if key[0] != "identity" and described(key[0]) else None
+        why = restricted_licence(method_info(key[0])) if described(key[0]) else None
         return {**value, "licence": why} if why else value
     tuned = {key: {**licensed(key, value), "tier": 2} for key, value in lines.items() if described(key[0]) and method_info(key[0]).get("tier", 1) > 1}
     rest = {k: licensed(k, v) for k, v in lines.items() if k not in tuned}
@@ -353,7 +355,7 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
         main = next(m for m in MAIN if m in columns and m not in info.get("unranked", ()))
         print(f"  <zero: no better than identity on {METRICS[main][0].replace('mm', unit)}: shown, not ranked")
     if any("rank" not in v and not v.get("below_zero") and m != "identity" for (m, _), v in lines):
-        print("  no rank: a case missing or every case failed, settings chosen for the task, or fewer structures than another line")
+        print("  no rank: a case missing or every case failed, settings chosen for the task, or not the structures of the lines ranked")
     if any(machine == "submitted" for (_, machine), _ in lines):
         print("  submitted: results computed elsewhere, scored by fidopt score")
     if "seg_dice" in columns:

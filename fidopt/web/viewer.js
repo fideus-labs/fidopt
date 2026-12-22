@@ -48,7 +48,6 @@ const VOXELS = 2 ** 24, SIDE = 512, STAGES = [[0, 0], [2 ** 21, 256], [VOXELS, S
 const live = {zarr: null, pyramids: new Map(), stores: new Map(), fields: new Map()};
 const hfToken = () => { try { return localStorage.getItem("fidopt-hf-token") || ""; } catch { return ""; } };
 const hfRead = address => fetch(address, {headers: hfToken() ? {Authorization: `Bearer ${hfToken()}`} : {}});  // without a token, as anyone
-const OLDER = /older format/;
 // What is read once a visit, by its key; a read that failed is forgotten, so that the next one tries again.
 const once = (cache, key, read) => { if (!cache.has(key)) cache.set(key, read().catch(error => { cache.delete(key); throw error; })); return cache.get(key); };
 const absent = error => /NotFound/.test(error.name + error._tag);  // zarrita's word for a file that is not there
@@ -90,7 +89,7 @@ function caseFiles(dataset, pair) {
                        : {base: `${root}${from.target}.ome.zarr`, moving: `${root}${from.source}.ome.zarr`};
   }
   const root = `${dataset}/test/${pair}/`;
-  if (task === "segmentation") return {base: `${root}image.ome.zarr`, labels_fixed: `${root}truth/labels.ome.zarr`};
+  if (task === "segmentation") return {base: `${root}image.ome.zarr`, labels_fixed: `${root}truth/labels.ome.zarr`, ignore: set.ignore && `${root}truth/ignore.ome.zarr`};
   if (task === "synthesis") return {base: `${root}truth/target.ome.zarr`, moving: `${root}image.ome.zarr`};
   return {base: `${root}fixed.ome.zarr`, moving: `${root}moving.ome.zarr`, labels_fixed: `${root}truth/fixed_labels.ome.zarr`,
           labels_moving: `${root}truth/moving_labels.ome.zarr`, points_fixed: `${root}truth/fixed_landmarks.csv`,
@@ -108,7 +107,6 @@ function pyramid(base, path) {
     let group;
     try { group = await z.open.v3(root.resolve(path), {kind: "group"}); } catch (error) { if (absent(error)) return null; throw error; }
     const ms = group.attrs.ome.multiscales[0];
-    if (!ms.coordinateSystems) throw new Error("this image is kept in an older format, to be written again");
     const axes = ms.coordinateSystems[0].axes.map(a => a.name), spatial = axes.map(a => a !== "c" && a !== "t");
     const first = await z.open.v3(root.resolve(`${path}/${ms.datasets[0].path}`), {kind: "array"});
     const scale = d => steps(d).scale, s0 = scale(ms.datasets[0]);
@@ -327,26 +325,28 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
   const stored = !before && stem && set.task !== "registration" ? `${stem}${set.task === "segmentation" ? "labels" : "image"}.ome.zarr` : null;
   const fieldPath = !before && stem && set.task === "registration" && files.moving ? `${stem}field.ome.zarr` : null;
   const sides = on ? (before ? ["fixed", "moving"] : ["fixed"]) : [];
-  let older = false;  // the result's image is in a format no longer read: the case shows without it
   if (!stage) [[hf.corpus, files.base, channels], [hf.corpus, files.moving, channels], [hf.corpus, on && files.labels_fixed],
     [hf.corpus, on && files.labels_moving], [hf.results, stored, channels]].forEach(([from, path, ch]) => path && readStore(from, path, ch).catch(() => {}));  // a failure shows when its stage reads it
-  const [base, moving, fixedLabels, movingLabels, result, field, ...csvs] = await Promise.all([
+  const [base, moving, fixedLabels, movingLabels, result, ignored, field, ...csvs] = await Promise.all([
     read(hf.corpus, files.base, channels), read(hf.corpus, files.moving, channels),
     on ? read(hf.corpus, files.labels_fixed) : null, on ? read(hf.corpus, files.labels_moving) : null,
-    stored ? read(hf.results, stored, channels).catch(error => { if (!OLDER.test(error)) throw error; older = true; return null; }) : null, fieldPath ? readField(hf.results, fieldPath, row) : null,
+    stored ? read(hf.results, stored, channels) : null, stored && on ? read(hf.corpus, files.ignore) : null, fieldPath ? readField(hf.results, fieldPath, row) : null,
     ...sides.map(side => files[`points_${side}`] ? hfRead(hf.corpus + files[`points_${side}`]).then(reply => reply.ok ? reply.text() : null) : null)]);
   if (!base) return null;
   const levels = [base, moving, fixedLabels, movingLabels, result].map(image => image?.level ?? "").join();
   if (levels === drawn) return {same: true, levels};
-  const out = {base: niftiUrl(base, "base.nii"), over: null, labels: [], points: [], result: !before, older, levels,
+  const out = {base: niftiUrl(base, "base.nii"), over: null, labels: [], points: [], result: !before, levels,
                refine: [base, moving, fixedLabels, movingLabels, result].some(image => image?.refinable)};
-  if (fixedLabels) out.labels.push(["fixed", niftiUrl(await onGrid(base, fixedLabels, true), "labels_fixed.nii")]);
+  // beside a result, both maps as they are scored: without the region the dataset leaves out (evaluation.stage_segmentation)
+  const region = ignored && (await onGrid(base, ignored, true)).data;
+  const scored = image => region ? {...image, data: image.data.map((v, i) => region[i] ? 0 : v)} : image;
+  if (fixedLabels) out.labels.push(["fixed", niftiUrl(scored(await onGrid(base, fixedLabels, true)), "labels_fixed.nii")]);
   if (before) {
     if (moving) out.over = niftiUrl(moving, "moving.nii");
     if (movingLabels) out.labels.push(["moving", niftiUrl(await onGrid(base, movingLabels, true), "labels_moving.nii")]);  // compared voxel by voxel with the fixed one's
   } else if (set.task !== "registration") {  // a segmentation's map or a synthetic image, stored as the row left it
     out.result = !!result && result.row?.date === row.date;
-    if (out.result && set.task === "segmentation" && on) out.labels.push(["moving", niftiUrl(await onGrid(base, result, true), "labels_result.nii")]);
+    if (out.result && set.task === "segmentation" && on) out.labels.push(["moving", niftiUrl(scored(await onGrid(base, result, true)), "labels_result.nii")]);
     if (out.result && set.task === "synthesis") out.over = niftiUrl(result, "result.nii");
   } else if (moving) {  // the moving image and its labels through the method's field, on the fixed image's grid
     out.result = !!field;
@@ -360,6 +360,7 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
     const grid = side === "fixed" ? base : moving;
     if (csvs[k] && grid) out.points.push([side, niftiUrl(balls(csvs[k], grid), `points_${side}.nii`)]);
   });
+  out.region = !!region;
   out.has = {labels: !!(files.labels_fixed && (fixedLabels || !on)), points: !!files.points_fixed};
   return out;
 }
@@ -424,12 +425,8 @@ async function show() {
   pick("look-forget").hidden = !hfToken();
   pick("look-correct").href = `#/dataset/${dataset}/truth/${slug(pair)}`;
   history.replaceState(null, "", viewLink(dataset, pair, wanted));
-  return showLive(dataset, pair, wanted, words, turn);
-}
-
-// The case read live from Hugging Face, and a method's field from fidopt-results when that row has one.
-async function showLive(dataset, pair, wanted, words, turn) {
-  const set = SETS[dataset], before = wanted === "identity", on = pick("look-truth").checked;
+  // the case read live from Hugging Face, and a method's field from fidopt-results when that row has one
+  const before = wanted === "identity", on = pick("look-truth").checked;
   pick("look-note").hidden = false;
   pick("look-note").textContent = "Reading the case from Hugging Face...";
   clearView();
@@ -445,7 +442,7 @@ async function showLive(dataset, pair, wanted, words, turn) {
       pick("look-blending").hidden = !volumes.over;
       pick("look-shown").textContent = !volumes.over ? "" : shownBefore ? words.before : words.after(wanted);
       pick("look-note").hidden = !refining && (before || volumes.result);
-      pick("look-note").textContent = !before && !volumes.result ? `${volumes.older ? "This result's image is kept in an older format, to be written again" : "No result image is stored for this case"}: this is the case alone.`
+      pick("look-note").textContent = !before && !volumes.result ? "No image of this result was kept: what you see is the case and its ground truth."
         : refining ? "A coarser view; the full resolution is on its way." : "";
       await draw(set, volumes, words, wanted, before, volumes.has.labels || volumes.has.points, turn, stage > 0);
       if (!refining || turn !== look.shown) return;
@@ -488,6 +485,10 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
   look.labels = nv.volumes.slice(first, first + labels.length);
   look.labels.forEach(volume => { volume.values = volume.img.slice(); });
   look.words = labels.length > 1 ? [words.truth, before ? words.other : words.carried(method)] : [words.truth];
+  // what Dice does not count, so no difference either: a structure of one side alone (a registration's), or one the method never writes
+  const [ours, theirs] = look.labels.map(volume => new Set(volume.values)), written = !before && lineIn(look.dataset, method)?.structures, named = set.truth.labels ?? {};
+  look.uncounted = !theirs ? new Set() : new Set(set.task === "registration" ? [...ours.symmetricDifference(theirs)] : written ? [...ours.difference(theirs)].filter(k => k && !(named[k] in written)) : []);
+  look.region = volumes.region;
   const present = [...new Set(look.labels.flatMap(volume => [...new Set(volume.values)]))].filter(Boolean).sort((a, b) => a - b);
   const names = typeof set.truth.labels === "object" ? set.truth.labels : {};
   const choice = pick("look-structure"), keep = choice.value;
@@ -511,7 +512,7 @@ function windowed() {
 const scattered = v => 1 + (v * 97) % 255;  // a label's place in the colours, far from its neighbours'
 // The label maps on screen. One structure: the first map's alone in green, the second's alone in magenta, white where they agree.
 // All of them: each structure in its own colour, the second map's when there are two (a method's, not the ground truth's).
-// The differences: the voxels where the two maps disagree (what Dice counts against a method).
+// The differences: the voxels where the two maps disagree, of the structures Dice counts.
 function structure() {
   const choice = pick("look-structure"), k = choice.value, [a, b] = look.labels || [], [first, second] = look.words || [];
   if (!a) return;
@@ -520,7 +521,8 @@ function structure() {
     Object.assign(volume, {colormap, cal_min: 0.5, cal_max: top, opacity});
   };
   if (k === "differences") {
-    set(a, i => a.values[i] !== b.values[i] ? 1 : 0, COLOURS.moving[0], 1, 0.6);
+    const counted = v => look.uncounted.has(v) ? 0 : v;
+    set(a, i => counted(a.values[i]) !== counted(b.values[i]) ? 1 : 0, COLOURS.moving[0], 1, 0.6);
     set(b, () => 0, COLOURS.moving[0], 1, 0);
   } else if (k !== "all") {
     set(a, i => (a.values[i] === Number(k)) + 2 * (b?.values[i] === Number(k)), "compared", 3, 0.5);
@@ -533,9 +535,11 @@ function structure() {
   look.nv.updateGLVolume();
   const lut = look.nv.colormap("nih"), tint = v => { const at = 4 * Math.round((scattered(v) - 0.5) / 255.5 * 255); return `rgb(${lut.slice(at, at + 3).join(" ")})`; };
   const named = [...choice.options].filter(o => o.value > 0);
-  pick("look-mode").innerHTML = k === "differences" ? "In magenta, the voxels where the two label maps disagree."
+  const uncounted = [...look.uncounted].map(v => esc((SETS[look.dataset].truth.labels?.[v] ?? `structure ${v}`).replaceAll("_", " ")));
+  pick("look-mode").innerHTML = (look.region ? "The region this dataset does not score is left out. " : "")
+    + (k === "differences" ? "In magenta, the voxels where the two label maps disagree." + (uncounted.length ? ` Not counted, one side having none: ${series(uncounted)}.` : "")
     : k !== "all" ? `Structure ${esc(choice.selectedOptions[0].text)}: ${b ? `white where both have it, green only ${first}, magenta only ${esc(second)}` : `in green, from ${first}`}.`
-    : `Each structure in its own colour, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${named.map(o => `<span><i style="background:${tint(Number(o.value))}"></i>${esc(o.text)}</span>`).join(" ")}`}`;
+    : `Each structure in its own colour, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${named.map(o => `<span><i style="background:${tint(Number(o.value))}"></i>${esc(o.text)}</span>`).join(" ")}`}`);
 }
 
 function openViewer(dataset, pair, method = "identity") {
@@ -546,6 +550,7 @@ function openViewer(dataset, pair, method = "identity") {
     pick("look-dataset").innerHTML = ORDER.map(d => `<option value="${esc(d)}">${esc(SETS[d].title)}</option>`).join("");
   pick("look-dataset").value = dataset;
   const about = `${set.anatomy} ${set.title}`.toLowerCase();  // the CT window a dataset opens in, that of its picture (thumbs.py)
+  if (changed) pick("look-blend").value = set.task === "synthesis" ? 1 : 0.5;  // a synthetic image alone; two images to align, half and half
   if (changed) pick("look-window").value = /\b(ears?|labyrinth|temporal bone|tooth|teeth|dental|implants?)\b/.test(about) ? "-400,1600" : /\b(lungs?|thorax|chest)\b/.test(about) ? "-1000,250" : "-175,275";
   const methods = [...new Set(set.board.map(l => l.method))].filter(m => m !== "identity")
     .concat(Object.entries(set.prompted ?? {}).flatMap(([protocol, lines]) => [...new Set(lines.map(l => `${l.method}~${protocol}`))]));

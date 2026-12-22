@@ -51,6 +51,9 @@ const GRADE = {expert: "by experts", "semi-automatic": "by a program, verified b
 const KIND = {labels: "contours", landmarks: "landmarks", target: "target image"};
 const grades = dataset => Object.entries(SETS[dataset].truth.quality || {}).map(([kind, grade]) =>
   `<span class="gt ${esc(grade)}" title="${esc(SETS[dataset].truth[kind + "_about"] ?? (what => typeof what === "object" ? Object.values(what).join(", ") : what)(SETS[dataset].truth[kind]))}">${KIND[kind] ?? esc(kind)} ${GRADE[grade] ?? esc(grade)}</span>`).join(" ");
+// What a dataset's results are checked against, in its provider's words.
+const checkedAgainst = d => { const {truth} = SETS[d];
+  return `<p class="small"><b>Checked against</b> ${grades(d)} ${esc([truth.labels_about ?? (typeof truth.labels === "string" ? truth.labels : ""), truth.landmarks, truth.target].filter(Boolean).join(" · "))}</p>`; };
 
 // The task a reader is in: chosen with the same tabs on the leaderboards, the datasets and the methods, and kept from
 // one of these sections to the next, and from one visit to the next. None: every task.
@@ -91,12 +94,11 @@ const taskTabs = (task, link = t => `#/${t}`, count, every = "") => `<nav class=
     `<a href="${esc(link(t))}"${t === task ? ` aria-current="page"` : ""}>${text}<small>${count(t)}</small></a>`).join("")}</nav>`;
 
 // The corpus by one of its facets: a bar a value, or one stacked bar; every part opens the datasets it counts.
-const TONES = 8;
 const bars = facet => { const rows = tally(facet), top = rows[0]?.n || 1; return `<div class="bars">${rows.map(o =>
   `<a href="${browseLink({[facet]: o.value})}"><span>${esc(o.text)}</span><i><u style="width:${(100 * o.n / top).toFixed(1)}%"></u></i><b>${o.n}</b></a>`).join("")}</div>`; };
 const stack = facet => { const rows = tally(facet), sum = rows.reduce((n, o) => n + o.n, 0); return `<div class="stack"><div>${rows.map((o, i) =>
-  `<a class="t${i % TONES}" style="flex:${o.n}" href="${browseLink({[facet]: o.value})}" title="${esc(o.text)}: ${o.n}"></a>`).join("")}</div>`
-  + `<ul>${rows.map((o, i) => `<li><i class="t${i % TONES}"></i><a href="${browseLink({[facet]: o.value})}">${esc(o.text)}</a> <b>${o.n}</b> <small>${Math.round(100 * o.n / sum)}%</small></li>`).join("")}</ul></div>`; };
+  `<a class="t${i}" style="flex:${o.n}" href="${browseLink({[facet]: o.value})}" title="${esc(o.text)}: ${o.n}"></a>`).join("")}</div>`
+  + `<ul>${rows.map((o, i) => `<li><i class="t${i}"></i><a href="${browseLink({[facet]: o.value})}">${esc(o.text)}</a> <b>${o.n}</b> <small>${Math.round(100 * o.n / sum)}%</small></li>`).join("")}</ul></div>`; };
 
 // A dataset as a card: the first test case's middle slice, what it is, who made its ground truth.
 const picture = dataset => D.thumbs.includes(dataset)
@@ -181,4 +183,4 @@ const sections = content => `<div class="wrap"><div class="rows">${content}</div
 const fold = (summary, body) => `<details class="more"><summary>${summary}</summary><div class="read">${body}</div></details>`;
 // A note box, folded: unfolded, it would push the results down.
 const notesBox = notes => !notes.length ? ""
-  : `<details class="notes"><summary>Read before comparing (${notes.length})</summary><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>`;
+  : `<details class="notes"><summary><span>Read before comparing (${notes.length}) <small>${esc(notes.map(n => n.split(".")[0]).filter(topic => topic.length < 30).join(" · "))}</small></span></summary><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>`;

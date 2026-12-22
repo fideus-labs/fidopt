@@ -13,17 +13,12 @@ function notesOf(name) {
   return notes;
 }
 
-// The leaderboards worth showing first: those that rank three methods or more, those of volumes ahead of those of
-// 2D images, as most of the corpus is volumes, then the ones over the most datasets; then by the methods ranked.
-const wide = track => entered(TRACKS[track].datasets).length;
-const volume = d => (SETS[d].dimension ?? 3) === 3, volumes = track => entered(TRACKS[track].datasets).every(volume);
-const foremost = (a, b) => (rankedOn(b) >= 3) - (rankedOn(a) >= 3) || volumes(b) - volumes(a) || wide(b) - wide(a) || rankedOn(b) - rankedOn(a);
-
 // The challenges the home page's window shows in turn (app.js): those of the main leaderboards that rank three methods
 // or more, a registration of volumes first, the most contested ahead.
 const apartOf = d => !!trackOf(d) && isApart(trackOf(d));
 // Datasets to rank together: those ranked apart never mix with the others.
 const unmixed = list => list.every(apartOf) ? list : list.filter(d => !apartOf(d));
+const volume = d => (SETS[d].dimension ?? 3) === 3;
 const featured = () => Object.keys(TASKS).flatMap(t => matching(t, {})).filter(d => ranked(d).length >= 3 && !apartOf(d))
   .sort((a, b) => (SETS[b].task === "registration") - (SETS[a].task === "registration") || volume(b) - volume(a) || ranked(b).length - ranked(a).length);
 // The app against its authors' code (app.json's against_authors): how many times faster, lighter in RAM and in VRAM,
@@ -45,12 +40,15 @@ const trainedOn = m => [["", m], ...Object.entries(m.presets ?? {}).filter(([, v
   .filter(([title, {trained_on}]) => trained_on || (!title && !Object.values(m.presets ?? {}).some(v => v.trained_on)))
   .map(([title, {trained_on}]) => (title ? `${esc(title)}: ` : "") + (!trained_on ? "not declared" : !trained_on.length ? "no test case of the corpus, as declared"
     : `saw ${trained_on.map(d => SETS[d] ? setLink(d) : esc(d)).join(", ")}: never run there`)).join("<br>");
+// The start the benchmark gives a pair not delivered aligned (PROTOCOL.md, "Alignment").
+const START = {"image-centres": "start: the images' centres together", "elastix-translation": "start: a translation, by the benchmark",
+               ...Object.fromEntries(["", "-centred", "-oriented"].map(how => [`elastix-rigid${how}`, "start: a rigid alignment, by the benchmark"]))};
 const boardName = d => `fidopt · ${SETS[d].title} · ${RESEARCH ? "research" : "official"} board`;
 
 // A task, for the home page: what it asks, what the corpus holds of it in a sentence, three of its problems by name,
 // and the way to its leaderboards.
 const taskCard = task => { const sets = Object.keys(SETS).filter(d => SETS[d].task === task), tracks = tracksOf(task);
-  const named = tracks.filter(rankedOn).sort(foremost).slice(0, 3);
+  const named = tracks.filter(rankedOn).sort((a, b) => rankedOn(b) - rankedOn(a)).slice(0, 3);
   return `<article><h3>${TASKS[task]}</h3><p>${esc(ASKS[task])}</p>`
     + `<p class="holds"><b>${sets.length}</b> datasets and <b>${casesOf(sets).toLocaleString("en")}</b> test ${NOUN[task]}s. Each dataset has its own leaderboard, and <b>${tracks.length}</b> kinds of problem rank theirs together.</p>`
     + (named.length ? `<p class="small">For example: ${named.map(t => `<a href="${esc(trackLink(t))}">${esc(TRACKS[t].title)}</a>`).join(", ")}.</p>` : "")
@@ -66,16 +64,15 @@ const TOGETHER = 40;  // the most datasets ranked together from a gallery: a ran
 // WORD+WORD), none of either for the whole gallery.
 const galleryLink = (task, values, words = []) => { const v = Object.keys(FACETS).map((_, i) => values[i] || "all");
   return v.every(x => x === "all") && !words.length ? `#/${task}` : `#/${task}/filter/${v.join("+")}${words.length ? `/${words.join("+")}` : ""}`; };
-// The words of a search by name, as an address keeps them; the datasets whose name holds every one.
-// The words searched, from the address: letters, digits, "_", "." and "-" only, so that nothing typed there reaches a link
-// or the page as markup.
+// The words of a search by name, as the address keeps them: letters, digits, "_", "." and "-" only, so that nothing typed
+// there reaches a link or the page as markup; the datasets whose name holds every one.
 const typed = text => String(text ?? "").toLowerCase().split(/[^\p{L}\p{N}_.-]+/u).filter(Boolean);
 const narrowed = (datasets, words) => datasets.filter(d => words.every(w => `${d} ${SETS[d].title}`.toLowerCase().includes(w)));
 // The challenges a gallery shows: those its filter keeps (held by the search's box) whose name holds every word typed.
 const shownBy = input => narrowed(input.dataset.list.split("+").filter(Boolean), typed(input.value));
 // How many challenges a gallery shows, the way to tick them all, and the link that ranks them together where a filter
 // leaves a few.
-const shownLine = (task, list, filtered) => `<div class="shown" id="shown"><p><b>${list.length}</b> challenge${list.length === 1 ? "" : "s"} shown</p>`
+const shownLine = (task, list, filtered, on = list.filter(d => ranked(d).length).length) => `<div class="shown" id="shown"><p><b>${list.length}</b> challenge${list.length === 1 ? "" : "s"} shown${on < list.length ? `, <b>${on}</b> with a method ranked` : ""}</p>`
   + `<button class="link" type="button" id="select-shown" data-script>Select all shown</button>`
   + (filtered && unmixed(list).length >= 2 && list.length <= TOGETHER ? `<a class="btn" href="#/${task}/together/${esc(unmixed(list).join("+"))}">Rank ${list.length > unmixed(list).length ? unmixed(list).length + " of them" : `these ${list.length} datasets`} together</a>` : "") + `</div>`;
 // The bar of the challenges ticked (PICKED), fixed at the bottom of the screen while there is one: how many, the way to
@@ -174,7 +171,7 @@ const pages = {
     const count = n => n.toLocaleString("en");
     // a dozen first cases across the corpus: a chosen few, then one of each kind of image and task in turn
     const tiles = SHOWCASE.filter(d => SETS[d] && D.thumbs.includes(d));
-    const kinds = Object.values(Object.groupBy(ORDER.filter(d => D.thumbs.includes(d) && !tiles.includes(d)), d => FAMILY[SETS[d].modalities[0]] + SETS[d].task));
+    const kinds = Object.values(Object.groupBy(ORDER.filter(d => D.thumbs.includes(d) && !tiles.includes(d)), d => family(SETS[d].modalities[0]) + SETS[d].task));
     for (let turn = 0; tiles.length < 12 && kinds.some(kind => kind[turn]); turn++) tiles.push(...kinds.map(kind => kind[turn]).filter(Boolean));
     tiles.length = Math.min(tiles.length, 12);
     // the window under the title: a challenge's leaderboard, the first of those featured, beside a dozen of the
@@ -246,11 +243,11 @@ const pages = {
     if (!set) return pages.missing();
     enter(set.task);
     const track = trackOf(name), reg = set.task === "registration";
-    const measures = Object.keys(METRIC).filter(k => set.board.some(l => l[k] != null));
+    const main = mainMetric(name), measures = Object.keys(METRIC).filter(k => set.board.some(l => l[k] != null)).sort((a, b) => (b === main) - (a === main));  // the main one first
     const head = banner(track ? `<a href="${esc(trackLink(track))}">${esc(TRACKS[track].title)}</a>` : `<a href="#/${set.task}">${TASKS[set.task]}</a>`, esc(set.title), esc(set.description),
       `<div class="chips"><span><b>${set.cases.length}</b> test ${NOUN[set.task]}s</span><span>${esc(set.anatomy)}</span>${set.setting ? `<span>${esc(set.setting)}</span>` : ""}<span>${modalities(set)}</span>`
       + (set.dimension === 2 ? `<span>2D, distances in ${esc(set.unit ?? "mm")}</span>` : "")
-      + (reg ? `<span>${set.registration === "rigid" ? "rigid registration, from the provider's poses" : set.aligned ? "delivered aligned" : "aligned once by the benchmark"}</span>` : "") + apart(name) + `</div>`
+      + (reg ? `<span>${set.registration === "rigid" ? "rigid registration, from the provider's poses" : set.aligned ? "delivered aligned" : START[set.alignment] ?? "aligned once by the benchmark"}</span>` : "") + apart(name) + `</div>`
       + `<div class="actions"><a class="btn"${viewAttrs(name)}>Look at the images</a></div>${thumb(name)}`, star(name));
     // its leaderboard, how it is ordered and who leads above every number of its results; then case by case (a click
     // opens the viewer on that result), then what the data is
@@ -260,8 +257,7 @@ const pages = {
       return `<section id="data"><h2>About the data</h2><div class="about">${D.thumbs.includes(name) ? `<a class="shot"${viewAttrs(name)}><img src="thumbs/${esc(name)}.webp" alt="The first test case of ${esc(set.title)}"><div><b>The first test case</b><span>Click to look at every case.</span></div></a>` : ""}
         ${facts([[`Test ${NOUN[set.task]}s`, esc(set.split)], ["Source", links(set.origin)], ["Licence", esc(set.licence ?? set.access ?? "")]])}</div>${dev}</section>`;
     };
-    return head + sections(`${notesBox(notesOf(name))}<section><h2>Leaderboard${onBoard()}</h2>${lines.length ? orderedBy(name) + answer(lines, name) : ""}
-          <div id="results" style="display:flex;flex-direction:column;gap:12px">${resultsTable(name)}</div></section>${set.prompted ? `<section><h2>From prompts</h2>${promptedTables(name)}</section>` : ""}<div id="challenge" data-set="${esc(name)}">${challengeTables(name)}</div>
+    return head + sections(`${notesBox(notesOf(name))}<section><h2>Leaderboard</h2>${checkedAgainst(name)}${datasetBoard(name)}</section>${set.prompted ? `<section><h2>From prompts</h2>${promptedTables(name)}</section>` : ""}<div id="challenge" data-set="${esc(name)}">${challengeTables(name)}</div>
         <section id="cases"><div class="head"><h2>${reg ? "Pair by pair" : "Case by case"}</h2><div class="controls"><label>Measure <select id="pair-metric">${measures.map(k => `<option value="${k}">${esc(label(k, name))}</option>`).join("")}</select></label></div></div>
           <div id="pairs">${measures.length ? pairTable(name, measures[0]) : ""}</div>
           <p class="small"><b>Click a score to look at its ${NOUN[set.task]}</b>, with the result where its image is kept.</p>${structureTable(name)}</section>
@@ -297,34 +293,32 @@ const pages = {
     // its standing on each challenge, the best place first: the place it holds there (or could, where it is tied), among how
     // many, and its score on the dataset's main measure
     const standing = lines.map(([d, l]) => [d, l, ranked(d)]).sort((a, b) => (place(a[2], a[1]) ?? Infinity) - (place(b[2], b[1]) ?? Infinity));
-    const row = ([d, l, ranks]) => { const key = mainMetric(d); return `<tr class="${l.rank == null ? "off" : ""}"><td class="name">${setLink(d)}${l.cases < l.of ? tag(`${l.cases}/${noun(d, l.of)}`, "warn") : ""}</td>`
-      + (several ? `<td>${esc(l.method.split("#")[1] ?? "Default")}</td>` : "")
+    // a line's row: its dataset (and preset), then these cells, then what failed and the time
+    const lineRow = (d, l, cells) => `<tr class="${l.rank == null ? "off" : ""}"><td class="name">${setLink(d)}${l.cases < l.of ? tag(`${l.cases}/${noun(d, l.of)}`, "warn") : ""}</td>`
+      + `${several ? `<td>${esc(l.method.split("#")[1] ?? "Default")}</td>` : ""}${cells}<td class="n">${l.failed ? tag(l.failed, "bad") : "0"}</td><td class="n">${num(l.seconds, 0)}</td></tr>`;
+    const lineHead = cells => `<thead><tr><th>Dataset</th>${several ? `<th>${esc(several)}</th>` : ""}${cells}<th class="n">Failed</th><th class="n">Time s</th></tr></thead>`;
+    const row = ([d, l, ranks]) => { const key = mainMetric(d); return lineRow(d, l, ""
       + `<td class="c">${heldPlace(ranks, l)}</td><td class="n">${l.rank == null ? `not ranked<small class="ci">${esc(why(d, l))}</small>` : `of ${ranks.length}`}</td>`
       + `<td class="n">${shown(key, l[key])}</td><td class="small">${esc(label(key, d))} ${arrow(METRIC[key].better)}</td>`
-      + (reg ? `<td class="n">${change(d, key, l[key])}</td><td class="n">${num(l.sdlogj, 3)}</td>` : "")
-      + `<td class="n">${l.failed ? tag(l.failed, "bad") : "0"}</td><td class="n">${num(l.seconds, 0)}</td></tr>`; };
+      + (reg ? `<td class="n">${change(d, key, l[key])}</td><td class="n">${num(l.sdlogj, 3)}</td>` : "")); };
     // its lines on the boards of the prompted protocols: its place on each, among the lines ranked there
     const prompted = Object.keys(SETS).flatMap(d => Object.entries(SETS[d].prompted ?? {}).flatMap(([p, board]) =>
       board.filter(l => known(l.method) === name).map(l => [d, p, l, board])));
-    const promptedRow = ([d, p, l, board]) => `<tr class="${l.rank == null ? "off" : ""}"><td class="name">${setLink(d)}${l.cases < l.of ? tag(`${l.cases}/${noun(d, l.of)}`, "warn") : ""}</td>`
-      + (several ? `<td>${esc(l.method.split("#")[1] ?? "Default")}</td>` : "")
-      + `<td>${esc(PROMPTS[p] ?? p)}</td><td class="c">${pos(place(board, l))}</td><td class="n">${l.rank == null ? "not ranked yet" : `of ${board.filter(b => b.rank != null).length}`}</td>`
-      + ["dice_auc", "dice_first", "dice"].map(k => `<td class="n">${shown(k, l[k])}</td>`).join("")
-      + `<td class="n">${l.failed ? tag(l.failed, "bad") : "0"}</td><td class="n">${num(l.seconds, 0)}</td></tr>`;
-    const fromPrompts = prompted.length ? `<section><h2>From prompts <span class="dim">Its place on each protocol's board.</span></h2>${scroll(`<thead><tr><th>Dataset</th>${several ? `<th>${esc(several)}</th>` : ""}<th>Prompt</th><th class="c">Place</th><th class="n">Ranked</th>`
-      + ["dice_auc", "dice_first", "dice"].map(k => `<th class="n">${esc(label(k))} ${arrow(METRIC[k].better)}</th>`).join("")
-      + `<th class="n">Failed</th><th class="n">Time s</th></tr></thead><tbody>${prompted.map(promptedRow).join("")}</tbody>`)}</section>` : "";
+    const promptedRow = ([d, p, l, board]) => lineRow(d, l, `<td>${esc(PROMPTS[p] ?? p)}</td><td class="c">${pos(place(board, l))}</td><td class="n">${l.rank == null ? "not ranked yet" : `of ${board.filter(b => b.rank != null).length}`}</td>`
+      + ["dice_auc", "dice_first", "dice"].map(k => `<td class="n">${shown(k, l[k])}</td>`).join(""));
+    const fromPrompts = prompted.length ? `<section><h2>From prompts <span class="dim">Its place on each protocol's board.</span></h2>${scroll(lineHead(`<th>Prompt</th><th class="c">Place</th><th class="n">Ranked</th>`
+      + ["dice_auc", "dice_first", "dice"].map(k => `<th class="n">${esc(label(k))} ${arrow(METRIC[k].better)}</th>`).join("")) + `<tbody>${prompted.map(promptedRow).join("")}</tbody>`)}</section>` : "";
     return banner(`<a href="#/methods">Methods</a>`, esc(called), esc(m.summary),
         `<div class="chips">${m.by === "FidLab" ? `<span>by <b>${madeIn(appAt(name)) ? `<a href="#/contribute/fidlab/${esc(madeIn(appAt(name)).experiment)}">FidLab</a>` : "FidLab"}</b></span>` : ""}<span>${esc(TASKS[task])}</span><span>${esc(m.device.toUpperCase())}</span>${how ? `<span>${esc(how)}</span>` : ""}<span>version <b>${esc(m.version)}</b></span>`
         + `<span>${esc([m.anatomy?.join(", "), m.modalities?.join(", ").toUpperCase()].filter(Boolean).join(" · ") || "any region, any kind of image")}</span><span>licence <b>${esc(m.licence)}</b></span></div>`
         + `<div class="actions"><a class="btn primary" href="${esc(appOf(appAt(name)).url)}" rel="noopener">Get the app</a>${web(m.source) ? `<a class="btn" href="${esc(m.source)}" rel="noopener">Source</a>` : ""}</div>`)
       + `<div class="wrap">
       ${runBox(name)}
-      ${standing.length || !prompted.length ? `<section><h2>On each dataset <span class="dim">Its place and its score. A range is a tie.</span></h2>${standing.length ? scroll(`<thead><tr><th>Dataset</th>${several ? `<th>${esc(several)}</th>` : ""}<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`
-        + `<th>Measure</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}<th class="n">Failed</th><th class="n">Time s</th></tr></thead><tbody>${standing.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>` : ""}
+      ${standing.length || !prompted.length ? `<section><h2>On each dataset <span class="dim">Its place and its score. A range is a tie.</span></h2>${standing.length ? scroll(lineHead(`<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`
+        + `<th>Measure</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}`) + `<tbody>${standing.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>` : ""}
       ${fromPrompts}
       ${facts([["Source", links([m.source])], ["Reference", esc(m.paper)], ["Training data", trainedOn(m)], ["Against the authors' code", portGain(m)],
-        ["Licence", `${esc(m.licence)}${m.open ? "" : ` ${tag("not an open licence", "warn")}`}`], ["Use", "Research software: not a medical device, not for care."]])}</div>`;
+        ["Licence", `${esc(m.licence)}${m.open ? "" : ` ${tag(m.marked === m.licence ? "not an open licence" : m.marked, "warn")}`}`], ["Use", "Research software: not a medical device, not for care."]])}</div>`;
   },
 
   about() {
@@ -341,13 +335,12 @@ const pages = {
           "<b>Everything in the open.</b> Every number names its method version, its machine and its date. Failures, results worse than doing nothing and ties the test cannot break are shown as they are."])}
           <p>The rules are public and versioned: <a href="${DOCS("protocol")}" rel="noopener">read them in full</a>, or <a href="#/contribute">bring a method</a>.</p></div></section>
       <section class="two"><div><h2>Who keeps it</h2>
-          <p>The benchmark is developed by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>.</p>
+          <p>The benchmark is developed by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>. Some of the methods ranked are their own (IMPACT-Reg, ImpactSynth, IMPACTSeg): run and scored as every other.</p>
           <p>The code is released under the Apache 2.0 licence; each dataset and each method keeps its own, named on its page. fidopt stands on the work of the teams who released them.</p>
           <p><b>A preview.</b> The datasets and the results are still being consolidated: a number can change until the paper that describes the benchmark, with which the code's repository opens. This is fidopt ${esc(D.version)}, generated on ${esc(D.generated)}.</p>
           <p><b>To cite it</b>, until that paper: “fidopt, https://fidopt.io, version ${esc(D.version)}, ${esc(D.generated)}”, with the authors of the dataset and of the methods you name; their pages say who.</p></div>
         <div><h2>Get in touch</h2>
-          <p>Spotted a problem? <a href="${LINKS.code}/issues" rel="noopener">Open an issue</a>: every number can be traced back, so every number can be questioned.</p>
-          <p>Wrote one of these methods? Its page links to the app that runs it. If it differs from how you would run it, tell us: we want every baseline at its best.</p></div></section></div>`;
+          <p>A number that looks wrong, or a method you wrote that you would run otherwise: <a href="#/contact">tell us</a>.</p></div></section></div>`;
   },
 
   contact() {

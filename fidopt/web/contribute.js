@@ -1,10 +1,7 @@
 // Contributing: the page for it, FidLab's published experiments, and a dataset's ground truth with its corrections.
-//   #/contribute                     the ways in, how what is brought becomes ranked, FidLab
+//   #/contribute                     the ways in, how what is brought becomes ranked, FidLab, where the details are
 //   #/dataset/NAME/truth[/CASE]      the ground truth's versions, and a correction of a case as a pull request on the
 //                                    corpus on Hugging Face
-// The one page for contributing (#/contribute): the ways in; how what is brought becomes ranked; FidLab; where the
-// details are. A method or a dataset comes as a pull request on Hugging Face: a method on its task's apps repository, a
-// dataset on the corpus repository of its licence; the documentation says how to open one.
 const DOCS = (page, part = "") => `${LINKS.docs}${page}.html${part && `#${part}`}`;
 const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, giving what its authors' code gives: a pull request on the apps repository of its task on Hugging Face, with its licence and its paper. See first how it does on the development cases, on your machine: nothing is sent.",
     `<div class="actions"><a class="btn primary" href="${DOCS("add-method")}" rel="noopener">How to bring a method</a><a class="btn" href="${DOCS("evaluate")}" rel="noopener">Evaluate it first</a></div>`],
@@ -24,9 +21,8 @@ function audits() {
 const WALLS = ["a protocol frozen before any result", "a noise floor its gains must clear", "independent reviews", "a sandbox without the ground truth",
   "a person at the gates", "the hidden test cases, read once"];
 pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(part) : banner("", "Contribute", "Bring a method or a dataset, or audit the ground truth that results are checked against: under the same rules for everyone.")
-  + `<div class="wrap contribute"><section><div class="ways">${WAYS.map(([title, what, go]) =>
-      `<div><h3>${title}</h3><p>${what}</p>${go}</div>`).join("")}</div>
-      <p class="small"><a href="#/contribute/details">What to send</a> with a method or a dataset, and how it is scored.</p></section>
+  + `<div class="wrap contribute"><section><div class="tasks">${WAYS.map(([title, what, go]) =>
+      `<article><h3>${title}</h3><p>${what}</p>${go}</article>`).join("")}</div></section>
     <section><h2>From a pull request to the leaderboards <span class="dim">Everything is decided on Hugging Face, by who maintains the repository.</span></h2><div class="steps">
         <div><b>1 · Brought</b><h3>The pull request is open</h3><p>Nothing runs yet. The maintainers read what was brought: the licence of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
         <div><b>2 · Checked</b><h3>Read, then run</h3><p>A method is checked to run as every method is, without network and without the annotations. A dataset is built and shown tagged unofficial, on the research board only.</p></div>
@@ -37,11 +33,7 @@ pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(pa
         <p>FidLab is an agentic research lab: an agent develops, tunes and reproduces methods under walls it cannot cross. fidopt judges its methods like any other: a pull request adds one, and fidopt runs it on the same test cases and ranks it by the same rules.</p></div>
       <div><h3>The walls</h3>${list(WALLS.map(w => w[0].toUpperCase() + w.slice(1) + "."))}</div></div>
       <h3>What it published</h3>${experimentsTable()}</section>
-    <section id="details"><h2>The details <span class="dim">In the documentation.</span></h2>${list([
-      `<a href="${DOCS("add-method")}" rel="noopener">Add a method</a>: the KonfAI app, what its <code>app.json</code> says, the checks before a run.`,
-      `<a href="${DOCS("add-dataset")}" rel="noopener">Add a dataset</a>: the descriptor, the licence, the test cases.`,
-      `<a href="${DOCS("review")}" rel="noopener">Correct a reference</a>: what a correction holds, and how it is accepted.`,
-      `<a href="${DOCS("protocol")}" rel="noopener">The protocol</a> and <a href="${DOCS("results-format")}" rel="noopener">the results' format</a>.`])}</section></div>`;
+    <p class="small">In the documentation: <a href="${DOCS("review")}" rel="noopener">what a correction holds</a>, <a href="${DOCS("protocol")}" rel="noopener">the protocol</a> and <a href="${DOCS("results-format")}" rel="noopener">the results' format</a>.</p></div>`;
 // FidLab's published experiments (site.py reads them at the latest revision of FidLab's repositories): a table on
 // #/contribute, and a page for each, #/contribute/fidlab/NAME. Each answer in a word, with what the word means.
 const LEVERS = {tune: "the settings of an existing method, chosen on the development cases", develop: "a method made on the development cases",
@@ -124,10 +116,8 @@ const slug = name => name.replaceAll("/", "__");  // a case's name in an address
 // A dataset's ground truth, at the bottom of its page (#/dataset/NAME/truth[/CASE]): its versions and the one the
 // leaderboard ranks, a correction to send, and the corrections proposed.
 function truthSection(name, part) {
-  const {truth} = SETS[name];
-  const what = [truth.labels_about ?? (typeof truth.labels === "string" ? truth.labels : ""), truth.landmarks, truth.target].filter(Boolean).join(" ");
-  return `<section id="truth"><h2>The ground truth <span class="dim">What results are checked against, its versions, and where it may be wrong.</span></h2>`
-    + `<p>${grades(name)} ${esc(what)}</p>${versionsOf(name)}`
+  return `<section id="truth"><h2>The ground truth <span class="dim">Its versions, and where it may be wrong.</span></h2>`
+    + versionsOf(name)
     + `<h3>Correct a case <span class="dim">Say where it is wrong and send the corrected file.</span></h3><div id="correcting">${correcting(name, part)}</div>`
     + `<h3>Corrections proposed <span class="dim">Pull requests on the corpus on Hugging Face: open, accepted, or not accepted.</span></h3><div id="corrections" data-dataset="${esc(name)}"><p class="small">The interactive view reads them from Hugging Face.</p></div></section>`;
 }
@@ -262,7 +252,7 @@ const packaged = name => plainName(name) === "correction.json" ? "corrected.json
 // The corrections on the corpus, both its repositories: their pull requests that add a correction.json under corrections/, each with what that
 // file says and who opened it, read from Hugging Face (with the signed-in reader's token when there is one), the latest
 // first. Null when they cannot be read.
-const STATES = {open: ["open", "warn", "Its pull request waits for the maintainers' review"], draft: ["open", "warn", "Its pull request waits for the maintainers' review"],
+const STATES = {open: ["open", "warn", "Its pull request waits for the maintainers' review"],
                 merged: ["accepted", "good", "Its pull request is merged: the corpus makes a new version of the ground truth"], closed: ["not accepted", "bad", "Its pull request was closed without merging, and says why"]};
 // The files a diff adds, each with its added lines: {path: text}.
 const added = diff => Object.fromEntries(String(diff).split(/^diff --git /m).slice(1).flatMap(part => { const path = part.match(/^\+\+\+ b\/(.+)$/m)?.[1];
@@ -298,7 +288,7 @@ function corrections() {
 }
 const correctionsTable = list => !list ? `<p class="small">The corrections cannot be read just now: they are pull requests on the corpus on Hugging Face${D.hf_client && !hfSigned() ? ": sign in with Hugging Face to read them" : ""}.</p>`
   : !list.length ? `<p class="small">No correction proposed here yet.</p>`
-  : scroll(`<thead><tr><th>Case</th><th>Status</th><th>What</th><th>Why</th><th>By</th></tr></thead><tbody>${list.map(c => { const [word, tone, means] = STATES[c.status] ?? [c.status, "", ""];
+  : scroll(`<thead><tr><th>Case</th><th>Status</th><th>What</th><th>Why</th><th>By</th></tr></thead><tbody>${list.map(c => { const [word, tone, means] = STATES[c.status === "draft" ? "open" : c.status] ?? [c.status, "", ""];
       return `<tr><td>${esc(c.case ?? c.slug)}</td>`
         + `<td>${tag(word, tone, means)} <a class="quiet" href="${esc(c.url)}" rel="noopener" aria-label="Pull request #${esc(c.pr)} on Hugging Face">#${esc(c.pr)}</a></td>`
         + `<td>${esc(c.what ?? "")}</td><td class="small wide">${esc(c.note)}</td><td>${esc(c.by)}</td></tr>`; }).join("")}</tbody>`);
@@ -323,6 +313,7 @@ function correcting(dataset, part, note = "") {
     ? `<a class="chip" href="${esc(HF(dataset).corpus + files[key])}?download=true">${file}.csv</a>` : `<button class="chip" type="button" data-save="${file}">${file}.nii.gz</button>`);
   const same = Object.keys(SETS).filter(d => d !== dataset && (SETS[d].task === "synthesis") === (set.task === "synthesis") && (d === source || SETS[d].from?.dataset === source) && SETS[d].from?.labels === set.from?.labels
     && (SETS[d].from?.images ?? ["fixed", "moving"]).some(side => (set.from?.images ?? ["fixed", "moving"]).includes(side)));  // the datasets on the same files
+  // what the form says is wrong joins it when the link is followed (app.js)
   const wrong = new URLSearchParams({title: `${dataset}, case ${name}: the ground truth is wrong`,
     description: `Case: https://fidopt.io/#/dataset/${dataset}/truth/${slug(name)}\n\nWhat is wrong, and where:\n`});
   return chooser + `<form class="form-card" id="correction" data-dataset="${esc(dataset)}" data-case="${esc(name)}">
@@ -336,7 +327,7 @@ function correcting(dataset, part, note = "") {
       <div class="small" id="correction-check" role="status"></div>
       ${sendArea(dataset)}
       <div class="small" id="correction-state" role="status"></div>
-      <p class="small">No corrected file? <a href="${HUB}/datasets/${corpusOf(dataset)}/discussions/new?${esc(wrong)}" target="_blank" rel="noopener">Say what is wrong in a discussion</a> on the corpus.</p></form>`;
+      <p class="small">No corrected file? <a id="correction-say" href="${HUB}/datasets/${corpusOf(dataset)}/discussions/new?${esc(wrong)}" target="_blank" rel="noopener">Say what is wrong in a discussion</a> on the corpus.</p></form>`;
 }
 
 // A file made here handed to the reader's downloads.

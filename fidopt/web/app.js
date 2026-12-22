@@ -1,9 +1,11 @@
 // The router: the address after "#/" names a page and what it shows; a page is drawn again only when that changes.
 //   #/TASK[/TRACK|/filter/CHOICE[/WORDS]|/together/D1+D2+…]   #/dataset/NAME[/pairs|/data|/truth[/CASE]]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about   ...
+const HOME = document.title;
 let drawn = "", from = null;  // `from`: the last page drawn that was not a dataset's, the section a dataset's page lights
 async function route() {
   const [path, board] = decodeURIComponent(location.hash).split("?");
-  if (board === "research" || board === "official") RESEARCH = board === "research";  // otherwise the board stays
+  if (board === "research" || board === "official") RESEARCH = board === "research";  // otherwise the board stays, and the address says so
+  else if (RESEARCH && !path.includes("/view/")) history.replaceState(null, "", `${path || "#/"}?research`);
   const [kind = "", name, part, pair, method] = path.replace(/^#\/?/, "").split("/");
   const page = !kind ? "home" : pages[kind] ? kind : "missing", viewing = part === "view";
   const key = [page, name, viewing ? "" : part, viewing ? "" : pair, RESEARCH].join("/");
@@ -18,6 +20,7 @@ async function route() {
     pick("nav").classList.remove("open");
     pick("menu").setAttribute("aria-expanded", "false");
     window.scrollTo(0, 0);
+    document.title = page === "home" ? HOME : `${pick("page").querySelector("h1").firstChild.textContent} · fidopt`;
     if (name === "filter") toShown();
     afterDraw(page, name, part, pair);
   }
@@ -164,6 +167,13 @@ function drawGrid() {
 }
 
 wireViewer();
+// A discussion opened from a correction's form starts with what the form says is wrong.
+document.addEventListener("click", event => {
+  if (event.target.id !== "correction-say") return;
+  const url = new URL(event.target.href), [asked] = url.searchParams.get("description").split("where:\n");
+  url.searchParams.set("description", `${asked}where:\n${pick("correction").elements.note.value}`);
+  event.target.href = url;
+});
 // a link to a result opens the viewer over the page, without leaving it
 document.addEventListener("click", event => {
   const link = event.target.closest("a[data-view]");
@@ -273,8 +283,8 @@ document.addEventListener("click", async event => {  // a command's Copy button
   ].map(([kind, text, key, href]) => ({kind, text, href, words: `${key} ${text}`.toLowerCase()}));
   const show = () => {
     const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = words.length ? items.filter(x => words.every(w => x.words.includes(w))).slice(0, 8) : [];
-    list.innerHTML = hits.map(x => `<a href="${esc(x.href)}"><span>${x.kind}</span>${esc(x.text)}</a>`).join("") || `<p>Nothing by that name.</p>`;
+    const hits = words.length ? items.filter(x => words.every(w => x.words.includes(w))) : [];
+    list.innerHTML = hits.slice(0, 8).map(x => `<a href="${esc(x.href)}"><span>${x.kind}</span>${esc(x.text)}</a>`).join("") + (hits.length > 8 ? `<p>The first 8 of ${hits.length}: add a word.</p>` : hits.length ? "" : `<p>Nothing by that name.</p>`);
     list.hidden = !words.length;
   };
   const clear = () => { input.value = ""; show(); input.blur(); };

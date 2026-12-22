@@ -119,20 +119,21 @@ const rankedGrades = d => ["labels", "landmarks", "target"].map(k => SETS[d].tru
 // Do its terms let anyone use it, whatever the use (its corpus repository follows).
 const isOpen = d => (SETS[d]?.use ?? "open") === "open";
 // How a dataset is found on the datasets page: every dataset of the corpus, whatever its licence, by what it is.
-const FAMILY = {ct: "ct", cbct: "cbct", mr: "mr", us: "us", pet: "nuclear", spect: "nuclear", xray: "xray", microct: "microct",
-                fluorescence: "microscopy", em: "microscopy", shg: "microscopy", brightfield: "microscopy",
-                histology: "microscopy", microscopy: "microscopy", "electron microscopy": "microscopy",
-                xr: "xray", fundus: "photo", photo: "photo", chlorophyll: "photo", optical: "photo", sar: "photo", dermoscopy: "photo", endoscopy: "photo"};
+const FAMILY = {pet: "nuclear", spect: "nuclear", fluorescence: "microscopy", em: "microscopy", shg: "microscopy", brightfield: "microscopy",
+                histology: "microscopy", "electron microscopy": "microscopy", fundus: "photo", optical: "photo", sar: "photo", dermoscopy: "photo", endoscopy: "photo"};
+const family = modality => FAMILY[modality] ?? modality;
 const BROWSE = {
   task: {title: "Task", options: TASKS, of: d => [SETS[d].task]},
   modality: {title: "Modality", options: {ct: "CT", mr: "MR", cbct: "CBCT", us: "Ultrasound", nuclear: "PET and SPECT", xray: "X-ray",
                                            microct: "micro-CT", microscopy: "Microscopy", photo: "Photographs"},
-             of: d => [...new Set(SETS[d].modalities.map(m => FAMILY[m]))]},
+             of: d => [...new Set(SETS[d].modalities.map(family))]},
   region: {title: "Region", options: {head: "Head and neck", thorax: "Thorax", abdomen: "Abdomen", pelvis: "Pelvis", spine: "Spine", limbs: "Limbs",
                                       cell: "Cells", other: "Other"},
            of: d => (found => found.length ? found : ["other"])(Object.keys(REGION).filter(r => REGION[r].test(SETS[d].anatomy)))},
-  truth: {title: "Annotations", options: {people: "By people", program: "By a program"},
-          of: d => [rankedGrades(d).every(grade => MADE.has(grade)) ? "program" : "people"]},
+  // the best grade of what ranks it: a synthesis is checked against a real image, that nobody annotated
+  truth: {title: "Ground truth", options: {people: "By people", checked: "Checked by people", image: "A real image", released: "As released", program: "By a program"},
+          of: d => { const held = rankedGrades(d); return [held.every(grade => MADE.has(grade)) ? "program" : SETS[d].task === "synthesis" ? "image"
+            : held.includes("expert") ? "people" : held.includes("semi-automatic") ? "checked" : "released"]; }},
   licence: {title: "Licence", options: {open: "Open", restricted: "Restricted"}, of: d => [isOpen(d) ? "open" : "restricted"]},
   dimension: {title: "Images", options: {3: "3D", 2: "2D"}, of: d => [String(SETS[d].dimension ?? 3)]},
 };
@@ -211,7 +212,7 @@ const METHOD_FACETS = {
   task: {title: "Task", options: TASKS, of: m => [m.task ?? "registration"]},
   device: {title: "Runs on", options: {gpu: "GPU", cpu: "CPU"}, of: m => [m.device]},
   dimension: {title: "Images", options: {"3": "3D", "2": "2D"}, of: m => (m.dimensions ?? [3]).map(String)},
-  modality: {...BROWSE.modality, of: m => m.modalities ? [...new Set(m.modalities.map(x => FAMILY[x]))] : Object.keys(BROWSE.modality.options)},
+  modality: {...BROWSE.modality, of: m => m.modalities ? [...new Set(m.modalities.map(family))] : Object.keys(BROWSE.modality.options)},
   region: {title: "Region", options: Object.fromEntries([...new Set(KNOWN.flatMap(k => about(k).anatomy ?? []))].sort().map(x => [x, x[0].toUpperCase() + x.slice(1)])),
            of: m => m.anatomy ?? Object.keys(METHOD_FACETS.region.options)},
   licence: {title: "Licence", options: {open: "Open", other: "Other"}, of: m => [m.open ? "open" : "other"]},
@@ -228,8 +229,10 @@ function named(method, dataset) {
   if (method === "identity") return [{synthesis: "Source as given", segmentation: "No method"}[SETS[dataset]?.task] ?? "No registration", ""];
   const app = METHODS[base(method)]?.title, preset = method.split("#")[1];
   if (!app) return [method, ""];
-  // its task's name before it ("Segmentation: …"), which the page it stands on says, is left out
-  const cut = app.lastIndexOf(", "), called = (cut < 0 ? app : app.slice(0, cut)).replace(new RegExp(`^(${Object.values(TASKS).join("|")}): `), ""), how = cut < 0 ? "" : app.slice(cut + 2);
+  // its task's name before it ("Segmentation: …"), which the page it stands on says, is left out; before a kind of
+  // image alone ("Synthesis: MR"), its repository's name stands for it
+  const cut = app.lastIndexOf(", "), called = (cut < 0 ? app : app.slice(0, cut)).replace(new RegExp(`^(${Object.values(TASKS).join("|")}): (.*)`),
+    (_, task, rest) => Object.values(MODALITY).includes(rest) ? `${base(method).split(/[/:]/)[1]} ${rest}` : rest), how = cut < 0 ? "" : app.slice(cut + 2);
   return preset ? [`${called} · ${preset}`, ""] : [called, how];
 }
 const title = (method, dataset) => named(method, dataset).filter(Boolean).join(", ");

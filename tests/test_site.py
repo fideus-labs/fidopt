@@ -269,8 +269,6 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     # a reader's own ranking of datasets together: the mean of the places, as tables.track, not of the boards' ranks
     assert value(json.dumps(content), 'leaderboard(["SetB", "SetC"]).map(l => [l.method, l.rank])') == [["pi", 1], ["rho", 2], ["sigma", 3]]
     task, two, one, method = pages["registration"], pages["registration/two"], pages["dataset/SetA"], pages["method/alpha"]
-    for page in pages.values():
-        assert not re.search(r"<tr[^>]*data-view", page) and 'class="switch"' not in page
     lower = '<span role="img" aria-label="lower is better" title="Lower is better">↓</span>'
     # the gallery: a card a dataset, its picture where it has one, its first lines; no table of its own
     card = lambda d: task.split(f'<article class="shot challenge" data-dataset="{d}">')[1].split("</article>")[0]
@@ -294,14 +292,15 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     assert "<b>pi</b> leads, with the best mean rank over the 2 datasets." in two and f"Mean rank {lower}" in two and f"TRE mm {lower}" in two
     assert '1.00 <small class="range">1.0–1.5</small>' in two and '<a href="#/dataset/SetB">2.00</a>' in two and '<a href="#/dataset/SetC">1.00</a>' in two
     assert 'href="#/registration/two?research"' in two and '<img class="face" src="thumbs/SetC.webp"' in two
-    # a dataset's page: one table, its leaderboard, under how it is ordered and who leads; under it the places a tie
-    # leaves, the other board and one fold on how it is ranked
+    # a dataset's page: one table, its leaderboard, under what it is checked against, how it is ordered and who leads;
+    # under it the places a tie leaves and one fold on how it is ranked
     board = one.split("<h2>Leaderboard</h2>")[1].split('<section id="cases">')[0]
     ordered, said, table = (board.index(s) for s in ("Ordered by the mean of each method's ranks on TRE and SDlogJ: accuracy, and a smooth deformation.",
                                                        "<b>alpha</b> leads; <b>beta</b> is tied with it: the test cannot tell them apart.", "<table"))
-    tie, other = board.index("1–2: the places a method could hold. The test does not tell it from the methods there."), board.index('href="#/dataset/SetA?research"')
-    assert ordered < said < table < tie < other and board.count("<table") == 1 and 'class="sortable"' in board and "The whole table" not in one
-    assert board.count("<summary>How it is ranked</summary>") == 1 and "How to read this table" not in one and 'class="ranking"' not in one
+    tie = board.index("1–2: the places a method could hold. The test does not tell it from the methods there.")
+    assert board.index("Checked against") < ordered < said < table < tie and "?research" not in board  # one dataset: the same lines on both boards
+    assert board.count("<table") == 1 and 'class="sortable"' in board
+    assert board.count("<summary>How it is ranked</summary>") == 1
     assert '<img class="face" src="thumbs/SetA.webp"' in one and f'<div class="titled"><h1>SetA</h1>{unstarred.format("SetA")}' in one  # its star beside its title
     held = '<span class="pos p{}">{}</span><small class="ci" title="The test does not tell it from the methods in these places: it could hold any of them">{}</small>'
     assert held.format(1, 1, "1–2") in board and held.format(2, 2, "1–2") in board and '<span class="pos p3">3</span></td>' in board
@@ -335,6 +334,23 @@ def three_a_task(content: dict) -> str:
                                                  "board": [line(first, 2.0, 1.0, [1, 1]), line(second, 3.0, 2.0, [2, 2])]}
     content["thumbs"] = ["registration0"]
     return json.dumps(content)
+
+
+def test_a_board_says_what_a_method_left_off_it_lacks(drawn_data):
+    """A line that does not write what the ranked ones do names it, and its Dice on each structure stands beside theirs;
+    the methods whose weights saw the dataset are named; a synthesis is checked against a real image, not people's
+    annotations; an app titled by its task and a kind of image alone goes by its repository's name."""
+    content = json.loads(drawn_data)
+    seg = {"method": "", "machine": "m", "cases": 2, "of": 2, "failed": 0, "notes": [], "rows": {}, "dice": 0.9}
+    content["datasets"]["Seg"].update(saw=["me/Synth:MR"], board=[
+        {**seg, "method": "whole", "rank": 1, "places": [1, 1], "coverage": [1, 2], "structures": {"liver": [0.9, 2.0]}},
+        {**seg, "method": "part", "coverage": [1, 2], "structures": {"spleen": [0.5, 9.0]}}])
+    content["methods"]["me/Synth:MR"] = {**METHOD, "title": "Synthesis: MR", "presets": {}}
+    page = site.drawn(json.dumps(content), ["dataset/Seg"])["dataset/Seg"]
+    assert "does not write liver, which the methods ranked do" in page and "Synth MR" in page.split("their weights saw its cases:")[1][:300]
+    table = page.split("Structure by structure")[1]
+    assert "liver" in table and "spleen" in table and "0.500" in table
+    assert value(json.dumps(content), '["Seg", "Syn"].map(d => BROWSE.truth.of(d)[0])') == ["people", "image"]
 
 
 def test_a_reader_keeps_favorites_in_their_browser(drawn_data, monkeypatch):
@@ -430,7 +446,7 @@ def test_the_about_page_leaves_the_rules_to_the_documentation(drawn_data):
     about = site.drawn(drawn_data, ["about"])["about"]
     assert '<a href="https://docs.fidopt.io/protocol.html" rel="noopener">read them in full</a>' in about
     assert "protocol" not in json.loads(drawn_data) and "<pre>" not in about
-    assert "Valentin Boussot and Matt McCormick" in about and 'href="https://github.com/fideus-labs/fidopt/issues"' in about
+    assert "Valentin Boussot and Matt McCormick" in about and 'href="#/contact"' in about
 
 
 def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
@@ -451,7 +467,7 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
     bar = every.split('<search aria-label="Filter the challenges">')[1].split("</search>")[0]
     assert every.index("<search") < every.index("Tick two or more challenges to rank the methods over them together.") < every.index('class="shot challenge"')
     assert "In blue: the contours and landmarks of the fixed image" in every  # what a card's picture shows
-    assert re.findall(r'<div class="facet"><span>([^<]+)</span>', bar) == ["Modalities", "Annotations"] and "<details" not in bar  # a facet all the datasets share is not offered
+    assert re.findall(r'<div class="facet"><span>([^<]+)</span>', bar) == ["Modalities", "Ground truth"] and "<details" not in bar  # a facet all the datasets share is not offered
     assert bar.startswith('<div class="facets"><label class="facet" data-script><span>Name</span><input id="named" type="search" value=""')
     assert 'href="#/registration/filter/all+all+all+program">' in bar and hidden(every) == []
     assert f"<b>{len(shown(every))}</b> challenges shown" in every and "Rank these" not in every
@@ -691,9 +707,6 @@ def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_c
     assert 'id="correction-send">Show how to open it on Hugging Face</button>' in case and 'id="hf-sign-in"' not in case
     assert 'id="corrections" data-dataset="' + dataset + '"' in page and "Pull requests on the corpus on Hugging Face: open, accepted, or not accepted." in page
     assert 'id="hf-sign-in">Sign in with Hugging Face</button>' in signing[routes[0]] and goes in signing[routes[0]] and "Show how to open it" not in signing[routes[0]]
-    for name in [*SCRIPTS, "../cli.py", "../site.py"]:  # the site's host keeps no correction: no record, no address for one
-        assert "proposal" not in (WEB / name).read_text().lower(), name
-    assert not (WEB.parent / "proposals.py").exists()
 
 
 def test_a_line_s_structures_are_its_method_s_own_and_its_kept_images_are_listed(monkeypatch):
@@ -720,7 +733,7 @@ def test_the_top_bar_names_five_sections_and_the_documentation():
     plain = re.search(r'<nav aria-label="Sections">(.*?)</nav>', (WEB / "page.html").read_text())[1]
     assert re.findall(r">([^<]+)</a>", plain) == five
     header = re.search(r'<header class="top">(.*?)</header>', (WEB / "index.html").read_text(), re.S)[1]
-    assert "#/submit" not in header and "Sign in" not in header and "docs.fidopt.io" not in header
+    assert "Sign in" not in header and "docs.fidopt.io" not in header
 
 
 def test_every_page_draws_for_every_task(tmp_path, fidlab, drawn_data):

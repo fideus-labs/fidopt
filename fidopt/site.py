@@ -47,7 +47,7 @@ from string import Template
 
 from . import __version__, api, as_markdown, published, tables, truth
 from .corpus import LEADERBOARDS, admitted, restricted_licence, common, datasets, descriptor, folder, slug, task, tracks
-from .run import applies, method_info, methods, split
+from .run import applies, method_info, methods, refusal, split
 from .prompted import PROTOCOLS, protocols
 
 ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "mae", "psnr", "ssim", "seg_dice", "seg_hd95", "error",
@@ -90,7 +90,7 @@ NEEDS = {"experiment": str, "published": (str, type(None)), "lever": str, "quest
 PARTS = ("data", "pairs", "truth")  # the parts of a page an address can name: #/dataset/NAME/data
 # What no page, the API nor this file reads, left out of the data: of a dataset's descriptor (its family stays: FidLab
 # reads it), of an entry of the screening, of an app's facts or a preset's.
-UNREAD = {"descriptor": {"source", "draw", "licence_note", "shared_subjects", "other_tasks", "alignment", "large", "stains", "warp", "development_source"},
+UNREAD = {"descriptor": {"source", "draw", "licence_note", "shared_subjects", "other_tasks", "large", "stains", "warp", "development_source"},
           "screening": {"size", "published", "other_tasks", "dataset", "spdx", "checked"},
           "app": {"tta", "training_licence", "monomodal", "rigid", "max_side", "ome_zarr", "datasets", "protocols", "corrections", "box", "channels", "tier"}}
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
@@ -173,9 +173,14 @@ def by_structure(rows: dict[str, dict], own: set[str]) -> dict[str, list]:
 def data() -> dict:
     sets = {}
     shown, seen = methods(), published.images()
-    # a line's rows, by case, each saying whether the image of its result can be looked at
-    by_case = lambda rows, at, keys: {case: {**{k: row[k] for k in keys if k in row}, **({"image": True} if f"{at}/{case.replace('/', '__')}" in seen else {})}
-                                        for case, row in rows.items()}
+
+    def shown_line(key: tuple[str, str], line: dict, rows: dict, dataset: str, board: str, keys: tuple) -> dict:
+        """A line of a board as the pages read it: its rows by case, each saying whether its result's image can be looked at."""
+        (method, machine), at = key, f"{key[1]}/{slug(key[0])}/{board}"
+        return {"method": method, "machine": machine, **line, "notes": tables.notes(method, dataset), "rows": {
+            case: {**{k: row[k] for k in keys if k in row}, **({"image": True} if f"{at}/{case.replace('/', '__')}" in seen else {})}
+            for case, row in rows.items()}}
+
     for name in datasets():
         info, loaded = descriptor(name), tables.load(name)
         board = []
@@ -185,23 +190,22 @@ def data() -> dict:
                 rows = {case: tables.on_own(row, own) for case, row in rows.items()}
             if all("error" in row for row in rows.values()):  # failed on every case it ran: it says nothing, and is not shown
                 continue
-            entry = {"method": method, "machine": machine, **line, "notes": tables.notes(method, name),
-                     "rows": by_case(rows, f"{machine}/{slug(method)}/{name}", ROW)}
+            entry = shown_line((method, machine), line, rows, name, name, ROW)
             if own is not None:  # each structure's Dice and HD95, their means over the cases that have it
                 entry["structures"] = by_structure(rows, own)
             if "official" in info:
                 entry["official"] = tables.official(name, rows)
             board.append(entry)
         sets[name] = {**kept(info, "descriptor"), "task": task(info), "admitted": admitted(name),
-                      "board": board, "applicable": [m for m in shown if applies(m, name) and not protocols(m)]}
+                      "board": board, "applicable": [m for m in shown if applies(m, name) and not protocols(m)],
+                      "saw": [m for m in shown if "trained_on" in (refusal(m, name) or "")],  # kept off it: their weights saw its cases
+                      "ignore": "ignore" in info.get("source", {}).get("layout", {})}  # a region neither map is scored in
         # the board of each protocol prompted methods ran under on it (prompted.py): their lines, never the board's
         prompts = {}
         for p in PROTOCOLS:  # each line with its cases' rows, as a board's: the viewer draws their result images
             ran = tables.load(name, protocol=p)
-            prompts[p] = [{"method": method, "machine": machine, **line, "notes": tables.notes(method, name),
-                           "rows": by_case(ran[(method, machine)], f"{machine}/{slug(method)}/{published.named(name, p)}", (*ROW, *PROMPTED))}
-                          for (method, machine), line in tables.board(name, p)
-                          if not all("error" in row for row in ran[(method, machine)].values())]
+            prompts[p] = [shown_line(key, line, ran[key], name, published.named(name, p), (*ROW, *PROMPTED))
+                          for key, line in tables.board(name, p) if not all("error" in row for row in ran[key].values())]
         if any(prompts.values()):
             sets[name]["prompted"] = {p: lines for p, lines in prompts.items() if lines}
         if truth.versions(info):  # the version of the truth its leaderboard ranks
@@ -217,7 +221,7 @@ def data() -> dict:
         app, _, preset = split(method)
         if app not in described:
             facts = method_info(app)
-            described[app] = {**kept(facts, "app"), "open": restricted_licence(facts) is None, "presets": {}}
+            described[app] = {**kept(facts, "app"), "open": (marked := restricted_licence(facts)) is None, "marked": marked, "presets": {}}
         if preset:
             described[app]["presets"][preset] = kept(method_info(method), "app")
     return finite({
@@ -245,7 +249,7 @@ def said(pattern: str, page: str) -> str:
 
 def repositories(cards: dict) -> list:
     """The Hugging Face repositories of the cards' KonfAI apps, each once."""
-    return sorted({card["app"].split(":")[0] for card in cards.values() if card["app"]})
+    return sorted({card["app"].split(":")[0] for card in cards.values()})
 
 
 def _read(cards: dict, patterns: list, what: str):
@@ -291,11 +295,6 @@ def known(methods: dict) -> dict:
             for app, info in methods.items()}
 
 
-def about(content: dict, key: str) -> dict:
-    """What the app of a card of content["known"] says of itself."""
-    return content["methods"][content["known"][key]["app"]]
-
-
 def described(content: dict, route: str) -> dict | None:
     """The schema.org facts of a dataset's or a method's page, each one also in its words as the app draws it (a
     dataset's licence and source under About the data)."""
@@ -306,7 +305,7 @@ def described(content: dict, route: str) -> dict | None:
         facts = {"@type": "Dataset", "name": d["title"], "description": d["description"], "isBasedOn": d["origin"],
                  "license": f"https://spdx.org/licenses/{spdx}.html" if single else {"@type": "CreativeWork", "name": d["licence"]}}
     elif kind == "method":
-        m = about(content, name)
+        m = api._app(content, name)[1]
         facts = {"@type": "SoftwareApplication", "name": m["title"], "description": m.get("summary"), "softwareVersion": m.get("version"),
                  "license": m.get("licence") and {"@type": "CreativeWork", "name": m["licence"]}, "sameAs": m.get("source"), "citation": m.get("paper")}
     else:
@@ -371,7 +370,7 @@ def listed(content: dict) -> list:
     return [("The benchmark", [(title, route, what) for route, (title, what) in PLAIN.items()]), ("Docs", docs), ("API", apis), ("Run a method", run),
             ("Leaderboards", [(t["title"], f"{t.get('task') or 'registration'}/{k}", f"{(t.get('task') or 'registration').capitalize()} leaderboard.")
                               for k, t in content["tracks"].items()]),
-            ("Methods", [(m["title"], f"method/{k}", m["summary"]) for k in content["known"] for m in [about(content, k)]]),
+            ("Methods", [(m["title"], f"method/{k}", m["summary"]) for k in content["known"] for m in [api._app(content, k)[1]]]),
             ("Datasets", [(d["title"], f"dataset/{k}", d["description"]) for k, d in content["datasets"].items()])]
 
 
@@ -396,9 +395,6 @@ HOW = (f"Every page is plain HTML, and Markdown for a request with `Accept: text
        f"{SITE}segmentation/ or {SITE}synthesis/, or "
        f"{SITE}llms-full.txt, which names every leaderboard, method and dataset. The pages need no key or "
        f"account; the data behind them is on Hugging Face, https://huggingface.co/datasets/fideus-labs/fidopt.")
-WHEN = ("Use it to find the method that does best on a kind of problem (a leaderboard ranks one task, setting, pair of "
-        "modalities and region), to read a method's scores on a dataset with what they are checked against, to find a test "
-        "set with its licence and who made its annotations, or to run a method at the benchmark's settings with its KonfAI app.")
 
 
 def index(content: dict, sections: list, top: int = 1) -> str:
@@ -406,7 +402,9 @@ def index(content: dict, sections: list, top: int = 1) -> str:
     top: under the home page's own title (2), or alone (1, index.md)."""
     items = lambda rows: "".join(f'<li><a href="{html.escape(a if a.startswith("https:") else a + "/")}">{html.escape(t)}</a>: '
                                  f'{html.escape(w)}</li>' for t, a, w in rows)
-    return (f'<div class="wrap static"><h{top}>{"fidopt" if top == 1 else "Every page"}</h{top}><p>{html.escape(summary(content))}</p><p>{html.escape(WHEN)}</p>'
+    uses = "".join(f"<li>{html.escape(use.replace('`', ''))}</li>" for use in USES)
+    return (f'<div class="wrap static"><h{top}>{"fidopt" if top == 1 else "Every page"}</h{top}><p>{html.escape(summary(content))}</p>'
+            f'<p>Reach for it to answer:</p><ul>{uses}</ul>'
             f'<p>Every page below is plain HTML; for agents, <a href="llms.txt">llms.txt</a> lists the key ones, '
             f'<a href="llms-full.txt">llms-full.txt</a> all of them.</p>'
             + "".join(f'<section><h{top + 1}>{html.escape(h)}</h{top + 1}><ul class="plain">{items(rows)}</ul></section>' for h, rows in sections)
@@ -418,7 +416,7 @@ def llms(content: dict, sections: list, full: bool) -> str:
     every plain page, each leaderboard, method and dataset."""
     rows = lambda h, rows: f"\n## {h}\n\n" + "".join(f"- [{t}]({a if a.startswith('https:') else SITE + a + '/'}): {w}\n" for t, a, w in rows)
     every = [("Every page", f"{SITE}llms-full.txt", "This list with each leaderboard, method and dataset, and what it is.")]
-    return (f"# fidopt\n\n> {summary(content)}\n\n{WHEN} Every page below is plain HTML; {SITE} is the same data as an "
+    return (f"# fidopt\n\n> {summary(content)}\n\nEvery page below is plain HTML; {SITE} is the same data as an "
             f"interactive app. The results are a preview, generated on {content['generated']} by fidopt {content['version']}: "
             f"they can still change.\n\n## When to use\n\nReach for fidopt to answer:\n\n" + "".join(f"- {u}\n" for u in USES)
             + f"\n## How to use\n\n{HOW}\n"
@@ -508,7 +506,7 @@ def build(out: Path) -> Path:
     datasets = {n: {**s, "leaderboards": [{k: v for k, v in b.items() if k != "rows"} for b in theirs[n]]} if n in theirs else s
                 for n, s in content["datasets"].items()}
     tracks = {n: {k: v for k, v in t.items() if k != "board"} for n, t in content["tracks"].items()}  # the page ranks them itself, the API reads them
-    light = json.dumps({**content, "datasets": datasets, "tracks": tracks, **{k: files[k] for k in ("screening", "leaderboards")}}, separators=(",", ":"))
+    light = json.dumps({**content, "datasets": datasets, "tracks": tracks, **files}, separators=(",", ":"))
     files |= {"__DATAFILE__": named("data", light, "json"), "__APPFILE__": named("app", script, "js")}
     for name, body in ((files["screening"], screening), (files["leaderboards"], boards), (files["__DATAFILE__"], light), (files["__APPFILE__"], script)):
         (out / name).write_text(body)

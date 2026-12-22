@@ -101,7 +101,7 @@ def files(content: dict, site: str, docs: str) -> dict[str, object]:
     for k in known:
         _, m = _app(content, k)
         out[f"{ROOT}/methods/{k}.json"] = {**_method_summary(site, content, k, ranked[k]), "structures": m.get("structures", []),
-                                           "trained_on": m.get("trained_on", []),
+                                           "trained_on": m.get("trained_on"),
                                            "against_authors": m.get("against_authors"), "results": results[k]}
     return out
 
@@ -185,7 +185,7 @@ SCHEMAS = {
         "version": _nullable(_str), "device": _nullable(_str), "modalities": _strings, "source": _nullable(_str), "paper": _nullable(_str),
         "presets": _strings, "datasets_ranked": _int, **_links_schema}),
     "Method": {"allOf": [_ref("MethodSummary"), _object({
-        "structures": _strings, "trained_on": {**_strings, "description": "The datasets its weights learnt from."},
+        "structures": _strings, "trained_on": _nullable({**_strings, "description": "The datasets its weights learnt from; null when it does not say."}),
         "against_authors": {"type": ["object", "null"], "description": "Its app against its authors' code on the same cases and machine: "
                             "machine, cases, and the seconds a case, ram_mb and vram_mb of each (authors, app)."},
         "results": {"type": "array", "description": "Its lines on every dataset: on its leaderboard, or on a protocol's board.",

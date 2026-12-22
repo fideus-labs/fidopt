@@ -339,8 +339,7 @@ method, and the benchmark runs nothing else. A protocol the authors document for
 its own.
 
 **Why a port.** One contract for every method: the same inputs, a result in the same convention and on the same grid,
-read by the same scorer, with no glue of its own. One engine measures every method's time and memory, so that on one
-machine they compare.
+read by the same scorer, with no glue of its own. One engine measures every method's time and memory.
 KonfAI streams a volume by patches within the machine's memory, so a large image fits; a gain in the engine speeds up
 every method at once; and each app runs the same from the command line, in 3D Slicer
 or in a web browser, with no environment of its own to install. Agreement with the authors' code is what makes the
@@ -387,7 +386,8 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
   another name), nor one whose mean main measure does not beat the zero field's (its Dice, or its TRE on a dataset
   without labels): shown and marked, it would otherwise rank on the smoothness of a field that barely moves. A synthesis's source as given is ranked, on the test and the development boards, and a
   synthesis's test board without it ranks no line: a method far below that floor would pass for the best of the rest. A segmentation line
-  is ranked only when it writes as many of the dataset's structures as the line that writes the most. A method
+  is ranked only among lines scored on the same structures: all the dataset's when a line writes them all, else the
+  largest set some line writes (of two as large, the one more lines write). A method
   measured on several machines is ranked once, on its complete line with the fewest failures, the latest among
   equals.
 - **Uncertainty.** A dataset has ten test cases, so many ranks are noise, and the boards say so instead of hiding it.

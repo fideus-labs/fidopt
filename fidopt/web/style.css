@@ -220,7 +220,10 @@ pre { margin: 0; background: var(--scope); color: #d6dbe6; padding: 16px 18px; b
 code { font-family: var(--mono); font-size: 0.92em; }
 
 /* tables */
-.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--lift); }
+/* a table wider than the screen: a shade on the side where it goes on, hidden by the surface at its end */
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--lift);
+  background: linear-gradient(90deg, var(--surface) 50%, transparent) 0 / 48px 100% no-repeat local, linear-gradient(270deg, var(--surface) 50%, transparent) 100% / 48px 100% no-repeat local,
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 26%, transparent), transparent) 0 / 18px 100% no-repeat, linear-gradient(270deg, color-mix(in srgb, var(--ink) 26%, transparent), transparent) 100% / 18px 100% no-repeat, var(--surface); }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { padding: 10px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); vertical-align: middle; }
 tbody tr:last-child td { border-bottom: 0; }
@@ -238,9 +241,9 @@ td.name a:hover { color: var(--accent); }
 tr.off td, tr.off td.name a { color: var(--faint); font-weight: 400; }
 tr.ref td { background: var(--raised); color: var(--muted); }
 td.na { color: var(--faint); text-align: center; }
-/* a method's place on a dataset, in the ranking of a track */
+/* a method's place on a dataset, in the ranking of a problem */
 table.places th.wrap { white-space: normal; text-align: center; width: 104px; min-width: 84px; max-width: 104px; padding-inline: 6px; font-size: 11.5px; }
-table.places td.pl { position: relative; text-align: center; padding: 0; font: 13px var(--mono); background: var(--surface); border-left: 1px solid var(--line); }
+table.places td.pl { position: relative; text-align: center; padding: 0; font: 13px var(--mono); border-left: 1px solid var(--line); }
 table.places td.pl a { display: block; padding: 10px 6px; color: var(--ink); }
 table.places td.pl a:hover { text-decoration: none; outline: 2px solid var(--ink); outline-offset: -2px; }
 table.places td.pl.part a { color: var(--warn); font-size: 11px; }
@@ -271,8 +274,7 @@ details.more .scroll { border: 0; border-top: 1px solid var(--line); border-radi
 .d.up { color: var(--good); } .d.dn { color: var(--bad); }
 td.n .d { margin-left: 6px; }
 
-/* cards: a leaderboard at a glance */
-/* the three tasks on the home page: three columns of one band, not three cards among the leaderboards' cards */
+/* the three tasks on the home page, the ways to contribute: three columns of one band, not cards */
 .tasks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--line); }
 .tasks article { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 26px 28px 28px; }
 .tasks article:first-child { padding-left: 0; }
@@ -367,7 +369,6 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
   h1 { font-size: 27px; } th, td { padding: 8px 9px; } td.name { white-space: normal; min-width: 118px; max-width: 150px; position: sticky; left: 0; z-index: 1; background: var(--surface); }
 }
 
-/* tabs: the three tasks, on top of a task's page */
 /* the tabs of a section, on the lower edge of its banner: the task in hand, or what is submitted. Words, the one in
    hand in full ink over a line of the logo's blue and orange. */
 .tabs { display: flex; flex-wrap: wrap; gap: 0 30px; margin: 28px 0 -38px; }
@@ -398,6 +399,7 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 /* folded notes, lists in prose, the viewer's key */
 details.notes { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 details.notes summary { cursor: pointer; padding: 12px 16px; font: 500 11px var(--mono); color: var(--warn); text-transform: uppercase; letter-spacing: 0.12em; }
+details.notes summary small { display: block; margin-top: 4px; color: var(--faint); text-transform: none; letter-spacing: 0; }
 details.notes ul { margin: 0; padding: 0 20px 16px 36px; display: flex; flex-direction: column; gap: 6px; max-width: 96ch; }
 ul.plain { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; max-width: 80ch; }
 .key { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 8px 20px 0; font-size: 13px; color: var(--muted); }
@@ -408,10 +410,9 @@ td.wide { white-space: normal; min-width: 240px; max-width: 380px; }
 /* the best value of a column, a dataset's card as a small table */
 td.best { color: var(--accent); font-weight: 650; }
 td.soft { color: var(--muted); }
-.card p.none { padding: 14px 16px; color: var(--muted); font-size: 13.5px; margin: 0; flex: 1; }
-:is(table.places, table.ranking) td.name { width: 100%; }
+table.places td.name { width: 100%; }
 /* a problem's ranking: headers in words, not in capitals ("TRE mm"); the method stays in sight while the datasets scroll */
-:is(table.ranking, table.places) thead th { text-transform: none; letter-spacing: 0; font: 500 12.5px/1.3 var(--sans); color: var(--muted); }
+table.places thead th { text-transform: none; letter-spacing: 0; font: 500 12.5px/1.3 var(--sans); color: var(--muted); }
 table.places .name { position: sticky; left: 0; z-index: 1; background: var(--surface); }
 table.places tbody tr:hover .name { background: var(--raised); }
 table.places td.pl.best a { font-weight: 650; color: var(--accent); }
@@ -581,8 +582,7 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 .glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .glance > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; box-shadow: var(--lift); }
 .glance h3 { font: 500 10.5px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: 0.08em; margin: 0; }
-.t0 { background: var(--accent); } .t1 { background: var(--orange); } .t2 { background: #1f9d76; } .t3 { background: #8b6cf0; }
-.t4 { background: #c9a227; } .t5 { background: #2b8fc9; } .t6 { background: #c8455b; } .t7 { background: #6b7784; }
+.t0 { background: var(--accent); } .t1 { background: var(--orange); } .t2 { background: #1f9d76; } .t3 { background: #8b6cf0; } .t4 { background: #c9a227; }
 .stack > div { display: flex; height: 12px; border-radius: 999px; overflow: hidden; gap: 2px; }
 .stack > div a { min-width: 3px; }
 .stack > div a:hover { filter: brightness(1.15); }
@@ -600,8 +600,8 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 .bars b { font: 500 12.5px var(--mono); text-align: right; color: var(--muted); }
 /* a dataset's card: its picture or, without one, its modalities on the scope's ground */
 .shot .blank { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 2 / 1; background: var(--scope) repeating-linear-gradient(135deg, transparent 0 14px, rgb(255 255 255 / 0.035) 14px 15px); color: #8ea0c4; font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
-.shot .tags { display: flex; flex-wrap: wrap; gap: 4px; }
-.shot .tags .tag:first-child { margin-left: 0; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tags .tag { margin: 0; }
 .count { font: 500 13px var(--mono); color: var(--muted); background: var(--soft); border-radius: 999px; padding: 2px 10px; vertical-align: 3px; margin-left: 6px; }
 .head > a { font-size: 14px; }
 @media (max-width: 900px) {
@@ -639,8 +639,6 @@ html.reveal :is(.gallery, .steps, .glance, .methods, .figures) > :not(.in) { opa
 #look-note .token input { width: 18em; max-width: 60vw; font: inherit; padding: 2px 6px; }
 .copyable { position: relative; }
 .copyable .copy { position: absolute; top: 9px; right: 9px; padding: 2px 10px; font-size: 12px; cursor: pointer; }
-#correction-state pre { white-space: pre-wrap; overflow-wrap: anywhere; }  /* a correction.json to copy: its note wraps */
-/* the methods: one card each, a link to its page, with its app to get below */
 /* the methods' catalogue: a card a method, its picture first; the card opens the method over the page */
 .methods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 14px; }
 .method { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--lift); overflow: hidden;
@@ -648,8 +646,6 @@ html.reveal :is(.gallery, .steps, .glance, .methods, .figures) > :not(.in) { opa
 .method > div:last-child { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; }
 .method .scene { min-height: 0; height: 232px; padding: 18px; border-bottom: 1px solid var(--line); }
 .method .scene img { max-height: 196px; }
-.method .tags { display: flex; flex-wrap: wrap; gap: 4px; }
-.method .tags .tag { margin: 0; }
 .method h3 { font: 640 19px/1.25 var(--display); font-stretch: 106%; letter-spacing: -0.01em; }
 .method p { color: var(--muted); font-size: 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .method footer { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
@@ -660,7 +656,6 @@ html.reveal :is(.gallery, .steps, .glance, .methods, .figures) > :not(.in) { opa
 .run { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--lift); overflow: hidden; }
 .run:not(:has(.scene)) { grid-template-columns: minmax(0, 1fr); }
 .run .how { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 28px 30px; }
-.run .how > p { margin: 0; }
 .run .picks { display: flex; flex-wrap: wrap; gap: 6px; }
 .run .picks button { cursor: pointer; }
 .run .picks:empty { display: none; }  /* a plain page, where no script answers a choice */
@@ -689,8 +684,6 @@ html.reveal :is(.gallery, .steps, .glance, .methods, .figures) > :not(.in) { opa
 #over .run { border: 0; border-radius: 0; box-shadow: none; }
 #over .scene { min-height: 520px; }
 #over .how { justify-content: flex-start; gap: 14px; padding: 32px 34px 28px; }
-#over .tags { display: flex; flex-wrap: wrap; gap: 4px; }
-#over .tags .tag { margin: 0; }
 #over h2 { padding-right: 40px; font: 640 30px/1.15 var(--display); font-stretch: 106%; letter-spacing: -0.015em; outline: none; }
 #over h3 { margin-top: 6px; font: 600 15.5px var(--sans); }
 #over .how > p { font-size: 15px; color: var(--muted); }
@@ -732,17 +725,7 @@ html.reveal :is(.gallery, .steps, .glance, .methods, .figures) > :not(.in) { opa
 .contribute { display: flex; flex-direction: column; gap: 48px; padding-block: 36px 64px; }
 details.more > .read { display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 16px; }
 details.more > .read > :is(p, ul) { margin: 0; max-width: 100ch; }
-/* the ways to contribute: three columns of one band, each with its way in */
-.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--line); }
-.ways > div { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 24px 22px 26px; }
-.ways > div:first-child { padding-left: 0; }
-.ways > div + div { border-left: 1px solid var(--line); }
-.ways h3 { font: 640 19px/1.2 var(--display); font-stretch: 106%; margin: 0; }
-.ways p { margin: 0; color: var(--muted); font-size: 14.5px; text-wrap: pretty; }
-.ways .btn { margin-top: auto; }
-@media (max-width: 980px) { .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ways > div, .ways > div:first-child { padding: 20px 16px; } .ways > div:nth-child(odd) { border-left: 0; padding-left: 0; }
-  .ways > div:nth-child(n + 3) { border-top: 1px solid var(--line); } }
-@media (max-width: 560px) { .ways { grid-template-columns: minmax(0, 1fr); } .ways > div { border-left: 0 !important; padding-inline: 0 !important; } .ways > div + div { border-top: 1px solid var(--line); } }
+#results { display: flex; flex-direction: column; gap: 12px; }
 .quiet { color: var(--muted); font-size: 13.5px; }
 /* a correction proposed to a reference: the case chosen, then what is wrong and the corrected file */
 .pickers { display: flex; flex-wrap: wrap; gap: 14px 24px; }
@@ -756,7 +739,6 @@ details.more > .read > :is(p, ul) { margin: 0; max-width: 100ch; }
 .form-card input[type="file"] { font: 13.5px var(--sans); color: var(--muted); padding: 14px; border: 1px dashed var(--line); border-radius: 10px; background: var(--raised); cursor: pointer; }
 .form-card input[type="file"]::file-selector-button { font: 500 13px var(--sans); margin-right: 12px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; }
 .form-card { display: flex; flex-direction: column; gap: 18px; max-width: 760px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
-.form-card p { margin: 0; }
 .form-card fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .form-card legend { font-weight: 500; font-size: 13.5px; padding: 0; margin-bottom: 8px; }
 .form-card .choice { display: flex; gap: 10px; align-items: baseline; font-weight: 400; font-size: 14.5px; }
