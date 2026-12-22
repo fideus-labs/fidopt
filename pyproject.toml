@@ -87,6 +87,11 @@ segmentation-models-pytorch = "==0.5.0"
 pytest = "==9.1.1"
 # the organisers' code of the CVPR 2025 interactive segmentation challenge, which tests/test_prompted.py holds prompted.py to
 connected-components-3d = "*"
+# what tests/test_site.py checks the API's answers against its OpenAPI description with
+jsonschema = "==4.26.0"
+referencing = "==0.37.0"
+# what the add-dataset skill draws a dataset's thumbnail with (skills/add-dataset/scripts/thumbs.py)
+pillow = "==13.0.0"
 # the documentation (docs.fidopt.io)
 sphinx = "==9.1.0"
 myst-parser = "==5.1.0"
