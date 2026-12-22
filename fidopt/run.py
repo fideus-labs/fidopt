@@ -620,7 +620,7 @@ def _on_image(method: str, case: Case, work: Path, gpu: str, timeout: float, mod
     labels = output == "SEG.nii.gz"
     try:
         result = store.read(work / output, None if labels else sitk.sitkFloat32)
-    except RuntimeError as error:  # a file SimpleITK cannot read
+    except (ValueError, RuntimeError) as error:  # RuntimeError: a file SimpleITK cannot read
         return {**cost, "error": str(error)[-300:]}, None
     error = _unfit(result, case, output, labels)
     return ({**cost, "error": error}, None) if error else (cost, result)
@@ -657,13 +657,11 @@ def synthesize(method: str, case: Case, work: Path, gpu: str, timeout: float) ->
 
 def _unfit(result: sitk.Image, case: Case, name: str, labels: bool = False) -> str | None:
     """Why a label map (``labels``) or a synthetic image cannot be scored: off the case image's grid; for a label map,
-    a value that is not a label (label_map_flaw), for an image one that is not finite."""
+    a value that is not a label (label_map_flaw)."""
     if error := fields.off_grid(result, store.read(case.image), name):
         return error
-    values = sitk.GetArrayViewFromImage(result)
-    if labels:
-        return f"{name} is not a label map: {flaw}" if (flaw := label_map_flaw(values)) else None
-    return None if np.isfinite(values).all() else f"{name} holds non-finite values"
+    flaw = label_map_flaw(sitk.GetArrayViewFromImage(result)) if labels else None
+    return f"{name} is not a label map: {flaw}" if flaw else None
 
 
 def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image | None]:
@@ -688,8 +686,8 @@ def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image 
         image = store.read(path)
         array = sitk.GetArrayFromImage(image)  # (3, k, j, i) for a 4D file, (k, j, i, 3) for a vector image
         array = array.transpose(3, 2, 1, 0) if image.GetDimension() == 4 else array.transpose(2, 1, 0, 3)
-        if array.shape != (*fixed.GetSize(), 3) or not np.isfinite(array).all():
-            raise ValueError(f"{path}: a finite displacement of shape {(*fixed.GetSize(), 3)} is expected, got {array.shape}.")
+        if array.shape != (*fixed.GetSize(), 3):
+            raise ValueError(f"{path}: a displacement of shape {(*fixed.GetSize(), 3)} is expected, got {array.shape}.")
         return {}, fields.from_voxels(array, fixed)
     except (ValueError, RuntimeError) as error:
         return {"error": str(error)[-300:]}, None

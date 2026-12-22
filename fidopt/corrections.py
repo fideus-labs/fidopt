@@ -98,6 +98,8 @@ def against(path, dataset: str, name: str, what: str) -> list[str] | None:
         return None
     try:
         new, old = store.read(path, None), store.read(reference, None)
+    except ValueError as error:
+        return [str(error)]
     except RuntimeError:
         return [f"{Path(path).name} cannot be read as an image"]
     if new.GetDimension() == 3:  # the same voxels whatever way a tool stores its axes, as the site takes them

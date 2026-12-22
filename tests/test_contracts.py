@@ -484,6 +484,12 @@ def test_a_result_computed_elsewhere_is_read_whatever_the_task(monkeypatch, tmp_
     moved.SetOrigin([o + 100 for o in image.GetOrigin()])  # the right size and spacing, 100 mm away
     sitk.WriteImage(moved, str(out / "pair__side.nii.gz"))
     assert "origin" in run.submitted(case, out, False)[0]["error"]
+    holed = sitk.Cast(image, sitk.sitkFloat32)
+    holed[1, 1, 1] = float("nan")  # which ITK reads as 0 in a NIfTI file
+    sitk.WriteImage(holed, str(out / "pair__side.nii.gz"))
+    for task in ("synthesis", "segmentation"):
+        monkeypatch.setattr(run, "descriptor", lambda dataset, task=task: {"task": task})
+        assert "non-finite" in run.submitted(case, out, False)[0]["error"]
     (out / "pair__side.nii.gz").write_bytes(b"not an image")  # a failed case, not a failed scoring run
     assert "error" in run.submitted(case, out, False)[0]
     # a label map holds whole numbers within int32's range, whatever its type
@@ -1694,9 +1700,9 @@ def test_a_coarse_field_is_checked_against_the_fixed_image_it_covers(monkeypatch
         fixed = large.grid(path)
 
         def checked(field):
-            sitk.WriteImage(field, f"{folder}/field.mha")  # ITK reads a NaN of a NIfTI file as 0
+            sitk.WriteImage(field, f"{folder}/field.nii.gz")
             try:
-                return fields.read(f"{folder}/field.mha", fixed, coarse=True)
+                return fields.read(f"{folder}/field.nii.gz", fixed, coarse=True)
             except ValueError:
                 return None
 
@@ -1711,7 +1717,7 @@ def test_a_coarse_field_is_checked_against_the_fixed_image_it_covers(monkeypatch
         assert checked(broken) is None
         assert checked(sitk.Image(level.GetSize(), sitk.sitkVectorFloat32, 2)) is None  # two components in 3D
         with pytest.raises(ValueError):  # off the large path, the fixed grid is required
-            fields.read(f"{folder}/field.mha", large.read(path))
+            fields.read(f"{folder}/field.nii.gz", large.read(path))
 
 
 def scored_twice(case: Case, field: sitk.Image, folder: Path) -> tuple[dict, dict]:
