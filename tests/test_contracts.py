@@ -1080,7 +1080,9 @@ def test_a_method_runs_as_its_app_through_the_runner_of_its_task(monkeypatch, tm
     assert corpus.restricted_licence(run.method_info("me/Apps:Mine#theirs")) == "GPL-3.0" and run.method_info("me/Apps:Mine#theirs")["tier"] == 2
     for script in run.RUNNER.glob("*/*.sh"):  # an apostrophe in an inline program once closed its quote
         assert subprocess.run(["bash", "-n", str(script)], capture_output=True).returncode == 0, script
-    monkeypatch.setenv("FIDOPT_APPS", str(tmp_path))
+    (tmp_path / "local" / "Plain").mkdir(parents=True)
+    (tmp_path / "local" / "Plain" / "app.json").write_text("{}")
+    monkeypatch.setenv("FIDOPT_APPS", str(tmp_path / "local"))
     assert run.provenance("me/Apps:Plain") == {}  # an app from a folder: its digest says what ran, not a revision of the hub
 
 
@@ -1166,6 +1168,43 @@ def test_a_slip_in_a_name_or_a_gpu_is_refused_with_what_was_meant(monkeypatch, t
     assert cli.gpu_name("cpu") == "cpu" and cli.gpu_name("1") == "1"
     with pytest.raises(argparse.ArgumentTypeError, match="banana"):
         cli.gpu_name("banana")
+
+
+def test_an_app_is_fetched_once_a_process_at_the_commit_its_cases_run(monkeypatch, tmp_path):
+    """A run's app comes from Hugging Face once, before its first case (runners/app.py fetch: konfai-apps download),
+    named at the commit the apps' konfai-apps resolves (app.py commit): every case runs that commit, the one its rows
+    name. Offline, the commit of its last fetch into this cache, nothing fetched, and a clear stop for an app never
+    fetched; an app of FIDOPT_APPS is neither fetched nor pinned; settings read from another app.json stop it."""
+    hub(monkeypatch, tmp_path / "hub", methods={"me/Apps:X": {}})
+    calls = tmp_path / "calls"
+    (tmp_path / "python").write_text(f'#!/bin/sh\ncase "$2" in commit) echo c0ffee ;; fetch) echo "$FIDOPT_APP" >> {calls} ;; esac\n')
+    (tmp_path / "python").chmod(0o755)
+    (tmp_path / "apps" / "Local").mkdir(parents=True)
+    (tmp_path / "apps" / "Local" / "app.json").write_text("{}")
+    for name, value in (("FIDOPT_APP_PYTHON", str(tmp_path / "python")), ("FIDOPT_APPS", str(tmp_path / "apps")),
+                        ("XDG_CACHE_HOME", str(tmp_path / "cache"))):
+        monkeypatch.setenv(name, value)
+
+    def fresh(offline):
+        monkeypatch.setattr("huggingface_hub.constants.HF_HUB_OFFLINE", offline)
+        for cached in (run.commit, run.fetch):
+            cached.cache_clear()
+
+    fresh(False)
+    assert [run.fetch(app) for app in ("me/Apps:X#fast", "me/Apps:X#fast", "me/Apps:Local")] == ["me/Apps@c0ffee:X#fast"] * 2 + ["me/Apps:Local"]
+    assert calls.read_text().splitlines() == ["me/Apps@c0ffee:X#fast"]
+    assert run.provenance("me/Apps:X#fast")["app_revision"] == "c0ffee" and run.provenance("me/Apps:Local") == {}
+    fresh(True)
+    assert run.fetch("me/Apps:X#fast") == "me/Apps@c0ffee:X#fast" and len(calls.read_text().splitlines()) == 1
+    with pytest.raises(SystemExit, match="never fetched"):
+        run.fetch("me/Apps:Y")
+    other = tmp_path / "other.json"
+    other.write_text('{"set": ["iterations=9"]}')
+    monkeypatch.setattr(run, "_fetched", lambda app: other)
+    fresh(True)
+    with pytest.raises(SystemExit, match="is not the one of the commit"):
+        run.fetch("me/Apps:X#fast")
+    fresh(False)
 
 
 def test_a_gpu_another_process_keeps_stops_the_command(monkeypatch):

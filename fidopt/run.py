@@ -65,6 +65,62 @@ def ready(arguments: list[str]) -> None:
         raise SystemExit(f"no Python of the apps at {arguments[0]}: run fidopt setup (or name one with FIDOPT_APP_PYTHON)")
 
 
+def _fetched_at(app: str) -> Path:
+    """Where the commit an app was last fetched at into this Hugging Face cache is kept: the one a run offline takes."""
+    from huggingface_hub import constants
+    key = hashlib.sha1(f"{constants.HF_HUB_CACHE}\n{app}".encode()).hexdigest()[:16]
+    return Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "fidopt" / "fetched" / key
+
+
+def _app_runner(task: str, app: str, **flags) -> subprocess.CompletedProcess:
+    """runners/app.py's ``task`` for this app, in the apps' Python."""
+    arguments = [python(), str(RUNNER / "app.py"), task]
+    ready(arguments)
+    return subprocess.run(arguments, env={**os.environ, "FIDOPT_APP": app}, text=True, **flags)
+
+
+@functools.cache
+def commit(app: str) -> str:
+    """The commit of a Hugging Face app's repository at the revision the apps' konfai-apps runs it at (its name's after
+    @, else the tag of that konfai-apps' release where the repository has it, else main), read once a process: the
+    commit its cases run and its rows name. Offline (HF_HUB_OFFLINE), the one its last fetch into this cache took."""
+    from huggingface_hub import constants
+    if constants.HF_HUB_OFFLINE:
+        if not _fetched_at(app).exists():
+            raise SystemExit(f"{app} was never fetched into this Hugging Face cache: run it once online")
+        return _fetched_at(app).read_text()
+    done = _app_runner("commit", app, capture_output=True)
+    if done.returncode:
+        raise SystemExit(f"the commit of {app} could not be read from Hugging Face (offline, HF_HUB_OFFLINE=1 runs the "
+                         f"one its last fetch took):\n{(done.stdout + done.stderr).strip()[-2000:]}")
+    return done.stdout.strip()
+
+
+@functools.cache
+def fetch(app: str) -> str:
+    """The app as its cases run it: at its commit, ``<repository>@<commit>:<App>[#<preset>]``, fetched whole into the
+    cache before the first case of a process (runners/app.py fetch), so that each case runs the commit its rows name
+    without asking the Hub. Offline, the commit its last fetch here took. An app of FIDOPT_APPS as it is named."""
+    from huggingface_hub import constants
+    if _local(app):
+        return app
+    sha = commit(app)
+    repository, _, entry = app.rpartition(":")
+    pinned = f"{repository.partition('@')[0]}@{sha}:{entry}"
+    if not constants.HF_HUB_OFFLINE:
+        if _app_runner("fetch", pinned).returncode:
+            raise SystemExit(f"{app} could not be fetched: what failed is said above")
+        _fetched_at(app).parent.mkdir(parents=True, exist_ok=True)
+        _fetched_at(app).write_text(sha)
+    # the settings a run passes are read from the app.json fidopt holds, which another command may have moved on
+    held, ran = _manifest(app), _fetched(pinned.partition("#")[0])
+    if held and ran and held.read_bytes() != ran.read_bytes():
+        raise SystemExit(f"the app.json fidopt reads {app}'s settings from ({held.parent.parent.name}) is not the one of the "
+                         f"commit its cases would run ({sha}): the app moved since (run it online), or fidopt's konfai-apps and the "
+                         "apps' differ (fidopt setup makes them one)")
+    return pinned
+
+
 def setup() -> None:
     """The environment of the apps (runners/venv), apart from fidopt's: konfai-apps installs an app's requirements
     there on its first run, so an app's pins never change fidopt's own packages. torch at fidopt's version, from
@@ -142,12 +198,19 @@ def _fetched(app: str) -> Path | None:
         return None
 
 
+def _local(method: str) -> Path | None:
+    """The app.json of the app of the method's name in the folder FIDOPT_APPS names, if it holds one: the runner takes
+    the app from there."""
+    local = os.environ.get("FIDOPT_APPS")
+    found = Path(local) / split(method)[0].rpartition(":")[2] / "app.json" if local else None
+    return found if found and found.exists() else None
+
+
 def _manifest(method: str) -> Path | None:
     """The app.json the method's facts are read from: of FIDOPT_APPS when that folder holds an app of its name, as the
     runner takes it from there; None for what is not an app (a result scored from elsewhere)."""
     app, revision, _ = split(method)
-    local = os.environ.get("FIDOPT_APPS")
-    if local and (found := Path(local) / app.rpartition(":")[2] / "app.json").exists():
+    if found := _local(method):
         return found
     return _apps().get(app) if not revision and app in _apps() else _fetched(method.partition("#")[0])
 
@@ -456,6 +519,8 @@ def _launch(method: str, inputs: list[str], work: Path, gpu: str, timeout: float
     environment = {**os.environ, **extra, **(more or {}), "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}
     log = work.parent / f"{work.name}.log"
     image = container()
+    if not image and "FIDOPT_APP" in extra:
+        environment["FIDOPT_APP"] = fetch(extra["FIDOPT_APP"])
     for _ in range(3):
         exclusive(gpu)
         if not image:
@@ -616,17 +681,11 @@ def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image 
 
 def provenance(app: str) -> dict:
     """What a row keeps of the code an app ran as, where it can be read: the commit of the app's Hugging Face repository
-    (``app_revision``: the revision konfai-apps runs it at, its name's after @, else the tag of konfai-apps' release where
-    the repository has it, else main) and the version of
-    KonfAI. Nothing for apps from a folder (FIDOPT_APPS), whose digest the row keeps (``apps``, configured)."""
-    if os.environ.get("FIDOPT_APPS"):
+    its cases run (``app_revision``, commit) and the version of KonfAI. Nothing for an app from a folder (FIDOPT_APPS),
+    whose digest the row keeps (``apps``, configured)."""
+    if _local(app):
         return {}
-    from huggingface_hub import HfApi
-    from konfai_apps.app_repository import split_repo_reference  # the revision konfai-apps runs: after @, else its release's tag
-    found = {}
-    repository, revision = split_repo_reference(app.rpartition(":")[0])
-    with contextlib.suppress(Exception):  # offline, or no access: the row says nothing rather than something wrong
-        found["app_revision"] = HfApi().model_info(repository, revision=revision or None).sha
+    found = {"app_revision": commit(app)}
     with contextlib.suppress(OSError, subprocess.SubprocessError):
         found["konfai"] = subprocess.run([python(), "-c", "import konfai; print(konfai.__version__)"], capture_output=True,
                                          text=True, timeout=120, check=True).stdout.strip()

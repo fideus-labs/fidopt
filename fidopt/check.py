@@ -26,7 +26,7 @@ from scipy.spatial.transform import Rotation
 
 from . import evaluation, fields, prompted, store
 from .corpus import Case, descriptor, method_licences, present, restricted_licence, slug, task
-from .run import command, method_info, ready, register, undeclared
+from .run import command, fetch, method_info, ready, register, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
 #: OK: the field as written finds t within ACCURATE mm and every wrong reading of it misses t by more than APART mm.
@@ -125,6 +125,8 @@ def convention(method: str, gpu: str, dimension: int) -> str:
     mask.CopyInformation(fixed)
     arguments, extra = command(method)
     ready(arguments)
+    if "FIDOPT_APP" in extra:
+        extra["FIDOPT_APP"] = fetch(extra["FIDOPT_APP"])
     environment = {**os.environ, **extra, "CUDA_VISIBLE_DEVICES": "" if gpu == "cpu" else gpu}  # as run.py: "cpu" hides every GPU
     verdicts = []
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:

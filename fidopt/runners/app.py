@@ -1,6 +1,13 @@
 """The runner of a KonfAI app as a method, for the three tasks: fidopt run gives it the app the method is (FIDOPT_APP, as
 konfai-apps names one: <repository>[@<revision>]:<App>[#<preset>]) and its settings (FIDOPT_APP_SET, NAME=VALUE a line,
-for --set), and runs it through konfai-apps, which fetches the app and installs its requirements on first use.
+for --set), and runs it through konfai-apps, which reads the app from the cache the fetch filled.
+
+    app.py commit
+        prints the commit konfai-apps runs the app at (its name's after @, else its release's tag, else main).
+    app.py fetch
+        the app, fetched whole into the Hugging Face cache with the apps it needs, its requirements installed
+        (konfai-apps download): fidopt does it once a process, before the first case, the app named at the commit its
+        cases then run (run.fetch). Nothing for an app of FIDOPT_APPS.
 
     app.py registration FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK MOVING_MASK]
         writes OUTDIR/DVF.nii.gz: the app's DisplacementField (or its Transform.h5 sampled there) on the fixed grid, in
@@ -30,7 +37,7 @@ import SimpleITK as sitk
 
 
 def manifest(app: str) -> Path:
-    """The app's app.json, next to the app or from the Hugging Face cache at the revision konfai-apps runs (a preset's
+    """The app's app.json, next to the app or in the Hugging Face cache at the revision konfai-apps runs (a preset's
     is its app's)."""
     app = app.split("#")[0]
     if ":" not in app:
@@ -39,7 +46,8 @@ def manifest(app: str) -> Path:
     from konfai_apps.app_repository import split_repo_reference  # the revision konfai-apps runs: after @, else its release's tag
     repository, entry = app.rsplit(":", 1)
     repository, revision = split_repo_reference(repository)
-    return Path(hf_hub_download(repository, f"{entry}/app.json", repo_type="model", revision=revision))
+    # as the fetch left it, before the cases
+    return Path(hf_hub_download(repository, f"{entry}/app.json", revision=revision, local_files_only=True))
 
 
 def grid(path: str) -> tuple:
@@ -61,8 +69,21 @@ def main(task: str, *arguments: str) -> None:
     if not (app := os.environ.get("FIDOPT_APP")):
         sys.exit("the app to run is FIDOPT_APP, which fidopt run sets")
     name = app.split(":", 1)[-1]
-    if os.environ.get("FIDOPT_APPS") and (Path(os.environ["FIDOPT_APPS"]) / name.split("#")[0]).is_dir():
+    local = bool(os.environ.get("FIDOPT_APPS")) and (Path(os.environ["FIDOPT_APPS"]) / name.split("#")[0] / "app.json").is_file()
+    if local:
         app = str(Path(os.environ["FIDOPT_APPS"]) / name)  # an app's folder, its preset kept
+    if task == "commit":
+        from huggingface_hub import HfApi
+        from konfai_apps.app_repository import split_repo_reference
+        repository, revision = split_repo_reference(app.partition("#")[0].rpartition(":")[0])
+        return print(HfApi().model_info(repository, revision=revision).sha)
+    if task == "fetch":  # an app's folder has nothing to fetch
+        if not local:
+            print(f"fetching {app}", flush=True)
+            done = subprocess.run([*runner, "download", app], capture_output=True, text=True)
+            if done.returncode:
+                sys.exit((done.stdout + done.stderr).strip()[-3000:] or f"konfai-apps download {app} failed")
+        return
     settings = [line for line in os.environ.get("FIDOPT_APP_SET", "").splitlines() if line]
     if task == "registration":
         fixed, moving, out, fixed_modality, moving_modality, *masks = arguments
@@ -79,9 +100,8 @@ def main(task: str, *arguments: str) -> None:
     out = Path(out).resolve()
     gpu = os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")[0]  # KonfAI names a GPU as that variable lists it
     tta = os.environ.get("FIDOPT_APP_TTA")  # the test-time copies the authors run ("tta"), which konfai-apps runs only when told
-    # --force-update: the app as published, not the copy the cache kept (konfai-apps reads a cached file as it is)
     done = subprocess.run([*runner, "infer", app, *(x for i in inputs for x in ("-i", str(Path(i).resolve()))), "-o", str(out / "app"),
-                           "--tmp-dir", str(out / "tmp"), "--force-update", *(["--gpu", gpu] if gpu else []),
+                           "--tmp-dir", str(out / "tmp"), *(["--gpu", gpu] if gpu else []),
                            *(f"--set={s}" for s in settings), *(["--tta", tta] if tta else [])])
     if done.returncode:
         sys.exit(done.returncode)

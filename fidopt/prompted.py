@@ -224,10 +224,12 @@ class Session:
     """
 
     def __init__(self, method: str, gpu: str, log: Path, timeout: float, modality: str = ""):
-        from .run import command, method_info, ready
+        from .run import command, fetch, method_info, ready
         self.gpu = gpu
         arguments, extra = command(method)
         ready(arguments)
+        if "FIDOPT_APP" in extra:
+            extra["FIDOPT_APP"] = fetch(extra["FIDOPT_APP"])
         info = method_info(method)
         if info.get("box"):  # which box the app takes of the protocol's: "volume" or "slice"
             extra["FIDOPT_BOX"] = info["box"]

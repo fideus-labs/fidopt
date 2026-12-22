@@ -8,6 +8,7 @@
 | `FIDOPT_WORK` | scratch: downloads being prepared, a run's outputs and logs, the evaluation's workspace; the system's temporary folder unless set, often too small for 3D datasets |
 | `FIDOPT_APPS` | a folder of apps (`<App>/app.json`, a method being added or changed), run instead of the published app of the same name |
 | `TORCH_INDEX` | the index `fidopt setup` installs torch from: CUDA 13's on a machine with an NVIDIA GPU, the CPU build's elsewhere, unless set |
+| `HF_HUB_OFFLINE` | `1` on a machine without network: a run takes an app at the commit its last fetch into this Hugging Face cache took, where it fetches the app from Hugging Face before its first case otherwise |
 | `HF_TOKEN` | your Hugging Face token, where an account is needed: `fidopt publish`; `fidopt corrections` reads without one |
 
 ## For contributors and maintainers
@@ -21,5 +22,5 @@
 | `FIDOPT_WARP_SECRET` | the maintainers' secret a test case's known warp is drawn with (`fidopt build`): without it, the test cases of a dataset with a known warp are not built, they come built from Hugging Face |
 | `FIDOPT_RESULT_IMAGES` | a folder `fidopt run` writes each result's image into, for the site's viewer |
 | `FIDOPT_APP_PYTHON` | the Python the apps run in, with KonfAI and konfai-apps: the one `fidopt setup` makes (`fidopt/runners/venv`) unless set |
-| `FIDOPT_APP_RUNNER` | the command that runs an app, with its own arguments: the `konfai-apps` beside that Python unless set; another runner of its interface (`konfai-edge-apps`) |
+| `FIDOPT_APP_RUNNER` | the command that runs an app, with its own arguments: the `konfai-apps` beside that Python unless set; another runner of its interface, its `infer` and `download` (`konfai-edge-apps`) |
 | `FIDOPT_HF_CLIENT_ID` | the Hugging Face OAuth app a reader opens a correction with, read when the site is built (`fidopt site`); without it the site says what to upload by hand |

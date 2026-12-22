@@ -28,7 +28,7 @@ import SimpleITK as sitk
 assert sys.argv[1:] == ["--serve"], "serve.py --serve: fidopt's prompted contract"
 APP = os.environ["FIDOPT_APP"]  # <repository>:<app>
 NAME = APP.rsplit(":", 1)[-1]
-if os.environ.get("FIDOPT_APPS") and (Path(os.environ["FIDOPT_APPS"]) / NAME.split("#")[0]).is_dir():
+if os.environ.get("FIDOPT_APPS") and (Path(os.environ["FIDOPT_APPS"]) / NAME.split("#")[0] / "app.json").is_file():
     APP = str(Path(os.environ["FIDOPT_APPS"]) / NAME)  # an app's folder, its preset kept
 SETTINGS = [line for line in os.environ.get("FIDOPT_APP_SET", "").splitlines() if line.strip()]
 BOX = os.environ.get("FIDOPT_BOX", "volume")
@@ -44,8 +44,8 @@ from konfai.utils.dataset.memory_file import held, take  # noqa: E402
 from konfai_apps.app import KonfAIApp  # noqa: E402
 GPU = cuda_visible_devices()[:1]  # KonfAI names a GPU by the index CUDA_VISIBLE_DEVICES lists; none: the CPU
 
-# the app as published, not the copy the cache kept; its requirements installed on first use
-app = KonfAIApp(APP, download=True, force_update=not Path(APP).is_dir())
+# the app at the commit fidopt fetched it at (run.fetch), from the cache
+app = KonfAIApp(APP, download=True, force_update=False)
 opened = ExitStack()  # the app's session, open from one step to the next
 shown: dict = {}  # its settings, the session, the image it holds (its path, its header) and where each target's mask is
 
