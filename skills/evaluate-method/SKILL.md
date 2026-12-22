@@ -31,7 +31,7 @@ export FIDOPT_DATA=/path/to/corpus FIDOPT_WORK=/path/to/scratch
 ## 1. Choose the datasets
 
 ```bash
-# name, task, region and modalities, test and development cases, licence, title
+# name, task, region and modalities, test and development cases, license, title
 fidopt datasets --task segmentation
 # those whose labels hold a structure
 fidopt datasets --task segmentation --structure spleen
@@ -44,7 +44,7 @@ fidopt table --track <track> --json
 
 The dataset's `dataset.json` holds the rest (`<name>/dataset.json` on `fideus-labs/fidopt`, or
 `fideus-labs/fidopt-restrictive` for a non-commercial one): where the data comes from (`origin`, `access`), its truth,
-its licence. A method never runs on a dataset its weights saw (`trained_on` in its `app.json`). A segmentation that writes
+its license. A method never runs on a dataset its weights saw (`trained_on` in its `app.json`). A segmentation that writes
 some of a dataset's structures is scored on those, and ranked only among lines scored on the same ones: elsewhere it is
 shown under the ranking, structure by structure beside the others ([the protocol](https://docs.fidopt.io/protocol.html), "Rank").
 
@@ -61,7 +61,7 @@ fidopt get <name> --train --avoid avoid.txt
 
 Cases go to `$FIDOPT_DATA/<name>/development/` and `train/`, the test cases (`fidopt get <name> --test`) to `test/`, as
 the corpus repository lays them out. It never builds a test case. What else the repository does not hold, `fidopt get` builds where the dataset's
-`prepare.py` fetches its own data (`source.fetch` in the descriptor), printing the licence you download the data under.
+`prepare.py` fetches its own data (`source.fetch` in the descriptor), printing the license you download the data under.
 Elsewhere it says where the data is, and the steps are by hand: the descriptor says where to download it, the docstring of the
 dataset's `prepare.py`, beside its descriptor, how to call it. Then:
 
@@ -91,7 +91,7 @@ benchmark must know of it ([Add a method](https://docs.fidopt.io/add-method.html
 app ([Environment variables](https://docs.fidopt.io/environment.html)).
 
 ```bash
-# its licence, then a registration's convention on a synthetic pair
+# its license, then a registration's convention on a synthetic pair
 fidopt check <method>
 # on a development case: a segmentation's or a synthesis's check
 fidopt check <method> --on <dataset> <case>

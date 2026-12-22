@@ -9,7 +9,7 @@ changed. FIDOPT_APP may be an app's folder (an app of FIDOPT_APPS, run.fetch).
 Each target of a step is a case of its own, named by its id from one step to the next:
 
 - the image, shared by the targets;
-- its prompts, physical points, each labelled with its kind: the box's two opposite corners (box), then the clicks in
+- its prompts, physical points, each labeled with its kind: the box's two opposite corners (box), then the clicks in
   their order (positive, negative). FIDOPT_BOX says which box the method takes of the protocol's:
   "volume", its middle slice's box over the lesion's slices, or "slice", on that middle slice alone (app.json "box").
 

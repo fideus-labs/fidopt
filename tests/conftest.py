@@ -12,17 +12,17 @@ import pytest
 from fidopt import corpus, published, run
 
 
-#: The licences the test hub admits, for datasets (licences.json) and for methods (methods/screening.json)
-DATASET_LICENCES = {"CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "BSD-3-Clause"}
-METHOD_LICENCES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "CC0-1.0", "Unlicense"}
+#: The licenses the test hub admits, for datasets (licences.json) and for methods (methods/screening.json)
+DATASET_LICENSES = {"CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "BSD-3-Clause"}
+METHOD_LICENSES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "CC0-1.0", "Unlicense"}
 
 
 @pytest.fixture(autouse=True, scope="session")
-def _licences():
+def _licenses():
     """For the whole session: a module's hub (test_site's) is made before any test's own patches."""
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(corpus, "dataset_licences", lambda: DATASET_LICENCES)
-        patch.setattr(corpus, "method_licences", lambda task: METHOD_LICENCES)
+        patch.setattr(corpus, "dataset_licenses", lambda: DATASET_LICENSES)
+        patch.setattr(corpus, "method_licenses", lambda task: METHOD_LICENSES)
         yield
 
 
@@ -50,13 +50,13 @@ def methods_in(monkeypatch, folder):
 
 
 def manifest(info: dict) -> dict:
-    """The app.json that says ``info`` of a method, as run.method_info reads it back: its title, summary, licence and
+    """The app.json that says ``info`` of a method, as run.method_info reads it back: its title, summary, license and
     task in the app's own words, the rest under its own name; ``presets``, {name: what the preset says}, as it is."""
     info = {"device": "cpu", **info}  # what makes an app a method; "device": None writes an app that is not one
     if info["device"] is None:
         del info["device"]
     presets = info.pop("presets", {})
-    own = {new: info.pop(old) for old, new in (("title", "display_name"), ("summary", "short_description"), ("licence", "license"), ("task", "task")) if old in info}
+    own = {new: info.pop(old) for old, new in (("title", "display_name"), ("summary", "short_description"), ("license", "license"), ("task", "task")) if old in info}
     if info.pop("masks", None) == "required":  # as an app says it: its fixed mask is a required input
         own["inputs"] = {"FixedMask": {"required": True}}
     if "structures" in info:  # the names of the labels it writes
@@ -85,7 +85,7 @@ def scripted(monkeypatch, scripts: dict):
 def described(title, **info):
     """A descriptor with every field a page reads, of an open dataset of two test cases and one development case."""
     return {"title": title, "description": f"{title}, made up for a test.", "anatomy": "abdomen", "aligned": True,
-            "split": "2 test cases.", "origin": ["https://example.org"], "access": "open", "licence": "CC BY 4.0",
+            "split": "2 test cases.", "origin": ["https://example.org"], "access": "open", "license": "CC BY 4.0",
             "spdx": "CC-BY-4.0", "use": "open", "notes": [], "cases": ["c1", "c2"], "development": ["d1"],
             "source": {"layout": {}}, **info}
 
@@ -109,11 +109,11 @@ SAMPLE = {
     },
     "methods": {
         "me/Apps:Reg": {"title": "A registration", "device": "cpu", "summary": "Made up.", "source": "https://example.org", "version": "1.0", "paper": "",
-                        "licence": "MIT", "trained_on": ["Seg"]},
+                        "license": "MIT", "trained_on": ["Seg"]},
         "me/Apps:Seg": {"title": "A segmentation", "task": "segmentation", "device": "gpu", "summary": "Made up.", "source": "https://example.org", "version": "1.0",
-                        "paper": "", "licence": "MIT", "structures": ["liver", "spleen"]},
+                        "paper": "", "license": "MIT", "structures": ["liver", "spleen"]},
         "me/Apps:Syn": {"title": "A synthesis", "task": "synthesis", "device": "gpu", "summary": "Made up.", "source": "https://example.org", "version": "1.0",
-                        "paper": "", "licence": "MIT", "modalities": ["mr", "ct"]},
+                        "paper": "", "license": "MIT", "modalities": ["mr", "ct"]},
     },
 }
 

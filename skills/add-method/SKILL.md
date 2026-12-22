@@ -1,6 +1,6 @@
 ---
 name: add-method
-description: Add a published method to fidopt for registration, segmentation or synthesis, from the candidate to the rows on the boards - its licence for code and weights, its training data against the test cases, a pinned install, its port to a KonfAI app that gives the authors' results, the check, and the run. Use when asked to add, port, wrap, run or rerun a method, to find methods for a dataset or a task, or to prepare a campaign of methods.
+description: Add a published method to fidopt for registration, segmentation or synthesis, from the candidate to the rows on the boards - its license for code and weights, its training data against the test cases, a pinned install, its port to a KonfAI app that gives the authors' results, the check, and the run. Use when asked to add, port, wrap, run or rerun a method, to find methods for a dataset or a task, or to prepare a campaign of methods.
 license: Apache-2.0
 ---
 
@@ -25,13 +25,13 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
 ## The order of work
 
 0. **Screen first.** Candidates come from `methods/screening.json` of the apps repository of their task, the
-   screening of that task's published methods: each row with its code and weights licences, training data and
+   screening of that task's published methods: each row with its code and weights licenses, training data and
    verdict. A method not in it gets its row in the same pull request as its app (Finish).
-1. **Licence, code and weights.** Read both on their own pages: the repository's LICENSE and the weights' host (model
-   card, release, Zenodo, figshare). The rule is PROTOCOL.md, section 5: `app.json` declares the real licence, and a
-   licence `admitted_licences` does not list (in `methods/screening.json` of the apps repository of its task) is marked
-   beside the results. With no licence, or terms that forbid running it here, stop and say why. Weights on Google Drive with no statement beside them are taken
-   under the repository's licence; write that in the pull request's description.
+1. **License, code and weights.** Read both on their own pages: the repository's LICENSE and the weights' host (model
+   card, release, Zenodo, figshare). The rule is PROTOCOL.md, section 5: `app.json` declares the real license, and a
+   license `admitted_licences` does not list (in `methods/screening.json` of the apps repository of its task) is marked
+   beside the results. With no license, or terms that forbid running it here, stop and say why. Weights on Google Drive with no statement beside them are taken
+   under the repository's license; write that in the pull request's description.
 2. **Training data against the test cases.** Name the datasets the weights were trained on. When one of them is in
    the corpus, the method may only be scored on cases it never saw: find its split (often in its code: a seed, a
    list, a sorted glob), check it against the descriptor's `cases`, and if they cross, ask the maintainers (a
@@ -50,7 +50,7 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    benchmark must know of it (`docs/add-method.md`; `FIDOPT_APPS` names the folder of apps it is in until it is merged), and published in
    `fideus-labs/fidopt-registration`, `-segmentation` or `-synthesis` by a pull request the maintainers merge. The method's name is the
    app's, `<repository>:<App>`. It does what the authors'
-   own script does (their resize, normalisation, threshold, test-time augmentation), calling their functions where it
+   own script does (their resize, normalization, threshold, test-time augmentation), calling their functions where it
    can; anything beyond it (bringing a map back to the image's grid, a label map from overlapping outputs, a field of
    view) is said in `app.json`. Labels are named with `fidopt/structures.json` (ask for a name it lacks); a model
    per dataset is an app or a preset restricted by `"datasets"`. Its `fidopt check` must say OK, run as

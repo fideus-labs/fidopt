@@ -37,7 +37,7 @@ from fidopt.corpus import corpus_of, descriptor
 api = HfApi()  # HF_TOKEN: your account
 by = api.whoami()["name"]
 dataset, case, what, files = "<dataset>", "<case>", "labels", ["corrected.nii.gz"]
-corpus = corpus_of(descriptor(dataset)["use"])  # the corpus repository of the dataset's licence
+corpus = corpus_of(descriptor(dataset)["use"])  # the corpus repository of the dataset's license
 folder = f"corrections/{dataset}/{case.replace('/', '__')}/{time.strftime('%Y%m%d%H%M%S', time.gmtime())}-{by}"
 said = {"dataset": dataset, "case": case, "what": what,
         "note": "<what is wrong, and what the file changes>", "by": by, "files": files}

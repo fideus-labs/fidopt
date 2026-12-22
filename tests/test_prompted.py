@@ -1,6 +1,6 @@
 """Segmentation from prompts (fidopt/prompted.py), without the corpus and without a GPU: pytest tests/test_prompted.py.
 
-The boxes and the clicks are held to the challenge organisers' own code (cvpr25_reference.py). A whole session runs a
+The boxes and the clicks are held to the challenge organizers' own code (cvpr25_reference.py). A whole session runs a
 stand-in method that paints the boxes and the clicks it is given: it improves with its corrections when it reads the
 points in the contract's order (i, j, k), and not when it reads them reversed, which is the error the contract invites.
 """
@@ -20,17 +20,17 @@ from fidopt.corpus import Case
 import cvpr25_reference as reference  # the challenge's own code, with its connected components (cc3d)
 
 
-def ellipsoid(shape, centre, radii) -> np.ndarray:
+def ellipsoid(shape, center, radii) -> np.ndarray:
     grid = np.indices(shape, dtype=float)
-    return sum(((g - c) / r) ** 2 for g, c, r in zip(grid, centre, radii)) <= 1
+    return sum(((g - c) / r) ** 2 for g, c, r in zip(grid, center, radii)) <= 1
 
 
 def blobs(rng: np.random.RandomState, shape) -> np.ndarray:
     """A lumpy lesion: a few overlapping ellipsoids."""
     mask = np.zeros(shape, bool)
     for _ in range(rng.randint(1, 4)):
-        centre = [rng.uniform(0.3, 0.7) * s for s in shape]
-        mask |= ellipsoid(shape, centre, [rng.uniform(2, 0.3 * s) for s in shape])
+        center = [rng.uniform(0.3, 0.7) * s for s in shape]
+        mask |= ellipsoid(shape, center, [rng.uniform(2, 0.3 * s) for s in shape])
     return mask
 
 
@@ -73,7 +73,7 @@ def test_a_right_mask_gets_no_click():
     assert prompted.correction(target.copy(), target) is None
 
 
-def test_targets_are_lesions_of_at_least_a_tenth_of_a_millilitre():
+def test_targets_are_lesions_of_at_least_a_tenth_of_a_milliliter():
     truth = np.zeros((20, 40, 40), np.uint8)
     truth[ellipsoid(truth.shape, (10, 10, 10), (4, 6, 6))] = 2
     truth[ellipsoid(truth.shape, (10, 10, 21), (4, 6, 6))] = 2  # touches the first: one lesion

@@ -13,7 +13,7 @@ const madeIn = name => FIDLAB.find(e => e.app_repo === name);
 // Where the rest of the project is: the code, the corpus, the documentation on its own host.
 const LINKS = {code: "https://github.com/fideus-labs/fidopt", data: "https://huggingface.co/datasets/fideus-labs/fidopt", docs: "https://docs.fidopt.io/"};
 
-// The tasks, as the descriptors and the tracks name them. In every list, a dataset whose licence admits it to a
+// The tasks, as the descriptors and the tracks name them. In every list, a dataset whose license admits it to a
 // public leaderboard comes before one shown apart.
 const TASKS = {registration: "Registration", segmentation: "Segmentation", synthesis: "Synthesis"};
 const taskOf = track => TRACKS[track].task ?? "registration";
@@ -99,8 +99,8 @@ const ORDER = [...new Set(BY_TRUTH.flatMap(t => TRACKS[t].datasets))].filter(d =
 const trackOf = dataset => Object.keys(TRACKS).find(t => TRACKS[t].datasets.includes(dataset));
 // A task's leaderboards, those ranked apart last.
 const tracksOf = task => BY_TRUTH.filter(t => taskOf(t) === task);
-// Two boards. The official one ranks the datasets whose licence admits them, as the paid service and any public
-// release of the data do; the research one ranks every dataset of the corpus, each showing its licence. An address
+// Two boards. The official one ranks the datasets whose license admits them, as the paid service and any public
+// release of the data do; the research one ranks every dataset of the corpus, each showing its license. An address
 // ending in "?research" or "?official" chooses; the choice stays while one moves through the site.
 let RESEARCH = false;
 const entered = datasets => datasets.filter(d => SETS[d]?.cases.length && (RESEARCH || SETS[d].admitted));
@@ -123,7 +123,7 @@ const structuresOf = d => typeof SETS[d].truth?.labels === "object" ? Object.val
 const rankedGrades = d => ["labels", "landmarks", "target"].map(k => SETS[d].truth.quality?.[k]).filter(Boolean);
 // Do its terms let anyone use it, whatever the use (its corpus repository follows).
 const isOpen = d => (SETS[d]?.use ?? "open") === "open";
-// How a dataset is found on the datasets page: every dataset of the corpus, whatever its licence, by what it is.
+// How a dataset is found on the datasets page: every dataset of the corpus, whatever its license, by what it is.
 const FAMILY = {xr: "xray", pet: "nuclear", spect: "nuclear", fluorescence: "microscopy", em: "microscopy", shg: "microscopy", brightfield: "microscopy",
                 histology: "microscopy", "electron microscopy": "microscopy", fundus: "photo", optical: "photo", sar: "photo", dermoscopy: "photo", endoscopy: "photo"};
 const family = modality => FAMILY[modality] ?? modality;
@@ -139,7 +139,7 @@ const BROWSE = {
   truth: {title: "Ground truth", options: {people: "By people", checked: "Checked by people", image: "A real image", released: "As released", program: "By a program"},
           of: d => { const held = rankedGrades(d); return [held.every(grade => MADE.has(grade)) ? "program" : SETS[d].task === "synthesis" ? "image"
             : held.includes("expert") ? "people" : held.includes("semi-automatic") ? "checked" : "released"]; }},
-  licence: {title: "Licence", options: {open: "Open", restricted: "Restricted"}, of: d => [isOpen(d) ? "open" : "restricted"]},
+  license: {title: "License", options: {open: "Open", restricted: "Restricted"}, of: d => [isOpen(d) ? "open" : "restricted"]},
   dimension: {title: "Images", options: {3: "3D", 2: "2D"}, of: d => [String(SETS[d].dimension ?? 3)]},
 };
 const EVERY = Object.fromEntries(Object.keys(BROWSE).map(f => [f, "all"]));
@@ -220,7 +220,7 @@ const METHOD_FACETS = {
   modality: {...BROWSE.modality, of: m => m.modalities ? [...new Set(m.modalities.map(family))] : Object.keys(BROWSE.modality.options)},
   region: {title: "Region", options: Object.fromEntries([...new Set(KNOWN.flatMap(k => about(k).anatomy ?? []))].sort().map(x => [x, x[0].toUpperCase() + x.slice(1)])),
            of: m => m.anatomy ?? Object.keys(METHOD_FACETS.region.options)},
-  licence: {title: "Licence", options: {open: "Open", other: "Other"}, of: m => [m.open ? "open" : "other"]},
+  license: {title: "License", options: {open: "Open", other: "Other"}, of: m => [m.open ? "open" : "other"]},
 };
 const SORTS = {name: "Name", ranked: "Datasets ranked on"};
 const methodsMatching = choice => KNOWN.filter(k => Object.entries(METHOD_FACETS)
@@ -228,7 +228,7 @@ const methodsMatching = choice => KNOWN.filter(k => Object.entries(METHOD_FACETS
 
 // A method by its name and how it is run, [name, how]. Its app names it (app.json's display_name, whose words after
 // the last comma say how it is run: "…, KonfAI port"), with its preset's name where it is run through one; a method
-// that is no app the catalogue knows keeps the name its rows give it.
+// that is no app the catalog knows keeps the name its rows give it.
 function named(method, dataset) {
   // The reference: the zero field, within one modality the source as given; a segmentation has none, only its ground truth.
   if (method === "identity") return [{synthesis: "Source as given", segmentation: "No method"}[SETS[dataset]?.task] ?? "No registration", ""];

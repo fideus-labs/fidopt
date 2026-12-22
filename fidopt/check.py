@@ -1,4 +1,4 @@
-"""Does a method carry an admitted licence, and does its field follow the benchmark's convention? A synthetic pair
+"""Does a method carry an admitted license, and does its field follow the benchmark's convention? A synthetic pair
 with a known answer.
 
 A smooth random volume gets an oblique, axis-permuted direction, anisotropic spacing and an arbitrary origin; the moving
@@ -6,7 +6,7 @@ image is that volume shifted by a known world translation t, so the fixed point 
 the method must return u = t: (a) with the moving image on the fixed grid, (b) with it on an axis-aligned 1 mm grid.
 The same field read with a wrong convention (sign, component order, RAS axes, direction, spacing) must miss t.
 A mask of ones is given as the fixed mask, for the methods that need one. A method whose app.json names 2D in
-``"dimensions"`` is checked on a 2D pair too: a colour image, three 8-bit components a pixel as photographs come, so
+``"dimensions"`` is checked on a 2D pair too: a color image, three 8-bit components a pixel as photographs come, so
 that its app's conversion to one value a pixel runs as well.
 
 A network trained on anatomy has no reason to register that volume: its proof is ``check_on``, the real scorer on a case
@@ -25,7 +25,7 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
 from . import evaluation, fields, prompted, store, tasks
-from .corpus import RESULTS, Case, descriptor, method_licences, present, restricted_licence, slug, task
+from .corpus import RESULTS, Case, descriptor, method_licenses, present, restricted_license, slug, task
 from .run import method_info, refusal, started, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
@@ -36,14 +36,14 @@ ACCURATE, APART, MARGIN = 1.0, 2.5, 0.5
 LEAD = {"dice": 0.01, "tre": 0.5}
 
 
-def licence(method: str) -> bool:
-    """Is the licence the method's app.json declares (``license``, an SPDX identifier) one the benchmark admits, and
-    the licence of the data its weights learnt from (``training_licence``) one a dataset of the official board may carry?"""
-    declared_licence = str(method_info(method).get("licence", "")).strip()
-    why = restricted_licence({**method_info(method), "licence": declared_licence})
-    print(f"{method}, licence: {declared_licence or 'none declared'}; " + ("open" if why is None else
-          f"{why}, not among the open ones ({', '.join(sorted(method_licences(task(method_info(method)))))}): ranked, its licence marked beside its results"
-          if why == declared_licence else f"{why}: ranked, that licence marked beside its results"))
+def license(method: str) -> bool:
+    """Is the license the method's app.json declares (``license``, an SPDX identifier) one the benchmark admits, and
+    the license of the data its weights learned from (``training_license``) one a dataset of the official board may carry?"""
+    declared_license = str(method_info(method).get("license", "")).strip()
+    why = restricted_license({**method_info(method), "license": declared_license})
+    print(f"{method}, license: {declared_license or 'none declared'}; " + ("open" if why is None else
+          f"{why}, not among the open ones ({', '.join(sorted(method_licenses(task(method_info(method)))))}): ranked, its license marked beside its results"
+          if why == declared_license else f"{why}: ranked, that license marked beside its results"))
     return why is None
 
 
@@ -58,15 +58,15 @@ def trained_on(method: str) -> bool:
 
 def pair(dimension: int = 3) -> tuple[sitk.Image, dict[str, sitk.Image], np.ndarray]:
     volume = gaussian_filter(np.random.default_rng(0).standard_normal((64, 72, 80) if dimension == 3 else (112, 128)), 2)
-    # non-negative, 0 outside: a centre-of-mass initialisation means nothing on a zero-mean volume
+    # non-negative, 0 outside: a center-of-mass initialization means nothing on a zero-mean volume
     volume = volume - volume.min()
     if dimension == 3:
         fixed = sitk.GetImageFromArray((volume * 1000).astype(np.float32))
         fixed.SetSpacing((0.7, 1.1, 2.5))
         direction = Rotation.from_rotvec(np.deg2rad(30) * np.array([1, 2, 3]) / np.sqrt(14)).as_matrix() @ np.eye(3)[[1, 2, 0]]
-    else:  # a colour image, on the 3D grid's finest and coarsest spacings, its index axes turned past a half turn
-        grey = volume / volume.max() * 255
-        fixed = sitk.GetImageFromArray(np.stack([grey, 0.8 * grey, 0.5 * grey], -1).astype(np.uint8), isVector=True)
+    else:  # a color image, on the 3D grid's finest and coarsest spacings, its index axes turned past a half turn
+        gray = volume / volume.max() * 255
+        fixed = sitk.GetImageFromArray(np.stack([gray, 0.8 * gray, 0.5 * gray], -1).astype(np.uint8), isVector=True)
         fixed.SetSpacing((0.7, 2.5))
         direction = Rotation.from_rotvec([0, 0, np.deg2rad(215)]).as_matrix()[:2, :2]
     fixed.SetDirection(direction.ravel().tolist())
@@ -80,11 +80,11 @@ def pair(dimension: int = 3) -> tuple[sitk.Image, dict[str, sitk.Image], np.ndar
 
 
 def check(method: str, gpu: str = "cpu") -> bool:
-    """The licence, then the convention in every dimension the method takes: OK, FAILED, or UNDECIDED when the field
+    """The license, then the convention in every dimension the method takes: OK, FAILED, or UNDECIDED when the field
     did not find the translation, which tells nothing of its convention. Only OK passes."""
-    licence(method)  # a method shown apart for its licence is checked all the same: it runs
+    license(method)  # a method shown apart for its license is checked all the same: it runs
     if task(method_info(method)) != "registration":  # no synthetic pair: a real case
-        raise SystemExit(f"its licence is read; a {method_info(method)['task']} method's result is checked on a case: "
+        raise SystemExit(f"its license is read; a {method_info(method)['task']} method's result is checked on a case: "
                          f"fidopt check {method} --on <dataset> <case>")
     verdicts = [convention(method, gpu, d) for d in method_info(method).get("dimensions", [3])]
     verdict = min(verdicts, key=("FAILED", "UNDECIDED", "OK").index, default="UNDECIDED")
@@ -203,8 +203,8 @@ def check_synthesis_on(method: str, case: Case, gpu: str = "cpu") -> bool:
         if (synthetic := produced(method, case, tmp, gpu)) is None:
             return False
         target = store.read(case.target)
-        inside = store.read(case.mask) if case.mask else sitk.OtsuThreshold(fields.grey(target), 0, 1)
-        real = sitk.GetArrayFromImage(target).astype(np.float32)  # a colour image's channels last: a median each
+        inside = store.read(case.mask) if case.mask else sitk.OtsuThreshold(fields.gray(target), 0, 1)
+        real = sitk.GetArrayFromImage(target).astype(np.float32)  # a color image's channels last: a median each
         constant = sitk.GetImageFromArray(np.broadcast_to(np.median(real[sitk.GetArrayViewFromImage(inside) > 0], axis=0), real.shape).copy(),
                                           isVector=target.GetNumberOfComponentsPerPixel() > 1)
         constant.CopyInformation(target)
@@ -252,7 +252,7 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "cpu") -> bool:
         print(f"{dataset}/{name} is a test case: read the verdict, never choose anything by its score "
               f"(its development cases: {', '.join(descriptor(dataset).get('development', [])[:3]) or 'none'})")
     kind = task(method_info(method))
-    licence(method)  # the licence first, as on a synthetic pair; a method shown apart is checked all the same
+    license(method)  # the license first, as on a synthetic pair; a method shown apart is checked all the same
     if prompted.protocols(method):
         return check_prompted_on(method, case, gpu)
     if kind == "segmentation":

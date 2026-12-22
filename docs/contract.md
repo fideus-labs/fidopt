@@ -15,7 +15,7 @@ a mask of ones when none is given, which `Registration` turns into `None`). Outp
   your deformable stage. The exception is a dataset scored as a rigid registration (`"registration": "rigid"` in its
   descriptor): its images are left where their provider put them, and it is run only by a method whose `app.json` says `"rigid": true`, a preset that runs its rigid stage alone and writes that
   transform as the field. A method never sees the ground truth. On a 2D dataset the images are 2D, as the provider
-  delivers them, a colour or multiband image one vector a pixel: the app converts it or passes the components on as
+  delivers them, a color or multiband image one vector a pixel: the app converts it or passes the components on as
   [the protocol](protocol.md) says ("Same inputs"). ANTs and Demons are given the mean of the components here, greedy
   and NiftyReg the components.
 - **Output.** The field in the convention of [the protocol](protocol.md#2-the-field-and-its-convention), which
@@ -59,7 +59,7 @@ that corrects its last mask, `Previous` (`SEGMENTATION`, not required), which it
   (`KonfAIApp.session`): its model loaded once, the case's image held once, each target a case of its own from one
   step to the next, and each output written where a click changed it. What the network makes of the image alone, it
   keeps with `konfai.network.prompted.of_image`.
-- **The prompts** are physical points, each labelled with its kind: `box` for each of the box's two opposite corners,
+- **The prompts** are physical points, each labeled with its kind: `box` for each of the box's two opposite corners,
   then `positive` or `negative` for each click, in their order. Which box the app is given, and whether it is given
   corrective clicks, its `app.json` says (`"box"`, `"corrections"`: [Add a method](add-method.md)).
 - **Settings** may take the case's `{modality}` (`CT`, `MR`, `PET`).

@@ -10,7 +10,7 @@ it through konfai-apps, by one contract:
 
 and writes OUTDIR/DVF.nii.gz, the benchmark's field (see fields.py). It is given the pair, its modalities
 (docs/contract.md names them) and the masks the dataset allows, never the ground truth. A 2D pair
-comes as the provider delivers it, a colour photograph one vector a pixel: a method that needs one value a pixel makes
+comes as the provider delivers it, a color photograph one vector a pixel: a method that needs one value a pixel makes
 it itself, and one whose app.json does not name 2D in ``"dimensions"`` is not run on it.
 ``identity`` is the zero field, the "no registration" row.
 On a large dataset (large.py) the app is given the levels of the pair it can hold, or the OME-Zarr stores, and its field
@@ -43,7 +43,7 @@ import psutil
 import SimpleITK as sitk
 
 from . import __version__, fields, large, previews, prompted, published, store, truth
-from .corpus import RESULTS, Case, builds, descriptor, development_results, folder, label_map_flaw, present, results, settings, slug, task
+from .corpus import RESULTS, Case, builds, descriptor, development_results, folder, label_map_flaw, present, respelled, results, settings, slug, task
 from .corpus import task as task_of  # run() names its task object `task`
 
 #: The Hugging Face repository of each task's apps, an app a folder (<App>/app.json); its apps.json names the apps of
@@ -243,14 +243,14 @@ def described(method: str) -> bool:
 
 
 # what an app.json says for a benchmark, beside what describes the app to konfai-apps (docs/add-method.md)
-FACTS = ("trained_on", "training_licence", "device", "source", "version", "paper", "dimensions", "anatomy", "channels", "monomodal",
+FACTS = ("trained_on", "training_license", "device", "source", "version", "paper", "dimensions", "anatomy", "channels", "monomodal",
          "rigid", "max_side", "ome_zarr", "datasets", "set", "tier", "by", "presets_only",
          "protocols", "corrections", "box",  # a prompted app's (prompted.py)
          "against_authors")
 
 
 def method_info(method: str) -> dict:
-    """What the method is, the device it needs, what it applies to, all read in its app.json: its name, summary, licence
+    """What the method is, the device it needs, what it applies to, all read in its app.json: its name, summary, license
     and task (``display_name``, ``short_description``, ``license``, ``task``), the
     modalities it takes, the structures it writes (``terminology``), its test-time copies (``tta``), whether it needs
     masks (a required ``FixedMask`` input), and the keys of FACTS. A preset is described by its own ``description``
@@ -267,23 +267,23 @@ def method_info(method: str) -> dict:
             near = [f"{typed}:{entry}" if (entry := m.rpartition(":")[2]) in mine else m for m in near]
         raise SystemExit(f"no method {method}: neither a published app nor one in FIDOPT_APPS ({os.environ.get('FIDOPT_APPS') or 'not set'})"
                          + (f"; did you mean {', '.join(near)}?" if near else ""))
-    said, preset = json.loads(path.read_text()), split(method)[2]
+    said, preset = respelled(json.loads(path.read_text())), split(method)[2]
     if preset and preset not in (said.get("presets") or {}):
         raise SystemExit(f"{split(method)[0]} has no preset {preset}: {', '.join(said.get('presets') or {}) or 'it has none'}")
-    own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], "summary": re.sub(r"<[^>]+>", "", said.get("short_description") or ""),  # a catalogue's HTML
-           "licence": said.get("license"), "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
+    own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], "summary": re.sub(r"<[^>]+>", "", said.get("short_description") or ""),  # a catalog's HTML
+           "license": said.get("license"), "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
            "structures": [x["name"] if isinstance(x, dict) else x for x in (said.get("terminology") or {}).values()],
            "labels": {k: x["name"] if isinstance(x, dict) else x for k, x in (said.get("terminology") or {}).items()},  # by the value it writes
            "masks": "required" if ((said.get("inputs") or {}).get("FixedMask") or {}).get("required") else None}
-    entry = said["presets"][preset] if preset else {}
+    entry = respelled(said["presets"][preset]) if preset else {}
     return {**{k: v for k, v in own.items() if v}, **{k: said[k] for k in FACTS if k in said},
-            **({"summary": entry.get("description", ""),  # its other keys as the app's are read: "license" is the licence
-                **{"licence" if k == "license" else k: v for k, v in entry.items() if k not in ("description", "set", "tiles")}} if preset else {})}
+            **({"summary": entry.get("description", ""),
+                **{k: v for k, v in entry.items() if k not in ("description", "set", "tiles")}} if preset else {})}
 
 
 def undeclared(method: str) -> bool:
     """Does the app.json not say which datasets its weights saw (``trained_on``, an empty list when none)? Such a
-    method is not scored on test cases, which it may have learnt from."""
+    method is not scored on test cases, which it may have learned from."""
     return described(method) and "trained_on" not in method_info(method)
 
 

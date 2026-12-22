@@ -176,7 +176,7 @@ class Registration(torch.nn.Module):
         fixed_attrs, moving_attrs, fixed_mask_attrs, moving_mask_attrs = attributes
         device_index = fixed.device.index if fixed.device.type == "cuda" else -1
         fields = []
-        # the engines optimise with autograd; the predictor calls forward under inference mode
+        # the engines optimize with autograd; the predictor calls forward under inference mode
         with torch.inference_mode(False), torch.enable_grad():
             for b in range(fixed.shape[0]):
                 images = [

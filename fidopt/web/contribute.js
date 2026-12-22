@@ -3,13 +3,13 @@
 //   #/dataset/NAME/truth[/CASE]      the ground truth's versions, and a correction of a case as a pull request on the
 //                                    corpus on Hugging Face
 const DOCS = (page, part = "") => `${LINKS.docs}${page}.html${part && `#${part}`}`;
-const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, giving what its authors' code gives: a pull request on the apps repository of its task on Hugging Face, with its licence and its paper. See first how it does on the development cases, on your machine: nothing is sent.",
+const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, giving what its authors' code gives: a pull request on the apps repository of its task on Hugging Face, with its license and its paper. See first how it does on the development cases, on your machine: nothing is sent.",
     `<div class="actions"><a class="btn primary" href="${DOCS("add-method")}" rel="noopener">How to bring a method</a><a class="btn" href="${DOCS("evaluate")}" rel="noopener">Evaluate it first</a></div>`],
-  ["Bring a dataset", "Images anyone can get, with what checks a result and a licence that lets others use it: a pull request on the corpus on Hugging Face.",
+  ["Bring a dataset", "Images anyone can get, with what checks a result and a license that lets others use it: a pull request on the corpus on Hugging Face.",
     `<a class="btn primary" href="${DOCS("add-dataset")}" rel="noopener">How to bring a dataset</a>`],
   ["Audit a ground truth", "Where a dataset's ground truth is wrong, say so and send the corrected file: at the bottom of the dataset's page.",
     `<a class="btn" href="#/contribute/audit">Ground truths to audit</a>`]];
-// The ground truths to audit, on #/contribute: the datasets of a challenge (its organisers' results published beside
+// The ground truths to audit, on #/contribute: the datasets of a challenge (its organizers' results published beside
 // it). Every other dataset's page ends with its ground truth too.
 function audits() {
   const list = Object.keys(SETS).filter(d => SETS[d].leaderboards).sort((a, b) => SETS[a].title.localeCompare(SETS[b].title));
@@ -24,9 +24,9 @@ pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(pa
   + `<div class="wrap contribute"><section><div class="tasks">${WAYS.map(([title, what, go]) =>
       `<article><h3>${title}</h3><p>${what}</p>${go}</article>`).join("")}</div></section>
     <section><h2>From a pull request to the leaderboards <span class="dim">Everything is decided on Hugging Face, by who maintains the repository.</span></h2><div class="steps">
-        <div><b>1 · Brought</b><h3>The pull request is open</h3><p>Nothing runs yet. The maintainers read what was brought: the licence of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
+        <div><b>1 · Brought</b><h3>The pull request is open</h3><p>Nothing runs yet. The maintainers read what was brought: the license of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
         <div><b>2 · Checked</b><h3>Read, then run</h3><p>A method is checked to run as every method is, without network and without the annotations. A dataset is built and shown tagged unofficial, on the research board only.</p></div>
-        <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its licence admits it. A pull request closed unmerged says why.</p></div></div></section>
+        <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its license admits it. A pull request closed unmerged says why.</p></div></div></section>
     <section id="audit"><h2>Ground truths to audit <span class="dim">The challenges' datasets.</span></h2>${audits()}
       <p class="small">Every dataset's page ends with its ground truth. An accepted correction makes a new version of it.</p></section>
     <section id="fidlab"><div class="two"><div><h2>FidLab <span class="dim">FidLab closes the loop.</span></h2>
@@ -156,7 +156,7 @@ const hasFile = (dataset, name) => { const {task, truth} = SETS[dataset], part =
 // one commit that adds corrections/<dataset>/<case>/<id>/, the correction and its correction.json (corrections.py reads
 // them). The maintainers review it there; merged, it is accepted and the corpus versions the new reference.
 const HUB = "https://huggingface.co", CORPORA = ["fideus-labs/fidopt", "fideus-labs/fidopt-restrictive"];
-// A dataset's corpus repository, that of its licence: a correction of a dataset under non-commercial terms never goes to the open one
+// A dataset's corpus repository, that of its license: a correction of a dataset under non-commercial terms never goes to the open one
 const corpusOf = dataset => CORPORA[isOpen(dataset) ? 0 : 1];  // ask: with the non-commercial
 // @huggingface/hub, its browser build at a fixed version: the sign-in (OAuth with PKCE) and the commit. A test hands
 // its own in its place.

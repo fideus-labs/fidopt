@@ -20,7 +20,7 @@ from scipy.spatial.transform import Rotation
 import reference_scorer as score  # the reference scorer the rows of KonfAI are checked against
 from conftest import SAMPLE, hub, local_hub, manifest, methods_in, sample_hub, scripted
 from fidopt import build, corpus, evaluation, fields, large, run, store, tables
-from fidopt.corpus import Case, descriptor
+from fidopt.corpus import Case, dataset_licenses, descriptor, method_licenses  # the licenses' own readers: conftest puts the test hub's lists in corpus
 
 
 def grid(size=(20, 24, 28)) -> sitk.Image:
@@ -105,12 +105,12 @@ def test_the_corpus_rigid_moves_image_labels_and_landmarks_together(monkeypatch,
     fixed = grid((24, 26, 28))
     transform = sitk.Euler3DTransform(fixed.TransformContinuousIndexToPhysicalPoint([12, 13, 14]), 0.1, -0.05, 0.08, (3.0, -2.0, 1.5))
     y = np.array(transform.TransformPoint(fixed.TransformContinuousIndexToPhysicalPoint([11, 12, 13])))  # where the blob is
-    spacing, centre = np.array([1.0, 0.9, 1.2]), np.array([14, 15, 13])
+    spacing, center = np.array([1.0, 0.9, 1.2]), np.array([14, 15, 13])
     array = np.zeros((30, 30, 30), np.float32)
-    array[centre[2] - 2:centre[2] + 3, centre[1] - 2:centre[1] + 3, centre[0] - 2:centre[0] + 3] = 100
+    array[center[2] - 2:center[2] + 3, center[1] - 2:center[1] + 3, center[0] - 2:center[0] + 3] = 100
     blob = sitk.GetImageFromArray(array)
     blob.SetSpacing(spacing.tolist())  # a moving image on its own grid
-    blob.SetOrigin((y - centre * spacing).tolist())
+    blob.SetOrigin((y - center * spacing).tolist())
     monkeypatch.setattr(build, "alignment", lambda dataset, name, folder, how: transform)
     (tmp_path / "truth").mkdir()
     store.write(fixed, f"{tmp_path}/fixed.ome.zarr")
@@ -122,8 +122,8 @@ def test_the_corpus_rigid_moves_image_labels_and_landmarks_together(monkeypatch,
     point = np.loadtxt(f"{tmp_path}/truth/moving_landmarks.csv", delimiter=",")
     assert image.GetSize() == blob.GetSize() and np.array_equal(sitk.GetArrayFromImage(image), array)  # nothing resampled
     assert np.allclose(transform.TransformPoint(point.tolist()), y, atol=1e-6)  # T(new landmark) = old landmark
-    for volume in (image, labels):  # the blob's centre, voxel (14, 15, 13), is at the new landmark: exact, to the header's float32
-        assert np.linalg.norm(np.array(volume.TransformContinuousIndexToPhysicalPoint(centre.astype(float).tolist())) - point) < 1e-4
+    for volume in (image, labels):  # the blob's center, voxel (14, 15, 13), is at the new landmark: exact, to the header's float32
+        assert np.linalg.norm(np.array(volume.TransformContinuousIndexToPhysicalPoint(center.astype(float).tolist())) - point) < 1e-4
     monkeypatch.setattr(build, "alignment", lambda dataset, name, folder, how: sitk.AffineTransform(3))
     store.write(blob, f"{tmp_path}/moving.ome.zarr")
     shear = sitk.AffineTransform(3)
@@ -180,7 +180,7 @@ def test_an_mr_head_open_at_the_neck_is_a_whole_body():
     body is the whole head, filled, not the shell nor the spot."""
     zz, yy, xx = np.mgrid[:60, :64, :64]
     r = np.sqrt(((xx - 32) / 25) ** 2 + ((yy - 32) / 25) ** 2 + ((zz - 34) / 22) ** 2)
-    head = np.where((r < 1) & (zz > 8), np.where(r > 0.85, 800.0, 150.0), 5.0)  # scalp bright, brain grey, air dark
+    head = np.where((r < 1) & (zz > 8), np.where(r > 0.85, 800.0, 150.0), 5.0)  # scalp bright, brain gray, air dark
     head[2:4, 2:4, 2:4] = 2000.0
     inside = (r < 0.8) & (zz > 12)
     for spacing in (1.0, 0.025):  # a mouse brain's light sheet is on a 25 µm grid: the same voxels, the same body
@@ -198,15 +198,15 @@ def test_an_mr_head_open_at_the_neck_is_a_whole_body():
 def test_elastix_finds_the_starting_alignment_from_the_intensities():
     """elastix on mutual information inside each image's body finds a known translation, and a known rotation with
     it, between two CT images of which the moving one has a field of view far longer and a scanner table at its end,
-    which would pull a start from the images' centres away; its transform is fixed point -> moving point, as the
+    which would pull a start from the images' centers away; its transform is fixed point -> moving point, as the
     corpus stores it."""
     zz, yy, xx = np.mgrid[:48, :52, :56]
     inside = ((xx - 28) / 20) ** 2 + ((yy - 24) / 16) ** 2 + ((zz - 24) / 20) ** 2 < 1
     fixed = sitk.GetImageFromArray(np.where(inside, smooth((48, 52, 56)).astype(np.float32) - 200, -1000.0).astype(np.float32))
     fixed.SetSpacing((1.0, 1.1, 0.9)), fixed.SetOrigin((-20.0, 5.0, 3.0))
-    centre = fixed.TransformContinuousIndexToPhysicalPoint([28.0, 26.0, 24.0])
+    center = fixed.TransformContinuousIndexToPhysicalPoint([28.0, 26.0, 24.0])
     for how, known in (("elastix-translation", sitk.TranslationTransform(3, (4.0, -3.0, 2.5))),
-                       ("elastix-rigid", sitk.Euler3DTransform(centre, 0.12, -0.08, 0.1, (3.0, 2.0, -2.0)))):
+                       ("elastix-rigid", sitk.Euler3DTransform(center, 0.12, -0.08, 0.1, (3.0, 2.0, -2.0)))):
         # moved by T, on a field of view that runs 200 voxels further along y, with the table at its far end
         wide = sitk.Image([56, 252, 48], sitk.sitkFloat32)
         wide.SetSpacing(fixed.GetSpacing()), wide.SetOrigin((-20.0, 5.0 - 200 * 1.1, 3.0))
@@ -220,6 +220,15 @@ def test_elastix_finds_the_starting_alignment_from_the_intensities():
         assert max(np.linalg.norm(np.subtract(found.TransformPoint(p), known.TransformPoint(p))) for p in points) < 0.5, how
 
 
+def test_the_image_centres_start_puts_the_images_centers_together(monkeypatch, tmp_path):
+    """The descriptor's "image-centres" moves the fixed image's geometric center onto the moving one's."""
+    hub(monkeypatch, tmp_path, datasets={"D": {"cases": ["c"]}})
+    fixed, moving = sitk.Image([11, 21, 31], sitk.sitkInt16), sitk.Image([21, 11, 11], sitk.sitkInt16)
+    fixed.SetOrigin((1.0, 2.0, 3.0)), moving.SetSpacing((2.0, 1.0, 1.0))
+    start = build.alignment("D", "c", tmp_path / "c", "image-centres", [fixed, moving])
+    assert start.TransformPoint((6.0, 12.0, 18.0)) == pytest.approx((20.0, 5.0, 5.0))
+
+
 def test_the_oriented_start_finds_a_specimen_turned_by_half_a_turn(tmp_path):
     """Two scans of one specimen in a block that fills both fields of view, the moving one turned 180 degrees about z:
     rigid elastix from the unturned start cannot get there, the oriented start (24 axis-aligned rotations, the run
@@ -227,8 +236,8 @@ def test_the_oriented_start_finds_a_specimen_turned_by_half_a_turn(tmp_path):
     zz, yy, xx = np.mgrid[:40, :40, :40]
     bone = (((xx - 14) / 6) ** 2 + ((yy - 20) / 9) ** 2 + ((zz - 20) / 7) ** 2 < 1) | ((xx > 22) & (xx < 32) & (abs(yy - 12) < 3) & (abs(zz - 26) < 4))
     fixed = sitk.GetImageFromArray(np.where(bone, 1200.0, 0.0).astype(np.float32) + smooth((40, 40, 40)).astype(np.float32) * 0.2)
-    centre = fixed.TransformContinuousIndexToPhysicalPoint([19.5, 19.5, 19.5])
-    known = sitk.Euler3DTransform(centre, 0.0, 0.0, np.pi, (0.0, 0.0, 0.0))
+    center = fixed.TransformContinuousIndexToPhysicalPoint([19.5, 19.5, 19.5])
+    known = sitk.Euler3DTransform(center, 0.0, 0.0, np.pi, (0.0, 0.0, 0.0))
     moving = sitk.Resample(fixed, fixed, known.GetInverse(), sitk.sitkLinear, 0.0)
     found = build._elastix_alignment(fixed, moving, "elastix-rigid-oriented", ["ct", "ct"])
     points = [fixed.TransformContinuousIndexToPhysicalPoint(q) for q in ([10, 10, 10], [30, 25, 15], [20, 32, 30])]
@@ -237,7 +246,7 @@ def test_the_oriented_start_finds_a_specimen_turned_by_half_a_turn(tmp_path):
 def test_the_correlation_start_finds_a_crop_far_off_in_the_headers():
     """Two crops of one textured body, 30 mm apart and with headers that say nothing of it: the cross-correlation
     start gives the translation between them, moving point - fixed point, within a few grid steps (elastix refines
-    it: the correlation is not normalised, so it leans towards more overlap)."""
+    it: the correlation is not normalized, so it leans toward more overlap)."""
     whole = sitk.GetImageFromArray(smooth((80, 80, 80)).astype(np.float32))
     fixed, moving = whole[10:50, 10:50, 10:50], whole[25:65, 30:70, 20:60]  # x, y, z
     fixed.SetOrigin((0.0, 0.0, 0.0)), moving.SetOrigin((100.0, -40.0, 7.0))
@@ -269,7 +278,7 @@ def test_a_known_warp_moves_the_truth_exactly(monkeypatch, tmp_path):
 
 
 def test_other_label_sets_are_scored_and_never_ranked(tmp_path):
-    """A second label map (tumours that shrink, a network's organs) is scored like the labels, under its own keys, and
+    """A second label map (tumors that shrink, a network's organs) is scored like the labels, under its own keys, and
     the ranking never reads it."""
     fixed = grid((12, 12, 12))
     labels = sitk.Image([12, 12, 12], sitk.sitkUInt8)
@@ -570,8 +579,8 @@ def test_development_pairs_grow_beside_the_cases_and_the_descriptor_stays(monkey
     assert corpus.grow("x", source, 1) == ["a", "c"] and corpus.grow("x", source, 3) == ["a", "c", "b"]
 
 
-def colour_image(size=(64, 48)) -> sitk.Image:
-    """A 2D colour photograph on an oblique, anisotropic grid: a bright disc on black, three 8-bit components a pixel."""
+def color_image(size=(64, 48)) -> sitk.Image:
+    """A 2D color photograph on an oblique, anisotropic grid: a bright disc on black, three 8-bit components a pixel."""
     yy, xx = np.mgrid[:size[1], :size[0]]
     disc = 200.0 * (((xx - size[0] / 2) / (0.4 * size[0])) ** 2 + ((yy - size[1] / 2) / (0.4 * size[1])) ** 2 < 1)
     image = sitk.GetImageFromArray(np.stack([disc, 0.6 * disc, 0.3 * disc], -1).astype(np.uint8), isVector=True)
@@ -582,11 +591,11 @@ def colour_image(size=(64, 48)) -> sitk.Image:
 
 
 def test_konfai_scores_a_2d_case_as_the_reference_scorer_does(monkeypatch, tmp_path):
-    """A colour 2D case with a field that folds: KonfAI's rows equal score.py's on every measure, and the landmark error
-    is the one the field was built to leave (an 8 mm sine along the first index axis, landmarks on voxel centres)."""
+    """A color 2D case with a field that folds: KonfAI's rows equal score.py's on every measure, and the landmark error
+    is the one the field was built to leave (an 8 mm sine along the first index axis, landmarks on voxel centers)."""
     folder = tmp_path
     (folder / "truth").mkdir()
-    fixed = colour_image()
+    fixed = color_image()
     store.write(fixed, str(folder / "fixed.ome.zarr"))
     labels = np.zeros((48, 64), np.uint8)
     labels[10:30, 12:40], labels[32:44, 20:50] = 1, 2
@@ -659,7 +668,7 @@ def test_a_check_and_a_session_need_this_host_s_python_a_contained_run_the_image
 
 
 def test_a_case_stored_as_ome_zarr_is_the_same_image_and_scores_the_same(monkeypatch, tmp_path):
-    """An oblique volume, a colour image and a label map come back from their stores voxel for voxel, with their type
+    """An oblique volume, a color image and a label map come back from their stores voxel for voxel, with their type
     and geometry; a label map's coarser levels hold labels and sit where the image is; and a case scores from them."""
     rng = np.random.default_rng(3)
     turn = sitk.Euler3DTransform((0, 0, 0), 0.12, -0.2, 0.31).GetMatrix()
@@ -697,15 +706,15 @@ def test_a_case_stored_as_ome_zarr_is_the_same_image_and_scores_the_same(monkeyp
     monkeypatch.setattr(run, "descriptor", lambda dataset: {"modalities": ["ct", "ct"]})
     assert run.register("app", case, tmp_path / "work" / "b", "cpu", 1)[0]["error"] == "refused"
     assert handed[:2] == [str(case.fixed), str(case.moving)] and not (tmp_path / "work" / "b_inputs").exists()
-    colour = colour_image((40, 36))
-    store.write(colour, tmp_path / "photo.ome.zarr")
-    assert store.same(store.read(tmp_path / "photo.ome.zarr"), colour)
+    color = color_image((40, 36))
+    store.write(color, tmp_path / "photo.ome.zarr")
+    assert store.same(store.read(tmp_path / "photo.ome.zarr"), color)
 
 
-def test_the_corpus_aligns_a_2d_colour_pair_and_its_landmarks(monkeypatch, tmp_path):
-    """Landmarks in pixels become 2D world points, and the colour moving image is placed by its header with its
-    landmarks, its pixels and colours as they were."""
-    fixed = colour_image((40, 36))
+def test_the_corpus_aligns_a_2d_color_pair_and_its_landmarks(monkeypatch, tmp_path):
+    """Landmarks in pixels become 2D world points, and the color moving image is placed by its header with its
+    landmarks, its pixels and colors as they were."""
+    fixed = color_image((40, 36))
     (tmp_path / "truth").mkdir()
     store.write(fixed, f"{tmp_path}/fixed.ome.zarr")
     Path(f"{tmp_path}/points.txt").write_text("12 7 99 99\n30.5 20 99 99\n")
@@ -713,9 +722,9 @@ def test_the_corpus_aligns_a_2d_colour_pair_and_its_landmarks(monkeypatch, tmp_p
                      {"unit": "voxel", "first_index": 0})
     assert np.allclose(np.loadtxt(f"{tmp_path}/out.csv", delimiter=","), [fixed.TransformContinuousIndexToPhysicalPoint(p) for p in ((12, 7), (30.5, 20))])
     known = sitk.Euler2DTransform((4.0, -1.0), 0.2, (3.0, -2.0))
-    moving = colour_image((50, 44))
+    moving = color_image((50, 44))
     moving.SetOrigin((-1.0, -4.0))  # on its own grid
-    landmark = np.array(moving.TransformContinuousIndexToPhysicalPoint((25.0, 22.0)))  # the disc's centre
+    landmark = np.array(moving.TransformContinuousIndexToPhysicalPoint((25.0, 22.0)))  # the disc's center
     monkeypatch.setattr(build, "alignment", lambda dataset, name, folder, how: known)
     store.write(moving, f"{tmp_path}/moving.ome.zarr")
     np.savetxt(f"{tmp_path}/truth/moving_landmarks.csv", [landmark], delimiter=",")
@@ -724,7 +733,7 @@ def test_the_corpus_aligns_a_2d_colour_pair_and_its_landmarks(monkeypatch, tmp_p
     point = np.loadtxt(f"{tmp_path}/truth/moving_landmarks.csv", delimiter=",")
     assert image.GetSize() == moving.GetSize() and np.array_equal(sitk.GetArrayFromImage(image), sitk.GetArrayFromImage(moving))
     assert np.allclose(known.TransformPoint(point.tolist()), landmark, atol=1e-6)  # T(new landmark) = old landmark
-    assert np.allclose(image.TransformContinuousIndexToPhysicalPoint((25.0, 22.0)), point, atol=1e-4)  # the disc's centre is there
+    assert np.allclose(image.TransformContinuousIndexToPhysicalPoint((25.0, 22.0)), point, atol=1e-4)  # the disc's center is there
 
 
 def test_a_multi_channel_dataset_goes_to_the_methods_that_name_channels_it_holds(monkeypatch, tmp_path):
@@ -1014,19 +1023,47 @@ def test_a_method_runs_as_its_app_through_the_runner_of_its_task(monkeypatch, tm
     """A method is a KonfAI app, run through its task's runner, which is told the app by the method's name, the settings
     its app.json gives every run of the benchmark and the test-time copies it states."""
     hub(monkeypatch, tmp_path, methods={
-        "me/Apps:Plain": {"licence": "MIT"}, "me/Apps:Bare": {}, "me/Apps:Flipped": {"task": "segmentation", "tta": 3},
-        "me/Apps:Mine": {"task": "segmentation", "licence": "MIT", "set": ["fast=true"],
+        "me/Apps:Plain": {"license": "MIT"}, "me/Apps:Bare": {}, "me/Apps:Flipped": {"task": "segmentation", "tta": 3},
+        "me/Apps:Mine": {"task": "segmentation", "license": "MIT", "set": ["fast=true"],
                          "presets": {"l2r": {"set": ["code=l2r"]}, "theirs": {"set": ["weights=theirs"], "license": "GPL-3.0", "tier": 2}}}})
     runner = lambda task: [run.python(), str(run.RUNNER / "app.py"), task]
     assert run.command("me/Apps:Plain") == (runner("registration"), {"FIDOPT_APP": "me/Apps:Plain", "FIDOPT_APP_SET": ""})
     assert run.command("me/Apps:Flipped")[1]["FIDOPT_APP_TTA"] == "3"  # the authors' flips, which konfai-apps runs only when told
     # a preset is the app's own: konfai-apps applies its settings, the runner is given the benchmark's alone
     assert run.command("me/Apps:Mine#l2r") == (runner("segmentation"), {"FIDOPT_APP": "me/Apps:Mine#l2r", "FIDOPT_APP_SET": "fast=true"})
-    assert corpus.restricted_licence(run.method_info("me/Apps:Bare")) == "no licence declared"
-    assert corpus.restricted_licence(run.method_info("me/Apps:Plain")) is None
-    # a preset says what differs for it in the preset itself, its licence included; the settings it runs by are not facts
-    assert corpus.restricted_licence(run.method_info("me/Apps:Mine#l2r")) is None and run.method_info("me/Apps:Mine#l2r")["set"] == ["fast=true"]
-    assert corpus.restricted_licence(run.method_info("me/Apps:Mine#theirs")) == "GPL-3.0" and run.method_info("me/Apps:Mine#theirs")["tier"] == 2
+    assert corpus.restricted_license(run.method_info("me/Apps:Bare")) == "no license declared"
+    assert corpus.restricted_license(run.method_info("me/Apps:Plain")) is None
+    # a preset says what differs for it in the preset itself, its license included; the settings it runs by are not facts
+    assert corpus.restricted_license(run.method_info("me/Apps:Mine#l2r")) is None and run.method_info("me/Apps:Mine#l2r")["set"] == ["fast=true"]
+    assert corpus.restricted_license(run.method_info("me/Apps:Mine#theirs")) == "GPL-3.0" and run.method_info("me/Apps:Mine#theirs")["tier"] == 2
+
+
+def test_the_older_spelling_of_the_license_keys_is_read_as_todays(monkeypatch, tmp_path):
+    """The hub's older files say licence, licence_note and training_licence: read as license, license_note and
+    training_license, today's standing where a file holds both. The API's v1 keeps its own field, licence."""
+    older = {"cases": ["a"], "spdx": "CC-BY-4.0", "use": "open", "licence": "CC BY 4.0", "licence_note": "Two statements."}
+    hub(monkeypatch, tmp_path, datasets={"Older": older, "Both": {**older, "license": "MIT"}, "Taken": {"from": {"dataset": "Older"}}},
+        methods={"me/Apps:Older": {"license": "MIT", "training_licence": "CC-BY-NC-4.0", "presets": {"open": {"training_licence": "CC0-1.0"}}}})
+    info = corpus.descriptor("Older")
+    assert (info["license"], info["license_note"]) == ("CC BY 4.0", "Two statements.") and not {"licence", "licence_note"} & info.keys()
+    assert corpus.descriptor("Both")["license"] == "MIT" and corpus.descriptor("Taken")["license"] == "CC BY 4.0"
+    assert corpus.restricted_license(run.method_info("me/Apps:Older")) == "trained on CC-BY-NC-4.0 data"
+    assert corpus.restricted_license(run.method_info("me/Apps:Older#open")) is None
+    from fidopt import api
+    assert api._dataset("https://x/", "Older", {"title": "", "task": "registration", **info})["licence"] == "CC BY 4.0"
+
+
+def test_the_admitted_licenses_are_read_from_the_hubs_files_by_their_names_there(monkeypatch, tmp_path):
+    """The lists the boards admit by are the hub's: licences.json in the corpus, admitted_licences in the screening of
+    the task's apps."""
+    local_hub(monkeypatch, tmp_path)
+    (tmp_path / "datasets").mkdir()
+    (tmp_path / "datasets" / "licences.json").write_text(json.dumps({"datasets": ["CC0-1.0"]}))
+    (tmp_path / "screening.json").write_text(json.dumps({"rules": {"admitted_licences": ["MIT"]}}))
+    asked = []
+    monkeypatch.setattr("huggingface_hub.hf_hub_download", lambda *file: asked.append(file) or str(tmp_path / "screening.json"))
+    assert dataset_licenses() == {"CC0-1.0"} and method_licenses.__wrapped__("segmentation") == {"MIT"}
+    assert asked == [("fideus-labs/fidopt-segmentation", "methods/screening.json")]
 
 
 def test_an_app_json_is_read_at_the_revision_konfai_apps_runs(monkeypatch, tmp_path):
@@ -1044,28 +1081,28 @@ def test_an_app_json_is_read_at_the_revision_konfai_apps_runs(monkeypatch, tmp_p
                      ("me/Apps", "A/app.json", "v9"), ("me/Apps", "A/app.json", "abc")]
 
 
-def test_weights_learnt_from_data_that_is_not_open_are_shown_apart_and_never_scored_on_that_data(monkeypatch, tmp_path):
-    from fidopt.corpus import restricted_licence
-    assert restricted_licence({"licence": "MIT"}) is None and restricted_licence({"licence": "GPL-3.0"}) == "GPL-3.0"
-    assert restricted_licence({"licence": "MIT AND Apache-2.0"}) is None and restricted_licence({"licence": "MIT AND GPL-3.0"}) == "MIT AND GPL-3.0"
-    assert restricted_licence({"licence": "Apache-2.0", "training_licence": "CC-BY-4.0 AND CC0-1.0"}) is None
-    assert restricted_licence({"licence": "Apache-2.0", "training_licence": "CC-BY-NC-4.0"}) == "trained on CC-BY-NC-4.0 data"
+def test_weights_learned_from_data_that_is_not_open_are_shown_apart_and_never_scored_on_that_data(monkeypatch, tmp_path):
+    from fidopt.corpus import restricted_license
+    assert restricted_license({"license": "MIT"}) is None and restricted_license({"license": "GPL-3.0"}) == "GPL-3.0"
+    assert restricted_license({"license": "MIT AND Apache-2.0"}) is None and restricted_license({"license": "MIT AND GPL-3.0"}) == "MIT AND GPL-3.0"
+    assert restricted_license({"license": "Apache-2.0", "training_license": "CC-BY-4.0 AND CC0-1.0"}) is None
+    assert restricted_license({"license": "Apache-2.0", "training_license": "CC-BY-NC-4.0"}) == "trained on CC-BY-NC-4.0 data"
     hub(monkeypatch, tmp_path, {"Syn": {"task": "synthesis", "anatomy": "pelvis", "modalities": ["mr", "ct"]},
                                 "Reg": {"anatomy": "abdomen", "modalities": ["ct", "ct"]}},
         {"apps": {"task": "synthesis", "presets_only": True, "presets": {"seen": {"trained_on": ["Syn"]}, "unseen": {}}},
-         "learnt": {"trained_on": ["Reg"]}})
-    assert not run.applies("apps#seen", "Syn")  # its weights learnt from the dataset's pairs
-    assert run.applies("apps#unseen", "Syn") and not run.applies("learnt", "Reg")
+         "learned": {"trained_on": ["Reg"]}})
+    assert not run.applies("apps#seen", "Syn")  # its weights learned from the dataset's pairs
+    assert run.applies("apps#unseen", "Syn") and not run.applies("learned", "Reg")
 
-def test_a_method_under_a_licence_that_is_not_open_is_ranked_and_marked(monkeypatch, tmp_path):
-    """A method whose licence is not among the open ones is ranked with the others, its licence marked on its line."""
+def test_a_method_under_a_license_that_is_not_open_is_ranked_and_marked(monkeypatch, tmp_path):
+    """A method whose license is not among the open ones is ranked with the others, its license marked on its line."""
     rows = {"a": {"case": "a", "dice": 0.9}, "b": {"case": "b", "dice": 0.8}}
     monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {("open", "m"): rows, ("closed", "m"): rows,
                                                                     ("other", "m"): {"a": {"case": "a", "dice": 0.5}, "b": {"case": "b", "dice": 0.4}}, ("tuned", "m"): rows})
     monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"], "task": "registration"})
     monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
     monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
-    monkeypatch.setattr(run, "method_info", lambda method: {"licence": "MIT" if method in ("open", "other") else "CC-BY-NC-4.0",
+    monkeypatch.setattr(run, "method_info", lambda method: {"license": "MIT" if method in ("open", "other") else "CC-BY-NC-4.0",
                                                             **({"tier": 2} if method == "tuned" else {})})
     monkeypatch.setattr(run, "refusal", lambda method, dataset: None)
     methods_in(monkeypatch, tmp_path)
@@ -1075,9 +1112,9 @@ def test_a_method_under_a_licence_that_is_not_open_is_ranked_and_marked(monkeypa
     board = tables.board("x")
     assert sorted(k[0] for k, _ in board[:2]) == ["closed", "open"] and board[2][0][0] == "other"
     closed = dict(board)[("closed", "m")]
-    assert closed["licence"] == "CC-BY-NC-4.0" and closed["rank"] == 1.5 and "licence" not in dict(board)[("open", "m")]
-    tuned = dict(board)[("tuned", "m")]  # a line of the challenge's settings, never ranked, says its licence too
-    assert tuned["licence"] == "CC-BY-NC-4.0" and tuned["tier"] == 2 and "rank" not in tuned
+    assert closed["license"] == "CC-BY-NC-4.0" and closed["rank"] == 1.5 and "license" not in dict(board)[("open", "m")]
+    tuned = dict(board)[("tuned", "m")]  # a line of the challenge's settings, never ranked, says its license too
+    assert tuned["license"] == "CC-BY-NC-4.0" and tuned["tier"] == 2 and "rank" not in tuned
 
 
 def test_a_run_another_process_interrupts_is_run_again_once_the_gpu_is_free(monkeypatch, tmp_path):
@@ -1322,7 +1359,7 @@ def test_a_board_ranks_on_what_the_methods_did(monkeypatch, tmp_path):
     assert "rank" not in stale[("copy", "m")]  # an identity line whose rows are all stale does not hide the copy
     part = board({("a", "m"): {"dice": 0.9, "_held": ["liver", "spleen", "tumour"], "_lacks": ["tumour"]}, ("b", "m"): {"dice": 0.7}})
     assert "rank" not in part[("a", "m")] and part[("b", "m")]["rank"] == 1
-    # as many structures, but not the same: a tumour's Dice is never ranked among the livers'
+    # as many structures, but not the same: a tumor's Dice is never ranked among the livers'
     other = board({("a", "m"): {"dice": 0.9, "_held": ["liver", "tumour"], "_lacks": ["tumour"]}, ("b", "m"): {"dice": 0.95, "_lacks": ["tumour"]}, ("c", "m"): {"dice": 0.5, "_lacks": ["liver"]}})
     assert "rank" not in other[("c", "m")] and [other[(m, "m")]["rank"] for m in "ab"] == [2, 1]
     # a structure a method leaves out has no distance: a segmentation's HD95 is shown, never ranked
@@ -1373,7 +1410,7 @@ def test_a_registration_is_scored_on_the_declared_labels_its_maps_hold(tmp_path)
         assert evaluation.labels("E", [case]) == [1, 2]  # nothing declared: what the maps hold
 
 
-def test_an_emptied_label_is_an_infinite_distance_the_organisers_way():
+def test_an_emptied_label_is_an_infinite_distance_the_organizers_way():
     info = {"official": {"sdlogj_in_mask": False, "labels": [1, 2]}}
     row = {"spacing": [2.0, 2.0, 2.0], "labels": [1, 2], "per_label": {"1": [0.8, 4.0], "2": [0.0, None]}}
     out = tables.official_case(info, row)
@@ -1391,8 +1428,8 @@ def test_a_track_ranks_by_the_mean_place_as_the_site_does(monkeypatch):
 
 def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_path):
     """fidopt lint: a whole dataset passes; a descriptor without its fields or its LICENSE.md, a derived one away from its
-    source's licence, a track defined two ways, subjects shared one way (with a dataset on the hub), a method without a device, a note on no dataset
-    fail. --fix writes the LICENSE.md its descriptor gives, and a licence changed makes it stale."""
+    source's license, a track defined two ways, subjects shared one way (with a dataset on the hub), a method without a device, a note on no dataset
+    fail. --fix writes the LICENSE.md its descriptor gives, and a license changed makes it stale."""
     from fidopt import lint, published
     good = {"title": "t", "anatomy": "lung", "setting": "same patient", "modalities": ["ct", "ct"], "aligned": True, "origin": [],
             "truth": {"labels": {"1": "lung"}}, "cases": ["c1", "c2"], "spdx": "CC-BY-4.0", "use": "open", "access": "open",
@@ -1418,10 +1455,10 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "spdx": "CC-BY-NC-4.0"}):
         assert any("LICENSE.md" in p for p in lint.dataset("Good"))
     with mock.patch.object(lint, "descriptor", lambda name: {k: v for k, v in descriptor(name).items() if k != "credit"}):
-        assert any("(credit)" in p for p in lint.dataset("Good"))  # an attribution licence asks to name the creators
+        assert any("(credit)" in p for p in lint.dataset("Good"))  # an attribution license asks to name the creators
     assert not any("disagree" in p for p in lint.dataset("Good")) and any("disagree" in p for p in lint.dataset("Closed"))
     with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "unofficial": True}):
-        assert not any("disagree" in p for p in lint.dataset("Good"))  # brought, not accepted yet: its licence is open all the same
+        assert not any("disagree" in p for p in lint.dataset("Good"))  # brought, not accepted yet: its license is open all the same
     assert any("lacks" in p and "access" in p for p in lint.dataset("Bare")) and not any("lacks" in p for p in lint.dataset("Elsewhere")) and any("prepare.py" in p for p in lint.dataset("Bare"))
     with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "task": "synthesis"}):
         assert any("is a registration track" in p for p in lint.dataset("Twice"))  # a track without a task is a registration's
@@ -1563,7 +1600,7 @@ def test_a_large_image_is_stored_as_levels_that_cover_it(monkeypatch, tmp_path):
         sizes = [large.grid(path, k).size for k in range(5)]
         assert sizes == [(777, 1001), (389, 501), (195, 251), (98, 126), (49, 63)]
         assert all(fields.covers(fields.zero(large.read(path, k)), large.grid(path)) for k in range(5))
-        assert large.grid(path, 2).origin == (-3.0 + 1.5 * 0.5, 10.0 + 1.5 * 0.25)  # the centre of 4 x 4 voxels of level 0
+        assert large.grid(path, 2).origin == (-3.0 + 1.5 * 0.5, 10.0 + 1.5 * 0.25)  # the center of 4 x 4 voxels of level 0
         once = build.digest(path)
         large.write(da.from_array(rgb, chunks=(3, 500, 500)), path, (0.5, 0.25), (-3.0, 10.0))
         assert build.digest(path) == once  # whatever the blocks it was computed in
@@ -1605,7 +1642,7 @@ def test_a_large_pair_is_aligned_block_by_block_as_in_memory(monkeypatch, tmp_pa
         monkeypatch.setattr(build, "alignment", lambda *arguments: turn)
         large.align("x", "a", tmp_path, "elastix-rigid")  # the transform stood in for
         placed = large.read(tmp_path / "moving.ome.zarr")
-        assert np.array_equal(sitk.GetArrayFromImage(placed), rgb)  # every pixel and colour kept
+        assert np.array_equal(sitk.GetArrayFromImage(placed), rgb)  # every pixel and color kept
         assert np.allclose(turn.TransformPoint(placed.TransformContinuousIndexToPhysicalPoint((400.0, 300.0))),
                            slide.TransformContinuousIndexToPhysicalPoint((400.0, 300.0)), atol=1e-6)
 
@@ -1790,26 +1827,26 @@ def test_a_method_is_given_the_levels_it_can_hold(monkeypatch, tmp_path):
         assert large.inputs(case, Path(folder) / "inputs", {"ome_zarr": True})[:2] == [str(case.fixed), str(case.moving)]
 
 
-def test_a_method_is_admitted_by_its_licence_alone(monkeypatch, tmp_path):
-    """The admitted licences are an exact list, read in the app.json the method is run from; nothing else is read."""
+def test_a_method_is_admitted_by_its_license_alone(monkeypatch, tmp_path):
+    """The admitted licenses are an exact list, read in the app.json the method is run from; nothing else is read."""
     from fidopt import check
-    hub(monkeypatch, tmp_path, methods={"mit": {"licence": "MIT"}, "gpl": {"licence": "GPL-3.0"}, "none": {},
-                                        "modified": {"licence": "FireANTs License 1.0 (modified Apache-2.0)"},
-                                        "me/Apps:Open": {"licence": "GPL-3.0-only"}})
-    assert check.licence("mit") and not check.licence("gpl") and not check.licence("none") and not check.licence("modified")
+    hub(monkeypatch, tmp_path, methods={"mit": {"license": "MIT"}, "gpl": {"license": "GPL-3.0"}, "none": {},
+                                        "modified": {"license": "FireANTs License 1.0 (modified Apache-2.0)"},
+                                        "me/Apps:Open": {"license": "GPL-3.0-only"}})
+    assert check.license("mit") and not check.license("gpl") and not check.license("none") and not check.license("modified")
     # an app run from a folder (FIDOPT_APPS) is admitted by what that folder's app.json declares
     (tmp_path / "local" / "Open").mkdir(parents=True)
     (tmp_path / "local" / "Open" / "app.json").write_text(json.dumps({"license": "BSD-3-Clause"}))
-    assert not check.licence("me/Apps:Open")
+    assert not check.license("me/Apps:Open")
     monkeypatch.setenv("FIDOPT_APPS", str(tmp_path / "local"))
-    assert check.licence("me/Apps:Open")
+    assert check.license("me/Apps:Open")
 
 
 def test_structures_meet_by_name_through_aliases_and_merges():
     """A dataset's labels and a method's terminology meet by name: spelling, side and aliases aside, a merge gathers
     several of the method's ids, and a structure the method lacks matches nothing."""
     from fidopt import structures
-    assert structures.normalise("Right Kidney") == structures.normalise("kidney_right") == structures.normalise("Kidney (R)") == "kidney_right"
+    assert structures.normalize("Right Kidney") == structures.normalize("kidney_right") == structures.normalize("Kidney (R)") == "kidney_right"
     assert structures.canonical("Oesophagus", structures._table()) == "esophagus"
     dataset = {"1": "spleen", "2": "right kidney", "3": "kidneys", "4": "oesophagus", "5": "left lung", "6": "pancreas"}
     method = {"1": "spleen", "2": "kidney_right", "3": "kidney_left", "4": "esophagus", "5": "lung_upper_lobe_left", "6": "lung_lower_lobe_left"}
@@ -1820,8 +1857,8 @@ def test_structures_meet_by_name_through_aliases_and_merges():
     assert remapped.tolist() == [[0, 1, 2], [3, 4, 5], [5, 0, 1]]
     table = json.loads(structures.STRUCTURES.read_text())
     names = list(table["aliases"]) + list(table["merges"]) + [p for parts in table["merges"].values() for p in parts]
-    assert all(structures.normalise(structures.normalise(n)) == structures.normalise(n) for n in names)  # stable
-    assert all(structures.canonical(p, table) == structures.normalise(p) for parts in table["merges"].values() for p in parts)
+    assert all(structures.normalize(structures.normalize(n)) == structures.normalize(n) for n in names)  # stable
+    assert all(structures.canonical(p, table) == structures.normalize(p) for parts in table["merges"].values() for p in parts)
     assert structures.match({"1": "vertebrae_C1", "2": "rib_left_1"}, {"7": "vertebrae_C1", "8": "rib_left_1"}) == {1: [7], 2: [8]}
     lungs = {"1": "lungs"}  # both lungs, from a method's two lungs or from its five lobes
     assert structures.match(lungs, {"3": "lung_left", "4": "lung_right"}) == {1: [3, 4]}
@@ -1863,7 +1900,7 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
                     "truth": {"tolerance_mm": {"kidneys": 3.0}}}})  # a tolerance for the kidneys, 1 mm for the others: two surface Dice
     # a method that finds the kidney blob and calls it its left kidney (7), and names a spleen (6) it never writes
     methods = root / "methods"
-    info = {"title": "blobs", "task": "segmentation", "device": "cpu", "summary": "", "source": "", "version": "0", "licence": "MIT", "paper": ""}
+    info = {"title": "blobs", "task": "segmentation", "device": "cpu", "summary": "", "source": "", "version": "0", "license": "MIT", "paper": ""}
     for name, terminology in (("blobs", {"6": "spleen", "7": "kidney_left", "8": "kidney_right", "10": "liver"}), ("unnamed", {})):
         (methods / name).mkdir(parents=True)
         (methods / name / "app.json").write_text(json.dumps({**manifest(info), "terminology": {k: {"name": v} for k, v in terminology.items()}}))
@@ -1994,7 +2031,7 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
         "title": "t", "task": "synthesis", "anatomy": "pelvis", "setting": "x", "modalities": ["mr", "ct"], "aligned": True, "origin": [],
         "cases": ["c1"], "truth": {"target": "the real CT"}, "source": {"layout": {"image": "i.nii.gz", "target": "t.nii.gz"}}}},
         # a method that knows the answer: 5 off in the mask, 50 around it, 1000 in the air
-        {"plus5": {"title": "plus5", "task": "synthesis", "device": "cpu", "summary": "", "source": "", "version": "0", "licence": "MIT", "paper": ""}})
+        {"plus5": {"title": "plus5", "task": "synthesis", "device": "cpu", "summary": "", "source": "", "version": "0", "license": "MIT", "paper": ""}})
     script = root / "apps" / "plus5" / "run.sh"
     script.write_text(f"#!/bin/bash\nexec {sys.executable} - \"$@\" <<'PY'\n"
                       "import sys\nimport SimpleITK as sitk\n"
@@ -2026,10 +2063,10 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
 
 def test_a_dataset_derived_from_another_takes_its_images_and_keeps_the_partition(monkeypatch, tmp_path):
     """A segmentation dataset takes each image of a registration dataset's pairs as a case, a synthesis dataset each
-    pair; both inherit the label names and the licence; a test pair's images are test cases and a development pair's
+    pair; both inherit the label names and the license; a test pair's images are test cases and a development pair's
     development cases, never the reverse."""
     hub(monkeypatch, tmp_path, {
-        "Pairs": {"cases": ["p1", "p2"], "development": ["d1"], "spdx": "CC-BY-4.0", "use": "open", "licence": "CC BY 4.0",
+        "Pairs": {"cases": ["p1", "p2"], "development": ["d1"], "spdx": "CC-BY-4.0", "use": "open", "license": "CC BY 4.0",
                   "truth": {"labels": {"1": "liver"}}},
         "Organs": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed", "moving"]}},
         "Tumour": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed"], "labels": "tumour"},
@@ -2039,7 +2076,7 @@ def test_a_dataset_derived_from_another_takes_its_images_and_keeps_the_partition
     organs, synth = corpus.descriptor("Organs"), corpus.descriptor("Synth")
     assert organs["cases"] == ["p1/fixed", "p1/moving", "p2/fixed", "p2/moving"] and organs["development"] == ["d1/fixed", "d1/moving"]
     assert synth["cases"] == ["p1", "p2"] and synth["development"] == ["d1"]
-    assert organs["truth"]["labels"] == {"1": "liver"} and [organs[k] for k in ("spdx", "use", "licence")] == ["CC-BY-4.0", "open", "CC BY 4.0"]
+    assert organs["truth"]["labels"] == {"1": "liver"} and [organs[k] for k in ("spdx", "use", "license")] == ["CC-BY-4.0", "open", "CC BY 4.0"]
     assert synth["spdx"] == "CC-BY-NC-4.0"
     assert corpus.admitted("Organs") and not corpus.admitted("Synth") and not corpus.admitted("Tumour")
     case = corpus.cases("Organs", ["p2/moving"])[0]
@@ -2154,7 +2191,7 @@ def test_a_result_image_is_the_field_as_rfc5_displacements_and_a_map_with_its_ro
 
 
 def test_the_research_board_ranks_every_dataset_of_a_track_the_official_one_the_admitted(monkeypatch, tmp_path):
-    """Two boards: the official one on the datasets whose licence admits them, the research one on every dataset."""
+    """Two boards: the official one on the datasets whose license admits them, the research one on every dataset."""
     sample_hub(monkeypatch, tmp_path)
     from fidopt.corpus import admitted
     names = list(tables.tracks())
@@ -2167,10 +2204,10 @@ def test_the_research_board_ranks_every_dataset_of_a_track_the_official_one_the_
 def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(monkeypatch, tmp_path, capsys):
 
     from fidopt import check, cli
-    hub(monkeypatch, tmp_path, datasets={"Any": {}}, methods={"silent": {"title": "S"}, "clean": {"trained_on": []}, "learnt": {"trained_on": ["Seen"]},
+    hub(monkeypatch, tmp_path, datasets={"Any": {}}, methods={"silent": {"title": "S"}, "clean": {"trained_on": []}, "learned": {"trained_on": ["Seen"]},
                                         "presets": {"presets": {"said": {"trained_on": []}, "not": {}}}})
-    assert [m for m in ("identity", "silent", "clean", "learnt", "presets#said", "presets#not", "elsewhere") if run.undeclared(m)] == ["silent", "presets#not"]
-    assert not check.trained_on("silent") and check.trained_on("clean") and check.trained_on("learnt")
+    assert [m for m in ("identity", "silent", "clean", "learned", "presets#said", "presets#not", "elsewhere") if run.undeclared(m)] == ["silent", "presets#not"]
+    assert not check.trained_on("silent") and check.trained_on("clean") and check.trained_on("learned")
     assert "Seen (never run there)" in capsys.readouterr().out
     monkeypatch.setattr(sys, "argv", ["fidopt", "run", "silent", "Any", "--machine", "m"])
     with pytest.raises(SystemExit, match="trained_on"):
@@ -2217,7 +2254,7 @@ def test_a_revision_of_the_corpus_is_listed_once(tmp_path, monkeypatch):
     assert corpus._fetch("me/corpus") == snapshot and not (snapshot / ".fetched").exists()
 
 
-def test_a_licence_links_its_legal_code_and_says_what_its_terms_ask():
+def test_a_license_links_its_legal_code_and_says_what_its_terms_ask():
     from fidopt import lint
     assert lint.legal("CC-BY-NC-SA-4.0") == "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode"
     assert lint.legal("CC-BY-3.0") == "https://creativecommons.org/licenses/by/3.0/legalcode"
@@ -2225,7 +2262,7 @@ def test_a_licence_links_its_legal_code_and_says_what_its_terms_ask():
     assert lint.legal("MIT") == "https://spdx.org/licenses/MIT.html"
     info = {"title": "t", "spdx": "CC-BY-SA-4.0", "use": "open", "origin": ["https://www.cancerimagingarchive.net/collection/x/"]}
     with mock.patch.object(lint, "descriptor", lambda name: info):
-        text = lint.licence("x")
+        text = lint.license("x")
     assert "same licence" in text and "Cancer Imaging Archive" in text
 
 
@@ -2306,7 +2343,7 @@ def test_each_set_of_settings_is_a_development_line_of_its_own(monkeypatch, tmp_
 
 def test_a_warp_that_erases_every_label_scores_the_grid_diagonal():
     """KonfAI gives an erased label the grid's diagonal: left out while another label remains, the case's HD95 when none
-    does. Each erased label keeps no distance of its own: the organisers' rule (tables.official_case) counts it infinite."""
+    does. Each erased label keeps no distance of its own: the organizers' rule (tables.official_case) counts it infinite."""
     def scored(lost, distances):
         report = {"MOVING_LABELS:FIXED_LABELS:Dice": {"c": 0.0}, "MOVING_LABELS:FIXED_LABELS:MissingLabels": {"c": lost},
                   **{f"MOVING_LABELS:FIXED_LABELS:HD95:{k}": {"c": v} for k, v in distances.items()},

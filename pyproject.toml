@@ -85,7 +85,7 @@ konfai-apps = "==1.9.1"
 pyarrow = "==26.0.0"
 segmentation-models-pytorch = "==0.5.0"
 pytest = "==9.1.1"
-# the organisers' code of the CVPR 2025 interactive segmentation challenge, which tests/test_prompted.py holds prompted.py to
+# the organizers' code of the CVPR 2025 interactive segmentation challenge, which tests/test_prompted.py holds prompted.py to
 connected-components-3d = "*"
 # what tests/test_site.py checks the API's answers against its OpenAPI description with
 jsonschema = "==4.26.0"

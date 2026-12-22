@@ -1,5 +1,5 @@
 {
- "about": "Anatomical structures by name, for scoring a segmentation by structure. Canonical names are TotalSegmentator's where it has the structure (kidney_right, lung_upper_lobe_left); 'aliases' lists other spellings of one structure, 'merges' the structures a coarser label is made of, which may themselves be merges. Names are matched after normalisation (fidopt.structures.normalise): case and punctuation do not matter, a side may come first or last.",
+ "about": "Anatomical structures by name, for scoring a segmentation by structure. Canonical names are TotalSegmentator's where it has the structure (kidney_right, lung_upper_lobe_left); 'aliases' lists other spellings of one structure, 'merges' the structures a coarser label is made of, which may themselves be merges. Names are matched after normalization (fidopt.structures.normalize): case and punctuation do not matter, a side may come first or last.",
  "aliases": {
   "esophagus": [
    "oesophagus"

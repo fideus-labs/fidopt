@@ -12,9 +12,10 @@ from .corpus import datasets, descriptor
 
 
 OTHER = re.compile(r"""folder\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./(?!\.\.?/)([\w.-]+)/""")  # another dataset's folder a prepare.py names
+# USE and license() keep the spelling of the LICENSE.md files on the hub: dataset() compares them to the letter
 USE = {"open": "any purpose, under the licence's conditions", "non-commercial": "non-commercial research only",
        "ask": "not redistributed: each user builds the cases from the provider's files, under the provider's terms"}
-#: The legal code of the licences that are not Creative Commons'
+#: The legal code of the licenses that are not Creative Commons'
 LEGAL = {"PDDL-1.0": "https://opendatacommons.org/licenses/pddl/1-0/", "ODC-By-1.0": "https://opendatacommons.org/licenses/by/1-0/",
          "ODbL-1.0": "https://opendatacommons.org/licenses/odbl/1-0/"}
 TCIA = ("Data from The Cancer Imaging Archive, under its Data Usage Policy "
@@ -23,7 +24,7 @@ TCIA = ("Data from The Cancer Imaging Archive, under its Data Usage Policy "
 
 
 def legal(part: str) -> str:
-    """Where the legal code of one SPDX licence is: Creative Commons' own page for a CC licence."""
+    """Where the legal code of one SPDX license is: Creative Commons' own page for a CC license."""
     if part == "CC0-1.0":
         return "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
     if found := re.fullmatch(r"CC-(BY(?:-NC)?(?:-SA|-ND)?)-(\d\.\d)", part):
@@ -31,17 +32,17 @@ def legal(part: str) -> str:
     return LEGAL.get(part, f"https://spdx.org/licenses/{part}.html")
 
 
-def licence(name: str) -> str:
+def license(name: str) -> str:
     """The dataset's LICENSE.md, written from its descriptor: what anyone who takes its files must know, as an
-    attribution licence asks it (the creators and their citation, the licence's legal code, what was changed)."""
+    attribution license asks it (the creators and their citation, the license's legal code, what was changed)."""
     info = descriptor(name)
     parts = info.get("spdx", "NOASSERTION").split(" AND ")
     terms = " AND ".join(p if p.startswith("LicenseRef-") or p == "NOASSERTION" else f"[{p}]({legal(p)})" for p in parts)
-    lines = [f"# {info['title']}", "", f"Licence: {info.get('licence', 'not stated')}", "", f"SPDX: {terms}", "",
+    lines = [f"# {info['title']}", "", f"Licence: {info.get('license', 'not stated')}", "", f"SPDX: {terms}", "",
              f"Use in fidopt: {USE[info.get('use', 'ask')]}"]
     if credit := info.get("credit"):
         lines += ["", f"Credit: {credit}"]
-    if note := info.get("licence_note"):
+    if note := info.get("license_note"):
         lines += ["", note]
     if "from" in info:
         made = [f"Its cases are images of {info['from']['dataset']}'s, under its terms."]
@@ -63,7 +64,7 @@ def dataset(name: str) -> list[str]:
     # each file it reads, fetched alone from the hub (corpus.dataset_file), not the dataset's whole folder
     info, found, known, file = descriptor(name), [], set(datasets()), lambda relative: corpus.dataset_file(name, relative)
     registration = corpus.task(info) == "registration"
-    if not file("LICENSE.md").exists() or file("LICENSE.md").read_text() != licence(name):
+    if not file("LICENSE.md").exists() or file("LICENSE.md").read_text() != license(name):
         found.append("its LICENSE.md is missing or not the one its descriptor writes (fidopt lint --fix)")
     if missing := ({"title", "anatomy", "modalities", "truth", "cases", "origin"} | ({"setting", "aligned"} if registration else set())
                    | (set() if "from" in info else {"access"})) - info.keys():
@@ -71,7 +72,7 @@ def dataset(name: str) -> list[str]:
     if not info.get("spdx") or corpus.open_terms(info["spdx"]) != (info.get("use") == "open"):
         found.append("its spdx and its use disagree")
     if "from" not in info and re.search(r"(?i)\bBY\b", info.get("spdx", "")) and not info.get("credit"):
-        found.append("its licence asks to credit the creators, and its descriptor names none (credit)")
+        found.append("its license asks to credit the creators, and its descriptor names none (credit)")
     if info.get("dimension", 3) not in (2, 3) or not isinstance(info.get("unit", "mm"), str):
         found.append("its dimension is not 2 or 3, or its unit is not a word")
     tracks = info.get("tracks", {})
@@ -101,7 +102,7 @@ def dataset(name: str) -> list[str]:
         if "from" in source:
             found.append(f"its source {source_name} takes its cases from another")
         if info.get("use") != source.get("use"):
-            found.append(f"its use is not {source_name}'s: it goes beside its source, in the repository of its licence")
+            found.append(f"its use is not {source_name}'s: it goes beside its source, in the repository of its license")
         for key in ("cases", "development"):  # its own list, when it has one, holds images of the source's pairs of that key
             pairs = {c.rsplit("/", 1)[0] if "images" in info["from"] else c for c in info.get(key, [])}
             if not pairs <= set(source.get(key, [])):
@@ -133,7 +134,7 @@ def method(name: str) -> list[str]:
 def lint(names: list[str], fix: bool = False) -> int:
     """Print each problem, ``<what>: <problem>``; 1 when there is one."""
     for name in names if fix else []:
-        (corpus.writable(name) / "LICENSE.md").write_text(licence(name))
+        (corpus.writable(name) / "LICENSE.md").write_text(license(name))
     found = [(n, p) for n in names or datasets() for p in dataset(n)]
     if not names:
         methods = run.methods()

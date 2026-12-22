@@ -1,4 +1,4 @@
-"""Rewrite the card of each corpus repository (corpus.CORPORA: one a licence) from the descriptors and what it holds:
+"""Rewrite the card of each corpus repository (corpus.CORPORA: one a license) from the descriptors and what it holds:
 python skills/add-dataset/scripts/hf_card.py. Run it after a dataset is merged, so that the counts shown are
 the committed partitions; its partition manifest (partitions.json) is written in the same commit.
 """
@@ -27,10 +27,10 @@ tags:
 
 The test and development cases of [fidopt](https://github.com/fideus-labs/fidopt), for registration, segmentation and
 synthesis, exactly as `fidopt build` writes them, with their ground truth, so that the benchmark runs without
-rebuilding the corpus. Each dataset keeps its own licence, listed below and in its folder's LICENSE.md.
+rebuilding the corpus. Each dataset keeps its own license, listed below and in its folder's LICENSE.md.
 
 To be evaluated on this benchmark, a method leaves its test and development cases out of training, and the same
-patients from another collection: a condition of the benchmark, not of any licence. The case names of every split are
+patients from another collection: a condition of the benchmark, not of any license. The case names of every split are
 public in the partition manifest, partitions.json.
 
 ## Use
@@ -57,11 +57,12 @@ it. Its direction, origin and spacing are the store's transformation to the worl
 
 A derived dataset (`in <source>` below) has no images of its own: its descriptor's `from` names its source's cases. A
 split not uploaded holds a `PENDING.md`. A dataset whose terms forbid derivatives or redistribution, or ask each user to
-register (`ask`), holds its descriptor, licence, `prepare.py` and checksums alone: each user builds its cases. Test sets
-over 20 GB stay on the reference machine. Each dataset is described by `<dataset>/dataset.json` beside its cases: its licence
-(`licence`, `spdx`, `use`: the most restrictive of its holders' latest statements), where it comes from, its cases and
-its truth. Commercial and non-commercial data never share a repository: `fideus-labs/fidopt` holds the datasets of `use`
-`open`, `fideus-labs/fidopt-restrictive` the others.
+register (`ask`), holds its descriptor, license, `prepare.py` and checksums alone: each user builds its cases. Test sets
+over 20 GB stay on the reference machine. Each dataset is described by `<dataset>/dataset.json` beside its cases: its license
+(`license`, `licence` in the older ones, `spdx`, `use`: the most restrictive of its holders' latest statements), where
+it comes from, its cases and its truth. Commercial and non-commercial data never share a repository:
+`fideus-labs/fidopt` holds the datasets of `use` `open`,
+`fideus-labs/fidopt-restrictive` the others.
 
 ## Datasets
 
@@ -127,12 +128,12 @@ def card(repo: str, names: list[str]) -> None:
             got = [held(api, repo, f"{name}/{split}") for split in ("test", "development")]
             here = " / ".join("–" if n == 0 else "yes" if g == n else "no" if g is None else f"{g} of {n}"
                               for g, n in zip(got, (test, dev)))
-        licence = str(info.get("licence", "see the source")).replace("|", "/")
-        rows[task].append(f"| `{name}` | {info['title']} | {test} | {dev} | {here} | {licence} | {info.get('use', 'ask')} |")
+        license = str(info.get("license", "see the source")).replace("|", "/")
+        rows[task].append(f"| `{name}` | {info['title']} | {test} | {dev} | {here} | {license} | {info.get('use', 'ask')} |")
     body = []
     for task, unit in UNIT.items():
         body += [f"\n### {task.capitalize()}: {len(rows[task])} datasets, {total[task][0]} test and {total[task][1]} "
-                 f"development {unit}\n\n| dataset | title | test | development | here | licence | use |\n"
+                 f"development {unit}\n\n| dataset | title | test | development | here | license | use |\n"
                  "|---|---|---|---|---|---|---|\n" + "\n".join(rows[task]) + "\n"]
     head = HEAD.replace("{dataset}", next((n for n in names if n in present), "<dataset>"))  # its example: a dataset it holds
     partitions = json.dumps(manifest(names), indent=1, ensure_ascii=False) + "\n"

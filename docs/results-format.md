@@ -1,8 +1,8 @@
 # Result images
 
 The site shows a method's result over the case it was run on. The corpus images are read live from the Hugging Face
-dataset of the dataset's licence, `fideus-labs/fidopt` or `fideus-labs/fidopt-restrictive`; the results from the
-scores' repository of the same licence, `fideus-labs/fidopt-results` or `fideus-labs/fidopt-results-restrictive`, laid
+dataset of the dataset's license, `fideus-labs/fidopt` or `fideus-labs/fidopt-restrictive`; the results from the
+scores' repository of the same license, `fideus-labs/fidopt-results` or `fideus-labs/fidopt-results-restrictive`, laid
 out as below. The site holds no token: where Hugging Face asks for one, a visitor gives their own read-only token,
 kept in their browser.
 
@@ -27,7 +27,7 @@ an error in its row has no folder. A new run of the case replaces its folder.
 - Zarr v3, compressed with zstd. A field is a preview, one array in one chunk, small enough to read whole; a label map or
   an image is the whole result, a pyramid in sharded chunks.
 - The world frame is the case images' physical space as fidopt reads them: ITK's LPS axes, in the dataset's unit
-  (millimetres, or the `unit` of a 2D dataset).
+  (millimeters, or the `unit` of a 2D dataset).
 - The group's attributes include `fidopt`, the row the store belongs to:
 
   ```json

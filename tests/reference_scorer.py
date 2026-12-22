@@ -1,7 +1,7 @@
 """What a displacement field is worth on a case: the same scorer for every method.
 
-Where Learn2Reg defines a label or field metric, it is computed the way the organisers' code does (MDL-UzL/L2R,
-evaluation/), except where PROTOCOL.md says otherwise: labels warped by nearest neighbour as ITK resamples, and their
+Where Learn2Reg defines a label or field metric, it is computed the way the organizers' code does (MDL-UzL/L2R,
+evaluation/), except where PROTOCOL.md says otherwise: labels warped by nearest neighbor as ITK resamples, and their
 SDlogJ. HD95 is KonfAI's, computed here apart: between the two maps' contours. A landmark is carried as ITK's
 DisplacementFieldTransform carries it (linear, from the voxels around it), where their code reads the field by a cubic
 B-spline.
@@ -16,7 +16,7 @@ from fidopt.corpus import Case
 
 
 def warp_labels(moving_labels: sitk.Image, fixed: sitk.Image, field: sitk.Image) -> np.ndarray:
-    """A label map brought onto the fixed grid through the field by nearest neighbour, as ITK resamples: a point more
+    """A label map brought onto the fixed grid through the field by nearest neighbor, as ITK resamples: a point more
     than half a voxel outside the moving image is background."""
     transform = sitk.DisplacementFieldTransform(sitk.Cast(field, sitk.sitkVectorFloat64))
     return sitk.GetArrayFromImage(sitk.Resample(moving_labels, fixed, transform, sitk.sitkNearestNeighbor, 0.0, moving_labels.GetPixelID()))
@@ -55,7 +55,7 @@ def present(labels: np.ndarray) -> set[int]:
 
 
 def hd95(a: np.ndarray, b: np.ndarray, spacing_zyx) -> float:
-    """KonfAI's HD95 of two masks: each one's contour (its voxels with a face neighbour outside it, the mask padded by
+    """KonfAI's HD95 of two masks: each one's contour (its voxels with a face neighbor outside it, the mask padded by
     one), the distance from every contour voxel of one to the nearest of the other's, both ways; the larger 95th
     percentile."""
     def contour(mask: np.ndarray) -> np.ndarray:
@@ -96,7 +96,7 @@ def regularity(field: sitk.Image, fixed: sitk.Image, mask: sitk.Image | None) ->
     log(clip(det J + 3, 1e-9, 1e9)) with 2 voxels cropped on every side (the "+3" is theirs); sdlogj_mask is the same
     inside the fixed mask, what their masked tasks report."""
     determinant = jacobian(field)
-    body = sitk.GetArrayFromImage(sitk.OtsuThreshold(sitk.Cast(fields.grey(fixed), sitk.sitkFloat32), 0, 1)) > 0
+    body = sitk.GetArrayFromImage(sitk.OtsuThreshold(sitk.Cast(fields.gray(fixed), sitk.sitkFloat32), 0, 1)) > 0
     core = (slice(2, -2) if min(determinant.shape) > 4 else slice(None),) * determinant.ndim
     log, inner = np.log(np.clip(determinant[core] + 3, 1e-9, 1e9)), body[core]
     out = {"folds": float((determinant <= 0).mean()),

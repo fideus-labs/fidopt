@@ -89,12 +89,12 @@ EXPERIMENTS = {  # the shapes the publisher writes (the tune and the develop are
          "walls": WALLS, "reproduction": {"paper": "https://example.org/paper.pdf", "held_to": "claim", "outcome": "does not hold",
                                          "parity": {"matches": True, "versions": 2, "datasets": {}}, "fidelity": None, "missing": None}}]}
 GRID = {"schema": 1, "points": [{"id": f"R{i}", "stage": stage, "verdict": verdict, "where": "Section 2.1; Fig. 1", "note": f"point {i}"}
-                                for i, (stage, verdict) in enumerate([("input", "faithful"), ("features", "faithful"), ("optimiser", "faithful"),
+                                for i, (stage, verdict) in enumerate([("input", "faithful"), ("features", "faithful"), ("optimizer", "faithful"),
                                                                      ("output", "declared"), ("input", "missing")], 1)],
         "counts": {"faithful": 3, "declared": 1, "missing": 1}}
 APP, PAGE = "fideus-labs/fidlab-registration:HippoConvex", "fideus-labs--fidlab-registration--HippoConvex"  # an app, and its page
 METHOD = {"title": "HippoConvex", "summary": "ConvexAdam at the settings FidLab chose for MR to ultrasound.",
-          "by": "FidLab", "device": "gpu", "version": "fideus-labs/fidlab-registration HippoConvex", "licence": "Apache-2.0", "paper": "",
+          "by": "FidLab", "device": "gpu", "version": "fideus-labs/fidlab-registration HippoConvex", "license": "Apache-2.0", "paper": "",
           "source": "https://huggingface.co/fideus-labs/fidlab-registration"}
 
 
@@ -181,7 +181,7 @@ def test_an_app_of_any_repository_is_on_the_boards_under_its_own_name(tmp_path, 
     app.json does not apply to are kept off them."""
     from fidopt import run, tables
     hub(monkeypatch, tmp_path, {"ProstateMRUS": described("P", setting="same patient", modalities=["mr", "us"])},
-        methods={"me/Apps:Elsewhere": {"licence": "Apache-2.0", "datasets": ["Another"]}, APP: METHOD})
+        methods={"me/Apps:Elsewhere": {"license": "Apache-2.0", "datasets": ["Another"]}, APP: METHOD})
     rows = {"a": {"case": "a", "tre": 4.0}, "b": {"case": "b", "tre": 4.2}}
     monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {(APP, "m"): rows, ("me/Apps:Elsewhere", "m"): rows})
     monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"], "task": "registration"})
@@ -549,6 +549,19 @@ def test_a_truth_s_versions_are_shown_and_the_one_ranked_is_said(drawn_data):
     assert "The leaderboard ranks an older version" in truth
 
 
+def test_the_surveys_licenses_are_shown_whichever_way_their_key_is_spelled(monkeypatch, tmp_path):
+    """The datasets page shows the license of each dataset looked at and of each program, under the key of the hub's
+    older files (licence) as under today's."""
+    sample_hub(monkeypatch, tmp_path)
+    monkeypatch.setattr(site, "fidlab", lambda: [])
+    looked = [{"domain": "brain", "name": name, "problem": "MR to MR", "status": "left out", key: f"Terms of {name}"}
+              for name, key in (("Older", "licence"), ("Newer", "license"))]
+    (tmp_path / "datasets" / "screening.json").write_text(json.dumps(looked))
+    (tmp_path / "datasets" / "truth_tools.json").write_text(json.dumps([{"name": "Tool", "what": "Masks", "licence": "Terms of Tool"}]))
+    page = site.drawn(json.dumps(site.data()), ["datasets"])["datasets"]
+    assert all(f"Terms of {name}" in page for name in ("Older", "Newer", "Tool"))
+
+
 def test_screening_status_says_ground_truth(drawn_data):
     """The screening lists' status "truth to make" is shown as "ground truth to make", still marked as a warning; the
     other statuses are shown as the lists say them."""
@@ -580,7 +593,7 @@ globalThis.fetch = async (address, options = {}) => {
   const url = new URL(address, "https://fidopt.io/"), num = url.pathname.match(/discussions\/(\d+)$/)?.[1];
   if (url.host !== "huggingface.co") return {ok: false, status: 404};  // a static host: no votes kept
   if (!url.pathname.endsWith("/discussions") && !num) return {ok: false, status: 404};
-  const repo = url.pathname.includes("/fidopt-restrictive/") ? hub.restrictive : hub;  // the corpus of each licence
+  const repo = url.pathname.includes("/fidopt-restrictive/") ? hub.restrictive : hub;  // the corpus of each license
   const per = hub.per ?? 50, at = per * (+url.searchParams.get("p") || 0);  // Hugging Face's pages of pull requests
   return num ? json(JSON.stringify({diff: repo.diffs[num].map(([path, text]) => added(path, text)).join("")}))
     : json(JSON.stringify({discussions: repo.pulls.slice(at, at + per), count: repo.pulls.length, start: at}));
@@ -785,7 +798,7 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     assert (out / "thumbs/me/Apps/Reg.webp").read_bytes() == b"RIFF"
     cards = (out / "methods/index.html").read_text()  # the card of reg, of the three: the others show their name
     assert cards.count('<img src="../thumbs/me/Apps/Reg.webp"') == 2 and cards.count('class="scene none"') == 2
-    page = (out / "method/me--Apps--Reg/index.html").read_text()  # the result, and the same in grey past the line: this app carries one picture
+    page = (out / "method/me--Apps--Reg/index.html").read_text()  # the result, and the same in gray past the line: this app carries one picture
     assert page.count('<img src="../../thumbs/me/Apps/Reg.webp"') == 2 and 'class="scene' not in (out / "method/me--Apps--Seg/index.html").read_text()
     assert "konfai-apps infer me/Apps:Reg <span>-i fixed.nii.gz</span> <span>-i moving.nii.gz</span> <span>-o out</span>" in page  # an option with its value
     assert 'data-way="terminal"' in page and "data-script" not in page  # the choices are the app's: a plain page gives the command
@@ -866,7 +879,7 @@ def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
 
 def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path)
-    hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "", "version": "1", "paper": "", "licence": "MIT",
+    hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "", "version": "1", "paper": "", "license": "MIT",
                                                         "trained_on": [], "presets": {"a": {}, "b": {"trained_on": ["Seg"]}}}})
     monkeypatch.setattr(site, "fidlab", lambda: [])
     pages = site.drawn(json.dumps(site.data()), ["method/me--Apps--Reg", "method/me--Apps--Seg", "method/me--Apps--Two"])
@@ -877,11 +890,11 @@ def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
 
 
 def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypatch, tmp_path):
-    """A card of the catalogue is a KonfAI app, a folder that holds its app.json: it takes its name and its presets
+    """A card of the catalog is a KonfAI app, a folder that holds its app.json: it takes its name and its presets
     there, the app as it is and each preset being what the benchmark runs; an app that runs only through its presets
     offers no other choice."""
     sample_hub(monkeypatch, tmp_path / "hub")
-    facts = {"device": "gpu", "source": "", "version": "1", "paper": "", "licence": "MIT", "trained_on": []}
+    facts = {"device": "gpu", "source": "", "version": "1", "paper": "", "license": "MIT", "trained_on": []}
     hub(monkeypatch, tmp_path / "hub", methods={
         "me/Apps:Lungs": {**facts, "title": "Lung mask, KonfAI port", "summary": "The lungs.", "masks": "required",
                           "presets": {"fast": {"description": "A coarser grid.", "set": ["grid=4"], "tier": 2}}},
@@ -1004,7 +1017,7 @@ def test_the_worker_serves_markdown_to_a_reader_that_asks_and_html_to_the_others
         status, kind, allow, _, body, _ = said[f"{method} /api/v1/{'datasets/ACDC' if method == 'POST' else 'index'}.json"]
         assert (status, kind, allow, json.loads(body)["code"]) == (405, problem, "GET, HEAD, OPTIONS", "method_not_allowed")
     assert said["OPTIONS /api/v1/index.json"][:4] == [204, None, "GET, HEAD, OPTIONS", "*"]
-    # the catalogue (RFC 9727) at its well-known address, in its own media type
+    # the catalog (RFC 9727) at its well-known address, in its own media type
     catalog = 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'
     assert f"const CATALOG = '{catalog}';" in (WEB / "worker.mjs").read_text()  # the Worker's media type
     link = '</.well-known/api-catalog>; rel="api-catalog"'  # RFC 9727, section 2: on HEAD, and on GET
@@ -1056,8 +1069,8 @@ def _schema_of(spec: dict, path: str) -> dict:
 def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(sample_site):
     """api.py: each file under api/v1/ is what its operation in openapi.json says it returns (its JSON Schema); every
     operation has a unique operationId, a description, typed parameters and a response schema, and an error response;
-    every dataset, method and leaderboard of the pages has its file; the catalogue (RFC 9727) names the description;
-    _headers gives the catalogue its media type and lets any origin read the API; llms.txt and the pages lead to it."""
+    every dataset, method and leaderboard of the pages has its file; the catalog (RFC 9727) names the description;
+    _headers gives the catalog its media type and lets any origin read the API; llms.txt and the pages lead to it."""
     out = sample_site
     spec = json.loads((out / "openapi.json").read_text())
     assert spec["openapi"] == "3.1.0" and spec["servers"] == [{"url": "https://fidopt.io"}]
@@ -1091,7 +1104,7 @@ def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(sam
     catalog = json.loads((out / "api/catalog.json").read_text())["linkset"][0]  # served at /.well-known/api-catalog
     assert catalog["service-desc"] == [{"href": f"{site.SITE}openapi.json", "type": "application/openapi+json"}] and catalog["service-doc"]
     headers = (out / "_headers").read_text()
-    # every file of the API, the catalogue's own address (api/catalog.json) included, read from any origin
+    # every file of the API, the catalog's own address (api/catalog.json) included, read from any origin
     assert "/api/*\n  Access-Control-Allow-Origin: *" in headers and 'rel="api-catalog"' in headers
     assert f"{site.SITE}openapi.json" in (out / "llms.txt").read_text() and "/api/v1/index.json" in (out / "llms.txt").read_text()
     index = (out / "index.html").read_text()
@@ -1105,7 +1118,7 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
     line = {"machine": "m", "cases": 2, "of": 2, "failed": 0, "date": "2026-12-17", "notes": [], "ci": {"dice": 0.01}}
     content = {"version": "0.1.0", "generated": "2026-12-18", "tracks": {},
                "datasets": {"Lesions": {"title": "Lesions", "task": "segmentation", "description": "d", "modalities": ["ct"], "spdx": "CC-BY-4.0",
-                                        "licence": "CC BY 4.0", "admitted": True, "cases": ["a", "b"], "notes": [], "origin": ["https://example.org"],
+                                        "license": "CC BY 4.0", "admitted": True, "cases": ["a", "b"], "notes": [], "origin": ["https://example.org"],
                                         "board": [{**line, "method": "me/Apps:Seg", "dice": 0.8, "rank": 1.0, "places": [1, 1]}],
                                         "prompted": {"box": [{**line, "method": "me/Apps:Prompt", "dice": 0.9, "dice_first": 0.85, "rank": 1.0, "places": [1, 1]}],
                                                      "click": [{**line, "method": "me/Apps:Prompt", "dice": 0.7, "dice_auc": 0.6}]}}},

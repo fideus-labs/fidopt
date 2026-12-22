@@ -30,7 +30,7 @@ const meanPlace = line => line.rank ?? Object.values(line.ranks || {}).reduce((a
 const ci = (l, k) => l.ci?.[k] == null ? "" : `<small class="ci" title="The 95% interval of the mean: a single case can lie further"> ±${num(l.ci[k], digitsOf(k, l[k]))}</small>`;
 const tied = l => l.places && l.places[0] !== l.places[1];
 const TIED = "The test does not tell it from the methods in these places: it could hold any of them";
-// A line's place, coloured when it is sure of it; or the places it could hold ("2–4"), of no colour.
+// A line's place, colored when it is sure of it; or the places it could hold ("2–4"), of no color.
 const heldPlace = (lines, l) => tied(l) ? `<span class="pos" title="${TIED}">${l.places[0]}–${l.places[1]}</span>` : pos(place(lines, l));
 const spread = l => tied(l) ? `<small class="ci" title="${TIED}">${l.places[0]}–${l.places[1]}</small>` : "";
 function range(datasets, line) {
@@ -131,8 +131,8 @@ const ranking = (datasets, lines, here) => {
 const boardLink = path => { if (!path) return "";
   const more = Object.keys(SETS).filter(d => SETS[d].task === inTask && SETS[d].cases.length && !SETS[d].admitted).length, held = `${more} ${TASKS[inTask]?.toLowerCase() ?? ""} dataset${more === 1 ? "" : "s"}`;
   return !more && !RESEARCH ? "" : `<p class="small">${RESEARCH
-    ? `This is the research board: it also ranks the ${held} the official one leaves out, for their licence or until they are accepted. <a href="${esc(path)}?official">Back to the official board</a>`
-    : `The official board leaves out ${held}, for their licence or until they are accepted. <a href="${esc(path)}?research">The research board</a> ranks them too.`}</p>`; };
+    ? `This is the research board: it also ranks the ${held} the official one leaves out, for their license or until they are accepted. <a href="${esc(path)}?official">Back to the official board</a>`
+    : `The official board leaves out ${held}, for their license or until they are accepted. <a href="${esc(path)}?research">The research board</a> ranks them too.`}</p>`; };
 const onBoard = () => RESEARCH ? ` <span class="dim">Research board</span>` : "";
 
 // A choice among datasets or methods: one row a facet, each option with the number it would leave; `first`, a row of
@@ -217,7 +217,7 @@ function resultsTable(name) {
     l.cases < l.of && tag(`${l.cases}/${noun(name, l.of)}`, "warn"),
     l.tier === 2 && tag("challenge settings", "", presetOf(l.method)?.summary),
     l.below_zero && tag("no better than no registration", "warn", `Not ranked: its ${label(main, name)} does not beat ${title("identity", name).toLowerCase()}'s.`),
-    l.licence && tag(l.licence, "warn", "Its licence, or the licence of the data it learnt from, is not among the open ones."),
+    l.license && tag(l.license, "warn", "Its license, or the license of the data it learned from, is not among the open ones."),
     l.coverage && l.coverage[0] < l.coverage[1] && tag(`${l.coverage[0]} of ${l.coverage[1]} structures`, "", "Scored on the structures it writes; the dataset's others are left out of its score, not counted at 0."),
     l.failed && tag(`${l.failed} failed`, "bad", failTip),
     l.notes.length && tag("note", "warn", l.notes.map(n => n.note).join(" ")),
@@ -239,7 +239,7 @@ function resultsTable(name) {
     + (set.saw.length ? `<p class="small">Not run here, their weights saw its cases: ${series(set.saw.map(m => methodLink(m, name, false)))}.</p>` : "")
     + (top.length ? fold("How it is ranked", `<p class="small">A method's rank on a measure is its place among the methods here on that measure; the order is `
       + `the mean of its ranks on ${orderedOn(name).map(k => label(k, name)).join(", ")}, so the first one is not always the best in every column. The best value of `
-      + `each column is in colour. ± is the 95% interval of the mean over the ${noun(name, set.cases.length)}. Two methods are tied when a paired Wilcoxon `
+      + `each column is in color. ± is the 95% interval of the mean over the ${noun(name, set.cases.length)}. Two methods are tied when a paired Wilcoxon `
       + `test on the shared ${word}s does not find the upper one better on ${esc(label(main, name))} (5%): the places a method could hold are then shown under `
       + `its own. A method is ranked once it has a result on every ${word}. ${FAILS[set.task]}</p>`
       + `<p class="small">View opens a result's images, where they are kept; a column title sorts by it.${several ? "" : ` Time and memory measured on <span title="${esc(D.machines[machines[0]]?.title ?? "")}">${esc(short(machines[0] ?? ""))}</span>.`}</p>`
@@ -263,7 +263,7 @@ function promptedTables(name) {
       + `<th class="n">Time s</th><th class="n">RAM GB</th><th class="n">GPU GB</th></tr></thead>`;
     const row = l => `<tr class="${l.rank == null ? "off" : ""}"><td class="c">${pos(place(lines, l))}${spread(l)}</td>`
       + `<td class="name">${methodLink(l.method, name, false)}${l.cases < l.of ? tag(`${l.cases}/${noun(name, l.of)}`, "warn") : ""}`
-      + `${l.licence ? tag(l.licence, "warn") : ""}${l.failed ? tag(`${l.failed} failed`, "bad") : ""}</td>`
+      + `${l.license ? tag(l.license, "warn") : ""}${l.failed ? tag(`${l.failed} failed`, "bad") : ""}</td>`
       + columns.map(k => `<td class="n">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
       + ["seconds", "ram_mb", "vram_mb"].map(k => `<td class="n">${cellText(k, l[k])}</td>`).join("") + `</tr>`;
     return `<h3 style="margin-top:8px">${esc(PROMPTS[protocol] ?? protocol)}</h3><p class="small">Each lesion segmented from its own `

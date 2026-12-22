@@ -11,7 +11,7 @@ Registration: the moving labels warped by the field against the fixed labels (Di
 carried by the field against the moving landmarks (TRE, and rTRE, the TRE over the diagonal of the fixed image as
 ANHIR divides it, to compare datasets of other units and sizes), and the field's own regularity (SDlogJ, folds), over
 the whole field, inside the body and inside the fixed mask. Where Learn2Reg defines a metric, the criterion computes
-it as the organisers' code does (``konfai.metric.measure``). A 2D case takes the same blocks: the criteria read 2D
+it as the organizers' code does (``konfai.metric.measure``). A 2D case takes the same blocks: the criteria read 2D
 maps and fields as they are, and a 2D landmark is staged at z = 0.
 """
 import contextlib
@@ -306,7 +306,7 @@ def _konfai(runs, outputs: dict[Case, Path], gpu: str, work: Path) -> tuple[dict
         if not metrics:
             continue
         # each group the criteria read, from the stored group the evaluation makes it from, through its chain; a
-        # group without a chain says None: left out, KonfAI would give it its default normalisation
+        # group without a chain says None: left out, KonfAI would give it its default normalization
         sources: dict[str, dict] = {}
         for group in sorted({*metrics, *(part for targets in metrics.values() for target in targets for part in target.split(";"))} - {"None"}):
             stored, chain = next(((s, made[group]) for s, made in groups.items() if group in made), (group, "None"))

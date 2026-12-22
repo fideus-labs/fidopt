@@ -28,7 +28,7 @@ for case in present("L2R_HippocampusMR", development_cases("L2R_HippocampusMR"))
 For a segmentation or a synthesis, the image a method reads is `case.image`, and its result is on that image's grid.
 
 ```bash
-# fields, in millimetres
+# fields, in millimeters
 fidopt score my_method L2R_ThoraxCBCT --outputs /path/to/fields --dev
 # Learn2Reg displacements, in voxels
 fidopt score my_method L2R_ThoraxCBCT --outputs /path/to/disp --voxels --dev
@@ -42,7 +42,7 @@ fidopt score my_method SynthRAD_BrainMRCT_Syn --outputs /path/to/images --dev
 often as needed. The rows go to `$FIDOPT_DATA/results/submitted/` with `--dev`; without it, to `results/submitted/`,
 the test cases scored, a line for your own eyes ([Protocol](protocol.md), "The test ground truth").
 They show accuracy only: time and memory are measured only when the benchmark runs the method itself. On a large
-dataset a field is in millimetres, on a grid that covers the fixed image.
+dataset a field is in millimeters, on a grid that covers the fixed image.
 
 ## Cases that share a subject with a test case
 

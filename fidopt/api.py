@@ -2,7 +2,7 @@
 
 `fidopt site OUT` writes it with the pages, from the same data: OUT/api/v1/index.json, the lists (leaderboards.json,
 datasets.json, methods.json) and one file a leaderboard, a dataset and a method (leaderboards/NAME.json, ...). It is
-described by OUT/openapi.json (OpenAPI 3.1, SPEC) and named by the catalogue at /.well-known/api-catalog (RFC 9727),
+described by OUT/openapi.json (OpenAPI 3.1, SPEC) and named by the catalog at /.well-known/api-catalog (RFC 9727),
 which the site's Worker (web/worker.mjs) serves from OUT/api/catalog.json: wrangler uploads no hidden folder. An
 address under /api/ that is no file, or a request that is no GET, gets a problem details object (RFC 9457) from the
 Worker. SPEC describes each field.
@@ -31,7 +31,7 @@ def _line(line: dict, known: dict, protocol: str | None = None) -> dict:
     return {"method": _method(line["method"], known), "run": line["method"], "protocol": protocol, "machine": line.get("machine"), "date": line.get("date"),
             "cases": line.get("cases"), "of": line.get("of"), "failed": line.get("failed"), "rank": line.get("rank"),
             "places": line.get("places"), "tied": bool(line.get("tied")), "tuned": line.get("tier", 1) > 1,
-            "below_zero": bool(line.get("below_zero")), "licence": line.get("licence"), "scores": {k: line[k] for k in SCORES if line.get(k) is not None},
+            "below_zero": bool(line.get("below_zero")), "licence": line.get("license"), "scores": {k: line[k] for k in SCORES if line.get(k) is not None},
             "intervals": {k: v for k, v in (line.get("ci") or {}).items() if v is not None},
             "cost": {k: line[k] for k in COST if line.get(k) is not None}, "notes": line.get("notes") or []}
 
@@ -43,7 +43,7 @@ def _links(site: str, route: str, path: str) -> dict:
 def _dataset(site: str, name: str, d: dict) -> dict:
     return {"name": name, "title": d["title"], "task": d["task"], "description": d.get("description", ""),
             "modalities": d.get("modalities", []), "region": d.get("anatomy"), "setting": d.get("setting"),
-            "licence": d.get("licence"), "spdx": d.get("spdx"), "use": d.get("use"), "official": bool(d.get("admitted")),
+            "licence": d.get("license"), "spdx": d.get("spdx"), "use": d.get("use"), "official": bool(d.get("admitted")),
             "test_cases": len(d.get("cases", [])), "leaderboards": list(d.get("tracks") or {}),
             **_links(site, f"dataset/{name}", f"datasets/{name}")}
 
@@ -56,7 +56,7 @@ def _app(content: dict, name: str) -> tuple[str, dict]:
 def _method_summary(site: str, content: dict, name: str, ranked: int) -> dict:
     app, m = _app(content, name)
     return {"name": name, "app": app, "title": m.get("title", name), "summary": m.get("summary", ""),
-            "task": m.get("task") or "registration", "licence": m.get("licence"), "open": bool(m.get("open")),
+            "task": m.get("task") or "registration", "licence": m.get("license"), "open": bool(m.get("open")),
             "version": m.get("version"), "device": m.get("device"), "modalities": m.get("modalities", []),
             "source": m.get("source"), "paper": m.get("paper"), "presets": list(m.get("presets") or {}), "datasets_ranked": ranked,
             **_links(site, f"method/{name}", f"methods/{name}")}
@@ -143,9 +143,9 @@ SCHEMAS = {
     "DatasetSummary": _object({
         "name": _str, "title": _str, "task": TASK, "description": _str, "modalities": _strings,
         "region": _nullable(_str), "setting": _nullable(_str), "licence": _nullable(_str),
-        "spdx": {"type": ["string", "null"], "description": "The licence as an SPDX expression."},
+        "spdx": {"type": ["string", "null"], "description": "The license as an SPDX expression."},
         "use": {"type": ["string", "null"], "description": "open, or non-commercial."},
-        "official": {**_bool, "description": "Ranked on the official leaderboards (an open licence); otherwise on the research board only."},
+        "official": {**_bool, "description": "Ranked on the official leaderboards (an open license); otherwise on the research board only."},
         "test_cases": _int, "leaderboards": _strings, **_links_schema}),
     "Dataset": {"allOf": [_ref("DatasetSummary"), _object({
         "split": _nullable(_str), "cases": {**_strings, "description": "The test cases."},
@@ -170,7 +170,7 @@ SCHEMAS = {
         "tied": {**_bool, "description": "The test cannot tell it from the line above."},
         "tuned": {**_bool, "description": "Run with settings chosen for the task: shown, never ranked."},
         "below_zero": {**_bool, "description": "A registration whose main measure does not beat the zero field's: shown, never ranked."},
-        "licence": {"type": ["string", "null"], "description": "Why its licence is not an open one, when it is not."},
+        "licence": {"type": ["string", "null"], "description": "Why its license is not an open one, when it is not."},
         "scores": {**_numbers, "description": "The mean of each measure: dice, sdice, hd95 (mm), tre (mm), rtre, sdlogj, folds (%), mae, psnr, ssim; "
                                                "for a synthesis with a CT target, seg_dice and seg_hd95 (mm), the Dice and HD95 of its organs, shown and "
                                                "never ranked; for a prompted method, dice_first (from the first prompt), dice_auc and sdice_auc (over its "
@@ -181,11 +181,11 @@ SCHEMAS = {
         description="A method's result on a dataset, as its leaderboard shows it."),
     "MethodSummary": _object({
         "name": _str, "app": {**_str, "description": "Its KonfAI app: repository:App on Hugging Face."}, "title": _str, "summary": _str,
-        "task": TASK, "licence": _nullable(_str), "open": {**_bool, "description": "Its code and weights are under open licences."},
+        "task": TASK, "licence": _nullable(_str), "open": {**_bool, "description": "Its code and weights are under open licenses."},
         "version": _nullable(_str), "device": _nullable(_str), "modalities": _strings, "source": _nullable(_str), "paper": _nullable(_str),
         "presets": _strings, "datasets_ranked": _int, **_links_schema}),
     "Method": {"allOf": [_ref("MethodSummary"), _object({
-        "structures": _strings, "trained_on": _nullable({**_strings, "description": "The datasets its weights learnt from; null when it does not say."}),
+        "structures": _strings, "trained_on": _nullable({**_strings, "description": "The datasets its weights learned from; null when it does not say."}),
         "against_authors": {"type": ["object", "null"], "description": "Its app against its authors' code on the same cases and machine: "
                             "machine, cases, and the seconds a case, ram_mb and vram_mb of each (authors, app)."},
         "results": {"type": "array", "description": "Its lines on every dataset: on its leaderboard, or on a protocol's board.",
@@ -207,15 +207,15 @@ OPERATIONS = [  # (path, operationId, tag, summary, description, parameter's des
      "The methods of one leaderboard, best first, with their place on each of its datasets.",
      "The leaderboard's name, as listLeaderboards gives it (for example heart-mr-same).", _ref("Leaderboard")),
     ("datasets.json", "listDatasets", "Datasets", "List the datasets",
-     "Every dataset of the corpus: its task, kind of image, region, licence and number of test cases.", None, _list("datasets", "DatasetSummary")),
+     "Every dataset of the corpus: its task, kind of image, region, license and number of test cases.", None, _list("datasets", "DatasetSummary")),
     ("datasets/{name}.json", "getDataset", "Datasets", "Get a dataset and its leaderboard",
      "One dataset: its test and development cases, where it comes from, what checks a result, and every method's line on it, "
      "a prompted method's on the board of its protocol.",
      "The dataset's name, as listDatasets gives it (for example ACDC).", _ref("Dataset")),
     ("methods.json", "listMethods", "Methods", "List the methods",
-     "Every method: its KonfAI app, version, licence, task, and the number of datasets it is ranked on.", None, _list("methods", "MethodSummary")),
+     "Every method: its KonfAI app, version, license, task, and the number of datasets it is ranked on.", None, _list("methods", "MethodSummary")),
     ("methods/{name}.json", "getMethod", "Methods", "Get a method and its results",
-     "One method: what it is, what its weights learnt from, and its line on every dataset it ran on, each with its protocol.",
+     "One method: what it is, what its weights learned from, and its line on every dataset it ran on, each with its protocol.",
      "The method's name, as listMethods gives it (for example fideus-labs--fidopt-registration--ANTs_SyN).", _ref("Method")),
 ]
 

@@ -6,7 +6,7 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
 
 **The data and the rows measured on it**, on Hugging Face:
 
-- The corpus, one dataset repository a licence: `fideus-labs/fidopt` (`"use": "open"`) and
+- The corpus, one dataset repository a license: `fideus-labs/fidopt` (`"use": "open"`) and
   `fideus-labs/fidopt-restrictive` (`"use": "non-commercial"`). Each dataset's folder: its descriptor (`dataset.json`,
   including `truth.labels`, `spdx`, `use`, the draw, the layout), `LICENSE.md`, `prepare.py`, checksums, `alignment/`,
   `transforms/`, `thumb.webp` and its built cases, nothing about a dataset outside its folder (its tracks and family
@@ -14,7 +14,7 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
   `fideus-labs/fidopt`, the screening lists and `truth_tools.json`. The built corpus under `$FIDOPT_DATA`.
   The corrections readers open on it as pull requests: one that is accepted is merged, and the new reference
   versioned (`fidopt corrections`, `fidopt truth`). Skill: `add-dataset`.
-- The scores, one dataset repository a licence as the corpus: `fideus-labs/fidopt-results` and
+- The scores, one dataset repository a license as the corpus: `fideus-labs/fidopt-results` and
   `fideus-labs/fidopt-results-restrictive`, with KonfAI Scout's reports under `scout/`. The campaign publishes
   each whole line as it ends, never one with a failed case; `notes.json` and each reference machine's
   `<machine>/machine.json` are at the root of `fideus-labs/fidopt-results`.
@@ -55,5 +55,5 @@ case — is written in `docs/` or `PROTOCOL.md` before anything relies on it.
 
 ## Writing
 
-Natural English, plain, for people; no verbiage, no "in progress" notes in the public files. Reports, audits and
+Natural American English, plain, for people; no verbiage, no "in progress" notes in the public files. Reports, audits and
 design notes are private: they do not enter this repository.

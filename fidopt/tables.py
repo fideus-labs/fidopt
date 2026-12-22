@@ -11,8 +11,8 @@ the methods that cover all its datasets by their mean rank over them.
 
 notes.json of the scores (published.notes) flags a result or takes a metric out of it (a ground truth that is the method's own output).
 
-For the Learn2Reg validation tasks the board is also computed the organisers' way (``official``), so that a line can be
-read beside theirs, and ``parity`` checks it: the zero field against the per-case values of the organisers' own
+For the Learn2Reg validation tasks the board is also computed the organizers' way (``official``), so that a line can be
+read beside theirs, and ``parity`` checks it: the zero field against the per-case values of the organizers' own
 zero-displacement submission.
 """
 import json
@@ -21,7 +21,7 @@ import numpy as np
 from scipy import stats
 
 from . import published, truth
-from .corpus import admitted, restricted_licence, builds, descriptor, dataset_file, development_cases, folder, results, settings, task, tracks, unslug
+from .corpus import admitted, restricted_license, builds, descriptor, dataset_file, development_cases, folder, results, settings, task, tracks, unslug
 
 #: metric: (column title, +1 when higher is better else -1)
 METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1),
@@ -262,7 +262,7 @@ def official(dataset: str, rows: dict[str, dict]) -> dict:
 
 
 def parity(dataset: str, tolerance: float = 1e-4) -> bool:
-    """The zero field against the organisers' zero-displacement submission (datasets/<name>/official_zero.json), case
+    """The zero field against the organizers' zero-displacement submission (datasets/<name>/official_zero.json), case
     by case: the proof that the pairs, the ground truth and the scorer are theirs."""
     info, zero = descriptor(dataset), reference(dataset)
     theirs = json.loads((folder(dataset) / "official_zero.json").read_text())["cases"]
@@ -282,8 +282,8 @@ def parity(dataset: str, tolerance: float = 1e-4) -> bool:
 def board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, str], dict]]:
     """The dataset's lines, ranked. A line whose settings were chosen for the task (tier 2: the method's or the
     preset's ``tier`` in its app.json) is never compared with lines run on defaults: it follows them, unranked. A method
-    whose licence, or the licence of the data its weights learnt from, is not an open one is ranked with the others,
-    ``licence`` saying which (corpus.restricted_licence). The rows of a dataset a method's app.json no longer applies to (run before its scope
+    whose license, or the license of the data its weights learned from, is not an open one is ranked with the others,
+    ``license`` saying which (corpus.restricted_license). The rows of a dataset a method's app.json no longer applies to (run before its scope
     was narrowed) are kept and left off the boards. A synthesis board without the source as given on every case ranks
     nothing (ranked). The board of a prompted method's ``protocol`` holds the lines of the methods given its prompts, never the others'."""
     from .run import applies, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
@@ -291,9 +291,9 @@ def board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, st
     lines = {key: line(dataset, key[0], rows, protocol=protocol) for key, rows in load(dataset, protocol=protocol).items()}
     lines = {key: value for key, value in lines.items()
              if (key[0] != "identity" and not described(key[0])) or applies(key[0], dataset)}
-    def licensed(key, value):  # every line of a method whose licence is not open says which, ranked or not
-        why = restricted_licence(method_info(key[0])) if described(key[0]) else None
-        return {**value, "licence": why} if why else value
+    def licensed(key, value):  # every line of a method whose license is not open says which, ranked or not
+        why = restricted_license(method_info(key[0])) if described(key[0]) else None
+        return {**value, "license": why} if why else value
     tuned = {key: {**licensed(key, value), "tier": 2} for key, value in lines.items() if described(key[0]) and method_info(key[0]).get("tier", 1) > 1}
     rest = {k: licensed(k, v) for k, v in lines.items() if k not in tuned}
     return (ranked(rest, descriptor(dataset).get("unranked", ()), task(descriptor(dataset)) == "synthesis")
@@ -395,8 +395,8 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
 
 
 def entered(name: str, research: bool = False) -> list[str]:
-    """The datasets of a track its board ranks on. The official board: those whose licence admits them to a public
-    leaderboard, the others shown with their results; the research board: every one, whatever its licence."""
+    """The datasets of a track its board ranks on. The official board: those whose license admits them to a public
+    leaderboard, the others shown with their results; the research board: every one, whatever its license."""
     return [d for d in tracks()[name]["datasets"] if research or admitted(d)]
 
 
@@ -424,7 +424,7 @@ def show_track(name: str, research: bool = False) -> None:
         print(f"{method:{w}s}" + (f"{v['rank']:6.2f}" if "rank" in v else f"{'':>6s}")
               + "".join(f"{v['ranks'][d]:16.1f}" if d in v["ranks"] else f"{'-':>16s}" for d in datasets))
     if apart := [d for d in info["datasets"] if d not in datasets]:
-        print(f"  shown, ranked on the research board only (licence): {', '.join(apart)}")
+        print(f"  shown, ranked on the research board only (license): {', '.join(apart)}")
     if research and (restricted := [d for d in datasets if not admitted(d)]):
-        print("  under a licence the official board does not admit: "
-              + ", ".join(f"{d} ({descriptor(d).get('licence', descriptor(d).get('spdx', '?'))})" for d in restricted))
+        print("  under a license the official board does not admit: "
+              + ", ".join(f"{d} ({descriptor(d).get('license', descriptor(d).get('spdx', '?'))})" for d in restricted))

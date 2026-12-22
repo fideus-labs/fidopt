@@ -1,12 +1,12 @@
 ---
 name: add-dataset
-description: Add, rebuild, fix or review a dataset of the fidopt corpus (registration, segmentation or synthesis), from its screening row to its pull request on the corpus repository of its licence on Hugging Face. Use for checking a dataset's licence, grading its ground truth, drawing its split, sorting a screening row, or reviewing a dataset before admission.
+description: Add, rebuild, fix or review a dataset of the fidopt corpus (registration, segmentation or synthesis), from its screening row to its pull request on the corpus repository of its license on Hugging Face. Use for checking a dataset's license, grading its ground truth, drawing its split, sorting a screening row, or reviewing a dataset before admission.
 license: Apache-2.0
 ---
 
 # Add a dataset
 
-This skill covers the corpus, the datasets fidopt scores methods on (their licences, ground truth, splits, screening
+This skill covers the corpus, the datasets fidopt scores methods on (their licenses, ground truth, splits, screening
 lists and built cases, on Hugging Face as `docs/add-dataset.md`, "On Hugging Face", lays them out), and its parts of
 the docs: `docs/add-dataset.md`, PROTOCOL's section 1, README's corpus section, the corpus repositories' cards and the
 dataset pages of the site.
@@ -21,14 +21,14 @@ descriptor key.
 
 ## Rules
 
-1. **Licence.** Read every statement of terms on the images and on the labels: the deposit's page and its LICENSE
+1. **License.** Read every statement of terms on the images and on the labels: the deposit's page and its LICENSE
    file, the data paper, the challenge's page, registration and data use agreement, the provider's site, and the same
    for every collection the images were taken from. Of one holder, only its latest statement counts, looser or
    stricter; between holders (the dataset's authors, each collection it was taken from, a challenge run by others),
-   the most restrictive wins. Record it as `licence` (words, naming the statements kept and their dates), `spdx` (as
+   the most restrictive wins. Record it as `license` (words, naming the statements kept and their dates), `spdx` (as
    `docs/add-dataset.md` writes it) and `use`: `open` (every statement allows redistribution and commercial use),
    `non-commercial` (one forbids commercial use, none redistribution), or `ask` (one forbids derivatives or redistribution, requires an account, a registration or a signed agreement, or
-   limits use to research without granting a licence; or none is stated, or the data is GPL). When only some cases
+   limits use to research without granting a license; or none is stated, or the data is GPL). When only some cases
    come from a narrower source, those cases are dropped, not the dataset. Which board ranks the dataset and which
    repository holds it follow from its `use` (PROTOCOL.md, "Two boards"; `docs/add-dataset.md`, "On Hugging Face").
 2. **No account, no form, no click-through.** If the data needs one, mark the row `needs an account` or
@@ -66,7 +66,7 @@ descriptor key.
 
 1. **Screen** in the list of its task: `screening.json` (registration), `screening_segmentation.json` or
    `screening_synthesis.json`, at the root of `fideus-labs/fidopt`.
-2. **Before downloading:** licence, access, truth, duplicates (rules 1 to 4). Write down each answer; stop if one fails.
+2. **Before downloading:** license, access, truth, duplicates (rules 1 to 4). Write down each answer; stop if one fails.
 3. **Download only the drawn cases** to a scratch folder (`FIDOPT_WORK`, not `/tmp`). Keep 60 GB free. One or two
    streams to a host at a time; never retry a 403.
 4. **Verify** misses a case folder that is not there: check every case has its folder.

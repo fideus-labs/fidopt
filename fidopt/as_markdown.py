@@ -12,7 +12,7 @@ VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "met
 SKIP = {"script", "style", "button", "select", "textarea", "template", "svg", "dialog", "noscript", "form"}
 BLOCK = {"p", "div", "section", "article", "header", "footer", "main", "nav", "aside", "details", "figure", "figcaption",
          "blockquote", "dl", "dt", "dd", "ul", "ol", "summary"}
-GAPPED = {"a", "span", "small"}  # set apart from their neighbours by CSS: words that meet at their edge are two
+GAPPED = {"a", "span", "small"}  # set apart from their neighbors by CSS: words that meet at their edge are two
 INLINE = {"b": "**", "strong": "**", "i": "_", "em": "_", "code": "`", "kbd": "`", "summary": "**"}
 
 

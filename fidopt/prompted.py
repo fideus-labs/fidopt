@@ -5,7 +5,7 @@ clicks, and is scored after every step, under each protocol its app.json names (
 protocol (``results/<machine>/<method>/<dataset>.<protocol>.json``, PROTOCOL.md):
 
 - ``box``: a 2D box on the lesion's middle slice along the image's third axis, with the lesion's first and last slice;
-- ``click``: one click at the lesion's centre.
+- ``click``: one click at the lesion's center.
 
 Then five corrective clicks follow, each where the method's last mask of that lesion is most wrong. The method never
 reads the truth: the prompts are drawn from it here.
@@ -72,7 +72,7 @@ SMALLEST_ML = 0.1  #: a lesion below this volume is not a target
 MOST = 10  #: the targets a case gives at most: one patient's many lesions do not outweigh the other patients'
 #: the structures that are lesions, by their name in datasets/structures.json
 LESION = re.compile(r"(^|_)(lesion|tumou?r|nodule|cancer|sarcoma|schwannoma|myoma|lymph_node|metastas[ie]s)(_|$)")
-#: a set whose lesion is split into sub-regions (BraTS): the target a person prompts is the whole tumour, a structure
+#: a set whose lesion is split into sub-regions (BraTS): the target a person prompts is the whole tumor, a structure
 #: no such set names yet
 SPLIT = {"enhancing_tumour", "non_enhancing_tumour", "non_enhancing_tumour_core", "tumour_cyst"}
 #: lesions too many a patient to be prompted one by one
@@ -109,7 +109,7 @@ def targets(truth: np.ndarray, spacing, structures: dict[int, str], draw: int | 
 
     With ``draw``, the case's seed, a case of more than MOST lesions gives MOST of them, drawn with it, in their order
     and numbered again from 1."""
-    millilitres = float(np.prod(spacing)) / 1000.0
+    milliliters = float(np.prod(spacing)) / 1000.0
     found: list[dict] = []
     out = np.zeros(truth.shape, np.uint16)
     for label, name in sorted(structures.items()):
@@ -117,8 +117,8 @@ def targets(truth: np.ndarray, spacing, structures: dict[int, str], draw: int | 
         sizes = np.bincount(parts.ravel(), minlength=count + 1)
         renumber = np.zeros(count + 1, np.uint16)
         for part in range(1, count + 1):
-            if sizes[part] * millilitres >= SMALLEST_ML:
-                found.append({"id": len(found) + 1, "structure": name, "ml": round(float(sizes[part] * millilitres), 3)})
+            if sizes[part] * milliliters >= SMALLEST_ML:
+                found.append({"id": len(found) + 1, "structure": name, "ml": round(float(sizes[part] * milliliters), 3)})
                 renumber[part] = len(found)
         out = np.maximum(out, renumber[parts])
     if draw is not None and len(found) > MOST:
@@ -179,7 +179,7 @@ def correction(segmented: np.ndarray, target: np.ndarray) -> tuple[list[int], bo
 
 
 def first(protocol_name: str, instances: np.ndarray, lesion: tuple[slice, ...], target: int, seed: int) -> dict:
-    """Target ``target``'s first prompt under a protocol: its box, or one click at its centre. It is drawn on the slices
+    """Target ``target``'s first prompt under a protocol: its box, or one click at its center. It is drawn on the slices
     the target lies on (``lesion``, its box in ``instances``), and is the one the whole image would give."""
     along = lesion[0]
     mask = instances[along] == target

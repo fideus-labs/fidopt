@@ -33,7 +33,7 @@ for path in sorted(folder.glob("*_landmarks.csv")):
     points.GetDisplayNode().SetPointLabelsVisibility(False)
     with open(path) as f:
         for row in csv.reader(f):
-            if len(row) == 3:  # LPS millimetres as the corpus stores them, RAS in Slicer
+            if len(row) == 3:  # LPS millimeters as the corpus stores them, RAS in Slicer
                 points.AddControlPoint(-float(row[0]), -float(row[1]), float(row[2]))
 volumes = [n for n in slicer.util.getNodesByClass("vtkMRMLScalarVolumeNode") if not n.IsA("vtkMRMLLabelMapVolumeNode")]
 if volumes:

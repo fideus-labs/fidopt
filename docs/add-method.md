@@ -5,7 +5,7 @@ the benchmark's convention. The same app is what people run, from `konfai-apps`,
 the board and the tool in their hands are one thing. What the app is given and what it returns is
 [the run contract](contract.md) of its task.
 
-A method of your own is welcome before its paper: its app holds its code and its weights, public, under a licence you
+A method of your own is welcome before its paper: its app holds its code and its weights, public, under a license you
 state. Leave `source` and `paper` out of its `app.json` until they exist. To know first how it does, on your machine and
 without an app, see [Evaluate your method](evaluate.md).
 
@@ -50,7 +50,7 @@ The method is the app. Its name on the boards is the name `konfai-apps` runs it 
 (`fideus-labs/fidopt-registration:ANTs_SyN`), followed by `#<preset>` for one of its presets; `@<revision>` after the
 repository names one of its revisions (`me/my-apps@v2:MyMethod`).
 
-Everything the benchmark knows of it is in its `app.json`. Its title, its description, its licence, its task, the
+Everything the benchmark knows of it is in its `app.json`. Its title, its description, its license, its task, the
 structures a segmentation writes and its test-time copies are read where KonfAI keeps them (`display_name`,
 `short_description`, `license`, `task`, `terminology`, `tta`); the rest is written beside them, each fact under its
 own name:
@@ -73,13 +73,13 @@ Most apps need no more than these. Every key:
 
 | Key | What it says |
 |---|---|
-| `license` | Required. An SPDX identifier, for the code and for the weights; where they are under different licences, both joined by `AND` (`"MIT AND Apache-2.0"`), or in words where one has none (`"Apache-2.0 (code); weights: no licence stated"`). What it changes on the boards: [the protocol](protocol.md), section 5. |
+| `license` | Required. An SPDX identifier, for the code and for the weights; where they are under different licenses, both joined by `AND` (`"MIT AND Apache-2.0"`), or in words where one has none (`"Apache-2.0 (code); weights: no license stated"`). What it changes on the boards: [the protocol](protocol.md), section 5. |
 | `trained_on` | Required. The datasets on whose test cases it cannot be judged, its weights having seen them: it is never run there. `[]` says its weights saw no test case of the corpus, as for a method without weights. Without the key, `fidopt check` fails and `fidopt run` takes development cases only. |
 | `tta` | The test-time copies it is run with. |
 | `device` | Required. `"gpu"` or `"cpu"`: what it is run on. An app of the repository that does not say it is not a method of the benchmark. |
 | `source`, `version`, `paper` | The authors' code, the version of it the app runs, and what to cite. |
 | `against_authors` | The app against the authors' code, measured the same way on the same cases and machine: `{"machine": "RTX 3080", "cases": 5, "authors": {"seconds": 41.2, "ram_mb": 9800, "vram_mb": 7100}, "app": {"seconds": 12.5, "ram_mb": 4200, "vram_mb": 3900}}`, seconds a case and peaks in MB. The method's page shows the gain of each and its values (3.3× faster (41 s → 12 s a case), 2.3× less RAM (9.6 GB → 4.1 GB)). |
-| `training_licence` | The licence of the data its weights learnt from, an SPDX expression, its parts joined by `AND` (`CC-BY-NC-4.0`), marked beside its results where it is not open ([the protocol](protocol.md), section 5). |
+| `training_license` | The license of the data its weights learned from, an SPDX expression, its parts joined by `AND` (`CC-BY-NC-4.0`), marked beside its results where it is not open ([the protocol](protocol.md), section 5). `training_licence`, in older apps, is read the same. |
 | `set` | Settings the benchmark gives the app at every run, as `konfai-apps` takes them (`["masks=true"]`). `{registration}`, `{fixed_modality}` and `{moving_modality}` stand for the pair's. |
 | `modalities` | The modalities it takes (`["ct", "mr"]`); for a synthesis, its source and its target (`["mr", "ct"]`). It runs on the datasets of those. |
 | `anatomy` | The regions it is made for (`["brain"]`), where nothing else says it: it runs on the datasets of those. |
@@ -110,7 +110,7 @@ masks or writes some of the app's structures only):
   "trained_on": [],
   "presets": {
     "challenge": {
-      "description": "The organisers' settings.",
+      "description": "The organizers' settings.",
       "set": ["iterations=200"],
       "tier": 2,
       "datasets": ["SomeDataset"],
@@ -123,7 +123,7 @@ masks or writes some of the app's structures only):
 A preset's `"set"` is the settings `konfai-apps` runs it with, whoever runs it; the app's own `"set"`, in the table
 above, is what the benchmark adds at every run.
 
-Settings chosen for a task, by a challenge's organisers or by the authors for their entry, go in a preset of their own
+Settings chosen for a task, by a challenge's organizers or by the authors for their entry, go in a preset of their own
 with `"tier": 2`, its source and the datasets it was configured for (`"datasets"`): [the protocol](protocol.md), "Two
 tiers".
 
@@ -137,7 +137,7 @@ Check the method and run it, with `FIDOPT_APPS=/path/to/apps` (a folder named li
 folder (`apps`): run again when the app changes, never published:
 
 ```bash
-# the licence, the training data it declares, then a registration's field convention on a synthetic pair
+# the license, the training data it declares, then a registration's field convention on a synthetic pair
 fidopt check me/my-apps:MyMethod
 # on a development case: the check of a segmentation, a synthesis, or a network trained on anatomy
 fidopt check me/my-apps:MyMethod --on <dataset> <case>

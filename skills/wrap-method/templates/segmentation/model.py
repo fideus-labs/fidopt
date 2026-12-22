@@ -33,7 +33,7 @@ class Engine:
             # ... run the authors' code (an import from `source`, or a subprocess), read the label map it writes ...
             labels = sitk.ReadImage(str(work / "labels.nii.gz"))
         # The contract: the label map on the image's grid, in the method's own ids, each named in app.json's
-        # "terminology". A map the tool writes on another grid is resampled onto the image's with nearest neighbours.
+        # "terminology". A map the tool writes on another grid is resampled onto the image's with nearest neighbors.
         return sitk.GetArrayFromImage(labels)[None].astype(np.float32)  # [1, k, j, i]
 
 

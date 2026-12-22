@@ -27,7 +27,7 @@ is ranked there only if it has a result on every one of them; the methods left o
 
 *Read before comparing*, at the top of a dataset's page, says where its ground truth falls short.
 
-The **official board** ranks the datasets whose licence allows a public leaderboard, once the maintainers have accepted
+The **official board** ranks the datasets whose license allows a public leaderboard, once the maintainers have accepted
 them. The **research board** ranks every dataset, and marks the ones that are `non-commercial` or `unofficial` (not
 accepted yet). The two hold the same scores.
 
@@ -81,7 +81,7 @@ sitk.WriteImage(sitk.Resample(moving, fixed, transform, sitk.sitkLinear, -1000),
 ### Two images to align must overlap first
 
 The benchmark gives every pair a start: the two images already lie roughly on each other. Two scans of two days may lie many
-centimetres apart in their files, and a method then ends without an error and with a wrong result. Open both in 3D Slicer:
+centimeters apart in their files, and a method then ends without an error and with a wrong result. Open both in 3D Slicer:
 if they do not overlap, move one with *Transforms* and harden it before you run the method.
 
 ### Look before you trust
@@ -89,5 +89,5 @@ if they do not overlap, move one with *Transforms* and harden it before you run 
 Put the result over your image and go through the slices: a method can fail without saying so. For a registration, look at the
 organs, not only at the skin.
 
-Check its **licence** too (some do not allow commercial use), and try it on a few images whose answer you know.
+Check its **license** too (some do not allow commercial use), and try it on a few images whose answer you know.
 These methods are research software, not medical devices: do not use them for a patient's care.

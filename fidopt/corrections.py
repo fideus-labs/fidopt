@@ -1,4 +1,4 @@
-"""The corrections readers propose to a reference: pull requests on the corpus repository of the dataset's licence on
+"""The corrections readers propose to a reference: pull requests on the corpus repository of the dataset's license on
 Hugging Face (corpus.CORPORA), each opened on the site under its reader's own account (web/contribute.js), read here with
 yours.
 
