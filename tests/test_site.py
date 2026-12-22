@@ -1034,8 +1034,8 @@ def test_the_worker_serves_markdown_to_a_reader_that_asks_and_html_to_the_others
 
 def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(sample_site):
     """The home page names its publisher with a way to reach it, in JSON-LD and on the contact page; the privacy page
-    says what is kept; llms.txt says when to reach for the site and how; every page, the home page and the missing one
-    are in Markdown too; and the picture the home page shares by is written."""
+    says what is kept; both footers lead to the terms of use; llms.txt says when to reach for the site and how; every
+    page, the home page and the missing one are in Markdown too; and the picture the home page shares by is written."""
     out = sample_site
     index = (out / "index.html").read_text()
     graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', index, re.S)[1])["@graph"]
@@ -1047,6 +1047,9 @@ def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(sample_
     for route, words in (("contact", "info@fideus.io"), ("privacy", "no cookie"), ("about", "Fideus Labs")):
         text = (out / route / "index.md").read_text()
         assert words in text and len(text) > 500, route
+    for page in ("index.html", "about/index.html"):  # the app's footer, and the plain pages'
+        footer = (out / page).read_text().split('<footer class="end">')[1]
+        assert '<a href="https://fideus.io/terms" rel="noopener">Terms of Use</a>' in footer, page
     llms = (out / "llms.txt").read_text()
     assert "\n## When to use\n" in llms and "\n## How to use\n" in llms and "Accept: text/markdown" in llms
     assert (out / "index.md").read_text().startswith("# fidopt\n") and (out / "404.md").read_text().startswith("# Nothing here")
