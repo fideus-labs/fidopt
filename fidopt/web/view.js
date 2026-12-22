@@ -47,7 +47,7 @@ function change(dataset, key, value, reference = zero(dataset)?.[key]) {
 }
 
 // Who or what made the annotations a dataset is checked against, as badges.
-const GRADE = {expert: "by experts", "semi-automatic": "by a program, verified by people", automatic: "by a program", synthetic: "a known deformation", provider: "as released"};
+const GRADE = {expert: "by people", "semi-automatic": "by a program, verified by people", automatic: "by a program", synthetic: "a known deformation", provider: "as released"};
 const KIND = {labels: "contours", landmarks: "landmarks", target: "target image"};
 const grades = dataset => Object.entries(SETS[dataset].truth.quality || {}).map(([kind, grade]) =>
   `<span class="gt ${esc(grade)}" title="${esc(SETS[dataset].truth[kind + "_about"] ?? (what => typeof what === "object" ? Object.values(what).join(", ") : what)(SETS[dataset].truth[kind]))}">${KIND[kind] ?? esc(kind)} ${GRADE[grade] ?? esc(grade)}</span>`).join(" ");
