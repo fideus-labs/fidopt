@@ -16,7 +16,7 @@ jobs:
       # the environment pixi.lock holds: the versions the published rows were scored with, the package itself, node
       - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
         with:
-          pixi-version: v0.84.2
+          pixi-version: v0.87.0
           locked: true
           cache-write: ${{ github.event_name == 'push' && github.ref_name == 'main' }}
       # the contracts that need neither the corpus nor a GPU (conventions, scoring rules, boards, repository
