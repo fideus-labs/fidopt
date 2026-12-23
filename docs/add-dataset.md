@@ -276,13 +276,14 @@ off the case's, and refused.
 The corpus is one dataset repository a licence, never mixed: `fideus-labs/fidopt` holds the datasets whose descriptor
 says `"use": "open"`, `fideus-labs/fidopt-restrictive` those that say `"non-commercial"` or `"ask"`. A dataset whose
 `use` is `ask` holds there its descriptor, `LICENSE.md`, `prepare.py` and checksums alone: its cases are never
-uploaded, each user builds them. Each dataset is a folder `<name>/`: `dataset.json`, `LICENSE.md`, `prepare.py`, `checksums.json`,
-`checksums_development.json`, `alignment/`, `transforms/` (how a synthesis target was registered to its source),
-`provenance/`, `thumb.webp`, and its cases, `test/<case>/` and `development/<case>/`; a `PENDING.md` marks a split not
-uploaded. At the root of each repository are its card and `partitions.json` (each dataset's test and development cases, and the bytes they take, which `fidopt datasets` shows), written after a merge (`hf_card.py`), never by hand; at the
-root of `fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`) and the vocabulary of structures
-(`structures.json`). fidopt reads the
-descriptors from there, without the cases, and `fidopt get` the built cases.
+uploaded, each user builds them. Each dataset is a folder `<name>/`: `dataset.json`, `LICENSE.md`, `prepare.py`,
+`checksums.json`, `checksums_development.json`, `alignment/`, `transforms/` (how a synthesis target was registered to
+its source), `provenance/`, `thumb.webp`, and its cases, `test/<case>/` and `development/<case>/`. At the root of each
+repository are its card and `partitions.json` (each dataset's test and development cases, and the bytes they take,
+which `fidopt datasets` shows), written after a merge (`hf_card.py`), never by hand; at the root of
+`fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`) and the vocabulary of
+structures (`structures.json`). fidopt reads the descriptors from there, without the cases, and `fidopt get` the built
+cases.
 
 A dataset is proposed as a pull request on the corpus repository of its licence, never on this repository. Copy the built
 cases into its folder as `test/` and `development/`, then, with a free Hugging Face account:
