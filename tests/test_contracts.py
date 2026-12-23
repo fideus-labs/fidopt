@@ -2004,7 +2004,7 @@ def test_a_scoring_a_gpu_fails_is_done_on_the_cpu_and_one_no_device_does_is_said
 def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
     """A synthesis case holds the source image and, as truth, the real image of the target modality; a method writes
     the synthetic one on the image's grid; the row holds the mean absolute error, the PSNR and the SSIM inside the
-    dataset's mask, else the real image's body, as SynthRAD scores them: an error outside them counts for nothing."""
+    dataset's mask, else the real image's body: an error outside them counts for nothing."""
     root = tmp_path
     body, inner = (slice(4, 16), slice(4, 20), slice(4, 24)), (slice(8, 12), slice(8, 16), slice(8, 20))
     source = np.zeros((20, 24, 28), np.float32)  # air around a body
