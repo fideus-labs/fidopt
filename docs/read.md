@@ -57,7 +57,8 @@ it:
   `env\Scripts\activate` in place of `. env/bin/activate`). It takes about 6 GB of disk, and the method's model comes on top.
   The method's page gives the time a case took on each dataset; the dataset's page, its memory too.
 
-The browser and the terminal read an image as one file, `.nii.gz`, `.nii`, `.mha` or `.nrrd`. A DICOM series: open it in 3D Slicer,
+The browser and the terminal read an image as one file, `.nii.gz`, `.nii`, `.mha` or `.nrrd`; the terminal a photograph too
+(`.png`, `.jpg`, `.tif`), 8 bits a colour for a method made for photographs or radiographs. A DICOM series: open it in 3D Slicer,
 then save it as `.nii.gz`.
 
 ### What comes out
@@ -66,8 +67,10 @@ then save it as `.nii.gz`.
   (*Structures*).
 - **A synthesis** is the image, on your image's grid.
 
-Give each patient a folder of its own (`-o`): the files have the same names from one image to the next, and the last one
-replaces the others. `--output-format nii.gz` writes NIfTI in place of `.mha`.
+The result is in the folder `-o` names, under the app's name and `P000`. **Several patients:** give all their images in one
+run (`-i a.nii.gz b.nii.gz`, or a folder), and their results are `P000`, `P001`... in that order; one run a patient needs
+a folder of its own for each, or the last result replaces the others. `--output-format nii.gz` writes NIfTI in place of
+`.mha`.
 
 - **A registration** is a transform: a displacement field (`DisplacementField.mha`) or a `Transform.h5`, that brings the moving
   image onto the fixed one. In 3D Slicer, load it as a transform, put the moving image under it (module *Transforms*), then
