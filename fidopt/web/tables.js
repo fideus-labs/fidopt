@@ -288,7 +288,7 @@ function challengeTables(name) {
   const ours = keys.length && lines.length ? `<section><h2>Our results with the challenge's measures</h2>`
     + `<p class="small">fidopt's methods, scored as ${esc(set.official.board)} scores: mean ± standard deviation over ${set.cases.length} ${NOUN[set.task]}s${set.official.sdlogj_in_mask ? ", SDlogJ inside the images' mask alone" : ""}.</p>`
     + scroll(`<thead><tr><th>Method</th>${keys.map(k => `<th class="n">${esc(k)}</th>`).join("")}</tr></thead>`
-      + `<tbody>${lines.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method)}</td>`
+      + `<tbody>${lines.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method)}${unopen(l.licence)}</td>`
       + keys.map(k => `<td class="n">${l.official[k]?.mean != null ? `${num(l.official[k].mean, 3)} ± ${num(l.official[k].std, 3)}` : ""}</td>`).join("") + `</tr>`).join("")}</tbody>`) + `</section>` : "";
   const cell = c => c && typeof c === "object" ? (web(c.url) ? `<a href="${esc(c.url)}" rel="noopener">${esc(c.text)}</a>` : esc(c.text)) : esc(c);
   const rows = b => scroll(`<thead><tr>${b.columns.map(c => `<th>${cell(c)}</th>`).join("")}</tr></thead>`
@@ -317,7 +317,7 @@ function pairTable(name, key) {
   };
   const rows = set.board.filter(l => l.rank != null || l.cases < l.of || l.tier === 2 || l.method === "identity");
   return scroll(`<thead><tr><th>${esc(label(key, name))}</th>${set.cases.map((pair, i) => `<th class="n" title="${esc(pair)}">${i + 1}</th>`).join("")}</tr></thead><tbody>`
-    + rows.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method, name)}</td>${set.cases.map(pair => cell(l, pair)).join("")}</tr>`).join("")
+    + rows.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method, name)}${unopen(l.licence)}</td>${set.cases.map(pair => cell(l, pair)).join("")}</tr>`).join("")
     + `</tbody>`, "heat");
 }
 
